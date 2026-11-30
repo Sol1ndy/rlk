@@ -1,4 +1,4 @@
-# @s = player (player/dodge/away: the dodge avoided an attack; not over the perfect dodge's handspring or the cartwheel):
+# @s = player (player/dodge/away: the dodge avoided an attack; not over the perfect dodge's handspring):
 # the upright back-step (clip dash_b, 8 ticks) facing the attacker - the basis is turned against the move (dashUX / dashUZ x -1).
 execute if score #charN tmp matches 5 run function rlk:char/motion/start {char:"arle",clip:"dash_b"}
 execute if score #charN tmp matches 3 run function rlk:char/motion/start {char:"skirk",clip:"dash_b"}

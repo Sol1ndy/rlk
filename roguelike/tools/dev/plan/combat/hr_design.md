@@ -953,3 +953,15 @@ The user (11-16): the bodies still bump into each other in her fight. Binding wh
   standing-dodging players at 3 / 6 / 10 b, the camera rider at seat height 2.11 / 2.36 / 2.85, the game's tick order; sep; moves;
   cam), `test_contact` `gap` over every tick of every two-figure clip.
 
+
+## 14-P. Round Y, lane YP (11-30): the player's dodge without the double dodge
+The user (11-30): 「그리고 더블 닷지는 없애.」 What §12 / §13 say about the cartwheel no longer exists (`yp_progress.md`):
+- the player's dodge against her is the twist, the lunge-step and the back-step after an avoided hit (+ the perfect dodge); a press
+  inside the cooldown starts nothing. §12's `test_wi dodgecam` now checks every press inside the cooldown (no stamp, no second
+  move) and that a run whose extra presses were all refused is the run without them; the body rule of §13 (`player/dodge/body`)
+  covers the three moves.
+- the stand-in rig of the mannequin characters plays inside a beat only (perfect parry / perfect dodge); `rlk:tick`'s beat-less line
+  and `player/dodge/cut`'s stand-in line are gone. `player/dodge/cut` still ends a dodge in flight when a locked sequence holds the
+  player, and now also moves the perfect dodge's ghost mannequin out (a spectator sees an invisible living entity).
+- hrsim's dodge model: refused whenever `dashCool` runs. The quick hrfair's target rows are unchanged; the free-fight dodger's
+  intake rises (P1 32.5 -> 43.7, P2 38.1 -> 42.5 %/min, seed 11): it no longer gets a second window inside the cooldown.

@@ -18,6 +18,10 @@ execute if score @s nfQ matches 1.. run scoreboard players set #lk view 1
 # 평타를 휘두르는 동안(swHold, player/swing/tick)은 걷는 방향으로 몸을 돌리지 않는다(조준선 쪽을 보고 휘두르며 걷는다)
 execute if score @s swHold matches 1 run scoreboard players set #lk view 1
 scoreboard players set #sprNow view 0
+# round Y: 달리기 가속(아래 「달리기 배율」, view/sprint_ramp). 바로 앞 틱에 달리기 배율을 쓰지 않았으면(#spRk view 0: 멈춤 · 걷기 · 휘두르기 ·
+# 닷지 · 이동 잠금) 지금 배율 #spR view 를 전투 중 배율로 되돌린다 — 다음 달리기는 거기서부터 다시 빨라진다
+execute unless score #spRk view matches 1 run scoreboard players operation #spR view = #viewSprint tmp
+scoreboard players set #spRk view 0
 execute if score @s pmMoveLock matches 1 run return run function rlk:view/stop_h
 execute if score @s dashMoveT matches 1.. run return 0
 # 짧은 피격 이동 중에는 걷기 속도로 넉백을 덮어쓰지 않는다.
@@ -67,17 +71,19 @@ scoreboard players operation #inz view = #mz view
 # 달리기 시야 효과. 휘두르는 동안에도 그대로 두어 휘두를 때마다 시야가 출렁이지 않게 한다
 scoreboard players set #sprNow view 0
 execute if score #f view matches 1 if predicate rlk:in_sprint run scoreboard players set #sprNow view 1
-# 속도(칸/틱 × 10000) = #viewWalk × 이동 속도% (달리기 ×1.3, 전투 밖 달리기 ×3, 휘두르는 동안은 달리기 배율 없음)
+# 속도(칸/틱 × 10000) = #viewWalk × 이동 속도% (달리기 ×1.3, 전투 밖 달리기 ×2, 휘두르는 동안은 달리기 배율 없음)
 scoreboard players operation #sp view = #viewWalk tmp
 scoreboard players operation #sp view *= @s moveSpeed
 scoreboard players operation #sp view /= #100 tmp
-# 달리기 배율: 전투 중 #viewSprint(130 = ×1.3), 전투 밖 #viewSprintOoc(300 = 걷기의 ×3, 사용자 11-16). 전투 중 = 방 전투(#active room 1 ·
-# #combat room = 구역 번호; 나루카미 · 중간 · 챕터 · 특수 보스도 이 흐름) 또는 보스 엔진(#mbLive mb 1) — lvup/pick_sub 와 같은 판정
+# 달리기 배율: 전투 중 #viewSprint(130 = ×1.3), 전투 밖 #viewSprintOoc(200 = 걷기의 ×2; 사용자 11-16 ×3 → 11-30 「어색해 … 수치를 좀
+# 줄여보자」 ×2). 전투 중 = 방 전투(#active room 1 · #combat room = 구역 번호; 나루카미 · 중간 · 챕터 · 특수 보스도 이 흐름) 또는 보스
+# 엔진(#mbLive mb 1) — lvup/pick_sub 와 같은 판정. round Y: 배율은 한 틱에 바뀌지 않는다 — 지금 배율 #spR 이 틱마다 #viewSprintAcc(%p)씩
+# 목표 #spM 으로 다가간다(view/sprint_ramp): 전투 밖 달리기는 ×1.4 로 시작해 7틱째에 ×2.0, 달리다 전투가 시작되면 같은 빠르기로 ×1.3 까지
+# 줄어든다. 전투 중에 시작한 달리기는 첫 틱부터 ×1.3 그대로(시작값 = 목표)
 scoreboard players operation #spM view = #viewSprintOoc tmp
 execute if score #active room matches 1 if score #combat room matches 1.. run scoreboard players operation #spM view = #viewSprint tmp
 execute if score #mbLive mb matches 1 run scoreboard players operation #spM view = #viewSprint tmp
-execute if score #f view matches 1 unless score @s swHold matches 1 if predicate rlk:in_sprint run scoreboard players operation #sp view *= #spM view
-execute if score #f view matches 1 unless score @s swHold matches 1 if predicate rlk:in_sprint run scoreboard players operation #sp view /= #100 tmp
+execute if score #f view matches 1 unless score @s swHold matches 1 if predicate rlk:in_sprint run function rlk:view/sprint_ramp
 execute if score @s skDash matches 1.. run scoreboard players operation #sp view *= #skDashSpd tmp
 execute if score @s skDash matches 1.. run scoreboard players operation #sp view /= #100 tmp
 # 평타를 휘두르는 동안(swHold, player/swing/tick): 걷는 속도 × #swSlow%(50). 걷던 속도에서 바로 줄어들고(매 틱 속도를 새로 정함),

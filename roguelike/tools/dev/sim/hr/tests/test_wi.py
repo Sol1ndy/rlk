@@ -3,20 +3,23 @@
 
     python3 test_wi.py <roguelike> [section ...]        (run from a copy of tools/dev/sim outside the datapack)
 
-Lane WP's dodge set (the dash is gone: twist / lunge-step / back-step after an avoided hit / the double dodge's cartwheel,
-the faster perfect dodge), lane WB's fight (the blade's trail, the stop rule that keeps her out of the player's F5 camera
+Lane WP's dodge (the dash is gone: twist / lunge-step / back-step after an avoided hit, the faster perfect dodge; round Y,
+the user 11-30: the double dodge's cartwheel is removed - a second press inside the cooldown does nothing), lane WB's fight (the blade's trail, the stop rule that keeps her out of the player's F5 camera
 line: core/cam_ok / core/cam_clear) and lane WC's cutscenes (the actor, the kill of the fight's blade cards at every
 sequence start). Each lane's own suite proves its part alone; this one proves the seams. test_vi.py (round V) keeps the
 beat's seams (beatpat on the trail, follow, swap, beatseq, skip) and is run beside it.
 
   dodgecam  every 홍련 pattern (api.P1 + api.P2, both gauntlets) in the H1 world (the real core, judge and hazards) with the
-            player using the REAL dodge set: the right click is the real player/dash (-> dash_go / dodge/again), the body
+            player using the REAL dodge: the right click is the real player/dash (-> dash_go), the body
             moves by player/tick's own move line (dash_move_tick), an avoided hit turns the move into the back-step away from
-            her (the judge's dg_refund -> dodge/away), a second press 3 t later is the cartwheel. The player dodges one tick
-            before every hit (a perfect dodge) and, in a second run, also presses again for the cartwheel; the view either
+            her (the judge's dg_refund -> dodge/away). The player dodges one tick before every hit (a perfect dodge) and, in
+            a second run ('again'), also presses once more 3 t later: round Y - a press inside the cooldown starts nothing
+            (no stamp, no move 2), checked press by press; where every extra press was refused (the same dodges accepted on
+            the same ticks) the run must be the 'step' run (no extra travel) - where the cooldown had already run out the
+            extra press is simply the next dodge; the view either
             follows her (the user steering the camera at her), stays where it was, or follows her 60 degrees off. At the end of every tick the vanilla F5
             camera (4 b behind the eyes along the view) is measured against her body: never inside her (her body cylinder
-            r 0.6, 2.1 high), she never moves onto the player (closer than 0.6 b: the player's own forward twist / cartwheel
+            r 0.6, 2.1 high), she never moves onto the player (closer than the body rule: the player's own forward twist
             into her is counted apart), and her stop rule (core/cam_clear's step out of the camera line) answers a player's
             move at most once per move. A standing player with the same
             perfect dodges (no travel: hrsim's stamp model) is the reference.
@@ -25,11 +28,11 @@ beat's seams (beatpat on the trail, follow, swap, beatseq, skip) and is run besi
             trail entity; in the fight world a sequence that starts while a pattern's trail is alive leaves no trail entity
             one tick later, with the beat (a perfect parry freeze / a perfect dodge slow motion) running or not.
   dodgelock a dodge move in flight when a locked sequence starts (lane VC / WC's actor, the real char/cine/**): the twist, the
-            lunge-step, the back-step and the cartwheel (the stand-in rig of the four mannequin characters, the rig
-            characters' clip), with the lock starting at every tick of the move: one body at the end of every tick, the
-            hidden avatar does not travel during the lock, and after the hand-back nothing of the dodge is left (no crouch,
-            no stand-in rig, no move, the avatar visible as it was). Without a lock the cartwheel's stand-in rig plays its 9
-            ticks and goes (rlk:tick runs it when no beat runs).
+            lunge-step, the back-step and a twist with a second (refused) press 3 t later (the mannequin characters' crouch,
+            the rig characters' clip), with the lock starting at every tick of the move: one body at the end of every tick,
+            the hidden avatar does not travel during the lock, and after the hand-back nothing of the dodge is left (no crouch,
+            no move, the avatar visible as it was). Round Y: no dodge ever shows the stand-in rig (it plays in a beat only:
+            the cartwheel that used it without a beat is gone, and with it rlk:tick's beat-less line).
 Prints one line per check; exit 1 on any failure.
 """
 import math
@@ -65,8 +68,8 @@ MOVE = next(l for l in PTICK if 'dash_move_tick' in l)
 COOL = next(l for l in PTICK if 'remove @s dashCool 1' in l)
 PHEAD = [l for l in PTICK[:12] if 'rdCam' in l or 'rlk_mb_camh' in l]     # player/tick's head: the cameras' holds end a dodge
 TICK = fn_lines('tick')
-# rlk:tick's post lines: the beat's post while a beat runs, and the stand-in rig's own tick when none runs (the integration)
-POSTS = [l for l in TICK if 'player/def/beat/post' in l or ('lite/tick' in l and 'plActive' in l)]
+# rlk:tick's post line: the beat's post while a beat runs (round Y: the stand-in rig's beat-less tick line went with the cartwheel)
+POSTS = [l for l in TICK if 'player/def/beat/post' in l]
 
 # ============================================================================================================ dodgecam
 CAM_D = 4.0                     # the vanilla F5 camera distance behind the eyes (the seat's camera_distance, client_facts §1)
@@ -78,8 +81,8 @@ IN_R, IN_H = 0.6, 2.1           # her body as the camera sees it: the near plane
 LINE_R = 1.3                    # lane WB's camera-line clearance (core/cam_ok)
 SEP_MIN = 1.4 - 1e-3            # her body and the player's never closer (feet to feet, horizontal; round X: the body rule, was 0.6)
 DC_STUB = tuple(f for f in V.STUB_FX if f != 'rlk:player/dash_dir') + V.STUB_AV + (
-    'rlk:char/motion/dash_b', 'rlk:char/motion/dash2', 'rlk:char/motion/dash_l', 'rlk:items/hook/on_dash_move',
-    'rlk:player/dodge/snd_step', 'rlk:player/dodge/snd_flip', 'rlk:player/dash_fail', 'rlk:player/dodge/crouch',
+    'rlk:char/motion/dash_b', 'rlk:char/motion/dash_l', 'rlk:items/hook/on_dash_move',
+    'rlk:player/dodge/snd_step', 'rlk:player/dash_fail', 'rlk:player/dodge/crouch',
     'rlk:player/dodge/stand')
 CAM_CLEAR = 'rlk:boss/scarlet/core/cam_clear'
 
@@ -170,7 +173,7 @@ def dc_tick(s, pl, press):
 
 def dc_run(key, ph, policy, view, dist=3.0):
     """policy: 'still' (hrsim's stamp: perfect dodges with no travel), 'none' (no input), 'step' (the real dodge one tick before every hit),
-    'double' (and the second press 3 t later: the cartwheel). view: 'track' (aimed at her chest every tick) or 'fixed'."""
+    'again' (and a second press 3 t later: refused, round Y). view: 'track' (aimed at her chest every tick) or 'fixed'."""
     s, pl = dc_world(key, ph, dist)
     pid = ('e', pl.id)
     b0 = H.body_of(s)
@@ -182,7 +185,8 @@ def dc_run(key, ph, policy, view, dist=3.0):
         H.start_pattern(s, tid)
     t0 = s.t
     limit = (api.JUDGE_T[key] + 40) if key in api.GAUNTLETS else 300
-    st = dict(inside=[], line=0, sep=99.0, ticks=0, moved=0.0, back=0, cart=0, presses=0, her_on=[], own_on=0, kb_on=[])
+    st = dict(inside=[], line=0, sep=99.0, ticks=0, moved=0.0, back=0, cart=0, presses=0, her_on=[], own_on=0, kb_on=[],
+              refused=0, refused_bad=[], acc=[])
     presses = set()
     seen = False
     travel = 0.0
@@ -204,7 +208,7 @@ def dc_run(key, ph, policy, view, dist=3.0):
                     pass
                 else:
                     presses.add(s.t + 1)
-                    if policy == 'double':
+                    if policy == 'again':
                         presses.add(s.t + 4)
         b = H.body_of(s)
         if view != 'fixed' and b is not None:
@@ -220,9 +224,16 @@ def dc_run(key, ph, policy, view, dist=3.0):
             H.world_h1(s)
         else:
             mv0 = s.sc('#dgMv', 'cb')
+            cool0, at0 = s.sc(pid, 'dashCool') or 0, s.sc(pid, 'dgAt')
             dc_tick(s, pl, t in presses)
             if t in presses:
                 st['presses'] += 1
+                if cool0 >= 1:                                      # inside the cooldown: no stamp, no second move (round Y)
+                    st['refused'] += 1
+                    if s.sc(pid, 'dgAt') != at0 or s.sc('#dgMv', 'cb') == 2:
+                        st['refused_bad'].append(t - t0)
+                else:
+                    st['acc'].append(t - t0)
             mv1 = s.sc('#dgMv', 'cb')
             if mv1 == 4 and mv0 != 4:
                 st['back'] += 1
@@ -244,7 +255,7 @@ def dc_run(key, ph, policy, view, dist=3.0):
             elif hb0 is not None and math.dist(hb0, b.pos) > 0.01:
                 st['her_on'].append((s.t - t0, round(sep, 2)))     # she moved onto the player this tick
             else:
-                st['own_on'] += 1                                   # the player's own move (a forward twist / cartwheel)
+                st['own_on'] += 1                                   # the player's own move (a forward twist)
         travel += math.dist(prev, pl.pos)
         prev = tuple(pl.pos)
     st['moved'] = round(travel, 2)
@@ -252,6 +263,7 @@ def dc_run(key, ph, policy, view, dist=3.0):
     st['clear_ticks'] = sorted(set(t - t0 for t in s.clears))
     st['judged'] = len(s.judged)
     st['dodged'] = len([j for j in s.judged if j['dodged']])
+    st['end'] = tuple(round(v, 3) for v in pl.pos)
     return st
 
 
@@ -260,7 +272,8 @@ def dodgecam():
     only = [a[7:].split(',') for a in sys.argv[1:] if a.startswith('--keys=')]
     if only:
         keys = [k for k in keys if k[0] in only[0]]
-    tot = dict(runs=0, back=0, cart=0, inside=0, ticks=0, moved=0.0, line=0, line_ref=0, clears=0, clears_ref=0, own_on=0, kb_on=0, kb_runs=[])
+    tot = dict(runs=0, back=0, cart=0, inside=0, ticks=0, moved=0.0, line=0, line_ref=0, clears=0, clears_ref=0, own_on=0, kb_on=0, kb_runs=[],
+               again=0, again_same=0, again_more=0, again_diff=[], refused=0, refused_bad=[])
     rows = []
     for key, ph in keys:
         dist = 6.0 if key in api.GAUNTLETS else 3.0
@@ -268,10 +281,24 @@ def dodgecam():
         for ref in refs.values():
             tot['line_ref'] += 2 * ref['line']
             tot['clears_ref'] += 2 * ref['clears']
-        for pol in ('step', 'double'):
+        steps = {}
+        for pol in ('step', 'again'):
             for view in ('track', 'fixed', 'side'):
                 ref = refs[view]                                # the standing player with the same view
                 r = dc_run(key, ph, pol, view, dist)
+                if pol == 'step':
+                    steps[view] = r
+                else:                                           # round Y: a press inside the cooldown does nothing
+                    q = steps[view]
+                    tot['again'] += 1
+                    tot['again_more'] += r['presses'] - q['presses']
+                    if r['acc'] == q['acc']:                    # every extra press was refused: the 'step' run again
+                        tot['again_same'] += 1
+                        if not all(r[k] == q[k] for k in ('back', 'cart', 'moved', 'end', 'ticks', 'judged', 'dodged', 'sep', 'line', 'clears')):
+                            tot['again_diff'].append((key, view, {k: (q[k], r[k]) for k in ('presses', 'back', 'moved', 'end', 'ticks', 'judged', 'dodged')}))
+                tot['refused'] += r['refused']
+                if r['refused_bad']:
+                    tot['refused_bad'].append((key, pol, view, r['refused_bad'][:4]))
                 tot['runs'] += 1
                 for k in ('back', 'cart', 'ticks', 'line', 'clears'):
                     tot[k] += r[k]
@@ -280,7 +307,7 @@ def dodgecam():
                 rows.append((key, pol, view, r))
                 lab = f'dodgecam {key} P{ph} ({pol}, view {view})'
                 # her step out of the line may come once per move; with the player moving it must not come more often than a
-                # standing player's + one per back-step / cartwheel the player made (the player moved the line: one answer)
+                # standing player's + one per back-step the player made (the player moved the line: one answer)
                 tot['own_on'] += r['own_on']
                 tot['kb_on'] += len(r['kb_on'])
                 if r['kb_on']:
@@ -294,13 +321,20 @@ def dodgecam():
                    dict(inside=r['inside'][:4], her_on=r['her_on'][:4], clears=r['clear_ticks'][:8], ref=ref['clear_ticks'][:8]))
     if only:
         return
-    ck(f'dodgecam: {tot["runs"]} runs with the real dodge set: {tot["back"]} back-steps after an avoided hit and {tot["cart"]} '
-       f'cartwheels seen, the player travelled {tot["moved"]:.0f} b in all; the camera inside her on {tot["inside"]} of '
+    ck(f'dodgecam: round Y, no double dodge - {tot["refused"]} presses inside the cooldown in the {tot["runs"]} runs: none stamps a '
+       f'dodge or starts a second move (move 2 never seen)', tot['refused'] >= 60 and not tot['refused_bad'] and tot['cart'] == 0,
+       tot['refused_bad'][:4])
+    ck(f'dodgecam: ... the {tot["again"]} runs with a second press 3 t after every dodge ({tot["again_more"]} more presses): the '
+       f'{tot["again_same"]} in which every extra press was refused are the runs without it (the same back-steps, travel, end place, '
+       f'judged and dodged hits, distances); in the others the cooldown had run out and the press was the next dodge',
+       tot['again'] == tot['runs'] // 2 and tot['again_same'] >= 20 and not tot['again_diff'] and tot['again_more'] > 0, tot['again_diff'][:3])
+    ck(f'dodgecam: {tot["runs"]} runs with the real dodge: {tot["back"]} back-steps after an avoided hit and {tot["cart"]} '
+       f'cartwheels seen (none: removed), the player travelled {tot["moved"]:.0f} b in all; the camera inside her on {tot["inside"]} of '
        f'{tot["ticks"]} ticks; her body in the camera line {tot["line"]} ticks (the standing player with the same views: {tot["line_ref"]}); '
        f'her steps out of the line {tot["clears"]} (standing: {tot["clears_ref"]}); the player\'s own move closer than '
-       f'{SEP_MIN} b to her on {tot["own_on"]} ticks (a direction-less double dodge goes sideways-and-back from her: player/dodge/side), knocked back by '
+       f'{SEP_MIN} b to her on {tot["own_on"]} ticks, knocked back by '
        f'her hit across her way on {tot["kb_on"]} ({tot["kb_runs"][:4]})',
-       tot['back'] >= 20 and tot['cart'] >= 10 and tot['inside'] == 0, tot)
+       tot['back'] >= 20 and tot['cart'] == 0 and tot['inside'] == 0, tot)
 
 
 # ============================================================================================================ trailcut
@@ -392,14 +426,14 @@ def trailcut():
 # ============================================================================================================ dodgelock
 DL_REAL = ('rlk:player/dash', 'rlk:player/dash_go', 'rlk:player/dash_dir', 'rlk:player/dash_lookvec', 'rlk:player/dash_norm',
            'rlk:player/dodge/', 'rlk:player/dash_move_tick', 'rlk:player/dash_sub', 'rlk:player/def/dodge_stamp',
-           'rlk:player/def/dg_refund', 'rlk:char/motion/dash', 'rlk:char/motion/dash2', 'rlk:char/motion/dash_l',
+           'rlk:player/def/dg_refund', 'rlk:char/motion/dash', 'rlk:char/motion/dash_l',
            'rlk:char/motion/dash_b', 'rlk:player/def/beat/act', 'rlk:view/dash_dir')
 DL_STUB = ('rlk:player/dodge/snd_', 'rlk:player/def/reset', 'rlk:player/dash_fail')
 
 
 class DlWorld(V.SwapWorld):
-    """test_vi's SwapWorld + the real dodge set (player/dash -> dash_go -> dodge/again, the moves, the back-step, the avatar's
-    crouch / stand-in rig / clip calls). The rig characters' clip engine (char/motion/start) stays an empty call: their own
+    """test_vi's SwapWorld + the real dodge (player/dash -> dash_go, the moves, the back-step, the avatar's crouch / clip
+    calls). The rig characters' clip engine (char/motion/start) stays an empty call: their own
     rig is hidden / shown by char/cine like any other part; the move itself is real."""
 
     def load(self, fid):
@@ -410,7 +444,7 @@ class DlWorld(V.SwapWorld):
     def cmd(self, t, ctx):
         if t[:3] == ['time', 'query', 'gametime']:
             return self.now
-        if t[0] == 'tp' and len(t) == 9 and t[5] == 'facing':      # tp <sel> <x y z> facing <x y z> (char/motion/lite/face)
+        if t[0] == 'tp' and len(t) == 9 and t[5] == 'facing':      # tp <sel> <x y z> facing <x y z> (char/motion/dash_face)
             pos, tgt = self.coords(t[2:5], ctx), self.coords(t[6:9], ctx)
             es = self._es(t[1], ctx)
             for e in es:
@@ -443,17 +477,15 @@ def dl_setup(ch):
     w.setsc('#btAdj', 'cb', 0)
     w.setsc('#dgTry', 'cb', -1000)
     w.setsc('#dgMv', 'cb', 0)
-    w.setsc('#dgN', 'cb', 0)
     w.setsc('#dgCr', 'cb', 0)
     w.setsc('#inAct', 'view', 0)
-    w.setsc('#rcRep', 'tmp', 0)
     w.av.data['pose'] = 'standing'
     w.setsc(pid, 'dashPX', round(w.av.pos[0] * 100))
     w.setsc(pid, 'dashPZ', round(w.av.pos[2] * 100))
     return w
 
 
-MOVES = ('twist', 'lunge', 'back', 'cartwheel')
+MOVES = ('twist', 'lunge', 'back', 'again')        # again = the twist + a second press 3 t later (round Y: refused, no second move)
 
 
 def dl_tick(w, t, start, move, lock):
@@ -468,7 +500,7 @@ def dl_tick(w, t, start, move, lock):
         w.setsc('#inAct', 'view', 1 if t == start else 0)
         w.setsc('#inx', 'view', 100)
         w.setsc('#inz', 'view', 0)
-    if t == start or (move == 'cartwheel' and t == start + 3):
+    if t == start or (move == 'again' and t == start + 3):
         w.call('rlk:player/dash', at())
     for l in PHEAD:
         w.cmd(split(l), V.pctx(w))
@@ -500,7 +532,7 @@ def dodgelock():
     for ch, name in sorted((V.MAN_CH | V.RIG_CH).items()):
         own = 'rig' if ch in V.RIG_CH else 'avatar'
         for move in MOVES:
-            bad, after, travel, alone = [], [], [], []
+            bad, after, travel, standin, mv2 = [], [], [], [], []
             for age in [None] + list(range(0, 10)):
                 w = dl_setup(ch)
                 prof0, hand0 = dict(w.av.data['profile']), dict(w.av.data['hand'])
@@ -512,8 +544,10 @@ def dodgelock():
                     dl_tick(w, t, start, move, lock)
                     b = V.bodies(w)
                     locked = lock is not None and lock[0] <= t < lock[1]
-                    if 'stand-in' in b:
+                    if 'stand-in' in b or (w.sc(('e', w.player.id), 'plActive') or 0) == 1:
                         seen_pl = True
+                    if w.sc('#dgMv', 'cb') == 2:
+                        mv2.append((age, t))
                     if locked:
                         blank = w.av.data.get('profile', {}).get('texture') == 'rlk:skin/blank' and w.av.data.get('invis', 0) > w.now
                         if b != ['actor'] or not blank:
@@ -536,17 +570,17 @@ def dodgelock():
                 if not back:
                     after.append((age, V.bodies(w), w.av.data.get('pose'), w.sc(pid, 'plActive'), w.sc(pid, 'dashMoveT'),
                                   w.sc('#dgCr', 'cb')))
-                if age is None and move == 'cartwheel' and ch in V.MAN_CH:
-                    alone.append(seen_pl)
+                if seen_pl:
+                    standin.append(age)
             ck(f'dodgelock {name} ({"rig" if ch in V.RIG_CH else "mannequin"} character), the {move}: alone and with a lock starting at each '
                f'tick 0-9 of it: exactly one body at the end of every tick (the actor alone inside the lock, the avatar invisible and '
                f'blank)', not bad, bad[:6])
             ck(f'dodgelock {name}, the {move}: the hidden avatar does not travel during the lock', not travel, travel[:4])
             ck(f'dodgelock {name}, the {move}: after the hand-back (and without a lock) nothing of the dodge is left (standing pose, no '
                f'stand-in rig, no move, the {own} back as it was)', not after, after[:4])
-            if alone:
-                ck(f'dodgelock {name}, the cartwheel without a lock: the stand-in rig shows and plays its 9 ticks (rlk:tick runs it '
-                   f'when no beat runs), then goes', all(alone) and not after, (alone, after[:2]))
+            if move == 'again':
+                ck(f'dodgelock {name}, a second press 3 t after the twist (round Y: no double dodge): no second move (#dgMv never 2) '
+                   f'and the stand-in rig never shows, with a lock or without', not standin and not mv2, (standin[:4], mv2[:4]))
     ck(f'dodgelock: {tot} ticks looked at (7 characters x 4 moves x every lock age)', tot > 2000, tot)
 
 

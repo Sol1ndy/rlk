@@ -91,14 +91,15 @@ function solve(frame, axis, grip, scale) {
 }
 const SWORD_AXIS = [-Math.SQRT1_2, Math.SQRT1_2, 0], SWORD_GRIP = [0.28, -0.28, 0], SWORD_SCALE = 0.85;
 export const BEAT_CLIPS = ['pparry', 'pdodge'];
-// Round W (lane WP): the dodge itself (the reference game's dodge set; the old dash is gone). dash = the plain dodge with no
+// Round W (lane WP): the dodge itself (the reference game's dodge; the old dash is gone). dash = the plain dodge with no
 // direction held (a twist on the spot), dash_l = with a direction held (a low lunge-step), dash_b = the move turned into a
-// back-step away from the attacker when the dodge avoided an attack, dash2 = the second move of a double dodge (an aerial
-// cartwheel). Rig characters: compiled clips, weapon on the back ("sheathed", as the old dash clip was); the mannequin
-// characters: the mannequin's own crouch pose for dash / dash_l / dash_b (player/dodge/crouch), dash2 = the stand-in rig (lite/f).
-export const DODGE_CLIPS = ['dash', 'dash_l', 'dash_b', 'dash2'];
+// back-step away from the attacker when the dodge avoided an attack. Rig characters: compiled clips, weapon on the back
+// ("sheathed", as the old dash clip was); the mannequin characters: the mannequin's own crouch pose (player/dodge/crouch).
+// Round Y (the user, 11-30): the double dodge is removed - its aerial cartwheel (clip dash2, the stand-in rig's lite/f,
+// char/motion/dash2, lite/start_f) is no longer generated; the stand-in rig plays the two beat clips only.
+export const DODGE_CLIPS = ['dash', 'dash_l', 'dash_b'];
 const DODGE_ACTIVE = DODGE_CLIPS.map(c => `unless data storage rlk:player_motion active{clip:"${c}"}`).join(' ');
-const LITE_CLIPS = [['pparry', 'p'], ['pdodge', 'd'], ['dash2', 'f']];        // clip, its lite/<short>/ folder; plClip = index + 1
+const LITE_CLIPS = [['pparry', 'p'], ['pdodge', 'd']];        // clip, its lite/<short>/ folder; plClip = index + 1
 const bodyOnly = f => Object.fromEntries(BODY.map(k => [k, r3(f.pose[k])]));
 export const LITE = [                          // #charN, the cutscene actor's part models, what the mannequin holds
   {n: 1, key: 'lumine', hold: 'sword'}, {n: 4, key: 'clorinde', hold: 'sword'},
@@ -286,17 +287,17 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
   const HIDE = ['effect give @e[tag=rlk_av,limit=1] minecraft:invisibility infinite 0 true', 'item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand with minecraft:air', 'item replace entity @e[tag=rlk_av,limit=1] weapon.offhand with minecraft:air'];
   fn('lite/hide', ['# The mannequin is hidden while its stand-in rig plays (as char/motion/hide_avatar does for the rig characters).', ...HIDE].join('\n'));
   LITE_CLIPS.forEach(([name, short], ci) => fn(`lite/start_${short}`, [
-    `# @s = player (a mannequin character; from ${M}/${name === 'pparry' ? 'beat/parry' : name === 'pdodge' ? 'beat/dodge' : 'dash'}): play ${name} on the stand-in rig. Nothing in developer mode (no avatar).`,
+    `# @s = player (a mannequin character; from ${M}/${name === 'pparry' ? 'beat/parry' : 'beat/dodge'}): play ${name} on the stand-in rig. Nothing in developer mode (no avatar).`,
     'execute unless entity @e[tag=rlk_av,limit=1] run return 0',
     '# parts left by another character or an unfinished run are not reused',
     'execute unless score @s plActive matches 1 run kill @e[tag=rlk_pl]',
     ...LITE.map(c => `${liteIf(c)} unless entity @e[tag=rlk_pl,limit=1] at @e[tag=rlk_av,limit=1] run function ${M}/lite/spawn_${c.key}`),
     'execute unless entity @e[tag=rlk_pl,limit=1] run return 0',
     'scoreboard players set @s plActive 1', 'scoreboard players set @s plTick -1', `scoreboard players set @s plClip ${ci + 1}`, `scoreboard players set @s plLen ${src[name].length}`,
-    name === 'dash2' ? '# heading: as the avatar faces; char/motion/dash turns it to the dodge direction (lite/face)' : '# heading: toward the attacker (the beat\'s tag), else as the avatar faces; fixed for the clip',
+    '# heading: toward the attacker (the beat\'s tag), else as the avatar faces; fixed for the clip',
     'kill @e[tag=rlk_pl_basis]', 'execute at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_pet","rlk_pl_basis"]}',
     'execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_av,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl_basis,limit=1] ~ ~ ~ ~ ~',
-    ...(name === 'dash2' ? [] : ['execute if entity @e[tag=rlk_bt_atk,limit=1] as @e[tag=rlk_pl_basis,limit=1] at @s facing entity @e[tag=rlk_bt_atk,limit=1] feet rotated ~ 0 run tp @s ~ ~ ~ ~ ~']),
+    'execute if entity @e[tag=rlk_bt_atk,limit=1] as @e[tag=rlk_pl_basis,limit=1] at @s facing entity @e[tag=rlk_bt_atk,limit=1] feet rotated ~ 0 run tp @s ~ ~ ~ ~ ~',
     'execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl] ~ ~ ~ ~ 0',
     `function ${M}/lite/hide`].join('\n')));
   fn('lite/tick', ['# @s = player, once per game tick while the stand-in rig plays (player/def/beat/post, after the avatar moved).',
@@ -309,11 +310,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
     `function ${M}/lite/hide`,
     'execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl] ~ ~ ~ ~ 0',
     `execute if score @s plClip matches 1 run return run function ${M}/lite/p/pose`,
-    `execute if score @s plClip matches 3 run return run function ${M}/lite/f/pose`,
     `function ${M}/lite/d/pose`].join('\n'));
-  fn('lite/face', ['# The stand-in rig\'s heading -> the dodge direction (macro dx / dz = the unit vector, from char/motion/dash).',
-    '$execute as @e[tag=rlk_pl_basis,limit=1] at @s run tp @s ~ ~ ~ facing ~$(dx) ~ ~$(dz)',
-    'execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl] ~ ~ ~ ~ 0'].join('\n'));
   fn('lite/stop', ['# @s = player. The stand-in rig goes, the mannequin shows again with its weapon (as char/motion/stop).',
     'scoreboard players set @s plActive 0', 'kill @e[tag=rlk_pl]', 'kill @e[tag=rlk_pl_basis]',
     'execute if entity @e[tag=rlk_av,limit=1] run effect clear @e[tag=rlk_av,limit=1] minecraft:invisibility',
@@ -342,7 +339,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
   fn('beat/dodge', ['# @s = player, on the trigger tick of a perfect dodge (player/def/beat/start_d; round W: at once, no wind-up): the back',
     '# handspring - launch, 360 degrees backward in 6 ticks, landed facing the attacker on tick 7, the ready stance on tick 10 (clip',
     '# pdodge) - and the red-pink body glow. Rig characters play their clip, mannequin characters the stand-in rig.',
-    '# Not while a move-locked action plays, nor over a rig clip other than the dodge\'s own (dash / dash2): the flip is presentation',
+    '# Not while a move-locked action plays, nor over a rig clip other than the dodge\'s own (dash / dash_l / dash_b): the flip is presentation',
     '# and never cuts the player\'s own action. The glow starts either way.',
     `execute if score @s pmMoveLock matches 1 run return run function ${M}/beat/tint_on`,
     `execute if score @s pmActive matches 1 ${DODGE_ACTIVE} run return run function ${M}/beat/tint_on`,
@@ -351,7 +348,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
     `execute if data storage rlk:player_motion active{clip:"pdodge_i"} run function ${M}/beat/face`,
     ...LITE.map(c => `${liteIf(c)} run function ${M}/lite/start_d`),
     `function ${M}/beat/tint_on`].join('\n'));
-  // char/motion/dash: the dodge's avatar motion (player/dash_go). #dgMv cb 1 = the plain step, 2 = the second move.
+  // char/motion/dash: the dodge's avatar motion (player/dash_go). #dgMv cb 1 = the twist, 3 = the lunge-step.
   const faceArgs = ['execute store result storage rlk:player_motion face.dx double 0.01 run scoreboard players get @s dashUX',
     'execute store result storage rlk:player_motion face.dz double 0.01 run scoreboard players get @s dashUZ'];
   const stepClip = (clip, sign) => [
@@ -361,23 +358,15 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
     ...faceArgs.map(l => sign < 0 ? l.replace('double 0.01', 'double -0.01') : l), `function ${M}/dash_face with storage rlk:player_motion face`];
   fn('dash', ['# @s = player, from player/dash_go: the avatar\'s dodge motion (round W: the reference game\'s dodge set; build_player_beat.mjs).',
     '# #dgMv cb 1 = the plain dodge with no direction held: a twist on the spot (clip dash, 6 ticks), 3 = with a direction held: a',
-    '# low lunge-step (clip dash_l, 10 ticks), 2 = the second move of a double dodge (char/motion/dash2). Mannequin characters: the',
-    '# mannequin\'s own crouch pose while the body moves (player/dodge/crouch -> stand). The clip\'s yaw is locked and its basis turned',
-    '# to the dodge direction (player/dash_dir: dashUX / dashUZ, unit x 100).',
-    `execute if score #dgMv cb matches 2 run return run function ${M}/dash2`,
+    '# low lunge-step (clip dash_l, 10 ticks). Mannequin characters: the mannequin\'s own crouch pose while the body moves',
+    '# (player/dodge/crouch -> stand). The clip\'s yaw is locked and its basis turned to the dodge direction (player/dash_dir:',
+    '# dashUX / dashUZ, unit x 100). Round Y: the double dodge (#dgMv 2, char/motion/dash2) is removed.',
     `execute if score #dgMv cb matches 3 run return run function ${M}/dash_l`,
     ...stepClip('dash', 1)].join('\n'));
   fn('dash_l', ['# @s = player (char/motion/dash): the lunge-step clip toward the dodge direction.', ...stepClip('dash_l', 1)].join('\n'));
-  fn('dash_b', ['# @s = player (player/dodge/away: the dodge avoided an attack; not over the perfect dodge\'s handspring or the cartwheel):',
+  fn('dash_b', ['# @s = player (player/dodge/away: the dodge avoided an attack; not over the perfect dodge\'s handspring):',
     '# the upright back-step (clip dash_b, 8 ticks) facing the attacker - the basis is turned against the move (dashUX / dashUZ x -1).',
     ...stepClip('dash_b', -1)].join('\n'));
-  fn('dash2', ['# @s = player (char/motion/dash): the double dodge\'s second move, an aerial cartwheel along the dodge direction (9 ticks;',
-    '# rig characters: clip dash2, mannequin characters: the stand-in rig, lite/f).',
-    ...rig.map(([char, info]) => `execute if score #charN tmp matches ${info.id} run function ${M}/start {char:"${char}",clip:"dash2"}`),
-    ...faceArgs,
-    `execute if data storage rlk:player_motion active{clip:"dash2"} run return run function ${M}/dash_face with storage rlk:player_motion face`,
-    ...LITE.map(c => `${liteIf(c)} run function ${M}/lite/start_f`),
-    `execute if score @s plActive matches 1 if score @s plClip matches 3 run function ${M}/lite/face with storage rlk:player_motion face`].join('\n'));
   // The weapon glows yellow-white: the rig weapon's model -> its _glow variant (shell + full brightness); a mannequin's sword ->
   // the vanilla model + glow card; a catalyst character: a light in the hand of the stand-in rig and the floating catalyst lit.
   // Every write to a display carries a changed shadow_strength: a bare NBT write would replay its last interpolation
