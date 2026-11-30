@@ -11,21 +11,21 @@ camera rider sits ~2.36 b over the avatar's feet (core/cam_ok measured from ther
 collide_run.py / g1fail_run.py made a gate (<S>/cb/collide/, 11-16):
 
   fight   every pattern of api.P1 (phase 1) and api.P2 (phase 2) and both gauntlets (their fail branch: nobody parries) in the
-          H1 world (the real core, judge, hazards and the REAL dodge set), the player's camera rider at seat height (the
+          H1 world (the real core, judge, hazards and the REAL dodge), the player's camera rider at seat height (the
           player entity's eyes `eye` b over its feet = the avatar's feet; 2.11 / 2.36 / 2.85 for the three camera settings,
           --eye), the game's tick order: the walk is the avatar's Motion set before the functions (view/move's own clamp line,
           view/body_rule) and applied after them (vanilla physics, then the ground friction 0.546), the knockback marker's
           steps in rlk:tick's place. Players: walk (toward her at 0.216 b/t, stopping 1.5 b from her as a player would; the
           dodge one tick before every hit: a lunge-step while walking, else the twist toward her), hold (W held through her,
           no dodge), sprint (W + sprint, 0.28 b/t), lunge (W held + the dodge before every hit: the lunge-step into her),
-          stand (no walk; the dodge and the double dodge's cartwheel 3 t later); start 3 / 6 / 10 b in front of her (the
+          stand (no walk; the dodge, and a second press 3 t later that round Y refuses: no double dodge); start 3 / 6 / 10 b in front of her (the
           gauntlets: 6 b, from the south, north, east and west). Gate: at the end of no tick is her body (any height) nearer
           than the rule to the avatar on the floor plane, and no knockback of hers pushes the player toward her.
   sep     the soft separation (core/sep) alone: an avatar put 1.0 b off her is moved straight away from her (<= 0.25 b a
           tick, at the rule after two ticks); with a wall behind it, not into the wall; at the arena's edge, not out of it;
           not on a beat's held tick (mboss/main does not run) nor while a camera holds the player; a W-holding avatar at the
           rule keeps it through the tick's physics (its Motion clamped: core/sep_motion and view/body_rule).
-  moves   the player's own moves toward her: the twist, the lunge-step, the back-step and the cartwheel (player/dodge/body),
+  moves   the player's own moves toward her: the twist, the lunge-step and the back-step (player/dodge/body),
           아를레키노's E (char/arlecchino/skill_dash on her), 클로린드's lunge (player/nudge -> player/step_move_tick) end at the
           rule (her body) / 1.6 b (a boss body), and a move away from her is never stopped.
   cam     core/cam_ok at the three seat heights: a floor point 1.0 / 1.5 b off the avatar fails (its body clause); 2.0 b with
@@ -359,7 +359,7 @@ def move_run(dodge_mv, dist=1.9, toward=True):
 
 
 def moves():
-    for mv, name in ((1, 'twist'), (3, 'lunge-step'), (4, 'back-step'), (2, 'cartwheel')):
+    for mv, name in ((1, 'twist'), (3, 'lunge-step'), (4, 'back-step')):
         lo, last = move_run(mv, 1.9)
         ck(f'moves: the {name} straight at her from 1.9 b stops in front of her (closest {lo:.3f} b >= {RULE})', lo >= RULE - 1e-6)
         lo2, last2 = move_run(mv, 1.45, toward=False)

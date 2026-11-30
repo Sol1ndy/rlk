@@ -253,9 +253,24 @@ LANE_XB = 'round X lane XB (11-16): the body rule on the player\'s side, the kno
 ALLOW[LANE_XB] = [F + r'view/(?:move|body_rule|body_sqrt)\.mcfunction',
                   F + r'player/(?:dash_move_tick|step_move_tick|step_body|body_next|dodge/body)\.mcfunction',
                   F + r'char/arlecchino/skill_dash\.mcfunction', F + r'mboss/(?:kb_src|hurt|hz/init)\.mcfunction']
+# Round Y, lane YP (11-30, wip/y-player; tools/dev/plan/combat/yp_progress.md): the double dodge is removed (the user: 「더블 닷지는
+# 없애」) - player/dash, dash_go, dash_dir, dash_move_tick, dodge/{away,body,cut,len,speed,stop}, def/dodge_stamp, player/tick,
+# combat/rc_hold, rlk:tick, load and the generated char/motion/{dash,dash_b,beat/dodge,beat/parry,lite/tick} change; gone:
+# player/dodge/{again,side,clear,clear2,snd_flip,speed2}, char/motion/dash2, every clip / fx / event file dash2, the stand-in rig's
+# lite/{f/**,start_f,face}, and the pose files round W left behind past the shortened dash (6 t) / pdodge (13 t) clips. The
+# out-of-combat sprint: x 2 (load) and eased (view/move, the new view/sprint_ramp). Most of these paths already belong to the
+# round V / W / X groups above (the first group that allows a path names it); this group is the round's own list.
+LANE_YP = 'round Y lane YP (11-30): the double dodge removed, the out-of-combat sprint x 2 and eased'
+ALLOW[LANE_YP] = [F + r'view/(?:move|sprint_ramp)\.mcfunction',
+                  F + r'player/(?:dash[a-z_]*|dodge/.+|tick|def/dodge_stamp)\.mcfunction', F + r'combat/rc_hold\.mcfunction',
+                  F + r'(?:tick|load)\.mcfunction', F + r'char/motion/dash(?:2|_l|_b)?\.mcfunction',
+                  F + r'char/motion/clips/(?:arle|skirk|navia)/(?:dash2?|pdodge(?:_i)?)/.+',
+                  F + r'char/motion/(?:(?:arle|skirk|navia)_fx|events/(?:arle|skirk|navia))/dash2\.mcfunction',
+                  F + r'char/motion/(?:beat|lite)/.+']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21
+              LANE_YP,                              # lane YP: the double dodge's files, the stale pose files of round W
               LANE_R,                               # lane R's removals
               LANE_C,                               # lane C: the dash charges / gauge / i-frames, hurt_nd, hw_dash
               'combat P late-game lag (11-10)'}     # engravings/info_pass(_one), items/scan_add: replaced by B3 / B4

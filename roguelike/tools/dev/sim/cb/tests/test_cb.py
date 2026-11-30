@@ -3,8 +3,8 @@
 datapack root (read only).
 
     python3 test_cb.py <datapack root> [section ...]
-      sections: static input lock judge tiers dodge cool double context energy cd bal boss near raiden readers fx beat bossloop
-                beatloop cost
+      sections: static input lock judge tiers dodge cool moves sprint context energy cd bal boss near raiden readers fx beat
+                bossloop beatloop cost
                 (default: all)
 
   static   the dash charges / HUD gauge / dash_iframe / hurt_nd are gone; dashInvT is written only by the non-dodge
@@ -34,11 +34,17 @@ datapack root (read only).
   dodge    perfect 0-2 t for every class; loose 3-6 t for normal and elite, not for bosses; 7+ nothing
   cool     review A-12: the dodge cooldown is 18 t after a dodge that avoided nothing and 12 t after one that avoided an
            attack (perfect or loose; the refund once per dodge); 질주 2 = 14 / 10; the fail sound only on a fresh press
-  double   round W (the dash is gone: the reference game's dodge set): the speed tables and the real moves - no direction:
+  moves    round W (the dash is gone: the reference game's dodge): the speed tables and the real moves - no direction:
            a 0.4 b twist on the spot (3 t); a direction held: a 1.6 b lunge-step that way (5 t); a dodge that avoided an
-           attack: a 2.7 b back-step straight away from the attacker (4 t, once per stamp); a second press 1..#dgChW t later
-           = the double dodge's cartwheel (2.2 b in 6 t, a new stamp with its own perfect / loose window and refund, the
-           cooldown + #dashCoolT), one per set; a press after the window or after the second move is refused
+           attack: a 2.7 b back-step straight away from the attacker (4 t, once per stamp). Round Y (the user, 11-30: 「더블
+           닷지는 없애」): no second move - a press inside the cooldown (1 / 4 / 10 / 17 t after the first) starts nothing: no
+           stamp, no window, no move, the cooldown untouched; the next dodge when the cooldown is over; the cartwheel's
+           files, constants and score holders are gone (static)
+  sprint   round Y (the user, 11-30): the out-of-combat sprint is walking x 2 (#viewSprintOoc 200, one number in load; in a
+           fight x 1.3 as before) and the multiplier is eased (view/sprint_ramp, #viewSprintAcc 10 %p a tick): view/move's
+           own speed lines give x 1.4 on the first sprinting tick and x 2.0 from the 7th; a sprint begun in a fight is x 1.3
+           from its first tick; a fight starting mid-sprint eases down to x 1.3; a tick without the sprint starts the ease
+           again; a swing takes no multiplier; #viewSprintAcc 0 = at once
   context  cm brain / projectile (owner by cmId) / elite class / Raiden / the boss framework (hurt_ctx: boss body) /
            vanilla (ctx_va): attacker tag rlk_hc_atk, class, kind; the tag never outlives the judge
   energy   +10 pt (1000) once per dodge (a second hit in the same window gives none), clamped at the burst cost, 스커크
@@ -370,6 +376,25 @@ def t_static():
             'player/hud/part', 'mboss/hurt_nd', 'items/proc/hw_dash')
     ck('static: the dash charge / gauge / i-frame files and mboss/hurt_nd are gone', not [g for g in gone if g in fns],
        [g for g in gone if g in fns])
+    # round Y (the user, 11-30: no double dodge): the cartwheel's functions, clips, stand-in rig path, constants and holders
+    gone2 = [k for k in fns if k in ('player/dodge/again', 'player/dodge/side', 'player/dodge/clear', 'player/dodge/clear2',
+                                     'player/dodge/snd_flip', 'player/dodge/speed2', 'char/motion/dash2', 'char/motion/lite/start_f',
+                                     'char/motion/lite/face')
+             or re.search(r'(^|/)dash2(/|$)', k) or k.startswith('char/motion/lite/f/')]
+    ck('static: round Y - the double dodge\'s files are gone (player/dodge/again / side / clear / clear2 / snd_flip / speed2, '
+       'char/motion/dash2, every clip dash2, the stand-in rig\'s lite/f, start_f, face)', not gone2, gone2[:8])
+    pat = re.compile(r'#dgChW|#dgSide|#dgN\b|#dgPrev|#rcRep|dash2|plClip matches 3|#dgMv cb (matches )?2\b|rlk_dgfr|rlk_dgref')
+    bad = sorted({k for k, v in fns.items() for l in code(v) if pat.search(l)})
+    ck('static: ... and no command names its constants / holders (#dgChW, #dgSide, #dgN, #dgPrev, #rcRep), the move 2 or the clip',
+       not bad, bad[:8])
+    stale = [k for k in fns if re.fullmatch(r'char/motion/clips/\w+/dash/pose/(\d+)', k) and int(k.rsplit('/', 1)[1]) > 6
+             or re.fullmatch(r'char/motion/clips/\w+/pdodge(_i)?/pose/(\d+)', k) and int(k.rsplit('/', 1)[1]) > 13
+             or re.fullmatch(r'char/motion/lite/d/(\d+)', k) and int(k.rsplit('/', 1)[1]) > 13]
+    ck('static: ... no pose file past a dodge / beat clip\'s length (dash 6, pdodge 13; round W left the longer clips\' files)',
+       not stale, stale[:8])
+    lt = [k for k, v in fns.items() for l in code(v) if 'char/motion/lite/tick' in l]
+    ck('static: ... the stand-in rig ticks only inside a beat (player/def/beat/post; rlk:tick\'s beat-less line is gone)',
+       lt == ['player/def/beat/post'], lt)
     bad = [k for k, v in fns.items() if k != 'uninstall' and re.search(r'\b(dashCharge|dashRegen|#dashMax|#dashRegenT|#hudSeg|hudKey|hwDashEnd)\b', '\n'.join(code(v)))]
     ck('static: nothing reads the dash charges, the gauge or the hwamu dash stamp (uninstall still removes the old objectives)', not bad, bad[:8])
     writers = sorted(k for k, v in fns.items() for l in code(v) if re.search(r'scoreboard players (set|operation) \S+ dashInvT (?!=)', l)
@@ -538,12 +563,13 @@ def t_input():
     for _ in range(5):
         prepass(s)
         cooldown(s)
+    n0 = len(s.calls('rlk:player/dash_go'))
     s.call('rlk:player/dash', pctx(s))
     t2, c2 = P(s, 'dgAt'), P(s, 'dashCool')
     s.call('rlk:player/dash', pctx(s))
-    ck('input: a second press 5 t later is the double dodge (new stamp, cooldown 13 + 18); a third press inside the cooldown is '
-       'refused (no charges, one double per set)', t2 == t1 + 5 and c2 == 13 + G(s, '#dashCoolT') and P(s, 'dgAt') == t2
-       and G(s, '#dgMv', 'cb') == 2, (t1, t2, c2, P(s, 'dgAt')))
+    ck('input: a second press 5 t later, inside the cooldown, is refused (no charges, no double dodge: no new stamp, the cooldown '
+       'runs on at 13), and so is a third', t2 == t1 and c2 == G(s, '#dashCoolT') - 5 and P(s, 'dgAt') == t1
+       and P(s, 'dashCool') == c2 and len(s.calls('rlk:player/dash_go')) == n0, (t1, t2, c2, P(s, 'dgAt')))
     # review A-02: the F5 use-item click (rcU, set by the advancement of the tick before) held for 30 ticks
     fresh(s)
     s.log.clear()
@@ -561,8 +587,8 @@ def t_input():
         cooldown(s)
     ck('input: a held use-item click (rcU every tick, 30 t) is a right-click on ticks 0, 4, 8 ... only (review A-02)',
        hold == list(range(0, 30, 4)), hold)
-    ck('input: ... rcT counts the held ticks (1..30) and the dodge repeats only when the cooldown is over (a held repeat '
-       'never chains the double dodge)',
+    ck('input: ... rcT counts the held ticks (1..30) and the dodge repeats only when the cooldown is over (the repeats inside it '
+       'are refused)',
        rct == list(range(1, 31)) and dodges == [0, 20], (rct[:6], dodges))
     ck('input: ... and no fail sound plays while it is held (dash_fail is silent on the 4-t repeats)',
        len(s.calls('rlk:player/dash_fail')) == 6 and not s.calls('rlk:snd/f228'), (len(s.calls('rlk:player/dash_fail')), len(s.calls('rlk:snd/f228'))))
@@ -583,7 +609,7 @@ def t_input():
     # a fresh click inside the cooldown plays the fail sound once; its 4-t repeat (a held click on the eye shield) is silent
     fresh(s)
     prepass(s, rc=True)
-    for _ in range(11):                                   # past the double dodge's window (#dgChW 10)
+    for _ in range(11):                                   # a fresh press (more than 5 t after the last try), still inside the cooldown
         prepass(s)
         cooldown(s)
     s.log.clear()
@@ -858,7 +884,7 @@ def t_lock():
     tiers, ref, mvs = [], 0, []
     for k, h in enumerate((10, 13, 16, 22)):
         while s.gt < t0 + h - 1:
-            prepass(s, rc=(s.gt + 1 == t0 + 4 or s.gt + 1 == t0 + 7))   # dodges on 4 and 7: the step, then the double dodge
+            prepass(s, rc=(s.gt + 1 == t0 + 4 or s.gt + 1 == t0 + 7))   # right-clicks on 4 and 7: the dodge, then a refused press
             cooldown(s)
         acc, _ = prepass(s, f=True)
         ref += not acc
@@ -868,7 +894,7 @@ def t_lock():
         cm_hit(s, e, 60)
         tiers.append(G(s, '#parT'))
         mvs.append(mv)
-    ck(f'lock: F while the dodge cooldown runs and a dodge moves (a step on 4, the double dodge on 7): every press taken, every '
+    ck(f'lock: F while the dodge cooldown runs and a dodge moves (a dodge on 4, a refused right-click on 7): every press taken, every '
        f'hit a perfect parry ({tiers}; moving on the press ticks {mvs})', ref == 0 and tiers == [3] * 4 and mvs[0] >= 1, (tiers, ref, mvs))
     no_errors(s, 'lock')
 
@@ -973,15 +999,13 @@ def t_cool():
        (G(s, '#dashCoolT'), G(s, '#dashCoolHitT')))
 
     def again(hit_at=None, cls=0, hits=1):
-        """a dodge on tick 0, a strike `hit_at` ticks later (or none), a right-click on every later tick with the set's second
-        move taken out (round W: a press 1..#dgChW t later would chain the double dodge; section `double`): -> the tick of
-        the next dodge, what the strike did"""
+        """a dodge on tick 0, a strike `hit_at` ticks later (or none), a right-click on every later tick (each one inside the
+        cooldown is refused: round Y, no double dodge): -> the tick of the next dodge, what the strike did"""
         fresh(s)
         P(s, 'energy', 0)
         prepass(s, rc=True)
         cooldown(s)
         res = None
-        s.setsc('#dgN', 'cb', 2)                          # this set's second move is spent: every later press tests the cooldown
         for k in range(1, 40):
             _, dg = prepass(s, rc=True)
             if dg:
@@ -1044,14 +1068,110 @@ def t_cool():
     no_errors(s, 'cool')
 
 
-# ================================================================================================== the dodge set (round W)
+# ================================================================================================== the out-of-combat sprint (round Y)
+def t_sprint():
+    s, pl = world()
+    fns = {p.relative_to(FN).as_posix()[:-len('.mcfunction')]: code(p.read_text(encoding='utf-8')) for p in FN.rglob('*.mcfunction')}
+    setters = sorted(k for k, v in fns.items() for l in v if re.search(r'scoreboard players (set|add|remove|operation) #viewSprintOoc tmp', l))
+    readers = sorted({k for k, v in fns.items() for l in v if '#viewSprintOoc' in l} - {'load'})
+    ck('sprint: #viewSprintOoc 200 (walking x 2; the user 11-30, was 300), #viewSprint 130, #viewSprintAcc 10, #viewWalk 2159; the '
+       'multiplier is one number: set once, in load, read only by view/move',
+       (G(s, '#viewSprintOoc'), G(s, '#viewSprint'), G(s, '#viewSprintAcc'), G(s, '#viewWalk')) == (200, 130, 10, 2159)
+       and setters == ['load'] and readers == ['view/move'],
+       (G(s, '#viewSprintOoc'), G(s, '#viewSprint'), G(s, '#viewSprintAcc'), setters, readers))
+    vm = fns['view/move']
+    head = [l for l in vm if '#spRk view' in l]
+    i0 = vm.index('scoreboard players operation #sp view = #viewWalk tmp')
+    i1 = next(i for i, l in enumerate(vm) if 'rlk:view/sprint_ramp' in l)
+    blk = vm[i0:i1 + 1]
+    first_ret = next(i for i, l in enumerate(vm) if ' return ' in l)
+    ck('sprint: view/move resets the eased multiplier before its first return (two lines on #spRk) and calls view/sprint_ramp on '
+       'the sprinting line only (forward + the sprint key, not while swinging)',
+       len(head) == 2 and all(vm.index(l) < first_ret for l in head) and blk[-1].startswith('execute if score #f view matches 1 unless '
+       'score @s swHold matches 1 if predicate rlk:in_sprint run function'), (head, blk[-1]))
+    P(s, 'moveSpeed', 100)
+
+    def tick(sprint, combat=False, swing=False, boss=False):
+        """view/move's speed lines for one tick (the sprint key's predicate decided here): -> #sp view (b / tick x 10000);
+        sprint None = a tick on which view/move returns before them (no input, a dodge moving, a move lock)"""
+        s.setsc('#active', 'room', 1 if combat else 0)
+        s.setsc('#combat', 'room', 3 if combat else 0)
+        s.setsc('#mbLive', 'mb', 1 if boss else 0)
+        s.setsc('#f', 'view', 1)
+        P(s, 'swHold', 1 if swing else 0)
+        for l in head:
+            s.cmd(split(l), pctx(s))
+        if sprint is None:
+            return None
+        for l in blk:
+            if ' if predicate rlk:in_sprint' in l:
+                if not sprint:
+                    continue
+                l = l.replace(' if predicate rlk:in_sprint', '')
+            s.cmd(split(l), pctx(s))
+        return G(s, '#sp', 'view')
+    tick(None)
+    tick(None)
+    w = tick(False)
+    out = [tick(True) for _ in range(10)]
+    want = [2159 * m // 100 for m in (140, 150, 160, 170, 180, 190, 200, 200, 200, 200)]
+    ck(f'sprint: out of combat: walking {w} (0.2159 b/t), the sprint x 1.4 on its first tick, + 0.1 a tick, x 2.0 = {out[6]} '
+       f'(0.4318 b/t) from the 7th tick on', w == 2159 and out == want, (w, out))
+    one = tick(False)
+    again_ = [tick(True) for _ in range(3)]
+    ck('sprint: a tick without the sprint (walking) starts the ease again (x 1.4, 1.5, 1.6)', one == 2159 and again_ == want[:3], (one, again_))
+    tick(None)
+    tick(None)
+    inc = [tick(True, combat=True) for _ in range(6)]
+    ck(f'sprint: begun in a fight: x 1.3 = {inc[0]} from the first tick and constant (as before)', inc == [2159 * 130 // 100] * 6, inc)
+    tick(None)
+    tick(None)
+    bs = [tick(True, boss=True) for _ in range(4)]
+    ck('sprint: ... the boss engine live (#mbLive mb 1) counts as a fight', bs == [2159 * 130 // 100] * 4, bs)
+    tick(None)
+    tick(None)
+    for _ in range(9):
+        tick(True)
+    down = [tick(True, combat=True) for _ in range(9)]
+    ck('sprint: a fight starting mid-sprint eases x 2.0 down to x 1.3 in 7 ticks (1.9 ... 1.3), then stays',
+       down == [2159 * m // 100 for m in (190, 180, 170, 160, 150, 140, 130, 130, 130)], down)
+    tick(None)
+    tick(None)
+    for _ in range(9):
+        tick(True)
+    sw = tick(True, swing=True)
+    after = tick(True)
+    ck('sprint: a swing tick takes no sprint multiplier (the walking speed before #swSlow), and the sprint after it eases in again',
+       sw == 2159 and after == want[0], (sw, after))
+    P(s, 'moveSpeed', 120)
+    tick(None)
+    tick(None)
+    ms = [tick(True) for _ in range(8)][-1]
+    P(s, 'moveSpeed', 100)
+    ck(f'sprint: with 120 % move speed the same multipliers on the faster walk ({ms} = 2159 x 1.2 x 2)', ms == (2159 * 120 // 100) * 200 // 100, ms)
+    s.setsc('#viewSprintAcc', 'tmp', 0)
+    tick(None)
+    tick(None)
+    inst = [tick(True) for _ in range(3)]
+    s.setsc('#viewSprintAcc', 'tmp', 10)
+    ck('sprint: #viewSprintAcc 0 = no ease (x 2.0 on the first tick: the 11-16 behaviour at the new number)', inst == [4318] * 3, inst)
+    s.setsc('#viewSprintOoc', 'tmp', 300)
+    tick(None)
+    tick(None)
+    big = [tick(True) for _ in range(20)]
+    s.setsc('#viewSprintOoc', 'tmp', 200)
+    ck('sprint: the number alone sets the top speed (300: x 3.0 after 17 ticks of the same ease)', big[15] == 2159 * 290 // 100
+       and big[16] == big[19] == 6477, big[14:])
+    no_errors(s, 'sprint')
+
+
+# ================================================================================================== the dodge's moves (round W; round Y: no double dodge)
 MOVE = next(l for l in code(rd('player/tick')) if 'dash_move_tick' in l)
 
 
-def t_double():
+def t_moves():
     s, pl = world()
     e = brain(s)
-    chw = G(s, '#dgChW')
 
     def speeds(mv, n):
         s.setsc('#dgMv', 'cb', mv)
@@ -1062,11 +1182,18 @@ def t_double():
             out.append(G(s, '#dgSp'))
         P(s, 'dashMoveT', 0)
         return out
-    tabs = (speeds(1, 3), speeds(3, 5), speeds(4, 4), speeds(2, 6))
-    ck('double: no dash any more - the speed tables (b x 1000 per tick): the twist 200 / 120 / 80 (0.4 b), the lunge-step 500 / 400 / '
-       '350 / 200 / 150 (1.6 b), the back-step 900 / 800 / 600 / 400 (2.7 b), the cartwheel 300 / 450 / 450 / 450 / 350 / 200 (2.2 b); '
-       '#dgChW 10', tabs == ([200, 120, 80], [500, 400, 350, 200, 150], [900, 800, 600, 400], [300, 450, 450, 450, 350, 200])
-       and chw == 10, (tabs, chw))
+    tabs = (speeds(1, 3), speeds(3, 5), speeds(4, 4))
+    lens = []
+    for mv in (1, 3, 4, 2):
+        s.setsc('#dgMv', 'cb', mv)
+        s.call('rlk:player/dodge/len', pctx(s))
+        lens.append(P(s, 'dashMoveT'))
+    P(s, 'dashMoveT', 0)
+    ck('moves: no dash any more - the speed tables (b x 1000 per tick): the twist 200 / 120 / 80 (0.4 b), the lunge-step 500 / 400 / '
+       '350 / 200 / 150 (1.6 b), the back-step 900 / 800 / 600 / 400 (2.7 b); lengths 3 / 5 / 4 t; no table, length or constant of '
+       'a second move (#dgChW unset; the old move number 2 falls back to the twist\'s 3 t)',
+       tabs == ([200, 120, 80], [500, 400, 350, 200, 150], [900, 800, 600, 400]) and lens == [3, 5, 4, 3]
+       and s.sc('#dgChW', 'tmp') is None, (tabs, lens, s.sc('#dgChW', 'tmp')))
 
     def tick(rc=False, hit=False):
         """one game tick: the pre-pass (a right-click on the eye shield), player/tick's move line, a strike, the cooldown"""
@@ -1094,7 +1221,7 @@ def t_double():
         tick()
         trail.append(at())
     moved = round(trail[-1][1] - p0[1], 3)
-    ck(f'double: a plain dodge with no direction held: a twist on the spot, {moved} b forward (0.4) in 3 ticks and stops (no 3-b dash)',
+    ck(f'moves: a plain dodge with no direction held: a twist on the spot, {moved} b forward (0.4) in 3 ticks and stops (no 3-b dash)',
        dg and abs(moved - 0.4) < 0.02 and trail[2] == trail[4] and G(s, '#dgMv', 'cb') == 1 and P(s, 'dashCool') == G(s, '#dashCoolT') - 5,
        (trail, P(s, 'dashCool')))
     # a direction held (the body moved 0.2 b along +x in the tick before): a 1.6 b lunge-step that way
@@ -1107,7 +1234,7 @@ def t_double():
     for _ in range(6):
         tick()
     dx, dz = round(pl.pos[0] - 0.5, 3), round(pl.pos[2] - 0.5, 3)
-    ck(f'double: a plain dodge with a direction held (+x): a lunge-step {dx} b that way (1.6) in 5 ticks', dg and mv == 3
+    ck(f'moves: a plain dodge with a direction held (+x): a lunge-step {dx} b that way (1.6) in 5 ticks', dg and mv == 3
        and abs(dx - 1.6) < 0.03 and abs(dz) < 0.02, (dg, mv, dx, dz))
     # a dodge that avoids an attack: a back-step straight away from the attacker (the brain stands at +x)
     fresh(s)
@@ -1122,97 +1249,56 @@ def t_double():
         tick()
     dx, dz = pl.pos[0] - x0, pl.pos[2] - z0
     d = round(math.hypot(dx, dz), 3)
-    ck(f'double: a perfect dodge of a strike from +x turns the move into a back-step away from it: {d} b (2.7; the direction\'s '
+    ck(f'moves: a perfect dodge of a strike from +x turns the move into a back-step away from it: {d} b (2.7; the direction\'s '
        f'octagonal norm costs ~5 %) along -x ({round(dx, 2)}) in 4 ticks', lost == 0 and mv == 4 and 2.5 <= d <= 2.8 and dx < -2.4,
        (lost, mv, dx, dz, pl.pos))
-    # the double dodge: a second press k ticks later
-    for k in (1, 4, chw):
+    # round Y (the user, 11-30: 「더블 닷지는 없애」): a second press inside the cooldown starts nothing
+    cd = G(s, '#dashCoolT')
+    for k in (1, 4, 10, cd - 1):
         fresh(s)
         pl.pos = [0.5, 64.0, 0.5]
+        pl.rot = [0.0, 0.0]
         P(s, 'dashPX', 50)
         P(s, 'dashPZ', 50)
         tick(rc=True)
         t1 = P(s, 'dgAt')
         for _ in range(k - 1):
             tick()
-        x0, z0 = pl.pos[0], pl.pos[2]
+        c0, n0, g0 = P(s, 'dashCool'), len(s.calls('rlk:player/dash_fail')), len(s.calls('rlk:player/dash_go'))
         dg, _ = tick(rc=True)
-        mv, t2, c2, mt = G(s, '#dgMv', 'cb'), P(s, 'dgAt'), P(s, 'dashCool'), P(s, 'dashMoveT')
-        for _ in range(7):
+        st = (dg, P(s, 'dgAt') - t1, G(s, '#dgMv', 'cb'), c0 - P(s, 'dashCool'), len(s.calls('rlk:player/dash_fail')) - n0,
+              len(s.calls('rlk:player/dash_go')) - g0)
+        for _ in range(cd - k - 1):
             tick()
-        dx, dz = pl.pos[0] - x0, pl.pos[2] - z0
-        z1 = round(math.hypot(dx, dz), 3)
-        ck(f'double: a second press {k} t after the first is the double dodge: a new stamp, the cartwheel 6 t / {z1} b (2.2; with no '
-           f'direction and no enemy ahead sideways-and-back of the view: dz {dz:.2f} < 0), the cooldown + #dashCoolT ({c2 + 1} = 18 - '
-           f'{k} + 18)', dg and mv == 2 and t2 == t1 + k and mt == 5 and 2.0 <= z1 <= 2.25 and dz < -1.2 and abs(dx) > 1.2
-           and c2 + 1 == 2 * G(s, '#dashCoolT') - k, (dg, mv, t2 - t1, mt, z1, dx, dz, c2))
-        n0 = len(s.calls('rlk:player/dash_fail'))
-        tick(rc=True)
-        ck(f'double: ... a third press inside the cooldown is refused (one double per set)', P(s, 'dgAt') == t2
-           and len(s.calls('rlk:player/dash_fail')) == n0 + 1)
-    # the integration (11-12): with no direction held the cartwheel goes sideways-and-back from the nearest enemy ahead (never toward
-    # it), the sides alternate; with a direction held into an enemy it stops short of the body
-    sides, far = [], []
-    for k in range(2):
-        fresh(s)
-        e.pos = [0.5, 64.0, 3.0]                                # the enemy 2.5 b ahead (the view is +z)
-        pl.pos, pl.rot = [0.5, 64.0, 0.5], [0.0, 0.0]
-        P(s, 'dashPX', 50)
-        P(s, 'dashPZ', 50)
-        tick(rc=True)
-        tick(rc=True)
-        d0 = math.dist(pl.pos[::2], e.pos[::2])
-        for _ in range(8):
-            tick()
-        sides.append(round(pl.pos[0] - 0.5, 2))
-        far.append(round(math.dist(pl.pos[::2], e.pos[::2]) - d0, 2))
-    ck(f'double: no direction, an enemy ahead: the cartwheel goes sideways-and-back from it ({far} b further from it; x {sides}: the '
-       f'sides alternate)', all(f >= 1.2 for f in far) and sides[0] * sides[1] < 0 and min(abs(x) for x in sides) >= 1.0, (far, sides))
+        far = round(math.dist(pl.pos[::2], (0.5, 0.5)), 3)
+        ck(f'moves: a second press {k} t after the first (inside the cooldown) starts nothing: no stamp, no move (the body ends '
+           f'{far} b from the start = the twist\'s 0.4), the cooldown runs on, player/dash_fail once',
+           st == (False, 0, 1, 1, 1, 0) and abs(far - 0.4) < 0.02 and P(s, 'dashCool') == 0
+           and len(s.select('@e[tag=rlk_pl]', pctx(s))) == 0, (st, far, P(s, 'dashCool')))
+        dg, _ = tick(rc=True)
+        ck(f'moves: ... and the press {cd} t after the first (the cooldown over) is the next dodge', dg and P(s, 'dgAt') == t1 + cd
+           and P(s, 'dashCool') == cd - 1, (dg, P(s, 'dgAt') - t1, P(s, 'dashCool')))
+    # the refused press opens no window: a normal mob's strike 1 t after it (9 t after the dodge, past the loose window) lands
     fresh(s)
-    e.pos = [2.0, 64.0, 0.5]                                    # the enemy 1.5 b along the held direction (+x)
-    pl.pos, pl.rot = [0.5, 64.0, 0.5], [0.0, 0.0]
-    P(s, 'dashPX', 50)
-    P(s, 'dashPZ', 50)
+    full(s)
     tick(rc=True)
-    pl.pos = [0.5, 64.0, 0.5]
-    P(s, 'dashPX', 30)                                          # moving +x: a direction held
-    dg, _ = tick(rc=True)
-    for _ in range(8):
-        tick()
-    gap_ = round(math.dist(pl.pos[::2], e.pos[::2]), 2)
-    ck(f'double: a direction held into an enemy: the cartwheel stops short of its body (ends {gap_} b from its centre, > 0.6)',
-       dg and G(s, '#dgMv', 'cb') == 2 and gap_ > 0.6, (dg, gap_, pl.pos))
-    e.pos = [2.5, 64.0, 0.5]
-    fresh(s)
-    tick(rc=True)
-    t1 = P(s, 'dgAt')
-    for _ in range(chw):
-        tick()
-    dg, _ = tick(rc=True)
-    ck(f'double: a press {chw + 1} t after the first (past #dgChW) is refused, no second move', not dg and P(s, 'dgAt') == t1
-       and G(s, '#dgMv', 'cb') == 1)
-    # the second move's own windows: a strike 1 t after the second press is a perfect dodge with its own refund
-    fresh(s)
-    P(s, 'energy', 0)
-    tick(rc=True)
-    for _ in range(2):
+    for _ in range(7):
         tick()
     tick(rc=True)
-    c0 = P(s, 'dashCool')
     _, lost = tick(hit=True)
-    ck('double: a strike 1 t after the second press: a perfect dodge (no damage, +10 pt), the cooldown refunded once by 6 '
-       f'({c0} -> {P(s, "dashCool") + 0})', lost == 0 and G(s, '#pdg') == 1 and P(s, 'energy') == G(s, '#dgEn')
-       and P(s, 'dashCool') == c0 - 1 - (G(s, '#dashCoolT') - G(s, '#dashCoolHitT')), (lost, G(s, '#pdg'), c0, P(s, 'dashCool')))
-    # a strike 5 t after the first press of a set that is then doubled: the first step's loose window still avoids it
+    ck('moves: a strike 1 t after a refused second press (9 t after the dodge) lands: the press gave no perfect / loose window '
+       f'(lost {lost}, no refund: the cooldown {P(s, "dashCool")} = {cd} - 10)', lost > 0 and G(s, '#pdg') == 0 and P(s, 'dashCool') == cd - 10,
+       (lost, G(s, '#pdg'), P(s, 'dashCool')))
+    # ... while the dodge's own windows are as before: a strike 5 t after the press, a refused press in between: avoided
     fresh(s)
     tick(rc=True)
     tick(rc=True)
     for _ in range(3):
         tick()
     _, lost = tick(hit=True)
-    ck('double: a normal mob\'s strike 5 t after the first press, 4 t after the second: avoided (the loose / perfect windows of '
-       'both moves count)', lost == 0, lost)
-    no_errors(s, 'double')
+    ck('moves: a normal mob\'s strike 5 t after the dodge (a refused press 1 t after it): avoided by the dodge\'s loose window, '
+       'the cooldown refunded once', lost == 0 and P(s, 'dashCool') == cd - 6 - (cd - G(s, '#dashCoolHitT')), (lost, P(s, 'dashCool')))
+    no_errors(s, 'moves')
 
 
 # ================================================================================================== context
@@ -1875,6 +1961,24 @@ def t_fx():
         age()
     ck('fx: ... and both are gone afterwards, each killed at the far chunk', not s.select('@e[tag=rlk_cb_fx]', pctx(s))
        and [k[2] for k in s.killed if k[0] == 'mannequin'] == [FAR, FAR], [k[2] for k in s.killed if k[0] == 'mannequin'])
+    # round Y: a locked sequence taking the player (player/tick's head line -> player/dodge/cut) moves a ghost out at once - a
+    # spectator sees an invisible living mannequin as a translucent body
+    pl.pos = [0.5, 64.0, 0.5]
+    fresh(s)
+    prepass(s, rc=True)
+    cm_hit(s, e, 20)
+    g1 = s.select('@e[tag=rlk_cb_ghost]', pctx(s))
+    age()
+    s.killed.clear()
+    pl.tags.add('rlk_mb_camh')
+    for l in [l for l in code(rd('player/tick'))[:6] if 'rlk_mb_camh' in l]:
+        s.cmd(split(l), pctx(s))
+    pl.tags.discard('rlk_mb_camh')
+    out1 = (len(g1), g1[0].alive, 'rlk_cb_ghost' in g1[0].tags, tuple(g1[0].pos), g1[0].data.get('Glowing')) if g1 else None
+    age()
+    ck('fx: round Y - a camera lock holding the player moves the perfect dodge\'s ghost out in that tick (glow off, far chunk, not '
+       'killed in place) and it is killed there on the next tick', out1 == (1, True, False, FAR, 0) and not g1[0].alive
+       and [k[2] for k in s.killed if k[0] == 'mannequin'] == [FAR], (out1, s.killed))
     pl.rot = [0.0, 0.0]
     # review A-09: the crosshair comes back in the tick the overlay ends (view/tick's vBig line, then view/ride_tick's lines)
     vb = [l for l in code(rd('view/tick')) if 'score @s vBig matches' in l]
@@ -2235,7 +2339,7 @@ def t_cost():
     ck(f'cost: the idle pre-pass runs {n} commands (<= 6)', n <= 6, n)
 
 
-SECTIONS = [('static', t_static), ('input', t_input), ('lock', t_lock), ('judge', t_judge), ('tiers', t_tiers), ('dodge', t_dodge), ('cool', t_cool), ('double', t_double),
+SECTIONS = [('static', t_static), ('input', t_input), ('lock', t_lock), ('judge', t_judge), ('tiers', t_tiers), ('dodge', t_dodge), ('cool', t_cool), ('moves', t_moves), ('sprint', t_sprint),
             ('context', t_context), ('energy', t_energy), ('cd', t_cd), ('bal', t_bal), ('boss', t_boss), ('near', t_near), ('raiden', t_raiden),
             ('readers', t_readers), ('fx', t_fx), ('beat', t_beat), ('bossloop', t_bossloop), ('beatloop', t_beatloop), ('cost', t_cost)]
 for name, fn in SECTIONS:

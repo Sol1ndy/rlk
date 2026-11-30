@@ -1,8 +1,6 @@
 # @s = 플레이어, at @s rotated ~ 0. 닷지 이동 한 틱: 이번 틱의 속도 #dgSp(player/dodge/speed, 칸 × 1000)를 서브스텝 4개로 나눠 옮긴다
 # (서브스텝 하나 0.125칸 이하). 검사는 몸 앞면(중심+0.3칸)
 function rlk:player/dodge/speed
-# 옆돌기는 적의 몸 속에서 끝나지 않는다(그 앞에서 멈춤, player/dodge/clear)
-execute if score #dgMv cb matches 2 run function rlk:player/dodge/clear
 # round X: 모든 동작이 몸의 규칙을 지키는 몸(rlk_bodyr: 홍련) 1.4칸 앞에서 멈춘다(player/dodge/body)
 execute if entity @e[tag=rlk_bodyr,limit=1] unless score #dgSp tmp matches 0 at @e[tag=rlk_body,limit=1] if entity @e[tag=rlk_bodyr,distance=..3] run function rlk:player/dodge/body
 execute if entity @e[tag=rlk_bodyr,tag=rlk_mb_mv,limit=1] unless score #dgSp tmp matches 0 at @e[tag=rlk_body,limit=1] unless entity @e[tag=rlk_bodyr,distance=..3] if entity @e[tag=rlk_bodyr,distance=..12] run function rlk:player/dodge/body
