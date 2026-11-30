@@ -7,6 +7,9 @@ execute rotated as @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run rotate
 execute at @s rotated as @s rotated ~ 0 run function rlk:boss/scarlet/rig/follow_now
 function rlk:mboss/cam/kill
 kill @e[type=minecraft:item_display,tag=rlk_hr_sw]
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr]
+execute if score @s hrRigForm matches 1 run function rlk:boss/scarlet/rig/look/form/normal
+tag @s remove rlk_hr_ghost
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_hr_sqh"]}
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^3.6 ^1.3 ^2.9
 execute as @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] run function rlk:mboss/ar/clampw

@@ -90,7 +90,8 @@ CUTS = {
             (608, 2), (654, 1)],
     'repel': [(0, 1), (26, 2), (52, 1), (68, 2), (78, 1), (102, 2), (118, 1), (132, 2)],      # (round W: R8 from 118)
     # (round W: E1 holds the lunge to 54; the exchange on the ground 212-312 in close shots; E7 the landing from 312)
-    'ending': [(0, 1), (54, 2), (94, 1), (118, 2), (150, 1), (190, 2), (212, 1), (222, 2), (234, 1), (250, 2), (270, 1), (280, 2), (292, 1),
+    # (round Y: E4 the standoff 150, her coil 166, the burst 178; the cut on the impact 190)
+    'ending': [(0, 1), (54, 2), (94, 1), (118, 2), (150, 1), (166, 2), (178, 1), (190, 2), (212, 1), (222, 2), (234, 1), (250, 2), (270, 1), (280, 2), (292, 1),
                (312, 2), (338, 1), (378, 2),
                (420, 1), (470, 2), (556, 1), (616, 2), (700, 1), (846, 2), (882, 1), (910, 2), (1038, 1), (1072, 2), (1212, 1)],
     'event': [(4, 2), (30, 1), (52, 2)],
@@ -569,6 +570,18 @@ def run():
                 kinds = sorted({x[0] for t in by if 1 <= t <= last and by[t]['held'] for x in by[t].get('living', [])})
                 ck(f'R14 {tag} (VC 7): no living entity a spectator could see a ghost of on any held tick (living types present: '
                    f'{kinds}, each with a blank texture)', not ghosts, str(ghosts))
+                # round Y (YC 1): ... and not relying on the pack's textures: from the first held tick on (the hold's first
+                # tick is under the sequence's opening mask) every living entity of a held tick is one of the two bodies, at
+                # the smallest scale and not glowing; no display of the fight is in view (the sequence's own: her rig, the
+                # actor, the cameras, the decor, its props and the kit's cards)
+                first_h = min((t for t in by if by[t]['held']), default=None)
+                big = sorted({(t, x) for t in by if first_h is not None and first_h <= t <= last and by[t]['held']
+                              for x in by[t].get('ghosts', []) if x[2] > L.CAM_GHOST_SCALE + 1e-9 or x[3]
+                              or x[:2] not in (('husk', ('rlk_mb_body',)), ('mannequin', ('rlk_av',)))})
+                furn = sorted({x for t in by if first_h is not None and first_h <= t <= last and by[t]['held'] for x in by[t].get('furniture', [])})
+                ck(f'R15 {tag} (YC 1): on every held tick the living entities are the boss body and the avatar only, both at scale '
+                   f'{L.CAM_GHOST_SCALE} and not glowing (whatever the client\'s textures are: 12 cm at their feet); no display of the fight in view',
+                   first_h is not None and not big and not furn, str((big[:3], furn[:4])))
                 rg = [t for t in sorted(by) if t <= last and by[t].get('rig') and by[t].get('body1') and math.dist(by[t]['rig'], by[t]['body1'][0]) > 1e-6]
                 ck(f'R13 {tag} (VC 8): her model stands where her body stands when every tick is over', not rg, str(rg[:8]))
             if sn == 'event':

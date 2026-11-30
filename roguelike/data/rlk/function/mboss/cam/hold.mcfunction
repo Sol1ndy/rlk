@@ -28,6 +28,8 @@ execute if score #mbCamK mb matches 0 run scoreboard players set #mbCamIn mb 0
 execute if score #mbCamK mb matches 1 run scoreboard players add #mbCamIn mb 1
 execute if score #mbCamIn mb matches 5.. run scoreboard players set #mbCamIn mb 1
 execute if score #mbCamIn mb matches 1 unless score #mbCamRe mb matches 1.. run scoreboard players set #mbCamRe mb 1
+# (round Y) nothing of the fight stands in a shot: mboss/cam/veil
+function rlk:mboss/cam/veil
 # `spectate` every tick: it sends nothing while the camera is already that entity; a cut (the other id) switches.
 execute if score #mbCamId mb matches 2 run return run spectate @e[type=minecraft:item_display,tag=rlk_mb_cam2,limit=1]
 spectate @e[type=minecraft:item_display,tag=rlk_mb_cam1,limit=1]

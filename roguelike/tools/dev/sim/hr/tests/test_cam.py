@@ -16,6 +16,10 @@ the tick-advancement reward, rlk:tick's FN-cam lines after mboss/main); the figh
   hold    the request -> spectator on the live camera from the same tick, on the SERVER and on the CLIENT; `spectate`
           issued every tick; the other camera = a hard cut; view/tick rests; the three game modes come back; the request
           stops -> released in that tick
+  veil    (round Y, YC 1) a spectator's picture holds nothing of the fight: both living bodies (the boss body's husk, the
+          avatar's mannequin) at the smallest scale and unlit from the first held tick whatever the pack's textures are,
+          the dodge's ghost and the effect cards gone, the shield shell / the marks / the gauge out of view; all of it
+          back at the hand-back
   lock    (VC 4, 9) while held: the player's entity and block interaction ranges are 0 (the base and other modifiers
           untouched), the sidebar is off, the F5 seat (an armour stand) is gone; at the release: the modifiers gone, the
           sidebar back, the seat made again without the chat hint, an empty action bar after the mount
@@ -507,6 +511,89 @@ def lock():
        and (s.sc('#mbCamSap', 'mb') or 0) == 0, str(s.tells))
 
 
+# ============================================================================================================ veil
+def veil():
+    """(round Y, lane YC: y_brief "YC" 1) nothing of the fight stands in a held picture. A spectator sees every invisible
+    living entity as a 15 % ghost in its texture; the hold shrinks the two that exist (the boss body, the avatar) to the
+    smallest scale whatever the pack's textures are, unlights them, sends the dodge's ghost and the effect cards away and
+    takes the shield shell / what rides a body out of view; the hand-back gives all of it back."""
+    import math
+    sys.path.insert(0, str(DP / 'tools'))
+    import mboss_lib as L
+    from mcsim import Ent
+    v_in, v_tick, v_one, v_out = cmds('mboss/cam/veil_in'), cmds('mboss/cam/veil'), cmds('mboss/cam/veil_one'), cmds('mboss/cam/unveil')
+    ck('V0 the hold calls mboss/cam/veil_in once (hold_in) and mboss/cam/veil every held tick before the spectate; the hand-back '
+       'calls mboss/cam/unveil before mboss/cam/back (which aims the player at her eyes: her own size by then)',
+       'function rlk:mboss/cam/veil_in' in cmds('mboss/cam/hold_in') and 'function rlk:mboss/cam/veil' in cmds('mboss/cam/hold')
+       and cmds('mboss/cam/hold').index('function rlk:mboss/cam/veil') < min(i for i, l in enumerate(cmds('mboss/cam/hold')) if 'spectate @e' in l)
+       and 'function rlk:mboss/cam/unveil' in cmds('mboss/cam/release')
+       and cmds('mboss/cam/release').index('function rlk:mboss/cam/unveil') < next(i for i, l in enumerate(cmds('mboss/cam/release')) if 'mboss/cam/back' in l))
+    ck(f'V0 both bodies get the scale modifier {L.CAM_MOD} ({L.CAM_GHOST_SCALE} - 1, add_multiplied_total: the base is never written) and Glowing:0b',
+       all(any(g in l and f'minecraft:scale modifier add {L.CAM_MOD} -0.9375 add_multiplied_total' in l for l in v_in)
+           and any(g in l and 'Glowing:0b' in l for l in v_in)
+           and any(g in l and f'minecraft:scale modifier remove {L.CAM_MOD}' in l for l in v_out) for g in L.CAM_GHOSTS)
+       and not any(' base ' in l for l in v_in + v_out), str(v_in))
+    s, pl = CS.setup(DP)
+    CS.fight(s, SID)
+    body, av = H.body_of(s), s.avatar()
+    assert body is not None and av is not None and body.etype == 'husk' and av.etype == 'mannequin', (body, av)
+    body.data['glow'] = True                       # (a target highlight / a team outline left on either body)
+    av.data['glow'] = True
+    at = tuple(av.pos)
+    made = {}
+    def put(kind, etype, tags, n=1, **data):       # noqa: E306
+        for _ in range(n):
+            e = Ent(etype, at, (0.0, 0.0), tags)
+            e.data.update(data)
+            s.ents.append(e)
+            made.setdefault(kind, []).append(e)
+    put('shield', 'text_display', ['rlk_shfx'], 6)                      # view/shield_build: the panels, the marks, the rim
+    put('shield', 'block_display', ['rlk_shfx'], 3)
+    put('shield', 'item_display', ['rlk_shfx', 'rlk_shorb'], 2)
+    put('mark', 'block_display', ['rlk_armk'], 4)                       # char/arlecchino/mk_spawn: riding her body
+    put('gauge', 'block_display', ['rlk_hb_er'], 2)                     # element/void/er_gauge_new
+    put('spark', 'text_display', ['rlk_cb_fx', 'rlk_cb_spark'], 5)      # player/def/fx/g/*: the parry / dodge cards
+    put('ghost', 'mannequin', ['rlk_cb_fx', 'rlk_cb_ghost', 'rlk_pet'], 1, glow=True)   # player/def/fx/pd_ghost
+    s.setsc(('e', made['ghost'][0].id), 'cb', 9)
+    stands_at(s)
+    s.cam_req = 1
+    bad = []
+    for k in range(12):
+        if k == 6:
+            put('shield2', 'text_display', ['rlk_shfx'], 2)             # a shell made during the hold (a shield gained in it)
+        CS.world(s)
+        liv = [(e.etype, round(s.scale_of(e), 4), bool(e.data.get('glow'))) for e in s.ents
+               if e.alive and e.etype in ('husk', 'mannequin', 'armor_stand') and math.dist(e.pos, at) < 64]
+        seen = [(kind, e.etype) for kind, es in made.items() for e in es
+                if e.alive and math.dist(e.pos, at) < 64 and (e.etype == 'mannequin' or e.data.get('vr', 1.0) > 0)
+                and not (kind == 'shield2' and k == 6)]
+        if sorted(liv) != [('husk', L.CAM_GHOST_SCALE, False), ('mannequin', L.CAM_GHOST_SCALE, False)] or seen:
+            bad.append((k, liv, seen[:4]))
+    ck(f'V1 held, from the first held tick on, with a shield shell, 아를레키노\'s marks, an element gauge, effect cards and the dodge\'s glowing ghost '
+       f'in the world: the only living entities near the stage are the boss body and the avatar, both at scale {L.CAM_GHOST_SCALE} and not glowing; '
+       'none of the furniture is in view (a shell made during the hold: from the next tick)', not bad, str(bad[:3]))
+    ck('V1 ... the effect cards are gone, the ghost is sent away as its own end does (player/def/fx/ghost_out: no death animation)',
+       not any(e.alive for e in made['spark']) and 'rlk_cb_ghost' not in made['ghost'][0].tags and math.dist(made['ghost'][0].pos, at) > 1000,
+       str(made['ghost'][0].pos))
+    ck('V1 ... the base of neither scale was written', not any(' base ' in a and 'scale' in a and '@s' in a for _t, a in s.attr_log[-60:] if 'mb_cam' in a))
+    s.cam_req = None
+    CS.world(s)
+    left = [(kind, e.etype) for kind in ('shield', 'shield2') for e in made[kind] if e.alive]
+    back = [(kind, e.etype, e.data.get('vr')) for kind in ('mark', 'gauge') for e in made[kind] if not e.alive or e.data.get('vr') != 1.0 or L.CAM_VEIL_TAG in e.tags]
+    ck('V2 the hand-back: both bodies at their own size again (no modifier left), the shield shell gone (its owner view/shield_fx makes it anew), '
+       'the marks and the gauge back in view, no veil tag left',
+       s.scale_of(body) == 1.0 and s.scale_of(av) == 1.0 and not s.mods(body).get('minecraft:scale') and not s.mods(av).get('minecraft:scale')
+       and not left and not back and not any(e.alive and L.CAM_VEIL_TAG in e.tags for e in s.ents), (s.scale_of(body), s.scale_of(av), left, back))
+    ck_clean('V2 ... and the hand-back is whole (the player on the seat at the avatar, nothing of the lock left)', s, stands=True)
+    # a hold whose body dies in it (the ending), and a second hold: idempotent
+    s.cam_req = 1
+    CS.run(s, 3)
+    ok1 = s.scale_of(body) == L.CAM_GHOST_SCALE and len(s.mods(body)['minecraft:scale']) == 1
+    s.cam_req = None
+    CS.world(s)
+    ck('V3 a second hold shrinks again by one modifier, its hand-back restores', ok1 and s.scale_of(body) == 1.0 and s.scale_of(av) == 1.0)
+
+
 # ============================================================================================================ grid
 def grid():
     import math
@@ -817,10 +904,11 @@ def cost():
     ck('C1 mboss/main pays one command for the request', sum(l.startswith('scoreboard') and 'mbCam' in l for l in m) == 1)
     ck('C1 rlk:tick pays two commands in a tick without a lock', len(CS.tick_cam_lines(DP)) == 2 and set(free) == {2}, str(set(free)))
     # (round V: the tick advancement armed, the movement-key check, mboss/cam/post in the player's own tick)
-    ck('C2 a held tick costs at most 24 commands (post included)', max(heldc) <= 24, str(max(heldc)))
+    # (round Y: + mboss/cam/veil, 6 commands a held tick with nothing to hide; veil_in 5 at the first, unveil 8 at the release)
+    ck('C2 a held tick costs at most 30 commands (post and the veil included)', max(heldc) <= 30, str(max(heldc)))
     actor_stop = (F / 'char/cine/stop.mcfunction').exists()        # lane H3's actor: the release ends it (its own commands)
-    ck(f'C2 the first held tick at most 56, the release tick at most {70 if actor_stop else 50}'
-       f'{" (with char/cine/stop, the actor\'s own end)" if actor_stop else ""}', first <= 56 and rel <= (70 if actor_stop else 50), f'{first} {rel}')
+    ck(f'C2 the first held tick at most 70, the release tick at most {70 if actor_stop else 50}'
+       f'{" (with char/cine/stop, the actor\'s own end)" if actor_stop else ""}', first <= 70 and rel <= (70 if actor_stop else 50), f'{first} {rel}')
 
 
 # ============================================================================================================ ident
@@ -835,13 +923,14 @@ VC_FILES = ('roguelike/data/rlk/function/combat/sap_absorb.mcfunction', 'rogueli
 def other_lanes():
     """Round V integration: on the merged tree the other lanes' files differ from the base too. They are the round V groups of
     ident_hr.py (lane VB: the gauge's dividers; lane VP: the beat and its clock users; the integration's own), read from there;
-    round W integration: and the round W groups (lane WP's dodge set, the integration's own); round X: and the round X groups."""
+    round W integration: and the round W groups (lane WP's dodge set, the integration's own); round X: and the round X groups;
+    round Y: and the round Y groups (lane YP's)."""
     try:
         import ident_hr as IH
     except Exception as e:      # noqa: BLE001
         print(f'   ident: ident_hr.py not readable ({e}): the other lanes\' files are not excused')
         return []
-    return [p for g, p in IH.PATS if g.startswith(('round V', 'round W', 'round X')) and g != IH.LANE_VC]
+    return [p for g, p in IH.PATS if g.startswith(('round V', 'round W', 'round X', 'round Y')) and g != IH.LANE_VC]
 
 
 BEAT_WORDS = ('#btK cb', '#btAdj cb', '#btHold cb')      # lane VP's lines / conditions in rlk:tick (the beat's clock and gates)
@@ -862,7 +951,7 @@ def ident():
     oth = other_lanes()
     extra = [n for n in other if n not in VC_FILES and not any(p.fullmatch(n[len('roguelike/'):]) for p in oth)]
     ck(f'D1 against {base[:9]}: outside F:boss/scarlet, F:mboss/cam and F:char/cine only lane VC\'s listed files change '
-       f'(and the files of the other round V / W / X lanes: ident_hr.py\'s round V / W / X groups)', not extra, str(extra))
+       f'(and the files of the other round V / W / X / Y lanes: ident_hr.py\'s round V / W / X / Y groups)', not extra, str(extra))
     for n in other:
         if not n.endswith('.mcfunction') or n not in VC_FILES:
             continue
@@ -875,7 +964,7 @@ def ident():
            and all(any(r[:36] in a_ or r[-60:] in a_ for a_ in add) for r in rem), f'{add} {rem}')
 
 
-SECTIONS = [('static', static), ('hold', hold), ('lock', lock), ('grid', grid), ('client', client), ('post', post), ('text', text),
+SECTIONS = [('static', static), ('hold', hold), ('lock', lock), ('veil', veil), ('grid', grid), ('client', client), ('post', post), ('text', text),
             ('paths', paths), ('stand', stand), ('idem', idem), ('cost', cost), ('ident', ident)]
 for name, f in SECTIONS:
     if want(name):

@@ -41,6 +41,10 @@ TRACE = []                  # the function path at a crash (see SeqSim.call)
 # player is drawn only when it is the camera entity)
 NOT_LIVING = ('marker', 'item_display', 'block_display', 'text_display', 'interaction', 'item', 'player', 'experience_orb')
 LIVING_KEYS = ('rlk_av', 'rlk_vseat', 'rlk_mb_body', 'rlk_lure', 'rlk_mb_cam', 'rlk_mb_px')
+DISPLAYS = ('item_display', 'block_display', 'text_display')
+# (round Y) the displays a locked sequence shows on purpose: her rig and its decor, the actor, the camera set, a sequence's
+# props / the coda's thrown sword, the kit's effect cards
+STAGE_OWN = {'rlk_hr_part', 'rlk_hr_deco', 'rlk_cine_part', 'rlk_mb_camx', 'rlk_mb_cam', 'rlk_hr_sqp', 'rlk_hr_ev', 'rlk_hr_fx', 'rlk_hr_fxf', 'rlk_hr_fxfs'}
 
 
 class SeqSim(CS.CamSim):
@@ -104,6 +108,14 @@ class SeqSim(CS.CamSim):
             r['props'] = self.props()
             r['living'] = sorted({(e.etype, tuple(sorted(t for t in e.tags if t in LIVING_KEYS))) for e in self.ents
                                   if e.alive and e.etype not in NOT_LIVING})
+            # (round Y, YC 1) every living entity as a spectator would get it: (type, its framework tags, the scale its
+            # modifiers leave, glowing); and the fight's furniture still in view: a display that is none of the sequence's
+            # own (her rig, the actor, the cameras and their texts, the decor, a sequence's props) with a view range
+            r['ghosts'] = sorted((e.etype, tuple(sorted(t for t in e.tags if t in LIVING_KEYS)), round(self.scale_of(e), 4),
+                                  bool(e.data.get('glow'))) for e in self.ents if e.alive and e.etype not in NOT_LIVING)
+            r['furniture'] = sorted({(e.etype, tuple(sorted(t for t in e.tags if t.startswith('rlk_') and t not in ('rlk_room', 'rlk_mb_aux', 'rlk_pet'))[:3]))
+                                     for e in self.ents if e.alive and e.etype in DISPLAYS and e.data.get('vr', 1.0) > 0
+                                     and not (STAGE_OWN & e.tags)})
             b = H.body_of(self)
             r['body1'] = (tuple(b.pos), b.rot[0]) if b else None      # her body when the tick is over
         self._fresh = []

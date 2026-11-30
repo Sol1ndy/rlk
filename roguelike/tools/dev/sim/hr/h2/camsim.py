@@ -245,8 +245,33 @@ class CamSim(H.ScSim):
                 d['steps'] = k - 1
 
     # ------------------------------------------------------------------ commands
+    @staticmethod
+    def looks(e, nbt):
+        """(round Y) what a spectator's picture depends on, kept from a summon's / a merge's NBT: `glow` (Glowing) and `vr`
+        (view_range; a display with 0 is not drawn)."""
+        m = re.search(r'Glowing:([01])b', nbt)
+        if m:
+            e.data['glow'] = m.group(1) == '1'
+        m = re.search(r'view_range:(-?[0-9.]+)f?', nbt)
+        if m:
+            e.data['vr'] = float(m.group(1))
+
+    def scale_of(self, e):
+        """(round Y) the entity's scale as its modifiers leave it (base 1: the factor of the hold's shrink)."""
+        k = 1.0
+        for amount, op in self.mods(e).get('minecraft:scale', {}).values():
+            assert op == 'add_multiplied_total', op
+            k *= 1.0 + amount
+        return k
+
     def cmd(self, t, ctx):
         c = t[0]
+        if c == 'summon' and len(t) > 5 and f'"{CAM_TAG}"' not in t[5]:
+            n0 = len(self.ents)
+            r = super().cmd(t, ctx)
+            for e in self.ents[n0:]:
+                self.looks(e, t[5])
+            return r
         if c == 'summon' and 'item_display' in t[1] and f'"{CAM_TAG}"' in (t[5] if len(t) > 5 else ''):
             n0 = len(self.ents)
             r = super().cmd(t, ctx)
@@ -281,6 +306,7 @@ class CamSim(H.ScSim):
                 m = re.search(r'OnGround:(\d)b', t[4])
                 if m:
                     e.data['og'] = m.group(1) == '1'
+                self.looks(e, t[4])
                 if e.etype == 'text_display' and 'text:' in t[4]:
                     e.data['text'] = ''.join(re.findall(r'text:"([^"]*)"', t[4]))
                     m = re.search(r'background:(-?\d+)', t[4])

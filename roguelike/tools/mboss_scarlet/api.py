@@ -561,6 +561,24 @@ CINE_GAP = {'min': 1.5, 'contact': 0.25, 'rows': (
     ('repel', 67, 78, 0.25, 'KS: behind her, back to back, the hook over the shoulder'),
     ('repel', 79, 100, 0.25, 'KT: the throw over the shoulder, her fall'),
     ('repel', 118, 129, 0.25, 'KK: the step in, the leg drawn back, the kick'))}
+# round Y (lane YC; y_brief §2 "YC" 2 - the user: "where the two close in on each other to cross blades the approach is too slow;
+# the cutscene has no tension; give it speed"): every approach of the two figures to a blade contact is a coil, a burst and a hard
+# stop (test_contact.py `approach`, from her_tracks.json and the actor's manifest; the gap = her pelvis to the actor's waist on the
+# floor plane). Rows: (sequence, what, coil from, burst from, burst to, contact tick). Rules (CINE_APPROACH_RULE): the coil is at
+# least `coil` ticks in which the gap moves no more than `hold` b while a figure winds up (sinks >= `sink` b or carries its hilt
+# >= `wind` b); the burst is at most `burst` ticks and closes at least `closed` b of gap at a peak of at least `peak` b a tick;
+# one tick after the burst her root and the actor's move no more than `stop` b a tick; on the two ticks after the contact tick
+# both hilts and both bodies move no more than `freeze` b a tick (the freeze on the impact). Outside these rows and the declared
+# slow beats (CINE_WALKS: story walks and her leap of the intro, the repel's contact rows of CINE_GAP) no run of ticks closes
+# 1.5 b or more of gap.
+CINE_APPROACH = (
+    ('cs1', 'S2 her lunge onto the raised guard, the lock at K1', 0, 6, 10, 10),
+    ('ending', 'E2 both lunge, the lock at KE2', 44, 49, 54, 56),
+    ('ending', 'E4 the standoff, both burst, cut meets cut at KE5 (round Y: was a run of 38 t at a peak of 0.28 b/t)', 174, 181, 187, 190),
+)
+CINE_APPROACH_RULE = {'coil': 4, 'hold': 0.3, 'sink': 0.03, 'wind': 0.25, 'burst': 8, 'closed': 2.0, 'peak': 0.8, 'stop': 0.12, 'freeze': 0.03}
+CINE_WALKS = (('intro', 0, 110, 'I1 the actor walks into the arena'), ('intro', 1040, 1150, 'I15 she steps off the rock and walks in'),
+              ('intro', 1230, 1260, 'I16 her leap to the fight mark'), ('ending', 1090, 1156, 'E16 she walks in for the greeting'))
 ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372, 'coda': 120}   # H3: tools/player_motion/cine/<id>.json
 ACTOR_LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'air': 7.0}   # the actor's displacement from the stage origin
 ACTOR_MANIFEST = _TOOLS / 'player_motion/cine/manifest.json'                      # H3 writes it
