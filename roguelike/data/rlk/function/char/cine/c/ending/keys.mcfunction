@@ -1,3 +1,3 @@
 # ending: the keys of tick #cavP.
-execute if score #cavP cine matches ..303 run return run function rlk:char/cine/c/ending/b/1_303
-function rlk:char/cine/c/ending/b/304_1359
+execute if score #cavP cine matches ..308 run return run function rlk:char/cine/c/ending/b/1_308
+function rlk:char/cine/c/ending/b/309_1359

@@ -59,6 +59,11 @@ const R = (t0, t1, from, to = from, h = 0, y0 = 180, y1 = y0) => ({t0, t1, from,
 // (HF-B, HB-01) the throw's root arc (= seq.py `toss`, leap h in tenths): low, so her body goes over the actor's shoulder, not over
 // its head (her pelvis rides THROW.P, the actor's hands hold her sword forearm on THROW.G)
 export const THROW_H = .6;
+// (round Y, lane YC: y_brief "YC" 2 - the user: the two approaching each other to cross blades were too slow, no tension) the
+// ending's approach E4 on its old clock (run 150 .. clash 190): the standoff from 150, the coil from E4.coil, the burst
+// E4.dash .. E4.stop (her root 11 -> 4.75, the actor's 0 -> 2.5), the hard stop, the cut at 190. The same numbers are in
+// tools/mboss_scarlet/seq.py (E4_COIL / E4_DASH / E4_STOP) and tools/player_motion/cine/clips.mjs (E4T).
+export const E4 = {coil: 174, dash: 181, stop: 187};
 export const ROOTS = {
   // CS0 (§3.1): seated at f 20.73 facing the moon; turned to the actor 840-880; walks 1052-1148 to f 13.5; the leap 1234-1258 to 6.5
   intro: [R(0, 840, [0, 0, 20.73], undefined, 0, 0), R(840, 880, [0, 0, 20.73], undefined, 0, 0, 180), R(880, 1052, [0, 0, 20.73]),
@@ -72,11 +77,12 @@ export const ROOTS = {
     R(129, 135, [0, 0, 3], [0, 0, 8]), R(135, 140, [0, 0, 8], [0, 0, 9])],
   // the ending (§3.5; ST, from E8 = 338 on ST2 with her landing mark 9.0 b ahead; = lane H2's seq.py moves): placed on her back at
   // 4.8 at tick 0 (under the seam's white); up to 5.2 (6-22); the lunge to 3.5 (50-54: at the graze tick 52 she is half way, 4.35);
-  // shoved to 6.6 (80-86); springs back to 11 (116-136, apex 1.2); runs in to 4.75 (150-188); round W: the exchange on the ground
+  // shoved to 6.6 (80-86); springs back to 11 (116-136, apex 1.2); round Y: stands off at 11 (150-180), then covers the 6.25 b to
+  // 4.75 in one burst (E4.dash-E4.stop = 181-187, 1.04 b/t; was a run of 38 t at 0.16 b/t); round W: the exchange on the ground
   // (the aerial duel is gone): a step in to 4.35 for the overhead (254-262) and back (266-274); pushed off to 5.3 (304-310); a low
   // spring back 314-334 (apex 1.0) to the mark 9.0; turned away 650-700, back to the actor 1072-1094; walks in 1094-1154 to 4.5
   ending: [R(0, 6, [0, 0, 4.8]), R(6, 22, [0, 0, 4.8], [0, 0, 5.2]), R(50, 54, [0, 0, 5.2], [0, 0, 3.5]), R(80, 86, [0, 0, 3.5], [0, 0, 6.6]),
-    R(116, 136, [0, 0, 6.6], [0, 0, 11], 1.2), R(150, 188, [0, 0, 11], [0, 0, 4.75]), R(254, 262, [0, 0, 4.75], [0, 0, 4.35]), R(266, 274, [0, 0, 4.35], [0, 0, 4.75]),
+    R(116, 136, [0, 0, 6.6], [0, 0, 11], 1.2), R(E4.dash, E4.stop, [0, 0, 11], [0, 0, 4.75]), R(254, 262, [0, 0, 4.75], [0, 0, 4.35]), R(266, 274, [0, 0, 4.35], [0, 0, 4.75]),
     R(304, 310, [0, 0, 4.75], [0, 0, 5.3]), R(314, 334, [0, 0, 5.3], [0, 0, 9], 1.0),
     R(650, 700, [0, 0, 9], undefined, 0, 180, 360), R(700, 1072, [0, 0, 9], undefined, 0, 0), R(1072, 1094, [0, 0, 9], undefined, 0, 0, 180),
     R(1094, 1154, [0, 0, 9], [0, 0, 4.5]), R(1154, 1372, [0, 0, 4.5])],
@@ -742,7 +748,7 @@ const hookPose = (t, H = t === 68 ? HOOK.H68 : HOOK.H) => { const [pos, pitch, t
 // E2 the lunge 50-54 (lunge 50; the sequence glides the root to f 3.5): at 52 the actor's point grazes her brim (graze 52: the near edge of the brim at
 //    KG, the head knocked back); the X lock at KE2 56-80 (lock 56), a jolt at the burst (burst 70); shoved back 80-86 (shove 80);
 // E3 86-116 a turned guard (off screen); springs back 116-136 (back 116: airborne, legs tucked), lands low;
-// E4 the run in 150-188 (run 150: a 8-t cycle at the sequence's 0.18 b/t), the sword trailing;
+// E4 (round Y) the standoff 150-174 (run 150), the coil 174-180, the burst 181-187 (1.04 b/t), the hard stop 187;
 // E5 the cut into the clash at 190 (clash 190), the X lock at KE5 190-204;
 // E6 (round W: the aerial duel is gone) the exchange on the ground 204-310, 2.25 b apart: the lock broken, three clashes - a1 228 the
 //    diagonal onto the actor's block at KA1, a2 262 the overhead onto its raised guard at KA2 (stepping in), a3 286 cut on cut at
@@ -822,14 +828,27 @@ const ka4Lock = t => xLock('ending', t, 'KA4', KA_G[t], [0, -.1, .05], {tor: [0,
     .k(136, {...ST, ...LOW, rot: [0, 0, 0], lf: 0, pos: [0, -.38, 0], fL: [.3, .1, -.36], fR: [-.28, .1, .34], tor: [-22, 14, 0], head: [6, -10, 0], gF: 0, gN: 0, gB: -60, gE: -38, gD: .66, cB: -84,
       cR: 0, th: -24, ed: -1, rh: 0, aR: [30, 40, .9], hairS: 0, skW: 0}, 'i')
     .k(146, {pos: [0, -.34, 0]});
-  // E4: the run in 150-188, the sword trailing low behind her left side
+  // E4 (round Y; was a run in place 150-188 on a root gliding 0.16 b/t): the standoff 150-174 - a low ready stance turned a
+  // quarter to her right, the sword held back at her left hip, her weight settling -, the coil 174-180 (she sinks over the rear
+  // leg, wound back, the hair and the skirt lifting), the burst 181-187 (the sequence glides her 11 -> 4.75 in 6 t, 1.04 b/t:
+  // off the ground, thrown flat 0.45-0.5 b ahead of the root, the rear leg stretched out behind, the blade trailing), the hard
+  // stop on the front foot at 187 (the body still braking behind it)
   const RUNB = {gF: 0, gN: 0, gB: -110, gE: -40, gD: .62, cB: -150, cR: 0, th: -14, ed: -1, tw: 0};
-  k.k(150, {...ST2, pos: [0, -.14, 0], rot: [-12, 0, 0], tor: [-14, 4, 0], head: [8, -2, 0], ...F_ST, ...RUNB, aR: [-28, 18, .96], hairS: -.55, skW: .6}, 'io');
-  walk(150, 188, {P: 8, s: .62, armL: false, lean: -14}).forEach(([t, p, e]) => k.k(t, {fL: p.fL, fR: p.fR, pos: [0, p.pos[1] - .1, 0], rot: [-12, p.rot[1], 0], tor: p.tor}, e));
-  // E5: the cut swung up into the clash 188-190, the X lock at KE5 190-204
+  k.k(150, {...ST2, pos: [0, -.2, 0], rot: [0, 22, 0], tor: [-10, -6, 0], head: [2, -22, 0], ...F_WIDE, ...RUNB, aR: [-10, 24, .94], hairS: 0, skW: 0}, 'io')
+    .k(162, {pos: [0, -.24, 0], tor: [-12, -10, 0], head: [4, -20, 0]}, 'io')
+    .k(E4.coil, {pos: [0, -.22, 0], tor: [-11, -8, 0], head: [2, -22, 0]}, 'io')
+    .k(E4.dash - 1, {pos: [0, -.44, .12], rot: [0, 30, 0], tor: [-30, -16, 0], head: [18, -26, 0], fL: [.2, .1, -.42], fR: [-.26, .1, .4], gB: -128, gE: -30, cB: -160, th: -8,
+      aR: [-20, 30, .9], hairS: .35, skW: -.3}, 'i')
+    .k(E4.dash, {...AIR, lf: .9, pos: [0, -.12, -.45], rot: [0, 8, 0], tor: [-34, 6, 0], head: [26, -6, 0], fL: [.14, .2, -.5], fR: [-.14, .34, .62], ...RUNB, aR: [-36, 14, .95],
+      hairS: -.8, skW: .8}, 'l')
+    .k(E4.stop - 1, {pos: [0, -.1, -.5], fL: [.14, .24, -.44], fR: [-.14, .3, .66]}, 'l')
+    .k(E4.stop, {lf: 0, kL: ST.kL, kR: ST.kR, pos: nP(0, -.26, .14), rot: [0, 26, 0], tor: [-4, 8, 0], head: [4, -26, 0], fL: nF('L', .22, 0, -.42), fR: nF('R', -.22, 0, .3),
+      gB: -90, gE: -20, cB: -120, th: 10, aR: [10, 40, .85], hairS: -.6, skW: .6}, 'l');
+  // E5: the cut swung up into the clash 188-190, the X lock at KE5 190-204 (190-192 the freeze: both figures stand still on the contact)
   k.k(189, {rot: [0, 30, 0], pos: nP(0, -.14, 0), tor: [-12, 10, 0], head: [0, -30, 0], fL: nF('L', .22, 0, -.2), fR: nF('R', -.22, 0, .22),
     ...blade([-.1, .95, -.4], [.7, 0, -.7], {pos: [0, -.14, 0], yaw: 30}), aR: [20, 40, .8], hairS: -.3, skW: .3}, 'l');
   for (const t of [190, 197, 204]) k.k(t, {...ke5Lock(t), hairS: 0, skW: 0}, t === 190 ? 'l' : 'io');
+  k.k(192, {...ke5Lock(190), hairS: 0, skW: 0}, 'l');
   // E6 (round W): the lock broken 204-212 into the guard; a1 228 the diagonal from high on her right onto the actor's block; a2 262
   // the overhead cut down onto its raised guard (the sequence steps her in to 4.35 254-262 and back 266-274); a3 286 the rising
   // cut from low on her left on its descending cut (the big flash); the X lock at KA4 298-304; pushed off 304-310 (to 5.3)

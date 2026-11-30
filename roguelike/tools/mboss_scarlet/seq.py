@@ -208,6 +208,12 @@ REPEL_F = 1.95                              # the repel: she lands 1.3 b beyond 
 REPEL_F0 = 1.4                              # round X: her place at tick 0 (1 b up; was 1.0: the torsos 1.4 b apart at 2-3)
 EX_F, EX_IN, EX_OFF = 4.75, 4.35, 5.3       # the ending's exchange: her mark (the actor at 2.5), the step in for the overhead, pushed off
 FLY_H = 10                                  # the spring back to her landing mark: apex 1.0 b (tenths; was 4 b: the "thrusters")
+# (round Y, lane YC: y_brief "YC" 2; the user: "the two approaching each other to cross blades are too slow, no tension - give it
+# speed") the ending's approach E4 on its old clock (the event `run` 150 .. `clash` 190): no run of 38 t at 0.16 b/t any more. The
+# standoff 150-174, the coil E4_COIL-180, the burst E4_DASH-E4_STOP (her root 11 -> 4.75 = 1.04 b/t, the actor's 0 -> 2.5: the
+# gap closes 8.75 b in 6 ticks), the hard stop, the cut meeting the cut at 190, both still for 2 ticks (the freeze). The same
+# numbers are in tools/scarlet_cine.mjs (E4) and tools/player_motion/cine/clips.mjs (E4T); APPROACH is what test_contact checks.
+E4_COIL, E4_DASH, E4_STOP = 174, 181, 187
 _SF = round(math.dist(api.CS0_P0[::2], api.SEAT_POS[::2]), 2)
 HER = {
     'intro': [_row(0, 840, (0, 0, _SF), y0=0), _row(840, 880, (0, 0, _SF), y0=0, y1=180), _row(880, 1052, (0, 0, _SF)),
@@ -217,7 +223,7 @@ HER = {
               _row(78, 101, (0, 0, 1.2), (0, 0, 3), THROW_H / 10), _row(129, 135, (0, 0, 3), (0, 0, 8)), _row(135, 140, (0, 0, 8), (0, 0, 9))],
     # (round W: the bodies a swordfighter's distance apart in the locks; the exchange on the ground instead of the aerial duel)
     'ending': [_row(0, 6, (0, 0, 4.8)), _row(6, 22, (0, 0, 4.8), (0, 0, 5.2)), _row(50, 54, (0, 0, 5.2), (0, 0, 3.5)),
-               _row(80, 86, (0, 0, 3.5), (0, 0, 6.6)), _row(116, 136, (0, 0, 6.6), (0, 0, 11), 1.2), _row(150, 188, (0, 0, 11), (0, 0, EX_F)),
+               _row(80, 86, (0, 0, 3.5), (0, 0, 6.6)), _row(116, 136, (0, 0, 6.6), (0, 0, 11), 1.2), _row(E4_DASH, E4_STOP, (0, 0, 11), (0, 0, EX_F)),
                _row(254, 262, (0, 0, EX_F), (0, 0, EX_IN)), _row(266, 274, (0, 0, EX_IN), (0, 0, EX_F)), _row(304, 310, (0, 0, EX_F), (0, 0, EX_OFF)),
                _row(314, 334, (0, 0, EX_OFF), (0, 0, 9), FLY_H / 10),
                _row(334, 650, (0, 0, 9), fr='ST2'), _row(650, 700, (0, 0, 9), y0=180, y1=360, fr='ST2'),
@@ -326,12 +332,12 @@ HELP_SUMMON = f'execute at {STAGE} run summon minecraft:marker ~ ~ ~ {{Tags:{tag
 KILL_FIGHT_FX = 'kill @e[type=minecraft:item_display,tag=rlk_hr_sw]'   # (round W) a fight blade-path / slash card left standing
 # (round Y, lane YC: y_brief "YC" 1) nothing of the fight shows in a locked sequence: the blade's trail cards of the pattern
 # that was running go (lane WB's rlk_hr_tr displays; their pattern's clock stops with it), and her rig is in its own looks:
-# the ghost form (every part its translucent lilac twin) and the hit flash (every part glowing) are taken back if the
-# sequence began while one was on. The framework's hold does the rest (mboss/cam/veil*: both living bodies shrunk, the
+# the ghost form (every part its translucent lilac twin) is taken back if the sequence began while it was on (the hit
+# flash - every part glowing for a few ticks - is counted down by rig/tick, which runs in a sequence, and ends under the
+# opening mask). The framework's hold does the rest (mboss/cam/veil*: both living bodies shrunk, the
 # player's effects and shield out of view).
 FIGHT_CLEAN = [KILL_FIGHT_FX, 'kill @e[type=minecraft:item_display,tag=rlk_hr_tr]',
                f'execute if score @s {api.RIG_OBJ_PREFIX}Form matches 1 run {api.rig("look/form/normal")}',
-               f'execute if score @s {api.RIG_OBJ_PREFIX}F matches 1.. run {api.rig("flash_off")}',
                f'tag @s remove {api.TAGS["ghost"]}']
 # (round W, T3-HAND-1: the hand-backs jumped 50 / 165 px over 4-6 frames as the player's own view settled, unmasked) a short
 # black over every hand-back to the fight: in 3, held 5 (the release tick inside it), out 5; it starts HB_PRE ticks before
@@ -672,6 +678,13 @@ def snd(name):
 def raw(event, vol, pitch=1.0):
     """A vanilla sound the kit has no recipe for, at the execution position (mboss_lib.sound: vanilla events only)."""
     return L.sound(event, vol, pitch)
+
+
+# (round Y) the heavy clash of two blades meeting at full speed: the layers of the round W perfect-parry stack (player/def/fx/p3_at
+# + p3_boom: lane WP's analysis of the reference - the clang, the door-iron body, the ring, the low thump), played at the
+# contact point for the camera
+CLASH_HEAVY = [L.sound('block.anvil.land', 1.6, 1.6), L.sound('entity.zombie.attack_iron_door', 0.6, 0.9), L.sound('item.trident.hit', 0.8, 1.2),
+               L.sound('entity.ravager.step', 0.7, 0.7), L.sound('block.note_block.basedrum', 1.0, 0.6)]
 
 
 def gold(t_in, hold, t_out):
@@ -1058,6 +1071,10 @@ def build_cs1(W):
     for t in range(e('lunge'), e('lock'), 2):
         s.me(t, K.p('afterimage', len=20), y=0)
     s.at(e('lock'), gold(0, 1, 2)).st(e('lock'), K1, K.p('clash_gold')).at(e('lock'), snd('blade_lock'))
+    # (round Y) the impact of a 1.7 b/t lunge: sparks from the contact tick, the heavy clash under the lock's ring
+    s.st(e('lock'), K1, K.p('clash_spark')).st(e('lock', 1), K1, K.p('clash_spark'))
+    for c in CLASH_HEAVY:
+        s.st(e('lock'), K1, c)
     for t in range(e('lock', 4), e('lock', 13), 2):
         s.st(t, K1, K.p('clash_arc'))
     for t in range(e('lock', 2), e('push', 1), 3):
@@ -1310,7 +1327,14 @@ def build_ending(W):
     tr.move(80, 90, eye=E2_BACK[0], look=E2_BACK[1], ease='io')
     tr.cut(94, A, ST(1.2, 0.35, 1.2), ST(0, 1.0, -0.4), 'E3 the actor (skid)', ('actor',))
     tr.cut(118, B, ST(-1.8, 0.5, 3.6), ST(0, 1.1, 1.0), 'E3 the actor (dash-cut)', ('actor',))
-    tr.cut(150, A, ST(-14.0, 2.2, 5.5), ST(0, 1.0, 5.5), 'E4 the run', ('her', 'actor'))
+    # (round Y) E4 was one far side shot of a 38-t run (14 b off: two small figures jogging). Now: the standoff from the side,
+    # drifting in (150-166); her coiling, low from her front left (166-178); the burst from a low side shot that pushes in with the
+    # dash toward the point where the blades will meet (178-190); the cut on the impact (E5, 190)
+    tr.cut(150, A, ST(-8.0, 1.2, 5.5), ST(0, 1.0, 5.5), 'E4 the standoff', ('her', 'actor'), full=True)
+    tr.move(150, 164, eye=ST(-7.0, 1.05, 5.5))
+    tr.cut(166, B, HR(0.8, 1.25, 2.0), HR(0, 1.1, 0), 'E4 her, the coil', ('her',))
+    tr.cut(178, A, ST(-6.6, 0.75, 5.8), ST(0, 1.0, 5.3), 'E4 the burst', ('her', 'actor'), full=True)
+    tr.move(E4_DASH, E4_STOP + 1, eye=ST(-3.4, 1.15, 4.1), look=ST(0, 1.25, 3.6), ease='io')
     tr.cut(190, B, ST(1.75, 1.45, 3.6), ST(0, 1.42, 3.6), 'E5 gold flash', ('her', 'actor'))
     tr.cut(212, A, ST(-1.75, 1.45, 3.65), ST(0, 1.42, 3.65), 'E6 the guard (side)', ('her', 'actor'))
     tr.cut(222, B, HR(0.85, 1.42, 1.05), HR(0.1, 1.3, 0.45), 'E6 a1, her side', ('her',))
@@ -1348,7 +1372,7 @@ def build_ending(W):
     tr.cut(1212, A, HR(0.15, 1.5, 1.15), HR(0, 1.6, 0), 'E17 the hat tip', ('her',))
     TRACKS['ending'] = tr
     STAGED['ending'] = [(0, 'ST', 4.8, 'lying'), (22, 'ST', 5.2, 'up'), (54, 'ST', 3.5, 'the lunge'), (86, 'ST', 6.6, 'shoved back'),
-                        (136, 'ST', 11.0, 'out of reach'), (188, 'ST', EX_F, 'the run'), (262, 'ST', EX_IN, 'the overhead'),
+                        (136, 'ST', 11.0, 'out of reach'), (E4_STOP, 'ST', EX_F, 'the burst'), (262, 'ST', EX_IN, 'the overhead'),
                         (310, 'ST', EX_OFF, 'pushed off'), (334, 'ST2', LAND_F, 'landed'),
                         (1154, 'ST2', END_NEAR, 'the greeting')]
     # ---- E1: the hard cut (a white flash at tick 0: under it the game-mode switch, the actor, her place on her back at f 4.2);
@@ -1362,6 +1386,10 @@ def build_ending(W):
     s.at(e('lunge'), mv.add('lunge', [cand(floor_pt(d), glide(4)) for d in (3.5, 4.0)], 'E2 the lunge to f 3.5'))
     s.fx(e('graze'), 'hat_crown', K.p('clash_spark'))
     s.at(e('lock'), snd('blade_lock'))       # (HI) the kit's blade lock (as CS1's K1), was a raw stand-in
+    # (round Y) the impact of the two lunges: the gold card and the heavy clash at the contact tick (the flash stays the burst's)
+    s.st(e('lock'), KE2, K.p('clash_gold'))
+    for c in CLASH_HEAVY:
+        s.st(e('lock'), KE2, c)
     for t in range(e('lock'), e('shove'), 3):
         s.st(t, KE2, K.p('clash_spark'))
     s.at(e('burst'), gold(0, 1, 2), snd('bolt_crackle')).st(e('burst'), KE2, K.p('clash_gold'))
@@ -1375,10 +1403,25 @@ def build_ending(W):
     s.st(120, ST(0, 1.2, 0.5), raw('entity.player.attack.sweep', 0.7, 1.3))
     s.st(121, ST(0, 1.2, 0.8), K.p('qi_arc', r=26, yaw=0, pitch=0, roll=0, c=api.C_WHITE)).st(121, ST(0, 0, 0.2), K.p('afterimage', len=20))
     # ---- E4: both run in (150-188; she f 11 -> 4.0 at 0.18 b/t), steps every 4 t; E5: cut meets cut at KE5 at 190 (gold)
-    s.at(e('run'), mv.add('run', [cand(floor_pt(d), glide(38)) for d in (EX_F, EX_F + 0.6)], f'E4 the run to f {EX_F}'))
-    for t in range(e('run'), 188, 4):
-        s.at(t, snd('grass_step'))
+    # (round Y) the standoff (run 150: a foot set, the blade's low hum at the coil), the burst E4_DASH-E4_STOP: her glide of 6 t
+    # (1.04 b/t), the launch (the leap's burst, a sweep, a dust ring where each stood), her afterimages along the way, the dust
+    # of the hard stop; E5: cut meets cut at KE5 at 190: the gold flash, the gold card, three ticks of sparks, arcs, the kit's
+    # big clash under the round W perfect-parry stack (CLASH_HEAVY)
+    assert e('run') == 150 and e('clash') == 190 and e('run') < E4_COIL < E4_DASH < E4_STOP < e('clash') and E4_STOP - E4_DASH <= 8
+    s.at(e('run'), snd('grass_step')).at(e('run', 12), snd('grass_step'))
+    s.at(E4_COIL, snd('blade_charge')).at(E4_COIL + 2, snd('grass_step'))
+    s.at(E4_DASH, mv.add('run', [cand(floor_pt(d), glide(E4_STOP - E4_DASH)) for d in (EX_F, EX_F + 0.6)], f'E4 the burst to f {EX_F}'), snd('leap'))
+    s.st(E4_DASH, ST(0, 0.1, 11.0), K.p('dust_ring', r=14)).st(E4_DASH, ST(0, 0.1, 0.0), K.p('dust_ring', r=12))
+    s.st(E4_DASH, ST(0, 1.2, 5.5), raw('entity.player.attack.sweep', 0.9, 0.8))
+    for t in range(E4_DASH + 1, E4_STOP, 2):
+        s.me(t, K.p('afterimage', len=14), y=0)
+    s.st(E4_STOP, ST(0, 0.1, EX_F), K.p('dust_ring', r=10)).st(E4_STOP, ST(0, 0.1, 2.5), K.p('dust_ring', r=10)).at(E4_STOP, snd('land_far'))
     s.at(e('clash'), gold(0, 6, 6), snd('clash_big')).st(e('clash'), KE5, K.p('clash_gold'))
+    for c in CLASH_HEAVY:
+        s.st(e('clash'), KE5, c)
+    for d in range(3):
+        s.st(e('clash', d), KE5, K.p('clash_spark'))
+    s.st(e('clash'), KE5, K.p('clash_arc')).st(e('clash', 2), KE5, K.p('clash_arc'))
     # ---- E6 (round W, w_brief §4.6; the user: the aerial duel "as if thrusters were attached"): the exchange on the ground, 2.25 b
     # apart. At every clash a burst of sparks at the blades' crossing point (clash_spark x 3 over 3 t, the gold flash card and arcs),
     # a flash and a ringing sound; the lock at KA4 throws sparks every 2 t. She steps in for the overhead (254-262) and back

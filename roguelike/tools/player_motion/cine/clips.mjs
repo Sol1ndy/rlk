@@ -13,6 +13,8 @@ import {REST, SWORD, SK, HIP_Y, Tracks, solve, frames, points, shoulders, ground
 import {q as quat, mul as qmul} from '../../mboss_rig_math.mjs';
 
 export const LIMIT = {fwd: 2.5, back: 1.5, side: 1.5, cs0_back: 6.0, air: 7.0};
+// (round Y) the ending's approach E4 (E4T = tools/scarlet_cine.mjs E4, tools/mboss_scarlet/seq.py E4_*): the coil, the burst, the stop
+export const E4T = {coil: 174, dash: 181, stop: 187};
 const add = (a, b) => a.map((x, i) => x + b[i]);
 const sub = (a, b) => a.map((x, i) => x - b[i]);
 const mulv = (a, s) => a.map(x => x * s);
@@ -502,7 +504,8 @@ function repel(tr) {
 // ============================================================================================================================
 // ending: 1372 t (§3.5). Tick 0 = the repel's kick (f 1.8). Steps back to f 0.8 4-16, ready; lunges (f 1.3) 50-54, the cut's
 // point grazes her brim at KG 52; lock at KE2 56-80 (two hands), pushing 76-80; shoved back to -0.6 80-90, skids to -1.5 by
-// 104; crouches 104-116; the dash-cut to +1.0 118-124 finds only air, the follow-through held; runs to 2.5 150-188; the
+// 104; crouches 104-116; the dash-cut to +1.0 118-124 finds only air, the follow-through held; round Y: backs off to the origin
+// 150-166, coils 174-180, bursts to 2.5 181-187 (was a run 150-188); the
 // clash at KE5 190, lock to 204; springs up 204-216; in the air: the passing cut at KA1 228, a turn, the level guard over the
 // head at KA2 262 (two hands), the big cut at KA3 286, the lock at KA4 298-304; pushed off, falls 304-330, lands in a crouch
 // at the mark, rises; (turned to ST2 by `face` 338-350;) the sword lowered 380-400; the left hand half raised 566-584,
@@ -566,27 +569,41 @@ function ending(tr) {
   const r5 = readyAt(E5);
   tr.hold(132, ...Object.keys(REST));
   pose(tr, 146, {...r5, wl: .5, look: [0, 1.6, 11]}, 'io');
-  // 150-188 runs in: gathers low 150-164, three driving steps 164-188
-  const E6 = [0, 0, 2.5];
-  tr.mv(150, 164, {hip: add(r5.hip, [0, -.08, .02]), tor: [-18, 6, 0], head: [14, 8, 0], hR: add(E5, [.44, .82, .1]), bd: norm([.3, -.3, .9]), aL: [30, 0, 20, 60]}, 'io');
-  tr.hold(164, 'root');
-  tr.hold(164, 'hR');
-  tr.at(172, {root: [0, 0, 1.45], hR: [.44, .82, 1.55]}, 'i'); tr.at(180, {root: [0, 0, 2.02], hR: [.46, .9, 2.1]}, 'l'); tr.at(188, {root: E6}, 'o');
-  step(tr, 'L', 164, 172, [-.14, 1.75], .12);
-  step(tr, 'R', 172, 180, [.14, 2.36], .12);
-  step(tr, 'L', 180, 187, [-.2, 2.5 - .46], .1);
-  step(tr, 'R', 184, 189, [.24, 2.5 + .34], .06);
-  for (const [t, y, ax] of [[168, 8, -20], [172, -4, 30], [176, -8, 34], [180, 4, -20], [184, 8, -24], [188, -2, 10]]) tr.at(t, {tor: [-20, y, 0], aL: [ax, 0, 22, 55], hip: [0, -.14 - (t % 8 ? 0 : .03), .04]}, 'l');
+  // 150-190 (round Y, y_brief "YC" 2: the run in - three driving steps over 24 t - was too slow). The standoff: two measured
+  // steps back to the stage origin 150-166, the sword low and back, eyes on her; the coil E4T.coil-180 (sinks over the rear leg,
+  // the blade drawn back past the hip); the burst E4T.dash-E4T.stop: 2.5 b in 6 t, both feet off the ground, the body flat behind
+  // the leading shoulder; the hard stop on the right foot at E4T.stop
+  const E6 = [0, 0, 2.5], E5b = [0, 0, 0];
+  const r5b = readyAt(E5b, {drop: .1, yaw: -16, hand: [.42, .86, .12], dir: [.3, -.25, .9]});
+  tr.mv(150, 166, {root: E5b}, 'io');
+  step(tr, 'L', 150, 155, [-.18, .4], .08);
+  step(tr, 'R', 155, 160, [r5b.fR[0], r5b.fR[2]], .08);
+  step(tr, 'L', 160, 166, [r5b.fL[0], r5b.fL[2]], .08);
+  tr.mv(150, 166, {hip: r5b.hip, rot: r5b.rot, tor: [-12, 6, 0], head: [10, 8, 0], hR: r5b.hR, bd: r5b.bd, bn: r5b.bn, pR: r5b.pR, kR: r5b.kR, kL: r5b.kL, aL: [20, 0, 24, 50]}, 'io');
+  tr.hold(E4T.coil, ...Object.keys(REST));
+  const coil = blade(add(E5b, [.4, .8, -.04]), [.5, .05, -.86], [0, 1, 0]);
+  tr.at(E4T.dash - 1, {hip: add(r5b.hip, [0, -.12, -.1]), tor: [-32, 24, 0], head: [24, -8, 0], hR: coil.hR, bd: coil.bd, bn: coil.bn, aL: [44, 0, 18, 70]}, 'i');
+  tr.hold(E4T.dash - 1, 'fR', 'fL', 'lfR', 'lfL');
+  tr.hold(E4T.dash, 'root');
+  tr.at(E4T.stop, {root: E6}, 'l');
+  tr.at(E4T.dash, {lfR: 1, lfL: 1, lR: [62, 0, -6, 62], lL: [-44, 0, 6, 48], hip: [0, -.1, -.02], tor: [-34, 24, 0], head: [26, -10, 0], aL: [10, 0, 30, 50]}, 'l');
+  tr.at(E4T.dash + 2, {aL: [-30, 0, 44, 26]}, 'l');
+  tr.at(E4T.stop - 2, {lR: [56, 0, -6, 50], lL: [-50, 0, 6, 32], hip: [0, -.08, .1], tor: [-20, 10, 0], head: [16, 0, 0]}, 'l');
+  const land6 = stance(E6, [.24, .34], [-.2, -.46], {drop: .2, yaw: 0});
+  tr.at(E4T.stop - 1, {fR: land6.fR, fL: land6.fL, kR: [.2, 0, 1], kL: [-.5, 0, .8]});
+  tr.hold(E4T.stop - 1, 'lfR', 'lfL', 'hip');
+  tr.at(E4T.stop, {lfR: 0, lfL: 0, hip: [.02, -.2, -.06], tor: [-10, 4, 0], head: [8, 4, 0], aL: [10, 0, 30, 40]}, 'o');
   // 188-190 the cut comes down into the clash at KE5 (two hands), lock to 204
   const lk5 = lock(K.KE5), up5 = blade(add(E6, [.56, 1.6, -.1]), [.3, .85, -.42], [1, 0, 0]);
-  tr.mv(180, 186, {bd: up5.bd, bn: up5.bn}, 'io');
-  tr.at(186, {hR: up5.hR}, 'io');
+  // (round Y) the blade comes up over the right shoulder in the last ticks of the dash, down through the stop into the clash
+  sweep(tr, E4T.dash, E4T.stop, coil, up5, {ease: 'l'});
   const mid5 = blade(add(E6, [.52, 1.62, .38]), [-.1, .95, .3], [1, 0, 0]);
-  sweep(tr, 186, 188, up5, mid5, {ease: 'i'});
-  sweep(tr, 188, 190, mid5, lk5, {ease: 'l'});
+  sweep(tr, E4T.stop, 189, up5, mid5, {ease: 'i'});
+  sweep(tr, 189, 190, mid5, lk5, {ease: 'l'});
   const l5 = fit({...r5, root: E6, ...feet(E6, [.24, .34], [-.2, -.46]), ...lk5, two: 1, rot: [0, -6, 0], tor: [-12, 8, 0], hip: [.05, -.1, .02], head: [6, 4, 0], wl: 0});
-  tr.hold(187, 'two', 'rot', 'head', 'wl', 'pL', 'pR');
+  tr.hold(E4T.stop, 'two', 'rot', 'wl', 'pL', 'pR');
   tr.at(190, {hip: l5.hip, rot: l5.rot, tor: l5.tor, head: l5.head, two: 1, wl: 0, aL: ARM.balL, pL: ELBOWS_OUT.pL, pR: ELBOWS_OUT.pR}, 'i');
+  tr.hold(192, ...Object.keys(REST));      // (round Y) the freeze: both figures still for two ticks on the contact
   tr.at(197, {hip: add(l5.hip, [0, -.06, -.03])}, 'io');
   tr.at(204, {hip: add(l5.hip, [0, -.12, -.02])}, 'io');
   // 204-310 (round W, w_brief §4.6: the aerial duel is gone) the exchange on the ground at E6, 2.25 b from her: back into the guard

@@ -20,6 +20,10 @@ without it (the lane not merged yet) only her side is judged and the mutual rows
            forearm), KT.over (her pelvis 0-0.6 b over the actor's right shoulder, <= 0.5 b off it, at her highest tick of
            84-92), KK.kick; and through the throw (79-96) the actor's head >= 0.30 b off her torso (pelvis -> head: no head
            through her body); the builders' own mutual tables are these rows
+  approach (with --actor; round Y, y_brief "YC" 2) every approach of the two figures to a blade contact (api.CINE_APPROACH: CS1's
+           lunge, the ending's lunge and its burst E4) is a coil of >= 4 t, a burst of <= 8 t closing >= 2 b at a peak of
+           >= 0.8 b/t, a hard stop and a freeze of both hilts on the two ticks after the contact; no other run of ticks closes
+           the two by 1.5 b or more (the declared walks and the contact rows excepted)
   gap      (with --actor; round W, w_brief §4.5: "it's a sword fight but it feels like they are talking with their bodies") in
            every blade lock / clash span the two torsos keep a swordfighter's distance: her torso's axis (pelvis -> 0.8 of the
            way to her head) and the actor's (waist -> chest, its manifest) >= GAP_MIN b apart on every tick; the scripted
@@ -210,6 +214,67 @@ if AM:
            f'(nearest {free[0]:.3f} b at t{free[1]})')
         for r, (d, ta) in sorted(rows.items(), key=lambda x: x[0][1]):
             ok(d >= r[3], f'gap: {hc} contact row {r[1]}-{r[2]} ({r[4]}): the torsos >= {r[3]} b apart (nearest {d:.3f} b at t{ta})')
+
+
+# ---- approach (round Y, lane YC: y_brief "YC" 2) --------------------------------------------------------------------------------------
+# The user: "where the two close in on each other to cross blades the approach is too slow; no tension; give it speed". Every
+# approach to a blade contact (api.CINE_APPROACH) is a coil, a burst and a hard stop with a freeze on the impact; no other run
+# of ticks closes the two figures by 1.5 b or more, except the declared slow beats (api.CINE_WALKS) and the contact rows.
+APR, RULE = HA.CINE_APPROACH, HA.CINE_APPROACH_RULE
+
+
+def _gapf(Hc, Ac, t, off=0):
+    p, w = Hc['pelvis'][t], Ac['waist'][t + off]
+    return math.hypot(p[0] - w[0], p[2] - w[2])
+
+
+if AM:
+    for seq, what, c0, b0, b1, kt in APR:
+        Hc, Ac = TR['clips'][seq], AM['clips'][seq]['tick']
+        g = lambda t: _gapf(Hc, Ac, t)                                   # noqa: E731
+        tag = f'approach: {seq} {c0}-{kt} ({what.split(" (")[0]})'
+        hold = max(abs(g(t) - g(c0)) for t in range(c0, b0))
+        sink = max(Hc['pelvis'][c0][1] - min(Hc['pelvis'][t][1] for t in range(c0, b0 + 1)), Ac['waist'][c0][1] - min(Ac['waist'][t][1] for t in range(c0, b0 + 1)))
+        wind = max(sum(math.dist(X['hilt'][t], X['hilt'][t - 1]) for t in range(c0 + 1, b0 + 1) if X['hilt'][t] and X['hilt'][t - 1]) for X in (Hc, Ac))
+        ok(b0 - c0 >= RULE['coil'] and hold <= RULE['hold'] and (sink >= RULE['sink'] or wind >= RULE['wind']),
+           f'{tag}: the coil {c0}-{b0} = {b0 - c0} t (>= {RULE["coil"]}), the gap held within {hold:.2f} b (<= {RULE["hold"]}), '
+           f'a wind-up (a figure sinks {sink:.2f} b >= {RULE["sink"]} or carries its hilt {wind:.2f} b >= {RULE["wind"]})')
+        closed = g(b0) - g(b1)
+        peak = max(g(t - 1) - g(t) for t in range(b0 + 1, b1 + 1))
+        hv = max(math.dist(Hc['root'][t][:3], Hc['root'][t - 1][:3]) for t in range(b0 + 1, b1 + 1))
+        av = max(math.dist(Ac['shift'][t], Ac['shift'][t - 1]) for t in range(b0 + 1, b1 + 1))
+        ok(b1 - b0 <= RULE['burst'] and closed >= RULE['closed'] and peak >= RULE['peak'],
+           f'{tag}: the burst {b0}-{b1} = {b1 - b0} t (<= {RULE["burst"]}) closes {closed:.2f} b (>= {RULE["closed"]}) at a peak of {peak:.2f} b/t '
+           f'(>= {RULE["peak"]}); her root {hv:.2f} b/t, the actor\'s {av:.2f} b/t')
+        st = max(math.dist(Hc['root'][t][:3], Hc['root'][t - 1][:3]) for t in (b1 + 1, b1 + 2))
+        sa = max(math.dist(Ac['shift'][t], Ac['shift'][t - 1]) for t in (b1 + 1, b1 + 2))
+        ok(st <= RULE['stop'] and sa <= RULE['stop'], f'{tag}: the hard stop: after tick {b1} her root moves {st:.3f} b/t, the actor\'s {sa:.3f} b/t (<= {RULE["stop"]})')
+        fz = max(max(math.dist(X[k][t], X[k][t - 1]) for t in (kt + 1, kt + 2)) for X, k in ((Hc, 'hilt'), (Ac, 'hilt'), (Hc, 'pelvis')))
+        fa = max(math.dist(Ac['waist'][t], Ac['waist'][t - 1]) for t in (kt + 1, kt + 2))
+        # (the actor's body gives under her blade in CS1's lock: its waist may sink; the blades and her body are still)
+        ok(fz <= RULE['freeze'] and fa <= 0.06, f'{tag}: the freeze on the contact: on {kt + 1}-{kt + 2} both hilts and her body move {fz:.3f} b/t '
+           f'(<= {RULE["freeze"]}), the actor\'s waist {fa:.3f} b/t (<= 0.06)')
+    # no undeclared approach: every run of consecutive ticks in which the gap falls
+    declared = [(q, b0 - 1, kt) for q, _w, _c, b0, _b1, kt in APR] + [(q, a, b) for q, a, b, _w in HA.CINE_WALKS] + [(r[0], r[1] - 8, r[2]) for r in GAP['rows']]
+    slow = []
+    for hc, ac, off in PAIRS:
+        Hc, Ac = TR['clips'][hc], AM['clips'][ac]['tick']
+        seq = hc if hc != 'intro_end' else 'intro'
+        n_t = min(len(Hc['pelvis']), len(Ac['waist']) - off)
+        t = 1
+        while t < n_t:
+            if _gapf(Hc, Ac, t, off) < _gapf(Hc, Ac, t - 1, off) - 0.02:
+                t0 = t - 1
+                while t < n_t and _gapf(Hc, Ac, t, off) < _gapf(Hc, Ac, t - 1, off) - 0.005:
+                    t += 1
+                closed = _gapf(Hc, Ac, t0, off) - _gapf(Hc, Ac, t - 1, off)
+                a, b = t0 + off, t - 1 + off
+                if closed >= 1.5 and not any(q == seq and x <= a and b <= y + 2 for q, x, y in declared):
+                    slow.append((seq, a, b, round(closed, 2)))
+            else:
+                t += 1
+    ok(not slow, f'approach: no run of ticks closes the two figures by 1.5 b or more outside the {len(APR)} declared approaches, the {len(HA.CINE_WALKS)} '
+       f'declared slow beats and the contact rows ({slow})')
 
 
 print(f'test_contact: {n - len(fails)} / {n} ok' + ('' if not fails else f', {len(fails)} FAILED'))
