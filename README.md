@@ -10,5 +10,6 @@ The resource pack is not in git (README 0-4). This orphan branch keeps release z
 | rlk_hud_resourcepack_1112.zip | 11-12 플레이 테스트 반영 (stamp 6b02e54) | c53e9ebec11a66d90a34b3d785ad5bc0fba63ae5 (4 954 files) |
 | rlk_hud_resourcepack_1112b.zip | 11-12b 2차 테스트 반영 (stamp e021cdb) | 3573a6e76c0b1d70cbd0b4905af08787a62c4de6 (4 975 files) |
 | rlk_hud_resourcepack_1116.zip | 11-16 몸 부딪힘 · 달리기 (stamp dddb3f4) | 3530815e55d904ce467ff2c4f99385edfbe0d65c (4 975 files) |
+| rlk_hud_resourcepack_1130.zip | 11-30 컷신 속도감 · 닷지 정리 (stamp f1775f7) | 28943ee2289998ae44cdd71a67080e570e98ed2c (4 975 files) |
 
-Restore the newest: `unzip rlk_hud_resourcepack_1116.zip -d <rp folder>`.
+Restore the newest: `unzip rlk_hud_resourcepack_1130.zip -d <rp folder>`.
