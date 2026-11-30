@@ -1,0 +1,3 @@
+# ending: the camera, the ticks 1209..1210.
+execute if score #sq hr matches 1209 run return run function rlk:boss/scarlet/seq/ending/c/1209
+execute if score #sq hr matches 1210 run return run function rlk:boss/scarlet/seq/ending/c/1210
