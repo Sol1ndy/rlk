@@ -715,6 +715,23 @@ CAM_MOD = 'rlk:mb_cam'                                                 # the id 
 CAM_ADV = 'rlk:mboss/cam_post'                                         # the tick advancement whose reward is mboss/cam/post
 CAM_IN_PRED = 'rlk:mboss_cam_in'                                       # any movement key down (a free client could fly)
 CAM_SIDEBAR = 'stacks'                                                 # the pack's sidebar objective (load.mcfunction)
+# Round Y (lane YC; y_brief §2 "YC" 1): what a spectator must not see during a hold. A spectator sees every INVISIBLE living
+# entity as a 15 % ghost drawn with the entity's texture (LivingEntityRenderer: colour 0x26FFFFFF; no flag turns it off). The
+# pack blanks the two that exist in a hold (the boss body's husk texture, the avatar's skin: tools/build_blank_tex.py), but a
+# client that does not use those two files (an older pack, another pack above ours, a file that did not load: the missing
+# texture is magenta / black, purple at that alpha) draws a husk on her and a figure at the avatar's place. So the hold does
+# not rely on the pack: both bodies are shrunk to the smallest scale (CAM_GHOST_SCALE: 12 cm at their feet, inside her shins
+# / on the floor at the stage origin, and not drawn at all beyond ~4-10 b: Entity.shouldRenderAtSqrDistance) by a scale
+# modifier that the hand-back removes, their glow is turned off, and the fight's furniture that would stand in a shot is
+# taken out of view: the dodge's ghost (a glowing invisible mannequin) and the parry / dodge effect cards go, the player's
+# shield shell (view/shield_*: translucent panels round the avatar, frozen while view/tick rests) and what rides a body
+# (CAM_VEIL_TAGS: 아를레키노's marks, the element gauge, ice) get view_range 0 until the hand-back.
+CAM_GHOST_SCALE = 0.0625                                               # the smallest value of the scale attribute
+CAM_VEIL_TAG = 'rlk_mb_veil'                                           # a display the hold took out of view
+CAM_VEIL_TAGS = ('rlk_shfx', 'rlk_armk', 'rlk_hb_er', 'rlk_frz_ice')   # displays hidden for the length of a hold
+CAM_VEIL_REBUILT = ('rlk_shfx',)                                       # ... of them, those their owner makes anew (killed at the hand-back)
+CAM_FX_TAG, CAM_FX_GHOST = 'rlk_cb_fx', 'rlk_cb_ghost'                 # the combat effect entities (player/def/fx/**), the dodge's ghost
+CAM_GHOSTS = ('@e[type=minecraft:husk,tag=rlk_mb_body]', '@e[type=minecraft:mannequin,tag=rlk_av]')   # the living entities of a hold
 # The texts. On the screen (a 16 : 9 picture; a text is 0.3 b before the eye in the world, so the vertical field of view
 # scales its size and its distance from the picture's middle together: x tan(45) / tan(fov / 2) of the numbers below).
 # Round W: the numbers are for a field of view of 90 (the user's), 70 and 110 are the bounds they are checked at:

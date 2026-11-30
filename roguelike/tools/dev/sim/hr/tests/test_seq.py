@@ -569,6 +569,18 @@ def run():
                 kinds = sorted({x[0] for t in by if 1 <= t <= last and by[t]['held'] for x in by[t].get('living', [])})
                 ck(f'R14 {tag} (VC 7): no living entity a spectator could see a ghost of on any held tick (living types present: '
                    f'{kinds}, each with a blank texture)', not ghosts, str(ghosts))
+                # round Y (YC 1): ... and not relying on the pack's textures: from the first held tick on (the hold's first
+                # tick is under the sequence's opening mask) every living entity of a held tick is one of the two bodies, at
+                # the smallest scale and not glowing; no display of the fight is in view (the sequence's own: her rig, the
+                # actor, the cameras, the decor, its props and the kit's cards)
+                first_h = min((t for t in by if by[t]['held']), default=None)
+                big = sorted({(t, x) for t in by if first_h is not None and first_h <= t <= last and by[t]['held']
+                              for x in by[t].get('ghosts', []) if x[2] > L.CAM_GHOST_SCALE + 1e-9 or x[3]
+                              or x[:2] not in (('husk', ('rlk_mb_body',)), ('mannequin', ('rlk_av',)))})
+                furn = sorted({x for t in by if first_h is not None and first_h <= t <= last and by[t]['held'] for x in by[t].get('furniture', [])})
+                ck(f'R15 {tag} (YC 1): on every held tick the living entities are the boss body and the avatar only, both at scale '
+                   f'{L.CAM_GHOST_SCALE} and not glowing (whatever the client\'s textures are: 12 cm at their feet); no display of the fight in view',
+                   first_h is not None and not big and not furn, str((big[:3], furn[:4])))
                 rg = [t for t in sorted(by) if t <= last and by[t].get('rig') and by[t].get('body1') and math.dist(by[t]['rig'], by[t]['body1'][0]) > 1e-6]
                 ck(f'R13 {tag} (VC 8): her model stands where her body stands when every tick is over', not rg, str(rg[:8]))
             if sn == 'event':

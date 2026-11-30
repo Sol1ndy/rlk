@@ -324,6 +324,15 @@ HELP_SUMMON = f'execute at {STAGE} run summon minecraft:marker ~ ~ ~ {{Tags:{tag
 
 
 KILL_FIGHT_FX = 'kill @e[type=minecraft:item_display,tag=rlk_hr_sw]'   # (round W) a fight blade-path / slash card left standing
+# (round Y, lane YC: y_brief "YC" 1) nothing of the fight shows in a locked sequence: the blade's trail cards of the pattern
+# that was running go (lane WB's rlk_hr_tr displays; their pattern's clock stops with it), and her rig is in its own looks:
+# the ghost form (every part its translucent lilac twin) and the hit flash (every part glowing) are taken back if the
+# sequence began while one was on. The framework's hold does the rest (mboss/cam/veil*: both living bodies shrunk, the
+# player's effects and shield out of view).
+FIGHT_CLEAN = [KILL_FIGHT_FX, 'kill @e[type=minecraft:item_display,tag=rlk_hr_tr]',
+               f'execute if score @s {api.RIG_OBJ_PREFIX}Form matches 1 run {api.rig("look/form/normal")}',
+               f'execute if score @s {api.RIG_OBJ_PREFIX}F matches 1.. run {api.rig("flash_off")}',
+               f'tag @s remove {api.TAGS["ghost"]}']
 # (round W, T3-HAND-1: the hand-backs jumped 50 / 165 px over 4-6 frames as the player's own view settled, unmasked) a short
 # black over every hand-back to the fight: in 3, held 5 (the release tick inside it), out 5; it starts HB_PRE ticks before
 HB_MASK, HB_PRE = ('black', 3, 5, 5), 5
@@ -334,7 +343,7 @@ def stands(tr, first=None):
     (cam.Track.spawn: a one-tick helper at the stage placed and aimed as the shot, mboss/cam/spawn_at: the rotation on the
     grid in the summon NBT, the entity 4 blocks before the viewpoint). The first frame anyone sees is tick 2 or later: every
     locked sequence opens on a full mask (CS0 black, CS1 and the ending white, the repel gold). `first`: {cam: shot}."""
-    return [L.cam('kill'), KILL_FIGHT_FX, *tr.spawn(HELP, HELP_SUMMON, first=first)]
+    return [L.cam('kill'), *FIGHT_CLEAN, *tr.spawn(HELP, HELP_SUMMON, first=first)]
 
 
 def skip_cams(tr, shot):

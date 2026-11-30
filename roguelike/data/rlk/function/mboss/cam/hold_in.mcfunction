@@ -30,3 +30,5 @@ scoreboard players set #mbCamIn mb 0
 scoreboard players set #mbCamSap mb 0
 gamemode spectator @s
 kill @e[tag=rlk_vseat]
+# (round Y) the two living entities of a hold shrunk and unlit, the combat effect cards gone: mboss/cam/veil_in
+function rlk:mboss/cam/veil_in

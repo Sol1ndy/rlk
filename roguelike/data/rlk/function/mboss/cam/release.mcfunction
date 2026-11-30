@@ -19,6 +19,7 @@ attribute @s minecraft:scale modifier remove rlk:mb_cam
 attribute @s minecraft:camera_distance modifier remove rlk:mb_cam
 scoreboard objectives setdisplay sidebar stacks
 scoreboard players set #mbCamRe mb 0
+function rlk:mboss/cam/unveil
 # dead / in the selection space: those own the player's place (as view/teardown)
 execute unless score @s pkMode matches 1.. unless score @s dead matches 1 run function rlk:mboss/cam/back
 data remove storage rlk:mboss camret

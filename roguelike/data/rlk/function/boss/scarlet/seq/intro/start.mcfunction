@@ -11,6 +11,10 @@ execute as @a[tag=player,limit=1] run function rlk:view/sync
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @e[tag=rlk_safe,limit=1] ~ ~ ~
 function rlk:mboss/cam/kill
 kill @e[type=minecraft:item_display,tag=rlk_hr_sw]
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr]
+execute if score @s hrRigForm matches 1 run function rlk:boss/scarlet/rig/look/form/normal
+execute if score @s hrRigF matches 1.. run function rlk:boss/scarlet/rig/flash_off
+tag @s remove rlk_hr_ghost
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_hr_sqh"]}
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^-0.6 ^1.9 ^-7 facing ^0 ^1.4 ^-3
 execute at @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] run function rlk:mboss/cam/spawn_at {id:1}

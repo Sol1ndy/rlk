@@ -3562,10 +3562,41 @@ execute if score #mbCamK mb matches 0 run scoreboard players set #mbCamIn mb 0
 execute if score #mbCamK mb matches 1 run scoreboard players add #mbCamIn mb 1
 execute if score #mbCamIn mb matches 5.. run scoreboard players set #mbCamIn mb 1
 execute if score #mbCamIn mb matches 1 unless score {L.CAM_RESEND[0]} {L.CAM_RESEND[1]} matches 1.. run scoreboard players set {L.CAM_RESEND[0]} {L.CAM_RESEND[1]} 1
+# (round Y) nothing of the fight stands in a shot: mboss/cam/veil
+function rlk:mboss/cam/veil
 # `spectate` every tick: it sends nothing while the camera is already that entity; a cut (the other id) switches.
 execute if score #mbCamId mb matches 2 run return run spectate @CAM2@
 spectate @CAM1@
 """)
+_VEIL_SHRINK = L.num(L.CAM_GHOST_SCALE - 1, 4)
+w('cam/veil_in', [
+    '# FN-cam, the first held tick (round Y, lane YC): the two living entities of a hold - the boss body (a husk) and the',
+    '# avatar (a mannequin) - are invisible, and a spectator sees an invisible living entity as a 15 % ghost drawn with its',
+    '# texture. The pack blanks both textures (tools/build_blank_tex.py); a client that does not use those files would draw a',
+    '# husk on her and a figure at the avatar\'s place (magenta / black = the missing texture, purple at that alpha). Not',
+    f'# relying on the pack: both are shrunk to scale {L.CAM_GHOST_SCALE} for the hold (a modifier, the base is not written; 12 cm at',
+    '# their feet, not drawn beyond a few blocks) and do not glow; the combat effect cards go.',
+    *[f'execute as {g} run attribute @s minecraft:scale modifier add {L.CAM_MOD} {_VEIL_SHRINK} add_multiplied_total' for g in L.CAM_GHOSTS],
+    *[f'execute as {g} run data merge entity @s {{Glowing:0b}}' for g in L.CAM_GHOSTS],
+    f'kill @e[tag={L.CAM_FX_TAG},type=!minecraft:mannequin]'])
+w('cam/veil', [
+    '# FN-cam, every held tick (round Y): the dodge\'s ghost (a glowing invisible mannequin: player/def/fx/pd_ghost) is taken',
+    '# away as its own end does (fx/ghost_out: no death animation); the displays that stand at the avatar or ride a body',
+    f'# ({", ".join(L.CAM_VEIL_TAGS)}) are taken out of view until the hand-back (view/tick rests in a hold: the',
+    '# shield shell would stay frozen round the avatar\'s place for the whole sequence).',
+    f'execute as @e[type=minecraft:mannequin,tag={L.CAM_FX_GHOST}] run function rlk:player/def/fx/ghost_out',
+    *[f'execute as @e[tag={t},tag=!{L.CAM_VEIL_TAG}] run function rlk:mboss/cam/veil_one' for t in L.CAM_VEIL_TAGS]])
+w('cam/veil_one', [
+    '# FN-cam: @s = a display of the fight that would stand in a shot: out of view until the hand-back (mboss/cam/unveil).',
+    'execute unless entity @s[type=minecraft:item_display] unless entity @s[type=minecraft:block_display] unless entity @s[type=minecraft:text_display] run return 0',
+    'data merge entity @s {view_range:0f}', f'tag @s add {L.CAM_VEIL_TAG}'])
+w('cam/unveil', [
+    '# FN-cam, the hand-back (round Y): the bodies at their own size again (before mboss/cam/back turns the player to her',
+    '# eyes), the shield shell made anew by its owner (view/shield_fx: killed here), the other veiled displays back in view.',
+    *[f'execute as {g} run attribute @s minecraft:scale modifier remove {L.CAM_MOD}' for g in L.CAM_GHOSTS],
+    *[f'kill @e[tag={t},tag={L.CAM_VEIL_TAG}]' for t in L.CAM_VEIL_REBUILT],
+    f'execute as @e[tag={L.CAM_VEIL_TAG}] run data merge entity @s {{view_range:1f}}',
+    f'tag @e[tag={L.CAM_VEIL_TAG}] remove {L.CAM_VEIL_TAG}'])
 w('cam/post', f"""
 # FN-cam: the reward of the tick advancement {L.CAM_ADV} (@s = the player, inside the game's own player tick, right after
 # it snapped a spectating player to the camera and ended the spectate of a sneaking one; armed by mboss/cam/hold every
@@ -3614,6 +3645,8 @@ scoreboard players set #mbCamIn mb 0
 scoreboard players set #mbCamSap mb 0
 gamemode spectator @s
 kill @e[tag=rlk_vseat]
+# (round Y) the two living entities of a hold shrunk and unlit, the combat effect cards gone: mboss/cam/veil_in
+function rlk:mboss/cam/veil_in
 """)
 CINE_STOP = (L.FN / 'char/cine/stop.mcfunction').exists()     # lane H3's actor (F:char/cine/**); absent until it lands
 w('cam/release', f"""
@@ -3638,6 +3671,7 @@ attribute @s minecraft:scale modifier remove {L.CAM_MOD}
 attribute @s minecraft:camera_distance modifier remove {L.CAM_MOD}
 scoreboard objectives setdisplay sidebar {L.CAM_SIDEBAR}
 scoreboard players set {L.CAM_RESEND[0]} {L.CAM_RESEND[1]} 0
+function rlk:mboss/cam/unveil
 # dead / in the selection space: those own the player's place (as view/teardown)
 execute unless score @s pkMode matches 1.. unless score @s dead matches 1 run function rlk:mboss/cam/back
 data remove storage rlk:mboss camret
