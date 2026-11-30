@@ -3,8 +3,9 @@
 Branch `wip/y-player` (from `origin/wip/y` 9d1447fb8), worktree `<S>/cb/wt_yp`, pack copy `<S>/rp_yp` (from `<S>/rp_rel5`; unchanged by
 this lane: byte-identical to `rp_rel5`); `<S>` = the scratchpad of `y_brief.md`. Contract: `y_brief.md` §1 notes 3 / 4, §2 "YP", §3
 (+ `h_common.md`, `v_brief.md` §4). Scratch `<S>/yp/` (`mksim.sh [dir]` = a copy of `tools/dev/sim` with the paths rewritten,
-`suites.sh <tag> <suite ...>` (`SIMDIR=<dir>`), `fullregen.sh <tag>`, `out/` logs, `base/roguelike` = `origin/wip/y` unpacked for the
-before numbers, `loco/` the gait numbers and strip, `cls/` the client classes read with `javap`).
+`suites.sh <tag> <suite ...>` (`SIMDIR=<dir>`), `fullregen.sh <tag>`, `out/` logs, `loco/` the gait strip; the sim copies, the
+unpacked `origin/wip/y` tree of the before numbers and the client classes read with `javap` were deleted at the end — "How to run"
+has the commands).
 
 ## Steps
 - [x] read the brief and the lanes that built what changes (`wp_progress`, `wi_progress`, `xb_progress`, README 2 / 3 / 13)
@@ -12,6 +13,7 @@ before numbers, `loco/` the gait numbers and strip, `cls/` the client classes re
       longer writes deleted, the suites (test_cb, test_wi, test_body, test_input_hr, hrsim), README
 - [x] 2 the out-of-combat sprint: `#viewSprintOoc` 300 -> 200, why x 3 looked awkward (measured), the eased multiplier
       (`view/sprint_ramp`, `#viewSprintAcc`), test_cb `sprint`, README 13
+- [x] the perfect dodge's ghost mannequin leaves when a camera lock holds the player (`player/dodge/cut`; a note for lane YC)
 - [x] ident_hr group `LANE_YP`, test_cam D1's prefix tuple (+ 'round Y')
 - [x] gates on the final tree, the quick hrfair before / after, push (see "Gates")
 
@@ -42,7 +44,7 @@ the dull sound once on a fresh press, none on the 4-t repeats of a held click �
 | the stand-in rig path | `char/motion/dash2`, `char/motion/lite/start_f`, `lite/face`, `lite/f/{0..9,pose}` (generator: `LITE_CLIPS` = pparry, pdodge only), `lite/tick`'s `plClip 3` line; `rlk:tick`'s line that ticked the stand-in rig without a beat (round W integration) and `player/dodge/cut`'s `lite/stop` line — the stand-in rig now plays inside a beat only and the beat removes it |
 | the chained cooldown | `again`'s `dashCool += #dashCoolT` |
 | constants / holders in `load` | `#dgChW tmp` (10), `#dgN cb`, `#dgPrev cb`, `#dgSide cb`; `combat/rc_hold`'s held-repeat flag `#rcRep tmp` (it only told `again` that a repeat is not a second press) |
-| tests of it | test_cb `double` (17 checks) -> `moves` (below); test_wi `dodgecam`'s policy `double` and `dodgelock`'s move `cartwheel`; test_body `moves`' cartwheel row; test_input_hr's and hrsim's double-dodge branch |
+| tests of it | test_cb `double` (16 checks) -> `moves` (15: the tables, the three moves, a second press 1 / 4 / 10 / 17 t later starts nothing, the next dodge when the cooldown is over, no window from a refused press); test_wi `dodgecam`'s policy `double` and `dodgelock`'s move `cartwheel`; test_body `moves`' cartwheel row; test_input_hr's and hrsim's double-dodge branch |
 
 **Files deleted: 127** (`git rm`; the player rig generators only overwrite — README 0-4 — so outputs they stop writing are deleted by
 hand, checked against a fresh generation into an empty datapack, `<S>/yp/gen_list.txt`):
@@ -64,7 +66,7 @@ reads them. No resource-pack file was the cartwheel's alone (clips are datapack 
 | `player/def/dodge_stamp` (windows, box, energy) | one stamp per dodge; a refused press opens nothing (test_cb `moves`: a strike 1 t after a refused press lands) |
 | the F lock / chains | untouched (test_cb `lock`, chainparry) |
 | hrsim (hrfair2, test_bal_hr, pat_*, test_metro, test_input_hr) | the cooldown model without the second-press branch; the quick hrfair below |
-| lane WI's seams (`test_wi`) | `dodgecam`: the second run presses again 3 t after every dodge and must be the first run tick for tick; `dodgelock`: the move `again` (twist + a refused press), no dodge ever shows the stand-in rig |
+| lane WI's seams (`test_wi`) | `dodgecam`: the second run presses again 3 t after every dodge — every press inside the cooldown is checked (no stamp, no move 2), and the runs in which all extra presses were refused must equal the first run (where the cooldown had run out the extra press is simply the next dodge); `dodgelock`: the move `again` (twist + a refused press), no dodge ever shows the stand-in rig |
 
 ## 2. The out-of-combat sprint (the user, 11-30: 「비전투 시 달리기 속도 증가가 어색해. 일단 수치를 좀 줄여보자.」)
 - **The number**: `#viewSprintOoc tmp` 300 -> **200** (walking x 2 = 0.432 b/t = 8.6 b/s; x 3 was 0.648 b/t = 13 b/s). Still one number in
@@ -164,8 +166,34 @@ No boss, mob, arena or room file differs (ident_hr: group `LANE_YP`).
 ## Pack files
 None (`diff -rq <S>/rp_rel5 <S>/rp_yp`: identical after two full regenerations; atlas 13 109 184 px).
 
-## Gates
-(filled in below at the end of the lane)
+## Gates (the final tree; suites from fresh copies of `tools/dev/sim` outside the tree, logs `<S>/yp/out/`)
+| gate | result |
+|---|---|
+| regeneration (README 0-4 order) | three rounds (one after the generator change, two on the final tree): no generated file outside this lane's changes differs, `git status` and the tree hash the same after rounds 2 and 3 (`0e7b446b000638e9`), pack hash `3530815e55d904ce` every round = `rp_rel5`'s (`diff -rq`: identical) |
+| `check_mboss_pack.py` | 0 problems (4 mid-boss, 4 chapter, 3 special modules, 7 arenas) |
+| loadcheck `yp1` / `yp2` (26.3 server; the final data) | 0 function load failures; `Starting minecraft server version 26.3`, `Loaded 1871 advancements`, `Done (0.684s)!` |
+| `rplint.py rp_yp` / `atlas_px.py` | 0 problems / 13 109 184 px (13.109 M <= 13.2 M; 1 510 sources) |
+| cb: test_cb | 418 / 418 (was 402: `double` 16 -> `moves` 15, new `sprint` 12, `static` + 4, `fx` + 1 the ghost under a lock) |
+| cb: chainparry | 117 patterns, 624 / 624 parryable hits perfect, 0 refused, 0 exceptions |
+| cb: test_np / test_rm | 125 / 125 / ALL |
+| bal: test_bal / test_bal_boss | 117 / 117 / 117 / 117 |
+| hr: test_body | 329 / 329 (was 331: the cartwheel's two `moves` rows gone); fight 310 runs, 23 797 ticks, 0 nearer than 1.4 b, 0 knocked toward her |
+| hr: test_wi | 220 / 220 (was 215): dodgecam 120 runs, 118 back-steps, 0 cartwheels, 838 b travelled, the camera inside her on 0 of 8 274 ticks; 219 presses inside the cooldown, none stamps a dodge or starts a second move; 45 of the 60 `again` runs (every extra press refused) equal their `step` run; dodgelock 7 characters x 4 moves x every lock age |
+| hr: test_vi / test_input_hr / test_metro | 208 / 208 / 19 / 19 / 33 / 33 |
+| hr: pat_p1 / pat_ghost / test_flow / test_bal_hr / test_scarlet | 559 / 65 / 40 (the whole fight 402 commands a tick) / 79 / 48 (P1 545, P2 550; budget 830) |
+| hr: ident_hr / test_cam / gen_check_hr | passes (group `LANE_YP`: new `view/sprint_ramp`; the other files fall in the round V / W / X groups) / ALL (D1 reads the round V / W / X / Y groups) / 28 of 28 |
+| validators against `origin/wip/y` | `check_refs`: the same findings (functions 55 052 -> 54 926 = - 127 + 1); `check_macro data`: 3 748 -> 3 712 problems, none new (36 fewer: the removed clips' "called with storage" kind); `check_nbtpath`: invalid 0 on both; `mb/lint_mc`: 53 011 problems on both, the same lines |
+
+**Balance** (hrsim's cooldown model without the double dodge; hrfair 2.0 `--quick`, seed 11, 63 runs, on `origin/wip/y` and on this
+tree: `<S>/yp/out/hrfair_q_base.log` / `hrfair_q.log`; the base run equals lane XB's final quick run). No balance value was changed.
+**Every target row T1-T13, W35, T13f is identical.** Two detail rows move — the free-fight dodger (a dodge at h - 1 +- 1 for every
+hit, never parries; no band covers it, T12 looks only at the N hits it times and stays 100 %):
+| row | before | after |
+|---|---|---|
+| P1 dodger s1: intake %/min; worst 40 t | 32.5; 10.1 | 43.7; 10.1 |
+| P2 dodger s1: intake %/min; worst 40 t | 38.1; 13.4 | 42.5; 14.6 |
+(It dodges every hit of a chain; the second press inside the cooldown used to be a double dodge with its own window, now it is
+refused, so the chain's later hits land — the parry is the answer to a chain, as before round W.)
 
 ## Only a person in the game can check
 README 0-9 「홍련 — 게임에서 확인할 것」, the 11-30 round Y block YP①-YP⑤.

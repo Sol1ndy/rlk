@@ -13,8 +13,10 @@ beat's seams (beatpat on the trail, follow, swap, beatseq, skip) and is run besi
             player using the REAL dodge: the right click is the real player/dash (-> dash_go), the body
             moves by player/tick's own move line (dash_move_tick), an avoided hit turns the move into the back-step away from
             her (the judge's dg_refund -> dodge/away). The player dodges one tick before every hit (a perfect dodge) and, in
-            a second run ('again'), also presses once more 3 t later: round Y - that press is refused (the cooldown), so the
-            run must be the 'step' run tick for tick (no second move, no extra travel); the view either
+            a second run ('again'), also presses once more 3 t later: round Y - a press inside the cooldown starts nothing
+            (no stamp, no move 2), checked press by press; where every extra press was refused (the same dodges accepted on
+            the same ticks) the run must be the 'step' run (no extra travel) - where the cooldown had already run out the
+            extra press is simply the next dodge; the view either
             follows her (the user steering the camera at her), stays where it was, or follows her 60 degrees off. At the end of every tick the vanilla F5
             camera (4 b behind the eyes along the view) is measured against her body: never inside her (her body cylinder
             r 0.6, 2.1 high), she never moves onto the player (closer than the body rule: the player's own forward twist
@@ -183,7 +185,8 @@ def dc_run(key, ph, policy, view, dist=3.0):
         H.start_pattern(s, tid)
     t0 = s.t
     limit = (api.JUDGE_T[key] + 40) if key in api.GAUNTLETS else 300
-    st = dict(inside=[], line=0, sep=99.0, ticks=0, moved=0.0, back=0, cart=0, presses=0, her_on=[], own_on=0, kb_on=[])
+    st = dict(inside=[], line=0, sep=99.0, ticks=0, moved=0.0, back=0, cart=0, presses=0, her_on=[], own_on=0, kb_on=[],
+              refused=0, refused_bad=[], acc=[])
     presses = set()
     seen = False
     travel = 0.0
@@ -221,9 +224,16 @@ def dc_run(key, ph, policy, view, dist=3.0):
             H.world_h1(s)
         else:
             mv0 = s.sc('#dgMv', 'cb')
+            cool0, at0 = s.sc(pid, 'dashCool') or 0, s.sc(pid, 'dgAt')
             dc_tick(s, pl, t in presses)
             if t in presses:
                 st['presses'] += 1
+                if cool0 >= 1:                                      # inside the cooldown: no stamp, no second move (round Y)
+                    st['refused'] += 1
+                    if s.sc(pid, 'dgAt') != at0 or s.sc('#dgMv', 'cb') == 2:
+                        st['refused_bad'].append(t - t0)
+                else:
+                    st['acc'].append(t - t0)
             mv1 = s.sc('#dgMv', 'cb')
             if mv1 == 4 and mv0 != 4:
                 st['back'] += 1
@@ -263,7 +273,7 @@ def dodgecam():
     if only:
         keys = [k for k in keys if k[0] in only[0]]
     tot = dict(runs=0, back=0, cart=0, inside=0, ticks=0, moved=0.0, line=0, line_ref=0, clears=0, clears_ref=0, own_on=0, kb_on=0, kb_runs=[],
-               again=0, again_more=0, again_diff=[])
+               again=0, again_same=0, again_more=0, again_diff=[], refused=0, refused_bad=[])
     rows = []
     for key, ph in keys:
         dist = 6.0 if key in api.GAUNTLETS else 3.0
@@ -278,13 +288,17 @@ def dodgecam():
                 r = dc_run(key, ph, pol, view, dist)
                 if pol == 'step':
                     steps[view] = r
-                else:                                           # round Y: the second press does nothing - the 'step' run again
+                else:                                           # round Y: a press inside the cooldown does nothing
                     q = steps[view]
-                    same = all(r[k] == q[k] for k in ('back', 'cart', 'moved', 'end', 'ticks', 'judged', 'dodged', 'sep', 'line', 'clears'))
                     tot['again'] += 1
                     tot['again_more'] += r['presses'] - q['presses']
-                    if not same or r['presses'] < q['presses']:
-                        tot['again_diff'].append((key, view, {k: (q[k], r[k]) for k in ('presses', 'back', 'cart', 'moved', 'end', 'ticks', 'judged', 'dodged')}))
+                    if r['acc'] == q['acc']:                    # every extra press was refused: the 'step' run again
+                        tot['again_same'] += 1
+                        if not all(r[k] == q[k] for k in ('back', 'cart', 'moved', 'end', 'ticks', 'judged', 'dodged', 'sep', 'line', 'clears')):
+                            tot['again_diff'].append((key, view, {k: (q[k], r[k]) for k in ('presses', 'back', 'moved', 'end', 'ticks', 'judged', 'dodged')}))
+                tot['refused'] += r['refused']
+                if r['refused_bad']:
+                    tot['refused_bad'].append((key, pol, view, r['refused_bad'][:4]))
                 tot['runs'] += 1
                 for k in ('back', 'cart', 'ticks', 'line', 'clears'):
                     tot[k] += r[k]
@@ -307,10 +321,13 @@ def dodgecam():
                    dict(inside=r['inside'][:4], her_on=r['her_on'][:4], clears=r['clear_ticks'][:8], ref=ref['clear_ticks'][:8]))
     if only:
         return
-    ck(f'dodgecam: round Y, no double dodge - the {tot["again"]} runs with a second press 3 t after every dodge ({tot["again_more"]} '
-       f'more presses in all) are the runs without it (the same back-steps, travel, end place, judged and dodged hits, distances; '
-       f'move 2 never seen)', tot['again'] == tot['runs'] // 2 and not tot['again_diff'] and tot['cart'] == 0 and tot['again_more'] > 0,
-       tot['again_diff'][:3])
+    ck(f'dodgecam: round Y, no double dodge - {tot["refused"]} presses inside the cooldown in the {tot["runs"]} runs: none stamps a '
+       f'dodge or starts a second move (move 2 never seen)', tot['refused'] >= 60 and not tot['refused_bad'] and tot['cart'] == 0,
+       tot['refused_bad'][:4])
+    ck(f'dodgecam: ... the {tot["again"]} runs with a second press 3 t after every dodge ({tot["again_more"]} more presses): the '
+       f'{tot["again_same"]} in which every extra press was refused are the runs without it (the same back-steps, travel, end place, '
+       f'judged and dodged hits, distances); in the others the cooldown had run out and the press was the next dodge',
+       tot['again'] == tot['runs'] // 2 and tot['again_same'] >= 20 and not tot['again_diff'] and tot['again_more'] > 0, tot['again_diff'][:3])
     ck(f'dodgecam: {tot["runs"]} runs with the real dodge: {tot["back"]} back-steps after an avoided hit and {tot["cart"]} '
        f'cartwheels seen (none: removed), the player travelled {tot["moved"]:.0f} b in all; the camera inside her on {tot["inside"]} of '
        f'{tot["ticks"]} ticks; her body in the camera line {tot["line"]} ticks (the standing player with the same views: {tot["line_ref"]}); '
