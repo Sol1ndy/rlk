@@ -277,6 +277,17 @@ ALLOW[LANE_ZE] = [F + r'(?:tick|load)\.mcfunction',
                   F + r'mob/(?:tick|outside|hb_spawn|hb_w|hb_txt|shield_ensure|shield_sync|shield_new|shield_new_end)\.mcfunction',
                   F + r'player/(?:tick|hunger|hunger_nbt|health_tick|health_calm|dash_prev)\.mcfunction',
                   F + r'lobby/obj/(?:aim_step|aim_skip)\.mcfunction', F + r'combat/healorb_absorb\.mcfunction']
+# Round Z, lane ZR (12-12, wip/z-rooms; tools/dev/plan/combat/zr_progress.md): the room flow's long ticks - the zone build
+# functions (room/lz/*, tools/flatten_zones.py's output) write each block once and are sliced, the zone behind a door is built
+# ahead one slice a tick (door_near, door_pre, zone_pre, zb_*), the previous map is erased one cell a tick (zone_erase,
+# erase_cells, eq_tick, eq_near, zone_clean, zone_clean_bb), a wave is summoned over a few ticks (mob_wave, mob_batch,
+# combat_*), the objective zs (load, uninstall).
+LANE_ZR = 'round Z ZR (12-12): the room flow - sliced zone builds ahead of the door, the erase one cell a tick, the wave over a few ticks'
+ALLOW[LANE_ZR] = [F + r'room/lz/[a-z0-9_]+\.mcfunction',
+                  F + r'room/(?:tick|clear|wipe|door_near|door_pre|door_reveal|zone_build|zone_pre|zone_erase|zone_clean|zone_clean_bb)\.mcfunction',
+                  F + r'room/(?:zb_fn|zb_rest|zb_slice|zb_step|zb_tick|erase_cells|eq_tick|eq_near)\.mcfunction',
+                  F + r'room/(?:mob_wave|mob_batch|combat_start|combat_tick|combat_wait|combat_more)\.mcfunction',
+                  F + r'(?:load|uninstall)\.mcfunction']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21
