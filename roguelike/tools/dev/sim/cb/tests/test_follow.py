@@ -728,7 +728,7 @@ def t_cost():
     # follow was one tp of 11 displays, now it is one `rotate` per display - the command takes one entity - and ride/late:
     # +19 on every tick, measured on the 26.3 server at about 12 microseconds a tick, zv_progress.md 5)
     ck(f'cost: char/motion/tick + ride/late run {stand} commands on a standing tick ({idle} while the idle clip plays), at most {walk} '
-       f'walking and {sprint} sprinting (<= 130 / 195 / 230 / 215: five more than lane ZV's line since the gait observer reads the avatar's place through rlk:util/pos_at - more commands, no NBT read of the avatar and its riders); ride/late itself {late:.0f} a tick (<= 9)',
+       f'walking and {sprint} sprinting (<= 130 / 195 / 230 / 215: five more than the line of lane ZV since the gait observer reads the place of the avatar through rlk:util/pos_at - more commands, no NBT read of the avatar and its riders); ride/late itself {late:.0f} a tick (<= 9)',
        stand <= 130 and idle <= 195 and walk <= 230 and sprint <= 215 and late <= 9, (stand, idle, walk, sprint, late))
 
 
