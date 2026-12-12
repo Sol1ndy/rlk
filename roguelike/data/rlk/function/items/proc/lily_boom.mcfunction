@@ -1,4 +1,5 @@
 scoreboard players set #lilyHit itv 0
+scoreboard players operation #itAw itv > #lilyCdT tmp
 scoreboard players operation #lilyCd itv = #lilyCdT tmp
 particle minecraft:splash ~ ~0.5 ~ 1.5 0.3 1.5 0.2 40
 particle minecraft:bubble_pop ~ ~1 ~ 1.5 0.5 1.5 0.02 20

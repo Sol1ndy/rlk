@@ -1,3 +1,4 @@
+scoreboard players operation #itAw itv > #maidCdT tmp
 scoreboard players operation #maidCd itv = #maidCdT tmp
 scoreboard players operation #heal tmp = @s def
 # 회복량 = 방어력 × #maidHeal ‰ (60 = 6%)

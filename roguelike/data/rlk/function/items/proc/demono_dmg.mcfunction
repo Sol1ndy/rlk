@@ -6,3 +6,5 @@ scoreboard players set #crit tmp 0
 scoreboard players set #stunHit tmp 0
 function rlk:combat/clear_atkflags
 scoreboard players set #elU tmp 1000
+# 아이템 효과로 주는 피해(각인 협동이 올려 주고 해류 · 금강은 빼는 기준). 마법을 쏜 함수가 끝에서 내린다
+scoreboard players set #sub itv 1

@@ -8,6 +8,7 @@ execute if score #rng tmp > #favChance tmp run return 0
 # 회복량 = #favEnergy × 원소 충전 효율% (char/energy_add) / 쿨타임 시작
 scoreboard players operation #enAdd tmp = #favEnergy tmp
 function rlk:char/energy_add
+scoreboard players operation #itAw itv > #favCdT tmp
 scoreboard players operation @s favCd = #favCdT tmp
 execute at @s unless score #k177 snd matches 1 run function rlk:snd/f190
 execute at @s unless score #k178 snd matches 1 run function rlk:snd/f191

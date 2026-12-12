@@ -8,8 +8,10 @@ execute if score @s it_pain_despair matches 1.. run function rlk:items/proc/pd_g
 # 각인 질주 4개: 이번 닷지에서 이미 맞은 적 표시 초기화
 tag @e[tag=rlk_dhit] remove rlk_dhit
 # 열혈 저울: 닷지하면 공격력 증가
+execute if score @s it_kinetic_scale matches 1.. run scoreboard players operation #itAw itv > #kinDur tmp
 execute if score @s it_kinetic_scale matches 1.. run scoreboard players operation #kinT itv = #kinDur tmp
 # 선학의 깃: 닷지 뒤의 첫 기본 공격
+execute if score @s it_crane_feather matches 1.. run scoreboard players operation #itAw itv > #craneDur tmp
 execute if score @s it_crane_feather matches 1.. run scoreboard players operation #craneT itv = #craneDur tmp
 # 튜토리얼 1단계: 닷지 · 패링 횟수(패링은 on_parry_press)
 execute if score #tutS lob matches 1 if score @s lobRoom matches 2 run scoreboard players add #tutC lob 1

@@ -1,4 +1,4 @@
-# @s = 살생앵, at @s. 3초마다 가장 가까운 적(10칸)에게 번개 원소 피해. 그루 수에 따라 25 / 35 / 45퍼센트
+# @s = 살생앵, at @s. 3초마다 가장 가까운 적(10칸)에게 번개 원소 피해. 그루 수에 따라 공격력의 #sakCoef1 / #sakCoef2 / #sakCoef3 퍼센트
 scoreboard players remove @s life 1
 execute if score @s life matches ..0 run particle minecraft:cherry_leaves ~ ~0.5 ~ 0.3 0.4 0.3 0 12
 execute if score @s life matches ..0 run return run kill @s

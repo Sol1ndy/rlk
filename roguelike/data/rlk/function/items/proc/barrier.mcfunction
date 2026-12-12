@@ -1,4 +1,5 @@
 # @s = 플레이어. 보호막이 한도(최대 체력의 #barCap%) 아래면 최대 체력의 #barAdd‰ 만큼 더한다(15초 유지)
+scoreboard players operation #itAw itv > #barCdT tmp
 scoreboard players operation #barCd itv = #barCdT tmp
 scoreboard players operation #t1 itv = @s maxHealth
 scoreboard players operation #t1 itv *= #barCap tmp

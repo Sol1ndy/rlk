@@ -3,5 +3,6 @@ scoreboard players operation #oathUse itv = #oath itv
 scoreboard players operation #oathB itv = #oath itv
 scoreboard players operation #oathB itv *= #oathBasic tmp
 scoreboard players operation #oathB itv /= #st10 tmp
+scoreboard players operation #itAw itv > #oathDur tmp
 scoreboard players operation #oathT itv = #oathDur tmp
 scoreboard players set #oath itv 0

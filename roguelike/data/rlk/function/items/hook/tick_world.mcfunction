@@ -1,4 +1,7 @@
 # 아이템 소환물/투사체 매 틱 처리 (루트 tick 에서 호출). 존재할 때만
+# 아래에서 돌리는 소환물은 모두 만들 때 공통 태그 rlk_ie 를 함께 단다(items/proc 의 summon 줄, 옛 소환물은 items/hook/ie_adopt):
+# 하나도 없으면 엔티티 검색 한 번으로 끝낸다
+execute unless entity @e[tag=rlk_ie,limit=1] run return 0
 execute as @e[tag=rlk_page_orb] at @s run function rlk:items/proc/page_orb_tick
 execute if entity @e[tag=rlk_kslash,limit=1] as @e[tag=rlk_kslash] at @s run function rlk:items/proc/kslash_tick
 execute as @e[tag=rlk_eyeq] at @s run function rlk:items/proc/eye_strike

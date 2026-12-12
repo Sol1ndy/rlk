@@ -1,4 +1,5 @@
 # @s = 플레이어, 위치 = 몸. 가장 가까운 적(7칸)에게 물의 검: 공격력의 #rainCoef 퍼센트 물 원소 피해. 본타격의 치명타 여부(#crit)는 보존
+scoreboard players operation #itAw itv > #rainCdT tmp
 scoreboard players operation #rainCd itv = #rainCdT tmp
 scoreboard players operation #svCrit itv = #crit tmp
 # 피해 계수 = #rainCoef (강화 단계로 조정)

@@ -284,6 +284,14 @@ ALLOW[LANE_ZE] = [F + r'(?:tick|load)\.mcfunction',
 # displays with `rotate`), the new char/motion/ride/{on,held,late}
 LANE_ZV = 'round Z ZV (12-12): the player rig rides the avatar (the walk stutter)'
 ALLOW[LANE_ZV] = [F + r'char/motion/.+']
+# Round Z, lane ZI (12-12, wip/z-items; tools/dev/plan/combat/zi_progress.md): the item pass. The item tick sleeps while no item
+# timer runs (items/hook/tick_player = the gate and the idle path, the new items/hook/tick_full = the old body, the wake line
+# before every timer start in items/hook/** and items/proc/**, items/equip_scan, items/register, items/tune/apply), the world
+# hook returns when no item entity exists (tag rlk_ie on every summon of items/proc/**, items/hook/ie_adopt), and the effect
+# fixes (the shot trail of five items, the demonomicon's item-damage mark, the talisman's trigger).
+LANE_ZI = 'round Z ZI (12-12): the item tick sleeps without a running timer, the item effect fixes'
+ALLOW[LANE_ZI] = [F + r'items/(?:hook|proc)/.+\.mcfunction', F + r'items/(?:equip_scan|register)\.mcfunction',
+                  F + r'items/tune/apply\.mcfunction']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21
