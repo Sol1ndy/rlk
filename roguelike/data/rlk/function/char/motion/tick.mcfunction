@@ -18,3 +18,5 @@ execute if score #pmWasActive tmp matches 0 if entity @e[tag=rlk_av,limit=1] run
 execute if score @s pmShFx matches 1.. run function rlk:char/motion/sheath/fx_tick
 # Attach changes snap even when several authored ticks (or a start and its first advance) ran this tick.
 execute if score #pmSnapW tmp matches 1 run function rlk:char/motion/sheath/snap_end
+# Round Z (lane ZV): the rig rides the avatar; ride/late runs at the end of this server tick (after every tick function).
+schedule function rlk:char/motion/ride/late 1t

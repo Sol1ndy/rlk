@@ -924,7 +924,8 @@ def other_lanes():
     """Round V integration: on the merged tree the other lanes' files differ from the base too. They are the round V groups of
     ident_hr.py (lane VB: the gauge's dividers; lane VP: the beat and its clock users; the integration's own), read from there;
     round W integration: and the round W groups (lane WP's dodge set, the integration's own); round X: and the round X groups;
-    round Y: and the round Y groups (lane YP: the double dodge removed, the out-of-combat sprint)."""
+    round Y: and the round Y groups (lane YP: the double dodge removed, the out-of-combat sprint); round Z: and the round Z groups
+    (lane ZV: the rig rides the avatar, every file of char/motion/**)."""
     try:
         import ident_hr as IH
     except Exception as e:      # noqa: BLE001
@@ -955,7 +956,7 @@ def ident():
     oth = other_lanes()
     extra = [n for n in other if n not in VC_FILES and not any(p.fullmatch(n[len('roguelike/'):]) for p in oth)]
     ck(f'D1 against {base[:9]}: outside F:boss/scarlet, F:mboss/cam and F:char/cine only lane VC\'s listed files change '
-       f'(and the files of the other round V / W / X / Y lanes: ident_hr.py\'s round V / W / X / Y groups)', not extra, str(extra))
+       f'(and the files of the other round V / W / X / Y / Z lanes: ident_hr.py\'s round V ... Z groups)', not extra, str(extra))
     for n in other:
         if not n.endswith('.mcfunction') or n not in VC_FILES:
             continue

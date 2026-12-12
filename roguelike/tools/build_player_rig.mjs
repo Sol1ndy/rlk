@@ -27,6 +27,24 @@ const put=(p,s)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSyn
 const fn=(n,s)=>put(path.join(dst,n+'.mcfunction'),s);
 const json=(p,o)=>put(p,JSON.stringify(o,null,2));
 const parts=['head','body','right_arm','right_forearm','left_arm','left_forearm','right_leg','right_shin','left_leg','left_shin','weapon'];
+// Round Z (lane ZV; tools/dev/plan/combat/zv_progress.md): the rig RIDES the avatar. A display that is teleported to the avatar
+// every tick is moved on the client by its own one-tick interpolation with no queue, while the camera (the player on the
+// seat on the mannequin) follows the mannequin's stepped interpolation, which buffers late packets: the body trailed the
+// camera by a tick of travel and dropped back / snapped forward on every late packet. A passenger is placed by its vehicle
+// on the client in the same tick as the camera's own chain (ClientLevel.tickPassenger -> Entity.positionRider), so the
+// offset is zero whatever the packet timing.
+//  - A mannequin carries its passengers at its height: 1.8 b x its scale (Avatar.STANDING_DIMENSIONS, attachment fallback
+//    AT_HEIGHT). RIDE_Y is taken out of every display translation (nbt()), the displays are summoned RIDE_Y above the feet
+//    and mounted (ride/on); a rig display's entity position is always the avatar's feet + RIDE_Y.
+//  - Nothing teleports the rig any more (a `tp` dismounts a passenger): the yaw is set with `rotate` (rigFace()).
+//  - ride/late (scheduled 1 t from char/motion/tick and lite/tick = the end of the same server tick, after every tick function,
+//    before the entities move): mounts a rig that is not riding; while the rider point is not at 1.8 b (the avatar shrunk by a
+//    camera hold's veil, a mannequin character crouched in a dodge) the rig is dismounted and kept at feet + RIDE_Y by `tp`.
+//  - width / height 0: no frustum culling (the cull box starts at the entity's y, which is now over the head).
+const RIDE_Y=1.8;
+const RIDER='rlk_prd';
+const RIG='@e[type=minecraft:item_display,tag=rlk_pm]';
+const rigFace=from=>`rotated as ${from} rotated ~ 0 as ${RIG} run rotate @s ~ 0`;
 // Rig characters, keyed by the name used in clip paths. Every per-character runtime branch
 // (motion/tick gate, loco/context, loco/weapon, glow, scythe_loco, sheath/*) is generated from here.
 //  id          #charN of the character
@@ -155,7 +173,9 @@ function transform(pose){
  }
  return out;
 }
-const nbt=v=>`{translation:${arr(v.t)},left_rotation:${arr(v.q)},scale:${arr(v.s||[1,1,1])},right_rotation:[0f,0f,0f,1f]}`;
+const nbtAt=(v,dy)=>`{translation:${arr([v.t[0],v.t[1]-dy,v.t[2]])},left_rotation:${arr(v.q)},scale:${arr(v.s||[1,1,1])},right_rotation:[0f,0f,0f,1f]}`;
+// nbt: a riding display (feet origin - RIDE_Y); nbtFeet: a display standing at the feet (the beat's debug frames).
+const nbt=v=>nbtAt(v,RIDE_Y),nbtFeet=v=>nbtAt(v,0);
 function skinFaces(u,v,w,h,d,start=0,end=h){
  // tintindex 0: the perfect dodge's red-pink body glow (char/motion/beat/tint_on) tints the skin through the item's
  // custom_model_data colour; white (the default) leaves it as painted.
@@ -243,8 +263,8 @@ function spawnLines(char,pose,weapon,hidden=false){
  if(hidden)for(const value of Object.values(values))value.s=[0,0,0];
  return parts.map(name=>{
  const item=name==='weapon'?`rlk:player_motion/weapons/${weapon}`:`rlk:player_motion/${char}/${name}`;
- return`summon minecraft:item_display ~ ~ ~ {Tags:["rlk_view","rlk_pet","rlk_pm","rlk_pm_${name}"],NoGravity:1b,Invulnerable:1b,billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:1.5f,width:8f,height:6f,shadow_radius:0f,${name==='weapon'&&glowing.has(weapon)?'brightness:{block:15,sky:15},':''}transformation:${nbt(values[name])},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"${item}"}}}`;
- }).join('\n')+`\nexecute rotated as @s rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0\nscoreboard players set @s pmWModel ${modelId(weapon)}\n`;
+ return`summon minecraft:item_display ~ ~${RIDE_Y} ~ {Tags:["rlk_view","rlk_pet","rlk_pm","${RIDER}","rlk_pm_${name}"],NoGravity:1b,Invulnerable:1b,billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:1.5f,width:0f,height:0f,shadow_radius:0f,${name==='weapon'&&glowing.has(weapon)?'brightness:{block:15,sky:15},':''}transformation:${nbt(values[name])},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"${item}"}}}`;
+ }).join('\n')+`\nexecute ${rigFace('@s')}\nfunction rlk:char/motion/ride/on\nscoreboard players set @s pmWModel ${modelId(weapon)}\n`;
 }
 // Clip-level weapon_state: "drawn" (default; starting it draws instantly), "sheathed" (weapon on the back for
 // the whole clip unless frames change it; a drawn weapon is quick-stowed first; dash) or "sheathe" (the put-away
@@ -378,7 +398,7 @@ function compileClip(char,name,clip){
   'data modify storage rlk:player_motion active.step set value 2',
   `execute if entity @e[tag=rlk_pm] run function rlk:char/motion/${base}/pose/0 with storage rlk:player_motion active`,
   'execute store result storage rlk:player_motion active.step int 1 run scoreboard players get @s pmStep',
-  `execute at @e[tag=rlk_av,limit=1] rotated as ${yaw} rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0`,
+  `execute ${rigFace(yaw)}`,
   ...weaponStart,
   'execute if entity @e[tag=rlk_av,limit=1] run function rlk:char/motion/hide_avatar',
   ...fxCall(`execute at @e[tag=rlk_body,limit=1] rotated as ${yaw} rotated ~ 0 run function rlk:char/motion/${char}_fx/${name}`),
@@ -426,8 +446,8 @@ function runtime(){
   'execute unless entity @e[tag=rlk_av,limit=1] run kill @e[tag=rlk_pm]',
   'execute if entity @e[tag=rlk_av,limit=1] unless entity @e[tag=rlk_pm] at @e[tag=rlk_av,limit=1] rotated as @s rotated ~ 0 run function rlk:char/motion/respawn with storage rlk:player_motion active',
   'execute if entity @e[tag=rlk_av,limit=1] run function rlk:char/motion/hide_avatar',
-  'execute unless data storage rlk:player_motion active{lockedYaw:1b} at @e[tag=rlk_av,limit=1] rotated as @s rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0',
-  'execute if data storage rlk:player_motion active{lockedYaw:1b} at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pm_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0',
+  `execute unless data storage rlk:player_motion active{lockedYaw:1b} ${rigFace('@s')}`,
+  `execute if data storage rlk:player_motion active{lockedYaw:1b} ${rigFace('@e[tag=rlk_pm_basis,limit=1]')}`,
   'scoreboard players operation @s pmAcc += @s pmSpeed',
   'execute if score @s pmAcc matches 100.. unless data storage rlk:player_motion active{lockedYaw:1b} at @e[tag=rlk_body,limit=1] rotated as @s rotated ~ 0 run function rlk:char/motion/advance',
   'execute if score @s pmAcc matches 100.. if data storage rlk:player_motion active{lockedYaw:1b} at @e[tag=rlk_body,limit=1] rotated as @e[tag=rlk_pm_basis,limit=1] rotated ~ 0 run function rlk:char/motion/advance'
@@ -459,7 +479,7 @@ const atlas=fs.existsSync(atlasPath)?JSON.parse(fs.readFileSync(atlasPath,'utf8'
 cineAtlas(atlas);
 for(const block of blocks){const sprite='rlk:player_motion/'+block;atlas.sources=atlas.sources.filter(s=>s.sprite!==sprite);atlas.sources.push({type:'minecraft:single',resource:'minecraft:block/'+block,sprite});}
 for(const info of Object.values(characters))if(!atlas.sources.some(s=>s.type==='minecraft:single'&&s.resource==='rlk:skin/'+info.skin&&!s.sprite))atlas.sources.push({type:'minecraft:single',resource:'rlk:skin/'+info.skin});
-buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,lerp,characters,here,rigPose,transform,handSpark,backSpark,arr});
+buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,lerp,characters,here,rigPose,transform,handSpark,backSpark,arr,rigFace,RIDE_Y});
 // Swing slow (player/swing/tick): a rig character's normal-attack window (atkCD from combat/request) slows walking and
 // blocks jumping only while the normal clip that opened it is the active clip.
 fn('combat/swing_clip',['# Generated by build_player_rig.mjs (@s player, from player/swing/tick): returns 0 when the character is a rig',
@@ -473,10 +493,34 @@ fn('combat/swing_clip',['# Generated by build_player_rig.mjs (@s player, from pl
 // unit x100), so a sideways or backward dodge goes that way.
 fn('dash_face',['# Turn the dash clip basis (and the rig) toward the dash direction.',
  '$execute as @e[tag=rlk_pm_basis,limit=1] at @s run tp @s ~ ~ ~ facing ~$(dx) ~ ~$(dz)',
- 'execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pm_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0'].join('\n'));
+ `execute ${rigFace('@e[tag=rlk_pm_basis,limit=1]')}`].join('\n'));
+// Round Z (lane ZV): the rig rides the avatar (see RIDE_Y at the top). ${RIDER} = every display that rides it (rlk_pm and
+// the stand-in rig rlk_pl).
+const RIDERS=`@e[type=minecraft:item_display,tag=${RIDER}]`,AV='@e[type=minecraft:mannequin,tag=rlk_av,limit=1]';
+fn('ride/on',['# Generated by build_player_rig.mjs (round Z, lane ZV). Any executor: every rig display mounts the avatar (a display that',
+ '# already rides fails silently). On the client a passenger is placed by its vehicle in the same tick as the camera\'s own',
+ '# chain (player -> seat -> avatar): the body cannot trail or step, whatever the packet timing. The rider point of a',
+ `# standing mannequin at scale 1 is its height, ${RIDE_Y} b: every rig translation has that taken out.`,
+ `execute as ${RIDERS} run ride @s mount ${AV}`].join('\n'));
+fn('ride/held',['# Generated by build_player_rig.mjs (round Z, lane ZV; from ride/late). The avatar\'s rider point is not at its standing',
+ `# height (shrunk by a camera hold's veil: mboss/cam/veil_in; crouched in a mannequin character's dodge): the rig is taken off`,
+ `# and kept where it would ride, ${RIDE_Y} b over the avatar's feet (a tp without rotation keeps each display's yaw).`,
+ `execute if score #pmRd tmp matches 1 as ${RIDERS} run ride @s dismount`,
+ `execute at ${AV} run tp ${RIDERS} ~ ~${RIDE_Y} ~`].join('\n'));
+fn('ride/late',['# Generated by build_player_rig.mjs (round Z, lane ZV). No executor: scheduled 1 t by char/motion/tick and lite/tick, which',
+ '# the game runs at the end of the SAME server tick - after every tick function (ServerLevel.tickTime raises the game time',
+ '# and runs the queue; MinecraftServer.tickChildren runs the functions first), before the entities move. So a camera hold',
+ '# that starts later in rlk:tick (mboss/cam/hold shrinks the avatar) is seen in its own tick: the client never draws the rig',
+ '# at a shrunk rider point.',
+ `execute store result score #pmSc tmp run attribute ${AV} minecraft:scale get 1000`,
+ 'scoreboard players set #pmRd tmp 0',
+ `execute as @e[type=minecraft:item_display,tag=${RIDER},limit=1] on vehicle run scoreboard players set #pmRd tmp 1`,
+ 'execute unless score #pmSc tmp matches 1000 run return run function rlk:char/motion/ride/held',
+ 'execute if score #dgCr cb matches 1 run return run function rlk:char/motion/ride/held',
+ 'execute if score #pmRd tmp matches 0 run function rlk:char/motion/ride/on'].join('\n'));
 json(atlasPath,atlas);json(path.join(here,'player_motion/compiled_clips.json'),manifest);
 // The cutscene actor (hr_design.md §5.3): char/cine/**, its part models and tools/player_motion/cine/{<clip>,manifest}.json.
 buildCine({dpRoot,rpRoot,here,transform,bodyModels});
 // Round V (lane VP): char/motion/beat/**, the stand-in rig of the mannequin characters (char/motion/lite/**), the glow models.
-const beatReport=buildBeat({fn,json,assets,rpRoot,here,transform,nbt,characters,modelIds,glowing,weaponSpan,arg});
+const beatReport=buildBeat({fn,json,assets,rpRoot,here,transform,nbt,nbtFeet,characters,modelIds,glowing,weaponSpan,arg,rigFace,RIDE_Y,RIDER});
 console.log(`Built articulated combat avatars and ${manifest.length} clips (beat: ${beatReport.length} frames floor-checked).`);

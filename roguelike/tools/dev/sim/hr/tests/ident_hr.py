@@ -277,6 +277,13 @@ ALLOW[LANE_ZE] = [F + r'(?:tick|load)\.mcfunction',
                   F + r'mob/(?:tick|outside|hb_spawn|hb_w|hb_txt|shield_ensure|shield_sync|shield_new|shield_new_end)\.mcfunction',
                   F + r'player/(?:tick|hunger|hunger_nbt|health_tick|health_calm|dash_prev)\.mcfunction',
                   F + r'lobby/obj/(?:aim_step|aim_skip)\.mcfunction', F + r'combat/healorb_absorb\.mcfunction']
+# Round Z, lane ZV (12-12, wip/z-view; tools/dev/plan/combat/zv_progress.md): the walk stutter (the user: 「그냥 걸어다닐 때 캐릭터가
+# 시점을 뒤늦게 따라오면서 뚝뚝 끊기는 현상이 있어.」) - the player rig (rlk_pm) and the stand-in rig (rlk_pl) ride the avatar instead
+# of being teleported to it every tick: every generated file of char/motion/** changes (the rider height 1.8 leaves each pose's
+# translation, the displays are summoned at the rider point with the tag rlk_prd and no cull box, the follow lines turn the
+# displays with `rotate`), the new char/motion/ride/{on,held,late}
+LANE_ZV = 'round Z ZV (12-12): the player rig rides the avatar (the walk stutter)'
+ALLOW[LANE_ZV] = [F + r'char/motion/.+']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21

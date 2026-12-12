@@ -30,7 +30,7 @@ execute unless score @s pmWModel matches 1 run scoreboard players set #pmWNew tm
 data modify storage rlk:player_motion active.step set value 2
 execute if entity @e[tag=rlk_pm] run function rlk:char/motion/clips/arle/physical_4/pose/0 with storage rlk:player_motion active
 execute store result storage rlk:player_motion active.step int 1 run scoreboard players get @s pmStep
-execute at @e[tag=rlk_av,limit=1] rotated as @s rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0
+execute rotated as @s rotated ~ 0 as @e[type=minecraft:item_display,tag=rlk_pm] run rotate @s ~ 0
 # Drawn: instant draw (snap, no flight) with a gold sparkle at the hand unless it was already drawn
 # (from the back, or out of the put-away clip where it may be dissolved or floating). A drawn weapon of
 # another model (#pmWNew, read before frame zero) snaps and sparkles the same way.
