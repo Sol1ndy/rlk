@@ -1,13 +1,11 @@
 # @s = invisible swordsman husk, at @s. Actual AI and damage remain in cm/sw.
-function rlk:cm/sw/rig/select
-execute store result score #swCount tmp if entity @e[tag=rlk_sw_this]
-execute unless score #swCount tmp matches 8 run function rlk:cm/sw/rig/rebuild
-execute unless score #swCount tmp matches 8 run function rlk:cm/sw/rig/select
-tag @e[tag=rlk_sw_this] add rlk_cmsync
+function rlk:cm/sw/rig/near
+tag @e[tag=rlk_sw_this,distance=..8] add rlk_cmsync
 # The anchor and all joints share the same feet origin and yaw; never copy camera pitch.
-execute facing entity @e[tag=rlk_cmaim,limit=1] feet rotated ~ 0 as @e[tag=rlk_sw_this] run tp @s ~ ~ ~ ~ 0
-execute store result score #swX tmp run data get entity @s Pos[0] 1000
-execute store result score #swZ tmp run data get entity @s Pos[2] 1000
+execute facing entity @e[tag=rlk_cmaim,limit=1] feet rotated ~ 0 as @e[tag=rlk_sw_this,distance=..8] run tp @s ~ ~ ~ ~ 0
+execute store result score #swX tmp run data get entity @e[type=minecraft:marker,tag=rlk_sw_anchor,tag=rlk_sw_this,distance=..0.01,limit=1] Pos[0] 1000
+execute store result score #swZ tmp run data get entity @e[type=minecraft:marker,tag=rlk_sw_anchor,tag=rlk_sw_this,distance=..0.01,limit=1] Pos[2] 1000
+execute unless entity @s[distance=..0.000001] run function rlk:cm/sw/rig/pos_far
 scoreboard players operation #swDX tmp = #swX tmp
 scoreboard players operation #swDZ tmp = #swZ tmp
 scoreboard players operation #swDX tmp -= @s cmAX
@@ -19,7 +17,7 @@ scoreboard players operation #swMove tmp = #swDX tmp
 scoreboard players operation #swMove tmp += #swDZ tmp
 scoreboard players operation @s cmAX = #swX tmp
 scoreboard players operation @s cmAZ = #swZ tmp
-execute if score @s cmAH matches 1 as @e[tag=rlk_sw_this,tag=rlk_sw_part] run data modify entity @s item.components."minecraft:custom_model_data" set value {colors:[16777215]}
+execute if score @s cmAH matches 1 as @e[tag=rlk_sw_this,distance=..8,tag=rlk_sw_part] run data modify entity @s item.components."minecraft:custom_model_data" set value {colors:[16777215]}
 # Freeze preserves the current client pose and pauses the visual timers.
 execute if score @s frzT matches 1.. run return run function rlk:cm/sw/rig/frozen
 execute if score @s grgT matches 1.. run return run function rlk:cm/sw/rig/frozen
@@ -42,4 +40,4 @@ execute unless score @s cmAP = #swPose tmp run function rlk:cm/sw/rig/apply
 scoreboard players operation @s cmAP = #swPose tmp
 execute if score @s cmAR matches 1.. run scoreboard players remove @s cmAR 1
 execute if score @s cmAH matches 1.. run scoreboard players remove @s cmAH 1
-tag @e[tag=rlk_sw_this] remove rlk_sw_this
+tag @e[tag=rlk_sw_this,distance=..8] remove rlk_sw_this
