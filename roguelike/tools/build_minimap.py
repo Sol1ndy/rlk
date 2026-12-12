@@ -287,8 +287,12 @@ write('facing', [
 ])
 write('signature', [
     '# #mmNew: player cell + zone states + door states folded into one number.',
-    'execute store result score #cx mm run data get entity @e[tag=rlk_body,limit=1] Pos[0]',
-    'execute store result score #cz mm run data get entity @e[tag=rlk_body,limit=1] Pos[2]',
+    # round Z (lane ZE): the body's place through a marker stood there for the tick (rlk:util/pos_at), not two reads of the
+    # body's whole NBT (the avatar carries its rig displays; the body is the player itself without an avatar)
+    'data remove storage rlk:pos p',
+    'execute at @e[tag=rlk_body,limit=1] summon minecraft:marker run function rlk:util/pos_at',
+    'execute store result score #cx mm run data get storage rlk:pos p[0]',
+    'execute store result score #cz mm run data get storage rlk:pos p[2]',
     'function rlk:minimap/cell_index',
     'scoreboard players operation #pc mm = #idx mm',
     'scoreboard players operation #mmNew mm = #idx mm',

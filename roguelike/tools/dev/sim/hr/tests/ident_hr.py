@@ -276,7 +276,9 @@ LANE_ZE = 'round Z ZE (12-12): the every-tick path - the mob box, one-pass shiel
 ALLOW[LANE_ZE] = [F + r'(?:tick|load)\.mcfunction',
                   F + r'mob/(?:tick|outside|hb_spawn|hb_w|hb_txt|shield_ensure|shield_sync|shield_new|shield_new_end)\.mcfunction',
                   F + r'player/(?:tick|hunger|hunger_nbt|health_tick|health_calm|dash_prev)\.mcfunction',
-                  F + r'lobby/obj/(?:aim_step|aim_skip)\.mcfunction', F + r'combat/healorb_absorb\.mcfunction']
+                  F + r'lobby/obj/(?:aim_step|aim_skip)\.mcfunction', F + r'combat/healorb_absorb\.mcfunction',
+                  # the avatar's place read through a marker (util/pos_at): view/move's #ax / #az, the minimap's cell
+                  F + r'util/pos_at\.mcfunction', F + r'view/move\.mcfunction', F + r'minimap/signature\.mcfunction']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21
