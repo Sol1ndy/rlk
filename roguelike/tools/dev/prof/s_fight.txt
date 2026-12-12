@@ -9,7 +9,7 @@ con execute if entity @e[tag=rlk_mob]
 con scoreboard players get Bot dead
 con debug function rlk:tick
 wait 4
-look 0 5
+look 180 5
 con kill @e[tag=rlk_cmb]
 wait 5
 con execute as Bot at @s run function rlk:cm/test {t:"sw"}
