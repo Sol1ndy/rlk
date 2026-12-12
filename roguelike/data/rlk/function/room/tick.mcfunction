@@ -7,8 +7,10 @@ execute as @a[tag=player,limit=1] if items entity @s hotbar.3 *[minecraft:custom
 scoreboard players operation #px tmp = @a[tag=player,limit=1] dashPX
 scoreboard players operation #pz tmp = @a[tag=player,limit=1] dashPZ
 # 전투 중이 아닐 때: 처음 들어간 구역 처리 / 닫힌 문에 다가가면 건너편 공개 (이 순서여야 방금 지은 구역에 같은 틱에 들어간 걸로 치지 않음)
+# round Z: 건너편 구역은 문 9칸 안에 들어설 때부터 한 틱에 한 조각씩 미리 짓고(room/door_near → zone_pre → zb_tick), 문은 예전처럼 2.6칸에서 열린다(room/door_reveal)
 execute if score #combat room matches 0 as @e[tag=rlk_zcell] if score #px tmp >= @s ex0 if score #px tmp <= @s ex1 if score #pz tmp >= @s ez0 if score #pz tmp <= @s ez1 run function rlk:room/cell_enter
-execute if score #combat room matches 0 as @e[tag=rlk_door,scores={dst=1,dvis=1}] at @s if entity @e[tag=rlk_body,distance=..2.6] run function rlk:room/door_reveal
+execute if score #combat room matches 0 as @e[tag=rlk_door,scores={dst=1,dvis=1}] at @s if entity @e[tag=rlk_body,distance=..9] run function rlk:room/door_near
+execute if score #zbOn room matches 1 if score #combat room matches 0 run function rlk:room/zb_tick
 execute if score #combat room matches 1.. run function rlk:room/combat_tick
 execute as @e[tag=rlk_wave] at @s run function rlk:room/wave_tick
 execute if score #seal room matches 1 run function rlk:room/seal_all

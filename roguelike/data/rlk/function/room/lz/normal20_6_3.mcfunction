@@ -1,183 +1,193 @@
 # 구역 건설 (normal20_6, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-fill 0 200 20 19 200 39 minecraft:podzol
-fill 0 201 20 19 210 39 minecraft:stone
-fill 1 201 21 18 210 39 minecraft:air
-fill 1 209 21 18 209 39 minecraft:light[level=15]
-fill 0 200 40 19 200 59 minecraft:podzol
-fill 0 201 40 19 210 59 minecraft:stone
-fill 1 201 40 18 210 58 minecraft:air
-fill 1 209 40 18 209 58 minecraft:light[level=15]
-fill 3 200 38 7 200 41 minecraft:coarse_dirt
-fill 13 200 39 16 200 41 minecraft:coarse_dirt
-fill 2 200 44 4 200 46 minecraft:coarse_dirt
-fill 0 206 29 0 206 29 minecraft:moss_block
-fill 0 205 22 0 205 27 minecraft:moss_block
-fill 0 207 28 0 210 33 minecraft:moss_block
-fill 0 210 33 0 210 34 minecraft:oak_leaves[persistent=true]
-fill 19 209 24 19 210 25 minecraft:oak_leaves[persistent=true]
-fill 19 209 22 19 210 27 minecraft:moss_block
-fill 11 206 20 13 207 20 minecraft:moss_block
-fill 15 203 20 17 203 20 minecraft:mossy_cobblestone
-fill 19 210 20 19 210 20 minecraft:oak_leaves[persistent=true]
-fill 2 201 20 2 204 20 minecraft:andesite
-fill 10 207 20 12 208 20 minecraft:andesite
-fill 10 205 20 10 208 20 minecraft:andesite
-fill 0 210 51 0 210 51 minecraft:oak_leaves[persistent=true]
-fill 0 209 40 0 210 43 minecraft:oak_leaves[persistent=true]
-fill 0 208 49 0 210 49 minecraft:tuff
-fill 0 208 50 0 210 50 minecraft:mossy_cobblestone
-fill 19 209 47 19 210 51 minecraft:oak_leaves[persistent=true]
-fill 19 210 56 19 210 58 minecraft:oak_leaves[persistent=true]
-fill 19 210 55 19 210 55 minecraft:oak_leaves[persistent=true]
-fill 19 204 42 19 207 44 minecraft:granite
-fill 19 205 58 19 208 58 minecraft:tuff
-fill 5 209 59 9 210 59 minecraft:oak_leaves[persistent=true]
-fill 13 204 59 16 205 59 minecraft:mossy_cobblestone
-fill 6 210 59 10 210 59 minecraft:oak_leaves[persistent=true]
-fill 0 210 20 19 210 39 minecraft:polished_deepslate
-fill 1 210 21 18 210 39 minecraft:air
-fill 0 210 40 19 210 59 minecraft:polished_deepslate
-fill 1 210 40 18 210 58 minecraft:air
-fill 13 201 23 14 201 23 minecraft:podzol
-fill 15 201 24 16 201 24 minecraft:podzol
-fill 16 201 25 16 201 25 minecraft:podzol
-fill 9 201 26 9 201 28 minecraft:podzol
-fill 17 201 26 17 201 29 minecraft:podzol
-fill 10 201 29 10 201 30 minecraft:podzol
-fill 16 201 29 16 201 29 minecraft:podzol
-fill 11 201 30 11 201 30 minecraft:podzol
-fill 18 201 30 18 201 30 minecraft:podzol
-fill 12 201 31 13 201 33 minecraft:podzol
-fill 13 201 34 14 201 35 minecraft:podzol
-fill 18 201 34 18 201 35 minecraft:podzol
-fill 15 201 35 17 201 36 minecraft:podzol
-fill 15 201 44 17 201 47 minecraft:podzol
-fill 6 201 45 14 201 47 minecraft:podzol
-fill 6 201 48 12 201 48 minecraft:podzol
-fill 16 201 48 16 201 48 minecraft:podzol
-fill 6 201 49 6 201 56 minecraft:podzol
-fill 9 201 49 12 201 49 minecraft:podzol
-fill 10 201 50 10 201 54 minecraft:podzol
-fill 9 201 55 9 201 55 minecraft:podzol
-fill 4 201 56 5 201 56 minecraft:podzol
-fill 7 201 56 8 201 56 minecraft:podzol
-fill 13 201 24 14 201 24 minecraft:dirt
-fill 13 202 24 14 202 24 minecraft:podzol
-fill 15 201 25 15 201 25 minecraft:dirt
-fill 15 202 25 15 202 25 minecraft:podzol
-fill 10 201 26 10 201 28 minecraft:dirt
-fill 10 202 26 10 202 28 minecraft:podzol
-fill 16 201 26 16 201 28 minecraft:dirt
-fill 16 202 26 16 202 28 minecraft:podzol
-fill 11 201 29 11 201 29 minecraft:dirt
-fill 11 202 29 11 202 29 minecraft:podzol
-fill 12 201 30 13 201 30 minecraft:dirt
-fill 12 202 30 13 202 30 minecraft:podzol
-fill 16 201 30 17 201 34 minecraft:dirt
-fill 16 202 30 17 202 34 minecraft:podzol
-fill 14 201 31 15 201 33 minecraft:dirt
-fill 14 202 31 15 202 33 minecraft:podzol
-fill 18 201 31 18 201 33 minecraft:dirt
-fill 18 202 31 18 202 33 minecraft:podzol
-fill 15 201 34 15 201 34 minecraft:dirt
-fill 15 202 34 15 202 34 minecraft:podzol
-fill 13 201 48 15 201 48 minecraft:dirt
-fill 13 202 48 15 202 48 minecraft:podzol
-fill 7 201 49 8 201 50 minecraft:dirt
-fill 7 202 49 8 202 50 minecraft:podzol
-fill 9 201 50 9 201 54 minecraft:dirt
-fill 9 202 50 9 202 54 minecraft:podzol
-fill 7 201 51 7 201 52 minecraft:dirt
-fill 7 202 51 7 202 52 minecraft:podzol
-fill 7 201 55 8 201 55 minecraft:dirt
-fill 7 202 55 8 202 55 minecraft:podzol
-fill 13 201 49 13 202 49 minecraft:andesite
-fill 13 203 49 13 203 49 minecraft:podzol
-fill 12 201 25 14 202 28 minecraft:dirt
-fill 12 203 25 14 203 28 minecraft:podzol
-fill 11 201 26 11 202 28 minecraft:dirt
-fill 11 203 26 11 203 28 minecraft:podzol
-fill 15 201 26 15 202 28 minecraft:dirt
-fill 15 203 26 15 203 28 minecraft:podzol
-fill 12 201 29 13 202 29 minecraft:dirt
-fill 12 203 29 13 203 29 minecraft:podzol
-fill 14 201 49 14 202 49 minecraft:dirt
-fill 14 203 49 14 203 49 minecraft:podzol
-fill 8 201 51 8 202 52 minecraft:dirt
-fill 8 203 51 8 203 52 minecraft:podzol
-fill 15 201 49 15 202 49 minecraft:stone
-fill 15 203 49 15 203 49 minecraft:podzol
-fill 15 201 50 17 203 53 minecraft:andesite
-fill 15 204 50 17 204 53 minecraft:podzol
-fill 11 201 52 11 203 53 minecraft:andesite
-fill 11 204 52 11 204 53 minecraft:podzol
-fill 12 201 54 14 203 55 minecraft:andesite
-fill 12 204 54 14 204 55 minecraft:podzol
-fill 11 201 50 14 203 51 minecraft:stone
-fill 11 204 50 14 204 51 minecraft:podzol
-fill 18 201 50 18 203 56 minecraft:stone
-fill 18 204 50 18 204 56 minecraft:podzol
-fill 12 201 52 14 203 53 minecraft:stone
-fill 12 204 52 14 204 53 minecraft:podzol
-fill 11 201 54 11 203 56 minecraft:stone
-fill 11 204 54 11 204 56 minecraft:podzol
-fill 15 201 54 17 203 56 minecraft:stone
-fill 15 204 54 17 204 56 minecraft:podzol
-fill 12 201 56 14 203 56 minecraft:stone
-fill 12 204 56 14 204 56 minecraft:podzol
-fill 12 201 23 12 207 24 minecraft:andesite
-fill 12 208 23 12 208 24 minecraft:podzol
-fill 18 201 24 18 207 27 minecraft:andesite
-fill 18 208 24 18 208 27 minecraft:podzol
-fill 15 201 29 15 207 29 minecraft:andesite
-fill 15 208 29 15 208 29 minecraft:podzol
-fill 14 201 30 14 207 30 minecraft:andesite
-fill 14 208 30 14 208 30 minecraft:podzol
-fill 7 201 53 8 207 53 minecraft:andesite
-fill 7 208 53 8 208 53 minecraft:podzol
-fill 11 201 23 11 207 25 minecraft:stone
-fill 11 208 23 11 208 25 minecraft:podzol
-fill 10 201 24 10 207 25 minecraft:stone
-fill 10 208 24 10 208 25 minecraft:podzol
-fill 18 201 28 18 207 29 minecraft:stone
-fill 18 208 28 18 208 29 minecraft:podzol
-fill 14 201 29 14 207 29 minecraft:stone
-fill 14 208 29 14 208 29 minecraft:podzol
-fill 15 201 30 15 207 30 minecraft:stone
-fill 15 208 30 15 208 30 minecraft:podzol
-fill 7 201 54 8 207 54 minecraft:stone
-fill 7 208 54 8 208 54 minecraft:podzol
-execute positioned 17 201 21 run function rlk:room/prop/p_crates
-execute positioned 13 205 55 run function rlk:room/prop/p_boulder
-execute positioned 12 201 35 run function rlk:room/prop/p_pillar_ruin
-execute positioned 3 201 36 run function rlk:room/prop/p_oak
-execute positioned 7 203 50 run function rlk:room/prop/p_litter
-execute positioned 4 201 46 run function rlk:room/prop/p_litter
-execute positioned 4 201 24 run function rlk:room/prop/p_wildflower
-execute positioned 16 203 34 run function rlk:room/prop/p_grass
-execute positioned 15 201 22 run function rlk:room/prop/p_wildflower
-execute positioned 11 201 42 run function rlk:room/prop/p_grass
-execute positioned 2 201 52 run function rlk:room/prop/p_dandelion
-execute positioned 15 204 26 run function rlk:room/prop/p_wildflower
-execute positioned 7 201 40 run function rlk:room/prop/p_grass
-execute positioned 17 203 31 run function rlk:room/prop/p_grass
-execute positioned 12 205 56 run function rlk:room/prop/p_litter
-execute positioned 18 203 33 run function rlk:room/prop/p_grass
-execute positioned 12 205 55 run function rlk:room/prop/p_grass
-execute positioned 7 201 33 run function rlk:room/prop/p_wildflower
-execute positioned 15 201 39 run function rlk:room/prop/p_grass
-execute positioned 14 204 27 run function rlk:room/prop/p_grass
-execute positioned 12 205 54 run function rlk:room/prop/p_grass
-setblock 7 209 54 minecraft:azalea_leaves[persistent=true] keep
-setblock 8 209 54 minecraft:azalea_leaves[persistent=true] keep
-setblock 11 209 23 minecraft:azalea_leaves[persistent=true] keep
-setblock 11 209 25 minecraft:azalea_leaves[persistent=true] keep
-setblock 12 209 23 minecraft:short_grass keep
-setblock 12 209 24 minecraft:short_grass keep
-setblock 14 209 30 minecraft:azalea_leaves[persistent=true] keep
-setblock 15 209 29 minecraft:short_grass keep
-setblock 15 209 30 minecraft:azalea_leaves[persistent=true] keep
-setblock 18 209 24 minecraft:short_grass keep
-setblock 18 209 25 minecraft:short_grass keep
-setblock 18 209 26 minecraft:short_grass keep
-setblock 18 209 28 minecraft:azalea_leaves[persistent=true] keep
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+execute if score #zs room matches 1 run fill 0 200 20 19 200 39 minecraft:podzol
+execute if score #zs room matches 1 run fill 0 201 20 0 209 39 minecraft:stone
+execute if score #zs room matches 1 run fill 19 201 20 19 209 39 minecraft:stone
+execute if score #zs room matches 1 run fill 1 201 20 18 209 20 minecraft:stone
+execute if score #zs room matches 1 run fill 1 201 21 18 208 39 minecraft:air
+execute if score #zs room matches 1 run fill 1 209 21 18 209 39 minecraft:light[level=15]
+execute if score #zs room matches 2 run fill 0 200 40 19 200 59 minecraft:podzol
+execute if score #zs room matches 2 run fill 0 201 40 0 209 59 minecraft:stone
+execute if score #zs room matches 2 run fill 19 201 40 19 209 59 minecraft:stone
+execute if score #zs room matches 3 run fill 1 201 59 18 209 59 minecraft:stone
+execute if score #zs room matches 3 run fill 1 201 40 18 208 58 minecraft:air
+execute if score #zs room matches 3 run fill 1 209 40 18 209 58 minecraft:light[level=15]
+execute if score #zs room matches 3 run fill 3 200 38 7 200 41 minecraft:coarse_dirt
+execute if score #zs room matches 3 run fill 13 200 39 16 200 41 minecraft:coarse_dirt
+execute if score #zs room matches 3 run fill 2 200 44 4 200 46 minecraft:coarse_dirt
+execute if score #zs room matches 3 run fill 0 206 29 0 206 29 minecraft:moss_block
+execute if score #zs room matches 3 run fill 0 205 22 0 205 27 minecraft:moss_block
+execute if score #zs room matches 3 run fill 0 207 28 0 210 33 minecraft:moss_block
+execute if score #zs room matches 3 run fill 0 210 33 0 210 34 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 3 run fill 19 209 24 19 210 25 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 3 run fill 19 209 22 19 210 27 minecraft:moss_block
+execute if score #zs room matches 3 run fill 11 206 20 13 207 20 minecraft:moss_block
+execute if score #zs room matches 3 run fill 15 203 20 17 203 20 minecraft:mossy_cobblestone
+execute if score #zs room matches 3 run fill 19 210 20 19 210 20 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 3 run fill 2 201 20 2 204 20 minecraft:andesite
+execute if score #zs room matches 3 run fill 10 207 20 12 208 20 minecraft:andesite
+execute if score #zs room matches 3 run fill 10 205 20 10 208 20 minecraft:andesite
+execute if score #zs room matches 3 run fill 0 210 51 0 210 51 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 3 run fill 0 209 40 0 210 43 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 3 run fill 0 208 49 0 210 49 minecraft:tuff
+execute if score #zs room matches 3 run fill 0 208 50 0 210 50 minecraft:mossy_cobblestone
+execute if score #zs room matches 3 run fill 19 209 47 19 210 51 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 3 run fill 19 210 56 19 210 58 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 3 run fill 19 210 55 19 210 55 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 3 run fill 19 204 42 19 207 44 minecraft:granite
+execute if score #zs room matches 3 run fill 19 205 58 19 208 58 minecraft:tuff
+execute if score #zs room matches 3 run fill 5 209 59 9 210 59 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 3 run fill 13 204 59 16 205 59 minecraft:mossy_cobblestone
+execute if score #zs room matches 3 run fill 6 210 59 10 210 59 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 3 run fill 0 210 20 0 210 39 minecraft:polished_deepslate
+execute if score #zs room matches 3 run fill 19 210 20 19 210 39 minecraft:polished_deepslate
+execute if score #zs room matches 3 run fill 1 210 20 18 210 20 minecraft:polished_deepslate
+execute if score #zs room matches 3 run fill 1 210 21 18 210 39 minecraft:air
+execute if score #zs room matches 3 run fill 0 210 40 0 210 59 minecraft:polished_deepslate
+execute if score #zs room matches 3 run fill 19 210 40 19 210 59 minecraft:polished_deepslate
+execute if score #zs room matches 3 run fill 1 210 59 18 210 59 minecraft:polished_deepslate
+execute if score #zs room matches 3 run fill 1 210 40 18 210 58 minecraft:air
+execute if score #zs room matches 3 run fill 13 201 23 14 201 23 minecraft:podzol
+execute if score #zs room matches 3 run fill 15 201 24 16 201 24 minecraft:podzol
+execute if score #zs room matches 3 run fill 16 201 25 16 201 25 minecraft:podzol
+execute if score #zs room matches 3 run fill 9 201 26 9 201 28 minecraft:podzol
+execute if score #zs room matches 3 run fill 17 201 26 17 201 29 minecraft:podzol
+execute if score #zs room matches 3 run fill 10 201 29 10 201 30 minecraft:podzol
+execute if score #zs room matches 3 run fill 16 201 29 16 201 29 minecraft:podzol
+execute if score #zs room matches 3 run fill 11 201 30 11 201 30 minecraft:podzol
+execute if score #zs room matches 3 run fill 18 201 30 18 201 30 minecraft:podzol
+execute if score #zs room matches 3 run fill 12 201 31 13 201 33 minecraft:podzol
+execute if score #zs room matches 3 run fill 13 201 34 14 201 35 minecraft:podzol
+execute if score #zs room matches 3 run fill 18 201 34 18 201 35 minecraft:podzol
+execute if score #zs room matches 3 run fill 15 201 35 17 201 36 minecraft:podzol
+execute if score #zs room matches 3 run fill 15 201 44 17 201 47 minecraft:podzol
+execute if score #zs room matches 3 run fill 6 201 45 14 201 47 minecraft:podzol
+execute if score #zs room matches 4 run fill 6 201 48 12 201 48 minecraft:podzol
+execute if score #zs room matches 4 run fill 16 201 48 16 201 48 minecraft:podzol
+execute if score #zs room matches 4 run fill 6 201 49 6 201 56 minecraft:podzol
+execute if score #zs room matches 4 run fill 9 201 49 12 201 49 minecraft:podzol
+execute if score #zs room matches 4 run fill 10 201 50 10 201 54 minecraft:podzol
+execute if score #zs room matches 4 run fill 9 201 55 9 201 55 minecraft:podzol
+execute if score #zs room matches 4 run fill 4 201 56 5 201 56 minecraft:podzol
+execute if score #zs room matches 4 run fill 7 201 56 8 201 56 minecraft:podzol
+execute if score #zs room matches 4 run fill 13 201 24 14 201 24 minecraft:dirt
+execute if score #zs room matches 4 run fill 13 202 24 14 202 24 minecraft:podzol
+execute if score #zs room matches 4 run fill 15 201 25 15 201 25 minecraft:dirt
+execute if score #zs room matches 4 run fill 15 202 25 15 202 25 minecraft:podzol
+execute if score #zs room matches 4 run fill 10 201 26 10 201 28 minecraft:dirt
+execute if score #zs room matches 4 run fill 10 202 26 10 202 28 minecraft:podzol
+execute if score #zs room matches 4 run fill 16 201 26 16 201 28 minecraft:dirt
+execute if score #zs room matches 4 run fill 16 202 26 16 202 28 minecraft:podzol
+execute if score #zs room matches 4 run fill 11 201 29 11 201 29 minecraft:dirt
+execute if score #zs room matches 4 run fill 11 202 29 11 202 29 minecraft:podzol
+execute if score #zs room matches 4 run fill 12 201 30 13 201 30 minecraft:dirt
+execute if score #zs room matches 4 run fill 12 202 30 13 202 30 minecraft:podzol
+execute if score #zs room matches 4 run fill 16 201 30 17 201 34 minecraft:dirt
+execute if score #zs room matches 4 run fill 16 202 30 17 202 34 minecraft:podzol
+execute if score #zs room matches 4 run fill 14 201 31 15 201 33 minecraft:dirt
+execute if score #zs room matches 4 run fill 14 202 31 15 202 33 minecraft:podzol
+execute if score #zs room matches 4 run fill 18 201 31 18 201 33 minecraft:dirt
+execute if score #zs room matches 4 run fill 18 202 31 18 202 33 minecraft:podzol
+execute if score #zs room matches 4 run fill 15 201 34 15 201 34 minecraft:dirt
+execute if score #zs room matches 4 run fill 15 202 34 15 202 34 minecraft:podzol
+execute if score #zs room matches 4 run fill 13 201 48 15 201 48 minecraft:dirt
+execute if score #zs room matches 4 run fill 13 202 48 15 202 48 minecraft:podzol
+execute if score #zs room matches 4 run fill 7 201 49 8 201 50 minecraft:dirt
+execute if score #zs room matches 4 run fill 7 202 49 8 202 50 minecraft:podzol
+execute if score #zs room matches 4 run fill 9 201 50 9 201 54 minecraft:dirt
+execute if score #zs room matches 4 run fill 9 202 50 9 202 54 minecraft:podzol
+execute if score #zs room matches 4 run fill 7 201 51 7 201 52 minecraft:dirt
+execute if score #zs room matches 4 run fill 7 202 51 7 202 52 minecraft:podzol
+execute if score #zs room matches 4 run fill 7 201 55 8 201 55 minecraft:dirt
+execute if score #zs room matches 4 run fill 7 202 55 8 202 55 minecraft:podzol
+execute if score #zs room matches 4 run fill 13 201 49 13 202 49 minecraft:andesite
+execute if score #zs room matches 4 run fill 13 203 49 13 203 49 minecraft:podzol
+execute if score #zs room matches 4 run fill 12 201 25 14 202 28 minecraft:dirt
+execute if score #zs room matches 4 run fill 12 203 25 14 203 28 minecraft:podzol
+execute if score #zs room matches 4 run fill 11 201 26 11 202 28 minecraft:dirt
+execute if score #zs room matches 4 run fill 11 203 26 11 203 28 minecraft:podzol
+execute if score #zs room matches 4 run fill 15 201 26 15 202 28 minecraft:dirt
+execute if score #zs room matches 4 run fill 15 203 26 15 203 28 minecraft:podzol
+execute if score #zs room matches 4 run fill 12 201 29 13 202 29 minecraft:dirt
+execute if score #zs room matches 4 run fill 12 203 29 13 203 29 minecraft:podzol
+execute if score #zs room matches 4 run fill 14 201 49 14 202 49 minecraft:dirt
+execute if score #zs room matches 4 run fill 14 203 49 14 203 49 minecraft:podzol
+execute if score #zs room matches 4 run fill 8 201 51 8 202 52 minecraft:dirt
+execute if score #zs room matches 4 run fill 8 203 51 8 203 52 minecraft:podzol
+execute if score #zs room matches 4 run fill 15 201 49 15 202 49 minecraft:stone
+execute if score #zs room matches 4 run fill 15 203 49 15 203 49 minecraft:podzol
+execute if score #zs room matches 4 run fill 15 201 50 17 203 53 minecraft:andesite
+execute if score #zs room matches 4 run fill 15 204 50 17 204 53 minecraft:podzol
+execute if score #zs room matches 4 run fill 11 201 52 11 203 53 minecraft:andesite
+execute if score #zs room matches 4 run fill 11 204 52 11 204 53 minecraft:podzol
+execute if score #zs room matches 4 run fill 12 201 54 14 203 55 minecraft:andesite
+execute if score #zs room matches 4 run fill 12 204 54 14 204 55 minecraft:podzol
+execute if score #zs room matches 4 run fill 11 201 50 14 203 51 minecraft:stone
+execute if score #zs room matches 4 run fill 11 204 50 14 204 51 minecraft:podzol
+execute if score #zs room matches 4 run fill 18 201 50 18 203 56 minecraft:stone
+execute if score #zs room matches 4 run fill 18 204 50 18 204 56 minecraft:podzol
+execute if score #zs room matches 4 run fill 12 201 52 14 203 53 minecraft:stone
+execute if score #zs room matches 4 run fill 12 204 52 14 204 53 minecraft:podzol
+execute if score #zs room matches 4 run fill 11 201 54 11 203 56 minecraft:stone
+execute if score #zs room matches 4 run fill 11 204 54 11 204 56 minecraft:podzol
+execute if score #zs room matches 4 run fill 15 201 54 17 203 56 minecraft:stone
+execute if score #zs room matches 4 run fill 15 204 54 17 204 56 minecraft:podzol
+execute if score #zs room matches 4 run fill 12 201 56 14 203 56 minecraft:stone
+execute if score #zs room matches 4 run fill 12 204 56 14 204 56 minecraft:podzol
+execute if score #zs room matches 4 run fill 12 201 23 12 207 24 minecraft:andesite
+execute if score #zs room matches 4 run fill 12 208 23 12 208 24 minecraft:podzol
+execute if score #zs room matches 4 run fill 18 201 24 18 207 27 minecraft:andesite
+execute if score #zs room matches 4 run fill 18 208 24 18 208 27 minecraft:podzol
+execute if score #zs room matches 4 run fill 15 201 29 15 207 29 minecraft:andesite
+execute if score #zs room matches 4 run fill 15 208 29 15 208 29 minecraft:podzol
+execute if score #zs room matches 4 run fill 14 201 30 14 207 30 minecraft:andesite
+execute if score #zs room matches 4 run fill 14 208 30 14 208 30 minecraft:podzol
+execute if score #zs room matches 4 run fill 7 201 53 8 207 53 minecraft:andesite
+execute if score #zs room matches 4 run fill 7 208 53 8 208 53 minecraft:podzol
+execute if score #zs room matches 4 run fill 11 201 23 11 207 25 minecraft:stone
+execute if score #zs room matches 4 run fill 11 208 23 11 208 25 minecraft:podzol
+execute if score #zs room matches 4 run fill 10 201 24 10 207 25 minecraft:stone
+execute if score #zs room matches 4 run fill 10 208 24 10 208 25 minecraft:podzol
+execute if score #zs room matches 4 run fill 18 201 28 18 207 29 minecraft:stone
+execute if score #zs room matches 4 run fill 18 208 28 18 208 29 minecraft:podzol
+execute if score #zs room matches 4 run fill 14 201 29 14 207 29 minecraft:stone
+execute if score #zs room matches 4 run fill 14 208 29 14 208 29 minecraft:podzol
+execute if score #zs room matches 4 run fill 15 201 30 15 207 30 minecraft:stone
+execute if score #zs room matches 4 run fill 15 208 30 15 208 30 minecraft:podzol
+execute if score #zs room matches 4 run fill 7 201 54 8 207 54 minecraft:stone
+execute if score #zs room matches 4 run fill 7 208 54 8 208 54 minecraft:podzol
+execute if score #zs room matches 4 positioned 17 201 21 run function rlk:room/prop/p_crates
+execute if score #zs room matches 4 positioned 13 205 55 run function rlk:room/prop/p_boulder
+execute if score #zs room matches 4 positioned 12 201 35 run function rlk:room/prop/p_pillar_ruin
+execute if score #zs room matches 4 positioned 3 201 36 run function rlk:room/prop/p_oak
+execute if score #zs room matches 4 positioned 7 203 50 run function rlk:room/prop/p_litter
+execute if score #zs room matches 4 positioned 4 201 46 run function rlk:room/prop/p_litter
+execute if score #zs room matches 4 positioned 4 201 24 run function rlk:room/prop/p_wildflower
+execute if score #zs room matches 4 positioned 16 203 34 run function rlk:room/prop/p_grass
+execute if score #zs room matches 4 positioned 15 201 22 run function rlk:room/prop/p_wildflower
+execute if score #zs room matches 4 positioned 11 201 42 run function rlk:room/prop/p_grass
+execute if score #zs room matches 4 positioned 2 201 52 run function rlk:room/prop/p_dandelion
+execute if score #zs room matches 4 positioned 15 204 26 run function rlk:room/prop/p_wildflower
+execute if score #zs room matches 4 positioned 7 201 40 run function rlk:room/prop/p_grass
+execute if score #zs room matches 4 positioned 17 203 31 run function rlk:room/prop/p_grass
+execute if score #zs room matches 4 positioned 12 205 56 run function rlk:room/prop/p_litter
+execute if score #zs room matches 4 positioned 18 203 33 run function rlk:room/prop/p_grass
+execute if score #zs room matches 4 positioned 12 205 55 run function rlk:room/prop/p_grass
+execute if score #zs room matches 4 positioned 7 201 33 run function rlk:room/prop/p_wildflower
+execute if score #zs room matches 4 positioned 15 201 39 run function rlk:room/prop/p_grass
+execute if score #zs room matches 4 positioned 14 204 27 run function rlk:room/prop/p_grass
+execute if score #zs room matches 4 positioned 12 205 54 run function rlk:room/prop/p_grass
+execute if score #zs room matches 4 run setblock 7 209 54 minecraft:azalea_leaves[persistent=true] keep
+execute if score #zs room matches 4 run setblock 8 209 54 minecraft:azalea_leaves[persistent=true] keep
+execute if score #zs room matches 4 run setblock 11 209 23 minecraft:azalea_leaves[persistent=true] keep
+execute if score #zs room matches 4 run setblock 11 209 25 minecraft:azalea_leaves[persistent=true] keep
+execute if score #zs room matches 4 run setblock 12 209 23 minecraft:short_grass keep
+execute if score #zs room matches 4 run setblock 12 209 24 minecraft:short_grass keep
+execute if score #zs room matches 4 run setblock 14 209 30 minecraft:azalea_leaves[persistent=true] keep
+execute if score #zs room matches 4 run setblock 15 209 29 minecraft:short_grass keep
+execute if score #zs room matches 4 run setblock 15 209 30 minecraft:azalea_leaves[persistent=true] keep
+execute if score #zs room matches 4 run setblock 18 209 24 minecraft:short_grass keep
+execute if score #zs room matches 4 run setblock 18 209 25 minecraft:short_grass keep
+execute if score #zs room matches 4 run setblock 18 209 26 minecraft:short_grass keep
+execute if score #zs room matches 4 run setblock 18 209 28 minecraft:azalea_leaves[persistent=true] keep
+return 4

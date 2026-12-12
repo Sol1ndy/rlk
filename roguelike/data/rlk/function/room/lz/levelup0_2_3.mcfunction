@@ -1,40 +1,48 @@
 # 구역 건설 (levelup0_2, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-fill 20 200 -20 39 200 -1 minecraft:podzol
-fill 20 201 -20 39 210 -1 minecraft:stone
-fill 21 201 -19 38 210 -2 minecraft:air
-fill 21 209 -19 38 209 -2 minecraft:light[level=15]
-fill 30 200 -12 34 200 -9 minecraft:rooted_dirt
-fill 24 200 -5 27 200 -2 minecraft:gravel
-fill 30 200 -8 33 200 -7 minecraft:rooted_dirt
-fill 29 200 -6 30 200 -4 minecraft:gravel
-fill 20 201 -4 20 202 -1 minecraft:andesite
-fill 20 206 -16 20 209 -12 minecraft:mossy_cobblestone
-fill 20 201 -7 20 201 -5 minecraft:mossy_cobblestone
-fill 39 201 -14 39 201 -11 minecraft:mossy_cobblestone
-fill 39 209 -18 39 210 -15 minecraft:oak_leaves[persistent=true]
-fill 39 209 -11 39 210 -11 minecraft:oak_leaves[persistent=true]
-fill 39 205 -18 39 208 -17 minecraft:mossy_cobblestone
-fill 23 201 -20 26 202 -20 minecraft:andesite
-fill 31 203 -20 36 204 -20 minecraft:tuff
-fill 33 209 -1 38 210 -1 minecraft:oak_leaves[persistent=true]
-fill 34 209 -1 35 210 -1 minecraft:tuff
-fill 27 210 -1 28 210 -1 minecraft:oak_leaves[persistent=true]
-fill 20 209 -1 22 210 -1 minecraft:oak_leaves[persistent=true]
-fill 20 206 -1 20 206 -1 minecraft:moss_block
-fill 20 210 -20 39 210 -1 minecraft:polished_deepslate
-fill 21 210 -19 38 210 -2 minecraft:air
-fill 25 201 -19 33 201 -17 minecraft:podzol
-fill 26 201 -16 32 201 -15 minecraft:podzol
-execute positioned 26 202 -17 run function rlk:room/prop/p_hay
-execute positioned 31 202 -15 run function rlk:room/prop/p_boulder_s
-execute positioned 21 201 -17 run function rlk:room/prop/p_boulder_s
-execute positioned 36 201 -17 run function rlk:room/prop/p_ruin_x
-execute positioned 37 201 -18 run function rlk:room/prop/p_dandelion
-execute positioned 28 201 -5 run function rlk:room/prop/p_dandelion
-execute positioned 21 201 -11 run function rlk:room/prop/p_wildflower
-execute positioned 27 201 -14 run function rlk:room/prop/p_wildflower
-execute positioned 23 201 -9 run function rlk:room/prop/p_grass
-execute positioned 28 202 -18 run function rlk:room/prop/p_grass
-execute positioned 26 201 -9 run function rlk:room/prop/p_litter
-execute positioned 33 201 -2 run function rlk:room/prop/p_grass
-execute positioned 37 201 -17 run function rlk:room/prop/p_grass
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+execute if score #zs room matches 1 run fill 20 200 -20 39 200 -1 minecraft:podzol
+execute if score #zs room matches 1 run fill 20 201 -20 20 209 -1 minecraft:stone
+execute if score #zs room matches 1 run fill 39 201 -20 39 209 -1 minecraft:stone
+execute if score #zs room matches 1 run fill 21 201 -20 38 209 -20 minecraft:stone
+execute if score #zs room matches 1 run fill 21 201 -1 38 209 -1 minecraft:stone
+execute if score #zs room matches 2 run fill 21 201 -19 38 208 -2 minecraft:air
+execute if score #zs room matches 2 run fill 21 209 -19 38 209 -2 minecraft:light[level=15]
+execute if score #zs room matches 2 run fill 30 200 -12 34 200 -9 minecraft:rooted_dirt
+execute if score #zs room matches 2 run fill 24 200 -5 27 200 -2 minecraft:gravel
+execute if score #zs room matches 2 run fill 30 200 -8 33 200 -7 minecraft:rooted_dirt
+execute if score #zs room matches 2 run fill 29 200 -6 30 200 -4 minecraft:gravel
+execute if score #zs room matches 2 run fill 20 201 -4 20 202 -1 minecraft:andesite
+execute if score #zs room matches 2 run fill 20 206 -16 20 209 -12 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 20 201 -7 20 201 -5 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 39 201 -14 39 201 -11 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 39 209 -18 39 210 -15 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 39 209 -11 39 210 -11 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 39 205 -18 39 208 -17 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 23 201 -20 26 202 -20 minecraft:andesite
+execute if score #zs room matches 2 run fill 31 203 -20 36 204 -20 minecraft:tuff
+execute if score #zs room matches 2 run fill 33 209 -1 38 210 -1 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 34 209 -1 35 210 -1 minecraft:tuff
+execute if score #zs room matches 2 run fill 27 210 -1 28 210 -1 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 20 209 -1 22 210 -1 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 20 206 -1 20 206 -1 minecraft:moss_block
+execute if score #zs room matches 2 run fill 20 210 -20 20 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill 39 210 -20 39 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill 21 210 -20 38 210 -20 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill 21 210 -1 38 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill 21 210 -19 38 210 -2 minecraft:air
+execute if score #zs room matches 2 run fill 25 201 -19 33 201 -17 minecraft:podzol
+execute if score #zs room matches 2 run fill 26 201 -16 32 201 -15 minecraft:podzol
+execute if score #zs room matches 2 positioned 26 202 -17 run function rlk:room/prop/p_hay
+execute if score #zs room matches 2 positioned 31 202 -15 run function rlk:room/prop/p_boulder_s
+execute if score #zs room matches 2 positioned 21 201 -17 run function rlk:room/prop/p_boulder_s
+execute if score #zs room matches 2 positioned 36 201 -17 run function rlk:room/prop/p_ruin_x
+execute if score #zs room matches 2 positioned 37 201 -18 run function rlk:room/prop/p_dandelion
+execute if score #zs room matches 2 positioned 28 201 -5 run function rlk:room/prop/p_dandelion
+execute if score #zs room matches 2 positioned 21 201 -11 run function rlk:room/prop/p_wildflower
+execute if score #zs room matches 2 positioned 27 201 -14 run function rlk:room/prop/p_wildflower
+execute if score #zs room matches 2 positioned 23 201 -9 run function rlk:room/prop/p_grass
+execute if score #zs room matches 2 positioned 28 202 -18 run function rlk:room/prop/p_grass
+execute if score #zs room matches 2 positioned 26 201 -9 run function rlk:room/prop/p_litter
+execute if score #zs room matches 2 positioned 33 201 -2 run function rlk:room/prop/p_grass
+execute if score #zs room matches 2 positioned 37 201 -17 run function rlk:room/prop/p_grass
+return 2

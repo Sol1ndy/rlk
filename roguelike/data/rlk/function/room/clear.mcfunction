@@ -6,6 +6,9 @@ function rlk:mboss/cleanup
 # rift (build_rift.py)
 function rlk:room/rift/forget
 execute as @e[tag=rlk_zone,scores={zst=1..}] run function rlk:room/zone_erase
+# round Z: 문 앞에서 미리 짓던(다 지었거나 짓다 만) 구역도 지운다
+execute as @e[tag=rlk_zone,scores={zst=0,zs=1..}] run function rlk:room/zone_erase
+scoreboard players set #zbOn room 0
 execute as @e[tag=rlk_door,scores={dst=1..}] run function rlk:room/door_erase with entity @s data
 kill @e[tag=rlk_room]
 # 상점 노드 진열대의 표시 기록
