@@ -1,8 +1,9 @@
 # Round Z, lane ZE (engine): progress
 
-Branch `wip/z-engine` from `origin/wip/z` 3a01dad1e. Pack copy: `$S/rp_engine` (no pack file changed so far).
-This file is written in two steps, as asked: **part 1 (this commit) = the profile of the unchanged tree**, before any fix;
-the fixes, the after numbers, the effect findings and the gates follow below it.
+Branch `wip/z-engine` from `origin/wip/z` 3a01dad1e (later merges of `wip/z`: the profiling tools, the brief's lane ZR).
+Pack copy: `$S/rp_engine` - **no pack file changed** (`diff -rq $S/rp_rel6 $S/rp_engine` is empty after the regenerations).
+Sections 1-4 are the profile of the unchanged tree (pushed before any fix, as asked); 5 = what was changed, 6 = after numbers
+(simulator and real server), 7 = the effect review, 8 = gates, 9 = what only a person in the game can check, 10 = what is left.
 
 ## 1. How the numbers were made
 
@@ -285,20 +286,17 @@ commands, 17 000 - 25 000 entity visits, 3 player NBT reads), which fits the vid
 not explain a stutter that appears only when walking.
 
 ### 3.2 Fights
-The command side grows by about 237 commands and 7 600 entity visits per mob per tick, and the first fight of the video
-(5 mobs) is only +1 370 commands, +43 000 entity visits, +35 NBT reads, +23 NBT writes over the empty room. At any plausible
-cost per command that is a few milliseconds, not the +25 ms the video shows. So the larger part of the fight cost is very
-likely outside the functions. Candidates the lead's JFR can confirm or kill, in the order I would look:
+The command side grows by about 237 commands and 7 600 entity visits per mob per tick. When this section was first written I
+judged that too small for the video's +25 ms and suspected work outside the functions (path search with `follow_range` 128,
+entity tracking, block changes). **The lead's real-server measurement (`z_prof.md`) says otherwise, and it is the better
+evidence**: with 8 mobs the functions are 90 % of the server thread, entity NBT reads and writes 28-32 %, `@e` selectors
+11-21 %; about 0.85 ms per custom mob per tick. So the fight cost *is* the command side, weighted by the dear kinds: a
+`Health` read 33 µs, a display write 14 µs, a text write 8 µs, against 1-2 µs for a plain command. That is what section 5
+went after in this lane's files. What remains per mob is mostly `cm/**` (10).
 
-1. **Mob pathfinding with `follow_range` 128** (`mob/setup.mcfunction:12`, `room/mob_init.mcfunction:48`): the game's path
-   search visits up to follow range x 16 = 2 048 nodes per search, and a zombie-type mob that cannot reach its target
-   (the lure, a held or airborne avatar) searches again every few ticks. Five to fifteen mobs doing this is milliseconds a tick,
-   and it comes in bursts - which matches "ten consecutive ticks over the line at 적 출현". Not changed by me: it is a
-   behaviour value (a smaller follow range changes when mobs lose the target); reported.
-2. **Entity tracking of the free rig parts** (2.2): about 60 moved display entities a tick with 5 mobs, 170 with 15.
-3. **Block changes in a fight**: floor wave at entry, the fire patches (`light` blocks and fire: a relight and a section
-   re-send per change).
-4. The command side itself (this profile): entity walks first (145 000 visits a tick at 15 mobs), then NBT traffic.
+The spikes inside a fight (video: ten ticks over the line at 「적 출현」, fire patches) are one-tick block and summon bursts:
+the wave tick summons every mob of the wave with its rig (48 summons in the profiled tick, `room/mob_wave`, lane ZR now), the
+floor wave changes up to 20 500 block positions in a tick, fire patches place `light` and fire blocks.
 
 ### 3.3 The door
 One tick does the whole build of the zone behind the door (see 2). The fix is not a pure reorder: the build has to leave
@@ -328,19 +326,234 @@ lines), and functions run for every loaded entity on Paper as on vanilla. What r
   pack is farther than that from the camera in a room; the lobby's far props may pop at 64.
 - `view-distance` / `simulation-distance` on the server: the arenas are force-loaded, so they tick regardless.
 
-## 5. Fix candidates in lane ZE (none applied yet in this commit)
+## 5. What was changed (commit 4c9e43556; all in lane ZE's paths)
 
-Ranked by what the profile says they save, all meant to be trace-identical:
+Every item is a performance change that must leave the game's state the same tick for tick. How that was checked is in 6.1.
+`data/rlk/function/` is left out of the paths.
 
-1. Full entity walks by guards that find nothing (`tick.mcfunction` 25 a tick, `mob/hb_cleanup` 18, `element/tick_world` +
-   `core_gc` 13, `combat/atkblock_manage` 7, `combat/text_tick` 4, `combat/mshield_tick` 4, `shop/tick` 3, `lobby/tick` 3):
-   name the type in the selector (`type=minecraft:marker` ...: the game then walks only that type's list) and share one guard.
-2. `mob/tick`: write the bar scale and the bar text only when HP / max changed; `mob/shield_ensure`: one scan instead of three.
-3. The three player NBT reads a tick (`player/tick:15` night vision, `player/health_tick:6`, `player/hunger:3`).
-4. `combat/mshield_tick` and `player/def/input`: 2 + 1 NBT reads per interaction entity per tick.
-5. `minimap/draw`: 1 453 commands per redraw, forced every 20th pass.
-6. `lobby/obj/aim`: a 249-command ray every tick in the lobby.
+| id | files | what was wasteful | evidence | change | checked |
+|---|---|---|---|---|---|
+| ZE-1 | `tick.mcfunction` 51-59, new `mob/outside` | lines 51-52 made **every living entity in any loaded chunk** a pack mob (bars, click shield, `mob/tick` every tick): the flat world's sheep and chickens | lead's measurement (`z_prof.md`): 13 animals = 600 of 1 733 idle commands; here 12 animals: idle trace 1 833 commands, 88 entity-NBT commands | both lines select inside a box only (below); every 10 ticks a `rlk_mob` outside the box is let go (`mob/outside`: vanilla `max_health` / `knockback_resistance` / `follow_range` back to the type's default, the pack's scores and team removed, the tag removed - the bars and the click shield are then removed by the existing clean-ups `mob/hb_cleanup` and `combat/mshield_tick`) | the one change that is **allowed to differ outside the box** (lead's decision). Inside: trace equal. Real server: idle 12 → 0 pack mobs, 1 833 → 1 002 commands, the three fight sections hold the same custom mobs minus the 12 animals |
+| ZE-2 | `mob/shield_ensure`, new `mob/shield_sync`, `shield_new`, `shield_new_end` | three passes over the nearby click shields per mob per tick (find, teleport, mark), each comparing `msid`; a teleport every tick even when the mob stands still | real-server trace: 20 commands per mob per tick in `mob/shield_ensure`; the teleport is a position packet per mob per tick (2.2) | one pass (`shield_sync`: found flag, teleport **only if the shield is not already exactly at the mob**, mark); a new shield is summoned at the mob and only marked | trace equal; real server: `mob/shield_ensure` 20 → 14 commands per mob per tick |
+| ZE-3 | `mob/tick`, new `mob/hb_w`, `mob/hb_txt`, `mob/hb_spawn`, `load` (objectives `hbW` `hbH` `hbM`) | the bar's width (`store result entity` on a block display: the entity's whole NBT read and written; 14 µs in the lead's bench) and the HP text (a macro call + a text-display write, 8 µs) were written **every tick for every mob**, changed or not | sim: 4.8 NBT writes and 1.1 macro calls per mob per tick; real-server trace: 37 macro calls a tick idle (12 animals) | the mob remembers what was written last (`hbW`, `hbH`, `hbM`) and writes only on a change; `mob/hb_spawn` (the only place that makes a bar) clears the three so a new bar is written once. The unused `rlk:hb lv` store in `mob/tick` is gone (`mob/hb_lv` writes its own) | trace equal (the bars' NBT is part of the compared state); sim: NBT writes per mob per tick 4.8 → 2.7 (the rest is the rigs, `cm/**`), macro calls 1.1 → 0.1 |
+| ZE-4a | `player/tick:15` | `execute unless data entity @s active_effects[...]` serialises the whole player (inventory, attributes ...) every tick to learn that night vision is still there (over 100 µs in the lead's bench) | javap `MobEffectInstance.update`: giving the same infinite effect again changes nothing and returns false (no packet); bench here: 0.4 µs | plain `effect give ... infinite 0 true` every tick | trace equal incl. the scenario where the effect is cleared (6.1) |
+| ZE-4b | `player/hunger`, new `player/hunger_nbt`, `load` (objective `foodC`, criterion `food`) | `data get entity @s foodLevel` every tick | javap `ServerPlayer.doTick`: after the player's own tick the game sets every `food` objective to the food level | the line reads `foodC`; while that score does not exist yet (objective added while the player is online and the bar has not changed since) the old NBT read runs (`hunger_nbt`) | trace equal incl. a food drop (6.1) |
+| ZE-4c | `player/health_tick`, new `player/health_calm`, `load` (objectives `hpDmg` = statistic `damage_taken`, `hpDth` = `deathCount`, `hpOk`) | `data get entity @s Health 100` every tick, only to notice that the camera player was hurt by the game | javap `Player.actuallyHurt`: every hurt that lowers health raises `damage_taken` by round(damage × 10) (not for the 3.4e38 of `/kill`, hence `deathCount`) | the read is skipped while: the last read saw full health (`hpOk`), no `damage_taken` and no death since, not dead, and it is not the tick's every-10th beat (a safety read twice a second, for a hurt under 0.05 points - which the statistic rounds to 0 - or a server plug-in that changes health without the statistic). In a skipped tick `health_calm` does what the rest of the function does at full health | trace equal incl. hurts of 3, 0.3, 5 and 1 points, one of them on a safety-read tick (6.1). Not covered by the simulator: death and respawn (read by eye against the code: `dead 1` and `deathCount` both force the read) |
+| ZE-4d | `tick.mcfunction:116`, new `player/dash_prev` | two `data get entity <body> Pos[n]`: the avatar's whole NBT twice a tick (25 µs each in the lead's bench; the body is the player itself when there is no avatar: over 100 µs each) | - | one marker summoned at the body, its `Pos` copied to storage `rlk:pos`, two storage reads, the marker killed in the same tick (never sent to a client) | trace equal (`dashPX` / `dashPZ` are compared; the simulator's storage read had to be made to floor like the game - it truncated, one off for negative coordinates) |
+| ZE-5 | `lobby/obj/aim_step`, new `lobby/obj/aim_skip` | the lobby's aim ray: 50 steps of 0.35 blocks every tick, each asking for a lobby object within 1.0 | sim: 249 commands a tick in the lobby; real server 189-199 | where no object is within 4.5 blocks of the ray point, the next nine steps (3.15 blocks) cannot come within 1.0 of one: ten steps at once | trace equal; real server `lobby/obj/aim_step` 189 → 44-57 commands a tick |
+| ZE-6 | `combat/healorb_absorb:1` | comment said "체력 2 회복"; the code heals `#orbHealPct` (10 %) of max HP, as README says | text against code | comment only | - |
 
-Reported to other lanes rather than changed: the free rig parts and `cm/clean` (mobs), `items/hook/tick_world` 21 walks and
-`items/hook/tick_player` 183 commands a tick (ZI), `view/aim_step` 130 - 300 commands a tick (ZV), the door and the floor
-wave (rooms), the arena build slices (boss).
+### 5.1 The box of ZE-1 and why
+
+`x=-192,dx=1280,y=120,dy=400,z=-192,dz=384` (x -192 … 1089, y 120 … 521, z -192 … 193), in the overworld (the tick function's own dimension; a box makes a selector look only there).
+
+| what the pack builds | x | y | z | source |
+|---|---|---|---|---|
+| dungeon grid (rooms, doors, zones) | -64 … 63 | 186 … 230 | -64 … 63 | `room/**` absolute coordinates |
+| the fall under the dungeon (`room/fall/tick`) | -64 … 63 | 120 … 196 | -64 … 63 | its own box |
+| lobby and its side rooms (level-up, inventory, codex) | 80 … 134 | 188 … 208 | 0 … 64 | `lobby/build`, `lvup`, `invd`, `codex` |
+| arenas: plaza, az_cavern, ap_oasis, cp_test, tk_lift, fl_ruins, hr_field | 176 … 928 | 190 … 250 | -40 … 56 | `mboss/arena/**`, `boss/**` |
+| map room and the ghost dump | 1 000 000 | 297 … 400 | 1 000 000 | `view/map_room`, `player/def/fx/ghost_out` — **not in the box**: what lives there carries `rlk_mapv` / `rlk_pet`, which lines 51-52 already excluded |
+
+So the pack's own space is x -64 … 928, y 120 … 250, z -64 … 64. The box adds 128 blocks on every horizontal side (knock-back, a mob carried by a pattern, the arena rims) and reaches 270 blocks above the tallest arena; its floor is the lowest y the pack itself handles (the fall). Natural terrain (sea level 63, the flat world's -60) is below the floor everywhere, so the world's animals and monsters stay what they are even right under the lobby. A selector with a box only visits the entity sections that the box touches; the y range is free, the x range costs per section column, so the box was kept to what is needed rather than "the whole world above y 120".
+
+What differs outside the box, on purpose: a living entity there is no longer given 1 024 health, a bar, a click shield, the pack's team; one that an older version already turned into a pack mob is turned back within half a second. A pack mob that leaves the box (falls below y 120 somewhere other than the dungeon's fall, which removes it itself) stops being a pack mob and dies in the void like any entity.
+
+### 5.2 Looked at and not changed
+
+| what | cost | why not |
+|---|---|---|
+| `scoreboard players reset * snd` (`tick.mcfunction:3`) | 68 µs (lead's bench; it walks all 1 267-1 315 score holders) = 0.6 % of the idle tick | the cheap form is a flag set by every writer of a `snd` score and a reset only when the flag is up. The writers are the 430 `snd/f*` (mine), `combat/confirmed_hit_sound` (mine) and 55 generated files `cm/c2/snd/*`, `cm/c3/snd/*` (`tools/build_ch2_mobs.py`, `build_ch3_mobs.py`: not lane ZE). A writer that does not set the flag would mute its sound for good after the first play, so it cannot be done from one lane. Proposal for the lead: `scoreboard players set #sndD tmp 1` as a second line in each writer, and line 3 becomes `execute if score #sndD tmp matches 1 run function rlk:snd/clear` (reset + flag 0). Under the brief's 1 % line either way |
+| `data get entity @s Health` per pack mob per tick (`mob/tick:14`) | 33 µs per mob per tick = about 4 % of a mob's 0.85 ms | the only way to see a vanilla hit on a mob (fire, fall, a sweep) in the same tick. There is no statistic or criterion for a non-player. Reading every 2nd tick would halve it and delay such a hit by one tick: a behaviour change, not done. **Design question for the lead** |
+| guard selectors without a type in my lane (`tick.mcfunction` 22 a tick, `mob/hb_cleanup` 18 in a fight, `element/tick_world` + `core_gc` 13, `combat/atkblock_manage` 7, `text_tick` 4, `mshield_tick` 4, `shop/tick` 3, `lobby/tick` 3) | 3.8 µs each at 210 entities (lead), 1.75 with a `type=` (my bench): about 0.15 ms of the idle tick saved in total (1.4 %), each one far below 1 % | each needs proof that every carrier of the tag is of the named type (about 70 selectors, a dozen tags that several modules summon). Left; the list is here for a later round |
+| `combat/mshield_tick`, `player/def/input`: 2 + 1 NBT reads per interaction entity per tick | interaction NBT is small: 1.6 µs a read (bench) | under 1 % |
+| `minimap/facing:2`: `data get entity <player> Rotation[0]` every second tick while the minimap shows | over 100 µs a read (lead) = about 0.05 ms a tick, 0.4 % | under 1 %; the marker form of ZE-4d would do it (a marker summoned `rotated as` the player does not take the rotation, it needs a `tp @s ~ ~ ~ ~ ~` first) |
+| `minimap/draw` (1 453 commands) forced every 40 ticks by `minimap/tick` (`#mmAge`) | about 36 commands a tick averaged | the forced redraw is the minimap's repair path; removing it changes behaviour |
+| `combat/apply`: `data merge entity @s {InvulnerableTime:0s,HurtTime:0s}` on every hit | 29 µs a hit (bench) | changes vanilla invulnerability frames if removed; not per tick |
+| `follow_range` 128 on every pack mob (`mob/setup:12`, `room/mob_init:48`) | unknown here (path search; the lead's JFR puts functions at 71-90 % of the tick, so this is not the main cost) | a behaviour value |
+
+## 6. After
+
+### 6.1 Same behaviour: the trace comparison
+
+`tools/dev/sim/ze/ztrace.py <unchanged tree> <fixed tree>` runs the same scripted scenarios on both trees and compares, after
+every tick, every entity (type, tags, position, rotation, motion, NBT, team, vehicle, attributes, effects, the player's
+inventory), every score, all storage, the chat / title output, the scheduled functions and every changed block. Unchanged tree =
+`git archive 3a01dad1e`. Result on the final tree (`--scale 0.4`, and scenario `hp` at full length):
+
+| scenario | ticks compared | result | commands |
+|---|---|---|---|
+| lobby, 루미네 (idle + walking) | 272 | equal | -10.4 % |
+| lobby, 아를레키노 (idle + walking) | 302 | equal | -9.5 % |
+| run: room, door, zone entry, wave, fights with 3 / 8 / 15 mobs, kills to the clear | 1 019 | equal | -2.7 % |
+| room fight with every element in turn (reactions, timers, icons) | 354 | equal | -2.4 % |
+| mid-boss 파수꾼 | 310 | equal | -0.8 % |
+| lobby, the camera player hurt by the game (3 / 0.3 / 5 / 1 points), food bar lowered, night vision cleared | 180 | equal | -10.5 % |
+
+Left out of the comparison, because they are the fixes' own bookkeeping and nothing else reads them: objectives `hbW` `hbH`
+`hbM` `foodC` `hpOk` `hpDmg` `hpDth`, `#hbD tmp`, `#food tmp` (only `player/hunger` read it), storage `rlk:hb` (read only by
+`mob/hb_num` / `mob/hb_lv`, which are called with it) and `rlk:pos` (new). 홍련's scenario was not rerun in the trace tool (its
+engine share is the same lines as the mid-boss's); its profile row below is from the fixed tree.
+
+Limits of this check, plainly: it is a simulator, not the game. It has no animals outside the box (ZE-1's outside part is
+checked on the real server, 6.3), no death / respawn of the camera player, and the game facts ZE-4 rests on were read from the
+server jar with `javap` and modelled, not observed in a client.
+
+### 6.2 Simulator profile, before → after (per tick)
+
+| scenario | entities | commands | unbounded @e | entities walked | NBT reads | NBT writes | player NBT reads | macro calls | packet cmds | worst tick: commands · blocks · summons |
+|---|---|---|---|---|---|---|---|---|---|---|
+| lobby idle (루미네) | 164 | 1393 → 1240 | 105 → 100 | 17130 → 16344 | 13 → 12 | 0.0 → 0.0 | 3.0 → 0.1 | 1.4 → 1.4 | 3.8 → 3.8 | 2056 → 1902 · 0 · 1 |
+| lobby walk (루미네) | 164 | 1415 → 1297 | 119 → 114 | 19358 → 18572 | 19 → 18 | 2.0 → 2.0 | 3.0 → 0.1 | 2.3 → 2.3 | 7.8 → 7.8 | 1956 → 1937 · 0 · 1 |
+| lobby idle (아를레키노) | 175 | 1568 → 1414 | 134 → 129 | 22893 → 22086 | 16 → 15 | 11 → 11 | 3.0 → 0.1 | 3.4 → 3.4 | 15 → 15 | 2230 → 2076 · 0 · 1 |
+| lobby walk (아를레키노) | 175 | 1577 → 1459 | 148 → 143 | 25185 → 24379 | 22 → 21 | 13 → 13 | 3.0 → 0.1 | 4.4 → 4.4 | 27 → 27 | 2130 → 1925 · 0 · 1 |
+| room, no fight (standing) | 174 | 1097 → 1101 | 117 → 113 | 20178 → 19374 | 14 → 13 | 0.0 → 0.0 | 3.5 → 0.6 | 1.5 → 1.5 | 4.4 → 4.4 | 2950 → 2954 · 0 · 1 |
+| room, no fight (walking) | 174 | 1185 → 1190 | 132 → 127 | 22424 → 21620 | 20 → 19 | 2.0 → 2.0 | 3.5 → 0.6 | 2.2 → 2.2 | 10 → 10 | 2303 → 2307 · 0 · 1 |
+| door: the tick it opens (+4 after) | 174 | 1621 → 1626 | 118 → 113 | 20246 → 19459 | 16 → 15 | 0.0 → 0.0 | 3.4 → 0.6 | 1.6 → 1.6 | 5.4 → 5.4 | 2600 → 2604 · 28088 · 1 |
+| zone entry (first 19 ticks: seal, floor wave) | 194 | 1773 → 1777 | 124 → 119 | 23316 → 22477 | 18 → 17 | 1.3 → 1.3 | 3.5 → 0.6 | 7.2 → 7.2 | 8.6 → 8.6 | 3121 → 3125 · 20500 · 25 |
+| wave spawn (4 ticks around it) | 250 | 2484 → 2490 | 232 → 223 | 55124 → 53151 | 36 → 34 | 37 → 34 | 3.5 → 0.8 | 12 → 11 | 64 → 64 | 3163 → 3222 · 0 · 49 |
+| room fight, the wave as spawned (5 mobs) | 282 | 2465 → 2417 | 242 → 238 | 63118 → 62107 | 49 → 48 | 23 → 13 | 3.5 → 0.6 | 6.1 → 1.1 | 44 → 44 | 3919 → 3870 · 0 · 3 |
+| room fight 3 mobs | 251 | 2087 → 2060 | 228 → 223 | 53396 → 52445 | 37 → 36 | 15 → 9.3 | 3.5 → 0.6 | 4.7 → 1.7 | 28 → 28 | 3523 → 3494 · 0 · 5 |
+| room fight 8 mobs | 353 | 3283 → 3201 | 279 → 274 | 87306 → 86162 | 66 → 65 | 40 → 24 | 3.5 → 0.6 | 10.0 → 2.0 | 44 → 44 | 5391 → 5307 · 27 · 23 |
+| room fight 15 mobs | 485 | 4932 → 4777 | 349 → 344 | 144742 → 143347 | 107 → 106 | 72 → 42 | 3.5 → 0.6 | 18 → 2.8 | 93 → 93 | 7166 → 7009 · 27 · 26 |
+| kills until the room is clear (15 mobs at 1 HP) + 30 ticks | 399 | 3854 → 3749 | 303 → 298 | 107657 → 106424 | 82 → 81 | 50 → 30 | 3.5 → 0.6 | 13 → 2.4 | 68 → 68 | 6991 → 6889 · 27 · 26 |
+| mid-boss fight (파수꾼): before it (arena build, entry) | 232 | 1676 → 1680 | 119 → 114 | 26138 → 25225 | 16 → 15 | 1.8 → 1.8 | 3.6 → 0.7 | 2.2 → 2.2 | 8.2 → 8.2 | 3935 → 3939 · 93976 · 32 |
+| mid-boss fight (파수꾼) | 269 | 2121 → 2119 | 148 → 143 | 36992 → 36007 | 19 → 18 | 3.0 → 3.0 | 3.0 → 0.1 | 6.3 → 6.3 | 18 → 18 | 3085 → 3081 · 0 · 29 |
+| 홍련 fight: before it (arena build, entry) | 208 | 1901 → 1905 | 124 → 120 | 25014 → 24144 | 15 → 14 | 3.2 → 3.2 | 3.6 → 0.7 | 1.5 → 1.5 | 12 → 12 | 6503 → 6507 · 49023 · 45 |
+| 홍련 fight | 278 | 1442 → 1443 | 147 → 142 | 38221 → 37219 | 16 → 15 | 3.9 → 3.9 | 3.0 → 0.1 | 1.4 → 1.4 | 8.9 → 8.9 | 2228 → 2229 · 0 · 2 |
+
+Both columns are from the final simulator (the unchanged tree was profiled again with it; section 2's table is the first run and
+differs by about 4 commands a tick: the simulator then did not refill the camera player's vanilla health, so the health tick
+ran its hurt branch every tick). Commands are not the cost; the dear kinds are. Per pack mob per tick (15-mob row minus
+3-mob row, over 12): commands 237 → 226, entity NBT writes 4.8 → 2.7, macro calls 1.1 → 0.1, NBT reads 5.8 → 5.8 (the `Health`
+read stays; the rest are the rigs' and the click shields'). Player NBT reads 3.0 → 0.1 in the lobby (the safety read); in a room
+0.5 more remain: `minimap/facing` reads the player's rotation every second tick (5.2). The door, zone-entry, arena-build and
+wave rows are unchanged: those ticks are `room/**` and the arena slices.
+
+### 6.3 Real server (the lead's tools, `tools/dev/prof`)
+
+Script: `s_fight.txt` with the bot turned to face into the lobby (`look 180 5`: on a fresh world it stands at 93.5 / 32.5 facing
+the wall at z 36, and `cm/test` then spawns the mobs outside the lobby, where they fall into the void - that is why my first
+session had none). World: fresh for every session, flat, fixed seed. Sections: idle lobby; then `cm/test` mobs in three steps
+(the avatar is killed during the first fight section, so "8" and "15" are with the player down, as in `z_prof.md`). Of the 3 / 8 /
+15 mobs asked for, 2 / 7 / 14 are alive when counted, in both trees.
+
+**One traced tick (`debug function rlk:tick`), exact and independent of the machine's load:**
+
+| section | pack mobs before → after | commands | entity-NBT commands | of them writes | macro calls | `@e` without type or distance |
+|---|---|---|---|---|---|---|
+| idle lobby | 12 (all animals of the world) → 0 | 1 833 → 1 002 | 88 → 12 | 62 → 2 | 37 → 1 | 273 → 219 |
+| + 3 `cm/test` mobs | 14 → 2 | 2 074 → 1 272 | 118 → 28 | 85 → 11 | 43 → 3 | 277 → 229 |
+| + 8 | 19 → 7 | 2 890 → 2 225 | 175 → 69 | 134 → 42 | 61 → 12 | 343 → 268 |
+| + 15 | 26 → 14 | 4 009 → 3 071 | 231 → 106 | 174 → 62 | 96 → 24 | 414 → 329 |
+
+(sessions 2 and 3: before 1 251-1 720 / 2 119-2 203 / 2 392-2 539 / 3 494-3 721 depending on how many animals had spawned by
+then; after 1 008 / 1 233-1 402 / 2 152-2 194 / 3 248-3 320.) Per function: `mob/tick` 26 commands per mob, unchanged in
+count but without the two display writes and the macro on a quiet tick; `mob/shield_ensure` 20 → 14 per mob;
+`lobby/obj/aim_step` + `aim_skip` 189 → 65.
+
+**Tick time, ms** — three sessions per tree, alternating (before, after, before, after …). The machine is shared with two other
+lanes' simulators and load checks, and it shows: the same set-up section (`pre`: join, lobby build) ran at a median of 13.6-15.5 ms
+in the three "before" sessions and 11.0 / 22.8 / 24.9 ms in the three "after" sessions. Read the columns as a range, not as a
+measurement of the fix.
+
+| section | before: section median (three sessions) | after | before: `tick query` avg / P50 of the last 100 ticks | after |
+|---|---|---|---|---|
+| set-up (`pre`), for the load of that session | 15.5 · 13.6 · 14.4 | 24.9 · 11.0 · 22.8 | | |
+| idle lobby | 12.2 · 11.0 · 11.0 | 12.4 · 8.3 · 12.5 | 11.3 / 11.9 · 11.4 / 10.6 · 18.8 / 10.7 | 12.9 / 12.1 · 9.4 / 7.7 · 14.6 / 12.1 |
+| + 3 mobs (player fighting, then killed) | 29.3 · 33.3 · 30.3 | 23.6 · 15.7 · 25.0 | 24.3 / 23.4 · 29.0 / 24.1 · 25.7 / 23.8 | 21.5 / 20.3 · 15.0 / 13.8 · 23.3 / 20.9 |
+| + 8 (player down) | 22.6 · 18.9 · 19.0 | 19.4 · 14.4 · 19.3 | 21.9 / 20.2 · 22.0 / 18.9 · 18.4 / 17.2 | 18.5 / 17.4 · 12.6 / 11.9 · 17.8 / 15.5 |
+| + 15 (player down) | 32.6 · 24.0 · 25.1 | 19.0 · 19.1 · 24.2 | 34.5 / 31.7 · 23.8 / 22.2 · 23.8 / 22.3 | 16.8 / 16.4 · 21.2 / 20.9 · 28.7 / 27.7 |
+| ticks over 50 ms in the four sections together (of about 960) | 79 · 62 · 58 | 16 · 6 · 28 | | |
+
+What I am willing to say from this: in the one "after" session that ran under a load like the "before" sessions (the second:
+`pre` 11.0), every section is lower - idle 11.0 → 8.3, 3 mobs about 31 → 15.7, 8 mobs 19 → 14.4, 15 mobs about 25 → 19.1; the
+other two "after" sessions ran under a visibly heavier load and still came out at or below the "before" numbers in the fight
+sections. The lead's quiet-machine figures (idle 10.7, 15 mobs 23.3) should be re-measured there for a clean number; the script
+is `$S/cb/ze/s_fight.txt` (= `tools/dev/prof/s_fight.txt` with `look 180 5` and without the `sh` lines) and the runner
+`$S/cb/ze/prof_run.sh <pack root> <tag> <script>`.
+
+What the unit costs predict (lead's bench, µs): per animal that is no longer a pack mob 33 (`Health` read) + 14 (bar write) +
+8 (text write) + about 45 plain commands = roughly 0.1 ms, so 12-13 animals ≈ 1.2-1.4 ms of the 10.7 ms idle tick; the player's
+three NBT reads over 0.3 ms; per custom mob the bar and text writes and two shield passes ≈ 0.03 ms of its 0.85 ms. The bulk of
+a custom mob's cost is `cm/**` (its tick, `cm/vis`, the rig ticks) and the `Health` read, which this lane did not touch.
+
+## 7. Wrongly applied effects: what was read and what was found
+
+Read against README (chapters 3 and 5) and the balance tables: the element reaction table and its priorities, gauge 0.8 and
+decay 9.5 s, the internal cool-down (2.5 s / 3 hits), freeze, quicken's duration, superconduct (12 s, +40 %), electro-charged,
+burning, bloom / hyperbloom / burgeon, crystallise (15 s, at most 3 shields), gold (2-4 × chapter × 15), sapphires (2), the heal
+orb (5 % chance, 10 % of max HP), kill experience (4), damage numbers (16 ticks, 1.92 blocks), the 0.1 s stun, mob level
+scaling, the level correction of `combat/lv_mult`, the shield of `element/shield_gain`. All of these match the text, except:
+
+| id | where | text says | code does | which is right | action |
+|---|---|---|---|---|---|
+| F1 | README 1056 (tunables table) and 1496, 1515 (mob level) | HP = level-1 HP × (100 + 15 × (lv − 1)) %, attack × (100 + 8 × (lv − 1)) %; `#mobLvHp` / `#mobLvAtk` 30 / 8 | `load` 893-903: HP (100 + 30·x + 5·x²/100) % × `#mobHpMul` 400 %, attack (100 + 14·x + 6·x²/100) %, x = lv − 1 (`#mobLvHp` 30, `#mobLvHp2` 5, `#mobLvAtk` 14, `#mobLvAtk2` 6) | the code: the balance simulators (`tools/dev/sim/bal`) read these registers from `load`, and README 3737 names the quadratic constants | **README lines for the lead** (I may not edit README): 1056 → "30 / 14 (+ `#mobLvHp2` 5, `#mobLvAtk2` 6: x² 항)", 1496 and 1515 → the two formulas above |
+| F2 | README 1136 (level correction) | 몹이 받는 피해 × (플레이어 레벨 + 100) / ((플레이어 레벨 + 100) + (몬스터 레벨 + 100)), 같은 레벨이면 절반 | `combat/lv_mult`: the mob's term is 100 + 몬스터 레벨 × `#mobLvDef` / 100 with `#mobLvDef` 150 (`load` 895, 903), so at equal level it is exactly half only at level 1 and below half after (lv 10: 110 / (110 + 115) = 48.9 %; lv 40: 140 / (140 + 160) = 46.7 %) | the code (`load` 895 documents it, README 3737 lists `#mobLvDef`) | **README line for the lead**: 1136 → "… + (100 + 몬스터 레벨 × 1.5)). 같은 레벨이면 절반보다 조금 낮다" |
+| F3 | `combat/healorb_absorb:1` | comment "체력 2 회복" | 10 % of max HP (`#orbHealPct`), as README says | the code | comment corrected (ZE-6) |
+
+No wrong value was found in the code itself, so no effect value was changed. One design question, not changed:
+`element/shield_gain` sets the shield's element (`shieldEl`) to the new crystal's element even when the larger old shield's HP
+is kept - a hydro crystal picked up over a bigger geo shield makes the remaining geo-sized shield a hydro shield.
+
+Not read this round (no time): the mid-boss and boss HUD lines (`bossui/**`), `shop/**` prices, `codex/**` texts, `invd/**`.
+
+## 8. Gates on the final tree
+
+| gate | result |
+|---|---|
+| regeneration ×2 (the brief's command line, `--resourcepack $S/rp_engine`) | both passes exit 0, no change in the worktree after either, pack tree hash `28943ee2…` before, after pass 1 and after pass 2 (= `rp_rel6`); `diff -rq $S/rp_rel6 $S/rp_engine` empty: **no pack file changed** |
+| `python3 tools/check_mboss_pack.py` | 0 problem(s) |
+| load check on the real server (`loadcheck.sh … ze_final`) | `0 function load failure(s)`, `Done (2.777s)` |
+| `python3 -I tools/dev/rplint.py $RP` | 0 problem(s) |
+| `python3 -I tools/dev/atlas_px.py $RP` | 13 109 184 px (13.109 M ≤ 13.2 M) |
+| `ztrace.py` unchanged tree against the final tree | equal in all six scenarios (6.1) |
+SUITES_ROWS
+
+Suite changes, only where they assert the old lines: `hr/tests/ident_hr.py` has the allow group `round Z ZE` (the 19 files of
+section 5); `hr/tests/test_cam.py` D1 reads the `round Z` groups, and D2 (every changed line of `rlk:tick` must be a known
+one) knows this lane's lines (the box, `player/dash_prev`) and the old forms they replace.
+
+## 9. What only a person in the game can check
+
+1. Walk in the lobby and stand still: the server's tick time in F3 (the lead's 10.7 ms idle) should be lower, most on a world
+   with animals near the lobby's x / z.
+2. Animals and monsters of the world (anywhere below y 120, or far from the pack's buildings) have no health bar, no level
+   text, 20-ish vanilla health again and can be killed normally; ones that had a bar from an older version lose it within a
+   second.
+3. In a fight: a mob's bar and number change on the tick it is hit, a freshly spawned mob shows a full bar and its number at
+   once, a mob that is hidden and shown again (`cm/sb/hide`, `cm/cs/go_under`) has a correct bar when it
+   returns, and after `/reload` every bar comes back filled in.
+4. Clicking a mob still hits it (the click shield follows a walking mob without lag and stays on a standing one), including the
+   big mobs and the mid-boss body; 나루카미's larger shield in the air still works.
+5. Night vision never drops (also after dying, after `/effect clear @s`, after milk); the food bar stays full.
+6. Vanilla damage to the camera player: none is expected in the F5 view (the avatar takes the hits). If the player is hurt
+   by the game anyway (fire, a fall, `/damage @s 3`), the health is refilled in the next tick as before; `/kill @s` → death,
+   respawn in the lobby with full health as before.
+7. The dodge direction (it uses the body's position of the previous tick: `dashPX` / `dashPZ`) is as before, also at negative
+   x / z in the dungeon.
+8. The lobby's objects still light up when aimed at from any distance up to 17.5 blocks, and not through nothing.
+9. On the Paper server: the same list. ZE-4c relies on the `damage_taken` statistic rising when the player is hurt; if a
+   plug-in changes health without it, the safety read still notices within half a second (item 6 then shows a short delay).
+
+## 10. Not done, for other lanes, for the lead
+
+- **Not done in my own lane**: the `snd` reset, the per-mob `Health` read, the guard selectors, the minimap's forced redraw (5.2,
+  each with its reason); `bossui/**`, `shop/**`, `codex/**`, `invd/**`, `ditem/**`, `fx/**`, `util/**` were profiled only as part of
+  the whole tick (none shows in a top list) and not read line by line; the 홍련 scenario was profiled, not trace-compared.
+- **Lane ZV** (`view/**`): `view/aim_step` 141 commands a tick in the lobby and in rooms (the same skip as ZE-5 works where the
+  ray looks for entities only); `view/move` reads the avatar's `OnGround` and more (6 NBT reads a tick, 25 µs each in the lead's
+  bench).
+- **Lane ZI** (`items/**`): `items/hook/tick_player` 148 commands a tick, `items/hook/tick_world` 21 selectors without a type a
+  tick with nothing to find.
+- **Rooms (lane ZR)**: the door and the zone entry (3.3; file and line in 2.3); `run/**` has no open edit from me.
+- **Mobs (`cm/**`, generators)**: after this lane's changes the custom mob's per-tick cost is `cm/tick` (31 commands per mob),
+  `cm/vis`, the rig ticks with their free parts teleported every tick (the largest packet source, 2.2), `cm/clean` 31 selectors a
+  tick; `cm/c2/snd`, `cm/c3/snd` for the `snd` flag (5.2).
+- **README lines** (lead): F1 (1056, 1496, 1515), F2 (1136). New in chapter 0 / the engine notes if wanted: the mob box of
+  `tick.mcfunction` (a pack mob exists only at x -192 … 1089, y 120 … 521, z -192 … 193 of the overworld: an arena or room built
+  outside it needs the box widened in the three lines that carry it), the objectives `hbW` `hbH` `hbM` `foodC` `hpDmg` `hpDth`
+  `hpOk`, and that a function which changes a bar's width or text by hand must `scoreboard players reset <mob> hbW` (or `hbH`)
+  to have `mob/tick` write it again.
+- **Simulator** (`tools/dev/sim/ze`): `zprofile.py` (profile), `ztrace.py` (before / after trace comparison, the gate for any
+  later performance change in the tick path), `bench/` (unit costs on the vanilla server without a player).

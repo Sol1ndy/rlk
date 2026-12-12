@@ -934,6 +934,10 @@ def other_lanes():
 
 
 BEAT_WORDS = ('#btK cb', '#btAdj cb', '#btHold cb')      # lane VP's lines / conditions in rlk:tick (the beat's clock and gates)
+# round Z lane ZE's lines in rlk:tick (ze_progress.md 5): the mob box on mob/setup / mob/tick / mob/outside and the body's last
+# position through one marker (player/dash_prev); ZE_GONE = the old forms of the lines they replace
+ZE_WORDS = ('x=-192,dx=1280,y=120,dy=400,z=-192,dz=384', 'run function rlk:player/dash_prev')
+ZE_GONE = ('] at @s run function rlk:mob/tick', 'store result score @s dashPX run data get entity', 'store result score @s dashPZ run data get entity')
 
 
 def ident():
@@ -959,9 +963,10 @@ def ident():
         add = [l[1:] for l in d if l[:1] == '+' and not l.startswith('+++') and l[1:].strip() and not l[1:].startswith('#')]
         rem = [l[1:] for l in d if l[:1] == '-' and not l.startswith('---') and l[1:].strip() and not l[1:].startswith('#')]
         ck(f'D2 {n.rsplit("/", 2)[-2]}/{n.rsplit("/", 1)[-1]}: every added command is a lock line (rlk_mb_camh / #mbCamSap / the blank skin) '
-           'or a line of lane VP\'s beat clock (#btK / #btAdj / #btHold cb); a removed command comes back inside an added one',
-           all(any(w in l for w in ('rlk_mb_camh', 'mbCamSap', 'rlk:skin/blank') + BEAT_WORDS) for l in add)
-           and all(any(r[:36] in a_ or r[-60:] in a_ for a_ in add) for r in rem), f'{add} {rem}')
+           'or a line of lane VP\'s beat clock (#btK / #btAdj / #btHold cb) or of round Z lane ZE (the mob box, player/dash_prev); '
+           'a removed command comes back inside an added one (or is an old form lane ZE replaced)',
+           all(any(w in l for w in ('rlk_mb_camh', 'mbCamSap', 'rlk:skin/blank') + BEAT_WORDS + ZE_WORDS) for l in add)
+           and all(any(r[:36] in a_ or r[-60:] in a_ for a_ in add) or any(w in r for w in ZE_GONE) for r in rem), f'{add} {rem}')
 
 
 SECTIONS = [('static', static), ('hold', hold), ('lock', lock), ('veil', veil), ('grid', grid), ('client', client), ('post', post), ('text', text),
