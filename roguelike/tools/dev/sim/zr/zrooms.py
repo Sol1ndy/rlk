@@ -55,6 +55,10 @@ def hash_blocks(b):
     return h.hexdigest()[:16]
 
 
+def dungeon(s):
+    return {k: v for k, v in s.blocks.items() if -64 <= k[0] <= 63 and -64 <= k[2] <= 63 and k[1] >= 186}
+
+
 def report(phase, show=0):
     rows = [r for r in ROWS if r['phase'] == phase]
     if not rows:
@@ -139,6 +143,7 @@ def main():
     for _ in range(30):
         step(s, 'map change')
     report('map change', 31)
+    print(f'   dungeon blocks 31 ticks after the map change: {len(dungeon(s))}  digest {hash_blocks(dungeon(s))}')
     left = sum(1 for k, v in s.blocks.items() if v != 'minecraft:air' and v != 'minecraft:black_stained_glass')
     step(s, 'run end', 'run/stop + the tick', call='rlk:run/stop')
     for _ in range(39):

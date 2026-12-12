@@ -2,5 +2,6 @@
 execute if data entity @s data.boss_id run return 0
 execute if data entity @s data.cboss run return 0
 execute if entity @s[tag=rlk_zbd] run return 0
+function rlk:room/zone_clean
 tag @s add rlk_zpb
 scoreboard players set #zbOn room 1
