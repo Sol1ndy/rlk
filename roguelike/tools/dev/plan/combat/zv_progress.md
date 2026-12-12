@@ -242,7 +242,29 @@ not touched; everything it summoned was killed). Server-side facts only — nobo
 | ZV-07 | the recording | 13 of 90 frames repeat the frame before (about 51 drawn frames a second) | tracker: no motion of the world between those frames | reported only (the client's frame rate while recording; not the datapack) | - |
 
 ## Gates (final tree)
-GATES_PLACEHOLDER
+All on the tree of commit 07f0671cb (the commit after it changes this file only).
+
+| gate | result |
+|---|---|
+| regeneration x 2 in the brief's order (`RP=<S>/rp_view`) | both passes exit 0; `git status` identical before / after each pass; the hash of the changed files identical after both; pack hash `28943ee2289998ae44cdd71a67080e570e98ed2c` before, after pass 1 and after pass 2 |
+| pack files changed (`diff -rq <S>/rp_rel6 <S>/rp_view`) | none |
+| `python3 tools/check_mboss_pack.py` | 0 problems |
+| loadcheck (`loadcheck.sh <worktree>/roguelike zv`) | `0 function load failure(s)`, `Done (1.695s)` in the log |
+| `python3 -I tools/dev/rplint.py $RP` | 0 problems |
+| `python3 -I tools/dev/atlas_px.py $RP` | 13 109 184 px (13.109 M, limit 13.2 M) |
+| `cb/tests/test_cb` | 418/418 |
+| `cb/tests/chainparry` | 117 patterns, 624 / 624 perfect, exceptions 0 |
+| `cb/tests/test_follow` (new) | 31/31 (13/31 on `origin/wip/z`) |
+| `hr/tests/ident_hr` | all passed (group `round Z ZV`) |
+| `hr/tests/test_cam` | all passed (D1 with `'round Z'`) |
+| `hr/tests/test_seq` | all passed |
+| `hr/tests/test_vi` | 208/208 |
+| `hr/tests/test_wi` | 220/220 |
+| `hr/tests/test_body` | 329/329 |
+| `hr/tests/test_flow` | 40/40 |
+
+No existing suite had to be changed apart from the two allow-list lines: none of them asserted the old follow. The suites ran
+from a fresh copy of `tools/dev/sim` outside the datapack, as the brief says.
 
 ## What only a person in the game can check
 Nobody could run the client. The fix is exact by the bytecode and the server side is probed, but these are the client's:
