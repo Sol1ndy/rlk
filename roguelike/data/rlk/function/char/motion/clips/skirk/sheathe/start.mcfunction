@@ -25,7 +25,7 @@ scoreboard players operation @s pmRigChar = #charN tmp
 data modify storage rlk:player_motion active.step set value 2
 execute if entity @e[tag=rlk_pm] run function rlk:char/motion/clips/skirk/sheathe/pose/0 with storage rlk:player_motion active
 execute store result storage rlk:player_motion active.step int 1 run scoreboard players get @s pmStep
-execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pm_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0
+execute rotated as @e[tag=rlk_pm_basis,limit=1] rotated ~ 0 as @e[type=minecraft:item_display,tag=rlk_pm] run rotate @s ~ 0
 # Put-away clip: weapon still in the hand until its weapon_attach "back" frame.
 execute unless score @s pmWAt matches 0 run function rlk:char/motion/sheath/snap
 scoreboard players set @s pmWAt 0

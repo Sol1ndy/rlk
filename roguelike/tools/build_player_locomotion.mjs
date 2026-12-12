@@ -14,7 +14,7 @@ export const locomotionObjectives=['pmVisible','pmRigChar','pmLocMode','pmWantMo
 const SHEATH_DELAY=100;
 // Ticks of the quick-stow visual (pmShFx): the weapon stays hidden, then re-forms on the back in the last ticks.
 const STOW_FX=8;
-export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,lerp,characters,here,rigPose,transform,handSpark,backSpark,arr}){
+export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,lerp,characters,here,rigPose,transform,handSpark,backSpark,arr,rigFace,RIDE_Y}){
  const source=JSON.parse(fs.readFileSync(path.join(here,'player_motion/locomotion.json'),'utf8'));
  const modes=['idle','walk','run','air'];
  for(const char of Object.keys(source.characters))if(!characters[char])throw new Error(`locomotion.json: "${char}" is not in build_player_rig.mjs characters.`);
@@ -94,15 +94,18 @@ export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,ler
   'execute if score #pmWasActive tmp matches 0 if entity @e[tag=rlk_av,limit=1] run function rlk:char/motion/loco/tick',
   'execute if score @s pmShFx matches 1.. run function rlk:char/motion/sheath/fx_tick',
   '# Attach changes snap even when several authored ticks (or a start and its first advance) ran this tick.',
-  'execute if score #pmSnapW tmp matches 1 run function rlk:char/motion/sheath/snap_end'
+  'execute if score #pmSnapW tmp matches 1 run function rlk:char/motion/sheath/snap_end',
+  '# Round Z (lane ZV): the rig rides the avatar; ride/late runs at the end of this server tick (after every tick function).',
+  'schedule function rlk:char/motion/ride/late 1t'
  ].join('\n'));
  fn('combat_tick',[
   'execute if data storage rlk:player_motion active{lockedYaw:1b} unless entity @e[tag=rlk_pm_basis,limit=1] run return run function rlk:char/motion/finish',
   'execute if entity @e[tag=rlk_av,limit=1] unless entity @e[tag=rlk_pm] at @e[tag=rlk_av,limit=1] rotated as @s rotated ~ 0 run function rlk:char/motion/respawn with storage rlk:player_motion active',
   'execute if entity @e[tag=rlk_pm] run scoreboard players set @s pmVisible 1',
   'execute if entity @e[tag=rlk_av,limit=1] run function rlk:char/motion/hide_avatar',
-  'execute unless data storage rlk:player_motion active{lockedYaw:1b} at @e[tag=rlk_av,limit=1] rotated as @s rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0',
-  'execute if data storage rlk:player_motion active{lockedYaw:1b} at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pm_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0',
+  '# Round Z (lane ZV): the rig rides the avatar (ride/on), only its yaw is set here.',
+  `execute unless data storage rlk:player_motion active{lockedYaw:1b} ${rigFace('@s')}`,
+  `execute if data storage rlk:player_motion active{lockedYaw:1b} ${rigFace('@e[tag=rlk_pm_basis,limit=1]')}`,
   'scoreboard players operation @s pmAcc += @s pmSpeed',
   'execute if score @s pmAcc matches 100.. unless data storage rlk:player_motion active{lockedYaw:1b} at @e[tag=rlk_body,limit=1] rotated as @s rotated ~ 0 run function rlk:char/motion/advance',
   'execute if score @s pmAcc matches 100.. if data storage rlk:player_motion active{lockedYaw:1b} at @e[tag=rlk_body,limit=1] rotated as @e[tag=rlk_pm_basis,limit=1] rotated ~ 0 run function rlk:char/motion/advance'
@@ -176,8 +179,9 @@ export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,ler
   'function rlk:char/motion/loco/context',
   'execute unless entity @e[tag=rlk_pm] at @e[tag=rlk_av,limit=1] run function rlk:char/motion/loco/ensure',
   'function rlk:char/motion/hide_avatar',
-  '# Follow the smoothed body heading, including sideways and backward travel.',
-  'execute at @e[tag=rlk_av,limit=1] rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0',
+  '# Follow the smoothed body heading, including sideways and backward travel. Round Z (lane ZV): the position is the',
+  '# avatar\'s own - the rig rides it (ride/on) - so only the yaw is set.',
+  `execute ${rigFace('@e[tag=rlk_av,limit=1]')}`,
   'function rlk:char/motion/loco/weapon',
   'execute unless score @s pmLocMode = @s pmWantMode run return run function rlk:char/motion/loco/begin',
   'execute if score @s pmSheath matches 1 unless score @s pmLocS matches 1 run return run function rlk:char/motion/loco/begin',
@@ -217,13 +221,17 @@ export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,ler
   ...weapons.map((w,i)=>`execute if score @s pmWantW matches ${i+1} run function rlk:char/motion/loco/weapon/${w}`),
   'scoreboard players operation @s pmWeapon = @s pmWantW'
  ].join('\n'));
- buildSheath({fn,characters,backRest,handSpark,backSpark,arr});
+ buildSheath({fn,characters,backRest,handSpark,backSpark,arr,RIDE_Y});
 }
 // Runtime of the sheathed/drawn state machine (M/sheath/*). All visuals are guarded by rlk_pm_weapon, so in
 // first person (no rig) only the state changes; the held vanilla item is never touched.
-function buildSheath({fn,characters,backRest,handSpark,backSpark,arr}){
+function buildSheath({fn,characters,backRest,handSpark,backSpark,arr,RIDE_Y}){
  const chars=Object.entries(characters);
+ // Round Z (lane ZV): a rig display's entity is RIDE_Y over the avatar's feet (it rides the avatar) and its translation has
+ // RIDE_Y taken out. atBody + a stored display translation (sheath/mark -> spark) is therefore still the point itself;
+ // atFeet is for points given from the feet (backSpark, the stow sound).
  const atBody='at @e[tag=rlk_pm_body,limit=1] rotated as @e[tag=rlk_pm_body,limit=1]';
+ const atFeet=`${atBody} positioned ~ ~-${RIDE_Y} ~`;
  fn('sheath/tick',[
   '# @s player, every rig tick after loco/observe and before the clip or locomotion.',
   'execute unless score @s pmSheath matches 0.. run scoreboard players set @s pmSheath 1',
@@ -263,7 +271,7 @@ function buildSheath({fn,characters,backRest,handSpark,backSpark,arr}){
   `execute unless score @s pmSheath matches 1 if entity @e[tag=rlk_pm_weapon] run scoreboard players set @s pmShFx ${STOW_FX}`,
   'execute unless score @s pmSheath matches 1 if entity @e[tag=rlk_pm_weapon] run data merge entity @e[tag=rlk_pm_weapon,limit=1] {start_interpolation:0,interpolation_duration:0,transformation:{scale:[0f,0f,0f]}}',
   'execute unless score @s pmSheath matches 1 if entity @e[tag=rlk_pm_weapon] run function rlk:char/motion/sheath/spark with storage rlk:player_motion spark',
-  `execute unless score @s pmSheath matches 1 if entity @e[tag=rlk_pm_weapon] at @e[tag=rlk_pm_body,limit=1] run playsound minecraft:item.armor.equip_iron player @s ~ ~1 ~ 0.35 1.5 0`,
+  `execute unless score @s pmSheath matches 1 if entity @e[tag=rlk_pm_weapon] at @e[tag=rlk_pm_body,limit=1] positioned ~ ~-${RIDE_Y} ~ run playsound minecraft:item.armor.equip_iron player @s ~ ~1 ~ 0.35 1.5 0`,
   'scoreboard players set @s pmSheath 1','scoreboard players set @s pmShT 0'].join('\n'));
  fn('sheath/spark',`$execute ${atBody} positioned ^$(x) ^$(y) ^$(z) run function rlk:char/motion/sheath/fx_hand`);
  fn('sheath/abort',['# Moving during the put-away clip.','function rlk:char/motion/sheath/stow','function rlk:char/motion/finish'].join('\n'));
@@ -290,7 +298,7 @@ function buildSheath({fn,characters,backRest,handSpark,backSpark,arr}){
    const steps=grows[char],when=fx=>`execute if score @s pmShFx matches ${fx} if score #charN tmp matches ${info.id} if entity @e[tag=rlk_pm_weapon]`;
    return[`${when(steps.length+1+'..')} run data merge entity @e[tag=rlk_pm_weapon,limit=1] {start_interpolation:0,interpolation_duration:0,transformation:{scale:[0f,0f,0f]}}`,
     ...steps.map((step,i)=>`${when(steps.length-i)} run data merge entity @e[tag=rlk_pm_weapon,limit=1] {start_interpolation:0,interpolation_duration:${step.snap?0:1},transformation:{scale:${arr(backRest[char].s.map((x,k)=>x*step.scale[k]))}}}`),
-    `${when(steps.length)} ${atBody} run function rlk:char/motion/sheath/fx_back`];
+    `${when(steps.length)} ${atFeet} run function rlk:char/motion/sheath/fx_back`];
   })].join('\n'));
  fn('sheath/fx_hand',['# Gold sparkle at the hand (positioned by the caller).',...handSpark({t:[0,0,0]}).map(line=>line.replace('^0 ^0 ^0','~ ~ ~'))].join('\n'));
  fn('sheath/fx_back',['# Gold line along the weapon hanging on the back (idle sheathed pose; ^ from the feet, rig yaw).',

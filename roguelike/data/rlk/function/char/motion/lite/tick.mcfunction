@@ -6,6 +6,7 @@ execute if score @s pkMode matches 1.. run return run function rlk:char/motion/l
 scoreboard players add @s plTick 1
 execute if score @s plTick > @s plLen run return run function rlk:char/motion/lite/stop
 function rlk:char/motion/lite/hide
-execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl] ~ ~ ~ ~ 0
+execute rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 as @e[type=minecraft:item_display,tag=rlk_pl] run rotate @s ~ 0
+schedule function rlk:char/motion/ride/late 1t
 execute if score @s plClip matches 1 run return run function rlk:char/motion/lite/p/pose
 function rlk:char/motion/lite/d/pose

@@ -16,5 +16,8 @@ kill @e[tag=rlk_pl_basis]
 execute at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_pet","rlk_pl_basis"]}
 execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_av,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl_basis,limit=1] ~ ~ ~ ~ ~
 execute if entity @e[tag=rlk_bt_atk,limit=1] as @e[tag=rlk_pl_basis,limit=1] at @s facing entity @e[tag=rlk_bt_atk,limit=1] feet rotated ~ 0 run tp @s ~ ~ ~ ~ ~
-execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl] ~ ~ ~ ~ 0
+# round Z (lane ZV): the stand-in rig rides the avatar as the rig characters' displays do (char/motion/ride/on); only its yaw is set
+execute rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 as @e[type=minecraft:item_display,tag=rlk_pl] run rotate @s ~ 0
+function rlk:char/motion/ride/on
+schedule function rlk:char/motion/ride/late 1t
 function rlk:char/motion/lite/hide

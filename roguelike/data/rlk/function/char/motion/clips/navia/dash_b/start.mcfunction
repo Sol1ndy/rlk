@@ -27,7 +27,7 @@ execute unless score @s pmSheath matches 1 if entity @e[tag=rlk_pm_weapon] run f
 data modify storage rlk:player_motion active.step set value 2
 execute if entity @e[tag=rlk_pm] run function rlk:char/motion/clips/navia/dash_b/pose/0 with storage rlk:player_motion active
 execute store result storage rlk:player_motion active.step int 1 run scoreboard players get @s pmStep
-execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pm_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0
+execute rotated as @e[tag=rlk_pm_basis,limit=1] rotated ~ 0 as @e[type=minecraft:item_display,tag=rlk_pm] run rotate @s ~ 0
 # Sheathed: the weapon stays on the back (quick stow from the position marked before frame zero if it was
 # drawn); loco/weapon picks the variant.
 execute unless score @s pmWAt matches 1 run function rlk:char/motion/sheath/snap

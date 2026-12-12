@@ -180,7 +180,7 @@ export function beatAtlas(rpRoot, hot) {
 }
 
 // ---- everything else -------------------------------------------------------------------------------------------------------
-export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, characters, modelIds, glowing, weaponSpan, arg}) {
+export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, nbtFeet, characters, modelIds, glowing, weaponSpan, arg, rigFace, RIDE_Y, RIDER}) {
   const src = loadBeat(here), M = 'rlk:char/motion';
   const parts = ['head', 'body', 'right_arm', 'right_forearm', 'left_arm', 'left_forearm', 'right_leg', 'right_shin', 'left_leg', 'left_shin', 'weapon'];
   const rig = Object.entries(characters);
@@ -228,8 +228,8 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
   const debugDp = arg('--beat-debug-dp') && path.resolve(arg('--beat-debug-dp'));
   const dbg = (n, lines) => { if (!debugDp) return; const p = path.join(debugDp, 'data/rlk/function', n + '.mcfunction'); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, lines.join('\n') + '\n'); };
   if (debugDp) fs.rmSync(path.join(debugDp, 'data/rlk/function/beat_dbg'), {recursive: true, force: true});
-  const dbgSummon = (name, item, v) => `summon minecraft:item_display ~ ~ ~ {Tags:["rlk_pm","rlk_pm_${name}"],billboard:"fixed",item_display:"none",transformation:${nbt(v)},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"${item}"}}}`;
-  const dbgPose = vals => parts.map(n => `data merge entity @e[tag=rlk_pm_${n},limit=1] {start_interpolation:0,interpolation_duration:0,transformation:${nbt(vals[n])}}`);
+  const dbgSummon = (name, item, v) => `summon minecraft:item_display ~ ~ ~ {Tags:["rlk_pm","rlk_pm_${name}"],billboard:"fixed",item_display:"none",transformation:${nbtFeet(v)},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"${item}"}}}`;
+  const dbgPose = vals => parts.map(n => `data merge entity @e[tag=rlk_pm_${n},limit=1] {start_interpolation:0,interpolation_duration:0,transformation:${nbtFeet(vals[n])}}`);
 
   // ---- rig characters: the per-tick floor check and the debug frames of the compiled clips ----
   for (const [char, info] of rig) for (const name of BEAT_CLIPS) for (const v of variantsOf(info)) {
@@ -270,7 +270,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
   for (const c of LITE) {
     const v0 = liteFrames.pparry[0];
     fn(`lite/spawn_${c.key}`, [`# ${c.key}'s stand-in rig at the avatar: the cutscene actor's part models + the weapon the mannequin holds (copied before it is hidden).`,
-      ...parts.map(n => `summon minecraft:item_display ~ ~ ~ {Tags:["rlk_pet","rlk_pl","rlk_pl_${n}"],NoGravity:1b,Invulnerable:1b,billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:1.5f,width:8f,height:6f,shadow_radius:0f,transformation:${nbt(v0[n])}${n === 'weapon' ? '' : `,item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:player_motion/${c.key}/${n}"}}`}}`),
+      ...parts.map(n => `summon minecraft:item_display ~ ~${RIDE_Y} ~ {Tags:["rlk_pet","rlk_pl","${RIDER}","rlk_pl_${n}"],NoGravity:1b,Invulnerable:1b,billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:1.5f,width:0f,height:0f,shadow_radius:0f,transformation:${nbt(v0[n])}${n === 'weapon' ? '' : `,item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:player_motion/${c.key}/${n}"}}`}}`),
       ...(c.hold === 'sword' ? [`item replace entity ${LP('weapon')} contents from entity @e[tag=rlk_av,limit=1] weapon.mainhand`] : [])].join('\n'));
     for (const g of ['', '_glow']) dbg(`beat_dbg/spawn_${c.key}${g}`, parts.map(n => dbgSummon(n, n === 'weapon' ? (c.hold === 'sword' ? 'rlk:beat_dbg/sword' + g : g ? 'rlk:player_motion/wg/orb' : 'rlk:empty') : `rlk:player_motion/${c.key}/${n}`, v0[n])));
   }
@@ -284,6 +284,8 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
     fs.writeFileSync(path.join(debugDp, 'floor.txt'), report.join('\n') + '\n');
   }
   const liteIf = c => `execute if score #charN tmp matches ${c.n}`;
+  // round Z (lane ZV): the stand-in rig's yaw (its position is the avatar's: it rides it, build_player_rig.mjs RIDE_Y)
+  const liteFace = 'rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 as @e[type=minecraft:item_display,tag=rlk_pl] run rotate @s ~ 0';
   const HIDE = ['effect give @e[tag=rlk_av,limit=1] minecraft:invisibility infinite 0 true', 'item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand with minecraft:air', 'item replace entity @e[tag=rlk_av,limit=1] weapon.offhand with minecraft:air'];
   fn('lite/hide', ['# The mannequin is hidden while its stand-in rig plays (as char/motion/hide_avatar does for the rig characters).', ...HIDE].join('\n'));
   LITE_CLIPS.forEach(([name, short], ci) => fn(`lite/start_${short}`, [
@@ -298,7 +300,8 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
     'kill @e[tag=rlk_pl_basis]', 'execute at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_pet","rlk_pl_basis"]}',
     'execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_av,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl_basis,limit=1] ~ ~ ~ ~ ~',
     'execute if entity @e[tag=rlk_bt_atk,limit=1] as @e[tag=rlk_pl_basis,limit=1] at @s facing entity @e[tag=rlk_bt_atk,limit=1] feet rotated ~ 0 run tp @s ~ ~ ~ ~ ~',
-    'execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl] ~ ~ ~ ~ 0',
+    '# round Z (lane ZV): the stand-in rig rides the avatar as the rig characters\' displays do (char/motion/ride/on); only its yaw is set',
+    `execute ${liteFace}`, `function ${M}/ride/on`, `schedule function ${M}/ride/late 1t`,
     `function ${M}/lite/hide`].join('\n')));
   fn('lite/tick', ['# @s = player, once per game tick while the stand-in rig plays (player/def/beat/post, after the avatar moved).',
     `execute unless entity @e[tag=rlk_av,limit=1] run return run function ${M}/lite/stop`,
@@ -308,7 +311,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
     'scoreboard players add @s plTick 1',
     `execute if score @s plTick > @s plLen run return run function ${M}/lite/stop`,
     `function ${M}/lite/hide`,
-    'execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl] ~ ~ ~ ~ 0',
+    `execute ${liteFace}`, `schedule function ${M}/ride/late 1t`,
     `execute if score @s plClip matches 1 run return run function ${M}/lite/p/pose`,
     `function ${M}/lite/d/pose`].join('\n'));
   fn('lite/stop', ['# @s = player. The stand-in rig goes, the mannequin shows again with its weapon (as char/motion/stop).',
@@ -325,7 +328,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, chara
     '# facing it); the clip\'s yaw is locked on its basis marker.',
     'execute unless entity @e[tag=rlk_bt_atk,limit=1] run return 0',
     'execute as @e[tag=rlk_pm_basis,limit=1] at @s facing entity @e[tag=rlk_bt_atk,limit=1] feet rotated ~ 0 run tp @s ~ ~ ~ ~ ~',
-    'execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_pm_basis,limit=1] rotated ~ 0 run tp @e[tag=rlk_pm] ~ ~ ~ ~ 0'].join('\n'));
+    `execute ${rigFace('@e[tag=rlk_pm_basis,limit=1]')}`].join('\n'));
   fn('beat/parry', ['# @s = player, on the contact tick of a perfect parry (player/def/beat/start_p): the deflect -> lunge freeze -> ready guard motion',
     '# (clip pparry; ref_pd.md 4) and the weapon\'s yellow-white glow. Rig characters play their clip, mannequin characters the stand-in rig.',
     '# A rig character that has already started another action since the F (an attack clip, a skill) keeps it: only the guard clip',
