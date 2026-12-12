@@ -36,6 +36,8 @@ export function rigTick(kind,text,{count,move=true}){
   const anchor=`@e[type=minecraft:marker,tag=rlk_${kind}_anchor,tag=rlk_${kind}_this,distance=..0.01,limit=1]`;
   text=once(text,pos,`execute store result score #${kind}X tmp run data get entity ${anchor} Pos[0] 1000\nexecute store result score #${kind}Z tmp run data get entity ${anchor} Pos[2] 1000\nexecute unless entity @s[distance=..0.000001] run function rlk:cm/${kind}/rig/pos_far`,'Pos lines');
  }
+ // `distance=` is measured from the function's place: a tick that works from a second place could not be bounded like this
+ if(move&&text.split('\n').some(l=>!l.startsWith('#')&&/( at @s | at @e\[| positioned | summon ).*@e\[tag=rlk_\w+_this/.test(l)))throw new Error('cm_rig_near: '+kind+'/rig/tick works from a second place');
  return move?bound(kind,text):text;
 }
 export function rigFns(kind,{count,move=true}){

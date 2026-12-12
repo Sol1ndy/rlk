@@ -203,6 +203,7 @@ scoreboard objectives remove cmPz
 scoreboard objectives remove cmS
 scoreboard objectives remove cmSh
 scoreboard objectives remove cmShM
+scoreboard objectives remove cmShW
 scoreboard objectives remove cmT
 scoreboard objectives remove cmV
 scoreboard objectives remove cmVx
