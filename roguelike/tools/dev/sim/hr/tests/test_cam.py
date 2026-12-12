@@ -905,7 +905,8 @@ def cost():
     ck('C1 rlk:tick pays two commands in a tick without a lock', len(CS.tick_cam_lines(DP)) == 2 and set(free) == {2}, str(set(free)))
     # (round V: the tick advancement armed, the movement-key check, mboss/cam/post in the player's own tick)
     # (round Y: + mboss/cam/veil, 6 commands a held tick with nothing to hide; veil_in 5 at the first, unveil 8 at the release)
-    ck('C2 a held tick costs at most 30 commands (post and the veil included)', max(heldc) <= 30, str(max(heldc)))
+    # (round Z: + one veil line for the kit icons that ride the avatar, rlk_krd)
+    ck('C2 a held tick costs at most 31 commands (post and the veil included)', max(heldc) <= 31, str(max(heldc)))
     actor_stop = (F / 'char/cine/stop.mcfunction').exists()        # lane H3's actor: the release ends it (its own commands)
     ck(f'C2 the first held tick at most 70, the release tick at most {70 if actor_stop else 50}'
        f'{" (with char/cine/stop, the actor\'s own end)" if actor_stop else ""}', first <= 70 and rel <= (70 if actor_stop else 50), f'{first} {rel}')

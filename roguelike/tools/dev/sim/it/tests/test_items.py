@@ -341,10 +341,18 @@ def first_diff(tr1, tr2):
     return None
 
 
+# The other lanes of round Z (the merged tree against the tree before the round): their bookkeeping objectives and scratch
+# registers are not part of an item's effect - ZE (the player's health / hunger read on change, the mob bars written on
+# change), ZR (zone slices, wave batches), ZM (the shield bar's last width, cm/clean's idle counter), ZC (the mark upkeep).
+ROUND_OBJ = ('hpDmg', 'hpDth', 'hpOk', 'hbW', 'hbH', 'hbM', 'foodC', 'zs', 'cmShW')
+ROUND_SCRATCH = (('#cmClT', 'tmp'), ('#zbOn', 'room'), ('#mobLeft', 'room'), ('#arMkOff', 'tmp'), ('#zs', 'room'), ('#zn', 'room'))
+
+
 def unround(st, ign=()):
     """A state without what this round added on purpose: the wake counter #itAw, the scratch register of the gourd's
     wake line (#gourdW, items/proc/gourd_tick) and the common entity tag rlk_ie."""
-    sc = {k: v for k, v in st['sc'].items() if k not in (('#itAw', 'itv'), ('#gourdW', 'itv')) and k not in ign}
+    sc = {k: v for k, v in st['sc'].items() if k not in (('#itAw', 'itv'), ('#gourdW', 'itv')) and k not in ign
+          and k[1] not in ROUND_OBJ and k not in ROUND_SCRATCH}
     ents = sorted(((e[0], tuple(t for t in e[1] if t != 'rlk_ie'), e[2], e[3]) for e in st['ents']), key=repr)
     return {'sc': sc, 'ents': ents, 'st': st['st']}
 
