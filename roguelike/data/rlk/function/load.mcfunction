@@ -710,7 +710,7 @@ scoreboard players set #nfVeilDur tmp 160
 # 달 반응: 달 감전 1초 피해 · 달 결정의 월광 결정 한 발 · 달 개화(이름 표시용) — 반응 기준(공격력 × #reactBase%) 의 %
 scoreboard players set #lnEC tmp 180
 scoreboard players set #lnCR tmp 120
-# 로노바 명계의 반동(부활 충격파): 피해 계수는 char/ronova/rev_wave(250%) · 반경 6칸 · 잠식 +20% · 밀어내는 세기(칸/틱 × 1000)
+# 로노바 명계의 반동(부활 충격파): 피해 계수는 char/ronova/rev_wave(250%) · 반경 6칸 · 잠식 +10% · 밀어내는 세기(칸/틱 × 1000)
 scoreboard players set #rnRevKb tmp 1300
 # 로노바 불사의 저주: 쓰러져 있는 시간(틱) · 되살아난 체력(최대 체력의 %)
 scoreboard players set #rnDieT tmp 60

@@ -728,7 +728,8 @@ CAM_SIDEBAR = 'stacks'                                                 # the pac
 # (CAM_VEIL_TAGS: 아를레키노's marks, the element gauge, ice) get view_range 0 until the hand-back.
 CAM_GHOST_SCALE = 0.0625                                               # the smallest value of the scale attribute
 CAM_VEIL_TAG = 'rlk_mb_veil'                                           # a display the hold took out of view
-CAM_VEIL_TAGS = ('rlk_shfx', 'rlk_armk', 'rlk_hb_er', 'rlk_frz_ice')   # displays hidden for the length of a hold
+# round Z: rlk_krd = the kit icons that ride the avatar (나비아's shards, 로노바's echoes: char/krd/**)
+CAM_VEIL_TAGS = ('rlk_shfx', 'rlk_armk', 'rlk_hb_er', 'rlk_frz_ice', 'rlk_krd')   # displays hidden for the length of a hold
 CAM_VEIL_REBUILT = ('rlk_shfx',)                                       # ... of them, those their owner makes anew (killed at the hand-back)
 CAM_FX_TAG, CAM_FX_GHOST = 'rlk_cb_fx', 'rlk_cb_ghost'                 # the combat effect entities (player/def/fx/**), the dodge's ghost
 CAM_GHOSTS = ('@e[type=minecraft:husk,tag=rlk_mb_body]', '@e[type=minecraft:mannequin,tag=rlk_av]')   # the living entities of a hold
