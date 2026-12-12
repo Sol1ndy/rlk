@@ -36,6 +36,8 @@ run tools/build_mboss_tachy.py
 if [ $MOBS = 1 ]; then run tools/build_ch2_mobs.py; run tools/build_ch3_mobs.py; fi
 # balance gauge (combat overhaul lane B): rlk:bal/** (datapack only here; the font with --resourcepack, README 0-4)
 run tools/build_balance.py
+# zone build functions (round Z lane ZR): room/data and room/lz/* rewritten in place (flat, each block once, sliced); idempotent
+run tools/flatten_zones.py
 run tools/check_mboss_pack.py
 tail -1 "$LOG"; rm -f "$LOG"
 echo "== done (failures: $fail)"; exit $fail

@@ -164,10 +164,10 @@
   core → arena → cboss_rooms → proto → cproto → spproto → guardian → butterfly → fieldgen → az_fx(`--skip-rp`) → azhdaha →
   ap_fx(`--skip-rp`) → apep → rift → tk_fx(`--skip-rp`) → tachy → kn_fx(`--skip-rp`) → arlecchino → hr_fx(`--skip-rp`) → scarlet →
   `build_balance.py`(균형치 `bal/**`, 전투 개편 B) → `check_mboss_pack.py`(끝줄 `… 0 problem(s).`). `--mobs` 는 `build_ch2_mobs.py` ·
-  `build_ch3_mobs.py` 도 돌린다. 실패한 생성기의 로그만 보여 준다.
+  `build_ch3_mobs.py` 도 돌린다. 끝에서 `flatten_zones.py`(구역 건설 함수 `room/lz/*` 를 조각으로 나눔, 다시 돌려도 같음, 약 10초)도 돌린다. 실패한 생성기의 로그만 보여 준다.
   `regen_all.sh` 가 돌리지 않는 데이터팩 생성기: `python3 tools/build_skirk_metsu_fx.py`(스커크 극악기·멸 해방 검격 효과;
   `char/motion/skirk_fx/burst_metsu/t028`~ 과 `burst_metsu.mcfunction` 만 씀, RP 필요 없음, 다른 생성기와 순서 무관; 이 파일을 고쳤을
-  때만 돌림), `python3 tools/flatten_zones.py [--check]`(배치를 바꿨을 때),
+  때만 돌림),
   `python3 tools/build_player_audio.py`(아바타 소리: `char/motion/audio/<캐릭터>/*` 와 `tools/player_motion/compiled_audio.json` 만 씀,
   RP 필요 없음; `tools/player_motion/audio_*.py` · `navia_audio/` · 클립 JSON · 손으로 쓴 `events/` 를 고쳤을 때),
   `python3 tools/build_combat_fx.py [--resourcepack $RP]`(전투 개편 C: 데이터팩 `player/def/fx/g/**` 만 쓰고 그 폴더를 먼저 비움; RP 단계는
@@ -462,6 +462,7 @@ RP 해시(두 번 같아야 함; 빈 입력 해시 da39a3ee… 가 나오면 명
   loadcheck 와 같은 잠금을 쓴다 → 짧게 쓰고 `srv.sh stop`), `bot.py`(26.3 프로토콜 777 을 직접 말하는 머리 없는 플레이어: 걷기 ·
   시점 · 좌우클릭 · 명령, `mark` 마다 서버가 보내는 틱 시간(F3 TPS 그래프의 자료)의 평균 · P50 · P95 · 50 ms 넘은 틱 수),
   `trace.py`(`debug function rlk:tick` 추적을 함수 · 명령 종류별로), `jf.sh` + `agg.py`(JFR 표본을 서버 스레드의 단계별로),
+  `mkzrun.py`(→ `s_zrun.txt`: 문 · 구역 입장 · 웨이브 · 맵 이동 · 런 끝을 고정 배치로 도는 대본, 끝나면 `mkzrun.py --clean`), `mkzbench.py`(→ `s_zbench.txt`),
   `mkbench.py`(명령 종류별 단가 µs). 결과와 원인 순위는 `tools/dev/plan/combat/z_prof.md`. 서버 없이 세는 것은
   `tools/dev/sim/ze/`(틱 경로 모의기: `zprofile.py` 장면별 명령 · NBT · 선택자 수, `ztrace.py` 두 트리의 매 틱 상태 비교 = "같은 결과"의
   증명). 기계가 다른 일로 바쁘면 ms 는 두 배까지 흔들린다: 같은 세션 안의 비율과 명령 수로 본다.
@@ -1747,6 +1748,10 @@ id 를 외워야 하는 시험 · 지급 명령은 그 인자 자리에 `"help"`
   - 구역 기록의 `by` 는 항상 0, `cy` 는 201, 문 data 는 `h:0 y0:201 y1:205 l0:206 l1:207 my:201 tm:210`(기록 형식만 남김).
 - 플레이어 · 아바타는 `step_height` 0.6(1칸 단차는 점프), 닷지는 한 동작에 1칸 단차 한 번만 넘는다. 2칸 이상은 절벽. 문까지는 어느 구역에서도 평지로 걸어갈 수 있어(위) 지나가는 데 닷지가 필요한 곳은 없다(round W: 3칸 대쉬가 없어져도 막히는 길이 없음).
 - 구역 건설 = 미리 만든 함수 `room/lz/<배치><번호>_<구역>_<테마>` 하나(칸 → 무늬 → 지형 → 낙사 구간 → 프롭). 몹은 그 자리의 땅 위에 나온다(`room/mob_up`).
+  - **조각으로 나눠 짓는다(round Z)**: `tools/flatten_zones.py` 가 건설 함수를 조각으로 나눈다 — 줄마다 `execute if score #zs room matches <k>` 가 붙고 파일 끝이 `return <조각 수>`(한 조각 = 블록 약 1 200개, 물 · 떨어지는 블록이 받침을 기다리는 자리에서는 자르지 않음). 첫 구간의 fill 은 뒤에서 덮이지 않는 부분만 남겨 같은 블록을 두 번 쓰지 않는다. 마지막 조각 = 벽 위로 보이는 높은 나무(y 211 이상)와 거기 닿은 프롭. 손으로 고치지 말 것; 결과가 같은 블록을 남기는지는 `tools/dev/sim/zr/lz_equal.py <옛 트리> <새 트리>`.
+  - **문 뒤 구역은 미리 짓는다**: 전투 밖에서 닫힌 문 9칸 안에 들어서면(`room/door_near` → `door_pre` → `zone_pre`, 문마다 한 번 `rlk_dpb`) 건너편 구역을 한 틱에 한 조각씩 짓는다(`room/zb_tick` → `zb_step` → `zb_slice`, 구역 표식의 `zs` = 지은 조각 수, 짓는 중 `rlk_zpb`, 마지막 조각만 남으면 `rlk_zbd`). 문은 예전처럼 2.6칸에서 열리고(`room/door_reveal` → `zone_build` → `zb_rest` 가 남은 조각 = 높은 나무를 그 틱에 지음), 조각이 남아 있으면 끝날 때까지 기다린다(닷지로 곧장 닿으면 최대 약 0.6초). 보스 구역(`room/cboss/**` · `raiden/build`)과 첫 구역은 예전처럼 한 틱에 짓는다. `zst` · `rift/roll` · `door_step` · 효과음(f8 / f9)의 순서는 그대로.
+  - **지난 맵은 한 틱에 한 칸씩 지운다**: `room/zone_erase` 가 칸을 목록(`rlk:room eq`)에 올리고 `room/eq_tick`(예약, 런이 끝난 뒤에도 돈다)이 한 틱에 한 칸. 새 구역을 짓기 직전에는 `room/zone_clean` 이 그 구역 둘레 20칸에 걸친 칸을 먼저 지운다. `room/clear` 는 미리 짓다 만 구역도 지우고, `room/wipe` 는 목록을 비운다.
+  - **적 소환은 몇 틱에 나눈다**: `room/mob_wave` 가 수를 정해 `#mobLeft room` 에 두고 `room/mob_batch` 가 그 틱부터 한 틱에 2마리(2 · 3챕터는 한 무리)씩(`room/combat_tick` → `combat_more`). 소환 효과음은 첫 틱에 한 번. 남은 소환이 있는 동안은 전투 종료 검사를 하지 않는다.
 - 테마: 1챕터 = 평원(몬드 · 리월, `#th` 3), 2챕터 = 이나즈마(벚꽃 · 도리이 · 작은 신사 · 궁전 담장 · 벽에 등을 댄 목조 집과 가게 · 단 가장자리 나무 난간, `#th` 4), 그 뒤 홀수 = 폐광산(1), 짝수 = 숲(2). 3챕터 = 수메르(`#th` 5): 구역마다 우림(정글 거목 · 큰 버섯 · 버섯 등 · 쓰러진 통나무 · 진흙 벽돌 유적) 또는 사막(야자수 · 천막 · 데쉬레트 유적 문 · 오벨리스크 · 화석 · 항아리, 마른 풀) — 구역 data `sd`(1 = 사막). 사막 구역 바닥은 `u2`(붉은 모래) → `v2`(모래)로 바뀐다(`room/wave_fill2`). 4챕터 = 폰타인(`#th` 7): 칸마다 강(벽에서 벽까지 흐르는 폭 2~3칸 물길 + 판자 다리) · 호숫가(벽에 붙은 물 + 모래 기슭) · 연못(`gen_water`). 물은 깊이 1칸(바닥 = 점토)이라 빠져도 걸어 나올 수 있고, 걸음 검사에서는 못 지나가는 칸으로 본다. 하얀 석회암 · 석영 유적 기둥 · 분수 · 구리 파이프 아치 · 구리 전구 가로등 · 벤치, 푸른 · 흰 꽃. 낙사 구간 바닥은 물. 5챕터 테마는 추가 예정.
 - 2챕터(`#th` 4)의 집 · 가게(`room/prop/i_house_*` · `i_shop*`) 안에는 몹이 나오지 않는다: `room/mob_up` 이 `#th` 4 일 때 발밑이 가문비나무 판자인 자리를 거른다(이 테마에서 가문비나무 판자는 집 · 가게의 실내 바닥에만 쓰임. 벽 · 문 칸은 원래 막혀서 안 나옴). 처마 밑 · 도리이 · 신사(`i_hall`) · 나무 밑은 그대로 나오고, 판자 바닥 · 다리를 쓰는 다른 테마는 바뀌지 않는다. 2챕터 프롭에 가문비나무 판자를 새로 쓰거나 집 안에 가구를 놓으면 이 검사도 같이 볼 것.
 - 벽 맨 위 한 겹은 모든 테마에서 어두운 블록(`WALL_CAP` = 윤나는 심층암). 문 위치는 그 벽 맨 위(y 210)에 흰 블록으로 표시(지도의 흰 점). (남은 적 위치 표시는 없앰)
