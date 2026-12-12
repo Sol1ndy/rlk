@@ -4,6 +4,7 @@
   python3 zc.py prof  <roguelike> [--chars a,b] [--json out.json]     commands a tick per kit function, per character and phase
   python3 zc.py trace <roguelike A> <roguelike B> [--chars a,b] [--skip obj,holder:obj]
                                                                        the same script on two trees, state compared every tick
+  (prof and trace take --force: shards / echoes / dew are set by hand so that every icon is in the world, see FORCE)
   python3 zc.py icons <roguelike A> <roguelike B>                      the riding icons' translations against the old tp offsets
 
 One script per character (deterministic): lobby idle 80 ticks, lobby walk 120 ticks (W + sprint, the camera turns), then a run:
@@ -42,8 +43,22 @@ def bctx(s):
     return Ctx(s.player, tuple(b.pos), tuple(b.rot))
 
 
-def fight_script(period=7):
+FORCE = {'lobby': {'navia': {'nvS': 5}, 'ronova': {'rnE1': 5, 'rnE2': 9}, 'nefer': {'nfDew': 2}},
+         'fight': {'ronova': {'rnE1': 3, 'rnE3': 7}, 'nefer': {'nfDew': 3}}}
+FORCED = [False]      # --force: the stacks that put the icons in the world are set by hand (the same on both trees of a trace):
+#                       shards / echoes / dew before the lobby walk, echoes / dew again at tick 40 of the fight
+
+
+def force(s, cid, where):
+    if FORCED[0]:
+        for obj, v in FORCE[where].get(cid, {}).items():
+            s.setsc(('e', s.player.id), obj, v)
+
+
+def fight_script(cid=None, period=7):
     def before(s, k):
+        if k == 40 and cid:
+            force(s, cid, 'fight')
         ms = mobs(s)
         b = body(s)
         P = ('e', s.player.id)
@@ -77,6 +92,7 @@ def scenario(dp, cid, on_phase):
         s.tick()
     s.errors.clear()
     on_phase('lobby idle', s, 80, None)
+    force(s, cid, 'lobby')
     on_phase('lobby walk', s, 120, walker(sprint=True, period=40))
     s.storage.setdefault('rlk:config', {})['start_char'] = cid      # a run starts with the start character
     start_run(s)
@@ -94,7 +110,7 @@ def scenario(dp, cid, on_phase):
         s.tick()
     zp.set_mobs(s, 4, hp=300000)
     on_phase('room, mobs, no input', s, 60, None)
-    on_phase('fight', s, 520, fight_script())
+    on_phase('fight', s, 520, fight_script(cid))
     return s
 
 
@@ -159,6 +175,13 @@ SCRATCH = {('#krdSc', 'tmp'), ('#krdOn', 'tmp'), ('#catRd', 'tmp'), ('#catY', 't
 TEXT_FIX = (('생명의 계약의 4% + 공격력의 10%', '해소한 생명의 계약의 30% + 공격력의 40%'),)
 
 
+def _attrs(e):
+    # the simulator notes an attribute as soon as it is read (base null, no modifier): `attribute <avatar> scale get` of
+    # char/krd/late is a read, not a change
+    return json.dumps({k: v for k, v in e.attrs.items() if not (isinstance(v, dict) and v.get('base') is None and not v.get('mods'))},
+                      sort_keys=True)
+
+
 def _fix(x):
     for a, b in TEXT_FIX:
         x = x.replace(a, b)
@@ -207,7 +230,7 @@ def digest(s, objs, pairs, full=False, prev_av=None):
                 nbt['transformation'] = {k: v for k, v in nbt['transformation'].items() if k != 'translation'}
             veh = None
         ents.append((e.etype, tuple(sorted(tags)), pos, rot, tuple(round(x, 5) for x in e.motion), _fix(zsim.snbt_dump(nbt)),
-                     getattr(e, 'team', None), veh, json.dumps(e.attrs, sort_keys=True), json.dumps(e.effects, sort_keys=True),
+                     getattr(e, 'team', None), veh, _attrs(e), json.dumps(e.effects, sort_keys=True),
                      _fix(zsim.snbt_dump(e.data.get('inv', {}))) if e.etype == 'player' else ''))
     sc = []
     for (h, o), v in s.scores.items():
@@ -349,6 +372,9 @@ def main():
         elif a[i] == '--json':
             out = a[i + 1]
             i += 2
+        elif a[i] == '--force':
+            FORCED[0] = True
+            i += 1
         elif a[i] == '--skip':
             skip = [x for x in a[i + 1].split(',') if x]
             i += 2
