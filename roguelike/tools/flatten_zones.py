@@ -32,13 +32,20 @@ Round Z (lane ZR), the second step, on every F:room/lz/* file (it also is a no-o
             two or three times - a 20 x 10 x 20 box of wall block, then the same box of air, the whole wall-top layer and then
             its inside as air again: on average 21 000 block changes to leave 3 600 blocks. Every fill of that section is
             cut down to the part no later fill of the section overwrites (box minus boxes, exact), so each position is
-            written once and the section leaves exactly the same blocks whatever was there before (`--verify` replays both).
+            written once and the section leaves exactly the same blocks whatever was there before
+            (tools/dev/sim/zr/lz_equal.py replays both).
   sliced    every command gets a guard `execute if score #zs room matches <k> ...` and the file ends with `return <n>`:
             one call builds slice k only and answers the slice count. Slices are runs of lines in the old order, cut by
             a budget of block changes (SLICE_BUDGET, counted by replaying the build on an erased area), never where a
             fluid or a falling block placed so far still waits for a later line to hold it (`slice_cuts`). The game
             builds one slice a tick ahead of the door (room/zb_slice, room/zb_tick; room/zone_build finishes the rest
             at once), so no single tick carries a whole zone.
+  door      the last slice is not built ahead: it is built in the tick the door opens (room/zb_step stops before it,
+            room/zone_build -> room/zb_rest runs it). It holds every prop with a block above the 10-block walls
+            (y >= WALL_TOP: a tree top would show over the wall of the room before while the door is still closed)
+            and every later prop that touches a block one of them touches or the block below it (`door_slice`); those
+            lines are moved to the end of the file in their old order. A file without such a prop has an empty last
+            slice.
 """
 import json
 import re
