@@ -11,7 +11,9 @@ script lines (one per 50 ms tick unless noted):   # comment
   attack <ticks> <every> left-click (attack) the nearest interaction entity the bot has seen, every <every> ticks
   use <ticks> <every>    right-click (use item) every <every> ticks
   swapf                  the F key (swap item with offhand)
-  mark <label>           prints 'MARK <label> <unix time>' (the driver reads it)
+  mark <label>           starts a section: prints 'MARK <label> <unix time>' and the finished section's 'STAT' line — the server's
+                         own per-tick time (the F3 TPS chart's data, dedicated_server_tick_time) — n avg p50 p95 max, ticks over 50 ms
+  cmd <chat command>     as the op player;  con <console command>;  sh <shell command>
   quit
 Counts every clientbound packet by id per 'mark' section into the stats json.
 """
@@ -74,11 +76,15 @@ def main():
     state = 'login'; stats = {}; sec = 'pre'; cnt = {}; nbytes = 0
     inter = {}; myid = None; types = {}
     yaw = 0.0; pitch = 0.0; flags = 0; lastflags = None; pos = [0.0, 0.0, 0.0]
-    pc = 0; busy = None; t_next = None; tick = 0; seq = 0
+    pc = 0; busy = None; t_next = None; tick = 0; seq = 0; ms = []
     INTERACTION_TYPE = None
     def flush_sec():
-        nonlocal cnt, nbytes
-        stats[sec] = {'packets': cnt, 'bytes': nbytes, 'ticks': tick}; cnt = {}; nbytes = 0
+        nonlocal cnt, nbytes, ms
+        stats[sec] = {'packets': cnt, 'bytes': nbytes, 'ticks': tick, 'ms': ms}
+        if ms:
+            a = sorted(ms); n = len(a)
+            print('STAT %-14s n=%d avg %.1f p50 %.1f p95 %.1f max %.1f | over50 %d | top %s' % (sec, n, sum(a) / n, a[n // 2], a[int(n * .95)], a[-1], sum(1 for v in a if v > 50), ' '.join('%.0f' % v for v in a[-4:][::-1])), flush=True)
+        cnt = {}; nbytes = 0; ms = []
     while True:
         to = 0.5 if t_next is None else max(0.0, t_next - time.time())
         for pid, d in c.pump(to):
@@ -107,7 +113,10 @@ def main():
                     c.send(0, vi(tid) + struct.pack('>dddff', x, y, z, yr, xr))
                 elif pid == 11: c.send(11, struct.pack('>f', 20.0))
                 elif pid == 50:
-                    myid = struct.unpack('>i', d[:4])[0]; c.send(44); t_next = time.time()
+                    myid = struct.unpack('>i', d[:4])[0]; c.send(44); t_next = time.time(); c.send(23, vi(1) + vi(0))
+                elif pid == 30:
+                    n, q = rvi(d, 0); v = struct.unpack('>%dq' % n, d[q:q + 8 * n])
+                    if d[q + 8 * n] == 0 and n >= 2: ms.append(v[1] / 1e6)
                 elif pid == 32: print('DISCONNECT play', d[:300]); flush_sec(); json.dump(stats, open(statf, 'w')) if statf else None; return
                 elif pid == 1:
                     eid, p = rvi(d, 0); p += 16; ty, p = rvi(d, p); x, y, z = struct.unpack('>ddd', d[p:p + 24])
@@ -120,6 +129,7 @@ def main():
         if state != 'play' or t_next is None or time.time() < t_next: continue
         # one client tick
         t_next += 0.05; tick += 1
+        if tick % 100 == 0: c.send(23, vi(1) + vi(0))
         if busy is None:
             if pc >= len(script): busy = ['wait', 10 ** 9]
             else:
