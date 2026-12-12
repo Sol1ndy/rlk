@@ -156,6 +156,49 @@ generators (0-4).
 3. Efficiency of the hooks (`items/hook/**`, `items/proc/**`, `equip_scan`, `stat_light`): what runs every tick for an item the
    player does not hold, inventory scans, NBT reads.
 
+## 2b. Lane of the second wave: ZR — rooms: the door, the wave, the run end  (branch `wip/z-rooms`)
+
+The user, about the second video: 「전투 상황과 문에 다가갈 때 문이 열리면서 버벅임이 있다」. Read `z_prof.md` first (what the real server
+says) and `tools/dev/prof/README.md` (the tools; `bot.py` prints the server's own per-tick time per `mark` section — `STAT` lines).
+The player's body and camera are moved by the server every tick (the avatar's Motion, `view/**`), so one long server tick is seen
+as a jolt of the whole picture, not only as a late mob.
+
+Owns: `data/rlk/function/room/**` (the door, zones, waves, objects, fall, the room tick) and `tools/flatten_zones.py`, plus
+`run/**` from here on (ZE hands it over; tell me if ZE has open edits there). Not `room/cboss/**`, `room/raiden/**`,
+`room/rift/**` (their generators) unless the fix needs one line there — ask first. `cm/**` spawn functions are read-only for you.
+
+1. **The door.** `room/tick` line 11: when the body comes within 2.6 blocks of a closed door, `room/door_reveal` runs
+   `room/zone_build` for the zone behind it in that same tick: `room/lz/<fn>_<theme>` — up to 412 commands, 286 `fill`s (a
+   20 × 10 × 20 box of stone, then the same box of air, a ceiling layer of 361 `light[level=15]` blocks, patterns, terrain,
+   props) — about ten thousand block changes and their light, then the door steps. Measured on the real server here (busy
+   machine, read as a ratio): the build tick is 200–380 ms against 45–90 ms around it; in the user's video the door ticks are
+   60–115 ms against 14. Make the build cost no single long tick:
+   - Preferred: slice the build over consecutive ticks (measure what a slice may hold — blocks changed, not lines; the light
+     layer may deserve its own slice), open the door when the last slice is done, and start earlier so the door is open at about
+     the moment it opens today (the body walks about 0.2–0.3 blocks a tick, sprints faster: derive the reach from the slice
+     count and the real speeds in `view/move`, and say what you chose). 2 160 build functions exist; do not multiply the file
+     count by the slice count — find a form that slices in place (for example a phase score and per-line or per-block guards
+     written by `flatten_zones.py`, or per-slice sub-functions only if the count stays reasonable). The functions are
+     `flatten_zones.py`'s output: change the tool, run it, never edit them by hand.
+   - What must not change: what the player can see before the door opens (the zone behind a closed black door stays unseen —
+     check the camera of the F5 view against the 10-block walls before building anything earlier than today), the order of
+     `zst`, `door_step`, `rift/roll`, the minimap, the sounds f8 / f9 at the opening, boss rooms (`cboss/build`, `raiden/build`),
+     and the erase on map change (a half-built zone must be erased cleanly if the run ends or the map changes mid-build).
+   - Entering a zone whose build is still running (a dash through the door frame, a teleport) must be impossible or harmless.
+2. **The wave.** In the video the tick is over the line for ten ticks in a row when a wave appears (「적 출현」, 21.1–21.9 s).
+   Find what the spawn tick and the ticks after it do (`room/combat_start`, `mob_wave`, `mob_loop`, `mob_summon`, `mob_init*`,
+   the `cm/*/spawn` and rig set-up, the title, sounds, bars) and stagger what can be staggered without changing what the player
+   sees (mobs appearing over 3–5 ticks instead of one is fine if the telegraph and the first attack times do not move).
+3. **Room change and run end** (63.7 s, 180.6–181.4 s in the video): `room/gen*`, `erase_cells`, `run/fail`, `run/end`,
+   `room/wipe` — the same treatment: no tick does a whole map's worth of fills.
+4. Measure before and after on the real server, per case, with `bot.py` (`STAT` max and the ticks over 50 ms): a door, a wave of
+   6, a map change, a run end. A run needs the node map after `run/start`: script it (read `view/map_tick`, `room/node/**`,
+   how a node is picked) and add the bot lines to `tools/dev/prof/` so the next person can drive a run; if that costs more than
+   an hour, call `room/zone_build` and the wave functions directly on a prepared world instead and say so.
+5. Effects in these paths that are wrong against README 10 (rooms) — fix under the common rules; list what you leave.
+
+Report: `zr_progress.md` (what was slow and why, the fix, before / after numbers, what to look at in game, what you left).
+
 ## 3. Later waves (not started yet)
 Character kits (`char/**` outside `char/motion`), custom mobs and rooms (`cm/**`, `room/**`), bosses (`mboss/**`, `boss/**`), and
 whatever the user's next videos show.
