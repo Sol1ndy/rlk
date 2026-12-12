@@ -28,6 +28,11 @@ SHOW = ('cmds', 'scans', 'visits', 'near', 'nbt_r', 'nbt_w', 'nbt_wc', 'pnbt_r',
         'blocks', 'particle', 'sound', 'text', 'tp', 'if_items', 'pkt')
 RES = collections.OrderedDict()
 ERR = {}
+SCALE = 1.0             # ztrace.py shortens the long spans
+
+
+def T(n):
+    return max(1, int(n * SCALE))
 
 
 def record(name, s, m, note=''):
@@ -63,8 +68,8 @@ def lobby(dp, char, tag):
     for _ in range(40):
         s.tick()
     s.errors.clear()
-    record(f'lobby idle ({tag})', s, Meter(s).run(200))
-    record(f'lobby walk ({tag})', s, Meter(s).run(280, walker(sprint=True, period=40)), 'W + sprint, the camera turns 3 deg a tick for 30 of every 70 ticks')
+    record(f'lobby idle ({tag})', s, Meter(s).run(T(200)))
+    record(f'lobby walk ({tag})', s, Meter(s).run(T(280), walker(sprint=True, period=40)), 'W + sprint, the camera turns 3 deg a tick for 30 of every 70 ticks')
     return s
 
 
@@ -121,8 +126,8 @@ def run_scen(dp):
     s = new_world(dp)
     start_run(s)
     s.errors.clear()
-    record('room, no fight (standing)', s, Meter(s).run(200))
-    record('room, no fight (walking)', s, Meter(s).run(140, circler()), 'W + sprint in a 2.7-block circle inside the first zone')
+    record('room, no fight (standing)', s, Meter(s).run(T(200)))
+    record('room, no fight (walking)', s, Meter(s).run(T(140), circler()), 'W + sprint in a 2.7-block circle inside the first zone')
     d = doors(s, 1)[0]
     b = body(s)
     dx, dz = d.pos[0] - b.pos[0], d.pos[2] - b.pos[2]
@@ -144,7 +149,7 @@ def run_scen(dp):
         for _ in range(10):
             s.tick()
         s.errors.clear()
-        record(f'room fight {got} mobs', s, Meter(s).run(200, fighter()), 'mobs with 1 000 000 HP so the count stays; a click every 9 ticks')
+        record(f'room fight {got} mobs', s, Meter(s).run(T(200), fighter()), 'mobs with 1 000 000 HP so the count stays; a click every 9 ticks')
     # kills: the same 15 with their own HP back, then the player clicks until the room is clear
     for e in mobs(s):
         s.setsc(('e', e.id), 'mhpM', 30)
@@ -157,6 +162,33 @@ def run_scen(dp):
         k += 1
     m.run(30)
     record('kills until the room is clear (15 mobs at 1 HP) + 30 ticks', s, m, 'gold, heal orbs, xp, the clear tick')
+    return s
+
+
+def elem_scen(dp):
+    """A room fight with 8 lasting mobs while the basic attack is infused with each element in turn (attach, reactions,
+    timers, the icons over the mobs), then physical; a click every 5 ticks."""
+    s = new_world(dp)
+    start_run(s)
+    d = doors(s, 1)[0]
+    b = body(s)
+    dx, dz = d.pos[0] - b.pos[0], d.pos[2] - b.pos[2]
+    L = math.hypot(dx, dz)
+    move_body(s, (d.pos[0] - dx / L * 2.0, 201.0, d.pos[2] - dz / L * 2.0))
+    for _ in range(5):
+        s.tick()
+    z2 = zone_of(s, 2)
+    move_body(s, (z2.pos[0], z2.pos[1], z2.pos[2]))
+    for _ in range(26):
+        s.tick()
+    set_mobs(s, 8, hp=200000)
+    s.errors.clear()
+    m = Meter(s)
+    for el in ('fire', 'water', 'thunder', 'ice', 'grass', 'fire', 'wind', 'water', 'rock', 'thunder', 'grass', 'water', 'ice',
+               'rock', 'physical'):
+        s.call('rlk:element/infuse', pctx(s), {'id': el})
+        m.run(T(40), fighter(5))
+    record('room fight 8 mobs, every element in turn', s, m, 'element/infuse changes every 40 ticks; a click every 5 ticks')
     return s
 
 
@@ -174,7 +206,7 @@ def boss_scen(dp, name, cmd, macro, mods, wait=120):
     for _ in range(wait):
         s.tick()
     s.errors.clear()
-    m = Meter(s).run(300, fighter())
+    m = Meter(s).run(T(300), fighter())
     record(name, s, m)
     r = RES[name]
     n = len(m.rows)
@@ -206,6 +238,8 @@ def main():
         lobby(dp, 'arlecchino', '아를레키노')
     if not only or 'room' in only:
         run_scen(dp)
+    if only and 'elem' in only:
+        elem_scen(dp)
     if not only or 'mboss' in only:
         boss_scen(dp, 'mid-boss fight (파수꾼)', 'rlk:mboss/test/start', {'id': 'guardian'}, ['rlk:mboss/main'])
     if not only or 'hr' in only:

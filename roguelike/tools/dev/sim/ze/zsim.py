@@ -62,6 +62,7 @@ ATTR_DEF = {'max_health': 20.0, 'movement_speed': 0.1, 'scale': 1.0, 'knockback_
             'waypoint_transmit_range': 0.0, 'attack_knockback': 0.0, 'water_movement_efficiency': 0.0}
 OUT_CMDS = {'particle': 'particle', 'playsound': 'sound', 'stopsound': 'sound', 'title': 'text', 'tellraw': 'text',
             'bossbar': 'text'}
+TICK_HOOKS = []         # called with the sim at the end of every tick (ztrace.py)
 COUNTERS = ('cmds', 'scans', 'visits', 'near', 'nbt_r', 'nbt_w', 'nbt_wc', 'pnbt_r', 'pnbt_w', 'macro', 'macro_new', 'summon',
             'kill', 'blocks', 'fills', 'particle', 'sound', 'text', 'tp', 'attr', 'items', 'if_items', 'forceload', 'pkt')
 DISPLAYS = ('item_display', 'block_display', 'text_display')
@@ -1390,6 +1391,8 @@ class ZSim(PSim):
         self.ents = [e for e in self.ents if e.alive]
         if self.physics_on:
             self.physics()
+        for h in TICK_HOOKS:
+            h(self)
 
     # ------------------------------------------------------------ traces
     def state(self, skip_scores=(), skip_storage=()):
@@ -1413,4 +1416,4 @@ class ZSim(PSim):
             scores[(h, o)] = v
         st = {k: v for k, v in self.storage.items() if k not in skip_storage}
         return {'ents': ents, 'scores': scores, 'storage': snbt_dump(st), 'out': list(self.out),
-                'sched': sorted((g - self.gt, f) for g, f in self.sched)}
+                'sched': sorted((g - self.gt, f) for g, f in self.sched), 'blocks': dict(self.blocks)}
