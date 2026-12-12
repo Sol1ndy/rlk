@@ -117,6 +117,7 @@ tag @e[tag=rlk_rndoom] remove rlk_rndoom
 scoreboard players reset 잔향 stacks
 scoreboard players reset 불사의저주 stacks
 kill @e[tag=rlk_rncat]
+kill @e[tag=rlk_rncat_r]
 execute if score @s rnDie matches 1.. run function rlk:char/ronova/die_end
 scoreboard players set @s rnDie 0
 kill @e[tag=rlk_hb_er]
@@ -141,6 +142,7 @@ kill @e[tag=rlk_nfsp]
 kill @e[tag=rlk_nfq]
 kill @e[tag=rlk_nfdw]
 kill @e[tag=rlk_nfcat]
+kill @e[tag=rlk_nfcat_r]
 scoreboard players reset 풀이슬 stacks
 scoreboard players reset 그림자춤 stacks
 scoreboard players reset 기만의장막 stacks

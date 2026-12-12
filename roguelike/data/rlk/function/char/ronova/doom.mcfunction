@@ -1,4 +1,4 @@
-# 사형 선고 (@s = 플레이어, at 몸): 조준한 적 하나에게 공격력의 220% 공허 원소 피해 + 잠식 +15%. 이 적이 죽으면 근처 6칸 적에게 잠식의 절반이 옮겨 간다
+# 사형 선고 (@s = 플레이어, at 몸): 조준한 적 하나에게 공격력의 220% 공허 원소 피해 + 잠식 +8%. 이 적이 죽으면 근처 6칸 적에게 잠식의 절반이 옮겨 간다
 tag @e[tag=rlk_rntg] remove rlk_rntg
 execute positioned ~ ~1.62 ~ positioned ^ ^ ^ run function rlk:char/ronova/find
 execute unless entity @e[tag=rlk_rntg,limit=1] run tag @e[tag=rlk_mob,distance=..5,sort=nearest,limit=1] add rlk_rntg

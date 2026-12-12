@@ -305,6 +305,21 @@ ALLOW[LANE_ZR] = [F + r'room/lz/[a-z0-9_]+\.mcfunction',
                   F + r'room/(?:zb_fn|zb_rest|zb_slice|zb_step|zb_tick|erase_cells|eq_tick|eq_near)\.mcfunction',
                   F + r'room/(?:mob_wave|mob_batch|combat_start|combat_tick|combat_wait|combat_more)\.mcfunction',
                   F + r'(?:load|uninstall)\.mcfunction']
+# Round Z, lane ZC (12-12, wip/z-chars; tools/dev/plan/combat/zc_progress.md): the seven kits. The icons beside the avatar ride it
+# (나비아's 결정 파편 rlk_nvsh, 로노바's 잔향 rlk_rnec: sh_build / sh_tick, ec_build / ec_tick, the new char/krd/{on,held,late}); the
+# floating catalysts ride one carrier that alone is teleported (로노바 25 pieces, 네페르 87: cat_spawn / cat_tick / cat_tp and the new
+# cat_mount / cat_rm / cat_turn / cat_turn_m; 로노바's na / echo_fire / cat_flash take the carrier's place; player_init removes the
+# carriers); 네페르's 풀 이슬 moves only the rows that exist (dw_tick, the new dw_tp); 아를레키노's mark upkeep sleeps while no mark is
+# left (tick, mk_spawn, the new mk_live); typed selectors (navia/tick, lumine/tick); one text (아를레키노's summary of the burst heal,
+# 4 % / 10 % -> 30 % / 40 %) and two stale header comments (clorinde/lunge, ronova/doom).
+LANE_ZC = 'round Z ZC (12-12): the kits - icons and catalysts ride, the mark upkeep sleeps, one stale text'
+ALLOW[LANE_ZC] = [F + r'char/krd/(?:on|held|late)\.mcfunction',
+                  F + r'char/navia/(?:sh_build|sh_tick|tick)\.mcfunction',
+                  F + r'char/ronova/(?:ec_build|ec_tick|cat_spawn|cat_tick|cat_tp|cat_10|cat_mount|cat_rm|cat_turn|cat_turn_m|cat_flash|na|echo_fire|doom)'
+                  r'\.mcfunction',
+                  F + r'char/nefer/(?:cat_spawn|cat_tick|cat_tp|cat_10|cat_mount|cat_rm|cat_turn|cat_turn_m|dw_tick|dw_tp)\.mcfunction',
+                  F + r'char/arlecchino/(?:tick|mk_spawn|mk_live|def)\.mcfunction',
+                  F + r'char/(?:lumine/tick|clorinde/lunge|player_init)\.mcfunction']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21

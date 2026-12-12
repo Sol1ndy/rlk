@@ -22,7 +22,7 @@ scoreboard players set #pLife tmp 14
 # 숄더뷰: 법구에서 / 1인칭: 눈앞에서. 각 발사점에서 동일한 조준 지점을 바라본다.
 scoreboard players set #catOn tmp 0
 execute unless entity @s[tag=rlk_body] if entity @e[tag=rlk_rncat_c,limit=1] run scoreboard players set #catOn tmp 1
-execute if score #catOn tmp matches 1 positioned as @e[tag=rlk_rncat_c,limit=1] rotated as @s run function rlk:char/ronova/proj_spawn
+execute if score #catOn tmp matches 1 positioned as @e[type=minecraft:item_display,tag=rlk_rncat_r,limit=1] rotated as @s run function rlk:char/ronova/proj_spawn
 execute if score #catOn tmp matches 1 run function rlk:char/ronova/cat_flash
 execute if score #catOn tmp matches 0 if score #step tmp matches 0 at @e[tag=rlk_body,limit=1] anchored eyes positioned ^ ^ ^ anchored feet positioned ^0.55 ^-0.1 ^0.3 run function rlk:char/ronova/proj_spawn
 execute if score #catOn tmp matches 0 if score #step tmp matches 1 at @e[tag=rlk_body,limit=1] anchored eyes positioned ^ ^ ^ anchored feet positioned ^-0.55 ^-0.1 ^0.3 run function rlk:char/ronova/proj_spawn
