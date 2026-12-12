@@ -19,4 +19,5 @@ execute positioned -64 198 -64 run kill @e[type=minecraft:experience_orb,dx=127,
 execute positioned -64 198 -64 run kill @e[tag=rlk_healorb,dx=127,dy=20,dz=127]
 scoreboard players set #combat room 0
 scoreboard players set #spawnT room 0
+scoreboard players set #mobLeft room 0
 scoreboard players set #seal room 0
