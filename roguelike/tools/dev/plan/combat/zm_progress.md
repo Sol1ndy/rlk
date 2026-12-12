@@ -174,7 +174,7 @@ not an observation.
 - Display `tp` every tick (8–13 a mob): moving the parts onto the brain as passengers would remove them, but it changes how
   the rig is drawn (interpolation, rotation packets) and nobody can look at the client — a decision for the lead.
 
-## 7. Gates (final tree `f787ed47c` + this file)
+## 7. Gates (run on `f787ed47c`; the commits after it only add this file)
 
 | gate | result |
 |---|---|
@@ -187,7 +187,11 @@ not an observation.
 | `hr/tests/ident_hr.py` (with the new allow group) | ALL IDENT_HR CHECKS PASSED |
 | `hr/tests/test_cam.py ident` | ALL TEST_CAM CHECKS PASSED |
 | `cb/tests/test_cb.py` | 418/418 passed |
-| `cb/tests/chainparry.py`, `cb/tests/test_np.py`, `bal/tests/test_bal.py`, `ar/tests/test_cm_ar.py`, `az/tests_cm/test_fw_{az,ap}.py` | SUITES_RESULT |
+| `cb/tests/chainparry.py` | 117 patterns, parryable hits 624 / 624 perfect, exceptions 0 |
+| `cb/tests/test_np.py` | 125/125 passed |
+| `bal/tests/test_bal.py` | 117/117 passed |
+| `ar/tests/test_cm_ar.py` | ALL CM_AR CHECKS PASSED |
+| `az/tests_cm/test_fw_az.py`, `test_fw_ap.py` | ALL FW_AZ CHECKS PASSED, ALL FW-AP CHECKS PASSED |
 | checkers against the starting tree (`check_refs`, `check_macro data/rlk/function`, `check_nbtpath`, `mb/lint_mc`) | nothing new (check_macro 3712 = 3712, nbt paths invalid 0, lint_mc identical, check_refs identical but the function count) |
 
 Not run: `test_seq`, `test_vi`, `test_wi`, `test_body`, `test_flow` (they are for `boss/scarlet`, `mboss/cam`, `player/`,
