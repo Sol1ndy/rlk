@@ -320,6 +320,18 @@ ALLOW[LANE_ZC] = [F + r'char/krd/(?:on|held|late)\.mcfunction',
                   F + r'char/nefer/(?:cat_spawn|cat_tick|cat_tp|cat_10|cat_mount|cat_rm|cat_turn|cat_turn_m|dw_tick|dw_tp)\.mcfunction',
                   F + r'char/arlecchino/(?:tick|mk_spawn|mk_live|def)\.mcfunction',
                   F + r'char/(?:lumine/tick|clorinde/lunge|player_init)\.mcfunction']
+# Round Z, lane ZM (12-12, wip/z-mobs; tools/dev/plan/combat/zm_progress.md): the custom mobs' every-tick path made cheaper with
+# the same result - a rig looks for its parts near its brain first (rig/near; rig/far and rig/pos_far are the old whole-world
+# way, taken when a part is missing or the brain was carried) and names them with bounded selectors afterwards (tools/
+# cm_rig_near.mjs for chapter 1, tools/ch2mob/rig_near.py for chapters 2 and 3), cm/clean returns in a held tick of the beat
+# (every rig used to play its death there) and skips its whole-world passes while nothing is orphaned, the shield bearer's
+# bar is written only when its width changes (cm/sh/bar; objective cmShW in load / uninstall).
+LANE_ZM = 'round Z ZM (12-12): the custom mobs - rig parts found near the brain, cm/clean idle and held ticks, shield bar on change'
+ALLOW[LANE_ZM] = [F + r'cm/clean\.mcfunction', F + r'cm/sh/bar\.mcfunction', F + r'(?:load|uninstall)\.mcfunction',
+                  F + r'cm/(?:sw|ar|fm|im|sh)/rig/(?:tick|frozen|near|far|pos_far|pose/.+)\.mcfunction',
+                  F + r'cm/cn/rig/(?:tick|near|far)\.mcfunction',
+                  F + r'cm/c2/rig_frozen\.mcfunction', F + r'cm/(?:ns|sl|ss|sp|dr|fu|em|cw)/rig/(?:tick|check|pose/.+)\.mcfunction',
+                  F + r'cm/(?:kr|nj|cc|ci|cs|rv|pc)/rig/(?:tick|face|frozen|near|far|pose/.+)\.mcfunction']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21

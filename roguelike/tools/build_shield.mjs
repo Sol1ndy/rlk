@@ -12,7 +12,10 @@ const rpRoot=path.resolve(arg('--resourcepack'));
 if(!fs.existsSync(path.join(dpRoot,'pack.mcmeta'))||!fs.existsSync(path.join(rpRoot,'pack.mcmeta')))throw new Error('Both targets must contain pack.mcmeta.');
 const dp=path.join(dpRoot,'data/rlk/function/cm'),rp=path.join(rpRoot,'assets/rlk');
 const put=(p,s)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,s.endsWith('\n')?s:s+'\n','utf8');};
-const fn=(n,s)=>put(path.join(dp,n+'.mcfunction'),s);
+import {rigFile} from './cm_rig_near.mjs';
+const fn0=(n,s)=>put(path.join(dp,n+'.mcfunction'),s);
+// round Z: rig/tick, rig/frozen and rig/pose/* go through tools/cm_rig_near.mjs (near select, anchor position, bounded selectors)
+const fn=(n,s)=>fn0(n,rigFile(n,s,fn0));
 const json=(p,o)=>put(p,JSON.stringify(o,null,2));
 const parts=['head','body','right_arm','left_arm','right_leg','left_leg','shield'];
 function faces(u,v,w,h,d){

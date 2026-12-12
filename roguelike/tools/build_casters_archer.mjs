@@ -12,7 +12,10 @@ const rpRoot=path.resolve(arg('--resourcepack'));
 if(!fs.existsSync(path.join(dpRoot,'pack.mcmeta'))||!fs.existsSync(path.join(rpRoot,'pack.mcmeta')))throw Error('Each target must contain pack.mcmeta.');
 const dp=path.join(dpRoot,'data/rlk/function/cm'),rp=path.join(rpRoot,'assets/rlk');
 const put=(p,s)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,s.endsWith('\n')?s:s+'\n','utf8');};
-const fn=(p,s)=>put(path.join(dp,p+'.mcfunction'),s);
+import {rigFile} from './cm_rig_near.mjs';
+const fn0=(p,s)=>put(path.join(dp,p+'.mcfunction'),s);
+// round Z: rig/tick, rig/frozen and rig/pose/* go through tools/cm_rig_near.mjs (near select, anchor position, bounded selectors)
+const fn=(p,s)=>fn0(p,rigFile(p,s,fn0));
 const json=(p,s)=>put(p,JSON.stringify(s,null,2));
 function faces(u,v,w,h,d){const face=(x1,y1,x2,y2)=>({uv:[x1/4,y1/4,x2/4,y2/4],texture:'#skin',tintindex:0});return {east:face(u,v+d,u+d,v+d+h),north:face(u+d,v+d,u+d+w,v+d+h),west:face(u+d+w,v+d,u+2*d+w,v+d+h),south:face(u+2*d+w,v+d,u+2*d+2*w,v+d+h),up:face(u+d,v,u+d+w,v+d),down:face(u+d+w,v+d,u+d+2*w,v)};}
 const box=(from,to,uv,i=0)=>({from:from.map(v=>v-i),to:to.map(v=>v+i),faces:faces(...uv)});

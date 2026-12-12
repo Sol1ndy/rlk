@@ -19,6 +19,7 @@ sys.path.insert(0, str(HERE / 'ch2mob'))
 sys.path.insert(0, str(HERE))
 import common  # noqa: E402
 import swarm  # noqa: E402
+import rig_near  # noqa: E402
 
 try:
     from ch2mob import elite, elite_lib  # noqa: E402
@@ -39,6 +40,8 @@ def main():
         elite.build(w)
         owned += list(common.B_IDS)
     common.finish(w)
+    # round Z: the rigs' every-tick selectors look near the brain (ch2mob/rig_near.py)
+    rig_near.apply(w, 'c2', common.A_IDS, common.B_IDS if elite is not None else ())
     common.lint(w)
     changed, removed = w.flush(owned)
     patched = common.patch_shared(w.fn)

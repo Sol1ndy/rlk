@@ -565,6 +565,7 @@ scoreboard objectives add cmF dummy
 scoreboard objectives add cmYaw dummy
 scoreboard objectives add cmSh dummy
 scoreboard objectives add cmShM dummy
+scoreboard objectives add cmShW dummy
 scoreboard objectives add cmN dummy
 scoreboard objectives add cmD dummy
 scoreboard objectives add cmD2 dummy
