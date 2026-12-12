@@ -73,6 +73,30 @@ def lobby(dp, char, tag):
     return s
 
 
+def hp_scen(dp):
+    """The camera player's own vanilla state (round Z, the player NBT reads): idle in the lobby while the game hurts the player
+    (3, 0.3 and 5 points, one of them on the every-10th-tick read), empties part of the food bar and an operator clears the
+    effects - the health tick, the hunger line and night vision must answer in the same tick as before."""
+    s = new_world(dp)
+    for _ in range(40):
+        s.tick()
+    s.errors.clear()
+    hurt = {5: '3', 6: '0.3', 31: '5', 77: '1'}
+
+    def before(s, k):
+        if k in hurt:
+            s.cmd(['damage', '@a[tag=player,limit=1]', hurt[k]], pctx(s))
+        if k == 20:                             # the food bar drops inside the player's own tick, and that tick ends by setting the
+            s.player.nbt['foodLevel'] = 17      # `food` criterion (ServerPlayer.doTick): both are in place before the next functions
+            for obj, crit in s.criteria.items():
+                if crit == 'food':
+                    s.setsc(('e', s.player.id), obj, 17)
+        if k == 48:
+            s.player.effects.pop('minecraft:night_vision', None)
+    record('lobby idle, the camera player hurt / hungry / effects cleared', s, Meter(s).run(100, before))
+    return s
+
+
 def fighter(period=9):
     """Face the nearest mob, walk at it when far, click every `period` ticks."""
     def before(s, k):
@@ -240,6 +264,8 @@ def main():
         run_scen(dp)
     if only and 'elem' in only:
         elem_scen(dp)
+    if only and 'hp' in only:
+        hp_scen(dp)
     if not only or 'mboss' in only:
         boss_scen(dp, 'mid-boss fight (파수꾼)', 'rlk:mboss/test/start', {'id': 'guardian'}, ['rlk:mboss/main'])
     if not only or 'hr' in only:

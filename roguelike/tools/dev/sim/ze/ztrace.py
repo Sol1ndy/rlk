@@ -35,6 +35,8 @@ def scen_list(names):
         out.append(('run: room, door, wave, fights 3/8/15, kills', zp.run_scen))
     if 'elem' in names:
         out.append(('room fight with every element', zp.elem_scen))
+    if 'hp' in names:
+        out.append(('lobby, the camera player hurt / hungry / effects cleared', zp.hp_scen))
     if 'mboss' in names:
         out.append(('mid-boss 파수꾼', lambda dp: zp.boss_scen(dp, 'mid-boss fight (파수꾼)', 'rlk:mboss/test/start', {'id': 'guardian'},
                                                               ['rlk:mboss/main'])))

@@ -1058,6 +1058,12 @@ class ZSim(PSim):
                     e.data['target'] = by
             if amt > 0 and 'Health' in e.nbt:
                 e.nbt['Health'] = max(0.0, float(e.nbt['Health']) - amt)
+                if e.etype == 'player':                 # Player.actuallyHurt: the damage_taken statistic, round(damage x 10)
+                    for obj, crit in self.criteria.items():
+                        if crit == 'minecraft.custom:minecraft.damage_taken':
+                            self.setsc(('e', e.id), obj, (self.scores.get((('e', e.id), obj)) or 0) + int(math.floor(amt * 10 + 0.5)))
+                        elif crit == 'deathCount' and e.nbt['Health'] <= 0:
+                            self.setsc(('e', e.id), obj, (self.scores.get((('e', e.id), obj)) or 0) + 1)
         return len(es)
 
     def z_setblock(self, t, ctx):
@@ -1408,6 +1414,14 @@ class ZSim(PSim):
         self.ents = [e for e in self.ents if e.alive]
         if self.physics_on:
             self.physics()
+        for e in self.ents:                     # the player's own tick, after the functions: instant effects apply and end
+            if e.etype == 'player':
+                if e.effects.pop('minecraft:instant_health', None) is not None and float(e.nbt.get('Health', 20.0)) > 0:
+                    e.nbt['Health'] = float(self.attr_get(e, 'max_health'))      # amplifier 20: far more than the bar holds
+                if e.effects.pop('minecraft:saturation', None) is not None:
+                    e.nbt['foodLevel'] = 20
+                if float(e.nbt.get('Health', 20.0)) > self.attr_get(e, 'max_health'):
+                    e.nbt['Health'] = float(self.attr_get(e, 'max_health'))
         for obj, crit in self.criteria.items():
             if crit == 'food':                  # the game sets it in the player's own tick, after the functions
                 for e in self.ents:
