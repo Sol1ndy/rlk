@@ -1,254 +1,268 @@
 # 구역 건설 (normal21_5, 테마 2): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-fill 20 200 -40 39 200 -21 minecraft:podzol
-fill 20 201 -40 39 210 -21 minecraft:mossy_cobblestone
-fill 21 201 -39 39 210 -21 minecraft:air
-fill 21 209 -39 39 209 -21 minecraft:light[level=15]
-fill 20 200 -20 39 200 -1 minecraft:podzol
-fill 20 201 -20 39 210 -1 minecraft:mossy_cobblestone
-fill 21 201 -20 38 210 -2 minecraft:air
-fill 21 209 -20 38 209 -2 minecraft:light[level=15]
-fill 40 200 -60 59 200 -41 minecraft:podzol
-fill 40 201 -60 59 210 -41 minecraft:mossy_cobblestone
-fill 41 201 -59 58 210 -41 minecraft:air
-fill 41 209 -59 58 209 -41 minecraft:light[level=15]
-fill 40 200 -40 59 200 -21 minecraft:podzol
-fill 40 201 -40 59 210 -21 minecraft:mossy_cobblestone
-fill 40 201 -40 58 210 -22 minecraft:air
-fill 40 209 -40 58 209 -22 minecraft:light[level=15]
-fill 56 200 -40 57 200 -37 minecraft:rooted_dirt
-fill 40 200 -26 42 200 -25 minecraft:moss_block
-fill 40 200 -27 42 200 -25 minecraft:coarse_dirt
-fill 56 200 -49 58 200 -46 minecraft:rooted_dirt
-fill 50 200 -38 51 200 -36 minecraft:moss_block
-fill 22 200 -30 25 200 -29 minecraft:coarse_dirt
-fill 56 200 -41 58 200 -39 minecraft:rooted_dirt
-fill 22 200 -33 24 200 -31 minecraft:moss_block
-fill 20 206 -36 20 207 -34 minecraft:mossy_stone_bricks
-fill 20 210 -32 20 210 -28 minecraft:oak_leaves[persistent=true]
-fill 20 203 -28 20 206 -25 minecraft:stone
-fill 20 209 -33 20 210 -30 minecraft:moss_block
-fill 20 209 -31 20 210 -31 minecraft:stone
-fill 22 203 -40 27 203 -40 minecraft:cobblestone
-fill 32 207 -40 37 210 -40 minecraft:cobblestone
-fill 36 209 -40 39 210 -40 minecraft:oak_leaves[persistent=true]
-fill 32 201 -40 32 210 -40 minecraft:oak_log
-fill 31 209 -40 36 209 -40 minecraft:moss_block
-fill 20 204 -11 20 205 -10 minecraft:cobblestone
-fill 20 201 -6 20 210 -6 minecraft:oak_log
-fill 20 201 -19 20 201 -14 minecraft:cobblestone
-fill 20 206 -5 20 206 -4 minecraft:cobblestone
-fill 20 209 -11 20 210 -11 minecraft:mossy_stone_bricks
-fill 39 204 -19 39 207 -17 minecraft:mossy_stone_bricks
-fill 39 201 -16 39 210 -16 minecraft:oak_log
-fill 39 205 -11 39 207 -8 minecraft:stone
-fill 39 204 -13 39 206 -11 minecraft:stone
-fill 39 207 -15 39 209 -13 minecraft:moss_block
-fill 39 204 -4 39 204 -2 minecraft:moss_block
-fill 27 209 -1 28 210 -1 minecraft:oak_leaves[persistent=true]
-fill 20 202 -1 21 202 -1 minecraft:mossy_stone_bricks
-fill 22 201 -1 25 202 -1 minecraft:cobblestone
-fill 21 208 -1 26 210 -1 minecraft:stone
-fill 40 201 -54 40 202 -49 minecraft:mossy_stone_bricks
-fill 40 208 -55 40 210 -54 minecraft:mossy_stone_bricks
-fill 59 205 -52 59 205 -47 minecraft:moss_block
-fill 59 203 -46 59 204 -41 minecraft:stone
-fill 59 201 -57 59 210 -57 minecraft:oak_log
-fill 41 210 -60 44 210 -60 minecraft:mossy_stone_bricks
-fill 57 209 -60 57 210 -60 minecraft:stone
-fill 59 210 -60 59 210 -60 minecraft:oak_leaves[persistent=true]
-fill 40 210 -60 44 210 -60 minecraft:oak_leaves[persistent=true]
-fill 59 208 -25 59 208 -25 minecraft:moss_block
-fill 59 210 -29 59 210 -28 minecraft:oak_leaves[persistent=true]
-fill 59 209 -32 59 210 -31 minecraft:moss_block
-fill 59 204 -38 59 206 -33 minecraft:moss_block
-fill 59 210 -40 59 210 -40 minecraft:oak_leaves[persistent=true]
-fill 59 201 -32 59 210 -32 minecraft:oak_log
-fill 59 209 -21 59 210 -21 minecraft:stone
-fill 43 201 -21 43 210 -21 minecraft:oak_log
-fill 42 209 -21 44 210 -21 minecraft:cobblestone
-fill 51 209 -21 55 210 -21 minecraft:oak_leaves[persistent=true]
-fill 44 210 -21 46 210 -21 minecraft:mossy_stone_bricks
-fill 20 210 -40 39 210 -21 minecraft:polished_deepslate
-fill 21 210 -39 39 210 -21 minecraft:air
-fill 20 210 -20 39 210 -1 minecraft:polished_deepslate
-fill 21 210 -20 38 210 -2 minecraft:air
-fill 40 210 -60 59 210 -41 minecraft:polished_deepslate
-fill 41 210 -59 58 210 -41 minecraft:air
-fill 40 210 -40 59 210 -21 minecraft:polished_deepslate
-fill 40 210 -40 58 210 -22 minecraft:air
-fill 44 201 -53 46 201 -53 minecraft:podzol
-fill 48 201 -51 52 201 -51 minecraft:podzol
-fill 47 201 -50 49 201 -50 minecraft:podzol
-fill 51 201 -50 53 201 -50 minecraft:podzol
-fill 47 201 -49 47 201 -48 minecraft:podzol
-fill 53 201 -49 54 201 -48 minecraft:podzol
-fill 54 201 -47 54 201 -45 minecraft:podzol
-fill 47 201 -46 47 201 -44 minecraft:podzol
-fill 53 201 -46 53 201 -44 minecraft:podzol
-fill 48 201 -44 49 201 -43 minecraft:podzol
-fill 51 201 -44 52 201 -43 minecraft:podzol
-fill 50 201 -43 50 201 -43 minecraft:podzol
-fill 41 201 -41 42 201 -41 minecraft:podzol
-fill 36 201 -39 37 201 -39 minecraft:podzol
-fill 39 201 -39 39 201 -34 minecraft:podzol
-fill 33 201 -36 34 201 -35 minecraft:podzol
-fill 35 201 -34 35 201 -30 minecraft:podzol
-fill 40 201 -33 45 201 -33 minecraft:podzol
-fill 43 201 -32 45 201 -32 minecraft:podzol
-fill 36 201 -31 37 201 -29 minecraft:podzol
-fill 41 201 -31 44 201 -31 minecraft:podzol
-fill 38 201 -30 40 201 -30 minecraft:podzol
-fill 44 201 -30 45 201 -30 minecraft:podzol
-fill 38 201 -29 39 201 -28 minecraft:podzol
-fill 45 201 -29 45 201 -28 minecraft:podzol
-fill 40 201 -28 44 201 -28 minecraft:podzol
-fill 46 201 -28 46 201 -28 minecraft:podzol
-fill 25 201 -21 31 201 -21 minecraft:podzol
-fill 28 201 -20 32 201 -20 minecraft:podzol
-fill 28 201 -19 28 201 -13 minecraft:podzol
-fill 31 201 -19 33 201 -19 minecraft:podzol
-fill 32 201 -18 34 201 -18 minecraft:podzol
-fill 33 201 -17 34 201 -12 minecraft:podzol
-fill 21 201 -12 27 201 -11 minecraft:podzol
-fill 28 201 -11 33 201 -11 minecraft:podzol
-fill 45 201 -52 45 201 -52 minecraft:dirt
-fill 45 202 -52 45 202 -52 minecraft:podzol
-fill 50 201 -50 50 201 -44 minecraft:dirt
-fill 50 202 -50 50 202 -44 minecraft:podzol
-fill 48 201 -49 49 201 -45 minecraft:dirt
-fill 48 202 -49 49 202 -45 minecraft:podzol
-fill 51 201 -49 52 201 -45 minecraft:dirt
-fill 51 202 -49 52 202 -45 minecraft:podzol
-fill 47 201 -47 47 201 -47 minecraft:dirt
-fill 47 202 -47 47 202 -47 minecraft:podzol
-fill 53 201 -47 53 201 -47 minecraft:dirt
-fill 53 202 -47 53 202 -47 minecraft:podzol
-fill 38 201 -39 38 201 -31 minecraft:dirt
-fill 38 202 -39 38 202 -31 minecraft:podzol
-fill 36 201 -38 37 201 -32 minecraft:dirt
-fill 36 202 -38 37 202 -32 minecraft:podzol
-fill 35 201 -36 35 201 -35 minecraft:dirt
-fill 35 202 -36 35 202 -35 minecraft:podzol
-fill 39 201 -33 39 201 -31 minecraft:dirt
-fill 39 202 -33 39 202 -31 minecraft:podzol
-fill 40 201 -32 42 201 -32 minecraft:dirt
-fill 40 202 -32 42 202 -32 minecraft:podzol
-fill 40 201 -31 40 201 -31 minecraft:dirt
-fill 40 202 -31 40 202 -31 minecraft:podzol
-fill 41 201 -30 43 201 -29 minecraft:dirt
-fill 41 202 -30 43 202 -29 minecraft:podzol
-fill 40 201 -29 40 201 -29 minecraft:dirt
-fill 40 202 -29 40 202 -29 minecraft:podzol
-fill 44 201 -29 44 201 -29 minecraft:dirt
-fill 44 202 -29 44 202 -29 minecraft:podzol
-fill 29 201 -19 30 201 -16 minecraft:dirt
-fill 29 202 -19 30 202 -16 minecraft:podzol
-fill 31 201 -18 31 201 -12 minecraft:dirt
-fill 31 202 -18 31 202 -12 minecraft:podzol
-fill 32 201 -17 32 201 -12 minecraft:dirt
-fill 32 202 -17 32 202 -12 minecraft:podzol
-fill 29 201 -13 29 201 -12 minecraft:dirt
-fill 29 202 -13 29 202 -12 minecraft:podzol
-fill 28 201 -12 28 201 -12 minecraft:dirt
-fill 28 202 -12 28 202 -12 minecraft:podzol
-fill 30 201 -12 30 201 -12 minecraft:dirt
-fill 30 202 -12 30 202 -12 minecraft:podzol
-fill 44 201 -52 44 201 -52 minecraft:mossy_cobblestone
-fill 44 202 -52 44 202 -52 minecraft:podzol
-fill 46 201 -52 46 201 -52 minecraft:mossy_cobblestone
-fill 46 202 -52 46 202 -52 minecraft:podzol
-fill 45 201 -51 45 202 -51 minecraft:dirt
-fill 45 203 -51 45 203 -51 minecraft:podzol
-fill 30 201 -13 30 202 -13 minecraft:dirt
-fill 30 203 -13 30 203 -13 minecraft:podzol
-fill 44 201 -51 44 202 -51 minecraft:mossy_cobblestone
-fill 44 203 -51 44 203 -51 minecraft:podzol
-fill 46 201 -51 46 202 -51 minecraft:mossy_cobblestone
-fill 46 203 -51 46 203 -51 minecraft:podzol
-fill 41 201 -50 41 203 -49 minecraft:mossy_cobblestone
-fill 41 204 -50 41 204 -49 minecraft:podzol
-fill 45 201 -46 46 203 -45 minecraft:mossy_cobblestone
-fill 45 204 -46 46 204 -45 minecraft:podzol
-fill 42 201 -50 46 203 -47 minecraft:stone
-fill 42 204 -50 46 204 -47 minecraft:podzol
-fill 41 201 -48 41 203 -45 minecraft:stone
-fill 41 204 -48 41 204 -45 minecraft:podzol
-fill 42 201 -46 44 203 -45 minecraft:stone
-fill 42 204 -46 44 204 -45 minecraft:podzol
-fill 46 201 -32 46 205 -30 minecraft:mossy_cobblestone
-fill 46 206 -32 46 206 -30 minecraft:podzol
-fill 45 201 -31 45 205 -31 minecraft:mossy_cobblestone
-fill 45 206 -31 45 206 -31 minecraft:podzol
-fill 47 201 -31 47 205 -31 minecraft:mossy_cobblestone
-fill 47 206 -31 47 206 -31 minecraft:podzol
-fill 33 201 -39 35 206 -39 minecraft:mossy_cobblestone
-fill 33 207 -39 35 207 -39 minecraft:podzol
-fill 30 201 -39 32 206 -37 minecraft:stone
-fill 30 207 -39 32 207 -37 minecraft:podzol
-fill 33 201 -38 35 206 -37 minecraft:stone
-fill 33 207 -38 35 207 -37 minecraft:podzol
-fill 29 201 -15 29 207 -15 minecraft:mossy_cobblestone
-fill 29 208 -15 29 208 -15 minecraft:podzol
-fill 30 201 -15 30 207 -14 minecraft:stone
-fill 30 208 -15 30 208 -14 minecraft:podzol
-fill 29 201 -14 29 207 -14 minecraft:stone
-fill 29 208 -14 29 208 -14 minecraft:podzol
-fill 51 186 -41 57 199 -32 minecraft:stone
-fill 51 186 -30 57 199 -21 minecraft:stone
-fill 39 186 -26 46 199 -21 minecraft:stone
-fill 20 186 -9 25 199 -5 minecraft:stone
-fill 27 186 -9 39 199 -5 minecraft:stone
-fill 52 186 -40 56 186 -33 minecraft:moss_block
-fill 52 187 -40 56 188 -33 minecraft:oak_leaves[persistent=true]
-fill 52 189 -40 56 201 -33 minecraft:air
-fill 52 186 -29 56 186 -22 minecraft:moss_block
-fill 52 187 -29 56 188 -22 minecraft:oak_leaves[persistent=true]
-fill 52 189 -29 56 201 -22 minecraft:air
-fill 40 186 -25 45 186 -22 minecraft:moss_block
-fill 40 187 -25 45 188 -22 minecraft:oak_leaves[persistent=true]
-fill 40 189 -25 45 201 -22 minecraft:air
-fill 21 186 -8 24 186 -6 minecraft:moss_block
-fill 21 187 -8 24 188 -6 minecraft:oak_leaves[persistent=true]
-fill 21 189 -8 24 201 -6 minecraft:air
-fill 28 186 -8 38 186 -6 minecraft:moss_block
-fill 28 187 -8 38 188 -6 minecraft:oak_leaves[persistent=true]
-fill 28 189 -8 38 201 -6 minecraft:air
-execute positioned 49 201 -26 run function rlk:room/prop/f_tree_c
-execute positioned 35 201 -16 run function rlk:room/prop/f_bush_a
-execute positioned 50 201 -39 run function rlk:room/prop/f_rock_a
-execute positioned 24 201 -9 run function rlk:room/prop/f_stump
-execute positioned 48 202 -44 run function rlk:room/prop/f_ruin_b
-execute positioned 42 201 -35 run function rlk:room/prop/f_ruin_b
-execute positioned 54 201 -56 run function rlk:room/prop/f_rock_b
-execute positioned 43 201 -38 run function rlk:room/prop/f_tree_a
-execute positioned 35 202 -31 run function rlk:room/prop/f_stump
-execute positioned 35 201 -20 run function rlk:room/prop/f_stump
-execute positioned 43 201 -27 run function rlk:room/prop/f_rock_a
-execute positioned 39 202 -30 run function rlk:room/prop/f_stump
-execute positioned 40 203 -32 run function rlk:room/prop/f_ruin_b
-execute positioned 39 202 -29 run function rlk:room/prop/f_moss
-execute positioned 29 201 -22 run function rlk:room/prop/f_grass
-execute positioned 21 201 -19 run function rlk:room/prop/f_grass
-execute positioned 38 201 -25 run function rlk:room/prop/f_grass
-execute positioned 30 201 -28 run function rlk:room/prop/f_moss
-execute positioned 54 201 -27 run function rlk:room/prop/f_flower
-execute positioned 58 201 -33 run function rlk:room/prop/f_petal
-execute positioned 41 201 -44 run function rlk:room/prop/f_flower
-execute positioned 44 202 -30 run function rlk:room/prop/f_grass
-execute positioned 49 203 -47 run function rlk:room/prop/f_flower
-execute positioned 25 201 -3 run function rlk:room/prop/f_moss
-execute positioned 49 202 -50 run function rlk:room/prop/f_moss
-execute positioned 46 201 -38 run function rlk:room/prop/f_moss
-execute positioned 28 201 -22 run function rlk:room/prop/f_grass
-execute positioned 42 205 -50 run function rlk:room/prop/f_grass
-execute positioned 49 201 -37 run function rlk:room/prop/f_grass
-execute positioned 44 201 -36 run function rlk:room/prop/f_flower
-execute positioned 39 202 -30 run function rlk:room/prop/f_moss
-execute positioned 57 201 -37 run function rlk:room/prop/f_grass
-execute positioned 21 201 -33 run function rlk:room/prop/f_grass
-execute positioned 46 201 -58 run function rlk:room/prop/f_grass
-execute positioned 28 202 -19 run function rlk:room/prop/f_petal
-execute positioned 33 201 -8 run function rlk:room/prop/f_grass
-execute positioned 40 201 -26 run function rlk:room/prop/f_moss
-execute positioned 43 201 -54 run function rlk:room/prop/f_grass
-execute positioned 42 205 -47 run function rlk:room/prop/f_moss
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
+execute if score #zs room matches 1 run fill 20 200 -40 39 200 -21 minecraft:podzol
+execute if score #zs room matches 1 run fill 20 201 -40 20 209 -21 minecraft:mossy_cobblestone
+execute if score #zs room matches 1 run fill 21 201 -40 39 209 -40 minecraft:mossy_cobblestone
+execute if score #zs room matches 1 run fill 21 201 -39 39 208 -21 minecraft:air
+execute if score #zs room matches 1 run fill 21 209 -39 39 209 -21 minecraft:light[level=15]
+execute if score #zs room matches 2 run fill 20 200 -20 39 200 -1 minecraft:podzol
+execute if score #zs room matches 2 run fill 20 201 -20 20 209 -1 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 39 201 -20 39 209 -1 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 21 201 -1 38 209 -1 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 21 201 -20 38 208 -2 minecraft:air
+execute if score #zs room matches 2 run fill 21 209 -20 38 209 -2 minecraft:light[level=15]
+execute if score #zs room matches 3 run fill 40 200 -60 59 200 -41 minecraft:podzol
+execute if score #zs room matches 3 run fill 40 201 -60 40 209 -41 minecraft:mossy_cobblestone
+execute if score #zs room matches 3 run fill 59 201 -60 59 209 -41 minecraft:mossy_cobblestone
+execute if score #zs room matches 3 run fill 41 201 -60 58 209 -60 minecraft:mossy_cobblestone
+execute if score #zs room matches 4 run fill 41 201 -59 58 208 -41 minecraft:air
+execute if score #zs room matches 4 run fill 41 209 -59 58 209 -41 minecraft:light[level=15]
+execute if score #zs room matches 4 run fill 40 200 -40 59 200 -21 minecraft:podzol
+execute if score #zs room matches 4 run fill 59 201 -40 59 209 -21 minecraft:mossy_cobblestone
+execute if score #zs room matches 5 run fill 40 201 -21 58 209 -21 minecraft:mossy_cobblestone
+execute if score #zs room matches 5 run fill 40 201 -40 58 208 -22 minecraft:air
+execute if score #zs room matches 5 run fill 40 209 -40 58 209 -22 minecraft:light[level=15]
+execute if score #zs room matches 5 run fill 56 200 -40 57 200 -37 minecraft:rooted_dirt
+execute if score #zs room matches 5 run fill 40 200 -26 42 200 -25 minecraft:moss_block
+execute if score #zs room matches 5 run fill 40 200 -27 42 200 -25 minecraft:coarse_dirt
+execute if score #zs room matches 5 run fill 56 200 -49 58 200 -46 minecraft:rooted_dirt
+execute if score #zs room matches 5 run fill 50 200 -38 51 200 -36 minecraft:moss_block
+execute if score #zs room matches 5 run fill 22 200 -30 25 200 -29 minecraft:coarse_dirt
+execute if score #zs room matches 5 run fill 56 200 -41 58 200 -39 minecraft:rooted_dirt
+execute if score #zs room matches 5 run fill 22 200 -33 24 200 -31 minecraft:moss_block
+execute if score #zs room matches 5 run fill 20 206 -36 20 207 -34 minecraft:mossy_stone_bricks
+execute if score #zs room matches 5 run fill 20 210 -32 20 210 -28 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 5 run fill 20 203 -28 20 206 -25 minecraft:stone
+execute if score #zs room matches 5 run fill 20 209 -33 20 210 -30 minecraft:moss_block
+execute if score #zs room matches 5 run fill 20 209 -31 20 210 -31 minecraft:stone
+execute if score #zs room matches 5 run fill 22 203 -40 27 203 -40 minecraft:cobblestone
+execute if score #zs room matches 5 run fill 32 207 -40 37 210 -40 minecraft:cobblestone
+execute if score #zs room matches 5 run fill 36 209 -40 39 210 -40 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 5 run fill 32 201 -40 32 210 -40 minecraft:oak_log
+execute if score #zs room matches 5 run fill 31 209 -40 36 209 -40 minecraft:moss_block
+execute if score #zs room matches 5 run fill 20 204 -11 20 205 -10 minecraft:cobblestone
+execute if score #zs room matches 5 run fill 20 201 -6 20 210 -6 minecraft:oak_log
+execute if score #zs room matches 5 run fill 20 201 -19 20 201 -14 minecraft:cobblestone
+execute if score #zs room matches 5 run fill 20 206 -5 20 206 -4 minecraft:cobblestone
+execute if score #zs room matches 5 run fill 20 209 -11 20 210 -11 minecraft:mossy_stone_bricks
+execute if score #zs room matches 5 run fill 39 204 -19 39 207 -17 minecraft:mossy_stone_bricks
+execute if score #zs room matches 5 run fill 39 201 -16 39 210 -16 minecraft:oak_log
+execute if score #zs room matches 5 run fill 39 205 -11 39 207 -8 minecraft:stone
+execute if score #zs room matches 5 run fill 39 204 -13 39 206 -11 minecraft:stone
+execute if score #zs room matches 5 run fill 39 207 -15 39 209 -13 minecraft:moss_block
+execute if score #zs room matches 5 run fill 39 204 -4 39 204 -2 minecraft:moss_block
+execute if score #zs room matches 5 run fill 27 209 -1 28 210 -1 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 5 run fill 20 202 -1 21 202 -1 minecraft:mossy_stone_bricks
+execute if score #zs room matches 5 run fill 22 201 -1 25 202 -1 minecraft:cobblestone
+execute if score #zs room matches 5 run fill 21 208 -1 26 210 -1 minecraft:stone
+execute if score #zs room matches 5 run fill 40 201 -54 40 202 -49 minecraft:mossy_stone_bricks
+execute if score #zs room matches 5 run fill 40 208 -55 40 210 -54 minecraft:mossy_stone_bricks
+execute if score #zs room matches 5 run fill 59 205 -52 59 205 -47 minecraft:moss_block
+execute if score #zs room matches 5 run fill 59 203 -46 59 204 -41 minecraft:stone
+execute if score #zs room matches 5 run fill 59 201 -57 59 210 -57 minecraft:oak_log
+execute if score #zs room matches 5 run fill 41 210 -60 44 210 -60 minecraft:mossy_stone_bricks
+execute if score #zs room matches 5 run fill 57 209 -60 57 210 -60 minecraft:stone
+execute if score #zs room matches 5 run fill 59 210 -60 59 210 -60 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 5 run fill 40 210 -60 44 210 -60 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 5 run fill 59 208 -25 59 208 -25 minecraft:moss_block
+execute if score #zs room matches 5 run fill 59 210 -29 59 210 -28 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 5 run fill 59 209 -32 59 210 -31 minecraft:moss_block
+execute if score #zs room matches 5 run fill 59 204 -38 59 206 -33 minecraft:moss_block
+execute if score #zs room matches 5 run fill 59 210 -40 59 210 -40 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 5 run fill 59 201 -32 59 210 -32 minecraft:oak_log
+execute if score #zs room matches 5 run fill 59 209 -21 59 210 -21 minecraft:stone
+execute if score #zs room matches 5 run fill 43 201 -21 43 210 -21 minecraft:oak_log
+execute if score #zs room matches 5 run fill 42 209 -21 44 210 -21 minecraft:cobblestone
+execute if score #zs room matches 5 run fill 51 209 -21 55 210 -21 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 5 run fill 44 210 -21 46 210 -21 minecraft:mossy_stone_bricks
+execute if score #zs room matches 5 run fill 20 210 -40 20 210 -21 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 21 210 -40 39 210 -40 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 21 210 -39 39 210 -21 minecraft:air
+execute if score #zs room matches 6 run fill 20 210 -20 20 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 39 210 -20 39 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 21 210 -1 38 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 21 210 -20 38 210 -2 minecraft:air
+execute if score #zs room matches 6 run fill 40 210 -60 40 210 -41 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 59 210 -60 59 210 -41 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 41 210 -60 58 210 -60 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 41 210 -59 58 210 -41 minecraft:air
+execute if score #zs room matches 6 run fill 59 210 -40 59 210 -21 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 40 210 -21 58 210 -21 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 40 210 -40 58 210 -22 minecraft:air
+execute if score #zs room matches 6 run fill 44 201 -53 46 201 -53 minecraft:podzol
+execute if score #zs room matches 6 run fill 48 201 -51 52 201 -51 minecraft:podzol
+execute if score #zs room matches 6 run fill 47 201 -50 49 201 -50 minecraft:podzol
+execute if score #zs room matches 6 run fill 51 201 -50 53 201 -50 minecraft:podzol
+execute if score #zs room matches 6 run fill 47 201 -49 47 201 -48 minecraft:podzol
+execute if score #zs room matches 6 run fill 53 201 -49 54 201 -48 minecraft:podzol
+execute if score #zs room matches 6 run fill 54 201 -47 54 201 -45 minecraft:podzol
+execute if score #zs room matches 6 run fill 47 201 -46 47 201 -44 minecraft:podzol
+execute if score #zs room matches 6 run fill 53 201 -46 53 201 -44 minecraft:podzol
+execute if score #zs room matches 6 run fill 48 201 -44 49 201 -43 minecraft:podzol
+execute if score #zs room matches 6 run fill 51 201 -44 52 201 -43 minecraft:podzol
+execute if score #zs room matches 6 run fill 50 201 -43 50 201 -43 minecraft:podzol
+execute if score #zs room matches 6 run fill 41 201 -41 42 201 -41 minecraft:podzol
+execute if score #zs room matches 6 run fill 36 201 -39 37 201 -39 minecraft:podzol
+execute if score #zs room matches 6 run fill 39 201 -39 39 201 -34 minecraft:podzol
+execute if score #zs room matches 6 run fill 33 201 -36 34 201 -35 minecraft:podzol
+execute if score #zs room matches 6 run fill 35 201 -34 35 201 -30 minecraft:podzol
+execute if score #zs room matches 6 run fill 40 201 -33 45 201 -33 minecraft:podzol
+execute if score #zs room matches 6 run fill 43 201 -32 45 201 -32 minecraft:podzol
+execute if score #zs room matches 6 run fill 36 201 -31 37 201 -29 minecraft:podzol
+execute if score #zs room matches 6 run fill 41 201 -31 44 201 -31 minecraft:podzol
+execute if score #zs room matches 6 run fill 38 201 -30 40 201 -30 minecraft:podzol
+execute if score #zs room matches 6 run fill 44 201 -30 45 201 -30 minecraft:podzol
+execute if score #zs room matches 6 run fill 38 201 -29 39 201 -28 minecraft:podzol
+execute if score #zs room matches 6 run fill 45 201 -29 45 201 -28 minecraft:podzol
+execute if score #zs room matches 6 run fill 40 201 -28 44 201 -28 minecraft:podzol
+execute if score #zs room matches 6 run fill 46 201 -28 46 201 -28 minecraft:podzol
+execute if score #zs room matches 6 run fill 25 201 -21 31 201 -21 minecraft:podzol
+execute if score #zs room matches 6 run fill 28 201 -20 32 201 -20 minecraft:podzol
+execute if score #zs room matches 6 run fill 28 201 -19 28 201 -13 minecraft:podzol
+execute if score #zs room matches 6 run fill 31 201 -19 33 201 -19 minecraft:podzol
+execute if score #zs room matches 6 run fill 32 201 -18 34 201 -18 minecraft:podzol
+execute if score #zs room matches 6 run fill 33 201 -17 34 201 -12 minecraft:podzol
+execute if score #zs room matches 6 run fill 21 201 -12 27 201 -11 minecraft:podzol
+execute if score #zs room matches 6 run fill 28 201 -11 33 201 -11 minecraft:podzol
+execute if score #zs room matches 6 run fill 45 201 -52 45 201 -52 minecraft:dirt
+execute if score #zs room matches 6 run fill 45 202 -52 45 202 -52 minecraft:podzol
+execute if score #zs room matches 6 run fill 50 201 -50 50 201 -44 minecraft:dirt
+execute if score #zs room matches 6 run fill 50 202 -50 50 202 -44 minecraft:podzol
+execute if score #zs room matches 6 run fill 48 201 -49 49 201 -45 minecraft:dirt
+execute if score #zs room matches 6 run fill 48 202 -49 49 202 -45 minecraft:podzol
+execute if score #zs room matches 6 run fill 51 201 -49 52 201 -45 minecraft:dirt
+execute if score #zs room matches 6 run fill 51 202 -49 52 202 -45 minecraft:podzol
+execute if score #zs room matches 6 run fill 47 201 -47 47 201 -47 minecraft:dirt
+execute if score #zs room matches 6 run fill 47 202 -47 47 202 -47 minecraft:podzol
+execute if score #zs room matches 6 run fill 53 201 -47 53 201 -47 minecraft:dirt
+execute if score #zs room matches 6 run fill 53 202 -47 53 202 -47 minecraft:podzol
+execute if score #zs room matches 6 run fill 38 201 -39 38 201 -31 minecraft:dirt
+execute if score #zs room matches 6 run fill 38 202 -39 38 202 -31 minecraft:podzol
+execute if score #zs room matches 6 run fill 36 201 -38 37 201 -32 minecraft:dirt
+execute if score #zs room matches 6 run fill 36 202 -38 37 202 -32 minecraft:podzol
+execute if score #zs room matches 6 run fill 35 201 -36 35 201 -35 minecraft:dirt
+execute if score #zs room matches 6 run fill 35 202 -36 35 202 -35 minecraft:podzol
+execute if score #zs room matches 6 run fill 39 201 -33 39 201 -31 minecraft:dirt
+execute if score #zs room matches 6 run fill 39 202 -33 39 202 -31 minecraft:podzol
+execute if score #zs room matches 6 run fill 40 201 -32 42 201 -32 minecraft:dirt
+execute if score #zs room matches 6 run fill 40 202 -32 42 202 -32 minecraft:podzol
+execute if score #zs room matches 6 run fill 40 201 -31 40 201 -31 minecraft:dirt
+execute if score #zs room matches 6 run fill 40 202 -31 40 202 -31 minecraft:podzol
+execute if score #zs room matches 6 run fill 41 201 -30 43 201 -29 minecraft:dirt
+execute if score #zs room matches 6 run fill 41 202 -30 43 202 -29 minecraft:podzol
+execute if score #zs room matches 6 run fill 40 201 -29 40 201 -29 minecraft:dirt
+execute if score #zs room matches 6 run fill 40 202 -29 40 202 -29 minecraft:podzol
+execute if score #zs room matches 6 run fill 44 201 -29 44 201 -29 minecraft:dirt
+execute if score #zs room matches 6 run fill 44 202 -29 44 202 -29 minecraft:podzol
+execute if score #zs room matches 6 run fill 29 201 -19 30 201 -16 minecraft:dirt
+execute if score #zs room matches 6 run fill 29 202 -19 30 202 -16 minecraft:podzol
+execute if score #zs room matches 6 run fill 31 201 -18 31 201 -12 minecraft:dirt
+execute if score #zs room matches 6 run fill 31 202 -18 31 202 -12 minecraft:podzol
+execute if score #zs room matches 6 run fill 32 201 -17 32 201 -12 minecraft:dirt
+execute if score #zs room matches 6 run fill 32 202 -17 32 202 -12 minecraft:podzol
+execute if score #zs room matches 6 run fill 29 201 -13 29 201 -12 minecraft:dirt
+execute if score #zs room matches 6 run fill 29 202 -13 29 202 -12 minecraft:podzol
+execute if score #zs room matches 6 run fill 28 201 -12 28 201 -12 minecraft:dirt
+execute if score #zs room matches 6 run fill 28 202 -12 28 202 -12 minecraft:podzol
+execute if score #zs room matches 6 run fill 30 201 -12 30 201 -12 minecraft:dirt
+execute if score #zs room matches 6 run fill 30 202 -12 30 202 -12 minecraft:podzol
+execute if score #zs room matches 6 run fill 44 201 -52 44 201 -52 minecraft:mossy_cobblestone
+execute if score #zs room matches 6 run fill 44 202 -52 44 202 -52 minecraft:podzol
+execute if score #zs room matches 6 run fill 46 201 -52 46 201 -52 minecraft:mossy_cobblestone
+execute if score #zs room matches 6 run fill 46 202 -52 46 202 -52 minecraft:podzol
+execute if score #zs room matches 6 run fill 45 201 -51 45 202 -51 minecraft:dirt
+execute if score #zs room matches 6 run fill 45 203 -51 45 203 -51 minecraft:podzol
+execute if score #zs room matches 6 run fill 30 201 -13 30 202 -13 minecraft:dirt
+execute if score #zs room matches 6 run fill 30 203 -13 30 203 -13 minecraft:podzol
+execute if score #zs room matches 6 run fill 44 201 -51 44 202 -51 minecraft:mossy_cobblestone
+execute if score #zs room matches 6 run fill 44 203 -51 44 203 -51 minecraft:podzol
+execute if score #zs room matches 6 run fill 46 201 -51 46 202 -51 minecraft:mossy_cobblestone
+execute if score #zs room matches 6 run fill 46 203 -51 46 203 -51 minecraft:podzol
+execute if score #zs room matches 6 run fill 41 201 -50 41 203 -49 minecraft:mossy_cobblestone
+execute if score #zs room matches 6 run fill 41 204 -50 41 204 -49 minecraft:podzol
+execute if score #zs room matches 6 run fill 45 201 -46 46 203 -45 minecraft:mossy_cobblestone
+execute if score #zs room matches 6 run fill 45 204 -46 46 204 -45 minecraft:podzol
+execute if score #zs room matches 6 run fill 42 201 -50 46 203 -47 minecraft:stone
+execute if score #zs room matches 6 run fill 42 204 -50 46 204 -47 minecraft:podzol
+execute if score #zs room matches 6 run fill 41 201 -48 41 203 -45 minecraft:stone
+execute if score #zs room matches 6 run fill 41 204 -48 41 204 -45 minecraft:podzol
+execute if score #zs room matches 6 run fill 42 201 -46 44 203 -45 minecraft:stone
+execute if score #zs room matches 6 run fill 42 204 -46 44 204 -45 minecraft:podzol
+execute if score #zs room matches 6 run fill 46 201 -32 46 205 -30 minecraft:mossy_cobblestone
+execute if score #zs room matches 6 run fill 46 206 -32 46 206 -30 minecraft:podzol
+execute if score #zs room matches 6 run fill 45 201 -31 45 205 -31 minecraft:mossy_cobblestone
+execute if score #zs room matches 6 run fill 45 206 -31 45 206 -31 minecraft:podzol
+execute if score #zs room matches 6 run fill 47 201 -31 47 205 -31 minecraft:mossy_cobblestone
+execute if score #zs room matches 6 run fill 47 206 -31 47 206 -31 minecraft:podzol
+execute if score #zs room matches 6 run fill 33 201 -39 35 206 -39 minecraft:mossy_cobblestone
+execute if score #zs room matches 6 run fill 33 207 -39 35 207 -39 minecraft:podzol
+execute if score #zs room matches 6 run fill 30 201 -39 32 206 -37 minecraft:stone
+execute if score #zs room matches 6 run fill 30 207 -39 32 207 -37 minecraft:podzol
+execute if score #zs room matches 6 run fill 33 201 -38 35 206 -37 minecraft:stone
+execute if score #zs room matches 7 run fill 33 207 -38 35 207 -37 minecraft:podzol
+execute if score #zs room matches 7 run fill 29 201 -15 29 207 -15 minecraft:mossy_cobblestone
+execute if score #zs room matches 7 run fill 29 208 -15 29 208 -15 minecraft:podzol
+execute if score #zs room matches 7 run fill 30 201 -15 30 207 -14 minecraft:stone
+execute if score #zs room matches 7 run fill 30 208 -15 30 208 -14 minecraft:podzol
+execute if score #zs room matches 7 run fill 29 201 -14 29 207 -14 minecraft:stone
+execute if score #zs room matches 7 run fill 29 208 -14 29 208 -14 minecraft:podzol
+execute if score #zs room matches 7 run fill 51 186 -41 57 199 -32 minecraft:stone
+execute if score #zs room matches 7 run fill 51 186 -30 57 199 -21 minecraft:stone
+execute if score #zs room matches 8 run fill 39 186 -26 46 199 -21 minecraft:stone
+execute if score #zs room matches 9 run fill 20 186 -9 25 199 -5 minecraft:stone
+execute if score #zs room matches 9 run fill 27 186 -9 39 199 -5 minecraft:stone
+execute if score #zs room matches 10 run fill 52 186 -40 56 186 -33 minecraft:moss_block
+execute if score #zs room matches 10 run fill 52 187 -40 56 188 -33 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 10 run fill 52 189 -40 56 201 -33 minecraft:air
+execute if score #zs room matches 11 run fill 52 186 -29 56 186 -22 minecraft:moss_block
+execute if score #zs room matches 11 run fill 52 187 -29 56 188 -22 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 11 run fill 52 189 -29 56 201 -22 minecraft:air
+execute if score #zs room matches 11 run fill 40 186 -25 45 186 -22 minecraft:moss_block
+execute if score #zs room matches 11 run fill 40 187 -25 45 188 -22 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 11 run fill 40 189 -25 45 201 -22 minecraft:air
+execute if score #zs room matches 12 run fill 21 186 -8 24 186 -6 minecraft:moss_block
+execute if score #zs room matches 12 run fill 21 187 -8 24 188 -6 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 12 run fill 21 189 -8 24 201 -6 minecraft:air
+execute if score #zs room matches 12 run fill 28 186 -8 38 186 -6 minecraft:moss_block
+execute if score #zs room matches 12 run fill 28 187 -8 38 188 -6 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 12 run fill 28 189 -8 38 201 -6 minecraft:air
+execute if score #zs room matches 12 positioned 49 201 -26 run function rlk:room/prop/f_tree_c
+execute if score #zs room matches 12 positioned 35 201 -16 run function rlk:room/prop/f_bush_a
+execute if score #zs room matches 12 positioned 50 201 -39 run function rlk:room/prop/f_rock_a
+execute if score #zs room matches 12 positioned 24 201 -9 run function rlk:room/prop/f_stump
+execute if score #zs room matches 12 positioned 48 202 -44 run function rlk:room/prop/f_ruin_b
+execute if score #zs room matches 12 positioned 42 201 -35 run function rlk:room/prop/f_ruin_b
+execute if score #zs room matches 12 positioned 54 201 -56 run function rlk:room/prop/f_rock_b
+execute if score #zs room matches 12 positioned 35 202 -31 run function rlk:room/prop/f_stump
+execute if score #zs room matches 12 positioned 35 201 -20 run function rlk:room/prop/f_stump
+execute if score #zs room matches 12 positioned 43 201 -27 run function rlk:room/prop/f_rock_a
+execute if score #zs room matches 12 positioned 39 202 -30 run function rlk:room/prop/f_stump
+execute if score #zs room matches 12 positioned 40 203 -32 run function rlk:room/prop/f_ruin_b
+execute if score #zs room matches 12 positioned 39 202 -29 run function rlk:room/prop/f_moss
+execute if score #zs room matches 12 positioned 29 201 -22 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 21 201 -19 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 38 201 -25 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 30 201 -28 run function rlk:room/prop/f_moss
+execute if score #zs room matches 12 positioned 54 201 -27 run function rlk:room/prop/f_flower
+execute if score #zs room matches 12 positioned 58 201 -33 run function rlk:room/prop/f_petal
+execute if score #zs room matches 12 positioned 41 201 -44 run function rlk:room/prop/f_flower
+execute if score #zs room matches 12 positioned 44 202 -30 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 49 203 -47 run function rlk:room/prop/f_flower
+execute if score #zs room matches 12 positioned 25 201 -3 run function rlk:room/prop/f_moss
+execute if score #zs room matches 12 positioned 49 202 -50 run function rlk:room/prop/f_moss
+execute if score #zs room matches 12 positioned 46 201 -38 run function rlk:room/prop/f_moss
+execute if score #zs room matches 12 positioned 28 201 -22 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 42 205 -50 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 49 201 -37 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 44 201 -36 run function rlk:room/prop/f_flower
+execute if score #zs room matches 12 positioned 39 202 -30 run function rlk:room/prop/f_moss
+execute if score #zs room matches 12 positioned 57 201 -37 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 21 201 -33 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 46 201 -58 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 28 202 -19 run function rlk:room/prop/f_petal
+execute if score #zs room matches 12 positioned 33 201 -8 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 40 201 -26 run function rlk:room/prop/f_moss
+execute if score #zs room matches 12 positioned 43 201 -54 run function rlk:room/prop/f_grass
+execute if score #zs room matches 12 positioned 42 205 -47 run function rlk:room/prop/f_moss
+execute if score #zs room matches 13 positioned 43 201 -38 run function rlk:room/prop/f_tree_a
+return 13

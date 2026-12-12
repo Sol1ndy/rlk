@@ -1,60 +1,68 @@
 # 구역 건설 (normal20_2, 테마 1): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-fill -40 200 -20 -21 200 -1 minecraft:tuff
-fill -40 201 -20 -21 210 -1 minecraft:stone
-fill -39 201 -19 -22 210 -2 minecraft:air
-fill -39 209 -19 -22 209 -2 minecraft:light[level=15]
-fill -36 200 -5 -32 200 -4 minecraft:deepslate
-fill -38 200 -19 -37 200 -18 minecraft:gravel
-fill -40 202 -7 -40 205 -7 minecraft:cobblestone
-fill -40 204 -15 -40 204 -11 minecraft:spruce_planks
-fill -40 206 -8 -40 209 -5 minecraft:coal_ore
-fill -21 201 -6 -21 203 -1 minecraft:copper_ore
-fill -21 202 -5 -21 202 -1 minecraft:cobblestone
-fill -21 204 -18 -21 205 -14 minecraft:iron_ore
-fill -21 201 -18 -21 202 -14 minecraft:tuff
-fill -25 201 -20 -21 202 -20 minecraft:tuff
-fill -27 207 -20 -25 207 -20 minecraft:cobblestone
-fill -22 206 -20 -22 209 -20 minecraft:cobblestone
-fill -27 210 -20 -23 210 -20 minecraft:coal_ore
-fill -38 201 -20 -38 202 -20 minecraft:iron_ore
-fill -26 202 -1 -24 204 -1 minecraft:copper_ore
-fill -37 202 -1 -34 203 -1 minecraft:tuff
-fill -39 201 -1 -36 203 -1 minecraft:coal_ore
-fill -34 206 -1 -34 209 -1 minecraft:tuff
-fill -29 210 -1 -28 210 -1 minecraft:tuff
-fill -40 210 -20 -21 210 -1 minecraft:polished_deepslate
-fill -39 210 -19 -22 210 -2 minecraft:air
-fill -31 201 -19 -30 201 -19 minecraft:tuff
-fill -22 201 -19 -22 201 -19 minecraft:tuff
-fill -31 201 -18 -31 201 -17 minecraft:tuff
-fill -30 201 -17 -30 201 -15 minecraft:tuff
-fill -26 201 -17 -22 201 -17 minecraft:tuff
-fill -27 201 -16 -27 201 -15 minecraft:tuff
-fill -29 201 -15 -28 201 -15 minecraft:tuff
-fill -29 201 -19 -29 201 -16 minecraft:cobbled_deepslate
-fill -29 202 -19 -29 202 -16 minecraft:tuff
-fill -23 201 -19 -23 201 -18 minecraft:cobbled_deepslate
-fill -23 202 -19 -23 202 -18 minecraft:tuff
-fill -30 201 -18 -30 201 -18 minecraft:cobbled_deepslate
-fill -30 202 -18 -30 202 -18 minecraft:tuff
-fill -26 201 -18 -24 201 -18 minecraft:cobbled_deepslate
-fill -26 202 -18 -24 202 -18 minecraft:tuff
-fill -22 201 -18 -22 201 -18 minecraft:cobbled_deepslate
-fill -22 202 -18 -22 202 -18 minecraft:tuff
-fill -27 201 -17 -27 201 -17 minecraft:cobbled_deepslate
-fill -27 202 -17 -27 202 -17 minecraft:tuff
-fill -28 201 -16 -28 201 -16 minecraft:cobbled_deepslate
-fill -28 202 -16 -28 202 -16 minecraft:tuff
-fill -28 201 -19 -24 202 -19 minecraft:cobbled_deepslate
-fill -28 203 -19 -24 203 -19 minecraft:tuff
-fill -28 201 -18 -27 202 -18 minecraft:cobbled_deepslate
-fill -28 203 -18 -27 203 -18 minecraft:tuff
-fill -28 201 -17 -28 202 -17 minecraft:cobbled_deepslate
-fill -28 203 -17 -28 203 -17 minecraft:tuff
-execute positioned -37 201 -11 run function rlk:room/prop/m_arch_z6
-execute positioned -36 201 -15 run function rlk:room/prop/m_ore_a
-execute positioned -39 201 -9 run function rlk:room/prop/m_rubble_a
-execute positioned -29 201 -9 run function rlk:room/prop/m_pebble
-execute positioned -33 201 -3 run function rlk:room/prop/m_pebble
-setblock -38 203 -2 minecraft:wall_torch[facing=north]
-setblock -39 203 -7 minecraft:wall_torch[facing=east]
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
+execute if score #zs room matches 1 run fill -40 200 -20 -21 200 -1 minecraft:tuff
+execute if score #zs room matches 1 run fill -40 201 -20 -40 209 -1 minecraft:stone
+execute if score #zs room matches 1 run fill -21 201 -20 -21 209 -1 minecraft:stone
+execute if score #zs room matches 1 run fill -39 201 -20 -22 209 -20 minecraft:stone
+execute if score #zs room matches 1 run fill -39 201 -1 -22 209 -1 minecraft:stone
+execute if score #zs room matches 2 run fill -39 201 -19 -22 208 -2 minecraft:air
+execute if score #zs room matches 2 run fill -39 209 -19 -22 209 -2 minecraft:light[level=15]
+execute if score #zs room matches 2 run fill -36 200 -5 -32 200 -4 minecraft:deepslate
+execute if score #zs room matches 2 run fill -38 200 -19 -37 200 -18 minecraft:gravel
+execute if score #zs room matches 2 run fill -40 202 -7 -40 205 -7 minecraft:cobblestone
+execute if score #zs room matches 2 run fill -40 204 -15 -40 204 -11 minecraft:spruce_planks
+execute if score #zs room matches 2 run fill -40 206 -8 -40 209 -5 minecraft:coal_ore
+execute if score #zs room matches 2 run fill -21 201 -6 -21 203 -1 minecraft:copper_ore
+execute if score #zs room matches 2 run fill -21 202 -5 -21 202 -1 minecraft:cobblestone
+execute if score #zs room matches 2 run fill -21 204 -18 -21 205 -14 minecraft:iron_ore
+execute if score #zs room matches 2 run fill -21 201 -18 -21 202 -14 minecraft:tuff
+execute if score #zs room matches 2 run fill -25 201 -20 -21 202 -20 minecraft:tuff
+execute if score #zs room matches 2 run fill -27 207 -20 -25 207 -20 minecraft:cobblestone
+execute if score #zs room matches 2 run fill -22 206 -20 -22 209 -20 minecraft:cobblestone
+execute if score #zs room matches 2 run fill -27 210 -20 -23 210 -20 minecraft:coal_ore
+execute if score #zs room matches 2 run fill -38 201 -20 -38 202 -20 minecraft:iron_ore
+execute if score #zs room matches 2 run fill -26 202 -1 -24 204 -1 minecraft:copper_ore
+execute if score #zs room matches 2 run fill -37 202 -1 -34 203 -1 minecraft:tuff
+execute if score #zs room matches 2 run fill -39 201 -1 -36 203 -1 minecraft:coal_ore
+execute if score #zs room matches 2 run fill -34 206 -1 -34 209 -1 minecraft:tuff
+execute if score #zs room matches 2 run fill -29 210 -1 -28 210 -1 minecraft:tuff
+execute if score #zs room matches 2 run fill -40 210 -20 -40 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill -21 210 -20 -21 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill -39 210 -20 -22 210 -20 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill -39 210 -1 -22 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill -39 210 -19 -22 210 -2 minecraft:air
+execute if score #zs room matches 2 run fill -31 201 -19 -30 201 -19 minecraft:tuff
+execute if score #zs room matches 2 run fill -22 201 -19 -22 201 -19 minecraft:tuff
+execute if score #zs room matches 2 run fill -31 201 -18 -31 201 -17 minecraft:tuff
+execute if score #zs room matches 2 run fill -30 201 -17 -30 201 -15 minecraft:tuff
+execute if score #zs room matches 2 run fill -26 201 -17 -22 201 -17 minecraft:tuff
+execute if score #zs room matches 2 run fill -27 201 -16 -27 201 -15 minecraft:tuff
+execute if score #zs room matches 2 run fill -29 201 -15 -28 201 -15 minecraft:tuff
+execute if score #zs room matches 2 run fill -29 201 -19 -29 201 -16 minecraft:cobbled_deepslate
+execute if score #zs room matches 2 run fill -29 202 -19 -29 202 -16 minecraft:tuff
+execute if score #zs room matches 2 run fill -23 201 -19 -23 201 -18 minecraft:cobbled_deepslate
+execute if score #zs room matches 2 run fill -23 202 -19 -23 202 -18 minecraft:tuff
+execute if score #zs room matches 2 run fill -30 201 -18 -30 201 -18 minecraft:cobbled_deepslate
+execute if score #zs room matches 2 run fill -30 202 -18 -30 202 -18 minecraft:tuff
+execute if score #zs room matches 2 run fill -26 201 -18 -24 201 -18 minecraft:cobbled_deepslate
+execute if score #zs room matches 2 run fill -26 202 -18 -24 202 -18 minecraft:tuff
+execute if score #zs room matches 2 run fill -22 201 -18 -22 201 -18 minecraft:cobbled_deepslate
+execute if score #zs room matches 2 run fill -22 202 -18 -22 202 -18 minecraft:tuff
+execute if score #zs room matches 2 run fill -27 201 -17 -27 201 -17 minecraft:cobbled_deepslate
+execute if score #zs room matches 2 run fill -27 202 -17 -27 202 -17 minecraft:tuff
+execute if score #zs room matches 2 run fill -28 201 -16 -28 201 -16 minecraft:cobbled_deepslate
+execute if score #zs room matches 2 run fill -28 202 -16 -28 202 -16 minecraft:tuff
+execute if score #zs room matches 2 run fill -28 201 -19 -24 202 -19 minecraft:cobbled_deepslate
+execute if score #zs room matches 2 run fill -28 203 -19 -24 203 -19 minecraft:tuff
+execute if score #zs room matches 2 run fill -28 201 -18 -27 202 -18 minecraft:cobbled_deepslate
+execute if score #zs room matches 2 run fill -28 203 -18 -27 203 -18 minecraft:tuff
+execute if score #zs room matches 2 run fill -28 201 -17 -28 202 -17 minecraft:cobbled_deepslate
+execute if score #zs room matches 2 run fill -28 203 -17 -28 203 -17 minecraft:tuff
+execute if score #zs room matches 2 positioned -37 201 -11 run function rlk:room/prop/m_arch_z6
+execute if score #zs room matches 2 positioned -36 201 -15 run function rlk:room/prop/m_ore_a
+execute if score #zs room matches 2 positioned -39 201 -9 run function rlk:room/prop/m_rubble_a
+execute if score #zs room matches 2 positioned -29 201 -9 run function rlk:room/prop/m_pebble
+execute if score #zs room matches 2 positioned -33 201 -3 run function rlk:room/prop/m_pebble
+execute if score #zs room matches 2 run setblock -38 203 -2 minecraft:wall_torch[facing=north]
+execute if score #zs room matches 2 run setblock -39 203 -7 minecraft:wall_torch[facing=east]
+return 3

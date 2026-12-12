@@ -9,4 +9,6 @@ scoreboard players operation #mobN tmp += #chapter room
 scoreboard players remove #mobN tmp 1
 execute if score #chapter room matches 2 unless score #mobTmp room matches 1 run function rlk:cm/c2/plan
 execute if score #chapter room matches 3 unless score #mobTmp room matches 1 run function rlk:cm/c3/plan
-function rlk:room/mob_loop
+# round Z: 한 틱에 다 소환하지 않는다 — 이 틱에 첫 묶음, 남은 수(#mobLeft room)는 다음 틱들에 room/mob_batch 가 이어서(room/combat_tick)
+scoreboard players operation #mobLeft room = #mobN tmp
+function rlk:room/mob_batch

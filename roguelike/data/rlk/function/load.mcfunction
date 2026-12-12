@@ -209,6 +209,7 @@ scoreboard objectives add room dummy
 scoreboard objectives add zid dummy
 scoreboard objectives add zkind dummy
 scoreboard objectives add zst dummy
+scoreboard objectives add zs dummy
 scoreboard objectives add ex0 dummy
 scoreboard objectives add ex1 dummy
 scoreboard objectives add ez0 dummy

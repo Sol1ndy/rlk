@@ -1,78 +1,86 @@
 # 구역 건설 (levelup5_5, 테마 7): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-fill -60 200 -20 -41 200 -1 minecraft:podzol
-fill -60 201 -20 -41 210 -1 minecraft:stone
-fill -59 201 -19 -42 210 -2 minecraft:air
-fill -59 209 -19 -42 209 -2 minecraft:light[level=15]
-fill -53 200 -7 -49 200 -6 minecraft:gravel
-fill -49 200 -6 -46 200 -3 minecraft:gravel
-fill -55 200 -10 -54 200 -8 minecraft:coarse_dirt
-fill -52 200 -14 -49 200 -12 minecraft:coarse_dirt
-fill -60 210 -16 -60 210 -11 minecraft:moss_block
-fill -60 210 -4 -60 210 -3 minecraft:birch_leaves[persistent=true]
-fill -60 209 -10 -60 210 -9 minecraft:oak_leaves[persistent=true]
-fill -60 206 -10 -60 206 -5 minecraft:calcite
-fill -60 209 -16 -60 210 -15 minecraft:oak_leaves[persistent=true]
-fill -41 209 -14 -41 210 -10 minecraft:birch_leaves[persistent=true]
-fill -41 201 -2 -41 202 -1 minecraft:calcite
-fill -41 210 -9 -41 210 -8 minecraft:birch_leaves[persistent=true]
-fill -41 206 -7 -41 208 -7 minecraft:calcite
-fill -43 210 -20 -43 210 -20 minecraft:prismarine
-fill -54 203 -20 -52 204 -20 minecraft:moss_block
-fill -60 209 -20 -55 210 -20 minecraft:oak_leaves[persistent=true]
-fill -50 210 -20 -50 210 -20 minecraft:prismarine
-fill -48 210 -20 -45 210 -20 minecraft:birch_leaves[persistent=true]
-fill -56 210 -1 -52 210 -1 minecraft:prismarine
-fill -47 210 -1 -42 210 -1 minecraft:oak_leaves[persistent=true]
-fill -60 210 -20 -41 210 -1 minecraft:polished_deepslate
-fill -59 210 -19 -42 210 -2 minecraft:air
-fill -58 201 -19 -58 201 -18 minecraft:podzol
-fill -50 201 -19 -50 201 -18 minecraft:podzol
-fill -59 201 -18 -59 201 -16 minecraft:podzol
-fill -49 201 -18 -49 201 -16 minecraft:podzol
-fill -58 201 -16 -58 201 -14 minecraft:podzol
-fill -50 201 -16 -50 201 -15 minecraft:podzol
-fill -54 201 -15 -51 201 -15 minecraft:podzol
-fill -57 201 -14 -55 201 -14 minecraft:podzol
-fill -58 201 -10 -58 201 -7 minecraft:podzol
-fill -59 201 -9 -59 201 -8 minecraft:podzol
-fill -57 201 -6 -57 201 -2 minecraft:podzol
-fill -59 201 -4 -59 201 -3 minecraft:podzol
-fill -58 201 -3 -58 201 -2 minecraft:podzol
-fill -57 201 -19 -57 201 -15 minecraft:dirt
-fill -57 202 -19 -57 202 -15 minecraft:podzol
-fill -52 201 -19 -51 201 -19 minecraft:dirt
-fill -52 202 -19 -51 202 -19 minecraft:podzol
-fill -51 201 -18 -51 201 -16 minecraft:dirt
-fill -51 202 -18 -51 202 -16 minecraft:podzol
-fill -58 201 -17 -58 201 -17 minecraft:dirt
-fill -58 202 -17 -58 202 -17 minecraft:podzol
-fill -50 201 -17 -50 201 -17 minecraft:dirt
-fill -50 202 -17 -50 202 -17 minecraft:podzol
-fill -54 201 -16 -52 201 -16 minecraft:dirt
-fill -54 202 -16 -52 202 -16 minecraft:podzol
-fill -56 201 -15 -55 201 -15 minecraft:dirt
-fill -56 202 -15 -55 202 -15 minecraft:podzol
-fill -59 201 -7 -59 201 -5 minecraft:dirt
-fill -59 202 -7 -59 202 -5 minecraft:podzol
-fill -58 201 -6 -58 201 -4 minecraft:dirt
-fill -58 202 -6 -58 202 -4 minecraft:podzol
-fill -56 201 -18 -52 202 -17 minecraft:dirt
-fill -56 203 -18 -52 203 -17 minecraft:podzol
-fill -56 201 -16 -55 202 -16 minecraft:dirt
-fill -56 203 -16 -55 203 -16 minecraft:podzol
-fill -56 201 -19 -53 207 -19 minecraft:calcite
-fill -56 208 -19 -53 208 -19 minecraft:podzol
-fill -48 201 -17 -47 207 -16 minecraft:calcite
-fill -48 208 -17 -47 208 -16 minecraft:podzol
-execute positioned -59 201 -15 run function rlk:room/prop/fo_col_a
-execute positioned -59 203 -6 run function rlk:room/prop/fo_rock_s
-execute positioned -51 203 -17 run function rlk:room/prop/fo_flower
-execute positioned -59 201 -15 run function rlk:room/prop/fo_flower
-execute positioned -53 201 -4 run function rlk:room/prop/p_grass
-execute positioned -42 201 -17 run function rlk:room/prop/fo_white
-execute positioned -50 201 -6 run function rlk:room/prop/p_grass
-execute positioned -47 201 -10 run function rlk:room/prop/p_grass
-execute positioned -53 201 -13 run function rlk:room/prop/fo_flower
-setblock -56 209 -19 minecraft:short_grass keep
-setblock -48 209 -17 minecraft:birch_leaves[persistent=true] keep
-setblock -47 209 -17 minecraft:short_grass keep
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
+execute if score #zs room matches 1 run fill -60 200 -20 -41 200 -1 minecraft:podzol
+execute if score #zs room matches 1 run fill -60 201 -20 -60 209 -1 minecraft:stone
+execute if score #zs room matches 1 run fill -41 201 -20 -41 209 -1 minecraft:stone
+execute if score #zs room matches 1 run fill -59 201 -20 -42 209 -20 minecraft:stone
+execute if score #zs room matches 1 run fill -59 201 -1 -42 209 -1 minecraft:stone
+execute if score #zs room matches 2 run fill -59 201 -19 -42 208 -2 minecraft:air
+execute if score #zs room matches 2 run fill -59 209 -19 -42 209 -2 minecraft:light[level=15]
+execute if score #zs room matches 2 run fill -53 200 -7 -49 200 -6 minecraft:gravel
+execute if score #zs room matches 2 run fill -49 200 -6 -46 200 -3 minecraft:gravel
+execute if score #zs room matches 2 run fill -55 200 -10 -54 200 -8 minecraft:coarse_dirt
+execute if score #zs room matches 2 run fill -52 200 -14 -49 200 -12 minecraft:coarse_dirt
+execute if score #zs room matches 2 run fill -60 210 -16 -60 210 -11 minecraft:moss_block
+execute if score #zs room matches 2 run fill -60 210 -4 -60 210 -3 minecraft:birch_leaves[persistent=true]
+execute if score #zs room matches 2 run fill -60 209 -10 -60 210 -9 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 2 run fill -60 206 -10 -60 206 -5 minecraft:calcite
+execute if score #zs room matches 2 run fill -60 209 -16 -60 210 -15 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 2 run fill -41 209 -14 -41 210 -10 minecraft:birch_leaves[persistent=true]
+execute if score #zs room matches 2 run fill -41 201 -2 -41 202 -1 minecraft:calcite
+execute if score #zs room matches 2 run fill -41 210 -9 -41 210 -8 minecraft:birch_leaves[persistent=true]
+execute if score #zs room matches 2 run fill -41 206 -7 -41 208 -7 minecraft:calcite
+execute if score #zs room matches 2 run fill -43 210 -20 -43 210 -20 minecraft:prismarine
+execute if score #zs room matches 2 run fill -54 203 -20 -52 204 -20 minecraft:moss_block
+execute if score #zs room matches 2 run fill -60 209 -20 -55 210 -20 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 2 run fill -50 210 -20 -50 210 -20 minecraft:prismarine
+execute if score #zs room matches 2 run fill -48 210 -20 -45 210 -20 minecraft:birch_leaves[persistent=true]
+execute if score #zs room matches 2 run fill -56 210 -1 -52 210 -1 minecraft:prismarine
+execute if score #zs room matches 2 run fill -47 210 -1 -42 210 -1 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 2 run fill -60 210 -20 -60 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill -41 210 -20 -41 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill -59 210 -20 -42 210 -20 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill -59 210 -1 -42 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill -59 210 -19 -42 210 -2 minecraft:air
+execute if score #zs room matches 2 run fill -58 201 -19 -58 201 -18 minecraft:podzol
+execute if score #zs room matches 2 run fill -50 201 -19 -50 201 -18 minecraft:podzol
+execute if score #zs room matches 2 run fill -59 201 -18 -59 201 -16 minecraft:podzol
+execute if score #zs room matches 2 run fill -49 201 -18 -49 201 -16 minecraft:podzol
+execute if score #zs room matches 2 run fill -58 201 -16 -58 201 -14 minecraft:podzol
+execute if score #zs room matches 2 run fill -50 201 -16 -50 201 -15 minecraft:podzol
+execute if score #zs room matches 2 run fill -54 201 -15 -51 201 -15 minecraft:podzol
+execute if score #zs room matches 2 run fill -57 201 -14 -55 201 -14 minecraft:podzol
+execute if score #zs room matches 2 run fill -58 201 -10 -58 201 -7 minecraft:podzol
+execute if score #zs room matches 2 run fill -59 201 -9 -59 201 -8 minecraft:podzol
+execute if score #zs room matches 2 run fill -57 201 -6 -57 201 -2 minecraft:podzol
+execute if score #zs room matches 2 run fill -59 201 -4 -59 201 -3 minecraft:podzol
+execute if score #zs room matches 2 run fill -58 201 -3 -58 201 -2 minecraft:podzol
+execute if score #zs room matches 2 run fill -57 201 -19 -57 201 -15 minecraft:dirt
+execute if score #zs room matches 2 run fill -57 202 -19 -57 202 -15 minecraft:podzol
+execute if score #zs room matches 2 run fill -52 201 -19 -51 201 -19 minecraft:dirt
+execute if score #zs room matches 2 run fill -52 202 -19 -51 202 -19 minecraft:podzol
+execute if score #zs room matches 2 run fill -51 201 -18 -51 201 -16 minecraft:dirt
+execute if score #zs room matches 2 run fill -51 202 -18 -51 202 -16 minecraft:podzol
+execute if score #zs room matches 2 run fill -58 201 -17 -58 201 -17 minecraft:dirt
+execute if score #zs room matches 2 run fill -58 202 -17 -58 202 -17 minecraft:podzol
+execute if score #zs room matches 2 run fill -50 201 -17 -50 201 -17 minecraft:dirt
+execute if score #zs room matches 2 run fill -50 202 -17 -50 202 -17 minecraft:podzol
+execute if score #zs room matches 2 run fill -54 201 -16 -52 201 -16 minecraft:dirt
+execute if score #zs room matches 2 run fill -54 202 -16 -52 202 -16 minecraft:podzol
+execute if score #zs room matches 2 run fill -56 201 -15 -55 201 -15 minecraft:dirt
+execute if score #zs room matches 2 run fill -56 202 -15 -55 202 -15 minecraft:podzol
+execute if score #zs room matches 2 run fill -59 201 -7 -59 201 -5 minecraft:dirt
+execute if score #zs room matches 2 run fill -59 202 -7 -59 202 -5 minecraft:podzol
+execute if score #zs room matches 2 run fill -58 201 -6 -58 201 -4 minecraft:dirt
+execute if score #zs room matches 2 run fill -58 202 -6 -58 202 -4 minecraft:podzol
+execute if score #zs room matches 2 run fill -56 201 -18 -52 202 -17 minecraft:dirt
+execute if score #zs room matches 2 run fill -56 203 -18 -52 203 -17 minecraft:podzol
+execute if score #zs room matches 2 run fill -56 201 -16 -55 202 -16 minecraft:dirt
+execute if score #zs room matches 2 run fill -56 203 -16 -55 203 -16 minecraft:podzol
+execute if score #zs room matches 2 run fill -56 201 -19 -53 207 -19 minecraft:calcite
+execute if score #zs room matches 2 run fill -56 208 -19 -53 208 -19 minecraft:podzol
+execute if score #zs room matches 2 run fill -48 201 -17 -47 207 -16 minecraft:calcite
+execute if score #zs room matches 2 run fill -48 208 -17 -47 208 -16 minecraft:podzol
+execute if score #zs room matches 2 positioned -59 201 -15 run function rlk:room/prop/fo_col_a
+execute if score #zs room matches 2 positioned -59 203 -6 run function rlk:room/prop/fo_rock_s
+execute if score #zs room matches 2 positioned -51 203 -17 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 2 positioned -59 201 -15 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 2 positioned -53 201 -4 run function rlk:room/prop/p_grass
+execute if score #zs room matches 2 positioned -42 201 -17 run function rlk:room/prop/fo_white
+execute if score #zs room matches 2 positioned -50 201 -6 run function rlk:room/prop/p_grass
+execute if score #zs room matches 2 positioned -47 201 -10 run function rlk:room/prop/p_grass
+execute if score #zs room matches 2 positioned -53 201 -13 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 2 run setblock -56 209 -19 minecraft:short_grass keep
+execute if score #zs room matches 2 run setblock -48 209 -17 minecraft:birch_leaves[persistent=true] keep
+execute if score #zs room matches 2 run setblock -47 209 -17 minecraft:short_grass keep
+return 3

@@ -539,6 +539,8 @@ scoreboard objectives remove yoiSk
 scoreboard objectives remove zid
 scoreboard objectives remove zkind
 scoreboard objectives remove zst
+scoreboard objectives remove zs
+schedule clear rlk:room/eq_tick
 scoreboard objectives remove stage
 data modify storage rlk:config installed set value 0b
 tellraw @a {"text":"[로그라이크] 시스템이 제거되었습니다. (/reload 하면 다시 설치됩니다. 완전히 끄려면 데이터팩을 비활성화하세요)","color":"red"}
