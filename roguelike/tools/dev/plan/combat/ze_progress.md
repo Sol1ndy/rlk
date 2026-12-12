@@ -326,7 +326,7 @@ lines), and functions run for every loaded entity on Paper as on vanilla. What r
   pack is farther than that from the camera in a room; the lobby's far props may pop at 64.
 - `view-distance` / `simulation-distance` on the server: the arenas are force-loaded, so they tick regardless.
 
-## 5. What was changed (commit 4c9e43556; all in lane ZE's paths)
+## 5. What was changed (commits 4c9e43556 and, for ZE-4e, the one after the lead's message about lane ZV)
 
 Every item is a performance change that must leave the game's state the same tick for tick. How that was checked is in 6.1.
 `data/rlk/function/` is left out of the paths.
@@ -340,6 +340,7 @@ Every item is a performance change that must leave the game's state the same tic
 | ZE-4b | `player/hunger`, new `player/hunger_nbt`, `load` (objective `foodC`, criterion `food`) | `data get entity @s foodLevel` every tick | javap `ServerPlayer.doTick`: after the player's own tick the game sets every `food` objective to the food level | the line reads `foodC`; while that score does not exist yet (objective added while the player is online and the bar has not changed since) the old NBT read runs (`hunger_nbt`) | trace equal incl. a food drop (6.1) |
 | ZE-4c | `player/health_tick`, new `player/health_calm`, `load` (objectives `hpDmg` = statistic `damage_taken`, `hpDth` = `deathCount`, `hpOk`) | `data get entity @s Health 100` every tick, only to notice that the camera player was hurt by the game | javap `Player.actuallyHurt`: every hurt that lowers health raises `damage_taken` by round(damage × 10) (not for the 3.4e38 of `/kill`, hence `deathCount`) | the read is skipped while: the last read saw full health (`hpOk`), no `damage_taken` and no death since, not dead, and it is not the tick's every-10th beat (a safety read twice a second, for a hurt under 0.05 points - which the statistic rounds to 0 - or a server plug-in that changes health without the statistic). In a skipped tick `health_calm` does what the rest of the function does at full health | trace equal incl. hurts of 3, 0.3, 5 and 1 points, one of them on a safety-read tick (6.1). Not covered by the simulator: death and respawn (read by eye against the code: `dead 1` and `deathCount` both force the read) |
 | ZE-4d | `tick.mcfunction:116`, new `player/dash_prev` | two `data get entity <body> Pos[n]`: the avatar's whole NBT twice a tick (25 µs each in the lead's bench; the body is the player itself when there is no avatar: over 100 µs each) | - | one marker summoned at the body, its `Pos` copied to storage `rlk:pos`, two storage reads, the marker killed in the same tick (never sent to a client) | trace equal (`dashPX` / `dashPZ` are compared; the simulator's storage read had to be made to floor like the game - it truncated, one off for negative coordinates) |
+| ZE-4e | `view/move:61-62` (free for this lane by the lead's message), `minimap/signature:2-3` (generator `tools/build_minimap.py`), new `util/pos_at` | the avatar's `Pos` read twice every tick for the walk (`#ax` / `#az`) and the body's `Pos` twice every second tick for the minimap cell. After lane ZV's change the avatar carries its 11 rig displays as passengers and one read serialises all of them: 99-125 µs a read (ZV's measurement) | lead's message; sim: `view/move` 6 NBT reads a tick | a marker summoned at the avatar for the tick (`util/pos_at`: `Pos` → storage `rlk:pos p`, killed at once); `data remove storage rlk:pos p` first, so that without an avatar the reads fail to 0 exactly as the old ones did | trace equal (lobby ×2, the run, the player-state scenario: `#ax` / `#az` / `#cx` / `#cz` and everything computed from them are compared); `hr/tests` `test_vi` 208/208, `test_wi`, `test_body` drive `view/move` in their own simulator. Not measured on the real server (done after the sessions of 6.3) |
 | ZE-5 | `lobby/obj/aim_step`, new `lobby/obj/aim_skip` | the lobby's aim ray: 50 steps of 0.35 blocks every tick, each asking for a lobby object within 1.0 | sim: 249 commands a tick in the lobby; real server 189-199 | where no object is within 4.5 blocks of the ray point, the next nine steps (3.15 blocks) cannot come within 1.0 of one: ten steps at once | trace equal; real server `lobby/obj/aim_step` 189 → 44-57 commands a tick |
 | ZE-6 | `combat/healorb_absorb:1` | comment said "체력 2 회복"; the code heals `#orbHealPct` (10 %) of max HP, as README says | text against code | comment only | - |
 
@@ -389,6 +390,10 @@ inventory), every score, all storage, the chat / title output, the scheduled fun
 | room fight with every element in turn (reactions, timers, icons) | 354 | equal | -2.4 % |
 | mid-boss 파수꾼 | 310 | equal | -0.8 % |
 | lobby, the camera player hurt by the game (3 / 0.3 / 5 / 1 points), food bar lowered, night vision cleared | 180 | equal | -10.5 % |
+
+The element and mid-boss rows were compared on the tree before ZE-4e (the marker read in `view/move` and the minimap); the
+other four rows were compared again with it. The profile of 6.2 and the real-server sessions of 6.3 are also from before ZE-4e
+(it removes two more avatar NBT reads a tick and adds five plain commands; the minimap's two reads every second tick likewise).
 
 Left out of the comparison, because they are the fixes' own bookkeeping and nothing else reads them: objectives `hbW` `hbH`
 `hbM` `foodC` `hpOk` `hpDmg` `hpDth`, `#hbD tmp`, `#food tmp` (only `player/hunger` read it), storage `rlk:hb` (read only by
@@ -452,6 +457,12 @@ then; after 1 008 / 1 233-1 402 / 2 152-2 194 / 3 248-3 320.) Per function: `mob
 count but without the two display writes and the macro on a quiet tick; `mob/shield_ensure` 20 → 14 per mob;
 `lobby/obj/aim_step` + `aim_skip` 189 → 65.
 
+The same traces show the new lines doing on the real server what the simulator assumed: `effect give … night_vision` answers
+"Unable to apply this effect (… has something stronger)" - nothing changes, nothing is sent; `player/hunger` finds `foodC` set
+and gives no saturation; `player/health_tick` takes the calm path (`hpOk` 1, no NBT read) and reads on the every-10th tick and
+while the bot is dead; `player/dash_prev` stores `dashPX` 9350 / `dashPZ` 3250 for the body at 93.5 / 32.5; `mob/shield_sync`
+teleports only the shields of mobs that moved (`tp` lines in the 15-mob tick 60 → 45).
+
 **Tick time, ms** — three sessions per tree, alternating (before, after, before, after …). The machine is shared with two other
 lanes' simulators and load checks, and it shows: the same set-up section (`pre`: join, lobby build) ran at a median of 13.6-15.5 ms
 in the three "before" sessions and 11.0 / 22.8 / 24.9 ms in the three "after" sessions. Read the columns as a range, not as a
@@ -500,19 +511,29 @@ Not read this round (no time): the mid-boss and boss HUD lines (`bossui/**`), `s
 
 ## 8. Gates on the final tree
 
+All on the final tree (the commit that holds ZE-4e), unless a row says otherwise.
+
 | gate | result |
 |---|---|
-| regeneration ×2 (the brief's command line, `--resourcepack $S/rp_engine`) | both passes exit 0, no change in the worktree after either, pack tree hash `28943ee2…` before, after pass 1 and after pass 2 (= `rp_rel6`); `diff -rq $S/rp_rel6 $S/rp_engine` empty: **no pack file changed** |
+| regeneration ×2 (the brief's command line, then `build_minimap.py`, `--resourcepack $S/rp_engine`) | both passes exit 0; pack tree hash `28943ee2…` before, after pass 1 and after pass 2 (= `rp_rel6`); no file differs from the committed tree after either pass. Run once in the worktree before ZE-4e (git clean after both passes) and once, for the final tree, in a plain copy of the committed `roguelike/` compared with `diff -rq` (so that the suites could use the worktree meanwhile) |
+| pack files changed | **none** (`diff -rq $S/rp_rel6 $S/rp_engine` empty) |
 | `python3 tools/check_mboss_pack.py` | 0 problem(s) |
-| load check on the real server (`loadcheck.sh … ze_final`) | `0 function load failure(s)`, `Done (2.777s)` |
+| load check on the real server (`loadcheck.sh … ze_final2`) | `0 function load failure(s)`, `Done (1.004s)` |
 | `python3 -I tools/dev/rplint.py $RP` | 0 problem(s) |
 | `python3 -I tools/dev/atlas_px.py $RP` | 13 109 184 px (13.109 M ≤ 13.2 M) |
-| `ztrace.py` unchanged tree against the final tree | equal in all six scenarios (6.1) |
-SUITES_ROWS
+| `ztrace.py` unchanged tree against the final tree | equal (6.1) |
+| `hr/tests`: `ident_hr` | passed (group `round Z ZE`) |
+| `hr/tests`: `test_cam` | all checks passed (172 ok) |
+| `hr/tests`: `test_seq` | all checks passed |
+| `hr/tests`: `test_vi` / `test_wi` / `test_body` / `test_flow` | 208/208 · 220/220 · 329/329 · 40/40 |
+| `cb/tests`: `test_cb` / `chainparry` | 418/418 · 117 patterns, 624 / 624 parryable hits perfect |
+| `az/tests_cm/test_fw_ap` (drives `mob/shield_ensure`) | all checks passed (before ZE-4e, which does not touch it) |
+| `bal/tests/test_bal` | 117/117 (before ZE-4e) |
 
-Suite changes, only where they assert the old lines: `hr/tests/ident_hr.py` has the allow group `round Z ZE` (the 19 files of
+Suite changes, only where they assert the old lines: `hr/tests/ident_hr.py` has the allow group `round Z ZE` (the 23 files of
 section 5); `hr/tests/test_cam.py` D1 reads the `round Z` groups, and D2 (every changed line of `rlk:tick` must be a known
-one) knows this lane's lines (the box, `player/dash_prev`) and the old forms they replace.
+one) knows this lane's lines (the box, `player/dash_prev`) and the old forms they replace. The two merge commits on the branch
+were made by `git merge --no-edit` and do not carry the trailer lines (already pushed; not rewritten).
 
 ## 9. What only a person in the game can check
 
@@ -541,9 +562,15 @@ one) knows this lane's lines (the box, `player/dash_prev`) and the old forms the
 - **Not done in my own lane**: the `snd` reset, the per-mob `Health` read, the guard selectors, the minimap's forced redraw (5.2,
   each with its reason); `bossui/**`, `shop/**`, `codex/**`, `invd/**`, `ditem/**`, `fx/**`, `util/**` were profiled only as part of
   the whole tick (none shows in a top list) and not read line by line; the 홍련 scenario was profiled, not trace-compared.
-- **Lane ZV** (`view/**`): `view/aim_step` 141 commands a tick in the lobby and in rooms (the same skip as ZE-5 works where the
-  ray looks for entities only); `view/move` reads the avatar's `OnGround` and more (6 NBT reads a tick, 25 µs each in the lead's
-  bench).
+- **The avatar's NBT after lane ZV's merge** (lead's message: rig displays ride the avatar, every avatar read or write
+  serialises them, about 100-125 µs each). Taken: `rlk:tick`'s last-position lines (ZE-4d) and `view/move:61-62`,
+  `minimap/signature` (ZE-4e). **Left**: `view/turn:4` (`Rotation[0]` of the avatar: a marker gets its yaw through `tp`, which
+  wraps the angle to ±180 - the avatar's stored yaw may not be wrapped, so the same number is not guaranteed; needs a look at
+  how `view/turn` uses it), `view/move:99-100` and `view/stop_h` (two `Motion` writes: writes cannot go through a marker; one
+  `data modify … Motion set from storage` would halve them but must carry the current vertical speed), `view/av_tick` (the
+  avatar's `Health` read every tick - the same problem as the mob's, 5.2), `view/aim_step` 141 commands a tick (the skip of
+  ZE-5 works where the ray looks for entities only). The on-demand reads (`player/dodge/away`, `dodge/body`, `dash_dir`,
+  `step_body`, `nudge`: two `Pos` reads each when a dodge / step starts) can take `util/pos_at` the same way; not done.
 - **Lane ZI** (`items/**`): `items/hook/tick_player` 148 commands a tick, `items/hook/tick_world` 21 selectors without a type a
   tick with nothing to find.
 - **Rooms (lane ZR)**: the door and the zone entry (3.3; file and line in 2.3); `run/**` has no open edit from me.
