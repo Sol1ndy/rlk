@@ -58,8 +58,11 @@ execute if score #f view matches 0 if score #s view matches -1 at @e[tag=rlk_av,
 execute if score #f view matches 1 if score #s view matches -1 at @e[tag=rlk_av,limit=1] rotated as @s rotated ~45 0 positioned ^ ^ ^1 run tp @e[tag=rlk_vmk,limit=1] ~ ~ ~
 # 걷는 방향으로 몸 돌리기(조준선을 봐야 하는 상태가 아니면)
 execute if score #lk view matches 0 run function rlk:view/turn
-execute store result score #ax view run data get entity @e[tag=rlk_av,limit=1] Pos[0] 1000
-execute store result score #az view run data get entity @e[tag=rlk_av,limit=1] Pos[2] 1000
+# round Z (레인 ZE): 아바타의 자리는 그 자리에 잠깐 세운 표식으로 읽는다(rlk:util/pos_at — 아바타의 NBT 전체를 두 번 읽지 않게)
+data remove storage rlk:pos p
+execute at @e[tag=rlk_av,limit=1] summon minecraft:marker run function rlk:util/pos_at
+execute store result score #ax view run data get storage rlk:pos p[0] 1000
+execute store result score #az view run data get storage rlk:pos p[2] 1000
 execute store result score #mx view run data get entity @e[tag=rlk_vmk,limit=1] Pos[0] 1000
 execute store result score #mz view run data get entity @e[tag=rlk_vmk,limit=1] Pos[2] 1000
 scoreboard players operation #mx view -= #ax view

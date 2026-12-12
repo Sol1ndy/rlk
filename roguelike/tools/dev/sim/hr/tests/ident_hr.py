@@ -276,7 +276,9 @@ LANE_ZE = 'round Z ZE (12-12): the every-tick path - the mob box, one-pass shiel
 ALLOW[LANE_ZE] = [F + r'(?:tick|load)\.mcfunction',
                   F + r'mob/(?:tick|outside|hb_spawn|hb_w|hb_txt|shield_ensure|shield_sync|shield_new|shield_new_end)\.mcfunction',
                   F + r'player/(?:tick|hunger|hunger_nbt|health_tick|health_calm|dash_prev)\.mcfunction',
-                  F + r'lobby/obj/(?:aim_step|aim_skip)\.mcfunction', F + r'combat/healorb_absorb\.mcfunction']
+                  F + r'lobby/obj/(?:aim_step|aim_skip)\.mcfunction', F + r'combat/healorb_absorb\.mcfunction',
+                  # the avatar's place read through a marker (util/pos_at): view/move's #ax / #az, the minimap's cell
+                  F + r'util/pos_at\.mcfunction', F + r'view/move\.mcfunction', F + r'minimap/signature\.mcfunction']
 # Round Z, lane ZV (12-12, wip/z-view; tools/dev/plan/combat/zv_progress.md): the walk stutter (the user: 「그냥 걸어다닐 때 캐릭터가
 # 시점을 뒤늦게 따라오면서 뚝뚝 끊기는 현상이 있어.」) - the player rig (rlk_pm) and the stand-in rig (rlk_pl) ride the avatar instead
 # of being teleported to it every tick: every generated file of char/motion/** changes (the rider height 1.8 leaves each pose's
