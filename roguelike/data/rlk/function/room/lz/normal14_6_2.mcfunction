@@ -1,5 +1,5 @@
 # 구역 건설 (normal14_6, 테마 2): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 -40 -41 200 -21 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 -40 -60 209 -21 minecraft:mossy_cobblestone
 execute if score #zs room matches 1 run fill -59 201 -40 -41 209 -40 minecraft:mossy_cobblestone
@@ -40,14 +40,14 @@ execute if score #zs room matches 5 run fill -49 209 -40 -47 210 -40 minecraft:m
 execute if score #zs room matches 5 run fill -54 201 -21 -54 210 -21 minecraft:oak_log
 execute if score #zs room matches 5 run fill -48 201 -21 -47 203 -21 minecraft:moss_block
 execute if score #zs room matches 5 run fill -57 201 -21 -52 204 -21 minecraft:cobblestone
-execute if score #zs room matches 5 run fill -49 204 -21 -45 205 -21 minecraft:stone
-execute if score #zs room matches 5 run fill -25 201 -40 -22 203 -40 minecraft:cobblestone
-execute if score #zs room matches 5 run fill -38 202 -40 -38 202 -40 minecraft:moss_block
-execute if score #zs room matches 5 run fill -34 210 -40 -30 210 -40 minecraft:oak_leaves[persistent=true]
-execute if score #zs room matches 5 run fill -29 201 -40 -24 203 -40 minecraft:moss_block
-execute if score #zs room matches 5 run fill -40 201 -19 -40 210 -19 minecraft:oak_log
-execute if score #zs room matches 5 run fill -40 208 -16 -40 208 -11 minecraft:moss_block
-execute if score #zs room matches 5 run fill -40 201 -13 -40 210 -13 minecraft:oak_log
+execute if score #zs room matches 6 run fill -49 204 -21 -45 205 -21 minecraft:stone
+execute if score #zs room matches 6 run fill -25 201 -40 -22 203 -40 minecraft:cobblestone
+execute if score #zs room matches 6 run fill -38 202 -40 -38 202 -40 minecraft:moss_block
+execute if score #zs room matches 6 run fill -34 210 -40 -30 210 -40 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 6 run fill -29 201 -40 -24 203 -40 minecraft:moss_block
+execute if score #zs room matches 6 run fill -40 201 -19 -40 210 -19 minecraft:oak_log
+execute if score #zs room matches 6 run fill -40 208 -16 -40 208 -11 minecraft:moss_block
+execute if score #zs room matches 6 run fill -40 201 -13 -40 210 -13 minecraft:oak_log
 execute if score #zs room matches 6 run fill -40 206 -9 -40 206 -7 minecraft:moss_block
 execute if score #zs room matches 6 run fill -40 210 -12 -40 210 -11 minecraft:cobblestone
 execute if score #zs room matches 6 run fill -40 207 -20 -40 209 -15 minecraft:moss_block
@@ -158,28 +158,28 @@ execute if score #zs room matches 6 run fill -55 202 -28 -55 202 -26 minecraft:p
 execute if score #zs room matches 6 run fill -15 201 -28 -13 201 -27 minecraft:dirt
 execute if score #zs room matches 6 run fill -15 202 -28 -13 202 -27 minecraft:podzol
 execute if score #zs room matches 6 run fill -12 201 -27 -11 201 -25 minecraft:dirt
-execute if score #zs room matches 6 run fill -12 202 -27 -11 202 -25 minecraft:podzol
-execute if score #zs room matches 6 run fill -13 201 -26 -13 201 -26 minecraft:dirt
-execute if score #zs room matches 6 run fill -13 202 -26 -13 202 -26 minecraft:podzol
-execute if score #zs room matches 6 run fill -10 201 -25 -10 201 -25 minecraft:dirt
-execute if score #zs room matches 6 run fill -10 202 -25 -10 202 -25 minecraft:podzol
-execute if score #zs room matches 6 run fill -59 201 -24 -58 201 -23 minecraft:dirt
-execute if score #zs room matches 6 run fill -59 202 -24 -58 202 -23 minecraft:podzol
-execute if score #zs room matches 6 run fill -39 201 -24 -37 201 -23 minecraft:dirt
-execute if score #zs room matches 6 run fill -39 202 -24 -37 202 -23 minecraft:podzol
-execute if score #zs room matches 6 run fill -51 201 -23 -51 201 -22 minecraft:dirt
-execute if score #zs room matches 6 run fill -51 202 -23 -51 202 -22 minecraft:podzol
-execute if score #zs room matches 6 run fill -41 201 -23 -40 201 -22 minecraft:dirt
-execute if score #zs room matches 6 run fill -41 202 -23 -40 202 -22 minecraft:podzol
-execute if score #zs room matches 6 run fill -36 201 -23 -35 201 -22 minecraft:dirt
-execute if score #zs room matches 6 run fill -36 202 -23 -35 202 -22 minecraft:podzol
-execute if score #zs room matches 6 run fill -42 201 -22 -42 201 -22 minecraft:dirt
-execute if score #zs room matches 6 run fill -42 202 -22 -42 202 -22 minecraft:podzol
-execute if score #zs room matches 6 run fill -34 201 -22 -34 201 -16 minecraft:dirt
-execute if score #zs room matches 6 run fill -34 202 -22 -34 202 -16 minecraft:podzol
-execute if score #zs room matches 6 run fill -35 201 -21 -35 201 -21 minecraft:dirt
-execute if score #zs room matches 6 run fill -35 202 -21 -35 202 -21 minecraft:podzol
-execute if score #zs room matches 6 run fill -33 201 -20 -33 201 -18 minecraft:dirt
+execute if score #zs room matches 7 run fill -12 202 -27 -11 202 -25 minecraft:podzol
+execute if score #zs room matches 7 run fill -13 201 -26 -13 201 -26 minecraft:dirt
+execute if score #zs room matches 7 run fill -13 202 -26 -13 202 -26 minecraft:podzol
+execute if score #zs room matches 7 run fill -10 201 -25 -10 201 -25 minecraft:dirt
+execute if score #zs room matches 7 run fill -10 202 -25 -10 202 -25 minecraft:podzol
+execute if score #zs room matches 7 run fill -59 201 -24 -58 201 -23 minecraft:dirt
+execute if score #zs room matches 7 run fill -59 202 -24 -58 202 -23 minecraft:podzol
+execute if score #zs room matches 7 run fill -39 201 -24 -37 201 -23 minecraft:dirt
+execute if score #zs room matches 7 run fill -39 202 -24 -37 202 -23 minecraft:podzol
+execute if score #zs room matches 7 run fill -51 201 -23 -51 201 -22 minecraft:dirt
+execute if score #zs room matches 7 run fill -51 202 -23 -51 202 -22 minecraft:podzol
+execute if score #zs room matches 7 run fill -41 201 -23 -40 201 -22 minecraft:dirt
+execute if score #zs room matches 7 run fill -41 202 -23 -40 202 -22 minecraft:podzol
+execute if score #zs room matches 7 run fill -36 201 -23 -35 201 -22 minecraft:dirt
+execute if score #zs room matches 7 run fill -36 202 -23 -35 202 -22 minecraft:podzol
+execute if score #zs room matches 7 run fill -42 201 -22 -42 201 -22 minecraft:dirt
+execute if score #zs room matches 7 run fill -42 202 -22 -42 202 -22 minecraft:podzol
+execute if score #zs room matches 7 run fill -34 201 -22 -34 201 -16 minecraft:dirt
+execute if score #zs room matches 7 run fill -34 202 -22 -34 202 -16 minecraft:podzol
+execute if score #zs room matches 7 run fill -35 201 -21 -35 201 -21 minecraft:dirt
+execute if score #zs room matches 7 run fill -35 202 -21 -35 202 -21 minecraft:podzol
+execute if score #zs room matches 7 run fill -33 201 -20 -33 201 -18 minecraft:dirt
 execute if score #zs room matches 7 run fill -33 202 -20 -33 202 -18 minecraft:podzol
 execute if score #zs room matches 7 run fill -35 201 -17 -35 201 -16 minecraft:dirt
 execute if score #zs room matches 7 run fill -35 202 -17 -35 202 -16 minecraft:podzol
@@ -252,9 +252,7 @@ execute if score #zs room matches 7 run fill -34 208 -14 -34 208 -14 minecraft:p
 execute if score #zs room matches 7 positioned -26 201 -17 run function rlk:room/prop/f_tree_c
 execute if score #zs room matches 7 positioned -25 201 -14 run function rlk:room/prop/f_ruin_b
 execute if score #zs room matches 7 positioned -55 204 -24 run function rlk:room/prop/f_ruin_b
-execute if score #zs room matches 7 positioned -51 201 -33 run function rlk:room/prop/f_tree_b
 execute if score #zs room matches 7 positioned -57 201 -37 run function rlk:room/prop/f_rock_a
-execute if score #zs room matches 7 positioned -27 201 -25 run function rlk:room/prop/f_tree_b
 execute if score #zs room matches 7 positioned -44 201 -25 run function rlk:room/prop/f_log_x
 execute if score #zs room matches 7 positioned -58 201 -34 run function rlk:room/prop/f_flower
 execute if score #zs room matches 7 positioned -12 201 -33 run function rlk:room/prop/f_flower
@@ -276,4 +274,6 @@ execute if score #zs room matches 7 positioned -38 201 -29 run function rlk:room
 execute if score #zs room matches 7 positioned -6 201 -25 run function rlk:room/prop/f_grass
 execute if score #zs room matches 7 positioned -40 201 -27 run function rlk:room/prop/f_grass
 execute if score #zs room matches 7 positioned -41 201 -27 run function rlk:room/prop/f_moss
-return 7
+execute if score #zs room matches 8 positioned -51 201 -33 run function rlk:room/prop/f_tree_b
+execute if score #zs room matches 8 positioned -27 201 -25 run function rlk:room/prop/f_tree_b
+return 8

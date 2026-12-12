@@ -1,10 +1,10 @@
 # 구역 건설 (levelup6_1, 테마 4): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 -20 19 200 -1 minecraft:podzol
 execute if score #zs room matches 1 run fill 0 201 -20 0 209 -1 minecraft:stone
 execute if score #zs room matches 1 run fill 19 201 -20 19 209 -1 minecraft:stone
 execute if score #zs room matches 1 run fill 1 201 -20 18 209 -20 minecraft:stone
-execute if score #zs room matches 1 run fill 1 201 -19 18 208 -1 minecraft:air
+execute if score #zs room matches 2 run fill 1 201 -19 18 208 -1 minecraft:air
 execute if score #zs room matches 2 run fill 1 209 -19 18 209 -1 minecraft:light[level=15]
 execute if score #zs room matches 2 run fill 0 200 0 19 200 19 minecraft:podzol
 execute if score #zs room matches 2 run fill 0 201 0 0 209 19 minecraft:stone
@@ -23,15 +23,15 @@ execute if score #zs room matches 3 run fill 0 210 -16 0 210 -13 minecraft:moss_
 execute if score #zs room matches 3 run fill 19 204 -8 19 204 -6 minecraft:moss_block
 execute if score #zs room matches 3 run fill 19 203 -3 19 204 -3 minecraft:tuff
 execute if score #zs room matches 3 run fill 19 204 -18 19 204 -14 minecraft:tuff
-execute if score #zs room matches 3 run fill 19 205 -5 19 207 -5 minecraft:calcite
-execute if score #zs room matches 3 run fill 19 210 -6 19 210 -3 minecraft:andesite
-execute if score #zs room matches 3 run fill 19 205 -5 19 208 -2 minecraft:calcite
-execute if score #zs room matches 3 run fill 0 208 -20 1 209 -20 minecraft:moss_block
-execute if score #zs room matches 3 run fill 11 203 -20 14 205 -20 minecraft:andesite
-execute if score #zs room matches 3 run fill 13 201 -20 18 204 -20 minecraft:tuff
-execute if score #zs room matches 3 run fill 3 202 -20 6 203 -20 minecraft:moss_block
-execute if score #zs room matches 3 run fill 0 209 13 0 210 17 minecraft:cherry_leaves[persistent=true]
-execute if score #zs room matches 3 run fill 0 207 14 0 210 18 minecraft:cobblestone
+execute if score #zs room matches 4 run fill 19 205 -5 19 207 -5 minecraft:calcite
+execute if score #zs room matches 4 run fill 19 210 -6 19 210 -3 minecraft:andesite
+execute if score #zs room matches 4 run fill 19 205 -5 19 208 -2 minecraft:calcite
+execute if score #zs room matches 4 run fill 0 208 -20 1 209 -20 minecraft:moss_block
+execute if score #zs room matches 4 run fill 11 203 -20 14 205 -20 minecraft:andesite
+execute if score #zs room matches 4 run fill 13 201 -20 18 204 -20 minecraft:tuff
+execute if score #zs room matches 4 run fill 3 202 -20 6 203 -20 minecraft:moss_block
+execute if score #zs room matches 4 run fill 0 209 13 0 210 17 minecraft:cherry_leaves[persistent=true]
+execute if score #zs room matches 4 run fill 0 207 14 0 210 18 minecraft:cobblestone
 execute if score #zs room matches 4 run fill 0 210 6 0 210 7 minecraft:calcite
 execute if score #zs room matches 4 run fill 19 210 13 19 210 14 minecraft:cherry_leaves[persistent=true]
 execute if score #zs room matches 4 run fill 19 210 11 19 210 14 minecraft:cherry_leaves[persistent=true]
@@ -98,7 +98,6 @@ execute if score #zs room matches 4 run fill 5 207 15 5 207 15 minecraft:podzol
 execute if score #zs room matches 4 run fill 3 201 9 4 207 10 minecraft:stone_bricks
 execute if score #zs room matches 4 run fill 3 208 9 4 208 10 minecraft:podzol
 execute if score #zs room matches 4 positioned 9 201 16 run function rlk:room/prop/i_lantern2
-execute if score #zs room matches 4 positioned 14 201 11 run function rlk:room/prop/i_sakura_big
 execute if score #zs room matches 4 positioned 1 201 6 run function rlk:room/prop/i_lantern
 execute if score #zs room matches 4 positioned 18 201 6 run function rlk:room/prop/i_lantern
 execute if score #zs room matches 4 positioned 1 201 16 run function rlk:room/prop/i_pillar
@@ -128,4 +127,5 @@ execute if score #zs room matches 4 run setblock 4 209 10 minecraft:short_grass 
 execute if score #zs room matches 4 run setblock 4 208 14 minecraft:short_grass keep
 execute if score #zs room matches 4 run setblock 4 208 15 minecraft:cherry_leaves[persistent=true] keep
 execute if score #zs room matches 4 run setblock 4 208 16 minecraft:short_grass keep
-return 4
+execute if score #zs room matches 5 positioned 14 201 11 run function rlk:room/prop/i_sakura_big
+return 5

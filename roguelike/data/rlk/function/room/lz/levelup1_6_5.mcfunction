@@ -1,5 +1,5 @@
 # 구역 건설 (levelup1_6, 테마 5 사막): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 40 19 200 59 minecraft:red_sand
 execute if score #zs room matches 1 run fill 0 201 40 0 214 59 minecraft:smooth_sandstone
 execute if score #zs room matches 1 run fill 1 201 40 19 214 40 minecraft:smooth_sandstone
@@ -298,26 +298,20 @@ execute if score #zs room matches 1 run fill 22 186 54 24 186 58 minecraft:sands
 execute if score #zs room matches 1 run fill 22 187 54 24 188 58 minecraft:sand
 execute if score #zs room matches 2 run fill 22 189 54 24 206 58 minecraft:air
 execute if score #zs room matches 3 positioned 14 206 53 run function rlk:room/prop/sd_ruin_z
-execute if score #zs room matches 4 positioned 7 206 49 run function rlk:room/prop/sd_palm
-execute if score #zs room matches 5 positioned 50 206 52 run function rlk:room/prop/sd_rock
-execute if score #zs room matches 6 positioned 9 206 55 run function rlk:room/prop/sd_palm
-execute if score #zs room matches 7 positioned 28 206 34 run function rlk:room/prop/sd_ruin_x
-execute if score #zs room matches 8 positioned 12 206 48 run function rlk:room/prop/sd_ruin_z
-execute if score #zs room matches 9 positioned 29 206 58 run function rlk:room/prop/sd_obelisk
-execute if score #zs room matches 10 positioned 32 208 39 run function rlk:room/prop/sd_rock_s
-execute if score #zs room matches 11 positioned 55 206 52 run function rlk:room/prop/sd_ruin_x
-execute if score #zs room matches 12 positioned 33 207 45 run function rlk:room/prop/sd_obelisk
-execute if score #zs room matches 13 positioned 33 206 58 run function rlk:room/prop/sd_rock_s
-execute if score #zs room matches 14 positioned 21 206 35 run function rlk:room/prop/sd_pots
-execute if score #zs room matches 15 positioned 38 206 49 run function rlk:room/prop/sd_obelisk
-execute if score #zs room matches 16 positioned 37 206 52 run function rlk:room/prop/sd_rock
-execute if score #zs room matches 17 positioned 43 209 58 run function rlk:room/prop/sd_obelisk
-execute if score #zs room matches 18 positioned 43 206 49 run function rlk:room/prop/sd_dry
-execute if score #zs room matches 18 positioned 43 209 56 run function rlk:room/prop/sd_dry
-execute if score #zs room matches 18 positioned 43 206 47 run function rlk:room/prop/sd_bush
-execute if score #zs room matches 18 positioned 53 206 58 run function rlk:room/prop/sd_dry
-execute if score #zs room matches 18 positioned 26 206 50 run function rlk:room/prop/sd_dry
-execute if score #zs room matches 18 positioned 26 206 50 run function rlk:room/prop/sd_bush
+execute if score #zs room matches 4 positioned 50 206 52 run function rlk:room/prop/sd_rock
+execute if score #zs room matches 5 positioned 28 206 34 run function rlk:room/prop/sd_ruin_x
+execute if score #zs room matches 6 positioned 12 206 48 run function rlk:room/prop/sd_ruin_z
+execute if score #zs room matches 7 positioned 32 208 39 run function rlk:room/prop/sd_rock_s
+execute if score #zs room matches 8 positioned 55 206 52 run function rlk:room/prop/sd_ruin_x
+execute if score #zs room matches 9 positioned 33 206 58 run function rlk:room/prop/sd_rock_s
+execute if score #zs room matches 10 positioned 21 206 35 run function rlk:room/prop/sd_pots
+execute if score #zs room matches 11 positioned 37 206 52 run function rlk:room/prop/sd_rock
+execute if score #zs room matches 12 positioned 43 206 49 run function rlk:room/prop/sd_dry
+execute if score #zs room matches 13 positioned 43 209 56 run function rlk:room/prop/sd_dry
+execute if score #zs room matches 14 positioned 43 206 47 run function rlk:room/prop/sd_bush
+execute if score #zs room matches 15 positioned 53 206 58 run function rlk:room/prop/sd_dry
+execute if score #zs room matches 16 positioned 26 206 50 run function rlk:room/prop/sd_dry
+execute if score #zs room matches 17 positioned 26 206 50 run function rlk:room/prop/sd_bush
 execute if score #zs room matches 18 positioned 31 206 31 run function rlk:room/prop/sd_bush
 execute if score #zs room matches 18 positioned 53 206 43 run function rlk:room/prop/sd_dry
 execute if score #zs room matches 18 positioned 52 206 41 run function rlk:room/prop/sd_dry
@@ -343,4 +337,10 @@ execute if score #zs room matches 18 run setblock 57 214 43 minecraft:dead_bush 
 execute if score #zs room matches 18 run setblock 57 214 44 minecraft:dead_bush keep
 execute if score #zs room matches 18 run setblock 57 214 46 minecraft:dead_bush keep
 execute if score #zs room matches 18 run setblock 58 214 44 minecraft:dead_bush keep
-return 18
+execute if score #zs room matches 19 positioned 7 206 49 run function rlk:room/prop/sd_palm
+execute if score #zs room matches 19 positioned 9 206 55 run function rlk:room/prop/sd_palm
+execute if score #zs room matches 19 positioned 29 206 58 run function rlk:room/prop/sd_obelisk
+execute if score #zs room matches 19 positioned 33 207 45 run function rlk:room/prop/sd_obelisk
+execute if score #zs room matches 19 positioned 38 206 49 run function rlk:room/prop/sd_obelisk
+execute if score #zs room matches 19 positioned 43 209 58 run function rlk:room/prop/sd_obelisk
+return 19

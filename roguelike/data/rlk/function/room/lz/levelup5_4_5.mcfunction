@@ -1,5 +1,5 @@
 # 구역 건설 (levelup5_4, 테마 5 사막): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -40 200 40 -21 200 59 minecraft:red_sand
 execute if score #zs room matches 1 run fill -40 201 40 -40 209 59 minecraft:smooth_sandstone
 execute if score #zs room matches 1 run fill -21 201 40 -21 209 59 minecraft:smooth_sandstone
@@ -75,7 +75,6 @@ execute if score #zs room matches 1 run fill -24 187 48 -22 188 58 minecraft:san
 execute if score #zs room matches 2 run fill -24 189 48 -22 201 58 minecraft:air
 execute if score #zs room matches 3 positioned -39 201 51 run function rlk:room/prop/sd_rock_s
 execute if score #zs room matches 3 positioned -37 201 55 run function rlk:room/prop/sd_rock
-execute if score #zs room matches 3 positioned -39 204 47 run function rlk:room/prop/sd_obelisk
 execute if score #zs room matches 3 positioned -25 201 46 run function rlk:room/prop/sd_obelisk
 execute if score #zs room matches 3 positioned -22 201 58 run function rlk:room/prop/sd_bush
 execute if score #zs room matches 3 positioned -27 201 50 run function rlk:room/prop/sd_dry
@@ -86,4 +85,5 @@ execute if score #zs room matches 3 positioned -23 201 57 run function rlk:room/
 execute if score #zs room matches 3 positioned -35 201 56 run function rlk:room/prop/sd_dry
 execute if score #zs room matches 3 positioned -27 201 51 run function rlk:room/prop/sd_dry
 execute if score #zs room matches 3 run setblock -34 208 57 minecraft:dead_bush keep
-return 3
+execute if score #zs room matches 4 positioned -39 204 47 run function rlk:room/prop/sd_obelisk
+return 4

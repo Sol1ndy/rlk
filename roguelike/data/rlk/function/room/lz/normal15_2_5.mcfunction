@@ -1,5 +1,5 @@
 # 구역 건설 (normal15_2, 테마 5 우림): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 -20 -41 200 -1 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 -20 -60 209 -1 minecraft:moss_block
 execute if score #zs room matches 1 run fill -59 201 -20 -41 209 -20 minecraft:moss_block
@@ -59,12 +59,12 @@ execute if score #zs room matches 4 run fill -37 210 -1 -36 210 -1 minecraft:sto
 execute if score #zs room matches 4 run fill -28 210 -1 -26 210 -1 minecraft:stone
 execute if score #zs room matches 4 run fill -60 210 -20 -60 210 -1 minecraft:polished_deepslate
 execute if score #zs room matches 4 run fill -59 210 -20 -41 210 -20 minecraft:polished_deepslate
-execute if score #zs room matches 4 run fill -59 210 -1 -41 210 -1 minecraft:polished_deepslate
-execute if score #zs room matches 4 run fill -59 210 -19 -41 210 -2 minecraft:air
-execute if score #zs room matches 4 run fill -40 210 -40 -40 210 -21 minecraft:polished_deepslate
-execute if score #zs room matches 4 run fill -21 210 -40 -21 210 -21 minecraft:polished_deepslate
-execute if score #zs room matches 4 run fill -39 210 -40 -22 210 -40 minecraft:polished_deepslate
-execute if score #zs room matches 4 run fill -39 210 -39 -22 210 -21 minecraft:air
+execute if score #zs room matches 5 run fill -59 210 -1 -41 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 5 run fill -59 210 -19 -41 210 -2 minecraft:air
+execute if score #zs room matches 5 run fill -40 210 -40 -40 210 -21 minecraft:polished_deepslate
+execute if score #zs room matches 5 run fill -21 210 -40 -21 210 -21 minecraft:polished_deepslate
+execute if score #zs room matches 5 run fill -39 210 -40 -22 210 -40 minecraft:polished_deepslate
+execute if score #zs room matches 5 run fill -39 210 -39 -22 210 -21 minecraft:air
 execute if score #zs room matches 5 run fill -21 210 -20 -21 210 -1 minecraft:polished_deepslate
 execute if score #zs room matches 5 run fill -40 210 -1 -22 210 -1 minecraft:polished_deepslate
 execute if score #zs room matches 5 run fill -40 210 -20 -22 210 -2 minecraft:air
@@ -158,14 +158,11 @@ execute if score #zs room matches 8 positioned -27 201 -20 run function rlk:room
 execute if score #zs room matches 8 positioned -48 201 -6 run function rlk:room/prop/sf_mush_red
 execute if score #zs room matches 8 positioned -36 201 -30 run function rlk:room/prop/sf_rock
 execute if score #zs room matches 8 positioned -55 201 -7 run function rlk:room/prop/sf_mush_s
-execute if score #zs room matches 8 positioned -35 201 -18 run function rlk:room/prop/sf_tree
 execute if score #zs room matches 8 positioned -27 203 -28 run function rlk:room/prop/sf_bush
 execute if score #zs room matches 8 positioned -52 201 -9 run function rlk:room/prop/sf_ruin_x
 execute if score #zs room matches 8 positioned -32 201 -32 run function rlk:room/prop/sf_lamp
 execute if score #zs room matches 8 positioned -54 201 -19 run function rlk:room/prop/sf_log_x
 execute if score #zs room matches 8 positioned -47 201 -17 run function rlk:room/prop/sf_lamp
-execute if score #zs room matches 8 positioned -44 201 -16 run function rlk:room/prop/sf_tree
-execute if score #zs room matches 8 positioned -40 201 -13 run function rlk:room/prop/sf_tree
 execute if score #zs room matches 8 positioned -40 201 -3 run function rlk:room/prop/sf_rock
 execute if score #zs room matches 8 positioned -25 201 -4 run function rlk:room/prop/sf_lamp
 execute if score #zs room matches 8 positioned -24 201 -18 run function rlk:room/prop/sf_mush_s
@@ -209,4 +206,7 @@ execute if score #zs room matches 8 run setblock -22 209 -23 minecraft:fern keep
 execute if score #zs room matches 8 run setblock -22 209 -22 minecraft:fern keep
 execute if score #zs room matches 8 run setblock -22 209 -21 minecraft:fern keep
 execute if score #zs room matches 8 run setblock -22 209 -20 minecraft:fern keep
-return 8
+execute if score #zs room matches 9 positioned -35 201 -18 run function rlk:room/prop/sf_tree
+execute if score #zs room matches 9 positioned -44 201 -16 run function rlk:room/prop/sf_tree
+execute if score #zs room matches 9 positioned -40 201 -13 run function rlk:room/prop/sf_tree
+return 9

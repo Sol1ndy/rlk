@@ -1,5 +1,5 @@
 # 구역 건설 (normal18_7, 테마 4): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 40 -41 200 59 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 40 -41 214 59 minecraft:stone
 execute if score #zs room matches 2 run fill -59 201 41 -42 214 58 minecraft:air
@@ -77,10 +77,8 @@ execute if score #zs room matches 11 run fill -56 201 44 -55 211 44 minecraft:mo
 execute if score #zs room matches 11 run fill -56 212 44 -55 212 44 minecraft:podzol
 execute if score #zs room matches 11 run fill -56 201 43 -55 211 43 minecraft:stone_bricks
 execute if score #zs room matches 11 run fill -56 212 43 -55 212 43 minecraft:podzol
-execute if score #zs room matches 11 positioned -55 205 54 run function rlk:room/prop/i_house_a_r1
 execute if score #zs room matches 11 positioned -42 205 41 run function rlk:room/prop/i_lantern
 execute if score #zs room matches 11 positioned -44 206 56 run function rlk:room/prop/i_pillar
-execute if score #zs room matches 11 positioned -59 205 54 run function rlk:room/prop/i_grass
 execute if score #zs room matches 11 positioned -58 205 42 run function rlk:room/prop/i_petal
 execute if score #zs room matches 11 positioned -49 208 58 run function rlk:room/prop/i_petal
 execute if score #zs room matches 11 positioned -46 205 49 run function rlk:room/prop/i_grass
@@ -96,4 +94,6 @@ execute if score #zs room matches 11 run setblock -55 213 44 minecraft:short_gra
 execute if score #zs room matches 11 run setblock -50 212 43 minecraft:short_grass keep
 execute if score #zs room matches 11 run setblock -55 213 43 minecraft:cherry_leaves[persistent=true] keep
 execute if score #zs room matches 11 run setblock -56 213 44 minecraft:short_grass keep
-return 11
+execute if score #zs room matches 12 positioned -55 205 54 run function rlk:room/prop/i_house_a_r1
+execute if score #zs room matches 12 positioned -59 205 54 run function rlk:room/prop/i_grass
+return 12

@@ -1,5 +1,5 @@
 # 구역 건설 (normal29_3, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -40 200 -40 -21 200 -21 minecraft:podzol
 execute if score #zs room matches 1 run fill -40 201 -40 -40 209 -21 minecraft:stone
 execute if score #zs room matches 1 run fill -21 201 -40 -21 209 -21 minecraft:stone
@@ -56,10 +56,8 @@ execute if score #zs room matches 2 run fill -39 201 -28 -39 206 -27 minecraft:a
 execute if score #zs room matches 2 run fill -39 207 -28 -39 207 -27 minecraft:podzol
 execute if score #zs room matches 2 run fill -39 201 -26 -39 206 -24 minecraft:stone
 execute if score #zs room matches 2 run fill -39 207 -26 -39 207 -24 minecraft:podzol
-execute if score #zs room matches 2 positioned -25 201 -28 run function rlk:room/prop/p_oak
 execute if score #zs room matches 2 positioned -23 201 -34 run function rlk:room/prop/p_boulder
 execute if score #zs room matches 2 positioned -35 202 -32 run function rlk:room/prop/p_ruin_z
-execute if score #zs room matches 2 positioned -24 201 -36 run function rlk:room/prop/p_oak
 execute if score #zs room matches 2 positioned -24 201 -26 run function rlk:room/prop/p_lantern
 execute if score #zs room matches 2 positioned -32 201 -30 run function rlk:room/prop/p_dandelion
 execute if score #zs room matches 2 positioned -25 201 -27 run function rlk:room/prop/p_wildflower
@@ -74,4 +72,6 @@ execute if score #zs room matches 2 run setblock -39 208 -27 minecraft:azalea_le
 execute if score #zs room matches 2 run setblock -39 208 -26 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 2 run setblock -39 208 -25 minecraft:short_grass keep
 execute if score #zs room matches 2 run setblock -39 208 -24 minecraft:azalea_leaves[persistent=true] keep
-return 2
+execute if score #zs room matches 3 positioned -25 201 -28 run function rlk:room/prop/p_oak
+execute if score #zs room matches 3 positioned -24 201 -36 run function rlk:room/prop/p_oak
+return 3

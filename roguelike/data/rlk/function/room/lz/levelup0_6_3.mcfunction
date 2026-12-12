@@ -1,5 +1,5 @@
 # 구역 건설 (levelup0_6, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 20 200 20 39 200 39 minecraft:podzol
 execute if score #zs room matches 1 run fill 20 201 20 20 209 39 minecraft:stone
 execute if score #zs room matches 1 run fill 21 201 20 39 209 20 minecraft:stone
@@ -74,9 +74,7 @@ execute if score #zs room matches 6 run fill 27 189 33 32 201 38 minecraft:air
 execute if score #zs room matches 6 positioned 26 201 23 run function rlk:room/prop/p_boulder
 execute if score #zs room matches 6 positioned 46 201 35 run function rlk:room/prop/p_ruin_x
 execute if score #zs room matches 6 positioned 52 201 36 run function rlk:room/prop/p_pillar_ruin
-execute if score #zs room matches 6 positioned 51 201 34 run function rlk:room/prop/p_oak_big
 execute if score #zs room matches 6 positioned 31 201 23 run function rlk:room/prop/p_fence_x
-execute if score #zs room matches 6 positioned 45 201 32 run function rlk:room/prop/p_oak
 execute if score #zs room matches 6 positioned 30 203 29 run function rlk:room/prop/p_fence_x
 execute if score #zs room matches 6 positioned 37 201 25 run function rlk:room/prop/p_boulder_s
 execute if score #zs room matches 6 positioned 29 202 28 run function rlk:room/prop/p_wildflower
@@ -90,11 +88,13 @@ execute if score #zs room matches 6 positioned 28 201 22 run function rlk:room/p
 execute if score #zs room matches 6 positioned 53 201 35 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 6 positioned 21 201 30 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 6 positioned 30 201 33 run function rlk:room/prop/p_wildflower
-execute if score #zs room matches 6 positioned 44 201 32 run function rlk:room/prop/p_grass
 execute if score #zs room matches 6 positioned 40 201 32 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 6 positioned 58 202 35 run function rlk:room/prop/p_grass
 execute if score #zs room matches 6 positioned 51 201 38 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 6 positioned 42 201 22 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 6 positioned 50 201 30 run function rlk:room/prop/p_grass
 execute if score #zs room matches 6 run setblock 39 209 38 minecraft:short_grass keep
-return 6
+execute if score #zs room matches 7 positioned 51 201 34 run function rlk:room/prop/p_oak_big
+execute if score #zs room matches 7 positioned 45 201 32 run function rlk:room/prop/p_oak
+execute if score #zs room matches 7 positioned 44 201 32 run function rlk:room/prop/p_grass
+return 7

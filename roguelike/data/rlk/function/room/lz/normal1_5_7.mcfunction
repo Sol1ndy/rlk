@@ -1,5 +1,5 @@
 # 구역 건설 (normal1_5, 테마 7): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 -40 -41 200 -21 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 -40 -60 209 -21 minecraft:stone
 execute if score #zs room matches 1 run fill -59 201 -40 -41 209 -40 minecraft:stone
@@ -309,8 +309,7 @@ execute if score #zs room matches 5 run setblock -39 200 -25 minecraft:seagrass
 execute if score #zs room matches 5 run setblock -36 200 -32 minecraft:seagrass
 execute if score #zs room matches 5 run setblock -36 200 -27 minecraft:sea_pickle[pickles=2,waterlogged=true]
 execute if score #zs room matches 5 run setblock -36 200 -26 minecraft:sea_pickle[pickles=1,waterlogged=true]
-execute if score #zs room matches 6 positioned -55 201 10 run function rlk:room/prop/fo_tree_b
-execute if score #zs room matches 7 positioned -31 201 -22 run function rlk:room/prop/fo_lamp2
+execute if score #zs room matches 6 positioned -31 201 -22 run function rlk:room/prop/fo_lamp2
 execute if score #zs room matches 7 positioned -56 201 12 run function rlk:room/prop/fo_lamp
 execute if score #zs room matches 7 positioned -59 204 -22 run function rlk:room/prop/fo_col_b
 execute if score #zs room matches 7 positioned -56 203 -4 run function rlk:room/prop/fo_ruin_x
@@ -380,4 +379,5 @@ execute if score #zs room matches 7 run setblock -31 208 -29 minecraft:birch_lea
 execute if score #zs room matches 7 run setblock -30 209 -39 minecraft:birch_leaves[persistent=true] keep
 execute if score #zs room matches 7 run setblock -29 209 -39 minecraft:birch_leaves[persistent=true] keep
 execute if score #zs room matches 7 run setblock -29 209 -32 minecraft:birch_leaves[persistent=true] keep
-return 7
+execute if score #zs room matches 8 positioned -55 201 10 run function rlk:room/prop/fo_tree_b
+return 8

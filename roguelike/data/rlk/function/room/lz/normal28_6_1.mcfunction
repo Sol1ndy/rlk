@@ -1,5 +1,5 @@
 # 구역 건설 (normal28_6, 테마 1): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -20 200 20 -1 200 39 minecraft:tuff
 execute if score #zs room matches 1 run fill -20 201 20 -20 214 39 minecraft:stone
 execute if score #zs room matches 1 run fill -19 201 20 -1 214 20 minecraft:stone
@@ -76,9 +76,9 @@ execute if score #zs room matches 7 run fill -11 201 26 -11 204 38 minecraft:cob
 execute if score #zs room matches 7 run fill -11 205 26 -11 205 38 minecraft:tuff
 execute if score #zs room matches 7 run fill -7 201 26 -3 204 38 minecraft:cobbled_deepslate
 execute if score #zs room matches 7 run fill -7 205 26 -3 205 38 minecraft:tuff
-execute if score #zs room matches 7 run fill -10 201 27 -10 204 27 minecraft:cobbled_deepslate
-execute if score #zs room matches 7 run fill -10 205 27 -10 205 27 minecraft:tuff
-execute if score #zs room matches 7 run fill -8 201 28 -8 204 38 minecraft:cobbled_deepslate
+execute if score #zs room matches 8 run fill -10 201 27 -10 204 27 minecraft:cobbled_deepslate
+execute if score #zs room matches 8 run fill -10 205 27 -10 205 27 minecraft:tuff
+execute if score #zs room matches 8 run fill -8 201 28 -8 204 38 minecraft:cobbled_deepslate
 execute if score #zs room matches 8 run fill -8 205 28 -8 205 38 minecraft:tuff
 execute if score #zs room matches 8 run fill -10 201 30 -9 204 38 minecraft:cobbled_deepslate
 execute if score #zs room matches 8 run fill -10 205 30 -9 205 38 minecraft:tuff
@@ -136,9 +136,9 @@ execute if score #zs room matches 9 run fill -8 201 26 -8 205 27 minecraft:cobbl
 execute if score #zs room matches 9 run fill -8 206 26 -8 206 27 minecraft:tuff
 execute if score #zs room matches 9 run fill -9 201 27 -9 205 27 minecraft:cobbled_deepslate
 execute if score #zs room matches 9 run fill -9 206 27 -9 206 27 minecraft:tuff
-execute if score #zs room matches 9 run fill 5 201 34 5 205 37 minecraft:cobbled_deepslate
-execute if score #zs room matches 9 run fill 5 206 34 5 206 37 minecraft:tuff
-execute if score #zs room matches 9 run fill 15 201 34 15 205 36 minecraft:cobbled_deepslate
+execute if score #zs room matches 10 run fill 5 201 34 5 205 37 minecraft:cobbled_deepslate
+execute if score #zs room matches 10 run fill 5 206 34 5 206 37 minecraft:tuff
+execute if score #zs room matches 10 run fill 15 201 34 15 205 36 minecraft:cobbled_deepslate
 execute if score #zs room matches 10 run fill 15 206 34 15 206 36 minecraft:tuff
 execute if score #zs room matches 10 run fill 6 201 35 14 205 35 minecraft:cobbled_deepslate
 execute if score #zs room matches 10 run fill 6 206 35 14 206 35 minecraft:tuff
@@ -198,10 +198,8 @@ execute if score #zs room matches 10 run fill 11 201 51 11 210 51 minecraft:ston
 execute if score #zs room matches 10 run fill 11 211 51 11 211 51 minecraft:tuff
 execute if score #zs room matches 10 run fill 13 201 51 13 210 51 minecraft:stone
 execute if score #zs room matches 10 run fill 13 211 51 13 211 51 minecraft:tuff
-execute if score #zs room matches 10 positioned 13 208 36 run function rlk:room/prop/m_pillar_b
 execute if score #zs room matches 10 positioned -1 206 29 run function rlk:room/prop/m_pillar_b
 execute if score #zs room matches 10 positioned 3 206 43 run function rlk:room/prop/m_post
-execute if score #zs room matches 10 positioned 10 208 36 run function rlk:room/prop/m_arch_z5
 execute if score #zs room matches 10 positioned 9 206 43 run function rlk:room/prop/m_post
 execute if score #zs room matches 10 positioned 7 206 30 run function rlk:room/prop/m_rail_x
 execute if score #zs room matches 10 positioned -9 207 27 run function rlk:room/prop/m_torch
@@ -209,7 +207,6 @@ execute if score #zs room matches 10 positioned 7 207 38 run function rlk:room/p
 execute if score #zs room matches 10 positioned 3 206 32 run function rlk:room/prop/m_pebble
 execute if score #zs room matches 10 positioned 12 206 46 run function rlk:room/prop/m_pebble
 execute if score #zs room matches 10 positioned 11 206 53 run function rlk:room/prop/m_pebble
-execute if score #zs room matches 10 positioned 9 208 37 run function rlk:room/prop/m_rail_x
 execute if score #zs room matches 10 positioned -5 209 23 run function rlk:room/prop/m_pebble
 execute if score #zs room matches 10 positioned -18 206 22 run function rlk:room/prop/m_pebble
 execute if score #zs room matches 10 positioned 3 206 56 run function rlk:room/prop/m_rail_x
@@ -219,4 +216,7 @@ execute if score #zs room matches 10 run setblock 14 208 58 minecraft:wall_torch
 execute if score #zs room matches 10 run setblock 18 208 47 minecraft:wall_torch[facing=west]
 execute if score #zs room matches 10 run setblock 18 208 33 minecraft:wall_torch[facing=west]
 execute if score #zs room matches 10 run setblock 18 208 24 minecraft:wall_torch[facing=west]
-return 10
+execute if score #zs room matches 11 positioned 13 208 36 run function rlk:room/prop/m_pillar_b
+execute if score #zs room matches 11 positioned 10 208 36 run function rlk:room/prop/m_arch_z5
+execute if score #zs room matches 11 positioned 9 208 37 run function rlk:room/prop/m_rail_x
+return 11

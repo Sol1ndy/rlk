@@ -1,5 +1,5 @@
 # 구역 건설 (levelup6_5, 테마 2): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 40 200 -40 59 200 -21 minecraft:podzol
 execute if score #zs room matches 1 run fill 40 201 -40 40 209 -21 minecraft:mossy_cobblestone
 execute if score #zs room matches 1 run fill 59 201 -40 59 209 -21 minecraft:mossy_cobblestone
@@ -52,9 +52,9 @@ execute if score #zs room matches 4 run fill 40 210 -40 40 210 -21 minecraft:pol
 execute if score #zs room matches 4 run fill 59 210 -40 59 210 -21 minecraft:polished_deepslate
 execute if score #zs room matches 4 run fill 41 210 -40 58 210 -40 minecraft:polished_deepslate
 execute if score #zs room matches 4 run fill 41 210 -39 58 210 -21 minecraft:air
-execute if score #zs room matches 4 run fill 40 210 -20 40 210 -1 minecraft:polished_deepslate
-execute if score #zs room matches 4 run fill 59 210 -20 59 210 -1 minecraft:polished_deepslate
-execute if score #zs room matches 4 run fill 41 210 -20 58 210 -1 minecraft:air
+execute if score #zs room matches 5 run fill 40 210 -20 40 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 5 run fill 59 210 -20 59 210 -1 minecraft:polished_deepslate
+execute if score #zs room matches 5 run fill 41 210 -20 58 210 -1 minecraft:air
 execute if score #zs room matches 5 run fill 40 210 0 40 210 19 minecraft:polished_deepslate
 execute if score #zs room matches 5 run fill 59 210 0 59 210 19 minecraft:polished_deepslate
 execute if score #zs room matches 5 run fill 41 210 19 58 210 19 minecraft:polished_deepslate
@@ -170,7 +170,6 @@ execute if score #zs room matches 5 run fill 47 208 -17 47 208 -17 minecraft:pod
 execute if score #zs room matches 5 positioned 41 201 -20 run function rlk:room/prop/f_rock_b
 execute if score #zs room matches 5 positioned 41 201 -23 run function rlk:room/prop/f_ruin_b
 execute if score #zs room matches 5 positioned 51 201 -5 run function rlk:room/prop/f_stump
-execute if score #zs room matches 5 positioned 53 201 -22 run function rlk:room/prop/f_tree_b
 execute if score #zs room matches 5 positioned 44 201 5 run function rlk:room/prop/f_ruin_b
 execute if score #zs room matches 5 positioned 54 201 -32 run function rlk:room/prop/f_flower
 execute if score #zs room matches 5 positioned 45 201 -20 run function rlk:room/prop/f_grass
@@ -186,4 +185,5 @@ execute if score #zs room matches 5 positioned 44 201 -21 run function rlk:room/
 execute if score #zs room matches 5 positioned 54 201 -31 run function rlk:room/prop/f_grass
 execute if score #zs room matches 5 positioned 57 201 -18 run function rlk:room/prop/f_flower
 execute if score #zs room matches 5 positioned 56 201 17 run function rlk:room/prop/f_petal
-return 5
+execute if score #zs room matches 6 positioned 53 201 -22 run function rlk:room/prop/f_tree_b
+return 6

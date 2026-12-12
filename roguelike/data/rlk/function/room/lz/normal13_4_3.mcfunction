@@ -1,5 +1,5 @@
 # 구역 건설 (normal13_4, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 -40 -41 200 -21 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 -40 -60 209 -21 minecraft:stone
 execute if score #zs room matches 1 run fill -59 201 -40 -41 209 -40 minecraft:stone
@@ -61,10 +61,10 @@ execute if score #zs room matches 4 run fill -1 205 -38 -1 207 -36 minecraft:gra
 execute if score #zs room matches 4 run fill -17 202 -40 -17 202 -40 minecraft:cobblestone
 execute if score #zs room matches 4 run fill -18 209 -40 -16 210 -40 minecraft:oak_leaves[persistent=true]
 execute if score #zs room matches 4 run fill -15 205 -40 -11 207 -40 minecraft:andesite
-execute if score #zs room matches 4 run fill -7 210 -40 -2 210 -40 minecraft:andesite
-execute if score #zs room matches 4 run fill -7 201 -40 -5 202 -40 minecraft:andesite
-execute if score #zs room matches 4 run fill -3 209 -40 -3 210 -40 minecraft:oak_leaves[persistent=true]
-execute if score #zs room matches 4 run fill -6 210 -21 -5 210 -21 minecraft:andesite
+execute if score #zs room matches 5 run fill -7 210 -40 -2 210 -40 minecraft:andesite
+execute if score #zs room matches 5 run fill -7 201 -40 -5 202 -40 minecraft:andesite
+execute if score #zs room matches 5 run fill -3 209 -40 -3 210 -40 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 5 run fill -6 210 -21 -5 210 -21 minecraft:andesite
 execute if score #zs room matches 5 run fill -15 208 -21 -15 210 -21 minecraft:granite
 execute if score #zs room matches 5 run fill -17 208 -21 -17 209 -21 minecraft:cobblestone
 execute if score #zs room matches 5 run fill -20 202 -21 -17 203 -21 minecraft:cobblestone
@@ -164,7 +164,7 @@ execute if score #zs room matches 5 run fill -60 186 -30 -51 199 -25 minecraft:s
 execute if score #zs room matches 6 run fill -60 186 -26 -54 199 -21 minecraft:stone
 execute if score #zs room matches 6 run fill -59 186 -29 -52 186 -26 minecraft:dirt
 execute if score #zs room matches 6 run fill -59 187 -29 -52 188 -26 minecraft:azalea_leaves[persistent=true]
-execute if score #zs room matches 6 run fill -59 189 -29 -52 201 -26 minecraft:air
+execute if score #zs room matches 7 run fill -59 189 -29 -52 201 -26 minecraft:air
 execute if score #zs room matches 7 run fill -59 186 -25 -55 186 -22 minecraft:dirt
 execute if score #zs room matches 7 run fill -59 187 -25 -55 188 -22 minecraft:azalea_leaves[persistent=true]
 execute if score #zs room matches 7 run fill -59 189 -25 -55 201 -22 minecraft:air
@@ -178,7 +178,6 @@ execute if score #zs room matches 7 positioned -51 201 -34 run function rlk:room
 execute if score #zs room matches 7 positioned -57 201 -36 run function rlk:room/prop/p_boulder_s
 execute if score #zs room matches 7 positioned -9 201 -28 run function rlk:room/prop/p_lantern
 execute if score #zs room matches 7 positioned -24 203 -36 run function rlk:room/prop/p_hay
-execute if score #zs room matches 7 positioned -12 201 -28 run function rlk:room/prop/p_oak
 execute if score #zs room matches 7 positioned -39 201 -32 run function rlk:room/prop/p_boulder
 execute if score #zs room matches 7 positioned -24 202 -23 run function rlk:room/prop/p_grass
 execute if score #zs room matches 7 positioned -47 203 -24 run function rlk:room/prop/p_grass
@@ -219,4 +218,5 @@ execute if score #zs room matches 7 run setblock -37 208 -27 minecraft:azalea_le
 execute if score #zs room matches 7 run setblock -36 207 -35 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 7 run setblock -26 208 -22 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 7 run setblock -24 208 -22 minecraft:short_grass keep
-return 7
+execute if score #zs room matches 8 positioned -12 201 -28 run function rlk:room/prop/p_oak
+return 8

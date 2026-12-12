@@ -1,5 +1,5 @@
 # 구역 건설 (levelup5_6, 테마 2): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -40 200 -60 -21 200 -41 minecraft:podzol
 execute if score #zs room matches 1 run fill -40 201 -60 -21 210 -41 minecraft:mossy_cobblestone
 execute if score #zs room matches 2 run fill -39 201 -59 -21 210 -42 minecraft:air
@@ -15,10 +15,10 @@ execute if score #zs room matches 11 run fill -40 208 -51 -40 209 -48 minecraft:
 execute if score #zs room matches 12 run fill -40 207 -50 -40 208 -48 minecraft:cobblestone
 execute if score #zs room matches 13 run fill -40 209 -60 -40 210 -56 minecraft:mossy_stone_bricks
 execute if score #zs room matches 14 run fill -40 201 -59 -40 210 -59 minecraft:oak_log
-execute if score #zs room matches 14 run fill -28 210 -60 -24 210 -60 minecraft:cobblestone
-execute if score #zs room matches 14 run fill -36 210 -60 -32 210 -60 minecraft:mossy_stone_bricks
-execute if score #zs room matches 14 run fill -28 201 -60 -28 210 -60 minecraft:oak_log
-execute if score #zs room matches 14 run fill -34 201 -60 -34 210 -60 minecraft:oak_log
+execute if score #zs room matches 15 run fill -28 210 -60 -24 210 -60 minecraft:cobblestone
+execute if score #zs room matches 15 run fill -36 210 -60 -32 210 -60 minecraft:mossy_stone_bricks
+execute if score #zs room matches 15 run fill -28 201 -60 -28 210 -60 minecraft:oak_log
+execute if score #zs room matches 15 run fill -34 201 -60 -34 210 -60 minecraft:oak_log
 execute if score #zs room matches 15 run fill -32 203 -60 -29 204 -60 minecraft:mossy_stone_bricks
 execute if score #zs room matches 15 run fill -39 204 -41 -34 204 -41 minecraft:stone
 execute if score #zs room matches 15 run fill -33 203 -41 -33 204 -41 minecraft:stone
@@ -151,7 +151,6 @@ execute if score #zs room matches 15 run setblock -2 202 -57 minecraft:mossy_cob
 execute if score #zs room matches 15 run setblock -2 203 -56 minecraft:mossy_cobblestone_stairs[facing=south]
 execute if score #zs room matches 15 run setblock -2 204 -55 minecraft:mossy_cobblestone_stairs[facing=south]
 execute if score #zs room matches 15 positioned -18 201 -59 run function rlk:room/prop/f_bush_a
-execute if score #zs room matches 15 positioned -37 201 -50 run function rlk:room/prop/f_tree_b
 execute if score #zs room matches 15 positioned -14 201 -49 run function rlk:room/prop/f_stump
 execute if score #zs room matches 15 positioned -16 201 -59 run function rlk:room/prop/f_flower
 execute if score #zs room matches 15 positioned -34 203 -45 run function rlk:room/prop/f_flower
@@ -162,4 +161,5 @@ execute if score #zs room matches 15 positioned -15 201 -55 run function rlk:roo
 execute if score #zs room matches 15 positioned -19 201 -54 run function rlk:room/prop/f_grass
 execute if score #zs room matches 15 positioned -30 202 -47 run function rlk:room/prop/f_moss
 execute if score #zs room matches 15 positioned -27 201 -51 run function rlk:room/prop/f_moss
-return 15
+execute if score #zs room matches 16 positioned -37 201 -50 run function rlk:room/prop/f_tree_b
+return 16

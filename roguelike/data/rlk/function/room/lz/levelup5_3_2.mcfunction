@@ -1,5 +1,5 @@
 # 구역 건설 (levelup5_3, 테마 2): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 0 -41 200 19 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 0 -60 209 19 minecraft:mossy_cobblestone
 execute if score #zs room matches 1 run fill -41 201 0 -41 209 19 minecraft:mossy_cobblestone
@@ -58,8 +58,8 @@ execute if score #zs room matches 4 run fill -40 209 39 -38 210 39 minecraft:oak
 execute if score #zs room matches 4 run fill -33 203 39 -31 204 39 minecraft:moss_block
 execute if score #zs room matches 4 run fill -60 210 0 -60 210 19 minecraft:polished_deepslate
 execute if score #zs room matches 4 run fill -41 210 0 -41 210 19 minecraft:polished_deepslate
-execute if score #zs room matches 4 run fill -59 210 0 -42 210 0 minecraft:polished_deepslate
-execute if score #zs room matches 4 run fill -59 210 1 -42 210 19 minecraft:air
+execute if score #zs room matches 5 run fill -59 210 0 -42 210 0 minecraft:polished_deepslate
+execute if score #zs room matches 5 run fill -59 210 1 -42 210 19 minecraft:air
 execute if score #zs room matches 5 run fill -60 210 20 -60 210 39 minecraft:polished_deepslate
 execute if score #zs room matches 5 run fill -59 210 39 -41 210 39 minecraft:polished_deepslate
 execute if score #zs room matches 5 run fill -59 210 20 -41 210 38 minecraft:air
@@ -136,7 +136,6 @@ execute if score #zs room matches 7 positioned -35 201 29 run function rlk:room/
 execute if score #zs room matches 7 positioned -40 201 26 run function rlk:room/prop/f_log_z
 execute if score #zs room matches 7 positioned -59 201 4 run function rlk:room/prop/f_rock_a
 execute if score #zs room matches 7 positioned -54 201 10 run function rlk:room/prop/f_bush_a
-execute if score #zs room matches 7 positioned -48 201 36 run function rlk:room/prop/f_tree_b
 execute if score #zs room matches 7 positioned -34 202 33 run function rlk:room/prop/f_log_x
 execute if score #zs room matches 7 positioned -43 201 35 run function rlk:room/prop/f_tree_c
 execute if score #zs room matches 7 positioned -44 201 11 run function rlk:room/prop/f_flower
@@ -155,4 +154,5 @@ execute if score #zs room matches 7 positioned -58 201 23 run function rlk:room/
 execute if score #zs room matches 7 positioned -34 201 23 run function rlk:room/prop/f_moss
 execute if score #zs room matches 7 positioned -54 201 8 run function rlk:room/prop/f_grass
 execute if score #zs room matches 7 positioned -35 201 22 run function rlk:room/prop/f_grass
-return 7
+execute if score #zs room matches 8 positioned -48 201 36 run function rlk:room/prop/f_tree_b
+return 8

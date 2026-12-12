@@ -1,5 +1,5 @@
 # 구역 건설 (levelup9_2, 테마 7): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 -20 -41 200 -1 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 -20 -60 209 -1 minecraft:stone
 execute if score #zs room matches 1 run fill -59 201 -20 -41 209 -20 minecraft:stone
@@ -257,7 +257,6 @@ execute if score #zs room matches 9 positioned -53 201 -7 run function rlk:room/
 execute if score #zs room matches 9 positioned -28 201 10 run function rlk:room/prop/fo_ruin_z
 execute if score #zs room matches 9 positioned -42 202 6 run function rlk:room/prop/fo_col_a
 execute if score #zs room matches 9 positioned -51 201 9 run function rlk:room/prop/fo_lamp
-execute if score #zs room matches 9 positioned -37 201 14 run function rlk:room/prop/fo_tree
 execute if score #zs room matches 9 positioned -44 201 -7 run function rlk:room/prop/fo_tree_c
 execute if score #zs room matches 9 positioned -36 201 12 run function rlk:room/prop/fo_col_a
 execute if score #zs room matches 9 positioned -50 201 -3 run function rlk:room/prop/fo_rock_s
@@ -271,7 +270,6 @@ execute if score #zs room matches 9 positioned -51 202 2 run function rlk:room/p
 execute if score #zs room matches 9 positioned -59 201 14 run function rlk:room/prop/p_grass
 execute if score #zs room matches 9 positioned -35 203 -17 run function rlk:room/prop/fo_flower
 execute if score #zs room matches 9 positioned -47 202 12 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 9 positioned -36 201 14 run function rlk:room/prop/fo_flower
 execute if score #zs room matches 9 positioned -41 201 0 run function rlk:room/prop/fo_white
 execute if score #zs room matches 9 positioned -56 201 -5 run function rlk:room/prop/fo_white
 execute if score #zs room matches 9 positioned -44 201 -18 run function rlk:room/prop/p_grass
@@ -300,4 +298,6 @@ execute if score #zs room matches 9 positioned -55 201 13 run function rlk:room/
 execute if score #zs room matches 9 positioned -42 202 6 run function rlk:room/prop/fo_flower
 execute if score #zs room matches 9 positioned -26 201 5 run function rlk:room/prop/p_grass
 execute if score #zs room matches 9 run setblock -50 208 18 minecraft:short_grass keep
-return 9
+execute if score #zs room matches 10 positioned -37 201 14 run function rlk:room/prop/fo_tree
+execute if score #zs room matches 10 positioned -36 201 14 run function rlk:room/prop/fo_flower
+return 10

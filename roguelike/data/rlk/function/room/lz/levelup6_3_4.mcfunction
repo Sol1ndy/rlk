@@ -1,5 +1,5 @@
 # 구역 건설 (levelup6_3, 테마 4): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -20 200 -60 -1 200 -41 minecraft:podzol
 execute if score #zs room matches 1 run fill -20 201 -60 -20 209 -41 minecraft:stone
 execute if score #zs room matches 1 run fill -19 201 -60 -1 209 -60 minecraft:stone
@@ -14,7 +14,7 @@ execute if score #zs room matches 2 run fill -19 209 -40 -2 209 -22 minecraft:li
 execute if score #zs room matches 3 run fill 0 200 -60 19 200 -41 minecraft:podzol
 execute if score #zs room matches 3 run fill 19 201 -60 19 209 -41 minecraft:stone
 execute if score #zs room matches 3 run fill 0 201 -60 18 209 -60 minecraft:stone
-execute if score #zs room matches 3 run fill 0 201 -41 18 209 -41 minecraft:stone
+execute if score #zs room matches 4 run fill 0 201 -41 18 209 -41 minecraft:stone
 execute if score #zs room matches 4 run fill 0 201 -59 18 208 -42 minecraft:air
 execute if score #zs room matches 4 run fill 0 209 -59 18 209 -42 minecraft:light[level=15]
 execute if score #zs room matches 4 run fill -17 200 -40 -16 200 -39 minecraft:gravel
@@ -148,8 +148,8 @@ execute if score #zs room matches 6 run fill -20 186 -30 -15 199 -21 minecraft:s
 execute if score #zs room matches 7 run fill 2 186 -59 5 186 -54 minecraft:dirt
 execute if score #zs room matches 8 run fill 2 187 -59 5 188 -54 minecraft:cherry_leaves[persistent=true]
 execute if score #zs room matches 8 run fill 2 189 -59 5 201 -54 minecraft:air
-execute if score #zs room matches 8 run fill 2 186 -50 5 186 -42 minecraft:dirt
-execute if score #zs room matches 8 run fill 2 187 -50 5 188 -42 minecraft:cherry_leaves[persistent=true]
+execute if score #zs room matches 9 run fill 2 186 -50 5 186 -42 minecraft:dirt
+execute if score #zs room matches 9 run fill 2 187 -50 5 188 -42 minecraft:cherry_leaves[persistent=true]
 execute if score #zs room matches 9 run fill 2 189 -50 5 201 -42 minecraft:air
 execute if score #zs room matches 9 run fill -15 186 -40 -13 186 -36 minecraft:dirt
 execute if score #zs room matches 9 run fill -15 187 -40 -13 188 -36 minecraft:cherry_leaves[persistent=true]
@@ -164,12 +164,10 @@ execute if score #zs room matches 10 positioned -19 201 -57 run function rlk:roo
 execute if score #zs room matches 10 positioned 9 201 -47 run function rlk:room/prop/i_pillar
 execute if score #zs room matches 10 positioned 1 201 -54 run function rlk:room/prop/i_torii_z
 execute if score #zs room matches 10 positioned -3 201 -51 run function rlk:room/prop/i_lantern2
-execute if score #zs room matches 10 positioned -5 201 -44 run function rlk:room/prop/i_sakura_big
 execute if score #zs room matches 10 positioned -12 201 -28 run function rlk:room/prop/i_lantern
 execute if score #zs room matches 10 positioned -17 203 -51 run function rlk:room/prop/i_lantern2
 execute if score #zs room matches 10 positioned -6 201 -38 run function rlk:room/prop/i_bamboo
 execute if score #zs room matches 10 positioned 5 201 -51 run function rlk:room/prop/i_lantern2
-execute if score #zs room matches 10 positioned -7 201 -42 run function rlk:room/prop/i_sakura
 execute if score #zs room matches 10 positioned 8 201 -51 run function rlk:room/prop/i_pillar
 execute if score #zs room matches 10 positioned -11 201 -55 run function rlk:room/prop/i_lantern
 execute if score #zs room matches 10 positioned -3 201 -45 run function rlk:room/prop/i_lantern2
@@ -200,4 +198,6 @@ execute if score #zs room matches 10 positioned -5 203 -55 run function rlk:room
 execute if score #zs room matches 10 positioned -1 201 -51 run function rlk:room/prop/i_grass
 execute if score #zs room matches 10 positioned -11 201 -52 run function rlk:room/prop/i_petal
 execute if score #zs room matches 10 positioned -17 202 -53 run function rlk:room/prop/i_petal
-return 10
+execute if score #zs room matches 11 positioned -5 201 -44 run function rlk:room/prop/i_sakura_big
+execute if score #zs room matches 11 positioned -7 201 -42 run function rlk:room/prop/i_sakura
+return 11

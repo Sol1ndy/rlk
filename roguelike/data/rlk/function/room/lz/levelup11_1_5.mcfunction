@@ -1,5 +1,5 @@
 # 구역 건설 (levelup11_1, 테마 5 우림): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 -20 19 200 -1 minecraft:podzol
 execute if score #zs room matches 1 run fill 0 201 -20 0 209 -1 minecraft:moss_block
 execute if score #zs room matches 1 run fill 19 201 -20 19 209 -1 minecraft:moss_block
@@ -18,11 +18,11 @@ execute if score #zs room matches 3 run fill 0 204 -10 0 207 -6 minecraft:stone
 execute if score #zs room matches 3 run fill 0 206 -2 0 207 -2 minecraft:mossy_cobblestone
 execute if score #zs room matches 3 run fill 0 208 -10 0 210 -7 minecraft:mossy_cobblestone
 execute if score #zs room matches 3 run fill 0 201 -8 0 210 -8 minecraft:jungle_log
-execute if score #zs room matches 3 run fill 19 209 -1 19 210 -1 minecraft:jungle_leaves[persistent=true]
-execute if score #zs room matches 3 run fill 19 210 -17 19 210 -15 minecraft:jungle_leaves[persistent=true]
-execute if score #zs room matches 3 run fill 19 202 -13 19 204 -9 minecraft:mud_bricks
-execute if score #zs room matches 3 run fill 16 209 -20 19 210 -20 minecraft:jungle_leaves[persistent=true]
-execute if score #zs room matches 3 run fill 12 207 -20 17 209 -20 minecraft:mud_bricks
+execute if score #zs room matches 4 run fill 19 209 -1 19 210 -1 minecraft:jungle_leaves[persistent=true]
+execute if score #zs room matches 4 run fill 19 210 -17 19 210 -15 minecraft:jungle_leaves[persistent=true]
+execute if score #zs room matches 4 run fill 19 202 -13 19 204 -9 minecraft:mud_bricks
+execute if score #zs room matches 4 run fill 16 209 -20 19 210 -20 minecraft:jungle_leaves[persistent=true]
+execute if score #zs room matches 4 run fill 12 207 -20 17 209 -20 minecraft:mud_bricks
 execute if score #zs room matches 4 run fill 6 204 -20 9 206 -20 minecraft:stone
 execute if score #zs room matches 4 run fill 0 210 5 0 210 6 minecraft:stone
 execute if score #zs room matches 4 run fill 0 209 4 0 210 7 minecraft:jungle_leaves[persistent=true]
@@ -85,7 +85,6 @@ execute if score #zs room matches 4 positioned 3 201 2 run function rlk:room/pro
 execute if score #zs room matches 4 positioned 14 201 -5 run function rlk:room/prop/sf_mush_s
 execute if score #zs room matches 4 positioned 16 201 -4 run function rlk:room/prop/sf_lamp
 execute if score #zs room matches 4 positioned 16 201 -8 run function rlk:room/prop/sf_mush_red
-execute if score #zs room matches 4 positioned 7 201 5 run function rlk:room/prop/sf_tree
 execute if score #zs room matches 4 positioned 11 201 5 run function rlk:room/prop/sf_fern
 execute if score #zs room matches 4 positioned 8 201 8 run function rlk:room/prop/sf_fern
 execute if score #zs room matches 4 positioned 3 201 -17 run function rlk:room/prop/sf_fern
@@ -114,4 +113,5 @@ execute if score #zs room matches 4 run setblock 18 209 -18 minecraft:jungle_lea
 execute if score #zs room matches 4 run setblock 18 209 -16 minecraft:fern keep
 execute if score #zs room matches 4 run setblock 18 209 -15 minecraft:fern keep
 execute if score #zs room matches 4 run setblock 18 209 -14 minecraft:jungle_leaves[persistent=true] keep
-return 4
+execute if score #zs room matches 5 positioned 7 201 5 run function rlk:room/prop/sf_tree
+return 5

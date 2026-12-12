@@ -1,5 +1,5 @@
 # 구역 건설 (levelup0_5, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 40 200 0 59 200 19 minecraft:podzol
 execute if score #zs room matches 1 run fill 40 201 0 40 209 19 minecraft:stone
 execute if score #zs room matches 1 run fill 59 201 0 59 209 19 minecraft:stone
@@ -49,16 +49,16 @@ execute if score #zs room matches 2 run fill 58 201 13 58 202 17 minecraft:dirt
 execute if score #zs room matches 2 run fill 58 203 13 58 203 17 minecraft:podzol
 execute if score #zs room matches 2 run fill 43 201 7 44 205 8 minecraft:stone
 execute if score #zs room matches 2 run fill 43 206 7 44 206 8 minecraft:podzol
-execute if score #zs room matches 2 positioned 43 201 3 run function rlk:room/prop/p_oak
 execute if score #zs room matches 2 positioned 41 201 13 run function rlk:room/prop/p_boulder
 execute if score #zs room matches 2 positioned 55 202 7 run function rlk:room/prop/p_crates
 execute if score #zs room matches 2 positioned 41 201 15 run function rlk:room/prop/p_grass
 execute if score #zs room matches 2 positioned 54 201 13 run function rlk:room/prop/p_grass
 execute if score #zs room matches 2 positioned 55 201 17 run function rlk:room/prop/p_litter
-execute if score #zs room matches 2 positioned 42 201 3 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 2 positioned 57 204 13 run function rlk:room/prop/p_grass
 execute if score #zs room matches 2 positioned 42 201 7 run function rlk:room/prop/p_grass
 execute if score #zs room matches 2 positioned 51 201 13 run function rlk:room/prop/p_grass
 execute if score #zs room matches 2 run setblock 43 207 7 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 2 run setblock 43 207 8 minecraft:azalea_leaves[persistent=true] keep
-return 2
+execute if score #zs room matches 3 positioned 43 201 3 run function rlk:room/prop/p_oak
+execute if score #zs room matches 3 positioned 42 201 3 run function rlk:room/prop/p_wildflower
+return 3

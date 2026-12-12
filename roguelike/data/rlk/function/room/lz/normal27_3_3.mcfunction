@@ -1,5 +1,5 @@
 # 구역 건설 (normal27_3, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 -60 19 200 -41 minecraft:podzol
 execute if score #zs room matches 1 run fill 0 201 -60 0 209 -41 minecraft:stone
 execute if score #zs room matches 1 run fill 1 201 -60 19 209 -60 minecraft:stone
@@ -78,10 +78,10 @@ execute if score #zs room matches 3 run fill 32 203 -44 32 203 -42 minecraft:pod
 execute if score #zs room matches 3 run fill 38 201 -44 38 202 -42 minecraft:dirt
 execute if score #zs room matches 3 run fill 38 203 -44 38 203 -42 minecraft:podzol
 execute if score #zs room matches 3 run fill 19 201 -59 20 205 -59 minecraft:andesite
-execute if score #zs room matches 3 run fill 19 206 -59 20 206 -59 minecraft:podzol
-execute if score #zs room matches 3 run fill 21 201 -59 21 205 -59 minecraft:stone
-execute if score #zs room matches 3 run fill 21 206 -59 21 206 -59 minecraft:podzol
-execute if score #zs room matches 3 run fill 29 201 -48 30 206 -47 minecraft:stone
+execute if score #zs room matches 4 run fill 19 206 -59 20 206 -59 minecraft:podzol
+execute if score #zs room matches 4 run fill 21 201 -59 21 205 -59 minecraft:stone
+execute if score #zs room matches 4 run fill 21 206 -59 21 206 -59 minecraft:podzol
+execute if score #zs room matches 4 run fill 29 201 -48 30 206 -47 minecraft:stone
 execute if score #zs room matches 4 run fill 29 207 -48 30 207 -47 minecraft:podzol
 execute if score #zs room matches 4 run fill 25 201 -42 27 206 -42 minecraft:stone
 execute if score #zs room matches 4 run fill 25 207 -42 27 207 -42 minecraft:podzol
@@ -94,7 +94,6 @@ execute if score #zs room matches 6 run fill 12 186 -59 14 186 -49 minecraft:dir
 execute if score #zs room matches 6 run fill 12 187 -59 14 188 -49 minecraft:azalea_leaves[persistent=true]
 execute if score #zs room matches 6 run fill 12 189 -59 14 201 -49 minecraft:air
 execute if score #zs room matches 6 positioned 31 201 -55 run function rlk:room/prop/p_hay
-execute if score #zs room matches 6 positioned 36 201 -54 run function rlk:room/prop/p_oak
 execute if score #zs room matches 6 positioned 10 201 -48 run function rlk:room/prop/p_ruin_x
 execute if score #zs room matches 6 positioned 34 203 -46 run function rlk:room/prop/p_boulder_s
 execute if score #zs room matches 6 positioned 36 201 -51 run function rlk:room/prop/p_pillar_ruin
@@ -120,4 +119,5 @@ execute if score #zs room matches 6 run setblock 25 208 -42 minecraft:short_gras
 execute if score #zs room matches 6 run setblock 26 208 -42 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 6 run setblock 29 208 -47 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 6 run setblock 30 208 -48 minecraft:short_grass keep
-return 6
+execute if score #zs room matches 7 positioned 36 201 -54 run function rlk:room/prop/p_oak
+return 7

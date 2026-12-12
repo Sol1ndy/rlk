@@ -1,5 +1,5 @@
 # 구역 건설 (normal12_6, 테마 4): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 0 19 200 19 minecraft:podzol
 execute if score #zs room matches 1 run fill 0 201 0 0 209 19 minecraft:stone
 execute if score #zs room matches 1 run fill 1 201 0 19 209 0 minecraft:stone
@@ -14,7 +14,7 @@ execute if score #zs room matches 3 run fill 20 200 0 39 200 19 minecraft:podzol
 execute if score #zs room matches 3 run fill 39 201 0 39 209 19 minecraft:stone
 execute if score #zs room matches 3 run fill 20 201 0 38 209 0 minecraft:stone
 execute if score #zs room matches 3 run fill 20 201 1 38 208 19 minecraft:air
-execute if score #zs room matches 3 run fill 20 209 1 38 209 19 minecraft:light[level=15]
+execute if score #zs room matches 4 run fill 20 209 1 38 209 19 minecraft:light[level=15]
 execute if score #zs room matches 4 run fill 20 200 20 39 200 39 minecraft:podzol
 execute if score #zs room matches 4 run fill 39 201 20 39 209 39 minecraft:stone
 execute if score #zs room matches 4 run fill 20 201 39 38 209 39 minecraft:stone
@@ -72,26 +72,26 @@ execute if score #zs room matches 5 run fill 20 210 1 38 210 19 minecraft:air
 execute if score #zs room matches 5 run fill 39 210 20 39 210 39 minecraft:polished_deepslate
 execute if score #zs room matches 5 run fill 20 210 39 38 210 39 minecraft:polished_deepslate
 execute if score #zs room matches 5 run fill 20 210 20 38 210 38 minecraft:air
-execute if score #zs room matches 5 run fill 8 201 6 8 201 7 minecraft:podzol
-execute if score #zs room matches 5 run fill 7 201 7 7 201 15 minecraft:podzol
-execute if score #zs room matches 5 run fill 9 201 8 15 201 8 minecraft:podzol
-execute if score #zs room matches 5 run fill 15 201 9 15 201 9 minecraft:podzol
-execute if score #zs room matches 5 run fill 8 201 11 8 201 11 minecraft:podzol
-execute if score #zs room matches 5 run fill 20 201 11 20 201 13 minecraft:podzol
-execute if score #zs room matches 5 run fill 6 201 12 6 201 14 minecraft:podzol
-execute if score #zs room matches 5 run fill 21 201 12 23 201 12 minecraft:podzol
-execute if score #zs room matches 5 run fill 23 201 13 24 201 13 minecraft:podzol
-execute if score #zs room matches 5 run fill 13 201 14 14 201 14 minecraft:podzol
-execute if score #zs room matches 5 run fill 18 201 14 18 201 15 minecraft:podzol
-execute if score #zs room matches 5 run fill 24 201 14 24 201 15 minecraft:podzol
-execute if score #zs room matches 5 run fill 8 201 15 8 201 16 minecraft:podzol
-execute if score #zs room matches 5 run fill 12 201 15 13 201 15 minecraft:podzol
-execute if score #zs room matches 5 run fill 19 201 15 23 201 15 minecraft:podzol
-execute if score #zs room matches 5 run fill 9 201 16 12 201 16 minecraft:podzol
-execute if score #zs room matches 5 run fill 9 201 17 11 201 17 minecraft:podzol
-execute if score #zs room matches 5 run fill 15 201 25 17 201 25 minecraft:podzol
-execute if score #zs room matches 5 run fill 20 201 29 21 201 30 minecraft:podzol
-execute if score #zs room matches 5 run fill 31 201 29 35 201 33 minecraft:podzol
+execute if score #zs room matches 6 run fill 8 201 6 8 201 7 minecraft:podzol
+execute if score #zs room matches 6 run fill 7 201 7 7 201 15 minecraft:podzol
+execute if score #zs room matches 6 run fill 9 201 8 15 201 8 minecraft:podzol
+execute if score #zs room matches 6 run fill 15 201 9 15 201 9 minecraft:podzol
+execute if score #zs room matches 6 run fill 8 201 11 8 201 11 minecraft:podzol
+execute if score #zs room matches 6 run fill 20 201 11 20 201 13 minecraft:podzol
+execute if score #zs room matches 6 run fill 6 201 12 6 201 14 minecraft:podzol
+execute if score #zs room matches 6 run fill 21 201 12 23 201 12 minecraft:podzol
+execute if score #zs room matches 6 run fill 23 201 13 24 201 13 minecraft:podzol
+execute if score #zs room matches 6 run fill 13 201 14 14 201 14 minecraft:podzol
+execute if score #zs room matches 6 run fill 18 201 14 18 201 15 minecraft:podzol
+execute if score #zs room matches 6 run fill 24 201 14 24 201 15 minecraft:podzol
+execute if score #zs room matches 6 run fill 8 201 15 8 201 16 minecraft:podzol
+execute if score #zs room matches 6 run fill 12 201 15 13 201 15 minecraft:podzol
+execute if score #zs room matches 6 run fill 19 201 15 23 201 15 minecraft:podzol
+execute if score #zs room matches 6 run fill 9 201 16 12 201 16 minecraft:podzol
+execute if score #zs room matches 6 run fill 9 201 17 11 201 17 minecraft:podzol
+execute if score #zs room matches 6 run fill 15 201 25 17 201 25 minecraft:podzol
+execute if score #zs room matches 6 run fill 20 201 29 21 201 30 minecraft:podzol
+execute if score #zs room matches 6 run fill 31 201 29 35 201 33 minecraft:podzol
 execute if score #zs room matches 6 run fill 22 201 30 22 201 32 minecraft:podzol
 execute if score #zs room matches 6 run fill 30 201 30 30 201 33 minecraft:podzol
 execute if score #zs room matches 6 run fill 36 201 30 36 201 36 minecraft:podzol
@@ -208,23 +208,22 @@ execute if score #zs room matches 6 run fill 34 207 4 36 207 4 minecraft:podzol
 execute if score #zs room matches 6 run fill 35 201 5 35 206 5 minecraft:mossy_stone_bricks
 execute if score #zs room matches 6 run fill 35 207 5 35 207 5 minecraft:podzol
 execute if score #zs room matches 6 run fill 35 201 3 35 206 3 minecraft:stone_bricks
-execute if score #zs room matches 6 run fill 35 207 3 35 207 3 minecraft:podzol
-execute if score #zs room matches 6 run fill 29 201 1 29 207 1 minecraft:mossy_stone_bricks
-execute if score #zs room matches 6 run fill 29 208 1 29 208 1 minecraft:podzol
-execute if score #zs room matches 6 run fill 30 201 2 31 207 3 minecraft:mossy_stone_bricks
-execute if score #zs room matches 6 run fill 30 208 2 31 208 3 minecraft:podzol
-execute if score #zs room matches 6 run fill 30 201 1 31 207 1 minecraft:stone_bricks
-execute if score #zs room matches 6 run fill 30 208 1 31 208 1 minecraft:podzol
-execute if score #zs room matches 6 run fill 29 201 2 29 207 3 minecraft:stone_bricks
-execute if score #zs room matches 6 run fill 29 208 2 29 208 3 minecraft:podzol
-execute if score #zs room matches 6 positioned 16 201 5 run function rlk:room/prop/i_house_b_r2
+execute if score #zs room matches 7 run fill 35 207 3 35 207 3 minecraft:podzol
+execute if score #zs room matches 7 run fill 29 201 1 29 207 1 minecraft:mossy_stone_bricks
+execute if score #zs room matches 7 run fill 29 208 1 29 208 1 minecraft:podzol
+execute if score #zs room matches 7 run fill 30 201 2 31 207 3 minecraft:mossy_stone_bricks
+execute if score #zs room matches 7 run fill 30 208 2 31 208 3 minecraft:podzol
+execute if score #zs room matches 7 run fill 30 201 1 31 207 1 minecraft:stone_bricks
+execute if score #zs room matches 7 run fill 30 208 1 31 208 1 minecraft:podzol
+execute if score #zs room matches 7 run fill 29 201 2 29 207 3 minecraft:stone_bricks
+execute if score #zs room matches 7 run fill 29 208 2 29 208 3 minecraft:podzol
+execute if score #zs room matches 7 positioned 16 201 5 run function rlk:room/prop/i_house_b_r2
 execute if score #zs room matches 7 positioned 35 201 28 run function rlk:room/prop/i_shop_r3
 execute if score #zs room matches 7 positioned 24 201 6 run function rlk:room/prop/i_lantern2
 execute if score #zs room matches 7 positioned 34 201 12 run function rlk:room/prop/i_torii_z
 execute if score #zs room matches 7 positioned 38 201 14 run function rlk:room/prop/i_lantern
 execute if score #zs room matches 7 positioned 31 201 20 run function rlk:room/prop/i_pillar
 execute if score #zs room matches 7 positioned 28 201 25 run function rlk:room/prop/i_bamboo
-execute if score #zs room matches 7 positioned 32 201 22 run function rlk:room/prop/i_sakura_big
 execute if score #zs room matches 7 positioned 1 201 36 run function rlk:room/prop/i_pillar
 execute if score #zs room matches 7 positioned 6 201 22 run function rlk:room/prop/i_house_a
 execute if score #zs room matches 7 positioned 30 202 33 run function rlk:room/prop/i_wall_x
@@ -255,7 +254,6 @@ execute if score #zs room matches 7 positioned 1 201 27 run function rlk:room/pr
 execute if score #zs room matches 7 positioned 30 202 31 run function rlk:room/prop/i_grass
 execute if score #zs room matches 7 positioned 8 201 17 run function rlk:room/prop/i_petal
 execute if score #zs room matches 7 positioned 10 203 34 run function rlk:room/prop/i_petal
-execute if score #zs room matches 7 positioned 33 201 23 run function rlk:room/prop/i_petal
 execute if score #zs room matches 7 positioned 30 201 24 run function rlk:room/prop/i_grass
 execute if score #zs room matches 7 positioned 23 201 1 run function rlk:room/prop/i_grass
 execute if score #zs room matches 7 positioned 21 201 21 run function rlk:room/prop/i_grass
@@ -300,4 +298,6 @@ execute if score #zs room matches 7 run setblock 19 205 30 minecraft:dark_oak_fe
 execute if score #zs room matches 7 run setblock 19 205 31 minecraft:dark_oak_fence[south=true,north=true] keep
 execute if score #zs room matches 7 run setblock 19 205 32 minecraft:dark_oak_fence[south=true,north=true] keep
 execute if score #zs room matches 7 run setblock 19 205 33 minecraft:dark_oak_fence[west=true,north=true] keep
-return 7
+execute if score #zs room matches 8 positioned 32 201 22 run function rlk:room/prop/i_sakura_big
+execute if score #zs room matches 8 positioned 33 201 23 run function rlk:room/prop/i_petal
+return 8

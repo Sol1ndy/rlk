@@ -1,5 +1,5 @@
 # 구역 건설 (normal8_4, 테마 4): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -40 200 -60 -21 200 -41 minecraft:podzol
 execute if score #zs room matches 1 run fill -40 201 -60 -40 209 -41 minecraft:stone
 execute if score #zs room matches 1 run fill -39 201 -60 -21 209 -60 minecraft:stone
@@ -200,8 +200,8 @@ execute if score #zs room matches 9 run fill -32 189 -57 -21 201 -53 minecraft:a
 execute if score #zs room matches 9 run fill -26 186 -52 -23 186 -51 minecraft:dirt
 execute if score #zs room matches 9 run fill -26 187 -52 -23 188 -51 minecraft:cherry_leaves[persistent=true]
 execute if score #zs room matches 9 run fill -26 189 -52 -23 201 -51 minecraft:air
-execute if score #zs room matches 9 run fill -7 186 -38 -4 186 -32 minecraft:dirt
-execute if score #zs room matches 9 run fill -7 187 -38 -4 188 -32 minecraft:cherry_leaves[persistent=true]
+execute if score #zs room matches 10 run fill -7 186 -38 -4 186 -32 minecraft:dirt
+execute if score #zs room matches 10 run fill -7 187 -38 -4 188 -32 minecraft:cherry_leaves[persistent=true]
 execute if score #zs room matches 10 run fill -7 189 -38 -4 201 -32 minecraft:air
 execute if score #zs room matches 10 positioned -34 201 -49 run function rlk:room/prop/i_house_c_r1
 execute if score #zs room matches 10 positioned -35 201 -25 run function rlk:room/prop/i_lantern
@@ -212,7 +212,6 @@ execute if score #zs room matches 10 positioned -9 201 -49 run function rlk:room
 execute if score #zs room matches 10 positioned -14 201 -56 run function rlk:room/prop/i_lantern
 execute if score #zs room matches 10 positioned -18 202 -45 run function rlk:room/prop/i_lantern2
 execute if score #zs room matches 10 positioned -29 203 -34 run function rlk:room/prop/i_rock
-execute if score #zs room matches 10 positioned -18 201 -26 run function rlk:room/prop/i_sakura_big
 execute if score #zs room matches 10 positioned -17 201 -55 run function rlk:room/prop/i_rock
 execute if score #zs room matches 10 positioned -15 201 -29 run function rlk:room/prop/i_lantern2
 execute if score #zs room matches 10 positioned -16 201 -27 run function rlk:room/prop/i_pillar
@@ -279,4 +278,5 @@ execute if score #zs room matches 10 run setblock -25 204 -30 minecraft:dark_oak
 execute if score #zs room matches 10 run setblock -25 204 -29 minecraft:dark_oak_fence[south=true,north=true] keep
 execute if score #zs room matches 10 run setblock -25 204 -28 minecraft:dark_oak_fence[south=true,north=true] keep
 execute if score #zs room matches 10 run setblock -25 204 -27 minecraft:dark_oak_fence[west=true,north=true] keep
-return 10
+execute if score #zs room matches 11 positioned -18 201 -26 run function rlk:room/prop/i_sakura_big
+return 11

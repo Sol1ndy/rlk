@@ -1,5 +1,5 @@
 # 구역 건설 (first0_3, 테마 7): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 20 19 200 39 minecraft:podzol
 execute if score #zs room matches 1 run fill 0 201 20 0 209 39 minecraft:stone
 execute if score #zs room matches 1 run fill 1 201 20 19 209 20 minecraft:stone
@@ -78,9 +78,9 @@ execute if score #zs room matches 5 run fill 41 209 59 43 210 59 minecraft:birch
 execute if score #zs room matches 5 run fill 0 210 20 0 210 39 minecraft:polished_deepslate
 execute if score #zs room matches 5 run fill 1 210 20 19 210 20 minecraft:polished_deepslate
 execute if score #zs room matches 5 run fill 1 210 39 19 210 39 minecraft:polished_deepslate
-execute if score #zs room matches 5 run fill 1 210 21 19 210 38 minecraft:air
-execute if score #zs room matches 5 run fill 39 210 20 39 210 39 minecraft:polished_deepslate
-execute if score #zs room matches 5 run fill 20 210 20 38 210 20 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 1 210 21 19 210 38 minecraft:air
+execute if score #zs room matches 6 run fill 39 210 20 39 210 39 minecraft:polished_deepslate
+execute if score #zs room matches 6 run fill 20 210 20 38 210 20 minecraft:polished_deepslate
 execute if score #zs room matches 6 run fill 20 210 21 38 210 39 minecraft:air
 execute if score #zs room matches 6 run fill 20 210 40 20 210 59 minecraft:polished_deepslate
 execute if score #zs room matches 6 run fill 21 210 59 39 210 59 minecraft:polished_deepslate
@@ -201,7 +201,7 @@ execute if score #zs room matches 11 run fill 47 187 47 48 188 51 minecraft:wate
 execute if score #zs room matches 11 run fill 47 189 47 48 201 51 minecraft:air
 execute if score #zs room matches 11 run fill 44 186 54 46 186 58 minecraft:clay
 execute if score #zs room matches 11 run fill 44 187 54 46 188 58 minecraft:water
-execute if score #zs room matches 11 run fill 44 189 54 46 201 58 minecraft:air
+execute if score #zs room matches 12 run fill 44 189 54 46 201 58 minecraft:air
 execute if score #zs room matches 12 run fill 1 199 21 3 199 22 minecraft:clay
 execute if score #zs room matches 12 run fill 1 200 21 3 200 22 minecraft:water
 execute if score #zs room matches 12 run fill 1 199 23 2 199 24 minecraft:clay
@@ -283,7 +283,6 @@ execute if score #zs room matches 12 positioned 20 203 28 run function rlk:room/
 execute if score #zs room matches 12 positioned 33 201 51 run function rlk:room/prop/fo_ruin_x
 execute if score #zs room matches 12 positioned 56 201 48 run function rlk:room/prop/fo_lamp2
 execute if score #zs room matches 12 positioned 21 201 41 run function rlk:room/prop/fo_ruin_z
-execute if score #zs room matches 12 positioned 38 201 46 run function rlk:room/prop/fo_tree
 execute if score #zs room matches 12 positioned 39 201 42 run function rlk:room/prop/fo_col_b
 execute if score #zs room matches 12 positioned 36 201 37 run function rlk:room/prop/fo_lamp
 execute if score #zs room matches 12 positioned 32 201 35 run function rlk:room/prop/fo_col_b
@@ -328,4 +327,5 @@ execute if score #zs room matches 12 run setblock 27 209 56 minecraft:short_gras
 execute if score #zs room matches 12 run setblock 28 209 55 minecraft:birch_leaves[persistent=true] keep
 execute if score #zs room matches 12 run setblock 38 207 35 minecraft:birch_leaves[persistent=true] keep
 execute if score #zs room matches 12 run setblock 38 207 36 minecraft:short_grass keep
-return 12
+execute if score #zs room matches 13 positioned 38 201 46 run function rlk:room/prop/fo_tree
+return 13

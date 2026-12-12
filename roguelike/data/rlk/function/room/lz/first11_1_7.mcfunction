@@ -1,11 +1,11 @@
 # 구역 건설 (first11_1, 테마 7): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 0 19 200 19 minecraft:podzol
 execute if score #zs room matches 1 run fill 0 201 0 0 209 19 minecraft:stone
 execute if score #zs room matches 1 run fill 19 201 0 19 209 19 minecraft:stone
 execute if score #zs room matches 1 run fill 1 201 0 18 209 0 minecraft:stone
 execute if score #zs room matches 1 run fill 1 201 19 18 209 19 minecraft:stone
-execute if score #zs room matches 1 run fill 1 201 1 18 208 18 minecraft:air
+execute if score #zs room matches 2 run fill 1 201 1 18 208 18 minecraft:air
 execute if score #zs room matches 2 run fill 1 209 1 18 209 18 minecraft:light[level=15]
 execute if score #zs room matches 2 run fill 5 200 1 6 200 2 minecraft:moss_block
 execute if score #zs room matches 2 run fill 3 200 16 4 200 18 minecraft:calcite
@@ -63,7 +63,6 @@ execute if score #zs room matches 2 run setblock 2 200 14 minecraft:sea_pickle[p
 execute if score #zs room matches 2 run setblock 2 200 16 minecraft:seagrass
 execute if score #zs room matches 2 run setblock 3 200 14 minecraft:seagrass
 execute if score #zs room matches 2 run setblock 15 200 13 minecraft:sea_pickle[pickles=1,waterlogged=true]
-execute if score #zs room matches 2 positioned 12 201 5 run function rlk:room/prop/fo_tree
 execute if score #zs room matches 2 positioned 8 202 5 run function rlk:room/prop/fo_lamp
 execute if score #zs room matches 2 positioned 6 201 18 run function rlk:room/prop/fo_flower
 execute if score #zs room matches 2 positioned 13 201 13 run function rlk:room/prop/fo_white
@@ -76,4 +75,5 @@ execute if score #zs room matches 2 positioned 11 201 3 run function rlk:room/pr
 execute if score #zs room matches 2 positioned 18 201 8 run function rlk:room/prop/fo_flower
 execute if score #zs room matches 2 run setblock 3 209 5 minecraft:birch_leaves[persistent=true] keep
 execute if score #zs room matches 2 run setblock 4 209 5 minecraft:birch_leaves[persistent=true] keep
-return 2
+execute if score #zs room matches 3 positioned 12 201 5 run function rlk:room/prop/fo_tree
+return 3

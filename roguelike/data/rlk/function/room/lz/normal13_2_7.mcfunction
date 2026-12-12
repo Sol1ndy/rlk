@@ -1,5 +1,5 @@
 # 구역 건설 (normal13_2, 테마 7): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 -60 19 200 -41 minecraft:podzol
 execute if score #zs room matches 1 run fill 0 201 -60 0 209 -41 minecraft:stone
 execute if score #zs room matches 1 run fill 1 201 -60 19 209 -60 minecraft:stone
@@ -315,10 +315,9 @@ execute if score #zs room matches 5 run setblock 38 200 -10 minecraft:seagrass
 execute if score #zs room matches 5 run setblock 38 200 -6 minecraft:seagrass
 execute if score #zs room matches 6 positioned 22 201 -41 run function rlk:room/prop/fo_rock_s
 execute if score #zs room matches 7 positioned 6 201 -52 run function rlk:room/prop/fo_crates
-execute if score #zs room matches 8 positioned 24 201 -20 run function rlk:room/prop/fo_tree
-execute if score #zs room matches 9 positioned 35 201 -50 run function rlk:room/prop/fo_rock
-execute if score #zs room matches 10 positioned 30 201 -18 run function rlk:room/prop/fo_lamp2
-execute if score #zs room matches 11 positioned 21 201 -21 run function rlk:room/prop/fo_crates
+execute if score #zs room matches 8 positioned 35 201 -50 run function rlk:room/prop/fo_rock
+execute if score #zs room matches 9 positioned 30 201 -18 run function rlk:room/prop/fo_lamp2
+execute if score #zs room matches 10 positioned 21 201 -21 run function rlk:room/prop/fo_crates
 execute if score #zs room matches 11 positioned 24 202 -45 run function rlk:room/prop/fo_rock_s
 execute if score #zs room matches 11 positioned 35 201 -38 run function rlk:room/prop/fo_col_a
 execute if score #zs room matches 11 positioned 24 201 -36 run function rlk:room/prop/fo_lamp2
@@ -370,4 +369,5 @@ execute if score #zs room matches 11 run setblock 28 209 -5 minecraft:birch_leav
 execute if score #zs room matches 11 run setblock 29 209 -15 minecraft:short_grass keep
 execute if score #zs room matches 11 run setblock 29 209 -7 minecraft:birch_leaves[persistent=true] keep
 execute if score #zs room matches 11 run setblock 29 209 -6 minecraft:short_grass keep
-return 11
+execute if score #zs room matches 12 positioned 24 201 -20 run function rlk:room/prop/fo_tree
+return 12

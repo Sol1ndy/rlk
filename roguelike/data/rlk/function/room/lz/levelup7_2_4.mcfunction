@@ -1,5 +1,5 @@
 # 구역 건설 (levelup7_2, 테마 4): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -20 200 20 -1 200 39 minecraft:podzol
 execute if score #zs room matches 1 run fill -20 201 20 -20 209 39 minecraft:stone
 execute if score #zs room matches 1 run fill -19 201 20 -1 209 20 minecraft:stone
@@ -137,10 +137,10 @@ execute if score #zs room matches 5 run fill -5 203 46 -5 203 48 minecraft:podzo
 execute if score #zs room matches 5 run fill -6 201 48 -6 202 49 minecraft:dirt
 execute if score #zs room matches 5 run fill -6 203 48 -6 203 49 minecraft:podzol
 execute if score #zs room matches 5 run fill -5 201 24 -4 207 25 minecraft:mossy_stone_bricks
-execute if score #zs room matches 5 run fill -5 208 24 -4 208 25 minecraft:podzol
-execute if score #zs room matches 5 run fill -8 201 48 -7 207 49 minecraft:mossy_stone_bricks
-execute if score #zs room matches 5 run fill -8 208 48 -7 208 49 minecraft:podzol
-execute if score #zs room matches 5 run fill -9 201 43 -8 207 44 minecraft:stone_bricks
+execute if score #zs room matches 6 run fill -5 208 24 -4 208 25 minecraft:podzol
+execute if score #zs room matches 6 run fill -8 201 48 -7 207 49 minecraft:mossy_stone_bricks
+execute if score #zs room matches 6 run fill -8 208 48 -7 208 49 minecraft:podzol
+execute if score #zs room matches 6 run fill -9 201 43 -8 207 44 minecraft:stone_bricks
 execute if score #zs room matches 6 run fill -9 208 43 -8 208 44 minecraft:podzol
 execute if score #zs room matches 6 run fill -10 201 44 -10 207 45 minecraft:stone_bricks
 execute if score #zs room matches 6 run fill -10 208 44 -10 208 45 minecraft:podzol
@@ -149,7 +149,7 @@ execute if score #zs room matches 6 run fill -9 208 45 -9 208 45 minecraft:podzo
 execute if score #zs room matches 6 run fill -16 186 20 -12 199 30 minecraft:stone
 execute if score #zs room matches 6 run fill -16 186 32 -12 199 40 minecraft:stone
 execute if score #zs room matches 7 run fill 15 186 39 19 199 50 minecraft:stone
-execute if score #zs room matches 7 run fill 2 186 46 9 199 53 minecraft:stone
+execute if score #zs room matches 8 run fill 2 186 46 9 199 53 minecraft:stone
 execute if score #zs room matches 8 run fill -15 186 21 -13 186 29 minecraft:dirt
 execute if score #zs room matches 8 run fill -15 187 21 -13 188 29 minecraft:cherry_leaves[persistent=true]
 execute if score #zs room matches 8 run fill -15 189 21 -13 201 29 minecraft:air
@@ -168,7 +168,6 @@ execute if score #zs room matches 10 positioned 7 201 46 run function rlk:room/p
 execute if score #zs room matches 10 positioned -14 201 46 run function rlk:room/prop/i_wall_z
 execute if score #zs room matches 10 positioned -6 201 37 run function rlk:room/prop/i_sakura
 execute if score #zs room matches 10 positioned 15 201 28 run function rlk:room/prop/i_wall_z
-execute if score #zs room matches 10 positioned 0 201 33 run function rlk:room/prop/i_sakura_big
 execute if score #zs room matches 10 positioned -14 202 58 run function rlk:room/prop/i_lantern2
 execute if score #zs room matches 10 positioned 0 201 23 run function rlk:room/prop/i_bamboo
 execute if score #zs room matches 10 positioned -2 201 30 run function rlk:room/prop/i_rock
@@ -226,4 +225,5 @@ execute if score #zs room matches 10 run setblock -8 209 48 minecraft:short_gras
 execute if score #zs room matches 10 run setblock -7 209 48 minecraft:cherry_leaves[persistent=true] keep
 execute if score #zs room matches 10 run setblock -7 209 49 minecraft:cherry_leaves[persistent=true] keep
 execute if score #zs room matches 10 run setblock -5 209 25 minecraft:cherry_leaves[persistent=true] keep
-return 10
+execute if score #zs room matches 11 positioned 0 201 33 run function rlk:room/prop/i_sakura_big
+return 11

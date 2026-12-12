@@ -1,12 +1,12 @@
 # 구역 건설 (normal23_5, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 -40 -41 200 -21 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 -40 -60 209 -21 minecraft:stone
 execute if score #zs room matches 1 run fill -41 201 -40 -41 209 -21 minecraft:stone
 execute if score #zs room matches 1 run fill -59 201 -40 -42 209 -40 minecraft:stone
 execute if score #zs room matches 1 run fill -59 201 -21 -42 209 -21 minecraft:stone
 execute if score #zs room matches 1 run fill -59 201 -39 -42 208 -22 minecraft:air
-execute if score #zs room matches 1 run fill -59 209 -39 -42 209 -22 minecraft:light[level=15]
+execute if score #zs room matches 2 run fill -59 209 -39 -42 209 -22 minecraft:light[level=15]
 execute if score #zs room matches 2 run fill -49 200 -35 -45 200 -33 minecraft:gravel
 execute if score #zs room matches 2 run fill -53 200 -32 -50 200 -31 minecraft:coarse_dirt
 execute if score #zs room matches 2 run fill -51 200 -36 -47 200 -33 minecraft:rooted_dirt
@@ -71,7 +71,6 @@ execute if score #zs room matches 2 run fill -59 208 -29 -58 208 -24 minecraft:p
 execute if score #zs room matches 2 run fill -57 201 -28 -57 207 -27 minecraft:stone
 execute if score #zs room matches 2 run fill -57 208 -28 -57 208 -27 minecraft:podzol
 execute if score #zs room matches 2 positioned -55 203 -22 run function rlk:room/prop/p_pillar_ruin
-execute if score #zs room matches 2 positioned -47 201 -25 run function rlk:room/prop/p_oak
 execute if score #zs room matches 2 positioned -55 201 -30 run function rlk:room/prop/p_pillar_ruin
 execute if score #zs room matches 2 positioned -43 201 -38 run function rlk:room/prop/p_grass
 execute if score #zs room matches 2 positioned -49 201 -25 run function rlk:room/prop/p_grass
@@ -88,4 +87,5 @@ execute if score #zs room matches 2 run setblock -58 209 -24 minecraft:short_gra
 execute if score #zs room matches 2 run setblock -57 209 -28 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 2 run setblock -57 209 -26 minecraft:short_grass keep
 execute if score #zs room matches 2 run setblock -57 209 -24 minecraft:short_grass keep
-return 2
+execute if score #zs room matches 3 positioned -47 201 -25 run function rlk:room/prop/p_oak
+return 3

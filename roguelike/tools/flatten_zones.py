@@ -63,7 +63,9 @@ CMD_COST = 2
 POS_COST = 0.02
 GUARD = 'execute if score #zs room matches '
 GUARD_RE = re.compile(r'^execute if score #zs room matches (\d+) (?:run (.+)|(positioned .+))$')
-SLICE_NOTE = '# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다'
+SLICE_NOTE = '# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다'
+SLICE_NOTE_HEAD = '# 조각 지음(tools/flatten_zones.py)'
+WALL_TOP = 211                                          # the first y above the 10-block walls (201..210)
 FLUIDS = ('minecraft:water', 'minecraft:lava')
 FALLING = ('minecraft:sand', 'minecraft:red_sand', 'minecraft:gravel', 'minecraft:anvil', 'minecraft:pointed_dripstone')
 PROP = ROOT / 'data/rlk/function/room/prop'
@@ -353,7 +355,7 @@ def unguard(lines):
     """a sliced file's lines without the guards, the slice note and the closing return (a plain file passes through)"""
     out = []
     for ln in lines:
-        if ln == SLICE_NOTE or re.fullmatch(r'return \d+', ln):
+        if ln.startswith(SLICE_NOTE_HEAD) or re.fullmatch(r'return \d+', ln):
             continue
         m = GUARD_RE.match(ln)
         if m:
@@ -453,6 +455,75 @@ def prop_cost(fn):
     return _PROP_COST[name]
 
 
+_PROP_PTS = {}
+PROP_LINE = re.compile(r'^(?:setblock|execute positioned) ~(-?\d*) ~(-?\d*) ~(-?\d*) (.*)$')
+
+
+def prop_pts(fn):
+    """(writes, the blocks below them) of a prop function, relative to its position: every line writes one block at its
+    own offset and reads that block or the one below (asserted: the three shapes the prop files use). The block below
+    every written block counts as touched, so two lines that stack blocks on each other never change order"""
+    name = fn.rsplit('/', 1)[1]
+    if name not in _PROP_PTS:
+        w, r = set(), set()
+        for ln in (PROP / f'{name}.mcfunction').read_text(encoding='utf-8').splitlines():
+            if ln.startswith('#') or not ln.strip():
+                continue
+            m = PROP_LINE.match(ln)
+            assert m, (name, ln)
+            q = (int(m.group(1) or 0), int(m.group(2) or 0), int(m.group(3) or 0))
+            rest = m.group(4)
+            w.add(q)
+            if ln.startswith('execute'):
+                assert re.fullmatch(r'(?:if|unless) block ~ ~(-1)? ~ \S+ run setblock ~ ~ ~ \S+( keep)?', rest), (name, ln)
+            else:
+                assert '~' not in rest, (name, ln)
+            r.add((q[0], q[1] - 1, q[2]))
+        _PROP_PTS[name] = (frozenset(w), frozenset(r))
+    return _PROP_PTS[name]
+
+
+def door_slice(cmds):
+    """the indices of the lines that are built last, in the tick the door opens: every prop with a block above the walls
+    (y >= WALL_TOP: a tree top would show over the wall of the room before, while the door is still closed) and every
+    later prop that touches a block one of them touches (grass and flowers under the tree, a second tree in its crown).
+    A line that stays never touches a moved one that stood before it, so the same blocks are left. A fill or setblock
+    line is never moved: in a file where one touches a moved prop only the tall props no later line touches are moved."""
+    moved, pts, clash = [], set(), False
+    for i, (t, d, _) in enumerate(cmds):
+        if t == 'e':
+            x, y, z, fn = d
+            w, r = prop_pts(fn)
+            mine = {(x + a, y + b, z + c) for a, b, c in w | r}
+            if max(q[1] for q in mine) >= WALL_TOP or mine & pts:
+                moved.append(i)
+                pts |= mine
+        elif t == 'f':
+            clash |= any(d[0] <= q[0] <= d[3] and d[1] <= q[1] <= d[4] and d[2] <= q[2] <= d[5] for q in pts)
+        elif t == 's':
+            clash |= d[:3] in pts or (d[0], d[1] - 1, d[2]) in pts
+    if not clash:
+        return moved
+    moved, boxes, pts = [], [], set()                      # what the later lines that stay touch
+    for i in range(len(cmds) - 1, -1, -1):
+        t, d, _ = cmds[i]
+        if t == 'e':
+            x, y, z, fn = d
+            w, r = prop_pts(fn)
+            mine = {(x + a, y + b, z + c) for a, b, c in w | r}
+            if max(q[1] for q in mine) >= WALL_TOP and not (mine & pts) \
+                    and not any(b[0] <= q[0] <= b[3] and b[1] <= q[1] <= b[4] and b[2] <= q[2] <= b[5] for q in mine for b in boxes):
+                moved.append(i)
+            else:
+                pts |= mine
+        elif t == 'f':
+            boxes.append(d[:6])
+        elif t == 's':
+            pts.add(d[:3])
+            pts.add((d[0], d[1] - 1, d[2]))
+    return sorted(moved)
+
+
 def is_fluid(blk):
     return blk.startswith(FLUIDS) or 'waterlogged=true' in blk or 'seagrass' in blk or 'kelp' in blk
 
@@ -538,11 +609,18 @@ def slice_cuts(cost, need, live):
 def sliced(lines, stats):
     """the guarded file (see the module doc)"""
     cmds = parse(lines)
-    live = [i for i, c in enumerate(cmds) if c[0] != 'c']
-    cost, need = replay(cmds)
+    last = set(door_slice(cmds))
+    stats['z_door'] += len(last)
+    stats['z_door_files'] += bool(last)
+    stats['z_door_cost'] = max(stats['z_door_cost'], sum(prop_cost(cmds[i][1][3]) for i in last))
+    cmds = [c for i, c in enumerate(cmds) if i not in last] + [c for i, c in enumerate(cmds) if i in last]
+    n_last = len(last)
+    body = cmds[:len(cmds) - n_last]
+    live = [i for i, c in enumerate(body) if c[0] != 'c']
+    cost, need = replay(body)
     cuts = slice_cuts(cost, need, live)
-    stats['z_slices'] += len(cuts)
-    stats['z_slices_max'] = max(stats['z_slices_max'], len(cuts))
+    stats['z_slices'] += len(cuts) + 1
+    stats['z_slices_max'] = max(stats['z_slices_max'], len(cuts) + 1)
     out, k = [], 1
     for i, (t, _, raw) in enumerate(cmds):
         if t == 'c':
@@ -555,10 +633,10 @@ def sliced(lines, stats):
             out.append(f'{GUARD}{k} {raw[len("execute "):]}')
         else:
             out.append(f'{GUARD}{k} run {raw}')
-        if i == cuts[k - 1]:
+        if k <= len(cuts) and i == cuts[k - 1]:
             k += 1
     assert k == len(cuts) + 1 and cmds[0][0] == 'c', lines[0]
-    out.append(f'return {len(cuts)}')
+    out.append(f'return {len(cuts) + 1}')
     return out
 
 
@@ -568,7 +646,7 @@ def main():
     layouts = load_layouts(text)
     stats = {k: 0 for k in ('zones', 'files', 'lowered', 'hill_zones', 'base', 'hill', 'hill_part', 'wall_below',
                             'flat_on_hill', 'set_on_hill', 'prop_on_hill', 'z_plain', 'z_cut', 'z_dropped', 'z_saved', 'z_slices',
-                            'z_slices_max')}
+                            'z_slices_max', 'z_door', 'z_door_files', 'z_door_cost')}
     changed = []
     plain = {}                                              # file -> its lines without the slice guards, flattened
     seen = set()

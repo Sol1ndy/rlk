@@ -1,5 +1,5 @@
 # 구역 건설 (normal23_7, 테마 5 사막): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 -60 19 200 -41 minecraft:red_sand
 execute if score #zs room matches 1 run fill 0 201 -60 0 209 -41 minecraft:smooth_sandstone
 execute if score #zs room matches 1 run fill 1 201 -60 19 209 -60 minecraft:smooth_sandstone
@@ -14,7 +14,7 @@ execute if score #zs room matches 2 run fill 20 209 -59 38 209 -41 minecraft:lig
 execute if score #zs room matches 3 run fill 20 200 -40 39 200 -21 minecraft:red_sand
 execute if score #zs room matches 3 run fill 20 201 -40 20 209 -21 minecraft:smooth_sandstone
 execute if score #zs room matches 3 run fill 39 201 -40 39 209 -21 minecraft:smooth_sandstone
-execute if score #zs room matches 3 run fill 21 201 -21 38 209 -21 minecraft:smooth_sandstone
+execute if score #zs room matches 4 run fill 21 201 -21 38 209 -21 minecraft:smooth_sandstone
 execute if score #zs room matches 4 run fill 21 201 -40 38 208 -22 minecraft:air
 execute if score #zs room matches 4 run fill 21 209 -40 38 209 -22 minecraft:light[level=15]
 execute if score #zs room matches 4 run fill 2 200 -47 5 200 -46 minecraft:cut_sandstone
@@ -157,7 +157,6 @@ execute if score #zs room matches 5 run fill 37 208 -30 38 208 -28 minecraft:red
 execute if score #zs room matches 5 run fill 30 201 -59 30 207 -59 minecraft:terracotta
 execute if score #zs room matches 5 run fill 30 208 -59 30 208 -59 minecraft:red_sand
 execute if score #zs room matches 5 positioned 20 201 -46 run function rlk:room/prop/sd_gate_z
-execute if score #zs room matches 5 positioned 10 204 -48 run function rlk:room/prop/sd_obelisk
 execute if score #zs room matches 5 positioned 23 201 -44 run function rlk:room/prop/sd_obelisk
 execute if score #zs room matches 5 positioned 30 201 -25 run function rlk:room/prop/sd_palm_b
 execute if score #zs room matches 5 positioned 18 201 -53 run function rlk:room/prop/sd_pots
@@ -184,4 +183,5 @@ execute if score #zs room matches 5 run setblock 23 208 -56 minecraft:dead_bush 
 execute if score #zs room matches 5 run setblock 24 208 -56 minecraft:dead_bush keep
 execute if score #zs room matches 5 run setblock 29 209 -59 minecraft:dead_bush keep
 execute if score #zs room matches 5 run setblock 38 209 -30 minecraft:dead_bush keep
-return 5
+execute if score #zs room matches 6 positioned 10 204 -48 run function rlk:room/prop/sd_obelisk
+return 6

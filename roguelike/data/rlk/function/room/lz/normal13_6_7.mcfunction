@@ -1,12 +1,12 @@
 # 구역 건설 (normal13_6, 테마 7): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 40 200 -60 59 200 -41 minecraft:podzol
 execute if score #zs room matches 1 run fill 40 201 -60 40 209 -41 minecraft:stone
 execute if score #zs room matches 1 run fill 59 201 -60 59 209 -41 minecraft:stone
 execute if score #zs room matches 1 run fill 41 201 -60 58 209 -60 minecraft:stone
 execute if score #zs room matches 1 run fill 41 201 -41 58 209 -41 minecraft:stone
 execute if score #zs room matches 1 run fill 41 201 -59 58 208 -42 minecraft:air
-execute if score #zs room matches 1 run fill 41 209 -59 58 209 -42 minecraft:light[level=15]
+execute if score #zs room matches 2 run fill 41 209 -59 58 209 -42 minecraft:light[level=15]
 execute if score #zs room matches 2 run fill 51 200 -51 55 200 -50 minecraft:coarse_dirt
 execute if score #zs room matches 2 run fill 53 200 -54 57 200 -52 minecraft:gravel
 execute if score #zs room matches 2 run fill 40 209 -60 40 210 -59 minecraft:oak_leaves[persistent=true]
@@ -82,7 +82,6 @@ execute if score #zs room matches 3 run setblock 58 200 -43 minecraft:sea_pickle
 execute if score #zs room matches 3 positioned 47 202 -45 run function rlk:room/prop/fo_col_a
 execute if score #zs room matches 3 positioned 51 201 -55 run function rlk:room/prop/fo_bench
 execute if score #zs room matches 3 positioned 52 203 -42 run function rlk:room/prop/fo_rock_s
-execute if score #zs room matches 3 positioned 56 201 -51 run function rlk:room/prop/fo_tree_b
 execute if score #zs room matches 3 positioned 54 201 -59 run function rlk:room/prop/fo_flower
 execute if score #zs room matches 3 positioned 45 201 -53 run function rlk:room/prop/fo_flower
 execute if score #zs room matches 3 positioned 54 202 -45 run function rlk:room/prop/fo_flower
@@ -90,4 +89,5 @@ execute if score #zs room matches 3 positioned 52 201 -47 run function rlk:room/
 execute if score #zs room matches 3 positioned 50 201 -55 run function rlk:room/prop/fo_flower
 execute if score #zs room matches 3 positioned 53 201 -50 run function rlk:room/prop/fo_flower
 execute if score #zs room matches 3 positioned 57 201 -53 run function rlk:room/prop/p_grass
-return 3
+execute if score #zs room matches 4 positioned 56 201 -51 run function rlk:room/prop/fo_tree_b
+return 4

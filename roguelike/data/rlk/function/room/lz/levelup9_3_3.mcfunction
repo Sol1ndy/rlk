@@ -1,5 +1,5 @@
 # 구역 건설 (levelup9_3, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 -40 -41 200 -21 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 -40 -60 209 -21 minecraft:stone
 execute if score #zs room matches 1 run fill -59 201 -40 -41 209 -40 minecraft:stone
@@ -227,8 +227,8 @@ execute if score #zs room matches 7 run fill -37 186 -27 -33 199 -21 minecraft:s
 execute if score #zs room matches 8 run fill -36 186 -40 -34 186 -30 minecraft:dirt
 execute if score #zs room matches 8 run fill -36 187 -40 -34 188 -30 minecraft:azalea_leaves[persistent=true]
 execute if score #zs room matches 8 run fill -36 189 -40 -34 201 -30 minecraft:air
-execute if score #zs room matches 8 run fill -59 186 -39 -55 186 -34 minecraft:dirt
-execute if score #zs room matches 8 run fill -59 187 -39 -55 188 -34 minecraft:azalea_leaves[persistent=true]
+execute if score #zs room matches 9 run fill -59 186 -39 -55 186 -34 minecraft:dirt
+execute if score #zs room matches 9 run fill -59 187 -39 -55 188 -34 minecraft:azalea_leaves[persistent=true]
 execute if score #zs room matches 9 run fill -59 189 -39 -55 201 -34 minecraft:air
 execute if score #zs room matches 9 run fill -36 186 -26 -34 186 -22 minecraft:dirt
 execute if score #zs room matches 9 run fill -36 187 -26 -34 188 -22 minecraft:azalea_leaves[persistent=true]
@@ -237,7 +237,6 @@ execute if score #zs room matches 9 positioned -53 202 -28 run function rlk:room
 execute if score #zs room matches 9 positioned -41 203 -22 run function rlk:room/prop/p_pillar_ruin
 execute if score #zs room matches 9 positioned -50 201 -31 run function rlk:room/prop/p_boulder
 execute if score #zs room matches 9 positioned -40 201 -35 run function rlk:room/prop/p_boulder_s
-execute if score #zs room matches 9 positioned -17 201 -54 run function rlk:room/prop/p_oak
 execute if score #zs room matches 9 positioned -28 202 -44 run function rlk:room/prop/p_boulder_s
 execute if score #zs room matches 9 positioned -30 203 -38 run function rlk:room/prop/p_ruin_z
 execute if score #zs room matches 9 positioned -21 202 -44 run function rlk:room/prop/p_ruin_x
@@ -247,7 +246,6 @@ execute if score #zs room matches 9 positioned -52 201 -39 run function rlk:room
 execute if score #zs room matches 9 positioned -36 201 -51 run function rlk:room/prop/p_boulder_s
 execute if score #zs room matches 9 positioned -37 201 -57 run function rlk:room/prop/p_lantern
 execute if score #zs room matches 9 positioned -11 203 -54 run function rlk:room/prop/p_hay
-execute if score #zs room matches 9 positioned -47 201 -36 run function rlk:room/prop/p_oak
 execute if score #zs room matches 9 positioned -10 202 -57 run function rlk:room/prop/p_pillar_ruin
 execute if score #zs room matches 9 positioned -23 202 -51 run function rlk:room/prop/p_boulder_s
 execute if score #zs room matches 9 positioned -47 201 -22 run function rlk:room/prop/p_litter
@@ -290,4 +288,6 @@ execute if score #zs room matches 9 run setblock -36 208 -45 minecraft:azalea_le
 execute if score #zs room matches 9 run setblock -36 208 -44 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 9 run setblock -27 209 -36 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 9 run setblock -26 209 -37 minecraft:azalea_leaves[persistent=true] keep
-return 9
+execute if score #zs room matches 10 positioned -17 201 -54 run function rlk:room/prop/p_oak
+execute if score #zs room matches 10 positioned -47 201 -36 run function rlk:room/prop/p_oak
+return 10

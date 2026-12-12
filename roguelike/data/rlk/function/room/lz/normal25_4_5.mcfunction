@@ -1,5 +1,5 @@
 # 구역 건설 (normal25_4, 테마 5 우림): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 20 200 -60 39 200 -41 minecraft:podzol
 execute if score #zs room matches 1 run fill 20 201 -60 20 209 -41 minecraft:moss_block
 execute if score #zs room matches 1 run fill 39 201 -60 39 209 -41 minecraft:moss_block
@@ -10,7 +10,7 @@ execute if score #zs room matches 2 run fill 20 200 -40 39 200 -21 minecraft:pod
 execute if score #zs room matches 2 run fill 20 201 -40 20 209 -21 minecraft:moss_block
 execute if score #zs room matches 2 run fill 39 201 -40 39 209 -21 minecraft:moss_block
 execute if score #zs room matches 2 run fill 21 201 -21 38 209 -21 minecraft:moss_block
-execute if score #zs room matches 2 run fill 21 201 -40 38 208 -22 minecraft:air
+execute if score #zs room matches 3 run fill 21 201 -40 38 208 -22 minecraft:air
 execute if score #zs room matches 3 run fill 21 209 -40 38 209 -22 minecraft:light[level=15]
 execute if score #zs room matches 3 run fill 36 200 -40 37 200 -37 minecraft:moss_block
 execute if score #zs room matches 3 run fill 24 200 -58 28 200 -55 minecraft:packed_mud
@@ -93,15 +93,15 @@ execute if score #zs room matches 3 run fill 37 201 -26 38 201 -26 minecraft:dir
 execute if score #zs room matches 3 run fill 37 202 -26 38 202 -26 minecraft:podzol
 execute if score #zs room matches 3 run fill 37 201 -25 37 201 -24 minecraft:dirt
 execute if score #zs room matches 3 run fill 37 202 -25 37 202 -24 minecraft:podzol
-execute if score #zs room matches 3 run fill 38 201 -24 38 201 -24 minecraft:dirt
-execute if score #zs room matches 3 run fill 38 202 -24 38 202 -24 minecraft:podzol
-execute if score #zs room matches 3 run fill 22 201 -46 24 202 -45 minecraft:dirt
-execute if score #zs room matches 3 run fill 22 203 -46 24 203 -45 minecraft:podzol
-execute if score #zs room matches 3 run fill 22 201 -44 23 202 -42 minecraft:dirt
-execute if score #zs room matches 3 run fill 22 203 -44 23 203 -42 minecraft:podzol
-execute if score #zs room matches 3 run fill 38 201 -25 38 202 -25 minecraft:dirt
-execute if score #zs room matches 3 run fill 38 203 -25 38 203 -25 minecraft:podzol
-execute if score #zs room matches 3 run fill 30 201 -48 31 206 -47 minecraft:mossy_cobblestone
+execute if score #zs room matches 4 run fill 38 201 -24 38 201 -24 minecraft:dirt
+execute if score #zs room matches 4 run fill 38 202 -24 38 202 -24 minecraft:podzol
+execute if score #zs room matches 4 run fill 22 201 -46 24 202 -45 minecraft:dirt
+execute if score #zs room matches 4 run fill 22 203 -46 24 203 -45 minecraft:podzol
+execute if score #zs room matches 4 run fill 22 201 -44 23 202 -42 minecraft:dirt
+execute if score #zs room matches 4 run fill 22 203 -44 23 203 -42 minecraft:podzol
+execute if score #zs room matches 4 run fill 38 201 -25 38 202 -25 minecraft:dirt
+execute if score #zs room matches 4 run fill 38 203 -25 38 203 -25 minecraft:podzol
+execute if score #zs room matches 4 run fill 30 201 -48 31 206 -47 minecraft:mossy_cobblestone
 execute if score #zs room matches 4 run fill 30 207 -48 31 207 -47 minecraft:podzol
 execute if score #zs room matches 4 run fill 29 201 -47 29 206 -47 minecraft:mossy_cobblestone
 execute if score #zs room matches 4 run fill 29 207 -47 29 207 -47 minecraft:podzol
@@ -124,13 +124,12 @@ execute if score #zs room matches 5 run fill 21 186 -57 24 186 -54 minecraft:dir
 execute if score #zs room matches 5 run fill 21 187 -57 24 188 -54 minecraft:jungle_leaves[persistent=true]
 execute if score #zs room matches 5 run fill 21 189 -57 24 201 -54 minecraft:air
 execute if score #zs room matches 5 run fill 28 186 -57 38 186 -54 minecraft:dirt
-execute if score #zs room matches 5 run fill 28 187 -57 38 188 -54 minecraft:jungle_leaves[persistent=true]
+execute if score #zs room matches 6 run fill 28 187 -57 38 188 -54 minecraft:jungle_leaves[persistent=true]
 execute if score #zs room matches 6 run fill 28 189 -57 38 201 -54 minecraft:air
 execute if score #zs room matches 6 run fill 28 186 -53 31 186 -52 minecraft:dirt
 execute if score #zs room matches 6 run fill 28 187 -53 31 188 -52 minecraft:jungle_leaves[persistent=true]
 execute if score #zs room matches 6 run fill 28 189 -53 31 201 -52 minecraft:air
 execute if score #zs room matches 6 positioned 35 201 -47 run function rlk:room/prop/sf_mush_red
-execute if score #zs room matches 6 positioned 35 201 -36 run function rlk:room/prop/sf_tree_b
 execute if score #zs room matches 6 positioned 35 201 -42 run function rlk:room/prop/sf_bush
 execute if score #zs room matches 6 positioned 27 201 -51 run function rlk:room/prop/sf_ruin_z
 execute if score #zs room matches 6 positioned 36 201 -53 run function rlk:room/prop/sf_ruin_z
@@ -169,4 +168,5 @@ execute if score #zs room matches 6 run setblock 21 209 -42 minecraft:jungle_lea
 execute if score #zs room matches 6 run setblock 29 209 -31 minecraft:jungle_leaves[persistent=true] keep
 execute if score #zs room matches 6 run setblock 30 208 -48 minecraft:fern keep
 execute if score #zs room matches 6 run setblock 30 209 -32 minecraft:fern keep
-return 6
+execute if score #zs room matches 7 positioned 35 201 -36 run function rlk:room/prop/sf_tree_b
+return 7

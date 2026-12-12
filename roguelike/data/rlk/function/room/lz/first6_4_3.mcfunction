@@ -1,5 +1,5 @@
 # 구역 건설 (first6_4, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 -20 -41 200 -1 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 -20 -41 215 -1 minecraft:stone
 execute if score #zs room matches 2 run fill -59 201 -19 -42 215 -2 minecraft:air
@@ -34,7 +34,7 @@ execute if score #zs room matches 11 run fill -59 201 -14 -59 204 -2 minecraft:d
 execute if score #zs room matches 11 run fill -59 205 -14 -59 205 -2 minecraft:podzol
 execute if score #zs room matches 11 run fill -54 201 -14 -47 204 -6 minecraft:dirt
 execute if score #zs room matches 11 run fill -54 205 -14 -47 205 -6 minecraft:podzol
-execute if score #zs room matches 11 run fill -57 201 -13 -55 204 -2 minecraft:dirt
+execute if score #zs room matches 12 run fill -57 201 -13 -55 204 -2 minecraft:dirt
 execute if score #zs room matches 12 run fill -57 205 -13 -55 205 -2 minecraft:podzol
 execute if score #zs room matches 12 run fill -58 201 -12 -58 204 -2 minecraft:dirt
 execute if score #zs room matches 12 run fill -58 205 -12 -58 205 -2 minecraft:podzol
@@ -94,8 +94,6 @@ execute if score #zs room matches 12 run fill -56 201 -17 -56 207 -16 minecraft:
 execute if score #zs room matches 12 run fill -56 208 -17 -56 208 -16 minecraft:podzol
 execute if score #zs room matches 12 run fill -50 201 -17 -50 207 -17 minecraft:dirt
 execute if score #zs room matches 12 run fill -50 208 -17 -50 208 -17 minecraft:podzol
-execute if score #zs room matches 12 positioned -56 206 -5 run function rlk:room/prop/p_birch
-execute if score #zs room matches 12 positioned -52 209 -17 run function rlk:room/prop/p_ruin_x
 execute if score #zs room matches 12 positioned -45 206 -19 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 12 positioned -51 206 -11 run function rlk:room/prop/p_grass
 execute if score #zs room matches 12 positioned -52 206 -10 run function rlk:room/prop/p_grass
@@ -104,4 +102,6 @@ execute if score #zs room matches 12 positioned -53 207 -15 run function rlk:roo
 execute if score #zs room matches 12 positioned -54 206 -11 run function rlk:room/prop/p_grass
 execute if score #zs room matches 12 positioned -43 206 -8 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 12 positioned -59 207 -17 run function rlk:room/prop/p_wildflower
-return 12
+execute if score #zs room matches 13 positioned -56 206 -5 run function rlk:room/prop/p_birch
+execute if score #zs room matches 13 positioned -52 209 -17 run function rlk:room/prop/p_ruin_x
+return 13

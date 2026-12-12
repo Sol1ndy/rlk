@@ -1,5 +1,5 @@
 # 구역 건설 (normal20_7, 테마 4): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 20 -41 200 39 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 20 -60 209 39 minecraft:stone
 execute if score #zs room matches 1 run fill -59 201 20 -41 209 20 minecraft:stone
@@ -46,11 +46,11 @@ execute if score #zs room matches 3 run fill -40 201 39 -40 210 39 minecraft:str
 execute if score #zs room matches 3 run fill -31 208 39 -30 210 39 minecraft:tuff
 execute if score #zs room matches 3 run fill -60 210 20 -60 210 39 minecraft:polished_deepslate
 execute if score #zs room matches 3 run fill -59 210 20 -41 210 20 minecraft:polished_deepslate
-execute if score #zs room matches 3 run fill -59 210 39 -41 210 39 minecraft:polished_deepslate
-execute if score #zs room matches 3 run fill -59 210 21 -41 210 38 minecraft:air
-execute if score #zs room matches 3 run fill -21 210 20 -21 210 39 minecraft:polished_deepslate
-execute if score #zs room matches 3 run fill -40 210 20 -22 210 20 minecraft:polished_deepslate
-execute if score #zs room matches 3 run fill -40 210 39 -22 210 39 minecraft:polished_deepslate
+execute if score #zs room matches 4 run fill -59 210 39 -41 210 39 minecraft:polished_deepslate
+execute if score #zs room matches 4 run fill -59 210 21 -41 210 38 minecraft:air
+execute if score #zs room matches 4 run fill -21 210 20 -21 210 39 minecraft:polished_deepslate
+execute if score #zs room matches 4 run fill -40 210 20 -22 210 20 minecraft:polished_deepslate
+execute if score #zs room matches 4 run fill -40 210 39 -22 210 39 minecraft:polished_deepslate
 execute if score #zs room matches 4 run fill -40 210 21 -22 210 38 minecraft:air
 execute if score #zs room matches 4 run fill -44 201 21 -44 201 25 minecraft:podzol
 execute if score #zs room matches 4 run fill -40 201 21 -39 201 21 minecraft:podzol
@@ -103,7 +103,6 @@ execute if score #zs room matches 4 run fill -31 207 34 -31 207 35 minecraft:pod
 execute if score #zs room matches 4 positioned -54 201 32 run function rlk:room/prop/i_house_c_r1
 execute if score #zs room matches 4 positioned -25 201 32 run function rlk:room/prop/i_shop_r3
 execute if score #zs room matches 4 positioned -31 204 24 run function rlk:room/prop/i_pillar
-execute if score #zs room matches 4 positioned -25 201 35 run function rlk:room/prop/i_sakura_big
 execute if score #zs room matches 4 positioned -42 201 36 run function rlk:room/prop/i_pillar
 execute if score #zs room matches 4 positioned -45 201 35 run function rlk:room/prop/i_fence_z
 execute if score #zs room matches 4 positioned -53 201 38 run function rlk:room/prop/i_lantern
@@ -139,4 +138,5 @@ execute if score #zs room matches 4 run setblock -31 204 23 minecraft:dark_oak_f
 execute if score #zs room matches 4 run setblock -27 204 24 minecraft:dark_oak_fence[east=true] keep
 execute if score #zs room matches 4 run setblock -26 204 24 minecraft:dark_oak_fence[east=true,west=true] keep
 execute if score #zs room matches 4 run setblock -25 204 24 minecraft:dark_oak_fence[west=true] keep
-return 4
+execute if score #zs room matches 5 positioned -25 201 35 run function rlk:room/prop/i_sakura_big
+return 5

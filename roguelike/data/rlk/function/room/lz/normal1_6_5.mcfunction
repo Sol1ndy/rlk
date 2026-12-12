@@ -1,5 +1,5 @@
 # 구역 건설 (normal1_6, 테마 5 사막): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -20 200 40 -1 200 59 minecraft:red_sand
 execute if score #zs room matches 1 run fill -20 201 40 -20 210 59 minecraft:smooth_sandstone
 execute if score #zs room matches 1 run fill -19 201 40 -1 210 40 minecraft:smooth_sandstone
@@ -61,7 +61,7 @@ execute if score #zs room matches 5 run fill 39 210 25 39 211 28 minecraft:cut_s
 execute if score #zs room matches 5 run fill 35 201 20 39 203 20 minecraft:chiseled_sandstone
 execute if score #zs room matches 5 run fill 20 207 20 24 209 20 minecraft:orange_terracotta
 execute if score #zs room matches 5 run fill 29 206 20 33 209 20 minecraft:smooth_red_sandstone
-execute if score #zs room matches 5 run fill 22 201 20 26 204 20 minecraft:chiseled_sandstone
+execute if score #zs room matches 6 run fill 22 201 20 26 204 20 minecraft:chiseled_sandstone
 execute if score #zs room matches 6 run fill 20 204 20 22 204 20 minecraft:terracotta
 execute if score #zs room matches 6 run fill 25 210 20 26 211 20 minecraft:sandstone
 execute if score #zs room matches 6 run fill 39 203 51 39 205 54 minecraft:red_sandstone
@@ -234,9 +234,9 @@ execute if score #zs room matches 7 run fill 5 203 41 6 203 41 minecraft:red_san
 execute if score #zs room matches 7 run fill 5 201 42 5 202 44 minecraft:sandstone
 execute if score #zs room matches 7 run fill 5 203 42 5 203 44 minecraft:red_sand
 execute if score #zs room matches 7 run fill 6 201 43 6 202 44 minecraft:sandstone
-execute if score #zs room matches 7 run fill 6 203 43 6 203 44 minecraft:red_sand
-execute if score #zs room matches 7 run fill 12 201 43 14 202 44 minecraft:sandstone
-execute if score #zs room matches 7 run fill 12 203 43 14 203 44 minecraft:red_sand
+execute if score #zs room matches 8 run fill 6 203 43 6 203 44 minecraft:red_sand
+execute if score #zs room matches 8 run fill 12 201 43 14 202 44 minecraft:sandstone
+execute if score #zs room matches 8 run fill 12 203 43 14 203 44 minecraft:red_sand
 execute if score #zs room matches 8 run fill 25 201 43 27 202 43 minecraft:sandstone
 execute if score #zs room matches 8 run fill 25 203 43 27 203 43 minecraft:red_sand
 execute if score #zs room matches 8 run fill 7 201 44 11 202 44 minecraft:sandstone
@@ -315,7 +315,6 @@ execute if score #zs room matches 8 positioned -19 202 43 run function rlk:room/
 execute if score #zs room matches 8 positioned -4 203 45 run function rlk:room/prop/sd_ruin_x
 execute if score #zs room matches 8 positioned 34 202 30 run function rlk:room/prop/sd_pots
 execute if score #zs room matches 8 positioned 28 205 34 run function rlk:room/prop/sd_rock_s
-execute if score #zs room matches 8 positioned 27 202 53 run function rlk:room/prop/sd_palm_b
 execute if score #zs room matches 8 positioned -9 202 54 run function rlk:room/prop/sd_pots
 execute if score #zs room matches 8 positioned 35 202 41 run function rlk:room/prop/sd_rock
 execute if score #zs room matches 8 positioned 21 202 54 run function rlk:room/prop/sd_rock
@@ -356,4 +355,5 @@ execute if score #zs room matches 8 run setblock 24 208 58 minecraft:dead_bush k
 execute if score #zs room matches 8 run setblock 25 208 58 minecraft:dead_bush keep
 execute if score #zs room matches 8 run setblock 26 208 58 minecraft:dead_bush keep
 execute if score #zs room matches 8 run setblock 28 208 58 minecraft:dead_bush keep
-return 8
+execute if score #zs room matches 9 positioned 27 202 53 run function rlk:room/prop/sd_palm_b
+return 9

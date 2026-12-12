@@ -1,5 +1,5 @@
 # 구역 건설 (first2_4, 테마 1): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 -60 -41 200 -41 minecraft:tuff
 execute if score #zs room matches 1 run fill -60 201 -60 -41 215 -41 minecraft:stone
 execute if score #zs room matches 2 run fill -59 201 -59 -42 215 -41 minecraft:air
@@ -165,7 +165,6 @@ execute if score #zs room matches 24 run fill -43 213 -49 -43 213 -47 minecraft:
 execute if score #zs room matches 24 run fill -42 201 -48 -42 212 -46 minecraft:stone
 execute if score #zs room matches 24 run fill -42 213 -48 -42 213 -46 minecraft:tuff
 execute if score #zs room matches 24 positioned -52 206 -35 run function rlk:room/prop/m_arch_x6
-execute if score #zs room matches 24 positioned -56 209 -59 run function rlk:room/prop/m_post
 execute if score #zs room matches 24 positioned -58 206 -37 run function rlk:room/prop/m_rail_x
 execute if score #zs room matches 24 positioned -42 206 -29 run function rlk:room/prop/m_pebble
 execute if score #zs room matches 24 positioned -54 210 -30 run function rlk:room/prop/m_rail_z
@@ -174,4 +173,5 @@ execute if score #zs room matches 24 run setblock -42 210 -51 minecraft:wall_tor
 execute if score #zs room matches 24 run setblock -49 208 -22 minecraft:wall_torch[facing=north]
 execute if score #zs room matches 24 run setblock -42 208 -38 minecraft:wall_torch[facing=west]
 execute if score #zs room matches 24 run setblock -42 208 -27 minecraft:wall_torch[facing=west]
-return 24
+execute if score #zs room matches 25 positioned -56 209 -59 run function rlk:room/prop/m_post
+return 25

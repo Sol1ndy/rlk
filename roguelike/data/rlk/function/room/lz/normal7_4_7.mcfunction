@@ -1,5 +1,5 @@
 # 구역 건설 (normal7_4, 테마 7): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 0 -41 200 19 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 0 -60 209 19 minecraft:stone
 execute if score #zs room matches 1 run fill -59 201 0 -41 209 0 minecraft:stone
@@ -126,11 +126,11 @@ execute if score #zs room matches 5 run fill -29 202 4 -28 202 17 minecraft:podz
 execute if score #zs room matches 5 run fill -52 201 5 -52 201 5 minecraft:dirt
 execute if score #zs room matches 5 run fill -52 202 5 -52 202 5 minecraft:podzol
 execute if score #zs room matches 5 run fill -30 201 8 -30 201 16 minecraft:dirt
-execute if score #zs room matches 5 run fill -30 202 8 -30 202 16 minecraft:podzol
-execute if score #zs room matches 5 run fill -31 201 11 -31 201 15 minecraft:dirt
-execute if score #zs room matches 5 run fill -31 202 11 -31 202 15 minecraft:podzol
-execute if score #zs room matches 5 run fill -32 201 12 -32 201 14 minecraft:dirt
-execute if score #zs room matches 5 run fill -32 202 12 -32 202 14 minecraft:podzol
+execute if score #zs room matches 6 run fill -30 202 8 -30 202 16 minecraft:podzol
+execute if score #zs room matches 6 run fill -31 201 11 -31 201 15 minecraft:dirt
+execute if score #zs room matches 6 run fill -31 202 11 -31 202 15 minecraft:podzol
+execute if score #zs room matches 6 run fill -32 201 12 -32 201 14 minecraft:dirt
+execute if score #zs room matches 6 run fill -32 202 12 -32 202 14 minecraft:podzol
 execute if score #zs room matches 6 run fill -27 201 16 -27 201 17 minecraft:dirt
 execute if score #zs room matches 6 run fill -27 202 16 -27 202 17 minecraft:podzol
 execute if score #zs room matches 6 run fill -34 201 18 -33 201 22 minecraft:dirt
@@ -212,100 +212,99 @@ execute if score #zs room matches 9 run fill -27 186 33 -22 186 36 minecraft:cla
 execute if score #zs room matches 9 run fill -27 187 33 -22 188 36 minecraft:water
 execute if score #zs room matches 9 run fill -27 189 33 -22 201 36 minecraft:air
 execute if score #zs room matches 9 run fill -38 199 1 -31 199 6 minecraft:clay
-execute if score #zs room matches 9 run fill -38 200 1 -31 200 6 minecraft:water
-execute if score #zs room matches 9 run fill -57 199 6 -53 199 6 minecraft:clay
-execute if score #zs room matches 9 run fill -57 200 6 -53 200 6 minecraft:water
-execute if score #zs room matches 9 run fill -54 199 7 -53 199 7 minecraft:clay
-execute if score #zs room matches 9 run fill -54 200 7 -53 200 7 minecraft:water
-execute if score #zs room matches 9 run fill -34 199 7 -31 199 7 minecraft:clay
-execute if score #zs room matches 9 run fill -34 200 7 -31 200 7 minecraft:water
-execute if score #zs room matches 9 run fill -34 199 8 -34 199 9 minecraft:clay
-execute if score #zs room matches 9 run fill -34 200 8 -34 200 9 minecraft:water
-execute if score #zs room matches 9 run fill -57 199 9 -55 199 15 minecraft:clay
-execute if score #zs room matches 9 run fill -57 200 9 -55 200 15 minecraft:water
-execute if score #zs room matches 9 run fill -46 199 9 -39 199 10 minecraft:clay
-execute if score #zs room matches 9 run fill -46 200 9 -39 200 10 minecraft:water
-execute if score #zs room matches 9 run fill -38 199 10 -35 199 11 minecraft:clay
-execute if score #zs room matches 9 run fill -38 200 10 -35 200 11 minecraft:water
-execute if score #zs room matches 9 run fill -46 199 11 -41 199 15 minecraft:clay
-execute if score #zs room matches 9 run fill -46 200 11 -41 200 15 minecraft:water
-execute if score #zs room matches 9 run fill -46 199 16 -45 199 16 minecraft:clay
-execute if score #zs room matches 9 run fill -46 200 16 -45 200 16 minecraft:water
-execute if score #zs room matches 9 run fill -35 199 27 -34 199 30 minecraft:clay
-execute if score #zs room matches 9 run fill -35 200 27 -34 200 30 minecraft:water
-execute if score #zs room matches 9 run fill -30 199 27 -28 199 30 minecraft:clay
-execute if score #zs room matches 9 run fill -30 200 27 -28 200 30 minecraft:water
-execute if score #zs room matches 9 run fill -36 199 28 -36 199 30 minecraft:clay
-execute if score #zs room matches 9 run fill -36 200 28 -36 200 30 minecraft:water
-execute if score #zs room matches 9 run fill -33 199 28 -31 199 29 minecraft:clay
-execute if score #zs room matches 9 run fill -33 200 28 -31 200 29 minecraft:water
-execute if score #zs room matches 9 run fill -27 199 28 -27 199 30 minecraft:clay
-execute if score #zs room matches 9 run fill -27 200 28 -27 200 30 minecraft:water
-execute if score #zs room matches 9 run fill -31 199 30 -31 199 30 minecraft:clay
-execute if score #zs room matches 9 run fill -31 200 30 -31 200 30 minecraft:water
-execute if score #zs room matches 9 run fill -48 199 31 -46 199 35 minecraft:clay
-execute if score #zs room matches 9 run fill -48 200 31 -46 200 35 minecraft:water
-execute if score #zs room matches 9 run fill -45 199 32 -43 199 36 minecraft:clay
-execute if score #zs room matches 9 run fill -45 200 32 -43 200 36 minecraft:water
-execute if score #zs room matches 9 run fill -47 199 36 -46 199 38 minecraft:clay
-execute if score #zs room matches 9 run fill -47 200 36 -46 200 38 minecraft:water
-execute if score #zs room matches 9 run fill -45 199 37 -45 199 38 minecraft:clay
-execute if score #zs room matches 9 run fill -45 200 37 -45 200 38 minecraft:water
-execute if score #zs room matches 9 run fill -57 200 7 -55 200 7 minecraft:spruce_planks
-execute if score #zs room matches 9 run fill -56 200 8 -54 200 8 minecraft:spruce_planks
-execute if score #zs room matches 9 run fill -58 200 6 -58 200 7 minecraft:sand
-execute if score #zs room matches 9 run fill -38 200 7 -35 200 7 minecraft:sand
-execute if score #zs room matches 9 run fill -53 200 8 -53 200 8 minecraft:sand
-execute if score #zs room matches 9 run fill -47 200 9 -47 200 17 minecraft:sand
-execute if score #zs room matches 9 run fill -35 200 9 -35 200 9 minecraft:sand
-execute if score #zs room matches 9 run fill -34 200 10 -34 200 10 minecraft:sand
-execute if score #zs room matches 9 run fill -40 200 11 -40 200 15 minecraft:sand
-execute if score #zs room matches 9 run fill -46 200 17 -45 200 17 minecraft:sand
-execute if score #zs room matches 9 run fill -31 200 26 -29 200 26 minecraft:sand
-execute if score #zs room matches 9 run fill -33 200 27 -31 200 27 minecraft:sand
-execute if score #zs room matches 9 run fill -37 200 30 -37 200 30 minecraft:sand
-execute if score #zs room matches 9 run fill -33 200 30 -32 200 30 minecraft:sand
-execute if score #zs room matches 9 run fill -45 200 31 -45 200 31 minecraft:sand
-execute if score #zs room matches 9 run fill -49 200 33 -49 200 36 minecraft:sand
-execute if score #zs room matches 9 run fill -48 200 36 -48 200 36 minecraft:sand
-execute if score #zs room matches 9 run fill -44 200 37 -43 200 37 minecraft:sand
-execute if score #zs room matches 9 run setblock -57 200 15 minecraft:sea_pickle[pickles=3,waterlogged=true]
-execute if score #zs room matches 9 run setblock -56 200 12 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -56 200 13 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -56 200 15 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -55 200 12 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -54 200 7 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -46 200 13 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -45 200 9 minecraft:sea_pickle[pickles=2,waterlogged=true]
-execute if score #zs room matches 9 run setblock -45 200 15 minecraft:sea_pickle[pickles=1,waterlogged=true]
-execute if score #zs room matches 9 run setblock -45 200 16 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -44 200 15 minecraft:sea_pickle[pickles=1,waterlogged=true]
-execute if score #zs room matches 9 run setblock -44 200 32 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -44 200 33 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -42 200 13 minecraft:sea_pickle[pickles=3,waterlogged=true]
-execute if score #zs room matches 9 run setblock -40 200 9 minecraft:sea_pickle[pickles=1,waterlogged=true]
-execute if score #zs room matches 9 run setblock -39 200 10 minecraft:sea_pickle[pickles=1,waterlogged=true]
-execute if score #zs room matches 9 run setblock -37 200 4 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -36 200 5 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -36 200 10 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -35 200 1 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -35 200 4 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -34 200 1 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -34 200 7 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -34 200 29 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -33 200 4 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -31 200 2 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -31 200 5 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -30 200 27 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -30 200 28 minecraft:sea_pickle[pickles=2,waterlogged=true]
-execute if score #zs room matches 9 run setblock -30 200 30 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -29 200 29 minecraft:seagrass
-execute if score #zs room matches 9 run setblock -28 200 30 minecraft:seagrass
+execute if score #zs room matches 10 run fill -38 200 1 -31 200 6 minecraft:water
+execute if score #zs room matches 10 run fill -57 199 6 -53 199 6 minecraft:clay
+execute if score #zs room matches 10 run fill -57 200 6 -53 200 6 minecraft:water
+execute if score #zs room matches 10 run fill -54 199 7 -53 199 7 minecraft:clay
+execute if score #zs room matches 10 run fill -54 200 7 -53 200 7 minecraft:water
+execute if score #zs room matches 10 run fill -34 199 7 -31 199 7 minecraft:clay
+execute if score #zs room matches 10 run fill -34 200 7 -31 200 7 minecraft:water
+execute if score #zs room matches 10 run fill -34 199 8 -34 199 9 minecraft:clay
+execute if score #zs room matches 10 run fill -34 200 8 -34 200 9 minecraft:water
+execute if score #zs room matches 10 run fill -57 199 9 -55 199 15 minecraft:clay
+execute if score #zs room matches 10 run fill -57 200 9 -55 200 15 minecraft:water
+execute if score #zs room matches 10 run fill -46 199 9 -39 199 10 minecraft:clay
+execute if score #zs room matches 10 run fill -46 200 9 -39 200 10 minecraft:water
+execute if score #zs room matches 10 run fill -38 199 10 -35 199 11 minecraft:clay
+execute if score #zs room matches 10 run fill -38 200 10 -35 200 11 minecraft:water
+execute if score #zs room matches 10 run fill -46 199 11 -41 199 15 minecraft:clay
+execute if score #zs room matches 10 run fill -46 200 11 -41 200 15 minecraft:water
+execute if score #zs room matches 10 run fill -46 199 16 -45 199 16 minecraft:clay
+execute if score #zs room matches 10 run fill -46 200 16 -45 200 16 minecraft:water
+execute if score #zs room matches 10 run fill -35 199 27 -34 199 30 minecraft:clay
+execute if score #zs room matches 10 run fill -35 200 27 -34 200 30 minecraft:water
+execute if score #zs room matches 10 run fill -30 199 27 -28 199 30 minecraft:clay
+execute if score #zs room matches 10 run fill -30 200 27 -28 200 30 minecraft:water
+execute if score #zs room matches 10 run fill -36 199 28 -36 199 30 minecraft:clay
+execute if score #zs room matches 10 run fill -36 200 28 -36 200 30 minecraft:water
+execute if score #zs room matches 10 run fill -33 199 28 -31 199 29 minecraft:clay
+execute if score #zs room matches 10 run fill -33 200 28 -31 200 29 minecraft:water
+execute if score #zs room matches 10 run fill -27 199 28 -27 199 30 minecraft:clay
+execute if score #zs room matches 10 run fill -27 200 28 -27 200 30 minecraft:water
+execute if score #zs room matches 10 run fill -31 199 30 -31 199 30 minecraft:clay
+execute if score #zs room matches 10 run fill -31 200 30 -31 200 30 minecraft:water
+execute if score #zs room matches 10 run fill -48 199 31 -46 199 35 minecraft:clay
+execute if score #zs room matches 10 run fill -48 200 31 -46 200 35 minecraft:water
+execute if score #zs room matches 10 run fill -45 199 32 -43 199 36 minecraft:clay
+execute if score #zs room matches 10 run fill -45 200 32 -43 200 36 minecraft:water
+execute if score #zs room matches 10 run fill -47 199 36 -46 199 38 minecraft:clay
+execute if score #zs room matches 10 run fill -47 200 36 -46 200 38 minecraft:water
+execute if score #zs room matches 10 run fill -45 199 37 -45 199 38 minecraft:clay
+execute if score #zs room matches 10 run fill -45 200 37 -45 200 38 minecraft:water
+execute if score #zs room matches 10 run fill -57 200 7 -55 200 7 minecraft:spruce_planks
+execute if score #zs room matches 10 run fill -56 200 8 -54 200 8 minecraft:spruce_planks
+execute if score #zs room matches 10 run fill -58 200 6 -58 200 7 minecraft:sand
+execute if score #zs room matches 10 run fill -38 200 7 -35 200 7 minecraft:sand
+execute if score #zs room matches 10 run fill -53 200 8 -53 200 8 minecraft:sand
+execute if score #zs room matches 10 run fill -47 200 9 -47 200 17 minecraft:sand
+execute if score #zs room matches 10 run fill -35 200 9 -35 200 9 minecraft:sand
+execute if score #zs room matches 10 run fill -34 200 10 -34 200 10 minecraft:sand
+execute if score #zs room matches 10 run fill -40 200 11 -40 200 15 minecraft:sand
+execute if score #zs room matches 10 run fill -46 200 17 -45 200 17 minecraft:sand
+execute if score #zs room matches 10 run fill -31 200 26 -29 200 26 minecraft:sand
+execute if score #zs room matches 10 run fill -33 200 27 -31 200 27 minecraft:sand
+execute if score #zs room matches 10 run fill -37 200 30 -37 200 30 minecraft:sand
+execute if score #zs room matches 10 run fill -33 200 30 -32 200 30 minecraft:sand
+execute if score #zs room matches 10 run fill -45 200 31 -45 200 31 minecraft:sand
+execute if score #zs room matches 10 run fill -49 200 33 -49 200 36 minecraft:sand
+execute if score #zs room matches 10 run fill -48 200 36 -48 200 36 minecraft:sand
+execute if score #zs room matches 10 run fill -44 200 37 -43 200 37 minecraft:sand
+execute if score #zs room matches 10 run setblock -57 200 15 minecraft:sea_pickle[pickles=3,waterlogged=true]
+execute if score #zs room matches 10 run setblock -56 200 12 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -56 200 13 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -56 200 15 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -55 200 12 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -54 200 7 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -46 200 13 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -45 200 9 minecraft:sea_pickle[pickles=2,waterlogged=true]
+execute if score #zs room matches 10 run setblock -45 200 15 minecraft:sea_pickle[pickles=1,waterlogged=true]
+execute if score #zs room matches 10 run setblock -45 200 16 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -44 200 15 minecraft:sea_pickle[pickles=1,waterlogged=true]
+execute if score #zs room matches 10 run setblock -44 200 32 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -44 200 33 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -42 200 13 minecraft:sea_pickle[pickles=3,waterlogged=true]
+execute if score #zs room matches 10 run setblock -40 200 9 minecraft:sea_pickle[pickles=1,waterlogged=true]
+execute if score #zs room matches 10 run setblock -39 200 10 minecraft:sea_pickle[pickles=1,waterlogged=true]
+execute if score #zs room matches 10 run setblock -37 200 4 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -36 200 5 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -36 200 10 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -35 200 1 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -35 200 4 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -34 200 1 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -34 200 7 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -34 200 29 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -33 200 4 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -31 200 2 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -31 200 5 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -30 200 27 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -30 200 28 minecraft:sea_pickle[pickles=2,waterlogged=true]
+execute if score #zs room matches 10 run setblock -30 200 30 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -29 200 29 minecraft:seagrass
+execute if score #zs room matches 10 run setblock -28 200 30 minecraft:seagrass
 execute if score #zs room matches 10 positioned -27 202 10 run function rlk:room/prop/fo_lamp
 execute if score #zs room matches 10 positioned -42 201 38 run function rlk:room/prop/fo_col_a
 execute if score #zs room matches 10 positioned -53 201 27 run function rlk:room/prop/fo_col_b
 execute if score #zs room matches 10 positioned -25 202 1 run function rlk:room/prop/fo_rock
-execute if score #zs room matches 10 positioned -55 201 33 run function rlk:room/prop/fo_tree_b
 execute if score #zs room matches 10 positioned -52 201 18 run function rlk:room/prop/fo_lamp2
 execute if score #zs room matches 10 positioned -27 202 19 run function rlk:room/prop/fo_lamp
 execute if score #zs room matches 10 positioned -24 201 28 run function rlk:room/prop/fo_pipe_z
@@ -374,4 +373,5 @@ execute if score #zs room matches 10 run setblock -22 208 20 minecraft:short_gra
 execute if score #zs room matches 10 run setblock -22 208 21 minecraft:short_grass keep
 execute if score #zs room matches 10 run setblock -22 208 22 minecraft:short_grass keep
 execute if score #zs room matches 10 run setblock -22 208 23 minecraft:short_grass keep
-return 10
+execute if score #zs room matches 11 positioned -55 201 33 run function rlk:room/prop/fo_tree_b
+return 11

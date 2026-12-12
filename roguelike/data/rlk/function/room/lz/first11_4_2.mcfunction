@@ -1,5 +1,5 @@
 # 구역 건설 (first11_4, 테마 2): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 40 200 -60 59 200 -41 minecraft:podzol
 execute if score #zs room matches 1 run fill 40 201 -60 40 214 -41 minecraft:mossy_cobblestone
 execute if score #zs room matches 1 run fill 59 201 -60 59 214 -41 minecraft:mossy_cobblestone
@@ -89,4 +89,4 @@ execute if score #zs room matches 4 positioned 49 206 -51 run function rlk:room/
 execute if score #zs room matches 4 positioned 52 206 -46 run function rlk:room/prop/f_grass
 execute if score #zs room matches 4 positioned 41 206 -57 run function rlk:room/prop/f_grass
 execute if score #zs room matches 4 positioned 44 206 -44 run function rlk:room/prop/f_grass
-return 4
+return 5

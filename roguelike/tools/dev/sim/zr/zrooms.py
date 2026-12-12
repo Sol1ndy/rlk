@@ -87,6 +87,8 @@ def main():
                  'note': 'run/start (the first map: room/gen)'})
     report('run start')
     s.errors.clear()
+    if '--theme' in a:                                      # build the zone behind the door in another theme's form
+        s.storage['rlk:room']['th']['n'] = int(a[a.index('--theme') + 1])
     d = doors(s, 1)[0]
     b = body(s)
     dx, dz = d.pos[0] - b.pos[0], d.pos[2] - b.pos[2]
@@ -98,12 +100,20 @@ def main():
     print(f'door {d.pos} -> zone {s.sc(("e", behind.id), "zid")} ({fn}), body starts {L:.1f} blocks away, walk {walk} b/t')
     # the zone as one tick builds it, on a copy of the block world (the reference for "complete when the door opens")
     dist, t_open, t_first = min(L, 12.0), None, None
+    bc = behind.nbt['data']['cells']
+    top_closed = 0
+
+    def in_cells(k2):
+        return any(c['x0'] <= k2[0] <= c['x1'] and c['z0'] <= k2[2] <= c['z1'] for c in bc)
     move_body(s, (d.pos[0] - ux * dist, 201.0, d.pos[2] - uz * dist))
     for k in range(80):
         if dist > 2.0:
             dist = max(2.0, dist - walk)
             move_body(s, (d.pos[0] - ux * dist, 201.0, d.pos[2] - uz * dist))
         r = step(s, 'door', f'{dist:.2f}')
+        if s.sc(('e', d.id), 'dst') != 2:
+            top = max([k2[1] for k2, v in s.blocks.items() if v != 'minecraft:air' and v != 'minecraft:light[level=15]' and in_cells(k2)], default=0)
+            top_closed = max(top_closed, top)
         if r['chg'] and t_first is None:
             t_first = (k, dist)
         if s.sc(('e', d.id), 'dst') == 2 and t_open is None:
@@ -120,6 +130,9 @@ def main():
     cells = behind.nbt['data']['cells']
     zone_blocks = {k: v for k, v in s.blocks.items() if any(c['x0'] <= k[0] <= c['x1'] and c['z0'] <= k[2] <= c['z1'] for c in cells)}
     print(f'   zone blocks when the door is open: {len(zone_blocks)}  digest {hash_blocks(zone_blocks)}')
+    print(f'   highest block of that zone while the door was closed: y {top_closed}; when open: y {max(k2[1] for k2 in zone_blocks)}')
+    if top_closed >= 211:
+        fail.append(f'a block of the zone behind stood at y {top_closed} (above the walls) while the door was closed')
     move_body(s, (z2.pos[0], z2.pos[1], z2.pos[2]))
     for _ in range(19):
         step(s, 'zone entry')

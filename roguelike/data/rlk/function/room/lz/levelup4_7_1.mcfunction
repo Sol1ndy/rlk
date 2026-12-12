@@ -1,5 +1,5 @@
 # 구역 건설 (levelup4_7, 테마 1): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 -60 19 200 -41 minecraft:tuff
 execute if score #zs room matches 1 run fill 0 201 -60 19 215 -41 minecraft:stone
 execute if score #zs room matches 2 run fill 1 201 -59 18 215 -41 minecraft:air
@@ -134,7 +134,7 @@ execute if score #zs room matches 23 run fill 3 206 -44 5 206 -44 minecraft:tuff
 execute if score #zs room matches 23 run fill 15 201 -36 15 205 -33 minecraft:cobbled_deepslate
 execute if score #zs room matches 23 run fill 15 206 -36 15 206 -33 minecraft:tuff
 execute if score #zs room matches 23 run fill 7 201 -35 14 205 -35 minecraft:cobbled_deepslate
-execute if score #zs room matches 23 run fill 7 206 -35 14 206 -35 minecraft:tuff
+execute if score #zs room matches 24 run fill 7 206 -35 14 206 -35 minecraft:tuff
 execute if score #zs room matches 24 run fill 7 201 -34 7 205 -33 minecraft:cobbled_deepslate
 execute if score #zs room matches 24 run fill 7 206 -34 7 206 -33 minecraft:tuff
 execute if score #zs room matches 24 run fill 8 201 -33 8 205 -32 minecraft:cobbled_deepslate
@@ -209,7 +209,6 @@ execute if score #zs room matches 24 run fill 9 201 -33 10 212 -32 minecraft:dee
 execute if score #zs room matches 24 run fill 9 213 -33 10 213 -32 minecraft:tuff
 execute if score #zs room matches 24 run fill 4 201 -54 4 212 -54 minecraft:stone
 execute if score #zs room matches 24 run fill 4 213 -54 4 213 -54 minecraft:tuff
-execute if score #zs room matches 24 positioned 10 207 -45 run function rlk:room/prop/m_pillar_a
 execute if score #zs room matches 24 positioned 7 206 -25 run function rlk:room/prop/m_post
 execute if score #zs room matches 24 positioned 8 207 -32 run function rlk:room/prop/m_pebble
 execute if score #zs room matches 24 positioned 6 208 -46 run function rlk:room/prop/m_rail_x
@@ -220,4 +219,5 @@ execute if score #zs room matches 24 run setblock 1 208 -25 minecraft:wall_torch
 execute if score #zs room matches 24 run setblock 1 208 -32 minecraft:wall_torch[facing=east]
 execute if score #zs room matches 24 run setblock 5 208 -22 minecraft:wall_torch[facing=north]
 execute if score #zs room matches 24 run setblock 1 208 -41 minecraft:wall_torch[facing=east]
-return 24
+execute if score #zs room matches 25 positioned 10 207 -45 run function rlk:room/prop/m_pillar_a
+return 25

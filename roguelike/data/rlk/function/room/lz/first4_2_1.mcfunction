@@ -1,5 +1,5 @@
 # 구역 건설 (first4_2, 테마 1): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -40 200 0 -21 200 19 minecraft:tuff
 execute if score #zs room matches 1 run fill -40 201 0 -40 209 19 minecraft:stone
 execute if score #zs room matches 1 run fill -21 201 0 -21 209 19 minecraft:stone
@@ -60,4 +60,4 @@ execute if score #zs room matches 2 positioned -25 202 16 run function rlk:room/
 execute if score #zs room matches 2 positioned -33 201 14 run function rlk:room/prop/m_pebble
 execute if score #zs room matches 2 run setblock -30 204 1 minecraft:wall_torch[facing=south]
 execute if score #zs room matches 2 run setblock -29 204 18 minecraft:wall_torch[facing=north]
-return 2
+return 3

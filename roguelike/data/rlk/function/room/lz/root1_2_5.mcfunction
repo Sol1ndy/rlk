@@ -1,5 +1,5 @@
 # 구역 건설 (root1_2, 테마 5 우림): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -40 200 0 -21 200 19 minecraft:podzol
 execute if score #zs room matches 1 run fill -40 201 0 -40 209 19 minecraft:moss_block
 execute if score #zs room matches 1 run fill -21 201 0 -21 209 19 minecraft:moss_block
@@ -58,7 +58,6 @@ execute if score #zs room matches 2 run fill -29 201 1 -27 207 1 minecraft:mossy
 execute if score #zs room matches 2 run fill -29 208 1 -27 208 1 minecraft:podzol
 execute if score #zs room matches 2 run fill -34 201 3 -33 207 4 minecraft:mossy_cobblestone
 execute if score #zs room matches 2 run fill -34 208 3 -33 208 4 minecraft:podzol
-execute if score #zs room matches 2 positioned -33 201 16 run function rlk:room/prop/sf_tree
 execute if score #zs room matches 2 positioned -28 201 16 run function rlk:room/prop/sf_lamp
 execute if score #zs room matches 2 positioned -31 201 15 run function rlk:room/prop/sf_mush_s
 execute if score #zs room matches 2 positioned -38 203 6 run function rlk:room/prop/sf_fern
@@ -73,4 +72,5 @@ execute if score #zs room matches 2 positioned -24 201 6 run function rlk:room/p
 execute if score #zs room matches 2 run setblock -34 209 3 minecraft:fern keep
 execute if score #zs room matches 2 run setblock -29 209 1 minecraft:fern keep
 execute if score #zs room matches 2 run setblock -28 209 1 minecraft:jungle_leaves[persistent=true] keep
-return 2
+execute if score #zs room matches 3 positioned -33 201 16 run function rlk:room/prop/sf_tree
+return 3

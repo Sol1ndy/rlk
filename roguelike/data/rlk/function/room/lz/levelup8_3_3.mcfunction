@@ -1,5 +1,5 @@
 # 구역 건설 (levelup8_3, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -60 200 -20 -41 200 -1 minecraft:podzol
 execute if score #zs room matches 1 run fill -60 201 -20 -60 209 -1 minecraft:stone
 execute if score #zs room matches 1 run fill -41 201 -20 -41 209 -1 minecraft:stone
@@ -36,7 +36,6 @@ execute if score #zs room matches 2 run fill -59 210 -19 -42 210 -2 minecraft:ai
 execute if score #zs room matches 2 run fill -44 201 -6 -43 201 -2 minecraft:podzol
 execute if score #zs room matches 2 run fill -42 201 -5 -42 201 -2 minecraft:podzol
 execute if score #zs room matches 2 positioned -57 201 -14 run function rlk:room/prop/p_shrub_tree
-execute if score #zs room matches 2 positioned -55 201 -7 run function rlk:room/prop/p_oak_big
 execute if score #zs room matches 2 positioned -56 201 -10 run function rlk:room/prop/p_crates
 execute if score #zs room matches 2 positioned -44 202 -2 run function rlk:room/prop/p_grass
 execute if score #zs room matches 2 positioned -50 201 -18 run function rlk:room/prop/p_wildflower
@@ -46,4 +45,5 @@ execute if score #zs room matches 2 positioned -42 201 -7 run function rlk:room/
 execute if score #zs room matches 2 positioned -45 201 -16 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 2 positioned -47 201 -3 run function rlk:room/prop/p_dandelion
 execute if score #zs room matches 2 positioned -55 201 -2 run function rlk:room/prop/p_dandelion
-return 2
+execute if score #zs room matches 3 positioned -55 201 -7 run function rlk:room/prop/p_oak_big
+return 3

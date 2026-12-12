@@ -1,5 +1,5 @@
 # 구역 건설 (levelup8_7, 테마 5 사막): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 20 200 -40 39 200 -21 minecraft:red_sand
 execute if score #zs room matches 1 run fill 20 201 -40 20 209 -21 minecraft:smooth_sandstone
 execute if score #zs room matches 1 run fill 21 201 -40 39 209 -40 minecraft:smooth_sandstone
@@ -121,4 +121,4 @@ execute if score #zs room matches 4 run setblock 28 209 -34 minecraft:dead_bush 
 execute if score #zs room matches 4 run setblock 31 209 -29 minecraft:dead_bush keep
 execute if score #zs room matches 4 run setblock 45 209 -22 minecraft:dead_bush keep
 execute if score #zs room matches 4 run setblock 51 209 -27 minecraft:dead_bush keep
-return 4
+return 5

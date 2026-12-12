@@ -1,5 +1,5 @@
 # 구역 건설 (normal0_3, 테마 7): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 20 200 -60 39 200 -41 minecraft:podzol
 execute if score #zs room matches 1 run fill 20 201 -60 20 209 -41 minecraft:stone
 execute if score #zs room matches 1 run fill 39 201 -60 39 209 -41 minecraft:stone
@@ -9,14 +9,14 @@ execute if score #zs room matches 1 run fill 21 209 -59 38 209 -41 minecraft:lig
 execute if score #zs room matches 2 run fill 20 200 -40 39 200 -21 minecraft:podzol
 execute if score #zs room matches 2 run fill 20 201 -40 20 209 -21 minecraft:stone
 execute if score #zs room matches 2 run fill 21 201 -21 39 209 -21 minecraft:stone
-execute if score #zs room matches 3 run fill 21 201 -40 39 208 -22 minecraft:air
-execute if score #zs room matches 3 run fill 21 209 -40 39 209 -22 minecraft:light[level=15]
+execute if score #zs room matches 2 run fill 21 201 -40 39 208 -22 minecraft:air
+execute if score #zs room matches 2 run fill 21 209 -40 39 209 -22 minecraft:light[level=15]
 execute if score #zs room matches 3 run fill 40 200 -40 59 200 -21 minecraft:podzol
 execute if score #zs room matches 3 run fill 59 201 -40 59 209 -21 minecraft:stone
-execute if score #zs room matches 4 run fill 40 201 -40 58 209 -40 minecraft:stone
-execute if score #zs room matches 4 run fill 40 201 -21 58 209 -21 minecraft:stone
-execute if score #zs room matches 4 run fill 40 201 -39 58 208 -22 minecraft:air
-execute if score #zs room matches 4 run fill 40 209 -39 58 209 -22 minecraft:light[level=15]
+execute if score #zs room matches 3 run fill 40 201 -40 58 209 -40 minecraft:stone
+execute if score #zs room matches 3 run fill 40 201 -21 58 209 -21 minecraft:stone
+execute if score #zs room matches 3 run fill 40 201 -39 58 208 -22 minecraft:air
+execute if score #zs room matches 3 run fill 40 209 -39 58 209 -22 minecraft:light[level=15]
 execute if score #zs room matches 4 run fill 25 200 -59 26 200 -57 minecraft:moss_block
 execute if score #zs room matches 4 run fill 22 200 -53 23 200 -51 minecraft:moss_block
 execute if score #zs room matches 4 run fill 27 200 -53 28 200 -51 minecraft:coarse_dirt
@@ -224,54 +224,54 @@ execute if score #zs room matches 4 run setblock 30 200 -49 minecraft:seagrass
 execute if score #zs room matches 4 run setblock 34 200 -46 minecraft:seagrass
 execute if score #zs room matches 4 run setblock 37 200 -45 minecraft:seagrass
 execute if score #zs room matches 4 run setblock 38 200 -45 minecraft:sea_pickle[pickles=1,waterlogged=true]
-execute if score #zs room matches 5 positioned 41 201 -37 run function rlk:room/prop/fo_tree_b
-execute if score #zs room matches 6 positioned 33 201 -59 run function rlk:room/prop/fo_ruin_z
+execute if score #zs room matches 5 positioned 33 201 -59 run function rlk:room/prop/fo_ruin_z
+execute if score #zs room matches 5 positioned 38 203 -28 run function rlk:room/prop/fo_lamp2
+execute if score #zs room matches 5 positioned 23 201 -59 run function rlk:room/prop/fo_rock
+execute if score #zs room matches 5 positioned 45 201 -37 run function rlk:room/prop/fo_rock_s
+execute if score #zs room matches 5 positioned 53 204 -39 run function rlk:room/prop/fo_lamp
+execute if score #zs room matches 5 positioned 37 201 -55 run function rlk:room/prop/fo_rock
+execute if score #zs room matches 5 positioned 40 201 -35 run function rlk:room/prop/fo_lamp
+execute if score #zs room matches 5 positioned 45 201 -29 run function rlk:room/prop/fo_lamp2
+execute if score #zs room matches 5 positioned 44 201 -22 run function rlk:room/prop/fo_bench
+execute if score #zs room matches 5 positioned 24 201 -35 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 5 positioned 49 201 -39 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 5 positioned 49 201 -38 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 5 positioned 27 201 -58 run function rlk:room/prop/p_grass
+execute if score #zs room matches 5 positioned 53 201 -32 run function rlk:room/prop/fo_white
+execute if score #zs room matches 5 positioned 30 201 -53 run function rlk:room/prop/p_grass
+execute if score #zs room matches 5 positioned 33 202 -37 run function rlk:room/prop/p_grass
+execute if score #zs room matches 5 positioned 28 201 -53 run function rlk:room/prop/p_grass
+execute if score #zs room matches 5 positioned 39 203 -25 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 5 positioned 36 204 -52 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 5 positioned 22 201 -34 run function rlk:room/prop/p_grass
+execute if score #zs room matches 5 positioned 22 201 -33 run function rlk:room/prop/fo_white
+execute if score #zs room matches 5 positioned 43 202 -23 run function rlk:room/prop/p_grass
+execute if score #zs room matches 5 positioned 38 201 -37 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 5 positioned 28 201 -44 run function rlk:room/prop/fo_white
+execute if score #zs room matches 5 positioned 26 201 -31 run function rlk:room/prop/fo_white
+execute if score #zs room matches 5 positioned 55 201 -26 run function rlk:room/prop/p_grass
+execute if score #zs room matches 5 positioned 36 204 -52 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 5 positioned 21 203 -41 run function rlk:room/prop/fo_white
+execute if score #zs room matches 5 positioned 53 201 -29 run function rlk:room/prop/fo_white
+execute if score #zs room matches 5 positioned 39 202 -29 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 5 positioned 23 201 -53 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 5 positioned 22 203 -43 run function rlk:room/prop/p_grass
+execute if score #zs room matches 5 positioned 46 201 -25 run function rlk:room/prop/fo_white
+execute if score #zs room matches 5 positioned 36 202 -32 run function rlk:room/prop/fo_flower
+execute if score #zs room matches 5 run setblock 28 207 -23 minecraft:short_grass keep
+execute if score #zs room matches 5 run setblock 29 209 -36 minecraft:birch_leaves[persistent=true] keep
+execute if score #zs room matches 5 run setblock 29 207 -23 minecraft:short_grass keep
+execute if score #zs room matches 5 run setblock 30 209 -38 minecraft:short_grass keep
+execute if score #zs room matches 5 run setblock 30 209 -36 minecraft:birch_leaves[persistent=true] keep
+execute if score #zs room matches 5 run setblock 30 207 -22 minecraft:birch_leaves[persistent=true] keep
+execute if score #zs room matches 5 run setblock 31 207 -22 minecraft:short_grass keep
+execute if score #zs room matches 5 run setblock 32 207 -23 minecraft:short_grass keep
+execute if score #zs room matches 5 run setblock 33 207 -23 minecraft:birch_leaves[persistent=true] keep
+execute if score #zs room matches 5 run setblock 35 209 -37 minecraft:birch_leaves[persistent=true] keep
+execute if score #zs room matches 5 run setblock 36 209 -37 minecraft:birch_leaves[persistent=true] keep
+execute if score #zs room matches 5 run setblock 48 209 -32 minecraft:birch_leaves[persistent=true] keep
+execute if score #zs room matches 5 run setblock 49 209 -33 minecraft:short_grass keep
+execute if score #zs room matches 5 run setblock 49 209 -32 minecraft:birch_leaves[persistent=true] keep
+execute if score #zs room matches 6 positioned 41 201 -37 run function rlk:room/prop/fo_tree_b
 execute if score #zs room matches 6 positioned 44 201 -33 run function rlk:room/prop/fo_tree
-execute if score #zs room matches 6 positioned 38 203 -28 run function rlk:room/prop/fo_lamp2
-execute if score #zs room matches 6 positioned 23 201 -59 run function rlk:room/prop/fo_rock
-execute if score #zs room matches 6 positioned 45 201 -37 run function rlk:room/prop/fo_rock_s
-execute if score #zs room matches 6 positioned 53 204 -39 run function rlk:room/prop/fo_lamp
-execute if score #zs room matches 6 positioned 37 201 -55 run function rlk:room/prop/fo_rock
-execute if score #zs room matches 6 positioned 40 201 -35 run function rlk:room/prop/fo_lamp
-execute if score #zs room matches 6 positioned 45 201 -29 run function rlk:room/prop/fo_lamp2
-execute if score #zs room matches 6 positioned 44 201 -22 run function rlk:room/prop/fo_bench
-execute if score #zs room matches 6 positioned 24 201 -35 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 6 positioned 49 201 -39 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 6 positioned 49 201 -38 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 6 positioned 27 201 -58 run function rlk:room/prop/p_grass
-execute if score #zs room matches 6 positioned 53 201 -32 run function rlk:room/prop/fo_white
-execute if score #zs room matches 6 positioned 30 201 -53 run function rlk:room/prop/p_grass
-execute if score #zs room matches 6 positioned 33 202 -37 run function rlk:room/prop/p_grass
-execute if score #zs room matches 6 positioned 28 201 -53 run function rlk:room/prop/p_grass
-execute if score #zs room matches 6 positioned 39 203 -25 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 6 positioned 36 204 -52 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 6 positioned 22 201 -34 run function rlk:room/prop/p_grass
-execute if score #zs room matches 6 positioned 22 201 -33 run function rlk:room/prop/fo_white
-execute if score #zs room matches 6 positioned 43 202 -23 run function rlk:room/prop/p_grass
-execute if score #zs room matches 6 positioned 38 201 -37 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 6 positioned 28 201 -44 run function rlk:room/prop/fo_white
-execute if score #zs room matches 6 positioned 26 201 -31 run function rlk:room/prop/fo_white
-execute if score #zs room matches 6 positioned 55 201 -26 run function rlk:room/prop/p_grass
-execute if score #zs room matches 6 positioned 36 204 -52 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 6 positioned 21 203 -41 run function rlk:room/prop/fo_white
-execute if score #zs room matches 6 positioned 53 201 -29 run function rlk:room/prop/fo_white
-execute if score #zs room matches 6 positioned 39 202 -29 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 6 positioned 23 201 -53 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 6 positioned 22 203 -43 run function rlk:room/prop/p_grass
-execute if score #zs room matches 6 positioned 46 201 -25 run function rlk:room/prop/fo_white
-execute if score #zs room matches 6 positioned 36 202 -32 run function rlk:room/prop/fo_flower
-execute if score #zs room matches 6 run setblock 28 207 -23 minecraft:short_grass keep
-execute if score #zs room matches 6 run setblock 29 209 -36 minecraft:birch_leaves[persistent=true] keep
-execute if score #zs room matches 6 run setblock 29 207 -23 minecraft:short_grass keep
-execute if score #zs room matches 6 run setblock 30 209 -38 minecraft:short_grass keep
-execute if score #zs room matches 6 run setblock 30 209 -36 minecraft:birch_leaves[persistent=true] keep
-execute if score #zs room matches 6 run setblock 30 207 -22 minecraft:birch_leaves[persistent=true] keep
-execute if score #zs room matches 6 run setblock 31 207 -22 minecraft:short_grass keep
-execute if score #zs room matches 6 run setblock 32 207 -23 minecraft:short_grass keep
-execute if score #zs room matches 6 run setblock 33 207 -23 minecraft:birch_leaves[persistent=true] keep
-execute if score #zs room matches 6 run setblock 35 209 -37 minecraft:birch_leaves[persistent=true] keep
-execute if score #zs room matches 6 run setblock 36 209 -37 minecraft:birch_leaves[persistent=true] keep
-execute if score #zs room matches 6 run setblock 48 209 -32 minecraft:birch_leaves[persistent=true] keep
-execute if score #zs room matches 6 run setblock 49 209 -33 minecraft:short_grass keep
-execute if score #zs room matches 6 run setblock 49 209 -32 minecraft:birch_leaves[persistent=true] keep
 return 6

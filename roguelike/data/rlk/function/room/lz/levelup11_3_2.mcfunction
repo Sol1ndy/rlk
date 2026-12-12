@@ -1,5 +1,5 @@
 # 구역 건설 (levelup11_3, 테마 2): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -40 200 40 -21 200 59 minecraft:podzol
 execute if score #zs room matches 1 run fill -40 201 40 -40 209 59 minecraft:mossy_cobblestone
 execute if score #zs room matches 1 run fill -39 201 40 -21 209 40 minecraft:mossy_cobblestone
@@ -74,13 +74,13 @@ execute if score #zs room matches 3 run fill -28 201 50 -25 201 50 minecraft:pod
 execute if score #zs room matches 3 run fill -28 201 51 -28 201 51 minecraft:podzol
 execute if score #zs room matches 3 run fill -25 201 51 -25 201 54 minecraft:podzol
 execute if score #zs room matches 3 run fill -31 201 52 -29 201 52 minecraft:podzol
-execute if score #zs room matches 3 run fill -31 201 53 -31 201 56 minecraft:podzol
-execute if score #zs room matches 3 run fill -24 201 55 -23 201 55 minecraft:podzol
-execute if score #zs room matches 3 run fill -23 201 56 -23 201 56 minecraft:podzol
-execute if score #zs room matches 3 run fill -30 201 57 -30 201 57 minecraft:podzol
-execute if score #zs room matches 3 run fill -24 201 57 -24 201 57 minecraft:podzol
-execute if score #zs room matches 3 run fill -29 201 58 -28 201 58 minecraft:podzol
-execute if score #zs room matches 3 run fill -11 201 41 -9 201 46 minecraft:dirt
+execute if score #zs room matches 4 run fill -31 201 53 -31 201 56 minecraft:podzol
+execute if score #zs room matches 4 run fill -24 201 55 -23 201 55 minecraft:podzol
+execute if score #zs room matches 4 run fill -23 201 56 -23 201 56 minecraft:podzol
+execute if score #zs room matches 4 run fill -30 201 57 -30 201 57 minecraft:podzol
+execute if score #zs room matches 4 run fill -24 201 57 -24 201 57 minecraft:podzol
+execute if score #zs room matches 4 run fill -29 201 58 -28 201 58 minecraft:podzol
+execute if score #zs room matches 4 run fill -11 201 41 -9 201 46 minecraft:dirt
 execute if score #zs room matches 4 run fill -11 202 41 -9 202 46 minecraft:podzol
 execute if score #zs room matches 4 run fill -8 201 42 -8 201 44 minecraft:dirt
 execute if score #zs room matches 4 run fill -8 202 42 -8 202 44 minecraft:podzol
@@ -136,8 +136,8 @@ execute if score #zs room matches 4 run fill -28 201 54 -28 207 54 minecraft:sto
 execute if score #zs room matches 4 run fill -28 208 54 -28 208 54 minecraft:podzol
 execute if score #zs room matches 4 run fill -40 186 46 -30 199 50 minecraft:stone
 execute if score #zs room matches 5 run fill -40 186 51 -34 199 59 minecraft:stone
-execute if score #zs room matches 5 run fill -39 186 47 -31 186 49 minecraft:moss_block
-execute if score #zs room matches 5 run fill -39 187 47 -31 188 49 minecraft:oak_leaves[persistent=true]
+execute if score #zs room matches 6 run fill -39 186 47 -31 186 49 minecraft:moss_block
+execute if score #zs room matches 6 run fill -39 187 47 -31 188 49 minecraft:oak_leaves[persistent=true]
 execute if score #zs room matches 6 run fill -39 189 47 -31 201 49 minecraft:air
 execute if score #zs room matches 6 run fill -39 186 52 -35 186 58 minecraft:moss_block
 execute if score #zs room matches 6 run fill -39 187 52 -35 188 58 minecraft:oak_leaves[persistent=true]
@@ -148,7 +148,6 @@ execute if score #zs room matches 6 positioned -9 201 56 run function rlk:room/p
 execute if score #zs room matches 6 positioned -15 201 52 run function rlk:room/prop/f_log_z
 execute if score #zs room matches 6 positioned -34 201 56 run function rlk:room/prop/f_stump
 execute if score #zs room matches 6 positioned -22 201 45 run function rlk:room/prop/f_stump
-execute if score #zs room matches 6 positioned -12 201 56 run function rlk:room/prop/f_tree_a
 execute if score #zs room matches 6 positioned -26 202 50 run function rlk:room/prop/f_bush_b
 execute if score #zs room matches 6 positioned -2 201 47 run function rlk:room/prop/f_grass
 execute if score #zs room matches 6 positioned -34 201 50 run function rlk:room/prop/f_grass
@@ -159,7 +158,8 @@ execute if score #zs room matches 6 positioned -14 201 51 run function rlk:room/
 execute if score #zs room matches 6 positioned -17 201 47 run function rlk:room/prop/f_grass
 execute if score #zs room matches 6 positioned -32 201 52 run function rlk:room/prop/f_petal
 execute if score #zs room matches 6 positioned -39 201 46 run function rlk:room/prop/f_grass
-execute if score #zs room matches 6 positioned -11 201 55 run function rlk:room/prop/f_grass
 execute if score #zs room matches 6 positioned -16 201 54 run function rlk:room/prop/f_petal
 execute if score #zs room matches 6 positioned -2 201 50 run function rlk:room/prop/f_moss
-return 6
+execute if score #zs room matches 7 positioned -12 201 56 run function rlk:room/prop/f_tree_a
+execute if score #zs room matches 7 positioned -11 201 55 run function rlk:room/prop/f_grass
+return 7

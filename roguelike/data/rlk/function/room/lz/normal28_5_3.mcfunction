@@ -1,5 +1,5 @@
 # 구역 건설 (normal28_5, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill 0 200 20 19 200 39 minecraft:podzol
 execute if score #zs room matches 1 run fill 0 201 20 0 209 39 minecraft:stone
 execute if score #zs room matches 1 run fill 1 201 20 19 209 20 minecraft:stone
@@ -131,16 +131,16 @@ execute if score #zs room matches 5 run fill 23 202 47 23 202 47 minecraft:podzo
 execute if score #zs room matches 5 run fill 29 201 12 30 201 12 minecraft:dirt
 execute if score #zs room matches 5 run fill 29 202 12 30 202 12 minecraft:podzol
 execute if score #zs room matches 5 run fill 30 201 13 30 201 16 minecraft:dirt
-execute if score #zs room matches 5 run fill 30 202 13 30 202 16 minecraft:podzol
-execute if score #zs room matches 5 run fill 28 201 20 28 201 20 minecraft:dirt
-execute if score #zs room matches 5 run fill 28 202 20 28 202 20 minecraft:podzol
-execute if score #zs room matches 5 run fill 28 201 23 30 201 24 minecraft:dirt
-execute if score #zs room matches 5 run fill 28 202 23 30 202 24 minecraft:podzol
-execute if score #zs room matches 5 run fill 27 201 24 27 201 24 minecraft:dirt
-execute if score #zs room matches 5 run fill 27 202 24 27 202 24 minecraft:podzol
-execute if score #zs room matches 5 run fill 31 201 24 31 201 24 minecraft:dirt
-execute if score #zs room matches 5 run fill 31 202 24 31 202 24 minecraft:podzol
-execute if score #zs room matches 5 run fill 20 201 28 21 201 32 minecraft:dirt
+execute if score #zs room matches 6 run fill 30 202 13 30 202 16 minecraft:podzol
+execute if score #zs room matches 6 run fill 28 201 20 28 201 20 minecraft:dirt
+execute if score #zs room matches 6 run fill 28 202 20 28 202 20 minecraft:podzol
+execute if score #zs room matches 6 run fill 28 201 23 30 201 24 minecraft:dirt
+execute if score #zs room matches 6 run fill 28 202 23 30 202 24 minecraft:podzol
+execute if score #zs room matches 6 run fill 27 201 24 27 201 24 minecraft:dirt
+execute if score #zs room matches 6 run fill 27 202 24 27 202 24 minecraft:podzol
+execute if score #zs room matches 6 run fill 31 201 24 31 201 24 minecraft:dirt
+execute if score #zs room matches 6 run fill 31 202 24 31 202 24 minecraft:podzol
+execute if score #zs room matches 6 run fill 20 201 28 21 201 32 minecraft:dirt
 execute if score #zs room matches 6 run fill 20 202 28 21 202 32 minecraft:podzol
 execute if score #zs room matches 6 run fill 19 201 29 19 201 31 minecraft:dirt
 execute if score #zs room matches 6 run fill 19 202 29 19 202 31 minecraft:podzol
@@ -233,7 +233,6 @@ execute if score #zs room matches 6 positioned 30 201 6 run function rlk:room/pr
 execute if score #zs room matches 6 positioned 22 201 24 run function rlk:room/prop/p_boulder
 execute if score #zs room matches 6 positioned 34 201 46 run function rlk:room/prop/p_fence_z
 execute if score #zs room matches 6 positioned 3 201 28 run function rlk:room/prop/p_boulder
-execute if score #zs room matches 6 positioned 28 201 39 run function rlk:room/prop/p_oak
 execute if score #zs room matches 6 positioned 22 201 14 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 6 positioned 32 201 35 run function rlk:room/prop/p_dandelion
 execute if score #zs room matches 6 positioned 34 201 14 run function rlk:room/prop/p_wildflower
@@ -289,4 +288,5 @@ execute if score #zs room matches 6 run setblock 33 209 53 minecraft:azalea_leav
 execute if score #zs room matches 6 run setblock 34 209 23 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 6 run setblock 34 209 24 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 6 run setblock 35 209 24 minecraft:azalea_leaves[persistent=true] keep
-return 6
+execute if score #zs room matches 7 positioned 28 201 39 run function rlk:room/prop/p_oak
+return 7

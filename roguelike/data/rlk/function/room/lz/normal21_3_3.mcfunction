@@ -1,5 +1,5 @@
 # 구역 건설 (normal21_3, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -40 200 0 -21 200 19 minecraft:podzol
 execute if score #zs room matches 1 run fill -40 201 0 -40 209 19 minecraft:stone
 execute if score #zs room matches 1 run fill -39 201 0 -21 209 0 minecraft:stone
@@ -112,19 +112,19 @@ execute if score #zs room matches 5 run fill -5 201 6 -2 201 6 minecraft:podzol
 execute if score #zs room matches 5 run fill 2 201 6 3 201 8 minecraft:podzol
 execute if score #zs room matches 5 run fill 5 201 6 5 201 6 minecraft:podzol
 execute if score #zs room matches 5 run fill -33 201 7 -33 201 7 minecraft:podzol
-execute if score #zs room matches 5 run fill -29 201 7 -28 201 7 minecraft:podzol
-execute if score #zs room matches 5 run fill -24 201 7 -24 201 7 minecraft:podzol
-execute if score #zs room matches 5 run fill -19 201 7 -19 201 10 minecraft:podzol
-execute if score #zs room matches 5 run fill -4 201 7 1 201 7 minecraft:podzol
-execute if score #zs room matches 5 run fill -28 201 8 -28 201 11 minecraft:podzol
-execute if score #zs room matches 5 run fill -3 201 8 1 201 8 minecraft:podzol
-execute if score #zs room matches 5 run fill -34 201 9 -34 201 11 minecraft:podzol
-execute if score #zs room matches 5 run fill -18 201 9 -17 201 9 minecraft:podzol
-execute if score #zs room matches 5 run fill -18 201 10 -18 201 10 minecraft:podzol
-execute if score #zs room matches 5 run fill -33 201 11 -29 201 11 minecraft:podzol
-execute if score #zs room matches 5 run fill 18 201 12 18 201 18 minecraft:podzol
-execute if score #zs room matches 5 run fill 4 201 -13 6 201 -12 minecraft:dirt
-execute if score #zs room matches 5 run fill 4 202 -13 6 202 -12 minecraft:podzol
+execute if score #zs room matches 6 run fill -29 201 7 -28 201 7 minecraft:podzol
+execute if score #zs room matches 6 run fill -24 201 7 -24 201 7 minecraft:podzol
+execute if score #zs room matches 6 run fill -19 201 7 -19 201 10 minecraft:podzol
+execute if score #zs room matches 6 run fill -4 201 7 1 201 7 minecraft:podzol
+execute if score #zs room matches 6 run fill -28 201 8 -28 201 11 minecraft:podzol
+execute if score #zs room matches 6 run fill -3 201 8 1 201 8 minecraft:podzol
+execute if score #zs room matches 6 run fill -34 201 9 -34 201 11 minecraft:podzol
+execute if score #zs room matches 6 run fill -18 201 9 -17 201 9 minecraft:podzol
+execute if score #zs room matches 6 run fill -18 201 10 -18 201 10 minecraft:podzol
+execute if score #zs room matches 6 run fill -33 201 11 -29 201 11 minecraft:podzol
+execute if score #zs room matches 6 run fill 18 201 12 18 201 18 minecraft:podzol
+execute if score #zs room matches 6 run fill 4 201 -13 6 201 -12 minecraft:dirt
+execute if score #zs room matches 6 run fill 4 202 -13 6 202 -12 minecraft:podzol
 execute if score #zs room matches 6 run fill 9 201 -13 10 201 -12 minecraft:dirt
 execute if score #zs room matches 6 run fill 9 202 -13 10 202 -12 minecraft:podzol
 execute if score #zs room matches 6 run fill 5 201 -11 9 201 -11 minecraft:dirt
@@ -204,13 +204,11 @@ execute if score #zs room matches 9 positioned 9 201 14 run function rlk:room/pr
 execute if score #zs room matches 9 positioned 4 201 14 run function rlk:room/prop/p_ruin_x
 execute if score #zs room matches 9 positioned 1 202 8 run function rlk:room/prop/p_ruin_x
 execute if score #zs room matches 9 positioned -2 203 3 run function rlk:room/prop/p_ruin_x
-execute if score #zs room matches 9 positioned -32 201 15 run function rlk:room/prop/p_oak
 execute if score #zs room matches 9 positioned -22 201 16 run function rlk:room/prop/p_crates
 execute if score #zs room matches 9 positioned -5 203 1 run function rlk:room/prop/p_hay
 execute if score #zs room matches 9 positioned 6 201 18 run function rlk:room/prop/p_boulder_s
 execute if score #zs room matches 9 positioned 16 201 -9 run function rlk:room/prop/p_ruin_z
 execute if score #zs room matches 9 positioned -28 201 15 run function rlk:room/prop/p_hay
-execute if score #zs room matches 9 positioned -12 201 5 run function rlk:room/prop/p_oak
 execute if score #zs room matches 9 positioned -2 202 7 run function rlk:room/prop/p_lantern
 execute if score #zs room matches 9 positioned 15 201 18 run function rlk:room/prop/p_grass
 execute if score #zs room matches 9 positioned 11 202 -10 run function rlk:room/prop/p_dandelion
@@ -236,7 +234,6 @@ execute if score #zs room matches 9 positioned -15 201 8 run function rlk:room/p
 execute if score #zs room matches 9 positioned -37 201 10 run function rlk:room/prop/p_dandelion
 execute if score #zs room matches 9 positioned -20 201 13 run function rlk:room/prop/p_grass
 execute if score #zs room matches 9 positioned 3 202 -17 run function rlk:room/prop/p_grass
-execute if score #zs room matches 9 positioned -14 201 4 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 9 positioned -11 201 17 run function rlk:room/prop/p_wildflower
 execute if score #zs room matches 9 positioned -3 202 8 run function rlk:room/prop/p_dandelion
 execute if score #zs room matches 9 positioned -23 201 14 run function rlk:room/prop/p_grass
@@ -267,4 +264,7 @@ execute if score #zs room matches 9 run setblock 7 207 10 minecraft:azalea_leave
 execute if score #zs room matches 9 run setblock 8 209 -13 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 9 run setblock 8 209 -12 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 9 run setblock 8 207 9 minecraft:short_grass keep
-return 9
+execute if score #zs room matches 10 positioned -32 201 15 run function rlk:room/prop/p_oak
+execute if score #zs room matches 10 positioned -12 201 5 run function rlk:room/prop/p_oak
+execute if score #zs room matches 10 positioned -14 201 4 run function rlk:room/prop/p_wildflower
+return 10

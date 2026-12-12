@@ -1,5 +1,5 @@
 # 구역 건설 (normal11_3, 테마 3): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부른다
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
 execute if score #zs room matches 1 run fill -40 200 -40 -21 200 -21 minecraft:podzol
 execute if score #zs room matches 1 run fill -40 201 -40 -40 209 -21 minecraft:stone
 execute if score #zs room matches 1 run fill -21 201 -40 -21 209 -21 minecraft:stone
@@ -60,7 +60,6 @@ execute if score #zs room matches 2 run fill -39 208 -26 -39 208 -25 minecraft:p
 execute if score #zs room matches 2 positioned -31 201 -37 run function rlk:room/prop/p_hay
 execute if score #zs room matches 2 positioned -33 201 -35 run function rlk:room/prop/p_lantern
 execute if score #zs room matches 2 positioned -27 203 -37 run function rlk:room/prop/p_pillar_ruin
-execute if score #zs room matches 2 positioned -37 201 -33 run function rlk:room/prop/p_oak
 execute if score #zs room matches 2 positioned -39 201 -39 run function rlk:room/prop/p_pillar_ruin
 execute if score #zs room matches 2 positioned -37 201 -35 run function rlk:room/prop/p_litter
 execute if score #zs room matches 2 positioned -29 201 -23 run function rlk:room/prop/p_grass
@@ -76,4 +75,5 @@ execute if score #zs room matches 2 run setblock -39 209 -26 minecraft:azalea_le
 execute if score #zs room matches 2 run setblock -37 209 -37 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 2 run setblock -37 209 -36 minecraft:azalea_leaves[persistent=true] keep
 execute if score #zs room matches 2 run setblock -36 209 -37 minecraft:short_grass keep
-return 2
+execute if score #zs room matches 3 positioned -37 201 -33 run function rlk:room/prop/p_oak
+return 3
