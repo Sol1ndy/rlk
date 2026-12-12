@@ -463,6 +463,8 @@ class Sim:
                                 val = e.data
                             elif t[9].startswith('data.'):
                                 val = self.path_get(e.data, t[9][5:])
+                            elif t[9] in ('Pos', 'Rotation'):      # round Z: rlk:util/pos_at (a marker's place into storage)
+                                val = [float(x) for x in (e.pos if t[9] == 'Pos' else e.rot)]
                             elif t[9] == 'Dimension':
                                 val = 'minecraft:overworld'
                             else:
