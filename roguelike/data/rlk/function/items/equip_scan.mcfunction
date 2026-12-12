@@ -44,3 +44,6 @@ function rlk:engravings/scan
 
 # 스캔 직후 최종 스탯도 즉시 갱신
 function rlk:items/stat_light
+
+# 가진 아이템이 바뀌었을 수 있다: 아이템 틱(items/hook/tick_player)을 2틱 깨워 버린 아이템의 상태 · 사이드바를 정리하게 한다
+scoreboard players operation #itAw itv > #st2 tmp

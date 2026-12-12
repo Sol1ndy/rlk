@@ -2,8 +2,11 @@
 execute if score #lnT tmp matches 1 if score #cgC1 itv matches 1.. run return 0
 execute if score #lnT tmp matches 2 if score #cgC2 itv matches 1.. run return 0
 execute if score #lnT tmp matches 3 if score #cgC3 itv matches 1.. run return 0
+execute if score #lnT tmp matches 1 run scoreboard players operation #itAw itv > #cgTypeCd tmp
 execute if score #lnT tmp matches 1 run scoreboard players operation #cgC1 itv = #cgTypeCd tmp
+execute if score #lnT tmp matches 2 run scoreboard players operation #itAw itv > #cgTypeCd tmp
 execute if score #lnT tmp matches 2 run scoreboard players operation #cgC2 itv = #cgTypeCd tmp
+execute if score #lnT tmp matches 3 run scoreboard players operation #itAw itv > #cgTypeCd tmp
 execute if score #lnT tmp matches 3 run scoreboard players operation #cgC3 itv = #cgTypeCd tmp
 execute if score #lnT tmp matches 1 run scoreboard players operation #cgG1 itv += #cgGain tmp
 execute if score #lnT tmp matches 2 run scoreboard players operation #cgG2 itv += #cgGain tmp

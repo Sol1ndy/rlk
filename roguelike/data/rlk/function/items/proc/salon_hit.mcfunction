@@ -10,6 +10,8 @@ scoreboard players set #elU tmp 1000
 scoreboard players set #sub itv 1
 # 체력이 절반 넘게 남아 있으면 체력을 잃고 피해 증가
 execute as @a[tag=player,limit=1] run function rlk:items/proc/salon_pay
+# 쏘는 연출(items/fx/shot)이 대상을 향하도록 대상을 먼저 고른다(rlk_hit → rlk_abt)
+tag @e[tag=rlk_mob,distance=..12,sort=nearest,limit=1] add rlk_hit
 tag @e[tag=rlk_hit,limit=1] add rlk_abt
 scoreboard players set #aqE eng 2
 scoreboard players set #bi eng 0
@@ -22,7 +24,6 @@ scoreboard players add #salonI itv 1
 execute if score #salonI itv matches 3.. run scoreboard players set #salonI itv 0
 tag @e[tag=rlk_abt] remove rlk_abt
 scoreboard players operation #dmgBase tmp = #dmg tmp
-tag @e[tag=rlk_mob,distance=..12,sort=nearest,limit=1] add rlk_hit
 execute as @e[tag=rlk_hit] at @s run function rlk:combat/apply_reset
 tag @e[tag=rlk_hit] remove rlk_hit
 scoreboard players set #sub itv 0

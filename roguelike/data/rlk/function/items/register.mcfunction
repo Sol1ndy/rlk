@@ -127,3 +127,8 @@ data modify storage rlk:items impl set value ["sealed_sword","sword_kirion","for
 #   3챕터: 일반 38.0% / 레어 37.0% / 유니크 20.0% / 레전더리 4.5% / 신화 0.5%
 #   6챕터: 일반 13.0% / 레어 29.0% / 유니크 36.0% / 레전더리 17.0% / 신화 5.0%
 data modify storage rlk:items rar_wt set value {c1:{t1:600,t2:930,t3:1000,t4:1000},c2:{t1:480,t2:840,t3:980,t4:1000},c3:{t1:380,t2:750,t3:950,t4:995},c4:{t1:280,t2:640,t3:910,t4:985},c5:{t1:200,t2:530,t3:850,t4:970},c6:{t1:130,t2:420,t3:780,t4:950}}
+
+# 아이템 틱: load 뒤 첫 틱은 전체 처리(items/hook/tick_player), 돌고 있던 타이머가 있으면 그만큼 더(items/hook/wake_all) · 옛 소환물에 공통 태그(items/hook/tick_world)
+scoreboard players set #itAw itv 2
+function rlk:items/hook/wake_all
+function rlk:items/hook/ie_adopt

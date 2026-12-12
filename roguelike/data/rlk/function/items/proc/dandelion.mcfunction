@@ -1,3 +1,4 @@
+scoreboard players operation #itAw itv > #dandDur tmp
 scoreboard players operation #dandT itv = #dandDur tmp
 scoreboard players operation #heal tmp = @s atk
 # 회복 = 공격력의 #dandHeal% (강화 단계로 조정)
