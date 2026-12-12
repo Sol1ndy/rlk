@@ -12,7 +12,9 @@ execute unless score @s level matches 1.. run function rlk:player/init
 execute unless score @s invCap matches 9..18 run scoreboard players set @s invCap 9
 
 # 상시 야간투시: 입자 없이 무한 유지. 사망/효과 해제 뒤에도 자동 복구.
-execute unless data entity @s active_effects[{id:"minecraft:night_vision",duration:-1}] run effect give @s minecraft:night_vision infinite 0 true
+# round Z (레인 ZE): 매 틱 플레이어 NBT 전체를 읽어 확인하던 것을 조건 없는 effect give 로 — 같은 무한 효과가 이미 있으면 게임이 아무것도
+# 바꾸지 않고(MobEffectInstance.update 가 false: 패킷 없음) 없으면 예전과 같은 틱에 다시 준다
+effect give @s minecraft:night_vision infinite 0 true
 
 # 이름이 바뀐 아이템(페보니우스 활 → 비전) 교체
 execute if items entity @s container.* *[minecraft:custom_data~{rlk:{id:"favonius_bow"}}] run function rlk:items/migrate_p

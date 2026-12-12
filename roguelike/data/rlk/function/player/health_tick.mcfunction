@@ -2,8 +2,17 @@
 # 바닐라 체력은 1024(상한)으로 고정해 두고 "맞았는지 감지"하는 데만 쓴다: 깎인 양(하트 반 칸 = 1) × #mobDmgMul = 받은 원피해
 # → 한 방에 바닐라 피해 1024 이상이 아니면 바닐라에서 즉사하지 않음
 # 이전 버전(바닐라 체력 20)에서 넘어온 플레이어: 늘리고 채운 뒤 이번 틱은 감지 생략
+execute unless score @s vhp matches 1024 run scoreboard players set @s hpOk 0
 execute unless score @s vhp matches 1024 run return run function rlk:player/vhp_fix
+# round Z (레인 ZE): 바닐라 체력(플레이어 NBT 전체 읽기)은 필요한 틱에만 읽는다. 지난번에 읽었을 때 가득(hpOk 1)이었고, 그 뒤로 바닐라 피해를
+# 받지 않았고(hpDmg: 통계 damage_taken — 게임이 피해를 준 그 순간에 올린다), 죽지 않았고(hpDth: deathCount — /kill 처럼 통계가 오르지 않는
+# 죽음), 죽어 있지 않으면 체력은 그대로 1024 다: 읽지 않고 같은 결과(#h100 = #vhp100)로 아래 두 줄만 한다(player/health_calm)
+# 그래도 0.5초에 한 번(#aggT tmp 0: rlk:tick 의 10틱 박자)은 읽는다 — 통계에 잡히지 않는 체력 변화(0.05 미만의 피해, 서버 플러그인)가 있어도 늦게나마 본다
+execute if score @s hpOk matches 1 unless score #aggT tmp matches 0 unless score @s hpDmg matches 1.. unless score @s hpDth matches 1.. unless score @s dead matches 1 run return run function rlk:player/health_calm
+scoreboard players set @s hpDmg 0
+scoreboard players set @s hpDth 0
 execute store result score #h100 tmp run data get entity @s Health 100
+execute store success score @s hpOk if score #h100 tmp = #vhp100 tmp
 # 죽어 있는 동안은 아무것도 하지 않음. 부활하면 체력을 채움(이번 틱은 감지 생략)
 execute if score #h100 tmp matches ..0 run return run scoreboard players set @s dead 1
 execute if score @s dead matches 1 run return run function rlk:player/on_respawn

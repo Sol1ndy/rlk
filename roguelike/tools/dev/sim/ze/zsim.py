@@ -125,6 +125,7 @@ class ZSim(PSim):
         self.teams = {}
         self.macro_seen = collections.defaultdict(set)
         self.trace_out = False
+        self.criteria = {}
         self.dp = Path(root).parents[2]      # <dp>/data/rlk/function -> <dp>
         self.physics_on = True
         self.forceloaded = []
@@ -784,6 +785,20 @@ class ZSim(PSim):
                     seen.add(key)
         return super().call(fid, ctx, macro)
 
+    def data_get(self, toks, ctx):
+        """`data get storage <id> <path> [scale]`: the game floors a number (NumericTag / Mth.floor(value * scale)); the base class
+        truncates towards zero, which is one off for a negative coordinate (player/dash_prev reads the body's Pos from a storage)."""
+        if toks[0] == 'storage' and len(toks) >= 3:
+            st = self.storage.get(toks[1], {})
+            sl = mcsim.nbt_slots(st, mcsim.nbt_nodes(toks[2]))
+            if not sl:
+                raise KeyError(toks[2])
+            cc, k = sl[0]
+            v = cc[k] if cc is not None else st
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                return math.floor(float(v) * (float(toks[3]) if len(toks) > 3 else 1.0))
+        return super().data_get(toks, ctx)
+
     def cmd(self, t, ctx):
         c = t[0]
         if c in OUT_CMDS:
@@ -839,6 +854,8 @@ class ZSim(PSim):
                  'setblock', 'fill', 'schedule', 'rotate', 'gamemode', 'forceload', 'experience', 'xp', 'spectate'):
             self._count()
             return getattr(self, 'z_' + c)(t, ctx)
+        if c == 'scoreboard' and len(t) > 4 and t[1] == 'objectives' and t[2] == 'add':
+            self.criteria[t[3]] = t[4]          # `food` is kept equal to the player's foodLevel (tick()); the others only by commands
         if c == 'scoreboard' and len(t) > 5 and t[1] == 'players' and t[2] in ('set', 'add', 'remove', 'operation') and t[3] != '*':
             # the game returns the resulting score(s), not 1 (`execute store result .. run scoreboard players add ..`)
             hs = list(self.holders(t[3], ctx))
@@ -1391,6 +1408,11 @@ class ZSim(PSim):
         self.ents = [e for e in self.ents if e.alive]
         if self.physics_on:
             self.physics()
+        for obj, crit in self.criteria.items():
+            if crit == 'food':                  # the game sets it in the player's own tick, after the functions
+                for e in self.ents:
+                    if e.etype == 'player':
+                        self.setsc(('e', e.id), obj, int(e.nbt.get('foodLevel', 20)))
         for h in TICK_HOOKS:
             h(self)
 

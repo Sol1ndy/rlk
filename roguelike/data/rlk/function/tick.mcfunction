@@ -48,11 +48,15 @@ function rlk:shop/tick
 execute as @e[tag=rlk_arrow] at @s run function rlk:char/bow/arrow_tick
 
 # 몹 처리 (넉백저항·경직·체력바·상태이상)
-execute as @e[type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mapv,tag=!rlk_mob,tag=!rlk_pet] at @s run function rlk:mob/setup
-execute as @e[type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mapv,tag=rlk_mob] at @s run function rlk:mob/tick
+# round Z (lane ZE): 팩의 몹은 팩이 지은 공간 안의 생명체뿐이다 — 상자 x -192…1089, y 120…521, z -192…193 (던전 -64…63, 로비 80…134 / 14…64,
+# 경기장 176…928 / -40…56, 모두 y 186…250; 낙사 구간 room/fall 의 바닥 y 120; 사방 128칸 여유). 그 밖의 생명체(월드의 동물 · 몬스터)는
+# 체력바 · 클릭 실드 · 매 틱 처리를 받지 않는다. 예전 버전이 몹으로 만든 바깥 생명체는 0.5초마다 되돌린다(mob/outside).
+execute as @e[x=-192,dx=1280,y=120,dy=400,z=-192,dz=384,type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mapv,tag=!rlk_mob,tag=!rlk_pet] at @s run function rlk:mob/setup
+execute as @e[x=-192,dx=1280,y=120,dy=400,z=-192,dz=384,tag=rlk_mob,type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mapv] at @s run function rlk:mob/tick
 # 어그로 유지: 0.5초마다 대상이 없는 몹을 다시 덤비게
 scoreboard players add #aggT tmp 1
 execute if score #aggT tmp matches 10.. run scoreboard players set #aggT tmp 0
+execute if score #aggT tmp matches 0 as @e[tag=rlk_mob,tag=!rlk_mapv,tag=!rlk_pet] unless entity @s[x=-192,dx=1280,y=120,dy=400,z=-192,dz=384] run function rlk:mob/outside
 execute if score #aggT tmp matches 0 as @e[tag=rlk_mob] run function rlk:mob/aggro_keep
 # 체력바/빙결 정리: 몹 또는 체력바가 존재할 때만
 execute if entity @e[tag=rlk_mob,limit=1] run function rlk:mob/hb_cleanup
@@ -108,7 +112,7 @@ execute if entity @e[type=minecraft:item,limit=1] run function rlk:cleanup_groun
 # 눈앞 atkBlock/atkStrike 인터랙션 유지 + 좌클릭 폴링(공격). 우클릭(닷지)은 맨 앞의 player/def/input 이 받는다
 execute as @a[tag=player] run function rlk:combat/atkblock_manage
 # 닷지 방향용 이전 위치 저장(다음 틱 델타)
-execute as @a[tag=player] if entity @e[tag=rlk_body,limit=1] store result score @s dashPX run data get entity @e[tag=rlk_body,limit=1] Pos[0] 100
-execute as @a[tag=player] if entity @e[tag=rlk_body,limit=1] store result score @s dashPZ run data get entity @e[tag=rlk_body,limit=1] Pos[2] 100
+# round Z (레인 ZE): 몸(마네킹 아바타 또는 플레이어)의 NBT 전체를 두 번 읽던 것을, 몸의 자리에 잠깐 세운 표식의 Pos 한 번으로(player/dash_prev)
+execute if entity @a[tag=player,limit=1] at @e[tag=rlk_body,limit=1] summon minecraft:marker run function rlk:player/dash_prev
 # 로비
 function rlk:lobby/tick

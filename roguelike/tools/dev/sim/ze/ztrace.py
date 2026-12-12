@@ -8,7 +8,7 @@ vehicle, attributes, effects, the player's inventory), scores, storage, the tick
 (particle, playsound, title, tellraw, bossbar ...), scheduled functions, blocks. Exit 0 = every tick of every scenario equal
 (the command counts of both sides are printed: the saving). On the first different tick the differing entries are printed.
 
-`--skip`: objectives (`hbW`) or holder:objective pairs (`#hasSh:tmp`) left out of the comparison - only for bookkeeping a fix
+`--skip`: objectives (`hbW`), holder:objective pairs (`#hasSh:tmp`) or a storage (`storage:rlk:hb`) left out of the comparison - only for bookkeeping a fix
 adds or a scratch register only the changed function reads; each use is listed in ze_progress.md with its reason.
 Scratch storage `rlk:tmp` is compared like everything else.
 """
@@ -44,13 +44,13 @@ def scen_list(names):
 
 
 def skipper(skip):
-    objs = {x for x in skip if ':' not in x}
-    pairs = {tuple(x.split(':', 1)) for x in skip if ':' in x}
+    objs = {x for x in skip if ':' not in x or x.startswith('storage:')}
+    pairs = {tuple(x.split(':', 1)) for x in skip if ':' in x and not x.startswith('storage:')}
     return objs, pairs
 
 
 def digest(s, objs, pairs, full=False):
-    st = s.state()
+    st = s.state(skip_storage=tuple(x[8:] for x in objs if x.startswith('storage:')))
     sc = {k: v for k, v in st['scores'].items() if k[1] not in objs and (str(k[0]), k[1]) not in pairs}
     parts = {'ents': st['ents'], 'scores': sorted((str(k), v) for k, v in sc.items()), 'storage': st['storage'],
              'out': st['out'], 'sched': st['sched'], 'blocks': sorted(st['blocks'].items())}

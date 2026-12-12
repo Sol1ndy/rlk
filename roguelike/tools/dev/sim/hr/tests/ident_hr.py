@@ -267,6 +267,16 @@ ALLOW[LANE_YP] = [F + r'view/(?:move|sprint_ramp)\.mcfunction',
                   F + r'char/motion/clips/(?:arle|skirk|navia)/(?:dash2?|pdodge(?:_i)?)/.+',
                   F + r'char/motion/(?:(?:arle|skirk|navia)_fx|events/(?:arle|skirk|navia))/dash2\.mcfunction',
                   F + r'char/motion/(?:beat|lite)/.+']
+# Round Z, lane ZE (12-12, wip/z-engine; tools/dev/plan/combat/ze_progress.md): the engine's every-tick path made cheaper with the
+# same result - rlk:tick's mob lines bounded to the pack's own space (mob/outside lets go of a pack mob that left it), one pass in
+# mob/shield_ensure (shield_sync / shield_new / shield_new_end), the health bar written only on change (mob/tick, hb_w, hb_txt,
+# hb_spawn), the player's NBT reads replaced by criteria (player/tick, hunger(_nbt), health_tick, health_calm, dash_prev; the
+# objectives in load), the lobby's aim ray skipping empty space (lobby/obj/aim_step, aim_skip), a stale comment (healorb_absorb).
+LANE_ZE = 'round Z ZE (12-12): the every-tick path - the mob box, one-pass shield, bars on change, player NBT reads'
+ALLOW[LANE_ZE] = [F + r'(?:tick|load)\.mcfunction',
+                  F + r'mob/(?:tick|outside|hb_spawn|hb_w|hb_txt|shield_ensure|shield_sync|shield_new|shield_new_end)\.mcfunction',
+                  F + r'player/(?:tick|hunger|hunger_nbt|health_tick|health_calm|dash_prev)\.mcfunction',
+                  F + r'lobby/obj/(?:aim_step|aim_skip)\.mcfunction', F + r'combat/healorb_absorb\.mcfunction']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21

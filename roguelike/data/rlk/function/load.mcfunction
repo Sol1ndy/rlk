@@ -89,6 +89,12 @@ scoreboard objectives add dashInvT dummy
 scoreboard objectives add dashMoveT dummy
 scoreboard objectives add dashPX dummy
 scoreboard objectives add dashPZ dummy
+# round Z (레인 ZE): 플레이어 NBT 를 매 틱 읽지 않기 위한 기준 스코어 — foodC = foodLevel(player/hunger), hpDmg = 받은 바닐라 피해 통계 ·
+# hpDth = 죽은 횟수 · hpOk = 마지막으로 읽은 바닐라 체력이 가득(player/health_tick)
+scoreboard objectives add foodC food
+scoreboard objectives add hpDmg minecraft.custom:minecraft.damage_taken
+scoreboard objectives add hpDth deathCount
+scoreboard objectives add hpOk dummy
 scoreboard objectives add dashDX dummy
 scoreboard objectives add dashDZ dummy
 scoreboard objectives add dashUX dummy
@@ -345,6 +351,10 @@ scoreboard objectives add pkSwap dummy
 # 몹 체력(스코어): 현재 / 최대
 scoreboard objectives add mhpC dummy
 scoreboard objectives add mhpM dummy
+# round Z (레인 ZE): 머리 위 체력바에 마지막으로 쓴 폭 / 체력 / 최대 체력 (mob/tick 이 바뀐 틱에만 디스플레이에 씀)
+scoreboard objectives add hbW dummy
+scoreboard objectives add hbH dummy
+scoreboard objectives add hbM dummy
 
 # 피해 보너스(물리·원소별): 최종 / 장비
 scoreboard objectives add physBonus dummy

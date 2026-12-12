@@ -16,17 +16,18 @@ execute if score #vh tmp matches 1..102399 run function rlk:mob/vanilla_hit
 scoreboard players operation #h tmp = @s mhpC
 scoreboard players operation #mh tmp = @s mhpM
 execute if score #mh tmp matches ..0 run scoreboard players set #mh tmp 1
-# 전경 바 폭 = Health/maxHealth × 1.6
+# 전경 바 폭 = Health/maxHealth × 1.6. round Z (레인 ZE): 폭 · 숫자가 바뀐 틱에만 디스플레이에 쓴다(마지막에 쓴 값 = 몹의 hbW / hbH / hbM;
+# 예전에는 매 틱 전경 바의 NBT 전체를 다시 읽고 썼고 숫자 매크로를 매 틱 불렀다). mob/hb_spawn 이 새 바를 만들 때 세 값을 지운다
 scoreboard players operation #w tmp = #h tmp
 scoreboard players operation #w tmp *= #hb80 tmp
 scoreboard players operation #w tmp /= #mh tmp
 execute if score #w tmp matches ..0 run scoreboard players set #w tmp 0
-execute on passengers if entity @s[tag=rlk_hb_fg] store result entity @s transformation.scale[0] float 0.01 run scoreboard players get #w tmp
+execute unless score @s hbW = #w tmp run function rlk:mob/hb_w
 # 숫자 (H/maxH)
-execute store result storage rlk:hb h int 1 run scoreboard players get #h tmp
-execute store result storage rlk:hb mh int 1 run scoreboard players get #mh tmp
-execute store result storage rlk:hb lv int 1 run scoreboard players get @s mlv
-execute on passengers if entity @s[tag=rlk_hb_num] run function rlk:mob/hb_num with storage rlk:hb
+scoreboard players set #hbD tmp 0
+execute unless score @s hbH = #h tmp run scoreboard players set #hbD tmp 1
+execute unless score @s hbM = #mh tmp run scoreboard players set #hbD tmp 1
+execute if score #hbD tmp matches 1 run function rlk:mob/hb_txt
 # 레벨(바 위의 큰 글자): 바뀌었을 때만
 scoreboard players operation #lvNow tmp = @s mlv
 execute unless score #lvNow tmp matches 1.. run scoreboard players set #lvNow tmp 1

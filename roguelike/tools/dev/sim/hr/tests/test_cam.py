@@ -930,7 +930,7 @@ def other_lanes():
     except Exception as e:      # noqa: BLE001
         print(f'   ident: ident_hr.py not readable ({e}): the other lanes\' files are not excused')
         return []
-    return [p for g, p in IH.PATS if g.startswith(('round V', 'round W', 'round X', 'round Y')) and g != IH.LANE_VC]
+    return [p for g, p in IH.PATS if g.startswith(('round V', 'round W', 'round X', 'round Y', 'round Z')) and g != IH.LANE_VC]
 
 
 BEAT_WORDS = ('#btK cb', '#btAdj cb', '#btHold cb')      # lane VP's lines / conditions in rlk:tick (the beat's clock and gates)

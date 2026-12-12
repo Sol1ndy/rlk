@@ -8,3 +8,7 @@ summon minecraft:text_display ~ ~ ~ {Tags:["rlk_hb_icon","rlk_hb_new"],billboard
 execute as @e[tag=rlk_hb_new] run ride @s mount @e[tag=rlk_hb_owner,limit=1,sort=nearest]
 tag @e[tag=rlk_hb_new] remove rlk_hb_new
 tag @s remove rlk_hb_owner
+# round Z (레인 ZE): 새 바에는 mob/tick 이 폭 · 숫자를 다시 쓰게 한다(마지막에 쓴 값 지움)
+scoreboard players reset @s hbW
+scoreboard players reset @s hbH
+scoreboard players reset @s hbM
