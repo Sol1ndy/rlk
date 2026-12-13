@@ -8,6 +8,8 @@ execute store result storage rlk:death ret.y double 0.001 run data get entity @e
 execute store result storage rlk:death ret.z double 0.001 run data get entity @e[tag=rlk_body,limit=1] Pos[2] 1000
 execute store result storage rlk:death ret.yaw float 0.01 run data get entity @s Rotation[0] 100
 data modify storage rlk:death ret.dim set from entity @s Dimension
+# 몸이 없으면(아바타가 밖에서 지워짐) 자리를 모르는 것으로: player/death/leave 가 로비로 보낸다(0 0 0 으로 보내지 않는다)
+execute unless entity @e[tag=rlk_body,limit=1] run data remove storage rlk:death ret
 # F5: 받침에서 내려 원래 크기로(view/ride_off 와 같되 제목은 지우지 않는다: 검은 화면이 떠 있다)
 execute unless entity @s[tag=rlk_body] run function rlk:player/death/unseat
 execute in minecraft:overworld run tp @s 120.5 195 3.5 0 0

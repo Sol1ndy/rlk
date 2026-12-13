@@ -22,6 +22,9 @@ Sections (each on its own world):
   reload     /reload (rlk:load) in each phase, a relog (rlkLeave) in each phase: resolved to 돌아가기's result
   outside    rlk:fix in the room (alive again -> back at the death spot), run/stop and rlk:reset in the room, the room's UI
              killed from outside (drawn again), death in the selection space, during 로노바's revive
+  pose       with lane DM's motion in the tree (char/motion/death/on; skipped on the stubs): a rig character out of a running
+             attack clip and a mannequin character - the pose is on from T 0, the fade starts #dthFadeBf before #dmHead, the
+             rig rides the avatar into the room and still shows the end frame, pose_off at 돌아가기 / rlk:fix / a real death
   cost       commands a tick the pack pays for the sequence while nobody is dying, and during each phase
 """
 import collections
@@ -49,6 +52,7 @@ FAILS = []
 N = [0]
 ROOM = (120.5, 195.0, 3.5)
 LOBBY = (93.5, 193.0, 32.5)
+AVR = (120.5, 196.0, 7.8)       # the avatar in the room
 FADE = '"font":"rlk:fade"'
 XHAIR = '"font":"rlk:hud"'
 
@@ -419,7 +423,7 @@ def fight_world(n=5):
 # scores of the player that move by themselves in any 51 ticks of standing still (clocks, periodic scans, the combo winding
 # down, the body's position stamp to 0.01, the swing hold the old `dead` guard drops) and the sequence's own (dthT, hpOk)
 PLAYER_TICKING = {'dthT', 'vBig', 'hudHold', 'sneakT', 'vTtp', 'ttlT', 'hpOk', 'lcSeen', 'scanTick', 'manageTick', 'cboIdle', 'comboStep', 'swHold',
-                  'dashPX', 'dashPZ'}
+                  'dashPX', 'dashPZ', 'dmT'}      # dmT: lane DM's frame clock (when the tree carries the motion)
 
 
 def pscores(s):
@@ -677,6 +681,11 @@ def vanilla():
     ck('/kill: dead 1 by the old path, no sequence (dthP 0, #dthOn 0)', sc(s, 'dead') == 1 and sc(s, 'dthP') == 0 and (s.sc('#dthOn', 'tmp') or 0) == 0 and not ui(s), sc(s, 'dthP'))
     tick(s, 20, log)
     ck('/kill: nothing happens on the death screen (still dead, the run still on)', sc(s, 'dead') == 1 and s.sc('#active', 'room') == 1, '')
+    # a death signal for a player on the vanilla death screen (seen on the real server: a console call of player/die)
+    s.call('rlk:player/die', pctx(s))
+    tick(s, 3, log)
+    ck('/kill: a death signal on the death screen starts nothing (dthP 0, #dthOn 0, no room entity)',
+       sc(s, 'dthP') == 0 and (s.sc('#dthOn', 'tmp') or 0) == 0 and sc(s, 'dead') == 1 and not ui(s), (sc(s, 'dthP'), s.sc('#dthOn', 'tmp')))
     c0 = snap(s)
     n0 = len(log)
     respawn(s)
@@ -927,6 +936,69 @@ def outside():
     return s
 
 
+# ============================================================================================================ pose
+def pose():
+    if not Path(DP, 'data/rlk/function/char/motion/death/on.mcfunction').exists():
+        print('   (the tree carries the contract stubs only: lane DM\'s motion is not here - nothing to check)')
+        return None
+
+    def rig(s):
+        a = av(s)
+        d = [e for e in s.ents if e.alive and e.etype.endswith('item_display') and any(x.startswith(('rlk_pm', 'rlk_pl', 'rlk_pr')) for x in e.tags)]
+        return a, d, [e for e in d if getattr(e, 'vehicle', None) is a]
+
+    for ch, clip in (('arlecchino', True), ('lumine', False)):
+        s = world(ch)
+        tick(s, 5)
+        if clip:
+            s.call('rlk:combat/on_attack', pctx(s))
+            tick(s, 3)
+            ck(f'{ch}: an attack clip is running before the death', sc(s, 'pmActive') == 1, sc(s, 'pmActive'))
+        kill0(s)
+        a, d, r = rig(s)
+        head = s.sc('#dmHead', 'tmp')
+        ck(f'{ch}: T 0 - the pose is on (dmOn 1), the clip runtime is not (pmActive 0), a rig rides the avatar',
+           sc(s, 'dmOn') == 1 and sc(s, 'pmActive') == 0 and len(d) > 0 and len(r) == len(d), (sc(s, 'dmOn'), sc(s, 'pmActive'), len(d), len(r)))
+        ck(f'{ch}: the fade starts #dthFadeBf ticks before lane DM\'s #dmHead ({head})',
+           head is not None and s.sc('#dthF0', 'tmp') == head - s.sc('#dthFadeBf', 'tmp'), (head, s.sc('#dthF0', 'tmp')))
+        length = s.sc('#dmLen', 'tmp')
+        to_T(s, 30)
+        ck(f'{ch}: T 30 - the end frame (dmT = #dmLen {length}), still at the death spot', sc(s, 'dmT') == length and sc(s, 'dthP') == 1, (sc(s, 'dmT'), sc(s, 'dthP')))
+        to_T(s, 60)
+        a, d, r = rig(s)
+        ck(f'{ch}: T 60 - in the room: the pose is still on at the end frame, the whole rig rides the avatar there',
+           sc(s, 'dthP') == 2 and sc(s, 'dmOn') == 1 and sc(s, 'dmT') == length and len(d) > 0 and len(r) == len(d)
+           and near(a.pos, AVR, 0.05) and all(near(e.pos, AVR, 0.05) for e in d), (sc(s, 'dmOn'), sc(s, 'dmT'), len(d), len(r), a.pos))
+        to_T(s, 200)
+        a, d, r = rig(s)
+        ck(f'{ch}: T 200 - held (dmOn 1, the end frame, the rig on the avatar)', sc(s, 'dmOn') == 1 and sc(s, 'dmT') == length and len(r) == len(d) > 0,
+           (sc(s, 'dmOn'), sc(s, 'dmT'), len(d), len(r)))
+        go_back(s)
+        a, d, r = rig(s)
+        ck(f'{ch}: 돌아가기 - pose_off (dmOn 0, no pose rig left on this tick), the avatar is the body again',
+           sc(s, 'dmOn') == 0 and not d and a is not None and 'rlk_body' in a.tags, (sc(s, 'dmOn'), len(d)))
+        alive_state(s, f'{ch} (pose) 돌아가기')
+        tick(s, 30)
+        errs(s, f'pose ({ch})')
+        # alive again from outside while the pose is held, and a real death under it
+        kill0(s)
+        to_T(s, 30)
+        s.call('rlk:fix', pctx(s))
+        tick(s, 2)
+        ck(f'{ch}: rlk:fix while kneeling - the pose is off', sc(s, 'dmOn') == 0 and sc(s, 'dthP') == 0 and sc(s, 'dead') == 0, (sc(s, 'dmOn'), sc(s, 'dthP')))
+        tick(s, 10)
+        kill0(s)
+        to_T(s, 60)
+        vkill(s)
+        tick(s, 2)
+        ck(f'{ch}: a real death in the room - the pose is off, the old path (dead 1, no sequence)',
+           sc(s, 'dmOn') == 0 and sc(s, 'dthP') == 0 and sc(s, 'dead') == 1, (sc(s, 'dmOn'), sc(s, 'dthP'), sc(s, 'dead')))
+        respawn(s)
+        tick(s, 20)
+        errs(s, f'pose ({ch}, outside)')
+    return None
+
+
 # ============================================================================================================ cost
 def cost():
     s = world()
@@ -954,7 +1026,7 @@ def cost():
 def main():
     t0 = time.time()
     secs = [('timeline', timeline), ('room', room), ('boss', boss), ('raiden', raiden), ('dev', dev), ('vanilla', vanilla), ('reload', reload_),
-            ('outside', outside), ('cost', cost)]
+            ('outside', outside), ('pose', pose), ('cost', cost)]
     for name, f in secs:
         if ONLY and name not in ONLY:
             continue

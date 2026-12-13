@@ -926,7 +926,7 @@ def other_lanes():
     ident_hr.py (lane VB: the gauge's dividers; lane VP: the beat and its clock users; the integration's own), read from there;
     round W integration: and the round W groups (lane WP's dodge set, the integration's own); round X: and the round X groups;
     round Y: and the round Y groups (lane YP: the double dodge removed, the out-of-combat sprint); round Z: and the round Z groups
-    (lane ZV: the rig rides the avatar, every file of char/motion/**); round D: and the round D groups (the death sequence)."""
+    (lane ZV: the rig rides the avatar, every file of char/motion/**)."""
     try:
         import ident_hr as IH
     except Exception as e:      # noqa: BLE001
