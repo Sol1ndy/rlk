@@ -667,6 +667,14 @@ scoreboard players set #10 tmp 10
 scoreboard objectives remove vTtl
 
 # ===== 조절 지점 =====
+# rift (build_rift.py)
+scoreboard players set #riftPm room 30
+# 로비 · 튜토리얼 · 설정 · 체험 방(lobby/): 항상 불러와 둠
+forceload add 80 14 134 64
+scoreboard players set #c2 lob 2
+scoreboard players set #c5 lob 5
+scoreboard players set #c20 lob 20
+scoreboard players set #c40 lob 40
 # round D (레인 DS): 사망 연출의 시간표(틱; 체력이 0 이 된 틱 = 0). #dthFade 화면이 어두워지기 시작(레인 DM 의 #dmHead 가 있으면 그보다 #dthFadeBf 틱 앞이
 #   우선) · #dthFadeN 어두워지는 길이 · #dthRoom 검은 화면 아래에서 사망 공간으로 · #dthLift 검은 화면이 걷히기 시작 · #dthLiftN 걷히는 길이 · #dthBtn 버튼이
 #   반응하기 시작 / 「돌아가기」: #dthOut 검어지는 길이 · #dthOutH 다 검은 채로 기다리는 틱(그 뒤 결과) · #dthIn 로비가 밝아지는 길이
@@ -682,14 +690,6 @@ scoreboard players set #dthOutH tmp 2
 scoreboard players set #dthIn tmp 15
 # /reload 가 연출 중에 왔으면 이어 가지 않고 '돌아가기'의 결과로 마무리한다(player/death/tick 이 다음 틱에)
 execute if score #dthOn tmp matches 1 run scoreboard players set #dthOn tmp 2
-# rift (build_rift.py)
-scoreboard players set #riftPm room 30
-# 로비 · 튜토리얼 · 설정 · 체험 방(lobby/): 항상 불러와 둠
-forceload add 80 14 134 64
-scoreboard players set #c2 lob 2
-scoreboard players set #c5 lob 5
-scoreboard players set #c20 lob 20
-scoreboard players set #c40 lob 40
 # 시작 아이템 개수: 지금은 1개 고정(나중에 사파이어로 해금)
 data modify storage rlk:config start_picks set value 1
 # 결정 방어막: 같은 원소 피해를 막는 효율(%)
