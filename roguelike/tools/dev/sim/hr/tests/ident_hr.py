@@ -368,6 +368,10 @@ ALLOW[LANE_DM] = [F + r'char/motion/.+', F + r'player/death/pose_(?:on|off)\.mcf
 ALLOW['12-13c: the death room lining, three texts removed'] = [
     F + r'player/death/(?:room_build|enter|ui_draw)\.mcfunction', F + r'char/select\.mcfunction', F + r'run/fail\.mcfunction',
     F + r'lobby/(?:build|tick)\.mcfunction']
+# 12-13d (the user: an item taken on the cursor and thrown vanished): in creative / developer mode the inventory pass makes no
+# drop, so the thrown stack is turned into the pack's drop instead of being killed (cleanup_grounditems -> items/ground_stray)
+ALLOW['12-13d: a thrown special item is kept as a drop in creative / developer mode'] = [
+    F + r'cleanup_grounditems\.mcfunction', F + r'items/ground_stray(?:_drop)?\.mcfunction']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21
