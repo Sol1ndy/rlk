@@ -260,6 +260,11 @@ scoreboard objectives remove plClip
 scoreboard objectives remove plLen
 scoreboard objectives remove pbGlow
 scoreboard objectives remove pbTint
+scoreboard objectives remove dmOn
+scoreboard objectives remove dmT
+scoreboard objectives remove dmKind
+scoreboard objectives remove dmChar
+schedule clear rlk:char/motion/death/run
 scoreboard objectives remove db
 scoreboard objectives remove dbgDropI
 scoreboard objectives remove dbgPage

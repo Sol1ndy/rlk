@@ -926,13 +926,14 @@ def other_lanes():
     ident_hr.py (lane VB: the gauge's dividers; lane VP: the beat and its clock users; the integration's own), read from there;
     round W integration: and the round W groups (lane WP's dodge set, the integration's own); round X: and the round X groups;
     round Y: and the round Y groups (lane YP: the double dodge removed, the out-of-combat sprint); round Z: and the round Z groups
-    (lane ZV: the rig rides the avatar, every file of char/motion/**)."""
+    (lane ZV: the rig rides the avatar, every file of char/motion/**); round D: and the round D groups (lane DM: the avatar's
+    death motion - char/motion/**, player/death/pose_on / pose_off)."""
     try:
         import ident_hr as IH
     except Exception as e:      # noqa: BLE001
         print(f'   ident: ident_hr.py not readable ({e}): the other lanes\' files are not excused')
         return []
-    return [p for g, p in IH.PATS if g.startswith(('round V', 'round W', 'round X', 'round Y', 'round Z')) and g != IH.LANE_VC]
+    return [p for g, p in IH.PATS if g.startswith(('round V', 'round W', 'round X', 'round Y', 'round Z', 'round D')) and g != IH.LANE_VC]
 
 
 BEAT_WORDS = ('#btK cb', '#btAdj cb', '#btHold cb')      # lane VP's lines / conditions in rlk:tick (the beat's clock and gates)

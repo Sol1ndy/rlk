@@ -1,5 +1,5 @@
 {
- "note": "Round V, lane VP: the avatar's perfect-parry and perfect-dodge motions (review/v/ref_pd.md 4), one body track for all seven characters. Authored like the other clips (-Z forward, right = -X, torso / root negative X leans forward, arm / leg positive X swings forward, right arm positive Z crosses the body). Sparse keys; tools/build_player_beat.mjs samples every tick, solves the weapon so its blade points along `blade` (a direction in the same frame; `blade: \"arm\"` = along the forearm) and feeds the dense clips to build_player_rig.mjs (rig characters: clips pparry / pparry_i / pdodge / pdodge_i) and to the stand-in rig of the mannequin characters (char/motion/lite). Ticks are real game ticks: pparry starts on the contact tick, pdodge on the trigger tick of the perfect dodge (round W: the back handspring at once, 60 degrees a tick, landed on tick 7, ready stance on tick 10). Round W also: the dodge's own clips dash (no direction held: a twist on the spot), dash_l (a direction held: a lunge-step) and dash_b (the back-step of a dodge that avoided an attack); weapon_state \"sheathed\": the weapon stays on the back for a rig character; the mannequin characters crouch instead (player/dodge/crouch). Round Y (the user, 11-30): the double dodge and its aerial cartwheel (dash2, the stand-in rig's lite/f) are removed. `ground` lists tick ranges in which the lower foot is put exactly on the floor (shift Y is solved; the authored value is ignored there).",
+ "note": "Round V, lane VP: the avatar's perfect-parry and perfect-dodge motions (review/v/ref_pd.md 4), one body track for all seven characters. Authored like the other clips (-Z forward, right = -X, torso / root negative X leans forward, arm / leg positive X swings forward, right arm positive Z crosses the body). Sparse keys; tools/build_player_beat.mjs samples every tick, solves the weapon so its blade points along `blade` (a direction in the same frame; `blade: \"arm\"` = along the forearm) and feeds the dense clips to build_player_rig.mjs (rig characters: clips pparry / pparry_i / pdodge / pdodge_i) and to the stand-in rig of the mannequin characters (char/motion/lite). Ticks are real game ticks: pparry starts on the contact tick, pdodge on the trigger tick of the perfect dodge (round W: the back handspring at once, 60 degrees a tick, landed on tick 7, ready stance on tick 10). Round W also: the dodge's own clips dash (no direction held: a twist on the spot), dash_l (a direction held: a lunge-step) and dash_b (the back-step of a dodge that avoided an attack); weapon_state \"sheathed\": the weapon stays on the back for a rig character; the mannequin characters crouch instead (player/dodge/crouch). Round Y (the user, 11-30): the double dodge and its aerial cartwheel (dash2, the stand-in rig's lite/f) are removed. `ground` lists tick ranges in which the lower foot is put exactly on the floor (shift Y is solved; the authored value is ignored there). Round D (lane DM): the clip death - the death motion that char/motion/death/* plays and holds (player/death/pose_on / pose_off), not a beat clip. New there: `contact` lists tick ranges in which the leg boxes stand on the floor and the ankles stay in place (shift Y and Z are solved), `marks` names its ticks (checked against load.mcfunction), a key's `blade` may be {rest:[x,z],lift,max}: the weapon's tip is let down to the floor at that heading (lift = how far above it, max = the steepest angle from the vertical), `roll` turns the weapon about its own line.",
  "clips": {
   "pparry": {
    "length": 16,
@@ -2089,6 +2089,1346 @@
      },
      "blade": "arm",
      "note": "ready"
+    }
+   ]
+  },
+  "death": {
+   "length": 26,
+   "marks": {
+    "knee": 12,
+    "head": 22
+   },
+   "contact": [
+    [
+     0,
+     26
+    ]
+   ],
+   "note2": "the death motion (round D, lane DM; d_brief.md 3): from standing the knees buckle, both knees land on tick marks.knee (the torso sways forward and is caught, the hips sink back), the arms hang, the weapon's tip is let down to the floor ({rest}: solved per weapon), then the head drops in four ticks to marks.head with a small rebound; the last key is the end pose that char/motion/death/* holds. contact: the leg boxes stand on the floor and the ankles stay in place on every tick (shift is solved). The marks are published in load.mcfunction (#dmKnee / #dmHead / #dmLen tmp; the generator checks them).",
+   "keys": [
+    {
+     "tick": 0,
+     "note": "standing: the strength goes",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -1,
+       0,
+       0
+      ],
+      "head": [
+       0,
+       0,
+       0
+      ],
+      "right_arm": [
+       4,
+       0,
+       -6
+      ],
+      "right_elbow": [
+       12,
+       0,
+       0
+      ],
+      "left_arm": [
+       2,
+       0,
+       6
+      ],
+      "left_elbow": [
+       10,
+       0,
+       0
+      ],
+      "right_leg": [
+       0,
+       0,
+       -3
+      ],
+      "right_knee": [
+       0,
+       0,
+       0
+      ],
+      "left_leg": [
+       0,
+       0,
+       3
+      ],
+      "left_knee": [
+       0,
+       0,
+       0
+      ]
+     },
+     "blade": [
+      0,
+      -0.17,
+      -0.98
+     ]
+    },
+    {
+     "tick": 3,
+     "note": "a stagger: the head tips back, the knees unlock, the arms go slack",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       4,
+       0,
+       0
+      ],
+      "head": [
+       10,
+       0,
+       0
+      ],
+      "right_arm": [
+       -2,
+       0,
+       -8
+      ],
+      "right_elbow": [
+       6,
+       0,
+       0
+      ],
+      "left_arm": [
+       -4,
+       0,
+       8
+      ],
+      "left_elbow": [
+       6,
+       0,
+       0
+      ],
+      "right_leg": [
+       28,
+       0,
+       -4
+      ],
+      "right_knee": [
+       -44,
+       0,
+       0
+      ],
+      "left_leg": [
+       24,
+       0,
+       4
+      ],
+      "left_knee": [
+       -40,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.2,
+       -0.98
+      ],
+      "lift": 0.42,
+      "max": 78
+     }
+    },
+    {
+     "tick": 5,
+     "note": "the knees buckle forward",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       2,
+       0,
+       0
+      ],
+      "head": [
+       12,
+       0,
+       0
+      ],
+      "right_arm": [
+       0,
+       0,
+       -8
+      ],
+      "right_elbow": [
+       6,
+       0,
+       0
+      ],
+      "left_arm": [
+       0,
+       0,
+       8
+      ],
+      "left_elbow": [
+       6,
+       0,
+       0
+      ],
+      "right_leg": [
+       36,
+       0,
+       -4
+      ],
+      "right_knee": [
+       -66,
+       0,
+       0
+      ],
+      "left_leg": [
+       32,
+       0,
+       4
+      ],
+      "left_knee": [
+       -62,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.26,
+       -0.96
+      ],
+      "lift": 0.2,
+      "max": 78
+     }
+    },
+    {
+     "tick": 7,
+     "note": "the hips go down, the weapon's tip reaches the floor",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -3,
+       0,
+       0
+      ],
+      "head": [
+       8,
+       0,
+       0
+      ],
+      "right_arm": [
+       6,
+       0,
+       -8
+      ],
+      "right_elbow": [
+       8,
+       0,
+       0
+      ],
+      "left_arm": [
+       5,
+       0,
+       8
+      ],
+      "left_elbow": [
+       8,
+       0,
+       0
+      ],
+      "right_leg": [
+       44,
+       0,
+       -5
+      ],
+      "right_knee": [
+       -89,
+       0,
+       0
+      ],
+      "left_leg": [
+       40,
+       0,
+       5
+      ],
+      "left_knee": [
+       -85,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 8,
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -4,
+       0,
+       0
+      ],
+      "head": [
+       7,
+       0,
+       0
+      ],
+      "right_arm": [
+       7,
+       0,
+       -8
+      ],
+      "right_elbow": [
+       8,
+       0,
+       0
+      ],
+      "left_arm": [
+       7,
+       0,
+       8
+      ],
+      "left_elbow": [
+       8,
+       0,
+       0
+      ],
+      "right_leg": [
+       46,
+       0,
+       -5
+      ],
+      "right_knee": [
+       -96,
+       0,
+       0
+      ],
+      "left_leg": [
+       42,
+       0,
+       5
+      ],
+      "left_knee": [
+       -92,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 9,
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -5,
+       0,
+       0
+      ],
+      "head": [
+       6,
+       0,
+       0
+      ],
+      "right_arm": [
+       8,
+       0,
+       -9
+      ],
+      "right_elbow": [
+       9,
+       0,
+       0
+      ],
+      "left_arm": [
+       8,
+       0,
+       9
+      ],
+      "left_elbow": [
+       9,
+       0,
+       0
+      ],
+      "right_leg": [
+       46,
+       0,
+       -6
+      ],
+      "right_knee": [
+       -102,
+       0,
+       0
+      ],
+      "left_leg": [
+       42,
+       0,
+       6
+      ],
+      "left_knee": [
+       -98,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 10,
+     "note": "falling onto the knees",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -6,
+       0,
+       0
+      ],
+      "head": [
+       4,
+       0,
+       0
+      ],
+      "right_arm": [
+       10,
+       0,
+       -9
+      ],
+      "right_elbow": [
+       10,
+       0,
+       0
+      ],
+      "left_arm": [
+       10,
+       0,
+       9
+      ],
+      "left_elbow": [
+       10,
+       0,
+       0
+      ],
+      "right_leg": [
+       44,
+       0,
+       -6
+      ],
+      "right_knee": [
+       -108,
+       0,
+       0
+      ],
+      "left_leg": [
+       40,
+       0,
+       6
+      ],
+      "left_knee": [
+       -104,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 11,
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -7,
+       0,
+       0
+      ],
+      "head": [
+       2,
+       0,
+       0
+      ],
+      "right_arm": [
+       12,
+       0,
+       -10
+      ],
+      "right_elbow": [
+       12,
+       0,
+       0
+      ],
+      "left_arm": [
+       13,
+       0,
+       10
+      ],
+      "left_elbow": [
+       13,
+       0,
+       0
+      ],
+      "right_leg": [
+       36,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -112,
+       0,
+       0
+      ],
+      "left_leg": [
+       34,
+       0,
+       7
+      ],
+      "left_knee": [
+       -110,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 12,
+     "note": "both knees land (marks.knee)",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -8,
+       0,
+       0
+      ],
+      "head": [
+       0,
+       0,
+       0
+      ],
+      "right_arm": [
+       14,
+       0,
+       -10
+      ],
+      "right_elbow": [
+       14,
+       0,
+       0
+      ],
+      "left_arm": [
+       16,
+       0,
+       10
+      ],
+      "left_elbow": [
+       16,
+       0,
+       0
+      ],
+      "right_leg": [
+       24,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -114,
+       0,
+       0
+      ],
+      "left_leg": [
+       24,
+       0,
+       7
+      ],
+      "left_knee": [
+       -114,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 13,
+     "note": "the jolt: the head nods, the torso goes on forward",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -15,
+       0,
+       0
+      ],
+      "head": [
+       -9,
+       0,
+       0
+      ],
+      "right_arm": [
+       22,
+       0,
+       -9
+      ],
+      "right_elbow": [
+       12,
+       0,
+       0
+      ],
+      "left_arm": [
+       25,
+       0,
+       9
+      ],
+      "left_elbow": [
+       14,
+       0,
+       0
+      ],
+      "right_leg": [
+       21,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -111,
+       0,
+       0
+      ],
+      "left_leg": [
+       21,
+       0,
+       7
+      ],
+      "left_knee": [
+       -111,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 15,
+     "note": "the sway at its furthest: the arms swing ahead",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -26,
+       0,
+       1
+      ],
+      "head": [
+       3,
+       0,
+       0
+      ],
+      "right_arm": [
+       37,
+       0,
+       -8
+      ],
+      "right_elbow": [
+       10,
+       0,
+       0
+      ],
+      "left_arm": [
+       41,
+       0,
+       8
+      ],
+      "left_elbow": [
+       12,
+       0,
+       0
+      ],
+      "right_leg": [
+       18,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -108,
+       0,
+       0
+      ],
+      "left_leg": [
+       18,
+       0,
+       7
+      ],
+      "left_knee": [
+       -108,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 18,
+     "note": "caught: the hips sink back toward the heels, the head is held up for a moment",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -12,
+       0,
+       2
+      ],
+      "head": [
+       -4,
+       0,
+       2
+      ],
+      "right_arm": [
+       10,
+       0,
+       -6
+      ],
+      "right_elbow": [
+       14,
+       0,
+       0
+      ],
+      "left_arm": [
+       15,
+       0,
+       4
+      ],
+      "left_elbow": [
+       22,
+       0,
+       0
+      ],
+      "right_leg": [
+       34,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -124,
+       0,
+       0
+      ],
+      "left_leg": [
+       34,
+       0,
+       7
+      ],
+      "left_knee": [
+       -124,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 19,
+     "note": "the head goes",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -13,
+       0,
+       2
+      ],
+      "head": [
+       -11,
+       0,
+       3
+      ],
+      "right_arm": [
+       12,
+       0,
+       -6
+      ],
+      "right_elbow": [
+       13,
+       0,
+       0
+      ],
+      "left_arm": [
+       16,
+       0,
+       3
+      ],
+      "left_elbow": [
+       22,
+       0,
+       0
+      ],
+      "right_leg": [
+       35,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -125,
+       0,
+       0
+      ],
+      "left_leg": [
+       35,
+       0,
+       7
+      ],
+      "left_knee": [
+       -125,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 20,
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -14,
+       0,
+       2
+      ],
+      "head": [
+       -27,
+       0,
+       4
+      ],
+      "right_arm": [
+       14,
+       0,
+       -5
+      ],
+      "right_elbow": [
+       12,
+       0,
+       0
+      ],
+      "left_arm": [
+       18,
+       0,
+       3
+      ],
+      "left_elbow": [
+       21,
+       0,
+       0
+      ],
+      "right_leg": [
+       36,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -126,
+       0,
+       0
+      ],
+      "left_leg": [
+       36,
+       0,
+       7
+      ],
+      "left_knee": [
+       -126,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 21,
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -15,
+       0,
+       3
+      ],
+      "head": [
+       -46,
+       0,
+       5
+      ],
+      "right_arm": [
+       16,
+       0,
+       -5
+      ],
+      "right_elbow": [
+       11,
+       0,
+       0
+      ],
+      "left_arm": [
+       19,
+       0,
+       2
+      ],
+      "left_elbow": [
+       20,
+       0,
+       0
+      ],
+      "right_leg": [
+       37,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -127,
+       0,
+       0
+      ],
+      "left_leg": [
+       37,
+       0,
+       7
+      ],
+      "left_knee": [
+       -127,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 22,
+     "note": "the head has dropped (marks.head): chin on the chest, a little past it",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -16,
+       0,
+       3
+      ],
+      "head": [
+       -58,
+       0,
+       6
+      ],
+      "right_arm": [
+       18,
+       0,
+       -5
+      ],
+      "right_elbow": [
+       10,
+       0,
+       0
+      ],
+      "left_arm": [
+       20,
+       0,
+       2
+      ],
+      "left_elbow": [
+       20,
+       0,
+       0
+      ],
+      "right_leg": [
+       38,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -128,
+       0,
+       0
+      ],
+      "left_leg": [
+       38,
+       0,
+       7
+      ],
+      "left_knee": [
+       -128,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 24,
+     "note": "a small rebound",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -17,
+       0,
+       3
+      ],
+      "head": [
+       -45,
+       0,
+       6
+      ],
+      "right_arm": [
+       18,
+       0,
+       -5
+      ],
+      "right_elbow": [
+       10,
+       0,
+       0
+      ],
+      "left_arm": [
+       20,
+       0,
+       2
+      ],
+      "left_elbow": [
+       19,
+       0,
+       0
+      ],
+      "right_leg": [
+       38,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -128,
+       0,
+       0
+      ],
+      "left_leg": [
+       38,
+       0,
+       7
+      ],
+      "left_knee": [
+       -128,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
+    },
+    {
+     "tick": 26,
+     "note": "the end pose, held",
+     "pose": {
+      "shift": [
+       0,
+       0,
+       0
+      ],
+      "root": [
+       0,
+       0,
+       0
+      ],
+      "torso": [
+       -16,
+       0,
+       3
+      ],
+      "head": [
+       -50,
+       0,
+       6
+      ],
+      "right_arm": [
+       17,
+       0,
+       -5
+      ],
+      "right_elbow": [
+       10,
+       0,
+       0
+      ],
+      "left_arm": [
+       19,
+       0,
+       2
+      ],
+      "left_elbow": [
+       18,
+       0,
+       0
+      ],
+      "right_leg": [
+       38,
+       0,
+       -7
+      ],
+      "right_knee": [
+       -128,
+       0,
+       0
+      ],
+      "left_leg": [
+       38,
+       0,
+       7
+      ],
+      "left_knee": [
+       -128,
+       0,
+       0
+      ]
+     },
+     "blade": {
+      "rest": [
+       -0.32,
+       -0.95
+      ],
+      "lift": 0.03,
+      "max": 78
+     }
     }
    ]
   }

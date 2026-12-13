@@ -1,4 +1,5 @@
 # @s = player (char/motion/dash): the lunge-step clip toward the dodge direction.
+execute if score @s dmOn matches 1 run return 0
 execute if score #charN tmp matches 5 run function rlk:char/motion/start {char:"arle",clip:"dash_l"}
 execute if score #charN tmp matches 3 run function rlk:char/motion/start {char:"skirk",clip:"dash_l"}
 execute if score #charN tmp matches 6 run function rlk:char/motion/start {char:"navia",clip:"dash_l"}

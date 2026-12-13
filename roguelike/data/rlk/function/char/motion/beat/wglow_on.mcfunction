@@ -1,4 +1,6 @@
 # @s = player. The weapon model itself glows yellow-white (until beat/wglow_off).
+# Round D: not while the death pose is held (a beat's clock may still call this).
+execute if score @s dmOn matches 1 run return 0
 scoreboard players set @s pbGlow 1
 execute if score @s pmWModel matches 1 if score @s pmRigChar = #charN tmp run data merge entity @e[tag=rlk_pm_weapon,limit=1] {shadow_strength:0.99f,brightness:{sky:15,block:15},item:{components:{"minecraft:item_model":"rlk:player_motion/weapons/spear_glow"}}}
 execute if score @s pmWModel matches 2 if score @s pmRigChar = #charN tmp run data merge entity @e[tag=rlk_pm_weapon,limit=1] {shadow_strength:0.99f,brightness:{sky:15,block:15},item:{components:{"minecraft:item_model":"rlk:player_motion/weapons/scythe_glow"}}}

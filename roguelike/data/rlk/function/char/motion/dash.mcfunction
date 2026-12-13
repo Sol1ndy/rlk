@@ -3,6 +3,8 @@
 # low lunge-step (clip dash_l, 10 ticks). Mannequin characters: the mannequin's own crouch pose while the body moves
 # (player/dodge/crouch -> stand). The clip's yaw is locked and its basis turned to the dodge direction (player/dash_dir:
 # dashUX / dashUZ, unit x 100). Round Y: the double dodge (#dgMv 2, char/motion/dash2) is removed.
+# Round D: nothing while the death pose is held (char/motion/death).
+execute if score @s dmOn matches 1 run return 0
 execute if score #dgMv cb matches 3 run return run function rlk:char/motion/dash_l
 execute if score #charN tmp matches 5 run function rlk:char/motion/start {char:"arle",clip:"dash"}
 execute if score #charN tmp matches 3 run function rlk:char/motion/start {char:"skirk",clip:"dash"}

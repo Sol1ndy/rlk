@@ -14,7 +14,7 @@ export const locomotionObjectives=['pmVisible','pmRigChar','pmLocMode','pmWantMo
 const SHEATH_DELAY=100;
 // Ticks of the quick-stow visual (pmShFx): the weapon stays hidden, then re-forms on the back in the last ticks.
 const STOW_FX=8;
-export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,lerp,characters,here,rigPose,transform,handSpark,backSpark,arr,rigFace,RIDE_Y}){
+export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,lerp,characters,here,rigPose,transform,handSpark,backSpark,arr,rigFace,RIDE_Y,DEATH_GUARD}){
  const source=JSON.parse(fs.readFileSync(path.join(here,'player_motion/locomotion.json'),'utf8'));
  const modes=['idle','walk','run','air'];
  for(const char of Object.keys(source.characters))if(!characters[char])throw new Error(`locomotion.json: "${char}" is not in build_player_rig.mjs characters.`);
@@ -48,7 +48,10 @@ export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,ler
   }
  }
  const core=['pmActive','pmTick','pmLen','pmChar','pmSpeed','pmAcc','pmStep'];
- fn('init',[...core.concat(locomotionObjectives).map(o=>`scoreboard objectives add ${o} dummy`),`scoreboard players set #pmShDelay tmp ${SHEATH_DELAY}`,'execute as @a[tag=player] run function rlk:char/motion/stop','kill @e[tag=rlk_pm]','kill @e[tag=rlk_pm_basis]'].join('\n'));
+ fn('init',[...core.concat(locomotionObjectives).map(o=>`scoreboard objectives add ${o} dummy`),`scoreboard players set #pmShDelay tmp ${SHEATH_DELAY}`,'execute as @a[tag=player] run function rlk:char/motion/stop','kill @e[tag=rlk_pm]','kill @e[tag=rlk_pm_basis]',
+  // round D (lane DM): a death pose that was on is held again after a reload (its driver re-schedules itself; this revives it
+  // if the queue lost it) - the rig removed above is rebuilt by it at the end of the next tick
+  'execute if score #on dmOn matches 1 run schedule function rlk:char/motion/death/run 1t'].join('\n'));
  fn('release',[
   '# End the old action while preserving all display transforms for interpolation.',
   'execute if score @s pmActive matches 1 run function rlk:char/motion/control/cancel',
@@ -78,6 +81,8 @@ export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,ler
  ].join('\n'));
  fn('tick',[
   '# Combat active state remains separate from persistent locomotion visibility.',
+  '# Round D (lane DM): while the death pose is held the rig belongs to char/motion/death/* (its own driver, death/run).',
+  DEATH_GUARD,
   `execute ${Object.values(characters).map(info=>info.id).sort((a,b)=>a-b).map(id=>`unless score #charN tmp matches ${id}`).join(' ')} run return run function rlk:char/motion/cleanup`,
   ...['dead matches 1','vMap matches 1','pkMode matches 1..'].map(c=>`execute if score @s ${c} run return run function rlk:char/motion/cleanup`),
   'execute unless entity @e[tag=rlk_body,limit=1] run return run function rlk:char/motion/cleanup',

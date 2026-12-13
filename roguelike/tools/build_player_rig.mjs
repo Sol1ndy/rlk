@@ -11,7 +11,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildLocomotion} from './build_player_locomotion.mjs';
 import {buildCine,cineAtlas} from './build_player_cine.mjs';
-import {beatFragments,buildBeat,beatAtlas,glowShell,hotTextures,GLOW_MODELS} from './build_player_beat.mjs';
+import {beatFragments,buildBeat,beatAtlas,glowShell,hotTextures,GLOW_MODELS,DEATH_GUARD} from './build_player_beat.mjs';
 import {buildScytheGeometry} from './scythe_geometry.mjs';
 import {buildSkirkWeaponGeometry} from './skirk_weapon_geometry.mjs';
 import {buildNaviaWeaponGeometry} from './navia_weapon_geometry.mjs';
@@ -82,6 +82,11 @@ function loadMotion(dir,char){
  }
  return data;
 }
+// Round D (lane DM): the weapon models' elements, needed by the death clip's weapon solve (the weapon is let down to the
+// floor by its own boxes) before weaponModels() writes the models (the same pure geometry builders).
+const spanOf=elements=>[Math.min(...elements.flatMap(el=>[el.from[1],el.to[1]])),Math.max(...elements.flatMap(el=>[el.from[1],el.to[1]]))];
+const weaponGeometry=()=>{const{spear,scythe}=buildScytheGeometry(),{sword,cryo_sword}=buildSkirkWeaponGeometry();return{spear,scythe,sword,cryo_sword,...buildNaviaWeaponGeometry()};};
+const weaponEls=weaponGeometry();
 const motionData={};
 for(const[char,info]of Object.entries(characters)){
  const data=motionData[char]=loadMotion(path.join(here,'player_motion'),char);
@@ -100,7 +105,8 @@ for(const[char,info]of Object.entries(characters)){
  info.hasSheathe=!!data.clips?.sheathe;
  // Round V (lane VP): the perfect-parry / perfect-dodge clips (pparry, pdodge and their _i variants for the second loco
  // weapon), generated from player_motion/beat/clips.json by build_player_beat.mjs and compiled like authored clips.
- for(const[name,clip]of Object.entries(beatFragments(here,char,info))){
+ // Round D (lane DM): and the death motion, death / death_i.
+ for(const[name,clip]of Object.entries(beatFragments(here,char,info,weaponEls))){
   if(data.clips[name])throw new Error(`Duplicate clip "${name}" for ${char}: the beat clips are generated (build_player_beat.mjs).`);
   data.clips[name]=clip;
  }
@@ -219,7 +225,7 @@ function weaponModels(){
  for(const[name,elements]of Object.entries({spear,scythe,sword,cryo_sword:cryo,...buildNaviaWeaponGeometry()})){
   for(const el of elements)for(const v of[...el.from,...el.to])if(v<-16||v>32)throw new Error(name+': element outside -16..32');
   modelIds[name]??=Object.keys(modelIds).length+1;
-  weaponSpan[name]=[Math.min(...elements.flatMap(el=>[el.from[1],el.to[1]])),Math.max(...elements.flatMap(el=>[el.from[1],el.to[1]]))];
+  weaponSpan[name]=spanOf(elements);
   const used=[...new Set(elements.flatMap(el=>Object.values(el.faces).map(f=>f.texture.slice(1))))];
   const textures=Object.fromEntries(used.map(n=>[n,spriteId(n)]));textures.particle=textures[used[0]];
   json(path.join(assets,'models/item/player_motion/weapons',name+'.json'),{ambientocclusion:false,textures,elements});
@@ -421,7 +427,8 @@ function compileClip(char,name,clip){
 }
 function runtime(){
  fn('init',['# Called by load. Objective additions are idempotent in Minecraft.',...['pmActive','pmTick','pmLen','pmChar','pmSpeed','pmAcc','pmStep'].map(o=>`scoreboard objectives add ${o} dummy`),'execute as @a[tag=player] run function rlk:char/motion/stop','kill @e[tag=rlk_pm]','kill @e[tag=rlk_pm_basis]'].join('\n'));
- fn('start','$function rlk:char/motion/clips/$(char)/$(clip)/start');
+ // Round D (lane DM): no clip starts while the death pose is held (char/motion/death/*; its own clip is started directly).
+ fn('start',DEATH_GUARD+'\n$function rlk:char/motion/clips/$(char)/$(clip)/start');
  fn('hide_avatar','effect give @e[tag=rlk_av,limit=1] minecraft:invisibility infinite 0 true\nitem replace entity @e[tag=rlk_av,limit=1] weapon.mainhand with minecraft:air\nitem replace entity @e[tag=rlk_av,limit=1] weapon.offhand with minecraft:air');
  fn('stop',[
   '# @s player. Do not alter avatar health, collision, AI, camera or position.',
@@ -479,7 +486,7 @@ const atlas=fs.existsSync(atlasPath)?JSON.parse(fs.readFileSync(atlasPath,'utf8'
 cineAtlas(atlas);
 for(const block of blocks){const sprite='rlk:player_motion/'+block;atlas.sources=atlas.sources.filter(s=>s.sprite!==sprite);atlas.sources.push({type:'minecraft:single',resource:'minecraft:block/'+block,sprite});}
 for(const info of Object.values(characters))if(!atlas.sources.some(s=>s.type==='minecraft:single'&&s.resource==='rlk:skin/'+info.skin&&!s.sprite))atlas.sources.push({type:'minecraft:single',resource:'rlk:skin/'+info.skin});
-buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,lerp,characters,here,rigPose,transform,handSpark,backSpark,arr,rigFace,RIDE_Y});
+buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,lerp,characters,here,rigPose,transform,handSpark,backSpark,arr,rigFace,RIDE_Y,DEATH_GUARD});
 // Swing slow (player/swing/tick): a rig character's normal-attack window (atkCD from combat/request) slows walking and
 // blocks jumping only while the normal clip that opened it is the active clip.
 fn('combat/swing_clip',['# Generated by build_player_rig.mjs (@s player, from player/swing/tick): returns 0 when the character is a rig',
@@ -522,5 +529,5 @@ json(atlasPath,atlas);json(path.join(here,'player_motion/compiled_clips.json'),m
 // The cutscene actor (hr_design.md §5.3): char/cine/**, its part models and tools/player_motion/cine/{<clip>,manifest}.json.
 buildCine({dpRoot,rpRoot,here,transform,bodyModels});
 // Round V (lane VP): char/motion/beat/**, the stand-in rig of the mannequin characters (char/motion/lite/**), the glow models.
-const beatReport=buildBeat({fn,json,assets,rpRoot,here,transform,nbt,nbtFeet,characters,modelIds,glowing,weaponSpan,arg,rigFace,RIDE_Y,RIDER});
+const beatReport=buildBeat({fn,json,assets,rpRoot,dpRoot,here,transform,nbt,nbtFeet,characters,modelIds,glowing,weaponSpan,weaponEls,arg,rigFace,RIDE_Y,RIDER});
 console.log(`Built articulated combat avatars and ${manifest.length} clips (beat: ${beatReport.length} frames floor-checked).`);

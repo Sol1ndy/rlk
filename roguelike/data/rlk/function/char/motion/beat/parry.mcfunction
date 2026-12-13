@@ -2,6 +2,8 @@
 # (clip pparry; ref_pd.md 4) and the weapon's yellow-white glow. Rig characters play their clip, mannequin characters the stand-in rig.
 # A rig character that has already started another action since the F (an attack clip, a skill) keeps it: only the guard clip
 # or no clip gives way to the lunge. The weapon glows either way.
+# Round D: not while the death pose is held (char/motion/death).
+execute if score @s dmOn matches 1 run return 0
 execute if score @s pmActive matches 1 unless data storage rlk:player_motion active{clip:"guard"} unless data storage rlk:player_motion active{clip:"pparry"} unless data storage rlk:player_motion active{clip:"pparry_i"} unless data storage rlk:player_motion active{clip:"pdodge"} unless data storage rlk:player_motion active{clip:"pdodge_i"} unless data storage rlk:player_motion active{clip:"dash"} unless data storage rlk:player_motion active{clip:"dash_l"} unless data storage rlk:player_motion active{clip:"dash_b"} run return run function rlk:char/motion/beat/wglow_on
 execute if score #charN tmp matches 5 unless score @s arM matches 1.. run function rlk:char/motion/start {char:"arle",clip:"pparry"}
 execute if score #charN tmp matches 5 if score @s arM matches 1.. run function rlk:char/motion/start {char:"arle",clip:"pparry_i"}
