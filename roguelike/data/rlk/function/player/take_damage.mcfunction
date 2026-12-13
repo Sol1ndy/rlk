@@ -1,5 +1,7 @@
 # 피격 (@s = 플레이어, at @s anchored eyes). 입력: #dmgIn = 원피해, 피해 문맥 #hcK · #hcC · #hcNP · #hcND · 태그 rlk_hc_atk(player/def/judge)
 # 실제 피해 = 원피해 × K / (K + 방어력), K = #defK + #defKLv × (때린 몹 레벨 - 1)
+# round D (레인 DS): 사망 연출 중에는 맞지 않는다(판정 · 피해 · 원소 부착 없음; 피해 문맥만 지움)
+execute if score @s dthP matches 1.. run return run function rlk:player/death/hit_void
 scoreboard players set #dodged tmp 0
 # 무적 · 닷지 · 패링 판정(전투 개편 C). #dodged 1 = 피해 없음, #parT 1~2 = 패링으로 줄인 피해
 function rlk:player/def/judge

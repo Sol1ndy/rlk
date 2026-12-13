@@ -940,6 +940,8 @@ BEAT_WORDS = ('#btK cb', '#btAdj cb', '#btHold cb')      # lane VP's lines / con
 # round Z lane ZE's lines in rlk:tick (ze_progress.md 5): the mob box on mob/setup / mob/tick / mob/outside and the body's last
 # position through one marker (player/dash_prev); ZE_GONE = the old forms of the lines they replace
 ZE_WORDS = ('x=-192,dx=1280,y=120,dy=400,z=-192,dz=384', 'run function rlk:player/dash_prev')
+# round D lane DS's line in rlk:tick: the death sequence's tick (one guarded line while nobody is dying)
+DS_WORDS = ('run function rlk:player/death/tick',)
 ZE_GONE = ('] at @s run function rlk:mob/tick', 'store result score @s dashPX run data get entity', 'store result score @s dashPZ run data get entity')
 
 
@@ -958,7 +960,7 @@ def ident():
     oth = other_lanes()
     extra = [n for n in other if n not in VC_FILES and not any(p.fullmatch(n[len('roguelike/'):]) for p in oth)]
     ck(f'D1 against {base[:9]}: outside F:boss/scarlet, F:mboss/cam and F:char/cine only lane VC\'s listed files change '
-       f'(and the files of the other round V / W / X / Y / Z lanes: ident_hr.py\'s round V ... Z groups)', not extra, str(extra))
+       f'(and the files of the other round V / W / X / Y / Z / D lanes: ident_hr.py\'s round V ... Z and D groups)', not extra, str(extra))
     for n in other:
         if not n.endswith('.mcfunction') or n not in VC_FILES:
             continue
@@ -966,9 +968,10 @@ def ident():
         add = [l[1:] for l in d if l[:1] == '+' and not l.startswith('+++') and l[1:].strip() and not l[1:].startswith('#')]
         rem = [l[1:] for l in d if l[:1] == '-' and not l.startswith('---') and l[1:].strip() and not l[1:].startswith('#')]
         ck(f'D2 {n.rsplit("/", 2)[-2]}/{n.rsplit("/", 1)[-1]}: every added command is a lock line (rlk_mb_camh / #mbCamSap / the blank skin) '
-           'or a line of lane VP\'s beat clock (#btK / #btAdj / #btHold cb) or of round Z lane ZE (the mob box, player/dash_prev); '
+           'or a line of lane VP\'s beat clock (#btK / #btAdj / #btHold cb) or of round Z lane ZE (the mob box, player/dash_prev) '
+           'or round D lane DS\'s death tick; '
            'a removed command comes back inside an added one (or is an old form lane ZE replaced)',
-           all(any(w in l for w in ('rlk_mb_camh', 'mbCamSap', 'rlk:skin/blank') + BEAT_WORDS + ZE_WORDS) for l in add)
+           all(any(w in l for w in ('rlk_mb_camh', 'mbCamSap', 'rlk:skin/blank') + BEAT_WORDS + ZE_WORDS + DS_WORDS) for l in add)
            and all(any(r[:36] in a_ or r[-60:] in a_ for a_ in add) or any(w in r for w in ZE_GONE) for r in rem), f'{add} {rem}')
 
 

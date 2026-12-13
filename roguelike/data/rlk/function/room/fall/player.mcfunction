@@ -1,4 +1,6 @@
 # 플레이어가 낙사 구간에 떨어짐 (@s = 플레이어): 최대 체력의 #fallPct% 피해(체력 1 아래로는 내려가지 않음) → 떨어지기 전 자리로
+# round D (레인 DS): 사망 연출 중에 쓰러진 몸이 떨어짐 — 피해 없이 안전한 자리로만(player/death/fall)
+execute if score @s dthP matches 1.. run return run function rlk:player/death/fall
 scoreboard players operation #t1 tmp = @s maxHealth
 scoreboard players operation #t1 tmp *= #fallPct tmp
 scoreboard players operation #t1 tmp /= #100 tmp

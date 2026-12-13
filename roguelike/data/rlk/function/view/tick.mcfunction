@@ -24,6 +24,8 @@ execute if score @s vMap matches 1 run return run function rlk:view/map_tick
 scoreboard players set #eff view 0
 execute unless score @s devMode matches 1 run scoreboard players set #eff view 1
 execute if score #eff view matches 0 run return run function rlk:view/fps_tick
+# round D (레인 DS): 사망 연출 중(dthP 1~)의 시점은 player/death/view — 쓰러지는 동안은 받침에 그대로, 사망 공간에서는 받침 없이 조준점만
+execute if score @s dthP matches 1.. run return run function rlk:player/death/view
 # 죽어 있는 동안 / 아이템 선택 공간에 있는 동안은 쉰다(아바타는 그 자리에 남음)
 execute if score @s dead matches 1 run return run function rlk:view/hold
 execute if score @s pkMode matches 1.. run return run function rlk:view/hold

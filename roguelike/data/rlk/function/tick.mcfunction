@@ -39,6 +39,8 @@ execute unless score #mbLowG mb matches 1 if entity @e[tag=rlk_lowg,limit=1] run
 execute as @a[tag=player] run function rlk:view/tick
 execute unless entity @a[tag=player,limit=1] if entity @e[tag=rlk_view,limit=1] run kill @e[tag=rlk_view]
 execute as @a[tag=player] run function rlk:player/tick
+# round D (레인 DS): 사망 연출(player/death/*) — 누군가 연출 중일 때만(#dthOn tmp 1~: player/death/start 가 켜고 cleanup 이 끈다)
+execute if score #dthOn tmp matches 1.. as @a[tag=player] at @s run function rlk:player/death/tick
 function rlk:combat/text_tick
 # 화면 위 미니맵(리소스팩 글꼴, 보이지 않는 흰색 보스바 이름)
 function rlk:minimap/tick

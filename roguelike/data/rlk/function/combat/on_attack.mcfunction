@@ -1,5 +1,7 @@
 # 플레이어 좌클릭(공격) (@s = 공격한 플레이어). atkStrike/몹 실드 클릭 또는 발전과제(몹 직타)에서 호출
 advancement revoke @s only rlk:attack
+# round D (레인 DS): 사망 연출 중의 좌클릭은 사망 공간의 버튼만 누른다(player/death/click; 쓰러지는 중에는 아무 일도 하지 않음)
+execute if score @s dthP matches 1.. run return run function rlk:player/death/click
 execute if score @s rdCam matches 1 run return 0
 execute if score @s pmMoveLock matches 1 run return 0
 execute if score @s vMap matches 1 run return run function rlk:view/map_left
