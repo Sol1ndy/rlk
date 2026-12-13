@@ -12,7 +12,7 @@ Sections (each on its own world):
   locked     after T 0 nothing changes the player: hits (player/take_damage), reaction damage, heals, knockback, a second
              death signal, clicks, right clicks, Shift+F; a pushed body is put back; gold and heal orbs stay where they are
   room       a death in a room fight with mobs alive: the run state at T 60 and T 150 equals T -1 (#active, #combat, zones,
-             doors, mobs and their health); 돌아가기 -> run/fail without the big title, the chat line, the lobby
+             doors, mobs and their health); 돌아가기 -> run/fail without the big title and without a chat line (12-13c), the lobby
   boss       a death in a boss test (파수꾼): the fight pauses and stays (body, health, #mbLive) until 돌아가기 ->
              mboss/test/defeat; the same fight as a run's boss fight -> run/fail
   raiden     돌아가기 with a 나루카미 test flagged -> boss/raiden/test/defeat (precedence over the other two)
@@ -231,7 +231,7 @@ def timeline():
     ck('T 52: full black re-sent in the same tick', fades.get(52) is None and [t for t in log[52][2] if t.startswith('title @s times')] == ['title @s times 0 26 0']
        and any(FADE in t for t in log[52][2]), log[52][2])
     ck('T 52: the room is built (black box, pillar, barriers, light at the avatar)',
-       s.block_at((120, 194, 3)) == 'minecraft:black_concrete' and s.block_at((113, 195, 5)) == 'minecraft:black_concrete'
+       s.block_at((120, 194, 3)) == 'minecraft:barrier' and s.block_at((113, 195, 5)) == 'minecraft:black_concrete'
        and s.block_at((127, 195, 5)) == 'minecraft:black_concrete' and s.block_at((120, 195, 4)) == 'minecraft:barrier'
        and s.block_at((120, 197, 7)).startswith('minecraft:light') and s.block_at((120, 195, 7)) == 'minecraft:air',
        [s.block_at(q) for q in ((120, 194, 3), (113, 195, 5), (120, 195, 4), (120, 197, 7))])
@@ -240,6 +240,13 @@ def timeline():
        and '사망했습니다!' in str(t[('rlk_dth', 'rlk_dth_ttl')].nbt.get('text')) and '각성' in str(t[('rlk_dth', 'rlk_dth_b1', 'rlk_dth_btn')].nbt.get('text'))
        and '돌아가기' in str(t[('rlk_dth', 'rlk_dth_b2', 'rlk_dth_btn')].nbt.get('text'))
        and t[('rlk_dth', 'rlk_dth_b1', 'rlk_dth_btn')].pos[0] > 120.5 > t[('rlk_dth', 'rlk_dth_b2', 'rlk_dth_btn')].pos[0], list(t))
+    bg = ui(s, 'rlk_dth_bg')
+    sc_ = (bg[0].nbt.get('transformation') or {}).get('scale') if bg else None
+    ck('T 52: the black lining (12-13c: night vision shows the texture of the concrete): one item_display with the model rlk:fade/room in '
+       'the middle of the room, scaled to its inside; its south face (z 9.96) is behind the texts (z 9.92) and in front of the wall (z 10)',
+       len(bg) == 1 and bg[0].etype == 'item_display' and 'rlk:fade/room' in str(bg[0].nbt.get('item')) and near(bg[0].pos, (120.5, 195.5, 5.5))
+       and sc_ is not None and [round(float(x), 2) for x in sc_] == [12.98, 12.98, 8.98]
+       and 9.92 < 5.5 + 8.98 / 2 - 0.03 < 10.0 and all(e.pos[2] <= 9.92 for e in t.values()), (len(bg), sc_))
     lay = layout(s)
     ck('layout: the three elements are on screen and do not overlap (title / avatar / buttons, vertical angles)', lay['ok'], lay)
     to_T(s, 57, log)
@@ -514,8 +521,8 @@ def room():
     ck('room 돌아가기: player/on_respawn -> run/fail (run/end, player/reset_one, lobby/go), no test defeat',
        all(called(s, f, c0) for f in ('rlk:player/on_respawn', 'rlk:run/fail', 'rlk:run/end', 'rlk:player/reset_one', 'rlk:lobby/go'))
        and not called(s, 'rlk:mboss/test/defeat', c0) and not called(s, 'rlk:boss/raiden/test/defeat', c0), '')
-    ck('room 돌아가기: no big 런 실패 title on this path, the chat line stays', not any('런 실패' in o for o in outs) and not any('처음부터 다시 시작합니다' in o for o in outs)
-       and sum(o.startswith('tellraw') and '쓰러졌습니다' in o for o in outs) == 1, [o[:80] for o in outs if 'title' in o and 'actionbar' not in o][-6:])
+    ck('room 돌아가기: no big 런 실패 title on this path, and no chat line (the user 12-13c: the retry-by-command line is gone)', not any('런 실패' in o for o in outs) and not any('처음부터 다시 시작합니다' in o for o in outs)
+       and sum(o.startswith('tellraw') and '쓰러졌습니다' in o for o in outs) == 0, [o[:80] for o in outs if 'title' in o and 'actionbar' not in o][-6:])
     ck('room 돌아가기: the run is over (#active 0, no mobs, #combat 0)', s.sc('#active', 'room') == 0 and not mobs(s) and (s.sc('#combat', 'room') or 0) == 0, (s.sc('#active', 'room'), len(mobs(s))))
     alive_state(s, 'room 돌아가기')
     tick(s, 30)

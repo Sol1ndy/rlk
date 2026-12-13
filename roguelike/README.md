@@ -196,7 +196,8 @@
   #   build_mboss_azhdaha_rig.mjs + build_mboss_az_fx.py, build_mboss_{guardian,butterfly,fieldgen}_rig.mjs + build_mboss_{bf,fg}_fx.py,
   #   build_rift.py, build_bossbar.py, build_minimap.py, build_navia_fx_cards.py, build_balance.py(균형치 글꼴 rlk:bal; 데이터팩 몫은 regen_all 이 돌림),
   #   build_combat_fx.py(패링 · 닷지 · 경고 섬광 글꼴 rlk:cb: RP font/cb.json + textures/font/cb/*.png, 데이터팩 player/def/fx/g/**)
-  #   build_fade.py(12-13b 사망 연출의 검은 화면 글꼴 rlk:fade: RP font/fade.json + textures/font/fade/black.png 둘뿐; 데이터팩에는 쓰지 않음)
+  #   build_fade.py(12-13b 사망 연출의 검은 화면 글꼴 rlk:fade: RP font/fade.json + textures/font/fade/black.png; 12-13c 사망 공간의 검은 안감
+  #     rlk:fade/room: RP items/fade/room.json + models/item/fade/room.json + textures/item/fade/black.png; 데이터팩에는 쓰지 않음)
   python3 tools/build_raiden_all.py --resourcepack $RP        # 나루카미 전부(데이터팩 + RP, 끝에 check_raiden_pack.py)
   node tools/build_player_rig.mjs --datapack . --resourcepack $RP && python3 tools/build_player_audio.py   # 아바타 + 홍련 컷신 배우(build_player_cine.mjs) + 박자의 동작 · 무기 빛(build_player_beat.mjs)
   python3 tools/build_blank_tex.py --resourcepack $RP         # 투명 텍스처 셋(허스크 2 + rlk:skin/blank): 관전 시점의 「유령」 제거(홍련 절 FN-cam)
@@ -1119,8 +1120,8 @@ RLK_DEV=$DEV bash /home/user/rlk/roguelike/tools/dev/loadcheck.sh /home/user/rlk
 4. 던전(방 시스템): `/function rlk:room/setup` (월드당 한 번) → 안내대로 빈 지도를 우클릭 → `/function rlk:run/start`  (자세한 내용은 10번)
 
 ## 로비 (`lobby/`, build/p162)
-게임 이름(임시): **만들고 싶은 거 다 만든 로그라이크** · Made by Solindy · v0.0.1
-- 로비 = 석영 방(80 192 14 ~ 106 202 36, 안쪽 25 × 21 × 9칸 — 예전 92~103 × 22~32 방을 덮어 넓힘). 북쪽 벽에 제목 · Made by Solindy · v0.0.1. 시작 자리 93.5 193 32.5(북쪽을 봄)
+게임 이름(임시): **만들고 싶은 거 다 만든 로그라이크** · Made by Solindy · v0.0.1 (12-13c: 로비 벽의 제목 글은 사용자 요청으로 없앴다 — 아래 두 줄만 남음; 로비 판 번호 13)
+- 로비 = 석영 방(80 192 14 ~ 106 202 36, 안쪽 25 × 21 × 9칸 — 예전 92~103 × 22~32 방을 덮어 넓힘). 북쪽 벽에 Made by Solindy · v0.0.1(제목은 12-13c 에 삭제). 시작 자리 93.5 193 32.5(북쪽을 봄)
 - 체험 방의 더미 4개는 누군가 체험 방에 있을 때만 있습니다: 들어갈 때 세우고(`lobby/try/enter`, 4개가 아니면 1초마다 다시 세움), 체험 방을 떠나거나 런을 시작·접속을 끊으면 없앱니다(`lobby/leave`, `lobby/tick`). 튜토리얼 더미(`rlk_tutE`)는 따로입니다.
 - 로비 · 튜토리얼 · 설정 · 체험 방의 버튼은 모두 벽에 붙은 패널(`lobby/obj/make_w`: 1.6 × 2칸 받침판 + 금 테 + 아이템(gui) + 이름, 조준하면 받침판이 하늘색): 로비 북쪽 = 게임 시작, 서쪽 = 튜토리얼 · 시작 전 설정, 동쪽 = 캐릭터 · 아이템 체험 · 캐릭터 선택
 - 방 높이: 튜토리얼 y 192~208(안내판이 큼), 체험 · 설정 y 192~203
@@ -1994,7 +1995,8 @@ id 를 외워야 하는 시험 · 지급 명령은 그 인자 자리에 `"help"`
   T 20–50 화면이 어두워짐(`#dthFade` 20 · `#dthFadeN` 30; 동작 상수가 있으면 고개가 떨어지는 틱 `#dmHead` − `#dthFadeBf` 2 에 시작) → T 52 암전 아래에서
   사망 공간으로(`#dthRoom`) → T 58–70 암전이 걷힘(`#dthLift` 58 · `#dthLiftN` 12) → T 72 조준점 → T 80 부터 버튼(`#dthBtn`). 돌아가기: 10틱 암전(`#dthOut` ·
   `#dthOutH` 2) → 12틱 뒤 `player/on_respawn` → `player/hook_respawn`(나루카미 테스트 → 보스 테스트 → 런 `run/fail` → 로비 `lobby/go`) → 로비가 15틱에 밝아짐(`#dthIn`).
-  이 길에서는 `run/fail` 의 큰 제목 「런 실패」를 띄우지 않는다(채팅 줄은 그대로; 제목 칸은 페이드의 것). 검은 공간에 있는 동안 런(방 · 몹)은 건드리지 않는다.
+  이 길에서는 `run/fail` 의 큰 제목 「런 실패」를 띄우지 않는다(제목 칸은 페이드의 것; 채팅 줄 「쓰러졌습니다. /function rlk:run/start 로 다시 도전하세요.」는
+  12-13c 에 사용자 요청으로 어느 길에서든 없앴다). 검은 공간에 있는 동안 런(방 · 몹)은 건드리지 않는다.
 - **페이드** = 제목(title) 한 글자: 글꼴 `rlk:fade` U+E110(8 × 8 검은 칸, height 2048 · ascent 1021; `tools/build_fade.py --resourcepack $RP` 가 RP 에
   `font/fade.json` · `textures/font/fade/black.png` 를 씀). 클라이언트가 `title times` 의 페이드 인 · 아웃 동안 알파를 0↔255 로 섞는다(26.3 클라이언트
   바이트코드 `Hud.extractTitle` 로 확인; 보이는 제목에 `times` 만 다시 보내면 그 시간표가 처음부터 다시 돈다). 제목은 조준점 · 핫바 · 보스바 · 사이드바 ·
@@ -2004,6 +2006,13 @@ id 를 외워야 하는 시험 · 지급 명령은 그 인자 자리에 `"help"`
   따라가거나 겨누지 않게; 거기서 몸을 찾으려면 `rlk_av`), 벽면 z 9.92 에 「사망했습니다!」(y 198.8, 크기 2.6, `#E0483C`) · 「각성」(x 121.8, 화면 왼쪽) ·
   「돌아가기」(x 119.2, 화면 오른쪽; y 194.21, 크기 1.6, 겨누면 1.85). 엔티티 태그 `rlk_dth`. 선택 공간처럼 조준점으로 겨누고 좌클릭(`player/death/ray` ·
   `hover` · `click`; 개발자 모드는 interaction 하나가 클릭을 받음).
+- **검은 안감(12-13c)**: 팩이 플레이어에게 늘 걸어 두는 야간 투시(`player/tick`)는 모든 밝기를 끝까지 올려 검은 콘크리트의 질감이 보인다(사용자: 「night vision때문에
+  검은 화면이라는 느낌이 안나고 콘크리트의 텍스쳐가 보여」). 그래서 방 안쪽 여섯 면을 RGB 0 텍스처의 얇은 판으로 덮는다: 아이템 디스플레이 하나(`rlk_dth_bg`,
+  120.5 195.5 5.5, 크기 12.98 × 12.98 × 8.98 — `build_fade.py` 의 `ROOM_SIZE` 와 같아야 함; 모델 `rlk:fade/room`, `player/death/ui_draw` 가 글 · 버튼과 함께 만듦).
+  남쪽 판의 앞면은 z 9.96(글 · 버튼 면 9.92 의 뒤, 벽 10 의 앞). 반투명 픽셀이 없는 아이템 모델은 불투명 단계에서 그려져(26.3 클라이언트
+  `BakedQuad$MaterialInfo.of` → `Sheets.cutoutItemSheet`; `FeatureRenderDispatcher.renderAllFeatures` 의 solid → translucent 순서) 글 · 버튼의 반투명 바탕보다 먼저다.
+  발밑 기둥(120 189–194 3)은 방벽으로 바꿨고, `enter` 는 그 칸이 방벽이 아니면 방을 다시 짓는다(12-13b 가 지은 방 포함). 게임 화면에서는 아직 보지 못했다.
+  **옛 리소스팩이면 모델이 없어 방 전체가 「모델 없음」 무늬로 보인다.** 아이템 선택 공간(`lvup/`)은 같은 콘크리트 방 그대로다(요청 없음).
 - **각성** = `player/death/awaken`: 지금은 거절음 + 「아직 준비 중입니다」뿐. 사파이어 부활은 이 함수만 고치면 된다 — 값을 치르고 `curHealth` 를 정하고
   `dead 0`, 그리고 `player/death/leave`(플레이어와 아바타를 죽은 자리로 되돌리고 시점을 돌려줌; 파일 주석에 같은 말).
 - **사망 동작**(갈래 DM): 몸 트랙 하나(`tools/player_motion/beat/clips.json` 의 `death`, 26틱)를 박자 파이프라인이 일곱 캐릭터 모두에 만든다 — 아를레키노 ·

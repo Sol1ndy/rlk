@@ -139,7 +139,7 @@ setblock 95 203 41 minecraft:sea_lantern
 setblock 95 203 47 minecraft:sea_lantern
 setblock 101 203 41 minecraft:sea_lantern
 setblock 101 203 47 minecraft:sea_lantern
-summon minecraft:text_display 93.5 199.55 15.03 {Tags:["rlk_lobby"],Rotation:[0f,0f],billboard:"fixed",alignment:"center",brightness:{sky:15,block:15},shadow:true,background:0,line_width:600,text:{"text": "만들고 싶은 거 다 만든 로그라이크", "color": "#FFD24A", "bold": true},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[3.2f,3.2f,3.2f]}}
+# (12-13c, 사용자: 「로비의 게임 제목 없애줘」 — 북쪽 벽의 제목 글을 뺐다; 아래 두 줄 Made by · 버전은 그대로. 지은 판 번호 12 → 13: 저장된 월드도 다시 지음)
 summon minecraft:text_display 93.5 198.75 15.03 {Tags:["rlk_lobby"],Rotation:[0f,0f],billboard:"fixed",alignment:"center",brightness:{sky:15,block:15},shadow:true,background:0,line_width:400,text:{"text": "Made by Solindy", "color": "#E8E8E8", "italic": true},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.5f,1.5f,1.5f]}}
 summon minecraft:text_display 93.5 198.2 15.03 {Tags:["rlk_lobby"],Rotation:[0f,0f],billboard:"fixed",alignment:"center",brightness:{sky:15,block:15},shadow:true,background:0,line_width:400,text:{"text": "v0.0.1", "color": "#9A9A9A"},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.1f,1.1f,1.1f]}}
 execute positioned 93.5 195.7 15.0 run function rlk:lobby/obj/make_w {item:"minecraft:nether_star",name:"게임 시작",desc:"던전으로 출발",color:"#FFD24A",k:1,yaw:0}
@@ -171,7 +171,7 @@ execute positioned 134.0 196.0 56.0 run function rlk:lobby/obj/make_w {item:"min
 execute positioned 122.5 196.0 45.0 run function rlk:lobby/obj/make_w {item:"minecraft:oak_door",name:"로비로",desc:"",color:"#FFD24A",k:9,yaw:0}
 # 체험 방 더미는 플레이어가 체험 방에 들어갈 때만 만든다(try/enter · try/tick). 지을 때는 남은 것만 치운다
 kill @e[tag=rlk_dummy,tag=!rlk_tutE]
-data modify storage rlk:lobby built set value 12
+data modify storage rlk:lobby built set value 13
 function rlk:lobby/set/labels
 function rlk:lobby/try/labels
 function rlk:lobby/try/board

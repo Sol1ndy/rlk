@@ -362,6 +362,12 @@ ALLOW['12-13: the swing slow is weaker (x 0.75) and lasts the first 6 ticks of a
 # (load, uninstall).
 LANE_DM = 'round D motion (12-13): the avatar\'s death motion - kneel, the head drops, the end pose held'
 ALLOW[LANE_DM] = [F + r'char/motion/.+', F + r'player/death/pose_(?:on|off)\.mcfunction', F + r'(?:load|uninstall)\.mcfunction']
+# 12-13c (the user): the death room's black lining (night vision showed the concrete: player/death/room_build, enter, ui_draw),
+# three texts gone - the chat line of char/select, the retry-by-command line of run/fail, the lobby's game title (lobby/build,
+# built 13 in lobby/tick)
+ALLOW['12-13c: the death room lining, three texts removed'] = [
+    F + r'player/death/(?:room_build|enter|ui_draw)\.mcfunction', F + r'char/select\.mcfunction', F + r'run/fail\.mcfunction',
+    F + r'lobby/(?:build|tick)\.mcfunction']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21

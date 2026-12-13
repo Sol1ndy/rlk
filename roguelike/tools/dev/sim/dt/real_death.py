@@ -68,7 +68,7 @@ def script():
     L += ['wait 36']
     L += sec('room', Q_STATE, Q_AV, ['data get entity Bot Rotation', 'data get entity @e[tag=rlk_dth_ttl,limit=1] text', 'data get entity @e[tag=rlk_dth_b1,limit=1] text',
                                      'data get entity @e[tag=rlk_dth_b2,limit=1] text', 'execute if entity @e[tag=rlk_dth_k1]', 'execute if entity @e[tag=rlk_dth_k2]',
-                                     'execute if block 113 188 0 minecraft:black_concrete', 'execute if block 120 194 3 minecraft:black_concrete',
+                                     'execute if block 113 188 0 minecraft:black_concrete', 'execute if block 120 194 3 minecraft:barrier',
                                      'execute if block 120 197 7 minecraft:light', 'execute if entity @e[tag=rlk_cmb]', 'data get storage rlk:death ret'])
     L += ['con kill @e[tag=rlk_mob]', 'con kill @e[tag=rlk_cmb]', 'wait 20', f'look {YAW} {PITCH}', 'wait 4']
     L += sec('hov2', ['scoreboard players get #dthHov tmp', 'data get entity @e[tag=rlk_dth_b2,limit=1] background', 'data get entity @e[tag=rlk_dth_b1,limit=1] background'])
@@ -260,9 +260,9 @@ def main():
        near(nums(P('room', 'Mannequin', 0)), AVR) and 'rlk_body' not in (P('room', 'Mannequin', 1) or 'rlk_body') and (P('room', 'Mannequin', 2) or '').startswith('1b')
        and (P('room', 'Mannequin', 3) or '').startswith('1b') and abs(abs(nums(P('room', 'Mannequin', 4))[0]) - 180) < 0.1, secs.get('room'))
     txt = ' '.join(l for l in secs.get('room', []) if 'Text Display' in l)
-    ck('the room: the three text displays carry 사망했습니다! / 각성 / 돌아가기, six hit markers, nine entities in all', '사망했습니다!' in txt and '각성' in txt and '돌아가기' in txt
-       and [t for t in T('room')][:3] == ['Test passed. Count: 9', 'Test passed. Count: 3', 'Test passed. Count: 3'], (txt[:200], T('room')))
-    ck('the room: the box is built (black concrete at a corner and under the player, the light by the avatar), the mob of the death spot is still alive',
+    ck('the room: the three text displays carry 사망했습니다! / 각성 / 돌아가기, six hit markers, the black lining (12-13c): ten entities in all', '사망했습니다!' in txt and '각성' in txt and '돌아가기' in txt
+       and [t for t in T('room')][:3] == ['Test passed. Count: 10', 'Test passed. Count: 3', 'Test passed. Count: 3'], (txt[:200], T('room')))
+    ck('the room: the box is built (black concrete at a corner, a barrier under the player, the light by the avatar), the mob of the death spot is still alive',
        len(T('room')) >= 7 and all(t.startswith('Test passed') for t in T('room')[3:7]), T('room'))
     ret = nums(next((l for l in secs.get('room', []) if l.startswith('Storage rlk:death')), ''))
     ck('the room: the death spot is remembered (storage rlk:death ret = the avatar\'s place before)', near(ret, av0, 0.05), (ret, av0))

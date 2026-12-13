@@ -1,7 +1,8 @@
 # 사망 공간으로 (@s = 플레이어; 1단계의 #dthRoom 틱, 화면은 다 검다)
 # 방의 청크가 불러와져 있지 않으면(로비의 forceload 가 풀린 세계) 방을 건너뛰고 '돌아가기'의 결과로 바로: 버튼 없는 검은 화면에 남기지 않는다
 execute in minecraft:overworld unless loaded 120 195 3 run return run function rlk:player/death/finish
-execute in minecraft:overworld unless block 120 194 3 minecraft:black_concrete run function rlk:player/death/room_build
+# (12-13c: 발밑 기둥이 방벽이 아니면 — 처음이거나 12-13b 판이 지은 콘크리트 기둥 — 다시 짓는다)
+execute in minecraft:overworld unless block 120 194 3 minecraft:barrier run function rlk:player/death/room_build
 # 죽은 자리를 기억(rlk:death ret): 밖에서 되살렸을 때 · 나중의 '각성'이 플레이어를 돌려보낼 곳(player/death/leave)
 execute store result storage rlk:death ret.x double 0.001 run data get entity @e[tag=rlk_body,limit=1] Pos[0] 1000
 execute store result storage rlk:death ret.y double 0.001 run data get entity @e[tag=rlk_body,limit=1] Pos[1] 1000

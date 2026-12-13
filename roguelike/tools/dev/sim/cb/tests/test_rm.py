@@ -226,8 +226,8 @@ def t_yoi():
        any(k == 'attribute' and who == pl.id and 'movement_speed modifier remove rlk:bow_aim' in a for _, k, who, a in lg))
     ck('yoi: the sidebar lines of her passives are reset (염초정화 · 소매불 · 염초화살)',
        all(any(k == 'reset' and a == f'{n} stacks' for _, k, _, a in lg) for n in ('염초정화', '소매불', '염초화살')))
-    ck('yoi: the select message names 루미네 (the player sees why the character changed)',
-       any(k == 'tellraw' and who == pl.id and '선택' in a for _, k, who, a in lg))
+    ck('yoi: no select message (the user 12-13c: the chat line of char/select is gone; before, it told why the character changed)',
+       not any(k == 'tellraw' and who == pl.id and '선택' in a for _, k, who, a in lg))
     ck('yoi: her leftover arrows are gone (the re-select\'s player_init kills every rlk_arrow, as any character change)',
        a4 not in s.ents and a7 not in s.ents)
     ck('yoi: 루미네 stays after more ticks', s.storage['rlk:chars']['cur'].get('id') == 'lumine' and s.sc('#charN', 'tmp') == 1)
@@ -314,8 +314,9 @@ def t_view():
     lb = fns['lobby/build']
     ck('view: the lobby has no 「시점」 button (k 20) and the settings door says 카메라',
        'name:"시점"' not in lb and 'k:20' not in lb and 'name:"시작 전 설정",desc:"카메라"' in lb)
-    ck('view: the lobby build version is bumped to 12 (build + tick), so saved worlds rebuild without the button',
-       'data modify storage rlk:lobby built set value 12' in lb and 'unless data storage rlk:lobby {built:12}' in fns['lobby/tick'])
+    ck('view: the lobby build version is bumped (12 for the button; 13 since 12-13c: the game title is gone) in build + tick, so saved worlds rebuild',
+       'data modify storage rlk:lobby built set value 13' in lb and 'unless data storage rlk:lobby {built:13}' in fns['lobby/tick']
+       and '만들고 싶은 거 다 만든 로그라이크' not in lb and 'Made by Solindy' in lb)
     ck('view: lobby/act has no handlers 20 / 22 / 24 / 25; the labels have no lk20 / 22 / 24 / 25',
        not re.search(r'matches 2[0245] ', fns['lobby/act']) and not re.search(r'rlk_lk2[0245]', fns['lobby/set/labels']))
     ck('view: lobby/set/cam sets only the F5 seat (ride.d / ride.s)',
