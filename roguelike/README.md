@@ -992,7 +992,7 @@ RLK_DEV=$DEV bash /home/user/rlk/roguelike/tools/dev/loadcheck.sh /home/user/rlk
   `cleanup_grounditems` 가 특수 아이템 실물을 `items/ground_stray` 로 넘김 — 평소에는 예전처럼 지우고, 크리에이티브 · 개발자 모드에서는 몸 발밑의 드롭
   (`items/drop`)으로 바꿈(개발자 모드는 보유 목록에서 한 칸을 빼 `dev/off` 때 드롭이 하나 더 생기지 않게 함). `/give` 의 한 틱짜리 연출용 가짜 아이템(줍기 지연
   32767)은 드롭으로 바꾸지 않음(실제 서버 시험이 줄 때마다 복제되는 것을 잡음; 시뮬레이터는 가짜 아이템을 흉내 내지 않아 못 봄). 리소스팩 변화 없음.
-  게이트: `dt/test_stray.py` 12 · `dt/real_inv.py` 10(실제 서버) · `ident_hr` · `test_cam` · `dt/test_death.py` · 로드 검사 `gs` · `rel1213d` 0. 전체 재생성 사슬은
+  게이트: `dt/test_stray.py` 12 · `dt/real_inv.py` 10(실제 서버) · `ident_hr` · `test_cam` · `dt/test_death.py` · `it/tests/test_items.py --base` 592/594(남은 둘은 12-13b 때와 같은, 기준 트리 때문에 생기는 것) · 로드 검사 `gs` · `rel1213d` 0. 전체 재생성 사슬은
   돌리지 않음(생성기 · 생성 출력을 건드리지 않음: 손으로 쓰는 함수 셋).
 - **12-13c** 사망 공간 검은 안감 · 메시지 정리 — 빌드 도장 `25c54ff2d`(브랜치 `wip/dk`): 사용자 12-13 「night vision때문에 검은 화면이라는 느낌이 안나고
   콘크리트의 텍스쳐가 보여」 · 「캐릭터 선택했다는 메시지랑 명령어로 다시 도전하라는 메시지 없애줘」 · 「로비의 게임 제목 없애줘」. 사망 공간 안쪽을 RGB 0 판 여섯 장으로
