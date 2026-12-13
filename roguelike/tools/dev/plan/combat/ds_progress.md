@@ -36,7 +36,8 @@ stay (suite: the whole run state at T 60 and T 150 equals T −1).
 
 On this path `run/fail` does not put up its big 「런 실패」 title (the five title lines are behind `unless score #dthFin tmp
 matches 1`); its chat line stays. The big titles of the two test-defeat functions are sent as before but the fade's own title
-replaces them in the same tick (they share the one title slot); their chat lines stay. See section 11, decision 3.
+replaces them in the same tick (they share the one title slot) and `finish` clears the subtitle: on this path they are not
+seen. `boss/raiden/test/defeat` has a chat line and it stays; `mboss/test/defeat` has none. See section 11, decision 3.
 
 ### Constants (`load`, after the lobby block)
 `#dthFade 20` · `#dthFadeBf 2` · `#dthFadeN 30` (the darkening's longest length; it always ends by room − 2) · `#dthRoom 52` ·
@@ -199,13 +200,13 @@ taken in one tick each, the title packets printed with their client tick.
 | `rlk:fix` in the room | **real server** (alive at the death spot, on the seat) and simulator |
 | leaving the game in the room | **real server** (second session: alive, out of the room, no room entity) and simulator (each phase) |
 | `/reload` in each phase | **simulator only** (`rlk:load` + ticks). On the profiling server `/reload` itself fails — see section 10 |
-| the death motion under the sequence | simulator, on a **trial merge** with lane DM's branch (67abeec79; not pushed there by me): `test_death.py` all sections incl. `pose` (the rig rides the avatar into the room and shows frame 26 until 돌아가기 / `rlk:fix` / a real death; the fade starts at 20 = `#dmHead` − 2), and lane DM's `test_death_pose.py` 90 ok (its `floor` section needs their pack) |
+| the death motion under the sequence | simulator, on a **trial merge** with lane DM's branch (67abeec79; merged in memory, pushed nowhere): `test_death.py` all sections incl. `pose` (out of a running attack clip and for a mannequin character: the pose is on from T 0, the rig rides the avatar into the room and shows frame 26 until 돌아가기 / `rlk:fix` / a real death; the fade starts at 20 = `#dmHead` − 2), lane DM's `test_death_pose.py` with their pack, and on the **real server** the loadcheck and `real_death.py` (which does not look at the rig) |
 | the cost | simulator: lobby idle 1057.2 commands a tick against 1054.2 on the base tree (+3: the lines in `tick`, `view/tick`, `player/health_tick`); `player/death/tick` inclusive 16 a tick while kneeling, 126 in the room, 77 while a button is under the crosshair (the ray ends early); the room as a whole is cheaper than the idle lobby (756 against 1048: the view and the HUD rest) |
 | loads on the real server | loadcheck: 0 function load failures |
 
 ## 9. Gates (the final tree)
 
-See the lane's hand-back for the numbers of the last run; the commands:
+Run on the final tree (the datapack as of commit c22027e21; later commits change this file only). The commands:
 
 ```
 RP=<pack copy>
@@ -219,7 +220,27 @@ python3 tools/check_mboss_pack.py; python3 -I tools/dev/rplint.py $RP; python3 -
 RLK_DEV=<dev> bash tools/dev/loadcheck.sh . <tag>
 ```
 
-GATES-TABLE
+| gate | result |
+|---|---|
+| regeneration twice | exit 0 both times; tree clean after each (0 changed files); pack hash `d73eee88c144666ea0552abbb7911e03c6ca56ab` before, after the first and after the second |
+| `diff -rq` base pack copy / lane copy | only `assets/rlk/font/fade.json` and `assets/rlk/textures/font/fade/` (the two new files) |
+| `check_mboss_pack.py` | 0 problem(s) |
+| `rplint.py` | 0 problem(s) |
+| `atlas_px.py` | 13 109 184 px (13.109 M ≤ 13.2 M; unchanged — the lane adds no item texture) |
+| loadcheck (real 26.3 server) | `0 function load failure(s)`, `Done (` in the log |
+| `dt/test_death.py` | 305 checks, 0 failed (timeline 56, room 25, boss 26, raiden 7, dev 14, vanilla 30, reload 56, outside 77, hold 12, pose 0 — stubs —, cost 2) |
+| `dt/real_death.py` (real server) | 34 checks, 0 failed |
+| `hr/tests/ident_hr.py` | ALL IDENT_HR CHECKS PASSED (group `round D seq`) |
+| `hr/tests/test_cam.py` | ALL TEST_CAM CHECKS PASSED (D1 reads the `round D` groups; D2 knows the one line in `rlk:tick`) |
+| `hr/tests/test_flow.py` | 40 / 40 |
+| `hr/tests/test_body.py` | 329 / 329 |
+| `hr/tests/test_wi.py` | 220 / 220 |
+| `hr/tests/test_vi.py` | 208 / 208 |
+| `hr/tests/test_seq.py` | ALL TEST_SEQ CHECKS PASSED |
+| `cb/tests/test_cb.py` | 418 / 418 |
+| `cb/tests/chainparry.py` | 117 patterns, parryable hits 624 / 624 perfect, exceptions 0 |
+| `it/tests` | not run: no item hook is touched |
+| trial merge with lane DM (67abeec79), not pushed | merges without a conflict; loadcheck 0 failures; `dt/test_death.py` 338 checks, 0 failed (pose 33); lane DM's `cb/tests/test_death_pose.py --rp=<their pack>` 94 ok, 0 failed; `dt/real_death.py` 34 checks, 0 failed (the pose itself was not sampled on the real server) |
 
 ## 10. Found on the way (not this lane's to fix)
 
@@ -244,9 +265,11 @@ GATES-TABLE
 2. **`player/die` no longer runs `char/motion/cleanup` on the sequence's path** (only before 로노바's revive), so the death motion
    blends out of the running clip (lane DM's note). With the stubs the clip is ended by `char/motion/tick`'s `dead` line in the
    same tick (suite: `outside`).
-3. **Test defeats**: `mboss/test/defeat` and `boss/raiden/test/defeat` still send their big title; the lobby's fade-in title
-   replaces it in the same tick, so only their chat line is seen. If the big title should show after the fade, it needs the
-   same `#dthFin` condition as `run/fail` plus a delayed title — not done (those two files are not this lane's).
+3. **Test defeats**: `mboss/test/defeat` and `boss/raiden/test/defeat` still send their big title (「… 테스트 실패」 / 「로비로
+   돌아왔습니다」); the lobby's fade-in title replaces it in the same tick, so it is not seen — the same outcome the brief asks
+   for `run/fail`. 나루카미's test keeps its chat line; a mid / chapter / special boss test then says nothing (it never had a
+   chat line). If a line is wanted there, it is one `tellraw` in `mboss/test/defeat`, or a title sent after the fade-in
+   (about 20 ticks later) — not done: those two files are not this lane's.
 4. **Chat and the tab list are drawn above the black.** Nothing in a datapack can change that layer order.
 5. **A death in the lobby / in `cm/test`** ends at `lobby/go` (the new last line of `player/hook_respawn`, only on this path).
 6. **The timing defaults** are the brief's; all ten are in `load`.
