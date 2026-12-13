@@ -332,6 +332,10 @@ ALLOW[LANE_ZM] = [F + r'cm/clean\.mcfunction', F + r'cm/sh/bar\.mcfunction', F +
                   F + r'cm/cn/rig/(?:tick|near|far)\.mcfunction',
                   F + r'cm/c2/rig_frozen\.mcfunction', F + r'cm/(?:ns|sl|ss|sp|dr|fu|em|cw)/rig/(?:tick|check|pose/.+)\.mcfunction',
                   F + r'cm/(?:kr|nj|cc|ci|cs|rv|pc)/rig/(?:tick|face|frozen|near|far|pose/.+)\.mcfunction']
+# the user 12-13 "weaker and shorter swing slow": #swSlow 50 -> 75 and the new #swSlowT 6 (load), swT / swPrev counted by
+# player/swing/tick (cleared by swing/release, removed by uninstall), read by view/move's two slow lines
+ALLOW['12-13: the swing slow is weaker (x 0.75) and lasts the first 6 ticks of a swing'] = [
+    F + r'(?:load|uninstall)\.mcfunction', F + r'player/swing/(?:tick|release)\.mcfunction', F + r'view/move\.mcfunction']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21

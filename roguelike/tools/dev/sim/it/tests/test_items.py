@@ -344,7 +344,7 @@ def first_diff(tr1, tr2):
 # The other lanes of round Z (the merged tree against the tree before the round): their bookkeeping objectives and scratch
 # registers are not part of an item's effect - ZE (the player's health / hunger read on change, the mob bars written on
 # change), ZR (zone slices, wave batches), ZM (the shield bar's last width, cm/clean's idle counter), ZC (the mark upkeep).
-ROUND_OBJ = ('hpDmg', 'hpDth', 'hpOk', 'hbW', 'hbH', 'hbM', 'foodC', 'zs', 'cmShW')
+ROUND_OBJ = ('hpDmg', 'hpDth', 'hpOk', 'hbW', 'hbH', 'hbM', 'foodC', 'zs', 'cmShW', 'swT', 'swPrev')
 ROUND_SCRATCH = (('#cmClT', 'tmp'), ('#zbOn', 'room'), ('#mobLeft', 'room'), ('#arMkOff', 'tmp'), ('#zs', 'room'), ('#zn', 'room'))
 
 

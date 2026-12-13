@@ -1143,6 +1143,40 @@ def t_sprint():
     after = tick(True)
     ck('sprint: a swing tick takes no sprint multiplier (the walking speed before #swSlow), and the sprint after it eases in again',
        sw == 2159 and after == want[0], (sw, after))
+    # the swing slow (the user 12-13 "weaker and shorter"): x #swSlow 75 % on the first #swSlowT 6 ticks of every swing (swT, counted by
+    # player/swing/tick from the tick atkCD rises), the walking speed for the rest of the swing
+    slow = [l for l in vm if l.startswith('execute') and '#swSlow tmp' in l]
+
+    def swing(cds):
+        out = []
+        for cd in cds:
+            P(s, 'atkCD', cd)
+            s.call('rlk:player/swing/tick', pctx(s))
+            s.setsc('#sp', 'view', 2159)
+            for l in slow:
+                s.cmd(split(l), pctx(s))
+            out.append((P(s, 'swHold'), P(s, 'swT'), G(s, '#sp', 'view')))
+        return out
+    P(s, 'swCut', 0)
+    P(s, 'atkCD', 0)
+    s.call('rlk:player/swing/tick', pctx(s))
+    a = swing([10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0])
+    lo = 2159 * 75 // 100
+    ck(f'swing slow: #swSlow 75, #swSlowT 6; two lines of view/move read them; a 10-tick swing walks at {lo} '
+       '(x 0.75) for its first 6 ticks, at the walking speed for the other 4 (still swinging: swHold 1), and swT is 0 between swings',
+       (G(s, '#swSlow'), G(s, '#swSlowT')) == (75, 6) and len(slow) == 2 and all('swT <= #swSlowT tmp' in l for l in slow)
+       and a == [(1, k, lo if k <= 6 else 2159) for k in range(1, 11)] + [(0, 0, 2159)] * 2, a)
+    b = swing([4, 3, 2, 1, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 1, 7, 6])
+    ck('swing slow: swings that follow without a gap (atkCD rises while swHold stays 1: the pistol, a held click) count from 1 again',
+       [x[1] for x in b] == [1, 2, 3, 4, 1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6, 7, 1, 2] and [x[2] for x in b] == [lo] * 16 + [2159] + [lo] * 2, b)
+    s.setsc('#swSlowT', 'tmp', 9999)
+    c = swing([0, 12] + list(range(11, 0, -1)))
+    s.setsc('#swSlowT', 'tmp', 0)
+    d = swing([0, 5, 4, 3, 2, 1])
+    s.setsc('#swSlowT', 'tmp', 6)
+    ck('swing slow: #swSlowT 9999 = the whole swing (the behaviour before 12-13), 0 = no slow',
+       [x[2] for x in c] == [2159] + [lo] * 12 and [x[2] for x in d] == [2159] * 6, (c, d))
+    swing([0])
     P(s, 'moveSpeed', 120)
     tick(None)
     tick(None)

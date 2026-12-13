@@ -53,6 +53,8 @@ scoreboard objectives add cboIdle dummy
 # 평타 휘두르기 느려짐(player/swing/tick) · 1인칭 점프 통계(평타 사이 간격에서 뛰면 다음 평타는 1타부터)
 scoreboard objectives add swCut dummy
 scoreboard objectives add swHold dummy
+scoreboard objectives add swT dummy
+scoreboard objectives add swPrev dummy
 scoreboard objectives add swJump minecraft.custom:minecraft.jump
 scoreboard objectives add swungAt dummy
 scoreboard objectives add intOwner dummy
@@ -917,8 +919,12 @@ scoreboard players set #viewSprintOoc tmp 200
 # ×1.4 로 시작해 7틱째에 ×2.0. 0 = 가속 없이 바로(11-16 판의 동작)
 scoreboard players set #viewSprintAcc tmp 10
 # 평타를 휘두르는 동안(swHold) 걷는 속도(%, 달리기 배율 없음). 숄더뷰 · F5 시점의 아바타(view/move). 1인칭은 걷기를 늦추지 않고
-# 점프만 막는다(이동 속도 속성을 낮추면 바닐라가 화면을 확대함, player/swing/tick)
-scoreboard players set #swSlow tmp 50
+# 점프만 막는다(이동 속도 속성을 낮추면 바닐라가 화면을 확대함, player/swing/tick). 사용자 12-13 「공격 시 슬로우 효과의 세기와
+# 지속시간을 줄여」: 50 → 75(느려짐 절반 → 4분의 1), 그리고 휘두르기마다 처음 #swSlowT 틱만 느려진다(전에는 휘두르는 내내).
+scoreboard players set #swSlow tmp 75
+# 휘두르기 하나에서 느려지는 틱 수(휘두르기를 시작한 틱부터; swT, player/swing/tick). 그 뒤에는 휘두르는 중이어도 걷는 속도 그대로
+# (달리기 배율 · 점프 · 몸 돌리기는 휘두르기가 끝날 때까지 지금처럼 막힘). 0 = 느려지지 않음, 9999 = 휘두르는 내내(12-13 전의 동작)
+scoreboard players set #swSlowT tmp 6
 # 숄더뷰 카메라: 시선 고르게 펴기 보정의 한도(각도 × 100)
 # 숄더뷰: 점프로 떠오른 높이 중 카메라가 따라가는 비율(%). 100 = 예전처럼 전부 따라감, 0 = 전혀 안 따라감
 scoreboard players set #viewJump tmp 25

@@ -504,6 +504,8 @@ scoreboard objectives remove stepT
 scoreboard objectives remove stunT
 scoreboard objectives remove swCut
 scoreboard objectives remove swHold
+scoreboard objectives remove swT
+scoreboard objectives remove swPrev
 scoreboard objectives remove swJump
 scoreboard objectives remove swungAt
 scoreboard objectives remove talEnd

@@ -1,7 +1,7 @@
 # 평타 휘두르기 느려짐 (@s = 플레이어). rlk:tick 이 매 틱 view/tick 보다 먼저 부른다: view/move(숄더뷰 · F5 시점)와 1인칭 속성
 # 수정자가 이 틱의 같은 값을 쓴다.
-# swHold 1 = 휘두르는 중: 평타를 시작한 순간부터 다음 평타 입력을 받는 틱(player/tick 의 #pmChainOpen 1) 전까지. 그동안 걷기는 절반
-#   속도(숄더뷰 · F5, #swSlow)이고 점프는 막힌다. 1인칭은 점프만 막는다(아래).
+# swHold 1 = 휘두르는 중: 평타를 시작한 순간부터 다음 평타 입력을 받는 틱(player/tick 의 #pmChainOpen 1) 전까지. 그동안 점프는 막히고,
+#   그 처음 #swSlowT 틱 동안 걷기가 #swSlow % 로 느려진다(숄더뷰 · F5; swT, 아래). 1인칭은 점프만 막는다(아래).
 #   평타 간격 atkCD 가 남아 있으면 휘두르는 중이다. atkCD 는 평타만 정한다: 근접 combat/combo_after1·2(루미네 · 클로린드 · 네페르),
 #   클로린드 권총 char/clorinde/shoot, 로노바 char/ronova/na, 네페르 환영극, 리그 캐릭터(스커크 ·
 #   아를레키노 · 나비아) char/motion/combat/request. 닷지(player/dash_go)는 atkCD 를 0으로 만들어 바로 풀린다.
@@ -23,6 +23,13 @@ execute if score @s pkMode matches 1.. run scoreboard players set #swHold tmp 0
 execute if score @s rdCam matches 1 run scoreboard players set #swHold tmp 0
 # 숄더뷰 · F5 시점: view/move 가 이 값을 보고 아바타를 절반 속도로 걷게 하고(달리기 배율 없음) 점프를 하지 않는다.
 scoreboard players operation @s swHold = #swHold tmp
+# 느려지는 시간(swT = 이 휘두르기에서 지난 틱, 첫 틱 1): view/move 는 swT 가 #swSlowT(load) 이하일 때만 걷기를 늦춘다. 새 휘두르기는
+# atkCD 가 지난 틱의 값(swPrev)보다 커진 틱에 시작한다(간격 없이 이어지는 평타 · 클로린드 자동 연사도 발마다 다시 센다).
+execute unless score @s swPrev matches -2147483648.. run scoreboard players set @s swPrev 0
+execute if score @s atkCD > @s swPrev run scoreboard players set @s swT 0
+scoreboard players operation @s swPrev = @s atkCD
+execute if score #swHold tmp matches 1 run scoreboard players add @s swT 1
+execute if score #swHold tmp matches 0 run scoreboard players set @s swT 0
 # 1인칭(몸 = 플레이어): 점프 힘 ×0 (수정자 rlk:swing_hold)만 붙이고, 걷기는 제 속도 그대로다. 이동 속도 속성은 건드리지 않는다:
 # 바닐라 클라이언트는 시야(FOV)를 (이동 속도 ÷ 걷기 속도 + 1) ÷ 2 배로 바꾸므로, 이동 속도를 낮추면 휘두를 때마다 화면이 확대된다.
 # 시야를 바꾸지 않고 1인칭 걷기를 늦출 바닐라 방법(투명한 탈것에 태우기 등)은 휘두를 때마다 화면이 튀어서 쓰지 않았다(README 3절).

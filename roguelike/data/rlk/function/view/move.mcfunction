@@ -89,10 +89,10 @@ execute if score #mbLive mb matches 1 run scoreboard players operation #spM view
 execute if score #f view matches 1 unless score @s swHold matches 1 if predicate rlk:in_sprint run function rlk:view/sprint_ramp
 execute if score @s skDash matches 1.. run scoreboard players operation #sp view *= #skDashSpd tmp
 execute if score @s skDash matches 1.. run scoreboard players operation #sp view /= #100 tmp
-# 평타를 휘두르는 동안(swHold, player/swing/tick): 걷는 속도 × #swSlow%(50). 걷던 속도에서 바로 줄어들고(매 틱 속도를 새로 정함),
-# 간격이 시작되는 틱부터 다시 제 속도다. 넉백 · 떨어지기는 그대로 적용된다.
-execute if score @s swHold matches 1 if score #swSlow tmp matches 0.. run scoreboard players operation #sp view *= #swSlow tmp
-execute if score @s swHold matches 1 if score #swSlow tmp matches 0.. run scoreboard players operation #sp view /= #100 tmp
+# 평타를 휘두르는 동안(swHold, player/swing/tick)의 처음 #swSlowT 틱(swT): 걷는 속도 × #swSlow%(75). 걷던 속도에서 바로 줄어들고(매 틱
+# 속도를 새로 정함), 그 틱들이 지나면 휘두르는 중이어도 다시 걷는 속도다(달리기 배율은 휘두르기가 끝난 뒤부터). 넉백 · 떨어지기는 그대로.
+execute if score @s swHold matches 1 if score @s swT <= #swSlowT tmp if score #swSlow tmp matches 0.. run scoreboard players operation #sp view *= #swSlow tmp
+execute if score @s swHold matches 1 if score @s swT <= #swSlowT tmp if score #swSlow tmp matches 0.. run scoreboard players operation #sp view /= #100 tmp
 scoreboard players operation #mx view *= #sp view
 scoreboard players operation #mx view /= #1000 tmp
 scoreboard players operation #mz view *= #sp view
