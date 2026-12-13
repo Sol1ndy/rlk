@@ -57,6 +57,7 @@ kill @e[tag=rlk_blossom]
 kill @e[tag=rlk_blq]
 kill @e[tag=rlk_epart]
 kill @e[tag=rlk_pk]
+function rlk:player/death/uninstall
 execute as @a[tag=player] if entity @e[tag=rlk_view,limit=1] run function rlk:view/teardown
 kill @e[tag=rlk_view]
 tag @a remove rlk_body
@@ -276,6 +277,8 @@ scoreboard objectives remove dgid
 scoreboard objectives remove dopenT
 scoreboard objectives remove dprice
 scoreboard objectives remove dst
+scoreboard objectives remove dthP
+scoreboard objectives remove dthT
 scoreboard objectives remove dvis
 scoreboard objectives remove ecDmg
 scoreboard objectives remove ecI

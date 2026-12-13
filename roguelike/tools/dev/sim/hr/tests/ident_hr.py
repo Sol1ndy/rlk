@@ -46,6 +46,9 @@ items.md and pack.mcmeta. A file of the scope that is new, changed or gone must 
                 seven bosses that hold an unparriable hit (the glint call, noparry), cm/ar/shoot, cm/cc/flock, cm/ci/r_hit(_own),
                 boss/tachy/{bal_on,core/ground}
 
+  round D seq   the death sequence (12-13, wip/d-seq): F:player/death/** (but the two contract files of lane DM), F:player/{die,
+                health_tick,hook_respawn}, F:run/fail and the single guard lines (the list is at LANE_DS)
+
 Prints every allow-listed file that changed (grouped) and fails on anything else (FAIL lines name the files). A gone
 file passes only in a group named in ALLOW_GONE.
 """
@@ -294,6 +297,20 @@ ALLOW[LANE_ZV] = [F + r'char/motion/.+']
 LANE_ZI = 'round Z ZI (12-12): the item tick sleeps without a running timer, the item effect fixes'
 ALLOW[LANE_ZI] = [F + r'items/(?:hook|proc)/.+\.mcfunction', F + r'items/(?:equip_scan|register)\.mcfunction',
                   F + r'items/tune/apply\.mcfunction']
+# Round D, lane DS (12-13, d_brief.md 4): the death sequence. The player is not killed any more: player/die starts
+# player/death/** (the state machine dthP / dthT: kneeling in place, the fade to black, the death room with its two buttons,
+# the way back through player/on_respawn), player/health_tick hands the new state to player/death/hp_hold, player/hook_respawn
+# gets the "none of these -> lobby" line of the 돌아가기 path, run/fail drops its big title on that path. Single guard lines
+# (keyed on dthP / #dthOn): rlk:tick, view/tick, combat/on_attack, combat/rclick_do, lvup/toggle, player/take_damage,
+# player/hurt_elem, player/heal, room/fall/player, cm/world, combat/healorb_tick, combat/gold_tick, room/remove; the
+# objectives and timeline constants in load, the removals in uninstall. (player/death/pose_on and pose_off are the contract
+# files lane DM fills; the lead's base tree carries them as stubs, so this group names the whole folder.)
+LANE_DS = 'round D seq (12-13): the death sequence - not killed, the fades, the death room, the way back'
+ALLOW[LANE_DS] = [F + r'player/death/[a-z0-9_]+\.mcfunction',
+                  F + r'player/(?:die|health_tick|hook_respawn|take_damage|hurt_elem|heal)\.mcfunction',
+                  F + r'run/fail\.mcfunction', F + r'(?:tick|load|uninstall)\.mcfunction', F + r'view/tick\.mcfunction',
+                  F + r'combat/(?:on_attack|rclick_do|healorb_tick|gold_tick)\.mcfunction', F + r'lvup/toggle\.mcfunction',
+                  F + r'room/(?:fall/player|remove)\.mcfunction', F + r'cm/world\.mcfunction']
 # Round Z, lane ZR (12-12, wip/z-rooms; tools/dev/plan/combat/zr_progress.md): the room flow's long ticks - the zone build
 # functions (room/lz/*, tools/flatten_zones.py's output) write each block once and are sliced, the zone behind a door is built
 # ahead one slice a tick (door_near, door_pre, zone_pre, zb_*), the previous map is erased one cell a tick (zone_erase,

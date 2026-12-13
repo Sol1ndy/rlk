@@ -6,6 +6,8 @@ execute in minecraft:overworld run forceload remove -64 -64 63 63
 data modify storage rlk:room ready set value 0b
 # 아이템 선택 공간도 제거
 execute in minecraft:overworld run fill 96 188 0 111 202 10 minecraft:air
+# 사망 공간(round D, player/death/room_build)도 제거 — 누군가 그 안에 있는 동안은 두고 간다
+execute unless score #dthOn tmp matches 1.. in minecraft:overworld run fill 113 188 0 127 202 10 minecraft:air
 # 중간보스 원형 경기장도 제거(청크 고정은 room/setup · /reload · 전투 시작 때 다시 걸리고, 다음 전투에서 다시 지어짐)
 execute in minecraft:overworld run function rlk:mboss/arena/clear
 execute in minecraft:overworld run forceload remove 176 -16 223 31

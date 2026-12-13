@@ -1,4 +1,6 @@
 # Shift+F (@s = 플레이어, at @s): 선택 공간으로 들어가거나 돌아온다
+# round D (레인 DS): 사망 연출 중에는 열지 않는다(G 메뉴 · Shift+F)
+execute if score @s dthP matches 1.. run return 0
 execute if score @s vMap matches 1 run return run function rlk:view/map_close
 execute if score @s pkMode matches 1.. run return run function rlk:lvup/exit
 execute unless score @s pkPending matches 1.. run return run function rlk:char/deny {t:"고를 수 있는 아이템이 없습니다 (레벨 업 시 획득)"}
