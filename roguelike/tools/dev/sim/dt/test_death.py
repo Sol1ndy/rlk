@@ -22,6 +22,8 @@ Sections (each on its own world):
   reload     /reload (rlk:load) in each phase, a relog (rlkLeave) in each phase: resolved to 돌아가기's result
   outside    rlk:fix in the room (alive again -> back at the death spot), run/stop and rlk:reset in the room, the room's UI
              killed from outside (drawn again), death in the selection space, during 로노바's revive
+  hold       a death while a boss's camera holds the player (mboss/cam/hold): released in the tick of the death, on the seat
+             again the next tick, the sequence as anywhere else, 돌아가기 -> mboss/test/defeat
   pose       with lane DM's motion in the tree (char/motion/death/on; skipped on the stubs): a rig character out of a running
              attack clip and a mannequin character - the pose is on from T 0, the fade starts #dthFadeBf before #dmHead, the
              rig rides the avatar into the room and still shows the end frame, pose_off at 돌아가기 / rlk:fix / a real death
@@ -936,6 +938,39 @@ def outside():
     return s
 
 
+# ============================================================================================================ hold
+def hold():
+    """A death while a boss's camera holds the player (mboss/cam/hold: spectator on the live camera, off the seat). The boss
+    pauses on `dead`, so its request stops and rlk:tick releases the hold in the tick of the death (without mboss/cam/back:
+    a dead player's place is not the hold's); the sequence's view (player/death/view -> view/ride_tick) seats the player again."""
+    s = boss_world()
+    boss_start(s)
+    s.cmd(['summon', 'minecraft:item_display', '200', '204', '13', '{Tags:["rlk_mb_cam1"]}'], pctx(s))
+    s.call('rlk:mboss/cam/hold', pctx(s))
+    p = s.player
+    ck('hold: held (the tag, spectator, off the seat, the hold\'s modifiers)', 'rlk_mb_camh' in p.tags and p.gamemode == 'spectator'
+       and getattr(p, 'vehicle', None) is None and 'rlk:mb_cam' in str(p.attrs), (sorted(p.tags), p.gamemode))
+    spot = tuple(av(s).pos)
+    log = []
+    kill0(s, log)
+    ck('hold: T 0 - the sequence is on and the hold is released in the same tick (no tag, adventure, no modifier of the hold)',
+       sc(s, 'dthP') == 1 and 'rlk_mb_camh' not in p.tags and p.gamemode == 'adventure' and 'rlk:mb_cam' not in str(p.attrs), (sc(s, 'dthP'), sorted(p.tags), p.gamemode))
+    tick(s, 1, log)
+    v = getattr(p, 'vehicle', None)
+    ck('hold: T 1 - the player is on the seat over the fallen avatar again, the avatar has not moved',
+       v is not None and 'rlk_vseat' in v.tags and near(av(s).pos, spot, 0.05), (v and sorted(v.tags), av(s).pos))
+    to_T(s, 60, log)
+    ck('hold: T 60 - the room', sc(s, 'dthP') == 2 and near(p.pos, ROOM) and near(av(s).pos, AVR), (sc(s, 'dthP'), p.pos))
+    to_T(s, 85, log)
+    c0 = snap(s)
+    go_back(s, log)
+    ck('hold: 돌아가기 -> mboss/test/defeat, never held again', called(s, 'rlk:mboss/test/defeat', c0) and 'rlk_mb_camh' not in p.tags and p.gamemode == 'adventure', sorted(p.tags))
+    alive_state(s, 'hold 돌아가기')
+    tick(s, 30)
+    errs(s, 'hold')
+    return s
+
+
 # ============================================================================================================ pose
 def pose():
     if not Path(DP, 'data/rlk/function/char/motion/death/on.mcfunction').exists():
@@ -1026,7 +1061,7 @@ def cost():
 def main():
     t0 = time.time()
     secs = [('timeline', timeline), ('room', room), ('boss', boss), ('raiden', raiden), ('dev', dev), ('vanilla', vanilla), ('reload', reload_),
-            ('outside', outside), ('pose', pose), ('cost', cost)]
+            ('outside', outside), ('hold', hold), ('pose', pose), ('cost', cost)]
     for name, f in secs:
         if ONLY and name not in ONLY:
             continue
