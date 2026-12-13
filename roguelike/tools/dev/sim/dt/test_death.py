@@ -425,7 +425,8 @@ def fight_world(n=5):
 # scores of the player that move by themselves in any 51 ticks of standing still (clocks, periodic scans, the combo winding
 # down, the body's position stamp to 0.01, the swing hold the old `dead` guard drops) and the sequence's own (dthT, hpOk)
 PLAYER_TICKING = {'dthT', 'vBig', 'hudHold', 'sneakT', 'vTtp', 'ttlT', 'hpOk', 'lcSeen', 'scanTick', 'manageTick', 'cboIdle', 'comboStep', 'swHold',
-                  'dashPX', 'dashPZ', 'dmT'}      # dmT: lane DM's frame clock (when the tree carries the motion)
+                  'dashPX', 'dashPZ', 'dmT',      # dmT: lane DM's frame clock (when the tree carries the motion)
+                  'swT', 'swPrev'}                # the swing slow's tick count (12-13; player/swing/tick winds it down with atkCD)
 
 
 def pscores(s):

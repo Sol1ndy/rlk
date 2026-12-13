@@ -196,6 +196,7 @@
   #   build_mboss_azhdaha_rig.mjs + build_mboss_az_fx.py, build_mboss_{guardian,butterfly,fieldgen}_rig.mjs + build_mboss_{bf,fg}_fx.py,
   #   build_rift.py, build_bossbar.py, build_minimap.py, build_navia_fx_cards.py, build_balance.py(균형치 글꼴 rlk:bal; 데이터팩 몫은 regen_all 이 돌림),
   #   build_combat_fx.py(패링 · 닷지 · 경고 섬광 글꼴 rlk:cb: RP font/cb.json + textures/font/cb/*.png, 데이터팩 player/def/fx/g/**)
+  #   build_fade.py(12-13b 사망 연출의 검은 화면 글꼴 rlk:fade: RP font/fade.json + textures/font/fade/black.png 둘뿐; 데이터팩에는 쓰지 않음)
   python3 tools/build_raiden_all.py --resourcepack $RP        # 나루카미 전부(데이터팩 + RP, 끝에 check_raiden_pack.py)
   node tools/build_player_rig.mjs --datapack . --resourcepack $RP && python3 tools/build_player_audio.py   # 아바타 + 홍련 컷신 배우(build_player_cine.mjs) + 박자의 동작 · 무기 빛(build_player_beat.mjs)
   python3 tools/build_blank_tex.py --resourcepack $RP         # 투명 텍스처 셋(허스크 2 + rlk:skin/blank): 관전 시점의 「유령」 제거(홍련 절 FN-cam)
@@ -214,7 +215,7 @@
   ⑥ 효과 킷의 박자 시계 줄: az · ap · tk · kn · hr 킷은 `regen_all.sh` 가 `--skip-rp` 로 돌리지만 **나비 · 역장 킷(`build_mboss_bf_fx.py` ·
   `build_mboss_fg_fx.py`)은 `regen_all.sh` 에 없다** — 그 둘의 데이터팩 쪽을 고쳤으면 `--skip-rp` 로 따로 돌린다. 통합(레인 VI)이 두 번 돌려
   트리 · 팩 해시가 같음을 본 순서: `build_scarlet_rig.mjs` → `build_mboss_hr_fx.py` → `build_bossbar.py` → `build_combat_fx.py` →
-  `build_player_rig.mjs` → `build_player_audio.py` → `build_blank_tex.py`(여기까지 모두 `--resourcepack $RP`) → `regen_all.sh . --mobs` →
+  (12-13b 부터) `build_fade.py` → `build_player_rig.mjs` → `build_player_audio.py` → `build_blank_tex.py`(여기까지 모두 `--resourcepack $RP`) → `regen_all.sh . --mobs` →
   `build_mboss_bf_fx.py --skip-rp` · `build_mboss_fg_fx.py --skip-rp`. (11-11b 팩에서 처음 돌리면 `items.json` 의 항목 순서가 한 번 바뀐다:
   두 번째부터 해시가 같다, 0-9.)
   **라운드 W 통합(레인 WI, 11-12)**: 같은 순서 그대로 — `build_scarlet_rig.mjs` 가 칼의 궤적이 읽는 `scarlet_blade_track.json` 에 `f0` · `sp` · `sq`
@@ -1954,6 +1955,46 @@ id 를 외워야 하는 시험 · 지급 명령은 그 인자 자리에 `"help"`
 - 보물의 '골드 획득 +20%'는 돈 구역 보상과 몹이 떨어뜨린 골드에 적용되고, 아이템 판매에는 적용되지 않습니다.
 - '주는 피해 증가'(수호·불굴·빙설·처형·반석·광전사)는 서로 더해서 한 번에 곱하고, 반응 피해(과부하·확산 등)에는 적용하지 않습니다. 심연의 탄환이 일으킨 반응으로는 심연의 원소가 쌓이지 않습니다.
 - 구조: 개수 집계 = `engravings/scan`(인벤이 바뀔 때) → `<id> engN` 점수. 효과 훅 = `engravings/on_apply`(몹이 피해를 받을 때), `engravings/on_rx`(원소 반응이 일어날 때), `engravings/guard/absorb`(플레이어가 맞을 때), `engravings/tick`(매 틱).
+
+## 12-2. 사망 연출 (`player/death/`, `char/motion/death/`) — 라운드 D, 12-13b
+사용자 12-13: 「죽으면 … 무릎을 꿇으며 고개를 툭 떨구는 모션 … 화면이 점점 어두워지면서 실제로 플레이어를 죽이는 대신 검은색 공간으로 이동해서
+'사망했습니다!' … 쓰러져있는 아바타를 중간에 … 밑에는 '각성', '돌아가기' 버튼 … 각성은 사파이어를 이용한 시스템으로 만들건데 아직은 기능 만들지 말고,
+돌아가기 … 페이드인 아웃으로 시점이 로비로 전환」. 계약 `tools/dev/plan/combat/d_brief.md`, 갈래 기록 `dm_progress.md`(동작) · `ds_progress.md`(흐름).
+- **체력 0 = 죽이지 않는다.** `player/die` → `player/death/start`(`kill` 없음; `dead 1` · `curHealth 0` 이라 예전의 모든 `dead` 가드가 그대로 듣는다).
+  단계 `dthP` 1 쓰러지는 중 · 2 사망 공간 · 3 돌아가는 중, 틱 `dthT`; 켜져 있는 동안만 `rlk:tick` 의 한 줄이 `player/death/tick` 을, `view/tick` 의 한 줄이
+  `player/death/view` 를 부른다(`#dthOn tmp`). 로노바는 맵마다 한 번의 불사의 저주가 먼저다(그 뒤의 체력 0 부터 이 연출).
+- **시간표**(T = 체력이 0 이 된 틱부터; 상수는 `load` 의 `#dth*`, 로비 묶음 뒤): T 0 조작 잠금 · 아바타 무적 + 가로 자리 고정 · 사망 동작 시작 · 낮은 소리 →
+  T 20–50 화면이 어두워짐(`#dthFade` 20 · `#dthFadeN` 30; 동작 상수가 있으면 고개가 떨어지는 틱 `#dmHead` − `#dthFadeBf` 2 에 시작) → T 52 암전 아래에서
+  사망 공간으로(`#dthRoom`) → T 58–70 암전이 걷힘(`#dthLift` 58 · `#dthLiftN` 12) → T 72 조준점 → T 80 부터 버튼(`#dthBtn`). 돌아가기: 10틱 암전(`#dthOut` ·
+  `#dthOutH` 2) → 12틱 뒤 `player/on_respawn` → `player/hook_respawn`(나루카미 테스트 → 보스 테스트 → 런 `run/fail` → 로비 `lobby/go`) → 로비가 15틱에 밝아짐(`#dthIn`).
+  이 길에서는 `run/fail` 의 큰 제목 「런 실패」를 띄우지 않는다(채팅 줄은 그대로; 제목 칸은 페이드의 것). 검은 공간에 있는 동안 런(방 · 몹)은 건드리지 않는다.
+- **페이드** = 제목(title) 한 글자: 글꼴 `rlk:fade` U+E110(8 × 8 검은 칸, height 2048 · ascent 1021; `tools/build_fade.py --resourcepack $RP` 가 RP 에
+  `font/fade.json` · `textures/font/fade/black.png` 를 씀). 클라이언트가 `title times` 의 페이드 인 · 아웃 동안 알파를 0↔255 로 섞는다(26.3 클라이언트
+  바이트코드 `Hud.extractTitle` 로 확인; 보이는 제목에 `times` 만 다시 보내면 그 시간표가 처음부터 다시 돈다). 제목은 조준점 · 핫바 · 보스바 · 사이드바 ·
+  액션바 위, **채팅과 탭 목록 아래**다(데이터팩으로 바꿀 수 없음). 게임 화면에서는 아직 아무도 보지 못했다(0-9).
+- **사망 공간**: 검은 콘크리트 상자 x 113–127 · y 188–202 · z 0–10(선택 공간 바로 옆, 로비 forceload 안; 처음 쓸 때 짓고 `room/remove` · `uninstall` 이 지움).
+  플레이어 120.5 195 3.5(남쪽을 봄, 받침에서 내림), 아바타 120.5 196.0 7.8(yaw 180, `NoGravity` · 무적, **`rlk_body` 태그 없음** — 100칸 밖의 몸을 아무것도
+  따라가거나 겨누지 않게; 거기서 몸을 찾으려면 `rlk_av`), 벽면 z 9.92 에 「사망했습니다!」(y 198.8, 크기 2.6, `#E0483C`) · 「각성」(x 121.8, 화면 왼쪽) ·
+  「돌아가기」(x 119.2, 화면 오른쪽; y 194.21, 크기 1.6, 겨누면 1.85). 엔티티 태그 `rlk_dth`. 선택 공간처럼 조준점으로 겨누고 좌클릭(`player/death/ray` ·
+  `hover` · `click`; 개발자 모드는 interaction 하나가 클릭을 받음).
+- **각성** = `player/death/awaken`: 지금은 거절음 + 「아직 준비 중입니다」뿐. 사파이어 부활은 이 함수만 고치면 된다 — 값을 치르고 `curHealth` 를 정하고
+  `dead 0`, 그리고 `player/death/leave`(플레이어와 아바타를 죽은 자리로 되돌리고 시점을 돌려줌; 파일 주석에 같은 말).
+- **사망 동작**(갈래 DM): 몸 트랙 하나(`tools/player_motion/beat/clips.json` 의 `death`, 26틱)를 박자 파이프라인이 일곱 캐릭터 모두에 만든다 — 아를레키노 ·
+  스커크 · 나비아는 제 리그(클립 `death` / `death_i`), 루미네 · 클로린드 · 로노바 · 네페르는 대역 리그(`char/motion/lite/k/*`, 마네킹 숨김). 틱 12 두 무릎이
+  닿음(+ 소리 `block.wool.fall` · `entity.player.small_fall`) · 19–22 고개가 떨어짐 · 26 끝 자세로 멈춤. `load` 의 `#dmKnee` 12 · `#dmHead` 22 · `#dmLen` 26 은
+  조절 지점이 아니라 클립의 값을 알리는 수다(생성기가 `clips.json` 의 `marks` · `length` 와 다르면 멈춤). 계약 함수 `player/death/pose_on`(@s = 플레이어,
+  몸 자리에서) · `pose_off`(둘 다 여러 번 불러도 됨) → 생성된 `char/motion/death/*`. 자세가 켜진 동안(`dmOn` 1; 상태 `dmT` · `dmKind` · `dmChar`, 틱 끝에 도는
+  자기 일정 `death/run`) `char/motion/tick` · `start` · `dash*` · `beat/parry` · `dodge` · `wglow_on` · `tint_on` 은 첫 줄에서 돌아가므로 **죽음에서 나가는 모든 길은
+  `pose_off` 를 불러야 한다**. 리그는 아바타에 타고 있어 아바타를 `tp` · 회전해도 같은 틱에 따라온다. 등에 집어넣은 무기는 동작 첫 틱에 손으로 옮겨지고,
+  로노바 · 네페르의 떠 있는 법구는 자세에 들어 있지 않다.
+- **가장자리**: 연출 중의 두 번째 사망 신호는 무시. 진짜 바닐라 사망(`/kill` · 공허)은 어느 단계에서든 연출을 접고 예전 길(사망 화면 → 리스폰 →
+  `on_respawn` → `run/fail` 과 큰 제목). `/reload` · 접속 끊김은 다음 틱 · 다음 접속에 돌아가기의 결과로 정리(버튼 없는 검은 방에 남지 않음). `rlk:fix` ·
+  `player/init` 은 `player/death/leave`(죽은 자리로, 살아서, 런은 계속). 선택 공간에서의 사망은 그 공간을 닫고 몸 자리에서, 보스 연출 카메라 중의 사망은
+  카메라를 놓고 진행. 연출 중에는 피해 · 회복 · 반응 피해 · 닷지 · 스킬 · 메뉴 · 구슬 · 골드가 닿지 않고 커스텀 몹은 물러선다(가드 줄 목록은
+  `ds_progress.md` 4절). 두 명이 동시에 죽는 경우는 다루지 않는다(방과 겨눔 상태가 하나).
+- **시험**: `tools/dev/sim/dt/test_death.py <데이터팩>`(시뮬레이터; 통합 트리에서는 동작 묶음 `pose` 포함), `tools/dev/sim/dt/real_death.py`(실제 26.3 서버 +
+  헤드리스 플레이어, `RLK_DEV` 필요, 프로파일 서버 잠금 사용), `tools/dev/sim/cb/tests/test_death_pose.py <데이터팩> --rp=<팩>`(동작; `floor` 묶음은 팩이 있어야 함).
+  연속 장면 그림 `tools/dev/plan/combat/review/d/death_{arle,lumine}.jpg`.
 
 ## 나루카미 보스전 (`boss/raiden/`)
 
