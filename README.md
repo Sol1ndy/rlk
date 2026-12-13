@@ -12,5 +12,6 @@ The resource pack is not in git (README 0-4). This orphan branch keeps release z
 | rlk_hud_resourcepack_1116.zip | 11-16 몸 부딪힘 · 달리기 (stamp dddb3f4) | 3530815e55d904ce467ff2c4f99385edfbe0d65c (4 975 files) |
 | rlk_hud_resourcepack_1130.zip | 11-30 컷신 속도감 · 닷지 정리 (stamp f1775f7) | 28943ee2289998ae44cdd71a67080e570e98ed2c (4 975 files) |
 | rlk_hud_resourcepack_1212.zip | 12-12 중간점검 · 버벅임 정리 (stamp 21598dd) | 5cddb65ac42cf475ae9f363ef69efc05db09494d (4 975 files; assets = 11-30) |
+| rlk_hud_resourcepack_1213b.zip | 12-13b 사망 연출 (stamp 9330dfe; 12-13 공격 감속 완화 had no pack change) | f4a46b8afbfabd9eccf3797ee24b93542087f742 (4 977 files; 12-12 + font/fade.json  textures/font/fade/black.png) |
 
-Restore the newest: `unzip rlk_hud_resourcepack_1212.zip -d <rp folder>`.
+Restore the newest: `unzip rlk_hud_resourcepack_1213b.zip -d <rp folder>`.
