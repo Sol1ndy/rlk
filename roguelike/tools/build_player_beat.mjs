@@ -11,7 +11,22 @@
 //   RP   the glow variants: <weapon>_glow for the five rig weapon models a beat clip shows (its own elements + an emissive
 //        shell of the same elements on yellow-white "hot" copies of its own sprites), wg/<vanilla sword> for the swords a mannequin holds (the vanilla model + a glow card along
 //        the blade), wg/orb for a catalyst character's hand, and their three small sprites
-// Checks (throw): no body part below the floor on any tick, the weapon solve is finite.
+// Round D, lane DM (tools/dev/plan/combat/d_brief.md 3): the death motion, clip `death` of the same clips.json - the knees
+// buckle, both knees land (marks.knee), the torso sways forward and is caught, the head drops (marks.head), the end pose is
+// held. Rig characters: clips death / death_i (drawn, compiled like the beat clips); mannequin characters: frames lite/k/<t> on
+// the stand-in rig. char/motion/death/**: on / off (what the two contract functions player/death/pose_on | pose_off call),
+// and a driver of its own (death/run, re-scheduled every tick while a pose is on) - the clip runtime (char/motion/tick,
+// lite/tick) is switched off by `dead` and by the beat's end, so the pose does not live in it: pmActive / plActive stay 0 and
+// every entry that could take the rig back (char/motion/tick, char/motion/start, beat/parry | dodge, dash*) returns while
+// dmOn is 1. The driver rebuilds a rig that a lifecycle cleanup removed (reload, a new avatar, another character) at the
+// current frame.
+//   clip options added for it: `contact` (tick ranges: the lowest corner of the leg boxes stands on the floor and the ankles
+//   stay where they are - shift Y / Z solved, a kneel never floats or slides), a key's `blade` as {rest: [x, z], lift, max}
+//   (the weapon's tip is let down to the floor along that heading: the pitch is solved per weapon from its length and the
+//   hand's height, at most `max` degrees: a short weapon hangs), `roll` (degrees about the blade), `marks` (named ticks,
+//   published as constants in load.mcfunction: #dmKnee / #dmHead / #dmLen tmp - checked here against the clip).
+// Checks (throw): no body part below the floor on any tick, the weapon solve is finite; the death clip: no leg box corner and
+// no weapon end below the floor, the constants in load.mcfunction equal the clip's marks.
 // --beat-allow: report floor failures instead of stopping (authoring only).
 // --beat-debug-dp <dir>: beat_dbg/spawn_<char>, beat_dbg/<char>/<clip>/<t> and <dir>/rp (a stand-in sword model) for the
 // drawing tool tools/dev/sim/cb/beat_sheet.py.
@@ -28,6 +43,9 @@ const rot = (q, v) => mul(mul(q, [...v, 0]), conj(q)).slice(0, 3);
 const norm = v => { const l = Math.hypot(...v); return v.map(x => x / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+// rotation by `deg` about the unit axis d
+const about = (d, deg) => { const h = rad(deg) / 2, sn = Math.sin(h); return [d[0] * sn, d[1] * sn, d[2] * sn, Math.cos(h)]; };
 // shortest rotation taking unit u to unit d
 function fromTo(u, d) {
   const c = dot(u, d);
@@ -55,7 +73,7 @@ export function loadBeat(here) {
 // Keys are sticky like the rig's frames; every tick 0..length gets a body pose and a blade direction.
 function dense(clip) {
   let prev = Object.fromEntries(BODY.map(k => [k, [0, 0, 0]]));
-  const keys = clip.keys.map(k => { prev = {...prev, ...k.pose}; return {tick: k.tick, pose: structuredClone(prev), blade: k.blade}; });
+  const keys = clip.keys.map(k => { prev = {...prev, ...k.pose}; return {tick: k.tick, pose: structuredClone(prev), blade: k.blade, roll: k.roll}; });
   if (keys[0].tick !== 0 || keys.at(-1).tick !== clip.length) throw new Error('beat clip keys must start at tick 0 and end at the clip length');
   const out = [];
   for (let t = 0; t <= clip.length; t++) {
@@ -65,6 +83,9 @@ function dense(clip) {
     for (const f of BODY) pose[f] = lerp(a.pose[f], b.pose[f], u);
     // grounded ticks: the lower foot (the end of the shin's centre line) stands exactly on the floor
     if ((clip.ground || []).some(([t0, t1]) => t >= t0 && t <= t1)) pose.shift = [pose.shift[0], pose.shift[1] - footY(pose), pose.shift[2]];
+    // contact ticks (round D): the lowest corner of the four leg boxes stands on the floor and the ankles stay where they
+    // are - the authored shift Y / Z are ignored
+    if ((clip.contact || []).some(([t0, t1]) => t >= t0 && t <= t1)) { const [dy, dz] = contact(pose); pose.shift = [pose.shift[0], pose.shift[1] + dy, pose.shift[2] + dz]; }
     out.push({pose, a, b, u});
   }
   return out;
@@ -77,14 +98,69 @@ function footY(p) {
   });
   return Math.min(...ys);
 }
+// Round D: the leg chain in the authoring frame (as build_player_rig.mjs transform(), before its Z flip): thigh and shin of
+// both legs as {t, q}, and the ankle (the end of the shin's centre line).
+const LEG_BOX = [[-.14, -.39, -.14], [.14, .01, .14]];      // a leg part's model box about its joint (the overlay layer included)
+const CONTACT_Y = -0.015;                                    // where the standing rig's sole is: the overlay layer dips 0.015 b
+function legChain(p) {
+  const root = quat(p.root), hip = add3([0, .75, 0], p.shift), w = v => add3(hip, rot(root, v));
+  return [['right', -1], ['left', 1]].map(([side, sign]) => {
+    const leg = quat(p[side + '_leg']), shin = mul(leg, quat(p[side + '_knee']));
+    const knee = add3([sign * .125, 0, 0], rot(leg, [0, -.375, 0]));
+    return {thigh: {t: w([sign * .125, 0, 0]), q: mul(root, leg)}, shin: {t: w(knee), q: mul(root, shin)}, ankle: w(add3(knee, rot(shin, [0, -.375, 0])))};
+  });
+}
+// the lowest corner of the leg boxes
+function legLow(p) {
+  let lo = Infinity;
+  for (const l of legChain(p)) for (const part of [l.thigh, l.shin]) for (const x of [LEG_BOX[0][0], LEG_BOX[1][0]]) for (const y of [LEG_BOX[0][1], LEG_BOX[1][1]]) for (const z of [LEG_BOX[0][2], LEG_BOX[1][2]])
+    lo = Math.min(lo, part.t[1] + rot(part.q, [x, y, z])[1]);
+  return lo;
+}
+// -> [dy, dz] for shift: the lowest leg corner at CONTACT_Y, the ankles (their mean) at z 0
+function contact(p) {
+  const legs = legChain(p);
+  return [CONTACT_Y - legLow(p), -(legs[0].ankle[2] + legs[1].ankle[2]) / 2];
+}
+// the right hand (where a weapon's grip is) in the authoring frame
+function handOf(p) {
+  const root = quat(p.root), body = quat(p.torso), arm = mul(body, quat(p.right_arm)), fore = mul(arm, quat(p.right_elbow));
+  return add3(add3([0, .75, 0], p.shift), rot(root, add3(add3(rot(body, [-.34375, .625, 0]), rot(arm, [0, -.25, 0])), rot(fore, [0, -.34375, 0]))));
+}
 const foreQ = p => mul(quat(p.root), mul(mul(quat(p.torso), quat(p.right_arm)), quat(p.right_elbow)));
+// The blade direction of a frame. A key's `blade`: "arm" (along the key's forearm), [x, y, z], or (round D) {rest: [x, z],
+// lift, max}: the heading [x, z] pitched down until the weapon's lowest corner (geo.pts: the model's own boxes about the grip)
+// is `lift` over the floor at the frame's own hand height - at most `max` degrees (the hand is too high for the weapon: it
+// hangs). geo = {axis, pts}: the model's blade axis and its corner points about the grip, in the rig's authoring frame.
+const weaponQ = (geo, d, roll) => mul(about(d, roll), fromTo(norm(geo.axis), d));
+const lowOf = (geo, hand, d, roll) => { const q = weaponQ(geo, d, roll); let lo = Infinity; for (const p of geo.pts) lo = Math.min(lo, hand[1] + rot(q, p)[1]); return lo; };
+function bladeDir(frame, geo) {
+  const {pose, a, b, u} = frame, roll = (a.roll ?? 0) + ((b.roll ?? 0) - (a.roll ?? 0)) * u;
+  const dir = k => {
+    if (k.blade === 'arm') return rot(foreQ(k.pose), [0, -1, 0]);
+    if (Array.isArray(k.blade)) return norm(k.blade);
+    if (!geo) throw new Error('beat: a {rest} blade needs the weapon geometry');
+    const [hx, hz] = norm([k.blade.rest[0], k.blade.rest[1]]), lift = k.blade.lift ?? 0.03, max = rad(k.blade.max ?? 75), hand = handOf(pose);
+    const at = pitch => [hx * Math.cos(pitch), -Math.sin(pitch), hz * Math.cos(pitch)], clear = pitch => lowOf(geo, hand, at(pitch), roll) - lift;
+    if (clear(max) >= 0) return at(max);
+    let hi = max, lo = max;                                  // the steepest pitch that clears the floor: a bracket, then bisection
+    while (lo > rad(-45) && clear(lo) < 0) { hi = lo; lo -= rad(1); }
+    for (let i = 0; i < 30 && clear(lo) >= 0; i++) { const mid = (lo + hi) / 2; if (clear(mid) >= 0) lo = mid; else hi = mid; }
+    return at(lo);
+  };
+  return {d: norm(lerp(dir(a), dir(b), u)), roll};
+}
+// the weapon's lowest corner over the floor
+export function bladeLow(frame, geo) {
+  const {d, roll} = bladeDir(frame, geo);
+  return lowOf(geo, handOf(frame.pose), d, roll);
+}
 // The weapon fields that put the model's blade axis along the wanted direction: axis / grip are the model's blade axis and
 // grip point in the rig's authoring frame (a rig weapon: +Y, the origin; the vanilla sword sprite: its diagonal, its handle).
-function solve(frame, axis, grip, scale) {
-  const {pose, a, b, u} = frame, qf = foreQ(pose);
-  const dir = k => k.blade === 'arm' ? rot(foreQ(k.pose), [0, -1, 0]) : norm(k.blade);
-  const d = norm(lerp(dir(a), dir(b), u));
-  const qw = mul(conj(qf), fromTo(norm(axis), d));
+function solve(frame, axis, grip, scale, geo) {
+  const {pose} = frame, qf = foreQ(pose);
+  const {d, roll} = bladeDir(frame, geo);
+  const qw = mul(conj(qf), geo ? weaponQ(geo, d, roll) : mul(about(d, roll), fromTo(norm(axis), d)));
   const weapon = eulerOf(qw), shift = rot(quat(weapon), grip.map(x => -x * scale));
   if (![...weapon, ...shift].every(Number.isFinite)) throw new Error('beat: weapon solve is not finite');
   return {...Object.fromEntries(BODY.map(f => [f, r3(pose[f])])), weapon, weapon_shift: r3(shift), weapon_scale: [scale, scale, scale]};
@@ -100,6 +176,26 @@ export const BEAT_CLIPS = ['pparry', 'pdodge'];
 export const DODGE_CLIPS = ['dash', 'dash_l', 'dash_b'];
 const DODGE_ACTIVE = DODGE_CLIPS.map(c => `unless data storage rlk:player_motion active{clip:"${c}"}`).join(' ');
 const LITE_CLIPS = [['pparry', 'p'], ['pdodge', 'd']];        // clip, its lite/<short>/ folder; plClip = index + 1
+// Round D (lane DM): the death motion. DEATH_GUARD = the first line of every entry that would take the rig from a held pose.
+export const DEATH_CLIP = 'death';
+export const DEATH_GUARD = 'execute if score @s dmOn matches 1 run return 0';
+// A weapon model's corner points in the rig's authoring frame (b about the model's centre [8, 8, 8]; a model point (x, y, z) px
+// sits at (8 - x, y - 8, z - 8) / 16: the item display's model is turned 180 degrees about Y and transform() flips Z).
+const elPoints = elements => elements.flatMap(el => [el.from[0], el.to[0]].flatMap(x => [el.from[1], el.to[1]].flatMap(y => [el.from[2], el.to[2]].map(z => {
+  let P = [x, y, z];
+  if (el.rotation) {
+    const {origin: O, axis, angle} = el.rotation, c = Math.cos(rad(angle)), n = Math.sin(rad(angle)), v = P.map((q, i) => q - O[i]);
+    const r = axis === 'x' ? [v[0], v[1] * c - v[2] * n, v[1] * n + v[2] * c] : axis === 'y' ? [v[0] * c + v[2] * n, v[1], -v[0] * n + v[2] * c] : [v[0] * c - v[1] * n, v[0] * n + v[1] * c, v[2]];
+    P = r.map((q, i) => q + O[i]);
+  }
+  return [(8 - P[0]) / 16, (P[1] - 8) / 16, (P[2] - 8) / 16];
+}))));
+// a rig weapon: the grip at the model's centre, the blade along +Y
+const rigGeo = (elements, scale) => ({axis: [0, 1, 0], pts: elPoints(elements).map(p => p.map(x => x * scale))});
+// The vanilla sword sprite the mannequin characters hold (a flat 16 x 16 px sprite, 1 px thick, the blade on its diagonal):
+// a band along the diagonal and the guard, a little wider than any vanilla sword. Also the debug datapack's stand-in sword.
+const SWORD_BAR = [...Array.from({length: 15}, (_, i) => ({from: [i, i, 7.5], to: [i + 2, i + 2, 8.5]})), {from: [2, 5, 7.4], to: [5.5, 7.5, 8.6]}, {from: [5, 2, 7.4], to: [7.5, 5.5, 8.6]}];
+const SWORD_GEO = {axis: SWORD_AXIS, pts: elPoints(SWORD_BAR).map(p => p.map((x, i) => (x - SWORD_GRIP[i]) * SWORD_SCALE))};
 const bodyOnly = f => Object.fromEntries(BODY.map(k => [k, r3(f.pose[k])]));
 export const LITE = [                          // #charN, the cutscene actor's part models, what the mannequin holds
   {n: 1, key: 'lumine', hold: 'sword'}, {n: 4, key: 'clorinde', hold: 'sword'},
@@ -108,8 +204,14 @@ export const HELD_SWORDS = ['iron_sword', 'diamond_sword', 'netherite_sword'];
 const variantsOf = info => info.locoWeapons.map((w, i) => ({suffix: i ? '_i' : '', weapon: w.weapon, cond: w.if}));
 
 // Clips for one rig character, merged into its clip set by build_player_rig.mjs before compiling.
-export function beatFragments(here, char, info) {
+export function beatFragments(here, char, info, models) {
   const src = loadBeat(here), clips = {};
+  // round D: the death motion, weapon in the hand (drawn; a weapon on the back is drawn without the sparkle), heading free
+  // (char/motion/death/* turns the rig as the avatar faces)
+  for (const v of variantsOf(info)) clips[DEATH_CLIP + v.suffix] = {
+    length: src[DEATH_CLIP].length, weapon: v.weapon, weapon_state: 'drawn', draw_fx: false, locked_yaw: false, audio: false,
+    note: `GENERATED by build_player_beat.mjs from player_motion/beat/clips.json (${DEATH_CLIP}); edit that file.`,
+    frames: dense(src[DEATH_CLIP]).map((f, t) => ({tick: t, pose: solve(f, [0, 1, 0], [0, 0, 0], 1, rigGeo(models[v.weapon], info.weaponScale))}))};
   for (const name of BEAT_CLIPS) for (const v of variantsOf(info)) {
     clips[name + v.suffix] = {
       length: src[name].length, weapon: v.weapon, weapon_state: 'drawn', draw_fx: false, locked_yaw: true, basis: 'body', audio: false,
@@ -180,7 +282,7 @@ export function beatAtlas(rpRoot, hot) {
 }
 
 // ---- everything else -------------------------------------------------------------------------------------------------------
-export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, nbtFeet, characters, modelIds, glowing, weaponSpan, arg, rigFace, RIDE_Y, RIDER}) {
+export function buildBeat({fn, json, assets, rpRoot, dpRoot, here, transform, nbt, nbtFeet, characters, modelIds, glowing, weaponSpan, weaponEls, arg, rigFace, RIDE_Y, RIDER}) {
   const src = loadBeat(here), M = 'rlk:char/motion';
   const parts = ['head', 'body', 'right_arm', 'right_forearm', 'left_arm', 'left_forearm', 'right_leg', 'right_shin', 'left_leg', 'left_shin', 'weapon'];
   const rig = Object.entries(characters);
@@ -276,8 +378,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, nbtFe
   }
   if (debugDp) {       // the stand-in for the vanilla sword sprite (same plane, blade on the same diagonal) and its glow composite
     const a = path.join(debugDp, 'rp/assets/rlk');
-    const bar = []; for (let i = 0; i < 13; i++) bar.push({from: [1.5 + i, 1.5 + i, 7.5], to: [3.5 + i, 3.5 + i, 8.5], faces: Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map(k => [k, {texture: '#t', uv: [0, 0, 16, 16]}]))});
-    bar.push({from: [3, 5.5, 7.4], to: [5.5, 7, 8.6], faces: bar[0].faces}, {from: [5.5, 3, 7.4], to: [7, 5.5, 8.6], faces: bar[0].faces});
+    const faces = Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map(k => [k, {texture: '#t', uv: [0, 0, 16, 16]}])), bar = SWORD_BAR.map(el => ({...el, faces}));
     json(path.join(a, 'models/item/beat_dbg/sword.json'), {textures: {t: 'rlk:player_motion/light_gray_concrete'}, elements: bar});
     json(path.join(a, 'items/beat_dbg/sword.json'), {model: {type: 'minecraft:model', model: 'rlk:item/beat_dbg/sword'}});
     json(path.join(a, 'items/beat_dbg/sword_glow.json'), {model: {type: 'minecraft:composite', models: [{type: 'minecraft:model', model: 'rlk:item/beat_dbg/sword'}, {type: 'minecraft:model', model: 'rlk:item/player_motion/wg/blade'}]}});
@@ -333,6 +434,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, nbtFe
     '# (clip pparry; ref_pd.md 4) and the weapon\'s yellow-white glow. Rig characters play their clip, mannequin characters the stand-in rig.',
     '# A rig character that has already started another action since the F (an attack clip, a skill) keeps it: only the guard clip',
     '# or no clip gives way to the lunge. The weapon glows either way.',
+    '# Round D: not while the death pose is held (char/motion/death).', DEATH_GUARD,
     `execute if score @s pmActive matches 1 unless data storage rlk:player_motion active{clip:"guard"} unless data storage rlk:player_motion active{clip:"pparry"} unless data storage rlk:player_motion active{clip:"pparry_i"} unless data storage rlk:player_motion active{clip:"pdodge"} unless data storage rlk:player_motion active{clip:"pdodge_i"} ${DODGE_ACTIVE} run return run function ${M}/beat/wglow_on`,
     ...startRig('pparry'),
     `execute if data storage rlk:player_motion active{clip:"pparry"} run function ${M}/beat/face`,
@@ -344,6 +446,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, nbtFe
     '# pdodge) - and the red-pink body glow. Rig characters play their clip, mannequin characters the stand-in rig.',
     '# Not while a move-locked action plays, nor over a rig clip other than the dodge\'s own (dash / dash_l / dash_b): the flip is presentation',
     '# and never cuts the player\'s own action. The glow starts either way.',
+    '# Round D: not while the death pose is held (char/motion/death).', DEATH_GUARD,
     `execute if score @s pmMoveLock matches 1 run return run function ${M}/beat/tint_on`,
     `execute if score @s pmActive matches 1 ${DODGE_ACTIVE} run return run function ${M}/beat/tint_on`,
     ...startRig('pdodge'),
@@ -364,12 +467,13 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, nbtFe
     '# low lunge-step (clip dash_l, 10 ticks). Mannequin characters: the mannequin\'s own crouch pose while the body moves',
     '# (player/dodge/crouch -> stand). The clip\'s yaw is locked and its basis turned to the dodge direction (player/dash_dir:',
     '# dashUX / dashUZ, unit x 100). Round Y: the double dodge (#dgMv 2, char/motion/dash2) is removed.',
+    '# Round D: nothing while the death pose is held (char/motion/death).', DEATH_GUARD,
     `execute if score #dgMv cb matches 3 run return run function ${M}/dash_l`,
     ...stepClip('dash', 1)].join('\n'));
-  fn('dash_l', ['# @s = player (char/motion/dash): the lunge-step clip toward the dodge direction.', ...stepClip('dash_l', 1)].join('\n'));
+  fn('dash_l', ['# @s = player (char/motion/dash): the lunge-step clip toward the dodge direction.', DEATH_GUARD, ...stepClip('dash_l', 1)].join('\n'));
   fn('dash_b', ['# @s = player (player/dodge/away: the dodge avoided an attack; not over the perfect dodge\'s handspring):',
     '# the upright back-step (clip dash_b, 8 ticks) facing the attacker - the basis is turned against the move (dashUX / dashUZ x -1).',
-    ...stepClip('dash_b', -1)].join('\n'));
+    DEATH_GUARD, ...stepClip('dash_b', -1)].join('\n'));
   // The weapon glows yellow-white: the rig weapon's model -> its _glow variant (shell + full brightness); a mannequin's sword ->
   // the vanilla model + glow card; a catalyst character: a light in the hand of the stand-in rig and the floating catalyst lit.
   // Every write to a display carries a changed shadow_strength: a bare NBT write would replay its last interpolation
@@ -377,6 +481,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, nbtFe
   // what it shows).
   const wsel = '@e[tag=rlk_pm_weapon,limit=1]', lsel = LP('weapon');
   fn('beat/wglow_on', ['# @s = player. The weapon model itself glows yellow-white (until beat/wglow_off).',
+    '# Round D: not while the death pose is held (a beat\'s clock may still call this).', DEATH_GUARD,
     'scoreboard players set @s pbGlow 1',
     ...Object.entries(modelIds).filter(([name]) => GLOW_MODELS.includes(name)).map(([name, id]) => `execute if score @s pmWModel matches ${id} if score @s pmRigChar = #charN tmp run data merge entity ${wsel} {${GLOW},item:{components:{"minecraft:item_model":"rlk:player_motion/weapons/${name}_glow"}}}`),
     ...HELD_SWORDS.map(s => `execute if data entity ${lsel} {item:{components:{"minecraft:item_model":"minecraft:${s}"}}} run data merge entity ${lsel} {${GLOW},item:{components:{"minecraft:item_model":"rlk:player_motion/wg/${s}"}}}`),
@@ -397,6 +502,7 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, nbtFe
   const UNTINT = 'Glowing:0b,shadow_strength:1f,item:{components:{"minecraft:custom_model_data":{colors:[16777215]}}}';
   fn('beat/tint_on', ['# @s = player. The perfect dodge\'s red-pink glow on the whole body: every body part of the showing rig (the rig character\'s,',
     '# or the stand-in rig) is tinted red-pink (the part models\' tint), drawn at full brightness and outlined in pink.',
+    '# Round D: not while the death pose is held.', DEATH_GUARD,
     'scoreboard players set @s pbTint 1',
     `execute as @e[tag=rlk_pm,tag=!rlk_pm_weapon] run data merge entity @s {${TINT}}`,
     `execute as @e[tag=rlk_pl,tag=!rlk_pl_weapon] run data merge entity @s {${TINT}}`].join('\n'));
@@ -409,5 +515,153 @@ export function buildBeat({fn, json, assets, rpRoot, here, transform, nbt, nbtFe
     '# (its clips end before the beat does; a beat that is cut - death, the selection space, a cutscene, the next beat - removes it).',
     `function ${M}/beat/wglow_off`, `function ${M}/beat/tint_off`,
     `execute if score @s plActive matches 1 run function ${M}/lite/stop`].join('\n'));
+  // ---- round D (lane DM): the death motion (char/motion/death/**, lite/k/**) ---------------------------------------------
+  const death = src[DEATH_CLIP], DL = death.length, marks = death.marks || {};
+  if (![marks.knee, marks.head].every(Number.isInteger) || !(marks.knee > 0 && marks.knee < marks.head && marks.head <= DL))
+    throw new Error('beat death: clips.json death.marks needs integer ticks 0 < knee < head <= length');
+  // the published constants (load.mcfunction is hand-kept: single lines) must be the clip's
+  const loadFile = path.join(dpRoot, 'data/rlk/function/load.mcfunction');
+  if (fs.existsSync(loadFile)) {
+    const have = fs.readFileSync(loadFile, 'utf8').split('\n');
+    for (const line of [`scoreboard players set #dmKnee tmp ${marks.knee}`, `scoreboard players set #dmHead tmp ${marks.head}`, `scoreboard players set #dmLen tmp ${DL}`])
+      if (!have.includes(line)) bad(`beat death: load.mcfunction needs the line "${line}" (the death clip's marks / length in clips.json)`);
+  }
+  const dFrames = dense(death);
+  dFrames.forEach((f, t) => { const lo = legLow(f.pose); if (lo < CONTACT_Y - 0.005) bad(`beat death t${t}: a leg box is ${(-lo).toFixed(3)} b below the floor`); });
+  const wcheck = (label, f, geo) => { const lo = bladeLow(f, geo); report.push(`${label} weapon low ${lo.toFixed(3)}`); if (lo < -0.005) bad(`beat ${label}: the weapon is ${(-lo).toFixed(3)} b below the floor`); };
+  // kinds (dmKind): the rig characters' clip variants, then the stand-in rig
+  const kinds = [];
+  for (const [char, info] of rig) variantsOf(info).forEach((v, i, all) => kinds.push({id: kinds.length + 1, char, info, weapon: v.weapon, clip: DEATH_CLIP + v.suffix,
+    cond: `if score #charN tmp matches ${info.id}` + (all.length === 1 ? '' : i ? ` if ${v.cond}` : ` unless ${all[1].cond}`)}));
+  const LITE_KIND = 9, RIG_KINDS = `1..${kinds.length}`, D = `${M}/death`;
+  if (kinds.length >= LITE_KIND) throw new Error('beat death: more rig clip variants than kind ids');
+  const dispatch = to => dFrames.map((_, t) => `execute if score @s dmT matches ${t ? t : '..0'} run return run function ${to(t)}`).join('\n');
+  for (const k of kinds) {
+    const geo = rigGeo(weaponEls[k.weapon], k.info.weaponScale);
+    dFrames.forEach((f, t) => {
+      const pose = solve(f, [0, 1, 0], [0, 0, 0], 1, geo);
+      const vals = transform({...pose, weapon_attach: 'hand', weapon_scale: pose.weapon_scale.map(x => x * k.info.weaponScale)});
+      check(`${k.char}/${k.clip} t${t}`, vals, weaponSpan[k.weapon]);
+      wcheck(`${k.char}/${k.clip} t${t}`, f, geo);
+      dbg(`beat_dbg/${k.char}/${k.clip}/${t}`, dbgPose(vals));
+    });
+    fn(`${k.char}_fx/${k.clip}`, `# Death clip ${k.clip} (build_player_beat.mjs, round D): no particles, no cards.`);
+    fn(`events/${k.char}/${k.clip}`, `# Death clip ${k.clip} (build_player_beat.mjs, round D): no hit, step or lock events - char/motion/death/* plays and holds it.`);
+    fn(`death/f/${k.id}`, [`# Generated (build_player_beat.mjs, round D): ${k.char}'s death clip ${k.clip} by dmT (@s = player).`, dispatch(t => `${M}/clips/${k.char}/${k.clip}/pose/${t} {step:1}`)].join('\n'));
+  }
+  const liteDeath = dFrames.map(f => transform({...solve(f, SWORD_AXIS, SWORD_GRIP, SWORD_SCALE, SWORD_GEO), weapon_attach: 'hand'}));
+  const liteLine = (vals, n, dur) => `data merge entity ${LP(n)} {interpolation_duration:${dur},start_interpolation:0,transformation:${nbt(vals[n])}}`;
+  liteDeath.forEach((vals, t) => {
+    check(`lite/${DEATH_CLIP} t${t}`, vals, null);
+    wcheck(`lite/${DEATH_CLIP} t${t}`, dFrames[t], SWORD_GEO);
+    fn(`lite/k/${t}`, parts.map(n => liteLine(vals, n, 1)).join('\n'));
+    for (const c of LITE) dbg(`beat_dbg/${c.key}/${DEATH_CLIP}/${t}`, dbgPose(vals));
+  });
+  fn('lite/k/in', ['# The stand-in rig was playing a beat clip: a two-tick blend from the shown pose into the death motion\'s frame 0.', ...parts.map(n => liteLine(liteDeath[0], n, 2))].join('\n'));
+  fn(`death/f/${LITE_KIND}`, ['# Generated (build_player_beat.mjs, round D): the stand-in rig\'s death frames by dmT (@s = player).', dispatch(t => `${M}/lite/k/${t}`)].join('\n'));
+  const AV = '@e[type=minecraft:mannequin,tag=rlk_av,limit=1]', RIDERS = `@e[type=minecraft:item_display,tag=${RIDER}]`;
+  const one = tag => `@e[type=minecraft:item_display,tag=${tag},limit=1]`;
+  const dFace = `execute rotated as ${AV} rotated ~ 0 as ${RIDERS} run rotate @s ~ 0`;
+  fn('death/on', ['# Generated (build_player_beat.mjs; round D, lane DM). @s = player, from player/death/pose_on: the death motion starts on',
+    '# whatever the avatar is and its end pose is held until death/off. The clip runtime is switched off while the player is dead',
+    '# (char/motion/tick, player/tick: `dead` -> stop; the beat\'s end removes the stand-in rig), so the pose has a state of its own:',
+    '#   dmOn 1 (the player; #on dmOn = somebody holds a pose), dmT the frame shown (-1 until the end of the first tick), dmKind',
+    `#   which rig plays (${kinds.map(k => `${k.id} ${k.char}/${k.clip}`).join(', ')}, ${LITE_KIND} the stand-in rig), dmChar its #charN`,
+    '# and a driver of its own, death/run, re-scheduled every tick (it runs at the end of the server tick, after every tick function:',
+    '# a tp or a turn of the avatar in this tick is followed in this tick). pmActive / plActive stay 0, so the `dead` guards find',
+    '# nothing to stop; char/motion/tick, char/motion/start, beat/parry, beat/dodge and dash* return while dmOn is 1.',
+    `# Timeline (ticks after this call on the tick path): knees on the floor ${marks.knee} (#dmKnee tmp), head dropped ${marks.head} (#dmHead tmp),`,
+    `# end pose from ${DL} (#dmLen tmp). A second call while the pose is on only keeps the driver alive.`,
+    `execute if score @s dmOn matches 1 run return run function ${D}/keep`,
+    'scoreboard players set @s dmOn 1', 'scoreboard players set #on dmOn 1', 'scoreboard players set @s dmT -1', 'scoreboard players set @s dmChar -1', 'scoreboard players set @s dmKind 0',
+    `schedule function ${D}/run 1t`,
+    '# no weapon glow, no body tint (a beat may be running)',
+    `function ${M}/beat/wglow_off`, `function ${M}/beat/tint_off`,
+    '# no avatar (developer mode: the body is the player): nothing to pose - the clip state ends as on any lifecycle change; the',
+    '# driver builds the pose when an avatar appears',
+    `execute unless entity ${AV} run return run function ${M}/cleanup`,
+    `function ${D}/kind`,
+    '# The heading the body shows now is kept: the avatar is turned to its rig (a clip may face the camera or a locked basis), and',
+    '# from here the rig faces as the avatar does.',
+    `execute as ${AV} rotated as ${one('rlk_pm_body')} run rotate @s ~ 0`,
+    `execute as ${AV} rotated as ${one('rlk_pl_body')} run rotate @s ~ 0`,
+    '# Rig characters: the clip\'s own start - the running clip is released (its skill state ends as on any cancel), a two-tick blend',
+    '# from the shown pose into frame 0, the weapon in the hand - then the clip is taken out of the clip runtime (death/take).',
+    ...kinds.map(k => `execute if score @s dmKind matches ${k.id} run function ${M}/clips/${k.char}/${k.clip}/start`),
+    `execute if score @s dmKind matches ${RIG_KINDS} run function ${D}/take`,
+    '# Mannequin characters: the stand-in rig, the mannequin hidden.',
+    `execute if score @s dmKind matches ${LITE_KIND} run function ${D}/lite_on`,
+    dFace, `function ${M}/ride/on`,
+    `execute if score @s dmKind matches 1.. run function ${M}/hide_avatar`].join('\n'));
+  fn('death/keep', ['# @s = player (death/on while a pose is on): the driver lives.', 'scoreboard players set #on dmOn 1', `schedule function ${D}/run 1t`].join('\n'));
+  fn('death/kind', ['# @s = player: which rig plays the death motion for the character (and its weapon) of this moment.',
+    'scoreboard players set @s dmKind 0',
+    ...kinds.map(k => `execute ${k.cond} run scoreboard players set @s dmKind ${k.id}`),
+    ...LITE.map(c => `${liteIf(c)} run scoreboard players set @s dmKind ${LITE_KIND}`),
+    'scoreboard players operation @s dmChar = #charN tmp'].join('\n'));
+  fn('death/take', ['# @s = player, right after the death clip\'s start: the clip belongs to death/run, not to the clip runtime (which stops',
+    '# every clip of a dead player) - no active clip, no "rig shown" flag for char/motion/cleanup to act on.',
+    'scoreboard players set @s pmActive 0', 'scoreboard players set @s pmVisible 0', 'scoreboard players set #pmSnapW tmp 0',
+    'data remove storage rlk:player_motion active'].join('\n'));
+  fn('death/lite_on', ['# @s = player (a mannequin character). A stand-in rig that is playing a beat clip is kept (it is this character\'s: plActive)',
+    '# and blended into frame 0; else a new one stands at frame 0.',
+    'execute unless score @s plActive matches 1 run kill @e[tag=rlk_pl]',
+    'scoreboard players set @s plActive 0', 'kill @e[tag=rlk_pl_basis]',
+    `execute if entity ${one('rlk_pl')} run return run function ${M}/lite/k/in`,
+    `function ${D}/lite_new`, `function ${M}/lite/k/0`].join('\n'));
+  fn('death/lite_new', ['# @s = player: a new stand-in rig at the avatar. The mannequin gets its weapon back first (the stand-in copies it; a hidden',
+    '# mannequin holds nothing), as lite/stop does.',
+    `item replace entity ${AV} weapon.mainhand from entity @s hotbar.0`, 'function rlk:view/av_unwrap',
+    `execute if score #charN tmp matches 7..8 run item replace entity ${AV} weapon.mainhand with minecraft:air`,
+    ...LITE.map(c => `${liteIf(c)} at ${AV} run function ${M}/lite/spawn_${c.key}`)].join('\n'));
+  fn('death/build', ['# @s = player (death/tick): the rig of the pose is missing (a lifecycle cleanup - char/motion/stop, a reload, a new avatar)',
+    '# or belongs to another character: built again at the current frame.',
+    'kill @e[tag=rlk_pm]', 'kill @e[tag=rlk_pm_basis]', 'kill @e[tag=rlk_pl]', 'kill @e[tag=rlk_pl_basis]',
+    `function ${D}/kind`,
+    ...kinds.map(k => `execute if score @s dmKind matches ${k.id} at ${AV} rotated as ${AV} rotated ~ 0 run function ${M}/clips/${k.char}/${k.clip}/spawn`),
+    `execute if score @s dmKind matches ${LITE_KIND} run function ${D}/lite_new`,
+    `function ${D}/frame`].join('\n'));
+  fn('death/frame', ['# @s = player: the frame dmT on the rig that plays.',
+    ...kinds.map(k => `execute if score @s dmKind matches ${k.id} run return run function ${D}/f/${k.id}`),
+    `execute if score @s dmKind matches ${LITE_KIND} run function ${D}/f/${LITE_KIND}`].join('\n'));
+  fn('death/step', ['# @s = player (death/tick, until the end pose): the next frame. The first run comes at the end of the tick of death/on,',
+    '# which has posed frame 0 (dmT -1 -> 0: nothing to do).',
+    'scoreboard players add @s dmT 1',
+    'execute if score @s dmT matches ..0 run return 0',
+    `execute if score @s dmT matches ${marks.knee} at ${AV} run function ${D}/thud`,
+    `function ${D}/frame`].join('\n'));
+  fn('death/thud', ['# at the avatar: the knees land - a soft, low thump (vanilla sounds).',
+    'playsound minecraft:block.wool.fall player @a[tag=player] ~ ~ ~ 0.7 0.6',
+    'playsound minecraft:entity.player.small_fall player @a[tag=player] ~ ~ ~ 0.18 0.6'].join('\n'));
+  fn('death/gone', ['# @s = player (death/tick): no avatar (developer mode, the view torn down). A stand-in rig left behind goes (it is not',
+    '# tagged rlk_view); the pose comes back with the avatar, at the frame of that tick: the clip\'s clock runs on (the published',
+    '# ticks stay those of the call).',
+    `execute if score @s dmT matches ..${DL - 1} run scoreboard players add @s dmT 1`,
+    `execute if entity ${one(RIDER)} run kill ${RIDERS}`].join('\n'));
+  fn('death/tick', ['# @s = player, once per game tick while the pose is on (death/run: the end of the server tick).',
+    `execute unless entity ${AV} run return run function ${D}/gone`,
+    'scoreboard players set #dmB tmp 0',
+    'execute unless score @s dmChar = #charN tmp run scoreboard players set #dmB tmp 1',
+    `execute if score @s dmKind matches ${RIG_KINDS} unless entity ${one('rlk_pm')} run scoreboard players set #dmB tmp 1`,
+    `execute if score @s dmKind matches ${LITE_KIND} unless entity ${one('rlk_pl')} run scoreboard players set #dmB tmp 1`,
+    `execute if score #dmB tmp matches 1 run function ${D}/build`,
+    `execute if score @s dmT matches ..${DL - 1} run function ${D}/step`,
+    '# held: the mannequin stays hidden, the rig faces as the avatar does and rides it (ride/late: off it while the avatar is shrunk',
+    '# or crouched, on it again after)',
+    `execute if score @s dmKind matches 1.. run function ${M}/hide_avatar`,
+    dFace, `function ${M}/ride/late`].join('\n'));
+  fn('death/run', ['# No executor: scheduled by death/on and by itself, once a tick while a pose is on (#on dmOn). The player may be offline',
+    '# (a relog in the middle): the pose is held again from the tick the player is back.',
+    `execute as @a[tag=player,limit=1] if score @s dmOn matches 1 run function ${D}/tick`,
+    'execute as @a[tag=player,limit=1] unless score @s dmOn matches 1 run scoreboard players set #on dmOn 0',
+    `execute if score #on dmOn matches 1 run schedule function ${D}/run 1t`].join('\n'));
+  fn('death/off', ['# Generated (build_player_beat.mjs; round D, lane DM). @s = player, from player/death/pose_off: the pose ends and the avatar',
+    '# is as after any lifecycle reset (char/motion/stop: rig gone, clip and gait state cleared, weapon sheathed, the mannequin',
+    '# shown with its weapon; lite/stop: the stand-in rig gone) - the gait rig of a rig character stands again from the next',
+    '# char/motion/tick. Nothing when no pose is on.',
+    'execute unless score @s dmOn matches 1 run return 0',
+    'scoreboard players set @s dmOn 0', 'scoreboard players set #on dmOn 0', 'scoreboard players set @s dmT 0', 'scoreboard players set @s dmKind 0', 'scoreboard players set @s dmChar 0',
+    `schedule clear ${D}/run`,
+    `function ${M}/stop`, `function ${M}/lite/stop`].join('\n'));
   return report;
 }

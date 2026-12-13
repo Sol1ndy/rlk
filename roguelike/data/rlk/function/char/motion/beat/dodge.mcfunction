@@ -3,6 +3,8 @@
 # pdodge) - and the red-pink body glow. Rig characters play their clip, mannequin characters the stand-in rig.
 # Not while a move-locked action plays, nor over a rig clip other than the dodge's own (dash / dash_l / dash_b): the flip is presentation
 # and never cuts the player's own action. The glow starts either way.
+# Round D: not while the death pose is held (char/motion/death).
+execute if score @s dmOn matches 1 run return 0
 execute if score @s pmMoveLock matches 1 run return run function rlk:char/motion/beat/tint_on
 execute if score @s pmActive matches 1 unless data storage rlk:player_motion active{clip:"dash"} unless data storage rlk:player_motion active{clip:"dash_l"} unless data storage rlk:player_motion active{clip:"dash_b"} run return run function rlk:char/motion/beat/tint_on
 execute if score #charN tmp matches 5 unless score @s arM matches 1.. run function rlk:char/motion/start {char:"arle",clip:"pdodge"}

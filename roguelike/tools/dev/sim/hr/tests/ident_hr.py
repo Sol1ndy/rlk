@@ -332,6 +332,15 @@ ALLOW[LANE_ZM] = [F + r'cm/clean\.mcfunction', F + r'cm/sh/bar\.mcfunction', F +
                   F + r'cm/cn/rig/(?:tick|near|far)\.mcfunction',
                   F + r'cm/c2/rig_frozen\.mcfunction', F + r'cm/(?:ns|sl|ss|sp|dr|fu|em|cw)/rig/(?:tick|check|pose/.+)\.mcfunction',
                   F + r'cm/(?:kr|nj|cc|ci|cs|rv|pc)/rig/(?:tick|face|frozen|near|far|pose/.+)\.mcfunction']
+# Round D, lane DM (12-13, wip/d-motion; tools/dev/plan/combat/dm_progress.md): the avatar's death motion (the user: kneel, both
+# knees land, then the head drops; the end pose held). One body track (tools/player_motion/beat/clips.json `death`) for all seven:
+# the rig characters' clips death / death_i (char/motion/clips/<char>/death*, <char>_fx, events), the stand-in rig's frames
+# (char/motion/lite/k/*), the runtime char/motion/death/* behind the two contract functions player/death/pose_on / pose_off,
+# the guard line in char/motion/{tick,start,dash,dash_l,dash_b,beat/parry,beat/dodge,beat/wglow_on,beat/tint_on}, the driver's
+# re-arm in char/motion/init; the objectives dmOn / dmT / dmKind / dmChar and the published ticks #dmKnee / #dmHead / #dmLen tmp
+# (load, uninstall).
+LANE_DM = 'round D motion (12-13): the avatar\'s death motion - kneel, the head drops, the end pose held'
+ALLOW[LANE_DM] = [F + r'char/motion/.+', F + r'player/death/pose_(?:on|off)\.mcfunction', F + r'(?:load|uninstall)\.mcfunction']
 # groups whose files may also be gone (removed on purpose; every other gone file fails)
 ALLOW_GONE = {LANE_VP,                              # lane VP: fx/g/t_streak, t_streak_s, t_wash, fx/t_arc, fx/t_jolt
               LANE_WP,                              # lane WP: the dash clips / 나비아's dash fx + audio, beat/d/a14, a21

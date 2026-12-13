@@ -664,6 +664,12 @@ scoreboard players set #10 tmp 10
 scoreboard objectives remove vTtl
 
 # ===== 조절 지점 =====
+# round D (레인 DM): 사망 동작의 시간표 — player/death/pose_on 을 부른 틱에서 센 틱. #dmKnee 두 무릎이 바닥에 닿는 틱(쿵 소리), #dmHead 고개가 다 떨어진 틱,
+#   #dmLen 끝 자세가 된 틱(그 뒤로는 멈춰 있음). 동작의 원본은 tools/player_motion/beat/clips.json 의 death(marks · length): 여기 값만 바꾸면
+#   생성기가 멈춘다 — 클립을 고치고 이 세 줄을 맞춘 뒤 다시 생성한다
+scoreboard players set #dmKnee tmp 12
+scoreboard players set #dmHead tmp 22
+scoreboard players set #dmLen tmp 26
 # rift (build_rift.py)
 scoreboard players set #riftPm room 30
 # 로비 · 튜토리얼 · 설정 · 체험 방(lobby/): 항상 불러와 둠
@@ -844,6 +850,11 @@ scoreboard objectives add plClip dummy
 scoreboard objectives add plLen dummy
 scoreboard objectives add pbGlow dummy
 scoreboard objectives add pbTint dummy
+# round D (레인 DM): 사망 동작(char/motion/death/*, 생성기 tools/build_player_beat.mjs) — dmOn 자세가 켜짐(#on dmOn = 누군가 켜 둠) · dmT 보여 준 프레임 · dmKind 어느 리그 · dmChar 그 캐릭터
+scoreboard objectives add dmOn dummy
+scoreboard objectives add dmT dummy
+scoreboard objectives add dmKind dummy
+scoreboard objectives add dmChar dummy
 function rlk:player/def/beat/reset
 # 패링 불가 공격의 섬광: 같은 공격자에게 다시 띄우지 않는 간격(틱)
 scoreboard players set #npGap tmp 10

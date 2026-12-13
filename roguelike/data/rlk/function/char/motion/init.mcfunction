@@ -28,3 +28,4 @@ scoreboard players set #pmShDelay tmp 100
 execute as @a[tag=player] run function rlk:char/motion/stop
 kill @e[tag=rlk_pm]
 kill @e[tag=rlk_pm_basis]
+execute if score #on dmOn matches 1 run schedule function rlk:char/motion/death/run 1t
