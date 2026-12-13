@@ -1,94 +1,61 @@
 # 구역 건설 (normal0_5, 테마 5 우림): 칸(바닥 · 벽) → 바닥 · 벽 무늬 → 지형 → 낙사 구간 → 프롭. build/layouts3.py 가 만듦
-fill 0 200 -60 19 200 -41 minecraft:podzol
-fill 0 201 -60 19 211 -41 minecraft:moss_block
-fill 1 201 -59 18 211 -42 minecraft:air
-fill 1 210 -59 18 210 -42 minecraft:light[level=15]
-fill 0 208 -50 0 208 -50 minecraft:mossy_cobblestone
-fill 0 206 -59 0 209 -54 minecraft:mossy_cobblestone
-fill 0 211 -52 0 211 -50 minecraft:azalea_leaves[persistent=true]
-fill 19 211 -57 19 211 -55 minecraft:jungle_leaves[persistent=true]
-fill 19 211 -52 19 211 -48 minecraft:azalea_leaves[persistent=true]
-fill 19 207 -47 19 209 -43 minecraft:mud_bricks
-fill 19 204 -49 19 205 -45 minecraft:mud_bricks
-fill 12 210 -60 12 211 -60 minecraft:jungle_leaves[persistent=true]
-fill 1 201 -60 1 201 -60 minecraft:mossy_cobblestone
-fill 13 207 -60 17 207 -60 minecraft:mud_bricks
-fill 6 211 -60 10 211 -60 minecraft:stone
-fill 19 207 -60 19 209 -60 minecraft:stone
-fill 5 211 -41 9 211 -41 minecraft:jungle_leaves[persistent=true]
-fill 18 211 -41 18 211 -41 minecraft:mud_bricks
-fill 13 208 -41 14 209 -41 minecraft:mud_bricks
-fill 15 210 -41 15 211 -41 minecraft:jungle_leaves[persistent=true]
-fill 3 201 -41 3 211 -41 minecraft:jungle_log
-fill 3 205 -41 8 206 -41 minecraft:mossy_cobblestone
-fill 0 211 -60 19 211 -41 minecraft:polished_deepslate
-fill 1 211 -59 18 211 -42 minecraft:air
-fill 1 201 -59 9 201 -59 minecraft:podzol
-fill 14 201 -59 18 201 -55 minecraft:podzol
-fill 3 201 -58 13 201 -58 minecraft:podzol
-fill 4 201 -57 13 201 -57 minecraft:podzol
-fill 5 201 -56 13 201 -55 minecraft:podzol
-fill 6 201 -54 16 201 -46 minecraft:podzol
-fill 5 201 -46 5 201 -43 minecraft:podzol
-fill 17 201 -46 18 201 -42 minecraft:podzol
-fill 6 201 -45 7 201 -45 minecraft:podzol
-fill 15 201 -45 16 201 -45 minecraft:podzol
-fill 3 201 -44 4 201 -42 minecraft:podzol
-fill 6 201 -44 6 201 -43 minecraft:podzol
-fill 16 201 -44 16 201 -42 minecraft:podzol
-fill 1 201 -43 2 201 -42 minecraft:podzol
-fill 1 201 -58 2 201 -57 minecraft:dirt
-fill 1 202 -58 2 202 -57 minecraft:podzol
-fill 3 201 -57 3 201 -56 minecraft:dirt
-fill 3 202 -57 3 202 -56 minecraft:podzol
-fill 4 201 -56 4 201 -45 minecraft:dirt
-fill 4 202 -56 4 202 -45 minecraft:podzol
-fill 5 201 -54 5 201 -47 minecraft:dirt
-fill 5 202 -54 5 202 -47 minecraft:podzol
-fill 17 201 -54 18 201 -47 minecraft:dirt
-fill 17 202 -54 18 202 -47 minecraft:podzol
-fill 1 201 -45 3 201 -45 minecraft:dirt
-fill 1 202 -45 3 202 -45 minecraft:podzol
-fill 8 201 -45 14 201 -45 minecraft:dirt
-fill 8 202 -45 14 202 -45 minecraft:podzol
-fill 1 201 -44 2 201 -44 minecraft:dirt
-fill 1 202 -44 2 202 -44 minecraft:podzol
-fill 7 201 -44 7 201 -43 minecraft:dirt
-fill 7 202 -44 7 202 -43 minecraft:podzol
-fill 14 201 -44 15 201 -42 minecraft:dirt
-fill 14 202 -44 15 202 -42 minecraft:podzol
-fill 5 201 -42 6 201 -42 minecraft:dirt
-fill 5 202 -42 6 202 -42 minecraft:podzol
-fill 1 201 -56 2 202 -55 minecraft:dirt
-fill 1 203 -56 2 203 -55 minecraft:podzol
-fill 3 201 -55 3 202 -46 minecraft:dirt
-fill 3 203 -55 3 203 -46 minecraft:podzol
-fill 1 201 -46 2 202 -46 minecraft:dirt
-fill 1 203 -46 2 203 -46 minecraft:podzol
-fill 8 201 -44 13 202 -42 minecraft:dirt
-fill 8 203 -44 13 203 -42 minecraft:podzol
-fill 7 201 -42 7 202 -42 minecraft:dirt
-fill 7 203 -42 7 203 -42 minecraft:podzol
-fill 1 201 -54 2 203 -47 minecraft:dirt
-fill 1 204 -54 2 204 -47 minecraft:podzol
-fill 10 201 -59 11 207 -59 minecraft:mossy_cobblestone
-fill 10 208 -59 11 208 -59 minecraft:podzol
-fill 12 201 -59 13 207 -59 minecraft:stone
-fill 12 208 -59 13 208 -59 minecraft:podzol
-execute positioned 15 202 -47 run function rlk:room/prop/sf_lamp
-execute positioned 5 202 -57 run function rlk:room/prop/sf_ruin_x
-execute positioned 16 202 -56 run function rlk:room/prop/sf_log_z
-execute positioned 14 203 -44 run function rlk:room/prop/p_litter
-execute positioned 16 202 -58 run function rlk:room/prop/sf_fern
-execute positioned 16 202 -58 run function rlk:room/prop/sf_fern
-execute positioned 12 204 -43 run function rlk:room/prop/sf_moss
-execute positioned 8 202 -56 run function rlk:room/prop/sf_flower
-execute positioned 7 202 -57 run function rlk:room/prop/sf_moss
-execute positioned 17 203 -50 run function rlk:room/prop/sf_fern
-execute positioned 5 203 -48 run function rlk:room/prop/sf_moss
-execute positioned 2 202 -59 run function rlk:room/prop/sf_flower
-execute positioned 5 203 -54 run function rlk:room/prop/p_litter
-execute positioned 7 202 -50 run function rlk:room/prop/p_litter
-execute positioned 11 202 -52 run function rlk:room/prop/sf_fern
-setblock 10 209 -59 minecraft:fern keep
-setblock 13 209 -59 minecraft:jungle_leaves[persistent=true] keep
+# 조각 지음(tools/flatten_zones.py): #zs room = 조각 번호(1..n)인 줄만 실행되고 n 을 돌려준다(return). room/zb_slice 가 한 틱에 한 조각씩 부르고, 마지막 조각(벽 위로 보이는 높은 나무)은 문이 열리는 틱에 짓는다
+execute if score #zs room matches 1 run fill 0 200 -60 19 200 -41 minecraft:podzol
+execute if score #zs room matches 1 run fill 0 201 -60 0 209 -41 minecraft:moss_block
+execute if score #zs room matches 1 run fill 19 201 -60 19 209 -41 minecraft:moss_block
+execute if score #zs room matches 1 run fill 1 201 -60 18 209 -60 minecraft:moss_block
+execute if score #zs room matches 1 run fill 1 201 -41 18 209 -41 minecraft:moss_block
+execute if score #zs room matches 2 run fill 1 201 -59 18 208 -42 minecraft:air
+execute if score #zs room matches 2 run fill 1 209 -59 18 209 -42 minecraft:light[level=15]
+execute if score #zs room matches 2 run fill 0 207 -50 0 207 -50 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 0 205 -59 0 208 -54 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 0 210 -52 0 210 -50 minecraft:azalea_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 19 210 -57 19 210 -55 minecraft:jungle_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 19 210 -52 19 210 -48 minecraft:azalea_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 19 206 -47 19 208 -43 minecraft:mud_bricks
+execute if score #zs room matches 2 run fill 19 203 -49 19 204 -45 minecraft:mud_bricks
+execute if score #zs room matches 2 run fill 12 209 -60 12 210 -60 minecraft:jungle_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 13 206 -60 17 206 -60 minecraft:mud_bricks
+execute if score #zs room matches 2 run fill 6 210 -60 10 210 -60 minecraft:stone
+execute if score #zs room matches 2 run fill 19 206 -60 19 208 -60 minecraft:stone
+execute if score #zs room matches 2 run fill 5 210 -41 9 210 -41 minecraft:jungle_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 18 210 -41 18 210 -41 minecraft:mud_bricks
+execute if score #zs room matches 2 run fill 13 207 -41 14 208 -41 minecraft:mud_bricks
+execute if score #zs room matches 2 run fill 15 209 -41 15 210 -41 minecraft:jungle_leaves[persistent=true]
+execute if score #zs room matches 2 run fill 3 201 -41 3 210 -41 minecraft:jungle_log
+execute if score #zs room matches 2 run fill 3 204 -41 8 205 -41 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 0 210 -60 0 210 -41 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill 19 210 -60 19 210 -41 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill 1 210 -60 18 210 -60 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill 1 210 -41 18 210 -41 minecraft:polished_deepslate
+execute if score #zs room matches 2 run fill 1 210 -59 18 210 -42 minecraft:air
+execute if score #zs room matches 2 run fill 8 201 -45 14 201 -45 minecraft:podzol
+execute if score #zs room matches 2 run fill 7 201 -44 7 201 -43 minecraft:podzol
+execute if score #zs room matches 2 run fill 14 201 -44 15 201 -42 minecraft:podzol
+execute if score #zs room matches 2 run fill 5 201 -42 6 201 -42 minecraft:podzol
+execute if score #zs room matches 2 run fill 8 201 -44 13 201 -42 minecraft:dirt
+execute if score #zs room matches 2 run fill 8 202 -44 13 202 -42 minecraft:podzol
+execute if score #zs room matches 2 run fill 7 201 -42 7 201 -42 minecraft:dirt
+execute if score #zs room matches 2 run fill 7 202 -42 7 202 -42 minecraft:podzol
+execute if score #zs room matches 2 run fill 10 201 -59 11 206 -59 minecraft:mossy_cobblestone
+execute if score #zs room matches 2 run fill 10 207 -59 11 207 -59 minecraft:podzol
+execute if score #zs room matches 2 run fill 12 201 -59 13 206 -59 minecraft:stone
+execute if score #zs room matches 2 run fill 12 207 -59 13 207 -59 minecraft:podzol
+execute if score #zs room matches 2 positioned 15 201 -47 run function rlk:room/prop/sf_lamp
+execute if score #zs room matches 2 positioned 5 201 -57 run function rlk:room/prop/sf_ruin_x
+execute if score #zs room matches 2 positioned 16 201 -56 run function rlk:room/prop/sf_log_z
+execute if score #zs room matches 2 positioned 14 202 -44 run function rlk:room/prop/p_litter
+execute if score #zs room matches 2 positioned 16 201 -58 run function rlk:room/prop/sf_fern
+execute if score #zs room matches 2 positioned 16 201 -58 run function rlk:room/prop/sf_fern
+execute if score #zs room matches 2 positioned 12 203 -43 run function rlk:room/prop/sf_moss
+execute if score #zs room matches 2 positioned 8 201 -56 run function rlk:room/prop/sf_flower
+execute if score #zs room matches 2 positioned 7 201 -57 run function rlk:room/prop/sf_moss
+execute if score #zs room matches 2 positioned 17 201 -50 run function rlk:room/prop/sf_fern
+execute if score #zs room matches 2 positioned 5 201 -48 run function rlk:room/prop/sf_moss
+execute if score #zs room matches 2 positioned 2 201 -59 run function rlk:room/prop/sf_flower
+execute if score #zs room matches 2 positioned 5 201 -54 run function rlk:room/prop/p_litter
+execute if score #zs room matches 2 positioned 7 201 -50 run function rlk:room/prop/p_litter
+execute if score #zs room matches 2 positioned 11 201 -52 run function rlk:room/prop/sf_fern
+execute if score #zs room matches 2 run setblock 10 208 -59 minecraft:fern keep
+execute if score #zs room matches 2 run setblock 13 208 -59 minecraft:jungle_leaves[persistent=true] keep
+return 3

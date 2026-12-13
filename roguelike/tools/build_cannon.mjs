@@ -8,7 +8,10 @@ const arg=n=>process.argv[process.argv.indexOf(n)+1];
 const dp=path.resolve(arg('--datapack')),rp=path.resolve(arg('--resourcepack'));
 if(!fs.existsSync(path.join(dp,'pack.mcmeta'))||!fs.existsSync(path.join(rp,'pack.mcmeta')))throw Error('Both pack roots are required.');
 const put=(p,s)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,s.endsWith('\n')?s:s+'\n');};
-const fn=(n,s)=>put(path.join(dp,'data/rlk/function/cm/cn',n+'.mcfunction'),s);
+import {rigFile} from './cm_rig_near.mjs';
+const fn0=(n,s)=>put(path.join(dp,'data/rlk/function/cm/cn',n+'.mcfunction'),s);
+// round Z: rig/tick goes through tools/cm_rig_near.mjs (near select; the cannon does not always move its parts, so the rest stays)
+const fn=(n,s)=>fn0(n,rigFile('cn/'+n,s,(m,t)=>fn0(m.slice(3),t)));
 const json=(p,v)=>put(p,JSON.stringify(v,null,2));
 const parts=['head','body','right_arm','left_arm','right_leg','left_leg','carriage','barrel','fuse','flint'];
 function faces(u,v,w,h,d){const f=(a,b,c,e)=>({uv:[a/4,b/4,c/4,e/4],texture:'#skin',tintindex:0});return{east:f(u,v+d,u+d,v+d+h),north:f(u+d,v+d,u+d+w,v+d+h),west:f(u+d+w,v+d,u+2*d+w,v+d+h),south:f(u+2*d+w,v+d,u+2*d+2*w,v+d+h),up:f(u+d,v,u+d+w,v+d),down:f(u+d+w,v+d,u+d+2*w,v)};}
@@ -109,6 +112,7 @@ execute as @e[tag=rlk_cmlink] if score @s cmId = #cnId tmp run tag @s add rlk_cm
 execute if score @s cmAH matches 1 as @e[tag=rlk_cn_this,tag=rlk_cn_part] run data modify entity @s item.components."minecraft:custom_model_data" set value {colors:[16777215]}
 execute if score @s cmAH matches 1.. run scoreboard players remove @s cmAH 1
 execute if score @s frzT matches 1.. run return run function rlk:cm/cn/rig/frozen
+execute if score @s grgT matches 1.. run return run function rlk:cm/cn/rig/frozen
 scoreboard players add @s cmAF 1
 execute if score @s cmAF matches 48.. run scoreboard players set @s cmAF 0
 scoreboard players operation #cnPose tmp = @s cmAF

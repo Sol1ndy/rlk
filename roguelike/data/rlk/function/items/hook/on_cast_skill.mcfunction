@@ -17,6 +17,7 @@ execute if score @s it_sesshou_sakura matches 1.. run function rlk:items/proc/sa
 # 바람 신의 시: 띄워 올리기
 execute if score @s it_skyward_verse matches 1.. run function rlk:items/proc/updraft
 execute if score @s it_lumidouce_case matches 1.. run function rlk:items/proc/case_place
+execute if score @s it_dragon_flame matches 1.. run scoreboard players operation #itAw itv > #dragDur tmp
 execute if score @s it_dragon_flame matches 1.. run scoreboard players operation #dragT itv = #dragDur tmp
 execute if score @s it_tengu_feather matches 1.. run function rlk:items/proc/tengu_place
 execute if score @s it_night_stars matches 1.. run function rlk:items/proc/night_start
@@ -24,6 +25,7 @@ execute if score @s it_night_stars matches 1.. run function rlk:items/proc/night
 execute if score @s it_contract_ink matches 1.. run function rlk:items/proc/ink
 execute if score @s it_exorcist_charm matches 1.. run function rlk:items/proc/exorcist
 execute if score @s it_nurse_syringe matches 1.. run function rlk:items/proc/nurse_gain
+execute if score @s it_water_lily matches 1.. run scoreboard players operation #itAw itv > #lilyDur tmp
 execute if score @s it_water_lily matches 1.. run scoreboard players operation #lilyT itv = #lilyDur tmp
 execute if score @s it_moon_chalice matches 1.. run function rlk:items/proc/cg_rip_start
 # 튜토리얼: 스킬(3단계 · 캐릭터 2쪽)

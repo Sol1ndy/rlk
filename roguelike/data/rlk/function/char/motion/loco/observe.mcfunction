@@ -1,6 +1,10 @@
 # Centiblock displacement, not requested velocity: a wall stops the gait.
-execute store result score #pmX tmp run data get entity @e[tag=rlk_av,limit=1] Pos[0] 100
-execute store result score #pmZ tmp run data get entity @e[tag=rlk_av,limit=1] Pos[2] 100
+# round Z: the avatar carries the rig displays, so one NBT read of it serialises all of them - its place is read through a
+# marker set down on it for this command (rlk:util/pos_at, the same doubles).
+data remove storage rlk:pos p
+execute at @e[tag=rlk_av,limit=1] summon minecraft:marker run function rlk:util/pos_at
+execute store result score #pmX tmp run data get storage rlk:pos p[0] 100
+execute store result score #pmZ tmp run data get storage rlk:pos p[2] 100
 scoreboard players operation #pmDX tmp = #pmX tmp
 scoreboard players operation #pmDZ tmp = #pmZ tmp
 scoreboard players operation #pmDX tmp -= @s pmPX
