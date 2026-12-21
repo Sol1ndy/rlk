@@ -580,6 +580,11 @@ RLK_DEV=$DEV bash /home/user/rlk/roguelike/tools/dev/loadcheck.sh /home/user/rlk
 
 ### 0-9. 열린 항목 · 알려진 문제 (12-13d)
 **사용자에게 물은 것 (답 대기; 답이 올 때까지 기본값으로 진행)**
+- (12-21) 사용자: 「맵 구상하는 데 한계를 느껴서 보류하고, 홍련 보스전만 떼서 새로운 맵을 만들려고 해. 다른 세션에서 시작할 수 있을까?」 → 맵 구상은
+  보류. 홍련 보스전(아래 「홍련」 절, `boss/scarlet/` · `tools/build_mboss_scarlet.py` · 경기장 `hr_field`)만 떼어 새 맵을 만드는 일은 **새 세션**에서
+  시작한다. 그 세션은 이 가지(`claude/exciting-pascal-ek1vuy`, 12-13d)에서 시작하고(0-2; `main` 아님), 리소스팩은 `origin/wip/rp-snapshot` 의
+  `rlk_hud_resourcepack_1213c.zip` 을 쓴다(사용자에게 다시 받을 필요 없음). 「새 맵」이 이 팩 안의 새 모드인지, 홍련만 든 별도 데이터팩인지는 그 세션이
+  사용자에게 먼저 묻는다.
 - (12-13d) 사용자의 「인벤토리 아이템 클릭하니까 안 버려지고 손에 남아있어 … 버리려고 하거나 인벤토리 닫으면 증발해」 · 「잠긴 칸 아이템도 옮길 수 있어」: 어느
   모드에서 본 것인지 물음(확인 명령: `/data get entity @s playerGameType` — 1 이면 크리에이티브, `/scoreboard players get @s devMode` — 1 이면 개발자 모드).
   실제 26.3 서버의 평소 플레이(서바이벌 · 모험, 개발자 모드 꺼짐)에서는 클릭 = 발밑 드롭 + 커서 비움, 잠긴 칸 방벽 복구가 그대로 된다(`dt/real_inv.py`).
