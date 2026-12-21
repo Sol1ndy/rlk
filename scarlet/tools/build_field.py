@@ -1,0 +1,438 @@
+#!/usr/bin/env python3
+"""build_field.py: the wild valley map of the 홍련 pack (map lane; design tools/dev/plan/split/map.md).
+
+    python3 tools/build_field.py [--stats]
+
+Reads tools/field_terrain.py (the shared terrain the arena theme tools/mboss_arena_hr_field.py also builds from) and writes:
+  data/rlk/structure/field/*.nbt       one structure template per piece (a chunk column, cut to the part outside the arena box)
+  data/rlk/function/field/**           init, the sliced build (build/start ... build/done), gates, data
+  data/minecraft/dimension/overworld.json   the flat world (grass_block top at y 200, plains, no features / structures / lakes)
+  data/rlk/function/flow/on_field_built.mcfunction   an empty hook stub, only when missing (the flow lane owns it)
+The generator owns data/rlk/function/field/** and data/rlk/structure/field/** (stale files there are removed). Byte-stable:
+two runs give the same tree.
+
+Runtime (scoreboard objective `field`, storage rlk:field):
+  rlk:field/build/start   (re)build everything: the valley pieces one step per tick, then the arena (mboss/arena/hr_field
+                          rebuild job), then #fieldBuilt field 1 and the hook rlk:flow/on_field_built
+  #fieldStep field = pieces steps done (0..#fieldSteps), #fieldPhase field: 0 idle, 1 valley, 2 arena, 3 done
+  rlk:field/gate/<1..4>/close | open, rlk:field/gate/arena/close | open (the barrier ring cells in the arrival gap)
+  rlk:field/data          storage rlk:field map: spawn, zones, gates, arena entry line / respawn, floor bounds
+"""
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parent
+sys.path.insert(0, str(TOOLS))
+sys.dont_write_bytecode = True
+import field_terrain as T  # noqa: E402
+import field_nbt as N  # noqa: E402
+
+FN = ROOT / 'data/rlk/function'
+ST = ROOT / 'data/rlk/structure/field'
+DATA_VERSION = 5023              # 26.3 (server jar version.json world_version)
+STEP_BUDGET = 9000               # blocks placed per build tick (pieces are grouped up to this; a piece is never split)
+WINDOW = 5                       # steps whose chunks are forceloaded ahead of the running step
+AIR_TOP_PAD = 2                  # the air fill reaches this far over a piece's highest block (re-runs clear old leftovers)
+ARENA_STAMP = 'hr_field@1:moon'
+
+# the arena seam: the arrival gap (registry walls) and the respawn / entry
+GAP_X = (879, 881)
+ENTRY = {'x0': 878.0, 'x1': 884.0, 'z': 33.0}           # crossing to z < 33.0 (northward) inside x0..x1 = in the arena
+RESPAWN = (880.5, 201.0, 42.5, 180.0, 0.0)              # outside the gap, facing north (yaw 180)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the region and its pieces
+
+def bounds():
+    xs = [p[0] for p in T.PATH]
+    zs = [p[1] for p in T.PATH]
+    x0, x1 = math.floor(min(xs)) - 90, math.ceil(max(xs)) + 90
+    z0, z1 = math.floor(min(zs)) - 90, math.ceil(max(zs)) + 90
+    # the far ridges north of the arena
+    z0 = min(z0, -175)
+    return x0, z0, x1, z1
+
+
+def chunk_rects():
+    """[(cx, cz, [(x0, z0, x1, z1) ...])]: chunk columns with something to build, cut to the parts outside the arena box,
+    ordered from the spawn end (south) to the arena in a serpentine (compact forceload windows)"""
+    x0, z0, x1, z1 = bounds()
+    bx0, bz0, bx1, bz1 = T.ARENA_BOX
+    out = []
+    cz_list = list(range(z1 // 16, z0 // 16 - 1, -1))
+    for i, cz in enumerate(cz_list):
+        cxs = list(range(x0 // 16, x1 // 16 + 1))
+        if i % 2:
+            cxs.reverse()
+        for cx in cxs:
+            ax0, az0, ax1, az1 = cx * 16, cz * 16, cx * 16 + 15, cz * 16 + 15
+            need = False
+            for z in range(az0 - 9, az1 + 10):
+                for x in range(ax0 - 9, ax1 + 10):
+                    if T.in_arena_box(x, z):
+                        continue
+                    if T.top_y(x, z) > T.GROUND or T.walkable(x, z):
+                        need = True
+                        break
+                if need:
+                    break
+            if not need:
+                continue
+            rects = _cut(ax0, az0, ax1, az1, bx0, bz0, bx1, bz1)
+            if rects:
+                out.append((cx, cz, rects))
+    return out
+
+
+def _cut(ax0, az0, ax1, az1, bx0, bz0, bx1, bz1):
+    """the parts of rect a outside rect b (<= 4 rects)"""
+    if ax1 < bx0 or ax0 > bx1 or az1 < bz0 or az0 > bz1:
+        return [(ax0, az0, ax1, az1)]
+    out = []
+    if az0 < bz0:
+        out.append((ax0, az0, ax1, bz0 - 1))
+    if az1 > bz1:
+        out.append((ax0, bz1 + 1, ax1, az1))
+    mz0, mz1 = max(az0, bz0), min(az1, bz1)
+    if ax0 < bx0:
+        out.append((ax0, mz0, bx0 - 1, mz1))
+    if ax1 > bx1:
+        out.append((bx1 + 1, mz0, ax1, mz1))
+    return out
+
+
+def _pname(cx, cz, k):
+    f = lambda v: f'm{-v}' if v < 0 else str(v)
+    return f'c{f(cx)}_{f(cz)}' + (f'_{k}' if k else '')
+
+
+def pieces():
+    """[{name, rect, chunk, blocks {(x, y, z): state}, ymax}] (natural ground cells dropped)"""
+    out = []
+    for cx, cz, rects in chunk_rects():
+        for k, (x0, z0, x1, z1) in enumerate(rects):
+            raw = T.blocks_in(x0, z0, x1, z1, skip=T.in_arena_box)
+            blocks = {c: b for c, b in raw.items() if not (c[1] == T.GROUND and b == 'minecraft:grass_block') and c[1] >= T.GROUND - 1}
+            if not blocks:
+                continue
+            out.append({'name': _pname(cx, cz, k), 'rect': (x0, z0, x1, z1), 'chunk': (cx, cz), 'blocks': blocks,
+                        'ymax': max(c[1] for c in blocks)})
+    return out
+
+
+def steps(ps):
+    """group consecutive pieces into build steps of <= STEP_BUDGET blocks (+ the air fill volume / 8)"""
+    out, cur, cost = [], [], 0
+    for p in ps:
+        x0, z0, x1, z1 = p['rect']
+        c = len(p['blocks']) + (x1 - x0 + 1) * (z1 - z0 + 1) * (p['ymax'] + AIR_TOP_PAD - T.STAND + 1) // 8
+        p['cost'] = c
+        if cur and cost + c > STEP_BUDGET:
+            out.append(cur)
+            cur, cost = [], 0
+        cur.append(p)
+        cost += c
+    if cur:
+        out.append(cur)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# writing
+
+class Out:
+    def __init__(self):
+        self.files = {}
+
+    def fn(self, rel, lines):
+        self.files[FN / (rel + '.mcfunction')] = ('\n'.join(lines) + '\n').encode('utf-8')
+
+    def raw(self, path, data):
+        self.files[path] = data
+
+    def commit(self, owned):
+        for p, data in self.files.items():
+            p.parent.mkdir(parents=True, exist_ok=True)
+            if not p.exists() or p.read_bytes() != data:
+                p.write_bytes(data)
+        removed = 0
+        for d in owned:
+            if not d.exists():
+                continue
+            for p in sorted(d.rglob('*'), reverse=True):
+                if p.is_file() and p not in self.files:
+                    p.unlink()
+                    removed += 1
+                elif p.is_dir() and not any(p.iterdir()):
+                    p.rmdir()
+        return removed
+
+
+def fmt(v):
+    s = f'{v:.2f}'.rstrip('0').rstrip('.')
+    return s if s not in ('-0',) else '0'
+
+
+def snbt(v):
+    if isinstance(v, dict):
+        return '{' + ','.join(f'{k}:{snbt(x)}' for k, x in v.items()) + '}'
+    if isinstance(v, (list, tuple)):
+        return '[' + ','.join(snbt(x) for x in v) + ']'
+    if isinstance(v, bool):
+        return '1b' if v else '0b'
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, float):
+        return fmt(v) + 'd'
+    return json.dumps(v, ensure_ascii=False)
+
+
+def zone_points():
+    """[{id, c, r, trig, mobs}] per zone (0 spawn .. 4 elite; 5 = the final approach, no fight)"""
+    out = []
+    for zn, cx, cz, r, amp in T.DISCS:
+        s = T.ZONE_S[zn]
+        px, pz, w, (dx, dz) = T.path_at(s)
+        # the trigger: where the path enters the clearing (r - 2 before the centre along the path)
+        ex, ez, _w, _d = T.path_at(max(0.0, s - r + 2.0))
+        mobs = []
+        if zn:
+            # the far half of the clearing (toward the exit): a fan of points on the floor
+            n = {1: 5, 2: 3, 3: 3, 4: 3}[zn]
+            fx, fz, _w2, (fdx, fdz) = T.path_at(s + r * 0.35)
+            for i in range(n):
+                a = (i - (n - 1) / 2) * (0.55 if zn == 1 else 0.7)
+                ca, sa = math.cos(a), math.sin(a)
+                vx, vz = fdx * ca - fdz * sa, fdx * sa + fdz * ca
+                d = r * (0.25 if i == (n - 1) // 2 else 0.4)
+                mx, mz = math.floor(fx + vx * d) + 0.5, math.floor(fz + vz * d) + 0.5
+                assert T.walkable(math.floor(mx), math.floor(mz)), (zn, mx, mz)
+                mobs.append((mx, 201.0, mz))
+        yaw = math.degrees(math.atan2(-dx, dz)) % 360
+        out.append({'id': zn, 'c': (round(cx, 2), 201.0, round(cz, 2)), 'r': r, 'trig': (round(ex, 2), 201.0, round(ez, 2)),
+                    'trig_r': 4.0 if zn else 3.0, 'yaw': round(yaw, 1), 'mobs': mobs})
+    return out
+
+
+def spawn_point():
+    s = T.ZONE_S[0] + 4.0
+    x, z, w, (dx, dz) = T.path_at(s)
+    yaw = math.degrees(math.atan2(-dx, dz)) % 360
+    return (math.floor(x) + 0.5, 201.0, math.floor(z) + 0.5, round(yaw, 1), 0.0)
+
+
+def floor_bounds():
+    xs, zs = [], []
+    x0, z0, x1, z1 = bounds()
+    for z in range(z0, z1 + 1):
+        for x in range(x0, x1 + 1):
+            if T.walkable(x, z):
+                xs.append(x)
+                zs.append(z)
+    return min(xs), min(zs), max(xs), max(zs), len(xs)
+
+
+def arena_gap_cells():
+    """the barrier-ring cells (25 < d <= 27 from C) in the arrival gap columns x 879..881, south of C"""
+    out = []
+    for z in range(int(T.C[1]), int(T.C[1]) + 30):
+        for x in range(GAP_X[0], GAP_X[1] + 1):
+            d = math.hypot(x + 0.5 - T.C[0], z + 0.5 - T.C[1])
+            if 25.0 < d <= 27.0:
+                out.append((x, z))
+    return out
+
+
+def main():
+    stats = '--stats' in sys.argv
+    out = Out()
+    ps = pieces()
+    sts = steps(ps)
+    nst = len(sts)
+    # structures + steps
+    chunk_of = []
+    for k, st in enumerate(sts):
+        chunk_of.append(sorted({p['chunk'] for p in st}))
+    for p in ps:
+        x0, z0, x1, z1 = p['rect']
+        rel = {(x - x0, y - (T.GROUND - 1), z - z0): b for (x, y, z), b in p['blocks'].items()}
+        size = (x1 - x0 + 1, p['ymax'] - (T.GROUND - 1) + 1, z1 - z0 + 1)
+        out.raw(ST / f'{p["name"]}.nbt', N.dumps(N.template(rel, size, DATA_VERSION)))
+    for k, st in enumerate(sts):
+        lines = [f'# GENERATED by tools/build_field.py: build step {k + 1}/{nst} ({len(st)} piece(s), '
+                 f'{sum(len(p["blocks"]) for p in st)} blocks). In minecraft:overworld; fails until its chunks are loaded.']
+        for cx, cz in chunk_of[k]:
+            lines.append(f'execute unless loaded {cx * 16} {T.GROUND} {cz * 16} run return fail')
+        for p in st:
+            x0, z0, x1, z1 = p['rect']
+            lines.append(f'fill {x0} {T.STAND} {z0} {x1} {p["ymax"] + AIR_TOP_PAD} {z1} minecraft:air strict')
+            lines.append(f'place template rlk:field/{p["name"]} {x0} {T.GROUND - 1} {z0} none none 1 0 strict')
+        # the forceload window: the chunks of step k + WINDOW + 1 come in; this step's chunks go unless still needed
+        ahead = set()
+        for j in range(k + 1, min(nst, k + WINDOW + 2)):
+            ahead |= set(chunk_of[j])
+        if k + WINDOW + 1 < nst:
+            for cx, cz in chunk_of[k + WINDOW + 1]:
+                lines.append(f'forceload add {cx * 16} {cz * 16}')
+        for cx, cz in chunk_of[k]:
+            if (cx, cz) not in ahead:
+                lines.append(f'forceload remove {cx * 16} {cz * 16}')
+        lines.append('return 1')
+        out.fn(f'field/build/s/{k}', lines)
+    first = set()
+    for j in range(min(nst, WINDOW + 1)):
+        first |= set(chunk_of[j])
+    # runtime functions
+    out.fn('field/init', [
+        '# GENERATED by tools/build_field.py. The map objective (idempotent; the flow lane calls it from load).',
+        'scoreboard objectives add field dummy',
+        'execute unless score #fieldBuilt field matches 0.. run scoreboard players set #fieldBuilt field 0',
+        'execute unless score #fieldPhase field matches 0.. run scoreboard players set #fieldPhase field 0',
+        f'scoreboard players set #fieldSteps field {nst}',
+        'execute if score #fieldPhase field matches 1..2 run schedule function rlk:field/build/tick 1t replace',
+        'function rlk:field/data'])
+    out.fn('field/build/start', [
+        '# GENERATED by tools/build_field.py. (Re)build the whole map: the valley (steps of structure pieces, one step per tick,',
+        f'# {nst} steps), then the arena hr_field (its mboss rebuild job), then #fieldBuilt field 1 + rlk:flow/on_field_built.',
+        '# Idempotent: every piece clears its own columns (y 201 up) before its template; the arena job clears its box.',
+        'function rlk:field/init',
+        'scoreboard players set #fieldBuilt field 0',
+        'scoreboard players set #fieldPhase field 1',
+        'scoreboard players set #fieldStep field 0',
+        'scoreboard players set #fieldWait field 0',
+        'scoreboard players set #fieldArena field 0']
+        + [f'execute in minecraft:overworld run forceload add {cx * 16} {cz * 16}' for cx, cz in sorted(first)]
+        + ['schedule function rlk:field/build/tick 1t replace'])
+    out.fn('field/build/tick', [
+        '# GENERATED by tools/build_field.py. One build step per tick (phase 1 the valley, phase 2 the arena job).',
+        'execute if score #fieldPhase field matches 2 run return run function rlk:field/build/arena',
+        'execute unless score #fieldPhase field matches 1 run return 0',
+        'execute store result storage rlk:field build.i int 1 run scoreboard players get #fieldStep field',
+        'scoreboard players set #fieldOk field 0',
+        'execute in minecraft:overworld store success score #fieldOk field run function rlk:field/build/step with storage rlk:field build',
+        'execute if score #fieldOk field matches 1 run scoreboard players set #fieldWait field 0',
+        'execute if score #fieldOk field matches 1 run scoreboard players add #fieldStep field 1',
+        'execute if score #fieldOk field matches 0 run scoreboard players add #fieldWait field 1',
+        '# a step whose chunks never load (600 t): forceload them again and keep waiting',
+        'execute if score #fieldWait field matches 600.. run function rlk:field/build/reload with storage rlk:field build',
+        'execute if score #fieldStep field >= #fieldSteps field run scoreboard players set #fieldPhase field 2',
+        'schedule function rlk:field/build/tick 1t replace'])
+    out.fn('field/build/step', ['# GENERATED by tools/build_field.py. (macro i) Run build step i (fails while its chunks load).',
+                                '$return run function rlk:field/build/s/$(i)'])
+    out.fn('field/build/reload', ['# GENERATED by tools/build_field.py. (macro i) Forceload the chunks of step i again.',
+                                  'scoreboard players set #fieldWait field 0',
+                                  '$function rlk:field/build/fl/$(i)'])
+    for k in range(nst):
+        out.fn(f'field/build/fl/{k}', [f'# GENERATED by tools/build_field.py: forceload the chunks of step {k}.']
+               + [f'execute in minecraft:overworld run forceload add {cx * 16} {cz * 16}' for cx, cz in chunk_of[k]])
+    out.fn('field/build/arena', [
+        '# GENERATED by tools/build_field.py. Phase 2: the arena hr_field. Once: a forced rebuild job (mboss engine, its box',
+        '# forceloaded); then wait until its stamp says the default look is built.',
+        f'execute if score #fieldArena field matches 1.. if data storage rlk:mboss {{built_hr_field:"{ARENA_STAMP}"}} '
+        'unless score #mbArBuild mb matches 1.. run return run function rlk:field/build/done',
+        'execute if score #fieldArena field matches 0 if score #mbArBuild mb matches 1.. run return run schedule function rlk:field/build/tick 1t replace',
+        'execute if score #fieldArena field matches 0 run function rlk:mboss/ar/hr_field/fl_on',
+        'execute if score #fieldArena field matches 0 in minecraft:overworld run function rlk:mboss/arena/hr_field/rebuild',
+        'execute if score #fieldArena field matches 0 run scoreboard players set #fieldArena field 1',
+        'schedule function rlk:field/build/tick 1t replace'])
+    out.fn('field/build/done', [
+        '# GENERATED by tools/build_field.py. The map is built: #fieldBuilt field 1, the hook for the flow lane.',
+        'scoreboard players set #fieldPhase field 3',
+        'scoreboard players set #fieldBuilt field 1',
+        'function rlk:flow/on_field_built'])
+    out.fn('field/build/stop', [
+        '# GENERATED by tools/build_field.py. Stop a running build (the map stays half built; #fieldBuilt 0).',
+        'scoreboard players set #fieldPhase field 0',
+        'scoreboard players set #fieldBuilt field 0',
+        'schedule clear rlk:field/build/tick',
+        'execute in minecraft:overworld run forceload remove all'])
+    # gates
+    gates = {}
+    for n in sorted(T.GATE_STYLE):
+        gb = T.gate_blocks(n)
+        box = T.gate_box(n)
+        gates[n] = box
+        close = [f'# GENERATED by tools/build_field.py: close gate {n} ({T.GATE_STYLE[n]}; box {box}). In minecraft:overworld.']
+        for (x, y, z), b in sorted(gb.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
+            close.append(f'setblock {x} {y} {z} {b} strict')
+        out.fn(f'field/gate/{n}/close', close)
+        opn = [f'# GENERATED by tools/build_field.py: open gate {n} (its cells back to air; the base map has nothing there).']
+        cols = sorted(T.gate_cells(n))
+        rows = {}
+        for x, z in cols:
+            rows.setdefault(z, []).append(x)
+        for z in sorted(rows):
+            xs = sorted(rows[z])
+            a = xs[0]
+            for i in range(1, len(xs) + 1):
+                if i == len(xs) or xs[i] != xs[i - 1] + 1:
+                    opn.append(f'fill {a} {T.GATE_Y[0]} {z} {xs[i - 1]} {T.GATE_Y[1]} {z} minecraft:air strict')
+                    if i < len(xs):
+                        a = xs[i]
+        out.fn(f'field/gate/{n}/open', opn)
+    gap = arena_gap_cells()
+    out.fn('field/gate/arena/close', ['# GENERATED by tools/build_field.py: close the arrival gap of the arena ring again (barrier, y 201..215,',
+                                      '# exactly the arena layout\'s cells: the arena build and its looks never differ there).']
+           + [f'fill {x} 201 {z} {x} 215 {z} minecraft:barrier strict' for x, z in gap])
+    out.fn('field/gate/arena/open', ['# GENERATED by tools/build_field.py: open the arrival gap in the arena\'s barrier ring (walk in from the valley).']
+           + [f'fill {x} 201 {z} {x} 215 {z} minecraft:air strict' for x, z in gap])
+    # data
+    sp = spawn_point()
+    zs = zone_points()
+    fb = floor_bounds()
+    m = {'spawn': {'x': sp[0], 'y': sp[1], 'z': sp[2], 'yaw': sp[3], 'pitch': sp[4]},
+         'zones': [{'id': z['id'], 'c': list(z['c']), 'r': z['r'], 'trig': list(z['trig']), 'trig_r': z['trig_r'],
+                    'yaw': z['yaw'], 'mobs': [list(p) for p in z['mobs']]} for z in zs],
+         'gates': [{'n': n, 'box': list(b), 'style': T.GATE_STYLE[n]} for n, b in gates.items()],
+         'arena': {'entry': {'x0': ENTRY['x0'], 'x1': ENTRY['x1'], 'z': ENTRY['z']},
+                   'respawn': {'x': RESPAWN[0], 'y': RESPAWN[1], 'z': RESPAWN[2], 'yaw': RESPAWN[3], 'pitch': RESPAWN[4]},
+                   'gap': [list(c) for c in gap]},
+         'floor': {'x0': fb[0], 'z0': fb[1], 'x1': fb[2], 'z1': fb[3], 'y': 201, 'cells': fb[4]}}
+    # floats as doubles
+    def fl(v):
+        if isinstance(v, dict):
+            return {k: fl(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [fl(x) for x in v]
+        if isinstance(v, float):
+            return float(v)
+        return v
+    m = fl(m)
+    for z in m['zones']:
+        z['r'] = float(z['r'])
+    out.fn('field/data', ['# GENERATED by tools/build_field.py: the map points (storage rlk:field map; see tools/dev/plan/split/map.md).',
+                          f'data modify storage rlk:field map set value {snbt(m)}'])
+    # worldgen
+    dim = {'type': 'minecraft:overworld',
+           'generator': {'type': 'minecraft:flat',
+                         'settings': {'biome': 'minecraft:plains', 'features': False, 'lakes': False,
+                                      'layers': [{'block': 'minecraft:bedrock', 'height': 1}, {'block': 'minecraft:stone', 'height': 260},
+                                                 {'block': 'minecraft:dirt', 'height': 3}, {'block': 'minecraft:grass_block', 'height': 1}],
+                                      'structure_overrides': []}}}
+    out.raw(ROOT / 'data/minecraft/dimension/overworld.json', (json.dumps(dim, indent=2) + '\n').encode('utf-8'))
+    hook = FN / 'flow/on_field_built.mcfunction'
+    if not hook.exists():
+        out.raw(hook, b'# Hook (flow lane): called once when rlk:field/build/start has built the whole map. Empty stub from tools/build_field.py.\n')
+    removed = out.commit([FN / 'field', ST])
+    nb = sum(len(p['blocks']) for p in ps)
+    size = sum(len(d) for p, d in out.files.items() if p.suffix == '.nbt')
+    print(f'field: {len(ps)} pieces, {nst} steps (<= {STEP_BUDGET} cost), {nb} blocks placed by templates, '
+          f'templates {size / 1e6:.2f} MB, floor {fb[4]} cells x {fb[0]}..{fb[2]} z {fb[1]}..{fb[3]}, length {T.LENGTH:.0f} b; '
+          f'{removed} stale removed.')
+    if stats:
+        costs = [sum(p['cost'] for p in st) for st in sts]
+        print('step cost max', max(costs), 'mean', sum(costs) // len(costs))
+        print('spawn', sp)
+        for z in zs:
+            print('zone', z)
+        for n, b in gates.items():
+            print('gate', n, b, len(T.gate_cells(n)))
+
+
+if __name__ == '__main__':
+    main()
