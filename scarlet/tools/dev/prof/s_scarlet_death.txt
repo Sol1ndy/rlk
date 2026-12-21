@@ -1,0 +1,33 @@
+# scarlet/ smoke run 2 (gate 6): the pack's own death path (player/die -> death room -> 「돌아가기」 = death/finish) during the fight, then
+# /reload. Same copy of the pack as s_scarlet.txt (flow markers, #stHp x10); start from a fresh world (rm -rf $RLK_DEV/mcprof/world)
+wait 120
+con function rlk:boss/test/special {id:"scarlet"}
+wait 400
+con scoreboard players get #mbOn mb
+input j
+wait 25
+input -
+wait 100
+mark die
+con execute as Bot run function rlk:player/die
+wait 150
+con scoreboard players get Bot dthP
+con execute as Bot run data get entity @s Pos
+con scoreboard players get #mbOn mb
+con execute as Bot run function rlk:player/death/finish
+wait 60
+con scoreboard players get #mbOn mb
+con scoreboard players get #mbLive mb
+con scoreboard players get #spOn mb
+con scoreboard players get Bot dthP
+con scoreboard players get Bot dead
+con scoreboard players get Bot curHealth
+con execute as Bot run data get entity @s Pos
+mark reload
+con reload
+wait 60
+con scoreboard players get Bot curHealth
+con scoreboard players get Bot maxHealth
+con tick query
+mark end
+quit

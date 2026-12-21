@@ -1,0 +1,90 @@
+# scarlet/ smoke run (gate 6). Run on a copy of the pack whose flow stubs end with `say FLOW <hook>` (so the log shows each hook) and
+# whose load sets #stHp tmp 2680 (x10: the bot only clicks, it never parries or dodges): PROF_MAX=480 srv.sh start <copy>; bot.py ... this file
+wait 120
+mark join
+con scoreboard players get Bot curHealth
+con scoreboard players get Bot maxHealth
+con tag Bot list
+mark start
+con function rlk:boss/test/special {id:"scarlet"}
+wait 100
+con scoreboard players get #spOn mb
+con scoreboard players get #mbOn mb
+wait 200
+con scoreboard players get #mbOn mb
+wait 200
+con scoreboard players get #mbOn mb
+con execute as Bot run data get entity @s Pos
+# CS0: hold jump 25 ticks
+input j
+wait 25
+input -
+wait 60
+mark fight
+look 180 5
+attack 300 6
+con scoreboard players get @e[tag=rlk_mb_body,limit=1] mhpC
+con scoreboard players get #ph hr
+con scoreboard players get Bot curHealth
+con execute as Bot run function rlk:dev/refill_one
+con tick query
+attack 300 6
+con scoreboard players get @e[tag=rlk_mb_body,limit=1] mhpC
+con scoreboard players get #ph hr
+con scoreboard players get Bot curHealth
+con execute as Bot run function rlk:dev/refill_one
+attack 300 6
+con scoreboard players get @e[tag=rlk_mb_body,limit=1] mhpC
+con scoreboard players get #ph hr
+con scoreboard players get Bot curHealth
+con execute as Bot run function rlk:dev/refill_one
+con tick query
+attack 300 6
+con scoreboard players get @e[tag=rlk_mb_body,limit=1] mhpC
+con scoreboard players get #ph hr
+con scoreboard players get Bot curHealth
+con scoreboard players get Bot dead
+con execute as Bot run function rlk:dev/refill_one
+attack 300 6
+con scoreboard players get @e[tag=rlk_mb_body,limit=1] mhpC
+con scoreboard players get #ph hr
+con scoreboard players get Bot curHealth
+con scoreboard players get Bot dead
+con tick query
+mark kill
+con execute as Bot run function rlk:dev/refill_one
+con function rlk:boss/test/kill
+wait 300
+con scoreboard players get #mbOn mb
+con scoreboard players get #mbLive mb
+wait 600
+con scoreboard players get #mbLive mb
+wait 700
+con scoreboard players get #mbOn mb
+con scoreboard players get #mbLive mb
+con scoreboard players get #spOn mb
+con scoreboard players get #mbTest mb
+wait 100
+mark death
+con function rlk:boss/test/special {id:"scarlet"}
+wait 200
+con scoreboard players get #mbOn mb
+input j
+wait 25
+input -
+wait 60
+con kill Bot
+wait 120
+con scoreboard players get Bot dthP
+con scoreboard players get Bot dead
+con execute as Bot run function rlk:player/death/finish
+wait 40
+con scoreboard players get #mbOn mb
+con scoreboard players get #mbLive mb
+con scoreboard players get #spOn mb
+con scoreboard players get Bot dead
+con scoreboard players get Bot curHealth
+con execute as Bot run data get entity @s Pos
+con tick query
+mark end
+quit
