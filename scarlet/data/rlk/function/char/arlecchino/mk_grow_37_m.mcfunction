@@ -1,1 +1,0 @@
-$data merge entity @s {start_interpolation:0,transformation:{translation:[-0.3958f,$(ty)f,$(tz)f],left_rotation:[0.0000f,0.0000f,0.4819f,0.8762f],right_rotation:[0.0000f,0.0000f,0.0000f,1.0000f],scale:[0.1910f,0.0140f,0.0080f]}}

@@ -1,4 +1,0 @@
-# dispatch #gdPT 1..3
-execute if score #gdPT mb matches 1 run return run function rlk:mboss/guardian/p/thrust/k/1
-execute if score #gdPT mb matches 2 run return run function rlk:mboss/guardian/p/thrust/k/2
-execute if score #gdPT mb matches 3 run return run function rlk:mboss/guardian/p/thrust/k/3
