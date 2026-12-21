@@ -3,7 +3,7 @@
 execute unless score @s dthP matches 1.. run return run scoreboard players set #dthOn tmp 0
 # 밖에서 되살림(rlk:fix · player/init 가 dead 를 0 으로): 연출을 접고, 사망 공간에 있었으면 죽은 자리로 돌려보낸다
 execute unless score @s dead matches 1 run return run function rlk:player/death/leave
-# /reload(load 가 #dthOn 을 2 로) · 다시 접속(rlkLeave: lobby/tick 이 이 틱의 끝에 지운다): 이어 가지 않고 '돌아가기'의 결과로 바로 마무리
+# /reload(load 가 #dthOn 을 2 로) · 다시 접속(rlkLeave: player/join/tick 이 이 틱의 끝에 지운다): 이어 가지 않고 '돌아가기'의 결과로 바로 마무리
 execute if score #dthOn tmp matches 2.. run return run function rlk:player/death/finish
 execute if score @s rlkLeave matches 1.. run return run function rlk:player/death/finish
 execute if score @s dthP matches 1 run return run function rlk:player/death/p1

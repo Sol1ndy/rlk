@@ -1,5 +1,5 @@
 # 사망 공간으로 (@s = 플레이어; 1단계의 #dthRoom 틱, 화면은 다 검다)
-# 방의 청크가 불러와져 있지 않으면(로비의 forceload 가 풀린 세계) 방을 건너뛰고 '돌아가기'의 결과로 바로: 버튼 없는 검은 화면에 남기지 않는다
+# 방의 청크가 불러와져 있지 않으면(load 의 forceload 가 풀린 세계) 방을 건너뛰고 '돌아가기'의 결과로 바로: 버튼 없는 검은 화면에 남기지 않는다
 execute in minecraft:overworld unless loaded 120 195 3 run return run function rlk:player/death/finish
 # (12-13c: 발밑 기둥이 방벽이 아니면 — 처음이거나 12-13b 판이 지은 콘크리트 기둥 — 다시 짓는다)
 execute in minecraft:overworld unless block 120 194 3 minecraft:barrier run function rlk:player/death/room_build
@@ -9,7 +9,7 @@ execute store result storage rlk:death ret.y double 0.001 run data get entity @e
 execute store result storage rlk:death ret.z double 0.001 run data get entity @e[tag=rlk_body,limit=1] Pos[2] 1000
 execute store result storage rlk:death ret.yaw float 0.01 run data get entity @s Rotation[0] 100
 data modify storage rlk:death ret.dim set from entity @s Dimension
-# 몸이 없으면(아바타가 밖에서 지워짐) 자리를 모르는 것으로: player/death/leave 가 로비로 보낸다(0 0 0 으로 보내지 않는다)
+# 몸이 없으면(아바타가 밖에서 지워짐) 자리를 모르는 것으로: player/death/leave 가 flow/on_death 를 부르고 player/death/out 이 경기장 시작 자리로 보낸다(0 0 0 으로 보내지 않는다)
 execute unless entity @e[tag=rlk_body,limit=1] run data remove storage rlk:death ret
 # F5: 받침에서 내려 원래 크기로(view/ride_off 와 같되 제목은 지우지 않는다: 검은 화면이 떠 있다)
 execute unless entity @s[tag=rlk_body] run function rlk:player/death/unseat

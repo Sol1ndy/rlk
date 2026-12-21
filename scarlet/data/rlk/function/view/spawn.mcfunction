@@ -15,7 +15,6 @@ attribute @e[tag=rlk_avnew,limit=1] minecraft:step_height base set 0.6
 data modify entity @e[tag=rlk_avnew,limit=1] Health set value 1024f
 item replace entity @e[tag=rlk_avnew,limit=1] weapon.mainhand from entity @s hotbar.0
 function rlk:view/av_unwrap
-execute if score #charN tmp matches 7..8 run item replace entity @e[tag=rlk_avnew,limit=1] weapon.mainhand with minecraft:air
 execute positioned ~ ~1.62 ~ positioned ^ ^ ^6 run summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_aim"]}
 summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_vmk"]}
 # 진짜 플레이어: 투명 · 중력 없음 · 몹과 같은 팀(몹이 진짜 플레이어를 노리지 않게)
@@ -27,5 +26,5 @@ team join rlk_cam @s
 team join rlk_stun @e[tag=rlk_av]
 team join rlk_cam @e[tag=rlk_mob]
 # 이미 나와 있는 몹의 어그로를 아바타로
-execute as @e[tag=rlk_mob,tag=!rlk_cmb] run damage @s 0 minecraft:generic by @e[tag=rlk_avnew,limit=1]
+execute as @e[tag=rlk_mob] run damage @s 0 minecraft:generic by @e[tag=rlk_avnew,limit=1]
 tag @e[tag=rlk_avnew] remove rlk_avnew

@@ -1,5 +1,3 @@
-execute if score #charN tmp matches 3 if score @s skDash matches 1.. run return 0
-execute if score @s rdCam matches 1 run return 0
 execute if score @s pmMoveLock matches 1 run return 0
 # 닷지 발동 시도 (@s = 플레이어, at @s; 우클릭 = combat/rclick_do). round W(사용자: 「기존의 '대쉬'는 없어지는거야. 스텔라블레이드의 닷지로
 # 완전히 전환」): 긴 대쉬(3칸 / 3틱)는 없다. 닷지 = 원작의 닷지 한 벌(tools/dev/plan/combat/wp_progress.md 에 잰 값) —

@@ -1,4 +1,4 @@
-# From combat/apply after combat/apply_mods (@s = aux with rlk_mb_hit; #dmg #elem #tfm #crit known). #dmg is
+# From combat/apply after combat/apply_mods (@s = aux with rlk_mb_hit; #dmg #elem #crit known). #dmg is
 # already modified exactly like a hit on the body (the aux's own mres), so a pool sized as a share of the boss's max HP
 # (#auxHpPct) breaks in that share
 # of the boss's kill time. The module hook may change #dmg or take over completely (#mbAuxDone mb 1); by

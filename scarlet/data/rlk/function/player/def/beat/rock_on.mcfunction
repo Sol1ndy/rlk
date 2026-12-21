@@ -10,5 +10,3 @@ execute if score #t cb matches 1 run return 1
 scoreboard players set #t cb 0
 execute if entity @s[tag=rlk_mb_body] store result score #t cb run function rlk:mboss/d/beat_rock
 execute if score #t cb matches 1 as @e[type=minecraft:item_display,tag=rlk_mb_part,distance=..6] at @s rotated ~ 0 run function rlk:player/def/beat/rock1
-execute if entity @s[tag=rlk_raiden] as @e[type=minecraft:item_display,tag=rlk_raiden_part,distance=..6] at @s rotated ~ 0 run function rlk:player/def/beat/rock1
-execute if entity @s[tag=rlk_cmb] run function rlk:player/def/beat/rock_cm

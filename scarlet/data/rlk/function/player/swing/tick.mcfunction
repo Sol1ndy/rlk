@@ -18,9 +18,6 @@ execute if score @s swCut matches 1.. run scoreboard players set #swHold tmp 0
 execute if score @s swCut matches 1.. run scoreboard players operation @s swCut = @s atkCD
 # 쉬는 상태(사망 · 지도 화면 · 선택 공간 · 보스 연출 카메라)에서는 풀린다
 execute if score @s dead matches 1 run scoreboard players set #swHold tmp 0
-execute if score @s vMap matches 1 run scoreboard players set #swHold tmp 0
-execute if score @s pkMode matches 1.. run scoreboard players set #swHold tmp 0
-execute if score @s rdCam matches 1 run scoreboard players set #swHold tmp 0
 # 숄더뷰 · F5 시점: view/move 가 이 값을 보고 아바타를 절반 속도로 걷게 하고(달리기 배율 없음) 점프를 하지 않는다.
 scoreboard players operation @s swHold = #swHold tmp
 # 느려지는 시간(swT = 이 휘두르기에서 지난 틱, 첫 틱 1): view/move 는 swT 가 #swSlowT(load) 이하일 때만 걷기를 늦춘다. 새 휘두르기는

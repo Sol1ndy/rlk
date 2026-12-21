@@ -972,9 +972,9 @@ execute if score #mbKBDir mb matches 1 at @e[tag=rlk_body,limit=1] rotated as @s
 execute if score #mbKBDir mb matches 2 at @e[tag=rlk_body,limit=1] facing entity @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] feet rotated ~180 0 run tp @e[tag=rlk_plkb_source,limit=1] ~ ~ ~ ~ 0
 ''')
 w('true_hit', '''
-# True damage to @s (any rlk_mob, normally the body) at @s: #mbTrue mb = damage, #mbTrueEl mb = colour
-# of the number (#elem). Goes through combat/apply (kill, rewards, death_start) but skips elements,
-# modifiers, RES and the module hooks (#trueDmg). Never call it from inside combat/apply.
+# True damage to @s (any rlk_mob, normally the body) at @s: #mbTrue mb = damage (#mbTrueEl mb is kept for the
+# callers; scarlet/ has no element, every number is physical). Goes through combat/apply (kill, death_start) but
+# skips the modifiers and the module hooks (#trueDmg). Never call it from inside combat/apply.
 # A lethal hit on the body runs mboss/death_start (and the module's death_start) BEFORE this returns: when
 # called from the module's own tick, stop that tick right after it if #mbSt mb is 2 (hz/pj/pull refuse
 # anyway while the boss is dying).
@@ -984,14 +984,11 @@ function rlk:combat/clear_atkflags
 scoreboard players operation #dmg tmp = #mbTrue mb
 scoreboard players set #crit tmp 0
 scoreboard players set #stunHit tmp 0
-scoreboard players set #basic itv 0
-scoreboard players set #bowHit tmp 0
+scoreboard players set #basic tmp 0
 scoreboard players operation #elem tmp = #mbTrueEl mb
-scoreboard players set #tfm tmp 1
 scoreboard players set #trueDmg tmp 1
 function rlk:combat/apply
 scoreboard players set #trueDmg tmp 0
-scoreboard players set #tfm tmp 0
 scoreboard players operation #hitLanded tmp = #mbSaveHL mb
 ''')
 w('true_pct', '''
@@ -1007,7 +1004,7 @@ function rlk:mboss/true_hit
 # =============================================================================================
 # Aux objects (rlk_mb_hit): hit routing from combat/apply
 w('aux_hit', '''
-# From combat/apply after combat/apply_mods (@s = aux with rlk_mb_hit; #dmg #elem #tfm #crit known). #dmg is
+# From combat/apply after combat/apply_mods (@s = aux with rlk_mb_hit; #dmg #elem #crit known). #dmg is
 # already modified exactly like a hit on the body (the aux's own mres), so a pool sized as a share of the boss's max HP
 # (#auxHpPct) breaks in that share
 # of the boss's kill time. The module hook may change #dmg or take over completely (#mbAuxDone mb 1); by

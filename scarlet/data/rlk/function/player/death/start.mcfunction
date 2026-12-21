@@ -15,10 +15,6 @@ scoreboard players set @s stepT 0
 function rlk:player/dodge/cut
 execute if score #spr view matches 1 run attribute @s minecraft:movement_speed modifier remove rlk:view_sprint
 scoreboard players set #spr view 0
-# 로노바가 쓰러져 있는 동안(불사의 저주의 60틱) 온 사망 신호(챕터 보스의 패배 처리 mboss/cb/lose): 그 상태를 접는다
-execute if score @s rnDie matches 1.. run function rlk:player/death/rn_cut
-# 아이템 선택 공간에 가 있는 동안 온 사망(반응 피해 player/hurt_elem): 선택 공간을 닫고 몸이 있는 자리로
-execute if score @s pkMode matches 1.. run function rlk:player/death/pk_cut
 # 몸: 맞지도 밀리지도 않게. F5 = 아바타(무적 + 가로 자리 고정 player/death/pin), 개발자 모드 = 플레이어 자신(이동 · 점프 · 밀림 잠금)
 execute as @e[tag=rlk_av,limit=1] run data merge entity @s {Invulnerable:1b}
 execute if entity @e[tag=rlk_av,limit=1] run function rlk:view/stop_h

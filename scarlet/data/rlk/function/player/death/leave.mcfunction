@@ -3,8 +3,9 @@
 scoreboard players operation #dthWas tmp = @s dthP
 function rlk:player/death/cleanup
 execute if score #dthWas tmp matches 2.. in minecraft:overworld positioned 120.5 195 3.5 if entity @s[distance=..2.5] if data storage rlk:death ret.x run function rlk:player/death/tp_ret with storage rlk:death ret
-# 죽은 자리를 모르면(기억이 지워짐) 버튼 없는 방에 두지 않고 로비로
-execute in minecraft:overworld positioned 120.5 195 3.5 if entity @s[distance=..2.5] run function rlk:lobby/go
+# 죽은 자리를 모르면(기억이 지워짐) 버튼 없는 방에 두지 않는다: 흐름(flow/on_death), 그래도 남아 있으면 경기장 시작 자리로(player/death/out)
+execute in minecraft:overworld positioned 120.5 195 3.5 if entity @s[distance=..2.5] run function rlk:flow/on_death
+execute in minecraft:overworld positioned 120.5 195 3.5 if entity @s[distance=..2.5] run function rlk:player/death/out
 # 체력 0 으로 되살아난 채면(밖에서 dead 만 0 으로) 다음 틱에 다시 죽는다: 가득 채운다. 부른 쪽이 체력을 정했으면 그대로
 execute if score @s curHealth matches ..0 run scoreboard players operation @s curHealth = @s maxHealth
 title @s clear

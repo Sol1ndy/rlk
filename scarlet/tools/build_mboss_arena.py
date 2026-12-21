@@ -431,7 +431,7 @@ def write_chapter_arenas(out):
             # the dev view (ar/<aid>/test: fl_on + rebuild) builds nothing here, so its forceload goes at once outside a run
             out.write(P + 'rebuild', [f'# STUB (theme module tools/mboss_arena_{a["theme"]}.py missing): nothing is built; outside a run the',
                                       '# forceload the dev view added goes again.',
-                                      f'execute unless score #active room matches 1 unless score #mbLive mb matches 1 run function rlk:mboss/ar/{aid}/fl_off'])
+                                      f'execute unless score #spOn mb matches 1 unless score #mbLive mb matches 1 run function rlk:mboss/ar/{aid}/fl_off'])
             out.write(P + 'sweep', [f'# STUB (theme module tools/mboss_arena_{a["theme"]}.py missing): no-op ({{y0,y1}} kept).',
                                     '$data modify storage rlk:mboss arsw set value {y0:$(y0),y1:$(y1)}'])
             continue
@@ -479,8 +479,9 @@ def write_chapter_arenas(out):
         out.write(P + 'verify', [f'# The stamp of {aid} is right but the box is not loaded: a 1-slice job that waits for the chunks, then checks',
                                  '# the sentinel (done -> stamp kept; wrong -> a full build).'] + start('verify', look0, 1))
         # outside a run and a fight (the dev view ar/<aid>/test) a finished job releases the forceload it needed; inside a
-        # run the entrance prep's forceload stays for the fight (cb/won, mboss/cleanup, cb/remove release it)
-        idle = 'unless score #active room matches 1 unless score #mbLive mb matches 1'
+        # run the entrance prep's forceload stays for the fight (cb/won, mboss/cleanup, cb/remove release it). scarlet/: no runs;
+        # a special start in progress (#spOn mb 1, mboss/sp/start .. sp/won) counts as one
+        idle = 'unless score #spOn mb matches 1 unless score #mbLive mb matches 1'
         out.write(P + 'vdone', [f'# Verify job of {aid}: the chunks are loaded. Outside a run, the forceload goes when nothing is rebuilt.',
                                 'scoreboard players set #mbArBuild mb 0', 'data remove storage rlk:mboss arjob',
                                 f'execute unless block {sx} {sy} {sz} {sb} run function {F}build',

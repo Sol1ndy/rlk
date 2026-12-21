@@ -12,6 +12,3 @@ execute if score #btStN cb matches 2 run data modify storage rlk:bt n set value 
 execute if score #btStN cb matches 2 run scoreboard players set #btStN cb 0
 execute at @e[tag=rlk_body,limit=1] as @e[type=#rlk:beat_disp,tag=rlk_mb_part,distance=..48] run function rlk:player/def/beat/st/one
 execute at @e[tag=rlk_body,limit=1] as @e[type=#rlk:beat_disp,tag=rlk_mb_pj,distance=..48] run function rlk:player/def/beat/st/one
-execute at @e[tag=rlk_body,limit=1] as @e[type=#rlk:beat_disp,tag=rlk_raiden_part,distance=..48] run function rlk:player/def/beat/st/one
-execute at @e[tag=rlk_body,limit=1] as @e[type=#rlk:beat_disp,tag=rlk_cmlink,distance=..48] run function rlk:player/def/beat/st/one
-execute at @e[tag=rlk_body,limit=1] as @e[type=#rlk:beat_disp,tag=rlk_cmp,distance=..48] run function rlk:player/def/beat/st/one

@@ -1,7 +1,7 @@
 # Combat active state remains separate from persistent locomotion visibility.
 # Round D (lane DM): while the death pose is held the rig belongs to char/motion/death/* (its own driver, death/run).
 execute if score @s dmOn matches 1 run return 0
-execute  run return run function rlk:char/motion/cleanup
+return run function rlk:char/motion/cleanup
 execute if score @s dead matches 1 run return run function rlk:char/motion/cleanup
 execute unless entity @e[tag=rlk_body,limit=1] run return run function rlk:char/motion/cleanup
 execute if score @s pmActive matches 1 unless score @s pmChar = #charN tmp run function rlk:char/motion/stop

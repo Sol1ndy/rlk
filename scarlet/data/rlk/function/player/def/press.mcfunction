@@ -8,9 +8,5 @@ function rlk:player/def/beat/act
 execute if score @s pmActive matches 1 run function rlk:char/motion/finish
 scoreboard players set @s comboStep 0
 scoreboard players set @s pmAtkPending 0
-scoreboard players set @s naQ 0
-scoreboard players set @s naQn 0
 scoreboard players set @s atkCD 0
 function rlk:player/def/guard
-# 아이템 · 튜토리얼 신호
-function rlk:items/hook/on_parry_press

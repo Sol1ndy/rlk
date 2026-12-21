@@ -8,8 +8,6 @@ function rlk:player/def/beat/act
 # 진행 중인 평타는 취소(아직 안 들어간 타격 포함)하고, 다음 평타는 1타부터
 scoreboard players set @s comboStep 0
 scoreboard players set @s pmAtkPending 0
-scoreboard players set @s naQ 0
-scoreboard players set @s naQn 0
 scoreboard players set @s atkCD 0
 execute at @e[tag=rlk_body,limit=1] run function rlk:player/dodge/snd_step
 execute at @e[tag=rlk_body,limit=1] run particle minecraft:cloud ~ ~0.15 ~ 0.2 0.03 0.2 0.01 3
@@ -18,4 +16,3 @@ function rlk:player/dash_dir
 # 캐릭터의 닷지 동작(리그 캐릭터의 클립 dash / dash_l, 마네킹 캐릭터의 웅크림)
 function rlk:char/motion/dash
 # 아이템 닷지 트리거(닷지마다 한 번)
-function rlk:items/hook/on_dash

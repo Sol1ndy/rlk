@@ -4,9 +4,6 @@ execute unless entity @a[tag=player,limit=1] run return run kill @s
 execute unless entity @e[tag=rlk_body,limit=1] run return run kill @s
 execute if entity @a[tag=player,scores={dead=1..}] run return run kill @s
 execute if entity @a[tag=player,scores={curHealth=..0}] run return run kill @s
-execute if entity @a[tag=player,scores={rnDie=1..}] run return run kill @s
-execute if entity @a[tag=player,scores={pkMode=1..}] run return run kill @s
-execute if entity @a[tag=player,scores={vMap=1..}] run return run kill @s
 execute if entity @a[tag=player,scores={dashInvT=1..}] run return run kill @s
 execute if entity @a[tag=player,scores={dashMoveT=1..}] run return run kill @s
 execute unless score @s pkbT matches 1.. run return run kill @s

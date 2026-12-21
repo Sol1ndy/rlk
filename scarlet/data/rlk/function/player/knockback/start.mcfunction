@@ -1,9 +1,6 @@
 # @s = 피해를 받은 실제 플레이어. 피격 확인 후 한 번만 호출한다.
 execute if score @s dead matches 1 run return 0
 execute if score @s curHealth matches ..0 run return 0
-execute if score @s rnDie matches 1.. run return 0
-execute if score @s pkMode matches 1.. run return 0
-execute if score @s vMap matches 1 run return 0
 execute if score @s dashInvT matches 1.. run return 0
 execute if score @s dashMoveT matches 1.. run return 0
 # 여러 번 맞아도 이동량을 무한 누적하지 않고 마지막 타격 방향으로 갱신한다.

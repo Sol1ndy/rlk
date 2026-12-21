@@ -9,10 +9,6 @@
 scoreboard players add #btA cb 1
 execute unless entity @a[tag=player,limit=1] run return run function rlk:player/def/beat/end
 execute if entity @a[tag=player,scores={dead=1}] run return run function rlk:player/def/beat/end
-execute if entity @a[tag=player,scores={rnDie=1..}] run return run function rlk:player/def/beat/end
-execute if entity @a[tag=player,scores={pkMode=1..}] run return run function rlk:player/def/beat/end
-execute if entity @a[tag=player,scores={vMap=1}] run return run function rlk:player/def/beat/end
-execute if entity @a[tag=player,scores={rdCam=1}] run return run function rlk:player/def/beat/end
 execute if score #mbCam mb matches 1 run return run function rlk:player/def/beat/end
 execute if score #mbCine mb matches 1 run return run function rlk:player/def/beat/end
 execute if entity @a[tag=rlk_mb_camh,limit=1] run return run function rlk:player/def/beat/end

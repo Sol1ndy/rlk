@@ -1,4 +1,4 @@
-# 로그라이크 시스템 - 매 틱 실행
+# 홍련 전투 팩(scarlet/) - 매 틱 실행
 # 같은 효과음 겹침 방지 표시를 지움(build/psnd)
 scoreboard players reset * snd
 # uninstall 후에는 정지 (/reload 하면 다시 설치됨)
@@ -12,11 +12,11 @@ execute if score #pcount tmp matches 2.. as @a[tag=player] run function rlk:play
 execute if score #pcount tmp matches 2.. as @a[tag=rlk_mb_camh] run function rlk:mboss/cam/release
 execute if score #pcount tmp matches 2.. run tag @a[tag=player] remove player
 execute if score #pcount tmp matches 2.. run return 0
-# 전투 개편 C: 입력 앞 단계. 이번 틱의 모든 피격(아바타의 바닐라 피격 · 커스텀 몹 · 나루카미 · 중간보스)보다 먼저 F(패링)와
+# 전투 개편 C: 입력 앞 단계. 이번 틱의 모든 피격(아바타의 바닐라 피격 · 보스)보다 먼저 F(패링)와
 # 우클릭(닷지)을 받고, 이번 틱의 gametime(#now cb)과 퍼펙트 닷지 창(#dgOpen cb)을 정한다(player/def/input)
 execute store result score #now cb run time query gametime
 # round V (lane VP): 퍼펙트 패링 · 퍼펙트 닷지의 박자(player/def/beat/*). 박자가 도는 동안(#btK cb)만 그 시계가 이번 틱을 정한다: 세계를 멈춘
-# 틱(#btHold cb 1)에는 아래의 적 쪽 줄들(몹의 타이머 · 커스텀 몹과 그 투사체 · 나루카미 · 근접 재판정: 각 줄의 `unless score #btHold cb
+# 틱(#btHold cb 1)에는 아래의 적 쪽 줄들(몹의 타이머 · 근접 재판정: 각 줄의 `unless score #btHold cb
 # matches 1`)과 중간보스(mboss/main 의 첫 줄이 되돌아감: 그 틱마다의 요청 #mbLowG · #mbCam 도 지워지지 않아 저중력 · 연출 잠금이 이어진다),
 # 닷지 재사용 대기가 돌지 않는다.
 # #now cb = 전투 시계 = gametime − 지금까지 멈춘 틱(#btAdj cb): 창 · 잠금 · 재사용 대기는 멈추지 않은 세계의 틱 수로 센다
@@ -42,12 +42,6 @@ execute as @a[tag=player] run function rlk:player/tick
 # round D (레인 DS): 사망 연출(player/death/*) — 누군가 연출 중일 때만(#dthOn tmp 1~: player/death/start 가 켜고 cleanup 이 끈다)
 execute if score #dthOn tmp matches 1.. as @a[tag=player] at @s run function rlk:player/death/tick
 function rlk:combat/text_tick
-# 화면 위 미니맵(리소스팩 글꼴, 보이지 않는 흰색 보스바 이름)
-function rlk:minimap/tick
-function rlk:ditem/tick
-function rlk:shop/tick
-# 투사체(로노바의 구체 · 잔향; 틀은 char/bow/arrow_*)
-execute as @e[tag=rlk_arrow] at @s run function rlk:char/bow/arrow_tick
 
 # 몹 처리 (넉백저항·경직·체력바·상태이상)
 # round Z (lane ZE): 팩의 몹은 팩이 지은 공간 안의 생명체뿐이다 — 상자 x -192…1089, y 120…521, z -192…193 (던전 -64…63, 로비 80…134 / 14…64,
@@ -66,19 +60,7 @@ execute unless entity @e[tag=rlk_mob,limit=1] if entity @e[tag=rlk_hb_bg,limit=1
 # 몹 클릭 실드: 존재할 때만 (고아 정리 + 클릭/우클릭 폴링)
 execute if entity @e[tag=rlk_mshield,limit=1] run function rlk:combat/mshield_tick
 
-# 커스텀 몹(cm): 두뇌 · 투사체 · 모습/부착물 정리
-# 퍼펙트 닷지 창이 열린 동안(#dgOpen cb 1)은 몸 자리를 닷지를 시작한 자리(rlk_dgo)로 두고 판정한다: 그 자리에 닿은 공격 = 퍼펙트 닷지
-execute if score #dgOpen cb matches 1 run function rlk:player/def/ghost_on
-execute if entity @e[tag=rlk_cmb,limit=1] unless score #btHold cb matches 1 run function rlk:cm/world
-execute unless entity @e[tag=rlk_cmb,limit=1] if entity @e[tag=rlk_cmglob,limit=1] run kill @e[tag=rlk_cmglob]
-execute if entity @e[tag=rlk_cmp,limit=1] unless score #btHold cb matches 1 run function rlk:cm/pj/world
-execute if score #dgOpen cb matches 1 run function rlk:player/def/ghost_off
-execute if entity @e[tag=rlk_cmlink,limit=1] run function rlk:cm/clean
-# Narukami boss AI, telegraphs, combat objects and orphan cleanup.
-execute unless score #btHold cb matches 1 if entity @e[tag=rlk_raiden,limit=1] run function rlk:boss/raiden/world
-execute unless entity @e[tag=rlk_raiden,limit=1] if entity @e[tag=rlk_raiden_aux,limit=1] run function rlk:boss/raiden/cleanup
-# 보스바는 서버 전체에 남으므로, 불러와진 나루카미가 없으면(런 종료·로비 복귀·청크 밖) 바로 숨긴다
-execute if score #rdBar rd matches 1 unless entity @e[tag=rlk_raiden,limit=1] run function rlk:boss/raiden/bars_hide
+# 커스텀 몹(cm)은 이 팩에 없다(README 「열린 항목」: 몹 생성기가 마련할 것)
 # 중간보스(tools/build_mboss_core.py): 전투가 시작된 뒤에만(#mbLive) 전투 · 공격 판정 · 보스바, 몸체가 없어지면 남은 보조 엔티티와 보스바 정리
 execute if score #mbLive mb matches 1 run function rlk:mboss/main
 # 연출 카메라 잠금(FN-cam, tools/build_mboss_core.py mboss/cam/*): 보스 모듈이 이번 전투 틱에 요청했으면(#mbCam 1; mboss/main 이 틱마다 지우고
@@ -90,19 +72,6 @@ execute unless score #mbCam mb matches 1 as @a[tag=rlk_mb_camh] run function rlk
 # 전투 개편 C: 퍼펙트 닷지 창 동안 보스의 위험 지대 · 투사체를 닷지를 시작한 자리에서 한 번 더 판정(mboss/near_all; 몸이 이미 빠져나간 퍼펙트 닷지)
 execute if score #dgOpen cb matches 1 if score #mbLive mb matches 1 unless score #mbPause mb matches 1 unless score #btHold cb matches 1 run function rlk:mboss/near_all
 execute if score #mbBar mb matches 1 unless score #mbLive mb matches 1 run function rlk:mboss/bars_hide
-# 회복구슬 / 아이템 소환물
-execute as @e[tag=rlk_healorb] at @s run function rlk:combat/healorb_tick
-execute as @e[tag=rlk_gold] at @s run function rlk:combat/gold_tick
-function rlk:items/hook/tick_world
-# 방 시스템: 런 진행 중 / 지도 등록 대기
-execute if score #active room matches 1 run function rlk:room/tick
-execute if score #setup room matches 1 as @a[tag=rlk_setup] if items entity @s weapon.mainhand minecraft:filled_map run function rlk:room/map_bind
-function rlk:element/tick_world
-# 원소 입자 / 캐릭터 소환물
-execute as @e[tag=rlk_epart] at @s run function rlk:char/particle_tick
-execute as @e[tag=rlk_jav] at @s run function rlk:char/lumine/jav_tick
-# 나비아 금빛 카드 효과(tools/build_navia_fx_cards.py): 수명·보간·정리
-function rlk:fx/nv/world
 # 전투 개편 C: 패링 · 닷지 · 경고 섬광 효과의 나이(player/def/fx/world)
 execute if entity @e[tag=rlk_cb_fx,limit=1] run function rlk:player/def/fx/world
 # round V: 박자가 도는 동안의 뒤쪽 일(마네킹 캐릭터의 대역 리그, 느린 화면의 디스플레이 보간 늘이기; player/def/beat/post)
@@ -116,5 +85,5 @@ execute as @a[tag=player] run function rlk:combat/atkblock_manage
 # 닷지 방향용 이전 위치 저장(다음 틱 델타)
 # round Z (레인 ZE): 몸(마네킹 아바타 또는 플레이어)의 NBT 전체를 두 번 읽던 것을, 몸의 자리에 잠깐 세운 표식의 Pos 한 번으로(player/dash_prev)
 execute if entity @a[tag=player,limit=1] at @e[tag=rlk_body,limit=1] summon minecraft:marker run function rlk:player/dash_prev
-# 로비
-function rlk:lobby/tick
+# 접속 처리(예전 로비의 접속 줄): 처음 접속 · 다시 접속 · 'player' 태그 받기 → 흐름 훅 flow/on_join
+function rlk:player/join/tick

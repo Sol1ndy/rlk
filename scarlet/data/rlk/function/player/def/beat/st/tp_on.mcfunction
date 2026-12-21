@@ -3,8 +3,5 @@
 scoreboard players set #btTp cb 1
 execute at @e[tag=rlk_body,limit=1] as @e[type=#rlk:beat_disp,tag=rlk_mb_part,distance=..48] run function rlk:player/def/beat/st/tp1
 execute at @e[tag=rlk_body,limit=1] as @e[type=#rlk:beat_disp,tag=rlk_mb_pj,distance=..48] run function rlk:player/def/beat/st/tp1
-execute at @e[tag=rlk_body,limit=1] as @e[type=#rlk:beat_disp,tag=rlk_raiden_part,distance=..48] run function rlk:player/def/beat/st/tp1
-execute at @e[tag=rlk_body,limit=1] as @e[type=#rlk:beat_disp,tag=rlk_cmlink,distance=..48] run function rlk:player/def/beat/st/tp1
-execute at @e[tag=rlk_body,limit=1] as @e[type=#rlk:beat_disp,tag=rlk_cmp,distance=..48] run function rlk:player/def/beat/st/tp1
 # 홍련의 칼이 지나온 자취(라운드 W: tools/mboss_scarlet/blade.py)의 그녀를 타는 카드는 rlk_mb_part 를 달아 위 줄이 함께 늘인다
 # (라운드 V 의 rlk_hr_sw 줄은 그 카드가 없어져 지웠다: 레인 WB, 11-12)

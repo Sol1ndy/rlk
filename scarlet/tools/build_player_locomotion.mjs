@@ -82,7 +82,10 @@ export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,ler
   '# Combat active state remains separate from persistent locomotion visibility.',
   '# Round D (lane DM): while the death pose is held the rig belongs to char/motion/death/* (its own driver, death/run).',
   DEATH_GUARD,
-  `execute ${Object.values(characters).map(info=>info.id).sort((a,b)=>a-b).map(id=>`unless score #charN tmp matches ${id}`).join(' ')} run return run function rlk:char/motion/cleanup`,
+  // scarlet/: with no rig character (characters {}) the condition is empty and every tick cleans up: write it without execute
+  (Object.keys(characters).length
+    ? `execute ${Object.values(characters).map(info=>info.id).sort((a,b)=>a-b).map(id=>`unless score #charN tmp matches ${id}`).join(' ')} run return run function rlk:char/motion/cleanup`
+    : 'return run function rlk:char/motion/cleanup'),
   ...['dead matches 1'].map(c=>`execute if score @s ${c} run return run function rlk:char/motion/cleanup`),
   'execute unless entity @e[tag=rlk_body,limit=1] run return run function rlk:char/motion/cleanup',
   'execute if score @s pmActive matches 1 unless score @s pmChar = #charN tmp run function rlk:char/motion/stop',
@@ -252,7 +255,6 @@ function buildSheath({fn,characters,backRest,handSpark,backSpark,arr,RIDE_Y}){
   'execute if score @s pmActive matches 1 if data storage rlk:player_motion active{clip:"sheathe"} unless score @s pmWantMode matches 0 run return run function rlk:char/motion/sheath/abort',
   'execute unless score @s pmSheath matches 0 run return 0',
   'execute if score @s pmActive matches 1 run return 0',
-  'execute if score @s rdCam matches 1 run return 0',
   'execute if score @s pmShT matches 1.. run scoreboard players remove @s pmShT 1',
   'execute if score @s pmShT matches 1.. run return 0',
   '# Delay over: first person, moving or airborne = quick stow; idle on the ground = put-away clip.',

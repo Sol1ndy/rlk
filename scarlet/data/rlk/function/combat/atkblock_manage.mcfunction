@@ -5,7 +5,6 @@ execute as @e[tag=atkBlock] if score @s intOwner = #mypid tmp run function rlk:c
 execute as @e[tag=atkStrike] if score @s intOwner = #mypid tmp run function rlk:combat/atkstrike_poll
 scoreboard players set #want tmp 1
 execute if score @s devMode matches 1 run scoreboard players set #want tmp 0
-execute if score @s aimingDrop matches 1 if entity @s[tag=rlk_body] run scoreboard players set #want tmp 0
 execute if score #want tmp matches 0 as @e[tag=atkBlock] if score @s intOwner = #mypid tmp run kill @s
 execute if score #want tmp matches 0 as @e[tag=atkStrike] if score @s intOwner = #mypid tmp run kill @s
 execute if score #want tmp matches 0 run return 0
