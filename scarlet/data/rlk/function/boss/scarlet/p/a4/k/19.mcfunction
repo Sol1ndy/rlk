@@ -1,7 +1,7 @@
 # A4 pattern tick 19
 function rlk:mboss/grp_new
 scoreboard players operation #hzGrp mb = #mbGrp mb
-scoreboard players set #hzEl mb 3
+scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 0
 scoreboard players set #hzSfx mb 0
 scoreboard players set #hzQuiet mb 1

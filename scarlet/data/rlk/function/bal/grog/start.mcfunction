@@ -9,7 +9,5 @@ tag @s add rlk_bal_grog
 tag @s remove rlk_bal_pend
 function rlk:bal/fx/start
 execute if score @s balC matches 3 if entity @s[tag=rlk_mb_body] run function rlk:mboss/d/bal_on
-execute if score @s balC matches 3 if entity @s[tag=rlk_raiden] run function rlk:boss/raiden/bal_on
-execute if score @s balC matches 1..2 if entity @s[tag=rlk_cmb] run function rlk:bal/fam/cm_on
-execute if score @s balC matches 1..2 unless entity @s[tag=rlk_cmb] run function rlk:bal/fam/va_on
+execute if score @s balC matches 1..2 run function rlk:bal/fam/va_on
 function rlk:bal/ui/draw

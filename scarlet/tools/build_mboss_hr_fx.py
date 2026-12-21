@@ -2018,14 +2018,13 @@ def engine(W):
                     f'tag @e[tag={TAG}_t] remove {TAG}_t'])
     W.w('e/world', [
         '# Ages the kit\'s cards and moonbeams once per tick while any is alive (scheduled from e/make and itself, so it runs',
-        '# at the end of the server tick; no hook in rlk:tick), then keeps every pool at its cap (the oldest go). A dead or',
-        '# reviving player clears every card (fx/clear) but the kept ones (F2, HR-17: the instant death\'s line and petals);',
+        '# at the end of the server tick; no hook in rlk:tick), then keeps every pool at its cap (the oldest go). A dead',
+        '# player clears every card (fx/clear) but the kept ones (F2, HR-17: the instant death\'s line and petals);',
         '# the following cards (F2, HR-23) go to their lead first.',
         f'execute unless entity @e[tag={TAG},limit=1] run return run function {E}zero',
         # VP beat: a tick the beat holds - nothing ages (the pools' counters too), the loop stays scheduled
         f'execute if score #btHold cb matches 1 run return run schedule function {E}world 1t replace',
         f'execute if entity @a[tag=player,scores={{dead=1}}] run function {FN}clear',
-        f'execute if entity @a[tag=player,scores={{rnDie=1..}}] run function {FN}clear',
         f'execute as @e[type=minecraft:item_display,tag={FCARD}] run function {E}fcard',
         f'execute store result score #now {OBJ} run time query gametime', f'scoreboard players operation #now {OBJ} -= #btLag cb',
         f'execute as {SEL}] run function {E}age',

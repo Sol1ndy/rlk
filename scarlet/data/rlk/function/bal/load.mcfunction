@@ -6,8 +6,6 @@ scoreboard objectives add balT dummy
 scoreboard objectives add grgT dummy
 scoreboard objectives add balC dummy
 scoreboard objectives add balF dummy
-scoreboard objectives add balQ dummy
-scoreboard objectives add balX dummy
 # normal: 4 pips, groggy 60 t (damage taken 150 %), regen after 200 t then +1 pip per 60 t
 scoreboard players set #pips1 bal 4
 scoreboard players set #grg1 bal 60
@@ -26,10 +24,6 @@ scoreboard players set #grg3 bal 100
 scoreboard players set #amp3 bal 130
 scoreboard players set #rd3 bal 300
 scoreboard players set #rs3 bal 100
-# sources: a burst hit takes 2 pips, once per target per 40 t; strong reactions once per target per 30 t
-scoreboard players set #burst bal 2
-scoreboard players set #burstGap bal 40
-scoreboard players set #rxGap bal 30
 scoreboard players set #flash bal 6
 scoreboard players set #100 bal 100
 data modify storage rlk:bal h4 set value [{text:"",extra:[{text:"",font:"rlk:bal",color:"white"}]},{text:"",extra:[{text:"",font:"rlk:bal",color:"white"}]},{text:"",extra:[{text:"",font:"rlk:bal",color:"white"}]},{text:"",extra:[{text:"",font:"rlk:bal",color:"white"}]},{text:"",extra:[{text:"",font:"rlk:bal",color:"white"}]},{text:"",extra:[{text:"",font:"rlk:bal",color:"white"}]},{text:"",extra:[{text:"",font:"rlk:bal",color:"white"}]},{text:"",extra:[{text:"",font:"rlk:bal",color:"white"}]},{text:"",extra:[{text:"",font:"rlk:bal",color:"white"}]},{text:"",extra:[{text:"",font:"rlk:bal",color:"white"}]}]

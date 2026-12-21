@@ -5,9 +5,6 @@
 # 0.6 b this tick in 0.1-b player/knockback/check steps (no velocity, no FOV). Refused while dead, reviving, selecting,
 # in the map view or dashing.
 execute unless entity @a[tag=player,scores={dead=0},limit=1] run return 0
-execute if entity @a[tag=player,scores={rnDie=1..}] run return 0
-execute if entity @a[tag=player,scores={pkMode=1..}] run return 0
-execute if entity @a[tag=player,scores={vMap=1}] run return 0
 execute if entity @a[tag=player,scores={dashMoveT=1..}] run return 0
 execute unless data storage rlk:mboss push[0] run return 0
 execute unless function rlk:mboss/mv/local run return 0

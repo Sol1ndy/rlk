@@ -1,6 +1,6 @@
 # End of a fight without forgetting cur/ret (won reads them afterwards).
-# FN-cam: a held player is released first (before the module cleanup, the stands and the body go, and before the
-# callers move the player: mboss/won -> tp_out), and the request ends with the fight
+# FN-cam: a held player is released first (before the module cleanup, the stands and the body go), and the request
+# ends with the fight
 execute as @a[tag=rlk_mb_camh] run function rlk:mboss/cam/release
 scoreboard players set #mbCam mb 0
 execute if score #mbId mb matches 1.. run function rlk:mboss/d/cleanup
@@ -38,7 +38,7 @@ scoreboard players set #mbDodgeOk mb 0
 scoreboard players set #mbPart mb 0
 scoreboard players set #mbPx mb 0
 scoreboard players set #mbLost mb 0
-scoreboard players set #cbWait mb 0
+scoreboard players set #spWait mb 0
 scoreboard players set #mbNoRx mb 0
 scoreboard players reset #hzPmL mb
 # ar FN-1: the Bond-of-Life multiplier back to 100 (only when the fight set it), its event and one-shot names gone

@@ -7,7 +7,7 @@ Every hit tick comes from api.ev (the clip events), every shape / size / tier / 
 parryable hit (P) is announced by the parry cue exactly api.CUE_LEAD t before it (the pink glint at her blade + its chime,
 PB.hit adds it), an unparriable hit (N) by the module's own flash on her chest (api.FLASH_AT: yellow >= 12 t before, purple
 exactly 12 t before, blue: the sphere 15 t) and is made with hz_opts(noparry=1). Every hazard is quiet (#hzQuiet 1),
-Electro 1U, without any floor decal. The aim (body yaw, the locked spot) locks api.LOCK_LEAD ticks before each hit; chains
+Physical (api.HIT_EL), without any floor decal. The aim (body yaw, the locked spot) locks api.LOCK_LEAD ticks before each hit; chains
 re-aim <= TRACK deg / t and step TRACK step b / t toward the player (stop at TRACK min); only the last hit of a chain
 knocks back. Every end point (landing, dash end, blink) passes mv/ok inside api.MOVE_R. A perfect parry on the last / single
 hit of a ground pattern ends it early (PB.pp_window -> core/pp: the flinch, api.PP_FLINCH t).

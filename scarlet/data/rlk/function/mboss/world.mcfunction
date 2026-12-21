@@ -7,15 +7,13 @@
 execute unless entity @a[tag=player,limit=1] run return run function rlk:mboss/pause_tick
 scoreboard players set #mbP mb 0
 execute if entity @a[tag=player,scores={dead=1}] run scoreboard players set #mbP mb 1
-execute if entity @a[tag=player,scores={rnDie=1..}] run scoreboard players set #mbP mb 1
-execute if entity @a[tag=player,scores={pkMode=1..}] run scoreboard players set #mbP mb 1
 execute unless entity @e[tag=rlk_body,limit=1] run scoreboard players set #mbP mb 1
 execute if score #mbP mb matches 1 run return run function rlk:mboss/pause_tick
 execute if score #mbPause mb matches 1 run function rlk:mboss/resume
 execute unless score #mbAr mb matches 1.. if score #mbOn mb matches 1 unless entity @a[tag=player,scores={devMode=1}] as @e[tag=rlk_body,limit=1] at @s run function rlk:mboss/ar/plaza/oob
 # chapter fights only (AZ-CM, #mbMode 1; a mid-boss tick pays these two checks): the chapter arena's out of bounds,
-# the per-tick push request cleared, the lockv ring buffer, proxy clicks (world_cm_pre); after the module tick the
-# proxies follow the shown pose, the body push, the music clock (world_cm_post)
+# the per-tick push request cleared, the lockv ring buffer (world_cm_pre); after the module tick the body push, the
+# music clock (world_cm_post)
 execute if score #mbMode mb matches 1 run function rlk:mboss/world_cm_pre
 execute if score #mbMvOn mb matches 1 run function rlk:mboss/mv/all
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:mboss/body_tick

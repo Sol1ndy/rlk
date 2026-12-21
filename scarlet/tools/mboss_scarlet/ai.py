@@ -323,7 +323,8 @@ def build(W, ctx):
         w(f'ai/counter_{k}', [f'# The counter: {k.upper()} now (when it may run).'] + fp_lines
           + [f'execute unless score #ai_w{k} {OBJ} matches 1 run return fail', fn(f'core/start/{k}'), 'return 1'])
     w('ai/a6', [
-        f'# The skill trigger (core/fp, on_hit flagged #a6q): A6 when the player is within {api.L.num(A["near"])} b, the phase is older',
+        f'# The skill trigger (core/fp, #a6q {OBJ} 1: the A6 HOOK; nothing sets it in this pack, see on_hit): A6 when the player is',
+        f'# within {api.L.num(A["near"])} b, the phase is older',
         f'# than {A["phase_grace"]} t, it is off cooldown, she is between patterns or in the first {A["windup_t"]} t of a windup, {A["chance"]} %.',
         sset('#a6q', 0),
         f'execute if score #ai_pht {OBJ} matches ..{A["phase_grace"] - 1} run return fail',

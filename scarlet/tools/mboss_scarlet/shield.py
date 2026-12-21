@@ -15,12 +15,12 @@ The gauge is api.GAUGE_FP (#gau hr, 0-50 = tenths of a segment). Outside the gau
   2 / 1 parry (a landed hit: no #mbDodgeOk) and walking out take nothing. One cut = one hazard = at most one hit.
 - shield/judge (@s any): #gres hr = 1 (the gauge is 0: the deflect; the core starts seq/repel in this tick and the repel's
   first frames are the gold deflect) or 2 (fail: the gauntlet's own branch follows); the gauge is 0 after either outcome.
-- ult/fail60 (position = the impact point): mboss/pl_dot api.FAIL60_PM per mille of the player's max HP, Electro,
+- ult/fail60 (position = the impact point): mboss/pl_dot api.FAIL60_PM per mille of the player's max HP, physical,
   #mbDotLethal 0 (never kills), the impact effects (kit dive_impact {r:30} + light_column) and the fail_impact sound;
   ult/fail60_push (position = HER landing point; round X): the push ring mboss_lib.push_ring(*api.FAIL60_PUSH) there in the
   same tick (the gauntlet's fail calls both: the player goes straight away from where she lands).
 - ult/fatal (@s = the player; F:boss/raiden/hazard/fatal's model): nothing while the player is reviving (rnDie >= 1);
-  else player/hurt_do with all current HP (Electro), curHealth 0, player/die: it bypasses mboss/hurt, so i-frames, parries
+  else player/hurt_do with all current HP (physical), curHealth 0, player/die: it bypasses mboss/hurt, so i-frames, parries
   and every shield are ignored; Ronova's one revive still applies; a death in a test ends in mboss/test/defeat.
 - shield/off (any executor): #gau 0 (a cancelled gauntlet, death, cleanup).
 """
@@ -70,7 +70,7 @@ def build(W):
         '# of the player\'s max HP through mboss/pl_dot (no dodge, no parry, no position check: the failed judge is the hit;',
         '# #mbDotLethal 0: it never kills), the impact effects and sound. The push (pl_dot has no knockback) is ult/fail60_push, at her',
         '# landing point (round X).']
-      + L.pl_dot(api.FAIL60_PM, api.ELEC, 0)
+      + L.pl_dot(api.FAIL60_PM, api.HIT_EL, 0)
       + S.fx('dive_impact', [part(S.DUST['lilac'], 1.2, 0.1, 1.2, 0, 30)], pos='positioned ~ ~0.1 ~', r=30)
       # round V (v_brief §3 VB 4; review v G2: the kit's 9 b light column - two crossed quads over a block wide on the player's own
       # spot - filled over half the screen for 7 frames when the push carried the lens through it): a thin column instead (a
@@ -86,12 +86,10 @@ def build(W):
         '# start, through her when they faced it.',
         L.push_ring(*api.FAIL60_PUSH)])
     w('ult/fatal', [
-        '# The 5 % instant death (ULT5_LETHAL true; @s = the player; F:boss/raiden/hazard/fatal\'s model): skipped while the player',
-        '# revives; else all current HP as the hit (the number, Electro), curHealth 0, player/die. It bypasses mboss/hurt (i-frames,',
-        '# parries and every shield are ignored); Ronova\'s one revive still applies; in a test the death ends in test/defeat.',
-        'execute if score @s rnDie matches 1.. run return 0',
+        '# The 5 % instant death (ULT5_LETHAL true; @s = the player): all current HP as the hit (the number, physical), curHealth',
+        '# 0, player/die. It bypasses mboss/hurt (i-frames and parries are ignored); the death ends in player/hook_respawn.',
         'scoreboard players operation #hurtDmg tmp = @s curHealth',
-        f'scoreboard players set #elem tmp {api.ELEC}',
+        f'scoreboard players set #elem tmp {api.HIT_EL}',
         'function rlk:player/hurt_do',
         'scoreboard players set @s curHealth 0',
         'function rlk:player/die'])

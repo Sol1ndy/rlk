@@ -6,7 +6,7 @@ execute if score #grs hr matches 1 if score #gk hr matches 2 run function rlk:bo
 execute if score #grs hr matches 2 run function rlk:boss/scarlet/core/revive/start
 execute if score #grs hr matches 3 run function rlk:boss/scarlet/core/repel/start
 execute if score #grs hr matches 4 run function rlk:boss/scarlet/core/p2/from_fail
-execute if score #grs hr matches 5 if entity @a[tag=player,limit=1] unless entity @a[tag=player,scores={dead=1}] unless entity @a[tag=player,scores={rnDie=1..}] run function rlk:boss/scarlet/core/g/fail_now
+execute if score #grs hr matches 5 if entity @a[tag=player,limit=1] unless entity @a[tag=player,scores={dead=1}] run function rlk:boss/scarlet/core/g/fail_now
 execute if score #grs hr matches 1 run scoreboard players set #sq hr -1
 execute if score #grs hr matches 3 run scoreboard players set #sq hr -1
 execute unless score #grs hr matches 5 run scoreboard players set #grs hr 0

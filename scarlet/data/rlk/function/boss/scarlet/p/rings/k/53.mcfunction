@@ -1,5 +1,5 @@
 # RINGS pattern tick 53
-execute if score #ph hr matches 7 run scoreboard players set #hzEl mb 3
+execute if score #ph hr matches 7 run scoreboard players set #hzEl mb 0
 execute if score #ph hr matches 7 run scoreboard players set #hzKB mb 3
 execute if score #ph hr matches 7 run scoreboard players set #hzSfx mb 0
 execute if score #ph hr matches 7 run scoreboard players set #hzQuiet mb 1

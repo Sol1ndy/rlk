@@ -7,8 +7,6 @@
 scoreboard players set #dodged tmp 0
 scoreboard players set #mbSrcIn mb 1
 execute unless entity @a[tag=player,scores={dead=0},limit=1] run return 0
-execute if entity @a[tag=player,scores={rnDie=1..}] run return 0
-execute if entity @a[tag=player,scores={pkMode=1..}] run return 0
 execute if score #mbSt mb matches 2 run return 0
 # combat overhaul C: the parry / dodge judge with this hit's context (boss, area, unparriable mbHzNP, no-dodge mbHzND); a
 # parry never reduces a per-mille hit (only an avoided hit counts: #dodged 1)
@@ -19,8 +17,6 @@ scoreboard players operation #hcNP tmp = @s mbHzNP
 execute as @a[tag=player,limit=1] at @e[tag=rlk_body,limit=1] positioned ~ ~1.62 ~ run function rlk:player/def/judge
 execute if score #dodged tmp matches 1 run return run function rlk:mboss/hz/hurt_pm_dodge
 scoreboard players set #mbShIn mb 0
-execute if entity @a[tag=player,scores={shieldHP=1..},limit=1] run scoreboard players set #mbShIn mb 1
-execute if entity @a[tag=player,scores={gShield=1..},limit=1] run scoreboard players set #mbShIn mb 1
 # ar FN-1: a Bond-of-Life per-mille hazard (mbBol) goes on in hz/hurt_pm_bol
 execute if score @s mbBol matches 1.. run return run function rlk:mboss/hz/hurt_pm_bol
 scoreboard players operation #mbDotPct mb = @s mbHzPm

@@ -2,7 +2,6 @@
 # (HP kept, aux entities rebuilt by the module reload hook).
 scoreboard objectives add mb dummy
 scoreboard objectives add mres dummy
-scoreboard objectives add pkMb dummy
 scoreboard objectives add mbHzK dummy
 scoreboard objectives add mbHzT dummy
 scoreboard objectives add mbHzW dummy
@@ -61,15 +60,6 @@ scoreboard objectives add mbMvZ1 dummy
 scoreboard objectives add mbT dummy
 scoreboard objectives add mbS dummy
 scoreboard objectives add mbId dummy
-scoreboard objectives add mbRes0 dummy
-scoreboard objectives add mbRes1 dummy
-scoreboard objectives add mbRes2 dummy
-scoreboard objectives add mbRes3 dummy
-scoreboard objectives add mbRes4 dummy
-scoreboard objectives add mbRes5 dummy
-scoreboard objectives add mbRes6 dummy
-scoreboard objectives add mbRes7 dummy
-scoreboard objectives add mbRes8 dummy
 scoreboard objectives add mbHzNR dummy
 scoreboard objectives add mbHzSG dummy
 scoreboard objectives add mbPjND dummy
@@ -95,10 +85,8 @@ function rlk:mboss/register
 data modify storage rlk:mboss cos set value [1000,1000,999,999,998,996,995,993,990,988,985,982,978,974,970,966,961,956,951,946,940,934,927,921,914,906,899,891,883,875,866,857,848,839,829,819,809,799,788,777,766,755,743,731,719,707,695,682,669,656,643,629,616,602,588,574,559,545,530,515,500,485,469,454,438,423,407,391,375,358,342,326,309,292,276,259,242,225,208,191,174,156,139,122,105,87,70,52,35,17,0,-17,-35,-52,-70,-87,-105,-122,-139,-156,-174,-191,-208,-225,-242,-259,-276,-292,-309,-326,-342,-358,-375,-391,-407,-423,-438,-454,-469,-485,-500,-515,-530,-545,-559,-574,-588,-602,-616,-629,-643,-656,-669,-682,-695,-707,-719,-731,-743,-755,-766,-777,-788,-799,-809,-819,-829,-839,-848,-857,-866,-875,-883,-891,-899,-906,-914,-921,-927,-934,-940,-946,-951,-956,-961,-966,-970,-974,-978,-982,-985,-988,-990,-993,-995,-996,-998,-999,-999,-1000,-1000]
 # Telegraph colours by #elem 0..8, then 9 = strike flash, 10 = safe zone.
 data modify storage rlk:mboss hzc set value ["[0.86f,0.16f,0.18f]","[1f,0.38f,0.1f]","[0.18f,0.55f,1f]","[0.7f,0.3f,1f]","[0.3f,0.82f,0.95f]","[0.9f,0.52f,0.06f]","[0.25f,0.85f,0.7f]","[0.45f,0.8f,0.15f]","[0.85f,0.15f,0.4f]","[1f,0.97f,0.88f]","[0.35f,0.95f,0.45f]"]
-execute unless data storage rlk:mboss met run data modify storage rlk:mboss met set value []
 execute unless data storage rlk:mboss sub run data modify storage rlk:mboss sub set value []
 execute unless data storage rlk:mboss extra run data modify storage rlk:mboss extra set value []
-execute unless data storage rlk:mboss aura run data modify storage rlk:mboss aura set value []
 scoreboard players set #c2 mb 2
 scoreboard players set #c4 mb 4
 scoreboard players set #c10 mb 10
@@ -116,11 +104,9 @@ execute unless score #mbTest mb matches 0.. run scoreboard players set #mbTest m
 execute unless score #mbForce mb matches 0.. run scoreboard players set #mbForce mb 0
 execute unless score #mbLock mb matches 0.. run scoreboard players set #mbLock mb 0
 execute unless score #mbId mb matches 0.. run scoreboard players set #mbId mb 0
-execute unless score #mbGoldMul mb matches 1.. run scoreboard players set #mbGoldMul mb 5
-execute unless score #mbSap mb matches 0.. run scoreboard players set #mbSap mb 1
 execute unless score #mbLive mb matches 0.. run scoreboard players set #mbLive mb 0
 execute unless score #mbLd mb matches 0.. run scoreboard players set #mbLd mb 0
-# Player-side fight modifiers a module may set (player_heal, items/hook/stat_buffs); a /reload keeps a
+# Player-side fight modifiers a module may set (player_heal, combat crit); a /reload keeps a
 # running fight's values (the module reload hook re-asserts them), so only unset ones are initialised.
 execute unless score #mbHealPct mb matches -1000.. run scoreboard players set #mbHealPct mb 100
 execute unless score #mbCritAdd mb matches -1000.. run scoreboard players set #mbCritAdd mb 0
@@ -146,24 +132,20 @@ scoreboard players set #mbNoParry mb 0
 execute unless score #mbNpAt mb matches -2147483648.. run scoreboard players set #mbNpAt mb -1000000
 execute unless score #mbNpOwn mb matches 0..1 run scoreboard players set #mbNpOwn mb 0
 # Chapter mode (AZ-CM): the fight arena (#mbAr = arena n, plaza 0) and its walk / safe radius in tenths, the
-# chapter flag, proxies, pools, floor, cine, music, the running arena job (re-armed after /reload).
+# chapter flag, pools, floor, cine, music, the running arena job (re-armed after /reload).
 execute unless score #mbAr mb matches 0.. run scoreboard players set #mbAr mb 0
 execute unless score #mbArW10 mb matches 1.. run scoreboard players set #mbArW10 mb 210
 execute unless score #mbArS10 mb matches 1.. run scoreboard players set #mbArS10 mb 190
 execute unless score #mbMode mb matches 0.. run scoreboard players set #mbMode mb 0
-execute unless score #mbPx mb matches 0.. run scoreboard players set #mbPx mb 0
 execute unless score #mbPoolPct mb matches 1.. run scoreboard players set #mbPoolPct mb 100
 execute unless score #mbRamp mb matches 0.. run scoreboard players set #mbRamp mb 0
 execute unless score #mbFloor mb matches 0.. run scoreboard players set #mbFloor mb 0
 execute unless score #mbFloorHit mb matches 0.. run scoreboard players set #mbFloorHit mb 0
 execute unless score #mbCine mb matches 0.. run scoreboard players set #mbCine mb 0
 execute unless score #mbLost mb matches 0.. run scoreboard players set #mbLost mb 0
-execute unless score #cbForce mb matches 0.. run scoreboard players set #cbForce mb 0
-execute unless score #cbAuto mb matches 0.. run scoreboard players set #cbAuto mb 0
-execute unless score #cbWait mb matches 0.. run scoreboard players set #cbWait mb 0
-# special bosses (Tachy S1): a running special fight (#spOn), the test auto-enter (#spAuto), the fight kind
+# special bosses: a running special fight (#spOn), a start waiting for the arena (#spWait), the fight kind
 execute unless score #spOn mb matches 0.. run scoreboard players set #spOn mb 0
-execute unless score #spAuto mb matches 0.. run scoreboard players set #spAuto mb 0
+scoreboard players set #spWait mb 0
 execute unless score #mbKind mb matches 0.. run scoreboard players set #mbKind mb 0
 execute unless score #mbMusPh mb matches 0.. run scoreboard players set #mbMusPh mb 0
 execute unless score #mbArBuild mb matches 0.. run scoreboard players set #mbArBuild mb 0
@@ -181,7 +163,6 @@ scoreboard players reset #mbBolIn mb
 execute if score #mbBolRe mb matches -2147483648.. run scoreboard players set #mbBolRe mb 100
 scoreboard players set #mbNRNow mb 0
 scoreboard players set #mbNoRx mb 0
-scoreboard players set #pxIn mb 0
 scoreboard players set #c280 mb 280
 execute if score #mbArBuild mb matches 1.. run schedule function rlk:mboss/arena/job_tick 1t replace
 # Library activity flags (a set flag makes the world tick scan for that library's entities once).
@@ -196,5 +177,4 @@ scoreboard players set #mbLn mb 0
 kill @e[tag=rlk_mb_aux]
 kill @e[tag=rlk_mb_arena_prop]
 execute as @e[tag=rlk_mb_body] at @s run function rlk:mboss/reload
-# The arena is built once the dungeon area is set up (room/setup) and its chunks are loaded.
-execute if data storage rlk:room {ready:1b} in minecraft:overworld if loaded 200 201 8 run function rlk:mboss/arena/ensure
+# The plaza (the engine default arena) is never built in this pack; a fight's own arena is ensured by sp/start.

@@ -8,8 +8,6 @@ scoreboard objectives remove balT
 scoreboard objectives remove grgT
 scoreboard objectives remove balC
 scoreboard objectives remove balF
-scoreboard objectives remove balQ
-scoreboard objectives remove balX
 data remove storage rlk:bal h4
 data remove storage rlk:bal h7
 data remove storage rlk:bal b12

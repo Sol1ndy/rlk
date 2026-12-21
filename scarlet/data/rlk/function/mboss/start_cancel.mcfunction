@@ -1,10 +1,7 @@
-# @s = zone marker: give up this attempt (no reward); room/combat_clear -> mboss/won (chapter: cb/clear -> cb/won)
-# brings the gate back.
+# Give up this attempt: the fight never ran (sp/won: no hook, the arena forceload goes).
 scoreboard players set #mbFail mb 0
 scoreboard players set #mbLd mb 0
 scoreboard players set #mbKilled mb 0
-scoreboard players set #cbWait mb 0
-execute unless data storage rlk:mboss cur{kind:"chapter"} unless score #spOn mb matches 1 run tellraw @a[tag=player] [{text:"[중간보스] ",color:"#E0703A",bold:true},{text:"중간보스를 불러오지 못해 전투를 취소했습니다. (보상 없음)",color:"gray",bold:false}]
-execute if data storage rlk:mboss cur{kind:"chapter"} run tellraw @a[tag=player] [{text:"[중간보스] ",color:"#E0703A",bold:true},{text:"보스를 불러오지 못해 전투를 취소했습니다. (보상 없음)",color:"gray",bold:false}]
-execute if score #spOn mb matches 1 run tellraw @a[tag=player] [{text:"[특수 보스] ",color:"#E0703A",bold:true},{text:"특수 보스를 불러오지 못해 전투를 취소했습니다. (보상 없음)",color:"gray",bold:false}]
-function rlk:room/combat_clear
+scoreboard players set #spWait mb 0
+tellraw @a[tag=player] [{text:"[보스] ",color:"#E0703A",bold:true},{text:"보스를 불러오지 못해 전투를 취소했습니다.",color:"gray",bold:false}]
+function rlk:mboss/sp/won

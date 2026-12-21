@@ -7,14 +7,17 @@ execute unless score #mbBolRe mb matches 0.. run scoreboard players set #mbBolRe
 scoreboard players operation #cmDmg tmp *= #mbBolRe mb
 scoreboard players operation #cmDmg tmp /= #c100 mb
 execute if score #cmDmg tmp matches ..0 run scoreboard players set #cmDmg tmp 1
-scoreboard players operation #cmLv tmp = #mbLv mb
+# fixed stats: x the entry's atkMul / 100 (it stands for roguelike/'s attacker-level factor; the player's fixed defence
+# follows in player/take_damage)
+scoreboard players operation #cmDmg tmp *= #mbAtkMul mb
+scoreboard players operation #cmDmg tmp /= #c100 mb
 scoreboard players operation #cmKB tmp = #mbKB mb
 kill @e[tag=rlk_plkb_source]
 execute if score #cmKB tmp matches 1.. run function rlk:mboss/kb_src
 # combat overhaul C: the hit context for player/def/judge (boss class; kind 1 direct / sector / line / disc, 2 projectile,
 # 3 ring / full / mask; #mbNoDodge = no dodge and no i-frames, #mbNoParry = unparriable), the attacker = the boss body
 function rlk:mboss/hurt_ctx
-execute as @a[tag=player,limit=1] run function rlk:cm/hit_pl2
+execute as @a[tag=player,limit=1] run function rlk:player/hit_in
 scoreboard players set #mbNoParry mb 0
 scoreboard players set #mbNRNow mb 0
 kill @e[tag=rlk_plkb_source]

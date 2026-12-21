@@ -3,7 +3,7 @@
 # #mbDotLethal 0: it never kills), the impact effects and sound. The push (pl_dot has no knockback) is ult/fail60_push, at her
 # landing point (round X).
 scoreboard players set #mbDotPct mb 500
-scoreboard players set #mbDotEl mb 3
+scoreboard players set #mbDotEl mb 0
 scoreboard players set #mbDotLethal mb 0
 function rlk:mboss/pl_dot
 execute positioned ~ ~0.1 ~ run function rlk:boss/scarlet/fx/p/dive_impact {r:30}

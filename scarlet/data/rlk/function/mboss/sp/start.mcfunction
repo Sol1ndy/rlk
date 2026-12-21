@@ -1,14 +1,18 @@
-# {id} (@s = the rift's zone marker, at it). cur = sbyid.<id> (no met append before the fight runs, never #mbForce), the
-# special's own arena (fight_vars: #mbMode 1, #mbKind 2, #mbAr). The arena must report built (ensure 1): while it does not,
-# sp/wait retries every 10 t (as cb/wait). After start_go: the return point is the rift (sp/ret_rift), spmet += id.
+# {id} (any executor; a player tagged player must exist): start the special fight <id>. Refused while a fight runs or a
+# start waits for its arena. cur = sbyid.<id>; the arena of the entry is forceloaded (ar/fl_on), then sp/try.
+# #spOk mb 1 when the start was accepted (the fight may still be waiting for its arena), else 0.
+scoreboard players set #spOk mb 0
+execute unless entity @a[tag=player,limit=1] run return run tellraw @a [{text:"[보스] ",color:"#E0703A",bold:true},{text:"player 태그를 가진 플레이어가 없습니다.",color:"gray",bold:false}]
+execute if score #mbOn mb matches 1 run return run tellraw @a[tag=player] [{text:"[보스] ",color:"#E0703A",bold:true},{text:"이미 보스 전투가 진행 중입니다.",color:"gray",bold:false}]
+execute if score #spWait mb matches 1 run return run tellraw @a[tag=player] [{text:"[보스] ",color:"#E0703A",bold:true},{text:"보스 전투를 준비하는 중입니다.",color:"gray",bold:false}]
+$execute unless data storage rlk:mboss sbyid.$(id) run return run tellraw @a[tag=player] [{text:"[보스] ",color:"#E0703A",bold:true},{text:"그런 보스가 없습니다: $(id)",color:"gray",bold:false}]
 data remove storage rlk:mboss cur
 $data modify storage rlk:mboss cur set from storage rlk:mboss sbyid.$(id)
-execute unless data storage rlk:mboss cur run return run function rlk:mboss/start_cancel
+scoreboard players set #spOn mb 1
+scoreboard players set #spOk mb 1
+scoreboard players set #spWaitN mb 0
+scoreboard players set #mbFail mb 0
+scoreboard players set #mbLd mb 0
 execute store result score #mbAr mb run data get storage rlk:mboss cur.ar
 execute in minecraft:overworld run function rlk:mboss/ar/fl_on
-execute unless entity @a[tag=player,scores={dead=0},limit=1] run return run scoreboard players set #spawnT room 10
-execute in minecraft:overworld unless function rlk:mboss/ar/ensure run return run function rlk:mboss/sp/wait
-function rlk:mboss/start_go
-execute unless score #mbOn mb matches 1 run return 0
-function rlk:mboss/sp/ret_rift
-data modify storage rlk:mboss spmet append from storage rlk:mboss cur.id
+function rlk:mboss/sp/try

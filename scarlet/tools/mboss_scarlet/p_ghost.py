@@ -6,7 +6,7 @@ F:boss/scarlet/p/{mx,nb,q,a8,a13}/** and F:boss/scarlet/g/**).
 MX / NB / Q are built with s3lib.PB like the P1 kit (api.HITS rows, the parry cue of every P hit, the flashes of every N
 hit). The gauntlets come from api.SCRIPTS (the rows: a clip's start on the pattern clock, the cut made at that step) and
 api.ev (every effect / sound / move at its clip event); every cut through api.cut() (g/cut/make / aim / lock): a quiet,
-parryable Electro disc of api.CUT_R that follows the player until its lock = strike - 7, where the parry cue plays (the
+parryable physical disc of api.CUT_R that follows the player until its lock = strike - 7, where the parry cue plays (the
 pink glint at her blade + its chime). The shield is the 5-segment gauge (shield.py): a cut whose hit is judged a perfect
 parry takes one segment (the core's shield/tick after every gauntlet tick); a perfect dodge, a tier 2 / 1 parry or walking
 out takes none.
@@ -182,14 +182,14 @@ def cut_files(W):
     w = W.w
     r = int(round(api.CUT_R * 10))
     w('g/cut/make', [
-        '# {s,t,dmg,kb,n} (api.cut; @s = the pattern\'s executor = the body): a ghost cut (PLAN §5.3) = a quiet Electro disc hazard',
+        '# {s,t,dmg,kb,n} (api.cut; @s = the pattern\'s executor = the body): a ghost cut (PLAN §5.3) = a quiet physical disc hazard',
         f'# of radius CUT_R {num(api.CUT_R, 1)} b at the player\'s feet on the floor, striking t ticks later (at pattern tick s), active 2 t,',
         '# dmg % of the base hit, knockback kb from her to the player at the strike (round X: kbdir 2, mboss/kb_src; was the marker\'s',
         '# yaw at the lock); no outline, flash or decal;',
         '# parryable (#hzNoParry 0): a perfect parry of it takes one gauge segment (shield/tick).',
         '# g/cut/tag stamps it (objective hr = s, rlk_hr_cut, the pattern tags, rlk_hr_cnt when it counts: n 1).',
         f'$scoreboard players set #g_s {OBJ} $(s)', f'$scoreboard players set #g_n {OBJ} $(n)']
-      + L.hz_opts(quiet=1, sfx=0, el=api.ELEC, act=2, kbdir=P1F_KB, noparry=0)
+      + L.hz_opts(quiet=1, sfx=0, el=api.HIT_EL, act=2, kbdir=P1F_KB, noparry=0)
       + ['$scoreboard players set #hzKB mb $(kb)',
          f'$execute at {PLAYER} positioned ~ {CY} ~ facing entity @s feet rotated ~180 0 run function rlk:mboss/hz/disc '
          f'{{r:{r},tell:$(t),dmg:$(dmg)}}',

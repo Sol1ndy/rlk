@@ -1,5 +1,5 @@
 # Damage number at @s (same look as combat/apply).
-function rlk:element/color
+function rlk:combat/color
 execute store result storage rlk:combat dmg int 1 run scoreboard players get #dmg tmp
 execute store result storage rlk:combat ox float 0.1 run random value -8..8
 execute store result storage rlk:combat oz float 0.1 run random value -8..8

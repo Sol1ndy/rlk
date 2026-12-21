@@ -39,7 +39,10 @@ SPECIAL_HOOKS = []
 # so entries without the flag keep their outputs. rwHook: called once per kill after the reward title and the level-up,
 # before the rift collapse (cur and #mbId still set, #mbOn 0).
 SPECIAL_OPT_HOOKS = {'rwHook': 'reward'}
-SPECIAL_PICKS_MAX = 3
+# Registry fields of roguelike/ this pack removed (the roll, chapters, the economy, the level system, elements, the rift):
+# load_registry refuses an entry that still has one, so no generator reads a stale value.
+REMOVED_FIELDS = ('w', 'minCh', 'maxCh', 'el', 'xp', 'lvAdd', 'goldMul', 'sap', 'picks', 'lvup', 'res', 'icon', 'ch',
+                  'route', 'px', 'pxBase')
 # Balance gauge (균형치, combat overhaul lane B; tools/build_balance.py, rlk:bal/**): registry flag "bal" (any kind, JSON
 # boolean). An enabled entry with bal true gets the 12-pip gauge (rlk:bal/init asks mboss/d/bal_has) and implements these
 # hooks (no macro; @s = the body, at it, fight state): bal_ok = return 1 when the groggy may start now (fail otherwise: a
@@ -149,51 +152,28 @@ def load_registry():
             assert ch[2] < o[0] or o[2] < ch[0] or ch[3] < o[1] or o[3] < ch[1], \
                 f'arena {aid}: the box chunks overlap those of {oid} (releasing one forceload would release the other)'
         fl_taken[f'arena {aid}'] = ch
+    # the 홍련 pack (scarlet/): kind "special" only; the economy / level / element / rift fields of roguelike/ are gone
     for b in data['boss']:
         assert b['id'] not in ids, 'duplicate id ' + b['id']
         assert b['n'] not in ns, 'duplicate n %d' % b['n']
         assert 1 <= b['n'] <= 9999
         ids.add(b['id'])
         ns.add(b['n'])
-        kind = b.get('kind', 'mid')
-        assert kind in ('mid', 'chapter', 'special'), f'{b["id"]}: kind {kind}'
-        if kind == 'special':
-            for k in ('ch', 'route', 'px'):
-                assert not b.get(k), f'{b["id"]}: {k} is not a special-entry field'
-            assert 1 <= int(b.get('picks', 0)) <= SPECIAL_PICKS_MAX, f'{b["id"]}: a special entry needs picks 1..{SPECIAL_PICKS_MAX}'
-            assert int(b.get('lvup', 0)) in (0, 1), f'{b["id"]}: lvup is 0 or 1'
-            # the level-up is the reward: no kill XP on top of it (the kill's XP could level up once more first)
-            assert not int(b.get('lvup', 0)) or int(b.get('xp', 0)) == 0, f'{b["id"]}: a special entry with lvup 1 needs xp 0'
-            assert int(b.get('w', 0)) >= 0, f'{b["id"]}: w (the rift roll weight) must be >= 0'
-            aid = b.get('arena', 'plaza')
-            # a disabled special may name the arena its framework stage adds later (tk/contract.md: S1 owns arenas{})
-            assert aid != 'plaza' and (aid in arenas or not b.get('enabled', True)), f'{b["id"]}: a special entry needs its own arena ({aid})'
-            # hr FN-a (scratchpad hr/PLAN.md §7.1.3): the reward word shown instead of 처치 (sp/reward, test/swon_msg_w)
-            if 'winWord' in b:
-                ww = b['winWord']
-                assert isinstance(ww, str) and ww.strip() and ww.isprintable() and len(ww) <= WIN_WORD_MAX, \
-                    f'{b["id"]}: winWord must be a non-empty printable string of at most {WIN_WORD_MAX} chars'
-            # hr FN-b (§7.1.4): an optional hook flag is a JSON boolean
-            for f in SPECIAL_OPT_HOOKS:
-                assert f not in b or isinstance(b[f], bool), f'{b["id"]}: {f} must be true or false'
-        elif kind == 'chapter':
-            for k, v in (('goldMul', 1), ('sap', 0), ('picks', 0), ('w', 0)):
-                assert b.get(k) == v, f'{b["id"]}: a chapter entry needs {k} {v}'
-            aid = b.get('arena', 'plaza')
-            # a disabled chapter entry may name the arena its framework stage adds later (ar/contract.md: S1 owns arenas{})
-            assert aid == 'plaza' or aid in arenas or not b.get('enabled', True), f'{b["id"]}: unknown arena {aid}'
-            assert not (b.get('route', True) and b.get('ch')) or aid == 'plaza' or aid in arenas, \
-                f'{b["id"]}: a routed chapter entry needs its arena ({aid}) in arenas{{}}'
-            for c in b.get('ch', []):
-                assert b['minCh'] <= c <= b['maxCh'], f'{b["id"]}: ch {c} outside minCh..maxCh'
-        else:
-            assert not b.get('px'), f'{b["id"]}: px is for chapter entries only'
-            for k in ('ch', 'route', 'phases', 'music', 'res'):
-                assert k not in b, f'{b["id"]}: {k} is a chapter-entry field'
-        if kind != 'special':
-            for k in ('winWord', *SPECIAL_OPT_HOOKS):
-                assert k not in b, f'{b["id"]}: {k} is a special-entry field'
-        # hr FN-c (§7.1.5): poof false = no poof particle at death_finish (any kind; the record then carries poof:0b)
+        kind = b.get('kind', 'special')
+        assert kind == 'special', f'{b["id"]}: kind {kind} (this pack has special bosses only)'
+        for k in REMOVED_FIELDS:
+            assert k not in b, f'{b["id"]}: {k} is a field of roguelike/ that this pack removed'
+        aid = b.get('arena', 'plaza')
+        assert aid != 'plaza' and (aid in arenas or not b.get('enabled', True)), f'{b["id"]}: a special entry needs its own arena ({aid})'
+        # hr FN-a (scratchpad hr/PLAN.md §7.1.3): the clear word shown instead of 처치 (sp/reward)
+        if 'winWord' in b:
+            ww = b['winWord']
+            assert isinstance(ww, str) and ww.strip() and ww.isprintable() and len(ww) <= WIN_WORD_MAX, \
+                f'{b["id"]}: winWord must be a non-empty printable string of at most {WIN_WORD_MAX} chars'
+        # hr FN-b (§7.1.4): an optional hook flag is a JSON boolean
+        for f in SPECIAL_OPT_HOOKS:
+            assert f not in b or isinstance(b[f], bool), f'{b["id"]}: {f} must be true or false'
+        # hr FN-c (§7.1.5): poof false = no poof particle at death_finish (the record then carries poof:0b)
         assert 'poof' not in b or isinstance(b['poof'], bool), f'{b["id"]}: poof must be true or false'
         # combat overhaul lane B: the balance-gauge flag (BAL_HOOKS)
         assert 'bal' not in b or isinstance(b['bal'], bool), f'{b["id"]}: bal must be true or false'
@@ -203,9 +183,8 @@ def load_registry():
             gl = b['glint']
             assert (isinstance(gl, list) and len(gl) == 2 and all(isinstance(v, (int, float)) for v in gl)
                     and 1.0 <= gl[0] <= 12.0 and -8.0 <= gl[1] <= 8.0), f'{b["id"]}: glint must be [up 1..12, forward -8..8]'
-        if b.get('shield', not b.get('px', False)):
+        if b.get('shield', True):
             assert 'hit' in b, f'{b["id"]}: shield needs hit {{w,h}}'
-        assert set(b.get('res', {})) <= RES_KEYS, f'{b["id"]}: res keys'
         assert sum(b.get('phases', [100])) <= 100 and all(1 <= p <= 100 for p in b.get('phases', [100])), b['id']
         for ph, m in b.get('music', {}).items():
             assert ph in {str(k) for k in range(1, 10)} and m['ev'].startswith('minecraft:') and int(m['len']) >= 0, b['id']
@@ -213,26 +192,17 @@ def load_registry():
             assert not (len(tr) > 1 and 1 <= int(m['len']) < max(tr)), \
                 (f'{b["id"]}: music {ph} {m["ev"]} is a pool of {len(tr)} tracks (up to {max(tr or [0])} t): len {m["len"]} would cut '
                  f'the picked track; use 0 (play once) or a re-pick period >= {max(tr or [0])} (mboss_lib.music_len, cm.md 10)')
-        assert 0 <= int(b.get('pxBase', 65)) <= 240, b['id']
-        ic = b.get('icon')
-        assert ic is None or (isinstance(ic, dict) and 'item' in ic and 'model' in ic), f'{b["id"]}: icon must be {{item, model}}'
-        for k in ('minCh', 'maxCh', 'name', 'sub', 'color', 'el'):
+        for k in ('name', 'sub', 'color', 'hp', 'atk', 'atkMul', 'dmgMul', 'intro', 'death'):
             assert k in b, f'{b["id"]}: missing {k}'
+        assert int(b['hp']) >= 1 and int(b['atk']) >= 0 and 1 <= int(b['atkMul']) <= 10000 and int(b['dmgMul']) >= 0, b['id']
     roots = {}
     for b in data['boss']:
         r = fn_root(b)
         if 'fn' in b:
             assert r in (f'mboss/{b["id"]}', f'boss/{b["id"]}'), f'{b["id"]}: fn must be mboss/<id> or boss/<id>, not {r}'
-            assert r != f'boss/{b["id"]}' or b.get('kind', 'mid') in ('chapter', 'special'), f'{b["id"]}: only chapter and special bosses live under boss/'
         assert r not in FN_ROOT_RESERVED, f'{b["id"]}: fn {r} is reserved'
         assert r not in roots, f'{b["id"]}: fn {r} is also the root of {roots.get(r)}'
         roots[r] = b['id']
-    claimed = {}
-    for b in data['boss']:
-        if b.get('kind', 'mid') == 'chapter' and b.get('enabled', True) and b.get('route', True):
-            for c in b.get('ch', []):
-                assert c not in claimed, f'chapter {c} routed to both {claimed[c]} and {b["id"]}'
-                claimed[c] = b['id']
     return data
 
 
@@ -240,7 +210,7 @@ def load_registry():
 # module lives at mboss/<id> (the mid-bosses, proto, cproto). The chapter bosses live under boss/<id> (user 10-21:
 # "중간보스가 아닌데" - Azhdaha boss/azhdaha, Apep boss/apep, beside Raiden's own boss/raiden). Only the function root
 # moves: entity tags, scoreboards, storage and resource-pack paths keep their mboss names, so saved worlds keep working.
-FN_ROOT_RESERVED = {'boss/raiden', 'boss/test'}   # Raiden's own module (not a registry boss) and the test aliases
+FN_ROOT_RESERVED = {'boss/test'}   # the test aliases rlk:boss/test/<cmd>
 
 
 def fn_root(b):
@@ -301,7 +271,7 @@ def chapter_bosses(reg=None):
 
 def special_bosses(reg=None):
     """Enabled special-boss entries (kind "special"): the rift roll (F:mboss/sp, S1 of the Tachy plan)."""
-    return [b for b in enabled_bosses(reg) if b.get('kind', 'mid') == 'special']
+    return [b for b in enabled_bosses(reg) if b.get('kind', 'special') == 'special']
 
 
 def special_hook_line(b, flag):

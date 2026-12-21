@@ -1,4 +1,5 @@
-# The skill trigger (core/fp, on_hit flagged #a6q): A6 when the player is within 4.5 b, the phase is older
+# The skill trigger (core/fp, #a6q hr 1: the A6 HOOK; nothing sets it in this pack, see on_hit): A6 when the player is
+# within 4.5 b, the phase is older
 # than 200 t, it is off cooldown, she is between patterns or in the first 6 t of a windup, 60 %.
 scoreboard players set #a6q hr 0
 execute if score #ai_pht hr matches ..199 run return fail

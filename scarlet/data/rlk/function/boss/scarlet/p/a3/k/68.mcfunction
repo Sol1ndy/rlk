@@ -1,5 +1,5 @@
 # A3 pattern tick 68
-scoreboard players set #hzEl mb 3
+scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 3
 scoreboard players set #hzSfx mb 0
 scoreboard players set #hzQuiet mb 1

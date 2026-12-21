@@ -1,4 +1,4 @@
-# @s = player (modelled on F:player/hurt_elem).
+# @s = player.
 
 # VP beat: untouchable for the beat
 execute if score #btInv cb matches 1 run return 0
@@ -8,9 +8,7 @@ scoreboard players operation #dmgIn tmp = @s maxHealth
 scoreboard players operation #dmgIn tmp *= #mbDotPct mb
 scoreboard players operation #dmgIn tmp /= #c1000 mb
 execute if score #dmgIn tmp matches ..0 run scoreboard players set #dmgIn tmp 1
-scoreboard players operation #elem tmp = #mbDotEl mb
-function rlk:engravings/guard/absorb
-function rlk:element/shield_absorb
+scoreboard players set #elem tmp 0
 scoreboard players operation #t mb = @s curHealth
 scoreboard players remove #t mb 1
 execute if score #t mb matches ..-1 run scoreboard players set #t mb 0

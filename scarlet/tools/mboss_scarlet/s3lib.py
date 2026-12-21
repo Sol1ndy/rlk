@@ -193,11 +193,11 @@ def hz_tag(key):
 
 def hz_opts(kb, grp=False, act=None, noparry=0, kbdir=None):
     """The one-shot options of every hazard of 홍련: quiet (#hzQuiet 1, no framework outline or flash: no floor decal of
-    any kind), no framework sound (the kit / stand-in sounds are the pattern's), Electro (el 3), knockback; noparry is
+    any kind), no framework sound (the kit / stand-in sounds are the pattern's), physical (el api.HIT_EL = 0), knockback; noparry is
     always explicit (hr_design §2.1: 0 for a P hit - the default rule would flag the long lines and big discs -, 1 for an
     N hit; the module draws its own flash, #mbNpOwn mb 1)."""
     assert int(noparry) in (0, 1)
-    return L.hz_opts(quiet=1, sfx=0, grp=grp, kb=kb, el=api.ELEC, act=act, noparry=int(noparry), kbdir=kbdir)
+    return L.hz_opts(quiet=1, sfx=0, grp=grp, kb=kb, el=api.HIT_EL, act=act, noparry=int(noparry), kbdir=kbdir)
 
 
 def hazard(key, hit, grp=False, tell=1, pos=None, dims=None, kbdir=None):

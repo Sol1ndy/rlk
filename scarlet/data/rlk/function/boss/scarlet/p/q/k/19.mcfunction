@@ -1,5 +1,5 @@
 # Q pattern tick 19
-scoreboard players set #hzEl mb 3
+scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 0
 scoreboard players set #hzKBDir mb 1
 scoreboard players set #hzSfx mb 0

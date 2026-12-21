@@ -1,8 +1,9 @@
 # VP beat: a held tick of the perfect parry / dodge beat (player/def/beat/clock) - nothing below runs, the requests stay
 execute if score #btHold cb matches 1 run return 0
-# From rlk:tick, only while #mbLive mb is 1 (set by mboss/start and mboss/reload, cleared by cleanup_fight and
-# here), so outside a fight the server never scans for mid-boss entities. No body any more (killed, /kill,
-# lost): the fight's leftovers and the bars go, and the scans stop until the next mboss/start.
+# From rlk:tick, only while #mbLive mb is 1 (set by start_go and mboss/reload, cleared by cleanup_fight and
+# here), so outside a fight the server never scans for boss entities. No body any more (killed: death_finish, /kill,
+# lost): a running fight ends (#mbOn 1: sp/won -> killed: the reward hook and flow/on_clear; else cancelled), the
+# leftovers and the bars go, and the scans stop until the next start.
 # Low gravity is a per-tick request: cleared here, set again by the running module's tick (#mbLowG mb 1), so a
 # paused fight, a missing player or body, the intro, the death sequence and every exit path drop it at once.
 scoreboard players set #mbLowG mb 0
@@ -10,6 +11,7 @@ scoreboard players set #mbLowG mb 0
 # right after this function), so a pause, a missing player or body and every exit path release the player at once.
 scoreboard players set #mbCam mb 0
 execute if entity @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run return run function rlk:mboss/world
+execute if score #mbOn mb matches 1 run function rlk:mboss/sp/won
 function rlk:mboss/cleanup_aux
 function rlk:mboss/bars_hide
 scoreboard players set #mbLive mb 0

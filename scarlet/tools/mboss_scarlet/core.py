@@ -111,8 +111,7 @@ def seq_hold(grs):
 # back and alive (core/g/fail_now: the fatal -> the revive path); before that strike the restart rule (PLAN §3.8 / §5.6).
 LETHAL = {g: bool(api.ULT60_LETHAL if g == 'a8' else api.ULT5_LETHAL) for g in GAUNT}
 PEND_T = {g: max(c[2] for _t, _s, _cl, c in api.SCRIPTS[g] if c) + 3 for g in GAUNT}   # the last cut's segment window is over
-PLAYER_BACK = ('if entity @a[tag=player,limit=1] unless entity @a[tag=player,scores={dead=1}] '
-               'unless entity @a[tag=player,scores={rnDie=1..}]')
+PLAYER_BACK = 'if entity @a[tag=player,limit=1] unless entity @a[tag=player,scores={dead=1}]'
 
 
 def grs_go(reload=False):
@@ -640,8 +639,8 @@ def phase_files(W, ctx):
         L.cine(False),
         f'execute if score #ph {OBJ} matches {PH["cs3"]} run return run {fn("core/kill")}',
         fn('core/bal/repel'), fn('core/p2/from_repel')])
-    w('core/kill', ['# The scripted kill (@s = body): true damage of her whole HP (Electro number): the kill -> death_start (the ending).',
-                    f'scoreboard players set #mbTrueEl mb {api.ELEC}', 'function rlk:mboss/true_pct {pct:100}'])
+    w('core/kill', ['# The scripted kill (@s = body): true damage of her whole HP (physical number): the kill -> death_start (the ending).',
+                    f'scoreboard players set #mbTrueEl mb {api.HIT_EL}', 'function rlk:mboss/true_pct {pct:100}'])
     # P2
     p2 = [sset('#ph', PH['p2']), sset('#sqn', 0), sset('#inv', 0), sset('#pat', 0), sset('#gres', 0), sset(api.GAUGE_FP, 0),
           BOFF(0), fn('core/ev0'), fn('core/looks'), fn('ai/phase')]
@@ -750,8 +749,8 @@ def seq_runner(W, ctx):
             sig.append(f'execute {cond} run return run {fn("core/kill") if v == "kill" else fn(f"core/hp/pm{v}")}')
     w('core/sig', sig)
     for v in sorted({v for vs in api.COUNTER_PM.values() for v in vs if v != 'kill'}):
-        w(f'core/hp/pm{v}', [f'# A scripted HP step (@s = body): true damage of {v} per mille of her max HP (Electro number).']
-          + S.pm_of('#mbTrue', '@s', 'mhpM', v, dst_obj='mb') + [f'scoreboard players set #mbTrueEl mb {api.ELEC}',
+        w(f'core/hp/pm{v}', [f'# A scripted HP step (@s = body): true damage of {v} per mille of her max HP (physical number).']
+          + S.pm_of('#mbTrue', '@s', 'mhpM', v, dst_obj='mb') + [f'scoreboard players set #mbTrueEl mb {api.HIT_EL}',
                                                                   'function rlk:mboss/true_hit'])
 
 
@@ -831,16 +830,17 @@ def hooks(W, ctx):
     w = W.w
     present = ctx.present
     w('on_hit', [
-        '# Hook on_hit (@s = body inside combat/apply, before apply_mods; scores only): a skill / burst hit flags the A6 trigger',
-        '# (#skillDmg tmp 1; resolved by the next fight tick), a hit while she recovers / idles feeds the counter trigger. HA-02:',
-        '# none of it while the balance groggy runs (grgT; the punish window queues no reaction).',
+        '# Hook on_hit (@s = body inside combat/apply, before apply_mods; scores only): a hit while she recovers / idles feeds the',
+        '# counter trigger. HA-02: none of it while the balance groggy runs (grgT; the punish window queues no reaction).',
+        f'# A6 HOOK: the skill trigger is the score #a6q {OBJ} (1 = run ai/a6 at the next fight tick, core/fp). roguelike/ set it',
+        '# here for a character skill / burst hit (#skillDmg tmp 1); this pack has no skills, so NOTHING sets it now. A future',
+        f'# trigger sets `scoreboard players set #a6q {OBJ} 1` (any executor) while she fights.',
         f'execute if score @s grgT matches 1.. run return 0',
-        f'execute if score #skillDmg tmp matches 1 run {sset("#a6q", 1)}',
         f'execute if score #pat {OBJ} matches 0 if score #ph {OBJ} matches {PH["p1"]} run {fn("core/hit_rec")}',
         f'execute if score #pat {OBJ} matches 0 if score #ph {OBJ} matches {PH["p2"]} run {fn("core/hit_rec")}'])
     w('aux_hit', ['# Hook aux_hit: 홍련 has no aux objects (framework default).'])
     w('incoming', ['# Hook incoming (@s = body inside combat/apply_mods; the framework floor runs after it): no damage multiplier',
-                   '# (res {"*":10} like every element; the down window takes normal damage, PLAN §3.5).'])
+                   '# (no resistance: physical hits only in this pack; the down window takes normal damage, PLAN §3.5).'])
     w('hz_vis', ['# Hook hz_vis: her hazards are quiet (#hzQuiet 1) and she has no floor decal of any kind (PLAN §1.4).'])
     pj = ['# Hook pj_end (@s = a projectile prop, #pjEv; #pjKeep preset): the pattern that launched it, if it has a pj_end.']
     for k in present:
@@ -1124,7 +1124,7 @@ def tests(W, ctx):
                   fn('core/p2/from_fail')])
     w('test/gauge', [f'# Test 37: the gauge full ({api.GAUGE["max"]}): the next near / mid decision is RINGS -> ULT.',
                      f'execute if score #mbSt mb matches 0 run {fn("core/intro/done")}', sset(GAU, api.GAUGE['max'])])
-    w('test/bal1', ['# Test 38: her balance = 1 pip (the next perfect parry / burst hit breaks her).',
+    w('test/bal1', ['# Test 38: her balance = 1 pip (the next perfect parry breaks her).',
                     f'execute if score #mbSt mb matches 0 run {fn("core/intro/done")}',
                     'execute if score @s grgT matches 1.. run return 0', 'tag @s remove rlk_bal_pend',
                     'scoreboard players set @s bal 1', 'scoreboard players operation @s balT = #rd3 bal', 'function rlk:bal/ui/draw'])
@@ -1136,7 +1136,8 @@ def tests(W, ctx):
                      'scoreboard players add @s mhpC 1'])
     w('test/ev90', ['# Test 90: the next event is random again.', f'data remove storage {api.STORAGE} {api.EV_FORCE}'])
     for tid, br in ((91, 'item'), (92, 'buff')):
-        w(f'test/ev{tid}', [f'# Test {tid}: the next event = {br} (then /function rlk:boss/test/kill plays the ending + the coda).',
+        w(f'test/ev{tid}', [f'# Test {tid}: the next coda branch = {br} (a picture only: nothing is granted; then',
+                            '# /function rlk:boss/test/kill plays the ending + the coda).',
                             f'data modify storage {api.STORAGE} {api.EV_FORCE} set value "{br}"'])
     w('test/hold', ['# Test 99: hold / release the AI (a running pattern finishes).',
                     f'execute if score #lock {OBJ} matches 1 run return run {sset("#lock", 0)}', sset('#lock', 1)])

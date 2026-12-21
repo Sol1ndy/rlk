@@ -1,4 +1,4 @@
-# Test 38: her balance = 1 pip (the next perfect parry / burst hit breaks her).
+# Test 38: her balance = 1 pip (the next perfect parry breaks her).
 execute if score #mbSt mb matches 0 run function rlk:boss/scarlet/core/intro/done
 execute if score @s grgT matches 1.. run return 0
 tag @s remove rlk_bal_pend

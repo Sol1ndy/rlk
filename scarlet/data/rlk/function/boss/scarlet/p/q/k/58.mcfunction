@@ -1,5 +1,5 @@
 # Q pattern tick 58
-execute if score #q_hit hr matches 1 run scoreboard players set #hzEl mb 3
+execute if score #q_hit hr matches 1 run scoreboard players set #hzEl mb 0
 execute if score #q_hit hr matches 1 run scoreboard players set #hzKB mb 0
 execute if score #q_hit hr matches 1 run scoreboard players set #hzSfx mb 0
 execute if score #q_hit hr matches 1 run scoreboard players set #hzQuiet mb 1

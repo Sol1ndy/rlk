@@ -1,5 +1,5 @@
 # @s = enemy, #n bal = pips to take. Returns 1 when taken; fails without a gauge, while groggy / pending, or when the
-# enemy refuses balance damage now (bosses: intro, death, cutscene, hidden bars; Raiden: see bal/boss/may).
+# enemy refuses balance damage now (bosses: intro, death, cutscene, hidden bars: see bal/boss/may).
 execute unless score @s balMax matches 1.. run return fail
 execute if score @s grgT matches 1.. run return fail
 execute if entity @s[tag=rlk_bal_pend] run return fail

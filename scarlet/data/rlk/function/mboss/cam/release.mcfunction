@@ -21,7 +21,7 @@ scoreboard objectives setdisplay sidebar stacks
 scoreboard players set #mbCamRe mb 0
 function rlk:mboss/cam/unveil
 # dead / in the selection space: those own the player's place (as view/teardown)
-execute unless score @s pkMode matches 1.. unless score @s dead matches 1 run function rlk:mboss/cam/back
+execute unless score @s dead matches 1 run function rlk:mboss/cam/back
 data remove storage rlk:mboss camret
 function rlk:char/cine/stop
 execute if score #mbCamSap mb matches 1.. run tellraw @s [{"text":"◇ ","color":"#5B9BF0"},{"text":"사파이어 +","color":"#5B9BF0"},{"score":{"name":"#mbCamSap","objective":"mb"},"color":"#5B9BF0"}]

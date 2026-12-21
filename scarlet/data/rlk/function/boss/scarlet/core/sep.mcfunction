@@ -1,11 +1,8 @@
 # @s = the body; the avatar near her floor point. Round X's soft separation (body.py): inside 1.4 b (floor plane) the
 # avatar goes straight away from her by what is missing, at most 0.25 b this tick (core/sep_push); within 1.75 b its
 # Motion keeps no more pull toward her than leaves it 1.4 b off after this tick's physics (core/sep_motion). Not while
-# the player is dead, reviving, choosing, in the map or held by a camera.
+# the player is dead or held by a camera.
 execute unless entity @a[tag=player,scores={dead=0},limit=1] run return 0
-execute if entity @a[tag=player,scores={rnDie=1..}] run return 0
-execute if entity @a[tag=player,scores={pkMode=1..}] run return 0
-execute if entity @a[tag=player,scores={vMap=1}] run return 0
 execute if entity @a[tag=rlk_mb_camh] run return 0
 scoreboard players set #mbPlG mb -1
 execute unless function rlk:mboss/mv/plpos run return 0

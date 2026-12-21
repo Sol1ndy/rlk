@@ -15,12 +15,7 @@ execute in minecraft:overworld run forceload remove 176 -16 223 31
 function rlk:mboss/arena/abort
 schedule clear rlk:mboss/arena/job_tick
 function rlk:mboss/music/stop
-execute in minecraft:overworld run function rlk:mboss/ar/az_cavern/fl_off
-execute in minecraft:overworld run function rlk:mboss/ar/ap_oasis/fl_off
-execute in minecraft:overworld run function rlk:mboss/ar/tk_lift/fl_off
-execute in minecraft:overworld run function rlk:mboss/ar/fl_ruins/fl_off
 execute in minecraft:overworld run function rlk:mboss/ar/hr_field/fl_off
-execute in minecraft:overworld run function rlk:mboss/ar/cp_test/fl_off
 data remove storage rlk:mboss reg
 data remove storage rlk:mboss byid
 data remove storage rlk:mboss met
@@ -44,21 +39,10 @@ data remove storage rlk:mboss spforce
 data remove storage rlk:mboss spid
 data remove storage rlk:mboss spg
 data remove storage rlk:mboss camret
-data remove storage rlk:mboss built_az_cavern
-data remove storage rlk:mboss look_az_cavern
-data remove storage rlk:mboss built_ap_oasis
-data remove storage rlk:mboss look_ap_oasis
-data remove storage rlk:mboss built_tk_lift
-data remove storage rlk:mboss look_tk_lift
-data remove storage rlk:mboss built_fl_ruins
-data remove storage rlk:mboss look_fl_ruins
 data remove storage rlk:mboss built_hr_field
 data remove storage rlk:mboss look_hr_field
-data remove storage rlk:mboss built_cp_test
-data remove storage rlk:mboss look_cp_test
 scoreboard objectives remove mb
 scoreboard objectives remove mres
-scoreboard objectives remove pkMb
 scoreboard objectives remove mbHzK
 scoreboard objectives remove mbHzT
 scoreboard objectives remove mbHzW
@@ -117,15 +101,6 @@ scoreboard objectives remove mbMvZ1
 scoreboard objectives remove mbT
 scoreboard objectives remove mbS
 scoreboard objectives remove mbId
-scoreboard objectives remove mbRes0
-scoreboard objectives remove mbRes1
-scoreboard objectives remove mbRes2
-scoreboard objectives remove mbRes3
-scoreboard objectives remove mbRes4
-scoreboard objectives remove mbRes5
-scoreboard objectives remove mbRes6
-scoreboard objectives remove mbRes7
-scoreboard objectives remove mbRes8
 scoreboard objectives remove mbHzNR
 scoreboard objectives remove mbHzSG
 scoreboard objectives remove mbPjND

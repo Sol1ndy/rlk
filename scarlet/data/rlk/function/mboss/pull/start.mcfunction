@@ -6,9 +6,6 @@ scoreboard players operation #plFace mb = #pullFace mb
 scoreboard players set #pullFace mb 1
 execute if score #mbSt mb matches 2 run return fail
 execute unless entity @a[tag=player,scores={dead=0},limit=1] run return fail
-execute if entity @a[tag=player,scores={rnDie=1..}] run return fail
-execute if entity @a[tag=player,scores={pkMode=1..}] run return fail
-execute if entity @a[tag=player,scores={vMap=1}] run return fail
 kill @e[tag=rlk_mb_pullpt]
 kill @e[tag=rlk_plkb]
 summon minecraft:marker ~ ~ ~ {Tags:["rlk_mb_pullpt","rlk_mb_aux","rlk_room"]}
