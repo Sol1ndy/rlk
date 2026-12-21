@@ -1,0 +1,144 @@
+wait 200
+con scoreboard objectives add bench dummy
+con scoreboard players set #b bench 0
+wait 110
+con say BENCH 0 base
+con tick query
+wait 3
+con scoreboard players set #b bench 1
+wait 108
+con say BENCH 1 cheap_set
+con tick query
+wait 3
+con scoreboard players set #b bench 2
+wait 108
+con say BENCH 2 if_score
+con tick query
+wait 3
+con scoreboard players set #b bench 3
+wait 108
+con say BENCH 3 player_nbt_read
+con tick query
+wait 3
+con scoreboard players set #b bench 4
+wait 108
+con say BENCH 4 player_if_data
+con tick query
+wait 3
+con scoreboard players set #b bench 5
+wait 108
+con say BENCH 5 avatar_nbt_read
+con tick query
+wait 3
+con scoreboard players set #b bench 6
+wait 108
+con say BENCH 6 mob_nbt_read
+con tick query
+wait 3
+con scoreboard players set #b bench 7
+wait 108
+con say BENCH 7 marker_nbt_read
+con tick query
+wait 3
+con scoreboard players set #b bench 8
+wait 108
+con say BENCH 8 interaction_if_data
+con tick query
+wait 3
+con scoreboard players set #b bench 9
+wait 108
+con say BENCH 9 idisp_store_scale
+con tick query
+wait 3
+con scoreboard players set #b bench 10
+wait 108
+con say BENCH 10 tdisp_text_set
+con tick query
+wait 3
+con scoreboard players set #b bench 11
+wait 108
+con say BENCH 11 idisp_merge_same
+con tick query
+wait 3
+con scoreboard players set #b bench 12
+wait 108
+con say BENCH 12 sel_tag_unbounded
+con tick query
+wait 3
+con scoreboard players set #b bench 13
+wait 108
+con say BENCH 13 sel_tag_type
+con tick query
+wait 3
+con scoreboard players set #b bench 14
+wait 108
+con say BENCH 14 sel_tag_limit1_hit
+con tick query
+wait 3
+con scoreboard players set #b bench 15
+wait 108
+con say BENCH 15 sel_tag_dist
+con tick query
+wait 3
+con scoreboard players set #b bench 16
+wait 108
+con say BENCH 16 sel_a_tag
+con tick query
+wait 3
+con scoreboard players set #b bench 17
+wait 108
+con say BENCH 17 as_at_s
+con tick query
+wait 3
+con scoreboard players set #b bench 18
+wait 108
+con say BENCH 18 if_items_offhand
+con tick query
+wait 3
+con scoreboard players set #b bench 19
+wait 108
+con say BENCH 19 if_items_container
+con tick query
+wait 3
+con scoreboard players set #b bench 20
+wait 108
+con say BENCH 20 reset_star
+con tick query
+wait 3
+con scoreboard players set #b bench 21
+wait 108
+con say BENCH 21 tp_display
+con tick query
+wait 3
+con scoreboard players set #b bench 22
+wait 108
+con say BENCH 22 call_empty
+con tick query
+wait 3
+con scoreboard players set #b bench 23
+wait 108
+con say BENCH 23 call_macro_const
+con tick query
+wait 3
+con scoreboard players set #b bench 24
+wait 108
+con say BENCH 24 predicate_input
+con tick query
+wait 3
+con scoreboard players set #b bench 25
+wait 108
+con say BENCH 25 attr_get
+con tick query
+wait 3
+con scoreboard players set #b bench 26
+wait 108
+con say BENCH 26 if_entity_s_tag
+con tick query
+wait 3
+con scoreboard players set #b bench 27
+wait 108
+con say BENCH 27 on_passengers
+con tick query
+wait 3
+con scoreboard players set #b bench 0
+quit

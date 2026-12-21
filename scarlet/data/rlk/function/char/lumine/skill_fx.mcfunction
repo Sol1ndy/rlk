@@ -1,0 +1,69 @@
+# 얼음 안개: 전방 부채꼴(좌우 약 50도, 7칸)
+execute rotated ~ 0 rotated ~-48 ~ positioned ^ ^1.0 ^1.4 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-48 ~ positioned ^ ^1.0 ^2.5 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-48 ~ positioned ^ ^1.0 ^3.6 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-48 ~ positioned ^ ^1.0 ^4.7 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-48 ~ positioned ^ ^1.0 ^5.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-48 ~ positioned ^ ^1.0 ^6.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-48 ~ positioned ^ ^1.0 ^3.4 run particle minecraft:dust{color:[0.62f,0.91f,0.96f],scale:1.6f} ~ ~ ~ 0.5 0.35 0.5 0 6
+execute rotated ~ 0 rotated ~-36 ~ positioned ^ ^1.0 ^1.4 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-36 ~ positioned ^ ^1.0 ^2.5 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-36 ~ positioned ^ ^1.0 ^3.6 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-36 ~ positioned ^ ^1.0 ^4.7 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-36 ~ positioned ^ ^1.0 ^5.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-36 ~ positioned ^ ^1.0 ^6.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-36 ~ positioned ^ ^1.0 ^3.4 run particle minecraft:dust{color:[0.62f,0.91f,0.96f],scale:1.6f} ~ ~ ~ 0.5 0.35 0.5 0 6
+execute rotated ~ 0 rotated ~-24 ~ positioned ^ ^1.0 ^1.4 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-24 ~ positioned ^ ^1.0 ^2.5 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-24 ~ positioned ^ ^1.0 ^3.6 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-24 ~ positioned ^ ^1.0 ^4.7 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-24 ~ positioned ^ ^1.0 ^5.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-24 ~ positioned ^ ^1.0 ^6.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-24 ~ positioned ^ ^1.0 ^3.4 run particle minecraft:dust{color:[0.62f,0.91f,0.96f],scale:1.6f} ~ ~ ~ 0.5 0.35 0.5 0 6
+execute rotated ~ 0 rotated ~-12 ~ positioned ^ ^1.0 ^1.4 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-12 ~ positioned ^ ^1.0 ^2.5 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-12 ~ positioned ^ ^1.0 ^3.6 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-12 ~ positioned ^ ^1.0 ^4.7 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-12 ~ positioned ^ ^1.0 ^5.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-12 ~ positioned ^ ^1.0 ^6.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~-12 ~ positioned ^ ^1.0 ^3.4 run particle minecraft:dust{color:[0.62f,0.91f,0.96f],scale:1.6f} ~ ~ ~ 0.5 0.35 0.5 0 6
+execute rotated ~ 0 rotated ~0 ~ positioned ^ ^1.0 ^1.4 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~0 ~ positioned ^ ^1.0 ^2.5 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~0 ~ positioned ^ ^1.0 ^3.6 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~0 ~ positioned ^ ^1.0 ^4.7 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~0 ~ positioned ^ ^1.0 ^5.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~0 ~ positioned ^ ^1.0 ^6.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~0 ~ positioned ^ ^1.0 ^3.4 run particle minecraft:dust{color:[0.62f,0.91f,0.96f],scale:1.6f} ~ ~ ~ 0.5 0.35 0.5 0 6
+execute rotated ~ 0 rotated ~12 ~ positioned ^ ^1.0 ^1.4 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~12 ~ positioned ^ ^1.0 ^2.5 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~12 ~ positioned ^ ^1.0 ^3.6 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~12 ~ positioned ^ ^1.0 ^4.7 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~12 ~ positioned ^ ^1.0 ^5.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~12 ~ positioned ^ ^1.0 ^6.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~12 ~ positioned ^ ^1.0 ^3.4 run particle minecraft:dust{color:[0.62f,0.91f,0.96f],scale:1.6f} ~ ~ ~ 0.5 0.35 0.5 0 6
+execute rotated ~ 0 rotated ~24 ~ positioned ^ ^1.0 ^1.4 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~24 ~ positioned ^ ^1.0 ^2.5 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~24 ~ positioned ^ ^1.0 ^3.6 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~24 ~ positioned ^ ^1.0 ^4.7 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~24 ~ positioned ^ ^1.0 ^5.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~24 ~ positioned ^ ^1.0 ^6.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~24 ~ positioned ^ ^1.0 ^3.4 run particle minecraft:dust{color:[0.62f,0.91f,0.96f],scale:1.6f} ~ ~ ~ 0.5 0.35 0.5 0 6
+execute rotated ~ 0 rotated ~36 ~ positioned ^ ^1.0 ^1.4 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~36 ~ positioned ^ ^1.0 ^2.5 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~36 ~ positioned ^ ^1.0 ^3.6 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~36 ~ positioned ^ ^1.0 ^4.7 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~36 ~ positioned ^ ^1.0 ^5.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~36 ~ positioned ^ ^1.0 ^6.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~36 ~ positioned ^ ^1.0 ^3.4 run particle minecraft:dust{color:[0.62f,0.91f,0.96f],scale:1.6f} ~ ~ ~ 0.5 0.35 0.5 0 6
+execute rotated ~ 0 rotated ~48 ~ positioned ^ ^1.0 ^1.4 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~48 ~ positioned ^ ^1.0 ^2.5 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~48 ~ positioned ^ ^1.0 ^3.6 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~48 ~ positioned ^ ^1.0 ^4.7 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~48 ~ positioned ^ ^1.0 ^5.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~48 ~ positioned ^ ^1.0 ^6.8 run particle minecraft:snowflake ~ ~ ~ 0.25 0.3 0.25 0.03 3
+execute rotated ~ 0 rotated ~48 ~ positioned ^ ^1.0 ^3.4 run particle minecraft:dust{color:[0.62f,0.91f,0.96f],scale:1.6f} ~ ~ ~ 0.5 0.35 0.5 0 6
+execute positioned ~ ~1.62 ~ run particle minecraft:sweep_attack ^ ^-0.2 ^1.3 0 0 0 0 1
+execute unless score #k175 snd matches 1 run function rlk:snd/f403
+execute unless score #k130 snd matches 1 run function rlk:snd/f194
+execute unless score #k341 snd matches 1 run function rlk:snd/f404
+execute unless score #k342 snd matches 1 run function rlk:snd/f405

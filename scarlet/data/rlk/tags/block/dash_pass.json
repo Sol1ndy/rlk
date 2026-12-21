@@ -1,0 +1,26 @@
+{
+ "values": [
+  "minecraft:air",
+  "minecraft:cave_air",
+  "minecraft:void_air",
+  "#minecraft:replaceable",
+  "#minecraft:small_flowers",
+  "minecraft:light",
+  "minecraft:structure_void",
+  "#minecraft:rails",
+  "#minecraft:buttons",
+  "#minecraft:wool_carpets",
+  "minecraft:moss_carpet",
+  "minecraft:torch",
+  "minecraft:wall_torch",
+  "minecraft:pink_petals",
+  "minecraft:wildflowers",
+  "minecraft:leaf_litter",
+  "minecraft:bush",
+  "minecraft:short_grass",
+  "minecraft:fern",
+  "minecraft:short_dry_grass",
+  "minecraft:tall_dry_grass",
+  "minecraft:dead_bush"
+ ]
+}
