@@ -1,4 +1,4 @@
-# @s = 바람뭉치, at @s. 시간이 다 되면 반경 3.5칸에 공격력의 70퍼센트 얼음 원소 피해
+# @s = 바람뭉치, at @s. 시간이 다 되면 반경 3.5칸에 공격력의 #wispCoef 퍼센트 얼음 원소 피해
 scoreboard players remove @s life 1
 particle minecraft:snowflake ~ ~ ~ 0.25 0.25 0.25 0.02 2
 particle minecraft:end_rod ~ ~ ~ 0.2 0.2 0.2 0.01 1

@@ -13,7 +13,10 @@ if(!fs.existsSync(path.join(dpRoot,'pack.mcmeta'))||!fs.existsSync(path.join(rpR
 const dp=path.join(dpRoot,'data/rlk/function/cm');
 const rp=path.join(rpRoot,'assets/rlk');
 const put=(p,s)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,s.endsWith('\n')?s:s+'\n','utf8');};
-const fn=(n,s)=>put(path.join(dp,n+'.mcfunction'),s);
+import {rigFile} from './cm_rig_near.mjs';
+const fn0=(n,s)=>put(path.join(dp,n+'.mcfunction'),s);
+// round Z: rig/tick, rig/frozen and rig/pose/* go through tools/cm_rig_near.mjs (near select, anchor position, bounded selectors)
+const fn=(n,s)=>fn0(n,rigFile(n,s,fn0));
 const json=(p,o)=>put(p,JSON.stringify(o,null,2));
 const parts=['head','body','right_arm','left_arm','right_leg','left_leg','sword'];
 const UV=(a)=>a.map(x=>x/4);
@@ -192,6 +195,7 @@ scoreboard players operation @s cmAZ = #swZ tmp
 execute if score @s cmAH matches 1 as @e[tag=rlk_sw_this,tag=rlk_sw_part] run data modify entity @s item.components."minecraft:custom_model_data" set value {colors:[16777215]}
 # Freeze preserves the current client pose and pauses the visual timers.
 execute if score @s frzT matches 1.. run return run function rlk:cm/sw/rig/frozen
+execute if score @s grgT matches 1.. run return run function rlk:cm/sw/rig/frozen
 scoreboard players add @s cmAF 1
 execute if score @s cmAF matches 48.. run scoreboard players set @s cmAF 0
 scoreboard players operation #swFrame tmp = @s cmAF
@@ -262,7 +266,8 @@ prefixOnce('vis','execute if entity @s[tag=rlk_cm_sw] run return run function rl
 prefixOnce('flash','execute if entity @s[tag=rlk_cm_sw] run return run function rlk:cm/sw/rig/hurt');
 insertOnce('sw/strike','scoreboard players set @s cmS 0','scoreboard players set @s cmAR 11');
 insertOnce('sw/start','scoreboard players set @s cmS 1','scoreboard players set @s cmAR 0');
-insertOnce('cancel','scoreboard players set @s cmS 0','execute if entity @s[tag=rlk_cm_sw] run scoreboard players set @s cmAR 0');
+// cm/cancel clears cmAR for every kind since the casters / archer came (an unconditional line): then nothing to insert (round Z: the generator is a fixed point of the tree again)
+if(!fs.readFileSync(path.join(dp,'cancel.mcfunction'),'utf8').split(/\r?\n/).includes('scoreboard players set @s cmAR 0'))insertOnce('cancel','scoreboard players set @s cmS 0','execute if entity @s[tag=rlk_cm_sw] run scoreboard players set @s cmAR 0');
 const cp=path.join(dp,'clean.mcfunction');let clean=fs.readFileSync(cp,'utf8').replace(/\r\n/g,'\n');
 const cleanHead='execute as @e[tag=rlk_sw_anchor,tag=!rlk_cmsync,tag=!rlk_sw_dying] at @s run function rlk:cm/sw/rig/die\nexecute as @e[tag=rlk_sw_anchor,tag=rlk_sw_dying] at @s run function rlk:cm/sw/rig/death_tick';
 if(!clean.includes('rlk:cm/sw/rig/die'))clean=cleanHead+'\n'+clean;

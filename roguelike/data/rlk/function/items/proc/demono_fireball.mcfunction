@@ -6,3 +6,4 @@ particle minecraft:snowflake ~ ~1.2 ~ 0.2 0.2 0.2 0.03 10
 execute unless score #k161 snd matches 1 run function rlk:snd/f170
 execute unless score #k162 snd matches 1 run function rlk:snd/f171
 execute as @e[tag=rlk_mob,distance=..16,sort=nearest,limit=1] at @s run function rlk:items/proc/demono_fireball_hit
+scoreboard players set #sub itv 0

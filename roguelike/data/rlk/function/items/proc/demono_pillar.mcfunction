@@ -15,3 +15,4 @@ execute store result score #pzs tmp run random value 0..1
 execute if score #pzs tmp matches 0 store result storage rlk:dm tz double 0.1 run random value 40..80
 execute if score #pzs tmp matches 1 store result storage rlk:dm tz double 0.1 run random value -80..-40
 function rlk:items/proc/demono_pillar2 with storage rlk:dm
+scoreboard players set #sub itv 0

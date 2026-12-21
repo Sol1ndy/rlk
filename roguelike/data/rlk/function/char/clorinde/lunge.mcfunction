@@ -1,8 +1,10 @@
 # 밤 꿰뚫기 (@s = 플레이어, at 몸): 앞으로 길게 찔러 번개 원소 피해(원소전투 스킬 피해). 생명의 계약에 따라 달라진다
-#   0%: 70%  /  100% 미만: 110% + 생명의 계약을 해소하고 그 100%만큼 회복  /  100% 이상: 85% ×3 + 해소하고 그 110%만큼 회복
+#   0%: 70%  /  100% 미만: 110% + 생명의 계약을 해소하고 그 #clHeal%(2%)만큼 회복  /  100% 이상: 85% ×3 + 해소하고 그 #clHeal2%(3%)만큼 회복
 execute if score @s clLCd matches 1.. run return 0
 scoreboard players operation @s clLCd = #clLungeCd tmp
 function rlk:char/clorinde/auto_off
+# 권총 사격의 휘두르기는 끝난다(combat/on_skill 을 거치지 않는 스킬이라 직접)
+function rlk:player/swing/cut
 function rlk:player/bol/pct
 scoreboard players operation #clB tmp = #bolNow tmp
 execute as @e[tag=rlk_av,limit=1] run swing @s mainhand

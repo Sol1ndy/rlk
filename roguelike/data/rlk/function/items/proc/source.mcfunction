@@ -1,3 +1,5 @@
+# 음원 타이머를 켠다 → 아이템 틱을 깨운다(items/hook/tick_full)
+scoreboard players operation #itAw itv > #srcDur tmp
 execute if score #elem tmp matches 1 run scoreboard players operation #src1 itv = #srcDur tmp
 execute if score #elem tmp matches 2 run scoreboard players operation #src2 itv = #srcDur tmp
 execute if score #elem tmp matches 3 run scoreboard players operation #src3 itv = #srcDur tmp
