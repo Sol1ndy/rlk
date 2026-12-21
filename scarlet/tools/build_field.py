@@ -34,8 +34,8 @@ import field_nbt as N  # noqa: E402
 FN = ROOT / 'data/rlk/function'
 ST = ROOT / 'data/rlk/structure/field'
 DATA_VERSION = 5023              # 26.3 (server jar version.json world_version)
-STEP_BUDGET = 9000               # blocks placed per build tick (pieces are grouped up to this; a piece is never split)
-WINDOW = 5                       # steps whose chunks are forceloaded ahead of the running step
+STEP_BUDGET = 5000               # blocks placed per build tick (pieces are grouped up to this; a piece is never split)
+WINDOW = 3                       # steps whose chunks are forceloaded ahead of the running step
 AIR_TOP_PAD = 2                  # the air fill reaches this far over a piece's highest block (re-runs clear old leftovers)
 ARENA_STAMP = 'hr_field@1:moon'
 
@@ -83,7 +83,9 @@ def chunk_rects():
                     break
             if not need:
                 continue
-            rects = _cut(ax0, az0, ax1, az1, bx0, bz0, bx1, bz1)
+            rects = [(ax0, az0, ax1, az1)]
+            for kx0, kz0, kx1, kz1 in ((bx0, bz0, bx1, bz1),) + T.KEEP_OUT:
+                rects = [r for a in rects for r in _cut(*a, kx0, kz0, kx1, kz1)]
             if rects:
                 out.append((cx, cz, rects))
     return out
@@ -111,17 +113,37 @@ def _pname(cx, cz, k):
     return f'c{f(cx)}_{f(cz)}' + (f'_{k}' if k else '')
 
 
+def _cost(rect, blocks):
+    """the build cost of a piece: its blocks + its air fill volume / 8"""
+    x0, z0, x1, z1 = rect
+    ymax = max(c[1] for c in blocks)
+    return len(blocks) + (x1 - x0 + 1) * (z1 - z0 + 1) * (ymax + AIR_TOP_PAD - T.STAND + 1) // 8
+
+
 def pieces():
-    """[{name, rect, chunk, blocks {(x, y, z): state}, ymax}] (natural ground cells dropped)"""
+    """[{name, rect, chunk, blocks {(x, y, z): state}, ymax}] (natural ground cells dropped); a piece over the step
+    budget is halved (along its longer side) until it fits, so no build tick places much more than STEP_BUDGET"""
     out = []
     for cx, cz, rects in chunk_rects():
-        for k, (x0, z0, x1, z1) in enumerate(rects):
-            raw = T.blocks_in(x0, z0, x1, z1, skip=T.in_arena_box)
-            blocks = {c: b for c, b in raw.items() if not (c[1] == T.GROUND and b == 'minecraft:grass_block') and c[1] >= T.GROUND - 1}
-            if not blocks:
-                continue
-            out.append({'name': _pname(cx, cz, k), 'rect': (x0, z0, x1, z1), 'chunk': (cx, cz), 'blocks': blocks,
-                        'ymax': max(c[1] for c in blocks)})
+        for k, rect in enumerate(rects):
+            todo = [(rect, _pname(cx, cz, k))]
+            while todo:
+                (x0, z0, x1, z1), name = todo.pop(0)
+                raw = T.blocks_in(x0, z0, x1, z1, skip=T.in_arena_box)
+                blocks = {c: b for c, b in raw.items()
+                          if not (c[1] == T.GROUND and b == 'minecraft:grass_block') and c[1] >= T.GROUND - 1}
+                if not blocks:
+                    continue
+                if _cost((x0, z0, x1, z1), blocks) > STEP_BUDGET and max(x1 - x0, z1 - z0) >= 3:
+                    if x1 - x0 >= z1 - z0:
+                        m = (x0 + x1) // 2
+                        todo += [((x0, z0, m, z1), name + 'a'), ((m + 1, z0, x1, z1), name + 'b')]
+                    else:
+                        m = (z0 + z1) // 2
+                        todo += [((x0, z0, x1, m), name + 'a'), ((x0, m + 1, x1, z1), name + 'b')]
+                    continue
+                out.append({'name': name, 'rect': (x0, z0, x1, z1), 'chunk': (cx, cz), 'blocks': blocks,
+                            'ymax': max(c[1] for c in blocks)})
     return out
 
 
@@ -129,8 +151,7 @@ def steps(ps):
     """group consecutive pieces into build steps of <= STEP_BUDGET blocks (+ the air fill volume / 8)"""
     out, cur, cost = [], [], 0
     for p in ps:
-        x0, z0, x1, z1 = p['rect']
-        c = len(p['blocks']) + (x1 - x0 + 1) * (z1 - z0 + 1) * (p['ymax'] + AIR_TOP_PAD - T.STAND + 1) // 8
+        c = _cost(p['rect'], p['blocks'])
         p['cost'] = c
         if cur and cost + c > STEP_BUDGET:
             out.append(cur)
@@ -258,11 +279,22 @@ def main():
     chunk_of = []
     for k, st in enumerate(sts):
         chunk_of.append(sorted({p['chunk'] for p in st}))
+    bx0, bz0, bx1, bz1 = T.ARENA_BOX
+    box_chunks = [(cx, cz) for cz in range(bz1 // 16, bz0 // 16 - 1, -1) for cx in range(bx0 // 16, bx1 // 16 + 1)]
+    box_set = set(box_chunks)
     for p in ps:
         x0, z0, x1, z1 = p['rect']
         rel = {(x - x0, y - (T.GROUND - 1), z - z0): b for (x, y, z), b in p['blocks'].items()}
         size = (x1 - x0 + 1, p['ymax'] - (T.GROUND - 1) + 1, z1 - z0 + 1)
         out.raw(ST / f'{p["name"]}.nbt', N.dumps(N.template(rel, size, DATA_VERSION)))
+    # the forceload window ramps up (the first forceload on a fresh world is the slow one): start brings in steps 0..1,
+    # then step k brings in what keeps min(WINDOW, k + 1) steps loaded ahead of the next one
+    upto = min(nst - 1, 1)
+    adds = []
+    for k in range(nst):
+        target = min(nst - 1, k + 1 + min(WINDOW, k + 1))
+        adds.append(list(range(upto + 1, target + 1)))
+        upto = max(upto, target)
     for k, st in enumerate(sts):
         lines = [f'# GENERATED by tools/build_field.py: build step {k + 1}/{nst} ({len(st)} piece(s), '
                  f'{sum(len(p["blocks"]) for p in st)} blocks). In minecraft:overworld; fails until its chunks are loaded.']
@@ -272,20 +304,27 @@ def main():
             x0, z0, x1, z1 = p['rect']
             lines.append(f'fill {x0} {T.STAND} {z0} {x1} {p["ymax"] + AIR_TOP_PAD} {z1} minecraft:air strict')
             lines.append(f'place template rlk:field/{p["name"]} {x0} {T.GROUND - 1} {z0} none none 1 0 strict')
-        # the forceload window: the chunks of step k + WINDOW + 1 come in; this step's chunks go unless still needed
+        # the forceload window: the chunks of the steps in adds[k] come in; this step's chunks go unless still needed
+        # (the arena box's chunks stay: the last steps bring them in one by one for phase 2, its fl_off drops them)
         ahead = set()
-        for j in range(k + 1, min(nst, k + WINDOW + 2)):
+        last = max([k + 1] + [a for i in range(k + 1) for a in adds[i]])
+        for j in range(k + 1, min(nst, last + 1)):
             ahead |= set(chunk_of[j])
-        if k + WINDOW + 1 < nst:
-            for cx, cz in chunk_of[k + WINDOW + 1]:
-                lines.append(f'forceload add {cx * 16} {cz * 16}')
+        new = []
+        for j in adds[k]:
+            new += [c for c in chunk_of[j] if c not in new]
+        for cx, cz in new:
+            lines.append(f'forceload add {cx * 16} {cz * 16}')
+        j = k - (nst - len(box_chunks))
+        if 0 <= j < len(box_chunks):
+            lines.append(f'forceload add {box_chunks[j][0] * 16} {box_chunks[j][1] * 16}')
         for cx, cz in chunk_of[k]:
-            if (cx, cz) not in ahead:
+            if (cx, cz) not in ahead and (cx, cz) not in box_set:
                 lines.append(f'forceload remove {cx * 16} {cz * 16}')
         lines.append('return 1')
         out.fn(f'field/build/s/{k}', lines)
     first = set()
-    for j in range(min(nst, WINDOW + 1)):
+    for j in range(min(nst, 2)):
         first |= set(chunk_of[j])
     # runtime functions
     out.fn('field/init', [

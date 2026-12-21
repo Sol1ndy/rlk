@@ -15,7 +15,9 @@ Plain Python, stdlib only (the arena theme imports it), no side effects on impor
 blocks; a column (x, z) is "at" its centre (x + 0.5, z + 0.5). The world is flat with grass_block at y 200 (data/minecraft/
 dimension/overworld.json), so the floor is the natural ground: floor blocks y 200, stand y 201; hills rise to <= y 238.
 """
+import json
 import math
+from pathlib import Path
 
 B = 'minecraft:'
 GROUND = 200                     # the flat world's grass top = the floor block y
@@ -95,6 +97,27 @@ def dist_c(x, z):
 
 def in_arena_box(x, z):
     return ARENA_BOX[0] <= x <= ARENA_BOX[2] and ARENA_BOX[1] <= z <= ARENA_BOX[3]
+
+
+def _keep_out():
+    """the column rects (x0, z0, x1, z1) of the other arenas of the registry: their own builds fill their boxes, so the
+    map never puts a block there (the hills fade out before them, no tree reaches in, no piece covers them)"""
+    reg = json.loads((Path(__file__).resolve().parent / 'mboss_registry.json').read_text(encoding='utf-8'))
+    return tuple((a['box']['x0'], a['box']['z0'], a['box']['x1'], a['box']['z1'])
+                 for k, a in sorted(reg['arenas'].items()) if k != 'hr_field' and 'box' in a)
+
+
+KEEP_OUT = _keep_out()
+
+
+def keep_out_dist(x, z):
+    """the distance from point (x, z) to the nearest other arena's box (0 inside)"""
+    best = 1e9
+    for x0, z0, x1, z1 in KEEP_OUT:
+        dx = max(x0 - x, 0.0, x - (x1 + 1))
+        dz = max(z0 - z, 0.0, z - (z1 + 1))
+        best = min(best, math.hypot(dx, dz))
+    return best
 
 
 def _p(n):
@@ -430,7 +453,7 @@ def top_y(x, z):
         _TOP[key] = GROUND
         return GROUND
     if f > 75.0:
-        y = GROUND + max(0, int(round(far_h(x, z))))
+        y = GROUND + max(0, int(round(far_h(x, z) * smooth(1.0, 18.0, keep_out_dist(x + 0.5, z + 0.5)))))
         _TOP[key] = y
         return y
     t, hc, s1, so, bank = hill_params(x, z)
@@ -442,6 +465,7 @@ def top_y(x, z):
     if walkable_adjacent_hill(x, z, f):
         h = max(h, 2.0)                # the first hill column beside the floor is a >= 2 b bank (no step up)
     h = max(h, far_h(x, z))
+    h *= smooth(1.0, 18.0, keep_out_dist(x + 0.5, z + 0.5))
     y = GROUND + int(round(h))
     y = min(y, GROUND + HILL_TOP_MAX - GROUND)
     _TOP[key] = y
@@ -555,8 +579,8 @@ def feature_at(gx, gz):
             return None
         return ('boulder', ax, az, {'r': 0.9 + 0.7 * mix(gx, gz, 309), 'floor': True, 'ph': ph})
     top = top_y(ax, az)
-    if top == GROUND:
-        return None                    # the plain beyond the hills stays the world's bare grass
+    if top == GROUND or keep_out_dist(ax + 0.5, az + 0.5) < REACH + 2:
+        return None                    # the plain beyond the hills stays the world's bare grass; nothing near another arena
     slope = max(abs(top_y(ax + 1, az) - top_y(ax - 1, az)), abs(top_y(ax, az + 1) - top_y(ax, az - 1)))
     if _moon_sector(ax, az):
         room = moon_line_y(ax, az) - 2.0 - (top + 1)          # the tree top stays under the moon's sight line

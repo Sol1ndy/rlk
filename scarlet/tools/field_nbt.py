@@ -135,9 +135,9 @@ def template(blocks, size, data_version):
         if b not in idx:
             idx[b] = len(pal)
             name, props = state_parts(b)
-            e = {'Name': name}
+            e = {'id': name}                     # 26.3 block state codec: 'id' + 'properties' (as vanilla's own templates)
             if props:
-                e['Properties'] = dict(sorted(props.items()))
+                e['properties'] = dict(sorted(props.items()))
             pal.append(e)
         items.append({'pos': Ints([x, y, z]), 'state': idx[b]})
     return {'DataVersion': data_version, 'size': Ints(list(size)), 'palette': pal, 'blocks': items, 'entities': []}

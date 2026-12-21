@@ -121,8 +121,8 @@ def load(look='moon', box=None):
                 t = PL[name]
                 pal = []
                 for e in t['palette']:
-                    props = e.get('Properties')
-                    pal.append(e['Name'] + ('[' + ','.join(f'{k}={v}' for k, v in props.items()) + ']' if props else ''))
+                    props = e.get('properties')
+                    pal.append(e['id'] + ('[' + ','.join(f'{k}={v}' for k, v in props.items()) + ']' if props else ''))
                 ids = [g.id(b) for b in pal]
                 for bl in t['blocks']:
                     x, y, z = bl['pos']

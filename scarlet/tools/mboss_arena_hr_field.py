@@ -1055,13 +1055,17 @@ def base_markers():
     return {c: v for c, v in _build()[2].items() if isinstance(v, tuple)}
 
 
+SLICE_ONE = 19                   # the build slices: single layers y 190..208 (the ground, the dense hill feet), then pairs
+
+
 def slices():
-    """21 build slices: 3-layer slabs of the whole box from y 190 up (the last one layer), each 97 x 3 x 97 = 28 227
-    blocks <= 32 768; disjoint, covering the box."""
+    """40 build slices (the engine's maximum): single layers of the whole box from y 190 to 208 (the solid ground and the
+    dense lower hills: 9 409 cells each), then 2-layer slabs y 209..250 (the upper hills, the crowns, the moon); disjoint,
+    covering the box, each <= 32 768 blocks. One slice a tick keeps a build tick near the valley's (map.md)."""
     out = []
     y = BOX['y0']
     while y <= BOX['y1']:
-        y1 = min(BOX['y1'], y + 2)
+        y1 = y if y < BOX['y0'] + SLICE_ONE else min(BOX['y1'], y + 1)
         out.append(((BOX['x0'], y, BOX['z0']), (BOX['x1'], y1, BOX['z1'])))
         y = y1 + 1
     return out

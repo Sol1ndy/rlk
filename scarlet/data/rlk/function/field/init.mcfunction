@@ -2,6 +2,6 @@
 scoreboard objectives add field dummy
 execute unless score #fieldBuilt field matches 0.. run scoreboard players set #fieldBuilt field 0
 execute unless score #fieldPhase field matches 0.. run scoreboard players set #fieldPhase field 0
-scoreboard players set #fieldSteps field 263
+scoreboard players set #fieldSteps field 505
 execute if score #fieldPhase field matches 1..2 run schedule function rlk:field/build/tick 1t replace
 function rlk:field/data
