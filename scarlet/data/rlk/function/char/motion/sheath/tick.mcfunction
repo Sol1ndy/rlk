@@ -9,7 +9,6 @@ execute if score @s pmSheath matches 2 unless score @s pmActive matches 1 run sc
 execute if score @s pmActive matches 1 if data storage rlk:player_motion active{clip:"sheathe"} unless score @s pmWantMode matches 0 run return run function rlk:char/motion/sheath/abort
 execute unless score @s pmSheath matches 0 run return 0
 execute if score @s pmActive matches 1 run return 0
-execute if score @s rdCam matches 1 run return 0
 execute if score @s pmShT matches 1.. run scoreboard players remove @s pmShT 1
 execute if score @s pmShT matches 1.. run return 0
 # Delay over: first person, moving or airborne = quick stow; idle on the ground = put-away clip.
