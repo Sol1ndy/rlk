@@ -585,6 +585,7 @@ RLK_DEV=$DEV bash /home/user/rlk/roguelike/tools/dev/loadcheck.sh /home/user/rlk
   시작한다. 그 세션은 이 가지(`claude/exciting-pascal-ek1vuy`, 12-13d)에서 시작하고(0-2; `main` 아님), 리소스팩은 `origin/wip/rp-snapshot` 의
   `rlk_hud_resourcepack_1213c.zip` 을 쓴다(사용자에게 다시 받을 필요 없음). 사용자의 답(12-21): **홍련만 든 별도 데이터팩**. 홍련 싸움이 기대는 엔진(플레이어 ·
   전투 · 시점 · 아바타 · 균형치 · 컷신 잠금 · 아이템 훅 등)을 이 팩에서 어디까지 가져갈지가 그 세션의 첫 일이다.
+  (12-21 후속) 사용자가 가져갈 것 · 뺄 것 · 흐름 · 아바타 · 몹 · 부활 · 월드를 정했다(아직 만들지 않음): `tools/dev/plan/split/hr_split.md`.
 - (12-13d) 사용자의 「인벤토리 아이템 클릭하니까 안 버려지고 손에 남아있어 … 버리려고 하거나 인벤토리 닫으면 증발해」 · 「잠긴 칸 아이템도 옮길 수 있어」: 어느
   모드에서 본 것인지 물음(확인 명령: `/data get entity @s playerGameType` — 1 이면 크리에이티브, `/scoreboard players get @s devMode` — 1 이면 개발자 모드).
   실제 26.3 서버의 평소 플레이(서바이벌 · 모험, 개발자 모드 꺼짐)에서는 클릭 = 발밑 드롭 + 커서 비움, 잠긴 칸 방벽 복구가 그대로 된다(`dt/real_inv.py`).
