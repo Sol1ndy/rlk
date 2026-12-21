@@ -1,3 +1,5 @@
+# 흐름(flow/uninstall): 자리 표시 몹 · 점수 · 저장소 · 청크 고정, 맵의 하늘 · 짓기 고리 멈춤(맵의 블록은 남음)
+function rlk:flow/uninstall
 # 중간보스: 전투 정리 · 보스바 · 점수 · 경기장 청크 고정 해제
 function rlk:mboss/uninstall
 # 균형치(tools/build_balance.py): 그로기 몹의 AI · 마름모 줄 · 점수

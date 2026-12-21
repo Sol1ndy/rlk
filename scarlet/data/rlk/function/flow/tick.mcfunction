@@ -1,0 +1,38 @@
+# 흐름 매 틱(rlk:tick 이 몹 처리 앞에서 부른다; 실행자 없음). 맵 짓기 대기 → 처음 자리 → 공터 · 관문 · 경기장 입구 · 홍련전 감시 · 클리어 화면.
+execute if score #flRl fl matches 1 run scoreboard players set #flRl fl 0
+scoreboard players add #flTk fl 1
+execute if score #flTk fl matches 20.. run scoreboard players set #flTk fl 0
+# 맵을 짓는 동안: 대기 칸(flow/hold/tick)만
+execute if score #flHold fl matches 1 as @a[tag=player,limit=1] at @s run return run function rlk:flow/hold/tick
+execute unless score #fieldBuilt field matches 1 run return 0
+# 지어진 뒤 아직 자리에 서지 않았으면(아무도 없을 때 다 지어짐) 지금 스폰으로
+execute unless score #flPl fl matches 1 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/intro
+execute unless score #flPl fl matches 1 run return 0
+# 사망 연출 중: 돌아갈 자리(체크포인트 rlk:flow cp)의 청크를 미리 고정한다(flow/on_death 의 이동이 읽힌 청크에 닿게). 고정 풀기 시계
+execute unless score #flFc fl matches 1 if entity @a[tag=player,scores={dthP=1..},limit=1] run function rlk:flow/fc_set with storage rlk:flow cp
+execute if score #flFc fl matches 1 run function rlk:flow/fc_tick
+# 흐름 글의 남은 틱(ttlT) · 기다리는 글(다른 큰 제목이 끝나면)
+execute if score #flTx fl matches 1.. run function rlk:flow/text_tick
+execute if data storage rlk:flow pk.k as @a[tag=player,scores={dead=0},limit=1] unless score @s vBig matches 1.. at @s run function rlk:flow/say_now with storage rlk:flow pk
+# 관문
+function rlk:flow/gate/tick
+# 다른 세대의 자리 표시 몹(사망 · 다시 시작 때 읽히지 않은 청크에 남았던 것): 다시 읽히면 지운다
+execute as @e[tag=rlk_fl_placeholder,tag=!rlk_fl_dm] unless score @s flGn = #flGen fl run function rlk:flow/zone/stale
+execute as @e[tag=rlk_fl_dm] unless score @s flGn = #flDg fl run function rlk:flow/zone/stale
+# Z0 허수아비: 없으면(그 청크가 읽혀 있을 때) 하나 세우고, 1초마다 체력을 채운다(쓰러지지 않는 연습 상대)
+execute if score #flTk fl matches 3 unless entity @e[tag=rlk_fl_dm,limit=1] run function rlk:flow/zone/dm with storage rlk:field map.spawn
+execute if score #flTk fl matches 3 as @e[tag=rlk_fl_dm] run scoreboard players operation @s mhpC = @s mhpM
+# 클리어 화면의 버튼(트리거 flRetry: 1 다시 도전 · 2 처음부터)
+execute as @a[tag=player,scores={flRetry=1..}] at @s run function rlk:flow/retry
+# 홍련전 감시 · 클리어 화면 · 경기장 겉모습 되돌리기가 끝났는지
+execute if score #flSt fl matches 6 run function rlk:flow/arena/watch
+execute if score #flCl fl matches 1.. run function rlk:flow/clear/tick
+execute if score #flLk fl matches 1 run function rlk:flow/arena/look_done
+# 먼 이동(flow/go)을 기다리는 동안은 공터 · 입구 · 수련 검객이 쉰다(플레이어가 아직 옛 자리에 있음)
+execute if score #flGo fl matches 1 run return run function rlk:flow/go_tick
+# 여기부터 살아 있는 플레이어가 있을 때만(사망 연출 중이면 공터 · 입구 · 수련 검객이 쉰다)
+execute unless entity @a[tag=player,scores={dead=0},limit=1] run return 0
+execute if score #flSt fl matches 1..4 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/zone/tick
+execute if score #flSt fl matches 5 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/arena/tick
+# 수련 검객(움직이지 않고 정해진 박자로 벤다): 박자(퍼펙트 패링 · 닷지)가 세계를 멈춘 틱에는 쉰다(README 8절)
+execute unless score #btHold cb matches 1 as @e[tag=rlk_fl_tr] at @s run function rlk:flow/tr/tick

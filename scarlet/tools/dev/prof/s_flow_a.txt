@@ -1,0 +1,213 @@
+# scarlet/ flow walkthrough 1 (README 11절): a FRESH world (rm -rf $RLK_DEV/mcprof/world) and the copy of tools/dev/prof/flow_copy.sh.
+# Join -> the map builds while the player waits in the cage -> spawn (Lumine, F5 guide, Z0 text) -> zones 1-4: walk or go to each zone's
+# entry (the gates close, the text, the placeholders), the Z2 trainer's hits (24 each) then perfect parries (#ftPar: 4 -> groggy),
+# the Z3 unparriable hits (F does not help) then a perfect dodge (#ftDg), a death in Z4 (the pack's path: curHealth 0 -> the death room
+# -> 「돌아가기」 = death/finish) -> the zone restarts at its entry; kill @e -> the gate opens; after Z4 the arena gap is open.
+wait 80
+mark join
+con scoreboard players get #fieldBuilt field
+con scoreboard players get #fieldPhase field
+con scoreboard players get #fieldStep field
+con scoreboard players get #flHold fl
+con scoreboard players get #flPl fl
+con execute as Bot run data get entity @s Pos
+con gamerule fire_spread_radius_around_player
+con gamerule mob_griefing
+con gamerule mob_drops
+con gamerule immediate_respawn
+con gamerule respawn_radius
+con gamerule keep_inventory
+con gamerule advance_time
+con gamerule advance_weather
+con gamerule spawn_monsters
+con difficulty
+wait 200
+mark hold
+con execute as Bot run data get entity @s Pos
+con execute in minecraft:overworld if block 901 259 602 minecraft:barrier
+con execute in minecraft:overworld if block 901 261 602 minecraft:air
+con scoreboard players get #fieldStep field
+con scoreboard players get Bot hudHold
+con scoreboard players get Bot curHealth
+wait 300
+con scoreboard players get #fieldStep field
+con scoreboard players get #fieldPhase field
+con execute as Bot run data get entity @s Pos
+wait 300
+con scoreboard players get #fieldStep field
+con scoreboard players get #fieldPhase field
+wait 300
+con scoreboard players get #fieldPhase field
+con scoreboard players get #fieldBuilt field
+wait 100
+mark built
+con scoreboard players get #fieldBuilt field
+con scoreboard players get #flHold fl
+con scoreboard players get #flPl fl
+con scoreboard players get #flSt fl
+con execute as Bot run data get entity @s Pos
+con execute as Bot run data get entity @s Rotation
+con execute in minecraft:overworld if block 901 259 602 minecraft:air
+con data get storage rlk:chars cur.id
+con execute if entity @e[tag=rlk_fl_dm]
+con execute as @e[tag=rlk_fl_dm] run data get entity @s Pos
+con time query time
+con time query gametime
+con forceload query
+con scoreboard players get Bot curHealth
+con scoreboard players get Bot maxHealth
+con scoreboard players get Bot vBig
+con data get storage rlk:flow pk
+con execute in minecraft:overworld unless block 871 201 487 minecraft:air
+con execute in minecraft:overworld unless block 880 201 33 minecraft:air
+wait 60
+mark z1
+con execute as Bot run function rlk:flow/go {x:886.21,y:201,z:533.69,yaw:158.4,pitch:0}
+look 158.4 0
+wait 20
+input f
+wait 40
+input -
+con scoreboard players get #flZs fl
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con execute if entity @e[tag=rlk_av]
+con execute as Bot run function rlk:flow/go {x:885.11,y:201,z:530.9,yaw:158.4,pitch:0}
+wait 10
+con scoreboard players get #flZs fl
+con scoreboard players get #flSt fl
+con execute if entity @e[tag=rlk_fl_z1]
+con execute if entity @e[tag=rlk_fl_z1,scores={mhpM=60}]
+con execute in minecraft:overworld unless block 871 201 487 minecraft:air
+con data get storage rlk:flow cp
+con time query time
+wait 60
+con execute if entity @e[tag=rlk_fl_z1]
+con scoreboard players get Bot curHealth
+con kill @e[tag=rlk_fl_z1]
+wait 40
+con scoreboard players get #flSt fl
+con scoreboard players get #flZs fl
+con execute in minecraft:overworld if block 871 201 487 minecraft:air
+mark z2
+con execute as Bot run function rlk:flow/go {x:839.83,y:201,z:422.5,yaw:195.3,pitch:0}
+look 195.3 0
+wait 20
+input f
+wait 40
+input -
+con scoreboard players get #flZs fl
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con execute if entity @e[tag=rlk_av]
+con execute as Bot run function rlk:flow/go {x:840.62,y:201,z:419.61,yaw:195.3,pitch:0}
+wait 10
+con scoreboard players get #flZs fl
+con scoreboard players get #flSt fl
+con execute if entity @e[tag=rlk_fl_z2]
+con execute if entity @e[tag=rlk_fl_z2,scores={mhpM=120}]
+con execute in minecraft:overworld unless block 871 201 487 minecraft:air
+con execute in minecraft:overworld unless block 850 201 377 minecraft:air
+con execute as @e[tag=rlk_fl_z2,limit=1] run data get entity @s equipment
+con execute as @e[tag=rlk_fl_z2,limit=1] run data get entity @s drop_chances
+con execute as @e[tag=rlk_fl_z2,limit=1] run data get entity @s Pos
+con execute as @e[tag=rlk_fl_z2,limit=1] run data get entity @s Rotation
+con scoreboard players get Bot curHealth
+con execute as Bot run function rlk:flow/go {x:842.5,y:201,z:394.0,yaw:180,pitch:0}
+wait 45
+con scoreboard players get Bot curHealth
+wait 50
+con scoreboard players get Bot curHealth
+con execute as @e[tag=rlk_fl_z2,limit=1] run data get entity @s Rotation
+con scoreboard players set #ftPar fl 1
+con execute as Bot run function rlk:dev/refill_one
+con scoreboard players get Bot curHealth
+wait 230
+con scoreboard players get Bot curHealth
+con execute as Bot at @s run scoreboard players get @e[tag=rlk_fl_z2,sort=nearest,limit=1] bal
+con execute as Bot at @s run scoreboard players get @e[tag=rlk_fl_z2,sort=nearest,limit=1] balMax
+con execute if entity @e[tag=rlk_fl_z2,tag=rlk_bal_grog]
+con scoreboard players set #ftPar fl 0
+con kill @e[tag=rlk_fl_z2]
+wait 40
+con scoreboard players get #flSt fl
+con execute in minecraft:overworld if block 871 201 487 minecraft:air
+con execute in minecraft:overworld if block 850 201 377 minecraft:air
+mark z3
+con execute as Bot run function rlk:flow/go {x:909.16,y:201,z:322.17,yaw:182.9,pitch:0}
+look 182.9 0
+wait 20
+input f
+wait 40
+input -
+con scoreboard players get #flZs fl
+con execute as Bot run function rlk:flow/go {x:909.31,y:201,z:319.17,yaw:182.9,pitch:0}
+wait 10
+con scoreboard players get #flZs fl
+con scoreboard players get #flSt fl
+con execute if entity @e[tag=rlk_fl_z3]
+con execute in minecraft:overworld unless block 850 201 377 minecraft:air
+con execute in minecraft:overworld unless block 909 201 276 minecraft:air
+con execute as Bot run function rlk:dev/refill_one
+con scoreboard players set #ftPar fl 2
+con execute as Bot run function rlk:flow/go {x:907.5,y:201,z:295.0,yaw:180,pitch:0}
+wait 100
+con scoreboard players get Bot curHealth
+con scoreboard players set #ftPar fl 0
+con scoreboard players set #ftDg fl 1
+con execute as Bot run function rlk:dev/refill_one
+con execute as Bot run function rlk:flow/go {x:907.5,y:201,z:295.0,yaw:180,pitch:0}
+wait 100
+con scoreboard players get Bot curHealth
+con scoreboard players set #ftDg fl 0
+con kill @e[tag=rlk_fl_z3]
+wait 40
+con scoreboard players get #flSt fl
+con execute in minecraft:overworld if block 909 201 276 minecraft:air
+mark z4
+con execute as Bot run function rlk:flow/go {x:865.07,y:201,z:215.01,yaw:177.2,pitch:0}
+look 177.2 0
+wait 20
+input f
+wait 40
+input -
+con scoreboard players get #flZs fl
+con execute as Bot run function rlk:flow/go {x:864.92,y:201,z:212.01,yaw:177.2,pitch:0}
+wait 10
+con scoreboard players get #flZs fl
+con scoreboard players get #flSt fl
+con execute if entity @e[tag=rlk_fl_z4]
+con execute if entity @e[tag=rlk_fl_z4,tag=rlk_elite,scores={mhpM=320}]
+con execute as @e[tag=rlk_fl_z4,tag=rlk_elite] run scoreboard players get @s balMax
+con execute in minecraft:overworld unless block 909 201 276 minecraft:air
+con execute in minecraft:overworld unless block 862 201 159 minecraft:air
+con scoreboard players get #flGen fl
+mark z4death
+con scoreboard players set Bot curHealth 0
+wait 150
+con scoreboard players get Bot dthP
+con scoreboard players get Bot dead
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con execute as Bot run function rlk:player/death/finish
+wait 40
+con scoreboard players get Bot dead
+con scoreboard players get Bot curHealth
+con scoreboard players get Bot maxHealth
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con scoreboard players get #flZs fl
+con scoreboard players get #flGen fl
+con scoreboard players get Bot vBig
+con data get storage rlk:flow pk
+con execute if entity @e[tag=rlk_fl_z4]
+con execute in minecraft:overworld unless block 862 201 159 minecraft:air
+wait 40
+con kill @e[tag=rlk_fl_z4]
+wait 40
+con scoreboard players get #flSt fl
+con execute in minecraft:overworld if block 862 201 159 minecraft:air
+con execute in minecraft:overworld if block 880 201 33 minecraft:air
+con data get storage rlk:flow cp
+con execute if entity @e[tag=rlk_fl_placeholder,tag=!rlk_fl_dm]
+con execute as Bot run data get entity @s respawn
+con execute if entity @e[tag=rlk_av]
+con tick query
+mark end
+quit

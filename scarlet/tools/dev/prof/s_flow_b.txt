@@ -1,0 +1,118 @@
+# scarlet/ flow walkthrough 2: the world of s_flow_a.txt (same copy). The arena entrance -> walk through the gap -> the fight (CS0 skipped)
+# -> a death in the fight -> back at the entrance -> walk in again (the fight restarts) -> boss/test/kill -> the ending -> flow/on_clear
+# -> the CLEAR screen -> the chat buttons: trigger flRetry 1 (entrance) and 2 (from the start).
+wait 100
+mark rejoin
+con scoreboard players get #flSt fl
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con execute as Bot run function rlk:flow/go {x:880.5,y:201,z:42.5,yaw:180,pitch:0}
+wait 40
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con execute in minecraft:overworld if block 880 201 33 minecraft:air
+con time query time
+mark enter
+look 180 0
+input f
+wait 60
+input -
+con scoreboard players get #flSt fl
+con scoreboard players get #flTry fl
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con scoreboard players get #spOn mb
+con scoreboard players get #spWait mb
+con scoreboard players get #mbOn mb
+wait 20
+con execute in minecraft:overworld unless block 880 201 33 minecraft:air
+con time query time
+wait 40
+con scoreboard players get #sq hr
+input j
+wait 40
+input -
+con scoreboard players get #sq hr
+wait 60
+con scoreboard players get #sq hr
+con scoreboard players get #mbLive mb
+con scoreboard players get #spOn mb
+mark bdeath
+con scoreboard players set Bot curHealth 0
+wait 150
+con scoreboard players get Bot dthP
+con execute as Bot run function rlk:player/death/finish
+wait 60
+con scoreboard players get Bot dead
+con scoreboard players get Bot curHealth
+con scoreboard players get #flSt fl
+con scoreboard players get #spOn mb
+con scoreboard players get #mbLive mb
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con execute in minecraft:overworld if block 880 201 33 minecraft:air
+con data get storage rlk:mboss built_hr_field
+mark reenter
+look 180 0
+input f
+wait 60
+input -
+con scoreboard players get #flSt fl
+con scoreboard players get #flTry fl
+con scoreboard players get #spOn mb
+wait 60
+input j
+wait 40
+input -
+con scoreboard players get #sq hr
+wait 60
+mark kill
+con execute as Bot run function rlk:dev/refill_one
+con function rlk:boss/test/kill
+wait 300
+con scoreboard players get #mbOn mb
+con scoreboard players get #mbLive mb
+con scoreboard players get #spOn mb
+con scoreboard players get #flSt fl
+con execute as Bot run function rlk:dev/refill_one
+wait 500
+con scoreboard players get #mbOn mb
+con scoreboard players get #mbLive mb
+con scoreboard players get #spOn mb
+con scoreboard players get #flSt fl
+con execute as Bot run function rlk:dev/refill_one
+wait 500
+con scoreboard players get #mbOn mb
+con scoreboard players get #mbLive mb
+con scoreboard players get #spOn mb
+con scoreboard players get #flSt fl
+wait 400
+mark clear
+con scoreboard players get #mbLive mb
+con scoreboard players get #spOn mb
+con scoreboard players get #flSt fl
+con scoreboard players get #flCl fl
+con data get storage rlk:flow clr
+con scoreboard players get #flDt fl
+con scoreboard players get #flDa fl
+con scoreboard players get #flTry fl
+con scoreboard players get Bot vBig
+con execute in minecraft:overworld if block 880 201 33 minecraft:air
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con time query time
+wait 140
+con scoreboard players get #flCl fl
+con data get storage rlk:flow clr
+mark retry
+cmd trigger flRetry set 1
+wait 40
+con scoreboard players get #flSt fl
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con data get storage rlk:mboss built_hr_field
+wait 60
+cmd trigger flRetry set 2
+wait 40
+con scoreboard players get #flSt fl
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con time query time
+con execute if entity @e[tag=rlk_fl_placeholder]
+con forceload query
+con tick query
+mark end
+quit

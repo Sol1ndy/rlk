@@ -1,0 +1,63 @@
+# scarlet/ flow walkthrough 3: the world of s_flow_b.txt (same copy). The README test commands: flow/test/zone {n:3}, test/boss,
+# test/reset, test/rebuild (the cage while the map is built again), then /reload; the forceload list must be back to the pack's own.
+wait 100
+mark tzone
+con forceload query
+con scoreboard players get #flFc fl
+con function rlk:flow/test/zone {n:3}
+wait 40
+con scoreboard players get #flSt fl
+con scoreboard players get #flZs fl
+con execute if entity @e[tag=rlk_fl_z3]
+con execute in minecraft:overworld unless block 850 201 377 minecraft:air
+con execute in minecraft:overworld unless block 909 201 276 minecraft:air
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+mark tboss
+con function rlk:flow/test/boss
+wait 60
+con scoreboard players get #flSt fl
+con scoreboard players get #spOn mb
+con execute if entity @e[tag=rlk_fl_z3]
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+wait 40
+input j
+wait 40
+input -
+con scoreboard players get #sq hr
+mark treset
+con function rlk:flow/test/reset
+wait 60
+con scoreboard players get #flSt fl
+con scoreboard players get #spOn mb
+con scoreboard players get #mbLive mb
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con execute in minecraft:overworld if block 880 201 33 minecraft:barrier
+mark trebuild
+con function rlk:flow/test/rebuild
+wait 40
+con scoreboard players get #fieldPhase field
+con scoreboard players get #flHold fl
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+wait 400
+con scoreboard players get #fieldPhase field
+con scoreboard players get #fieldStep field
+wait 400
+con scoreboard players get #fieldPhase field
+con scoreboard players get #fieldBuilt field
+wait 300
+con scoreboard players get #fieldBuilt field
+con scoreboard players get #flHold fl
+con scoreboard players get #flSt fl
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con execute in minecraft:overworld if block 901 259 602 minecraft:air
+wait 100
+con forceload query
+con scoreboard players get #flFc fl
+mark reload
+con reload
+wait 60
+con scoreboard players get #flSt fl
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+con tick query
+mark end
+quit

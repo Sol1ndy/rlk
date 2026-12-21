@@ -43,16 +43,21 @@ execute as @a[tag=player] run function rlk:player/tick
 execute if score #dthOn tmp matches 1.. as @a[tag=player] at @s run function rlk:player/death/tick
 function rlk:combat/text_tick
 
+# 흐름(flow/tick): 맵 짓기 대기 · 처음 자리 · 공터(관문 · 자리 표시 몹 · 안내 글) · 수련 검객의 타격 · 경기장 입구 · 홍련전 감시 · 클리어 화면.
+# 몹 처리보다 먼저: 이번 틱에 소환한 자리 표시 몹이 바로 아래 줄에서 팩의 몹이 된다(mob/setup)
+function rlk:flow/tick
+
 # 몹 처리 (넉백저항·경직·체력바·상태이상)
-# round Z (lane ZE): 팩의 몹은 팩이 지은 공간 안의 생명체뿐이다 — 상자 x -192…1089, y 120…521, z -192…193 (던전 -64…63, 로비 80…134 / 14…64,
-# 경기장 176…928 / -40…56, 모두 y 186…250; 낙사 구간 room/fall 의 바닥 y 120; 사방 128칸 여유). 그 밖의 생명체(월드의 동물 · 몬스터)는
+# 팩의 몹은 팩이 지은 공간 안의 생명체뿐이다 — 상자 x -192…1089, y 120…521, z -192…769: 야생 골짜기(맵 레인 field/**: x 821…1020,
+# z -175…711, 바닥 y 201 · 언덕 ~238 · 나무 ≤ 249)와 경기장 hr_field(상자 x 832…928, z -40…56), plaza(176…223 / -16…31), 사망 공간
+# (113…127 / 0…10, y 188…202). 흐름 레인이 z 를 193 → 769 로 넓혔다(공터 Z1 ~ Z4 의 자리 표시 몹). 그 밖의 생명체(월드의 동물 · 몬스터)는
 # 체력바 · 클릭 실드 · 매 틱 처리를 받지 않는다. 예전 버전이 몹으로 만든 바깥 생명체는 0.5초마다 되돌린다(mob/outside).
-execute as @e[x=-192,dx=1280,y=120,dy=400,z=-192,dz=384,type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mapv,tag=!rlk_mob,tag=!rlk_pet] at @s run function rlk:mob/setup
-execute as @e[x=-192,dx=1280,y=120,dy=400,z=-192,dz=384,tag=rlk_mob,type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mapv] at @s run function rlk:mob/tick
+execute as @e[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960,type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mapv,tag=!rlk_mob,tag=!rlk_pet] at @s run function rlk:mob/setup
+execute as @e[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960,tag=rlk_mob,type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mapv] at @s run function rlk:mob/tick
 # 어그로 유지: 0.5초마다 대상이 없는 몹을 다시 덤비게
 scoreboard players add #aggT tmp 1
 execute if score #aggT tmp matches 10.. run scoreboard players set #aggT tmp 0
-execute if score #aggT tmp matches 0 as @e[tag=rlk_mob,tag=!rlk_mapv,tag=!rlk_pet] unless entity @s[x=-192,dx=1280,y=120,dy=400,z=-192,dz=384] run function rlk:mob/outside
+execute if score #aggT tmp matches 0 as @e[tag=rlk_mob,tag=!rlk_mapv,tag=!rlk_pet] unless entity @s[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960] run function rlk:mob/outside
 execute if score #aggT tmp matches 0 as @e[tag=rlk_mob] run function rlk:mob/aggro_keep
 # 체력바/빙결 정리: 몹 또는 체력바가 존재할 때만
 execute if entity @e[tag=rlk_mob,limit=1] run function rlk:mob/hb_cleanup

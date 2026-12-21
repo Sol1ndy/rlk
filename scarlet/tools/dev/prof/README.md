@@ -35,6 +35,13 @@ bash tools/dev/prof/srv.sh stop
   through the ending to `flow/on_clear`, then a second start and a death) and `s_scarlet_death.txt` (a death in the fight, the
   death room, 「돌아가기」, `/reload`). The fight starts with `cmd function rlk:boss/test/special {id:"scarlet"}`. There are no
   custom mobs, rooms or runs in this pack (roguelike/'s s_fight / s_zone / s_zrun scripts and the zone benches were removed).
+- scarlet/ flow walkthrough (the game flow of `flow/**`, `scarlet/README.md` 11절): `bash tools/dev/prof/flow_copy.sh . <copy>`
+  makes a copy whose flow steps print `say FLOW <function>` and whose helper tick presses F / right-click on a trainer's cue
+  (flags `#ftPar` · `#ftDg fl`). Then, with `rm -rf $RLK_DEV/mcprof/world` first, one server session per script on the same world:
+  `s_flow_a.txt` (fresh world: the build wait, the spawn, zones 1-4, parry · dodge, a zone death), `s_flow_b.txt` (the arena entry,
+  a death in the fight, re-entry, `boss/test/kill` to the CLEAR screen, the two chat buttons), `s_flow_c.txt` (the test commands,
+  a rebuild, `/reload`). Each fits in `PROF_MAX=330`. The log must show no error and no `Serialization errors`. The bot's walking
+  is unreliable right after a teleport, so the zone steps also go to each zone's entry with `rlk:flow/go`.
 - `swapf` (the F key) sends player_action 7 = SWAP_ITEM_WITH_OFFHAND: 26.3 added CHANGE_DESTROY_DIRECTION at 1, so the
   old 6 was RELEASE_USE_ITEM and swapped nothing.
 - `mkbench.py` writes a second pack of K-copies-of-one-command functions and `s_bench.txt`: unit costs (µs per command).
