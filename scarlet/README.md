@@ -182,4 +182,5 @@
   자를 때 리그 · 배우 · 킷 생성기에서 함께 빼면 된다(킷 그림의 자리 번호가 바뀌므로 리소스팩과 같이).
 - 손으로 쓴 몇 파일의 주석이 아직 나루카미 · 커스텀 몹을 말한다(`player/def/judge` · `ghost_on` · `dodge_stamp` · `beat/hold_on` · `beat/clock` ·
   `death/av_place`). 코드 줄은 없다.
-- 시험 도구 `tools/dev/prof/bot.py` 의 `swapf`(F 키) 패킷은 26.3 에서 손을 바꾸지 못한다. 실제 스탯으로 패링하는 봇은 아직 없다.
+- 시험 봇 `tools/dev/prof/bot.py` 의 `swapf`(F 키)는 이제 패링을 누른다(26.3 의 player_action 7). 다만 공격에 맞춰 패링 · 닷지하는 봇
+  스크립트는 아직 없어서, 실제 고정 스탯으로 끝까지 싸우는 균형 확인은 하지 않았다.
