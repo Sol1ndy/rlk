@@ -165,10 +165,10 @@ CTRL = (
     (866.0, 158.0, 5.0),
     (881.0, 132.0, 5.5),
     (891.0, 106.0, 5.5),
-    (886.0, 84.0, 5.0),
-    (873.5, 67.0, 4.5),
-    (875.0, 54.0, 3.5),      # the S-bend inside the arena box: from the gap the valley beyond is hidden
-    (880.5, 45.0, 2.6),
+    (886.0, 84.0, 6.5),      # the final approach Z5: a wide open dell, not a slot (review 12-21: 3-7 b read as a trench)
+    (873.5, 67.0, 6.0),
+    (875.0, 54.0, 4.8),      # the S-bend inside the arena box: from the gap the valley beyond is hidden
+    (880.5, 45.0, 3.3),
     (880.5, 36.5, 1.5),      # the end cap: x 879..881 at z 35 (the wall gap)
 )
 ZONE_CTRL = {0: 0, 1: 3, 2: 7, 3: 11, 4: 15}           # zone -> control point index of its clearing centre
@@ -384,6 +384,9 @@ def _sat(v):
 
 
 _TOP = {}
+Z5_CREST = 0.78                  # the final approach: crest height share
+Z5_SLOPE = 0.75                  # the final approach: rise per block over the bank (elsewhere 1.3 .. 1.85, the bowl >= 1.6)
+Z5_BANK = 2.0                    # the final approach: the first step up from the floor (elsewhere 2.25 .. 3.85)
 
 
 def hill_params(x, z):
@@ -410,6 +413,15 @@ def hill_params(x, z):
         hc = lerp(hc, hc_ar, w_ar)
         s1 = lerp(s1, s1_ar, w_ar)
         so = lerp(so, 16.0, w_ar)
+    # the final approach Z5 (past gate 4, outside the bowl's inner rim): lower crests and a gentle, open slope up from
+    # the bank, so the last walk is a wide dell under the sky and not a slot between rock walls
+    pn = path_near(px, pz)
+    if pn is not None:
+        wz5 = smooth(gate_s(4) + 6.0, gate_s(4) + 26.0, pn[1]) * (1.0 - smooth(16.0, 34.0, pn[0])) * smooth(31.0, 44.0, dc)
+        if wz5 > 0:
+            hc = lerp(hc, hc * Z5_CREST, wz5)
+            s1 = lerp(s1, Z5_SLOPE, wz5)
+            bank = lerp(bank, Z5_BANK, wz5)
     # the moon's sector far out: low ground only (the moon must stay in open sky from the arena)
     dm = abs(angdiff(bearing(px, pz), MOON_BEARING))
     if dm < MOON_SECTOR + 15 and dc < 170 and pz < C[1]:
@@ -1108,3 +1120,48 @@ def blocks_in(x0, z0, x1, z1, skip=None):
 
 
 BAND_Y = 207                     # the barrier band reaches y 207 (the stand 201 + 6)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# the sky: the world clock stays frozen (gamerule advance_time false); rlk:field/sky sets its time from the player's z
+# (the path runs strictly north, z falling from 621 to 35), so each place has its own hour: a bright late morning at the
+# spawn, noon in Z1, afternoon in Z2, late afternoon in Z3, sunset in Z4, dusk along the final approach and the
+# new-moon midnight from the S-bend on (the arena: no real moon beside the block moon). Constant inside a clearing.
+# All on day 4 of the moon cycle (DAY_BASE): timeline minecraft:moon is new_moon from 96000 to 119999.
+
+DAY_BASE = 96000                 # + time of day (0 sunrise, 6000 noon, 12000 sunset, 18000 midnight)
+SKY_Q = 20                       # the time is set in steps of this many ticks
+SKY_ARENA_Z = 62                 # z <= this: the arena's midnight (its look picks the clock: ARENA_CLOCK)
+ARENA_CLOCK = {'moon': 114000, 'crimson': 306000, 'dark': 498000}   # all new-moon midnight (day 18000, moon 114000)
+_SKY_TOD = {0: 4500, 1: 6000, 2: 8000, 3: 10000, 4: 11800}          # time of day inside each clearing
+_SKY_DUSK = (95, 13700)          # (z, tod) on the final approach: the sky is night-dark from here on (day timeline 13670)
+
+
+def _sky_knots():
+    """((z, tod) ...) with z falling: a plateau over each clearing's z extent, linear ramps between, the arena last"""
+    out = []
+    for zn, cx, cz, r, amp in DISCS:
+        hi, lo = math.ceil(cz + r + amp + 1.0), math.floor(cz - r - amp - 1.0)
+        out += [(hi, _SKY_TOD[zn]), (lo, _SKY_TOD[zn])]
+    out += [_SKY_DUSK, (SKY_ARENA_Z, 18000)]
+    for (za, _ta), (zb, _tb) in zip(out, out[1:]):
+        assert za > zb, out
+    return tuple(out)
+
+
+SKY_KNOTS = _sky_knots()
+
+
+def sky_clock(z, look='moon'):
+    """the clock value rlk:field/sky sets for a player at block z (integer floor of Pos[2]); the same integer maths as
+    the generated functions (tools/build_field.py)"""
+    if z <= SKY_ARENA_Z:
+        return ARENA_CLOCK[look]
+    if z >= SKY_KNOTS[0][0]:
+        return DAY_BASE + SKY_KNOTS[0][1]
+    for (za, ta), (zb, tb) in zip(SKY_KNOTS, SKY_KNOTS[1:]):
+        if zb <= z < za:
+            if ta == tb:
+                return DAY_BASE + ta
+            return DAY_BASE + ta + (za - z) * (tb - ta) // ((za - zb) * SKY_Q) * SKY_Q
+    raise ValueError(z)

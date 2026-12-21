@@ -1600,7 +1600,7 @@ setblock 876 201 37 minecraft:deepslate strict
 setblock 877 201 37 minecraft:tall_dry_grass strict
 setblock 878 201 37 minecraft:barrier strict
 setblock 881 201 37 minecraft:tall_dry_grass strict
-setblock 882 201 37 minecraft:barrier strict
+fill 882 201 37 883 201 37 minecraft:barrier strict
 fill 884 201 37 893 201 37 minecraft:tuff strict
 fill 894 201 37 928 201 37 minecraft:stone strict
 fill 832 201 38 866 201 38 minecraft:stone strict
@@ -1608,7 +1608,7 @@ fill 867 201 38 871 201 38 minecraft:tuff strict
 fill 872 201 38 873 201 38 minecraft:stone strict
 fill 874 201 38 877 201 38 minecraft:andesite strict
 setblock 878 201 38 minecraft:barrier strict
-setblock 882 201 38 minecraft:barrier strict
+setblock 882 201 38 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
 fill 883 201 38 892 201 38 minecraft:tuff strict
 fill 893 201 38 928 201 38 minecraft:stone strict
 fill 832 201 39 870 201 39 minecraft:stone strict
@@ -1621,12 +1621,13 @@ setblock 881 201 39 minecraft:short_dry_grass strict
 fill 883 201 39 888 201 39 minecraft:tuff strict
 fill 889 201 39 928 201 39 minecraft:stone strict
 fill 832 201 40 874 201 40 minecraft:stone strict
-fill 875 201 40 878 201 40 minecraft:andesite strict
+fill 875 201 40 877 201 40 minecraft:andesite strict
+setblock 878 201 40 minecraft:short_dry_grass strict
 setblock 879 201 40 minecraft:tall_dry_grass strict
 setblock 881 201 40 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
 fill 883 201 40 928 201 40 minecraft:stone strict
 fill 832 201 41 874 201 41 minecraft:stone strict
-fill 875 201 41 878 201 41 minecraft:andesite strict
+fill 875 201 41 877 201 41 minecraft:andesite strict
 fill 879 201 41 880 201 41 minecraft:short_dry_grass strict
 setblock 882 201 41 minecraft:short_dry_grass strict
 fill 883 201 41 884 201 41 minecraft:andesite strict
@@ -1643,76 +1644,86 @@ fill 876 201 43 877 201 43 minecraft:andesite strict
 setblock 878 201 43 minecraft:short_dry_grass strict
 setblock 880 201 43 minecraft:short_dry_grass strict
 setblock 882 201 43 minecraft:short_dry_grass strict
-fill 883 201 43 885 201 43 minecraft:andesite strict
+fill 884 201 43 885 201 43 minecraft:andesite strict
 fill 886 201 43 928 201 43 minecraft:stone strict
-fill 832 201 44 877 201 44 minecraft:stone strict
+fill 832 201 44 876 201 44 minecraft:stone strict
 fill 878 201 44 879 201 44 minecraft:short_dry_grass strict
 setblock 881 201 44 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
-setblock 883 201 44 minecraft:andesite strict
 fill 884 201 44 928 201 44 minecraft:stone strict
-fill 832 201 45 876 201 45 minecraft:stone strict
+fill 832 201 45 875 201 45 minecraft:stone strict
 fill 877 201 45 878 201 45 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
-fill 883 201 45 928 201 45 minecraft:stone strict
-fill 832 201 46 871 201 46 minecraft:stone strict
-setblock 872 201 46 minecraft:andesite strict
-fill 873 201 46 875 201 46 minecraft:stone strict
+fill 884 201 45 928 201 45 minecraft:stone strict
+fill 832 201 46 870 201 46 minecraft:stone strict
+fill 871 201 46 872 201 46 minecraft:andesite strict
+fill 873 201 46 874 201 46 minecraft:stone strict
+setblock 875 201 46 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
 setblock 876 201 46 minecraft:short_dry_grass strict
 setblock 878 201 46 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
 setblock 879 201 46 minecraft:short_dry_grass strict
 setblock 880 201 46 minecraft:tall_dry_grass strict
 fill 883 201 46 928 201 46 minecraft:stone strict
-fill 832 201 47 870 201 47 minecraft:stone strict
-setblock 871 201 47 minecraft:deepslate strict
+fill 832 201 47 869 201 47 minecraft:stone strict
+fill 870 201 47 871 201 47 minecraft:deepslate strict
 setblock 872 201 47 minecraft:andesite strict
-fill 873 201 47 874 201 47 minecraft:stone strict
+setblock 873 201 47 minecraft:stone strict
+setblock 874 201 47 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
 setblock 877 201 47 minecraft:tall_dry_grass strict
 setblock 879 201 47 minecraft:short_dry_grass strict
-fill 882 201 47 884 201 47 minecraft:tuff strict
+fill 883 201 47 884 201 47 minecraft:tuff strict
 fill 885 201 47 928 201 47 minecraft:stone strict
-fill 832 201 48 870 201 48 minecraft:stone strict
-setblock 871 201 48 minecraft:deepslate strict
-fill 872 201 48 873 201 48 minecraft:andesite strict
+fill 832 201 48 868 201 48 minecraft:stone strict
+fill 869 201 48 871 201 48 minecraft:deepslate strict
+setblock 872 201 48 minecraft:andesite strict
+setblock 873 201 48 minecraft:tall_dry_grass strict
 fill 875 201 48 876 201 48 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
 setblock 881 201 48 minecraft:short_dry_grass strict
-fill 882 201 48 884 201 48 minecraft:tuff strict
+fill 883 201 48 884 201 48 minecraft:tuff strict
 fill 885 201 48 928 201 48 minecraft:stone strict
-fill 832 201 49 869 201 49 minecraft:stone strict
-fill 870 201 49 871 201 49 minecraft:deepslate strict
-fill 872 201 49 873 201 49 minecraft:andesite strict
+fill 832 201 49 867 201 49 minecraft:stone strict
+setblock 868 201 49 minecraft:coarse_dirt strict
+fill 869 201 49 871 201 49 minecraft:deepslate strict
 setblock 874 201 49 minecraft:tall_dry_grass strict
-fill 881 201 49 883 201 49 minecraft:tuff strict
-fill 884 201 49 928 201 49 minecraft:stone strict
-fill 832 201 50 869 201 50 minecraft:stone strict
-fill 870 201 50 871 201 50 minecraft:deepslate strict
-setblock 872 201 50 minecraft:andesite strict
+setblock 881 201 49 minecraft:short_dry_grass strict
+fill 882 201 49 884 201 49 minecraft:tuff strict
+fill 885 201 49 928 201 49 minecraft:stone strict
+fill 832 201 50 867 201 50 minecraft:stone strict
+setblock 868 201 50 minecraft:andesite strict
+fill 869 201 50 871 201 50 minecraft:deepslate strict
 setblock 873 201 50 minecraft:short_dry_grass strict
-fill 881 201 50 883 201 50 minecraft:tuff strict
-fill 884 201 50 928 201 50 minecraft:stone strict
-fill 832 201 51 868 201 51 minecraft:stone strict
-fill 869 201 51 871 201 51 minecraft:deepslate strict
-setblock 878 201 51 minecraft:tall_dry_grass strict
-fill 880 201 51 882 201 51 minecraft:tuff strict
-fill 883 201 51 928 201 51 minecraft:stone strict
-fill 832 201 52 868 201 52 minecraft:stone strict
-fill 869 201 52 871 201 52 minecraft:deepslate strict
+fill 882 201 50 884 201 50 minecraft:tuff strict
+fill 885 201 50 928 201 50 minecraft:stone strict
+fill 832 201 51 867 201 51 minecraft:stone strict
+setblock 868 201 51 minecraft:andesite strict
+fill 869 201 51 870 201 51 minecraft:deepslate strict
+fill 881 201 51 883 201 51 minecraft:tuff strict
+setblock 884 201 51 minecraft:dirt strict
+fill 885 201 51 928 201 51 minecraft:stone strict
+fill 832 201 52 867 201 52 minecraft:stone strict
+setblock 868 201 52 minecraft:andesite strict
+fill 869 201 52 870 201 52 minecraft:deepslate strict
 setblock 873 201 52 minecraft:short_dry_grass strict
-fill 879 201 52 882 201 52 minecraft:tuff strict
-fill 883 201 52 928 201 52 minecraft:stone strict
+fill 880 201 52 883 201 52 minecraft:tuff strict
+fill 884 201 52 928 201 52 minecraft:stone strict
 fill 832 201 53 867 201 53 minecraft:stone strict
 setblock 868 201 53 minecraft:andesite strict
-fill 869 201 53 871 201 53 minecraft:deepslate strict
-fill 879 201 53 881 201 53 minecraft:tuff strict
-fill 882 201 53 928 201 53 minecraft:stone strict
+setblock 869 201 53 minecraft:deepslate strict
+setblock 871 201 53 minecraft:tall_dry_grass strict
+fill 880 201 53 882 201 53 minecraft:tuff strict
+fill 883 201 53 928 201 53 minecraft:stone strict
 fill 832 201 54 867 201 54 minecraft:stone strict
 setblock 868 201 54 minecraft:andesite strict
-fill 869 201 54 870 201 54 minecraft:deepslate strict
-fill 878 201 54 880 201 54 minecraft:tuff strict
-fill 881 201 54 928 201 54 minecraft:stone strict
+setblock 869 201 54 minecraft:deepslate strict
+fill 879 201 54 881 201 54 minecraft:tuff strict
+setblock 882 201 54 minecraft:dirt strict
+fill 883 201 54 928 201 54 minecraft:stone strict
 fill 832 201 55 867 201 55 minecraft:stone strict
 setblock 868 201 55 minecraft:andesite strict
-fill 869 201 55 870 201 55 minecraft:deepslate strict
-fill 878 201 55 880 201 55 minecraft:tuff strict
-fill 881 201 55 928 201 55 minecraft:stone strict
-fill 832 201 56 869 201 56 minecraft:stone strict
-fill 877 201 56 879 201 56 minecraft:tuff strict
-fill 880 201 56 928 201 56 minecraft:stone strict
+fill 879 201 55 881 201 55 minecraft:tuff strict
+fill 882 201 55 928 201 55 minecraft:stone strict
+fill 832 201 56 864 201 56 minecraft:stone strict
+setblock 865 201 56 minecraft:coarse_dirt strict
+fill 866 201 56 868 201 56 minecraft:stone strict
+setblock 869 201 56 minecraft:short_dry_grass strict
+fill 879 201 56 880 201 56 minecraft:tuff strict
+setblock 881 201 56 minecraft:coarse_dirt strict
+fill 882 201 56 928 201 56 minecraft:stone strict

@@ -229,116 +229,70 @@ fill 920 229 39 921 229 39 minecraft:dark_oak_leaves[distance=1,persistent=true,
 setblock 927 229 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 843 229 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 844 229 40 847 229 40 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 853 229 40 minecraft:spruce_log[axis=y] strict
 setblock 920 229 40 minecraft:spruce_log[axis=y] strict
 setblock 843 229 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 844 229 41 minecraft:spruce_log[axis=y] strict
 setblock 845 229 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 843 229 42 845 229 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 903 229 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 902 229 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 903 229 43 minecraft:spruce_log[axis=y] strict
-setblock 904 229 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 905 229 43 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 907 229 43 909 229 43 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 847 229 44 minecraft:spruce_log[axis=y] strict
-fill 899 229 44 901 229 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 903 229 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 904 229 44 910 229 44 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 912 229 44 914 229 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 859 229 45 860 229 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 899 229 45 902 229 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 903 229 45 907 229 45 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 908 229 45 minecraft:dark_oak_log[axis=x] strict
-fill 909 229 45 910 229 45 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 912 229 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 913 229 45 minecraft:spruce_log[axis=y] strict
 setblock 914 229 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 922 229 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 849 229 46 852 229 46 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 858 229 46 862 229 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 898 229 46 899 229 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 900 229 46 minecraft:spruce_log[axis=y] strict
-fill 901 229 46 902 229 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 903 229 46 904 229 46 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 905 229 46 minecraft:dark_oak_log[axis=x] strict
-fill 906 229 46 907 229 46 minecraft:dark_oak_log[axis=y] strict
-setblock 908 229 46 minecraft:dark_oak_log[axis=x] strict
-fill 909 229 46 910 229 46 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 844 229 46 845 229 46 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 912 229 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 914 229 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 846 229 47 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 848 229 47 853 229 47 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 858 229 47 859 229 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 860 229 47 minecraft:spruce_log[axis=y] strict
-fill 861 229 47 862 229 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 898 229 47 899 229 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 901 229 47 902 229 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 903 229 47 905 229 47 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 906 229 47 907 229 47 minecraft:dark_oak_log[axis=y] strict
-fill 908 229 47 910 229 47 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 845 229 48 847 229 48 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 849 229 48 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 852 229 48 853 229 48 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 858 229 48 862 229 48 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 899 229 48 901 229 48 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 903 229 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 905 229 48 906 229 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 909 229 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 845 229 49 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 847 229 49 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 849 229 49 850 229 49 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 852 229 49 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 860 229 49 861 229 49 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 904 229 49 908 229 49 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 910 229 49 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 845 229 50 847 229 50 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 851 229 50 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 854 229 50 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 904 229 50 906 229 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 842 229 47 843 229 47 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 845 229 47 847 229 47 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 842 229 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 844 229 48 847 229 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 841 229 49 842 229 49 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 846 229 49 848 229 49 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 841 229 50 843 229 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 844 229 50 845 229 50 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 846 229 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 847 229 50 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 848 229 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 907 229 50 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 909 229 50 910 229 50 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 846 229 51 848 229 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 853 229 51 854 229 51 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 901 229 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 842 229 51 843 229 51 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 844 229 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 845 229 51 846 229 51 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 847 229 51 848 229 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 909 229 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 910 229 51 minecraft:spruce_log[axis=y] strict
 setblock 911 229 51 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 848 229 52 853 229 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 854 229 52 minecraft:spruce_log[axis=y] strict
-fill 855 229 52 856 229 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 898 229 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 900 229 52 901 229 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 903 229 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 843 229 52 846 229 52 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 847 229 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 848 229 52 minecraft:cherry_log[axis=y] strict
+fill 849 229 52 850 229 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 908 229 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 910 229 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 847 229 53 855 229 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 891 229 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 898 229 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 899 229 53 minecraft:cherry_log[axis=x] strict
-fill 900 229 53 904 229 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 842 229 53 843 229 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 844 229 53 845 229 53 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 846 229 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 848 229 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 850 229 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 907 229 53 910 229 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 847 229 54 854 229 54 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 857 229 54 minecraft:spruce_log[axis=y] strict
-fill 898 229 54 901 229 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 902 229 54 minecraft:cherry_log[axis=x] strict
-fill 903 229 54 910 229 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 847 229 55 849 229 55 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 841 229 54 842 229 54 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 843 229 54 844 229 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 846 229 54 848 229 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 849 229 54 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 850 229 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 851 229 54 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 907 229 54 910 229 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 841 229 55 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 843 229 55 846 229 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 849 229 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 850 229 55 minecraft:spruce_log[axis=y] strict
-fill 852 229 55 853 229 55 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 894 229 55 minecraft:spruce_log[axis=y] strict
-fill 898 229 55 903 229 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 904 229 55 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 905 229 55 906 229 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 908 229 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 847 229 56 853 229 56 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 898 229 56 901 229 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 902 229 56 minecraft:spruce_log[axis=y] strict
-setblock 903 229 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 904 229 56 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 905 229 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 907 229 56 minecraft:cherry_log[axis=x] strict
-setblock 908 229 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 841 229 56 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 842 229 56 minecraft:dark_oak_log[axis=z] strict
+fill 843 229 56 846 229 56 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 847 229 56 848 229 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 849 229 56 851 229 56 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 902 229 56 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 904 229 56 905 229 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 846 230 -38 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 852 230 -36 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 853 230 -36 minecraft:spruce_log[axis=y] strict
@@ -521,93 +475,48 @@ setblock 839 230 34 minecraft:spruce_leaves[distance=1,persistent=true,waterlogg
 setblock 920 230 38 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 919 230 39 921 230 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 927 230 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 853 230 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 918 230 40 919 230 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 920 230 40 minecraft:spruce_log[axis=y] strict
 setblock 844 230 41 minecraft:spruce_log[axis=y] strict
 fill 919 230 41 921 230 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 903 230 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 906 230 42 907 230 42 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 920 230 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 902 230 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 903 230 43 minecraft:spruce_log[axis=y] strict
-setblock 904 230 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 905 230 43 907 230 43 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 909 230 43 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 847 230 44 minecraft:spruce_log[axis=y] strict
-fill 898 230 44 901 230 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 903 230 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 904 230 44 909 230 44 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 912 230 44 914 230 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 859 230 45 861 230 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 898 230 45 902 230 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 904 230 45 905 230 45 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 908 230 45 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 909 230 45 minecraft:dark_oak_log[axis=x] strict
-setblock 910 230 45 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 912 230 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 913 230 45 minecraft:spruce_log[axis=y] strict
 setblock 914 230 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 922 230 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 858 230 46 861 230 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 898 230 46 899 230 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 900 230 46 minecraft:spruce_log[axis=y] strict
-setblock 901 230 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 902 230 46 905 230 46 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 908 230 46 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 909 230 46 minecraft:dark_oak_log[axis=x] strict
-fill 910 230 46 911 230 46 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 912 230 46 914 230 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 858 230 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 860 230 47 minecraft:spruce_log[axis=y] strict
-fill 861 230 47 862 230 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 898 230 47 900 230 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 902 230 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 903 230 47 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 904 230 47 minecraft:dark_oak_log[axis=x] strict
-fill 906 230 47 910 230 47 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 859 230 48 862 230 48 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 898 230 48 902 230 48 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 903 230 48 908 230 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 910 230 48 911 230 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 859 230 49 861 230 49 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 903 230 49 904 230 49 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 906 230 49 910 230 49 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 911 230 49 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 904 230 50 906 230 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 908 230 50 909 230 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 910 230 50 912 230 50 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 899 230 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 902 230 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 906 230 51 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 909 230 49 911 230 49 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 908 230 50 912 230 50 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 845 230 51 846 230 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 908 230 51 909 230 51 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 910 230 51 minecraft:spruce_log[axis=y] strict
 fill 911 230 51 912 230 51 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 853 230 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 854 230 52 minecraft:spruce_log[axis=y] strict
-setblock 855 230 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 901 230 52 904 230 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 846 230 52 847 230 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 908 230 52 912 230 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 849 230 53 851 230 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 854 230 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 891 230 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 897 230 53 898 230 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 899 230 53 minecraft:cherry_log[axis=y] strict
-fill 900 230 53 904 230 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 845 230 53 847 230 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 849 230 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 909 230 53 911 230 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 848 230 54 852 230 54 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 857 230 54 minecraft:spruce_log[axis=y] strict
-fill 897 230 54 907 230 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 848 230 55 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 840 230 54 844 230 54 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 847 230 54 849 230 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 850 230 54 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 905 230 54 907 230 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 839 230 55 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 841 230 55 842 230 55 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 843 230 55 minecraft:dark_oak_log[axis=x] strict
+setblock 844 230 55 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 845 230 55 848 230 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 850 230 55 minecraft:spruce_log[axis=y] strict
-fill 851 230 55 852 230 55 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 894 230 55 minecraft:spruce_log[axis=y] strict
-fill 898 230 55 904 230 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 851 230 55 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 902 230 55 904 230 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 906 230 55 908 230 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 848 230 56 852 230 56 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 899 230 56 901 230 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 902 230 56 minecraft:spruce_log[axis=y] strict
-setblock 903 230 56 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 904 230 56 906 230 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 907 230 56 minecraft:cherry_log[axis=y] strict
-fill 908 230 56 909 230 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 838 230 56 841 230 56 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 843 230 56 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 845 230 56 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 847 230 56 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 850 230 56 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 902 230 56 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 903 230 56 906 230 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 907 230 56 minecraft:cherry_log[axis=x] strict
+setblock 909 230 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict

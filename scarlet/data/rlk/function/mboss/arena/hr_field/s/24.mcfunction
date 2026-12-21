@@ -707,9 +707,8 @@ fill 841 219 36 843 219 36 minecraft:dirt strict
 setblock 844 219 36 minecraft:coarse_dirt strict
 fill 845 219 36 847 219 36 minecraft:dirt strict
 setblock 848 219 36 minecraft:podzol strict
-setblock 849 219 36 minecraft:moss_block strict
-setblock 850 219 36 minecraft:short_dry_grass strict
-setblock 863 219 36 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 849 219 36 minecraft:short_dry_grass strict
+fill 901 219 36 903 219 36 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 913 219 36 minecraft:short_dry_grass strict
 fill 914 219 36 916 219 36 minecraft:moss_block strict
 fill 917 219 36 918 219 36 minecraft:dirt strict
@@ -717,11 +716,12 @@ fill 919 219 36 923 219 36 minecraft:coarse_dirt strict
 setblock 924 219 36 minecraft:moss_block strict
 fill 925 219 36 927 219 36 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 832 219 37 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 835 219 37 848 219 37 minecraft:dirt strict
-setblock 849 219 37 minecraft:coarse_dirt strict
-setblock 850 219 37 minecraft:moss_block strict
-setblock 851 219 37 minecraft:podzol strict
-fill 861 219 37 865 219 37 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 835 219 37 847 219 37 minecraft:dirt strict
+fill 848 219 37 849 219 37 minecraft:podzol strict
+setblock 850 219 37 minecraft:short_dry_grass strict
+fill 862 219 37 864 219 37 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 899 219 37 901 219 37 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 905 219 37 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 914 219 37 minecraft:podzol strict
 setblock 915 219 37 minecraft:moss_block strict
 fill 916 219 37 918 219 37 minecraft:dirt strict
@@ -734,11 +734,14 @@ setblock 841 219 38 minecraft:stone strict
 setblock 842 219 38 minecraft:dirt strict
 fill 843 219 38 844 219 38 minecraft:stone strict
 fill 845 219 38 846 219 38 minecraft:dirt strict
-fill 847 219 38 850 219 38 minecraft:coarse_dirt strict
-setblock 851 219 38 minecraft:podzol strict
-setblock 852 219 38 minecraft:moss_block strict
-setblock 853 219 38 minecraft:short_dry_grass strict
+fill 847 219 38 848 219 38 minecraft:coarse_dirt strict
+setblock 849 219 38 minecraft:moss_block strict
+fill 851 219 38 855 219 38 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 861 219 38 865 219 38 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 898 219 38 900 219 38 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 901 219 38 minecraft:dark_oak_log[axis=z] strict
+setblock 902 219 38 minecraft:dark_oak_log[axis=x] strict
+fill 904 219 38 905 219 38 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 910 219 38 minecraft:cherry_log[axis=y] strict
 setblock 912 219 38 minecraft:short_dry_grass strict
 setblock 913 219 38 minecraft:podzol strict
@@ -754,15 +757,19 @@ setblock 840 219 39 minecraft:stone strict
 fill 841 219 39 843 219 39 minecraft:dirt strict
 setblock 844 219 39 minecraft:stone strict
 fill 845 219 39 846 219 39 minecraft:dirt strict
-fill 847 219 39 852 219 39 minecraft:coarse_dirt strict
-setblock 853 219 39 minecraft:moss_block strict
-fill 860 219 39 862 219 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 847 219 39 848 219 39 minecraft:coarse_dirt strict
+fill 849 219 39 850 219 39 minecraft:moss_block strict
+fill 851 219 39 853 219 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 855 219 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 861 219 39 862 219 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 863 219 39 minecraft:spruce_log[axis=y] strict
 fill 864 219 39 865 219 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 887 219 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 885 219 39 889 219 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 897 219 39 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 899 219 39 900 219 39 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 901 219 39 902 219 39 minecraft:dark_oak_log[axis=y] strict
-setblock 910 219 39 minecraft:short_dry_grass strict
-fill 911 219 39 913 219 39 minecraft:podzol strict
+fill 903 219 39 906 219 39 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 912 219 39 913 219 39 minecraft:podzol strict
 fill 914 219 39 921 219 39 minecraft:dirt strict
 setblock 922 219 39 minecraft:grass_block strict
 setblock 924 219 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -772,13 +779,18 @@ setblock 836 219 40 minecraft:tall_dry_grass strict
 fill 837 219 40 842 219 40 minecraft:dirt strict
 setblock 843 219 40 minecraft:stone strict
 fill 844 219 40 846 219 40 minecraft:dirt strict
-fill 847 219 40 852 219 40 minecraft:coarse_dirt strict
-setblock 853 219 40 minecraft:dirt strict
-fill 854 219 40 855 219 40 minecraft:grass_block strict
+fill 847 219 40 848 219 40 minecraft:coarse_dirt strict
+fill 849 219 40 850 219 40 minecraft:moss_block strict
+fill 851 219 40 852 219 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 853 219 40 minecraft:spruce_log[axis=y] strict
+fill 854 219 40 856 219 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 861 219 40 865 219 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 886 219 40 888 219 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 885 219 40 888 219 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 898 219 40 899 219 40 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 901 219 40 902 219 40 minecraft:dark_oak_log[axis=y] strict
-fill 910 219 40 912 219 40 minecraft:podzol strict
+fill 903 219 40 905 219 40 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 910 219 40 minecraft:short_dry_grass strict
+setblock 912 219 40 minecraft:podzol strict
 fill 913 219 40 920 219 40 minecraft:dirt strict
 setblock 921 219 40 minecraft:grass_block strict
 setblock 922 219 40 minecraft:short_dry_grass strict
@@ -789,40 +801,36 @@ setblock 837 219 41 minecraft:podzol strict
 fill 838 219 41 840 219 41 minecraft:dirt strict
 fill 841 219 41 842 219 41 minecraft:stone strict
 setblock 843 219 41 minecraft:dirt strict
-fill 844 219 41 845 219 41 minecraft:stone strict
-setblock 846 219 41 minecraft:dirt strict
-fill 847 219 41 852 219 41 minecraft:coarse_dirt strict
-fill 853 219 41 855 219 41 minecraft:dirt strict
-setblock 856 219 41 minecraft:grass_block strict
-fill 858 219 41 860 219 41 minecraft:andesite strict
-fill 861 219 41 865 219 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 867 219 41 868 219 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 870 219 41 871 219 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 844 219 41 minecraft:stone strict
+fill 845 219 41 846 219 41 minecraft:dirt strict
+fill 847 219 41 848 219 41 minecraft:coarse_dirt strict
+fill 849 219 41 850 219 41 minecraft:moss_block strict
+fill 851 219 41 852 219 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 854 219 41 855 219 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 862 219 41 864 219 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 885 219 41 886 219 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 887 219 41 minecraft:spruce_log[axis=y] strict
 fill 888 219 41 889 219 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 906 219 41 minecraft:short_dry_grass strict
-setblock 907 219 41 minecraft:tall_dry_grass strict
-fill 909 219 41 910 219 41 minecraft:podzol strict
-fill 911 219 41 919 219 41 minecraft:dirt strict
+fill 898 219 41 905 219 41 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 911 219 41 912 219 41 minecraft:podzol strict
+fill 913 219 41 919 219 41 minecraft:dirt strict
 fill 920 219 41 921 219 41 minecraft:grass_block strict
 fill 924 219 41 928 219 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 837 219 42 838 219 42 minecraft:coarse_dirt strict
 fill 839 219 42 841 219 42 minecraft:dirt strict
-fill 842 219 42 846 219 42 minecraft:stone strict
-fill 847 219 42 853 219 42 minecraft:coarse_dirt strict
-fill 854 219 42 856 219 42 minecraft:dirt strict
-fill 857 219 42 858 219 42 minecraft:moss_block strict
-fill 859 219 42 860 219 42 minecraft:deepslate strict
+fill 842 219 42 844 219 42 minecraft:stone strict
+setblock 845 219 42 minecraft:dirt strict
+fill 846 219 42 849 219 42 minecraft:coarse_dirt strict
+setblock 850 219 42 minecraft:moss_block strict
+fill 851 219 42 855 219 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 862 219 42 863 219 42 minecraft:dark_oak_log[axis=y] strict
-fill 868 219 42 871 219 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 886 219 42 888 219 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 903 219 42 minecraft:short_dry_grass strict
-setblock 905 219 42 minecraft:short_dry_grass strict
-setblock 907 219 42 minecraft:short_dry_grass strict
-fill 908 219 42 909 219 42 minecraft:podzol strict
-setblock 910 219 42 minecraft:coarse_dirt strict
-fill 911 219 42 919 219 42 minecraft:dirt strict
+setblock 869 219 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 885 219 42 889 219 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 899 219 42 904 219 42 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 905 219 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 909 219 42 minecraft:short_dry_grass strict
+fill 910 219 42 911 219 42 minecraft:podzol strict
+fill 912 219 42 919 219 42 minecraft:dirt strict
 setblock 920 219 42 minecraft:grass_block strict
 fill 921 219 42 923 219 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 927 219 42 minecraft:spruce_log[axis=y] strict
@@ -832,21 +840,22 @@ setblock 838 219 43 minecraft:coarse_dirt strict
 fill 839 219 43 841 219 43 minecraft:dirt strict
 setblock 842 219 43 minecraft:stone strict
 fill 843 219 43 844 219 43 minecraft:dirt strict
-fill 845 219 43 853 219 43 minecraft:coarse_dirt strict
-fill 854 219 43 857 219 43 minecraft:dirt strict
-setblock 858 219 43 minecraft:moss_block strict
-fill 859 219 43 860 219 43 minecraft:grass_block strict
-setblock 861 219 43 minecraft:short_dry_grass strict
+fill 845 219 43 848 219 43 minecraft:coarse_dirt strict
+setblock 849 219 43 minecraft:moss_block strict
+setblock 850 219 43 minecraft:grass_block strict
+setblock 853 219 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 862 219 43 863 219 43 minecraft:dark_oak_log[axis=y] strict
 setblock 868 219 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 869 219 43 minecraft:spruce_log[axis=y] strict
 setblock 870 219 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 887 219 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 885 219 43 889 219 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 900 219 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 901 219 43 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 902 219 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 903 219 43 minecraft:spruce_log[axis=y] strict
-fill 904 219 43 905 219 43 minecraft:mycelium strict
-fill 906 219 43 907 219 43 minecraft:podzol strict
-setblock 908 219 43 minecraft:moss_block strict
-fill 909 219 43 913 219 43 minecraft:coarse_dirt strict
+fill 904 219 43 906 219 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 910 219 43 minecraft:moss_block strict
+fill 911 219 43 913 219 43 minecraft:coarse_dirt strict
 fill 914 219 43 918 219 43 minecraft:dirt strict
 setblock 919 219 43 minecraft:moss_block strict
 fill 920 219 43 925 219 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -857,19 +866,13 @@ setblock 839 219 44 minecraft:coarse_dirt strict
 fill 840 219 44 841 219 44 minecraft:dirt strict
 setblock 842 219 44 minecraft:coarse_dirt strict
 fill 843 219 44 844 219 44 minecraft:stone strict
-fill 845 219 44 846 219 44 minecraft:coarse_dirt strict
-setblock 847 219 44 minecraft:stone strict
-fill 848 219 44 854 219 44 minecraft:coarse_dirt strict
-fill 855 219 44 857 219 44 minecraft:dirt strict
-fill 858 219 44 859 219 44 minecraft:coarse_dirt strict
-fill 860 219 44 862 219 44 minecraft:grass_block strict
-setblock 863 219 44 minecraft:moss_block strict
-fill 867 219 44 871 219 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 901 219 44 minecraft:pale_moss_block strict
-setblock 902 219 44 minecraft:coarse_dirt strict
-fill 903 219 44 904 219 44 minecraft:mycelium strict
-setblock 905 219 44 minecraft:dirt strict
-fill 906 219 44 913 219 44 minecraft:coarse_dirt strict
+fill 845 219 44 848 219 44 minecraft:coarse_dirt strict
+setblock 849 219 44 minecraft:moss_block strict
+setblock 851 219 44 minecraft:short_dry_grass strict
+setblock 869 219 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 901 219 44 905 219 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 909 219 44 910 219 44 minecraft:moss_block strict
+fill 911 219 44 913 219 44 minecraft:coarse_dirt strict
 fill 914 219 44 917 219 44 minecraft:dirt strict
 setblock 918 219 44 minecraft:moss_block strict
 setblock 919 219 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -878,20 +881,13 @@ fill 924 219 44 925 219 44 minecraft:spruce_leaves[distance=1,persistent=true,wa
 setblock 838 219 45 minecraft:moss_block strict
 setblock 839 219 45 minecraft:grass_block strict
 fill 840 219 45 841 219 45 minecraft:dirt strict
-fill 842 219 45 844 219 45 minecraft:coarse_dirt strict
-fill 845 219 45 846 219 45 minecraft:stone strict
-fill 847 219 45 854 219 45 minecraft:coarse_dirt strict
-setblock 855 219 45 minecraft:stone strict
-fill 856 219 45 860 219 45 minecraft:coarse_dirt strict
-fill 861 219 45 862 219 45 minecraft:grass_block strict
-setblock 863 219 45 minecraft:moss_block strict
-setblock 864 219 45 minecraft:podzol strict
-fill 867 219 45 871 219 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 898 219 45 minecraft:pale_moss_block strict
-fill 899 219 45 901 219 45 minecraft:mycelium strict
-setblock 902 219 45 minecraft:coarse_dirt strict
-fill 903 219 45 905 219 45 minecraft:dirt strict
-fill 906 219 45 913 219 45 minecraft:coarse_dirt strict
+fill 842 219 45 848 219 45 minecraft:coarse_dirt strict
+setblock 849 219 45 minecraft:moss_block strict
+fill 859 219 45 861 219 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 902 219 45 905 219 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 906 219 45 minecraft:short_dry_grass strict
+fill 908 219 45 909 219 45 minecraft:moss_block strict
+fill 910 219 45 913 219 45 minecraft:coarse_dirt strict
 fill 914 219 45 917 219 45 minecraft:dirt strict
 setblock 918 219 45 minecraft:podzol strict
 setblock 919 219 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -900,75 +896,45 @@ setblock 922 219 45 minecraft:spruce_log[axis=y] strict
 fill 923 219 45 925 219 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 833 219 46 minecraft:spruce_log[axis=y] strict
 fill 839 219 46 840 219 46 minecraft:grass_block strict
-fill 841 219 46 850 219 46 minecraft:coarse_dirt strict
-fill 851 219 46 852 219 46 minecraft:dirt strict
-setblock 853 219 46 minecraft:coarse_dirt strict
-setblock 854 219 46 minecraft:stone strict
-fill 855 219 46 858 219 46 minecraft:coarse_dirt strict
-fill 859 219 46 861 219 46 minecraft:dirt strict
-setblock 862 219 46 minecraft:grass_block strict
-setblock 863 219 46 minecraft:moss_block strict
-setblock 864 219 46 minecraft:podzol strict
-setblock 865 219 46 minecraft:short_dry_grass strict
-fill 888 219 46 889 219 46 minecraft:dark_oak_log[axis=y] strict
-setblock 894 219 46 minecraft:short_dry_grass strict
-setblock 895 219 46 minecraft:tall_dry_grass strict
-setblock 896 219 46 minecraft:mycelium strict
-setblock 897 219 46 minecraft:coarse_dirt strict
-setblock 898 219 46 minecraft:pale_moss_block strict
-fill 899 219 46 904 219 46 minecraft:dirt strict
-fill 905 219 46 913 219 46 minecraft:coarse_dirt strict
+fill 841 219 46 848 219 46 minecraft:coarse_dirt strict
+setblock 849 219 46 minecraft:moss_block strict
+setblock 850 219 46 minecraft:short_dry_grass strict
+setblock 858 219 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 859 219 46 minecraft:spruce_log[axis=y] strict
+fill 861 219 46 862 219 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 900 219 46 minecraft:spruce_log[axis=y] strict
+setblock 903 219 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 906 219 46 minecraft:dark_oak_log[axis=y] strict
+setblock 907 219 46 minecraft:podzol strict
+fill 908 219 46 913 219 46 minecraft:coarse_dirt strict
 fill 914 219 46 916 219 46 minecraft:dirt strict
 setblock 917 219 46 minecraft:moss_block strict
 fill 919 219 46 925 219 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 841 219 47 842 219 47 minecraft:moss_block strict
 fill 843 219 47 845 219 47 minecraft:coarse_dirt strict
-fill 846 219 47 847 219 47 minecraft:dirt strict
-setblock 848 219 47 minecraft:stone strict
-fill 849 219 47 851 219 47 minecraft:dirt strict
-fill 852 219 47 854 219 47 minecraft:stone strict
-setblock 855 219 47 minecraft:coarse_dirt strict
-setblock 856 219 47 minecraft:stone strict
-fill 857 219 47 858 219 47 minecraft:coarse_dirt strict
-fill 859 219 47 861 219 47 minecraft:dirt strict
-setblock 862 219 47 minecraft:moss_block strict
-setblock 863 219 47 minecraft:podzol strict
-fill 888 219 47 889 219 47 minecraft:dark_oak_log[axis=y] strict
-fill 894 219 47 896 219 47 minecraft:podzol strict
-fill 897 219 47 898 219 47 minecraft:coarse_dirt strict
-fill 899 219 47 901 219 47 minecraft:dirt strict
-fill 902 219 47 905 219 47 minecraft:coarse_dirt strict
-setblock 906 219 47 minecraft:stone strict
-fill 907 219 47 908 219 47 minecraft:coarse_dirt strict
-setblock 909 219 47 minecraft:stone strict
-fill 910 219 47 913 219 47 minecraft:coarse_dirt strict
+fill 846 219 47 848 219 47 minecraft:dirt strict
+setblock 849 219 47 minecraft:moss_block strict
+setblock 850 219 47 minecraft:tall_dry_grass strict
+setblock 859 219 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 860 219 47 minecraft:spruce_log[axis=y] strict
+fill 861 219 47 862 219 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 906 219 47 minecraft:dirt strict
+fill 907 219 47 913 219 47 minecraft:coarse_dirt strict
 fill 914 219 47 916 219 47 minecraft:dirt strict
 setblock 917 219 47 minecraft:podzol strict
 fill 919 219 47 923 219 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 925 219 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 838 219 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 841 219 48 minecraft:short_dry_grass strict
-setblock 843 219 48 minecraft:moss_block strict
-setblock 844 219 48 minecraft:mycelium strict
-setblock 845 219 48 minecraft:coarse_dirt strict
-fill 846 219 48 852 219 48 minecraft:dirt strict
-setblock 853 219 48 minecraft:stone strict
-setblock 854 219 48 minecraft:coarse_dirt strict
-setblock 855 219 48 minecraft:stone strict
-fill 856 219 48 858 219 48 minecraft:coarse_dirt strict
-fill 859 219 48 861 219 48 minecraft:dirt strict
-setblock 862 219 48 minecraft:moss_block strict
-setblock 863 219 48 minecraft:mycelium strict
-setblock 865 219 48 minecraft:cherry_log[axis=y] strict
-setblock 892 219 48 minecraft:short_dry_grass strict
-fill 893 219 48 894 219 48 minecraft:moss_block strict
-fill 895 219 48 898 219 48 minecraft:coarse_dirt strict
-fill 899 219 48 901 219 48 minecraft:dirt strict
-fill 902 219 48 904 219 48 minecraft:coarse_dirt strict
-setblock 905 219 48 minecraft:stone strict
-setblock 906 219 48 minecraft:coarse_dirt strict
-fill 907 219 48 910 219 48 minecraft:stone strict
-fill 911 219 48 913 219 48 minecraft:coarse_dirt strict
+fill 842 219 48 843 219 48 minecraft:moss_block strict
+fill 844 219 48 845 219 48 minecraft:coarse_dirt strict
+fill 846 219 48 848 219 48 minecraft:dirt strict
+setblock 849 219 48 minecraft:podzol strict
+setblock 850 219 48 minecraft:cherry_log[axis=y] strict
+setblock 851 219 48 minecraft:short_dry_grass strict
+fill 858 219 48 862 219 48 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 906 219 48 minecraft:mycelium strict
+fill 907 219 48 913 219 48 minecraft:coarse_dirt strict
 fill 914 219 48 915 219 48 minecraft:dirt strict
 setblock 916 219 48 minecraft:moss_block strict
 setblock 917 219 48 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -977,30 +943,16 @@ setblock 835 219 49 minecraft:cherry_leaves[distance=1,persistent=true,waterlogg
 setblock 837 219 49 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 838 219 49 839 219 49 minecraft:dark_oak_log[axis=y] strict
 fill 840 219 49 842 219 49 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 843 219 49 minecraft:short_dry_grass strict
-fill 844 219 49 848 219 49 minecraft:dirt strict
-setblock 849 219 49 minecraft:stone strict
-setblock 850 219 49 minecraft:dirt strict
-setblock 851 219 49 minecraft:stone strict
-setblock 852 219 49 minecraft:dirt strict
-setblock 853 219 49 minecraft:stone strict
-setblock 854 219 49 minecraft:coarse_dirt strict
-fill 855 219 49 856 219 49 minecraft:stone strict
-fill 857 219 49 858 219 49 minecraft:coarse_dirt strict
-fill 859 219 49 860 219 49 minecraft:dirt strict
-setblock 861 219 49 minecraft:moss_block strict
-setblock 862 219 49 minecraft:podzol strict
-setblock 892 219 49 minecraft:short_dry_grass strict
-setblock 893 219 49 minecraft:moss_block strict
-fill 894 219 49 898 219 49 minecraft:coarse_dirt strict
-fill 899 219 49 900 219 49 minecraft:stone strict
-setblock 901 219 49 minecraft:dirt strict
-setblock 902 219 49 minecraft:stone strict
-setblock 903 219 49 minecraft:coarse_dirt strict
-fill 904 219 49 905 219 49 minecraft:stone strict
-fill 906 219 49 908 219 49 minecraft:coarse_dirt strict
-fill 909 219 49 910 219 49 minecraft:stone strict
-fill 911 219 49 913 219 49 minecraft:coarse_dirt strict
+setblock 843 219 49 minecraft:podzol strict
+setblock 844 219 49 minecraft:dirt strict
+setblock 845 219 49 minecraft:coarse_dirt strict
+fill 846 219 49 848 219 49 minecraft:dirt strict
+fill 849 219 49 850 219 49 minecraft:podzol strict
+setblock 851 219 49 minecraft:short_dry_grass strict
+fill 859 219 49 861 219 49 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 905 219 49 minecraft:podzol strict
+setblock 906 219 49 minecraft:mycelium strict
+fill 907 219 49 913 219 49 minecraft:coarse_dirt strict
 setblock 914 219 49 minecraft:dirt strict
 setblock 915 219 49 minecraft:moss_block strict
 setblock 916 219 49 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -1010,28 +962,11 @@ setblock 837 219 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlo
 fill 838 219 50 839 219 50 minecraft:dark_oak_log[axis=y] strict
 setblock 840 219 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 841 219 50 843 219 50 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 844 219 50 minecraft:dark_oak_log[axis=y] strict
-setblock 845 219 50 minecraft:dirt strict
-setblock 846 219 50 minecraft:mycelium strict
-fill 847 219 50 849 219 50 minecraft:coarse_dirt strict
-fill 850 219 50 856 219 50 minecraft:stone strict
-fill 857 219 50 860 219 50 minecraft:coarse_dirt strict
-setblock 861 219 50 minecraft:moss_block strict
-setblock 862 219 50 minecraft:mycelium strict
-setblock 863 219 50 minecraft:tall_dry_grass strict
-setblock 891 219 50 minecraft:tall_dry_grass strict
-setblock 892 219 50 minecraft:podzol strict
-fill 893 219 50 896 219 50 minecraft:coarse_dirt strict
-setblock 897 219 50 minecraft:stone strict
-setblock 898 219 50 minecraft:coarse_dirt strict
-setblock 899 219 50 minecraft:dirt strict
-setblock 900 219 50 minecraft:stone strict
-setblock 901 219 50 minecraft:dirt strict
-fill 902 219 50 905 219 50 minecraft:coarse_dirt strict
-setblock 906 219 50 minecraft:stone strict
-setblock 907 219 50 minecraft:coarse_dirt strict
-fill 908 219 50 909 219 50 minecraft:stone strict
-fill 910 219 50 911 219 50 minecraft:coarse_dirt strict
+setblock 844 219 50 minecraft:dirt strict
+fill 845 219 50 849 219 50 minecraft:coarse_dirt strict
+setblock 850 219 50 minecraft:mycelium strict
+fill 904 219 50 905 219 50 minecraft:mycelium strict
+fill 906 219 50 911 219 50 minecraft:coarse_dirt strict
 fill 912 219 50 913 219 50 minecraft:dirt strict
 setblock 914 219 50 minecraft:moss_block strict
 fill 915 219 50 916 219 50 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -1040,17 +975,14 @@ fill 838 219 51 839 219 51 minecraft:dark_oak_leaves[distance=1,persistent=true,
 setblock 840 219 51 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 841 219 51 minecraft:spruce_log[axis=y] strict
 fill 842 219 51 843 219 51 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 846 219 51 minecraft:mycelium strict
-fill 847 219 51 849 219 51 minecraft:coarse_dirt strict
-fill 850 219 51 855 219 51 minecraft:stone strict
-fill 856 219 51 860 219 51 minecraft:coarse_dirt strict
-setblock 861 219 51 minecraft:moss_block strict
-setblock 890 219 51 minecraft:tall_dry_grass strict
-setblock 891 219 51 minecraft:podzol strict
-fill 892 219 51 895 219 51 minecraft:coarse_dirt strict
-setblock 896 219 51 minecraft:stone strict
-setblock 897 219 51 minecraft:coarse_dirt strict
-fill 898 219 51 908 219 51 minecraft:stone strict
+setblock 844 219 51 minecraft:mycelium strict
+fill 845 219 51 849 219 51 minecraft:coarse_dirt strict
+setblock 850 219 51 minecraft:mycelium strict
+setblock 851 219 51 minecraft:short_dry_grass strict
+fill 853 219 51 855 219 51 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 904 219 51 minecraft:podzol strict
+fill 905 219 51 907 219 51 minecraft:coarse_dirt strict
+setblock 908 219 51 minecraft:stone strict
 fill 909 219 51 910 219 51 minecraft:coarse_dirt strict
 fill 911 219 51 912 219 51 minecraft:dirt strict
 setblock 913 219 51 minecraft:moss_block strict
@@ -1058,67 +990,60 @@ setblock 915 219 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogg
 fill 917 219 51 918 219 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 833 219 52 838 219 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 839 219 52 843 219 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 845 219 52 minecraft:short_dry_grass strict
-setblock 846 219 52 minecraft:moss_block strict
-fill 847 219 52 848 219 52 minecraft:coarse_dirt strict
-fill 849 219 52 856 219 52 minecraft:stone strict
-fill 857 219 52 859 219 52 minecraft:coarse_dirt strict
-setblock 860 219 52 minecraft:grass_block strict
-setblock 861 219 52 minecraft:moss_block strict
-fill 889 219 52 890 219 52 minecraft:dark_oak_log[axis=y] strict
-setblock 891 219 52 minecraft:podzol strict
-fill 892 219 52 894 219 52 minecraft:coarse_dirt strict
-fill 895 219 52 907 219 52 minecraft:stone strict
-setblock 908 219 52 minecraft:coarse_dirt strict
+setblock 844 219 52 minecraft:podzol strict
+fill 845 219 52 849 219 52 minecraft:coarse_dirt strict
+setblock 850 219 52 minecraft:podzol strict
+setblock 853 219 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 854 219 52 minecraft:spruce_log[axis=y] strict
+setblock 855 219 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 903 219 52 minecraft:moss_block strict
+fill 904 219 52 908 219 52 minecraft:coarse_dirt strict
 setblock 909 219 52 minecraft:stone strict
 fill 910 219 52 911 219 52 minecraft:dirt strict
 setblock 912 219 52 minecraft:moss_block strict
 fill 917 219 52 918 219 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 834 219 53 836 219 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 840 219 53 842 219 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 845 219 53 minecraft:short_dry_grass strict
-setblock 846 219 53 minecraft:grass_block strict
-setblock 847 219 53 minecraft:coarse_dirt strict
-fill 848 219 53 857 219 53 minecraft:stone strict
-fill 858 219 53 859 219 53 minecraft:coarse_dirt strict
-setblock 860 219 53 minecraft:grass_block strict
-setblock 861 219 53 minecraft:short_dry_grass strict
-setblock 889 219 53 minecraft:dark_oak_log[axis=y] strict
-setblock 890 219 53 minecraft:podzol strict
-fill 891 219 53 894 219 53 minecraft:coarse_dirt strict
-fill 895 219 53 907 219 53 minecraft:stone strict
+setblock 843 219 53 minecraft:short_dry_grass strict
+fill 844 219 53 849 219 53 minecraft:coarse_dirt strict
+setblock 850 219 53 minecraft:moss_block strict
+setblock 851 219 53 minecraft:short_dry_grass strict
+fill 853 219 53 855 219 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 891 219 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 902 219 53 minecraft:podzol strict
+fill 903 219 53 905 219 53 minecraft:coarse_dirt strict
+fill 906 219 53 907 219 53 minecraft:stone strict
 fill 908 219 53 910 219 53 minecraft:coarse_dirt strict
-setblock 911 219 53 minecraft:moss_block strict
+setblock 911 219 53 minecraft:dirt strict
 setblock 912 219 53 minecraft:grass_block strict
 fill 913 219 53 914 219 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 917 219 53 920 219 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 846 219 54 847 219 54 minecraft:coarse_dirt strict
-fill 848 219 54 857 219 54 minecraft:stone strict
-fill 858 219 54 859 219 54 minecraft:coarse_dirt strict
-setblock 860 219 54 minecraft:moss_block strict
-setblock 861 219 54 minecraft:short_dry_grass strict
-setblock 890 219 54 minecraft:podzol strict
-fill 891 219 54 892 219 54 minecraft:dirt strict
-setblock 893 219 54 minecraft:stone strict
-setblock 894 219 54 minecraft:coarse_dirt strict
-fill 895 219 54 907 219 54 minecraft:stone strict
-fill 908 219 54 910 219 54 minecraft:coarse_dirt strict
+setblock 843 219 54 minecraft:grass_block strict
+fill 844 219 54 845 219 54 minecraft:coarse_dirt strict
+setblock 846 219 54 minecraft:stone strict
+fill 847 219 54 849 219 54 minecraft:coarse_dirt strict
+setblock 850 219 54 minecraft:grass_block strict
+setblock 857 219 54 minecraft:spruce_log[axis=y] strict
+setblock 900 219 54 minecraft:cherry_log[axis=y] strict
+setblock 902 219 54 minecraft:moss_block strict
+fill 903 219 54 904 219 54 minecraft:coarse_dirt strict
+fill 905 219 54 908 219 54 minecraft:stone strict
+fill 909 219 54 910 219 54 minecraft:coarse_dirt strict
 setblock 911 219 54 minecraft:moss_block strict
 fill 912 219 54 914 219 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 916 219 54 917 219 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 918 219 54 minecraft:cherry_log[axis=x] strict
 fill 919 219 54 920 219 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 836 219 55 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 845 219 55 minecraft:grass_block strict
-setblock 846 219 55 minecraft:coarse_dirt strict
-fill 847 219 55 857 219 55 minecraft:stone strict
-fill 858 219 55 859 219 55 minecraft:dirt strict
-setblock 860 219 55 minecraft:podzol strict
-fill 883 219 55 885 219 55 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 887 219 55 minecraft:cherry_log[axis=y] strict
-setblock 889 219 55 minecraft:podzol strict
-fill 890 219 55 891 219 55 minecraft:dirt strict
-fill 892 219 55 907 219 55 minecraft:stone strict
+fill 843 219 55 844 219 55 minecraft:coarse_dirt strict
+fill 845 219 55 847 219 55 minecraft:stone strict
+fill 848 219 55 850 219 55 minecraft:dirt strict
+setblock 894 219 55 minecraft:spruce_log[axis=y] strict
+setblock 900 219 55 minecraft:short_dry_grass strict
+setblock 901 219 55 minecraft:podzol strict
+fill 902 219 55 903 219 55 minecraft:dirt strict
+setblock 904 219 55 minecraft:coarse_dirt strict
+fill 905 219 55 907 219 55 minecraft:stone strict
 fill 908 219 55 909 219 55 minecraft:coarse_dirt strict
 setblock 910 219 55 minecraft:moss_block strict
 setblock 911 219 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -1126,17 +1051,16 @@ setblock 913 219 55 minecraft:cherry_log[axis=y] strict
 setblock 914 219 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 915 219 55 minecraft:cherry_log[axis=x] strict
 fill 916 219 55 920 219 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 845 219 56 minecraft:coarse_dirt strict
-fill 846 219 56 857 219 56 minecraft:stone strict
-fill 858 219 56 859 219 56 minecraft:dirt strict
-setblock 860 219 56 minecraft:moss_block strict
-fill 882 219 56 886 219 56 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 888 219 56 minecraft:podzol strict
-fill 889 219 56 892 219 56 minecraft:dirt strict
-fill 893 219 56 906 219 56 minecraft:stone strict
-fill 907 219 56 908 219 56 minecraft:coarse_dirt strict
-setblock 909 219 56 minecraft:moss_block strict
-setblock 910 219 56 minecraft:short_dry_grass strict
+setblock 842 219 56 minecraft:podzol strict
+setblock 843 219 56 minecraft:coarse_dirt strict
+fill 844 219 56 847 219 56 minecraft:stone strict
+fill 848 219 56 849 219 56 minecraft:dirt strict
+setblock 900 219 56 minecraft:short_dry_grass strict
+setblock 901 219 56 minecraft:podzol strict
+fill 902 219 56 903 219 56 minecraft:dirt strict
+fill 904 219 56 908 219 56 minecraft:stone strict
+setblock 909 219 56 minecraft:coarse_dirt strict
+setblock 910 219 56 minecraft:moss_block strict
 setblock 912 219 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 915 219 56 920 219 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 840 220 -40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -1768,7 +1692,8 @@ fill 837 220 36 843 220 36 minecraft:dirt strict
 fill 844 220 36 845 220 36 minecraft:coarse_dirt strict
 setblock 846 220 36 minecraft:podzol strict
 setblock 847 220 36 minecraft:mycelium strict
-setblock 849 220 36 minecraft:short_dry_grass strict
+fill 900 220 36 901 220 36 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 903 220 36 904 220 36 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 914 220 36 916 220 36 minecraft:short_dry_grass strict
 fill 917 220 36 919 220 36 minecraft:moss_block strict
 setblock 920 220 36 minecraft:podzol strict
@@ -1777,9 +1702,13 @@ setblock 923 220 36 minecraft:moss_block strict
 setblock 835 220 37 minecraft:dark_oak_log[axis=y] strict
 setblock 836 220 37 minecraft:dirt strict
 setblock 837 220 37 minecraft:mycelium strict
-fill 838 220 37 847 220 37 minecraft:dirt strict
-fill 848 220 37 849 220 37 minecraft:podzol strict
-setblock 850 220 37 minecraft:short_dry_grass strict
+fill 838 220 37 846 220 37 minecraft:dirt strict
+setblock 847 220 37 minecraft:podzol strict
+setblock 849 220 37 minecraft:short_dry_grass strict
+setblock 898 220 37 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 900 220 37 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 901 220 37 902 220 37 minecraft:dark_oak_log[axis=z] strict
+fill 903 220 37 905 220 37 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 914 220 37 minecraft:short_dry_grass strict
 setblock 916 220 37 minecraft:moss_block strict
 fill 917 220 37 918 220 37 minecraft:podzol strict
@@ -1790,10 +1719,14 @@ fill 926 220 37 927 220 37 minecraft:spruce_leaves[distance=1,persistent=true,wa
 fill 835 220 38 836 220 38 minecraft:dark_oak_log[axis=y] strict
 setblock 837 220 38 minecraft:mycelium strict
 fill 838 220 38 846 220 38 minecraft:dirt strict
-fill 847 220 38 848 220 38 minecraft:coarse_dirt strict
-fill 849 220 38 850 220 38 minecraft:moss_block strict
-fill 851 220 38 852 220 38 minecraft:short_dry_grass strict
+setblock 847 220 38 minecraft:coarse_dirt strict
+setblock 848 220 38 minecraft:moss_block strict
 fill 862 220 38 864 220 38 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 887 220 38 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 897 220 38 898 220 38 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 900 220 38 902 220 38 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 903 220 38 minecraft:dark_oak_log[axis=x] strict
+fill 904 220 38 905 220 38 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 910 220 38 minecraft:cherry_log[axis=y] strict
 setblock 913 220 38 minecraft:short_dry_grass strict
 fill 915 220 38 917 220 38 minecraft:podzol strict
@@ -1805,13 +1738,15 @@ fill 925 220 38 928 220 38 minecraft:spruce_leaves[distance=1,persistent=true,wa
 setblock 836 220 39 minecraft:tall_dry_grass strict
 setblock 837 220 39 minecraft:mycelium strict
 fill 838 220 39 846 220 39 minecraft:dirt strict
-fill 847 220 39 850 220 39 minecraft:coarse_dirt strict
-fill 851 220 39 852 220 39 minecraft:moss_block strict
+setblock 847 220 39 minecraft:coarse_dirt strict
+setblock 848 220 39 minecraft:moss_block strict
+fill 852 220 39 854 220 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 862 220 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 863 220 39 minecraft:spruce_log[axis=y] strict
 setblock 864 220 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 885 220 39 889 220 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 901 220 39 902 220 39 minecraft:dark_oak_log[axis=y] strict
+fill 897 220 39 901 220 39 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 903 220 39 906 220 39 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 912 220 39 minecraft:short_dry_grass strict
 setblock 913 220 39 minecraft:tall_dry_grass strict
 fill 914 220 39 915 220 39 minecraft:podzol strict
@@ -1823,13 +1758,14 @@ setblock 928 220 39 minecraft:spruce_leaves[distance=1,persistent=true,waterlogg
 setblock 837 220 40 minecraft:dirt strict
 setblock 838 220 40 minecraft:mycelium strict
 fill 839 220 40 846 220 40 minecraft:dirt strict
-fill 847 220 40 851 220 40 minecraft:coarse_dirt strict
-setblock 852 220 40 minecraft:podzol strict
-setblock 853 220 40 minecraft:moss_block strict
+setblock 847 220 40 minecraft:coarse_dirt strict
+setblock 848 220 40 minecraft:moss_block strict
+setblock 850 220 40 minecraft:short_dry_grass strict
+setblock 852 220 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 853 220 40 minecraft:spruce_log[axis=y] strict
 fill 862 220 40 863 220 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 885 220 40 889 220 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 901 220 40 902 220 40 minecraft:dark_oak_log[axis=y] strict
-setblock 910 220 40 minecraft:short_dry_grass strict
+fill 898 220 40 906 220 40 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 913 220 40 minecraft:podzol strict
 setblock 914 220 40 minecraft:mycelium strict
 setblock 915 220 40 minecraft:podzol strict
@@ -1838,15 +1774,19 @@ fill 919 220 40 920 220 40 minecraft:dirt strict
 fill 925 220 40 928 220 40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 838 220 41 minecraft:podzol strict
 fill 839 220 41 846 220 41 minecraft:dirt strict
-fill 847 220 41 852 220 41 minecraft:coarse_dirt strict
-setblock 853 220 41 minecraft:podzol strict
-setblock 854 220 41 minecraft:moss_block strict
-setblock 855 220 41 minecraft:grass_block strict
-setblock 856 220 41 minecraft:tall_dry_grass strict
-fill 885 220 41 886 220 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 847 220 41 minecraft:coarse_dirt strict
+setblock 848 220 41 minecraft:moss_block strict
+setblock 849 220 41 minecraft:tall_dry_grass strict
+setblock 850 220 41 minecraft:short_dry_grass strict
+fill 852 220 41 854 220 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 862 220 41 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 884 220 41 886 220 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 887 220 41 minecraft:spruce_log[axis=y] strict
-fill 888 220 41 889 220 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 911 220 41 914 220 41 minecraft:podzol strict
+fill 888 220 41 890 220 41 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 899 220 41 900 220 41 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 903 220 41 904 220 41 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 906 220 41 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 913 220 41 914 220 41 minecraft:podzol strict
 setblock 915 220 41 minecraft:moss_block strict
 fill 916 220 41 917 220 41 minecraft:dirt strict
 fill 918 220 41 919 220 41 minecraft:grass_block strict
@@ -1855,15 +1795,13 @@ fill 926 220 41 928 220 41 minecraft:spruce_leaves[distance=1,persistent=true,wa
 setblock 837 220 42 minecraft:tall_dry_grass strict
 setblock 838 220 42 minecraft:podzol strict
 fill 839 220 42 845 220 42 minecraft:dirt strict
-fill 846 220 42 852 220 42 minecraft:coarse_dirt strict
-fill 853 220 42 854 220 42 minecraft:dirt strict
-setblock 855 220 42 minecraft:moss_block strict
-setblock 856 220 42 minecraft:grass_block strict
+fill 846 220 42 847 220 42 minecraft:coarse_dirt strict
+fill 848 220 42 849 220 42 minecraft:moss_block strict
 fill 862 220 42 863 220 42 minecraft:dark_oak_log[axis=y] strict
-setblock 870 220 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 885 220 42 889 220 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 909 220 42 minecraft:short_dry_grass strict
-fill 910 220 42 913 220 42 minecraft:podzol strict
+fill 898 220 42 905 220 42 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 910 220 42 minecraft:short_dry_grass strict
+fill 912 220 42 913 220 42 minecraft:podzol strict
 fill 914 220 42 917 220 42 minecraft:dirt strict
 fill 918 220 42 919 220 42 minecraft:grass_block strict
 setblock 926 220 42 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -1873,21 +1811,21 @@ setblock 837 220 43 minecraft:short_dry_grass strict
 setblock 838 220 43 minecraft:podzol strict
 setblock 839 220 43 minecraft:moss_block strict
 fill 840 220 43 844 220 43 minecraft:dirt strict
-fill 845 220 43 853 220 43 minecraft:coarse_dirt strict
-fill 854 220 43 855 220 43 minecraft:dirt strict
-fill 856 220 43 857 220 43 minecraft:podzol strict
-setblock 858 220 43 minecraft:short_dry_grass strict
-setblock 860 220 43 minecraft:short_dry_grass strict
+fill 845 220 43 846 220 43 minecraft:coarse_dirt strict
+setblock 847 220 43 minecraft:podzol strict
+setblock 848 220 43 minecraft:moss_block strict
+setblock 861 220 43 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 862 220 43 863 220 43 minecraft:dark_oak_log[axis=y] strict
-setblock 868 220 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 864 220 43 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 869 220 43 minecraft:spruce_log[axis=y] strict
-setblock 870 220 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 885 220 43 889 220 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 900 220 43 902 220 43 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 903 220 43 minecraft:spruce_log[axis=y] strict
-fill 904 220 43 905 220 43 minecraft:short_dry_grass strict
-fill 909 220 43 910 220 43 minecraft:moss_block strict
+setblock 904 220 43 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 911 220 43 minecraft:podzol strict
-fill 912 220 43 917 220 43 minecraft:dirt strict
+setblock 912 220 43 minecraft:dirt strict
+setblock 913 220 43 minecraft:moss_block strict
+fill 914 220 43 917 220 43 minecraft:dirt strict
 setblock 918 220 43 minecraft:grass_block strict
 fill 921 220 43 923 220 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 926 220 43 928 220 43 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -1895,16 +1833,15 @@ setblock 838 220 44 minecraft:tall_dry_grass strict
 setblock 839 220 44 minecraft:moss_block strict
 setblock 840 220 44 minecraft:grass_block strict
 fill 841 220 44 842 220 44 minecraft:dirt strict
-fill 843 220 44 853 220 44 minecraft:coarse_dirt strict
-fill 854 220 44 856 220 44 minecraft:dirt strict
-fill 857 220 44 859 220 44 minecraft:moss_block strict
-setblock 860 220 44 minecraft:short_dry_grass strict
-setblock 863 220 44 minecraft:tall_dry_grass strict
-fill 868 220 44 870 220 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 905 220 44 minecraft:mycelium strict
-setblock 906 220 44 minecraft:podzol strict
-fill 907 220 44 911 220 44 minecraft:moss_block strict
-fill 912 220 44 913 220 44 minecraft:coarse_dirt strict
+fill 843 220 44 846 220 44 minecraft:coarse_dirt strict
+setblock 847 220 44 minecraft:podzol strict
+setblock 848 220 44 minecraft:moss_block strict
+setblock 849 220 44 minecraft:tall_dry_grass strict
+setblock 862 220 44 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 887 220 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 902 220 44 904 220 44 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 911 220 44 912 220 44 minecraft:moss_block strict
+setblock 913 220 44 minecraft:coarse_dirt strict
 fill 914 220 44 916 220 44 minecraft:dirt strict
 setblock 917 220 44 minecraft:moss_block strict
 setblock 918 220 44 minecraft:short_dry_grass strict
@@ -1912,13 +1849,15 @@ fill 920 220 44 924 220 44 minecraft:spruce_leaves[distance=1,persistent=true,wa
 setblock 838 220 45 minecraft:tall_dry_grass strict
 setblock 839 220 45 minecraft:short_dry_grass strict
 fill 840 220 45 841 220 45 minecraft:grass_block strict
-fill 842 220 45 854 220 45 minecraft:coarse_dirt strict
-fill 855 220 45 857 220 45 minecraft:dirt strict
-fill 858 220 45 860 220 45 minecraft:grass_block strict
-setblock 863 220 45 minecraft:tall_dry_grass strict
-setblock 898 220 45 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
-fill 903 220 45 904 220 45 minecraft:mycelium strict
-fill 905 220 45 913 220 45 minecraft:coarse_dirt strict
+fill 842 220 45 846 220 45 minecraft:coarse_dirt strict
+setblock 847 220 45 minecraft:podzol strict
+setblock 848 220 45 minecraft:moss_block strict
+setblock 849 220 45 minecraft:short_dry_grass strict
+fill 859 220 45 861 220 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 908 220 45 909 220 45 minecraft:short_dry_grass strict
+setblock 910 220 45 minecraft:moss_block strict
+setblock 911 220 45 minecraft:grass_block strict
+fill 912 220 45 913 220 45 minecraft:coarse_dirt strict
 fill 914 220 45 916 220 45 minecraft:dirt strict
 setblock 917 220 45 minecraft:moss_block strict
 fill 920 220 45 921 220 45 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -1929,19 +1868,14 @@ fill 837 220 46 839 220 46 minecraft:dark_oak_leaves[distance=1,persistent=true,
 setblock 841 220 46 minecraft:grass_block strict
 setblock 842 220 46 minecraft:moss_block strict
 setblock 843 220 46 minecraft:podzol strict
-fill 844 220 46 858 220 46 minecraft:coarse_dirt strict
-setblock 859 220 46 minecraft:dirt strict
-fill 860 220 46 861 220 46 minecraft:grass_block strict
-setblock 862 220 46 minecraft:tall_dry_grass strict
-setblock 863 220 46 minecraft:short_dry_grass strict
-fill 888 220 46 889 220 46 minecraft:dark_oak_log[axis=y] strict
-setblock 890 220 46 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 896 220 46 897 220 46 minecraft:short_dry_grass strict
-setblock 899 220 46 minecraft:coarse_dirt strict
-setblock 900 220 46 minecraft:dirt strict
-fill 901 220 46 903 220 46 minecraft:mycelium strict
-setblock 904 220 46 minecraft:dirt strict
-fill 905 220 46 913 220 46 minecraft:coarse_dirt strict
+fill 844 220 46 846 220 46 minecraft:coarse_dirt strict
+setblock 847 220 46 minecraft:podzol strict
+setblock 848 220 46 minecraft:moss_block strict
+fill 858 220 46 862 220 46 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 900 220 46 minecraft:spruce_log[axis=y] strict
+fill 906 220 46 907 220 46 minecraft:dark_oak_log[axis=y] strict
+fill 908 220 46 910 220 46 minecraft:moss_block strict
+fill 911 220 46 913 220 46 minecraft:coarse_dirt strict
 fill 914 220 46 915 220 46 minecraft:dirt strict
 setblock 916 220 46 minecraft:moss_block strict
 setblock 917 220 46 minecraft:short_dry_grass strict
@@ -1949,23 +1883,16 @@ fill 920 220 46 924 220 46 minecraft:spruce_leaves[distance=1,persistent=true,wa
 fill 836 220 47 840 220 47 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 843 220 47 minecraft:moss_block strict
 setblock 844 220 47 minecraft:mycelium strict
-fill 845 220 47 846 220 47 minecraft:coarse_dirt strict
-fill 847 220 47 852 220 47 minecraft:dirt strict
-fill 853 220 47 858 220 47 minecraft:coarse_dirt strict
-setblock 859 220 47 minecraft:grass_block strict
-setblock 860 220 47 minecraft:dirt strict
-setblock 861 220 47 minecraft:grass_block strict
-setblock 862 220 47 minecraft:tall_dry_grass strict
-setblock 863 220 47 minecraft:short_dry_grass strict
-setblock 887 220 47 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 888 220 47 889 220 47 minecraft:dark_oak_log[axis=y] strict
-fill 895 220 47 896 220 47 minecraft:tall_dry_grass strict
-setblock 897 220 47 minecraft:mycelium strict
-setblock 898 220 47 minecraft:coarse_dirt strict
-setblock 899 220 47 minecraft:pale_moss_block strict
-setblock 900 220 47 minecraft:coarse_dirt strict
-fill 901 220 47 902 220 47 minecraft:dirt strict
-fill 903 220 47 913 220 47 minecraft:coarse_dirt strict
+fill 845 220 47 847 220 47 minecraft:coarse_dirt strict
+setblock 848 220 47 minecraft:mycelium strict
+setblock 858 220 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 860 220 47 minecraft:spruce_log[axis=y] strict
+fill 861 220 47 862 220 47 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 906 220 47 minecraft:dark_oak_log[axis=y] strict
+setblock 907 220 47 minecraft:dirt strict
+setblock 908 220 47 minecraft:podzol strict
+setblock 909 220 47 minecraft:moss_block strict
+fill 910 220 47 913 220 47 minecraft:coarse_dirt strict
 fill 914 220 47 915 220 47 minecraft:dirt strict
 setblock 916 220 47 minecraft:podzol strict
 setblock 917 220 47 minecraft:tall_dry_grass strict
@@ -1973,52 +1900,44 @@ fill 921 220 47 922 220 47 minecraft:spruce_leaves[distance=1,persistent=true,wa
 fill 835 220 48 837 220 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 838 220 48 minecraft:dark_oak_log[axis=z] strict
 fill 839 220 48 841 220 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 845 220 48 846 220 48 minecraft:pale_moss_block strict
-fill 847 220 48 852 220 48 minecraft:dirt strict
-fill 853 220 48 858 220 48 minecraft:coarse_dirt strict
-fill 859 220 48 861 220 48 minecraft:grass_block strict
-setblock 865 220 48 minecraft:cherry_log[axis=y] strict
-fill 888 220 48 889 220 48 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 893 220 48 894 220 48 minecraft:short_dry_grass strict
-fill 895 220 48 896 220 48 minecraft:moss_block strict
-setblock 897 220 48 minecraft:podzol strict
-setblock 898 220 48 minecraft:coarse_dirt strict
-fill 899 220 48 901 220 48 minecraft:dirt strict
-fill 902 220 48 914 220 48 minecraft:coarse_dirt strict
+setblock 844 220 48 minecraft:mycelium strict
+setblock 845 220 48 minecraft:pale_moss_block strict
+fill 846 220 48 847 220 48 minecraft:coarse_dirt strict
+setblock 848 220 48 minecraft:mycelium strict
+setblock 850 220 48 minecraft:cherry_log[axis=y] strict
+fill 858 220 48 861 220 48 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 907 220 48 minecraft:coarse_dirt strict
+setblock 908 220 48 minecraft:mycelium strict
+fill 909 220 48 914 220 48 minecraft:coarse_dirt strict
 setblock 915 220 48 minecraft:moss_block strict
 fill 835 220 49 837 220 49 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 838 220 49 839 220 49 minecraft:dark_oak_log[axis=y] strict
 setblock 840 220 49 minecraft:dark_oak_log[axis=x] strict
 fill 841 220 49 842 220 49 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 843 220 49 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 844 220 49 845 220 49 minecraft:dark_oak_log[axis=y] strict
-setblock 846 220 49 minecraft:mycelium strict
-fill 847 220 49 850 220 49 minecraft:dirt strict
-fill 851 220 49 858 220 49 minecraft:coarse_dirt strict
-fill 859 220 49 860 220 49 minecraft:grass_block strict
-setblock 861 220 49 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 893 220 49 minecraft:short_dry_grass strict
-fill 894 220 49 895 220 49 minecraft:moss_block strict
-fill 896 220 49 898 220 49 minecraft:coarse_dirt strict
-fill 899 220 49 901 220 49 minecraft:dirt strict
-fill 902 220 49 912 220 49 minecraft:coarse_dirt strict
+setblock 844 220 49 minecraft:dark_oak_log[axis=y] strict
+setblock 845 220 49 minecraft:dirt strict
+setblock 846 220 49 minecraft:coarse_dirt strict
+setblock 847 220 49 minecraft:dirt strict
+setblock 848 220 49 minecraft:podzol strict
+setblock 850 220 49 minecraft:short_dry_grass strict
+fill 859 220 49 861 220 49 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 907 220 49 minecraft:pale_moss_block strict
+fill 908 220 49 912 220 49 minecraft:coarse_dirt strict
 fill 913 220 49 914 220 49 minecraft:moss_block strict
 setblock 916 220 49 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 835 220 50 837 220 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 838 220 50 839 220 50 minecraft:dark_oak_log[axis=y] strict
 fill 840 220 50 842 220 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 843 220 50 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 844 220 50 845 220 50 minecraft:dark_oak_log[axis=y] strict
-setblock 847 220 50 minecraft:podzol strict
-fill 848 220 50 851 220 50 minecraft:coarse_dirt strict
-setblock 852 220 50 minecraft:stone strict
-fill 853 220 50 858 220 50 minecraft:coarse_dirt strict
-fill 859 220 50 860 220 50 minecraft:grass_block strict
-setblock 862 220 50 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 893 220 50 894 220 50 minecraft:moss_block strict
-fill 895 220 50 898 220 50 minecraft:coarse_dirt strict
-fill 899 220 50 901 220 50 minecraft:dirt strict
-fill 902 220 50 911 220 50 minecraft:coarse_dirt strict
+setblock 844 220 50 minecraft:dark_oak_log[axis=y] strict
+setblock 845 220 50 minecraft:dirt strict
+fill 846 220 50 847 220 50 minecraft:coarse_dirt strict
+fill 848 220 50 849 220 50 minecraft:podzol strict
+setblock 850 220 50 minecraft:tall_dry_grass strict
+setblock 854 220 50 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 906 220 50 minecraft:mycelium strict
+fill 907 220 50 911 220 50 minecraft:coarse_dirt strict
 fill 912 220 50 913 220 50 minecraft:podzol strict
 fill 835 220 51 836 220 51 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 838 220 51 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
@@ -2026,118 +1945,87 @@ setblock 839 220 51 minecraft:dark_oak_log[axis=z] strict
 setblock 840 220 51 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 841 220 51 minecraft:spruce_log[axis=y] strict
 fill 842 220 51 843 220 51 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 847 220 51 minecraft:podzol strict
-fill 848 220 51 849 220 51 minecraft:coarse_dirt strict
-setblock 850 220 51 minecraft:stone strict
-fill 851 220 51 858 220 51 minecraft:coarse_dirt strict
-fill 859 220 51 860 220 51 minecraft:grass_block strict
-setblock 861 220 51 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 892 220 51 minecraft:podzol strict
-setblock 893 220 51 minecraft:moss_block strict
-fill 894 220 51 898 220 51 minecraft:coarse_dirt strict
-fill 899 220 51 902 220 51 minecraft:stone strict
-fill 903 220 51 904 220 51 minecraft:coarse_dirt strict
-fill 905 220 51 907 220 51 minecraft:stone strict
-fill 908 220 51 910 220 51 minecraft:coarse_dirt strict
-setblock 911 220 51 minecraft:podzol strict
+setblock 845 220 51 minecraft:mycelium strict
+fill 846 220 51 847 220 51 minecraft:coarse_dirt strict
+setblock 848 220 51 minecraft:podzol strict
+setblock 849 220 51 minecraft:mycelium strict
+setblock 850 220 51 minecraft:short_dry_grass strict
+setblock 853 220 51 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 855 220 51 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 904 220 51 minecraft:tall_dry_grass strict
+setblock 905 220 51 minecraft:podzol strict
+fill 906 220 51 910 220 51 minecraft:coarse_dirt strict
+setblock 911 220 51 minecraft:dirt strict
 setblock 912 220 51 minecraft:moss_block strict
 setblock 915 220 51 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 836 220 52 838 220 52 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 839 220 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 840 220 52 841 220 52 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 842 220 52 843 220 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 846 220 52 minecraft:short_dry_grass strict
-setblock 847 220 52 minecraft:podzol strict
-fill 848 220 52 850 220 52 minecraft:coarse_dirt strict
-setblock 851 220 52 minecraft:stone strict
-setblock 852 220 52 minecraft:coarse_dirt strict
-fill 853 220 52 854 220 52 minecraft:stone strict
-fill 855 220 52 858 220 52 minecraft:coarse_dirt strict
-setblock 859 220 52 minecraft:grass_block strict
-setblock 860 220 52 minecraft:short_dry_grass strict
-fill 889 220 52 890 220 52 minecraft:dark_oak_log[axis=y] strict
-setblock 892 220 52 minecraft:podzol strict
-fill 893 220 52 898 220 52 minecraft:coarse_dirt strict
-setblock 899 220 52 minecraft:dirt strict
-setblock 900 220 52 minecraft:stone strict
-setblock 901 220 52 minecraft:dirt strict
-fill 902 220 52 903 220 52 minecraft:stone strict
-fill 904 220 52 909 220 52 minecraft:coarse_dirt strict
+fill 845 220 52 848 220 52 minecraft:coarse_dirt strict
+setblock 849 220 52 minecraft:moss_block strict
+setblock 853 220 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 854 220 52 minecraft:spruce_log[axis=y] strict
+fill 855 220 52 856 220 52 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 904 220 52 minecraft:podzol strict
+fill 905 220 52 909 220 52 minecraft:coarse_dirt strict
 setblock 910 220 52 minecraft:dirt strict
 setblock 911 220 52 minecraft:moss_block strict
 fill 914 220 52 919 220 52 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 839 220 53 840 220 53 minecraft:dark_oak_leaves[distance=1,persistent=true,waterlogged=false] strict
 fill 841 220 53 843 220 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 847 220 53 minecraft:moss_block strict
-setblock 848 220 53 minecraft:coarse_dirt strict
-fill 849 220 53 852 220 53 minecraft:stone strict
-fill 853 220 53 854 220 53 minecraft:coarse_dirt strict
-setblock 855 220 53 minecraft:stone strict
-fill 856 220 53 858 220 53 minecraft:coarse_dirt strict
-setblock 859 220 53 minecraft:grass_block strict
-fill 889 220 53 890 220 53 minecraft:dark_oak_log[axis=y] strict
-setblock 891 220 53 minecraft:podzol strict
-fill 892 220 53 896 220 53 minecraft:coarse_dirt strict
-setblock 897 220 53 minecraft:stone strict
-setblock 898 220 53 minecraft:dirt strict
-setblock 899 220 53 minecraft:stone strict
-fill 900 220 53 902 220 53 minecraft:dirt strict
-fill 903 220 53 904 220 53 minecraft:stone strict
-setblock 905 220 53 minecraft:coarse_dirt strict
-fill 906 220 53 907 220 53 minecraft:stone strict
-fill 908 220 53 909 220 53 minecraft:coarse_dirt strict
-setblock 910 220 53 minecraft:moss_block strict
+setblock 844 220 53 minecraft:moss_block strict
+fill 845 220 53 848 220 53 minecraft:coarse_dirt strict
+setblock 849 220 53 minecraft:moss_block strict
+fill 853 220 53 855 220 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 891 220 53 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 902 220 53 minecraft:short_dry_grass strict
+setblock 903 220 53 minecraft:moss_block strict
+fill 904 220 53 906 220 53 minecraft:coarse_dirt strict
+setblock 907 220 53 minecraft:stone strict
+fill 908 220 53 910 220 53 minecraft:coarse_dirt strict
+setblock 911 220 53 minecraft:moss_block strict
 fill 914 220 53 920 220 53 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 846 220 54 minecraft:grass_block strict
-fill 847 220 54 848 220 54 minecraft:coarse_dirt strict
-fill 849 220 54 855 220 54 minecraft:stone strict
-fill 856 220 54 858 220 54 minecraft:coarse_dirt strict
-setblock 859 220 54 minecraft:podzol strict
-setblock 860 220 54 minecraft:short_dry_grass strict
-fill 883 220 54 885 220 54 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 891 220 54 minecraft:podzol strict
-fill 892 220 54 894 220 54 minecraft:dirt strict
-setblock 895 220 54 minecraft:stone strict
-setblock 896 220 54 minecraft:coarse_dirt strict
-fill 897 220 54 906 220 54 minecraft:stone strict
-fill 907 220 54 908 220 54 minecraft:coarse_dirt strict
-fill 909 220 54 910 220 54 minecraft:moss_block strict
+setblock 843 220 54 minecraft:short_dry_grass strict
+fill 844 220 54 848 220 54 minecraft:coarse_dirt strict
+setblock 849 220 54 minecraft:grass_block strict
+setblock 854 220 54 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 857 220 54 minecraft:spruce_log[axis=y] strict
+setblock 900 220 54 minecraft:cherry_log[axis=y] strict
+setblock 903 220 54 minecraft:moss_block strict
+fill 904 220 54 905 220 54 minecraft:coarse_dirt strict
+fill 906 220 54 907 220 54 minecraft:stone strict
+fill 908 220 54 909 220 54 minecraft:coarse_dirt strict
+setblock 910 220 54 minecraft:moss_block strict
 fill 914 220 54 921 220 54 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 845 220 55 minecraft:short_dry_grass strict
-setblock 846 220 55 minecraft:coarse_dirt strict
-setblock 847 220 55 minecraft:dirt strict
-fill 848 220 55 854 220 55 minecraft:stone strict
-setblock 855 220 55 minecraft:dirt strict
-setblock 856 220 55 minecraft:stone strict
-fill 857 220 55 858 220 55 minecraft:dirt strict
-setblock 859 220 55 minecraft:podzol strict
-fill 882 220 55 886 220 55 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 887 220 55 minecraft:cherry_log[axis=y] strict
-setblock 889 220 55 minecraft:short_dry_grass strict
-setblock 890 220 55 minecraft:mycelium strict
-fill 891 220 55 893 220 55 minecraft:dirt strict
-fill 894 220 55 906 220 55 minecraft:stone strict
-fill 907 220 55 908 220 55 minecraft:coarse_dirt strict
-setblock 909 220 55 minecraft:moss_block strict
+setblock 836 220 55 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 843 220 55 minecraft:grass_block strict
+fill 844 220 55 845 220 55 minecraft:coarse_dirt strict
+setblock 846 220 55 minecraft:stone strict
+fill 847 220 55 848 220 55 minecraft:dirt strict
+setblock 849 220 55 minecraft:grass_block strict
+setblock 850 220 55 minecraft:spruce_log[axis=y] strict
+setblock 894 220 55 minecraft:spruce_log[axis=y] strict
+setblock 902 220 55 minecraft:moss_block strict
+setblock 903 220 55 minecraft:dirt strict
+fill 904 220 55 905 220 55 minecraft:coarse_dirt strict
+fill 906 220 55 907 220 55 minecraft:stone strict
+fill 908 220 55 909 220 55 minecraft:coarse_dirt strict
 setblock 910 220 55 minecraft:short_dry_grass strict
 setblock 912 220 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 913 220 55 minecraft:cherry_log[axis=y] strict
 setblock 914 220 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
 setblock 915 220 55 minecraft:cherry_log[axis=y] strict
 fill 916 220 55 920 220 55 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
-setblock 845 220 56 minecraft:grass_block strict
-setblock 846 220 56 minecraft:dirt strict
-fill 847 220 56 855 220 56 minecraft:stone strict
-fill 856 220 56 858 220 56 minecraft:dirt strict
-setblock 859 220 56 minecraft:moss_block strict
-setblock 860 220 56 minecraft:tall_dry_grass strict
-fill 881 220 56 887 220 56 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
-fill 889 220 56 890 220 56 minecraft:podzol strict
-fill 891 220 56 892 220 56 minecraft:dirt strict
-setblock 893 220 56 minecraft:stone strict
-fill 894 220 56 895 220 56 minecraft:dirt strict
-fill 896 220 56 905 220 56 minecraft:stone strict
-fill 906 220 56 907 220 56 minecraft:coarse_dirt strict
-setblock 908 220 56 minecraft:moss_block strict
-setblock 909 220 56 minecraft:tall_dry_grass strict
+setblock 843 220 56 minecraft:coarse_dirt strict
+fill 844 220 56 846 220 56 minecraft:stone strict
+fill 847 220 56 848 220 56 minecraft:dirt strict
+setblock 849 220 56 minecraft:grass_block strict
+setblock 902 220 56 minecraft:moss_block strict
+fill 903 220 56 904 220 56 minecraft:dirt strict
+setblock 905 220 56 minecraft:coarse_dirt strict
+setblock 906 220 56 minecraft:stone strict
+fill 907 220 56 908 220 56 minecraft:coarse_dirt strict
+setblock 909 220 56 minecraft:moss_block strict
+setblock 910 220 56 minecraft:short_dry_grass strict
 fill 912 220 56 920 220 56 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict

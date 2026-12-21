@@ -724,11 +724,13 @@ fill 891 203 30 894 203 30 minecraft:barrier strict
 setblock 902 203 30 minecraft:cherry_log[axis=y] strict
 fill 905 203 30 909 203 30 minecraft:tuff strict
 fill 910 203 30 928 203 30 minecraft:stone strict
-fill 832 203 31 856 203 31 minecraft:stone strict
+fill 832 203 31 855 203 31 minecraft:stone strict
+setblock 856 203 31 minecraft:moss_block strict
 fill 867 203 31 870 203 31 minecraft:barrier strict
 fill 889 203 31 892 203 31 minecraft:barrier strict
 setblock 894 203 31 minecraft:moss_carpet strict
-fill 903 203 31 904 203 31 minecraft:stone strict
+setblock 903 203 31 minecraft:moss_block strict
+setblock 904 203 31 minecraft:stone strict
 fill 905 203 31 908 203 31 minecraft:tuff strict
 fill 909 203 31 928 203 31 minecraft:stone strict
 fill 832 203 32 857 203 32 minecraft:stone strict
@@ -790,7 +792,7 @@ setblock 873 203 37 minecraft:podzol strict
 setblock 874 203 37 minecraft:grass_block strict
 fill 875 203 37 876 203 37 minecraft:moss_block strict
 setblock 878 203 37 minecraft:barrier strict
-setblock 882 203 37 minecraft:barrier strict
+fill 882 203 37 883 203 37 minecraft:barrier strict
 fill 884 203 37 893 203 37 minecraft:tuff strict
 fill 894 203 37 928 203 37 minecraft:stone strict
 fill 832 203 38 866 203 38 minecraft:stone strict
@@ -798,112 +800,178 @@ fill 867 203 38 872 203 38 minecraft:tuff strict
 fill 873 203 38 874 203 38 minecraft:stone strict
 fill 875 203 38 877 203 38 minecraft:andesite strict
 setblock 878 203 38 minecraft:barrier strict
-setblock 882 203 38 minecraft:barrier strict
+setblock 882 203 38 minecraft:light[level=13,waterlogged=false] strict
 fill 883 203 38 892 203 38 minecraft:tuff strict
 fill 893 203 38 928 203 38 minecraft:stone strict
 fill 832 203 39 870 203 39 minecraft:stone strict
 fill 871 203 39 872 203 39 minecraft:tuff strict
 fill 873 203 39 875 203 39 minecraft:stone strict
 setblock 876 203 39 minecraft:andesite strict
-fill 877 203 39 878 203 39 minecraft:stone strict
-setblock 879 203 39 minecraft:light[level=13,waterlogged=false] strict
+setblock 877 203 39 minecraft:stone strict
+setblock 878 203 39 minecraft:moss_block strict
 fill 883 203 39 885 203 39 minecraft:tuff strict
 fill 886 203 39 928 203 39 minecraft:stone strict
-fill 832 203 40 878 203 40 minecraft:stone strict
+fill 832 203 40 877 203 40 minecraft:stone strict
+setblock 878 203 40 minecraft:light[level=13,waterlogged=false] strict
 fill 883 203 40 885 203 40 minecraft:stone strict
 setblock 886 203 40 minecraft:andesite strict
 fill 887 203 40 928 203 40 minecraft:stone strict
 fill 832 203 41 877 203 41 minecraft:stone strict
-setblock 878 203 41 minecraft:podzol strict
-fill 883 203 41 884 203 41 minecraft:stone strict
+setblock 883 203 41 minecraft:moss_block strict
+setblock 884 203 41 minecraft:stone strict
 setblock 885 203 41 minecraft:andesite strict
-fill 886 203 41 928 203 41 minecraft:stone strict
-fill 832 203 42 877 203 42 minecraft:stone strict
+setblock 886 203 41 minecraft:deepslate strict
+fill 887 203 41 928 203 41 minecraft:stone strict
+fill 832 203 42 876 203 42 minecraft:stone strict
+setblock 877 203 42 minecraft:moss_block strict
 setblock 881 203 42 minecraft:light[level=13,waterlogged=false] strict
-setblock 883 203 42 minecraft:stone strict
+setblock 883 203 42 minecraft:grass_block strict
 setblock 884 203 42 minecraft:andesite strict
 setblock 885 203 42 minecraft:deepslate strict
 fill 886 203 42 928 203 42 minecraft:stone strict
-fill 832 203 43 877 203 43 minecraft:stone strict
-setblock 883 203 43 minecraft:stone strict
+fill 832 203 43 876 203 43 minecraft:stone strict
+setblock 877 203 43 minecraft:grass_block strict
 fill 884 203 43 885 203 43 minecraft:andesite strict
-fill 886 203 43 928 203 43 minecraft:stone strict
-fill 832 203 44 876 203 44 minecraft:stone strict
-setblock 877 203 44 minecraft:moss_block strict
-fill 883 203 44 884 203 44 minecraft:stone strict
-setblock 885 203 44 minecraft:andesite strict
-fill 886 203 44 928 203 44 minecraft:stone strict
-fill 832 203 45 876 203 45 minecraft:stone strict
-fill 883 203 45 928 203 45 minecraft:stone strict
-fill 832 203 46 871 203 46 minecraft:stone strict
+setblock 886 203 43 minecraft:deepslate strict
+fill 887 203 43 928 203 43 minecraft:stone strict
+fill 832 203 44 875 203 44 minecraft:stone strict
+setblock 876 203 44 minecraft:grass_block strict
+setblock 884 203 44 minecraft:stone strict
+fill 885 203 44 886 203 44 minecraft:andesite strict
+fill 887 203 44 928 203 44 minecraft:stone strict
+fill 832 203 45 870 203 45 minecraft:stone strict
+setblock 871 203 45 minecraft:coarse_dirt strict
+fill 872 203 45 874 203 45 minecraft:stone strict
+setblock 875 203 45 minecraft:grass_block strict
+setblock 883 203 45 minecraft:light[level=13,waterlogged=false] strict
+setblock 884 203 45 minecraft:mycelium strict
+setblock 885 203 45 minecraft:stone strict
+setblock 886 203 45 minecraft:andesite strict
+fill 887 203 45 928 203 45 minecraft:stone strict
+fill 832 203 46 869 203 46 minecraft:stone strict
+setblock 870 203 46 minecraft:coarse_dirt strict
+setblock 871 203 46 minecraft:deepslate strict
 setblock 872 203 46 minecraft:andesite strict
-fill 873 203 46 875 203 46 minecraft:stone strict
+setblock 873 203 46 minecraft:stone strict
+setblock 874 203 46 minecraft:moss_block strict
 setblock 878 203 46 minecraft:light[level=13,waterlogged=false] strict
-fill 883 203 46 928 203 46 minecraft:stone strict
-fill 832 203 47 870 203 47 minecraft:stone strict
-fill 871 203 47 872 203 47 minecraft:deepslate strict
-setblock 873 203 47 minecraft:andesite strict
-setblock 874 203 47 minecraft:stone strict
-setblock 882 203 47 minecraft:moss_block strict
-fill 883 203 47 928 203 47 minecraft:stone strict
-fill 832 203 48 870 203 48 minecraft:stone strict
-fill 871 203 48 872 203 48 minecraft:deepslate strict
-setblock 873 203 48 minecraft:andesite strict
-fill 882 203 48 928 203 48 minecraft:stone strict
-fill 832 203 49 869 203 49 minecraft:stone strict
-fill 870 203 49 872 203 49 minecraft:deepslate strict
-setblock 873 203 49 minecraft:moss_block strict
-setblock 880 203 49 minecraft:light[level=13,waterlogged=false] strict
-fill 881 203 49 928 203 49 minecraft:stone strict
-fill 832 203 50 869 203 50 minecraft:stone strict
-fill 870 203 50 872 203 50 minecraft:deepslate strict
+setblock 883 203 46 minecraft:barrier strict
+setblock 884 203 46 minecraft:mycelium strict
+fill 885 203 46 886 203 46 minecraft:stone strict
+setblock 887 203 46 minecraft:dirt strict
+fill 888 203 46 928 203 46 minecraft:stone strict
+fill 832 203 47 866 203 47 minecraft:stone strict
+setblock 867 203 47 minecraft:dirt strict
+setblock 868 203 47 minecraft:stone strict
+setblock 869 203 47 minecraft:dirt strict
+fill 870 203 47 871 203 47 minecraft:deepslate strict
+fill 872 203 47 873 203 47 minecraft:mycelium strict
+setblock 883 203 47 minecraft:mycelium strict
+fill 884 203 47 885 203 47 minecraft:stone strict
+setblock 886 203 47 minecraft:dirt strict
+fill 887 203 47 928 203 47 minecraft:stone strict
+fill 832 203 48 865 203 48 minecraft:stone strict
+setblock 866 203 48 minecraft:coarse_dirt strict
+fill 867 203 48 868 203 48 minecraft:dirt strict
+fill 869 203 48 870 203 48 minecraft:deepslate strict
+setblock 871 203 48 minecraft:mycelium strict
+setblock 872 203 48 minecraft:barrier strict
+setblock 883 203 48 minecraft:mycelium strict
+fill 884 203 48 885 203 48 minecraft:stone strict
+setblock 886 203 48 minecraft:dirt strict
+fill 887 203 48 928 203 48 minecraft:stone strict
+fill 832 203 49 864 203 49 minecraft:stone strict
+fill 865 203 49 866 203 49 minecraft:coarse_dirt strict
+fill 867 203 49 868 203 49 minecraft:dirt strict
+setblock 869 203 49 minecraft:deepslate strict
+setblock 870 203 49 minecraft:moss_block strict
+setblock 871 203 49 minecraft:barrier strict
+setblock 881 203 49 minecraft:light[level=13,waterlogged=false] strict
+setblock 882 203 49 minecraft:barrier strict
+setblock 883 203 49 minecraft:mycelium strict
+setblock 884 203 49 minecraft:stone strict
+fill 885 203 49 887 203 49 minecraft:dirt strict
+fill 888 203 49 928 203 49 minecraft:stone strict
+fill 832 203 50 865 203 50 minecraft:stone strict
+fill 866 203 50 867 203 50 minecraft:dirt strict
+setblock 868 203 50 minecraft:stone strict
+fill 869 203 50 870 203 50 minecraft:pale_moss_block strict
+setblock 871 203 50 minecraft:barrier strict
 setblock 875 203 50 minecraft:light[level=13,waterlogged=false] strict
-fill 881 203 50 928 203 50 minecraft:stone strict
-fill 832 203 51 868 203 51 minecraft:stone strict
-setblock 869 203 51 minecraft:andesite strict
-fill 870 203 51 871 203 51 minecraft:deepslate strict
-setblock 880 203 51 minecraft:stone strict
-fill 881 203 51 882 203 51 minecraft:tuff strict
-fill 883 203 51 928 203 51 minecraft:stone strict
-fill 832 203 52 868 203 52 minecraft:stone strict
-setblock 869 203 52 minecraft:andesite strict
-setblock 870 203 52 minecraft:deepslate strict
-setblock 871 203 52 minecraft:andesite strict
-setblock 879 203 52 minecraft:stone strict
-fill 880 203 52 882 203 52 minecraft:tuff strict
-fill 883 203 52 926 203 52 minecraft:stone strict
+fill 882 203 50 883 203 50 minecraft:podzol strict
+setblock 884 203 50 minecraft:stone strict
+fill 885 203 50 887 203 50 minecraft:dirt strict
+fill 888 203 50 928 203 50 minecraft:stone strict
+fill 832 203 51 865 203 51 minecraft:stone strict
+fill 866 203 51 867 203 51 minecraft:dirt strict
+setblock 868 203 51 minecraft:stone strict
+setblock 869 203 51 minecraft:moss_block strict
+setblock 870 203 51 minecraft:barrier strict
+setblock 881 203 51 minecraft:barrier strict
+setblock 882 203 51 minecraft:moss_block strict
+setblock 883 203 51 minecraft:stone strict
+fill 884 203 51 886 203 51 minecraft:dirt strict
+setblock 887 203 51 minecraft:coarse_dirt strict
+fill 888 203 51 928 203 51 minecraft:stone strict
+fill 832 203 52 864 203 52 minecraft:stone strict
+fill 865 203 52 866 203 52 minecraft:dirt strict
+setblock 867 203 52 minecraft:tuff strict
+fill 868 203 52 869 203 52 minecraft:mycelium strict
+setblock 870 203 52 minecraft:barrier strict
+setblock 880 203 52 minecraft:barrier strict
+fill 881 203 52 882 203 52 minecraft:moss_block strict
+setblock 883 203 52 minecraft:tuff strict
+fill 884 203 52 885 203 52 minecraft:dirt strict
+fill 886 203 52 926 203 52 minecraft:stone strict
 setblock 927 203 52 minecraft:coarse_dirt strict
 setblock 928 203 52 minecraft:stone strict
-fill 832 203 53 868 203 53 minecraft:stone strict
-fill 869 203 53 870 203 53 minecraft:andesite strict
-setblock 871 203 53 minecraft:moss_block strict
-setblock 878 203 53 minecraft:light[level=13,waterlogged=false] strict
-setblock 879 203 53 minecraft:stone strict
-fill 880 203 53 881 203 53 minecraft:tuff strict
-fill 882 203 53 928 203 53 minecraft:stone strict
-fill 832 203 54 868 203 54 minecraft:stone strict
-fill 869 203 54 870 203 54 minecraft:andesite strict
+fill 832 203 53 864 203 53 minecraft:stone strict
+fill 865 203 53 866 203 53 minecraft:dirt strict
+setblock 867 203 53 minecraft:tuff strict
+setblock 868 203 53 minecraft:mycelium strict
+setblock 869 203 53 minecraft:barrier strict
+setblock 879 203 53 minecraft:light[level=13,waterlogged=false] strict
+setblock 880 203 53 minecraft:barrier strict
+setblock 881 203 53 minecraft:moss_block strict
+setblock 882 203 53 minecraft:tuff strict
+fill 883 203 53 885 203 53 minecraft:dirt strict
+fill 886 203 53 928 203 53 minecraft:stone strict
+fill 832 203 54 862 203 54 minecraft:stone strict
+fill 863 203 54 865 203 54 minecraft:dirt strict
+fill 866 203 54 867 203 54 minecraft:tuff strict
+setblock 868 203 54 minecraft:podzol strict
+setblock 869 203 54 minecraft:barrier strict
 setblock 872 203 54 minecraft:light[level=13,waterlogged=false] strict
-fill 878 203 54 879 203 54 minecraft:stone strict
-setblock 880 203 54 minecraft:tuff strict
-fill 881 203 54 924 203 54 minecraft:stone strict
+setblock 879 203 54 minecraft:barrier strict
+setblock 880 203 54 minecraft:podzol strict
+setblock 881 203 54 minecraft:tuff strict
+fill 882 203 54 885 203 54 minecraft:dirt strict
+fill 886 203 54 924 203 54 minecraft:stone strict
 setblock 925 203 54 minecraft:dirt strict
 fill 926 203 54 927 203 54 minecraft:coarse_dirt strict
 setblock 928 203 54 minecraft:stone strict
-fill 832 203 55 869 203 55 minecraft:stone strict
-setblock 870 203 55 minecraft:andesite strict
-fill 878 203 55 879 203 55 minecraft:stone strict
-setblock 880 203 55 minecraft:tuff strict
-fill 881 203 55 923 203 55 minecraft:stone strict
+fill 832 203 55 862 203 55 minecraft:stone strict
+fill 863 203 55 865 203 55 minecraft:dirt strict
+setblock 866 203 55 minecraft:tuff strict
+setblock 867 203 55 minecraft:mycelium strict
+setblock 868 203 55 minecraft:podzol strict
+setblock 879 203 55 minecraft:barrier strict
+setblock 880 203 55 minecraft:podzol strict
+setblock 881 203 55 minecraft:tuff strict
+fill 882 203 55 884 203 55 minecraft:dirt strict
+fill 885 203 55 923 203 55 minecraft:stone strict
 fill 924 203 55 925 203 55 minecraft:dirt strict
 fill 926 203 55 927 203 55 minecraft:coarse_dirt strict
 setblock 928 203 55 minecraft:stone strict
-fill 832 203 56 866 203 56 minecraft:stone strict
-setblock 867 203 56 minecraft:tuff strict
-fill 868 203 56 869 203 56 minecraft:stone strict
-setblock 877 203 56 minecraft:moss_block strict
-fill 878 203 56 879 203 56 minecraft:tuff strict
-fill 880 203 56 920 203 56 minecraft:stone strict
+fill 832 203 56 863 203 56 minecraft:stone strict
+fill 864 203 56 865 203 56 minecraft:dirt strict
+setblock 866 203 56 minecraft:tuff strict
+setblock 867 203 56 minecraft:podzol strict
+setblock 868 203 56 minecraft:barrier strict
+fill 879 203 56 880 203 56 minecraft:mycelium strict
+setblock 881 203 56 minecraft:coarse_dirt strict
+fill 882 203 56 883 203 56 minecraft:dirt strict
+fill 884 203 56 920 203 56 minecraft:stone strict
 setblock 921 203 56 minecraft:dirt strict
 setblock 922 203 56 minecraft:stone strict
 fill 923 203 56 925 203 56 minecraft:dirt strict

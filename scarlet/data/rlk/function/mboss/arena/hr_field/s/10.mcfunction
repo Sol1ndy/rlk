@@ -1581,19 +1581,19 @@ fill 884 200 37 928 200 37 minecraft:dirt strict
 fill 832 200 38 877 200 38 minecraft:dirt strict
 setblock 878 200 38 minecraft:grass_block strict
 fill 879 200 38 881 200 38 minecraft:mycelium strict
-setblock 882 200 38 minecraft:grass_block strict
+setblock 882 200 38 minecraft:pale_moss_block strict
 fill 883 200 38 928 200 38 minecraft:dirt strict
 fill 832 200 39 878 200 39 minecraft:dirt strict
 fill 879 200 39 881 200 39 minecraft:mycelium strict
 setblock 882 200 39 minecraft:coarse_dirt strict
 fill 883 200 39 928 200 39 minecraft:dirt strict
-fill 832 200 40 878 200 40 minecraft:dirt strict
-fill 879 200 40 880 200 40 minecraft:mycelium strict
+fill 832 200 40 877 200 40 minecraft:dirt strict
+fill 878 200 40 880 200 40 minecraft:mycelium strict
 setblock 881 200 40 minecraft:pale_moss_block strict
 setblock 882 200 40 minecraft:moss_block strict
 fill 883 200 40 928 200 40 minecraft:dirt strict
-fill 832 200 41 878 200 41 minecraft:dirt strict
-fill 879 200 41 880 200 41 minecraft:mycelium strict
+fill 832 200 41 877 200 41 minecraft:dirt strict
+fill 878 200 41 880 200 41 minecraft:mycelium strict
 setblock 881 200 41 minecraft:pale_moss_block strict
 setblock 882 200 41 minecraft:moss_block strict
 fill 883 200 41 928 200 41 minecraft:dirt strict
@@ -1605,64 +1605,69 @@ fill 883 200 42 928 200 42 minecraft:dirt strict
 fill 832 200 43 877 200 43 minecraft:dirt strict
 fill 878 200 43 880 200 43 minecraft:mycelium strict
 setblock 881 200 43 minecraft:pale_moss_block strict
-setblock 882 200 43 minecraft:moss_block strict
-fill 883 200 43 928 200 43 minecraft:dirt strict
-fill 832 200 44 877 200 44 minecraft:dirt strict
-fill 878 200 44 880 200 44 minecraft:mycelium strict
+fill 882 200 43 883 200 43 minecraft:moss_block strict
+fill 884 200 43 928 200 43 minecraft:dirt strict
+fill 832 200 44 876 200 44 minecraft:dirt strict
+fill 877 200 44 880 200 44 minecraft:mycelium strict
 setblock 881 200 44 minecraft:pale_moss_block strict
-setblock 882 200 44 minecraft:coarse_dirt strict
-fill 883 200 44 928 200 44 minecraft:dirt strict
-fill 832 200 45 876 200 45 minecraft:dirt strict
+fill 882 200 44 883 200 44 minecraft:coarse_dirt strict
+fill 884 200 44 928 200 44 minecraft:dirt strict
+fill 832 200 45 875 200 45 minecraft:dirt strict
+setblock 876 200 45 minecraft:mycelium strict
 fill 877 200 45 879 200 45 minecraft:pale_moss_block strict
 setblock 880 200 45 minecraft:mycelium strict
 fill 881 200 45 882 200 45 minecraft:pale_moss_block strict
-fill 883 200 45 928 200 45 minecraft:dirt strict
-fill 832 200 46 875 200 46 minecraft:dirt strict
+setblock 883 200 45 minecraft:coarse_dirt strict
+fill 884 200 45 928 200 45 minecraft:dirt strict
+fill 832 200 46 874 200 46 minecraft:dirt strict
+setblock 875 200 46 minecraft:pale_moss_block strict
 fill 876 200 46 877 200 46 minecraft:coarse_dirt strict
 setblock 878 200 46 minecraft:pale_moss_block strict
 fill 879 200 46 882 200 46 minecraft:mycelium strict
 fill 883 200 46 928 200 46 minecraft:dirt strict
-fill 832 200 47 874 200 47 minecraft:dirt strict
+fill 832 200 47 873 200 47 minecraft:dirt strict
+setblock 874 200 47 minecraft:pale_moss_block strict
 setblock 875 200 47 minecraft:coarse_dirt strict
 setblock 876 200 47 minecraft:pale_moss_block strict
 setblock 877 200 47 minecraft:coarse_dirt strict
 setblock 878 200 47 minecraft:pale_moss_block strict
-fill 879 200 47 881 200 47 minecraft:mycelium strict
-fill 882 200 47 928 200 47 minecraft:dirt strict
-fill 832 200 48 873 200 48 minecraft:dirt strict
-setblock 874 200 48 minecraft:mycelium strict
-fill 875 200 48 876 200 48 minecraft:pale_moss_block strict
-setblock 877 200 48 minecraft:tuff strict
+fill 879 200 47 882 200 47 minecraft:mycelium strict
+fill 883 200 47 928 200 47 minecraft:dirt strict
+fill 832 200 48 872 200 48 minecraft:dirt strict
+fill 873 200 48 874 200 48 minecraft:mycelium strict
+fill 875 200 48 877 200 48 minecraft:pale_moss_block strict
 fill 878 200 48 879 200 48 minecraft:coarse_dirt strict
-fill 880 200 48 881 200 48 minecraft:mycelium strict
-fill 882 200 48 928 200 48 minecraft:dirt strict
-fill 832 200 49 873 200 49 minecraft:dirt strict
-fill 874 200 49 875 200 49 minecraft:mycelium strict
-setblock 876 200 49 minecraft:coarse_dirt strict
+fill 880 200 48 882 200 48 minecraft:mycelium strict
+fill 883 200 48 928 200 48 minecraft:dirt strict
+fill 832 200 49 871 200 49 minecraft:dirt strict
+fill 872 200 49 875 200 49 minecraft:mycelium strict
+setblock 876 200 49 minecraft:pale_moss_block strict
 setblock 877 200 49 minecraft:gravel strict
 setblock 878 200 49 minecraft:coarse_dirt strict
 setblock 879 200 49 minecraft:tuff strict
-setblock 880 200 49 minecraft:mycelium strict
-fill 881 200 49 928 200 49 minecraft:dirt strict
-fill 832 200 50 872 200 50 minecraft:dirt strict
-setblock 873 200 50 minecraft:mycelium strict
+fill 880 200 49 881 200 49 minecraft:mycelium strict
+fill 882 200 49 928 200 49 minecraft:dirt strict
+fill 832 200 50 871 200 50 minecraft:dirt strict
+fill 872 200 50 873 200 50 minecraft:mycelium strict
 fill 874 200 50 875 200 50 minecraft:coarse_dirt strict
 setblock 876 200 50 minecraft:gravel strict
 setblock 877 200 50 minecraft:pale_moss_block strict
 setblock 878 200 50 minecraft:coarse_dirt strict
-fill 879 200 50 880 200 50 minecraft:mycelium strict
-fill 881 200 50 928 200 50 minecraft:dirt strict
-fill 832 200 51 871 200 51 minecraft:dirt strict
-setblock 872 200 51 minecraft:mycelium strict
+setblock 879 200 50 minecraft:pale_moss_block strict
+fill 880 200 50 881 200 50 minecraft:mycelium strict
+fill 882 200 50 928 200 50 minecraft:dirt strict
+fill 832 200 51 870 200 51 minecraft:dirt strict
+fill 871 200 51 872 200 51 minecraft:mycelium strict
 setblock 873 200 51 minecraft:pale_moss_block strict
 setblock 874 200 51 minecraft:moss_block strict
 setblock 875 200 51 minecraft:tuff strict
 setblock 876 200 51 minecraft:pale_moss_block strict
 setblock 877 200 51 minecraft:tuff strict
 setblock 878 200 51 minecraft:coarse_dirt strict
-setblock 879 200 51 minecraft:mycelium strict
-fill 880 200 51 928 200 51 minecraft:dirt strict
-fill 832 200 52 871 200 52 minecraft:dirt strict
+fill 879 200 51 880 200 51 minecraft:mycelium strict
+fill 881 200 51 928 200 51 minecraft:dirt strict
+fill 832 200 52 870 200 52 minecraft:dirt strict
+setblock 871 200 52 minecraft:pale_moss_block strict
 setblock 872 200 52 minecraft:mycelium strict
 setblock 873 200 52 minecraft:coarse_dirt strict
 setblock 874 200 52 minecraft:tuff strict
@@ -1670,32 +1675,40 @@ setblock 875 200 52 minecraft:gravel strict
 setblock 876 200 52 minecraft:coarse_dirt strict
 setblock 877 200 52 minecraft:pale_moss_block strict
 setblock 878 200 52 minecraft:coarse_dirt strict
-fill 879 200 52 928 200 52 minecraft:dirt strict
-fill 832 200 53 871 200 53 minecraft:dirt strict
-setblock 872 200 53 minecraft:coarse_dirt strict
+setblock 879 200 52 minecraft:mycelium strict
+fill 880 200 52 928 200 52 minecraft:dirt strict
+fill 832 200 53 869 200 53 minecraft:dirt strict
+fill 870 200 53 872 200 53 minecraft:coarse_dirt strict
 setblock 873 200 53 minecraft:moss_block strict
 setblock 874 200 53 minecraft:tuff strict
 setblock 875 200 53 minecraft:pale_moss_block strict
 setblock 876 200 53 minecraft:coarse_dirt strict
 setblock 877 200 53 minecraft:tuff strict
 setblock 878 200 53 minecraft:coarse_dirt strict
-fill 879 200 53 928 200 53 minecraft:dirt strict
-fill 832 200 54 870 200 54 minecraft:dirt strict
+setblock 879 200 53 minecraft:pale_moss_block strict
+fill 880 200 53 928 200 53 minecraft:dirt strict
+fill 832 200 54 869 200 54 minecraft:dirt strict
+setblock 870 200 54 minecraft:moss_block strict
 fill 871 200 54 872 200 54 minecraft:tuff strict
 setblock 873 200 54 minecraft:moss_block strict
 setblock 874 200 54 minecraft:coarse_dirt strict
 setblock 875 200 54 minecraft:gravel strict
-fill 876 200 54 877 200 54 minecraft:tuff strict
-fill 878 200 54 928 200 54 minecraft:dirt strict
-fill 832 200 55 870 200 55 minecraft:dirt strict
+fill 876 200 54 878 200 54 minecraft:tuff strict
+fill 879 200 54 928 200 54 minecraft:dirt strict
+fill 832 200 55 868 200 55 minecraft:dirt strict
+setblock 869 200 55 minecraft:pale_moss_block strict
+setblock 870 200 55 minecraft:moss_block strict
 fill 871 200 55 872 200 55 minecraft:tuff strict
-fill 873 200 55 875 200 55 minecraft:coarse_dirt strict
-fill 876 200 55 877 200 55 minecraft:tuff strict
-fill 878 200 55 928 200 55 minecraft:dirt strict
-fill 832 200 56 869 200 56 minecraft:dirt strict
+setblock 873 200 55 minecraft:moss_block strict
+fill 874 200 55 875 200 55 minecraft:coarse_dirt strict
+setblock 876 200 55 minecraft:gravel strict
+fill 877 200 55 878 200 55 minecraft:tuff strict
+fill 879 200 55 928 200 55 minecraft:dirt strict
+fill 832 200 56 868 200 56 minecraft:dirt strict
+setblock 869 200 56 minecraft:coarse_dirt strict
 setblock 870 200 56 minecraft:moss_block strict
 fill 871 200 56 872 200 56 minecraft:tuff strict
 setblock 873 200 56 minecraft:gravel strict
 setblock 874 200 56 minecraft:coarse_dirt strict
-fill 875 200 56 876 200 56 minecraft:tuff strict
-fill 877 200 56 928 200 56 minecraft:dirt strict
+fill 875 200 56 878 200 56 minecraft:tuff strict
+fill 879 200 56 928 200 56 minecraft:dirt strict

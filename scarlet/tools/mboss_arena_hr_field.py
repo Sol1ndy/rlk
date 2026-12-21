@@ -29,14 +29,18 @@ distance d" when its centre (x + 0.5, z + 0.5) is d blocks from (880, 8) horizon
   sides (60..300 via S)   low dry-stone walls at r 27-28.4 (1-2 b, moss carpet), small stone lanterns every 30 deg
                           (warm ochre froglight fireboxes), a 3-b gap at the arrival (x 879..881); the outer field
                           (moss, coarse dirt, mycelium, podzol; dry grass), bamboo groves r 30-37, six cherry trees at
-                          70 / 110 / 140 / 220 / 250 / 290 deg, r 32-35
+                          70 / 110 / 135 / 225 / 250 / 290 deg, r 31.5-35
   beyond (r 38-46)        the theme's own ground ends at FIELD_R 46 (the bowl at W.arena_r <= 41); past it the wild
                           hill ring of tools/field_terrain.py (the same terrain as the valley outside the box: noise hills
                           to y <= 238, spruce / dark oak / pine / cherry, tuff and stone banks), the moon's +-30 deg
                           sector kept low and treeless, and the approach corridor from the valley to the arrival gap
                           (x 879..881, z 33..34) with the barrier band (y <= 207) along its edge
-  sky                     no dome: the real night sky (the flow lane is to freeze the overworld clock at a new-moon midnight,
-                          time 114000, so the block moon is the only moon); the field lit by its own lights
+  sky                     no dome: the real night sky. The map's rlk:field/sky (tools/build_field.py) holds the frozen
+                          overworld clock at a new-moon midnight while the player is here (114000: the block moon is the
+                          only moon); in the looks crimson / dark it moves the clock to the same midnight two / four moon
+                          cycles on (306000 / 498000), where the pack's timeline rlk:arena_sky blends the sky and fog to
+                          crimson / black (stars off): the P2 sky cue the old dome's crimson shell gave. The field is
+                          lit by its own lights.
   moon                    a vertical block disc r 5 facing south, centre api.MOON_POS (889, 218, -34): bearing 12,
                           elevation 22 from C, in open sky right of the pine crown; white concrete face, light-gray
                           maria, snow highlights, a pearlescent froglight rim (the kit moon_halo card 1 b before it)
@@ -44,8 +48,9 @@ distance d" when its centre (x + 0.5, z + 0.5) is d blocks from (880, 8) horizon
 Looks (PLAN §6.3-§6.5): `moon` (P1, the default the framework's ensure restores), `crimson` (P2: dry grass -> crimson
 roots, mycelium -> crimson nylium, pale moss -> nether wart block, the wild surfaces near the field (mycelium, podzol,
 grass block) -> crimson nylium and their plants -> crimson roots in a fading patch, the moon pink with red maria, cherry
-crowns -> nether wart block), `dark` (the gauntlets, from crimson: the moon and the lantern fireboxes black, the walk
-light layer 6, the foot grid 9, the decor lights 0; DARK_LIGHT false = fallback B: the moon / lanterns only).
+crowns -> nether wart block, the wild cherries of the hill ring inside the box too), `dark` (the gauntlets, from crimson:
+the moon and the lantern fireboxes black, the walk light layer 6, the foot grid 9, the decor lights 0; DARK_LIGHT false =
+fallback B: the moon / lanterns only).
 `look_lines(look)` = absolute fills of every cell any look changes (the union), in its state in `look`, merged into
 boxes of equal blocks: block-exact from any source look; 4 real slices (the moon + the wild ground north of C, the wild
 ground south of C + the fires / decor lights south of C, the rest of the own field, the walk floor + grass + its
@@ -746,7 +751,7 @@ def own(x, z):
 
 def lit_column(x, z):
     """the columns whose spawnable cells are lit (the own field, the corridor floor); the wild hills are not
-    (natural mob spawning is off in the map: tools/dev/plan/split/map.md)"""
+    (natural mob spawning is off in the map: rlk:field/init sets the spawn_* gamerules false, tools/field_check.py d)"""
     return own(x, z) or W.walkable(x, z)
 
 
@@ -923,6 +928,18 @@ def _base():
             v = g.get((x, y, z))
             if v is None or (isinstance(v, tuple) and v[0] == 'grass') or (isinstance(v, str) and _bid(v) in _FREE):
                 g[(x, y, z)] = BARRIER
+    # the wild cherries of the hill ring wear the crimson look too (their crowns -> nether wart block, as the field's
+    # six): every wild cherry whose cells all lie 2 b or more inside the box edge (one straddling the edge stays pink:
+    # the valley builds its outer half and never changes)
+    for _key, f in W.features_near(BOX['x0'], BOX['z0'], BOX['x1'], BOX['z1']):
+        if f[0] != 'cherry':
+            continue
+        fc = W.build_feature(f)
+        if not all(BOX['x0'] + 2 <= c[0] <= BOX['x1'] - 2 and BOX['z0'] + 2 <= c[2] <= BOX['z1'] - 2 for c in fc):
+            continue
+        for c, (b, _pri) in fc.items():
+            if b == W.leaves('cherry') and g.get(c) == b:
+                g[c] = ('crown',)
     # the crimson look on the wild ground near the field: tinted surfaces (crimson nylium / nether wart) and their plants
     for (x, z), top in wtops.items():
         if not _tint(x, z):

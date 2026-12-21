@@ -10,8 +10,16 @@
  b  light: every feet cell of that flood on the valley floor (y 201) has block light >= 6 (an independent flood from
     every light block / froglight of the map: full blocks stop it, leaves and water take one more)
  c  the gates: with gate n closed (its close function applied) the flood from the spawn never passes it (no feet cell
-    farther along the path than the gate), and with it open again the whole floor is reachable
+    farther along the path than the gate), and with it open again the whole floor is reachable; every close function
+    (gates 1-4, the arena gap) first fails while a creature touches its cells (no one shut inside blocks)
+ d  the world and the sky: rlk:field/init sets every natural-spawning / clock / weather gamerule false (the hills and the
+    box's wild ring are not lit: nothing may spawn there) and starts the sky loop; the generated rlk:field/sky functions,
+    run line by line, give field_terrain.sky_clock for every z and arena look; every valley clock is on the new-moon day
+    (96000..119999) and never runs backwards along the path; the arena clocks are new-moon midnights; timeline
+    rlk:arena_sky (in the tag minecraft:in_overworld) is clear at every clock but the crimson / dark plateaus
+    (python3 tools/field_check.py --sky: only d, no grid)
 """
+import json
 import math
 import sys
 from pathlib import Path
@@ -139,7 +147,160 @@ def fn_lines(rel):
     return [ln for ln in (ROOT / f'data/rlk/function/{rel}.mcfunction').read_text().splitlines() if ln and not ln.startswith('#')]
 
 
+def _ev(state, rel, look):
+    """run the generated function rel (the sky files' command forms) on the scoreboard dict state; returns True on return"""
+    for ln in fn_lines(rel):
+        t = ln.split()
+        if t[0] == 'schedule' or ln.startswith(('execute unless entity', 'execute as @a', 'execute store')):
+            continue
+        conds_ok = True
+        while t and t[0] == 'execute':
+            t = t[1:]
+            while t[0] != 'run':
+                kind = t[0]
+                if t[1] == 'score' and t[4] == 'matches':
+                    v = state.get(t[2])
+                    lo, sep, hi = t[5].partition('..')
+                    lo, hi = (int(lo) if lo else None), (int(hi) if hi else None) if sep else int(lo)
+                    m = v is not None and (lo is None or v >= lo) and (hi is None or v <= hi)
+                    t = t[6:]
+                elif t[1] == 'score':
+                    a, b = state.get(t[2]), state.get(t[5])
+                    m = a is not None and b is not None and {'=': a == b, '<': a < b, '>': a > b, '<=': a <= b,
+                                                             '>=': a >= b}[t[4]]
+                    t = t[7:]
+                elif t[1] == 'data':
+                    m = t[4] == '{look_hr_field:"' + look + '"}'
+                    t = t[5:]
+                else:
+                    raise ValueError(ln)
+                conds_ok = conds_ok and (m if kind == 'if' else not m)
+            t = t[1:]
+            if t[0] == 'return' and t[1] == 'run':
+                if conds_ok:
+                    _cmd(state, t[2:], look)
+                    return True
+                t = []
+                break
+            if t[0] == 'return':
+                if conds_ok:
+                    return True
+                t = []
+                break
+        if t and conds_ok:
+            if _cmd(state, t, look):
+                return True
+    return False
+
+
+def _cmd(state, t, look):
+    if t[0] == 'function':
+        if len(t) == 2:
+            _ev(state, t[1].split(':')[1], look)
+    elif t[:2] == ['scoreboard', 'players']:
+        op, a = t[2], t[3]
+        if op == 'set':
+            state[a] = int(t[5])
+        elif op == 'add':
+            state[a] = state.get(a, 0) + int(t[5])
+        elif op == 'reset':
+            state.pop(a, None)
+        elif op == 'operation':
+            o, b = t[5], state[t[6]]
+            v = state.get(a)
+            state[a] = {'=': lambda: b, '-=': lambda: v - b, '+=': lambda: v + b, '*=': lambda: v * b,
+                        '/=': lambda: v // b}[o]()
+        else:
+            raise ValueError(t)
+    elif t[0] == 'return':
+        return True
+    else:
+        raise ValueError(t)
+    return False
+
+
+def _key_at(keys, tick, period):
+    """the value of a timeline track at a tick (linear between keyframes, wrapping over the period)"""
+    ks = [(k['ticks'], k['value']) for k in keys]
+    tick %= period
+    for (t0, v0), (t1, v1) in zip(ks + [(ks[0][0] + period, ks[0][1])], ks[1:] + [(ks[0][0] + period, ks[0][1])]):
+        if t0 <= tick <= t1:
+            u = (tick - t0) / max(1, t1 - t0)
+            if isinstance(v0, str):
+                a = [int(v0[i:i + 2], 16) for i in (1, 3, 5, 7)]
+                b = [int(v1[i:i + 2], 16) for i in (1, 3, 5, 7)]
+                return '#' + ''.join(f'{round(x + (y - x) * u):02x}' for x, y in zip(a, b))
+            return v0 + (v1 - v0) * u
+    raise ValueError(tick)
+
+
+def check_sky():
+    init = fn_lines('field/init')
+    miss = [g for g in BF.GAMERULES if f'gamerule {g} false' not in init]
+    check(f'd rlk:field/init sets {len(BF.GAMERULES)} gamerules false (no natural spawning, the clock / weather frozen) and '
+          f'starts the sky loop', not miss and 'schedule function rlk:field/sky/tick 1t replace' in init, miss)
+    bad = []
+    for look in ('moon', 'crimson', 'dark'):
+        for z in range(-80, 760):
+            st = {'#fz': z, '#fieldSky': 1}
+            _ev(st, 'field/sky/tick', look)
+            if st.get('#fieldSkyT') != T.sky_clock(z, look):
+                bad.append((look, z, st.get('#fieldSkyT'), T.sky_clock(z, look)))
+    check('d the generated sky functions give field_terrain.sky_clock (z -80..759, 3 looks)', not bad, bad[:4])
+    clocks = [T.sky_clock(math.floor(p[1])) for p in T.PATH]
+    back = [i for i in range(1, len(clocks)) if clocks[i] < clocks[i - 1]]
+    off = [c for c in clocks if not 96000 <= c < 120000]
+    check(f'd the valley clocks lie on the new-moon day and never run backwards along the path '
+          f'({min(clocks)}..{max(clocks)})', not back and not off, (back[:3], off[:3]))
+    arena = {lk: T.sky_clock(0, lk) for lk in ('moon', 'crimson', 'dark')}
+    check(f'd the arena clocks are new-moon midnights {arena}',
+          all(c % 24000 == 18000 and c % 192000 == 114000 for c in arena.values()))
+    tl = json.loads((ROOT / 'data/rlk/timeline/arena_sky.json').read_text())
+    tag = json.loads((ROOT / 'data/minecraft/tags/timeline/in_overworld.json').read_text())
+    per = tl['period_ticks']
+    tr = tl['tracks']
+    probs = []
+    for c in sorted(set(clocks) | {arena['moon']}):
+        for k in ('minecraft:visual/sky_color', 'minecraft:visual/fog_color'):
+            if not _key_at(tr[k]['keyframes'], c, per).startswith('#00'):
+                probs.append((c, k))
+        if _key_at(tr['minecraft:visual/star_brightness']['keyframes'], c, per) != 1.0:
+            probs.append((c, 'stars'))
+    for lk, want in (('crimson', BF.SKY_CRIMSON), ('dark', BF.SKY_DARK)):
+        got = tuple(_key_at(tr[k]['keyframes'], arena[lk], per) for k in ('minecraft:visual/sky_color', 'minecraft:visual/fog_color'))
+        if got != want:
+            probs.append((lk, got))
+    if _key_at(tr['minecraft:visual/star_brightness']['keyframes'], arena['dark'], per) != 0.0:
+        probs.append(('dark', 'stars'))
+    check('d timeline rlk:arena_sky: clear at the valley / moon clocks, crimson / black at the look clocks, in the tag',
+          not probs and tag['values'] == ['rlk:arena_sky'] and tl['clock'] == 'minecraft:overworld', probs[:4])
+
+
+def check_guards():
+    probs = []
+    for n in list(sorted(T.GATE_STYLE)) + ['arena']:
+        ls = fn_lines(f'field/gate/{n}/close')
+        first = next(i for i, ln in enumerate(ls) if ln.startswith(('setblock', 'fill')))
+        guards = [ln for ln in ls[:first] if ln.startswith('execute if entity @e[') and ln.endswith('run return fail')]
+        cells = set(BF.arena_gap_cells()) if n == 'arena' else set(T.gate_cells(n))
+        cov = set()
+        for ln in guards:
+            sel = dict(kv.split('=') for kv in ln.split('@e[')[1].split(']')[0].split(',') if not kv.startswith('type='))
+            x, z, dx, dz = int(sel['x']), int(sel['z']), int(sel['dx']), int(sel['dz'])
+            cov |= {(a, b) for a in range(x, x + dx + 1) for b in range(z, z + dz + 1)}
+        if not guards or not cells <= cov or ls[-1] != 'return 1':
+            probs.append((n, len(guards), len(cells - cov)))
+    check('c every close function fails first while a creature touches its cells (gates 1-4, the arena gap)', not probs, probs)
+
+
 def main():
+    if '--sky' in sys.argv:
+        check_sky()
+        check_guards()
+        print('field_check:', 'all passed' if not FAILS else f'{len(FAILS)} FAILED: {FAILS}')
+        return 1 if FAILS else 0
+    check_sky()
+    check_guards()
     g = P.load('moon')
     apply(g, fn_lines('field/gate/arena/open'))
     coll, opq, damp, emit = classes(g)

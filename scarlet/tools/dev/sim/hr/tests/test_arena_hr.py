@@ -404,6 +404,11 @@ if want(6):
         sp = [c for c in spawnable(lay) if not (c[1] == 201 and d_of(c[0], c[2]) <= A['walk']) and T.lit_column(c[0], c[2])]
         dark = [c for c in sp if lv.get(c, 0) < 1]
         check(f'6b {lk}: every other spawnable cell has block light >= 1 ({len(sp)} cells)', not dark, dark[:4])
+    # 6f the wild hill ring of the box is not lit (as the valley's hills): no natural spawning in the map world at all
+    init = (DP / 'data/rlk/function/field/init.mcfunction').read_text(encoding='utf-8').splitlines()
+    rules = ('spawn_mobs', 'spawn_monsters', 'spawn_patrols', 'spawn_phantoms')
+    miss = [r for r in rules if f'gamerule {r} false' not in init]
+    check(f'6f the unlit wild ring: rlk:field/init turns natural spawning off ({", ".join(rules)} false)', not miss, miss)
     # 6c the player stays in: a movement flood from `start` (feet cells: two passable cells over a collision block;
     # step up 1 with head room, walk level, drop any depth); walls / slabs / leaves count as full blocks (more reach)
     def coll(b):
@@ -447,7 +452,14 @@ if want(6):
     seen, out = reach(lay)
     bad = sorted(c for c in seen if not (c[1] == 201 and (d_of(c[0], c[2]) <= A['walk'] or (c[0], c[2]) in gap
                                                           or T.W.walkable(c[0], c[2]))))
-    outb = [c for c in out if not T.W.walkable(c[0], c[2])]
+    def blocked_out(c):
+        # a step out of the box onto a valley column that is not floor: its hill ground or the valley's barrier band
+        # (y <= W.BAND_Y over a column beside the floor) fills both the feet and the head cell (the whole-map flood of
+        # tools/field_check.py a follows the player on past the box)
+        t = T.W.top_y(c[0], c[2])
+        band = any(T.W.walkable(c[0] + dx, c[2] + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1))
+        return all(y <= t or (band and y <= T.W.BAND_Y) for y in (c[1], c[1] + 1))
+    outb = [c for c in out if not T.W.walkable(c[0], c[2]) and not blocked_out(c)]
     check(f'6d gap open: the player reaches only the walk disc, the gap and the corridor floor ({len(seen)} feet cells, '
           f'{len(out)} steps out of the box)', not bad and not outb and out, (bad[:4], outb[:2]))
     print(f'   hidden lights (level {T.HIDDEN_LV}, all looks): {len(T.hidden_lights())}')

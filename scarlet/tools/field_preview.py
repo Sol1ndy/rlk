@@ -3,7 +3,14 @@
 oblique / eye-level views ray-marched over the block grid the generators produce (the valley's structure templates in
 data/rlk/structure/field + the arena theme's layout in a look). numpy + Pillow (dev tool, not part of the pack).
 
-    python3 tools/field_preview.py <out dir> [--look moon|crimson|dark] [--only top,z0,...]
+    python3 tools/field_preview.py <out dir> [--look moon|crimson|dark] [--only top,z0,...] [--night | --tod <time of day>]
+
+Each eye-level view is drawn at the hour the player sees there (rlk:field/sky: field_terrain.sky_clock of the place it shows:
+a bright day at the spawn, sunset in Z4, dusk on the approach, the new-moon midnight in the arena, the look's crimson / black
+sky); the overview views (aerial, seam_high) in daylight. --night / --tod force one hour on every view. Light: the sky light
+(15 x the vanilla day timeline's sky_light_factor, tinted by its sky_light_color) and, where the sky light is low, the block
+light of the map's light blocks / froglights (the flood of tools/field_check.py), warm; a rough stand-in for the game's
+lighting (no sky occlusion, no smooth lighting).
 """
 import math
 import sys
@@ -177,7 +184,45 @@ def topdown(g, path, scale=2, labels=True):
     return im
 
 
-def ray(g, eye, yaw, pitch, W=1280, H=720, fov=70.0, maxd=420.0, night=False):
+# (time of day, sky top, sky at the horizon, fog) of the preview sky; between keys linear
+SKY_KEYS = ((0, (110, 150, 220), (180, 205, 240), (185, 205, 235)),
+            (10000, (104, 142, 212), (196, 204, 222), (200, 205, 225)),
+            (11800, (78, 98, 168), (238, 160, 98), (214, 150, 118)),
+            (12800, (34, 40, 86), (150, 82, 74), (82, 56, 66)),
+            (13700, (8, 10, 22), (22, 26, 46), (20, 24, 40)),
+            (24000, (8, 10, 22), (22, 26, 46), (20, 24, 40)))
+LOOK_SKY = {'crimson': ((92, 13, 26), (70, 10, 20), (60, 8, 18)), 'dark': ((0, 0, 0), (2, 2, 3), (3, 3, 5))}   # build_field SKY_*
+
+
+def _keys(keys, t):
+    for (t0, *a), (t1, *b) in zip(keys, keys[1:]):
+        if t0 <= t <= t1:
+            u = (t - t0) / max(1, t1 - t0)
+            return [np.array(x, float) * (1 - u) + np.array(y, float) * u for x, y in zip(a, b)]
+    return [np.array(x, float) for x in keys[-1][1:]]
+
+
+def sky_light(tod):
+    """(sky light factor, sky light colour) of the vanilla day timeline (minecraft:day sky_light_factor / _color)"""
+    f = float(_keys(((0, (1.0,), (1.0, 1.0, 1.0)), (11270, (1.0,), (1.0, 1.0, 1.0)), (13140, (0.24,), (0.48, 0.48, 1.0)),
+                     (22860, (0.24,), (0.48, 0.48, 1.0)), (24000, (1.0,), (1.0, 1.0, 1.0))), tod % 24000)[0][0])
+    col = _keys(((0, (1.0, 1.0, 1.0)), (11270, (1.0, 1.0, 1.0)), (13140, (0.48, 0.48, 1.0)), (22860, (0.48, 0.48, 1.0)),
+                 (24000, (1.0, 1.0, 1.0))), tod % 24000)[0]
+    return f, col
+
+
+def _br(level):
+    return 0.1 + 0.9 * (np.clip(level, 0, 15) / 15.0) ** 1.3
+
+
+def light_grid(g):
+    """block light of the grid (the flood of tools/field_check.py)"""
+    import field_check as FC
+    _c, opq, damp, emit = FC.classes(g)
+    return FC.flood_light(g, opq, damp, emit)
+
+
+def ray(g, eye, yaw, pitch, W=1280, H=720, fov=70.0, maxd=420.0, tod=6000, look='moon', lv=None):
     a = g.a
     lut = g.lut()
     solid = lut[:, 3] > 0
@@ -204,6 +249,7 @@ def ray(g, eye, yaw, pitch, W=1280, H=720, fov=70.0, maxd=420.0, night=False):
     hit = np.zeros(n, bool)
     tdist = np.full(n, np.inf)
     norm = np.zeros(n, np.int8)
+    lit = np.zeros(n, float)
     idx = np.arange(n)
     shape = np.array(a.shape)
     for _ in range(int(maxd * 2.4)):
@@ -236,6 +282,12 @@ def ray(g, eye, yaw, pitch, W=1280, H=720, fov=70.0, maxd=420.0, night=False):
             tdist[hi] = t_ax[s]
             norm[hi] = (ax[s] + 1) * np.where(step[hi, ax[s]] > 0, -1, 1)
             out[hi] = lut[blk[s], :3]
+            if lv is not None:
+                # the block light of the cell the ray came from (the lit face)
+                pc = c[s].copy()
+                pc[np.arange(pc.shape[0]), ax[s]] -= step[hi, ax[s]]
+                okc = np.all((pc >= 0) & (pc < shape), axis=1)
+                lit[hi[okc]] = lv[pc[okc, 0], pc[okc, 1], pc[okc, 2]]
         keep = (~s) & (t_ax < maxd)
         gone = ~inside & (((c < 0) & (step[idx] < 0)) | ((c >= shape) & (step[idx] > 0))).any(axis=1)
         idx = idx[keep & ~gone]
@@ -248,13 +300,14 @@ def ray(g, eye, yaw, pitch, W=1280, H=720, fov=70.0, maxd=420.0, night=False):
     hp = (p0 + d * np.where(np.isfinite(tdist), tdist, 0)[:, None]).astype(np.int64)
     tex = 0.92 + 0.08 * ((hp[:, 0] * 73856093 ^ hp[:, 1] * 19349663 ^ hp[:, 2] * 83492791) % 100) / 100.0
     out *= (shade * tex)[:, None]
-    if night:
-        sky_top, sky_bot, fogc = np.array((8, 10, 22.)), np.array((22, 26, 46.)), np.array((20, 24, 40.))
-        fade = (60.0, 260.0)
-        out = out * np.array((0.42, 0.46, 0.62))
-    else:
-        sky_top, sky_bot, fogc = np.array((110, 150, 220.)), np.array((180, 205, 240.)), np.array((185, 205, 235.))
-        fade = (140.0, 400.0)
+    sky_top, sky_bot, fogc = _keys(SKY_KEYS, tod % 24000)
+    if look in LOOK_SKY and tod % 24000 >= 13700:
+        sky_top, sky_bot, fogc = (np.array(v, float) for v in LOOK_SKY[look])
+    f, scol = sky_light(tod)
+    night = (1.0 - f) / 0.76
+    fade = (140.0 - 80.0 * night, 400.0 - 140.0 * night)
+    light = _br(15.0 * f)[None] * scol[None, :] + _br(lit)[:, None] * np.array((1.0, 0.86, 0.68)) * (lit > 0)[:, None]
+    out = out * np.clip(light, 0.0, 1.15)
     fa = np.clip((tdist - fade[0]) / (fade[1] - fade[0]), 0, 1)[:, None]
     img = np.where(hit[:, None], out * (1 - fa) + fogc * fa, 0)
     img = img.reshape(H, W, 3)
@@ -281,6 +334,18 @@ VIEWS = {
 }
 
 
+# the place each eye-level view shows (its clock: field_terrain.sky_clock of this z); None = the overview, daylight
+VIEW_Z = {'z0': 606, 'z1': 514, 'z2': 404, 'z3': 304, 'z4': 192, 'z5': 112, 'seam': 65, 'arena_in': 31, 'arena_south': -14,
+          'aerial': None, 'seam_high': None}
+
+
+def view_tod(name, look):
+    z = VIEW_Z.get(name)
+    if z is None:
+        return 6000
+    return T.sky_clock(z, look) % 24000
+
+
 def main():
     outd = Path(sys.argv[1])
     outd.mkdir(parents=True, exist_ok=True)
@@ -297,12 +362,17 @@ def main():
         if w > 1600 or h > 1600:
             k = min(1600 / w, 1600 / h)
             im.resize((int(w * k), int(h * k)), Image.LANCZOS).save(outd / 'top.png')
+    force = 18000 if '--night' in sys.argv else int(sys.argv[sys.argv.index('--tod') + 1]) if '--tod' in sys.argv else None
+    lv = None
     for name, (eye, yaw, pitch) in VIEWS.items():
         if only and name not in only:
             continue
-        night = '--night' in sys.argv
-        ray(g, eye, yaw, pitch, night=night).save(outd / f'{name}{"_night" if night else ""}.png')
-        print('view', name)
+        tod = force if force is not None else view_tod(name, look)
+        if lv is None and sky_light(tod)[0] < 0.9:
+            lv = light_grid(g)
+        suffix = '' if force is None else '_night' if force == 18000 else f'_t{force}'
+        ray(g, eye, yaw, pitch, tod=tod, look=look, lv=lv).save(outd / f'{name}{suffix}{"" if look == "moon" else "_" + look}.png')
+        print('view', name, 'time of day', tod)
 
 
 if __name__ == '__main__':

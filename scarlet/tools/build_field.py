@@ -5,8 +5,10 @@
 
 Reads tools/field_terrain.py (the shared terrain the arena theme tools/mboss_arena_hr_field.py also builds from) and writes:
   data/rlk/structure/field/*.nbt       one structure template per piece (a chunk column, cut to the part outside the arena box)
-  data/rlk/function/field/**           init, the sliced build (build/start ... build/done), gates, data
+  data/rlk/function/field/**           init, the sliced build (build/start ... build/done), gates, data, the sky
   data/minecraft/dimension/overworld.json   the flat world (grass_block top at y 200, plains, no features / structures / lakes)
+  data/rlk/timeline/arena_sky.json + data/minecraft/tags/timeline/in_overworld.json   the arena's crimson / black sky
+                                       (a timeline over the vanilla day: it acts only at the clocks ARENA_CLOCK crimson / dark)
   data/rlk/function/flow/on_field_built.mcfunction   an empty hook stub, only when missing (the flow lane owns it)
 The generator owns data/rlk/function/field/** and data/rlk/structure/field/** (stale files there are removed). Byte-stable:
 two runs give the same tree.
@@ -14,8 +16,14 @@ two runs give the same tree.
 Runtime (scoreboard objective `field`, storage rlk:field):
   rlk:field/build/start   (re)build everything: the valley pieces one step per tick, then the arena (mboss/arena/hr_field
                           rebuild job), then #fieldBuilt field 1 and the hook rlk:flow/on_field_built
-  #fieldStep field = pieces steps done (0..#fieldSteps), #fieldPhase field: 0 idle, 1 valley, 2 arena, 3 done
-  rlk:field/gate/<1..4>/close | open, rlk:field/gate/arena/close | open (the barrier ring cells in the arrival gap)
+  #fieldStep field = pieces steps done (0..#fieldSteps), #fieldPhase field: 0 idle, 1 valley, 2 arena, 3 done,
+                          4 failed (the arena job ended without its stamp ARENA_TRIES times)
+  rlk:field/gate/<1..4>/close | open, rlk:field/gate/arena/close | open (the barrier ring cells in the arrival gap);
+                          a close does nothing and fails while a creature (not a display / marker / item) is in its cells
+  rlk:field/init          the objective, the world's gamerules (the clock frozen, no natural spawning, no weather), the
+                          sky loop; idempotent (load)
+  rlk:field/sky/tick      (a 1-t schedule loop from init) the frozen clock follows the player: field_terrain.sky_clock
+                          (#fieldSky field 1 = on, the default; 0 = off, the flow lane sets the time itself)
   rlk:field/data          storage rlk:field map: spawn, zones, gates, arena entry line / respawn, floor bounds
 """
 import json
@@ -38,6 +46,11 @@ STEP_BUDGET = 5000               # blocks placed per build tick (pieces are grou
 WINDOW = 3                       # steps whose chunks are forceloaded ahead of the running step
 AIR_TOP_PAD = 2                  # the air fill reaches this far over a piece's highest block (re-runs clear old leftovers)
 ARENA_STAMP = 'hr_field@1:moon'
+ARENA_TRIES = 3                  # the arena job is started again when it ends without its stamp, up to this many times
+GAMERULES = ('advance_time', 'advance_weather', 'spawn_mobs', 'spawn_monsters', 'spawn_patrols', 'spawn_phantoms',
+             'spawn_wandering_traders', 'spawn_wardens')     # all false in the map world (26.3 names)
+OCCUPANT = ('type=!minecraft:marker,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,'
+            'type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:item,type=!minecraft:experience_orb')
 
 # the arena seam: the arrival gap (registry walls) and the respawn / entry
 GAP_X = (879, 881)
@@ -258,6 +271,31 @@ def floor_bounds():
     return min(xs), min(zs), max(xs), max(zs), len(xs)
 
 
+def gate_runs(n):
+    """[(z, x0, x1)]: gate n's cells as rows of consecutive x"""
+    rows = {}
+    for x, z in sorted(T.gate_cells(n)):
+        rows.setdefault(z, []).append(x)
+    out = []
+    for z in sorted(rows):
+        xs = sorted(rows[z])
+        a = xs[0]
+        for i in range(1, len(xs) + 1):
+            if i == len(xs) or xs[i] != xs[i - 1] + 1:
+                out.append((z, a, xs[i - 1]))
+                if i < len(xs):
+                    a = xs[i]
+    return out
+
+
+def gate_back(n):
+    """the floor point 4 b before gate n along the path (its clearing side): where a caller moves an occupant"""
+    x, z, _w, _d = T.path_at(T.gate_s(n) - 4.0)
+    x, z = math.floor(x), math.floor(z)
+    assert T.walkable(x, z) and (x, z) not in T.gate_columns(), (n, x, z)
+    return (x + 0.5, 201.0, z + 0.5)
+
+
 def arena_gap_cells():
     """the barrier-ring cells (25 < d <= 27 from C) in the arrival gap columns x 879..881, south of C"""
     out = []
@@ -267,6 +305,87 @@ def arena_gap_cells():
             if 25.0 < d <= 27.0:
                 out.append((x, z))
     return out
+
+
+SKY_CRIMSON = ('#ff5c0d1a', '#ff3c0812')        # (sky, fog) ARGB alpha-blended over the vanilla night in the look crimson
+SKY_DARK = ('#ff000000', '#ff030305')           # ... in the look dark (and the stars off)
+SKY_PERIOD = 4 * 192000                         # 4 moon cycles: the clocks 114000 / 306000 / 498000 are apart in it
+SKY_EDGE = 200                                  # the timeline's ramps (never seen: the clock jumps straight onto a plateau)
+
+
+def arena_sky_timeline():
+    """timeline rlk:arena_sky (tag minecraft:in_overworld appends it after the vanilla day, so it acts last): at the
+    clocks ARENA_CLOCK crimson / dark (both a new-moon midnight, like moon's 114000) the sky and the fog blend fully to
+    crimson / black and the stars go out (dark); at every other clock (the valley's day, the arena's moon) it is clear
+    (alpha 0, stars x 1)"""
+    cc, cd = T.ARENA_CLOCK['crimson'], T.ARENA_CLOCK['dark']
+    assert 0 < cc - SKY_EDGE and cd + 4 * SKY_EDGE < SKY_PERIOD and cc + 4 * SKY_EDGE < cd - SKY_EDGE
+    for c in T.ARENA_CLOCK.values():
+        assert c % 24000 == 18000 and c % 192000 == 114000, c       # day: midnight; moon: new moon
+
+    def plateau(c, on, off):
+        return [(c - SKY_EDGE, off), (c, on), (c + 4 * SKY_EDGE, on), (c + 5 * SKY_EDGE, off)]
+
+    def track(on_c, on_d, off, modifier):
+        keys = [(0, off)] + plateau(cc, on_c, off) + plateau(cd, on_d, off)
+        return {'modifier': modifier, 'keyframes': [{'ticks': t, 'value': v} for t, v in keys]}
+    clear = '#00000000'
+    return {'clock': 'minecraft:overworld', 'period_ticks': SKY_PERIOD,
+            'tracks': {'minecraft:visual/sky_color': track(SKY_CRIMSON[0], SKY_DARK[0], clear, 'alpha_blend'),
+                       'minecraft:visual/fog_color': track(SKY_CRIMSON[1], SKY_DARK[1], clear, 'alpha_blend'),
+                       'minecraft:visual/star_brightness': track(1.0, 0.0, 1.0, 'multiply')}}
+
+
+def sky_functions(out):
+    """rlk:field/sky/*: a 1-t loop (started by init) that holds the frozen clock at field_terrain.sky_clock(z of the
+    player, the arena look): the same integer maths (tools/field_check.py d runs these lines against sky_clock)"""
+    K = T.SKY_KNOTS
+    out.fn('field/sky/tick', [
+        '# GENERATED by tools/build_field.py. The frozen overworld clock follows the player along the valley (a bright day at the',
+        '# spawn, sunset in Z4, dusk on the approach, the new-moon midnight in the arena; its look crimson / dark moves the',
+        '# clock to timeline rlk:arena_sky\'s crimson / black sky). #fieldSky field 0 = off (the caller owns the time).',
+        'schedule function rlk:field/sky/tick 1t replace',
+        'execute unless score #fieldSky field matches 1 run return 0',
+        'execute unless entity @a run return 0',
+        'execute as @a[limit=1,sort=arbitrary] store result score #fz field run data get entity @s Pos[2]',
+        f'execute if score #fz field matches ..{T.SKY_ARENA_Z} run function rlk:field/sky/arena',
+        f'execute if score #fz field matches {T.SKY_ARENA_Z + 1}.. run function rlk:field/sky/valley',
+        '# every 5 s the clock is set again even when unchanged (something else may have moved it)',
+        'scoreboard players add #fieldSkyN field 1',
+        'execute if score #fieldSkyN field matches 100.. run scoreboard players reset #fieldSkyNow field',
+        'execute if score #fieldSkyN field matches 100.. run scoreboard players set #fieldSkyN field 0',
+        'execute unless score #fieldSkyT field = #fieldSkyNow field run function rlk:field/sky/apply'])
+    out.fn('field/sky/arena', [
+        '# GENERATED by tools/build_field.py. The arena (z <= the S-bend): its new-moon midnight; the look picks the clock.',
+        f'scoreboard players set #fieldSkyT field {T.ARENA_CLOCK["moon"]}',
+        f'execute if data storage rlk:mboss {{look_hr_field:"crimson"}} run scoreboard players set #fieldSkyT field {T.ARENA_CLOCK["crimson"]}',
+        f'execute if data storage rlk:mboss {{look_hr_field:"dark"}} run scoreboard players set #fieldSkyT field {T.ARENA_CLOCK["dark"]}'])
+    lines = ['# GENERATED by tools/build_field.py. The valley: plateaus over the clearings, linear ramps between (z falls northward).',
+             f'execute if score #fz field matches {K[0][0]}.. run return run scoreboard players set #fieldSkyT field {T.DAY_BASE + K[0][1]}']
+    for i, ((za, ta), (zb, tb)) in enumerate(zip(K, K[1:])):
+        if ta == tb:
+            lines.append(f'execute if score #fz field matches {zb}..{za - 1} run return run scoreboard players set #fieldSkyT field {T.DAY_BASE + ta}')
+            continue
+        lines.append(f'execute if score #fz field matches {zb}..{za - 1} run return run function rlk:field/sky/r/{i}')
+        out.fn(f'field/sky/r/{i}', [
+            f'# GENERATED by tools/build_field.py. Ramp z {za} -> {zb}: time of day {ta} -> {tb} (steps of {T.SKY_Q}).',
+            f'scoreboard players set #fieldSkyT field {za}',
+            'scoreboard players operation #fieldSkyT field -= #fz field',
+            f'scoreboard players set #fieldSkyK field {tb - ta}',
+            'scoreboard players operation #fieldSkyT field *= #fieldSkyK field',
+            f'scoreboard players set #fieldSkyK field {(za - zb) * T.SKY_Q}',
+            'scoreboard players operation #fieldSkyT field /= #fieldSkyK field',
+            f'scoreboard players set #fieldSkyK field {T.SKY_Q}',
+            'scoreboard players operation #fieldSkyT field *= #fieldSkyK field',
+            f'scoreboard players add #fieldSkyT field {T.DAY_BASE + ta}'])
+    out.fn('field/sky/valley', lines)
+    out.fn('field/sky/apply', [
+        '# GENERATED by tools/build_field.py. Set the frozen clock to #fieldSkyT field.',
+        'scoreboard players operation #fieldSkyNow field = #fieldSkyT field',
+        'execute store result storage rlk:field sky.t int 1 run scoreboard players get #fieldSkyT field',
+        'function rlk:field/sky/set with storage rlk:field sky'])
+    out.fn('field/sky/set', ['# GENERATED by tools/build_field.py. (macro t) The overworld clock (frozen by init).',
+                             '$execute in minecraft:overworld run time set $(t)'])
 
 
 def main():
@@ -328,13 +447,20 @@ def main():
         first |= set(chunk_of[j])
     # runtime functions
     out.fn('field/init', [
-        '# GENERATED by tools/build_field.py. The map objective (idempotent; the flow lane calls it from load).',
+        '# GENERATED by tools/build_field.py. The map objective, the world rules and the sky loop (idempotent; the flow lane',
+        '# calls it from load; build/start calls it too). The clock stays frozen (rlk:field/sky sets it), no natural spawning',
+        '# anywhere (the hills are not lit), no weather.',
         'scoreboard objectives add field dummy',
         'execute unless score #fieldBuilt field matches 0.. run scoreboard players set #fieldBuilt field 0',
         'execute unless score #fieldPhase field matches 0.. run scoreboard players set #fieldPhase field 0',
         f'scoreboard players set #fieldSteps field {nst}',
-        'execute if score #fieldPhase field matches 1..2 run schedule function rlk:field/build/tick 1t replace',
-        'function rlk:field/data'])
+        'execute if score #fieldPhase field matches 1..2 run schedule function rlk:field/build/tick 1t replace']
+        + [f'gamerule {g} false' for g in GAMERULES]
+        + ['weather clear',
+           'execute unless score #fieldSky field matches 0.. run scoreboard players set #fieldSky field 1',
+           'scoreboard players reset #fieldSkyNow field',
+           'schedule function rlk:field/sky/tick 1t replace',
+           'function rlk:field/data'])
     out.fn('field/build/start', [
         '# GENERATED by tools/build_field.py. (Re)build the whole map: the valley (steps of structure pieces, one step per tick,',
         f'# {nst} steps), then the arena hr_field (its mboss rebuild job), then #fieldBuilt field 1 + rlk:flow/on_field_built.',
@@ -344,7 +470,8 @@ def main():
         'scoreboard players set #fieldPhase field 1',
         'scoreboard players set #fieldStep field 0',
         'scoreboard players set #fieldWait field 0',
-        'scoreboard players set #fieldArena field 0']
+        'scoreboard players set #fieldArena field 0',
+        'scoreboard players set #fieldRetry field 0']
         + [f'execute in minecraft:overworld run forceload add {cx * 16} {cz * 16}' for cx, cz in sorted(first)]
         + ['schedule function rlk:field/build/tick 1t replace'])
     out.fn('field/build/tick', [
@@ -374,11 +501,20 @@ def main():
         '# forceloaded); then wait until its stamp says the default look is built.',
         f'execute if score #fieldArena field matches 1.. if data storage rlk:mboss {{built_hr_field:"{ARENA_STAMP}"}} '
         'unless score #mbArBuild mb matches 1.. run return run function rlk:field/build/done',
+        '# the job ended without the stamp (mboss/arena/abort after its 200-t chunk wait, or the sentinel failed twice): again',
+        'execute if score #fieldArena field matches 1.. unless score #mbArBuild mb matches 1.. run function rlk:field/build/retry',
+        'execute if score #fieldPhase field matches 4 run return 0',
         'execute if score #fieldArena field matches 0 if score #mbArBuild mb matches 1.. run return run schedule function rlk:field/build/tick 1t replace',
         'execute if score #fieldArena field matches 0 run function rlk:mboss/ar/hr_field/fl_on',
         'execute if score #fieldArena field matches 0 in minecraft:overworld run function rlk:mboss/arena/hr_field/rebuild',
         'execute if score #fieldArena field matches 0 run scoreboard players set #fieldArena field 1',
         'schedule function rlk:field/build/tick 1t replace'])
+    out.fn('field/build/retry', [
+        f'# GENERATED by tools/build_field.py. The arena job ended without its stamp: start it again (at most {ARENA_TRIES} times;',
+        '# then #fieldPhase field 4 = failed: no hook, the build stops; rlk:field/build/start tries the whole map again).',
+        'scoreboard players add #fieldRetry field 1',
+        f'execute if score #fieldRetry field matches {ARENA_TRIES + 1}.. run return run scoreboard players set #fieldPhase field 4',
+        'scoreboard players set #fieldArena field 0'])
     out.fn('field/build/done', [
         '# GENERATED by tools/build_field.py. The map is built: #fieldBuilt field 1, the hook for the flow lane.',
         'scoreboard players set #fieldPhase field 3',
@@ -396,30 +532,36 @@ def main():
         gb = T.gate_blocks(n)
         box = T.gate_box(n)
         gates[n] = box
-        close = [f'# GENERATED by tools/build_field.py: close gate {n} ({T.GATE_STYLE[n]}; box {box}). In minecraft:overworld.']
+        runs = gate_runs(n)
+        close = [f'# GENERATED by tools/build_field.py: close gate {n} ({T.GATE_STYLE[n]}; box {box}). In minecraft:overworld.',
+                 '# Nothing happens (return fail) while a creature stands in its cells: no one is shut inside blocks; the',
+                 '# caller waits a tick or moves it to the gate\'s back point (map.gates[].back, the clearing side). Returns 1.']
+        for z, xa, xb in runs:
+            close.append(f'execute if entity @e[x={xa},y={T.GATE_Y[0]},z={z},dx={xb - xa},dy={T.GATE_Y[1] - T.GATE_Y[0]},dz=0,'
+                         f'{OCCUPANT}] run return fail')
         for (x, y, z), b in sorted(gb.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
             close.append(f'setblock {x} {y} {z} {b} strict')
+        close.append('return 1')
         out.fn(f'field/gate/{n}/close', close)
         opn = [f'# GENERATED by tools/build_field.py: open gate {n} (its cells back to air; the base map has nothing there).']
-        cols = sorted(T.gate_cells(n))
-        rows = {}
-        for x, z in cols:
-            rows.setdefault(z, []).append(x)
-        for z in sorted(rows):
-            xs = sorted(rows[z])
-            a = xs[0]
-            for i in range(1, len(xs) + 1):
-                if i == len(xs) or xs[i] != xs[i - 1] + 1:
-                    opn.append(f'fill {a} {T.GATE_Y[0]} {z} {xs[i - 1]} {T.GATE_Y[1]} {z} minecraft:air strict')
-                    if i < len(xs):
-                        a = xs[i]
+        for z, xa, xb in runs:
+            opn.append(f'fill {xa} {T.GATE_Y[0]} {z} {xb} {T.GATE_Y[1]} {z} minecraft:air strict')
         out.fn(f'field/gate/{n}/open', opn)
     gap = arena_gap_cells()
+    gx0, gz0 = min(c[0] for c in gap), min(c[1] for c in gap)
+    gx1, gz1 = max(c[0] for c in gap), max(c[1] for c in gap)
     out.fn('field/gate/arena/close', ['# GENERATED by tools/build_field.py: close the arrival gap of the arena ring again (barrier, y 201..215,',
-                                      '# exactly the arena layout\'s cells: the arena build and its looks never differ there).']
-           + [f'fill {x} 201 {z} {x} 215 {z} minecraft:barrier strict' for x, z in gap])
+                                      '# exactly the arena layout\'s cells: the arena build and its looks never differ there). Nothing happens',
+                                      '# (return fail) while a creature touches the gap cells (a player inside at z <= 32.6 does not). Returns 1.',
+                                      f'execute if entity @e[x={gx0},y=201,z={gz0},dx={gx1 - gx0},dy=14,dz={gz1 - gz0},{OCCUPANT}] run return fail']
+           + [f'fill {x} 201 {z} {x} 215 {z} minecraft:barrier strict' for x, z in gap] + ['return 1'])
     out.fn('field/gate/arena/open', ['# GENERATED by tools/build_field.py: open the arrival gap in the arena\'s barrier ring (walk in from the valley).']
            + [f'fill {x} 201 {z} {x} 215 {z} minecraft:air strict' for x, z in gap])
+    # the sky: the frozen clock follows the player (field_terrain.sky_clock), the arena's looks pick its midnight
+    sky_functions(out)
+    out.raw(ROOT / 'data/rlk/timeline/arena_sky.json', (json.dumps(arena_sky_timeline(), indent=2) + '\n').encode('utf-8'))
+    out.raw(ROOT / 'data/minecraft/tags/timeline/in_overworld.json',
+            (json.dumps({'values': ['rlk:arena_sky']}, indent=2) + '\n').encode('utf-8'))
     # data
     sp = spawn_point()
     zs = zone_points()
@@ -427,11 +569,13 @@ def main():
     m = {'spawn': {'x': sp[0], 'y': sp[1], 'z': sp[2], 'yaw': sp[3], 'pitch': sp[4]},
          'zones': [{'id': z['id'], 'c': list(z['c']), 'r': z['r'], 'trig': list(z['trig']), 'trig_r': z['trig_r'],
                     'yaw': z['yaw'], 'mobs': [list(p) for p in z['mobs']]} for z in zs],
-         'gates': [{'n': n, 'box': list(b), 'style': T.GATE_STYLE[n]} for n, b in gates.items()],
+         'gates': [{'n': n, 'box': list(b), 'style': T.GATE_STYLE[n], 'back': list(gate_back(n))} for n, b in gates.items()],
          'arena': {'entry': {'x0': ENTRY['x0'], 'x1': ENTRY['x1'], 'z': ENTRY['z']},
                    'respawn': {'x': RESPAWN[0], 'y': RESPAWN[1], 'z': RESPAWN[2], 'yaw': RESPAWN[3], 'pitch': RESPAWN[4]},
                    'gap': [list(c) for c in gap]},
-         'floor': {'x0': fb[0], 'z0': fb[1], 'x1': fb[2], 'z1': fb[3], 'y': 201, 'cells': fb[4]}}
+         'floor': {'x0': fb[0], 'z0': fb[1], 'x1': fb[2], 'z1': fb[3], 'y': 201, 'cells': fb[4]},
+         'sky': {'base': T.DAY_BASE, 'arena_z': T.SKY_ARENA_Z, 'knots': [[z, t] for z, t in T.SKY_KNOTS],
+                 'arena': dict(T.ARENA_CLOCK)}}
     # floats as doubles
     def fl(v):
         if isinstance(v, dict):
@@ -457,7 +601,7 @@ def main():
     hook = FN / 'flow/on_field_built.mcfunction'
     if not hook.exists():
         out.raw(hook, b'# Hook (flow lane): called once when rlk:field/build/start has built the whole map. Empty stub from tools/build_field.py.\n')
-    removed = out.commit([FN / 'field', ST])
+    removed = out.commit([FN / 'field', ST, ROOT / 'data/rlk/timeline'])
     nb = sum(len(p['blocks']) for p in ps)
     size = sum(len(d) for p, d in out.files.items() if p.suffix == '.nbt')
     print(f'field: {len(ps)} pieces, {nst} steps (<= {STEP_BUDGET} cost), {nb} blocks placed by templates, '
