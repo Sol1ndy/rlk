@@ -348,6 +348,9 @@ def t_at(x, z):
     t = 1.0 if pn is None else pn[1] / LENGTH
     w = 1.0 - smooth(60.0, 105.0, dist_c(x + 0.5, z + 0.5))
     t = t + (1.0 - t) * w
+    if z + 0.5 < C[1] - 28.0:
+        # the far ridges north of the arena (under the moon): the dusk forest again, not the field's grey
+        t = lerp(t, 0.74, smooth(50.0, 74.0, dist_c(x + 0.5, z + 0.5)))
     _T[key] = t
     return t
 
@@ -476,7 +479,8 @@ TOPS = (
     (('grass_block', 0.80), ('coarse_dirt', 0.07), ('moss_block', 0.06), ('podzol', 0.07)),
     (('grass_block', 0.55), ('podzol', 0.20), ('moss_block', 0.15), ('coarse_dirt', 0.10)),
     (('podzol', 0.35), ('moss_block', 0.25), ('grass_block', 0.20), ('coarse_dirt', 0.12), ('mycelium', 0.08)),
-    (('mycelium', 0.40), ('moss_block', 0.20), ('coarse_dirt', 0.15), ('pale_moss_block', 0.13), ('podzol', 0.12)),
+    (('grass_block', 0.28), ('moss_block', 0.22), ('podzol', 0.18), ('mycelium', 0.18), ('coarse_dirt', 0.08),
+     ('pale_moss_block', 0.06)),
 )
 FLOORS = (
     (('grass_block', 0.88), ('coarse_dirt', 0.05), ('moss_block', 0.04), ('podzol', 0.03)),
@@ -485,10 +489,10 @@ FLOORS = (
     (('mycelium', 0.55), ('pale_moss_block', 0.14), ('coarse_dirt', 0.14), ('moss_block', 0.09), ('tuff', 0.08)),
 )
 ROCKS = (
-    (('stone', 0.62), ('andesite', 0.2), ('cobblestone', 0.06), ('mossy_cobblestone', 0.07), ('gravel', 0.05)),
-    (('stone', 0.45), ('andesite', 0.18), ('tuff', 0.12), ('mossy_cobblestone', 0.17), ('cobblestone', 0.08)),
-    (('tuff', 0.32), ('stone', 0.26), ('deepslate', 0.14), ('mossy_cobblestone', 0.14), ('andesite', 0.14)),
-    (('tuff', 0.42), ('deepslate', 0.2), ('cobbled_deepslate', 0.12), ('andesite', 0.14), ('stone', 0.12)),
+    (('stone', 0.74), ('andesite', 0.18), ('cobblestone', 0.08)),
+    (('stone', 0.60), ('andesite', 0.15), ('mossy_cobblestone', 0.15), ('tuff', 0.10)),
+    (('stone', 0.40), ('tuff', 0.30), ('andesite', 0.15), ('deepslate', 0.15)),
+    (('tuff', 0.45), ('stone', 0.30), ('andesite', 0.15), ('deepslate', 0.10)),
 )
 BOULDERS = (
     (('stone', 0.4), ('andesite', 0.25), ('mossy_cobblestone', 0.2), ('cobblestone', 0.15)),
@@ -505,14 +509,14 @@ def surface_block(x, z, t, on_floor, steep):
     ph = phase(t, x, z)
     v = fbm(x, z, 6.0 if on_floor else 5.0, 71 + ph)
     v = min(0.999, max(0.0, (v - 0.22) / 0.56))
-    if steep and not on_floor:
-        return 'coarse_dirt' if mix(x, z, 73) < 0.45 else _pick(TOPS[ph], v)
+    if steep and not on_floor and fbm(x, z, 4.0, 73) > 0.6:
+        return 'coarse_dirt'
     return _pick((FLOORS if on_floor else TOPS)[ph], v)
 
 
 def rock_block(x, y, z, t):
     ph = phase(t, x, z, y // 6)
-    v = vnoise3(x, y, z, 3.5, 81 + ph)
+    v = vnoise3(x, y, z, 6.0, 81 + ph)
     v = min(0.999, max(0.0, (v - 0.2) / 0.6))
     return _pick(ROCKS[ph], v)
 
@@ -541,7 +545,7 @@ def feature_at(gx, gz):
     t = t_at(ax, az)
     ph = phase(t, ax, az)
     r = mix(gx, gz, 307)
-    arena = dist_c(ax + 0.5, az + 0.5) < 47.5 and f_arena(ax + 0.5, az + 0.5) < 9.0   # the theme's own decor zone
+    arena = dist_c(ax + 0.5, az + 0.5) < 47.5 and f_arena(ax + 0.5, az + 0.5) < 4.0   # the theme's field + its first bank metres
     if arena:
         return None
     if f <= 0:
@@ -551,6 +555,8 @@ def feature_at(gx, gz):
             return None
         return ('boulder', ax, az, {'r': 0.9 + 0.7 * mix(gx, gz, 309), 'floor': True, 'ph': ph})
     top = top_y(ax, az)
+    if top == GROUND:
+        return None                    # the plain beyond the hills stays the world's bare grass
     slope = max(abs(top_y(ax + 1, az) - top_y(ax - 1, az)), abs(top_y(ax, az + 1) - top_y(ax, az - 1)))
     if _moon_sector(ax, az):
         room = moon_line_y(ax, az) - 2.0 - (top + 1)          # the tree top stays under the moon's sight line
@@ -564,7 +570,7 @@ def feature_at(gx, gz):
     dens += (0.15 if ph == 1 else 0.05 if ph == 2 else 0.0)
     dens *= 1.0 - smooth(1.0, 6.0, -(f - 2.5) if f < 2.5 else 0.0)
     if f > 45:
-        dens *= 1.0 - smooth(45.0, 62.0, f)
+        dens = dens * (1.0 - smooth(45.0, 62.0, f)) + 0.5 * smooth(1.5, 5.0, far_h(ax, az))
     if r < dens:
         k = mix(gx, gz, 313)
         if ph == 0:
@@ -855,9 +861,9 @@ def path_cell(x, z):
 
 
 def floor_light_level(t, zone_dist):
-    """the hidden light level over the floor: brighter in the fight clearings"""
+    """the hidden light level over the floor: brighter in the fight clearings (a feet cell is <= 7 from a light: >= 6)"""
     clear = 1.0 - smooth(0.0, 6.0, zone_dist)
-    return int(round(lerp(11.0, 14.0, clear)))
+    return int(round(lerp(13.0, 15.0, clear)))
 
 
 def zone_dist(x, z):
@@ -877,6 +883,45 @@ def light_lattice(x, z):
     return (x + 7 * z) % 25 == 0
 
 
+def _light_ok(x, z):
+    return walkable(x, z) and (x, z) not in gate_columns()
+
+
+_LS = {}
+
+
+def light_spot(x, z):
+    """True: column (x, z) carries a floor light (y LIGHT_Y). The lattice (every cell within L1 3 of a lattice point); a
+    lattice point off the floor (on the bank) or in a gate passes its light to the nearest floor column within L1 2
+    (ties: the smaller (x, z)), so the floor edge is lit as well as the middle"""
+    key = (x, z)
+    v = _LS.get(key)
+    if v is not None:
+        return v
+    v = False
+    if _light_ok(x, z):
+        if light_lattice(x, z):
+            v = True
+        else:
+            for dx in range(-2, 3):
+                for dz in range(-2 + abs(dx), 3 - abs(dx)):
+                    px, pz = x + dx, z + dz
+                    if not light_lattice(px, pz) or _light_ok(px, pz):
+                        continue
+                    best = None
+                    for ex in range(-2, 3):
+                        for ez in range(-2 + abs(ex), 3 - abs(ex)):
+                            q = (px + ex, pz + ez)
+                            if _light_ok(*q):
+                                k = (abs(ex) + abs(ez), q)
+                                if best is None or k < best:
+                                    best = k
+                    if best and best[1] == key:
+                        v = True
+    _LS[key] = v
+    return v
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # the column content
 
@@ -890,6 +935,11 @@ def column_blocks(x, z, out, tops=None):
     steep = top - lo >= 3
     if on_floor:
         fv = f_valley(x, z)
+        if fv > 0:
+            # the plain beyond the hills (or a sliver at the arena box): the world's own grass, nothing on it (the pieces
+            # drop it, so the built area never shows its chunk edges)
+            out[(x, GROUND, z)] = (_p('grass_block'), 3)
+            return 'plain'
         sb = surface_block(x, z, t, True, False)
         if fv <= 0 and path_cell(x, z):
             ph = phase(t, x, z)
@@ -913,7 +963,8 @@ def column_blocks(x, z, out, tops=None):
         if depth == 0:
             b = sb if not (bankish and sb in ('coarse_dirt',)) else 'moss_block'
         elif depth <= dd:
-            b = SUBSOIL[int(mix(x, y, z, 523) * 4)] if ph < 3 else ('coarse_dirt' if mix(x, y, z, 525) < 0.5 else 'dirt')
+            v = vnoise3(x, y, z, 4.0, 523 + ph)
+            b = 'coarse_dirt' if v > (0.62 if ph < 2 else 0.5) else 'rooted_dirt' if v < 0.16 and ph == 1 else 'dirt'
         else:
             exposed = y > lo
             b = rock_block(x, y, z, t) if exposed or bankish else 'stone'
@@ -995,6 +1046,13 @@ def blocks_in(x0, z0, x1, z1, skip=None):
     gates = gate_columns()
     for c in [c for c in g if (c[0], c[2]) in gates and c[1] > GROUND]:
         del g[c]
+    # a trunk / rock on a grass or mycelium surface: dirt under it (grass / mycelium under a cover turns to dirt at a
+    # random tick: the same block from the start, nothing drifts)
+    for (x, y, z), (b, pri) in list(g.items()):
+        if pri >= 3 and y > GROUND and b not in (BARRIER,):
+            below = g.get((x, y - 1, z))
+            if below and below[0] in (_p('grass_block'), _p('mycelium')):
+                g[(x, y - 1, z)] = (_p('dirt'), below[1])
     # plants on free surfaces
     for x, z in cols:
         top = top_y(x, z)
@@ -1008,7 +1066,7 @@ def blocks_in(x0, z0, x1, z1, skip=None):
                 g[(x, top + dy, z)] = (b, 1)
     # floor lights
     for x, z in cols:
-        if walkable(x, z) and light_lattice(x, z) and (x, LIGHT_Y, z) not in g and (x, z) not in gates:
+        if light_spot(x, z) and (x, LIGHT_Y, z) not in g:
             g[(x, LIGHT_Y, z)] = (light(floor_light_level(t_at(x, z), zone_dist(x, z))), 1)
     # the barrier band: every non-floor column touching the walkable floor gets barrier from its top + 1 up to BAND_Y
     for x, z in cols:

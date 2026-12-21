@@ -52,6 +52,8 @@ support always change in the same slice (floor rows first), so every plant stand
 """
 import math
 
+import field_terrain as W
+
 THEME = 'hr_field'
 AID = 'hr_field'
 
@@ -77,14 +79,15 @@ LIGHT_Y = 206                    # the light layer over the walk disc
 CLEAR_Y = (201, 225)             # above the walk disc: only the light layer (and the foot grid at y 201)
 BARRIER_R, BARRIER_Y = 27.0, (201, 215)
 WALL_R = (27.0, 28.4)            # the dry-stone walls (sides and south)
-DOME_R, DOME_Y0, DOME_TOP, DOME_P = 46.0, 190, 249, 4.0     # interior y 191..249, the roof shell up to y 250
+FIELD_R = 46.0                   # the theme's own ground never reaches farther (the bowl ends at W.arena_r <= 41)
+GROUND_Y0 = 190                  # the box floor: the ground layers from here (the flat world: stone, dirt 197..199)
 EYE = CY + 1.62
 MOON_Z = -35                     # the moon plate cells (their south face at z -34 = MOON_POS z)
 FLOOR_MIN = {'moon': 12, 'crimson': 12, 'dark': 6}         # block light on the walk cells (y 201)
 SPAWN_MIN = 1                    # block light on every other spawnable cell (vanilla: monsters need block light 0)
 HIDDEN_LV = 7                    # the spawn-proofing lights outside the walk (the same in every look)
 # light levels per look (moon, crimson, dark) of the light kinds
-LV = {'lay': (15, 15, 6), 'grid': (15, 15, 9), 'decor': (12, 12, 0), 'skin': (15, 15, 0)}
+LV = {'lay': (15, 15, 6), 'grid': (15, 15, 9), 'decor': (12, 12, 0)}
 DARK_PAD = 2
 MAX_FILL = 32768
 SENTINEL = ((CX, SENT_Y, CZ), 'minecraft:polished_tuff')
@@ -195,7 +198,7 @@ LOG_Y = {k: _p(f'{k}_log[axis=y]') for k in ('spruce', 'cherry', 'dark_oak')}
 
 # block classes for light (opaque blocks stop it; leaves and water dampen it by one more) and spawning (free cells: no
 # collision, no fluid)
-_PLANT = {'short_dry_grass', 'tall_dry_grass', 'crimson_roots'}
+_PLANT = {'short_dry_grass', 'tall_dry_grass', 'crimson_roots', 'firefly_bush', 'short_grass', 'fern', 'bush'}
 _FREE = {'air', 'light'} | _PLANT
 _SEE = _FREE | {'barrier'}                                    # what a sight line passes (invisible / no-collision blocks)
 _THIN = ('_wall', '_stairs', '_slab', 'iron_bars', 'moss_carpet', 'lily_pad', 'big_dripleaf', 'bamboo')
@@ -300,7 +303,7 @@ def _pond_kind(x, z):
 def ground_top(x, z):
     """the ground top y of a cell outside the ring (the pond: 200, its water level), None outside the dome base"""
     d, br = _d(x, z), _bearing(x, z)
-    if d > DOME_R + 0.5:
+    if d > FIELD_R + 0.5:
         return None
     if _pond_kind(x, z):
         return FLOOR_Y
@@ -479,7 +482,7 @@ def _pine(g):
                 _put(g, bxp, y - 1, bzp, _p('spruce_log[axis=x]' if abs(ux) > abs(uz) else 'spruce_log[axis=z]'))
 
 
-CHERRIES = ((70.0, 34.0, 5), (110.0, 33.0, 4), (140.0, 35.0, 5), (220.0, 34.0, 5), (250.0, 33.0, 4), (290.0, 35.0, 5))
+CHERRIES = ((70.0, 34.0, 5), (110.0, 33.0, 4), (135.0, 31.5, 5), (225.0, 31.5, 5), (250.0, 33.0, 4), (290.0, 35.0, 5))
 
 
 def _cherry(g, tops, b, r, h):
@@ -536,101 +539,9 @@ def _bamboo_groves(g, tops):
                     g[c] = _bamboo(leaves, age)
 
 
-# beyond: (kind, bearing, r, height); none inside the moon's +-25 deg sector (bearings -13..37)
-TREES = (('dark_oak', 63.0, 42.0, 9), ('spruce', 81.0, 43.0, 11), ('spruce', 158.0, 43.0, 10), ('dark_oak', 171.0, 41.5, 8),
-         ('spruce', 198.0, 42.5, 11), ('dark_oak', 236.0, 42.0, 9), ('spruce', 268.0, 43.0, 12), ('dark_oak', 306.0, 42.5, 8))
-OUTCROPS = ((47.0, 40.5, 2.6, 4), (100.0, 40.0, 3.0, 5), (148.0, 40.5, 2.4, 4), (207.0, 41.5, 3.0, 5), (246.0, 39.5, 2.0, 3),
-            (282.0, 40.5, 3.0, 6), (340.0, 42.5, 2.0, 3), (352.0, 39.5, 1.6, 2))
-
-
-def _tree_spruce(g, x, z, base_y, h, seed):
-    for y in range(base_y, base_y + h):
-        _put(g, x, y, z, LOG_Y['spruce'], force=True)
-    top = base_y + h
-    for y in range(base_y + 3, top + 2):
-        k = (top + 1 - y)
-        rad = min(3.2, 0.6 + k * 0.42) if (y - base_y) % 2 == 0 else min(2.4, 0.3 + k * 0.32)
-        for dz in range(-4, 5):
-            for dx in range(-4, 5):
-                if (dx or dz) and math.hypot(dx, dz) <= rad and _mix(x + dx, y, z + dz, seed) > 0.08:
-                    _put(g, x + dx, y, z + dz, _leaves('spruce'))
-    _put(g, x, top, z, _leaves('spruce'))
-    _put(g, x, top + 1, z, _leaves('spruce'))
-
-
-def _tree_dark(g, x, z, base_y, h, seed):
-    for y in range(base_y, base_y + h):
-        for dx in (0, 1):
-            for dz in (0, 1):
-                _put(g, x + dx, y, z + dz, LOG_Y['dark_oak'], force=True)
-    for y in range(base_y + h - 2, base_y + h + 2):
-        rad = 3.6 if y < base_y + h + 1 else 2.4
-        for dz in range(-4, 6):
-            for dx in range(-4, 6):
-                dd = math.hypot(dx - 0.5, dz - 0.5)
-                if dd <= rad and _mix(x + dx, y, z + dz, seed) > 0.1:
-                    _put(g, x + dx, y, z + dz, _leaves('dark_oak'))
-
-
-def _rock(x, y, z):
-    v = _mix(x, y, z, 97)
-    return _p('tuff' if v < 0.4 else 'deepslate' if v < 0.65 else 'cobbled_deepslate' if v < 0.85 else 'andesite')
-
-
-def _outcrop(g, tops, b, r, rad, h):
-    cx, _, cz = polar_point(r, b)
-    for dz in range(-4, 5):
-        for dx in range(-4, 5):
-            x, z = math.floor(cx) + dx, math.floor(cz) + dz
-            if (x, z) not in tops:
-                continue
-            dd = math.hypot(x + 0.5 - cx, z + 0.5 - cz)
-            if dd > rad:
-                continue
-            hh = int(round(h * (1 - (dd / rad) ** 2) * (0.75 + 0.5 * _mix(x, z, 99))))
-            for y in range(tops[(x, z)] + 1, tops[(x, z)] + 1 + hh):
-                _put(g, x, y, z, _rock(x, y, z), force=True)
-
-
 # ---------------------------------------------------------------------------------------------------------------
-# the dome and the moon
+# the moon
 
-def _dome_in(x, y, z):
-    """interior cell of the dome (y DOME_Y0 + 1 .. DOME_TOP)"""
-    if not (DOME_Y0 < y <= DOME_TOP):
-        return False
-    h = (y + 0.5 - DOME_Y0) / (DOME_TOP + 1 - DOME_Y0)
-    return (_d(x, z) / DOME_R) ** DOME_P + h ** DOME_P <= 1.0
-
-
-def _elev(x, y, z):
-    return math.degrees(math.atan2(y + 0.5 - EYE, _d(x, z)))
-
-
-def _sky(x, y, z):
-    """the sky band key of a dome shell cell: 'hor' / 'body' / 'zen' / 'far' (ridge) or a plain block (black
-    terracotta: the near ridges and the zenith dither, the same in every look)"""
-    br, el = _bearing(x, z), _elev(x, y, z)
-    # the painted band on the base: near ridges, far ridges, mist
-    near = 202.5 + 3.2 * _fbm(br / 4.0, 0.0, 1.0, 101) + 1.2 * _vnoise(br / 1.3, 0.0, 1.0, 103)
-    far = near + 1.5 + 4.5 * _fbm(br / 6.5, 3.0, 1.0, 107) ** 1.4
-    if y <= near:
-        return _p('black_terracotta')
-    if y <= far:
-        return 'far'
-    if el <= 6.0:
-        return 'hor'
-    if el <= 60.0:
-        if el > 52.0 and _mix(x, y, z, 109) < (el - 52.0) / 16.0:
-            return 'zen'
-        return 'body'
-    return _p('black_terracotta') if _mix(x, y, z, 113) < 0.35 else 'zen'
-
-
-SKY = {'hor': ('light_blue_terracotta', 'crimson_planks', 'black_concrete'),
-       'body': ('blue_terracotta', 'purple_terracotta', 'black_concrete'),
-       'zen': ('blue_terracotta', 'blue_terracotta', 'black_concrete'),
-       'far': ('gray_terracotta', 'gray_terracotta', 'black_concrete')}
 MOON = {'face': ('white_concrete', 'pink_concrete', 'black_concrete'),
         'maria': ('light_gray_concrete', 'red_terracotta', 'black_concrete'),
         'high': ('snow_block', 'pink_concrete', 'black_concrete'),
@@ -657,24 +568,6 @@ def moon_cells():
                 part = 'face'
             out[(x, y, MOON_Z)] = part
     return out
-
-
-def _dome(g):
-    interior = set()
-    for z in range(BOX['z0'], BOX['z1'] + 1):
-        for x in range(BOX['x0'], BOX['x1'] + 1):
-            if _d(x, z) > DOME_R + 1:
-                continue
-            for y in range(DOME_Y0 + 1, DOME_TOP + 1):
-                if _dome_in(x, y, z):
-                    interior.add((x, y, z))
-    shell = set()
-    for (x, y, z) in interior:
-        for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0)):
-            p = (x + dx, y + dy, z + dz)
-            if p not in interior:
-                shell.add(p)
-    return interior, shell
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -804,6 +697,8 @@ def _hidden_lights(looks):
         states.append((lk, cells, opq, dmp, lv))
     for lk, cells, opq, dmp, lv in states:
         for c in spawn_cells(cells):
+            if not lit_column(c[0], c[2]):
+                continue
             if walk_cell(c):
                 assert lv[G.idx(*c)] >= FLOOR_MIN[lk], f'{lk}: dark walk cell {c} ({lv[G.idx(*c)]})'
                 continue
@@ -830,15 +725,65 @@ def _hidden_lights(looks):
 # the layout
 
 _CACHE = {}
-GRASS_SUPPORT = ('mycelium', 'moss_block', 'coarse_dirt', 'podzol')   # dry grass (moon) and crimson roots: valid on all
+GRASS_SUPPORT = ('mycelium', 'moss_block', 'coarse_dirt', 'podzol', 'grass_block')   # dry grass (moon), crimson roots: valid
+TINT_FLOOR = ('mycelium', 'podzol', 'grass_block')              # wild surfaces the crimson look turns to crimson nylium
+TINT_PLANT = ('short_dry_grass', 'tall_dry_grass', 'firefly_bush', 'short_grass', 'fern', 'bush')   # -> crimson roots there
+BAND_Y = W.BAND_Y                # the barrier band over the field beside the approach corridor (= the valley's)
+
+
+def own(x, z):
+    """True: a column of the theme's own field (the walk, the ring, the pond, the walls, the groves: the open bowl
+    inside W.arena_r); False: the wild terrain of tools/field_terrain.py (the hill ring, the approach corridor),
+    built here exactly as the valley generator builds it outside the box"""
+    if _d(x, z) <= BARRIER_R:
+        return True
+    return W.f_arena(x + 0.5, z + 0.5) <= 0.0 and not W.walkable(x, z)
+
+
+def lit_column(x, z):
+    """the columns whose spawnable cells are lit (the own field, the corridor floor); the wild hills are not
+    (natural mob spawning is off in the map: tools/dev/plan/split/map.md)"""
+    return own(x, z) or W.walkable(x, z)
+
+
+def _tint(x, z):
+    """the crimson look reaches this wild column (patchy, fading up the slopes, gone 2 b inside the box edge)"""
+    e = min(x - BOX['x0'], BOX['x1'] - x, z - BOX['z0'], BOX['z1'] - z)
+    p = (1.0 - _smooth(40.0, 50.0, _d(x, z))) * _smooth(2.0, 9.0, e)
+    return 0.55 * W.fbm(x, z, 5.0, 711) + 0.45 * _mix(x, z, 713) < p
+
+
+def _wild():
+    """({cell: block} of the wild columns of the box (W.blocks_in, the same code as the valley pieces) with the flat
+    world's layers under them, {cell: block} of the wild trees' cells over the own field (crowns leaning in),
+    {(x, z): top y} of the wild columns)"""
+    x0, z0, x1, z1 = BOX['x0'], BOX['z0'], BOX['x1'], BOX['z1']
+    cells = W.blocks_in(x0, z0, x1, z1, skip=own)
+    tops = {}
+    for z in range(z0, z1 + 1):
+        for x in range(x0, x1 + 1):
+            if own(x, z):
+                continue
+            tops[(x, z)] = W.top_y(x, z)
+            for y in range(GROUND_Y0, FLOOR_Y):
+                cells.setdefault((x, y, z), _p('dirt') if y >= FLOOR_Y - 3 else _p('stone'))
+    lean = {}
+    for _key, f in W.features_near(x0, z0, x1, z1):
+        for c, (b, _pri) in W.build_feature(f).items():
+            if _in_box(*c) and own(c[0], c[2]) and _d(c[0], c[2]) > BARRIER_R + 1.5:
+                lean.setdefault(c, b)
+    return cells, lean, tops
+
+
 SEAT_CLEAR = 1.8                 # no grass / grid light within this of the seat point (the seat rock prop stands there)
 LOTUS_TARGETS = ((316.0, 29.6), (330.0, 31.4), (343.0, 29.3), (356.0, 31.8), (8.0, 29.4), (40.0, 30.0), (47.0, 32.6),
                  (22.0, 28.8))
 
 
 def _base():
-    """{cell: block or a look marker}: ('floor', id) / ('grass', id) / ('sky', key) / ('moon', part) / ('crown',) /
-    ('fire',) / ('lay',) / ('grid',) / ('decor',) / ('skin',); resolved per look by _resolve"""
+    """({cell: block or a look marker}, {(x, z): ground top y} of every box column): the own field (the walk, the ring,
+    the pond, the walls, the groves) composed with the wild terrain round it; markers ('floor', id) / ('grass', id) /
+    ('moon', part) / ('crown',) / ('fire',) / ('lay',) / ('grid',) / ('decor',), resolved per look by _resolve"""
     g = {}
     tops = {}
     walk = _walk_cells()
@@ -849,17 +794,17 @@ def _base():
     for z in range(BOX['z0'], BOX['z1'] + 1):
         for x in range(BOX['x0'], BOX['x1'] + 1):
             d = _d(x, z)
-            if d > DOME_R + 0.5:
+            if not own(x, z):
                 continue
             if d <= BARRIER_R:
-                for y in range(DOME_Y0, FLOOR_Y):
+                for y in range(GROUND_Y0, FLOOR_Y):
                     g[(x, y, z)] = _p('dirt') if y >= FLOOR_Y - 2 else _p('stone')
                 blk = pal[(x, z)]
                 g[(x, FLOOR_Y, z)] = ('floor', blk) if blk in ('mycelium', 'pale_moss_block') else _p(blk)
                 continue
             pk = _pond_kind(x, z)
             if pk:
-                for y in range(DOME_Y0, FLOOR_Y - 1):
+                for y in range(GROUND_Y0, FLOOR_Y - 1):
                     g[(x, y, z)] = _p('clay') if y >= FLOOR_Y - 3 else _p('stone')
                 if pk == 'water':
                     g[(x, FLOOR_Y - 1, z)] = _p('mud')
@@ -876,7 +821,7 @@ def _base():
             if top is None:
                 continue
             tops[(x, z)] = top
-            for y in range(DOME_Y0, top):
+            for y in range(GROUND_Y0, top):
                 g[(x, y, z)] = _p('dirt') if y >= top - 2 else _p('stone')
             tb = _outer_top_block(x, z, top)
             g[(x, top, z)] = ('floor', tb) if tb == 'mycelium' else _p(tb)
@@ -900,13 +845,6 @@ def _base():
     _walls(g)
     for b, r, h in CHERRIES:
         _cherry(g, tops, b, r, h)
-    for kind, b, r, h in TREES:
-        x, z = polar_cell(r, b)
-        if (x, z) not in tops:
-            continue
-        (_tree_spruce if kind == 'spruce' else _tree_dark)(g, x, z, tops[(x, z)] + 1, h, 131 + int(b))
-    for b, r, rad, h in OUTCROPS:
-        _outcrop(g, tops, b, r, rad, h)
     _bamboo_groves(g, tops)
     # boulders on the far bank (mossy tuff, 1-2 b)
     for (x, z), top in tops.items():
@@ -962,35 +900,42 @@ def _base():
     n_tall, n_short = int(round(0.12 * n_myc)), int(round(0.25 * n_myc))
     for i, (x, z) in enumerate(ranked[:n_tall + n_short]):
         g[(x, FLOOR_Y + 1, z)] = ('grass', 'tall_dry_grass' if i < n_tall else 'short_dry_grass')
-    # the moon plate
+    # the wild terrain round the field: its columns as the valley has them; a design cell (a crown, the pine) over a
+    # wild column only above its ground and never in place of a wild trunk / rock; the wild crowns leaning over the field
+    wild, lean, wtops = _wild()
+    for c, b in wild.items():
+        v = g.get(c)
+        if v is not None and c[1] > wtops[(c[0], c[2])] and not _opaque(b):
+            continue
+        g[c] = b
+    for c, b in lean.items():
+        if c not in g and c[1] > tops.get((c[0], c[2]), FLOOR_Y):
+            g[c] = b
+    # the field beside the corridor: barrier from its ground up to BAND_Y (the corridor's own band, the field side)
+    for (x, z), top in tops.items():
+        if _d(x, z) <= BARRIER_R or not any(W.walkable(x + dx, z + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1)):
+            continue
+        for y in range(top + 1, BAND_Y + 1):
+            v = g.get((x, y, z))
+            if v is None or (isinstance(v, tuple) and v[0] == 'grass') or (isinstance(v, str) and _bid(v) in _FREE):
+                g[(x, y, z)] = BARRIER
+    # the crimson look on the wild ground near the field: tinted surfaces (crimson nylium / nether wart) and their plants
+    for (x, z), top in wtops.items():
+        if not _tint(x, z):
+            continue
+        sb, up = g.get((x, top, z)), g.get((x, top + 1, z))
+        if not isinstance(sb, str) or (up is not None and not isinstance(up, str)):
+            continue
+        sid, uid = _bid(sb), (_bid(up) if up else None)
+        if sid in TINT_FLOOR and (uid is None or uid in TINT_PLANT or uid in ('light', 'barrier')):
+            g[(x, top, z)] = ('floor', sid)
+            if uid in TINT_PLANT:
+                g[(x, top + 1, z)] = ('grass', uid)
+        elif sid == 'pale_moss_block' and uid in (None, 'pale_moss_carpet', 'light', 'barrier'):
+            g[(x, top, z)] = ('floor', sid)
+    # the moon plate (in open sky over the low saddle north of the field)
     for c, part in moon_cells().items():
         g[c] = ('moon', part)
-    # the dome: shell blocks where nothing else stands, the inner skin light stripes, the outer roof lights
-    interior, shell = _dome(g)
-    for c in list(g):
-        if c[1] > DOME_Y0 and c not in interior and c not in shell:
-            del g[c]                                  # nothing pokes out of the dome
-    for c in shell:
-        v = g.get(c)
-        if v is not None and (isinstance(v, tuple) or not _opaque(v)):
-            del g[c]                                  # leaves / plants / lights in the shell would let the sky in
-        if c in g or not _in_box(*c):
-            continue
-        x, y, z = c
-        if y <= DOME_Y0:
-            continue
-        s = _sky(x, y, z)
-        g[c] = ('sky', s) if s in SKY else s
-    for (x, y, z) in interior:
-        if (x, y, z) in g:
-            continue
-        roof = (x, y + 1, z) in shell
-        side = any(p in shell for p in ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)))
-        if not (roof or side) or (x % 4 if roof else y % 4) or _protected((x, y, z)):
-            continue
-        if any((p in shell and p in g) for p in ((x, y + 1, z), (x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1))):
-            g[(x, y, z)] = ('skin',)
-    _roof_lights(g, interior, shell)
     for (x, y, z), v in list(g.items()):
         if isinstance(v, tuple) and v[0] == 'grass':
             below = g.get((x, y - 1, z))
@@ -1004,16 +949,21 @@ def _base():
             if not (BARRIER_R + 1.5 < d <= 44.0) or (x + 7 * z) % 25:
                 continue
             c = (x, 204, z)
-            if c not in g and (x, 203, z) not in g and _dome_in(*c) and (tops.get((x, z), FLOOR_Y) < 203):
+            if c not in g and (x, 203, z) not in g and own(x, z) and (tops.get((x, z), FLOOR_Y) < 203):
                 g[c] = ('decor',)
     # F2 (HR-43): a floor cell under a cover that blocks light fully (in any look) or under full water: mycelium / crimson
     # nylium would turn into dirt / netherrack by random ticks there (vanilla SpreadingSnowyBlock / NyliumBlock), so the
     # looks would drift between jobs. Such a cell gets coarse_dirt (no random tick, never a spread target), the same block
     # in every look (it leaves the look union).
+    # (the map: also a wild grass / mycelium surface under a design crown / prop; and under a wild trunk or rock the
+    # wild ground already has dirt, W.blocks_in)
     for (x, y, z), v in list(g.items()):
-        if isinstance(v, tuple) and v[0] == 'floor' and any(_smothers(_resolve_one(g.get((x, y + 1, z)), lk)) for lk in LOOKS):
+        ticks = (isinstance(v, tuple) and v[0] == 'floor') or (isinstance(v, str) and _bid(v) in ('grass_block', 'mycelium'))
+        if ticks and any(_smothers(_resolve_one(g.get((x, y + 1, z)), lk)) for lk in LOOKS):
             g[(x, y, z)] = _p(STILL_FLOOR)
-    return g, tops
+    alltops = dict(wtops)
+    alltops.update(tops)
+    return g, alltops
 
 
 STILL_FLOOR = 'coarse_dirt'           # F2 (HR-43): the floor block under covers (no random ticks, the same in every look)
@@ -1052,15 +1002,6 @@ def lotus_cells():
     return out
 
 
-def _roof_lights(g, interior, shell):
-    """light[level=15] on the outside of the dome, one per 6 x 6 columns on that column's exposed top (outside the
-    dome: not decor, the same in every look)"""
-    for (x, y, z) in shell:
-        q = (x, y + 1, z)
-        if q not in shell and q not in interior and _in_box(*q) and q not in g and x % 6 == 0 and z % 6 == 0:
-            g[q] = _light(15)
-
-
 def _resolve(base, look):
     k = LOOKS.index(look)
     lit = DARK_LIGHT or look != 'dark'
@@ -1071,12 +1012,11 @@ def _resolve(base, look):
             continue
         kind = v[0]
         if kind == 'floor':
-            out[c] = _p(v[1] if look == 'moon' else {'mycelium': 'crimson_nylium', 'pale_moss_block': 'nether_wart_block'}
+            out[c] = _p(v[1] if look == 'moon' else {'mycelium': 'crimson_nylium', 'pale_moss_block': 'nether_wart_block',
+                                                     'podzol': 'crimson_nylium', 'grass_block': 'crimson_nylium'}
                         .get(v[1], v[1]))
         elif kind == 'grass':
             out[c] = _p(v[1] if look == 'moon' else 'crimson_roots')
-        elif kind == 'sky':
-            out[c] = _p(SKY[v[1]][k])
         elif kind == 'moon':
             out[c] = _p(MOON[v[1]][k])
         elif kind == 'crown':
@@ -1142,15 +1082,19 @@ def look_cells():
 
 
 def _group_of(c, kind):
-    """the job slice of a changed cell: 0 the far (north) dome + the moon, 1 the near (south) dome, 2 the outer field /
-    crowns / lanterns / decor lights, 3 the walk and its ring (floor, grass, foot grid, light layer). A plant and its
-    support (the cell below) always share the group (the walk / ring: 3, the outer field: 2)."""
+    """the job slice of a changed cell: 0 the moon + the wild ground north of C, 1 the wild ground south of C (the hill
+    ring, the corridor) + the lantern fires and decor lights south of C, 2 the rest of the own field outside the ring
+    (its floor and grass, crowns, the fires / lights north of C), 3 the walk and its ring (floor, grass, foot grid,
+    light layer): every slice changes something in each look change. A plant and its support (the cell below) always
+    share the group (one column: the walk / ring 3, the field 2, the wild ground 0 / 1)."""
     x, y, z = c
     if _d(x, z) <= BARRIER_R and FLOOR_Y <= y <= LIGHT_Y:
         return 3
-    if kind == 'moon' or (kind in ('sky', 'skin') and z < CZ):
+    if kind == 'moon':
         return 0
-    if kind in ('sky', 'skin'):
+    if not own(x, z):
+        return 0 if z < CZ else 1
+    if kind in ('fire', 'decor') and z >= CZ:
         return 1
     return 2
 

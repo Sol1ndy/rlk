@@ -227,7 +227,8 @@ def ray(g, eye, yaw, pitch, W=1280, H=720, fov=70.0, maxd=420.0, night=False):
             t_out = np.min(tmax[idx[pl]], axis=1)
             tm2 = (t_ax[pl] + t_out) * 0.5
             hp = p0 + d[idx[pl]] * tm2[:, None] - c[pl]
-            ok = (np.abs(hp[:, 0] - 0.5) < 0.38) & (np.abs(hp[:, 2] - 0.5) < 0.38) & (hp[:, 1] < 0.8)
+            # a cross of two thin blades (the vanilla plant model), up to 0.75 b
+            ok = ((np.abs(hp[:, 0] - hp[:, 2]) < 0.12) | (np.abs(hp[:, 0] + hp[:, 2] - 1.0) < 0.12)) & (hp[:, 1] < 0.75)
             s[np.where(pl)[0][~ok]] = False
         if s.any():
             hi = idx[s]
@@ -272,7 +273,8 @@ VIEWS = {
     'z3': ((905.0, 203.2, 335.0), 178.0, 1.0),
     'z4': ((870.5, 222.0, 236.0), 168.0, 16.0),
     'z5': ((889.0, 203.2, 112.0), 172.0, 1.0),
-    'seam': ((880.5, 203.2, 76.0), 180.0, 2.0),
+    'seam': ((873.0, 203.2, 65.0), 194.7, 2.0),
+    'seam_high': ((918.0, 252.0, 104.0), 145.9, 33.4),
     'arena_in': ((880.5, 202.62, 31.5), 180.0, -6.0),
     'arena_south': ((884.0, 206.0, -14.0), 0.0, 4.0),
     'aerial': ((960.0, 300.0, 700.0), 160.0, 33.0),
