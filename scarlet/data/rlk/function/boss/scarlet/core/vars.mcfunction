@@ -1,4 +1,4 @@
-# Every core fake player to its fight-start value (spawn; never the event scores api.EV_FP).
+# Every core fake player to its fight-start value (spawn).
 scoreboard players set #ph hr 0
 scoreboard players set #pat hr 0
 scoreboard players set #pt hr 0

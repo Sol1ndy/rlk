@@ -5,8 +5,8 @@
 
 Registry entry: tools/mboss_registry.json id "scarlet", n 21, kind special, fn boss/scarlet, arena hr_field. Writes
 F:boss/scarlet/** through three api.Writer owners (stale files are deleted only inside each owner's prefixes):
-  S3   api.OWN['S3']: the 17 hooks + test/help, init, reward (FN-b), core/ ai/ shield/ ult/ hud/ ev/ test/ rig_stub/,
-       p/<P1 key>/ (tools/mboss_scarlet/{core,ai,shield,p1,s3lib,reward}.py)
+  S3   api.OWN['S3']: the 17 hooks + test/help, init, core/ ai/ shield/ ult/ hud/ test/ rig_stub/, p/<P1 key>/
+       (tools/mboss_scarlet/{core,ai,shield,p1,s3lib}.py; scarlet/: no reward hook, no ev/: the reward coda is cut)
   S4   api.OWN['S4']: p/<P2 key>/ and g/ from tools/mboss_scarlet/p_ghost.py PATTERNS
   S2b  api.OWN['S2b']: seq/ from tools/mboss_scarlet/seq.py SERVICES (lane H2; used once the file declares CONTRACT = 2)
 Never touched: rig/** (tools/build_scarlet_rig.mjs, S2a / S2b) and the kit's fx/** (tools/build_mboss_hr_fx.py, S1K).
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mboss_scarlet import api, core, ai, shield, p1, reward, p_ghost  # noqa: E402
+from mboss_scarlet import api, core, ai, shield, p1, p_ghost  # noqa: E402
 from mboss_scarlet import s3lib as S  # noqa: E402
 
 W3 = api.Writer('S3', api.OWN['S3'])
@@ -77,21 +77,17 @@ def main():
         s.build(W2)
         for f in ('start', 'tick', 'cancel') + (api.SEQ_EXTRA.get(s.name, ())):
             assert has(W2, f'seq/{s.name}/{f}'), f'seq.py: service {s.name} wrote no seq/{s.name}/{f}'
-    for s in reward.SERVICES:
-        s.build(W3)
-    for f in api.EV_CALLS + (api.REWARD_HOOK,):
-        assert has(W3, f), f'reward.py wrote no {f}'
     ctx = core.Ctx(pats, W4, SERVICES)
     shield.build(W3)
     ai.build(W3, ctx)
     core.build(W3, ctx)
-    for h in api.L.HOOKS + api.L.HELP_HOOKS + ['init', api.REWARD_HOOK]:
+    for h in api.L.HOOKS + api.L.HELP_HOOKS + ['init']:
         assert has(W3, h), f'hook {h} missing'
     for call in api.SHIELD_CALLS.values():
         assert has(W3, call), f'shield call {call} missing'
-    # S3's fake players of objective hr: the registered core names, a P1 pattern's own #<key>_<x>, the event scores
+    # S3's fake players of objective hr: the registered core names, a P1 pattern's own #<key>_<x>
     names = own_names(W3)
-    bad = sorted(n for n in names if n not in S.FP and n not in api.EV_FP and n != api.SEQ_SIGNAL
+    bad = sorted(n for n in names if n not in S.FP and n != api.SEQ_SIGNAL
                  and not n.startswith(S.FP_PATTERN_PREFIXES))
     assert not bad, f'unregistered fake players of objective {api.OBJ} (add them to s3lib.FP): {bad}'
     removed = W3.clean() + W4.clean() + W2.clean()

@@ -18,7 +18,7 @@ minutes, other agents' loadchecks queue behind it; `PROF_MAX` seconds is the har
 
 ```bash
 PROF_MAX=600 bash tools/dev/prof/srv.sh start .            # copies the pack into mcprof/world/datapacks/roguelike, waits for "Done ("
-python3 tools/dev/prof/bot.py 25565 Bot tools/dev/prof/s_fight.txt /tmp/st.json   # one session = one script (rejoining resets the pack's state)
+python3 tools/dev/prof/bot.py 25565 Bot tools/dev/prof/s_scarlet.txt /tmp/st.json  # one session = one script (rejoining resets the pack's state)
 grep -E "SEC |Average|Percentiles|Test passed" $RLK_DEV/mcprof/run.log               # tick query per section
 python3 tools/dev/prof/trace.py $(ls -t $RLK_DEV/mcprof/debug/debug-trace-* | head -1)   # the last traced tick: commands by kind / function
 python3 tools/dev/prof/agg.py fight8.jfr                    # where the Server thread's samples go (jf.sh start|dump <name>)
@@ -31,9 +31,12 @@ bash tools/dev/prof/srv.sh stop
   of the tick function (every command that ran, nested) to `mcprof/debug/`.
 - `tick query` reports the last 100 server ticks: wait at least 110 ticks in a section before asking; when ticks are longer
   than 50 ms the window reaches back further in wall time.
-- Mobs for a fight without a run: `con execute as Bot at @s run function rlk:cm/test {t:"sw"}` (5 blocks ahead). A run needs
-  `cmd function rlk:room/setup`, 160 ticks, `use 2 1` (the blank map), then `cmd function rlk:run/start`; the node map after
-  that is not scripted yet.
+- scarlet/ pack scripts: `s_scarlet.txt` (join, the 홍련 test fight with CS0 skipped, a timed fight section, `boss/test/kill`
+  through the ending to `flow/on_clear`, then a second start and a death) and `s_scarlet_death.txt` (a death in the fight, the
+  death room, 「돌아가기」, `/reload`). The fight starts with `cmd function rlk:boss/test/special {id:"scarlet"}`. There are no
+  custom mobs, rooms or runs in this pack (roguelike/'s s_fight / s_zone / s_zrun scripts and the zone benches were removed).
+- `swapf` (the F key) sends player_action 7 = SWAP_ITEM_WITH_OFFHAND: 26.3 added CHANGE_DESTROY_DIRECTION at 1, so the
+  old 6 was RELEASE_USE_ITEM and swapped nothing.
 - `mkbench.py` writes a second pack of K-copies-of-one-command functions and `s_bench.txt`: unit costs (µs per command).
 - Packet formats were read from the 26.3 server jar with `javap` (accept_teleportation carries the position in 26.3; attack
   is its own packet). `st.json` counts clientbound packets by id per `mark` section (ids: `--reports` → `packets.json`).

@@ -1,6 +1,6 @@
 """Core of the 홍련 (Scarlet) module on the new combat (hr_design §1; lane H1): the 17 hooks + test/help, init (objective
 hr), the phase machine intro (CS0) -> P1 -> CS1 -> lead60 -> G1 (a8) -> (gauge 0) repel {at:60} -> P2 | (fail) fail-60 -> P2
--> (5 %) lead5 -> G2 (a13) -> (gauge 0) repel {at:5} -> the kill -> death (the ending + the event coda) | (fail) the instant
+-> (5 %) lead5 -> G2 (a13) -> (gauge 0) repel {at:5} -> the kill -> death (the ending + its tail; no coda) | (fail) the instant
 death -> (revive) lead_re -> G2 again; the floors, the invulnerable windows, the repel's HP steps (#sq_sig), the 5-segment
 gauge (charge, the forced rings -> ult, the under bar), the balance adapter (bal_ok / bal_on / bal_tick / bal_off: the groggy
 = grog_in -> down -> kipup; #mbBalOff through the lead-ins and the gauntlets), the perfect-parry flinch, the decor props,
@@ -138,7 +138,7 @@ def build(W, ctx):
                f'scoreboard objectives add {OBJ} dummy']
       + [sset(f'#c{c}', c) for c in S.CONSTS] + [sset('#cn1', -1), sset('#cn1000', -1000)])
     consts = {f'#c{c}' for c in S.CONSTS} | {'#cn1', '#cn1000'}
-    w('core/vars', ['# Every core fake player to its fight-start value (spawn; never the event scores api.EV_FP).']
+    w('core/vars', ['# Every core fake player to its fight-start value (spawn).']
       + [sset(k, 0) for k in S.FP if k not in consts] + [sset('#skip', 0), sset('#hud', 1), sset('#mx_rep', 0)])
     # ---------------------------------------------------------------------------------------------- spawn / setup
     seat = api.SEAT_POS
@@ -146,11 +146,11 @@ def build(W, ctx):
     w('spawn', [
         '# Hook spawn (@s = the arena marker at C of hr_field, rotated as it). The body (mboss/body: husk scale 1.0, click',
         f'# shield 1.2 x 2.4, miniboss economy, rlk_mb_inv in the intro) sits on her rock {api.xyz(seat)}',
-        '# facing the moon, her back to the player arriving at start (PLAN §3.1). The event scores are cleared (PLAN §7.3.1).',
+        '# facing the moon, her back to the player arriving at start (PLAN §3.1).',
         '# F2 round 1 (V2R-02): the boss bars off from her spawn on (fight_vars has just cleared #mbBarOff; with the',
         '# framework\'s start_go show guarded by it, CS0 never shows a bar; core/intro/begin repeats it, intro/done ends it).',
         f'execute positioned {api.xyz(seat)} rotated {L.num(yaw_moon)} 0 run function rlk:mboss/body',
-        at_body(fn('core/setup')), api.bars(0)] + [sset(k, 0) for k in api.EV_FP])
+        at_body(fn('core/setup')), api.bars(0)])
     w('core/setup', ['# @s = the new body: module state, the floors, the rig (normal form, P1 look, the blade off), the decor props;',
                      '# she draws her own unparriable flashes (yellow / purple / blue): the framework\'s glint is off for the whole fight',
                      '# (#mbNpOwn mb 1; the cleanup hook clears it).',
@@ -710,7 +710,7 @@ def seq_runner(W, ctx):
                 # round V: the fight's blade edge goes with a locked cutscene, stays through a lead-in (the player moves)
                 api.rig('look/blade/edge' if name in ('lead60', 'lead5', 'lead_re') else 'look/blade/off'),
                 seq(ctx, name, 'start', args)]
-    for name in ('cs1', 'lead60', 'lead5', 'ending', 'event'):
+    for name in ('cs1', 'lead60', 'lead5', 'ending'):
         w(f'core/seq/{name}', start(name))
     w('core/seq/repel', [f'# The counter cinematic by the chain: repel {{at:{S.AT_OF["a8"]}}} (CS2) / {{at:{S.AT_OF["a13"]}}} (CS3).',
                          f'execute if score #gk {OBJ} matches {S.GK["a13"]} run return run {fn("core/seq/repel_5")}',
@@ -935,34 +935,27 @@ def hooks(W, ctx):
          f'execute as {S.BODY[:-1]},tag=rlk_mb_mv] run function rlk:mboss/mv/stop'])
     w('death_start', [
         '# Hook death_start (@s = body; the lethal hit: the framework cleared its libraries, hid the bars, stopped the music):',
-        '# every fight state stops, the kit cards go, cine off, the event roll (PLAN §7.3.1), the ending CS4 (seq/ending).',
+        '# every fight state stops, the kit cards go, cine off, the ending CS4 (seq/ending; scarlet/: no reward roll, no coda).',
         fn('core/stop_all'), fn('shield/off')] + [x for x in (K.fixed('clear'),) if x] + [
         *warn(0), L.cine(False), 'scoreboard players set #mbFloor mb 0', sset('#ph', PH['death']), sset('#hud', 0),
-        fn('ev/roll'), fn('core/stop_move'), fn('core/ground'), fn('core/seq/ending')])
+        fn('core/stop_move'), fn('core/ground'), fn('core/seq/ending')])
     w('death_tick', [
-        '# Hook death_tick (@s = body, #mbT 1.. until cur.death = H + 122): the ending on #sq; at its end (#sqdone, H) the event',
-        '# coda seq/event starts in the same tick (PLAN §7.1.2).',
+        f'# Hook death_tick (@s = body, #mbT 1.. until cur.death = H + {api.END_TAIL["len"] + 2}): the ending on #sq with its tail',
+        f'# (the held H pose, the black, the hand-back at H + {api.END_TAIL["release"]}); the framework\'s death finish follows under',
+        '# the black (scarlet/: no coda).',
         f'scoreboard players add #sq {OBJ} 1',
         f'execute if score #sqn {OBJ} matches {S.SEQ_ID["ending"]} run {seq(ctx, "ending", "tick")}',
-        f'execute if score #sqn {OBJ} matches {S.SEQ_ID["event"]} run {seq(ctx, "event", "tick")}',
         f'execute if score #sq_sig {OBJ} matches 1.. run {sset("#sq_sig", 0)}',
-        f'execute if score #sqn {OBJ} matches {S.SEQ_ID["ending"]} if score #sqdone {OBJ} matches 1 run {fn("core/seq/event")}',
         fn('core/look'), api.rig('tick')])
     kills = [f'kill @e[tag={t}]' for t in TAGS_ALL if t != api.TAGS['ghost']] + \
         [f'tag @e[tag={api.TAGS["ghost"]}] remove {api.TAGS["ghost"]}']
     # F3 (HR-05): every fake player of objective hr goes, not only the core's (S.FP): the patterns' #<key>_*, the ghost
-    # helpers' #g_* / #r2_*, the sequences' #sq_* (contract §2 prefixes) — the event scores api.EV_FP are kept through a
-    # save / `reset * hr` / restore (the reward hook reads them after this; tmp holders <name>K, removed again), and
-    # storage seq.* (seq.g of lead_stand) goes with core.*
-    keep = [f'scoreboard players add {k} {OBJ} 0' for k in api.EV_FP] \
-        + [f'scoreboard players operation {k}K tmp = {k} {OBJ}' for k in api.EV_FP]
-    resets = keep + [f'scoreboard players reset * {OBJ}'] \
-        + [f'scoreboard players operation {k} {OBJ} = {k}K tmp' for k in api.EV_FP] \
-        + [f'scoreboard players reset {k}K tmp' for k in api.EV_FP]
+    # helpers' #g_* / #r2_*, the sequences' #sq_* (contract §2 prefixes), and storage seq.* (seq.g of lead_stand) goes with
+    # core.* (scarlet/: no reward event scores to keep any more)
+    resets = [f'scoreboard players reset * {OBJ}']
     cl = ['# Hook cleanup (no executor; idempotent; won / cancel / defeat / map change): every state, hazard and marker of the',
           '# module, the kit cards and HUD, the rig, every rlk_hr_* entity, every fake player of objective hr (init / spawn make',
-          '# them again) and storage core.* / seq.*. Never the event scores (api.EV_FP, saved around `reset *`) nor ev.*: the',
-          '# reward hook reads them after this. The framework flags of the module go too: #mbNpOwn (her own flashes) and',
+          '# them again) and storage core.* / seq.*. The framework flags of the module go too: #mbNpOwn (her own flashes) and',
           '# #mbBalOff (FN-bal).',
           fn('core/stop_all'), f'scoreboard players set {api.NP_OWN[0]} {api.NP_OWN[1]} 0',
           f'scoreboard players set {api.BAL_OFF[0]} {api.BAL_OFF[1]} 0']
@@ -971,8 +964,8 @@ def hooks(W, ctx):
     cl += [x for x in (K.fixed('clear'),) if x] + S.hud('clear') + warn(0) + [at_body(api.rig('kill'))] + kills + resets \
         + [f'data remove storage {api.STORAGE} core', f'data remove storage {api.STORAGE} seq']
     w('cleanup', cl)
-    un = ['# Hook uninstall (no executor; every enabled module): the kit, the rig, every rlk_hr_* entity, objective hr (incl. the',
-          '# event scores), storage rlk:hr.']
+    un = ['# Hook uninstall (no executor; every enabled module): the kit, the rig, every rlk_hr_* entity, objective hr, storage',
+          '# rlk:hr.']
     un += [x for x in (K.fixed('uninstall'), api.rig('uninstall')) if x] + kills + [f'scoreboard objectives remove {OBJ}'] \
         + [f'data remove storage {api.STORAGE} {k}' for k in sorted(api.STORAGE_KEYS)]
     w('uninstall', un)
@@ -1079,7 +1072,7 @@ def tests(W, ctx):
     table = {19: 'test/groggy', 20: 'test/cs1', 21: 'test/a8', 22: 'test/a8_0', 23: 'test/a8_fail', 24: 'test/repel', 26: 'test/lead',
              27: 'test/a13', 28: 'test/a13_0', 29: 'test/a13_fail', 30: 'test/intro', 32: 'test/look_crimson',
              33: 'test/p2', 34: 'test/hp5', 35: 'test/skip100', 36: 'test/cs1_skip', 37: 'test/gauge', 38: 'test/bal1',
-             80: 'test/floor', 90: 'test/ev90', 91: 'test/ev91', 92: 'test/ev92', 99: 'test/hold'}
+             80: 'test/floor', 99: 'test/hold'}
     assert set(table) | {TID[k] for k in api.P1 + api.P2 if k not in GAUNT} == set(api.TEST_IDS), sorted(set(api.TEST_IDS) ^ (set(table) | {TID[k] for k in api.P1 + api.P2 if k not in GAUNT}))
     for tid, rel in table.items():
         run.append(f'execute if score #tst {OBJ} matches {tid} run return run {fn(rel)}')
@@ -1134,11 +1127,6 @@ def tests(W, ctx):
                      f'execute if score #ph {OBJ} matches {PH["p1"]} run scoreboard players operation @s mhpC = #fl60 {OBJ}',
                      f'execute unless score #ph {OBJ} matches {PH["p1"]} run scoreboard players operation @s mhpC = #fl5 {OBJ}',
                      'scoreboard players add @s mhpC 1'])
-    w('test/ev90', ['# Test 90: the next event is random again.', f'data remove storage {api.STORAGE} {api.EV_FORCE}'])
-    for tid, br in ((91, 'item'), (92, 'buff')):
-        w(f'test/ev{tid}', [f'# Test {tid}: the next coda branch = {br} (a picture only: nothing is granted; then',
-                            '# /function rlk:boss/test/kill plays the ending + the coda).',
-                            f'data modify storage {api.STORAGE} {api.EV_FORCE} set value "{br}"'])
     w('test/hold', ['# Test 99: hold / release the AI (a running pattern finishes).',
                     f'execute if score #lock {OBJ} matches 1 run return run {sset("#lock", 0)}', sset('#lock', 1)])
     rows = [H.head('/function rlk:boss/test/pattern {id:…}', f'{api.NAME} 시험 번호')]
@@ -1156,7 +1144,7 @@ def tests(W, ctx):
 def stand_in_seqs(W, ctx):
     """core/sq/<name>/{start,tick,cancel} (+ intro skip) for every sequence S2b's seq.SERVICES does not provide yet: the
     clip(s), the length, the title / music at their events, the look requests, the signals (#sq_sig), the banner where
-    the gauntlet's fail is lethal (#warn), the event coda's grant / title at E56 (api.ev_apply / ev_title)."""
+    the gauntlet's fail is lethal (#warn)."""
     w = W.w
     E = api.ev
 
@@ -1189,15 +1177,6 @@ def stand_in_seqs(W, ctx):
                 + [S.gate(f'if score #warn {OBJ} matches 1', x) for x in warn(1)]
         elif name == 'ending':
             d[E('ending', 'music')] = [api.music(3)]
-        elif name == 'event':
-            T = api.EV_T
-            if api.EVENT['lines']:
-                d[T['line']] = [S.gate(f'if score #hrEv {OBJ} matches 1', x) for x in S.line(24)] \
-                    + [S.gate(f'if score #hrEv {OBJ} matches 2', x) for x in S.line(25)]
-            d[T['leave']] = [api.play('ev_leave')]
-            d[T['hide']] = [api.rig('state/hidden')]
-            d[T['grant']] = [x for x in (api.ev_apply(), api.ev_title()) if x]
-            d[T['black']] = [x for x in (K.ovl('black', 10, 12, 0),) if x]
         return {t: [x for x in v if x] for t, v in d.items() if [x for x in v if x]}
 
     for name in api.SEQS:
@@ -1210,11 +1189,7 @@ def stand_in_seqs(W, ctx):
             k = sorted(args)[0]
             start.append(f'$data modify storage {api.STORAGE} core.sq.{k} set value "$({k})"')
         start.append(sset('#sqdone', 0))
-        if name == 'event':
-            start += [api.rig('face/player'), f'execute if score #hrEv {OBJ} matches 1 run {api.play("ev_give")}',
-                      f'execute unless score #hrEv {OBJ} matches 1 run {api.play("ev_toast")}']
-        else:
-            start.append(api.play(api.SEQ_CLIPS[name][0]))
+        start.append(api.play(api.SEQ_CLIPS[name][0]))
         if name == 'repel':
             # the gold deflect of its first frames (the judge no longer stages it): the starburst + the light column + the sound
             start += S.fx('clash_gold', [part('minecraft:end_rod', 0.4, 0.4, 0.4, 0.15, 24), part(S.DUST['yellow'], 0.3, 0.3, 0.3, 0, 12)],

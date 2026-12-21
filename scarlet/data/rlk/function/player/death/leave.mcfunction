@@ -1,4 +1,4 @@
-# 살아서 돌아감 (@s = 플레이어): dead 가 0 이 된 뒤에 — 밖에서 되살림(rlk:fix · player/init; player/death/tick 이 알아챔), 나중의 '각성'.
+# 살아서 돌아감 (@s = 플레이어): dead 가 0 이 된 뒤에 — 밖에서 되살림(rlk:fix · player/init; player/death/tick 이 알아챔). (scarlet/: 「각성」 부활은 없다)
 # 연출을 접고, 사망 공간에 있었으면 죽은 자리(rlk:death ret)로 돌려보낸다. 런 · 테스트는 손대지 않았으므로 그대로 이어진다
 scoreboard players operation #dthWas tmp = @s dthP
 function rlk:player/death/cleanup

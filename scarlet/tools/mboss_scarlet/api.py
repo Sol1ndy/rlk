@@ -58,7 +58,7 @@ BOSS = dict(next(b for b in REG['boss'] if b['id'] == ID))
 assert BOSS['kind'] == 'special' and BOSS['n'] == N and ROOT == 'boss/scarlet', BOSS
 # scarlet/ pack (the split): no elements (every hit is physical: HIT_EL), no resistance, no level / item / xp reward fields
 assert BOSS['phases'] == [100] and 'el' not in BOSS and 'res' not in BOSS, 'one pool, no element, no resistance'
-assert (BOSS['intro'], BOSS['death']) == (1450, 1494), 'hr_design §3.6'
+assert (BOSS['intro'], BOSS['death']) == (1450, 1390), 'hr_design §3.6 (scarlet/: the ending + its tail, no coda)'
 assert (BOSS['scale'], BOSS['hit']) == (1.0, {'w': 1.2, 'h': 2.4}) and not BOSS.get('px'), 'PLAN §2.1: no hit proxies (S2d: player size)'
 NAME, SUB, COLOR = BOSS['name'], BOSS['sub'], BOSS['color']      # 홍련 / 월하곡 / #E8466A
 TITLE = (NAME, SUB, COLOR)        # mboss_lib.title(*TITLE) at the draw: clip intro_end 'draw' (CS0 610, PLAN §3.1)
@@ -435,7 +435,13 @@ DARK_LIGHT = True         # the `dark` look dims the walk light layer (False: fa
 WARN_TEXT = '베기를 완벽하게 패링해 실드를 모두 깎으세요 — 실드가 남으면 즉사합니다'   # hr_design §2.4 (the perfect-parry rule)
 WARN_HL = ('즉사', '#FF3A55')   # bossbar rlk:hr_warn: white text, this word crimson; only while a lethal gauntlet runs
 END_PROFILE = 'std'       # CS4 profile (question 7); only std is built: short (~600 t) / full (~1500 t) = a request
-END_H = {'std': 1372}     # the ending's length H (= clip `ending`, hr_design §3.5); registry death = H + EVENT['len'] + 2
+END_H = {'std': 1372}     # the ending's length H (= clip `ending`, hr_design §3.5); registry death = H + END_TAIL['len'] + 2
+# scarlet/ pack: the reward coda (화무십일홍 / 월하대작) is cut (hr_split.md: it becomes the flow's clear screen). The ending
+# holds its last frame (H_POSE: the rig and the actor hold a clip's last pose), the black comes in at H + black (in 6), the
+# lock is handed back under it at H + release, #sqdone at H + len; the framework's death finish (registry death) follows
+# under the black, then mboss/sp/won_kill: the clear title and F:flow/on_clear.
+END_TAIL = {'black': 8, 'release': 16, 'len': 16}
+END_BLACK = ('black', 6, 24, 0)   # K.ovl at H + END_TAIL['black']: opaque from H + 14 until the module cleanup clears it
 INTRO_SKIP = True         # hold the jump key (round V: Space; Shift ends a spectate) SKIP_HOLD t at any tick in SKIP_WINDOW -> black -> jump to SKIP_T (intro_end)
 SKIP_HOLD, SKIP_T, SKIP_WINDOW = 20, 1290, (20, 1270)
 # hr_design §3.0 / §3.2: CS0 and CS1 may be skipped (the jump key held SKIP_HOLD t inside the window -> ovl black, the jump to `to`)
@@ -511,11 +517,10 @@ NO_REPEAT = True                                 # no immediate repeat of an ent
 # 5. Keys, sequences, ownership, test ids, lines (PLAN §3.0, §9.0-9.2)
 P1 = ('a1', 'a2', 'a3', 'a3s', 'a4', 'a6', 'a9', 'a10', 'd4', 'tri', 'rings', 'ult', 'hcut', 'blue', 'kcut')   # p1.py
 P2 = ('mx', 'nb', 'q', 'a8', 'a13')                 # p_ghost.py -> p/<key>/** (P2's three entries + the gauntlets G1 / G2)
-SEQS = ('intro', 'cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'ending', 'event')   # H2: seq.py -> seq/<name>/**
+SEQS = ('intro', 'cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'ending')   # H2: seq.py -> seq/<name>/** (scarlet/: no coda)
 SEQ_CONTRACT = 2          # seq.py declares `CONTRACT = 2` once it implements this table (else: the core stand-ins)
 SEQ_CLIPS = {'intro': ('intro', 'intro_end'), 'cs1': ('cs1',), 'lead60': ('lead60',), 'repel': ('repel',),
-             'lead5': ('lead5',), 'lead_re': ('lead_re',), 'ending': ('ending',),
-             'event': ('ev_give', 'ev_toast', 'ev_leave')}
+             'lead5': ('lead5',), 'lead_re': ('lead_re',), 'ending': ('ending',)}
 SEQ_ARGS = {'repel': {'at': (60, 5)}, 'lead_re': {'g': ('a8', 'a13')}}   # macro args of seq/<name>/start
 SEQ_EXTRA = {'intro': ('skip',), 'cs1': ('skip',)}   # seq/<name>/skip: the core calls it after SKIP_HOLD t of sneak (SKIP)
 # A sequence never calls core functions: it signals the core through the score SEQ_SIGNAL (objective OBJ, S2b's #sq_
@@ -523,8 +528,7 @@ SEQ_EXTRA = {'intro': ('skip',), 'cs1': ('skip',)}   # seq/<name>/skip: the core
 # COUNTER_PM[at][i - 1] via mboss/true_hit, 'kill' = true_pct 100; refill: shield/arm) and resets it to 0.
 SEQ_SIGNAL = '#sq_sig'
 SIG = {'hp1': 1, 'hp2': 2, 'hp3': 3, 'refill': 4}   # repel: hp1-hp3 at COUNTER_EV; lead60 (tick 0) / lead5 / lead_re: refill
-SEQ_LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 140, 'lead5': 116, 'lead_re': 60, 'ending': 1372,
-           'event': 120}
+SEQ_LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 140, 'lead5': 116, 'lead_re': 60, 'ending': 1372}
 # hr_design §3.0-3.5 (lane H2): the stage, CS0's fixed stage, the contacts (stage frame ST(r, u, f), blocks), the actor
 STAGE_FMAX = {'cs1': 10, 'repel': 10, 'ending': 12}    # the stage's forward must pass mv/ok this far, else it faces C
 CS0_P0 = (881.28, 201.0, 25.55)                         # CS0 stage origin: start + CS0_WALK_BACK b toward SEAT_POS
@@ -580,6 +584,7 @@ CINE_APPROACH_RULE = {'coil': 4, 'hold': 0.3, 'sink': 0.03, 'wind': 0.25, 'burst
 CINE_WALKS = (('intro', 0, 110, 'I1 the actor walks into the arena'), ('intro', 1040, 1150, 'I15 she steps off the rock and walks in'),
               ('intro', 1230, 1260, 'I16 her leap to the fight mark'), ('ending', 1090, 1156, 'E16 she walks in for the greeting'))
 ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372, 'coda': 120}   # H3: tools/player_motion/cine/<id>.json
+ACTOR_UNUSED = ('coda',)   # scarlet/: still built by build_player_cine.mjs (its ending 1372 = coda 0 check), never played
 ACTOR_LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'air': 7.0}   # the actor's displacement from the stage origin
 ACTOR_MANIFEST = _TOOLS / 'player_motion/cine/manifest.json'                      # H3 writes it
 ACTOR_CALLS = {'spawn': [], 'play': ['clip'], 'tick': [], 'face': ['yaw'], 'stop': []}   # function rlk:char/cine/<call>
@@ -596,10 +601,10 @@ TEST_IDS = {1: 'a1', 2: 'a2', 3: 'a3', 4: 'a4', 5: 'a6', 6: 'a9', 7: 'a10', 8: '
             12: 'ult', 13: 'hcut', 14: 'blue', 15: 'kcut', 16: 'mx', 17: 'nb', 18: 'q', 19: 'groggy now',
             20: 'cs1 -> lead60 -> a8', 21: 'a8 now (5/5)', 22: 'a8 with the gauge at 0 (repel -> p2)', 23: 'a8 fail',
             24: 'repel {at:60} only', 26: 'lead5 + a13', 27: 'a13 now',
-            28: 'a13 with the gauge at 0 (repel -> kill -> ending -> coda)', 29: 'a13 fail (instant death; test/defeat)',
+            28: 'a13 with the gauge at 0 (repel -> kill -> ending)', 29: 'a13 fail (instant death; test/defeat)',
             30: 'intro replay', 32: 'look crimson', 33: 'p2 now (skip cs1 / a8)', 34: 'HP = 5 % floor + 1',
             35: 'intro skip at tick 100', 36: 'cs1 skip at tick 100', 37: 'gauge = 50', 38: 'balance = 1',
-            80: 'HP = next floor + 1', 90: 'next event random', 91: 'next event = item', 92: 'next event = buff', 99: 'hold'}
+            80: 'HP = next floor + 1', 99: 'hold'}
 TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월', 4: '월하 낙참 + 공중 원륜', 5: '후방 섬보',
                    6: '황광 원참', 7: '황광 낙참', 8: '쌍월참', 9: '원월 사연', 10: '돌진 삼월참', 11: '회전 월륜',
                    12: '회전 월륜 → 공간 참 (게이지 가득)', 13: '황광 섬월', 14: '청광 돌파', 15: '황광 난참',
@@ -609,8 +614,7 @@ TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월'
                    27: '필살 · 자영 연참', 28: '필살 (실드 0칸 → 엔딩)', 29: '필살 실패 (즉사)', 30: '등장 다시',
                    32: '붉은 들판', 33: '2페이즈로', 34: '체력 = 5% + 1', 35: '등장 건너뛰기 (100틱)',
                    36: '60% 컷신 건너뛰기 (100틱)', 37: '게이지 가득', 38: '균형치 1칸',
-                   80: '체력 = 다음 바닥 + 1', 90: '다음 이벤트 무작위',
-                   91: '다음 이벤트 = 화무십일홍', 92: '다음 이벤트 = 월하대작', 99: '멈춤'}
+                   80: '체력 = 다음 바닥 + 1', 99: '멈춤'}
 LOCK_IDS = tuple(i for i in sorted(TEST_IDS) if 1 <= i <= 18)
 # Lines (PLAN §3.0, verbatim from the user's wiki pages w1 / w2 and the footage subtitles; speaker 홍련): kit
 # fx/hud/line {id} types two syllables per 2-t step with block.note_block.hat 0.3, holds, clears; a new line replaces a
@@ -637,34 +641,29 @@ LINES = {1: '꽃 속에 술 한 병 놓고,',
          20: '다음 번에 만나면, 그땐 같이 한잔 하면 좋을 텐데...',
          21: '달빛과 바람을 안주 삼아... 말일세.',
          22: '어디 보자, 낭자네에선 이렇게 인사한다고 들었는데...',
-         23: '당신의 기억이 이어지기를.',
-         24: '조심하게. 칼자루를 쥐었다고 그 검의 주인이 되는 것은 아니니.',
-         25: '한잔할 텐가? 안주는 달빛과 바람일세.'}
+         23: '당신의 기억이 이어지기를.'}       # (24 / 25 were the cut reward coda's lines)
 LINE_COLOR = '#F2D0E8'
 # LINE_AT[id] = (where, tick, ticks on screen): where = a clip (its played tick; the sequence / pattern playing it calls
-# the line at that tick) or 'event' (the §7 coda, E-tick); the clip event l<id> sits at the same tick.
+# the line at that tick); the clip event l<id> sits at the same tick.
 LINE_AT = {1: ('intro', 258, 54), 2: ('intro', 340, 60), 3: ('intro', 462, 60), 4: ('intro', 540, 84),
            5: ('intro', 690, 130), 6: ('intro', 838, 64), 7: ('intro', 906, 44), 8: ('intro', 980, 44),
            9: ('intro', 1044, 90), 10: ('intro', 1140, 70), 11: ('intro_end', 4, 62), 12: ('a6', 12, 63),
            13: ('cs1', 110, 52), 14: ('cs1', 232, 40), 15: ('cs1', 578, 36), 16: ('cs1', 618, 36),
            17: ('ending', 420, 58), 18: ('ending', 486, 66), 19: ('ending', 628, 42), 20: ('ending', 716, 118),
-           21: ('ending', 910, 128), 22: ('ending', 1082, 128), 23: ('ending', 1230, 88),
-           24: ('event', 4, 48), 25: ('event', 4, 48)}    # hr_design §3 (24 item branch, 25 buff branch: EVENT['lines'])
+           21: ('ending', 910, 128), 22: ('ending', 1082, 128), 23: ('ending', 1230, 88)}    # hr_design §3
 # F2 (HR-16): a line wider than LINE_MAX_PX font px (the subtitle is drawn at 2x and never wraps: 192 px fits the Auto GUI
 # width of 1920 x 1200, 384 GUI px, and every wider one) is shown as consecutive subtitles split at its natural pause, typed
 # one after the other inside its LINE_AT hold (the hold split by the pages' widths); the pages joined with one space are the
 # line verbatim (LINES stays whole). As the footage shows its long line as two subtitles (15 / 16).
 LINE_MAX_PX = 192
 LINE_PAGES = {5: ('그리고 이제 친구가 와 주었으니', '월하독작이 아니라, 대작이 되겠구만.'),
-              22: ('어디 보자,', '낭자네에선 이렇게 인사한다고 들었는데...'),
-              24: ('조심하게. 칼자루를 쥐었다고', '그 검의 주인이 되는 것은 아니니.')}
+              22: ('어디 보자,', '낭자네에선 이렇게 인사한다고 들었는데...')}
 MUSIC_AT = {1: ('intro_end', 'music'), 2: ('cs1', 'music'), 3: ('ending', 'music')}   # api.music(ph) at these events
 
 # =============================================================================================
 # 6. Scores, tags, storage, resource ids (PLAN §9.0 namespaces). Module state = fake players in objective `hr` (S3's
 # init / uninstall); each stage only adds fake players with its own prefix: core CORE_FP, a pattern `#<key>_<x>`, the
-# ghost helpers `#g_<x>`, sequences `#sq_<x>`, the event EV_FP. Rig objectives hrRig* (S2a), kit objectives hrFx* (S1K),
-# the buff objective hrMoon (SR, per player).
+# ghost helpers `#g_<x>`, sequences `#sq_<x>`. Rig objectives hrRig* (S2a), kit objectives hrFx* (S1K).
 OBJ = 'hr'
 CORE_FP = ('#ph', '#pat', '#pt', '#done', '#clk', '#rigc', '#rigt', '#sq', '#sqdone', '#hud', '#fl', '#tst', '#lock',
            '#last', '#last2', '#rear', '#far', '#dec', '#rec', '#hits', '#a6cd', '#gres', '#gk',
@@ -686,7 +685,7 @@ CORE_FP += (('#t', '#t2', '#t3', '#t4', '#t5', '#cn1', '#cn1000') + tuple(f'#c{c
             + tuple(f'#ai_w{k}' for k in P1 + P2) + tuple(f'#cd_{k}' for k in COOLDOWN))
 RIG_OBJ_PREFIX, KIT_OBJ_PREFIX = 'hrRig', 'hrFx'
 TAGS = {'part': 'rlk_hr_part', 'anchor': 'rlk_hr_anchor', 'fx': 'rlk_hr_fx', 'deco': 'rlk_hr_deco', 'pat': 'rlk_hr_p',
-        'cut': 'rlk_hr_cut', 'ghost': 'rlk_hr_ghost', 'down': 'rlk_hr_down', 'stage': 'rlk_hr_stage', 'ev': 'rlk_hr_ev'}
+        'cut': 'rlk_hr_cut', 'ghost': 'rlk_hr_ghost', 'down': 'rlk_hr_down', 'stage': 'rlk_hr_stage'}
 # I1 (request s3-5): the rig's shadow and S3's own tags, folded in (the module cleanup / uninstall kill every value but
 # 'ghost', which they remove from the body): the pip windows, the aim lock / dash probe / A9 spot markers, the P2-entry and
 # near-spot probes, the decor props by name.
@@ -695,7 +694,7 @@ TAGS.update({'shadow': 'rlk_hr_shadow', 'pip': 'rlk_hr_pip', 'lock': 'rlk_hr_loc
              'deco_lotus': 'rlk_hr_deco_lotus', 'deco_seat_rock': 'rlk_hr_deco_seat_rock'})
 #     pattern markers carry rlk_hr_p + rlk_hr_p_<key>; every part rlk_hr_<part>; everything spawned rlk_room rlk_mb_aux
 STORAGE = 'rlk:hr'
-STORAGE_KEYS = {'core': 'S3', 'rig': 'S2a', 'seq': 'S2b', 'fx': 'S1K', 'g': 'S4', 'ev': 'S3'}   # rlk:hr <key>.* owner
+STORAGE_KEYS = {'core': 'S3', 'rig': 'S2a', 'seq': 'S2b', 'fx': 'S1K', 'g': 'S4'}   # rlk:hr <key>.* owner
 RIG_UUID = '524c4b4d-4852-4400-8000-0000000000{:02x}'   # part NN 00..28 (= PARTS order), shadow 0x40
 SHADOW_NN = 0x40
 RP_RIG = 'rlk:mboss/scarlet/'           # S2a (rig models, the ghost model, item_sword)
@@ -844,7 +843,8 @@ CLIPS = {k: (ln, lp, {e: t for e, t in ev_.items() if e != 'end'}) for k, (ln, l
 CLIP_ORDER = tuple(CLIPS)
 assert len(CLIPS) == 59                 # hr_design §5.1: 47 - 3 (sq1, lead_down, lead_stand) + 3 lead-ins + 12 fight clips
 CINE_CLIPS = ('intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending')   # H2 / H2c (scarlet_cine.mjs)
-EV_CLIPS = ('ev_give', 'ev_toast', 'ev_leave')                                                    # S2a (§7)
+EV_CLIPS = ('ev_give', 'ev_toast', 'ev_leave')     # S2a (§7): the cut coda's; kept in the rig (build_scarlet_rig.mjs takes
+#                                                  item_sword's toss offset from ev_give 29), never played in scarlet/
 NEW_FIGHT_CLIPS = ('grog_in', 'd4', 'tri', 'rings', 'ult', 'hcut', 'blue', 'kcut', 'mx', 'nb', 'q_grab', 'q_air')   # H1 / H1c
 UNUSED_CLIPS = ('a7_tell', 'a7_throw', 'g_deflect')     # kept in the rig, never played from H1's build on (hr_design §2.3)
 # the rig generator takes owners 'S2b' / 'H2' from scarlet_cine.mjs and 'S2a' / 'H1' from scarlet_clips.mjs
@@ -1338,7 +1338,7 @@ class Service:
     sequence starts, the HP steps (the sequence marks COUNTER_EV, the core applies them) and the intro skip input; a
     sequence owns its clips, sounds, kit effects / props, lines (K.hud('line')), titles, overlays, push rings, the look
     requests (arena_look), the body moves (mboss/mv/* + mv/ok) and the music line of its music event (music(ph)). The
-    event coda calls the event logic only through ev_apply() / ev_title()."""
+    reward coda (`event`) is cut in the scarlet/ pack."""
     name: str
     clip: tuple
     build: object
@@ -1558,52 +1558,11 @@ def music(ph):
     return L.music(int(ph))
 
 
-# FN-a / FN-b / FN-c (S1, PLAN §7.1.3-7.1.5): the registry fields S1 adds (with their validation) and the literal hook
-# line in mboss/sp/reward for an enabled entry with rwHook.
-FN_FIELDS = {'winWord': '도전 성공', 'rwHook': True, 'poof': False}
+# FN-a / FN-c (S1, PLAN §7.1.3-7.1.5): the registry fields S1 adds (with their validation). scarlet/ pack: no FN-b reward
+# hook (rwHook false): the reward coda is cut, mboss/sp/won_kill shows the clear title and calls F:flow/on_clear.
+FN_FIELDS = {'winWord': '도전 성공', 'rwHook': False, 'poof': False}
 WIN_WORD = FN_FIELDS['winWord']
-RW_HOOK_LINE = f'execute if data storage rlk:mboss cur{{id:"{ID}"}} as @a[tag=player,limit=1] run function {NS}reward'
-
-# ---------------------------------------------------------------------------------------------
-# 9b. PLAN §7: reward -> event -> item -> buff (frozen names; S3 reward.py writes ev/** + reward, S2b seq/event stages
-# the coda, SR hand-writes the item and the buff)
-EVENT = {'item_pm': 500,           # per mille for the item branch (written as a literal: regenerate to change)
-         'buff_scope': 'run',      # 'run' (reset by player/reset_one) | 'forever' (question 1, PLAN §7.5.3)
-         'item_enh': 1,            # the granted star (1 = ★☆☆; 0 = the pack's usual ☆☆☆)
-         'lines': True,            # the coda's typed lines 24 / 25 (False = a wordless coda)
-         'len': 120}               # the coda E0-E120 after H
-EV_T = {'line': 4, 'line_clear': 52, 'present': 12, 'toss': 30, 'leave': 34, 'hide': 40, 'arrive': 42, 'beam': 44,
-        'grant': 56, 'black': 110, 'end': 120}      # coda E-ticks (PLAN §7.3.2)
-assert BOSS['death'] == END_H[END_PROFILE] + EVENT['len'] + 2
-EV_BRANCH = {'none': 0, 'item': 1, 'buff': 2}       # #hrEv hr
-EV_FP = ('#hrEv', '#hrEvDone', '#hrEvDrop')         # objective OBJ; not touched by cleanup; cleared by the reward hook,
-#                                                     spawn and uninstall
-EV_FORCE = 'ev.force'                               # storage rlk:hr: "item" | "buff" (tests 91 / 92; 90 removes it)
-EV_TEST_IDS = {90: None, 91: 'item', 92: 'buff'}
-EV_CALLS = ('ev/roll', 'ev/apply', 'ev/reset')
-REWARD_HOOK = 'reward'                              # F:boss/scarlet/reward (FN-b), @s = the player, not positioned
-# scarlet/ pack: the coda keeps its two branches as pictures only (item = the thrown sword, buff = the moonlight orb); the
-# grant at E56 (ev/apply) gives nothing, there is no event title and no chat record (no items, no buffs in this pack).
-ITEM_VANILLA = 'minecraft:iron_sword'
-
-
-def reward_ready():
-    """True once S3's reward.py has its services (the D0 stub has SERVICES = [])."""
-    try:
-        from mboss_scarlet import reward as _R
-    except ImportError:
-        return False
-    return bool(getattr(_R, 'SERVICES', None))
-
-
-def ev_apply():
-    """The coda's grant line at E56 (seq/event, S2b): '' until reward_ready()."""
-    return f'function {NS}ev/apply' if reward_ready() else ''
-
-
-def ev_title():
-    """The coda's event title line at E56: always '' in the scarlet/ pack (no item / buff to name)."""
-    return ''
+assert all(BOSS.get(k, False) == v for k, v in FN_FIELDS.items()), 'registry winWord / rwHook / poof'
 
 # =============================================================================================
 # Self-checks (pure data, run at import) and the full check (--check)
@@ -1665,7 +1624,7 @@ def _check_contract():
     assert all(k in P1 + P2 for k in list(MID_MAX) + list(MID_MIN) + list(PAT_END) + list(DASH_BEYOND))
     for fp in (1, 2):
         assert all(k in WEIGHTS or k in TRIGGER_ONLY for k in FAR_RULE[fp]) and FAR_RULE['fallback'][1] in P1
-    assert sorted(LINES) == list(range(1, 26)) and all(LINES.values())
+    assert sorted(LINES) == list(range(1, 24)) and all(LINES.values())
     assert sorted(LINE_AT) == sorted(LINES), 'every line has a place'
     assert all(i in LINES and len(p) >= 2 and ' '.join(p) == LINES[i] for i, p in LINE_PAGES.items()), 'LINE_PAGES verbatim'
     for i, (where, t, hold) in LINE_AT.items():
@@ -1675,18 +1634,19 @@ def _check_contract():
             if f'l{i}' in CLIPS[where][2]:
                 assert ev(where, f'l{i}') == t, (i, where, t)
         else:
-            assert where == 'event' and t + hold <= EV_T['grant'], (i, where)
+            raise AssertionError((i, where))
     for ph, (clip, e) in MUSIC_AT.items():
         assert e in CLIPS[clip][2], (ph, clip)
     keys = set(P1 + P2)
     assert {TEST_IDS[i] for i in LOCK_IDS} == keys - set(GAUNTLETS) and len(P1 + P2) == len(keys)
     assert not {11, 25, 31} & {i for i, v in TEST_IDS.items() if v in ('r1', 'down window', 'look dark on / off')}
     assert TEST_IDS[21].startswith('a8') and TEST_IDS[27].startswith('a13')
-    assert set(TEST_HELP_NAMES) == set(TEST_IDS) and set(EV_TEST_IDS) <= set(TEST_IDS)
+    assert set(TEST_HELP_NAMES) == set(TEST_IDS)
     assert set(WEIGHTS) | set(TRIGGER_ONLY) <= keys and set(COOLDOWN) <= keys and set(WEIGHTS) & set(TRIGGER_ONLY) == set()
     assert set(SEQ_CLIPS) == set(SEQS) == set(SEQ_LEN) and all(c in CLIPS for cs in SEQ_CLIPS.values() for c in cs)
     assert SEQ_LEN['intro'] == CLIPS['intro'][0] + CLIPS['intro_end'][0] <= BOSS['intro'] and SKIP_T == CLIPS['intro'][0]
-    assert SEQ_LEN['ending'] == CLIPS['ending'][0] == END_H['std'] and SEQ_LEN['event'] == EVENT['len']
+    assert SEQ_LEN['ending'] == CLIPS['ending'][0] == END_H['std'] and BOSS['death'] == END_H[END_PROFILE] + END_TAIL['len'] + 2
+    assert 0 < END_TAIL['black'] + END_BLACK[1] <= END_TAIL['release'] <= END_TAIL['len'], 'the hand-back under the opaque black'
     for s in ('cs1', 'lead60', 'repel', 'lead5', 'lead_re'):
         assert SEQ_LEN[s] == CLIPS[s][0], s
     assert len(CINE_CLIPS) == 8 and len(EV_CLIPS) == 3 and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 39
@@ -1699,7 +1659,7 @@ def _check_contract():
     for cid, (sq, (t0, t1), pt, _what) in CONTACT.items():
         assert sq in SEQS and 0 <= t0 <= t1 <= SEQ_LEN[sq] and len(pt) == 3, cid
     assert ACTOR_CLIPS == {'cs0': SEQ_LEN['intro'], 'cs1': SEQ_LEN['cs1'], 'repel': SEQ_LEN['repel'],
-                           'ending': SEQ_LEN['ending'], 'coda': SEQ_LEN['event']}
+                           'ending': SEQ_LEN['ending'], 'coda': 120} and set(ACTOR_UNUSED) <= set(ACTOR_CLIPS)
     # the new-combat constants (hr_design §1.2, §2.1)
     assert GAUGE['max'] == PIPS * GAUGE['seg'] and FLASH_SND.keys() == FLASH.keys()
     for _name, (_kit, _a) in list(FLASH.items()) + [('cue', CUE_KIT)]:

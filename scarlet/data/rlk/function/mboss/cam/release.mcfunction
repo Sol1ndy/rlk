@@ -24,5 +24,3 @@ function rlk:mboss/cam/unveil
 execute unless score @s dead matches 1 run function rlk:mboss/cam/back
 data remove storage rlk:mboss camret
 function rlk:char/cine/stop
-execute if score #mbCamSap mb matches 1.. run tellraw @s [{"text":"◇ ","color":"#5B9BF0"},{"text":"사파이어 +","color":"#5B9BF0"},{"score":{"name":"#mbCamSap","objective":"mb"},"color":"#5B9BF0"}]
-scoreboard players set #mbCamSap mb 0

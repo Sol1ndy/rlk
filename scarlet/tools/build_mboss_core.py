@@ -603,9 +603,15 @@ w('safe_start', '$execute in minecraft:overworld run tp @e[tag=rlk_safe,limit=1]
 # Won / cancelled / cleanup
 
 w('forget', '''
+# The fight record and the test flags go (sp/won_kill, sp/won_cancel, cleanup: every end of a fight). roguelike/ cleared
+# #mbTest / #mbForce / #mbLock at its run start / end; the scarlet/ pack has no run, so a test fight that ended by a death
+# or a reset no longer leaves them set for the next real start.
 data remove storage rlk:mboss cur
 scoreboard players set #mbId mb 0
 scoreboard players set #mbKilled mb 0
+scoreboard players set #mbTest mb 0
+scoreboard players set #mbForce mb 0
+scoreboard players set #mbLock mb 0
 ''')
 w('cleanup_aux', '''
 # Every entity of the fight (body, rig, hazards, props, aux objects, arena marker; chapter arena props, cm.md 12).
@@ -2832,7 +2838,6 @@ attribute @s minecraft:scale modifier add {L.CAM_MOD} 1 add_multiplied_total
 attribute @s minecraft:camera_distance modifier add {L.CAM_MOD} 32 add_value
 execute unless score {L.CAM_RESEND[0]} {L.CAM_RESEND[1]} matches {L.CAM_RESEND_HOLD}.. run scoreboard players set {L.CAM_RESEND[0]} {L.CAM_RESEND[1]} {L.CAM_RESEND_HOLD}
 scoreboard players set #mbCamIn mb 0
-scoreboard players set #mbCamSap mb 0
 gamemode spectator @s
 kill @e[tag=rlk_vseat]
 # (round Y) the two living entities of a hold shrunk and unlit, the combat effect cards gone: mboss/cam/veil_in
@@ -2865,9 +2870,7 @@ function rlk:mboss/cam/unveil
 # dead / in the selection space: those own the player's place (as view/teardown)
 execute unless score @s dead matches 1 run function rlk:mboss/cam/back
 data remove storage rlk:mboss camret
-""" + ('function rlk:char/cine/stop\n' if CINE_STOP else '') + """execute if score #mbCamSap mb matches 1.. run tellraw @s [{"text":"◇ ","color":"#5B9BF0"},{"text":"사파이어 +","color":"#5B9BF0"},{"score":{"name":"#mbCamSap","objective":"mb"},"color":"#5B9BF0"}]
-scoreboard players set #mbCamSap mb 0
-""")
+""" + ('function rlk:char/cine/stop\n' if CINE_STOP else '') + """""")
 SEAT_NEW = [l for l in (L.FN / 'view/seat_new.mcfunction').read_text(encoding='utf-8').split('\n')
             if l.strip() and not l.startswith('#') and not l.startswith('tellraw ')]
 assert len(SEAT_NEW) == 3 and SEAT_NEW[0].startswith('summon minecraft:armor_stand ') and 'rlk_vseat' in SEAT_NEW[0], SEAT_NEW
@@ -3666,7 +3669,7 @@ w('sp/won', '\n'.join([
        'return 0']))
 w('sp/won_kill', '''
 # The special was killed: the clear title and the module's reward hook (sp/reward), the test line, forget, then the
-# flow's clear hook F:flow/on_clear (the ending and its coda are over: they ran in the death sequence). Returns 1.
+# flow's clear hook F:flow/on_clear (the ending is over: it ran in the death sequence). Returns 1.
 function rlk:mboss/sp/reward
 execute if score #mbTest mb matches 1 if data storage rlk:mboss cur run function rlk:mboss/test/won with storage rlk:mboss cur
 function rlk:mboss/forget
@@ -3679,7 +3682,7 @@ SP_OPT_LINES = [L.special_hook_line(b, f) for b in SPECS for f in L.SPECIAL_OPT_
 w('sp/reward', '''
 # The clear title "<name> 처치" ("<name> <cur.winWord>" when the entry sets its own word: hr FN-a), then the reward hook
 # of an entry with rwHook (hr FN-b: one literal line per such enabled special, run as the player). No level, no item, no
-# gold in this pack: the hook only closes the module's own state.
+# gold in this pack; 홍련's entry sets no rwHook (her reward coda is cut: the flow's clear screen follows in on_clear).
 title @a[tag=player] times 8 50 14
 title @a[tag=player] subtitle ""
 execute unless data storage rlk:mboss cur.winWord run title @a[tag=player] title [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{text:" 처치",color:"#FFE08A",bold:true}]

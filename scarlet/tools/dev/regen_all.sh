@@ -8,8 +8,9 @@
 #   node tools/build_player_rig.mjs --datapack . --resourcepack <RP>   (also writes char/motion/**, char/cine/**: run it
 #                                                                       after editing tools/player_motion/** or the rig builders)
 #   node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>
-# and the RP halves of build_mboss_hr_fx.py / build_balance.py / build_combat_fx.py (--resourcepack <RP>), build_bossbar.py,
-# build_fade.py, build_blank_tex.py.
+# and the RP halves of build_mboss_hr_fx.py / build_balance.py / build_combat_fx.py (--resourcepack <RP>), build_bossbar.py
+# (needs --resourcepack; it ALSO writes the datapack's bossui/**: run it instead of editing bossui/ by hand), build_fade.py,
+# build_blank_tex.py.
 # Each generator's output goes to one log file, shown only on failure. Log dir: $RLK_REGEN_LOGDIR (default: mktemp in $TMPDIR).
 DP=$(cd "$(dirname "$0")/../.." && pwd)
 for a in "$@"; do DP=$a; done

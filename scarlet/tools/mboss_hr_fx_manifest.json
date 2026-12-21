@@ -3739,34 +3739,6 @@
    "on_screen": 88,
    "colour": "#F2D0E8",
    "width": 98
-  },
-  "24": {
-   "text": "조심하게. 칼자루를 쥐었다고 그 검의 주인이 되는 것은 아니니.",
-   "steps": 15,
-   "on_screen": 48,
-   "colour": "#F2D0E8",
-   "width": 236,
-   "pages": [
-    {
-     "text": "조심하게. 칼자루를 쥐었다고",
-     "from": 0,
-     "to": 22,
-     "width": 106
-    },
-    {
-     "text": "그 검의 주인이 되는 것은 아니니.",
-     "from": 22,
-     "to": 48,
-     "width": 126
-    }
-   ]
-  },
-  "25": {
-   "text": "한잔할 텐가? 안주는 달빛과 바람일세.",
-   "steps": 10,
-   "on_screen": 48,
-   "colour": "#F2D0E8",
-   "width": 144
   }
  },
  "line_max_px": 192,

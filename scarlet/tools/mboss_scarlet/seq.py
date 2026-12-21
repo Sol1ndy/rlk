@@ -1,6 +1,7 @@
 """Sequences of 홍련 (Scarlet) on the new combat: CS0 `intro` (+ the skip), CS1 `cs1` (+ the skip), the lead-ins `lead60` /
-`lead5` / `lead_re {g}`, the repel counter `repel {at}`, the `ending` and the event coda `event` (tools/dev/plan/combat/
-hr_design.md §3, §8; owner lane H2). The camera tables live here too (tools/mboss_scarlet/cam.py builds their lines).
+`lead5` / `lead_re {g}`, the repel counter `repel {at}` and the `ending` with its tail (tools/dev/plan/combat/hr_design.md
+§3, §8; owner lane H2). scarlet/ pack: the reward coda `event` (화무십일홍 / 월하대작) is cut (hr_split.md: the flow's clear
+screen takes its place): the ending holds its last frame, goes black and hands the player back (api.END_TAIL). The camera tables live here too (tools/mboss_scarlet/cam.py builds their lines).
 
 CONTRACT = 2 below is the marker tools/build_mboss_scarlet.py looks for (api.SEQ_CONTRACT): this file implements api.SEQS.
 
@@ -37,7 +38,7 @@ feet and head; mv/ok's safe disc would refuse a contact point next to a player w
 where the design names it (the stage's forward, her CS1 mark, the ending's landing mark).
 
 World entities a sequence makes: the stage markers, a one-tick helper marker, the kit prop cards (petals: rlk_hr_sqp), the
-event's thrown sword / moonlight orb, the cameras and their texts (the framework's, mboss/cam/spawn_at), all tagged rlk_room
+cameras and their texts (the framework's, mboss/cam/spawn_at), all tagged rlk_room
 rlk_mb_aux.
 
 Round V (lane VC, tools/dev/plan/combat/v_brief.md §3 "VC"; the facts in review/v/client_facts.md and vc_progress.md):
@@ -72,7 +73,6 @@ STAGE = f'@e[type=minecraft:marker,tag={STAGE_T},limit=1]'
 STAGE2 = f'@e[type=minecraft:marker,tag={STAGE2_T},limit=1]'
 ANCHOR = f'@e[type=minecraft:marker,tag={api.TAGS["anchor"]},limit=1]'
 ARENA = '@e[tag=rlk_mb_arena,limit=1]'
-EV_T = api.TAGS['ev']
 PROP_T = 'rlk_hr_sqp'                                                # the kit prop cards a sequence makes (the petals)
 HELP_T = 'rlk_hr_sqh'                                                # a one-tick helper marker (killed in the same function)
 HELP = f'@e[type=minecraft:marker,tag={HELP_T},limit=1]'
@@ -106,10 +106,10 @@ RIG_T = f'{api.RIG_OBJ_PREFIX}T'                                     # the rig's
 A, B = 1, 2                                                          # camera A = rlk_mb_cam1, B = rlk_mb_cam2
 ST, ST2, HR, WP, ENT = C.ST, C.ST2, C.HR, C.W, C.ENT
 MOON = WP(*api.MOON_POS)
-# lock spans [t0, t1) on the sequence clock (hr_design §3.0): the request runs on t0 .. t1 - 1; the coda's black (CODA_BLACK)
-# is opaque from E116, so its hand-back at E118 happens under it (HF-B, HB-05)
+# lock spans [t0, t1) on the sequence clock (hr_design §3.0): the request runs on t0 .. t1 - 1; the ending's black
+# (api.END_BLACK at H + END_TAIL['black']) is opaque before its hand-back at H + END_TAIL['release'] (HF-B, HB-05)
 LOCK = {'intro': (0, api.SEQ_LEN['intro']), 'cs1': (0, api.SEQ_LEN['cs1']), 'repel': (0, api.SEQ_LEN['repel']),
-        'ending': (0, api.SEQ_LEN['ending'] + 1), 'event': (0, 118)}
+        'ending': (0, api.SEQ_LEN['ending'] + api.END_TAIL['release'])}
 TRACKS = {}                                                          # name -> cam.Track (filled by the builders; tests read it)
 STAGED = {}                                                          # name -> [(tick, 'ST' | 'ST2', f, note)]: her marks on the axis
 
@@ -185,7 +185,7 @@ def floor_pt(f, r=0.0, frame='ST'):
 # The cutscenes the footage plays without the HUD hold the player's actionbar HUD on every tick (hudHold 2; player/hud/tick
 # rests while it is >= 1); every locked sequence does (the spectator has no hotbar to go with it, hr_design §3.0), and each
 # blanks the last actionbar once at its start (the hold only stops new sends).
-HUD_OFF = ('intro', 'cs1', 'repel', 'ending', 'event')
+HUD_OFF = ('intro', 'cs1', 'repel', 'ending')
 HUD_HOLD = 'scoreboard players set @a[tag=player] hudHold 2'
 HUD_BLANK = 'title @a[tag=player] actionbar ""'
 HUD_FREE = 'scoreboard players set @a[tag=player] hudHold 0'          # a cancel: the HUD is back at once
@@ -229,7 +229,6 @@ HER = {
                _row(334, 650, (0, 0, 9), fr='ST2'), _row(650, 700, (0, 0, 9), y0=180, y1=360, fr='ST2'),
                _row(700, 1072, (0, 0, 9), y0=0, fr='ST2'), _row(1072, 1094, (0, 0, 9), y0=0, y1=180, fr='ST2'),
                _row(1094, 1154, (0, 0, 9), (0, 0, 4.5), fr='ST2'), _row(1154, 1500, (0, 0, 4.5), fr='ST2')],
-    'event': [_row(0, 200, (0, 0, 4.5), fr='ST2')],
 }
 
 
@@ -274,7 +273,7 @@ def line_steps(lid, hold):
 
 
 def say(s, t, lid, cond=''):
-    """Line `lid` from tick t of timeline s (cond: an execute condition for both drawings, e.g. the coda's branch)."""
+    """Line `lid` from tick t of timeline s (cond: an execute condition for both drawings)."""
     hold = api.LINE_AT[lid][2]
     held = f'entity @a[tag=player,tag={HOLD_TAG}]'
     kit = line(lid)
@@ -416,7 +415,7 @@ def actor_man():
     m = json.loads(api.ACTOR_MANIFEST.read_text(encoding='utf-8'))
     assert m['tags']['root'] in ACTOR_ROOT and m['calls']['spawn'] == 'rlk:char/cine/spawn', (m['tags'], m['calls'])
     assert all(m['clips'][c]['len'] == n for c, n in (('cs0', api.SEQ_LEN['intro']), ('cs1', api.SEQ_LEN['cs1']), ('repel', api.SEQ_LEN['repel']),
-                                                       ('ending', api.SEQ_LEN['ending']), ('coda', api.SEQ_LEN['event']))), 'actor clip lengths'
+                                                       ('ending', api.SEQ_LEN['ending']), ('coda', api.ACTOR_CLIPS['coda']))), 'actor clip lengths'
     return m
 
 
@@ -432,7 +431,7 @@ def actor_steps(clip, lo, hi, fallback):
 def actor_spawn(clip, carry=False, chained=False):
     """The actor at the stage, rotated as it, playing `clip` (spawn runs as the player; never in developer mode: the player
     is the body there and nothing is hidden). `carry`: the sequence before hands its actor over (the ending after the repel's
-    lethal kick, the coda after the ending: H3's clips meet pose-exact, repel 129 = ending 0, ending 1372 = coda 0): no new
+    lethal kick: H3's clips meet pose-exact, repel 129 = ending 0; scarlet/ has no coda after the ending): no new
     spawn while it stands. `chained`: the start inherits the lock state (write(chain=True)): no actor for a run whose lock
     was already lost."""
     sp = api.actor('spawn')
@@ -447,7 +446,7 @@ def actor_spawn(clip, carry=False, chained=False):
 def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track=None, chain=False, fin=True, keep=False, skip=False):
     """seq/<name>/{start,tick,cancel} + k/<t> + kb/<a>_<b>; for a locked sequence (LOCK) also lock / unlock / fin / cam +
     c/<t> + cb/<a>_<b>. start = its head lines, #sqdone 0, the lock of tick 0, then the tick-0 lines. `chain`: the lock is
-    inherited from the sequence before (the coda after the ending): the interrupt flag is not reset. `fin`: the stands,
+    inherited from the sequence before (roguelike/'s coda after the ending; unused in scarlet/): the interrupt flag is not reset. `fin`: the stands,
     the actor and the stage go at the first tick without the lock (False: the next sequence takes them over). `keep`: a
     cancel while KEEP_FP is 1 leaves the actor standing for the sequence the core starts in the same tick (the repel's
     lethal kick -> death_start -> core/stop_all -> the ending); the framework's release stops it if none follows."""
@@ -862,9 +861,8 @@ def build_intro(W):
     TRACKS['intro'] = tr
     STAGED['intro'] = [(0, 'ST', SEAT_F, 'seated'), (1148, 'ST', WALK_F, 'the walk ends'), (1258, 'ST', END_F, 'the landing'),
                        (1440, 'ST', END_F, 'control')]
-    # ---- I1-I2: the rift closing behind the actor, the ambient, the wind (2 s), the actor's steps (its clip's footfalls)
-    rift = K.p('arrive_rift')
-    s.st(0, ST(0, 0, -api.CS0_WALK_BACK - 1.5), rift)
+    # ---- I1-I2: the ambient, the wind (2 s), the actor's steps (its clip's footfalls). scarlet/ pack: no rift closing behind
+    # the actor any more (the kit's arrive_rift: the dungeon rift is gone; the player walks in from the valley)
     # (HF-B, HB-03) the opening mask: the arrival blindness is the player's own effect and does not reach a stand's view; a
     # black over ticks 0-1 (fading 2-7) hides the avatar's teleport, the actor's spawn and the game-mode switch, as the
     # other locked sequences' white / gold do, and the first frame shown is the I1 stand's third tick at its eye
@@ -1304,8 +1302,9 @@ def build_repel(W):
 
 
 # =============================================================================================================================
-# The ending (hr_design §3.5; clip ending 1372 = H); the event coda follows under the same lock (the core starts seq/event
-# at #sqdone)
+# The ending (hr_design §3.5; clip ending 1372 = H) and its tail (scarlet/: no coda): the H pose held, the black at
+# H + END_TAIL['black'], the hand-back under it at H + END_TAIL['release'], #sqdone at H + END_TAIL['len']; the framework's
+# death finish follows under the black
 SEAM_CUT = ('white', 0, 2, 1)      # the opening cut (ovl g, in, hold, out): fully white over ticks 0-1, out at 2
 LAND_F = 9.0                       # her landing mark: 9 b from the stage origin (toward the moon, else along the stage)
 END_NEAR = 4.5                     # E16: she walks in to 4.5 b
@@ -1490,204 +1489,21 @@ def build_ending(W):
     for t in range(e('walk'), e('stop'), 12):
         s.at(t, snd('grass_step'))
     s.me(e('pull', 10), K.p('petals_heart'))
+    # ---- the tail (scarlet/: the reward coda is cut): the rig and the actor hold their H pose (a clip past its length shows
+    # its last frame), the black at H + END_TAIL['black'] (opaque before the hand-back), the fin under it
+    s.at(api.SEQ_LEN['ending'] + api.END_TAIL['black'], K.ovl(*api.END_BLACK))
     mv.stage(api.STAGE_FMAX['ending'])
     mv.write(W)
     head = ('The ending (hr_design §3.5): she rises, the clash, the aerial duel, the landing, the sheathe, lines 17-23, the hat '
-            'tip; H at its end; locked from tick 0 into the coda.')
-    write(W, 'ending', s, head, api.SEQ_LEN['ending'], track=tr, fin=False,
+            'tip; H at its end, held, then the black and the hand-back (api.END_TAIL; no coda in scarlet/).')
+    write(W, 'ending', s, head, api.SEQ_LEN['ending'] + api.END_TAIL['len'], track=tr,
           start_head=[mv.ref('stage'), STOP, lie, FACE_ACTOR, RIG_NOW, *stands(tr), *actor_spawn('ending', carry=True), api.play('ending')],
           cancel=[KILL_PROPS] + halo(False))
 
 
-# =============================================================================================================================
-# The event coda (PLAN §7.3.2, unchanged; 120 t from H, both branches on #hrEv): the thrown sword / the moonlight orb, the
-# leave, the grant and the title at E56 (api.ev_apply / ev_title), the black at E110. New (hr_design §3.5): it runs under the
-# ending's lock: camera B static at ST2(0.55, 1.75, -1.3) looking at her, the actor's clip `coda`; release at E118.
-SWORD_T, ORB_T = 'rlk_hr_ev_sword', 'rlk_hr_ev_orb'
-SWORD = f'@e[type=minecraft:item_display,tag={SWORD_T},limit=1]'
-ORB = f'@e[type=minecraft:marker,tag={ORB_T},limit=1]'
-FLY = (api.EV_T['toss'], api.EV_T['beam'])          # E30 -> E44: the sword's flight (14 t)
-ORB_FLY = (api.EV_T['toss'], api.EV_T['arrive'])    # E30 -> E42: the orb's float (12 t)
-SWORD_R = round(api.ITEM_SWORD_LEN / 2 / api.ITEM_SWORD_SCALE, 3)   # item_sword: max radius from the model centre, b at display scale 1
-TH0, TH1 = 40.0, -180.0                              # the end-over-end turn: tip forward-up at the toss -> tip down (scabbard down)
-S0 = S1 = api.ITEM_SWORD_SCALE                       # display scale: the rig's own at the hand; she is player-size, no shrink in flight
-# E30 the toss: the item's centre from her right hand (^left ^up ^forward), measured by the rig builder at the toss (S2d)
-TOSS_OFF = tuple((api.rig_manifest().get('item_sword') or {}).get('toss_offset') or (0, 0.13, 0.11))
-CODA_CUT = 4                                         # the coda's camera goes live at E4 (prepared from E1: cam.PRE)
-CODA_BLACK = ('black', 6, 16, 0)                     # (HF-B, HB-05) the coda's black at E110: opaque E116, the hand-back E118
-
-
-def _q(axis, deg):
-    s, c = math.sin(math.radians(deg) / 2), math.cos(math.radians(deg) / 2)
-    return [s if axis == 'x' else 0.0, s if axis == 'y' else 0.0, s if axis == 'z' else 0.0, c]
-
-
-def _qmul(a, b):
-    x1, y1, z1, w1 = a
-    x2, y2, z2, w2 = b
-    return [w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2, w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2,
-            w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2, w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2]
-
-
-def sword_rot(th):
-    """left_rotation of the thrown sword: the model's diagonal (+X,+Y; after the display's own Ry180: (-X,+Y)) turned onto +Y
-    (z -45 deg), then tilted th about the display's X (0 tip up, 90 tip forward along the facing, -180 tip down)."""
-    return _qmul(_q('x', th), _q('z', -45.0))
-
-
-def tfm(q, s):
-    """A display transformation compound: left_rotation q, uniform scale s, no translation."""
-    f = lambda v: (f'{v:.5f}'.rstrip('0').rstrip('.') or '0') + 'f'   # noqa: E731
-    return f'{{translation:[0f,0f,0f],left_rotation:[{",".join(f(v) for v in q)}],scale:[{f(s)},{f(s)},{f(s)}],right_rotation:[0f,0f,0f,1f]}}'
-
-
-def tf(q, s):
-    """The data-merge compound: the transformation interpolated over 1 t."""
-    return f'{{start_interpolation:0,interpolation_duration:1,transformation:{tfm(q, s)}}}'
-
-
-def homing(ent, k, n, apex_mb, ymin_mb, target):
-    """Place `ent` at P0 + (T - P0) * k / n + (0, apex) (milliblocks, P0 stored at the launch in #sq_x0 / y0 / z0), T = the point
-    `target` (an execute chain) this tick, its centre clamped to >= ymin; a helper marker carries the point (tp keeps the yaw)."""
-    out = [f'execute {target} run summon minecraft:marker ~ ~ ~ {{Tags:{tags(HELP_T)}}}']
-    for i, a in enumerate('xyz'):
-        out.append(f'execute store result score #sq_{a} {OBJ} run data get entity {HELP} Pos[{i}] 1000')
-    out += [f'scoreboard players set #sq_k {OBJ} {k}', f'scoreboard players set #sq_n {OBJ} {n}']
-    for a in 'xyz':
-        out += [f'scoreboard players operation #sq_{a} {OBJ} -= #sq_{a}0 {OBJ}', f'scoreboard players operation #sq_{a} {OBJ} *= #sq_k {OBJ}',
-                f'scoreboard players operation #sq_{a} {OBJ} /= #sq_n {OBJ}', f'scoreboard players operation #sq_{a} {OBJ} += #sq_{a}0 {OBJ}']
-    if apex_mb > 0:
-        out.append(f'scoreboard players add #sq_y {OBJ} {apex_mb}')
-    out.append(f'execute if score #sq_y {OBJ} matches ..{ymin_mb - 1} run scoreboard players set #sq_y {OBJ} {ymin_mb}')
-    for i, a in enumerate('xyz'):
-        out.append(f'execute store result entity {HELP} Pos[{i}] double 0.001 run scoreboard players get #sq_{a} {OBJ}')
-    out += [f'execute at {HELP} run tp {ent} ~ ~ ~', f'kill @e[type=minecraft:marker,tag={HELP_T}]']
-    return out
-
-
-def store_p0(ent):
-    return [f'execute store result score #sq_{a}0 {OBJ} run data get entity {ent} Pos[{i}] 1000' for i, a in enumerate('xyz')]
-
-
-def build_event(W):
-    s, mv = Seq('event'), Moves('event')
-    E = api.EV_T
-    item, buff = f'if score {api.EV_FP[0]} {OBJ} matches {api.EV_BRANCH["item"]}', f'if score {api.EV_FP[0]} {OBJ} matches {api.EV_BRANCH["buff"]}'
-    # ---- the camera: the stand the ending did not end on (X) goes live at E4 (the other, Y, holds the ending's last frame
-    # until then). (HF-B, HB-06) Line 24 / 25 (E4-E51) on shots close on her: her face from before her (E4-E29: the glint
-    # along the scabbard), then over her right shoulder, the gift flying from her hand to the actor (E30-E51); from E52 (the
-    # line cleared) the design's static shot over the actor's right shoulder (the grant, the title, the black)
-    tr = C.Track('event', {'ST': STAGE, 'ST2': STAGE2, 'HR': BODY}, LOCK['event'][1], lift=LIFT, over=OVER, her=her_of('event'), inside=CAMIN)
-    y_cam = tracks_built('ending').shots[-1].cam
-    x_cam = B if y_cam == A else A
-    coda_eye, coda_look = ST2(0.55, 1.75, -1.3), HR(0, 1.3, 0)
-    first = tr.cut(CODA_CUT, x_cam, HR(-0.45, 1.6, 1.6), HR(0, 1.55, 0), 'coda: her (line 24 / 25)', ('her',))
-    tr.cut(api.EV_T['toss'], y_cam, HR(0.6, 1.75, -1.2), HR(0, 1.2, 4.0), 'coda: over her shoulder, the gift', ('her', 'actor'))
-    tr.cut(api.EV_T['line_clear'], x_cam, coda_eye, coda_look, 'coda', ('her',))
-    TRACKS['event'] = tr
-    # the stage when the coda starts by itself (a test, a core that cancelled the ending): made here, ST2 = ST, and camera
-    # A is put on the coda's shot too (nothing to hold over)
-    alone = mv.add('alone', [mv.stage(api.STAGE_FMAX['ending']),
-                             f'execute at {STAGE} run summon minecraft:marker ~ ~ ~ {{Tags:{tags(STAGE2_T)}}}',
-                             f'execute as {STAGE2} at @s rotated as {STAGE} run tp @s ~ ~ ~ ~ 0',
-                             sset(CX_FP, 0), sset(HELD_FP, 0), L.cam('kill'),
-                             *tr.spawn(HELP, HELP_SUMMON, first={A: first, B: first}),
-                             f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {x_cam}'],
-                   'The coda without the ending before it: its own stage (ST2 = ST) and stands, its first shot\'s stand live at once')
-    # E0: she faces the avatar; the branch's clip (ev_give / ev_toast) from the ending's last pose; the lift / chime
-    s.at(0, FACE_PLB, gate(item, [api.play('ev_give'), snd('ev_lift')]),
-         gate(f'unless score {api.EV_FP[0]} {OBJ} matches {api.EV_BRANCH["item"]}', api.play('ev_toast')), gate(buff, snd('ev_chime')))
-    # E4 the line (24 item / 25 buff; api.EVENT['lines']), cleared at E52 (before the title)
-    if api.EVENT['lines']:
-        say(s, E['line'], 24, item)
-        say(s, E['line'], 25, buff)
-        s.at(E['line_clear'], K.hud('clear'), L.cam_line(None))
-    # item: E12 the glint along the scabbard; E30 the toss: the display at the hand (scale api.ITEM_SWORD_SCALE, the rig's
-    # scabbard hidden by the clip), its yaw toward the target, the end-over-end turn and the arc (apex 1.2 b) to 0.9 b before the
-    # avatar's chest along its facing (re-aimed every tick), never below the floor; E44 upright (scabbard down), the moonbeam,
-    # bobbing; E50-E55 sinking into the hand (S1 -> 0.15); E56 gone
-    glint = K.p('ev_glint')
-    if glint:
-        s.at(E['present'], gate(item, [api.rig('anchor/hand_r'), f'execute at {ANCHOR} run {glint}']))
-    s.at(E['present'], gate(item, snd('ev_chime')))
-    target = f'at {PLB} rotated as {PLB} rotated ~ 0 positioned ^ ^1.1 ^0.9'
-    q0 = sword_rot(TH0)
-    item_nbt = (f'{{Tags:{tags(EV_T, SWORD_T)},item:{{id:"{api.ITEM_VANILLA}",count:1,components:{{"minecraft:item_model":"{api.ITEM_MODEL}"}}}},'
-                f'item_display:"none",billboard:"fixed",teleport_duration:1,interpolation_duration:1,view_range:2f,'
-                f'brightness:{{block:13,sky:15}},transformation:{tfm(q0, S0)}}}')
-    t0, t1 = FLY
-    s.at(t0, gate(item, [f'kill @e[type=minecraft:item_display,tag={SWORD_T}]', api.rig('anchor/hand_r'),
-                         f'execute at {ANCHOR} rotated as @s rotated ~ 0 positioned {" ".join("^" + (num(v) if abs(v) > 1e-9 else "") for v in TOSS_OFF)} '
-                         f'run summon minecraft:item_display ~ ~ ~ {item_nbt}',
-                         f'execute as {SWORD} at @s facing entity {PLB} feet run tp @s ~ ~ ~ ~ 0', *store_p0(SWORD), snd('ev_toss')]))
-    n = t1 - t0
-    for k in range(1, n + 1):
-        u = k / n
-        sc = S0 + (S1 - S0) * u
-        lines = homing(SWORD, k, n, round(1200 * 4 * u * (1 - u)), round((CY + SWORD_R * sc + .06) * 1000), target)
-        lines.append(f'data merge entity {SWORD} {tf(sword_rot(TH0 + (TH1 - TH0) * u), sc)}')
-        trl = K.p('ev_trail')
-        if trl and k < n:
-            lines.append(f'execute at {SWORD} run {trl}')
-        s.at(t0 + k, gate(item, lines))
-    beam = K.p('ev_beam', h=80, t=6)
-    s.at(t1, gate(item, [(f'execute at {SWORD} run {beam}' if beam else None), snd('ev_beam')]))
-    hold = E['grant'] - 6                                  # E50: the sink starts
-    for t in range(t1 + 1, hold):                         # bobbing over the arrival point (+-0.05 b)
-        f = lambda tt: .05 * math.sin((tt - t1) / (hold - t1) * 2 * math.pi)   # noqa: E731
-        s.at(t, gate(item, [f'execute as {SWORD} at @s run tp @s ~ ~{num(f(t) - f(t - 1))} ~']))
-    s.at(hold, gate(item, store_p0(SWORD)))
-    n2 = E['grant'] - hold
-    for k in range(1, n2 + 1):                            # E50-E55 sinking into the hand (scale S1 -> 0.15)
-        sc = S1 + (.15 - S1) * k / n2
-        s.at(hold + k - 1, gate(item, homing(SWORD, k, n2, 0, round((CY + SWORD_R * sc + .04) * 1000), f'at {PLB} rotated as {PLB} rotated ~ 0 positioned ^ ^1.0 ^0.35')
-                                 + [f'data merge entity {SWORD} {tf(sword_rot(TH1), sc)}']))
-    # buff: E14-E29 the moonlight cup in her palm; E30 the orb leaves the palm and floats 12 t to the avatar's chest (E42: gone,
-    # the moonbeam and the wind onto it)
-    palm = K.p('ev_palm')
-    if palm:
-        for t in range(E['present'] + 2, E['toss']):
-            s.at(t, gate(buff, [api.rig('anchor/hand_l'), f'execute at {ANCHOR} positioned ~ ~0.1 ~ run {palm}']))
-    o0, o1 = ORB_FLY
-    s.at(o0, gate(buff, [f'kill @e[type=minecraft:marker,tag={ORB_T}]', api.rig('anchor/hand_l'),
-                         f'execute at {ANCHOR} positioned ~ ~0.1 ~ run summon minecraft:marker ~ ~ ~ {{Tags:{tags(EV_T, ORB_T)}}}',
-                         *store_p0(ORB), snd('ev_toss')]))
-    for k in range(1, o1 - o0 + 1):                     # E31-E42: the last step lands on the avatar's chest
-        u = k / (o1 - o0)
-        lines = homing(ORB, k, o1 - o0, round(300 * 4 * u * (1 - u)), (CY + 1) * 1000, f'at {PLB} positioned ~ ~1.1 ~')
-        if palm:
-            lines.append(f'execute at {ORB} run {palm}')
-        s.at(o0 + k, gate(buff, lines))
-    bb, wind = K.p('ev_beam', h=80, t=10), K.p('ev_wind', r=15)
-    s.at(o1, gate(buff, [f'kill @e[type=minecraft:marker,tag={ORB_T}]', (f'execute at {PLB} run {bb}' if bb else None),
-                         (f'execute at {PLB} run {wind}' if wind else None), snd('ev_beam')]))
-    # both: E34 the leave (clip ev_leave, the petals and wind at her chest), E40 hidden; E56 the grant + the title, the take
-    # effect, the petals round the avatar every 4 t to E108; E110 the black (the original's fade) held to the return
-    s.at(E['leave'], api.play('ev_leave'), snd('ev_leave')).me(E['leave'], K.p('ev_leave'))
-    s.at(E['hide'], api.rig('state/hidden'))
-    s.at(E['grant'], f'kill @e[type=minecraft:item_display,tag={SWORD_T}]', api.ev_apply(), api.ev_title(),
-         gate(item, [(f'execute at {PLB} positioned ~ ~1.1 ~ run {K.p("ev_take", c=1)}' if K.p('ev_take', c=1) else None), snd('ev_take_i')]),
-         gate(buff, [(f'execute at {PLB} positioned ~ ~1.1 ~ run {K.p("ev_take", c=2)}' if K.p('ev_take', c=2) else None), snd('ev_take_b')]))
-    pet = K.p('ev_petals', n=2)
-    if pet:
-        for t in range(E['grant'], E['black'] - 1, 4):
-            s.at(t, f'execute at {PLB} positioned ~ ~0.8 ~ run {pet}')
-    # (HF-B, HB-05) the black is fully opaque before the hand-back at E118 (LOCK['event']): in 6 from E110 = opaque from E116,
-    # held to E132 as before; it starts as the item / buff title's own time ends (E56 + 54)
-    s.at(E['black'], K.ovl(*CODA_BLACK))
-    mv.write(W)
-    head = ('The event coda (PLAN §7.3.2): item 「검을 건네다」 (the thrown sword) / buff 「월하대작」 (the moonlight orb), the leave, '
-            'the grant at E56, the black at E110; under the ending\'s lock until E118.')
-    write(W, 'event', s, head, api.SEQ_LEN['event'], track=tr, chain=True,
-          start_head=[f'execute unless entity {STAGE2} run {alone}', STOP, *actor_spawn('coda', carry=True, chained=True)],
-          cancel=[f'kill @e[tag={EV_T}]'])
-
-
 # ---- services -----------------------------------------------------------------------------------------------------------------
 def _events(name):
-    """The clip events of a sequence on its own clock (intro: intro_end's shifted by api.SKIP_T, prefixed end_; event: api.EV_T)."""
-    if name == 'event':
-        return dict(api.EV_T)
+    """The clip events of a sequence on its own clock (intro: intro_end's shifted by api.SKIP_T, prefixed end_)."""
     out = dict(api.CLIPS[api.SEQ_CLIPS[name][0]][2])
     if name == 'intro':
         out.update({f'end_{k}': api.SKIP_T + v for k, v in api.CLIPS['intro_end'][2].items()})
@@ -1731,6 +1547,6 @@ def tracks():
 
 
 _BUILD = {'intro': build_intro, 'cs1': build_cs1, 'lead60': build_lead60, 'repel': build_repel, 'lead5': build_lead5,
-          'lead_re': build_lead_re, 'ending': build_ending, 'event': build_event}
+          'lead_re': build_lead_re, 'ending': build_ending}
 SERVICES = [api.Service(n, api.SEQ_CLIPS[n], _with_lib(_BUILD[n]), _events(n), dict(api.SEQ_ARGS.get(n, {}))) for n in api.SEQS]
 assert [s.name for s in SERVICES] == list(api.SEQS)

@@ -52,8 +52,8 @@ AT_OF = {'a8': 60, 'a13': 5}                   # repel {at} of each gauntlet's c
 
 
 # ------------------------------------------------------------------------------------------------- the core's fake players
-# Every fake player of objective hr that S3 writes (api.CORE_FP + the S3 extras below). cleanup resets exactly these (never
-# api.EV_FP: the reward hook reads them after cleanup); the generator checks every '#name hr' S3 writes is listed here.
+# Every fake player of objective hr that S3 writes (api.CORE_FP + the S3 extras below); the generator checks every
+# '#name hr' S3 writes is listed here.
 # I1 (request s3-5): the S3 extras live in the contract now (api.CORE_FP, same order; api.CORE_CONSTS).
 CONSTS = api.CORE_CONSTS
 # HA-09: the gauge close (ai/ult_close) ran once; round W: the ribbon's length (core/sw/rib1), core/cam_ok's flag; round X
@@ -64,7 +64,6 @@ FP_EXTRA = ('#ai_uc', '#sw_n', '#sw_x', '#sw_y', '#sw_z', '#sw_u', '#sw_c',
 FP_PATTERN_PREFIXES = tuple(f'#{k}_' for k in api.P1 + api.P2)   # the patterns' own scores (#<key>_<x>)
 FP = tuple(api.CORE_FP) + tuple(FP_EXTRA)
 assert len(FP) == len(set(FP)), 'duplicate fake player'
-assert not set(FP) & set(api.EV_FP)
 
 
 def fn(rel):

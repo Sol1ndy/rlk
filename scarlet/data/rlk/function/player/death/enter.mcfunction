@@ -3,7 +3,7 @@
 execute in minecraft:overworld unless loaded 120 195 3 run return run function rlk:player/death/finish
 # (12-13c: 발밑 기둥이 방벽이 아니면 — 처음이거나 12-13b 판이 지은 콘크리트 기둥 — 다시 짓는다)
 execute in minecraft:overworld unless block 120 194 3 minecraft:barrier run function rlk:player/death/room_build
-# 죽은 자리를 기억(rlk:death ret): 밖에서 되살렸을 때 · 나중의 '각성'이 플레이어를 돌려보낼 곳(player/death/leave)
+# 죽은 자리를 기억(rlk:death ret): 밖에서 되살렸을 때 플레이어를 돌려보낼 곳(player/death/leave)
 execute store result storage rlk:death ret.x double 0.001 run data get entity @e[tag=rlk_body,limit=1] Pos[0] 1000
 execute store result storage rlk:death ret.y double 0.001 run data get entity @e[tag=rlk_body,limit=1] Pos[1] 1000
 execute store result storage rlk:death ret.z double 0.001 run data get entity @e[tag=rlk_body,limit=1] Pos[2] 1000

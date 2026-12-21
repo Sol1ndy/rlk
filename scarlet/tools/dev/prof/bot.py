@@ -142,7 +142,9 @@ def main():
                 elif a[0] == 'slot': c.send(54, struct.pack('>h', int(a[1])))
                 elif a[0] == 'attack': busy = ['attack', int(a[1]), int(a[2])]
                 elif a[0] == 'use': busy = ['use', int(a[1]), int(a[2])]
-                elif a[0] == 'swapf': c.send(41, vi(6) + struct.pack('>q', 0) + b'\x00' + vi(seq)); seq += 1
+                # player_action (41): action enum, block pos, direction byte, sequence. 26.3's enum (javap): START_DESTROY_BLOCK 0,
+                # CHANGE_DESTROY_DIRECTION 1 (new), ABORT 2, STOP 3, DROP_ALL 4, DROP 5, RELEASE_USE_ITEM 6, SWAP_ITEM_WITH_OFFHAND 7, STAB 8
+                elif a[0] == 'swapf': c.send(41, vi(7) + struct.pack('>q', 0) + b'\x00' + vi(seq)); seq += 1
                 elif a[0] == 'mark':
                     flush_sec(); sec = a[1]; print('MARK', a[1], time.time(), flush=True)
                 elif a[0] == 'cmd': c.send(7, st(' '.join(a[1:])))

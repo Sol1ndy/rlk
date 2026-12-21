@@ -1,9 +1,8 @@
-# Hook death_tick (@s = body, #mbT 1.. until cur.death = H + 122): the ending on #sq; at its end (#sqdone, H) the event
-# coda seq/event starts in the same tick (PLAN §7.1.2).
+# Hook death_tick (@s = body, #mbT 1.. until cur.death = H + 18): the ending on #sq with its tail
+# (the held H pose, the black, the hand-back at H + 16); the framework's death finish follows under
+# the black (scarlet/: no coda).
 scoreboard players add #sq hr 1
 execute if score #sqn hr matches 7 run function rlk:boss/scarlet/seq/ending/tick
-execute if score #sqn hr matches 8 run function rlk:boss/scarlet/seq/event/tick
 execute if score #sq_sig hr matches 1.. run scoreboard players set #sq_sig hr 0
-execute if score #sqn hr matches 7 if score #sqdone hr matches 1 run function rlk:boss/scarlet/core/seq/event
 function rlk:boss/scarlet/core/look
 function rlk:boss/scarlet/rig/tick

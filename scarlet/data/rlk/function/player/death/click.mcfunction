@@ -4,5 +4,4 @@ execute unless score @s dthP matches 2 run return 0
 execute if score @s dthT < #dthBtn tmp run return 0
 execute if score #dthCd tmp matches 1.. run return 0
 scoreboard players set #dthCd tmp 4
-execute if score #dthHov tmp matches 1 run return run function rlk:player/death/awaken
 execute if score #dthHov tmp matches 2 run return run function rlk:player/death/back

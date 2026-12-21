@@ -1,4 +1,4 @@
-# 버튼 조준 (@s = 플레이어, at @s; 사망 공간에서 #dthBtn 틱부터 매 틱). 눈에서 시선 방향으로 레이(벽면 근처 5칸~8.2칸만) → #dthRay tmp 1 각성 · 2 돌아가기 · 0 없음
+# 버튼 조준 (@s = 플레이어, at @s; 사망 공간에서 #dthBtn 틱부터 매 틱). 눈에서 시선 방향으로 레이(벽면 근처 5칸~8.2칸만) → #dthRay tmp 2 돌아가기 · 0 없음 (1 은 지운 「각성」 자리)
 scoreboard players set #dthRay tmp 0
 scoreboard players set #dthRayN tmp 0
 execute anchored eyes positioned ^ ^ ^5 anchored feet run function rlk:player/death/ray

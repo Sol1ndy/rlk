@@ -27,7 +27,6 @@ attribute @s minecraft:scale modifier add rlk:mb_cam 1 add_multiplied_total
 attribute @s minecraft:camera_distance modifier add rlk:mb_cam 32 add_value
 execute unless score #mbCamRe mb matches 3.. run scoreboard players set #mbCamRe mb 3
 scoreboard players set #mbCamIn mb 0
-scoreboard players set #mbCamSap mb 0
 gamemode spectator @s
 kill @e[tag=rlk_vseat]
 # (round Y) the two living entities of a hold shrunk and unlit, the combat effect cards gone: mboss/cam/veil_in

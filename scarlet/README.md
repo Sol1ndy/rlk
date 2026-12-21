@@ -10,7 +10,13 @@
 - 성장 · 재화: 레벨 · 경험치 · 스탯 아이템 · 각인 · 레벨 업 선택 · 상점 · 드롭 · 골드 · 사파이어 → **고정 스탯**(3절)
 - 진행: 방 · 런 · 노드 · 균열 · 미니맵 · 로비 · 도감
 - 다른 보스 · 중간보스 전부, 1~3챕터 커스텀 몹(`cm/`)
-- 홍련 보상 이벤트(화무십일홍 · 월하대작): 이벤트 흐름은 남지만 **아무것도 주지 않는다**. 처치 뒤에는 처치 제목과 흐름 훅 `rlk:flow/on_clear`
+- 홍련 보상 이벤트(화무십일홍 · 월하대작)와 그 후일담(`seq/event`, `ev/*`, 대사 24 · 25, 시험 90~92): **지웠다**. 엔딩은 마지막 자세(H)를
+  잠깐 붙잡은 뒤 검은 화면으로 가고, 그 아래에서 카메라를 돌려준다(`api.END_TAIL`: H+8 검게, H+16 해제, 레지스트리 `death` 1390).
+  그다음 처치 제목과 흐름 훅 `rlk:flow/on_clear`(클리어 화면은 흐름 레인 몫). 보상 훅(`rwHook`)은 없다.
+  - 생성기 계약 때문에 남은 것(아무도 부르지 않음): 홍련 리그의 동작 `ev_give` · `ev_toast` · `ev_leave`(리그 생성기가 `ev_give` 29틱에서
+    던지는 검의 자리를 잰다), 배우 동작 `coda`(`char/cine/c/coda`), 효과 킷의 `ev_*` 프리셋 · 소리
+- 던전 균열의 흔적: CS0 첫 장면의 「닫히는 균열」(효과 킷 `arrive_rift`)은 부르지 않는다(프리셋만 남음). 사망 공간의 「각성」 버튼(사파이어
+  부활 자리)과 연출 카메라 해제 때의 「사파이어 +」 줄은 지웠다
 - 홍련 안의 원신 접점(생성기 `tools/mboss_scarlet/*` 에서 고침):
   - 타격 원소(번개)는 물리 0 이 되었다. 저항 `{"*":10}` 은 없앴다.
   - A6 발동 훅 `#a6q` 은 남았지만 아무도 켜지 않는다.
@@ -23,9 +29,9 @@
 |---|---|---|
 | `mboss/` | 보스 엔진: 레지스트리(홍련 하나) · 시작 · 정리 · 타격 · 위험 지대 · 투사체 · 연출 카메라 · 시험 명령 | `build_mboss_core.py` |
 | `mboss/arena/`, `mboss/ar/` | 경기장 `plaza`(n 0, 쓰는 보스 없음) · `hr_field`(n 5): 짓기 · 확인 · 청크 고정 | `build_mboss_arena.py` (`ar/` 는 core) |
-| `boss/scarlet/` | 홍련 모듈(패턴 · AI · 보호막 · 궁극기 · 이벤트 · 엔딩) / `rig/` 리그 / `fx/` 효과 킷 | `build_mboss_scarlet.py` / `build_scarlet_rig.mjs` / `build_mboss_hr_fx.py` |
+| `boss/scarlet/` | 홍련 모듈(패턴 · AI · 보호막 · 궁극기 · 컷신 · 엔딩) / `rig/` 리그 / `fx/` 효과 킷 | `build_mboss_scarlet.py` / `build_scarlet_rig.mjs` / `build_mboss_hr_fx.py` |
 | `boss/test/` | 시험 별칭 `special` · `pattern` · `lock` · `kill` · `abort` · `stop` | `build_mboss_core.py` |
-| `bossui/` | 리소스팩 보스바 | 손 |
+| `bossui/` | 리소스팩 보스바 | `build_bossbar.py`(`--resourcepack`, `regen_all.sh` 밖: 6절) |
 | `bal/` | 균형치 · 그로기 | `build_balance.py` |
 | `player/def/` | 패링(F) · 닷지(우클릭) · 박자 / `fx/g/` 글리프 명령 | 손 / `build_combat_fx.py` |
 | `player/` | 고정 스탯 · 체력 · 피격(`take_damage` · `hit_in`) · 넉백 · HP 액션바 · 공격 중 이동 규칙(`swing/`) · 사망 연출(`death/`) · 접속(`join/`) | 손 |
@@ -62,11 +68,13 @@
   - 그 뒤 플레이어를 경기장 시작 자리 **880.5 201 31.5 (yaw 180)** 로 옮기고 CS0 부터 시작한다. CS0 은 점프를 20틱 누르고 있으면 건너뛴다.
 - 시험 별칭:
   - `/function rlk:boss/test/special {id:"scarlet"}`: 위와 같고, 받으면 `#mbTest mb 1`.
-  - `boss/test/kill`: 남은 체력만큼 진짜 타격. 엔딩 + 후일담(1494틱)을 거쳐 `flow/on_clear` 까지 간다.
+  - `boss/test/kill`: 남은 체력만큼 진짜 타격. 엔딩(1372틱 + 꼬리 16틱, 사망 연출 1390틱)을 거쳐 `flow/on_clear` 까지 간다.
   - `boss/test/pattern {id:…}` · `lock` · `abort` · `stop`(정리만).
 - 정리(보상 · 훅 없음): `function rlk:mboss/cleanup`. `rlk:reset` 과 사망 뒤 `player/hook_respawn` 이 쓴다.
 - 처치: 몸이 사라지면 `mboss/sp/won` → `sp/won_kill` 순서로 간다.
-  - 처치 제목(「홍련 도전 성공」) → `boss/scarlet/reward`(지급 없음) → `#mbTest` 0 → `flow/on_clear`.
+  - 처치 제목(「홍련 도전 성공」) → (시험이면 시험 끝 줄) → `mboss/forget` → `flow/on_clear`.
+- 시험 깃발 `#mbTest` · `#mbForce` · `#mbLock mb` 은 전투가 끝나는 모든 길(처치 · 취소 · `mboss/cleanup`)의 `mboss/forget` 이 0 으로 한다.
+  시험 전투가 사망이나 `rlk:reset` 으로 끝나도 다음의 진짜 시작에 남지 않는다.
 - 흐름 레인이 알아야 할 점수 · 태그:
   - 엔진 점수: `#mbOn` · `#mbLive` · `#mbKilled` · `#spOn` · `#spWait` · `#spOk` · `#mbTest mb`, 홍련 단계 `#ph hr`
   - 보스 몸 `@e[tag=rlk_mb_body]`: 체력 `mhpC` / `mhpM`
@@ -80,9 +88,9 @@
 
 | 훅 | 부르는 곳 | 실행자 |
 |---|---|---|
-| `rlk:flow/on_join` | `player/join/first`: 처음 접속했는데 이미 태그가 있음<br>`player/join/rejoin`: 다시 접속<br>`player/join/claim`: 태그를 받음(`reset_one` 뒤)<br>`rlk:load`: 리로드 때 태그 플레이어(전투 중이 아닐 때) | 플레이어, at @s |
+| `rlk:flow/on_join` | `player/join/first`: 처음 접속했는데 이미 태그가 있음<br>`player/join/rejoin`: 다시 접속<br>`player/join/claim`: 태그를 받음(`reset_one` 뒤)<br>`rlk:load`: 리로드 때 태그 플레이어<br>네 곳 모두 홍련 전투 밖에서만(`#spOn` · `#mbLive` 가 1 이 아닐 때). 전투 중 재접속은 보스 쪽 멈춤 · 재개가 맡는다 | 플레이어, at @s |
 | `rlk:flow/on_death` | `player/hook_respawn`: 사망 공간의 「돌아가기」(`death/finish` → `on_respawn`) 또는 바닐라 부활. 진행 중인 전투는 그 전에 `mboss/cleanup` 으로 정리된다<br>`player/death/leave`: 사망 연출 중 밖에서 되살렸고 죽은 자리를 모름 | 플레이어 |
-| `rlk:flow/on_clear` | `mboss/sp/won_kill`: 엔딩 + 후일담이 끝나고, 처치 제목 · 보상 훅 다음 | 서버(플레이어는 `@a[tag=player,limit=1]`) |
+| `rlk:flow/on_clear` | `mboss/sp/won_kill`: 엔딩이 끝나고(검은 화면 아래에서 몸이 사라진 뒤), 처치 제목 다음 | 서버(플레이어는 `@a[tag=player,limit=1]`) |
 
 `on_death` 가 플레이어를 옮기지 않으면 `player/death/out` 이 플레이어를 돌려보낸다. 가는 곳은 죽은 자리이고, 모르면 경기장 시작 자리다.
 로비 · 런 실패 · 「다시 하기」는 없다. 그 자리는 모두 이 훅이다.
@@ -101,13 +109,15 @@
 | 6 | `tools/build_combat_fx.py` | `player/def/fx/g/**` | 글꼴 `rlk:cb` |
 | — | `node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>` | `boss/scarlet/rig/**` · `tools/scarlet_rig_manifest.json` | 홍련 리그 모델 · 텍스처 |
 | — | `node tools/build_player_rig.mjs --datapack . --resourcepack <RP>` | `char/motion/**` · `char/cine/**` | 아바타 · 무기 · 배우 모델 |
-| — | `build_bossbar.py` · `build_fade.py` · `build_blank_tex.py` | — | 보스바 · 화면 페이드 · 투명 텍스처 |
+| — | `build_bossbar.py --resourcepack <RP>` | `bossui/**` | 보스바 글꼴 · 텍스처 |
+| — | `build_fade.py` · `build_blank_tex.py` | — | 화면 페이드 · 투명 텍스처 |
 
 생성기 입력:
 - `tools/mboss_registry.json`: 보스 1 · 경기장 2
 - `tools/mboss_scarlet/*`: 홍련 모듈
 - `tools/player_motion/**`: 리그 캐릭터는 없다. `locomotion.json` 의 `characters` 가 비어 있다. 아바타는 루미네 마네킹이고, 배우도 루미네 하나다.
 
+`build_bossbar.py` 는 데이터팩 `bossui/**` 도 쓰지만 리소스팩이 있어야 돌아서 `regen_all.sh` 밖이다. `bossui/` 를 손으로 고치지 말고 이것을 돌린다.
 리그 생성기(`build_player_rig.mjs`)는 `regen_all.sh` 밖이다. `tools/player_motion/**` 나 리그 생성기를 고쳤을 때만 돌린다(약 25초).
 가지치기 뒤 이 생성기로 만든 리소스팩은 지금 리소스팩과 바이트가 같다. 새 리소스팩 zip 은 아직 만들지 않았다(10절).
 
@@ -123,7 +133,7 @@
 5. `RLK_DEV=/home/user/dev bash tools/dev/loadcheck.sh . <tag>` 가 `0 function load failure(s)` 를 낸다. 로그에 `Couldn't load tag` 가 없다.
    서버 준비는 `roguelike/README.md` 0-8 을 본다.
 6. 실제 서버 + 머리 없는 플레이어 `Bot` 으로 돌린다(`tools/dev/prof/README.md`). 두 스크립트를 쓴다:
-   - `tools/dev/prof/s_scarlet.txt`: 접속 → 시험 시작 → CS0 건너뛰기 → 1500틱 전투 → `boss/test/kill` → 엔딩 · 후일담 → 다시 시작해 죽기
+   - `tools/dev/prof/s_scarlet.txt`: 접속 → 시험 시작 → CS0 건너뛰기 → 1500틱 전투 → `boss/test/kill` → 엔딩 → 다시 시작해 죽기
    - `tools/dev/prof/s_scarlet_death.txt`: 전투 중 `player/die` → 사망 공간 → 「돌아가기」 → `/reload`
 
    로그에 오류 · `Failed` · 예외가 없어야 한다.
@@ -168,3 +178,8 @@
   - 홍련 스위트 `hr/` 는 고정 스탯 · 물리 타격에 맞춰 다시 보지 않았다.
 - `tools/mboss_scarlet/api.py` 의 단계별 파일 소유 표(`_OWN_FILES` · `FILES_9_1`)는 개발 기록이다. 지운 경로(`items/` · `player/hr_moon` …)를 그대로 적고 있다.
 - 사이드바 점수판 `stacks` 는 비어 있다. `mboss/cam/release` 가 되돌려 놓으므로 남겼다.
+- 1절의 「생성기 계약 때문에 남은 것」(리그 `ev_*` 동작 · 배우 `coda` · 효과 킷 `ev_*` · `arrive_rift` 프리셋)은 부르는 곳이 없다. 리소스팩을 새로
+  자를 때 리그 · 배우 · 킷 생성기에서 함께 빼면 된다(킷 그림의 자리 번호가 바뀌므로 리소스팩과 같이).
+- 손으로 쓴 몇 파일의 주석이 아직 나루카미 · 커스텀 몹을 말한다(`player/def/judge` · `ghost_on` · `dodge_stamp` · `beat/hold_on` · `beat/clock` ·
+  `death/av_place`). 코드 줄은 없다.
+- 시험 도구 `tools/dev/prof/bot.py` 의 `swapf`(F 키) 패킷은 26.3 에서 손을 바꾸지 못한다. 실제 스탯으로 패링하는 봇은 아직 없다.
