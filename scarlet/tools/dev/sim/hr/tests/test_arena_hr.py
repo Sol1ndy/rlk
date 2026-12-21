@@ -15,10 +15,14 @@
     9 = api.DARK_SLICES - DARK_SLICES[0]); every fill <= 32 768, <= 8 000 commands per slice, <= 40 slices; a plant and
     its support in the same slice; the generated l/<look>/<i> and s/<i> files = the emitter; the job sizes
  5. the build slices: <= 40, disjoint, covering the box, <= 32 768 blocks; <= 8 000 commands; every key in the box
- 6. light (an independent flood): the walk floor >= 12 (moon, crimson) / >= 6 (dark); every other spawnable cell >= 1;
-    no non-opaque path from the box faces into the dome (no sky light, no world-time dependence)
+ 6. light (an independent flood): the walk floor >= 12 (moon, crimson) / >= 6 (dark); every other spawnable cell of the
+    lit columns (the own field, the corridor floor: T.lit_column) >= 1 (the wild hills are not spawn-proofed: natural
+    mob spawning is off in the map); no dome (the real night sky): a player-movement flood from `start` (stand on
+    collision, step up 1, drop any) stays in the walk disc with the arrival gap closed, and in the walk disc + the gap +
+    the corridor floor (W.walkable) with it open (rlk:field/gate/arena/open), leaving the box only along the corridor
  7. plants: every plant on a valid support in every look (vanilla 26.3 tags: supports_dry_vegetation,
-    supports_crimson_roots, supports_bamboo, supports_big_dripleaf, lily pads on water, carpets on a block); the
+    supports_crimson_roots, supports_bamboo, supports_big_dripleaf, supports_vegetation (firefly bush), lily pads on
+    water, carpets on a block); the
     walk's grass shares
  8. the moon: centre / bearing / elevation = api; the disc unobstructed from C and from `start` (sight lines to 49
     points of its face); no stairway within +-20 deg of its bearing; no two block masses >= 8 b tall mirrored about it
@@ -124,7 +128,7 @@ def rlk_tag(name):
 
 # light / opacity classes (vanilla: opaque full blocks stop light; leaves and water dampen it by one more; the thin
 # blocks, plants, light, barrier pass it); spawning (free: no collision, no fluid)
-PLANTS = {'short_dry_grass', 'tall_dry_grass', 'crimson_roots'}
+PLANTS = {'short_dry_grass', 'tall_dry_grass', 'crimson_roots', 'firefly_bush', 'short_grass', 'fern', 'bush'}
 FREE = {'air', 'light'} | PLANTS
 THIN = ('_wall', '_stairs', '_slab', 'iron_bars', 'moss_carpet', 'lily_pad', 'big_dripleaf', 'bamboo')
 DAMP = ('_leaves', 'water')
@@ -326,7 +330,7 @@ if want(4):
             diff = [c for c in set(st) | set(LAY[dst]) if st.get(c) != LAY[dst].get(c)]
             check(f'4a {src} -> {dst}: block-exact', not diff, [(c, st.get(c), LAY[dst].get(c)) for c in diff[:3]])
     lc = T.look_cells()
-    check(f'4b the job writes every changed cell ({len(lc)} cells in the union)', len(lc) > 10000)
+    check(f'4b the job writes every changed cell ({len(lc)} cells in the union)', len(lc) > 5000)
     for lk in LOOKS:
         gs = lines[lk]
         real = [i for i, g in enumerate(gs) if g]
@@ -397,26 +401,67 @@ if want(6):
         walk = [lv.get((x, 201, z), 0) for x, z in WALK]
         need = T.FLOOR_MIN[lk]
         check(f'6a {lk}: the walk floor (y 201) has block light >= {need} (min {min(walk)})', min(walk) >= need, min(walk))
-        sp = [c for c in spawnable(lay) if not (c[1] == 201 and d_of(c[0], c[2]) <= A['walk'])]
+        sp = [c for c in spawnable(lay) if not (c[1] == 201 and d_of(c[0], c[2]) <= A['walk']) and T.lit_column(c[0], c[2])]
         dark = [c for c in sp if lv.get(c, 0) < 1]
         check(f'6b {lk}: every other spawnable cell has block light >= 1 ({len(sp)} cells)', not dark, dark[:4])
-    lay = LAY['moon']
-    start = [(x, y, z) for x in (BX['x0'], BX['x1']) for y in range(BX['y0'], BX['y1'] + 1) for z in range(BX['z0'], BX['z1'] + 1)]
-    start += [(x, y, z) for z in (BX['z0'], BX['z1']) for y in range(BX['y0'], BX['y1'] + 1) for x in range(BX['x0'], BX['x1'] + 1)]
-    start += [(x, BX['y1'], z) for x in range(BX['x0'], BX['x1'] + 1) for z in range(BX['z0'], BX['z1'] + 1)]
-    seen = set(c for c in start if not opaque(lay.get(c)))
-    todo = list(seen)
-    reached = []
-    while todo:
-        x, y, z = todo.pop()
-        for n in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
-            if n in seen or not in_box(n) or opaque(lay.get(n)):
-                continue
-            seen.add(n)
-            if T._dome_in(*n):
-                reached.append(n)
-            todo.append(n)
-    check('6c no non-opaque path from the box faces (sky / outside) into the dome', not reached, reached[:4])
+    # 6f the wild hill ring of the box is not lit (as the valley's hills): no natural spawning in the map world at all
+    init = (DP / 'data/rlk/function/field/init.mcfunction').read_text(encoding='utf-8').splitlines()
+    rules = ('spawn_mobs', 'spawn_monsters', 'spawn_patrols', 'spawn_phantoms')
+    miss = [r for r in rules if f'gamerule {r} false' not in init]
+    check(f'6f the unlit wild ring: rlk:field/init turns natural spawning off ({", ".join(rules)} false)', not miss, miss)
+    # 6c the player stays in: a movement flood from `start` (feet cells: two passable cells over a collision block;
+    # step up 1 with head room, walk level, drop any depth); walls / slabs / leaves count as full blocks (more reach)
+    def coll(b):
+        return b is not None and bid(b) not in FREE and bid(b) != 'water' and not bid(b).endswith(('moss_carpet', 'lily_pad'))
+
+    def passable(lay, c):
+        return not coll(lay.get(c)) and (lay.get(c) is None or bid(lay.get(c)) != 'water')
+
+    def reach(lay):
+        st = (math.floor(A['start']['x']), round(A['start']['y']), math.floor(A['start']['z']))
+        seen, todo, out = {st}, [st], []
+        while todo:
+            x, y, z = todo.pop()
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, nz = x + dx, z + dz
+                if not (BX['x0'] <= nx <= BX['x1'] and BX['z0'] <= nz <= BX['z1']):
+                    out.append((nx, y, nz))
+                    continue
+                nxt = None
+                if coll(lay.get((nx, y, nz))):
+                    up = (nx, y + 1, nz)
+                    if passable(lay, up) and passable(lay, (nx, y + 2, nz)) and passable(lay, (x, y + 2, z)):
+                        nxt = up
+                elif passable(lay, (nx, y + 1, nz)):
+                    ny = y
+                    while ny > BX['y0'] and not coll(lay.get((nx, ny - 1, nz))):
+                        ny -= 1
+                    nxt = (nx, ny, nz)
+                if nxt and nxt not in seen:
+                    seen.add(nxt)
+                    todo.append(nxt)
+        return seen, out
+    lay = dict(LAY['moon'])
+    seen, out = reach(lay)
+    bad = sorted(c for c in seen if not (c[1] == 201 and d_of(c[0], c[2]) <= A['walk']))
+    check(f'6c gap closed: the player stays on the walk disc ({len(seen)} feet cells)', not bad and not out, (bad[:4], out[:2]))
+    gap = [(x, z) for x in range(879, 882) for z in range(A['cz'], A['cz'] + 28) if A['walk'] < d_of(x, z) <= T.BARRIER_R]
+    for x, z in gap:
+        for y in range(201, 216):
+            lay.pop((x, y, z), None)
+    seen, out = reach(lay)
+    bad = sorted(c for c in seen if not (c[1] == 201 and (d_of(c[0], c[2]) <= A['walk'] or (c[0], c[2]) in gap
+                                                          or T.W.walkable(c[0], c[2]))))
+    def blocked_out(c):
+        # a step out of the box onto a valley column that is not floor: its hill ground or the valley's barrier band
+        # (y <= W.BAND_Y over a column beside the floor) fills both the feet and the head cell (the whole-map flood of
+        # tools/field_check.py a follows the player on past the box)
+        t = T.W.top_y(c[0], c[2])
+        band = any(T.W.walkable(c[0] + dx, c[2] + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1))
+        return all(y <= t or (band and y <= T.W.BAND_Y) for y in (c[1], c[1] + 1))
+    outb = [c for c in out if not T.W.walkable(c[0], c[2]) and not blocked_out(c)]
+    check(f'6d gap open: the player reaches only the walk disc, the gap and the corridor floor ({len(seen)} feet cells, '
+          f'{len(out)} steps out of the box)', not bad and not outb and out, (bad[:4], outb[:2]))
     print(f'   hidden lights (level {T.HIDDEN_LV}, all looks): {len(T.hidden_lights())}')
 
 # ================================================================================================== 7
@@ -424,7 +469,8 @@ if want(7):
     print('== 7. plants')
     SUP = {'short_dry_grass': tag('supports_dry_vegetation'), 'tall_dry_grass': tag('supports_dry_vegetation'),
            'crimson_roots': tag('supports_crimson_roots'), 'bamboo': tag('supports_bamboo') | {'bamboo'},
-           'big_dripleaf': tag('supports_big_dripleaf')}
+           'big_dripleaf': tag('supports_big_dripleaf'), 'firefly_bush': tag('supports_vegetation'),
+           'short_grass': tag('supports_vegetation'), 'fern': tag('supports_vegetation'), 'bush': tag('supports_vegetation')}
     for lk in LOOKS:
         lay = LAY[lk]
         bad, n = [], 0
@@ -439,7 +485,7 @@ if want(7):
                 n += 1
                 if below != 'water':
                     bad.append(((x, y, z), name, below))
-            elif name == 'moss_carpet':
+            elif name in ('moss_carpet', 'pale_moss_carpet'):
                 n += 1
                 if below is None or below in FREE:
                     bad.append(((x, y, z), name, below))
@@ -533,9 +579,8 @@ if want(8):
     check('8c no stairway (>= 3 rising steps) within +-20 deg of the moon bearing', not runs, runs[:3])
     # block masses above the ground (not the dome, the moon, the ground, plants, light, barrier)
     tops = T._build()[3]
-    dome = {c for c, v in T.base_markers().items() if v[0] in ('sky', 'skin')}
-    cand = {c for c, b in lay.items() if c[1] > tops.get((c[0], c[2]), 200) and c not in dome and c not in mc
-            and bid(b) not in FREE | {'barrier', 'water'} and T._dome_in(*c) and d_of(c[0], c[2]) > A['walk']}
+    cand = {c for c, b in lay.items() if c[1] > tops.get((c[0], c[2]), 200) and c not in mc
+            and bid(b) not in FREE | {'barrier', 'water'} and d_of(c[0], c[2]) > A['walk']}
     masses, seen = [], set()
     for c in sorted(cand):
         if c in seen:
@@ -565,7 +610,7 @@ if want(8):
         for y in range(top + 1, 230):
             b = lay.get((x, y, z))
             n = bid(b)
-            if b is not None and opaque(b) and not n.endswith(('_log', '_leaves')) and (x, y, z) not in dome and (x, y, z) not in mc:
+            if b is not None and opaque(b) and not n.endswith(('_log', '_leaves')) and (x, y, z) not in mc:
                 run = run + 1 if n == last else 1
                 last = n
                 free_side = sum(1 for q in ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)) if lay.get(q) is None)

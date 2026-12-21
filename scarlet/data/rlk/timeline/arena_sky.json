@@ -1,0 +1,129 @@
+{
+  "clock": "minecraft:overworld",
+  "period_ticks": 768000,
+  "tracks": {
+    "minecraft:visual/sky_color": {
+      "modifier": "alpha_blend",
+      "keyframes": [
+        {
+          "ticks": 0,
+          "value": "#00000000"
+        },
+        {
+          "ticks": 305800,
+          "value": "#00000000"
+        },
+        {
+          "ticks": 306000,
+          "value": "#ff5c0d1a"
+        },
+        {
+          "ticks": 306800,
+          "value": "#ff5c0d1a"
+        },
+        {
+          "ticks": 307000,
+          "value": "#00000000"
+        },
+        {
+          "ticks": 497800,
+          "value": "#00000000"
+        },
+        {
+          "ticks": 498000,
+          "value": "#ff000000"
+        },
+        {
+          "ticks": 498800,
+          "value": "#ff000000"
+        },
+        {
+          "ticks": 499000,
+          "value": "#00000000"
+        }
+      ]
+    },
+    "minecraft:visual/fog_color": {
+      "modifier": "alpha_blend",
+      "keyframes": [
+        {
+          "ticks": 0,
+          "value": "#00000000"
+        },
+        {
+          "ticks": 305800,
+          "value": "#00000000"
+        },
+        {
+          "ticks": 306000,
+          "value": "#ff3c0812"
+        },
+        {
+          "ticks": 306800,
+          "value": "#ff3c0812"
+        },
+        {
+          "ticks": 307000,
+          "value": "#00000000"
+        },
+        {
+          "ticks": 497800,
+          "value": "#00000000"
+        },
+        {
+          "ticks": 498000,
+          "value": "#ff030305"
+        },
+        {
+          "ticks": 498800,
+          "value": "#ff030305"
+        },
+        {
+          "ticks": 499000,
+          "value": "#00000000"
+        }
+      ]
+    },
+    "minecraft:visual/star_brightness": {
+      "modifier": "multiply",
+      "keyframes": [
+        {
+          "ticks": 0,
+          "value": 1.0
+        },
+        {
+          "ticks": 305800,
+          "value": 1.0
+        },
+        {
+          "ticks": 306000,
+          "value": 1.0
+        },
+        {
+          "ticks": 306800,
+          "value": 1.0
+        },
+        {
+          "ticks": 307000,
+          "value": 1.0
+        },
+        {
+          "ticks": 497800,
+          "value": 1.0
+        },
+        {
+          "ticks": 498000,
+          "value": 0.0
+        },
+        {
+          "ticks": 498800,
+          "value": 0.0
+        },
+        {
+          "ticks": 499000,
+          "value": 1.0
+        }
+      ]
+    }
+  }
+}

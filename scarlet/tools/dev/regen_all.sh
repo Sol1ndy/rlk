@@ -2,8 +2,9 @@
 # regen_all.sh [<pack dir>]: run every datapack-side Python generator of the scarlet/ pack (홍련 only) in order, then the
 # pack checker. Afterwards `git status` must list only the files your change owns, and a second run must change nothing
 # (gate "regenerate twice -> identical").
-# Order: mboss core (registry: scarlet only) -> arenas (plaza, hr_field) -> 홍련 FX kit (--skip-rp) -> 홍련 module ->
-#   balance gauge -> parry / dodge glyph commands -> check_mboss_pack.
+# Order: mboss core (registry: scarlet only) -> arenas (plaza, hr_field) -> the wild valley map (field/**, structure/field,
+#   the overworld dimension, the arena sky timeline) -> 홍련 FX kit (--skip-rp) -> 홍련 module -> balance gauge ->
+#   parry / dodge glyph commands -> check_mboss_pack.
 # The resource-pack side is NOT run here (README.md 「생성기와 빌드 순서」): the node builders
 #   node tools/build_player_rig.mjs --datapack . --resourcepack <RP>   (also writes char/motion/**, char/cine/**: run it
 #                                                                       after editing tools/player_motion/** or the rig builders)
@@ -21,6 +22,8 @@ fail=0
 run() { echo "== $*"; if ! timeout 900 python3 "$@" > "$LOG" 2>&1; then echo "FAILED: $*"; tail -20 "$LOG"; fail=1; fi; }
 run tools/build_mboss_core.py
 run tools/build_mboss_arena.py
+# the wild valley map (map lane, tools/dev/plan/split/map.md): it reads the hr_field theme's terrain module, so after the arenas
+run tools/build_field.py
 run tools/build_mboss_hr_fx.py --skip-rp
 run tools/build_mboss_scarlet.py
 # balance gauge (combat overhaul lane B): rlk:bal/** (datapack only here; the font with --resourcepack)

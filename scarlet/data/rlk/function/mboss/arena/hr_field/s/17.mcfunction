@@ -1,661 +1,904 @@
-# GENERATED build slice 18/21 of hr_field (in minecraft:overworld, the box loaded).
-fill 832 241 -40 928 243 56 minecraft:air strict
-fill 875 241 -31 884 241 -31 minecraft:blue_terracotta strict
-fill 870 241 -30 874 241 -30 minecraft:blue_terracotta strict
-setblock 876 241 -30 minecraft:light[level=15] strict
-setblock 880 241 -30 minecraft:light[level=15] strict
-setblock 884 241 -30 minecraft:light[level=15] strict
-fill 885 241 -30 889 241 -30 minecraft:blue_terracotta strict
-fill 867 241 -29 869 241 -29 minecraft:blue_terracotta strict
-setblock 872 241 -29 minecraft:light[level=15] strict
-setblock 888 241 -29 minecraft:light[level=15] strict
-fill 890 241 -29 892 241 -29 minecraft:blue_terracotta strict
-fill 864 241 -28 866 241 -28 minecraft:blue_terracotta strict
-setblock 868 241 -28 minecraft:light[level=15] strict
-setblock 892 241 -28 minecraft:light[level=15] strict
-fill 893 241 -28 895 241 -28 minecraft:blue_terracotta strict
-fill 862 241 -27 863 241 -27 minecraft:blue_terracotta strict
-setblock 864 241 -27 minecraft:light[level=15] strict
-fill 896 241 -27 897 241 -27 minecraft:blue_terracotta strict
-setblock 861 241 -26 minecraft:blue_terracotta strict
-setblock 864 241 -26 minecraft:light[level=15] strict
-setblock 896 241 -26 minecraft:light[level=15] strict
-setblock 898 241 -26 minecraft:blue_terracotta strict
-fill 859 241 -25 860 241 -25 minecraft:blue_terracotta strict
-fill 899 241 -25 900 241 -25 minecraft:blue_terracotta strict
-setblock 858 241 -24 minecraft:blue_terracotta strict
-setblock 860 241 -24 minecraft:light[level=15] strict
-setblock 900 241 -24 minecraft:light[level=15] strict
-setblock 901 241 -24 minecraft:blue_terracotta strict
-fill 856 241 -23 857 241 -23 minecraft:blue_terracotta strict
-fill 902 241 -23 903 241 -23 minecraft:blue_terracotta strict
-setblock 855 241 -22 minecraft:blue_terracotta strict
-setblock 856 241 -22 minecraft:light[level=15] strict
-setblock 904 241 -22 minecraft:blue_terracotta strict
-setblock 854 241 -21 minecraft:blue_terracotta strict
-setblock 856 241 -21 minecraft:light[level=15] strict
-setblock 904 241 -21 minecraft:light[level=15] strict
-setblock 905 241 -21 minecraft:blue_terracotta strict
-setblock 853 241 -20 minecraft:blue_terracotta strict
-setblock 906 241 -20 minecraft:blue_terracotta strict
-setblock 852 241 -19 minecraft:blue_terracotta strict
-setblock 907 241 -19 minecraft:blue_terracotta strict
-setblock 851 241 -18 minecraft:blue_terracotta strict
-setblock 852 241 -18 minecraft:light[level=15] strict
-setblock 908 241 -18 minecraft:blue_terracotta strict
-setblock 850 241 -17 minecraft:blue_terracotta strict
-setblock 908 241 -17 minecraft:light[level=15] strict
-setblock 909 241 -17 minecraft:blue_terracotta strict
-setblock 849 241 -16 minecraft:blue_terracotta strict
-setblock 908 241 -16 minecraft:light[level=15] strict
-setblock 910 241 -16 minecraft:blue_terracotta strict
-setblock 849 241 -15 minecraft:blue_terracotta strict
-setblock 910 241 -15 minecraft:blue_terracotta strict
-setblock 848 241 -14 minecraft:blue_terracotta strict
-setblock 911 241 -14 minecraft:blue_terracotta strict
-setblock 847 241 -13 minecraft:blue_terracotta strict
-setblock 848 241 -13 minecraft:light[level=15] strict
-setblock 912 241 -13 minecraft:blue_terracotta strict
-setblock 846 241 -12 minecraft:light[level=15] strict
-setblock 847 241 -12 minecraft:blue_terracotta strict
-setblock 848 241 -12 minecraft:light[level=15] strict
-setblock 912 241 -12 minecraft:blue_terracotta strict
-setblock 846 241 -11 minecraft:blue_terracotta strict
-setblock 912 241 -11 minecraft:light[level=15] strict
-setblock 913 241 -11 minecraft:blue_terracotta strict
-setblock 845 241 -10 minecraft:blue_terracotta strict
-setblock 912 241 -10 minecraft:light[level=15] strict
-setblock 914 241 -10 minecraft:blue_terracotta strict
-setblock 845 241 -9 minecraft:blue_terracotta strict
-setblock 914 241 -9 minecraft:blue_terracotta strict
-setblock 844 241 -8 minecraft:blue_terracotta strict
-setblock 915 241 -8 minecraft:blue_terracotta strict
-setblock 844 241 -7 minecraft:blue_terracotta strict
-setblock 915 241 -7 minecraft:blue_terracotta strict
-setblock 844 241 -6 minecraft:blue_terracotta strict
-setblock 915 241 -6 minecraft:blue_terracotta strict
-setblock 843 241 -5 minecraft:blue_terracotta strict
-setblock 844 241 -5 minecraft:light[level=15] strict
-setblock 916 241 -5 minecraft:blue_terracotta strict
-setblock 843 241 -4 minecraft:blue_terracotta strict
-setblock 844 241 -4 minecraft:light[level=15] strict
-setblock 916 241 -4 minecraft:blue_terracotta strict
-setblock 843 241 -3 minecraft:blue_terracotta strict
-setblock 844 241 -3 minecraft:light[level=15] strict
-setblock 916 241 -3 minecraft:blue_terracotta strict
-setblock 842 241 -2 minecraft:blue_terracotta strict
-setblock 916 241 -2 minecraft:light[level=15] strict
-setblock 917 241 -2 minecraft:blue_terracotta strict
-setblock 842 241 -1 minecraft:blue_terracotta strict
-setblock 916 241 -1 minecraft:light[level=15] strict
-setblock 917 241 -1 minecraft:blue_terracotta strict
-setblock 842 241 0 minecraft:blue_terracotta strict
-setblock 916 241 0 minecraft:light[level=15] strict
-setblock 917 241 0 minecraft:blue_terracotta strict
-setblock 918 241 0 minecraft:light[level=15] strict
-setblock 842 241 1 minecraft:blue_terracotta strict
-setblock 916 241 1 minecraft:light[level=15] strict
-setblock 917 241 1 minecraft:blue_terracotta strict
-setblock 842 241 2 minecraft:blue_terracotta strict
-setblock 916 241 2 minecraft:light[level=15] strict
-setblock 917 241 2 minecraft:blue_terracotta strict
-setblock 841 241 3 minecraft:blue_terracotta strict
-setblock 918 241 3 minecraft:blue_terracotta strict
-setblock 841 241 4 minecraft:blue_terracotta strict
-setblock 918 241 4 minecraft:blue_terracotta strict
-setblock 841 241 5 minecraft:blue_terracotta strict
-setblock 918 241 5 minecraft:blue_terracotta strict
-setblock 840 241 6 minecraft:light[level=15] strict
-setblock 841 241 6 minecraft:blue_terracotta strict
-setblock 918 241 6 minecraft:blue_terracotta strict
-setblock 841 241 7 minecraft:blue_terracotta strict
-setblock 918 241 7 minecraft:blue_terracotta strict
-setblock 841 241 8 minecraft:blue_terracotta strict
-setblock 918 241 8 minecraft:blue_terracotta strict
-setblock 841 241 9 minecraft:blue_terracotta strict
-setblock 918 241 9 minecraft:blue_terracotta strict
-setblock 841 241 10 minecraft:blue_terracotta strict
-setblock 918 241 10 minecraft:blue_terracotta strict
-setblock 841 241 11 minecraft:blue_terracotta strict
-setblock 918 241 11 minecraft:blue_terracotta strict
-setblock 841 241 12 minecraft:blue_terracotta strict
-setblock 918 241 12 minecraft:blue_terracotta strict
-setblock 842 241 13 minecraft:blue_terracotta strict
-setblock 916 241 13 minecraft:light[level=15] strict
-setblock 917 241 13 minecraft:blue_terracotta strict
-setblock 842 241 14 minecraft:blue_terracotta strict
-setblock 916 241 14 minecraft:light[level=15] strict
-setblock 917 241 14 minecraft:blue_terracotta strict
-setblock 842 241 15 minecraft:blue_terracotta strict
-setblock 916 241 15 minecraft:light[level=15] strict
-setblock 917 241 15 minecraft:blue_terracotta strict
-setblock 842 241 16 minecraft:blue_terracotta strict
-setblock 916 241 16 minecraft:light[level=15] strict
-setblock 917 241 16 minecraft:blue_terracotta strict
-setblock 842 241 17 minecraft:blue_terracotta strict
-setblock 916 241 17 minecraft:light[level=15] strict
-setblock 917 241 17 minecraft:blue_terracotta strict
-setblock 843 241 18 minecraft:blue_terracotta strict
-setblock 844 241 18 minecraft:light[level=15] strict
-setblock 916 241 18 minecraft:blue_terracotta strict
-setblock 843 241 19 minecraft:blue_terracotta strict
-setblock 844 241 19 minecraft:light[level=15] strict
-setblock 916 241 19 minecraft:blue_terracotta strict
-setblock 843 241 20 minecraft:blue_terracotta strict
-setblock 844 241 20 minecraft:light[level=15] strict
-setblock 916 241 20 minecraft:blue_terracotta strict
-setblock 844 241 21 minecraft:blue_terracotta strict
-setblock 915 241 21 minecraft:blue_terracotta strict
-setblock 844 241 22 minecraft:blue_terracotta strict
-setblock 915 241 22 minecraft:blue_terracotta strict
-setblock 844 241 23 minecraft:blue_terracotta strict
-setblock 915 241 23 minecraft:blue_terracotta strict
-setblock 845 241 24 minecraft:blue_terracotta strict
-setblock 914 241 24 minecraft:blue_terracotta strict
-setblock 845 241 25 minecraft:blue_terracotta strict
-setblock 912 241 25 minecraft:light[level=15] strict
-setblock 914 241 25 minecraft:blue_terracotta strict
-setblock 846 241 26 minecraft:blue_terracotta strict
-setblock 912 241 26 minecraft:light[level=15] strict
-setblock 913 241 26 minecraft:blue_terracotta strict
-setblock 847 241 27 minecraft:blue_terracotta strict
-setblock 848 241 27 minecraft:light[level=15] strict
-setblock 912 241 27 minecraft:blue_terracotta strict
-setblock 847 241 28 minecraft:blue_terracotta strict
-setblock 848 241 28 minecraft:light[level=15] strict
-setblock 912 241 28 minecraft:blue_terracotta strict
-setblock 848 241 29 minecraft:blue_terracotta strict
-setblock 911 241 29 minecraft:blue_terracotta strict
-setblock 849 241 30 minecraft:blue_terracotta strict
-setblock 910 241 30 minecraft:blue_terracotta strict
-setblock 849 241 31 minecraft:blue_terracotta strict
-setblock 908 241 31 minecraft:light[level=15] strict
-setblock 910 241 31 minecraft:blue_terracotta strict
-setblock 850 241 32 minecraft:blue_terracotta strict
-setblock 908 241 32 minecraft:light[level=15] strict
-setblock 909 241 32 minecraft:blue_terracotta strict
-setblock 851 241 33 minecraft:blue_terracotta strict
-setblock 852 241 33 minecraft:light[level=15] strict
-setblock 908 241 33 minecraft:blue_terracotta strict
-setblock 852 241 34 minecraft:blue_terracotta strict
-setblock 907 241 34 minecraft:blue_terracotta strict
-setblock 853 241 35 minecraft:blue_terracotta strict
-setblock 906 241 35 minecraft:blue_terracotta strict
-setblock 854 241 36 minecraft:blue_terracotta strict
-setblock 856 241 36 minecraft:light[level=15] strict
-setblock 904 241 36 minecraft:light[level=15] strict
-setblock 905 241 36 minecraft:blue_terracotta strict
-setblock 906 241 36 minecraft:light[level=15] strict
-setblock 855 241 37 minecraft:blue_terracotta strict
-setblock 856 241 37 minecraft:light[level=15] strict
-setblock 904 241 37 minecraft:blue_terracotta strict
-fill 856 241 38 857 241 38 minecraft:blue_terracotta strict
-fill 902 241 38 903 241 38 minecraft:blue_terracotta strict
-setblock 858 241 39 minecraft:blue_terracotta strict
-setblock 860 241 39 minecraft:light[level=15] strict
-setblock 900 241 39 minecraft:light[level=15] strict
-setblock 901 241 39 minecraft:blue_terracotta strict
-fill 859 241 40 860 241 40 minecraft:blue_terracotta strict
-fill 899 241 40 900 241 40 minecraft:blue_terracotta strict
-setblock 861 241 41 minecraft:blue_terracotta strict
-setblock 864 241 41 minecraft:light[level=15] strict
-setblock 896 241 41 minecraft:light[level=15] strict
-setblock 898 241 41 minecraft:blue_terracotta strict
-fill 862 241 42 863 241 42 minecraft:blue_terracotta strict
-setblock 864 241 42 minecraft:light[level=15] strict
-fill 896 241 42 897 241 42 minecraft:blue_terracotta strict
-fill 864 241 43 866 241 43 minecraft:blue_terracotta strict
-setblock 868 241 43 minecraft:light[level=15] strict
-setblock 892 241 43 minecraft:light[level=15] strict
-fill 893 241 43 895 241 43 minecraft:blue_terracotta strict
-fill 867 241 44 869 241 44 minecraft:blue_terracotta strict
-setblock 872 241 44 minecraft:light[level=15] strict
-setblock 888 241 44 minecraft:light[level=15] strict
-fill 890 241 44 892 241 44 minecraft:blue_terracotta strict
-fill 870 241 45 874 241 45 minecraft:blue_terracotta strict
-setblock 876 241 45 minecraft:light[level=15] strict
-setblock 880 241 45 minecraft:light[level=15] strict
-setblock 884 241 45 minecraft:light[level=15] strict
-fill 885 241 45 889 241 45 minecraft:blue_terracotta strict
-fill 875 241 46 884 241 46 minecraft:blue_terracotta strict
-setblock 870 242 -30 minecraft:light[level=15] strict
-fill 875 242 -30 884 242 -30 minecraft:blue_terracotta strict
-setblock 888 242 -30 minecraft:light[level=15] strict
-fill 870 242 -29 874 242 -29 minecraft:blue_terracotta strict
-setblock 876 242 -29 minecraft:light[level=15] strict
-setblock 880 242 -29 minecraft:light[level=15] strict
-setblock 884 242 -29 minecraft:light[level=15] strict
-fill 885 242 -29 889 242 -29 minecraft:blue_terracotta strict
-fill 867 242 -28 869 242 -28 minecraft:blue_terracotta strict
-setblock 872 242 -28 minecraft:light[level=15] strict
-setblock 888 242 -28 minecraft:light[level=15] strict
-fill 890 242 -28 892 242 -28 minecraft:blue_terracotta strict
-fill 864 242 -27 866 242 -27 minecraft:blue_terracotta strict
-setblock 868 242 -27 minecraft:light[level=15] strict
-setblock 892 242 -27 minecraft:light[level=15] strict
-fill 893 242 -27 895 242 -27 minecraft:blue_terracotta strict
-fill 862 242 -26 864 242 -26 minecraft:blue_terracotta strict
-fill 895 242 -26 897 242 -26 minecraft:blue_terracotta strict
-fill 861 242 -25 862 242 -25 minecraft:blue_terracotta strict
-setblock 864 242 -25 minecraft:light[level=15] strict
-setblock 896 242 -25 minecraft:light[level=15] strict
-fill 897 242 -25 898 242 -25 minecraft:blue_terracotta strict
-setblock 858 242 -24 minecraft:light[level=15] strict
-fill 859 242 -24 860 242 -24 minecraft:blue_terracotta strict
-fill 899 242 -24 900 242 -24 minecraft:blue_terracotta strict
-setblock 858 242 -23 minecraft:blue_terracotta strict
-setblock 860 242 -23 minecraft:light[level=15] strict
-setblock 900 242 -23 minecraft:light[level=15] strict
-setblock 901 242 -23 minecraft:blue_terracotta strict
-fill 856 242 -22 857 242 -22 minecraft:blue_terracotta strict
-setblock 900 242 -22 minecraft:light[level=15] strict
-fill 902 242 -22 903 242 -22 minecraft:blue_terracotta strict
-fill 855 242 -21 856 242 -21 minecraft:blue_terracotta strict
-fill 903 242 -21 904 242 -21 minecraft:blue_terracotta strict
-setblock 854 242 -20 minecraft:blue_terracotta strict
-setblock 856 242 -20 minecraft:light[level=15] strict
-setblock 904 242 -20 minecraft:light[level=15] strict
-setblock 905 242 -20 minecraft:blue_terracotta strict
-setblock 853 242 -19 minecraft:blue_terracotta strict
-setblock 904 242 -19 minecraft:light[level=15] strict
-setblock 906 242 -19 minecraft:blue_terracotta strict
-setblock 852 242 -18 minecraft:blue_terracotta strict
-setblock 907 242 -18 minecraft:blue_terracotta strict
-setblock 851 242 -17 minecraft:blue_terracotta strict
-setblock 852 242 -17 minecraft:light[level=15] strict
-setblock 908 242 -17 minecraft:blue_terracotta strict
-fill 850 242 -16 851 242 -16 minecraft:blue_terracotta strict
-setblock 852 242 -16 minecraft:light[level=15] strict
-fill 908 242 -16 909 242 -16 minecraft:blue_terracotta strict
-setblock 850 242 -15 minecraft:blue_terracotta strict
-setblock 908 242 -15 minecraft:light[level=15] strict
-setblock 909 242 -15 minecraft:blue_terracotta strict
-setblock 849 242 -14 minecraft:blue_terracotta strict
-setblock 910 242 -14 minecraft:blue_terracotta strict
-setblock 848 242 -13 minecraft:blue_terracotta strict
-setblock 911 242 -13 minecraft:blue_terracotta strict
-setblock 848 242 -12 minecraft:blue_terracotta strict
-setblock 911 242 -12 minecraft:blue_terracotta strict
-setblock 912 242 -12 minecraft:light[level=15] strict
-setblock 847 242 -11 minecraft:blue_terracotta strict
-setblock 848 242 -11 minecraft:light[level=15] strict
-setblock 912 242 -11 minecraft:blue_terracotta strict
-fill 846 242 -10 847 242 -10 minecraft:blue_terracotta strict
-setblock 848 242 -10 minecraft:light[level=15] strict
-fill 912 242 -10 913 242 -10 minecraft:blue_terracotta strict
-setblock 846 242 -9 minecraft:blue_terracotta strict
-setblock 912 242 -9 minecraft:light[level=15] strict
-setblock 913 242 -9 minecraft:blue_terracotta strict
-fill 845 242 -8 846 242 -8 minecraft:blue_terracotta strict
-setblock 912 242 -8 minecraft:light[level=15] strict
-fill 913 242 -8 914 242 -8 minecraft:blue_terracotta strict
-setblock 845 242 -7 minecraft:blue_terracotta strict
-setblock 914 242 -7 minecraft:blue_terracotta strict
-setblock 845 242 -6 minecraft:blue_terracotta strict
-setblock 914 242 -6 minecraft:blue_terracotta strict
-setblock 844 242 -5 minecraft:blue_terracotta strict
-setblock 915 242 -5 minecraft:blue_terracotta strict
-setblock 844 242 -4 minecraft:blue_terracotta strict
-setblock 915 242 -4 minecraft:blue_terracotta strict
-setblock 844 242 -3 minecraft:blue_terracotta strict
-setblock 915 242 -3 minecraft:blue_terracotta strict
-setblock 843 242 -2 minecraft:blue_terracotta strict
-setblock 844 242 -2 minecraft:light[level=15] strict
-setblock 916 242 -2 minecraft:blue_terracotta strict
-setblock 843 242 -1 minecraft:blue_terracotta strict
-setblock 844 242 -1 minecraft:light[level=15] strict
-setblock 916 242 -1 minecraft:blue_terracotta strict
-setblock 843 242 0 minecraft:blue_terracotta strict
-setblock 844 242 0 minecraft:light[level=15] strict
-setblock 916 242 0 minecraft:blue_terracotta strict
-setblock 843 242 1 minecraft:blue_terracotta strict
-setblock 844 242 1 minecraft:light[level=15] strict
-setblock 916 242 1 minecraft:blue_terracotta strict
-setblock 843 242 2 minecraft:blue_terracotta strict
-setblock 844 242 2 minecraft:light[level=15] strict
-setblock 916 242 2 minecraft:blue_terracotta strict
-setblock 842 242 3 minecraft:blue_terracotta strict
-setblock 916 242 3 minecraft:light[level=15] strict
-setblock 917 242 3 minecraft:blue_terracotta strict
-setblock 842 242 4 minecraft:blue_terracotta strict
-setblock 916 242 4 minecraft:light[level=15] strict
-setblock 917 242 4 minecraft:blue_terracotta strict
-setblock 842 242 5 minecraft:blue_terracotta strict
-setblock 916 242 5 minecraft:light[level=15] strict
-setblock 917 242 5 minecraft:blue_terracotta strict
-setblock 842 242 6 minecraft:blue_terracotta strict
-setblock 916 242 6 minecraft:light[level=15] strict
-setblock 917 242 6 minecraft:blue_terracotta strict
-setblock 918 242 6 minecraft:light[level=15] strict
-setblock 842 242 7 minecraft:blue_terracotta strict
-setblock 916 242 7 minecraft:light[level=15] strict
-setblock 917 242 7 minecraft:blue_terracotta strict
-setblock 842 242 8 minecraft:blue_terracotta strict
-setblock 916 242 8 minecraft:light[level=15] strict
-setblock 917 242 8 minecraft:blue_terracotta strict
-setblock 842 242 9 minecraft:blue_terracotta strict
-setblock 916 242 9 minecraft:light[level=15] strict
-setblock 917 242 9 minecraft:blue_terracotta strict
-setblock 842 242 10 minecraft:blue_terracotta strict
-setblock 916 242 10 minecraft:light[level=15] strict
-setblock 917 242 10 minecraft:blue_terracotta strict
-setblock 842 242 11 minecraft:blue_terracotta strict
-setblock 916 242 11 minecraft:light[level=15] strict
-setblock 917 242 11 minecraft:blue_terracotta strict
-setblock 842 242 12 minecraft:blue_terracotta strict
-setblock 916 242 12 minecraft:light[level=15] strict
-setblock 917 242 12 minecraft:blue_terracotta strict
-setblock 918 242 12 minecraft:light[level=15] strict
-setblock 843 242 13 minecraft:blue_terracotta strict
-setblock 844 242 13 minecraft:light[level=15] strict
-setblock 916 242 13 minecraft:blue_terracotta strict
-setblock 843 242 14 minecraft:blue_terracotta strict
-setblock 844 242 14 minecraft:light[level=15] strict
-setblock 916 242 14 minecraft:blue_terracotta strict
-setblock 843 242 15 minecraft:blue_terracotta strict
-setblock 844 242 15 minecraft:light[level=15] strict
-setblock 916 242 15 minecraft:blue_terracotta strict
-setblock 843 242 16 minecraft:blue_terracotta strict
-setblock 844 242 16 minecraft:light[level=15] strict
-setblock 916 242 16 minecraft:blue_terracotta strict
-setblock 843 242 17 minecraft:blue_terracotta strict
-setblock 844 242 17 minecraft:light[level=15] strict
-setblock 916 242 17 minecraft:blue_terracotta strict
-setblock 844 242 18 minecraft:blue_terracotta strict
-setblock 915 242 18 minecraft:blue_terracotta strict
-setblock 844 242 19 minecraft:blue_terracotta strict
-setblock 915 242 19 minecraft:blue_terracotta strict
-setblock 844 242 20 minecraft:blue_terracotta strict
-setblock 915 242 20 minecraft:blue_terracotta strict
-setblock 845 242 21 minecraft:blue_terracotta strict
-setblock 914 242 21 minecraft:blue_terracotta strict
-setblock 845 242 22 minecraft:blue_terracotta strict
-setblock 914 242 22 minecraft:blue_terracotta strict
-fill 845 242 23 846 242 23 minecraft:blue_terracotta strict
-setblock 912 242 23 minecraft:light[level=15] strict
-fill 913 242 23 914 242 23 minecraft:blue_terracotta strict
-setblock 846 242 24 minecraft:blue_terracotta strict
-setblock 912 242 24 minecraft:light[level=15] strict
-setblock 913 242 24 minecraft:blue_terracotta strict
-fill 846 242 25 847 242 25 minecraft:blue_terracotta strict
-setblock 848 242 25 minecraft:light[level=15] strict
-fill 912 242 25 913 242 25 minecraft:blue_terracotta strict
-setblock 847 242 26 minecraft:blue_terracotta strict
-setblock 848 242 26 minecraft:light[level=15] strict
-setblock 912 242 26 minecraft:blue_terracotta strict
-setblock 848 242 27 minecraft:blue_terracotta strict
-setblock 911 242 27 minecraft:blue_terracotta strict
-setblock 848 242 28 minecraft:blue_terracotta strict
-setblock 911 242 28 minecraft:blue_terracotta strict
-setblock 849 242 29 minecraft:blue_terracotta strict
-setblock 910 242 29 minecraft:blue_terracotta strict
-setblock 850 242 30 minecraft:blue_terracotta strict
-setblock 908 242 30 minecraft:light[level=15] strict
-setblock 909 242 30 minecraft:blue_terracotta strict
-fill 850 242 31 851 242 31 minecraft:blue_terracotta strict
-setblock 852 242 31 minecraft:light[level=15] strict
-fill 908 242 31 909 242 31 minecraft:blue_terracotta strict
-setblock 851 242 32 minecraft:blue_terracotta strict
-setblock 852 242 32 minecraft:light[level=15] strict
-setblock 908 242 32 minecraft:blue_terracotta strict
-setblock 852 242 33 minecraft:blue_terracotta strict
-setblock 907 242 33 minecraft:blue_terracotta strict
-setblock 853 242 34 minecraft:blue_terracotta strict
-setblock 904 242 34 minecraft:light[level=15] strict
-setblock 906 242 34 minecraft:blue_terracotta strict
-setblock 854 242 35 minecraft:blue_terracotta strict
-setblock 856 242 35 minecraft:light[level=15] strict
-setblock 904 242 35 minecraft:light[level=15] strict
-setblock 905 242 35 minecraft:blue_terracotta strict
-fill 855 242 36 856 242 36 minecraft:blue_terracotta strict
-fill 903 242 36 904 242 36 minecraft:blue_terracotta strict
-fill 856 242 37 857 242 37 minecraft:blue_terracotta strict
-setblock 900 242 37 minecraft:light[level=15] strict
-fill 902 242 37 903 242 37 minecraft:blue_terracotta strict
-setblock 858 242 38 minecraft:blue_terracotta strict
-setblock 860 242 38 minecraft:light[level=15] strict
-setblock 900 242 38 minecraft:light[level=15] strict
-setblock 901 242 38 minecraft:blue_terracotta strict
-fill 859 242 39 860 242 39 minecraft:blue_terracotta strict
-fill 899 242 39 900 242 39 minecraft:blue_terracotta strict
-fill 861 242 40 862 242 40 minecraft:blue_terracotta strict
-setblock 864 242 40 minecraft:light[level=15] strict
-setblock 896 242 40 minecraft:light[level=15] strict
-fill 897 242 40 898 242 40 minecraft:blue_terracotta strict
-fill 862 242 41 864 242 41 minecraft:blue_terracotta strict
-fill 895 242 41 897 242 41 minecraft:blue_terracotta strict
-fill 864 242 42 866 242 42 minecraft:blue_terracotta strict
-setblock 868 242 42 minecraft:light[level=15] strict
-setblock 892 242 42 minecraft:light[level=15] strict
-fill 893 242 42 895 242 42 minecraft:blue_terracotta strict
-fill 867 242 43 869 242 43 minecraft:blue_terracotta strict
-setblock 872 242 43 minecraft:light[level=15] strict
-setblock 888 242 43 minecraft:light[level=15] strict
-fill 890 242 43 892 242 43 minecraft:blue_terracotta strict
-fill 870 242 44 874 242 44 minecraft:blue_terracotta strict
-setblock 876 242 44 minecraft:light[level=15] strict
-setblock 880 242 44 minecraft:light[level=15] strict
-setblock 884 242 44 minecraft:light[level=15] strict
-fill 885 242 44 889 242 44 minecraft:blue_terracotta strict
-fill 875 242 45 884 242 45 minecraft:blue_terracotta strict
-setblock 876 243 -30 minecraft:light[level=15] strict
-setblock 882 243 -30 minecraft:light[level=15] strict
-fill 875 243 -29 884 243 -29 minecraft:blue_terracotta strict
-fill 870 243 -28 874 243 -28 minecraft:blue_terracotta strict
-setblock 876 243 -28 minecraft:light[level=15] strict
-setblock 880 243 -28 minecraft:light[level=15] strict
-setblock 884 243 -28 minecraft:light[level=15] strict
-fill 885 243 -28 889 243 -28 minecraft:blue_terracotta strict
-fill 867 243 -27 869 243 -27 minecraft:blue_terracotta strict
-setblock 872 243 -27 minecraft:light[level=15] strict
-setblock 876 243 -27 minecraft:light[level=15] strict
-setblock 884 243 -27 minecraft:light[level=15] strict
-setblock 888 243 -27 minecraft:light[level=15] strict
-fill 890 243 -27 892 243 -27 minecraft:blue_terracotta strict
-fill 865 243 -26 866 243 -26 minecraft:blue_terracotta strict
-setblock 868 243 -26 minecraft:light[level=15] strict
-setblock 892 243 -26 minecraft:light[level=15] strict
-fill 893 243 -26 894 243 -26 minecraft:blue_terracotta strict
-fill 863 243 -25 864 243 -25 minecraft:blue_terracotta strict
-setblock 892 243 -25 minecraft:light[level=15] strict
-fill 895 243 -25 896 243 -25 minecraft:blue_terracotta strict
-fill 861 243 -24 862 243 -24 minecraft:blue_terracotta strict
-setblock 864 243 -24 minecraft:light[level=15] strict
-setblock 896 243 -24 minecraft:light[level=15] strict
-fill 897 243 -24 898 243 -24 minecraft:blue_terracotta strict
-setblock 900 243 -24 minecraft:light[level=15] strict
-fill 859 243 -23 860 243 -23 minecraft:blue_terracotta strict
-setblock 896 243 -23 minecraft:light[level=15] strict
-fill 899 243 -23 900 243 -23 minecraft:blue_terracotta strict
-fill 858 243 -22 859 243 -22 minecraft:blue_terracotta strict
-setblock 860 243 -22 minecraft:light[level=15] strict
-fill 900 243 -22 901 243 -22 minecraft:blue_terracotta strict
-setblock 857 243 -21 minecraft:blue_terracotta strict
-setblock 900 243 -21 minecraft:light[level=15] strict
-setblock 902 243 -21 minecraft:blue_terracotta strict
-fill 855 243 -20 856 243 -20 minecraft:blue_terracotta strict
-fill 903 243 -20 904 243 -20 minecraft:blue_terracotta strict
-fill 854 243 -19 855 243 -19 minecraft:blue_terracotta strict
-setblock 856 243 -19 minecraft:light[level=15] strict
-fill 904 243 -19 905 243 -19 minecraft:blue_terracotta strict
-setblock 852 243 -18 minecraft:light[level=15] strict
-fill 853 243 -18 854 243 -18 minecraft:blue_terracotta strict
-setblock 856 243 -18 minecraft:light[level=15] strict
-setblock 904 243 -18 minecraft:light[level=15] strict
-fill 905 243 -18 906 243 -18 minecraft:blue_terracotta strict
-fill 852 243 -17 853 243 -17 minecraft:blue_terracotta strict
-setblock 904 243 -17 minecraft:light[level=15] strict
-fill 906 243 -17 907 243 -17 minecraft:blue_terracotta strict
-setblock 852 243 -16 minecraft:blue_terracotta strict
-setblock 907 243 -16 minecraft:blue_terracotta strict
-setblock 851 243 -15 minecraft:blue_terracotta strict
-setblock 852 243 -15 minecraft:light[level=15] strict
-setblock 908 243 -15 minecraft:blue_terracotta strict
-setblock 850 243 -14 minecraft:blue_terracotta strict
-setblock 852 243 -14 minecraft:light[level=15] strict
-setblock 908 243 -14 minecraft:light[level=15] strict
-setblock 909 243 -14 minecraft:blue_terracotta strict
-fill 849 243 -13 850 243 -13 minecraft:blue_terracotta strict
-setblock 908 243 -13 minecraft:light[level=15] strict
-fill 909 243 -13 910 243 -13 minecraft:blue_terracotta strict
-setblock 849 243 -12 minecraft:blue_terracotta strict
-setblock 910 243 -12 minecraft:blue_terracotta strict
-setblock 848 243 -11 minecraft:blue_terracotta strict
-setblock 911 243 -11 minecraft:blue_terracotta strict
-setblock 848 243 -10 minecraft:blue_terracotta strict
-setblock 911 243 -10 minecraft:blue_terracotta strict
-setblock 847 243 -9 minecraft:blue_terracotta strict
-setblock 848 243 -9 minecraft:light[level=15] strict
-setblock 912 243 -9 minecraft:blue_terracotta strict
-setblock 847 243 -8 minecraft:blue_terracotta strict
-setblock 848 243 -8 minecraft:light[level=15] strict
-setblock 912 243 -8 minecraft:blue_terracotta strict
-setblock 846 243 -7 minecraft:blue_terracotta strict
-setblock 848 243 -7 minecraft:light[level=15] strict
-setblock 912 243 -7 minecraft:light[level=15] strict
-setblock 913 243 -7 minecraft:blue_terracotta strict
-setblock 846 243 -6 minecraft:blue_terracotta strict
-setblock 912 243 -6 minecraft:light[level=15] strict
-setblock 913 243 -6 minecraft:blue_terracotta strict
-setblock 845 243 -5 minecraft:blue_terracotta strict
-setblock 912 243 -5 minecraft:light[level=15] strict
-setblock 914 243 -5 minecraft:blue_terracotta strict
-setblock 845 243 -4 minecraft:blue_terracotta strict
-setblock 914 243 -4 minecraft:blue_terracotta strict
-setblock 845 243 -3 minecraft:blue_terracotta strict
-setblock 914 243 -3 minecraft:blue_terracotta strict
-setblock 844 243 -2 minecraft:blue_terracotta strict
-setblock 915 243 -2 minecraft:blue_terracotta strict
-setblock 844 243 -1 minecraft:blue_terracotta strict
-setblock 915 243 -1 minecraft:blue_terracotta strict
-setblock 844 243 0 minecraft:blue_terracotta strict
-setblock 915 243 0 minecraft:blue_terracotta strict
-setblock 844 243 1 minecraft:blue_terracotta strict
-setblock 915 243 1 minecraft:blue_terracotta strict
-setblock 844 243 2 minecraft:blue_terracotta strict
-setblock 915 243 2 minecraft:blue_terracotta strict
-setblock 843 243 3 minecraft:blue_terracotta strict
-setblock 844 243 3 minecraft:light[level=15] strict
-setblock 916 243 3 minecraft:blue_terracotta strict
-setblock 843 243 4 minecraft:blue_terracotta strict
-setblock 844 243 4 minecraft:light[level=15] strict
-setblock 916 243 4 minecraft:blue_terracotta strict
-setblock 843 243 5 minecraft:blue_terracotta strict
-setblock 844 243 5 minecraft:light[level=15] strict
-setblock 916 243 5 minecraft:blue_terracotta strict
-setblock 843 243 6 minecraft:blue_terracotta strict
-setblock 844 243 6 minecraft:light[level=15] strict
-setblock 916 243 6 minecraft:blue_terracotta strict
-setblock 843 243 7 minecraft:blue_terracotta strict
-setblock 844 243 7 minecraft:light[level=15] strict
-setblock 916 243 7 minecraft:blue_terracotta strict
-setblock 843 243 8 minecraft:blue_terracotta strict
-setblock 844 243 8 minecraft:light[level=15] strict
-setblock 916 243 8 minecraft:blue_terracotta strict
-setblock 843 243 9 minecraft:blue_terracotta strict
-setblock 844 243 9 minecraft:light[level=15] strict
-setblock 916 243 9 minecraft:blue_terracotta strict
-setblock 843 243 10 minecraft:blue_terracotta strict
-setblock 844 243 10 minecraft:light[level=15] strict
-setblock 916 243 10 minecraft:blue_terracotta strict
-setblock 843 243 11 minecraft:blue_terracotta strict
-setblock 844 243 11 minecraft:light[level=15] strict
-setblock 916 243 11 minecraft:blue_terracotta strict
-setblock 843 243 12 minecraft:blue_terracotta strict
-setblock 844 243 12 minecraft:light[level=15] strict
-setblock 916 243 12 minecraft:blue_terracotta strict
-setblock 844 243 13 minecraft:blue_terracotta strict
-setblock 915 243 13 minecraft:blue_terracotta strict
-setblock 844 243 14 minecraft:blue_terracotta strict
-setblock 915 243 14 minecraft:blue_terracotta strict
-setblock 844 243 15 minecraft:blue_terracotta strict
-setblock 915 243 15 minecraft:blue_terracotta strict
-setblock 844 243 16 minecraft:blue_terracotta strict
-setblock 915 243 16 minecraft:blue_terracotta strict
-setblock 844 243 17 minecraft:blue_terracotta strict
-setblock 915 243 17 minecraft:blue_terracotta strict
-setblock 845 243 18 minecraft:blue_terracotta strict
-setblock 914 243 18 minecraft:blue_terracotta strict
-setblock 845 243 19 minecraft:blue_terracotta strict
-setblock 914 243 19 minecraft:blue_terracotta strict
-setblock 845 243 20 minecraft:blue_terracotta strict
-setblock 912 243 20 minecraft:light[level=15] strict
-setblock 914 243 20 minecraft:blue_terracotta strict
-setblock 846 243 21 minecraft:blue_terracotta strict
-setblock 912 243 21 minecraft:light[level=15] strict
-setblock 913 243 21 minecraft:blue_terracotta strict
-setblock 846 243 22 minecraft:blue_terracotta strict
-setblock 848 243 22 minecraft:light[level=15] strict
-setblock 912 243 22 minecraft:light[level=15] strict
-setblock 913 243 22 minecraft:blue_terracotta strict
-setblock 847 243 23 minecraft:blue_terracotta strict
-setblock 848 243 23 minecraft:light[level=15] strict
-setblock 912 243 23 minecraft:blue_terracotta strict
-setblock 846 243 24 minecraft:light[level=15] strict
-setblock 847 243 24 minecraft:blue_terracotta strict
-setblock 848 243 24 minecraft:light[level=15] strict
-setblock 912 243 24 minecraft:blue_terracotta strict
-setblock 848 243 25 minecraft:blue_terracotta strict
-setblock 911 243 25 minecraft:blue_terracotta strict
-setblock 848 243 26 minecraft:blue_terracotta strict
-setblock 911 243 26 minecraft:blue_terracotta strict
-setblock 849 243 27 minecraft:blue_terracotta strict
-setblock 910 243 27 minecraft:blue_terracotta strict
-fill 849 243 28 850 243 28 minecraft:blue_terracotta strict
-setblock 908 243 28 minecraft:light[level=15] strict
-fill 909 243 28 910 243 28 minecraft:blue_terracotta strict
-setblock 850 243 29 minecraft:blue_terracotta strict
-setblock 852 243 29 minecraft:light[level=15] strict
-setblock 908 243 29 minecraft:light[level=15] strict
-setblock 909 243 29 minecraft:blue_terracotta strict
-setblock 851 243 30 minecraft:blue_terracotta strict
-setblock 852 243 30 minecraft:light[level=15] strict
-setblock 908 243 30 minecraft:blue_terracotta strict
-setblock 852 243 31 minecraft:blue_terracotta strict
-setblock 907 243 31 minecraft:blue_terracotta strict
-fill 852 243 32 853 243 32 minecraft:blue_terracotta strict
-setblock 904 243 32 minecraft:light[level=15] strict
-fill 906 243 32 907 243 32 minecraft:blue_terracotta strict
-fill 853 243 33 854 243 33 minecraft:blue_terracotta strict
-setblock 856 243 33 minecraft:light[level=15] strict
-setblock 904 243 33 minecraft:light[level=15] strict
-fill 905 243 33 906 243 33 minecraft:blue_terracotta strict
-fill 854 243 34 855 243 34 minecraft:blue_terracotta strict
-setblock 856 243 34 minecraft:light[level=15] strict
-fill 904 243 34 905 243 34 minecraft:blue_terracotta strict
-fill 855 243 35 856 243 35 minecraft:blue_terracotta strict
-fill 903 243 35 904 243 35 minecraft:blue_terracotta strict
-setblock 857 243 36 minecraft:blue_terracotta strict
-setblock 900 243 36 minecraft:light[level=15] strict
-setblock 902 243 36 minecraft:blue_terracotta strict
-fill 858 243 37 859 243 37 minecraft:blue_terracotta strict
-setblock 860 243 37 minecraft:light[level=15] strict
-fill 900 243 37 901 243 37 minecraft:blue_terracotta strict
-fill 859 243 38 860 243 38 minecraft:blue_terracotta strict
-setblock 896 243 38 minecraft:light[level=15] strict
-fill 899 243 38 900 243 38 minecraft:blue_terracotta strict
-fill 861 243 39 862 243 39 minecraft:blue_terracotta strict
-setblock 864 243 39 minecraft:light[level=15] strict
-setblock 896 243 39 minecraft:light[level=15] strict
-fill 897 243 39 898 243 39 minecraft:blue_terracotta strict
-fill 863 243 40 864 243 40 minecraft:blue_terracotta strict
-setblock 892 243 40 minecraft:light[level=15] strict
-fill 895 243 40 896 243 40 minecraft:blue_terracotta strict
-fill 865 243 41 866 243 41 minecraft:blue_terracotta strict
-setblock 868 243 41 minecraft:light[level=15] strict
-setblock 892 243 41 minecraft:light[level=15] strict
-fill 893 243 41 894 243 41 minecraft:blue_terracotta strict
-setblock 864 243 42 minecraft:light[level=15] strict
-fill 867 243 42 869 243 42 minecraft:blue_terracotta strict
-setblock 872 243 42 minecraft:light[level=15] strict
-setblock 876 243 42 minecraft:light[level=15] strict
-setblock 884 243 42 minecraft:light[level=15] strict
-setblock 888 243 42 minecraft:light[level=15] strict
-fill 890 243 42 892 243 42 minecraft:blue_terracotta strict
-setblock 894 243 42 minecraft:light[level=15] strict
-fill 870 243 43 874 243 43 minecraft:blue_terracotta strict
-setblock 876 243 43 minecraft:light[level=15] strict
-setblock 880 243 43 minecraft:light[level=15] strict
-setblock 884 243 43 minecraft:light[level=15] strict
-fill 885 243 43 889 243 43 minecraft:blue_terracotta strict
-fill 875 243 44 884 243 44 minecraft:blue_terracotta strict
+# GENERATED build slice 18/40 of hr_field (in minecraft:overworld, the box loaded).
+fill 832 207 -40 928 207 56 minecraft:air strict
+fill 832 207 -40 860 207 -40 minecraft:stone strict
+setblock 861 207 -40 minecraft:dirt strict
+fill 862 207 -40 863 207 -40 minecraft:coarse_dirt strict
+setblock 864 207 -40 minecraft:grass_block strict
+setblock 928 207 -40 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 832 207 -39 862 207 -39 minecraft:stone strict
+fill 863 207 -39 864 207 -39 minecraft:coarse_dirt strict
+setblock 865 207 -39 minecraft:moss_block strict
+fill 832 207 -38 864 207 -38 minecraft:stone strict
+setblock 865 207 -38 minecraft:coarse_dirt strict
+setblock 866 207 -38 minecraft:moss_block strict
+setblock 867 207 -38 minecraft:tall_dry_grass strict
+fill 832 207 -37 864 207 -37 minecraft:stone strict
+fill 865 207 -37 866 207 -37 minecraft:coarse_dirt strict
+setblock 867 207 -37 minecraft:podzol strict
+fill 832 207 -36 864 207 -36 minecraft:stone strict
+fill 865 207 -36 868 207 -36 minecraft:coarse_dirt strict
+fill 832 207 -35 865 207 -35 minecraft:stone strict
+fill 866 207 -35 867 207 -35 minecraft:coarse_dirt strict
+setblock 868 207 -35 minecraft:pale_moss_block strict
+setblock 869 207 -35 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
+setblock 917 207 -35 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 832 207 -34 864 207 -34 minecraft:stone strict
+fill 865 207 -34 866 207 -34 minecraft:deepslate strict
+setblock 867 207 -34 minecraft:andesite strict
+setblock 868 207 -34 minecraft:pale_moss_block strict
+setblock 869 207 -34 minecraft:short_dry_grass strict
+fill 915 207 -34 919 207 -34 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 832 207 -33 862 207 -33 minecraft:stone strict
+fill 863 207 -33 865 207 -33 minecraft:deepslate strict
+setblock 866 207 -33 minecraft:andesite strict
+setblock 867 207 -33 minecraft:moss_block strict
+fill 916 207 -33 918 207 -33 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 832 207 -32 860 207 -32 minecraft:stone strict
+fill 861 207 -32 864 207 -32 minecraft:deepslate strict
+setblock 865 207 -32 minecraft:andesite strict
+fill 914 207 -32 916 207 -32 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 917 207 -32 minecraft:spruce_log[axis=y] strict
+fill 918 207 -32 920 207 -32 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 832 207 -31 858 207 -31 minecraft:stone strict
+fill 859 207 -31 862 207 -31 minecraft:deepslate strict
+setblock 863 207 -31 minecraft:podzol strict
+fill 915 207 -31 917 207 -31 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 919 207 -31 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 832 207 -30 856 207 -30 minecraft:stone strict
+fill 857 207 -30 860 207 -30 minecraft:deepslate strict
+setblock 861 207 -30 minecraft:grass_block strict
+fill 915 207 -30 919 207 -30 minecraft:spruce_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 920 207 -30 minecraft:short_dry_grass strict
+setblock 924 207 -30 minecraft:tall_dry_grass strict
+fill 925 207 -30 926 207 -30 minecraft:short_dry_grass strict
+setblock 927 207 -30 minecraft:podzol strict
+setblock 928 207 -30 minecraft:mycelium strict
+fill 832 207 -29 855 207 -29 minecraft:stone strict
+fill 856 207 -29 858 207 -29 minecraft:deepslate strict
+setblock 859 207 -29 minecraft:grass_block strict
+setblock 913 207 -29 minecraft:short_dry_grass strict
+setblock 914 207 -29 minecraft:pale_moss_block strict
+fill 915 207 -29 916 207 -29 minecraft:coarse_dirt strict
+fill 917 207 -29 928 207 -29 minecraft:dirt strict
+fill 832 207 -28 854 207 -28 minecraft:stone strict
+fill 855 207 -28 857 207 -28 minecraft:andesite strict
+setblock 908 207 -28 minecraft:short_dry_grass strict
+setblock 910 207 -28 minecraft:short_dry_grass strict
+setblock 911 207 -28 minecraft:moss_block strict
+setblock 912 207 -28 minecraft:podzol strict
+fill 913 207 -28 917 207 -28 minecraft:dirt strict
+fill 918 207 -28 920 207 -28 minecraft:stone strict
+fill 921 207 -28 922 207 -28 minecraft:dirt strict
+setblock 923 207 -28 minecraft:stone strict
+fill 924 207 -28 926 207 -28 minecraft:dirt strict
+setblock 927 207 -28 minecraft:stone strict
+setblock 928 207 -28 minecraft:dirt strict
+fill 832 207 -27 853 207 -27 minecraft:stone strict
+setblock 854 207 -27 minecraft:andesite strict
+setblock 855 207 -27 minecraft:stone strict
+setblock 856 207 -27 minecraft:moss_block strict
+setblock 908 207 -27 minecraft:short_dry_grass strict
+setblock 909 207 -27 minecraft:moss_block strict
+setblock 910 207 -27 minecraft:grass_block strict
+setblock 911 207 -27 minecraft:coarse_dirt strict
+setblock 912 207 -27 minecraft:dirt strict
+setblock 913 207 -27 minecraft:stone strict
+setblock 914 207 -27 minecraft:dirt strict
+fill 915 207 -27 928 207 -27 minecraft:stone strict
+fill 832 207 -26 852 207 -26 minecraft:stone strict
+setblock 853 207 -26 minecraft:deepslate strict
+setblock 854 207 -26 minecraft:andesite strict
+setblock 855 207 -26 minecraft:stone strict
+setblock 908 207 -26 minecraft:podzol strict
+fill 909 207 -26 910 207 -26 minecraft:coarse_dirt strict
+setblock 911 207 -26 minecraft:dirt strict
+fill 912 207 -26 928 207 -26 minecraft:stone strict
+fill 832 207 -25 852 207 -25 minecraft:stone strict
+setblock 853 207 -25 minecraft:deepslate strict
+setblock 854 207 -25 minecraft:andesite strict
+setblock 906 207 -25 minecraft:short_dry_grass strict
+setblock 907 207 -25 minecraft:podzol strict
+setblock 908 207 -25 minecraft:moss_block strict
+setblock 909 207 -25 minecraft:coarse_dirt strict
+fill 910 207 -25 928 207 -25 minecraft:stone strict
+fill 832 207 -24 851 207 -24 minecraft:stone strict
+fill 852 207 -24 853 207 -24 minecraft:deepslate strict
+setblock 907 207 -24 minecraft:moss_block strict
+fill 908 207 -24 909 207 -24 minecraft:coarse_dirt strict
+fill 910 207 -24 928 207 -24 minecraft:stone strict
+fill 832 207 -23 850 207 -23 minecraft:stone strict
+fill 851 207 -23 852 207 -23 minecraft:deepslate strict
+setblock 853 207 -23 minecraft:grass_block strict
+setblock 858 207 -23 minecraft:light[level=7] strict
+setblock 859 207 -23 minecraft:spruce_log[axis=y] strict
+setblock 907 207 -23 minecraft:grass_block strict
+setblock 908 207 -23 minecraft:andesite strict
+setblock 909 207 -23 minecraft:coarse_dirt strict
+fill 910 207 -23 928 207 -23 minecraft:stone strict
+fill 832 207 -22 850 207 -22 minecraft:stone strict
+fill 851 207 -22 852 207 -22 minecraft:deepslate strict
+fill 908 207 -22 928 207 -22 minecraft:stone strict
+fill 832 207 -21 849 207 -21 minecraft:stone strict
+fill 850 207 -21 851 207 -21 minecraft:andesite strict
+setblock 852 207 -21 minecraft:tall_dry_grass strict
+fill 908 207 -21 928 207 -21 minecraft:stone strict
+fill 832 207 -20 850 207 -20 minecraft:stone strict
+setblock 851 207 -20 minecraft:grass_block strict
+setblock 908 207 -20 minecraft:grass_block strict
+setblock 909 207 -20 minecraft:tuff strict
+fill 910 207 -20 928 207 -20 minecraft:stone strict
+fill 832 207 -19 850 207 -19 minecraft:stone strict
+setblock 851 207 -19 minecraft:short_dry_grass strict
+fill 875 207 -19 884 207 -19 minecraft:barrier strict
+fill 909 207 -19 910 207 -19 minecraft:tuff strict
+fill 911 207 -19 928 207 -19 minecraft:stone strict
+fill 832 207 -18 849 207 -18 minecraft:stone strict
+setblock 850 207 -18 minecraft:moss_block strict
+fill 871 207 -18 888 207 -18 minecraft:barrier strict
+setblock 909 207 -18 minecraft:moss_block strict
+setblock 910 207 -18 minecraft:tuff strict
+fill 911 207 -18 928 207 -18 minecraft:stone strict
+fill 832 207 -17 849 207 -17 minecraft:stone strict
+fill 869 207 -17 874 207 -17 minecraft:barrier strict
+fill 885 207 -17 890 207 -17 minecraft:barrier strict
+setblock 909 207 -17 minecraft:tall_dry_grass strict
+fill 910 207 -17 911 207 -17 minecraft:tuff strict
+fill 912 207 -17 928 207 -17 minecraft:stone strict
+fill 832 207 -16 848 207 -16 minecraft:stone strict
+setblock 849 207 -16 minecraft:podzol strict
+fill 867 207 -16 870 207 -16 minecraft:barrier strict
+fill 889 207 -16 892 207 -16 minecraft:barrier strict
+setblock 910 207 -16 minecraft:moss_block strict
+setblock 911 207 -16 minecraft:tuff strict
+fill 912 207 -16 928 207 -16 minecraft:stone strict
+fill 832 207 -15 848 207 -15 minecraft:stone strict
+fill 865 207 -15 868 207 -15 minecraft:barrier strict
+fill 891 207 -15 894 207 -15 minecraft:barrier strict
+setblock 910 207 -15 minecraft:short_dry_grass strict
+fill 911 207 -15 912 207 -15 minecraft:tuff strict
+fill 913 207 -15 928 207 -15 minecraft:stone strict
+fill 832 207 -14 847 207 -14 minecraft:stone strict
+fill 864 207 -14 866 207 -14 minecraft:barrier strict
+fill 893 207 -14 895 207 -14 minecraft:barrier strict
+fill 912 207 -14 913 207 -14 minecraft:tuff strict
+fill 914 207 -14 928 207 -14 minecraft:stone strict
+fill 832 207 -13 846 207 -13 minecraft:stone strict
+setblock 847 207 -13 minecraft:moss_block strict
+fill 862 207 -13 865 207 -13 minecraft:barrier strict
+fill 894 207 -13 897 207 -13 minecraft:barrier strict
+setblock 912 207 -13 minecraft:moss_block strict
+setblock 913 207 -13 minecraft:tuff strict
+fill 914 207 -13 928 207 -13 minecraft:stone strict
+fill 832 207 -12 846 207 -12 minecraft:stone strict
+fill 861 207 -12 863 207 -12 minecraft:barrier strict
+fill 896 207 -12 898 207 -12 minecraft:barrier strict
+fill 913 207 -12 914 207 -12 minecraft:tuff strict
+fill 915 207 -12 928 207 -12 minecraft:stone strict
+fill 832 207 -11 845 207 -11 minecraft:stone strict
+setblock 846 207 -11 minecraft:moss_block strict
+fill 860 207 -11 862 207 -11 minecraft:barrier strict
+fill 897 207 -11 899 207 -11 minecraft:barrier strict
+setblock 913 207 -11 minecraft:podzol strict
+setblock 914 207 -11 minecraft:tuff strict
+fill 915 207 -11 928 207 -11 minecraft:stone strict
+fill 832 207 -10 845 207 -10 minecraft:stone strict
+fill 859 207 -10 861 207 -10 minecraft:barrier strict
+fill 898 207 -10 900 207 -10 minecraft:barrier strict
+fill 914 207 -10 915 207 -10 minecraft:tuff strict
+fill 916 207 -10 928 207 -10 minecraft:stone strict
+fill 832 207 -9 844 207 -9 minecraft:stone strict
+setblock 845 207 -9 minecraft:moss_block strict
+fill 859 207 -9 860 207 -9 minecraft:barrier strict
+fill 899 207 -9 900 207 -9 minecraft:barrier strict
+fill 914 207 -9 915 207 -9 minecraft:tuff strict
+fill 916 207 -9 928 207 -9 minecraft:stone strict
+fill 832 207 -8 844 207 -8 minecraft:stone strict
+setblock 848 207 -8 minecraft:light[level=7] strict
+fill 858 207 -8 859 207 -8 minecraft:barrier strict
+fill 900 207 -8 901 207 -8 minecraft:barrier strict
+setblock 914 207 -8 minecraft:moss_block strict
+setblock 915 207 -8 minecraft:tuff strict
+fill 916 207 -8 928 207 -8 minecraft:stone strict
+fill 832 207 -7 844 207 -7 minecraft:stone strict
+fill 845 207 -7 848 207 -7 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 857 207 -7 859 207 -7 minecraft:barrier strict
+fill 900 207 -7 902 207 -7 minecraft:barrier strict
+setblock 912 207 -7 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 915 207 -7 916 207 -7 minecraft:tuff strict
+fill 917 207 -7 928 207 -7 minecraft:stone strict
+fill 832 207 -6 844 207 -6 minecraft:stone strict
+fill 845 207 -6 849 207 -6 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 857 207 -6 858 207 -6 minecraft:barrier strict
+fill 901 207 -6 902 207 -6 minecraft:barrier strict
+fill 911 207 -6 913 207 -6 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 915 207 -6 916 207 -6 minecraft:tuff strict
+fill 917 207 -6 928 207 -6 minecraft:stone strict
+fill 832 207 -5 843 207 -5 minecraft:stone strict
+setblock 844 207 -5 minecraft:grass_block strict
+fill 845 207 -5 848 207 -5 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 856 207 -5 857 207 -5 minecraft:barrier strict
+fill 902 207 -5 903 207 -5 minecraft:barrier strict
+fill 909 207 -5 914 207 -5 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 915 207 -5 minecraft:moss_block strict
+setblock 916 207 -5 minecraft:tuff strict
+fill 917 207 -5 928 207 -5 minecraft:stone strict
+fill 832 207 -4 843 207 -4 minecraft:stone strict
+setblock 844 207 -4 minecraft:short_dry_grass strict
+fill 845 207 -4 848 207 -4 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 849 207 -4 minecraft:light[level=7] strict
+fill 856 207 -4 857 207 -4 minecraft:barrier strict
+fill 902 207 -4 903 207 -4 minecraft:barrier strict
+fill 909 207 -4 913 207 -4 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 915 207 -4 minecraft:moss_block strict
+setblock 916 207 -4 minecraft:tuff strict
+fill 917 207 -4 928 207 -4 minecraft:stone strict
+fill 832 207 -3 843 207 -3 minecraft:stone strict
+fill 844 207 -3 849 207 -3 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 855 207 -3 856 207 -3 minecraft:barrier strict
+fill 903 207 -3 904 207 -3 minecraft:barrier strict
+fill 909 207 -3 912 207 -3 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 914 207 -3 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 916 207 -3 minecraft:tuff strict
+fill 917 207 -3 928 207 -3 minecraft:stone strict
+fill 832 207 -2 841 207 -2 minecraft:stone strict
+setblock 842 207 -2 minecraft:tuff strict
+setblock 843 207 -2 minecraft:stone strict
+fill 844 207 -2 845 207 -2 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 847 207 -2 848 207 -2 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 855 207 -2 856 207 -2 minecraft:barrier strict
+fill 903 207 -2 904 207 -2 minecraft:barrier strict
+setblock 909 207 -2 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 911 207 -2 914 207 -2 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 916 207 -2 917 207 -2 minecraft:tuff strict
+fill 918 207 -2 928 207 -2 minecraft:stone strict
+fill 832 207 -1 841 207 -1 minecraft:stone strict
+setblock 842 207 -1 minecraft:tuff strict
+setblock 843 207 -1 minecraft:grass_block strict
+setblock 846 207 -1 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 847 207 -1 minecraft:light[level=7] strict
+fill 854 207 -1 855 207 -1 minecraft:barrier strict
+fill 904 207 -1 905 207 -1 minecraft:barrier strict
+fill 910 207 -1 914 207 -1 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 916 207 -1 917 207 -1 minecraft:tuff strict
+fill 918 207 -1 928 207 -1 minecraft:stone strict
+fill 832 207 0 841 207 0 minecraft:stone strict
+setblock 842 207 0 minecraft:tuff strict
+setblock 843 207 0 minecraft:moss_block strict
+fill 854 207 0 855 207 0 minecraft:barrier strict
+fill 904 207 0 905 207 0 minecraft:barrier strict
+setblock 910 207 0 minecraft:light[level=7] strict
+fill 911 207 0 912 207 0 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 916 207 0 917 207 0 minecraft:tuff strict
+fill 918 207 0 928 207 0 minecraft:stone strict
+fill 832 207 1 841 207 1 minecraft:stone strict
+setblock 842 207 1 minecraft:tuff strict
+setblock 843 207 1 minecraft:grass_block strict
+fill 854 207 1 855 207 1 minecraft:barrier strict
+fill 904 207 1 905 207 1 minecraft:barrier strict
+setblock 916 207 1 minecraft:moss_block strict
+setblock 917 207 1 minecraft:tuff strict
+fill 918 207 1 928 207 1 minecraft:stone strict
+fill 832 207 2 841 207 2 minecraft:stone strict
+setblock 842 207 2 minecraft:tuff strict
+setblock 843 207 2 minecraft:grass_block strict
+fill 854 207 2 855 207 2 minecraft:barrier strict
+fill 904 207 2 905 207 2 minecraft:barrier strict
+setblock 916 207 2 minecraft:moss_block strict
+setblock 917 207 2 minecraft:tuff strict
+fill 918 207 2 928 207 2 minecraft:stone strict
+fill 832 207 3 841 207 3 minecraft:stone strict
+setblock 842 207 3 minecraft:tuff strict
+setblock 843 207 3 minecraft:moss_block strict
+setblock 845 207 3 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+fill 853 207 3 854 207 3 minecraft:barrier strict
+fill 905 207 3 906 207 3 minecraft:barrier strict
+setblock 916 207 3 minecraft:moss_block strict
+setblock 917 207 3 minecraft:tuff strict
+fill 918 207 3 928 207 3 minecraft:stone strict
+fill 832 207 4 841 207 4 minecraft:stone strict
+setblock 842 207 4 minecraft:tuff strict
+setblock 843 207 4 minecraft:moss_block strict
+setblock 847 207 4 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+fill 853 207 4 854 207 4 minecraft:barrier strict
+fill 905 207 4 906 207 4 minecraft:barrier strict
+setblock 916 207 4 minecraft:moss_block strict
+setblock 917 207 4 minecraft:tuff strict
+fill 918 207 4 928 207 4 minecraft:stone strict
+fill 832 207 5 841 207 5 minecraft:stone strict
+setblock 842 207 5 minecraft:tuff strict
+setblock 843 207 5 minecraft:moss_block strict
+fill 847 207 5 848 207 5 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+fill 853 207 5 854 207 5 minecraft:barrier strict
+fill 905 207 5 906 207 5 minecraft:barrier strict
+setblock 916 207 5 minecraft:moss_block strict
+setblock 917 207 5 minecraft:tuff strict
+fill 918 207 5 928 207 5 minecraft:stone strict
+fill 832 207 6 841 207 6 minecraft:stone strict
+setblock 842 207 6 minecraft:tuff strict
+setblock 846 207 6 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+setblock 847 207 6 minecraft:bamboo[age=1,leaves=small,stage=0] strict
+fill 848 207 6 849 207 6 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+fill 853 207 6 854 207 6 minecraft:barrier strict
+fill 905 207 6 906 207 6 minecraft:barrier strict
+setblock 916 207 6 minecraft:grass_block strict
+setblock 917 207 6 minecraft:tuff strict
+fill 918 207 6 928 207 6 minecraft:stone strict
+fill 832 207 7 841 207 7 minecraft:stone strict
+setblock 842 207 7 minecraft:tuff strict
+setblock 843 207 7 minecraft:short_dry_grass strict
+fill 853 207 7 854 207 7 minecraft:barrier strict
+fill 905 207 7 906 207 7 minecraft:barrier strict
+setblock 911 207 7 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+setblock 912 207 7 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+setblock 913 207 7 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+setblock 916 207 7 minecraft:grass_block strict
+setblock 917 207 7 minecraft:tuff strict
+fill 918 207 7 928 207 7 minecraft:stone strict
+fill 832 207 8 841 207 8 minecraft:stone strict
+setblock 842 207 8 minecraft:tuff strict
+setblock 847 207 8 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+fill 853 207 8 854 207 8 minecraft:barrier strict
+fill 905 207 8 906 207 8 minecraft:barrier strict
+fill 911 207 8 913 207 8 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+setblock 916 207 8 minecraft:short_dry_grass strict
+setblock 917 207 8 minecraft:tuff strict
+fill 918 207 8 928 207 8 minecraft:stone strict
+fill 832 207 9 841 207 9 minecraft:stone strict
+setblock 842 207 9 minecraft:tuff strict
+setblock 843 207 9 minecraft:tall_dry_grass strict
+fill 853 207 9 854 207 9 minecraft:barrier strict
+fill 905 207 9 906 207 9 minecraft:barrier strict
+setblock 912 207 9 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+setblock 916 207 9 minecraft:short_dry_grass strict
+fill 917 207 9 928 207 9 minecraft:stone strict
+fill 832 207 10 841 207 10 minecraft:stone strict
+setblock 842 207 10 minecraft:tuff strict
+setblock 848 207 10 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+fill 853 207 10 854 207 10 minecraft:barrier strict
+fill 905 207 10 906 207 10 minecraft:barrier strict
+fill 917 207 10 928 207 10 minecraft:stone strict
+fill 832 207 11 841 207 11 minecraft:stone strict
+setblock 842 207 11 minecraft:tuff strict
+setblock 843 207 11 minecraft:podzol strict
+setblock 846 207 11 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+setblock 849 207 11 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+fill 853 207 11 854 207 11 minecraft:barrier strict
+fill 905 207 11 906 207 11 minecraft:barrier strict
+fill 911 207 11 912 207 11 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+setblock 914 207 11 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+fill 917 207 11 928 207 11 minecraft:stone strict
+fill 832 207 12 841 207 12 minecraft:stone strict
+setblock 842 207 12 minecraft:tuff strict
+setblock 843 207 12 minecraft:podzol strict
+setblock 847 207 12 minecraft:bamboo[age=1,leaves=small,stage=0] strict
+fill 853 207 12 854 207 12 minecraft:barrier strict
+fill 905 207 12 906 207 12 minecraft:barrier strict
+setblock 913 207 12 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+setblock 916 207 12 minecraft:moss_block strict
+fill 917 207 12 928 207 12 minecraft:stone strict
+fill 832 207 13 841 207 13 minecraft:stone strict
+setblock 842 207 13 minecraft:tuff strict
+setblock 843 207 13 minecraft:podzol strict
+fill 854 207 13 855 207 13 minecraft:barrier strict
+fill 904 207 13 905 207 13 minecraft:barrier strict
+setblock 914 207 13 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+setblock 916 207 13 minecraft:moss_block strict
+fill 917 207 13 928 207 13 minecraft:stone strict
+fill 832 207 14 841 207 14 minecraft:stone strict
+fill 842 207 14 843 207 14 minecraft:tuff strict
+fill 854 207 14 855 207 14 minecraft:barrier strict
+fill 904 207 14 905 207 14 minecraft:barrier strict
+setblock 916 207 14 minecraft:moss_block strict
+fill 917 207 14 928 207 14 minecraft:stone strict
+fill 832 207 15 841 207 15 minecraft:stone strict
+setblock 842 207 15 minecraft:dirt strict
+setblock 843 207 15 minecraft:tuff strict
+setblock 844 207 15 minecraft:tall_dry_grass strict
+fill 854 207 15 855 207 15 minecraft:barrier strict
+fill 904 207 15 905 207 15 minecraft:barrier strict
+setblock 915 207 15 minecraft:short_dry_grass strict
+setblock 916 207 15 minecraft:stone strict
+setblock 917 207 15 minecraft:coarse_dirt strict
+fill 918 207 15 928 207 15 minecraft:stone strict
+fill 832 207 16 842 207 16 minecraft:stone strict
+setblock 843 207 16 minecraft:tuff strict
+fill 847 207 16 848 207 16 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 854 207 16 855 207 16 minecraft:barrier strict
+fill 904 207 16 905 207 16 minecraft:barrier strict
+setblock 915 207 16 minecraft:tall_dry_grass strict
+setblock 916 207 16 minecraft:tuff strict
+setblock 917 207 16 minecraft:coarse_dirt strict
+fill 918 207 16 928 207 16 minecraft:stone strict
+fill 832 207 17 842 207 17 minecraft:stone strict
+setblock 843 207 17 minecraft:tuff strict
+setblock 844 207 17 minecraft:grass_block strict
+fill 847 207 17 851 207 17 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 855 207 17 856 207 17 minecraft:barrier strict
+fill 903 207 17 904 207 17 minecraft:barrier strict
+fill 910 207 17 913 207 17 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 915 207 17 minecraft:tall_dry_grass strict
+setblock 916 207 17 minecraft:tuff strict
+fill 917 207 17 928 207 17 minecraft:stone strict
+fill 832 207 18 842 207 18 minecraft:stone strict
+setblock 843 207 18 minecraft:tuff strict
+setblock 844 207 18 minecraft:grass_block strict
+fill 846 207 18 851 207 18 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 852 207 18 minecraft:light[level=7] strict
+fill 855 207 18 856 207 18 minecraft:barrier strict
+fill 903 207 18 904 207 18 minecraft:barrier strict
+fill 910 207 18 912 207 18 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 913 207 18 minecraft:light[level=7] strict
+setblock 914 207 18 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 915 207 18 minecraft:mycelium strict
+setblock 916 207 18 minecraft:tuff strict
+fill 917 207 18 928 207 18 minecraft:stone strict
+fill 832 207 19 844 207 19 minecraft:stone strict
+fill 846 207 19 851 207 19 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 856 207 19 857 207 19 minecraft:barrier strict
+fill 902 207 19 903 207 19 minecraft:barrier strict
+fill 909 207 19 912 207 19 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 914 207 19 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 915 207 19 minecraft:podzol strict
+setblock 916 207 19 minecraft:tuff strict
+fill 917 207 19 928 207 19 minecraft:stone strict
+fill 832 207 20 844 207 20 minecraft:stone strict
+fill 847 207 20 851 207 20 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 856 207 20 857 207 20 minecraft:barrier strict
+fill 902 207 20 903 207 20 minecraft:barrier strict
+fill 909 207 20 914 207 20 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 915 207 20 928 207 20 minecraft:stone strict
+fill 832 207 21 844 207 21 minecraft:stone strict
+setblock 845 207 21 minecraft:moss_block strict
+setblock 848 207 21 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 850 207 21 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 857 207 21 858 207 21 minecraft:barrier strict
+fill 901 207 21 902 207 21 minecraft:barrier strict
+fill 910 207 21 913 207 21 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 914 207 21 minecraft:mycelium strict
+setblock 915 207 21 minecraft:stone strict
+setblock 916 207 21 minecraft:dirt strict
+fill 917 207 21 928 207 21 minecraft:stone strict
+fill 832 207 22 843 207 22 minecraft:stone strict
+fill 844 207 22 845 207 22 minecraft:andesite strict
+setblock 846 207 22 minecraft:tall_dry_grass strict
+fill 857 207 22 859 207 22 minecraft:barrier strict
+fill 900 207 22 902 207 22 minecraft:barrier strict
+fill 910 207 22 913 207 22 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 914 207 22 minecraft:mycelium strict
+fill 915 207 22 928 207 22 minecraft:stone strict
+fill 832 207 23 844 207 23 minecraft:stone strict
+setblock 845 207 23 minecraft:andesite strict
+setblock 846 207 23 minecraft:moss_block strict
+fill 858 207 23 859 207 23 minecraft:barrier strict
+fill 900 207 23 901 207 23 minecraft:barrier strict
+setblock 914 207 23 minecraft:stone strict
+setblock 915 207 23 minecraft:coarse_dirt strict
+fill 916 207 23 928 207 23 minecraft:stone strict
+fill 832 207 24 844 207 24 minecraft:stone strict
+fill 845 207 24 846 207 24 minecraft:andesite strict
+setblock 847 207 24 minecraft:tall_dry_grass strict
+setblock 850 207 24 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+setblock 851 207 24 minecraft:bamboo[age=1,leaves=small,stage=0] strict
+fill 859 207 24 860 207 24 minecraft:barrier strict
+fill 899 207 24 900 207 24 minecraft:barrier strict
+setblock 913 207 24 minecraft:mycelium strict
+fill 914 207 24 928 207 24 minecraft:stone strict
+fill 832 207 25 845 207 25 minecraft:stone strict
+setblock 846 207 25 minecraft:andesite strict
+setblock 847 207 25 minecraft:moss_block strict
+setblock 849 207 25 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+setblock 852 207 25 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+setblock 854 207 25 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+fill 859 207 25 861 207 25 minecraft:barrier strict
+fill 898 207 25 900 207 25 minecraft:barrier strict
+setblock 905 207 25 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+setblock 906 207 25 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+setblock 907 207 25 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+setblock 912 207 25 minecraft:short_dry_grass strict
+setblock 913 207 25 minecraft:stone strict
+setblock 914 207 25 minecraft:coarse_dirt strict
+fill 915 207 25 928 207 25 minecraft:stone strict
+fill 832 207 26 845 207 26 minecraft:stone strict
+fill 846 207 26 847 207 26 minecraft:andesite strict
+setblock 853 207 26 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+setblock 854 207 26 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+fill 857 207 26 858 207 26 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 860 207 26 862 207 26 minecraft:barrier strict
+fill 897 207 26 899 207 26 minecraft:barrier strict
+fill 901 207 26 902 207 26 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 903 207 26 minecraft:light[level=7] strict
+setblock 912 207 26 minecraft:podzol strict
+fill 913 207 26 928 207 26 minecraft:stone strict
+fill 832 207 27 847 207 27 minecraft:stone strict
+setblock 848 207 27 minecraft:moss_block strict
+setblock 853 207 27 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+fill 856 207 27 858 207 27 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 859 207 27 minecraft:light[level=7] strict
+fill 861 207 27 863 207 27 minecraft:barrier strict
+fill 896 207 27 898 207 27 minecraft:barrier strict
+fill 900 207 27 903 207 27 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 905 207 27 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+fill 907 207 27 908 207 27 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+setblock 911 207 27 minecraft:moss_block strict
+setblock 912 207 27 minecraft:tuff strict
+fill 913 207 27 928 207 27 minecraft:stone strict
+fill 832 207 28 848 207 28 minecraft:stone strict
+setblock 849 207 28 minecraft:mycelium strict
+setblock 853 207 28 minecraft:bamboo[age=0,leaves=large,stage=0] strict
+setblock 854 207 28 minecraft:bamboo[age=1,leaves=none,stage=0] strict
+fill 855 207 28 859 207 28 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 862 207 28 865 207 28 minecraft:barrier strict
+fill 894 207 28 897 207 28 minecraft:barrier strict
+fill 899 207 28 900 207 28 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 903 207 28 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 910 207 28 minecraft:short_dry_grass strict
+setblock 911 207 28 minecraft:tuff strict
+setblock 912 207 28 minecraft:coarse_dirt strict
+fill 913 207 28 928 207 28 minecraft:stone strict
+fill 832 207 29 848 207 29 minecraft:stone strict
+setblock 849 207 29 minecraft:andesite strict
+setblock 850 207 29 minecraft:moss_block strict
+fill 856 207 29 861 207 29 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 864 207 29 866 207 29 minecraft:barrier strict
+fill 893 207 29 895 207 29 minecraft:barrier strict
+setblock 898 207 29 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 900 207 29 904 207 29 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 909 207 29 minecraft:grass_block strict
+fill 910 207 29 911 207 29 minecraft:tuff strict
+setblock 912 207 29 minecraft:coarse_dirt strict
+fill 913 207 29 928 207 29 minecraft:stone strict
+fill 832 207 30 849 207 30 minecraft:stone strict
+setblock 850 207 30 minecraft:andesite strict
+setblock 851 207 30 minecraft:moss_block strict
+setblock 852 207 30 minecraft:short_dry_grass strict
+fill 855 207 30 861 207 30 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 865 207 30 868 207 30 minecraft:barrier strict
+fill 891 207 30 894 207 30 minecraft:barrier strict
+fill 898 207 30 902 207 30 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 904 207 30 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 907 207 30 minecraft:short_dry_grass strict
+setblock 908 207 30 minecraft:grass_block strict
+setblock 909 207 30 minecraft:tuff strict
+fill 910 207 30 911 207 30 minecraft:coarse_dirt strict
+fill 912 207 30 928 207 30 minecraft:stone strict
+fill 832 207 31 849 207 31 minecraft:stone strict
+setblock 850 207 31 minecraft:dirt strict
+fill 851 207 31 852 207 31 minecraft:andesite strict
+setblock 853 207 31 minecraft:moss_block strict
+setblock 854 207 31 minecraft:short_dry_grass strict
+fill 855 207 31 856 207 31 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 858 207 31 860 207 31 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 861 207 31 minecraft:light[level=7] strict
+fill 867 207 31 870 207 31 minecraft:barrier strict
+fill 889 207 31 892 207 31 minecraft:barrier strict
+fill 900 207 31 904 207 31 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 907 207 31 minecraft:moss_block strict
+setblock 908 207 31 minecraft:tuff strict
+fill 909 207 31 910 207 31 minecraft:coarse_dirt strict
+fill 911 207 31 928 207 31 minecraft:stone strict
+fill 832 207 32 851 207 32 minecraft:stone strict
+setblock 852 207 32 minecraft:coarse_dirt strict
+setblock 853 207 32 minecraft:stone strict
+setblock 854 207 32 minecraft:moss_block strict
+fill 856 207 32 860 207 32 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+fill 869 207 32 874 207 32 minecraft:barrier strict
+fill 885 207 32 890 207 32 minecraft:barrier strict
+setblock 899 207 32 minecraft:light[level=7] strict
+fill 900 207 32 903 207 32 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 905 207 32 minecraft:podzol strict
+setblock 906 207 32 minecraft:tuff strict
+setblock 907 207 32 minecraft:coarse_dirt strict
+fill 908 207 32 928 207 32 minecraft:stone strict
+fill 832 207 33 853 207 33 minecraft:stone strict
+setblock 854 207 33 minecraft:coarse_dirt strict
+setblock 855 207 33 minecraft:stone strict
+setblock 856 207 33 minecraft:podzol strict
+fill 871 207 33 888 207 33 minecraft:barrier strict
+fill 901 207 33 902 207 33 minecraft:cherry_leaves[distance=1,persistent=true,waterlogged=false] strict
+setblock 903 207 33 minecraft:short_dry_grass strict
+setblock 904 207 33 minecraft:podzol strict
+fill 905 207 33 906 207 33 minecraft:coarse_dirt strict
+fill 907 207 33 928 207 33 minecraft:stone strict
+fill 832 207 34 854 207 34 minecraft:stone strict
+setblock 855 207 34 minecraft:coarse_dirt strict
+fill 856 207 34 857 207 34 minecraft:stone strict
+fill 875 207 34 884 207 34 minecraft:barrier strict
+setblock 902 207 34 minecraft:moss_block strict
+setblock 903 207 34 minecraft:tuff strict
+fill 904 207 34 905 207 34 minecraft:coarse_dirt strict
+fill 906 207 34 928 207 34 minecraft:stone strict
+fill 832 207 35 855 207 35 minecraft:stone strict
+fill 856 207 35 857 207 35 minecraft:dirt strict
+setblock 858 207 35 minecraft:stone strict
+fill 859 207 35 860 207 35 minecraft:moss_block strict
+setblock 878 207 35 minecraft:barrier strict
+setblock 882 207 35 minecraft:barrier strict
+setblock 901 207 35 minecraft:grass_block strict
+fill 902 207 35 904 207 35 minecraft:coarse_dirt strict
+fill 905 207 35 928 207 35 minecraft:stone strict
+fill 832 207 36 856 207 36 minecraft:stone strict
+setblock 857 207 36 minecraft:dirt strict
+fill 858 207 36 859 207 36 minecraft:coarse_dirt strict
+fill 860 207 36 862 207 36 minecraft:stone strict
+fill 863 207 36 864 207 36 minecraft:podzol strict
+setblock 865 207 36 minecraft:tall_dry_grass strict
+setblock 878 207 36 minecraft:barrier strict
+setblock 882 207 36 minecraft:barrier strict
+setblock 895 207 36 minecraft:short_dry_grass strict
+fill 896 207 36 897 207 36 minecraft:moss_block strict
+fill 898 207 36 899 207 36 minecraft:grass_block strict
+fill 900 207 36 902 207 36 minecraft:coarse_dirt strict
+setblock 903 207 36 minecraft:stone strict
+setblock 904 207 36 minecraft:coarse_dirt strict
+fill 905 207 36 928 207 36 minecraft:stone strict
+fill 832 207 37 857 207 37 minecraft:stone strict
+fill 858 207 37 862 207 37 minecraft:coarse_dirt strict
+fill 863 207 37 864 207 37 minecraft:dirt strict
+setblock 865 207 37 minecraft:stone strict
+fill 866 207 37 867 207 37 minecraft:podzol strict
+setblock 868 207 37 minecraft:short_dry_grass strict
+setblock 878 207 37 minecraft:barrier strict
+fill 882 207 37 883 207 37 minecraft:barrier strict
+fill 893 207 37 894 207 37 minecraft:podzol strict
+fill 895 207 37 897 207 37 minecraft:dirt strict
+fill 898 207 37 903 207 37 minecraft:coarse_dirt strict
+fill 904 207 37 928 207 37 minecraft:stone strict
+fill 832 207 38 863 207 38 minecraft:stone strict
+fill 864 207 38 865 207 38 minecraft:coarse_dirt strict
+setblock 866 207 38 minecraft:dirt strict
+fill 867 207 38 868 207 38 minecraft:tuff strict
+setblock 869 207 38 minecraft:podzol strict
+setblock 870 207 38 minecraft:short_dry_grass strict
+setblock 878 207 38 minecraft:barrier strict
+setblock 883 207 38 minecraft:barrier strict
+setblock 886 207 38 minecraft:tall_dry_grass strict
+fill 889 207 38 891 207 38 minecraft:podzol strict
+setblock 892 207 38 minecraft:tuff strict
+setblock 893 207 38 minecraft:coarse_dirt strict
+fill 894 207 38 902 207 38 minecraft:dirt strict
+fill 903 207 38 928 207 38 minecraft:stone strict
+fill 832 207 39 865 207 39 minecraft:stone strict
+setblock 866 207 39 minecraft:coarse_dirt strict
+fill 867 207 39 870 207 39 minecraft:dirt strict
+setblock 871 207 39 minecraft:tuff strict
+setblock 872 207 39 minecraft:podzol strict
+setblock 873 207 39 minecraft:moss_block strict
+setblock 875 207 39 minecraft:short_dry_grass strict
+fill 877 207 39 878 207 39 minecraft:barrier strict
+setblock 883 207 39 minecraft:barrier strict
+setblock 885 207 39 minecraft:short_dry_grass strict
+setblock 886 207 39 minecraft:moss_block strict
+setblock 887 207 39 minecraft:podzol strict
+setblock 888 207 39 minecraft:moss_block strict
+fill 889 207 39 891 207 39 minecraft:coarse_dirt strict
+fill 892 207 39 894 207 39 minecraft:dirt strict
+setblock 895 207 39 minecraft:stone strict
+fill 896 207 39 898 207 39 minecraft:dirt strict
+setblock 899 207 39 minecraft:stone strict
+setblock 900 207 39 minecraft:dirt strict
+fill 901 207 39 928 207 39 minecraft:stone strict
+fill 832 207 40 866 207 40 minecraft:stone strict
+setblock 867 207 40 minecraft:dirt strict
+setblock 868 207 40 minecraft:stone strict
+fill 869 207 40 872 207 40 minecraft:dirt strict
+setblock 873 207 40 minecraft:coarse_dirt strict
+fill 874 207 40 875 207 40 minecraft:moss_block strict
+setblock 877 207 40 minecraft:barrier strict
+setblock 883 207 40 minecraft:barrier strict
+setblock 885 207 40 minecraft:tall_dry_grass strict
+setblock 886 207 40 minecraft:moss_block strict
+fill 887 207 40 891 207 40 minecraft:coarse_dirt strict
+fill 892 207 40 893 207 40 minecraft:stone strict
+fill 894 207 40 895 207 40 minecraft:dirt strict
+setblock 896 207 40 minecraft:stone strict
+setblock 897 207 40 minecraft:dirt strict
+fill 898 207 40 928 207 40 minecraft:stone strict
+fill 832 207 41 869 207 41 minecraft:stone strict
+setblock 870 207 41 minecraft:dirt strict
+setblock 871 207 41 minecraft:stone strict
+setblock 872 207 41 minecraft:dirt strict
+fill 873 207 41 874 207 41 minecraft:coarse_dirt strict
+setblock 875 207 41 minecraft:moss_block strict
+setblock 877 207 41 minecraft:barrier strict
+setblock 883 207 41 minecraft:barrier strict
+setblock 885 207 41 minecraft:short_dry_grass strict
+setblock 886 207 41 minecraft:moss_block strict
+fill 887 207 41 889 207 41 minecraft:coarse_dirt strict
+setblock 890 207 41 minecraft:stone strict
+setblock 891 207 41 minecraft:dirt strict
+fill 892 207 41 928 207 41 minecraft:stone strict
+fill 832 207 42 870 207 42 minecraft:stone strict
+fill 871 207 42 873 207 42 minecraft:dirt strict
+setblock 874 207 42 minecraft:moss_block strict
+setblock 875 207 42 minecraft:short_dry_grass strict
+setblock 877 207 42 minecraft:barrier strict
+fill 883 207 42 884 207 42 minecraft:barrier strict
+setblock 886 207 42 minecraft:podzol strict
+fill 887 207 42 888 207 42 minecraft:coarse_dirt strict
+fill 889 207 42 890 207 42 minecraft:dirt strict
+fill 891 207 42 928 207 42 minecraft:stone strict
+fill 832 207 43 869 207 43 minecraft:stone strict
+fill 870 207 43 872 207 43 minecraft:dirt strict
+setblock 873 207 43 minecraft:moss_block strict
+fill 876 207 43 877 207 43 minecraft:barrier strict
+setblock 884 207 43 minecraft:barrier strict
+setblock 886 207 43 minecraft:mycelium strict
+fill 887 207 43 890 207 43 minecraft:dirt strict
+fill 891 207 43 928 207 43 minecraft:stone strict
+fill 832 207 44 865 207 44 minecraft:stone strict
+fill 866 207 44 870 207 44 minecraft:dirt strict
+setblock 871 207 44 minecraft:coarse_dirt strict
+setblock 872 207 44 minecraft:podzol strict
+fill 875 207 44 876 207 44 minecraft:barrier strict
+setblock 884 207 44 minecraft:barrier strict
+setblock 887 207 44 minecraft:mycelium strict
+fill 888 207 44 890 207 44 minecraft:dirt strict
+fill 891 207 44 928 207 44 minecraft:stone strict
+fill 832 207 45 862 207 45 minecraft:stone strict
+fill 863 207 45 864 207 45 minecraft:coarse_dirt strict
+setblock 865 207 45 minecraft:stone strict
+fill 866 207 45 868 207 45 minecraft:dirt strict
+fill 869 207 45 870 207 45 minecraft:pale_moss_block strict
+fill 874 207 45 875 207 45 minecraft:barrier strict
+setblock 884 207 45 minecraft:barrier strict
+setblock 887 207 45 minecraft:mycelium strict
+fill 888 207 45 890 207 45 minecraft:dirt strict
+fill 891 207 45 928 207 45 minecraft:stone strict
+fill 832 207 46 859 207 46 minecraft:stone strict
+setblock 860 207 46 minecraft:coarse_dirt strict
+setblock 861 207 46 minecraft:stone strict
+fill 862 207 46 864 207 46 minecraft:coarse_dirt strict
+fill 865 207 46 866 207 46 minecraft:dirt strict
+fill 867 207 46 868 207 46 minecraft:pale_moss_block strict
+setblock 869 207 46 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
+fill 873 207 46 874 207 46 minecraft:barrier strict
+fill 883 207 46 884 207 46 minecraft:barrier strict
+setblock 887 207 46 minecraft:short_dry_grass strict
+setblock 888 207 46 minecraft:podzol strict
+fill 889 207 46 893 207 46 minecraft:dirt strict
+fill 894 207 46 927 207 46 minecraft:stone strict
+setblock 928 207 46 minecraft:dirt strict
+fill 832 207 47 859 207 47 minecraft:stone strict
+fill 860 207 47 865 207 47 minecraft:coarse_dirt strict
+setblock 866 207 47 minecraft:pale_moss_block strict
+fill 867 207 47 868 207 47 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
+fill 872 207 47 873 207 47 minecraft:barrier strict
+setblock 883 207 47 minecraft:barrier strict
+setblock 887 207 47 minecraft:tall_dry_grass strict
+setblock 888 207 47 minecraft:podzol strict
+fill 889 207 47 893 207 47 minecraft:dirt strict
+fill 894 207 47 927 207 47 minecraft:stone strict
+setblock 928 207 47 minecraft:dirt strict
+fill 832 207 48 859 207 48 minecraft:stone strict
+fill 860 207 48 864 207 48 minecraft:coarse_dirt strict
+setblock 865 207 48 minecraft:pale_moss_block strict
+setblock 867 207 48 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
+fill 871 207 48 872 207 48 minecraft:barrier strict
+setblock 883 207 48 minecraft:barrier strict
+fill 888 207 48 889 207 48 minecraft:podzol strict
+fill 890 207 48 892 207 48 minecraft:dirt strict
+setblock 893 207 48 minecraft:stone strict
+setblock 894 207 48 minecraft:dirt strict
+fill 895 207 48 926 207 48 minecraft:stone strict
+fill 927 207 48 928 207 48 minecraft:dirt strict
+fill 832 207 49 859 207 49 minecraft:stone strict
+fill 860 207 49 864 207 49 minecraft:coarse_dirt strict
+setblock 865 207 49 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
+setblock 871 207 49 minecraft:barrier strict
+fill 882 207 49 883 207 49 minecraft:barrier strict
+fill 888 207 49 889 207 49 minecraft:mycelium strict
+fill 890 207 49 892 207 49 minecraft:dirt strict
+setblock 893 207 49 minecraft:stone strict
+setblock 894 207 49 minecraft:dirt strict
+fill 895 207 49 925 207 49 minecraft:stone strict
+fill 926 207 49 928 207 49 minecraft:dirt strict
+setblock 832 207 50 minecraft:coarse_dirt strict
+fill 833 207 50 859 207 50 minecraft:stone strict
+fill 860 207 50 861 207 50 minecraft:dirt strict
+setblock 862 207 50 minecraft:coarse_dirt strict
+setblock 863 207 50 minecraft:mycelium strict
+setblock 864 207 50 minecraft:pale_moss_block strict
+fill 870 207 50 871 207 50 minecraft:barrier strict
+setblock 882 207 50 minecraft:barrier strict
+fill 888 207 50 889 207 50 minecraft:mycelium strict
+fill 890 207 50 891 207 50 minecraft:coarse_dirt strict
+fill 892 207 50 893 207 50 minecraft:dirt strict
+fill 894 207 50 923 207 50 minecraft:stone strict
+fill 924 207 50 927 207 50 minecraft:dirt strict
+setblock 928 207 50 minecraft:moss_block strict
+fill 832 207 51 833 207 51 minecraft:coarse_dirt strict
+setblock 834 207 51 minecraft:stone strict
+setblock 835 207 51 minecraft:coarse_dirt strict
+fill 836 207 51 859 207 51 minecraft:stone strict
+fill 860 207 51 861 207 51 minecraft:dirt strict
+setblock 862 207 51 minecraft:coarse_dirt strict
+setblock 863 207 51 minecraft:mycelium strict
+setblock 870 207 51 minecraft:barrier strict
+fill 881 207 51 882 207 51 minecraft:barrier strict
+setblock 888 207 51 minecraft:mycelium strict
+fill 889 207 51 892 207 51 minecraft:coarse_dirt strict
+fill 893 207 51 921 207 51 minecraft:stone strict
+fill 922 207 51 925 207 51 minecraft:dirt strict
+setblock 926 207 51 minecraft:grass_block strict
+fill 927 207 51 928 207 51 minecraft:moss_block strict
+fill 832 207 52 835 207 52 minecraft:coarse_dirt strict
+fill 836 207 52 858 207 52 minecraft:stone strict
+fill 859 207 52 861 207 52 minecraft:dirt strict
+setblock 862 207 52 minecraft:moss_block strict
+setblock 863 207 52 minecraft:mycelium strict
+fill 869 207 52 870 207 52 minecraft:barrier strict
+fill 880 207 52 881 207 52 minecraft:barrier strict
+setblock 886 207 52 minecraft:short_dry_grass strict
+setblock 887 207 52 minecraft:podzol strict
+setblock 888 207 52 minecraft:moss_block strict
+fill 889 207 52 892 207 52 minecraft:coarse_dirt strict
+fill 893 207 52 920 207 52 minecraft:stone strict
+setblock 921 207 52 minecraft:coarse_dirt strict
+fill 922 207 52 924 207 52 minecraft:dirt strict
+fill 925 207 52 926 207 52 minecraft:moss_block strict
+setblock 928 207 52 minecraft:short_dry_grass strict
+fill 832 207 53 836 207 53 minecraft:coarse_dirt strict
+fill 837 207 53 858 207 53 minecraft:stone strict
+fill 859 207 53 861 207 53 minecraft:dirt strict
+setblock 862 207 53 minecraft:moss_block strict
+setblock 863 207 53 minecraft:mycelium strict
+setblock 864 207 53 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
+setblock 869 207 53 minecraft:barrier strict
+setblock 880 207 53 minecraft:barrier strict
+setblock 887 207 53 minecraft:podzol strict
+fill 888 207 53 890 207 53 minecraft:coarse_dirt strict
+fill 891 207 53 919 207 53 minecraft:stone strict
+fill 920 207 53 921 207 53 minecraft:coarse_dirt strict
+setblock 922 207 53 minecraft:dirt strict
+setblock 923 207 53 minecraft:mycelium strict
+fill 924 207 53 925 207 53 minecraft:podzol strict
+setblock 926 207 53 minecraft:short_dry_grass strict
+fill 832 207 54 834 207 54 minecraft:coarse_dirt strict
+fill 835 207 54 837 207 54 minecraft:dirt strict
+fill 838 207 54 857 207 54 minecraft:stone strict
+setblock 858 207 54 minecraft:coarse_dirt strict
+fill 859 207 54 860 207 54 minecraft:dirt strict
+setblock 861 207 54 minecraft:coarse_dirt strict
+setblock 862 207 54 minecraft:moss_block strict
+setblock 864 207 54 minecraft:pale_moss_carpet[bottom=true,east=none,north=none,south=none,west=none] strict
+fill 868 207 54 869 207 54 minecraft:barrier strict
+fill 879 207 54 880 207 54 minecraft:barrier strict
+setblock 884 207 54 minecraft:short_dry_grass strict
+fill 886 207 54 887 207 54 minecraft:podzol strict
+fill 888 207 54 889 207 54 minecraft:coarse_dirt strict
+setblock 890 207 54 minecraft:dirt strict
+fill 891 207 54 918 207 54 minecraft:stone strict
+fill 919 207 54 921 207 54 minecraft:dirt strict
+setblock 922 207 54 minecraft:mycelium strict
+setblock 832 207 55 minecraft:podzol strict
+setblock 833 207 55 minecraft:coarse_dirt strict
+fill 834 207 55 835 207 55 minecraft:dirt strict
+setblock 836 207 55 minecraft:stone strict
+setblock 837 207 55 minecraft:dirt strict
+fill 838 207 55 857 207 55 minecraft:stone strict
+fill 858 207 55 860 207 55 minecraft:coarse_dirt strict
+fill 861 207 55 862 207 55 minecraft:moss_block strict
+setblock 863 207 55 minecraft:tall_dry_grass strict
+setblock 868 207 55 minecraft:barrier strict
+setblock 879 207 55 minecraft:barrier strict
+setblock 885 207 55 minecraft:podzol strict
+setblock 886 207 55 minecraft:mycelium strict
+fill 887 207 55 890 207 55 minecraft:dirt strict
+fill 891 207 55 918 207 55 minecraft:stone strict
+fill 919 207 55 920 207 55 minecraft:dirt strict
+setblock 921 207 55 minecraft:mycelium strict
+setblock 832 207 56 minecraft:mycelium strict
+setblock 833 207 56 minecraft:coarse_dirt strict
+fill 834 207 56 835 207 56 minecraft:dirt strict
+fill 836 207 56 857 207 56 minecraft:stone strict
+fill 858 207 56 860 207 56 minecraft:coarse_dirt strict
+fill 861 207 56 862 207 56 minecraft:moss_block strict
+fill 863 207 56 864 207 56 minecraft:tuff strict
+setblock 868 207 56 minecraft:barrier strict
+setblock 879 207 56 minecraft:barrier strict
+fill 884 207 56 885 207 56 minecraft:mycelium strict
+fill 886 207 56 889 207 56 minecraft:dirt strict
+fill 890 207 56 916 207 56 minecraft:stone strict
+fill 917 207 56 919 207 56 minecraft:dirt strict
+setblock 920 207 56 minecraft:pale_moss_block strict
+setblock 921 207 56 minecraft:tall_dry_grass strict
