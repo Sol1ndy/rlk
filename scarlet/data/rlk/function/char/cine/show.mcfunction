@@ -7,4 +7,3 @@ execute if score @s pmActive matches 1 run return 0
 effect clear @e[tag=rlk_av,limit=1] minecraft:invisibility
 item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand from entity @s hotbar.0
 function rlk:view/av_unwrap
-execute if score #charN tmp matches 7..8 run item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand with minecraft:air

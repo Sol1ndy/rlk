@@ -69,8 +69,7 @@ export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,ler
   'scoreboard players set @s pmSheath 1','scoreboard players set @s pmShT 0','scoreboard players set @s pmShFx 0','scoreboard players set @s pmLocS -1','scoreboard players set @s pmWAt -1',
   'execute if entity @e[tag=rlk_av,limit=1] run effect clear @e[tag=rlk_av,limit=1] minecraft:invisibility',
   'execute if entity @e[tag=rlk_av,limit=1] run item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand from entity @s hotbar.0',
-  'execute if entity @e[tag=rlk_av,limit=1] run function rlk:view/av_unwrap',
-  'execute if score #charN tmp matches 7..8 run item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand with minecraft:air'
+  'execute if entity @e[tag=rlk_av,limit=1] run function rlk:view/av_unwrap'
  ].join('\n'));
  fn('cleanup','execute if score @s pmActive matches 1 run function rlk:char/motion/stop\nexecute if score @s pmVisible matches 1 run function rlk:char/motion/stop');
  fn('finish',[
@@ -84,7 +83,7 @@ export function buildLocomotion({fn,poseLines,spawnLines,weaponLines,neutral,ler
   '# Round D (lane DM): while the death pose is held the rig belongs to char/motion/death/* (its own driver, death/run).',
   DEATH_GUARD,
   `execute ${Object.values(characters).map(info=>info.id).sort((a,b)=>a-b).map(id=>`unless score #charN tmp matches ${id}`).join(' ')} run return run function rlk:char/motion/cleanup`,
-  ...['dead matches 1','vMap matches 1','pkMode matches 1..'].map(c=>`execute if score @s ${c} run return run function rlk:char/motion/cleanup`),
+  ...['dead matches 1'].map(c=>`execute if score @s ${c} run return run function rlk:char/motion/cleanup`),
   'execute unless entity @e[tag=rlk_body,limit=1] run return run function rlk:char/motion/cleanup',
   'execute if score @s pmActive matches 1 unless score @s pmChar = #charN tmp run function rlk:char/motion/stop',
   'execute if score @s pmVisible matches 1 unless score @s pmRigChar = #charN tmp run function rlk:char/motion/stop',

@@ -197,9 +197,9 @@ const rigGeo = (elements, scale) => ({axis: [0, 1, 0], pts: elPoints(elements).m
 const SWORD_BAR = [...Array.from({length: 15}, (_, i) => ({from: [i, i, 7.5], to: [i + 2, i + 2, 8.5]})), {from: [2, 5, 7.4], to: [5.5, 7.5, 8.6]}, {from: [5, 2, 7.4], to: [7.5, 5.5, 8.6]}];
 const SWORD_GEO = {axis: SWORD_AXIS, pts: elPoints(SWORD_BAR).map(p => p.map((x, i) => (x - SWORD_GRIP[i]) * SWORD_SCALE))};
 const bodyOnly = f => Object.fromEntries(BODY.map(k => [k, r3(f.pose[k])]));
+// scarlet/ pack: Lumine is the only character (roguelike/tools/build_player_beat.mjs keeps clorinde / ronova / nefer).
 export const LITE = [                          // #charN, the cutscene actor's part models, what the mannequin holds
-  {n: 1, key: 'lumine', hold: 'sword'}, {n: 4, key: 'clorinde', hold: 'sword'},
-  {n: 7, key: 'ronova', hold: 'catalyst', cat: 'rlk_rncat'}, {n: 8, key: 'nefer', hold: 'catalyst', cat: 'rlk_nfcat'}];
+  {n: 1, key: 'lumine', hold: 'sword'}];
 export const HELD_SWORDS = ['iron_sword', 'diamond_sword', 'netherite_sword'];
 const variantsOf = info => info.locoWeapons.map((w, i) => ({suffix: i ? '_i' : '', weapon: w.weapon, cond: w.if}));
 
@@ -408,7 +408,6 @@ export function buildBeat({fn, json, assets, rpRoot, dpRoot, here, transform, nb
     `execute unless entity @e[tag=rlk_av,limit=1] run return run function ${M}/lite/stop`,
     `execute unless entity @e[tag=rlk_pl,limit=1] run return run function ${M}/lite/stop`,
     `execute if score @s dead matches 1 run return run function ${M}/lite/stop`,
-    `execute if score @s pkMode matches 1.. run return run function ${M}/lite/stop`,
     'scoreboard players add @s plTick 1',
     `execute if score @s plTick > @s plLen run return run function ${M}/lite/stop`,
     `function ${M}/lite/hide`,
@@ -419,8 +418,7 @@ export function buildBeat({fn, json, assets, rpRoot, dpRoot, here, transform, nb
     'scoreboard players set @s plActive 0', 'kill @e[tag=rlk_pl]', 'kill @e[tag=rlk_pl_basis]',
     'execute if entity @e[tag=rlk_av,limit=1] run effect clear @e[tag=rlk_av,limit=1] minecraft:invisibility',
     'execute if entity @e[tag=rlk_av,limit=1] run item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand from entity @s hotbar.0',
-    'execute if entity @e[tag=rlk_av,limit=1] run function rlk:view/av_unwrap',
-    'execute if score #charN tmp matches 7..8 run item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand with minecraft:air'].join('\n'));
+    'execute if entity @e[tag=rlk_av,limit=1] run function rlk:view/av_unwrap'].join('\n'));
 
   // ---- char/motion/beat: the entry points ----
   const startRig = clip => rig.flatMap(([char, info]) => variantsOf(info).map((v, i, all) =>
@@ -588,7 +586,8 @@ export function buildBeat({fn, json, assets, rpRoot, dpRoot, here, transform, nb
     '# Rig characters: the clip\'s own start - the running clip is released (its skill state ends as on any cancel), a two-tick blend',
     '# from the shown pose into frame 0, the weapon in the hand - then the clip is taken out of the clip runtime (death/take).',
     ...kinds.map(k => `execute if score @s dmKind matches ${k.id} run function ${M}/clips/${k.char}/${k.clip}/start`),
-    `execute if score @s dmKind matches ${RIG_KINDS} run function ${D}/take`,
+    // scarlet/ pack: no rig character, so no rig kind (an empty range 1..0 would not parse)
+    ...(kinds.length ? [`execute if score @s dmKind matches ${RIG_KINDS} run function ${D}/take`] : []),
     '# Mannequin characters: the stand-in rig, the mannequin hidden.',
     `execute if score @s dmKind matches ${LITE_KIND} run function ${D}/lite_on`,
     dFace, `function ${M}/ride/on`,
@@ -612,7 +611,6 @@ export function buildBeat({fn, json, assets, rpRoot, dpRoot, here, transform, nb
   fn('death/lite_new', ['# @s = player: a new stand-in rig at the avatar. The mannequin gets its weapon back first (the stand-in copies it; a hidden',
     '# mannequin holds nothing), as lite/stop does.',
     `item replace entity ${AV} weapon.mainhand from entity @s hotbar.0`, 'function rlk:view/av_unwrap',
-    `execute if score #charN tmp matches 7..8 run item replace entity ${AV} weapon.mainhand with minecraft:air`,
     ...LITE.map(c => `${liteIf(c)} at ${AV} run function ${M}/lite/spawn_${c.key}`)].join('\n'));
   fn('death/build', ['# @s = player (death/tick): the rig of the pose is missing (a lifecycle cleanup - char/motion/stop, a reload, a new avatar)',
     '# or belongs to another character: built again at the current frame.',
@@ -642,7 +640,7 @@ export function buildBeat({fn, json, assets, rpRoot, dpRoot, here, transform, nb
     `execute unless entity ${AV} run return run function ${D}/gone`,
     'scoreboard players set #dmB tmp 0',
     'execute unless score @s dmChar = #charN tmp run scoreboard players set #dmB tmp 1',
-    `execute if score @s dmKind matches ${RIG_KINDS} unless entity ${one('rlk_pm')} run scoreboard players set #dmB tmp 1`,
+    ...(kinds.length ? [`execute if score @s dmKind matches ${RIG_KINDS} unless entity ${one('rlk_pm')} run scoreboard players set #dmB tmp 1`] : []),
     `execute if score @s dmKind matches ${LITE_KIND} unless entity ${one('rlk_pl')} run scoreboard players set #dmB tmp 1`,
     `execute if score #dmB tmp matches 1 run function ${D}/build`,
     `execute if score @s dmT matches ..${DL - 1} run function ${D}/step`,

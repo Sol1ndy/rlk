@@ -55,11 +55,11 @@ const rigFace=from=>`rotated as ${from} rotated ~ 0 as ${RIG} run rotate @s ~ 0`
 //  glow        weapon models drawn at full brightness (brightness 15)
 //  locoWeapons ordered [{weapon, if?}]: outside clips, and in sheathed or put-away clips, the last entry whose
 //              `if` (an execute condition) holds is the model shown; its index in the combined list is pmWantW
-const characters={
- arle:{id:5,skin:'arlecchino',weapon:'spear',weaponScale:1,scytheLoco:true,glow:['scythe'],locoWeapons:[{weapon:'spear'},{weapon:'scythe',if:'score @s arM matches 1..'}]},
- skirk:{id:3,skin:'skirk',weapon:'sword',weaponScale:1,scytheLoco:false,glow:['cryo_sword'],locoWeapons:[{weapon:'sword'},{weapon:'cryo_sword',if:'score @s skM matches 1..'}]},
- navia:{id:6,skin:'navia',weapon:'navia_halberd',weaponScale:1.25,scytheLoco:false,glow:[],locoWeapons:[{weapon:'navia_halberd'}]}
-};
+// scarlet/ pack (the split): no rig character is left. Lumine (the only character) is a mannequin avatar, drawn by the
+// stand-in rig of the beat (build_player_beat.mjs) and the cutscene actor (build_player_cine.mjs). roguelike/ keeps
+// arle / skirk / navia here; to bring a rig character back, copy its entry, tools/player_motion/<key>.json and its
+// locomotion block from roguelike/tools.
+const characters={};
 // Clip and back-mount data, read once: tools/player_motion/<char>.json plus optional clip fragments
 // tools/player_motion/<char>/*.json (each {"clips":{...}}), so several authors can own separate files.
 // A clip name may appear only once across the main file and all fragments.
@@ -438,16 +438,13 @@ function runtime(){
   'scoreboard players set @s pmActive 0','scoreboard players set @s pmTick 0','scoreboard players set @s pmAcc 0','scoreboard players set @s pmAtkPending 0','kill @e[tag=rlk_pm]','kill @e[tag=rlk_pm_basis]',
   'execute if entity @e[tag=rlk_av,limit=1] run effect clear @e[tag=rlk_av,limit=1] minecraft:invisibility',
   'execute if entity @e[tag=rlk_av,limit=1] run item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand from entity @s hotbar.0',
-  'execute if entity @e[tag=rlk_av,limit=1] run function rlk:view/av_unwrap',
-  'execute if score #charN tmp matches 7..8 run item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand with minecraft:air'
+  'execute if entity @e[tag=rlk_av,limit=1] run function rlk:view/av_unwrap'
  ].join('\n'));
  fn('tick',[
   '# @s player, once per game tick after the avatar has moved.',
   'execute unless score @s pmActive matches 1 run return 0',
   'execute unless score @s pmChar = #charN tmp run return run function rlk:char/motion/stop',
   'execute if score @s dead matches 1 run return run function rlk:char/motion/stop',
-  'execute if score @s vMap matches 1 run return run function rlk:char/motion/stop',
-  'execute if score @s pkMode matches 1.. run return run function rlk:char/motion/stop',
   'execute unless entity @e[tag=rlk_body,limit=1] run return run function rlk:char/motion/stop',
   'execute if data storage rlk:player_motion active{lockedYaw:1b} unless entity @e[tag=rlk_pm_basis,limit=1] run return run function rlk:char/motion/stop',
   'execute unless entity @e[tag=rlk_av,limit=1] run kill @e[tag=rlk_pm]',

@@ -41,14 +41,9 @@ import {len, sub, slerp, lerp} from './mboss_rig_math.mjs';
 // the angle between two rotations in degrees (the written quaternions are rounded: normalised here)
 const qAngle = (a, b) => { const d = Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]) / (Math.hypot(...a) * Math.hypot(...b)); return 2 * Math.acos(Math.min(1, d)) * 180 / Math.PI; };
 
+// scarlet/ pack: Lumine is the only character (#charN 1). roguelike/tools/build_player_cine.mjs keeps the other six.
 export const CINE_CHARS = [                      // #charN -> the part models' folder and the skin
   {n: 1, id: 'lumine', key: 'lumine', skin: 'lumine', rig: false},
-  {n: 3, id: 'skirk', key: 'skirk', skin: 'skirk', rig: true},
-  {n: 4, id: 'clorinde', key: 'clorinde', skin: 'clorinde', rig: false},
-  {n: 5, id: 'arlecchino', key: 'arle', skin: 'arlecchino', rig: true},
-  {n: 6, id: 'navia', key: 'navia', skin: 'navia', rig: true},
-  {n: 7, id: 'ronova', key: 'ronova', skin: 'ronova', rig: false},
-  {n: 8, id: 'nefer', key: 'nefer', skin: 'nefer', rig: false},
 ];
 const NEW_SKINS = CINE_CHARS.filter(c => !c.rig).map(c => 'rlk:skin/' + c.skin);
 // The 4 skins the item atlas does not have yet. Called before the rig's block aliases are re-appended, so the entry order
@@ -409,8 +404,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     'data remove storage rlk:cine av',
     'execute if score @s pmVisible matches 1 run return 0', 'execute if score @s pmActive matches 1 run return 0',
     `effect clear ${AV} minecraft:invisibility`,
-    `item replace entity ${AV} weapon.mainhand from entity @s hotbar.0`, 'function rlk:view/av_unwrap',
-    `execute if score #charN tmp matches 7..8 run item replace entity ${AV} weapon.mainhand with minecraft:air`]);
+    `item replace entity ${AV} weapon.mainhand from entity @s hotbar.0`, 'function rlk:view/av_unwrap']);
   if (debugDp) {
     for (const c of CINE_CHARS) dbgPut(`cine_dbg/spawn_${c.id}`, PARTS.map((n, i) => summon(n, i, n === 'weapon' ? 'rlk:player_motion/weapons/cine_sword' : `rlk:player_motion/${c.key}/${n}`)));
     if (!fs.existsSync(path.join(debugDp, 'pack.mcmeta'))) fs.copyFileSync(path.join(dpRoot, 'pack.mcmeta'), path.join(debugDp, 'pack.mcmeta'));

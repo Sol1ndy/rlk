@@ -1166,8 +1166,9 @@ if (debugDp) {
   putDebug('hr_dbg/rest', PART_NAMES.map(n => `data merge entity ${uuidOf(n)} {start_interpolation:0,interpolation_duration:0,transformation:${nbt(written(REST.d[n]))}}`));
   // the player avatar beside her (Skirk's idle frame 0 from the pack's own avatar rig: tools/player_motion/locomotion.json) and the
   // kit's seat stone with its items (debug renders only)
+  // scarlet/ pack: locomotion.json has no rig character left, so the avatar stand-in is skipped there (roguelike/ keeps it).
   const loco = JSON.parse(fs.readFileSync(path.join(here, 'player_motion/locomotion.json'), 'utf8'));
-  const av = (await import('./arlecchino_pose.mjs')).avatarTransform(loco.characters.skirk.idle.frames[0].pose);
+  const av = loco.characters.skirk ? (await import('./arlecchino_pose.mjs')).avatarTransform(loco.characters.skirk.idle.frames[0].pose) : {};
   const avNbt = v => `{translation:[${v.t.map(x => x.toFixed(5) + 'f').join(',')}],left_rotation:[${v.q.map(x => x.toFixed(5) + 'f').join(',')}],scale:[${(v.s || [1, 1, 1]).map(x => x.toFixed(5) + 'f').join(',')}],right_rotation:[0f,0f,0f,1f]}`;
   putDebug('hr_dbg/avatar', Object.entries(av).map(([n, v]) => `summon minecraft:item_display ~1.4 ~ ~ {Tags:["hr_dbg_avatar"],item_display:"none",transformation:${avNbt(v)},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:player_motion/${n === 'weapon' ? 'weapons/sword' : 'skirk/' + n}"}}}`));
   const st = SUPPORTS.stone, sz = [2 * st.half, st.T, st.back - st.front], ctr = [0, st.T / 2, (st.back + st.front) / 2];

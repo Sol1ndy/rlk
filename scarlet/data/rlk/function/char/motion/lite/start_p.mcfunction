@@ -3,9 +3,6 @@ execute unless entity @e[tag=rlk_av,limit=1] run return 0
 # parts left by another character or an unfinished run are not reused
 execute unless score @s plActive matches 1 run kill @e[tag=rlk_pl]
 execute if score #charN tmp matches 1 unless entity @e[tag=rlk_pl,limit=1] at @e[tag=rlk_av,limit=1] run function rlk:char/motion/lite/spawn_lumine
-execute if score #charN tmp matches 4 unless entity @e[tag=rlk_pl,limit=1] at @e[tag=rlk_av,limit=1] run function rlk:char/motion/lite/spawn_clorinde
-execute if score #charN tmp matches 7 unless entity @e[tag=rlk_pl,limit=1] at @e[tag=rlk_av,limit=1] run function rlk:char/motion/lite/spawn_ronova
-execute if score #charN tmp matches 8 unless entity @e[tag=rlk_pl,limit=1] at @e[tag=rlk_av,limit=1] run function rlk:char/motion/lite/spawn_nefer
 execute unless entity @e[tag=rlk_pl,limit=1] run return 0
 scoreboard players set @s plActive 1
 scoreboard players set @s plTick -1

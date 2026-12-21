@@ -2,7 +2,6 @@
 execute unless entity @e[tag=rlk_av,limit=1] run return run function rlk:char/motion/lite/stop
 execute unless entity @e[tag=rlk_pl,limit=1] run return run function rlk:char/motion/lite/stop
 execute if score @s dead matches 1 run return run function rlk:char/motion/lite/stop
-execute if score @s pkMode matches 1.. run return run function rlk:char/motion/lite/stop
 scoreboard players add @s plTick 1
 execute if score @s plTick > @s plLen run return run function rlk:char/motion/lite/stop
 function rlk:char/motion/lite/hide

@@ -6,12 +6,6 @@ execute if entity 524c4b4d-4349-4e45-8000-000000000000 if entity 524c4b4d-4349-4
 function rlk:char/cine/clear
 summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_cine_root"]}
 data modify storage rlk:cine sp set value {k:"lumine"}
-execute if score #charN tmp matches 3 run data modify storage rlk:cine sp.k set value "skirk"
-execute if score #charN tmp matches 4 run data modify storage rlk:cine sp.k set value "clorinde"
-execute if score #charN tmp matches 5 run data modify storage rlk:cine sp.k set value "arle"
-execute if score #charN tmp matches 6 run data modify storage rlk:cine sp.k set value "navia"
-execute if score #charN tmp matches 7 run data modify storage rlk:cine sp.k set value "ronova"
-execute if score #charN tmp matches 8 run data modify storage rlk:cine sp.k set value "nefer"
 function rlk:char/cine/parts with storage rlk:cine sp
 scoreboard players operation #cavCh cine = #charN tmp
 scoreboard players set #cavP cine -99
