@@ -6,17 +6,20 @@ scoreboard players set @s pmShown -1
 scoreboard players set @s pmLoc -1
 scoreboard players set @s pmWant 0
 scoreboard players set @s pmBlend 0
+scoreboard players set @s pmBlL 0
 scoreboard players set @s pmRunT 0
 scoreboard players set @s pmRunC 0
 scoreboard players set @s pmStall 0
 scoreboard players set @s pmAirN 0
 scoreboard players set @s pmAirT 0
 scoreboard players set @s pmLegY 0
+scoreboard players set @s pmDir 0
 scoreboard players set @s pmSheath 1
 scoreboard players set @s pmWAt -1
 scoreboard players set @s pmShT 0
 scoreboard players set @s pmHurtT 0
 scoreboard players set @s pmArcT 0
+function rlk:char/motion/turn/off
 # the glow of a perfect parry / dodge went with the displays (player/def/beat/end reaches online players only)
 scoreboard players set @s pbTint 0
 scoreboard players set @s pbGlow 0

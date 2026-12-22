@@ -23,4 +23,7 @@ function rlk:char/motion/death/f_in
 execute unless score @s pmWAt matches 0 run data merge entity 524c4b50-4d52-4947-8000-00000000000a {interpolation_duration:0}
 scoreboard players set @s pmSheath 0
 scoreboard players set @s pmWAt 0
+# it was still turning to the way it went: the avatar takes the look of the visible body, so that nothing jumps
+execute if score @s pmYV matches 1 store result entity @e[type=minecraft:mannequin,tag=rlk_av,limit=1] Rotation[0] float 0.01 run scoreboard players get @s pmYaw
+function rlk:char/motion/turn/off
 execute rotated as @e[type=minecraft:mannequin,tag=rlk_av,limit=1] rotated ~ 0 as @e[type=minecraft:item_display,tag=rlk_pm] run rotate @s ~ 0

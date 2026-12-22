@@ -8,7 +8,7 @@
 # bot only clicks, it never parries or dodges, and must live through the timed fight section).
 set -e; SRC=${1:?pack root}; P=${2:?out dir}; HP=${3:-}; rm -rf $P; mkdir -p $P; cp -r $SRC/pack.mcmeta $SRC/data $P/; F=$P/data/rlk/function
 for h in flow/on_join flow/on_field_built flow/on_death flow/on_clear flow/zone/start flow/zone/clear flow/zone/retry flow/arena/enter \
-  flow/arena/back flow/arena/look_home flow/intro flow/hold/start flow/hold/end flow/clear/show flow/retry flow/restart flow/hold/cage \
+  flow/arena/back flow/arena/look_home flow/intro flow/hold/start flow/hold/end flow/clear/show flow/retry reset flow/hold/cage \
   flow/rebuild_seen flow/tr/ch_stop player/on_respawn player/def/par3 player/def/pd player/def/loose view/spawn; do
   sed -i "1a say FLOW $h" $F/$h.mcfunction; done
 if [ -n "$HP" ]; then

@@ -8,6 +8,7 @@ scoreboard objectives add pmOut dummy
 scoreboard objectives add pmLayer dummy
 scoreboard objectives add pmShown dummy
 scoreboard objectives add pmBlend dummy
+scoreboard objectives add pmBlL dummy
 scoreboard objectives add pmHs dummy
 scoreboard objectives add pmWant dummy
 scoreboard objectives add pmLoc dummy
@@ -18,8 +19,17 @@ scoreboard objectives add pmAirT dummy
 scoreboard objectives add pmAirN dummy
 scoreboard objectives add pmStall dummy
 scoreboard objectives add pmLegY dummy
+scoreboard objectives add pmDir dummy
 scoreboard objectives add pmPX dummy
 scoreboard objectives add pmPZ dummy
+scoreboard objectives add pmYV dummy
+scoreboard objectives add pmYaw dummy
+scoreboard objectives add pmYawT dummy
+scoreboard objectives add pmYawS dummy
+scoreboard objectives add pmYOk dummy
+scoreboard objectives add pmTurn dummy
+scoreboard objectives add pmTurnT dummy
+scoreboard objectives add pmLean dummy
 scoreboard objectives add pmSheath dummy
 scoreboard objectives add pmWAt dummy
 scoreboard objectives add pmShT dummy

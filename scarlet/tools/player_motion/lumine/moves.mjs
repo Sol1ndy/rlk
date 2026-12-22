@@ -5,11 +5,12 @@
 //
 // What the runtime does with a clip (tools/dev/plan/split/avatar.md):
 //   frames     the whole body, the feet planted: shown while no movement key is held
-//   upper      head, body, arms and weapon over the hip height LEGS_HIP: shown while the legs run (loco `legs`), so a hit, a guard
-//              or a flinch never makes a walking avatar slide on planted feet
-// Both have one pose per tick. hit_ticks / chain_tick: the blade reaches the front on the hit tick; the next hit may start from the
+//   upper      head, body, arms and weapon over the hip height LEGS_HIP: shown while the legs run (loco `legs`), so a guard or a flinch
+//              never makes a walking avatar slide on planted feet
+//   moving     a cut under a held movement key: its upper body and legs that step with it (STEPS)
+// All have one pose per tick. hit_ticks / chain_tick: the blade reaches the front on the hit tick; the next hit may start from the
 // chain tick. combat/request reads the same numbers as constants of load.mcfunction (the builder checks that they are equal).
-import {Tracks, solve, REST, SWORD, HIP_Y} from '../cine/lib.mjs';
+import {Tracks, solve, shoulders, REST, SWORD, SK, HIP_Y, SOLE, LEG_REACH as LEG} from '../cine/lib.mjs';
 
 const norm = v => { const m = Math.hypot(...v); return v.map(x => x / m); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -17,13 +18,19 @@ const add = (a, b) => a.map((x, i) => x + b[i]);
 const mix = (a, b, u) => a.map((x, i) => x + (b[i] - x) * u);
 // the grip at `hilt`, the blade along `dir`, its edge toward `edge` (the way it cuts)
 const hold = (hilt, dir, edge = [0, -1, 0]) => { const d = norm(dir); return {hR: hilt, bd: d, bn: norm(cross(d, edge)), wR: 1, ws: 1}; };
+// The sword arm on the move hangs from its shoulder: dir = where the hand is from there (right, up, forward), elbow = the elbow's inner angle
+// (180 = straight). Never under 120 degrees while it walks, turns or jumps (the user, 12-22): a sharply bent arm looks stiff.
+const hang = (c, dir, elbow) => add(shoulders({...REST, ...c}).R, norm(dir).map(x => x * Math.sqrt(SK.armU ** 2 + SK.fore ** 2 - 2 * SK.armU * SK.fore * Math.cos(elbow * Math.PI / 180))));
 const round = x => Math.round(x * 1e5) / 1e5;
 const tidy = pose => Object.fromEntries(Object.entries(pose).map(([k, v]) => [k, v.map(round)]));
 
 // ---- one pose per tick from a track; `loop`: solved twice round so the first tick already has its predecessor -------------------
+// It begins with the face of the blade that the ready stance shows (`ready`, set by build): both faces look alike, but the blend from one
+// clip into the next would roll the sword half a turn in the hand.
+let ready = null;
 function bake(tr, len, {loop = false} = {}) {
   const out = [];
-  let hist = null;
+  let hist = ready;
   for (let pass = loop ? 0 : 1; pass < 2; pass++) for (let t = 0; t <= len; t++) {
     const s = solve(tr.sample(t), 0, hist);
     hist = s.hist;
@@ -33,13 +40,14 @@ function bake(tr, len, {loop = false} = {}) {
 }
 
 // ============================================================ stances ============================================================
-// The ready stance: the left shoulder leads, the knees soft, the sword low at the right with its point behind (the first cut rises
-// from there), the free hand half raised.
+// The ready stance: the left shoulder leads, the knees soft, the sword at the right hip with its point ahead, the free hand half
+// raised. The blade always leaves the fist ahead of the arm, at rest, on the run and in the air: a blade that points back along a bent
+// forearm looks like a reverse grip.
 export const LEGS_HIP = .70;                     // the hip height of the running legs under an `upper` pose
 const READY = {
   ...REST, fL: [-.14, 0, .17], fR: [.16, 0, -.17], kL: [-.25, 0, 1], kR: [.45, 0, 1],
   hip: [0, -.045, 0], rot: [0, 24, 0], tor: [-5, 4, 0], head: [2, -26, 0],
-  aL: [24, 0, 20, 52], ...hold([.47, .87, -.08], [.50, -.42, -.76], [1, -.2, .5]), pR: [.75, -.3, -.6],
+  aL: [24, 0, 20, 52], ...hold([.47, .90, .18], [.52, .10, .85], [.4, -1, .1]), pR: [.7, -.3, -.7],
 };
 // the sword on the back: standing easy
 const EASY = {
@@ -84,8 +92,15 @@ function footAt(p) {                             // p in ticks since this foot l
   const [f, u] = spline(P, p);
   return [f, Math.max(0, u)];
 }
+// the sword arm of the run: it swings a little against the right leg, the elbow opens as it swings back
+function carry(a, lean) {
+  const s = Math.sin(a + .9), c = Math.cos(a), swing = (14 + 16 * s) * Math.PI / 180;
+  return {dir: [.24 - .10 * lean, -Math.cos(swing), Math.sin(swing)], elbow: 134 - 7 * s, blade: [.46 - .20 * lean + .05 * c, .20 + .05 * lean + .05 * Math.cos(2 * a) + .04 * s, .84]};
+}
 // flat: the hip at LEGS_HIP on every tick (the legs under an upper pose)
-function run({drawn, flat = false}) {
+// lean: -1 / 1 = the run while the body turns to its left / right: it tips into the turn, the head looks ahead into it, the outer arm
+// swings wide
+function run({drawn, flat = false, lean = 0}) {
   const L = RUN.len, tr = new Tracks(L, REST);
   for (let t = 0; t <= L; t++) {
     const a = 2 * Math.PI * (t - RUN.stand / 2) / L;                 // 0 = the middle of the right foot's stand
@@ -93,25 +108,91 @@ function run({drawn, flat = false}) {
     const bob = Math.cos(2 * a), s = Math.sin(a), c = Math.cos(a);
     const hipU = flat ? LEGS_HIP - HIP_Y : .702 - .030 * bob - HIP_Y;
     const yaw = -9 * Math.sin(a + .9);                                // the hip of the leg that swings forward leads
+    const body = {
+      hip: [flat ? 0 : .018 * c + .035 * lean, hipU - .012 * Math.abs(lean), 0], rot: [flat ? 0 : -7, flat ? 0 : yaw, flat ? 0 : 1.6 * c + 9 * lean],
+      tor: [-8 - 1.5 * bob, -2.1 * yaw + (drawn ? 6 : 0) + 9 * lean, -1.6 * c + 5 * lean]}, k = carry(a, lean);
     tr.at(t, {
       fR: [.095, ur, fr], fL: [-.095, ul, fl], kR: [.10, 0, 1], kL: [-.10, 0, 1],
-      hip: [flat ? 0 : .018 * c, hipU, 0], rot: [flat ? 0 : -7, flat ? 0 : yaw, flat ? 0 : 1.6 * c],
-      tor: [-8 - 1.5 * bob, -2.1 * yaw + (drawn ? 6 : 0), -1.6 * c], head: [11 + 1.2 * bob, 1.0 * yaw - (drawn ? 5 : 0), 0],
-      aL: [6 - 40 * Math.sin(a + .9), 0, 11, 62 + 14 * Math.sin(a + .9)],
+      ...body, head: [11 + 1.2 * bob, 1.0 * yaw - (drawn ? 5 : 0) + 20 * lean, -7 * lean],
+      aL: [6 - (40 - 10 * lean) * Math.sin(a + .9), 0, 11 + 16 * Math.max(0, lean), 62 + 14 * Math.sin(a + .9)],
       ...(drawn
-        ? {...hold([.46 + .015 * c, .92 + .018 * bob, -.16 + .06 * Math.sin(a + .9)], [.46 + .05 * c, -.26 + .05 * bob, -.85], [1, 0, .5]), pR: [.8, -.2, -.6]}
-        : {aR: [6 + 40 * Math.sin(a + .9), 0, -11, 62 - 14 * Math.sin(a + .9)]}),
+        ? {...hold(hang(body, k.dir, k.elbow), k.blade, [.5, -1, .2]), pR: [.4, -.2, -.9]}
+        : {aR: [6 + (40 + 10 * lean) * Math.sin(a + .9), 0, -11 + 16 * Math.min(0, lean), 62 - 14 * Math.sin(a + .9)]}),
     }, 'l');
   }
   return {length: L, tr};
+}
+
+// ========================================================= turning round =========================================================
+// A movement key for the other way (char/motion/turn: 115 degrees and more). The body does not spin over running feet: the outer foot
+// is set down ahead and stays there, the hips sink and swing over it, the head is first, the blade last, the inner foot lands in the new
+// direction on tick 2, and the run goes on from that foot on tick 5.
+//   yaw    how much of the turn is done on each tick (the runtime turns the rig by it; the feet are placed for half a turn)
+//   from   what the body did before: run = it ran the other way (the speed of view/steer), stand = it stood (view/start_slow),
+//          go = it already went that way with its front elsewhere (after a cut)
+//   path   the body's way from the tick before the key, blocks in the old direction
+//   plant  the outer foot in the old frame (r = out to its side) and until when it stands; swing: where the inner foot starts, its height
+//   hip, lean   how low the hips are, and how far the body tips against the old way (degrees), by tick
+export const TURN = {yaw: [.11, .31, .58, .80, .92, .98, 1], poses: 5, land: 2};
+const sum = v => { let x = 0; return v.map(d => (x += d)); };
+const ROUND = {
+  run: {path: sum([.108, 0, -.108, -.216, -.216]), plant: [-.02, .35], until: 2.2, swing: [-.10, -.28, .14], hip: [-.120, -.172, -.160, -.120, -.085], lean: [9, 15, 16, 11, 5]},
+  stand: {path: sum([-.069, -.095, -.143, -.203, -.216]), plant: {R: [.14, .17], L: [.16, -.17]}, until: {R: 1.3, L: 2.0}, swing: {R: [-.16, -.17, 0], L: [-.14, .17, 0]}, hip: [-.080, -.120, -.125, -.100, -.080], lean: [4, 9, 11, 8, 4]},
+  go: {path: sum([-.216, -.216, -.216, -.216, -.216]), plant: [.06, -.16], until: 1.0, swing: [-.10, -.10, .10], hip: [-.085, -.110, -.110, -.095, -.080], lean: [2, 6, 8, 6, 3]},
+};
+const smooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const pivot = ([r, f], deg) => { const y = deg * Math.PI / 180; return [r * Math.cos(y) + f * Math.sin(y), -r * Math.sin(y) + f * Math.cos(y)]; };
+// from: ROUND; to: 'L' / 'R', the way it turns; made for a turn to the left (outer foot = right) and mirrored for the other one
+function round180(from, to, drawn, runs) {
+  const P = ROUND[from], m = to === 'L' ? 1 : -1, pick = v => (v.L ? v[to] : v), {land, poses} = TURN;
+  const along = (v, t) => { const at = i => (i < 0 ? 0 : v[Math.min(i, v.length - 1)]), i = Math.floor(t); return at(i) + (at(i + 1) - at(i)) * (t - i); };
+  const yaw = t => -180 * along(TURN.yaw, t), B = t => along(P.path, t), local = (p, t) => pivot([p[0], p[1] - B(t)], -yaw(t));
+  const plant = pick(P.plant), until = pick(P.until), swing = pick(P.swing), phase = t => 6 + t - land;      // of a run whose left foot landed on tick `land`
+  const step = pivot([-.095, RUN.reach], -180), ahead = [step[0], step[1] + B(land)], clampT = x => Math.max(-45, Math.min(45, x));
+  const outer = t => {
+    const p = local(plant, t), face = clampT(-60 - yaw(t));
+    if (t <= until) return {p, u: 0, face};
+    const x = smooth((t - until) / 2.6), [f, u] = footAt(phase(t));
+    return {p: mix(p, [.095, f], x), u: u * x + .05 * Math.sin(Math.PI * Math.min(1, x)), face: face * (1 - x)};
+  };
+  const inner = t => {
+    if (t >= land) return {p: local(ahead, t), u: 0, face: clampT(-180 - yaw(t))};
+    const x = (t + 1) / (land + 1), p1 = local(ahead, land), side = -.06 * Math.sin(Math.PI * x);
+    return {p: add(mix(swing.slice(0, 2), p1, smooth(x)), [side, 0]), u: swing[2] * (1 - x) + .13 * Math.sin(Math.PI * x), face: -45 * x};
+  };
+  const W = [0, 0, .12, .5, .85];                                    // how much of the run's own pose there is
+  const upper = to === 'L'
+    ? {aL: [[34, 0, 16, 72], [14, 0, 40, 64], [-6, 0, 46, 50], [-22, 0, 30, 52], [-20, 0, 18, 58]], aR: [[-10, 0, -26, 40], [10, 0, -44, 36], [30, 0, -46, 44], [34, 0, -30, 60], [30, 0, -18, 66]],
+      arm: [[.26, -1, .20, 132], [.42, -1, .06, 137], [.54, -1, -.06, 141], [.44, -1, .06, 138], [.30, -1, .20, 134]], blade: [[.58, .20, .78], [.86, .12, .48], [.95, .06, .30], [.84, .12, .50], [.60, .20, .76]]}
+    : {aL: [[-10, 0, 26, 40], [12, 0, 44, 36], [32, 0, 46, 44], [34, 0, 30, 60], [30, 0, 18, 66]], aR: [[34, 0, -16, 72], [14, 0, -40, 64], [-6, 0, -46, 50], [-22, 0, -30, 52], [-20, 0, -18, 58]],
+      arm: [[.20, -1, .30, 131], [.12, -1, .42, 129], [.10, -1, .46, 128], [.14, -1, .38, 129], [.20, -1, .28, 131]], blade: [[.34, .28, .88], [.10, .32, .92], [.02, .32, .93], [.20, .30, .90], [.40, .25, .87]]};
+  const HEAD = [-34, -42, -34, -18, -6], CHEST = [-9, -15, -13, -7, -2];
+  let hist = null;
+  return [...Array(poses).keys()].map(t => {
+    const o = outer(t), i = inner(t), w = W[t], ph = (to === 'L' ? 0 : 6) + phase(t), base = runs.tr.sample(((ph % 12) + 12) % 12);
+    const [lr, lf] = pivot([0, -P.lean[t]], -yaw(t)).map((v, k) => (k ? v : m * v)), knee = f => { const v = pivot([0, 1], f); return [v[0], 0, v[1]]; };
+    const flip = ({p, u, face}, k) => ({p: [m * p[0], u, p[1]], k: (([r, z, f]) => [m * r, z, f])(knee(face + k))}), A = flip(o, 4), I = flip(i, -4);
+    const own = {
+      hip: [0, P.hip[t], 0], rot: [-lf - 3, 0, lr], tor: [-.55 * lf - 5, m * CHEST[t], .4 * lr], head: [.9 * lf + 6, m * HEAD[t], -.8 * lr], aL: upper.aL[t],
+      ...(drawn ? {...hold([0, 0, 0], upper.blade[t], [.4, -1, .1]), pR: [.4, -.2, -.9]} : {aR: upper.aR[t]}),
+    };
+    const c = {...base};
+    for (const [ch, v] of Object.entries(own)) c[ch] = typeof v === 'number' ? v + (base[ch] - v) * w : mix(v, base[ch], w);
+    if (drawn) { const k = carry(2 * Math.PI * (ph - RUN.stand / 2) / RUN.len, 0), a = mix(upper.arm[t], [...k.dir, k.elbow], w); c.hR = hang(c, a.slice(0, 3), a[3]); }
+    const [R, L] = to === 'L' ? [A, I] : [I, A];
+    const s = solve({...c, fR: R.p, fL: L.p, kR: R.k, kL: L.k}, 0, hist);
+    hist = s.hist;
+    return {tick: t, pose: tidy(s.pose), short: s.info.short, body: B(t), yaw: m * yaw(t)};
+  });
 }
 
 // ============================================================== air ==============================================================
 // 12 ticks = a jump (0.42 b a tick): the push, the tuck at the top, the legs reaching for the ground; a longer fall keeps the last pose
 function air({drawn}) {
   const L = 12, tr = new Tracks(L, REST), up = -.02;
+  const out = (rot, tor, dir, elbow, blade) => hold(hang({hip: [0, up, 0], rot, tor}, dir, elbow), blade, [.4, -1, .1]);      // the sword arm goes out to the side
   const arms = drawn
-    ? [hold([.50, .98, -.16], [.55, -.20, -.81]), hold([.56, 1.12, -.10], [.72, .02, -.70]), hold([.54, 1.16, -.06], [.74, .10, -.67])]
+    ? [out([-5, 0, 0], [-5, 0, 0], [.34, -1, .14], 134, [.54, .16, .82]), out([-3, 0, 0], [-7, 4, 0], [.74, -.82, .12], 138, [.62, .28, .73]), out([-2, 0, 0], [-7, 3, 0], [.92, -.72, .10], 140, [.66, .30, .69])]
     : [{aR: [-18, 0, -26, 40]}, {aR: [8, 0, -48, 38]}, {aR: [12, 0, -58, 30]}];
   const legs = {lfR: 1, lfL: 1};
   tr.at(0, {...legs, hip: [0, up, 0], lR: [34, 0, -3, 46], lL: [-20, 0, 3, 22], rot: [-5, 0, 0], tor: [-5, 0, 0], head: [6, 0, 0], aL: [38, 0, 26, 46], ...arms[0]}, 'l');
@@ -176,6 +257,7 @@ function cut3() {
   const tr = new Tracks(L, {...READY, ...at(T[0])});
   T.slice(1).forEach((k, i) => tr.at(i + 1, at(k), 'l'));
   tr.at(8, {rot: [0, 390, 0], hip: [0, -.09, 0], fL: [-.13, 0, .19], fR: [.17, 0, -.18]}, 'o');
+  tr.at(12, {...hold([.58, .88, .06], [.96, -.12, -.10], [.2, -1, -.2]), pR: [.8, -.3, -.5]}, 'io');
   const end = {...READY, rot: [0, 384, 0]};
   tr.at(L, end, 'io');
   return {L, tr};
@@ -196,8 +278,107 @@ function cut4() {
   tr.at(8, {hip: [0, -.245, .10], rot: [-6, -20, 0], tor: [-34, -13, 0], ...hold([-.24, .76, .64], [-.72, -.28, .62], [-.4, -1, -.1])}, 'o');
   tr.at(12, {hip: [0, -.22, .09], rot: [-5, -18, 0], tor: [-30, -11, 0], head: [26, 28, 0], ...hold([-.22, .78, .64], [-.68, -.26, .68], [-.4, -1, -.1]), two: 1}, 'io');
   tr.at(17, {hip: [0, -.13, .04], rot: [-2, 10, 0], tor: [-14, 2, 0], head: [10, -12, 0], fL: [-.14, 0, .26], fR: [.17, .05, -.20], ...hold([.34, .92, .46], [.44, -.24, .86], [1, -.3, 0]), two: 0, aL: [40, 0, 18, 60], pR: [.7, -.4, -.4]}, 'io');
-  tr.at(21, {hip: [0, -.07, .01], rot: [0, 20, 0], fR: [.16, 0, -.18], ...hold([.52, .90, .14], [.86, -.28, .10], [1, -.3, 0]), pR: [.8, -.3, -.5]}, 'io');
-  return {L, tr: back(tr, L)};
+  tr.at(21, {hip: [0, -.07, .01], rot: [0, 20, 0], fR: [.16, 0, -.18], ...hold([.46, .90, .26], [.50, -.06, .86], [1, .8, 0]), pR: [.7, -.35, -.6]}, 'io');
+  // the blade rolls on evenly while it is brought back: the ready stance with the other face, which looks the same (bn turned round)
+  tr.at(L, {...READY, bn: READY.bn.map(x => -x), wL: 0, two: 0}, 'io');
+  return {L, tr};
+}
+
+// ======================================================= cuts on the move =======================================================
+// A held movement key keeps the body going under a cut (a cut never stops the walk). The feet cannot stay where the standing cut
+// plants them, and legs that only run stay behind a pelvis that turns (the third cut goes once round). So a cut on the move has steps
+// of its own: a foot stands on the ground while the body passes over it, and swings to its next place in the frame of the legs' own
+// yaw, which goes round with the turn. The upper body is the standing cut's, on a hip that does not sink as far.
+//   before   the cut this one follows in the combo and the tick it is cut off at: what the feet and the pelvis did before tick 0
+//   R, L     when a foot stands: [lands, lifts, k]; k = where it lands along the way, blocks from the body (else: so that the hip
+//            passes over it half way)
+//   next     the foot that lands first after the cut, and when: the run goes on from there
+//   hip      how much of the standing cut's crouch is kept, by tick
+//   sweep    [foot, r, u, f]: half way, its swing goes through this place (the legs' frame, blocks from the body)
+//   round    [foot, lifts, r, u]: the swing it starts at that tick goes round the other leg: half way at least r to its own side, u high
+//   lR, lL   the legs off the ground (thigh x, y, z and the knee, in the legs' frame)
+// The feet of the combo: RIGHT - LEFT - right, round on it - left, off it - RIGHT.
+const STEPS = {
+  physical_1: {R: [[-10, -6.2], [2, 5.8], [14, 18]], L: [[-2.4, 1.3], [8, 11.8]], next: ['L', 8], hip: () => .5, lR: [44, 0, -5, 66], lL: [-8, 0, 5, 50]},
+  physical_2: {before: ['physical_1', 6], R: [[-4, -.2], [8, 11.8]], L: [[-8.4, -4.7], [2, 5.8], [14, 18]], next: ['R', 8], hip: () => .5, lR: [-8, 0, -5, 50], lL: [44, 0, 5, 66]},
+  physical_3: {before: ['physical_2', 6], R: [[-10, -6.2], [.6, 4.2], [10, 14]], L: [[-4, -.2], [4.4, 8.2], [16, 20]], next: ['R', 10], hip: () => .5, sweep: ['L', -.46, .17, -.10], round: ['R', 4.2, .34, .16], lR: [36, 0, -6, 72], lL: [-14, 0, 24, 42]},
+  physical_4: {before: ['physical_3', 7], R: [[-6.4, -2.8], [4.8, 8.2], [16, 20]], L: [[-2.6, 1.1], [4.9, 5.9, -.36], [10.4, 13.8], [22, 26]], next: ['R', 16], round: ['R', -2.8, .34, .16],
+    hip: t => (t < 6 ? .65 : Math.max(.25, .65 - (t - 6) * .07)), lR: [48, 0, -5, 86], lL: [-10, 0, 5, 70]},
+};
+// the leap of the fourth cut, going forward: off the left foot, the right knee up (going back: the standing cut's, the left knee up)
+const LEAP = new Tracks(5, {lR: [30, 0, -5, 70], lL: [-6, 0, 5, 30]});
+LEAP.at(1, {lR: [44, 0, -5, 78], lL: [-20, 0, 5, 30], lfR: .8, lfL: 0}, 'l').at(2, {lR: [62, 0, -5, 88], lL: [-22, 0, 5, 58], lfR: 1, lfL: 1}, 'l');
+LEAP.at(3, {lR: [62, 0, -5, 78], lL: [-16, 0, 5, 64]}, 'l').at(4, {lR: [46, 0, -5, 38], lL: [-26, 0, 6, 34], lfR: .5, lfL: .5}, 'l').at(5, {lfR: 0, lfL: 0}, 'l');
+const PACE = .75 * RUN.speed, SLOW_T = 6;        // #swSlow, #swSlowT of load.mcfunction: the walk is slower in a cut's first ticks
+const way = t => (t <= SLOW_T ? PACE * t : PACE * SLOW_T + RUN.speed * (t - SLOW_T));          // how far the body has gone since tick 0
+const SIDE = [0, 30, 45, -30, 0, 30, -45, -30];  // the legs' turn toward the way they go: k x 45 degrees to the right of the look
+const WIDE = .115, TWIST = 45, HEEL = .06;       // half the feet's distance; how far a foot may point off its leg; the reach a lifted heel adds
+const WAIST = 50;                                // how far the legs may turn away from the chest (sideways they gave a waist of 95 degrees)
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), gap = (p, o) => Math.hypot(p[0] - o[0], p[1] - o[1]);
+const turn = ([r, f], deg) => { const y = deg * Math.PI / 180; return [r * Math.cos(y) + f * Math.sin(y), -r * Math.sin(y) + f * Math.cos(y)]; };
+// the legs' yaw under a pelvis at yaw y: less than half of its swing left and right, all of a full turn
+const under = y => (y < 60 ? .45 * y : y > 300 ? 360 + .45 * (y - 360) : 27 + (y - 60) * 1.275);
+const aside = y => clamp(Math.max((120 - y) / 60, (y - 240) / 60), 0, 1);
+const LIFT = [[-.1, 0], [0, 0], [.2, .52], [.46, 1], [.72, .74], [.9, .2], [1, 0], [1.1, 0]];         // the sole's height over a swing (1 = the highest)
+
+// ticks 0..to-1 of a cut: upper = the body over the hips (the same whichever way it goes), ways[k] = the legs, air = the legs off the ground
+function onTheMove(tracks, name, to) {
+  const {before, sweep, round, ...plan} = STEPS[name], tr = tracks[name], T = [...Array(to).keys()];
+  const val = (ch, t) => (t >= 0 || !before ? tr.val(ch, Math.max(0, t)) : tracks[before[0]].val(ch, before[1] + t));
+  const yaw = t => val('rot', t)[1];
+  const hip = t => { const [r, u, f] = val('hip', t); return [r, u < -.055 ? -.055 + plan.hip(t) * (u + .055) : u, f]; };
+  // the solver's channels with the pelvis at the legs' yaw y (the hip's offset is written in that frame)
+  const pelvis = (t, y) => { const c = tr.sample(t), [r, u, f] = hip(t), h = turn([r, f], c.rot[1] - y); return {...c, rot: [c.rot[0], y, c.rot[2]], hip: [h[0], u, h[1]]}; };
+  let hist = null;
+  const upper = T.map(t => { const s = solve({...tr.sample(t), hip: hip(t)}, 0, hist); hist = s.hist; return {tick: t, pose: tidy(s.pose), short: s.info.short}; });
+  const ways = SIDE.map((side, k) => {
+    const d = turn([0, 1], 45 * k), chest = t => yaw(t) + val('tor', t)[1];
+    const legs = t => clamp(under(yaw(t)) + side * aside(yaw(t)), chest(t) - WAIST, chest(t) + WAIST);
+    const R = steps('R', d, legs), L = steps('L', d, legs), knee = a => { const v = turn([0, 1], a); return [v[0], 0, v[1]]; };
+    return T.map(t => {
+      const a = R(t), b = L(t), c = pelvis(t, legs(t));
+      if (name === 'physical_4' && d[1] > -.5) for (const ch of ['lR', 'lL', 'lfR', 'lfL']) c[ch] = LEAP.val(ch, t);
+      const s = solve({...c, fR: [a.p[0], a.u, a.p[1]], fL: [b.p[0], b.u, b.p[1]], kR: knee(a.face + 4), kL: knee(b.face - 4)}, 0);
+      return {tick: t, pose: tidy(s.pose), short: s.info.short, stand: [a.stand, b.stand]};
+    });
+  });
+  const air = T.map(t => {
+    const c = pelvis(t, under(yaw(t))), leap = name === 'physical_4' && t < 5;
+    return {tick: t, pose: tidy(solve({...c, lfR: 1, lfL: 1, lR: leap ? LEAP.val('lR', t) : plan.lR, lL: leap ? LEAP.val('lL', t) : plan.lL}, 0).pose)};
+  });
+  return {upper, ways, air};
+
+  // one foot: t -> {p: the sole [r, f] from the body, u: its height, face: where the knee points from the legs' yaw, stand}
+  function steps(side, d, legs) {
+    const w = side === 'R' ? 1 : -1, step = .05;
+    const at = (t, r) => { const h = hip(t), a = turn([h[0], h[2]], yaw(t)), b = turn([r, 0], legs(t)); return [a[0] + b[0], a[1] + b[1]]; };     // beside the hip
+    const reach = t => Math.sqrt(Math.max(0, LEG * LEG - (HIP_Y + hip(t)[1] - SOLE) ** 2));
+    const S = plan[side].map(([a, b, k]) => {
+      let g;                                       // where it stands, from the body's place on tick 0
+      const put = (t, z) => { const o = at(t, w * WIDE); g = [o[0] + z * d[0], o[1] + z * d[1]]; }, rel = t => [g[0] - way(t) * d[0], g[1] - way(t) * d[1]];
+      if (k !== undefined) put(a, way(a) + k);
+      else for (let m = (a + b) / 2; put(m, way(m)), m > a && gap(rel(a), at(a, w * .125)) > reach(a) + .02;) m -= step;
+      let end = a;
+      while (end < b && gap(rel(end), at(end, w * .125)) < reach(end) + HEEL) end += step;
+      return {a, b: end, rel, face: legs(a + Math.min(1.5, (b - a) / 2))};
+    });
+    const loc = (s, t) => turn(s.rel(t), -legs(t)), off = (s, t) => clamp(s.face - legs(t), -TWIST, TWIST);
+    const pull = (c, T) => { const v = c.map(x => x / step * T), m = Math.hypot(...v); return m > .5 ? v.map(x => x * .5 / m) : v; };
+    return t => {
+      let i = S.length - 1;
+      while (i > 0 && S[i].a > t) i--;
+      const s = S[i], n = S[i + 1];
+      if (t <= s.b || !n) return {p: s.rel(t), u: 0, face: off(s, t), stand: t >= s.a && t <= s.b};
+      const T = n.a - s.b, x = (t - s.b) / T, p0 = loc(s, s.b), p1 = loc(n, n.a), diff = (a, b) => a.map((c, j) => c - b[j]);
+      const v0 = pull(diff(p0, loc(s, s.b - step)), T), v1 = pull(diff(loc(n, n.a + step), p1), T);
+      const h = [2 * x ** 3 - 3 * x ** 2 + 1, x ** 3 - 2 * x ** 2 + x, -2 * x ** 3 + 3 * x ** 2, x ** 3 - x ** 2];
+      let p = p0.map((c, j) => h[0] * c + h[1] * v0[j] + h[2] * p1[j] + h[3] * v1[j]), u = Math.min(.33, .055 * T) * spline(LIFT, x)[0];
+      const k = Math.sin(Math.PI * x) ** 2;
+      if (sweep && sweep[0] === side && s.b < 0 && n.a > 0) { p = mix(p, [sweep[1], sweep[3]], k); u += (sweep[2] - u) * k; }
+      if (round && round[0] === side && Math.abs(s.b - round[1]) < .7) { p = [p[0] + Math.max(0, round[2] - w * p[0]) * w * k, p[1]]; u += Math.max(0, round[3] - u) * k; }
+      return {p: turn(p, legs(t)), u: Math.max(0, u), face: off(s, s.b) + (off(n, n.a) - off(s, s.b)) * x * x * (3 - 2 * x), stand: false};
+    };
+  }
 }
 
 // ============================================================ the guard ===========================================================
@@ -211,7 +392,7 @@ function guard() {
   tr.at(9, {hip: [0, -.135, -.048], ...hold([.32, 1.15, .39], [-.67, .72, .20], [.3, .2, 1]), hL: [.01, 1.44, .43]}, 'l');
   tr.hold(9, 'wL', 'aL', 'fR', 'fL', 'rot', 'tor', 'head', 'pR');
   tr.at(11, {wL: .3, rot: [0, 16, 0], tor: [-4, 2, 0], head: [2, -16, 0], ...hold([.46, 1.02, .26], [.62, .16, .76], [1, -.4, 0]), pR: [.8, -.4, -.4]}, 'io');
-  tr.at(13, {wL: 0, ...hold([.52, .90, .06], [.88, -.32, -.20], [1, -.4, 0])}, 'l');
+  tr.at(13, {wL: 0, ...hold([.49, .93, .21], [.58, .08, .81], [.7, -.8, 0])}, 'l');
   return {L, tr: back(tr, L)};
 }
 // a block of the 2nd / 1st stage: the blow pushes the guard in, the body gives and stands again
@@ -221,7 +402,7 @@ function guardHit() {
     ...hold([.31, 1.17, .22], [-.58, .80, -.16], [.3, .2, 1]), pR: [1, -.7, -.1], wL: 1, hL: [.02, 1.46, .22], pL: [-1, -.6, 0]});
   tr.at(2, {hip: [0, -.17, -.17], rot: [7, 17, 0], tor: [11, 3, 0], ...hold([.31, 1.14, .18], [-.55, .80, -.24], [.3, .2, 1]), hL: [.01, 1.42, .16]}, 'o');
   tr.at(6, {hip: [0, -.11, -.05], rot: [0, 18, 0], tor: [-3, 2, 0], head: [2, -18, 0], wL: .2, ...hold([.44, 1.04, .30], [.30, .50, .81], [1, -.4, 0]), pR: [.8, -.5, -.3]}, 'io');
-  tr.at(8, {wL: 0, ...hold([.53, .92, .06], [.88, -.26, -.20], [1, -.4, 0])}, 'l');
+  tr.at(8, {wL: 0, ...hold([.48, .96, .24], [.46, .26, .85], [.7, -.8, 0])}, 'l');
   return {L, tr: back(tr, L)};
 }
 
@@ -229,8 +410,8 @@ function guardHit() {
 function flinch() {
   const L = 9, tr = new Tracks(L, {
     ...READY, fL: [-.14, 0, .14], fR: [.17, 0, -.26], hip: [0, -.09, -.06], rot: [6, 34, 0], tor: [13, 12, 4], head: [-14, -30, -6],
-    aL: [-24, 0, 52, 30], ...hold([.50, .98, -.22], [.66, -.10, -.74], [1, -.2, .5]), pR: [.75, -.3, -.6]});
-  tr.at(2, {hip: [0, -.12, -.08], rot: [7, 36, 0], tor: [16, 14, 5], head: [-10, -34, -6], aL: [-30, 0, 58, 26], ...hold([.50, .96, -.28], [.64, -.16, -.75], [1, -.2, .5])}, 'o');
+    aL: [-24, 0, 52, 30], ...hold([.52, .98, -.12], [.80, -.22, .56], [.4, -1, .1]), pR: [.75, -.3, -.6]});
+  tr.at(2, {hip: [0, -.12, -.08], rot: [7, 36, 0], tor: [16, 14, 5], head: [-10, -34, -6], aL: [-30, 0, 58, 26], ...hold([.53, .95, -.18], [.86, -.30, .41], [.4, -1, .1])}, 'o');
   return {L, tr: back(tr, L)};
 }
 
@@ -246,26 +427,26 @@ function twist() {
   tr.at(6, {hip: [-.02, -.09, 0], rot: [0, 10, 0], tor: [-5, -8, 0], head: [2, 0, 0], ...hold([.50, .94, .20], [.86, -.24, .44], [1, 0, 0])}, 'io');
   return {L, tr: back(tr, L)};
 }
-// a direction held (the heading is the way it goes): a low step, the back leg straight, the sword trailing
+// a direction held (the heading is the way it goes): a low step, the back leg straight, the sword held out at the side
 function lunge() {
   const L = 10, tr = new Tracks(L, {
     ...READY, fL: [-.11, .15, .26], fR: [.12, .01, -.46], kL: [-.15, 0, 1], kR: [.2, 0, 1], hip: [0, -.13, .05], rot: [-20, 4, 0], tor: [-10, 6, 0], head: [22, -8, 0],
-    aL: [40, 0, 24, 70], ...hold([.50, .82, -.06], [.44, -.10, -.89], [1, 0, .4]), pR: [.8, .3, -.6]});
-  tr.at(1, {hip: [0, -.21, .08], fL: [-.11, .05, .48], fR: [.13, .02, -.56], rot: [-30, 4, 0], tor: [-14, 8, 0], head: [34, -10, 0], aL: [-36, 0, 30, 26], ...hold([.52, .72, .02], [.42, .02, -.91], [1, 0, .4])}, 'l');
-  tr.at(3, {hip: [0, -.25, .08], fL: [-.11, 0, .47], fR: [.13, .01, -.58], rot: [-32, 4, 0], tor: [-14, 8, 0], head: [36, -10, 0], aL: [-46, 0, 30, 18], ...hold([.52, .69, .00], [.40, .06, -.91], [1, 0, .4])}, 'o');
-  tr.at(5, {hip: [0, -.22, .05], fL: [-.12, 0, .36], fR: [.14, .02, -.50], rot: [-22, 8, 0], tor: [-12, 8, 0], head: [26, -14, 0], aL: [-20, 0, 28, 30], ...hold([.51, .76, -.04], [.44, -.10, -.89], [1, 0, .4])}, 'io');
-  tr.at(7, {hip: [0, -.13, .02], fL: [-.13, 0, .24], fR: [.15, .07, -.30], rot: [-8, 16, 0], tor: [-8, 6, 0], head: [10, -22, 0], ...hold([.49, .88, -.18], [.46, -.26, -.85], [1, -.1, .5])}, 'io');
+    aL: [40, 0, 24, 70], ...hold([.54, .86, .04], [.80, .02, .60], [.2, -1, .1]), pR: [.8, .3, -.6]});
+  tr.at(1, {hip: [0, -.21, .08], fL: [-.11, .05, .48], fR: [.13, .02, -.56], rot: [-30, 4, 0], tor: [-14, 8, 0], head: [34, -10, 0], aL: [-36, 0, 30, 26], ...hold([.60, .78, .06], [.93, -.02, .36], [.2, -1, .1])}, 'l');
+  tr.at(3, {hip: [0, -.25, .08], fL: [-.11, 0, .47], fR: [.13, .01, -.58], rot: [-32, 4, 0], tor: [-14, 8, 0], head: [36, -10, 0], aL: [-46, 0, 30, 18], ...hold([.61, .75, .05], [.95, .02, .30], [.2, -1, .1])}, 'o');
+  tr.at(5, {hip: [0, -.22, .05], fL: [-.12, 0, .36], fR: [.14, .02, -.50], rot: [-22, 8, 0], tor: [-12, 8, 0], head: [26, -14, 0], aL: [-20, 0, 28, 30], ...hold([.57, .82, .08], [.86, .04, .50], [.2, -1, .1])}, 'io');
+  tr.at(7, {hip: [0, -.13, .02], fL: [-.13, 0, .24], fR: [.15, .07, -.30], rot: [-8, 16, 0], tor: [-8, 6, 0], head: [10, -22, 0], ...hold([.50, .90, .16], [.62, .12, .77], [.4, -1, .1])}, 'io');
   return {L, tr: back(tr, L)};
 }
 // the dodge that avoided a blow (facing the attacker): one hop straight back, the landing low with the sword held out
 function backstep() {
   const L = 11, tr = new Tracks(L, {
     ...READY, fL: [-.15, .06, .34], fR: [.17, .03, .16], hip: [0, -.13, 0], rot: [8, 6, 0], tor: [6, 6, 0], head: [-8, -12, 0],
-    aL: [50, 0, 30, 50], ...hold([.46, 1.00, .12], [.76, -.16, .40], [1, -.2, 0]), pR: [.8, -.3, -.4]});
-  tr.at(1, {hip: [0, .06, -.04], fL: [-.15, .20, .30], fR: [.18, .26, .16], rot: [9, 8, 0], tor: [4, 8, 0], head: [-8, -16, 0], aL: [30, 0, 70, 30], ...hold([.58, 1.22, .04], [.92, .18, .06], [0, 0, 1])}, 'l');
-  tr.at(2, {hip: [0, .09, -.04], fL: [-.16, .22, .24], fR: [.18, .22, .02], aL: [20, 0, 84, 20], ...hold([.60, 1.30, 0], [.92, .32, -.10], [0, 0, 1])}, 'l');
-  tr.at(4, {hip: [0, -.20, -.02], fL: [-.17, 0, .26], fR: [.21, 0, -.28], kR: [.6, 0, 1], rot: [-4, 24, 0], tor: [-14, 10, 0], head: [12, -34, 0], aL: [44, 0, 56, 36], ...hold([.60, .96, -.10], [.86, .12, -.44], [0, 0, 1])}, 'l');
-  tr.at(6, {hip: [0, -.22, -.02], tor: [-15, 10, 0], ...hold([.60, .93, -.12], [.84, .04, -.50], [0, 0, 1])}, 'o');
+    aL: [50, 0, 30, 50], ...hold([.46, 1.00, .12], [.76, -.16, .40], [.4, -1, .1]), pR: [.8, -.3, -.4]});
+  tr.at(1, {hip: [0, .06, -.04], fL: [-.15, .20, .30], fR: [.18, .26, .16], rot: [9, 8, 0], tor: [4, 8, 0], head: [-8, -16, 0], aL: [30, 0, 70, 30], ...hold([.58, 1.22, .04], [.92, .18, .06], [0, -1, .5])}, 'l');
+  tr.at(2, {hip: [0, .09, -.04], fL: [-.16, .22, .24], fR: [.18, .22, .02], aL: [20, 0, 84, 20], ...hold([.60, 1.30, .02], [.94, .30, .14], [.1, -.6, .8])}, 'l');
+  tr.at(4, {hip: [0, -.20, -.02], fL: [-.17, 0, .26], fR: [.21, 0, -.28], kR: [.6, 0, 1], rot: [-4, 24, 0], tor: [-14, 10, 0], head: [12, -34, 0], aL: [44, 0, 56, 36], ...hold([.60, .96, .02], [.92, .10, .36], [.3, -1, .1])}, 'l');
+  tr.at(6, {hip: [0, -.22, -.02], tor: [-15, 10, 0], ...hold([.60, .93, .02], [.90, .04, .42], [.3, -1, .1])}, 'o');
   return {L, tr: back(tr, L)};
 }
 
@@ -299,11 +480,16 @@ export const TRAILS = {
 const F = fr => fr.map(({tick, pose}) => ({tick, pose}));
 const UPPER = {shift: [0, LEGS_HIP - .75, 0]};
 export function build() {
+  ready = null;
+  ready = {Qw: solve(idle(READY, {drawn: true}).tr.sample(0), 0, null).hist.Qw};
   const report = [];
+  const tracks = {};
   const clip = (name, make, meta) => {
     const {L, tr} = make(), frames = bake(tr, L);
+    tracks[name] = tr;
     frames.forEach(f => { for (const [k, v] of Object.entries(f.short)) if (v > .06) report.push(`${name} t${f.tick}: ${k} ${v.toFixed(3)} b short`); });
-    return [name, {length: L, ...meta, frames: F(frames), upper: frames.map(({tick, pose}) => ({tick, pose: {...pose, ...UPPER}}))}];
+    return [name, {length: L, ...meta, frames: F(frames), upper: frames.map(({tick, pose}) => ({tick, pose: {...pose, ...UPPER}})),
+      ...(STEPS[name] ? {next: STEPS[name].next, moving: to => onTheMove(tracks, name, to)} : {})}];
   };
   const loop = (def, opt = {}) => ({length: def.length, loop: opt.loop !== false, frames: F(bake(def.tr, def.length, {loop: opt.loop !== false}))});
   const clips = Object.fromEntries([
@@ -318,7 +504,10 @@ export function build() {
   const locomotion = {
     idle: loop(idle(READY, {drawn: true})), idle_s: loop(idle(EASY, {drawn: false})),
     walk: loop(run({drawn: true})), walk_s: loop(run({drawn: false})), legs: loop(run({drawn: false, flat: true})),
+    ...Object.fromEntries(['', '_s'].flatMap(s => [['l', -1], ['r', 1]].map(([n, lean]) => [`walk_${n}${s}`, loop(run({drawn: !s, lean}))]))),
     air: loop(air({drawn: true}), {loop: false}), air_s: loop(air({drawn: false}), {loop: false}),
   };
-  return {sheath: BACK, clips, locomotion, report};
+  // turning round: turns[from + to + (_s)] = the poses of ticks 0..4
+  const turns = Object.fromEntries(['', '_s'].flatMap(s => Object.keys(ROUND).flatMap(from => ['L', 'R'].map(to => [`${from}_${to.toLowerCase()}${s}`, round180(from, to, !s, run({drawn: !s}))]))));
+  return {sheath: BACK, clips, locomotion, turns, report};
 }

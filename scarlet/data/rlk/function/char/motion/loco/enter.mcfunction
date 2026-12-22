@@ -6,7 +6,7 @@ execute if score @s pmWant matches 3 run scoreboard players add @s pmAirT 1
 execute if score @s pmWant matches 3 if score @s pmAirT matches 13.. run scoreboard players set @s pmAirT 12
 execute if score @s pmWant matches 0 run scoreboard players set @s pmIdle 0
 execute if score @s pmWant matches 0 if score @s pmBlend matches ..5 run scoreboard players set @s pmBlend 5
-execute if score @s pmWant matches 1 if score @s pmBlend matches ..3 run scoreboard players set @s pmBlend 3
+execute if score @s pmWant matches 1 if score @s pmTurn matches 0 if score @s pmBlend matches ..3 run scoreboard players set @s pmBlend 3
 execute if score @s pmWant matches 3 if score @s pmBlend matches ..2 run scoreboard players set @s pmBlend 2
 scoreboard players operation @s pmLoc = @s pmWant
 scoreboard players set @s pmShown 3

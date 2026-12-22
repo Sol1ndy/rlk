@@ -187,9 +187,9 @@ class Client:
             if o.kind not in DISPLAY: return
             m = display_data(o.kind, b, p); o.data.update(m); o.start |= 8 in m; o.new |= any(k in m for k in (11, 12, 13, 14))
         elif i in (MOVE, MOVE_ROT, ROT):
-            path, pos = [], list(o.server)
+            path, pos = [], list(o.server); prop, p = varint(b, p)      # all three begin with the properties
             if i != ROT:
-                prop, p = varint(b, p); steps = prop >> 1
+                steps = prop >> 1
                 for _ in range(max(1, steps)):
                     n = o.steps.every
                     if steps: n, p = varint(b, p)

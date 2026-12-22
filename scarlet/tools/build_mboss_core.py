@@ -457,6 +457,8 @@ w('fight_vars', '''
 # Per-fight constants from rlk:mboss cur (read by hurt, the shells and the libraries).
 scoreboard players set #mbKilled mb 0
 scoreboard players set #mbPause mb 0
+# the 3 s of rest after a rejoin (mboss/world) belong to the fight they began in, not to the next one (rlk:reset right after a rejoin)
+scoreboard players set #mbRj mb 0
 scoreboard players set #mbNoLeash mb 0
 # hr FN-f: no fight starts with the module's bars-off flag (mboss/bars_off / bars_on; world skips mboss/bars while it is 1)
 scoreboard players set #mbBarOff mb 0

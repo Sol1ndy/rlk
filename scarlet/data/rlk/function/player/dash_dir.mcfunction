@@ -27,3 +27,4 @@ scoreboard players operation @s dashDZ *= #st10 tmp
 scoreboard players operation @s dashUX = #ux tmp
 scoreboard players operation @s dashUZ = #uz tmp
 function rlk:player/dodge/len
+execute if score #dgMv cb matches 3 unless entity @s[tag=rlk_body] if score #inAct view matches 1 run function rlk:view/dash_push

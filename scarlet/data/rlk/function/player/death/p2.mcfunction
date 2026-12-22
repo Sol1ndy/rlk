@@ -1,5 +1,5 @@
 # 2단계: 사망 공간 (@s = 플레이어, at @s; 매 틱). 런 · 테스트는 '돌아가기'까지 그대로 둔다
-# 자리를 벗어남(밖에서 옮김: rlk:reset · 흐름 레인의 이동 …): '돌아가기'의 결과로 마무리
+# 자리를 벗어남(밖에서 옮김: 시험 명령 · /tp …): '돌아가기'의 결과로 마무리
 execute in minecraft:overworld positioned 120.5 195 3.5 unless entity @s[distance=..2.5] run return run function rlk:player/death/finish
 # 움직이지 못하게 받침에 붙들어 둔다
 function rlk:player/death/seat

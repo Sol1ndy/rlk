@@ -1,4 +1,5 @@
-# 이동 키가 없는 틱 (@s = 플레이어; view/move)
+# 이동 키가 없는 틱 (@s = 플레이어; view/move). #vIdl 1 = 다음에 누르는 키는 서 있다가 걷기 시작하는 것
+scoreboard players set #vIdl view 1
 # 제자리에서 뛴 틱: 첫 걸음(위로)을 이 틱에 보이게
 execute if score #vJmp view matches 1 run return run function rlk:view/lead_up
 # 걷다가 막 뗀 틱, 땅 위: 선다

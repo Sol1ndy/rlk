@@ -106,7 +106,8 @@ Speeds: walk 0.2159 b/t, the fight's sprint x 1.3 = 0.281, x 2 = 0.432, x 3 = 0.
    `rlk:view_sprint` modifier of + 10 % = + 5 % FOV, the same in and out of combat (README said "+30%": corrected).
 8. **Turning**: the travel direction follows the input at once, the body yaw at 45 deg a tick (`#viewTurn`): a 90-degree change is
    0.56 / 0.86 / 1.30 b travelled side-on (fight / x 2 / x 3). The sprint only goes forward and forward-diagonal, so sharp changes
-   come from the camera.
+   come from the camera. (12-22e: `#viewTurn` is gone; the avatar looks the new way at once, the rig turns after it and the speed follows in
+   four ticks: `tools/dev/plan/split/avatar.md` 1.2.)
 
 ### Left (what each would take)
 | what | would take |

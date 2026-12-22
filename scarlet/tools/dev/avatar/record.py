@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE))
 from replay import varint
 
 DEV = os.environ['RLK_DEV']; PROF = DEV + '/mcprof'; SRV = str(HERE.parent / 'prof/srv.sh'); AV = '@e[tag=rlk_av,limit=1]'
-SCORES = ['pmClip', 'pmTick', 'pmShown', 'pmLoc', 'pmRunT', 'pmBlend', 'pmSheath', 'pmHs', 'pmArcT', 'pmHurtT', 'atkStep', 'atkCD', 'atkBuf', 'comboStep', 'dashCool', 'dashMoveT', 'stepT', 'curHealth']
+SCORES = ['pmClip', 'pmTick', 'pmShown', 'pmLoc', 'pmDir', 'pmLegY', 'pmRunT', 'pmBlend', 'pmSheath', 'pmHs', 'pmArcT', 'pmHurtT', 'atkStep', 'atkCD', 'atkBuf', 'comboStep', 'dashCool', 'dashMoveT', 'stepT', 'curHealth']
 DEFAULT = """mob 3.6
 mark stand
 wait .5
@@ -75,6 +75,13 @@ def console(*lines):
     with open(PROF + '/in.fifo', 'w') as f: f.write(''.join(c + '\n' for c in lines))
 
 
+def shield(c):
+    """the click shield of the avatar (not another interaction entity that came into view)"""
+    console('data get entity @e[tag=rlk_avsh,limit=1] UUID'); time.sleep(.12)
+    u = re.findall(r'entity data: \[I; ([-\d, ]+)\]', open(PROF + '/run.log', errors='replace').read())
+    c.shield = c.boxes.get(struct.pack('>4i', *map(int, u[-1].split(',')))) if u else None
+
+
 def until(cond, seconds):
     for n in range(int(seconds * 2)):
         console(f'execute if {cond} run say REC_{n}'); time.sleep(.5)
@@ -91,7 +98,7 @@ def out_varint(n):
 class Client(threading.Thread):
     """protocol 777, offline mode, no compression; answers what a client must answer and sends its keys and its look every tick"""
     def __init__(s, port):
-        super().__init__(daemon=True); s.port, s.raw, s.queue, s.keys, s.yaw, s.shield, s.pos, s.next, s.state, s.lock = port, [], [], 0, 0., None, [0., 0., 0.], None, 'login', threading.Lock()
+        super().__init__(daemon=True); s.port, s.raw, s.queue, s.keys, s.yaw, s.boxes, s.shield, s.pos, s.next, s.state, s.lock = port, [], [], 0, 0., {}, None, [0., 0., 0.], None, 'login', threading.Lock()
 
     def send(s, i, d=b''):
         b = out_varint(i) + d
@@ -139,7 +146,7 @@ class Client(threading.Thread):
         elif i == 50: s.send(44); s.next = time.time()
         elif i == 1:
             e, p = varint(d, 0)
-            if varint(d, p + 16)[0] == 70: s.shield = e                     # an interaction: the pack's click shield
+            if varint(d, p + 16)[0] == 70: s.boxes[d[p:p + 16]] = e         # an interaction entity by its UUID
         elif i == 73:
             t, p = varint(d, 0); v = struct.unpack('>ddddddffi', d[p:p + 60]); s.pos = [w + (c if v[8] >> k & 1 else 0) for k, (w, c) in enumerate(zip(v[:3], s.pos))]
             s.send(0, out_varint(t) + struct.pack('>dddff', *s.pos, v[6] + (s.yaw if v[8] & 8 else 0), 0))
@@ -153,7 +160,7 @@ def main():
         print(subprocess.run(['bash', SRV, 'start', str(copy)], capture_output=True, text=True).stdout.strip(), flush=True)
     try:
         c = Client(port); c.start(); until('score #fieldBuilt field matches 1', 240); until(f'entity {AV}', 20)
-        console('function rlk:flow/test/reset'); time.sleep(4); console('kill @e[tag=rlk_fl_dm]', 'function rigdbg:on'); marks = []; time.sleep(.5)
+        console('function rlk:reset'); time.sleep(4); console('kill @e[tag=rlk_fl_dm]', 'function rigdbg:on'); marks = []; time.sleep(.5)
         for line in script.splitlines():
             k, _, v = line.partition('#')[0].strip().partition(' '); a = v.split()
             if k == 'mark': marks.append((time.time(), v))
@@ -163,6 +170,7 @@ def main():
             elif k == 'look': c.yaw = float(v)
             elif k == 'parry': c.swap()
             elif k == 'click':
+                shield(c)
                 for _ in range(int(a[0])): c.click(); time.sleep(float(a[1]))
             elif k == 'mob':
                 console('kill @e[tag=recmob]', f'execute at {AV} rotated {c.yaw} 0 run summon husk ^ ^ ^{v} {{Tags:["recmob"],Silent:1b,attributes:[{{id:"minecraft:max_health",base:1024}},{{id:"minecraft:movement_speed",base:0.0}}],Health:1024f}}')

@@ -9,6 +9,7 @@ execute unless entity 524c4b50-4d52-4947-8000-000000000001 run function rlk:char
 scoreboard players set #pmHold tmp 0
 function rlk:char/motion/observe
 function rlk:char/motion/sheath/tick
+function rlk:char/motion/turn/tick
 scoreboard players operation #pmC tmp = @s pmClip
 execute if score #pmC tmp matches 1.. run function rlk:char/motion/clip/tick
 execute if score #pmC tmp matches 0 run function rlk:char/motion/loco/tick

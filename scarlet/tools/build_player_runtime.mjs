@@ -1,4 +1,4 @@
-// The avatar rig's runtime (12-22d): char/motion/** except ride/* (build_player_rig.mjs), beat/* and death/* (build_player_beat.mjs).
+// The avatar rig's runtime (12-22e): char/motion/** except ride/* (build_player_rig.mjs), beat/* and death/* (build_player_beat.mjs).
 // Invoked by build_player_rig.mjs. What each function does and why: tools/dev/plan/split/avatar.md.
 //
 // The avatar is a mannequin that shows nothing (a transparent skin, empty hands: view/spawn2) and is the gameplay body; on it rides
@@ -11,17 +11,21 @@
 //
 // State, scores of the player (all generated here):
 //   pmVisible 1 = the rig stands         pmClip  the clip that plays (CLIPS ids; 0 = the gait)    pmTick / pmLen its clock and last tick
-//   pmOut   from this tick a held movement key ends the clip     pmLayer 1 = the legs run / fly on their own while the clip plays
-//   pmShown what the last pose was: 0 a whole clip, 1 clip over running legs, 2 clip over the legs in the air, 3 the gait
-//   pmBlend the duration of the next pose (ticks)       pmHs  ticks the clip is held (hit stop)
+//   pmOut   from this tick a held movement key ends the clip     pmLayer 1 = the legs step / fly on their own while the clip plays
+//   pmDir   0..7 a cut on the move: the way the avatar goes, k x 45 degrees to the right of its look
+//   pmShown what the last pose was: 0 a whole clip, 1 clip over legs that step, 2 clip over the legs in the air, 3 the gait
+//   pmBlend the duration of the next pose (ticks)       pmBlL the same for the legs alone       pmHs  ticks the clip is held (hit stop)
 //   pmWant  the gait asked for: 0 stand, 1 run, 3 air    pmLoc the gait shown    pmRunT 0..11 the run's phase    pmIdle 0..39    pmAirT
 //   pmAirN  ticks off the ground     pmStall  ticks a movement key is held against a wall     pmLegY the legs' turn under the body
+//   pmYV 1 = the rig turns by itself (it walks; the avatar already looks the new way: view/turn), 0 = it looks where the avatar looks
+//   pmYaw / pmYawT / pmYawS  its yaw, the yaw it turns to and its last step, degrees x 100     pmYOk 1 = the displays have that yaw
+//   pmTurn  1..6 it turns round (TURNS)      pmTurnT the tick of it      pmLean -1 / 1 = the run leans to its left / right
 //   pmSheath 0 the sword is in the hand, 1 on the back    pmWAt which of the two the display shows    pmShT ticks until it is put away
 //   pmHurtT the red flash     pmArcK / pmArcT the slash trail
 import fs from 'node:fs';
 import path from 'node:path';
-import {build, TRAILS, BACK} from './player_motion/lumine/moves.mjs';
-import {lowest, bladeInBody} from './player_motion/cine/lib.mjs';
+import {build, TRAILS, BACK, TURN} from './player_motion/lumine/moves.mjs';
+import {frames, rot, lowest, bladeInBody} from './player_motion/cine/lib.mjs';
 import {basisQ, cross, dot, sub, times, unit} from './mboss_rig_math.mjs';
 
 export const M = 'rlk:char/motion';
@@ -29,8 +33,8 @@ export const AV = '@e[type=minecraft:mannequin,tag=rlk_av,limit=1]';
 const RIG = '@e[type=minecraft:item_display,tag=rlk_pm]';
 const LEGS = ['right_leg', 'right_shin', 'left_leg', 'left_shin'];
 // The clips. kind of weapon: draw = in the hand (drawn at once), keep = where it is, sheathe = the put-away (on the back from `attach`).
-// out = the tick from which a held movement key ends the clip; split = the legs run or fly on their own under it; blend = ticks from
-// the pose before into the clip.
+// out = the tick from which a held movement key ends the clip; split = the legs run or fly on their own under it (a cut has steps of
+// its own: ATTACKS); blend = ticks from the pose before into the clip.
 export const CLIPS = [
   {id: 1, name: 'physical_1', out: 8, split: true, weapon: 'draw', blend: 2}, {id: 2, name: 'physical_2', out: 8, split: true, weapon: 'draw', blend: 2},
   {id: 3, name: 'physical_3', out: 9, split: true, weapon: 'draw', blend: 2}, {id: 4, name: 'physical_4', out: 15, split: true, weapon: 'draw', blend: 2},
@@ -43,10 +47,14 @@ export const ATTACKS = ['physical_1', 'physical_2', 'physical_3', 'physical_4'];
 // the crescent card of the trails: a resource-pack model already in 12-13c (one quad, both faces: a half ring of radius .5 b at scale 1
 // round the model's centre, its apex to the model's -Z, its bright end to -X); drawn at full brightness
 const TRAIL_MODEL = 'rlk:mboss/bf_kit/cres_cyan';
+// turning round (115 degrees and more): from a run the other way, from standing, or already going that way (after a cut); to the left, to the right
+const TURNS = ['run_l', 'run_r', 'stand_l', 'stand_r', 'go_l', 'go_r'];
+// the other turns, degrees a tick: a share of what is left, at least / at most, and how much faster than on the tick before
+const EASE = {share: 45, min: 5, max: 40, gain: 18}, LEAN = [25, 8];     // the run leans into a turn from 25 degrees to go until 8
 const DRAWN = 100, NEAR = 40;     // ticks the sword stays in the hand after the last action; blocks within which an enemy keeps it there
 
 export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, handSpark, backSpark, RIDE_Y, RIDER, beat}) {
-  const src = build(), clips = {...src.clips, pparry: beat.pparry, pdodge: beat.pdodge}, W = 'weapon', warn = [];
+  const src = build(), clips = {...src.clips, pparry: beat.pparry, pdodge: beat.pdodge}, moving = {}, W = 'weapon', warn = [];
   const UPPER = parts.filter(n => !LEGS.includes(n)), ONE = `scoreboard players set @s`;
   const has = `if entity ${uid('body')}`, none = `unless entity ${uid('body')}`;
   const gen = '# Generated by tools/build_player_runtime.mjs (@s = the player).';
@@ -60,6 +68,18 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     if (!clip) throw new Error(`avatar runtime: no clip ${c.name}`);
     if (clip.frames.length !== clip.length + 1) throw new Error(`avatar clip ${c.name}: ${clip.frames.length} frames for length ${clip.length}`);
     if (c.split && clip.upper?.length !== clip.length + 1) throw new Error(`avatar clip ${c.name}: no upper frames`);
+    if (ATTACKS.includes(c.name)) {                                  // the cut on the move: the poses until `out`
+      const mv = moving[c.name] = clip.moving(c.out), at = (f, k) => `avatar clip ${c.name} on the move, t${f.tick}${k === undefined ? '' : ' way ' + k}`;
+      for (const f of mv.upper) {
+        if (lowest(f.pose).sword < -.03) throw new Error(`${at(f)}: the sword is under the floor`);
+        if (bladeInBody(f.pose) > .05) throw new Error(`${at(f)}: the blade is inside the body`);
+      }
+      mv.ways.forEach((fr, k) => fr.forEach(f => {
+        const lo = lowest(f.pose), short = Math.max(f.short.footR || 0, f.short.footL || 0);
+        if (lo.body < -.03) throw new Error(`${at(f, k)}: ${lo.part} is ${(-lo.body).toFixed(3)} b under the floor`);
+        if (short > .03) throw new Error(`${at(f, k)}: a leg is ${short.toFixed(3)} b short of its foot`);
+      }));
+    }
     if (['pparry', 'pdodge'].includes(c.name)) continue;             // checked by build_player_beat.mjs
     clip.frames.forEach(({tick, pose}) => {
       const lo = lowest(pose), inBody = bladeInBody(pose), at = `avatar clip ${c.name} t${tick}`;
@@ -83,35 +103,72 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     else lines.push(`execute unless score @s pmSheath matches 1 run ${poseLine(W, h[W])}`, `execute if score @s pmSheath matches 1 run ${poseLine(W, b[W])}`);
     return lines.join('\n');
   };
+  const legs = pose => { const v = hand(pose); return LEGS.map(n => poseLine(n, v[n])).join('\n'); };
   for (const c of CLIPS) {
     const clip = clips[c.name], ticks = clip.frames.map(f => f.tick);
     clip.frames.forEach(({tick, pose}) => fn(`c/${c.name}/f/${tick}`, frame(c, pose, tick, parts)));
     fn(`c/${c.name}/f`, [gen, ...byTick('pmTick', ticks, t => `${M}/c/${c.name}/f/${t}`)].join('\n'));
     if (!c.split) continue;
-    clip.upper.forEach(({tick, pose}) => fn(`c/${c.name}/u/${tick}`, frame(c, pose, tick, UPPER)));
-    fn(`c/${c.name}/u`, [gen, ...byTick('pmTick', ticks, t => `${M}/c/${c.name}/u/${t}`)].join('\n'));
+    const mv = moving[c.name], sheet = (kind, list, lines) => { list.forEach(f => fn(`c/${c.name}/${kind}/${f.tick}`, lines(f))); fn(`c/${c.name}/${kind}`, [gen, ...byTick('pmTick', list.map(f => f.tick), t => `${M}/c/${c.name}/${kind}/${t}`)].join('\n')); };
+    sheet('u', mv ? mv.upper : clip.upper, f => frame(c, f.pose, f.tick, UPPER));
+    if (!mv) continue;
+    // m: the legs that step, one of the eight ways, and the phase in which the run goes on from there (a run backward counts down);
+    // a: the legs off the ground
+    const [first, when] = clip.next, foot = first === 'R' ? 0 : 6, mod = x => ((x % 12) + 12) % 12;
+    sheet('m', mv.upper, ({tick}) => [...mv.ways.map((fr, k) => legs(fr[tick].pose).split('\n').map(l => `execute if score @s pmDir matches ${k} run ${l}`)).flat(),
+      `${ONE} pmRunT ${mod(foot - when + tick)}`, `execute if score #pmRev tmp matches 1 run ${ONE} pmRunT ${mod(foot + 3 + when - tick)}`].join('\n'));
+    sheet('a', mv.air, f => legs(f.pose));
   }
   // the gait: standing (one pose every 4 ticks), running (12 ticks a cycle), in the air (12 ticks, the last pose held); _s = sword on the back
   const L = src.locomotion, all = (vals, d) => parts.map(n => poseLine(n, vals[n], d)).join('\n');
+  // the elbow's inner angle of the sword arm (180 = straight): at least 120 while it stands, walks, turns or jumps (the user, 12-22)
+  const elbow = p => { const g = frames(p), d = dot(rot(g.right_arm.q, [0, -1, 0]), rot(g.right_forearm.q, [0, -1, 0])); return 180 - Math.acos(Math.max(-1, Math.min(1, d))) * 180 / Math.PI; };
+  for (const n of ['idle', 'walk', 'walk_l', 'walk_r', 'air', ...TURNS]) for (const f of L[n]?.frames || src.turns[n])
+    if (elbow(f.pose) < 120) throw new Error(`avatar ${n} t${f.tick}: the sword arm is bent to ${elbow(f.pose).toFixed(0)} degrees (at least 120)`);
+  // where one motion goes over into the next the sword must not roll round in the hand (both faces look alike, the blend between them does not)
+  const roll = (p, r) => {
+    const A = frames(p).weapon.q, B = frames(r).weapon.q, u = rot(A, [0, 1, 0]), v = rot(B, [0, 1, 0]), c = cross(u, v), s = Math.hypot(...c), t = Math.atan2(s, dot(u, v)), y = rot(B, [1, 0, 0]);
+    let x = rot(A, [1, 0, 0]);
+    if (s > 1e-6) { const k = times(c, 1 / s), kx = cross(k, x), kd = dot(k, x); x = x.map((e, i) => e * Math.cos(t) + kx[i] * Math.sin(t) + k[i] * kd * (1 - Math.cos(t))); }
+    return Math.abs(Math.atan2(dot(cross(x, y), v), dot(x, y)) * 180 / Math.PI);
+  };
+  const seam = (what, p, r) => { if (roll(p, r) > 120) throw new Error(`avatar ${what}: the sword rolls ${roll(p, r).toFixed(0)} degrees in the hand between two motions`); };
+  const stand = L.idle.frames[0].pose, run0 = L.walk.frames[0].pose;
+  for (const c of CLIPS) if (c.weapon === 'draw') seam(`${c.name} into the ready stance`, clips[c.name].frames.at(-1).pose, stand);
+  for (const n of ['walk_l', 'walk_r', 'air']) { seam(`run into ${n}`, run0, L[n].frames[0].pose); seam(`${n} into run`, L[n].frames.at(-1).pose, run0); }
+  for (const n of TURNS) { seam(`run into turn ${n}`, run0, src.turns[n][0].pose); seam(`turn ${n} into run`, src.turns[n].at(-1).pose, run0); }
+  seam('ready stance into the run', stand, run0);
   for (const s of ['', '_s']) {
     const show = s ? onBack : hand, still = L['idle' + s].frames.filter(f => f.tick % 4 === 0 && f.tick < 40);
     still.forEach(f => fn(`l/idle${s}/${f.tick}`, all(show(f.pose), 4)));
     fn(`l/idle${s}`, [gen, ...still.map(f => `execute if score @s pmIdle matches ${f.tick} run return run function ${M}/l/idle${s}/${f.tick}`)].join('\n'));
-    L['walk' + s].frames.slice(0, 12).forEach(f => fn(`l/run${s}/${f.tick}`, all(show(f.pose), 1)));
-    fn(`l/run${s}`, [gen, ...byTick('pmRunT', [...Array(12).keys()], t => `${M}/l/run${s}/${t}`)].join('\n'));
+    for (const lean of ['', '_l', '_r']) {
+      L['walk' + lean + s].frames.slice(0, 12).forEach(f => fn(`l/run${lean}${s}/${f.tick}`, all(show(f.pose), 1)));
+      fn(`l/run${lean}${s}`, [gen, ...byTick('pmRunT', [...Array(12).keys()], t => `${M}/l/run${lean}${s}/${t}`)].join('\n'));
+    }
+    for (const n of TURNS) {
+      const fr = src.turns[n + s];
+      for (const f of fr) {
+        const lo = lowest(f.pose), at = `avatar turn ${n}${s} t${f.tick}`, short = Math.max(0, ...Object.values(f.short));
+        if (lo.body < -.03) throw new Error(`${at}: ${lo.part} is ${(-lo.body).toFixed(3)} b under the floor`);
+        if (short > .06) throw new Error(`${at}: a limb is ${short.toFixed(3)} b short`);
+        if (!s && (lo.sword < -.03 || bladeInBody(f.pose) > .05)) throw new Error(`${at}: the sword is under the floor or inside the body`);
+        fn(`l/turn/${n}${s}/${f.tick}`, all(show(f.pose), 1));
+      }
+      fn(`l/turn/${n}${s}`, [gen, ...byTick('pmTurnT', fr.map(f => f.tick), t => `${M}/l/turn/${n}${s}/${t}`)].join('\n'));
+    }
     L['air' + s].frames.forEach(f => fn(`l/air${s}/${f.tick}`, all(show(f.pose), 1)));
     fn(`l/air${s}`, [gen, ...byTick('pmAirT', L['air' + s].frames.map(f => f.tick), t => `${M}/l/air${s}/${t}`)].join('\n'));
   }
-  // the legs alone, under a clip: running (flat hips at the height the upper poses stand on) and in the air
-  const legs = pose => { const v = hand(pose); return LEGS.map(n => poseLine(n, v[n])).join('\n'); };
+  // the legs alone, under a guard or a flinch: running (flat hips at the height the upper poses stand on) and in the air
   L.legs.frames.slice(0, 12).forEach(f => fn(`l/legs/${f.tick}`, legs(f.pose)));
   fn('l/legs', [gen, ...byTick('pmRunT', [...Array(12).keys()], t => `${M}/l/legs/${t}`)].join('\n'));
-  L.air.frames.forEach(f => fn(`l/legs_air/${f.tick}`, legs({...f.pose, shift: clips.physical_1.upper[0].pose.shift, root: [0, 0, 0]})));
+  L.air.frames.forEach(f => fn(`l/legs_air/${f.tick}`, legs({...f.pose, shift: clips.guard.upper[0].pose.shift, root: [0, 0, 0]})));
   fn('l/legs_air', [gen, ...byTick('pmAirT', L.air.frames.map(f => f.tick), t => `${M}/l/legs_air/${t}`)].join('\n'));
 
   // ================================================== life of the rig ==================================================
-  const OBJ = ['pmMoveLock', 'pmVisible', 'pmClip', 'pmTick', 'pmLen', 'pmOut', 'pmLayer', 'pmShown', 'pmBlend', 'pmHs', 'pmWant', 'pmLoc', 'pmRunT', 'pmRunC', 'pmIdle', 'pmAirT', 'pmAirN',
-    'pmStall', 'pmLegY', 'pmPX', 'pmPZ', 'pmSheath', 'pmWAt', 'pmShT', 'pmHurtT', 'pmArcK', 'pmArcT'];
+  const OBJ = ['pmMoveLock', 'pmVisible', 'pmClip', 'pmTick', 'pmLen', 'pmOut', 'pmLayer', 'pmShown', 'pmBlend', 'pmBlL', 'pmHs', 'pmWant', 'pmLoc', 'pmRunT', 'pmRunC', 'pmIdle', 'pmAirT', 'pmAirN',
+    'pmStall', 'pmLegY', 'pmDir', 'pmPX', 'pmPZ', 'pmYV', 'pmYaw', 'pmYawT', 'pmYawS', 'pmYOk', 'pmTurn', 'pmTurnT', 'pmLean', 'pmSheath', 'pmWAt', 'pmShT', 'pmHurtT', 'pmArcK', 'pmArcT'];
   // objectives and storage of the packs before 12-22d (the clip runtime of rig characters, the stand-in rig of the mannequin characters)
   const OLD = ['pmActive', 'pmAtkPending', 'pmAtkStep', 'pmAtkKind', 'pmStrike', 'pmSecond', 'pmThird', 'pmChain', 'pmLockUntil', 'pmChar', 'pmSpeed', 'pmAcc', 'pmStep', 'pmRigChar', 'pmLocMode', 'pmWantMode',
     'pmLocT', 'pmLocAcc', 'pmLocSpeed', 'pmPosValid', 'pmWeapon', 'pmWantW', 'pmLocS', 'pmShFx', 'pmWModel', 'plActive', 'plTick', 'plClip', 'plLen', 'dmKind', 'dmChar'];
@@ -124,8 +181,8 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     `schedule clear ${M}/death/run`, `schedule clear ${M}/ride/late`, `kill @e[tag=${RIDER}]`, 'data remove storage rlk:pm face', ...oldGone,
     ...[...OBJ, 'pbGlow', 'pbTint', 'dmOn', 'dmT'].map(o => `scoreboard objectives remove ${o}`)].join('\n'));
   fn('stop', [gen, '# The rig goes and its state is that of a new avatar (the sword on the back). char/motion/tick builds it again while the player lives.',
-    `function ${M}/release`, `${ONE} pmVisible 0`, `${ONE} pmShown -1`, `${ONE} pmLoc -1`, `${ONE} pmWant 0`, `${ONE} pmBlend 0`, `${ONE} pmRunT 0`, `${ONE} pmRunC 0`,
-    `${ONE} pmStall 0`, `${ONE} pmAirN 0`, `${ONE} pmAirT 0`, `${ONE} pmLegY 0`, `${ONE} pmSheath 1`, `${ONE} pmWAt -1`, `${ONE} pmShT 0`, `${ONE} pmHurtT 0`, `${ONE} pmArcT 0`,
+    `function ${M}/release`, `${ONE} pmVisible 0`, `${ONE} pmShown -1`, `${ONE} pmLoc -1`, `${ONE} pmWant 0`, `${ONE} pmBlend 0`, `${ONE} pmBlL 0`, `${ONE} pmRunT 0`, `${ONE} pmRunC 0`,
+    `${ONE} pmStall 0`, `${ONE} pmAirN 0`, `${ONE} pmAirT 0`, `${ONE} pmLegY 0`, `${ONE} pmDir 0`, `${ONE} pmSheath 1`, `${ONE} pmWAt -1`, `${ONE} pmShT 0`, `${ONE} pmHurtT 0`, `${ONE} pmArcT 0`, `function ${M}/turn/off`,
     '# the glow of a perfect parry / dodge went with the displays (player/def/beat/end reaches online players only)', `${ONE} pbTint 0`, `${ONE} pbGlow 0`,
     `kill ${RIG}`, `kill ${uid('arc')}`].join('\n'));
   fn('cleanup', [gen, '# Any lifecycle change (another character, the view torn down, a death without the death scene): the rig goes if it stands.',
@@ -135,7 +192,7 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     `kill ${RIG}`, '# (the stand-in rig of a pack before 12-22d, saved with the world: it would ride the new avatar)', 'kill @e[tag=rlk_pl]', 'kill @e[tag=rlk_pl_basis]',
     '# a new player: the sword is on the back from the start', `execute unless score @s pmSheath matches 0.. run ${ONE} pmSheath 1`,
     `execute at ${AV} run function ${M}/spawn_at`,
-    `${ONE} pmVisible 1`, `${ONE} pmShown -1`, `${ONE} pmLoc -1`, `${ONE} pmWAt -1`, `${ONE} pmLegY 0`, `${ONE} pmHurtT 0`, `function ${M}/ride/on`].join('\n'));
+    `${ONE} pmVisible 1`, `${ONE} pmShown -1`, `${ONE} pmLoc -1`, `${ONE} pmWAt -1`, `${ONE} pmLegY 0`, `${ONE} pmDir 0`, `${ONE} pmHurtT 0`, `function ${M}/turn/off`, `function ${M}/ride/on`].join('\n'));
   fn('spawn_at', [gen, ...parts.map((n, i) => `summon minecraft:item_display ~ ~${RIDE_Y} ~ {UUID:${uid.ints(n)},Tags:["rlk_view","rlk_pet","rlk_pm","${RIDER}","${LEGS.includes(n) ? 'rlk_pm_lo' : 'rlk_pm_up'}","rlk_pm_${n}"],` +
     `NoGravity:1b,Invulnerable:1b,billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:1.5f,width:0f,height:0f,shadow_radius:0f,transformation:${nbt(rest[n])},` +
     `item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:player_motion/${n === W ? 'weapons/sword' : 'lumine/' + n}"}}}`)].join('\n'));
@@ -149,7 +206,7 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     `execute unless entity ${AV} run return run function ${M}/cleanup`,
     `execute ${none} run function ${M}/spawn`,
     'scoreboard players set #pmHold tmp 0',
-    `function ${M}/observe`, `function ${M}/sheath/tick`,
+    `function ${M}/observe`, `function ${M}/sheath/tick`, `function ${M}/turn/tick`,
     'scoreboard players operation #pmC tmp = @s pmClip',
     `execute if score #pmC tmp matches 1.. run function ${M}/clip/tick`, `execute if score #pmC tmp matches 0 run function ${M}/loco/tick`,
     `function ${M}/yaw`,
@@ -169,6 +226,8 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     `execute if score #inAct view matches 1 run function ${M}/observe_run`,
     `execute unless score #inAct view matches 1 run scoreboard players set @s pmStall 0`,
     'execute if score @s pmAirN matches 6.. run scoreboard players set @s pmWant 3',
+    '# a cut: its steps are made for eight ways; the legs turn only by what is left',
+    `execute if score @s pmClip matches 1..4 run function ${M}/clip/way`,
     '# the legs\' turn: at most 30 degrees a tick',
     `execute unless score @s pmLegY = #pmLY tmp run function ${M}/leg_turn`].join('\n'));
   fn('observe_run', [gen, '# A movement key is held: the avatar runs, unless a wall holds it (under 3 cm a tick for 4 ticks).',
@@ -197,17 +256,110 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     ...[[1, 1, -45, 0], [0, 1, -60, 0], [-1, 1, 45, 1], [-1, 0, 0, 1], [-1, -1, -45, 1], [0, -1, 60, 0], [1, -1, 45, 0]].flatMap(([f, s, y, rev]) => {
       const cond = `execute if score #f view matches ${f} if score #s view matches ${s} run`;
       return [...(y ? [`${cond} scoreboard players set #pmLY tmp ${y}`] : []), ...(rev ? [`${cond} scoreboard players set #pmRev tmp 1`] : [])]; })].join('\n'));
+  fn('clip/way', [gen, '# The way of a cut on the move, from the look of the avatar: pmDir 0..7, k x 45 degrees to the right (kept while the angle is within 30 degrees',
+    '# of it), and #pmLY, the rest of the angle in steps of 15. #wy view = the angle the avatar goes (view/move). Off the ground or standing: no turn.',
+    'scoreboard players set #pmLY tmp 0', 'execute unless score @s pmWant matches 1 run return 0',
+    'execute if score @s pmYV matches 1 run scoreboard players operation #pmY tmp = @s pmYaw',
+    `execute unless score @s pmYV matches 1 store result score #pmY tmp run data get entity ${AV} Rotation[0] 100`,
+    'scoreboard players operation #pmA tmp = #wy view', 'scoreboard players operation #pmA tmp -= #pmY tmp',
+    'scoreboard players set #pmN tmp 36000', 'scoreboard players set #pmK tmp 4500',
+    '# the rest of the angle to the way of the last tick, -18000..17999',
+    'scoreboard players operation #pmE tmp = @s pmDir', 'scoreboard players operation #pmE tmp *= #pmK tmp', 'scoreboard players operation #pmE tmp -= #pmA tmp', 'scoreboard players operation #pmE tmp *= #neg1 tmp',
+    'scoreboard players add #pmE tmp 18000', 'scoreboard players operation #pmE tmp %= #pmN tmp', 'scoreboard players remove #pmE tmp 18000',
+    `execute unless score @s pmDir matches 0..7 run scoreboard players set #pmE tmp 9000`,
+    `execute unless score #pmE tmp matches -3000..3000 run function ${M}/clip/way_new`,
+    'scoreboard players add #pmE tmp 750', 'scoreboard players set #pmK tmp 1500', 'scoreboard players operation #pmE tmp /= #pmK tmp', 'scoreboard players set #pmK tmp 15', 'scoreboard players operation #pmE tmp *= #pmK tmp',
+    'scoreboard players operation #pmLY tmp = #pmE tmp'].join('\n'));
+  fn('clip/way_new', [gen, '# The nearest of the eight ways: the legs reach it in 2 ticks (the upper body and the sword do not wait).', 'scoreboard players operation #pmE tmp = #pmA tmp', 'scoreboard players add #pmE tmp 2250', 'scoreboard players operation #pmE tmp %= #pmN tmp',
+    'scoreboard players operation @s pmDir = #pmE tmp', 'scoreboard players operation @s pmDir /= #pmK tmp', 'scoreboard players operation #pmE tmp %= #pmK tmp', 'scoreboard players remove #pmE tmp 2250',
+    `${ONE} pmBlL 2`].join('\n'));
   fn('leg_turn', [gen, 'scoreboard players operation #pmK tmp = #pmLY tmp', 'scoreboard players operation #pmK tmp -= @s pmLegY',
     'execute if score #pmK tmp matches 31.. run scoreboard players set #pmK tmp 30', 'execute if score #pmK tmp matches ..-31 run scoreboard players set #pmK tmp -30',
     'scoreboard players operation @s pmLegY += #pmK tmp'].join('\n'));
-  fn('yaw', [gen, '# The rig looks where the avatar looks; the legs may be turned under it (strafing).',
+  // ---- turning ----
+  // The avatar looks where it goes on the tick of the key (view/turn: the dodge, the next cut and the guard start from there); what is
+  // seen turns after it. pmYaw is the rig's own yaw from the first step of a walk until it stands and has turned, or is locked on the aim.
+  const norm = v => [`scoreboard players add ${v} 18000`, `scoreboard players operation ${v} %= #pmN tmp`, `scoreboard players remove ${v} 18000`];
+  const left = '1,3,5'.split(',').map(Number), right = left.map(x => x + 1), FR = TURN.yaw, TURN_MAX = 50, share = i => Math.round(1000 * (FR[i] - (FR[i - 1] ?? 0)) / (1 - (FR[i - 1] ?? 0)));
+  fn('turn/off', [gen, '# The rig looks where the avatar looks (yaw).', ...['pmYV', 'pmYawS', 'pmYOk', 'pmTurn', 'pmLean'].map(o => `${ONE} ${o} 0`)].join('\n'));
+  fn('turn/tick', [gen, '# The rig\'s own yaw while it walks (view/turn sets pmYV and leaves the way in #wy view).',
+    '# locked on the aim, or a perfect parry / dodge: the avatar\'s look',
+    `execute if score #lk view matches 1 run return run function ${M}/turn/off`, `execute if score @s pmClip matches 11..12 run return run function ${M}/turn/off`,
+    'execute unless score @s pmYV matches 1 run return 0',
+    'scoreboard players set #pmN tmp 36000',
+    'execute if score #inAct view matches 1 run scoreboard players operation @s pmYawT = #wy view',
+    '# what is left to turn, -18000..17999 (+ = to the right)',
+    'scoreboard players operation #pmR tmp = @s pmYawT', 'scoreboard players operation #pmR tmp -= @s pmYaw', ...norm('#pmR tmp'),
+    `execute if score @s pmClip matches 1.. run ${ONE} pmTurn 0`, `execute if score @s pmWant matches 3 run ${ONE} pmTurn 0`,
+    `execute if score @s pmTurn matches 0 if score #inAct view matches 1 if score @s pmWant matches 1 if score @s pmClip matches 0 unless score #pmR tmp matches -11499..11499 run function ${M}/turn/start`,
+    `execute if score @s pmTurn matches 1.. run function ${M}/turn/step`, `execute if score @s pmTurn matches 0 run function ${M}/turn/ease`,
+    'scoreboard players operation @s pmYawS = #pmS tmp', 'scoreboard players operation @s pmYaw += #pmS tmp', ...norm('@s pmYaw'), 'scoreboard players operation #pmR tmp -= #pmS tmp',
+    `function ${M}/turn/lean`,
+    '# the key is up but 30 degrees and more are left: the feet go on stepping until it has turned',
+    `execute if score @s pmWant matches 0 unless score #pmR tmp matches -2999..2999 run function ${M}/turn/feet`,
+    '# it stands and has turned: the avatar\'s look again',
+    `execute unless score #inAct view matches 1 if score #pmR tmp matches 0 if score @s pmTurn matches 0 run function ${M}/turn/off`].join('\n'));
+  fn('turn/feet', [gen, '# No key, still turning: the run\'s next frame (turning round has its own: turn/show).', `${ONE} pmWant 1`, 'execute if score @s pmTurn matches 1.. run return 0',
+    'scoreboard players add @s pmRunT 1', `execute if score @s pmRunT matches 12.. run ${ONE} pmRunT 0`].join('\n'));
+  fn('turn/ease', [gen, `# A share of what is left (${EASE.share} %), ${EASE.min}..${EASE.max} degrees, at most ${EASE.gain} faster than on the tick before: it starts and ends softly.`,
+    'scoreboard players operation #pmA tmp = #pmR tmp', 'execute if score #pmA tmp matches ..-1 run scoreboard players operation #pmA tmp *= #neg1 tmp',
+    'scoreboard players operation #pmS tmp = #pmA tmp', `scoreboard players set #pmK tmp ${EASE.share}`, 'scoreboard players operation #pmS tmp *= #pmK tmp', 'scoreboard players operation #pmS tmp /= #100 tmp',
+    `execute if score #pmS tmp matches ..${EASE.min * 100 - 1} run scoreboard players set #pmS tmp ${EASE.min * 100}`, `execute if score #pmS tmp matches ${EASE.max * 100 + 1}.. run scoreboard players set #pmS tmp ${EASE.max * 100}`,
+    `scoreboard players set #pmK tmp ${EASE.gain * 100}`,
+    'execute if score #pmR tmp matches 1.. if score @s pmYawS matches 1.. run scoreboard players operation #pmK tmp += @s pmYawS', 'execute if score #pmR tmp matches ..-1 if score @s pmYawS matches ..-1 run scoreboard players operation #pmK tmp -= @s pmYawS',
+    'scoreboard players operation #pmS tmp < #pmK tmp', 'scoreboard players operation #pmS tmp < #pmA tmp',
+    'execute if score #pmR tmp matches ..-1 run scoreboard players operation #pmS tmp *= #neg1 tmp'].join('\n'));
+  fn('turn/start', [gen, '# The other way: a motion of its own (l/turn). #tnK view (view/move): 1 it ran the other way, 2 it stood, 3 it already goes that way.',
+    '# The shorter way round; near half a turn the foot that is ahead decides, because the outer foot of the turn is set down in front (standing: the left one is).',
+    '# A body that already turns to one side goes on to that side.',
+    'scoreboard players set #pmK tmp 2', 'execute if score #pmR tmp matches ..-1 run scoreboard players set #pmK tmp 1',
+    'execute unless score #pmR tmp matches -14999..14999 run scoreboard players set #pmK tmp 2',
+    ...['0..2', '9..11'].map(m => `execute unless score #pmR tmp matches -14999..14999 unless score #tnK view matches 2 if score @s pmRunT matches ${m} run scoreboard players set #pmK tmp 1`),
+    ...[['..-1000', 1], ['1000..', 2]].map(([m, k]) => `execute unless score #pmR tmp matches -14999..14999 if score @s pmYawS matches ${m} run scoreboard players set #pmK tmp ${k}`),
+    'scoreboard players operation @s pmTurn = #tnK view', 'scoreboard players operation @s pmTurn += @s pmTurn', 'scoreboard players remove @s pmTurn 2', 'scoreboard players operation @s pmTurn += #pmK tmp',
+    `${ONE} pmTurnT -1`, '# it already turns that way: the slow first tick is left out',
+    `execute if score #pmK tmp matches 1 if score @s pmYawS matches ..-1500 run ${ONE} pmTurnT 0`, `execute if score #pmK tmp matches 2 if score @s pmYawS matches 1500.. run ${ONE} pmTurnT 0`,
+    `execute if score @s pmBlend matches ..1 run ${ONE} pmBlend 2`].join('\n'));
+  fn('turn/step', [gen, `# The turn of this tick: ${FR.map(x => Math.round(x * 100)).join(', ')} % of it are done by tick 0, 1, ... The feet of l/turn are placed for that.`,
+    'scoreboard players add @s pmTurnT 1',
+    '# the way round that was chosen (what is left is near half a turn only on its first ticks); the key went back: the rest is an ordinary turn',
+    ...[[left, '16500..', 'remove', '1000..'], [right, '..-16500', 'add', '..-1000']].flatMap(([ids, far, op, back]) => ids.flatMap(i => [
+      `execute if score @s pmTurn matches ${i} if score @s pmTurnT matches 0 if score #pmR tmp matches ${far.replace('16500', '14000')} run scoreboard players ${op} #pmR tmp 36000`,
+      `execute if score @s pmTurn matches ${i} if score @s pmTurnT matches 1 if score #pmR tmp matches ${far} run scoreboard players ${op} #pmR tmp 36000`,
+      `execute if score @s pmTurn matches ${i} if score #pmR tmp matches ${back} run return run ${ONE} pmTurn 0`])),
+    'scoreboard players set #pmK tmp 1000', ...FR.slice(0, -1).map((_, i) => `execute if score @s pmTurnT matches ${i} run scoreboard players set #pmK tmp ${share(i)}`),
+    'scoreboard players operation #pmS tmp = #pmR tmp', 'scoreboard players operation #pmS tmp *= #pmK tmp', 'scoreboard players operation #pmS tmp /= #1000 tmp',
+    '# another key while it turns: never faster than the motion itself is',
+    `execute if score #pmS tmp matches ${TURN_MAX * 100 + 1}.. run scoreboard players set #pmS tmp ${TURN_MAX * 100}`, `execute if score #pmS tmp matches ..-${TURN_MAX * 100 + 1} run scoreboard players set #pmS tmp -${TURN_MAX * 100}`,
+    `execute if score @s pmTurnT matches ${FR.length - 1}.. run ${ONE} pmTurn 0`].join('\n'));
+  fn('turn/lean', [gen, `# The run leans into a turn from ${LEAN[0]} degrees to go until ${LEAN[1]} (loco/show); 3 ticks from one to the other.`, 'scoreboard players operation #pmK tmp = @s pmLean',
+    `execute if score @s pmLean matches 0 if score #pmR tmp matches ${LEAN[0] * 100}.. run ${ONE} pmLean 1`, `execute if score @s pmLean matches 0 if score #pmR tmp matches ..-${LEAN[0] * 100} run ${ONE} pmLean -1`,
+    `execute if score @s pmLean matches 1 if score #pmR tmp matches ..${LEAN[1] * 100} run ${ONE} pmLean 0`, `execute if score @s pmLean matches -1 if score #pmR tmp matches -${LEAN[1] * 100}.. run ${ONE} pmLean 0`,
+    `execute unless score #inAct view matches 1 run ${ONE} pmLean 0`,
+    `execute unless score @s pmLean = #pmK tmp if score @s pmTurn matches 0 if score @s pmLoc matches 1 if score @s pmBlend matches ..2 run ${ONE} pmBlend 3`].join('\n'));
+  fn('turn/show', [gen, `# Ticks 0..${TURN.poses - 1} of turning round. The run goes on from the foot that lands on tick ${TURN.land}.`,
+    ...TURNS.flatMap((n, i) => [`execute if score @s pmTurn matches ${i + 1} unless score @s pmSheath matches 1 run function ${M}/l/turn/${n}`, `execute if score @s pmTurn matches ${i + 1} if score @s pmSheath matches 1 run function ${M}/l/turn/${n}_s`]),
+    'scoreboard players operation @s pmRunT = @s pmTurnT', `scoreboard players add @s pmRunT ${12 - TURN.land}`, ...left.map(i => `execute if score @s pmTurn matches ${i} run scoreboard players add @s pmRunT 6`),
+    'scoreboard players set #pmK tmp 12', 'scoreboard players operation @s pmRunT %= #pmK tmp'].join('\n'));
+  fn('yaw_own', [gen, '# The rig\'s own yaw (turn/tick), and the legs\' turn under it. Nothing to write while neither changes.',
+    'execute if score @s pmYawS matches 0 if score @s pmLegY matches 0 if score @s pmYOk matches 1 run return 0', `${ONE} pmYOk 0`, `execute if score @s pmLegY matches 0 run ${ONE} pmYOk 1`,
+    'execute store result storage rlk:pm yaw.u double 0.01 run scoreboard players get @s pmYaw',
+    'scoreboard players operation #pmK tmp = @s pmLegY', 'scoreboard players operation #pmK tmp *= #100 tmp', 'scoreboard players operation #pmK tmp += @s pmYaw',
+    'execute store result storage rlk:pm yaw.l double 0.01 run scoreboard players get #pmK tmp', `function ${M}/yaw_go with storage rlk:pm yaw`].join('\n'));
+  fn('yaw_go', ['# Generated by tools/build_player_runtime.mjs (macro u, l: the yaw of the upper body and of the legs).',
+    '$execute as @e[type=minecraft:item_display,tag=rlk_pm_up] run rotate @s $(u) 0', '$execute as @e[type=minecraft:item_display,tag=rlk_pm_lo] run rotate @s $(l) 0'].join('\n'));
+  fn('yaw', [gen, '# The rig looks where the avatar looks (while it walks: turn/tick); the legs may be turned under it (strafing).',
+    `execute if score @s pmYV matches 1 run return run function ${M}/yaw_own`,
     `execute rotated as ${AV} rotated ~ 0 as @e[type=minecraft:item_display,tag=rlk_pm_up] run rotate @s ~ 0`,
     ...[...Array(9).keys()].map(i => 15 * (i - 4)).map(y => `execute if score @s pmLegY matches ${y} rotated as ${AV} rotated ~${y || ''} 0 as @e[type=minecraft:item_display,tag=rlk_pm_lo] run rotate @s ~ 0`)].join('\n'));
   fn('blend', [gen, '# The poses of this tick are reached in pmBlend ticks instead of one (the later write of a tick wins; it is one packet).',
     ...[2, 3, 4, 5].map(d => `execute if score @s pmBlend matches ${d} as ${RIG} run data merge entity @s {interpolation_duration:${d}}`),
     'scoreboard players remove @s pmBlend 1'].join('\n'));
+  fn('blend_legs', [gen, '# The legs alone take 2 ticks (a cut that starts out of the run, a new way inside a cut).', `${ONE} pmBlL 0`,
+    'execute as @e[type=minecraft:item_display,tag=rlk_pm_lo] run data merge entity @s {interpolation_duration:2}'].join('\n'));
   fn('after', [gen, '# After a pose: the blend, and the sword when it changed hands (it jumps, it does not fly).',
     `execute if score @s pmBlend matches 2.. run function ${M}/blend`,
+    `execute if score @s pmBlL matches 1.. run function ${M}/blend_legs`,
     `execute unless score @s pmWAt = @s pmSheath run function ${M}/sheath/snap`].join('\n'));
 
   // ---- the gait ----
@@ -226,45 +378,59 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     'execute if score @s pmWant matches 3 if score @s pmAirT matches 13.. run scoreboard players set @s pmAirT 12',
     'execute if score @s pmWant matches 0 run scoreboard players set @s pmIdle 0',
     'execute if score @s pmWant matches 0 if score @s pmBlend matches ..5 run scoreboard players set @s pmBlend 5',
-    'execute if score @s pmWant matches 1 if score @s pmBlend matches ..3 run scoreboard players set @s pmBlend 3',
+    'execute if score @s pmWant matches 1 if score @s pmTurn matches 0 if score @s pmBlend matches ..3 run scoreboard players set @s pmBlend 3',
     'execute if score @s pmWant matches 3 if score @s pmBlend matches ..2 run scoreboard players set @s pmBlend 2',
     `scoreboard players operation @s pmLoc = @s pmWant`, `${ONE} pmShown 3`, `function ${M}/loco/show`,
     '# standing: the next pose comes 4 ticks later with a length of its own', 'execute if score @s pmLoc matches 0 run scoreboard players set @s pmBlend 0'].join('\n'));
   fn('loco/show', [gen,
-    ...[['0', 'idle'], ['1', 'run'], ['3', 'air']].flatMap(([m, n]) => [`execute if score @s pmLoc matches ${m} unless score @s pmSheath matches 1 run function ${M}/l/${n}`, `execute if score @s pmLoc matches ${m} if score @s pmSheath matches 1 run function ${M}/l/${n}_s`]),
-    `function ${M}/after`].join('\n'));
+    ...[['0', 'idle'], ['3', 'air']].flatMap(([m, n]) => [`execute if score @s pmLoc matches ${m} unless score @s pmSheath matches 1 run function ${M}/l/${n}`, `execute if score @s pmLoc matches ${m} if score @s pmSheath matches 1 run function ${M}/l/${n}_s`]),
+    `execute if score @s pmLoc matches 1 run function ${M}/loco/run`, `function ${M}/after`].join('\n'));
+  fn('loco/run', [gen, '# turning round has poses of its own; else the run, leaning into a turn',
+    `execute if score @s pmTurn matches 1.. if score @s pmTurnT matches ..${TURN.poses - 1} run return run function ${M}/turn/show`,
+    ...[['-1', '_l'], ['1', '_r']].flatMap(([m, n]) => [`execute if score @s pmLean matches ${m} unless score @s pmSheath matches 1 run return run function ${M}/l/run${n}`, `execute if score @s pmLean matches ${m} run return run function ${M}/l/run${n}_s`]),
+    `execute unless score @s pmSheath matches 1 run return run function ${M}/l/run`, `function ${M}/l/run_s`].join('\n'));
 
   // ---- clips ----
   fn('clip/tick', [gen,
-    '# hit stop: the clip is held, the legs under it run on',
+    '# hit stop: the clip is held',
     'execute if score @s pmHs matches 1.. run scoreboard players set #pmHold tmp 1',
     'execute if score #pmHold tmp matches 1 run scoreboard players remove @s pmHs 1',
-    `execute if score #pmHold tmp matches 1 if score @s pmShown matches 1 run function ${M}/l/legs`,
     'execute if score #pmHold tmp matches 1 run return 0',
     'scoreboard players add @s pmTick 1',
     `execute if score @s pmTick > @s pmLen run return run function ${M}/finish`,
     '# the recovery gives way to a held movement key (or a jump)',
     `execute if score @s pmTick >= @s pmOut unless score @s pmWant matches 0 run return run function ${M}/finish`,
     `function ${M}/clip/show`].join('\n'));
-  fn('clip/show', [gen, '# The pose of this tick: the whole body, or the upper body over legs that run (1) or fly (2). A change between them blends over 2 ticks.',
+  fn('clip/show', [gen, '# The pose of this tick: the whole body, or the upper body over legs that step (1) or fly (2). A change between them blends over 2 ticks.',
     'scoreboard players set #pmL tmp 0',
     'execute if score @s pmLayer matches 1 if score @s pmWant matches 1 run scoreboard players set #pmL tmp 1',
     'execute if score @s pmLayer matches 1 if score @s pmWant matches 3 run scoreboard players set #pmL tmp 2',
-    'execute unless score @s pmShown = #pmL tmp if score @s pmBlend matches ..1 run scoreboard players set @s pmBlend 2',
+    '# inside a cut the upper body is the same over all three: only the legs blend, and the sword is at its pose on every tick',
+    'execute unless score @s pmShown = #pmL tmp if score @s pmClip matches 1..4 if score @s pmTick matches 1.. run scoreboard players set @s pmBlL 2',
+    'execute unless score @s pmShown = #pmL tmp if score @s pmClip matches 1..4 unless score @s pmTick matches 1.. if score @s pmBlend matches ..1 run scoreboard players set @s pmBlend 2',
+    'execute unless score @s pmShown = #pmL tmp unless score @s pmClip matches 1..4 if score @s pmBlend matches ..1 run scoreboard players set @s pmBlend 2',
     'scoreboard players operation @s pmShown = #pmL tmp',
     `${ONE} pmLoc -1`,
     '# the put-away: the sword is on the back from its tick',
     `execute if score @s pmClip matches 13 if score @s pmTick matches ${clips.sheathe.attach} run function ${M}/sheath/on_back`,
     `execute if score #pmL tmp matches 0 run function ${M}/clip/whole`,
     `execute if score #pmL tmp matches 1.. run function ${M}/clip/upper`,
-    `execute if score #pmL tmp matches 1 run function ${M}/l/legs`,
     'execute if score #pmL tmp matches 2 if score @s pmAirT matches ..11 run scoreboard players add @s pmAirT 1',
-    `execute if score #pmL tmp matches 2 run function ${M}/l/legs_air`,
+    '# a cut turns the hips: its legs have steps of their own (m), and go round with it off the ground (a)',
+    `execute if score @s pmClip matches 1..4 if score #pmL tmp matches 1.. run function ${M}/clip/steps`,
+    `execute unless score @s pmClip matches 1..4 if score #pmL tmp matches 1 run function ${M}/l/legs`,
+    `execute unless score @s pmClip matches 1..4 if score #pmL tmp matches 2 run function ${M}/l/legs_air`,
     `function ${M}/after`].join('\n'));
   fn('clip/whole', [gen, ...CLIPS.map(c => `execute if score @s pmClip matches ${c.id} run return run function ${M}/c/${c.name}/f`)].join('\n'));
   fn('clip/upper', [gen, ...CLIPS.filter(c => c.split).map(c => `execute if score @s pmClip matches ${c.id} run return run function ${M}/c/${c.name}/u`)].join('\n'));
+  fn('clip/steps', [gen, ...ATTACKS.map(n => CLIPS.find(c => c.name === n)).flatMap(c => [`execute if score @s pmClip matches ${c.id} if score #pmL tmp matches 1 run return run function ${M}/c/${c.name}/m`,
+    `execute if score @s pmClip matches ${c.id} run return run function ${M}/c/${c.name}/a`])].join('\n'));
   fn('clip/begin', [gen, '# From go/<clip>: pose 0 now; the next tick shows pose 1.',
-    `execute ${none} run function ${M}/spawn`, `function ${M}/clip/show`, `function ${M}/yaw`].join('\n'));
+    `execute ${none} run function ${M}/spawn`, '# an action has the avatar\'s look at once (not a flinch or the put-away: they go on turning)', `execute unless score @s pmClip matches 7 unless score @s pmClip matches 13 run function ${M}/turn/off`,
+    '# no key is held: it stands, even if the body was still turning (turn/feet)', `execute if score @s pmWant matches 1 unless score #inAct view matches 1 run ${ONE} pmWant 0`,
+    `execute if score @s pmClip matches 1..4 run function ${M}/clip/way`, 'scoreboard players operation #pmWas tmp = @s pmShown', `function ${M}/clip/show`,
+    '# a cut out of the run: the first pose of its steps that is sent (pose 1 when the click came between two ticks) is reached in 2 ticks by the legs',
+    `execute if score #pmWas tmp matches 3 if score @s pmClip matches 1..4 if score @s pmWant matches 1 run ${ONE} pmBlL 2`, `function ${M}/yaw`].join('\n'));
   fn('release', [gen, '# The clip that plays is over (its end, or the next action): nothing else changes on the rig.',
     `${ONE} pmClip 0`, `${ONE} pmTick 0`, `${ONE} pmHs 0`, `execute if score @s pmMoveLock matches 1 run function ${M}/control/unlock`].join('\n'));
   fn('finish', [gen, '# The clip ends now and the gait takes over in the same tick.', 'execute if score @s dmOn matches 1 run return 0',

@@ -48,6 +48,7 @@ scoreboard objectives remove pmOut
 scoreboard objectives remove pmLayer
 scoreboard objectives remove pmShown
 scoreboard objectives remove pmBlend
+scoreboard objectives remove pmBlL
 scoreboard objectives remove pmHs
 scoreboard objectives remove pmWant
 scoreboard objectives remove pmLoc
@@ -58,8 +59,17 @@ scoreboard objectives remove pmAirT
 scoreboard objectives remove pmAirN
 scoreboard objectives remove pmStall
 scoreboard objectives remove pmLegY
+scoreboard objectives remove pmDir
 scoreboard objectives remove pmPX
 scoreboard objectives remove pmPZ
+scoreboard objectives remove pmYV
+scoreboard objectives remove pmYaw
+scoreboard objectives remove pmYawT
+scoreboard objectives remove pmYawS
+scoreboard objectives remove pmYOk
+scoreboard objectives remove pmTurn
+scoreboard objectives remove pmTurnT
+scoreboard objectives remove pmLean
 scoreboard objectives remove pmSheath
 scoreboard objectives remove pmWAt
 scoreboard objectives remove pmShT

@@ -188,8 +188,9 @@ scoreboard players set #dthOutH tmp 2
 scoreboard players set #dthIn tmp 15
 # /reload 가 연출 중에 왔으면 이어 가지 않고 '돌아가기'의 결과로 마무리한다(player/death/tick 이 다음 틱에)
 execute if score #dthOn tmp matches 1 run scoreboard players set #dthOn tmp 2
-# 숄더뷰: 이동할 때 몸을 돌리는 최대 속도(틱당 각도 × 100) · 공격/스킬 뒤 조준선을 계속 보는 시간(틱)
-scoreboard players set #viewTurn tmp 4500
+# 숄더뷰: 걷던 중에 방향이 바뀔 때 속도가 한 틱에 바뀌는 크기(칸/틱 × 10000; 걷는 속도의 절반: view/steer. 몸이 도는 빠르기는 tools/build_player_runtime.mjs 의
+# EASE · 되돌아서는 동작은 moves.mjs 의 TURN) · 공격/스킬 뒤 조준선을 계속 보는 시간(틱)
+scoreboard players set #viewAcc tmp 1080
 scoreboard players set #viewAimHold tmp 15
 # 기본 공격에 맞은 몹: 경직 시간(틱) / 밀려나는 세기(칸/틱 × 1000. 바닐라 넉백 = 400, 0 이면 안 밀림)
 scoreboard players set #stunBasic tmp 2
@@ -334,7 +335,7 @@ kill @e[tag=rlk_hb_fg]
 kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
-tellraw @a [{"text":"[홍련] 시스템 로드 완료","color":"green"},{"text":" · 빌드 12-22d 아바타 리그 · 전투 조작감","color":"gray"}]
+tellraw @a [{"text":"[홍련] 시스템 로드 완료","color":"green"},{"text":" · 빌드 12-22e 리셋 · 이동 공격 다리 · 칼 쥐는 법 · 방향 전환","color":"gray"}]
 # 퍼펙트 닷지 잔상 등을 치우는 먼 고정 청크(player/def/fx/ghost_out)
 forceload add 1000000 1000000
 # 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost; round V: 붉은 2페이즈 꽃밭에서도 보이게 흰색)

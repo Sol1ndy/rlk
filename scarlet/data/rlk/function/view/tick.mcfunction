@@ -24,7 +24,7 @@ execute if score @s dthP matches 1.. run return run function rlk:player/death/vi
 execute if score @s dead matches 1 run return run function rlk:view/hold
 execute unless entity @e[tag=rlk_av,limit=1] run function rlk:view/new
 # 조준점 표식(rlk_aim)이 안 보이면(먼 순간이동 뒤 옛 자리의 청크가 내려감: 처음 접속 → 대기 칸, 클리어 화면의 [처음부터], /tp) 아바타 자리에 새로
-execute unless entity @e[tag=rlk_aim,limit=1] at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_aim"]}
+execute unless entity @e[tag=rlk_aim,limit=1] at @e[tag=rlk_av,limit=1] if loaded ~ ~ ~ run summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_aim"]}
 # 몸은 아바타다: 표식 rlk_body 가 빠져 있으면(사망 공간에서 시험 명령으로 옮겨 정리가 아바타를 못 본 때) 다시 붙인다
 tag @e[tag=rlk_av] add rlk_body
 tag @s remove rlk_body

@@ -369,7 +369,9 @@ export function buildBeat({fn, json, assets, dpRoot, parts, uid, poseLine, nbtFe
     `execute unless entity ${AV} run return 0`,
     `execute unless entity ${uid('body')} run return run function ${D}/build`,
     `function ${D}/f_in`, '# a sword on the back is in the hand at once', 'execute unless score @s pmWAt matches 0 run data merge entity ' + sword + ' {interpolation_duration:0}',
-    'scoreboard players set @s pmSheath 0', 'scoreboard players set @s pmWAt 0', dFace].join('\n'));
+    'scoreboard players set @s pmSheath 0', 'scoreboard players set @s pmWAt 0',
+    '# it was still turning to the way it went: the avatar takes the look of the visible body, so that nothing jumps',
+    `execute if score @s pmYV matches 1 store result entity ${AV} Rotation[0] float 0.01 run scoreboard players get @s pmYaw`, `function ${M}/turn/off`, dFace].join('\n'));
   fn('death/keep', [`${GEN}. @s = player (death/on while a pose is on): the driver lives.`, 'scoreboard players set #on dmOn 1', `schedule function ${D}/run 1t`].join('\n'));
   fn('death/build', [`${GEN}. @s = player (death/on, death/tick): the rig is missing (a reload, a new avatar): built again at the current frame.`,
     `function ${M}/spawn`, 'scoreboard players set @s pmSheath 0', 'scoreboard players set @s pmWAt 0', `function ${D}/f`, `data merge entity ${sword} {interpolation_duration:0}`, dFace].join('\n'));

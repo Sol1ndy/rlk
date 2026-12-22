@@ -1,5 +1,5 @@
 # scarlet/ flow walkthrough 3: the world of s_flow_b.txt (same copy). The README test commands: flow/test/zone {n:3}, test/boss,
-# test/reset, test/rebuild (the cage while the map is built again), then /reload; the forceload list must be back to the pack's own.
+# rlk:reset, test/rebuild (the cage while the map is built again), then /reload; the forceload list must be back to the pack's own.
 wait 100
 mark tzone
 con forceload query
@@ -25,7 +25,7 @@ wait 40
 input -
 con scoreboard players get #sq hr
 mark treset
-con function rlk:flow/test/reset
+con function rlk:reset
 wait 60
 con scoreboard players get #flSt fl
 con scoreboard players get #spOn mb

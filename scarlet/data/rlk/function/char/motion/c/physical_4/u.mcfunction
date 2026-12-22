@@ -13,16 +13,4 @@ execute if score @s pmTick matches 10 run return run function rlk:char/motion/c/
 execute if score @s pmTick matches 11 run return run function rlk:char/motion/c/physical_4/u/11
 execute if score @s pmTick matches 12 run return run function rlk:char/motion/c/physical_4/u/12
 execute if score @s pmTick matches 13 run return run function rlk:char/motion/c/physical_4/u/13
-execute if score @s pmTick matches 14 run return run function rlk:char/motion/c/physical_4/u/14
-execute if score @s pmTick matches 15 run return run function rlk:char/motion/c/physical_4/u/15
-execute if score @s pmTick matches 16 run return run function rlk:char/motion/c/physical_4/u/16
-execute if score @s pmTick matches 17 run return run function rlk:char/motion/c/physical_4/u/17
-execute if score @s pmTick matches 18 run return run function rlk:char/motion/c/physical_4/u/18
-execute if score @s pmTick matches 19 run return run function rlk:char/motion/c/physical_4/u/19
-execute if score @s pmTick matches 20 run return run function rlk:char/motion/c/physical_4/u/20
-execute if score @s pmTick matches 21 run return run function rlk:char/motion/c/physical_4/u/21
-execute if score @s pmTick matches 22 run return run function rlk:char/motion/c/physical_4/u/22
-execute if score @s pmTick matches 23 run return run function rlk:char/motion/c/physical_4/u/23
-execute if score @s pmTick matches 24 run return run function rlk:char/motion/c/physical_4/u/24
-execute if score @s pmTick matches 25 run return run function rlk:char/motion/c/physical_4/u/25
-execute if score @s pmTick matches 26.. run return run function rlk:char/motion/c/physical_4/u/26
+execute if score @s pmTick matches 14.. run return run function rlk:char/motion/c/physical_4/u/14
