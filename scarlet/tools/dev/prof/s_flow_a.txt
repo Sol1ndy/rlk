@@ -65,7 +65,31 @@ con scoreboard players get Bot vBig
 con data get storage rlk:flow pk
 con execute in minecraft:overworld unless block 871 201 487 minecraft:air
 con execute in minecraft:overworld unless block 880 201 33 minecraft:air
+# first steps in a new world (no movement key was pressed before): W 40 ticks must move the avatar about 9 blocks north; then the dodge
+# key (sprint, input p): one short twist (#dgMv 1, 0.4 b), and held with W only one step, no running (40 ticks: about 10 b)
 wait 60
+mark walk
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+look 176.5 0
+input f
+wait 40
+input -
+wait 6
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+input p
+wait 4
+con scoreboard players get #dgMv cb
+con scoreboard players get Bot dashCool
+input -
+wait 30
+input f
+wait 10
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+input fp
+wait 40
+con execute as @e[tag=rlk_av] run data get entity @s Pos
+input -
+wait 20
 mark z1
 con execute as Bot run function rlk:flow/go {x:886.21,y:201,z:533.69,yaw:158.4,pitch:0}
 look 158.4 0
@@ -116,7 +140,7 @@ wait 10
 con scoreboard players get #flZs fl
 con scoreboard players get #flSt fl
 con execute if entity @e[tag=rlk_fl_z2]
-con execute if entity @e[tag=rlk_fl_z2,scores={mhpM=120}]
+con execute if entity @e[tag=rlk_fl_z2,scores={mhpM=240}]
 con execute in minecraft:overworld unless block 871 201 487 minecraft:air
 con execute in minecraft:overworld unless block 850 201 377 minecraft:air
 con execute as @e[tag=rlk_fl_z2,limit=1] run data get entity @s equipment
@@ -188,8 +212,8 @@ wait 10
 con scoreboard players get #flZs fl
 con scoreboard players get #flSt fl
 con execute if entity @e[tag=rlk_fl_z4]
-con execute if entity @e[tag=rlk_fl_z4,tag=rlk_elite,scores={mhpM=320}]
-con execute as @e[tag=rlk_fl_z4,tag=rlk_elite] run scoreboard players get @s balMax
+con execute if entity @e[tag=rlk_fl_z4,tag=rlk_fl_el,scores={mhpM=900}]
+con execute as @e[tag=rlk_fl_z4,tag=rlk_fl_el] run scoreboard players get @s balMax
 con execute in minecraft:overworld unless block 909 201 276 minecraft:air
 con execute in minecraft:overworld unless block 862 201 159 minecraft:air
 con scoreboard players get #flGen fl

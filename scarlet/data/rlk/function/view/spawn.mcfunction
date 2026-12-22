@@ -1,4 +1,5 @@
 # 아바타·카메라 받침·조준점 만들기 (@s = 플레이어, at @s = 아바타가 설 자리)
+execute as @e[tag=rlk_av] run function rlk:view/av_drop
 kill @e[tag=rlk_view]
 scoreboard players add #avId view 1
 # 캐릭터 정보에 model 이 없으면 wide(기본)
