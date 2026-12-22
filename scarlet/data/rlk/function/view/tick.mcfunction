@@ -27,6 +27,8 @@ execute unless entity @e[tag=rlk_av,limit=1] at @s run function rlk:view/spawn
 # [처음부터], /tp) 아바타 자리에 새로. 표식이 없으면 view/move 가 방향을 (0 − 아바타 자리)로 재서 아바타가 걷지 못하거나 멀리 날아간다
 execute unless entity @e[tag=rlk_vmk,limit=1] at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_vmk"]}
 execute unless entity @e[tag=rlk_aim,limit=1] at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_aim"]}
+# 몸은 아바타다: 표식 rlk_body 가 빠져 있으면(사망 공간에서 시험 명령으로 옮겨 정리가 아바타를 못 본 때) 다시 붙인다
+tag @e[tag=rlk_av] add rlk_body
 tag @s remove rlk_body
 # 아바타 클릭 실드: 없으면 만들고, 아바타 자리로 옮기고, 이번 틱에도 주인이 있다고 표시(표시가 없으면 combat/mshield_tick 이 지움)
 execute unless entity @e[tag=rlk_avsh,limit=1] at @e[tag=rlk_av,limit=1] run summon minecraft:interaction ~ ~ ~ {Tags:["rlk_view","rlk_mshield","rlk_avsh"],width:1.3f,height:2.2f,response:false}
@@ -36,7 +38,6 @@ tag @e[tag=rlk_avsh] add rlk_msync
 execute as @e[tag=rlk_agq] run function rlk:view/mob_aggro
 # 입력 → 아바타 이동 / 아바타가 맞았는지 / 조준점 / 카메라
 function rlk:view/move
-execute unless score #sprNow view = #spr view run function rlk:view/sprint_fov
 execute as @e[tag=rlk_av,limit=1] run function rlk:view/av_tick
 function rlk:view/aim
 function rlk:view/ride_tick

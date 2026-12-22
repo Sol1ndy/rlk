@@ -28,6 +28,7 @@ Runtime (scoreboard objective `field`, storage rlk:field):
 """
 import json
 import math
+import multiprocessing
 import os
 import sys
 from pathlib import Path
@@ -71,37 +72,28 @@ def bounds():
     return x0, z0, x1, z1
 
 
-def chunk_rects():
-    """[(cx, cz, [(x0, z0, x1, z1) ...])]: chunk columns with something to build, cut to the parts outside the arena box,
-    ordered from the spawn end (south) to the arena in a serpentine (compact forceload windows)"""
+def chunk_order():
+    """[(cx, cz)]: every chunk column of the region, from the spawn end (south) to the arena in a serpentine (compact
+    forceload windows)"""
     x0, z0, x1, z1 = bounds()
-    bx0, bz0, bx1, bz1 = T.ARENA_BOX
     out = []
-    cz_list = list(range(z1 // 16, z0 // 16 - 1, -1))
-    for i, cz in enumerate(cz_list):
+    for i, cz in enumerate(range(z1 // 16, z0 // 16 - 1, -1)):
         cxs = list(range(x0 // 16, x1 // 16 + 1))
-        if i % 2:
-            cxs.reverse()
-        for cx in cxs:
-            ax0, az0, ax1, az1 = cx * 16, cz * 16, cx * 16 + 15, cz * 16 + 15
-            need = False
-            for z in range(az0 - 9, az1 + 10):
-                for x in range(ax0 - 9, ax1 + 10):
-                    if T.in_arena_box(x, z):
-                        continue
-                    if T.top_y(x, z) > T.GROUND or T.walkable(x, z):
-                        need = True
-                        break
-                if need:
-                    break
-            if not need:
-                continue
-            rects = [(ax0, az0, ax1, az1)]
-            for kx0, kz0, kx1, kz1 in ((bx0, bz0, bx1, bz1),) + T.KEEP_OUT:
-                rects = [r for a in rects for r in _cut(*a, kx0, kz0, kx1, kz1)]
-            if rects:
-                out.append((cx, cz, rects))
+        out += [(cx, cz) for cx in (reversed(cxs) if i % 2 else cxs)]
     return out
+
+
+def chunk_rects(cx, cz):
+    """[(x0, z0, x1, z1) ...]: the parts of a chunk column to build (outside the arena box and the other arenas' boxes);
+    [] when nothing stands there"""
+    ax0, az0, ax1, az1 = cx * 16, cz * 16, cx * 16 + 15, cz * 16 + 15
+    if not any(T.top_y(x, z) > T.GROUND or T.walkable(x, z) for z in range(az0 - 9, az1 + 10)
+               for x in range(ax0 - 9, ax1 + 10) if not T.in_arena_box(x, z)):
+        return []
+    rects = [(ax0, az0, ax1, az1)]
+    for kx0, kz0, kx1, kz1 in (T.ARENA_BOX,) + tuple(T.KEEP_OUT):
+        rects = [r for a in rects for r in _cut(*a, kx0, kz0, kx1, kz1)]
+    return rects
 
 
 def _cut(ax0, az0, ax1, az1, bx0, bz0, bx1, bz1):
@@ -133,31 +125,45 @@ def _cost(rect, blocks):
     return len(blocks) + (x1 - x0 + 1) * (z1 - z0 + 1) * (ymax + AIR_TOP_PAD - T.STAND + 1) // 8
 
 
-def pieces():
-    """[{name, rect, chunk, blocks {(x, y, z): state}, ymax}] (natural ground cells dropped); a piece over the step
-    budget is halved (along its longer side) until it fits, so no build tick places much more than STEP_BUDGET"""
+def chunk_pieces(chunk):
+    """the pieces of one chunk column: [{name, rect, chunk, blocks {(x, y, z): state}, ymax}] (natural ground cells dropped);
+    a piece over the step budget is halved (along its longer side) until it fits, so no build tick places much more than
+    STEP_BUDGET"""
+    cx, cz = chunk
     out = []
-    for cx, cz, rects in chunk_rects():
-        for k, rect in enumerate(rects):
-            todo = [(rect, _pname(cx, cz, k))]
-            while todo:
-                (x0, z0, x1, z1), name = todo.pop(0)
-                raw = T.blocks_in(x0, z0, x1, z1, skip=T.in_arena_box)
-                blocks = {c: b for c, b in raw.items()
-                          if not (c[1] == T.GROUND and b == 'minecraft:grass_block') and c[1] >= T.GROUND - 1}
-                if not blocks:
-                    continue
-                if _cost((x0, z0, x1, z1), blocks) > STEP_BUDGET and max(x1 - x0, z1 - z0) >= 3:
-                    if x1 - x0 >= z1 - z0:
-                        m = (x0 + x1) // 2
-                        todo += [((x0, z0, m, z1), name + 'a'), ((m + 1, z0, x1, z1), name + 'b')]
-                    else:
-                        m = (z0 + z1) // 2
-                        todo += [((x0, z0, x1, m), name + 'a'), ((x0, m + 1, x1, z1), name + 'b')]
-                    continue
-                out.append({'name': name, 'rect': (x0, z0, x1, z1), 'chunk': (cx, cz), 'blocks': blocks,
-                            'ymax': max(c[1] for c in blocks)})
+    for k, rect in enumerate(chunk_rects(cx, cz)):
+        todo = [(rect, _pname(cx, cz, k))]
+        while todo:
+            (x0, z0, x1, z1), name = todo.pop(0)
+            raw = T.blocks_in(x0, z0, x1, z1, skip=T.in_arena_box)
+            blocks = {c: b for c, b in raw.items()
+                      if not (c[1] == T.GROUND and b == 'minecraft:grass_block') and c[1] >= T.GROUND - 1}
+            if not blocks:
+                continue
+            if _cost((x0, z0, x1, z1), blocks) > STEP_BUDGET and max(x1 - x0, z1 - z0) >= 3:
+                if x1 - x0 >= z1 - z0:
+                    m = (x0 + x1) // 2
+                    todo += [((x0, z0, m, z1), name + 'a'), ((m + 1, z0, x1, z1), name + 'b')]
+                else:
+                    m = (z0 + z1) // 2
+                    todo += [((x0, z0, x1, m), name + 'a'), ((x0, m + 1, x1, z1), name + 'b')]
+                continue
+            out.append({'name': name, 'rect': (x0, z0, x1, z1), 'chunk': (cx, cz), 'blocks': blocks,
+                        'ymax': max(c[1] for c in blocks)})
     return out
+
+
+def pieces():
+    """every piece in build order. The chunk columns are independent (field_terrain is a pure function of the column), so
+    they are worked out by one process per CPU; the result does not depend on how many"""
+    order = chunk_order()
+    n = min(8, os.cpu_count() or 1)
+    if n > 1:
+        with multiprocessing.get_context('fork').Pool(n) as pool:
+            got = pool.map(chunk_pieces, order, chunksize=6)
+    else:
+        got = [chunk_pieces(c) for c in order]
+    return [p for ps in got for p in ps]
 
 
 def steps(ps):

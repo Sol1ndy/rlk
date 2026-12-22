@@ -11,6 +11,11 @@ scoreboard players set #mbLowG mb 0
 # right after this function), so a pause, a missing player or body and every exit path release the player at once.
 scoreboard players set #mbCam mb 0
 execute if entity @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run return run function rlk:mboss/world
+# 12-22c: no body seen is not a lost body while the arena's entities are not loaded yet (a single-player "Save and Quit" in the
+# fight, then the world opened again: the first ticks run before any chunk is up) or while nobody is on: wait, the fight
+# goes on when they are back. Not in the death sequence (#mbSt 2: her body goes in it).
+execute if score #mbOn mb matches 1 unless score #mbSt mb matches 2 unless entity @a[tag=player,limit=1] run return 0
+execute if score #mbOn mb matches 1 unless score #mbSt mb matches 2 unless function rlk:mboss/ar/loaded run return 0
 execute if score #mbOn mb matches 1 run function rlk:mboss/sp/won
 function rlk:mboss/cleanup_aux
 function rlk:mboss/bars_hide

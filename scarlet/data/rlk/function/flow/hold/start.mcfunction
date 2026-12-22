@@ -7,6 +7,8 @@ execute if score #spOn mb matches 1 run function rlk:mboss/cleanup
 execute if score #mbLive mb matches 1 run function rlk:mboss/cleanup
 scoreboard players set #flHold fl 1
 scoreboard players set #flPl fl 0
+# 기다리는 동안 3인칭으로 바꿔 두게
+tellraw @s {nbt:"txt.f5",storage:"rlk:flow",interpret:true}
 execute unless score #flCf fl matches 1 in minecraft:overworld run forceload add 901 602
 scoreboard players set #flCf fl 1
 execute unless score #fieldPhase field matches 1..2 run function rlk:field/build/start

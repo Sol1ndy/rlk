@@ -1,18 +1,18 @@
 # 맞힘 (@s = 검객 · 추격 허스크): 피해 문맥(근접 1, 등급 0 · 우두머리 1, 패링 불가 검객 #hcNP 1) → 플레이어로 player/hit_in(패링 · 닷지 판정 →
-# 방어 → 체력). 원피해 30 · 40(패링 불가) · 45(우두머리) · 20(추격 허스크) → 방어 38 뒤 24 · 32 · 36 · 16(최대 체력 268). 넉백 없음.
+# 방어 → 체력). 원피해 30 · 40(패링 불가) · 35(우두머리) · 20(추격 허스크) → 방어 38 뒤 24 · 32 · 28 · 16(최대 체력 268). 넉백 없음.
 # 퍼펙트 패링이면 이 몹의 균형치 한 칸
 # (player/def/par3_go 가 rlk_hc_atk 에서 깎는다)
 tag @e[tag=rlk_hc_atk] remove rlk_hc_atk
 tag @s add rlk_hc_atk
 scoreboard players set #hcK tmp 1
 scoreboard players set #hcC tmp 0
-execute if entity @s[tag=rlk_elite] run scoreboard players set #hcC tmp 1
+execute if entity @s[tag=rlk_fl_el] run scoreboard players set #hcC tmp 1
 scoreboard players set #hcNP tmp 0
 execute if entity @s[tag=rlk_fl_np] run scoreboard players set #hcNP tmp 1
 scoreboard players set #hcND tmp 0
 scoreboard players set #cmDmg tmp 30
 execute if entity @s[tag=rlk_fl_np] run scoreboard players set #cmDmg tmp 40
-execute if entity @s[tag=rlk_elite] run scoreboard players set #cmDmg tmp 45
+execute if entity @s[tag=rlk_fl_el] run scoreboard players set #cmDmg tmp 35
 execute if entity @s[tag=rlk_fl_ch] run scoreboard players set #cmDmg tmp 20
 scoreboard players set #cmKB tmp 0
 execute as @a[tag=player,scores={dead=0},limit=1] run function rlk:player/hit_in

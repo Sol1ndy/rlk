@@ -117,9 +117,9 @@ scoreboard objectives remove moveSpeed
 scoreboard objectives remove msid
 scoreboard objectives remove pid
 scoreboard objectives remove rcT
+scoreboard objectives remove spkP
 scoreboard objectives remove rcU
 scoreboard objectives remove room
-scoreboard objectives remove stacks
 scoreboard objectives remove stepT
 scoreboard objectives remove stunT
 scoreboard objectives remove swCut

@@ -270,7 +270,10 @@ w('init', '\n'.join(
        'execute unless score #mbLost mb matches 0.. run scoreboard players set #mbLost mb 0',
        '# special bosses: a running special fight (#spOn), a start waiting for the arena (#spWait), the fight kind',
        'execute unless score #spOn mb matches 0.. run scoreboard players set #spOn mb 0',
-       'scoreboard players set #spWait mb 0',
+       '# 12-22c: a start that waits for its arena goes on after a load (the scheduled sp/retry is saved with the world); set to 0',
+       '# here, #spOn stayed 1 with nobody retrying: the player was shut in the empty arena',
+       'execute unless score #spWait mb matches 0.. run scoreboard players set #spWait mb 0',
+       'execute if score #spWait mb matches 1 run schedule function rlk:mboss/sp/retry 10t replace',
        'execute unless score #mbKind mb matches 0.. run scoreboard players set #mbKind mb 0',
        'execute unless score #mbMusPh mb matches 0.. run scoreboard players set #mbMusPh mb 0',
        'execute unless score #mbArBuild mb matches 0.. run scoreboard players set #mbArBuild mb 0',
@@ -725,6 +728,11 @@ scoreboard players set #mbLowG mb 0
 # right after this function), so a pause, a missing player or body and every exit path release the player at once.
 scoreboard players set #mbCam mb 0
 execute if entity @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run return run function rlk:mboss/world
+# 12-22c: no body seen is not a lost body while the arena's entities are not loaded yet (a single-player "Save and Quit" in the
+# fight, then the world opened again: the first ticks run before any chunk is up) or while nobody is on: wait, the fight
+# goes on when they are back. Not in the death sequence (#mbSt 2: her body goes in it).
+execute if score #mbOn mb matches 1 unless score #mbSt mb matches 2 unless entity @a[tag=player,limit=1] run return 0
+execute if score #mbOn mb matches 1 unless score #mbSt mb matches 2 unless function rlk:mboss/ar/loaded run return 0
 execute if score #mbOn mb matches 1 run function rlk:mboss/sp/won
 function rlk:mboss/cleanup_aux
 function rlk:mboss/bars_hide
@@ -2811,9 +2819,9 @@ spectate @CAM1@
 w('cam/hold_in', f"""
 # FN-cam: the first held tick (@s = the player): the hold tag (view/tick rests while it is on: no avatar move, no aim,
 # no re-seat), the game mode to give back (a tag: survival / creative; neither = adventure), the place to return to (the
-# avatar's, kept in storage because a /reload removes the avatar), the sprint FOV modifier off, the F5 crosshair title
-# blanked (unless an overlay title is up: vBig), the sidebar off, then spectator mode (which dismounts the player from the
-# F5 seat) and the seat removed (an armour stand: a spectator would see its ghost; mboss/cam/back makes it again).
+# avatar's, kept in storage because a /reload removes the avatar), the F5 crosshair title blanked (unless an overlay
+# title is up: vBig), then spectator mode (which dismounts the player from the F5 seat) and the seat removed (an armour
+# stand: a spectator would see its ghost; mboss/cam/back makes it again).
 tag @s add @CAMH@
 tag @s remove {L.CAM_GM_TAGS['survival']}
 tag @s remove {L.CAM_GM_TAGS['creative']}
@@ -2823,10 +2831,7 @@ data remove storage rlk:mboss camret
 execute store result storage rlk:mboss camret.x double 0.01 run data get entity @e[tag=rlk_av,limit=1] Pos[0] 100
 execute store result storage rlk:mboss camret.y double 0.01 run data get entity @e[tag=rlk_av,limit=1] Pos[1] 100
 execute store result storage rlk:mboss camret.z double 0.01 run data get entity @e[tag=rlk_av,limit=1] Pos[2] 100
-execute if score #spr view matches 1 run attribute @s minecraft:movement_speed modifier remove rlk:view_sprint
-scoreboard players set #spr view 0
 execute unless score @s vBig matches 1.. run title @s title {{text:""}}
-scoreboard objectives setdisplay sidebar
 # A left click of a spectator spectates the entity under the pick ray (the avatar, the boss body): both ranges forced to
 # 0 (total x (1 - 1): the base and the other modifiers stay) make every pick a miss on the client; nothing is sent.
 attribute @s minecraft:entity_interaction_range modifier add {L.CAM_MOD} -1 add_multiplied_total
@@ -2849,9 +2854,9 @@ w('cam/release', f"""
 # when the request has stopped (a sequence's end / cancel / skip to an unlocked state, a pause: death, Ronova's revive,
 # the selection screen, a missing player or body), by mboss/cam/hold (no fight, the live camera gone), by cleanup_fight
 # (won, cancelled, cleanup, abort, the tests, uninstall) and by mboss/init (/reload); a player who logged out held is
-# released by rlk:tick in their first tick back. Un-spectate, the stored game mode, the hold's attribute modifiers and
-# the sidebar back, back to the avatar's place facing the boss, on the F5 seat again; the cinematic actor goes and the
-# avatar shows (char/cine/stop, when lane H3's exists); loot lines that were held back during the lock are told now.
+# released by rlk:tick in their first tick back. Un-spectate, the stored game mode and the hold's attribute modifiers
+# back, back to the avatar's place facing the boss, on the F5 seat again; the cinematic actor goes and the avatar shows
+# (char/cine/stop, when lane H3's exists). This pack shows no sidebar.
 execute unless entity @s[tag=@CAMH@] run return 0
 tag @s remove @CAMH@
 execute if entity @s[gamemode=spectator] run spectate
@@ -2864,7 +2869,6 @@ attribute @s minecraft:entity_interaction_range modifier remove {L.CAM_MOD}
 attribute @s minecraft:block_interaction_range modifier remove {L.CAM_MOD}
 attribute @s minecraft:scale modifier remove {L.CAM_MOD}
 attribute @s minecraft:camera_distance modifier remove {L.CAM_MOD}
-scoreboard objectives setdisplay sidebar {L.CAM_SIDEBAR}
 scoreboard players set {L.CAM_RESEND[0]} {L.CAM_RESEND[1]} 0
 function rlk:mboss/cam/unveil
 # dead / in the selection space: those own the player's place (as view/teardown)
@@ -3690,7 +3694,7 @@ w('sp/reward', '''
 title @a[tag=player] times 8 50 14
 title @a[tag=player] subtitle ""
 execute unless data storage rlk:mboss cur.winWord run title @a[tag=player] title [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{text:" 처치",color:"#FFE08A",bold:true}]
-execute if data storage rlk:mboss cur.winWord run title @a[tag=player] title [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{text:" "},{nbt:"cur.winWord",storage:"rlk:mboss",color:"#FFE08A",bold:true}]
+execute if data storage rlk:mboss cur.winWord run title @a[tag=player] title [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{text:" "},{nbt:"cur.winWord",storage:"rlk:mboss",interpret:true,color:"#FFE08A",bold:true}]
 scoreboard players set @a[tag=player] vBig 72
 scoreboard players set @a[tag=player] ttlT 72
 # hr FN-b: per-special reward hooks (registry rwHook)

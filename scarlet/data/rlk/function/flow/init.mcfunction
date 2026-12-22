@@ -1,11 +1,13 @@
 # 흐름(flow/**) 초기화: rlk:load 가 flow/on_join 줄 바로 앞에서 부른다(멱등). 점수 · 글 표 · 이야기 맵의 세계 규칙 · 맵(처음 한 번 짓기).
 # 진행 점수(목표 fl): #flSt 단계(0 자리에 서기 전, 1 ~ 4 다음 공터, 5 경기장 입구 열림, 6 홍련전, 7 격파) · #flZs 지금 공터(0 기다림, 1 싸움)
 # · #flPl 처음 자리에 섬 · #flHold 맵 짓기 대기 · #flG<n> 관문 n 을 닫아 둠(5 = 경기장 틈) · #flGen 자리 표시 몹 세대.
-# 엔티티 점수: flTk 수련 검객의 타격 시계 · flGn 그 몹의 세대. 트리거 flRetry(클리어 화면의 버튼).
+# 엔티티 점수: flTk 수련 검객의 타격 시계 · flGn 그 몹의 세대 · flSd 추격 허스크의 번호(겹쳤을 때 비켜 서는 쪽). 트리거 flRetry(클리어 화면의 버튼).
 scoreboard objectives add fl dummy
 scoreboard objectives add flTk dummy
 scoreboard objectives add flGn dummy
 scoreboard objectives add flRetry trigger
+scoreboard objectives modify flRetry displayname {text:"다시 하기",font:"minecraft:default"}
+scoreboard objectives add flSd dummy
 function rlk:flow/text
 # 맵(맵 레인 tools/build_field.py): 목표 field · 자연 스폰 · 시간 · 날씨 끄기 · 자리에 따른 하늘 고리(그믐 · 멈춘 시계) · 맵 지점(rlk:field map)
 function rlk:field/init
@@ -26,6 +28,7 @@ execute unless score #flZs fl matches 0.. run scoreboard players set #flZs fl 0
 execute unless score #flPl fl matches 0.. run scoreboard players set #flPl fl 0
 execute unless score #flHold fl matches 0.. run scoreboard players set #flHold fl 0
 execute unless score #flGen fl matches 0.. run scoreboard players set #flGen fl 0
+scoreboard players set #flChT fl 0
 execute unless score #flDg fl matches 0.. run scoreboard players set #flDg fl 0
 execute unless score #flTry fl matches 0.. run scoreboard players set #flTry fl 0
 execute unless score #flG1 fl matches 0.. run scoreboard players set #flG1 fl 0

@@ -145,7 +145,10 @@ execute unless score #mbCine mb matches 0.. run scoreboard players set #mbCine m
 execute unless score #mbLost mb matches 0.. run scoreboard players set #mbLost mb 0
 # special bosses: a running special fight (#spOn), a start waiting for the arena (#spWait), the fight kind
 execute unless score #spOn mb matches 0.. run scoreboard players set #spOn mb 0
-scoreboard players set #spWait mb 0
+# 12-22c: a start that waits for its arena goes on after a load (the scheduled sp/retry is saved with the world); set to 0
+# here, #spOn stayed 1 with nobody retrying: the player was shut in the empty arena
+execute unless score #spWait mb matches 0.. run scoreboard players set #spWait mb 0
+execute if score #spWait mb matches 1 run schedule function rlk:mboss/sp/retry 10t replace
 execute unless score #mbKind mb matches 0.. run scoreboard players set #mbKind mb 0
 execute unless score #mbMusPh mb matches 0.. run scoreboard players set #mbMusPh mb 0
 execute unless score #mbArBuild mb matches 0.. run scoreboard players set #mbArBuild mb 0

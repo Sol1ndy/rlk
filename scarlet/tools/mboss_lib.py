@@ -663,7 +663,7 @@ def bars(on):
 #   CAM_TEXT_D blocks before the eye, in the lower third (cam_line / cam_hint).
 # The hold: spectator mode + `spectate` every tick; the player's interaction ranges forced to 0 (a left click picks no
 # entity: no camera jump), the own camera distance and scale set so that the player's own F5 picture, if the client ever
-# shows it for a frame, is the shot's; the sidebar off; the F5 seat (an armour stand: a ghost) removed and made again at the
+# shows it for a frame, is the shot's; the F5 seat (an armour stand: a ghost) removed and made again at the
 # hand-back. Shift ends a spectate inside the game's own player tick, after every function: mboss/cam/post (the reward of
 # the tick advancement rlk:mboss/cam_post, armed by the hold each tick; ServerPlayer.tick triggers it right after its own
 # camera handling) spectates again in the same server tick, and re-sends the camera for real (`spectate` to the player and
@@ -684,7 +684,6 @@ CAM_RESEND_HOLD = 3                                                    # ... at 
 CAM_MOD = 'rlk:mb_cam'                                                 # the id of the hold's attribute modifiers
 CAM_ADV = 'rlk:mboss/cam_post'                                         # the tick advancement whose reward is mboss/cam/post
 CAM_IN_PRED = 'rlk:mboss_cam_in'                                       # any movement key down (a free client could fly)
-CAM_SIDEBAR = 'stacks'                                                 # the pack's sidebar objective (load.mcfunction)
 # Round Y (lane YC; y_brief §2 "YC" 1): what a spectator must not see during a hold. A spectator sees every INVISIBLE living
 # entity as a 15 % ghost drawn with the entity's texture (LivingEntityRenderer: colour 0x26FFFFFF; no flag turns it off). The
 # pack blanks the two that exist in a hold (the boss body's husk texture, the avatar's skin: tools/build_blank_tex.py), but a

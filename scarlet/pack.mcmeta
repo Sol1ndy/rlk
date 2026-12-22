@@ -3,5 +3,13 @@
     "description": "홍련 단독 전투 · 빌드 12-22b",
     "min_format": 121,
     "max_format": 121
+  },
+  "filter": {
+    "block": [
+      {
+        "namespace": "minecraft",
+        "path": "advancement/.*"
+      }
+    ]
   }
 }

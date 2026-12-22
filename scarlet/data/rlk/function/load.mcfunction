@@ -147,13 +147,15 @@ scoreboard objectives add cmEl dummy
 scoreboard objectives add vBig dummy
 scoreboard objectives add vTtp dummy
 
+# 닷지 키(바닐라 「달리기」 키)가 지난 틱에 눌려 있었는지(player/def/input · key_dodge)
+scoreboard objectives add spkP dummy
+
 # F5 위쪽 시점: 웅크리기 직전 상태 · 우클릭(사용 중) 표시 · 누른 틱 수
 scoreboard objectives add rcU dummy
 scoreboard objectives add rcT dummy
 
-# 사이드바(mboss/cam/release 가 되돌려 놓는 표시; 이 팩에서는 비어 있다)
-scoreboard objectives add stacks dummy {"text":"스택","color":"gold"}
-scoreboard objectives setdisplay sidebar stacks
+# 사이드바는 쓰지 않는다(12-22c: 빈 목표 「스택」의 제목 상자가 화면 오른쪽에 남던 것. 예전 판으로 만든 월드에서도 지운다)
+scoreboard objectives remove stacks
 
 # 죽어도 인벤토리를 떨구지 않음(무기 아이템이 쏟아지지 않게)
 gamerule keep_inventory true
@@ -253,19 +255,14 @@ scoreboard players set #stCrD tmp 150
 # 액션바 HP 바 칸 수 (바꾸면 p10 의 HPSEG 로 다시 만든 player/hud/setup 과 같아야 함)
 scoreboard players set #hudHpSeg tmp 30
 
-# 시점 시스템(숄더뷰): 걷는 속도(칸/틱 × 10000, 이동 속도 100% 기준) / 달리기 배율(%)
+# 시점 시스템(숄더뷰): 걷는 속도(칸/틱 × 10000, 이동 속도 100% 기준). 달리기는 없다(「달리기」 키 = 닷지: player/def/input)
 scoreboard players set #viewWalk tmp 2159
-scoreboard players set #viewSprint tmp 130
-scoreboard players set #viewSprintOoc tmp 200
-# round Y: 달리기 배율이 목표(전투 밖 #viewSprintOoc · 전투 중 #viewSprint)로 다가가는 빠르기(%p / 틱; view/sprint_ramp). 10 = 전투 밖 달리기가
-# ×1.4 로 시작해 7틱째에 ×2.0. 0 = 가속 없이 바로(11-16 판의 동작)
-scoreboard players set #viewSprintAcc tmp 10
-# 평타를 휘두르는 동안(swHold) 걷는 속도(%, 달리기 배율 없음). 숄더뷰 · F5 시점의 아바타(view/move). 1인칭은 걷기를 늦추지 않고
+# 평타를 휘두르는 동안(swHold) 걷는 속도(%). 숄더뷰 · F5 시점의 아바타(view/move). 1인칭은 걷기를 늦추지 않고
 # 점프만 막는다(이동 속도 속성을 낮추면 바닐라가 화면을 확대함, player/swing/tick). 사용자 12-13 「공격 시 슬로우 효과의 세기와
 # 지속시간을 줄여」: 50 → 75(느려짐 절반 → 4분의 1), 그리고 휘두르기마다 처음 #swSlowT 틱만 느려진다(전에는 휘두르는 내내).
 scoreboard players set #swSlow tmp 75
 # 휘두르기 하나에서 느려지는 틱 수(휘두르기를 시작한 틱부터; swT, player/swing/tick). 그 뒤에는 휘두르는 중이어도 걷는 속도 그대로
-# (달리기 배율 · 점프 · 몸 돌리기는 휘두르기가 끝날 때까지 지금처럼 막힘). 0 = 느려지지 않음, 9999 = 휘두르는 내내(12-13 전의 동작)
+# (점프 · 몸 돌리기는 휘두르기가 끝날 때까지 지금처럼 막힘). 0 = 느려지지 않음, 9999 = 휘두르는 내내(12-13 전의 동작)
 scoreboard players set #swSlowT tmp 6
 scoreboard players set #2 tmp 2
 
@@ -295,7 +292,6 @@ data remove storage rlk:view opt
 data remove storage rlk:view optv
 data remove storage rlk:view st
 data remove storage rlk:view pr
-execute unless score #spr view matches 0..1 run scoreboard players set #spr view 0
 function rlk:view/rays
 team add rlk_cam
 team modify rlk_cam seeFriendlyInvisibles false

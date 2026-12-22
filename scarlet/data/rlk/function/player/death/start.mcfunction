@@ -9,12 +9,10 @@ scoreboard players set #dthHov tmp 0
 scoreboard players set #dthCd tmp 0
 function rlk:player/death/cfg
 data remove storage rlk:death ret
-# 하던 것을 끝낸다: 닷지 이동 · 웅크림 · 잔상(player/dodge/cut), 걸음, 달리기 시야. 클립은 사망 동작(pose_on)이 이어 받거나 다음 char/motion/tick 의 dead 줄이, 박자 · 패링 ·
+# 하던 것을 끝낸다: 닷지 이동 · 웅크림 · 잔상(player/dodge/cut), 걸음. 클립은 사망 동작(pose_on)이 이어 받거나 다음 char/motion/tick 의 dead 줄이, 박자 · 패링 ·
 # 넉백 · 휘두르기 · 지도는 예전의 dead 가드(player/def/beat/clock · player/knockback/tick · player/swing/tick · view/map_tick)가 이 틱이나 다음 틱에 끝낸다
 scoreboard players set @s stepT 0
 function rlk:player/dodge/cut
-execute if score #spr view matches 1 run attribute @s minecraft:movement_speed modifier remove rlk:view_sprint
-scoreboard players set #spr view 0
 # 몸: 맞지도 밀리지도 않게. F5 = 아바타(무적 + 가로 자리 고정 player/death/pin), 개발자 모드 = 플레이어 자신(이동 · 점프 · 밀림 잠금)
 execute as @e[tag=rlk_av,limit=1] run data merge entity @s {Invulnerable:1b}
 execute if entity @e[tag=rlk_av,limit=1] run function rlk:view/stop_h

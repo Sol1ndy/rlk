@@ -2,9 +2,9 @@
 # regen_all.sh [<pack dir>]: run every datapack-side Python generator of the scarlet/ pack (홍련 only) in order, then the
 # pack checker. Afterwards `git status` must list only the files your change owns, and a second run must change nothing
 # (gate "regenerate twice -> identical").
-# Order: mboss core (registry: scarlet only) -> arenas (plaza, hr_field) -> the wild valley map (field/**, structure/field,
-#   the overworld dimension, the arena sky timeline) -> 홍련 FX kit (--skip-rp) -> 홍련 module -> balance gauge ->
-#   parry / dodge glyph commands -> check_mboss_pack.
+# Order: mboss core (registry: scarlet only) -> arenas (plaza, hr_field) -> 홍련 FX kit (--skip-rp) -> 홍련 module ->
+#   balance gauge -> parry / dodge glyph commands -> check_mboss_pack; the wild valley map (field/**, structure/field, the
+#   overworld dimension, the arena sky timeline) runs beside them from the start.
 # The resource-pack side is NOT run here (README.md 「생성기와 빌드 순서」): the node builders
 #   node tools/build_player_rig.mjs --datapack . --resourcepack <RP>   (also writes char/motion/**, char/cine/**: run it
 #                                                                       after editing tools/player_motion/** or the rig builders)
@@ -20,16 +20,19 @@ if [ -n "$RLK_REGEN_LOGDIR" ]; then mkdir -p "$RLK_REGEN_LOGDIR"; LOG=$(mktemp "
 else LOG=$(mktemp "${TMPDIR:-/tmp}/rlk_regen.XXXXXX.log"); fi
 fail=0
 run() { echo "== $*"; if ! timeout 900 python3 "$@" > "$LOG" 2>&1; then echo "FAILED: $*"; tail -20 "$LOG"; fail=1; fi; }
+# the wild valley map (tools/dev/plan/split/map.md) is the slow one (about 45 s on 4 CPUs) and shares no output with the others (only
+# the module tools/field_terrain.py with the arena theme): it runs beside them, and its result is read at the end
+FLOG="$LOG.field"; echo "== tools/build_field.py (beside the others)"
+timeout 900 python3 tools/build_field.py > "$FLOG" 2>&1 & FPID=$!
 run tools/build_mboss_core.py
 run tools/build_mboss_arena.py
-# the wild valley map (map lane, tools/dev/plan/split/map.md): it reads the hr_field theme's terrain module, so after the arenas
-run tools/build_field.py
 run tools/build_mboss_hr_fx.py --skip-rp
 run tools/build_mboss_scarlet.py
 # balance gauge (combat overhaul lane B): rlk:bal/** (datapack only here; the font with --resourcepack)
 run tools/build_balance.py
 # parry / dodge effect glyph commands: player/def/fx/g/** (datapack only here; the font with --resourcepack)
 run tools/build_combat_fx.py
+if ! wait $FPID; then echo "FAILED: tools/build_field.py"; tail -20 "$FLOG"; fail=1; fi; rm -f "$FLOG"
 run tools/check_mboss_pack.py
 tail -1 "$LOG"; rm -f "$LOG"
 echo "== done (failures: $fail)"; exit $fail

@@ -4,8 +4,8 @@ execute unless score @s dead matches 1 at @e[tag=rlk_av,limit=1] run tp @s ~ ~ ~
 function rlk:view/ride_off
 kill @e[tag=rlk_view]
 effect clear @s minecraft:invisibility
+# 예전 판의 달리기 시야 수정자(지금은 붙이지 않음)
 attribute @s minecraft:movement_speed modifier remove rlk:view_sprint
-scoreboard players set #spr view 0
 attribute @s minecraft:gravity base set 0.08
 attribute @s minecraft:camera_distance base reset
 team join rlk_stun @s

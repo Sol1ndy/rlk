@@ -585,11 +585,15 @@ def feature_at(gx, gz):
     if arena:
         return None
     if f <= 0:
-        # the floor: boulders near the edges only, a rare fallen log; trees stand only on the hills
+        # the floor: boulders near the edges only, clear of the trodden path; trees stand only on the hills
         fv = f_valley(ax, az)
         if fv > 0 or fv < -3.5 or r > 0.10:
             return None
-        return ('boulder', ax, az, {'r': 0.9 + 0.7 * mix(gx, gz, 309), 'floor': True, 'ph': ph})
+        r_b = 0.9 + 0.7 * mix(gx, gz, 309)
+        pl = path_lat(ax, az)
+        if pl is not None and abs(pl[0]) < 1.5 + r_b + 1.2:
+            return None                # 12-22c: none on or beside the trodden path (four lay across it and slowed a walker)
+        return ('boulder', ax, az, {'r': r_b, 'floor': True, 'ph': ph})
     top = top_y(ax, az)
     if top == GROUND or keep_out_dist(ax + 0.5, az + 0.5) < REACH + 2:
         return None                    # the plain beyond the hills stays the world's bare grass; nothing near another arena
@@ -880,16 +884,23 @@ def path_offset(s):
     return 2.4 * (vnoise(s, 0.0, 26.0, 501) - 0.5) * 2
 
 
-def path_cell(x, z):
-    """the trodden path on the floor: (width class) or None"""
+def path_lat(x, z):
+    """(signed lateral distance of a column's centre from the trodden path's centreline, s) or None far from the path"""
     pn = path_near(x + 0.5, z + 0.5)
-    if pn is None or not walkable(x, z):
+    if pn is None:
         return None
     d, s, w = pn
     px, pz, _w, (dx, dz) = path_at(s)
     off = path_offset(s) * min(1.0, max(0.0, (w - 2.5) / 2.0))
-    # signed lateral distance from the offset centreline
-    lat = (x + 0.5 - px) * (-dz) + (z + 0.5 - pz) * dx - off
+    return (x + 0.5 - px) * (-dz) + (z + 0.5 - pz) * dx - off, s
+
+
+def path_cell(x, z):
+    """the trodden path on the floor: (width class) or None"""
+    pl = path_lat(x, z)
+    if pl is None or not walkable(x, z):
+        return None
+    lat, s = pl
     half = 1.15 + 0.35 * vnoise(s, 3.0, 11.0, 503)
     if s > LENGTH - 12:
         return None

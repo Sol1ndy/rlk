@@ -5,7 +5,7 @@
     "enabled: false keeps an entry out of the game (no runtime registry line, no dispatch) until its module F:<fn root>/ exists (fn below).",
     "kind: \"special\" only (the mid-boss roll, the chapter bosses and the room rift are gone): sbyid.<id> = the full record; a fight starts with F:mboss/sp/start {id} (F:boss/test/special {id} for tests), in chapter mode (#mbMode 1, #mbKind 2) in its own arena.",
     "hp: the body's FINAL max HP (no level system any more: 5049 = 홍련's old hp 225 x the level curve of her old level 16, 2244 %). atk: base hit (raw damage before the hit coefficient).",
-    "dmgMul: % applied to every hit on the player (raw = atk x coef % x dmgMul % floored). atkMul: then x atkMul % (floored) = the fixed boss strength that replaced the old level curve of the hit (323 = (100 + 14 x 15 + 6 x 15^2 / 100) % at level 16); the player's defence (load: #defK / player def) comes after.",
+    "dmgMul: % applied to every hit on the player (raw = atk x coef % x dmgMul % floored). atkMul: then x atkMul % (floored) = the fixed boss strength that replaced the old level curve of the hit (323 = (100 + 14 x 15 + 6 x 15^2 / 100) % at level 16); the player's defence (load: #defK / player def) comes after. 12-22c: 145, because nothing heals in this pack's fight: at 323 an average player (80 % of the cues, sigma 1.5 t) never won (0 of 10 runs), at 145 about 2 of 3; the hit tiers stay apart (5 / 6 / 8 / 10 HP). 323 is the old strength.",
     "scale: hitbox husk scale attribute. hit: click-shield size {w,h} in blocks. intro/death: maximum intro / death-sequence ticks.",
     "arena: the arena id, a key of arenas{} (the top-level arena = the engine's default plaza: never built by this pack, kept because the engine defaults to it). theme on a boss entry is informational only (the arena's own theme rules).",
     "music: {ph: {ev: minecraft:music.* sound event, len: ticks (0 = play once)}}, ph = \"1\"..\"9\" (F:mboss/music/set {ph}).",
@@ -33,7 +33,7 @@
     {
       "id": "scarlet", "n": 21, "bal": true, "fn": "boss/scarlet", "kind": "special", "enabled": true,
       "name": "홍련", "sub": "월하곡", "color": "#E8466A",
-      "hp": 5049, "atk": 12, "atkMul": 323, "dmgMul": 135,
+      "hp": 5049, "atk": 12, "atkMul": 145, "dmgMul": 135,
       "scale": 1.0, "hit": {"w": 1.2, "h": 2.4}, "intro": 1450, "death": 1390, "deathSnd": false,
       "winWord": "도전 성공", "rwHook": false, "poof": false,
       "arena": "hr_field", "theme": "hr_field", "phases": [100],

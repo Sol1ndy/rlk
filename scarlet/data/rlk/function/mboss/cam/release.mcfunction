@@ -2,9 +2,9 @@
 # when the request has stopped (a sequence's end / cancel / skip to an unlocked state, a pause: death, Ronova's revive,
 # the selection screen, a missing player or body), by mboss/cam/hold (no fight, the live camera gone), by cleanup_fight
 # (won, cancelled, cleanup, abort, the tests, uninstall) and by mboss/init (/reload); a player who logged out held is
-# released by rlk:tick in their first tick back. Un-spectate, the stored game mode, the hold's attribute modifiers and
-# the sidebar back, back to the avatar's place facing the boss, on the F5 seat again; the cinematic actor goes and the
-# avatar shows (char/cine/stop, when lane H3's exists); loot lines that were held back during the lock are told now.
+# released by rlk:tick in their first tick back. Un-spectate, the stored game mode and the hold's attribute modifiers
+# back, back to the avatar's place facing the boss, on the F5 seat again; the cinematic actor goes and the avatar shows
+# (char/cine/stop, when lane H3's exists). This pack shows no sidebar.
 execute unless entity @s[tag=rlk_mb_camh] run return 0
 tag @s remove rlk_mb_camh
 execute if entity @s[gamemode=spectator] run spectate
@@ -17,7 +17,6 @@ attribute @s minecraft:entity_interaction_range modifier remove rlk:mb_cam
 attribute @s minecraft:block_interaction_range modifier remove rlk:mb_cam
 attribute @s minecraft:scale modifier remove rlk:mb_cam
 attribute @s minecraft:camera_distance modifier remove rlk:mb_cam
-scoreboard objectives setdisplay sidebar stacks
 scoreboard players set #mbCamRe mb 0
 function rlk:mboss/cam/unveil
 # dead / in the selection space: those own the player's place (as view/teardown)

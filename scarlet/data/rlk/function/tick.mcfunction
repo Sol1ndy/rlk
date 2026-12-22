@@ -68,6 +68,10 @@ execute if entity @e[tag=rlk_mshield,limit=1] run function rlk:combat/mshield_ti
 # 커스텀 몹(cm)은 이 팩에 없다(README 「열린 항목」: 몹 생성기가 마련할 것)
 # 중간보스(tools/build_mboss_core.py): 전투가 시작된 뒤에만(#mbLive) 전투 · 공격 판정 · 보스바, 몸체가 없어지면 남은 보조 엔티티와 보스바 정리
 execute if score #mbLive mb matches 1 run function rlk:mboss/main
+# 전투가 없는데 홍련의 몸 · 장식이 남아 있으면 지운다(엔딩 중에 월드를 저장하고 나갔다가 다시 열면, 처치는 이미 인정됐고 몸은 몇 틱 뒤에
+# 읽힌다). 0.5초마다. 장식(달무리)은 몸보다 늦게 읽히는 청크에 있어 따로 본다
+execute unless score #mbLive mb matches 1 if score #aggT tmp matches 0 if entity @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run function rlk:mboss/cleanup_aux
+execute unless score #mbLive mb matches 1 if score #aggT tmp matches 0 if entity @e[type=minecraft:item_display,tag=rlk_hr_deco,limit=1] run function rlk:mboss/cleanup_aux
 # 연출 카메라 잠금(FN-cam, tools/build_mboss_core.py mboss/cam/*): 보스 모듈이 이번 전투 틱에 요청했으면(#mbCam 1; mboss/main 이 틱마다 지우고
 # 모듈의 틱이 다시 켬) 플레이어를 관전 모드로 카메라 거치대(#mbCamId 1 = rlk_mb_cam1, 2 = rlk_mb_cam2)에 붙여 두고(관전 중 Shift 는 관전을
 # 풀므로 틱마다 다시 spectate), 요청이 멈추면(연출 끝 · 취소 · 멈춤 · 사망 · /reload · 정리) 잡혀 있던 플레이어(태그 rlk_mb_camh)를 바로 푼다:
