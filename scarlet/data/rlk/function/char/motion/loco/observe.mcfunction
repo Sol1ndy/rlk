@@ -32,7 +32,6 @@ scoreboard players operation #pmMinor tmp /= #pmEight tmp
 scoreboard players operation #pmMove tmp += #pmMinor tmp
 scoreboard players set @s pmWantMode 0
 execute if score #pmMove tmp matches 2.. if score #inAct view matches 1 run scoreboard players set @s pmWantMode 1
-execute if score @s pmWantMode matches 1 if score #sprNow view matches 1 run scoreboard players set @s pmWantMode 2
 execute if score @s dashMoveT matches 1.. run scoreboard players set @s pmWantMode 2
 execute unless data entity @e[tag=rlk_av,limit=1] {OnGround:1b} run scoreboard players set @s pmWantMode 3
 scoreboard players set @s pmLocSpeed 100

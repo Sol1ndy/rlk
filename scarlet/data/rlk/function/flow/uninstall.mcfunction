@@ -14,6 +14,7 @@ scoreboard objectives remove fl
 scoreboard objectives remove flTk
 scoreboard objectives remove flGn
 scoreboard objectives remove flSd
+scoreboard objectives remove flCt
 scoreboard objectives remove flRetry
 data remove storage rlk:flow txt
 data remove storage rlk:flow zc

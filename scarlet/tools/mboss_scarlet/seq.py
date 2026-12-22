@@ -93,7 +93,7 @@ CAM = {1: L.cam_sel(1), 2: L.cam_sel(2)}
 # follow's cache; rig/tick's own follow later in the tick runs in the stale execution position of the hook)
 RIG_NOW = f'execute at @s rotated as @s rotated ~ 0 run {api.rig("follow_now")}'
 SKIP_FP, SKIP_STEP_FP, SKIP_DONE_FP, SKIP_NOW_FP = '#sq_sk', '#sq_sks', '#sq_skd', '#sq_skn'   # the skip input (skipin)
-SKIP_KEY_HINT = ' · Space 길게'                                       # the pack's control hint after api.SKIP_TEXT
+SKIP_KEY_HINT = api.SKIP_HINT                                        # the pack's control hint after api.SKIP_TEXT (in words)
 SKIP_COLS = ('#A8A8B0', '#BEBEC5', '#D3D3D9', '#E9E9EC', '#FFFFFF')   # the prompt brightening in api.SKIP_STEPS steps
 LINE_GAP = 2                                                         # ticks per typing step (two syllables per step)
 TYPE_SND = 'execute as @a[tag=player] at @s run playsound minecraft:block.note_block.hat voice @s ~ ~ ~ 0.3 1 0'
@@ -361,14 +361,14 @@ def skip_cams(tr, shot):
 def skip_files(W, name, tr):
     """seq/<name>/skipin (+ skipgo, skipoff): the skip input of a locked sequence, every tick of it (@s = the body): the jump
     key held api.SKIP_HOLD ticks inside api.SKIP[name]['window'] (Shift ends a spectate inside the game: it is no input
-    here); the prompt 「⊙ 건너뛰기 · Space 길게」 on the camera's hint text, brightening in api.SKIP_STEPS steps (on the action
+    here); the prompt 「⊙ 건너뛰기 · (점프 키) 길게」 on the camera's hint text, brightening in api.SKIP_STEPS steps (on the action
     bar when no camera holds the player). The core's own Shift input rests (#skip hr -1: core/skip returns at once); its test
     hook #skp hr (the skip at that tick) is honoured here."""
     base = f'{SEQ}/{name}'
     (lo, hi), to = api.SKIP[name]['window'], api.SKIP[name]['to']
     held = f'entity @a[tag=player,tag={HOLD_TAG}]'
     comp = lambda k: (f'{{text:"",extra:[{{text:"{api.SKIP_TEXT}",color:"{SKIP_COLS[k]}"}},'      # noqa: E731
-                      f'{{text:"{SKIP_KEY_HINT}",color:"{SKIP_COLS[0]}"}}]}}')
+                      f'{api.skip_hint_c(SKIP_COLS[0])}]}}')
     rows = []
     for k in range(api.SKIP_STEPS + 1):
         a, b = (0, 0) if k == 0 else ((k - 1) * 5 + 1, k * 5 if k < api.SKIP_STEPS else api.SKIP_HOLD - 1)

@@ -298,6 +298,7 @@ team modify rlk_cam seeFriendlyInvisibles false
 # 경직용 팀: 몸(1인칭의 플레이어 / 숄더뷰의 아바타)이 들어 있고, 경직 중인 몹이 잠깐 들어온다
 team add rlk_stun
 team modify rlk_stun seeFriendlyInvisibles false
+execute as @e[tag=rlk_av] run function rlk:view/av_drop
 kill @e[tag=rlk_view]
 # 원형 경기장 plaza(중심 200 201 8, 청크 9개; 경기장 레지스트리의 n 0, 이 팩의 보스는 쓰지 않음)도 항상 불러와 둔다: 몸체 소환 · 정리가 같은 틱에 되어야 함
 execute in minecraft:overworld run forceload add 176 -16 223 31

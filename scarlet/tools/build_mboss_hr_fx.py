@@ -549,9 +549,9 @@ def warn_component():
 
 def skip_component(s):
     """the intro's actionbar prompt at brightness step s: 「⊙ 건너뛰기」 (api.SKIP_TEXT, verbatim) brightening, the hint
-    「 · Space 길게」 (api.SKIP_HINT) grey"""
+    「 · (점프 키) 길게」 (api.skip_hint_c) grey"""
     return (f'{{text:"",extra:[{{text:"{_jstr(api.SKIP_TEXT)}",color:"{SKIP_COLS[s]}",font:"minecraft:default"}},'
-            f'{{text:"{_jstr(api.SKIP_HINT)}",color:"{api.SKIP_COLOR}",font:"minecraft:default"}}]}}')
+            f'{api.skip_hint_c(api.SKIP_COLOR, "minecraft:default")}]}}')
 
 
 def paint_glyph(fn, w, h, ss=3):

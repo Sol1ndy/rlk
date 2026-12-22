@@ -375,7 +375,7 @@ def skip_files(W, ctx):
             # the actionbar stand-in while the kit is missing: the original's prompt verbatim + the control hint, the HUD held
             grey = ['#A8A8B0', '#BDBDC4', '#D0D0D6', '#E4E4E8', '#FFFFFF'][s]
             prompt.append((s, [f'title @a[tag=player] actionbar ["",{{text:"{api.SKIP_TEXT}",color:"{grey}"}},'
-                               f'{{text:"{api.SKIP_HINT}",color:"{grey}"}}]',
+                               f'{api.skip_hint_c(grey)}]',
                                'scoreboard players set @a[tag=player] hudHold 2']))
     clear = K.hud('skip', s=5) or 'title @a[tag=player] actionbar ""'
     rows = []

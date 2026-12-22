@@ -448,7 +448,15 @@ SKIP_HOLD, SKIP_T, SKIP_WINDOW = 20, 1290, (20, 1270)
 SKIP = {'intro': {'window': (20, 1270), 'to': 1290}, 'cs1': {'window': (40, 560), 'to': 566}}
 assert SKIP['intro'] == {'window': SKIP_WINDOW, 'to': SKIP_T}
 SKIP_TEXT = '⊙ 건너뛰기'      # the original's prompt, verbatim (actionbar, hudHold)
-SKIP_HINT = ' · Space 길게'      # the pack's control hint after it (round V: the skip is the jump key, never Shift)
+SKIP_HINT = ' · (점프 키) 길게'   # the pack's control hint after it (round V: the skip is the jump key, never Shift); drawn by skip_hint_c
+
+
+def skip_hint_c(col, font=''):
+    """the control hint as a text component: the player's own jump key (a keybind component), not the word Space"""
+    f = f',font:"{font}"' if font else ''
+    return f'{{text:" · ",color:"{col}"{f},extra:[{{keybind:"key.jump"}},{{text:" 길게"}}]}}'
+
+
 SKIP_COLOR, SKIP_STEPS = '#A8A8B0', 4    # grey; brightens in four 5-t steps while held (fx/hud/skip {s:0..4}, s 5 clears)
 P2_KIT = 'footage'        # question 5: the P1 kit with P2 recoveries + R1-R3 (all footage moves)
 # triggers (PLAN §4.3 A6, §4.7)

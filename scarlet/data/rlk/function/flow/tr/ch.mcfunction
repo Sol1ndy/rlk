@@ -4,13 +4,18 @@
 # 몸이 3칸 넘게 멀어지면(타격 중이 아닐 때) 다시 쫓는다(쉼은 쫓는 동안에도 줄어든다). 바닐라 공격력은 0 이라(flow/zone/k/ch) 멈추기 전에
 # 바닐라 근접이 닿아도 피해는 없다. 그로기 동안의 AI 는 균형치(bal/fam/noai_*)가 맡는다(멈춤 표식 rlk_fl_hold 는 그대로 둠).
 # 한 번에 하나씩 벤다: 한 허스크가 베기 시작하면 #flChT fl 26틱 동안 다른 허스크는 몸을 보며 기다린다(첫 공터에서 다섯이 한꺼번에 베어, 글을 읽고
-# 서 있던 사람이 8초 만에 쓰러지던 것). 겹쳐 서면 옆으로 비켜 선다(flow/tr/ch_side)
+# 서 있던 사람이 8초 만에 쓰러지던 것). 차례는 벤 횟수(flCt)가 가장 적은 허스크부터라 모두 돌아가며 벤다. 겹쳐 서면 옆으로 비켜 선다(flow/tr/ch_side)
 execute if score @s flTk matches 1.. run return run function rlk:flow/tr/tick
 execute if entity @s[tag=rlk_bal_grog] run return run function rlk:flow/tr/tick
 execute unless entity @s[tag=rlk_fl_hold] if entity @e[tag=rlk_body,distance=..2.6,limit=1] if predicate rlk:on_ground run function rlk:flow/tr/ch_stop
 execute if entity @s[tag=rlk_fl_hold] unless entity @e[tag=rlk_body,distance=..3,limit=1] run function rlk:flow/tr/ch_go
 execute if entity @s[tag=rlk_fl_hold] run function rlk:flow/tr/ch_side
-execute if entity @s[tag=rlk_fl_hold] if score @s flTk matches 0 if score #flChT fl matches 1.. at @s facing entity @e[tag=rlk_body,limit=1] feet run return run tp @s ~ ~ ~ ~ 0
+execute if score @s flTk matches 0 run scoreboard players operation #flMin fl = @s flCt
+execute if score @s flTk matches 0 run scoreboard players operation #flMin fl < @e[tag=rlk_fl_ch,tag=rlk_fl_hold,scores={flTk=0}] flCt
+execute if score @s flTk matches 0 if score @s flCt > #flMin fl run scoreboard players set #flMin fl -1
+execute if score #flChT fl matches 1.. run scoreboard players set #flMin fl -1
+execute if entity @s[tag=rlk_fl_hold] if score @s flTk matches 0 if score #flMin fl matches -1 at @s facing entity @e[tag=rlk_body,limit=1] feet run return run tp @s ~ ~ ~ ~ 0
 execute if entity @s[tag=rlk_fl_hold] if score @s flTk matches 0 run scoreboard players set #flChT fl 26
+execute if entity @s[tag=rlk_fl_hold] if score @s flTk matches 0 run scoreboard players add @s flCt 1
 execute if entity @s[tag=rlk_fl_hold] at @s run return run function rlk:flow/tr/tick
 execute if score @s flTk matches ..-1 run scoreboard players add @s flTk 1

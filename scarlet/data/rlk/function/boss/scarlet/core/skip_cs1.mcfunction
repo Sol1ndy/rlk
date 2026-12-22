@@ -1,5 +1,5 @@
 # The cs1 skip input (@s = body, every tick of the sequence; hr_design §3.0): from 40 to 560 the prompt
-# ⊙ 건너뛰기 · Space 길게 (hudHold); holding the jump key (rlk:in_jump; round V: Shift is no input) brightens it in 4 steps of 5 t, a release
+# ⊙ 건너뛰기 · (점프 키) 길게 (hudHold); holding the jump key (rlk:in_jump; round V: Shift is no input) brightens it in 4 steps of 5 t, a release
 # resets the count; 20 t held -> the skip (seq/cs1/skip, then #sq = 565: the next tick is 566).
 # Parked while a sequence of seq.py runs (seq/cs1/skipin holds #skip at -1 and reads the key itself): this input
 # only serves a stand-in sequence.

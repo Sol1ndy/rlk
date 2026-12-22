@@ -7,6 +7,7 @@ scoreboard players set @s flTk -20
 execute if entity @s[tag=rlk_fl_ch] run scoreboard players set @s mhp0 60
 execute if entity @s[tag=rlk_fl_ch] run scoreboard players operation @s flSd = #flSdN fl
 execute if entity @s[tag=rlk_fl_ch] run scoreboard players add #flSdN fl 1
+scoreboard players set @s flCt 0
 # 수련 검객: 신호를 두세 번은 보고 쓰러지게(120 이면 한 번 베고 쓰러졌다). 우두머리: 퍼펙트 패링 4번(보통 등급의 4칸)이 나올 만큼 오래 버틴다
 execute if entity @s[tag=rlk_fl_tr] run scoreboard players set @s mhp0 240
 execute if entity @s[tag=rlk_fl_el] run scoreboard players set @s mhp0 900

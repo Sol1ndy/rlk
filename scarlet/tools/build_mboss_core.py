@@ -749,6 +749,10 @@ execute unless entity @a[tag=player,limit=1] run return run function rlk:mboss/p
 scoreboard players set #mbP mb 0
 execute if entity @a[tag=player,scores={dead=1}] run scoreboard players set #mbP mb 1
 execute unless entity @e[tag=rlk_body,limit=1] run scoreboard players set #mbP mb 1
+# 12-22c: the player came (back) into a running fight (player/join/rejoin sets #mbRj 60): 3 s of pause, so that the first hit does
+# not land behind the client's loading screen
+execute if score #mbRj mb matches 1.. run scoreboard players set #mbP mb 1
+execute if score #mbRj mb matches 1.. run scoreboard players remove #mbRj mb 1
 execute if score #mbP mb matches 1 run return run function rlk:mboss/pause_tick
 execute if score #mbPause mb matches 1 run function rlk:mboss/resume
 execute unless score #mbAr mb matches 1.. if score #mbOn mb matches 1 unless entity @a[tag=player,scores={devMode=1}] as @e[tag=rlk_body,limit=1] at @s run function rlk:mboss/ar/plaza/oob
