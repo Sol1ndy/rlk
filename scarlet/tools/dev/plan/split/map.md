@@ -22,10 +22,13 @@
 - 세계 규칙: `rlk:field/init` 이 자연 스폰(몹 · 괴물 · 순찰대 · 팬텀 · 떠돌이 상인 · 워든) · 시간 흐름 · 날씨를 모두 끈다(§5, §7).
 - 짓기: 데이터팩 함수 `rlk:field/build/start` 한 번 → 한 틱에 한 걸음씩 **497 걸음**(구조물 템플릿 632 조각, 1,444,788 블록) →
   경기장 짓기 작업 **40 슬라이스**(197,479 블록) → `#fieldBuilt field = 1` + 훅 `rlk:flow/on_field_built`. 실측 약 650 틱(≈ 33 초).
-- 미리보기: `/tmp/claude-0/s/661332413710/scratchpad/prev2/` 의 `top.png`(구역 표시 지도), `z0..z5.png` · `seam.png` · `arena_in.png` ·
-  `arena_south.png`(**그 자리에서 플레이어가 보는 시각**으로: §7 표), `seam_high.png` · `aerial.png`(내려다본 개관, 낮),
-  `arena_in_crimson.png` · `arena_south_crimson.png`(P2 하늘). 다시 만들기: `python3 tools/field_preview.py <폴더> [--only top,z1,...] [--look moon|crimson|dark]
-  [--night | --tod <시각>]`. 빛은 거친 흉내(하늘빛 × 바닐라 day 타임라인의 sky_light_factor, 숨은 조명의 블록 빛; 가림 · 부드러운 빛 없음).
+- 미리보기: 이 문서 옆 `prev/` 의 `top.jpg`(구역 표시 지도), `z0..z5.jpg` · `seam.jpg` · `arena_in.jpg` ·
+  `arena_south.jpg`(**그 자리에서 플레이어가 보는 시각**으로: §7 표), `seam_high.jpg` · `aerial.jpg`(내려다본 개관, 낮),
+  `arena_in_crimson.jpg` · `arena_south_crimson.jpg`(P2 하늘). 다시 만들기(팩 루트 `scarlet/` 에서, 저장소 밖의 아무 폴더로):
+  `python3 tools/field_preview.py <폴더> [--only top,z1,...] [--look moon|crimson|dark] [--night | --tod <시각>]` — 인자 없이 한 번이면
+  PNG 12장, `--look crimson --only arena_in,arena_south` 로 진홍 2장(같은 생성기 출력이면 같은 그림). `prev/` 는 그 PNG 를 폭 800 px 이하
+  JPEG(품질 82, Pillow `LANCZOS`)로 줄인 사본이다(12-22, 커밋 5e371ef46 의 맵). 빛은 거친 흉내(하늘빛 × 바닐라 day 타임라인의
+  sky_light_factor, 숨은 조명의 블록 빛; 가림 · 부드러운 빛 없음).
 
 ## 1. 참고 맵 「커맨드 대소동」에서 가져온 것
 

@@ -27,21 +27,31 @@ bash tools/dev/prof/srv.sh stop
 
 - `srv.sh start <pack> | cmd <console command> | log [n] | pid | stop`; a fresh world is made when `mcprof/world` is missing.
 - Bot script lines: see the docstring of `bot.py` (`wait`, `input`, `look`, `turn`, `attack`, `use`, `cmd` = chat command as the
-  op player, `con` = server console, `sh` = shell, `mark`). `con debug function rlk:tick` writes a full trace of one extra run
-  of the tick function (every command that ran, nested) to `mcprof/debug/`.
+  op player, `con` = server console, `sh` = shell, `mark`, `until <ticks> <execute condition>` = wait until the server says the
+  condition holds, e.g. `until 2400 if score #fieldBuilt field matches 1`). `con debug function rlk:tick` writes a full trace of one
+  extra run of the tick function (every command that ran, nested) to `mcprof/debug/`. The bot answers a vanilla death at once with
+  the respawn request, as a client does under the pack's gamerule `immediate_respawn` (prints `DIED` / `RESPAWN`); `BOT_TEXT=1`
+  also prints the titles, subtitles and chat lines it receives.
 - `tick query` reports the last 100 server ticks: wait at least 110 ticks in a section before asking; when ticks are longer
   than 50 ms the window reaches back further in wall time.
-- scarlet/ pack scripts: `s_scarlet.txt` (join, the 홍련 test fight with CS0 skipped, a timed fight section, `boss/test/kill`
-  through the ending to `flow/on_clear`, then a second start and a death) and `s_scarlet_death.txt` (a death in the fight, the
-  death room, 「돌아가기」, `/reload`). The fight starts with `cmd function rlk:boss/test/special {id:"scarlet"}`. There are no
-  custom mobs, rooms or runs in this pack (roguelike/'s s_fight / s_zone / s_zrun scripts and the zone benches were removed).
+- scarlet/ pack scripts (gate 6, `scarlet/README.md` 7절): `s_scarlet.txt` (join, the 홍련 test fight with CS0 skipped, a timed
+  fight section, `boss/test/kill` through the ending to `flow/on_clear`, then a second start and a vanilla death in it) and
+  `s_scarlet_death.txt` (a death in the fight, the death room, 「돌아가기」, `/reload`). Pack copy: `bash tools/dev/prof/flow_copy.sh . <copy> 2680`
+  (the flow markers and ten times the HP: the bot never parries or dodges). Fresh or built world: both scripts first wait for the map
+  (`until … #fieldBuilt field 1`; the engine refuses a fight while the map is being built). The fight starts with
+  `con function rlk:boss/test/special {id:"scarlet"}`. Pass: no error in the log, and after each death (「돌아가기」, the vanilla
+  respawn, `/reload`) `dthP 0` (no value at all after a vanilla death on a fresh world) · `dead 0` · `curHealth` = `maxHealth` ·
+  `Count: 1` avatar · the fight folded. There are no custom mobs,
+  rooms or runs in this pack (roguelike/'s s_fight / s_zone / s_zrun scripts and the zone benches were removed).
 - scarlet/ flow walkthrough (the game flow of `flow/**`, `scarlet/README.md` 11절): `bash tools/dev/prof/flow_copy.sh . <copy>`
   makes a copy whose flow steps print `say FLOW <function>` and whose helper tick presses F / right-click on a trainer's cue
   (flags `#ftPar` · `#ftDg fl`). Then, with `rm -rf $RLK_DEV/mcprof/world` first, one server session per script on the same world:
-  `s_flow_a.txt` (fresh world: the build wait, the spawn, zones 1-4, parry · dodge, a zone death), `s_flow_b.txt` (the arena entry,
-  a death in the fight, re-entry, `boss/test/kill` to the CLEAR screen, the two chat buttons), `s_flow_c.txt` (the test commands,
-  a rebuild, `/reload`). Each fits in `PROF_MAX=330`. The log must show no error and no `Serialization errors`. The bot's walking
-  is unreliable right after a teleport, so the zone steps also go to each zone's entry with `rlk:flow/go`.
+  `s_flow_a.txt` (fresh world: the build wait with a refused test start, the spawn, zones 1-4, the chasers' told strikes, parry ·
+  dodge, a zone death), `s_flow_b.txt` (the arena entry, a death in the fight, re-entry, `boss/test/kill` to the CLEAR screen, the
+  two chat buttons), `s_flow_c.txt` (the test commands, a rebuild, `/reload`), `s_flow_d.txt` (vanilla deaths in a zone and in the
+  fight, the raw `rlk:field/build/start` in a zone fight and in the fight). Each fits in `PROF_MAX=360`. The log must show no error
+  and no `Serialization errors`. The bot's walking is unreliable right after a teleport, so the zone steps also go to each zone's
+  entry with `rlk:flow/go`.
 - `swapf` (the F key) sends player_action 7 = SWAP_ITEM_WITH_OFFHAND: 26.3 added CHANGE_DESTROY_DIRECTION at 1, so the
   old 6 was RELEASE_USE_ITEM and swapped nothing.
 - `mkbench.py` writes a second pack of K-copies-of-one-command functions and `s_bench.txt`: unit costs (µs per command).

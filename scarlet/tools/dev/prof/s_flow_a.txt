@@ -1,6 +1,7 @@
 # scarlet/ flow walkthrough 1 (README 11절): a FRESH world (rm -rf $RLK_DEV/mcprof/world) and the copy of tools/dev/prof/flow_copy.sh.
-# Join -> the map builds while the player waits in the cage -> spawn (Lumine, F5 guide, Z0 text) -> zones 1-4: walk or go to each zone's
-# entry (the gates close, the text, the placeholders), the Z2 trainer's hits (24 each) then perfect parries (#ftPar: 4 -> groggy),
+# Join -> the map builds while the player waits in the cage (a test start meanwhile is refused: #spOk 0) -> spawn (Lumine, F5 guide,
+# Z0 text) -> zones 1-4: walk or go to each zone's entry (the gates close, the text, the placeholders; the Z1 chasers stop near the
+# body and strike after the tell: 16 each, vanilla attack 0), the Z2 trainer's hits (24 each) then perfect parries (#ftPar: 4 -> groggy),
 # the Z3 unparriable hits (F does not help) then a perfect dodge (#ftDg), a death in Z4 (the pack's path: curHealth 0 -> the death room
 # -> 「돌아가기」 = death/finish) -> the zone restarts at its entry; kill @e -> the gate opens; after Z4 the arena gap is open.
 wait 80
@@ -24,6 +25,10 @@ con difficulty
 wait 200
 mark hold
 con execute as Bot run data get entity @s Pos
+con function rlk:boss/test/special {id:"scarlet"}
+con scoreboard players get #spOk mb
+con scoreboard players get #spOn mb
+con scoreboard players get #mbTest mb
 con execute in minecraft:overworld if block 901 259 602 minecraft:barrier
 con execute in minecraft:overworld if block 901 261 602 minecraft:air
 con scoreboard players get #fieldStep field
@@ -80,9 +85,17 @@ con execute if entity @e[tag=rlk_fl_z1,scores={mhpM=60}]
 con execute in minecraft:overworld unless block 871 201 487 minecraft:air
 con data get storage rlk:flow cp
 con time query time
+con execute as @e[tag=rlk_fl_z1,limit=1] run attribute @s minecraft:attack_damage get
 wait 60
 con execute if entity @e[tag=rlk_fl_z1]
 con scoreboard players get Bot curHealth
+# into the clearing, near the chasers (they walk about 2.3 b/s): they stop near the body, tell, strike (16 each)
+con execute as Bot run function rlk:flow/go {x:882.5,y:201,z:513.5,yaw:180,pitch:0}
+wait 120
+con execute if entity @e[tag=rlk_fl_z1,tag=rlk_fl_hold]
+con execute as @e[tag=rlk_fl_z1,tag=rlk_fl_hold] run data get entity @s NoAI
+con scoreboard players get Bot curHealth
+con execute if entity @e[tag=rlk_av]
 con kill @e[tag=rlk_fl_z1]
 wait 40
 con scoreboard players get #flSt fl

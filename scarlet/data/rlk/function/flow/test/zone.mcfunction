@@ -1,6 +1,6 @@
 # 시험: /function rlk:flow/test/zone {n:2} — 공터 n(1 ~ 4)의 입구(trig)로 바로. 앞 공터는 깬 것으로(관문 1 ~ 4 는 열고 틈은 닫음).
 # 입구는 공터 원 안이라 다음 틱에 그 공터의 싸움이 시작된다(관문 닫힘 · 몹 · 글). 맵이 지어지고 자리에 선 뒤에만.
-execute unless score #flPl fl matches 1 run return run tellraw @a [{text:"[흐름] ",color:"gold"},{text:"아직 맵을 짓는 중이거나 자리에 서기 전입니다.",color:"gray"}]
+execute unless score #flPl fl matches 1 run return run tellraw @a [{text:"[흐름] ",color:"gold",font:"minecraft:default"},{text:"아직 맵을 짓는 중이거나 자리에 서기 전입니다.",color:"gray",font:"minecraft:default"}]
 function rlk:flow/test/pre
 $scoreboard players set #flSt fl $(n)
 execute unless score #flSt fl matches 1..4 run scoreboard players set #flSt fl 1

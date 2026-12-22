@@ -1,3 +1,7 @@
+# 여분 아바타: 읽히지 않은 청크에 남았던 예전 아바타(view/spawn 의 kill 이 닿지 않음 — 먼 순간이동 뒤 새로 만들었을 때)가 다시 읽히면
+# 상태(사망 연출 · 연출 카메라 잠금 · 개발자 모드)와 상관없이 그 틱에 지운다. 아바타는 하나뿐이어야 한다: @e[tag=rlk_av,limit=1] 을 쓰는
+# 곳(피격 view/av_tick · av_hurt 등)이 옛것을 고르면 옛 마네킹의 깎인 바닐라 체력이 피해로 들어온다(예전에는 view/slow 가 2초마다, 평소 상태에서만)
+execute as @e[tag=rlk_av] unless score @s avId = #avId view run kill @s
 # 서버 시작·/reload 뒤 첫 틱: 지난 접속에서 남은 아바타·받침을 정리하고 새로 만든다(개발자 모드를 켰다 끈 것과 같은 효과)
 execute if score #vFresh view matches 1 run function rlk:view/fresh
 # 시점 시스템 매 틱 (@s = 플레이어). player/tick 보다 먼저 실행된다

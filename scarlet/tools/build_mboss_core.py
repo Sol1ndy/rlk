@@ -3600,19 +3600,23 @@ $function rlk:mboss/pull/start {t:$(t)}
 
 # =============================================================================================
 # G. Special bosses: the only kind of fight in this pack. F:mboss/sp/start {id} starts one at once (the flow, or the test
-#    F:mboss/test/special = F:boss/test/special): the special's own arena is forceloaded and ensured (a sliced build job
+#    F:mboss/test/special = F:boss/test/special; refused until the map is built: #fieldBuilt field 1, rlk:field/build/*):
+#    the special's own arena is forceloaded and ensured (a sliced build job
 #    when it is not built yet; sp/wait retries every 10 t), then start_go puts the player at the arrival spot (cur.start)
 #    and the module takes over (fought in chapter mode: #mbMode 1, #mbKind 2). The end: the body is gone while #mbOn 1
 #    (mboss/main) or the start is given up (start_cancel) -> sp/won: killed -> the reward title, the module's reward hook
 #    (registry rwHook), then F:flow/on_clear; cancelled -> a line, no hook. The player is never moved at the end.
 w('sp/start', SPT.join(['''
 # {id} (any executor; a player tagged player must exist): start the special fight <id>. Refused while a fight runs or a
-# start waits for its arena. cur = sbyid.<id>; the arena of the entry is forceloaded (ar/fl_on), then sp/try.
+# start waits for its arena, and while the map (rlk:field/build/*, the valley and this arena) is being built: the flow
+# keeps the player in its hold cage then, and a fight would pull the player away from it. cur = sbyid.<id>; the arena of
+# the entry is forceloaded (ar/fl_on), then sp/try.
 # #spOk mb 1 when the start was accepted (the fight may still be waiting for its arena), else 0.
 scoreboard players set #spOk mb 0
 execute unless entity @a[tag=player,limit=1] run return run tellraw @a ''', gray('player 태그를 가진 플레이어가 없습니다.') + ''']
 execute if score #mbOn mb matches 1 run return run tellraw @a[tag=player] ''', gray('이미 보스 전투가 진행 중입니다.') + ''']
 execute if score #spWait mb matches 1 run return run tellraw @a[tag=player] ''', gray('보스 전투를 준비하는 중입니다.') + ''']
+execute unless score #fieldBuilt field matches 1 run return run tellraw @a[tag=player] [{text:"[보스] ",color:"#E0703A",bold:true,font:"minecraft:default"},{text:"맵을 짓는 중입니다. 다 지어진 뒤에 다시 시작하세요.",color:"gray",bold:false,font:"minecraft:default"}]
 $execute unless data storage rlk:mboss sbyid.$(id) run return run tellraw @a[tag=player] ''', gray('그런 보스가 없습니다: $(id)') + ''']
 data remove storage rlk:mboss cur
 $data modify storage rlk:mboss cur set from storage rlk:mboss sbyid.$(id)

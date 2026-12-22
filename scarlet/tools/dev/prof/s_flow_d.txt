@@ -1,0 +1,93 @@
+# scarlet/ flow walkthrough 4 (README 7절 7, the unhappy paths): the same world after s_flow_c.txt (built, the spawn), the copy of
+# tools/dev/prof/flow_copy.sh. A vanilla death (/kill; the bot asks to respawn at once, as a client does under the pack's gamerule
+# immediate_respawn) in a zone fight and in the 홍련 fight, then the raw map build (rlk:field/build/start, not flow/test/rebuild) in a
+# zone fight and in the 홍련 fight.
+# Pass: each vanilla death runs player/on_respawn -> flow/on_death (zone: zone/retry with full HP; fight: folded, arena/back, stage 5);
+# each raw build runs flow/rebuild_seen the next tick (placeholders gone, #flZs 0, the fight folded, the hold cage) and, once built,
+# the spawn (intro, stage 1); one avatar (rlk_av) throughout; no error in the log.
+wait 60
+mark kz
+con scoreboard players get #flSt fl
+con function rlk:flow/test/zone {n:1}
+wait 60
+con scoreboard players get #flZs fl
+con execute if entity @e[tag=rlk_fl_z1]
+con scoreboard players get #flGen fl
+con scoreboard players set Bot curHealth 100
+con kill Bot
+wait 20
+con scoreboard players get Bot dead
+con scoreboard players get Bot curHealth
+con scoreboard players get Bot maxHealth
+con scoreboard players get #flGen fl
+con execute as Bot run data get entity @s Pos
+con execute if entity @e[tag=rlk_av]
+wait 40
+con scoreboard players get #flZs fl
+con execute if entity @e[tag=rlk_fl_z1]
+con execute as Bot run data get entity @s Pos
+mark kf
+con function rlk:flow/test/boss
+wait 100
+con scoreboard players get #mbOn mb
+input j
+wait 25
+input -
+wait 60
+con scoreboard players get #flSt fl
+con scoreboard players get #mbLive mb
+con kill Bot
+wait 30
+con scoreboard players get Bot dead
+con scoreboard players get #flSt fl
+con scoreboard players get #mbLive mb
+con scoreboard players get #spOn mb
+con scoreboard players get #mbOn mb
+con scoreboard players get Bot curHealth
+con execute as Bot run data get entity @s Pos
+con execute if entity @e[tag=rlk_av]
+mark rz
+con function rlk:flow/test/zone {n:2}
+wait 60
+con scoreboard players get #flZs fl
+con execute if entity @e[tag=rlk_fl_z2]
+con function rlk:field/build/start
+wait 5
+con scoreboard players get #flHold fl
+con scoreboard players get #flPl fl
+con scoreboard players get #flZs fl
+con execute if entity @e[tag=rlk_fl_placeholder]
+wait 100
+con execute as Bot run data get entity @s Pos
+con scoreboard players get Bot curHealth
+con execute if entity @e[tag=rlk_av]
+# the spawn chunk (the Z0 dummy, left in an unloaded chunk while the bot was at Z2) is loaded now: swept too
+con execute if entity @e[tag=rlk_fl_placeholder]
+until 2400 if score #fieldBuilt field matches 1
+wait 60
+con scoreboard players get #flSt fl
+con scoreboard players get #flPl fl
+con scoreboard players get #flHold fl
+con execute as Bot run data get entity @s Pos
+con execute if entity @e[tag=rlk_av]
+mark rf
+con function rlk:flow/test/boss
+wait 100
+con scoreboard players get #mbOn mb
+con function rlk:field/build/start
+wait 5
+con scoreboard players get #mbOn mb
+con scoreboard players get #mbLive mb
+con scoreboard players get #spOn mb
+con scoreboard players get #flHold fl
+con function rlk:boss/test/special {id:"scarlet"}
+con scoreboard players get #spOk mb
+until 2400 if score #fieldBuilt field matches 1
+wait 60
+con scoreboard players get #flSt fl
+con scoreboard players get #mbLive mb
+con execute as Bot run data get entity @s Pos
+con execute if entity @e[tag=rlk_av]
+con forceload query
+mark end
+quit

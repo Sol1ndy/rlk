@@ -1,7 +1,15 @@
 # scarlet/ smoke run 2 (gate 6): the pack's own death path (player/die -> death room -> 「돌아가기」 = death/finish) during the fight, then
-# /reload. Same copy of the pack as s_scarlet.txt (flow markers, #stHp x10); start from a fresh world (rm -rf $RLK_DEV/mcprof/world)
-wait 120
+# /reload. Same copy of the pack as s_scarlet.txt (flow_copy.sh . <copy> 2680); a fresh world (rm -rf $RLK_DEV/mcprof/world) or a built
+# one: the script waits for the map (#fieldBuilt field 1) and the spawn first.
+# Pass: no error in the log; after 「돌아가기」 dthP 0 · dead 0 · curHealth = maxHealth · one avatar (rlk_av) · the fight folded
+# (#mbOn · #mbLive · #spOn 0); after /reload the same.
+wait 40
+until 2400 if score #fieldBuilt field matches 1
+wait 60
+mark start
+con scoreboard players get #flPl fl
 con function rlk:boss/test/special {id:"scarlet"}
+con scoreboard players get #spOk mb
 wait 400
 con scoreboard players get #mbOn mb
 input j
@@ -22,12 +30,21 @@ con scoreboard players get #spOn mb
 con scoreboard players get Bot dthP
 con scoreboard players get Bot dead
 con scoreboard players get Bot curHealth
+con scoreboard players get Bot maxHealth
+con execute if entity @e[tag=rlk_av]
 con execute as Bot run data get entity @s Pos
+wait 40
+con scoreboard players get Bot dthP
+con scoreboard players get Bot dead
+con scoreboard players get Bot curHealth
 mark reload
 con reload
 wait 60
+con scoreboard players get Bot dthP
+con scoreboard players get Bot dead
 con scoreboard players get Bot curHealth
 con scoreboard players get Bot maxHealth
+con execute if entity @e[tag=rlk_av]
 con tick query
 mark end
 quit

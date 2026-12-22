@@ -13,12 +13,16 @@ execute if score @s dthP matches 1.. run return run function rlk:player/death/hp
 # 그래도 0.5초에 한 번(#aggT tmp 0: rlk:tick 의 10틱 박자)은 읽는다 — 통계에 잡히지 않는 체력 변화(0.05 미만의 피해, 서버 플러그인)가 있어도 늦게나마 본다
 execute if score @s hpOk matches 1 unless score #aggT tmp matches 0 unless score @s hpDmg matches 1.. unless score @s hpDth matches 1.. unless score @s dead matches 1 run return run function rlk:player/health_calm
 scoreboard players set @s hpDmg 0
+scoreboard players operation #hDth tmp = @s hpDth
 scoreboard players set @s hpDth 0
 execute store result score #h100 tmp run data get entity @s Health 100
 execute store success score @s hpOk if score #h100 tmp = #vhp100 tmp
 # 죽어 있는 동안은 아무것도 하지 않음. 부활하면 체력을 채움(이번 틱은 감지 생략)
 execute if score #h100 tmp matches ..0 run return run scoreboard players set @s dead 1
 execute if score @s dead matches 1 run return run function rlk:player/on_respawn
+# 죽었는데(deathCount 가 오름) 이 틱에 벌써 살아 있음: 바로 부활(세계 규칙 immediate_respawn — 클라이언트가 사망 패킷을 받자마자 부활을 보내
+# 다음 틱 전에 되살아남)이라 '죽어 있음' 틱이 없었다. 죽었다가 부활한 것과 같이 처리한다(on_respawn → hook_respawn: 홍련전 정리 · flow/on_death)
+execute if score #hDth tmp matches 1.. run return run function rlk:player/on_respawn
 execute if score #h100 tmp < #vhp100 tmp run function rlk:player/vanilla_hit
 execute if score @s curHealth > @s maxHealth run scoreboard players operation @s curHealth = @s maxHealth
 execute if score @s curHealth matches ..0 run function rlk:player/die

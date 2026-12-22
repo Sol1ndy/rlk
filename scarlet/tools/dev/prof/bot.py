@@ -14,13 +14,22 @@ script lines (one per 50 ms tick unless noted):   # comment
   mark <label>           starts a section: prints 'MARK <label> <unix time>' and the finished section's 'STAT' line — the server's
                          own per-tick time (the F3 TPS chart's data, dedicated_server_tick_time) — n avg p50 p95 max, ticks over 50 ms
   cmd <chat command>     as the op player;  con <console command>;  sh <shell command>
+  until <ticks> <cond>   waits until the server says the condition holds, at most <ticks>: every 20 ticks the console runs
+                         `execute <cond> run say UNTIL_<n>` and the bot looks for that line in $RLK_DEV/mcprof/run.log (srv.sh's log);
+                         prints 'UNTIL ok <ticks waited>' or 'UNTIL timeout'. Example: until 2400 if score #fieldBuilt field matches 1
   quit
 Counts every clientbound packet by id per 'mark' section into the stats json.
+A vanilla death (player_combat_kill) is answered at once with the respawn request (client_command 0) and the respawn with
+player_loaded, as a client does under the gamerule immediate_respawn (the scarlet/ pack sets it): prints 'DIED' / 'RESPAWN'.
+BOT_TEXT=1 also prints the titles, subtitles and system chat lines the bot receives ('TITLE' / 'SUBTITLE' / 'CHAT', control
+characters of the encoded text shown as '|').
 """
 import socket, struct, sys, time, json, hashlib, uuid, select, subprocess, os
 
 PROTO = 777
 FIFO = os.environ['RLK_DEV'] + '/mcprof/in.fifo'
+LOG = os.environ['RLK_DEV'] + '/mcprof/run.log'
+TEXT = os.environ.get('BOT_TEXT') == '1'
 
 def vi(n):
     n &= 0xFFFFFFFF; o = b''
@@ -76,7 +85,7 @@ def main():
     state = 'login'; stats = {}; sec = 'pre'; cnt = {}; nbytes = 0
     inter = {}; myid = None; types = {}
     yaw = 0.0; pitch = 0.0; flags = 0; lastflags = None; pos = [0.0, 0.0, 0.0]
-    pc = 0; busy = None; t_next = None; tick = 0; seq = 0; ms = []
+    pc = 0; busy = None; t_next = None; tick = 0; seq = 0; ms = []; un = 0
     INTERACTION_TYPE = None
     def flush_sec():
         nonlocal cnt, nbytes, ms
@@ -126,6 +135,12 @@ def main():
                     for _ in range(n):
                         e, p = rvi(d, p); inter.pop(e, None)
                 elif pid == 120: c.send(16); state = 'config'
+                # player_combat_kill (69) -> client_command PERFORM_RESPAWN (12, action 0); respawn (84) -> player_loaded (44)
+                elif pid == 69: print('DIED tick', tick, flush=True); c.send(12, vi(0))
+                elif pid == 84: print('RESPAWN tick', tick, flush=True); c.send(44)
+                elif TEXT and pid in (114, 116, 124):
+                    txt = ''.join(ch if ch >= ' ' and ch != '\x7f' else '|' for ch in d.decode('utf-8', 'replace'))
+                    print({116: 'TITLE', 114: 'SUBTITLE', 124: 'CHAT'}[pid], 'tick', tick, txt[:400], flush=True)
         if state != 'play' or t_next is None or time.time() < t_next: continue
         # one client tick
         t_next += 0.05; tick += 1
@@ -151,6 +166,8 @@ def main():
                 elif a[0] == 'con': open(FIFO, 'w').write(' '.join(a[1:]) + '\n')
                 elif a[0] == 'sh': subprocess.Popen(' '.join(a[1:]), shell=True, env={k: v for k, v in os.environ.items() if k not in ('JAVA_TOOL_OPTIONS', '_JAVA_OPTIONS')}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 elif a[0] == 'itype': INTERACTION_TYPE = int(a[1])
+                elif a[0] == 'until':
+                    un += 1; busy = ['until', int(a[1]), ' '.join(a[2:]), 'UNTIL_%d_%d' % (os.getpid(), un), os.path.getsize(LOG), 0]
                 elif a[0] == 'quit':
                     flush_sec()
                     if statf: json.dump(stats, open(statf, 'w'))
@@ -163,7 +180,15 @@ def main():
                 for e in cand[:40]: c.send(1, vi(e))   # attack
             elif busy[0] == 'use' and busy[1] % busy[2] == 0:
                 c.send(67, vi(0) + vi(seq) + struct.pack('>ff', yaw, pitch)); seq += 1
-            if busy[1] <= 0: busy = None
+            elif busy[0] == 'until':
+                busy[5] += 1
+                if busy[5] % 20 == 1: open(FIFO, 'w').write('execute %s run say %s\n' % (busy[2], busy[3]))
+                elif busy[5] % 20 == 10:
+                    with open(LOG, 'rb') as f:
+                        f.seek(busy[4]); found = ('] ' + busy[3]).encode() in f.read()
+                    if found: print('UNTIL ok', busy[5], flush=True); busy = None
+                if busy and busy[1] <= 0: print('UNTIL timeout', busy[5], flush=True)
+            if busy and busy[1] <= 0: busy = None
         if flags != lastflags: c.send(43, bytes([flags])); lastflags = flags
         c.send(32, struct.pack('>ffB', yaw, pitch, 1))
         c.send(13)

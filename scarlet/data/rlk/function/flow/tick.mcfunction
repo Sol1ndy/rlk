@@ -2,8 +2,13 @@
 execute if score #flRl fl matches 1 run scoreboard players set #flRl fl 0
 scoreboard players add #flTk fl 1
 execute if score #flTk fl matches 20.. run scoreboard players set #flTk fl 0
+# 다른 세대의 자리 표시 몹(사망 · 다시 시작 · 다시 짓기 때 읽히지 않은 청크에 남았던 것): 다시 읽히면 지운다(맵을 짓는 동안에도)
+execute as @e[tag=rlk_fl_placeholder,tag=!rlk_fl_dm] unless score @s flGn = #flGen fl run function rlk:flow/zone/stale
+execute as @e[tag=rlk_fl_dm] unless score @s flGn = #flDg fl run function rlk:flow/zone/stale
 # 맵을 짓는 동안: 대기 칸(flow/hold/tick)만
 execute if score #flHold fl matches 1 as @a[tag=player,limit=1] at @s run return run function rlk:flow/hold/tick
+# 지은 맵을 다시 짓기 시작함(누가 rlk:field/build/start 를 바로 부름; 시험 flow/test/rebuild 는 이 정리를 먼저 한다): 홍련전 · 공터를 접고 대기 칸으로
+execute unless score #fieldBuilt field matches 1 if score #flPl fl matches 1 run function rlk:flow/rebuild_seen
 execute unless score #fieldBuilt field matches 1 run return 0
 # 지어진 뒤 아직 자리에 서지 않았으면(아무도 없을 때 다 지어짐) 지금 스폰으로
 execute unless score #flPl fl matches 1 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/intro
@@ -16,9 +21,6 @@ execute if score #flTx fl matches 1.. run function rlk:flow/text_tick
 execute if data storage rlk:flow pk.k as @a[tag=player,scores={dead=0},limit=1] unless score @s vBig matches 1.. at @s run function rlk:flow/say_now with storage rlk:flow pk
 # 관문
 function rlk:flow/gate/tick
-# 다른 세대의 자리 표시 몹(사망 · 다시 시작 때 읽히지 않은 청크에 남았던 것): 다시 읽히면 지운다
-execute as @e[tag=rlk_fl_placeholder,tag=!rlk_fl_dm] unless score @s flGn = #flGen fl run function rlk:flow/zone/stale
-execute as @e[tag=rlk_fl_dm] unless score @s flGn = #flDg fl run function rlk:flow/zone/stale
 # Z0 허수아비: 없으면(그 청크가 읽혀 있을 때) 하나 세우고, 1초마다 체력을 채운다(쓰러지지 않는 연습 상대)
 execute if score #flTk fl matches 3 unless entity @e[tag=rlk_fl_dm,limit=1] run function rlk:flow/zone/dm with storage rlk:field map.spawn
 execute if score #flTk fl matches 3 as @e[tag=rlk_fl_dm] run scoreboard players operation @s mhpC = @s mhpM
@@ -36,3 +38,5 @@ execute if score #flSt fl matches 1..4 as @a[tag=player,scores={dead=0},limit=1]
 execute if score #flSt fl matches 5 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/arena/tick
 # 수련 검객(움직이지 않고 정해진 박자로 벤다): 박자(퍼펙트 패링 · 닷지)가 세계를 멈춘 틱에는 쉰다(README 8절)
 execute unless score #btHold cb matches 1 as @e[tag=rlk_fl_tr] at @s run function rlk:flow/tr/tick
+# 추격 허스크: 쫓다가 가까이 오면 멈춰 같은 박자로 벤다(flow/tr/ch)
+execute unless score #btHold cb matches 1 as @e[tag=rlk_fl_ch] at @s run function rlk:flow/tr/ch
