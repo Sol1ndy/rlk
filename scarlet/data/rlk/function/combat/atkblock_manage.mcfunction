@@ -3,6 +3,8 @@ scoreboard players operation #mypid tmp = @s pid
 # 위치 갱신/제거보다 먼저 지난 틱 입력을 소비한다.
 execute as @e[tag=atkBlock] if score @s intOwner = #mypid tmp run function rlk:combat/atkblock_poll
 execute as @e[tag=atkStrike] if score @s intOwner = #mypid tmp run function rlk:combat/atkstrike_poll
+# 선입력한 클릭: 칠 수 있게 된 첫 틱에
+function rlk:combat/buffer
 scoreboard players set #want tmp 1
 execute if score @s devMode matches 1 run scoreboard players set #want tmp 0
 execute if score #want tmp matches 0 as @e[tag=atkBlock] if score @s intOwner = #mypid tmp run kill @s

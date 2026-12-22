@@ -59,6 +59,8 @@ scoreboard players add #aggT tmp 1
 execute if score #aggT tmp matches 10.. run scoreboard players set #aggT tmp 0
 execute if score #aggT tmp matches 0 as @e[tag=rlk_mob,tag=!rlk_mapv,tag=!rlk_pet] unless entity @s[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960] run function rlk:mob/outside
 execute if score #aggT tmp matches 0 as @e[tag=rlk_mob] run function rlk:mob/aggro_keep
+# 퍼펙트 패링의 멈춤(5틱) 중에 월드가 닫히면 세워 둔 몹이 NoAI 인 채로 저장된다: 다시 읽힌 뒤 0.5초 안에 푼다
+execute if score #aggT tmp matches 0 unless score #btHeld cb matches 1 as @e[tag=rlk_bt_noai] run function rlk:player/def/beat/mob_free
 # 체력바/빙결 정리: 몹 또는 체력바가 존재할 때만
 execute if entity @e[tag=rlk_mob,limit=1] run function rlk:mob/hb_cleanup
 execute unless entity @e[tag=rlk_mob,limit=1] if entity @e[tag=rlk_hb_bg,limit=1] run function rlk:mob/hb_cleanup
@@ -91,6 +93,7 @@ execute if entity @e[type=minecraft:item,limit=1] run function rlk:cleanup_groun
 
 # 눈앞 atkBlock/atkStrike 인터랙션 유지 + 좌클릭 폴링(공격). 우클릭(닷지)은 맨 앞의 player/def/input 이 받는다
 execute as @a[tag=player] run function rlk:combat/atkblock_manage
+scoreboard players set #ptk tmp 0
 # 닷지 방향용 이전 위치 저장(다음 틱 델타)
 # round Z (레인 ZE): 몸(마네킹 아바타 또는 플레이어)의 NBT 전체를 두 번 읽던 것을, 몸의 자리에 잠깐 세운 표식의 Pos 한 번으로(player/dash_prev)
 execute if entity @a[tag=player,limit=1] at @e[tag=rlk_body,limit=1] summon minecraft:marker run function rlk:player/dash_prev

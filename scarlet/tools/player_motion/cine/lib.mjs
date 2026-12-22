@@ -55,8 +55,8 @@ function ik(S, W, a, b, pole, prevV = null) {
   }
   return {E: add(S, add(times(u, a * cosA), times(v, a * sinA))), W: add(S, times(u, L)), v};
 }
-// the sword model (skirk_weapon_geometry.mjs: grip [8,8,8], the blade along +Y): distances from the grip point in blocks
-export const SWORD = {root: 3 / 16, tip: 23.8 / 16, pommel: -6.1 / 16, guard: 2.8 / 16, left: -.235, half: 1.22 / 16};
+// the sword model (player_sword.mjs: grip [8,8,8], the blade along +Y): distances from the grip point in blocks
+export const SWORD = {root: 3 / 16, tip: 23.8 / 16, pommel: -6.1 / 16, guard: 2.8 / 16, left: -.235, half: 1.05 / 16};
 export const A = v => [-v[0], v[1], -v[2]];   // ST <-> A (its own inverse)
 const conj = Q => [-Q[0], -Q[1], -Q[2], Q[3]];
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));

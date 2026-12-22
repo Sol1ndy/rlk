@@ -13,6 +13,8 @@ execute store result score #t cb run time query gametime
 scoreboard players operation #dgTryD cb = #t cb
 scoreboard players operation #dgTryD cb -= #dgTry cb
 scoreboard players operation #dgTry cb = #t cb
+# 재사용 대기가 #dgBufIn 틱 안으로 남았으면 그 누름을 기억했다가 끝나는 틱에 닷지(선입력; player/def/dodge_buf). 더 남았으면 실패
+execute if score @s dashCool matches 1.. if score @s dashCool <= #dgBufIn tmp run return run scoreboard players operation @s dgBuf = #dgBufT tmp
 execute if score @s dashCool matches 1.. run return run function rlk:player/dash_fail
 scoreboard players operation @s dashCool = #dashCoolT tmp
 scoreboard players set #dgMv cb 1

@@ -1,6 +1,4 @@
-# 아바타를 걷는 방향(표식 rlk_vmk 쪽)으로 돌린다 (@s = 플레이어). 틱당 최대 #viewTurn(× 0.01도)
-execute as @e[tag=rlk_vmk,limit=1] at @e[tag=rlk_av,limit=1] facing entity @s feet run rotate @s ~ 0
-execute store result score #tg view run data get entity @e[tag=rlk_vmk,limit=1] Rotation[0] 100
+# 아바타를 걷는 방향(#tg view: view/dir_at)으로 돌린다 (@s = 플레이어). 틱당 최대 #viewTurn(× 0.01도)
 execute store result score #cu view run data get entity @e[tag=rlk_av,limit=1] Rotation[0] 100
 scoreboard players operation #tg view -= #cu view
 execute if score #tg view matches 18000.. run scoreboard players remove #tg view 36000

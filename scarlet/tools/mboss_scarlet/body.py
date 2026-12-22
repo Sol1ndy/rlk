@@ -34,6 +34,7 @@ AV = '@e[tag=rlk_av,limit=1]'
 GN, GP = 'rlk_hr_bxn', 'rlk_hr_bxp'          # the guard's next-step and probe markers (made and killed in one function)
 GN_M, GP_M = f'@e[type=minecraft:marker,tag={GN},limit=1]', f'@e[type=minecraft:marker,tag={GP},limit=1]'
 STO = f'{api.STORAGE} bx'
+WALK = '524c4b50-4d52-4947-8000-000000000030'       # the avatar's walker (player/shift/on|off; tag rlk_dwk)
 FP = ('#bx_px', '#bx_pz', '#bx_t', '#bx_nx', '#bx_nz', '#bx_dx', '#bx_dz', '#bx_qx', '#bx_qz', '#bx_a', '#bx_b', '#bx_u',
       '#bx_h', '#bx_k', '#bx_n', '#bx_d', '#bx_r', '#bx_ux', '#bx_uz', '#bx_p', '#bx_mx', '#bx_mz', '#bx_in', '#bx_al')
 REACH = 11      # b: no glide step of hers is longer than 8.7 b (hcut: 16 b + the spot's 1.5 b in 2 t), + 'stop'
@@ -192,17 +193,20 @@ def runtime(W):
         f'execute store result storage {STO}.x double 0.001 run scoreboard players get #bx_k {OBJ}',
         sop('#bx_k', '=', '#bx_uz'), sop('#bx_k', '*=', '#c5'), sop('#bx_k', '/=', '#c100'),
         f'execute store result storage {STO}.z double 0.001 run scoreboard players get #bx_k {OBJ}',
-        f'execute if score #bx_p {OBJ} matches 1.. run function {api.NS}core/sep_step with storage {STO}',
+        # the steps are taken by the walker (player/shift/on), the avatar is written once: a /tp per step piles up on the client
+        f'execute if score #bx_p {OBJ} matches 1.. run function rlk:player/shift/on',
+        f'execute if entity {WALK} run function {api.NS}core/sep_step with storage {STO}',
+        f'execute if entity {WALK} run function rlk:player/shift/off',
         f'execute if entity {AV} run {fn("core/sep_motion")}',
         'scoreboard players set #mbPlG mb -1'])
     w('core/sep_step', [
-        '# {x,z} one 0.05-b step of the avatar straight away from her (#bx_p mb left; each step checked like a knockback step: no block',
-        '# in the body, inside the arena - else the push ends here).',
+        '# {x,z} one 0.05-b step of the avatar (its walker) straight away from her (#bx_p mb left; each step checked like a knockback',
+        '# step: no block in the body, inside the arena - else the push ends here).',
         'scoreboard players set #pkbBlocked tmp 0',
-        '$execute at @e[tag=rlk_body,limit=1] positioned ~$(x) ~ ~$(z) run function rlk:player/knockback/check',
+        f'$execute at {WALK} positioned ~$(x) ~ ~$(z) run function rlk:player/knockback/check',
         'execute if score #pkbBlocked tmp matches 1 run return 0',
-        '$execute at @e[tag=rlk_body,limit=1] positioned ~$(x) ~ ~$(z) positioned ~ ' + str(CY) + ' ~ unless function rlk:mboss/mv/ok run return 0',
-        '$execute at @e[tag=rlk_body,limit=1] run tp @e[tag=rlk_body,limit=1] ~$(x) ~ ~$(z)',
+        f'$execute at {WALK} positioned ~$(x) ~ ~$(z) positioned ~ ' + str(CY) + ' ~ unless function rlk:mboss/mv/ok run return 0',
+        f'$execute at {WALK} run tp {WALK} ~$(x) ~ ~$(z)',
         f'scoreboard players add #bx_d {OBJ} 50', f'scoreboard players remove #bx_p {OBJ} 50',
         f'$execute if score #bx_p {OBJ} matches 1.. run function {api.NS}core/sep_step {{x:$(x),z:$(z)}}'])
     w('core/sep_motion', [

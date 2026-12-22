@@ -18,14 +18,12 @@ execute if entity @s[tag=rlk_mb_camh] run return 0
 scoreboard players set #eff view 0
 execute unless score @s devMode matches 1 run scoreboard players set #eff view 1
 execute if score #eff view matches 0 run return run function rlk:view/fps_tick
-# round D (레인 DS): 사망 연출 중(dthP 1~)의 시점은 player/death/view — 쓰러지는 동안은 받침에 그대로, 사망 공간에서는 받침 없이 조준점만
+# round D (레인 DS): 사망 연출 중(dthP 1~)의 시점은 player/death/view — 쓰러지는 동안은 받침에 그대로, 사망 공간에서는 조준점만(붙들어 두는 받침은 player/death/seat)
 execute if score @s dthP matches 1.. run return run function rlk:player/death/view
 # 죽어 있는 동안은 쉰다(아바타는 그 자리에 남음)
 execute if score @s dead matches 1 run return run function rlk:view/hold
-execute unless entity @e[tag=rlk_av,limit=1] at @s run function rlk:view/spawn
-# 이동 방향 표식(rlk_vmk) · 조준점 표식(rlk_aim)이 안 보이면(먼 순간이동 뒤 옛 자리의 청크가 내려감: 처음 접속 → 대기 칸, 클리어 화면의
-# [처음부터], /tp) 아바타 자리에 새로. 표식이 없으면 view/move 가 방향을 (0 − 아바타 자리)로 재서 아바타가 걷지 못하거나 멀리 날아간다
-execute unless entity @e[tag=rlk_vmk,limit=1] at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_vmk"]}
+execute unless entity @e[tag=rlk_av,limit=1] run function rlk:view/new
+# 조준점 표식(rlk_aim)이 안 보이면(먼 순간이동 뒤 옛 자리의 청크가 내려감: 처음 접속 → 대기 칸, 클리어 화면의 [처음부터], /tp) 아바타 자리에 새로
 execute unless entity @e[tag=rlk_aim,limit=1] at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_aim"]}
 # 몸은 아바타다: 표식 rlk_body 가 빠져 있으면(사망 공간에서 시험 명령으로 옮겨 정리가 아바타를 못 본 때) 다시 붙인다
 tag @e[tag=rlk_av] add rlk_body
@@ -41,6 +39,6 @@ function rlk:view/move
 execute as @e[tag=rlk_av,limit=1] run function rlk:view/av_tick
 function rlk:view/aim
 function rlk:view/ride_tick
-# 2초마다: 투명 유지 · 손에 든 무기 맞춤 · 멈춰 선 몹의 어그로 다시 끌기 · 여분 아바타 정리
+# 2초마다: 투명 유지 · 아바타의 팀
 scoreboard players add #t view 1
 execute if score #t view matches 40.. run function rlk:view/slow

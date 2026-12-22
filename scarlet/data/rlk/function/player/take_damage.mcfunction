@@ -20,4 +20,6 @@ scoreboard players operation @s curHealth -= #dmgIn tmp
 execute if score @s curHealth matches ..0 run scoreboard players set @s curHealth 0
 scoreboard players operation #hurtDmg tmp = #dmgIn tmp
 execute if score #hurtDmg tmp matches 1.. run function rlk:player/hurt_do
+# 아바타: 붉은 번쩍임과(아무 행동도 하지 않는 중이면) 움찔. 1 · 2단계로 막은 타격에는 없다(칼이 밀리는 동작 guard_hit)
+execute if score #hurtDmg tmp matches 1.. unless score #parT tmp matches 1..2 run function rlk:char/motion/hurt
 # (피격 시 발동 효과는 여기에 추가)

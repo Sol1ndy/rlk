@@ -12,6 +12,8 @@ scoreboard players operation #bx_k hr = #bx_uz hr
 scoreboard players operation #bx_k hr *= #c5 hr
 scoreboard players operation #bx_k hr /= #c100 hr
 execute store result storage rlk:hr bx.z double 0.001 run scoreboard players get #bx_k hr
-execute if score #bx_p hr matches 1.. run function rlk:boss/scarlet/core/sep_step with storage rlk:hr bx
+execute if score #bx_p hr matches 1.. run function rlk:player/shift/on
+execute if entity 524c4b50-4d52-4947-8000-000000000030 run function rlk:boss/scarlet/core/sep_step with storage rlk:hr bx
+execute if entity 524c4b50-4d52-4947-8000-000000000030 run function rlk:player/shift/off
 execute if entity @e[tag=rlk_av,limit=1] run function rlk:boss/scarlet/core/sep_motion
 scoreboard players set #mbPlG mb -1

@@ -2,8 +2,7 @@
 # 무릎을 꿇고 고개를 떨구는 동작을 시작하고 끝 자세로 멈춰 있는다(player/death/pose_off 까지). 레인 DS 는 이 두 함수만 부른다.
 #
 # 동작은 char/motion/death/on(생성: tools/build_player_beat.mjs, 원본 tools/player_motion/beat/clips.json 의 death)이 한다:
-#  - 리그 캐릭터(아를레키노 · 스커크 · 나비아)는 자기 리그의 클립 death / death_i, 마네킹 캐릭터(루미네 · 클로린드 · 로노바 · 네페르)는 대역
-#    리그(char/motion/lite/k/*, 마네킹은 숨김), 개발자 모드(아바타 없음)는 아무것도 하지 않는다.
+#  - 평소의 아바타 리그(rlk_pm)가 그대로 무릎을 꿇는다. 개발자 모드(아바타 없음)는 아무것도 하지 않는다.
 #  - 시간표(이 함수를 rlk:tick 의 길에서 부른 틱 = 0): 두 무릎이 바닥에 #dmKnee tmp(12) · 고개가 다 떨어짐 #dmHead tmp(22) · 끝 자세
 #    #dmLen tmp(26)부터 멈춤. 무릎이 닿는 틱에 낮은 쿵 소리(바닐라 소리) 하나. 예약 함수(schedule)에서 부르면 모두 한 틱씩 늦다(자세를 움직이는
 #    char/motion/death/run 이 틱 끝에 돌기 때문).

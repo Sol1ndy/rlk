@@ -47,6 +47,10 @@ execute as @a run attribute @s minecraft:attack_speed base set 4
 execute as @a run attribute @s minecraft:attack_damage base set 1
 scoreboard objectives remove atk
 scoreboard objectives remove atkCD
+scoreboard objectives remove atkStep
+scoreboard objectives remove atkHit
+scoreboard objectives remove atkBuf
+scoreboard objectives remove dgBuf
 scoreboard objectives remove atkSpeed
 scoreboard objectives remove avId
 scoreboard objectives remove buT
@@ -75,25 +79,12 @@ scoreboard objectives remove cb
 team remove rlk_cbred
 kill @e[tag=rlk_cb_fx]
 kill @e[tag=rlk_dgo]
-# round V (lane VP): 박자 — 세워 둔 몹 · 기울인 부품 · 늘인 보간을 되돌리고(beat/end) 그 점수판 · 표식 · 대역 리그를 지운다
+# round V (lane VP): 박자 — 세워 둔 몹 · 기울인 부품 · 늘인 보간을 되돌리고(beat/end) 그 점수판 · 표식을 지운다
 function rlk:player/def/beat/end
-kill @e[tag=rlk_pl]
-kill @e[tag=rlk_pl_basis]
 kill @e[type=minecraft:marker,tag=rlk_bt_pt]
 scoreboard objectives remove btD
 scoreboard objectives remove btD0
 scoreboard objectives remove btTp
-scoreboard objectives remove plActive
-scoreboard objectives remove plTick
-scoreboard objectives remove plClip
-scoreboard objectives remove plLen
-scoreboard objectives remove pbGlow
-scoreboard objectives remove pbTint
-scoreboard objectives remove dmOn
-scoreboard objectives remove dmT
-scoreboard objectives remove dmKind
-scoreboard objectives remove dmChar
-schedule clear rlk:char/motion/death/run
 scoreboard objectives remove dead
 scoreboard objectives remove def
 scoreboard objectives remove devMode
@@ -148,45 +139,10 @@ scoreboard objectives remove hbH
 scoreboard objectives remove hbM
 scoreboard objectives remove rlkLeave
 execute in minecraft:overworld run forceload remove 1000000 1000000
+# 아바타 리그(생성: tools/build_player_rig.mjs): 디스플레이 · 예약 · 점수(예전 판의 것까지)
+function rlk:char/motion/uninstall
 data modify storage rlk:config installed set value 0b
 scoreboard objectives remove snd
-scoreboard objectives remove pmAtkPending
-scoreboard objectives remove pmAtkStep
-scoreboard objectives remove pmAtkKind
-scoreboard objectives remove pmStrike
-scoreboard objectives remove pmSecond
-scoreboard objectives remove pmThird
-scoreboard objectives remove pmChain
-scoreboard objectives remove pmMoveLock
-scoreboard objectives remove pmLockUntil
-scoreboard objectives remove pmActive
-scoreboard objectives remove pmTick
-scoreboard objectives remove pmLen
-scoreboard objectives remove pmChar
-scoreboard objectives remove pmSpeed
-scoreboard objectives remove pmAcc
-scoreboard objectives remove pmStep
-data remove storage rlk:player_motion active
-scoreboard objectives remove pmVisible
-scoreboard objectives remove pmRigChar
-scoreboard objectives remove pmLocMode
-scoreboard objectives remove pmWantMode
-scoreboard objectives remove pmLocT
-scoreboard objectives remove pmLocAcc
-scoreboard objectives remove pmLocSpeed
-scoreboard objectives remove pmBlend
-scoreboard objectives remove pmPX
-scoreboard objectives remove pmPZ
-scoreboard objectives remove pmPosValid
-scoreboard objectives remove pmWeapon
-scoreboard objectives remove pmWantW
-scoreboard objectives remove pmSheath
-scoreboard objectives remove pmShT
-scoreboard objectives remove pmLocS
-scoreboard objectives remove pmShFx
-scoreboard objectives remove pmWAt
-scoreboard objectives remove pmWModel
-data remove storage rlk:player_motion loco
 scoreboard objectives remove bu
 scoreboard objectives remove buTrail
 scoreboard objectives remove buLast

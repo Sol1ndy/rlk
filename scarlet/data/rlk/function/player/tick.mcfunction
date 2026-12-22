@@ -19,13 +19,11 @@ execute at @s run function rlk:player/hotbar/tick
 
 # 공격 쿨다운 / 콤보 유지시간
 execute if score @s uiCd matches 1.. run scoreboard players remove @s uiCd 1
-# #pmChainOpen 1 = atkCD was already 0 before this tick's decrement, so a click this tick was accepted (it arrives
-# before the tick functions). player/swing/tick reads it.
-execute store result score #pmChainOpen tmp unless score @s atkCD matches 1..
 execute if score @s atkCD matches 1.. run scoreboard players remove @s atkCD 1
+# 콤보: 다음 타를 받기 시작한 뒤 #cboT 틱 안에 치면 이어지고, 넘기면 1타부터
 scoreboard players add @s cboIdle 1
-execute if score @s pmActive matches 1 if score @s atkCD matches 1.. run scoreboard players set @s cboIdle 0
-execute if score @s cboIdle matches 20.. run scoreboard players set @s comboStep 0
+execute if score @s atkCD matches 1.. run scoreboard players set @s cboIdle 0
+execute if score @s cboIdle > #cboT tmp run scoreboard players set @s comboStep 0
 
 # 닷지: 재사용 대기(박자가 세계를 멈춘 틱 #btHold cb 에는 흐르지 않는다: 적의 시계와 같이 감) / 이동. 무적(dashInvT)은 닷지가 아닌 것(추락 뒤)만 쓴다
 execute if score @s dashCool matches 1.. unless score #btHold cb matches 1 run scoreboard players remove @s dashCool 1
@@ -36,10 +34,13 @@ execute if score @s dashMoveT matches 1.. run scoreboard players set @s stepT 0
 execute if score @s stepT matches 1.. at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/step_move_tick
 
 # 캐릭터
-execute if score @s pmActive matches 1 if score @s dead matches 1 run function rlk:char/motion/stop
 function rlk:char/tick
 # 액션바 HUD (HP)
 function rlk:player/hud/tick
 
-# Apply pose and its hit/audio events after movement and character state.
+# 아바타 리그: 이동 · 행동이 정해진 뒤에 이번 틱의 자세를
 function rlk:char/motion/tick
+# 평타의 판정: 칼이 앞에 닿는 자세를 쓴 바로 그 틱(combat/request 가 적은 atkHit)
+execute if score @s atkHit matches 1.. run function rlk:combat/hit_tick
+# 이 틱의 이동(닷지 · 전진)은 끝났다: 이 뒤에 시작하는 평타(선입력)는 첫 걸음을 스스로 뗀다(combat/step_in; rlk:tick 이 틱 끝에 지운다)
+scoreboard players set #ptk tmp 1

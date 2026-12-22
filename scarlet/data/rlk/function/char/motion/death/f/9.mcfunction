@@ -1,28 +1,11 @@
-# Generated (build_player_beat.mjs, round D): the stand-in rig's death frames by dmT (@s = player).
-execute if score @s dmT matches ..0 run return run function rlk:char/motion/lite/k/0
-execute if score @s dmT matches 1 run return run function rlk:char/motion/lite/k/1
-execute if score @s dmT matches 2 run return run function rlk:char/motion/lite/k/2
-execute if score @s dmT matches 3 run return run function rlk:char/motion/lite/k/3
-execute if score @s dmT matches 4 run return run function rlk:char/motion/lite/k/4
-execute if score @s dmT matches 5 run return run function rlk:char/motion/lite/k/5
-execute if score @s dmT matches 6 run return run function rlk:char/motion/lite/k/6
-execute if score @s dmT matches 7 run return run function rlk:char/motion/lite/k/7
-execute if score @s dmT matches 8 run return run function rlk:char/motion/lite/k/8
-execute if score @s dmT matches 9 run return run function rlk:char/motion/lite/k/9
-execute if score @s dmT matches 10 run return run function rlk:char/motion/lite/k/10
-execute if score @s dmT matches 11 run return run function rlk:char/motion/lite/k/11
-execute if score @s dmT matches 12 run return run function rlk:char/motion/lite/k/12
-execute if score @s dmT matches 13 run return run function rlk:char/motion/lite/k/13
-execute if score @s dmT matches 14 run return run function rlk:char/motion/lite/k/14
-execute if score @s dmT matches 15 run return run function rlk:char/motion/lite/k/15
-execute if score @s dmT matches 16 run return run function rlk:char/motion/lite/k/16
-execute if score @s dmT matches 17 run return run function rlk:char/motion/lite/k/17
-execute if score @s dmT matches 18 run return run function rlk:char/motion/lite/k/18
-execute if score @s dmT matches 19 run return run function rlk:char/motion/lite/k/19
-execute if score @s dmT matches 20 run return run function rlk:char/motion/lite/k/20
-execute if score @s dmT matches 21 run return run function rlk:char/motion/lite/k/21
-execute if score @s dmT matches 22 run return run function rlk:char/motion/lite/k/22
-execute if score @s dmT matches 23 run return run function rlk:char/motion/lite/k/23
-execute if score @s dmT matches 24 run return run function rlk:char/motion/lite/k/24
-execute if score @s dmT matches 25 run return run function rlk:char/motion/lite/k/25
-execute if score @s dmT matches 26 run return run function rlk:char/motion/lite/k/26
+data merge entity 524c4b50-4d52-4947-8000-000000000000 {interpolation_duration:1,start_interpolation:0,transformation:{translation:[0.000000f,-0.443854f,0.116367f],left_rotation:[-0.008727f,0.000000f,0.000000f,0.999962f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b50-4d52-4947-8000-000000000001 {interpolation_duration:1,start_interpolation:0,transformation:{translation:[0.000000f,-0.443854f,0.116367f],left_rotation:[0.043619f,0.000000f,0.000000f,0.999048f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b50-4d52-4947-8000-000000000002 {interpolation_duration:1,start_interpolation:0,transformation:{translation:[-0.343750f,-0.568378f,0.105472f],left_rotation:[-0.026096f,0.008882f,-0.077955f,0.996576f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b50-4d52-4947-8000-000000000003 {interpolation_duration:1,start_interpolation:0,transformation:{translation:[-0.382478f,-0.814999f,0.118822f],left_rotation:[-0.104206f,0.014971f,-0.077018f,0.991456f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b50-4d52-4947-8000-000000000004 {interpolation_duration:1,start_interpolation:0,transformation:{translation:[0.343750f,-0.568378f,0.105472f],left_rotation:[-0.026096f,-0.008882f,0.077955f,0.996576f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b50-4d52-4947-8000-000000000005 {interpolation_duration:1,start_interpolation:0,transformation:{translation:[0.382478f,-0.814999f,0.118822f],left_rotation:[-0.104206f,-0.014971f,0.077018f,0.991456f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b50-4d52-4947-8000-000000000006 {interpolation_duration:1,start_interpolation:0,transformation:{translation:[-0.125000f,-1.191000f,0.051000f],left_rotation:[-0.390196f,0.020449f,-0.048176f,0.919243f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b50-4d52-4947-8000-000000000007 {interpolation_duration:1,start_interpolation:0,transformation:{translation:[-0.152229f,-1.450070f,0.320752f],left_rotation:[0.468828f,-0.024570f,-0.046210f,0.881738f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b50-4d52-4947-8000-000000000008 {interpolation_duration:1,start_interpolation:0,transformation:{translation:[0.125000f,-1.191000f,0.051000f],left_rotation:[-0.357877f,-0.018756f,0.048860f,0.932301f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b50-4d52-4947-8000-000000000009 {interpolation_duration:1,start_interpolation:0,transformation:{translation:[0.154130f,-1.468153f,0.301924f],left_rotation:[0.468828f,0.024570f,0.046210f,0.881738f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b50-4d52-4947-8000-00000000000a {interpolation_duration:1,start_interpolation:0,transformation:{translation:[-0.433903f,-1.147206f,0.190644f],left_rotation:[0.793201f,-0.000003f,0.267183f,0.547216f],scale:[1.000000f,1.000000f,1.000000f],right_rotation:[0f,0f,0f,1f]}}

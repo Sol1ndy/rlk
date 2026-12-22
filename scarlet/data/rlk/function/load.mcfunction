@@ -32,6 +32,11 @@ scoreboard objectives add swT dummy
 scoreboard objectives add swPrev dummy
 scoreboard objectives add swJump minecraft.custom:minecraft.jump
 scoreboard objectives add swungAt dummy
+# 평타: atkStep 이번 타(0..3) · atkHit 판정까지 남은 틱 · atkBuf 선입력한 좌클릭이 살아 있는 틱 / dgBuf 선입력한 닷지
+scoreboard objectives add atkStep dummy
+scoreboard objectives add atkHit dummy
+scoreboard objectives add atkBuf dummy
+scoreboard objectives add dgBuf dummy
 scoreboard objectives add intOwner dummy
 scoreboard objectives add msid dummy
 
@@ -51,10 +56,8 @@ scoreboard players add #dgBox cb 0
 execute unless score #parMl cb matches -2147483648.. run scoreboard players set #parMl cb -1000000
 execute unless score #dgRf cb matches -2147483648.. run scoreboard players set #dgRf cb -1000000
 execute unless score #dgTry cb matches -2147483648.. run scoreboard players set #dgTry cb -1000000
-# round W: #dgMv 지금 닷지 동작(1 제자리 비틀기 · 3 내딛는 걸음 · 4 백스텝; round Y: 2 = 더블 닷지의 옆돌기는 없앰),
-# #dgCr 닷지로 몸을 낮춘 마네킹 아바타가 있음
+# round W: #dgMv 지금 닷지 동작(1 제자리 비틀기 · 3 내딛는 걸음 · 4 백스텝; round Y: 2 = 더블 닷지의 옆돌기는 없앰)
 scoreboard players add #dgMv cb 0
-scoreboard players add #dgCr cb 0
 # 피해 문맥(한 번 쓰고 지움, player/def/judge): 비어 있는 값으로
 scoreboard players set #hcK tmp 0
 scoreboard players set #hcC tmp 0
@@ -191,6 +194,9 @@ scoreboard players set #viewAimHold tmp 15
 # 기본 공격에 맞은 몹: 경직 시간(틱) / 밀려나는 세기(칸/틱 × 1000. 바닐라 넉백 = 400, 0 이면 안 밀림)
 scoreboard players set #stunBasic tmp 2
 scoreboard players set #kbBasic tmp 180
+# 4타(내려찍기)의 경직 · 밀림
+scoreboard players set #stunFin tmp 8
+scoreboard players set #kbFin tmp 320
 # 닷지(우클릭, player/dash): 재사용 대기(틱) — 누르면 #dashCoolT(아무것도 피하지 못한 닷지), 그 닷지가 공격을 피하면(퍼펙트 · 넓은 닷지)
 # #dashCoolHitT 가 되게 차이만큼 돌려준다(닷지 한 번에 한 번, player/def/dg_refund). 이 팩은 각인이 없어 두 값이 고정이다
 scoreboard players set #dashCoolT tmp 18
@@ -219,23 +225,31 @@ scoreboard players set #btOn tmp 1
 scoreboard objectives add btD dummy
 scoreboard objectives add btD0 dummy
 scoreboard objectives add btTp dummy
-scoreboard objectives add plActive dummy
-scoreboard objectives add plTick dummy
-scoreboard objectives add plClip dummy
-scoreboard objectives add plLen dummy
 scoreboard objectives add pbGlow dummy
 scoreboard objectives add pbTint dummy
-# round D (레인 DM): 사망 동작(char/motion/death/*, 생성기 tools/build_player_beat.mjs) — dmOn 자세가 켜짐(#on dmOn = 누군가 켜 둠) · dmT 보여 준 프레임 · dmKind 어느 리그 · dmChar 그 캐릭터
+# round D (레인 DM): 사망 동작(char/motion/death/*, 생성기 tools/build_player_beat.mjs) — dmOn 자세가 켜짐(#on dmOn = 누군가 켜 둠) · dmT 보여 준 프레임
 scoreboard objectives add dmOn dummy
 scoreboard objectives add dmT dummy
-scoreboard objectives add dmKind dummy
-scoreboard objectives add dmChar dummy
 function rlk:player/def/beat/reset
 # 패링 불가 공격의 섬광: 같은 공격자에게 다시 띄우지 않는 간격(틱)
 scoreboard players set #npGap tmp 10
-# 기본공격 콤보 딜레이(공격속도 100% 기준 틱×100): 1타→2타, 2타→1타
-scoreboard players set #comboD12 tmp 600
-scoreboard players set #comboD21 tmp 1000
+# ===== 기본 공격(4타 콤보: combat/request) =====
+# #atkH1..4 누른 틱부터 판정까지(틱) · #atkG1..4 다음 타를 받기까지(틱). 동작의 타격 틱 · 이음 틱(tools/player_motion/lumine/moves.mjs 의
+# hit_ticks · chain_tick)과 같아야 한다: 다르면 node tools/build_player_rig.mjs 가 멈춘다. 계수는 char/lumine/def 의 na1..na4
+scoreboard players set #atkH1 tmp 2
+scoreboard players set #atkH2 tmp 2
+scoreboard players set #atkH3 tmp 3
+scoreboard players set #atkH4 tmp 5
+scoreboard players set #atkG1 tmp 6
+scoreboard players set #atkG2 tmp 6
+scoreboard players set #atkG3 tmp 7
+scoreboard players set #atkG4 tmp 13
+# 선입력: 아직 칠 수 없을 때 누른 좌클릭을 기억하는 틱 · 닷지 재사용 대기가 이 틱 안으로 남았을 때 누른 닷지를 기억(#dgBufT 틱까지)
+scoreboard players set #atkBufT tmp 7
+scoreboard players set #dgBufIn tmp 5
+scoreboard players set #dgBufT tmp 8
+# 다음 타를 받기 시작한 뒤 이 틱 수 안에 치면 콤보가 이어진다(넘기면 1타부터)
+scoreboard players set #cboT tmp 12
 
 # 바닐라 체력 고정값 × 100 (player/init, player/vhp_fix 의 1024 과 같아야 함)
 scoreboard players set #vhp100 tmp 102400
@@ -246,7 +260,7 @@ scoreboard players set #defK tmp 160
 # ===== 고정 스탯(조절 지점) =====
 # roguelike/ 의 레벨 · 아이템 · 각인 대신 쓰는 플레이어 스탯(player/stats 가 매 접속 · 리로드 · init 에 적용). 기준: 홍련을 만나는 16레벨
 #   루미네의 무난한 빌드(hr_split.md). 체력 #stHp · 공격력 #stAtk · 방어력 #stDef · 치명타 확률(%) #stCrC · 치명타 피해(%) #stCrD
-#   이동 속도 · 공격 속도는 100% 고정(player/stats). 평타 계수는 char/lumine/def 의 na1(1타 100%) · na2(2타 120%)
+#   이동 속도 · 공격 속도는 100% 고정(player/stats). 평타 계수는 char/lumine/def 의 na1..na4(100 · 100 · 110 · 140 %)
 scoreboard players set #stHp tmp 268
 scoreboard players set #stAtk tmp 18
 scoreboard players set #stDef tmp 38
@@ -257,6 +271,9 @@ scoreboard players set #hudHpSeg tmp 30
 
 # 시점 시스템(숄더뷰): 걷는 속도(칸/틱 × 10000, 이동 속도 100% 기준). 달리기는 없다(「달리기」 키 = 닷지: player/def/input)
 scoreboard players set #viewWalk tmp 2159
+# view/idle · lead_put 의 상수
+scoreboard players set #zero view 0
+scoreboard players set #c10000 view 10000
 # 평타를 휘두르는 동안(swHold) 걷는 속도(%). 숄더뷰 · F5 시점의 아바타(view/move). 1인칭은 걷기를 늦추지 않고
 # 점프만 막는다(이동 속도 속성을 낮추면 바닐라가 화면을 확대함, player/swing/tick). 사용자 12-13 「공격 시 슬로우 효과의 세기와
 # 지속시간을 줄여」: 50 → 75(느려짐 절반 → 4분의 1), 그리고 휘두르기마다 처음 #swSlowT 틱만 느려진다(전에는 휘두르는 내내).
@@ -317,7 +334,7 @@ kill @e[tag=rlk_hb_fg]
 kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
-tellraw @a [{"text":"[홍련] 시스템 로드 완료","color":"green"},{"text":" · 빌드 12-22c Shift 닷지 · 검증 고침","color":"gray"}]
+tellraw @a [{"text":"[홍련] 시스템 로드 완료","color":"green"},{"text":" · 빌드 12-22d 아바타 리그 · 전투 조작감","color":"gray"}]
 # 퍼펙트 닷지 잔상 등을 치우는 먼 고정 청크(player/def/fx/ghost_out)
 forceload add 1000000 1000000
 # 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost; round V: 붉은 2페이즈 꽃밭에서도 보이게 흰색)
@@ -333,7 +350,8 @@ kill @e[tag=rlk_plkb]
 kill @e[tag=rlk_plkb_source]
 kill @e[tag=rlk_melee_origin]
 
-function rlk:char/motion/install
+# 아바타 리그(생성: tools/build_player_rig.mjs): 점수를 만들고 리그를 새로 세우게 한다
+function rlk:char/motion/init
 
 # 리소스팩 보스바(tools/build_bossbar.py)
 function rlk:bossui/init

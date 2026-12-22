@@ -2206,7 +2206,7 @@ execute store result entity @e[tag=rlk_mb_help,limit=1] Pos[1] double 0.001 run 
 execute store result entity @e[tag=rlk_mb_help,limit=1] Pos[2] double 0.001 run scoreboard players get #pz mb
 scoreboard players set #pkbBlocked tmp 0
 execute at @e[tag=rlk_mb_help,limit=1] run function rlk:player/knockback/check
-execute if score #pkbBlocked tmp matches 0 at @e[tag=rlk_mb_help,limit=1] run tp @e[tag=rlk_body,limit=1] ~ ~ ~
+execute if score #pkbBlocked tmp matches 0 at @e[tag=rlk_mb_help,limit=1] run function rlk:player/shift/to
 kill @e[tag=rlk_mb_help]
 execute at @e[tag=rlk_body,limit=1] run particle minecraft:reverse_portal ~ ~1 ~ 0.2 0.4 0.2 0.05 4 force @a[tag=player]
 scoreboard players remove @s mbPlT 1
@@ -2214,7 +2214,7 @@ scoreboard players remove @s mbPlT 1
 w('pull/finish', '''
 scoreboard players set #pkbBlocked tmp 0
 function rlk:player/knockback/check
-execute if score #pkbBlocked tmp matches 0 run tp @e[tag=rlk_body,limit=1] ~ ~ ~
+execute if score #pkbBlocked tmp matches 0 run function rlk:player/shift/to
 execute if score @s mbPlF matches 1 if entity @e[tag=rlk_mb_body,limit=1] as @a[tag=player,limit=1] run rotate @s facing entity @e[tag=rlk_mb_body,limit=1] eyes
 kill @s
 ''')
@@ -3496,17 +3496,20 @@ w('push/move', '\n'.join(
      'scoreboard players operation #pN mb = #pBd mb',
      'scoreboard players add #pN mb 199',
      'scoreboard players operation #pN mb /= #c100 mb',
-     'execute if score #pN mb matches 7.. run scoreboard players set #pN mb 6']
-    + [f'execute if score #pEx mb matches {d} run function rlk:mboss/push/step_{nm}' for d, nm in ((1, 'left'), (2, 'right'), (3, 'front'), (4, 'back'))]))
+     'execute if score #pN mb matches 7.. run scoreboard players set #pN mb 6',
+     '# The walker (player/shift/on) takes the steps, the body is written once: a /tp per step piles up on the client.',
+     'function rlk:player/shift/on']
+    + [f'execute if score #pEx mb matches {d} run function rlk:mboss/push/step_{nm}' for d, nm in ((1, 'left'), (2, 'right'), (3, 'front'), (4, 'back'))]
+    + ['function rlk:player/shift/off']))
 for nm, off in (('left', '^0.1 ^ ^'), ('right', '^-0.1 ^ ^'), ('front', '^ ^ ^0.1'), ('back', '^ ^ ^-0.1')):
     w(f'push/step_{nm}', f'''
-# @s = the anchor: one 0.1-b step of the player's body toward the {nm} exit, while #pN steps are left.
+# @s = the anchor: one 0.1-b step of the body's walker (push/move) toward the {nm} exit, while #pN steps are left.
 execute unless score #pN mb matches 1.. run return 0
 scoreboard players remove #pN mb 1
 scoreboard players set #pkbBlocked tmp 0
-execute at @e[tag=rlk_body,limit=1] rotated as @s rotated ~ 0 positioned {off} run function rlk:player/knockback/check
+execute at 524c4b50-4d52-4947-8000-000000000030 rotated as @s rotated ~ 0 positioned {off} run function rlk:player/knockback/check
 execute if score #pkbBlocked tmp matches 1 run return 0
-execute at @e[tag=rlk_body,limit=1] rotated as @s rotated ~ 0 positioned {off} run tp @e[tag=rlk_body,limit=1] ~ ~ ~
+execute at 524c4b50-4d52-4947-8000-000000000030 rotated as @s rotated ~ 0 positioned {off} run tp 524c4b50-4d52-4947-8000-000000000030 ~ ~ ~
 function rlk:mboss/push/step_{nm}
 ''')
 pisq = []

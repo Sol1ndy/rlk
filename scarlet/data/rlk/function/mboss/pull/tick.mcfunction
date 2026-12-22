@@ -24,7 +24,7 @@ execute store result entity @e[tag=rlk_mb_help,limit=1] Pos[1] double 0.001 run 
 execute store result entity @e[tag=rlk_mb_help,limit=1] Pos[2] double 0.001 run scoreboard players get #pz mb
 scoreboard players set #pkbBlocked tmp 0
 execute at @e[tag=rlk_mb_help,limit=1] run function rlk:player/knockback/check
-execute if score #pkbBlocked tmp matches 0 at @e[tag=rlk_mb_help,limit=1] run tp @e[tag=rlk_body,limit=1] ~ ~ ~
+execute if score #pkbBlocked tmp matches 0 at @e[tag=rlk_mb_help,limit=1] run function rlk:player/shift/to
 kill @e[tag=rlk_mb_help]
 execute at @e[tag=rlk_body,limit=1] run particle minecraft:reverse_portal ~ ~1 ~ 0.2 0.4 0.2 0.05 4 force @a[tag=player]
 scoreboard players remove @s mbPlT 1

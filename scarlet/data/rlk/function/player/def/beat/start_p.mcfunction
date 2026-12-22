@@ -13,5 +13,5 @@ tag @e[tag=rlk_hc_atk,limit=1] add rlk_bt_atk
 execute if entity @e[tag=rlk_hc_atk,limit=1] at @e[tag=rlk_body,limit=1] positioned ~ ~1.5 ~ facing entity @e[tag=rlk_hc_atk,limit=1] eyes positioned ^-0.35 ^0.45 ^0.75 run summon minecraft:marker ~ ~ ~ {Tags:["rlk_bt_pt","rlk_pet"]}
 execute unless entity @e[tag=rlk_hc_atk,limit=1] at @e[tag=rlk_body,limit=1] rotated as @e[tag=rlk_body,limit=1] rotated ~ 0 positioned ~ ~1.5 ~ positioned ^-0.35 ^0.45 ^0.75 run summon minecraft:marker ~ ~ ~ {Tags:["rlk_bt_pt","rlk_pet"]}
 execute at @e[type=minecraft:marker,tag=rlk_bt_pt,limit=1] run function rlk:player/def/fx/p3_at
-# 아바타: 쳐내는 동작(리그 캐릭터의 클립 · 마네킹 캐릭터의 대역 리그)과 무기의 노란 빛
+# 아바타: 쳐내는 동작(클립 pparry)과 무기의 노란 빛
 function rlk:char/motion/beat/parry

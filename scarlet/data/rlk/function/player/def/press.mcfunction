@@ -5,8 +5,8 @@ scoreboard players operation @s parAt = #now cb
 scoreboard players operation @s parLk = #now cb
 scoreboard players operation @s parLk += #parGap tmp
 function rlk:player/def/beat/act
-execute if score @s pmActive matches 1 run function rlk:char/motion/finish
 scoreboard players set @s comboStep 0
-scoreboard players set @s pmAtkPending 0
+scoreboard players set @s atkHit 0
+scoreboard players set @s atkBuf 0
 scoreboard players set @s atkCD 0
 function rlk:player/def/guard

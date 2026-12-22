@@ -1,7 +1,7 @@
 # 흐름(flow/**) 초기화: rlk:load 가 flow/on_join 줄 바로 앞에서 부른다(멱등). 점수 · 글 표 · 이야기 맵의 세계 규칙 · 맵(처음 한 번 짓기).
 # 진행 점수(목표 fl): #flSt 단계(0 자리에 서기 전, 1 ~ 4 다음 공터, 5 경기장 입구 열림, 6 홍련전, 7 격파) · #flZs 지금 공터(0 기다림, 1 싸움)
 # · #flPl 처음 자리에 섬 · #flHold 맵 짓기 대기 · #flG<n> 관문 n 을 닫아 둠(5 = 경기장 틈) · #flGen 자리 표시 몹 세대.
-# 엔티티 점수: flTk 수련 검객의 타격 시계 · flGn 그 몹의 세대 · flSd 추격 허스크의 번호(겹쳤을 때 비켜 서는 쪽) · flCt 벤 횟수(차례). 트리거 flRetry(클리어 화면의 버튼).
+# 엔티티 점수: flTk 수련 검객의 타격 시계 · flGn 그 몹의 세대 · flSd 추격 좀비의 번호(겹쳤을 때 비켜 서는 쪽) · flCt 벤 횟수(차례). 트리거 flRetry(클리어 화면의 버튼).
 scoreboard objectives add fl dummy
 scoreboard objectives add flTk dummy
 scoreboard objectives add flGn dummy
@@ -20,7 +20,7 @@ gamerule mob_drops false
 gamerule immediate_respawn true
 gamerule respawn_radius 0
 gamerule keep_inventory true
-# 평화로움이면 자리 표시 몹(허스크)이 바로 사라진다: 보통으로
+# 평화로움이면 자리 표시 몹(좀비)이 바로 사라진다: 보통으로
 execute store result score #flDf fl run difficulty
 execute if score #flDf fl matches 0 run difficulty normal
 # 진행 점수의 기본값(처음 로드)

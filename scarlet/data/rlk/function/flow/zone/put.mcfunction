@@ -1,4 +1,4 @@
-# (매크로 z i k) 자리 표시 몹 하나를 맵의 zones[z].mobs[i] 바닥 칸에: k = ch 추격 허스크 · tp 수련 검객(패링 됨) · tn 수련 검객(패링 불가) · el 우두머리
+# (매크로 z i k) 자리 표시 몹 하나를 맵의 zones[z].mobs[i] 바닥 칸에: k = ch 추격 좀비 · tp 수련 검객(패링 됨) · tn 수련 검객(패링 불가) · el 우두머리
 $data modify storage rlk:flow sp set value {zn:$(z),k:"$(k)"}
 $data modify storage rlk:flow sp.x set from storage rlk:field map.zones[$(z)].mobs[$(i)][0]
 $data modify storage rlk:flow sp.y set from storage rlk:field map.zones[$(z)].mobs[$(i)][1]

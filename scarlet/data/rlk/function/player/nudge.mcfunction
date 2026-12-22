@@ -11,3 +11,5 @@ scoreboard players operation @s dashDZ *= #nSpd tmp
 scoreboard players operation @s dashUX = #ux tmp
 scoreboard players operation @s dashUZ = #uz tmp
 scoreboard players operation @s stepT = #nT tmp
+# 걸음은 한 칸 단차를 오르지 않는다(서서 친 타에 몸과 카메라가 한 칸 튀어 오르지 않게): player/dash_up_x · dash_up_z
+scoreboard players set @s dashUpN 1

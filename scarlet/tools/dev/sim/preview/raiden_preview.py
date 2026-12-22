@@ -662,6 +662,8 @@ class Assets:
                         else:
                             v = int(v) & 0xFFFFFF
                             tints.append(np.array([(v >> 16) & 255, (v >> 8) & 255, v & 255], float) / 255)
+                    elif tdef.get('type', '').endswith('custom_model_data'):
+                        tints.append(('cmd', int(tdef.get('index', 0)), int(tdef.get('default', 0xFFFFFF))))
                     else:
                         LOG.note(f'tint type {tdef.get("type")} not supported -> white')
                         tints.append(np.ones(3))
@@ -1114,8 +1116,15 @@ class Geometry:
             if abs(det) < 1e-9:
                 self.hidden.append(name)
                 continue
+            col = (((e.nbt.get('item') or {}).get('components') or {}).get('minecraft:custom_model_data') or {}).get('colors') or []
             for baked, tints in assets.item(mid):
-                self.items.append((e, baked, tints, M, name))
+                tt = []
+                for t in tints:
+                    if isinstance(t, tuple):
+                        v = int(col[t[1]] if t[1] < len(col) else t[2]) & 0xFFFFFF
+                        t = np.array([(v >> 16) & 255, (v >> 8) & 255, v & 255], float) / 255
+                    tt.append(t)
+                self.items.append((e, baked, tt, M, name))
 
     def entity_matrix(self, e, M, view):
         bb = e.nbt.get('billboard', 'fixed')

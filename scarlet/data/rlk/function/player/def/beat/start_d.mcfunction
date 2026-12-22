@@ -15,5 +15,5 @@ function rlk:player/def/fx/ovl {g:"vig",in:1,hold:7,out:3,t:11}
 execute if entity @e[tag=rlk_dgo,limit=1] at @e[tag=rlk_dgo,limit=1] run function rlk:player/def/fx/pd_at
 execute unless entity @e[tag=rlk_dgo,limit=1] at @e[tag=rlk_body,limit=1] run function rlk:player/def/fx/pd_at
 execute at @e[tag=rlk_body,limit=1] run function rlk:player/def/fx/pd_body
-# 아바타: 그 틱에 바로 뒤로 넘는 동작(리그 캐릭터의 클립 · 마네킹 캐릭터의 대역 리그)과 붉은 분홍 기운
+# 아바타: 그 틱에 바로 뒤로 넘는 동작(클립 pdodge)과 붉은 분홍 기운
 function rlk:char/motion/beat/dodge

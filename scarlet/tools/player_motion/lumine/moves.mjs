@@ -1,14 +1,14 @@
 // The player avatar's own motions (Lumine; the avatar rig lane, 12-22): ready stance, run, air, the four-hit combo, the guard,
 // the put-away and the flinch. Original keys written for this pack: channel tracks for the pose solver of the cutscene actor
 // (tools/player_motion/cine/lib.mjs: ST(r, u, f) = the avatar's right, up, forward; the origin at its feet), so a hand and a foot
-// are placed in blocks and the joints follow. tools/build_player_rig.mjs compiles the result like any authored clip.
+// are placed in blocks and the joints follow. tools/build_player_runtime.mjs compiles the result.
 //
 // What the runtime does with a clip (tools/dev/plan/split/avatar.md):
 //   frames     the whole body, the feet planted: shown while no movement key is held
 //   upper      head, body, arms and weapon over the hip height LEGS_HIP: shown while the legs run (loco `legs`), so a hit, a guard
 //              or a flinch never makes a walking avatar slide on planted feet
-// Both have one pose per tick. hit_ticks / chain_tick are read by combat/config (the blade reaches the front on the hit tick;
-// the next hit may start from the chain tick).
+// Both have one pose per tick. hit_ticks / chain_tick: the blade reaches the front on the hit tick; the next hit may start from the
+// chain tick. combat/request reads the same numbers as constants of load.mcfunction (the builder checks that they are equal).
 import {Tracks, solve, REST, SWORD, HIP_Y} from '../cine/lib.mjs';
 
 const norm = v => { const m = Math.hypot(...v); return v.map(x => x / m); };
@@ -61,9 +61,9 @@ function idle(base, {drawn}) {
 }
 
 // ============================================================== run ==============================================================
-// 12 ticks a cycle at 0.2 b a tick (the avatar walks 0.216: 108 %); a foot stands for STAND ticks and moves back under the body by
-// exactly the ground's speed, so it does not slide.
-export const RUN = {len: 12, speed: .2, stand: 3.4, reach: .30};
+// 12 ticks a cycle at the avatar's walking speed (0.216 b a tick, one frame a tick); a foot stands for STAND ticks and moves back
+// under the body by exactly the ground's speed, so it does not slide.
+export const RUN = {len: 12, speed: .216, stand: 3.2, reach: .30};
 const spline = (P, x) => {                       // Catmull-Rom through [x, ...values]
   let i = 1;
   while (i < P.length - 2 && P[i + 1][0] <= x) i++;
@@ -281,6 +281,19 @@ function sheathe() {
   tr.at(L, {...EASY, wR: 0, ws: 0}, 'io');
   return {L, tr};
 }
+
+// ========================================================== slash trails ==========================================================
+// The trail of a cut: a half ring (the crescent card of tools/build_player_runtime.mjs) in the plane of the blade's path.
+//   at     the clip tick it appears on (one tick before the hit)
+//   c, r   the ring's centre [r, u, f] from the feet and its outer radius (blocks)
+//   out    the way its apex points; end = the way its bright end points (where the cut ends)
+//   steps  one per tick from `at`: [degrees turned along the cut from the pose above, radius factor]; gone after the last
+export const TRAILS = {
+  physical_1: {at: 1, c: [.08, 1.20, .26], r: 1.95, out: [.10, .10, 1], end: [-1.74, 1.00, -.20], steps: [[-88, .86], [0, 1], [9, 1.05], [15, 1.07]]},
+  physical_2: {at: 1, c: [.10, 1.20, .26], r: 1.95, out: [-.05, .06, 1], end: [1.70, -.92, -.30], steps: [[-88, .86], [0, 1], [9, 1.05], [15, 1.07]]},
+  physical_3: {at: 2, c: [0, 1.06, 0], r: 2.15, out: [-.951, .03, .309], end: [.309, .05, .951], steps: [[-88, .92], [0, 1], [84, 1.03], [130, 1.05]]},
+  physical_4: {at: 4, c: [.06, 1.16, .30], r: 2.10, out: [.12, .62, 1], end: [-.62, -1.10, .72], steps: [[-80, .88], [0, 1], [8, 1.05], [13, 1.07], [16, 1.08]]},
+};
 
 // ============================================================= output =============================================================
 const F = fr => fr.map(({tick, pose}) => ({tick, pose}));

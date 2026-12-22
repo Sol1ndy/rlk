@@ -1,6 +1,6 @@
 # tools/dev/prof — measuring the datapack on a real 26.3 server (round Z)
 
-Nobody can run the game client here, but the dedicated server can be made to carry a player: `bot.py` is a headless protocol-777
+A server has to carry a player before it runs the whole pack. The real client runs here too (`../client/`), but slowly; for load and logic use this: `bot.py` is a headless protocol-777
 client (offline mode, no compression) that logs in, answers keep-alives and teleports, and plays a script of inputs (move keys,
 look, attack, use, chat commands, console commands). With a player on it the server runs the whole pack, so its real tick time,
 a Java flight recording and a full command trace of one tick can be taken per scenario.

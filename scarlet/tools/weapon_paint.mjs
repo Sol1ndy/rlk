@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import {naviaWeaponSprites} from './navia_weapon_paint.mjs';
+import {playerSwordSprites} from './player_sword.mjs';
 
 const CRC = (() => {
   const t = new Uint32Array(256);
@@ -376,9 +377,9 @@ export const spriteId = name => 'rlk:player_motion/weapons/' + name;
 export function paintWeaponTextures(rp) {
   const dir = path.join(rp, 'assets/rlk/textures/player_motion/weapons');
   fs.mkdirSync(dir, {recursive: true});
-  // Navia's sprites live in navia_weapon_paint.mjs, which reuses the helpers above; they are
-  // built here (not at module load) because the two modules import each other.
-  const sprites = {...WEAPON_SPRITES, ...naviaWeaponSprites()};
+  // Navia's sprites live in navia_weapon_paint.mjs and the player's sword in player_sword.mjs, which reuse the helpers above;
+  // they are built here (not at module load) because the modules import each other.
+  const sprites = {...WEAPON_SPRITES, ...naviaWeaponSprites(), ...playerSwordSprites()};
   for (const [name, [w, h, fn]] of Object.entries(sprites)) fs.writeFileSync(path.join(dir, name + '.png'), png(w, h, paint(w, h, fn)));
   const atlasPath = path.join(rp, 'assets/minecraft/atlases/items.json');
   const atlas = fs.existsSync(atlasPath) ? JSON.parse(fs.readFileSync(atlasPath, 'utf8')) : {sources: []};

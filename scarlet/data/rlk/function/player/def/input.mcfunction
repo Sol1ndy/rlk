@@ -7,6 +7,8 @@ execute if items entity @s weapon.offhand *[minecraft:custom_data~{rlk_ui:{}}] u
 # 쓴다: flow/keys 의 안내). 입력 술어 rlk:in_sprint 는 키가 눌려 있는지라, 눌린 첫 틱(0 → 1)에만 닷지. 받침에 탄 채로도 읽힌다
 execute unless predicate rlk:in_sprint run scoreboard players set @s spkP 0
 execute if predicate rlk:in_sprint unless score @s spkP matches 1 run function rlk:player/def/key_dodge
+# 재사용 대기가 끝나기 직전에 누른 닷지(선입력)
+execute if score @s dgBuf matches 1.. run function rlk:player/def/dodge_buf
 # 우클릭: 눈앞 입력 실드(atkBlock · atkStrike) · 몹 / 아바타 실드(rlk_mshield) · 챕터 보스의 타격 대역(rlk_mb_px)에 남은 우클릭을 지금 소비(combat/rclick_do → 무기면
 # 닷지; player/def/rc_int). 좌클릭은 그대로 틱 끝(combat/atkblock_manage · mshield_tick)
 execute as @e[type=minecraft:interaction] if data entity @s interaction run function rlk:player/def/rc_int

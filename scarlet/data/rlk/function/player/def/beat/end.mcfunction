@@ -1,5 +1,5 @@
 # 박자의 끝(제 시간 · 다음 박자가 시작됨 · 사망 · 선택 공간 · 지도 · 연출 · /reload): 몇 번 불러도 같은 결과. 멈춘 것 · 기울인 것 · 늘인 것을
-# 모두 되돌리고 표식을 지운다. 리그 캐릭터의 동작(클립)은 그대로 끝까지 가거나 플레이어의 다음 행동이 끊는다
+# 모두 되돌리고 표식을 지운다. 아바타의 동작(클립)은 그대로 끝까지 가거나 플레이어의 다음 행동이 끊는다
 scoreboard players set #btK cb 0
 scoreboard players set #btA cb 0
 scoreboard players set #btHold cb 0

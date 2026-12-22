@@ -18,3 +18,8 @@ tag @e[tag=rlk_hc_atk] remove rlk_hc_atk
 scoreboard players set #hcC tmp 0
 execute on attacker run function rlk:player/def/ctx_va
 execute as @a[tag=player,limit=1] run function rlk:view/av_hurt
+# 바닐라 넉백(위로 튀며 뒤로 두 칸)을 다듬는다: 완벽히 막거나 피한 타격은 밀리지 않고, 막은 타격은 한 뼘, 그냥 맞은 타격은 땅에 붙은 채 반 칸
+scoreboard players set #kk view 60
+execute if score #parT tmp matches 1..2 run scoreboard players set #kk view 25
+execute if score #dodged tmp matches 1 run scoreboard players set #kk view 0
+execute as @a[tag=player,limit=1] run function rlk:view/kick

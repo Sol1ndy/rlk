@@ -9,8 +9,10 @@ execute if entity @a[tag=player,scores={dashMoveT=1..}] run return run kill @s
 execute unless score @s pkbT matches 1.. run return run kill @s
 scoreboard players operation #pkbSteps tmp = @s pkbT
 scoreboard players set #pkbBlocked tmp 0
+function rlk:player/shift/on
 function rlk:player/knockback/step
-# A blocked step already removed this marker. Do not touch it again.
-execute if score #pkbBlocked tmp matches 1 run return 0
+function rlk:player/shift/off
+# A blocked step ends the recoil.
+execute if score #pkbBlocked tmp matches 1 run return run kill @s
 scoreboard players remove @s pkbT 1
 execute if score @s pkbT matches ..0 run kill @s

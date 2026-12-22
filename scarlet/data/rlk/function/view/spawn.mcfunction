@@ -2,11 +2,10 @@
 execute as @e[tag=rlk_av] run function rlk:view/av_drop
 kill @e[tag=rlk_view]
 scoreboard players add #avId view 1
-# 캐릭터 정보에 model 이 없으면 wide(기본)
-execute if data storage rlk:chars cur.info unless data storage rlk:chars cur.info.model run data modify storage rlk:chars cur.info.model set value "wide"
-function rlk:view/spawn2 with storage rlk:chars cur.info
-# 캐릭터 정보(스킨)가 없으면 기본 모습으로
-execute unless entity @e[tag=rlk_avnew,limit=1] run summon minecraft:mannequin ~ ~ ~ {Tags:["rlk_view","rlk_av","rlk_body","rlk_pet","rlk_avnew"],hide_description:1b}
+# 아바타 = 아무것도 보이지 않는 마네킹(투명한 스킨 rlk:skin/blank, 빈손). 움직이고 맞는 몸이고, 보이는 모습은 그 위에 탄 리그(char/motion)다.
+# 땅의 그림자는 이 마네킹의 것. 첫 1초는 투명 효과도 건다(클라이언트가 스킨을 읽기 전에 기본 스킨이 스치지 않게)
+summon minecraft:mannequin ~ ~ ~ {Tags:["rlk_view","rlk_av","rlk_body","rlk_pet","rlk_avnew"],hide_description:1b,profile:{model:"slim",texture:"rlk:skin/blank"}}
+effect give @e[tag=rlk_avnew,limit=1] minecraft:invisibility 1 0 true
 execute rotated as @s as @e[tag=rlk_avnew] run rotate @s ~ 0
 scoreboard players operation @e[tag=rlk_avnew] avId = #avId view
 # 바닐라 체력 1024 고정(맞았는지 감지만 함. 실제 체력은 플레이어의 curHealth) / 낙하 피해 없음
@@ -14,10 +13,7 @@ attribute @e[tag=rlk_avnew,limit=1] minecraft:max_health base set 1024
 attribute @e[tag=rlk_avnew,limit=1] minecraft:fall_damage_multiplier base set 0
 attribute @e[tag=rlk_avnew,limit=1] minecraft:step_height base set 0.6
 data modify entity @e[tag=rlk_avnew,limit=1] Health set value 1024f
-item replace entity @e[tag=rlk_avnew,limit=1] weapon.mainhand from entity @s hotbar.0
-function rlk:view/av_unwrap
 execute positioned ~ ~1.62 ~ positioned ^ ^ ^6 run summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_aim"]}
-summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_vmk"]}
 # 진짜 플레이어: 투명 · 중력 없음 · 몹과 같은 팀(몹이 진짜 플레이어를 노리지 않게)
 effect give @s minecraft:invisibility infinite 0 true
 attribute @s minecraft:gravity base set 0

@@ -16,8 +16,10 @@ scoreboard players operation #chkz tmp *= #st3 tmp
 scoreboard players operation #chkz tmp += #subz tmp
 execute store result storage rlk:dm cx double 0.001 run scoreboard players get #chkx tmp
 execute store result storage rlk:dm cz double 0.001 run scoreboard players get #chkz tmp
-execute at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/dash_sub with storage rlk:dm
-execute at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/dash_sub with storage rlk:dm
-execute at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/dash_sub with storage rlk:dm
-execute at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/dash_sub with storage rlk:dm
+function rlk:player/shift/on
+function rlk:player/dash_sub with storage rlk:dm
+function rlk:player/dash_sub with storage rlk:dm
+function rlk:player/dash_sub with storage rlk:dm
+function rlk:player/dash_sub with storage rlk:dm
+function rlk:player/shift/off
 scoreboard players remove @s stepT 1

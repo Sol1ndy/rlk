@@ -1,4 +1,4 @@
-# 넉백 (@s = 몹, at @s): 몸(플레이어·아바타)에서 멀어지는 수평 방향으로 #kbBasic(칸/틱 × 1000)만큼 밀고 살짝 띄운다
+# 넉백 (@s = 몹, at @s): 몸(플레이어·아바타)에서 멀어지는 수평 방향으로 #hitKb(칸/틱 × 1000)만큼 밀고 살짝 띄운다
 execute if entity @s[tag=rlk_mb_body] run return 0
 execute if entity @s[tag=rlk_mb_aux] run return 0
 # 방향 = 표식을 "몸의 반대쪽 1칸"에 두고 (표식 위치 - 몹 위치) 로 구한 단위 벡터
@@ -10,9 +10,9 @@ execute store result score #t1 tmp run data get entity @s Pos[0] 1000
 scoreboard players operation #kx tmp -= #t1 tmp
 execute store result score #t1 tmp run data get entity @s Pos[2] 1000
 scoreboard players operation #kz tmp -= #t1 tmp
-scoreboard players operation #kx tmp *= #kbBasic tmp
+scoreboard players operation #kx tmp *= #hitKb tmp
 scoreboard players operation #kx tmp /= #1000 tmp
-scoreboard players operation #kz tmp *= #kbBasic tmp
+scoreboard players operation #kz tmp *= #hitKb tmp
 scoreboard players operation #kz tmp /= #1000 tmp
 execute store result entity @s Motion[0] double 0.001 run scoreboard players get #kx tmp
 execute store result entity @s Motion[2] double 0.001 run scoreboard players get #kz tmp

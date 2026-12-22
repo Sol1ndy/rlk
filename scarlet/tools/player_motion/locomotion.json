@@ -1,4 +1,0 @@
-{
-  "description": "Original continuous locomotion. -Z forward, right=-X; upper torso negative X leans forward. Air is a held travel pose, not a jump impulse. Weapon state is selected by runtime. scarlet/ pack: no rig character is left (Lumine is a mannequin character); roguelike/tools/player_motion/locomotion.json keeps arle / skirk / navia.",
-  "characters": {}
-}

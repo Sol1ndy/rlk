@@ -1,6 +1,6 @@
 # 흐름 매 틱(rlk:tick 이 몹 처리 앞에서 부른다; 실행자 없음). 맵 짓기 대기 → 처음 자리 → 공터 · 관문 · 경기장 입구 · 홍련전 감시 · 클리어 화면.
 execute if score #flRl fl matches 1 run scoreboard players set #flRl fl 0
-# 노는 중에 난이도를 평화로움으로 바꾸면 허스크와 홍련의 몸이 그 틱에 사라진다: 엔티티가 움직이기 전에 보통으로 되돌린다(매 틱)
+# 노는 중에 난이도를 평화로움으로 바꾸면 자리 표시 몹(좀비)과 홍련의 몸(허스크)이 그 틱에 사라진다: 엔티티가 움직이기 전에 보통으로 되돌린다(매 틱)
 execute store result score #flDf fl run difficulty
 execute if score #flDf fl matches 0 run difficulty normal
 scoreboard players add #flTk fl 1
@@ -8,6 +8,7 @@ execute if score #flTk fl matches 20.. run scoreboard players set #flTk fl 0
 # 다른 세대의 자리 표시 몹(사망 · 다시 시작 · 다시 짓기 때 읽히지 않은 청크에 남았던 것): 다시 읽히면 지운다(맵을 짓는 동안에도)
 execute as @e[tag=rlk_fl_placeholder,tag=!rlk_fl_dm] unless score @s flGn = #flGen fl run function rlk:flow/zone/stale
 execute as @e[tag=rlk_fl_dm] unless score @s flGn = #flDg fl run function rlk:flow/zone/stale
+execute if score #flTk fl matches 7 if entity @e[type=minecraft:husk,tag=rlk_fl_placeholder,limit=1] run function rlk:flow/zone/old_mob
 # 맵을 짓는 동안: 대기 칸(flow/hold/tick)만
 execute if score #flHold fl matches 1 as @a[tag=player,limit=1] at @s run return run function rlk:flow/hold/tick
 # 지은 맵을 다시 짓기 시작함(누가 rlk:field/build/start 를 바로 부름; 시험 flow/test/rebuild 는 이 정리를 먼저 한다): 홍련전 · 공터를 접고 대기 칸으로
@@ -42,6 +43,6 @@ execute if score #flSt fl matches 5 as @a[tag=player,scores={dead=0},limit=1] at
 execute if score #flSt fl matches 7 if score #flCl fl matches 0 run function rlk:flow/arena/after with storage rlk:field map.arena.respawn
 # 수련 검객(움직이지 않고 정해진 박자로 벤다): 박자(퍼펙트 패링 · 닷지)가 세계를 멈춘 틱에는 쉰다(README 8절)
 execute unless score #btHold cb matches 1 as @e[tag=rlk_fl_tr] at @s run function rlk:flow/tr/tick
-# 추격 허스크: 쫓다가 가까이 오면 멈춰 같은 박자로 벤다(flow/tr/ch). 한 번에 하나씩: #flChT = 다음 허스크가 벨 수 있을 때까지의 틱
+# 추격 좀비: 쫓다가 가까이 오면 멈춰 같은 박자로 벤다(flow/tr/ch). 한 번에 하나씩: #flChT = 다음 좀비가 벨 수 있을 때까지의 틱
 execute if score #flChT fl matches 1.. unless score #btHold cb matches 1 run scoreboard players remove #flChT fl 1
 execute unless score #btHold cb matches 1 as @e[tag=rlk_fl_ch] at @s run function rlk:flow/tr/ch

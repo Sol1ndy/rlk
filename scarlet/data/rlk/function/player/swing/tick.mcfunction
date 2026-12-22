@@ -1,16 +1,11 @@
 # 평타 휘두르기 느려짐 (@s = 플레이어). rlk:tick 이 매 틱 view/tick 보다 먼저 부른다: view/move(숄더뷰 · F5 시점)와 1인칭 속성
 # 수정자가 이 틱의 같은 값을 쓴다.
-# swHold 1 = 휘두르는 중: 평타를 시작한 순간부터 다음 평타 입력을 받는 틱(player/tick 의 #pmChainOpen 1) 전까지. 그동안 점프는 막히고,
-#   그 처음 #swSlowT 틱 동안 걷기가 #swSlow % 로 느려진다(숄더뷰 · F5; swT, 아래). 1인칭은 점프만 막는다(아래).
-#   평타 간격 atkCD 가 남아 있으면 휘두르는 중이다. atkCD 는 평타만 정한다: 근접 combat/combo_after1·2(루미네 · 클로린드 · 네페르),
-#   클로린드 권총 char/clorinde/shoot, 로노바 char/ronova/na, 네페르 환영극, 리그 캐릭터(스커크 ·
-#   아를레키노 · 나비아) char/motion/combat/request. 닷지(player/dash_go)는 atkCD 를 0으로 만들어 바로 풀린다.
-#   리그 캐릭터는 그 평타 동작이 재생 중일 때만(char/motion/combat/swing_clip): 동작이 끝나거나 멈추거나(사망 · 지도 · 선택 화면 ·
-#   캐릭터 변경 · 시점 전환) 다른 동작(닷지 · 스킬 · 폭발 · 집어넣기)으로 바뀌면 풀린다.
+# swHold 1 = 휘두르는 중: 평타를 시작한 순간부터 다음 평타 입력을 받는 틱 전까지(평타 간격 atkCD 가 남아 있는 동안: combat/request 가 정함).
+#   그동안 점프는 막히고, 그 처음 #swSlowT 틱 동안 걷기가 #swSlow % 로 느려진다(숄더뷰 · F5; swT, 아래). 1인칭(개발자 모드)은 점프만 막는다(아래).
+#   닷지(player/dash_go) · 패링(player/def/press)은 atkCD 를 0으로 만들어 바로 풀린다.
 # 이벤트에 기대지 않고 매 틱 다시 구하므로, 놓친 이벤트나 사라진(또는 남은) 수정자가 있어도 다음 틱에 맞춰진다.
 scoreboard players set #swHold tmp 0
 execute if score @s atkCD matches 1.. run scoreboard players set #swHold tmp 1
-execute if score #swHold tmp matches 1 unless function rlk:char/motion/combat/swing_clip run scoreboard players set #swHold tmp 0
 # 스킬 · 원소폭발로 끊긴 휘두르기(player/swing/cut, swCut = 그때 남은 atkCD): 그 간격이 끝날 때까지 잡지 않는다. 그 뒤에 시작한
 # 새 평타는 atkCD 가 swCut 보다 커지므로 다시 잡는다. swCut 은 atkCD 를 따라 줄어 간격이 끝나면 0이 된다.
 execute if score @s swCut matches 1.. if score @s atkCD > @s swCut run scoreboard players set @s swCut 0

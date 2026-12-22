@@ -1,39 +1,30 @@
-// Round V, lane VP (tools/dev/plan/combat/v_brief.md 3 "VP", 5): the avatar side of the perfect parry / perfect dodge beat.
-// Invoked by build_player_rig.mjs (not run on its own). From tools/player_motion/beat/clips.json (one body track for all seven
-// characters, sparse keys) it makes
-//   rig characters (arle, skirk, navia)   dense clips pparry / pdodge (+ _i for the second loco weapon: scythe, cryo sword),
-//                                         compiled by build_player_rig.mjs like any other clip (drawn, yaw locked, no fx)
-//   mannequin characters (lumine, clorinde, ronova, nefer)   the same motion on a stand-in rig, char/motion/lite/**: the
-//                                         cutscene actor's part models of that character (build_player_cine.mjs) + the weapon
-//                                         the mannequin holds; the mannequin is hidden while it plays
-//   char/motion/beat/**   the entry points player/def/beat/* calls: parry, dodge0, dodge, face, wglow_on / _off (the weapon
-//                         glows yellow-white), tint_on / _off (the red-pink body glow of the perfect dodge), off
-//   RP   the glow variants: <weapon>_glow for the five rig weapon models a beat clip shows (its own elements + an emissive
-//        shell of the same elements on yellow-white "hot" copies of its own sprites), wg/<vanilla sword> for the swords a mannequin holds (the vanilla model + a glow card along
-//        the blade), wg/orb for a catalyst character's hand, and their three small sprites
-// Round D, lane DM (tools/dev/plan/combat/d_brief.md 3): the death motion, clip `death` of the same clips.json - the knees
-// buckle, both knees land (marks.knee), the torso sways forward and is caught, the head drops (marks.head), the end pose is
-// held. Rig characters: clips death / death_i (drawn, compiled like the beat clips); mannequin characters: frames lite/k/<t> on
-// the stand-in rig. char/motion/death/**: on / off (what the two contract functions player/death/pose_on | pose_off call),
-// and a driver of its own (death/run, re-scheduled every tick while a pose is on) - the clip runtime (char/motion/tick,
-// lite/tick) is switched off by `dead` and by the beat's end, so the pose does not live in it: pmActive / plActive stay 0 and
-// every entry that could take the rig back (char/motion/tick, char/motion/start, beat/parry | dodge, dash*) returns while
-// dmOn is 1. The driver rebuilds a rig that a lifecycle cleanup removed (reload, a new avatar, another character) at the
-// current frame.
-//   clip options added for it: `contact` (tick ranges: the lowest corner of the leg boxes stands on the floor and the ankles
-//   stay where they are - shift Y / Z solved, a kneel never floats or slides), a key's `blade` as {rest: [x, z], lift, max}
-//   (the weapon's tip is let down to the floor along that heading: the pitch is solved per weapon from its length and the
-//   hand's height, at most `max` degrees: a short weapon hangs), `roll` (degrees about the blade), `marks` (named ticks,
-//   published as constants in load.mcfunction: #dmKnee / #dmHead / #dmLen tmp - checked here against the clip).
-// Checks (throw): no body part below the floor on any tick, the weapon solve is finite; the death clip: no leg box corner and
-// no weapon end below the floor, the constants in load.mcfunction equal the clip's marks.
+// The avatar's side of the perfect parry / perfect dodge beat, and its death motion (round V lane VP, round D lane DM; one rig since
+// 12-22d). Invoked by build_player_rig.mjs. From tools/player_motion/beat/clips.json (sparse keys of one body track, a blade
+// direction per key) it makes
+//   beatClips()   dense clips of the avatar rig with the sword: pparry and pdodge (played by the runtime like any other clip:
+//                 build_player_runtime.mjs) and death (played by char/motion/death/run)
+//   buildBeat()   char/motion/beat/**: what player/def/beat/* calls - parry, dodge, wglow_on / _off (the sword glows yellow-white),
+//                 tint_on / _off (the red-pink body glow of the perfect dodge), off
+//                 char/motion/death/**: on / off (called by player/death/pose_on | pose_off) and a driver of its own, death/run,
+//                 scheduled every tick while the pose is on: the runtime (char/motion/tick) is off while the player is dead, and the
+//                 pose must also survive a rebuilt avatar and a /reload. dmOn 1 = the death has the rig: every entry of the runtime
+//                 returns while it is on.
+//   RP            the light of the glowing sword: the enchantment glint's texture, repainted warm (glint()). The glow variants of the
+//                 other weapon models (<weapon>_glow: its own elements + an emissive shell of the same elements on yellow-white "hot"
+//                 copies of its sprites) and the wg/* cards stay in the resource pack for other packs.
+//   clip options: `ground` / `contact` (tick ranges: the lower foot / the lowest corner of the leg boxes stands on the floor and the
+//   ankles stay where they are, so a kneel never floats or slides), a key's `blade` as a direction, "arm", or {rest: [x, z], lift,
+//   max} (the sword's tip is let down to the floor along that heading, at most `max` degrees), `roll` (degrees about the blade),
+//   `marks` (named ticks, constants of load.mcfunction: #dmKnee / #dmHead / #dmLen tmp - checked here against the clip).
+// Checks (throw): no body part below the floor on any tick, the weapon solve is finite; death: no leg box corner and no end of the
+// sword below the floor, the constants in load.mcfunction equal the clip's marks.
 // --beat-allow: report floor failures instead of stopping (authoring only).
-// --beat-debug-dp <dir>: beat_dbg/spawn_<char>, beat_dbg/<char>/<clip>/<t> and <dir>/rp (a stand-in sword model) for the
-// drawing tool tools/dev/sim/cb/beat_sheet.py.
+// --beat-debug-dp <dir>: beat_dbg/spawn, beat_dbg/<clip>/<t> for the drawing tool tools/dev/sim/cb/beat_sheet.py.
 import fs from 'node:fs';
 import path from 'node:path';
 import {png, paint, WEAPON_SPRITES} from './weapon_paint.mjs';
 import {naviaWeaponSprites} from './navia_weapon_paint.mjs';
+import {playerSwordSprites} from './player_sword.mjs';
 
 const rad = d => d * Math.PI / 180;
 const mul = (a, b) => { const [x, y, z, w] = a, [X, Y, Z, W] = b; return [w * X + x * W + y * Z - z * Y, w * Y - x * Z + y * W + z * X, w * Z + x * Y - y * X + z * W, w * W - x * X - y * Y - z * Z]; };
@@ -165,20 +156,6 @@ function solve(frame, axis, grip, scale, geo) {
   if (![...weapon, ...shift].every(Number.isFinite)) throw new Error('beat: weapon solve is not finite');
   return {...Object.fromEntries(BODY.map(f => [f, r3(pose[f])])), weapon, weapon_shift: r3(shift), weapon_scale: [scale, scale, scale]};
 }
-const SWORD_AXIS = [-Math.SQRT1_2, Math.SQRT1_2, 0], SWORD_GRIP = [0.28, -0.28, 0], SWORD_SCALE = 0.85;
-export const BEAT_CLIPS = ['pparry', 'pdodge'];
-// Round W (lane WP): the dodge itself (the reference game's dodge; the old dash is gone). dash = the plain dodge with no
-// direction held (a twist on the spot), dash_l = with a direction held (a low lunge-step), dash_b = the move turned into a
-// back-step away from the attacker when the dodge avoided an attack. Rig characters: compiled clips, weapon on the back
-// ("sheathed", as the old dash clip was); the mannequin characters: the mannequin's own crouch pose (player/dodge/crouch).
-// Round Y (the user, 11-30): the double dodge is removed - its aerial cartwheel (clip dash2, the stand-in rig's lite/f,
-// char/motion/dash2, lite/start_f) is no longer generated; the stand-in rig plays the two beat clips only.
-export const DODGE_CLIPS = ['dash', 'dash_l', 'dash_b'];
-const DODGE_ACTIVE = DODGE_CLIPS.map(c => `unless data storage rlk:player_motion active{clip:"${c}"}`).join(' ');
-const LITE_CLIPS = [['pparry', 'p'], ['pdodge', 'd']];        // clip, its lite/<short>/ folder; plClip = index + 1
-// Round D (lane DM): the death motion. DEATH_GUARD = the first line of every entry that would take the rig from a held pose.
-export const DEATH_CLIP = 'death';
-export const DEATH_GUARD = 'execute if score @s dmOn matches 1 run return 0';
 // A weapon model's corner points in the rig's authoring frame (b about the model's centre [8, 8, 8]; a model point (x, y, z) px
 // sits at (8 - x, y - 8, z - 8) / 16: the item display's model is turned 180 degrees about Y and transform() flips Z).
 const elPoints = elements => elements.flatMap(el => [el.from[0], el.to[0]].flatMap(x => [el.from[1], el.to[1]].flatMap(y => [el.from[2], el.to[2]].map(z => {
@@ -192,37 +169,16 @@ const elPoints = elements => elements.flatMap(el => [el.from[0], el.to[0]].flatM
 }))));
 // a rig weapon: the grip at the model's centre, the blade along +Y
 const rigGeo = (elements, scale) => ({axis: [0, 1, 0], pts: elPoints(elements).map(p => p.map(x => x * scale))});
-// The vanilla sword sprite the mannequin characters hold (a flat 16 x 16 px sprite, 1 px thick, the blade on its diagonal):
-// a band along the diagonal and the guard, a little wider than any vanilla sword. Also the debug datapack's stand-in sword.
-const SWORD_BAR = [...Array.from({length: 15}, (_, i) => ({from: [i, i, 7.5], to: [i + 2, i + 2, 8.5]})), {from: [2, 5, 7.4], to: [5.5, 7.5, 8.6]}, {from: [5, 2, 7.4], to: [7.5, 5.5, 8.6]}];
-const SWORD_GEO = {axis: SWORD_AXIS, pts: elPoints(SWORD_BAR).map(p => p.map((x, i) => (x - SWORD_GRIP[i]) * SWORD_SCALE))};
-const bodyOnly = f => Object.fromEntries(BODY.map(k => [k, r3(f.pose[k])]));
-// scarlet/ pack: Lumine is the only character (roguelike/tools/build_player_beat.mjs keeps clorinde / ronova / nefer).
-export const LITE = [                          // #charN, the cutscene actor's part models, what the mannequin holds
-  {n: 1, key: 'lumine', hold: 'sword'}];
 export const HELD_SWORDS = ['iron_sword', 'diamond_sword', 'netherite_sword'];
-const variantsOf = info => info.locoWeapons.map((w, i) => ({suffix: i ? '_i' : '', weapon: w.weapon, cond: w.if}));
 
-// Clips for one rig character, merged into its clip set by build_player_rig.mjs before compiling.
-export function beatFragments(here, char, info, models) {
-  const src = loadBeat(here), clips = {};
-  // round D: the death motion, weapon in the hand (drawn; a weapon on the back is drawn without the sparkle), heading free
-  // (char/motion/death/* turns the rig as the avatar faces)
-  for (const v of variantsOf(info)) clips[DEATH_CLIP + v.suffix] = {
-    length: src[DEATH_CLIP].length, weapon: v.weapon, weapon_state: 'drawn', draw_fx: false, locked_yaw: false, audio: false,
-    note: `GENERATED by build_player_beat.mjs from player_motion/beat/clips.json (${DEATH_CLIP}); edit that file.`,
-    frames: dense(src[DEATH_CLIP]).map((f, t) => ({tick: t, pose: solve(f, [0, 1, 0], [0, 0, 0], 1, rigGeo(models[v.weapon], info.weaponScale))}))};
-  for (const name of BEAT_CLIPS) for (const v of variantsOf(info)) {
-    clips[name + v.suffix] = {
-      length: src[name].length, weapon: v.weapon, weapon_state: 'drawn', draw_fx: false, locked_yaw: true, basis: 'body', audio: false,
-      note: `GENERATED by build_player_beat.mjs from player_motion/beat/clips.json (${name}); edit that file.`,
-      frames: dense(src[name]).map((f, t) => ({tick: t, pose: solve(f, [0, 1, 0], [0, 0, 0], 1)}))};
-  }
-  for (const name of DODGE_CLIPS) clips[name] = {
-    length: src[name].length, weapon: info.weapon, weapon_state: 'sheathed', draw_fx: false, locked_yaw: true, basis: 'body', audio: false,
-    note: `GENERATED by build_player_beat.mjs from player_motion/beat/clips.json (${name}); edit that file.`,
-    frames: dense(src[name]).map((f, t) => ({tick: t, pose: bodyOnly(f)}))};
-  return clips;
+// {pparry, pdodge, death: {length, marks, keys: the dense body frames, frames: [{tick, pose}] with the sword solved into the hand}}
+export function beatClips(here, swordElements) {
+  const src = loadBeat(here), geo = rigGeo(swordElements, 1);
+  return Object.fromEntries(['pparry', 'pdodge', 'death'].map(name => {
+    const keys = dense(src[name]);
+    return [name, {length: src[name].length, marks: src[name].marks || {}, geo, keys,
+      frames: keys.map((f, tick) => ({tick, pose: solve(f, [0, 1, 0], [0, 0, 0], 1, name === 'death' ? geo : undefined)}))}];
+  }));
 }
 
 // ---- glow geometry ---------------------------------------------------------------------------------------------------------
@@ -230,7 +186,7 @@ export function beatFragments(here, char, info, models) {
 // "hot" copy of each sprite (the weapon's own painting pushed to yellow-white, a little transparent), light emission 15, no
 // shading: the model itself turns yellow-white and follows every cut-out of its sprites (a flat-colour shell would turn the
 // scythe's crescent quad into a rectangle).
-export const GLOW_MODELS = ['spear', 'scythe', 'sword', 'cryo_sword', 'navia_halberd'];     // what a beat clip can show
+export const GLOW_MODELS = ['spear', 'scythe', 'cryo_sword', 'navia_halberd'];     // other packs' (the avatar's sword: glint())
 export function glowShell(elements, inflate = 0.3) {
   return elements.map(el => ({
     from: el.from.map(x => Math.max(-16, x - inflate)), to: el.to.map(x => Math.min(32, x + inflate)),
@@ -239,14 +195,14 @@ export function glowShell(elements, inflate = 0.3) {
 }
 export const hotTextures = textures => Object.fromEntries(Object.entries(textures).filter(([k]) => k !== 'particle').map(([k, v]) => [k + '_hot', v + '_hot']));
 const SPR = n => 'rlk:player_motion/weapons/' + n;
-const HOT = [255, 246, 196];
+const HOT = [255, 246, 196], GLINT = [255, 226, 140];
 function sprites(rpRoot, hot) {
   const dir = path.join(rpRoot, 'assets/rlk/textures/player_motion/weapons');
   fs.mkdirSync(dir, {recursive: true});
   const px = (w, h, f) => { const a = Buffer.alloc(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) a.set(f(x, y).map(v => Math.max(0, Math.min(255, Math.round(v)))), (y * w + x) * 4); return png(w, h, a); };
   // <sprite>_hot: the sprite at half resolution (the UVs are relative), 90 % toward yellow-white (ref_pd.md: #FDF7D4 /
   // #F5C058), alpha 235 where the sprite is opaque (round W, review T3-07: at 72 % / 205 the dark red scythe read orange-brown)
-  const all = {...WEAPON_SPRITES, ...naviaWeaponSprites()}, names = [];
+  const all = {...WEAPON_SPRITES, ...naviaWeaponSprites(), ...playerSwordSprites()}, names = [];
   for (const name of hot) {
     const [w, h, fn] = all[name], hw = Math.max(8, w >> 1), hh = Math.max(8, h >> 1), buf = paint(hw, hh, fn);
     for (let i = 0; i < hw * hh; i++) {
@@ -272,9 +228,20 @@ function sprites(rpRoot, hot) {
   }));
   return [...names, 'wglow_blade', 'wglow_orb'];
 }
+// The avatar's sword glows with the enchantment glint (an item display with enchantment_glint_override). The client darkens a model's
+// faces by their direction, light emission or not, so a shell painted yellow-white looked olive in most poses. The glint is added on
+// top of the faces and is bright whichever way they look. Its texture is the client's one for every enchanted item (this pack has none).
+function glint(rpRoot) {
+  const dir = path.join(rpRoot, 'assets/minecraft/textures/misc'), n = 64, a = Buffer.alloc(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const s = .85 + .15 * Math.sin(2 * Math.PI * (x + y) / n); a.set([...GLINT.map(v => Math.round(v * s)), 255], (y * n + x) * 4); }
+  fs.mkdirSync(dir, {recursive: true});
+  fs.writeFileSync(path.join(dir, 'enchanted_glint_item.png'), png(n, n, a));
+  fs.writeFileSync(path.join(dir, 'enchanted_glint_item.png.mcmeta'), '{"texture": {"blur": true}}\n');
+}
 // Atlas entries, appended once after the weapon sprites (weapon_paint.mjs) and before the rig's block aliases are re-appended.
 // hot = the sprite names the glow models use (build_player_rig.mjs collects them from the models' faces).
 export function beatAtlas(rpRoot, hot) {
+  glint(rpRoot);
   const names = sprites(rpRoot, hot), p = path.join(rpRoot, 'assets/minecraft/atlases/items.json');
   const atlas = JSON.parse(fs.readFileSync(p, 'utf8')), known = new Set(atlas.sources.map(s => s.sprite || s.resource));
   for (const n of names) if (!known.has(SPR(n))) atlas.sources.push({type: 'minecraft:single', resource: SPR(n)});
@@ -282,10 +249,10 @@ export function beatAtlas(rpRoot, hot) {
 }
 
 // ---- everything else -------------------------------------------------------------------------------------------------------
-export function buildBeat({fn, json, assets, rpRoot, dpRoot, here, transform, nbt, nbtFeet, characters, modelIds, glowing, weaponSpan, weaponEls, arg, rigFace, RIDE_Y, RIDER}) {
-  const src = loadBeat(here), M = 'rlk:char/motion';
-  const parts = ['head', 'body', 'right_arm', 'right_forearm', 'left_arm', 'left_forearm', 'right_leg', 'right_shin', 'left_leg', 'left_shin', 'weapon'];
-  const rig = Object.entries(characters);
+export function buildBeat({fn, json, assets, dpRoot, parts, uid, poseLine, nbtFeet, transform, weaponSpan, arg, beat}) {
+  const M = 'rlk:char/motion', D = `${M}/death`, AV = '@e[type=minecraft:mannequin,tag=rlk_av,limit=1]', RIG = '@e[type=minecraft:item_display,tag=rlk_pm]';
+  const SKIN = '@e[type=minecraft:item_display,tag=rlk_pm,tag=!rlk_pm_weapon]', sword = uid('weapon');
+  const GEN = '# Generated by tools/build_player_beat.mjs';
   const GLOW = 'shadow_strength:0.99f,brightness:{sky:15,block:15}';
   // ---- RP: the mannequin swords' glow variants and the orb ----
   const card = (tex, a, b, z) => ({from: [a, a, z], to: [b, b, z], shade: false, light_emission: 15,
@@ -333,333 +300,101 @@ export function buildBeat({fn, json, assets, rpRoot, dpRoot, here, transform, nb
   const dbgSummon = (name, item, v) => `summon minecraft:item_display ~ ~ ~ {Tags:["rlk_pm","rlk_pm_${name}"],billboard:"fixed",item_display:"none",transformation:${nbtFeet(v)},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"${item}"}}}`;
   const dbgPose = vals => parts.map(n => `data merge entity @e[tag=rlk_pm_${n},limit=1] {start_interpolation:0,interpolation_duration:0,transformation:${nbtFeet(vals[n])}}`);
 
-  // ---- rig characters: the per-tick floor check and the debug frames of the compiled clips ----
-  for (const [char, info] of rig) for (const name of BEAT_CLIPS) for (const v of variantsOf(info)) {
-    const frames = dense(src[name]).map(f => solve(f, [0, 1, 0], [0, 0, 0], 1));
-    frames.forEach((pose, t) => {
-      const vals = transform({...pose, weapon_attach: 'hand', weapon_scale: pose.weapon_scale.map(x => x * info.weaponScale)});
-      check(`${char}/${name + v.suffix} t${t}`, vals, weaponSpan[v.weapon]);
-      dbg(`beat_dbg/${char}/${name + v.suffix}/${t}`, dbgPose(vals));
-      if (t === 0) dbg(`beat_dbg/spawn_${char}${v.suffix}`, parts.map(n => dbgSummon(n, n === 'weapon' ? `rlk:player_motion/weapons/${v.weapon}` : `rlk:player_motion/${char}/${n}`, vals[n])));
-      if (t === 0) dbg(`beat_dbg/spawn_${char}${v.suffix}_glow`, parts.map(n => dbgSummon(n, n === 'weapon' ? `rlk:player_motion/weapons/${v.weapon}_glow` : `rlk:player_motion/${char}/${n}`, vals[n])));
-    });
-    for (const c of [name + v.suffix]) {
-      fn(`${char}_fx/${c}`, `# Beat clip ${c} (build_player_beat.mjs): no particles of its own - the effects are player/def/fx/* on the beat's clock.`);
-      fn(`events/${char}/${c}`, `# Beat clip ${c} (build_player_beat.mjs): no hit, step or lock events - presentation only, cut short by the player's next action.`);
-    }
-  }
-  // the dodge clips of the rig characters (weapon on the back: checked and drawn without it)
-  for (const [char] of rig) for (const name of DODGE_CLIPS) {
-    dense(src[name]).forEach((f, t) => {
-      const vals = transform({...bodyOnly(f), weapon_attach: 'hand', weapon_scale: [0, 0, 0]});
-      check(`${char}/${name} t${t}`, vals, null);
-      dbg(`beat_dbg/${char}/${name}/${t}`, dbgPose(vals));
-    });
-    fn(`${char}_fx/${name}`, `# Dodge clip ${name} (build_player_beat.mjs): no particles of its own - the puff and the sounds are player/dash_go's.`);
-    fn(`events/${char}/${name}`, `# Dodge clip ${name} (build_player_beat.mjs): no hit, step or lock events - gameplay moves the body (player/dash_move_tick).`);
-  }
-  // ---- the stand-in rig of the mannequin characters (char/motion/lite) ----
-  const liteFrames = Object.fromEntries(LITE_CLIPS.map(([name]) => [name, dense(src[name]).map(f => transform({...solve(f, SWORD_AXIS, SWORD_GRIP, SWORD_SCALE), weapon_attach: 'hand'}))]));
-  const LP = n => `@e[tag=rlk_pl_${n},limit=1]`;
-  LITE_CLIPS.forEach(([name, short], ci) => {
-    liteFrames[name].forEach((vals, t) => {
-      check(`lite/${name} t${t}`, vals, null);
-      fn(`lite/${short}/${t}`, parts.map(n => `data merge entity ${LP(n)} {interpolation_duration:1,start_interpolation:0,transformation:${nbt(vals[n])}}`).join('\n'));
-      for (const c of LITE) dbg(`beat_dbg/${c.key}/${name}/${t}`, dbgPose(vals));
-    });
-    fn(`lite/${short}/pose`, liteFrames[name].map((_, t) => `execute if score @s plTick matches ${t} run return run function ${M}/lite/${short}/${t}`).join('\n'));
-  });
-  for (const c of LITE) {
-    const v0 = liteFrames.pparry[0];
-    fn(`lite/spawn_${c.key}`, [`# ${c.key}'s stand-in rig at the avatar: the cutscene actor's part models + the weapon the mannequin holds (copied before it is hidden).`,
-      ...parts.map(n => `summon minecraft:item_display ~ ~${RIDE_Y} ~ {Tags:["rlk_pet","rlk_pl","${RIDER}","rlk_pl_${n}"],NoGravity:1b,Invulnerable:1b,billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:1.5f,width:0f,height:0f,shadow_radius:0f,transformation:${nbt(v0[n])}${n === 'weapon' ? '' : `,item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:player_motion/${c.key}/${n}"}}`}}`),
-      ...(c.hold === 'sword' ? [`item replace entity ${LP('weapon')} contents from entity @e[tag=rlk_av,limit=1] weapon.mainhand`] : [])].join('\n'));
-    for (const g of ['', '_glow']) dbg(`beat_dbg/spawn_${c.key}${g}`, parts.map(n => dbgSummon(n, n === 'weapon' ? (c.hold === 'sword' ? 'rlk:beat_dbg/sword' + g : g ? 'rlk:player_motion/wg/orb' : 'rlk:empty') : `rlk:player_motion/${c.key}/${n}`, v0[n])));
-  }
-  if (debugDp) {       // the stand-in for the vanilla sword sprite (same plane, blade on the same diagonal) and its glow composite
-    const a = path.join(debugDp, 'rp/assets/rlk');
-    const faces = Object.fromEntries(['north', 'south', 'east', 'west', 'up', 'down'].map(k => [k, {texture: '#t', uv: [0, 0, 16, 16]}])), bar = SWORD_BAR.map(el => ({...el, faces}));
-    json(path.join(a, 'models/item/beat_dbg/sword.json'), {textures: {t: 'rlk:player_motion/light_gray_concrete'}, elements: bar});
-    json(path.join(a, 'items/beat_dbg/sword.json'), {model: {type: 'minecraft:model', model: 'rlk:item/beat_dbg/sword'}});
-    json(path.join(a, 'items/beat_dbg/sword_glow.json'), {model: {type: 'minecraft:composite', models: [{type: 'minecraft:model', model: 'rlk:item/beat_dbg/sword'}, {type: 'minecraft:model', model: 'rlk:item/player_motion/wg/blade'}]}});
-    fs.writeFileSync(path.join(debugDp, 'floor.txt'), report.join('\n') + '\n');
-  }
-  const liteIf = c => `execute if score #charN tmp matches ${c.n}`;
-  // round Z (lane ZV): the stand-in rig's yaw (its position is the avatar's: it rides it, build_player_rig.mjs RIDE_Y)
-  const liteFace = 'rotated as @e[tag=rlk_pl_basis,limit=1] rotated ~ 0 as @e[type=minecraft:item_display,tag=rlk_pl] run rotate @s ~ 0';
-  const HIDE = ['effect give @e[tag=rlk_av,limit=1] minecraft:invisibility infinite 0 true', 'item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand with minecraft:air', 'item replace entity @e[tag=rlk_av,limit=1] weapon.offhand with minecraft:air'];
-  fn('lite/hide', ['# The mannequin is hidden while its stand-in rig plays (as char/motion/hide_avatar does for the rig characters).', ...HIDE].join('\n'));
-  LITE_CLIPS.forEach(([name, short], ci) => fn(`lite/start_${short}`, [
-    `# @s = player (a mannequin character; from ${M}/${name === 'pparry' ? 'beat/parry' : 'beat/dodge'}): play ${name} on the stand-in rig. Nothing in developer mode (no avatar).`,
-    'execute unless entity @e[tag=rlk_av,limit=1] run return 0',
-    '# parts left by another character or an unfinished run are not reused',
-    'execute unless score @s plActive matches 1 run kill @e[tag=rlk_pl]',
-    ...LITE.map(c => `${liteIf(c)} unless entity @e[tag=rlk_pl,limit=1] at @e[tag=rlk_av,limit=1] run function ${M}/lite/spawn_${c.key}`),
-    'execute unless entity @e[tag=rlk_pl,limit=1] run return 0',
-    'scoreboard players set @s plActive 1', 'scoreboard players set @s plTick -1', `scoreboard players set @s plClip ${ci + 1}`, `scoreboard players set @s plLen ${src[name].length}`,
-    '# heading: toward the attacker (the beat\'s tag), else as the avatar faces; fixed for the clip',
-    'kill @e[tag=rlk_pl_basis]', 'execute at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_pet","rlk_pl_basis"]}',
-    'execute at @e[tag=rlk_av,limit=1] rotated as @e[tag=rlk_av,limit=1] rotated ~ 0 run tp @e[tag=rlk_pl_basis,limit=1] ~ ~ ~ ~ ~',
-    'execute if entity @e[tag=rlk_bt_atk,limit=1] as @e[tag=rlk_pl_basis,limit=1] at @s facing entity @e[tag=rlk_bt_atk,limit=1] feet rotated ~ 0 run tp @s ~ ~ ~ ~ ~',
-    '# round Z (lane ZV): the stand-in rig rides the avatar as the rig characters\' displays do (char/motion/ride/on); only its yaw is set',
-    `execute ${liteFace}`, `function ${M}/ride/on`, `schedule function ${M}/ride/late 1t`,
-    `function ${M}/lite/hide`].join('\n')));
-  fn('lite/tick', ['# @s = player, once per game tick while the stand-in rig plays (player/def/beat/post, after the avatar moved).',
-    `execute unless entity @e[tag=rlk_av,limit=1] run return run function ${M}/lite/stop`,
-    `execute unless entity @e[tag=rlk_pl,limit=1] run return run function ${M}/lite/stop`,
-    `execute if score @s dead matches 1 run return run function ${M}/lite/stop`,
-    'scoreboard players add @s plTick 1',
-    `execute if score @s plTick > @s plLen run return run function ${M}/lite/stop`,
-    `function ${M}/lite/hide`,
-    `execute ${liteFace}`, `schedule function ${M}/ride/late 1t`,
-    `execute if score @s plClip matches 1 run return run function ${M}/lite/p/pose`,
-    `function ${M}/lite/d/pose`].join('\n'));
-  fn('lite/stop', ['# @s = player. The stand-in rig goes, the mannequin shows again with its weapon (as char/motion/stop).',
-    'scoreboard players set @s plActive 0', 'kill @e[tag=rlk_pl]', 'kill @e[tag=rlk_pl_basis]',
-    'execute if entity @e[tag=rlk_av,limit=1] run effect clear @e[tag=rlk_av,limit=1] minecraft:invisibility',
-    'execute if entity @e[tag=rlk_av,limit=1] run item replace entity @e[tag=rlk_av,limit=1] weapon.mainhand from entity @s hotbar.0',
-    'execute if entity @e[tag=rlk_av,limit=1] run function rlk:view/av_unwrap'].join('\n'));
+  // ---- the frames: checked, and the debug functions ----
+  const vals = Object.fromEntries(Object.entries(beat).map(([name, c]) => [name, c.frames.map(f => transform({...f.pose, weapon_attach: 'hand'}))]));
+  for (const [name, list] of Object.entries(vals)) list.forEach((v, t) => { check(`${name} t${t}`, v, weaponSpan.sword); dbg(`beat_dbg/${name}/${t}`, dbgPose(v)); });
+  dbg('beat_dbg/spawn', parts.map(n => dbgSummon(n, `rlk:player_motion/${n === 'weapon' ? 'weapons/sword' : 'lumine/' + n}`, vals.pparry[0][n])));
 
   // ---- char/motion/beat: the entry points ----
-  const startRig = clip => rig.flatMap(([char, info]) => variantsOf(info).map((v, i, all) =>
-    `execute if score #charN tmp matches ${info.id} ${all.length === 1 ? '' : i ? 'if ' + v.cond + ' ' : 'unless ' + all[1].cond + ' '}run function ${M}/start {char:"${char}",clip:"${clip + v.suffix}"}`));
-  fn('beat/face', ['# The beat clip\'s heading: toward the attacker (tag rlk_bt_atk) when there is one (the lunge goes at it, the handspring lands',
-    '# facing it); the clip\'s yaw is locked on its basis marker.',
-    'execute unless entity @e[tag=rlk_bt_atk,limit=1] run return 0',
-    'execute as @e[tag=rlk_pm_basis,limit=1] at @s facing entity @e[tag=rlk_bt_atk,limit=1] feet rotated ~ 0 run tp @s ~ ~ ~ ~ ~',
-    `execute ${rigFace('@e[tag=rlk_pm_basis,limit=1]')}`].join('\n'));
-  fn('beat/parry', ['# @s = player, on the contact tick of a perfect parry (player/def/beat/start_p): the deflect -> lunge freeze -> ready guard motion',
-    '# (clip pparry; ref_pd.md 4) and the weapon\'s yellow-white glow. Rig characters play their clip, mannequin characters the stand-in rig.',
-    '# A rig character that has already started another action since the F (an attack clip, a skill) keeps it: only the guard clip',
-    '# or no clip gives way to the lunge. The weapon glows either way.',
-    '# Round D: not while the death pose is held (char/motion/death).', DEATH_GUARD,
-    `execute if score @s pmActive matches 1 unless data storage rlk:player_motion active{clip:"guard"} unless data storage rlk:player_motion active{clip:"pparry"} unless data storage rlk:player_motion active{clip:"pparry_i"} unless data storage rlk:player_motion active{clip:"pdodge"} unless data storage rlk:player_motion active{clip:"pdodge_i"} ${DODGE_ACTIVE} run return run function ${M}/beat/wglow_on`,
-    ...startRig('pparry'),
-    `execute if data storage rlk:player_motion active{clip:"pparry"} run function ${M}/beat/face`,
-    `execute if data storage rlk:player_motion active{clip:"pparry_i"} run function ${M}/beat/face`,
-    ...LITE.map(c => `${liteIf(c)} run function ${M}/lite/start_p`),
-    `function ${M}/beat/wglow_on`].join('\n'));
-  fn('beat/dodge', ['# @s = player, on the trigger tick of a perfect dodge (player/def/beat/start_d; round W: at once, no wind-up): the back',
-    '# handspring - launch, 360 degrees backward in 6 ticks, landed facing the attacker on tick 7, the ready stance on tick 10 (clip',
-    '# pdodge) - and the red-pink body glow. Rig characters play their clip, mannequin characters the stand-in rig.',
-    '# Not while a move-locked action plays, nor over a rig clip other than the dodge\'s own (dash / dash_l / dash_b): the flip is presentation',
-    '# and never cuts the player\'s own action. The glow starts either way.',
-    '# Round D: not while the death pose is held (char/motion/death).', DEATH_GUARD,
-    `execute if score @s pmMoveLock matches 1 run return run function ${M}/beat/tint_on`,
-    `execute if score @s pmActive matches 1 ${DODGE_ACTIVE} run return run function ${M}/beat/tint_on`,
-    ...startRig('pdodge'),
-    `execute if data storage rlk:player_motion active{clip:"pdodge"} run function ${M}/beat/face`,
-    `execute if data storage rlk:player_motion active{clip:"pdodge_i"} run function ${M}/beat/face`,
-    ...LITE.map(c => `${liteIf(c)} run function ${M}/lite/start_d`),
-    `function ${M}/beat/tint_on`].join('\n'));
-  // char/motion/dash: the dodge's avatar motion (player/dash_go). #dgMv cb 1 = the twist, 3 = the lunge-step.
-  const faceArgs = ['execute store result storage rlk:player_motion face.dx double 0.01 run scoreboard players get @s dashUX',
-    'execute store result storage rlk:player_motion face.dz double 0.01 run scoreboard players get @s dashUZ'];
-  const stepClip = (clip, sign) => [
-    ...rig.map(([char, info]) => `execute if score #charN tmp matches ${info.id} run function ${M}/start {char:"${char}",clip:"${clip}"}`),
-    ...LITE.map(c => `${liteIf(c)} if entity @e[type=minecraft:mannequin,tag=rlk_av,limit=1] run function rlk:player/dodge/crouch`),
-    `execute unless data storage rlk:player_motion active{clip:"${clip}"} run return 0`,
-    ...faceArgs.map(l => sign < 0 ? l.replace('double 0.01', 'double -0.01') : l), `function ${M}/dash_face with storage rlk:player_motion face`];
-  fn('dash', ['# @s = player, from player/dash_go: the avatar\'s dodge motion (round W: the reference game\'s dodge set; build_player_beat.mjs).',
-    '# #dgMv cb 1 = the plain dodge with no direction held: a twist on the spot (clip dash, 6 ticks), 3 = with a direction held: a',
-    '# low lunge-step (clip dash_l, 10 ticks). Mannequin characters: the mannequin\'s own crouch pose while the body moves',
-    '# (player/dodge/crouch -> stand). The clip\'s yaw is locked and its basis turned to the dodge direction (player/dash_dir:',
-    '# dashUX / dashUZ, unit x 100). Round Y: the double dodge (#dgMv 2, char/motion/dash2) is removed.',
-    '# Round D: nothing while the death pose is held (char/motion/death).', DEATH_GUARD,
-    `execute if score #dgMv cb matches 3 run return run function ${M}/dash_l`,
-    ...stepClip('dash', 1)].join('\n'));
-  fn('dash_l', ['# @s = player (char/motion/dash): the lunge-step clip toward the dodge direction.', DEATH_GUARD, ...stepClip('dash_l', 1)].join('\n'));
-  fn('dash_b', ['# @s = player (player/dodge/away: the dodge avoided an attack; not over the perfect dodge\'s handspring):',
-    '# the upright back-step (clip dash_b, 8 ticks) facing the attacker - the basis is turned against the move (dashUX / dashUZ x -1).',
-    DEATH_GUARD, ...stepClip('dash_b', -1)].join('\n'));
-  // The weapon glows yellow-white: the rig weapon's model -> its _glow variant (shell + full brightness); a mannequin's sword ->
-  // the vanilla model + glow card; a catalyst character: a light in the hand of the stand-in rig and the floating catalyst lit.
-  // Every write to a display carries a changed shadow_strength: a bare NBT write would replay its last interpolation
-  // (Display.readAdditionalSaveData always re-sends start_interpolation; with a changed render property the client blends from
-  // what it shows).
-  const wsel = '@e[tag=rlk_pm_weapon,limit=1]', lsel = LP('weapon');
-  fn('beat/wglow_on', ['# @s = player. The weapon model itself glows yellow-white (until beat/wglow_off).',
-    '# Round D: not while the death pose is held (a beat\'s clock may still call this).', DEATH_GUARD,
-    'scoreboard players set @s pbGlow 1',
-    ...Object.entries(modelIds).filter(([name]) => GLOW_MODELS.includes(name)).map(([name, id]) => `execute if score @s pmWModel matches ${id} if score @s pmRigChar = #charN tmp run data merge entity ${wsel} {${GLOW},item:{components:{"minecraft:item_model":"rlk:player_motion/weapons/${name}_glow"}}}`),
-    ...HELD_SWORDS.map(s => `execute if data entity ${lsel} {item:{components:{"minecraft:item_model":"minecraft:${s}"}}} run data merge entity ${lsel} {${GLOW},item:{components:{"minecraft:item_model":"rlk:player_motion/wg/${s}"}}}`),
-    ...LITE.filter(c => c.hold === 'catalyst').flatMap(c => [
-      `${liteIf(c)} if entity ${lsel} run data merge entity ${lsel} {${GLOW},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:player_motion/wg/orb"}}}`,
-      `${liteIf(c)} as @e[tag=${c.cat}] run data merge entity @s {Glowing:1b,glow_color_override:16774020}`])].join('\n'));
-  fn('beat/wglow_off', ['# @s = player. The weapon goes back to its own model and light.',
+  const LOOK = `execute if entity @e[tag=rlk_bt_atk,limit=1] as ${AV} at @s facing entity @e[tag=rlk_bt_atk,limit=1] feet run rotate @s ~ 0`;
+  // The aim lets go of the body: vAimT for the next ticks, #lk view for this one (view/move has already asked view/aim to turn it back).
+  const AIM_OFF = ['scoreboard players set @s vAimT 0', 'scoreboard players set #lk view 0'];
+  const NOT_DEAD = 'execute if score @s dmOn matches 1 run return 0';
+  fn('beat/parry', [`${GEN}. @s = player, on the contact tick of a perfect parry (player/def/beat/start_p): the deflect -> lunge freeze -> ready`,
+    '# guard motion (clip pparry) toward the attacker (rlk_bt_atk) and the sword\'s yellow-white glow. An attack that has already started since',
+    '# the key keeps the rig (clips 1..4); the sword glows either way.',
+    NOT_DEAD, `execute if score @s pmClip matches 1..4 run return run function ${M}/beat/wglow_on`,
+    ...AIM_OFF, LOOK, `function ${M}/go/pparry`, `function ${M}/beat/wglow_on`].join('\n'));
+  fn('beat/dodge', [`${GEN}. @s = player, on the trigger tick of a perfect dodge (player/def/beat/start_d): the back handspring - launch, 360`,
+    '# degrees backward in 6 ticks, landed facing the attacker on tick 7 (clip pdodge) - and the red-pink body glow. Only over the dodge\'s own',
+    '# clips (8..10) or none: it is presentation and never cuts another action. The glow starts either way.',
+    NOT_DEAD, 'scoreboard players set #pmK tmp 0', 'execute if score @s pmMoveLock matches 1 run scoreboard players set #pmK tmp 1',
+    'execute if score @s pmClip matches 1.. unless score @s pmClip matches 8..10 run scoreboard players set #pmK tmp 1',
+    `execute if score #pmK tmp matches 1 run return run function ${M}/beat/tint_on`,
+    ...AIM_OFF, LOOK, `function ${M}/go/pdodge`, `function ${M}/beat/tint_on`].join('\n'));
+  // Every write to a display that is not a pose carries a changed shadow_strength: a bare NBT write would replay its last interpolation
+  // (Display.readAdditionalSaveData always re-sends start_interpolation; with a changed render property the client blends from what it shows).
+  fn('beat/wglow_on', [`${GEN}. @s = player. The sword itself glows yellow-white (until beat/wglow_off).`, NOT_DEAD, 'scoreboard players set @s pbGlow 1',
+    `data merge entity ${sword} {${GLOW},item:{components:{"minecraft:enchantment_glint_override":true}}}`].join('\n'));
+  fn('beat/wglow_off', [`${GEN}. @s = player. The sword goes back to its own light.`,
     'execute unless score @s pbGlow matches 1 run return 0', 'scoreboard players set @s pbGlow 0',
-    ...Object.entries(modelIds).filter(([name]) => GLOW_MODELS.includes(name)).flatMap(([name, id]) => [
-      `execute if score @s pmWModel matches ${id} if score @s pmRigChar = #charN tmp run data merge entity ${wsel} {shadow_strength:1f,item:{components:{"minecraft:item_model":"rlk:player_motion/weapons/${name}"}}}`,
-      ...(glowing.has(name) ? [] : [`execute if score @s pmWModel matches ${id} if score @s pmRigChar = #charN tmp run data remove entity ${wsel} brightness`])]),
-    ...HELD_SWORDS.flatMap(s => [`execute if data entity ${lsel} {item:{components:{"minecraft:item_model":"rlk:player_motion/wg/${s}"}}} run data merge entity ${lsel} {shadow_strength:1f,item:{components:{"minecraft:item_model":"minecraft:${s}"}}}`]),
-    `execute if entity ${lsel} run data remove entity ${lsel} brightness`,
-    ...LITE.filter(c => c.hold === 'catalyst').flatMap(c => [
-      `${liteIf(c)} if entity ${lsel} run data remove entity ${lsel} item`,
-      `${liteIf(c)} as @e[tag=${c.cat}] run data merge entity @s {Glowing:0b}`])].join('\n'));
+    `data merge entity ${sword} {shadow_strength:1f,item:{components:{"minecraft:enchantment_glint_override":false}}}`, `data remove entity ${sword} brightness`].join('\n'));
   const TINT = 'Glowing:1b,glow_color_override:16747660,brightness:{sky:15,block:15},shadow_strength:0.99f,item:{components:{"minecraft:custom_model_data":{colors:[16755376]}}}';
   const UNTINT = 'Glowing:0b,shadow_strength:1f,item:{components:{"minecraft:custom_model_data":{colors:[16777215]}}}';
-  fn('beat/tint_on', ['# @s = player. The perfect dodge\'s red-pink glow on the whole body: every body part of the showing rig (the rig character\'s,',
-    '# or the stand-in rig) is tinted red-pink (the part models\' tint), drawn at full brightness and outlined in pink.',
-    '# Round D: not while the death pose is held.', DEATH_GUARD,
-    'scoreboard players set @s pbTint 1',
-    `execute as @e[tag=rlk_pm,tag=!rlk_pm_weapon] run data merge entity @s {${TINT}}`,
-    `execute as @e[tag=rlk_pl,tag=!rlk_pl_weapon] run data merge entity @s {${TINT}}`].join('\n'));
-  fn('beat/tint_off', ['# @s = player. The red-pink glow goes (the landing, or the beat ended early).',
-    'execute unless score @s pbTint matches 1 run return 0', 'scoreboard players set @s pbTint 0',
-    `execute as @e[tag=rlk_pm,tag=!rlk_pm_weapon] run function ${M}/beat/untint`,
-    `execute as @e[tag=rlk_pl,tag=!rlk_pl_weapon] run function ${M}/beat/untint`].join('\n'));
+  fn('beat/tint_on', [`${GEN}. @s = player. The perfect dodge\'s red-pink glow: every body part tinted, at full brightness and outlined in pink.`,
+    NOT_DEAD, 'scoreboard players set @s pbTint 1', `execute as ${SKIN} run data merge entity @s {${TINT}}`].join('\n'));
+  fn('beat/tint_off', [`${GEN}. @s = player. The red-pink glow goes (the landing, or the beat ended early).`,
+    'execute unless score @s pbTint matches 1 run return 0', 'scoreboard players set @s pbTint 0', `execute as ${SKIN} run function ${M}/beat/untint`].join('\n'));
   fn('beat/untint', [`data merge entity @s {${UNTINT}}`, 'data remove entity @s brightness'].join('\n'));
-  fn('beat/off', ['# @s = player (player/def/beat/end): the weapon glow and the body glow go, and the stand-in rig of a mannequin character',
-    '# (its clips end before the beat does; a beat that is cut - death, the selection space, a cutscene, the next beat - removes it).',
-    `function ${M}/beat/wglow_off`, `function ${M}/beat/tint_off`,
-    `execute if score @s plActive matches 1 run function ${M}/lite/stop`].join('\n'));
-  // ---- round D (lane DM): the death motion (char/motion/death/**, lite/k/**) ---------------------------------------------
-  const death = src[DEATH_CLIP], DL = death.length, marks = death.marks || {};
+  fn('beat/off', [`${GEN}. @s = player (player/def/beat/end): the sword's glow and the body's glow go.`, `function ${M}/beat/wglow_off`, `function ${M}/beat/tint_off`].join('\n'));
+
+  // ---- the death motion (char/motion/death/**) ----
+  const death = beat.death, DL = death.length, marks = death.marks;
   if (![marks.knee, marks.head].every(Number.isInteger) || !(marks.knee > 0 && marks.knee < marks.head && marks.head <= DL))
     throw new Error('beat death: clips.json death.marks needs integer ticks 0 < knee < head <= length');
   // the published constants (load.mcfunction is hand-kept: single lines) must be the clip's
-  const loadFile = path.join(dpRoot, 'data/rlk/function/load.mcfunction');
-  if (fs.existsSync(loadFile)) {
-    const have = fs.readFileSync(loadFile, 'utf8').split('\n');
-    for (const line of [`scoreboard players set #dmKnee tmp ${marks.knee}`, `scoreboard players set #dmHead tmp ${marks.head}`, `scoreboard players set #dmLen tmp ${DL}`])
-      if (!have.includes(line)) bad(`beat death: load.mcfunction needs the line "${line}" (the death clip's marks / length in clips.json)`);
-  }
-  const dFrames = dense(death);
-  dFrames.forEach((f, t) => { const lo = legLow(f.pose); if (lo < CONTACT_Y - 0.005) bad(`beat death t${t}: a leg box is ${(-lo).toFixed(3)} b below the floor`); });
-  const wcheck = (label, f, geo) => { const lo = bladeLow(f, geo); report.push(`${label} weapon low ${lo.toFixed(3)}`); if (lo < -0.005) bad(`beat ${label}: the weapon is ${(-lo).toFixed(3)} b below the floor`); };
-  // kinds (dmKind): the rig characters' clip variants, then the stand-in rig
-  const kinds = [];
-  for (const [char, info] of rig) variantsOf(info).forEach((v, i, all) => kinds.push({id: kinds.length + 1, char, info, weapon: v.weapon, clip: DEATH_CLIP + v.suffix,
-    cond: `if score #charN tmp matches ${info.id}` + (all.length === 1 ? '' : i ? ` if ${v.cond}` : ` unless ${all[1].cond}`)}));
-  const LITE_KIND = 9, RIG_KINDS = `1..${kinds.length}`, D = `${M}/death`;
-  if (kinds.length >= LITE_KIND) throw new Error('beat death: more rig clip variants than kind ids');
-  const dispatch = to => dFrames.map((_, t) => `execute if score @s dmT matches ${t ? t : '..0'} run return run function ${to(t)}`).join('\n');
-  for (const k of kinds) {
-    const geo = rigGeo(weaponEls[k.weapon], k.info.weaponScale);
-    dFrames.forEach((f, t) => {
-      const pose = solve(f, [0, 1, 0], [0, 0, 0], 1, geo);
-      const vals = transform({...pose, weapon_attach: 'hand', weapon_scale: pose.weapon_scale.map(x => x * k.info.weaponScale)});
-      check(`${k.char}/${k.clip} t${t}`, vals, weaponSpan[k.weapon]);
-      wcheck(`${k.char}/${k.clip} t${t}`, f, geo);
-      dbg(`beat_dbg/${k.char}/${k.clip}/${t}`, dbgPose(vals));
-    });
-    fn(`${k.char}_fx/${k.clip}`, `# Death clip ${k.clip} (build_player_beat.mjs, round D): no particles, no cards.`);
-    fn(`events/${k.char}/${k.clip}`, `# Death clip ${k.clip} (build_player_beat.mjs, round D): no hit, step or lock events - char/motion/death/* plays and holds it.`);
-    fn(`death/f/${k.id}`, [`# Generated (build_player_beat.mjs, round D): ${k.char}'s death clip ${k.clip} by dmT (@s = player).`, dispatch(t => `${M}/clips/${k.char}/${k.clip}/pose/${t} {step:1}`)].join('\n'));
-  }
-  const liteDeath = dFrames.map(f => transform({...solve(f, SWORD_AXIS, SWORD_GRIP, SWORD_SCALE, SWORD_GEO), weapon_attach: 'hand'}));
-  const liteLine = (vals, n, dur) => `data merge entity ${LP(n)} {interpolation_duration:${dur},start_interpolation:0,transformation:${nbt(vals[n])}}`;
-  liteDeath.forEach((vals, t) => {
-    check(`lite/${DEATH_CLIP} t${t}`, vals, null);
-    wcheck(`lite/${DEATH_CLIP} t${t}`, dFrames[t], SWORD_GEO);
-    fn(`lite/k/${t}`, parts.map(n => liteLine(vals, n, 1)).join('\n'));
-    for (const c of LITE) dbg(`beat_dbg/${c.key}/${DEATH_CLIP}/${t}`, dbgPose(vals));
+  const have = fs.readFileSync(path.join(dpRoot, 'data/rlk/function/load.mcfunction'), 'utf8').split('\n');
+  for (const line of [`scoreboard players set #dmKnee tmp ${marks.knee}`, `scoreboard players set #dmHead tmp ${marks.head}`, `scoreboard players set #dmLen tmp ${DL}`])
+    if (!have.includes(line)) bad(`beat death: load.mcfunction needs the line "${line}" (the death clip's marks / length in clips.json)`);
+  death.keys.forEach((f, t) => {
+    const lo = legLow(f.pose), w = bladeLow(f, death.geo);
+    if (lo < CONTACT_Y - 0.005) bad(`beat death t${t}: a leg box is ${(-lo).toFixed(3)} b below the floor`);
+    if (w < -0.005) bad(`beat death t${t}: the sword is ${(-w).toFixed(3)} b below the floor`);
   });
-  fn('lite/k/in', ['# The stand-in rig was playing a beat clip: a two-tick blend from the shown pose into the death motion\'s frame 0.', ...parts.map(n => liteLine(liteDeath[0], n, 2))].join('\n'));
-  fn(`death/f/${LITE_KIND}`, ['# Generated (build_player_beat.mjs, round D): the stand-in rig\'s death frames by dmT (@s = player).', dispatch(t => `${M}/lite/k/${t}`)].join('\n'));
-  const AV = '@e[type=minecraft:mannequin,tag=rlk_av,limit=1]', RIDERS = `@e[type=minecraft:item_display,tag=${RIDER}]`;
-  const one = tag => `@e[type=minecraft:item_display,tag=${tag},limit=1]`;
-  const dFace = `execute rotated as ${AV} rotated ~ 0 as ${RIDERS} run rotate @s ~ 0`;
-  fn('death/on', ['# Generated (build_player_beat.mjs; round D, lane DM). @s = player, from player/death/pose_on: the death motion starts on',
-    '# whatever the avatar is and its end pose is held until death/off. The clip runtime is switched off while the player is dead',
-    '# (char/motion/tick, player/tick: `dead` -> stop; the beat\'s end removes the stand-in rig), so the pose has a state of its own:',
-    '#   dmOn 1 (the player; #on dmOn = somebody holds a pose), dmT the frame shown (-1 until the end of the first tick), dmKind',
-    `#   which rig plays (${kinds.map(k => `${k.id} ${k.char}/${k.clip}`).join(', ')}, ${LITE_KIND} the stand-in rig), dmChar its #charN`,
-    '# and a driver of its own, death/run, re-scheduled every tick (it runs at the end of the server tick, after every tick function:',
-    '# a tp or a turn of the avatar in this tick is followed in this tick). pmActive / plActive stay 0, so the `dead` guards find',
-    '# nothing to stop; char/motion/tick, char/motion/start, beat/parry, beat/dodge and dash* return while dmOn is 1.',
-    `# Timeline (ticks after this call on the tick path): knees on the floor ${marks.knee} (#dmKnee tmp), head dropped ${marks.head} (#dmHead tmp),`,
-    `# end pose from ${DL} (#dmLen tmp). A second call while the pose is on only keeps the driver alive.`,
+  vals.death.forEach((v, t) => fn(`death/f/${t}`, parts.map(n => poseLine(n, v[n])).join('\n')));
+  fn('death/f', [`${GEN}: the frame dmT (@s = player).`, ...vals.death.map((_, t) => `execute if score @s dmT matches ${t || '..0'} run return run function ${D}/f/${t}`)].join('\n'));
+  fn('death/f_in', [`${GEN}: a two-tick blend from the shown pose into frame 0.`, ...parts.map(n => poseLine(n, vals.death[0][n], 2))].join('\n'));
+  const dFace = `execute rotated as ${AV} rotated ~ 0 as ${RIG} run rotate @s ~ 0`;
+  fn('death/on', [`${GEN}. @s = player, from player/death/pose_on: the avatar kneels and drops its head; the end pose is held until death/off.`,
+    '#   dmOn 1 (the player; #on dmOn = somebody holds a pose), dmT the frame shown (-1 until the end of the first tick)',
+    '# Its driver death/run is scheduled every tick: it runs at the end of the server tick, after every tick function, so a tp or a turn of the',
+    `# avatar in this tick is followed in this tick. Ticks after this call: knees on the floor ${marks.knee} (#dmKnee tmp), head dropped ${marks.head}`,
+    `# (#dmHead tmp), end pose from ${DL} (#dmLen tmp). A second call while the pose is on only keeps the driver alive.`,
     `execute if score @s dmOn matches 1 run return run function ${D}/keep`,
-    'scoreboard players set @s dmOn 1', 'scoreboard players set #on dmOn 1', 'scoreboard players set @s dmT -1', 'scoreboard players set @s dmChar -1', 'scoreboard players set @s dmKind 0',
-    `schedule function ${D}/run 1t`,
-    '# no weapon glow, no body tint (a beat may be running)',
-    `function ${M}/beat/wglow_off`, `function ${M}/beat/tint_off`,
-    '# no avatar (developer mode: the body is the player): nothing to pose - the clip state ends as on any lifecycle change; the',
-    '# driver builds the pose when an avatar appears',
-    `execute unless entity ${AV} run return run function ${M}/cleanup`,
-    `function ${D}/kind`,
-    '# The heading the body shows now is kept: the avatar is turned to its rig (a clip may face the camera or a locked basis), and',
-    '# from here the rig faces as the avatar does.',
-    `execute as ${AV} rotated as ${one('rlk_pm_body')} run rotate @s ~ 0`,
-    `execute as ${AV} rotated as ${one('rlk_pl_body')} run rotate @s ~ 0`,
-    '# Rig characters: the clip\'s own start - the running clip is released (its skill state ends as on any cancel), a two-tick blend',
-    '# from the shown pose into frame 0, the weapon in the hand - then the clip is taken out of the clip runtime (death/take).',
-    ...kinds.map(k => `execute if score @s dmKind matches ${k.id} run function ${M}/clips/${k.char}/${k.clip}/start`),
-    // scarlet/ pack: no rig character, so no rig kind (an empty range 1..0 would not parse)
-    ...(kinds.length ? [`execute if score @s dmKind matches ${RIG_KINDS} run function ${D}/take`] : []),
-    '# Mannequin characters: the stand-in rig, the mannequin hidden.',
-    `execute if score @s dmKind matches ${LITE_KIND} run function ${D}/lite_on`,
-    dFace, `function ${M}/ride/on`,
-    `execute if score @s dmKind matches 1.. run function ${M}/hide_avatar`].join('\n'));
-  fn('death/keep', ['# @s = player (death/on while a pose is on): the driver lives.', 'scoreboard players set #on dmOn 1', `schedule function ${D}/run 1t`].join('\n'));
-  fn('death/kind', ['# @s = player: which rig plays the death motion for the character (and its weapon) of this moment.',
-    'scoreboard players set @s dmKind 0',
-    ...kinds.map(k => `execute ${k.cond} run scoreboard players set @s dmKind ${k.id}`),
-    ...LITE.map(c => `${liteIf(c)} run scoreboard players set @s dmKind ${LITE_KIND}`),
-    'scoreboard players operation @s dmChar = #charN tmp'].join('\n'));
-  fn('death/take', ['# @s = player, right after the death clip\'s start: the clip belongs to death/run, not to the clip runtime (which stops',
-    '# every clip of a dead player) - no active clip, no "rig shown" flag for char/motion/cleanup to act on.',
-    'scoreboard players set @s pmActive 0', 'scoreboard players set @s pmVisible 0', 'scoreboard players set #pmSnapW tmp 0',
-    'data remove storage rlk:player_motion active'].join('\n'));
-  fn('death/lite_on', ['# @s = player (a mannequin character). A stand-in rig that is playing a beat clip is kept (it is this character\'s: plActive)',
-    '# and blended into frame 0; else a new one stands at frame 0.',
-    'execute unless score @s plActive matches 1 run kill @e[tag=rlk_pl]',
-    'scoreboard players set @s plActive 0', 'kill @e[tag=rlk_pl_basis]',
-    `execute if entity ${one('rlk_pl')} run return run function ${M}/lite/k/in`,
-    `function ${D}/lite_new`, `function ${M}/lite/k/0`].join('\n'));
-  fn('death/lite_new', ['# @s = player: a new stand-in rig at the avatar. The mannequin gets its weapon back first (the stand-in copies it; a hidden',
-    '# mannequin holds nothing), as lite/stop does.',
-    `item replace entity ${AV} weapon.mainhand from entity @s hotbar.0`, 'function rlk:view/av_unwrap',
-    ...LITE.map(c => `${liteIf(c)} at ${AV} run function ${M}/lite/spawn_${c.key}`)].join('\n'));
-  fn('death/build', ['# @s = player (death/tick): the rig of the pose is missing (a lifecycle cleanup - char/motion/stop, a reload, a new avatar)',
-    '# or belongs to another character: built again at the current frame.',
-    'kill @e[tag=rlk_pm]', 'kill @e[tag=rlk_pm_basis]', 'kill @e[tag=rlk_pl]', 'kill @e[tag=rlk_pl_basis]',
-    `function ${D}/kind`,
-    ...kinds.map(k => `execute if score @s dmKind matches ${k.id} at ${AV} rotated as ${AV} rotated ~ 0 run function ${M}/clips/${k.char}/${k.clip}/spawn`),
-    `execute if score @s dmKind matches ${LITE_KIND} run function ${D}/lite_new`,
-    `function ${D}/frame`].join('\n'));
-  fn('death/frame', ['# @s = player: the frame dmT on the rig that plays.',
-    ...kinds.map(k => `execute if score @s dmKind matches ${k.id} run return run function ${D}/f/${k.id}`),
-    `execute if score @s dmKind matches ${LITE_KIND} run function ${D}/f/${LITE_KIND}`].join('\n'));
-  fn('death/step', ['# @s = player (death/tick, until the end pose): the next frame. The first run comes at the end of the tick of death/on,',
-    '# which has posed frame 0 (dmT -1 -> 0: nothing to do).',
-    'scoreboard players add @s dmT 1',
-    'execute if score @s dmT matches ..0 run return 0',
-    `execute if score @s dmT matches ${marks.knee} at ${AV} run function ${D}/thud`,
-    `function ${D}/frame`].join('\n'));
-  fn('death/thud', ['# at the avatar: the knees land - a soft, low thump (vanilla sounds).',
+    '# whatever the avatar does ends here: the clip, the trail, a glow (a beat may be running), a red flash',
+    `function ${M}/release`, `function ${M}/arc/end`, `function ${M}/beat/wglow_off`, `function ${M}/beat/tint_off`,
+    `execute if score @s pmHurtT matches 1.. run scoreboard players set @s pmHurtT 1`, `execute if score @s pmHurtT matches 1 run function ${M}/hurt/tick`,
+    'scoreboard players set @s dmOn 1', 'scoreboard players set #on dmOn 1', 'scoreboard players set @s dmT -1', `schedule function ${D}/run 1t`,
+    '# no avatar (developer mode: the body is the player): nothing to pose; the driver builds the pose when an avatar appears',
+    `execute unless entity ${AV} run return 0`,
+    `execute unless entity ${uid('body')} run return run function ${D}/build`,
+    `function ${D}/f_in`, '# a sword on the back is in the hand at once', 'execute unless score @s pmWAt matches 0 run data merge entity ' + sword + ' {interpolation_duration:0}',
+    'scoreboard players set @s pmSheath 0', 'scoreboard players set @s pmWAt 0', dFace].join('\n'));
+  fn('death/keep', [`${GEN}. @s = player (death/on while a pose is on): the driver lives.`, 'scoreboard players set #on dmOn 1', `schedule function ${D}/run 1t`].join('\n'));
+  fn('death/build', [`${GEN}. @s = player (death/on, death/tick): the rig is missing (a reload, a new avatar): built again at the current frame.`,
+    `function ${M}/spawn`, 'scoreboard players set @s pmSheath 0', 'scoreboard players set @s pmWAt 0', `function ${D}/f`, `data merge entity ${sword} {interpolation_duration:0}`, dFace].join('\n'));
+  fn('death/step', [`${GEN}. @s = player (death/tick, until the end pose): the next frame. The first run comes at the end of the tick of death/on, which`,
+    '# has posed frame 0 (dmT -1 -> 0: nothing to do).', 'scoreboard players add @s dmT 1', 'execute if score @s dmT matches ..0 run return 0',
+    `execute if score @s dmT matches ${marks.knee} at ${AV} run function ${D}/thud`, `function ${D}/f`].join('\n'));
+  fn('death/thud', [`${GEN}. At the avatar: the knees land - a soft, low thump (vanilla sounds).`,
     'playsound minecraft:block.wool.fall player @a[tag=player] ~ ~ ~ 0.7 0.6',
     'playsound minecraft:entity.player.small_fall player @a[tag=player] ~ ~ ~ 0.18 0.6'].join('\n'));
-  fn('death/gone', ['# @s = player (death/tick): no avatar (developer mode, the view torn down). A stand-in rig left behind goes (it is not',
-    '# tagged rlk_view); the pose comes back with the avatar, at the frame of that tick: the clip\'s clock runs on (the published',
-    '# ticks stay those of the call).',
-    `execute if score @s dmT matches ..${DL - 1} run scoreboard players add @s dmT 1`,
-    `execute if entity ${one(RIDER)} run kill ${RIDERS}`].join('\n'));
-  fn('death/tick', ['# @s = player, once per game tick while the pose is on (death/run: the end of the server tick).',
-    `execute unless entity ${AV} run return run function ${D}/gone`,
-    'scoreboard players set #dmB tmp 0',
-    'execute unless score @s dmChar = #charN tmp run scoreboard players set #dmB tmp 1',
-    ...(kinds.length ? [`execute if score @s dmKind matches ${RIG_KINDS} unless entity ${one('rlk_pm')} run scoreboard players set #dmB tmp 1`] : []),
-    `execute if score @s dmKind matches ${LITE_KIND} unless entity ${one('rlk_pl')} run scoreboard players set #dmB tmp 1`,
-    `execute if score #dmB tmp matches 1 run function ${D}/build`,
+  fn('death/tick', [`${GEN}. @s = player, once per game tick while the pose is on (death/run: the end of the server tick).`,
+    '# no avatar (the view torn down): the clip\'s clock runs on, so the published ticks stay those of the call',
+    `execute unless entity ${AV} if score @s dmT matches ..${DL - 1} run scoreboard players add @s dmT 1`,
+    `execute unless entity ${AV} run return 0`,
+    `execute unless entity ${uid('body')} run function ${D}/build`,
     `execute if score @s dmT matches ..${DL - 1} run function ${D}/step`,
-    '# held: the mannequin stays hidden, the rig faces as the avatar does and rides it (ride/late: off it while the avatar is shrunk',
-    '# or crouched, on it again after)',
-    `execute if score @s dmKind matches 1.. run function ${M}/hide_avatar`,
+    '# held: the rig faces as the avatar does and rides it (ride/late: off it while the avatar is shrunk, on it again after)',
     dFace, `function ${M}/ride/late`].join('\n'));
-  fn('death/run', ['# No executor: scheduled by death/on and by itself, once a tick while a pose is on (#on dmOn). The player may be offline',
-    '# (a relog in the middle): the pose is held again from the tick the player is back.',
+  fn('death/run', [`${GEN}. No executor: scheduled by death/on and by itself, once a tick while a pose is on (#on dmOn). The player may be offline (a`,
+    '# relog in the middle): the pose is held again from the tick the player is back.',
     `execute as @a[tag=player,limit=1] if score @s dmOn matches 1 run function ${D}/tick`,
     'execute as @a[tag=player,limit=1] unless score @s dmOn matches 1 run scoreboard players set #on dmOn 0',
     `execute if score #on dmOn matches 1 run schedule function ${D}/run 1t`].join('\n'));
-  fn('death/off', ['# Generated (build_player_beat.mjs; round D, lane DM). @s = player, from player/death/pose_off: the pose ends and the avatar',
-    '# is as after any lifecycle reset (char/motion/stop: rig gone, clip and gait state cleared, weapon sheathed, the mannequin',
-    '# shown with its weapon; lite/stop: the stand-in rig gone) - the gait rig of a rig character stands again from the next',
-    '# char/motion/tick. Nothing when no pose is on.',
-    'execute unless score @s dmOn matches 1 run return 0',
-    'scoreboard players set @s dmOn 0', 'scoreboard players set #on dmOn 0', 'scoreboard players set @s dmT 0', 'scoreboard players set @s dmKind 0', 'scoreboard players set @s dmChar 0',
-    `schedule clear ${D}/run`,
-    `function ${M}/stop`, `function ${M}/lite/stop`].join('\n'));
+  fn('death/off', [`${GEN}. @s = player, from player/death/pose_off: the pose ends; char/motion/tick stands the rig up again (the sword on the back).`,
+    '# Nothing when no pose is on.', 'execute unless score @s dmOn matches 1 run return 0',
+    'scoreboard players set @s dmOn 0', 'scoreboard players set #on dmOn 0', 'scoreboard players set @s dmT 0',
+    `schedule clear ${D}/run`, `function ${M}/stop`].join('\n'));
   return report;
 }

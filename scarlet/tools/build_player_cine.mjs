@@ -55,7 +55,6 @@ export function cineAtlas(atlas) {
 const PARTS = ['head', 'body', 'right_arm', 'right_forearm', 'left_arm', 'left_forearm', 'right_leg', 'right_shin', 'left_leg', 'left_shin', 'weapon'];
 const NS = 'rlk:char/cine', OBJ = 'cine';
 const TAG = {root: 'rlk_cine_root', part: 'rlk_cine_part', hidden: 'rlk_cine_hid'};
-const BLANK_SKIN = 'rlk:skin/blank';      // a fully transparent skin (tools/build_blank_tex.py): the hidden avatar's ghost draws nothing
 const UUID = i => `524c4b4d-4349-4e45-8000-0000000000${i.toString(16).padStart(2, '0')}`;
 const UUID_INTS = i => `[I;1380731725,1128877637,-2147483648,${i}]`;
 const GRID = 20;                                 // a sync tick every GRID ticks
@@ -327,8 +326,8 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   const partTags = n => JSON.stringify(['rlk_room', 'rlk_mb_aux', TAG.part, 'rlk_cine_' + n]);
   const summon = (n, i, item) => `summon minecraft:item_display ~ ~ ~ {UUID:${UUID_INTS(i)},Tags:${partTags(n)},billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:2f,shadow_radius:0f,brightness:{block:13,sky:15},transformation:${nbt(written(rest[n]))},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"${item}"}}}`;
   fn('spawn', ['# The cutscene actor. @s = the player, at the stage marker, rotated as the stage (hr_design.md §5.3). The root and the 11',
-    '# displays in the avatar\'s idle pose with the current character\'s skin and the one sword; the avatar (and a rig character\'s own',
-    '# displays, a floating catalyst) hidden. Called again it only moves the actor to the new stage.',
+    '# displays in the avatar\'s idle pose with the current character\'s skin and the one sword; the avatar\'s rig hidden. Called again it',
+    '# only moves the actor to the new stage.',
     `scoreboard objectives add ${OBJ} dummy`,
     `execute ${PARTS.map((n, i) => `if entity ${UUID(i)}`).join(' ')} if entity ${ROOT} if score #cavCh ${OBJ} = #charN tmp run return run function ${NS}/place`,
     `function ${NS}/clear`,
@@ -342,30 +341,16 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   fn('parts', ['# Internal (macro k = the character\'s part folder): the 11 displays at the execution position.',
     ...PARTS.map((n, i) => (n === 'weapon' ? summon(n, i, 'rlk:player_motion/weapons/cine_sword') : '$' + summon(n, i, `rlk:player_motion/$(k)/${n}`)))]);
   fn('place', ['# Internal: the root and the parts to the execution position and yaw; the avatar hidden.',
-    `execute rotated ~ 0 run tp ${ROOT} ~ ~ ~ ~ 0`, `execute rotated ~ 0 run tp ${PARTSEL} ~ ~ ~ ~ 0`, `function ${NS}/hide`]);
+    `execute rotated ~ 0 run tp ${ROOT} ~ ~ ~ ~ 0`, `execute rotated ~ 0 run tp ${PARTSEL} ~ ~ ~ ~ 0`,
+    '# a slash trail of the avatar does not reach into the scene', 'kill @e[type=minecraft:item_display,tag=rlk_pm_arc]', `function ${NS}/hide`]);
   fn('clear', ['# Internal: the actor\'s entities.', `kill ${PARTSEL}`, `kill @e[type=minecraft:marker,tag=${TAG.root}]`]);
-  fn('hide', ['# Internal, every tick while the actor stands: the avatar invisible with empty hands (1 s at a time: it shows again by',
-    '# itself if the ticks stop), a rig character\'s displays, a stand-in rig and a floating catalyst out of view range until stop.',
-    '# Round V (lane VC): the player watches a locked sequence as a spectator, and a spectator sees an invisible living',
-    '# entity as a 15 % ghost drawn with its own texture: the avatar\'s skin is the blank one until stop (blank / show).',
-    `execute as @e[tag=rlk_av,tag=!${TAG.hidden},limit=1] run function ${NS}/blank`,
+  fn('hide', ['# Internal, every tick while the actor stands: the avatar\'s rig (the displays rlk_pm: char/motion) out of view until stop. The',
+    '# avatar itself shows nothing (a transparent skin, empty hands: view/spawn2) but its shadow: invisible, 1 s at a time (it comes back by',
+    '# itself if the ticks stop).',
     `effect give ${AV} minecraft:invisibility 1 0 true`,
-    `item replace entity ${AV} weapon.mainhand with minecraft:air`, `item replace entity ${AV} weapon.offhand with minecraft:air`,
     `tag ${AV} add ${TAG.hidden}`,
-    `execute as @e[type=minecraft:item_display,tag=rlk_pm,tag=!${TAG.hidden}] run function ${NS}/hide_one`,
-    // round V integration: lane VP's stand-in rig of a mannequin character (char/motion/lite, tag rlk_pl) plays for the rest
-    // of the tick a sequence starts in when a perfect parry / dodge beat was running (player/def/beat/post, after this): out
-    // of view at once; the beat's own end (one tick later: player/def/beat/clock sees the lock) removes it
-    `execute as @e[type=minecraft:item_display,tag=rlk_pl,tag=!${TAG.hidden}] run function ${NS}/hide_one`,
-    `execute as @e[type=minecraft:block_display,tag=rlk_rncat,tag=!${TAG.hidden}] run function ${NS}/hide_one`,
-    `execute as @e[type=minecraft:block_display,tag=rlk_nfcat,tag=!${TAG.hidden}] run function ${NS}/hide_one`]);
+    `execute as @e[type=minecraft:item_display,tag=rlk_pm,tag=!${TAG.hidden}] run function ${NS}/hide_one`]);
   fn('hide_one', [`data merge entity @s {view_range:0f}`, `tag @s add ${TAG.hidden}`]);
-  fn('blank', ['# Internal (@s = the avatar, once per hide): its profile kept in storage rlk:cine av ({} when it has none: the default skin),',
-    `# the skin texture replaced by the fully transparent ${BLANK_SKIN} (tools/build_blank_tex.py writes it into the pack): the`,
-    '# ghost a spectator would see of the invisible avatar has nothing to draw.',
-    'data modify storage rlk:cine av set value {}',
-    'data modify storage rlk:cine av set from entity @s profile',
-    `data modify entity @s profile.texture set value "${BLANK_SKIN}"`]);
   fn('play', ['# function rlk:char/cine/play {clip:"cs0"|"cs1"|"repel"|"ending"|"coda"}: selects the clip; #cavT is the module\'s.',
     `scoreboard objectives add ${OBJ} dummy`, `$function ${NS}/c/$(clip)/sel`]);
   fn('tick', ['# @s = the player, once per tick of a locked sequence, after the module wrote the clip tick into #cavT cine: shows that',
@@ -388,23 +373,14 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     `execute as ${ROOT} store result entity @s Rotation[0] float 0.01 run scoreboard players get #y ${OBJ}`,
     `scoreboard players remove #cavF ${OBJ} 1`,
     `execute as ${ROOT} at @s run tp ${PARTSEL} ~ ~ ~ ~ 0`]);
-  fn('stop', ['# Any executor, no position: the actor gone, the avatar visible again (a rig character\'s displays, the catalyst too). Does',
-    '# nothing when there is no actor; the framework\'s camera release and every exit path of a sequence call it.',
+  fn('stop', ['# Any executor, no position: the actor gone, the avatar\'s rig in view again. Does nothing when there is no actor; the framework\'s',
+    '# camera release and every exit path of a sequence call it.',
     `function ${NS}/clear`,
     `execute as @e[type=minecraft:item_display,tag=rlk_pm,tag=${TAG.hidden}] run data merge entity @s {view_range:1.5f}`,
-    `execute as @e[type=minecraft:block_display,tag=${TAG.hidden}] run data merge entity @s {view_range:1f}`,
-    `tag @e[type=!minecraft:mannequin,tag=${TAG.hidden}] remove ${TAG.hidden}`,
-    `execute as @a[tag=player,limit=1] run function ${NS}/show`,
+    `execute if entity @e[tag=rlk_av,tag=${TAG.hidden},limit=1] run effect clear ${AV} minecraft:invisibility`,
     `tag @e[tag=${TAG.hidden}] remove ${TAG.hidden}`,
     'data remove storage rlk:cine sp', 'data remove storage rlk:cine face',
     `scoreboard objectives remove ${OBJ}`]);
-  fn('show', ['# Internal (@s = the player): the avatar the actor hid shows again. A rig character\'s avatar stays hidden under its rig.',
-    `execute unless entity @e[tag=rlk_av,tag=${TAG.hidden},limit=1] run return 0`,
-    `execute if data storage rlk:cine av run data modify entity ${AV} profile set from storage rlk:cine av`,
-    'data remove storage rlk:cine av',
-    'execute if score @s pmVisible matches 1 run return 0', 'execute if score @s pmActive matches 1 run return 0',
-    `effect clear ${AV} minecraft:invisibility`,
-    `item replace entity ${AV} weapon.mainhand from entity @s hotbar.0`, 'function rlk:view/av_unwrap']);
   if (debugDp) {
     for (const c of CINE_CHARS) dbgPut(`cine_dbg/spawn_${c.id}`, PARTS.map((n, i) => summon(n, i, n === 'weapon' ? 'rlk:player_motion/weapons/cine_sword' : `rlk:player_motion/${c.key}/${n}`)));
     if (!fs.existsSync(path.join(debugDp, 'pack.mcmeta'))) fs.copyFileSync(path.join(dpRoot, 'pack.mcmeta'), path.join(debugDp, 'pack.mcmeta'));
