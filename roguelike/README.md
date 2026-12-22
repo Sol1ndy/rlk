@@ -68,6 +68,8 @@
   H-A · H-B 와 결정; 레인 가지 `wip/combat-hr1` · `-hr1c` · `-hr2` · `-hr2c` · `-hr3`, 통합 `wip/combat-hi`, 고침 `wip/combat-hfa` · `-hfb`,
   균형 `wip/combat-hb`). 피드백이 오면 먼저 볼 것: 0-9 「홍련 — 게임에서 확인할 것」 · 「홍련 — 남긴 것」.
 - 아직 없는 것: 4챕터(폰타인) 잡몹(만드는 방식은 0-7b), 5챕터 이후의 고유 보스(그동안 나루카미).
+- **홍련 단독 팩**(12-22 첫 판): 저장소 맨 위 `scarlet/`. 이 팩에서 홍련 보스전만 떼어 새 맵(야생 골짜기 → 경기장)에 얹은 **별도 데이터팩**이다.
+  두 팩을 한 월드에 함께 넣지 않는다. 0-9 맨 위 항목과 `scarlet/README.md` 를 본다.
 
 ### 0-2. 새 세션이 처음 할 일
 1. `cd /home/user/rlk && git fetch origin && git status -sb`. 최신 작업은 원격 가지 `claude/exciting-pascal-ek1vuy`(11-06 기준)에 있다.
@@ -585,7 +587,9 @@ RLK_DEV=$DEV bash /home/user/rlk/roguelike/tools/dev/loadcheck.sh /home/user/rlk
   시작한다. 그 세션은 이 가지(`claude/exciting-pascal-ek1vuy`, 12-13d)에서 시작하고(0-2; `main` 아님), 리소스팩은 `origin/wip/rp-snapshot` 의
   `rlk_hud_resourcepack_1213c.zip` 을 쓴다(사용자에게 다시 받을 필요 없음). 사용자의 답(12-21): **홍련만 든 별도 데이터팩**. 홍련 싸움이 기대는 엔진(플레이어 ·
   전투 · 시점 · 아바타 · 균형치 · 컷신 잠금 · 아이템 훅 등)을 이 팩에서 어디까지 가져갈지가 그 세션의 첫 일이다.
-  (12-21 후속) 사용자가 가져갈 것 · 뺄 것 · 흐름 · 아바타 · 몹 · 부활 · 월드를 정했다(아직 만들지 않음): `tools/dev/plan/split/hr_split.md`.
+  (12-21 후속) 사용자가 가져갈 것 · 뺄 것 · 흐름 · 아바타 · 몹 · 부활 · 월드를 정했다: `tools/dev/plan/split/hr_split.md`.
+  (12-22) **첫 판을 만들었다: 저장소 맨 위 `scarlet/`**(가지 `claude/great-johnson-w7tolz`; 설명은 `scarlet/README.md`, 남은 일은 `hr_split.md` 의
+  「지금 상태」). `roguelike/` 의 게임 파일은 바뀌지 않았다. 홍련 단독 팩의 일은 앞으로 `scarlet/` 에서 한다.
 - (12-13d) 사용자의 「인벤토리 아이템 클릭하니까 안 버려지고 손에 남아있어 … 버리려고 하거나 인벤토리 닫으면 증발해」 · 「잠긴 칸 아이템도 옮길 수 있어」: 어느
   모드에서 본 것인지 물음(확인 명령: `/data get entity @s playerGameType` — 1 이면 크리에이티브, `/scoreboard players get @s devMode` — 1 이면 개발자 모드).
   실제 26.3 서버의 평소 플레이(서바이벌 · 모험, 개발자 모드 꺼짐)에서는 클릭 = 발밑 드롭 + 커서 비움, 잠긴 칸 방벽 복구가 그대로 된다(`dt/real_inv.py`).
