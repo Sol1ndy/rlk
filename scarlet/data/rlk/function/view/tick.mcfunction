@@ -23,6 +23,10 @@ execute if score @s dthP matches 1.. run return run function rlk:player/death/vi
 # 죽어 있는 동안은 쉰다(아바타는 그 자리에 남음)
 execute if score @s dead matches 1 run return run function rlk:view/hold
 execute unless entity @e[tag=rlk_av,limit=1] at @s run function rlk:view/spawn
+# 이동 방향 표식(rlk_vmk) · 조준점 표식(rlk_aim)이 안 보이면(먼 순간이동 뒤 옛 자리의 청크가 내려감: 처음 접속 → 대기 칸, 클리어 화면의
+# [처음부터], /tp) 아바타 자리에 새로. 표식이 없으면 view/move 가 방향을 (0 − 아바타 자리)로 재서 아바타가 걷지 못하거나 멀리 날아간다
+execute unless entity @e[tag=rlk_vmk,limit=1] at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_vmk"]}
+execute unless entity @e[tag=rlk_aim,limit=1] at @e[tag=rlk_av,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_view","rlk_aim"]}
 tag @s remove rlk_body
 # 아바타 클릭 실드: 없으면 만들고, 아바타 자리로 옮기고, 이번 틱에도 주인이 있다고 표시(표시가 없으면 combat/mshield_tick 이 지움)
 execute unless entity @e[tag=rlk_avsh,limit=1] at @e[tag=rlk_av,limit=1] run summon minecraft:interaction ~ ~ ~ {Tags:["rlk_view","rlk_mshield","rlk_avsh"],width:1.3f,height:2.2f,response:false}
