@@ -34,6 +34,7 @@ scoreboard objectives add pmSheath dummy
 scoreboard objectives add pmWAt dummy
 scoreboard objectives add pmShT dummy
 scoreboard objectives add pmHurtT dummy
+scoreboard objectives add pmRed dummy
 scoreboard objectives add pmArcK dummy
 scoreboard objectives add pmArcT dummy
 execute as @a[tag=player] run function rlk:char/motion/stop

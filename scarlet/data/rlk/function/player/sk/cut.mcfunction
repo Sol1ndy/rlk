@@ -5,4 +5,4 @@ execute if entity @e[tag=rlk_sk_fx,limit=1] run function rlk:player/sk/fx/clear
 execute if score #id sk matches 0 if score #kd sk matches 0 if score #gr sk matches 0 if score #rdy sk matches 0 if score #rq sk matches 0 if score #hitStr sk matches 0 run return 0
 scoreboard players set #sa sk 0
 function rlk:player/sk/stop
-execute if score @s pmClip matches 14..26 run function rlk:char/motion/finish
+execute if score @s pmClip matches 14..30 run function rlk:char/motion/finish

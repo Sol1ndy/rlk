@@ -30,8 +30,10 @@ from PIL import Image, ImageDraw
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'tools/dev/sim/cb/tests/lib'))
+sys.path[:0] = [str(ROOT / 'tools/dev/sim/cb/tests/lib'), str(ROOT / 'tools')]
 import psim  # noqa: E402
+import skill_fx_red  # noqa: E402
+import skill_fx_white  # noqa: E402
 from mcsim import Ctx, Ent  # noqa: E402
 
 FX = 'rlk:player/sk/fx/'
@@ -61,6 +63,8 @@ SHOWS = {
     'cancel': ([(0, 'hit', 'e'), (0, 'cancel', 'e')], 6),
     'down': ([(0, 'down', 'e')], 9),
     'kd': ([(0, 'kd_hit', 'p'), (8, 'kd_land', 'p'), (15, 'kd_kip', 'p')], 20),
+    # the burst skills' own (names b1.. to b4.., od..)
+    **skill_fx_red.SHOWS, **skill_fx_white.SHOWS,
 }
 WAVE_LIFE, WAVE_STEP, WAVE_H, WAVE_START = 12, 1.6, 1.1, 0.8
 UNSET = object()
@@ -267,6 +271,8 @@ def run(name, tick_last=False):
     waves = {}
     if name[0] == 's' and name[1].isdigit():
         w.setsc('#id', 'sk', int(name[1]))                           # the running skill: the look of a hit goes by it
+    if name[0] == 'b' and name[1].isdigit():
+        w.setsc('#id', 'sk', int(name[1]) + 4)                       # the burst skills are 5 to 8
 
     def end(m):
         w.call(FX + 'wv_end', Ctx(m, tuple(m.pos), tuple(m.rot)))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Painters of the beta skills' effect glyphs (font rlk:skfx). Imported by tools/build_skill_fx.py --resourcepack only.
+"""Painters of the skills' effect glyphs (font rlk:skfx); those of the burst skills: tools/skill_fx_red.py, skill_fx_white.py. Imported by tools/build_skill_fx.py --resourcepack only.
 
 Every picture is drawn here from formulas (numpy, own hash noise, no fonts, no random module), so the same source always
 gives the same bytes. The look: a white-hot thin line, blue-white lightning braided round it, a grainy fan behind it,
@@ -14,7 +14,7 @@ import math
 
 import numpy as np
 
-# ice white to light blue; the player's skills never use another hue (gold, yellow, violet and deep blue are the boss's cues)
+# ice white to light blue: the beta skills and 템페스트 (gold, yellow, violet and deep blue are the boss's cues). Another ramp: canvas.ramp
 RAMP = ((0.0, (0x86, 0xCB, 0xFF)), (0.35, (0xB6, 0xE2, 0xFF)), (0.7, (0xE2, 0xF5, 0xFF)), (1.0, (0xFF, 0xFF, 0xFF)))
 A_MIN = 0.115                       # the smallest alpha that is written: just over the shader's 0.1
 
@@ -85,7 +85,7 @@ class Canvas:
     """alpha and whiteness planes; layers are laid over each other"""
 
     def __init__(self, w, h, seed):
-        self.w, self.h, self.seed = w, h, seed
+        self.w, self.h, self.seed, self.ramp = w, h, seed, RAMP
         self.a = np.zeros((h, w))
         self.t = np.zeros((h, w))
         yy, xx = np.mgrid[0:h, 0:w]
@@ -154,7 +154,7 @@ class Canvas:
         """the finished picture, 8 bit; alpha in 5-bit steps (the grain would not compress otherwise)"""
         t = np.clip(self.t, 0, 1)
         rgb = np.zeros((self.h, self.w, 3))
-        for (t0, c0), (t1, c1) in zip(RAMP, RAMP[1:]):
+        for (t0, c0), (t1, c1) in zip(self.ramp, self.ramp[1:]):
             m = (t >= t0) & (t <= t1)
             f = ((t - t0) / (t1 - t0))[..., None]
             rgb = np.where(m[..., None], np.array(c0) * (1 - f) + np.array(c1) * f, rgb)

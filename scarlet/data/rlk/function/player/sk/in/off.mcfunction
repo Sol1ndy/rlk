@@ -4,3 +4,4 @@ scoreboard players set #rdy sk 0
 scoreboard players set #fq sk 0
 scoreboard players set #nT sk 999
 scoreboard players set #slot sk 0
+scoreboard players set #qb sk 0

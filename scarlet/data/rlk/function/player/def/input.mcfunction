@@ -5,9 +5,10 @@
 # 누르면 그 뒤로 패링이 받아지지 않았다: 웅크린 시간 통계 sneakT 를 비우던 줄이 팩을 나눌 때 빠졌다). 아이템 회수는 player/hotbar/tick
 execute if items entity @s weapon.offhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/f_key
 # 닷지 키 = 바닐라 「달리기」 키(사용자 12-21: 「shift 닷지는 달리기로 지정해서 해결해. 달리기 작동 안하게 할꺼야」; 키 설정에서 왼쪽 Shift 로 옮겨
-# 쓴다: README 11.8). 입력 술어 rlk:in_sprint 는 키가 눌려 있는지라, 눌린 첫 틱(0 → 1)에만 닷지. 받침에 탄 채로도 읽힌다
+# 쓴다: README 11.8). 입력 술어 rlk:in_sprint 는 키가 눌려 있는지라, 눌린 첫 틱(0 → 1)에만 닷지. 받침에 탄 채로도 읽힌다.
+# 숫자를 바로 앞에 누른 것은 버스트 스킬(Shift + 숫자)이다: 닷지하지 않는다(player/sk/in/pre 가 1 을 돌려준다)
 execute unless predicate rlk:in_sprint run scoreboard players set @s spkP 0
-execute if predicate rlk:in_sprint unless score @s spkP matches 1 run function rlk:player/def/key_dodge
+execute if predicate rlk:in_sprint unless score @s spkP matches 1 unless function rlk:player/sk/in/pre run function rlk:player/def/key_dodge
 # 재사용 대기가 끝나기 직전에 누른 닷지(선입력)
 execute if score @s dgBuf matches 1.. run function rlk:player/def/dodge_buf
 # 우클릭: 눈앞 입력 실드(atkBlock · atkStrike) · 몹 / 아바타 실드(rlk_mshield) · 챕터 보스의 타격 대역(rlk_mb_px)에 남은 우클릭을 지금 소비(combat/rclick_do → 무기면

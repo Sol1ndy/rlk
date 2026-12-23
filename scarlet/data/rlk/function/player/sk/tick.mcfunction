@@ -1,4 +1,4 @@
-# 베타 스킬의 시계 (@s = 플레이어; player/tick, char/motion/tick 바로 뒤, 매 틱)
+# 스킬의 시계 (@s = 플레이어; player/tick, char/motion/tick 바로 뒤, 매 틱)
 # 날아가는 검기: 스킬이 풀린 뒤에도 난다. 박자가 세계를 멈춘 틱에는 선다
 execute unless score #btHold cb matches 1 if entity @e[type=minecraft:marker,tag=rlk_sk_wv,limit=1] run function rlk:player/sk/wave/tick
 execute if score #gr sk matches 1.. run scoreboard players remove #gr sk 1
@@ -18,6 +18,10 @@ execute if score #id sk matches 3 if score #st sk matches 1 at @e[tag=rlk_body,l
 execute if score #id sk matches 3 if score #st sk matches 0 at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/s3/tick
 execute if score #id sk matches 4 if score #st sk matches 0 at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/s4/tick
 execute if score #id sk matches 4 if score #st sk matches 1 at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/s4/tick2
+execute if score #id sk matches 5 at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/b1/tick
+execute if score #id sk matches 6 at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/b2/tick
+execute if score #id sk matches 7 at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/b3/tick
+execute if score #id sk matches 8 at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/b4/tick
 # 전진은 작은 적의 앞에서 멈춘다(보스의 몸 앞에서는 player/step_body 가 멈춘다)
 execute if score @s stepT matches 1.. if score #spV sk matches 1.. at @e[tag=rlk_body,limit=1] rotated ~ 0 positioned ^ ^ ^0.9 if entity @e[tag=rlk_mob,tag=!rlk_mb_body,distance=..0.8,limit=1] run scoreboard players set @s stepT 0
 # 슈퍼아머

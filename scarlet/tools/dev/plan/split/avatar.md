@@ -121,7 +121,8 @@
 
 - 동작 · 궤적을 고치면 `node tools/build_player_rig.mjs --datapack . --resourcepack <RP 사본>`. 타격 틱 · 이음 틱을 바꾸면 `load.mcfunction` 의 두 줄도 같이 바꾼다(빌더가 알려 준다).
 - 베타 스킬 · 넉다운의 동작(번호 14 ~ 26)은 `lumine/skills_cut.mjs`(준비 자세 · 트리플렛 · 슬래시와 추가타) · `lumine/skills_kick.mjs`(실드 브레이커 · 쇼크 웨이브 · 넉다운)이고 약속은 [`skills.md`](skills.md) 4절이다.
-- 새 동작(버스트 스킬 등)은 동작을 더하고 `CLIPS` 에 한 줄(번호 27부터), 부르는 쪽에서 `char/motion/go/<이름>`. 움직이면서 하는 동작이면 `split: true`.
+- 버스트 스킬의 동작(번호 27 ~ 30)은 `lumine/skills_burst.mjs` 이고 약속은 [`skills.md`](skills.md) 10.3 이다. 몸이 보이지 않는 틱과 온몸의 붉은 물듦(`char/motion/tint/*`)도 거기서 정한다.
+- 새 동작은 동작을 더하고 `CLIPS` 에 한 줄(번호 31부터), 부르는 쪽에서 `char/motion/go/<이름>`. 움직이면서 하는 동작이면 `split: true`.
   허리가 크게 도는 동작은 달리는 다리를 그대로 쓰면 안 된다: `STEPS` 에 걸음을 더하고 `ATTACKS` 처럼 `m` · `a` 를 만든다(1.1).
 - 칼은 `tools/player_sword.mjs`(모양 · 색) 하나다. 손 · 등 · 컷신 배우 · 사망 장면이 같은 모델을 쓴다. 모델의 틀(손잡이 [8,8,8], 칼날 y 11 … 31.8)을 지키면 동작은 고칠 것이 없다.
 - 퍼펙트 패링 때 칼의 빛은 마법 부여 반짝임이다(`beat/wglow_on` 의 `enchantment_glint_override`, 텍스처는 `build_player_beat.mjs` 의 `glint()`). 아이템 디스플레이는 밝기를 끝까지 올려도

@@ -15,6 +15,9 @@ scoreboard objectives remove sk
 scoreboard objectives remove skL
 scoreboard objectives remove kdT
 data remove storage rlk:hud v
+data remove storage rlk:skill b2
+data remove storage rlk:skill p
+data remove storage rlk:skill q
 kill @e[tag=rlk_plkb]
 kill @e[tag=rlk_plkb_source]
 scoreboard objectives remove pkbT

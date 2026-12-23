@@ -3,6 +3,9 @@ scoreboard players operation #coef tmp = #na1 tmp
 execute if score @s atkStep matches 1 run scoreboard players operation #coef tmp = #na2 tmp
 execute if score @s atkStep matches 2 run scoreboard players operation #coef tmp = #na3 tmp
 execute if score @s atkStep matches 3 run scoreboard players operation #coef tmp = #na4 tmp
+# 오버 드라이브(버스트 스킬 3): 근접 공격력
+execute if score #od sk matches 1.. run scoreboard players operation #coef tmp *= #odD sk
+execute if score #od sk matches 1.. run scoreboard players operation #coef tmp /= #100 tmp
 scoreboard players set #basic tmp 1
 # 몹의 경직 · 밀림(보스는 없음): 4타는 더 세게
 scoreboard players operation #hitSt tmp = #stunBasic tmp

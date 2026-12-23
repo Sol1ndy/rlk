@@ -167,7 +167,7 @@ function backSpark(v,weapon){
  return[...points.map(point=>`particle ${GOLD} ${local(point)} 0.04 0.05 0.04 0 2`),`particle minecraft:end_rod ${local(points[3])} 0.06 0.25 0.06 0.01 2`];
 }
 // own output only: what an older build wrote and this one does not would stay in the pack
-for(const old of ['beat','death','ride','arc','c','clip','clips','combat','events','go','hurt','l','legs','lite','loco','sheath','turn'])fs.rmSync(path.join(dst,old),{recursive:true,force:true});
+for(const old of ['beat','death','ride','arc','c','clip','clips','combat','events','go','hurt','l','legs','lite','loco','sheath','tint','turn'])fs.rmSync(path.join(dst,old),{recursive:true,force:true});
 for(const old of fs.existsSync(dst)?fs.readdirSync(dst):[])if(old.endsWith('.mcfunction'))fs.rmSync(path.join(dst,old));
 weaponModels();
 // The camera (and the death room) seats the player on an invisible entity. Each time the client shows its action bar hint 'press … to

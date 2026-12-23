@@ -1,7 +1,9 @@
-# 베타 스킬의 입력 (@s = 플레이어, at @s; player/def/input 의 끝, 매 틱). 규칙: tools/dev/plan/split/skills.md 3절
-#   스킬은 「우클릭 + 숫자」를 함께 눌렀을 때만 나간다. 우클릭만으로는(누르고 있어도) 아무것도 나가지 않고, 추가타도 같은 조합을 한 번 더 눌러야 나간다(사용자 12-23)
+# 스킬의 입력 (@s = 플레이어, at @s; player/def/input 의 끝, 매 틱). 규칙: tools/dev/plan/split/skills.md 3절
+#   베타 스킬은 「우클릭 + 숫자」, 버스트 스킬은 「Shift + 숫자」를 함께 눌렀을 때만 나간다. 우클릭만으로는(누르고 있어도) 아무것도 나가지 않고, 추가타도 같은 조합을 한 번
+#   더 눌러야 나간다(사용자 12-23). 둘 다 누르고 있으면 나중에 누른 쪽이다
 #   #ix 고른 칸(단축 바 슬롯 번호) · #sig 이 틱의 우클릭 신호 · #rcG 우클릭을 누르고 있다고 보는 남은 틱(2 이상 = 누르고 있음) · #prs 이 틱에 우클릭을 새로 누름 ·
-#   #new 이 틱에 누른 숫자(1 ~ 4) · #q 이 틱의 명령(스킬 번호, 0 = 없음)
+#   #new 이 틱에 누른 숫자(1 ~ 4) · #q 이 틱의 베타 명령(스킬 번호, 0 = 없음) · #qb 이 틱의 버스트 명령 · #md 마지막에 누른 보조 키(1 우클릭, 2 Shift) ·
+#   #sT Shift(닷지 키)를 누른 뒤의 틱
 # 고른 칸. 패링 키를 누른 틱에는 손에 든 것이 왼손에 가 있어 오른손이 비어 있다: 앞의 값을 그대로 둔다
 scoreboard players operation #ixP sk = #ix sk
 execute if items entity @s weapon.mainhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/sk/in/slot
@@ -19,11 +21,22 @@ scoreboard players add #sgT sk 1
 scoreboard players set #sgN sk 0
 execute if score #sig sk matches 1 if score #sgT sk matches 7.. run scoreboard players set #sgN sk 1
 execute if score #sig sk matches 1 run scoreboard players set #sgT sk 0
+# Shift(닷지 키)를 누르고 있는 동안의 어긋난 신호(앞 신호에서 7틱 안)는 새로 누른 것이 아니라 누르고 있던 우클릭이다: 새로 눌렀으면 그 틱에 우클릭의 칸((나) 1번 · (가) 9번)으로
+# 옮겨 왔을 것이다
+execute if score #prs sk matches 1 if score #sgN sk matches 0 if predicate rlk:in_sprint if score #ix sk = #ixP sk unless score #lay sk matches -1..1 run scoreboard players set #prs sk 0
+execute if score #prs sk matches 1 if score #sgN sk matches 0 if predicate rlk:in_sprint if score #lay sk matches 2.. unless score #ix sk matches 1 run scoreboard players set #prs sk 0
+execute if score #prs sk matches 1 if score #sgN sk matches 0 if predicate rlk:in_sprint if score #lay sk matches ..-2 unless score #ix sk matches 9 run scoreboard players set #prs sk 0
 # 지난 틱: 숫자(#nT) · 우클릭(#pT)을 누른 뒤. 닷지 키를 누르고 있거나 방금 뗌(#shT 1 이상)
 scoreboard players add #nT sk 1
 scoreboard players add #pT sk 1
 execute if score #shT sk matches 1.. run scoreboard players remove #shT sk 1
+execute if score #sT sk matches ..98 run scoreboard players add #sT sk 1
+execute if predicate rlk:in_sprint unless score #shT sk matches 2 run function rlk:player/sk/in/shift
 execute if predicate rlk:in_sprint run scoreboard players set #shT sk 3
+execute if score #prs sk matches 1 run scoreboard players set #md sk 1
+# HUD 의 오른쪽 아래: 버스트 스킬의 판(player/hud/tick 이 읽는다)
+scoreboard players set #pnB sk 0
+execute if predicate rlk:in_sprint if score #md sk matches 2 run scoreboard players set #pnB sk 1
 # 쓸 수 없는 상태: 쓰러짐 · 연출 카메라
 execute if score @s dead matches 1 run return run function rlk:player/sk/in/off
 execute if score @s dthP matches 1.. run return run function rlk:player/sk/in/off
@@ -37,6 +50,13 @@ execute if score #ixP sk matches 1.. unless score #ix sk = #ixP sk run function 
 execute if score #ix sk = #ixP sk if score #sgN sk matches 1 if score #ix sk matches 2..9 if score #lay sk matches 2.. run function rlk:player/sk/in/num_b
 execute if score #ix sk = #ixP sk if score #sgN sk matches 1 if score #ix sk matches 1..4 if score #lay sk matches ..-2 run function rlk:player/sk/in/merged
 execute if score #prs sk matches 1 if score #ix sk matches 1 run scoreboard players set #c1 sk 1
+# Shift 를 누르고 있고 마지막에 누른 것이 Shift 면 이 숫자는 버스트 스킬이다. 막 뗀 뒤(두 틱)에 온 숫자도: in/rel
+scoreboard players set #qb sk 0
+execute if score #prs sk matches 1 run scoreboard players set #md sk 1
+execute if score #new sk matches 1.. if score #md sk matches 2 if score #shT sk matches 3 run scoreboard players operation #qb sk = #new sk
+execute if score #new sk matches 1.. if score #md sk matches 2 if score #shT sk matches 1..2 unless score #rcG sk matches 2.. run function rlk:player/sk/in/rel
+execute if score #qb sk matches 1.. run scoreboard players set #new sk 0
+execute if score #sT sk matches 4 if score #sS sk matches 0 run function rlk:player/sk/in/still
 execute if score #new sk matches 1.. run scoreboard players operation #nL sk = #new sk
 execute if score #new sk matches 1.. run scoreboard players set #nT sk 0
 execute if score #prs sk matches 1 run scoreboard players set #pT sk 0
@@ -54,6 +74,8 @@ scoreboard players set #slot sk 0
 execute if score #nT sk <= #inAf sk run scoreboard players operation #slot sk = #nL sk
 # 넉다운 중에는 받지 않는다
 execute if score #kd sk matches 1.. run return run function rlk:player/sk/in/off
+# 버스트 스킬의 명령
+execute if score #qb sk matches 1.. run function rlk:player/sk/in/ask_b
 # 스킬이 도는 중 · 추가타를 기다리는 중 · 그 밖
 execute if score #id sk matches 1.. run function rlk:player/sk/in/run
 execute if score #id sk matches 0 if score #gr sk matches 1.. if score #q sk matches 1.. run function rlk:player/sk/in/late
@@ -64,4 +86,5 @@ execute if score #prs sk matches 1 if score #q sk matches 0 if score #id sk matc
 execute if score #gr sk matches 1.. if score #fq sk matches 1 run function rlk:player/sk/in/chain
 execute if score #rdy sk matches 1.. run function rlk:player/sk/in/ready
 execute if score #rq sk matches 1..4 run function rlk:player/sk/in/try
+execute if score #rq sk matches 11..14 run function rlk:player/sk/in/try_b
 execute if score #rq sk matches 5 run function rlk:player/sk/in/stance

@@ -1,0 +1,13 @@
+# 오버 드라이브의 공격 속도 (@s = 플레이어; player/tick 의 끝, 평타가 도는 매 틱 = atkCD 가 1 이상이거나 막 0 이 된 틱, cboIdle 1 이하): #odA 에 #odS 씩 쌓아 100 이 되면 평타의 시계(간격 · 판정까지 남은 틱)와 클립, 칼빛이 한 틱 더 간다.
+# 셋이 함께 가므로 판정은 늘 칼이 닿는 자세의 틱에 들어간다. 히트 스톱으로 선 틱에는 쌓지 않는다
+execute if score #pmHold tmp matches 1 if score @s pmClip matches 1..4 run return 0
+scoreboard players operation #odA sk += #odS sk
+# 막 0 이 된 틱에는 더 줄일 것이 없다: 쌓인 것은 이어지는 타가 쓴다
+execute if score @s atkCD matches ..0 run return 0
+execute unless score #odA sk matches 100.. run return 0
+scoreboard players remove #odA sk 100
+execute if score @s atkCD matches 1.. run scoreboard players remove @s atkCD 1
+execute if score @s pmClip matches 1..4 run function rlk:char/motion/clip/tick
+execute if score @s pmArcT matches 1.. run function rlk:char/motion/arc/tick
+execute if score @s pmClip matches 1..4 run function rlk:char/motion/arc/cue
+execute if score @s atkHit matches 1.. run function rlk:combat/hit_tick

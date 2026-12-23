@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""베타 스킬의 이펙트와 소리: 글리프 카드(폰트 rlk:skfx)와 그것을 띄우는 함수들. 약속은 tools/dev/plan/split/skills.md 5절.
+"""베타 · 버스트 스킬의 이펙트와 소리: 글리프 카드(폰트 rlk:skfx)와 그것을 띄우는 함수들. 약속은 tools/dev/plan/split/skills.md 5절 · 10.4절.
+
+The burst skills' effects are in tools/skill_fx_red.py (1 to 3) and tools/skill_fx_white.py (4); this file has the beta skills' and everything common.
 
     python3 tools/build_skill_fx.py [--resourcepack <unpacked RP>]
 
@@ -35,10 +37,17 @@ import json
 import math
 import shutil
 import struct
+import sys
 import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / 'tools'))
+import skill_fx_red  # noqa: E402
+import skill_fx_white  # noqa: E402
+
+BURST = (skill_fx_red, skill_fx_white)
 DP_OUT = ROOT / 'data/rlk/function/player/sk/fx'
 FN = 'rlk:player/sk/fx'
 FONT = 'rlk:skfx'
@@ -68,6 +77,9 @@ GLYPHS = {
     'flare': (256, 64, 0.6), 'crack_0': (256, 64, 0.5), 'crack_1': (256, 64, 0.5),
     'glint_0': (64, 96, 0.6), 'glint_1': (64, 96, 0.6), 'dust': (256, 96, 1.2),
 }
+for _m in BURST:
+    assert not set(_m.GLYPHS) & set(GLYPHS), _m
+    GLYPHS.update(_m.GLYPHS)
 CP = {n: 0xEF00 + i for i, n in enumerate(GLYPHS)}
 SEED = {n: 100 + 7 * i for i, n in enumerate(GLYPHS)}
 
@@ -112,11 +124,10 @@ def png(arr):
 
 
 def write_rp(rp):
-    import sys
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, str(ROOT / 'tools'))
     import numpy as np
     import skill_fx_paint
+    for m in BURST:
+        skill_fx_paint.PAINT.update(m.painters(skill_fx_paint))
     tex = rp / 'assets/rlk/textures/font/skfx'
     if tex.exists():
         shutil.rmtree(tex)
@@ -684,6 +695,10 @@ def design():
        [floor(T(0, 'floor', 2), (0, G - 0.01, 0), 2.4, tint=ICE), floor(T(0, 'shock', 5), (0, G, 0), 0.8, grow=(1, 4, 0.6))],
        sounds=[snd('entity.breeze.jump', 0.4, 1.4), snd('entity.player.attack.sweep', 0.45, 1.5)])
 
+    # ---- 버스트 스킬
+    for m in BURST:
+        m.design(sys.modules[__name__])
+
 
 def ends():
     """what stays for a moment where a wave has struck: name of the function -> (what it is, cards). x = the second wave when it strikes
@@ -724,26 +739,34 @@ def body(cards):
 def write_dp():
     design()
     ENDS = ends()
-    used = {n for v in FX.values() for c in v[1] for _, f in c.tl if f for n in f.split()} | {look[3] for turn in AURA for look in turn}
+    used = {n for v in FX.values() for c in v[1] for _, f in c.tl if f for n in f.split()} | {look[3] for turn in AURA + skill_fx_red.AURA for look in turn}
     assert used == set(GLYPHS), f'glyphs that no effect shows: {sorted(set(GLYPHS) - used)}'
     files = {}
     for name, (notes, cards, parts, sounds, before, after) in FX.items():
         files[name] = [HEAD, f'# {notes}', *before, *body(cards), *parts, *sounds, *after]
     # the aura takes turns
-    files['sa'] += ['scoreboard players add #sa skF 1', f'execute unless score #sa skF matches 1..{len(AURA)} run scoreboard players set #sa skF 1']
-    for i, looks in enumerate(AURA, 1):
-        files['sa'].append(f'execute if score #sa skF matches {i} run function {FN}/g/sa_{i}')
-        files[f'g/sa_{i}'] = [HEAD, f'# 슈퍼아머의 기운 {i}: 몸 가장자리의 불티 둘, 두 틱 뒤에 다른 자리에서 둘.', *body(crackles(*looks))]
+    red = f'execute if score #id sk matches 5..7 run return run function {FN}/g/'
+    files['g/sa_r'] = [HEAD, '# 버스트 스킬 1 ~ 3 의 슈퍼아머 동안(붉은 쪽): fx/sa 가 부른다.']
+    for f, aura, r in (('sa', AURA, ''), ('g/sa_r', skill_fx_red.AURA, 'r')):
+        files[f] += [red + 'sa_r'] if f == 'sa' else []
+        files[f] += [f'scoreboard players add #sa{r} skF 1', f'execute unless score #sa{r} skF matches 1..{len(aura)} run scoreboard players set #sa{r} skF 1']
+        for i, looks in enumerate(aura, 1):
+            files[f].append(f'execute if score #sa{r} skF matches {i} run function {FN}/g/sa{r}_{i}')
+            files[f'g/sa{r}_{i}'] = [HEAD, f'# 슈퍼아머의 기운 {i}: 몸 가장자리의 불티 둘, 두 틱 뒤에 다른 자리에서 둘.', *body(crackles(*looks))]
+    for f in ('sa_on', 'sa_off'):
+        files[f'g/{f}_r'] = files.pop(f'{f}_r')
+        files[f][2:2] = [red + f'{f}_r']
     # a hit stands between the enemy and the player, not inside the enemy's body; its look goes by the skill
     files['g/hit'] = files['hit']
-    files['g/hit'][2:2] = [f'execute if score #id sk matches {i} run return run function {FN}/g/hit_{i}' for i in (2, 3)]
-    for i in (2, 3):
+    own = sorted(int(n[4:]) for n in FX if n.startswith('hit_'))                      # the skills whose hits have a look of their own
+    files['g/hit'][2:2] = [f'execute if score #id sk matches {i} run return run function {FN}/g/hit_{i}' for i in own]
+    for i in own:
         files[f'g/hit_{i}'] = files.pop(f'hit_{i}')
     files['hit'] = [HEAD, '# 스킬이 적에게 들어간 틱. @s = 적, at 적: 플레이어의 몸을 보는 쪽으로 0.6칸 나온 가슴 높이에 불꽃을 둔다(적의 몸 속에 묻히지 않게).',
                     f'execute if entity @e[tag=rlk_body,limit=1] facing entity @e[tag=rlk_body,limit=1] feet rotated ~ 0 positioned ^ ^1.2 ^0.6 run return run function {FN}/g/hit',
                     f'execute positioned ~ ~1.2 ~ run function {FN}/g/hit']
     # called once for every enemy: each gets its picture, but the same sound five times over would be five times as loud
-    for name, most, parts in (('hit', 2, ('g/hit', 'g/hit_2', 'g/hit_3')), ('cancel', 1, ('cancel',)), ('down', 1, ('down',))):
+    for name, most, parts in (('hit', 2, ('g/hit', *(f'g/hit_{i}' for i in own))), ('cancel', 1, ('cancel',)), ('down', 1, ('down',))):
         for f in parts:
             files[f] = [f'execute if score #{name} skF matches ..{most} run {ln}' if ln.startswith('playsound') else ln for ln in files[f]]
         files[name][2:2] = [f'# 한 틱에 여럿에게 부르면 그림은 저마다, 소리는 {most}번까지(#{name} skF = 이 틱에 부른 횟수, fx/tick 이 0 으로 되돌린다)',

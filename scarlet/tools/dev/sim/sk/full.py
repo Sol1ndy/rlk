@@ -15,6 +15,7 @@ class Full(H.H1Sim):
             if j and ((t[j] in ('if', 'unless') and t[j + 1] in ('items', 'predicate', 'loaded')) or (t[j] == 'on' and t[j + 1] in ('attacker', 'target', 'origin', 'vehicle', 'passengers'))):
                 return self.execute(t[:j] + ['run', 'execute'] + t[j:], ctx)
         if t[0] in ('if', 'unless') and t[1] == 'predicate' and t[2].split(':')[1] in KEY: ok, n = KEY[t[2].split(':')[1]] in self.keys, 3
+        elif t[0] in ('if', 'unless') and t[1:3] == ['predicate', 'rlk:on_ground']: ok, n = bool(ctx.ex and ctx.ex.data.get('ground', True)), 3
         elif t[0] in ('if', 'unless') and t[1:3] == ['items', 'entity']:
             es = self.select(t[3], ctx) if t[3] != '@s' else [ctx.ex]; p = PZ.parse_pred(t[5])
             ok, n = any(PZ.pred_ok(e.data.get('inv', {}).get(k), p) for e in es if e for k in PZ.slot_names(t[4])), 6
@@ -30,6 +31,8 @@ class Full(H.H1Sim):
                 e = (self.select(t[1], ctx) or [None])[0]; v = self.select(t[3], ctx) if t[2] == 'mount' else [None]
                 if e is None or not v: return 0
                 e.data['veh'] = v[0]; return 1
+            if t[:3] == ['data', 'modify', 'storage'] and t[6:8] == ['from', 'entity'] and t[9:] == ['Pos']:          # an entity's place, read into a storage
+                e = (self.select(t[8], ctx) if t[8] != '@s' else [ctx.ex])[0]; self.path_set(self.storage.setdefault(t[3], {}), t[4], [float(v) for v in e.pos]); return 1
             if t[0] in ('item', 'clear', 'give'): return {'item': self.c_item, 'clear': self.c_clear, 'give': self.c_give}[t[0]](t, ctx)
             return super().cmd(t, ctx)
         except Return: raise

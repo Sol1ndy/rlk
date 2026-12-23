@@ -39,11 +39,15 @@ function rlk:char/tick
 function rlk:player/hud/tick
 
 # 아바타 리그: 이동 · 행동이 정해진 뒤에 이번 틱의 자세를
+execute if score #id sk matches 6 run function rlk:player/sk/b2/air
 function rlk:char/motion/tick
-# 베타 스킬 · 넉다운의 시계(클립의 틱과 같이 간다)
+# 스킬 · 넉다운의 시계(클립의 틱과 같이 간다)
 function rlk:player/sk/tick
+execute if score #od sk matches 1.. run function rlk:player/sk/od/tick
 execute if score #kd sk matches 1.. run function rlk:player/kd/tick
 # 평타의 판정: 칼이 앞에 닿는 자세를 쓴 바로 그 틱(combat/request 가 적은 atkHit)
 execute if score @s atkHit matches 1.. run function rlk:combat/hit_tick
+# 오버 드라이브: 평타의 시계가 100틱에 35틱 더 간다
+execute if score #od sk matches 1.. if score @s cboIdle matches ..1 run function rlk:player/sk/od/extra
 # 이 틱의 이동(닷지 · 전진)은 끝났다: 이 뒤에 시작하는 평타(선입력)는 첫 걸음을 스스로 뗀다(combat/step_in; rlk:tick 이 틱 끝에 지운다)
 scoreboard players set #ptk tmp 1

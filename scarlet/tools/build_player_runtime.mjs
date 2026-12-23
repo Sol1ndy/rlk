@@ -52,7 +52,10 @@ export const CLIPS = [
   {id: 19, name: 'sk3', out: 27, weapon: 'draw', blend: 2}, {id: 20, name: 'sk3c', out: 54, weapon: 'draw', blend: 1},
   {id: 21, name: 'sk4', out: 24, weapon: 'draw', blend: 2}, {id: 22, name: 'sk4b', out: 18, weapon: 'draw', blend: 2},
   {id: 23, name: 'kd_fall', out: 999, weapon: 'draw', blend: 1, hold: true}, {id: 24, name: 'kd_lie', out: 999, weapon: 'draw', blend: 1, loop: true},
-  {id: 25, name: 'kd_up', out: 34, weapon: 'draw', blend: 1}, {id: 26, name: 'kd_kip', out: 13, weapon: 'draw', blend: 1}];
+  {id: 25, name: 'kd_up', out: 34, weapon: 'draw', blend: 1}, {id: 26, name: 'kd_kip', out: 13, weapon: 'draw', blend: 1},
+  // the burst skills: skills.md §10.3
+  {id: 27, name: 'bu1', out: 36, weapon: 'draw', blend: 2}, {id: 28, name: 'bu2', out: 48, weapon: 'draw', blend: 2},
+  {id: 29, name: 'bu3', out: 21, weapon: 'draw', blend: 1}, {id: 30, name: 'bu4', out: 84, weapon: 'draw', blend: 2}];
 export const ATTACKS = ['physical_1', 'physical_2', 'physical_3', 'physical_4'];
 // the crescent card of the trails: a resource-pack model already in 12-13c (one quad, both faces: a half ring of radius .5 b at scale 1
 // round the model's centre, its apex to the model's -Z, its bright end to -X); drawn at full brightness
@@ -188,7 +191,7 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
 
   // ================================================== life of the rig ==================================================
   const OBJ = ['pmMoveLock', 'pmVisible', 'pmClip', 'pmTick', 'pmLen', 'pmOut', 'pmLayer', 'pmShown', 'pmBlend', 'pmBlL', 'pmHs', 'pmWant', 'pmLoc', 'pmRunT', 'pmRunC', 'pmIdle', 'pmAirT', 'pmAirN',
-    'pmStall', 'pmLegY', 'pmDir', 'pmPX', 'pmPZ', 'pmYV', 'pmYaw', 'pmYawT', 'pmYawS', 'pmYOk', 'pmTurn', 'pmTurnT', 'pmLean', 'pmSheath', 'pmWAt', 'pmShT', 'pmHurtT', 'pmArcK', 'pmArcT'];
+    'pmStall', 'pmLegY', 'pmDir', 'pmPX', 'pmPZ', 'pmYV', 'pmYaw', 'pmYawT', 'pmYawS', 'pmYOk', 'pmTurn', 'pmTurnT', 'pmLean', 'pmSheath', 'pmWAt', 'pmShT', 'pmHurtT', 'pmRed', 'pmArcK', 'pmArcT'];
   // objectives and storage of the packs before 12-22d (the clip runtime of rig characters, the stand-in rig of the mannequin characters)
   const OLD = ['pmActive', 'pmAtkPending', 'pmAtkStep', 'pmAtkKind', 'pmStrike', 'pmSecond', 'pmThird', 'pmChain', 'pmLockUntil', 'pmChar', 'pmSpeed', 'pmAcc', 'pmStep', 'pmRigChar', 'pmLocMode', 'pmWantMode',
     'pmLocT', 'pmLocAcc', 'pmLocSpeed', 'pmPosValid', 'pmWeapon', 'pmWantW', 'pmLocS', 'pmShFx', 'pmWModel', 'plActive', 'plTick', 'plClip', 'plLen', 'dmKind', 'dmChar'];
@@ -202,7 +205,7 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     ...[...OBJ, 'pbGlow', 'pbTint', 'dmOn', 'dmT'].map(o => `scoreboard objectives remove ${o}`)].join('\n'));
   fn('stop', [gen, '# The rig goes and its state is that of a new avatar (the sword on the back). char/motion/tick builds it again while the player lives.',
     `function ${M}/release`, `${ONE} pmVisible 0`, `${ONE} pmShown -1`, `${ONE} pmLoc -1`, `${ONE} pmWant 0`, `${ONE} pmBlend 0`, `${ONE} pmBlL 0`, `${ONE} pmRunT 0`, `${ONE} pmRunC 0`,
-    `${ONE} pmStall 0`, `${ONE} pmAirN 0`, `${ONE} pmAirT 0`, `${ONE} pmLegY 0`, `${ONE} pmDir 0`, `${ONE} pmSheath 1`, `${ONE} pmWAt -1`, `${ONE} pmShT 0`, `${ONE} pmHurtT 0`, `${ONE} pmArcT 0`, `function ${M}/turn/off`,
+    `${ONE} pmStall 0`, `${ONE} pmAirN 0`, `${ONE} pmAirT 0`, `${ONE} pmLegY 0`, `${ONE} pmDir 0`, `${ONE} pmSheath 1`, `${ONE} pmWAt -1`, `${ONE} pmShT 0`, `${ONE} pmHurtT 0`, `${ONE} pmRed 0`, `${ONE} pmArcT 0`, `function ${M}/turn/off`,
     '# the glow of a perfect parry / dodge went with the displays (player/def/beat/end reaches online players only)', `${ONE} pbTint 0`, `${ONE} pbGlow 0`,
     `kill ${RIG}`, `kill ${uid('arc')}`].join('\n'));
   fn('cleanup', [gen, '# Any lifecycle change (another character, the view torn down, a death without the death scene): the rig goes if it stands.',
@@ -212,7 +215,7 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     `kill ${RIG}`, '# (the stand-in rig of a pack before 12-22d, saved with the world: it would ride the new avatar)', 'kill @e[tag=rlk_pl]', 'kill @e[tag=rlk_pl_basis]',
     '# a new player: the sword is on the back from the start', `execute unless score @s pmSheath matches 0.. run ${ONE} pmSheath 1`,
     `execute at ${AV} run function ${M}/spawn_at`,
-    `${ONE} pmVisible 1`, `${ONE} pmShown -1`, `${ONE} pmLoc -1`, `${ONE} pmWAt -1`, `${ONE} pmLegY 0`, `${ONE} pmDir 0`, `${ONE} pmHurtT 0`, `function ${M}/turn/off`, `function ${M}/ride/on`].join('\n'));
+    `${ONE} pmVisible 1`, `${ONE} pmShown -1`, `${ONE} pmLoc -1`, `${ONE} pmWAt -1`, `${ONE} pmLegY 0`, `${ONE} pmDir 0`, `${ONE} pmHurtT 0`, `${ONE} pmRed 0`, `function ${M}/turn/off`, `function ${M}/ride/on`].join('\n'));
   fn('spawn_at', [gen, ...parts.map((n, i) => `summon minecraft:item_display ~ ~${RIDE_Y} ~ {UUID:${uid.ints(n)},Tags:["rlk_view","rlk_pet","rlk_pm","${RIDER}","${LEGS.includes(n) ? 'rlk_pm_lo' : 'rlk_pm_up'}","rlk_pm_${n}"],` +
     `NoGravity:1b,Invulnerable:1b,billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:1.5f,width:0f,height:0f,shadow_radius:0f,transformation:${nbt(rest[n])},` +
     `item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:player_motion/${n === W ? 'weapons/sword' : 'lumine/' + n}"}}}`)].join('\n'));
@@ -494,7 +497,11 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
   // (a write that is not a pose carries a changed shadow_strength: without a changed render property the client would replay the last interpolation)
   fn('hurt/on', [gen, `${ONE} pmHurtT 4`, flash(16734296, .98)].join('\n'));
   fn('hurt/tick', [gen, 'scoreboard players remove @s pmHurtT 1', 'execute if score @s pmHurtT matches 1.. run return 0',
-    '# (a perfect dodge\'s glow has the colour now: char/motion/beat/tint_off gives it back)', 'execute if score @s pbTint matches 1 run return 0', flash(16777215, 1)].join('\n'));
+    '# (a perfect dodge\'s glow has the colour now: char/motion/beat/tint_off gives it back)', 'execute if score @s pbTint matches 1 run return 0', `function ${M}/tint/show`].join('\n'));
+  // ---- the red of the burst skills (player/sk/b1 .. b3): pmRed 2 = the whole body red, 1 = half, 0 = none. A hit's flash and a beat's glow have the colour first ----
+  for (const [n, k] of [['red', 2], ['half', 1], ['off', 0]])
+    fn(`tint/${n}`, [gen, ...(k ? [] : ['execute unless score @s pmRed matches 1.. run return 0']), `${ONE} pmRed ${k}`, 'execute if score @s pmHurtT matches 1.. run return 0', 'execute if score @s pbTint matches 1 run return 0', `function ${M}/tint/show`].join('\n'));
+  fn('tint/show', [gen, '# the colour of pmRed on every part of the body', `execute if score @s pmRed matches 2 run return run ${flash(16738922, .97)}`, `execute if score @s pmRed matches 1 run return run ${flash(16757683, .96)}`, flash(16777215, 1)].join('\n'));
 
   // ================================================== the sword on the back ==================================================
   fn('sheath/tick', [gen, `# ${DRAWN / 20} s after the last action the sword goes to the back: the put-away motion when standing, at once when moving. Not while an enemy is within ${NEAR} b.`,

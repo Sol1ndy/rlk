@@ -3,6 +3,7 @@ scoreboard players set #id sk 0
 scoreboard players set #st sk 0
 scoreboard players set #t sk 0
 scoreboard players set #sa sk 0
+scoreboard players set #inv sk 0
 scoreboard players set #gr sk 0
 scoreboard players set #n0 sk 0
 scoreboard players set #fq sk 0

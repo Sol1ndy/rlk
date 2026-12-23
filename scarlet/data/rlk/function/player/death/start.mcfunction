@@ -15,6 +15,8 @@ data remove storage rlk:death ret
 scoreboard players set #dmLie tmp 0
 execute if score #kd sk matches 2 run scoreboard players set #dmLie tmp 1
 function rlk:player/dodge/cut
+# 오버 드라이브도 끝난다
+function rlk:player/sk/od/clear
 # 몸: 맞지도 밀리지도 않게. F5 = 아바타(무적 + 가로 자리 고정 player/death/pin), 개발자 모드 = 플레이어 자신(이동 · 점프 · 밀림 잠금)
 execute as @e[tag=rlk_av,limit=1] run data merge entity @s {Invulnerable:1b}
 execute if entity @e[tag=rlk_av,limit=1] run function rlk:view/stop_h

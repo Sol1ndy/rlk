@@ -4,6 +4,7 @@
 #     (나) 우클릭 = 「단축 바 슬롯 1」, 숫자 1 = 「단축 바 슬롯 9」 · 왼쪽 Shift = 「단축 바 슬롯 2」, 숫자 2 = 「단축 바 슬롯 8」
 #   서버는 키 설정을 읽지 못하므로 어느 쪽인지 눌린 모양으로 셈한다: #lay -3 ~ 5, -2 이하 = (가), 2 이상 = (나), 그 사이 = 모름
 execute store result score #gtm sk run time query gametime
+execute if score #sT sk matches ..4 run scoreboard players set #sS sk 1
 scoreboard players set #lcN sk 0
 execute if score @s lcSeen = #gtm sk run scoreboard players set #lcN sk 1
 # 1번 칸으로: 우클릭을 새로 누른 틱이면 (나)의 우클릭, 신호가 없고 두 틱 안에 오지도 않으면(#d1; in/learn_d) 숫자 1 이라 (나)가 아니다
@@ -28,11 +29,13 @@ execute if score #ix sk matches 8..9 if score #sig sk matches 0 if score #lcN sk
 execute if score #lay sk matches 6.. run scoreboard players set #lay sk 5
 execute if score #lay sk matches ..-4 run scoreboard players set #lay sk -3
 
+# Shift 를 누르고 있고 우클릭은 그 뒤에 누르지 않았다: 버스트 스킬의 숫자
+execute if score #md sk matches 2 if score #shT sk matches 1.. if score #prs sk matches 0 run return run function rlk:player/sk/in/num_s
 execute if score #lay sk matches 2.. run return run function rlk:player/sk/in/num_b
 # (가): 우클릭이 9번 칸으로 옮겼다. 앞 신호 바로 뒤여도 새로 누른 것이다
 execute if score #ix sk matches 9 if score #sig sk matches 1 run return run scoreboard players set #prs sk 1
 # 새로 누른 우클릭과 한 틱에 1번 칸으로 온 것: (가)인 것이 분명했으면 우클릭과 숫자 1 이 한 서버 틱에 겹쳐 온 것, 아니면 (나)의 우클릭일 수 있어 숫자로 보지 않는다
 execute if score #ix sk matches 1 if score #prs sk matches 1 unless score #lay sk matches ..-1 run return 0
 # 아직 모르는데 닷지 키와 함께 2번 칸으로 온 것: (나)의 닷지 키일 수 있어 숫자로 보지 않는다
-execute if score #ix sk matches 2 if score #shT sk matches 1.. if score #lay sk matches -1.. run return 0
+execute if score #ix sk matches 2 if score #shT sk matches 1.. if score #lay sk matches -1.. unless score #layS sk matches ..-1 run return 0
 execute if score #ix sk matches 1..4 run scoreboard players operation #new sk = #ix sk

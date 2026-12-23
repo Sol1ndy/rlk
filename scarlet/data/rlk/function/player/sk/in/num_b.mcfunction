@@ -4,6 +4,6 @@ execute if score #ix sk matches 1 if score #sig sk matches 1 run return run scor
 execute if score #ix sk matches 1 run return 0
 execute if score #ix sk matches 9 run return run scoreboard players set #new sk 1
 execute if score #ix sk matches 8 run return run scoreboard players set #new sk 2
-# 2번 칸은 닷지 키가 옮긴 것. 닷지 키를 칸에 지정하지 않았으면 숫자 2 그대로다
-execute if score #ix sk matches 2 if score #shT sk matches 1.. run return 0
+# 2번 칸은 닷지 키가 옮긴 것. 닷지 키를 칸에 지정하지 않았으면(#layS -1 이하) 숫자 2 그대로다
+execute if score #ix sk matches 2 if score #shT sk matches 1.. unless score #layS sk matches ..-1 run return 0
 execute if score #ix sk matches 2..4 run scoreboard players operation #new sk = #ix sk

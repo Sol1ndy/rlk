@@ -74,6 +74,7 @@ scoreboard objectives remove pmSheath
 scoreboard objectives remove pmWAt
 scoreboard objectives remove pmShT
 scoreboard objectives remove pmHurtT
+scoreboard objectives remove pmRed
 scoreboard objectives remove pmArcK
 scoreboard objectives remove pmArcT
 scoreboard objectives remove pbGlow
