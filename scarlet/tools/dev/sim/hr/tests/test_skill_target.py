@@ -62,6 +62,7 @@ def fresh(ph=1, seed=6, kit=False, lock=True, dist=3.0):
     assert H.fight_sc(s)
     if kit:
         H.kit_on(s)
+        s.call('rlk:view/talk/load', H.bctx(s))              # 대사(게임에서는 rlk:load 가 부른다)
     if ph == 2:
         H.test_id(s, 33)
     H.hold(s)                                                # 그 사이에 패턴이 시작되지 않게
