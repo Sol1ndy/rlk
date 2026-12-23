@@ -268,7 +268,7 @@ check(api.K.ovl('black', 0, 10, 3).split()[1] == f'{NSF}hud/ovl', 'names: api.K.
 for name in api.KIT_SOUNDS:
     check((FX / f'snd/{name}.mcfunction').exists(), f'names: snd/{name}')
     check(api.K.snd(name) == f'function {NSF}snd/{name}', f'names: api.K.snd {name}')
-# HR rebuild (hr_design §5.1): the 11-06 kit (50 presets, 104 sounds, six overlays) + the H-lane names the kit declares
+# HR rebuild (hr_design §5.1): the 11-06 kit (49 presets without the dungeon rift's tear, 104 sounds, six overlays) + the H-lane names the kit declares
 HR_SOUNDS = ('parry_cue', 'flash_blue', 'ult_cut1', 'ult_cut2', 'sky_pillar', 'kcut_go')   # (kcut_go: lane H1's build 2, counted once its api declares it)
 HR_PRESETS = [k for k in getattr(api, 'KIT_PRESETS_HR', {}) if k in api.KIT_PRESETS]
 N_SOUNDS = 104 + sum(k in api.KIT_SOUNDS for k in HR_SOUNDS)
@@ -278,8 +278,8 @@ for name in api.KIT_FIXED:
     check(api.K.fixed(name) == f'function {NSF}{name}', f'names: api.K.fixed {name}')
 check(set(MAN['presets']) == set(api.KIT_PRESETS) and set(MAN['props']) == set(api.KIT_PROPS)
       and set(MAN['sounds']) == set(api.KIT_SOUNDS) and set(MAN['hud']) == set(api.KIT_HUD), 'names: manifest lists')
-check(len(api.KIT_PRESETS) == 50 + len(HR_PRESETS) and len(api.KIT_PROPS) == 5 and len(api.KIT_HUD) == 5,
-      f'names: {50 + len(HR_PRESETS)} presets, 5 props, 5 hud')
+check(len(api.KIT_PRESETS) == 49 + len(HR_PRESETS) and len(api.KIT_PROPS) == 5 and len(api.KIT_HUD) == 5,
+      f'names: {49 + len(HR_PRESETS)} presets, 5 props, 5 hud')
 for name in api.KIT_PRESETS:
     check((FX / f'test/{name}.mcfunction').exists(), f'names: demo test/{name}')
 for name in api.KIT_PROPS:
