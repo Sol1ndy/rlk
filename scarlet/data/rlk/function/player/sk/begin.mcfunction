@@ -5,6 +5,7 @@ scoreboard players set @s atkHit 0
 scoreboard players set @s atkBuf 0
 scoreboard players set @s atkCD 0
 scoreboard players set @s dgBuf 0
+scoreboard players set #jBuf view 0
 scoreboard players set @s parAt -1000000
 # 닷지의 퍼펙트 창도 닫는다: 열어 두면 닷지 바로 뒤에 쓴 스킬의 첫 틱들에 온 공격이 퍼펙트 닷지가 되어 스킬을 쓰는 몸이 뒤로 물러난다
 scoreboard players set @s dgAt -1000000

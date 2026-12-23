@@ -203,6 +203,18 @@ if 'burst' in PARTS:
         for _ in range(3): run(60, shift('1', [(2, 5)])); run(10, lambda k: dict(slot=5))
         sk('#bu', 32); o = run(24, shift('1', [(4, 8)], [(2, n)])); r.append([x[1] for x in burst(o)])
     ck('after three dodges the whole setting is known: the number before the Shift is that burst skill', r == [[n] for n in ALL], r)
+    bad = {}
+    for n in ALL:          # nothing is known of the keys (a new world): the number a little before the Shift
+        for g in (1, 2, 3):
+            if (n, g) == (2, 1): continue          # slot 8 in the tick of the Shift may be the Shift of the other setting
+            go('1', lay=0, layS=0); o = run(24, shift('1', [(6 + g, 6)], [(6, n)])); b = burst(o)
+            if [x[1] for x in b] != [n] or sk('#bu') != 32 - COST[n] or LG() != ([] if g > 1 else ['dash_go']) or n < 3 and sk('#lay') < 2: bad[n, g] = (b, sk('#bu'), LG(), sk('#lay'))
+    ck('nothing known of the keys: the number, then the Shift: that burst skill at the first try', not bad, bad)
+    bad = {}
+    for g in (1, 2, 3):          # ... and the right button of the other setting (slot 9, its signal in the same tick or one later) before the Shift is no number
+        for late in (0, 1):
+            if g > late: go('9', lay=0, layS=0); o = run(30, lambda k: dict(rc=k == 6 + late, slot=8 if k == 6 else 7 if k == 7 + g else None, keys='p' if 6 + g <= k < 12 + g else '')); bad.update({(g, late): (starts(o), LG())} if starts(o) or LG() != ['dash_go'] or sk('#bu') != 32 else {})
+    ck('... the right button of slot 9, then the Shift: a dodge', not bad, bad)
     s.look = (); R_ = random.Random(8); bad = []; n_ = 0
     for w in ('9', '1'):
         for _ in range(60):

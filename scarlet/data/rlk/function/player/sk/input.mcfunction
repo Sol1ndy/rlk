@@ -35,9 +35,12 @@ execute if predicate rlk:in_sprint unless score #shT sk matches 2 run function r
 execute if predicate rlk:in_sprint run scoreboard players set #shT sk 3
 execute if score #prs sk matches 1 run scoreboard players set #md sk 1
 # HUD 의 오른쪽 아래: 버스트 스킬의 판(player/hud/tick 이 읽는다)
+execute if predicate rlk:in_sprint if score #md sk matches 1 if score #rcG sk matches ..1 if score #pT sk > #inAf sk run scoreboard players set #md sk 2
 scoreboard players set #pnB sk 0
 execute if predicate rlk:in_sprint if score #md sk matches 2 run scoreboard players set #pnB sk 1
 # 쓸 수 없는 상태: 쓰러짐 · 연출 카메라
+execute if score #sC sk matches 1.. run scoreboard players remove #sC sk 1
+execute if entity @s[tag=rlk_mb_camh] run scoreboard players set #sC sk 10
 execute if score @s dead matches 1 run return run function rlk:player/sk/in/off
 execute if score @s dthP matches 1.. run return run function rlk:player/sk/in/off
 execute if entity @s[tag=rlk_mb_camh] run return run function rlk:player/sk/in/off
@@ -56,7 +59,7 @@ execute if score #prs sk matches 1 run scoreboard players set #md sk 1
 execute if score #new sk matches 1.. if score #md sk matches 2 if score #shT sk matches 3 run scoreboard players operation #qb sk = #new sk
 execute if score #new sk matches 1.. if score #md sk matches 2 if score #shT sk matches 1..2 unless score #rcG sk matches 2.. run function rlk:player/sk/in/rel
 execute if score #qb sk matches 1.. run scoreboard players set #new sk 0
-execute if score #sT sk matches 4 if score #sS sk matches 0 run function rlk:player/sk/in/still
+execute if score #sT sk matches 4 if score #sS sk matches 0 unless score #sC sk matches 1.. run function rlk:player/sk/in/still
 execute if score #new sk matches 1.. run scoreboard players operation #nL sk = #new sk
 execute if score #new sk matches 1.. run scoreboard players set #nT sk 0
 execute if score #prs sk matches 1 run scoreboard players set #pT sk 0

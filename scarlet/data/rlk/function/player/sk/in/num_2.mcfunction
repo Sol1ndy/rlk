@@ -8,5 +8,5 @@ execute if score #layS sk matches 3.. run return 0
 execute if score #sT sk matches ..1 run return run function rlk:player/sk/in/learn_s
 # 두 틱째에 온 것은 안 한 줄 알 때만 숫자다
 execute if score #sT sk matches 2 if score #layS sk matches 0.. run return run function rlk:player/sk/in/learn_s
-execute if score #layS sk matches 2.. run return 0
+execute if score #layS sk matches 1.. run return 0
 scoreboard players set #new sk 2
