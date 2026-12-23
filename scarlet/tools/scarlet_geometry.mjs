@@ -341,8 +341,9 @@ export const CUP = {r: .074, h: .072, centre: .036, hand: .10};
 export const BOTTLE = {h: .299, neck: .30};                       // 12-22g: neck .27 -> .30, the fist's end no longer covers the rim she drinks from
 function cup() {
   const e = lathe('y', [0, 0, 0], [{a: [0, .06], r: .0675, tex: 'porcelain'}], {vFrom: .06, vTo: 0, n: 8});
-  e.push(disc('y', [0, 0, 0], .002, .065, '-', 'porcelain'));
-  e.push(disc('y', [0, 0, 0], .05, .064, '+', 'cup_in'));
+  // (12-23: the foot, the inside and the step under the rim follow the eight facets; a square disc showed its corners outside the round wall)
+  e.push(...annulus('y', [0, 0, 0], .002, 0, .0675, '-', 'porcelain', {n: 8, stagger: .0005}), ...annulus('y', [0, 0, 0], .05, 0, .0675, '+', 'cup_in', {n: 8, stagger: .0005}),
+    ...annulus('y', [0, 0, 0], .06, .0675, .074, '-', 'porcelain', {n: 8, stagger: .0005}));
   e.push(...lathe('y', [0, 0, 0], [{a: [.06, .072], r: .074, tex: 'cup_rim'}], {vFrom: .072, vTo: .06, n: 8}));
   return e;
 }
@@ -351,7 +352,11 @@ function bottle() {
   const e = [];
   for (let i = 0; i < prof.length - 1; i++) e.push(...lathe('y', [0, 0, 0], [{a: [prof[i][0], prof[i + 1][0]], r: (prof[i][1] + prof[i + 1][1]) / 2, tex: 'bottle'}],
     {vFrom: .299, vTo: 0, n: 8}));
-  e.push(disc('y', [0, 0, 0], .002, .051, '-', 'porcelain'), disc('y', [0, 0, 0], .299, .029, '+', 'porcelain'));
+  // (12-23: every step between two rings is closed: the ground showed through the slits when the pour is seen from the front)
+  const rs = prof.slice(1).map(([, r], i) => (prof[i][1] + r) / 2);
+  for (let i = 0; i < rs.length - 1; i++) e.push(...annulus('y', [0, 0, 0], prof[i + 1][0], Math.min(rs[i], rs[i + 1]), Math.max(rs[i], rs[i + 1]), rs[i] < rs[i + 1] ? '-' : '+', 'porcelain',
+    {n: 8, stagger: .0005}));
+  e.push(...annulus('y', [0, 0, 0], .002, 0, rs[0], '-', 'porcelain', {n: 8, stagger: .0005}), ...annulus('y', [0, 0, 0], .2985, 0, rs[5], '+', 'porcelain', {n: 8, stagger: .0005}));
   return e;
 }
 

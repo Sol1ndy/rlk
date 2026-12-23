@@ -400,8 +400,9 @@ const INTRO_END0 = {...LANDED, pos: [0, -.4, 0], tor: [-24, 6, 0], head: [-20, -
   k.k(238, {tor: [-3.4, 0, .6], head: [-7.4, 0, 0]}).k(258, {tor: [-6, 0, 0], head: [-6, 0, 0]}).k(272, {head: [-2, 4, 0], tor: [-5, 2, 0]}, 'io').k(300, {head: [-6, 0, 0], tor: [-6, 0, 0]}, 'io').k(318, {plL: [.5, .84, .04], plwL: 0});
   // I6: the bottle (on the rock at her left): reach 320-326, lift 334-353, pour 360-388, lowered 388-409
   // (12-22g: the hand is at the bottle's neck from 323 on; it used to jump there in the one tick of the grab)
-  k.k(325, {aL: [24, 34, .8], plwL: 1, tor: [-11, -14, -6], head: [-12, -16, 0]}, 'io')
-    .k(326, {hL: 'grip', bottle: 'hand'}).k(334, {})
+  // (12-23: the bottle in the hand stands upright like the one on the rock at the grab and at the set-down, botT -24: it tipped 13 degrees in one tick)
+  k.k(325, {aL: [24, 34, .8], plwL: 1, tor: [-11, -14, -6], head: [-12, -16, 0], botT: -24}, 'io')
+    .k(326, {hL: 'grip', bottle: 'hand'}).k(334, {botT: -24})
     .k(341, {plwL: .5, aL: [60, -20, .7], tor: [-9, -14, -3], head: [-13, -10, 0], botT: -8, aR: [78, -26, .68]}, 'i')
     .k(345, {plwL: .15, aL: [66, -34, .78], tor: [-8, -16, -1], head: [-14, -6, 0], botT: -14, aR: [70, -63, .74]}, 'l')
     .k(348, {plwL: .04, aL: [69, -40, .82], tor: [-8, -16, 0], head: [-14, -5, 0], botT: -17, aR: [58, -66, .8]}, 'l')
@@ -413,8 +414,8 @@ const INTRO_END0 = {...LANDED, pos: [0, -.4, 0], tor: [-24, 6, 0], head: [-20, -
     .k(403, {botT: -6, botW: .02, aL: [58, -15, .66], tor: [-8, -7, 0], pL: [.53, -.34, .72], aR: [80, -20, .66], pR: [.55, -.35, .75], head: [-11, -6, 0]}, 'l')
     .k(409, {botW: 0, aL: [56, -10, .62], tor: [-8, -4, 0], pL: [.55, -.35, .75], aR: [70, 12, .55], head: [-10, -6, 0]}, 'o');
   // I7: the bottle set down 414-424; the cup turned in her right hand 430-456
-  k.k(414, {}).k(423, {plwL: 1, plL: [.5, .84, .04], tor: [-11, -14, -6], head: [-12, -16, 0]}, 'i')
-    .k(424, {bottle: 'none', hL: 'open', botT: 0}).k(430, {plwL: 0, aL: [35, 8, .62], tor: [-6, 0, 0], head: [-10, 8, 0]}, 'io')
+  k.k(414, {}).k(423, {plwL: 1, plL: [.5, .84, .04], tor: [-11, -14, -6], head: [-12, -16, 0], botT: -24}, 'i')
+    .k(424, {bottle: 'none', hL: 'open', botT: -24}).k(430, {plwL: 0, aL: [35, 8, .62], tor: [-6, 0, 0], head: [-10, 8, 0], botT: 0}, 'io')
     .k(438, {cupT: 14, aR: [74, 8, .55]}).k(446, {cupT: -10, aR: [72, 16, .55]}).k(456, {cupT: 0, aR: [70, 12, .55], head: [-6, 0, 0]});
   // I8: the cup raised to the moon 470-500, held (12-22g: the arm out toward the moon, elevation 122, was 150: the cup stood beside her nose)
   k.k(470, {}).k(500, {aR: [122, 10, .98], head: [22, 0, 0], tor: [3, 4, 0], cupT: 8}, 'io').k(518, {head: [24, -2, 0], tor: [4, 4, 1]}).k(536, {aR: [122, 10, .98], head: [24, -2, 0], tor: [3, 4, 0]});
@@ -906,9 +907,10 @@ const ka4Lock = t => xLock('ending', t, 'KA4', KA_G[t], [0, -.1, .05], {tor: [0,
     .k(18, {pos: [0, -.3, 0], tor: [-18, 4, 0], head: [0, -4, 0], hhB: 0, hhE: 15, hhN: [0, 88], ...mixB(KIP_BLADE, UP_BLADE, .5)}, 'l')
     .k(20, {...ST2, pos: [0, -.18, 0], tor: [-12, 8, 0], hat: 'worn', hR: 'brim', bwR: 1, bzR: 24, aR: [120, 30, .9], gN: 0}, 'l')
     .k(24, {...ST2, hR: 'open', bwR: .45, aR: [92, 36, .86]}, 'i').k(28, {bwR: 0, aR: [36, 30, .92]}, 'o');   // (the hand comes off the brim over eight ticks)
-  // the sword raised high 28-42 (the module's violet glow), held (12-22g: beside the hat: led back over the head, it went through the brim)
-  k.k(42, {...ST, pos: [0, -.06, 0], ...F_WIDE, tor: [-4, 0, 0], head: [-4, 0, 0], aR: [40, 70, .95], ...gBlade([.4, 1.5, -.55], [.42, .82, .38])}, 'io')
-    .k(48, {...gBlade([.41, 1.53, -.52], [.44, .78, .45])});
+  // the sword raised high 28-42 (the module's violet glow), held (12-22g: beside the hat: led back over the head, it went through the brim;
+  // 12-23: upright before her, leaning a little to the player: from this shot's lens the 12-22g blade stood behind her hat)
+  k.k(42, {...ST, pos: [0, -.06, 0], ...F_WIDE, tor: [-4, 0, 0], head: [-4, 0, 0], aR: [40, 70, .95], ...blade([.4, 1.45, -.55], [.05, .9, -.42], {pos: [0, -.05, 0]})}, 'io')
+    .k(48, {...blade([.4, 1.48, -.55], [.05, .91, -.4], {pos: [0, -.05, 0]})});
   // E2: the lunge 50-54 (the sequence glides her 5.2 -> 3.5): forward on the left foot; 52 = the graze half way (root 4.35): the
   // body thrown 0.45 b ahead of the root, the head knocked back (the brim's near edge at KG); 54 over her feet at 3.5
   k.k(50, {pos: [0, -.2, -.06], tor: [-14, 6, 0], head: [0, -6, 0], ...F_LUNGE, gB: -20, gE: 10, gD: .62, cB: -10, th: 60, aR: [10, 30, .9]}, 'i')

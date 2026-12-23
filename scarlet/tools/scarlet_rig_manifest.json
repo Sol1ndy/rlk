@@ -2207,7 +2207,7 @@
    },
    "owner": "H2",
    "key_files": 587,
-   "keys": 2846,
+   "keys": 2842,
    "keys_per_tick": 2.2,
    "source": "v 0-94.8 (ref/cs_intro.jpg; hr_design §3.1 I1-I17): seated with the cup, the bottle poured, the cup to the moon, the drink, the thumb on the guard, up on the rock, the walk with a hand on the brim, the hat tipped, the leap and the landing",
    "note": "",
@@ -2322,8 +2322,8 @@
     "open": 1360
    },
    "owner": "H2",
-   "key_files": 750,
-   "keys": 4266,
+   "key_files": 747,
+   "keys": 4259,
    "keys_per_tick": 3.1,
    "source": "v 296.5-373.1 (ref/cs_ending.jpg, hr_duel_2_5fps.jpg; hr_design §3.5): the kip-up, the lock, the run and the clash, the aerial duel, the sheathing, the turn away, the moon, the greeting and the hat tip",
    "note": "",
@@ -2590,7 +2590,7 @@
  "view_range": 2,
  "storage": {
   "anchors": "rlk:hr rig.an",
-  "version": 221789305
+  "version": 46814188
  },
  "ghost_texture": "rlk:mboss/scarlet/ghost",
  "skin": {
@@ -26371,16 +26371,16 @@
   "atlas_budget": 150000,
   "sprites": 28,
   "elements_at_rest": {
-   "normal": 224,
-   "ghost": 224
+   "normal": 300,
+   "ghost": 300
   },
   "elements_budget": 6500,
   "parts": 29,
   "models": 64,
-  "key_files": 3646,
-  "keys": 33030,
-  "rig_functions": 4438,
-  "rig_bytes": 10047622,
+  "key_files": 3643,
+  "keys": 33019,
+  "rig_functions": 4435,
+  "rig_bytes": 10044569,
   "cull_overhang_ticks": 0
  },
  "sprites": {

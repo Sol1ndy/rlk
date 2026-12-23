@@ -849,11 +849,11 @@ def build_intro(W):
     tr.cut(350, A, HR(0.22, 1.03, 1.2), HR(0, 0.88, 0.25), 'I7 the pour, the cup', ('her',))
     # I8 (12-22g): from her left, beside her head: the raised cup free against the sky, the moon beyond it, her profile under
     # the brim (from her right and below her fist covered the cup)
-    tr.cut(460, B, HR(-1.2, 1.12, -0.08), HR(-0.27, 1.56, 0.68), 'I8 cup to the moon', ('her', 'moon'))
+    tr.cut(460, B, HR(-1.2, 0.95, -0.08), HR(-0.27, 1.46, 0.68), 'I8 cup to the moon', ('her', 'moon'))       # 12-23: lower: the cup against the sky, not the cherry
     # (HF-B, HB-06: every line on a shot close on her, lines 4-10) I9 pushed in: the design's 2.4 b from her head -> 2.0-1.7
-    # (12-22g: over her right shoulder, the side of the cup, was her left: the lens stays on the side of the moon in I8)
-    tr.cut(536, A, HR(1.45, 1.5, -1.0), HR(-0.1, 1.5, 0.6), 'I9 over her shoulder', ('her',))
-    tr.move(536, 665, eye=HR(1.25, 1.45, -0.75))
+    # (12-23: from before her left side, low: the brim is a clear disc from below (12-22g had the lens in its plane: a slit), and
+    # the cup she drinks from is seen, which her fist hid from behind)
+    tr.cut(536, A, HR(-0.6, 1.25, 1.0), HR(0, 1.4, 0.12), 'I9 she drinks', ('her',))
     # the guest (no line) until line 5; line 5 (690-819): her face from before her (the cup set down 700-712), then I11 framing
     # her face with both hands on the sword, then she stands up on the rock in the same close frame
     tr.cut(666, B, ST(0.45, 1.75, -0.9), ST(0, 1.5, 20.7), 'I10 the guest', ('actor', 'her'))
@@ -942,6 +942,11 @@ def build_intro(W):
     # ---- I6-I10: the bottle (rock bare 326, pour 359, back 424), the cup to the moon (the halo brighter 474-530, the chime
     # 486), the drink 612, the cup set down 700 (rock set)
     s.at(e('take_bottle'), rock('bare')).at(e('pour', 7), snd('cs0_pour'))
+    # (12-23) the sake itself: a thin pale stream from the bottle's mouth into the cup while both hang still, 360-388
+    s.me(e('pour', 8), f'execute positioned ^0.127 ^ ^0.455 run summon minecraft:item_display ~ ~ ~ {{Tags:["{PROP_T}","{PROP_T}_sake"],'
+         'item:{id:"minecraft:white_stained_glass",count:1},item_display:"none",brightness:{sky:15,block:13},transformation:{translation:[0f,0.072f,0f],'
+         'left_rotation:[0f,0f,0f,1f],scale:[0.012f,0.144f,0.012f],right_rotation:[0f,0f,0f,1f]}}', y=.706)
+    s.at(e('pour', 36), f'kill @e[type=minecraft:item_display,tag={PROP_T}_sake]')
     s.at(e('bottle_down', 10), rock('bottle'), snd('cs0_cup'))
     s.at(e('raise', 4), halo(True)).at(e('raise', 16), snd('cs0_moon')).at(530, halo(False))
     s.at(e('drink', 12), snd('cs0_sip'))
@@ -1454,8 +1459,9 @@ def build_ending(W):
     # ---- E3: the actor skids (steps 96 / 100), dash-cuts into the air (119-123: the light on its blade's way, the dust it leaves);
     # she springs back out of reach to f 11 (116-136)
     s.st(96, ST(0, 0, -1.0), snd('grass_step')).st(100, ST(0, 0, -1.4), snd('grass_step'))
-    assert tr.shot_at(96).name.startswith('E3 the actor (skid)')
-    s.at(96, *roots(False, ROOTS_END))                               # (12-22g: behind this lens, which looks at the actor alone)
+    # (12-23: the plants come back under the full gold flash, was 96: a root could stand in the skid lens, and the next shots showed them before the feet)
+    assert tr.shot_at(192).name.startswith('E5 gold flash')
+    s.at(192, *roots(False, ROOTS_END))
     s.at(e('back'), mv.add('away', [cand(floor_pt(d), leap(20, 12)) for d in (11.0, 10.0, 9.0, 8.0)], 'E3 she springs back to f 11'))
     s.st(120, ST(0, 1.2, 0.5), raw('entity.player.attack.sweep', 0.7, 1.3))
     # (12-22f: the light lies on the way of the actor's own blade; the old crescent hung over the head in the low shot that follows)

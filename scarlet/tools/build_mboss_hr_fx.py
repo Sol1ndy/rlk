@@ -1314,7 +1314,8 @@ def _p_glint(c):
             [part('electric_spark', '~ ~ ~', (0.12, 0.12, 0.12), 0.5, 8)]
     return [card('glint_0', '~ ~ ~', bb='center', roll=-45, spin=90, s0=0.2, s1=1.1, life=6, fade=3, col=TINT[c]),
             card('glint_0', '~ ~ ~', bb='center', roll=45, spin=-60, s0=0.15, s1=0.6, off=NEAR, life=5, fade=2, col=WHITE)] + \
-        c_parts(c, '~ ~ ~', (0.08, 0.08, 0.08), 4)
+        ([part('electric_spark', '~ ~ ~', (0.08, 0.08, 0.08), 0.05, 1)] if c == api.C_WHITE else c_parts(c, '~ ~ ~', (0.08, 0.08, 0.08), 4))
+        # (12-23: the white glint has no dust: four coloured grains outlived the star and lay on her hand and sleeve like broken pixels)
 
 
 TELL_Z = -1.0                          # 12-22f: the flashes round her stand a block behind her as the camera sees her (a card turned to
