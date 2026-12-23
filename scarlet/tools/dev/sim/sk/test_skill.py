@@ -84,6 +84,8 @@ ready(); sel(1); o = run(150, pulses(0, 120)); ck('button held without a number:
 ready(); sel(1); o = run(60, lambda k: dict(rc=k in (0, 4, 8, 12), slot=1 if k >= 3 else None)); ck('button first, then 2: skill 2 in that tick', first(o, id=2) == 3 and first(o, id=1) is None, first(o, id=2))
 ready(); sel(1); o = run(60, lambda k: dict(rc=k in (0, 4, 8, 12, 16, 20), slot=2 if k >= 11 else None)); ck('a skill that started without a number: the number changes it for free', first(o, id=3) == 11 and o[-1]['be'] == 24, (first(o, id=1), first(o, id=3), o[-1]['be']))
 ready(); o = run(20, lambda k: dict(rc=k == 0, slot=6)); ck('slots 5 to 9: the stance only, no skill, no cost', not any(x['id'] for x in o) and o[-1]['be'] == 32 and o[-1]['rdy'] == 0); tick(s, slot=0)
+bind = [first((ready(4 if n == 4 else 2.6), press(n), run(30, lambda k: dict(rc=k == 2, slot=8 if k == 2 else None)))[2], id=n) for n in (1, 2, 3, 4)]; tick(s, slot=0); ck('key 9 bound to the right button too: the number, then the click', bind == [2] * 4, bind)
+ready(); press(2); o = run(100, lambda k: dict(rc=k in (0, 60, 64, 68), slot={0: 8, 60: 8, 63: 1}.get(k))); ck('... and the same number again, the button held: caught as new', [k for k in starts(o)] == [0, 63] and o[-1]['be'] == 16, (starts(o), o[-1]['be'])); tick(s, slot=0)
 ready(be=7); press(2); s.look = ('rlk:player/hud/no',); o = run(30, lambda k: dict(rc=k == 0)); ck('7 squares: refused, the gauge blinks once', not any(x['id'] for x in o) and [x[1] for x in s.log].count('player/hud/no') == 1 and o[-1]['be'] == 7)
 ready(); press(2); tick(s, rc=True, f=True); o = run(10); ck('E and the right click in one tick: the skill all the same', first(o, id=2) == 0, first(o, id=2))
 ready(); press(1); s.look = ('rlk:player/dash_go',); o = run(60, lambda k: dict(rc=k == 0, keys='p' if k == 21 else '')); ck('sprint key 5 ticks before the exit: the dodge goes on the exit', len(s.log) == 1 and s.log[0][0] - s.t + 60 in (26, 27), [x[0] - s.t + 60 for x in s.log])
@@ -111,6 +113,7 @@ ready(6.5); press(3); run(29, pulses(0, 12)); H.place_player(s, 880.5, 11.1); o 
 
 # ---------------------------------------------------------------- 검기
 ready(15); press(4); t0 = s.t; o = run(110, lambda k: dict(rc=k in (0, 12))); h = rel(t0); ck('쇼크 웨이브 and 크로스 웨이브 reach her at 15 blocks, the third one knocks down', [x[2] for x in h] == [0, 0, 1] and h[0][0] > 10, h)
+ready(15); press(4); o = run(8, lambda k: dict(rc=k == 0)); H.body_of(s).tags.add('rlk_sk_tg'); held = 'rlk_sk_tg' in H.body_of(s).tags; o = run(30); ck('the far target is let go when the skill ends', held and o[-1]['id'] == 0 and 'rlk_sk_tg' not in H.body_of(s).tags, (held, sorted(H.body_of(s).tags)))
 ready(24); press(4); o = run(60, lambda k: dict(rc=k == 0)); ck('out of reach at 24 blocks', not HITS, HITS); ck('no wave marker is left', not [e for e in s.ents if e.alive and 'rlk_sk_wv' in e.tags])
 
 # ---------------------------------------------------------------- 슈퍼아머 · 넉다운
@@ -132,6 +135,15 @@ ready(); hit(st=1); run(30); b, r = hit(st=1); ck('hit while lying: damage only'
 s.look = ('rlk:player/dash_go', 'rlk:combat/request', 'rlk:player/sk/begin', 'rlk:char/motion/go/guard'); ready(); hit(st=1); run(60, lambda k: dict(lc=k == 20, f=k == 25, rc=k == 30, keys='p' if k == 35 else '')); ck('lying: no attack, parry, skill or dodge', not s.log and sk('#kd') == 2, s.log)
 ready(); P('curHealth', 5); s.log.clear(); hit(st=1); ck('a strong hit that kills: no knockdown, death takes over', sk('#kd') == 0 and P('curHealth') == 0); P('curHealth', 268)
 ready(); s.look = ('rlk:player/kd/start',); s.call('rlk:player/kd/force', ctx()); ck('player/kd/force: falls without a hit', sk('#kd') == 1); s.look = ()
+
+s.look = ('rlk:player/def/pd', 'rlk:player/kd/start', 'rlk:player/sk/armour')
+def judged(dmg=60, st=1):          # a hit through the judge of dodge and parry
+    s.log.clear(); h0 = P('curHealth'); sk('#hitStr', st); src_ = Ent('minecraft:marker', tuple(pl.pos), (0.0, 0.0), ['rlk_plkb_source']); s.ents.append(src_)
+    for k, v in (('#hcK', 1), ('#hcC', 2), ('#hcNP', 0), ('#hcND', 0), ('#cmDmg', dmg), ('#cmKB', 5)): s.setsc(k, 'tmp', v)
+    s.call('rlk:player/hit_in', ctx()); src_.alive = False; s.ents = [e for e in s.ents if e.alive]; return h0 - P('curHealth'), [x[1] for x in s.log]
+ready(); press(1); tick(s, keys='p'); d0 = judged(); ck('a hit in the first ticks of a dodge: perfect dodge', d0[0] == 0 and 'player/def/pd' in d0[1], d0)
+ready(); s.call('rlk:player/def/dodge_stamp', ctx()); s.call('rlk:player/sk/load', C0); sk('#id', 1); sk('#st', 0); s.call('rlk:player/sk/begin', ctx()); d0 = judged(); ck('a skill right after a dodge closes the window of the dodge: armour, not a perfect dodge', d0 == (a // 2, ['player/sk/armour']) and s.sc('#dgEnd', 'cb') < 0, d0)
+ready(); hit(kb=5); n0 = len([e for e in s.ents if e.alive and 'rlk_plkb' in e.tags]); sk('#id', 1); sk('#st', 0); s.call('rlk:player/sk/begin', ctx()); ck('a skill ends the push of an earlier hit', n0 == 1 and not [e for e in s.ents if e.alive and 'rlk_plkb' in e.tags], n0); s.look = ()
 
 # ---------------------------------------------------------------- 치우기
 def busy():

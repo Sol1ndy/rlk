@@ -26,6 +26,8 @@ execute if score #new sk matches 1.. if score #rcG sk matches 2.. run scoreboard
 execute if score #new sk matches 1.. if score #rdy sk matches 1.. run scoreboard players operation #q sk = #new sk
 execute if score #new sk matches 1.. if score #imp sk matches 1 if score #t sk <= #inSw sk run scoreboard players operation #q sk = #new sk
 execute if score #prs sk matches 1 if score #nT sk <= #inAf sk if score #slot sk matches 1.. run scoreboard players operation #q sk = #slot sk
+# (「단축 바 슬롯 9」를 우클릭에 함께 지정하면 누른 틱에 고른 칸이 9번으로 바뀐다: 방금 누른 숫자는 앞 틱의 칸이다. README 11.8)
+execute if score #prs sk matches 1 if score #nT sk <= #inAf sk if score #slot sk matches 0 if score #slP sk matches 1.. run scoreboard players operation #q sk = #slP sk
 execute if score #prs sk matches 1 if score #q sk matches 0 run scoreboard players set #q sk 5
 execute if score #q sk matches 1..4 run scoreboard players set #nT sk 999
 # 스킬이 도는 중 · 추가타를 기다리는 중 · 그 밖

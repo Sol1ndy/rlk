@@ -272,7 +272,10 @@ def check_sky():
             probs.append((lk, got))
     if _key_at(tr['minecraft:visual/star_brightness']['keyframes'], arena['dark'], per) != 0.0:
         probs.append(('dark', 'stars'))
-    check('d timeline rlk:arena_sky: clear at the valley / moon clocks, crimson / black at the look clocks, in the tag',
+    cl = tr['minecraft:visual/cloud_color']
+    if cl['modifier'] != 'multiply' or any(not k['value'].startswith('#00') for k in cl['keyframes']):
+        probs.append(('clouds', cl))
+    check('d timeline rlk:arena_sky: clear at the valley / moon clocks, crimson / black at the look clocks, no clouds, in the tag',
           not probs and tag['values'] == ['rlk:arena_sky'] and tl['clock'] == 'minecraft:overworld', probs[:4])
 
 

@@ -2779,8 +2779,10 @@ def typed(text):
 
 
 # F2 (HR-16): the default font's advances of every character of her lines (26.3 client: Hangul syllables 8 (unifont,
-# size override left 1 right 15), the space 4, ascii.png ',' '.' '!' 2, '?' 6); a subtitle is drawn at 2x and never wraps
-ADVANCE = {' ': 4, ',': 2, '.': 2, '!': 2, '?': 6}
+# size override left 1 right 15), the space 4, ascii.png ',' '.' '!' 2, '?' 6); a subtitle is drawn at 2x and never wraps.
+# The rest of ASCII is 6; the single Hangul letters and the CJK marks and brackets (U+3001 .. U+318F) are 9
+ADVANCE = {' ': 4, **dict.fromkeys("!',.:;i|·", 2), **dict.fromkeys('`l‘’', 3), **dict.fromkeys('"()*I[]t{}', 4),
+           **dict.fromkeys('<>fk“”', 5), **dict.fromkeys('♪♥', 6), **dict.fromkeys('@~–', 7), **dict.fromkeys('…★☆', 8), '—': 9}
 
 
 def text_width(s):
@@ -2789,9 +2791,13 @@ def text_width(s):
     for ch in s:
         if 0xAC00 <= ord(ch) <= 0xD7AF:
             w += 8
-        else:
-            assert ch in ADVANCE, (s, ch)
+        elif ch in ADVANCE:
             w += ADVANCE[ch]
+        elif 0x3001 <= ord(ch) <= 0x318F:
+            w += 9
+        else:
+            assert '!' <= ch <= '~', (s, ch)
+            w += 6
     return w
 
 

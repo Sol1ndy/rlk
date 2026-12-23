@@ -7,8 +7,9 @@ kill @e[tag=rlk_dth]
 # 끝까지 올려 검은 콘크리트의 질감이 보인다. RGB 0 인 텍스처의 얇은 판 여섯 장(리소스팩 rlk:fade/room, tools/build_fade.py)을 방 안쪽 면 0.01칸 앞에
 # 둔다: 가운데 120.5 195.5 5.5, 크기 12.98 × 12.98 × 8.98(생성기의 ROOM_SIZE 와 같아야 함). 남쪽 판의 앞면은 z 9.96 — 버튼 면(z 9.92)의 뒤
 execute in minecraft:overworld run summon minecraft:item_display 120.5 195.5 5.5 {Tags:["rlk_dth","rlk_dth_bg"],item:{id:"minecraft:black_concrete",count:1,components:{"minecraft:item_model":"rlk:fade/room"}},item_display:"none",brightness:{sky:0,block:0},view_range:4f,transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[12.98f,12.98f,8.98f],right_rotation:[0f,0f,0f,1f]}}
-# 판의 크기는 글의 너비를 따른다: 글자 네 개와 양끝 빈칸이 있던 40픽셀을 빈칸(4픽셀) 열 개로 둔다. 버튼에 글을 넣으려면 이 text 에
-execute in minecraft:overworld run summon minecraft:text_display 120.5 194.21 9.92 {Tags:["rlk_dth","rlk_dth_btn","rlk_dth_b2"],Rotation:[180f,0f],brightness:{sky:15,block:15},alignment:"center",background:-1608507352,line_width:400,text:{text:"          ",color:"#F0F0F0"},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.6f,1.6f,1.6f]}}
+# 판의 크기는 글의 너비를 따른다: 글자 네 개와 양끝 빈칸이 있던 40픽셀을 빈칸(4픽셀) 열 개로 둔다. 버튼에 글을 넣으려면 이 text 에. 글이 없는 동안은
+# 판의 색만으로 보여야 하므로 밝은 회색이고, 조준하면 붉어진다(hl_on · hl_off)
+execute in minecraft:overworld run summon minecraft:text_display 120.5 194.21 9.92 {Tags:["rlk_dth","rlk_dth_btn","rlk_dth_b2"],Rotation:[180f,0f],brightness:{sky:15,block:15},alignment:"center",background:-529502080,line_width:400,text:{text:"          ",color:"#F0F0F0"},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],scale:[1.6f,1.6f,1.6f]}}
 execute in minecraft:overworld run summon minecraft:marker 119.95 194.41 9.92 {Tags:["rlk_dth","rlk_dth_k2"]}
 execute in minecraft:overworld run summon minecraft:marker 120.5 194.41 9.92 {Tags:["rlk_dth","rlk_dth_k2"]}
 execute in minecraft:overworld run summon minecraft:marker 121.05 194.41 9.92 {Tags:["rlk_dth","rlk_dth_k2"]}

@@ -552,10 +552,11 @@ def design():
                 floor(T(0, '', 1, 'tend_0', 3, 'tend_1', 5, 'tend_2', 8), (0, G + 0.02, 1.35), 4.4 * k, 30 if big else 0),
                 floor(T(0, 'shock', 5), (0, G + 0.04, 1.35), 1.2, grow=(1, 4, 0.9 * k)),
                 pillar(T(0, 'col_0', 2, 'col_1', 4, 'col_2', 7), (0, 0, 1.6), 4.0 * k, 1.9),
-                # 호는 머리 바로 위에서 끝난다: 등 뒤까지 내려가면 문틀처럼 보인다
+                # 호는 머리 바로 위에서 끝난다: 등 뒤까지 내려가면 문틀처럼 보인다. 가운데는 왼쪽으로 0.6칸: 차 올리는 발이 지나는 몸 앞에 서고, 칼을
+                # 든 오른손과 겹치지 않는다
                 *upright([(-70, T(0, 'arc_tail zap_0', 1, 'arc_tail zap_1', 2, 'zap_2', 3, 'zap_3', 5)),
                           (20, T(0, 'arc_head zap_1', 1, 'arc_head zap_2', 2, 'arc_brk zap_0', 3, 'zap_1', 4, 'zap_3', 6))],
-                         (0, 1.45, 0.1), 2.0 * k, -42),
+                         (0.6, 1.45, 0.1), 2.0 * k, -42),
                 spark(T(0, '', 1, 'flake_0', 4, 'flake_1', 9), (0, 1.7, 1.4), 2.7 * k, grow=(4, 5, 0.68 * k, (0, 1.7, 1.4)))]
     fx('s3_h', '섬머솔트 킥(13): 발이 바닥에서 머리 위로 긋는 세로 호, 솟는 빛기둥과 번개.', kick(False),
        sounds=[snd('entity.player.attack.strong', 1.3, 0.95), snd('entity.ravager.step', 0.45, 1), snd('block.anvil.land', 0.5, 1.2),

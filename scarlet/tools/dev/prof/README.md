@@ -44,7 +44,7 @@ bash tools/dev/prof/srv.sh stop
   `Count: 1` avatar · the fight folded. There are no custom mobs,
   rooms or runs in this pack (roguelike/'s s_fight / s_zone / s_zrun scripts and the zone benches were removed).
 - scarlet/ flow walkthrough (the game flow of `flow/**`, `scarlet/README.md` 11절): `bash tools/dev/prof/flow_copy.sh . <copy>`
-  makes a copy whose flow steps print `say FLOW <function>` and whose helper tick presses F / right-click on a trainer's cue
+  makes a copy whose flow steps print `say FLOW <function>` and whose helper tick parries / dodges (`player/def/key_dodge`) on a trainer's cue
   (flags `#ftPar` · `#ftDg fl`). Then, with `rm -rf $RLK_DEV/mcprof/world` first, one server session per script on the same world:
   `s_flow_a.txt` (fresh world: the build wait with a refused test start, the spawn, zones 1-4, the chasers' told strikes, parry ·
   dodge, a zone death), `s_flow_b.txt` (the arena entry, a death in the fight, re-entry, `boss/test/kill` to the clear event, the

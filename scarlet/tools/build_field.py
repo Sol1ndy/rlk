@@ -323,7 +323,8 @@ def arena_sky_timeline():
     """timeline rlk:arena_sky (tag minecraft:in_overworld appends it after the vanilla day, so it acts last): at the
     clocks ARENA_CLOCK crimson / dark (both a new-moon midnight, like moon's 114000) the sky and the fog blend fully to
     crimson / black and the stars go out (dark); at every other clock (the valley's day, the arena's moon) it is clear
-    (alpha 0, stars x 1)"""
+    (alpha 0, stars x 1). The clouds are off at every clock: their layer (y 192 .. 196) lies under the map's ground (y 200),
+    so the only place they ever showed was inside the black death room (y 189 .. 202), over its button"""
     cc, cd = T.ARENA_CLOCK['crimson'], T.ARENA_CLOCK['dark']
     assert 0 < cc - SKY_EDGE and cd + 4 * SKY_EDGE < SKY_PERIOD and cc + 4 * SKY_EDGE < cd - SKY_EDGE
     for c in T.ARENA_CLOCK.values():
@@ -339,7 +340,8 @@ def arena_sky_timeline():
     return {'clock': 'minecraft:overworld', 'period_ticks': SKY_PERIOD,
             'tracks': {'minecraft:visual/sky_color': track(SKY_CRIMSON[0], SKY_DARK[0], clear, 'alpha_blend'),
                        'minecraft:visual/fog_color': track(SKY_CRIMSON[1], SKY_DARK[1], clear, 'alpha_blend'),
-                       'minecraft:visual/star_brightness': track(1.0, 0.0, 1.0, 'multiply')}}
+                       'minecraft:visual/star_brightness': track(1.0, 0.0, 1.0, 'multiply'),
+                       'minecraft:visual/cloud_color': {'modifier': 'multiply', 'keyframes': [{'ticks': 0, 'value': '#00ffffff'}]}}}
 
 
 def sky_functions(out):

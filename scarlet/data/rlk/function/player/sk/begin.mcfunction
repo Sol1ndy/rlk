@@ -1,11 +1,16 @@
 # 스킬의 한 단계를 시작한다 (@s = 플레이어; #id 스킬 · #st 단계(0 본 동작, 1 추가타)): player/sk/in/try · chain · swap 이 부른다
-# 하던 것을 끊는다: 평타(아직 안 들어간 타격 · 콤보 · 선입력) · 선입력한 닷지 · E 의 창 · 박자의 동작
+# 하던 것을 끊는다: 평타(아직 안 들어간 타격 · 콤보 · 선입력) · 선입력한 닷지 · E 의 창 · 닷지의 창 · 밀려남 · 박자의 동작
 scoreboard players set @s comboStep 0
 scoreboard players set @s atkHit 0
 scoreboard players set @s atkBuf 0
 scoreboard players set @s atkCD 0
 scoreboard players set @s dgBuf 0
 scoreboard players set @s parAt -1000000
+# 닷지의 퍼펙트 창도 닫는다: 열어 두면 닷지 바로 뒤에 쓴 스킬의 첫 틱들에 온 공격이 퍼펙트 닷지가 되어 스킬을 쓰는 몸이 뒤로 물러난다
+scoreboard players set @s dgAt -1000000
+scoreboard players set #dgEnd cb -1000000
+# 밀려나던 몸도 선다(슈퍼아머)
+kill @e[type=minecraft:marker,tag=rlk_plkb]
 function rlk:player/def/beat/act
 scoreboard players set #t sk 0
 scoreboard players set #gr sk 0

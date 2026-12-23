@@ -11,6 +11,8 @@ Resource pack (--resourcepack):
   assets/rlk/font/sk.json, assets/rlk/textures/font/sk/*.png   font rlk:sk: gauge squares, letters, discs, emblems, rings
   assets/minecraft/shaders/core/text.vsh, text.fsh             the corner anchor (below), soft edges for the HUD's glyphs
   assets/minecraft/textures/gui/sprites/hud/*.png              the vanilla HUD, transparent (hot bar, experience, air ...)
+  assets/minecraft/textures/gui/sprites/spectator/*.png, lang  the spectator's menu: no icons, no words (a cutscene's camera is a
+                                                               spectator's: a number key opens that menu); its key numbers: text.vsh
   assets/rlk/items/h/*.json                                    the weapon in the hot bar is not drawn either (GUI context empty)
 
 How a line of the action bar gets into the corners
@@ -463,7 +465,8 @@ VSH = '''#version 330
 #extension GL_ARB_separate_shader_objects : require
 
 // core/text of the client with one addition (rlk, tools/build_player_hud.py): GUI text whose colour carries the HUD's mark
-// (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle.
+// (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle; and the
+// key numbers of the spectator's menu are not drawn.
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 #include <minecraft:fog.glsl>
@@ -472,6 +475,9 @@ VSH = '''#version 330
 
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:projection.glsl>
+#ifdef IS_GUI
+#include <minecraft:globals.glsl>
+#endif
 
 layout(location = 0) in vec3 Position;
 layout(location = 1) in vec4 Color;
@@ -511,6 +517,16 @@ void main() {
         rlkHud = 1.0;
         vec3 tint = vec3(1.0);
 %s        vertexColor = vec4(tint * (rlk.g / 255.0), Color.a);
+    }
+    // The spectator's menu (SpectatorGui.extractSlot: white text or its shadow whose line starts in the lowest 10 GUI px, over
+    // the 182 px of the hot bar): off the screen. GameTime is 0 while no world is drawn: the title screen keeps its last line.
+    else if (GameTime > 0.0 && (rlk == vec3(255.0) || rlk == vec3(63.0))) {
+        int corner = gl_VertexIndex %% 4;
+        float top = pos.y - (corner == 1 || corner == 2 ? 8.0 : 0.0);
+        float mid = floor(ceil(2.0 / abs(ProjMat[0][0]) - 0.01) * 0.5);
+        if (top > ceil(2.0 / abs(ProjMat[1][1]) - 0.01) - 10.5 && abs(pos.x - mid) < 92.0) {
+            pos.x = -10000.0;
+        }
     }
 #endif
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
@@ -616,6 +632,10 @@ BLANK = {'hotbar': (182, 22), 'hotbar_selection': (24, 23), 'hotbar_offhand_left
          'jump_bar_background': (182, 5), 'jump_bar_cooldown': (182, 5), 'jump_bar_progress': (182, 5),
          'locator_bar_background': (182, 5), 'air': (9, 9), 'air_bursting': (9, 9), 'air_empty': (9, 9),
          'crosshair': (15, 15)}          # the vanilla one (first person only); the aim mark of the shoulder view is ours (view/xhair)
+# the spectator's menu (opened by a number key or the middle button while a cutscene holds the camera): icons and words
+BLANK_SPEC = ('close', 'scroll_left', 'scroll_right', 'teleport_to_player', 'teleport_to_team')
+MUTE = ['spectatorMenu.' + k for k in ('close', 'next_page', 'previous_page', 'root.prompt', 'team_teleport', 'team_teleport.prompt',
+                                       'teleport', 'teleport.prompt')]
 
 
 def write(p, data):
@@ -644,6 +664,12 @@ def resourcepack(rp):
     n += write(rp / 'assets/minecraft/shaders/core/text.fsh', FSH)
     for k, (w, h) in BLANK.items():
         n += write(rp / f'assets/minecraft/textures/gui/sprites/hud/{k}.png', blank(w, h))
+    for k in BLANK_SPEC:
+        n += write(rp / f'assets/minecraft/textures/gui/sprites/spectator/{k}.png', blank(16, 16))
+    for lang in ('en_us', 'ko_kr'):         # merged: tools/build_player_rig.mjs keeps its own key in the same files
+        p = rp / f'assets/minecraft/lang/{lang}.json'
+        have = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+        n += write(p, json.dumps({**have, **{k: '' for k in MUTE}}, ensure_ascii=False, indent=2, sort_keys=True) + '\n')
     for p in sorted((rp / 'assets/rlk/items/h').glob('*.json')):
         j = json.loads(p.read_text(encoding='utf-8'))
         for case in j['model'].get('cases', []):
@@ -718,7 +744,7 @@ def main():
         if not (rp / 'assets').is_dir():
             sys.exit(f'{rp}: not a resource pack root (no assets/)')
         n, m = resourcepack(rp)
-        print(f'resource pack: font rlk:sk ({m} glyphs), core/text.vsh + .fsh, {len(BLANK)} blank HUD sprites ({n} files written)')
+        print(f'resource pack: font rlk:sk ({m} glyphs), core/text.vsh + .fsh, {len(BLANK) + len(BLANK_SPEC)} blank HUD sprites ({n} files written)')
     if a.preview:
         st = dict(x.split('=') for x in a.state.split(',') if x)
         i = {p: k for k, p in enumerate(PARTS)}

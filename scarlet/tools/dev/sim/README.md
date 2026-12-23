@@ -185,7 +185,8 @@ test_arena_fl · test_kit) 돌리고 결과를 `out/<tag>_<스위트>.txt` 에 �
 
 ### 3-4b. 플레이어의 베타 스킬 (`sk/`; 12-23)
 
-`python3 tools/dev/sim/sk/test_skill.py .`(이 꾸러미의 자리에서 바로 돌린다; 약 70초). 팩 전체(`tick` · `load` · 입력 · 시점 · 전투)를 틱마다 돌리는 모의기 `full.py`
+`python3 tools/dev/sim/sk/test_skill.py .`(이 꾸러미의 자리에서 바로 돌린다; 약 70초). 플레이어의 입력 · `player/tick` · 홍련전을 `rlk:tick` 의 순서로 한 틱에 함께 돌리는 모의기 `full.py`
+(`tick.mcfunction` 의 줄 가운데 박자 시계 ~ `player/def/box_end`, `player/tick`, `mboss/main`, `mboss/near_all`, `combat/atkblock_manage` 만; `rlk:load` · `view/tick` · `flow/tick` · `player/death/tick` 은 돌지 않으므로 그쪽은 실서버로 본다)
 위에서 에너지 · 입력 · 네 스킬의 타격 틱과 범위 · 추가타 · 홀드 · 슈퍼아머 · 넉다운 · 정리 · 작은 적을 본다. `own.py` 는 모의기에 없던 명령과 플레이어의 입력(든 칸 · 우클릭 · 점프)이다.
 
 ### 3-5. 전투 개편 lane R (`cb/tests/`; 11-10, 가지 `wip/combat-rm`)

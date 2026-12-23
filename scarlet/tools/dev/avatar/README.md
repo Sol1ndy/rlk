@@ -16,5 +16,5 @@ python3 tools/dev/avatar/replay.py /tmp/a.pkl --path 960 990    # the server's p
 - The label of a picture is `t<game time>  clip <CLIPS id>:<tick>` (`tools/build_player_runtime.mjs`). Clip 0 is the gait.
 - `--path` is the test of the movement code: `behind` must stay near 0 while the avatar walks, turns, stops, dodges and steps in. The
   reasons it can grow are in `tools/dev/plan/split/avatar.md` section 3.
-- Python with numpy and Pillow. The resource pack is the unpacked release zip (12-22d; not in git, see `README.md` 6 of the pack).
+- Python with numpy and Pillow. The resource pack is the unpacked release zip (12-23 or later; not in git, see `README.md` 6 of the pack).
 - Numbers of protocol 777 (26.3) are constants at the top of `replay.py`: another game version needs new ones.

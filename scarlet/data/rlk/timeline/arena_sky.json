@@ -124,6 +124,15 @@
           "value": 1.0
         }
       ]
+    },
+    "minecraft:visual/cloud_color": {
+      "modifier": "multiply",
+      "keyframes": [
+        {
+          "ticks": 0,
+          "value": "#00ffffff"
+        }
+      ]
     }
   }
 }

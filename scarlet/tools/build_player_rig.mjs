@@ -171,8 +171,12 @@ for(const old of ['beat','death','ride','arc','c','clip','clips','combat','event
 for(const old of fs.existsSync(dst)?fs.readdirSync(dst):[])if(old.endsWith('.mcfunction'))fs.rmSync(path.join(dst,old));
 weaponModels();
 // The camera (and the death room) seats the player on an invisible entity. Each time the client shows its action bar hint 'press … to
-// dismount' for a tick or more. Nothing else in this pack is ridden: the hint is blank.
-for(const l of ['en_us','ko_kr'])json(path.join(rpRoot,'assets/minecraft/lang',l+'.json'),{'mount.onboard':''});
+// dismount' for a tick or more. Nothing else in this pack is ridden: the hint is blank. (Merged: tools/build_player_hud.py has keys
+// in the same files.)
+for(const l of ['en_us','ko_kr']){
+ const f=path.join(rpRoot,'assets/minecraft/lang',l+'.json'),have=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')):{};
+ json(f,Object.fromEntries(Object.entries({...have,'mount.onboard':''}).sort(([a],[b])=>a<b?-1:1)));
+}
 const atlasPath=path.join(rpRoot,'assets/minecraft/atlases/items.json');
 const atlas=fs.existsSync(atlasPath)?JSON.parse(fs.readFileSync(atlasPath,'utf8')):{sources:[]};
 // The cutscene actor's skins (build_player_cine.mjs), before the block aliases are re-appended: the same order on every run.
