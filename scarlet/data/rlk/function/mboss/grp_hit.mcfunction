@@ -1,4 +1,4 @@
-# @s = a hazard / prop of volley group #g mb (>= 1) whose hit was just judged (hz/hurt, pj/hit, hz/hurt_pm). One volley /
+# @s = a hazard of volley group #g mb (>= 1) whose hit was just judged (hz/hurt). One volley /
 # one swing = one answer (reviews B-10 + A-04): the group is consumed (grp_mark) when the hit landed (#dodged 0: a full
 # hit or a tier-1 / tier-2 parry) and also when it was answered perfectly - a perfect parry (#parT tmp 3) or a perfect
 # dodge (#pdg tmp 1): the later wedges of a swept swing and the rest of a staggered volley do not hit one tick after the

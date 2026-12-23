@@ -1,4 +1,4 @@
-# The instant death was survived (Ronova's revive; @s = body): she stands 8 b from
+# After the instant death of G2 (@s = body): she stands 8 b from
 # the player in her stance; 60 t later lead_re {g:"a13"} -> G2 again (gauge 5/5, the banner).
 function rlk:boss/scarlet/core/cancel_d
 scoreboard players set #pat hr 0

@@ -23,7 +23,7 @@ The lock (hr_design §3.0, the framework's FN-cam): a locked sequence calls its 
 the request `#mbCam mb 1` (api.cam_req), the actor's clock and tick (api.actor*, '' until lane H3's manifest exists), the
 camera lines of the tick. The framework holds the player in spectator mode on the live camera stand and releases them the
 tick the request stops. If the player was released while the sequence held them (#sq_h hr 1 = this run has seen the hold; a
-pause: death, Ronova's revive, a menu; /reload; a relog; a killed stand), or the hold never came by tick 3, `lock` calls
+pause: death, a menu; /reload; a relog; a killed stand), or the hold never came by tick 3, `lock` calls
 `unlock`: #sq_cx hr 1 = no lock for the rest of this run (the stands and the actor go, the avatar shows, the sequence plays
 on unlocked with its timing and its signals, as the 11-06 cutscenes did). The core ends a paused / reloaded sequence itself
 (§3.6): `cancel` (the request taken back, the stands, the stage, the actor, the kit's line / overlay and the HUD hold gone
@@ -968,10 +968,9 @@ def build_intro(W):
     stage0 = [f'kill @e[type=minecraft:marker,tag={STAGE_T}]', f'kill @e[type=minecraft:marker,tag={STAGE2_T}]',
               f'summon minecraft:marker {api.xyz(P0, 3)} {{Tags:{tags(STAGE_T)}}}',
               f'execute as {STAGE} at @s facing {api.xyz((api.SEAT_POS[0], P0[1], api.SEAT_POS[2]), 3)} run tp @s ~ ~ ~ ~ 0',
-              '# the one avatar teleport: the player (and with them the avatar and the fall marker) to the stage origin, under the',
+              '# the one avatar teleport: the player (and with them the avatar) to the stage origin, under the',
               '# arrival blindness',
-              f'execute as {PL} at {STAGE} run tp @s ~ ~ ~ ~ 0', f'execute as {PL} run function rlk:view/sync',
-              f'execute at {STAGE} run tp @e[tag=rlk_safe,limit=1] ~ ~ ~']
+              f'execute as {PL} at {STAGE} run tp @s ~ ~ ~ ~ 0', f'execute as {PL} run function rlk:view/sync']
     write(W, 'intro', s, head, api.SEQ_LEN['intro'], track=tr, skip=True,
           start_head=stage0 + [*stands(tr), L.cam_resend(CS0_RESEND), *actor_spawn('cs0'), api.play('intro')],
           cancel=[stop_wind, KILL_PROPS] + halo(False))

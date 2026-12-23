@@ -3,8 +3,6 @@ function rlk:mboss/grp_new
 scoreboard players operation #hzGrp mb = #mbGrp mb
 scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 3
-scoreboard players set #hzSfx mb 0
-scoreboard players set #hzQuiet mb 1
 scoreboard players set #hzNoParry mb 1
 scoreboard players set #hzStr mb 2
 execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 201 ~ run function rlk:mboss/hz/line with storage rlk:hr core.dash
@@ -13,8 +11,6 @@ scoreboard players operation #hzGrp mb = #mbGrp mb
 scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 3
 scoreboard players set #hzKBDir mb 2
-scoreboard players set #hzSfx mb 0
-scoreboard players set #hzQuiet mb 1
 scoreboard players set #hzNoParry mb 1
 scoreboard players set #hzStr mb 2
 execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated ~0 0 positioned ^ ^ ^-6 positioned ~ 201 ~ run function rlk:mboss/hz/line {len:120,w:16,tell:1,dmg:61}
@@ -23,8 +19,6 @@ scoreboard players operation #hzGrp mb = #mbGrp mb
 scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 3
 scoreboard players set #hzKBDir mb 2
-scoreboard players set #hzSfx mb 0
-scoreboard players set #hzQuiet mb 1
 scoreboard players set #hzNoParry mb 1
 scoreboard players set #hzStr mb 2
 execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated ~55 0 positioned ^ ^ ^-6 positioned ~ 201 ~ run function rlk:mboss/hz/line {len:120,w:16,tell:1,dmg:61}
@@ -33,8 +27,6 @@ scoreboard players operation #hzGrp mb = #mbGrp mb
 scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 3
 scoreboard players set #hzKBDir mb 2
-scoreboard players set #hzSfx mb 0
-scoreboard players set #hzQuiet mb 1
 scoreboard players set #hzNoParry mb 1
 scoreboard players set #hzStr mb 2
 execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated ~-55 0 positioned ^ ^ ^-6 positioned ~ 201 ~ run function rlk:mboss/hz/line {len:120,w:16,tell:1,dmg:61}

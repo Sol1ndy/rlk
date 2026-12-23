@@ -26,7 +26,6 @@ kill @e[tag=rlk_plkb]
 kill @e[tag=rlk_plkb_source]
 scoreboard objectives remove pkbT
 kill @e[tag=rlk_melee_origin]
-kill @e[tag=rlk_mapv]
 kill @e[tag=dmgText]
 kill @e[type=minecraft:interaction,tag=atkBlock]
 kill @e[type=minecraft:interaction,tag=atkStrike]
@@ -34,10 +33,6 @@ kill @e[tag=rlk_mshield]
 kill @e[tag=rlk_hb_bg]
 kill @e[tag=rlk_hb_fg]
 kill @e[tag=rlk_hb_num]
-kill @e[tag=rlk_hb_lv]
-kill @e[tag=rlk_hb_icon]
-kill @e[tag=rlk_frz_ice]
-kill @e[tag=rlk_shfx]
 function rlk:player/death/uninstall
 execute as @a[tag=player] if entity @e[tag=rlk_view,limit=1] run function rlk:view/teardown
 kill @e[tag=rlk_view]
@@ -107,13 +102,11 @@ scoreboard objectives remove dthP
 scoreboard objectives remove dthT
 scoreboard objectives remove frzT
 scoreboard objectives remove fxT
-scoreboard objectives remove gold
 scoreboard objectives remove hpKey
 scoreboard objectives remove hpMaxPrev
 scoreboard objectives remove hudHold
 scoreboard objectives remove init
 scoreboard objectives remove intOwner
-scoreboard objectives remove level
 scoreboard objectives remove life
 scoreboard objectives remove maxHealth
 scoreboard objectives remove mhp0
@@ -125,7 +118,6 @@ scoreboard objectives remove pid
 scoreboard objectives remove rcT
 scoreboard objectives remove spkP
 scoreboard objectives remove rcU
-scoreboard objectives remove room
 scoreboard objectives remove stepT
 scoreboard objectives remove stunT
 scoreboard objectives remove swCut
@@ -142,7 +134,6 @@ scoreboard objectives remove vBig
 scoreboard objectives remove vTtp
 scoreboard objectives remove vhp
 scoreboard objectives remove view
-scoreboard objectives remove stage
 # load 가 만든 나머지 점수판
 scoreboard objectives remove foodC
 scoreboard objectives remove hpDmg

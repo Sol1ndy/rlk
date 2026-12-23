@@ -13,4 +13,3 @@ attribute @s minecraft:knockback_resistance base set 1
 attribute @s minecraft:explosion_knockback_resistance base set 1
 execute store result storage rlk:mboss a.s double 0.01 run data get storage rlk:mboss cur.scale 100
 function rlk:mboss/body_scale with storage rlk:mboss a
-scoreboard players set @s mres 0

@@ -3,7 +3,7 @@
 
     python3 test_kit.py <worktree>/roguelike [<resource pack>]
 
-mcsim (HR/s1k/lib/mcsim.py, vendored unchanged from tools/dev/sim/ar/tests/lib) runs the kit's own functions through
+mcsim (HR/s1k/lib/mcsim.py, vendored unchanged from roguelike/tools/dev/sim/ar/tests/lib) runs the kit's own functions through
 HR/s1k/lib/hrfxsim.py (the 아를레키노 kit harness with the hr tag: execute summon, NBT list filters, bossbars, titles,
 entity merges). Vanilla order: a server tick T runs the functions (gametime T), then gametime -> T + 1 and the scheduled
 functions run. Sections:

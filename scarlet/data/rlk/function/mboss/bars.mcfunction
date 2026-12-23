@@ -9,7 +9,7 @@ bossbar set rlk:mboss name [{nbt:"cur.title",storage:"rlk:mboss",interpret:true}
 scoreboard players operation #buHp bu = @s mhpC
 scoreboard players operation #buMax bu = @s mhpM
 execute if score #mbSt mb matches 0 if score #mbT mb matches ..29 run function rlk:mboss/bars_ramp
-# chapter fights (AZ-CM): the repool refill, the bossui options back to 0 before d/bars (bars_cm)
+# special fights: the repool refill (bars_cm)
 execute if score #mbMode mb matches 1 run function rlk:mboss/bars_cm
 scoreboard players set #buSub bu 0
 scoreboard players set #buSubMax bu 1

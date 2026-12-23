@@ -19,9 +19,8 @@ The gauge is api.GAUGE_FP (#gau hr, 0-50 = tenths of a segment). Outside the gau
   #mbDotLethal 0 (never kills), the impact effects (kit dive_impact {r:30} + light_column) and the fail_impact sound;
   ult/fail60_push (position = HER landing point; round X): the push ring mboss_lib.push_ring(*api.FAIL60_PUSH) there in the
   same tick (the gauntlet's fail calls both: the player goes straight away from where she lands).
-- ult/fatal (@s = the player; F:boss/raiden/hazard/fatal's model): nothing while the player is reviving (rnDie >= 1);
-  else player/hurt_do with all current HP (physical), curHealth 0, player/die: it bypasses mboss/hurt, so i-frames, parries
-  and every shield are ignored; Ronova's one revive still applies; a death in a test ends in mboss/test/defeat.
+- ult/fatal (@s = the player): player/hurt_do with all current HP (physical), curHealth 0, player/die: it bypasses
+  mboss/hurt, so i-frames and parries are ignored; the death ends in player/hook_respawn.
 - the player's invulnerable skill (#inv sk 1; tools/dev/plan/split/skills.md 10.5) voids both fails: ult/fail60 takes nothing
   (mboss/pl_dot2 asks), its push ring and the knockdown stay out (mboss/pull/start asks; #mbDotDmg 0), ult/fatal does nothing:
   the gauntlet's fail then goes on as with any player who survived it (G1: P2; G2: revive -> lead_re -> G2 again).

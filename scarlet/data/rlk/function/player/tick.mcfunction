@@ -18,7 +18,6 @@ function rlk:player/hunger
 execute at @s run function rlk:player/hotbar/tick
 
 # 공격 쿨다운 / 콤보 유지시간
-execute if score @s uiCd matches 1.. run scoreboard players remove @s uiCd 1
 execute if score @s atkCD matches 1.. run scoreboard players remove @s atkCD 1
 # 콤보: 다음 타를 받기 시작한 뒤 #cboT 틱 안에 치면 이어지고, 넘기면 1타부터
 scoreboard players add @s cboIdle 1

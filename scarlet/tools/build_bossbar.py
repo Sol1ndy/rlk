@@ -1,6 +1,6 @@
 """Resource-pack boss bar: level + name line, an HP bar with current/max numbers on it, a
 white 'recent damage' trail that drains once damage stops, and a thin bar under it for the
-boss's shield (element colour) or another gauge.
+boss's shield or another gauge.
 
     python3 tools/build_bossbar.py --resourcepack <unpacked resource pack>
 
@@ -24,10 +24,7 @@ Datapack: data/rlk/function/bossui/*. A boss calls, as itself, with
 which updates the boss's trail scores and leaves the line in storage rlk:bu line; then
   bossbar set <id> name {nbt:"line[]",storage:"rlk:bu",interpret:true,separator:""}
 
-Options (the chapter-boss mode, scratchpad az/contract/cm.md 11), both read by one draw and reset to 0 at its end, so
-a caller that never sets them (Raiden, the mid-bosses) always gets the M0 line:
-  #buHpCol bu   0 = the HP colour #E0484B; 1..9 = the under-bar colour codes (SUB_COLORS); 10 = #EDCF63 (gold)
-  #buNoNum bu   1 = no "hp/max" numbers (bossui/nums is skipped; the cursor is already at the bar end)
+Option, read by one draw and reset to 0 at its end:
   #buSubSeg bu  N in SEGMENTS = the under bar is cut into N equal segments by N - 1 dividers (a SEG_W x SEG_H px glyph: a white
                 line between two dark ones, taller than the bar: read on the filled and on the empty part alike). 홍련's
                 5-segment gauge (round V: its segments could not be counted). 0 = none.
@@ -57,17 +54,8 @@ SUB_EMPTY = '#1E1E22'
 SEGMENTS = (5,)                 # #buSubSeg values with a divider overlay
 SEG_W, SEG_H, SEG_ASC = 3, 7, -1   # the divider glyph: 2 px over and under the 3-px under bar
 SEG_INK = (16, 10, 24, 255)
-HP_GOLD = '#EDCF63'             # #buHpCol 10 (Apep's Heart)
-# Under-bar colour codes: elements (shield) and gauges.
-SUB_COLORS = {1: '#C58BFF',   # electro
-              2: '#FF8A3D',   # pyro
-              3: '#4FB8FF',   # hydro
-              4: '#9FE8F5',   # cryo
-              5: '#F2C14E',   # geo
-              6: '#6FE3C1',   # anemo
-              7: '#A5D94A',   # dendro
-              8: '#E8C35A',   # gauge (gold)
-              9: '#7BD88F'}   # recovery timer (green)
+# Under-bar colour codes (#buSubCol bu)
+SUB_COLORS = {1: '#C58BFF'}     # purple: 홍련's shield
 
 BASE = 0xE400
 def ch(i):
@@ -228,19 +216,13 @@ draw += ['execute if score #tr bu < #fill bu run scoreboard players operation #t
          'scoreboard players operation #empty bu -= #tr bu',
          'execute if score #empty bu matches ..-1 run scoreboard players set #empty bu 0',
          'scoreboard players operation #len bu = #fill bu',
-         f'execute unless score #buHpCol bu matches 1..10 run function rlk:bossui/run_hp {{col:"{HP_COLOR}"}}',
-         '# #buHpCol 1..10: the coloured HP run (bossui/hp_col; a caller without the option pays this one test)',
-         'execute if score #buHpCol bu matches 1..10 run function rlk:bossui/hp_col']
-write('hp_col', ['# The HP run of bossui/draw in the #buHpCol colour (1..9 = SUB_COLORS, 10 = gold); #len bu = the HP fill.']
-      + [f'execute if score #buHpCol bu matches {k} run return run function rlk:bossui/run_hp {{col:"{c}"}}'
-         for k, c in list(SUB_COLORS.items()) + [(10, HP_GOLD)]])
-draw += [
+         f'function rlk:bossui/run_hp {{col:"{HP_COLOR}"}}',
          'scoreboard players operation #len bu = #white bu',
          f'function rlk:bossui/run_hp {{col:"{TRAIL_COLOR}"}}',
          'scoreboard players operation #len bu = #empty bu',
          f'function rlk:bossui/run_hp {{col:"{EMPTY_COLOR}"}}',
-         '# Numbers "hp/max" centred on the bar (#buNoNum 1: none; the cursor already stands at the bar end).',
-         'execute unless score #buNoNum bu matches 1.. run function rlk:bossui/nums']
+         '# Numbers "hp/max" centred on the bar.',
+         'function rlk:bossui/nums']
 nums = ['# Numbers "hp/max" centred on the bar (default font, 6 px per character); from draw.',
         'scoreboard players set #n bu 1',
         'scoreboard players set #nh bu 1', 'scoreboard players set #nm bu 1']
@@ -267,11 +249,9 @@ nums += ['scoreboard players operation #n bu += #nh bu',
          'scoreboard players operation #len bu -= #half bu',
          'execute if score #len bu matches 1.. run function rlk:bossui/space_pos']
 write('nums', nums)
-draw += ['# Under bar (shield in its element colour, or a gauge).',
+draw += ['# Under bar (shield, or a gauge).',
          'execute if score #buSubCol bu matches 1.. if score #buSubMax bu matches 1.. run function rlk:bossui/sub',
-         '# The options hold for this draw only.',
-         'scoreboard players set #buHpCol bu 0',
-         'scoreboard players set #buNoNum bu 0',
+         '# The option holds for this draw only.',
          'scoreboard players set #buSubSeg bu 0']
 write('draw', draw)
 sub = ['# Thin bar under the HP bar: #buSub / #buSubMax in colour #buSubCol.',

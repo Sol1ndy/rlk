@@ -1,5 +1,5 @@
 # {pct} (as anything; 1..100): the body's pool = #mbTot x pct / 100 (overflow-safe), full; the HP bar refills over 30 t
-# (#mbRamp, mboss/bars). #mbPoolPct remembers the split (test/level re-applies it).
+# (#mbRamp, mboss/bars). #mbPoolPct remembers the split.
 $scoreboard players set #mbPoolPct mb $(pct)
 execute if score #mbPoolPct mb matches ..0 run scoreboard players set #mbPoolPct mb 1
 execute if score #mbPoolPct mb matches 101.. run scoreboard players set #mbPoolPct mb 100

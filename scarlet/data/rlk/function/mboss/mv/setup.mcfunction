@@ -1,6 +1,5 @@
 scoreboard players set #mbMvOn mb 1
 tag @s add rlk_mb_mv
-scoreboard players set @s mbMvK 1
 scoreboard players set @s mbMvT 0
 execute store result score @s mbMvX0 run data get entity @s Pos[0] 1000
 execute store result score @s mbMvY0 run data get entity @s Pos[1] 1000

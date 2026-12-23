@@ -1,6 +1,6 @@
 # FN-cam: the hand-back (@s = a player; a no-op unless they carry the hold tag, so it is idempotent). Called by rlk:tick
-# when the request has stopped (a sequence's end / cancel / skip to an unlocked state, a pause: death, Ronova's revive,
-# the selection screen, a missing player or body), by mboss/cam/hold (no fight, the live camera gone), by cleanup_fight
+# when the request has stopped (a sequence's end / cancel / skip to an unlocked state, a pause: death,
+# a missing player or body), by mboss/cam/hold (no fight, the live camera gone), by cleanup_fight
 # (won, cancelled, cleanup, abort, the tests, uninstall) and by mboss/init (/reload); a player who logged out held is
 # released by rlk:tick in their first tick back. Un-spectate, the stored game mode and the hold's attribute modifiers
 # back, back to the avatar's place facing the boss, on the F5 seat again; the cinematic actor goes and the avatar shows

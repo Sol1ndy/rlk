@@ -2,7 +2,7 @@
 # callers; scarlet/ has no element, every number is physical). Goes through combat/apply (kill, death_start) but
 # skips the modifiers and the module hooks (#trueDmg). Never call it from inside combat/apply.
 # A lethal hit on the body runs mboss/death_start (and the module's death_start) BEFORE this returns: when
-# called from the module's own tick, stop that tick right after it if #mbSt mb is 2 (hz/pj/pull refuse
+# called from the module's own tick, stop that tick right after it if #mbSt mb is 2 (hz/pull refuse
 # anyway while the boss is dying).
 scoreboard players add #hitLanded tmp 0
 scoreboard players operation #mbSaveHL mb = #hitLanded tmp

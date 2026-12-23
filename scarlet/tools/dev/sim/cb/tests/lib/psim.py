@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """psim.py: a per-function command counter for the player / item systems (scratch tool, never shipped).
 
-mcsim (copy of tools/dev/sim/ar/tests/lib/mcsim.py, read only) + a real SNBT reader (from tools/dev/sim/hr/sr/srsim.py)
+mcsim (copy of roguelike/tools/dev/sim/ar/tests/lib/mcsim.py, read only) + a real SNBT reader (from its hr/sr/srsim.py)
 + a player inventory model (slots, `if|unless items`, `clear`, `item replace|modify`, `give`) that fires the
 inventory_changed advancement (rlk:player/inv/dirty) right after any command that changes a player slot (ItemCommands
 broadcasts at once), + attribution: inclusive / self command counts per function id, macro instantiations per id with

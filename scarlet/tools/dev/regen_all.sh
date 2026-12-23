@@ -2,7 +2,7 @@
 # regen_all.sh [<pack dir>]: run every datapack-side Python generator of the scarlet/ pack (홍련 only) in order, then the
 # pack checker. Afterwards `git status` must list only the files your change owns, and a second run must change nothing
 # (gate "regenerate twice -> identical").
-# Order: mboss core (registry: scarlet only) -> arenas (plaza, hr_field) -> 홍련 FX kit (--skip-rp) -> 홍련 module ->
+# Order: mboss core (registry: scarlet only) -> arena (hr_field) -> 홍련 FX kit (--skip-rp) -> 홍련 module ->
 #   balance gauge -> parry / dodge glyph commands -> the HUD's strings -> beta skill effects -> 홍련's spoken lines -> check_mboss_pack; the wild valley map (field/**,
 #   structure/field, the overworld dimension, the arena sky timeline) runs beside them from the start.
 # The resource-pack side is NOT run here (README.md 「생성기와 빌드 순서」): the node builders

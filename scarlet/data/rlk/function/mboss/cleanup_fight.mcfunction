@@ -11,7 +11,6 @@ function rlk:mboss/bars_hide
 scoreboard players set #mbBarOff mb 0
 # hr FN-bal: the module's balance-off flag ends with the fight
 scoreboard players set #mbBalOff mb 0
-function rlk:mboss/line/clear
 function rlk:mboss/music/stop
 scoreboard players set #mbOn mb 0
 scoreboard players set #mbSt mb 0
@@ -24,29 +23,14 @@ scoreboard players set #mbLive mb 0
 function rlk:mboss/player_reset
 data modify storage rlk:mboss sub set value []
 data modify storage rlk:mboss extra set value []
-# chapter mode (AZ-CM): per-fight chapter state; #mbAr keeps its value until the next fight_vars (cb/won reads it)
+# the per-fight state; #mbAr keeps its value until the next fight_vars
 scoreboard players set #mbMode mb 0
 scoreboard players set #mbFloor mb 0
 scoreboard players set #mbFloorHit mb 0
 scoreboard players set #mbCine mb 0
-scoreboard players set #mbPushOn mb 0
 scoreboard players set #mbPoolPct mb 100
 scoreboard players set #mbRamp mb 0
 scoreboard players set #mbHitEv mb 0
 scoreboard players set #mbDodgeEv mb 0
 scoreboard players set #mbDodgeOk mb 0
-scoreboard players set #mbPart mb 0
-scoreboard players set #mbPx mb 0
-scoreboard players set #mbLost mb 0
 scoreboard players set #spWait mb 0
-scoreboard players set #mbNoRx mb 0
-scoreboard players reset #hzPmL mb
-# ar FN-1: the Bond-of-Life multiplier back to 100 (only when the fight set it), its event and one-shot names gone
-execute if score #mbBolRe mb matches -2147483648.. run scoreboard players set #mbBolRe mb 100
-scoreboard players reset #mbHitBol mb
-scoreboard players reset #mbBolIn mb
-scoreboard players reset #hzBol mb
-scoreboard players reset #pjBol mb
-data remove storage rlk:mboss px
-data remove storage rlk:mboss push
-data remove storage rlk:mboss lv

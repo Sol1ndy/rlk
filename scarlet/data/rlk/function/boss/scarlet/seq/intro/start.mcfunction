@@ -4,11 +4,10 @@ kill @e[type=minecraft:marker,tag=rlk_hr_stage]
 kill @e[type=minecraft:marker,tag=rlk_hr_stage2]
 summon minecraft:marker 881.28 201 25.55 {Tags:["rlk_room","rlk_mb_aux","rlk_hr_stage"]}
 execute as @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] at @s facing 884.0 201 5.0 run tp @s ~ ~ ~ ~ 0
-# the one avatar teleport: the player (and with them the avatar and the fall marker) to the stage origin, under the
+# the one avatar teleport: the player (and with them the avatar) to the stage origin, under the
 # arrival blindness
 execute as @a[tag=player,limit=1] at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @s ~ ~ ~ ~ 0
 execute as @a[tag=player,limit=1] run function rlk:view/sync
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @e[tag=rlk_safe,limit=1] ~ ~ ~
 function rlk:mboss/cam/kill
 kill @e[type=minecraft:item_display,tag=rlk_hr_sw]
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr]

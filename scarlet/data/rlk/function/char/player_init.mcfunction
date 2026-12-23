@@ -1,6 +1,5 @@
 function rlk:char/motion/cleanup
 # 캐릭터 관련 플레이어 상태 초기화 (@s = 플레이어)
-scoreboard players set @s fxT 0
 scoreboard players set @s stepT 0
 execute if entity @s[tag=rlk_body] run effect clear @s minecraft:invisibility
 scoreboard players set @s comboStep 0

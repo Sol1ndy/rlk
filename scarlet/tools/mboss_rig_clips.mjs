@@ -1,5 +1,4 @@
-// Clip format, retiming and sampling shared by the mid-boss display-entity rigs (Corrupted Guardian,
-// Moonlit Butterfly). Moved out of guardian_clips.mjs; each rig keeps its own CLIPS, DEFAULT_POSE and RETIME
+// Clip format, retiming and sampling of the display-entity rigs; a rig keeps its own CLIPS, DEFAULT_POSE and RETIME
 // table and binds these functions to them.
 //
 // Clip: {name, len, loop?, next?, blend?, keys: [[tick, pose, ease?], ...], events, note}

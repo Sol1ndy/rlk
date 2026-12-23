@@ -1,4 +1,4 @@
-# One player DoT tick (cm.md 13.4), as anything: #mbDotPct mb = per mille of the player's max HP, #mbDotEl mb = the kind
+# One player DoT tick, as anything: #mbDotPct mb = per mille of the player's max HP, #mbDotEl mb = the kind
 # (kept for the callers; no shields in this pack), #mbDotLethal mb 0 = the player keeps >= 1 HP. No defence; i-frames do
 # not block it (never judged: no dodge, no parry); hurt fx.
 # Output #mbDotDmg (HP lost).

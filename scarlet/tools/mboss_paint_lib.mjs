@@ -1,5 +1,4 @@
-// Shared 2D painting toolkit for the mid-boss rig sprites (Corrupted Guardian 파수꾼・타락, Moonlit
-// Butterfly 달빛 환영 나비); guardian_paint_lib.mjs re-exports this module.
+// Shared 2D painting toolkit for the rig sprites.
 // Pure Node. Builds on the PNG writer and colour helpers of weapon_paint.mjs.
 //
 // Coordinates: every sprite is painted in "card units" (X to the right as seen from the front,

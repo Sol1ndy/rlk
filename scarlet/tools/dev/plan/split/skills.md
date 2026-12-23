@@ -270,7 +270,7 @@
 
 - `#skDown tmp 2` = 강제 넉다운: `#kdRe hr` 를 보지 않는다. 그 밖의 거절(균형이 무너져 있음 · 국면이 넘어감 · 연출 · 무적)은 1 과 같다. 누워 있는 홍련을 치면 눕는 시간이 다시 시작한다(많아야 두 번). 작은 적은 1 과 같다.
 - 균형치 2칸은 코어가 `rlk:bal/hit {n:2}` 로 깎는다. 그것으로 균형이 무너지면 넉다운 대신 무너짐이 이긴다.
-- `#inv sk 1` 동안 플레이어는 맞지 않는다: `player/def/judge` 가 맨 먼저 보고, 판정을 지나지 않는 것은 저마다 본다: 지속 피해(`mboss/pl_dot2`), 끌어당김과 밀어냄(`mboss/pull/start`), 몸으로 미는 힘(`mboss/world_cm_post`), 두 번째 필살기의 실패(`boss/scarlet/ult/fatal`), `player/kd/force`.
+- `#inv sk 1` 동안 플레이어는 맞지 않는다: `player/def/judge` 가 맨 먼저 보고, 판정을 지나지 않는 것은 저마다 본다: 지속 피해(`mboss/pl_dot2`), 끌어당김과 밀어냄(`mboss/pull/start`), 두 번째 필살기의 실패(`boss/scarlet/ult/fatal`), `player/kd/force`.
 
 ### 10.6 점수 (목표 `sk`)
 

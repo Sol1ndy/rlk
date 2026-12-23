@@ -5,7 +5,7 @@
 
 Registry entry: tools/mboss_registry.json id "scarlet", n 21, kind special, fn boss/scarlet, arena hr_field. Writes
 F:boss/scarlet/** through three api.Writer owners (stale files are deleted only inside each owner's prefixes):
-  S3   api.OWN['S3']: the 17 hooks + test/help, init, core/ ai/ shield/ ult/ hud/ test/ rig_stub/, p/<P1 key>/
+  S3   api.OWN['S3']: the hooks + test/help, init, core/ ai/ shield/ ult/ hud/ test/ rig_stub/, p/<P1 key>/
        (tools/mboss_scarlet/{core,ai,shield,p1,s3lib}.py; scarlet/: no reward hook, no ev/: the reward coda is cut)
   S4   api.OWN['S4']: p/<P2 key>/ and g/ from tools/mboss_scarlet/p_ghost.py PATTERNS
   S2b  api.OWN['S2b']: seq/ from tools/mboss_scarlet/seq.py SERVICES (lane H2; used once the file declares CONTRACT = 2)

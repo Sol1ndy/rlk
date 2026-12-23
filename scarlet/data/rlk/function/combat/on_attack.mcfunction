@@ -5,8 +5,6 @@ execute if score @s dthP matches 1.. run return run function rlk:player/death/cl
 # 스킬 중의 좌클릭은 기억했다가 풀리는 틱에 친다(combat/buffer)
 execute if score @s pmMoveLock matches 1 if score #id sk matches 1.. run scoreboard players operation @s atkBuf = #atkBufT tmp
 execute if score @s pmMoveLock matches 1 run return 0
-# 방금 UI 를 누른 클릭의 두 번째 인식은 무시
-execute if score @s uiCd matches 1.. run return 0
 # 손에 무엇을 들었는지는 보지 않는다: 어느 핫바 칸이 골라져 있어도(빈칸 · 블록이어도) 친다. 아바타가 드는 칼은 늘 첫째 칸의 무기다
 # 틱당 한 번만: 한 클릭을 입력 실드 둘과 발전과제가 거듭 알릴 수 있다
 execute store result score #now tmp run time query gametime

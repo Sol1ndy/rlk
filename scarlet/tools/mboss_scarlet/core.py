@@ -1,4 +1,4 @@
-"""Core of the 홍련 (Scarlet) module on the new combat (hr_design §1; lane H1): the 17 hooks + test/help, init (objective
+"""Core of the 홍련 (Scarlet) module on the new combat (hr_design §1; lane H1): the hooks + test/help, init (objective
 hr), the phase machine intro (CS0) -> P1 -> CS1 -> lead60 -> G1 (a8) -> (gauge 0) repel {at:60} -> P2 | (fail) fail-60 -> P2
 -> (5 %) lead5 -> G2 (a13) -> (gauge 0) repel {at:5} -> the kill -> death (the ending + its tail; no coda) | (fail) the instant
 death -> (revive) lead_re -> G2 again; the floors, the invulnerable windows, the repel's HP steps (#sq_sig), the 5-segment
@@ -808,7 +808,7 @@ def phase_files(W, ctx):
           + [*warn_flag(api.ULT60_LETHAL if g == 'a8' else api.ULT5_LETHAL),
              fn(f'core/seq/{sq}' + ('' if sq == 'lead5' else f'_{g}'))])
     w('core/revive/start', [
-        f'# The instant death was survived (Ronova\'s revive; @s = body): she stands {L.num(api.REVIVE["dist"])} b from',
+        f'# After the instant death of G2 (@s = body): she stands {L.num(api.REVIVE["dist"])} b from',
         f'# the player in her stance; {api.REVIVE["wait"]} t later lead_re {{g:"a13"}} -> G2 again (gauge 5/5, the banner).',
         fn('core/cancel_d'), sset('#pat', 0), sset('#ph', PH['lead']), sset('#gk', S.GK['a13']), sset('#sqn', 0), sset('#inv', 1),
         'tag @s add rlk_mb_inv', BOFF(1), fn('shield/off'), *warn(0), fn('core/stop_move'), fn('core/place8'),
@@ -1002,15 +1002,8 @@ def hooks(W, ctx):
         f'execute if score #skillDmg tmp matches 1 run return run {fn("core/skc/hit")}',
         f'execute if score #pat {OBJ} matches 0 if score #ph {OBJ} matches {PH["p1"]} run {fn("core/hit_rec")}',
         f'execute if score #pat {OBJ} matches 0 if score #ph {OBJ} matches {PH["p2"]} run {fn("core/hit_rec")}'])
-    w('aux_hit', ['# Hook aux_hit: 홍련 has no aux objects (framework default).'])
     w('incoming', ['# Hook incoming (@s = body inside combat/apply_mods; the framework floor runs after it): no damage multiplier',
                    '# (no resistance: physical hits only in this pack; the down window takes normal damage, PLAN §3.5).'])
-    w('hz_vis', ['# Hook hz_vis: her hazards are quiet (#hzQuiet 1) and she has no floor decal of any kind (PLAN §1.4).'])
-    pj = ['# Hook pj_end (@s = a projectile prop, #pjEv; #pjKeep preset): the pattern that launched it, if it has a pj_end.']
-    for k in present:
-        if ctx.pat_file(W, k, 'pj_end'):
-            pj.append(f'execute if entity @s[tag={S.tag_p(k)}] run return run {fn(f"p/{k}/pj_end")}')
-    w('pj_end', pj)
     # pause / resume
     pause = ['# Hook pause (the fight froze: dead, reviving, a menu, no player; @s = body): the kit cards go; a pattern\'s own pause;',
              '# a running gauntlet is cancelled (hazards, ghost, the banner off) and restarts at resume through lead_re {g} from T0',
@@ -1075,7 +1068,7 @@ def hooks(W, ctx):
     if any(LETHAL.values()):
         fnow = ['# F1 (HR-07, lead decision 11-05): the pending fail of a lethal gauntlet (#grs 5: paused / reloaded after its last',
                 '# counting cut with pips left; @s = body, the player back and alive): the gauntlet\'s fail now (p/<g>/fail: the',
-                '# instant death staged, ult/fatal as the player; Ronova\'s revive applies), then what follows the fatal there: A13 ->',
+                '# instant death staged, ult/fatal as the player), then what follows the fatal there: A13 ->',
                 '# the revive stance (lead_stand -> A13 again); A8 (ULT60_LETHAL) -> lead_stand {g:"a8"} (its clock held one tick).',
                 sset('#grs', 0)]
         for g in GAUNT:

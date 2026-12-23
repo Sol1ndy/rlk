@@ -9,8 +9,6 @@ $scoreboard players set #g_n hr $(n)
 scoreboard players set #hzAct mb 2
 scoreboard players set #hzEl mb 0
 scoreboard players set #hzKBDir mb 2
-scoreboard players set #hzSfx mb 0
-scoreboard players set #hzQuiet mb 1
 scoreboard players set #hzNoParry mb 0
 $scoreboard players set #hzKB mb $(kb)
 $execute at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ facing entity @s feet rotated ~180 0 run function rlk:mboss/hz/disc {r:32,tell:$(t),dmg:$(dmg)}

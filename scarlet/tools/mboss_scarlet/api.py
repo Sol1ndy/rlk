@@ -170,7 +170,7 @@ KB_CHAIN, KB_FINAL, KB_SINGLE, KB_CUT = 0, 3, 2, 0    # chain hits / the last hi
 #   sector(r, half_deg) round her; disc(r) round her (rings: at her spot; a4 / a10: at the landing lock); line(len, w) ahead
 #   of her (nb / q beam: through the lock, LINE_YAW); dash_line(w) along her dash (length = the dash); pdisc(r) = a disc at
 #   the player's locked spot (the cut builder cut(): following the player until strike - LOCK_LEAD); full = the whole arena.
-# Every hit Electro 1U, #hzQuiet 1, no floor decal. Every hazard is made with an explicit hz_opts(noparry=0 | 1): a P hit
+# Every hit is physical (HIT_EL), no floor decal. Every hazard is made with an explicit hz_opts(noparry=0 | 1): a P hit
 # is announced by the parry cue CUE_LEAD t before it (CUE_KIT at blade_mid + CUE_SND), an N hit by the module's own flash
 # (FLASH: yellow / purple / blue; #mbNpOwn mb 1 keeps the framework glint off). The a8 / a13 entries are derived from the
 # scripts of section 3 by _script_hits (section 7): each cut lands on the move whose clip 'hit' meets its strike tick.
@@ -451,10 +451,10 @@ FAIL60_PUSH = (4.0, 3, 5.0)    # mboss_lib.push_ring(r, kb, to) at her landing p
 FAIL60_REFORM_T, FAIL60_P2_T = 220, 240           # g_reform 220-230 (she lands 2 b from the player), P2 decision at 240
 FAIL5_T = {'reappear': 224, 'black': 239, 'slash': 242}   # the instant-death staging (ovl black 239-242, pinkwhite +
 #                                                           scarlet_line + ult/fatal at 242)
-REVIVE = {'dist': 8.0, 'wait': 60}                # after a Ronova revive: she stands 8 b away; 60 t later lead_re {g:a13}
+REVIVE = {'dist': 8.0, 'wait': 60}                # after the instant death: she stands 8 b away; 60 t later lead_re {g:a13}
 # Switches (PLAN §0.1 questions 5-7; each one value here, the default the build proceeds with)
 ULT60_LETHAL = False      # A8 fail = the 500 per-mille hit (True: the instant death + the banner)
-ULT5_LETHAL = True        # A13 fail = the instant death (ult/fatal; Ronova's revive applies) + the banner
+ULT5_LETHAL = True        # A13 fail = the instant death (ult/fatal) + the banner
 DARK_LIGHT = True         # the `dark` look dims the walk light layer (False: fallback B, dome / moon / lanterns only)
 # The shown texts of the module are LINES, SKIP_TEXT / SKIP_KEY, WARN_TEXT here and the names of the registry. An empty one is not
 # drawn at all: no function, no call, no sound of its typing; a text put in here comes back with the next regeneration.
@@ -1372,8 +1372,8 @@ class Pattern:
       p/<key>/pause, resume (optional: redraw what pause removed)
     The pattern sets `#done hr 1` on its last tick; it never touches another pattern's state, the phase, the floors, the
     invulnerability / cine, the shield bookkeeping (only SHIELD_CALLS), the HUD or the arena look (core-owned; the
-    gauntlets request looks through arena_look). Hits only through the framework (mboss/hz/*, pj/launch, grp_new, pl_dot)
-    with the HITS tiers, Electro 1U, #hzQuiet 1, never a floor decal; counting / ghost cuts only through cut(), discs only
+    gauntlets request looks through arena_look). Hits only through the framework (mboss/hz/*, grp_new, pl_dot)
+    with the HITS tiers, never a floor decal; counting / ghost cuts only through cut(), discs only
     through disc(); end points via mv/ok inside MOVE_R."""
     key: str
     tid: int
@@ -1412,7 +1412,9 @@ class Service:
 # Writer each). rig/** (S2a, tools/build_scarlet_rig.mjs) and fx/** (S1K, tools/build_mboss_hr_fx.py) are written by
 # their own generators (OWN_GEN).
 OWN = {
-    'S3': tuple(L.HOOKS) + tuple(L.HELP_HOOKS) + ('init', 'reward', 'core/', 'ai/', 'shield/', 'ult/', 'hud/', 'ev/',
+    # (aux_hit, hz_vis, pj_end: hooks the engine no longer has; owned so that the files of an older tree are deleted)
+    'S3': tuple(L.HOOKS) + tuple(L.HELP_HOOKS) + ('aux_hit', 'hz_vis', 'pj_end',
+                                                 'init', 'reward', 'core/', 'ai/', 'shield/', 'ult/', 'hud/', 'ev/',
                                                  'test/', 'rig_stub/', 'bal_') + tuple(f'p/{k}/' for k in P1),
     'S4': tuple(f'p/{k}/' for k in P2) + ('g/',),
     'S2b': ('seq/',),

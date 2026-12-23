@@ -36,7 +36,7 @@ execute if predicate rlk:in_jump unless score #kdJ sk matches 1 run scoreboard p
 execute unless score @s swHold matches 1 if score #jBuf view matches 1.. as @e[tag=rlk_av,limit=1] if predicate rlk:on_ground run scoreboard players set #vJmp view 1
 execute unless score @s swHold matches 1 if score #jBuf view matches 1.. if score @s pmAirN matches 1..2 run scoreboard players set #vJmp view 1
 execute if score #vJmp view matches 1 run scoreboard players set #jBuf view 0
-# 점프 세기 = 아바타 자신의 jump_strength 속성(기본 0.42, 중간보스 저중력 rlk:mb_lowg 이면 × 1.19)
+# 점프 세기 = 아바타 자신의 jump_strength 속성(기본 0.42)
 execute if score #vJmp view matches 1 as @e[tag=rlk_av,limit=1] store result entity @s Motion[1] double 0.000001 run attribute @s minecraft:jump_strength get 1000000
 execute if score #vJmp view matches 1 run function rlk:player/swing/jump
 # 이동 키가 없으면: 걷다가 뗀 틱에 서고, 그 뒤에는 그대로 둔다(넉백도 그대로 받음)

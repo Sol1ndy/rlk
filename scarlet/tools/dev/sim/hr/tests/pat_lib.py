@@ -3,7 +3,7 @@
 P1 and in P2) and pat_p2.py (mx / nb / q). Each pattern is started through its test id in the H1 world (lib/hrsim.py) with
 the player in front of her, once standing and once strafing, and the run is compared with tools/mboss_scarlet/api.py:
   hit ticks = the clip events; shape / size / tier / knockback of every hazard = api.HITS (kb only where the table has it);
-  #hzNoParry of every hazard = the table's P / N; quiet, no framework visual, Electro; the parry cue exactly api.CUE_LEAD
+  #hzNoParry of every hazard = the table's P / N; Electro; the parry cue exactly api.CUE_LEAD
   t before every P hit and at no other tick; the flash sound of every N hit at its api.FLASH_AT tick (purple exactly 12 t
   before its cut, yellow >= 12 t); chain gaps >= 10 t; her aim does not turn in the last 7 t before a hit (lock = h - 7);
   the first visible motion -> the first hit >= 12 t (new clips >= 14 t, big hits >= 20 t); her body stays inside
@@ -126,7 +126,7 @@ def check_key(dp, api, S, key, ph=1, dist=3.0, label=None, end=None, new=False):
         ok_dmg &= h['dmg'] == api.DMG[tier]
         ok_kb &= h['kb'] == kb
         ok_np &= h['np'] == (1 if par == 'N' else 0)
-        ok_q &= h['quiet'] == 1 and (h['vis'] or 0) == 0 and (h['sfx'] or 0) == 0 and h['el'] == api.HIT_EL
+        ok_q &= h['el'] == api.HIT_EL
     ck(f'{lab}: shapes and sizes = api.HITS', ok_shape, bad)
     ck(f'{lab}: damage tiers = api.HITS', ok_dmg, [(h['h'], h['dmg']) for h in hz])
     ck(f'{lab}: knockback only where the table has it (the last hit of a chain)', ok_kb, [(h['h'], h['kb']) for h in hz])
@@ -135,7 +135,7 @@ def check_key(dp, api, S, key, ph=1, dist=3.0, label=None, end=None, new=False):
     early = [(h['h'], h['kb']) for h in hz if h['kb'] and h['h'] < last]
     ck(f'{lab}: knockback only on the last hit of the chain (README 0-6)', not early, early)
     ck(f'{lab}: #hzNoParry of every hazard = the P / N column', ok_np, [(h['h'], h['np']) for h in hz])
-    ck(f'{lab}: every hazard quiet, no framework visual / sound, Electro (no decal, no tele)', ok_q)
+    ck(f'{lab}: every hazard Electro', ok_q)
     # the parry cue
     cues = sorted(t for t, c, a in r0['kit'] if c == 'snd/parry_cue')
     glints = sorted(t for t, c, a in r0['kit'] if c == 'p/glint' and a.get('c') == api.CUE_KIT[1]['c'])

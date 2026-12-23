@@ -2,7 +2,7 @@
 """Offline renders of the 홍련 fx kit (tools/build_mboss_hr_fx.py): one strip per preset call, seen from the game's raised
 F5 camera (3.5 b from the seat 0.5 b over the avatar's head, looking 14 deg down past it at her).
 
-The card ray caster of the 아를레키노 kit renderer (../../../ar/s1k/render/render_kn_core.py: SimCard, the stage merges and
+The card ray caster of the 아를레키노 kit renderer (roguelike/tools/dev/sim/ar/s1k/render/render_kn_core.py: SimCard, the stage merges and
 their interpolation, billboards, tints, particles as soft dots) with the hr kit's names (custom data hrG / hrS / hrF /
 hrC, the lancex plane) on the kit's own harness (../lib/hrfxsim.py). Every strip runs the kit's own preset function at its
 executor point; she is a dark stand-in (2.0 b, the hat's brim), the player a pale one, on a crimson-grass floor.

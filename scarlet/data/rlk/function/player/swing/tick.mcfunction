@@ -6,17 +6,12 @@
 # 이벤트에 기대지 않고 매 틱 다시 구하므로, 놓친 이벤트나 사라진(또는 남은) 수정자가 있어도 다음 틱에 맞춰진다.
 scoreboard players set #swHold tmp 0
 execute if score @s atkCD matches 1.. run scoreboard players set #swHold tmp 1
-# 스킬 · 원소폭발로 끊긴 휘두르기(player/swing/cut, swCut = 그때 남은 atkCD): 그 간격이 끝날 때까지 잡지 않는다. 그 뒤에 시작한
-# 새 평타는 atkCD 가 swCut 보다 커지므로 다시 잡는다. swCut 은 atkCD 를 따라 줄어 간격이 끝나면 0이 된다.
-execute if score @s swCut matches 1.. if score @s atkCD > @s swCut run scoreboard players set @s swCut 0
-execute if score @s swCut matches 1.. run scoreboard players set #swHold tmp 0
-execute if score @s swCut matches 1.. run scoreboard players operation @s swCut = @s atkCD
 # 쉬는 상태(사망 · 지도 화면 · 선택 공간 · 보스 연출 카메라)에서는 풀린다
 execute if score @s dead matches 1 run scoreboard players set #swHold tmp 0
 # 숄더뷰 · F5 시점: view/move 가 이 값을 보고 아바타를 절반 속도로 걷게 하고(달리기 배율 없음) 점프를 하지 않는다.
 scoreboard players operation @s swHold = #swHold tmp
 # 느려지는 시간(swT = 이 휘두르기에서 지난 틱, 첫 틱 1): view/move 는 swT 가 #swSlowT(load) 이하일 때만 걷기를 늦춘다. 새 휘두르기는
-# atkCD 가 지난 틱의 값(swPrev)보다 커진 틱에 시작한다(간격 없이 이어지는 평타 · 클로린드 자동 연사도 발마다 다시 센다).
+# atkCD 가 지난 틱의 값(swPrev)보다 커진 틱에 시작한다(간격 없이 이어지는 평타도 다시 센다).
 execute unless score @s swPrev matches -2147483648.. run scoreboard players set @s swPrev 0
 execute if score @s atkCD > @s swPrev run scoreboard players set @s swT 0
 scoreboard players operation @s swPrev = @s atkCD

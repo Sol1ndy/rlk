@@ -17,18 +17,14 @@ scoreboard players operation #empty bu = #bar bu
 scoreboard players operation #empty bu -= #tr bu
 execute if score #empty bu matches ..-1 run scoreboard players set #empty bu 0
 scoreboard players operation #len bu = #fill bu
-execute unless score #buHpCol bu matches 1..10 run function rlk:bossui/run_hp {col:"#E0484B"}
-# #buHpCol 1..10: the coloured HP run (bossui/hp_col; a caller without the option pays this one test)
-execute if score #buHpCol bu matches 1..10 run function rlk:bossui/hp_col
+function rlk:bossui/run_hp {col:"#E0484B"}
 scoreboard players operation #len bu = #white bu
 function rlk:bossui/run_hp {col:"#FFFFFF"}
 scoreboard players operation #len bu = #empty bu
 function rlk:bossui/run_hp {col:"#2A2A2E"}
-# Numbers "hp/max" centred on the bar (#buNoNum 1: none; the cursor already stands at the bar end).
-execute unless score #buNoNum bu matches 1.. run function rlk:bossui/nums
-# Under bar (shield in its element colour, or a gauge).
+# Numbers "hp/max" centred on the bar.
+function rlk:bossui/nums
+# Under bar (shield, or a gauge).
 execute if score #buSubCol bu matches 1.. if score #buSubMax bu matches 1.. run function rlk:bossui/sub
-# The options hold for this draw only.
-scoreboard players set #buHpCol bu 0
-scoreboard players set #buNoNum bu 0
+# The option holds for this draw only.
 scoreboard players set #buSubSeg bu 0

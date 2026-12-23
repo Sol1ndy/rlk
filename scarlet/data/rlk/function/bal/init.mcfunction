@@ -1,5 +1,5 @@
 # @s = a new enemy, at @s (mob/setup, after rlk_mob): its tier, a full gauge and (normal / elite) the pip row under the
-# head bar. Excluded (no gauge, never groggy): boss aux / hit objects; pets never reach mob/setup.
+# head bar. Excluded (no gauge, never groggy): boss helper entities (rlk_mb_aux); pets never reach mob/setup.
 # A mob set up again (a burrower surfacing) keeps its gauge and gets its row back.
 execute if score @s balMax matches 0.. run return run function rlk:bal/re_init
 scoreboard players set @s balMax 0
@@ -8,7 +8,6 @@ scoreboard players set @s bal 0
 scoreboard players set @s balT 0
 scoreboard players set @s grgT 0
 execute if entity @s[tag=rlk_mb_aux] run return 0
-execute if entity @s[tag=rlk_mb_hit] run return 0
 execute if entity @s[tag=rlk_pet] run return 0
 # bosses: a registry boss only when its module implements the balance hooks (registry "bal", mboss/d/bal_has)
 execute if entity @s[tag=rlk_mb_body] unless function rlk:mboss/d/bal_has run return run data remove storage rlk:bal brow

@@ -1,5 +1,5 @@
 """hrfxsim.py: the mcsim harness of the 홍련 fx kit (stage HR S1K; HR/tests/test_kit.py and HR/s1k/render), a copy of the
-아를레키노 kit harness (tools/dev/sim/ar/tests/lib/knfxsim.py) with the hr tag.
+아를레키노 kit harness (roguelike/tools/dev/sim/ar/tests/lib/knfxsim.py) with the hr tag.
 
 FxSim = mcsim.Sim (vendored unchanged) + the vanilla server-tick order of the Tachy / Apep kit tests (a tick T runs the
 functions at gametime T, then gametime T + 1 and the scheduled functions), the item_display summon SNBT, stage merges,

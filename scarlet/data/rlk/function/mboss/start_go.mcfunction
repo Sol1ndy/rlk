@@ -5,7 +5,6 @@ scoreboard players set #mbLd mb 0
 scoreboard players set #mbLive mb 1
 function rlk:mboss/cleanup_aux
 function rlk:mboss/fight_vars
-execute if score #mbMode mb matches 0 in minecraft:overworld run function rlk:mboss/arena/ensure
 execute in minecraft:overworld run function rlk:mboss/ar/marker
 execute in minecraft:overworld as @e[tag=rlk_mb_arena,limit=1] at @s rotated as @s run function rlk:mboss/d/spawn
 execute unless entity @e[tag=rlk_mb_body,limit=1] run return run function rlk:mboss/start_fail

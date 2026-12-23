@@ -1,8 +1,5 @@
-// Shape helpers shared by the display-entity rigs of the big bosses (built for 야타용왕 / Azhdaha, also used by the
-// Apep Warden): lofted rock solids, sprite slabs, crossed cards, tiled boxes and 2D signed-distance shapes. Promoted
-// unchanged from azhdaha_shape.mjs @7c3e9fe (wip/az-rig R1), which becomes a re-export shim; built on
-// mboss_model_lib.mjs (unchanged). API note: tools/mboss_shape_lib.md. The Guardian, butterfly and field generator rigs
-// do not use this module.
+// Shape helpers of the display-entity rigs: lofted solids, sprite slabs, crossed cards, tiled boxes and 2D signed-distance
+// shapes. Built on mboss_model_lib.mjs. API note: tools/mboss_shape_lib.md.
 //
 // Every helper works in BLOCKS in the A-frame of one part (+X = the boss's left, +Y up, -Z forward, the part's joint
 // at the origin). A part's elements are converted to model units once, by toUnits(els, scale), where scale is the

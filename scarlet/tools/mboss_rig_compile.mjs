@@ -1,6 +1,5 @@
-// Clip compiler shared by the display-entity boss rigs (Corrupted Guardian, Moonlit Butterfly, Field Generator, and the
-// chapter bosses). Moved out of build_mboss_guardian_rig.mjs; each rig generator supplies its parts, its pose sampler
-// and its names. The opt-in rig-runtime helpers below the compiler (part and shadow summons, follow lists, tracks) are
+// Clip compiler of the display-entity rigs; a rig generator supplies its parts, its pose sampler and its names.
+// The opt-in rig-runtime helpers below the compiler (part and shadow summons, follow lists, tracks) are
 // documented in tools/mboss_shape_lib.md; a rig that does not use them builds exactly as before.
 //
 // Runtime model: the anchor (the boss body) runs rig/tick each tick; the parts follow its position and yaw, and the
@@ -180,8 +179,8 @@ export function createRigCompiler({ns, obj, fn, parts, uuidOf, tol, skipStep = (
   return {close, segments, stepViolations, compileClip, writeDispatch, writeFace};
 }
 
-// ==== rig-runtime helpers (opt-in; the Guardian, butterfly and field generator builders write their own) ===============
-// SNBT numbers as the rigs write them: the shortest JS form, a leading "0." as "." (the Azhdaha shadow's .8f).
+// ==== rig-runtime helpers (opt-in) ======================================================================================
+// SNBT numbers as the rigs write them: the shortest JS form, a leading "0." as "." (.8f).
 const fnum = v => String(+v).replace(/^(-?)0\./, '$1.');
 const uuidNbt = u => (Array.isArray(u) ? `[I;${u.join(',')}]` : u);
 const tagsNbt = t => (Array.isArray(t) ? JSON.stringify(t) : t);

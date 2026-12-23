@@ -1,17 +1,15 @@
-# From rlk:uninstall: remove everything the mid-boss framework created (arena blocks stay); every module's
+# From rlk:uninstall: remove everything the boss framework created (arena blocks stay); every module's
 # uninstall hook first (their own objectives and leftovers).
 function rlk:mboss/cleanup
 function rlk:mboss/d/uninstall
-# low gravity (mboss/lowg_on): the modifiers off every player and every entity still tagged
-execute as @a run function rlk:mboss/lowg_rem
-execute as @e[tag=rlk_lowg] run function rlk:mboss/lowg_rem
 kill @e[tag=rlk_mb_body]
 kill @e[tag=rlk_mb_aux]
 bossbar remove rlk:mboss
 bossbar remove rlk:mboss_state
 bossbar remove rlk:mboss_sub
+# 12-23d 까지의 판이 늘 불러와 두던 기본 경기장 자리(이제 load 가 푼다)
 execute in minecraft:overworld run forceload remove 176 -16 223 31
-# chapter mode: the running arena job, every arena's forceload, the music, chapter storage
+# the running arena job, every arena's forceload, the music, the storage
 function rlk:mboss/arena/abort
 schedule clear rlk:mboss/arena/job_tick
 function rlk:mboss/music/stop
@@ -42,7 +40,6 @@ data remove storage rlk:mboss camret
 data remove storage rlk:mboss built_hr_field
 data remove storage rlk:mboss look_hr_field
 scoreboard objectives remove mb
-scoreboard objectives remove mres
 scoreboard objectives remove mbHzK
 scoreboard objectives remove mbHzT
 scoreboard objectives remove mbHzW
@@ -52,8 +49,6 @@ scoreboard objectives remove mbHzD
 scoreboard objectives remove mbHzE
 scoreboard objectives remove mbHzB
 scoreboard objectives remove mbHzKD
-scoreboard objectives remove mbHzS
-scoreboard objectives remove mbHzV
 scoreboard objectives remove mbHzI
 scoreboard objectives remove mbHzR
 scoreboard objectives remove mbHzR0
@@ -69,11 +64,30 @@ scoreboard objectives remove mbHzFZ
 scoreboard objectives remove mbHzY0
 scoreboard objectives remove mbHzY1
 scoreboard objectives remove mbHzHit
-scoreboard objectives remove mbHzCol
 scoreboard objectives remove mbHzG
 scoreboard objectives remove mbHzND
+scoreboard objectives remove mbHzNP
+scoreboard objectives remove mbPlT
+scoreboard objectives remove mbPlF
+scoreboard objectives remove mbMvT
+scoreboard objectives remove mbMvN
+scoreboard objectives remove mbMvH
+scoreboard objectives remove mbMvX0
+scoreboard objectives remove mbMvY0
+scoreboard objectives remove mbMvZ0
+scoreboard objectives remove mbMvX1
+scoreboard objectives remove mbMvY1
+scoreboard objectives remove mbMvZ1
+scoreboard objectives remove mbHzStr
+scoreboard objectives remove mbHzS
+scoreboard objectives remove mbHzV
+scoreboard objectives remove mbHzCol
 scoreboard objectives remove mbHzRA
 scoreboard objectives remove mbHzRT
+scoreboard objectives remove mbHzNR
+scoreboard objectives remove mbHzSG
+scoreboard objectives remove mbHzPm
+scoreboard objectives remove mbHzPmL
 scoreboard objectives remove mbPjV
 scoreboard objectives remove mbPjT
 scoreboard objectives remove mbPjL
@@ -86,29 +100,13 @@ scoreboard objectives remove mbPjRet
 scoreboard objectives remove mbPjW
 scoreboard objectives remove mbPjK
 scoreboard objectives remove mbPjG
-scoreboard objectives remove mbPlT
-scoreboard objectives remove mbPlF
-scoreboard objectives remove mbMvK
-scoreboard objectives remove mbMvT
-scoreboard objectives remove mbMvN
-scoreboard objectives remove mbMvH
-scoreboard objectives remove mbMvX0
-scoreboard objectives remove mbMvY0
-scoreboard objectives remove mbMvZ0
-scoreboard objectives remove mbMvX1
-scoreboard objectives remove mbMvY1
-scoreboard objectives remove mbMvZ1
-scoreboard objectives remove mbT
-scoreboard objectives remove mbS
-scoreboard objectives remove mbId
-scoreboard objectives remove mbHzNR
-scoreboard objectives remove mbHzSG
 scoreboard objectives remove mbPjND
 scoreboard objectives remove mbPjNR
-scoreboard objectives remove mbPart
-scoreboard objectives remove mbHzNP
 scoreboard objectives remove mbPjNP
-scoreboard objectives remove mbHzPm
-scoreboard objectives remove mbHzPmL
+scoreboard objectives remove mbS
+scoreboard objectives remove mbId
+scoreboard objectives remove mbPart
 scoreboard objectives remove mbBol
-scoreboard objectives remove mbHzStr
+scoreboard objectives remove mres
+scoreboard objectives remove mbMvK
+scoreboard objectives remove mbT

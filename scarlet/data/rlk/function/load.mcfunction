@@ -26,7 +26,6 @@ scoreboard objectives add atkCD dummy
 scoreboard objectives add comboStep dummy
 scoreboard objectives add cboIdle dummy
 # 평타 휘두르기 느려짐(player/swing/tick) · 1인칭 점프 통계(평타 사이 간격에서 뛰면 다음 평타는 1타부터)
-scoreboard objectives add swCut dummy
 scoreboard objectives add swHold dummy
 scoreboard objectives add swT dummy
 scoreboard objectives add swPrev dummy
@@ -82,7 +81,6 @@ scoreboard objectives add dashUZ dummy
 
 # 몹
 scoreboard objectives add stunT dummy
-scoreboard objectives add frzT dummy
 
 # 공격력(고정, player/stats)
 scoreboard objectives add atk dummy
@@ -106,9 +104,6 @@ scoreboard objectives add mhp0 dummy
 scoreboard objectives add view dummy
 scoreboard objectives add avId dummy
 
-# UI 클릭 직후 중복 인식 방지
-scoreboard objectives add uiCd dummy
-
 # 몹 체력(스코어): 현재 / 최대
 scoreboard objectives add mhpC dummy
 scoreboard objectives add mhpM dummy
@@ -116,9 +111,6 @@ scoreboard objectives add mhpM dummy
 scoreboard objectives add hbW dummy
 scoreboard objectives add hbH dummy
 scoreboard objectives add hbM dummy
-
-# 일반 공격 모션
-scoreboard objectives add fxT dummy
 
 # 살짝 전진 남은 틱
 scoreboard objectives add stepT dummy
@@ -137,10 +129,6 @@ scoreboard objectives add dashUpN dummy
 
 # 접속 끊음 횟수(다시 접속하면 player/join/rejoin → rlk:flow/on_join)
 scoreboard objectives add rlkLeave minecraft.custom:minecraft.leave_game
-
-# 보스 타격의 원소 칸(mboss/hurt 가 씀; 이 팩은 원소가 없어 늘 물리 0)
-scoreboard objectives add cmEl dummy
-
 
 # 시점: 큰 제목이 떠 있는 동안 조준점 쉬기 · 지난 틱의 ttlT
 scoreboard objectives add vBig dummy
@@ -171,7 +159,7 @@ scoreboard players set #dmLen tmp 26
 forceload add 113 0 127 10
 # round D (레인 DS): 사망 연출의 시간표(틱; 체력이 0 이 된 틱 = 0). #dthFade 화면이 어두워지기 시작(레인 DM 의 #dmHead 가 있으면 그보다 #dthFadeBf 틱 앞이
 #   우선) · #dthFadeN 어두워지는 길이 · #dthRoom 검은 화면 아래에서 사망 공간으로 · #dthLift 검은 화면이 걷히기 시작 · #dthLiftN 걷히는 길이 · #dthBtn 버튼이
-#   반응하기 시작 / 「돌아가기」: #dthOut 검어지는 길이 · #dthOutH 다 검은 채로 기다리는 틱(그 뒤 결과) · #dthIn 로비가 밝아지는 길이
+#   반응하기 시작 / 「돌아가기」: #dthOut 검어지는 길이 · #dthOutH 다 검은 채로 기다리는 틱(그 뒤 결과) · #dthIn 돌아간 자리가 밝아지는 길이
 scoreboard players set #dthFade tmp 20
 scoreboard players set #dthFadeBf tmp 2
 scoreboard players set #dthFadeN tmp 30
@@ -311,7 +299,6 @@ data remove storage rlk:view opt
 data remove storage rlk:view optv
 data remove storage rlk:view st
 data remove storage rlk:view pr
-function rlk:view/rays
 team add rlk_cam
 team modify rlk_cam seeFriendlyInvisibles false
 # 경직용 팀: 몸(1인칭의 플레이어 / 숄더뷰의 아바타)이 들어 있고, 경직 중인 몹이 잠깐 들어온다
@@ -319,8 +306,8 @@ team add rlk_stun
 team modify rlk_stun seeFriendlyInvisibles false
 execute as @e[tag=rlk_av] run function rlk:view/av_drop
 kill @e[tag=rlk_view]
-# 원형 경기장 plaza(중심 200 201 8, 청크 9개; 경기장 레지스트리의 n 0, 이 팩의 보스는 쓰지 않음)도 항상 불러와 둔다: 몸체 소환 · 정리가 같은 틱에 되어야 함
-execute in minecraft:overworld run forceload add 176 -16 223 31
+# 12-23d 까지의 판이 늘 불러와 두던 옛 기본 경기장의 자리(청크 9개)를 푼다
+execute in minecraft:overworld run forceload remove 176 -16 223 31
 
 # 접속 중인 플레이어 초기화
 execute as @a[tag=player] unless score @s init matches 1 run function rlk:player/init

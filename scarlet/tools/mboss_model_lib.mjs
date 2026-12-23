@@ -1,10 +1,8 @@
-// Item-model geometry helpers shared by the mid-boss display-entity rigs (Corrupted Guardian, Moonlit
-// Butterfly, Field Generator). Moved out of guardian_geometry.mjs unchanged; the Guardian keeps thin wrappers for its defaults
-// (the CARD rectangle of a sprite, its gold ledge/knob textures).
+// Item-model geometry helpers of the display-entity rigs.
 //
 // Authoring frame ("A-frame", the rig's frame): +X = her LEFT (screen right in a front view),
 // +Y up, -Z forward; units are model units relative to the display pivot (model [8,8,8]).
-// Item models render x-mirrored in that frame (see build_raiden_rig.mjs), so every element is
+// Item models render x-mirrored in that frame, so every element is
 // converted with model = (8 - X, 8 + Y, 8 + Z); element rotations about y/z flip sign. Cards
 // show their sprite as painted (front view) from -Z; texture coordinates are solved per face
 // from the A-frame position of each corner, so the conversion never mirrors a sprite.

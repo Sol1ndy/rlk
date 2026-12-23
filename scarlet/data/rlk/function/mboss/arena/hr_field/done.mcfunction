@@ -1,5 +1,5 @@
 # (macro arjob) The last slice of a job of hr_field: the stamp of the look just built, the sentinel check (a wrong
-# sentinel restarts one full build: #arRedo). Outside a run (the dev view) the forceload goes once it is built.
+# sentinel restarts one full build: #arRedo). Outside a fight the forceload goes once it is built.
 scoreboard players set #mbArBuild mb 0
 data remove storage rlk:mboss arjob
 $data modify storage rlk:mboss built_hr_field set value "hr_field@1:$(look)"

@@ -54,12 +54,12 @@ datapack root (read only).
   bal      lane B's real gauge: a perfect parry on a strike takes exactly one pip from the attacker (cm brain, a
            projectile's owner, an elite, a boss body), once per press; tiers 1-2 / a dodge / an unparriable attack take
            none; a groggy enemy or a boss that refuses balance keeps its pips while the parry still works
-  boss     hz/np_def per shape and option, pj/launch's no-parry, hurt_dodge's #mbDodgeOk (perfect dodge / perfect parry
-           only), hz/hurt_pm through the judge (a perfect dodge avoids; a parry does not), np_glint spacing / #mbNpOwn
+  boss     hz/np_def per shape and option, hurt_dodge's #mbDodgeOk (perfect dodge / perfect parry only), np_glint
+           spacing / #mbNpOwn
   near     the perfect-window re-test at the dodge's start: a disc hazard that misses the moved body but covers the dodge
            start is a perfect dodge (no damage, reward); a no-dodge hazard is never re-tested; outside the window nothing
   raiden   land: kind / no-parry context, land_nd = #hcND (no dashInvT juggling), no knockback when parried
-  readers  화무십일홍 (queued by a dodge / perfect parry, not by i-frames), 홍련 pips (q_pf0 / q_pf1), the shield rush
+  readers  화무십일홍 (queued by a dodge / perfect parry, not by i-frames), 홍련's gauntlet segments, the shield rush
            ends on a perfect parry, Apep's parried bolt ends, the item hooks, the tutorial counter
   fx       each tier's effects (star glyph text_display, overlays only when no other big title / bottom line is up),
            the perfect dodge's red ghost and wash, the effect entities age out; nothing is aged away in its spawn tick
@@ -1365,25 +1365,21 @@ def t_context():
     body = Ent('husk', (8.5, 64.0, 0.5), (0.0, 0.0), ['rlk_mb_body', 'boss'])
     hz = Ent('marker', (2.5, 64.0, 0.5), (0.0, 0.0), ['rlk_mb_hz'])
     s.ents += [body, hz]
-    for k, want in ((1, 1), (2, 3), (3, 1), (4, 1), (5, 3), (6, 3)):
+    for k, want in ((1, 1), (3, 1), (4, 1), (5, 3)):
         s.setsc(('e', hz.id), 'mbHzK', k)
         s.setsc('#mbSrcIn', 'mb', 1)
-        s.setsc('#mbNoDodge', 'mb', 1 if k == 6 else 0)
+        s.setsc('#mbNoDodge', 'mb', 1 if k == 5 else 0)
         s.setsc('#mbNoParry', 'mb', 1 if k >= 5 else 0)
         s.call('rlk:mboss/hurt_ctx', Ctx(hz, tuple(hz.pos), tuple(hz.rot)))
         ck(f'context: boss hazard kind {k} -> boss body attacker, class 2, kind {want}, ND / NP from the one-shot inputs',
-           'rlk_hc_atk' in body.tags and G(s, '#hcC') == 2 and G(s, '#hcK') == want and G(s, '#hcND') == (1 if k == 6 else 0)
+           'rlk_hc_atk' in body.tags and G(s, '#hcC') == 2 and G(s, '#hcK') == want and G(s, '#hcND') == (1 if k == 5 else 0)
            and G(s, '#hcNP') == (1 if k >= 5 else 0))
         judge(s, K=G(s, '#hcK'), C=2, NP=G(s, '#hcNP'), ND=G(s, '#hcND'))
-    s.setsc('#mbSrcIn', 'mb', 2)
-    s.call('rlk:mboss/hurt_ctx', Ctx(hz, tuple(hz.pos), tuple(hz.rot)))
-    ck('context: a boss prop -> kind 2', G(s, '#hcK') == 2)
-    judge(s)
-    vm = Ent('zombie', (2.5, 64.0, 0.5), (0.0, 0.0), ['rlk_mob', 'miniboss'])
+    vm = Ent('zombie', (2.5, 64.0, 0.5), (0.0, 0.0), ['rlk_mob', 'boss'])
     s.ents.append(vm)
     s.setsc('#hcC', 'tmp', 0)
     s.call('rlk:player/def/ctx_va', Ctx(vm, tuple(vm.pos), tuple(vm.rot)))
-    ck('context: a vanilla attacker tagged miniboss -> attacker tag, boss class', 'rlk_hc_atk' in vm.tags and G(s, '#hcC') == 2)
+    ck('context: a vanilla attacker tagged boss -> attacker tag, boss class', 'rlk_hc_atk' in vm.tags and G(s, '#hcC') == 2)
     judge(s)
     ck('context: hit_pl through cm: a real hit leaves no rlk_hc_atk behind', (cm_hit(s, e, 10) >= 0)
        and not s.select('@e[tag=rlk_hc_atk]', pctx(s)))
@@ -1606,13 +1602,11 @@ def t_bal():
 
 
 # ================================================================================================== boss framework
-def hzm(s, K, R=2000, ND=0, Pm=None, RA=0, opt=-1, D=100):
+def hzm(s, K, R=2000, ND=0, opt=-1, D=100):
     m = Ent('marker', (2.5, 64.0, 0.5), (0.0, 0.0), ['rlk_mb_hz'])
     s.ents.append(m)
-    for o, v in (('mbHzK', K), ('mbHzR', R), ('mbHzND', ND), ('mbHzRA', RA), ('mbHzD', D)):
+    for o, v in (('mbHzK', K), ('mbHzR', R), ('mbHzND', ND), ('mbHzD', D)):
         s.setsc(('e', m.id), o, v)
-    if Pm is not None:
-        s.setsc(('e', m.id), 'mbHzPm', Pm)
     s.setsc('#hzNoParry', 'mb', opt)
     s.call('rlk:mboss/hz/np_def', Ctx(m, tuple(m.pos), tuple(m.rot)))
     return s.sc(('e', m.id), 'mbHzNP')
@@ -1622,9 +1616,7 @@ def t_boss():
     s, pl = world()
     cases = [('disc r 3.2', dict(K=1, R=3200), 0), ('disc r 4.5', dict(K=1, R=4500), 0), ('sector r 6', dict(K=3, R=6000), 0),
              ('sector r 12', dict(K=3, R=12000), 0), ('line 5 b', dict(K=4, R=5000), 0), ('line 14 b', dict(K=4, R=14000), 0),
-             ('ring', dict(K=2, R=3000), 0), ('full', dict(K=5, R=20000), 1), ('mask', dict(K=6, R=0), 1),
-             ('no-dodge disc r 2', dict(K=1, R=2000, ND=1), 1), ('per-mille disc', dict(K=1, R=2000, Pm=250), 1),
-             ('re-arm disc', dict(K=1, R=2000, RA=10), 1)]
+             ('full', dict(K=5, R=20000), 1), ('no-dodge disc r 2', dict(K=1, R=2000, ND=1), 1)]
     for name, kw, want in cases:
         ck(f'boss: np_def {name} -> {"unparriable" if want else "parryable"}', hzm(s, **kw) == want)
     # hz/init applies the explicit option
@@ -1633,9 +1625,6 @@ def t_boss():
     init = rd('mboss/hz/init')
     ck('boss: hz/init: #hzNoParry 0 / 1 / 2 overrides the rule (only -1 runs np_def)',
        'execute unless score @s mbHzNP matches 0..2 run function rlk:mboss/hz/np_def' in init)
-    launch = rd('mboss/pj/launch')
-    ck('boss: pj/launch: props parryable unless no-dodge (or #pjNoParry)', 'mbPjNP = #pjNoParry mb' in launch
-       and 'unless score @s mbPjNP matches 0..1 run scoreboard players operation @s mbPjNP = @s mbPjND' in launch)
     # hurt_dodge
     for pdg, par, want in ((1, 0, 1), (0, 3, 1), (0, 0, 0), (0, 2, 0)):
         s.setsc('#mbDodgeOk', 'mb', 0)
@@ -1643,23 +1632,7 @@ def t_boss():
         s.setsc('#parT', 'tmp', par)
         s.call('rlk:mboss/hurt_dodge', Ctx(body, tuple(body.pos), (0, 0)))
         ck(f'boss: hurt_dodge: #pdg {pdg} #parT {par} -> #mbDodgeOk {want}', G(s, '#mbDodgeOk', 'mb') == want)
-    # hz/hurt_pm through the judge
-    m = Ent('marker', (0.5, 64.0, 0.5), (0.0, 0.0), ['rlk_mb_hz'])
-    s.ents.append(m)
-    for o, v in (('mbHzK', 5), ('mbHzPm', 250), ('mbHzND', 0), ('mbHzNP', 1), ('mbHzE', 0), ('mbHzPmL', 1), ('mbHzG', 0)):
-        s.setsc(('e', m.id), o, v)
     s.setsc('#mbSt', 'mb', 1)
-    for label, setup, want_lost in (('a perfect dodge avoids', lambda: dodge(s, 1), False),
-                                    ('a perfect parry does not (unparriable)', lambda: press(s, 1), True),
-                                    ('i-frames avoid (not no-dodge)', lambda: P(s, 'dashInvT', 4), False)):
-        nopress(s)
-        full(s)
-        setup()
-        hp0 = P(s, 'curHealth')
-        s.call('rlk:mboss/hz/hurt_pm', Ctx(m, tuple(m.pos), (0, 0)))
-        lost = hp0 - P(s, 'curHealth')
-        ck(f'boss: hz/hurt_pm (250 per mille): {label}', (lost > 0) == want_lost, lost)
-        P(s, 'dashInvT', 0)
     # np_glint spacing / module opt-out
     s.setsc('#mbNpAt', 'mb', -1000000)
     s.setsc('#mbNpOwn', 'mb', 0)
@@ -1771,36 +1744,6 @@ def t_readers():
         ck(f'readers: 화무십일홍 검신합일 is queued by {label}: {"yes" if want else "no"}', (n >= 1) == bool(want), n)
         P(s, 'dashInvT', 0)
     P(s, 'it_sword_hwamu', 0)
-    # 홍련's pips: q_pf0 / q_pf1
-    for label, setup, w0, w1 in (('a dodge 2 t ago', lambda: dodge(s, 2), 1, 1), ('a dodge 3 t ago', lambda: dodge(s, 3), 0, 1),
-                                 ('a dodge 4 t ago', lambda: dodge(s, 4), 0, 0), ('an F press 0 t ago', lambda: press(s, 0), 1, 0),
-                                 ('nothing', lambda: None, 0, 0)):
-        nopress(s)
-        setup()
-        r0 = s.call('rlk:player/def/q_pf0', Ctx(None, (0, 0, 0), (0, 0)))
-        r1 = s.call('rlk:player/def/q_pf1', Ctx(None, (0, 0, 0), (0, 0)))
-        ck(f'readers: 홍련 pip window, {label}: q_pf0 {w0} / q_pf1 {w1}', (bool(r0), bool(r1)) == (bool(w0), bool(w1)), (r0, r1))
-    # a perfect-window pass asked through q_pf0 / q_pf1 (no judge call) is an avoided attack for the dodge cooldown too
-    fresh(s)
-    prepass(s, rc=True)
-    c0 = P(s, 'dashCool')
-    r0 = s.call('rlk:player/def/q_pf0', Ctx(None, (0, 0, 0), (0, 0)))
-    c1 = P(s, 'dashCool')
-    s.gt += 1
-    r1 = s.call('rlk:player/def/q_pf1', Ctx(None, (0, 0, 0), (0, 0)))
-    ck('readers: 홍련 pip query in the dodge window refunds the dodge cooldown once (18 -> 12: her 12-t chain stays doable with '
-       'dodges alone)', bool(r0) and bool(r1) and (c0, c1, P(s, 'dashCool')) == (G(s, '#dashCoolT'), G(s, '#dashCoolHitT'), G(s, '#dashCoolHitT')),
-       (r0, r1, c0, c1, P(s, 'dashCool')))
-    fresh(s)
-    P(s, 'dashCool', 7)
-    press(s, 0)
-    r0 = s.call('rlk:player/def/q_pf0', Ctx(None, (0, 0, 0), (0, 0)))
-    ck('readers: ... an F window answers the query without touching the dodge cooldown', bool(r0) and P(s, 'dashCool') == 7)
-    for g_ in list(s.select('@e[tag=rlk_dgo]', pctx(s))):
-        g_.alive = False
-    s.ents = [x for x in s.ents if x.alive]
-    nopress(s)
-    P(s, 'dashCool', 0)
     # (HI, 11-11: the rebuilt 홍련 takes a gauntlet segment on a judged perfect parry only, hr_design §1.2 - no q_pf query)
     pip = rd('boss/scarlet/shield/tick') or ''
     ck('readers: 홍련 shield/tick takes a segment on a judged perfect parry (#mbDodgeOk + #parT 3; no dashInvT, no q_pf query)',

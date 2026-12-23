@@ -27,7 +27,6 @@ scoreboard players set #stunHit tmp 1
 scoreboard players set #hitLanded tmp 0
 scoreboard players set #mobKilled tmp 0
 scoreboard players set #killBoss tmp 0
-scoreboard players set #killMini tmp 0
 # 범위(대상마다 기본 데미지에서 시작): 1 · 2 · 4타 = 3.5칸(4타 3.8칸) 안에서 몸이 바라보는 앞쪽 180도, 3타(한 바퀴) = 둘레 3.3칸
 scoreboard players operation #dmgBase tmp = #dmg tmp
 execute if score @s atkStep matches 2 as @e[tag=rlk_mob,distance=..3.3] at @s run function rlk:combat/apply_reset

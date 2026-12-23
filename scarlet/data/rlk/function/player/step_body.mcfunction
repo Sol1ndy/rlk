@@ -1,4 +1,4 @@
-# round X (x_brief 판정 1): 살짝 전진(player/nudge: 클로린드의 밤 꿰뚫기)은 보스의 몸(rlk_mb_body) 1.6칸 앞에서 멈춘다 (@s = 플레이어,
+# round X (x_brief 판정 1): 살짝 전진(player/nudge)은 보스의 몸(rlk_mb_body) 1.6칸 앞에서 멈춘다 (@s = 플레이어,
 # player/step_move_tick; 보스 몸이 아바타 3칸 안). 이번 틱의 전진(dashDX · dashDZ, 칸 × 1000)이 끝나는 자리가 보스 몸에서 1.6칸 안이고
 # 그 몸 쪽으로 가는 전진이면 여기서 끝낸다(stepT 0)
 execute store result score #bax tmp run data get entity @e[tag=rlk_body,limit=1] Pos[0] 1000

@@ -189,7 +189,7 @@ def cut_files(W):
         '# parryable (#hzNoParry 0): a perfect parry of it takes one gauge segment (shield/tick).',
         '# g/cut/tag stamps it (objective hr = s, rlk_hr_cut, the pattern tags, rlk_hr_cnt when it counts: n 1).',
         f'$scoreboard players set #g_s {OBJ} $(s)', f'$scoreboard players set #g_n {OBJ} $(n)']
-      + L.hz_opts(quiet=1, sfx=0, el=api.HIT_EL, act=2, kbdir=P1F_KB, noparry=0)
+      + L.hz_opts(el=api.HIT_EL, act=2, kbdir=P1F_KB, noparry=0)
       + ['$scoreboard players set #hzKB mb $(kb)',
          f'$execute at {PLAYER} positioned ~ {CY} ~ facing entity @s feet rotated ~180 0 run function rlk:mboss/hz/disc '
          f'{{r:{r},tell:$(t),dmg:$(dmg)}}',
@@ -685,7 +685,7 @@ class Walk:
             fail = ([f'# {key.upper()} fail (#gres 2 at T + {jt}; lethal: ULT{60 if key == "a8" else 5}_LETHAL {lethal}; @s = the body): the instant death staged',
                      '# as 홍련일섬: the pink-white flash, the scarlet line across the player\'s view (yaw 90, as CS1) rising 13 deg',
                      '# toward their right through their chest, the petal burst, the slash; ult/fatal as the player (through i-frames,',
-                     '# parries and shields; Ronova\'s revive applies). She lands 2 b in front of the player (g_reform).']
+                     '# parries and shields). She lands 2 b in front of the player (g_reform).']
                     + [x for x in (K.ovl('pinkwhite', 0, 3, 8),) if x]
                     + [x for x in (K.fixed('keep_on'),) if x]
                     + S.fx('scarlet_line', [part(DUST['crimson'], 3.0, 0.05, 0.05, 0, 60)], pos=f'{AVATAR} {at_player(1.3)}',

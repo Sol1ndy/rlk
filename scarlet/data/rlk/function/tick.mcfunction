@@ -16,7 +16,7 @@ execute if score #pcount tmp matches 2.. run return 0
 execute store result score #now cb run time query gametime
 # round V (lane VP): 퍼펙트 패링 · 퍼펙트 닷지의 박자(player/def/beat/*). 박자가 도는 동안(#btK cb)만 그 시계가 이번 틱을 정한다: 세계를 멈춘
 # 틱(#btHold cb 1)에는 아래의 적 쪽 줄들(몹의 타이머 · 근접 재판정: 각 줄의 `unless score #btHold cb
-# matches 1`)과 중간보스(mboss/main 의 첫 줄이 되돌아감: 그 틱마다의 요청 #mbLowG · #mbCam 도 지워지지 않아 저중력 · 연출 잠금이 이어진다),
+# matches 1`)과 중간보스(mboss/main 의 첫 줄이 되돌아감: 그 틱마다의 요청 #mbCam 도 지워지지 않아 연출 잠금이 이어진다),
 # 닷지 재사용 대기가 돌지 않는다.
 # #now cb = 전투 시계 = gametime − 지금까지 멈춘 틱(#btAdj cb): 창 · 잠금 · 재사용 대기는 멈추지 않은 세계의 틱 수로 센다
 execute if score #btK cb matches 1.. run function rlk:player/def/beat/clock
@@ -33,10 +33,6 @@ execute if score #dgBox cb matches 1 if score #now cb >= #dgKill cb run function
 execute as @e[tag=rlk_plkb] run function rlk:player/knockback/tick
 # 평타 휘두르기 느려짐(swHold): 이번 틱의 이동(view/move, 1인칭 점프 속성)보다 먼저 atkCD 에서 다시 구한다
 execute as @a[tag=player] run function rlk:player/swing/tick
-# 중간보스 저중력(tools/build_mboss_core.py mboss/lowg_on|off): 모듈이 이번 전투 틱에 요청했으면(#mbLowG 1) 플레이어와 아바타에 붙이고,
-# 아니면 아직 달고 있는 쪽(태그 rlk_lowg)에서 뗀다. view/tick(아바타 점프)보다 먼저
-execute if score #mbLowG mb matches 1 as @a[tag=player] run function rlk:mboss/lowg_on
-execute unless score #mbLowG mb matches 1 if entity @e[tag=rlk_lowg,limit=1] run function rlk:mboss/lowg_off
 execute as @a[tag=player] run function rlk:view/tick
 execute unless entity @a[tag=player,limit=1] if entity @e[tag=rlk_view,limit=1] run kill @e[tag=rlk_view]
 execute as @a[tag=player] run function rlk:player/tick
@@ -50,19 +46,19 @@ function rlk:flow/tick
 
 # 몹 처리 (넉백저항·경직·체력바·상태이상)
 # 팩의 몹은 팩이 지은 공간 안의 생명체뿐이다 — 상자 x -192…1089, y 120…521, z -192…769: 야생 골짜기(맵 레인 field/**: x 821…1020,
-# z -175…711, 바닥 y 201 · 언덕 ~238 · 나무 ≤ 249)와 경기장 hr_field(상자 x 832…928, z -40…56), plaza(176…223 / -16…31), 사망 공간
+# z -175…711, 바닥 y 201 · 언덕 ~238 · 나무 ≤ 249)와 경기장 hr_field(상자 x 832…928, z -40…56), 사망 공간
 # (113…127 / 0…10, y 188…202). 흐름 레인이 z 를 193 → 769 로 넓혔다(공터 Z1 ~ Z4 의 자리 표시 몹). 그 밖의 생명체(월드의 동물 · 몬스터)는
 # 체력바 · 클릭 실드 · 매 틱 처리를 받지 않는다. 예전 버전이 몹으로 만든 바깥 생명체는 0.5초마다 되돌린다(mob/outside).
-execute as @e[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960,type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mapv,tag=!rlk_mob,tag=!rlk_pet] at @s run function rlk:mob/setup
-execute as @e[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960,tag=rlk_mob,type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mapv] at @s run function rlk:mob/tick
+execute as @e[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960,type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting,tag=!rlk_mob,tag=!rlk_pet] at @s run function rlk:mob/setup
+execute as @e[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960,tag=rlk_mob,type=!minecraft:player,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,type=!minecraft:interaction,type=!minecraft:marker,type=!minecraft:item,type=!minecraft:experience_orb,type=!minecraft:arrow,type=!minecraft:area_effect_cloud,type=!minecraft:item_frame,type=!minecraft:glow_item_frame,type=!minecraft:painting] at @s run function rlk:mob/tick
 # 어그로 유지: 0.5초마다 대상이 없는 몹을 다시 덤비게
 scoreboard players add #aggT tmp 1
 execute if score #aggT tmp matches 10.. run scoreboard players set #aggT tmp 0
-execute if score #aggT tmp matches 0 as @e[tag=rlk_mob,tag=!rlk_mapv,tag=!rlk_pet] unless entity @s[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960] run function rlk:mob/outside
+execute if score #aggT tmp matches 0 as @e[tag=rlk_mob,tag=!rlk_pet] unless entity @s[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960] run function rlk:mob/outside
 execute if score #aggT tmp matches 0 as @e[tag=rlk_mob] run function rlk:mob/aggro_keep
 # 퍼펙트 패링의 멈춤(5틱) 중에 월드가 닫히면 세워 둔 몹이 NoAI 인 채로 저장된다: 다시 읽힌 뒤 0.5초 안에 푼다
 execute if score #aggT tmp matches 0 unless score #btHeld cb matches 1 as @e[tag=rlk_bt_noai] run function rlk:player/def/beat/mob_free
-# 체력바/빙결 정리: 몹 또는 체력바가 존재할 때만
+# 체력바 정리: 몹 또는 체력바가 존재할 때만
 execute if entity @e[tag=rlk_mob,limit=1] run function rlk:mob/hb_cleanup
 execute unless entity @e[tag=rlk_mob,limit=1] if entity @e[tag=rlk_hb_bg,limit=1] run function rlk:mob/hb_cleanup
 # 넘어진 채 쓰러진 작은 적의 앉은 자리
@@ -70,7 +66,6 @@ execute if entity @e[type=minecraft:block_display,tag=rlk_kd_seat,limit=1] run f
 # 몹 클릭 실드: 존재할 때만 (고아 정리 + 클릭/우클릭 폴링)
 execute if entity @e[tag=rlk_mshield,limit=1] run function rlk:combat/mshield_tick
 
-# 커스텀 몹(cm)은 이 팩에 없다(README 「열린 항목」: 몹 생성기가 마련할 것)
 # 중간보스(tools/build_mboss_core.py): 전투가 시작된 뒤에만(#mbLive) 전투 · 공격 판정 · 보스바, 몸체가 없어지면 남은 보조 엔티티와 보스바 정리
 execute if score #mbLive mb matches 1 run function rlk:mboss/main
 # 전투가 없는데 홍련의 몸 · 장식이 남아 있으면 지운다(엔딩 중에 월드를 저장하고 나갔다가 다시 열면, 처치는 이미 인정됐고 몸은 몇 틱 뒤에
@@ -85,12 +80,12 @@ execute if score #mbCam mb matches 1 as @a[tag=player,limit=1] run function rlk:
 execute unless score #mbCam mb matches 1 as @a[tag=rlk_mb_camh] run function rlk:mboss/cam/release
 # 홍련의 대사(tools/build_dialogue.py): 떠 있는 동안만. 컷신이 이번 틱에 켜는 hudHold 와 카메라를 푸는 줄(액션바를 비움)보다 뒤에
 execute if score #tkA sk matches 1 as @a[tag=player] at @s run function rlk:view/talk/tick
-# 전투 개편 C: 퍼펙트 닷지 창 동안 보스의 위험 지대 · 투사체를 닷지를 시작한 자리에서 한 번 더 판정(mboss/near_all; 몸이 이미 빠져나간 퍼펙트 닷지)
+# 전투 개편 C: 퍼펙트 닷지 창 동안 보스의 위험 지대를 닷지를 시작한 자리에서 한 번 더 판정(mboss/near_all; 몸이 이미 빠져나간 퍼펙트 닷지)
 execute if score #dgOpen cb matches 1 if score #mbLive mb matches 1 unless score #mbPause mb matches 1 unless score #btHold cb matches 1 run function rlk:mboss/near_all
 execute if score #mbBar mb matches 1 unless score #mbLive mb matches 1 run function rlk:mboss/bars_hide
 # 전투 개편 C: 패링 · 닷지 · 경고 섬광 효과의 나이(player/def/fx/world)
 execute if entity @e[tag=rlk_cb_fx,limit=1] run function rlk:player/def/fx/world
-# round V: 박자가 도는 동안의 뒤쪽 일(마네킹 캐릭터의 대역 리그, 느린 화면의 디스플레이 보간 늘이기; player/def/beat/post)
+# round V: 박자가 도는 동안의 뒤쪽 일(느린 화면의 디스플레이 보간 늘이기; player/def/beat/post)
 execute if score #btK cb matches 1.. run function rlk:player/def/beat/post
 
 # 버려진 UI 아이템 제거: 바닥에 아이템 엔티티가 하나라도 있을 때만

@@ -1,4 +1,4 @@
-# @s = the new body, at @s (start_go, right after the spawn hook): #mbTot = its full max HP; chapter mode: the first
+# @s = the new body, at @s (start_go, right after the spawn hook): #mbTot = its full max HP; the first
 # pool split (cur.phases[0] < 100).
 scoreboard players operation #mbTot mb = @s mhpM
 scoreboard players set #mbPoolPct mb 100

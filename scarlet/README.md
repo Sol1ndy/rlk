@@ -31,8 +31,8 @@
 
 | 폴더 | 내용 | 손 / 생성 |
 |---|---|---|
-| `mboss/` | 보스 엔진: 레지스트리(홍련 하나) · 시작 · 정리 · 타격 · 위험 지대 · 투사체 · 연출 카메라 · 시험 명령 | `build_mboss_core.py` |
-| `mboss/arena/`, `mboss/ar/` | 경기장 `plaza`(n 0, 쓰는 보스 없음) · `hr_field`(n 5): 짓기 · 확인 · 청크 고정 | `build_mboss_arena.py` (`ar/` 는 core) |
+| `mboss/` | 보스 엔진: 레지스트리(홍련 하나) · 시작 · 정리 · 타격 · 위험 지대 · 연출 카메라 · 시험 명령 | `build_mboss_core.py` |
+| `mboss/arena/`, `mboss/ar/` | 경기장 `hr_field`(n 5): 짓기 · 확인 · 청크 고정 | `build_mboss_arena.py` (`ar/` 는 core) |
 | `boss/scarlet/` | 홍련 모듈(패턴 · AI · 보호막 · 궁극기 · 컷신 · 엔딩) / `rig/` 리그 / `fx/` 효과 킷. 동작 · 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md` | `build_mboss_scarlet.py` / `build_scarlet_rig.mjs` / `build_mboss_hr_fx.py` |
 | `boss/test/` | 시험 별칭 `special` · `pattern` · `lock` · `kill` · `abort` · `stop` | `build_mboss_core.py` |
 | `bossui/` | 리소스팩 보스바 | `build_bossbar.py`(`--resourcepack`, `regen_all.sh` 밖: 6절) |
@@ -52,7 +52,7 @@
 
 몸의 규칙(보스와 겹치지 않음)은 `mboss/`(생성) 와 `view/` 에, 공격 중 이동 규칙은 `player/swing/` 에 있다. 몹 상자(`tick.mcfunction` 의
 세 줄 `x=-192,dx=1280,y=120,dy=400,z=-192,dz=960`: x −192 ~ 1088, y 120 ~ 520, z −192 ~ 768)는 골짜기(z 35 ~ 621)와 경기장(z −40 ~ 56)을
-모두 덮는다. 손으로 쓴 다른 상자(경기장 쓸기 · 조준 · 투사체 되돌리기)는 작은 상대 상자라 그대로다.
+모두 덮는다. 손으로 쓴 다른 상자(경기장 쓸기 · 조준)는 작은 상대 상자라 그대로다.
 
 ## 3. 고정 스탯 (`load.mcfunction` 「고정 스탯(조절 지점)」)
 
@@ -121,7 +121,7 @@
 - 정리(보상 · 훅 없음): `function rlk:mboss/cleanup`. `rlk:reset` 과 사망 뒤 `player/hook_respawn` 이 쓴다.
 - 처치: 몸이 사라지면 `mboss/sp/won` → `sp/won_kill` 순서로 간다.
   - (시험이면 시험 끝 줄) → `mboss/forget` → `flow/on_clear`. 처치 제목은 레지스트리의 `winWord` 가 비어 있어 없다(11.4).
-- 시험 깃발 `#mbTest` · `#mbForce` · `#mbLock mb` 은 전투가 끝나는 모든 길(처치 · 취소 · `mboss/cleanup`)의 `mboss/forget` 이 0 으로 한다.
+- 시험 깃발 `#mbTest` · `#mbLock mb` 은 전투가 끝나는 모든 길(처치 · 취소 · `mboss/cleanup`)의 `mboss/forget` 이 0 으로 한다.
   시험 전투가 사망이나 `rlk:reset` 으로 끝나도 다음의 진짜 시작에 남지 않는다.
 - 흐름 레인이 알아야 할 점수 · 태그:
   - 엔진 점수: `#mbOn` · `#mbLive` · `#mbKilled` · `#spOn` · `#spWait` · `#spOk` · `#mbTest mb`, 홍련 단계 `#ph hr`
@@ -168,7 +168,7 @@
 | — | `build_fade.py` · `build_blank_tex.py` | — | 화면 페이드 · 투명 텍스처 |
 
 생성기 입력:
-- `tools/mboss_registry.json`: 보스 1 · 경기장 2
+- `tools/mboss_registry.json`: 보스 1 · 경기장 1
 - `tools/field_terrain.py` · `tools/build_field.py`: 맵(골짜기 · 공터 · 관문 · 하늘 시계 · 맵 지점), 설계는 `tools/dev/plan/split/map.md`
 - `tools/mboss_scarlet/*`: 홍련 모듈
 - `tools/player_motion/lumine/moves.mjs`(아바타의 동작 · 궤적) · `skills_cut.mjs` · `skills_kick.mjs`(베타 스킬과 넉다운의 동작) · `skills_burst.mjs`(버스트 스킬의 동작) · `beat/`(퍼펙트 패링 · 닷지) · `cine/`(컷신 배우): 아바타도 배우도 루미네 하나다. 아바타 설계는 `tools/dev/plan/split/avatar.md`
@@ -195,9 +195,8 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 1. `bash tools/dev/regen_all.sh` 가 `failures: 0` 을 낸다. 커밋 뒤 한 번 더 돌리면 `git status --short` 가 비어 있다.
 2. `python3 tools/check_mboss_pack.py` 가 `0 problem(s)` 를 낸다.
-3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 26줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
+3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 6줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
    - `char/cine/c/`
-   - `mboss/hz/p/{c,r,b}/` · `mboss/pj/{b,h}/`
    - `player/def/fx/g/t_` · `view/talk/l/`(홍련의 대사)
    - `player/sk/fx/wv_`(베타 스킬의 검기)
    - `field/build/{s,fl}/`(맵 레인)
@@ -237,7 +236,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
   - 그 다음 `#cmDmg tmp`(원피해) · `#cmKB tmp`(넉백, 원천 표식 `rlk_plkb_source`)를 채우고, 플레이어로 `player/hit_in` 을 부른다.
   - 넘어뜨리는 강한 타격이면 부르기 전에 `#hitStr sk` 를 1(슈퍼아머까지 깨면 2)로 둔다. `player/hit_in` 이 쓰고 0 으로 되돌린다.
 - 박자(퍼펙트 패링 · 닷지)가 세계를 멈춘 틱(`#btHold cb 1`)에는 몹 타이머를 멈춘다. 몹 리그를 박자에 맞추려면 `player/def/beat/st/*` 에
-  몹 부품 태그를 더한다. 지금은 보스 부품 `rlk_mb_part` 와 투사체 `rlk_mb_pj` 만 있다.
+  몹 부품 태그를 더한다. 지금은 보스 부품 `rlk_mb_part` 만 있다.
 - 튜토리얼 안내 글(지금은 없다: 11.4)을 넣으면 튜토리얼 구역에서만 띄운다. 홍련전 안은 팁 금지다.
 - 지금 공터의 몹은 흐름의 자리 표시 몹(바닐라 좀비 · 대본대로 베는 수련 검객)이다(11.3). 이 규칙대로 피해 문맥을 채워 때린다.
 
@@ -272,15 +271,11 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 - 몹 생성기가 없다(8절). 튜토리얼 몹은 지금 흐름의 자리 표시 몹이다(11.3).
 - 아바타의 스킨은 루미네다. 사용자 스킨은 아직 없다(바꾸는 법: `tools/dev/plan/split/avatar.md` 1절).
 - 리소스팩에는 12-23e 부터 이 게임이 쓰는 것만 있다(6절 `rp_trim.py`). 데이터팩이 이름을 부르면 남으므로, 흐름이 부르지 않는 시험 함수만 쓰는 킷의 그림도 들어 있다.
-- `plaza` 경기장(n 0)은 레지스트리 형식 때문에 남았고, `load` 가 늘 그 청크를 고정한다. 쓰는 보스가 없으니 빼도 된다.
-- `tools/dev/sim/` · `tools/dev/plan/` 은 `roguelike/` 에서 그대로 옮긴 시험 도구 · 문서다.
-  - 지운 시스템의 스위트(ap · ar · az · ch2 · ch3 · dt · it · mb* · navia · rd · tele · tk · z*)가 남아 있다.
-  - 홍련 스위트 `hr/` 는 고정 스탯 · 물리 타격에 맞춰 다시 보지 않았다.
+- `tools/dev/plan/` 과 홍련 스위트 `tools/dev/sim/hr/` 는 `roguelike/` 에서 옮긴 문서 · 시험 도구다. `hr/` 는 고정 스탯 · 물리 타격에 맞춰 다시 보지
+  않았고, 몇 스위트는 `roguelike/` 의 파일이 있어야 돈다(`tools/dev/sim/README.md`).
 - `tools/mboss_scarlet/api.py` 의 단계별 파일 소유 표(`_OWN_FILES` · `FILES_9_1`)는 개발 기록이다. 지운 경로(`items/` · `player/hr_moon` …)를 그대로 적고 있다.
 - 1절의 「생성기 계약 때문에 남은 것」(리그 `ev_*` 동작 · 배우 `coda` · 효과 킷 `ev_*` · `arrive_rift` 프리셋)은 부르는 곳이 없다. 빼려면 리그 ·
   배우 · 킷 생성기에서 함께 빼고 새 리소스팩을 낸다(킷 그림의 자리 번호가 바뀐다).
-- 손으로 쓴 몇 파일의 주석이 아직 나루카미 · 커스텀 몹을 말한다(`player/def/judge` · `ghost_on` · `dodge_stamp` · `beat/hold_on` · `beat/clock` ·
-  `death/av_place`). 코드 줄은 없다.
 - 시험 봇 `tools/dev/prof/bot.py` 의 `swapf`(F 키)는 이제 패링을 누른다(26.3 의 player_action 7). 다만 공격에 맞춰 패링 · 닷지하는 봇
   스크립트는 아직 없어서, 실제 고정 스탯으로 끝까지 싸우는 균형 확인은 하지 않았다(공터의 수련 검객에는 `flow_copy.sh` 의 도우미가
   신호에 맞춰 패링 · 닷지를 부른다: 7절 7). 봇은 바닐라 사망에 바로 부활을 보낸다(`immediate_respawn` 의 클라이언트처럼).

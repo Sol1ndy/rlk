@@ -1,7 +1,7 @@
 # @s = 플레이어, at 몸(player/dash_go: 닷지마다 도장 하나). 닷지 시각 도장: dgAt = 지금, 퍼펙트 창의 끝 #dgEnd = 지금 + #dgPW - 1, 그 다음 틱에
 # 표식을 지움(#dgKill; rlk:tick → player/def/box_end, #dgBox cb 1 = 지울 표식이 있음). 표식 rlk_dgo = 시작한 자리의 몸 크기 상자
-# (interaction 0.6 × 1.8, 클릭을 받지 않는 자리 표시, 몸이 보던 쪽을 봄: 붉은 잔상의 방향): 창이 열린 동안 커스텀 몹 · 보스 위험 지대 ·
-# 투사체 · 나루카미는 몸 대신 이 자리로도 판정한다(player/def/ghost_on)
+# (interaction 0.6 × 1.8, 클릭을 받지 않는 자리 표시, 몸이 보던 쪽을 봄: 붉은 잔상의 방향): 창이 열린 동안 보스의 위험 지대는
+# 몸 대신 이 자리로도 판정한다(player/def/ghost_on)
 # 시각 도장이 없는 플레이어(전투 개편 전 저장)의 첫 닷지: 도장을 쓰기 전에 비운다(판정이 나중에 비우면 이 닷지가 지워진다)
 execute unless score @s parHit matches -2147483648.. run function rlk:player/def/reset
 execute store result score #now cb run time query gametime

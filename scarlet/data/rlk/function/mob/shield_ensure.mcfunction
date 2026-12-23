@@ -1,7 +1,5 @@
 # 중간보스 무적(등장 · 쓰러짐 · 모듈의 무적 동작): 클릭 실드 없음
 execute if entity @s[tag=rlk_mb_inv] run return 0
-# 클릭 실드가 없는 보스(레지스트리 shield false → rlk_mb_noshield): 클릭 실드 없음
-execute if entity @s[tag=rlk_mb_noshield] run return 0
 # @s = 몹, at @s. 클릭 실드(인터랙션) 생성/추적/동기화 표시
 # msid 부여
 execute unless score @s msid matches 1.. run scoreboard players add #msidC tmp 1

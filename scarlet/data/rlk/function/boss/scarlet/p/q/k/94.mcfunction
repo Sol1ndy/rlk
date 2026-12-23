@@ -2,8 +2,6 @@
 execute if score #q_hit hr matches 1 run scoreboard players set #hzEl mb 0
 execute if score #q_hit hr matches 1 run scoreboard players set #hzKB mb 3
 execute if score #q_hit hr matches 1 run scoreboard players set #hzKBDir mb 2
-execute if score #q_hit hr matches 1 run scoreboard players set #hzSfx mb 0
-execute if score #q_hit hr matches 1 run scoreboard players set #hzQuiet mb 1
 execute if score #q_hit hr matches 1 run scoreboard players set #hzNoParry mb 1
 execute if score #q_hit hr matches 1 run scoreboard players set #hzStr mb 2
 execute if score #q_hit hr matches 1 at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] rotated as @s positioned ~ 201 ~ run function rlk:mboss/hz/disc {r:24,tell:1,dmg:54}

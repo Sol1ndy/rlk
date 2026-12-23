@@ -1,7 +1,7 @@
 # 피격 대상에 데미지 표시 + 타격 이펙트 후 체력 차감 (@s = 몹, at @s)
 # 입력: #dmg = 데미지, #crit = 치명타(0/1), #stunHit = 경직 여부(0/1), #skillDmg = 스킬 데미지 여부(0/1), #trueDmg = 진짜 피해(0/1)
 #       ※ 호출 전에 combat/clear_atkflags 로 초기화한 뒤 필요한 값만 설정할 것
-# 출력: #hitLanded, #mobKilled(처치 수 누적), #killBoss(boss 태그 처치), #killMini(miniboss 태그 처치)
+# 출력: #hitLanded, #mobKilled(처치 수 누적), #killBoss(boss 태그 처치)
 # scarlet/ 팩: 모든 피해는 물리(원소 부착 · 반응 · 저항 · 레벨 보정 없음). 처치해도 경험치 · 골드 · 회복 구슬 · 아이템이 없다
 # 중간보스: 쓰러지는 중에는 아무 피해도 받지 않음, 무적(rlk_mb_inv: 등장 · 모듈의 무적 동작)은 진짜 피해(#trueDmg)만 받음
 execute if entity @s[tag=rlk_mb_dying] run return 0
@@ -11,8 +11,6 @@ scoreboard players set #hitLanded tmp 1
 execute if entity @s[tag=rlk_mb_body] unless score #trueDmg tmp matches 1 run function rlk:mboss/d/on_hit
 # 피해 보정(균형치 · 보스별 받는 피해). 진짜 피해는 건너뜀
 execute unless score #trueDmg tmp matches 1 run function rlk:combat/apply_mods
-# 중간보스 보조 오브젝트(rlk_mb_hit): 몸체와 똑같이 보정된 피해를 모듈로 넘기고 여기서 끝(처치 없음)
-execute if entity @s[tag=rlk_mb_hit] unless score #trueDmg tmp matches 1 run return run function rlk:mboss/aux_hit
 # 대미지 숫자 색(물리)
 function rlk:combat/color
 execute store result storage rlk:combat dmg int 1 run scoreboard players get #dmg tmp
@@ -44,7 +42,6 @@ scoreboard players operation #mobHP tmp = @s mhpC
 scoreboard players operation #mobHP tmp -= #dmg tmp
 execute if score #mobHP tmp matches ..0 run scoreboard players add #mobKilled tmp 1
 execute if score #mobHP tmp matches ..0 if entity @s[tag=boss] run scoreboard players set #killBoss tmp 1
-execute if score #mobHP tmp matches ..0 if entity @s[tag=miniboss] run scoreboard players set #killMini tmp 1
 # 중간보스: 몸체는 쓰러지는 연출 뒤에 사라짐
 execute if score #mobHP tmp matches ..0 if entity @s[tag=rlk_mb_body] run function rlk:mboss/death_start
 execute if score #mobHP tmp matches ..0 unless entity @s[tag=rlk_mb_body] run kill @s

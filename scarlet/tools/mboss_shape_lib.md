@@ -1,34 +1,11 @@
-# Shared rig libraries for the big bosses: `mboss_shape_lib.mjs` and the RIGLIB extras
+# Shared rig libraries: `mboss_shape_lib.mjs` and the extras of `mboss_rig_compile.mjs`
 
-The RIGLIB stage of the 야타용왕 (Azhdaha) plan (`az/plan.md` Rig decision change 2, §7) adds two things to the shared
-display-entity rig libraries. Both are opt-in and back-compatible: the Guardian, butterfly and field generator rigs
-build byte-identical outputs (§4).
-
-- `tools/mboss_shape_lib.mjs` (new): the shape helpers of the Azhdaha R1 rig, promoted unchanged from
-  `azhdaha_shape.mjs` @7c3e9fe (`wip/az-rig`). The Azhdaha rig (from R3) and the Apep rig import it.
+- `tools/mboss_shape_lib.mjs`: the shape helpers of the display-entity rigs.
 - `tools/mboss_rig_compile.mjs`: a per-part translation tolerance `tol.tp`, plus rig-runtime helpers (part and shadow
   summons with a per-rig culling box and view range, follow lists per body state, `follow_y` sink offsets, the
-  static-anchor follow skip, track fitting for the manifest's proxy columns, a culling-box check).
+  static-anchor follow skip, track fitting for the manifest's proxy columns, a culling-box check). All of them are opt-in.
 
-`mboss_rig_clips.mjs`, `mboss_model_lib.mjs`, `mboss_paint_lib.mjs` and `mboss_rig_math.mjs` are unchanged. Rig
-branches do not edit these libraries; requests go to a RIGLIB stage, with a new identity proof.
-
-## 1. Switching `azhdaha_shape.mjs` to the shim (R3)
-
-Replace the whole file with:
-
-```js
-// Re-export shim: the shape helpers moved to the shared mboss_shape_lib.mjs (RIGLIB); kept so the region modules'
-// imports stay valid.
-export * from './mboss_shape_lib.mjs';
-```
-
-The region modules (`azhdaha_{head,body,legs,tail,materials}.mjs`) keep their imports. The tile and wrap registries
-are the same objects through the shim. This was tested on R1 7c3e9fe: with the shim and the new `mboss_rig_compile.mjs`,
-the datapack tree, the manifest and the whole resource pack are byte-identical to the R1 build (§4). Apep imports
-`./mboss_shape_lib.mjs` directly. Its temporary `apep_shape.mjs` becomes the same shim.
-
-## 2. `mboss_shape_lib.mjs`
+## 1. `mboss_shape_lib.mjs`
 
 **Units and frame.** Every helper works in **blocks** in the A-frame of one part: +X is the boss's left, +Y is up and
 −Z is forward. The part's joint is at the origin. `toUnits(els, scale)` converts a part's elements to model units once,
@@ -114,9 +91,9 @@ Options:
 **Registries are module state**, one per build process. A rig registers its tiles before it builds its models. Two
 rigs built in one process need distinct sprite names.
 
-## 3. Extras in `mboss_rig_compile.mjs`
+## 2. Extras in `mboss_rig_compile.mjs`
 
-### 3.1 `tol.tp`: translation tolerance per part
+### 2.1 `tol.tp`: translation tolerance per part
 
 ```js
 createRigCompiler({..., tol: {t: .012, s: .015, rDefault: 1, r: {...}, tp: {t1: .03, t2: .03, chest: .03}}})
@@ -124,12 +101,11 @@ createRigCompiler({..., tol: {t: .012, s: .015, rDefault: 1, r: {...}, tp: {t1: 
 
 - `close()` uses `tol.tp[part] ?? tol.t`. Without `tp` nothing changes.
 - An unknown part name in `tp` throws.
-- Use about 0.03 b on the long tail and torso parts and keep 0.012 on the head and paws (`az/understand/rigtech.md`
-  §2.8: the probe burrow went from 23.5 to 11.1 keys/t). In the self-check, a 6 b segment swinging 60° in 30 t went
-  from 19 to 10 keys at 0.035 b.
+- Use about 0.03 b on long parts and the torso and keep 0.012 on the head and hands. In the self-check, a 6 b segment
+  swinging 60° in 30 t went from 19 to 10 keys at 0.035 b.
 - The first segment of a clip is still the forced blend-in (≥ `blend` ticks).
 
-### 3.2 Summons: per-rig culling box and view range
+### 2.2 Summons: per-rig culling box and view range
 
 ```js
 summonPart({uuid, tags, item, brightness, pose, viewRange = 3, cull = {width: 16, height: 16}, sky = 15})
@@ -137,17 +113,14 @@ summonShadow({uuid, tags, item, radius = 4.5, strength = .8, viewRange = 3, cull
 cullOverhang([x, y, z], cull)   // blocks outside the box (> 0), for the builder's per-clip extents check
 ```
 
-- `summonPart` writes the existing rigs' part summon string. `uuid` is the int-array SNBT or `[a, b, c, d]`, `tags` a
-  list and `pose` a display transform `{t, q, s}`. It reproduces every part summon of the four shipped rigs (Guardian
-  29, butterfly 30, field generator 29, Azhdaha R1 46).
-- Azhdaha passes `cull: {width: 30, height: 12}, viewRange: 3` (R4). Apep passes `{width: 30, height: 16}`.
-- `summonShadow` is the empty-model shadow display (rigtech §2.7). Its radius is at most 64. Azhdaha keeps UUID slot
-  0x40.
+- `summonPart` writes the summon string of one part. `uuid` is the int-array SNBT or `[a, b, c, d]`, `tags` a list and
+  `pose` a display transform `{t, q, s}`.
+- `summonShadow` is the empty-model shadow display. Its radius is at most 64.
 - `cullOverhang` is **radial**. The culling box is axis-aligned in world space and does not turn with the yaw, so
-  hypot(x, z) ≤ width / 2 is the condition that holds at every yaw. R1's per-axis check under-reports at diagonal yaws
-  by up to 41 %. Buried points (y < 0) do not count, and width or height 0 means culling is off.
+  hypot(x, z) ≤ width / 2 is the condition that holds at every yaw. Buried points (y < 0) do not count, and width or
+  height 0 means culling is off.
 
-### 3.3 Follow: per-state lists, `follow_y` sink offsets, static-anchor skip
+### 2.3 Follow: per-state lists, `follow_y` sink offsets, static-anchor skip
 
 ```js
 const F = createRigFollow({ns: NS, obj: 'azRig', fn, uuidOf: n => (n === 'shadow' ? SHADOW_UUID : uuidOf(n)),
@@ -172,9 +145,7 @@ F.info()                            // lists, fixed, sink table, objectives, fun
 | `follow/sink`, `follow/<list>_y[/a_b]` | The dispatch trees, with at most 6 leaves per file. |
 
 - **Classic form.** With one list, no `sink` and no `staticSkip`, `write()` writes only the classic `follow` (the
-  comment and the tp lines), byte-identical to what the rigs write today. `S:riglib/r3_consumer_patch.py` switches the
-  R1 builder to `summonPart` / `summonShadow` / `createRigFollow` in this form with no output change. R3 can start
-  from it.
+  comment and the tp lines).
 - **Selecting a list or an offset.** `listLines` and `sinkLines` reset `<obj>Qx`, so a change of list or offset always
   moves the parts on the next follow, even while the anchor stands still.
 - **Showing parts again.** Select the full list ≥ 1 tick before a clip shows the hidden parts, so they never slide in
@@ -184,12 +155,11 @@ F.info()                            // lists, fixed, sink table, objectives, fun
   keys. Tick 0 follows with the offset that is in force when the clip starts (normally 0). A clip that starts sunk keeps
   its parts hidden on tick 0, or the caller selects the offset before `play`.
 - **Offsets are outside the pose.** The pose keeps the root unsunk, and the builder adds dy(t) in its own pose checks
-  and proxy points. The hidden-state root z offset of Rig decision change 1 stays in the pose: hidden parts cost no
-  keys.
+  and proxy points.
 - **Static skip granularity.** The cache works on 0.01 b / 0.01° steps, so parts can lag by less than 0.01 b. The ×100
-  ints limit the coordinates to |x|, |z| < 21 M blocks. The arenas are near x 200, z 25.
+  ints limit the coordinates to |x|, |z| < 21 M blocks.
 
-### 3.4 Tracks: proxy columns and tail points as keys + lerp
+### 2.4 Tracks: proxy columns and tail points as keys + lerp
 
 ```js
 fitTrack(samples, {tol = .15})   // -> [[t, sample], ...]
@@ -205,19 +175,3 @@ trackAt(keys, t)                 // the value at tick t
   fit exactly.
 - **Keys.** The fit is greedy, like the part segments. The first and last ticks are always keys, and linear
   interpolation reproduces every sample within `tol`.
-- **Where the keys go.** This is the "px track compile" of FW-17: the rig writes the keys into the manifest (`px`
-  `{x, z, top}` keys + `lerp`, plan §3.6), and the framework compiles them into its `px/*` functions (plan §3.3). The
-  rig owns no proxy runtime.
-
-## 4. Proofs (RIGLIB, on M0 = 99bc097)
-
-Scripts and logs are in `S:riglib/` (scratchpad `riglib/`).
-
-| check | result |
-|---|---|
-| The Guardian, butterfly and field generator rigs rebuilt (painted) into an M0 copy (`before/`) and into a copy with the new libraries (`after/`), with `build_rigs.sh` and `hash_rigs.sh` | Identical: RP textures, item models and item definitions per rig; DP `F:mboss/<rig>/rig/**` (1429 / 1150 / 2936 files); the three manifests; the Guardian screen font; `atlases/items.json`. `diff -r` of the whole datapack trees (minus the changed library sources) and of the whole RPs is empty. The M0 rebuild also equals the committed tree and the shipped RP `rp_final9`. |
-| The builders' self-checks (`checkBounds`, step and segment rotation limits, alignment and floor checks, atlas budgets) | All pass on both builds. The warnings (3 Guardian half-tick notes) are the same as on M0. |
-| The Azhdaha R1 rig (7c3e9fe) with `azhdaha_shape.mjs` as the shim and the new `mboss_rig_compile.mjs` (`r1b/`) | The datapack tree, the manifest and the whole RP are byte-identical to the R1 build (`r1a/`), which equals commit 7c3e9fe. |
-| The R1 builder switched to `summonPart` / `summonShadow` / `createRigFollow` (classic) by `r3_consumer_patch.py` (`r1c/`) | Byte-identical outputs. |
-| `tests/test_riglib.mjs`: tol.tp, tracks, follow files, summons, culling and the shape-lib exports | 28 checks. |
-| `tests/run_follow.py`: the follow functions in the scratch mcfunction interpreter (`mb3/tests/mcsim.py` + UUID targets) | 16 checks: lists, fixed shadow, sink trees, static skip, follow_now, and a sinking clip through `rig/tick` (offset = dy(t) on every clip tick t ≥ 1). |

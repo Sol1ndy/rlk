@@ -1,8 +1,7 @@
-// Vector / quaternion helpers and forward kinematics shared by the mid-boss display-entity rigs
-// (Corrupted Guardian, Moonlit Butterfly); guardian_rig_math.mjs re-exports this module.
+// Vector / quaternion helpers and forward kinematics of the display-entity rigs.
 // Frame: +X = her left, +Y up, -Z forward, blocks; the floor point under her is the origin.
 // Quaternions are [x, y, z, w]; euler triples are degrees applied X, then Y, then Z
-// (q = Rz * Ry * Rx, as build_raiden_rig.mjs). Pitch +X leans back, -X bows forward; yaw +Y
+// (q = Rz * Ry * Rx). Pitch +X leans back, -X bows forward; yaw +Y
 // turns her to her right; roll +Z tips the top toward her right.
 export const rad = d => d * Math.PI / 180;
 export const add = (a, b) => a.map((x, i) => x + b[i]);

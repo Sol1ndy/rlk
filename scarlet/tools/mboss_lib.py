@@ -1,13 +1,12 @@
-"""Shared helpers for the mid-boss (중간보스) generators. Importing this module has no side effects.
+"""Shared helpers for the boss generators. Importing this module has no side effects.
 
-Used by tools/build_mboss_core.py, tools/build_mboss_arena.py and every boss module generator
+Used by tools/build_mboss_core.py, tools/build_mboss_arena.py and the boss module generator
 (tools/build_mboss_<id>.py). The runtime contract these helpers target is documented in
-README.md (중간보스) and in the framework comments of F:mboss/*.
+README.md and in the framework comments of F:mboss/*.
 """
 from pathlib import Path
 import importlib
 import json
-import math
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,26 +17,22 @@ REGISTRY = ROOT / 'tools/mboss_registry.json'
 # Hooks every boss module implements as F:<fn root>/<hook>.mcfunction (fn_root: mboss/<id> or the entry's "fn"; stubs allowed).
 # 'test' is a macro hook ({id:N}); the rest take no arguments. 'uninstall' is dispatched to every enabled
 # module (not only the running one): it removes what the module itself created (e.g. its rig objectives).
-HOOKS = ['spawn', 'intro_tick', 'tick', 'on_hit', 'aux_hit', 'incoming', 'pause', 'resume',
-         'death_start', 'death_tick', 'cleanup', 'reload', 'bars', 'hz_vis', 'pj_end', 'test', 'uninstall']
+HOOKS = ['spawn', 'intro_tick', 'tick', 'on_hit', 'incoming', 'pause', 'resume',
+         'death_start', 'death_tick', 'cleanup', 'reload', 'bars', 'test', 'uninstall']
 ALL_MODULE_HOOKS = {'uninstall'}
 MACRO_HOOKS = {'test': ['id']}
 # Every module also writes F:<fn root>/test/help (no macro): its test numbers with their names, shown by
 # /function rlk:mboss/test/pattern {id:"help"} (and lock / the rlk:boss/test aliases) through mboss/d/test_help.
 HELP_HOOKS = ['test/help']
-# Chapter bosses (kind "chapter", AZ-CM) implement the 17 hooks plus these (not macros): prep = the domain entrance
-# build (@s = the kind-9 zone marker, at it): writes rlk:mboss cprep.<id>.{gate,title,sub} (scratchpad az/contract/cm.md 5.3).
-CHAPTER_HOOKS = ['prep']
-# Special bosses (kind "special", D0 of the Tachy plan: scratchpad tk/PLAN.md §7-8, tk/contract.md): reached through a
-# room rift (F:room/rift, F:mboss/sp), fought in their own arena in chapter mode, rewarded with a level-up + picks boxes.
-# They implement the 17 hooks + test/help (no prep); the framework (F:mboss/sp, tools/build_mboss_core.py) runs them in
-# chapter mode (#mbMode 1, #mbKind 2) and routes their incoming hook through the floor (mboss/cb/inc/<id>) as a chapter's.
+# A boss (kind "special", the only kind this pack has) is started by F:mboss/sp (the flow, or F:boss/test/special), fought in
+# its own arena and implements HOOKS + HELP_HOOKS; the framework (F:mboss/sp, tools/build_mboss_core.py) routes its incoming
+# hook through the damage floor (mboss/cb/inc/<id>). SPECIAL_HOOKS = what this kind needs beyond that (nothing).
 SPECIAL_HOOKS = []
 # Optional special hooks (hr FN-b, S1 of the 홍련 plan: scratchpad hr/PLAN.md §7.1.4, hr/contract.md §3.1): registry flag ->
 # hook. Required only when an enabled special entry sets the flag (true): it then implements F:<fn root>/<hook> (no macro;
 # @s = the player, not positioned) and the core writes one literal line for it in F:mboss/sp/reward (special_hook_line),
-# so entries without the flag keep their outputs. rwHook: called once per kill after the reward title and the level-up,
-# before the rift collapse (cur and #mbId still set, #mbOn 0).
+# so entries without the flag keep their outputs. rwHook: called once per kill after the clear title
+# (cur and #mbId still set, #mbOn 0).
 SPECIAL_OPT_HOOKS = {'rwHook': 'reward'}
 # Registry fields of roguelike/ this pack removed (the roll, chapters, the economy, the level system, elements, the rift):
 # load_registry refuses an entry that still has one, so no generator reads a stale value.
@@ -63,54 +58,29 @@ WIN_WORD_MAX = 12
 NP_LEAD = 12
 NP_LEAD_BIG = 20
 
-# #elem numbering (combat/apply): 0 physical 1 pyro 2 hydro 3 electro 4 cryo 5 geo 6 anemo 7 dendro 8 void
-ELEM_NAMES = ['물리', '불', '물', '번개', '얼음', '바위', '바람', '풀', '공허']
-# bossui under-bar colour codes: 1 electro 2 pyro 3 hydro 4 cryo 5 geo 6 anemo 7 dendro 8 gold 9 green
-ELEM_TO_BU = {0: 8, 1: 2, 2: 3, 3: 1, 4: 4, 5: 5, 6: 6, 7: 7, 8: 2}
-# Telegraph particle colours per element, chosen for contrast on the pale marble floor.
-HZ_COLOURS = {
-    0: (0.86, 0.16, 0.18),   # physical: crimson
-    1: (1.00, 0.38, 0.10),   # pyro
-    2: (0.18, 0.55, 1.00),   # hydro
-    3: (0.70, 0.30, 1.00),   # electro
-    4: (0.30, 0.82, 0.95),   # cryo
-    5: (0.90, 0.52, 0.06),   # geo: deep amber (pale gold vanishes on white marble)
-    6: (0.25, 0.85, 0.70),   # anemo
-    7: (0.45, 0.80, 0.15),   # dendro
-    8: (0.85, 0.15, 0.40),   # void
-}
-STRIKE_COLOUR = (1.0, 0.97, 0.88)
 
-
-RES_KEYS = {str(k) for k in range(9)} | {'*'}
-# The plaza's arena box (build_mboss_arena.py: centre -24..+23, y 190..240; the core's @FL@ forceload box).
-PLAZA_BOX = (-24, 190, -24, 23, 240, 23)
-
-
-# Block rectangles (x0, z0, x1, z1) force-loaded outside the chapter arenas (F:load, F:room/setup, the plaza of
-# F:mboss/arena): a chapter arena box (load_registry) may not share a chunk with them.
+# Block rectangles (x0, z0, x1, z1) force-loaded outside the arenas (F:load): an arena box (load_registry) may not share a
+# chunk with them.
 FIXED_FORCELOADS = {
-    'dungeon (room/setup)': (-64, -64, 63, 63),
-    'lobby (load)': (80, 14, 134, 64),
-    'item room (load)': (104, 4, 104, 4),
-    'plaza (mboss arena)': (176, -16, 223, 31),
+    'death room (load)': (113, 0, 127, 10),
+    'far chunk (load)': (1000000, 1000000, 1000000, 1000000),
 }
 
 
-# Vanilla music events a chapter boss may name (cm.md 10; sounds.json of 26.3, asset index 34): event -> the length of
-# every track it can play, in ticks (rounded down; measured from the .ogg files, AP-FW 2026-10-21). An event with several
+# Vanilla music events a boss may name (sounds.json of 26.3, asset index 34): event -> the length of
+# every track it can play, in ticks (rounded down; measured from the .ogg files). An event with several
 # tracks is a random pool: every playsound picks one, so a loop period shorter than its longest track would cut the picked
-# track (APEP-08). A pool's `len` is therefore 0 (play once) or a re-pick period >= its longest track (music_len).
+# track. A pool's `len` is therefore 0 (play once) or a re-pick period >= its longest track (music_len).
 MUSIC_TRACKS = {
     'minecraft:music.end': [18090],
     'minecraft:music.dragon': [6883],
     'minecraft:music.overworld.deep_dark': [6870, 6068],
     'minecraft:music.nether.soul_sand_valley': [5600, 5189, 6076, 6376, 4789],
-    # Tachy S1 (2026-10-29, the same asset index 34): the basalt deltas pool holds the same five nether tracks
+    # the basalt deltas pool holds the same five nether tracks
     'minecraft:music.nether.basalt_deltas': [5600, 5189, 6076, 6376, 4789],
     'minecraft:music.overworld.lush_caves': [6627, 4031, 5923, 6881, 4104, 6859, 5617, 5210, 5571, 5502, 6400, 5935, 6254,
                                              6492, 4595],
-    # ar S1 (2026-11-02, the same asset index 34; sounds.json 7975165a): ballad_of_the_cats, concrete_halls,
+    # (sounds.json 7975165a): ballad_of_the_cats, concrete_halls,
     # crimson_forest/chrysopoeia (48 kHz, 14 564 352 samples = 303.42 s), dead_voxel, warmth (the nether pool's values)
     'minecraft:music.nether.crimson_forest': [5600, 5189, 6068, 6076, 4789],
     # hr S1 (2026-11-04, FN-e; the same asset index 34 = sha1 e787e8af, sounds.json 7975165a): the last-page granule
@@ -129,14 +99,12 @@ def music_len(ev):
 
 
 def load_registry():
-    """The registry (schema v2), validated: unique ids / n across mid-boss and chapter entries, the chapter-entry rules of
-    scratchpad az/contract/cm.md 2.2 and the arena entries of 2.3."""
+    """The registry, validated: unique ids / n, the rules of a boss entry and of the arena entries."""
     data = json.loads(REGISTRY.read_text(encoding='utf-8'))
     ids, ns = set(), set()
     arenas = data.get('arenas', {})
-    assert 'plaza' not in arenas, 'arenas{} never holds the plaza (it is the top-level arena)'
     arn = set()
-    # chunk rectangles (cx0, cz0, cx1, cz1) a chapter arena's forceload must never touch: its fl_off would release them
+    # chunk rectangles (cx0, cz0, cx1, cz1) an arena's forceload must never touch: its fl_off would release them
     fl_taken = {f'fixed forceload {k}': tuple(v >> 4 for v in r) for k, r in FIXED_FORCELOADS.items()}
     for aid, a in arenas.items():
         assert isinstance(a.get('n'), int) and a['n'] >= 1 and a['n'] not in arn, f'arena {aid}: n must be unique and >= 1'
@@ -164,8 +132,7 @@ def load_registry():
         assert kind == 'special', f'{b["id"]}: kind {kind} (this pack has special bosses only)'
         for k in REMOVED_FIELDS:
             assert k not in b, f'{b["id"]}: {k} is a field of roguelike/ that this pack removed'
-        aid = b.get('arena', 'plaza')
-        assert aid != 'plaza' and (aid in arenas or not b.get('enabled', True)), f'{b["id"]}: a special entry needs its own arena ({aid})'
+        assert b.get('arena') in arenas or not b.get('enabled', True), f'{b["id"]}: names no arena of arenas{{}} ({b.get("arena")})'
         # hr FN-a (scratchpad hr/PLAN.md §7.1.3): the clear title's word (sp/win_title); '' = no clear title
         if 'winWord' in b:
             ww = b['winWord']
@@ -184,15 +151,14 @@ def load_registry():
             gl = b['glint']
             assert (isinstance(gl, list) and len(gl) == 2 and all(isinstance(v, (int, float)) for v in gl)
                     and 1.0 <= gl[0] <= 12.0 and -8.0 <= gl[1] <= 8.0), f'{b["id"]}: glint must be [up 1..12, forward -8..8]'
-        if b.get('shield', True):
-            assert 'hit' in b, f'{b["id"]}: shield needs hit {{w,h}}'
+        assert 'hit' in b, f'{b["id"]}: missing hit {{w,h}} (the click shield)'
         assert sum(b.get('phases', [100])) <= 100 and all(1 <= p <= 100 for p in b.get('phases', [100])), b['id']
         for ph, m in b.get('music', {}).items():
             assert ph in {str(k) for k in range(1, 10)} and m['ev'].startswith('minecraft:') and int(m['len']) >= 0, b['id']
             tr = MUSIC_TRACKS.get(m['ev'], [])
             assert not (len(tr) > 1 and 1 <= int(m['len']) < max(tr)), \
                 (f'{b["id"]}: music {ph} {m["ev"]} is a pool of {len(tr)} tracks (up to {max(tr or [0])} t): len {m["len"]} would cut '
-                 f'the picked track; use 0 (play once) or a re-pick period >= {max(tr or [0])} (mboss_lib.music_len, cm.md 10)')
+                 f'the picked track; use 0 (play once) or a re-pick period >= {max(tr or [0])} (mboss_lib.music_len)')
         for k in ('name', 'sub', 'color', 'hp', 'atk', 'atkMul', 'dmgMul', 'intro', 'death'):
             assert k in b, f'{b["id"]}: missing {k}'
         assert int(b['hp']) >= 1 and int(b['atk']) >= 0 and 1 <= int(b['atkMul']) <= 10000 and int(b['dmgMul']) >= 0, b['id']
@@ -207,10 +173,9 @@ def load_registry():
     return data
 
 
-# Function roots of the boss modules (F:<root>/<hook>). A registry entry may name its own root with "fn"; without it the
-# module lives at mboss/<id> (the mid-bosses, proto, cproto). The chapter bosses live under boss/<id> (user 10-21:
-# "중간보스가 아닌데" - Azhdaha boss/azhdaha, Apep boss/apep, beside Raiden's own boss/raiden). Only the function root
-# moves: entity tags, scoreboards, storage and resource-pack paths keep their mboss names, so saved worlds keep working.
+# Function roots of the boss modules (F:<root>/<hook>). A registry entry may name its own root with "fn" (boss/<id>); without
+# it the module lives at mboss/<id>. Only the function root moves: entity tags, scoreboards, storage and resource-pack paths
+# keep their mboss names, so saved worlds keep working.
 FN_ROOT_RESERVED = {'boss/test'}   # the test aliases rlk:boss/test/<cmd>
 
 
@@ -234,44 +199,29 @@ def fn_root_of(bid, reg=None):
 
 def glint_of(b):
     """(up, forward) of registry entry b's warning-glint point, blocks from the body anchor (F:mboss/d/np_at): its "glint"
-    field, else 3/4 of the husk height for a husk-sized rig (scale >= 0.5; the husk is 1.95 b x scale) and 2 b up for a
-    proxy boss (the husk is a 0.2 b anchor under a rig that is not husk-shaped: give those a "glint")."""
+    field, else 3/4 of the husk height for a husk-sized rig (scale >= 0.5; the husk is 1.95 b x scale) and 2 b up when the
+    husk is only a small anchor under a rig that is not husk-shaped (give those a "glint")."""
     if 'glint' in b:
         return float(b['glint'][0]), float(b['glint'][1])
     sc = float(b.get('scale', 1.0))
     return (round(1.95 * sc * 0.75, 2) if sc >= 0.5 else 2.0), 0.0
 
 
-def np_warn(at=None, pre=''):
+def np_warn():
     """The warning glint of an unparriable attack that can be dodged, from the pattern's tell tick (>= NP_LEAD t before the
-    strike, >= NP_LEAD_BIG where the tell allows; never for a no-dodge mechanic or a lingering field). Any executor.
-    at=None: at the running boss's glint point (F:mboss/np_glint). at='^x ^y ^z' / '~ ~y ~': at that point from the
-    execution position (F:mboss/np_glint_here; the module passes the rig point when the visible body is away from the
-    anchor's point; keep it above the floor), pre = execute sub-commands before it (e.g. 'at @s rotated ~ 0')."""
-    if at is None:
-        assert not pre
-        return 'function rlk:mboss/np_glint'
-    return f'execute {pre + " " if pre else ""}positioned {at} run function rlk:mboss/np_glint_here'
+    strike, >= NP_LEAD_BIG where the tell allows; never for a no-dodge mechanic or a lingering field). Any executor: it is
+    drawn at the running boss's glint point (F:mboss/np_glint)."""
+    return 'function rlk:mboss/np_glint'
 
 
 def enabled_bosses(reg=None):
-    """Every enabled entry, mid-boss and chapter boss (hook dispatchers, uninstall)."""
+    """Every enabled entry (hook dispatchers, uninstall)."""
     reg = reg or load_registry()
     return [b for b in reg['boss'] if b.get('enabled', True)]
 
 
-def mid_bosses(reg=None):
-    """Enabled mid-boss entries (kind "mid"): rlk:mboss reg[] / byid, the roll."""
-    return [b for b in enabled_bosses(reg) if b.get('kind', 'mid') == 'mid']
-
-
-def chapter_bosses(reg=None):
-    """Enabled chapter-boss entries (kind "chapter"): rlk:mboss creg[] / cbyid, routing, the gate."""
-    return [b for b in enabled_bosses(reg) if b.get('kind', 'mid') == 'chapter']
-
-
 def special_bosses(reg=None):
-    """Enabled special-boss entries (kind "special"): the rift roll (F:mboss/sp, S1 of the Tachy plan)."""
+    """Enabled special-boss entries (kind "special", F:mboss/sp)."""
     return [b for b in enabled_bosses(reg) if b.get('kind', 'special') == 'special']
 
 
@@ -283,40 +233,28 @@ def special_hook_line(b, flag):
 
 
 def arena_of(b, reg=None):
-    """The arena dict of boss b with 'aid' and 'n' added: arenas[b.arena], or the plaza (the top-level arena, n 0, with
-    its legacy box x 176..223, y 190..240, z -16..31)."""
+    """The arena dict of boss b (arenas[b.arena]) with 'aid' added."""
     reg = reg or load_registry()
-    aid = b.get('arena', 'plaza')
-    if aid == 'plaza':
-        a = dict(reg['arena'])
-        x0, y0, z0, x1, y1, z1 = PLAZA_BOX
-        a.setdefault('box', {'x0': a['cx'] + x0, 'y0': y0, 'z0': a['cz'] + z0, 'x1': a['cx'] + x1, 'y1': y1, 'z1': a['cz'] + z1})
-        a.setdefault('looks', [a['theme']])
-        a.update(aid='plaza', n=0)
-        return a
-    a = dict(reg['arenas'][aid])
-    a.update(aid=aid)
+    a = dict(reg['arenas'][b['arena']])
+    a.update(aid=b['arena'])
     return a
 
 
 def arenas(reg=None):
-    """[(aid, arena dict)] with the plaza first, then the arenas{} entries by n (each dict as arena_of returns it)."""
+    """[(aid, arena dict)] of arenas{} by n (each dict as arena_of returns it)."""
     reg = reg or load_registry()
-    out = [('plaza', arena_of({'arena': 'plaza'}, reg))]
-    for aid in sorted(reg.get('arenas', {}), key=lambda k: reg['arenas'][k]['n']):
-        out.append((aid, arena_of({'arena': aid}, reg)))
-    return out
+    return [(aid, arena_of({'arena': aid}, reg)) for aid in sorted(reg['arenas'], key=lambda k: reg['arenas'][k]['n'])]
 
 
 def arena_oob(a):
-    """(y0, y1) out-of-bounds band of an arena: its 'oob' entry or cy-3 .. cy+16 (the plaza's 198..217)."""
+    """(y0, y1) out-of-bounds band of an arena: its 'oob' entry or cy-3 .. cy+16."""
     o = a.get('oob')
     return (o['y0'], o['y1']) if o else (a['cy'] - 3, a['cy'] + 16)
 
 
 def theme_module(theme):
     """The arena theme module tools/mboss_arena_<theme>.py (imported; tools/ on sys.path), or None when the file is
-    missing (the arena generator then writes stub functions, cm.md 6.3)."""
+    missing (the arena generator then writes stub functions)."""
     tools = str(ROOT / 'tools')
     if not (ROOT / 'tools' / f'mboss_arena_{theme}.py').exists():
         return None
@@ -360,7 +298,7 @@ class Out:
                 if p.resolve() not in self.written:
                     p.unlink()
                     removed += 1
-            for p in sorted(d.rglob('*'), reverse=True):
+            for p in sorted(d.rglob('*'), reverse=True) + [d]:
                 if p.is_dir() and not any(p.iterdir()):
                     p.rmdir()
         for p in self.owned_files:
@@ -381,13 +319,9 @@ def snbt_str(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
 
-def colour_list(rgb):
-    return '[' + ','.join(num(c, 3) + 'f' for c in rgb) + ']'
-
-
 def min_volume(vol):
     """minVolume of a playsound layer (what a listener beyond its 16 x max(1, vol) b range still hears), scaled with
-    the layer like Raiden's mixes: quiet layers (<= 0.25) fade out completely, the rest keep a third of their volume,
+    the layer: quiet layers (<= 0.25) fade out completely, the rest keep a third of their volume,
     at most 0.4. A fixed floor made every layer equally loud past 16 b and main hits quieter at 12-16 b than at 17 b."""
     if vol <= 0.25:
         return 0.0
@@ -409,42 +343,20 @@ def _tenths(v):
 
 
 def hz_opts(act=None, el=None, kb=None, kbdir=None, y0=None, y1=None, r0=None, back=None,
-            sfx=None, vis=None, col=None, linger=None, quiet=None, grp=False, nododge=None, rearm=None,
-            norx=None, safe_g=None, pm=None, pm_lethal=None, bol=None, noparry=None, glint=True, strong=None):
+            linger=None, grp=False, nododge=None, noparry=None, glint=True, strong=None):
     """Lines that set the one-shot options of the next hazard (reset after each create).
     grp=True: the hazard joins the current volley group #mbGrp (grp_new): one hit per group.
     nododge=1: no dodge and no i-frames help (#hzNoDodge). noparry=1 / 0 (combat overhaul C, #hzNoParry): unparriable /
-    parryable regardless of the default rule (framework hz/np_def: only no-dodge, per-mille, re-arming, full-arena and mask
-    hazards are unparriable; a module names its few big hits with noparry=1 - every hazard of one strike the same). An
+    parryable regardless of the default rule (framework hz/np_def: only no-dodge and full-arena hazards are unparriable;
+    a module names its few big hits with noparry=1 - every hazard of one strike the same). An
     unparriable hazard that can be dodged flashes the warning glint at its creation when its wind-up is >= NP_LEAD
     (hz/np_auto); glint=False (with noparry=1; #hzNoParry 2): the module calls np_warn() itself at the tell tick, the
-    framework draws none for this hazard. rearm=N: a hit disarms it for N ticks only (#hzRearm;
-    with a volley group the whole group re-arms together: at most one hit per N ticks).
-    Chapter mode (AZ-CM): norx=1: no player-side element reaction from its hit (#hzNR); safe_g=G: the safe group of a
-    mask hazard (#hzSafeG, 0 = its own id; 'cur' = the group of the last hz/safe_new, #mbSafeG, cm.md 13.6).
-    AP-FW: pm=N: the hit takes N per mille of the player's max HP through mboss/pl_dot instead of a % of the boss hit
-    (#hzPm, 1..1000); pm_lethal=0: that hit never kills (#hzPmL; default 1 = lethal; only with pm), cm.md 13.11.
-    ar FN-1 (scratchpad ar/contract.md 3.1): bol=N (1..100): a Bond-of-Life hazard (#hzBol): its raw damage x #mbBolRe
-    mb / 100 (module-owned, unset = 100; a per-mille hit keeps its per mille), and a hit that reached the player sets
-    #mbHitBol mb N.
+    framework draws none for this hazard.
     strong=N (0..2): 플레이어를 넘어뜨리는 세기(#hzStr): 0 보통, 1 강함, 2 강력함(슈퍼아머도 깬다). 맞는 틱에 player/hit_in 이 #hitStr sk 로
     읽는다."""
     out = []
     if grp:
         out.append('scoreboard players operation #hzGrp mb = #mbGrp mb')
-    if norx is not None:
-        assert int(norx) in (0, 1)
-    if safe_g == 'cur':
-        out.append('scoreboard players operation #hzSafeG mb = #mbSafeG mb')
-        safe_g = None
-    elif safe_g is not None:
-        assert int(safe_g) >= 0
-    if pm is not None:
-        assert 1 <= int(pm) <= 1000
-    if pm_lethal is not None:
-        assert pm is not None and int(pm_lethal) in (0, 1)
-    if bol is not None:
-        assert 1 <= int(bol) <= 100
     if noparry is not None:
         assert int(noparry) in (0, 1)
     assert glint or (noparry is not None and int(noparry) == 1), 'glint=False goes with noparry=1'
@@ -452,10 +364,8 @@ def hz_opts(act=None, el=None, kb=None, kbdir=None, y0=None, y1=None, r0=None, b
         assert int(strong) in (0, 1, 2)
     if not glint:
         noparry = 2
-    pairs = [('#hzAct', act), ('#hzEl', el), ('#hzKB', kb), ('#hzKBDir', kbdir), ('#hzSfx', sfx),
-             ('#hzVis', vis), ('#hzCol', col), ('#hzLinger', linger), ('#hzQuiet', quiet),
-             ('#hzNoDodge', nododge), ('#hzRearm', rearm), ('#hzNR', norx), ('#hzSafeG', safe_g),
-             ('#hzPm', pm), ('#hzPmL', pm_lethal), ('#hzBol', bol), ('#hzNoParry', noparry), ('#hzStr', strong)]
+    pairs = [('#hzAct', act), ('#hzEl', el), ('#hzKB', kb), ('#hzKBDir', kbdir), ('#hzLinger', linger),
+             ('#hzNoDodge', nododge), ('#hzNoParry', noparry), ('#hzStr', strong)]
     for k, v in pairs:
         if v is not None:
             out.append(f'scoreboard players set {k} mb {int(v)}')
@@ -467,10 +377,6 @@ def hz_opts(act=None, el=None, kb=None, kbdir=None, y0=None, y1=None, r0=None, b
 
 def hz_disc(r, tell, dmg):
     return f'function rlk:mboss/hz/disc {{r:{_tenths(r)},tell:{int(tell)},dmg:{int(dmg)}}}'
-
-
-def hz_ring(r0, r, tell, dmg):
-    return f'function rlk:mboss/hz/ring {{r0:{_tenths(r0)},r:{_tenths(r)},tell:{int(tell)},dmg:{int(dmg)}}}'
 
 
 def hz_sector(r, half_angle, tell, dmg):
@@ -490,115 +396,7 @@ def hz_aim():
     return 'function rlk:mboss/hz/aim'
 
 
-def hz_resize(r, r0=0.0, w=0.0):
-    """As a live hazard marker: new outer / inner radius (line: length / back) and line width, blocks (w 0 = keep)."""
-    return f'function rlk:mboss/hz/resize {{r:{_tenths(r)},r0:{_tenths(r0)},w:{_tenths(w)}}}'
-
-
-def tell_line(length, width, tell):
-    """Telegraph-only ground line (dmg 0: outline, strike flash, module visuals; never a hit)."""
-    return hz_line(length, width, tell, 0)
-
-
-def pj_opts(el=None, kb=None, ret=None, wall=None, shape=None, grp=False, nododge=None, norx=None, bol=None, noparry=None):
-    """Lines that set the one-shot options of the next pj/launch (reset after it). shape 0 sphere, 1 blade
-    (hr = half width across the flight); grp=True joins the current volley group #mbGrp (grp_new).
-    Chapter mode (AZ-CM): nododge=1: no dodge and no i-frames help (#pjNoDodge); norx=1: no player-side reaction (#pjNR).
-    Combat overhaul C: noparry=1 / 0 (#pjNoParry): unparriable / parryable (default: parryable unless nododge).
-    ar FN-1: bol=N (1..100): a Bond-of-Life projectile (#pjBol), as hz_opts(bol=)."""
-    out = []
-    for v in (nododge, norx, noparry):
-        assert v is None or int(v) in (0, 1)
-    if bol is not None:
-        assert 1 <= int(bol) <= 100
-    for k, v in (('#pjEl', el), ('#pjKB', kb), ('#pjRet', ret), ('#pjWall', wall), ('#pjShape', shape),
-                 ('#pjNoDodge', nododge), ('#pjNR', norx), ('#pjBol', bol), ('#pjNoParry', noparry)):
-        if v is not None:
-            out.append(f'scoreboard players set {k} mb {int(v)}')
-    if grp:
-        out.append('scoreboard players operation #pjGrp mb = #mbGrp mb')
-    return out
-
-
-def pj_speed_tenths(spd):
-    """The runtime speed (tenths of a block per tick) that flies exactly n = ceil(spd / 0.25) sub-steps of 0.25 b:
-    pj/tick takes (4 V + 9) / 10 sub-steps, so V = int(2.5 n) maps back to n (2, 5, 7, 10, 12, 15, 17, ...). Rounding
-    spd * 10 instead sent 0.75 / 1.75 / 2.75 b/t one sub-step too fast (review fix FW-2)."""
-    n = max(1, math.ceil(float(spd) / 0.25 - 1e-9))
-    return int(n * 2.5)
-
-
-def _tenths_up(v):
-    """Tenths, halves rounded up (1.25 -> 13), for the pj hit radius."""
-    return int(math.floor(float(v) * 10 + 0.5 + 1e-9))
-
-
-def pj_launch(spd, life, dmg, hr):
-    """As the prop, positioned at the launch point, rotated = flight direction (pitch counts). spd in blocks per
-    tick (flown in 0.25 b sub-steps, rounded up: 0.7 and 0.75 both fly 0.75), life ticks, dmg % of the base hit
-    (0 = visual), hr hit radius (sphere) / half width (blade) in blocks."""
-    return (f'function rlk:mboss/pj/launch {{spd:{pj_speed_tenths(spd)},life:{int(life)},dmg:{int(dmg)},'
-            f'hr:{max(1, min(40, _tenths_up(hr)))}}}')
-
-
-def pj_steer(max_deg):
-    """Homing: as a live prop, at it, from the module tick: turn toward the player's chest by <= max_deg (yaw, pitch)."""
-    return f'function rlk:mboss/pj/steer {{max:{int(max_deg)}}}'
-
-
 GRP_NEW = 'function rlk:mboss/grp_new'
-
-
-# ---------------------------------------------------------------------------------------------
-# Chapter-mode call builders (AZ-CM, scratchpad az/contract/cm.md 13.10). Blocks / per-mille in, runtime units out.
-
-def hz_mask(r0, tell, dmg):
-    """Mask hazard (kind 6): hits a player whose feet are not within r0 + 0.3 b of a rlk_mb_hzsafe marker of its safe
-    group. As anything (position = the hazard marker; not drawn by the framework). r0 in blocks."""
-    assert 0 < r0 <= 40 and tell >= 1 and dmg >= 0
-    return [f'scoreboard players set #hzR0 mb {_tenths(r0)}',
-            f'function rlk:mboss/hz/mask {{tell:{int(tell)},dmg:{int(dmg)}}}']
-
-
-def hz_safe_new():
-    """A new mask safe group in #mbSafeG mb (negative ids, never a hazard id; cm.md 13.6). Then hz_opts(safe_g='cur')
-    before each mask of the group and `scoreboard players operation <markers> mbHzSG = #mbSafeG mb` on its safe markers."""
-    return 'function rlk:mboss/hz/safe_new'
-
-
-def aux_opts(shield_w=None, shield_h=None, bar_y=None):
-    """One-shot options of the next aux/spawn (AP-FW, cm.md 13.12, Apep FN-29), blocks: the click shield's width / height
-    (default 1.2 x 2.2) and the HP bar's height offset (+ up)."""
-    out = []
-    if shield_w is not None:
-        assert 0.1 <= shield_w <= 12
-        out.append(f'scoreboard players set #auxShW mb {_tenths(shield_w)}')
-    if shield_h is not None:
-        assert shield_w is not None and 0.1 <= shield_h <= 12
-        out.append(f'scoreboard players set #auxShH mb {_tenths(shield_h)}')
-    if bar_y is not None:
-        assert -10 <= bar_y <= 10 and _tenths(bar_y) != 0
-        out.append(f'scoreboard players set #auxHbY mb {_tenths(bar_y)}')
-    return out
-
-
-def step_flat(spd):
-    """As a ground walker, rotated = its heading (facing the target): one step of spd blocks, y on the fight arena's floor,
-    inside walk - 0.7 (mboss/mv/step_flat, cm.md 13.12, Apep FN-30)."""
-    assert 0 < spd <= 2
-    return f'function rlk:mboss/mv/step_flat {{spd:{num(spd, 3)}}}'
-
-
-def hz_extend(n):
-    """As a live hazard marker: its active window and its life grow by n ticks (a lingering field refresh)."""
-    assert 1 <= int(n) <= 72000
-    return f'function rlk:mboss/hz/extend {{n:{int(n)}}}'
-
-
-def lockv(lead):
-    """Predictive lock: a rlk_mb_lock marker at the player + velocity x lead ticks, inside walk - 0.7 (mboss/mv/lockv)."""
-    assert 0 <= int(lead) <= 40
-    return f'function rlk:mboss/mv/lockv {{lead:{int(lead)}}}'
 
 
 def local():
@@ -697,14 +495,11 @@ CAM_IN_PRED = 'rlk:mboss_cam_in'                                       # any mov
 # not rely on the pack: both bodies are shrunk to the smallest scale (CAM_GHOST_SCALE: 12 cm at their feet, inside her shins
 # / on the floor at the stage origin, and not drawn at all beyond ~4-10 b: Entity.shouldRenderAtSqrDistance) by a scale
 # modifier that the hand-back removes, their glow is turned off, and the fight's furniture that would stand in a shot is
-# taken out of view: the dodge's ghost (a glowing invisible mannequin) and the parry / dodge effect cards go, the player's
-# shield shell (view/shield_*: translucent panels round the avatar, frozen while view/tick rests) and what rides a body
-# (CAM_VEIL_TAGS: 아를레키노's marks, the element gauge, ice) get view_range 0 until the hand-back.
+# taken out of view: the dodge's ghost (a glowing invisible mannequin) and the parry / dodge effect cards go, the avatar's
+# rig (CAM_VEIL_TAGS: char/motion/**) gets view_range 0 until the hand-back.
 CAM_GHOST_SCALE = 0.0625                                               # the smallest value of the scale attribute
 CAM_VEIL_TAG = 'rlk_mb_veil'                                           # a display the hold took out of view
-# round Z: rlk_krd = the kit icons that ride the avatar (나비아's shards, 로노바's echoes: char/krd/**)
-CAM_VEIL_TAGS = ('rlk_shfx', 'rlk_armk', 'rlk_hb_er', 'rlk_frz_ice', 'rlk_krd', 'rlk_pm')   # displays hidden for the length of a hold (rlk_pm = the avatar's rig, char/motion)
-CAM_VEIL_REBUILT = ('rlk_shfx',)                                       # ... of them, those their owner makes anew (killed at the hand-back)
+CAM_VEIL_TAGS = ('rlk_pm',)                                            # displays hidden for the length of a hold (rlk_pm = the avatar's rig, char/motion)
 CAM_FX_TAG, CAM_FX_GHOST = 'rlk_cb_fx', 'rlk_cb_ghost'                 # the combat effect entities (player/def/fx/**), the dodge's ghost
 CAM_GHOSTS = ('@e[type=minecraft:husk,tag=rlk_mb_body]', '@e[type=minecraft:mannequin,tag=rlk_av]')   # the living entities of a hold
 # The texts. On the screen (a 16 : 9 picture; a text is 0.3 b before the eye in the world, so the vertical field of view
@@ -840,72 +635,3 @@ def music(ph):
     """Play the registry music of phase ph (1..9; 0 stops)."""
     assert 0 <= int(ph) <= 9
     return f'function rlk:mboss/music/set {{ph:{int(ph)}}}'
-
-
-def px_state(name):
-    """Switch the hit-proxy state set (a key of the rig manifest's states)."""
-    assert name.replace('_', '').isalnum()
-    return f'function rlk:mboss/px/state {{set:"{name}"}}'
-
-
-def say(text, colour='#FFFFFF', gap=2, hold=40, snd=1):
-    """Typed subtitle line (framework rlk:mboss/line/say)."""
-    assert '"' not in text and '\\' not in text
-    return f'function rlk:mboss/line/say {{t:"{text}",c:"{colour}",gap:{int(gap)},hold:{int(hold)},snd:{int(snd)}}}'
-
-
-def at_t(score, t, cmd, sel='@s', obj=None):
-    """execute line gated on a timeline score."""
-    if obj is None:
-        return f'execute if score {score} mb matches {t} run {cmd}'
-    return f'execute if score {sel} {obj} matches {t} run {cmd}'
-
-
-# ---------------------------------------------------------------------------------------------
-# Small affine helpers for display rigs (block_display / item_display transformation matrices).
-
-def mat_identity():
-    return [[1.0, 0, 0, 0], [0, 1.0, 0, 0], [0, 0, 1.0, 0], [0, 0, 0, 1.0]]
-
-
-def mat_mul(a, b):
-    return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
-
-
-def mat_t(x, y, z):
-    m = mat_identity()
-    m[0][3], m[1][3], m[2][3] = x, y, z
-    return m
-
-
-def mat_s(x, y, z):
-    m = mat_identity()
-    m[0][0], m[1][1], m[2][2] = x, y, z
-    return m
-
-
-def mat_rx(deg):
-    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
-    return [[1, 0, 0, 0], [0, c, -s, 0], [0, s, c, 0], [0, 0, 0, 1]]
-
-
-def mat_ry(deg):
-    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
-    return [[c, 0, s, 0], [0, 1, 0, 0], [-s, 0, c, 0], [0, 0, 0, 1]]
-
-
-def mat_rz(deg):
-    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
-    return [[c, -s, 0, 0], [s, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
-
-
-def mat_chain(*ms):
-    out = mat_identity()
-    for m in ms:
-        out = mat_mul(out, m)
-    return out
-
-
-def mat_nbt(m):
-    """transformation as the 16-float row-major matrix form."""
-    return '[' + ','.join(num(m[i][j], 4) + 'f' for i in range(4) for j in range(4)) + ']'

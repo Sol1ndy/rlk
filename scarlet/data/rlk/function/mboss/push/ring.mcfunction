@@ -1,7 +1,7 @@
-# {r,to,kb} (as anything, at the centre; cm.md 13.5 / N18): a push-only ring. A player whose body is within r (tenths,
+# {r,to,kb} (as anything, at the centre): a push-only ring. A player whose body is within r (tenths,
 # horizontal) is moved radially outward to the distance to (tenths, to >= r) on its bearing over kb ticks (1..10; the
 # collision-checked pull glide, no facing turn); a player at the centre goes toward the arena start. Skipped when the
-# landing point is inside a live disc / ring / line hazard. No damage, no hit event, not dodgeable. r <= 320 and to <= 600
+# landing point is inside a live disc / line hazard. No damage, no hit event, not dodgeable. r <= 320 and to <= 600
 # (larger values are clamped: the squared distances stay inside int32, every offset beyond 32 b is outside the ring).
 $scoreboard players set #prR mb $(r)
 $scoreboard players set #prTo mb $(to)

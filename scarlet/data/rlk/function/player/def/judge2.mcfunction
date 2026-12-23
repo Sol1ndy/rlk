@@ -1,5 +1,5 @@
 # player/def/judge 의 나머지(무적 · 닷지 · 패링 중 하나라도 창 안일 때). 문맥 #hc* 는 부른 쪽(judge)이 끝에 지운다(player/def/end)
-# 1. 닷지가 아닌 무적(원소폭발 시전 · 로노바 부활 · 추락 뒤): 닷지로 못 피하는 공격은 무시
+# 1. 닷지가 아닌 무적(dashInvT: 넘어질 때 · 일어날 때): 닷지로 못 피하는 공격은 무시
 execute if score #hcND tmp matches 0 if score @s dashInvT matches 1.. run return run function rlk:player/def/inv
 # 2. 퍼펙트 닷지(모든 적)
 execute if score #hcND tmp matches 0 if score #jd tmp matches 0.. if score #jd tmp < #dgPW tmp run return run function rlk:player/def/pd

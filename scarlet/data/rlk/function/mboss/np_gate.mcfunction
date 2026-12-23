@@ -1,4 +1,4 @@
-# The gate of the unparriable-attack warning (np_glint / np_glint_here): #npOk mb 1 = draw it now. Once per #npGap tmp
+# The gate of the unparriable-attack warning (np_glint): #npOk mb 1 = draw it now. Once per #npGap tmp
 # ticks (a volley warns once); never while a cutscene runs; a module that draws its own warnings sets #mbNpOwn mb 1.
 scoreboard players set #npOk mb 0
 execute if score #mbNpOwn mb matches 1 run return 0

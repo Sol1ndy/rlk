@@ -672,7 +672,7 @@ def sec_misc():
 
 # ---------------------------------------------------------------------------------------------- 플레이어를 넘어뜨리는 타격
 STRONG = {'a9': {28: 1}, 'a10': {22: 1}, 'hcut': {26: 1}, 'nb': {40: 1}, 'kcut': {22: 2}, 'ult': {46: 2}, 'q': {95: 2}}      # 패턴: {틱: 세기}
-OWN = ('mboss/opts_reset', 'mboss/hurt', 'mboss/hurt_bol', 'mboss/hz/init', 'mboss/hz/hurt')                                # 이 꾸러미의 것으로
+OWN = ['mboss/opts_reset', 'mboss/hurt'] + [f'mboss/hz/{f.stem}' for f in sorted((PACK / 'data/rlk/function/mboss/hz').glob('*.mcfunction'))]   # 이 꾸러미의 것으로
 
 
 def watch_hits(s):

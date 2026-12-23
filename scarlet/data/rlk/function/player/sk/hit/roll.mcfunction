@@ -5,7 +5,6 @@ scoreboard players set #skillDmg tmp 1
 scoreboard players set #stunHit tmp 1
 scoreboard players set #mobKilled tmp 0
 scoreboard players set #killBoss tmp 0
-scoreboard players set #killMini tmp 0
 scoreboard players set #skHit sk 0
 execute store result score #rng tmp run random value 1..100
 scoreboard players set #crit tmp 0

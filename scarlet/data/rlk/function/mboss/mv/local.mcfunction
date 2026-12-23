@@ -1,4 +1,4 @@
-# As the anchor (the body; cm.md 13.2): #mbLf / #mbLs mb = the player's body in the anchor frame, milliblocks (f forward
+# As the anchor (the body): #mbLf / #mbLs mb = the player's body in the anchor frame, milliblocks (f forward
 # along the anchor yaw, s = the anchor's left), the hz/hit projection on an exact forward axis (no trigonometry).
 scoreboard players set #mbLf mb 0
 scoreboard players set #mbLs mb 0

@@ -3,30 +3,23 @@
 
     python3 tools/check_mboss_pack.py
 
-- every enabled registry entry has a module F:<fn root>/ (mboss_lib.fn_root: mboss/<id>, or boss/<id> for a chapter
-  boss with "fn") with every contract hook (mboss_lib.HOOKS + HELP_HOOKS);
+- every enabled registry entry has a module F:<fn root>/ (mboss_lib.fn_root: mboss/<id>, or the entry's "fn" boss/<id>)
+  with every contract hook (mboss_lib.HOOKS + HELP_HOOKS);
   macro hooks are macro functions, the others are not
 - every generated dispatcher F:mboss/d/<hook> calls existing module functions
-- every literal "function rlk:..." reference in F:mboss/**, the chapter-boss roots F:boss/<id>/** and the test aliases
-  F:boss/test/** resolves; $(...) suffixed references
-  (hz/p/c|r|b, pj/h) have their whole numeric family present
+- every literal "function rlk:..." reference in F:mboss/**, the module roots F:boss/<id>/** and the test aliases
+  F:boss/test/** resolves; a $(...) suffixed reference has its whole numeric family present
 - '$' lines carry $(...) and $(...) appears only in '$' lines
-- registry ids/numbers are unique and the arena constants agree with the generated arena
-- chapter mode (AZ-CM, scratchpad az/contract/cm.md 15.4): every enabled chapter boss has the 17 hooks + prep (not a
-  macro); the creg / cbyid lines of F:mboss/register match the registry's enabled chapter entries; every arenas{}
-  entry has F:mboss/arena/<aid>/ensure with its stamp string ("<aid>@<ver>:<looks[0]>", or the stub "<aid>@0:stub" when
-  its theme module is missing) and the full F:mboss/ar/<aid>/* set; no $(var) inside a function path (dynamic
-  references only as a numeric suffix family, which must be contiguous); every proxy key file
-  F:mboss/px/<id>/k/<clip>/<t> is reached by its clip's dispatch tree (no orphan from an older manifest); every
-  function path under F:mboss, the boss/<id> roots, F:boss/test and F:room/cboss is a valid lower-case resource location
-- special bosses (the only kind in this pack): every enabled special has the 17 hooks + test/help (+
-  mboss_lib.SPECIAL_HOOKS), the sreg / sbyid lines of F:mboss/register and #spN match the enabled special entries, each
+- registry ids/numbers are unique (mboss_lib.load_registry)
+- every arenas{} entry has F:mboss/arena/<aid>/ensure with its stamp string ("<aid>@<ver>:<looks[0]>", or the stub
+  "<aid>@0:stub" when its theme module is missing) and the full F:mboss/ar/<aid>/* set; no $(var) inside a function path
+  (dynamic references only as a numeric suffix family, which must be contiguous); every
+  function path under F:mboss, the boss/<id> roots and F:boss/test is a valid lower-case resource location
+- special bosses (the only kind in this pack): every enabled special has the hooks + test/help (+
+  mboss_lib.SPECIAL_HOOKS), the sbyid lines of F:mboss/register match the enabled special entries, each
   one has its F:mboss/cb/inc/<id> (incoming through the floor) and every dispatcher F:mboss/d/<hook> names it; the runtime
   names of the start / end path and of the test aliases exist; F:mboss/sp/won_kill runs the reward (sp/reward) and then
   F:flow/on_clear; no reference into a system this pack removed (REMOVED_NS) from the framework or the module
-- the FN-1 Bond-of-Life option (mboss_lib.hz_opts / pj_opts take bol; the branch lines of mboss/hurt, hz/init, pj/launch,
-  hz/hurt_pm and the hurt_bol / hz/hurt_pm_bol / hz/init_bol / pj/init_bol bodies; the objective mbBol; cleanup_fight's
-  reset; no FN-1 name is ever set outright in F:mboss)
 - 홍련 S1 (scratchpad hr/contract.md 3.1): an enabled special that sets an optional hook flag
   (mboss_lib.SPECIAL_OPT_HOOKS: rwHook -> reward) has that hook (not a macro), and F:mboss/sp/reward holds exactly those
   entries' literal hook lines (mboss_lib.special_hook_line) after its "# hr FN-b" comment, at its end (FN-b); the clear
@@ -38,9 +31,9 @@
   mboss_lib.bars(on) returns the one wrapper line
 - balance gauge (combat overhaul lane B): an enabled entry with "bal" true has mboss_lib.BAL_HOOKS (not macros), and
   mboss/d/bal_has + mboss/d/<BAL_HOOKS> dispatch exactly the flagged entries
-- no message of the framework in play: outside the test commands (mboss/test, mboss/ar/<aid>/test, mboss/d/test_help) no
-  function of F:mboss runs tellraw, and none sends a title / subtitle / action bar but sp/win_title and the typed line
-  mboss/line/** (both only show what the registry / a module gives them) and the empty texts that blank an older one
+- no message of the framework in play: outside the test commands (mboss/test, mboss/d/test_help) no
+  function of F:mboss runs tellraw, and none sends a title / subtitle / action bar but sp/win_title (it only shows what the
+  registry gives it) and the empty texts that blank an older one
 Exit code 1 on any problem.
 """
 import re
@@ -58,11 +51,8 @@ def is_macro(rel):
 
 
 for b in L.enabled_bosses(REG):
-    hooks = L.HOOKS + L.HELP_HOOKS + (L.CHAPTER_HOOKS if b.get('kind', 'mid') == 'chapter' else []) \
-        + (L.SPECIAL_HOOKS if b.get('kind', 'mid') == 'special' else [])
     # hr FN-b: an optional special hook is required once the entry sets its flag (rwHook -> reward)
-    if b.get('kind', 'mid') == 'special':
-        hooks = hooks + [h for f, h in L.SPECIAL_OPT_HOOKS.items() if b.get(f)]
+    hooks = L.HOOKS + L.HELP_HOOKS + L.SPECIAL_HOOKS + [h for f, h in L.SPECIAL_OPT_HOOKS.items() if b.get(f)]
     # combat overhaul lane B: the balance hooks are required once the entry sets "bal"
     if b.get('bal'):
         hooks = hooks + L.BAL_HOOKS
@@ -113,24 +103,13 @@ for p in SCAN:
                         problems.append(f'{rel}:{i} gaps in {ref}<n>: {nums[0]}..{nums[-1]}')
             elif ref not in funcs:
                 problems.append(f'{rel}:{i} missing function rlk:{ref}')
-# ranges the runtime clamps to
-for fam, lo, hi in (('mboss/hz/p/c/', 1, 60), ('mboss/hz/p/r/', 1, 90), ('mboss/hz/p/b/', 1, 40), ('mboss/pj/h/', 1, 40)):
-    missing = [n for n in range(lo, hi + 1) if f'{fam}{n}' not in funcs]
-    if missing:
-        problems.append(f'{fam}: missing {missing[:5]}...')
-# chapter mode
+# the registry lines and the arenas
 reg_txt = (FN / 'mboss/register.mcfunction').read_text(encoding='utf-8') if (FN / 'mboss/register.mcfunction').exists() else ''
-chaps = L.chapter_bosses(REG)
-if chaps or L.mid_bosses(REG):
-    problems.append('registry: only special bosses belong in this pack')
-AR_FNS = ['marker', 'oob', 'sweep', 'ok', 'clamp', 'clamp_step', 'clampw', 'clampw_step', 'leash',
-          'full_rim', 'tp_in', 'fl_on', 'fl_off', 'loaded', 'ensure', 'test']
+AR_FNS = ['marker', 'oob', 'sweep', 'ok', 'clampw', 'clampw_step', 'leash', 'tp_in', 'fl_on', 'fl_off', 'loaded', 'ensure']
 for aid, a in L.arenas(REG):
     for f in AR_FNS:
         if f'mboss/ar/{aid}/{f}' not in funcs:
             problems.append(f'arena {aid}: missing F:mboss/ar/{aid}/{f}')
-    if aid == 'plaza':
-        continue
     e = FN / f'mboss/arena/{aid}/ensure.mcfunction'
     want = f'{aid}@{a["ver"]}:{a["looks"][0]}' if L.theme_module(a['theme']) else f'{aid}@0:stub'
     if not e.exists() or want not in e.read_text(encoding='utf-8'):
@@ -144,15 +123,12 @@ for p in SCAN:
     rel = p.relative_to(FN).with_suffix('').as_posix()
     if not re.fullmatch(r'[a-z0-9_./-]+', rel):
         problems.append(f'{rel}: not a valid function resource location (lower case a-z 0-9 _ . / - only)')
-# special bosses (Tachy S1)
+# special bosses
 specs = L.special_bosses(REG)
-m = re.search(r'^data modify storage rlk:mboss sreg set value \[(.*)\]$', reg_txt, re.M)
-ids = re.findall(r'(?:^|\},)\{id:"([^"]+)"', m.group(1)) if m and m.group(1) else []
+m = re.search(r'^data modify storage rlk:mboss sbyid set value \{(.*)\}$', reg_txt, re.M)
+ids = re.findall(r'(?:^|\},)([a-z0-9_]+):\{id:"', m.group(1)) if m and m.group(1) else []
 if sorted(ids) != sorted(b['id'] for b in specs):
-    problems.append(f'register: sreg {ids} != enabled special entries {[b["id"] for b in specs]}')
-for k, v in (('#spN', len(specs)),):
-    if specs and f'scoreboard players set {k} mb {v}' not in reg_txt:
-        problems.append(f'register: {k} mb {v} missing')
+    problems.append(f'register: sbyid {ids} != enabled special entries {[b["id"] for b in specs]}')
 for b in specs:
     if f'{b["id"]}:{{id:"{b["id"]}",n:{b["n"]},' not in reg_txt:
         problems.append(f'register: sbyid.{b["id"]} missing or stale')
@@ -165,8 +141,6 @@ for b in specs:
         if d.exists() and not re.search(rf'matches {b["n"]} (unless score @s grgT matches 1\.\. )?run', d.read_text(encoding='utf-8')) \
                 and h not in L.ALL_MODULE_HOOKS:
             problems.append(f'special {b["id"]}: dispatcher mboss/d/{h} does not name n {b["n"]}')
-    if L.arena_of(b, REG)['aid'] == 'plaza':
-        problems.append(f'special {b["id"]}: fights in the plaza (a special needs its own arena)')
 # the start / end path and the test aliases (README "흐름 연결")
 for f in ['mboss/sp/' + n for n in ('start', 'try', 'wait', 'wait_arm', 'retry', 'won', 'won_kill', 'won_cancel', 'reward',
                                      'forget')] \
@@ -191,31 +165,6 @@ for p in SCAN:
         for ref in re.findall(r'function #?rlk:([a-z0-9_./-]+)', line):
             if any(ref == n or ref.startswith(n + '/') for n in REMOVED_NS):
                 problems.append(f'{rel}:{i} calls into a removed system: rlk:{ref}')
-# 아를레키노 S1: FN-1 (the Bond-of-Life hazard option) and the chapter-4 entry
-import inspect  # noqa: E402
-for h in ('hz_opts', 'pj_opts'):
-    if 'bol' not in inspect.signature(getattr(L, h)).parameters:
-        problems.append(f'mboss_lib.{h}: no bol option (FN-1)')
-FN1_LINES = {
-    'mboss/hurt': 'execute if score @s mbBol matches 1.. run return run function rlk:mboss/hurt_bol',
-    'mboss/hz/init': 'execute if score #hzBol mb matches 1.. run function rlk:mboss/hz/init_bol',
-    'mboss/pj/launch': 'execute if score #pjBol mb matches 1.. run function rlk:mboss/pj/init_bol',
-    'mboss/hz/hurt_pm': 'execute if score @s mbBol matches 1.. run return run function rlk:mboss/hz/hurt_pm_bol',
-    'mboss/hurt_bol': 'execute if score #dodged tmp matches 0 run scoreboard players operation #mbHitBol mb = #mbBolIn mb',
-    'mboss/hz/hurt_pm_bol': 'scoreboard players operation #mbHitBol mb = #mbBolIn mb',
-    'mboss/hz/init_bol': 'scoreboard players reset #hzBol mb',
-    'mboss/pj/init_bol': 'scoreboard players reset #pjBol mb',
-    'mboss/cleanup_fight': 'execute if score #mbBolRe mb matches -2147483648.. run scoreboard players set #mbBolRe mb 100',
-    'mboss/init': 'scoreboard objectives add mbBol dummy',
-}
-for rel, line in FN1_LINES.items():
-    if rel not in funcs or line not in (FN / (rel + '.mcfunction')).read_text(encoding='utf-8').split('\n'):
-        problems.append(f'F:{rel}: FN-1 line missing: {line}')
-for p in sorted((FN / 'mboss').rglob('*.mcfunction')):
-    for i, line in enumerate(p.read_text(encoding='utf-8').split('\n'), 1):
-        if re.search(r'scoreboard players (set|add|remove) (#hzBol|#pjBol|#mbBolIn|#mbHitBol) ', line):
-            problems.append(f'{p.relative_to(FN).with_suffix("").as_posix()}:{i} sets an FN-1 one-shot name outright (mid-boss fights '
-                            'must carry none; only the bol branches copy / reset them)')
 # hr S1 (scratchpad hr/contract.md 3.1): FN-a the reward word, FN-b the optional reward hook, FN-c no poof, FN-f the
 # module's bars-off flag
 def _fn_lines(rel):
@@ -308,20 +257,15 @@ for b in L.enabled_bosses(REG):
 # no message of the framework in play (the module's texts: tools/mboss_scarlet/api.py LINES / SKIP_TEXT / WARN_TEXT)
 for p in sorted((FN / 'mboss').rglob('*.mcfunction')):
     rel = p.relative_to(FN).with_suffix('').as_posix()
-    if rel.startswith('mboss/test/') or rel == 'mboss/d/test_help' or re.fullmatch(r'mboss/ar/(\w+/)?test', rel):
+    if rel.startswith('mboss/test/') or rel == 'mboss/d/test_help':
         continue
     for i, line in enumerate(p.read_text(encoding='utf-8').split('\n'), 1):
         if line.lstrip().startswith('#'):
             continue
         if re.search(r'\btellraw ', line):
             problems.append(f'{rel}:{i} writes to the chat outside a test command')
-        elif re.search(r'\btitle @\S+ (title|subtitle|actionbar) (?!""|\{text:""\}\s*$)', line) and rel != 'mboss/sp/win_title' \
-                and not rel.startswith('mboss/line/'):
+        elif re.search(r'\btitle @\S+ (title|subtitle|actionbar) (?!""|\{text:""\}\s*$)', line) and rel != 'mboss/sp/win_title':
             problems.append(f'{rel}:{i} shows a text on the screen: {line[:110]}')
-A = REG['arena']
-ens = (FN / 'mboss/arena/ensure.mcfunction')
-if not ens.exists() or f'{A["theme"]}@{A["ver"]}' not in ens.read_text(encoding='utf-8'):
-    problems.append('arena/ensure is missing or stale: run tools/build_mboss_arena.py')
 for p in problems:
     print('PROBLEM', p)
 print(f'check_mboss_pack: {len(specs)} special boss module(s), {len(L.arenas(REG))} arena(s), {len(problems)} problem(s).')

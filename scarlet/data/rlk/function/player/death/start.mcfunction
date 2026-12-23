@@ -1,4 +1,4 @@
-# 사망 연출 시작 (@s = 플레이어; player/die 가 부른다: 체력이 0 이 되었고 로노바의 불사의 저주는 되살리지 않았다. dead 1 · curHealth 0 인 뒤)
+# 사망 연출 시작 (@s = 플레이어; player/die 가 부른다: 체력이 0 이 되었다. dead 1 · curHealth 0 인 뒤)
 # 라운드 D(레인 DS, tools/dev/plan/combat/d_brief.md 1 · 4). 플레이어를 죽이지 않는다: dead 1 이라 예전의 모든 dead 가드가 그대로 듣고,
 # 그 위에 dthP(단계: 1 쓰러지는 중 · 2 사망 공간 · 3 돌아가는 중) / dthT(체력이 0 이 된 틱에서 센 틱; 3단계는 버튼을 누른 틱부터)가 연출을 돌린다.
 # 매 틱은 player/death/tick(rlk:tick 의 한 줄, #dthOn tmp 1 일 때만), 시점은 player/death/view(view/tick 의 한 줄).
