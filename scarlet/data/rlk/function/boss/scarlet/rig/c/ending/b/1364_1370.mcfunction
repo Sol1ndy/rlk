@@ -1,0 +1,3 @@
+execute if score @s hrRigT matches 1364 run return run function rlk:boss/scarlet/rig/c/ending/k/1364
+execute if score @s hrRigT matches 1369 run return run function rlk:boss/scarlet/rig/c/ending/k/1369
+execute if score @s hrRigT matches 1370 run return run function rlk:boss/scarlet/rig/c/ending/k/1370

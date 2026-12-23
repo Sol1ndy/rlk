@@ -2,7 +2,7 @@
 function rlk:boss/scarlet/p/nb/lockp
 execute at @s facing entity @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] feet run tp @s ~ ~ ~ ~ 0
 function rlk:boss/scarlet/fx/follow_on
-execute at @s rotated as @s rotated ~ 0 positioned ^-0.117 ^3.466 ^0.252 run function rlk:boss/scarlet/fx/p/glint {c:2}
+execute at @s rotated as @s rotated ~ 0 positioned ^-0.117 ^3.495 ^0.263 run function rlk:boss/scarlet/fx/p/glint {c:2}
 function rlk:boss/scarlet/fx/follow_off
 execute at @s run function rlk:boss/scarlet/fx/snd/parry_cue
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_nbb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.0405f,1.6918f,0.4497f],left_rotation:[-0.5025f,-0.1339f,-0.1279f,0.8445f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_band","minecraft:custom_model_data":{colors:[16771496]}}}}

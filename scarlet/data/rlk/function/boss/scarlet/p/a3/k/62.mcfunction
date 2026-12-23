@@ -1,6 +1,6 @@
 # A3 pattern tick 62
 function rlk:boss/scarlet/fx/follow_on
-execute at @s rotated as @s rotated ~ 0 positioned ^0.312 ^2.976 ^0.033 run function rlk:boss/scarlet/fx/p/glint {c:2}
+execute at @s rotated as @s rotated ~ 0 positioned ^0.313 ^3.007 ^0.033 run function rlk:boss/scarlet/fx/p/glint {c:2}
 function rlk:boss/scarlet/fx/follow_off
 execute at @s run function rlk:boss/scarlet/fx/snd/parry_cue
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.9738f,0.9393f,-0.2592f],left_rotation:[-0.746f,-0.0032f,-0.6157f,-0.2537f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}

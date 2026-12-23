@@ -383,7 +383,7 @@ function repel(tr) {
   const pd = norm([.6, -.6, -.53]), hand49 = sub(add(K.KH, [0, -.04, -.02]), mulv(pd, SWORD.pommel));
   const hit = fit({...REST, root: A1, ...feet(O, [.3, .36], [-.16, .62]), rot: [0, 0, 0], tor: [-4, -14, 0], hip: [0, .14, .04], ...blade(hand49, pd, [1, 0, 0])}, {reach: .58, vars: ['hr', 'ty', 'tr']});
   tr.hold(43, 'hR', 'bd', 'bn');
-  tr.at(47, {hR: [.5, 1.92, .46], bd: norm([.3, .35, -.89])}, 'io');
+  tr.at(47, {hR: [.56, 1.9, .46], bd: norm([-.15, .35, -.92])}, 'io');
   tr.hold(46, 'hip', 'tor', 'rot', 'head', 'lfR', 'lfL', 'lR', 'lL');
   tr.hold(48, 'wL', 'hL', 'aL');
   tr.at(49, {hip: hit.hip, tor: hit.tor, rot: hit.rot, head: [14, 0, 0], hR: hand49, bd: pd, bn: [1, 0, 0], lfR: 1, lfL: 1, lR: [8, 0, -4, 14], lL: [-6, 0, 4, 20]}, 'i');
@@ -431,6 +431,7 @@ function repel(tr) {
   // 68-78 back to her: the right fist goes back over the shoulder and hooks her sword arm, the knees under her
   const hook = blade([.26, 1.6, 1.74], [.7, .68, -.2], [0, 0, 1]);
   tr.at(70, {head: [0, 20, 0], tor: [8, 0, 0], hip: [0, -.1, -.06]}, 'io');
+  tr.at(72, {hR: hook.hR, bd: hook.bd, bn: hook.bn, pR: [.9, -.2, .3]}, 'io');      // (12-22g: the fist is over her arm before the body bends)
   tr.at(76, {hip: [0, -.14, -.02], tor: [10, 4, 0], head: [-6, 24, 0], hR: hook.hR, bd: hook.bd, bn: hook.bn, pR: [.9, -.2, .3]}, 'io');
   tr.mv(72, 78, {hL: [-.02, 1.2, 2.12], wL: 1, pL: [-1, -.4, .1]}, 'io');
   // 78-96 (HF-B, HB-01) the throw: the hands hold her sword forearm (her tracks: the right fist with the sword over the forearm
@@ -466,11 +467,11 @@ function repel(tr) {
   }
   // the left hand lets go as she slides off in front (92-97, the arm's angles blended in); the right fist keeps its hook to 96
   tr.hold(91, 'wL', 'aL'); tr.at(92, {aL: [10, 0, 30, 70]}, 'l'); tr.at(98, {wL: 0}, 'io'); tr.at(102, {aL: ARM.balL}, 'io');
-  const over = blade(add(A2, [.32, 1.06, .34]), [-.3, -.6, .74], [0, 0, 1]);
+  const over = blade(add(A2, [.32, 1.06, .34]), [-.3, -.38, .74], [0, 0, 1]);
   // 96-101 the left hand lets go of her wrist (the arm's angles blended in, ARM.balL), the right fist comes up off her arm
 
 
-  tr.at(102, {hip: [0, -.02, .02], tor: [-10, 0, 0], head: [16, 0, 0], hR: add(A2, [.4, .9, .2]), bd: norm([.2, -.5, .84]), bn: [0, .86, .51], pR: REST.pR}, 'io');
+  tr.at(102, {hip: [0, -.02, .02], tor: [-10, 0, 0], head: [16, 0, 0], hR: add(A2, [.4, .9, .2]), bd: norm([.2, -.3, .84]), bn: [0, .86, .51], pR: REST.pR}, 'io');
   // round X: steps back off her as she falls (98-102: f 1.5; at 1.8 the torsos were 1.3 b apart for 26 t), the point at her
   // 104-116; steps in again 116-122 for the kick
   const A3 = [0, 0, 1.5];

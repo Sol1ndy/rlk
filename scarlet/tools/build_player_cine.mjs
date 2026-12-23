@@ -239,7 +239,9 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       while (a < L) {
         let b = a + 1;
         const fits = bb => { if (qAngle(seq[a].q, seq[bb].q) > MAX_STEP - 2) return false; for (let t = a + 1; t < bb; t++) if (!close(interp(seq[a], seq[bb], (t - a) / (bb - a)), seq[t], n)) return false; return true; };
-        while (b + 1 <= L && fits(b + 1)) b++;
+        // (12-22g: a key of the sword ends where the key of the forearm that holds it ends, else the sword drifts out of the fist)
+        const cap = n === 'weapon' ? segs.right_forearm.find(([x, y]) => x <= a && a < y)[1] : L;
+        while (b + 1 <= cap && fits(b + 1)) b++;
         out.push([a, b]); a = b;
       }
       segs[n] = out;

@@ -683,15 +683,27 @@ for (const c of CLIPS) {
     // snaps (a 0-tick key at b; the next segment starts one tick later)
     const snapAt = new Set(cuts), keyList = [], partMotion = [];
     let snapped = -1;
-    for (const [a, b] of segs) {
+    const sent = seq.map(v => JSON.stringify(written(v)));
+    for (const [i, [a, b]] of segs.entries()) {
+      // 12-22g: a hold sends nothing. The transform it would send is the one the client has, and start_interpolation with an unchanged
+      // transform makes the client play the move before it once more
+      if (a > 0 && sent[a] === sent[b] && keyList.length) continue;
       const turn = qAngle(seq[a].q, seq[b].q);
-      const pop = !shown(seq[a]) && shown(seq[b]);
+      // (12-22g: a part that goes away on a cut snaps too, and the scabbard with the hilt that comes into it: both then wait the same ticks
+      // before their next key and stay one thing)
+      const popped = v => shown(v[a]) !== shown(v[b]), pop = popped(seq) || (n === 'scabbard' && popped(F.map(fr => fr.d.hilt_sheathed)));
       if (b - a === 1 && snapAt.has(b) && (turn > 60 || pop || len(sub(seq[a].t, seq[b].t)) > .25)) { keyList.push({at: b, dur: 0, from: a, to: b}); snapped = b; continue; }
       if (turn > 118 && shown(seq[a]) && shown(seq[b])) partMotion.push(`${c.name} ${n} t${a}-${b}: ${turn.toFixed(0)} degree key (ambiguous slerp)`);
       // (12-22f: a longer one waits two ticks: a client that reads the snap and the key after it in one of its own ticks never draws the snap,
       // and the part then slid from its place before the cut over the whole length of the key)
       if (a === snapped) { const w = b - a >= 4 ? 2 : 1; if (b - a > w) keyList.push({at: a + w, dur: b - a - w, from: a, to: b}); }
-      else keyList.push({at: a, dur: b - a, from: a, to: b});
+      else {
+        // (12-22g: a long key right after a fast 1-2 tick one: the client starts a key from what it drew last, up to a tick behind, and
+        // spread that lag over the whole long key (a blade hung short of its mark for half a second). Two short keys first take it up)
+        const p = segs[i - 1], fast = p && p[1] - p[0] <= 2 && (qAngle(seq[p[0]].q, seq[p[1]].q) > 10 || len(sub(seq[p[0]].t, seq[p[1]].t)) > .05);
+        if (fast && b - a >= 6) keyList.push({at: a, dur: 2, from: a, to: a + 2}, {at: a + 2, dur: 2, from: a + 2, to: a + 4}, {at: a + 4, dur: b - a - 4, from: a + 4, to: b});
+        else keyList.push({at: a, dur: b - a, from: a, to: b});
+      }
     }
     quietHidden(keyList, seq);
     // S2c: a hidden part (in the skin already: one fixed scale-0 transform from the solver) keys once, at tick 0

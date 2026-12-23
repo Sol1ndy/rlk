@@ -1,6 +1,7 @@
 # A8 pattern tick 76.
 function rlk:mboss/mv/face
-execute at @s rotated as @s rotated ~ 0 positioned ~ ~0.45 ~ run function rlk:boss/scarlet/fx/p/ghost_trail {len:65}
+execute at @s rotated as @s rotated ~ 0 if entity @e[tag=rlk_body,limit=1,distance=..7] positioned ~ ~0.45 ~ run function rlk:boss/scarlet/fx/p/ghost_trail {len:45}
+execute at @s rotated as @s rotated ~ 0 unless entity @e[tag=rlk_body,limit=1,distance=..7] positioned ~ ~0.45 ~ run function rlk:boss/scarlet/fx/p/ghost_trail {len:65}
 execute unless function rlk:boss/scarlet/g/st/ok run function rlk:boss/scarlet/g/st/d2e
 execute positioned as @e[type=minecraft:marker,tag=rlk_hr_gst,limit=1] run function rlk:mboss/mv/glide {t:7}
 execute at @s run function rlk:boss/scarlet/fx/snd/g_dash

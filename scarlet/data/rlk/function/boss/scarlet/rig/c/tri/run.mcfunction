@@ -9,4 +9,4 @@ execute if score @s hrRigT matches ..47 run return run function rlk:boss/scarlet
 execute if score @s hrRigT matches ..55 run return run function rlk:boss/scarlet/rig/c/tri/b/48_55
 execute if score @s hrRigT matches ..63 run return run function rlk:boss/scarlet/rig/c/tri/b/56_63
 execute if score @s hrRigT matches ..71 run return run function rlk:boss/scarlet/rig/c/tri/b/64_71
-execute if score @s hrRigT matches ..83 run return run function rlk:boss/scarlet/rig/c/tri/b/72_83
+execute if score @s hrRigT matches ..74 run return run function rlk:boss/scarlet/rig/c/tri/b/72_74

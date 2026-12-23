@@ -275,7 +275,7 @@ def paint_trail(a, b):
     d = abs(b) / (edge + 1e-6)
     if d > 1.25:
         return CLEAR
-    al = 0.9 * smooth(0.0, 0.25, a) * (1 - smooth(0.85, 1.25, d))
+    al = 0.9 * smooth(0.0, 0.25, a) * smooth(1.0, 0.86, a) * (1 - smooth(0.85, 1.25, d))    # (12-22g: the head fades out too: it ended in a straight cut)
     col = mix(mix(RIM, LILAC, d), LILAC_DEEP, smooth(0.6, 1.2, d) * (1 - a))
     return col + (al,)
 

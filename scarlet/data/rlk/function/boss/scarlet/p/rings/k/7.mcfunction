@@ -2,7 +2,7 @@
 function rlk:mboss/mv/turn {max:10}
 execute at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 function rlk:boss/scarlet/fx/follow_on
-execute at @s rotated as @s rotated ~ 0 positioned ^-0.139 ^2.985 ^0.175 run function rlk:boss/scarlet/fx/p/glint {c:2}
+execute at @s rotated as @s rotated ~ 0 positioned ^-0.137 ^3.015 ^0.179 run function rlk:boss/scarlet/fx/p/glint {c:2}
 function rlk:boss/scarlet/fx/follow_off
 execute at @s run function rlk:boss/scarlet/fx/snd/parry_cue
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_rings0b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.4854f,0.9942f,0.1484f],left_rotation:[-0.598f,-0.5775f,0.3773f,0.4081f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}

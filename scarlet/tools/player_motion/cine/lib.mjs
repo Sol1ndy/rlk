@@ -168,7 +168,7 @@ const breath = (t, w) => (w ? w * Math.sin(2 * Math.PI * t / 80) : 0);
 export function solve(c, t, hist = null) {
   const b = breath(t, c.br), info = {short: {}, lift: 0};
   const Qroot = q(c.rot), Qyaw = q([0, c.rot[1], 0]);
-  const hipW = add(add(A(c.root), [0, HIP_Y, 0]), rot(Qyaw, A([c.hip[0], c.hip[1] + .004 * b, c.hip[2]])));
+  const hipW = add(add(A(c.root), [0, HIP_Y, 0]), rot(Qyaw, A([c.hip[0], c.hip[1] + .004 * Math.max(0, b), c.hip[2]])));   // (12-22g: breathing lifts the hip only: below 0 a straight leg snapped its knee once a breath)
   const tor = [c.tor[0] - .7 * b, c.tor[1], c.tor[2]];
   const Qbody = mul(Qroot, q(tor));
   const neck = add(hipW, rot(Qbody, [0, SK.neck, 0]));

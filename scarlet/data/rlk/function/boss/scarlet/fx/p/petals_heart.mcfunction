@@ -5,4 +5,4 @@ execute unless data storage rlk:hr fx{init:3b} run function rlk:boss/scarlet/fx/
 execute rotated ~ 0 run function rlk:boss/scarlet/fx/cardx {kind:"petal_3",pos:"^1.6 ^0.8 ^1.2",rot:"~0 0",bb:"fixed",roll:0,spin:60,s0:"0.8f,0.8f,0.8f",s1:"0.9f,0.9f,0.9f",off:"0f,0f,0f",move:"-1.6f,-0.5f,0.2f",life:30,fade:8,col:16777215,dly:0,dur:0,hit:-1,col2:-1,pl:1,tg:"rlk_hr_fx_a"}
 execute rotated ~ 0 run function rlk:boss/scarlet/fx/cardx {kind:"petal_3",pos:"^-0.8 ^1.4 ^1.8",rot:"~25 0",bb:"fixed",roll:0,spin:60,s0:"1f,1f,1f",s1:"1.1f,1.1f,1.1f",off:"0f,0f,0f",move:"-1.6f,-0.5f,0.2f",life:30,fade:8,col:16777215,dly:4,dur:0,hit:-1,col2:-1,pl:1,tg:"rlk_hr_fx_a"}
 execute rotated ~ 0 run function rlk:boss/scarlet/fx/cardx {kind:"petal_3",pos:"^0.4 ^0.4 ^2.4",rot:"~50 0",bb:"fixed",roll:0,spin:60,s0:"1.2f,1.2f,1.2f",s1:"1.3f,1.3f,1.3f",off:"0f,0f,0f",move:"-1.6f,-0.5f,0.2f",life:30,fade:8,col:16777215,dly:8,dur:0,hit:-1,col2:-1,pl:1,tg:"rlk_hr_fx_a"}
-particle minecraft:cherry_leaves ~ ~ ~ 1.5 0.8 1.5 0 6 force @a[tag=player]
+execute rotated ~ 0 run particle minecraft:cherry_leaves ^ ^ ^4 1 0.8 1 0 6 force @a[tag=player]

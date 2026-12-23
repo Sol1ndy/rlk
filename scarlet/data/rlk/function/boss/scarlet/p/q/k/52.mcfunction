@@ -2,7 +2,7 @@
 execute if score #q_hit hr matches 1 run function rlk:boss/scarlet/p/q/lockp
 execute if score #q_hit hr matches 1 at @s facing entity @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] feet run tp @s ~ ~ ~ ~ 0
 execute if score #q_hit hr matches 1 run function rlk:boss/scarlet/fx/follow_on
-execute if score #q_hit hr matches 1 at @s rotated as @s rotated ~ 0 positioned ^-0.019 ^3.883 ^0.352 run function rlk:boss/scarlet/fx/p/glint {c:2}
+execute if score #q_hit hr matches 1 at @s rotated as @s rotated ~ 0 positioned ^-0.019 ^3.909 ^0.367 run function rlk:boss/scarlet/fx/p/glint {c:2}
 execute if score #q_hit hr matches 1 run function rlk:boss/scarlet/fx/follow_off
 execute if score #q_hit hr matches 1 at @s run function rlk:boss/scarlet/fx/snd/parry_cue
 execute if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.0073f,1.8024f,0.2986f],left_rotation:[-0.6428f,0f,0f,-0.766f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}

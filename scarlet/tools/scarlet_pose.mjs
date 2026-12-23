@@ -184,6 +184,10 @@ let HAT_VIS = null;
 // the painted bead strings (scarlet_geometry stringPoints), at the strings part's display scale
 const STR_PTS = stringPoints().map(P => P.map(x => x * PART_SCALE.hat_strings));
 export const hatVisPts = () => HAT_VIS;
+// where the strings are fastened: the front edge under the brim, in the hat's frame; their hull from there
+const STR_HINGE = [0, -.01, STRINGS.Z];
+let STR_HULL = null;
+const stringHull = () => (STR_HULL ||= hullOf('hat_strings', 'hat_strings').map(P => sub(P, STR_HINGE)));
 export const hullOf = (model, n) => {
   const key = model + '|' + n;
   if (!HCACHE.has(key)) { const k = PART_SCALE[n] / 16; HCACHE.set(key, (HULLS[model] || []).map(P => [P[0] * k, P[1] * k, P[2] * k])); }
@@ -219,6 +223,7 @@ function clearFloor(t, Q, pts, axis, clear, maxDeg = 100, sense = 1, name = null
     return [a, at(a)];
   };
   let best = sense ? try1(sense) : null;
+  if (sense && name && best[0] > .5) GUARD.sense[name] = sense;      // (12-22g: a sense given on one tick is the one to keep on the next)
   if (!sense) {
     // either sense: the smaller turn, but keep the sense the guard took last tick while it does the job (no flip-flop)
     const p1 = try1(1), p2 = try1(-1), pref = name ? GUARD.prefer[name] : 0;
@@ -1312,7 +1317,7 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
     const pq = hist(2)?._hatQ || hQ;
     // 12-22g: the strings hinge where they are fastened (the front edge under the brim, STRINGS.Z before its centre), not about the
     // brim's centre: turned about the centre, the card's top came up through the brim as two striped tabs
-    const A0 = [0, -.01, STRINGS.Z], stOf = Q => add(hT, sub(rot(hQ, A0), rot(Q, A0)));
+    const A0 = STR_HINGE, hinge = add(hT, rot(hQ, A0)), stOf = Q => sub(hinge, rot(Q, A0));
     let sq = slerp(hQ, pq, .5), st = hT;
     if (hat === 'world') { sq = mul(hQ, q([90, 0, 0])); st = add(hT, rot(hQ, [0, .015 + STRINGS.Z, 0])); }   // lying over the brim, 0.015 above it
     else {
@@ -1320,7 +1325,7 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
       // (its outer layer, 0.005 clear) the pull eases, then the lag (bisection; at none the strings hang in the hat's frame,
       // clear of the worn hat's head by construction)
       // (S2d round 2: tested on the painted strings, STR_PTS: the cards' corners lie outside the strands)
-      const sHull = hullOf('hat_strings', 'hat_strings'), [hlo, hhi] = BOX.head_layer, iq = conj(Hq);
+      const [hlo, hhi] = BOX.head_layer, iq = conj(Hq);
       const inHead = Qx => { let w = -1; const Mx = qm(Qx), sT = stOf(Qx); for (const P of STR_PTS) { const W = [sT[0] + Mx[0][0] * P[0] + Mx[0][1] * P[1] + Mx[0][2] * P[2], sT[1] + Mx[1][0] * P[0] + Mx[1][1] * P[1] + Mx[1][2] * P[2], sT[2] + Mx[2][0] * P[0] + Mx[2][1] * P[1] + Mx[2][2] * P[2]];
         const L = rot(iq, sub(W, Nb)); w = Math.max(w, Math.min(L[0] - hlo[0], hhi[0] - L[0], L[1] - hlo[1], hhi[1] - L[1], L[2] - hlo[2], hhi[2] - L[2])); } return w; };
       // (S2d round 2: the lag behind the hat at most 30 degrees: a fast spin no longer swings the strands round into her face)
@@ -1334,7 +1339,9 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
       // still inside (a hat in her hand or on its way to her back: not in the worn frame): the strings turn about the hat's
       // left-right axis out of the head (the smallest turn, either sense; planned like the floor guards)
       if (hS && (inHead(sq) > -.005 || pl('strHead'))) sq = turnClear(sq, Qx => inHead(Qx) <= -.005, safeAxis(rot(sq, [1, 0, 0])), GUARD_BOUND.strHead, 'strHead');
-      if (hS) sq = clearFloor(stOf(sq), sq, sHull, safeAxis(rot(sq, [1, 0, 0])), .02, GUARD_BOUND.strings, 0, 'strings');
+      // (a hat just lifted off the ground: the hinge itself is lower than the clearance, so the strings may lie as low as it is; they
+      // turn the way they lay on the brim, toward the hat's front)
+      if (hS) sq = clearFloor(hinge, sq, stringHull(), safeAxis(rot(sq, [1, 0, 0])), Math.max(0, Math.min(.02, hinge[1] - .006)), GUARD_BOUND.strings, hinge[1] < .12 ? 1 : 0, 'strings');
       st = stOf(sq);
     }
     part('hat_strings', st, sq, hS);

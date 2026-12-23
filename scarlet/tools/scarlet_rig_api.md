@@ -73,7 +73,7 @@ the head's top,
 sword 1.94 b (`api.SWORD_LEN`: the blade tip 1.60 from the grip centre, the pommel −0.34) and scabbard 1.52 b
 (`api.SCABBARD_LEN`; both at display scale 1.5). Left-handed: the sword in `forearm_l`, the scabbard at the right hip / in
 the right hand. Elements at rest 224 (ghost 224) ≤ 6 500; 62 models; the atlas 47 872 px (27 painted sprites + the 4 096-px
-skin) ≤ 0.15 M. The boss entity: husk `scale 1.0`, click shield `hit {w 1.2, h 2.4}` (the idle-loop hull top 2.33 incl. the hat).
+skin) ≤ 0.15 M. The boss entity: husk `scale 1.0`, click shield `hit {w 1.2, h 2.42}` (the idle-loop hull top 2.35 incl. the hat).
 
 **The body (S2d): the player avatar's.** One skin pixel is 1/16 b in every direction, exactly as `build_player_rig.mjs`'s
 avatar: the head 8 × 8 × 8 px (0.5 b), the body 8 × 12 × 4 split at body row 9 into the torso (rows 0-9, pivot at the seam)

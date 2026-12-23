@@ -245,7 +245,8 @@ HR_FN_LINES = {
     'mboss/sp/reward': [
         'execute unless data storage rlk:mboss cur.winWord run title @a[tag=player] title [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{text:" 처치",color:"#FFE08A",bold:true}]',
         'execute if data storage rlk:mboss cur.winWord run title @a[tag=player] title [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{text:" "},{nbt:"cur.winWord",storage:"rlk:mboss",interpret:true,color:"#FFE08A",bold:true}]'],
-    'mboss/death_finish': ['execute unless data storage rlk:mboss cur{poof:0b} at @s run particle minecraft:poof ~ ~1 ~ 0.6 1 0.6 0.02 30 force @a[tag=player]', 'kill @s'],
+    'mboss/death_finish': ['execute unless data storage rlk:mboss cur{poof:0b} at @s run particle minecraft:poof ~ ~1 ~ 0.6 1 0.6 0.02 30 force @a[tag=player]',
+                           'execute if data storage rlk:mboss cur{poof:0b} at @s run tp @s ~ -250 ~', 'kill @s'],
     'mboss/world': ['execute if score #mbSt mb matches 0..1 unless score #mbBarOff mb matches 1 as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run function rlk:mboss/bars'],
     'mboss/fight_vars': ['scoreboard players set #mbBarOff mb 0'],
     'mboss/cleanup_fight': ['scoreboard players set #mbBarOff mb 0'],

@@ -1,0 +1,7 @@
+execute if score @s hrRigT matches 137 run return run function rlk:boss/scarlet/rig/c/intro_end/k/137
+execute if score @s hrRigT matches 138 run return run function rlk:boss/scarlet/rig/c/intro_end/k/138
+execute if score @s hrRigT matches 139 run return run function rlk:boss/scarlet/rig/c/intro_end/k/139
+execute if score @s hrRigT matches 140 run return run function rlk:boss/scarlet/rig/c/intro_end/k/140
+execute if score @s hrRigT matches 141 run return run function rlk:boss/scarlet/rig/c/intro_end/k/141
+execute if score @s hrRigT matches 142 run return run function rlk:boss/scarlet/rig/c/intro_end/k/142
+execute if score @s hrRigT matches 143 run return run function rlk:boss/scarlet/rig/c/intro_end/k/143

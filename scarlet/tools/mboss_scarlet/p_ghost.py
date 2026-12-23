@@ -285,6 +285,13 @@ class GB:
         self.at(tick, S.fx(name, fallback, pos=pos, **a))
         self.ev(tick, 'fx', name, src)
 
+    def trail(self, tick, key, fallback, h, src=None):
+        """The ghost_trail of a dash (TRAIL[key]) from her body + h, as long as her way to the player."""
+        k, near = TRAIL[key], f'{S.PLAYER[:-1]},distance=..{num(TRAIL[key]["near"])}]'
+        for cond, ln in (('if', k['short']), ('unless', k['len'])):
+            self.at(tick, S.fx('ghost_trail', fallback, pos=f'{S.AT_BODY} {cond} entity {near} positioned ~ ~{num(h, 2)} ~', len=ln))
+        self.ev(tick, 'fx', 'ghost_trail', src)
+
     def snd(self, t, name, pos='at @s', src=None):
         self.at(t, S.snd(name, pos=pos))
         self.ev(t, 'snd', name, src)
@@ -424,7 +431,9 @@ APPROACH_END = {'D1': 'side', 'D2': 'd2e', 'D3': 'side', 'D4': 'side'}
 ST_UP = {name: up for name, up in ST_SPOT.values()}               # the height of each station spot (g/st/<name>)
 ST_NAMES = sorted({'side'} | set(APPROACH_END.values()) | set(ST_UP))
 APPROACH = ('D1', 'D2', 'D3', 'D4')
-TRAIL = {'D1': 125, 'D2': 65, 'D4': 105}          # ghost_trail len (tenths): the nominal dash / glide / run lengths
+# ghost_trail (len in tenths): the nominal dash / glide / run length, and the shorter one while the player is within `near` b (a
+# near start is a shorter way: the full trail ran on through the player and past them)
+TRAIL = {'D1': dict(len=125, near=12, short=85), 'D2': dict(len=65, near=7, short=45), 'D4': dict(len=105, near=10, short=65)}
 HANG_UP, HANG_T = 3.0, 3                          # A8.4: she springs straight up and hangs (PLAN §4.5)
 RISE_UP = 8.0                                     # A8.8: she rises 8 b up and out of view
 LEAP_UP, LEAP_T, LEAP_H = 2.5, 6, 30              # A8.3: mv/leap {t:6,h:30} over the player (gauntlets: to 2.5 b above them)
@@ -529,7 +538,7 @@ class Walk:
         g.moves.append((t, t, 'reappear d1'))
         g.snd(t, 'g_appear', src=('g_dash', 'appear'))
         g.at(go, FACE)
-        g.fx(go, 'ghost_trail', [part(DUST['lilac'], 0.3, 0.4, 0.3, 0, 12)], at_body(0.95), src=('g_dash', 'go'), len=TRAIL['D1'])
+        g.trail(go, 'D1', [part(DUST['lilac'], 0.3, 0.4, 0.3, 0, 12)], 0.95, src=('g_dash', 'go'))
         g.at(go, glide_st(arr - go, APPROACH_END['D1']))
         g.at(arr, face_st())
         g.moves.append((go, arr, 'dash side'))
@@ -544,7 +553,7 @@ class Walk:
         g.moves.append((t, t, 'reappear d2'))
         g.snd(t, 'g_appear', src=('g_glide', 'appear'))
         g.at(go, FACE)
-        g.fx(go, 'ghost_trail', [part(DUST['lilac'], 0.3, 0.2, 0.3, 0, 10)], at_body(0.45), src=('g_glide', 'go'), len=TRAIL['D2'])
+        g.trail(go, 'D2', [part(DUST['lilac'], 0.3, 0.2, 0.3, 0, 10)], 0.45, src=('g_glide', 'go'))
         g.at(go, glide_st(stop - go, APPROACH_END['D2']))
         g.at(stop, face_st())
         g.moves.append((go, stop, 'glide d2e'))
@@ -574,7 +583,7 @@ class Walk:
         g.moves.append((t, t, 'reappear d4'))
         g.fx(t, 'ghost_burst', puff_fb(), at_body(0.8), src=('g_run', 'appear'))
         g.at(run, FACE)
-        g.fx(run, 'ghost_trail', [part(DUST['lilac'], 0.3, 0.3, 0.3, 0, 10)], at_body(0.8), src=('g_run', 'run'), len=TRAIL['D4'])
+        g.trail(run, 'D4', [part(DUST['lilac'], 0.3, 0.3, 0.3, 0, 10)], 0.8, src=('g_run', 'run'))
         g.at(run, glide_st(lunge - run, APPROACH_END['D4']))
         g.at(lunge, face_st())
         g.moves.append((run, lunge, 'run side'))

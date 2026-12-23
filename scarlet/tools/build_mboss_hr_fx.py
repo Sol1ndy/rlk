@@ -1608,9 +1608,9 @@ def _p_petals_drift():
         'whipping across from her left to her right (ambient pool).')
 def _p_petals_wind():
     out = [card(f'petal_{k % 3}', f'^{num(3.5 - 0.4 * k)} ^{num(0.3 * k - 0.4)} ^{num(1.5 - 0.7 * k)}', f'~{20 * k} 10',
-                spin=170, s0=0.28, s1=0.28, move=(-8.0, 0.6, 0.4), life=10, fade=3, dly=k, pool='am') for k in range(5)]
+                spin=170, s0=0.28, s1=0.28, move=(-8.0, 0.6, 0.4), life=10, fade=3, dly=k + 1, pool='am') for k in range(5)]
     out += [card('qline', f'^{num(3.0)} ^{num(0.6 + 0.5 * k)} ^{num(0.5 - k)}', '~-90 0', s0=(0.04, 0.04, 2.6),
-                 s1=(0.02, 0.02, 3.4), move=(-7.0, 0, 0), life=8, fade=3, dly=2 * k, col=PINKW, pool='am') for k in range(2)]
+                 s1=(0.02, 0.02, 3.4), move=(-7.0, 0, 0), life=8, fade=3, dly=2 * k + 1, col=PINKW, pool='am') for k in range(2)]
     return out + [part('cherry_leaves', '~ ~ ~', (2.0, 0.6, 2.0), 0.2, 10)]
 
 
@@ -1620,7 +1620,8 @@ def _p_petals_heart():
     out = [card('petal_3', f'^{num(x)} ^{num(y)} ^{num(z)}', f'~{25 * k} 0', spin=60, s0=0.8 + 0.2 * k, s1=0.9 + 0.2 * k,
                 move=(-1.6, -0.5, 0.2), life=30, fade=8, dly=4 * k, pool='am')
            for k, (x, y, z) in enumerate(((1.6, 0.8, 1.2), (-0.8, 1.4, 1.8), (0.4, 0.4, 2.4)))]
-    return out + [part('cherry_leaves', '~ ~ ~', (1.5, 0.8, 1.5), 0, 6)]
+    # (12-22g: the leaves fall before her, not between the lens and her face)
+    return out + [part('cherry_leaves', '^ ^ ^4', (1.0, 0.8, 1.0), 0, 6)]
 
 
 MOTE_PTS = [(-2.2, 0.2, 1.4), (1.8, 0.5, 0.6), (0.6, 0.3, -2.0), (-1.0, 0.7, -1.2), (2.6, 0.4, 2.2)]

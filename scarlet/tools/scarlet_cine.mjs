@@ -369,8 +369,8 @@ const SLASH_UP = {...SLASHED, pos: [0, -.26, 0], tor: [-14, -26, 0], head: [-4, 
 // the actor, facing the moon; turned to the actor 840-880; walks 1052-1148; the leap 1234-1258 to f 6.5).
 // I1-I5 0-320 seated on the kit's seat_rock, the cup in her right hand resting on her knee, the sheathed sword at her right hip
 //    (the petal on her hand 190-216 is the sequence's); line 1 (258): a slow breath, the head a little up;
-// I6 the left hand takes the bottle from the rock (take_bottle 326), lifts it 334-350, pours into the cup 352-384 (pour 352), lowers
-//    it 388-404; line 2 (340);
+// I6 the left hand takes the bottle from the rock (take_bottle 326), lifts it 334-353, pours into the cup 360-388 (its sound from 359),
+//    lowers it 388-409; line 2 (340);
 // I7 sets the bottle down 414-424 (bottle_down 414: the kit's rock shows it again at 424), turns the cup in her fingers 430-456;
 // I8 raises the cup toward the moon 470-500 (raise 470; line 3 at 462), holds;
 // I9 the arm out with the cup 536-590 (line 4 at 540), brings it back 592-600, drinks 600-650 (drink 600: head back), lowers 650-664;
@@ -398,7 +398,7 @@ const INTRO_END0 = {...LANDED, pos: [0, -.4, 0], tor: [-24, 6, 0], head: [-20, -
   // (the seated breath: the chest opens, the cup rises with it, the head stays level)
   for (let t = 36; t <= 180; t += 72) k.k(t, {tor: [-2.8, 0, .8], head: [-7.8, 0, 0]}).k(t + 36, {tor: [-6.4, 0, 0], head: [-5.6, 0, 0]});
   k.k(238, {tor: [-3.4, 0, .6], head: [-7.4, 0, 0]}).k(258, {tor: [-6, 0, 0], head: [-6, 0, 0]}).k(272, {head: [-2, 4, 0], tor: [-5, 2, 0]}, 'io').k(300, {head: [-6, 0, 0], tor: [-6, 0, 0]}, 'io').k(318, {plL: [.5, .84, .04], plwL: 0});
-  // I6: the bottle (on the rock at her left): reach 320-326, lift 334-350, pour 352-384, lowered 388-404
+  // I6: the bottle (on the rock at her left): reach 320-326, lift 334-353, pour 360-388, lowered 388-409
   // (12-22g: the hand is at the bottle's neck from 323 on; it used to jump there in the one tick of the grab)
   k.k(325, {aL: [24, 34, .8], plwL: 1, tor: [-11, -14, -6], head: [-12, -16, 0]}, 'io')
     .k(326, {hL: 'grip', bottle: 'hand'}).k(334, {})
@@ -587,8 +587,9 @@ const cs1Lock = (t, G = K1_G[t]) => xLock('cs1', t, 'K1', G, K1_POS[t], {tor: [t
     // (12-22g: the hat's own bearing stops at 75: further round, the brim cut through her forearm)
     return {aR: [+lerp(124, 92, sm(Math.min(1, u * 3))).toFixed(1), +a.toFixed(1), .97], hhB: +Math.min(75, a).toFixed(1), hhE: +lerp(26, 6, w).toFixed(1),
       hhN: [+a.toFixed(1), +lerp(70, 38, w).toFixed(1)], tor: [-4, +lerp(8, 30, w).toFixed(1), 0], head: [-4, +lerp(8, 34, w).toFixed(1), 0]}; }));
-  k.k(254, {aR: [160, 34, .97], hhB: 30, hhE: 40, hhN: [30, 74], tor: [-4, 6, 0], head: [-6, 4, 0]}, 'l')
-    .k(256, {hhB: 20, hhE: 40, hhN: [0, 80], aR: [165, 20, .97], tor: [-4, 6, 0], head: [-6, 2, 0]}, 'io')
+  // (12-22g: back on level: in from her right front at the height of her head's top, then down: it cut through the head's corner)
+  k.k(254, {aR: [160, -7, .98], hhB: 46, hhE: 0, hhN: [-14, 89], tor: [-4, 6, 0], head: [-6, 4, 0]}, 'l')
+    .k(256, {hhB: 45, hhE: 17, hhN: [-23, 68], aR: [106, 0, .98], tor: [-4, 6, 0], head: [-6, 2, 0]}, 'io')
     .k(258, {hat: 'worn', hR: 'brim', bwR: 1, bzR: 24, aR: [120, 30, .9]}).k(262, {head: [-10, 0, 0]}).k(270, {...EASY, bottle: 'hand', hL: 'grip', aL: [14, 10, .9], hR: 'open', bwR: 0}, 'io');
   // S7: the smile, the bottle raised to shoulder height 300-330. The bottle rides the left forearm (its neck in the fist, botT
   // about the elbow's hinge): the elbow kept under the hand (pL down) so botT stands it upright (-120 raised, -90 at arm's length)
@@ -795,8 +796,8 @@ const hookPose = (t, H = t === 68 ? HOOK.H68 : HOOK.H) => { const [pos, pitch, t
       head: [+lerp(12, lerp(-14, -10, w2), sm((t - 78) / 2)).toFixed(1), +lerp(8, lerp(0, -18, w2), wb).toFixed(1), +lerp(12, 0, wb).toFixed(1)],
       fL: [.15, +lerp(.1, .62, fly).toFixed(3), +lerp(-.06, -.34, fly).toFixed(3)], fR: [-.15, +lerp(.1, .4, fly).toFixed(3), +lerp(-.02, -.12, fly).toFixed(3)],
       ...sw, aR: [+lerp(-16, lerp(110, 30, w2), w).toFixed(1), +lerp(56, 70, w).toFixed(1), .95], hR: 'open',
-      pL: [.55, -.35, .75], skG: +(u * .5).toFixed(2), skIB: +(u * .08).toFixed(3), scHip: [+lerp(0, -70, Math.min(1, u * 2)).toFixed(1),
-        +(-30 * wb * (1 - sm((t - 94) / 7))).toFixed(1)]}, 'l');   // (12-22g: turned out while she lies over the actor: it went through the actor's head)
+      pL: [.55, -.35, .75], skG: +(u * .5).toFixed(2), skIB: +(u * .08).toFixed(3), scHip: [+lerp(lerp(0, -72, Math.min(1, u * 2)), -54, sm((t - 85) / 8)).toFixed(1),
+        +(-42 * wb * (1 - sm((t - 90) / 6))).toFixed(1)]}, 'l');   // (12-22g: turned out while she lies over the actor, back as she drops off: it went through the actor's head)
   }
   // the hat: off her head at 84, thrown with her (the rig's floor is the root: it cannot fall below her while she is in the air;
   // HF-B: a lower toss over the low throw):
@@ -879,7 +880,7 @@ const GRD_N = [0, -.12, 0], GRD_Y = 18;
 const GRD = {...ST2, rot: [0, GRD_Y, 0], pos: nP(...GRD_N), ...F_WIDE, tor: [-8, 10, 0], head: [-4, -22, 0], lf: 0, hat: 'worn', hR: 'open', aR: [20, 40, .85]};
 const gBlade = (G, d, x = {}, edge = [0, -1, 0]) => ({...blade(G, d, {pos: GRD_N, yaw: GRD_Y, edge}), ...x});
 const GUARD = gBlade([.1, 1.05, -.42], [-.1, .7, -.7]);
-const KA_G = {228: [-.05, 1.12, -.5], 262: [.05, 1.42, -.5], 286: [.45, .92, -.5], 298: [.1, 1.2, -.55], 304: [.1, 1.21, -.54]};
+const KA_G = {228: [-.05, 1.12, -.5], 262: [.14, 1.4, -.6], 286: [.45, .92, -.5], 298: [.1, 1.2, -.55], 304: [.1, 1.21, -.54]};
 const KA_OF = {228: 'KA1', 262: 'KA2', 286: 'KA3', 298: 'KA4', 304: 'KA4'};
 const kaPose = (t, G = KA_G[t], edge = [0, -1, 0]) => ({...GRD, ...gBlade(G, vsub(rigOf('ending', t, KP[KA_OF[t]]), G), {}, edge)});
 const ka4Lock = t => xLock('ending', t, 'KA4', KA_G[t], [0, -.1, .05], {tor: [0, 14, 0]});
@@ -964,7 +965,7 @@ const ka4Lock = t => xLock('ending', t, 'KA4', KA_G[t], [0, -.1, .05], {tor: [0,
   };
   CUT(228, [[-.4, 1.55, -.1], [-.35, .75, .55]], [[.3, .85, -.35], [.6, -.55, -.55]]);
   k.k(240, {...GRD, ...GUARD}, 'io');
-  CUT(262, [[0, 1.65, -.05], [0, .65, .75]], [[.05, 1.3, -.5], [-.05, .43, -.8]], [0, 0, -1]);   // (12-22g: stopped ON the guard: it went on through the actor's sword and face)
+  CUT(262, [[.32, 1.64, -.36], [0, .65, .75]], [[.08, 1.31, -.54], [-.05, .43, -.8]], [0, 0, -1]);   // (12-22g: stopped ON the guard: it went on through the actor's sword and face)
   k.k(274, {...GRD, ...GUARD}, 'io');
   CUT(286, [[.35, .7, -.15], [.5, -.55, .45]], [[-.15, 1.35, -.45], [-.55, .7, -.45]]);
   k.k(295, {...GRD, ...gBlade([.05, 1.15, -.5], [-.2, .45, -.9])}, 'io').k(298, ka4Lock(298), 'l').k(304, {...ka4Lock(304), tor: [-12, 10, 0]}, 'io');

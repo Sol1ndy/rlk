@@ -59,7 +59,7 @@ assert BOSS['kind'] == 'special' and BOSS['n'] == N and ROOT == 'boss/scarlet', 
 # scarlet/ pack (the split): no elements (every hit is physical: HIT_EL), no resistance, no level / item / xp reward fields
 assert BOSS['phases'] == [100] and 'el' not in BOSS and 'res' not in BOSS, 'one pool, no element, no resistance'
 assert (BOSS['intro'], BOSS['death']) == (1450, 1390), 'hr_design §3.6 (scarlet/: the ending + its tail, no coda)'
-assert (BOSS['scale'], BOSS['hit']) == (1.0, {'w': 1.2, 'h': 2.4}) and not BOSS.get('px'), 'PLAN §2.1: no hit proxies (S2d: player size)'
+assert (BOSS['scale'], BOSS['hit']) == (1.0, {'w': 1.2, 'h': 2.42}) and not BOSS.get('px'), 'PLAN §2.1: no hit proxies (S2d: player size)'
 NAME, SUB, COLOR = BOSS['name'], BOSS['sub'], BOSS['color']      # 홍련 / 월하곡 / #E8466A
 TITLE = (NAME, SUB, COLOR)        # mboss_lib.title(*TITLE) at the draw: clip intro_end 'draw' (CS0 610, PLAN §3.1)
 HIT_EL = 0                        # #elem of every hit: physical (roguelike/ had 3 = Electro, 1U each; this pack has no elements)

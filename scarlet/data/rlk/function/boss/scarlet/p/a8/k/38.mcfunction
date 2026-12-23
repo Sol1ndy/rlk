@@ -1,6 +1,6 @@
 # A8 pattern tick 38.
 function rlk:boss/scarlet/g/cut/lock {s:45}
-execute at @e[type=minecraft:marker,tag=rlk_hr_gst,limit=1] positioned ^-0.434 ^2.821 ^-0.158 run function rlk:boss/scarlet/fx/p/glint {c:2}
+execute at @e[type=minecraft:marker,tag=rlk_hr_gst,limit=1] positioned ^-0.44 ^2.851 ^-0.155 run function rlk:boss/scarlet/fx/p/glint {c:2}
 execute at @s run function rlk:boss/scarlet/fx/snd/parry_cue
 execute unless function rlk:boss/scarlet/g/st/ok run function rlk:boss/scarlet/g/st/side
 execute rotated as @e[type=minecraft:marker,tag=rlk_hr_gst,limit=1] run tp @s ~ ~ ~ ~ 0

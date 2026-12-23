@@ -82,6 +82,10 @@ OKW = f'function {SEQ}/lib/ok'                                       # the arena
 OKW_R = 26.5
 LIFT = f'function {SEQ}/lib/lift'                                    # a low camera eye out of the field's plants (cam.Track lift)
 PLANTS = ('minecraft:short_dry_grass', 'minecraft:tall_dry_grass', 'minecraft:crimson_roots')
+# (12-22g) the red roots where she and her hat come down in the repel (the arena is crimson then): away while it plays - the hat lay
+# inside a plant -, held by a light block of a level the arena does not use (invisible, no collision, free for the lens checks)
+ROOTS, NO_ROOTS = 'minecraft:crimson_roots', 'minecraft:light[level=1]'
+ROOTS_AT = ((-1.25, 3.55), (0.0, 3.0), (0.0, 4.0))      # ST(r, f), 3 x 3 blocks each: the hat's place, her back, her way on
 LIFT_TO, LIFT_AHEAD = 1.15, 0.9
 OVER = f'function {SEQ}/lib/over'                                    # a clamped stage eye off the actor (cam.Track over)
 OVER_R, OVER_TO = 1.0, 2.5                                           # nearer than OVER_R to the stage origin -> OVER_TO over the floor
@@ -182,6 +186,12 @@ def at_pt(pt):
         return f'positioned {C._xyz(pt)}'
     anchor = {'ST': STAGE, 'ST2': STAGE2, 'HR': BODY}[pt[0]]
     return f'at {anchor}' + (' rotated ~ 0' if pt[0] == 'HR' else '') + f' positioned {C._local(pt)}'
+
+
+def roots(away):
+    """The lines that take the red roots at ROOTS_AT away for a scene / put them back (while the stage marker stands)."""
+    a, b = (NO_ROOTS, ROOTS) if away else (ROOTS, NO_ROOTS)
+    return [f'execute {floor_pt(f, r)} run fill ~-1 ~ ~-1 ~1 ~ ~1 {a} replace {b} strict' for r, f in ROOTS_AT]
 
 
 def floor_pt(f, r=0.0, frame='ST'):
@@ -450,7 +460,7 @@ def actor_spawn(clip, carry=False, chained=False):
             *[(f'execute {cx}run {x}' if cx else x) for x in actor_lines('play', clip=clip)]]
 
 
-def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track=None, chain=False, fin=True, keep=False, skip=False):
+def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track=None, chain=False, fin=True, keep=False, skip=False, cancel_first=()):
     """seq/<name>/{start,tick,cancel} + k/<t> + kb/<a>_<b>; for a locked sequence (LOCK) also lock / unlock / fin / cam +
     c/<t> + cb/<a>_<b>. start = its head lines, #sqdone 0, the lock of tick 0, then the tick-0 lines. `chain`: the lock is
     inherited from the sequence before (roguelike/'s coda after the ending; unused in scarlet/): the interrupt flag is not reset. `fin`: the stands,
@@ -523,7 +533,7 @@ def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track
     W.w(f'seq/{name}/tick', [f'# {head}',
                              f'# Tick (@s = the body; #sq {OBJ} 1.. = the clip tick shown this game tick); #sqdone at {length}.',
                              f'{sq(f"{length}..")} run scoreboard players set #sqdone {OBJ} 1', *hold, *lockn, *skipin, *root])
-    W.w(f'seq/{name}/cancel', [f'# {head}', '# Cancel (no executor; idempotent): what this sequence made.',
+    W.w(f'seq/{name}/cancel', [f'# {head}', '# Cancel (no executor; idempotent): what this sequence made.', *cancel_first,
                                f'kill @e[type=minecraft:marker,tag={STAGE_T}]', f'kill @e[type=minecraft:marker,tag={STAGE2_T}]',
                                f'kill @e[type=minecraft:marker,tag={HELP_T}]',
                                *([L.cam('kill'), *stop_lines, sset(CX_FP, 0), sset(HELD_FP, 0), *release] if lock else []), *leash_off,
@@ -1329,14 +1339,15 @@ def build_repel(W):
                 'R9 to her feet at f 9.0 (135-140)')
     s.at(135, up).st(139, ST(0, 0, 0), snd('land_grass')).at(e('end'), FACE_ACTOR)     # (HI) the kit's landing, was raw
     s.at(LOCK['repel'][1] - HB_PRE, K.ovl(*HB_MASK))                    # (round W) the hand-back under a short black
+    s.at(LOCK['repel'][1], *roots(False))                               # (under it; before fin, which kills the stage marker)
     mv.stage(api.STAGE_FMAX['repel'])
     mv.write(W)
     head = ('repel {at:60|5} (hr_design §3.4): the deflect, the blade lock, the grab, the hilt on her hat, two cuts, back to back, '
             'the throw, the kick; HP steps at 49 / 101 / 129; locked 0-140, the bars on.')
     write(W, 'repel', s, head, api.SEQ_LEN['repel'], macro=True, track=tr, keep=True,
-          start_head=[f'$scoreboard players set #sq_at {OBJ} $(at)', sset(KEEP_FP, 0), mv.ref('stage'), 'scoreboard players set #mbNoLeash mb 1', STOP,
+          start_head=[f'$scoreboard players set #sq_at {OBJ} $(at)', sset(KEEP_FP, 0), mv.ref('stage'), *roots(True), 'scoreboard players set #mbNoLeash mb 1', STOP,
                       drop, FACE_ACTOR, RIG_NOW, land, *stands(tr), *actor_spawn('repel'), api.play('repel')],
-          cancel=[KILL_PROPS])
+          cancel=[KILL_PROPS], cancel_first=roots(False))
 
 
 # =============================================================================================================================

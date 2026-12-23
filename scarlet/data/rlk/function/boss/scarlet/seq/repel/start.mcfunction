@@ -3,6 +3,9 @@
 $scoreboard players set #sq_at hr $(at)
 scoreboard players set #sq_keep hr 0
 function rlk:boss/scarlet/seq/repel/m/stage
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^1.25 ^0 ^3.55 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:light[level=1] replace minecraft:crimson_roots strict
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^3 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:light[level=1] replace minecraft:crimson_roots strict
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^4 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:light[level=1] replace minecraft:crimson_roots strict
 scoreboard players set #mbNoLeash mb 1
 function rlk:mboss/mv/stop
 function rlk:boss/scarlet/seq/repel/m/drop
