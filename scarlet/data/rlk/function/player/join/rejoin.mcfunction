@@ -1,6 +1,9 @@
 # 다시 접속 (@s = 플레이어). 시점 엔티티를 새로 (view/fresh)
 scoreboard players set @s rlkLeave 0
 scoreboard players set #vFresh view 1
+# 고정 스탯을 다시 받는다: 월드를 다시 열 때의 load 는 플레이어가 들어오기 전에 돌아서, 새 데이터팩의 값(공격력 등)이 옛 월드의 플레이어에게
+# 가지 않았다(12-23d 에서 찾음)
+execute if entity @s[tag=player] run function rlk:player/stats
 # 닷지 · 평타 · 박자(퍼펙트 패링 · 닷지) 중에 나갔어도 남은 것이 이어지지 않게: 이동과 선입력, 박자의 시야 수정자와 몸의 빛 표시(박자의 끝은
 # 접속해 있는 플레이어만 치운다: player/def/beat/end)
 function rlk:player/dodge/cut

@@ -38,7 +38,7 @@ def join(pack=PACK, world=None, size=(1280, 720), agent=''):
     port = re.search(r'^server-port=(\d+)', open(P + '/server.properties').read(), re.M).group(1)
     subprocess.run(['bash', H + '/run.sh', 'start', *map(str, size)], env=dict(os.environ, PORT=port, AGENT=agent), check=True); t = time.monotonic()
     while 'joined the game' not in open(P + '/run.log', errors='replace').read():
-        if time.monotonic() - t > 120: raise SystemExit('접속하지 못함: ' + C + '/run/client.log')
+        if time.monotonic() - t > 300: raise SystemExit('접속하지 못함: ' + C + '/run/client.log')
         time.sleep(.5)
     while score('#flPl', 'fl') != 1: time.sleep(1)  # 새 월드면 맵을 짓는 동안
     time.sleep(6); key('F5'); time.sleep(1)

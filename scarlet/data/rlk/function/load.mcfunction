@@ -360,7 +360,7 @@ function rlk:bossui/init
 function rlk:mboss/init
 # 균형치 · 그로기(tools/build_balance.py): 점수 · 조절값 · 마름모 줄 표
 function rlk:bal/load
-# 고정 스탯을 지금 접속 중인 플레이어에 적용(리로드로 바뀐 값 반영; 새 플레이어는 player/init 이 부른다)
+# 고정 스탯을 지금 접속 중인 플레이어에 적용(리로드로 바뀐 값 반영; 새 플레이어는 player/init, 다시 들어온 플레이어는 player/join/rejoin 이 부른다)
 execute as @a[tag=player] run function rlk:player/stats
 # 흐름(flow/**): 점수 · 안내 글 표 · 이야기 맵의 세계 규칙 · 맵(rlk:field/init; 처음 로드면 맵 짓기 시작). on_join 보다 먼저
 function rlk:flow/init
