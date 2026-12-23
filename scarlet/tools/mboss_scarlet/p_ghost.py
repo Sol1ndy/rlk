@@ -361,7 +361,9 @@ def up_pos(up):
 
 
 def tp_spot(name, up=0.0):
-    """The body to spot `name` (+ up) at once, facing the player (a reappearance), her model with her in the same tick
+    """The body to spot `name` (+ up) at once, facing the player (a reappearance), her model with her in the same tick; to be
+    called one tick BEFORE she shows (12-22g: a client glides a moved part for one tick: shown in the tick of the move, she
+    flashed up at the place where she had vanished; every vanish ends 2 t or more before the reappearance).
     (S.RIG_NOW: without it the rig's follow leaves the model where she vanished until she next moves or turns)."""
     return [spot(name), STOP, f'execute positioned as {SPOT_M}{up_pos(up)} run tp @s ~ ~ ~', KILL_SPOT, FACE] + ([S.RIG_NOW] if S.RIG_NOW else [])
 
@@ -534,8 +536,8 @@ class Walk:
         g = self.gb
         go, arr = t + E('g_dash', 'go'), t + E('g_dash', 'arrive')
         g.play(t, 'g_dash')
-        g.at(t, tp_spot('d1'))
-        g.moves.append((t, t, 'reappear d1'))
+        g.at(t - 1, tp_spot('d1'))
+        g.moves.append((t - 1, t - 1, 'reappear d1'))
         g.snd(t, 'g_appear', src=('g_dash', 'appear'))
         g.at(go, FACE)
         g.trail(go, 'D1', [part(DUST['lilac'], 0.3, 0.4, 0.3, 0, 12)], 0.95, src=('g_dash', 'go'))
@@ -549,8 +551,8 @@ class Walk:
         g = self.gb
         go, stop = t + E('g_glide', 'go'), t + E('g_glide', 'stop')
         g.play(t, 'g_glide')
-        g.at(t, tp_spot('d2'))
-        g.moves.append((t, t, 'reappear d2'))
+        g.at(t - 1, tp_spot('d2'))
+        g.moves.append((t - 1, t - 1, 'reappear d2'))
         g.snd(t, 'g_appear', src=('g_glide', 'appear'))
         g.at(go, FACE)
         g.trail(go, 'D2', [part(DUST['lilac'], 0.3, 0.2, 0.3, 0, 10)], 0.45, src=('g_glide', 'go'))
@@ -568,8 +570,8 @@ class Walk:
              at_body(0.95), src=('g_drop', 'flash'))
         g.snd(t, 'g_flash', src=('g_drop', 'flash'))
         g.fx(gone, 'ghost_burst', puff_fb(c='white'), at_body(1.1), src=('g_drop', 'gone'))
-        g.at(app, tp_spot('d3', RE['D3']['up']))
-        g.moves.append((app, app, 'reappear d3 (up)'))
+        g.at(app - 1, tp_spot('d3', RE['D3']['up']))
+        g.moves.append((app - 1, app - 1, 'reappear d3 (up)'))
         g.at(app, glide_st(land - app, APPROACH_END['D3']))
         g.at(land, face_st())
         g.moves.append((app, land, 'drop side'))
@@ -579,8 +581,8 @@ class Walk:
         g = self.gb
         run, lunge = t + E('g_run', 'run'), t + E('g_run', 'lunge')
         g.play(t, 'g_run')
-        g.at(t, tp_spot('d4'))
-        g.moves.append((t, t, 'reappear d4'))
+        g.at(t - 1, tp_spot('d4'))
+        g.moves.append((t - 1, t - 1, 'reappear d4'))
         g.fx(t, 'ghost_burst', puff_fb(), at_body(0.8), src=('g_run', 'appear'))
         g.at(run, FACE)
         g.trail(run, 'D4', [part(DUST['lilac'], 0.3, 0.3, 0.3, 0, 10)], 0.8, src=('g_run', 'run'))
@@ -645,9 +647,9 @@ class Walk:
         # round V (v_brief §3 VB 4): she reappears IN the F5 view, DIVE_UP over the spot `dv` 4.5 b before the player, the blade
         # raised, for the whole wind-up (the clip's 15 t), the plunge's way drawn from her blade to the player (the head lands on
         # the judge tick); the dive ends 1 b over the spot `land` 2 b before the player, never on them
-        g.at(t, tp_spot('dv', DIVE_UP))
+        g.at(t - 1, tp_spot('dv', DIVE_UP))
         g.fx(t, 'ghost_burst', puff_fb(c='white'), at_body(1.1), src=('g_dive', 'appear'))
-        g.moves.append((t, t, f'reappear {num(DIVE_UP, 1)} b up, 4.5 b before the player'))
+        g.moves.append((t - 1, t - 1, f'reappear {num(DIVE_UP, 1)} b up, 4.5 b before the player'))
         g.snd(dv, 'g_dive', src=('g_dive', 'dive'))
         g.at(dv, glide_spot('land', hit - dv, DIVE_STOP))
         g.moves.append((dv, hit, 'dive to 1 b above the spot before the player'))

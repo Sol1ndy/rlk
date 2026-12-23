@@ -69,7 +69,7 @@ const unit3 = v => { const m = Math.hypot(...v); return v.map(x => x / m); };
 export const SK = {
   hipJ: [.125, 0, 0], waist: [0, .1875, 0], neckB: [0, .5625, 0], shoulder: [.34375, .4375, 0],
   armU: .25, fore: .34375, thigh: .375, shin: .390625, ankleY: 0,
-  brim: [0, .533, 0], brimTilt: 0, hatBack: [0, .25, .30], hatHand: HAT.R - .04,
+  brim: [0, .540, 0], brimTilt: 0, hatBack: [0, .25, .30], hatHand: HAT.R - .04,
   brimHold: {r: .44, azAdd: 50, azMin: 70, azMax: 90, dy: -.07},
   sashKnot: [.26, .09, -.10],
   scabHip: [-.25, .19, -.18], scabHipDir: unit3([-.45, -.42, .79]),
@@ -1387,7 +1387,7 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
     const fl = o.forearm_l.q;
     let botQ = mul(fl, q([p.botT || 0, 0, 0]));
     if ((p.botW || 0) > 0) botQ = slerp(botQ, mul(o.head.q, q([p.botH || 0, 0, 0])), Math.min(1, p.botW));
-    const botBase = sub(gripL, rot(botQ, [0, BOTTLE.neck, 0]));
+    const botBase = sub(add(gripL, rot(fl, [0, .008, 0])), rot(botQ, [0, BOTTLE.neck, 0]));
     if (bot === 'hand') part('bottle', botBase, botQ);
     else part('bottle', botBase, botQ, 0);
     keep.ax = {forearm_r: axR, forearm_l: rot(fl, [0, -1, 0])};

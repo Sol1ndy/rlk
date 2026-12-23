@@ -784,9 +784,9 @@
    ],
    "rest": {
     "t": [
-     -0.00927,
-     2.01618,
-     0.11298
+     -0.00933,
+     2.02311,
+     0.11395
     ],
     "q": [
      0.06962,
@@ -820,9 +820,9 @@
    ],
    "rest": {
     "t": [
-     -0.00905,
-     1.99598,
-     0.11016
+     -0.00911,
+     2.00291,
+     0.11113
     ],
     "q": [
      0.03829,
@@ -1036,9 +1036,9 @@
    ],
    "rest": {
     "t": [
-     0.00019,
-     0.81334,
-     0.46759
+     0.00478,
+     0.81712,
+     0.46224
     ],
     "q": [
      -0.4834,
@@ -1774,8 +1774,8 @@
    },
    "owner": "S2a",
    "key_files": 12,
-   "keys": 122,
-   "keys_per_tick": 8.1,
+   "keys": 130,
+   "keys_per_tick": 8.7,
    "source": "v2 f540-f550, v3 f440-f448 (cr_pretell_*): the hand to the brim",
    "note": "",
    "authored": true
@@ -2130,8 +2130,8 @@
    },
    "owner": "H2",
    "key_files": 50,
-   "keys": 289,
-   "keys_per_tick": 5.1,
+   "keys": 300,
+   "keys_per_tick": 5.3,
    "source": "v 203.0-205.8 (the stand-off before the lilac flash; cr_pretell_hand: the hand to the brim)",
    "note": "",
    "authored": true
@@ -2148,9 +2148,9 @@
     "brim": 100
    },
    "owner": "H2",
-   "key_files": 112,
-   "keys": 1316,
-   "keys_per_tick": 11.2,
+   "key_files": 113,
+   "keys": 1330,
+   "keys_per_tick": 11.4,
    "source": "v 272.0-277.8 (backs off at the floor HP, the gauge refills 275.0, the lilac flash 277.8); cr_pretell_v3: the hand to the brim",
    "note": "",
    "authored": true
@@ -2165,8 +2165,8 @@
    },
    "owner": "H2",
    "key_files": 54,
-   "keys": 280,
-   "keys_per_tick": 4.6,
+   "keys": 294,
+   "keys_per_tick": 4.8,
    "source": "hr_design §3.3 (the lead5 beats from standing; cr_pretell_v3)",
    "note": "",
    "authored": true
@@ -2206,8 +2206,8 @@
     "land": 1258
    },
    "owner": "H2",
-   "key_files": 590,
-   "keys": 2830,
+   "key_files": 587,
+   "keys": 2846,
    "keys_per_tick": 2.2,
    "source": "v 0-94.8 (ref/cs_intro.jpg; hr_design §3.1 I1-I17): seated with the cup, the bottle poured, the cup to the moon, the drink, the thumb on the guard, up on the rock, the walk with a hand on the brim, the hat tipped, the leap and the landing",
    "note": "",
@@ -2227,8 +2227,8 @@
    },
    "owner": "H2",
    "key_files": 101,
-   "keys": 626,
-   "keys_per_tick": 4.1,
+   "keys": 631,
+   "keys_per_tick": 4.2,
    "source": "v 94.8-101.5 (ref/cs_intro.jpg I18-I20; hr_design §3.1): under the brim, the brim lifted, the cross-draw, the blade upright, the stance",
    "note": "",
    "authored": true
@@ -2264,8 +2264,8 @@
     "music": 676
    },
    "owner": "H2",
-   "key_files": 421,
-   "keys": 1915,
+   "key_files": 420,
+   "keys": 1926,
    "keys_per_tick": 2.7,
    "source": "v 160.5-203.0 (ref/cs1_60pct.jpg; hr_design §3.2): the lunge and the blade lock, shoved apart, the hat swing, the bottle offered and drunk, the mouth wiped, the iai, 홍련일섬",
    "note": "",
@@ -2323,7 +2323,7 @@
    },
    "owner": "H2",
    "key_files": 750,
-   "keys": 4277,
+   "keys": 4266,
    "keys_per_tick": 3.1,
    "source": "v 296.5-373.1 (ref/cs_ending.jpg, hr_duel_2_5fps.jpg; hr_design §3.5): the kip-up, the lock, the run and the clash, the aerial duel, the sheathing, the turn away, the moon, the greeting and the hat tip",
    "note": "",
@@ -2590,7 +2590,7 @@
  "view_range": 2,
  "storage": {
   "anchors": "rlk:hr rig.an",
-  "version": 87133881
+  "version": 221789305
  },
  "ghost_texture": "rlk:mboss/scarlet/ghost",
  "skin": {
@@ -3409,7 +3409,7 @@
   ],
   "brim": [
    0,
-   0.533,
+   0.54,
    0
   ],
   "brimTilt": 0,
@@ -3461,8 +3461,8 @@
  },
  "dims": {
   "height_idle": 1.9835,
-  "hat_top": 2.3331,
-  "hull_top": 2.3538,
+  "hat_top": 2.34,
+  "hull_top": 2.3607,
   "hat": {
    "R": 0.66,
    "crownR": 0.25,
@@ -3470,7 +3470,7 @@
    "crown_y0": 0.005,
    "brim": [
     0,
-    0.533,
+    0.54,
     0
    ],
    "tilt": 0,
@@ -10757,7 +10757,7 @@
     18
    ],
    "lift": {
-    "18": 0.114
+    "18": 0.12
    },
    "hat_push": {},
    "contacts": []
@@ -11451,7 +11451,7 @@
    "lift": {},
    "hat_push": {
     "135": 3.5,
-    "136": 12.8
+    "136": 12.4
    },
    "contacts": [
     [
@@ -11753,9 +11753,9 @@
     "3": 0.004
    },
    "hat_push": {
-    "13": 3.3,
-    "14": 16.1,
-    "15": 2.9
+    "13": 3.8,
+    "14": 15.4,
+    "15": 2.2
    },
    "contacts": [
     [
@@ -17944,6 +17944,11 @@
     ],
     [
      67,
+     "sheathe",
+     1
+    ],
+    [
+     67,
      "throat",
      -1
     ],
@@ -19640,7 +19645,8 @@
    "cuts": [
     200,
     566,
-    567
+    567,
+    642
    ],
    "lift": {},
    "hat_push": {
@@ -19648,8 +19654,8 @@
     "242": 33.7,
     "243": 18.7,
     "244": 3.7,
-    "254": 6.2,
-    "255": 6.4
+    "254": 6,
+    "255": 5.9
    },
    "contacts": [
     [
@@ -23152,7 +23158,7 @@
    "hat_push": {
     "15": 4.6,
     "16": 19.6,
-    "17": 5.4
+    "17": 5
    },
    "contacts": [
     [
@@ -25585,7 +25591,7 @@
     "passes": 2,
     "corrections": {
      "aHeadR+": 1,
-     "aTorR-": 2
+     "aTorR-": 4
     },
     "contacts": {
      "brim": 0.009
@@ -25599,8 +25605,8 @@
      "guard.torso": -0.156,
      "hand_l.head": -0.393,
      "hand_l.torso": -0.064,
-     "hand_r.head": -0.159,
-     "hand_r.torso": -0.188,
+     "hand_r.head": -0.16,
+     "hand_r.torso": -0.192,
      "hilt.head": -0.37,
      "hilt.torso": -0.071
     }
@@ -25608,25 +25614,24 @@
    "g_tell": {
     "passes": 2,
     "corrections": {
-     "aHeadR+": 1,
-     "aTorR-": 2
+     "aTorR-": 4
     },
     "contacts": {
-     "brim": 0.008
+     "brim": 0.009
     },
     "stretch": 1,
     "blade_residue": 0,
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.358,
-     "guard.torso": -0.203,
+     "guard.head": -0.357,
+     "guard.torso": -0.2,
      "hand_l.head": -0.421,
      "hand_l.torso": -0.141,
      "hand_r.head": -0.012,
-     "hand_r.torso": -0.176,
+     "hand_r.torso": -0.178,
      "hilt.head": -0.381,
-     "hilt.torso": -0.142
+     "hilt.torso": -0.138
     }
    },
    "g_reform": {
@@ -25902,7 +25907,7 @@
     "stretch": 1,
     "blade_residue": 0,
     "support_dy": 0.012,
-    "lift": 0.114,
+    "lift": 0.12,
     "clear": {
      "guard.head": -0.065,
      "guard.torso": -0.289,
@@ -25964,12 +25969,13 @@
    "repel": {
     "passes": 3,
     "corrections": {
-     "aTorY-": 6,
+     "aTorR-": 2,
+     "aTorY-": 2,
      "armUp": 100,
      "drop": 1.42,
      "gripClear": 29.44,
      "handClearR": 9.38,
-     "hatClear": 12.82,
+     "hatClear": 12.35,
      "hatPush": 37.17,
      "incl": 19,
      "rock+": 10.33,
@@ -25981,7 +25987,7 @@
     "contacts": {
      "floor": 0.045,
      "hatfloor": 0.036,
-     "hat": 0.01
+     "hat": 0.007
     },
     "stretch": 1,
     "blade_residue": 0,
@@ -26025,13 +26031,14 @@
    "kipup": {
     "passes": 3,
     "corrections": {
+     "aHeadR+": 1,
      "aTorP+": 4,
      "aTorR+": 2,
-     "aTorR-": 4,
+     "aTorR-": 6,
      "armUp": 100,
      "gripClear": 5.44,
      "hat": 7.19,
-     "hatClear": 16.14,
+     "hatClear": 15.4,
      "incl": 5.91,
      "rock+": 11,
      "rock-": 9.28,
@@ -26042,7 +26049,7 @@
     },
     "contacts": {
      "hatfloor": 0.008,
-     "brim": 0.005,
+     "brim": 0.006,
      "hat": 0
     },
     "stretch": 1,
@@ -26064,7 +26071,7 @@
     "passes": 2,
     "corrections": {
      "aHeadR+": 1,
-     "aTorR-": 4,
+     "aTorR-": 6,
      "gripClear": 3.25,
      "scabArm": 15
     },
@@ -26076,13 +26083,13 @@
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.336,
+     "guard.head": -0.338,
      "guard.torso": -0.144,
-     "hand_l.head": -0.388,
-     "hand_l.torso": -0.051,
+     "hand_l.head": -0.395,
+     "hand_l.torso": -0.05,
      "hand_r.head": -0.149,
-     "hand_r.torso": -0.175,
-     "hilt.head": -0.343,
+     "hand_r.torso": -0.177,
+     "hilt.head": -0.344,
      "hilt.torso": -0.011
     }
    },
@@ -26095,7 +26102,7 @@
      "scabArm": 31
     },
     "contacts": {
-     "brim": 0.01
+     "brim": 0.009
     },
     "stretch": 1,
     "blade_residue": 0,
@@ -26116,36 +26123,36 @@
     "passes": 2,
     "corrections": {
      "aHeadR+": 1,
-     "aTorR-": 4,
+     "aTorR-": 6,
      "scabArm": 19
     },
     "contacts": {
-     "brim": 0.01
+     "brim": 0.009
     },
     "stretch": 1,
     "blade_residue": 0,
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.336,
+     "guard.head": -0.338,
      "guard.torso": -0.144,
-     "hand_l.head": -0.388,
+     "hand_l.head": -0.395,
      "hand_l.torso": -0.051,
      "hand_r.head": -0.149,
-     "hand_r.torso": -0.177,
-     "hilt.head": -0.342,
+     "hand_r.torso": -0.181,
+     "hilt.head": -0.343,
      "hilt.torso": -0.06
     }
    },
    "intro": {
     "passes": 3,
     "corrections": {
-     "aHeadR+": 4,
+     "aHeadR+": 5,
      "aTorR+": 2,
      "aTorR-": 6,
      "closeY-": 8,
      "drop": 3.1,
-     "handClearL": 29.94,
+     "handClearL": 29,
      "sash": 34.56,
      "sashSeat": 46.06,
      "scab": 13.97,
@@ -26157,7 +26164,7 @@
      "throat": 0,
      "hilt": 0,
      "sheathe": 0.004,
-     "brim": 0.009,
+     "brim": 0.01,
      "floor": 0.009
     },
     "stretch": 1,
@@ -26167,7 +26174,7 @@
     "clear": {
      "guard.head": -0.243,
      "guard.torso": -0.017,
-     "hand_l.head": -0.058,
+     "hand_l.head": -0.057,
      "hand_l.torso": -0.012,
      "hand_r.head": -0.019,
      "hand_r.torso": -0.037,
@@ -26180,14 +26187,14 @@
     "corrections": {
      "aHeadR+": 1,
      "aTorP+": 14,
-     "aTorR+": 4,
-     "aTorR-": 4,
-     "aTorY+": 12,
+     "aTorR+": 6,
+     "aTorR-": 6,
+     "aTorY+": 14,
      "closeY-": 28,
      "gripClear": 8.44,
      "scab": 0.88,
      "scabArm": 14,
-     "scabFwd": 8.27
+     "scabFwd": 7.13
     },
     "contacts": {
      "brim": 0.01,
@@ -26202,7 +26209,7 @@
     "clear": {
      "guard.head": -0.108,
      "guard.torso": -0.171,
-     "hand_l.head": -0.104,
+     "hand_l.head": -0.109,
      "hand_l.torso": -0.023,
      "hand_r.head": -0.123,
      "hand_r.torso": -0.065,
@@ -26213,23 +26220,23 @@
    "cs1": {
     "passes": 3,
     "corrections": {
-     "aHeadR+": 1,
      "aTorP+": 6,
      "aTorR+": 4,
+     "aTorR-": 2,
      "aTorY+": 2,
      "bPush": 10.74,
      "closeY-": 22,
      "gripClear": 28.5,
-     "handClearL": 3.64,
+     "handClearL": 5.04,
      "handClearR": 5.81,
-     "hatClear": 33.66,
+     "hatClear": 33.67,
      "scab": 1.81,
      "scabArm": 40,
      "scabFwd": 13.07
     },
     "contacts": {
-     "brim": 0.008,
-     "hat": 0.009,
+     "brim": 0.01,
+     "hat": 0.008,
      "lipsL": 0,
      "hilt": 0,
      "throat": 0,
@@ -26241,8 +26248,8 @@
     "lift": 0,
     "clear": {
      "guard.head": -0.07,
-     "guard.torso": -0.043,
-     "hand_l.head": -0.001,
+     "guard.torso": -0.082,
+     "hand_l.head": 0.001,
      "hand_l.torso": -0.032,
      "hand_r.head": -0.061,
      "hand_r.torso": -0.04,
@@ -26253,16 +26260,13 @@
    "ending": {
     "passes": 3,
     "corrections": {
-     "aHeadR+": 1,
      "aHeadR-": 1,
      "aTorR+": 2,
-     "aTorR-": 4,
-     "aTorY-": 2,
+     "aTorR-": 6,
      "armUp": 100,
-     "bPush": 24.17,
      "close": 2.48,
      "drop": 3.1,
-     "gripClear": 41.56,
+     "gripClear": 22.75,
      "handClearL": 8.93,
      "handClearR": 4,
      "hatClear": 19.62,
@@ -26276,7 +26280,7 @@
     "contacts": {
      "floor": 0.043,
      "hatfloor": 0.032,
-     "hat": 0.007,
+     "hat": 0,
      "brim": 0.01,
      "throat": 0,
      "sheathe": 0
@@ -26286,9 +26290,9 @@
     "support_dy": 0.247,
     "lift": 0,
     "clear": {
-     "guard.head": -0.018,
+     "guard.head": -0.05,
      "guard.torso": -0.104,
-     "hand_l.head": -0.034,
+     "hand_l.head": -0.093,
      "hand_l.torso": -0.02,
      "hand_r.head": -0.008,
      "hand_r.torso": -0.072,
@@ -26299,6 +26303,7 @@
    "ev_give": {
     "passes": 3,
     "corrections": {
+     "aHeadR-": 1,
      "handClearR": 22.56
     },
     "contacts": {
@@ -26309,15 +26314,17 @@
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "hand_l.head": -0.263,
+     "hand_l.head": -0.261,
      "hand_l.torso": -0.055,
      "hand_r.head": -0.208,
      "hand_r.torso": -0.153
     }
    },
    "ev_toast": {
-    "passes": 1,
-    "corrections": {},
+    "passes": 2,
+    "corrections": {
+     "aHeadR-": 1
+    },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
@@ -26370,10 +26377,10 @@
   "elements_budget": 6500,
   "parts": 29,
   "models": 64,
-  "key_files": 3649,
-  "keys": 32962,
-  "rig_functions": 4440,
-  "rig_bytes": 10028819,
+  "key_files": 3646,
+  "keys": 33030,
+  "rig_functions": 4438,
+  "rig_bytes": 10047622,
   "cull_overhang_ticks": 0
  },
  "sprites": {

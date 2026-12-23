@@ -5,9 +5,9 @@ execute at @s facing entity @e[tag=rlk_body,limit=1] feet run tp @e[type=minecra
 execute store result score #sq_y1 hr run data get entity @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] Rotation[0] 100
 kill @e[type=minecraft:marker,tag=rlk_hr_sqh]
 scoreboard players operation #sq_y1 hr -= #sq_y0 hr
-scoreboard players add #sq_y1 hr 81000
+scoreboard players add #sq_y1 hr 88000
 scoreboard players operation #sq_y1 hr %= #c36000 mb
-scoreboard players remove #sq_y1 hr 9000
+scoreboard players remove #sq_y1 hr 16000
 execute if score #sq_y1 hr matches 901.. run scoreboard players set #sq_y1 hr 900
 execute if score #sq_y1 hr matches ..-901 run scoreboard players set #sq_y1 hr -900
 scoreboard players operation #sq_y0 hr += #sq_y1 hr

@@ -193,13 +193,16 @@ function sweep(tr, t0, t1, from, to, {ease = 'io', via = null, n = null, hvia = 
   }
 }
 // The switch from the sword carried by the arm's angles to the sword held in space: at tick t the held values are set to
-// what is shown, then the weights rise over n ticks, so nothing jumps.
+// what is shown, then the arm's weight rises over n ticks, so nothing jumps. (12-22g: the sword's weight switches at t itself: while it
+// rose with the arm's, the blade was carried half way round by the turning forearm and back, a kick of 7-12 degrees for one tick)
 function toIK(tr, t, n = 2) {
   const p = solve(tr.sample(t), t).pose, f = frames(p), P = points(p);
   tr.hold(t - 1, 'hR', 'bd', 'bn');
   tr.at(t, {hR: P.hilt, bd: norm(sub(P.tip, P.hilt)), bn: A(rot(f.weapon.q, [0, 0, -1]))}, 'l');
-  tr.hold(t, 'wR', 'ws');
-  tr.at(t + n, {wR: 1, ws: 1}, 'l');
+  tr.hold(t - 1, 'ws');
+  tr.at(t, {ws: 1}, 'l');
+  tr.hold(t, 'wR');
+  tr.at(t + n, {wR: 1}, 'l');
 }
 // the low carry as a held pose at a root (what the arm's angles of the idle show), for the moves that end in the idle
 const LOW_HELD = root => ({hR: add(root, [.413, .829, .164]), bd: norm([.038, -.307, .951]), bn: norm([0, .951, .307])});
@@ -207,9 +210,11 @@ const LOW_HELD = root => ({hR: add(root, [.413, .829, .164]), bd: norm([.038, -.
 function toIdleArms(tr, t0, t1, root) {
   tr.mv(t0, t1 - 3, LOW_HELD(root), 'io');
   tr.hold(t1 - 4, 'aR', 'sw');
-  tr.hold(t1 - 3, 'wR', 'ws', 'two', 'wL');
+  tr.hold(t1 - 3, 'wR', 'two', 'wL');
   tr.at(t1 - 3, {aR: ARM.lowR, sw: SW_LOW}, 'l');
-  tr.at(t1, {wR: 0, ws: 0, two: 0, wL: 0}, 'l');
+  tr.at(t1, {wR: 0, two: 0, wL: 0}, 'l');
+  tr.hold(t1 - 1, 'ws');                                    // (12-22g: held to the last tick, as in toIK)
+  tr.at(t1, {ws: 0}, 'l');
 }
 // the grip carried with a moving root: a key on every tick at root(t) + the offset blended from relA to relB
 function carry(tr, t0, t1, relA, relB, ease = 'io') {

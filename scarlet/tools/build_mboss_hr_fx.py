@@ -1117,7 +1117,8 @@ def qi_frames(c, pos, rot, roll, s0, s1, flip=False, life=ARC_LIFE, fade_last=6,
         fr = 3 - k if flip else k
         kd = kinds[fr] if kinds else f'qi_arc_{fr}'
         out.append(mac(card(kd, pos, rot, roll=roll, s0=s0, s1=s1, life=life[k], fade=fade_last if k == 3 else 0,
-                            dly=k, dur=2, col=QTINT[c], hit=k + 3 if k == 3 else -1, col2=QFADE[c] if k == 3 else -1)))
+                            dly=k, dur=2, col=QTINT[c], hit=k + 3 if k == 3 else -1, col2=QFADE[c] if k == 3 else -1,
+                            off=(.012 * k,) * 3)))     # (12-22g: two frames overlap for a tick: in one plane they flickered through each other)
     return out
 
 

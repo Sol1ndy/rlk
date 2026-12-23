@@ -686,6 +686,7 @@ for (const c of CLIPS) {
     // the keys as shipped {at, dur, to}: a 1-tick segment ending on a cut tick and turning > 60 deg (or showing a hidden part)
     // snaps (a 0-tick key at b; the next segment starts one tick later)
     const snapAt = new Set(cuts), keyList = [], partMotion = [];
+    const scabSnap = (a, b) => b - a === 1 && snapAt.has(b) && qAngle(F[a].d.scabbard.q, F[b].d.scabbard.q) > 60;
     let snapped = -1;
     const sent = seq.map(v => JSON.stringify(written(v)));
     for (const [i, [a, b]] of segs.entries()) {
@@ -693,7 +694,8 @@ for (const c of CLIPS) {
       // transform makes the client play the move before it once more
       if (a > 0 && sent[a] === sent[b] && keyList.length && !withHilt.includes(b)) continue;
       const turn = qAngle(seq[a].q, seq[b].q);
-      const pop = shown(seq[a]) !== shown(seq[b]) || withHilt.includes(b);           // (12-22g: a part that goes away on a cut snaps too)
+      // (12-22g: a part that goes away on a cut snaps too, and the arm that holds the scabbard with the scabbard: it went down a tick before it)
+      const pop = shown(seq[a]) !== shown(seq[b]) || withHilt.includes(b) || ((n === 'arm_r' || n === 'forearm_r') && scabSnap(a, b));
       if (b - a === 1 && snapAt.has(b) && (turn > 60 || pop || len(sub(seq[a].t, seq[b].t)) > .25)) { keyList.push({at: b, dur: 0, from: a, to: b}); snapped = b; continue; }
       if (turn > 118 && shown(seq[a]) && shown(seq[b])) partMotion.push(`${c.name} ${n} t${a}-${b}: ${turn.toFixed(0)} degree key (ambiguous slerp)`);
       // (12-22f: a longer one waits two ticks: a client that reads the snap and the key after it in one of its own ticks never draws the snap,

@@ -1,6 +1,6 @@
 # D4 pattern tick 7
 function rlk:boss/scarlet/fx/follow_on
-execute at @s rotated as @s rotated ~ 0 positioned ^-0.34 ^3.028 ^-0.223 run function rlk:boss/scarlet/fx/p/glint {c:2}
+execute at @s rotated as @s rotated ~ 0 positioned ^-0.341 ^3.035 ^-0.224 run function rlk:boss/scarlet/fx/p/glint {c:2}
 function rlk:boss/scarlet/fx/follow_off
 execute at @s run function rlk:boss/scarlet/fx/snd/parry_cue
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_d4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.5395f,1.0115f,0.0007f],left_rotation:[-0.5827f,-0.5456f,0.4005f,0.4498f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_band_p","minecraft:custom_model_data":{colors:[16777215]}}}}

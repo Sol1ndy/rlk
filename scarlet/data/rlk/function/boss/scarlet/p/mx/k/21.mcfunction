@@ -1,6 +1,6 @@
 # MX pattern tick 21
 function rlk:boss/scarlet/fx/follow_on
-execute at @s rotated as @s rotated ~ 0 positioned ^-0.514 ^2.824 ^0.241 run function rlk:boss/scarlet/fx/p/glint {c:2}
+execute at @s rotated as @s rotated ~ 0 positioned ^-0.516 ^2.83 ^0.241 run function rlk:boss/scarlet/fx/p/glint {c:2}
 function rlk:boss/scarlet/fx/follow_off
 execute at @s run function rlk:boss/scarlet/fx/snd/parry_cue
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_mxb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.6111f,0.8955f,0.2327f],left_rotation:[-0.4469f,-0.7311f,0.1282f,0.4994f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}

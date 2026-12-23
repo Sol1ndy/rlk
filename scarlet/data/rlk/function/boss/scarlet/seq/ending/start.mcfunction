@@ -1,6 +1,11 @@
 # The ending (hr_design §3.5): she rises, the clash, the aerial duel, the landing, the sheathe, lines 17-23, the hat tip; H at its end, held, then the black and the hand-back (api.END_TAIL; no coda in scarlet/).
 # Start (@s = the body, at it; #sq hr = 0).
 function rlk:boss/scarlet/seq/ending/m/stage
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^1.25 ^0 ^3.55 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:light[level=1] replace minecraft:crimson_roots strict
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^3 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:light[level=1] replace minecraft:crimson_roots strict
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^4 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:light[level=1] replace minecraft:crimson_roots strict
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^1.25 ^0 ^5.35 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:light[level=1] replace minecraft:crimson_roots strict
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^5.3 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:light[level=1] replace minecraft:crimson_roots strict
 function rlk:mboss/mv/stop
 function rlk:boss/scarlet/seq/ending/m/lie
 execute rotated as @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run rotate @s ~180 0

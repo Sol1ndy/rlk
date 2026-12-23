@@ -86,6 +86,8 @@ PLANTS = ('minecraft:short_dry_grass', 'minecraft:tall_dry_grass', 'minecraft:cr
 # inside a plant -, held by a light block of a level the arena does not use (invisible, no collision, free for the lens checks)
 ROOTS, NO_ROOTS = 'minecraft:crimson_roots', 'minecraft:light[level=1]'
 ROOTS_AT = ((-1.25, 3.55), (0.0, 3.0), (0.0, 4.0))      # ST(r, f), 3 x 3 blocks each: the hat's place, her back, her way on
+# ... and for the ending's first shots: the same ground (the picture goes on after the kick, through a white flash) and her place there
+ROOTS_END = (*ROOTS_AT, (-1.25, 5.35), (0.0, 5.3))
 LIFT_TO, LIFT_AHEAD = 1.15, 0.9
 OVER = f'function {SEQ}/lib/over'                                    # a clamped stage eye off the actor (cam.Track over)
 OVER_R, OVER_TO = 1.0, 2.5                                           # nearer than OVER_R to the stage origin -> OVER_TO over the floor
@@ -188,10 +190,10 @@ def at_pt(pt):
     return f'at {anchor}' + (' rotated ~ 0' if pt[0] == 'HR' else '') + f' positioned {C._local(pt)}'
 
 
-def roots(away):
-    """The lines that take the red roots at ROOTS_AT away for a scene / put them back (while the stage marker stands)."""
+def roots(away, places=ROOTS_AT):
+    """The lines that take the red roots at `places` away for a scene / put them back (while the stage marker stands)."""
     a, b = (NO_ROOTS, ROOTS) if away else (ROOTS, NO_ROOTS)
-    return [f'execute {floor_pt(f, r)} run fill ~-1 ~ ~-1 ~1 ~ ~1 {a} replace {b} strict' for r, f in ROOTS_AT]
+    return [f'execute {floor_pt(f, r)} run fill ~-1 ~ ~-1 ~1 ~ ~1 {a} replace {b} strict' for r, f in places]
 
 
 def floor_pt(f, r=0.0, frame='ST'):
@@ -609,10 +611,11 @@ class Moves:
 
     def turn(self, key, target, cap, what, right=False):
         """m/<key>: the body turns at most `cap` degrees toward `target` (an execute `facing` argument) this tick, yaw only.
-        The shorter way round; `right`: over her right for every difference in -90 .. 270 degrees (a turn of about 180 is
-        always the same way round, the way HER and her clip turn: without it the last degree of a half turn decided)."""
+        The shorter way round; `right`: over her right for every difference in -160 .. 200 degrees (a turn of about 180 is
+        always the same way round, the way HER and her clip turn: without it the last degree of a half turn decided). Not
+        further: the callers turn for 40-50 ticks and reach 180-200 degrees."""
         c = round(cap * 100)
-        up, down = (81000, 9000) if right else (90000, 18000)
+        up, down = (88000, 16000) if right else (90000, 18000)
         return self.add(key, [
             f'execute store result score #sq_y0 {OBJ} run data get entity @s Rotation[0] 100',
             f'execute at @s run summon minecraft:marker ~ ~ ~ {{Tags:{tags(HELP_T)}}}',
@@ -846,7 +849,7 @@ def build_intro(W):
     tr.cut(350, A, HR(0.22, 1.03, 1.2), HR(0, 0.88, 0.25), 'I7 the pour, the cup', ('her',))
     # I8 (12-22g): from her left, beside her head: the raised cup free against the sky, the moon beyond it, her profile under
     # the brim (from her right and below her fist covered the cup)
-    tr.cut(460, B, HR(-1.15, 1.15, -0.02), HR(-0.3, 1.58, 0.75), 'I8 cup to the moon', ('her', 'moon'))
+    tr.cut(460, B, HR(-1.2, 1.12, -0.08), HR(-0.27, 1.56, 0.68), 'I8 cup to the moon', ('her', 'moon'))
     # (HF-B, HB-06: every line on a shot close on her, lines 4-10) I9 pushed in: the design's 2.4 b from her head -> 2.0-1.7
     # (12-22g: over her right shoulder, the side of the cup, was her left: the lens stays on the side of the moon in I8)
     tr.cut(536, A, HR(1.45, 1.5, -1.0), HR(-0.1, 1.5, 0.6), 'I9 over her shoulder', ('her',))
@@ -866,7 +869,8 @@ def build_intro(W):
     tr.cut(980, A, HR(0.7, 2.25, 1.5), HR(0, 1.9, 0), 'I14b her (line 8)', ('her',))
     # lines 9 and 10: a close shot before her that walks back with her (an HR eye moved onto itself is placed in her frame
     # every tick): the walk with the hand on the brim, the stop, the hat tipped back
-    tr.cut(1040, B, HR(-0.45, 1.65, 1.75), HR(0, 1.65, 0), 'I15 walk, hat tipped', ('her',))
+    # (12-22g: the lens at 1.76, was 1.65: level with the raised brim, it saw the hat without one as she stepped off the rock)
+    tr.cut(1040, B, HR(-0.45, 1.76, 1.75), HR(0, 1.65, 0), 'I15 walk, hat tipped', ('her',))
     tr.track(e('walk'), e('stop'), every=24)                         # the lens walks back before her (0.075 b/t, four segments)
     # round V (T1-STAGE-4: from under her path she was a 40-px speck in the dome): the leap from the side, 4.6 b off the
     # axis at her landing's depth: she crosses the frame a third of its height tall; the lens follows her (chase)
@@ -1450,6 +1454,8 @@ def build_ending(W):
     # ---- E3: the actor skids (steps 96 / 100), dash-cuts into the air (119-123: the light on its blade's way, the dust it leaves);
     # she springs back out of reach to f 11 (116-136)
     s.st(96, ST(0, 0, -1.0), snd('grass_step')).st(100, ST(0, 0, -1.4), snd('grass_step'))
+    assert tr.shot_at(96).name.startswith('E3 the actor (skid)')
+    s.at(96, *roots(False, ROOTS_END))                               # (12-22g: behind this lens, which looks at the actor alone)
     s.at(e('back'), mv.add('away', [cand(floor_pt(d), leap(20, 12)) for d in (11.0, 10.0, 9.0, 8.0)], 'E3 she springs back to f 11'))
     s.st(120, ST(0, 1.2, 0.5), raw('entity.player.attack.sweep', 0.7, 1.3))
     # (12-22f: the light lies on the way of the actor's own blade; the old crescent hung over the head in the low shot that follows)
@@ -1554,8 +1560,8 @@ def build_ending(W):
     head = ('The ending (hr_design §3.5): she rises, the clash, the aerial duel, the landing, the sheathe, lines 17-23, the hat '
             'tip; H at its end, held, then the black and the hand-back (api.END_TAIL; no coda in scarlet/).')
     write(W, 'ending', s, head, api.SEQ_LEN['ending'] + api.END_TAIL['len'], track=tr,
-          start_head=[mv.ref('stage'), STOP, lie, FACE_ACTOR, RIG_NOW, *stands(tr), *actor_spawn('ending', carry=True), api.play('ending')],
-          cancel=[KILL_PROPS] + halo(False))
+          start_head=[mv.ref('stage'), *roots(True, ROOTS_END), STOP, lie, FACE_ACTOR, RIG_NOW, *stands(tr), *actor_spawn('ending', carry=True), api.play('ending')],
+          cancel=[KILL_PROPS] + halo(False), cancel_first=roots(False, ROOTS_END))
 
 
 # ---- services -----------------------------------------------------------------------------------------------------------------
