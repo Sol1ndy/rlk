@@ -1,9 +1,10 @@
 # 베타 스킬의 입력 (@s = 플레이어, at @s; player/def/input 의 끝, 매 틱). 규칙: tools/dev/plan/split/skills.md 3절
 #   #slot 고른 칸의 스킬(0 = 없음) · #new 이 틱에 새로 고른 스킬 · #nT 숫자를 누른 지 몇 틱 · #rcG 우클릭을 누르고 있다고 보는 남은 틱 · #prs 이 틱에
 #   우클릭을 새로 누름 · #q 이 틱의 요청(1 ~ 4 스킬, 5 그냥 우클릭) · #rq · #rqT 기억한 요청과 남은 틱 · #rdy 준비 자세의 틱(0 = 아님)
-# 고른 칸. E 를 누른 틱에는 손에 든 것이 왼손에 가 있어 오른손이 비어 있다: 앞의 값을 그대로 둔다
+# 고른 칸. 패링 키를 누른 틱에는 손에 든 것이 왼손에 가 있어 오른손이 비어 있다: 앞의 값을 그대로 둔다
 scoreboard players operation #slP sk = #slot sk
 execute if items entity @s weapon.mainhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/sk/in/slot
+execute unless items entity @s weapon.mainhand *[minecraft:custom_data~{rlk_ui:{}}] unless items entity @s weapon.offhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/sk/in/slot_n
 scoreboard players set #new sk 0
 execute unless score #slot sk = #slP sk if score #slot sk matches 1.. run scoreboard players operation #new sk = #slot sk
 scoreboard players add #nT sk 1

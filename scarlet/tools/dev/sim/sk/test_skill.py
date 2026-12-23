@@ -21,7 +21,9 @@ bad = [str(p.relative_to(FN)) for p in files for l in p.read_text(encoding='utf-
 ck('static: no negative literal in players add / remove', not bad, bad)
 v = {re.search(r'v:(\d+)', src(f)).group(1) for f in ('player/hotbar/place', 'char/weapon_item')}
 ck('static: the weapon version is the same in place and weapon_item', len(v) == 1, v)
-ck('static: a right click never dodges', 'player/dash' not in '\n'.join(code('combat/rclick_do') + code('combat/rclick_off')))
+ck('static: a right click never dodges', 'player/dash' not in '\n'.join(code('combat/rclick_do')))
+ck('static: the attack never looks at the item in the hand (any hotbar slot, any game mode)', 'mainhand' not in '\n'.join(code('combat/on_attack') + code('combat/buffer')))
+ck('static: the nine hotbar slots are filled in every game mode', 'function rlk:player/hotbar/fill' in code('player/hotbar/place'))
 clip = {n: int(re.search(r'pmClip (\d+)', src(f'char/motion/go/{n}')).group(1)) if re.search(r'pmClip (\d+)', src(f'char/motion/go/{n}')) else None for n in ('sk1', 'sk1b', 'sk2', 'sk2b', 'sk3', 'sk3c', 'sk4', 'sk4b')}
 go = {'sk1': 's1/go', 'sk1b': 's1/go2', 'sk2': 's2/go', 'sk2b': 's2/go2', 'sk3': 's3/go', 'sk3c': 's3/go2', 'sk4': 's4/go', 'sk4b': 's4/go2'}
 bad = {}

@@ -7,5 +7,4 @@ scoreboard players remove @s atkBuf 1
 execute if score @s atkCD matches 1.. run return 0
 execute if score @s dashMoveT matches 1.. run return 0
 execute if score @s pmMoveLock matches 1 run return 0
-execute unless score @s devMode matches 1 unless items entity @s weapon.mainhand *[minecraft:custom_data~{rlk_ui:{role:"attack"}}] run return 0
 function rlk:combat/request

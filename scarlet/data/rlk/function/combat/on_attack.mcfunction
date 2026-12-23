@@ -7,11 +7,7 @@ execute if score @s pmMoveLock matches 1 if score #id sk matches 1.. run scorebo
 execute if score @s pmMoveLock matches 1 run return 0
 # 방금 UI 를 누른 클릭의 두 번째 인식은 무시
 execute if score @s uiCd matches 1.. run return 0
-# 공격 가능: 개발자 모드이거나, 기본공격 아이템(핫바 0번)을 들고 있을 때만
-scoreboard players set #canAtk tmp 0
-execute if score @s devMode matches 1 run scoreboard players set #canAtk tmp 1
-execute if items entity @s weapon.mainhand *[minecraft:custom_data~{rlk_ui:{role:"attack"}}] run scoreboard players set #canAtk tmp 1
-execute if score #canAtk tmp matches 0 run return 0
+# 손에 무엇을 들었는지는 보지 않는다: 어느 핫바 칸이 골라져 있어도(빈칸 · 블록이어도) 친다. 아바타가 드는 칼은 늘 첫째 칸의 무기다
 # 틱당 한 번만: 한 클릭을 입력 실드 둘과 발전과제가 거듭 알릴 수 있다
 execute store result score #now tmp run time query gametime
 execute if score @s swungAt = #now tmp run return 0
