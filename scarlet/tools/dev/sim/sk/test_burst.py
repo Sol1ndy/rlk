@@ -18,6 +18,9 @@ if 'static' in PARTS:
     un = src('uninstall'); ck('uninstall removes the storage of the leap', all(f'data remove storage rlk:skill {k}' in un for k in ('b2', 'p', 'q')))
     bad = [p.relative_to(FN).as_posix() for p in FN.rglob('*.mcfunction') if re.search(r'players (operation #bu sk -?=|remove #bu sk|reset #bu sk)', p.read_text(encoding='utf-8'))]; ck('the energy is taken in one place (and set by the test command player/en/full)', sorted(bad) == ['player/en/full.mcfunction', 'player/sk/in/try_b.mcfunction'], bad)
     ck('death and respawn end the overdrive, a cut does not', all('function rlk:player/sk/od/clear' in code(f) for f in ('player/death/start', 'player/sk/respawn')) and 'od/' not in '\n'.join(code('player/sk/cut') + code('player/sk/stop') + code('player/sk/zero')))
+    fx = [p for p in (FN / 'player/sk/fx').rglob('*.mcfunction')]; card = {x for p in fx for g in re.findall(r'Tags:\[([^\]]*)\]', p.read_text(encoding='utf-8')) for x in re.findall(r'"([^"]+)"', g)}
+    hand = {x for p in set(FN.rglob('*.mcfunction')) - set(fx) for x in re.findall(r'\btag \S+ (?:add|remove) (\S+)', p.read_text(encoding='utf-8'))}          # a tag of a card that another function takes away leaves the card without its frames: it stays for ever
+    bad = sorted({(x, y) for x in card for y in hand if re.fullmatch(re.sub(r'\\\$\\\(\w+\\\)', '.*', re.escape(y)), x)}); ck('no other function gives or takes the tags of the effect cards', not bad and len(card) > 300, (len(card), bad[:6]))
     ck('no function says a skill name', not [l for p in (FN / 'player/sk').rglob('*.mcfunction') for l in p.read_text(encoding='utf-8').split('\n') if re.match(r'(execute .* run )?(title|tellraw|say) ', l)])
 
 s, pl = begin(); me = ('e', pl.id)

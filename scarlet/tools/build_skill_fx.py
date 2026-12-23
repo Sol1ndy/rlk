@@ -333,7 +333,7 @@ def kind_of(card):
 def kind_tags(kind):
     """what fx/t/all goes by to find the frames of a card"""
     g = kind // KIND_GROUP
-    return ([f'rlk_skh{(g - LONE) // KIND_BLOCK}'] if g >= LONE else []) + [f'rlk_skg{g}', f'rlk_skk{kind}']
+    return ([f'rlk_skb{(g - LONE) // KIND_BLOCK}'] if g >= LONE else []) + [f'rlk_skg{g}', f'rlk_skk{kind}']      # rlk_skh1..3 are the shock wave's marks on the enemies
 
 
 def T(*args):
@@ -839,11 +839,11 @@ def write_dp():
     files['uninstall'] = [HEAD, '# 스킬 이펙트의 카드와 점수를 지운다(rlk:uninstall 쪽에서).', f'function {FN}/clear', 'scoreboard objectives remove skF']
     # frame functions: kind groups, then one function per kind
     groups = range(-(-len(KINDS) // KIND_GROUP))
-    blocks = {f'h{i // KIND_BLOCK}': groups[LONE:][i:i + KIND_BLOCK] for i in range(0, len(groups[LONE:]), KIND_BLOCK)}
+    blocks = {f'b{i // KIND_BLOCK}': groups[LONE:][i:i + KIND_BLOCK] for i in range(0, len(groups[LONE:]), KIND_BLOCK)}
 
     def way(t):
         return f'execute if entity @s[tag=rlk_sk{t}] run return run function {FN}/t/{t}'
-    files['t/all'] = [HEAD, '# @s = 카드. 묶음 태그로 한 번, 종류 태그로 한 번 갈라 제 그림 표로 간다. 버스트 스킬의 묶음은 많아서 그 앞에서 한 번 더 가른다(h).',
+    files['t/all'] = [HEAD, '# @s = 카드. 묶음 태그로 한 번, 종류 태그로 한 번 갈라 제 그림 표로 간다. 버스트 스킬의 묶음은 많아서 그 앞에서 한 번 더 가른다(b).',
                       *map(way, blocks), *[way(f'g{g}') for g in groups[:LONE]]]
     files.update({f't/{b}': [HEAD, *[way(f'g{g}') for g in gs]] for b, gs in blocks.items()})
     for g in groups:
