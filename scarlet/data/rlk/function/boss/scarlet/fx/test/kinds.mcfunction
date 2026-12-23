@@ -388,9 +388,3 @@ function rlk:boss/scarlet/fx/card {kind:"sw_tip_2",pos:"^-7 ^0.3 ^127.2",rot:"~ 
 function rlk:boss/scarlet/fx/card {kind:"sw_tipq_0",pos:"^7 ^0.3 ^129.8",rot:"~ 0",bb:"fixed",roll:0,spin:0,s0:0.3,s1:1,move:"0f,0f,0f",life:60,fade:10,col:16777215}
 function rlk:boss/scarlet/fx/card {kind:"sw_tipq_1",pos:"^5 ^0.3 ^129.8",rot:"~ 0",bb:"fixed",roll:0,spin:0,s0:0.3,s1:1,move:"0f,0f,0f",life:60,fade:10,col:16777215}
 function rlk:boss/scarlet/fx/card {kind:"sw_tipq_2",pos:"^3 ^0.3 ^129.8",rot:"~ 0",bb:"fixed",roll:0,spin:0,s0:0.3,s1:1,move:"0f,0f,0f",life:60,fade:10,col:16777215}
-function rlk:boss/scarlet/fx/card {kind:"rift_void",pos:"^1 ^1.2 ^129.8",rot:"~180 0",bb:"fixed",roll:0,spin:0,s0:0.3,s1:1,move:"0f,0f,0f",life:60,fade:10,col:16777215}
-function rlk:boss/scarlet/fx/card {kind:"rift_rim",pos:"^-1 ^1.2 ^129.8",rot:"~180 0",bb:"fixed",roll:0,spin:0,s0:0.3,s1:1,move:"0f,0f,0f",life:60,fade:10,col:16777215}
-function rlk:boss/scarlet/fx/card {kind:"rift_arc0",pos:"^-3 ^1.2 ^129.8",rot:"~180 0",bb:"fixed",roll:0,spin:0,s0:0.3,s1:1,move:"0f,0f,0f",life:60,fade:10,col:16777215}
-function rlk:boss/scarlet/fx/card {kind:"rift_arc1",pos:"^-5 ^1.2 ^129.8",rot:"~180 0",bb:"fixed",roll:0,spin:0,s0:0.3,s1:1,move:"0f,0f,0f",life:60,fade:10,col:16777215}
-function rlk:boss/scarlet/fx/card {kind:"rift_arc2",pos:"^-7 ^1.2 ^129.8",rot:"~180 0",bb:"fixed",roll:0,spin:0,s0:0.3,s1:1,move:"0f,0f,0f",life:60,fade:10,col:16777215}
-function rlk:boss/scarlet/fx/card {kind:"rift_arc3",pos:"^7 ^1.2 ^132.4",rot:"~180 0",bb:"fixed",roll:0,spin:0,s0:0.3,s1:1,move:"0f,0f,0f",life:60,fade:10,col:16777215}

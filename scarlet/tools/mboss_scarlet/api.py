@@ -1003,12 +1003,12 @@ KIT_PRESETS = {                       # fx/p/<name> (position / rotation = the e
     'burst_radial': ['r'], 'dust_ring': ['r'], 'kick_flash': [], 'clash_gold': [], 'clash_spark': [], 'clash_arc': [],
     'deco_bolt': [], 'scarlet_line': ['len', 'yaw', 'roll'], 'petal_burst': ['r'], 'petals_drift': [],
     'petals_wind': [], 'petals_heart': [], 'motes_warm': [], 'leaves_dark': ['n'], 'leaves_swirl': [],
-    'ambient_p1': [], 'ambient_p2': [], 'arrive_rift': [],
+    'ambient_p1': [], 'ambient_p2': [],
     # PLAN §7.3.2: the event coda's 8
     'ev_glint': [], 'ev_trail': [], 'ev_petals': ['n'], 'ev_leave': [], 'ev_beam': ['h', 't'], 'ev_wind': ['r'],
     'ev_palm': [], 'ev_take': ['c'],
 }
-KIT_BASE_PRESETS = len(KIT_PRESETS)   # 50: the 11-06 kit
+KIT_BASE_PRESETS = len(KIT_PRESETS)   # 49: the 11-06 kit without the dungeon rift's tear
 # hr_design §2.1-2.2 / §5.1 (lane H1c's block of build_mboss_hr_fx.py): the kit holds a name once its generator declares it
 # (kit_declares); KIT_PRESETS_PLAN is the whole contract (api.K checks names / args against it and returns '' for a preset
 # the kit manifest does not have yet).
@@ -1752,7 +1752,7 @@ def _check_contract():
     assert all(f.startswith('function rlk:mboss/bars_') and not f.endswith(('/bars_hide', '/bars_show')) for f in BARS_FNS)
     assert set(KIT_SOUND_RECIPES) == set(KIT_SOUNDS) and all(
         ev_.islower() and 0 < (v or 0) <= 1.0 and 0.5 <= p <= 2.0 for r in KIT_SOUND_RECIPES.values() for ev_, v, p in r)
-    assert KIT_BASE_PRESETS == 50 and len(KIT_PRESETS_PLAN) == 59 and sum(k.startswith('ev_') for k in KIT_PRESETS) == 8
+    assert KIT_BASE_PRESETS == 49 and len(KIT_PRESETS_PLAN) == 58 and sum(k.startswith('ev_') for k in KIT_PRESETS) == 8
     assert set(KIT_PRESETS) <= set(KIT_PRESETS_PLAN) and not set(KIT_PRESETS_HR) & set(list(KIT_PRESETS_PLAN)[:KIT_BASE_PRESETS])
     assert sum(k.startswith('ev_') for k in KIT_SOUNDS) == 7
     assert sorted(OVERLAYS[k] for k in OVERLAYS_BASE) == list(range(0xEC10, 0xEC16)) and VIG == 0xEC16

@@ -34,7 +34,6 @@
 | `rlk/{items,models/item,textures}/mboss/hr_kit/**` | 홍련의 이펙트 | `build_mboss_hr_fx.py` |
 | `rlk/{items,models/item}/hr_cine/**` | 컷신에서 홍련이 가르는 꽃잎의 두 쪽 | `build_blank_tex.py` |
 | `rlk/{items,models/item,textures}/mboss/bf_kit/cres_cyan.*` | 플레이어 평타의 칼빛 | 없음(이전 팩에서 온다) |
-| `rlk/{models/item,textures}/rift/**` | 킷의 `rift_*` 가 쓰는 모델과 그림 | 없음(이전 팩에서 온다) |
 | `rlk/items/empty.json` · `rlk/items/h/iron_sword.json` | 손에 든 아이템: 보이지 않는 채움 무기, 3인칭과 핫바에서 보이지 않는 무기 | 없음(이전 팩에서 온다) |
 | `rlk/textures/skin/{lumine,blank}.png` | 아바타와 컷신 배우의 스킨, 보이지 않는 마네킹의 스킨 | `build_player_rig.mjs` · `build_blank_tex.py` |
 | `rlk/items/fade/room.json` 과 그 모델 · 그림 | 사망 공간의 검은 안감 | `build_fade.py` |

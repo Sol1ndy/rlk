@@ -450,7 +450,7 @@ HEIGHT = {'qi_arc': (1.0, 0.3), 'qi_ring': (0.8, 0.1), 'qi_band': (0.3, 1.1), 'q
           'clash_spark': (0.5,), 'clash_arc': (1.0,), 'deco_bolt': (0.0,), 'scarlet_line': (1.3, 1.62), 'petal_burst': (0.3,),
           'petals_drift': (1.1,), 'petals_wind': (0.8,), 'petals_heart': (1.1,), 'motes_warm': (0.4,),
           'leaves_dark': (6.0,), 'leaves_swirl': (1.1,), 'ambient_p1': (0.0,), 'ambient_p2': (0.0,),
-          'arrive_rift': (0.0,), 'ev_glint': (1.0,), 'ev_trail': (1.0,), 'ev_petals': (1.0,), 'ev_leave': (1.1,),
+          'ev_glint': (1.0,), 'ev_trail': (1.0,), 'ev_petals': (1.0,), 'ev_leave': (1.1,),
           'ev_beam': (0.0,), 'ev_wind': (0.0,), 'ev_palm': (1.0,), 'ev_take': (1.2,)}
 # H1c: the rebuilt fight's presets (flash_blue at her chest; the web / the sky mark / the pillar at the lock point on the floor; the
 # beam from her blade in the air and from a low executor)

@@ -871,7 +871,7 @@ def build_intro(W):
     STAGED['intro'] = [(0, 'ST', SEAT_F, 'seated'), (1148, 'ST', WALK_F, 'the walk ends'), (1258, 'ST', END_F, 'the landing'),
                        (1440, 'ST', END_F, 'control')]
     # ---- I1-I2: the ambient, the wind (2 s), the actor's steps (its clip's footfalls). scarlet/ pack: no rift closing behind
-    # the actor any more (the kit's arrive_rift: the dungeon rift is gone; the player walks in from the valley)
+    # the actor any more (the dungeon rift is gone; the player walks in from the valley)
     # (HF-B, HB-03) the opening mask: the arrival blindness is the player's own effect and does not reach a stand's view; a
     # black over ticks 0-1 (fading 2-7) hides the avatar's teleport, the actor's spawn and the game-mode switch, as the
     # other locked sequences' white / gold do, and the first frame shown is the I1 stand's third tick at its eye

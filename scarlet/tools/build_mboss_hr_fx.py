@@ -114,7 +114,6 @@ PINKW = rgb('#FFD6E6')
 LEAF_RED = rgb('#7A1426')
 LEAF_BLACK = rgb('#2A1018')
 WARM = rgb('#EAC5AF')
-RIFT_RIM = rgb('#C9C0FF')
 C_ALL = (api.C_LILAC, api.C_MAGENTA, api.C_YELLOW, api.C_CRIMSON, api.C_WHITE)     # 1..5
 TINT = {1: LILAC, 2: MAGENTA, 3: YELLOW, 4: CRIMSON, 5: WHITE}          # neutral (white / grey) sprites x this
 QTINT = {1: WHITE, 2: rgb('#FF94E0'), 3: rgb('#FFF070'), 4: rgb('#FF6A80'), 5: WHITE}   # the lilac sword-qi sprites x this
@@ -301,12 +300,7 @@ KINDS = {
                        f'a sector, frame {k} (tinted)') for k in range(3)},
     **{f'sw_tipq_{k}': ('flat', 'sw_tipq', SW_RIM, True, f'the same for a strip, frame {k} (tinted)') for k in range(3)},
 }
-# The arrival tear: the dungeon rift's item models (tools/build_rift.py), referenced (no px of ours); without them in the
-# pack the item definitions fall back to the ghost flash card.
-RIFT = {'rift_void': 'void', 'rift_rim': 'rim', **{f'rift_arc{k}': f'arc_{k}' for k in range(4)}}
-RIFT_MODEL = 'rlk:item/rift/'
-RIFT_FALLBACK = 'ghost_flash'
-ALL_KINDS = list(KINDS) + list(RIFT)
+ALL_KINDS = list(KINDS)
 SPIN_Y = ('flat',)                     # planes that spin about local y; face / lance / lancex spin about z
 # 12-22f: LIGHT is drawn at its full colour from every side (mboss_hr_fx_light.py: why the client darkens a card that stands, and how
 # a quad is made to count as facing p). Plane -> {the side of the quad: (p, k)} in model axes (m = (8 - 16 px, 8 + 16 py, 8 - 16 pz)
@@ -353,11 +347,7 @@ assert all(k == k.lower() and re.fullmatch(r'[a-z0-9_]+', k) for k in ALL_KINDS)
 
 
 def kind_info(kind):
-    """(plane, (w, h), extent, neutral, texture id, description) of a kind (rift kinds: their fallback look)"""
-    if kind in RIFT:
-        plane, stem, ext, neu, _d = KINDS[RIFT_FALLBACK]
-        return 'face', TEXTURES[stem][0], (-0.5, 0.5, -0.5, 0.5), False, NS_TEX + stem, \
-            f'arrival tear part (rift/{RIFT[kind]}; fallback {RIFT_FALLBACK})'
+    """(plane, (w, h), extent, neutral, texture id, description) of a kind"""
     plane, stem, ext, neu, desc = KINDS[kind]
     return plane, TEXTURES[stem][0], ext, neu, NS_TEX + stem, desc
 
@@ -536,11 +526,6 @@ def item_json(kind, model=None):
 def atlas_px():
     """new px this kit adds to the items atlas: the sprites (api.KIT_SPRITES) + the gate icon"""
     return SPRITE_PX + GATE_PX
-
-
-def rift_models_present(rp):
-    rp = Path(rp)
-    return all((rp / f'assets/rlk/models/item/rift/{v}.json').exists() for v in RIFT.values())
 
 
 # ----------------------------------------------------------------------------- HUD font
@@ -763,7 +748,6 @@ def build_resourcepack(rp):
     for stem, ((w, h), _b, _f, _s) in TEXTURES.items():
         assert w <= 256 and h <= 256 and w % 16 == 0 and h % 16 == 0, (stem, w, h)
         assert re.fullmatch(r'[a-z0-9_]+', stem), stem
-    s1 = rift_models_present(rp)
     n_glyphs = build_font(rp)
     root = rp / 'assets/rlk'
     tex_dir = root / f'textures/{TEXDIR}'
@@ -789,8 +773,6 @@ def build_resourcepack(rp):
         put(root / f'models/item/{TEXDIR}' / f'{name}.json', model)
     for kind in KINDS:
         put(root / f'items/{TEXDIR}' / f'{kind}.json', item_json(kind))
-    for kind, name in RIFT.items():
-        put(root / f'items/{TEXDIR}' / f'{kind}.json', item_json(kind, RIFT_MODEL + name) if s1 else item_json(RIFT_FALLBACK))
     atlaspath = rp / 'assets/minecraft/atlases/items.json'
     atlas = json.loads(atlaspath.read_text(encoding='utf-8')) if atlaspath.exists() else {'sources': []}
     atlas['sources'] = [s for s in atlas['sources'] if not str(s.get('resource', '')).startswith(NS_TEX)
@@ -803,7 +785,7 @@ def build_resourcepack(rp):
     if not atlaspath.exists() or atlaspath.read_text(encoding='utf-8') != text:
         atlaspath.parent.mkdir(parents=True, exist_ok=True)
         atlaspath.write_text(text, encoding='utf-8')
-    return len(TEXTURES), px, n_glyphs, s1
+    return len(TEXTURES), px, n_glyphs
 
 
 # ----------------------------------------------------------------------------- call builders
@@ -1665,23 +1647,6 @@ def _p_ambient_p2():
             'execute store result score #g hrFx run time query gametime', 'scoreboard players operation #g hrFx -= #btLag cb',
             'scoreboard players operation #g hrFx %= #c20 hrFx',
             'execute if score #g hrFx matches ..5 run ' + part('firefly', '~ ~0.4 ~', (6.0, 0.2, 6.0), 0, 1)]
-
-
-# --- the arrival --------------------------------------------------------------------------------------------------------------
-RIFT_POS = '^ ^1.45 ^'      # the void centre above the tear point (S1's rift: CENTRE 1.45, VOID_H 2.6)
-RIFT_ARCS = [(0.75, 1.9), (-0.8, 1.6), (0.55, 0.8), (-0.6, 2.4)]
-
-
-@preset('arrive_rift', 'The arrival tear (S2b CS0 E0: the floor point 1.5 b behind the player, facing the arena): the dungeon '
-        'rift\'s void, rim and four lightning arcs (the rlk:rift models of tools/build_rift.py when the pack has them) shrink '
-        'shut over 30 t, portal motes.')
-def _p_arrive_rift():
-    out = [card('rift_rim', RIFT_POS, bb='vertical', s0=2.88, s1=0.1, life=30, fade=4, dur=26, col=RIFT_RIM),
-           card('rift_void', RIFT_POS, bb='vertical', s0=2.6, s1=0.1, life=30, fade=4, dur=26)]
-    for k, (x, y) in enumerate(RIFT_ARCS):
-        out.append(card(f'rift_arc{k}', f'^{num(x, 2)} ^{num(y, 2)} ^0.05', bb='center', s0=1.1, s1=0.4,
-                        life=8 + 4 * (k % 2), fade=3, dly=4 * k, dur=6))
-    return out + [part('reverse_portal', '~ ~1.4 ~', (0.5, 1.0, 0.5), 0.05, 30), part('end_rod', '~ ~1.4 ~', (0.4, 0.9, 0.4), 0.05, 8)]
 
 
 # --- the event coda (PLAN §7.3.2; particles except the glint) -----------------------------------------------------------------
@@ -2986,7 +2951,6 @@ def _demos():
     D['leaves_swirl'] = _ev(5, 'chest', f('leaves_swirl'))
     D['ambient_p1'] = sum([_ev(t, 'body', f('ambient_p1')) for t in range(0, 80, 10)], [])
     D['ambient_p2'] = sum([_ev(t, 'body', f('ambient_p2')) for t in range(0, 80, 6)], [])
-    D['arrive_rift'] = _ev(5, 'rift', f('arrive_rift'))
     D['ev_glint'] = _ev(5, 'hand', f('ev_glint'), snd('ev_chime'))
     D['ev_trail'] = sum([_ev(5 + i, 'chest', f('ev_trail')) for i in range(10)], [])
     D['ev_petals'] = sum([_ev(5 + 4 * i, 'chest', f('ev_petals', n=2)) for i in range(8)], [])
@@ -3036,7 +3000,6 @@ DEMO_WHERE = {
     'spot3': 'at @s rotated as @s rotated ~ 0 positioned ^ ^0.3 ^4.5',
     'spotg': 'at @s rotated as @s rotated ~ 0 positioned ^ ^ ^3',                  # H1 block: a floor point before it
     'air': 'at @s rotated as @s rotated ~ 0 positioned ~ ~6 ~',                    # H1 block: her blade in the air
-    'rift': 'at @s rotated as @s rotated ~ 0 positioned ^-3 ^ ^1',
 }
 
 
@@ -3179,9 +3142,8 @@ def manifest():
         'textures': {stem: list(wh) for stem, (wh, _b, _f, _s) in TEXTURES.items()},
         'kinds': {k: {'plane': kind_info(k)[0], 'px': list(kind_info(k)[1]), 'extent': [r4(v) for v in kind_info(k)[2]],
                       'tint': 'neutral' if kind_info(k)[3] else 'painted', 'texture': kind_info(k)[4],
-                      'source': 'rift (the rlk:rift model or the fallback)' if k in RIFT else 'own', 'desc': kind_info(k)[5]}
+                      'desc': kind_info(k)[5]}
                   for k in ALL_KINDS},
-        'rift_models': {k: RIFT_MODEL + v for k, v in RIFT.items()},
         'atlas_px_new': atlas_px(), 'sprite_px': SPRITE_PX, 'sprite_cap': api.KIT_SPRITE_CAP, 'gate_icon_px': GATE_PX,
         'presets': {k: {'args': v[1], 'doc': v[0], 'cards': preset_cards(k), 'c_split': list(SPLIT_CS.get(k, C_ALL)) if v[4] else [],
                         'ambient': k in AMBIENT, 'particles_only': k in PTCL} for k, v in PRESETS.items()},
@@ -3217,9 +3179,8 @@ def main():
     if not a.skip_rp:
         if not a.resourcepack:
             ap.error('--resourcepack is required unless --skip-rp')
-        k, px, g, s1 = build_resourcepack(a.resourcepack)
-        msg += (f', {k} textures ({px / 1e6:.3f} M new px: sprites {SPRITE_PX} + gate icon {GATE_PX}), {g} glyphs in {FONT}, '
-                f'arrival tear: {"the rift models" if s1 else "fallback"}')
+        k, px, g = build_resourcepack(a.resourcepack)
+        msg += (f', {k} textures ({px / 1e6:.3f} M new px: sprites {SPRITE_PX} + gate icon {GATE_PX}), {g} glyphs in {FONT}')
     print(msg)
 
 

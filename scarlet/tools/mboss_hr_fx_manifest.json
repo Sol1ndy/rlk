@@ -902,7 +902,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_arc_0",
-   "source": "own",
    "desc": "sword-qi crescent sweep frame 0 (rim at r 0.8)"
   },
   "qi_arc_1": {
@@ -919,7 +918,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_arc_1",
-   "source": "own",
    "desc": "sword-qi crescent sweep frame 1 (rim at r 0.8)"
   },
   "qi_arc_2": {
@@ -936,7 +934,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_arc_2",
-   "source": "own",
    "desc": "sword-qi crescent sweep frame 2 (rim at r 0.8)"
   },
   "qi_arc_3": {
@@ -953,7 +950,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_arc_3",
-   "source": "own",
    "desc": "sword-qi crescent sweep frame 3 (rim at r 0.8)"
   },
   "qi_ring_0": {
@@ -970,7 +966,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_ring_0",
-   "source": "own",
    "desc": "flat lilac sword-qi ring (unit radius)"
   },
   "qi_ring_1": {
@@ -987,7 +982,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_ring_1",
-   "source": "own",
    "desc": "thin white-pink rim ring with swirls"
   },
   "qi_band_0": {
@@ -1004,7 +998,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_band_0",
-   "source": "own",
    "desc": "broad sword-qi band (length 1 along a)"
   },
   "qi_band_1": {
@@ -1021,7 +1014,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_band_1",
-   "source": "own",
    "desc": "the band's leading streak"
   },
   "qi_ribbon_0": {
@@ -1038,7 +1030,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_ribbon_0",
-   "source": "own",
    "desc": "sword-qi ribbon strip (centred)"
   },
   "qi_ribbon_1": {
@@ -1055,7 +1046,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_ribbon_1",
-   "source": "own",
    "desc": "fading ribbon strip"
   },
   "ghost_trail_0": {
@@ -1072,7 +1062,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/ghost_trail_0",
-   "source": "own",
    "desc": "lilac flame trail (from the executor along +a)"
   },
   "ghost_trail_1": {
@@ -1089,7 +1078,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/ghost_trail_1",
-   "source": "own",
    "desc": "white speed lines"
   },
   "qi_dome": {
@@ -1106,7 +1094,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_dome",
-   "source": "own",
    "desc": "translucent dome silhouette (base at b 0)"
   },
   "qi_wedge": {
@@ -1123,7 +1110,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_wedge",
-   "source": "own",
    "desc": "sword-qi wedge, the point at b 1"
   },
   "glint_0": {
@@ -1140,7 +1126,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/glint_0",
-   "source": "own",
    "desc": "four-ray glint (tinted)"
   },
   "glint_1": {
@@ -1157,7 +1142,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/glint_1",
-   "source": "own",
    "desc": "four-point star in a circle (tinted)"
   },
   "cue_0": {
@@ -1174,7 +1158,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/cue_0",
-   "source": "own",
    "desc": "the parry cue: a white-gold sparkle, rays to the edge (HA-07)"
   },
   "shards_0": {
@@ -1191,7 +1174,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/shards_0",
-   "source": "own",
    "desc": "crystal shard (tinted)"
   },
   "shards_1": {
@@ -1208,7 +1190,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/shards_1",
-   "source": "own",
    "desc": "broken shard splinter (tinted)"
   },
   "lotus_0": {
@@ -1225,7 +1206,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/lotus_0",
-   "source": "own",
    "desc": "lotus bud on its pads, base at b 0"
   },
   "lotus_1": {
@@ -1242,7 +1222,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/lotus_1",
-   "source": "own",
    "desc": "open crimson lotus, base at b 0"
   },
   "yellow_tell_0": {
@@ -1259,7 +1238,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/yellow_tell_0",
-   "source": "own",
    "desc": "yellow tell sphere"
   },
   "yellow_tell_1": {
@@ -1276,7 +1254,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/yellow_tell_1",
-   "source": "own",
    "desc": "yellow tell flare line (2 b at scale 1)"
   },
   "ghost_burst_1": {
@@ -1293,7 +1270,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/ghost_burst_1",
-   "source": "own",
    "desc": "ghost ribbons"
   },
   "ghost_burst_2": {
@@ -1310,7 +1286,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/ghost_burst_2",
-   "source": "own",
    "desc": "ghost sparkles"
   },
   "puff_0": {
@@ -1327,7 +1302,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/puff_0",
-   "source": "own",
    "desc": "a puff of mist or ground dust, dissolving, frame 0 (tinted; fx/e/age_out)"
   },
   "puff_1": {
@@ -1344,7 +1318,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/puff_1",
-   "source": "own",
    "desc": "a puff of mist or ground dust, dissolving, frame 1 (tinted; fx/e/age_out)"
   },
   "puff_2": {
@@ -1361,7 +1334,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/puff_2",
-   "source": "own",
    "desc": "a puff of mist or ground dust, dissolving, frame 2 (tinted; fx/e/age_out)"
   },
   "puff_3": {
@@ -1378,7 +1350,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/puff_3",
-   "source": "own",
    "desc": "a puff of mist or ground dust, dissolving, frame 3 (tinted; fx/e/age_out)"
   },
   "hit_cut": {
@@ -1395,7 +1366,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/hit_cut",
-   "source": "own",
    "desc": "the cut her blade leaves across the player (length 1 along a)"
   },
   "ghost_flash": {
@@ -1412,7 +1382,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/ghost_flash",
-   "source": "own",
    "desc": "white-violet electric flash"
   },
   "blink_bubble": {
@@ -1429,7 +1398,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/blink_bubble",
-   "source": "own",
    "desc": "pale blue-white bubble"
   },
   "afterimage": {
@@ -1446,7 +1414,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/afterimage_0",
-   "source": "own",
    "desc": "her silhouette in soft light, feet at b 0"
   },
   "afterimage_1": {
@@ -1463,7 +1430,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/afterimage_1",
-   "source": "own",
    "desc": "the same, dissolving, frame 1 (fx/e/age_ai)"
   },
   "afterimage_2": {
@@ -1480,7 +1446,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/afterimage_2",
-   "source": "own",
    "desc": "the same, dissolving, frame 2 (fx/e/age_ai)"
   },
   "dive_impact": {
@@ -1497,7 +1462,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/dive_impact",
-   "source": "own",
    "desc": "shock ring with radial spikes (unit radius)"
   },
   "col_face": {
@@ -1514,7 +1478,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/light_column",
-   "source": "own",
    "desc": "one light-column quad (vertical billboard; tinted)"
   },
   "qline": {
@@ -1531,7 +1494,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/light_column",
-   "source": "own",
    "desc": "thin light beam along +z (tinted)"
   },
   "qcore": {
@@ -1548,7 +1510,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/light_core",
-   "source": "own",
    "desc": "the white heart of qbeam (no card of its own)"
   },
   "qbeam": {
@@ -1565,7 +1526,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/light_column",
-   "source": "own",
    "desc": "light beam along +z: a tinted glow with a white heart (qline + qcore on the same quads)"
   },
   "qlined": {
@@ -1582,7 +1542,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/light_column",
-   "source": "own",
    "desc": "qline, coming down steeply (no card of its own)"
   },
   "qcored": {
@@ -1599,7 +1558,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/light_core",
-   "source": "own",
    "desc": "qcore, coming down steeply (no card of its own)"
   },
   "qbeamd": {
@@ -1616,7 +1574,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/light_column",
-   "source": "own",
    "desc": "qbeam, coming down steeply: +z is 45 deg or more below level"
   },
   "claw_streaks": {
@@ -1633,7 +1590,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/claw_streaks",
-   "source": "own",
    "desc": "claw streak, its point at b 0"
   },
   "deco_bolt": {
@@ -1650,7 +1606,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/deco_bolt",
-   "source": "own",
    "desc": "thin yellow bolt, base at b 0"
   },
   "clash_gold_0": {
@@ -1667,7 +1622,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/clash_gold_0",
-   "source": "own",
    "desc": "gold starburst"
   },
   "clash_gold_1": {
@@ -1684,7 +1638,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/clash_gold_1",
-   "source": "own",
    "desc": "cyan-gold kick flash"
   },
   "clash_spark_0": {
@@ -1701,7 +1654,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/clash_spark_0",
-   "source": "own",
    "desc": "spark streak (tinted)"
   },
   "clash_spark_1": {
@@ -1718,7 +1670,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/clash_spark_1",
-   "source": "own",
    "desc": "lightning arc (tinted)"
   },
   "scarlet_line": {
@@ -1735,7 +1686,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/scarlet_line",
-   "source": "own",
    "desc": "the red slash line (centred, length 1)"
   },
   "petal_big_0": {
@@ -1752,7 +1702,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/petal_big_0",
-   "source": "own",
    "desc": "big red petal (whole)"
   },
   "petal_big_1": {
@@ -1769,7 +1718,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/petal_big_1",
-   "source": "own",
    "desc": "big red petal (cut)"
   },
   "petal_big_2": {
@@ -1786,7 +1734,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/petal_big_2",
-   "source": "own",
    "desc": "big red petal (split)"
   },
   "petal_0": {
@@ -1803,7 +1750,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/petals_small_0",
-   "source": "own",
    "desc": "cherry petal"
   },
   "petal_1": {
@@ -1820,7 +1766,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/petals_small_1",
-   "source": "own",
    "desc": "cherry petal"
   },
   "petal_2": {
@@ -1837,7 +1782,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/petals_small_2",
-   "source": "own",
    "desc": "cherry petal"
   },
   "petal_3": {
@@ -1854,7 +1798,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/petals_small_3",
-   "source": "own",
    "desc": "heart petal"
   },
   "petal_4": {
@@ -1871,7 +1814,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/petals_small_4",
-   "source": "own",
    "desc": "leaf (tinted)"
   },
   "petal_5": {
@@ -1888,7 +1830,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/petals_small_5",
-   "source": "own",
    "desc": "leaf (tinted)"
   },
   "petal_6": {
@@ -1905,7 +1846,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/petals_small_6",
-   "source": "own",
    "desc": "leaf (tinted)"
   },
   "petal_7": {
@@ -1922,7 +1862,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/petals_small_7",
-   "source": "own",
    "desc": "mote (tinted)"
   },
   "moon_halo_0": {
@@ -1939,7 +1878,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/moon_halo_0",
-   "source": "own",
    "desc": "white-blue halo (P1)"
   },
   "moon_halo_1": {
@@ -1956,7 +1894,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/moon_halo_1",
-   "source": "own",
    "desc": "red halo (P2)"
   },
   "disc_0": {
@@ -1973,7 +1910,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/disc_0",
-   "source": "own",
    "desc": "moon disc spin frame 0 (unit radius)"
   },
   "disc_1": {
@@ -1990,7 +1926,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/disc_1",
-   "source": "own",
    "desc": "moon disc spin frame 1 (unit radius)"
   },
   "gate_icon": {
@@ -2007,7 +1942,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/gate_icon",
-   "source": "own",
    "desc": "gate label icon: a red lotus over a long blade"
   },
   "qi_arcf_0": {
@@ -2024,7 +1958,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_arc_0",
-   "source": "own",
    "desc": "sword-qi crescent frame 0 standing across the aim (a slanted slash, rolled in the screen plane)"
   },
   "qi_arcf_1": {
@@ -2041,7 +1974,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_arc_1",
-   "source": "own",
    "desc": "sword-qi crescent frame 1 standing across the aim (a slanted slash, rolled in the screen plane)"
   },
   "qi_arcf_2": {
@@ -2058,7 +1990,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_arc_2",
-   "source": "own",
    "desc": "sword-qi crescent frame 2 standing across the aim (a slanted slash, rolled in the screen plane)"
   },
   "qi_arcf_3": {
@@ -2075,7 +2006,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_arc_3",
-   "source": "own",
    "desc": "sword-qi crescent frame 3 standing across the aim (a slanted slash, rolled in the screen plane)"
   },
   "qi_wedgef": {
@@ -2092,7 +2022,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/qi_wedge",
-   "source": "own",
    "desc": "sword-qi wedge standing across the aim, the point at b 1"
   },
   "sw_head": {
@@ -2109,7 +2038,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/sw_head",
-   "source": "own",
    "desc": "a four-ray star with a soft halo (the flashes; tinted)"
   },
   "sw_band": {
@@ -2126,7 +2054,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/sw_band_n",
-   "source": "own",
    "desc": "the light on her blade between two cuts (not before an unparriable one): a lance along +z from the guard (BAND_B0 of the tip's distance from the sword's pivot) to the tip at 1 (faint; tinted)"
   },
   "sw_band_p": {
@@ -2143,7 +2070,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_band_p",
-   "source": "own",
    "desc": "the light on her blade in a cut (from the wind-up on where it is unparriable), colour p"
   },
   "sw_band_y": {
@@ -2160,7 +2086,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_band_y",
-   "source": "own",
    "desc": "the light on her blade in a cut (from the wind-up on where it is unparriable), colour y"
   },
   "sw_band_v": {
@@ -2177,7 +2102,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_band_v",
-   "source": "own",
    "desc": "the light on her blade in a cut (from the wind-up on where it is unparriable), colour v"
   },
   "sw_band_b": {
@@ -2194,7 +2118,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_band_b",
-   "source": "own",
    "desc": "the light on her blade in a cut (from the wind-up on where it is unparriable), colour b"
   },
   "sw_rib_p0": {
@@ -2211,7 +2134,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour p, fading frame 0 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_p1": {
@@ -2228,7 +2150,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour p, fading frame 1 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_p2": {
@@ -2245,7 +2166,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour p, fading frame 2 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_y0": {
@@ -2262,7 +2182,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour y, fading frame 0 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_y1": {
@@ -2279,7 +2198,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour y, fading frame 1 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_y2": {
@@ -2296,7 +2214,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour y, fading frame 2 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_v0": {
@@ -2313,7 +2230,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour v, fading frame 0 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_v1": {
@@ -2330,7 +2246,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour v, fading frame 1 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_v2": {
@@ -2347,7 +2262,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour v, fading frame 2 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_b0": {
@@ -2364,7 +2278,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour b, fading frame 0 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_b1": {
@@ -2381,7 +2294,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour b, fading frame 1 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_rib_b2": {
@@ -2398,7 +2310,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour b, fading frame 2 (its item shows one of the next two where the ribbon is steep)"
   },
   "sw_ribd_p0": {
@@ -2415,7 +2326,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour p, fading frame 0, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_p1": {
@@ -2432,7 +2342,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour p, fading frame 1, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_p2": {
@@ -2449,7 +2358,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour p, fading frame 2, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_y0": {
@@ -2466,7 +2374,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour y, fading frame 0, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_y1": {
@@ -2483,7 +2390,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour y, fading frame 1, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_y2": {
@@ -2500,7 +2406,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour y, fading frame 2, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_v0": {
@@ -2517,7 +2422,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour v, fading frame 0, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_v1": {
@@ -2534,7 +2438,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour v, fading frame 1, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_v2": {
@@ -2551,7 +2454,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour v, fading frame 2, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_b0": {
@@ -2568,7 +2470,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour b, fading frame 0, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_b1": {
@@ -2585,7 +2486,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour b, fading frame 1, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribd_b2": {
@@ -2602,7 +2502,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour b, fading frame 2, coming down by 45 deg or more (no card of its own)"
   },
   "sw_ribu_p0": {
@@ -2619,7 +2518,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour p, fading frame 0, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_p1": {
@@ -2636,7 +2534,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour p, fading frame 1, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_p2": {
@@ -2653,7 +2550,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour p, fading frame 2, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_y0": {
@@ -2670,7 +2566,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour y, fading frame 0, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_y1": {
@@ -2687,7 +2582,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour y, fading frame 1, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_y2": {
@@ -2704,7 +2598,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour y, fading frame 2, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_v0": {
@@ -2721,7 +2614,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour v, fading frame 0, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_v1": {
@@ -2738,7 +2630,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour v, fading frame 1, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_v2": {
@@ -2755,7 +2646,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour v, fading frame 2, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_b0": {
@@ -2772,7 +2662,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour b, fading frame 0, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_b1": {
@@ -2789,7 +2678,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour b, fading frame 1, going up by 45 deg or more (no card of its own)"
   },
   "sw_ribu_b2": {
@@ -2806,7 +2694,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
-   "source": "own",
    "desc": "the ribbon behind her along +z, colour b, fading frame 2, going up by 45 deg or more (no card of its own)"
   },
   "sw_wave_p0": {
@@ -2823,7 +2710,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_0",
-   "source": "own",
    "desc": "a struck line along +z, colour p, fading frame 0"
   },
   "sw_wave_p1": {
@@ -2840,7 +2726,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_1",
-   "source": "own",
    "desc": "a struck line along +z, colour p, fading frame 1"
   },
   "sw_wave_p2": {
@@ -2857,7 +2742,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_2",
-   "source": "own",
    "desc": "a struck line along +z, colour p, fading frame 2"
   },
   "sw_wave_y0": {
@@ -2874,7 +2758,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_0",
-   "source": "own",
    "desc": "a struck line along +z, colour y, fading frame 0"
   },
   "sw_wave_y1": {
@@ -2891,7 +2774,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_1",
-   "source": "own",
    "desc": "a struck line along +z, colour y, fading frame 1"
   },
   "sw_wave_y2": {
@@ -2908,7 +2790,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_2",
-   "source": "own",
    "desc": "a struck line along +z, colour y, fading frame 2"
   },
   "sw_wave_v0": {
@@ -2925,7 +2806,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_0",
-   "source": "own",
    "desc": "a struck line along +z, colour v, fading frame 0"
   },
   "sw_wave_v1": {
@@ -2942,7 +2822,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_1",
-   "source": "own",
    "desc": "a struck line along +z, colour v, fading frame 1"
   },
   "sw_wave_v2": {
@@ -2959,7 +2838,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_2",
-   "source": "own",
    "desc": "a struck line along +z, colour v, fading frame 2"
   },
   "sw_wave_b0": {
@@ -2976,7 +2854,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_0",
-   "source": "own",
    "desc": "a struck line along +z, colour b, fading frame 0"
   },
   "sw_wave_b1": {
@@ -2993,7 +2870,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_1",
-   "source": "own",
    "desc": "a struck line along +z, colour b, fading frame 1"
   },
   "sw_wave_b2": {
@@ -3010,7 +2886,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_wave_2",
-   "source": "own",
    "desc": "a struck line along +z, colour b, fading frame 2"
   },
   "sw_fanu_p0": {
@@ -3027,7 +2902,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 0, lit lying: its face up"
   },
   "sw_fanu_p1": {
@@ -3044,7 +2918,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 1, lit lying: its face up"
   },
   "sw_fanu_p2": {
@@ -3061,7 +2934,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 2, lit lying: its face up"
   },
   "sw_fanu_p3": {
@@ -3078,7 +2950,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 3, lit lying: its face up"
   },
   "sw_fanu_p4": {
@@ -3095,7 +2966,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 4, lit lying: its face up"
   },
   "sw_fanu_p5": {
@@ -3112,7 +2982,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 5, lit lying: its face up"
   },
   "sw_fanu_p6": {
@@ -3129,7 +2998,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 6, lit lying: its face up"
   },
   "sw_fanu_p7": {
@@ -3146,7 +3014,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 7, lit lying: its face up"
   },
   "sw_fanu_y0": {
@@ -3163,7 +3030,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 0, lit lying: its face up"
   },
   "sw_fanu_y1": {
@@ -3180,7 +3046,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 1, lit lying: its face up"
   },
   "sw_fanu_y2": {
@@ -3197,7 +3062,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 2, lit lying: its face up"
   },
   "sw_fanu_y3": {
@@ -3214,7 +3078,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 3, lit lying: its face up"
   },
   "sw_fanu_y4": {
@@ -3231,7 +3094,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 4, lit lying: its face up"
   },
   "sw_fanu_y5": {
@@ -3248,7 +3110,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 5, lit lying: its face up"
   },
   "sw_fanu_y6": {
@@ -3265,7 +3126,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 6, lit lying: its face up"
   },
   "sw_fanu_y7": {
@@ -3282,7 +3142,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 7, lit lying: its face up"
   },
   "sw_fanu_v0": {
@@ -3299,7 +3158,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 0, lit lying: its face up"
   },
   "sw_fanu_v1": {
@@ -3316,7 +3174,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 1, lit lying: its face up"
   },
   "sw_fanu_v2": {
@@ -3333,7 +3190,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 2, lit lying: its face up"
   },
   "sw_fanu_v3": {
@@ -3350,7 +3206,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 3, lit lying: its face up"
   },
   "sw_fanu_v4": {
@@ -3367,7 +3222,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 4, lit lying: its face up"
   },
   "sw_fanu_v5": {
@@ -3384,7 +3238,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 5, lit lying: its face up"
   },
   "sw_fanu_v6": {
@@ -3401,7 +3254,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 6, lit lying: its face up"
   },
   "sw_fanu_v7": {
@@ -3418,7 +3270,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 7, lit lying: its face up"
   },
   "sw_fanu_b0": {
@@ -3435,7 +3286,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 0, lit lying: its face up"
   },
   "sw_fanu_b1": {
@@ -3452,7 +3302,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 1, lit lying: its face up"
   },
   "sw_fanu_b2": {
@@ -3469,7 +3318,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 2, lit lying: its face up"
   },
   "sw_fanu_b3": {
@@ -3486,7 +3334,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 3, lit lying: its face up"
   },
   "sw_fanu_b4": {
@@ -3503,7 +3350,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 4, lit lying: its face up"
   },
   "sw_fanu_b5": {
@@ -3520,7 +3366,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 5, lit lying: its face up"
   },
   "sw_fanu_b6": {
@@ -3537,7 +3382,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 6, lit lying: its face up"
   },
   "sw_fanu_b7": {
@@ -3554,7 +3398,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 7, lit lying: its face up"
   },
   "sw_fanr_p0": {
@@ -3571,7 +3414,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 0, lit standing: the way of the blade goes up"
   },
   "sw_fanr_p1": {
@@ -3588,7 +3430,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 1, lit standing: the way of the blade goes up"
   },
   "sw_fanr_p2": {
@@ -3605,7 +3446,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 2, lit standing: the way of the blade goes up"
   },
   "sw_fanr_p3": {
@@ -3622,7 +3462,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 3, lit standing: the way of the blade goes up"
   },
   "sw_fanr_p4": {
@@ -3639,7 +3478,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 4, lit standing: the way of the blade goes up"
   },
   "sw_fanr_p5": {
@@ -3656,7 +3494,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 5, lit standing: the way of the blade goes up"
   },
   "sw_fanr_p6": {
@@ -3673,7 +3510,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 6, lit standing: the way of the blade goes up"
   },
   "sw_fanr_p7": {
@@ -3690,7 +3526,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 7, lit standing: the way of the blade goes up"
   },
   "sw_fanr_y0": {
@@ -3707,7 +3542,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 0, lit standing: the way of the blade goes up"
   },
   "sw_fanr_y1": {
@@ -3724,7 +3558,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 1, lit standing: the way of the blade goes up"
   },
   "sw_fanr_y2": {
@@ -3741,7 +3574,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 2, lit standing: the way of the blade goes up"
   },
   "sw_fanr_y3": {
@@ -3758,7 +3590,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 3, lit standing: the way of the blade goes up"
   },
   "sw_fanr_y4": {
@@ -3775,7 +3606,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 4, lit standing: the way of the blade goes up"
   },
   "sw_fanr_y5": {
@@ -3792,7 +3622,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 5, lit standing: the way of the blade goes up"
   },
   "sw_fanr_y6": {
@@ -3809,7 +3638,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 6, lit standing: the way of the blade goes up"
   },
   "sw_fanr_y7": {
@@ -3826,7 +3654,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 7, lit standing: the way of the blade goes up"
   },
   "sw_fanr_v0": {
@@ -3843,7 +3670,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 0, lit standing: the way of the blade goes up"
   },
   "sw_fanr_v1": {
@@ -3860,7 +3686,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 1, lit standing: the way of the blade goes up"
   },
   "sw_fanr_v2": {
@@ -3877,7 +3702,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 2, lit standing: the way of the blade goes up"
   },
   "sw_fanr_v3": {
@@ -3894,7 +3718,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 3, lit standing: the way of the blade goes up"
   },
   "sw_fanr_v4": {
@@ -3911,7 +3734,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 4, lit standing: the way of the blade goes up"
   },
   "sw_fanr_v5": {
@@ -3928,7 +3750,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 5, lit standing: the way of the blade goes up"
   },
   "sw_fanr_v6": {
@@ -3945,7 +3766,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 6, lit standing: the way of the blade goes up"
   },
   "sw_fanr_v7": {
@@ -3962,7 +3782,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 7, lit standing: the way of the blade goes up"
   },
   "sw_fanr_b0": {
@@ -3979,7 +3798,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 0, lit standing: the way of the blade goes up"
   },
   "sw_fanr_b1": {
@@ -3996,7 +3814,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 1, lit standing: the way of the blade goes up"
   },
   "sw_fanr_b2": {
@@ -4013,7 +3830,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 2, lit standing: the way of the blade goes up"
   },
   "sw_fanr_b3": {
@@ -4030,7 +3846,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 3, lit standing: the way of the blade goes up"
   },
   "sw_fanr_b4": {
@@ -4047,7 +3862,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 4, lit standing: the way of the blade goes up"
   },
   "sw_fanr_b5": {
@@ -4064,7 +3878,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 5, lit standing: the way of the blade goes up"
   },
   "sw_fanr_b6": {
@@ -4081,7 +3894,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 6, lit standing: the way of the blade goes up"
   },
   "sw_fanr_b7": {
@@ -4098,7 +3910,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 7, lit standing: the way of the blade goes up"
   },
   "sw_fant_p0": {
@@ -4115,7 +3926,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 0, lit standing: the tip up"
   },
   "sw_fant_p1": {
@@ -4132,7 +3942,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 1, lit standing: the tip up"
   },
   "sw_fant_p2": {
@@ -4149,7 +3958,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 2, lit standing: the tip up"
   },
   "sw_fant_p3": {
@@ -4166,7 +3974,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 3, lit standing: the tip up"
   },
   "sw_fant_p4": {
@@ -4183,7 +3990,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 4, lit standing: the tip up"
   },
   "sw_fant_p5": {
@@ -4200,7 +4006,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 5, lit standing: the tip up"
   },
   "sw_fant_p6": {
@@ -4217,7 +4022,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 6, lit standing: the tip up"
   },
   "sw_fant_p7": {
@@ -4234,7 +4038,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 7, lit standing: the tip up"
   },
   "sw_fant_y0": {
@@ -4251,7 +4054,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 0, lit standing: the tip up"
   },
   "sw_fant_y1": {
@@ -4268,7 +4070,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 1, lit standing: the tip up"
   },
   "sw_fant_y2": {
@@ -4285,7 +4086,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 2, lit standing: the tip up"
   },
   "sw_fant_y3": {
@@ -4302,7 +4102,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 3, lit standing: the tip up"
   },
   "sw_fant_y4": {
@@ -4319,7 +4118,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 4, lit standing: the tip up"
   },
   "sw_fant_y5": {
@@ -4336,7 +4134,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 5, lit standing: the tip up"
   },
   "sw_fant_y6": {
@@ -4353,7 +4150,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 6, lit standing: the tip up"
   },
   "sw_fant_y7": {
@@ -4370,7 +4166,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 7, lit standing: the tip up"
   },
   "sw_fant_v0": {
@@ -4387,7 +4182,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 0, lit standing: the tip up"
   },
   "sw_fant_v1": {
@@ -4404,7 +4198,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 1, lit standing: the tip up"
   },
   "sw_fant_v2": {
@@ -4421,7 +4214,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 2, lit standing: the tip up"
   },
   "sw_fant_v3": {
@@ -4438,7 +4230,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 3, lit standing: the tip up"
   },
   "sw_fant_v4": {
@@ -4455,7 +4246,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 4, lit standing: the tip up"
   },
   "sw_fant_v5": {
@@ -4472,7 +4262,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 5, lit standing: the tip up"
   },
   "sw_fant_v6": {
@@ -4489,7 +4278,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 6, lit standing: the tip up"
   },
   "sw_fant_v7": {
@@ -4506,7 +4294,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 7, lit standing: the tip up"
   },
   "sw_fant_b0": {
@@ -4523,7 +4310,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 0, lit standing: the tip up"
   },
   "sw_fant_b1": {
@@ -4540,7 +4326,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 1, lit standing: the tip up"
   },
   "sw_fant_b2": {
@@ -4557,7 +4342,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 2, lit standing: the tip up"
   },
   "sw_fant_b3": {
@@ -4574,7 +4358,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 3, lit standing: the tip up"
   },
   "sw_fant_b4": {
@@ -4591,7 +4374,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 4, lit standing: the tip up"
   },
   "sw_fant_b5": {
@@ -4608,7 +4390,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 5, lit standing: the tip up"
   },
   "sw_fant_b6": {
@@ -4625,7 +4406,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 6, lit standing: the tip up"
   },
   "sw_fant_b7": {
@@ -4642,7 +4422,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 7, lit standing: the tip up"
   },
   "sw_fanb_p0": {
@@ -4659,7 +4438,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 0, lit standing: the tip down"
   },
   "sw_fanb_p1": {
@@ -4676,7 +4454,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 1, lit standing: the tip down"
   },
   "sw_fanb_p2": {
@@ -4693,7 +4470,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 2, lit standing: the tip down"
   },
   "sw_fanb_p3": {
@@ -4710,7 +4486,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 3, lit standing: the tip down"
   },
   "sw_fanb_p4": {
@@ -4727,7 +4502,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 4, lit standing: the tip down"
   },
   "sw_fanb_p5": {
@@ -4744,7 +4518,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 5, lit standing: the tip down"
   },
   "sw_fanb_p6": {
@@ -4761,7 +4534,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 6, lit standing: the tip down"
   },
   "sw_fanb_p7": {
@@ -4778,7 +4550,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_p7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 7, lit standing: the tip down"
   },
   "sw_fanb_y0": {
@@ -4795,7 +4566,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 0, lit standing: the tip down"
   },
   "sw_fanb_y1": {
@@ -4812,7 +4582,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 1, lit standing: the tip down"
   },
   "sw_fanb_y2": {
@@ -4829,7 +4598,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 2, lit standing: the tip down"
   },
   "sw_fanb_y3": {
@@ -4846,7 +4614,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 3, lit standing: the tip down"
   },
   "sw_fanb_y4": {
@@ -4863,7 +4630,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 4, lit standing: the tip down"
   },
   "sw_fanb_y5": {
@@ -4880,7 +4646,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 5, lit standing: the tip down"
   },
   "sw_fanb_y6": {
@@ -4897,7 +4662,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 6, lit standing: the tip down"
   },
   "sw_fanb_y7": {
@@ -4914,7 +4678,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_y7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 7, lit standing: the tip down"
   },
   "sw_fanb_v0": {
@@ -4931,7 +4694,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 0, lit standing: the tip down"
   },
   "sw_fanb_v1": {
@@ -4948,7 +4710,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 1, lit standing: the tip down"
   },
   "sw_fanb_v2": {
@@ -4965,7 +4726,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 2, lit standing: the tip down"
   },
   "sw_fanb_v3": {
@@ -4982,7 +4742,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 3, lit standing: the tip down"
   },
   "sw_fanb_v4": {
@@ -4999,7 +4758,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 4, lit standing: the tip down"
   },
   "sw_fanb_v5": {
@@ -5016,7 +4774,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 5, lit standing: the tip down"
   },
   "sw_fanb_v6": {
@@ -5033,7 +4790,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 6, lit standing: the tip down"
   },
   "sw_fanb_v7": {
@@ -5050,7 +4806,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_v7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 7, lit standing: the tip down"
   },
   "sw_fanb_b0": {
@@ -5067,7 +4822,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b0",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 0, lit standing: the tip down"
   },
   "sw_fanb_b1": {
@@ -5084,7 +4838,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b1",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 1, lit standing: the tip down"
   },
   "sw_fanb_b2": {
@@ -5101,7 +4854,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b2",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 2, lit standing: the tip down"
   },
   "sw_fanb_b3": {
@@ -5118,7 +4870,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b3",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 3, lit standing: the tip down"
   },
   "sw_fanb_b4": {
@@ -5135,7 +4886,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b4",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 4, lit standing: the tip down"
   },
   "sw_fanb_b5": {
@@ -5152,7 +4902,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b5",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 5, lit standing: the tip down"
   },
   "sw_fanb_b6": {
@@ -5169,7 +4918,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b6",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 6, lit standing: the tip down"
   },
   "sw_fanb_b7": {
@@ -5186,7 +4934,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_arc_b7",
-   "source": "own",
    "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 7, lit standing: the tip down"
   },
   "sw_quadu_p0": {
@@ -5203,7 +4950,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 0, lit lying: its face up"
   },
   "sw_quadu_p1": {
@@ -5220,7 +4966,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 1, lit lying: its face up"
   },
   "sw_quadu_p2": {
@@ -5237,7 +4982,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 2, lit lying: its face up"
   },
   "sw_quadu_p3": {
@@ -5254,7 +4998,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 3, lit lying: its face up"
   },
   "sw_quadu_p4": {
@@ -5271,7 +5014,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 4, lit lying: its face up"
   },
   "sw_quadu_p5": {
@@ -5288,7 +5030,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 5, lit lying: its face up"
   },
   "sw_quadu_p6": {
@@ -5305,7 +5046,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 6, lit lying: its face up"
   },
   "sw_quadu_p7": {
@@ -5322,7 +5062,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 7, lit lying: its face up"
   },
   "sw_quadu_y0": {
@@ -5339,7 +5078,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 0, lit lying: its face up"
   },
   "sw_quadu_y1": {
@@ -5356,7 +5094,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 1, lit lying: its face up"
   },
   "sw_quadu_y2": {
@@ -5373,7 +5110,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 2, lit lying: its face up"
   },
   "sw_quadu_y3": {
@@ -5390,7 +5126,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 3, lit lying: its face up"
   },
   "sw_quadu_y4": {
@@ -5407,7 +5142,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 4, lit lying: its face up"
   },
   "sw_quadu_y5": {
@@ -5424,7 +5158,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 5, lit lying: its face up"
   },
   "sw_quadu_y6": {
@@ -5441,7 +5174,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 6, lit lying: its face up"
   },
   "sw_quadu_y7": {
@@ -5458,7 +5190,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 7, lit lying: its face up"
   },
   "sw_quadu_v0": {
@@ -5475,7 +5206,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 0, lit lying: its face up"
   },
   "sw_quadu_v1": {
@@ -5492,7 +5222,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 1, lit lying: its face up"
   },
   "sw_quadu_v2": {
@@ -5509,7 +5238,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 2, lit lying: its face up"
   },
   "sw_quadu_v3": {
@@ -5526,7 +5254,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 3, lit lying: its face up"
   },
   "sw_quadu_v4": {
@@ -5543,7 +5270,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 4, lit lying: its face up"
   },
   "sw_quadu_v5": {
@@ -5560,7 +5286,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 5, lit lying: its face up"
   },
   "sw_quadu_v6": {
@@ -5577,7 +5302,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 6, lit lying: its face up"
   },
   "sw_quadu_v7": {
@@ -5594,7 +5318,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 7, lit lying: its face up"
   },
   "sw_quadu_b0": {
@@ -5611,7 +5334,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 0, lit lying: its face up"
   },
   "sw_quadu_b1": {
@@ -5628,7 +5350,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 1, lit lying: its face up"
   },
   "sw_quadu_b2": {
@@ -5645,7 +5366,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 2, lit lying: its face up"
   },
   "sw_quadu_b3": {
@@ -5662,7 +5382,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 3, lit lying: its face up"
   },
   "sw_quadu_b4": {
@@ -5679,7 +5398,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 4, lit lying: its face up"
   },
   "sw_quadu_b5": {
@@ -5696,7 +5414,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 5, lit lying: its face up"
   },
   "sw_quadu_b6": {
@@ -5713,7 +5430,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 6, lit lying: its face up"
   },
   "sw_quadu_b7": {
@@ -5730,7 +5446,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 7, lit lying: its face up"
   },
   "sw_quadr_p0": {
@@ -5747,7 +5462,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 0, lit standing: the way of the blade goes up"
   },
   "sw_quadr_p1": {
@@ -5764,7 +5478,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 1, lit standing: the way of the blade goes up"
   },
   "sw_quadr_p2": {
@@ -5781,7 +5494,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 2, lit standing: the way of the blade goes up"
   },
   "sw_quadr_p3": {
@@ -5798,7 +5510,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 3, lit standing: the way of the blade goes up"
   },
   "sw_quadr_p4": {
@@ -5815,7 +5526,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 4, lit standing: the way of the blade goes up"
   },
   "sw_quadr_p5": {
@@ -5832,7 +5542,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 5, lit standing: the way of the blade goes up"
   },
   "sw_quadr_p6": {
@@ -5849,7 +5558,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 6, lit standing: the way of the blade goes up"
   },
   "sw_quadr_p7": {
@@ -5866,7 +5574,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 7, lit standing: the way of the blade goes up"
   },
   "sw_quadr_y0": {
@@ -5883,7 +5590,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 0, lit standing: the way of the blade goes up"
   },
   "sw_quadr_y1": {
@@ -5900,7 +5606,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 1, lit standing: the way of the blade goes up"
   },
   "sw_quadr_y2": {
@@ -5917,7 +5622,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 2, lit standing: the way of the blade goes up"
   },
   "sw_quadr_y3": {
@@ -5934,7 +5638,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 3, lit standing: the way of the blade goes up"
   },
   "sw_quadr_y4": {
@@ -5951,7 +5654,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 4, lit standing: the way of the blade goes up"
   },
   "sw_quadr_y5": {
@@ -5968,7 +5670,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 5, lit standing: the way of the blade goes up"
   },
   "sw_quadr_y6": {
@@ -5985,7 +5686,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 6, lit standing: the way of the blade goes up"
   },
   "sw_quadr_y7": {
@@ -6002,7 +5702,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 7, lit standing: the way of the blade goes up"
   },
   "sw_quadr_v0": {
@@ -6019,7 +5718,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 0, lit standing: the way of the blade goes up"
   },
   "sw_quadr_v1": {
@@ -6036,7 +5734,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 1, lit standing: the way of the blade goes up"
   },
   "sw_quadr_v2": {
@@ -6053,7 +5750,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 2, lit standing: the way of the blade goes up"
   },
   "sw_quadr_v3": {
@@ -6070,7 +5766,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 3, lit standing: the way of the blade goes up"
   },
   "sw_quadr_v4": {
@@ -6087,7 +5782,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 4, lit standing: the way of the blade goes up"
   },
   "sw_quadr_v5": {
@@ -6104,7 +5798,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 5, lit standing: the way of the blade goes up"
   },
   "sw_quadr_v6": {
@@ -6121,7 +5814,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 6, lit standing: the way of the blade goes up"
   },
   "sw_quadr_v7": {
@@ -6138,7 +5830,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 7, lit standing: the way of the blade goes up"
   },
   "sw_quadr_b0": {
@@ -6155,7 +5846,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 0, lit standing: the way of the blade goes up"
   },
   "sw_quadr_b1": {
@@ -6172,7 +5862,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 1, lit standing: the way of the blade goes up"
   },
   "sw_quadr_b2": {
@@ -6189,7 +5878,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 2, lit standing: the way of the blade goes up"
   },
   "sw_quadr_b3": {
@@ -6206,7 +5894,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 3, lit standing: the way of the blade goes up"
   },
   "sw_quadr_b4": {
@@ -6223,7 +5910,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 4, lit standing: the way of the blade goes up"
   },
   "sw_quadr_b5": {
@@ -6240,7 +5926,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 5, lit standing: the way of the blade goes up"
   },
   "sw_quadr_b6": {
@@ -6257,7 +5942,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 6, lit standing: the way of the blade goes up"
   },
   "sw_quadr_b7": {
@@ -6274,7 +5958,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 7, lit standing: the way of the blade goes up"
   },
   "sw_quadt_p0": {
@@ -6291,7 +5974,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 0, lit standing: the tip up"
   },
   "sw_quadt_p1": {
@@ -6308,7 +5990,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 1, lit standing: the tip up"
   },
   "sw_quadt_p2": {
@@ -6325,7 +6006,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 2, lit standing: the tip up"
   },
   "sw_quadt_p3": {
@@ -6342,7 +6022,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 3, lit standing: the tip up"
   },
   "sw_quadt_p4": {
@@ -6359,7 +6038,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 4, lit standing: the tip up"
   },
   "sw_quadt_p5": {
@@ -6376,7 +6054,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 5, lit standing: the tip up"
   },
   "sw_quadt_p6": {
@@ -6393,7 +6070,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 6, lit standing: the tip up"
   },
   "sw_quadt_p7": {
@@ -6410,7 +6086,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 7, lit standing: the tip up"
   },
   "sw_quadt_y0": {
@@ -6427,7 +6102,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 0, lit standing: the tip up"
   },
   "sw_quadt_y1": {
@@ -6444,7 +6118,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 1, lit standing: the tip up"
   },
   "sw_quadt_y2": {
@@ -6461,7 +6134,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 2, lit standing: the tip up"
   },
   "sw_quadt_y3": {
@@ -6478,7 +6150,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 3, lit standing: the tip up"
   },
   "sw_quadt_y4": {
@@ -6495,7 +6166,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 4, lit standing: the tip up"
   },
   "sw_quadt_y5": {
@@ -6512,7 +6182,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 5, lit standing: the tip up"
   },
   "sw_quadt_y6": {
@@ -6529,7 +6198,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 6, lit standing: the tip up"
   },
   "sw_quadt_y7": {
@@ -6546,7 +6214,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 7, lit standing: the tip up"
   },
   "sw_quadt_v0": {
@@ -6563,7 +6230,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 0, lit standing: the tip up"
   },
   "sw_quadt_v1": {
@@ -6580,7 +6246,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 1, lit standing: the tip up"
   },
   "sw_quadt_v2": {
@@ -6597,7 +6262,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 2, lit standing: the tip up"
   },
   "sw_quadt_v3": {
@@ -6614,7 +6278,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 3, lit standing: the tip up"
   },
   "sw_quadt_v4": {
@@ -6631,7 +6294,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 4, lit standing: the tip up"
   },
   "sw_quadt_v5": {
@@ -6648,7 +6310,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 5, lit standing: the tip up"
   },
   "sw_quadt_v6": {
@@ -6665,7 +6326,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 6, lit standing: the tip up"
   },
   "sw_quadt_v7": {
@@ -6682,7 +6342,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 7, lit standing: the tip up"
   },
   "sw_quadt_b0": {
@@ -6699,7 +6358,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 0, lit standing: the tip up"
   },
   "sw_quadt_b1": {
@@ -6716,7 +6374,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 1, lit standing: the tip up"
   },
   "sw_quadt_b2": {
@@ -6733,7 +6390,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 2, lit standing: the tip up"
   },
   "sw_quadt_b3": {
@@ -6750,7 +6406,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 3, lit standing: the tip up"
   },
   "sw_quadt_b4": {
@@ -6767,7 +6422,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 4, lit standing: the tip up"
   },
   "sw_quadt_b5": {
@@ -6784,7 +6438,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 5, lit standing: the tip up"
   },
   "sw_quadt_b6": {
@@ -6801,7 +6454,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 6, lit standing: the tip up"
   },
   "sw_quadt_b7": {
@@ -6818,7 +6470,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 7, lit standing: the tip up"
   },
   "sw_quadb_p0": {
@@ -6835,7 +6486,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 0, lit standing: the tip down"
   },
   "sw_quadb_p1": {
@@ -6852,7 +6502,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 1, lit standing: the tip down"
   },
   "sw_quadb_p2": {
@@ -6869,7 +6518,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 2, lit standing: the tip down"
   },
   "sw_quadb_p3": {
@@ -6886,7 +6534,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 3, lit standing: the tip down"
   },
   "sw_quadb_p4": {
@@ -6903,7 +6550,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 4, lit standing: the tip down"
   },
   "sw_quadb_p5": {
@@ -6920,7 +6566,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 5, lit standing: the tip down"
   },
   "sw_quadb_p6": {
@@ -6937,7 +6582,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 6, lit standing: the tip down"
   },
   "sw_quadb_p7": {
@@ -6954,7 +6598,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 7, lit standing: the tip down"
   },
   "sw_quadb_y0": {
@@ -6971,7 +6614,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 0, lit standing: the tip down"
   },
   "sw_quadb_y1": {
@@ -6988,7 +6630,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 1, lit standing: the tip down"
   },
   "sw_quadb_y2": {
@@ -7005,7 +6646,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 2, lit standing: the tip down"
   },
   "sw_quadb_y3": {
@@ -7022,7 +6662,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 3, lit standing: the tip down"
   },
   "sw_quadb_y4": {
@@ -7039,7 +6678,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 4, lit standing: the tip down"
   },
   "sw_quadb_y5": {
@@ -7056,7 +6694,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 5, lit standing: the tip down"
   },
   "sw_quadb_y6": {
@@ -7073,7 +6710,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 6, lit standing: the tip down"
   },
   "sw_quadb_y7": {
@@ -7090,7 +6726,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 7, lit standing: the tip down"
   },
   "sw_quadb_v0": {
@@ -7107,7 +6742,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 0, lit standing: the tip down"
   },
   "sw_quadb_v1": {
@@ -7124,7 +6758,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 1, lit standing: the tip down"
   },
   "sw_quadb_v2": {
@@ -7141,7 +6774,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 2, lit standing: the tip down"
   },
   "sw_quadb_v3": {
@@ -7158,7 +6790,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 3, lit standing: the tip down"
   },
   "sw_quadb_v4": {
@@ -7175,7 +6806,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 4, lit standing: the tip down"
   },
   "sw_quadb_v5": {
@@ -7192,7 +6822,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 5, lit standing: the tip down"
   },
   "sw_quadb_v6": {
@@ -7209,7 +6838,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 6, lit standing: the tip down"
   },
   "sw_quadb_v7": {
@@ -7226,7 +6854,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 7, lit standing: the tip down"
   },
   "sw_quadb_b0": {
@@ -7243,7 +6870,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 0, lit standing: the tip down"
   },
   "sw_quadb_b1": {
@@ -7260,7 +6886,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 1, lit standing: the tip down"
   },
   "sw_quadb_b2": {
@@ -7277,7 +6902,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_2",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 2, lit standing: the tip down"
   },
   "sw_quadb_b3": {
@@ -7294,7 +6918,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_3",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 3, lit standing: the tip down"
   },
   "sw_quadb_b4": {
@@ -7311,7 +6934,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_4",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 4, lit standing: the tip down"
   },
   "sw_quadb_b5": {
@@ -7328,7 +6950,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_5",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 5, lit standing: the tip down"
   },
   "sw_quadb_b6": {
@@ -7345,7 +6966,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_6",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 6, lit standing: the tip down"
   },
   "sw_quadb_b7": {
@@ -7362,7 +6982,6 @@
    ],
    "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_7",
-   "source": "own",
    "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 7, lit standing: the tip down"
   },
   "sw_tip_0": {
@@ -7379,7 +6998,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/sw_tip_0",
-   "source": "own",
    "desc": "the line the tip leaves when the blade is only being moved: a sector, frame 0 (tinted)"
   },
   "sw_tip_1": {
@@ -7396,7 +7014,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/sw_tip_1",
-   "source": "own",
    "desc": "the line the tip leaves when the blade is only being moved: a sector, frame 1 (tinted)"
   },
   "sw_tip_2": {
@@ -7413,7 +7030,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/sw_tip_2",
-   "source": "own",
    "desc": "the line the tip leaves when the blade is only being moved: a sector, frame 2 (tinted)"
   },
   "sw_tipq_0": {
@@ -7430,7 +7046,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/sw_tipq",
-   "source": "own",
    "desc": "the same for a strip, frame 0 (tinted)"
   },
   "sw_tipq_1": {
@@ -7447,7 +7062,6 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/sw_tipq",
-   "source": "own",
    "desc": "the same for a strip, frame 1 (tinted)"
   },
   "sw_tipq_2": {
@@ -7464,119 +7078,8 @@
    ],
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/sw_tipq",
-   "source": "own",
    "desc": "the same for a strip, frame 2 (tinted)"
-  },
-  "rift_void": {
-   "plane": "face",
-   "px": [
-    64,
-    64
-   ],
-   "extent": [
-    -0.5,
-    0.5,
-    -0.5,
-    0.5
-   ],
-   "tint": "painted",
-   "texture": "rlk:mboss/hr_kit/ghost_flash",
-   "source": "rift (the rlk:rift model or the fallback)",
-   "desc": "arrival tear part (rift/void; fallback ghost_flash)"
-  },
-  "rift_rim": {
-   "plane": "face",
-   "px": [
-    64,
-    64
-   ],
-   "extent": [
-    -0.5,
-    0.5,
-    -0.5,
-    0.5
-   ],
-   "tint": "painted",
-   "texture": "rlk:mboss/hr_kit/ghost_flash",
-   "source": "rift (the rlk:rift model or the fallback)",
-   "desc": "arrival tear part (rift/rim; fallback ghost_flash)"
-  },
-  "rift_arc0": {
-   "plane": "face",
-   "px": [
-    64,
-    64
-   ],
-   "extent": [
-    -0.5,
-    0.5,
-    -0.5,
-    0.5
-   ],
-   "tint": "painted",
-   "texture": "rlk:mboss/hr_kit/ghost_flash",
-   "source": "rift (the rlk:rift model or the fallback)",
-   "desc": "arrival tear part (rift/arc_0; fallback ghost_flash)"
-  },
-  "rift_arc1": {
-   "plane": "face",
-   "px": [
-    64,
-    64
-   ],
-   "extent": [
-    -0.5,
-    0.5,
-    -0.5,
-    0.5
-   ],
-   "tint": "painted",
-   "texture": "rlk:mboss/hr_kit/ghost_flash",
-   "source": "rift (the rlk:rift model or the fallback)",
-   "desc": "arrival tear part (rift/arc_1; fallback ghost_flash)"
-  },
-  "rift_arc2": {
-   "plane": "face",
-   "px": [
-    64,
-    64
-   ],
-   "extent": [
-    -0.5,
-    0.5,
-    -0.5,
-    0.5
-   ],
-   "tint": "painted",
-   "texture": "rlk:mboss/hr_kit/ghost_flash",
-   "source": "rift (the rlk:rift model or the fallback)",
-   "desc": "arrival tear part (rift/arc_2; fallback ghost_flash)"
-  },
-  "rift_arc3": {
-   "plane": "face",
-   "px": [
-    64,
-    64
-   ],
-   "extent": [
-    -0.5,
-    0.5,
-    -0.5,
-    0.5
-   ],
-   "tint": "painted",
-   "texture": "rlk:mboss/hr_kit/ghost_flash",
-   "source": "rift (the rlk:rift model or the fallback)",
-   "desc": "arrival tear part (rift/arc_3; fallback ghost_flash)"
   }
- },
- "rift_models": {
-  "rift_void": "rlk:item/rift/void",
-  "rift_rim": "rlk:item/rift/rim",
-  "rift_arc0": "rlk:item/rift/arc_0",
-  "rift_arc1": "rlk:item/rift/arc_1",
-  "rift_arc2": "rlk:item/rift/arc_2",
-  "rift_arc3": "rlk:item/rift/arc_3"
  },
  "atlas_px_new": 324096,
  "sprite_px": 320000,
@@ -7997,14 +7500,6 @@
    "c_split": [],
    "ambient": true,
    "particles_only": true
-  },
-  "arrive_rift": {
-   "args": [],
-   "doc": "The arrival tear (S2b CS0 E0: the floor point 1.5 b behind the player, facing the arena): the dungeon rift's void, rim and four lightning arcs (the rlk:rift models of tools/build_rift.py when the pack has them) shrink shut over 30 t, portal motes.",
-   "cards": 6,
-   "c_split": [],
-   "ambient": false,
-   "particles_only": false
   },
   "ev_glint": {
    "args": [],
@@ -9477,7 +8972,6 @@
   "leaves_swirl": 50,
   "ambient_p1": 115,
   "ambient_p2": 123,
-  "arrive_rift": 50,
   "ev_glint": 50,
   "ev_trail": 59,
   "ev_petals": 78,
