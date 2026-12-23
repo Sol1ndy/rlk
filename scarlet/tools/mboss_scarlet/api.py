@@ -649,34 +649,34 @@ TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월'
                    39: '넉다운', 40: '스킬로 끊기',
                    80: '체력 = 다음 바닥 + 1', 99: '멈춤'}
 LOCK_IDS = tuple(i for i in sorted(TEST_IDS) if 1 <= i <= 18)
-# Her lines: the one table of what she says, empty for now ('' = no subtitle, no typing sound; the line keeps its id and its
-# place LINE_AT, so the scene around it does not move). A text put in here is typed at that moment - in a cutscene on the
+# Her lines: the one table of what she says, word for word as in the original scenes ('' = no subtitle, no typing sound; the line keeps
+# its id and its place LINE_AT, so the scene around it does not move). A text in here is typed at that moment - in a cutscene on the
 # camera's text (seq.say), else on the subtitle (kit fx/hud/line {id}): two syllables per 2-t step with block.note_block.hat 0.3,
 # held LINE_AT's ticks, gone; a new line replaces a running one; while an overlay is up the line keeps the overlay glyph on the
 # title. The font widths of build_mboss_hr_fx.ADVANCE must know its characters; one wider than LINE_MAX_PX needs LINE_PAGES.
-LINES = {1: '',      # CS0 the arrival: seated on the rock in the field, her profile (she has just taken the bottle)
-         2: '',      # CS0: the bottle, from behind her
-         3: '',      # CS0: the cup raised to the moon
-         4: '',      # CS0: over her shoulder, the moonlit field before her
-         5: '',      # CS0: the guest (the player) has come; the cup set down, her hand to the sword (a long hold)
-         6: '',      # CS0: she turns to the player, a smile
-         7: '',      # CS0: the same shot, right after 6
-         8: '',      # CS0: the field, no figure in the picture
-         9: '',      # CS0: she rises and walks up, the hat tipped
-         10: '',     # CS0: the end of the walk, before the leap
-         11: '',     # CS0: landed before the player, her eyes under the brim; the draw follows (a skip lands here)
-         12: '',     # the fight, pattern a6: right after her blink behind the player who cut at her
-         13: '',     # CS1 (60 % of her HP): thrown back, she stands and looks up
-         14: '',     # CS1: she gets serious, the hand at the hat
-         15: '',     # CS1: before the slash that turns the field crimson (a skip lands before it)
-         16: '',     # CS1: the slash itself
-         17: '',     # the ending: the duel is over, she sheathes the sword
-         18: '',     # the ending: her face, right after 17
-         19: '',     # the ending: she turns to leave
-         20: '',     # the ending: her back, the look over her shoulder (a long hold)
-         21: '',     # the ending: the two under the moon (a long hold)
-         22: '',     # the ending: she turns round for the farewell greeting (a long hold)
-         23: ''}     # the ending: the hat tipped, the last words before the black
+LINES = {1: '꽃 속에 술 한 병 놓고,',  # CS0 the arrival: seated on the rock in the field, her profile (she has just taken the bottle)
+         2: '벗 없이 혼자 술잔 드네.',  # CS0: the bottle, from behind her
+         3: '잔 들어 밝은 달 맞이하니,',  # CS0: the cup raised to the moon
+         4: '달과 나와 그림자 셋이 되었네...',  # CS0: over her shoulder, the moonlit field before her
+         5: '그리고 이제 친구가 와 주었으니 월하독작이 아니라, 대작이 되겠구만.',  # CS0: the guest (the player) has come; the cup set down, her hand to the sword (a long hold)
+         6: '낭자, 내 말하지 않았던가?',  # CS0: she turns to the player, a smile
+         7: '곧 또 보게 될 것 같다고.',  # CS0: the same shot, right after 6
+         8: '아름다운 곳이지 않나?',  # CS0: the field, no figure in the picture
+         9: '신세진 것도 있겠다, 이 달 아래서...',  # CS0: she rises and walks up, the hat tipped
+         10: '한 수 가르침을 청하고 싶네만.',  # CS0: the end of the walk, before the leap
+         11: '낭자 생각은 어떤가?',  # CS0: landed before the player, her eyes under the brim; the draw follows (a skip lands here)
+         12: '거기가 아닐세.',  # the fight, pattern a6: right after her blink behind the player who cut at her
+         13: '낭자, 대단하구만.',  # CS1 (60 % of her HP): thrown back, she stands and looks up
+         14: '진심으로 가겠네.',  # CS1: she gets serious, the hand at the hat
+         15: '천지만물을 벤다는 건...',  # CS1: before the slash that turns the field crimson (a skip lands before it)
+         16: '이런 것일세.',  # CS1: the slash itself
+         17: '낭자, 여기까지 하세.',  # the ending: the duel is over, she sheathes the sword
+         18: '대단하네, 좋은 수련이 되었어.',  # the ending: her face, right after 17
+         19: '이제 정말 가야겠네.',  # the ending: she turns to leave
+         20: '다음 번에 만나면, 그땐 같이 한잔 하면 좋을 텐데...',  # the ending: her back, the look over her shoulder (a long hold)
+         21: '달빛과 바람을 안주 삼아... 말일세.',  # the ending: the two under the moon (a long hold)
+         22: '어디 보자, 낭자네에선 이렇게 인사한다고 들었는데...',  # the ending: she turns round for the farewell greeting (a long hold)
+         23: '당신의 기억이 이어지기를.'}  # the ending: the hat tipped, the last words before the black
 LINE_COLOR = '#F2D0E8'
 # LINE_AT[id] = (where, tick, ticks on screen): where = a clip (its played tick; the sequence / pattern playing it calls
 # the line at that tick); the clip event l<id> sits at the same tick.
@@ -691,7 +691,8 @@ LINE_AT = {1: ('intro', 258, 54), 2: ('intro', 340, 60), 3: ('intro', 462, 60), 
 # one after the other inside its LINE_AT hold (the hold split by the pages' widths); the pages joined with one space are the
 # line verbatim (LINES stays whole). As the footage shows its long line as two subtitles (15 / 16).
 LINE_MAX_PX = 192
-LINE_PAGES = {}           # {id: (page, page, ...)}
+LINE_PAGES = {5: ('그리고 이제 친구가 와 주었으니', '월하독작이 아니라, 대작이 되겠구만.'),   # {id: (page, page, ...)}
+              22: ('어디 보자,', '낭자네에선 이렇게 인사한다고 들었는데...')}
 # a text of hers in the world, on the live camera (mboss_lib.cam_line / cam_hint): the sequences fill and clear it only then
 CAM_TEXT = any(LINES.values()) or bool(SKIP_TEXT)
 MUSIC_AT = {1: ('intro_end', 'music'), 2: ('cs1', 'music'), 3: ('ending', 'music')}   # api.music(ph) at these events

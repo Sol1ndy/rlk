@@ -1,3 +1,0 @@
-# intro: the timeline, the ticks 136..137.
-execute if score #sq hr matches 136 run return run function rlk:boss/scarlet/seq/intro/k/136
-execute if score #sq hr matches 137 run return run function rlk:boss/scarlet/seq/intro/k/137

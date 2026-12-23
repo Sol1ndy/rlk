@@ -14,6 +14,10 @@ scoreboard players set #sq_cx hr 0
 scoreboard players set #sq_h hr 0
 scoreboard players set #mbCam mb 0
 function rlk:boss/scarlet/fx/hud/clear
+data modify storage rlk:mboss camtx.line set value {text:"",background:0}
+function rlk:mboss/cam/text
+data modify storage rlk:mboss camtx.hint set value {text:"",background:0}
+function rlk:mboss/cam/text
 scoreboard players set @a[tag=player] hudHold 0
 kill @e[type=minecraft:item_display,tag=rlk_hr_sqp]
 execute if data storage rlk:mboss {look_hr_field:"moon"} as @e[type=minecraft:item_display,tag=rlk_hr_deco_moon_halo] run function rlk:boss/scarlet/fx/prop/moon_halo {look:"p1"}
