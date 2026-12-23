@@ -120,10 +120,10 @@ edits `R:README.md` and the RP README (I1 / V).
   `dark` on / off ·
   32 look `crimson` · 33 P2 now · 34 HP = 5 % floor + 1 · 35 intro skip at tick 100 (P1 / P2 only) · 80 HP = next floor + 1 · 90 next
   event random · 91 next event 화무십일홍 · 92 next event 월하대작 · 99 hold. `test/lock {id}` for `api.LOCK_IDS` (1-7, 11-13).
-- **Lines**: `api.LINES` 1-25 (verbatim, PLAN §3.0), placed by `api.LINE_AT` (where, tick, ticks on screen); colour
-  `#F2D0E8`; shown only through the kit `fx/hud/line {id}`. 24 / 25 only in the event coda (`EVENT['lines']`). F2 (HR-16):
-  `api.LINE_MAX_PX` 192, `api.LINE_PAGES` {5, 22, 24: two pages each} — a line wider than 192 font px is typed as its pages
-  in order inside the same hold; the pages joined with one space == `api.LINES[id]` (`_check_contract` asserts it).
+- **Lines**: `api.LINES` 1-23 (verbatim, PLAN §3.0), placed by `api.LINE_AT` (where, tick, ticks on screen); shown only
+  through the kit `fx/hud/line {id}`, in the cutscenes too. The picture (12-23e): `tools/build_dialogue.py` (`view/talk/**`), her name
+  `api.LINE_NAME` over the line. `api.LINE_PAGES` {5, 22: two pages each} — a line too wide for one row is typed as its pages
+  in order inside the same hold; the pages joined with one space == `api.LINES[id]` (`build_dialogue.pages` asserts it).
 - **On-screen text** (rule 10-21): the name and sub, the 25 lines, the warning banner `api.WARN_TEXT` (A13 only by
   default), the intro's skip prompt `api.SKIP_TEXT` + `api.SKIP_HINT`, 「도전 성공」 (`api.WIN_WORD`), §7's item / buff names,
   numbers and notices (`api.EV_TEXT`), system notices. No pattern names, no tips.

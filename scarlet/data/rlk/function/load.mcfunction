@@ -294,6 +294,8 @@ scoreboard players set #st10 tmp 10
 function rlk:char/setup
 # 베타 스킬 · 에너지 · 넉다운(점수판 sk 와 조절 값), HUD
 function rlk:player/sk/load
+# 홍련의 대사 표시(tools/build_dialogue.py)
+function rlk:view/talk/load
 function rlk:player/hud/setup
 # 서버 시작·/reload 뒤 첫 틱에 시점 엔티티를 새로 만든다(view/fresh)
 scoreboard players set #vFresh view 1

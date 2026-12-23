@@ -17,8 +17,8 @@ decides gameplay (hits, hazards, projectiles, timings stay in the module). Parts
      / cup as kit followers), sound recipes fx/snd/<name> (api.KIT_SOUND_RECIPES: vanilla events only, the mboss_lib.sound
      min-volume rule).
   3. The HUD: font rlk:mboss_hr (U+EC00-ECFF): the six full-screen overlay glyphs U+EC10-EC15 (api.OVERLAYS, 144 x 81,
-     sized as Apep's) and `vig` U+EC16 (api.VIG, the edge vignette SR's item code titles); fx/hud/line {id} (api.LINES,
-     Raiden's letter reveal, held api.LINE_AT[id][2] t, overlay-aware), fx/hud/ovl {g,in,hold,out}, fx/hud/warn {on}
+     sized as Apep's) and `vig` U+EC16 (api.VIG, the edge vignette SR's item code titles); fx/hud/line {id} (api.LINES:
+     calls rlk:view/talk/l/<id>, tools/build_dialogue.py), fx/hud/ovl {g,in,hold,out}, fx/hud/warn {on}
      (bossbar rlk:hr_warn = api.WARN_TEXT), fx/hud/skip {s} (the intro's actionbar prompt), fx/hud/clear. Glyph roots
      are empty and unstyled, every text component names its font, the font ends with a reference to minecraft:default.
      line, warn and skip are written only while api.py holds a text for them (api.HUD_TEXT).
@@ -46,8 +46,8 @@ from pathlib import Path
 # VP beat (round V; lane VP's request, applied at the integration): the CARD clock is the game time minus the ticks the perfect
 # parry / dodge beat held the world (#btLag cb, player/def/beat/clock), as in the other six kits: while her fight is frozen the
 # cards (the cue star, the flashes, every preset) stand still - fx/e/world only re-schedules itself on a held tick - and a
-# timed card stays in step with the hit it announces. The HUD clocks (the typed line #lnE, the overlay #ovS..#ovE, #now2)
-# stay on the raw game time on purpose: they mirror `title` timers that run on the client in real time, which no beat holds.
+# timed card stays in step with the hit it announces. The HUD clocks (the overlay #ovS..#ovE, #now2) stay on the raw game time
+# on purpose: they mirror `title` timers that run on the client in real time, which no beat holds.
 import argparse
 import json
 import math
@@ -641,29 +641,8 @@ if 'gold' in api.OVERLAYS:
     GLYPHS['vig'] = _vig
 # ---- end of the H2c block -----------------------------------------------------------------------------------------------------
 assert {k: v[0] for k, v in GLYPHS.items() if k != 'vig'} == api.OVERLAYS and GLYPHS['vig'][0] == api.VIG
-# F2 (HR-30): each overlay at OVL_STEPS - 1 lower opacities (20 / 40 / 60 / 80 %), U+EC20.. . While her line is up, an
-# overlay's fade-in / fade-out is shown as these glyphs re-sent every tick at full title alpha (the title and the subtitle
-# share one alpha in the vanilla Gui: a title fade would dim the line, and its end would drop it).
-OVL_STEPS = 5
-STEP_CP0 = 0xEC20
-
-
-def _faded(painter, f):
-    def paint(x, y):
-        r, g, b, a = painter(x, y)
-        return r, g, b, a * f
-    return paint
-
-
-for _i, _g in enumerate(api.OVERLAYS):
-    for _k in range(1, OVL_STEPS):
-        _cp, _pt, _wh, _hh, _asc = GLYPHS[_g]
-        GLYPHS[f'{_g}_{_k}'] = (STEP_CP0 + _i * (OVL_STEPS - 1) + _k - 1, _faded(_pt, _k / OVL_STEPS), _wh, _hh, _asc)
 assert all(api.FONT_RANGE[0] <= v[0] <= api.FONT_RANGE[1] for v in GLYPHS.values())
 assert len({v[0] for v in GLYPHS.values()}) == len(GLYPHS)
-LINE_COL = api.LINE_COLOR              # #F2D0E8
-LINE_GAP = 2                           # ticks per typing step (two syllables per step, Raiden)
-LINE_FADE = 6                          # the last step fades over these ticks after its hold
 SKIP_COLS = ('#A8A8B0', '#BEBEC5', '#D3D3D9', '#E9E9EC', '#FFFFFF')     # the prompt brightening in api.SKIP_STEPS steps
 assert len(SKIP_COLS) == api.SKIP_STEPS + 1 and SKIP_COLS[0] == api.SKIP_COLOR
 WARN_SPLIT = api.WARN_TEXT.index(api.WARN_HL[0])
@@ -2073,15 +2052,16 @@ E = FN + 'e/'
 SEL = f'@e[type=minecraft:item_display,tag={TAG}'
 FAKE = ('#n', '#na', '#ni', '#ser', '#now', '#now2', '#wd', '#c2', '#col', '#roll', '#spin', '#life', '#fade', '#dly', '#dur', '#hit',
         '#pool', '#a', '#b', '#c', '#k', '#t', '#it', '#f', '#h', '#pt', '#fl', '#m', '#r', '#p', '#o', '#i', '#j', '#ly',
-        '#n2', '#g', '#on', '#sk', '#l', '#lid', '#at', '#af', '#lnW', '#lnA', '#lnE', '#ovH', '#ovE', '#oi', '#oh', '#oo',
+        '#n2', '#g', '#on', '#sk', '#l', '#lid', '#at', '#af', '#ovH', '#ovE', '#oi', '#oh', '#oo',
         '#demo', '#dt', '#s', '#d', '#my', '#mz', '#ny', '#nz', '#cm1', '#c3', '#c4', '#c26', '#c90', '#c10', '#c20', '#c36', '#c100', '#c115', '#c360', '#c1000',
         '#c104', '#c5', '#fm', '#sw', '#tx', '#ty', '#keep', '#fol', '#fx', '#fy', '#fz', '#ovS', '#ovI',   # F2
         '#rx', '#ry', '#rz', '#ra', '#rb', '#bx', '#by', '#bz',                                    # F2 round 1 (e/rollv)
         '#out', '#hold', '#t2')                                              # 12-22f (e/out, e/born, e/age_ai)
 # F2: the init version (2: the face-mode crescent table, the overlay fade steps, the keep / follow switches, #c104): a world
 # whose storage holds an older kit's init runs e/init again at the first call (the tables are rewritten, the objectives exist);
-# 3 (12-22f): the objectives hrFxX / hrFxZ; 4: no text any more, the warning bar an older kit left on goes (hud/warn makes it anew)
-INIT_V = 4
+# 3 (12-22f): the objectives hrFxX / hrFxZ; 4: no text any more, the warning bar an older kit left on goes (hud/warn makes it anew);
+# 5 (12-23e): her line left the subtitle (rlk:view/talk/**): its queue and the overlays' fade steps go
+INIT_V = 5
 INIT = f'execute unless data storage {STO} fx{{init:{INIT_V}b}} run function {E}init'
 NEG_LIT = re.compile(r'scoreboard players (add|remove) \S+ \S+ -')
 
@@ -2360,12 +2340,9 @@ def engine(W):
                    f'tag @s remove {TAG}_fd'])
     spin_y = ','.join(f'{k}:"0f,1f,0f"' for k in ALL_KINDS if kind_info(k)[0] in SPIN_Y)
     gl = ','.join(f'{k}:"{glyph(k)}"' for k in GLYPHS)
-    # F2 (HR-30): per overlay its glyphs from the faintest step to the full one (fx/hud/e/ov_tick picks [level - 1])
-    gs = ','.join(f'{g}:[' + ','.join(f'"{glyph(f"{g}_{k}")}"' for k in range(1, OVL_STEPS)) + f',"{glyph(g)}"]'
-                  for g in api.OVERLAYS)
     W.w('e/init', ['# Objectives, constants and tables of the kit (made by the first call; removed by fx/uninstall).',
                    f'scoreboard objectives add {OBJ} dummy', *[f'scoreboard objectives add {o} dummy' for o in OBJECTIVES],
-                   *[f'scoreboard players set {fp} {OBJ} 0' for fp in ('#n', '#na', '#ni', '#lnA', '#ovH', '#ovE', '#keep', '#fol', '#out', '#hold')],
+                   *[f'scoreboard players set {fp} {OBJ} 0' for fp in ('#n', '#na', '#ni', '#ovH', '#ovE', '#keep', '#fol', '#out', '#hold')],
                    f'execute unless score #ser {OBJ} matches 1.. run scoreboard players set #ser {OBJ} 0',
                    *[f'scoreboard players set #c{v} {OBJ} {v}' for v in (2, 5, 10, 20, 36, 100, 104, 115, 360, 1000)],
                    f'scoreboard players set #cm1 {OBJ} -1', f'scoreboard players set #c3 {OBJ} 3',
@@ -2381,9 +2358,9 @@ def engine(W):
                    f'data modify storage {STO} fx.lowf set value [I;{",".join(str(v) for v in LOWF)}]',
                    '# sin(0..90 deg) per mille (fx/e/sinf: the band clamp and its level sweep, the scarlet line clamp)',
                    f'data modify storage {STO} fx.sin set value [I;{",".join(str(v) for v in SIN)}]',
-                   '# the full-screen glyphs of fx/hud/ovl (font rlk:mboss_hr) and their fade steps (F2, HR-30)',
+                   '# the full-screen glyphs of fx/hud/ovl (font rlk:mboss_hr); what an older kit kept for a line on the subtitle goes',
                    f'data modify storage {STO} fx.gl set value {{{gl}}}',
-                   f'data modify storage {STO} fx.gs set value {{{gs}}}',
+                   f'data remove storage {STO} fx.gs', f'data remove storage {STO} fx.ln',
                    f'data modify storage {STO} fx.hud set value {{warn:0b,skip:0b}}', f'bossbar remove {WARN_BAR}',
                    f'data modify storage {STO} fx.init set value {INIT_V}b'])
     W.w('e/hgt', ['# #h = the executor\'s height over the floor in hundredths (storage fx.fl = the floor y x 100), #pt = its',
@@ -2589,7 +2566,6 @@ def engine(W):
                       f'scoreboard objectives remove {OBJ}', *[f'scoreboard objectives remove {o}' for o in OBJECTIVES],
                       f'data remove storage {STO} fx',
                       f'schedule clear {E}world', f'schedule clear {E}anim', f'schedule clear {E}stay_t',
-                      *([f'schedule clear {FN}hud/e/ln'] if api.HUD_TEXT['line'] else []),
                       f'schedule clear {FN}test/e/tick', f'schedule clear {FN}test/e/hud2', f'schedule clear {FN}test/e/hud3'])
     W.w('look', [
         '# Dress @s (an item_display the module owns) as a kit sprite: {kind, col:<RGB int>}. Full bright; the caller',
@@ -2756,231 +2732,21 @@ def sounds(W):
 
 
 # ----------------------------------------------------------------------------- HUD
-def typed(text):
-    """Raiden's typewriter steps (tools/raiden_enc/lines.py): each word grows at most two syllables at a time;
-    punctuation stays on its syllable, except the closing punctuation, which lands as the last step."""
-    PUNCT = '.,!?…'
-    body = text.rstrip(PUNCT)
-    tail = text[len(body):]
-    steps, done = [], ''
-    for word in body.split(' '):
-        sylls = []
-        for ch in word:
-            if ch in PUNCT and sylls:
-                sylls[-1] += ch
-            else:
-                sylls.append(ch)
-        for k in range(0, len(sylls), 2):
-            steps.append(done + ''.join(sylls[:k + 2]))
-        done = steps[-1] + ' '
-    if tail:
-        steps.append(text)
-    return steps
-
-
-# F2 (HR-16): the default font's advances of every character of her lines (26.3 client: Hangul syllables 8 (unifont,
-# size override left 1 right 15), the space 4, ascii.png ',' '.' '!' 2, '?' 6); a subtitle is drawn at 2x and never wraps.
-# The rest of ASCII is 6; the single Hangul letters and the CJK marks and brackets (U+3001 .. U+318F) are 9
-ADVANCE = {' ': 4, **dict.fromkeys("!',.:;i|·", 2), **dict.fromkeys('`l‘’', 3), **dict.fromkeys('"()*I[]t{}', 4),
-           **dict.fromkeys('<>fk“”', 5), **dict.fromkeys('♪♥', 6), **dict.fromkeys('@~–', 7), **dict.fromkeys('…★☆', 8), '—': 9}
-
-
-def text_width(s):
-    """the subtitle width in font px (scale 1) of s in the default font"""
-    w = 0
-    for ch in s:
-        if 0xAC00 <= ord(ch) <= 0xD7AF:
-            w += 8
-        elif ch in ADVANCE:
-            w += ADVANCE[ch]
-        elif 0x3001 <= ord(ch) <= 0x318F:
-            w += 9
-        else:
-            assert '!' <= ch <= '~', (s, ch)
-            w += 6
-    return w
-
-
-def line_pages(lid):
-    """[(page text, first tick, end tick)] of line lid: api.LINE_PAGES[lid] typed one after the other, the hold split by
-    their widths (each page's last step held >= 10 t), else the whole line"""
-    hold = api.LINE_AT[lid][2]
-    pages = api.LINE_PAGES.get(lid, (api.LINES[lid],))
-    ws = [text_width(p) for p in pages]
-    starts, acc = [], 0
-    for w in ws:
-        starts.append(round(hold * acc / sum(ws)))
-        acc += w
-    ends = starts[1:] + [hold]
-    out = list(zip(pages, starts, ends))
-    for p, a, b in out:
-        assert b - (a + LINE_GAP * (len(typed(p)) - 1)) >= 10, (lid, p, a, b)
-    return out
-
-
-def line_steps(lid):
-    """[(text, stay, fade, ttl, gap)] of api.LINES[lid]: two syllables per LINE_GAP t; the full line holds until
-    api.LINE_AT[lid][2] t after the line started (its ticks on screen), then fades over LINE_FADE t. F2 (HR-16): a line of
-    api.LINE_PAGES is typed page by page, each page replacing the last at its first tick (no gap, no fade between).
-    [] = a line without a text."""
-    if not api.LINES[lid]:
-        return []
-    hold = api.LINE_AT[lid][2]
-    out = []
-    pages = line_pages(lid)
-    for pi, (page, p0, p1) in enumerate(pages):
-        steps = typed(page)
-        for k, text in enumerate(steps):
-            last = k == len(steps) - 1
-            final = last and pi == len(pages) - 1
-            if final:
-                stay, fade, gap = hold - p0 - LINE_GAP * k, LINE_FADE, LINE_GAP
-            elif last:
-                gap = p1 - p0 - LINE_GAP * k
-                stay, fade = gap + 6, 0
-            else:
-                stay, fade, gap = LINE_GAP + 6, 0, LINE_GAP
-            assert not final or stay >= 10, (lid, stay)
-            assert text_width(text) <= api.LINE_MAX_PX, (lid, text)
-            out.append((text, stay, fade, stay + fade, gap))
-    return out
-
-
-def line_funcs(W):
-    """her typed line on the subtitle and the overlay under it (hud_funcs: only while a line of api.LINES has a text)"""
-    H = FN + 'hud/'
-    sub = '{text:"$(t)",color:"' + LINE_COL + '",font:"minecraft:default"}'
-    W.w('hud/line', [f'# {{id}}: her line api.LINES[id] (ids {min(api.LINES)}..{max(api.LINES)}) on the subtitle slot, Raiden\'s letter',
-                     f'# reveal (two syllables per {LINE_GAP} t, block.note_block.hat 0.3 each), colour {LINE_COL}, held until',
-                     '# api.LINE_AT[id][2] t after it started, then gone; a new line replaces a running one. Overlay-aware: while',
-                     '# a full-screen overlay (fx/hud/ovl) is up the line sits on the overlay glyph, re-sent every tick at full title',
-                     '# alpha with its fade-in / fade-out as opacity steps (F2, HR-30: the title and the subtitle share one alpha, so',
-                     '# a title fade would dim the line and its end drop it); when the overlay ends the line goes on a blank title.',
-                     f'# A line of api.LINE_PAGES shows as consecutive subtitles (F2, HR-16).',
-                     f'$function {H}l/$(id)'])
-    for lid in (i for i, v in api.LINES.items() if v):
-        steps = line_steps(lid)
-        q = []
-        for text, stay, fade, ttl, gap in steps:
-            assert '"' not in text and '\\' not in text, text
-            q.append(f'{{t:"{text}",s:{stay},f:{fade},n:{ttl},g:{gap}}}')
-        pg = api.LINE_PAGES.get(lid)
-        W.w(f'hud/l/{lid}', [f'# Line {lid}: 「{api.LINES[lid]}」 ({len(steps)} steps, {api.LINE_AT[lid][2]} t on screen'
-                             + (f'; {len(pg)} subtitles: ' + ' / '.join(f'「{p}」' for p in pg) if pg else '') + ').', INIT,
-                             f'data modify storage {STO} fx.ln set value {{q:[{",".join(q)}]}}',
-                             f'scoreboard players set #lnW {OBJ} 0', f'scoreboard players set #lnA {OBJ} 1',
-                             f'execute store result score #lnE {OBJ} run time query gametime',
-                             f'scoreboard players add #lnE {OBJ} {api.LINE_AT[lid][2]}',
-                             f'function {H}e/ln'])
-    W.w('hud/e/ln', ['# Internal: the running line (a 1 t chain to the line\'s end): the next step when its gap is over; when an',
-                     '# overlay ends while the line is still up, the line again on a blank title.',
-                     f'execute unless score #lnA {OBJ} matches 1 run return 0',
-                     f'execute if entity @a[tag=player,scores={{dead=1}}] run return run function {H}e/ln_stop',
-                     f'execute store result score #now2 {OBJ} run time query gametime',
-                     f'execute if score #ovE {OBJ} = #now2 {OBJ} if score #lnE {OBJ} > #now2 {OBJ} run function {H}e/ln_again',
-                     f'execute if data storage {STO} fx.ln.q[0] run scoreboard players remove #lnW {OBJ} 1',
-                     f'execute if data storage {STO} fx.ln.q[0] if score #lnW {OBJ} matches ..0 run function {H}e/ln_step',
-                     f'execute if score #lnE {OBJ} <= #now2 {OBJ} run return run function {H}e/ln_end',
-                     f'execute if score #ovE {OBJ} > #now2 {OBJ} run function {H}e/ov_tick',
-                     f'schedule function {H}e/ln 1t replace'])
-    W.w('hud/e/ln_end', ['# Internal: the line\'s time is over; an overlay still up goes back to its own title fade (F2, HR-30).',
-                         f'scoreboard players set #lnA {OBJ} 0',
-                         f'execute if score #ovE {OBJ} > #now2 {OBJ} run function {H}e/ov_hand'])
-    W.w('hud/e/ln_step', ['# Internal: show the first queued step and drop it.',
-                          f'execute store result score #lnW {OBJ} run data get storage {STO} fx.ln.q[0].g',
-                          f'data modify storage {STO} fx.ln.cur set from storage {STO} fx.ln.q[0].t',
-                          f'function {H}e/ln_show with storage {STO} fx.ln.q[0]',
-                          f'data remove storage {STO} fx.ln.q[0]'])
-    W.w('hud/e/ln_show', ['# Internal (macro: t text, s stay, f fade, n ttlT): one typing step on the subtitle line.',
-                          f'$title @a[tag=player] subtitle {sub}',
-                          'execute as @a[tag=player] at @s run playsound minecraft:block.note_block.hat voice @s ~ ~ ~ 0.3 1 0',
-                          f'execute store result score #now2 {OBJ} run time query gametime',
-                          '# under an overlay only the subtitle: e/ln re-sends the overlay title right after (e/ov_tick)',
-                          f'execute if score #ovE {OBJ} > #now2 {OBJ} run return 0',
-                          '$title @a[tag=player] times 0 $(s) $(f)',
-                          'execute as @a[tag=player] run function rlk:view/ttl_blank',
-                          '$scoreboard players set @a[tag=player] ttlT $(n)'])
-    W.w('hud/e/ov_lvl', [
-        '# Internal (F2, HR-30): #a = the overlay\'s opacity step now (1..5: 20 % .. full; fade-in by ticks since #ovS over in,',
-        '# fade-out by ticks left to #ovE over out, rounded up) and fx.ov.cs = its glyph (fx.ov.gs = the five glyphs of g).',
-        f'scoreboard players set #a {OBJ} {OVL_STEPS}',
-        f'execute if score #now2 {OBJ} < #ovI {OBJ} run function {H}e/ov_lin',
-        f'execute if score #now2 {OBJ} >= #ovH {OBJ} run function {H}e/ov_lout',
-        f'execute if score #a {OBJ} matches ..0 run scoreboard players set #a {OBJ} 1',
-        f'execute if score #a {OBJ} matches {OVL_STEPS + 1}.. run scoreboard players set #a {OBJ} {OVL_STEPS}',
-        f'scoreboard players remove #a {OBJ} 1',
-        f'execute store result storage {STO} fx.ov.k int 1 run scoreboard players get #a {OBJ}',
-        f'function {H}e/ov_pick with storage {STO} fx.ov'])
-    W.w('hud/e/ov_lin', ['# Internal: the fade-in step ceil(5 (now - #ovS + 1) / in).',
-                         f'scoreboard players operation #b {OBJ} = #now2 {OBJ}', f'scoreboard players operation #b {OBJ} -= #ovS {OBJ}',
-                         f'scoreboard players add #b {OBJ} 1', f'scoreboard players operation #b {OBJ} *= #c{OVL_STEPS} {OBJ}',
-                         f'scoreboard players operation #c {OBJ} = #ovI {OBJ}', f'scoreboard players operation #c {OBJ} -= #ovS {OBJ}',
-                         f'execute if score #c {OBJ} matches ..0 run return 0',
-                         f'scoreboard players operation #b {OBJ} += #c {OBJ}', f'scoreboard players remove #b {OBJ} 1',
-                         f'scoreboard players operation #b {OBJ} /= #c {OBJ}', f'scoreboard players operation #a {OBJ} = #b {OBJ}'])
-    W.w('hud/e/ov_lout', ['# Internal: the fade-out step ceil(5 (#ovE - now) / out).',
-                          f'scoreboard players operation #b {OBJ} = #ovE {OBJ}', f'scoreboard players operation #b {OBJ} -= #now2 {OBJ}',
-                          f'scoreboard players operation #b {OBJ} *= #c{OVL_STEPS} {OBJ}',
-                          f'scoreboard players operation #c {OBJ} = #ovE {OBJ}', f'scoreboard players operation #c {OBJ} -= #ovH {OBJ}',
-                          f'execute if score #c {OBJ} matches ..0 run return 0',
-                          f'scoreboard players operation #b {OBJ} += #c {OBJ}', f'scoreboard players remove #b {OBJ} 1',
-                          f'scoreboard players operation #b {OBJ} /= #c {OBJ}', f'scoreboard players operation #a {OBJ} = #b {OBJ}'])
-    W.w('hud/e/ov_pick', ['# Internal (macro: k the step index): fx.ov.cs = the overlay\'s glyph at that step.',
-                          f'$data modify storage {STO} fx.ov.cs set from storage {STO} fx.ov.gs[$(k)]'])
-    W.w('hud/e/ov_tick', [
-        '# Internal (F2, HR-30), every tick of a line while an overlay is up: the overlay glyph at its opacity step as the title,',
-        '# times 0 2 0 re-sent each tick, so the title alpha (and the line on it) stays full through the overlay\'s fades.',
-        f'function {H}e/ov_lvl', 'title @a[tag=player] times 0 2 0', f'function {H}e/ov_cs with storage {STO} fx.ov',
-        f'scoreboard players operation #a {OBJ} = #ovE {OBJ}', f'scoreboard players operation #a {OBJ} -= #now2 {OBJ}',
-        f'execute store result score @a[tag=player] ttlT run scoreboard players get #a {OBJ}'])
-    W.w('hud/e/ov_cs', ['# Internal (macro: cs the glyph at its step).', f'$title @a[tag=player] title {glyph_title("$(cs)")}'])
-    W.w('hud/e/ov_hand', ['# Internal: the line ended under an overlay: the overlay at its step with its remaining hold / fade-out as a',
-                          '# vanilla title fade (the line, over, fades with it).',
-                          f'function {H}e/ov_lvl',
-                          f'scoreboard players operation #a {OBJ} = #ovH {OBJ}', f'scoreboard players operation #a {OBJ} -= #now2 {OBJ}',
-                          f'execute if score #a {OBJ} matches ..-1 run scoreboard players set #a {OBJ} 0',
-                          f'scoreboard players operation #b {OBJ} = #ovE {OBJ}', f'scoreboard players operation #b {OBJ} -= #now2 {OBJ}',
-                          f'scoreboard players operation #b {OBJ} -= #a {OBJ}',
-                          f'execute store result storage {STO} fx.ov.hl int 1 run scoreboard players get #a {OBJ}',
-                          f'execute store result storage {STO} fx.ov.ol int 1 run scoreboard players get #b {OBJ}',
-                          f'scoreboard players operation #a {OBJ} += #b {OBJ}',
-                          f'execute store result score @a[tag=player] ttlT run scoreboard players get #a {OBJ}',
-                          f'function {H}e/ov_re with storage {STO} fx.ov'])
-    W.w('hud/e/ov_re', ['# Internal (macro: cs the glyph at its step, hl hold left, ol fade-out left).',
-                        '$title @a[tag=player] times 0 $(hl) $(ol)',
-                        f'$title @a[tag=player] title {glyph_title("$(cs)")}'])
-    W.w('hud/e/ln_again', ['# Internal: the overlay just ended and the line is still up: show it again on a blank title for the rest.',
-                           f'scoreboard players operation #a {OBJ} = #lnE {OBJ}', f'scoreboard players operation #a {OBJ} -= #now2 {OBJ}',
-                           f'execute store result storage {STO} fx.ln.rs int 1 run scoreboard players get #a {OBJ}',
-                           f'function {H}e/ln_again_m with storage {STO} fx.ln'])
-    W.w('hud/e/ln_again_m', ['# Internal (macro: cur the line text, rs the ticks left).',
-                             f'$title @a[tag=player] times 0 $(rs) {LINE_FADE}',
-                             '$title @a[tag=player] subtitle {text:"$(cur)",color:"' + LINE_COL + '",font:"minecraft:default"}',
-                             'execute as @a[tag=player] run function rlk:view/ttl_blank',
-                             '$scoreboard players set @a[tag=player] ttlT $(rs)'])
-    W.w('hud/e/ln_stop', ['# Internal: stop the running line and blank it.', f'data remove storage {STO} fx.ln',
-                          f'schedule clear {H}e/ln', f'execute unless score #lnA {OBJ} matches 1 run return 0',
-                          f'scoreboard players set #lnA {OBJ} 0', f'scoreboard players set #lnE {OBJ} 0',
-                          'title @a[tag=player] subtitle ""',
-                          'scoreboard players set @a[tag=player,scores={ttlT=1..}] ttlT 0'])
-
-
 def hud_funcs(W):
     H = FN + 'hud/'
     ln, wn, sk = (api.HUD_TEXT[k] for k in ('line', 'warn', 'skip'))
     if ln:
-        line_funcs(W)
+        W.w('hud/line', [f'# {{id}}: her line api.LINES[id] (ids {min(api.LINES)}..{max(api.LINES)}): the block with her name, typed (rlk:view/talk/**,',
+                         '# tools/build_dialogue.py), held api.LINE_AT[id][2] t; a new line replaces a running one. It is an action bar text:',
+                         '# an overlay (fx/hud/ovl, a title) covers it and changes nothing on it.',
+                         '$function rlk:view/talk/l/$(id)'])
     W.w('hud/ovl', [
         '# {g,in,hold,out}: a full-screen overlay glyph on the title (g = black / negative / pinkwhite / red_tint / magenta /',
         '# white; font rlk:mboss_hr, an empty unstyled root, no text shadow): fade-in in, hold, fade-out out ticks; vBig =',
-        *(['# in + hold + out rests the F5 crosshair title meanwhile. A running line keeps its text on the overlay (else the',
-           '# subtitle is blanked first), the overlay then fading by opacity steps (F2, HR-30). `negative` is an approximation',
-           '# (titles can only paint over the screen).'] if ln else
-          ['# in + hold + out rests the F5 crosshair title meanwhile; an older subtitle is blanked first. `negative` is an',
-           '# approximation (titles can only paint over the screen).']), INIT,
+        '# in + hold + out rests the F5 crosshair title meanwhile; an older subtitle is blanked first. `negative` is an',
+        '# approximation (titles can only paint over the screen).', INIT,
         f'$data modify storage {STO} fx.ov set value {{g:"$(g)"}}',
         f'$data modify storage {STO} fx.ov.ch set from storage {STO} fx.gl.$(g)',
-        *([f'$data modify storage {STO} fx.ov.gs set from storage {STO} fx.gs.$(g)'] if ln else []),
         f'$scoreboard players set #oi {OBJ} $(in)', f'$scoreboard players set #oh {OBJ} $(hold)',
         f'$scoreboard players set #oo {OBJ} $(out)',
         f'execute store result score #ovS {OBJ} run time query gametime',
@@ -2990,10 +2756,7 @@ def hud_funcs(W):
         f'scoreboard players operation #a {OBJ} = #oi {OBJ}', f'scoreboard players operation #a {OBJ} += #oh {OBJ}',
         f'scoreboard players operation #a {OBJ} += #oo {OBJ}',
         f'execute store result score @a[tag=player] vBig run scoreboard players get #a {OBJ}',
-        *([f'execute unless score #lnA {OBJ} matches 1 run title @a[tag=player] subtitle ""',
-           '# a line running: the ln chain (later this tick) sends the overlay as opacity steps at full title alpha (F2, HR-30)',
-           f'execute if score #lnA {OBJ} matches 1 run return run schedule function {H}e/ln 1t replace'] if ln else
-          ['title @a[tag=player] subtitle ""']),
+        'title @a[tag=player] subtitle ""',
         '$title @a[tag=player] times $(in) $(hold) $(out)',
         f'function {H}e/ov_t with storage {STO} fx.ov'])
     W.w('hud/e/ov_t', ['# Internal (macro: ch the glyph).', f'$title @a[tag=player] title {glyph_title("$(ch)")}'])
@@ -3007,7 +2770,7 @@ def hud_funcs(W):
     if sk:
         skip_funcs(W)
     W.w('hud/clear', ['# An overlay still up off, and with it the line, the warning and the skip prompt while they have a text (cleanup, uninstall).', INIT,
-                      *([f'function {H}e/ln_stop'] if ln else []), f'function {H}e/ov_off',
+                      *(['function rlk:view/talk/off'] if ln else []), f'function {H}e/ov_off',
                       *([f'function {H}e/warn_off'] if wn else []),
                       *([f'execute if data storage {STO} fx.hud{{skip:1b}} run function {H}e/skip_off'] if sk else [])])
 
@@ -3428,12 +3191,7 @@ def manifest():
                        for k, v in SEAT.items()},
         'sounds': {k: [list(l) for l in v] for k, v in SOUNDS.items()},
         'hud': {k: list(v) for k, v in api.KIT_HUD.items()},
-        'lines': {str(k): dict({'text': v, 'steps': len(line_steps(k)), 'on_screen': api.LINE_AT[k][2], 'colour': LINE_COL,
-                                'width': text_width(v)},
-                               **({'pages': [{'text': p, 'from': a, 'to': b, 'width': text_width(p)} for p, a, b in line_pages(k)]}
-                                  if k in api.LINE_PAGES else {}))
-                  for k, v in api.LINES.items()},
-        'line_max_px': api.LINE_MAX_PX,
+        'lines': {str(k): {'text': v, 'on_screen': api.LINE_AT[k][2]} for k, v in api.LINES.items()},
         'glyphs': {k: {'cp': f'U+{v[0]:04X}', 'px': list(v[2]), 'height': v[3], 'ascent': v[4]} for k, v in GLYPHS.items()},
         'space': f'U+{SP_NEG1:04X} (-1)',
         'warn': {'bossbar': WARN_BAR, 'text': api.WARN_TEXT, 'component': warn_component()},

@@ -1,6 +1,6 @@
 #!/bin/bash
 # rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-23> <한 줄 설명> <나올 zip> — 이전 리소스팩의 사본에 이 팩의 생성기(build_player_rig.mjs · build_scarlet_rig.mjs · build_mboss_hr_fx.py ·
-# build_player_hud.py · build_skill_fx.py)가 만드는 모델 · 텍스처 · 글꼴 · 셰이더를 덮어쓰고, pack.mcmeta 의 설명(도장)과 README.md(tools/dev/rp_README.md + 버전 기록)를 새로 써 zip 으로 묶는다. 이전 폴더는 그대로 둔다. 바뀐 파일 목록을 찍는다.
+# build_player_hud.py · build_skill_fx.py · build_dialogue.py)가 만드는 모델 · 텍스처 · 글꼴 · 셰이더를 덮어쓰고, pack.mcmeta 의 설명(도장)과 README.md(tools/dev/rp_README.md + 버전 기록)를 새로 써 zip 으로 묶는다. 이전 폴더는 그대로 둔다. 바뀐 파일 목록을 찍는다.
 set -e; [ $# = 4 ] || { sed -n 2,3p "$0"; exit 1; }
 H=$(cd "$(dirname "$0")/../.." && pwd); W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; Z=$(realpath -m "$4"); O=$(realpath "$1")
 cp -r "$O" "$W/rp"; node "$H/tools/build_player_rig.mjs" --datapack "$H" --resourcepack "$W/rp"
@@ -10,6 +10,8 @@ python3 "$H/tools/build_mboss_hr_fx.py" --datapack "$H" --resourcepack "$W/rp"
 python3 "$H/tools/build_player_hud.py" --datapack "$H" --resourcepack "$W/rp"
 # (베타 스킬 이펙트의 글꼴 rlk:skfx 와 그 그림: numpy 가 있어야 한다)
 python3 "$H/tools/build_skill_fx.py" --resourcepack "$W/rp"
+# (홍련의 대사: 글꼴 rlk:talk · rlk:talk_n, 연꽃, 글꼴의 라이선스. 셰이더는 위의 build_player_hud.py 가 쓴다)
+python3 "$H/tools/build_dialogue.py" --datapack "$H" --resourcepack "$W/rp"
 python3 - "$W/rp" "$2" "$3" "$H/tools/dev/rp_README.md" <<'PY'
 import re, sys
 rp, stamp, note, doc = sys.argv[1:]
@@ -19,4 +21,4 @@ p = rp + '/README.md'; t = open(p, encoding='utf-8').read(); m = re.search(r'^- 
 v = t[m.start():]; v = v if v.startswith(f'- {stamp} · ') else f'- {stamp} · {note}\n' + v
 open(p, 'w', encoding='utf-8').write(open(doc, encoding='utf-8').read().rstrip('\n') + '\n\n' + v)
 PY
-rm -f "$Z"; (cd "$W/rp" && zip -qr -X "$Z" pack.mcmeta README.md assets); unzip -tq "$Z"; diff -rq "$O" "$W/rp" | sed "s#$W/##; s#$O#(이전)#" || true; ls -la "$Z"
+rm -f "$Z"; (cd "$W/rp" && zip -qr -X "$Z" pack.mcmeta README.md LICENSE_talk_font.txt assets); unzip -tq "$Z"; diff -rq "$O" "$W/rp" | sed "s#$W/##; s#$O#(이전)#" || true; ls -la "$Z"

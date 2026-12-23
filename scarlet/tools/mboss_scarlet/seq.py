@@ -44,9 +44,9 @@ rlk_mb_aux.
 Round V (lane VC, tools/dev/plan/combat/v_brief.md §3 "VC"; the facts in review/v/client_facts.md and vc_progress.md):
 - the camera: empty item_displays seen from 4 blocks behind (F5), keyframes the client interpolates, every rotation on the
   360 / 256 grid, cuts between settled cameras (cam.py);
-- her lines in a locked sequence are drawn on the camera's text_display (lower third, dark backdrop; say()); the kit's
-  subtitle line only when no camera holds the player (the developer mode, a run that lost its lock); a line without a text
-  (api.LINES) draws nothing, and while no line and no prompt has one the sequences never touch the camera's texts;
+- her lines are the kit's fx/hud/line {id} (the block with her name: tools/build_dialogue.py), in a locked sequence as in the
+  fight (say()); a line without a text (api.LINES) draws nothing; the camera's own texts carry only the skip prompt, and while
+  that has no text the sequences never touch them;
 - the skip is the jump key held SKIP_HOLD ticks (seq/<name>/skipin; Shift ends a spectate inside the game and stays
   free), its prompt (api.SKIP_TEXT, none while empty) the camera's hint text; the core's own Shift input (core/skip) rests
   while #skip hr is -1;
@@ -103,8 +103,6 @@ CAM = {1: L.cam_sel(1), 2: L.cam_sel(2)}
 RIG_NOW = f'execute at @s rotated as @s rotated ~ 0 run {api.rig("follow_now")}'
 SKIP_FP, SKIP_STEP_FP, SKIP_DONE_FP, SKIP_NOW_FP = '#sq_sk', '#sq_sks', '#sq_skd', '#sq_skn'   # the skip input (skipin)
 SKIP_COLS = ('#A8A8B0', '#BEBEC5', '#D3D3D9', '#E9E9EC', '#FFFFFF')   # the prompt brightening in api.SKIP_STEPS steps
-LINE_GAP = 2                                                         # ticks per typing step (two syllables per step)
-TYPE_SND = 'execute as @a[tag=player] at @s run playsound minecraft:block.note_block.hat voice @s ~ ~ ~ 0.3 1 0'
 CX_FP = '#sq_cx'                                                     # 1: this run of a locked sequence lost its lock
 HELD_FP = '#sq_h'                                                    # 1: this run of a locked sequence has seen the player held
 GRANT_BY = 3                                                         # a run never held by this tick gives the lock up
@@ -268,50 +266,16 @@ def her_of(name):
     return at
 
 
-# ---- her lines in a locked sequence: on the camera's text (mboss_lib.cam_line): typed two syllables per LINE_GAP ticks with
-# the kit's own typing sound, held for api.LINE_AT's ticks on screen, a line of api.LINE_PAGES as consecutive pages (the hold
-# split by their lengths). The text is in the world, 0.3 b before the lens: a full-screen overlay (a title) covers it, so
-# nothing is ever typed over the black of a skip. Without a held player (the developer mode, a run that lost its lock)
-# there is no camera text: the kit's subtitle line plays instead. A line whose text is empty adds nothing to the timeline.
-LINE_OFF = L.cam_line(None) if api.CAM_TEXT else []                 # the camera's line / hint cleared: only while one can be up
-HINT_OFF = L.cam_hint(None) if api.CAM_TEXT else []
-
-
-def line_steps(lid, hold):
-    """[(dt, text | None)]: the camera-text steps of line `lid` on its own clock (None = cleared at its end)."""
-    pages = api.LINE_PAGES.get(lid) or (api.LINES[lid],)
-    assert ' '.join(pages) == api.LINES[lid] and all('"' not in p and '\\' not in p for p in pages), lid
-    total = sum(len(p) for p in pages)
-    out, t0 = [], 0
-    for i, pg in enumerate(pages):
-        t1 = hold if i == len(pages) - 1 else t0 + max(round(hold * len(pg) / total), LINE_GAP * ((len(pg) + 1) // 2) + 10)
-        idx = [k for k, ch in enumerate(pg) if ch != ' ']                # two syllables a step, spaces come along
-        cuts = [idx[k + 1] + 1 for k in range(0, len(idx), 2) if k + 1 < len(idx)]
-        if not cuts or cuts[-1] != len(pg):
-            cuts.append(len(pg))
-        for j, c in enumerate(cuts):
-            assert t0 + j * LINE_GAP < t1 - 8, (lid, pg, t0, t1)
-            out.append((t0 + j * LINE_GAP, pg[:c]))
-        t0 = t1
-    return out + [(hold, None)]
+# ---- her lines: the kit's typed line (api.LINES; the block with her name at the bottom of the picture, an action bar text: a
+# full-screen overlay, a title, covers it, so nothing is ever typed over the black of a skip). fx/hud/clear takes it off at once.
+HINT_OFF = L.cam_hint(None) if api.CAM_TEXT else []                 # the skip prompt on the camera's text cleared: only while it can be up
 
 
 def say(s, t, lid, cond=''):
-    """Line `lid` from tick t of timeline s (cond: an execute condition for both drawings)."""
-    if not api.LINES[lid]:
-        return s
-    hold = api.LINE_AT[lid][2]
-    held = f'entity @a[tag=player,tag={HOLD_TAG}]'
+    """Line `lid` from tick t of timeline s (cond: an execute condition)."""
     kit = line(lid)
-    pre = f'{cond} ' if cond else ''
     if kit:
-        s.at(t, f'execute {pre}unless {held} run {kit}')
-    for dt, text in line_steps(lid, hold):
-        comp = None if text is None else f'{{text:"{text}",color:"{api.LINE_COLOR}"}}'
-        cl = L.cam_line(comp)
-        s.at(t + dt, gate(cond, cl) if cond else cl)
-        if text is not None:
-            s.at(t + dt, f'execute {pre}if {held} {TYPE_SND[8:]}')
+        s.at(t, f'execute {cond} run {kit}' if cond else kit)
     return s
 
 
@@ -528,7 +492,7 @@ def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track
     # a cancel releases everything at once (the core cancels on a pause / reload and goes to the end state itself): the lock
     # request of this tick taken back (the framework then releases the player in this tick), the kit's line / overlay off,
     # the HUD hold ended
-    release = [x for x in (f'scoreboard players set {L.CAM_REQ[0]} {L.CAM_REQ[1]} 0', K.hud('clear'), *LINE_OFF, *HINT_OFF,
+    release = [x for x in (f'scoreboard players set {L.CAM_REQ[0]} {L.CAM_REQ[1]} 0', K.hud('clear'), *HINT_OFF,
                            HUD_FREE) if x]
     skipin = skip_files(W, name, track) if skip else []
     skip0 = [sset(SKIP_FP, 0), *([sset(SKIP_STEP_FP, -1)] if api.SKIP_TEXT else []), sset(SKIP_DONE_FP, 0), sset(SKIP_NOW_FP, 0),
@@ -1020,8 +984,8 @@ def build_intro(W):
         '# landing\'s place) and her model with her (RIG_NOW: the rig\'s own follow runs in the tick\'s stale position, so without',
         '# it she stayed on the rock until the fight began), both cameras are made anew on I18; seq/intro/skipgo then sets #sq to',
         '# 1289 and the next tick plays intro_end from its tick 0. The actor shows its tick 1290 by itself (#cavT cine follows',
-        '# #sq). Line 11 (while it has a text) is typed on the camera text, under the black until that has faded.',
-        *[c for c in (K.hud('clear'), *LINE_OFF, K.ovl('black', 0, 20, 6), stop_wind) if c], *halo(False), HUD_HOLD, KILL_PROPS,
+        '# #sq). Line 11 (while it has a text) is typed under the black until that has faded.',
+        *[c for c in (K.hud('clear'), K.ovl('black', 0, 20, 6), stop_wind) if c], *halo(False), HUD_HOLD, KILL_PROPS,
         STOP, rock_kill(), api.rig('look/props/none'),
         f'execute {floor_pt(END_F)} run {TP}', FACE_ACTOR, RIG_NOW,
         *skip_cams(tr, b18)])
@@ -1205,7 +1169,7 @@ def build_cs1(W):
         f'# moved to tick {to - 1} (the rig shows {to} at the next rig/tick: the clip keys every part there), her model put at the',
         f'# mark now (RIG_NOW), both cameras made anew on S10; seq/cs1/skipgo then sets #sq to {to - 1}. Line 15, line 16 and the',
         '# slash follow.',
-        *[c for c in (K.hud('clear'), *LINE_OFF, K.ovl('black', 0, 20, 6)) if c], HUD_HOLD, KILL_PROPS, STOP, mark, FACE_ACTOR,
+        *[c for c in (K.hud('clear'), K.ovl('black', 0, 20, 6)) if c], HUD_HOLD, KILL_PROPS, STOP, mark, FACE_ACTOR,
         RIG_NOW,
         api.rig('look/sword/sheathed'), api.rig('look/hat/worn'), api.rig('look/scabbard/hip'), api.rig('look/props/none'),
         api.rig('look/face/calm'), *seek,

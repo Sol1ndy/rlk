@@ -83,6 +83,7 @@ X0, Z0 = 884.5, 0.5
 def fresh():
     s = hrfxsim.fresh(FN)
     s.player.pos = [X0, FLOOR, Z0 + 12]
+    s.run('function rlk:view/talk/load')                    # her lines (rlk:load does it in the game)
     return s
 
 
@@ -283,8 +284,10 @@ for name in api.KIT_PRESETS:
     check((FX / f'test/{name}.mcfunction').exists(), f'names: demo test/{name}')
 for name in api.KIT_PROPS:
     check((FX / f'test/prop/{name}.mcfunction').exists(), f'names: demo test/prop/{name}')
+TALK = WT / 'data/rlk/function/view/talk'                      # her lines: tools/build_dialogue.py (tests: tools/dev/sim/sk/test_talk.py)
 for lid, text in api.LINES.items():
-    check((FX / f'hud/l/{lid}.mcfunction').exists() == bool(text), f'names: line hud/l/{lid} exists as long as it has a text')
+    check((TALK / f'l/{lid}.mcfunction').exists() == bool(text), f'names: line view/talk/l/{lid} exists as long as it has a text')
+check(not (FX / 'hud/l').exists() and not (FX / 'hud/e/ln.mcfunction').exists(), 'names: nothing of the old subtitle line is left')
 
 # ============================================================== calls (S3 + S4, S2b: the module built with the kit on)
 CALL_RE = re.compile(r'function rlk:boss/scarlet/fx/([a-z0-9_/]+)(?: (\{[^}]*\}|with storage \S+ \S+))?')
@@ -1247,8 +1250,7 @@ def killed(s_, e_):
 
 if HR_PRESETS:
     check(HR_PRESETS == list(api.KIT_PRESETS_HR), f'hr1c: the kit declares every preset of api.KIT_PRESETS_HR ({HR_PRESETS})')
-    check(api.OVERLAYS.get('web') == 0xEC18 and 'web' in G.GLYPHS and all(f'web_{k}' in G.GLYPHS for k in range(1, G.OVL_STEPS)),
-          'hr1c: the web overlay U+EC18 and its opacity steps')
+    check(api.OVERLAYS.get('web') == 0xEC18 and 'web' in G.GLYPHS, 'hr1c: the web overlay U+EC18')
     # (review H-A, HA-07: the parry cue's own 64 x 64 sprite is the one new sprite: 4 096 px)
     # round V (lane VB): + the flashes' star (sw_head); round W / 12-22f: the blade's trail painted as light (api.KIT_SPRITES_HR: 8 frames
     # in 4 colours of the sector, the sheets of the strip, the rim wall, the ribbon and the struck line, the thin tip line, the band), the
@@ -1383,7 +1385,7 @@ if HR_PRESETS:
     check(not tt, 'hr1c: ult_web draws the world only (the web overlay is the caller\'s fx/hud/ovl call)')
     s.run(f'function {G.FN}hud/ovl {{g:"web",in:2,hold:16,out:2}}', pos=(X0, FLOOR, Z0), rot=(0.0, 0.0))
     tt = [t for _g, t in s.titles if t.startswith('title {')]
-    check(tt and chr(api.OVERLAYS['web']) in tt[-1] or any(chr(api.OVERLAYS['web']) in t or any(chr(G.GLYPHS[f'web_{k}'][0]) in t for k in range(1, G.OVL_STEPS)) for t in tt),
+    check(tt and chr(api.OVERLAYS['web']) in tt[-1],
           'hr1c: fx/hud/ovl {g:"web"} shows the web overlay')
     s.tick(19)
     check(len(s.cards()) == 12, 'hr1c: ult_web: the lines stay to t')
@@ -1750,66 +1752,28 @@ s.run(f'function {NSF}snd/a1_hit', pos=(X0, FLOOR, Z0))
 check(len(s.sounds) == len(G.SOUNDS['a1_hit']), 'sounds: a recipe plays its layers')
 
 # ============================================================== hud
-SUBS = re.compile(r'text:"([^"]*)"')
-
-
-def subtitles(s):
-    return [SUBS.search(t).group(1) for _g, t in s.titles if t.startswith('subtitle {')]
-
-
-# F2 (HR-16): the subtitle is drawn at 2x and never wraps: every subtitle <= 192 font px (the Auto GUI width at 1920 x 1200);
-# a wider line is shown as api.LINE_PAGES (consecutive subtitles, the pages joined with one space = the line verbatim)
-PAGES = getattr(api, 'LINE_PAGES', {})
-ADV = {' ': 4, ',': 2, '.': 2, '!': 2, '?': 6}
-
-
-def font_px(t):
-    return sum(8 if 0xAC00 <= ord(c) <= 0xD7AF else ADV[c] for c in t)
-
-
-for lid, text in api.LINES.items():
-    check(font_px(text) <= 192 or lid in PAGES, f'hud: line {lid} ({font_px(text)} px) wider than 192 px has pages')
-for lid, pages in PAGES.items():
-    check(' '.join(pages) == api.LINES[lid] and all(font_px(p) <= 192 for p in pages), f'hud: line {lid} pages verbatim, <= 192 px')
 SAID = [i for i, v in api.LINES.items() if v]                 # the lines that have a text
+PAGES = api.LINE_PAGES
+for lid, pages in PAGES.items():
+    check(' '.join(pages) == api.LINES[lid], f'hud: line {lid} pages verbatim')
+
+
+def talk(s):
+    """(is a line up, the text of its page)"""
+    return s.sc('#tkA', 'sk') == 1, s.storage.get('rlk:talk', {}).get('l', {}).get('t')
+
+
+# her line = the block of tools/build_dialogue.py on the action bar (typing, fades and places: tools/dev/sim/sk/test_talk.py): the kit
+# only starts it and takes it off
 for lid, text in api.LINES.items():
     if not text:
         check(api.K.hud('line', id=lid) == '', f'hud: line {lid} has no text: the module sends nothing')
         continue
     s = fresh()
-    T0 = s.gt
     s.run(G.hud('line', id=lid))
-    s.tick(api.LINE_AT[lid][2] + 20)
-    subs = subtitles(s)
-    pages = PAGES.get(lid, (text,))
-    want = [x for pg in pages for x in G.typed(pg)]
-    check(subs and subs[-1] == pages[-1], f'hud: line {lid} ends with its last page ({subs[-1:]})')
-    check(subs == want, f'hud: line {lid} reveals its pages in prefixes ({len(subs)} steps, want {len(want)})')
-    check(all(font_px(x) <= 192 for x in subs), f'hud: line {lid}: every subtitle <= 192 px ({max(font_px(x) for x in subs)})')
-    check(len(subs) >= 2, f'hud: line {lid} {len(subs)} steps')
-    hats = [x for x in s.sounds if x[0] == 'minecraft:block.note_block.hat']
-    check(len(hats) == len(subs) and all(abs(x[1] - 0.3) < 1e-9 for x in hats), 'hud: one quiet hat (0.3) per step')
-    gaps = sorted({g for g, t in s.titles if t.startswith('subtitle {')})
-    firsts = {sum(len(G.typed(pg)) for pg in pages[:k]) for k in range(1, len(pages))}
-    check(all(b - a == 2 or (k + 1 in firsts and b - a >= 2) for k, (a, b) in enumerate(zip(gaps, gaps[1:]))),
-          f'hud: line {lid} steps 2 t apart (a new page at its own tick)')
-    check(gaps[-1] - T0 < api.LINE_AT[lid][2] - 9, f'hud: line {lid} its last step is up >= 10 t')
-    last_times = [t for g, t in s.titles if t.startswith('times ')][-1]
-    _z, stay, fade = (int(x) for x in last_times.split()[1:])
-    check(gaps[-1] - T0 + stay == api.LINE_AT[lid][2] and fade == G.LINE_FADE,
-          f'hud: line {lid} held {gaps[-1] - T0 + stay} t = LINE_AT ({api.LINE_AT[lid][2]})')
-    check(s.sc('#lnA', OBJ) == 0 and f'{NSF}hud/e/ln' not in s.sched, f'hud: line {lid} chain ends')
-    check(all('font:"minecraft:default"' in t and f'color:"{api.LINE_COLOR}"' in t for g, t in s.titles
-              if t.startswith('subtitle {')), 'hud: line colour #F2D0E8, font named')
-# typed(): two syllables per step (Hangul syllables; punctuation rides on its syllable)
-for text in (api.LINES[i] for i in SAID):
-    steps = G.typed(text)
-    for a, b in zip([''] + steps, steps):
-        grown = len(re.sub(r'[ .,!?…]', '', b)) - len(re.sub(r'[ .,!?…]', '', a))
-        check(1 <= grown <= 2 or (grown == 0 and b == text), f'hud: typed step {a!r} -> {b!r} grows {grown}')
-# a line during an overlay: the overlay glyph is re-sent as the title with its remaining hold; ttl_blank once it ended
+    check(talk(s) == (True, PAGES.get(lid, (text,))[0]) and not s.titles, f'hud: line {lid}: its first page is up, the kit sends no title {talk(s)} {s.titles[:2]}')
+# an overlay is a title: it covers a line and leaves it as it is
 s = fresh()
-T0 = s.gt
 s.run(G.hud('ovl', g='black', **{'in': 0, 'hold': 10, 'out': 3}))
 check(s.sc(('e', s.player.id), 'vBig') == 13, 'hud: ovl vBig = in + hold + out')
 glyph = chr(api.OVERLAYS['black'])
@@ -1817,17 +1781,9 @@ check(any(t.startswith('title {') and glyph in t for g, t in s.titles), 'hud: ov
 s.tick(2)
 if SAID:
     s.run(G.hud('line', id=SAID[-1]))
-    s.tick(1)
-    after = [(g, t) for g, t in s.titles if g >= T0 + 2]
-    check(any(t.startswith('title {') and glyph in t for g, t in after), 'hud: a line step during the overlay re-sends the glyph')
-    check(not any(t == 'title {"text":""}' for g, t in after if g < T0 + 13), 'hud: no blank title while the overlay is up')
-    s.tick(60)
-    blank = [g for g, t in s.titles if t == 'title {"text":""}']
-    check(blank and min(blank) >= T0 + 13, f'hud: ttl_blank once the overlay ended ({[b - T0 for b in blank][:3]})')
-    check(subtitles(s)[-1] == PAGES.get(SAID[-1], (api.LINES[SAID[-1]],))[-1], 'hud: the line text comes back after the overlay')
-else:
-    s.tick(30)
-    check(not subtitles(s) and any(t == 'subtitle ""' for _g, t in s.titles), 'hud: no line has a text: an overlay only blanks an older subtitle')
+    n0, was = len(s.titles), talk(s)
+    s.run(G.hud('ovl', g='white', **{'in': 0, 'hold': 4, 'out': 2}))
+    check(was[0] and talk(s) == was and not any(t.startswith('actionbar') for _g, t in s.titles[n0:]), f'hud: an overlay changes nothing on the line {was}')
 for g in api.OVERLAYS:
     s = fresh()
     s.run(G.hud('ovl', g=g, **{'in': 2, 'hold': 4, 'out': 2}))
@@ -1835,82 +1791,6 @@ for g in api.OVERLAYS:
     check(tt and chr(api.OVERLAYS[g]) in tt[-1], f'hud: ovl {g} glyph')
 
 
-# F2 (HR-30): a line is never dimmed or dropped by an overlay's fade. The vanilla client's title state (Gui: times / title /
-# subtitle / clear / reset; titleTime counts down each client tick after the tick's packets; the title and the subtitle share
-# one alpha: fade-in, stay, fade-out) replayed from the titles the kit sends, at the frames of every tick of the line.
-def client(s, t_to):
-    st = {'title': None, 'sub': None, 'tt': 0, 'fi': 10, 'stay': 70, 'fo': 20}
-    byt, out = {}, {}
-    for g, t in s.titles:
-        byt.setdefault(g, []).append(t)
-    for T in range(min(byt), t_to):
-        for t in byt.get(T, []):
-            if t.startswith('times '):
-                st['fi'], st['stay'], st['fo'] = (int(x) for x in t.split()[1:4])
-                if st['tt'] > 0:
-                    st['tt'] = st['fi'] + st['stay'] + st['fo']
-            elif t.startswith('title '):
-                st['title'], st['tt'] = t[6:], st['fi'] + st['stay'] + st['fo']
-            elif t.startswith('subtitle '):
-                st['sub'] = t[9:]
-            elif t in ('clear', 'reset'):
-                st['title'], st['sub'], st['tt'] = None, None, 0
-                if t == 'reset':
-                    st['fi'], st['stay'], st['fo'] = 10, 70, 20
-        if st['tt'] > 0:
-            st['tt'] -= 1
-            if st['tt'] <= 0:
-                st['title'], st['sub'] = None, None
-        alpha = 255
-        for part in (0.0, 0.5, 0.99):
-            if st['title'] is None or st['tt'] <= 0:
-                alpha = 0
-                continue
-            f, lv = st['tt'] - part, 255
-            if st['tt'] > st['fo'] + st['stay'] and st['fi']:
-                lv = int((st['fi'] + st['stay'] + st['fo'] - f) * 255 / st['fi'])
-            if st['tt'] <= st['fo'] and st['fo']:
-                lv = int(f * 255 / st['fo'])
-            alpha = min(alpha, max(0, min(255, lv)))
-        m = SUBS.search(st['sub']) if st['sub'] else None
-        out[T] = (alpha if alpha > 8 else 0, m.group(1) if m else None)
-    return out
-
-
-for case, calls in (('CS1 C4 black + line 15, line 16 under negative / pinkwhite / red_tint (C7-C8)',
-                     [(0, G.hud('ovl', g='black', **{'in': 0, 'hold': 10, 'out': 3})), (4, G.hud('line', id=15)),
-                      (44, G.hud('line', id=16)), (61, G.hud('ovl', g='negative', **{'in': 0, 'hold': 4, 'out': 0})),
-                      (65, G.hud('ovl', g='pinkwhite', **{'in': 0, 'hold': 4, 'out': 10})),
-                      (69, G.hud('ovl', g='red_tint', **{'in': 0, 'hold': 4, 'out': 20}))]),
-                    ('the skip\'s black + line 11', [(0, G.hud('ovl', g='black', **{'in': 0, 'hold': 20, 'out': 6})),
-                                                     (1, G.hud('line', id=11))]),
-                    ('an overlay fading in under a line', [(0, G.hud('line', id=13)),
-                                                           (6, G.hud('ovl', g='white', **{'in': 8, 'hold': 4, 'out': 8}))])):
-    calls = [(dt, ln) for dt, ln in calls if '/line {' not in ln or int(re.search(r'\{id:(\d+)\}', ln).group(1)) in SAID]
-    s = fresh()
-    T0 = s.gt
-    for dt, line in sorted(calls, key=lambda c: c[0]):
-        while s.gt < T0 + dt:
-            s.tick(1)
-        s.run(line)
-    s.tick(120)
-    cl = client(s, s.gt)
-    check(any(x for _a, x in cl.values()) == any('/line {' in ln for _dt, ln in calls), f'hud: {case}: a subtitle shows only for a line with a text')
-    for dt, line in calls:
-        m = re.search(r'\{id:(\d+)\}', line)
-        if not m:
-            continue
-        lid = int(m.group(1))
-        pages = PAGES.get(lid, (api.LINES[lid],))
-        want = [x for pg in pages for x in G.typed(pg)]
-        span = range(T0 + dt, T0 + dt + api.LINE_AT[lid][2] - 1)     # (its own fade starts in the last tick's frames)
-        dim = [(T - T0, cl[T][0]) for T in span if cl[T][0] < 255 or not cl[T][1]]
-        check(not dim, f'hud: {case}: line {lid} at full alpha, never dropped (dimmed / dropped at {dim[:6]})')
-        seen = []
-        for T in span:
-            if cl[T][1] and (not seen or seen[-1] != cl[T][1]):
-                seen.append(cl[T][1])
-        check(seen == want, f'hud: {case}: line {lid} every typing step shown ({len(seen)} of {len(want)})')
 # the warn bossbar: on, idempotent, off, on again
 if api.WARN_TEXT:
     s = fresh()
@@ -1958,18 +1838,17 @@ s.tick(3)
 s.run(G.hud('clear'))
 s.tick(20)
 check(not s.bossbars.get(G.WARN_BAR, {}).get('visible'), 'hud: clear: warn off')
-check(not [k for k in s.sched if 'hud/e' in k] and s.sc('#lnA', OBJ) == 0, 'hud: clear: the line stops')
-check(any(t == 'subtitle ""' for g, t in s.titles[-6:]) and any(t == 'clear' for g, t in s.titles[-6:]),
-      'hud: clear: the line blanked and the overlay cleared')
+check(not [k for k in s.sched if 'hud/e' in k] and not talk(s)[0], 'hud: clear: the line stops')
+check(any(t == 'clear' for g, t in s.titles[-6:]), 'hud: clear: the overlay cleared')
 if api.SKIP_TEXT:
     check(any(t == 'actionbar ""' for g, t in s.titles[-6:]), 'hud: clear: the skip prompt off')
-else:
-    check(not any(t.startswith('actionbar') for g, t in s.titles), 'hud: the prompt has no text: the action bar is never touched')
+s = fresh()
+s.run(G.hud('clear'))
+check(not any(t.startswith('actionbar') for g, t in s.titles), 'hud: clear without a line: the action bar is not touched')
 
 # ============================================================== static
 STR_OK = set(api.LINES.values()) | {'', api.SKIP_TEXT, *api.SKIP_KEY, api.WARN_HL[0], '홍련 sounds: ', '$(t)', '$(cur)',
                                     '$(ch)', '$(cs)'} | {chr(v) for v in api.OVERLAYS.values()} | {chr(api.VIG), chr(G.SP_NEG1)}
-STR_OK |= {x for pages in PAGES.values() for pg in pages for x in G.typed(pg)}
 SKIP_C = api.skip_hint_c(api.SKIP_COLOR, 'minecraft:default')      # (the hint: its children take their font from the parent component)
 STR_OK |= set(re.findall(r'text:"([^"]*)"', SKIP_C))
 for p in FX.rglob('*.mcfunction'):

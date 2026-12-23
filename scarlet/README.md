@@ -4,7 +4,7 @@
 네임스페이스는 그대로 `rlk` 다(두 팩을 한 월드에 함께 넣지 않는다). 사용자가 정한 범위는 `roguelike/tools/dev/plan/split/hr_split.md`.
 이 팩은 `roguelike/` 에 기대지 않는다(생성기 · 시험 도구 포함). `roguelike/` 는 이 팩 때문에 바뀌지 않는다.
 새 월드에 넣으면 맵(야생 골짜기 + 경기장, `field/`: `tools/dev/plan/split/map.md`)을 짓고, 흐름(`flow/`, 11절)이 스폰 공터 →
-튜토리얼 공터 Z1 ~ Z4 → 경기장 입구 → 홍련전 → 클리어로 이어 준다. 게임 안의 글자는 홍련의 대사와 사망 화면의 글뿐이다(그 밖에는 숫자와 게이지의 BU · BE · HP 만): 글을 넣는 자리는 11.4절에 모아 두었다.
+튜토리얼 공터 Z1 ~ Z4 → 경기장 입구 → 홍련전 → 클리어로 이어 준다. 게임 안의 글자는 홍련의 대사(이름표 포함)와 사망 화면의 글뿐이다(그 밖에는 숫자와 게이지의 BU · BE · HP 만): 글을 넣는 자리는 11.4절에 모아 두었다.
 플레이어의 기술(베타 스킬 네 개 · 에너지 · 넉다운)은 3.1절과 `tools/dev/plan/split/skills.md` 다.
 지금 판 · 묶기 · 새 월드에 넣는 법은 12절이다. 이 팩을 고치는 세션도 `roguelike/README.md` 0장(사용자 규칙 0-6, 시험 도구 0-8)을 따른다.
 
@@ -44,7 +44,7 @@
 | `combat/` | 평타 입력 · 선입력(`buffer`) · 4타 콤보 · 전진(`step_in`) · 판정(`hit_tick` → `strike`) · 히트스톱(`landed`) · `combat/apply`(물리만, 원소 · 레벨 보정 없음) · 데미지 숫자 | 손 |
 | `char/` | 루미네 하나(`lumine/def`: 한손검, 4타 100 · 100 · 110 · 140 % 물리) | 손 |
 | `char/motion/`, `char/cine/` | 아바타 리그(디스플레이 11개): 동작 · 층 · 궤적 · 칼 넣기 · 박자 · 사망 동작 / 컷신 배우. 설계와 값은 `tools/dev/plan/split/avatar.md` | `build_player_rig.mjs`(`build_player_runtime` · `beat` · `cine` 를 부른다) |
-| `view/` | F5 위쪽 시점 · 아바타의 이동(`move` · `lead*` · `idle`) · 조준 보정(`lock`) · 몸의 규칙 | 손 |
+| `view/` | F5 위쪽 시점 · 아바타의 이동(`move` · `lead*` · `idle`) · 조준 보정(`lock`) · 몸의 규칙 / `talk/` 홍련의 대사 표시(이름표 · 가는 줄 · 한 글자씩: 컷신에서는 화면 아래, 전투 중에는 체력바 아래) | 손 / `build_dialogue.py` |
 | `mob/` | 몹 공통층(체력 · 체력바 · 경직 · 넉백 · 방패 · 베타 스킬의 끊기와 넉다운). 커스텀 몹은 없다(8절) | 손 |
 | `field/` | 맵: 골짜기 짓기(`build/*`) · 관문 닫기 · 열기(`gate/*`) · 하늘 고리(`sky/*`) · 맵 지점(저장소 `rlk:field map`) | `build_field.py`(맵 레인) |
 | `flow/` | 게임 흐름: 접속 · 맵 짓기 대기 · 스폰 · 공터 Z0 ~ Z4 · 관문 · 경기장 입구 · 사망 · 클리어 · 시험 명령(5절 · 11절) | 손 |
@@ -148,7 +148,7 @@
 
 ## 6. 생성기와 빌드 순서
 
-데이터팩 쪽은 한 번에 돌린다: `bash tools/dev/regen_all.sh`(약 50초). 아래 1~9 를 순서대로 돌리되 느린 3(`build_field.py`)은 처음부터 옆에서 함께 돌리고, 끝에 `check_mboss_pack.py` 를 돌린다.
+데이터팩 쪽은 한 번에 돌린다: `bash tools/dev/regen_all.sh`(약 50초). 아래 1~10 을 순서대로 돌리되 느린 3(`build_field.py`)은 처음부터 옆에서 함께 돌리고, 끝에 `check_mboss_pack.py` 를 돌린다.
 
 | # | 생성기 | 데이터팩 출력 | 리소스팩(`--resourcepack <RP>`) |
 |---|---|---|---|
@@ -161,6 +161,7 @@
 | 7 | `tools/build_combat_fx.py` | `player/def/fx/g/**` | 글꼴 `rlk:cb` |
 | 8 | `tools/build_player_hud.py` | `player/hud/def` | 글꼴 `rlk:sk` · 셰이더 `core/text` · 투명한 바닐라 HUD 그림 · 관전자 메뉴(그림과 말) 지움 |
 | 9 | `tools/build_skill_fx.py` | `player/sk/fx/**` | 글꼴 `rlk:skfx` |
+| 10 | `tools/build_dialogue.py` | `view/talk/**` | 글꼴 `rlk:talk` · `rlk:talk_n`(글자 파일 `talk.ttf`), 연꽃 그림, 글꼴의 라이선스. 셰이더의 몫은 이 파일에 있고 8 이 `core/text` 에 끼워 넣는다 |
 | — | `node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>` | `boss/scarlet/rig/**` · `tools/scarlet_rig_manifest.json` | 홍련 리그 모델 · 텍스처 |
 | — | `node tools/build_player_rig.mjs --datapack . --resourcepack <RP>` | `char/motion/**` · `char/cine/**` | 아바타 · 무기 · 배우 모델 |
 | — | `build_bossbar.py --resourcepack <RP>` | `bossui/**` | 보스바 글꼴 · 텍스처 |
@@ -171,6 +172,7 @@
 - `tools/field_terrain.py` · `tools/build_field.py`: 맵(골짜기 · 공터 · 관문 · 하늘 시계 · 맵 지점), 설계는 `tools/dev/plan/split/map.md`
 - `tools/mboss_scarlet/*`: 홍련 모듈
 - `tools/player_motion/lumine/moves.mjs`(아바타의 동작 · 궤적) · `skills_cut.mjs` · `skills_kick.mjs`(베타 스킬과 넉다운의 동작) · `skills_burst.mjs`(버스트 스킬의 동작) · `beat/`(퍼펙트 패링 · 닷지) · `cine/`(컷신 배우): 아바타도 배우도 루미네 하나다. 아바타 설계는 `tools/dev/plan/split/avatar.md`
+- `tools/talk/`: 대사의 글꼴(Noto Sans KR SemiBold 에서 쓰는 글자만 남긴 `talk.ttf`, 글자의 너비 `advance.json`, 라이선스 `OFL.txt`). 만든 도구는 `make_font.py`(손으로, 글자가 모자랄 때만)
 - `tools/scarlet_clips.mjs`(홍련의 전투 동작) · `tools/scarlet_cine.mjs`(컷신 동작): 쓰는 법과 규칙, 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md`
 
 `build_bossbar.py` 는 데이터팩 `bossui/**` 도 쓰지만 리소스팩이 있어야 돌아서 `regen_all.sh` 밖이다. `bossui/` 를 손으로 고치지 말고 이것을 돌린다.
@@ -180,7 +182,7 @@
 홍련의 리그 생성기(`build_scarlet_rig.mjs`)도 `regen_all.sh` 밖이다(약 3분). `tools/scarlet_{clips,cine,pose,retarget,geometry}.mjs` 를 고쳤을 때 돌리고, 이어서 아바타 리그 생성기, 마지막에
 `regen_all.sh` 를 돌린다. 이 순서를 지킨다: 컷신의 배우는 홍련 리그가 쓰는 `tools/dev/sim/hr/cine/her_tracks.json` 을 읽고, 칼 궤적과 신호의 자리는 `tools/scarlet_blade_track.json` 에서 나온다.
 
-모델 · 텍스처가 바뀌면 리소스팩도 새 판으로 낸다. 이전 리소스팩의 사본에 아바타 리그 · 홍련 리그 · 효과 킷 · HUD · 스킬 이펙트 생성기를 돌리고, 도장과 버전 기록을 올려 zip 으로 묶고, 바뀐 파일을 찍는다(약 1분):
+모델 · 텍스처가 바뀌면 리소스팩도 새 판으로 낸다. 이전 리소스팩의 사본에 아바타 리그 · 홍련 리그 · 효과 킷 · HUD · 스킬 이펙트 · 대사 생성기를 돌리고, 도장과 버전 기록을 올려 zip 으로 묶고, 바뀐 파일을 찍는다(약 1분):
 
 ```bash
 bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-23> '<한 줄 설명>' <나올 zip>
@@ -195,7 +197,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 25줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
    - `char/cine/c/`
    - `mboss/hz/p/{c,r,b}/` · `mboss/pj/{b,h}/`
-   - `player/def/fx/g/t_` · `boss/scarlet/fx/hud/l/`(홍련의 대사)
+   - `player/def/fx/g/t_` · `view/talk/l/`(홍련의 대사)
    - `player/sk/fx/wv_`(베타 스킬의 검기)
    - `field/build/{s,fl}/`(맵 레인)
 4. grep 검사: 지운 폴더로 가는 호출이 없다. `tick` · `load` 에서 닿는 원소 · 원신의 에너지(입자) · 골드 · 경험치 · 아이템 보상 로직이 없다.
@@ -219,6 +221,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 8. 스킬 · 에너지 · 넉다운(시뮬레이터, 저마다 1 ~ 2분): `PYTHONDONTWRITEBYTECODE=1 python3 tools/dev/sim/sk/test_skill.py .`(베타) · `… test_burst.py .`(버스트) · `… test_input.py .`(입력) 가 `FAIL` 없이 끝난다. 부분의 이름을 붙이면
    그 부분만 돌아 한꺼번에 돌릴 수 있다(`skills.md` 9절).
    홍련 쪽의 반응(끊기 · 넉다운 · 게이지 · 타격의 세기)은 `tools/dev/sim/hr/tests/test_skill_target.py`(`tools/dev/sim/README.md`).
+   대사 표시는 `… tools/dev/sim/sk/test_talk.py . [<풀어 둔 리소스팩>]`(몇 초): 줄마다 무엇이 어디에 얼마나 진하게 보이는지를 틱마다 본다.
 
 ## 8. 몹
 
@@ -244,7 +247,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 - `scoreboard players add/remove` 에 음수 리터럴을 쓰지 않는다(26.3 은 그 함수 전체를 읽지 않는다).
 - 리소스 id 는 소문자 `[a-z0-9_.-/]` 만 쓴다. 글꼴 비트맵 셀은 256 × 256 px 이하. 텍스트 컴포넌트마다 `font` 를 적는다.
 - `summon` 은 execute 의 회전을 물려받지 않는다(방향은 소환 뒤 tp/facing 으로 준다).
-- 글자를 지어 넣지 않는다(12-23): 화면 · 채팅 · 세계 · 아이템에 글이 뜨지 않는다. 남는 것은 홍련의 대사(원작의 글 그대로 23줄; 사용자: 「컷신 대사가 안나옴」), 사망 화면의 제목과 버튼(사용자: 「사망 화면 글자도 살려」), 숫자(준 피해 · 받은 피해 · 몹의 체력 · 맵 짓기의 %),
+- 글자를 지어 넣지 않는다(12-23): 화면 · 채팅 · 세계 · 아이템에 글이 뜨지 않는다. 남는 것은 홍련의 대사(원작의 글 그대로 23줄; 사용자: 「컷신 대사가 안나옴」)와 그 위의 이름 「홍련」(사용자: 「홍련이 말한다는 것도 좀 써놓고」), 사망 화면의 제목과 버튼(사용자: 「사망 화면 글자도 살려」), 숫자(준 피해 · 받은 피해 · 몹의 체력 · 맵 짓기의 %),
   사용자가 달라고 한 HUD 의 이름표뿐이다. 글은 사용자가 정해 준 그대로만 11.4 의 자리에 넣는다. 손으로 치는 시험 · 도움말 · 개발자 명령의 출력은 예외다.
 - 팁 금지: 글을 넣게 되어도 홍련전 화면의 글자는 이름 · 단계 제목 · 패턴 이름 · 대사 · 숫자 · 실제 게임 문구 · 즉사기 경고 · 시스템 안내만.
 - 텔레그래프 규칙, 바닥 아래로 내려가지 않기, 블록 속 텔레포트 금지, 디스플레이 NBT 는 자세를 주는 틱에 쓰기(0-6 원문).
@@ -357,7 +360,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 | 글 | 넣는 곳 | 넣은 뒤 |
 |---|---|---|
 | 안내: 공터 · F5 · 키 설정 · 짓기 대기의 말 · 길이 열림 · 클리어(버튼은 `click_event` 를 단 채팅 줄) | `flow/text` 의 표(키마다 나오는 자리를 적어 두었다) | `/reload` |
-| 홍련의 대사(원작의 글 그대로 들어 있다. 12번만 전투 중, 나머지는 컷신) | `tools/mboss_scarlet/api.py` 의 `LINES`(번호마다 장면을 적어 두었다). 화면에 떠 있는 때와 길이는 `LINE_AT`, 192 px 을 넘으면 `LINE_PAGES` | 생성기 4 · 5 |
+| 홍련의 대사(원작의 글 그대로 들어 있다. 12번만 전투 중, 나머지는 컷신) | `tools/mboss_scarlet/api.py` 의 `LINES`(번호마다 장면을 적어 두었다). 화면에 떠 있는 때와 길이는 `LINE_AT`, 한 줄에 들어가지 않으면 `LINE_PAGES`(생성기 10 이 알려 준다). 위에 뜨는 이름은 `LINE_NAME`. 모양과 자리는 `tools/build_dialogue.py` 의 맨 위 | 생성기 4 · 5 · 10 |
 | 컷신 건너뛰기 안내 · 즉사기 경고 | 같은 파일의 `SKIP_TEXT` · `SKIP_KEY`(점프 키 앞뒤의 말) · `WARN_TEXT` · `WARN_HL`(붉게 칠할 말) | 생성기 4 · 5 |
 | 보스의 이름(체력바 위) · 처치 제목의 뒷말 | `tools/mboss_registry.json` 의 `name` · `winWord`(`sub` 는 어디에도 뜨지 않는다) | 생성기 1 · 5 |
 | 사망 공간의 버튼(「돌아가기」가 들어 있다) | `player/death/ui_draw` 의 글 표시 `rlk_dth_b2`(조준하면 판이 붉어지고 커진다: `hl_on` · `hl_off`) | `/reload` |

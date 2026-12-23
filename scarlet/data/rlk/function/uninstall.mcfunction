@@ -18,6 +18,10 @@ data remove storage rlk:hud v
 data remove storage rlk:skill b2
 data remove storage rlk:skill p
 data remove storage rlk:skill q
+# 홍련의 대사 표시(tools/build_dialogue.py)
+data remove storage rlk:talk def
+data remove storage rlk:talk d
+data remove storage rlk:talk l
 kill @e[tag=rlk_plkb]
 kill @e[tag=rlk_plkb_source]
 scoreboard objectives remove pkbT

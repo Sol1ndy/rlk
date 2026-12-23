@@ -183,7 +183,10 @@ test_arena_fl · test_kit) 돌리고 결과를 `out/<tag>_<스위트>.txt` 에 �
 - `hr/tests/lib/hrsim.py`(I1): `#rlk:dash_pass` · `#rlk:cm_pass` 를 데이터팩의 태그 파일대로 푼다(26.3 의 `#minecraft:replaceable` 포함) —
   사본 `cmsim.py` 는 공기와 빛만 통과시켜, 경기장의 마른 풀 · 진홍 뿌리 칸에서 `mv/ok` 가 막혔다(게임에서는 통과).
 
-### 3-4b. 플레이어의 베타 스킬 (`sk/`; 12-23)
+### 3-4b. 플레이어의 베타 스킬과 홍련의 대사 표시 (`sk/`; 12-23)
+
+`python3 tools/dev/sim/sk/test_talk.py . [<풀어 둔 리소스팩>]`(몇 초): 대사 23줄마다 액션바에 보낸 글을 클라이언트처럼 풀어, 틱마다 보이는 글자 · 이름 · 진하기 · 자리 · 너비를 본다. 이어지는 두 줄, 건너뛰기, 사망,
+컷신의 시작과 끝, `/reload` 도 본다. 리소스팩을 주면 글꼴과 셰이더가 생성기의 것인지도 본다.
 
 `python3 tools/dev/sim/sk/test_skill.py .`(이 꾸러미의 자리에서 바로 돌린다; 1분 남짓). 플레이어의 입력 · `player/tick` · 홍련전을 `rlk:tick` 의 순서로 한 틱에 함께 돌리는 모의기 `full.py`
 (`tick.mcfunction` 의 줄 가운데 박자 시계 ~ `player/def/box_end`, `player/tick`, `mboss/main`, `mboss/near_all`, `combat/atkblock_manage` 만; `rlk:load` · `view/tick` · `flow/tick` · `player/death/tick` 은 돌지 않으므로 그쪽은 실서버로 본다)

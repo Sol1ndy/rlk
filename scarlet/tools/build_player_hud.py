@@ -35,6 +35,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import build_dialogue as talk  # noqa: E402  (the shader parts of the spoken lines; this file owns text.vsh / text.fsh)
 TEX, SS = 4, 4                  # texels per GUI px, samples per texel (each way)
 LEFT, RIGHT = 254, 253          # the red byte of the mark
 PALETTE = {'white': 0, 'burst': 1, 'ice': 2, 'amber': 3, 'trail': 4}
@@ -464,9 +466,9 @@ def blank(w, h):
 VSH = '''#version 330
 #extension GL_ARB_separate_shader_objects : require
 
-// core/text of the client with one addition (rlk, tools/build_player_hud.py): GUI text whose colour carries the HUD's mark
-// (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle; and the
-// key numbers of the spectator's menu are not drawn.
+// core/text of the client with additions (rlk, tools/build_player_hud.py): GUI text whose colour carries the HUD's mark
+// (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle; the spoken
+// lines (red byte 252: tools/build_dialogue.py); and the key numbers of the spectator's menu are not drawn.
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 #include <minecraft:fog.glsl>
@@ -496,10 +498,12 @@ layout(location = 2) out vec4 vertexColor;
 layout(location = 3) out vec2 texCoord0;
 #ifdef IS_GUI
 layout(location = 4) out float rlkHud;
+//TALK_DECL//
 #endif
 
 void main() {
     vec3 pos = Position;
+    vec2 uv = UV0;
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
     sphericalVertexDistance = fog_spherical_distance(Position);
     cylindricalVertexDistance = fog_cylindrical_distance(Position);
@@ -509,6 +513,7 @@ void main() {
 #endif
 #ifdef IS_GUI
     rlkHud = 0.0;
+    rlkTalk = vec4(0.0);
     vec3 rlk = floor(Color.rgb * 255.0 + 0.5);
     if ((rlk.r == 254.0 || rlk.r == 253.0) && rlk.b < 16.0) {
         float w = 2.0 / abs(ProjMat[0][0]);
@@ -518,6 +523,7 @@ void main() {
         vec3 tint = vec3(1.0);
 %s        vertexColor = vec4(tint * (rlk.g / 255.0), Color.a);
     }
+//TALK_MAIN//
     // The spectator's menu (SpectatorGui.extractSlot: white text or its shadow whose line starts in the lowest 10 GUI px, over
     // the 182 px of the hot bar): off the screen. GameTime is 0 while no world is drawn: the title screen keeps its last line.
     else if (GameTime > 0.0 && (rlk == vec3(255.0) || rlk == vec3(63.0))) {
@@ -530,15 +536,16 @@ void main() {
     }
 #endif
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
-    texCoord0 = UV0;
+    texCoord0 = uv;
 }
 '''
 
 FSH = '''#version 330
 #extension GL_ARB_separate_shader_objects : require
 
-// core/text of the client with one addition (rlk, tools/build_player_hud.py): a HUD glyph (rlkHud, set by text.vsh) is
-// averaged over the screen pixel (4 x 4 taps: its picture has 4 texels per GUI px) and is never cut at alpha 0.1.
+// core/text of the client with additions (rlk, tools/build_player_hud.py): a HUD glyph (rlkHud, set by text.vsh) is
+// averaged over the screen pixel (4 x 4 taps: its picture has 4 texels per GUI px) and is never cut at alpha 0.1; and the
+// spoken lines (tools/build_dialogue.py).
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 #include <minecraft:fog.glsl>
@@ -558,6 +565,7 @@ layout(location = 2) in vec4 vertexColor;
 layout(location = 3) in vec2 texCoord0;
 #ifdef IS_GUI
 layout(location = 4) in float rlkHud;
+//TALK_DECL//
 #endif
 
 #ifndef OIT_ALPHA_ONLY
@@ -584,6 +592,7 @@ vec4 calculateFinalColor(vec4 color) {
 }
 
 void main() {
+//TALK_MAIN//
     #ifdef IS_GRAYSCALE
     vec4 texColor = texture(Sampler0, texCoord0).rrrr;
     #else
@@ -638,6 +647,14 @@ MUTE = ['spectatorMenu.' + k for k in ('close', 'next_page', 'previous_page', 'r
                                        'teleport', 'teleport.prompt')]
 
 
+def spliced(text, decl, main):
+    """the shader with the parts of the spoken lines (tools/build_dialogue.py) at their two marks"""
+    for mark_, part in (('//TALK_DECL//\n', decl), ('//TALK_MAIN//\n', main)):
+        assert text.count(mark_) == 1, mark_
+        text = text.replace(mark_, part)
+    return text
+
+
 def write(p, data):
     p.parent.mkdir(parents=True, exist_ok=True)
     data = data.encode('utf-8') if isinstance(data, str) else data
@@ -660,8 +677,8 @@ def resourcepack(rp):
             n += 1
     n += write(rp / 'assets/rlk/font/sk.json', json.dumps({'providers': providers}, ensure_ascii=True, indent=1) + '\n')
     tint = ''.join(f'        if (rlk.b == {i}.0) tint = vec3({r:.2f}, {g:.2f}, {b:.2f});\n' for i, (r, g, b) in RGB.items() if i)
-    n += write(rp / 'assets/minecraft/shaders/core/text.vsh', VSH % tint)
-    n += write(rp / 'assets/minecraft/shaders/core/text.fsh', FSH)
+    n += write(rp / 'assets/minecraft/shaders/core/text.vsh', spliced(VSH % tint, talk.VSH_DECL, talk.VSH_MAIN))
+    n += write(rp / 'assets/minecraft/shaders/core/text.fsh', spliced(FSH, talk.FSH_DECL, talk.FSH_MAIN))
     for k, (w, h) in BLANK.items():
         n += write(rp / f'assets/minecraft/textures/gui/sprites/hud/{k}.png', blank(w, h))
     for k in BLANK_SPEC:

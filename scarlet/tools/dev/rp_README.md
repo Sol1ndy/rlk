@@ -15,7 +15,7 @@
 
 | 경로 | 내용 | 만드는 것(`scarlet/tools/`) |
 |---|---|---|
-| `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 컷신 중 관전자 메뉴의 글자를 지운다 | `build_player_hud.py` |
+| `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 홍련의 대사(빨강 252)를 제자리로 옮겨 그림자 · 금빛 이름 · 가는 줄 · 어두운 바탕과 함께 그린다. 컷신 중 관전자 메뉴의 글자를 지운다 | `build_player_hud.py`(대사의 몫은 `build_dialogue.py` 안에 있다) |
 | `minecraft/textures/gui/sprites/{hud,spectator,boss_bar}/**` | 투명한 바닐라 HUD 그림(핫바 · 경험치 · 하트 · 허기 · 갑옷 · 공기 · 관전자 메뉴 · 흰 보스바) | `build_player_hud.py` · `build_bossbar.py` |
 | `minecraft/lang/{en_us,ko_kr}.json` | 비운 글: 탈것 안내, 관전자 메뉴 | `build_player_rig.mjs` · `build_player_hud.py` |
 | `minecraft/atlases/items.json` | 아이템 그림의 목록. 생성기마다 자기 항목만 뺐다 넣으므로 순서는 돌린 차례에 따라 바뀐다 | 모두 |
@@ -26,12 +26,13 @@
 
 ## 3. 글꼴 (`rlk/font/*.json`)
 
-글자는 게임의 기본 글꼴로 그린다. 아래는 그림을 글자처럼 띄우는 글꼴이고, 이 게임이 쓰는 것만 적었다.
+글자는 게임의 기본 글꼴로 그린다(홍련의 대사만 제 글꼴이 있다). 아래는 그림을 글자처럼 띄우는 글꼴이고, 이 게임이 쓰는 것만 적었다.
 
 | 글꼴 | 쓰는 곳 | 만드는 것 |
 |---|---|---|
 | `rlk:hud` | 조준점 | 없음(이전 팩에서 온다) |
 | `rlk:sk` | 왼쪽 아래의 게이지(BU · BE · HP), 오른쪽 아래의 스킬 칸 | `build_player_hud.py` |
+| `rlk:talk` · `rlk:talk_n` | 홍련의 대사 · 그 위의 이름. 글자는 `rlk/font/talk.ttf`(Noto Sans KR SemiBold 에서 쓰는 글자만; 라이선스는 팩 맨 위의 `LICENSE_talk_font.txt`: 지우지 않는다), 연꽃은 그림 | `build_dialogue.py` |
 | `rlk:skfx` | 베타 스킬 · 슈퍼아머 · 넉다운의 이펙트 | `build_skill_fx.py` |
 | `rlk:cb` | 패링 · 닷지의 이펙트 | `build_combat_fx.py` |
 | `rlk:bossbar` · `rlk:bal` | 홍련의 체력바와 궁극기 게이지 · 균형치 마름모 | `build_bossbar.py` · `build_balance.py` |

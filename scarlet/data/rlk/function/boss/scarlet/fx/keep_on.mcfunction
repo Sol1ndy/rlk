@@ -2,5 +2,5 @@
 # F2 (HR-17): the cards made from now until fx/keep_off carry rlk_hr_fx_keep and survive fx/clear (the pause /
 # death_start clears, the ager's dead / revive clear): the 5 % instant death's 홍련일섬 line, its petals and
 # bolts, CS3's kick flash. The module's cleanup and fx/uninstall still remove them.
-execute unless data storage rlk:hr fx{init:4b} run function rlk:boss/scarlet/fx/e/init
+execute unless data storage rlk:hr fx{init:5b} run function rlk:boss/scarlet/fx/e/init
 scoreboard players set #keep hrFx 1

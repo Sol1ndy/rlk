@@ -651,10 +651,10 @@ TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월'
                    80: '체력 = 다음 바닥 + 1', 99: '멈춤'}
 LOCK_IDS = tuple(i for i in sorted(TEST_IDS) if 1 <= i <= 18)
 # Her lines: the one table of what she says, word for word as in the original scenes ('' = no subtitle, no typing sound; the line keeps
-# its id and its place LINE_AT, so the scene around it does not move). A text in here is typed at that moment - in a cutscene on the
-# camera's text (seq.say), else on the subtitle (kit fx/hud/line {id}): two syllables per 2-t step with block.note_block.hat 0.3,
-# held LINE_AT's ticks, gone; a new line replaces a running one; while an overlay is up the line keeps the overlay glyph on the
-# title. The font widths of build_mboss_hr_fx.ADVANCE must know its characters; one wider than LINE_MAX_PX needs LINE_PAGES.
+# its id and its place LINE_AT, so the scene around it does not move). A text in here is typed at that moment, in a cutscene and in
+# the fight alike by fx/hud/line {id}: the block with her name, tools/build_dialogue.py (rlk:view/talk/**, an action bar text, so no
+# full-screen overlay changes it): a letter a tick with block.note_block.hat 0.3, held LINE_AT's ticks, gone; a new line replaces a
+# running one. Its font (tools/talk/) must know the characters; a line too wide for one row needs LINE_PAGES.
 LINES = {1: '꽃 속에 술 한 병 놓고,',  # CS0 the arrival: seated on the rock in the field, her profile (she has just taken the bottle)
          2: '벗 없이 혼자 술잔 드네.',  # CS0: the bottle, from behind her
          3: '잔 들어 밝은 달 맞이하니,',  # CS0: the cup raised to the moon
@@ -678,7 +678,7 @@ LINES = {1: '꽃 속에 술 한 병 놓고,',  # CS0 the arrival: seated on the 
          21: '달빛과 바람을 안주 삼아... 말일세.',  # the ending: the two under the moon (a long hold)
          22: '어디 보자, 낭자네에선 이렇게 인사한다고 들었는데...',  # the ending: she turns round for the farewell greeting (a long hold)
          23: '당신의 기억이 이어지기를.'}  # the ending: the hat tipped, the last words before the black
-LINE_COLOR = '#F2D0E8'
+LINE_NAME = '홍련'                    # who speaks: the name over every line (사용자 12-24)
 # LINE_AT[id] = (where, tick, ticks on screen): where = a clip (its played tick; the sequence / pattern playing it calls
 # the line at that tick); the clip event l<id> sits at the same tick.
 LINE_AT = {1: ('intro', 258, 54), 2: ('intro', 340, 60), 3: ('intro', 462, 60), 4: ('intro', 540, 84),
@@ -687,15 +687,13 @@ LINE_AT = {1: ('intro', 258, 54), 2: ('intro', 340, 60), 3: ('intro', 462, 60), 
            13: ('cs1', 110, 52), 14: ('cs1', 232, 40), 15: ('cs1', 578, 36), 16: ('cs1', 618, 36),
            17: ('ending', 420, 58), 18: ('ending', 486, 66), 19: ('ending', 628, 42), 20: ('ending', 716, 118),
            21: ('ending', 910, 128), 22: ('ending', 1082, 128), 23: ('ending', 1230, 88)}    # hr_design §3
-# F2 (HR-16): a line wider than LINE_MAX_PX font px (the subtitle is drawn at 2x and never wraps: 192 px fits the Auto GUI
-# width of 1920 x 1200, 384 GUI px, and every wider one) is shown as consecutive subtitles split at its natural pause, typed
-# one after the other inside its LINE_AT hold (the hold split by the pages' widths); the pages joined with one space are the
-# line verbatim (LINES stays whole). As the footage shows its long line as two subtitles (15 / 16).
-LINE_MAX_PX = 192
+# F2 (HR-16): a line too wide for one row (build_dialogue.WIDEST) is shown as consecutive pages split at its natural pause, typed one
+# after the other inside its LINE_AT hold (the hold split by the pages' widths); the pages joined with one space are the line
+# verbatim (LINES stays whole). As the footage shows its long line as two subtitles (15 / 16).
 LINE_PAGES = {5: ('그리고 이제 친구가 와 주었으니', '월하독작이 아니라, 대작이 되겠구만.'),   # {id: (page, page, ...)}
               22: ('어디 보자,', '낭자네에선 이렇게 인사한다고 들었는데...')}
-# a text of hers in the world, on the live camera (mboss_lib.cam_line / cam_hint): the sequences fill and clear it only then
-CAM_TEXT = any(LINES.values()) or bool(SKIP_TEXT)
+# a text in the world, on the live camera (mboss_lib.cam_hint: the skip prompt): the sequences fill and clear it only then
+CAM_TEXT = bool(SKIP_TEXT)
 MUSIC_AT = {1: ('intro_end', 'music'), 2: ('cs1', 'music'), 3: ('ending', 'music')}   # api.music(ph) at these events
 
 # =============================================================================================
@@ -1179,7 +1177,7 @@ KIT_SOUND_RECIPES = {
     'kcut_go': (('item.trident.riptide_3', 0.6, 1.4),),                   # kcut's dash-through 20
 }
 KIT_SOUNDS = tuple(KIT_SOUND_RECIPES)
-# fx/hud/<name>: line {id} (LINES, letter reveal, overlay-aware), ovl {g,in,hold,out} (a full-screen title glyph;
+# fx/hud/<name>: line {id} (LINES: rlk:view/talk/l/<id>, tools/build_dialogue.py), ovl {g,in,hold,out} (a full-screen title glyph;
 # vBig = in + hold + out), warn {on} (bossbar WARN_BOSSBAR: WARN_TEXT, WARN_HL), skip {s} (the intro prompt SKIP_TEXT +
 # skip_hint_c at brightness step s 0-4, hudHold 2; s 5 clears it), clear. Font FONT: glyph roots empty and unstyled,
 # every component names its font, the font ends with a minecraft:default reference. line, warn and skip are built only while

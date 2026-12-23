@@ -83,6 +83,8 @@ execute unless score #mbLive mb matches 1 if score #aggT tmp matches 0 if entity
 # 관전 해제 · 게임 모드 복구 · 아바타 자리 · 보스 쪽 시선 · 받침 다시 탑승. 잡혀 있는 동안 view/tick 은 쉰다(그 파일의 한 줄)
 execute if score #mbCam mb matches 1 as @a[tag=player,limit=1] run function rlk:mboss/cam/hold
 execute unless score #mbCam mb matches 1 as @a[tag=rlk_mb_camh] run function rlk:mboss/cam/release
+# 홍련의 대사(tools/build_dialogue.py): 떠 있는 동안만. 컷신이 이번 틱에 켜는 hudHold 와 카메라를 푸는 줄(액션바를 비움)보다 뒤에
+execute if score #tkA sk matches 1 as @a[tag=player] at @s run function rlk:view/talk/tick
 # 전투 개편 C: 퍼펙트 닷지 창 동안 보스의 위험 지대 · 투사체를 닷지를 시작한 자리에서 한 번 더 판정(mboss/near_all; 몸이 이미 빠져나간 퍼펙트 닷지)
 execute if score #dgOpen cb matches 1 if score #mbLive mb matches 1 unless score #mbPause mb matches 1 unless score #btHold cb matches 1 run function rlk:mboss/near_all
 execute if score #mbBar mb matches 1 unless score #mbLive mb matches 1 run function rlk:mboss/bars_hide
