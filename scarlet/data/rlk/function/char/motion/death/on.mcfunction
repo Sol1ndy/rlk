@@ -3,6 +3,7 @@
 # Its driver death/run is scheduled every tick: it runs at the end of the server tick, after every tick function, so a tp or a turn of the
 # avatar in this tick is followed in this tick. Ticks after this call: knees on the floor 12 (#dmKnee tmp), head dropped 22
 # (#dmHead tmp), end pose from 26 (#dmLen tmp). A second call while the pose is on only keeps the driver alive.
+# #dmLie tmp 1 (player/death/start): it was lying on the floor and stays there (frame 27) until death/kneel.
 execute if score @s dmOn matches 1 run return run function rlk:char/motion/death/keep
 # whatever the avatar does ends here: the clip, the trail, a glow (a beat may be running), a red flash
 function rlk:char/motion/release
@@ -14,11 +15,13 @@ execute if score @s pmHurtT matches 1 run function rlk:char/motion/hurt/tick
 scoreboard players set @s dmOn 1
 scoreboard players set #on dmOn 1
 scoreboard players set @s dmT -1
+execute if score #dmLie tmp matches 1 run scoreboard players set @s dmT 27
 schedule function rlk:char/motion/death/run 1t
 # no avatar (developer mode: the body is the player): nothing to pose; the driver builds the pose when an avatar appears
 execute unless entity @e[type=minecraft:mannequin,tag=rlk_av,limit=1] run return 0
 execute unless entity 524c4b50-4d52-4947-8000-000000000001 run return run function rlk:char/motion/death/build
-function rlk:char/motion/death/f_in
+execute if score @s dmT matches 27 run function rlk:char/motion/death/lie_in
+execute unless score @s dmT matches 27 run function rlk:char/motion/death/f_in
 # a sword on the back is in the hand at once
 execute unless score @s pmWAt matches 0 run data merge entity 524c4b50-4d52-4947-8000-00000000000a {interpolation_duration:0}
 scoreboard players set @s pmSheath 0

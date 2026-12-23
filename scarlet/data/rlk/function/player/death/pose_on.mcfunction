@@ -9,4 +9,6 @@
 #  - 켜져 있는 동안(dmOn 1) 리그는 아바타(rlk_av)에 타고 아바타의 방향을 본다: 아바타를 tp 하거나 돌리면 그 틱에 따라간다. 클립 · 걸음 ·
 #    박자 동작 · 닷지가 리그를 가져가지 않고, 정리(char/motion/stop · /reload · 아바타를 새로 만듦)로 리그가 없어지면 그 틱 끝에 지금
 #    프레임으로 다시 선다. 두 번 불러도 같다(둘째는 아무것도 바꾸지 않는다).
+#  - 넉다운으로 누워 있다가 쓰러지면(#dmLie tmp 1: player/death/start) 누운 채로 있다가, 검은 화면 아래에서 사망 공간으로 갈 때 끝 자세가 된다
+#    (player/death/enter 의 char/motion/death/kneel).
 function rlk:char/motion/death/on

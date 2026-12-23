@@ -529,5 +529,5 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
       `execute rotated as ${AV} run rotate ${uid('arc')} ~ 0`, `ride ${uid('arc')} mount ${AV}`].join('\n'));
     fn(`arc/${name}/step`, [gen, ...poses.slice(1).map((v, i) => `execute if score @s pmArcT matches ${i + 2} run return run ${poseLine('arc', v)}`), `function ${M}/arc/end`].join('\n'));
   }
-  return {clips: Object.keys(clips).length, warn};
+  return {clips: Object.keys(clips).length, warn, lie: hand(clips.kd_lie.frames[0].pose)};
 }

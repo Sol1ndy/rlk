@@ -26,3 +26,4 @@ execute if score @s dmT matches 23 run return run function rlk:char/motion/death
 execute if score @s dmT matches 24 run return run function rlk:char/motion/death/f/24
 execute if score @s dmT matches 25 run return run function rlk:char/motion/death/f/25
 execute if score @s dmT matches 26 run return run function rlk:char/motion/death/f/26
+execute if score @s dmT matches 27 run return run function rlk:char/motion/death/f/27

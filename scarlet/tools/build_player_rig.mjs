@@ -210,6 +210,6 @@ json(atlasPath,atlas);
 buildCine({dpRoot,rpRoot,here,transform,bodyModels});
 const beat=beatClips(here,buildPlayerSword());
 const runtime=buildRuntime({fn,dpRoot,parts,uid,poseLine,nbt,transform,handSpark,backSpark,RIDE_Y,RIDER,beat});
-const beatReport=buildBeat({fn,json,assets,dpRoot,parts,uid,poseLine,nbtFeet,transform,weaponSpan,arg,beat});
+const beatReport=buildBeat({fn,json,assets,dpRoot,parts,uid,poseLine,nbtFeet,transform,weaponSpan,arg,beat,lie:runtime.lie});
 for(const line of runtime.warn)console.log('avatar pose: '+line);
 console.log(`Built the player avatar: ${runtime.clips} clips (beat: ${beatReport.length} frames floor-checked).`);

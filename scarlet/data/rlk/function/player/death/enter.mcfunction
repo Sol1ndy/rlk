@@ -16,6 +16,8 @@ execute unless entity @e[tag=rlk_body,limit=1] run data remove storage rlk:death
 function rlk:player/death/unseat
 execute in minecraft:overworld run tp @s 120.5 196.55625 3.5 0 0
 execute if entity @e[tag=rlk_av,limit=1] run function rlk:player/death/av_place
+# 누운 채 쓰러졌으면 이 방에서는 다른 때와 같이 무릎 꿇은 자세로
+function rlk:char/motion/death/kneel
 # 조준점 표식도 함께(view/sync 와 같은 까닭): 두고 오면 죽은 자리의 청크와 함께 내려가고, 되살아난 곳이 멀면 새로 하나 더 생긴다
 execute in minecraft:overworld run tp @e[tag=rlk_aim] 120.5 196.0 7.8
 function rlk:player/death/ui_draw

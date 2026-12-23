@@ -2,5 +2,7 @@
 execute store result storage rlk:hud a.n int 1 run scoreboard players get #be sk
 function rlk:player/hud/be_set with storage rlk:hud a
 execute if score #hBe sk matches 0.. if score #be sk > #hBe sk run function rlk:player/hud/be_glow with storage rlk:hud a
+# 반짝이는 동안 썼으면 반짝임을 이 틱에 지운다(player/hud/glow_tick 이 바로 뒤에 돈다)
+execute if score #be sk < #hBe sk if score #hGl sk matches 1.. run scoreboard players set #hGl sk 1
 scoreboard players operation #hBe sk = #be sk
 scoreboard players set #hS sk 1

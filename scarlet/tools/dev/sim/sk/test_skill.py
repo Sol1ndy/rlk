@@ -135,6 +135,16 @@ ready(); hit(st=1); run(30); b, r = hit(st=1); ck('hit while lying: damage only'
 s.look = ('rlk:player/dash_go', 'rlk:combat/request', 'rlk:player/sk/begin', 'rlk:char/motion/go/guard'); ready(); hit(st=1); run(60, lambda k: dict(lc=k == 20, f=k == 25, rc=k == 30, keys='p' if k == 35 else '')); ck('lying: no attack, parry, skill or dodge', not s.log and sk('#kd') == 2, s.log)
 ready(); P('curHealth', 5); s.log.clear(); hit(st=1); ck('a strong hit that kills: no knockdown, death takes over', sk('#kd') == 0 and P('curHealth') == 0); P('curHealth', 268)
 ready(); s.look = ('rlk:player/kd/start',); s.call('rlk:player/kd/force', ctx()); ck('player/kd/force: falls without a hit', sk('#kd') == 1); s.look = ()
+def dies(lying):
+    """the health runs out: (the frame the death motion starts from, the frame in the room, knockdown state after it)"""
+    ready()
+    if lying: hit(st=1); run(30)
+    P('curHealth', 0); s.call('rlk:player/die', ctx()); r = [P('dmOn'), P('dmT'), sk('#kd')]; s.call('rlk:char/motion/death/kneel', ctx()); r.append(P('dmT'))
+    s.call('rlk:char/motion/death/off', ctx())
+    for k in ('dthP', 'dthT', 'dead', 'vBig'): P(k, 0)
+    s.setsc('#dthOn', 'tmp', 0); P('curHealth', 268); return r
+L = s.sc('#dmLen', 'tmp') or int(re.search(r'#dmLen tmp (\d+)', src('load')).group(1)); r = dies(True), dies(False)
+ck('who dies lying on the floor stays lying until the black room; standing: kneels as before', r == ([1, L + 1, 0, L], [1, -1, 0, -1]), r)
 
 s.look = ('rlk:player/def/pd', 'rlk:player/kd/start', 'rlk:player/sk/armour')
 def judged(dmg=60, st=1):          # a hit through the judge of dodge and parry
@@ -181,7 +191,27 @@ ck('the hits reach as far as their pictures, each target once', not far, far)
 def part(i, k='text'): return s.storage['rlk:hud']['v']['extra'][i][k]
 def dfn(k): return s.storage['rlk:hud']['def'][k]
 ready(be=13); tick(s); ck('the HUD line shows 13 beta squares', part(6) == dfn('be_f')[13] and part(5) == dfn('be_e')[13])
+ready(); hit(dmg=60); trail = []
+for _ in range(60): tick(s); trail.append((sk('#n'), sk('#tr'), part(9) == dfn('hp_f')[sk('#n')], part(7) == dfn('hp_e')[sk('#tr')], part(8) == (dfn('hp_f')[sk('#tr')] if sk('#tr') > sk('#n') else '')))
+ck('the lost health: red squares from the tick of the hit, held 12 ticks, then shrinking to the health', all(all(x[2:]) for x in trail) and trail[0][1] == 120 > trail[0][0] and [x[1] for x in trail[:12]].count(120) >= 11 and trail[-1][0] == trail[-1][1], trail[:3] + trail[-1:])
 tick(s, keys='p'); c1 = part(12, 'color'); tick(s); c2 = part(12, 'color'); ck('sprint key held: the burst panel; released: the beta panel', c1 != c2, (c1, c2))
+
+import random
+R = random.Random(5); ready(be=20, bu=8); bad = {}; seen = set()
+for k in range(420):          # whatever happens, every part of the line is the drawing of the state of that tick
+    if R.random() < .05: sk('#be', max(0, min(32, sk('#be') + R.choice((1, 2, 8)))))
+    if R.random() < .04: sk('#bu', max(0, min(32, sk('#bu') + R.choice((3, -12)))))
+    if R.random() < .05: hit(dmg=R.choice((20, 60, 120)), st=R.choice((0, 0, 1)))
+    if R.random() < .02: P('curHealth', 268)
+    if P('curHealth') < 1: P('curHealth', 30)
+    tick(s, **({'slot': R.randrange(4), 'rc': True} if R.random() < .1 else {}), keys=R.choice(('', '', '', 'p', 'j')))
+    n, t, be, bu = -(-P('curHealth') * 120 // P('maxHealth')), sk('#tr'), sk('#be'), sk('#bu')
+    for name, ok in (('hp', part(9) == dfn('hp_f')[n] and part(9, 'color') == ('#FEFF00' if n > 30 else '#FEFF01')), ('lost', part(7) == dfn('hp_e')[t] and part(8) == (dfn('hp_f')[t] if t > n else '')),
+                     ('be', part(5) == dfn('be_e')[be] and part(6) == dfn('be_f')[be]), ('bu', part(3) == dfn('bu_e')[bu] and part(4) == dfn('bu_f')[bu]),
+                     ('glow', part(10) in ('', dfn('glow_be')[be], dfn('glow_bu')[bu])), ('slot', part(18) == dfn('sel')[sk('#slot')])):
+        seen.add((name, part({'hp': 9, 'lost': 8, 'be': 6, 'bu': 4, 'glow': 10, 'slot': 18}[name])))
+        if not ok: bad.setdefault(name, (k, n, t, be, bu))
+ck('the HUD line is the drawing of the state on every tick of a random run', not bad and len(seen) > 60, (bad, len(seen)))
 
 ck('no swallowed command error', not s.errors, list(s.errors.items())[:6]); print('missing', {k: v for k, v in s.missing.items() if k != 'rlk:player/elem_tick'})
 print(f'{sum(OK)}/{len(OK)} {time.process_time() - T0:.1f}s'); sys.exit(0 if all(OK) else 1)
