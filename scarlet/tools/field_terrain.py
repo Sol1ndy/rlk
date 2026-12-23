@@ -809,7 +809,7 @@ def features_near(x0, z0, x1, z1):
 # gates: one across the passage past each fight clearing (n 1..4); the base map is the OPEN state (no block in the box)
 
 GATE_STYLE = {1: 'oak', 2: 'rocks', 3: 'spruce', 4: 'bamboo'}
-GATE_Y = (STAND, STAND + 3)      # y 201..204: a 2-b pile + barrier over it (nobody stands on the pile)
+GATE_Y = (STAND, STAND + 6)      # y 201..207: a 2-b pile + barrier over it, as high as the band (BAND_Y): the leap of 라이징 브레이크 lifts her 5 b
 _GATES = {}
 
 
@@ -839,7 +839,7 @@ def gate_columns():
 
 
 def gate_blocks(n):
-    """{(x, y, z): block} of the closed gate n (every cell of its box y 201..204 gets something solid)"""
+    """{(x, y, z): block} of the closed gate n (every cell of its box, GATE_Y, gets something solid)"""
     cells = gate_cells(n)
     px, pz, w, (dx, dz) = path_at(gate_s(n))
     style = GATE_STYLE[n]
@@ -866,7 +866,8 @@ def gate_blocks(n):
             out[(x, 201, z)] = _p('bamboo_block[axis=y]') if a >= 0 else _p('bamboo[age=1,leaves=none,stage=1]')
             out[(x, 202, z)] = _p('bamboo_block[axis=y]') if a >= 0 else _p('bamboo[age=1,leaves=small,stage=1]')
             out[(x, 203, z)] = BARRIER if a >= 0 else _p('bamboo[age=1,leaves=large,stage=1]')
-        out[(x, 204, z)] = BARRIER
+        for y in range(204, GATE_Y[1] + 1):
+            out[(x, y, z)] = BARRIER
     return out
 
 
@@ -1127,6 +1128,17 @@ def blocks_in(x0, z0, x1, z1, skip=None):
                 continue
             g[(x, y, z)] = (BARRIER, 4)
             y += 1
+    # a rock's or a tree's overhang over the path that the leap of 라이징 브레이크 (5 b, player/sk/b2) reaches (a stand of y 203..207): barrier on
+    # it up to BAND_Y. A second leap from there would pass the band
+    solid = lambda c: c in g and (g[c][1] >= 2 or '_leaves' in g[c][0])      # (a hanging leaf has the weight of a plant, but it carries her)
+    for x, z in cols:
+        if not walkable(x, z):
+            continue
+        for y in range(STAND + 2, BAND_Y + 1):
+            if solid((x, y - 1, z)) and not solid((x, y, z)) and not solid((x, y + 1, z)):
+                for yy in range(y, BAND_Y + 1):
+                    if not solid((x, yy, z)):
+                        g[(x, yy, z)] = (BARRIER, 4)
     return {c: v[0] for c, v in g.items()}
 
 

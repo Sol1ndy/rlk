@@ -45,9 +45,9 @@
 | 글꼴 | 쓰는 곳 | 만드는 것 |
 |---|---|---|
 | `rlk:hud` | 조준점 | 없음(이전 팩에서 온다) |
-| `rlk:sk` | 왼쪽 아래의 게이지(BU · BE · HP), 오른쪽 아래의 스킬 칸 | `build_player_hud.py` |
+| `rlk:sk` | 왼쪽 아래의 게이지(BU · BE · HP, 오버 드라이브의 남은 시간), 오른쪽 아래의 스킬 칸(베타 · 버스트) | `build_player_hud.py` |
 | `rlk:talk` · `rlk:talk_n` | 홍련의 대사 · 그 위의 이름. 글자는 `rlk/font/talk.ttf`(Noto Sans KR SemiBold 에서 쓰는 글자만; 라이선스는 팩 맨 위의 `LICENSE_talk_font.txt`: 지우지 않는다), 연꽃은 그림 | `build_dialogue.py` |
-| `rlk:skfx` | 베타 스킬 · 슈퍼아머 · 넉다운의 이펙트 | `build_skill_fx.py` |
+| `rlk:skfx` | 베타 · 버스트 스킬 · 슈퍼아머 · 넉다운의 이펙트 | `build_skill_fx.py` |
 | `rlk:cb` | 패링 · 닷지의 이펙트 | `build_combat_fx.py` |
 | `rlk:bossbar` · `rlk:bal` | 홍련의 체력바와 궁극기 게이지 · 균형치 마름모 | `build_bossbar.py` · `build_balance.py` |
 | `rlk:mboss_hr` | 홍련의 화면 덮개(검정 · 흰빛 · 금빛 · 깨진 유리 …) | `build_mboss_hr_fx.py` |

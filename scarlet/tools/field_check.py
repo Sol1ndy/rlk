@@ -296,6 +296,34 @@ def check_guards():
     check('c every close function fails first while a creature touches its cells (gates 1-4, the arena gap)', not probs, probs)
 
 
+def check_leap(g, coll):
+    """라이징 브레이크 lifts the player LEAP blocks (player/sk/b2/air). A closed gate is higher than a leap from every place to stand on beside it, and
+    nothing on the path lets a second leap pass the barrier band (top BAND_Y + 1): no rock, trunk or leaves to stand on at y 203 or above"""
+    LEAP = 5.0
+    C = coll[g.a]
+    B = np.array(['barrier' in nm for nm in g.names])[g.a]
+    gates = {n: T.gate_cells(n) for n in T.GATE_STYLE}
+    high, low, columns = [], [], 0
+    nx, _ny, nz = g.a.shape
+    for i in range(nx):
+        for k in range(nz):
+            x, z = i + g.x0, k + g.z0
+            if not T.walkable(x, z):
+                continue
+            columns += 1
+            for y in range(T.STAND, T.BAND_Y + 1):
+                j = y - P.Y0
+                if not C[i, j - 1, k] or C[i, j, k] or C[i, j + 1, k] or B[i, j - 1, k]:
+                    continue
+                if y >= T.STAND + 2:
+                    high.append((x, y, z))
+                for n, cells in gates.items():
+                    if T.GATE_Y[1] + 1 - y <= LEAP and any(abs(x - gx) <= 3 and abs(z - gz) <= 3 for gx, gz in cells):
+                        low.append((n, x, y, z))
+    check(f'e no place to stand on at y {T.STAND + 2}..{T.BAND_Y} over the path ({columns} columns)', not high, high[:6])
+    check(f'e the closed gates (top y {T.GATE_Y[1] + 1}) hold a leap of {LEAP:g} b from every place beside them', not low, low[:6])
+
+
 def main():
     if '--sky' in sys.argv:
         check_sky()
@@ -323,6 +351,7 @@ def main():
     nwalk = BF.floor_bounds()[4]
     check(f'a the player stays on the floor / the gap / the walk disc ({len(seen)} feet cells, {len(floor)} of {nwalk} floor '
           f'columns at y 201, {len(out)} steps out of the grid)', not bad and not out, (sorted(bad)[:6], out[:3]))
+    check_leap(g, coll)
     lv = flood_light(g, opq, damp, emit)
     dark = sorted((c[0] + g.x0, c[1] + P.Y0, c[2] + g.z0, int(lv[c])) for c in seen
                   if c[1] + P.Y0 == 201 and T.walkable(c[0] + g.x0, c[2] + g.z0) and lv[c] < 6)

@@ -1,5 +1,5 @@
 """get.py <version> [resource pack zip]: 공식 클라이언트(리눅스용 라이브러리 · 소리를 뺀 에셋)를 $RLK_CLIENT/mc 에 받고 sha1 을 확인한 뒤,
-$RLK_CLIENT/game 에 이 팩의 키 설정(달리기 = 왼쪽 Shift, 양손 바꾸기 = E)과 리소스팩을 넣은 옵션 파일을 만든다. 받은 파일은 저장소에 넣지 말 것."""
+$RLK_CLIENT/game 에 이 팩의 키 설정(달리기 = 왼쪽 Shift, 양손 바꾸기 = E, 단축 바 슬롯 1 · 2 · 8 · 9 = 우클릭 · 왼쪽 Shift · 2 · 1)과 리소스팩을 넣은 옵션 파일을 만든다. 받은 파일은 저장소에 넣지 말 것."""
 import concurrent.futures as cf, hashlib, json, os, shutil, sys, urllib.request, zipfile
 C = os.environ.get('RLK_CLIENT') or os.path.expanduser('~/dev_client'); R = C + '/mc'; V = sys.argv[1]
 
@@ -41,5 +41,6 @@ if not os.path.exists(G + '/options.txt') or len(sys.argv) > 2:
     dv = json.loads(zipfile.ZipFile(R + '/client.jar').read('version.json'))['world_version']  # 없으면 옛 형식으로 읽혀 설정이 버려진다
     open(G + '/options.txt', 'w').write('\n'.join([f'version:{dv}', 'lang:ko_kr', 'guiScale:2', 'renderDistance:12', 'maxFps:120', 'enableVsync:false', 'pauseOnLostFocus:false', 'tutorialStep:none',
         'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'onboardAccessibility:false', 'soundCategory_master:0.0', 'narrator:0', 'resourcePacks:' + json.dumps(packs),
-        'key_key.sprint:key.keyboard.left.shift', 'key_key.swapOffhand:key.keyboard.e', 'key_key.sneak:key.keyboard.left.control', 'key_key.inventory:key.keyboard.unknown']) + '\n')
+        'key_key.sprint:key.keyboard.left.shift', 'key_key.swapOffhand:key.keyboard.e', 'key_key.sneak:key.keyboard.left.control', 'key_key.inventory:key.keyboard.unknown',
+        'key_key.hotbar.1:key.mouse.right', 'key_key.hotbar.2:key.keyboard.left.shift', 'key_key.hotbar.8:key.keyboard.2', 'key_key.hotbar.9:key.keyboard.1']) + '\n')
 print(V, 'libraries', len(libs), 'assets', len(obs), 'packs', packs)

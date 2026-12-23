@@ -1132,7 +1132,7 @@ def design(G):
 
     # the cut that comes down: from behind on her right over her head to her hands in front. An upright disc that is turned so that a camera behind
     # her sees its face; its front end lies where the tip of the sword really is. Angles in it: 0 = ahead, 90 = above, 180 = behind
-    side, cut = G.az(32), (-1.05, 1.35, 0.40)
+    side = G.az(32)
     down = G.mul(G.rot(UP, 32 + 90), FWD)               # the axis of the turn: the cut runs over from behind to the front
 
     def run(deg):
@@ -1140,7 +1140,8 @@ def design(G):
         c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
         return tuple(side[i] * c + UP[i] * s for i in range(3))
     # (age, where the tip of the sword is at the end of that tick, how far the crescent has grown, its middle)
-    way = [(3, 140, 0.42, (-0.50, 2.05, -0.45)), (4, 124, 0.66, (-0.62, 1.95, -0.25)), (5, 94, 0.88, (-0.85, 1.60, 0.10)), (6, 43, 1.0, cut), (7, -8, 1.0, cut)]
+    way = [(3, 140, 0.42, (0.26, 2.20, -0.89)), (4, 124, 0.66, (0.29, 1.93, -0.34)), (5, 94, 0.88, (-0.07, 1.44, 0.10)), (6, 43, 1.0, (-0.87, 1.29, 0.27)),
+           (7, -8, 1.0, (-1.05, 1.37, 0.56))]
 
     def crescent(tl, size, far, **kw):
         """the crescent on that way; far = its face looks to her right and ahead, for a camera on that side (its picture runs the other way round)"""

@@ -86,10 +86,12 @@
   `test_actor.py`(컷신 배우) · `test_cam.py` · `test_seq.py`(카메라 잠금과 시퀀스) · `test_flow.py`(처음부터 끝까지) · `test_body.py`(서로 겹치지 않는 몸) · `test_bal_hr.py`(균형 어댑터) ·
   `test_input_hr.py` · `test_metro.py`(패링 입력) · `test_vi.py` · `test_wi.py`(합친 뒤의 검사) · `pat_p2.py`(2페이즈의 세 패턴). 무엇을 보는지는 파일 맨 위에 적혀 있다.
 
-### 3-3. 플레이어의 베타 스킬과 홍련의 대사 표시 (`sk/`; 12-23)
+### 3-3. 플레이어의 베타 · 버스트 스킬과 홍련의 대사 표시 (`sk/`; 12-23)
 
 `python3 tools/dev/sim/sk/test_talk.py . [<풀어 둔 리소스팩>]`(몇 초): 대사 23줄마다 액션바에 보낸 글을 클라이언트처럼 풀어, 틱마다 보이는 글자 · 이름 · 진하기 · 자리 · 너비를 본다. 이어지는 두 줄, 건너뛰기, 사망,
 컷신의 시작과 끝, `/reload` 도 본다. 리소스팩을 주면 글꼴과 셰이더가 생성기의 것인지도 본다.
+
+버스트 스킬은 `test_burst.py`, 입력은 `test_input.py`, 게이지와 스킬 안내는 `test_hud.py`(무엇을 보는지: `skills.md` 9절 · README 7절 8).
 
 `python3 tools/dev/sim/sk/test_skill.py .`(이 꾸러미의 자리에서 바로 돌린다; 1분 남짓). 플레이어의 입력 · `player/tick` · 홍련전을 `rlk:tick` 의 순서로 한 틱에 함께 돌리는 모의기 `full.py`
 (`tick.mcfunction` 의 줄 가운데 박자 시계 ~ `player/def/box_end`, `player/tick`, `mboss/main`, `mboss/near_all`, `combat/atkblock_manage` 만; `rlk:load` · `view/tick` · `flow/tick` · `player/death/tick` 은 돌지 않으므로 그쪽은 실서버로 본다)

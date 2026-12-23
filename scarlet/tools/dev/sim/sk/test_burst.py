@@ -103,6 +103,7 @@ if 'hurt' in PARTS:
     ready(); s.call('rlk:player/kd/force', ctx()); ck('without it player/kd/force still knocks her down', sk('#kd') == 1); s.call('rlk:player/sk/cut', ctx())
 
 # ---------------------------------------------------------------- 오버 드라이브
+POSES = {'rlk:char/motion/' + x for x in ('spawn', 'clip/whole', 'clip/upper', 'clip/steps', 'loco/tick', 'loco/enter', 'yaw', 'cleanup')} | {'rlk:view/face_aim'}
 if 'drive' in PARTS:
     def combo(T):          # the left button all the time: (ticks of the hits, their damage)
         P('comboStep', 0); P('atkCD', 0); HITS.clear(); t0 = s.t; H.place_player(s, 880.5, 10.3); run(T, lambda k: dict(lc=True)); return [x['t'] - t0 for x in HITS], [x['dmg'] for x in HITS]
@@ -110,6 +111,21 @@ if 'drive' in PARTS:
     g = lambda h: [b - a for a, b in zip(h, h[1:])]; ck('basic attacks: 35 % faster', 1.31 < len(h1) / len(h0) < 1.39, (len(h0), len(h1), len(h1) / len(h0)))
     ck('basic attacks: 35 % stronger', d1[:4] == [ATK * (c * 135 // 100) // 100 for c in (100, 100, 110, 140)] and d0[:4] == [ATK * c // 100 for c in (100, 100, 110, 140)], (d0[:4], d1[:4]))
     ck('basic attacks: still four cuts in their order, an even beat', [d1[k % 4] for k in range(len(d1))] == d1 and all(b in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12) for b in g(h1)) and all(max(g(h1)[k::4]) - min(g(h1)[k::4]) <= 1 for k in range(4)), (g(h0)[:8], g(h1)[:16]))
+    # the same with an avatar: its clips have hit stop, and the held ticks count for the speed too (only the pose functions are left out)
+    avd = Ent('mannequin', (880.5, 201.0, 10.3), (180.0, 0.0), ['rlk_av', 'rlk_body']); avd.data['ground'] = True; s.ents.append(avd); pl.tags.discard('rlk_body'); real = s.call; at = []
+    def posed(fid, c, macro=None):
+        if fid == 'rlk:combat/apply': at.append((s.t, P('atkStep'), P('pmClip'), P('pmTick')))
+        if fid.startswith(('rlk:char/motion/c/', 'rlk:char/motion/l/')) or fid in POSES or fid.startswith('rlk:char/motion/arc/') and fid.endswith(('/new', '/step')): return 1
+        return real(fid, c, macro)
+    s.call = posed; ready(1.8)
+    def beat(T, od):
+        sk('#od', od); sk('#odA', 0); at.clear()
+        for o in ('comboStep', 'atkCD', 'atkHit', 'pmHs', 'pmClip', 'pmTick'): P(o, 0)
+        for k in range(T):
+            H.place_player(s, 880.5, 10.3); H.place_body(s, 880.5, 8.5); avd.pos = [880.5, 201.0, 10.3]; avd.rot = [180.0, 0.0]; s.setsc(('e', H.body_of(s).id), 'mhpC', 8000); tick(s, lc=True)
+        t = [x[0] for x in at]; n = (len(t) - 1) // 4; return (t[4 * n] - t[0]) / n, sorted({x[1:] for x in at})
+    p0, k0 = beat(330, 0); p1, k1 = beat(330, 10000); sk('#od', 0); s.call = real; gone(avd); pl.tags.add('rlk_body'); [e.tags.discard('rlk_lock') for e in s.ents]
+    ck('basic attacks with hit stop: 35 % faster too, every cut on the same tick of its clip', abs(p0 / p1 - 1.35) < .03 and k0 == k1 and len(k1) == 4, (p0, p1, k0, k1))
     ready(); fire(3); on = sk('#od'); run(60); n = 0; a = sk('#od'); run(100); b = sk('#od'); pl.tags.add('rlk_mb_camh'); run(50); c = sk('#od'); pl.tags.discard('rlk_mb_camh')
     while sk('#od') and n < 500: tick(s); n += 1
     ck('it lasts 20 seconds from the press, and stands still in a cutscene', on in (399, 400) and a - b == 100 and c == b and b - n == 0, (on, a, b, c, n))
@@ -150,6 +166,13 @@ if 'leap' in PARTS:
     o = leap(); top = max(y for _, _, y, _ in o); up = [c for c, _, y, _ in o if y > 201.0]; ck('on flat ground: five blocks up, in the air from tick 4, the impact at tick 34', abs(top - 206.0) < .02 and up[0] == 4 and [c for c, *_ in o] == list(range(1, 35)) and o[-1][2] == 201.0 and o[-2][2] > 201.0, (top, up[0], o[-3:]))
     ck('no target: 2.5 blocks ahead', abs((60.5 - o[-1][3]) - (.4 * 2.6 + 1.6)) < .1 and abs(o[-1][1] - 880.5) < .01, 60.5 - o[-1][3]); hang = [z for c, _, y, z in o if 13 <= c <= 26]; ck('she hangs still between the two', max(hang) - min(hang) < .01, (min(hang), max(hang)))
     step = [abs(b[2] - a[2]) for a, b in zip(o, o[1:])]; ck('no step of more than a block in a tick', max(step) <= 1.01, max(step))
+    # broken off (a strong blow, a forced knockdown, death, a scene): she stops rising and falls; in the fall she keeps her speed
+    r = {}
+    for k in (3, 5, 8, 11, 15, 26, 30):
+        av.pos = [880.5, 201.0, 60.5]; s.motion[av.id] = [0.0, 0.0, 0.0]
+        for a, v in (('#id', 6), ('#t', k - 1), ('#clip', 28), ('#fall', 0)): sk(a, v)
+        P('pmClip', 28); P('pmTick', k - 1); P('pmHs', 0); s.call('rlk:player/sk/b2/air', ctx()); up = s.motion[av.id][1]; s.call('rlk:player/sk/stop', ctx()); r[k] = (round(up, 2), round(s.motion[av.id][1], 2), sk('#id'))
+    ck('broken off while she rises: the body does not fly on; in the air and in the fall nothing changes', all(u > 0 and v == 0 for u, v, i in (r[3], r[5], r[8], r[11])) and all(u == v and u <= 0 for u, v, i in (r[15], r[26], r[30])) and all(i == 0 for *_, i in r.values()), r)
     e = zombie(); r = {}
     for d in (1.0, 2.0, 4.0, 7.0, 10.0): e.pos = [880.5, 201.0, 60.5 - d]; o = leap(target=e); r[d] = round(abs(o[-1][3] - e.pos[2]), 2)
     ck('she comes down 1.8 blocks in front of the target, near or far', all(abs(v - 1.8) < .05 for v in r.values()), r)
