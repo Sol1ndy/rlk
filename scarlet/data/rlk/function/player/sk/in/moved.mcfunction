@@ -13,8 +13,8 @@ execute if score #ix sk matches 1 if score #sig sk matches 0 if score #lay sk ma
 # 우클릭을 새로 누른 틱에 1번 칸이었고(#c1 1; player/sk/input) 다시 누르지 않은 채 곧 9 · 8번 칸으로: 모르던 것이면 (나)의 우클릭 → 숫자다(누르고 있는 우클릭의 신호가 그 틱에 겹쳐도)
 execute if score #c1 sk matches 1 if score #ix sk matches 8..9 if score #prs sk matches 0 if score #lcN sk matches 0 if score #shT sk matches 0 if score #pT sk <= #inAf sk if score #lay sk matches -1..1 run scoreboard players set #lay sk 2
 scoreboard players set #c1 sk 0
-# 9번 칸으로: 좌클릭이면 왼쪽 버튼에 지정한 것(둘 다 아니다), 우클릭을 누르고 있고 신호가 없는 틱이면 (나)의 숫자 1
-execute if score #ix sk matches 9 if score #lcN sk matches 1 if score #lay sk matches ..1 run scoreboard players set #lay sk 0
+# 9번 칸으로: 아직 모르는데 좌클릭과 함께면 왼쪽 버튼에 지정한 것(둘 다 아니다; 아는 것은 지우지 않는다: 베면서 누른 우클릭 · 숫자 1 이 그 틱에 겹친다), 우클릭을 누르고 있고 신호가 없는 틱이면 (나)의 숫자 1
+execute if score #ix sk matches 9 if score #lcN sk matches 1 if score #lay sk matches -1..1 run scoreboard players set #lay sk 0
 execute if score #ix sk matches 9 if score #sig sk matches 0 if score #rcG sk matches 2.. if score #lcN sk matches 0 run scoreboard players add #lay sk 2
 # 우클릭을 새로 누르며 9번 칸으로 온 것(#c9 1)만으로는 모른다: (가)의 우클릭이거나, (나)에서 우클릭과 숫자 1 을 같은 순간에 누른 것이다. 우클릭을 다시 누르지 않고 곧
 # 1 ~ 4번 칸으로 옮겨 가면 (가)의 우클릭 → 숫자다: 모르던 것이면 바로 (가)로, (나)로 알던 것이면 모름으로

@@ -74,8 +74,8 @@ scoreboard players set #tmB sk -1000000
 scoreboard players set #c9 sk 0
 scoreboard players set #c1 sk 0
 scoreboard players set #d1 sk 0
-# 키 설정에서 알아낸 것(player/sk/in/moved)은 /reload 에도 남는다
-execute unless score #lay sk matches -3..5 run scoreboard players set #lay sk 0
+# 키 설정에서 알아낸 것(player/sk/in/moved)은 /reload 에도 남는다. 새 월드에서는 권하는 설정 (나)(README 11.8)로 보고 시작한다: 첫 우클릭부터 맞는다. (가)면 첫 명령에서 알아낸다
+execute unless score #lay sk matches -3..5 run scoreboard players set #lay sk 2
 execute unless score #layS sk matches -3..3 run scoreboard players set #layS sk 0
 scoreboard players set #md sk 1
 scoreboard players set #sT sk 99

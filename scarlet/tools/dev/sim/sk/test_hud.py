@@ -172,7 +172,7 @@ s.call = watched; H.hold(s, True)
 def full(n, f=lambda k: {}): LOG.clear(); [tick(s, **f(k)) for k in range(n)]; return list(LOG)
 def ready(be=20, bu=32):
     s.call('rlk:player/sk/cut', Ctx(pl, tuple(pl.pos), tuple(pl.rot))); H.place_player(s, 880.5, 11.1); H.place_body(s, 880.5, 8.5); pl.rot = [180.0, 0.0]; P('curHealth', 268); P('dashInvT', 0); full(30, lambda k: dict(slot=5) if k == 0 else {})
-    sk('#be', be); sk('#bu', bu); full(1)
+    sk('#be', be); sk('#bu', bu); sk('#lay', -3); sk('#layS', -3); full(1)          # the numbers are the slots 1 ~ 4 here, the Shift has no slot
 r = []
 for n in (1, 2, 3, 4):
     ready(); sk('#odL', 60); o = full(100, lambda k: {**(dict(slot=n - 1) if k == 6 else {}), 'keys': 'p' if 2 <= k < 8 else ''}); at = next((k for k, x in enumerate(o) if x['id']), None)
