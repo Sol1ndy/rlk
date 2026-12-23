@@ -5,3 +5,5 @@ execute if entity @s[tag=rlk_skk98] run return run function rlk:player/sk/fx/t/k
 execute if entity @s[tag=rlk_skk99] run return run function rlk:player/sk/fx/t/k99
 execute if entity @s[tag=rlk_skk100] run return run function rlk:player/sk/fx/t/k100
 execute if entity @s[tag=rlk_skk101] run return run function rlk:player/sk/fx/t/k101
+execute if entity @s[tag=rlk_skk102] run return run function rlk:player/sk/fx/t/k102
+execute if entity @s[tag=rlk_skk103] run return run function rlk:player/sk/fx/t/k103

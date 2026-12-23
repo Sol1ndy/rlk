@@ -14,6 +14,10 @@ the turn of the cards to the body's yaw, and draws every card like the 26.3 clie
 Camera: 5 blocks behind the body, 2.6 above its feet, looking 13 degrees down, vertical view angle 70; --cam near = 3.3 blocks
 behind, 8 degrees down, as measured from pictures of the running game. A 1.8-block dummy stands for the avatar, another one 3
 blocks ahead (a little to the left, to be seen past the avatar) for the enemy. Particles and sounds are not drawn.
+A show may name a third thing, the body's way: [(tick, blocks over the floor, blocks forward)], straight lines between them. The body
+and the camera go along it and the enemy stands ahead of its end; the cards stay where they were made, except those that ride the
+avatar (Card(ride=True) in tools/build_skill_fx.py): they are at her rider point at the end of every tick, like in the game (the leap of
+라이징 브레이크).
 
 Each picture is the END of a client tick (a motion that takes n ticks is then k/n done). --last calls fx/tick after the effects
 instead of before them (the other possible order), to see that the first look survives it. Needs numpy and Pillow.
@@ -67,6 +71,7 @@ SHOWS = {
     **skill_fx_red.SHOWS, **skill_fx_white.SHOWS,
 }
 WAVE_LIFE, WAVE_STEP, WAVE_H, WAVE_START = 12, 1.6, 1.1, 0.8
+RIDER = 1.8                              # a standing mannequin carries its riders at its own height over its feet
 UNSET = object()
 
 
@@ -76,9 +81,24 @@ class World(psim.PSim):
 
     def __init__(self):
         super().__init__(ROOT / 'data/rlk/function')
-        self.now = 0
+        self.now, self.riders = 0, {}
+
+    def carry(self):
+        """the end of a tick: what rides goes to its vehicle's rider point"""
+        for e, v in self.riders.items():
+            e.pos[:] = v.pos[0], v.pos[1] + RIDER, v.pos[2]
 
     def cmd(self, t, ctx):
+        if t[0] == 'ride':                                            # ride @s mount <the avatar>
+            if ctx.ex in self.riders:
+                return 0
+            for v in self.select(t[3], ctx):
+                self.riders[ctx.ex] = v
+            return 1
+        if t[0] == 'rotate':                                          # rotate @s ~ 0: to the command's own direction
+            assert t[1:] == ['@s', '~', '0'], t
+            ctx.ex.rot[:] = [ctx.rot[0], 0]
+            return 1
         if t[0] == 'summon':
             super().cmd(t, ctx)
             e = self.ents[-1]
@@ -106,7 +126,19 @@ class World(psim.PSim):
         k = 1.0 if not e.dur or a is None else min(1.0, (now - e.t0 + 1) / e.dur)
         if k >= 1.0:
             return b
-        return {f: [x + (y - x) * k for x, y in zip(a[f], b[f])] for f in ('translation', 'scale', 'left_rotation', 'right_rotation')}
+        out = {f: [x + (y - x) * k for x, y in zip(a[f], b[f])] for f in ('translation', 'scale')}
+        return {**out, **{f: slerp(a[f], b[f], k) for f in ('left_rotation', 'right_rotation')}}
+
+
+def slerp(a, b, k):
+    """the turn between two rotations [x, y, z, w], the short way round like the client's"""
+    c = sum(x * y for x, y in zip(a, b))
+    b, c = ([-y for y in b], -c) if c < 0 else (b, c)
+    if c > 0.99999:
+        return [x + (y - x) * k for x, y in zip(a, b)]
+    h = math.acos(c)
+    u, v = math.sin((1 - k) * h) / math.sin(h), math.sin(k * h) / math.sin(h)
+    return [x * u + y * v for x, y in zip(a, b)]
 
 
 class Font:
@@ -258,16 +290,31 @@ AV = ((228, 196, 150), (150, 158, 176), (70, 72, 84))
 EN = ((210, 206, 214), (120, 40, 52), (48, 44, 54))
 
 
+def show(name):
+    """(calls, number of ticks, the body's place as a function of the tick: (blocks over the floor, blocks forward))"""
+    calls, n, *way = SHOWS[name]
+    ticks, up, ahead = zip(*(way[0] if way else [(0, 0, 0)]))
+    return calls, n, lambda t: (float(np.interp(t, ticks, up)), float(np.interp(t, ticks, ahead)))
+
+
+def foe(name):
+    """where the enemy of a show stands: ahead of the place where the body's way ends"""
+    _, n, way = show(name)
+    return FOE[0], FOE[1], FOE[2] + way(n)[1]
+
+
 def run(name, tick_last=False):
     """yield (tick, world) for every tick of a show"""
-    calls, n = SHOWS[name]
+    calls, n, way = show(name)
     w = World()
     w.call(FX + 'init', Ctx(None, (0, 0, 0), (0, 0)))
     pl = Ent('player', (0, 0, 0), (0, 0), ['player'])
-    en = Ent('husk', FOE, (180, 0), ['foe'])
+    en = Ent('husk', foe(name), (180, 0), ['foe'])
     av = Ent('mannequin', (0, 0, 0), (0, 0), ['rlk_av', 'rlk_body'])
     w.player = pl
     w.ents += [pl, av, en]
+    for o in ('pmClip', 'pmLoc', 'pmSheath'):                        # she stands, the sword in her hand: what an effect asks of the pose
+        w.setsc(('e', pl.id), o, 0)
     waves = {}
     if name[0] == 's' and name[1].isdigit():
         w.setsc('#id', 'sk', int(name[1]))                           # the running skill: the look of a hit goes by it
@@ -280,6 +327,8 @@ def run(name, tick_last=False):
         w.ents = [e for e in w.ents if e.alive]
     for t in range(n):
         w.now = t
+        for e in (pl, av):
+            e.pos[1:] = way(t)
 
         def age():
             if any('rlk_sk_fx' in e.tags for e in w.ents):
@@ -312,6 +361,7 @@ def run(name, tick_last=False):
             end(m)
         if tick_last:
             age()
+        w.carry()
         assert not w.errors, dict(w.errors)
         yield t, w
     left = [e for e in w.ents if 'rlk_sk_fx' in e.tags]
@@ -324,12 +374,20 @@ FOE = (0.9, 0, 2.9)
 
 def sheet(name, rp, out, size, cols, grounds, tick_last=False, view='far'):
     font = Font(rp)
-    cam = Camera(size, size * 9 // 16, **CAMS[view])
-    base = {g: scene(cam, g, [((0, 0, 0), AV), (FOE, EN)]) for g in grounds}
+    way, bases = show(name)[2], {}
+
+    def view_from(up, ahead):
+        """the camera behind a body at this place of its way, and the empty scenes it sees"""
+        if (up, ahead) not in bases:
+            (x, y, z), pitch = CAMS[view]['pos'], CAMS[view]['pitch']
+            cam = Camera(size, size * 9 // 16, pos=(x, y + up, z + ahead), pitch=pitch)
+            bases[up, ahead] = cam, {g: scene(cam, g, [((0, up, ahead), AV), (foe(name), EN)]) for g in grounds}
+        return bases[up, ahead]
     tiles = {g: [] for g in grounds}
     n_cards = []
     for t, w in run(name, tick_last):
         n_cards.append(sum(1 for e in w.ents if 'rlk_sk_fx' in e.tags))
+        cam, base = view_from(*way(t))
         for g in grounds:
             tiles[g].append(draw(cam, base[g], w, font))
     n = len(n_cards)
