@@ -10,7 +10,7 @@ datapack; S2b takes it over with the manifest, api.HANDOVER).
              culling 8 x 8, brightness 13 (sword_glow 15)
   models     every part model and its ghost twin exist; ghost twins use only rlk:mboss/scarlet/ghost and the same elements;
              every element inside -16..32 with one rotation axis of -45 / -22.5 / 0 / 22.5 / 45; the brim = four squares
-             0.003 b apart (not coplanar) at four distinct turns mod 90, its sprite painting only its own corner wedges (the
+             0.001 b apart (not coplanar) at four distinct turns mod 90, its sprite painting only its own corner wedges (the
              four turns cover the ring once); atlas entries for every sprite
   item       rlk:mboss/scarlet/item_sword: rig textures only (0 extra px), the gui / hand / ground / fixed transforms, points
              like a vanilla sword in the gui (hilt lower left, tip upper right), lies flat on the ground above the floor; F-I
@@ -289,10 +289,10 @@ for hm in ('hat_p1', 'hat_p2', 'hat_p1_g', 'hat_p2_g'):
     ys = sorted(e['from'][1] for e in sq)
     turns = sorted(round((e.get('rotation', {}).get('angle', 0)) % 90, 1) for e in sq)
     steps = [b - a for a, b in zip(ys, ys[1:])]
-    if not (len(sq) == 4 and all(abs(s - .048) < 1e-3 for s in steps) and turns == [0, 22.5, 45, 67.5]
+    if not (len(sq) == 4 and all(abs(s - .016) < 1e-3 for s in steps) and turns == [0, 22.5, 45, 67.5]
             and abs((sq[0]['to'][0] - sq[0]['from'][0]) / 16 - api.BRIM_D) < .01):
         brim_bad.append(f'{hm}: {len(sq)} squares, steps {steps}, turns {turns}')
-check(f'models: the brim = four {api.BRIM_D:.2f} b squares (api.BRIM_D) 0.003 b apart (no coplanar faces) at four turns 0 / 22.5 / 45 / 67.5 mod 90',
+check(f'models: the brim = four {api.BRIM_D:.2f} b squares (api.BRIM_D) 0.001 b apart (no coplanar faces) at four turns 0 / 22.5 / 45 / 67.5 mod 90',
       not brim_bad, '; '.join(brim_bad))
 try:
     from PIL import Image
@@ -1554,11 +1554,12 @@ if SUPT and DIMS and SKEL:
                 off = math.dist(dv, [up[i] * along for i in range(3)])
                 tilt = math.degrees(math.acos(max(-1, min(1, sum(x * y for x, y in zip(qrot(hv['q'], [0, 1, 0]), up))))))
                 # the crown's bottom ring on the head's base top (S2d round 1: dims.hat.crown_y0 above the brim pivot; the solver puts
-                # it 0.013 over the head, the keys' translation tolerance 0.012 lets what ships drift: 0..0.025 here)
+                # it 0.038 over the head (12-22g: the brim 0.031 higher, its strings and the head's top corners no longer come through
+                # it), the keys' translation tolerance 0.012 lets what ships drift: 0..0.06 here)
                 y_lo, y_hi = (.55, .60) if 'crown_y0' not in DIMS['hat'] else (DIMS['hat']['brim'][1] - .015, DIMS['hat']['brim'][1] + .015)
                 gap = along + DIMS['hat'].get('crown_y0', 0) - BB['head'][1][1]
                 note('crown_gap', gap)
-                if not (y_lo <= along <= y_hi and off <= .03 and tilt <= 12 and ('crown_y0' not in DIMS['hat'] or -.005 <= gap <= .025)):
+                if not (y_lo <= along <= y_hi and off <= .03 and tilt <= 12 and ('crown_y0' not in DIMS['hat'] or -.005 <= gap <= .06)):
                     bad['worn'].append(f'{clip} t{t} {along:.3f} up, {off:.3f} off, {tilt:.0f} deg, crown gap {gap:.3f}')
                 # S2d round 2 (VB3): the brim (its lowest square = the hat's pivot plane) >= 0.001 b over the base head's four top
                 # corners as shipped (no depth fight with the head's top face)

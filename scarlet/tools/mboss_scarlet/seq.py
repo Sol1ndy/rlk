@@ -597,17 +597,20 @@ class Moves:
             'run tp @s ~ ~ ~ ~ 0'],
             f'The stage of this sequence (hr_design §3.0; FMAX {fmax})')
 
-    def turn(self, key, target, cap, what):
-        """m/<key>: the body turns at most `cap` degrees toward `target` (an execute `facing` argument) this tick, yaw only."""
+    def turn(self, key, target, cap, what, right=False):
+        """m/<key>: the body turns at most `cap` degrees toward `target` (an execute `facing` argument) this tick, yaw only.
+        The shorter way round; `right`: over her right for every difference in -90 .. 270 degrees (a turn of about 180 is
+        always the same way round, the way HER and her clip turn: without it the last degree of a half turn decided)."""
         c = round(cap * 100)
+        up, down = (81000, 9000) if right else (90000, 18000)
         return self.add(key, [
             f'execute store result score #sq_y0 {OBJ} run data get entity @s Rotation[0] 100',
             f'execute at @s run summon minecraft:marker ~ ~ ~ {{Tags:{tags(HELP_T)}}}',
             f'execute at @s facing {target} run tp {HELP} ~ ~ ~ ~ 0',
             f'execute store result score #sq_y1 {OBJ} run data get entity {HELP} Rotation[0] 100',
             f'kill @e[type=minecraft:marker,tag={HELP_T}]',
-            f'scoreboard players operation #sq_y1 {OBJ} -= #sq_y0 {OBJ}', f'scoreboard players add #sq_y1 {OBJ} 90000',
-            f'scoreboard players operation #sq_y1 {OBJ} %= #c36000 mb', f'scoreboard players remove #sq_y1 {OBJ} 18000',
+            f'scoreboard players operation #sq_y1 {OBJ} -= #sq_y0 {OBJ}', f'scoreboard players add #sq_y1 {OBJ} {up}',
+            f'scoreboard players operation #sq_y1 {OBJ} %= #c36000 mb', f'scoreboard players remove #sq_y1 {OBJ} {down}',
             f'execute if score #sq_y1 {OBJ} matches {c + 1}.. run scoreboard players set #sq_y1 {OBJ} {c}',
             f'execute if score #sq_y1 {OBJ} matches ..-{c + 1} run scoreboard players set #sq_y1 {OBJ} -{c}',
             f'scoreboard players operation #sq_y0 {OBJ} += #sq_y1 {OBJ}',
@@ -708,6 +711,7 @@ def sig(name):
 # Round V (T1-STAGE-1): a petal is never nearer than 1.5 b to the lens (petal-sized on the screen) and during a line it
 # passes BEHIND her, never across her face.
 PETAL_BB = 'data merge entity @s {billboard:"center"}'
+PETAL_ROCK = 'rlk_hr_fxa_p'                                          # the kit's tag of a petal it rocks (build_mboss_hr_fx.py ANIM)
 
 
 def petal_scale(k):
@@ -798,7 +802,8 @@ CS0_MASK = ('black', 0, 34, 8)
 CS0_RESEND = 44                                                      # ticks the hold re-sends the camera for real (the arrival)
 I2_T = 76                                                            # the cut to the side track
 I3_P0, I3_Y = 124, (3.0, -3.0)                                      # (round W) the I3 petal: its first tick, its height before the lens
-PETAL_HAND = 0.42                                                    # (round W) the card on her hand (the kit's: 0.8)
+PETAL_HAND = 0.26                                                    # (round W) the card on her hand (the kit's: 0.8; 12-22g: 0.42 was as wide as her sleeve)
+PETAL_REST = (0.093, 0.044, 0.089)                                   # ... where it rests, from her hand's anchor (left, up, forward): on the cup's rim
 
 
 def build_intro(W):
@@ -817,20 +822,25 @@ def build_intro(W):
     tr.move(I2_T, 102, ST(-7.0, 1.2, -0.2), ST(0, 1.2, -0.2))
     tr.cut(110, A, ST(-3.0, 1.5, 14.0), WP(MOON[1] - 6, MOON[2], MOON[3]), 'I3 moon', ('moon',))
     tr.move(110, 169, look=MOON)
-    tr.cut(170, B, HR(0.9, 0.75, 0.9), HR(0.25, 0.62, 0.35), 'I4 petal on her hand', ('her',))
+    tr.cut(170, B, HR(0.9, 0.75, 0.9), HR(0.25, 0.8, 0.35), 'I4 petal on her hand', ('her',))
     tr.move(220, 236, look=HR(0.3, 0.8, 0.1))
     tr.move(236, 249, look=HR(0, 1.55, 0))
     # (round V, VC 10: line 1 sits in the lower third; the lens looks at her shoulder so her face is in the upper half)
     tr.cut(250, A, HR(1.1, 1.42, 0.25), HR(0, 1.2, 0.05), 'I5 profile', ('her',))
     tr.move(250, 319, eye=HR(1.1, 1.42, 0.35))
     tr.cut(320, B, HR(-0.55, 0.5, -0.7), HR(-0.35, 1.05, 0.5), 'I6 bottle', ('her',))
-    # (round V: level with the cup. The client looks from 4 b behind the camera entity, so the entity of a lens that looks
-    # down at something low would be under the floor: the design's eye 0.6 b up looking 25 degrees down)
-    tr.cut(410, A, HR(1.15, 0.42, 0.6), HR(0.45, 0.4, 0), 'I7 cup', ())
-    tr.cut(460, B, HR(0.75, 1.0, -0.9), MOON, 'I8 cup to the moon', ('her', 'moon'))
+    # I7 (12-22g: from 350, was 410: the pour was hidden behind her back and forearm in I6): from before her, a little over
+    # the cup: the bottle's mouth over the cup, the pour, her face above it; then the cup turned in her hand to 460. (round V:
+    # the client looks from 4 b behind the camera entity, so a lens that looks down at something low has its entity under the
+    # floor: it looks down 9 degrees only)
+    tr.cut(350, A, HR(0.22, 1.03, 1.2), HR(0, 0.88, 0.25), 'I7 the pour, the cup', ('her',))
+    # I8 (12-22g): from her left, beside her head: the raised cup free against the sky, the moon beyond it, her profile under
+    # the brim (from her right and below her fist covered the cup)
+    tr.cut(460, B, HR(-1.4, 1.35, -0.15), HR(-0.63, 1.62, 0.49), 'I8 cup to the moon', ('her', 'moon'))
     # (HF-B, HB-06: every line on a shot close on her, lines 4-10) I9 pushed in: the design's 2.4 b from her head -> 2.0-1.7
-    tr.cut(536, A, HR(-1.2, 1.55, -1.6), HR(0.15, 1.3, 0.5), 'I9 over her shoulder', ('her',))
-    tr.move(536, 665, eye=HR(-1.0, 1.5, -1.3))
+    # (12-22g: over her right shoulder, the side of the cup, was her left: the lens stays on the side of the moon in I8)
+    tr.cut(536, A, HR(1.45, 1.5, -1.0), HR(-0.1, 1.5, 0.6), 'I9 over her shoulder', ('her',))
+    tr.move(536, 665, eye=HR(1.25, 1.45, -0.75))
     # the guest (no line) until line 5; line 5 (690-819): her face from before her (the cup set down 700-712), then I11 framing
     # her face with both hands on the sword, then she stands up on the rock in the same close frame
     tr.cut(666, B, ST(0.45, 1.75, -0.9), ST(0, 1.5, 20.7), 'I10 the guest', ('actor', 'her'))
@@ -839,10 +849,10 @@ def build_intro(W):
     tr.cut(790, A, HR(0.5, 1.45, 1.7), HR(0, 1.6, 0), 'I12a standing up', ('her',))
     # the silhouette against the moon where no line plays (820-838), then her turn to the actor and the smile in one close shot
     # from the actor's side (lines 6 and 7; the video's I13 framing)
-    tr.cut(820, B, ST(0, 0.25, 16.0), HR(0, 1.5, 0), 'I12 against the moon', ('her', 'moon'))
+    tr.cut(820, B, ST(0, 0.25, 14.0), HR(0, 1.5, 0), 'I12 against the moon', ('her', 'moon'))
     tr.cut(838, A, ST(0.25, 1.75, 19.3), HR(0, 1.7, 0), 'I13 the turn, smile', ('her',))
     tr.cut(960, B, WP(878, 204.5, 2), WP(858, 203, 14), 'I14 the field', ())
-    tr.cut(980, A, HR(0.7, 2.0, 1.5), HR(0, 1.95, 0), 'I14b her (line 8)', ('her',))
+    tr.cut(980, A, HR(0.7, 2.25, 1.5), HR(0, 1.9, 0), 'I14b her (line 8)', ('her',))
     # lines 9 and 10: a close shot before her that walks back with her (an HR eye moved onto itself is placed in her frame
     # every tick): the walk with the hand on the brim, the stop, the hat tipped back
     tr.cut(1040, B, HR(-0.45, 1.65, 1.75), HR(0, 1.65, 0), 'I15 walk, hat tipped', ('her',))
@@ -857,8 +867,10 @@ def build_intro(W):
     # about 25-44 degrees down) lies between it and her eyes (every eye pixel: the face's rows 4-5). It opens 2.0 b out on the
     # crouched figure and pushes in once she has risen (1298-1312) to 1.25 b: her mouth shows under the brim edge from 1302,
     # her eyes only when the brim lifts (1330-1346); the lens stays >= 0.5 b from the brim (her_tracks.json; test_seq F3)
-    tr.cut(1290, A, HR(0.15, 1.95, 1.9), HR(0, 1.55, 0), 'I18 under the brim', ('her',))
-    tr.move(1298, 1312, eye=HR(0.15, 1.85, 1.4), ease='io')
+    # (12-22g: 5 cm higher over the raised brim, and up with the brim as it lifts: at its height it was a bare line)
+    tr.cut(1290, A, HR(0.15, 2.0, 1.9), HR(0, 1.55, 0), 'I18 under the brim', ('her',))
+    tr.move(1298, 1312, eye=HR(0.15, 1.9, 1.4), ease='io')
+    tr.move(1330, 1344, eye=HR(0.15, 2.1, 1.4), ease='io')
     tr.cut(1350, B, HR(0.4, 1.4, 1.6), HR(0, 1.3, 0), 'I19 draw, stance', ('her',))
     tr.move(1350, 1400, eye=HR(0.6, 1.3, 3.2))
     # ('actor?': the lens starts before the actor and arcs back over its head: the actor is in the picture from 1426 on)
@@ -886,8 +898,10 @@ def build_intro(W):
     # ---- I3-I4: one petal falls through the moon shot and settles on her right hand. Round W (T3-PETAL-I3 / -I4: it popped in
     # at full size mid-frame; on her hand it was a 330 x 510 px card that rolled toward the lens and vanished at its biggest):
     # it enters from above the picture (2.5 b before the lens, above the top edge at a field of view of 90) and falls out at the
-    # bottom (124-170); in I4 a smaller card (PETAL_HAND) drops onto her hand (176-190), rests, and is lifted off by the wind to
-    # her left, away from the lens, shrinking to nothing (207-217) before it goes
+    # bottom (124-170); in I4 a smaller card (PETAL_HAND) drops onto the cup in her hand (176-190), rests on its rim, and is
+    # lifted off by the wind to her left, away from the lens, shrinking to nothing (207-217) before it goes. (12-22g: its places
+    # are in HER frame: the mover runs as the petal, whose own yaw is 0, so it flew off in a direction of the world, into the
+    # lens; and the kit's slow rock, a new interpolation every 20 ticks, is off before the shrink, or it takes its place)
     p1 = PETAL[0]
     s.at(I3_P0, petal_summon(p1, before_cam(A, 0.6, I3_Y[0], 2.5)), snd('cs0_petals'))
     for t in range(I3_P0 + 1, 170):
@@ -895,34 +909,39 @@ def build_intro(W):
         s.at(t, petal_move(p1, before_cam(A, 0.6 - 0.9 * u + 0.12 * math.sin(u * 2 * math.pi * 1.5), I3_Y[0] + (I3_Y[1] - I3_Y[0]) * u, 2.5)))
     s.at(170, petal_kill(p1))
     if K.prop('petal_big', look='whole'):
-        on_hand = lambda h, x=0.0, z=0.0: f'at {ANCHOR} rotated as @s rotated ~ 0 positioned ^{num(x)} ^{num(h)} ^{num(z)}'   # noqa: E731
+        px, py, pz = PETAL_REST
+        on_hand = lambda h, x=0.0, z=0.0: (f'at {ANCHOR} rotated as {BODY} rotated ~ 0 '     # noqa: E731
+                                           f'positioned ^{num(px + x)} ^{num(h)} ^{num(pz + z)}')
         s.at(176, api.rig('anchor/hand_r'), petal_summon(p1, on_hand(0.8), B, scale=PETAL_HAND))
         for t in range(177, 207):
-            h = max(0.05, 0.8 - 0.75 * (t - 176) / 14)
+            h = max(py, 0.8 - (0.8 - py) * (t - 176) / 14)
             s.at(t, api.rig('anchor/hand_r'), petal_move(p1, on_hand(h), B))
         # 207-217: lifted off her hand by the wind to her left (away from the lens), shrinking to nothing (one interpolation)
-        s.at(207, f'execute as @e[type=minecraft:item_display,tag={p1},limit=1] run data merge entity @s {{start_interpolation:0,'
+        s.at(207, f'tag @e[type=minecraft:item_display,tag={p1}] remove {PETAL_ROCK}',
+                  f'execute as @e[type=minecraft:item_display,tag={p1},limit=1] run data merge entity @s {{start_interpolation:0,'
                   f'interpolation_duration:10,transformation:{{scale:[0f,0f,0f]}}}}')
         for t in range(207, 218):
             u = (t - 206) / 11
-            s.at(t, api.rig('anchor/hand_r'), petal_move(p1, on_hand(0.05 + 0.12 * u, 0.5 * u, -0.15 * u), B))
+            s.at(t, api.rig('anchor/hand_r'), petal_move(p1, on_hand(py + 0.12 * u, 0.5 * u, -0.15 * u), B))
         s.at(218, petal_kill(p1))
-    # ---- I6-I10: the bottle (rock bare 326, pour 356, back 424), the cup to the moon (the halo brighter 474-530, the chime
+    # ---- I6-I10: the bottle (rock bare 326, pour 359, back 424), the cup to the moon (the halo brighter 474-530, the chime
     # 486), the drink 612, the cup set down 700 (rock set)
-    s.at(e('take_bottle'), rock('bare')).at(e('pour', 4), snd('cs0_pour'))
+    s.at(e('take_bottle'), rock('bare')).at(e('pour', 7), snd('cs0_pour'))
     s.at(e('bottle_down', 10), rock('bottle'), snd('cs0_cup'))
     s.at(e('raise', 4), halo(True)).at(e('raise', 16), snd('cs0_moon')).at(530, halo(False))
     s.at(e('drink', 12), snd('cs0_sip'))
     s.at(e('cup_down', 12), rock('set'))
     # ---- I11: both hands on the sheathed sword: the chain's sound 758, the white glint at the scabbard's mouth 770
-    s.at(e('grip', 2), snd('scab_raise')).fx(e('glint', 6), 'scabbard_mouth', K.p('glint', c=api.C_WHITE))
+    # (12-22g: 0.17 b nearer to the lens than the scabbard_mouth anchor, HR(.34, .68, .29): the anchor lies in her fist)
+    s.at(e('grip', 2), snd('scab_raise'))
+    s.me(e('glint', 6), f'execute positioned ^-0.34 ^ ^0.29 run {K.p("glint", c=api.C_WHITE)}', y=.68)
     # ---- I12: she stands up on the rock (the clip), turns to the actor 840-880 (4.5 deg / t, then exactly)
-    turn = mv.turn('turn_pl', f'entity {PLB} feet', 4.5, 'the avatar')
+    turn = mv.turn('turn_pl', f'entity {PLB} feet', 4.5, 'the avatar', right=True)
     for t in range(e('turn'), e('turn', 40)):
         s.at(t, turn)
     s.at(e('turn', 40), FACE_ACTOR)
-    # ---- I14: the field (the petals drift, the leaves' sound)
-    s.st(e('l8', -10), WP(868, 203, 8), K.p('petals_drift')).at(e('l8', 10), snd('cs0_petals'))
+    # ---- I14: the field (the petals drift, the leaves' sound; 12-22g: from the shot's start, they came when it was over)
+    s.st(e('l8', -34), WP(868, 203, 8), K.p('petals_drift')).at(e('l8', 10), snd('cs0_petals'))
     # ---- I15: off the rock 1040-1052 (rock and props gone 1052), the walk f 20.73 -> 13.5 (1052-1148, 0.075 b/t)
     walk = mv.add('walk', [cand(floor_pt(WALK_F), glide(e('stop') - e('walk')))],
                   f'I15 the walk to f {WALK_F} over {e("stop") - e("walk")} t (0.075 b/t)')
@@ -932,8 +951,9 @@ def build_intro(W):
     # ---- I16-I17: the leap f 13.5 -> 6.5 (1234-1258, apex 4.5 b), the afterimages, the landing (dust ring)
     lp = mv.add('leap', [cand(floor_pt(END_F), leap(e('land') - e('leap'), 45))], f'I16 the leap to f {END_F} (apex 4.5 b)')
     s.at(e('leap'), lp, snd('leap'))
+    # (12-22g: from her chest: the preset puts its card 1.2 b under the point it is called at; in the air it hung at her feet)
     for t in (e('leap', 2), e('leap', 10)):
-        s.me(t, K.p('afterimage', len=20), y=0)
+        s.me(t, K.p('afterimage', len=20), y=1.2)
     s.me(e('land'), K.p('dust_ring', r=12), y=.1).at(e('land'), snd('land_far'))
     # ---- I18-I20 on the intro_end clip: line 11, the draw (the title, the glint at the blade tip, the white-lilac crescent),
     # music 1
@@ -942,7 +962,10 @@ def build_intro(W):
     say(s, x('l11'), 11)
     s.at(x('draw', -4), snd('draw_spin'))
     s.at(x('draw'), L.title(*api.TITLE), snd('draw'))
-    s.fx(x('draw'), 'blade_tip', K.p('glint', c=api.C_WHITE)).me(x('draw'), K.p('qi_arc', r=18, yaw=0, pitch=0, roll=0, c=api.C_LILAC))
+    # (12-22g) the crescent stands on her right side and sweeps from low right over her head with the blade, 2 t later (a flat
+    # one round her waist ran against the blade, its dust at the lens); the glint on the blade itself once it is out
+    s.fx(x('draw', 3), 'blade_mid', K.p('glint', c=api.C_WHITE))
+    s.me(x('draw', 2), K.p('qi_arc', r=16, yaw=180, pitch=0, roll=-60, c=api.C_LILAC))
     s.at(x('music'), api.music(1)).at(LOCK['intro'][1] - HB_PRE, K.ovl(*HB_MASK))
     mv.write(W)
     head = ('CS0 intro (hr_design §3.1): 20 shots, lines 1-11; seated with the cup and the bottle, the walk, the leap; intro_end: '
@@ -1039,7 +1062,7 @@ def build_cs1(W):
     tr.cut(34, A, ST(-13.0, 3.0, 4.0), ST(0, 1.0, 4.0), 'S3 pushed apart', ('her', 'actor'))
     tr.cut(84, B, ST(0.55, 1.75, -1.3), ST(0, 1.4, 9.0), 'S4 over the shoulder', ('her', 'actor?'))
     # (HF-B, HB-06) line 13 (110-161) on a close shot of her: the over-the-shoulder wide keeps the beat before it
-    tr.cut(110, A, HR(0.45, 1.65, 1.7), HR(0, 1.6, 0), 'S4b her (line 13)', ('her',))
+    tr.cut(110, A, HR(0.45, 1.45, 1.7), HR(0, 1.6, 0), 'S4b her (line 13)', ('her',))
     # S5 (round W, the user: "the view from above does not show both avatars"): straight down from 6.5 b over the middle
     # of the stage axis, the axis lying ACROSS the picture (screen-up = the actor's right: she on the left, the actor on the
     # right, as in S1): both figures head to foot inside the picture at a field of view of 70, 90 and 110 (at 70 the picture
@@ -1073,7 +1096,7 @@ def build_cs1(W):
     # ---- S2: the lunge f 9.0 -> 1.5 (6-10), the cut stopped at K1 at 10: the gold flash, arcs 14-22, sparks every 3 t 12-30
     lunge = mv.add('lunge', [cand(floor_pt(d), glide(e('lock') - e('lunge'))) for d in (LOCK_F, LOCK_F + 0.6)], f'S2 the lunge to f {LOCK_F}')
     s.at(e('lunge'), lunge, snd('lunge'))
-    for t in range(e('lunge'), e('lock'), 2):
+    for t in range(e('lunge'), e('lock') - 2, 2):                    # (12-22g: not at 8: that one stood in the clash's frame)
         s.me(t, K.p('afterimage', len=20), y=0)
     s.at(e('lock'), gold(0, 1, 2)).st(e('lock'), K1, K.p('clash_gold')).at(e('lock'), snd('blade_lock'))
     # (round Y) the impact of a 1.7 b/t lunge: sparks from the contact tick, the heavy clash under the lock's ring
@@ -1111,7 +1134,10 @@ def build_cs1(W):
     for t in range(t0 + 1, CUT_T + 1):
         s.at(t, petal_move(p2, at_pt(petal_fall(t))))
     s.at(CUT_T, petal_look(p2, 'cut', scale=PETAL_S), snd('petal_cut'))
-    s.at(CUT_T, f'execute {at_pt(pp)} run {K.p("glint", c=api.C_WHITE)}' if K.p('glint', c=api.C_WHITE) else None)
+    # (12-22g) the glint 0.1 b behind the petal as the lens sees it: on the petal it covered the cut
+    d = [a - b for a, b in zip(pp[1:], S11_EYE[1:])]
+    gl = HR(*(a + 0.1 * x / math.hypot(*d) for a, x in zip(pp[1:], d)))
+    s.at(CUT_T, f'execute {at_pt(gl)} run {K.p("glint", c=api.C_WHITE)}' if K.p('glint', c=api.C_WHITE) else None)
     # ---- S12: the draw at 642: negative 3 t, pink-white 3 + 4 t
     s.at(e('draw'), K.ovl('negative', 0, 3, 0), snd('negative')).at(e('draw', 3), K.ovl('pinkwhite', 0, 3, 4))
     # ---- S13 홍련일섬: the red line across the view through the actor's chest (650), the petal burst at her, the red tint,
@@ -1239,8 +1265,9 @@ def build_repel(W):
     tr.cut(0, A, ST(-2.3, 1.35, 1.0), ST(0, 1.6, 1.0), 'R0 deflect / R1 blade lock', ('her', 'actor'))
     tr.move(4, 26 - 1, eye=ST(-1.9, 1.35, 1.0), look=ST(0, 1.5, 1.0))
     # R2 / R3: further round to the actor's right than the design's ST(1.9, 1.5, -0.4): from there the actor, stepping in to
-    # f 0.5, stands before her (shot sheet); here the seized wrist and the hilt on her hat are between the two heads
-    tr.cut(26, B, ST(2.2, 1.5, 0.1), ST(0, 1.4, 0.8), 'R2 grab / R3 hat strike', ('her', 'actor'))
+    # f 0.5, stands before her (shot sheet); here the hilt on her hat is between the two heads. (12-22g: from 42, was 26: the
+    # actor's head covers the seized wrist from this side; the lens of the lock holds through the grab at 36)
+    tr.cut(42, B, ST(2.2, 1.5, 0.1), ST(0, 1.4, 0.8), 'R3 hat strike', ('her', 'actor'))
     # R4 (round X: the actor hops back to f -0.7 and cuts from a sword's reach, then passes her right side 1 b off): from the
     # actor's left, wide, both figures side-on (from ST(-2.2, 1.2, 2.4) the pass-by filled the lens)
     tr.cut(52, A, ST(-3.6, 1.5, 1.6), ST(0, 1.2, 0.4), 'R4 two cuts', ('her', 'actor'))
@@ -1249,10 +1276,11 @@ def build_repel(W):
     tr.cut(68, B, ST(2.1, 1.6, 2.7), ST(0, 1.3, 1.5), 'R5 back to back', ('her', 'actor'))
     # R6: the design's frame again (HF-B, HB-01: the throw goes low over the actor's right shoulder; the step back and the
     # higher look of H2 were for the old 2.2-b arc)
-    tr.cut(78, A, ST(-2.8, 0.7, 1.8), ST(0, 1.2, 2.0), 'R6 the throw', ('her', 'actor'))
+    # (12-22g: R6 and R8 over the crimson roots, which are 1 b tall: from 0.7 / 0.8 b a plant 1-2 b ahead filled the picture)
+    tr.cut(78, A, ST(-2.8, 1.45, 1.8), ST(0, 1.2, 2.0), 'R6 the throw', ('her', 'actor'))
     tr.cut(102, B, ST(1.6, 1.2, 4.6), ST(0, 0.6, 2.6), 'R7 over her', ('her', 'actor'))
     # (round W, T4-REPEL-KICK: the kick was on screen for 3 frames) R8 from 118: the leg drawn back 120-128 and the kick 129 read
-    tr.cut(R8_T, A, ST(-2.4, 0.8, 2.6), ST(0, 0.5, 2.8), 'R8 the kick', ('her',))
+    tr.cut(R8_T, A, ST(-2.4, 1.4, 2.6), ST(0, 0.75, 2.8), 'R8 the kick', ('her',))
     tr.cut(132, B, ST(-5.0, 2.4, -2.0), ST(0, 1.0, 4.0), 'R9 apart (60 % only)', ('her', 'actor'))
     TRACKS['repel'] = tr
     STAGED['repel'] = [(6, 'ST', REPEL_F, 'the lock'), (36, 'ST', 1.1, 'the grab'), (68, 'ST', 1.2, 'back to back'),
@@ -1267,8 +1295,9 @@ def build_repel(W):
         s.st(t, KR, K.p('clash_spark'))
     s.at(8, snd('blade_tick')).at(16, snd('blade_tick'))
     s.at(30, mv.add('in', [cand(floor_pt(1.1), glide(6))], 'R2 she is pulled to f 1.1')).at(e('grab'), snd('grabbed'))
-    # ---- R3: the hilt on her hat crown at 49: the gold star, hp1
-    s.fx(e('strike'), 'hat_crown', K.p('clash_gold')).at(e('strike'), sig('hp1'), snd('hat_clash'))
+    # ---- R3: the hilt on her hat crown at 49: the gold star (12-22g: at the contact KH itself: the rig's anchor is read before
+    # this tick's pose is shown, .45 b beside it), hp1
+    s.st(e('strike'), ST(*api.CONTACT['KH'][2]), K.p('clash_gold')).at(e('strike'), sig('hp1'), snd('hat_clash'))
     # ---- R4: the actor's two cuts (56 rising, 62 level; white-gold: the player's cuts are never lilac), she staggers to f 1.2.
     # 12-22f: the light lies on the way of the actor's own blade (53-56 up from the lower left, 61-64 past her)
     cut_at = ST(0, 1.2, 1.0)
@@ -1367,17 +1396,19 @@ def build_ending(W):
     tr.cut(846, B, ST2(-0.4, 1.5, 1.6), ST2(0, 1.45, 0), 'E13 the actor', ('actor',))
     tr.cut(882, A, ST2(-2.2, 1.6, -2.6), ST2(1.2, 1.2, 9.0), 'E14 the two', ('her', 'actor?'))
     # line 21 (910-1037): her face from before her (between her and the moon, the actor small beyond her), the lens drifting
-    # round to her right as she looks up at the moon (990-1060); the moon over her shoulder where the line has ended
-    tr.cut(910, B, HR(0.45, 1.6, 1.7), HR(0, 1.62, 0), 'E14b her (line 21)', ('her',))
-    tr.move(960, 1037, eye=HR(1.0, 1.45, 1.25), ease='io')
+    # round to her left as she looks up at the moon (990-1060); the moon over her shoulder where the line has ended. (12-22g:
+    # on her left: she looks up to that side; from her right the brim covered her eyes)
+    tr.cut(910, B, HR(-0.9, 1.6, 1.45), HR(0, 1.62, 0), 'E14b her (line 21)', ('her',))
+    tr.move(960, 1037, eye=HR(-1.0, 1.45, 1.25), ease='io')
     # E15: over her right shoulder to the moon. In her own frame (she has faced the moon since 700, wherever ST2 points); the
     # design's ST2(0.5, 1.6, 8.0) sat 1 b behind her head: the brim hid the moon (shot sheet)
-    tr.cut(1038, A, HR(1.3, 1.5, -2.2), MOON, 'E15 the moon', ('her', 'moon'))
+    tr.cut(1038, A, HR(1.3, 1.1, -2.2), MOON, 'E15 the moon', ('her', 'moon'))     # (12-22g: 1.1, was 1.5: the moon under the brim)
     # line 22 (1082-1209): 1.7 b from where her face comes round in the pivot (1072-1094); the lens walks back with her
     # (1094-1154, f 9.0 -> 4.5), the gesture (1160-1196) 1.7 b away
     tr.cut(1072, B, ST2(0.4, 1.6, 9.0 - E16_D), HR(0, 1.6, 0), 'E16 the greeting', ('her',))
     tr.move(1094, 1153, eye=ST2(0.4, 1.6, END_NEAR - E16_D))
     tr.cut(1212, A, HR(0.15, 1.5, 1.15), HR(0, 1.6, 0), 'E17 the hat tip', ('her',))
+    tr.move(1290, 1330, eye=HR(0.15, 1.25, 1.15), ease='io')         # (12-22g) down with the tipped brim: her mouth stays in sight
     TRACKS['ending'] = tr
     STAGED['ending'] = [(0, 'ST', 4.8, 'lying'), (22, 'ST', 5.2, 'up'), (54, 'ST', 3.5, 'the lunge'), (86, 'ST', 6.6, 'shoved back'),
                         (136, 'ST', 11.0, 'out of reach'), (E4_STOP, 'ST', EX_F, 'the burst'), (262, 'ST', EX_IN, 'the overhead'),
@@ -1404,14 +1435,14 @@ def build_ending(W):
     for t in (e('burst'), e('burst', 2), e('burst', 4)):
         s.st(t, KE2, K.p('clash_arc'))
     s.at(e('shove'), mv.add('shove', [cand(floor_pt(d), glide(6)) for d in (6.6, 5.6)], 'E2 shoved back to f 6.6'))
-    # ---- E3: the actor skids (steps 96 / 100), dash-cuts into the air (119-123: the light on its blade's way, the afterimage at it);
+    # ---- E3: the actor skids (steps 96 / 100), dash-cuts into the air (119-123: the light on its blade's way, the dust it leaves);
     # she springs back out of reach to f 11 (116-136)
     s.st(96, ST(0, 0, -1.0), snd('grass_step')).st(100, ST(0, 0, -1.4), snd('grass_step'))
     s.at(e('back'), mv.add('away', [cand(floor_pt(d), leap(20, 12)) for d in (11.0, 10.0, 9.0, 8.0)], 'E3 she springs back to f 11'))
     s.st(120, ST(0, 1.2, 0.5), raw('entity.player.attack.sweep', 0.7, 1.3))
     # (12-22f: the light lies on the way of the actor's own blade; the old crescent hung over the head in the low shot that follows)
     actor_cut(s, 'ec', 'ending', 119, 123, ST(-1.8, 0.5, 3.6))
-    s.st(121, ST(0, 0, 0.2), K.p('afterimage', len=20))
+    s.st(119, ST(0, 0.1, 0.2), K.p('dust_ring', r=12))               # (12-22g: the afterimage here was HER shape, at the actor)
     # ---- E4: both run in (150-188; she f 11 -> 4.0 at 0.18 b/t), steps every 4 t; E5: cut meets cut at KE5 at 190 (gold)
     # (round Y) the standoff (run 150: a foot set, the blade's low hum at the coil), the burst E4_DASH-E4_STOP: her glide of 6 t
     # (1.04 b/t), the launch (the leap's burst, a sweep, a dust ring where each stood), her afterimages along the way, the dust
@@ -1471,28 +1502,31 @@ def build_ending(W):
     for t in range(338, 350):
         s.at(t, tpl)
     s.at(350, FACE_ACTOR2)
-    # ---- E9: the scabbard, the sheathe (click 452), line 17 + music 3 at 420, a big petal crosses the frame 430-438
+    # ---- E9: the scabbard, the sheathe (click 452), line 17 + music 3 at 420, a big petal crosses the frame 422-469
     for i in range(17, 24):
         assert api.LINE_AT[i][:2] == ('ending', e(f'l{i}')), i
         say(s, e(f'l{i}'), i)
     assert e('music') == e('l17')
     s.at(e('music'), api.music(3)).at(e('sheathed'), snd('sheathe_click'))
     # (round V, T1-STAGE-1: line 17 is up: the petal crosses BEHIND her, 3.2 b before the lens of the close shot E9b)
-    p3, c9 = PETAL[3], tr.shot_at(430).cam
-    s.at(430, petal_summon(p3, before_cam(c9, 1.5, 0.55, 3.2)))
-    for t in range(431, 446):
-        u = (t - 430) / 16
-        s.at(t, petal_move(p3, before_cam(c9, 1.5 - 3.0 * u, 0.55 - 0.3 * u, 3.2)))
-    s.at(446, petal_kill(p3))
+    # (12-22g: in and out beside the picture, which is 4 b wide to each side there at a field of view of 90 and more: it came
+    # up from nothing in the open sky and went out beside her cheek)
+    p3, c9, p3a, p3b = PETAL[3], tr.shot_at(430).cam, 422, 469
+    assert tr.shot_at(p3a) is tr.shot_at(p3b - 1), 'E9b holds while the petal crosses it'
+    across = lambda t: before_cam(c9, 4.6 - 0.2 * (t - p3a), 0.85 - 0.013 * (t - p3a) + 0.06 * math.sin((t - p3a) / 5), 3.2)     # noqa: E731
+    s.at(p3a, petal_summon(p3, across(p3a)))
+    for t in range(p3a + 1, p3b):
+        s.at(t, petal_move(p3, across(t)))
+    s.at(p3b, petal_kill(p3))
     # ---- E12: she turns away toward the moon (650-700, <= 4 deg / t; the feet step)
-    tm = mv.turn('turn_moon', api.xyz(mp, 3), 4, 'the moon (api.MOON_POS)')
+    tm = mv.turn('turn_moon', api.xyz(mp, 3), 4, 'the moon (api.MOON_POS)', right=True)
     for t in range(e('turn'), e('turn', 50)):
         s.at(t, tm)
     s.at(e('turn', 8), snd('grass_step')).at(e('turn', 28), snd('grass_step'))
     # ---- E15: the moon gaze (the halo brighter 980-1060, the heart petals 1020); E16: the pivot back (1072-1094, <= 9 deg / t),
     # the walk-in f 9.0 -> 4.5 (1094-1154, 0.075 b/t); E17: the hat tip (the heart petals 1300)
     s.at(980, halo(True)).at(1060, halo(False)).me(1020, K.p('petals_heart'))
-    tp9 = mv.turn('turn_back', f'entity {PLB} feet', 9, 'the avatar')
+    tp9 = mv.turn('turn_back', f'entity {PLB} feet', 9, 'the avatar', right=True)
     for t in range(e('pivot'), e('pivot', 22)):
         s.at(t, tp9)
     s.at(e('walk'), FACE_ACTOR2, mv.add('walk', [cand(floor_pt(d, frame='ST2'), glide(e('stop') - e('walk'))) for d in (END_NEAR, 5.5)],

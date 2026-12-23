@@ -724,7 +724,7 @@ for _rid in (RP_RIG, RP_KIT, FONT, WARN_BOSSBAR, GATE_ICON_MODEL, GHOST_MODEL, I
 # =============================================================================================
 # 7. Rig contract (PLAN §2; S2a implements the 39 fight / gauntlet / §7 clips, S2b the 8 cinematic clips; S3 / S4 / S2b
 # call). Item displays, billboard fixed, view range 2, culling 8 x 8, brightness 13 (sword_glow 15).
-HEIGHT, HAT_TOP, BRIM_D = 2.00, 2.30, 1.32       # head top / hat crown / brim diameter (b), sole 0 (S2d: the player avatar's body)
+HEIGHT, HAT_TOP, BRIM_D = 2.00, 2.33, 1.32       # head top / hat crown / brim diameter (b), sole 0 (S2d: the player avatar's body)
 SWORD_LEN, SCABBARD_LEN, SHADOW_R = 1.94, 1.52, 0.6
 ITEM_SWORD_LEN, ITEM_SWORD_SCALE = 2.03, 1.375   # item_sword: length (b) at its display scale; seq.py reads both
 PARTS = ('pelvis', 'torso', 'head', 'face', 'hair_tail_1', 'hair_tail_2', 'lock_r', 'lock_l', 'arm_r', 'forearm_r',

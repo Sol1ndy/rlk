@@ -69,7 +69,7 @@ const unit3 = v => { const m = Math.hypot(...v); return v.map(x => x / m); };
 export const SK = {
   hipJ: [.125, 0, 0], waist: [0, .1875, 0], neckB: [0, .5625, 0], shoulder: [.34375, .4375, 0],
   armU: .25, fore: .34375, thigh: .375, shin: .390625, ankleY: 0,
-  brim: [0, .502, 0], brimTilt: 0, hatBack: [0, .25, .30], hatHand: HAT.R - .04,
+  brim: [0, .533, 0], brimTilt: 0, hatBack: [0, .25, .30], hatHand: HAT.R - .04,
   brimHold: {r: .44, azAdd: 50, azMin: 70, azMax: 90, dy: -.07},
   sashKnot: [.26, .09, -.10],
   scabHip: [-.25, .19, -.18], scabHipDir: unit3([-.45, -.42, .79]),
@@ -1022,7 +1022,9 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
     if (freeHand(1)) {
       const T0 = tgtL;
       const tryL = pv => { tgtL = add(T0, pv); solL = armSolve('l', SL, tgtL, poleOf(p.pL, 1)); gripL = solL.W; const pts = {ax: [], hd: []}; fistPts(SL, solL, pts); return pts; };
-      const push = clearPush('handClearL', 1, tryL);
+      // (12-22g: not while the bottle is at her lips, lipL: there the fist belongs before her mouth, and the push opened a gap of a
+      // fist between the neck and the mouth)
+      const push = times(clearPush('handClearL', 1, tryL), 1 - (p.lipL || 0));
       tryL(push);
       clearAcc.handClearL = push;
     }
@@ -1308,15 +1310,18 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
   part('hat', hT, hQ, hS);
   {
     const pq = hist(2)?._hatQ || hQ;
+    // 12-22g: the strings hinge where they are fastened (the front edge under the brim, STRINGS.Z before its centre), not about the
+    // brim's centre: turned about the centre, the card's top came up through the brim as two striped tabs
+    const A0 = [0, -.01, STRINGS.Z], stOf = Q => add(hT, sub(rot(hQ, A0), rot(Q, A0)));
     let sq = slerp(hQ, pq, .5), st = hT;
-    if (hat === 'world') { sq = mul(hQ, q([90, 0, 0])); st = add(hT, rot(hQ, [0, .015, 0])); }   // lying over the brim
+    if (hat === 'world') { sq = mul(hQ, q([90, 0, 0])); st = add(hT, rot(hQ, [0, .015 + STRINGS.Z, 0])); }   // lying over the brim, 0.015 above it
     else {
       // the lag (half the hat's turn over 2 ticks) and the 45 % gravity pull; where they would swing a string into her head
       // (its outer layer, 0.005 clear) the pull eases, then the lag (bisection; at none the strings hang in the hat's frame,
       // clear of the worn hat's head by construction)
       // (S2d round 2: tested on the painted strings, STR_PTS: the cards' corners lie outside the strands)
       const sHull = hullOf('hat_strings', 'hat_strings'), [hlo, hhi] = BOX.head_layer, iq = conj(Hq);
-      const inHead = Qx => { let w = -1; const Mx = qm(Qx); for (const P of STR_PTS) { const W = [hT[0] + Mx[0][0] * P[0] + Mx[0][1] * P[1] + Mx[0][2] * P[2], hT[1] + Mx[1][0] * P[0] + Mx[1][1] * P[1] + Mx[1][2] * P[2], hT[2] + Mx[2][0] * P[0] + Mx[2][1] * P[1] + Mx[2][2] * P[2]];
+      const inHead = Qx => { let w = -1; const Mx = qm(Qx), sT = stOf(Qx); for (const P of STR_PTS) { const W = [sT[0] + Mx[0][0] * P[0] + Mx[0][1] * P[1] + Mx[0][2] * P[2], sT[1] + Mx[1][0] * P[0] + Mx[1][1] * P[1] + Mx[1][2] * P[2], sT[2] + Mx[2][0] * P[0] + Mx[2][1] * P[1] + Mx[2][2] * P[2]];
         const L = rot(iq, sub(W, Nb)); w = Math.max(w, Math.min(L[0] - hlo[0], hhi[0] - L[0], L[1] - hlo[1], hhi[1] - L[1], L[2] - hlo[2], hhi[2] - L[2])); } return w; };
       // (S2d round 2: the lag behind the hat at most 30 degrees: a fast spin no longer swings the strands round into her face)
       const lagTh = 2 * Math.acos(Math.min(1, Math.abs(hQ[0] * pq[0] + hQ[1] * pq[1] + hQ[2] * pq[2] + hQ[3] * pq[3]))) / D, lagCap = lagTh > 60 ? 60 / lagTh : 1;
@@ -1329,7 +1334,8 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
       // still inside (a hat in her hand or on its way to her back: not in the worn frame): the strings turn about the hat's
       // left-right axis out of the head (the smallest turn, either sense; planned like the floor guards)
       if (hS && (inHead(sq) > -.005 || pl('strHead'))) sq = turnClear(sq, Qx => inHead(Qx) <= -.005, safeAxis(rot(sq, [1, 0, 0])), GUARD_BOUND.strHead, 'strHead');
-      if (hS) sq = clearFloor(hT, sq, sHull, safeAxis(rot(sq, [1, 0, 0])), .02, GUARD_BOUND.strings, 0, 'strings');
+      if (hS) sq = clearFloor(stOf(sq), sq, sHull, safeAxis(rot(sq, [1, 0, 0])), .02, GUARD_BOUND.strings, 0, 'strings');
+      st = stOf(sq);
     }
     part('hat_strings', st, sq, hS);
     Object.defineProperty(o, '_hatQ', {value: hQ, enumerable: false});
@@ -1393,7 +1399,7 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
     const wa = Math.max(0, Math.min(1, (lowRef - .012) / (.05 - .012)));
     dy = (1 - wa) * touch * (1 - wSeat) + wa * air;
   }
-  const moveAll = d => { if (d) for (const [n, v] of Object.entries(o)) if (!(n === 'hat' && hat === 'world')) v.t = add(v.t, [0, d, 0]); };
+  const moveAll = d => { if (d) for (const [n, v] of Object.entries(o)) if (!((n === 'hat' || n === 'hat_strings') && hat === 'world')) v.t = add(v.t, [0, d, 0]); };
   moveAll(dy);
   // planted feet stay planted: when the touch rule lifted her (a crouch's knee-end corner was the lowest point), a planted
   // foot left hovering is re-planted (that leg re-solved to its floor target from the raised hip joint)

@@ -156,7 +156,8 @@ function sashTails(p2) {
 }
 
 // ---- hat (pivot = the brim centre; the brim in the XZ plane, the crown up +Y, the front -Z) --------------------------------
-// The brim: four flat squares (side 1.32) turned 0 / 22.5 / 45 / -22.5 deg about Y, stacked 0.003 b apart; each shows the
+// The brim: four flat squares (side 1.32) turned 0 / 22.5 / 45 / -22.5 deg about Y, stacked 0.001 b apart (12-22g: it was 0.003,
+// and in the close shots along the brim the hillside showed between them); each shows the
 // one brim sprite, which paints only its corner wedges (22.5 deg each round the 45 deg diagonals) and the radial ribs on
 // their boundaries, so the four tile the disc with no coplanar faces and no stacked translucency (PLAN §2.3, FE-16). The
 // centre (r < 0.20) is clear on all four: the crown's bottom closes it. Top face = the weave; the underside the same sprite,
@@ -165,7 +166,7 @@ function sashTails(p2) {
 // band and the red-lotus knot at the back; P2 knot = brighter (hat_p2). S2c colours (matched to the skin's white cap and
 // black band): a white 백립-style weave and crown, a black band, the knot in the skin's crimson.
 // S2d: brim Ø 1.32 (in proportion to her height: 1.60 x 2.00 / 2.42), the crown on the 8-px head
-export const HAT = {R: .66, crownR: .25, crownH: .30, gap: .003, rots: [0, 22.5, 45, -22.5], band: .06, lidR: .17};
+export const HAT = {R: .66, crownR: .25, crownH: .30, gap: .001, rots: [0, 22.5, 45, -22.5], band: .06, lidR: .17};
 function hat(p2) {
   const e = [], R = HAT.R;
   HAT.rots.forEach((a, i) => {
@@ -260,7 +261,7 @@ function glow(sprite) {
 export const SCAB = {L: 1.52, w: .045, d: .045, fittings: [[0, .06], [.50, .54], [1.52 - .085, 1.52 + .005]], hangers: [.15, .42]};
 function scabbard() {
   const L = SCAB.L, e = [];
-  e.push(box([-.02, 0, -.045], [.02, L - .06, .045], 'lacquer'));
+  e.push(box([-.02, -.002, -.045], [.02, L - .06, .045], 'lacquer'));   // (0.002 past the mouth collar's end: the two faces were in one plane and flickered)
   e.push(box([-.016, L - .06, -.04], [.016, L, .03], 'lacquer'));
   for (const s of [1, -1]) e.push(cardX('scab', s * .0215, {Z0: -.047, Z1: .047, Y0: 0, Y1: L}, {flipU: s < 0}));
   // fittings (brass): the mouth collar, the middle band, the chape at the tip
@@ -337,7 +338,7 @@ function itemSwordIcon() {
 // CUP.hand 0.10 out along the forearm from the grip (S2d round 2: 0.01 further out, its rim <= 0.03 into the fist's box at every hold);
 // bottle (pivot = the base centre): 0.14 x 0.30 (S2c's profile x 1.15), a lotus-scroll belly, held by the neck
 export const CUP = {r: .074, h: .072, centre: .036, hand: .10};
-export const BOTTLE = {h: .299, neck: .27};
+export const BOTTLE = {h: .299, neck: .30};                       // 12-22g: neck .27 -> .30, the fist's end no longer covers the rim she drinks from
 function cup() {
   const e = lathe('y', [0, 0, 0], [{a: [0, .06], r: .0675, tex: 'porcelain'}], {vFrom: .06, vTo: 0, n: 8});
   e.push(disc('y', [0, 0, 0], .002, .065, '-', 'porcelain'));
