@@ -4,12 +4,20 @@
 게임은 이 글을 읽지 않는다. 원본은 저장소의 `scarlet/tools/dev/rp_README.md` 이고, `scarlet/tools/dev/rp_release.sh` 가 아래에 버전 기록을 이어 붙여 zip 에 넣는다.
 
 - **데이터팩과 같은 날짜의 것을 쓴다.** 이 팩의 날짜는 리소스 팩 화면의 설명 줄 끝에, 데이터팩의 날짜는 `/data get storage rlk:config build` 에 있다. 데이터팩의 판 기록(`README.md` 12.3)이 어느 리소스팩이 필요한지 적는다.
-- 소리 파일은 없다(`assets/rlk/sounds.json` 은 `{}`). 모든 소리는 데이터팩이 바닐라의 소리로 낸다.
-- 큰 게임 `roguelike/` 의 리소스팩에서 갈라져 나왔다. 이 게임이 쓰지 않는 그림(다른 보스 · 몹 · 캐릭터 · 미니맵)도 아직 들어 있고, 보이지 않는다.
+- 소리 파일은 없다. 모든 소리는 데이터팩이 바닐라의 소리로 낸다.
+- 큰 게임 `roguelike/` 의 리소스팩에서 갈라져 나왔다. 이 게임이 쓰지 않는 파일(다른 보스 · 몹 · 캐릭터 · 미니맵)은 12-23e 부터 없다: 새 판을 낼 때마다 `rp_trim.py` 가 지운다(1절).
 
 ## 1. 저장소에 없다
 
 리소스팩은 git 에 없고, 마지막으로 보낸 zip 이 정본이다. 새 판은 그 zip 을 빈 폴더에 풀어 `rp_release.sh` 에 준다. 빈 폴더나 오래된 팩에서 시작하면 안 된다: 생성기는 자기 몫만 다시 만들고, 만드는 도구가 없는 그림은 이전 팩에서 온다.
+
+`rp_release.sh` 는 푼 폴더의 사본에 차례로 한다:
+1. 생성기를 돌려 모델 · 그림 · 글꼴 · 셰이더를 덮어쓴다.
+2. `rp_trim.py` 가 데이터팩이 쓰지 않는 파일을 지운다. 데이터팩에 적힌 이름에서 시작해 거기에 딸린 것(아이템 정의 → 모델 → 그림, 글꼴 → 글자 그림)만 남긴다. 데이터팩이 부르는 것이 팩에 없으면 멈춘다.
+3. `rplint.py` 로 검사한다(4절). 문제가 있으면 멈춘다.
+4. 설명 줄의 날짜와 버전 기록을 쓰고 zip 으로 묶는다.
+
+지운 그림은 다음 판에 돌아오지 않는다. 만드는 도구가 없는 옛 그림이 다시 필요하면 12-23 이나 그 전의 zip 에서 꺼내 이전 팩에 넣고 시작한다(데이터팩이 그 이름을 불러야 남는다).
 
 ## 2. 어디에 무엇이 있나 (`assets/`)
 
@@ -18,10 +26,17 @@
 | `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 홍련의 대사(빨강 252)를 제자리로 옮겨 그림자 · 금빛 이름 · 가는 줄 · 어두운 바탕과 함께 그린다. 컷신 중 관전자 메뉴의 글자를 지운다 | `build_player_hud.py`(대사의 몫은 `build_dialogue.py` 안에 있다) |
 | `minecraft/textures/gui/sprites/{hud,spectator,boss_bar}/**` | 투명한 바닐라 HUD 그림(핫바 · 경험치 · 하트 · 허기 · 갑옷 · 공기 · 관전자 메뉴 · 흰 보스바) | `build_player_hud.py` · `build_bossbar.py` |
 | `minecraft/lang/{en_us,ko_kr}.json` | 비운 글: 탈것 안내, 관전자 메뉴 | `build_player_rig.mjs` · `build_player_hud.py` |
-| `minecraft/atlases/items.json` | 아이템 그림의 목록. 생성기마다 자기 항목만 뺐다 넣으므로 순서는 돌린 차례에 따라 바뀐다 | 모두 |
+| `minecraft/textures/misc/enchanted_glint_item.png` | 마법 부여 반짝임을 금빛으로: 퍼펙트 패링 때의 칼 | `build_player_rig.mjs`(`build_player_beat.mjs`) |
+| `minecraft/textures/entity/zombie/husk.png` | 투명한 허스크: 홍련의 몸(보이는 것은 리그다) | `build_blank_tex.py` |
+| `minecraft/atlases/items.json` | 아이템 그림의 목록. 생성기는 자기 항목을 넣고, 쓰지 않는 항목은 `rp_trim.py` 가 뺀다 | 모두 |
 | `rlk/{items,models/item,textures}/player_motion/**` | 플레이어 아바타와 컷신 배우의 몸, 칼 | `build_player_rig.mjs` |
 | `rlk/{items,models/item,textures}/mboss/scarlet/**` | 홍련의 몸 · 모자 · 칼 · 소품 | `build_scarlet_rig.mjs` |
 | `rlk/{items,models/item,textures}/mboss/hr_kit/**` | 홍련의 이펙트 | `build_mboss_hr_fx.py` |
+| `rlk/{items,models/item}/hr_cine/**` | 컷신에서 홍련이 가르는 꽃잎의 두 쪽 | `build_blank_tex.py` |
+| `rlk/{items,models/item,textures}/mboss/bf_kit/cres_cyan.*` | 플레이어 평타의 칼빛 | 없음(이전 팩에서 온다) |
+| `rlk/{models/item,textures}/rift/**` | 킷의 `rift_*` 가 쓰는 모델과 그림 | 없음(이전 팩에서 온다) |
+| `rlk/items/{empty,claymore}.json` · `rlk/items/h/**` · `rlk/models/item/claymore.json` | 손에 든 아이템: 보이지 않는 채움 무기, 3인칭과 핫바에서 보이지 않는 무기 | 없음(이전 팩에서 온다) |
+| `rlk/textures/skin/{lumine,blank}.png` | 아바타와 컷신 배우의 스킨, 보이지 않는 마네킹의 스킨 | `build_player_rig.mjs` · `build_blank_tex.py` |
 | `rlk/items/fade/room.json` 과 그 모델 · 그림 | 사망 공간의 검은 안감 | `build_fade.py` |
 
 ## 3. 글꼴 (`rlk/font/*.json`)
@@ -44,7 +59,9 @@
 - 경로와 id 는 소문자 `[a-z0-9_.-/]` 만 쓴다. 하나만 어겨도 클라이언트가 아틀라스나 모델 묶음 전체를 버린다.
 - 글꼴 그림의 칸은 256 × 256 px 이하, `ascent` ≤ `height`. 넘으면 그 글자만 네모 상자로 나온다.
 - 코어 셰이더가 컴파일되지 않으면 클라이언트가 리소스팩을 통째로 버린다(보라 · 검정 그림). 고친 뒤에는 진짜 클라이언트로 켜서 로그의 `Couldn't compile` 을 본다(`scarlet/tools/dev/client/`).
-- 묶기 전에 `python3 scarlet/tools/dev/rplint.py <풀어 둔 팩>` 이 0 을 내야 한다.
+- 묶기 전에 `python3 scarlet/tools/dev/rplint.py <풀어 둔 팩>` 이 0 을 내야 한다(`rp_release.sh` 가 돌린다).
+- 바닐라의 파일을 새로 덮어쓰면(`assets/minecraft/**`) `rp_trim.py` 의 표 `VANILLA` 에 까닭과 함께 적는다. 표에 없는 것이 있으면 `rp_trim.py` 가 멈춘다.
+- 모델 · 그림 · 글꼴의 이름은 데이터팩에 온전히 적는다. 매크로로 이름을 조립해야 하면 앞부분은 적어 둔다(`rlk:mboss/hr_kit/$(kind)`): `rp_trim.py` 가 부르는 곳에서 값을 찾고, 찾지 못하면 그 폴더를 통째로 남긴다.
 
 ## 5. 버전 기록 (최신이 위, 데이터팩의 날짜와 같다)
 

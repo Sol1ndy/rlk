@@ -11,11 +11,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildRuntime} from './build_player_runtime.mjs';
 import {buildCine,cineAtlas} from './build_player_cine.mjs';
-import {beatClips,buildBeat,beatAtlas,glowShell,hotTextures,GLOW_MODELS} from './build_player_beat.mjs';
-import {buildScytheGeometry} from './scythe_geometry.mjs';
-import {buildSkirkWeaponGeometry} from './skirk_weapon_geometry.mjs';
+import {beatClips,buildBeat,glint} from './build_player_beat.mjs';
 import {buildPlayerSword} from './player_sword.mjs';
-import {buildNaviaWeaponGeometry} from './navia_weapon_geometry.mjs';
 import {paintWeaponTextures,spriteId} from './weapon_paint.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url));
 const arg=n=>{const i=process.argv.indexOf(n);return i<0?undefined:process.argv[i+1];};
@@ -122,18 +119,11 @@ function bodyModels(char,skin){
   json(path.join(assets,'items/player_motion',char,name+'.json'),{model:{type:'minecraft:model',model:`rlk:item/player_motion/${char}/${name}`,tints:[{type:'minecraft:custom_model_data',index:0,default:16777215}]}});
  }
 }
-const blocks=['black_concrete','red_concrete','orange_concrete','white_concrete','light_blue_concrete','purple_concrete','cyan_concrete','gray_concrete','blue_concrete','light_gray_concrete'];
-const solid=(from,to,tex,rotation)=>({from,to,faces:Object.fromEntries(['north','south','east','west','up','down'].map(k=>[k,{texture:'#'+tex,uv:[0,0,16,16]}])),...(rotation?{rotation}:{} )});
 const weaponSpan={}; // model px along +Y (butt..tip) per weapon model, for the sheath sparkle lines
 function weaponModels(){
- // `sword` is the player's (player_sword.mjs). The others stay as they are in the resource pack; this pack does not show them:
- // painted signature-weapon sprites (weapon_paint.mjs), Arlecchino's 붉은 달의 형상 scythe, Skirk's cryo_sword, and Navia's halberd and parasol gun (closed / open, swapped per
- // frame). Each model lists only the sprites it uses.
+ // 플레이어의 칼(player_sword.mjs). 그림은 weapon_paint.mjs 가 그린다. 모델에는 쓰는 그림만 적는다.
  paintWeaponTextures(rpRoot);
- const {spear,scythe}=buildScytheGeometry();
- const sword=buildPlayerSword(),{cryo_sword:cryo}=buildSkirkWeaponGeometry();
- const hotSprites=new Set();
- for(const[name,elements]of Object.entries({spear,scythe,sword,cryo_sword:cryo,...buildNaviaWeaponGeometry()})){
+ for(const[name,elements]of Object.entries({sword:buildPlayerSword()})){
   for(const el of elements)for(const v of[...el.from,...el.to])if(v<-16||v>32)throw new Error(name+': element outside -16..32');
   weaponSpan[name]=spanOf(elements);
   // the player's sword takes a colour like the body's parts: red while a burst skill glows (char/motion/tint/red)
@@ -142,17 +132,8 @@ function weaponModels(){
   const textures=Object.fromEntries(used.map(n=>[n,spriteId(n)]));textures.particle=textures[used[0]];
   json(path.join(assets,'models/item/player_motion/weapons',name+'.json'),{ambientocclusion:false,textures,elements:tinted});
   json(path.join(assets,'items/player_motion/weapons',name+'.json'),{model:{type:'minecraft:model',model:'rlk:item/player_motion/weapons/'+name,...(own&&{tints:[{type:'minecraft:custom_model_data',index:0,default:16777215}]})}});
-  // <name>_glow (round V): the weapon while it glows yellow-white (perfect parry): its own elements + an emissive shell of
-  // the same elements on the "hot" copies of its sprites (build_player_beat.mjs). The player's sword has none (12-22d: the glint).
-  if(!GLOW_MODELS.includes(name))for(const d of ['models/item','items'])fs.rmSync(path.join(assets,d,'player_motion/weapons',name+'_glow.json'),{force:true});
-  else{
-   used.forEach(n=>hotSprites.add(n));
-   json(path.join(assets,'models/item/player_motion/weapons',name+'_glow.json'),{ambientocclusion:false,textures:{...textures,...hotTextures(textures)},elements:[...elements,...glowShell(elements)]});
-   json(path.join(assets,'items/player_motion/weapons',name+'_glow.json'),{model:{type:'minecraft:model',model:'rlk:item/player_motion/weapons/'+name+'_glow'}});
-  }
  }
- // Round V: the hot sprites of the glow models and the two glow cards, appended to the atlas once (after the weapon sprites).
- beatAtlas(rpRoot,[...hotSprites].sort());
+ glint(rpRoot);
 }
 // one display's pose: reached in d ticks from what the client shows now
 const poseLine=(name,v,d=1)=>`data merge entity ${uid(name)} {interpolation_duration:${d},start_interpolation:0,transformation:${nbt(v)}}`;
@@ -181,9 +162,8 @@ for(const l of ['en_us','ko_kr']){
 }
 const atlasPath=path.join(rpRoot,'assets/minecraft/atlases/items.json');
 const atlas=fs.existsSync(atlasPath)?JSON.parse(fs.readFileSync(atlasPath,'utf8')):{sources:[]};
-// The cutscene actor's skins (build_player_cine.mjs), before the block aliases are re-appended: the same order on every run.
+// The cutscene actor's skin (build_player_cine.mjs).
 cineAtlas(atlas);
-for(const block of blocks){const sprite='rlk:player_motion/'+block;atlas.sources=atlas.sources.filter(s=>s.sprite!==sprite);atlas.sources.push({type:'minecraft:single',resource:'minecraft:block/'+block,sprite});}
 // Round Z (lane ZV): the rig rides the avatar (see RIDE_Y at the top). ${RIDER} = every display that rides it (the 11 parts rlk_pm
 // and the slash trail).
 const RIDERS=`@e[type=minecraft:item_display,tag=${RIDER}]`,AV='@e[type=minecraft:mannequin,tag=rlk_av,limit=1]';
@@ -212,6 +192,6 @@ json(atlasPath,atlas);
 buildCine({dpRoot,rpRoot,here,transform,bodyModels});
 const beat=beatClips(here,buildPlayerSword());
 const runtime=buildRuntime({fn,dpRoot,parts,uid,poseLine,nbt,transform,handSpark,backSpark,RIDE_Y,RIDER,beat});
-const beatReport=buildBeat({fn,json,assets,dpRoot,parts,uid,poseLine,nbtFeet,transform,weaponSpan,arg,beat,lie:runtime.lie});
+const beatReport=buildBeat({fn,dpRoot,parts,uid,poseLine,nbtFeet,transform,weaponSpan,arg,beat,lie:runtime.lie});
 for(const line of runtime.warn)console.log('avatar pose: '+line);
 console.log(`Built the player avatar: ${runtime.clips} clips (beat: ${beatReport.length} frames floor-checked).`);

@@ -20,7 +20,7 @@ function blade(u, v) {
 }
 const flat = c => () => hex(c);
 const grip = (u, v) => hex((v * 5) % 1 < .16 ? '#46526c' : '#232b3c');
-// sprite: [width, height, painter]; written and put in the atlas with the other weapons' (weapon_paint.mjs)
+// sprite: [width, height, painter]; written and put in the atlas by weapon_paint.mjs
 export const playerSwordSprites = () => ({ps_blade: [48, 512, blade], ps_side: [8, 8, flat('#93a4bc')], ps_grip: [8, 64, grip],
   ps_front: [8, 8, flat('#4a5670')], ps_end: [8, 8, flat('#343e54')], ps_top: [8, 8, flat('#6d7c98')]});
 

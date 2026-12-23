@@ -1,4 +1,4 @@
-// UV-mapped boxes for the painted player weapons (see weapon_paint.mjs).
+// UV-mapped boxes for the painted player weapon (player_sword.mjs).
 // box(from, to, spec): spec.front (faces facing +-Z), spec.side (+-X) and spec.cap (+-Y) are
 // {sprite, u:[axis, a, b], v:[axis, a, b]} — texture u runs from 0 at model coordinate a to
 // 1 at b along that in-plane axis (v likewise); a spec may instead give uv:[u0,v0,u1,v1]
@@ -59,29 +59,6 @@ export function card([x0, y0], [x1, y1], z, sprite, uv = [0, 0, 1, 1], rotation)
   for (const face of ['north', 'south']) {
     const [fuv, rot] = solveUV(face, lo.map(r4), hi.map(r4), fn);
     faces[face] = {texture: '#' + sprite, uv: fuv.map(v => r4(Math.min(16, Math.max(0, v)))), ...(rot ? {rotation: rot} : {})};
-  }
-  return {from: lo.map(r4), to: hi.map(r4), faces, ...(rotation ? {rotation} : {})};
-}
-// The same card in the ZY plane at x (east/west faces): u along +Z, v top -> bottom along -Y.
-export function cardX([z0, y0], [z1, y1], x, sprite, uv = [0, 0, 1, 1]) {
-  const lo = [x, y0, z0], hi = [x, y1, z1];
-  const fn = p => [16 * (uv[0] + (uv[2] - uv[0]) * (p[2] - z0) / (z1 - z0)),
-    16 * (uv[1] + (uv[3] - uv[1]) * (1 - (p[1] - y0) / (y1 - y0)))];
-  const faces = {};
-  for (const face of ['east', 'west']) {
-    const [fuv, rot] = solveUV(face, lo.map(r4), hi.map(r4), fn);
-    faces[face] = {texture: '#' + sprite, uv: fuv.map(v => r4(Math.min(16, Math.max(0, v)))), ...(rot ? {rotation: rot} : {})};
-  }
-  return {from: lo.map(r4), to: hi.map(r4), faces};
-}
-// Zero-thickness plate in the XY plane at z (both faces), e.g. an alpha-cut emblem.
-export function plate(cx, cy, size, z, sprite, rotation) {
-  const h = size / 2, lo = [cx - h, cy - h, z], hi = [cx + h, cy + h, z];
-  const fn = p => [16 * (p[0] - lo[0]) / size, 16 * (1 - (p[1] - lo[1]) / size)];
-  const faces = {};
-  for (const face of ['north', 'south']) {
-    const [uv, rot] = solveUV(face, lo, hi, fn);
-    faces[face] = {texture: '#' + sprite, uv, ...(rot ? {rotation: rot} : {})};
   }
   return {from: lo.map(r4), to: hi.map(r4), faces, ...(rotation ? {rotation} : {})};
 }

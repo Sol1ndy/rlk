@@ -678,7 +678,7 @@ LINES = {1: '꽃 속에 술 한 병 놓고,',  # CS0 the arrival: seated on the 
          21: '달빛과 바람을 안주 삼아... 말일세.',  # the ending: the two under the moon (a long hold)
          22: '어디 보자, 낭자네에선 이렇게 인사한다고 들었는데...',  # the ending: she turns round for the farewell greeting (a long hold)
          23: '당신의 기억이 이어지기를.'}  # the ending: the hat tipped, the last words before the black
-LINE_NAME = '홍련'                    # who speaks: the name over every line (사용자 12-24)
+LINE_NAME = '홍련'                    # who speaks: the name over every line (사용자 12-23)
 # LINE_AT[id] = (where, tick, ticks on screen): where = a clip (its played tick; the sequence / pattern playing it calls
 # the line at that tick); the clip event l<id> sits at the same tick.
 LINE_AT = {1: ('intro', 258, 54), 2: ('intro', 340, 60), 3: ('intro', 462, 60), 4: ('intro', 540, 84),

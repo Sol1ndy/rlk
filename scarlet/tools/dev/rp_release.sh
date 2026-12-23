@@ -12,6 +12,9 @@ python3 "$H/tools/build_player_hud.py" --datapack "$H" --resourcepack "$W/rp"
 python3 "$H/tools/build_skill_fx.py" --resourcepack "$W/rp"
 # (홍련의 대사: 글꼴 rlk:talk · rlk:talk_n, 연꽃, 글꼴의 라이선스. 셰이더는 위의 build_player_hud.py 가 쓴다)
 python3 "$H/tools/build_dialogue.py" --datapack "$H" --resourcepack "$W/rp"
+# (여기까지가 생성기다. 데이터팩이 쓰지 않는 파일을 지우고 검사한다: 문제가 있으면 멈추고 zip 을 만들지 않는다)
+python3 "$H/tools/dev/rp_trim.py" "$W/rp" --datapack "$H"
+python3 "$H/tools/dev/rplint.py" "$W/rp"
 python3 - "$W/rp" "$2" "$3" "$H/tools/dev/rp_README.md" <<'PY'
 import re, sys
 rp, stamp, note, doc = sys.argv[1:]

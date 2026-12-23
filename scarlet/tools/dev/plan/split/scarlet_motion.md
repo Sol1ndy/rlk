@@ -147,5 +147,6 @@ bash tools/dev/regen_all.sh                                                     
 - `tools/dev/sim/hr/vb/fightcam.py`: 플레이어의 눈에서 본 그림(동작 + 궤적). `windups.py`: 예고 자세 표.
 - 게임에서 한 패턴만 보기: `/function rlk:boss/test/pattern {id:99}`(AI 멈춤) 뒤에 `{id:번호}`. 12-22e 까지는 이렇게 시작한 패턴에서 몸이 패턴 시계보다 한 틱 늦어 칼 빛이 칼을
   앞질렀다. 이제 실제 전투와 같다(`core.py` 의 `test`).
-- 검사(팩 밖의 사본에서): `tools/dev/sim/hr/tests/` 의 `test_blade` · `test_kit` · `test_clips_h1c` · `test_cine` · `test_contact` `<팩 폴더>`, `test_rig --dp <팩> --rp <리소스팩>`.
+- 검사(팩 밖의 사본에서): `tools/dev/sim/hr/tests/` 의 `test_blade` · `test_kit` · `test_clips_h1c` · `test_cine` · `test_contact` `<팩 폴더>`, `test_rig --dp <팩> --rp <리소스팩>`(이 시험이 보는
+  `item_sword` 는 보내는 리소스팩에 없다: 푼 사본에 `build_scarlet_rig.mjs` 를 돌려 넣고 준다).
   `pat_p1` · `pat_p2` · `pat_ghost` · `test_gauge` · `test_bal_hr` · `test_step` 은 `roguelike/` 의 함수도 필요하다: 그 데이터팩의 사본에 이 팩의 `boss/scarlet` 과 `tools` 를 넣은 폴더를 준다.

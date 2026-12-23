@@ -10,9 +10,7 @@
 //                 pose must also survive a rebuilt avatar and a /reload. dmOn 1 = the death has the rig: every entry of the runtime
 //                 returns while it is on. Who dies lying on the floor (a knockdown) stays lying until the black screen: `lie`, the
 //                 first pose of the clip kd_lie.
-//   RP            the light of the glowing sword: the enchantment glint's texture, repainted warm (glint()). The glow variants of the
-//                 other weapon models (<weapon>_glow: its own elements + an emissive shell of the same elements on yellow-white "hot"
-//                 copies of its sprites) and the wg/* cards stay in the resource pack for other packs.
+//   RP            the light of the glowing sword: the enchantment glint's texture, repainted warm (glint())
 //   clip options: `ground` / `contact` (tick ranges: the lower foot / the lowest corner of the leg boxes stands on the floor and the
 //   ankles stay where they are, so a kneel never floats or slides), a key's `blade` as a direction, "arm", or {rest: [x, z], lift,
 //   max} (the sword's tip is let down to the floor along that heading, at most `max` degrees), `roll` (degrees about the blade),
@@ -23,9 +21,7 @@
 // --beat-debug-dp <dir>: beat_dbg/spawn, beat_dbg/<clip>/<t> for the drawing tool tools/dev/sim/cb/beat_sheet.py.
 import fs from 'node:fs';
 import path from 'node:path';
-import {png, paint, WEAPON_SPRITES} from './weapon_paint.mjs';
-import {naviaWeaponSprites} from './navia_weapon_paint.mjs';
-import {playerSwordSprites} from './player_sword.mjs';
+import {png} from './weapon_paint.mjs';
 
 const rad = d => d * Math.PI / 180;
 const mul = (a, b) => { const [x, y, z, w] = a, [X, Y, Z, W] = b; return [w * X + x * W + y * Z - z * Y, w * Y - x * Z + y * W + z * X, w * Z + x * Y - y * X + z * W, w * W - x * X - y * Y - z * Z]; };
@@ -170,7 +166,6 @@ const elPoints = elements => elements.flatMap(el => [el.from[0], el.to[0]].flatM
 }))));
 // a rig weapon: the grip at the model's centre, the blade along +Y
 const rigGeo = (elements, scale) => ({axis: [0, 1, 0], pts: elPoints(elements).map(p => p.map(x => x * scale))});
-export const HELD_SWORDS = ['iron_sword', 'diamond_sword', 'netherite_sword'];
 
 // {pparry, pdodge, death: {length, marks, keys: the dense body frames, frames: [{tick, pose}] with the sword solved into the hand}}
 export function beatClips(here, swordElements) {
@@ -182,90 +177,24 @@ export function beatClips(here, swordElements) {
   }));
 }
 
-// ---- glow geometry ---------------------------------------------------------------------------------------------------------
-// The emissive shell of a rig weapon: every element once more, 0.3 px larger on each side, with the same faces and UVs on the
-// "hot" copy of each sprite (the weapon's own painting pushed to yellow-white, a little transparent), light emission 15, no
-// shading: the model itself turns yellow-white and follows every cut-out of its sprites (a flat-colour shell would turn the
-// scythe's crescent quad into a rectangle).
-export const GLOW_MODELS = ['spear', 'scythe', 'cryo_sword', 'navia_halberd'];     // other packs' (the avatar's sword: glint())
-export function glowShell(elements, inflate = 0.3) {
-  return elements.map(el => ({
-    from: el.from.map(x => Math.max(-16, x - inflate)), to: el.to.map(x => Math.min(32, x + inflate)),
-    ...(el.rotation ? {rotation: el.rotation} : {}), shade: false, light_emission: 15,
-    faces: Object.fromEntries(Object.entries(el.faces).map(([k, f]) => [k, {...f, texture: f.texture + '_hot'}]))}));
-}
-export const hotTextures = textures => Object.fromEntries(Object.entries(textures).filter(([k]) => k !== 'particle').map(([k, v]) => [k + '_hot', v + '_hot']));
-const SPR = n => 'rlk:player_motion/weapons/' + n;
-const HOT = [255, 246, 196], GLINT = [255, 226, 140];
-function sprites(rpRoot, hot) {
-  const dir = path.join(rpRoot, 'assets/rlk/textures/player_motion/weapons');
-  fs.mkdirSync(dir, {recursive: true});
-  const px = (w, h, f) => { const a = Buffer.alloc(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) a.set(f(x, y).map(v => Math.max(0, Math.min(255, Math.round(v)))), (y * w + x) * 4); return png(w, h, a); };
-  // <sprite>_hot: the sprite at half resolution (the UVs are relative), 90 % toward yellow-white (ref_pd.md: #FDF7D4 /
-  // #F5C058), alpha 235 where the sprite is opaque (round W, review T3-07: at 72 % / 205 the dark red scythe read orange-brown)
-  const all = {...WEAPON_SPRITES, ...naviaWeaponSprites(), ...playerSwordSprites()}, names = [];
-  for (const name of hot) {
-    const [w, h, fn] = all[name], hw = Math.max(8, w >> 1), hh = Math.max(8, h >> 1), buf = paint(hw, hh, fn);
-    for (let i = 0; i < hw * hh; i++) {
-      if (!buf[i * 4 + 3]) continue;
-      for (let k = 0; k < 3; k++) buf[i * 4 + k] = Math.round(buf[i * 4 + k] + (HOT[k] - buf[i * 4 + k]) * 0.9);
-      buf[i * 4 + 3] = 235;
-    }
-    fs.writeFileSync(path.join(dir, name + '_hot.png'), png(hw, hh, buf));
-    names.push(name + '_hot');
-  }
-  // wglow_blade: for the vanilla sword sprite (blade on the texture diagonal): a hot line along the blade in a soft halo
-  fs.writeFileSync(path.join(dir, 'wglow_blade.png'), px(64, 64, (x, y) => {
-    const u = (x + 0.5) / 64, v = 1 - (y + 0.5) / 64, along = (u + v) / 2, off = Math.abs(u - v) / Math.SQRT2;
-    const span = Math.max(0, Math.min(1, (along - 0.2) / 0.12)) * Math.max(0, Math.min(1, (1.0 - along) / 0.06));
-    const core = Math.exp(-((off / 0.035) ** 2)), halo = Math.exp(-((off / 0.13) ** 2)) * 0.55;
-    const al = Math.max(core, halo) * span;
-    return [255, 247 - 30 * (1 - core), 205 - 90 * (1 - core), 235 * al];
-  }));
-  // wglow_orb: a round yellow-white light (a catalyst character's hand)
-  fs.writeFileSync(path.join(dir, 'wglow_orb.png'), px(32, 32, (x, y) => {
-    const r = Math.hypot(x - 15.5, y - 15.5) / 15.5, core = Math.exp(-((r / 0.28) ** 2)), halo = Math.exp(-((r / 0.62) ** 2)) * 0.6;
-    return [255, 248 - 26 * (1 - core), 210 - 95 * (1 - core), r > 1 ? 0 : 240 * Math.max(core, halo)];
-  }));
-  return [...names, 'wglow_blade', 'wglow_orb'];
-}
 // The avatar's sword glows with the enchantment glint (an item display with enchantment_glint_override). The client darkens a model's
 // faces by their direction, light emission or not, so a shell painted yellow-white looked olive in most poses. The glint is added on
 // top of the faces and is bright whichever way they look. Its texture is the client's one for every enchanted item (this pack has none).
-function glint(rpRoot) {
+const GLINT = [255, 226, 140];
+export function glint(rpRoot) {
   const dir = path.join(rpRoot, 'assets/minecraft/textures/misc'), n = 64, a = Buffer.alloc(n * n * 4);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const s = .85 + .15 * Math.sin(2 * Math.PI * (x + y) / n); a.set([...GLINT.map(v => Math.round(v * s)), 255], (y * n + x) * 4); }
   fs.mkdirSync(dir, {recursive: true});
   fs.writeFileSync(path.join(dir, 'enchanted_glint_item.png'), png(n, n, a));
   fs.writeFileSync(path.join(dir, 'enchanted_glint_item.png.mcmeta'), '{"texture": {"blur": true}}\n');
 }
-// Atlas entries, appended once after the weapon sprites (weapon_paint.mjs) and before the rig's block aliases are re-appended.
-// hot = the sprite names the glow models use (build_player_rig.mjs collects them from the models' faces).
-export function beatAtlas(rpRoot, hot) {
-  glint(rpRoot);
-  const names = sprites(rpRoot, hot), p = path.join(rpRoot, 'assets/minecraft/atlases/items.json');
-  const atlas = JSON.parse(fs.readFileSync(p, 'utf8')), known = new Set(atlas.sources.map(s => s.sprite || s.resource));
-  for (const n of names) if (!known.has(SPR(n))) atlas.sources.push({type: 'minecraft:single', resource: SPR(n)});
-  fs.writeFileSync(p, JSON.stringify(atlas, null, 2) + '\n');
-}
 
 // ---- everything else -------------------------------------------------------------------------------------------------------
-export function buildBeat({fn, json, assets, dpRoot, parts, uid, poseLine, nbtFeet, transform, weaponSpan, arg, beat, lie}) {
+export function buildBeat({fn, dpRoot, parts, uid, poseLine, nbtFeet, transform, weaponSpan, arg, beat, lie}) {
   const M = 'rlk:char/motion', D = `${M}/death`, AV = '@e[type=minecraft:mannequin,tag=rlk_av,limit=1]', RIG = '@e[type=minecraft:item_display,tag=rlk_pm]';
   const SKIN = '@e[type=minecraft:item_display,tag=rlk_pm,tag=!rlk_pm_weapon]', sword = uid('weapon');
   const GEN = '# Generated by tools/build_player_beat.mjs';
   const GLOW = 'shadow_strength:0.99f,brightness:{sky:15,block:15}';
-  // ---- RP: the mannequin swords' glow variants and the orb ----
-  const card = (tex, a, b, z) => ({from: [a, a, z], to: [b, b, z], shade: false, light_emission: 15,
-    faces: {north: {texture: '#glow', uv: [16, 0, 0, 16]}, south: {texture: '#glow', uv: [0, 0, 16, 16]}}});
-  json(path.join(assets, 'models/item/player_motion/wg/blade.json'), {ambientocclusion: false, textures: {glow: SPR('wglow_blade'), particle: SPR('wglow_blade')},
-    elements: [card('glow', -2, 18, 6.9), card('glow', -2, 18, 9.1)]});
-  const orbEl = (ax) => ({from: ax === 'x' ? [8, 3, 3] : ax === 'y' ? [3, 8, 3] : [3, 3, 8], to: ax === 'x' ? [8, 13, 13] : ax === 'y' ? [13, 8, 13] : [13, 13, 8], shade: false, light_emission: 15,
-    faces: Object.fromEntries((ax === 'x' ? ['east', 'west'] : ax === 'y' ? ['up', 'down'] : ['north', 'south']).map(k => [k, {texture: '#glow', uv: [0, 0, 16, 16]}]))});
-  json(path.join(assets, 'models/item/player_motion/wg/orb.json'), {ambientocclusion: false, textures: {glow: SPR('wglow_orb'), particle: SPR('wglow_orb')}, elements: ['x', 'y', 'z'].map(orbEl)});
-  json(path.join(assets, 'items/player_motion/wg/orb.json'), {model: {type: 'minecraft:model', model: 'rlk:item/player_motion/wg/orb'}});
-  for (const s of HELD_SWORDS) json(path.join(assets, 'items/player_motion/wg', s + '.json'), {model: {type: 'minecraft:composite', models: [
-    {type: 'minecraft:model', model: 'minecraft:item/' + s}, {type: 'minecraft:model', model: 'rlk:item/player_motion/wg/blade'}]}});
 
   // ---- floor check (display space: y is up; a part box corner c of the model sits at t + R(q)(-cx, cy, -cz) * s) ----
   const BOX = {head: [[-.28, 0, -.28], [.28, .53, .28]], body: [[-.27, -.77, -.14], [.27, .02, .14]],

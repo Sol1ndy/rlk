@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The spoken lines on the screen (사용자 12-24: 「자막 디자인도 좀 예쁘게 바꿔봐. 홍련이 말한다는 것도 좀 써놓고」): the speaker's name in gold, a thin gold rule
+"""The spoken lines on the screen (사용자 12-23: 「자막 디자인도 좀 예쁘게 바꿔봐. 홍련이 말한다는 것도 좀 써놓고」): the speaker's name in gold, a thin gold rule
 with a small red lotus in its middle, and under it the line, typed letter by letter; a soft dark ground behind.
 
     python3 tools/build_dialogue.py [--datapack <pack root>] [--resourcepack <unpacked resource pack>]
@@ -37,7 +37,7 @@ from mboss_scarlet import api  # noqa: E402
 
 TALK = ROOT / 'tools/talk'
 # ------------------------------------------------------------------ the design (units: 1/270 of the picture's height)
-LINE_SIZE, NAME_SIZE, OVER = 8, 9.2, 10             # font sizes and texels per unit (12-24, the user: smaller letters; it was 10, 11.5, 8)
+LINE_SIZE, NAME_SIZE, OVER = 8, 9.2, 10             # font sizes and texels per unit (12-23e, the user: smaller letters; it was 10, 11.5, 8)
 ROW = {'name': -43.0, 'rule': -37.8, 'line': -27.0}  # baselines, from the lower edge of the picture
 TOP = -171.0                                        # the whole block moved up by this: in the fight, under her bar at the largest GUI scale
 RULE_HALF, RULE_GAP, RULE_THICK = 80.0, 8.6, 0.45

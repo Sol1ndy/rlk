@@ -197,6 +197,12 @@ if 'burst' in PARTS:
     go('1', lay=5, layS=0); r = []
     for k in range(3): o = run(60, shift('1', [(2, 5)])); r.append(sk('#layS')); run(10, lambda k: dict(slot=5))
     ck('the slot of the Shift is known after two dodges', r[1] >= 2, r)
+    r = []
+    for n in ALL:          # nothing known at first; three dodges; then the number before the Shift
+        go('1', lay=0, layS=0)
+        for _ in range(3): run(60, shift('1', [(2, 5)])); run(10, lambda k: dict(slot=5))
+        sk('#bu', 32); o = run(24, shift('1', [(4, 8)], [(2, n)])); r.append([x[1] for x in burst(o)])
+    ck('after three dodges the whole setting is known: the number before the Shift is that burst skill', r == [[n] for n in ALL], r)
     s.look = (); R_ = random.Random(8); bad = []; n_ = 0
     for w in ('9', '1'):
         for _ in range(60):

@@ -5,8 +5,8 @@
 //   node tools/build_player_rig.mjs --datapack <dp> --resourcepack <unpacked RP> [--cine-allow] [--cine-debug-dp <dir>
 //                                   [--cine-debug-clips a,b | all] [--cine-debug-step N]]
 //
-// One rig for all 7 characters: the avatar's skeleton (transform() of build_player_rig.mjs) at scale 1.0, 11 item displays
-// (the rig's part list), the current character's skin and one sword (`cine_sword` = the player rig's `sword` model). The 5
+// The avatar's skeleton (transform() of build_player_rig.mjs) at scale 1.0, 11 item displays (the rig's part list), the
+// character's skin and one sword (`cine_sword` = the player rig's `sword` model). The 5
 // clips (cs0, cs1, repel, ending, coda) are written as channel tracks in tools/player_motion/cine/clips.mjs and solved by
 // tools/player_motion/cine/lib.mjs; they play on the sequence clock: the module writes its tick into `#cavT cine` and calls
 // char/cine/tick. The whole displacement of a clip (the manifest's `shift`) is inside the display transforms: the entities
@@ -15,9 +15,9 @@
 // Writes (owned, rebuilt from scratch on every run)
 //   DP  data/rlk/function/char/cine/**            spawn, play {clip}, tick, face {yaw}, stop + the compiled clips
 //   RP  assets/rlk/textures/skin/lumine.png      copied from tools/player_motion/cine/skin/lumine.png (her profile texture)
-//       assets/rlk/{models/item,items}/player_motion/{lumine,clorinde,ronova,nefer}/<part>.json   (bodyModels(), as the rig
-//       characters' parts)   assets/rlk/items/player_motion/weapons/cine_sword.json   (the `sword` model: 0 new atlas px)
-//       items-atlas entries rlk:skin/{lumine,clorinde,ronova,nefer} (added once, before the rig's block aliases)
+//       assets/rlk/{models/item,items}/player_motion/lumine/<part>.json   (bodyModels())
+//       assets/rlk/items/player_motion/weapons/cine_sword.json   (the `sword` model: 0 new atlas px)
+//       items-atlas entry rlk:skin/lumine (added once)
 //   tools/player_motion/cine/<clip>.json          the solved clips in the player_motion format (generated: edit clips.mjs)
 //   tools/player_motion/cine/manifest.json        per clip the length and, per tick, the root shift, the blade's hilt and
 //                                                 tip and both hands in the stage frame (+ calls, tags, contacts, checks)
@@ -46,13 +46,12 @@ import {len, sub, slerp, lerp} from './mboss_rig_math.mjs';
 // the angle between two rotations in degrees (the written quaternions are rounded: normalised here)
 const qAngle = (a, b) => { const d = Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]) / (Math.hypot(...a) * Math.hypot(...b)); return 2 * Math.acos(Math.min(1, d)) * 180 / Math.PI; };
 
-// scarlet/ pack: Lumine is the only character (#charN 1). roguelike/tools/build_player_cine.mjs keeps the other six.
+// Lumine is the only character (#charN 1).
 export const CINE_CHARS = [                      // #charN -> the part models' folder and the skin
   {n: 1, id: 'lumine', key: 'lumine', skin: 'lumine', rig: false},
 ];
 const NEW_SKINS = CINE_CHARS.filter(c => !c.rig).map(c => 'rlk:skin/' + c.skin);
-// The 4 skins the item atlas does not have yet. Called before the rig's block aliases are re-appended, so the entry order
-// is the same on every run.
+// The skins the item atlas does not have yet (added once: the entry order is the same on every run).
 export function cineAtlas(atlas) {
   for (const resource of NEW_SKINS) if (!atlas.sources.some(s => s.type === 'minecraft:single' && s.resource === resource && !s.sprite)) atlas.sources.push({type: 'minecraft:single', resource});
 }
@@ -95,7 +94,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   const errors = [], warns = [];
   const fail = (what, list) => { if (list.length) (allow ? warns : errors).push(`${what} (${list.length}): ${list.slice(0, 8).join('; ')}${list.length > 8 ? '; ...' : ''}`); };
 
-  // ---- resource pack: Lumine's skin, the part models of the 4 characters without a rig, the one sword -----------------------
+  // ---- resource pack: Lumine's skin, her part models, the one sword --------------------------------------------------------
   const assets = path.join(rpRoot, 'assets/rlk');
   fs.mkdirSync(path.join(assets, 'textures/skin'), {recursive: true});
   fs.copyFileSync(path.join(cineDir, 'skin/lumine.png'), path.join(assets, 'textures/skin/lumine.png'));

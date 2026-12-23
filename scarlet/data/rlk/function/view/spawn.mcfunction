@@ -17,6 +17,8 @@ execute positioned ~ ~1.62 ~ positioned ^ ^ ^6 run summon minecraft:marker ~ ~ ~
 # 진짜 플레이어: 투명 · 중력 없음 · 몹과 같은 팀(몹이 진짜 플레이어를 노리지 않게)
 effect give @s minecraft:invisibility infinite 0 true
 attribute @s minecraft:gravity base set 0
+# 아바타가 떨어진 높이는 타고 있는 진짜 플레이어에게도 낙하 피해로 온다: 피해는 어차피 지우지만 화면이 기울고 다치는 소리가 나므로 처음부터 받지 않는다
+attribute @s minecraft:fall_damage_multiplier base set 0
 # 바닐라 3인칭(F5)을 눌러도 카메라가 물러나지 않게
 attribute @s minecraft:camera_distance base set 0
 team join rlk_cam @s

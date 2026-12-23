@@ -8,6 +8,7 @@ effect clear @s minecraft:invisibility
 # 예전 판의 달리기 시야 수정자(지금은 붙이지 않음)
 attribute @s minecraft:movement_speed modifier remove rlk:view_sprint
 attribute @s minecraft:gravity base set 0.08
+attribute @s minecraft:fall_damage_multiplier base reset
 attribute @s minecraft:camera_distance base reset
 team join rlk_stun @s
 team leave @e[tag=rlk_mob]

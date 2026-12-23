@@ -163,7 +163,7 @@
 | 9 | `tools/build_skill_fx.py` | `player/sk/fx/**` | 글꼴 `rlk:skfx` |
 | 10 | `tools/build_dialogue.py` | `view/talk/**` | 글꼴 `rlk:talk` · `rlk:talk_n`(글자 파일 `talk.ttf`), 연꽃 그림, 글꼴의 라이선스. 셰이더의 몫은 이 파일에 있고 8 이 `core/text` 에 끼워 넣는다 |
 | — | `node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>` | `boss/scarlet/rig/**` · `tools/scarlet_rig_manifest.json` | 홍련 리그 모델 · 텍스처 |
-| — | `node tools/build_player_rig.mjs --datapack . --resourcepack <RP>` | `char/motion/**` · `char/cine/**` | 아바타 · 무기 · 배우 모델 |
+| — | `node tools/build_player_rig.mjs --datapack . --resourcepack <RP>` | `char/motion/**` · `char/cine/**` | 아바타 · 칼 · 배우 모델 |
 | — | `build_bossbar.py --resourcepack <RP>` | `bossui/**` | 보스바 글꼴 · 텍스처 |
 | — | `build_fade.py` · `build_blank_tex.py` | — | 화면 페이드 · 투명 텍스처 |
 
@@ -177,7 +177,7 @@
 
 `build_bossbar.py` 는 데이터팩 `bossui/**` 도 쓰지만 리소스팩이 있어야 돌아서 `regen_all.sh` 밖이다. `bossui/` 를 손으로 고치지 말고 이것을 돌린다.
 리그 생성기(`build_player_rig.mjs`)는 `regen_all.sh` 밖이다. `tools/player_motion/**` · `tools/player_sword.mjs`(아바타의 칼)나 리그 생성기를 고쳤을 때만 돌린다(약 30초).
-리소스팩에도 쓰므로 `<RP>` 에는 풀어 둔 리소스팩의 사본을 준다. 동작만 고쳤으면 리소스팩의 내용은 그대로다(`atlases/items.json` 의 항목 순서만 바뀔 수 있다).
+리소스팩에도 쓰므로 `<RP>` 에는 풀어 둔 리소스팩의 사본을 준다. 동작만 고쳤으면 리소스팩의 내용은 그대로다.
 
 홍련의 리그 생성기(`build_scarlet_rig.mjs`)도 `regen_all.sh` 밖이다(약 3분). `tools/scarlet_{clips,cine,pose,retarget,geometry}.mjs` 를 고쳤을 때 돌리고, 이어서 아바타 리그 생성기, 마지막에
 `regen_all.sh` 를 돌린다. 이 순서를 지킨다: 컷신의 배우는 홍련 리그가 쓰는 `tools/dev/sim/hr/cine/her_tracks.json` 을 읽고, 칼 궤적과 신호의 자리는 `tools/scarlet_blade_track.json` 에서 나온다.
@@ -188,13 +188,14 @@
 bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-23> '<한 줄 설명>' <나올 zip>
 ```
 
-리소스팩은 저장소에 없다. 12-23 은 `roguelike/` 의 12-13c 를 풀어 이 스크립트를 돌리면 다시 나온다.
+생성기 다음에 `tools/dev/rp_trim.py` 가 데이터팩이 쓰지 않는 파일을 지우고, `tools/dev/rplint.py` 가 검사한다. 어느 쪽이든 문제를 찾으면 멈추고 zip 을 만들지 않는다.
+리소스팩은 저장소에 없다. 마지막으로 보낸 zip 이 정본이고 다음 판은 그것에서 만든다. 폴더와 글꼴의 표, 만드는 도구가 없는 그림, 규칙: `tools/dev/rp_README.md`(zip 안의 README 도 이것이다).
 
 ## 7. 게이트 (팩 루트 `scarlet/` 에서)
 
 1. `bash tools/dev/regen_all.sh` 가 `failures: 0` 을 낸다. 커밋 뒤 한 번 더 돌리면 `git status --short` 가 비어 있다.
 2. `python3 tools/check_mboss_pack.py` 가 `0 problem(s)` 를 낸다.
-3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 25줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
+3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 26줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
    - `char/cine/c/`
    - `mboss/hz/p/{c,r,b}/` · `mboss/pj/{b,h}/`
    - `player/def/fx/g/t_` · `view/talk/l/`(홍련의 대사)
@@ -270,14 +271,14 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 - 베타 · 버스트 스킬이 생긴 뒤의 균형(홍련의 체력 · 피해, 스킬의 계수, 템페스트의 회복)은 다시 맞추지 않았다. `hrfair`(`tools/dev/sim/hr/review/bal/`)로 잰다.
 - 몹 생성기가 없다(8절). 튜토리얼 몹은 지금 흐름의 자리 표시 몹이다(11.3).
 - 아바타의 스킨은 루미네다. 사용자 스킨은 아직 없다(바꾸는 법: `tools/dev/plan/split/avatar.md` 1절).
-- 리소스팩 12-23(`rlk_hud_resourcepack_1223.zip`)은 `roguelike/` 의 12-13c 전체에 새 칼, 홍련의 새 효과 그림과 고친 모델, 플레이어의 HUD, 스킬의 이펙트를 더한 것이다(12.3). 이 팩이 쓰는 몫만 잘라 낸 zip 은 아직 없다.
+- 리소스팩에는 12-23e 부터 이 게임이 쓰는 것만 있다(6절 `rp_trim.py`). 데이터팩이 이름을 부르면 남으므로, 흐름이 부르지 않는 시험 함수만 쓰는 킷의 그림도 들어 있다.
 - `plaza` 경기장(n 0)은 레지스트리 형식 때문에 남았고, `load` 가 늘 그 청크를 고정한다. 쓰는 보스가 없으니 빼도 된다.
 - `tools/dev/sim/` · `tools/dev/plan/` 은 `roguelike/` 에서 그대로 옮긴 시험 도구 · 문서다.
   - 지운 시스템의 스위트(ap · ar · az · ch2 · ch3 · dt · it · mb* · navia · rd · tele · tk · z*)가 남아 있다.
   - 홍련 스위트 `hr/` 는 고정 스탯 · 물리 타격에 맞춰 다시 보지 않았다.
 - `tools/mboss_scarlet/api.py` 의 단계별 파일 소유 표(`_OWN_FILES` · `FILES_9_1`)는 개발 기록이다. 지운 경로(`items/` · `player/hr_moon` …)를 그대로 적고 있다.
-- 1절의 「생성기 계약 때문에 남은 것」(리그 `ev_*` 동작 · 배우 `coda` · 효과 킷 `ev_*` · `arrive_rift` 프리셋)은 부르는 곳이 없다. 리소스팩을 새로
-  자를 때 리그 · 배우 · 킷 생성기에서 함께 빼면 된다(킷 그림의 자리 번호가 바뀌므로 리소스팩과 같이).
+- 1절의 「생성기 계약 때문에 남은 것」(리그 `ev_*` 동작 · 배우 `coda` · 효과 킷 `ev_*` · `arrive_rift` 프리셋)은 부르는 곳이 없다. 빼려면 리그 ·
+  배우 · 킷 생성기에서 함께 빼고 새 리소스팩을 낸다(킷 그림의 자리 번호가 바뀐다).
 - 손으로 쓴 몇 파일의 주석이 아직 나루카미 · 커스텀 몹을 말한다(`player/def/judge` · `ghost_on` · `dodge_stamp` · `beat/hold_on` · `beat/clock` ·
   `death/av_place`). 코드 줄은 없다.
 - 시험 봇 `tools/dev/prof/bot.py` 의 `swapf`(F 키)는 이제 패링을 누른다(26.3 의 player_action 7). 다만 공격에 맞춰 패링 · 닷지하는 봇
@@ -489,7 +490,7 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 이 팩은 오버월드를 평지로 바꾸므로(`data/minecraft/dimension/overworld.json`) **월드를 만들 때** 넣어야 한다. 이미 있는 월드에 넣지 않는다: 접속하자마자
 **인벤토리와 입은 장비가 지워지고**(`player/reset_one` 의 `clear`), 세계 규칙 · 게임 모드가 바뀌고, 골짜기가 옛 지형 위 공중에 지어진다.
 
-1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1223.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
+1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1223e.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
    꼭 있어야 한다: 게이지와 스킬 안내를 화면 구석으로 보내는 것이 리소스팩의 셰이더다.
 2. 새 월드 만들기 → 「데이터 팩」 → `scarlet.zip` 을 창에 끌어다 놓고 선택됨 쪽으로 옮긴다. `roguelike` 데이터팩은 함께 넣지 않는다. 월드 종류는
    무엇이든 된다(팩의 차원 정의가 쓰인다). 처음부터 다시 하기(11.9)와 시험 명령(11.7)을 쓰려면 치트를 켜고 만든다.
@@ -501,6 +502,9 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 
 ### 12.3 판 기록 (최신이 위)
 
+- **12-23e** 홍련의 대사를 새 모양으로 그린다(사용자): 금빛 이름 「홍련」, 연꽃이 있는 가는 줄, 흰 대사. 컷신에서는 화면 아래, 전투 중에는 체력바 아래에 나온다. 글자 크기는 GUI 배율과 관계없이 같다.
+  대사의 글과 나오는 때는 그대로다. 옛 맵의 보스 · 캐릭터에서 남은 파일을 지웠다(사용자): 리소스팩은 zip 13.4MB → 2.0MB(파일 6,827 → 2,395개). 게임의 내용은 같다.
+  높은 데서 떨어져 착지하면 화면이 기울고 다치는 소리가 나던 것을 없앴다. **새 리소스팩 12-23e**: 데이터팩과 함께 바꾼다. 월드는 그대로 쓴다.
 - **12-23d** 홍련의 대사 23줄(등장 · 2페이즈 전환 · 엔딩 · 전투 중 한 줄)이 다시 나온다. 12-23 에서 게임 안의 글자를 지울 때 원작의 대사까지 지운 것을 되돌렸다. 글과 나오는 때는 12-22g 와 같다.
   주는 피해와 받는 피해가 모두 1.5배다(사용자; 3절). 사망 화면의 「사망했습니다!」와 「돌아가기」도 12-22g 그대로 되살렸다(사용자). 다른 글자(안내 · 이름 · 건너뛰기 안내)는 그대로 비어 있다. 리소스팩은 12-23 그대로.
 - **12-23c** 베타 스킬이 「우클릭 + 숫자」를 함께 눌렀을 때만 나간다. 우클릭만으로는 누르고 있어도 아무것도 나가지 않고, 추가타도 같은 조합을 한 번 더 눌러야 나간다. 전에는 1번을 고른 채 우클릭을 누르고
