@@ -94,7 +94,9 @@ const itemId = m => `rlk:mboss/scarlet/${m}`;
 const TAGS = n => ['rlk_room', 'rlk_mb_aux', 'rlk_mb_part', 'rlk_hr_part', 'rlk_hr_' + n];
 const SHADOW_TAGS = STUB.shadow.tags;
 const CULL = {width: 8, height: 8}, VIEW_RANGE = 2;
-const swap = (n, model) => `data modify entity ${uuidOf(n)} item.components."minecraft:item_model" set value "${itemId(model)}"`;
+// a part's other model (the face's blink, a hand that opens): through the item slot, not `data modify`: an NBT edit makes the client start the part's
+// glide again from where it stands, so a blink during a turn of the head left the face behind the head for some ticks (12-22f)
+const swap = (n, model) => `item modify entity ${uuidOf(n)} contents {type:"minecraft:set_components",components:{"minecraft:item_model":"${itemId(model)}"}}`;
 
 // ---- resource pack: models, items, sprites, atlas ----------------------------------------------------------------------------
 const models = allModels();
@@ -263,10 +265,10 @@ function planOf(passes, c) {
 // SH0': the sheathe entry's free blade on the new scabbard axis (probe: ending 304, the hand-held scabbard, sh at 304)
 let SH0P = null, HAT_FACE = null;
 const FLIGHT_SRC = {};
-function solveClip(c) {
+function solveClip(c, over = null) {      // (over(q, t): the pose channels of tick t as solved, changed: the way in from the glide below)
   const base = baseOf(c), ks = accumulate(c, base);
   const switches = hatSwitches(ks), cuts = c.cuts || [], loop = c.loop && c.loop[1] === c.len;
-  const flight = HAT_FLIGHTS[c.name];
+  const flight = over ? null : HAT_FLIGHTS[c.name];      // (the way in is solved for the sword arm only)
   const flightSrc = flight ? {A: sampleClip(c, flight.t0, ks, base).hwP, B: sampleClip(c, flight.t1, ks, base).hwP} : null;
   const evTicks = new Set(Object.values(c.events));   // (the solver turns no blade at a clip event: V1 clear guard)
   // (V1: a one-shot clip's blend-in ticks, before its first key ends at f0 (the compile below): never shown, the rig blends there from
@@ -281,7 +283,7 @@ function solveClip(c) {
       const t = i - warm, tt = t < 0 ? t + c.len : t;
       const p = sampleClip(c, tt, ks, base);
       const ref = refCore(p, refPrev); refPrev = ref.prev;
-      const qq = overlay(retarget(p, c.name, tt), c.name, tt, {sh0: c.name === 'ending' ? SH0P : null, hatSwitches: switches, cuts, flight: fctx, flightSrc});
+      const q0 = overlay(retarget(p, c.name, tt), c.name, tt, {sh0: c.name === 'ending' ? SH0P : null, hatSwitches: switches, cuts, flight: fctx, flightSrc}), qq = over ? over(q0, tt) : q0;
       const o = solve(qq, hist, plan ? plan[tt] : {}, {pass, clip: c.name, t: tt, ref, ev: evTicks.has(tt), pre: t >= 0 && tt < pre0});
       out.push({o, p, q: qq, t: tt, ref});
     }
@@ -339,11 +341,30 @@ function segmentsCut(seq, n, cuts, minFirst) {
   }
   return out;
 }
+// 12-22f: nothing is sent to a part while it is hidden (scale 0). A key that only moved it there came right after the one that hid it, and a
+// display starts every new interpolation from what it drew last: the hide key is never drawn quite to its end, and not at all when the client
+// reads two server ticks in one of its own. The part then stood there again and shrank over the whole length of the next key: her bare sword
+// hung before her chest for five seconds after she had sheathed it (the ending). Before it shows again it is put where it will appear, still
+// at scale 0 and two ticks ahead. keyList: [{at, dur, from, to, pose}] (the pose before it = seq[from]; pose = one that is no frame).
+function quietHidden(keyList, seq) {
+  const out = [];
+  for (const k of keyList) {
+    const hid = !shown(seq[k.from]);
+    if (hid && !shown(seq[k.to]) && k.at > 0) continue;
+    const last = out[out.length - 1];
+    if (hid && last && shown(seq[k.to])) {
+      const at = Math.max(last.at + Math.max(1, last.dur), k.at - 2);
+      if (at < k.at) out.push({at, dur: 0, from: last.to, to: k.from, pose: {...seq[k.dur ? k.from : k.to], s: [0, 0, 0]}});
+    }
+    out.push(k);
+  }
+  keyList.splice(0, keyList.length, ...out);
+}
 // big swings keyed every tick (PLAN §2.5): the runs of >= 4 consecutive authored key ticks (the swings, spins, draws and flips
 // the clips author tick by tick); every part that moves there keys at each of those ticks (S2c: the hidden skirt / lock parts
 // no longer key, so the moving parts' own keys carry the run)
 function denseTicks(c) {
-  const ts = c.keys.map(k => k[0]), out = new Set();
+  const ts = (c.flow ? c.denseKeys : c.keys).map(k => k[0]), out = new Set();   // (a flow clip: its blade layer)
   let s = 0;
   for (let i = 1; i <= ts.length; i++) {
     if (i < ts.length && ts[i] === ts[i - 1] + 1) continue;
@@ -462,7 +483,57 @@ const cineTracks = {};
 const bladeTrack = {};
 // round W (lane WB): f0 = the tick the sword's first key ends at (a one-shot clip blends in from the pose before it until then:
 // the track's ticks before f0 are never shown as they stand)
-const bladeF0 = {}, bladeSw = {};
+const bladeF0 = {}, bladeGl = {}, bladeSw = {};
+// 12-22f: the way in from the clip before. Every attack starts from the guard, the blade low across her front; in phase 2 most of them follow
+// the glide, whose blade trails behind her left side: the clip's first keys then threw the blade forward into the guard within one tick (up
+// to 160 deg) and back again. So these clips have a second set of first keys for the sword arm, used when the clip before was the glide:
+// in n ticks from the trailing blade to the pose the clip holds at tick n, the bearing and the hand going the short way (round her front
+// where that pose is at her right side). n = when the wind-up stands, at most 10 t before the first hit. CHAIN_IN: the same for a clip that
+// follows another one's follow-through: the finisher starts api.ULT_AFTER t after the last ring cut (P1 the 4th, P2 the 5th: at = the
+// last tick shown of rings, when = the ticks of hrRigT that mean it)
+const GLIDE_IN = {a1: 4, a2: 4, a3: 4, a4: 4, a6: 4, a9: 6, a10: 5, d4: 4, tri: 4, ult: 7, hcut: 5, blue: 5, kcut: 5, mx: 5, nb: 7, rings: 4, q_grab: 5, backstep: 6, grog_in: 4};
+// a glide just begun (its tick 0 .. 2) has not taken the blade back yet: the guard's own first keys are the shorter way then, for the clips
+// that wind up on her left up to its tick 1 (the sword's largest turn in one tick, both ways measured from every tick of the glide)
+const glideFrom = n => ['a2', 'a3', 'hcut', 'blue', 'kcut', 'mx', 'grog_in'].includes(n) ? 2 : 3;
+const SWORD_ARM = ['arm_l', 'forearm_l', 'sword', 'sword_glow'];
+const CHAIN_IN = {ult: [{from: 'rings', at: 49, when: '..54'}, {from: 'rings', at: 59, when: '55..'}]};
+const BLADE_CH = ['cB', 'cR', 'th', 'gF', 'gB', 'gE', 'gD'], rollOf = q_ => q_.tw + 90 * (1 - q_.ed);
+const SOLVED = {}, solved = name => SOLVED[name] = SOLVED[name] || solveClip(CLIPS.find(x => x.name === name));
+function wayIn(c, F, compiledD, keyLists, f0, from_, at_) {
+  const n = GLIDE_IN[c.name], G = solved(from_)[at_], Z = F[n].q, cl = {...c, len: n, events: {}, cuts: []};
+  // (bearings count from her hips; what the arm keeps from the pose before is its place against her chest)
+  const A = {...G.q}, dTor = F[0].q.tor[1] - G.q.tor[1];
+  A.cB += dTor; A.gB += dTor;
+  const ease = t => { const x = t / n; return .5 * (x + x * x * (3 - 2 * x)); };
+  const W = solveClip(cl, (q_, t) => {
+    if (t >= n) return q_;
+    const u = ease(t), out = {...q_, ed: 1, tw: rollOf(A) + (rollOf(Z) - rollOf(A)) * u};
+    for (const k of BLADE_CH) out[k] = A[k] + (Z[k] - A[k]) * u;
+    return out;
+  });
+  // the shoulder: until f0 her chest is on its own first key (from the glide to the clip's pose of f0), not where the clip has it: the arm goes with it
+  const conj = a => [-a[0], -a[1], -a[2], a[3]], qm = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+    a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+  // the turn of an arm about its own length depends on the way it came (a straight arm says nothing about it): what is left of it at tick n
+  // against the clip's own pose is spread over the n ticks
+  const axisQ = (a, deg) => { const h = deg * Math.PI / 360, s_ = Math.sin(h); return [a[0] * s_, a[1] * s_, a[2] * s_, Math.cos(h)]; };
+  const twist = Object.fromEntries(['arm_l', 'forearm_l'].map(p => { const r = qm(conj(W[n].o[p].q), F[n].o[p].q), k = r[3] < 0 ? -1 : 1; return [p, 2 * Math.atan2(k * r[1], k * r[3]) * 180 / Math.PI]; }));
+  if (flag('--debug-glide')) console.log(`${from_} ${at_} -> ${c.name}: left at tick ${n}`, ['arm_l', 'forearm_l', 'sword'].map(p => `${p} ${qAngle(W[n].o[p].q, F[n].o[p].q).toFixed(0)} deg (about its length ${(twist[p] || 0).toFixed(0)}) ${len(sub(W[n].o[p].t, F[n].o[p].t)).toFixed(3)} b`).join(', '));
+  const to = written(F[f0].d.torso), from = written(G.d.torso), pose = (part, t) => {
+    if (t >= n) return F[n].d[part];
+    const o = W[t].o[part], T = fromDisplay('torso', t < f0 ? interp(from, to, t / f0) : compiledD.torso[t]), S = W[t].o.torso;
+    const Q = qm(T.q, conj(S.q)), at = sub(T.t, rot(Q, S.t)), tw = twist[part] ? qm(o.q, qm(axisQ([0, 1, 0], twist[part] * t / n), conj(o.q))) : [0, 0, 0, 1];
+    return toDisplay(part, {...o, t: add(at, rot(Q, o.t)), q: qm(Q, qm(tw, o.q))});
+  };
+  const out = [];         // [tick, part, duration, display pose]
+  for (const part of SWORD_ARM) {
+    if (HIDDEN.includes(part)) continue;
+    for (let t = 0; t < n; t++) out.push([t, part, 1, pose(part, t + 1)]);
+    const k = keyLists[part].keyList.find(x => x.at < n && x.at + x.dur > n);       // (a key of the clip runs through tick n: go on to its end)
+    if (k) out.push([n, part, k.at + k.dur - n, keyLists[part].seq[k.to]]);
+  }
+  return {n, keys: out};
+}
 const trackPoint = v => [+v[0].toFixed(4), +v[1].toFixed(4), +(-v[2]).toFixed(4)];
 const trackOf = F => F.map(fr => {
   const A = fr.o._anchors, q = fr.q;
@@ -541,8 +612,9 @@ for (const c of CLIPS) {
   // its event key, the face / the worn hat on the head) leaves another during the blend-in
   const evT = [...new Set(Object.values(c.events))].filter(t => t >= 2 && t < c.len).sort((x, y) => x - y);
   const f0 = Math.min(c.blend ?? 3, ...evT, c.len);
-  // no dense / event / re-key split falls inside a one-shot clip's blend-in (its ticks before f0 come from the previous clip's pose
-  // in game); a floor or planted-foot split may, and then the parts riding that part's group split with it (syncFirst)
+  // no split falls inside a one-shot clip's blend-in: its ticks before f0 come from the previous clip's pose in game, so the solved
+  // floor and foot of those ticks are never on the screen (12-22f: a floor or planted-foot split there made her shins end their first
+  // key one tick after the pattern's start while the thighs took three: her knees opened and her feet jumped half a block)
   const free = t => c.loop || t >= f0;
   const syncFirst = Object.fromEntries(PART_NAMES.map(n => [n, new Set()])), firstEnd = {};
   const compilePart = n => {
@@ -573,6 +645,7 @@ for (const c of CLIPS) {
     for (let guard = 0; guard < 400; guard++) {
       const W = seq.map(written); let worst = null;
       for (const [a, b] of segs) for (let t = a + 1; t < b; t++) {
+        if (!free(t)) continue;
         const y = lowAt(t, interp(W[a], W[b], (t - a) / (b - a)));
         if (y < -.005 && (!worst || y < worst.y)) worst = {a, b, t, y};
       }
@@ -586,7 +659,7 @@ for (const c of CLIPS) {
       for (let guard = 0; plantedT.size && guard < 200; guard++) {
         const W = seq.map(written); let worst = null;
         for (const [a, b] of segs) for (let t = a + 1; t < b; t++) {
-          if (!plantedT.has(t)) continue;
+          if (!plantedT.has(t) || !free(t)) continue;
           const e = Math.abs(lowAt(t, interp(W[a], W[b], (t - a) / (b - a))) - lowAt(t, W[t]));
           if (e > .006 && (!worst || e > worst.e)) worst = {a, b, t, e};
         }
@@ -613,15 +686,18 @@ for (const c of CLIPS) {
     for (const [a, b] of segs) {
       const turn = qAngle(seq[a].q, seq[b].q);
       const pop = !shown(seq[a]) && shown(seq[b]);
-      if (b - a === 1 && snapAt.has(b) && (turn > 60 || pop || len(sub(seq[a].t, seq[b].t)) > .25)) { keyList.push({at: b, dur: 0, to: b}); snapped = b; continue; }
+      if (b - a === 1 && snapAt.has(b) && (turn > 60 || pop || len(sub(seq[a].t, seq[b].t)) > .25)) { keyList.push({at: b, dur: 0, from: a, to: b}); snapped = b; continue; }
       if (turn > 118 && shown(seq[a]) && shown(seq[b])) partMotion.push(`${c.name} ${n} t${a}-${b}: ${turn.toFixed(0)} degree key (ambiguous slerp)`);
-      if (a === snapped) { if (b - a > 1) keyList.push({at: a + 1, dur: b - a - 1, to: b}); }
-      else keyList.push({at: a, dur: b - a, to: b});
+      // (12-22f: a longer one waits two ticks: a client that reads the snap and the key after it in one of its own ticks never draws the snap,
+      // and the part then slid from its place before the cut over the whole length of the key)
+      if (a === snapped) { const w = b - a >= 4 ? 2 : 1; if (b - a > w) keyList.push({at: a + w, dur: b - a - w, from: a, to: b}); }
+      else keyList.push({at: a, dur: b - a, from: a, to: b});
     }
+    quietHidden(keyList, seq);
     // S2c: a hidden part (in the skin already: one fixed scale-0 transform from the solver) keys once, at tick 0
     if (HIDDEN.includes(n)) {
       if (seq.some(v => JSON.stringify(written(v)) !== JSON.stringify(written(seq[0])))) throw new Error(`hidden part ${n} moves in ${c.name}`);
-      keyList.splice(0, keyList.length, {at: 0, dur: 0, to: 0});
+      keyList.splice(0, keyList.length, {at: 0, dur: 0, from: 0, to: 0});
     }
     // what the client shows each tick (the first key starts from the clip's own tick-0 pose)
     const W = seq.map(written), cv = new Array(seq.length);
@@ -631,7 +707,7 @@ for (const c of CLIPS) {
       for (let t = 0; t < seq.length; t++) {
         const cur = d > 0 && t < k0 + d ? interp(from, tgt, (t - k0) / d) : tgt;
         const k = byAt.get(t);
-        if (k) { from = t === 0 ? W[0] : cur; tgt = W[k.to]; k0 = t; d = k.dur; }
+        if (k) { from = t === 0 ? W[0] : cur; tgt = k.pose ? written(k.pose) : W[k.to]; k0 = t; d = k.dur; }
         cv[t] = d > 0 && t < k0 + d ? interp(from, tgt, (t - k0) / d) : tgt;
       }
     }
@@ -772,7 +848,7 @@ for (const c of CLIPS) {
       const pts = worldPoints(modelOn(n, F[t].p), n, fromDisplay(n, v));
       if (!pts.length) continue;
       const y = Math.min(...pts.map(P => P[1]));
-      if (y < -.01) floorErrors.push(`${c.name} t${t} ${n}: lowest point ${y.toFixed(3)} b`);
+      if (y < -.01 && free(t)) floorErrors.push(`${c.name} t${t} ${n}: lowest point ${y.toFixed(3)} b`);
       const over = Math.max(...pts.map(P => cullOverhang(P, CULL)));
       if (over > 0) cullWarn.push(`${c.name} t${t} ${n} ${over.toFixed(2)} b`);
       if (t && !cuts.includes(t) && shown(compiledD[n][t - 1])) { const a = qAngle(compiledD[n][t - 1].q, v.q); if (a > 120) motionErrors.push(`${c.name} ${n} t${t - 1}->${t}: ${a.toFixed(0)} degrees`); }
@@ -780,12 +856,25 @@ for (const c of CLIPS) {
     for (const n of ['sword', 'scabbard']) { const P = tipOf(F[t], n); if (P && P[1] < (n === 'sword' ? .0 : 0)) floorErrors.push(`${c.name} t${t} ${n} tip ${P[1].toFixed(3)} b`); }
   }
   // the keys as shipped and the 1-key turn errors of the final compile of every part
+  // 12-22f: the lead-in of a loop. A walk keyed tick by tick has a first key of one tick: when an attack ended, her whole body was in the
+  // walk within that tick. So a loop whose first keys are shorter than its blend has a start key of its own in the first cycle after
+  // rig/play: at tick 0 every part goes to the pose of tick f0 in f0 ticks. The ticks 0 .. f0 - 1 of every later cycle are the runner's
+  // ticks len .. len + f0 - 1; after them it goes on at f0
+  const lead = c.loop && c.loop[0] === 0 && c.loop[1] === c.len && PART_NAMES.some(n => !HIDDEN.includes(n) && keyLists[n].keyList[0].to < f0) ? f0 : 0;
+  // (ways[i]: used at #gl i + 1: 1 = after the glide)
+  const ways = GLIDE_IN[c.name] ? [['glide', 4], ...(CHAIN_IN[c.name] || []).map(x => [x.from, x.at])].map(([a, t]) => wayIn(c, F, compiledD, keyLists, f0, a, t)) : [], way = ways[0] || null;
+  for (const [i, w] of ways.entries()) for (const [t, n, dur, v] of w.keys) { add_(t, `execute if score #gl ${OBJ}T matches ${i + 1} run data merge entity ${uuidOf(n)} {start_interpolation:0,interpolation_duration:${dur},transformation:${nbt(v)}}`); keys++; }
+  const addC = (t, l) => { if (!lead) add_(t, l); else if (t < c.len) { add_(t, l); if (t < lead) add_(c.len + t, l); } };      // (a line of clip tick t, in every cycle)
   for (const n of PART_NAMES) {
     const {keyList, seq, partMotion} = keyLists[n];
     motionErrors.push(...partMotion);
-    for (const k of keyList) { add_(k.at, `data merge entity ${uuidOf(n)} {start_interpolation:0,interpolation_duration:${k.dur},transformation:${nbt(seq[k.to])}}`); keys++; }
+    const put_ = (t, dur, to, pre = '', pose = null) => { add_(t, `${pre}data merge entity ${uuidOf(n)} {start_interpolation:0,interpolation_duration:${dur},transformation:${nbt(pose || seq[to])}}`); keys++; };
+    if (lead) put_(0, ...(HIDDEN.includes(n) ? [0, 0] : [lead, lead]));
+    const own = way && SWORD_ARM.includes(n) && !HIDDEN.includes(n) ? `execute unless score #gl ${OBJ}T matches 1${ways.length > 1 ? '..' + ways.length : ''} run ` : '';
+    for (const k of keyList) if (!lead || !HIDDEN.includes(n)) put_(k.at < lead ? c.len + k.at : k.at, k.dur, k.to, way && k.at < way.n ? own : '', k.pose);
     if (n === 'sword') {
       bladeF0[c.name] = Math.min(c.len, ...keyList.filter(k => k.at === 0).map(k => k.to));
+      if (way) bladeGl[c.name] = way.n;      // (after the glide the blade is where the track has it from this tick on)
       // the sword part as the client shows it each tick (translation, left rotation): the blade between two ticks is the
       // interpolation of these (blade.py Shown), not of the blade's end points
       bladeSw[c.name] = compiledD[n].map(v => ({p: v.t.map(x => +x.toFixed(5)), q: v.q.map(x => +x.toFixed(5))}));
@@ -794,25 +883,26 @@ for (const c of CLIPS) {
   // discrete channels: hands and face (model swaps through rig/m/*), the re-parent states (stored), at tick 0 and changes
   F.forEach((fr, t) => {
     const prv = t ? F[t - 1].p : null;
-    for (const [ch, part] of Object.entries(HAND_PART)) if (!prv || fr.p[ch] !== prv[ch]) add_(t, `function ${NS}/m/${part}/${fr.p[ch]}`);
-    if (!prv || fr.p.face !== prv.face) add_(t, `function ${NS}/m/face/${fr.p.face}`);
+    for (const [ch, part] of Object.entries(HAND_PART)) if (!prv || fr.p[ch] !== prv[ch]) addC(t, `function ${NS}/m/${part}/${fr.p[ch]}`);
+    if (!prv || fr.p.face !== prv.face) addC(t, `function ${NS}/m/face/${fr.p.face}`);
     for (const [ch, st] of Object.entries(STATE_STORE)) if (!prv || fr.p[ch] !== prv[ch]) {
       const i = STATE_VALUES[ch].indexOf(fr.p[ch]);
       if (i < 0) throw new Error(`clip ${c.name} t${t}: ${ch} = ${fr.p[ch]} is not a contract value`);
-      add_(t, `scoreboard players set @s ${OBJ}${st} ${i}`);
+      addC(t, `scoreboard players set @s ${OBJ}${st} ${i}`);
     }
   });
   // tick 0: show a hidden rig
   const head0 = `execute if score @s ${OBJ}S matches 1 run scoreboard players set @s ${OBJ}S 0`;
   byTick.has(0) ? byTick.get(0).unshift(head0) : add_(0, head0);
-  for (const [t, L] of Object.entries(c.lines || {})) for (const l of L) add_(+t, l);
+  for (const [t, L] of Object.entries(c.lines || {})) for (const l of L) addC(+t, l);
   const ticks = [...byTick.keys()].sort((x, y) => x - y);
   for (const t of ticks) fn(`c/${c.name}/k/${t}`, byTick.get(t));
   keyFiles += ticks.length; keyLines += keys;
   // runner: loop (whole clip) / plays a hold span through then holds / holds the last pose
   const lp = c.loop;
   const head = [`# ${c.name}: ${c.len} t${lp ? (lp[1] === c.len ? `, loops ${lp[0]}-${lp[1]}` : ` (hold span ${lp[0]}-${lp[1]})`) : ', holds the last pose'}. @s = rig anchor.`];
-  if (lp && lp[1] === c.len) head.push(`execute if score @s ${OBJ}T matches ${c.len}.. run scoreboard players set @s ${OBJ}T ${lp[0]}`);
+  if (lead) head[0] = head[0].replace('. @s = rig anchor.', `; the first ${lead} t lead in from the pose before, ticks 0-${lead - 1} of a later cycle are ${c.len}-${c.len + lead - 1}. @s = rig anchor.`);
+  if (lp && lp[1] === c.len) head.push(`execute if score @s ${OBJ}T matches ${c.len + lead}.. run scoreboard players set @s ${OBJ}T ${lead || lp[0]}`);
   else head.push(`execute if score @s ${OBJ}T matches ${c.len + 1}.. run return run scoreboard players set @s ${OBJ}T ${c.len + 1}`);
   const leaf = list => list.map(t => `execute if score @s ${OBJ}T matches ${t} run return run function ${NS}/c/${c.name}/k/${t}`);
   const tree = list => {
@@ -836,13 +926,17 @@ for (const c of CLIPS) {
     return out;
   };
   fn(`c/${c.name}/run`, [...head, ...tree(ticks)]);
+  // (#gl: what does she come from? asked before the clip id changes. A glide that has just begun or is only queued - a flinch ended
+  // and the attack was picked at once, or she closed in on a player who came toward her - still has the blade before her: glideFrom)
+  const glq = way ? [`scoreboard players set #gl ${OBJ}T 0`, `execute if score @s ${OBJ}C matches ${CLIPS.find(x => x.name === 'glide').id} if score @s ${OBJ}T matches ${glideFrom(c.name)}.. run scoreboard players set #gl ${OBJ}T 1`,
+    ...ways.slice(1).map((_, i) => { const x = CHAIN_IN[c.name][i]; return `execute if score @s ${OBJ}C matches ${CLIPS.find(y => y.name === x.from).id} if score @s ${OBJ}T matches ${x.when} run scoreboard players set #gl ${OBJ}T ${i + 2}`; })] : [];
   fn(`play/${c.name}`, [`# Play clip ${c.name} (${c.len} t) from its tick 0 at the next rig/tick (event e lands on the e-th rig/tick after this call). @s = rig anchor.`,
-    `scoreboard players set @s ${OBJ}C ${c.id}`, `scoreboard players set @s ${OBJ}T -1`]);
-  fn(`start/${c.name}`, [`# Start clip ${c.name} now (tick 0 applied immediately). @s = rig anchor.`, `scoreboard players set @s ${OBJ}C ${c.id}`,
+    ...glq, `scoreboard players set @s ${OBJ}C ${c.id}`, `scoreboard players set @s ${OBJ}T -1`]);
+  fn(`start/${c.name}`, [`# Start clip ${c.name} now (tick 0 applied immediately). @s = rig anchor.`, ...glq, `scoreboard players set @s ${OBJ}C ${c.id}`,
     `scoreboard players set @s ${OBJ}T 0`, `function ${NS}/c/${c.name}/k/0`]);
-  anchorTable[c.name] = Object.fromEntries(ANCHORS.map(a => [a, [...F.map(fr => fmtA(fr.o._anchors[a])), fmtA(F[c.len].o._anchors[a])]]));
+  anchorTable[c.name] = Object.fromEntries(ANCHORS.map(a => [a, [...F, ...F.slice(1, lead + 1), F[lead || c.len]].map(fr => fmtA(fr.o._anchors[a]))]));
   if (c.name === 'idle' || c.name === 'ev_give') KEEP_F[c.name] = F.map(fr => ({o: fr.o, p: fr.p, q: fr.q, d: fr.d}));
-  clipInfo[c.name] = {id: c.id, len: c.len, loop: lp ? [...lp] : null, events: c.events, owner: c.owner, key_files: ticks.length, keys,
+  clipInfo[c.name] = {id: c.id, len: c.len, loop: lp ? [...lp] : null, ...(lead ? {lead} : {}), ...(way ? {glide_in: way.n, glide_from: glideFrom(c.name)} : {}), ...(ways.length > 1 ? {chain_in: CHAIN_IN[c.name]} : {}), events: c.events, owner: c.owner, key_files: ticks.length, keys,
     keys_per_tick: +(keys / (c.len + 1)).toFixed(1), source: c.src || '', note: c.note || '', authored: !!byName[c.name] && !byName[c.name].placeholder, ...(byName[c.name]?.placeholder ? {placeholder: true} : {})};
   if (debugDp && (debugClips.includes('all') || debugClips.includes(c.name))) {
     for (let t = 0; t <= c.len; t += debugStep) {
@@ -1127,7 +1221,7 @@ const manifest = {
     layout: 'player avatar (tools/build_player_rig.mjs bodyModels = tools/arlecchino_geometry.mjs P1_SPECS) with its slim 3-px arms (the user\'s skin is a slim skin)',
     regions: SKIN_REGIONS, px: SKIN.px, body_px: SKIN.bodyPx, head0: SKIN.head0, inflate_px: {head: SKIN.inflHead, body: SKIN.infl}, inflate_ends: 'all',
     specs: BODY_SPECS, map: SKIN_MAP, hidden: HIDDEN, face_overlays: FACE_FX,
-    _doc: 'map: model -> [region, row start, row end] (the base box shows the region\'s base layer, the second box its outer layer, inflated on all six sides). specs: the avatar\'s box specs (from / to in model units about the pivot [8, 8, 8], uv / over = [u, v, w, h, d], rows start..end). hidden: parts the skin already shows (model empty, scale 0). face_overlays: [col, row, cols, rows] of the 8 x 8 face painted by face_fx.'},
+    _doc: 'map: model -> [region, row start, row end] (the base box shows the region\'s base layer, the second box its outer layer, inflated on all six sides). specs: the avatar\'s box specs (from / to in model units about the pivot [8, 8, 8]; the forearms and shins 0.02 px wider on each side, the thighs as much narrower: no two side planes in one at a joint, uv / over = [u, v, w, h, d], rows start..end). hidden: parts the skin already shows (model empty, scale 0). face_overlays: [col, row, cols, rows] of the 8 x 8 face painted by face_fx.'},
   item_sword: {model: itemId('item_sword'), length: ITEM_SWORD.len, display_scale: MODEL_SCALE.item_sword, display: ITEM_DISPLAY, toss_offset: DIMS.item_sword.toss_offset,
     icon: {model: itemId('item_sword_icon'), contexts: ICON_CONTEXTS, display: ICON_DISPLAY, dims: ICON,
       _doc: 'F-I (HR-03): items/item_sword.json selects on display_context: these contexts show the icon model (drawn in GUI px), every other one (the hands, item_display none) the rig model'}},
@@ -1151,9 +1245,9 @@ if (!ONLY) json(path.join(here, 'scarlet_rig_manifest.json'), manifest);
 {
   // one clip per line (a clip edit is a one-line diff); --only writes the partial track beside the partial rig
   const names = Object.keys(bladeTrack);
-  const body = names.map(n => ` ${JSON.stringify(n)}: ${JSON.stringify({f0: bladeF0[n] ?? 0, ...Object.fromEntries(['b', 't', 'c', 'h', 'k', 'on'].map(k => [k, bladeTrack[n].map(x => x[k])])), sp: (bladeSw[n] || []).map(x => x.p), sq: (bladeSw[n] || []).map(x => x.q)})}`).join(',\n');
+  const body = names.map(n => ` ${JSON.stringify(n)}: ${JSON.stringify({f0: bladeF0[n] ?? 0, ...(bladeGl[n] ? {gl: bladeGl[n]} : {}), ...Object.fromEntries(['b', 't', 'c', 'h', 'k', 'on'].map(k => [k, bladeTrack[n].map(x => x[k])])), sp: (bladeSw[n] || []).map(x => x.p), sq: (bladeSw[n] || []).map(x => x.q)})}`).join(',\n');
   put(ONLY ? path.join(dp, 'blade_track.json') : path.join(here, 'scarlet_blade_track.json'),
-    `{"blade": [${SWORD.bladeLo}, ${SWORD.tip}],\n "_doc": "Generated by tools/build_scarlet_rig.mjs (do not edit): per fight clip tick 0..len the blade base b and tip t, her chest c, head h and hat crown k as [left, up, forward] blocks from her feet in her own frame; on = the drawn sword shows; f0 = the tick the sword's first key ends at (before it the rig blends in from the pose before the clip); sp / sq = the sword part's translation / left rotation as the client shows them each tick (display frame; the blade runs along its local +y from SWORD.bladeLo to SWORD.tip, the top-level blade).",\n "clips": {\n${body.replace(/^ /gm, '  ')}\n }}\n`);
+    `{"blade": [${SWORD.bladeLo}, ${SWORD.tip}],\n "_doc": "Generated by tools/build_scarlet_rig.mjs (do not edit): per fight clip tick 0..len the blade base b and tip t, her chest c, head h and hat crown k as [left, up, forward] blocks from her feet in her own frame; on = the drawn sword shows; f0 = the tick the sword's first key ends at (before it the rig blends in from the pose before the clip); gl = the tick the way in from the glide ends at (clips with one); sp / sq = the sword part's translation / left rotation as the client shows them each tick (display frame; the blade runs along its local +y from SWORD.bladeLo to SWORD.tip, the top-level blade).",\n "clips": {\n${body.replace(/^ /gm, '  ')}\n }}\n`);
 }
 if (process.env.HR_TIMES) console.log('solve ms per clip', JSON.stringify(clipTime));
 console.log(`Built the Scarlet rig: ${PART_NAMES.length} parts, ${CLIPS.length} clips (${missing.length} stand-ins; cine: ${CINE_SOURCE}), ${keyFiles} key files, ${keyLines} keys, ` +

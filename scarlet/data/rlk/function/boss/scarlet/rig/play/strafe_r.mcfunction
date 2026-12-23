@@ -1,3 +1,3 @@
-# Play clip strafe_r (20 t) from its tick 0 at the next rig/tick (event e lands on the e-th rig/tick after this call). @s = rig anchor.
+# Play clip strafe_r (14 t) from its tick 0 at the next rig/tick (event e lands on the e-th rig/tick after this call). @s = rig anchor.
 scoreboard players set @s hrRigC 5
 scoreboard players set @s hrRigT -1

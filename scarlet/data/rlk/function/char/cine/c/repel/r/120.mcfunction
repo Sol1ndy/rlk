@@ -1,4 +1,4 @@
-# repel: the segments running across tick 120, sent one tick after the snap.
+# repel: the segments running across tick 120, sent two ticks after the snap.
 data merge entity 524c4b4d-4349-4e45-8000-000000000000 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.01537f,1.46518f,1.99063f],left_rotation:[-0.10756f,-0.0193f,0.00665f,0.99399f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000001 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.01537f,1.46518f,1.99063f],left_rotation:[0.11656f,-0.05454f,0.00641f,0.99166f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000002 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.35387f,1.34359f,1.92413f],left_rotation:[0.65929f,0.35557f,-0.16768f,0.64093f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}

@@ -1,0 +1,3 @@
+# A8 pattern tick 1.
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a8b1] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4379f,0.7879f,0.313f],left_rotation:[-0.1998f,0.239f,-0.051f,-0.9489f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_1,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.5405f,0.8987f,0.1213f],left_rotation:[0.2073f,-0.3235f,0.0286f,0.9228f],scale:[0.6364f,0.34f,1.8763f],right_rotation:[0f,0.0342f,0f,0.9994f]}}

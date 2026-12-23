@@ -1,7 +1,16 @@
 # A4 pattern tick 34
 execute at @s positioned ~ 201 ~ run function rlk:mboss/mv/glide {t:4}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4b2] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.3195f,1.4191f,0.3472f],left_rotation:[-0.5161f,-0.4834f,0.4834f,0.5161f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_26]
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_28] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_30] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
-tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_32] remove rlk_hr_trr
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.782f,1.3443f,0.2115f],left_rotation:[-0.2592f,-0.236f,-0.6579f,-0.6665f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_28] remove rlk_hr_trr
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_28] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_29] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_30] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_31] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p3"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_32] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p2"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_33] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p1"}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_34,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.4909f,1.3959f,0.1172f],left_rotation:[0.0116f,-0.1013f,-0.0204f,0.9946f],scale:[0.5418f,0.34f,1.9315f],right_rotation:[0f,0.0268f,0f,0.9996f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_34,tag=rlk_hr_tr_i1] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.4992f,1.3883f,-0.0316f],left_rotation:[0.0112f,0.0301f,-0.0213f,0.9993f],scale:[0.5631f,0.34f,2.0041f],right_rotation:[0f,0.0182f,0f,0.9998f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_34,tag=rlk_hr_tr_i2] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.4804f,1.3808f,-0.1235f],left_rotation:[0.0108f,0.1611f,-0.0219f,0.9866f],scale:[0.5765f,0.34f,2.0497f],right_rotation:[0f,0.0092f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_34,tag=rlk_hr_tr_i3] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.466f,1.3725f,-0.1524f],left_rotation:[0.0105f,0.2894f,-0.0223f,0.9569f],scale:[0.5811f,0.34f,2.0654f],right_rotation:[0f,0f,0f,1f]}}
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a4","rlk_hr_trr","rlk_hr_tro","rlk_hr_trf","rlk_hr_trsu","rlk_hr_tr_a4_36","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.9424f,1.2263f,-0.0355f],left_rotation:[-0.1299f,0.5561f,-0.231f,0.7877f],scale:[0f,0.34f,1.5262f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p3"}}}
+scoreboard players set #sw_o hr 1

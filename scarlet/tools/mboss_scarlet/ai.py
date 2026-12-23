@@ -26,6 +26,9 @@ BANDS = ('near', 'mid', 'far')
 CM2 = lambda b: int((b * 100) ** 2)                      # noqa: E731  blocks -> cm^2
 NEAR2, MID2 = CM2(api.BANDS[0]), CM2(api.BANDS[1])
 FAR2 = CM2(api.FAR_RULE['dist'])
+# a glide that follows a glide goes on in the clip that runs: played anew, its clock would start at 0, and the attack after it would take her
+# blade, which has long trailed behind her, for one still held before her (rig/play asks the clock: build_scarlet_rig.mjs glideFrom)
+GLIDE_ON = f'execute unless score @s hrRigC matches {S.clip_id("glide")} run {api.play("glide")}'
 WALK2 = CM2(6.0)                                          # recovery: walk / glide in beyond 6 b, else strafe
 REAR_N = api.REAR_RULE['dwell'][0] // SAMPLE_EVERY        # 20 of 30 t = 4 of the last 6 samples
 CT = api.COUNTER_TRIGGER
@@ -177,7 +180,7 @@ def build(W, ctx):
                        f'execute if score #ai_d2 {OBJ} matches ..{WALK2} unless score #ai_mv {OBJ} matches 2..3 run return fail',
                        'return 1'])
     w('ai/approach', [f'# The far fallback (FAR_RULE glide + {FB.upper()}): glide in (A3_GLIDE b/t) until within 8 b, then {FB.upper()} (#ai_nx).',
-                      sset('#ai_mv', 4), sset('#rec', 40), api.play('glide')])
+                      sset('#ai_mv', 4), sset('#rec', 40), GLIDE_ON])
     w('ai/play_move', ['# The recovery clip (@s = body): walk / P2 glide in, the far fallback\'s glide (ai/approach; F1 round 1: also after',
                        '# a flinch), strafe left / right, the backstep (P2 the idle2 stance between).',
                        f'execute if score #ai_mv {OBJ} matches 1 run return run {api.play("walk")}',
@@ -201,6 +204,24 @@ def build(W, ctx):
         fn('ai/step'),
         f'execute if score #rec {OBJ} matches ..0 run {fn("ai/decide")}'])
     bk = BACKSTEP
+    # 12-22f: until then a strafe that mv/ok refused was no step at all, and her legs went on: at the edge of the arena, where both sides lead
+    # out of it, she walked on the spot for a whole recovery. A blocked strafe now goes slantwise, a little in or out, then the other way
+    # round them; hemmed in on both sides she stands. The walk in that has reached 3 b becomes a strafe (it walked on the spot too).
+    SLANT = (90, 70, 110, 45, 135)                         # deg off the way to the player: across, then more and more in or out
+
+    def strafe(mv, side):
+        return [f'execute if score #ai_mv {OBJ} matches {mv} at @s rotated as @s rotated ~{side * a} 0 positioned ^ ^ ^{sp} '
+                f'if function rlk:mboss/mv/ok run return run tp @s ~ ~ ~' for a in SLANT]
+    w('ai/strafe', ['# One step of a strafe (@s = body, #ai_mv 2 left / 3 right): across, else slantwise; blocked, the',
+                    '# other way round them (ai/strafe_back).', *strafe(2, -1), *strafe(3, 1), fn('ai/strafe_back')])
+    w('ai/strafe_back', ['# A strafe that is blocked on its side: the other side, with its clip; hemmed in, she stands (#ai_mv 0).',
+                         f'scoreboard players set #t {OBJ} 5', f'scoreboard players operation #t {OBJ} -= #ai_mv {OBJ}',
+                         f'scoreboard players set #ai_mv {OBJ} 0',
+                         *[f'execute if score #t {OBJ} matches {mv} at @s rotated as @s rotated ~{side * a} 0 positioned ^ ^ ^{sp} '
+                           f'if function rlk:mboss/mv/ok run scoreboard players set #ai_mv {OBJ} {mv}' for mv, side in ((2, -1), (3, 1)) for a in SLANT],
+                         fn('ai/play_move')])
+    w('ai/walk_end', ['# The walk in has come to 3 b (@s = body): she strafes from here.',
+                      f'execute store result score #ai_mv {OBJ} run random value 2..3', fn('ai/play_move')])
     w('ai/step', [
         '# One step of the move #ai_mv (@s = body; the recovery, a pattern\'s kept tail): walk / glide in (stop at 3 b), the far',
         f'# fallback\'s glide, strafe left / right, the backstep (straight away from the player while nearer than {api.L.num(bk["until"])} b,',
@@ -211,8 +232,8 @@ def build(W, ctx):
         f'execute if score #ai_mv {OBJ} matches 4 at @s if entity {S.PLAYER[:-1]},distance=..{api.L.num(api.A3_GLIDE[0], 1)}] run {sset("#rec", 0)}',
         f'execute if score #ai_mv {OBJ} matches {MV_UC} at @s unless entity {S.PLAYER[:-1]},distance=..{api.L.num(GAUGE_CLOSE["stop"], 1)}] run function rlk:mboss/mv/toward {{d:{api.L.num(api.A3_GLIDE[1], 3)}}}',
         f'execute if score #ai_mv {OBJ} matches {MV_UC} at @s if entity {S.PLAYER[:-1]},distance=..{api.L.num(GAUGE_CLOSE["stop"], 1)}] run {sset("#rec", 0)}',
-        f'execute if score #ai_mv {OBJ} matches 2 at @s rotated as @s rotated ~-90 0 positioned ^ ^ ^{sp} if function rlk:mboss/mv/ok run tp @s ~ ~ ~',
-        f'execute if score #ai_mv {OBJ} matches 3 at @s rotated as @s rotated ~90 0 positioned ^ ^ ^{sp} if function rlk:mboss/mv/ok run tp @s ~ ~ ~',
+        f'execute if score #ai_mv {OBJ} matches 1 at @s if entity {S.PLAYER[:-1]},distance=..3] run {fn("ai/walk_end")}',
+        f'execute if score #ai_mv {OBJ} matches 2..3 run return run {fn("ai/strafe")}',
         f'execute if score #ai_mv {OBJ} matches {MV_BACK} if score #rec {OBJ} matches {BS_T - bk["move_t"]}.. at @s if entity '
         f'{S.PLAYER[:-1]},distance=..{api.L.num(bk["until"])}] facing entity {S.PLAYER} feet rotated ~180 0 positioned ^ ^ ^{api.L.num(bk["speed"], 3)} '
         f'if function rlk:mboss/mv/ok run tp @s ~ ~ ~'])
@@ -253,7 +274,7 @@ def build(W, ctx):
     if 'rings' in present and 'ult' in present:
         w('ai/ult_close', [f'# HA-09: the gauge is full and the player in the mid band (@s = body): she glides in (A3_GLIDE speed) until',
                            f'# {api.L.num(GAUGE_CLOSE["stop"])} b from them, at most {GAUGE_CLOSE["t"]} t; the next decision starts the rings (core/ult_go).',
-                           sset('#ai_uc', 1), sset('#ai_mv', MV_UC), sset('#rec', GAUGE_CLOSE['t']), api.play('glide')])
+                           sset('#ai_uc', 1), sset('#ai_mv', MV_UC), sset('#rec', GAUGE_CLOSE['t']), GLIDE_ON])
     w('ai/next_fb', [f'# The far fallback\'s approach ended: {FB.upper()} (its cooldown and the no-repeat rule kept; else the normal pick).',
                      sset('#ai_nx', 0), sset(f'#ai_w{FB}', 1)] + allowed(FB, f'#ai_w{FB}', 1)
       + [f'execute if score #ai_w{FB} {OBJ} matches 1 run return run {fn(f"core/start/{FB}")}', fn('ai/decide')])
@@ -263,7 +284,7 @@ def build(W, ctx):
                   sset('#ai_nn', 1), sset('#rec', 8)])
     w('ai/backstep', [f'# F1 (HR-13, lead decision 11-05): the band was empty twice in a row (@s = body): the backstep clip ({BS_T} t; ai/step',
                       f'# moves her straight away from the player while nearer than {api.L.num(BACKSTEP["until"])} b), then the mid pick (#ai_bs).',
-                      sset('#ai_nn', 0), sset('#ai_bs', 1), sset('#ai_mv', MV_BACK), sset('#rec', BS_T), api.play('backstep')])
+                      sset('#ai_nn', 0), sset('#ai_bs', 1), sset('#ai_mv', MV_BACK), sset('#rec', BS_T), api.play('backstep'), *S.kick(9)])
     bsp = ['# F1 (HR-13): the decision after the backstep: the mid pick of the fight phase (cooldowns, no repeat, MID_MAX).',
            sset('#ai_bs', 0)]
     for fp, ph in FPS.items():

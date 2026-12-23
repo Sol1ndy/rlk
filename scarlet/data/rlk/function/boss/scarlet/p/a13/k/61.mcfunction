@@ -1,5 +1,3 @@
 # A13 pattern tick 61.
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13b17] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.3839f,1.3566f,-0.4162f],left_rotation:[-0.8735f,0.3618f,-0.1246f,0.3008f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_57] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
-tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_59] remove rlk_hr_trr
-execute at @s rotated as @s rotated ~ 0 positioned ^0.456 ^1.428 ^-0.546 run function rlk:boss/scarlet/core/sw/rib
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13b15] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8555f,1.4309f,-0.2276f],left_rotation:[-0.463f,0.7282f,0.1645f,0.4778f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute at @s rotated as @s rotated ~ 0 positioned ^0.945 ^1.543 ^-0.308 run function rlk:boss/scarlet/core/sw/rib

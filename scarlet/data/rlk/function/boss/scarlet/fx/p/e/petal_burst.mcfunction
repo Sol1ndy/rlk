@@ -9,4 +9,4 @@ $execute rotated ~ 0 run function rlk:boss/scarlet/fx/card {kind:"petal_1",pos:"
 $execute rotated ~ 0 run function rlk:boss/scarlet/fx/card {kind:"petal_2",pos:"~ ~0 ~",rot:"~280 53.77",bb:"fixed",roll:60,spin:120,s0:0.25,s1:0.4,move:"0f,$(d)f,0f",life:14,fade:6,col:16777215}
 $execute rotated ~ 0 run function rlk:boss/scarlet/fx/card {kind:"petal_3",pos:"~ ~0 ~",rot:"~325 40.67",bb:"fixed",roll:31,spin:120,s0:0.25,s1:0.4,move:"0f,$(d)f,0f",life:14,fade:6,col:16777215}
 $particle minecraft:cherry_leaves ~ ~ ~ $(pd) 0.6 $(pd) 0 20 force @a[tag=player]
-$particle minecraft:dust{color:[0.84f,0.36f,0.53f],scale:1.2} ~ ~ ~ $(pd) 0.6 $(pd) 0 12 force @a[tag=player]
+$particle minecraft:dust{color:[0.84f,0.36f,0.53f],scale:0.8} ~ ~ ~ $(pd) 0.6 $(pd) 0 12 force @a[tag=player]

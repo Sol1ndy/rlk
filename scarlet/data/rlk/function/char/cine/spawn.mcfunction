@@ -10,5 +10,6 @@ function rlk:char/cine/parts with storage rlk:cine sp
 scoreboard players operation #cavCh cine = #charN tmp
 scoreboard players set #cavP cine -99
 scoreboard players set #cavR cine -1
+scoreboard players set #cavW cine 0
 scoreboard players set #cavF cine 0
 function rlk:char/cine/place

@@ -165,7 +165,7 @@ const KNEEL = {pos: [0, -.29, -.02], rot: [-25, 0, 0], tor: [-55, -10, 0], head:
   kL: [.12, .3, -1], kR: [-.12, -.2, -1], plR: HAT_LEG_EDGE, wKnee: 1};
 // the sword (left hand) held out at her left side during the kneels, the blade low toward her left back: clear of the bowed
 // torso, and the grip comes forward with the kip (a grip left in the yaw frame would let the shoulder swing past it)
-const KNEEL_BLADE = {gF: 0, gB: -80, gE: -25, gD: .42, cB: -115, cR: 0, th: -12, ed: -1, tw: 0};
+const KNEEL_BLADE = {gF: 0, gB: -82, gE: -24, gD: .62, cB: -115, cR: 0, th: -12, ed: -1, tw: 0};
 export const IAI_DELTA = 14;
 // H2c (11-11): the ending's sheathe (hr_design §3.5 E9): the scabbard swung down 398-418 while the left hand brings the blade onto its
 // axis (t1 = the builder's probe tick: SH0'), held on it to 426, slid in 426-450, seated 452; the patch ramps the free blade to SH0'
@@ -199,47 +199,9 @@ function asideFeet(o, t) {
     if (lift > 0) o[ch === 'fR' ? 'fLiftR' : 'fLiftL'] = lift;
   }
 }
-// V1 (HR-49): the walk and the strafes (api.WALK_SPEED 0.12 b/t, the module's root glide; clip timing frozen: the walk's contacts at
-// 0 / 12, the strafe's steps at 0 / 10). S2a's feet, scaled by S_LEG, swept 0.4 b per stance (the walk's planted foot slid ~58 %,
-// jittering) and the strafe never lifted a foot (both soles skated, a 0.11-b pop four times a cycle).
-// WALK: a longer stride, each sole planted 0.38 b ahead of the hip joint at its contact and swept back steadily to 0.38 behind over
-// its 12-t stance (0.063 b/t: the player-size leg reaches no further with the hips dipped 0.10 b at the contacts; holding the full
-// 0.12 b/t would need 6-t steps), then swung forward lifted <= 0.08 b over the 12 t to its next contact; the hips bob 0.10 -> 0.045 b
-// down (contacts -> mid-stance)
-export const WALK = {len: 24, Z: .38, lift: .08, dip: [.10, .045]};
-function walkFeet(o, t) {
-  const {len: n, Z, lift, dip} = WALK, h = n / 2;
-  for (const [ch, c] of [['fL', 0], ['fR', h]]) {
-    const u = (((t - c) % n) + n) % n;
-    let z, l = 0;
-    if (u < h) z = -Z + 2 * Z * u / h;
-    else { const w = (u - h) / h; z = Z - 2 * Z * smooth(w); l = lift * Math.sin(Math.PI * w); }
-    o[ch] = [o[ch][0], 0, z];
-    if (l > 0) o[ch === 'fL' ? 'fLiftL' : 'fLiftR'] = l;
-  }
-  o.pos = [o.pos[0], -(dip[0] + dip[1]) / 2 - (dip[0] - dip[1]) / 2 * Math.cos(2 * Math.PI * t / h), o.pos[2]];
-}
-// STRAFE-L / STRAFE-R: ASIDE's side steps at the strafe's speed, four a cycle (5 t each: the leading foot out, the trailing foot in,
-// as step1 @ 0 and step2 @ 10 open each half): the feet from 0.13 b off the centre (closed, the legs side by side) to 0.485 (wide,
-// the hips 0.10 b down: the lateral reach), the stance sole swept in steadily over its 5 t (0.071 b/t), the swing sole lifted
-// <= 0.08 b over its planted height; the source's fore-aft foot offsets kept
-export const STRAFE = {len: 20, step: 5, xin: .13, xout: .485, lift: .08, dip: .10};
-const strafeFeet = sd => (o, t) => {
-  const {len: n, step: st, xin, xout, lift, dip} = STRAFE;
-  // the leading foot (sd +1: her left) swings out over [0, 5) and [10, 15), the trailing foot in over [5, 10) and [15, 20)
-  const lead = sd > 0 ? 'fL' : 'fR', trail = sd > 0 ? 'fR' : 'fL', u = ((t % n) + n) % n, ph = u % (2 * st);
-  for (const [ch, sgn, swingFirst] of [[lead, sd, true], [trail, -sd, false]]) {
-    // swing first: out during [0, st) (in -> out), stance [st, 2 st) (out -> in); the trailing foot the other way round
-    let x, l = 0;
-    const inSwing = swingFirst ? ph < st : ph >= st, w = (swingFirst ? ph : ph - st) / st;
-    if (swingFirst) x = inSwing ? xin + (xout - xin) * smooth(w) : xout - (xout - xin) * ((ph - st) / st);
-    else x = inSwing ? xout - (xout - xin) * smooth(w) : xin + (xout - xin) * (ph / st);
-    if (inSwing) l = lift * Math.sin(Math.PI * w);
-    o[ch] = [sgn * x, 0, o[ch][2]];
-    if (l > 0) o[ch === 'fL' ? 'fLiftL' : 'fLiftR'] = l;
-  }
-  o.pos = [o.pos[0], -dip, o.pos[2]];
-};
+// (12-22f: the walk and the strafes carry their own feet - scarlet_clips.mjs stride(), at the speed the module moves her -; V1's WALK
+// and STRAFE patches, a 24- / 20-t gait that slid at 0.063 / 0.071 of her 0.12 b/t, are gone)
+
 export const PATCHES = [
   {id: 'KNEEL-K', clip: 'kipup', in: [6, 8], out: [10, 12], set: KNEEL, why: 'the floor pickup of the hat on the right knee'},
   {id: 'KNEEL-K-B', clip: 'kipup', in: [3, 8], out: [10, 16], set: KNEEL_BLADE, why: 'the sword out at her left through the kneel (5- / 6-tick ramps: no whip)'},
@@ -251,12 +213,6 @@ export const PATCHES = [
   {id: 'SH0', clip: SHEATHE.clip, in: [SHEATHE.t0 + 1, SHEATHE.t0 + 1], out: [SHEATHE.out, SHEATHE.out], sh0: true, why: 'the sheathe entry on the new scabbard axis (SH0\')'},
   {id: 'A10-HIGH', clip: 'a10', in: [4, 8], out: [19, 20], set: A10_HIGH,
     why: 'V1 (HR-47): the airborne two-hand guard held as a high guard before her face (the player-size arms cannot hold the blade laid back over her head)'},
-  {id: 'WALK', clip: 'walk', in: [0, 0], out: [24, 24], fn: walkFeet,
-    why: 'V1 (HR-49): a longer stride (each sole planted 0.38 b ahead, swept steadily 0.76 b back over its 12-t stance, swung forward lifted), the hips bobbing with it'},
-  {id: 'STRAFE-L', clip: 'strafe_l', in: [0, 0], out: [20, 20], fn: strafeFeet(1),
-    why: 'V1 (HR-49): ASIDE-like lifted side steps at the strafe speed (four a cycle, the feet 0.26 -> 0.97 b apart, the hips 0.10 b down)'},
-  {id: 'STRAFE-R', clip: 'strafe_r', in: [0, 0], out: [20, 20], fn: strafeFeet(-1),
-    why: 'V1 (HR-49): ASIDE-like lifted side steps at the strafe speed (four a cycle, the feet 0.26 -> 0.97 b apart, the hips 0.10 b down)'},
 ];
 const patchW = (P, t) => (t < P.in[0] || t > P.out[1] ? 0 : t < P.in[1] ? ramp(t, P.in[0], P.in[1]) : t <= P.out[0] ? 1 : 1 - ramp(t, P.out[0], P.out[1]));
 export const patchSpans = clip => PATCHES.filter(P => P.clip === clip).map(P => [P.id, P.in[0], P.out[1]]);

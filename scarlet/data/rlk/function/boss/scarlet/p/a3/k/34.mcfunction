@@ -1,4 +1,7 @@
 # A3 pattern tick 34
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3b1] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.098f,1.0107f,0.5316f],left_rotation:[-0.1878f,-0.3207f,0.92f,0.1246f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_28] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_30] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.5613f,0.9437f,0.5228f],left_rotation:[-0.6578f,0.0606f,0.6536f,-0.3693f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_28] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_29] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_30] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_31] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_32] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}

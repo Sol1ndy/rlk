@@ -11,7 +11,7 @@
 // rlk:mboss/scarlet/skin) at display scale 1: one skin pixel = 1/16 b; head 8 x 8 x 8 px, body 8 x 12 x 4 (split at body row 9
 // into the torso, rows 0..9, and the pelvis, rows 9..12: torso + pelvis = the avatar's body box), arms 3 x 12 x 4 (slim) and legs
 // 4 x 12 x 4 (upper arm / forearm and thigh / shin split at row 6, as the avatar's elbows and knees); the outer layers inflated as the
-// avatar's (head 0.5 px, the rest 0.25 px). Nothing is stretched. The hair, the side locks and the skirt panels are in the
+// avatar's (head 0.5 px, the rest 0.25 px). Nothing is stretched (but for the hair's breadth of JOINT below). The hair, the side locks and the skirt panels are in the
 // skin already (hidden: model `empty`). What the rig makes itself keeps S2a's shapes in S2c's colours, resized to the new body:
 // the hat (a white 백립-style gat), its bead strings, the sash tails, the sword, the scabbard, the hilt, the cup and the bottle.
 //
@@ -105,12 +105,17 @@ export const SKIN = {px: 1 / 16, headPx: 1 / 16, bodyPx: 1 / 16, head0: 0, torso
 // body box split at row 9: the torso (pivot = the seam, body row 9, 3 px above the hip line) runs rows 0..9 up to the neck, the
 // pelvis (pivot = the hip line) rows 9..12 up to the seam. In the avatar's own frame (neck pivot) the torso is
 // [4, -1, 6] -> [12, 8, 10] and the pelvis [4, -4, 6] -> [12, -1, 10]: together exactly the avatar's body box.
+// Her elbows and knees turn about their own width, so the side planes of an upper and a lower box stay one and the same plane, and where a bent
+// joint lays the boxes into each other the client showed now the one and now the other (the sleeve in the intro's close-up kept changing). The lower
+// box stands JOINT px (0.00125 b) proud of the avatar's box on both sides, the thigh as much inside it (its sides are the pelvis's too).
+export const JOINT = .02;
+const wider = (s, d) => ({...s, from: [r4(s.from[0] - d), s.from[1], s.from[2]], to: [r4(s.to[0] + d), s.to[1], s.to[2]]});
 export const BODY_SPECS = {
   head: P1_SPECS.head,
   torso: {...P1_SPECS.body, from: [4, 8, 6], to: [12, 17, 10], start: 0, end: 9},
   pelvis: {...P1_SPECS.body, from: [4, 8, 6], to: [12, 11, 10], start: 9, end: 12},
-  arm_r: P1_SPECS.right_arm, arm_l: P1_SPECS.left_arm, forearm_r: P1_SPECS.right_forearm, forearm_l: P1_SPECS.left_forearm,
-  thigh_r: P1_SPECS.right_leg, thigh_l: P1_SPECS.left_leg, shin_r: P1_SPECS.right_shin, shin_l: P1_SPECS.left_shin,
+  arm_r: P1_SPECS.right_arm, arm_l: P1_SPECS.left_arm, forearm_r: wider(P1_SPECS.right_forearm, JOINT), forearm_l: wider(P1_SPECS.left_forearm, JOINT),
+  thigh_r: wider(P1_SPECS.right_leg, -JOINT), thigh_l: wider(P1_SPECS.left_leg, -JOINT), shin_r: wider(P1_SPECS.right_shin, JOINT), shin_l: wider(P1_SPECS.left_shin, JOINT),
 };
 // the 15 body models (model units, display scale 1): [base box, outer-layer box] each
 export function bodyModels() {

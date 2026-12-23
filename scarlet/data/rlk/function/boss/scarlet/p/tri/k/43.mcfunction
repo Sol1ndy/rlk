@@ -1,5 +1,11 @@
 # TRI pattern tick 43
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib3] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.549f,1.4768f,-0.3974f],left_rotation:[-0.7549f,0.4184f,-0.2448f,0.4417f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_37] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_39] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
-tag @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_41] remove rlk_hr_trr
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.6048f,1.3315f,-0.0869f],left_rotation:[-0.5431f,0.596f,0.0434f,0.5899f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_36] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_37] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_38] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_39] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_40,tag=rlk_hr_trsr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p3"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_40,tag=rlk_hr_trsu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p3"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_41] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_2"}}
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_tri","rlk_hr_trr","rlk_hr_tro","rlk_hr_trq","rlk_hr_trsu","rlk_hr_tr_tri_45","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.2554f,1.0029f,0.0646f],left_rotation:[-0.2075f,0.7751f,0.3215f,0.5028f],scale:[0f,0.34f,2.1f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_quadu_p3"}}}
+scoreboard players set #sw_o hr 1

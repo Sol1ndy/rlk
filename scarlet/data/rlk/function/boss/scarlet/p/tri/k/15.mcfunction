@@ -1,5 +1,8 @@
 # TRI pattern tick 15
 function rlk:boss/scarlet/core/cam_clear
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib3] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.2531f,1.0505f,0.974f],left_rotation:[0f,0f,0f,1f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_11] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_quad_1"
-execute at @s rotated as @s rotated ~ 0 positioned ^0.253 ^1.051 ^1.139 run function rlk:boss/scarlet/core/sw/rib
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.2212f,1.1346f,1.112f],left_rotation:[-0.0175f,-0.0087f,-0.0002f,0.9998f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_11] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_12] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_13] remove rlk_hr_trr
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_13] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_quadu_p5"}}
+execute at @s rotated as @s rotated ~ 0 positioned ^0.218 ^1.14 ^1.277 run function rlk:boss/scarlet/core/sw/rib

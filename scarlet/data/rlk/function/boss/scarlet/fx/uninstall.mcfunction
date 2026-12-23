@@ -21,6 +21,8 @@ scoreboard objectives remove hrFxD
 scoreboard objectives remove hrFxL
 scoreboard objectives remove hrFxQ
 scoreboard objectives remove hrFxY
+scoreboard objectives remove hrFxX
+scoreboard objectives remove hrFxZ
 data remove storage rlk:hr fx
 schedule clear rlk:boss/scarlet/fx/e/world
 schedule clear rlk:boss/scarlet/fx/e/anim

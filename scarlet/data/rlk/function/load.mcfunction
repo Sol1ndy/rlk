@@ -103,9 +103,6 @@ scoreboard objectives add vhp dummy
 # 몹 기준 체력(mob/hp_init · mboss/body_setup)
 scoreboard objectives add mhp0 dummy
 
-# 웅크림 감지(통계)
-scoreboard objectives add sneakT minecraft.custom:minecraft.sneak_time
-
 # 시점 시스템(숄더뷰): 설정·계산용(#이름) / 아바타 번호 / 몹의 지난 위치(어그로 다시 끌기 판단)
 scoreboard objectives add view dummy
 scoreboard objectives add avId dummy
@@ -335,7 +332,7 @@ kill @e[tag=rlk_hb_fg]
 kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
-tellraw @a [{"text":"[홍련] 시스템 로드 완료","color":"green"},{"text":" · 빌드 12-22e 리셋 · 이동 공격 다리 · 칼 쥐는 법 · 방향 전환","color":"gray"}]
+tellraw @a [{"text":"[홍련] 시스템 로드 완료","color":"green"},{"text":" · 빌드 12-22f 홍련의 동작과 빛 · 대사가 남던 것 · 패링이 막히던 것","color":"gray"}]
 # 퍼펙트 닷지 잔상 등을 치우는 먼 고정 청크(player/def/fx/ghost_out)
 forceload add 1000000 1000000
 # 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost; round V: 붉은 2페이즈 꽃밭에서도 보이게 흰색)

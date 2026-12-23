@@ -209,8 +209,9 @@ def build(W, ctx):
                '# the pattern / sequence clock).',
                f'execute if score #ph {OBJ} matches {PH["intro"]} run {fn("core/intro/done")}',
                fn('core/fight'), api.rig('tick'),
-               # round W (lane WB): the blade's trail cards that ride her model, to it (blade.RIDE_CMD: the rig's root part)
-               B.RIDE_CMD])
+               # round W (lane WB): the blade's trail cards that ride her model, to it (blade.RIDE_CMD: the rig's root part); 12-22f:
+               # the new ones glide with it from now on (blade.SEAT_CMD)
+               B.RIDE_CMD, B.SEAT_CMD])
     amb1, amb2 = K.p('ambient_p1'), K.p('ambient_p2')
     w('core/fight', [
         '# One fight tick (@s = body): the module clock, the look requests, the floor, the state of the phase, the arena ambience,',
@@ -611,7 +612,8 @@ def phase_files(W, ctx):
           f'scoreboard players add #pt {OBJ} 1']
     for g in GAUNT:
         gt.append(f'execute if score #pat {OBJ} matches {TID[g]} run {gcall(ctx, g, "tick")}')
-    gt += [fn('shield/tick'), 'scoreboard players set #mbHitEv mb 0',
+    gt += [fn('shield/tick'), f'execute if score #mbHitEv mb matches 1.. unless score #parT tmp matches 1..3 run {fn("core/hit_fx")}',
+           'scoreboard players set #mbHitEv mb 0',
            f'execute if score #done {OBJ} matches 1 run {fn("core/g/end")}']
     w('core/g/tick', gt)
     w('core/g/end', [
@@ -675,6 +677,9 @@ def phase_files(W, ctx):
 
 
 # ================================================================================================== the gauge, her hit events
+HIT_ROLL = (52, -52, 22, -22)           # deg off the horizontal: the slants of core/hit_fx, in turn
+
+
 def gauge_files(W):
     w = W.w
     G = api.GAUGE
@@ -684,12 +689,20 @@ def gauge_files(W):
         '# Her hit events of the last tick (@s = body; the first line of a fight-phase tick; the framework\'s mboss/hurt_ev):',
         '# #hpp = her hits that landed (a tier 1 / 2 parry is a landed hit), each charges the gauge; #pp = a perfect parry',
         '# (#mbDodgeOk with #parT tmp 3; a perfect dodge is #parT 0). The events are cleared.',
+        f'execute if score #mbHitEv mb matches 1.. unless score #parT tmp matches 1..3 run {fn("core/hit_fx")}',
         f'scoreboard players operation #hpp {OBJ} = #mbHitEv mb',
         f'execute unless score #hpp {OBJ} matches 1.. run {sset("#hpp", 0)}',
         sset('#pp', 0),
         f'execute if score #mbDodgeOk mb matches 1 if score #parT tmp matches 3 run {sset("#pp", 1)}',
         'scoreboard players set #mbHitEv mb 0', 'scoreboard players set #mbDodgeEv mb 0', 'scoreboard players set #mbDodgeOk mb 0',
         f'execute if score #hpp {OBJ} matches 1.. run {fn("core/gauge/hit")}'])
+    w('core/hit_fx', [
+        '# A hit of hers went through (@s = body; not blocked, not parried): a crimson-white cut across the player\'s body, on the side of the',
+        '# camera and clear of the arms, its slant changing from hit to hit (12-22f: until then only the hurt overlay told).',
+        f'scoreboard players add #hfx {OBJ} 1',
+        f'execute if score #hfx {OBJ} matches {len(HIT_ROLL)}.. run {sset("#hfx", 0)}',
+        *[f'execute if score #hfx {OBJ} matches {i} at {S.PLAYER} positioned ~ ~1.1 ~ rotated as {S.PL} positioned ^ ^ ^-0.9 run {ln}'
+          for i, r in enumerate(HIT_ROLL) for ln in S.fx_lines('hit_cut', roll=r)]])
     w('core/ev0', ['# Drop her pending hit events (a phase start, the groggy, a gauntlet start): nothing of them charges the gauge.',
                    sset('#hpp', 0), sset('#pp', 0), 'scoreboard players set #mbHitEv mb 0', 'scoreboard players set #mbDodgeEv mb 0',
                    'scoreboard players set #mbDodgeOk mb 0'])
@@ -854,8 +867,11 @@ def hooks(W, ctx):
              '# deflect the repel, after the judged G1 fail P2 at once (#grs 4), a lethal gauntlet paused past its last cut with',
              '# segments left: its fail at the resume (#grs 5). A locked cutscene never resumes in the middle (§3.6; the lock is',
              '# released by the framework, no module tick requests it): CS0 / CS1 / the repel go to their end state at resume,',
-             '# a lead-in restarts from 0 (#grs 6-9, core/seq/pause).']
+             '# a lead-in restarts from 0 (#grs 6-9, core/seq/pause). What her cut left in the air goes too (the light on the blade',
+             '# itself stays), except in the death scene, where the cut that killed the player stands still with her (12-22f: a world',
+             '# left in the middle of a cut and opened with a newer version showed the old cards, whose models the pack no longer has).']
     pause += [x for x in (K.fixed('clear'),) if x]
+    pause.append('execute unless entity @a[tag=player,scores={dead=1}] run kill @e[type=minecraft:item_display,tag=rlk_hr_tr,tag=!rlk_hr_trb]')
     resume = ['# Hook resume (@s = body): a pattern\'s own resume; what the pause left (#grs): the gauntlet\'s restart (1), the revive',
               '# stance (2), the repel (3), P2 after the judged G1 fail (4), the pending lethal fail (5), CS1\'s end state (6), the',
               '# repel\'s end state (7), the lead-in again (8), CS0\'s end state (9).']
@@ -1052,7 +1068,10 @@ def tests(W, ctx):
     w = W.w
     present = ctx.present
     w('test', ['# Hook test {id:N} (as the player, /function rlk:boss/test/pattern {id:N}); the list: test/help.',
-               f'$scoreboard players set #tst {OBJ} $(id)', at_body(fn('test/run'))])
+               f'$scoreboard players set #tst {OBJ} $(id)', at_body(fn('test/run')),
+               '# A command runs after this tick\'s hook: a clip the test queued gets its rig tick here, as it does when the AI starts a',
+               '# pattern inside the hook. Without it her body was one tick behind the pattern clock (the blade\'s light ran ahead of the blade).',
+               f'execute as {S.BODY} at @s if score @s hrRigT matches -1 run {api.rig("tick")}'])
     run = ['# @s = body: the test #tst (api.TEST_IDS).']
     GAU = api.GAUGE_FP
     for k in present:

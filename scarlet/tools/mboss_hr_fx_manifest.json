@@ -53,9 +53,11 @@
   "hrFxD",
   "hrFxL",
   "hrFxQ",
-  "hrFxY"
+  "hrFxY",
+  "hrFxX",
+  "hrFxZ"
  ],
- "fake_players": "#n, #na, #ni, #ser, #now, #now2, #wd, #c2, #col, #roll, #spin, #life, #fade, #dly, #dur, #hit, #pool, #a, #b, #c, #k, #t, #it, #f, #h, #pt, #fl, #m, #r, #p, #o, #i, #j, #ly, #n2, #g, #on, #sk, #l, #lid, #at, #af, #lnW, #lnA, #lnE, #ovH, #ovE, #oi, #oh, #oo, #demo, #dt, #s, #d, #my, #mz, #ny, #nz, #cm1, #c3, #c4, #c26, #c90, #c10, #c20, #c36, #c100, #c115, #c360, #c1000, #c104, #c5, #fm, #sw, #tx, #ty, #keep, #fol, #fy, #y, #ovS, #ovI, #rx, #ry, #rz, #ra, #rb, #bx, #by, #bz (objective hrFx)",
+ "fake_players": "#n, #na, #ni, #ser, #now, #now2, #wd, #c2, #col, #roll, #spin, #life, #fade, #dly, #dur, #hit, #pool, #a, #b, #c, #k, #t, #it, #f, #h, #pt, #fl, #m, #r, #p, #o, #i, #j, #ly, #n2, #g, #on, #sk, #l, #lid, #at, #af, #lnW, #lnA, #lnE, #ovH, #ovE, #oi, #oh, #oo, #demo, #dt, #s, #d, #my, #mz, #ny, #nz, #cm1, #c3, #c4, #c26, #c90, #c10, #c20, #c36, #c100, #c115, #c360, #c1000, #c104, #c5, #fm, #sw, #tx, #ty, #keep, #fol, #fx, #fy, #fz, #ovS, #ovI, #rx, #ry, #rz, #ra, #rb, #bx, #by, #bz, #out, #hold, #t2 (objective hrFx)",
  "tags": [
   "rlk_hr_fx",
   "rlk_hr_fx_c",
@@ -194,9 +196,23 @@
   ],
   "ghost_burst": [
    [
-    3,
+    2,
     64,
     64
+   ]
+  ],
+  "puff": [
+   [
+    4,
+    32,
+    32
+   ]
+  ],
+  "hit_cut": [
+   [
+    1,
+    64,
+    16
    ]
   ],
   "ghost_flash": [
@@ -215,9 +231,9 @@
   ],
   "afterimage": [
    [
-    1,
-    64,
-    128
+    3,
+    32,
+    64
    ]
   ],
   "dive_impact": [
@@ -232,6 +248,13 @@
     1,
     32,
     128
+   ]
+  ],
+  "light_core": [
+   [
+    1,
+    32,
+    64
    ]
   ],
   "claw_streaks": [
@@ -298,13 +321,6 @@
    ]
   ],
   "seat_rock": [],
-  "sw_rib": [
-   [
-    3,
-    16,
-    16
-   ]
-  ],
   "sw_head": [
    [
     1,
@@ -314,16 +330,58 @@
   ],
   "sw_arc": [
    [
-    3,
-    64,
-    64
+    32,
+    32,
+    48
    ]
   ],
   "sw_quad": [
    [
+    8,
+    16,
+    48
+   ]
+  ],
+  "sw_wall": [
+   [
+    8,
+    16,
+    16
+   ]
+  ],
+  "sw_tip": [
+   [
     3,
     16,
     16
+   ]
+  ],
+  "sw_tipq": [
+   [
+    1,
+    16,
+    16
+   ]
+  ],
+  "sw_band": [
+   [
+    5,
+    16,
+    32
+   ]
+  ],
+  "sw_rib": [
+   [
+    3,
+    32,
+    64
+   ]
+  ],
+  "sw_wave": [
+   [
+    3,
+    32,
+    64
    ]
   ]
  },
@@ -420,10 +478,6 @@
    128,
    16
   ],
-  "ghost_burst_0": [
-   64,
-   64
-  ],
   "ghost_burst_1": [
    64,
    64
@@ -431,6 +485,26 @@
   "ghost_burst_2": [
    64,
    64
+  ],
+  "puff_0": [
+   32,
+   32
+  ],
+  "puff_1": [
+   32,
+   32
+  ],
+  "puff_2": [
+   32,
+   32
+  ],
+  "puff_3": [
+   32,
+   32
+  ],
+  "hit_cut": [
+   64,
+   16
   ],
   "ghost_flash": [
    64,
@@ -440,9 +514,17 @@
    64,
    64
   ],
-  "afterimage": [
-   64,
-   128
+  "afterimage_0": [
+   32,
+   64
+  ],
+  "afterimage_1": [
+   32,
+   64
+  ],
+  "afterimage_2": [
+   32,
+   64
   ],
   "dive_impact": [
    128,
@@ -451,6 +533,10 @@
   "light_column": [
    32,
    128
+  ],
+  "light_core": [
+   32,
+   64
   ],
   "claw_streaks": [
    32,
@@ -540,45 +626,261 @@
    64,
    64
   ],
-  "sw_rib_0": [
-   16,
-   16
-  ],
-  "sw_rib_1": [
-   16,
-   16
-  ],
-  "sw_rib_2": [
-   16,
-   16
-  ],
   "sw_head": [
    64,
    64
   ],
-  "sw_arc_0": [
-   64,
-   64
+  "sw_arc_p0": [
+   32,
+   48
   ],
-  "sw_arc_1": [
-   64,
-   64
+  "sw_arc_p1": [
+   32,
+   48
   ],
-  "sw_arc_2": [
-   64,
-   64
+  "sw_arc_p2": [
+   32,
+   48
+  ],
+  "sw_arc_p3": [
+   32,
+   48
+  ],
+  "sw_arc_p4": [
+   32,
+   48
+  ],
+  "sw_arc_p5": [
+   32,
+   48
+  ],
+  "sw_arc_p6": [
+   32,
+   48
+  ],
+  "sw_arc_p7": [
+   32,
+   48
+  ],
+  "sw_arc_y0": [
+   32,
+   48
+  ],
+  "sw_arc_y1": [
+   32,
+   48
+  ],
+  "sw_arc_y2": [
+   32,
+   48
+  ],
+  "sw_arc_y3": [
+   32,
+   48
+  ],
+  "sw_arc_y4": [
+   32,
+   48
+  ],
+  "sw_arc_y5": [
+   32,
+   48
+  ],
+  "sw_arc_y6": [
+   32,
+   48
+  ],
+  "sw_arc_y7": [
+   32,
+   48
+  ],
+  "sw_arc_v0": [
+   32,
+   48
+  ],
+  "sw_arc_v1": [
+   32,
+   48
+  ],
+  "sw_arc_v2": [
+   32,
+   48
+  ],
+  "sw_arc_v3": [
+   32,
+   48
+  ],
+  "sw_arc_v4": [
+   32,
+   48
+  ],
+  "sw_arc_v5": [
+   32,
+   48
+  ],
+  "sw_arc_v6": [
+   32,
+   48
+  ],
+  "sw_arc_v7": [
+   32,
+   48
+  ],
+  "sw_arc_b0": [
+   32,
+   48
+  ],
+  "sw_arc_b1": [
+   32,
+   48
+  ],
+  "sw_arc_b2": [
+   32,
+   48
+  ],
+  "sw_arc_b3": [
+   32,
+   48
+  ],
+  "sw_arc_b4": [
+   32,
+   48
+  ],
+  "sw_arc_b5": [
+   32,
+   48
+  ],
+  "sw_arc_b6": [
+   32,
+   48
+  ],
+  "sw_arc_b7": [
+   32,
+   48
   ],
   "sw_quad_0": [
    16,
-   16
+   48
   ],
   "sw_quad_1": [
    16,
-   16
+   48
   ],
   "sw_quad_2": [
    16,
+   48
+  ],
+  "sw_quad_3": [
+   16,
+   48
+  ],
+  "sw_quad_4": [
+   16,
+   48
+  ],
+  "sw_quad_5": [
+   16,
+   48
+  ],
+  "sw_quad_6": [
+   16,
+   48
+  ],
+  "sw_quad_7": [
+   16,
+   48
+  ],
+  "sw_wall_0": [
+   16,
    16
+  ],
+  "sw_wall_1": [
+   16,
+   16
+  ],
+  "sw_wall_2": [
+   16,
+   16
+  ],
+  "sw_wall_3": [
+   16,
+   16
+  ],
+  "sw_wall_4": [
+   16,
+   16
+  ],
+  "sw_wall_5": [
+   16,
+   16
+  ],
+  "sw_wall_6": [
+   16,
+   16
+  ],
+  "sw_wall_7": [
+   16,
+   16
+  ],
+  "sw_tip_0": [
+   16,
+   16
+  ],
+  "sw_tip_1": [
+   16,
+   16
+  ],
+  "sw_tip_2": [
+   16,
+   16
+  ],
+  "sw_tipq": [
+   16,
+   16
+  ],
+  "sw_band_p": [
+   16,
+   32
+  ],
+  "sw_band_y": [
+   16,
+   32
+  ],
+  "sw_band_v": [
+   16,
+   32
+  ],
+  "sw_band_b": [
+   16,
+   32
+  ],
+  "sw_band_n": [
+   16,
+   32
+  ],
+  "sw_rib_0": [
+   32,
+   64
+  ],
+  "sw_rib_1": [
+   32,
+   64
+  ],
+  "sw_rib_2": [
+   32,
+   64
+  ],
+  "sw_wave_0": [
+   32,
+   64
+  ],
+  "sw_wave_1": [
+   32,
+   64
+  ],
+  "sw_wave_2": [
+   32,
+   64
   ],
   "gate_icon": [
    64,
@@ -977,23 +1279,6 @@
    "source": "own",
    "desc": "yellow tell flare line (2 b at scale 1)"
   },
-  "ghost_burst_0": {
-   "plane": "face",
-   "px": [
-    64,
-    64
-   ],
-   "extent": [
-    -0.5,
-    0.5,
-    -0.5,
-    0.5
-   ],
-   "tint": "painted",
-   "texture": "rlk:mboss/hr_kit/ghost_burst_0",
-   "source": "own",
-   "desc": "ghost mist puff"
-  },
   "ghost_burst_1": {
    "plane": "face",
    "px": [
@@ -1027,6 +1312,91 @@
    "texture": "rlk:mboss/hr_kit/ghost_burst_2",
    "source": "own",
    "desc": "ghost sparkles"
+  },
+  "puff_0": {
+   "plane": "face",
+   "px": [
+    32,
+    32
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    -0.5,
+    0.5
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/puff_0",
+   "source": "own",
+   "desc": "a puff of mist or ground dust, dissolving, frame 0 (tinted; fx/e/age_out)"
+  },
+  "puff_1": {
+   "plane": "face",
+   "px": [
+    32,
+    32
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    -0.5,
+    0.5
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/puff_1",
+   "source": "own",
+   "desc": "a puff of mist or ground dust, dissolving, frame 1 (tinted; fx/e/age_out)"
+  },
+  "puff_2": {
+   "plane": "face",
+   "px": [
+    32,
+    32
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    -0.5,
+    0.5
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/puff_2",
+   "source": "own",
+   "desc": "a puff of mist or ground dust, dissolving, frame 2 (tinted; fx/e/age_out)"
+  },
+  "puff_3": {
+   "plane": "face",
+   "px": [
+    32,
+    32
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    -0.5,
+    0.5
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/puff_3",
+   "source": "own",
+   "desc": "a puff of mist or ground dust, dissolving, frame 3 (tinted; fx/e/age_out)"
+  },
+  "hit_cut": {
+   "plane": "face",
+   "px": [
+    64,
+    16
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    -0.125,
+    0.125
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/hit_cut",
+   "source": "own",
+   "desc": "the cut her blade leaves across the player (length 1 along a)"
   },
   "ghost_flash": {
    "plane": "face",
@@ -1065,8 +1435,8 @@
   "afterimage": {
    "plane": "face",
    "px": [
-    64,
-    128
+    32,
+    64
    ],
    "extent": [
     -0.25,
@@ -1075,9 +1445,43 @@
     1
    ],
    "tint": "painted",
-   "texture": "rlk:mboss/hr_kit/afterimage",
+   "texture": "rlk:mboss/hr_kit/afterimage_0",
    "source": "own",
-   "desc": "lilac silhouette, feet at b 0"
+   "desc": "her silhouette in soft light, feet at b 0"
+  },
+  "afterimage_1": {
+   "plane": "face",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.25,
+    0.25,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/afterimage_1",
+   "source": "own",
+   "desc": "the same, dissolving, frame 1 (fx/e/age_ai)"
+  },
+  "afterimage_2": {
+   "plane": "face",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.25,
+    0.25,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/afterimage_2",
+   "source": "own",
+   "desc": "the same, dissolving, frame 2 (fx/e/age_ai)"
   },
   "dive_impact": {
    "plane": "flat",
@@ -1095,23 +1499,6 @@
    "texture": "rlk:mboss/hr_kit/dive_impact",
    "source": "own",
    "desc": "shock ring with radial spikes (unit radius)"
-  },
-  "light_column": {
-   "plane": "cross",
-   "px": [
-    32,
-    128
-   ],
-   "extent": [
-    -0.125,
-    0.125,
-    0,
-    1
-   ],
-   "tint": "neutral",
-   "texture": "rlk:mboss/hr_kit/light_column",
-   "source": "own",
-   "desc": "light column (two crossed quads, base at b 0; tinted)"
   },
   "col_face": {
    "plane": "face",
@@ -1146,6 +1533,91 @@
    "texture": "rlk:mboss/hr_kit/light_column",
    "source": "own",
    "desc": "thin light beam along +z (tinted)"
+  },
+  "qcore": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/light_core",
+   "source": "own",
+   "desc": "the white heart of qbeam (no card of its own)"
+  },
+  "qbeam": {
+   "plane": "lance",
+   "px": [
+    32,
+    128
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/light_column",
+   "source": "own",
+   "desc": "light beam along +z: a tinted glow with a white heart (qline + qcore on the same quads)"
+  },
+  "qlined": {
+   "plane": "lance",
+   "px": [
+    32,
+    128
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/light_column",
+   "source": "own",
+   "desc": "qline, coming down steeply (no card of its own)"
+  },
+  "qcored": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/light_core",
+   "source": "own",
+   "desc": "qcore, coming down steeply (no card of its own)"
+  },
+  "qbeamd": {
+   "plane": "lance",
+   "px": [
+    32,
+    128
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/light_column",
+   "source": "own",
+   "desc": "qbeam, coming down steeply: +z is 45 deg or more below level"
   },
   "claw_streaks": {
    "plane": "face",
@@ -1638,13 +2110,13 @@
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/sw_head",
    "source": "own",
-   "desc": "a rimmed four-ray star (the flashes; tinted)"
+   "desc": "a four-ray star with a soft halo (the flashes; tinted)"
   },
   "sw_band": {
    "plane": "lance",
    "px": [
     16,
-    16
+    32
    ],
    "extent": [
     -0.5,
@@ -1653,15 +2125,83 @@
     1
    ],
    "tint": "neutral",
-   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "texture": "rlk:mboss/hr_kit/sw_band_n",
    "source": "own",
-   "desc": "the trail's band on her blade: a lance along +z from the guard (BAND_B0 of the tip's distance from the sword's pivot) to the tip at 1 (tinted)"
+   "desc": "the light on her blade between two cuts (not before an unparriable one): a lance along +z from the guard (BAND_B0 of the tip's distance from the sword's pivot) to the tip at 1 (faint; tinted)"
   },
-  "sw_rib_0": {
+  "sw_band_p": {
    "plane": "lance",
    "px": [
     16,
-    16
+    32
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.1031,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_band_p",
+   "source": "own",
+   "desc": "the light on her blade in a cut (from the wind-up on where it is unparriable), colour p"
+  },
+  "sw_band_y": {
+   "plane": "lance",
+   "px": [
+    16,
+    32
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.1031,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_band_y",
+   "source": "own",
+   "desc": "the light on her blade in a cut (from the wind-up on where it is unparriable), colour y"
+  },
+  "sw_band_v": {
+   "plane": "lance",
+   "px": [
+    16,
+    32
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.1031,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_band_v",
+   "source": "own",
+   "desc": "the light on her blade in a cut (from the wind-up on where it is unparriable), colour v"
+  },
+  "sw_band_b": {
+   "plane": "lance",
+   "px": [
+    16,
+    32
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.1031,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_band_b",
+   "source": "own",
+   "desc": "the light on her blade in a cut (from the wind-up on where it is unparriable), colour b"
+  },
+  "sw_rib_p0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
    ],
    "extent": [
     -0.5,
@@ -1669,16 +2209,16 @@
     0,
     1
    ],
-   "tint": "neutral",
+   "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_0",
    "source": "own",
-   "desc": "a trail ribbon / struck line along +z, fading frame 0 (tinted)"
+   "desc": "the ribbon behind her along +z, colour p, fading frame 0 (its item shows one of the next two where the ribbon is steep)"
   },
-  "sw_rib_1": {
+  "sw_rib_p1": {
    "plane": "lance",
    "px": [
-    16,
-    16
+    32,
+    64
    ],
    "extent": [
     -0.5,
@@ -1686,16 +2226,16 @@
     0,
     1
    ],
-   "tint": "neutral",
+   "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_1",
    "source": "own",
-   "desc": "a trail ribbon / struck line along +z, fading frame 1 (tinted)"
+   "desc": "the ribbon behind her along +z, colour p, fading frame 1 (its item shows one of the next two where the ribbon is steep)"
   },
-  "sw_rib_2": {
+  "sw_rib_p2": {
    "plane": "lance",
    "px": [
-    16,
-    16
+    32,
+    64
    ],
    "extent": [
     -0.5,
@@ -1703,15 +2243,15 @@
     0,
     1
    ],
-   "tint": "neutral",
+   "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_rib_2",
    "source": "own",
-   "desc": "a trail ribbon / struck line along +z, fading frame 2 (tinted)"
+   "desc": "the ribbon behind her along +z, colour p, fading frame 2 (its item shows one of the next two where the ribbon is steep)"
   },
-  "sw_fan_0": {
-   "plane": "fanw",
+  "sw_rib_y0": {
+   "plane": "lance",
    "px": [
-    64,
+    32,
     64
    ],
    "extent": [
@@ -1720,15 +2260,15 @@
     0,
     1
    ],
-   "tint": "neutral",
-   "texture": "rlk:mboss/hr_kit/sw_arc_0",
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
    "source": "own",
-   "desc": "a swept sector of the trail (apex at b 0, the tip's way at radius 1) with its rim wall on the corners' chord, fading frame 0 (tinted)"
+   "desc": "the ribbon behind her along +z, colour y, fading frame 0 (its item shows one of the next two where the ribbon is steep)"
   },
-  "sw_fan_1": {
-   "plane": "fanw",
+  "sw_rib_y1": {
+   "plane": "lance",
    "px": [
-    64,
+    32,
     64
    ],
    "extent": [
@@ -1737,15 +2277,15 @@
     0,
     1
    ],
-   "tint": "neutral",
-   "texture": "rlk:mboss/hr_kit/sw_arc_1",
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
    "source": "own",
-   "desc": "a swept sector of the trail (apex at b 0, the tip's way at radius 1) with its rim wall on the corners' chord, fading frame 1 (tinted)"
+   "desc": "the ribbon behind her along +z, colour y, fading frame 1 (its item shows one of the next two where the ribbon is steep)"
   },
-  "sw_fan_2": {
-   "plane": "fanw",
+  "sw_rib_y2": {
+   "plane": "lance",
    "px": [
-    64,
+    32,
     64
    ],
    "extent": [
@@ -1754,47 +2294,5079 @@
     0,
     1
    ],
-   "tint": "neutral",
-   "texture": "rlk:mboss/hr_kit/sw_arc_2",
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
    "source": "own",
-   "desc": "a swept sector of the trail (apex at b 0, the tip's way at radius 1) with its rim wall on the corners' chord, fading frame 2 (tinted)"
+   "desc": "the ribbon behind her along +z, colour y, fading frame 2 (its item shows one of the next two where the ribbon is steep)"
   },
-  "sw_quad_0": {
+  "sw_rib_v0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour v, fading frame 0 (its item shows one of the next two where the ribbon is steep)"
+  },
+  "sw_rib_v1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour v, fading frame 1 (its item shows one of the next two where the ribbon is steep)"
+  },
+  "sw_rib_v2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour v, fading frame 2 (its item shows one of the next two where the ribbon is steep)"
+  },
+  "sw_rib_b0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour b, fading frame 0 (its item shows one of the next two where the ribbon is steep)"
+  },
+  "sw_rib_b1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour b, fading frame 1 (its item shows one of the next two where the ribbon is steep)"
+  },
+  "sw_rib_b2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour b, fading frame 2 (its item shows one of the next two where the ribbon is steep)"
+  },
+  "sw_ribd_p0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour p, fading frame 0, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_p1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour p, fading frame 1, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_p2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour p, fading frame 2, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_y0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour y, fading frame 0, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_y1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour y, fading frame 1, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_y2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour y, fading frame 2, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_v0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour v, fading frame 0, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_v1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour v, fading frame 1, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_v2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour v, fading frame 2, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_b0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour b, fading frame 0, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_b1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour b, fading frame 1, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribd_b2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour b, fading frame 2, coming down by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_p0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour p, fading frame 0, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_p1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour p, fading frame 1, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_p2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour p, fading frame 2, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_y0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour y, fading frame 0, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_y1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour y, fading frame 1, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_y2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour y, fading frame 2, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_v0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour v, fading frame 0, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_v1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour v, fading frame 1, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_v2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour v, fading frame 2, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_b0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_0",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour b, fading frame 0, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_b1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_1",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour b, fading frame 1, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_ribu_b2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_rib_2",
+   "source": "own",
+   "desc": "the ribbon behind her along +z, colour b, fading frame 2, going up by 45 deg or more (no card of its own)"
+  },
+  "sw_wave_p0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_0",
+   "source": "own",
+   "desc": "a struck line along +z, colour p, fading frame 0"
+  },
+  "sw_wave_p1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_1",
+   "source": "own",
+   "desc": "a struck line along +z, colour p, fading frame 1"
+  },
+  "sw_wave_p2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_2",
+   "source": "own",
+   "desc": "a struck line along +z, colour p, fading frame 2"
+  },
+  "sw_wave_y0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_0",
+   "source": "own",
+   "desc": "a struck line along +z, colour y, fading frame 0"
+  },
+  "sw_wave_y1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_1",
+   "source": "own",
+   "desc": "a struck line along +z, colour y, fading frame 1"
+  },
+  "sw_wave_y2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_2",
+   "source": "own",
+   "desc": "a struck line along +z, colour y, fading frame 2"
+  },
+  "sw_wave_v0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_0",
+   "source": "own",
+   "desc": "a struck line along +z, colour v, fading frame 0"
+  },
+  "sw_wave_v1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_1",
+   "source": "own",
+   "desc": "a struck line along +z, colour v, fading frame 1"
+  },
+  "sw_wave_v2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_2",
+   "source": "own",
+   "desc": "a struck line along +z, colour v, fading frame 2"
+  },
+  "sw_wave_b0": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_0",
+   "source": "own",
+   "desc": "a struck line along +z, colour b, fading frame 0"
+  },
+  "sw_wave_b1": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_1",
+   "source": "own",
+   "desc": "a struck line along +z, colour b, fading frame 1"
+  },
+  "sw_wave_b2": {
+   "plane": "lance",
+   "px": [
+    32,
+    64
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_wave_2",
+   "source": "own",
+   "desc": "a struck line along +z, colour b, fading frame 2"
+  },
+  "sw_fanu_p0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 0, lit lying: its face up"
+  },
+  "sw_fanu_p1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 1, lit lying: its face up"
+  },
+  "sw_fanu_p2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 2, lit lying: its face up"
+  },
+  "sw_fanu_p3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 3, lit lying: its face up"
+  },
+  "sw_fanu_p4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 4, lit lying: its face up"
+  },
+  "sw_fanu_p5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 5, lit lying: its face up"
+  },
+  "sw_fanu_p6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 6, lit lying: its face up"
+  },
+  "sw_fanu_p7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 7, lit lying: its face up"
+  },
+  "sw_fanu_y0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 0, lit lying: its face up"
+  },
+  "sw_fanu_y1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 1, lit lying: its face up"
+  },
+  "sw_fanu_y2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 2, lit lying: its face up"
+  },
+  "sw_fanu_y3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 3, lit lying: its face up"
+  },
+  "sw_fanu_y4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 4, lit lying: its face up"
+  },
+  "sw_fanu_y5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 5, lit lying: its face up"
+  },
+  "sw_fanu_y6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 6, lit lying: its face up"
+  },
+  "sw_fanu_y7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 7, lit lying: its face up"
+  },
+  "sw_fanu_v0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 0, lit lying: its face up"
+  },
+  "sw_fanu_v1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 1, lit lying: its face up"
+  },
+  "sw_fanu_v2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 2, lit lying: its face up"
+  },
+  "sw_fanu_v3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 3, lit lying: its face up"
+  },
+  "sw_fanu_v4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 4, lit lying: its face up"
+  },
+  "sw_fanu_v5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 5, lit lying: its face up"
+  },
+  "sw_fanu_v6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 6, lit lying: its face up"
+  },
+  "sw_fanu_v7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 7, lit lying: its face up"
+  },
+  "sw_fanu_b0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 0, lit lying: its face up"
+  },
+  "sw_fanu_b1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 1, lit lying: its face up"
+  },
+  "sw_fanu_b2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 2, lit lying: its face up"
+  },
+  "sw_fanu_b3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 3, lit lying: its face up"
+  },
+  "sw_fanu_b4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 4, lit lying: its face up"
+  },
+  "sw_fanu_b5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 5, lit lying: its face up"
+  },
+  "sw_fanu_b6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 6, lit lying: its face up"
+  },
+  "sw_fanu_b7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 7, lit lying: its face up"
+  },
+  "sw_fanr_p0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 0, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_p1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 1, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_p2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 2, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_p3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 3, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_p4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 4, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_p5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 5, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_p6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 6, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_p7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 7, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_y0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 0, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_y1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 1, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_y2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 2, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_y3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 3, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_y4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 4, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_y5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 5, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_y6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 6, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_y7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 7, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_v0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 0, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_v1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 1, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_v2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 2, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_v3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 3, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_v4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 4, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_v5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 5, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_v6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 6, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_v7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 7, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_b0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 0, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_b1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 1, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_b2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 2, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_b3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 3, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_b4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 4, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_b5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 5, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_b6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 6, lit standing: the way of the blade goes up"
+  },
+  "sw_fanr_b7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 7, lit standing: the way of the blade goes up"
+  },
+  "sw_fant_p0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 0, lit standing: the tip up"
+  },
+  "sw_fant_p1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 1, lit standing: the tip up"
+  },
+  "sw_fant_p2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 2, lit standing: the tip up"
+  },
+  "sw_fant_p3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 3, lit standing: the tip up"
+  },
+  "sw_fant_p4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 4, lit standing: the tip up"
+  },
+  "sw_fant_p5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 5, lit standing: the tip up"
+  },
+  "sw_fant_p6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 6, lit standing: the tip up"
+  },
+  "sw_fant_p7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 7, lit standing: the tip up"
+  },
+  "sw_fant_y0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 0, lit standing: the tip up"
+  },
+  "sw_fant_y1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 1, lit standing: the tip up"
+  },
+  "sw_fant_y2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 2, lit standing: the tip up"
+  },
+  "sw_fant_y3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 3, lit standing: the tip up"
+  },
+  "sw_fant_y4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 4, lit standing: the tip up"
+  },
+  "sw_fant_y5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 5, lit standing: the tip up"
+  },
+  "sw_fant_y6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 6, lit standing: the tip up"
+  },
+  "sw_fant_y7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 7, lit standing: the tip up"
+  },
+  "sw_fant_v0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 0, lit standing: the tip up"
+  },
+  "sw_fant_v1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 1, lit standing: the tip up"
+  },
+  "sw_fant_v2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 2, lit standing: the tip up"
+  },
+  "sw_fant_v3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 3, lit standing: the tip up"
+  },
+  "sw_fant_v4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 4, lit standing: the tip up"
+  },
+  "sw_fant_v5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 5, lit standing: the tip up"
+  },
+  "sw_fant_v6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 6, lit standing: the tip up"
+  },
+  "sw_fant_v7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 7, lit standing: the tip up"
+  },
+  "sw_fant_b0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 0, lit standing: the tip up"
+  },
+  "sw_fant_b1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 1, lit standing: the tip up"
+  },
+  "sw_fant_b2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 2, lit standing: the tip up"
+  },
+  "sw_fant_b3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 3, lit standing: the tip up"
+  },
+  "sw_fant_b4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 4, lit standing: the tip up"
+  },
+  "sw_fant_b5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 5, lit standing: the tip up"
+  },
+  "sw_fant_b6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 6, lit standing: the tip up"
+  },
+  "sw_fant_b7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 7, lit standing: the tip up"
+  },
+  "sw_fanb_p0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 0, lit standing: the tip down"
+  },
+  "sw_fanb_p1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 1, lit standing: the tip down"
+  },
+  "sw_fanb_p2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 2, lit standing: the tip down"
+  },
+  "sw_fanb_p3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 3, lit standing: the tip down"
+  },
+  "sw_fanb_p4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 4, lit standing: the tip down"
+  },
+  "sw_fanb_p5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 5, lit standing: the tip down"
+  },
+  "sw_fanb_p6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 6, lit standing: the tip down"
+  },
+  "sw_fanb_p7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_p7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour p, frame 7, lit standing: the tip down"
+  },
+  "sw_fanb_y0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 0, lit standing: the tip down"
+  },
+  "sw_fanb_y1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 1, lit standing: the tip down"
+  },
+  "sw_fanb_y2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 2, lit standing: the tip down"
+  },
+  "sw_fanb_y3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 3, lit standing: the tip down"
+  },
+  "sw_fanb_y4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 4, lit standing: the tip down"
+  },
+  "sw_fanb_y5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 5, lit standing: the tip down"
+  },
+  "sw_fanb_y6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 6, lit standing: the tip down"
+  },
+  "sw_fanb_y7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_y7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour y, frame 7, lit standing: the tip down"
+  },
+  "sw_fanb_v0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 0, lit standing: the tip down"
+  },
+  "sw_fanb_v1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 1, lit standing: the tip down"
+  },
+  "sw_fanb_v2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 2, lit standing: the tip down"
+  },
+  "sw_fanb_v3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 3, lit standing: the tip down"
+  },
+  "sw_fanb_v4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 4, lit standing: the tip down"
+  },
+  "sw_fanb_v5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 5, lit standing: the tip down"
+  },
+  "sw_fanb_v6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 6, lit standing: the tip down"
+  },
+  "sw_fanb_v7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_v7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour v, frame 7, lit standing: the tip down"
+  },
+  "sw_fanb_b0": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b0",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 0, lit standing: the tip down"
+  },
+  "sw_fanb_b1": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b1",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 1, lit standing: the tip down"
+  },
+  "sw_fanb_b2": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b2",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 2, lit standing: the tip down"
+  },
+  "sw_fanb_b3": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b3",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 3, lit standing: the tip down"
+  },
+  "sw_fanb_b4": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b4",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 4, lit standing: the tip down"
+  },
+  "sw_fanb_b5": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b5",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 5, lit standing: the tip down"
+  },
+  "sw_fanb_b6": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b6",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 6, lit standing: the tip down"
+  },
+  "sw_fanb_b7": {
+   "plane": "fanw",
+   "px": [
+    32,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_arc_b7",
+   "source": "own",
+   "desc": "a swept sector of a cut (apex at b 0, the way of the tip at 1) with its rim wall on the corners' chord, colour b, frame 7, lit standing: the tip down"
+  },
+  "sw_quadu_p0": {
    "plane": "stripw",
    "px": [
     16,
-    16
+    48
    ],
    "extent": [
     -0.5,
     0.5,
-    0,
+    0.4,
     1
    ],
-   "tint": "neutral",
+   "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_0",
    "source": "own",
-   "desc": "a swept strip of the trail (the blade's base at b 0, its tip at 1) with its rim wall at the tip, fading frame 0 (tinted)"
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 0, lit lying: its face up"
   },
-  "sw_quad_1": {
+  "sw_quadu_p1": {
    "plane": "stripw",
    "px": [
     16,
-    16
+    48
    ],
    "extent": [
     -0.5,
     0.5,
-    0,
+    0.4,
     1
    ],
-   "tint": "neutral",
+   "tint": "painted",
    "texture": "rlk:mboss/hr_kit/sw_quad_1",
    "source": "own",
-   "desc": "a swept strip of the trail (the blade's base at b 0, its tip at 1) with its rim wall at the tip, fading frame 1 (tinted)"
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 1, lit lying: its face up"
   },
-  "sw_quad_2": {
+  "sw_quadu_p2": {
    "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 2, lit lying: its face up"
+  },
+  "sw_quadu_p3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 3, lit lying: its face up"
+  },
+  "sw_quadu_p4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 4, lit lying: its face up"
+  },
+  "sw_quadu_p5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 5, lit lying: its face up"
+  },
+  "sw_quadu_p6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 6, lit lying: its face up"
+  },
+  "sw_quadu_p7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 7, lit lying: its face up"
+  },
+  "sw_quadu_y0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 0, lit lying: its face up"
+  },
+  "sw_quadu_y1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 1, lit lying: its face up"
+  },
+  "sw_quadu_y2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 2, lit lying: its face up"
+  },
+  "sw_quadu_y3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 3, lit lying: its face up"
+  },
+  "sw_quadu_y4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 4, lit lying: its face up"
+  },
+  "sw_quadu_y5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 5, lit lying: its face up"
+  },
+  "sw_quadu_y6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 6, lit lying: its face up"
+  },
+  "sw_quadu_y7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 7, lit lying: its face up"
+  },
+  "sw_quadu_v0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 0, lit lying: its face up"
+  },
+  "sw_quadu_v1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 1, lit lying: its face up"
+  },
+  "sw_quadu_v2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 2, lit lying: its face up"
+  },
+  "sw_quadu_v3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 3, lit lying: its face up"
+  },
+  "sw_quadu_v4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 4, lit lying: its face up"
+  },
+  "sw_quadu_v5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 5, lit lying: its face up"
+  },
+  "sw_quadu_v6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 6, lit lying: its face up"
+  },
+  "sw_quadu_v7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 7, lit lying: its face up"
+  },
+  "sw_quadu_b0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 0, lit lying: its face up"
+  },
+  "sw_quadu_b1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 1, lit lying: its face up"
+  },
+  "sw_quadu_b2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 2, lit lying: its face up"
+  },
+  "sw_quadu_b3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 3, lit lying: its face up"
+  },
+  "sw_quadu_b4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 4, lit lying: its face up"
+  },
+  "sw_quadu_b5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 5, lit lying: its face up"
+  },
+  "sw_quadu_b6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 6, lit lying: its face up"
+  },
+  "sw_quadu_b7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 7, lit lying: its face up"
+  },
+  "sw_quadr_p0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 0, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_p1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 1, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_p2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 2, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_p3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 3, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_p4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 4, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_p5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 5, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_p6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 6, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_p7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 7, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_y0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 0, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_y1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 1, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_y2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 2, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_y3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 3, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_y4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 4, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_y5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 5, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_y6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 6, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_y7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 7, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_v0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 0, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_v1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 1, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_v2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 2, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_v3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 3, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_v4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 4, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_v5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 5, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_v6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 6, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_v7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 7, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_b0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 0, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_b1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 1, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_b2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 2, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_b3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 3, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_b4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 4, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_b5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 5, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_b6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 6, lit standing: the way of the blade goes up"
+  },
+  "sw_quadr_b7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 7, lit standing: the way of the blade goes up"
+  },
+  "sw_quadt_p0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 0, lit standing: the tip up"
+  },
+  "sw_quadt_p1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 1, lit standing: the tip up"
+  },
+  "sw_quadt_p2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 2, lit standing: the tip up"
+  },
+  "sw_quadt_p3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 3, lit standing: the tip up"
+  },
+  "sw_quadt_p4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 4, lit standing: the tip up"
+  },
+  "sw_quadt_p5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 5, lit standing: the tip up"
+  },
+  "sw_quadt_p6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 6, lit standing: the tip up"
+  },
+  "sw_quadt_p7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 7, lit standing: the tip up"
+  },
+  "sw_quadt_y0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 0, lit standing: the tip up"
+  },
+  "sw_quadt_y1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 1, lit standing: the tip up"
+  },
+  "sw_quadt_y2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 2, lit standing: the tip up"
+  },
+  "sw_quadt_y3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 3, lit standing: the tip up"
+  },
+  "sw_quadt_y4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 4, lit standing: the tip up"
+  },
+  "sw_quadt_y5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 5, lit standing: the tip up"
+  },
+  "sw_quadt_y6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 6, lit standing: the tip up"
+  },
+  "sw_quadt_y7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 7, lit standing: the tip up"
+  },
+  "sw_quadt_v0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 0, lit standing: the tip up"
+  },
+  "sw_quadt_v1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 1, lit standing: the tip up"
+  },
+  "sw_quadt_v2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 2, lit standing: the tip up"
+  },
+  "sw_quadt_v3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 3, lit standing: the tip up"
+  },
+  "sw_quadt_v4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 4, lit standing: the tip up"
+  },
+  "sw_quadt_v5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 5, lit standing: the tip up"
+  },
+  "sw_quadt_v6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 6, lit standing: the tip up"
+  },
+  "sw_quadt_v7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 7, lit standing: the tip up"
+  },
+  "sw_quadt_b0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 0, lit standing: the tip up"
+  },
+  "sw_quadt_b1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 1, lit standing: the tip up"
+  },
+  "sw_quadt_b2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 2, lit standing: the tip up"
+  },
+  "sw_quadt_b3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 3, lit standing: the tip up"
+  },
+  "sw_quadt_b4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 4, lit standing: the tip up"
+  },
+  "sw_quadt_b5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 5, lit standing: the tip up"
+  },
+  "sw_quadt_b6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 6, lit standing: the tip up"
+  },
+  "sw_quadt_b7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 7, lit standing: the tip up"
+  },
+  "sw_quadb_p0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 0, lit standing: the tip down"
+  },
+  "sw_quadb_p1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 1, lit standing: the tip down"
+  },
+  "sw_quadb_p2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 2, lit standing: the tip down"
+  },
+  "sw_quadb_p3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 3, lit standing: the tip down"
+  },
+  "sw_quadb_p4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 4, lit standing: the tip down"
+  },
+  "sw_quadb_p5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 5, lit standing: the tip down"
+  },
+  "sw_quadb_p6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 6, lit standing: the tip down"
+  },
+  "sw_quadb_p7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour p, frame 7, lit standing: the tip down"
+  },
+  "sw_quadb_y0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 0, lit standing: the tip down"
+  },
+  "sw_quadb_y1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 1, lit standing: the tip down"
+  },
+  "sw_quadb_y2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 2, lit standing: the tip down"
+  },
+  "sw_quadb_y3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 3, lit standing: the tip down"
+  },
+  "sw_quadb_y4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 4, lit standing: the tip down"
+  },
+  "sw_quadb_y5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 5, lit standing: the tip down"
+  },
+  "sw_quadb_y6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 6, lit standing: the tip down"
+  },
+  "sw_quadb_y7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour y, frame 7, lit standing: the tip down"
+  },
+  "sw_quadb_v0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 0, lit standing: the tip down"
+  },
+  "sw_quadb_v1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 1, lit standing: the tip down"
+  },
+  "sw_quadb_v2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 2, lit standing: the tip down"
+  },
+  "sw_quadb_v3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 3, lit standing: the tip down"
+  },
+  "sw_quadb_v4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 4, lit standing: the tip down"
+  },
+  "sw_quadb_v5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 5, lit standing: the tip down"
+  },
+  "sw_quadb_v6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 6, lit standing: the tip down"
+  },
+  "sw_quadb_v7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour v, frame 7, lit standing: the tip down"
+  },
+  "sw_quadb_b0": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_0",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 0, lit standing: the tip down"
+  },
+  "sw_quadb_b1": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_1",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 1, lit standing: the tip down"
+  },
+  "sw_quadb_b2": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 2, lit standing: the tip down"
+  },
+  "sw_quadb_b3": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_3",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 3, lit standing: the tip down"
+  },
+  "sw_quadb_b4": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_4",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 4, lit standing: the tip down"
+  },
+  "sw_quadb_b5": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_5",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 5, lit standing: the tip down"
+  },
+  "sw_quadb_b6": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_6",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 6, lit standing: the tip down"
+  },
+  "sw_quadb_b7": {
+   "plane": "stripw",
+   "px": [
+    16,
+    48
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.4,
+    1
+   ],
+   "tint": "painted",
+   "texture": "rlk:mboss/hr_kit/sw_quad_7",
+   "source": "own",
+   "desc": "a swept strip of a cut (the blade's base at b 0, its tip at 1) with its rim wall at the tip, colour b, frame 7, lit standing: the tip down"
+  },
+  "sw_tip_0": {
+   "plane": "flat",
    "px": [
     16,
     16
@@ -1802,13 +7374,98 @@
    "extent": [
     -0.5,
     0.5,
-    0,
+    0.8,
     1
    ],
    "tint": "neutral",
-   "texture": "rlk:mboss/hr_kit/sw_quad_2",
+   "texture": "rlk:mboss/hr_kit/sw_tip_0",
    "source": "own",
-   "desc": "a swept strip of the trail (the blade's base at b 0, its tip at 1) with its rim wall at the tip, fading frame 2 (tinted)"
+   "desc": "the line the tip leaves when the blade is only being moved: a sector, frame 0 (tinted)"
+  },
+  "sw_tip_1": {
+   "plane": "flat",
+   "px": [
+    16,
+    16
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.8,
+    1
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/sw_tip_1",
+   "source": "own",
+   "desc": "the line the tip leaves when the blade is only being moved: a sector, frame 1 (tinted)"
+  },
+  "sw_tip_2": {
+   "plane": "flat",
+   "px": [
+    16,
+    16
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.8,
+    1
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/sw_tip_2",
+   "source": "own",
+   "desc": "the line the tip leaves when the blade is only being moved: a sector, frame 2 (tinted)"
+  },
+  "sw_tipq_0": {
+   "plane": "flat",
+   "px": [
+    16,
+    16
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.8,
+    1
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/sw_tipq",
+   "source": "own",
+   "desc": "the same for a strip, frame 0 (tinted)"
+  },
+  "sw_tipq_1": {
+   "plane": "flat",
+   "px": [
+    16,
+    16
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.8,
+    1
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/sw_tipq",
+   "source": "own",
+   "desc": "the same for a strip, frame 1 (tinted)"
+  },
+  "sw_tipq_2": {
+   "plane": "flat",
+   "px": [
+    16,
+    16
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0.8,
+    1
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/sw_tipq",
+   "source": "own",
+   "desc": "the same for a strip, frame 2 (tinted)"
   },
   "rift_void": {
    "plane": "face",
@@ -1921,9 +7578,9 @@
   "rift_arc2": "rlk:item/rift/arc_2",
   "rift_arc3": "rlk:item/rift/arc_3"
  },
- "atlas_px_new": 263680,
- "sprite_px": 259584,
- "sprite_cap": 260000,
+ "atlas_px_new": 324096,
+ "sprite_px": 320000,
+ "sprite_cap": 320000,
  "gate_icon_px": 4096,
  "presets": {
   "qi_arc": {
@@ -2056,7 +7713,7 @@
     "len"
    ],
    "doc": "A thin straight sword-qi line of length {len} (tenths) from the executor, F2 (HR-12) ACROSS its facing: the facing turned 90 deg to its right, its pitch kept (S3 A5: from her left, the body + 0.95, 1.5 b ahead, level: a horizontal slash across the view; S4 A8.9 the dive line: her + 0.8, rotated ~ 90 = straight down, unchanged): a white core inside a lilac glow; a line pointing down is clamped to end above the floor.",
-   "cards": 2,
+   "cards": 1,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -2066,7 +7723,7 @@
     "len"
    ],
    "doc": "A9 the iai cut along the dash: a long pink-magenta slash line of length {len} (tenths) from the executor along its yaw (S3: the dash start + 0.8, rotated along the dash), a white-hot core, magenta sparks along it.",
-   "cards": 2,
+   "cards": 1,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -2075,8 +7732,8 @@
    "args": [
     "c"
    ],
-   "doc": "A blade glint at the executor (the blade_tip / hat_crown / chest anchors): a four-ray sparkle flaring and turning, a smaller one crossing it; c tints it (1 lilac, 2 pink-magenta, 3 yellow, 4 crimson, 5 white). HR rebuild: c 2 is the parry cue at blade_mid (api.CUE_KIT): the white-gold cue sparkle (rays to 1.6 b, HA-07) over a pink one, for 7 t.",
-   "cards": 3,
+   "doc": "A blade glint at the executor (the blade_tip / hat_crown / chest anchors): a four-ray sparkle flaring and turning, a smaller one crossing it; c tints it (1 lilac, 2 pink-magenta, 3 yellow, 4 crimson, 5 white). HR rebuild: c 2 is the parry cue at blade_mid (api.CUE_KIT): the white-gold cue sparkle (rays to 2.3 b) with a smaller one crossing it, for 7 t.",
+   "cards": 2,
    "c_split": [
     1,
     2,
@@ -2089,8 +7746,8 @@
   },
   "star4": {
    "args": [],
-   "doc": "A9 the four-point star in a thin circle at her chest (the chest anchor, facing the viewer, 1.3 b): lilac, a white glint inside, for 6 t.",
-   "cards": 3,
+   "doc": "The purple flash (the head anchor, facing the viewer, a block behind her as the camera sees her: 12-22f): the four-ray star in a thin circle (2.8 b) and a bold star crossing it, lilac, for 8 t.",
+   "cards": 2,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -2099,7 +7756,7 @@
    "args": [
     "t"
    ],
-   "doc": "The yellow tell for {t} ticks at the executor (S3 A9 / A10: the body + 1.0, in the air for A10; S4 A7: her): the yellow sphere (1.6 b) and the horizontal flare line through it (4 b), yellow motes. HR rebuild (kcut): t >= 100 is the big tell for t - 100 ticks (the sphere 3.0 b, the flare 8 b), e.g. {t:106}.",
+   "doc": "The yellow tell for {t} ticks at the executor (S3 A9 / A10: the body + 1.0, in the air for A10; S4 A7: her), a block behind it as the camera sees it (12-22f: a halo she stands before): the yellow sphere (2.4 b), the horizontal flare line through it (6 b) and a star, yellow motes. HR rebuild (kcut): t >= 100 is the big tell for t - 100 ticks (the sphere 3.0 b, the flare 8 b), e.g. {t:106}.",
    "cards": 3,
    "c_split": [],
    "ambient": false,
@@ -2107,8 +7764,8 @@
   },
   "ghost_burst": {
    "args": [],
-   "doc": "The lilac switch / the vanish (the body + 0.8-1.1): the body bursts into lilac-white mist (four puffs flung out), white-lilac ribbons tracing the silhouette rise, sparkles linger to 12 t.",
-   "cards": 6,
+   "doc": "The lilac switch / the vanish (the body + 0.8-1.1): the body bursts into lilac-white mist (five puffs driven out), white-lilac ribbons tracing the silhouette rise, sparkles linger to 12 t.",
+   "cards": 7,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -2135,8 +7792,8 @@
    "args": [
     "len"
    ],
-   "doc": "One translucent lilac silhouette of her at the executor (S3: the body + 1.2; S2b: her feet: the card stands 1.2 b below the executor, never below the floor), turned to the viewer, fading over 6 t (at most 4 alive: the ager removes the oldest), and a lilac streak of {len} (tenths) behind her along her facing.",
-   "cards": 2,
+   "doc": "One silhouette of her in soft light at the executor (S3: the body + 1.2; S2b: her feet: the card stands 1.2 b below the executor, never below the floor), turned to the viewer, dissolving in three frames over 6 t (12-22f; at most 4 alive: the ager removes the oldest), and a lilac streak of {len} (tenths) behind her along her facing.",
+   "cards": 5,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -2169,16 +7826,16 @@
    "args": [
     "r"
    ],
-   "doc": "A dive landing of radius {r} (tenths) at the executor (S3 A4: the lock + 0.1; S4 the A8 fail: the impact point): a flat lilac shock ring with radial spikes spreading (a hit effect at the contact tick), the rim ring, a white flash, lilac dust and sparks.",
-   "cards": 3,
+   "doc": "A dive landing of radius {r} (tenths) at the executor (S3 A4: the lock + 0.1; S4 the A8 fail: the impact point): a flat lilac shock ring with radial spikes spreading (a hit effect at the contact tick), the rim ring, a white flash, lilac dust and sparks; ten puffs of ground dust driven out over the floor and torn grass (12-22f; until then vanilla's explosion puff: a grey block of steps 4 b wide).",
+   "cards": 13,
    "c_split": [],
    "ambient": false,
    "particles_only": false
   },
   "light_column": {
    "args": [],
-   "doc": "A lilac light column from the executor (the player's spot on the floor: the deflect, the A8 fail) up 9 b: two crossed glowing quads widening, a white core, motes rising. Upright whatever the executor's pitch (F2, HR-41: both cards at pitch 0).",
-   "cards": 2,
+   "doc": "A lilac light column on the executor (the player's spot on the floor: the deflect, the A8 fail) up 9 b: a soft lilac glow 1.3 b wide, a pale one and a white core in it (column()), sparks along it.",
+   "cards": 3,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -2207,11 +7864,11 @@
    "args": [
     "r"
    ],
-   "doc": "CS2 R6 the dust ring of radius {r} (tenths) where she lands on her back (at her feet + 0.1): ground chips in a ring of eight puffs, a soft cloud, grey dust (particles only).",
-   "cards": 0,
+   "doc": "CS2 R6 the dust ring of radius {r} (tenths) where she lands on her back (at her feet + 0.1): ground chips in a ring of eight places, six soft puffs of pale dust pushed out over the floor (12-22f: they were cloud particles, which a cutscene camera a few blocks away shows as broken pixels), grey dust.",
+   "cards": 6,
    "c_split": [],
    "ambient": false,
-   "particles_only": true
+   "particles_only": false
   },
   "kick_flash": {
    "args": [],
@@ -2327,7 +7984,7 @@
   },
   "ambient_p1": {
    "args": [],
-   "doc": "Arena ambience, P1 (the module, every ~10 t near the player; at the player): a pink petal drifting down (ambient pool), cherry leaves, one dark ash speck further out (arena.md §5: sparse).",
+   "doc": "Arena ambience, P1 (the module, every ~10 t near the player; at the player): a pink petal drifting down (ambient pool), cherry leaves round a point 8 b before the player, one dark ash speck further out (arena.md §5: sparse).",
    "cards": 1,
    "c_split": [],
    "ambient": true,
@@ -2429,8 +8086,8 @@
    "args": [
     "t"
    ],
-   "doc": "The blue unparriable flash (P-blue; at her chest anchor, between follow_on / follow_off so it stays on her): the yellow tell's sphere and flare for 4 t, then a translucent blue sphere (1.8 b, two rims laid together) round her for {t} ticks that swells once more over its last 5 t (the lunge follows); blue motes.",
-   "cards": 7,
+   "doc": "The blue unparriable flash (P-blue; at the head anchor, between follow_on / follow_off so it stays on her; a block behind her as the camera sees her: 12-22f): the yellow tell's sphere and flare for 4 t, then a translucent blue sphere (2.6 b, two rims laid together) with a bold star in it for {t} ticks that swells once more over its last 5 t (the lunge follows); blue motes.",
+   "cards": 6,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -2440,7 +8097,7 @@
     "t"
    ],
    "doc": "U cut1, the \"shattered glass\" (at her body or the spot the cuts cross, at any height: the web is laid over the floor under the executor): 12 long pink-white cut lines (30-40 b, 0.16 b wide, four in a magenta glow) shoot through the arena round the executor in 2 t, low and nearly level (0.5-2.4 b over the floor where they pass it: under the F5 camera; none dips under the floor), and stay {t} ticks (to cut2, where ult_burst takes them over). The screen overlay `web` is the caller's (fx/hud/ovl).",
-   "cards": 16,
+   "cards": 12,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -2456,7 +8113,7 @@
   "sky_mark": {
    "args": [],
    "doc": "P-q the sky mark (video 257.00, the one ground mark of the footage; at the lock point on the floor, rotated as the aim): a thin vertical light line from 12 b up down to the point (a white core in a pink glow) and a 2-b pink flash line across the aim at the feet (0.15 b over the floor), 7 t. Lines only: never an area on the floor (hr_design §8.6).",
-   "cards": 5,
+   "cards": 4,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -2465,8 +8122,8 @@
    "args": [
     "r"
    ],
-   "doc": "P-q the sky pillar of radius {r} (tenths; at the lock point on the floor, the hit tick): a pink-white light column 16 b tall (two crossed quads widening to 1.25 r in 2 t round a white core of 0.4 r: it lands on the player, 3.5 b before the F5 lens), a pink shock ring of radius r on the floor (a hit effect at the contact tick), a white glint, motes rising. Upright whatever the executor's pitch.",
-   "cards": 4,
+   "doc": "P-q the sky pillar of radius {r} (tenths; at the lock point on the floor, the hit tick): a pink-white light column 16 b tall (a glow of 0.8 r, a pale one of 0.4 r and a white core of 0.15 r in it, column(): it lands on the player, 3.5 b before the F5 lens), a pink shock ring of radius r on the floor (a hit effect at the contact tick), a white glint, sparks along it.",
+   "cards": 5,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -2475,11 +8132,41 @@
    "args": [
     "len"
    ],
-   "doc": "P-q / P-n the sword-qi beam of length {len} (tenths): a broad magenta beam (2.6 b) round a pink-white one and a white core (0.4 of its length at the call, all of it 2 t later), fades by 9 t; sparks along it. Three forms by the call. (1) Aimed (P-q: at her blade or chest in the air, `facing` the lock, looking down 10 deg or more): from the executor along its facing. (2) Level from 2.5 b or more over the floor: from the executor, drawn 35 deg down. In both the length is cut where the body would reach the floor (fx/e/clamp_line). (3) Level from lower (P-n: at the lock point, turned along the band): the band on the ground, CENTRED on the executor ({len} / 2 each way: a line hazard through the lock), laid 1.35 b over the floor at full width whatever the call's height, shot from its near end to its far end.",
-   "cards": 3,
+   "doc": "P-q / P-n the sword-qi beam of length {len} (tenths): a broad magenta beam (2.6 b) with a white heart (one card, 12-22f; 0.4 of its length at the call, all of it 2 t later), fades by 9 t; sparks along it. Three forms by the call. (1) Aimed (P-q: at her blade or chest in the air, `facing` the lock, looking down 10 deg or more): from the executor along its facing. (2) Level from 2.5 b or more over the floor: from the executor, drawn 35 deg down. In both the length is cut where the body would reach the floor (fx/e/clamp_line). (3) Level from lower (P-n: at the lock point, turned along the band): the band on the ground, CENTRED on the executor ({len} / 2 each way: a line hazard through the lock), laid 1.35 b over the floor at full width whatever the call's height, shot from its near end to its far end.",
+   "cards": 1,
    "c_split": [],
    "ambient": false,
    "particles_only": false
+  },
+  "hit_cut": {
+   "args": [
+    "roll"
+   ],
+   "doc": "12-22f: her blade has cut the player (at the avatar's chest, before it on the camera's side): a white-hot, crimson-edged cut {roll} degrees off the horizontal across the body, wide for 2 t, then drawn out into a hair within 4; a small star where it crosses, crimson motes.",
+   "cards": 2,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "kick_dust": {
+   "args": [
+    "r"
+   ],
+   "doc": "12-22f: the ground answers her weight (a leap's take-off, a dash's first step, a landing; at her feet on the floor): four low puffs of pale dust pushed out {r} (tenths) over the floor, a few chips of grass; gone after 11 t.",
+   "cards": 4,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "dash_petals": {
+   "args": [
+    "len"
+   ],
+   "doc": "12-22f: a dash stirs up the petals that lie on the field (at its start on the floor, rotated along it): cherry leaves at five places over its {len} tenths, a few chips of grass between them; particles only.",
+   "cards": 0,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": true
   }
  },
  "props": {
@@ -2558,7 +8245,7 @@
    "anim": null
   },
   "seat_rock": {
-   "doc": "CS0 her seat: a low flat stone (vanilla tuff, 1.2 x 0.24 x 0.64 b, its top 0.24 b over the display (under her thighs, behind her heels): no collision) and on it {look}: bottle = the rice-wine bottle on her left, bare = the stone alone, set = the bottle and the cup on her right (vanilla item displays the kit keeps with the stone: bare drops them at once, a killed stone's go within 10 t; the module re-looks it bare before it kills it).",
+   "doc": "CS0 her seat: a low flat stone (vanilla tuff, 1.2 x 0.24 x 0.64 b, its top 0.24 b over the display (under her thighs, behind her heels): no collision) and on it {look}: bottle = the rice-wine bottle on her left, bare = the stone alone, set = the bottle and the cup on her right (item displays the kit keeps with the stone: bare drops them at once, a killed stone's go within 10 t; the module re-looks it bare before it kills it).",
    "looks": {
     "bottle": [
      "rock",
@@ -2592,22 +8279,22 @@
    ]
   },
   "bottle": {
-   "item": "minecraft:potion",
+   "item": "rlk:mboss/scarlet/bottle",
    "at": [
     0.42,
     0.24,
     -0.15
    ],
-   "scale": 0.42
+   "scale": 1
   },
   "cup": {
-   "item": "minecraft:bowl",
+   "item": "rlk:mboss/scarlet/cup",
    "at": [
     -0.42,
     0.24,
     -0.15
    ],
-   "scale": 0.26
+   "scale": 1
   }
  },
  "sounds": {
@@ -4182,6 +9869,9 @@
   "ev_wind": 50,
   "ev_palm": 65,
   "ev_take": 75,
+  "hit_cut": 80,
+  "kick_dust": 50,
+  "dash_petals": 50,
   "flash_blue": 54,
   "ult_web": 70,
   "ult_burst": 50,

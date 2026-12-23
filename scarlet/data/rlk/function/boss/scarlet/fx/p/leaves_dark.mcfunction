@@ -2,7 +2,7 @@
 # Dark-red / black leaves blowing across the sky (S2b CS1: her + 6, rotated as her): {n} leaves (up to 40; n < 0: the last -n of them, so {n:20} and then {n:-20} spread the 40 over two ticks) from her left across to her right over 30 t, turning (ambient pool).
 # {n} (macro: tenths of a block, degrees, ticks; c 1 lilac 2 pink-magenta 3 yellow 4 crimson 5 white)
 # Ambient: its cards go to the ambient pool (cap 48; the ager removes the oldest).
-execute unless data storage rlk:hr fx{init:2b} run function rlk:boss/scarlet/fx/e/init
+execute unless data storage rlk:hr fx{init:3b} run function rlk:boss/scarlet/fx/e/init
 data modify storage rlk:hr fx.pa set value {}
 $scoreboard players set #n2 hrFx $(n)
 execute rotated ~ 0 unless score #n2 hrFx matches -39..0 run function rlk:boss/scarlet/fx/cardx {kind:"petal_4",pos:"^6.12 ^2.7 ^7.29",rot:"~0 -45",bb:"fixed",roll:0,spin:170,s0:"0.32f,0.32f,0.32f",s1:"0.32f,0.32f,0.32f",off:"0f,0f,0f",move:"-14f,-2f,0.5f",life:30,fade:6,col:8000550,dly:0,dur:0,hit:-1,col2:-1,pl:1,tg:"rlk_hr_fx_a"}

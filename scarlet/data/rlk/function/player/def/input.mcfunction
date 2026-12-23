@@ -1,8 +1,9 @@
 # 입력 앞 단계 (@s = 플레이어, at @s; rlk:tick 맨 앞, #now cb = 이번 틱 gametime). 이번 틱의 모든 피격보다 먼저 받는다: F · 닷지 키와
 # interaction 에 남은 우클릭은 누른 틱 = 0. F5 의 아이템 사용 우클릭(rcU)만 한 틱 늦다(using_item 은 플레이어 자신의 틱, 곧 그 틱의
 # 함수들 뒤에 기록됨: 누른 다음 틱이 0 — 창의 길이는 그대로 3틱).
-# F: 무기 · 스킬 · 폭발 아이템이 왼손에 넘어옴(웅크리지 않음) = 패링(player/f_key). Shift+F 와 아이템 회수는 그대로 player/hotbar/tick
-execute if items entity @s weapon.offhand *[minecraft:custom_data~{rlk_ui:{}}] unless score @s sneakT matches 1.. run function rlk:player/f_key
+# F: 무기가 왼손에 넘어옴 = 패링(player/f_key). 웅크리고 있어도 같다: 이 팩에는 Shift+F 로 여는 창이 없다(12-22e 까지는 웅크리기를 한 번이라도
+# 누르면 그 뒤로 패링이 받아지지 않았다: 웅크린 시간 통계 sneakT 를 비우던 줄이 팩을 나눌 때 빠졌다). 아이템 회수는 player/hotbar/tick
+execute if items entity @s weapon.offhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/f_key
 # 닷지 키 = 바닐라 「달리기」 키(사용자 12-21: 「shift 닷지는 달리기로 지정해서 해결해. 달리기 작동 안하게 할꺼야」; 키 설정에서 왼쪽 Shift 로 옮겨
 # 쓴다: flow/keys 의 안내). 입력 술어 rlk:in_sprint 는 키가 눌려 있는지라, 눌린 첫 틱(0 → 1)에만 닷지. 받침에 탄 채로도 읽힌다
 execute unless predicate rlk:in_sprint run scoreboard players set @s spkP 0

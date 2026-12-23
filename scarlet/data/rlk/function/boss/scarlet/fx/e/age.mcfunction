@@ -6,3 +6,5 @@ execute if entity @s[tag=rlk_hr_fx_sh] if score #now hrFx >= @s hrFxS run functi
 execute if entity @s[tag=rlk_hr_fx_go] if score #now hrFx >= @s hrFxG run function rlk:boss/scarlet/fx/e/go
 execute if entity @s[tag=rlk_hr_fx_hit] if score #now hrFx >= @s hrFxH run function rlk:boss/scarlet/fx/e/hit
 execute if entity @s[tag=rlk_hr_fx_fd] if score #now hrFx >= @s hrFxK run function rlk:boss/scarlet/fx/e/fade
+execute if entity @s[tag=rlk_hr_fx_i] run function rlk:boss/scarlet/fx/e/age_ai
+execute if entity @s[tag=rlk_hr_fx_out] run function rlk:boss/scarlet/fx/e/age_out

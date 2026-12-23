@@ -1,3 +1,3 @@
 # A13 pattern tick 223.
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_217] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_219] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_218] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_219] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}

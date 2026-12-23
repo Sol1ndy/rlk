@@ -1,9 +1,20 @@
 # KCUT pattern tick 25
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_17]
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_19] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_21] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutr0r20] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_rib_1"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw0w] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_rib_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw1w] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_rib_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw2w] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_rib_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw3w] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_rib_2"
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4307f,0.5216f,0.4814f],left_rotation:[-0.4944f,-0.3496f,-0.5052f,-0.6149f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_19] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_20] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y5"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_21] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y4"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_22] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y3"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_23,tag=rlk_hr_trsr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_y3"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_23,tag=rlk_hr_trsu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y3"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_24] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y1"}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_25,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.0454f,0.6706f,0.3839f],left_rotation:[0.0008f,-0.0159f,-0.1498f,0.9886f],scale:[0.4999f,0.34f,1.9018f],right_rotation:[0f,0.0127f,0f,0.9999f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_25,tag=rlk_hr_tr_i1] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.0385f,0.6686f,0.3214f],left_rotation:[0.0174f,0.105f,-0.1458f,0.9836f],scale:[0.5082f,0.34f,1.9325f],right_rotation:[0f,0.0066f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_25,tag=rlk_hr_tr_i2] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.03f,0.6662f,0.2998f],left_rotation:[0.0337f,0.2245f,-0.1396f,0.9638f],scale:[0.5113f,0.34f,1.9436f],right_rotation:[0f,0.0004f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_25,tag=rlk_hr_tr_i3] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.0382f,0.6581f,0.3152f],left_rotation:[0.0492f,0.3406f,-0.1314f,0.9297f],scale:[0.5088f,0.34f,1.9344f],right_rotation:[0f,-0.0059f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_25,tag=rlk_hr_tr_i4] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.0779f,0.6405f,0.3552f],left_rotation:[0.0639f,0.4516f,-0.1212f,0.8816f],scale:[0.501f,0.34f,1.9056f],right_rotation:[0f,-0.012f,0f,0.9999f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_25,tag=rlk_hr_tr_i5] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.1564f,0.6117f,0.4017f],left_rotation:[0.0774f,0.5558f,-0.1092f,0.8204f],scale:[0.4882f,0.34f,1.8586f],right_rotation:[0f,-0.0178f,0f,0.9998f]}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutr0r20] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_rib_y1"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw0w] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_y2"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw1w] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_y2"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw2w] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_y2"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw3w] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_y2"}}

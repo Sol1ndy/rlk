@@ -1,3 +1,6 @@
 # ULT pattern tick 52
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_44]
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_46] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_45] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_46] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_47] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_48] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v7"}}

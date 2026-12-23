@@ -1,4 +1,6 @@
 # D4 pattern tick 25
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_d4b1] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.0686f,0.9837f,0.563f],left_rotation:[-0.2488f,-0.2644f,0.929f,-0.0711f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_17]
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_19] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_d4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.2978f,0.9821f,0.4088f],left_rotation:[-0.4677f,-0.2018f,0.8543f,-0.1037f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_22]
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_23] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_2"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_24] remove rlk_hr_trr
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_24] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_1"}}

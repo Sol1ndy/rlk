@@ -2,9 +2,9 @@
 execute if score #pt hr matches 45..46 if score #ph hr matches 1 if score #pp hr matches 1 run function rlk:boss/scarlet/core/pp
 execute if score #pt hr matches 55..56 if score #ph hr matches 7 if score #pp hr matches 1 run function rlk:boss/scarlet/core/pp
 execute if score #pt hr matches 45..53 if score #ph hr matches 1 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 49..53 if score #ph hr matches 1 unless score #ultq hr matches 1 run function rlk:boss/scarlet/ai/tail_step
+execute if score #pt hr matches 50..53 if score #ph hr matches 1 unless score #ultq hr matches 1 run function rlk:boss/scarlet/ai/tail_step
 execute if score #pt hr matches 55..63 if score #ph hr matches 7 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 59..63 if score #ph hr matches 7 unless score #ultq hr matches 1 run function rlk:boss/scarlet/ai/tail_step
+execute if score #pt hr matches 63 if score #ph hr matches 7 unless score #ultq hr matches 1 run function rlk:boss/scarlet/ai/tail_step
 execute if score #pt hr matches 1 run function rlk:boss/scarlet/p/rings/k/1
 execute if score #pt hr matches 2 run function rlk:boss/scarlet/p/rings/k/2
 execute if score #pt hr matches 3 run function rlk:boss/scarlet/p/rings/k/3
@@ -67,5 +67,5 @@ execute if score #pt hr matches 59 run function rlk:boss/scarlet/p/rings/k/59
 execute if score #pt hr matches 60 run function rlk:boss/scarlet/p/rings/k/60
 execute if score #pt hr matches 61 run function rlk:boss/scarlet/p/rings/k/61
 execute if score #pt hr matches 62 run function rlk:boss/scarlet/p/rings/k/62
-execute if score #pt hr matches 63 if score #ph hr matches 7 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_rings1_55]
+execute if score #pt hr matches 63 run function rlk:boss/scarlet/p/rings/k/63
 execute if score #pt hr matches 64 run function rlk:boss/scarlet/p/rings/k/64

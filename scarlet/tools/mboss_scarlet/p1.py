@@ -4,7 +4,7 @@ ULT 공간 참 (only after RINGS at a full gauge), HCUT 황광 섬월, BLUE 청�
 (shorter cooldowns and recoveries) + p_ghost.py's three.
 
 Every hit tick comes from api.ev (the clip events), every shape / size / tier / knockback / parry class from api.HITS. A
-parryable hit (P) is announced by the parry cue exactly api.CUE_LEAD t before it (the pink glint at her blade + its chime,
+parryable hit (P) is announced by the parry cue exactly api.CUE_LEAD t before it (the white-gold star at her blade + its chime,
 PB.hit adds it), an unparriable hit (N) by the module's own flash on her chest (api.FLASH_AT: yellow >= 12 t before, purple
 exactly 12 t before, blue: the sphere 15 t) and is made with hz_opts(noparry=1). Every hazard is quiet (#hzQuiet 1),
 Physical (api.HIT_EL), without any floor decal. The aim (body yaw, the locked spot) locks api.LOCK_LEAD ticks before each hit; chains
@@ -223,7 +223,7 @@ def trail_of(pb, key):
         col_at, hot_at = B.colours(hits)
         cond = sp.get('cond')
         out = B.Out()
-        B.trail(out, key, f'{key}{i}' if len(specs) > 1 else key, sh, t0, t_hi, col_at, hot_at, (lambda t, c=cond: c))
+        B.trail(out, key, f'{key}{i}' if len(specs) > 1 else key, sh, t0, t_hi, col_at, hot_at, (lambda t, c=cond: c), B.fast_ticks(pb.motions))
         out.into(pb)
         if pb.shown is None or sp.get('ribs'):
             pb.shown = sh
@@ -344,10 +344,10 @@ def build_a4(W):
         f'execute at @s facing entity {S.PLAYER} feet rotated ~ 0 run {fn("core/dash/probe")}',
         f'execute positioned as {S.PROBE_M} positioned ~ {CY + h} ~ run function rlk:mboss/mv/glide {{t:{apex - leap}}}',
         f'kill @e[type=minecraft:marker,tag={S.PROBE_T}]'])
-    pb.at(leap, fn(f'p/{key}/leap'), S.snd('leap'))
+    pb.at(leap, S.kick(12), fn(f'p/{key}/leap'), S.snd('leap'))
     trail(pb, (leap, (leap + apex) // 2, apex))         # F1 (HR-28): both phases, along the rise
     pb.motions.append((leap, apex, 'leap'))
-    # (the old magenta glint at the clip's `glint` 7 is gone: a pink glint is the parry cue now, at 13 and 27)
+    # (the old magenta glint at the clip's `glint` 7 is gone: a glint is the parry cue now, at 13 and 27)
     pb.track(apex, lock - 1, TRK['deg'])
     pb.at(lock, lock_fn(pb, key), f'execute at @s facing entity {S.LOCK_M} feet run tp @s ~ ~ ~ ~ 0')
     pb.at(flip, S.snd('a4_flip'))
@@ -369,6 +369,7 @@ def build_a4(W):
     pb.hit(1, tell_from=hit)
     pb.at(hit2, f'execute at @s positioned ~ {CY} ~ run function rlk:mboss/mv/glide {{t:{land - hit2}}}')
     pb.motions.append((hit2, land, 'land'))
+    pb.at(land, S.kick(10))
     tail(pb, hit2, end, moved=land)
     ground(pb)
     return finish(pb, key)
@@ -511,7 +512,7 @@ def build_a9(W):
     # the flashes of the group are the row 0's: yellow 8, purple 16 (exactly 12 t before the cut)
     g = pb.group(cut - 1)
     ds = dash_through(pb, key, go, cut)
-    pb.at(go, *afterimage(int(api.DASH_LEN[key] * 10)))
+    pb.at(go, *S.dash(14, api.DASH_LEN[key]), *afterimage(int(api.DASH_LEN[key] * 10)))
     rib(pb, go, cut, 0)
     wave(pb, cut, f'{ds} positioned ~ {num(CY + WAVE_Y, 2)} ~', 0, store=f'#{key}_n')
     pb.note_hit(0, cut, tell_from=0, grp=g)
@@ -552,7 +553,7 @@ def build_a10(W):
         f'execute at @s positioned ~ {CY} ~ if entity {S.PLAYER[:-1]},distance=..3.0] run return 0',
         f'execute at @s facing entity {S.PLAYER} feet rotated ~ 0 positioned ^ ^ ^{num(drift)} positioned ~ {CY} ~ if function '
         f'rlk:mboss/mv/ok at @s facing entity {S.PLAYER} feet rotated ~ 0 positioned ^ ^ ^{num(drift)} run tp @s ~ ~ ~'])
-    pb.at(spring, fn(f'p/{key}/spring'), S.snd('leap'))
+    pb.at(spring, S.kick(12), fn(f'p/{key}/spring'), S.snd('leap'))
     trail(pb, (spring, (spring + apex) // 2, apex))     # F1 (HR-28): both phases, along the rise
     pb.motions.append((spring, apex, 'rise'))
     pb.rng(apex + 1, lock - 1, fn(f'p/{key}/drift'))
@@ -568,7 +569,7 @@ def build_a10(W):
     # the yellow flash (in the air, on her chest: api.FLASH_AT) comes with the hit row
     pb.hit(0, tell_from=0, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', kbdir=KB_FROM_HER)
     pb.at(hit, S.fx('burst_radial', [part(S.DUST['lilac'], 1.4, 0.2, 1.4, 0, 36), part('minecraft:end_rod', 0.2, 1.5, 0.2, 0.05, 10)],
-                    pos=f'at {S.LOCK_M} positioned ~ {CY + 0.1} ~', r=35), S.snd('a10_impact', pos=f'at {S.LOCK_M}'))
+                    pos=f'at {S.LOCK_M} positioned ~ {CY + 0.1} ~', r=35), S.kick(20, f'at {S.LOCK_M}'), S.snd('a10_impact', pos=f'at {S.LOCK_M}'))
     cam_clear(pb, hit + 1)
     tail(pb, hit, end)
     ground(pb)
@@ -629,7 +630,7 @@ def build_tri(W):
         f'kill @e[type=minecraft:marker,tag={S.PROBE_T}]'])
     # the line along the lunge: made at `go` from her spot before the move (tell 2), the cue at h0 - 7 = the lock
     pb.hit(0, tell_from=0, made=go)
-    pb.at(go, fn(f'p/{key}/lunge'), S.snd('lunge'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(dmax * 10)))
+    pb.at(go, *S.dash(12, dmax), fn(f'p/{key}/lunge'), S.snd('lunge'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(dmax * 10)))
     pb.motions.append((go, h0, 'lunge'))
     rib(pb, go, h0, 0)
     pb.at(h0, S.snd('a2_hit'))
@@ -687,14 +688,14 @@ def build_rings(W):
     for fp, last, cnd, e, u in ((1, ts[3], P1c, e1, u1), (2, ts[4], P2c, e2, u2)):
         turn = f'function rlk:mboss/mv/turn {{max:{TRK["deg"]}}}'
         pb.rng(last + 1, e - 1, S.gate(cnd, turn))
-        tm = last + api.TAIL_MOVE
+        tm = last + api.RINGS_TAIL[fp]
         pb.at(tm, S.gate(f'{cnd} {NOULT}', fn('ai/tail')))
         pb.rng(tm + 1, e - 1, S.gate(f'{cnd} {NOULT}', fn('ai/tail_step')))
         pb.motions.append((tm + 1, e - 1, f'tail move (P{fp})'))
         pb.at(u, S.gate(f'{cnd} {ULT}', sset('#done', 1)))
         if fp == 1:
             pb.at(e, S.gate(cnd, sset('#done', 1)))
-    TAILS[key] = ts[3] + api.TAIL_MOVE
+    TAILS[key] = ts[3] + api.RINGS_TAIL[1]
     # the trail: r1-r4 in both phases, r5 in P2 (in P1 the pattern ends 10 t after r4: core/pat_end takes what is left)
     r4 = B.pattern_hits(key, only=(0, 1, 2, 3))
     spec(pb, only=(0, 1, 2, 3))
@@ -749,7 +750,7 @@ def build_hcut(W):
     ds = dash_through(pb, key, go, cut)
     rib(pb, go, cut, 0)
     wave(pb, cut, f'{ds} positioned ~ {num(CY + WAVE_Y, 2)} ~', 0, store=f'#{key}_n')
-    pb.at(go, S.snd('g_dash'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(api.DASH_LEN[key] * 10)))
+    pb.at(go, *S.dash(14, api.DASH_LEN[key]), S.snd('g_dash'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(api.DASH_LEN[key] * 10)))
     pb.note_hit(0, cut, tell_from=0, grp=g)
     pb.hit(1, tell_from=0, grp=g, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', kbdir=KB_FROM_HER)
     pb.at(cut, S.snd('a9_cut'))
@@ -773,7 +774,7 @@ def build_blue(W):
     ds = dash_through(pb, key, go, hit, grp=False)
     rib(pb, go, hit, 0)
     wave(pb, hit, f'{ds} positioned ~ {num(CY + WAVE_Y, 2)} ~', 0, store=f'#{key}_n')
-    pb.at(go, S.snd('lunge'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(api.DASH_LEN[key] * 10)))
+    pb.at(go, *S.dash(14, api.DASH_LEN[key]), S.snd('lunge'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(api.DASH_LEN[key] * 10)))
     pb.note_hit(0, hit, tell_from=0)
     pb.at(hit, S.snd('a2_hit'))
     cam_clear(pb, hit + 1)
@@ -802,7 +803,7 @@ def build_kcut(W):
     ds = dash_through(pb, key, go, cut)
     rib(pb, go, cut, 0)
     wave(pb, cut, f'{ds} positioned ~ {num(CY + WAVE_Y, 2)} ~', 0, store=f'#{key}_n')
-    pb.at(go, S.snd('kcut_go'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(api.DASH_LEN[key] * 10)))
+    pb.at(go, *S.dash(14, api.DASH_LEN[key]), S.snd('kcut_go'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(api.DASH_LEN[key] * 10)))
     pb.note_hit(0, cut, tell_from=0, grp=g)
     ln = api.HITS[key][1][3][0]
     for i, yaw in enumerate(api.KCUT_YAW):

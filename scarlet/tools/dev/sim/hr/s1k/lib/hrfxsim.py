@@ -118,6 +118,13 @@ class FxSim(mcsim.Sim):
                 self.path_set(st, t[4], lst)
             lst.extend(copy.deepcopy(src))
             return 1
+        if c == 'data' and t[1] == 'modify' and t[2] == 'storage' and t[5:8] == ['set', 'from', 'entity']:
+            e = ctx.ex if t[8] == '@s' else self.select(t[8], ctx)[0]              # a value of a card's own data (its second colour)
+            v = self.nbt[e.id]
+            for k in re.findall(r'"([^"]+)"|([^."]+)', t[9]):
+                v = v[k[0] or k[1]]
+            self.path_set(self.storage.setdefault(t[3], {}), t[4], copy.deepcopy(v))
+            return 1
         if c == 'data' and t[1] == 'modify' and t[2] == 'storage' and t[6] == 'value' and t[7].startswith('[I;'):
             self.path_set(self.storage.setdefault(t[3], {}), t[4], [int(x) for x in t[7][3:-1].split(',')])
             return 1
@@ -151,6 +158,18 @@ class FxSim(mcsim.Sim):
                     n.setdefault('item', {}).setdefault('components', {})['minecraft:item_model'] = t[7].strip('"')
                     self.events.append((self.gt, e.id, 'model:' + t[7].strip('"')))
             return 1
+        if c == 'item' and t[1] == 'modify' and t[2] == 'entity':
+            # item modify entity <sel> contents {type:"minecraft:set_components",components:{..}} (12-22f: the next picture, the second colour)
+            assert t[4] == 'contents', t
+            f = self.snbt(t[5])
+            assert f['type'] == 'minecraft:set_components' and set(f) == {'type', 'components'}, t
+            ents = self.select(t[3], ctx) if t[3] != '@s' else [ctx.ex]
+            for e in ents:
+                n = self.nbt.setdefault(e.id, {}).setdefault('item', {}).setdefault('components', {})
+                for k, v in f['components'].items():
+                    n[k] = copy.deepcopy(v)
+                    self.events.append((self.gt, e.id, 'model:' + v if k == 'minecraft:item_model' else 'hit'))
+            return len(ents)
         if c == 'data' and t[1] == 'merge' and t[2] == 'entity':
             ents = self.select(t[3], ctx) if t[3] != '@s' else [ctx.ex]
             for e in ents:

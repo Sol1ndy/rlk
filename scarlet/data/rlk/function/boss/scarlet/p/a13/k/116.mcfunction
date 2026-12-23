@@ -1,7 +1,12 @@
 # A13 pattern tick 116.
 function rlk:boss/scarlet/g/cut/aim {s:127}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13b100] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4675f,1.6295f,-0.004f],left_rotation:[-0.8881f,-0.3679f,0.1055f,0.2547f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_110] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_112] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
-tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_114] remove rlk_hr_trr
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_115,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.6032f,1.4328f,0.4835f],left_rotation:[-0.6703f,0.6576f,0.3309f,0.0942f],scale:[0.8153f,0.22f,2.0717f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13b99] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.1547f,1.6469f,0.2962f],left_rotation:[-0.4118f,-0.3237f,-0.4237f,0.739f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_110] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_111] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_112] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_115] remove rlk_hr_trr
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_115] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_1"}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_116,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.2277f,1.1588f,0.0398f],left_rotation:[-0.2135f,-0.5656f,-0.791f,0.0937f],scale:[0.6422f,0.34f,2.1274f],right_rotation:[0f,0.0066f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_116,tag=rlk_hr_tr_i1] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.2297f,1.1474f,0.0444f],left_rotation:[-0.1394f,-0.5329f,-0.8032f,0.2268f],scale:[0.6297f,0.34f,2.1353f],right_rotation:[0f,-0.0055f,0f,1f]}}
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a13","rlk_hr_trr","rlk_hr_tro","rlk_hr_trl","rlk_hr_trlf","rlk_hr_tr_a13_118","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[-0.0198f,1.3221f,0.2937f],left_rotation:[-0.4649f,0.472f,0.7395f,0.1193f],scale:[0f,0.34f,1.8629f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_0","minecraft:custom_model_data":{colors:[16771496]}}}}
+scoreboard players set #sw_o hr 1

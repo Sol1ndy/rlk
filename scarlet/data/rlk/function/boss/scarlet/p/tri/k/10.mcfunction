@@ -1,0 +1,4 @@
+# TRI pattern tick 10
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.553f,0.7632f,-0.1337f],left_rotation:[-0.104f,0.104f,0.0109f,0.9891f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_tri","rlk_hr_trr","rlk_hr_tro","rlk_hr_trf","rlk_hr_trsu","rlk_hr_tr_tri_12","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.5462f,0.9055f,0.0814f],left_rotation:[-0.0647f,0.0752f,-0.0447f,0.9941f],scale:[0f,0.34f,1.7772f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p2"}}}
+scoreboard players set #sw_o hr 1

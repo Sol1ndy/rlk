@@ -59,7 +59,7 @@ seen = set()
 H.until_h1(s, lambda s: (H.hr(s, '#pat') or 0) == 0, 120, each=lambda s: (H.heal(s), seen.add(H.hr(s, '#pat'))))
 ck('rings below a full gauge: no ult follows', S.TID['ult'] not in seen and (H.hr(s, '#ultq') or 0) == 0, seen)
 # (HI, hi_todo 2) P1 has four rings, the clip a fifth turn from 49: the rings clip must be replaced before that turn starts
-# (no ult: the kept tail's move clip at r4 + TAIL_MOVE; ult: `ult` at r4 + ULT_AFTER, and clip tick 49 = the coil of 48)
+# (no ult: the kept tail's move clip at r4 + RINGS_TAIL[1]; ult: `ult` at r4 + ULT_AFTER, and clip tick 49 = the coil of 48)
 r5_turn = api.ev('rings', 'r5') - 5
 for ult in (0, 1):
     s, pl = H.setup_h1(DP, seed=3)

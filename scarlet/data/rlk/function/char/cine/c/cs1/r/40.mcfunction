@@ -1,4 +1,4 @@
-# cs1: the segments running across tick 40, sent one tick after the snap.
+# cs1: the segments running across tick 40, sent two ticks after the snap.
 data merge entity 524c4b4d-4349-4e45-8000-000000000000 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.1346f,1.29932f,-0.84101f],left_rotation:[0.07112f,-0.00629f,-0.04342f,0.9965f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000001 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.1346f,1.29932f,-0.84101f],left_rotation:[0.20338f,0.09833f,-0.01948f,0.97396f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000002 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.48118f,1.18405f,-0.82149f],left_rotation:[0.32185f,0.50271f,-0.29156f,0.74745f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}

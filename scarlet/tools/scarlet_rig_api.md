@@ -47,7 +47,7 @@ is used unchanged. Two builds are byte-identical.
 | `spawn_hidden` | `spawn`, then `state/hidden` |
 | `tick` | once per game tick: respawns missing parts, the follow (position + yaw, cached: no tp while the anchor stands still), the hit flash, the clip runner |
 | `kill` / `uninstall` | removes the parts, the shadow, the `rlk_hr_anchor` marker (`uninstall` also the `rlk_hr_face` scratch marker, the objectives and `rlk:hr rig`) |
-| `play/<clip>` | queues the clip: the next `tick` runs its tick 0 (`hrRigT` −1 → 0). Called before `tick` in the same game tick, event e runs e game ticks later |
+| `play/<clip>` | queues the clip: the next `tick` runs its tick 0 (`hrRigT` −1 → 0). Called before `tick` in the same game tick, event e runs e game ticks later. A loop with a lead-in (`walk` `strafe_l` `strafe_r` `glide`: `lead` 5 in the manifest) starts with one key of 5 ticks for the whole body, from whatever pose stood before into its tick 5; its `hrRigT` runs on to len + 4 (ticks 0-4 of the next cycle) and goes back to 5. A clip with a way in from the glide (`glide_in` n in the manifest) first asks whether the clip before is `glide` (`#gl hrRigT` 1 / 0): the first n ticks of the sword arm (`arm_l` `forearm_l` `sword` `sword_glow`) stand twice in its key files, from the trailing blade (`if score #gl hrRigT matches 1`) and from the guard (`unless`); from tick n on both are the same. `ult` has two more (`chain_in` in the manifest, `#gl` 2 / 3): from the pose the ring cuts end in when it follows them, in P1 `rings` tick 49, in P2 tick 59 |
 | `start/<clip>` | applies tick 0 now (`hrRigT` 0) |
 | `face/set {yaw}` | macro: `rotate @s $(yaw) 0` |
 | `face/player` / `face/track` | turn to the player's body `@e[tag=rlk_body,limit=1]` (at once / ≤ 12° per call; H2: the RIGLIB look target, because her cutscenes hold the player on a camera stand as a spectator) |
@@ -137,7 +137,7 @@ the module's overrides between clips. All `look/*` are idempotent.
 
 `hand_l` `hand_r` (the grips), `blade_tip`, `blade_mid` (the left hand while the sword is not shown), `scabbard_mouth`,
 `hat_crown`, `head`, `chest`: per clip tick from the solver, stored as `rlk:hr rig.an[<clip id>].<anchor>[<tick 0..len+1>] =
-"^left ^up ^forward"` (the entry len+1 repeats the last pose). `anchor/<name>` copies the entry for (`hrRigC`, `hrRigT`)
+"^left ^up ^forward"` (the entry len+1 repeats the last pose; a loop with a lead-in has `lead` entries more, the ticks after len). `anchor/<name>` copies the entry for (`hrRigC`, `hrRigT`)
 through `anchor/r/get` → `anchor/r/go` (macro tp, local to the boss, yaw only); a missing entry falls back to `^ ^1.8 ^`.
 
 ## 5. Clips (`scarlet_clips.mjs`, sampled by `mboss_rig_clips.mjs`)
@@ -151,6 +151,15 @@ part takes a 1-tick key and a > 60° turn snaps (vanish / reappear). `blend` (de
 clip (the module moves the anchor). Events are the contract's (`api.CLIPS`); the clip only times its motion to them. S2d: the
 clips stay in S2a's units (the source motion: feet, planted hands, grip distances for S2a's 2.55-b figure); the builder
 retargets every sample onto the avatar's skeleton (§9.2) before it solves.
+
+Flow clips (12-22f; the stance, the walk and every attack): `F(name, len, {layer: [KF(tick, {channels}, ease), …], …}, {from, to,
+frame, soles, spin, eyes, lag, live, blend, cuts, src})`. Every layer of the body (legs, hips, chest, head, blade, free arm, cloth) has its
+own keys on its own ticks, and a channel runs with a continuous velocity through the keys that name it: the feet, the hips, the chest
+and the blade start, peak and settle one after the other. `frame: 'clip'`: the feet and the bearings `cB` / `gB` are written toward the
+player, not toward the hips. `soles: 'floor'`: `fL` / `fR` are spots on the floor, so a standing foot stays where it stands while the pelvis moves and
+turns over it. `feet(from, [foot, t0, t1, x, z, lift], …)` real steps, `stride(…)` the walk at the speed the module moves her,
+`spin` whole turns of the body, `eyes` the head that stays on the player, `lag` / `live` the arm that trails and the breath of a hold.
+The comment above `const F` has the rules; `C(…)` clips (one pose per tick) still work beside them.
 
 Pose channels (full list in the header of `scarlet_pose.mjs`): `pos rot tor head` (pelvis offset, pelvis / torso / head
 eulers [pitch, yaw, roll], pitch + leans back, yaw + turns her to her right), `fL fR kL kR lf` (feet, knees, legs in the
@@ -262,10 +271,9 @@ glide aside off the seat stone (four 0.55-b side steps, the stance sole kept on 
 held upright before her face (the player-size arms cannot hold S2a's blade laid back over her head, and the dive strike had to
 bring the fists through it); `DRAW-E` (intro_end 47-60) the scabbard of the cross-draw held lower and out across her front, its
 body toward her right and down, the hilt to her left (the fist on it off her torso and head); `IAI` now ramps out over cs1
-161-164, through the draw at 162; `WALK` (walk, HR-49) a longer stride: each sole planted 0.38 b ahead of its hip joint at its
-contact (0 / 12) and swept steadily 0.76 b back over its 12-t stance, swung forward lifted <= 0.08 b, the hips bobbing 0.10 ->
-0.045 b down; `STRAFE-L` / `STRAFE-R` ASIDE's lifted side steps at the strafe speed, four a cycle, the feet 0.26 -> 0.97 b apart
-in a 0.10-b crouch (the stance sole swept in at 0.071 b/t; the walk / strafe timing, events and api.WALK_SPEED unchanged). The face spot of the world hat (LY) is parallel to her face, its front
+161-164, through the draw at 162. (12-22f: the patches `WALK`, `STRAFE-L` and `STRAFE-R` are gone. The walk and the strafes are flow
+clips on `stride`, 14 t a cycle: the standing sole goes back at the 0.12 b/t the module moves her, so it stays on its spot on the ground, and
+the swinging one is lifted 0.18-0.19 b.) The face spot of the world hat (LY) is parallel to her face, its front
 toward her feet (as the flight that lifts it at 27: no spin), the smallest lift / tilt that clears her forearms.
 
 ### 9.3 The solver's contacts (`scarlet_pose.mjs` `solve`)

@@ -3,4 +3,4 @@
 scoreboard players set #ai_uc hr 1
 scoreboard players set #ai_mv hr 7
 scoreboard players set #rec hr 40
-function rlk:boss/scarlet/rig/play/glide
+execute unless score @s hrRigC matches 3 run function rlk:boss/scarlet/rig/play/glide

@@ -21,6 +21,8 @@
            a frozen #cavT sends nothing
   jumps    the skips: cs0 -> 1290 and cs1 -> 566 from an earlier tick show that frame at once and track on; a jump to any
            tick lands within 40 ticks; backward jumps; repel 129 -> play ending at 0 changes nothing on screen; a clip change
+  merged   the server tick of a snap and the next one read by the client in one of its own ticks (only the last state of a
+           display counts then): the start of every clip and the two skips still show the clip, not a drift from the old pose
   face     face {yaw} turns the root and the parts to the yaw in 12 ticks, the short way round
   --rebuild  the generator run twice in a scratch copy (tools + a copy of --rp): both runs byte-identical, and identical to the
            tree's char/cine/**, char/motion/**, tools/player_motion/** (generated outputs are never edited by hand); with
@@ -548,24 +550,37 @@ TOL_T, TOL_R = .02, 2.5
 
 
 def compare(w, clip, t, lag=False):
-    """the worst part's distance to the built pose of tick t; lag: a part may still be one tick behind (the tick after a snap
-    re-arms the running segments from the snapped pose: that one tick is made up by the segment's end)"""
-    ref = ref_pose(clip, t)
-    old = ref_pose(clip, t - 1) if lag and t > 0 else None
+    """the worst part's distance to the built pose of tick t; lag: a part may still be up to two ticks behind (the running
+    segments are re-armed two ticks after a snap, from the snapped pose: those ticks are made up by the segment's end)"""
+    refs = [ref_pose(clip, t - i) for i in range(3 if lag else 1) if t - i >= 0]
     wt = wr = 0
     for e in parts(w):
-        dt, dr = tf_dist(w.shown(e), ref[e.data['_uuid']])
-        if old:
-            d2 = tf_dist(w.shown(e), old[e.data['_uuid']])
-            if d2[0] <= TOL_T and d2[1] <= TOL_R:
-                dt, dr = min(dt, d2[0]), min(dr, d2[1])
+        now, uid = w.shown(e), e.data['_uuid']
+        dt, dr = tf_dist(now, refs[0][uid])
+        for a, b in zip(refs, refs[1:]):
+            for u in (.25, .5, .75, 1):
+                d2 = tf_dist(now, {'t': [x + (y - x) * u for x, y in zip(a[uid]['t'], b[uid]['t'])], 'q': slerp(a[uid]['q'], b[uid]['q'], u)})
+                if d2[0] <= TOL_T and d2[1] <= TOL_R:
+                    dt, dr = min(dt, d2[0]), min(dr, d2[1])
         wt, wr = max(wt, dt), max(wr, dr)
     return wt, wr
 
 
-if want('replay') or want('jumps'):
+def merged(w, ts):
+    """the server ticks ts reach the client between two of its own ticks: of every part only the last state counts, and with a
+    duration it starts from what was drawn before the first of them"""
+    was = {id(e): (e.data['disp'], w.shown(e)) for e in parts(w)}
+    for t in ts:
+        tick(w, t)
+    for e in parts(w):
+        d = e.data['disp']
+        if id(e) in was and d is not was[id(e)][0]:
+            e.data['disp'] = {'a': was[id(e)][1], 'b': d['b'], 't0': w.now, 'dur': d['dur']}
+
+
+if want('replay') or want('jumps') or want('merged'):
     if DBG is None:
-        print('replay / jumps: skipped (no debug poses: run once with --rebuild --rp <rp>)')
+        print('replay / jumps / merged: skipped (no debug poses: run once with --rebuild --rp <rp>)')
     else:
         if want('clips'):
             for k, L in CONTRACT.items():
@@ -664,6 +679,34 @@ if want('replay') or want('jumps'):
                 tick(w, t)
             dt, dr = compare(w, 'ending', 59)
             check('jump: the ending runs on after the clip change', dt <= TOL_T and dr <= TOL_R and not w.resend)
+        if want('merged'):
+            for k in CONTRACT:
+                b = 0
+                w = world(4)
+                spawn(w)                                                # the parts stand in the idle pose, drawn once
+                w.now += 3
+                run(w, 'rlk:char/cine/play', {'clip': k})
+                merged(w, (b, b + 1))
+                dt, dr = compare(w, k, b + 1, lag=True)
+                wt = wr = 0
+                for t in range(b + 2, b + 40):
+                    tick(w, t)
+                    e2 = compare(w, k, t, lag=True)
+                    wt, wr = max(wt, e2[0]), max(wr, e2[1])
+                check(f'merged {k}: the first two ticks in one client tick: the clip, not a drift ({max(dt, wt):.3f} b, {max(dr, wr):.2f} deg)', max(dt, wt) <= TOL_T and max(dr, wr) <= TOL_R)
+            for k, a, b in (('cs0', 100, 1290), ('cs0', 1000, 1290), ('cs1', 60, 566), ('cs1', 300, 566)):
+                w = world(4)
+                spawn(w)
+                run(w, 'rlk:char/cine/play', {'clip': k})
+                for t in range(a + 1):
+                    tick(w, t)
+                merged(w, (b, b + 1))
+                wt, wr = compare(w, k, b + 1, lag=True)
+                for t in range(b + 2, b + 60):
+                    tick(w, t)
+                    e2 = compare(w, k, t, lag=True)
+                    wt, wr = max(wt, e2[0]), max(wr, e2[1])
+                check(f'merged {k} {a} -> {b}: the skip read in one client tick with the next one ({wt:.3f} b, {wr:.2f} deg)', wt <= TOL_T and wr <= TOL_R)
 
 # ================================================================================================================ face
 if want('face'):

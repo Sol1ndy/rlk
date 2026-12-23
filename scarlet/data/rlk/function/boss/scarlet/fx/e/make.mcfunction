@@ -30,6 +30,8 @@ execute store result score #col hrFx run data get storage rlk:hr fx.a.col2
 data modify storage rlk:hr fx.a.z set from storage rlk:hr fx.a.s0
 execute if score #dly hrFx matches 1.. run data modify storage rlk:hr fx.a.z set value "0f,0f,0f"
 execute if score #fol hrFx matches 1.. run data modify storage rlk:hr fx.a.tpd set value 1
+execute if score #out hrFx matches 1.. store result storage rlk:hr fx.a.tpd int 1 run scoreboard players get #wd hrFx
+execute if score #out hrFx matches 1.. store result storage rlk:hr fx.a.d int 1 run scoreboard players get #life hrFx
 function rlk:boss/scarlet/fx/e/spawn with storage rlk:hr fx.a
 execute store result score #now hrFx run time query gametime
 scoreboard players operation #now hrFx -= #btLag cb

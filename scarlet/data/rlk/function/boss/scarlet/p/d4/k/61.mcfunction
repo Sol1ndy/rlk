@@ -1,3 +1,5 @@
 # D4 pattern tick 61
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_53]
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_55] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_54] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_55] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_56] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}

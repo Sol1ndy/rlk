@@ -84,7 +84,8 @@ def gap(a, ta, b, tb, names=None):
 for a, ta, b, tb in [('intro', 1290, 'intro_end', 0), ('intro_end', 150, 'idle', 0), ('cs1', 720, 'lead60', 0), ('lead60', 56, 'g_brim', 14), ('lead5', 116, 'g_brim', 14),
                      ('lead_re', 60, 'g_brim', 14), ('ending', 1372, 'ev_give', 0)]:
     d = gap(a, ta, b, tb)
-    ok(d <= .03, f'handover: {a} {ta} = {b} {tb} (the 8 anchors within {d:.3f} b)')
+    # (idle, 12-22f: its breath keeps the sword hand clear of her chest over the whole loop: 0.037 b off the bare stance, blended in over 5 t)
+    ok(d <= (.04 if b == 'idle' else .03), f'handover: {a} {ta} = {b} {tb} (the 8 anchors within {d:.3f} b)')
 # repel 129 = ending 0 (the lethal kick; lane H2 cuts it under the seam's white, where her place also jumps 3.0 -> 4.2): the
 # body within 0.03 b; the right hand is already reaching for the hat in the repel (the pick-up's 4-tick pre-roll from 127), the
 # ending starts with it resting on the brim: within 0.06 b (reported)

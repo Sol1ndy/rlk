@@ -25,14 +25,19 @@
 // Runtime (fake players on the objective `cine`, which spawn / play add and stop removes):
 //   #cavT  the clip tick to show (the module's `#sq hr`)      #cavC  the clip (1 cs0, 2 cs1, 3 repel, 4 ending, 5 coda)
 //   #cavP  the tick shown last                                #cavR  the sync tick whose running segments wait to be re-armed
+//   #cavW  1 = the snap was sent a tick ago: wait this one tick before the re-arm
 //   #cavF, #cavFy  the face turn: ticks left, the target yaw x 100;   #cavCh  the character the parts were made for
 // A part gets a key only when its transform changes: at tick a the pose of tick b with interpolation_duration b - a (the
 // client's lerp / slerp reproduces the ticks between within tolerance). A hold sends nothing: in 26.3 any NBT write to a
 // display restarts its interpolation clock, and with an unchanged transform the client replays the last interpolation
 // (Display.readAdditionalSaveData always sets start_interpolation; verified in the 26.3 server jar). A jump of #cavT (a
 // skip, a new clip, the first tick) snaps every part to the pose of the last sync tick at or before it (every 20 ticks, the
-// skip targets and each clip's end are sync ticks) and re-arms the running segments on the next tick; a short forward jump
-// replays the keys between.
+// skip targets and each clip's end are sync ticks) and re-arms the running segments two ticks later; a short forward jump
+// replays the keys between. Two ticks, not one: the client keeps only the newest state of a display between two of its own
+// ticks, and with a duration it starts from what it drew before (Display.tick, 26.3 client jar). A re-arm that reaches it
+// together with the snap (two server ticks read in one client tick; both in one server tick after a test command) replaced
+// the snap: the parts then drifted from their OLD pose for the whole segment (the sword through her face for the 25 ticks of
+// the blade lock; up to 99 ticks after the skip of the intro).
 import fs from 'node:fs';
 import path from 'node:path';
 import {Tracks, solve, frames, points, lowest, bladeInBody, SWORD, HIP_Y} from './player_motion/cine/lib.mjs';
@@ -68,6 +73,8 @@ const arr = a => '[' + a.map(f5).join(',') + ']';
 const nbt = v => `{translation:${arr(v.t)},left_rotation:${arr(v.q)},scale:${arr(v.s)},right_rotation:[0f,0f,0f,1f]}`;
 const written = v => ({t: v.t.map(r5), q: v.q.map(r5), s: v.s.map(r5)});
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// one picture: the ends of a hold differ only in the solver's last decimals
+const held = (x, y) => dist(x.t, y.t) <= 1e-3 && dist(x.s, y.s) <= 1e-3 && qAngle(x.q, y.q) <= .1;
 const dist = (a, b) => len(sub(a, b));
 // distance of a point to the segment a-b
 function segDist(P, a, b) {
@@ -118,7 +125,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     schema: 1, id: 'cine', _doc: 'The cutscene actor (tools/build_player_cine.mjs; hr_design.md §4.2, §4.3, §5.3). Generated: do not edit. Points are in the stage frame ST(r, u, f): r to the actor\'s right, u up, f forward, the origin at the avatar\'s feet. Per tick: shift = the root\'s displacement, hilt = the grip point in the right hand, tip = the blade\'s point, hand_r / hand_l = the grip points of the hands (also pommel, foot_r, foot_l, head, shoulder_r; round W: chest, waist = the torso\'s axis for the gap check of test_contact.py).',
     source: 'tools/player_motion/cine/clips.mjs', parts: PARTS, uuid: UUID(0).slice(0, -2) + '{:02x}',
     tags: {root: TAG.root, part: TAG.part, per_part: 'rlk_cine_<part>', hidden: TAG.hidden, all: ['rlk_room', 'rlk_mb_aux']},
-    objective: OBJ, fake_players: {tick: '#cavT', clip: '#cavC', shown: '#cavP', rearm: '#cavR', face: '#cavF', face_yaw: '#cavFy', char: '#cavCh'},
+    objective: OBJ, fake_players: {tick: '#cavT', clip: '#cavC', shown: '#cavP', rearm: '#cavR', wait: '#cavW', face: '#cavF', face_yaw: '#cavFy', char: '#cavCh'},
     storage: 'rlk:cine',
     calls: {spawn: `${NS}/spawn`, play: `${NS}/play {clip:"<id>"}`, tick: `${NS}/tick`, face: `${NS}/face {yaw:<deg>}`, stop: `${NS}/stop`},
     characters: CINE_CHARS.map(c => ({n: c.n, id: c.id, models: `rlk:player_motion/${c.key}/<part>`, skin: 'rlk:skin/' + c.skin, rig: c.rig})),
@@ -237,7 +244,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       }
       segs[n] = out;
       for (const [a2, b2] of out) {
-        if (a2 === 0 || same(seq[a2], seq[b2])) continue;       // tick 0 is reached by a seek only (s/0 + r/0); a hold sends nothing
+        if (a2 === 0 || held(seq[a2], seq[b2])) continue;       // tick 0 is reached by a seek only (s/0 + r/0); a hold sends nothing
         if (!byTick.has(a2)) byTick.set(a2, []);
         byTick.get(a2).push(`data merge entity ${UUID(PARTS.indexOf(n))} {start_interpolation:0,interpolation_duration:${b2 - a2},transformation:${nbt(seq[b2])}}`);
         keyCount++;
@@ -247,12 +254,12 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     for (const t of keyTicks) fn(`${base}/k/${t}`, byTick.get(t));
     const sync = [...new Set([...Array.from({length: Math.floor(L / GRID) + 1}, (_, i) => i * GRID), L, ...(clip.sync || [])])].sort((x, y) => x - y);
     for (const S of sync) {
-      fn(`${base}/s/${S}`, [`# ${name}: the pose of tick ${S}, no interpolation (a jump of #cavT lands here); the next tick re-arms the running segments.`,
+      fn(`${base}/s/${S}`, [`# ${name}: the pose of tick ${S}, no interpolation (a jump of #cavT lands here); two ticks later the running segments are re-armed.`,
         ...PARTS.map((n, i) => `data merge entity ${UUID(i)} {start_interpolation:0,interpolation_duration:0,transformation:${nbt(disp[S][n])}}`),
-        `scoreboard players set #cavP ${OBJ} ${S}`, `scoreboard players set #cavR ${OBJ} ${S}`]);
+        `scoreboard players set #cavP ${OBJ} ${S}`, `scoreboard players set #cavR ${OBJ} ${S}`, `scoreboard players set #cavW ${OBJ} 1`]);
       const lines = [];
-      for (const n of PARTS) { const sg = segs[n].find(([a, b]) => a <= S && S < b); if (sg && !same(disp[S][n], disp[sg[1]][n])) lines.push(`data merge entity ${UUID(PARTS.indexOf(n))} {start_interpolation:0,interpolation_duration:${Math.max(0, sg[1] - S - 1)},transformation:${nbt(disp[sg[1]][n])}}`); }
-      fn(`${base}/r/${S}`, [`# ${name}: the segments running across tick ${S}, sent one tick after the snap.`, ...lines]);
+      for (const n of PARTS) { const sg = segs[n].find(([a, b]) => a <= S && S < b); if (sg && !held(disp[S][n], disp[sg[1]][n])) lines.push(`data merge entity ${UUID(PARTS.indexOf(n))} {start_interpolation:0,interpolation_duration:${Math.max(0, sg[1] - S - 2)},transformation:${nbt(disp[sg[1]][n])}}`); }
+      fn(`${base}/r/${S}`, [`# ${name}: the segments running across tick ${S}, sent two ticks after the snap.`, ...lines]);
     }
     // binary dispatch (at most 6 leaves per file), as the boss rigs' key trees
     const tree = (dir, score, items, leaf) => {
@@ -265,7 +272,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     fn(`${base}/keys`, [`# ${name}: the keys of tick #cavP.`, ...tree(`${base}/b`, '#cavP', keyTicks.map(t => [t]), ([t]) => `execute if score #cavP ${OBJ} matches ${t} run return run function ${NS}/${base}/k/${t}`)]);
     fn(`${base}/seek`, [`# ${name}: a jump. Snap to the last sync tick at or before #t.`,
       ...tree(`${base}/sb`, '#t', sync.map((S, i) => [S, (sync[i + 1] ?? L + 1) - 1]), ([S, hi]) => `execute if score #t ${OBJ} matches ${S === hi ? S : `${S}..${hi}`} run return run function ${NS}/${base}/s/${S}`)]);
-    fn(`${base}/rearm`, [`# ${name}: the tick after a snap to sync tick #cavR.`,
+    fn(`${base}/rearm`, [`# ${name}: two ticks after a snap to sync tick #cavR.`,
       ...tree(`${base}/rb`, '#cavR', sync.map(S => [S]), ([S]) => `execute if score #cavR ${OBJ} matches ${S} run return run function ${NS}/${base}/r/${S}`)]);
     fn(`${base}/catch`, [`# ${name}: advance the shown tick to #t, key by key.`, `scoreboard players add #cavP ${OBJ} 1`, `function ${NS}/${base}/keys`,
       `execute if score #cavP ${OBJ} < #t ${OBJ} run function ${NS}/${base}/catch`]);
@@ -273,13 +280,15 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       `scoreboard players operation #t ${OBJ} = #cavT ${OBJ}`,
       `execute unless score #t ${OBJ} matches 0.. run scoreboard players set #t ${OBJ} 0`,
       `execute if score #t ${OBJ} matches ${L + 1}.. run scoreboard players set #t ${OBJ} ${L}`,
+      `execute if score #cavW ${OBJ} matches 1 run return run scoreboard players set #cavW ${OBJ} 0`,
       `execute if score #cavR ${OBJ} matches 0.. run function ${NS}/${base}/rearm`,
       `scoreboard players set #cavR ${OBJ} -1`,
       `scoreboard players operation #d ${OBJ} = #t ${OBJ}`, `scoreboard players operation #d ${OBJ} -= #cavP ${OBJ}`,
       `execute if score #d ${OBJ} matches 0 run return 0`,
       `execute if score #d ${OBJ} matches 1..${GRID} run return run function ${NS}/${base}/catch`,
       `function ${NS}/${base}/seek`]);
-    fn(`${base}/sel`, [`# play {clip:"${name}"}: the next char/cine/tick snaps to tick #cavT of ${name}.`, `scoreboard players set #cavC ${OBJ} ${id}`, `scoreboard players set #cavP ${OBJ} -99`, `scoreboard players set #cavR ${OBJ} -1`]);
+    fn(`${base}/sel`, [`# play {clip:"${name}"}: the next char/cine/tick snaps to tick #cavT of ${name}.`, `scoreboard players set #cavC ${OBJ} ${id}`, `scoreboard players set #cavP ${OBJ} -99`, `scoreboard players set #cavR ${OBJ} -1`,
+      `scoreboard players set #cavW ${OBJ} 0`]);
     if (debugDp && (debugClips.includes('all') || debugClips.includes(name))) for (let t = 0; t <= L; t += debugStep)
       dbgPut(`cine_dbg/${name}/${t}`, PARTS.map((n, i) => `data merge entity ${UUID(i)} {start_interpolation:0,interpolation_duration:0,transformation:${nbt(disp[t][n])}}`));
     // (HF-B, HB-01) the mutual rows: her points (lane H2c's her_tracks.json) against this clip's, so that a grab / hold / throw
@@ -336,7 +345,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     ...CINE_CHARS.slice(1).map(c => `execute if score #charN tmp matches ${c.n} run data modify storage rlk:cine sp.k set value "${c.key}"`),
     `function ${NS}/parts with storage rlk:cine sp`,
     `scoreboard players operation #cavCh ${OBJ} = #charN tmp`,
-    `scoreboard players set #cavP ${OBJ} -99`, `scoreboard players set #cavR ${OBJ} -1`, `scoreboard players set #cavF ${OBJ} 0`,
+    `scoreboard players set #cavP ${OBJ} -99`, `scoreboard players set #cavR ${OBJ} -1`, `scoreboard players set #cavW ${OBJ} 0`, `scoreboard players set #cavF ${OBJ} 0`,
     `function ${NS}/place`]);
   fn('parts', ['# Internal (macro k = the character\'s part folder): the 11 displays at the execution position.',
     ...PARTS.map((n, i) => (n === 'weapon' ? summon(n, i, 'rlk:player_motion/weapons/cine_sword') : '$' + summon(n, i, `rlk:player_motion/$(k)/${n}`)))]);

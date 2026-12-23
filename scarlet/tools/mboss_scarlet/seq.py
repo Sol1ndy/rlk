@@ -56,6 +56,7 @@ import json
 import math
 
 from . import api
+from . import blade as BL
 from . import cam as C
 
 CONTRACT = 2
@@ -167,6 +168,12 @@ class Seq:
         if cmd:
             self.at(t, f'execute {at_pt(pt)} run {cmd}')
         return self
+
+
+def actor_cut(s, uid, clip, t0, t1, eye):
+    """The light of a cut of the player's stand-in, on the way t0 .. t1 of its own blade (blade.scene_trail; eye = the shot's lens, ST)."""
+    if api.actor_ready():
+        BL.scene_trail(s.at, uid, BL.Held(clip), t0, t1, BL.COL['P'], at_pt(ST(0, 0, 0)) + ' rotated ~ 0', (-eye[1], eye[2], eye[3]))
 
 
 def at_pt(pt):
@@ -1262,10 +1269,12 @@ def build_repel(W):
     s.at(30, mv.add('in', [cand(floor_pt(1.1), glide(6))], 'R2 she is pulled to f 1.1')).at(e('grab'), snd('grabbed'))
     # ---- R3: the hilt on her hat crown at 49: the gold star, hp1
     s.fx(e('strike'), 'hat_crown', K.p('clash_gold')).at(e('strike'), sig('hp1'), snd('hat_clash'))
-    # ---- R4: the actor's two cuts (56 rising, 62 level; white: the player's cuts are never lilac), she staggers to f 1.2
+    # ---- R4: the actor's two cuts (56 rising, 62 level; white-gold: the player's cuts are never lilac), she staggers to f 1.2.
+    # 12-22f: the light lies on the way of the actor's own blade (53-56 up from the lower left, 61-64 past her)
     cut_at = ST(0, 1.2, 1.0)
-    s.st(e('cut1'), cut_at, K.p('qi_arc', r=22, yaw=0, pitch=0, roll=40, c=api.C_WHITE)).st(e('cut1'), cut_at, raw('entity.player.attack.sweep', 0.7, 1.2))
-    s.st(e('cut2'), cut_at, K.p('qi_arc', r=22, yaw=0, pitch=0, roll=0, c=api.C_WHITE)).st(e('cut2'), cut_at, raw('entity.player.attack.sweep', 0.7, 1.4))
+    s.st(e('cut1'), cut_at, raw('entity.player.attack.sweep', 0.7, 1.2)).st(e('cut2'), cut_at, raw('entity.player.attack.sweep', 0.7, 1.4))
+    actor_cut(s, 'rc1', 'repel', e('cut1', -3), e('cut1'), ST(-3.6, 1.5, 1.6))
+    actor_cut(s, 'rc2', 'repel', e('cut2', -1), e('cut2', 2), ST(-3.6, 1.5, 1.6))
     s.at(e('cut1'), mv.add('stagger', [cand(floor_pt(1.2), glide(8))], 'R4 she staggers to f 1.2'))
     # ---- R5: back to back (the step 68); R6: thrown over the actor's shoulder 78 -> on her back at f 3.0 at 101, the dust ring,
     # hp2. (HF-B, HB-01) a low arc (THROW_H): her clip carries her pelvis over the actor's right shoulder, the actor's hands on
@@ -1395,12 +1404,14 @@ def build_ending(W):
     for t in (e('burst'), e('burst', 2), e('burst', 4)):
         s.st(t, KE2, K.p('clash_arc'))
     s.at(e('shove'), mv.add('shove', [cand(floor_pt(d), glide(6)) for d in (6.6, 5.6)], 'E2 shoved back to f 6.6'))
-    # ---- E3: the actor skids (steps 96 / 100), dash-cuts into the air (120-124: the white crescent and the afterimage at it);
+    # ---- E3: the actor skids (steps 96 / 100), dash-cuts into the air (119-123: the light on its blade's way, the afterimage at it);
     # she springs back out of reach to f 11 (116-136)
     s.st(96, ST(0, 0, -1.0), snd('grass_step')).st(100, ST(0, 0, -1.4), snd('grass_step'))
     s.at(e('back'), mv.add('away', [cand(floor_pt(d), leap(20, 12)) for d in (11.0, 10.0, 9.0, 8.0)], 'E3 she springs back to f 11'))
     s.st(120, ST(0, 1.2, 0.5), raw('entity.player.attack.sweep', 0.7, 1.3))
-    s.st(121, ST(0, 1.2, 0.8), K.p('qi_arc', r=26, yaw=0, pitch=0, roll=0, c=api.C_WHITE)).st(121, ST(0, 0, 0.2), K.p('afterimage', len=20))
+    # (12-22f: the light lies on the way of the actor's own blade; the old crescent hung over the head in the low shot that follows)
+    actor_cut(s, 'ec', 'ending', 119, 123, ST(-1.8, 0.5, 3.6))
+    s.st(121, ST(0, 0, 0.2), K.p('afterimage', len=20))
     # ---- E4: both run in (150-188; she f 11 -> 4.0 at 0.18 b/t), steps every 4 t; E5: cut meets cut at KE5 at 190 (gold)
     # (round Y) the standoff (run 150: a foot set, the blade's low hum at the coil), the burst E4_DASH-E4_STOP: her glide of 6 t
     # (1.04 b/t), the launch (the leap's burst, a sweep, a dust ring where each stood), her afterimages along the way, the dust

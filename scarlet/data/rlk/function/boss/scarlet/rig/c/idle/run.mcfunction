@@ -1,5 +1,6 @@
 # idle: 40 t, loops 0-40. @s = rig anchor.
 execute if score @s hrRigT matches 40.. run scoreboard players set @s hrRigT 0
-execute if score @s hrRigT matches ..14 run return run function rlk:boss/scarlet/rig/c/idle/b/0_14
-execute if score @s hrRigT matches ..27 run return run function rlk:boss/scarlet/rig/c/idle/b/15_27
-execute if score @s hrRigT matches ..37 run return run function rlk:boss/scarlet/rig/c/idle/b/29_37
+execute if score @s hrRigT matches ..11 run return run function rlk:boss/scarlet/rig/c/idle/b/0_11
+execute if score @s hrRigT matches ..21 run return run function rlk:boss/scarlet/rig/c/idle/b/12_21
+execute if score @s hrRigT matches ..31 run return run function rlk:boss/scarlet/rig/c/idle/b/22_31
+execute if score @s hrRigT matches ..39 run return run function rlk:boss/scarlet/rig/c/idle/b/32_39

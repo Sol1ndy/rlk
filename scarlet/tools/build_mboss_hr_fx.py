@@ -59,6 +59,7 @@ import zlib
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
+import mboss_hr_fx_light as LT  # noqa: E402
 import mboss_hr_fx_paint as P  # noqa: E402
 import mboss_lib as L  # noqa: E402
 from mboss_scarlet import api  # noqa: E402
@@ -76,7 +77,8 @@ AI_FADE = api.AFTERIMAGE_FADE          # 6
 OWNED_DIRS = ('e', 'p', 'prop', 'snd', 'hud', 'test')
 OWNED_FILES = tuple(api.KIT_FIXED)     # card cardx look clear uninstall
 OBJ = 'hrFx'                           # the kit's fake players
-OBJECTIVES = ('hrFxS', 'hrFxG', 'hrFxH', 'hrFxK', 'hrFxD', 'hrFxL', 'hrFxQ', 'hrFxY')   # F2: hrFxY a follower's height
+# F2: hrFxY a following card's height over its lead; 12-22f: hrFxX / hrFxZ its place beside the lead (hundredths)
+OBJECTIVES = ('hrFxS', 'hrFxG', 'hrFxH', 'hrFxK', 'hrFxD', 'hrFxL', 'hrFxQ', 'hrFxY', 'hrFxX', 'hrFxZ')
 assert OBJ.startswith(api.KIT_OBJ_PREFIX) and all(o.startswith(api.KIT_OBJ_PREFIX) for o in OBJECTIVES)
 TAG = api.TAGS['fx']                   # rlk_hr_fx
 DEMO = f'{TAG}_demo'
@@ -129,6 +131,9 @@ STRIP = (-1, 1, -0.25, 0.25)
 TRAIL = (0, 1, -0.125, 0.125)
 TALL = (-0.125, 0.125, 0, 1)
 SPARK = (-0.125, 0.125, -0.5, 0.5)
+SW_BOX = (-0.5, 0.5, 0, 1)
+SW_OUT = (-0.5, 0.5, P.SW_IN0, 1)            # the outer part of a swept piece: nearer the hilt there is nothing to draw (P.SW_IN)
+SW_RIM = (-0.5, 0.5, 0.8, 1)            # ... of the thin line of the tip
 SPRITES = {
     'qi_arc': [(f'qi_arc_{k}', (128, 64), ARC_BOX, P.make_arc(k), 2) for k in range(4)],
     'qi_ring': [('qi_ring_0', (128, 128), UNIT, P.paint_ring, 2), ('qi_ring_1', (128, 128), UNIT, P.paint_ring_rim, 2)],
@@ -144,12 +149,16 @@ SPRITES = {
     'lotus': [('lotus_0', (32, 32), UNIT, P.paint_lotus_bud, 3), ('lotus_1', (32, 32), UNIT, P.paint_lotus_bloom, 3)],
     'yellow_tell': [('yellow_tell_0', (64, 64), UNIT, P.paint_tell_sphere, 2),
                     ('yellow_tell_1', (128, 16), (-1, 1, -0.125, 0.125), P.paint_tell_flare, 2)],
-    'ghost_burst': [(f'ghost_burst_{k}', (64, 64), UNIT, P.make_ghost(k), 2) for k in range(3)],
+    'ghost_burst': [(f'ghost_burst_{k}', (64, 64), UNIT, P.make_ghost(k), 2) for k in (1, 2)],
+    # 12-22f (api.KIT_SPRITES_HR; in the place of ghost_burst_0): the mist and the dust, dissolving frame by frame
+    'puff': [(f'puff_{k}', (32, 32), UNIT, P.make_puff(k), 3) for k in range(P.PUFF_N)],
+    'hit_cut': [('hit_cut', (64, 16), STRIP, P.paint_hit_cut, 3)],
     'ghost_flash': [('ghost_flash', (64, 64), UNIT, P.paint_ghost_flash, 2)],
     'blink_bubble': [('blink_bubble', (64, 64), UNIT, P.paint_bubble, 2)],
-    'afterimage': [('afterimage', (64, 128), (-0.25, 0.25, 0, 1), P.paint_afterimage, 2)],
+    'afterimage': [(f'afterimage_{k}', (32, 64), (-0.25, 0.25, 0, 1), P.make_afterimage(k), 3) for k in range(P.AI_N)],
     'dive_impact': [('dive_impact', (128, 128), UNIT, P.paint_impact, 2)],
     'light_column': [('light_column', (32, 128), TALL, P.paint_column, 2)],
+    'light_core': [('light_core', (32, 64), TALL, P.paint_core, 2)],
     'claw_streaks': [('claw_streaks', (32, 128), TALL, P.paint_claw, 2)],
     'deco_bolt': [('deco_bolt', (32, 128), TALL, P.paint_bolt, 2)],
     'clash_gold': [(f'clash_gold_{k}', (64, 64), UNIT, P.make_clash(k), 2) for k in range(2)],
@@ -159,14 +168,21 @@ SPRITES = {
     'petals_small': [(f'petals_small_{k}', (16, 16), UNIT, P.make_small(k), 4) for k in range(8)],
     'moon_halo': [(f'moon_halo_{k}', (96, 96), UNIT, P.make_halo(k), 2) for k in range(2)],
     'disc': [(f'disc_{k}', (64, 64), UNIT, P.make_disc(k), 2) for k in range(2)],
-    'seat_rock': [],                    # vanilla items (tuff, a potion bottle, a flower-pot cup): 0 px
-    # round V (lane VB) / round W (lane WB; w_brief.md §2 WB; api.KIT_SPRITES_HR): the blade's trail - the band / ribbon / rim
-    # wall (sw_rib), the swept sector (sw_arc) and strip (sw_quad), three fading frames each; sw_head is the flashes' rimmed star
-    # (round V's path head is gone). tools/mboss_scarlet/blade.py summons the trail's cards from the rig's blade track.
-    'sw_rib': [(f'sw_rib_{k}', (16, 16), (-0.5, 0.5, 0, 1), P.make_sw_rib(k), 4) for k in range(3)],
+    'seat_rock': [],                    # vanilla tuff, her rig's bottle and cup: 0 px
+    # round V (lane VB) / round W (lane WB) / 12-22f (repainted: light instead of ink; mboss_hr_fx_paint "the blade's trail";
+    # api.KIT_SPRITES_HR): the blade's trail: the swept sector per colour and frame (sw_arc), the strip (sw_quad), the rim wall
+    # (sw_wall), the ribbon behind her (sw_rib) and the struck line (sw_wave) as sheets of the four colours, the thin line of a blade
+    # that is only being moved (sw_tip, sw_tipq), the light on the blade (sw_band); sw_head is the star of the flashes.
+    # tools/mboss_scarlet/blade.py summons the trail's cards from the rig's blade track.
     'sw_head': [('sw_head', (64, 64), UNIT, P.paint_sw_head, 3)],
-    'sw_arc': [(f'sw_arc_{k}', (64, 64), (-0.5, 0.5, 0, 1), P.make_sw_arc(k), 3) for k in range(3)],
-    'sw_quad': [(f'sw_quad_{k}', (16, 16), (-0.5, 0.5, 0, 1), P.make_sw_quad(k), 4) for k in range(3)],
+    'sw_arc': [(f'sw_arc_{c}{k}', P.SW_PX, SW_OUT, P.make_sw_arc(c, k), 3) for c in P.SW_COLS for k in range(P.SW_N)],
+    'sw_quad': [(f'sw_quad_{k}', (16, 48), SW_OUT, P.make_sw_quad(k), 2) for k in range(P.SW_N)],
+    'sw_wall': [(f'sw_wall_{k}', (16, 16), SW_BOX, P.make_sw_wall(k), 2) for k in range(P.SW_N)],
+    'sw_tip': [(f'sw_tip_{k}', (16, 16), SW_RIM, P.make_sw_tip(k), 3) for k in range(3)],
+    'sw_tipq': [('sw_tipq', (16, 16), SW_RIM, P.paint_sw_tipq, 2)],
+    'sw_band': [(f'sw_band_{c or "n"}', (16, 32), SW_BOX, P.make_sw_band(c), 3) for c in (*P.SW_COLS, None)],
+    'sw_rib': [(f'sw_rib_{k}', (32, 64), SW_BOX, P.make_sw_rib(k), 3) for k in range(3)],
+    'sw_wave': [(f'sw_wave_{k}', (32, 64), SW_BOX, P.make_sw_wave(k), 3) for k in range(3)],
 }
 GATE_ICON = ('gate_icon', (64, 64), UNIT, P.paint_gate_icon, 2)      # rlk:mboss/hr_kit/gate_icon (api.GATE_ICON_MODEL)
 TEXTURES = {stem: (wh, box, fn, ss) for rows in SPRITES.values() for stem, wh, box, fn, ss in rows}
@@ -196,7 +212,7 @@ assert GATE_PX <= api.GATE_ICON_PX_CAP, GATE_PX
 
 # ----------------------------------------------------------------------------- card kinds (item models)
 # kind -> (plane, texture stem, card extent in blocks at scale 1 (a0, a1, b0, b1), neutral (tinted)?, description).
-# Planes: face (an x-y quad facing +z), flat (an x-z quad, +b forward), cross (two vertical quads), lance (a flat and a
+# Planes: face (an x-y quad facing +z), flat (an x-z quad, +b forward), lance (a flat and a
 # vertical quad along local +z: beams seen from any side), lancex (a flat and a face quad along local x: long strips
 # whose texture width is their length; the kit yaws them -90 so +a points along the aim).
 SQ = (-0.5, 0.5, -0.5, 0.5)
@@ -226,15 +242,23 @@ KINDS = {
     'lotus_1': ('face', 'lotus_1', (-0.5, 0.5, 0, 1), False, 'open crimson lotus, base at b 0'),
     'yellow_tell_0': ('face', 'yellow_tell_0', SQ, False, 'yellow tell sphere'),
     'yellow_tell_1': ('face', 'yellow_tell_1', (-1, 1, -0.125, 0.125), False, 'yellow tell flare line (2 b at scale 1)'),
-    **{f'ghost_burst_{k}': ('face', f'ghost_burst_{k}', SQ, False, ('ghost mist puff', 'ghost ribbons', 'ghost sparkles')[k])
-       for k in range(3)},
+    'ghost_burst_1': ('face', 'ghost_burst_1', SQ, False, 'ghost ribbons'),
+    'ghost_burst_2': ('face', 'ghost_burst_2', SQ, False, 'ghost sparkles'),
+    **{f'puff_{k}': ('face', f'puff_{k}', SQ, True, f'a puff of mist or ground dust, dissolving, frame {k} (tinted; fx/e/age_out)') for k in range(P.PUFF_N)},
+    'hit_cut': ('face', 'hit_cut', (-0.5, 0.5, -0.125, 0.125), False, 'the cut her blade leaves across the player (length 1 along a)'),
     'ghost_flash': ('face', 'ghost_flash', SQ, False, 'white-violet electric flash'),
     'blink_bubble': ('face', 'blink_bubble', SQ, False, 'pale blue-white bubble'),
-    'afterimage': ('face', 'afterimage', (-0.25, 0.25, 0, 1), False, 'lilac silhouette, feet at b 0'),
+    'afterimage': ('face', 'afterimage_0', (-0.25, 0.25, 0, 1), False, 'her silhouette in soft light, feet at b 0'),
+    **{f'afterimage_{k}': ('face', f'afterimage_{k}', (-0.25, 0.25, 0, 1), False, f'the same, dissolving, frame {k} (fx/e/age_ai)') for k in (1, 2)},
     'dive_impact': ('flat', 'dive_impact', UNIT, False, 'shock ring with radial spikes (unit radius)'),
-    'light_column': ('cross', 'light_column', TALL, True, 'light column (two crossed quads, base at b 0; tinted)'),
     'col_face': ('face', 'light_column', TALL, True, 'one light-column quad (vertical billboard; tinted)'),
     'qline': ('lance', 'light_column', (-0.5, 0.5, 0, 1), True, 'thin light beam along +z (tinted)'),
+    'qcore': ('lance', 'light_core', (-0.5, 0.5, 0, 1), False, 'the white heart of qbeam (no card of its own)'),
+    'qbeam': ('lance', 'light_column', (-0.5, 0.5, 0, 1), True, 'light beam along +z: a tinted glow with a white heart (qline + qcore on the same quads)'),
+    # the same three for a beam that comes down steeply (45 deg and more): what looks up on it is its near end, not its top side (LANCE_BACK)
+    'qlined': ('lance', 'light_column', (-0.5, 0.5, 0, 1), True, 'qline, coming down steeply (no card of its own)'),
+    'qcored': ('lance', 'light_core', (-0.5, 0.5, 0, 1), False, 'qcore, coming down steeply (no card of its own)'),
+    'qbeamd': ('lance', 'light_column', (-0.5, 0.5, 0, 1), True, 'qbeam, coming down steeply: +z is 45 deg or more below level'),
     'claw_streaks': ('face', 'claw_streaks', TALL, False, 'claw streak, its point at b 0'),
     'deco_bolt': ('face', 'deco_bolt', TALL, False, 'thin yellow bolt, base at b 0'),
     'clash_gold_0': ('face', 'clash_gold_0', SQ, False, 'gold starburst'),
@@ -254,16 +278,27 @@ KINDS = {
     **{f'qi_arcf_{k}': ('face', f'qi_arc_{k}', ARC_BOX, False, f'sword-qi crescent frame {k} standing across the aim '
                         '(a slanted slash, rolled in the screen plane)') for k in range(4)},
     'qi_wedgef': ('face', 'qi_wedge', (-0.25, 0.25, 0, 1), False, 'sword-qi wedge standing across the aim, the point at b 1'),
-    # round W (lane WB): the cards of tools/mboss_scarlet/blade.py (literal summons on pattern ticks; never through fx/card)
-    'sw_head': ('face', 'sw_head', SQ, True, 'a rimmed four-ray star (the flashes; tinted)'),
-    'sw_band': ('lance', 'sw_rib_0', (-0.5, 0.5, BAND_B0, 1), True, 'the trail\'s band on her blade: a lance along +z from the guard '
-                '(BAND_B0 of the tip\'s distance from the sword\'s pivot) to the tip at 1 (tinted)'),
-    **{f'sw_rib_{k}': ('lance', f'sw_rib_{k}', (-0.5, 0.5, 0, 1), True, f'a trail ribbon / struck line along +z, fading frame {k} '
-                       '(tinted)') for k in range(3)},
-    **{f'sw_fan_{k}': ('fanw', f'sw_arc_{k}', (-0.5, 0.5, 0, 1), True, f'a swept sector of the trail (apex at b 0, the tip\'s way at '
-                       f'radius 1) with its rim wall on the corners\' chord, fading frame {k} (tinted)') for k in range(3)},
-    **{f'sw_quad_{k}': ('stripw', f'sw_quad_{k}', (-0.5, 0.5, 0, 1), True, f'a swept strip of the trail (the blade\'s base at b 0, its '
-                        f'tip at 1) with its rim wall at the tip, fading frame {k} (tinted)') for k in range(3)},
+    # round W (lane WB) / 12-22f: the cards of tools/mboss_scarlet/blade.py (literal summons on pattern ticks; never through
+    # fx/card). <c> = the colour letter of mboss_hr_fx_paint.SW_COLS, <k> = the frame
+    'sw_head': ('face', 'sw_head', SQ, True, 'a four-ray star with a soft halo (the flashes; tinted)'),
+    'sw_band': ('lance', 'sw_band_n', (-0.5, 0.5, BAND_B0, 1), True, 'the light on her blade between two cuts (not before an unparriable one): a lance along +z from the '
+                'guard (BAND_B0 of the tip\'s distance from the sword\'s pivot) to the tip at 1 (faint; tinted)'),
+    **{f'sw_band_{c}': ('lance', f'sw_band_{c}', (-0.5, 0.5, BAND_B0, 1), False, f'the light on her blade in a cut (from the wind-up on where it is unparriable), colour {c}') for c in P.SW_COLS},
+    **{f'sw_rib{w}_{c}{k}': ('lance', f'sw_rib_{k}', (-0.5, 0.5, 0, 1), False, f'the ribbon behind her along +z, colour {c}, fading frame {k}{how}')
+       for w, how in (('', ' (its item shows one of the next two where the ribbon is steep)'), ('d', ', coming down by 45 deg or more (no card of its own)'),
+                      ('u', ', going up by 45 deg or more (no card of its own)')) for c in P.SW_COLS for k in range(3)},
+    **{f'sw_wave_{c}{k}': ('lance', f'sw_wave_{k}', (-0.5, 0.5, 0, 1), False, f'a struck line along +z, colour {c}, fading frame {k}')
+       for c in P.SW_COLS for k in range(3)},
+    # (<l> = the side of the piece that looks up, api.TRAIL_SIDES: which way its light is turned, TRAIL_LIGHT)
+    **{f'sw_fan{l}_{c}{k}': ('fanw', f'sw_arc_{c}{k}', SW_OUT, False, f'a swept sector of a cut (apex at b 0, the way of the tip '
+                             f'at 1) with its rim wall on the corners\' chord, colour {c}, frame {k}, lit {api.TRAIL_SIDES[l]}')
+       for l in api.TRAIL_SIDES for c in P.SW_COLS for k in range(P.SW_N)},
+    **{f'sw_quad{l}_{c}{k}': ('stripw', f'sw_quad_{k}', SW_OUT, False, f'a swept strip of a cut (the blade\'s base at b 0, its tip '
+                              f'at 1) with its rim wall at the tip, colour {c}, frame {k}, lit {api.TRAIL_SIDES[l]}')
+       for l in api.TRAIL_SIDES for c in P.SW_COLS for k in range(P.SW_N)},
+    **{f'sw_tip_{k}': ('flat', f'sw_tip_{k}', SW_RIM, True, f'the line the tip leaves when the blade is only being moved: '
+                       f'a sector, frame {k} (tinted)') for k in range(3)},
+    **{f'sw_tipq_{k}': ('flat', 'sw_tipq', SW_RIM, True, f'the same for a strip, frame {k} (tinted)') for k in range(3)},
 }
 # The arrival tear: the dungeon rift's item models (tools/build_rift.py), referenced (no px of ours); without them in the
 # pack the item definitions fall back to the ghost flash card.
@@ -271,7 +306,48 @@ RIFT = {'rift_void': 'void', 'rift_rim': 'rim', **{f'rift_arc{k}': f'arc_{k}' fo
 RIFT_MODEL = 'rlk:item/rift/'
 RIFT_FALLBACK = 'ghost_flash'
 ALL_KINDS = list(KINDS) + list(RIFT)
-SPIN_Y = ('flat', 'cross')             # planes that spin about local y; face / lance / lancex spin about z
+SPIN_Y = ('flat',)                     # planes that spin about local y; face / lance / lancex spin about z
+# 12-22f: LIGHT is drawn at its full colour from every side (mboss_hr_fx_light.py: why the client darkens a card that stands, and how
+# a quad is made to count as facing p). Plane -> {the side of the quad: (p, k)} in model axes (m = (8 - 16 px, 8 + 16 py, 8 - 16 pz)
+# of the display's p: model +z = behind the card's +z); None = the side's own light is right. k: how far p leads the quad's own
+# direction (1 half way, 3 leaning 19 deg out of the quad, LT.FLAT wholly p).
+_UP = (0.0, 1.0, 0.0)
+FACE_UP = {'south': (_UP, 3.0), 'north': (_UP, 3.0)}           # a standing card, a card turned to the camera (it looks up or down at it)
+FACE_FLY = {'south': (_UP, 1.0), 'north': (_UP, 1.0)}          # a card flung out along its own +y (fly()): from lying flat to standing
+LANCE_UP = {'up': None, **{side: (_UP, LT.FLAT) for side in ('down', 'east', 'west')}}      # a beam within ~50 deg of level (there is no upright one)
+LANCE_BACK = {side: ((0.0, 0.0, 1.0), LT.FLAT) for side in ('up', 'down', 'east', 'west')}      # a beam 45 .. 90 deg down: its near end looks up
+LANCE_FWD = {side: ((0.0, 0.0, -1.0), LT.FLAT) for side in LANCE_BACK}                                 # ... 45 .. 90 deg up: its far end does
+STEEP = {'qlined': LANCE_BACK, 'qcored': LANCE_BACK, 'qbeamd': LANCE_BACK,
+         **{k: LANCE_BACK if k.startswith('sw_ribd_') else LANCE_FWD for k in KINDS if k.startswith(('sw_ribd_', 'sw_ribu_'))}}
+LANCEX = {'up': None, 'down': (_UP, LT.FLAT), **FACE_UP}
+FLY_KINDS = ('clash_spark_', 'claw_streaks')
+# a piece of the blade's trail stands at any angle, but at a known one: blade.side_of() names the axis of the card that looks up, and all
+# its sides (the sheet's two, the rim wall's two) are lit as if they did. Model axes: the card's local +x = -x, +z = -z.
+_TR = 60.0                             # (its scales differ along its axes: p has to win by far)
+_AXIS = {'u': (0.0, 1.0, 0.0), 'r': (-1.0, 0.0, 0.0), 't': (0.0, 0.0, -1.0), 'b': (0.0, 0.0, 1.0)}
+TRAIL_LIGHT = {l: {side: None if LT.FACES[side] == p else (p, _TR) for side in ('up', 'down', 'south', 'north')} for l, p in _AXIS.items()}
+assert set(_AXIS) == set(api.TRAIL_SIDES)
+# what has a light side and a dark one and keeps them: petals, shards, the lotus, the halo (its tint is tuned to the moon), the
+# gate's label and everything that lies flat (its top side is the lit one)
+SHADED = ('shards_', 'lotus_', 'petal_', 'moon_halo_', 'gate_icon')
+
+
+def light_of(kind):
+    """{side: (p, k) or None} of a kind that shines, None of one that keeps the client's light"""
+    plane = KINDS[kind][0]
+    if kind.startswith(SHADED) or plane == 'flat':
+        return None
+    if plane in ('fanw', 'stripw'):
+        return TRAIL_LIGHT[kind.split('_')[1][-1]]
+    if plane == 'face':
+        return FACE_FLY if kind.startswith(FLY_KINDS) else FACE_UP
+    if kind in STEEP:
+        return STEEP[kind]
+    return {'lance': None if kind.startswith('sw_band') else LANCE_UP, 'lancex': LANCEX}[plane]
+
+
+# the planes made of two quads that cross: each is cut where they meet (LT.halves), across this model axis
+CUT_AXIS = {'lance': {'flat': 0, 'side': 1}, 'lancex': {'flat': 2, 'face': 1}}
 assert all(k == k.lower() and re.fullmatch(r'[a-z0-9_]+', k) for k in ALL_KINDS)
 
 
@@ -329,61 +405,131 @@ def r4(v):
     return round(v, 4)
 
 
-def model_json(kind):
-    """Zero-thickness double-sided quads with tintindex 0 (fg kit convention: display-local p is written at model
-    m = (8 - 16 px, 8 + 16 py, 8 - 16 pz); card +a = local -x). The lance's vertical quad maps the texture rows along z
+# the sheets: kind -> its column (index, columns) of the texture (12-22f)
+SHEET = {**{f'sw_{fam}_{c}{k}': (i, 4) for i, c in enumerate(P.SW_COLS)
+            for fam, n in (('rib', 3), ('ribd', 3), ('ribu', 3), ('wave', 3), *((f'quad{l}', P.SW_N) for l in api.TRAIL_SIDES)) for k in range(n)},
+         **{f'sw_tipq_{k}': (k, 4) for k in range(3)}}
+
+
+def quads(kind):
+    """The zero-thickness double-sided quads of a kind with tintindex 0 (fg kit convention: display-local p is written at model
+    m = (8 - 16 px, 8 + 16 py, 8 - 16 pz); card +a = local -x), {name: element}. The lance's vertical quad maps the texture rows along z
     (face rotation), so a beam texture runs along the beam on both quads; the lancex quads share the a axis (local x)."""
-    plane, _wh, (a0, a1, b0, b1), _n, tex, _d = kind_info(kind)
+    plane, _wh, (a0, a1, b0, b1), _n, _tex, _d = kind_info(kind)
     x0, x1 = 8 + 16 * a0, 8 + 16 * a1
+    col, cols = SHEET.get(kind, (0, 1))
+    U0, U1 = 16 * col / cols + (0.02 if cols > 1 else 0), 16 * (col + 1) / cols - (0.02 if cols > 1 else 0)     # (its columns of the texture)
 
     def q(frm, to, faces):
         return {'from': [r4(v) for v in frm], 'to': [r4(v) for v in to], 'shade': False, 'faces': faces}
 
     def f(uv, rot=0):
-        d = {'uv': uv, 'texture': '#0', 'tintindex': 0}
+        d = {'uv': [r4({0: U0, 16: U1}[uv[0]]), uv[1], r4({0: U0, 16: U1}[uv[2]]), uv[3]], 'texture': '#0', 'tintindex': 0}
         if rot:
             d['rotation'] = rot
         return d
     face = q([x0, 8 + 16 * b0, 8], [x1, 8 + 16 * b1, 8], {'south': f([0, 0, 16, 16]), 'north': f([16, 0, 0, 16])})
     flat = q([x0, 8, 8 - 16 * b1], [x1, 8, 8 - 16 * b0], {'up': f([0, 0, 16, 16]), 'down': f([0, 16, 16, 0])})
     if plane == 'face':
-        els = [face]
+        els = {'face': face}
     elif plane == 'flat':
-        els = [flat]
-    elif plane == 'cross':
-        els = [face, q([8, 8 + 16 * b0, 8 - 16 * a1], [8, 8 + 16 * b1, 8 - 16 * a0],
-                       {'east': f([0, 0, 16, 16]), 'west': f([16, 0, 0, 16])})]
+        els = {'flat': flat}
     elif plane == 'lance':
-        els = [flat, q([8, 8 + 16 * a0, 8 - 16 * b1], [8, 8 + 16 * a1, 8 - 16 * b0],
-                       {'east': f([0, 0, 16, 16], 90), 'west': f([0, 0, 16, 16], 270)})]
+        els = {'flat': flat, 'side': q([8, 8 + 16 * a0, 8 - 16 * b1], [8, 8 + 16 * a1, 8 - 16 * b0],
+                                       {'east': f([0, 0, 16, 16], 90), 'west': f([0, 0, 16, 16], 270)})}
     elif plane == 'lancex':
-        els = [flat, face]
+        els = {'flat': flat, 'face': face}
     elif plane in ('fanw', 'stripw'):
-        # round W: the swept piece + its rim wall (texture #1: the sw_rib frame of the same fade; its core across the wall's
-        # height): on the chord of the sector's corners (b = FAN_CHORD, a = +-ARC_TAN b) / across the strip's tip (b 1). Its
-        # length scales with the card's width, its height with the card's y scale (the wall height).
+        # round W: the swept piece + its rim wall (texture #1: sw_wall of the same frame, its column the colour's): on the chord of
+        # the sector's corners (b = FAN_CHORD, a = +-ARC_TAN b) / across the strip's tip (b 1). Its length scales with the card's
+        # width, its height with the card's y scale (the wall height).
         bw = FAN_CHORD if plane == 'fanw' else 1.0
-        aw = 0.5 * bw if plane == 'fanw' else 0.5
+        aw = P.SW_ARC_TAN * bw if plane == 'fanw' else 0.5
         zz = 8 - 16 * bw
+        ci = P.SW_COLS.index(kind[-2])
+        u0, u1 = 4 * ci + 1, 4 * ci + 3
 
-        def f1(uv, rot=0):
-            d = {'uv': uv, 'texture': '#1', 'tintindex': 0, 'rotation': rot}
-            return d
-        els = [flat, q([8 - 16 * aw, 0, zz], [8 + 16 * aw, 16, zz], {'south': f1([0, 0, 16, 16], 90), 'north': f1([0, 0, 16, 16], 270)})]
+        def f1(uv):
+            return {'uv': uv, 'texture': '#1', 'tintindex': 0}
+        els = {'flat': flat, 'wall': q([8 - 16 * aw, 0, zz], [8 + 16 * aw, 16, zz], {'south': f1([u0, 0, u1, 16]), 'north': f1([u1, 0, u0, 16])})}
     else:
         raise ValueError(plane)
-    for e in els:
+    for e in els.values():
         for v in e['from'] + e['to']:
             assert -16 <= v <= 32, (kind, e)
+    return els
+
+
+# a kind laid over another one on the very same quads (12-22f): equal corners give equal depths, so the later one always shows. As two cards
+# they fought for the pixels (on one plane) or hid half of each other (turned against each other).
+OVER = {'qbeam': ('qline', 'qcore'), 'qbeamd': ('qlined', 'qcored')}
+
+
+def layers(kind):
+    """[(name, the elements of one model, the transformation its layer of the item definition carries or None)]: a kind that shines has
+    one layer per side of a quad (LT.bright_layer), the others one plain model; two quads that cross are cut where they meet. The kinds
+    of one trail piece differ only in their light and share their models."""
+    if kind in OVER:
+        return [row for rows in zip(*(layers(k) for k in OVER[kind])) for row in rows]
+    plane, els = KINDS[kind][0], quads(kind)
+    light, cut = light_of(kind), CUT_AXIS.get(plane, {})
+    base, tail = kind, ''
+    if plane in ('fanw', 'stripw'):
+        head, rest = kind.split('_')[1:]
+        base, tail = f'sw_{head[:-1]}_{rest}', head[-1]
+    plain, out = {}, []
+    for name, el in els.items():
+        for side in el['faces']:
+            one = {**el, 'faces': {side: el['faces'][side]}}
+            parts = LT.halves(one, side, cut[name]) if name in cut else [one]
+            if light and light[side]:
+                out.append((f'{base}_{side}{tail}', *LT.bright_layer(parts, side, *light[side])))
+            else:
+                plain.setdefault(name, []).extend(parts)
+    if plain:
+        # (the two sides of one quad are one element again where nothing sets them apart)
+        merged = {}
+        for e in [e for v in plain.values() for e in v]:
+            merged.setdefault((tuple(e['from']), tuple(e['to'])), {**e, 'faces': {}})['faces'].update(e['faces'])
+        out.insert(0, ('_'.join([base, *dict.fromkeys(side for e in merged.values() for side in e['faces'])]) if out else kind, list(merged.values()), None))
+    return out
+
+
+def model_jsons(kind):
+    """{model name: model} of a kind (layers())"""
+    if kind in OVER:
+        return {n: m for k in OVER[kind] for n, m in model_jsons(k).items()}
+    plane, _wh, _ext, _n, tex, _d = kind_info(kind)
     texs = {'0': tex, 'particle': tex}
     if plane in ('fanw', 'stripw'):
-        texs['1'] = NS_TEX + 'sw_rib_' + kind[-1]
-    return {'ambientocclusion': False, 'textures': texs, 'elements': els}
+        texs['1'] = NS_TEX + 'sw_wall_' + kind[-1]
+    return {n: {'ambientocclusion': False, 'textures': texs, 'elements': els} for n, els, _t in layers(kind)}
+
+
+MODELS = {}
+for _k in KINDS:
+    for _n, _m in model_jsons(_k).items():
+        assert MODELS.setdefault(_n, _m) == _m, ('two kinds write different models under one name', _n, _k)
 
 
 def item_json(kind, model=None):
-    return {'model': {'type': 'minecraft:model', 'model': model or f'rlk:item/{TEXDIR}/{kind}',
-                      'tints': [{'type': 'minecraft:custom_model_data', 'index': 0, 'default': WHITE}]}}
+    """The item definition: one model, or a minecraft:composite of the kind's layers (model: a given model instead, the dungeon's tear)."""
+    tints = [{'type': 'minecraft:custom_model_data', 'index': 0, 'default': WHITE}]
+
+    def one(name, tr=None):
+        d = {'type': 'minecraft:model', 'model': name}
+        if '/qcore' not in name:                           # (the white heart of a tinted beam)
+            d['tints'] = tints
+        if tr:
+            d['transformation'] = tr
+        return d
+    rows = [one(model)] if model else [one(f'rlk:item/{TEXDIR}/{n}', tr) for n, _e, tr in layers(kind)]
+    look = rows[0] if len(rows) == 1 else {'type': 'minecraft:composite', 'models': rows}
+    if model is None and kind.startswith('sw_rib_'):
+        # the ribbon learns its way while it grows (core/sw/rib1 of blade.py): the number it is given picks the look that is lit for it
+        look = {'type': 'minecraft:range_dispatch', 'property': 'minecraft:custom_model_data', 'index': 0, 'fallback': look,
+                'entries': [{'threshold': float(i), 'model': item_json(kind.replace('sw_rib_', f'sw_rib{w}_'))['model']} for i, w in ((1, 'd'), (2, 'u'))]}
+    return {'model': look}
 
 
 def atlas_px():
@@ -641,7 +787,7 @@ def build_resourcepack(rp):
     n_glyphs = build_font(rp)
     root = rp / 'assets/rlk'
     tex_dir = root / f'textures/{TEXDIR}'
-    dirs = {tex_dir: (TEXTURES, '.png'), root / f'models/item/{TEXDIR}': (KINDS, '.json'),
+    dirs = {tex_dir: (TEXTURES, '.png'), root / f'models/item/{TEXDIR}': (MODELS, '.json'),
             root / f'items/{TEXDIR}': (ALL_KINDS, '.json')}
     for d, (keep, suf) in dirs.items():
         d.mkdir(parents=True, exist_ok=True)
@@ -659,12 +805,12 @@ def build_resourcepack(rp):
         text = json.dumps(obj, separators=(',', ':')) + '\n'
         if not p.exists() or p.read_text(encoding='utf-8') != text:
             p.write_text(text, encoding='utf-8')
+    for name, model in MODELS.items():
+        put(root / f'models/item/{TEXDIR}' / f'{name}.json', model)
     for kind in KINDS:
-        put(root / f'models/item/{TEXDIR}' / f'{kind}.json', model_json(kind))
         put(root / f'items/{TEXDIR}' / f'{kind}.json', item_json(kind))
     for kind, name in RIFT.items():
-        put(root / f'items/{TEXDIR}' / f'{kind}.json',
-            item_json(kind, RIFT_MODEL + name if s1 else f'rlk:item/{TEXDIR}/{RIFT_FALLBACK}'))
+        put(root / f'items/{TEXDIR}' / f'{kind}.json', item_json(kind, RIFT_MODEL + name) if s1 else item_json(RIFT_FALLBACK))
     atlaspath = rp / 'assets/minecraft/atlases/items.json'
     atlas = json.loads(atlaspath.read_text(encoding='utf-8')) if atlaspath.exists() else {'sources': []}
     atlas['sources'] = [s for s in atlas['sources'] if not str(s.get('resource', '')).startswith(NS_TEX)
@@ -711,6 +857,13 @@ CAPS = {'fx': CAP_FX, 'am': CAP_AMB, 'ai': CAP_AI}
 POOL_FP = {'fx': '#n', 'am': '#na', 'ai': '#ni'}
 
 
+def new_model(sel, kind):
+    """The command that gives the cards `sel` another picture. Through the item slot and not by `data modify`: every NBT edit of a display
+    makes the client start its interpolation again from where it stands, over its full length, so a card that was still growing or gliding
+    slowed down each time its picture or its colour changed (12-22f)."""
+    return (f'item modify entity {sel} contents {{type:"minecraft:set_components",components:{{"minecraft:item_model":"{NS_TEX}{kind}"}}}}')
+
+
 def card(kind, pos='~ ~ ~', rot='~ ~', bb='fixed', roll=0, spin=0, s0=0.0, s1=1.0, move=(0, 0, 0), life=8, fade=0,
          col=WHITE, dly=0, dur=0, hit=-1, col2=-1, off=None, pool='fx'):
     """The function line that spawns one card (fx/card, or fx/cardx when an extended option is used): pos / rot of the
@@ -722,6 +875,9 @@ def card(kind, pos='~ ~ ~', rot='~ ~', bb='fixed', roll=0, spin=0, s0=0.0, s1=1.
     assert kind in ALL_KINDS or re.fullmatch(r'\$\(\w+\)', kind), kind
     assert bb in ('fixed', 'center', 'vertical', 'horizontal'), bb
     assert pool in POOLS, pool
+    if kind in KINDS and KINDS[kind][0] == 'face':
+        # its z scale stretches nothing, but it turns the light the layers were built for (a covector: divided by the scales): as y
+        s0, s1 = ((v[0], v[1], v[1]) if isinstance(v, tuple) else v for v in (s0, s1))
     if all(isinstance(v, int) for v in (life, fade, dur)) and dur > life - fade - 1:
         life = dur + fade + 1              # the main interpolation always completes before the fade starts
     uni = (int, float, str)
@@ -761,8 +917,11 @@ def part(name, pos='~ ~ ~', delta=(0, 0, 0), speed=0.0, n=1):
     return f'particle minecraft:{name} {pos} {d} {num(float(speed), 3)} {_i(n)} force @a[tag=player]'
 
 
+DUST_MAX = 0.8                         # 12-22f: a bigger grain is an 8 x 8 px square of 0.3 b: a cluster of them read as broken pixels
+
+
 def dust(c, scale=1.0, pos='~ ~ ~', delta=(0, 0, 0), n=1, speed=0.0):
-    return part(f'dust{{color:{colour_list(c)},scale:{num(float(scale), 2)}}}', pos, delta, speed, n)
+    return part(f'dust{{color:{colour_list(c)},scale:{num(min(float(scale), DUST_MAX), 2)}}}', pos, delta, speed, n)
 
 
 def blockp(block, pos='~ ~ ~', delta=(0, 0, 0), speed=0.0, n=1):
@@ -770,14 +929,10 @@ def blockp(block, pos='~ ~ ~', delta=(0, 0, 0), speed=0.0, n=1):
 
 
 def c_parts(c, pos='~ ~ ~', delta=(0.3, 0.3, 0.3), n=8):
-    """the colour's particle signature: dust of colour c + electric sparks (her Electro) for the sword-qi colours, end
-    rods for the yellow / white ones"""
-    out = [dust(DUSTC[c], 1.1, pos, delta, n)]
-    if c in (api.C_YELLOW, api.C_WHITE):
-        out.append(part('end_rod', pos, delta, 0.02, max(1, n // 4)))
-    else:
-        out.append(part('electric_spark', pos, delta, 0.05, max(1, n // 3)))
-    return out
+    """the colour's particle signature: dust of colour c + electric sparks (12-22f: for yellow and white too. In a fight no preset makes
+    end rods or snowflakes any more: they hang in the air for three seconds after the light they belong to, as white squares over
+    the next pattern; a spark is gone with it)"""
+    return [dust(DUSTC[c], 1.1, pos, delta, n), part('electric_spark', pos, delta, 0.05, max(1, n // 3))]
 
 
 # ----------------------------------------------------------------------------- sound recipes (api.KIT_SOUND_RECIPES)
@@ -797,7 +952,8 @@ PRESETS = {}
 PA = f'{STO} fx.pa'
 AMBIENT = ('ambient_p1', 'ambient_p2', 'petals_drift', 'petals_wind', 'petals_heart', 'motes_warm', 'leaves_dark',
            'leaves_swirl')
-PTCL = ('dust_ring', 'ev_trail', 'ev_petals', 'ev_leave', 'ev_beam', 'ev_wind', 'ev_palm', 'ev_take', 'ambient_p2')
+PTCL = ('ev_trail', 'ev_petals', 'ev_leave', 'ev_beam', 'ev_wind', 'ev_palm', 'ev_take', 'ambient_p2',
+        'dash_petals')
 
 
 def preset(name, doc, conv=(), split_c=False, pre=()):
@@ -832,6 +988,29 @@ def fly(kind, yaw, el, dist, h=0.0, s0=0.5, s1=1.0, life=8, fade=3, col=WHITE, d
                 dur=dur, spin=spin, pool=pool, bb=bb)
 
 
+def drift(yaw, el, h=0.0, s0=0.5, s1=0.9, life=11, fade=6, dur=5, col=WHITE, dly=0, roll=0, flat=0.7):
+    """12-22f: a puff that really travels: a soft card turned to the camera, sent out along (yaw, elevation) through the WORLD by #out
+    tenths of a block (outward()): 7 tenths of the way in the first dur ticks, the rest over its last fade ticks (fx/e/out: a teleport
+    the client glides). fly() cannot do that with a card turned to the camera: its translation is in the camera's own frame, so the
+    dust of every landing climbed up the screen. It swells from s0 to s1 (flat: its height against its width) all its life and does not
+    shrink: it dissolves, the frames puff_1 .. 3 (fx/e/age_out)."""
+    return card('puff_0', f'~ ~{num(h, 2)} ~', f'~{ang(yaw)} {ang(-el)}', bb='center', roll=roll, s0=(s0, round(flat * s0, 3)),
+                s1=(s1, round(flat * s1, 3)), life=life, fade=fade, dur=dur, col=col, dly=dly)
+
+
+SPREAD = dict(life=8, dur=7)             # 12-22f: a shock ring spreads to its last tick and is gone there (it ran back to its middle over its last ticks)
+PUFF_AT = {1: 7, 2: 5, 3: 3}              # puff frame -> the ticks it still has to live when it shows
+assert set(PUFF_AT) == set(range(1, P.PUFF_N))
+
+
+def outward(cards, r, *scale):
+    """The cards of drift() going out r tenths (a number or '$(..)' of a macro argument), times scale = (a, b): a / b."""
+    assert all(f'#c{v}' in FAKE for v in scale), scale
+    set_ = f'scoreboard players set #out {OBJ} {_i(r)}'
+    return [mac(set_) if isinstance(r, str) else set_, *[f'scoreboard players operation #out {OBJ} {op}= #c{v} {OBJ}' for op, v in zip('*/', scale)],
+            *cards, f'scoreboard players set #out {OBJ} 0']
+
+
 def inward(kind, yaw, r, h, dist, s0=0.5, s1=0.3, life=10, fade=3, col=WHITE, dly=0, dur=0):
     """a fixed face card at radius r (bearing yaw, height h) flying dist toward the centre"""
     x, z = xz(r, yaw)
@@ -844,6 +1023,10 @@ def mac(line):
 
 
 RND = random.Random
+DUST_GROUND = rgb('#E9DFD0')           # the arena's dry grass and soil in the air: a little lighter than the straw it rises from
+# 12-22f: cards that lie in one plane at one place (a glow and its core, a star in its sphere) had the same depth: which one won was up to
+# the rounding of every pixel. The inner one now stands this much nearer the camera (display +z of a card that is turned to it).
+NEAR, NEARER = (0, 0, 0.03), (0, 0, 0.06)
 
 # --- the floor clamp of the crescents ----------------------------------------------------------------------------------
 # fx/e/hgt: #h = the executor's height over the floor (hundredths; storage fx.fl = floor y x 100, the arena's by default)
@@ -962,10 +1145,8 @@ def _p_qi_arc(c):
         'behind it, particles round its edge; c tints it.',
         conv=(('s', 'r', 0.1), ('s3', 'r', 0.035), ('s5', 'r', 0.05), ('sr', 'r', 0.108), ('pd', 'r', 0.055)), split_c=True)
 def _p_qi_ring(c):
-    return [mac(card('qi_ring_0', '^ ^ ^', '~ 0', spin=150, s0=('$(s3)', 1, '$(s3)'), s1=('$(s)', 1, '$(s)'), life=9, fade=4,
-                     dur=4, col=QTINT[c])),
-            mac(card('qi_ring_1', '^ ^0.05 ^', '~45 0', spin=-130, s0=('$(s5)', 1, '$(s5)'), s1=('$(sr)', 1, '$(sr)'), life=8,
-                     fade=4, dly=1, dur=4, col=QTINT[c]))] + \
+    return [mac(card('qi_ring_0', '^ ^ ^', '~ 0', spin=150, s0=('$(s3)', 1, '$(s3)'), s1=('$(s)', 1, '$(s)'), **SPREAD, col=QTINT[c])),
+            mac(card('qi_ring_1', '^ ^0.05 ^', '~45 0', spin=-130, s0=('$(s5)', 1, '$(s5)'), s1=('$(sr)', 1, '$(sr)'), **SPREAD, col=QTINT[c]))] + \
         [mac(l) for l in c_parts(c, '~ ~0.1 ~', ('$(pd)', 0.05, '$(pd)'), 16)]
 
 
@@ -1013,12 +1194,11 @@ def _p_qi_x():
         'turns into a thin white outline and fades.',
         conv=(('s', 'r', 0.1), ('s4', 'r', 0.04), ('s5', 'r', 0.05), ('pd', 'r', 0.05), ('ph', 'r', 0.05)))
 def _p_qi_dome():
-    return [mac(card('qi_ring_1', '^ ^0.9 ^', '~ 0', spin=140, s0=('$(s4)', 1, '$(s4)'), s1=('$(s)', 1, '$(s)'), life=10,
-                     fade=5, dur=4)),
+    return [mac(card('qi_ring_1', '^ ^0.9 ^', '~ 0', spin=140, s0=('$(s4)', 1, '$(s4)'), s1=('$(s)', 1, '$(s)'), **SPREAD)),
             mac(card('qi_dome', '~ ~ ~', bb='vertical', s0=('$(s5)', '$(s5)', 1), s1=('$(s)', '$(s)', 1), life=12, fade=4,
                      dur=5, hit=6, col2=PINKW)),
             mac(dust(DUSTC[5], 1.0, '~ ~$(ph) ~', ('$(pd)', '$(ph)', '$(pd)'), 20)),
-            part('end_rod', '~ ~1 ~', (1.2, 0.8, 1.2), 0.02, 6)]
+            part('electric_spark', '~ ~1 ~', (1.2, 0.8, 1.2), 0.1, 10)]
 
 
 @preset('qi_vert', 'A vertical sword-qi crescent of height {h} (tenths) standing on the executor (S3 A3: the body + 0.15, '
@@ -1092,9 +1272,7 @@ SLINE_LOW = 25
         'white core inside a lilac glow; a line pointing down is clamped to end above the floor.',
         conv=(('l', '#r', 0.1),), pre=QLINE_CLAMP)
 def _p_qi_line():
-    return [mac(card('qline', '^ ^ ^', '~90 ~', s0=(0.05, 0.05, '$(l)'), s1=(0.18, 0.18, '$(l)'), life=4, fade=2, dur=1,
-                     col=rgb('#F6E8FF'))),
-            mac(card('qline', '^ ^ ^', '~90 ~', s0=(0.25, 0.25, '$(l)'), s1=(0.6, 0.6, '$(l)'), life=4, fade=2, dur=1, col=LILAC)),
+    return [mac(card('qbeam', '^ ^ ^', '~90 ~', s0=(0.25, 0.25, '$(l)'), s1=(0.6, 0.6, '$(l)'), life=4, fade=2, dur=1, col=LILAC)),
             'execute rotated ~90 ~ run ' + dust(DUSTC[5], 0.8, '^ ^ ^0.3', (0.05, 0.05, 0.05), 3)]
 
 
@@ -1102,20 +1280,18 @@ def _p_qi_line():
         'its yaw (S3: the dash start + 0.8, rotated along the dash), a white-hot core, magenta sparks along it.',
         conv=(('l', 'len', 0.1), ('p1', 'len', 0.033), ('p2', 'len', 0.066), ('p3', 'len', 0.095)))
 def _p_qi_cut():
-    return [mac(card('qline', '^ ^ ^', '~ 0', s0=(0.4, 0.4, '$(l)'), s1=(0.9, 0.9, '$(l)'), life=7, fade=4, dur=1,
+    return [mac(card('qbeam', '^ ^ ^', '~ 0', s0=(0.4, 0.4, '$(l)'), s1=(0.9, 0.9, '$(l)'), life=7, fade=4, dur=1,
                      col=MAGENTA)),
-            mac(card('qline', '^ ^ ^', '~ 0', s0=(0.1, 0.1, '$(l)'), s1=(0.25, 0.25, '$(l)'), life=6, fade=3, dur=1,
-                     col=rgb('#FFE6F4'))),
             mac(dust(DUSTC[2], 1.3, '^ ^ ^$(p1)', (0.3, 0.2, 0.3), 8)), mac(dust(DUSTC[2], 1.3, '^ ^ ^$(p2)', (0.3, 0.2, 0.3), 8)),
             mac(dust(DUSTC[2], 1.3, '^ ^ ^$(p3)', (0.3, 0.2, 0.3), 8)),
-            mac(part('sweep_attack', '^ ^ ^$(p2)', (0.4, 0.1, 0.4), 0, 2))]
+            mac(part('electric_spark', '^ ^ ^$(p2)', (0.4, 0.1, 0.4), 0.4, 6))]
 
 
 # --- glints, the yellow tell ------------------------------------------------------------------------------------------------
 @preset('glint', 'A blade glint at the executor (the blade_tip / hat_crown / chest anchors): a four-ray sparkle flaring and '
         'turning, a smaller one crossing it; c tints it (1 lilac, 2 pink-magenta, 3 yellow, 4 crimson, 5 white). HR rebuild: '
-        'c 2 is the parry cue at blade_mid (api.CUE_KIT): the white-gold cue sparkle (rays to 1.6 b, HA-07) over a pink one, '
-        'for 7 t.',
+        'c 2 is the parry cue at blade_mid (api.CUE_KIT): the white-gold cue sparkle (rays to 2.3 b) with a smaller one crossing '
+        'it, for 7 t.',
         split_c=True)
 def _p_glint(c):
     if c == api.CUE_KIT[1]['c']:
@@ -1128,24 +1304,35 @@ def _p_glint(c):
         # Round V (lane VB, v_brief §3 VB 2; review v C2: the white-gold star was lost on her white hat over the pale straw grass
         # of the P1 field): cue_0 now carries a dark rim round its core and rays (mboss_hr_fx_paint.paint_cue) and is larger
         # (1.9 -> 2.3 b): it reads on white, on straw and on crimson alike.
-        return [card('cue_0', '~ ~ ~', bb='center', spin=60, s0=1.9, s1=2.3, life=7, fade=2, col=WHITE),
-                card('cue_0', '~ ~ ~', bb='center', roll=45, spin=-40, s0=0.8, s1=1.2, life=6, fade=2, col=WHITE),
-                card('glint_0', '~ ~ ~', bb='center', roll=22, spin=-60, s0=0.3, s1=0.6, life=6, fade=2, col=TINT[c])] + \
-            [part('end_rod', '~ ~ ~', (0.15, 0.15, 0.15), 0.02, 6)] + c_parts(c, '~ ~ ~', (0.12, 0.12, 0.12), 4)
-    return [card('glint_0', '~ ~ ~', bb='center', spin=90, s0=0.2, s1=1.1, life=6, fade=3, col=TINT[c]),
-            card('glint_0', '~ ~ ~', bb='center', roll=45, spin=-60, s0=0.15, s1=0.6, life=5, fade=2, col=WHITE)] + \
+        # 12-22f: light instead of ink (paint_cue: the crimson glow round it does what the black rim did), the second star
+        # white-gold too (no pink glint inside any more), and no motes that outlive it: the end rods and the magenta dust of six cues stood over her head as white and pink squares for seconds;
+        # electric sparks are gone with the star.
+        # (a star is lit as if it looked up along its upper ray: it turns through the upright, never further than 45 deg from it)
+        return [card('cue_0', '~ ~ ~', bb='center', roll=-30, spin=60, s0=1.9, s1=2.3, life=7, fade=2, col=WHITE),
+                card('cue_0', '~ ~ ~', bb='center', roll=45, spin=-40, s0=0.8, s1=1.2, off=NEAR, life=6, fade=2, col=WHITE)] + \
+            [part('electric_spark', '~ ~ ~', (0.12, 0.12, 0.12), 0.5, 8)]
+    return [card('glint_0', '~ ~ ~', bb='center', roll=-45, spin=90, s0=0.2, s1=1.1, life=6, fade=3, col=TINT[c]),
+            card('glint_0', '~ ~ ~', bb='center', roll=45, spin=-60, s0=0.15, s1=0.6, off=NEAR, life=5, fade=2, col=WHITE)] + \
         c_parts(c, '~ ~ ~', (0.08, 0.08, 0.08), 4)
 
 
-@preset('star4', 'A9 the four-point star in a thin circle at her chest (the chest anchor, facing the viewer, 1.3 b): lilac, a '
-        'white glint inside, for 6 t.')
+TELL_Z = -1.0                          # 12-22f: the flashes round her stand a block behind her as the camera sees her (a card turned to
+#                                        the camera has it on its +z): further than the brim of her hat reaches, so none cuts through her
+
+
+@preset('star4', 'The purple flash (the head anchor, facing the viewer, a block behind her as the camera sees her: 12-22f): the four-ray '
+        'star in a thin circle (2.8 b) and a bold star crossing it, lilac, for 8 t.')
 def _p_star4():
     # round V (v_brief §3 VB 2: the chest flashes large enough to see past the avatar; review v C5: none could be found in the
-    # footage): the thin star in its circle 1.3 -> 2.4 b, and a bold purple star with a dark rim (sw_head) inside it
-    return [card('glint_1', '~ ~ ~', bb='center', spin=30, s0=1.2, s1=2.4, life=6, fade=2, col=FLASH_PURPLE),
-            card('sw_head', '~ ~ ~', bb='center', roll=45, s0=0.9, s1=1.5, life=6, fade=2, col=FLASH_PURPLE),
-            card('glint_0', '~ ~ ~', bb='center', s0=0.3, s1=0.8, life=5, fade=2, col=WHITE),
-            dust(DUSTC[1], 1.0, '~ ~ ~', (0.3, 0.3, 0.3), 6)]
+    # footage): the star in its circle 1.3 -> 2.4 b, and a bold purple star (sw_head) inside it.
+    # 12-22f: behind her (TELL_Z), as the yellow tell: it used to stand in her middle, one of its rays across her face, the others
+    # cut off at her hat and her chest. What her body hides of it is made up by its size (2.4 -> 2.8 b, the bold one 1.5 -> 2.2 b);
+    # the small white glint in its middle, never to be seen there, is gone.
+    # It opens within 3 t, as the yellow one, and stands at its full size for 3 t before it fades (it used to grow all its 6 t: seen
+    # whole for one tick; from 9 b away that was too short for what her body leaves of it).
+    return [card('glint_1', '~ ~ ~', bb='center', spin=30, s0=1.4, s1=2.8, off=(0, 0, TELL_Z), life=8, fade=2, dur=3, col=FLASH_PURPLE),
+            card('sw_head', '~ ~ ~', bb='center', roll=45, s0=1.2, s1=2.2, off=(0, 0, TELL_Z + NEAR[2]), life=8, fade=2, dur=3, col=FLASH_PURPLE),
+            dust(DUSTC[1], 0.7, '~ ~ ~', (0.3, 0.3, 0.3), 5)]
 
 
 # H1c (hr_design §2.2 kcut "big: yellow_tell at diameter 2.0"): the size rides on {t} so the contract's one argument and every
@@ -1157,7 +1344,8 @@ FLASH_PURPLE = rgb('#D68BFF')          # round V: the purple flash's colour (= b
 
 
 @preset('yellow_tell', 'The yellow tell for {t} ticks at the executor (S3 A9 / A10: the body + 1.0, in the air for A10; S4 A7: '
-        'her): the yellow sphere (1.6 b) and the horizontal flare line through it (4 b), yellow motes. HR rebuild (kcut): '
+        'her), a block behind it as the camera sees it (12-22f: a halo she stands before): the yellow sphere (2.4 b), the horizontal flare '
+        'line through it (6 b) and a star, yellow motes. HR rebuild (kcut): '
         f't >= {YELLOW_BIG} is the big tell for t - {YELLOW_BIG} ticks (the sphere {YELLOW_D[1] / 10:.1f} b, the flare '
         f'{YELLOW_D[1] / 4:.0f} b), e.g. {{t:{YELLOW_BIG + 6}}}.',
         conv=(('s0', '#r', 0.025), ('s', '#r', 0.1), ('f0', '#r', 0.0375), ('f1', '#r', 0.125)),
@@ -1166,25 +1354,27 @@ FLASH_PURPLE = rgb('#D68BFF')          # round V: the purple flash's colour (= b
              f'execute if score #a hrFx matches {YELLOW_BIG}.. run scoreboard players remove #a hrFx {YELLOW_BIG}',
              f'execute store result storage {PA}.t int 1 run scoreboard players get #a hrFx'])
 def _p_yellow_tell():
-    return [mac(card('yellow_tell_0', '~ ~ ~', bb='center', s0='$(s0)', s1='$(s)', life='$(t)', fade=2, dur=3)),
-            mac(card('yellow_tell_1', '~ ~ ~', bb='center', s0=('$(f0)', 1.0, 1.0), s1=('$(f1)', 1.4, 1.0), life='$(t)', fade=2,
-                     dur=3)),
-            # round V: a bold yellow star with a dark rim inside the sphere (yellow on the straw grass of P1 has no contrast)
-            mac(card('sw_head', '~ ~ ~', bb='center', s0=0.8, s1=1.3, life='$(t)', fade=2, dur=3, col=YELLOW)),
-            dust(DUSTC[3], 1.4, '~ ~ ~', (0.5, 0.5, 0.5), 12), part('end_rod', '~ ~ ~', (1.2, 0.05, 0.05), 0.0, 6)]
+    # 12-22f: behind her as the camera sees her (TELL_Z: further than her brim reaches): a halo she stands before. The disc used to stand in
+    # her middle and cut through her head and her hat, its flat edge across her face
+    return [mac(card('yellow_tell_0', '~ ~ ~', bb='center', s0='$(s0)', s1='$(s)', off=(0, 0, TELL_Z), life='$(t)', fade=2, dur=3)),
+            mac(card('yellow_tell_1', '~ ~ ~', bb='center', s0=('$(f0)', 1.0, 1.0), s1=('$(f1)', 1.4, 1.0), off=(0, 0, TELL_Z + NEAR[2]), life='$(t)',
+                     fade=2, dur=3)),
+            # round V: a bold yellow star in the sphere (yellow on the straw grass of P1 has no contrast); its rays reach out beside her
+            mac(card('sw_head', '~ ~ ~', bb='center', s0='$(s0)', s1='$(s)', off=(0, 0, TELL_Z + NEARER[2]), life='$(t)', fade=2, dur=3, col=YELLOW)),
+            dust(DUSTC[3], 0.7, '~ ~ ~', (0.5, 0.5, 0.5), 8), part('electric_spark', '~ ~ ~', (0.9, 0.05, 0.05), 0.3, 8)]
 
 
 # --- the ghost ---------------------------------------------------------------------------------------------------------------
-@preset('ghost_burst', 'The lilac switch / the vanish (the body + 0.8-1.1): the body bursts into lilac-white mist (four puffs '
-        'flung out), white-lilac ribbons tracing the silhouette rise, sparkles linger to 12 t.')
+@preset('ghost_burst', 'The lilac switch / the vanish (the body + 0.8-1.1): the body bursts into lilac-white mist (five puffs '
+        'driven out), white-lilac ribbons tracing the silhouette rise, sparkles linger to 12 t.')
 def _p_ghost_burst():
     rnd = RND(13)
-    out = [fly('ghost_burst_0', yaw, rnd.uniform(15, 45), rnd.uniform(0.7, 1.2), s0=0.7, s1=1.5, life=10, fade=5, bb='center')
-           for yaw in radial(4, 20)]
+    out = outward([drift(yaw, rnd.uniform(10, 40), h=rnd.uniform(-0.4, 0.4), s0=0.8, s1=1.35, life=11, fade=6, dur=4, col=LILAC_PALE,
+                         roll=rnd.randint(-30, 30), flat=0.85) for yaw in radial(5, 20)], 10)
     out += [card('ghost_burst_1', '~ ~ ~', bb='center', s0=1.0, s1=1.7, move=(0, 0.6, 0), life=9, fade=5, dur=4),
             card('ghost_burst_2', '~ ~0.2 ~', bb='center', s0=1.0, s1=1.6, life=12, fade=6, dly=2, dur=6)]
     return out + [dust(DUSTC[1], 1.2, '~ ~ ~', (0.4, 0.8, 0.4), 20), dust(DUSTC[5], 0.9, '~ ~ ~', (0.4, 0.8, 0.4), 10),
-                  part('end_rod', '~ ~ ~', (0.3, 0.7, 0.3), 0.04, 8)]
+                  part('electric_spark', '~ ~ ~', (0.3, 0.7, 0.3), 0.1, 10)]
 
 
 @preset('ghost_trail', 'A ghost dash / glide / run (S4: the body + 0.45-0.95, rotated toward its target, at the move\'s start): a '
@@ -1202,7 +1392,7 @@ def _p_ghost_trail():
 
 @preset('ghost_flash', 'D3 the flash-blink (the body + 0.95): a white-violet electric flash, sparks.')
 def _p_ghost_flash():
-    return [card('ghost_flash', '~ ~ ~', bb='center', spin=40, s0=0.6, s1=1.9, life=5, fade=2, dur=2),
+    return [card('ghost_flash', '~ ~ ~', bb='center', roll=-20, spin=40, s0=0.6, s1=1.9, life=5, fade=2, dur=2),
             part('electric_spark', '~ ~ ~', (0.4, 0.8, 0.4), 0.1, 12), dust(DUSTC[5], 1.0, '~ ~ ~', (0.3, 0.7, 0.3), 8)]
 
 
@@ -1211,22 +1401,23 @@ AI_CLAMP = [f'function {FN}e/hgt', 'scoreboard players set #m hrFx -120', 'score
             'scoreboard players operation #s hrFx = #m hrFx', 'scoreboard players add #s hrFx 120']
 
 
-@preset('afterimage', 'One translucent lilac silhouette of her at the executor (S3: the body + 1.2; S2b: her feet: the card '
-        'stands 1.2 b below the executor, never below the floor), turned to the viewer, fading over 6 t (at most 4 alive: the '
-        'ager removes the oldest), and a lilac streak of {len} (tenths) behind her along her facing.',
+@preset('afterimage', 'One silhouette of her in soft light at the executor (S3: the body + 1.2; S2b: her feet: the card '
+        'stands 1.2 b below the executor, never below the floor), turned to the viewer, dissolving in three frames over 6 t (12-22f; at '
+        'most 4 alive: the ager removes the oldest), and a lilac streak of {len} (tenths) behind her along her facing.',
         conv=(('oy', '#m', 0.01), ('sy', '#s', 0.01), ('l', 'len', 0.1)), pre=AI_CLAMP)
 def _p_afterimage():
-    return [mac(card('afterimage', '~ ~$(oy) ~', bb='vertical', s0=2.65, s1=2.65, life=api.AFTERIMAGE_FADE, fade=2, hit=3,
-                     col=WHITE, col2=rgb('#B898C8'), pool='ai')),
+    return [mac(card('afterimage', '~ ~$(oy) ~', bb='vertical', s0=P.AI_S, s1=P.AI_S, life=api.AFTERIMAGE_FADE, pool='ai')),
             mac(card('qline', '^ ^$(sy) ^', '~180 0', s0=(0.12, 0.12, '$(l)'), s1=(0.04, 0.04, '$(l)'), life=6, fade=3,
                      col=LILAC)),
-            mac(dust(DUSTC[1], 1.0, '~ ~$(sy) ~', (0.25, 0.6, 0.25), 6))]
+            mac(dust(DUSTC[1], 0.7, '~ ~$(sy) ~', (0.25, 0.6, 0.25), 6))] + \
+        [mac(card(f'petal_{k}', f'^{x} ^$(sy) ^{z}', bb='center', s0=0.2, s1=0.14, move=(0, my, 0), spin=sp, roll=40 * k, life=14, fade=5))
+         for k, (x, z, my, sp) in enumerate(((0.35, -0.3, 0.35, 220), (-0.4, -0.7, -0.25, -260), (0.1, -1.1, 0.1, 300)))]
 
 
 @preset('blink_bubble', 'A6 the back-blink (the body + 1.0): a pale blue-white translucent bubble swelling and gone, white motes.')
 def _p_blink_bubble():
     return [card('blink_bubble', '~ ~ ~', bb='center', s0=1.4, s1=2.4, life=7, fade=3, dur=3),
-            part('end_rod', '~ ~ ~', (0.6, 0.8, 0.6), 0.03, 10), part('snowflake', '~ ~ ~', (0.6, 0.8, 0.6), 0.02, 6)]
+            part('electric_spark', '~ ~ ~', (0.6, 0.8, 0.6), 0.1, 14)]
 
 
 # --- the shield --------------------------------------------------------------------------------------------------------------
@@ -1237,7 +1428,7 @@ def _p_shield_refill():
                   dur=6) for k, yaw in enumerate(radial(8, 10))]
     out += [card('glint_0', '~ ~ ~', bb='center', s0=0.4, s1=1.6, life=5, fade=2, dly=6, col=WHITE),
             card('qi_ring_1', '^ ^ ^', '~ 0', spin=120, s0=0.4, s1=1.0, life=7, fade=3, dly=6, dur=3)]
-    return out + [part('end_rod', '~ ~ ~', (0.8, 0.8, 0.8), 0.02, 8), dust(DUSTC[1], 1.0, '~ ~ ~', (0.8, 0.8, 0.8), 10)]
+    return out + [part('electric_spark', '~ ~ ~', (0.8, 0.8, 0.8), 0.1, 10), dust(DUSTC[1], 1.0, '~ ~ ~', (0.8, 0.8, 0.8), 10)]
 
 
 @preset('pip_break', 'A pip removed (at the player\'s chest): lilac shards burst out, a white flash, amethyst chips, sparks.')
@@ -1252,37 +1443,45 @@ def _p_pip_break():
 # --- impacts, columns, streaks -----------------------------------------------------------------------------------------------
 @preset('dive_impact', 'A dive landing of radius {r} (tenths) at the executor (S3 A4: the lock + 0.1; S4 the A8 fail: the '
         'impact point): a flat lilac shock ring with radial spikes spreading (a hit effect at the contact tick), the rim ring, '
-        'a white flash, lilac dust and sparks.',
-        conv=(('s', 'r', 0.1), ('s2', 'r', 0.025), ('s3', 'r', 0.03), ('sr', 'r', 0.115), ('pd', 'r', 0.04)))
+        'a white flash, lilac dust and sparks; ten puffs of ground dust driven out over the floor and torn grass (12-22f; until then '
+        'vanilla\'s explosion puff: a grey block of steps 4 b wide).',
+        conv=(('s', 'r', 0.1), ('s2', 'r', 0.025), ('s3', 'r', 0.03), ('sr', 'r', 0.115), ('pd', 'r', 0.04), ('r', 'r', None)))
 def _p_dive_impact():
-    return [mac(card('dive_impact', '^ ^ ^', '~ 0', spin=40, s0=('$(s2)', 1, '$(s2)'), s1=('$(s)', 1, '$(s)'), life=10, fade=5,
-                     dur=4)),
-            mac(card('qi_ring_1', '^ ^0.05 ^', '~30 0', spin=-90, s0=('$(s3)', 1, '$(s3)'), s1=('$(sr)', 1, '$(sr)'), life=9,
-                     fade=4, dly=1, dur=4)),
+    rnd = RND(67)
+    return [mac(card('dive_impact', '^ ^ ^', '~ 0', spin=40, s0=('$(s2)', 1, '$(s2)'), s1=('$(s)', 1, '$(s)'), **SPREAD)),
+            mac(card('qi_ring_1', '^ ^0.05 ^', '~30 0', spin=-90, s0=('$(s3)', 1, '$(s3)'), s1=('$(sr)', 1, '$(sr)'), **SPREAD)),
             card('glint_0', '~ ~0.6 ~', bb='center', s0=0.8, s1=2.4, life=4, fade=2, col=WHITE),
             mac(dust(DUSTC[1], 1.4, '~ ~0.2 ~', ('$(pd)', 0.1, '$(pd)'), 30)),
-            part('electric_spark', '~ ~0.3 ~', (0.8, 0.2, 0.8), 0.1, 10), part('explosion', '~ ~0.4 ~', (0, 0, 0), 0, 1)]
+            part('electric_spark', '~ ~0.3 ~', (0.8, 0.2, 0.8), 0.1, 10), blockp('short_grass', '~ ~0.2 ~', (0.5, 0.1, 0.5), 0.2, 14)] + \
+        outward([drift(yaw, 7, h=0.2, s0=0.75, s1=round(rnd.uniform(1.25, 1.5), 2), life=12, fade=7, dur=5, col=DUST_GROUND,
+                       roll=rnd.randint(-12, 12)) for yaw in radial(7, 20)], '$(r)', 4, 5) + \
+        outward([drift(yaw, 24, h=0.15, s0=0.5, s1=round(rnd.uniform(0.85, 1.05), 2), life=10, fade=6, dur=4, col=DUST_GROUND, roll=rnd.randint(-20, 20),
+                       flat=0.85) for yaw in radial(3, 50)], '$(r)', 5, 10)
 
 
 @preset('burst_radial', 'A10 the landing burst of radius {r} (tenths) at the executor (the lock + 0.1): the lilac shock ring turning '
         'the other way, six claw streaks flung out radially, motes rising.',
         conv=(('s', 'r', 0.1), ('s3', 'r', 0.03), ('d', 'r', 0.075), ('pd', 'r', 0.04)))
 def _p_burst_radial():
-    out = [mac(card('dive_impact', '^ ^ ^', '~ 0', spin=-60, s0=('$(s3)', 1, '$(s3)'), s1=('$(s)', 1, '$(s)'), life=9, fade=4,
-                    dur=4))]
+    out = [mac(card('dive_impact', '^ ^ ^', '~ 0', spin=-60, s0=('$(s3)', 1, '$(s3)'), s1=('$(s)', 1, '$(s)'), **SPREAD))]
     out += [mac(fly('claw_streaks', yaw, 25, '$(d)', h=0.3, s0=0.6, s1=1.0, life=8, fade=3)) for yaw in radial(6, 0)]
     return out + [mac(dust(DUSTC[1], 1.3, '~ ~0.3 ~', ('$(pd)', 0.2, '$(pd)'), 24)),
-                  part('end_rod', '~ ~0.5 ~', (0.3, 1.0, 0.3), 0.05, 10)]
+                  part('electric_spark', '~ ~0.5 ~', (0.3, 1.0, 0.3), 0.2, 14)]
 
 
-@preset('light_column', 'A lilac light column from the executor (the player\'s spot on the floor: the deflect, the A8 fail) up 9 b: '
-        'two crossed glowing quads widening, a white core, motes rising. Upright whatever the executor\'s pitch (F2, HR-41: '
-        'both cards at pitch 0).')
+def column(h, *shells, life=12, fade=6, dur=2):
+    """12-22f: a column of light h b tall on the executor's spot: shells of light one in another, from the outside in: (width at first, width,
+    tint). Each is one card turned to the camera about the upright: a column looks the same from every side. (Until then two crossed
+    quads: from the F5 camera one was seen broadside and one edge-on, two shades of grey with a seam between them.)"""
+    return [card('col_face', '~ ~ ~', bb='vertical', s0=(4 * w0 if not isinstance(w0, str) else w0, round(h * 0.3, 2), 1), s1=(4 * w if not isinstance(w, str) else w, h, 1),
+                 off=(0, 0, round(0.03 * i, 2)), life=life - i, fade=fade, dur=dur, col=col) for i, (w0, w, col) in enumerate(shells)]
+
+
+@preset('light_column', 'A lilac light column on the executor (the player\'s spot on the floor: the deflect, the A8 fail) up 9 b: '
+        'a soft lilac glow 1.3 b wide, a pale one and a white core in it (column()), sparks along it.')
 def _p_light_column():
-    return [card('light_column', '~ ~ ~', '~ 0', bb='fixed', s0=(2.4, 2.0, 2.4), s1=(6.0, 9.0, 6.0), life=14, fade=8, dur=3,
-                 col=rgb('#E8C8FF')),
-            card('light_column', '~ ~ ~', '~45 0', s0=(0.8, 2.0, 0.8), s1=(2.0, 9.5, 2.0), life=12, fade=6, dur=3, col=WHITE),
-            part('end_rod', '~ ~1 ~', (0.2, 2.0, 0.2), 0.05, 16), dust(DUSTC[1], 1.2, '~ ~2 ~', (0.3, 2.0, 0.3), 14)]
+    return column(9.0, (0.5, 1.3, rgb('#D9A8FF')), (0.25, 0.7, rgb('#F0DCFF')), (0.1, 0.3, WHITE), life=14, fade=8, dur=3) + \
+        [part('electric_spark', '~ ~1.5 ~', (0.2, 2.0, 0.2), 0.2, 24), dust(DUSTC[1], 1.2, '~ ~2 ~', (0.3, 2.0, 0.3), 14)]
 
 
 CLAW_PTS = [(-0.45, 0.2), (0.1, -0.35), (0.5, 0.25), (-0.05, 0.55)]
@@ -1304,20 +1503,23 @@ RING8 = [xz(1.0, yaw) for yaw in radial(8)]
 
 
 @preset('dust_ring', 'CS2 R6 the dust ring of radius {r} (tenths) where she lands on her back (at her feet + 0.1): ground chips '
-        'in a ring of eight puffs, a soft cloud, grey dust (particles only).',
+        'in a ring of eight places, six soft puffs of pale dust pushed out over the floor (12-22f: they were cloud particles, which a '
+        'cutscene camera a few blocks away shows as broken pixels), grey dust.',
         conv=tuple((f'x{k}', 'r', 0.1 * x) for k, (x, _z) in enumerate(RING8)) +
-        tuple((f'z{k}', 'r', 0.1 * z) for k, (_x, z) in enumerate(RING8)) + (('pd', 'r', 0.05),))
+        tuple((f'z{k}', 'r', 0.1 * z) for k, (_x, z) in enumerate(RING8)) + (('pd', 'r', 0.05), ('r', 'r', None)))
 def _p_dust_ring():
-    out = [mac(blockp('mycelium', f'^$(x{k}) ^0.1 ^$(z{k})', (0.2, 0.1, 0.2), 0.1, 4)) for k in range(len(RING8))]
-    return out + [mac(part('cloud', '~ ~0.2 ~', ('$(pd)', 0.05, '$(pd)'), 0.02, 6)),
-                  mac(dust((0.55, 0.52, 0.55), 1.4, '~ ~0.2 ~', ('$(pd)', 0.1, '$(pd)'), 12))]
+    rnd = RND(67)
+    out = [mac(blockp('mycelium', f'^$(x{k}) ^0.1 ^$(z{k})', (0.2, 0.1, 0.2), 0.1, 3)) for k in range(len(RING8))]
+    out += outward([drift(yaw, 5 + 6 * (k % 2), h=0.1, s0=0.55, s1=round(rnd.uniform(0.95, 1.2), 2), life=11 + k % 2, fade=6, dur=4, col=DUST_GROUND,
+                          roll=rnd.randint(-12, 12)) for k, yaw in enumerate(radial(6, 33))], '$(r)')
+    return out + [mac(dust((0.55, 0.52, 0.55), 1.4, '~ ~0.2 ~', ('$(pd)', 0.1, '$(pd)'), 12))]
 
 
 @preset('kick_flash', 'CS2 / CS3 R8 the kick on her head (the head anchor): the cyan-gold impact flash (the only cyan-gold flash), '
         'a white glint, sparks.')
 def _p_kick_flash():
-    return [card('clash_gold_1', '~ ~ ~', bb='center', spin=50, s0=0.5, s1=2.2, life=5, fade=2, dur=2),
-            card('glint_0', '~ ~ ~', bb='center', s0=0.4, s1=1.2, life=4, fade=2, col=WHITE),
+    return [card('clash_gold_1', '~ ~ ~', bb='center', roll=-25, spin=50, s0=0.5, s1=2.2, life=5, fade=2, dur=2),
+            card('glint_0', '~ ~ ~', bb='center', s0=0.4, s1=1.2, off=NEAR, life=4, fade=2, col=WHITE),
             part('electric_spark', '~ ~ ~', (0.3, 0.3, 0.3), 0.15, 10), part('crit', '~ ~ ~', (0.3, 0.3, 0.3), 0.3, 6)]
 
 
@@ -1325,11 +1527,11 @@ def _p_kick_flash():
         'gold starburst, six gold sparks flung out, crits.')
 def _p_clash_gold():
     rnd = RND(37)
-    out = [card('clash_gold_0', '~ ~ ~', bb='center', spin=60, s0=0.6, s1=2.6, life=6, fade=3, dur=2)]
+    out = [card('clash_gold_0', '~ ~ ~', bb='center', roll=-30, spin=60, s0=0.6, s1=2.6, life=6, fade=3, dur=2)]
     out += [fly('clash_spark_0', yaw, rnd.uniform(10, 50), 1.2, s0=0.6, s1=0.9, life=5, fade=2, col=GOLD)
             for yaw in radial(6, 25)]
     return out + [part('crit', '~ ~ ~', (0.3, 0.3, 0.3), 0.4, 10), dust((1.0, 0.8, 0.3), 1.0, '~ ~ ~', (0.3, 0.3, 0.3), 8),
-                  part('end_rod', '~ ~ ~', (0.2, 0.2, 0.2), 0.08, 4)]
+                  part('electric_spark', '~ ~ ~', (0.2, 0.2, 0.2), 0.3, 8)]
 
 
 @preset('clash_spark', 'A small blade spark (the blade_mid / blade_tip anchors, every few ticks of a blade lock): four gold-white '
@@ -1375,7 +1577,7 @@ def _p_scarlet_line():
     return [mac(card('scarlet_line', '^ ^ ^', '~$(yy) 0', roll='$(rr)', s0=('$(l)', 1.5, 1.5), s1=('$(l)', 6.0, 6.0),
                      off=('$(tx)', '$(ty)', 0), move=('$(tx)', '$(ty)', 0), life=30, fade=10, dur=2, hit=12,
                      col2=rgb('#C04050'))),
-            dust(DUSTC[4], 1.6, '~ ~ ~', (2.0, 0.1, 2.0), 30), part('sweep_attack', '~ ~ ~', (0.6, 0.1, 0.6), 0, 2)]
+            dust(DUSTC[4], 1.6, '~ ~ ~', (2.0, 0.1, 2.0), 30), part('electric_spark', '~ ~ ~', (0.6, 0.1, 0.6), 0.4, 6)]
 
 
 # --- petals, leaves, motes ---------------------------------------------------------------------------------------------------
@@ -1464,11 +1666,13 @@ def _p_leaves_swirl():
 
 
 @preset('ambient_p1', 'Arena ambience, P1 (the module, every ~10 t near the player; at the player): a pink petal drifting down '
-        '(ambient pool), cherry leaves, one dark ash speck further out (arena.md §5: sparse).')
+        '(ambient pool), cherry leaves round a point 8 b before the player, one dark ash speck further out (arena.md §5: sparse).')
 def _p_ambient_p1():
+    # (12-22f: the leaves fall before the player: round the player one in ten was within 1 b of the F5 lens, a big pink block on the screen)
     return [card('petal_1', '^2.5 ^3.2 ^3', '~40 -20', spin=120, s0=0.26, s1=0.26, move=(-1.6, -2.4, 0.4), life=40, fade=8,
                  pool='am'),
-            part('cherry_leaves', '~ ~4 ~', (8.0, 2.0, 8.0), 0, 3), part('ash', '~ ~3 ~', (11.0, 3.0, 11.0), 0, 1)]
+            'execute rotated ~ 0 positioned ^ ^ ^8 run ' + part('cherry_leaves', '~ ~4 ~', (8.0, 2.0, 8.0), 0, 3),
+            part('ash', '~ ~3 ~', (11.0, 3.0, 11.0), 0, 1)]
 
 
 @preset('ambient_p2', 'Arena ambience, P2 (the module, every ~6 t near the player; at the player): crimson spores, a pink mote, '
@@ -1576,26 +1780,69 @@ PINK_GLOW = rgb('#FF7FD2')
 FLASH_YELLOW_T = 4                     # the yellow ring's ticks before it turns blue (hr_design §2.1)
 
 
-@preset('flash_blue', 'The blue unparriable flash (P-blue; at her chest anchor, between follow_on / follow_off so it stays '
-        f'on her): the yellow tell\'s sphere and flare for {FLASH_YELLOW_T} t, then a translucent blue sphere (1.8 b, two rims '
-        'laid together) round her for {t} ticks that swells once more over its last 5 t (the lunge follows); blue motes.',
+@preset('flash_blue', 'The blue unparriable flash (P-blue; at the head anchor, between follow_on / follow_off so it stays on her; a block '
+        f'behind her as the camera sees her: 12-22f): the yellow tell\'s sphere and flare for {FLASH_YELLOW_T} t, then a translucent blue sphere '
+        '(2.6 b, two rims laid together) with a bold star in it for {t} ticks that swells once more over its last 5 t (the lunge follows); '
+        'blue motes.',
         pre=['$scoreboard players set #a hrFx $(t)', 'execute if score #a hrFx matches ..7 run scoreboard players set #a hrFx 8',
              f'execute store result storage {PA}.t int 1 run scoreboard players get #a hrFx',
              'scoreboard players remove #a hrFx 1',
              f'execute store result storage {PA}.d2 int 1 run scoreboard players get #a hrFx'])
 def _p_flash_blue():
-    y = FLASH_YELLOW_T
-    return [card('yellow_tell_0', '~ ~ ~', bb='center', s0=0.4, s1=1.5, life=y + 1, fade=1, dur=3),
-            card('yellow_tell_1', '~ ~ ~', bb='center', s0=(0.6, 1.0, 1.0), s1=(1.8, 1.3, 1.0), life=y + 1, fade=1, dur=3),
+    # 12-22f: behind her (TELL_Z), as the yellow tell: the discs used to stand in her middle, the yellow one's edge across her chin, the
+    # blue one tinting one half of her face and body and not the other, the ends of the star's rays sticking out of her cheek and hat
+    y, z = FLASH_YELLOW_T, TELL_Z
+    back = dict(bb='center', off=(0, 0, z))
+    near = dict(bb='center', off=(0, 0, z + NEAR[2]))
+    return [card('yellow_tell_0', '~ ~ ~', s0=0.6, s1=2.2, life=y + 1, fade=1, dur=3, **back),      # (12-22f: 1.5 -> 2.2 b, seen round her hat)
+            card('yellow_tell_1', '~ ~ ~', s0=(0.6, 1.0, 1.0), s1=(1.8, 1.3, 1.0), life=y + 1, fade=1, dur=3, **near),
             # round V (v_brief §3 VB 2; review v C5: a 25-30 px orb half hidden by the avatar's head): the sphere 1.8 -> 2.6 b and
-            # a bold blue star with a dark rim inside it
-            mac(card('blink_bubble', '~ ~ ~', bb='center', s0=1.8, s1=2.6, life='$(t)', fade=2, dly=y, dur=3, col=BLUE)),
-            mac(card('blink_bubble', '~ ~ ~', bb='center', s0=1.9, s1=2.7, life='$(t)', fade=2, dly=y, dur=3, col=BLUE_MID)),
-            mac(card('blink_bubble', '~ ~ ~', bb='center', s0=2.6, s1=3.1, life=5, fade=2, dly='$(d2)', dur=2, col=BLUE_PALE)),
-            mac(card('sw_head', '~ ~ ~', bb='center', s0=0.8, s1=1.3, life='$(t)', fade=2, dly=y, dur=3, col=BLUE_MID)),
-            card('glint_0', '~ ~ ~', bb='center', s0=0.4, s1=1.2, life=4, fade=2, dly=y, col=BLUE_PALE),
-            dust(DUSTC[3], 1.2, '~ ~ ~', (0.4, 0.4, 0.4), 8), dust((0.23, 0.53, 1.0), 1.3, '~ ~ ~', (0.6, 0.7, 0.6), 14),
-            part('end_rod', '~ ~ ~', (0.5, 0.6, 0.5), 0.01, 6)]
+            # a bold blue star inside it (12-22f: 1.3 -> 2.2 b, its rays reach out beside her)
+            mac(card('blink_bubble', '~ ~ ~', s0=1.8, s1=2.6, life='$(t)', fade=2, dly=y, dur=3, col=BLUE, **back)),
+            mac(card('blink_bubble', '~ ~ ~', s0=1.9, s1=2.7, life='$(t)', fade=2, dly=y, dur=3, col=BLUE_MID, **near)),
+            mac(card('blink_bubble', '~ ~ ~', s0=2.6, s1=3.1, life=5, fade=2, dly='$(d2)', dur=2, col=BLUE_PALE, **near)),
+            mac(card('sw_head', '~ ~ ~', bb='center', off=(0, 0, z + NEARER[2]), s0=1.2, s1=2.2, life='$(t)', fade=2, dly=y, dur=3, col=BLUE_MID)),
+            dust((0.23, 0.53, 1.0), 0.7, '~ ~ ~', (0.6, 0.7, 0.6), 10), part('electric_spark', '~ ~ ~', (0.5, 0.6, 0.5), 0.3, 8)]
+
+
+@preset('hit_cut', '12-22f: her blade has cut the player (at the avatar\'s chest, before it on the camera\'s side): a white-hot, crimson-edged '
+        'cut {roll} degrees off the horizontal across the body, wide for 2 t, then drawn out into a hair within 4; a small star where it '
+        'crosses, crimson motes.',
+        # (the star has four rays: a quarter turn less is the same star, and keeps its upper ray up: its light)
+        pre=[f'$data modify storage {PA}.roll set value $(roll)', '$scoreboard players set #a hrFx $(roll)',
+             'execute if score #a hrFx matches 46.. run scoreboard players remove #a hrFx 90',
+             'execute if score #a hrFx matches ..-46 run scoreboard players add #a hrFx 90',
+             f'execute store result storage {PA}.star int 1 run scoreboard players get #a hrFx'])
+def _p_hit_cut():
+    # #hold: its first state stands for two ticks. Between two of its own ticks the client keeps only the newest state of a display, and
+    # the tick of a hit is a long one: read together with the next server tick, a card that thins from its first tick on was a hair from
+    # its birth (seen in the real client: a1, a3)
+    return [f'scoreboard players set #hold {OBJ} 1',
+            mac(card('hit_cut', '~ ~ ~', bb='center', roll='$(roll)', s0=(1.25, 1.15), s1=(1.95, 0.06), life=6, dur=4)),
+            f'scoreboard players set #hold {OBJ} 0',
+            mac(card('sw_head', '~ ~ ~', bb='center', roll='$(star)', s0=0.4, s1=0.95, off=NEAR, life=4, fade=2, dur=1, col=rgb('#FF9AA8'))),
+            dust(DUSTC[4], 0.7, '~ ~ ~', (0.22, 0.3, 0.22), 8), part('electric_spark', '~ ~ ~', (0.2, 0.25, 0.2), 0.6, 6)]
+
+
+KICK_YAW = radial(4, 57)
+
+
+@preset('kick_dust', '12-22f: the ground answers her weight (a leap\'s take-off, a dash\'s first step, a landing; at her feet on the '
+        'floor): four low puffs of pale dust pushed out {r} (tenths) over the floor, a few chips of grass; gone after 11 t.',
+        conv=(('r', 'r', None),))
+def _p_kick_dust():
+    rnd = RND(61)
+    return outward([drift(yaw, 6 + 6 * (k % 2), h=0.17, s0=0.5, s1=round(rnd.uniform(0.85, 1.05), 2), life=10 + k % 2, fade=6, dur=4, col=DUST_GROUND,
+                          roll=rnd.randint(-12, 12)) for k, yaw in enumerate(KICK_YAW)], '$(r)') + \
+        [blockp('short_grass', '~ ~0.1 ~', (0.3, 0.05, 0.3), 0.12, 8)]
+
+
+@preset('dash_petals', '12-22f: a dash stirs up the petals that lie on the field (at its start on the floor, rotated along it): cherry leaves '
+        'at five places over its {len} tenths, a few chips of grass between them; particles only.',
+        conv=tuple((f'p{k}', 'len', round(0.1 * (k + 0.5) / 5, 3)) for k in range(5)))
+def _p_dash_petals():
+    return [mac(part('cherry_leaves', f'^ ^0.35 ^$(p{k})', (0.35, 0.25, 0.35), 0.03, 3)) for k in range(5)] + \
+        [mac(blockp('short_grass', f'^ ^0.1 ^$(p{k})', (0.25, 0.05, 0.25), 0.1, 3)) for k in (1, 3)]
 
 
 def _web_lines():
@@ -1647,12 +1894,10 @@ def _web_card(i, w, col, **kw):
 def _p_ult_web():
     out = []
     for i in range(len(WEB_LINES)):
-        kw, w, ln = _web_card(i, 0.16, PINK_HOT, life=f'$(t{i % 3})', dur=2, dly=i % 3)
-        out.append(mac(card(s0=(w, w, round(ln * 0.12, 2)), s1=(w, w, round(ln, 2)), **kw)))
-        if i % 3 == 0:
-            kw, w, ln = _web_card(i, 0.45, PINK_GLOW, life='$(t0)', dur=2, dly=0)
-            out.append(mac(card(s0=(w, w, round(ln * 0.12, 2)), s1=(w, w, round(ln, 2)), **kw)))
-    out += [dust(DUSTC[2], 1.4, '~ ~1.5 ~', (4.0, 1.5, 4.0), 30), part('end_rod', '~ ~2 ~', (5.0, 2.0, 5.0), 0.02, 16)]
+        kw, w, ln = _web_card(i, 0.45, PINK_GLOW, life='$(t0)', dur=2, dly=0) if i % 3 == 0 else \
+            _web_card(i, 0.16, PINK_HOT, life=f'$(t{i % 3})', dur=2, dly=i % 3)
+        out.append(mac(card(s0=(w, w, round(ln * 0.12, 2)), s1=(w, w, round(ln, 2)), **{**kw, 'kind': 'qline' if i % 3 else 'qbeam'})))
+    out += [dust(DUSTC[2], 1.4, '~ ~1.5 ~', (4.0, 1.5, 4.0), 30), part('electric_spark', '~ ~2 ~', (5.0, 2.0, 5.0), 0.1, 30)]
     return [_on_floor(x) for x in out]
 
 
@@ -1666,11 +1911,12 @@ def _p_ult_burst():
         kw, w, ln = _web_card(i, 0.22, PINK_HOT if i % 3 else PINK_GLOW, life=9, fade=4, dur=7)
         # the card frame: +x = the line's left, +y up
         out.append(card(s0=(w, w, round(ln, 2)), s1=(0.1, 0.1, round(ln * 1.08, 2)), off=(0, 0, 0),
-                        move=(round(-sd * rnd.uniform(7, 10), 2), round(rnd.uniform(0.5, 2.0), 2), 0), **kw))
+                        move=(round(-sd * rnd.uniform(7, 10), 2), round(rnd.uniform(0.5, 2.0), 2), 0),
+                        **{**kw, 'kind': 'qline' if i % 3 else 'qbeam'}))
     out += [fly(f'shards_{k % 2}', yaw, rnd.uniform(10, 50), rnd.uniform(5.0, 8.0), h=1.4, s0=0.7, s1=1.1, life=10, fade=4,
                 col=PINK_HOT, roll=rnd.randint(-60, 60)) for k, yaw in enumerate(radial(12, 10))]
     out.append(card('glint_0', '~ ~1.4 ~', bb='center', s0=1.0, s1=3.6, life=5, fade=2, col=WHITE))
-    out += [dust(DUSTC[2], 1.6, '~ ~1.5 ~', (5.0, 2.0, 5.0), 40), part('end_rod', '~ ~2 ~', (4.0, 2.0, 4.0), 0.12, 24),
+    out += [dust(DUSTC[2], 1.6, '~ ~1.5 ~', (5.0, 2.0, 5.0), 40), part('electric_spark', '~ ~2 ~', (4.0, 2.0, 4.0), 0.5, 50),
             blockp('amethyst_block', '~ ~1.5 ~', (3.0, 1.5, 3.0), 0.2, 20)]
     return [_on_floor(x) for x in out]
 
@@ -1685,35 +1931,30 @@ SKY_MARK_T, SKY_MARK_H, SKY_MARK_W = 7, 12.0, 2.0
 def _p_sky_mark():
     h, w, t = SKY_MARK_H, SKY_MARK_W, SKY_MARK_T
     # (the mark stands on the player: 3.5 b before the F5 lens, so the line is kept thin: a 0.1-b core in a 0.35-b glow)
-    return [card('col_face', '~ ~ ~', bb='vertical', s0=(0.16, h, 0.16), s1=(0.4, h, 0.4), life=t, fade=2, dur=2, col=WHITE),
+    return [card('col_face', '~ ~ ~', bb='vertical', s0=(0.16, h, 0.16), s1=(0.4, h, 0.4), off=NEAR, life=t, fade=2, dur=2, col=WHITE),
             card('col_face', '~ ~ ~', bb='vertical', s0=(0.5, h, 0.5), s1=(1.4, h, 1.4), life=t, fade=2, dur=2, col=PINK_GLOW),
-            card('qline', f'^{num(w / 2)} ^0.15 ^', '~90 0', s0=(0.1, 0.1, w), s1=(0.26, 0.26, w), life=t, fade=2, dur=2,
+            card('qbeam', f'^{num(w / 2)} ^0.15 ^', '~90 0', s0=(0.1, 0.1, w), s1=(0.26, 0.26, w), life=t, fade=2, dur=2,
                  col=PINK_GLOW),
-            card('qline', f'^{num(w / 2)} ^0.15 ^', '~90 0', s0=(0.04, 0.04, w), s1=(0.1, 0.1, w), life=t, fade=2, dur=2,
-                 col=PINK_HOT),
             card('glint_0', '~ ~0.15 ~', bb='center', s0=0.3, s1=0.9, life=4, fade=2, col=PINK_HOT),
-            dust(DUSTC[2], 1.0, '~ ~0.2 ~', (0.6, 0.05, 0.6), 8), part('end_rod', '~ ~6 ~', (0.05, 3.0, 0.05), 0.0, 8)]
+            dust(DUSTC[2], 1.0, '~ ~0.2 ~', (0.6, 0.05, 0.6), 8), part('electric_spark', '~ ~4 ~', (0.05, 2.5, 0.05), 0.0, 12)]
 
 
 SKY_PILLAR_H = 16.0
 
 
 @preset('sky_pillar', 'P-q the sky pillar of radius {r} (tenths; at the lock point on the floor, the hit tick): a pink-white '
-        f'light column {SKY_PILLAR_H:.0f} b tall (two crossed quads widening to 1.25 r in 2 t round a white core of 0.4 r: it lands '
-        'on the player, 3.5 b before the F5 lens), a pink shock ring of radius r on the floor (a hit effect at the contact tick), a white glint, motes rising. Upright whatever the '
-        'executor\'s pitch.',
-        conv=(('so', 'r', 0.5), ('sc', 'r', 0.17), ('sn', 'r', 0.1), ('s2', 'r', 0.06), ('s3', 'r', 0.03), ('pd', 'r', 0.04)))
+        f'light column {SKY_PILLAR_H:.0f} b tall (a glow of 0.8 r, a pale one of 0.4 r and a white core of 0.15 r in it, column(): it lands '
+        'on the player, 3.5 b before the F5 lens), a pink shock ring of radius r on the floor (a hit effect at the contact tick), a white glint, sparks along it.',
+        conv=(('sn', 'r', 0.1), ('s3', 'r', 0.03), ('pd', 'r', 0.04), *((f'{n}{i}', 'r', round(0.4 * w * f, 4)) for i, w in enumerate((0.8, 0.4, 0.15))
+                                                                    for n, f in (('v', 0.35), ('w', 1.0)))))
 def _p_sky_pillar():
     h = SKY_PILLAR_H
-    return [mac(card('light_column', '~ ~ ~', '~ 0', s0=('$(sc)', h, '$(sc)'), s1=('$(so)', h, '$(so)'), life=12, fade=6, dur=2,
-                     col=rgb('#FFB4E2'))),
-            mac(card('light_column', '~ ~ ~', '~45 0', s0=('$(s2)', h, '$(s2)'), s1=('$(sc)', h + 0.5, '$(sc)'), life=10, fade=5,
-                     dur=2, col=WHITE)),
+    return [*map(mac, column(h, *((f'$(v{i})', f'$(w{i})', c) for i, c in enumerate((rgb('#FF9ADA'), rgb('#FFD6EE'), WHITE))))),
             mac(card('dive_impact', '^ ^0.05 ^', '~ 0', spin=50, s0=('$(s3)', 1, '$(s3)'), s1=('$(sn)', 1, '$(sn)'), life=9, fade=4,
                      dur=3, col=PINKW)),
             card('glint_0', '~ ~1.0 ~', bb='center', s0=1.0, s1=3.2, life=4, fade=2, col=WHITE),
             mac(dust(DUSTC[2], 1.5, '~ ~0.3 ~', ('$(pd)', 0.2, '$(pd)'), 30)),
-            part('end_rod', '~ ~4 ~', (0.5, 4.0, 0.5), 0.08, 24)]
+            part('electric_spark', '~ ~4 ~', (0.4, 3.0, 0.4), 0.3, 40)]
 
 
 BEAM_PITCH = 35                        # degrees down: the design's beam, used when the caller's rotation is level
@@ -1724,8 +1965,8 @@ BEAM_W = 26                            # tenths: the body's width; narrower wher
 BAND_Y = 135                           # hundredths: the ground band's centre line over the floor (half of BEAM_W + 0.05)
 
 
-@preset('qi_beam', 'P-q / P-n the sword-qi beam of length {len} (tenths): a broad magenta beam (2.6 b) round a pink-white '
-        'one and a white core (0.4 of its length at the call, all of it 2 t later), fades by 9 t; sparks along it. Three '
+@preset('qi_beam', 'P-q / P-n the sword-qi beam of length {len} (tenths): a broad magenta beam (2.6 b) with a white '
+        'heart (one card, 12-22f; 0.4 of its length at the call, all of it 2 t later), fades by 9 t; sparks along it. Three '
         'forms by the call. (1) Aimed (P-q: at her blade or chest in the air, `facing` the lock, looking down 10 deg or more): '
         f'from the executor along its facing. (2) Level from {BEAM_MIN_H / 100:.1f} b or more over the floor: from the '
         f'executor, drawn {BEAM_PITCH} deg down. In both the length is cut where the body would reach the floor '
@@ -1751,11 +1992,13 @@ BAND_Y = 135                           # hundredths: the ground band's centre li
              'execute if score #m hrFx matches ..5 run scoreboard players set #m hrFx 6',
              # (written here: fx/e/clamp_line below works in #m)
              *[f'execute store result storage {PA}.{k} float {num(sc, 7)} run scoreboard players get #m hrFx'
-               for k, sc in (('w', 0.1), ('w0', 0.046), ('wi', 0.042), ('wi0', 0.019))],
+               for k, sc in (('w', 0.1), ('w0', 0.046))],
              f'execute if score #pt hrFx matches ..9 if score #h hrFx matches {BEAM_MIN_H}.. run scoreboard players set #pt hrFx '
              f'{BEAM_PITCH}',
              'execute if score #pt hrFx matches ..-1 run scoreboard players set #pt hrFx 0',
              f'execute store result storage {PA}.pt int 1 run scoreboard players get #pt hrFx',
+             # (45 deg and more down: the kind that is lit from its near end)
+             f'data modify storage {PA}.kd set value "qbeam"', f'execute if score #pt hrFx matches 45.. run data modify storage {PA}.kd set value "qbeamd"',
              '$scoreboard players set #r hrFx $(len)', f'scoreboard players remove #h hrFx {BEAM_LOW}',
              f'function {FN}e/clamp_line'])
 def _p_qi_beam():
@@ -1765,17 +2008,13 @@ def _p_qi_beam():
 
     def at(line):
         return org + 'run ' + line
-    return [mac(at(card('qline', '^ ^ ^', rot, s0=('$(w0)', '$(w0)', '$(l1)'), s1=('$(w)', '$(w)', '$(l)'), life=9, fade=4, dur=1,
+    return [mac(at(card('$(kd)', '^ ^ ^', rot, s0=('$(w0)', '$(w0)', '$(l1)'), s1=('$(w)', '$(w)', '$(l)'), life=9, fade=4, dur=1,
                         col=MAGENTA))),
-            mac(at(card('qline', '^ ^ ^', rot, s0=('$(wi0)', '$(wi0)', '$(l1)'), s1=('$(wi)', '$(wi)', '$(l)'), life=8, fade=4,
-                        dur=1, col=rgb('#FFC8EA')))),
-            mac(at(card('qline', '^ ^ ^', rot, s0=(0.15, 0.15, '$(l1)'), s1=(0.36, 0.36, '$(l)'), life=7, fade=3, dur=1,
-                        col=WHITE))),
             mac(aim + dust(DUSTC[2], 1.5, '^ ^ ^$(p1)', (0.5, 0.5, 0.5), 10)),
             mac(aim + dust(DUSTC[2], 1.5, '^ ^ ^$(p2)', (0.5, 0.5, 0.5), 10)),
             mac(aim + dust(DUSTC[1], 1.5, '^ ^ ^$(p3)', (0.6, 0.6, 0.6), 12)),
             mac(aim + part('electric_spark', '^ ^ ^$(p2)', (0.8, 0.8, 0.8), 0.1, 10)),
-            mac(aim + part('sweep_attack', '^ ^ ^$(p3)', (0.5, 0.3, 0.5), 0, 2))]
+            mac(aim + part('electric_spark', '^ ^ ^$(p3)', (0.5, 0.3, 0.5), 0.4, 6))]
 # ===== end of the H1 block, part 2 ==========================================================================================
 
 
@@ -1809,18 +2048,19 @@ PROPS = {
               'pink, P1) / bloom (open crimson, P2).', {'bud': ('lotus_0', 0.9), 'bloom': ('lotus_1', 0.9)}, 'vertical', None),
     'seat_rock': ('CS0 her seat: a low flat stone (vanilla tuff, 1.2 x 0.24 x 0.64 b, its top 0.24 b over the display (under her '
                   'thighs, behind her heels): no collision) and on it {look}: bottle = the rice-wine bottle on her left, bare = the stone alone, set = the bottle '
-                  'and the cup on her right (vanilla item displays the kit keeps with the stone: bare drops them at once, a killed stone\'s '
+                  'and the cup on her right (item displays the kit keeps with the stone: bare drops them at once, a killed stone\'s '
                   f'go within {STAY_EVERY} t; the module re-looks it bare before it kills it).',
                   {'bottle': ('rock', 1.0), 'bare': ('rock', 1.0), 'set': ('rock', 1.0)}, 'fixed', None),
 }
 assert set(PROPS) == set(api.KIT_PROPS) and all(set(v[1]) == set(api.KIT_PROPS[k].get('look', (None,))) or k == 'disc'
                                                 for k, v in PROPS.items())
 # S2d (request s2d-2): the stone under her thighs (top 0.24 b = their underside, hip 0.385 b), its front face 0.135 b in front
-# of her anchor (clear of her shins), its back 0.505 b behind; the bottle / cup scales match the rig's (0.30 tall, 0.15 wide)
+# of her anchor (clear of her shins), its back 0.505 b behind; the bottle 0.30 b tall, the cup 0.15 b wide
 SEAT = {'rock': ('minecraft:tuff', (0.0, 0.12, -0.185), (1.2, 0.24, 0.64)),
-        'bottle': ('minecraft:potion', (0.42, 0.24, -0.15), 0.42),
-        'cup': ('minecraft:bowl', (-0.42, 0.24, -0.15), 0.26)}
-BOTTLE_COLOR = rgb('#E8E2D2')          # a milky rice wine (potion_contents custom_color)
+        # 12-22f: the very bottle and cup she takes up (her rig's models, pivot = the base's centre): a potion bottle of blue glass and a
+        # wooden bowl stood there and turned into white porcelain in her hand
+        'bottle': ('rlk:mboss/scarlet/bottle', (0.42, 0.24, -0.15)),
+        'cup': ('rlk:mboss/scarlet/cup', (-0.42, 0.24, -0.15))}
 DISC_Q = ['[0f,0f,0f,1f]', '[0f,0.7071068f,0f,0.7071068f]', '[0f,1f,0f,0f]', '[0f,0.7071068f,0f,-0.7071068f]']
 
 # ----------------------------------------------------------------------------- writer
@@ -1831,11 +2071,13 @@ FAKE = ('#n', '#na', '#ni', '#ser', '#now', '#now2', '#wd', '#c2', '#col', '#rol
         '#pool', '#a', '#b', '#c', '#k', '#t', '#it', '#f', '#h', '#pt', '#fl', '#m', '#r', '#p', '#o', '#i', '#j', '#ly',
         '#n2', '#g', '#on', '#sk', '#l', '#lid', '#at', '#af', '#lnW', '#lnA', '#lnE', '#ovH', '#ovE', '#oi', '#oh', '#oo',
         '#demo', '#dt', '#s', '#d', '#my', '#mz', '#ny', '#nz', '#cm1', '#c3', '#c4', '#c26', '#c90', '#c10', '#c20', '#c36', '#c100', '#c115', '#c360', '#c1000',
-        '#c104', '#c5', '#fm', '#sw', '#tx', '#ty', '#keep', '#fol', '#fy', '#y', '#ovS', '#ovI',   # F2
-        '#rx', '#ry', '#rz', '#ra', '#rb', '#bx', '#by', '#bz')                                    # F2 round 1 (e/rollv)
+        '#c104', '#c5', '#fm', '#sw', '#tx', '#ty', '#keep', '#fol', '#fx', '#fy', '#fz', '#ovS', '#ovI',   # F2
+        '#rx', '#ry', '#rz', '#ra', '#rb', '#bx', '#by', '#bz',                                    # F2 round 1 (e/rollv)
+        '#out', '#hold', '#t2')                                              # 12-22f (e/out, e/born, e/age_ai)
 # F2: the init version (2: the face-mode crescent table, the overlay fade steps, the keep / follow switches, #c104): a world
-# whose storage holds an older kit's init runs e/init again at the first call (the tables are rewritten, the objectives exist)
-INIT_V = 2
+# whose storage holds an older kit's init runs e/init again at the first call (the tables are rewritten, the objectives exist);
+# 3 (12-22f): the objectives hrFxX / hrFxZ
+INIT_V = 3
 INIT = f'execute unless data storage {STO} fx{{init:{INIT_V}b}} run function {E}init'
 NEG_LIT = re.compile(r'scoreboard players (add|remove) \S+ \S+ -')
 
@@ -1958,6 +2200,8 @@ def engine(W):
         f'data modify storage {STO} fx.a.z set from storage {STO} fx.a.s0',
         f'execute if score #dly {OBJ} matches 1.. run data modify storage {STO} fx.a.z set value "0f,0f,0f"',
         f'execute if score #fol {OBJ} matches 1.. run data modify storage {STO} fx.a.tpd set value 1',
+        f'execute if score #out {OBJ} matches 1.. store result storage {STO} fx.a.tpd int 1 run scoreboard players get #wd {OBJ}',
+        f'execute if score #out {OBJ} matches 1.. store result storage {STO} fx.a.d int 1 run scoreboard players get #life {OBJ}',      # (a puff swells all its life)
         f'function {E}spawn with storage {STO} fx.a',
         'execute store result score #now ' + OBJ + ' run time query gametime', 'scoreboard players operation #now ' + OBJ + ' -= #btLag cb',
         f'scoreboard players add #now {OBJ} 1',
@@ -1988,6 +2232,7 @@ def engine(W):
         f'scoreboard players operation @s hrFxS += #dly {OBJ}',
         'scoreboard players operation @s hrFxG = @s hrFxS',
         'scoreboard players add @s hrFxG 1',
+        f'execute if score #hold {OBJ} matches 1 run scoreboard players add @s hrFxG 1',
         'scoreboard players operation @s hrFxD = @s hrFxS',
         f'scoreboard players operation @s hrFxD += #life {OBJ}',
         'scoreboard players operation @s hrFxK = @s hrFxD',
@@ -2000,22 +2245,31 @@ def engine(W):
         f'execute if score #hit {OBJ} matches 0.. if score #col {OBJ} matches 0.. run tag @s add {TAG}_hit',
         f'execute if score #keep {OBJ} matches 1 run tag @s add {KEEP}',
         f'execute if score #fol {OBJ} matches 1.. run function {E}born_f',
+        f'execute if score #out {OBJ} matches 1.. run function {E}born_o',
     ])
+    W.w('e/born_o', ['# Internal (12-22f), as a new puff that travels (drift()): its way in tenths of a block.', f'tag @s add {TAG}_out',
+                     f'scoreboard players operation @s hrFxX = #out {OBJ}'])
+    W.w('e/out', ['# Internal (12-22f, macro {s} = the share of its way in hundredths of a block per tenth), as a travelling puff: on along its own',
+                  '# rotation (it is turned to the camera whatever its rotation is); the client glides it over its teleport_duration.',
+                  f'$execute store result storage {STO} fx.o.d double $(s) run scoreboard players get @s hrFxX',
+                  f'execute at @s run function {E}outf with storage {STO} fx.o'])
+    W.w('e/outf', ['# Internal (12-22f), as a travelling puff at itself, args {d} blocks.', '$tp @s ^ ^ ^$(d)'])
+    # 12-22f: the card keeps its place beside the lead too, not only its height: it used to jump to her axis on its first tick, so
+    # the parry star made on a blade held out wide stood before her face (seen in the real client) and a flash left her chest
     W.w('e/born_f', ['# Internal (F2, HR-23), as a new card made between fx/follow_on and follow_off: it follows the lead #fol',
-                     '# (hrFxL) at its own height over it (hrFxY, hundredths).',
+                     '# (hrFxL) at its own place beside it (hrFxX, hrFxY, hrFxZ: blocks x 100, world axes).',
                      f'tag @s add {FCARD}', f'scoreboard players operation @s hrFxL = #fol {OBJ}',
-                     'execute store result score @s hrFxY run data get entity @s Pos[1] 100',
-                     f'scoreboard players operation @s hrFxY -= #fy {OBJ}'])
-    W.w('e/fcard', ['# Internal (F2, HR-23), as a following card (each ager tick): to its lead\'s x / z at its own height over',
-                    '# it; a lead that is gone leaves the card where it is.',
+                     *[f'execute store result score @s hrFx{a} run data get entity @s Pos[{i}] 100' for i, a in enumerate('XYZ')],
+                     *[f'scoreboard players operation @s hrFx{a} -= #f{a.lower()} {OBJ}' for a in 'XYZ']])
+    W.w('e/fcard', ['# Internal (F2, HR-23), as a following card (each ager tick): to its own place beside its lead; a lead that',
+                    '# is gone leaves the card where it is.',
                     f'scoreboard players operation #l {OBJ} = @s hrFxL',
                     f'execute as @e[tag={LEAD}] if score @s hrFxL = #l {OBJ} run tag @s add {TAG}_t',
                     f'execute unless entity @e[tag={TAG}_t,limit=1] run return 0',
-                    f'execute at @e[tag={TAG}_t,limit=1] run tp @s ~ ~ ~',
-                    f'execute store result score #y {OBJ} run data get entity @e[tag={TAG}_t,limit=1] Pos[1] 100',
-                    f'scoreboard players operation #y {OBJ} += @s hrFxY',
-                    f'execute store result entity @s Pos[1] double 0.01 run scoreboard players get #y {OBJ}',
+                    *[f'execute store result storage {STO} fx.o.{a.lower()} double 0.01 run scoreboard players get @s hrFx{a}' for a in 'XYZ'],
+                    f'execute at @e[tag={TAG}_t,limit=1] run function {E}fput with storage {STO} fx.o',
                     f'tag @e[tag={TAG}_t] remove {TAG}_t'])
+    W.w('e/fput', ['# Internal (12-22f), as a following card at its lead, args {x, y, z}: to its place beside it.', '$tp @s ~$(x) ~$(y) ~$(z)'])
     W.w('e/world', [
         '# Ages the kit\'s cards and moonbeams once per tick while any is alive (scheduled from e/make and itself, so it runs',
         '# at the end of the server tick; no hook in rlk:tick), then keeps every pool at its cap (the oldest go). A dead',
@@ -2072,19 +2326,33 @@ def engine(W):
         f'execute if entity @s[tag={TAG}_go] if score #now {OBJ} >= @s hrFxG run function {E}go',
         f'execute if entity @s[tag={TAG}_hit] if score #now {OBJ} >= @s hrFxH run function {E}hit',
         f'execute if entity @s[tag={TAG}_fd] if score #now {OBJ} >= @s hrFxK run function {E}fade',
+        f'execute if entity @s[tag={POOLS["ai"][1]}] run function {E}age_ai',
+        f'execute if entity @s[tag={TAG}_out] run function {E}age_out',
     ])
+    W.w('e/age_out', ['# As a travelling puff (drift()): it dissolves on its way, a frame every two ticks at the end of its life (12-22f; a puff that shrank',
+                      '# looked like a pebble).',
+                      f'scoreboard players operation #t2 {OBJ} = @s hrFxD', f'scoreboard players operation #t2 {OBJ} -= #now {OBJ}',
+                      *[f'execute if score #t2 {OBJ} matches {t} run {new_model("@s", f"puff_{k}")}' for k, t in PUFF_AT.items()]])
+    W.w('e/age_ai', ['# As an afterimage: it dissolves in place, a frame every two ticks (12-22f; a silhouette that shrank toward its feet looked',
+                     '# like something being sucked into the floor).',
+                     f'scoreboard players operation #t2 {OBJ} = #now {OBJ}', f'scoreboard players operation #t2 {OBJ} -= @s hrFxS',
+                     *[f'execute if score #t2 {OBJ} matches {t} run {new_model("@s", f"afterimage_{k}")}' for k, t in ((1, 2), (2, 4))]])
     W.w('e/show', ['# a delayed card appears at its start size',
                    'data modify entity @s {} merge from entity @s item.components."minecraft:custom_data".hrS',
                    f'tag @s remove {TAG}_sh'])
     W.w('e/go', ['# start -> end transformation over dur ticks (client interpolation)',
                  'data modify entity @s {} merge from entity @s item.components."minecraft:custom_data".hrG',
+                 f'execute if entity @s[tag={TAG}_out] run function {E}out {{s:0.07}}',
                  f'tag @s remove {TAG}_go'])
-    W.w('e/hit', ['# the tint changes (the second colour: a dimming fade, a white-hot close)',
-                  'data modify entity @s item.components."minecraft:custom_model_data".colors[0] set from entity @s '
-                  'item.components."minecraft:custom_data".hrC',
-                  f'tag @s remove {TAG}_hit'])
-    W.w('e/fade', ['# shrink to nothing over the last fade ticks',
-                   'data modify entity @s {} merge from entity @s item.components."minecraft:custom_data".hrF',
+    W.w('e/hit', ['# the tint changes (the second colour: a dimming fade, a white-hot close). Through the item slot (new_model): an edit of its',
+                  '# data would start its glide again from here.',
+                  f'data modify storage {STO} fx.o.c set from entity @s item.components."minecraft:custom_data".hrC',
+                  f'function {E}hit_c with storage {STO} fx.o', f'tag @s remove {TAG}_hit'])
+    W.w('e/hit_c', ['# Internal, args {c} = the second colour.',
+                    '$item modify entity @s contents {type:"minecraft:set_components",components:{"minecraft:custom_model_data":{colors:[$(c)]}}}'])
+    W.w('e/fade', ['# shrink to nothing over the last fade ticks (a travelling puff dissolves instead: it goes the rest of its way)',
+                   f'execute unless entity @s[tag={TAG}_out] run data modify entity @s {{}} merge from entity @s item.components."minecraft:custom_data".hrF',
+                   f'execute if entity @s[tag={TAG}_out] run function {E}out {{s:0.03}}',
                    f'tag @s remove {TAG}_fd'])
     spin_y = ','.join(f'{k}:"0f,1f,0f"' for k in ALL_KINDS if kind_info(k)[0] in SPIN_Y)
     gl = ','.join(f'{k}:"{glyph(k)}"' for k in GLYPHS)
@@ -2093,7 +2361,7 @@ def engine(W):
                   for g in api.OVERLAYS)
     W.w('e/init', ['# Objectives, constants and tables of the kit (made by the first call; removed by fx/uninstall).',
                    f'scoreboard objectives add {OBJ} dummy', *[f'scoreboard objectives add {o} dummy' for o in OBJECTIVES],
-                   *[f'scoreboard players set {fp} {OBJ} 0' for fp in ('#n', '#na', '#ni', '#lnA', '#ovH', '#ovE', '#keep', '#fol')],
+                   *[f'scoreboard players set {fp} {OBJ} 0' for fp in ('#n', '#na', '#ni', '#lnA', '#ovH', '#ovE', '#keep', '#fol', '#out', '#hold')],
                    f'execute unless score #ser {OBJ} matches 1.. run scoreboard players set #ser {OBJ} 0',
                    *[f'scoreboard players set #c{v} {OBJ} {v}' for v in (2, 5, 10, 20, 36, 100, 104, 115, 360, 1000)],
                    f'scoreboard players set #cm1 {OBJ} -1', f'scoreboard players set #c3 {OBJ} 3',
@@ -2298,12 +2566,12 @@ def engine(W):
                     f'scoreboard players set #keep {OBJ} 1'])
     W.w('keep_off', ['# F2 (HR-17): the cards made from now on are cleared by fx/clear again.', INIT,
                      f'scoreboard players set #keep {OBJ} 0'])
-    W.w('follow_on', ['# F2 (HR-23), @s = the lead (her body): the cards made from now until fx/follow_off follow it every tick (its',
-                      '# x / z, each card at its own height over it): the yellow tell, the blink bubble, the ribbon travel with her.',
+    W.w('follow_on', ['# F2 (HR-23), @s = the lead (her body): the cards made from now until fx/follow_off follow it every tick (each',
+                      '# card keeps its own place beside it): the parry star, the tells, the blink bubble, the ribbon travel with her.',
                       INIT, f'execute unless score @s hrFxL matches 1.. run scoreboard players add #lid {OBJ} 1',
                       f'execute unless score @s hrFxL matches 1.. run scoreboard players operation @s hrFxL = #lid {OBJ}',
                       f'tag @s add {LEAD}', f'scoreboard players operation #fol {OBJ} = @s hrFxL',
-                      f'execute store result score #fy {OBJ} run data get entity @s Pos[1] 100'])
+                      *[f'execute store result score #f{a} {OBJ} run data get entity @s Pos[{i}] 100' for i, a in enumerate('xyz')]])
     W.w('follow_off', ['# F2 (HR-23): the cards made from now on stay where they are made again.', INIT,
                        f'scoreboard players set #fol {OBJ} 0'])
     W.w('uninstall', ['# Remove the kit\'s cards, moonbeams, followers, demo stand-ins, the HUD lines, the warn bossbar, the',
@@ -2330,8 +2598,8 @@ def engine(W):
     for k, q in enumerate(DISC_Q):
         spin.append(f'execute if score #af {OBJ} matches {k} as @e[type=minecraft:item_display,tag={ANIM}_d] run data merge '
                     f'entity @s {{start_interpolation:0,interpolation_duration:3,transformation:{{left_rotation:{q}}}}}')
-        spin.append(f'execute if score #af {OBJ} matches {k} as @e[type=minecraft:item_display,tag={ANIM}_d] run data modify '
-                    f'entity @s item.components."minecraft:item_model" set value "{NS_TEX}disc_{k % 2}"')
+        spin.append(f'execute if score #af {OBJ} matches {k} run '
+                    + new_model(f'@e[type=minecraft:item_display,tag={ANIM}_d]', f'disc_{k % 2}'))
     rock = [f'execute if score #af {OBJ} matches {t} as @e[type=minecraft:item_display,tag={ANIM}_p] run data merge entity @s '
             f'{{start_interpolation:0,interpolation_duration:20,transformation:{{left_rotation:{{angle:{a}f,axis:[0f,0f,1f]}}}}}}'
             for t, a in ((0, '0.17'), (20, '-0.17'))]
@@ -2459,15 +2727,13 @@ def props(W):
            f'execute if data storage {STO} fx{{lk:"set"}} at @s rotated as @s rotated ~ 0 run function {P_}e/seat_bottle',
            f'execute if data storage {STO} fx{{lk:"set"}} at @s rotated as @s rotated ~ 0 run function {P_}e/seat_cup',
            f'schedule function {E}stay_t {STAY_EVERY}t replace'])
-    for part_, (it, (x, y, z), sc) in (('bottle', SEAT['bottle']), ('cup', SEAT['cup'])):
-        extra = (f',components:{{"minecraft:potion_contents":{{custom_color:{BOTTLE_COLOR}}}}}' if part_ == 'bottle' else '')
+    for part_, (it, (x, y, z)) in (('bottle', SEAT['bottle']), ('cup', SEAT['cup'])):
         W.w(f'prop/e/seat_{part_}', [
             f'# Internal (at / rotated as the stone, #l = its link): the {part_} on the stone\'s top ({"her left" if part_ == "bottle" else "her right"}),',
-            '# a vanilla item display turning to the viewer, standing on the top.',
+            '# her rig\'s own model in the rig\'s light, standing on the top.',
             f'summon minecraft:item_display ^{num(x)} ^{num(y)} ^{num(z)} {{Tags:["{FOLLOW_STAY}","{TAG}_nf","{api.TAGS["deco"]}",'
-            f'"rlk_room","rlk_mb_aux"],item:{{id:"{it}",count:1{extra}}},item_display:"none",billboard:"vertical",'
-            f'view_range:2f,shadow_radius:0f,transformation:{{translation:[0f,{num(sc / 2)}f,0f],left_rotation:[0f,0f,0f,1f],'
-            f'scale:[{num(sc)}f,{num(sc)}f,{num(sc)}f],right_rotation:[0f,0f,0f,1f]}}}}',
+            f'"rlk_room","rlk_mb_aux"],item:{{id:"minecraft:paper",count:1,components:{{"minecraft:item_model":"{it}"}}}},item_display:"none",'
+            'brightness:{sky:15,block:13},view_range:2f,shadow_radius:0f}',
             f'scoreboard players operation {sel_new} hrFxL = #l {OBJ}', f'tag {sel_new} remove {TAG}_nf'])
     W.w('prop/seat_rock', [f'# {PROPS["seat_rock"][0]}',
                            '# @s = the item_display the caller summoned at the floor point and rotated toward the moon (dressed',
@@ -2928,6 +3194,9 @@ def _demos():
     D['ev_take'] = _ev(5, 'chest1', f('ev_take', c=1), snd('ev_take_i')) + _ev(30, 'chest1', f('ev_take', c=2), snd('ev_take_b'))
     # H1 block (lane H1c): the presets of the rebuilt fight; the yellow tell's big size after the plain one
     D['yellow_tell'] += _ev(30, 'chest', f('yellow_tell', t=YELLOW_BIG + 12), snd('yellow_chime'))
+    D['hit_cut'] = sum([_ev(5 + 10 * i, 'chest', f('hit_cut', roll=r)) for i, r in enumerate((52, -52, 22, -22))], [])
+    D['kick_dust'] = _ev(5, 'low', f('kick_dust', r=12), snd('lunge'))
+    D['dash_petals'] = _ev(5, 'low', f('dash_petals', len=90), snd('g_dash'))
     D['flash_blue'] = _ev(5, 'chest', f('flash_blue', t=15), snd('yellow_chime')) + _ev(5 + FLASH_YELLOW_T, 'chest', snd('flash_blue'))
     # (the web as the module calls it: at her body, t 22 = cut2 - web + 2, the overlay beside it; the burst at cut2)
     D['ult_web'] = (_ev(5, 'chest', f('ult_web', t=22), snd('ult_cut1'),
@@ -3112,7 +3381,7 @@ def manifest():
                         'ambient': k in AMBIENT, 'particles_only': k in PTCL} for k, v in PRESETS.items()},
         'props': {k: {'doc': v[0], 'looks': {str(lk): (list(x) if isinstance(x, tuple) else x) for lk, x in v[1].items()},
                       'billboard': v[2], 'anim': v[3]} for k, v in PROPS.items()},
-        'seat_items': {k: {'item': v[0], 'at': list(v[1]), 'scale': list(v[2]) if isinstance(v[2], tuple) else v[2]}
+        'seat_items': {k: {'item': v[0], 'at': list(v[1]), 'scale': list(v[2]) if v[2:] else 1}
                        for k, v in SEAT.items()},
         'sounds': {k: [list(l) for l in v] for k, v in SOUNDS.items()},
         'hud': {k: list(v) for k, v in api.KIT_HUD.items()},

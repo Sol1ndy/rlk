@@ -1,0 +1,4 @@
+# HCUT pattern tick 21
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4794f,0.4966f,-0.277f],left_rotation:[-0.6116f,0.6562f,-0.3549f,0.2635f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_hcut","rlk_hr_trr","rlk_hr_tro","rlk_hr_trf","rlk_hr_trsu","rlk_hr_tr_hcut_23","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[-0.0101f,0.6005f,0.0938f],left_rotation:[-0.0177f,0.9007f,-0.0856f,0.4255f],scale:[0f,0.34f,2.2341f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y2"}}}
+scoreboard players set #sw_o hr 1

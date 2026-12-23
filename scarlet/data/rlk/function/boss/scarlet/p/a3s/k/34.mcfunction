@@ -1,4 +1,7 @@
 # A3S pattern tick 34
-function rlk:boss/scarlet/ai/tail
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_28] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_30] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3sb4]
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_28] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_29] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_30] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_31] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_32] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}

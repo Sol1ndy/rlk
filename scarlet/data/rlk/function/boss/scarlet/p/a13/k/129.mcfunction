@@ -1,4 +1,8 @@
 # A13 pattern tick 129.
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13b100] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.6163f,0.918f,0.2833f],left_rotation:[-0.3705f,-0.18f,-0.3599f,-0.8371f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_125] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
-tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_127] remove rlk_hr_trr
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13b99] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8041f,0.6593f,0.257f],left_rotation:[-0.4834f,-0.5625f,-0.2574f,-0.6194f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_125] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_126] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p3"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_127] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p2"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_128] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p2"}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_129,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.258f,0.8286f,0.2993f],left_rotation:[0.141f,0.6395f,-0.0851f,0.7509f],scale:[0.3776f,0.34f,2.0944f],right_rotation:[0f,-0.0107f,0f,0.9999f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_129,tag=rlk_hr_tr_i1] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.3516f,0.8171f,0.3066f],left_rotation:[0.1523f,0.6991f,-0.0738f,0.6947f],scale:[0.3692f,0.34f,2.049f],right_rotation:[0f,-0.0146f,0f,0.9999f]}}

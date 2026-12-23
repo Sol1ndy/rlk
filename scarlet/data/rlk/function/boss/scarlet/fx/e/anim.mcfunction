@@ -7,13 +7,13 @@ scoreboard players add #at hrFx 1
 execute as @e[type=minecraft:item_display,tag=rlk_hr_fxf] run function rlk:boss/scarlet/fx/e/follow
 function rlk:boss/scarlet/fx/e/anim_d
 execute if score #af hrFx matches 0 as @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] run data merge entity @s {start_interpolation:0,interpolation_duration:3,transformation:{left_rotation:[0f,0f,0f,1f]}}
-execute if score #af hrFx matches 0 as @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/disc_0"
+execute if score #af hrFx matches 0 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/disc_0"}}
 execute if score #af hrFx matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] run data merge entity @s {start_interpolation:0,interpolation_duration:3,transformation:{left_rotation:[0f,0.7071068f,0f,0.7071068f]}}
-execute if score #af hrFx matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/disc_1"
+execute if score #af hrFx matches 1 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/disc_1"}}
 execute if score #af hrFx matches 2 as @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] run data merge entity @s {start_interpolation:0,interpolation_duration:3,transformation:{left_rotation:[0f,1f,0f,0f]}}
-execute if score #af hrFx matches 2 as @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/disc_0"
+execute if score #af hrFx matches 2 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/disc_0"}}
 execute if score #af hrFx matches 3 as @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] run data merge entity @s {start_interpolation:0,interpolation_duration:3,transformation:{left_rotation:[0f,0.7071068f,0f,-0.7071068f]}}
-execute if score #af hrFx matches 3 as @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/disc_1"
+execute if score #af hrFx matches 3 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_fxa_d] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/disc_1"}}
 function rlk:boss/scarlet/fx/e/anim_p
 execute if score #af hrFx matches 0 as @e[type=minecraft:item_display,tag=rlk_hr_fxa_p] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:{angle:0.17f,axis:[0f,0f,1f]}}}
 execute if score #af hrFx matches 20 as @e[type=minecraft:item_display,tag=rlk_hr_fxa_p] run data merge entity @s {start_interpolation:0,interpolation_duration:20,transformation:{left_rotation:{angle:-0.17f,axis:[0f,0f,1f]}}}

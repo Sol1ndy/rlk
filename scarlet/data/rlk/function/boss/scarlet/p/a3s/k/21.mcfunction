@@ -1,9 +1,11 @@
 # A3S pattern tick 21
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3sb1] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.5469f,1.5768f,-0.2974f],left_rotation:[-0.7896f,0.3271f,-0.1987f,0.4797f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3sb4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.9159f,1.4294f,-0.4324f],left_rotation:[-0.8624f,-0.0652f,-0.3799f,0.3282f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_13]
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_15] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_17] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
-tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_19] remove rlk_hr_trr
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_20,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.2819f,1.2674f,-0.0819f],left_rotation:[-0.2281f,0.5506f,0.3073f,0.7419f],scale:[0.5874f,0.22f,2.0376f],right_rotation:[0f,0f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_20,tag=rlk_hr_tr_i1] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.2625f,1.2636f,-0.0844f],left_rotation:[-0.2696f,0.6508f,0.2716f,0.6558f],scale:[0.5897f,0.22f,2.0458f],right_rotation:[0f,0f,0f,1f]}}
-summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a3s","rlk_hr_trr","rlk_hr_trf","rlk_hr_tr_a3s_21","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:1,interpolation_duration:1,transformation:{translation:[0.2652f,1.2846f,-0.0867f],left_rotation:[-0.2872f,0.697f,0.2517f,0.6076f],scale:[0f,0.22f,2.0564f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fan_0","minecraft:custom_model_data":{colors:[16771496]}}}}
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_14]
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_15]
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_16] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_18]
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_19] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_2"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_20] remove rlk_hr_trr
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_20] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_1"}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_21,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.6682f,1.211f,-0.1663f],left_rotation:[0.1765f,0.8382f,0.3917f,0.336f],scale:[0.5816f,0.34f,1.9762f],right_rotation:[0f,-0.0157f,0f,0.9999f]}}

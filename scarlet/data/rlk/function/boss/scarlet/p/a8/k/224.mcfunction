@@ -1,4 +1,6 @@
 # A8 pattern tick 224.
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_216]
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_218] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_220] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_217,tag=rlk_hr_trsr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_v7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_217,tag=rlk_hr_trst] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fant_v7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_218] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_v6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_219,tag=rlk_hr_trsb] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanb_v7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_219,tag=rlk_hr_trsr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_v7"}}

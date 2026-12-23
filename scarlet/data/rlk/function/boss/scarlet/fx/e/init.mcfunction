@@ -9,6 +9,8 @@ scoreboard objectives add hrFxD dummy
 scoreboard objectives add hrFxL dummy
 scoreboard objectives add hrFxQ dummy
 scoreboard objectives add hrFxY dummy
+scoreboard objectives add hrFxX dummy
+scoreboard objectives add hrFxZ dummy
 scoreboard players set #n hrFx 0
 scoreboard players set #na hrFx 0
 scoreboard players set #ni hrFx 0
@@ -17,6 +19,8 @@ scoreboard players set #ovH hrFx 0
 scoreboard players set #ovE hrFx 0
 scoreboard players set #keep hrFx 0
 scoreboard players set #fol hrFx 0
+scoreboard players set #out hrFx 0
+scoreboard players set #hold hrFx 0
 execute unless score #ser hrFx matches 1.. run scoreboard players set #ser hrFx 0
 scoreboard players set #c2 hrFx 2
 scoreboard players set #c5 hrFx 5
@@ -34,7 +38,7 @@ scoreboard players set #c4 hrFx 4
 scoreboard players set #c26 hrFx 26
 scoreboard players set #c90 hrFx 90
 # spin axes (= the card normal) of the flat and cross kinds; face / lance kinds keep z (storage a default)
-data modify storage rlk:hr fx.ax set value {qi_arc_0:"0f,1f,0f",qi_arc_1:"0f,1f,0f",qi_arc_2:"0f,1f,0f",qi_arc_3:"0f,1f,0f",qi_ring_0:"0f,1f,0f",qi_ring_1:"0f,1f,0f",qi_ribbon_0:"0f,1f,0f",qi_ribbon_1:"0f,1f,0f",qi_wedge:"0f,1f,0f",dive_impact:"0f,1f,0f",light_column:"0f,1f,0f",disc_0:"0f,1f,0f",disc_1:"0f,1f,0f"}
+data modify storage rlk:hr fx.ax set value {qi_arc_0:"0f,1f,0f",qi_arc_1:"0f,1f,0f",qi_arc_2:"0f,1f,0f",qi_arc_3:"0f,1f,0f",qi_ring_0:"0f,1f,0f",qi_ring_1:"0f,1f,0f",qi_ribbon_0:"0f,1f,0f",qi_ribbon_1:"0f,1f,0f",qi_wedge:"0f,1f,0f",dive_impact:"0f,1f,0f",disc_0:"0f,1f,0f",disc_1:"0f,1f,0f",sw_tip_0:"0f,1f,0f",sw_tip_1:"0f,1f,0f",sw_tip_2:"0f,1f,0f",sw_tipq_0:"0f,1f,0f",sw_tipq_1:"0f,1f,0f",sw_tipq_2:"0f,1f,0f"}
 # the floor (y x 100) the clamps measure from: the arena's (201); test/stage sets the demo floor
 data modify storage rlk:hr fx.fl set value 20100
 # the crescent floor clamp: the lowest point per mille per (pitch cell, roll cell), fx/e/clamp_arc
@@ -47,4 +51,4 @@ data modify storage rlk:hr fx.sin set value [I;0,17,35,52,70,87,105,122,139,156,
 data modify storage rlk:hr fx.gl set value {black:"",negative:"",pinkwhite:"",red_tint:"",magenta:"",white:"",web:"",gold:"",vig:"",black_1:"",black_2:"",black_3:"",black_4:"",negative_1:"",negative_2:"",negative_3:"",negative_4:"",pinkwhite_1:"",pinkwhite_2:"",pinkwhite_3:"",pinkwhite_4:"",red_tint_1:"",red_tint_2:"",red_tint_3:"",red_tint_4:"",magenta_1:"",magenta_2:"",magenta_3:"",magenta_4:"",white_1:"",white_2:"",white_3:"",white_4:"",gold_1:"",gold_2:"",gold_3:"",gold_4:"",web_1:"",web_2:"",web_3:"",web_4:""}
 data modify storage rlk:hr fx.gs set value {black:["","","","",""],negative:["","","","",""],pinkwhite:["","","","",""],red_tint:["","","","",""],magenta:["","","","",""],white:["","","","",""],gold:["","","","",""],web:["","","","",""]}
 data modify storage rlk:hr fx.hud set value {warn:0b,skip:0b}
-data modify storage rlk:hr fx.init set value 2b
+data modify storage rlk:hr fx.init set value 3b

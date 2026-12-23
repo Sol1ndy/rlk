@@ -5,6 +5,7 @@ scoreboard players operation @s hrFxS = #now hrFx
 scoreboard players operation @s hrFxS += #dly hrFx
 scoreboard players operation @s hrFxG = @s hrFxS
 scoreboard players add @s hrFxG 1
+execute if score #hold hrFx matches 1 run scoreboard players add @s hrFxG 1
 scoreboard players operation @s hrFxD = @s hrFxS
 scoreboard players operation @s hrFxD += #life hrFx
 scoreboard players operation @s hrFxK = @s hrFxD
@@ -17,3 +18,4 @@ execute if score #fade hrFx matches 1.. run tag @s add rlk_hr_fx_fd
 execute if score #hit hrFx matches 0.. if score #col hrFx matches 0.. run tag @s add rlk_hr_fx_hit
 execute if score #keep hrFx matches 1 run tag @s add rlk_hr_fx_keep
 execute if score #fol hrFx matches 1.. run function rlk:boss/scarlet/fx/e/born_f
+execute if score #out hrFx matches 1.. run function rlk:boss/scarlet/fx/e/born_o

@@ -860,7 +860,8 @@ As built: `vi_progress.md`, `tools/dev/sim/hr/tests/test_vi.py`.
 
 ## 11. Round W (11-12, lane WB) — the blade's trail replaces the drawn path (`w_brief.md` §2 "WB"; `wb_progress.md`)
 The user, after round V in play: 「보스의 검로가 보이는건 미리 경로를 보여주라는게 아니라 공격이 좀 더 잘 보이도록 이미 지나온 경로를
-표시하라는 거야」. `w_brief.md` wins over §9 where they disagree. As built (`tools/mboss_scarlet/blade.py`):
+표시하라는 거야」. `w_brief.md` wins over §9 where they disagree. As built (`tools/mboss_scarlet/blade.py`; the pieces, their timing and
+their sizes below were replaced in 12-22f, §15; the rules of §2.1 and of the colours stay):
 - §2.1 tells: **nothing shows where the blade is going to go**. §9's drawn path, its running head, the dash / dive target lines, the
   tall mark over a dash's spot, kcut's three lines, nb's band lines and the gauntlet station's standing path are gone (with their
   run-time `core/sw/{aim,march,head}` and the kit card `sw_path`). The telegraph is the wind-up pose, the cue star (P), the colour
@@ -965,3 +966,64 @@ The user (11-30): 「그리고 더블 닷지는 없애.」 What §12 / §13 say 
   player, and now also moves the perfect dodge's ghost mannequin out (a spectator sees an invisible living entity).
 - hrsim's dodge model: refused whenever `dashCool` runs. The quick hrfair's target rows are unchanged; the free-fight dodger's
   intake rises (P1 32.5 -> 43.7, P2 38.1 -> 42.5 %/min, seed 11): it no longer gets a second window inside the cooldown.
+
+
+## 15. 12-22f (12-22) — motions and light on the player-size body
+The user: 「모델이 바뀌었으니 홍련의 모션이나 이펙트도 큰 틀은 바꾸지 말고 수정해줘」. The patterns, the hit ticks, the shapes and the damage, the
+tells and their ticks, the clip names, lengths and events (but the 14-t walk / strafe loops) stay. The overview in Korean is
+`tools/dev/plan/split/scarlet_motion.md`; what replaces §9 / §11:
+- **The clips** are flow clips (`scarlet_rig_api.md` §5): real steps on floor spots, the weight over the loaded leg, hips -> chest -> arm -> blade, the
+  follow-through of a cut as the first half of the next wind-up, the guard reached near `api.PAT_END`. The wind-up rules of `windups.py`
+  (10 t before a single or first hit, 6 t before a chain hit, the blade within 0.42 b) hold.
+- **The trail opens with the blade** (`blade.LAG = 0`; it was one tick behind, which put the light and the blade 60-90 deg apart in the
+  fast ticks). The error this costs is small and short: a flat piece leaves the client's curved path by up to AHEAD_TOL of `test_blade.py`,
+  within its first tick.
+- **The pieces are exact**: a piece is the parallelogram or the triangle the blade swept in its sub-tick, mapped with a left rotation, a
+  scale and a right rotation (`_plane`, an SVD; an item display cannot shear with fewer). Wedges have their apex on the turning point and
+  their corners on the two tips; strips have their far edge from tip to tip and their sides along the blade. Before, isosceles wedges
+  and square strips stood out beside the blade's path.
+- **The picture of the light**: eight frames (`FRAMES`) that burn away from the hand outward, one a tick; the faster the tip, the wider
+  the frame a piece starts on (`V_FRAME`), so a cut reads as a crescent. Hot rim, the letter's colour, a deep inside (crimson for `p`).
+  One picture per letter: no tint, so white stays white.
+- **Between the cuts** only a thin line of the tip is left for 3 t (`LINE_LIFE`), where the blade is carried and nothing is hit.
+- **Seams**: the client draws translucent cards far to near and writes depth. Neighbours overlap by one pixel of the picture and the farther
+  one lies 0.002 b on top (`lay`): the overlap is drawn once, whichever comes first. A strip is straight: a turn over `STRIP_TURN` = 7.5 deg is halved,
+  or its inner corner shows ahead of the blade.
+- **The pieces of one cut ride her model together** to the cut's last sweep (`blade.carried`). They used to ride for two ticks each and were then
+  left in the world one by one; in a chain she still steps 0.3 b and turns up to 10 deg a tick while she cuts, so neighbours stood apart by as
+  much (dark slits across the crescent). The tick before a fast move of her body (`FAST`: lunge, dash, dive, blink) leaves them along her way.
+- **How bright a card is** (`tools/mboss_hr_fx_light.py`): the client's item shader lights every face by its normal, whatever the display's `brightness`
+  says: 1.0 looking up, 0.5 to 0.74 sideways, 0.4 down. The kit's pictures are layers of a `minecraft:composite` item definition: each layer's face is
+  tilted by 46 deg in its model and turned back by the item's `transformation`, stretched along its own normal, which lays the normal down into the
+  plane. The shape stays; the light is the full one. The trail's pieces come in four sides (`api.TRAIL_SIDES`), chosen by which way of the piece looks
+  up (`blade.side_of`); a card seen from below uses the mirrored transformation.
+- **A picture is changed through the item slot**: `item modify entity <card> contents {type:"minecraft:set_components",components:{...}}` (`blade._model_cmd`, the
+  kit's `new_model` and `e/hit_c`, the rig's `swap`). `data modify entity` / `data merge entity` on a display, whatever key it writes, makes the server read
+  the whole entity again and send `start_interpolation` anew: the client starts the running interpolation over from what it last drew. A piece of the trail
+  that was opening stood half open for one to three ticks more (dark slits across the crescent), a card that glided slowed down. What moves a card on
+  purpose still merges its `transformation` with `start_interpolation: 0`. (The rig's hit flash merges `Glowing`: measured, at most 0.08 b on a hand for a tick.)
+- **A steep way is lit from its end**: 45 deg and more down or up, the side that looks up is the near or the far end of a lance card, not its long side
+  (`STEEP`, `LANCE_BACK`, `LANCE_FWD`): `qbeamd` for `qi_beam`, `sw_ribd_*` / `sw_ribu_*` for the ribbon behind her dives and leaps. The ribbon learns its way
+  only while it grows: `core/sw/rib1` gives its item a number (`custom_model_data` floats 1 = down, 2 = up) and the item definition `sw_rib_*` picks the look.
+- **One card for a beam** (`qbeam`): its glow and its white heart are layers on the very same quads. As two nested cards turned against each other
+  each hid half of the other.
+- **New lights**: `hit_cut` (a hit that lands leaves a red cut across the player, tilted per hit: `core/hit_fx`, never on a block or a parry),
+  `kick_dust` (leaps, landings, the first step of a dash: `s3lib.kick`), `dash_petals` (the leaves a dash throws up: `s3lib.dash`). The dive's impact is
+  dust and grass (vanilla `explosion` drew grey 4-b squares on the floor); the vanilla `sweep_attack` puffs are sparks.
+- **The parry cue** is one four-point star of light at the same tick (hit - 7); its three seconds of particles over her head are gone. It
+  stays on the blade: a card that follows her now keeps its own place beside her (`fx/e/fput`, objectives `hrFxX` / `hrFxZ`); before, it
+  jumped to her axis on its first tick, so the star of a blade held out wide stood before her face. Where the blade itself is before her
+  face as the player sees it, the star goes over the hat (`blade.cue_point`, `CUE_FACE`).
+- **The recovery** starts its walk or strafe `api.TAIL_MOVE` = 8 t after the last hit (was 4: the walk's legs cut the follow-through off and she slid
+  out of her lunge). The pattern's end, the hits and the punish window are the same ticks.
+- **A pattern started by a test** (`/function rlk:boss/test/pattern {id:N}`) ran her body one tick behind the pattern clock, so in films made that way
+  the light ran ahead of the blade; the hook now gives the queued clip its rig tick at once, as the AI's start inside the hook has it. Checked on a
+  real server: the blade's and the band's transformation are equal on every tick, started either way.
+- **Dust and light that travel**: the cards of a puff move outward as they fade (`fx/e/out`, `fx/e/outf`); they only grew in place before. The afterimage is
+  drawn from the silhouette of the body she has now and dissolves over three pictures. The fight's presets no longer use `end_rod` / `snowflake`
+  (they hang in the air for 3 s and more); the entrance and the exit keep them. `dust` stays at scale <= 0.8.
+- **The sword hand** is keyed in front of the chest: a hand keyed inside or behind the torso is pushed out by `gripClear` (`scarlet_pose.mjs`), another way
+  every tick, and jumps.
+- **`api.RINGS_TAIL`** = {1: 5, 2: `TAIL_MOVE`}: the phase 1 rings play four turns of the five-turn clip; 8 t after the last hit the fifth would start.
+- **Tests**: `test_blade.py` reads the pieces by their corners (all four parts of the transformation), `test_rig.py` / `test_cine.py` allow the
+  idle's breath 0.04 b at the entrance's last pose.

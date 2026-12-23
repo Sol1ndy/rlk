@@ -1,4 +1,4 @@
 # NB pattern tick 46
-function rlk:boss/scarlet/ai/tail
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_38]
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_40] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
+execute at @s rotated as @s rotated ~ 0 positioned ~ 201 ~ run function rlk:boss/scarlet/fx/p/kick_dust {r:10}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_39] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_40] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p7"}}

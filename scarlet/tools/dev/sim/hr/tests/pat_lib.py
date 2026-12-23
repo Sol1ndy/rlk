@@ -126,7 +126,7 @@ def check_key(dp, api, S, key, ph=1, dist=3.0, label=None, end=None, new=False):
         ok_dmg &= h['dmg'] == api.DMG[tier]
         ok_kb &= h['kb'] == kb
         ok_np &= h['np'] == (1 if par == 'N' else 0)
-        ok_q &= h['quiet'] == 1 and (h['vis'] or 0) == 0 and (h['sfx'] or 0) == 0 and h['el'] == api.ELEC
+        ok_q &= h['quiet'] == 1 and (h['vis'] or 0) == 0 and (h['sfx'] or 0) == 0 and h['el'] == api.HIT_EL
     ck(f'{lab}: shapes and sizes = api.HITS', ok_shape, bad)
     ck(f'{lab}: damage tiers = api.HITS', ok_dmg, [(h['h'], h['dmg']) for h in hz])
     ck(f'{lab}: knockback only where the table has it (the last hit of a chain)', ok_kb, [(h['h'], h['kb']) for h in hz])

@@ -1,3 +1,5 @@
 # A3 pattern tick 77
+function rlk:boss/scarlet/ai/tail
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_69]
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_71] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_70]
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_71]

@@ -1,0 +1,5 @@
+# ending: the timeline at #sq 127 (@s = the body).
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_ec_119]
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ec_120,tag=rlk_hr_trf,tag=rlk_hr_trsu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ec_121,tag=rlk_hr_trf,tag=rlk_hr_trsu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ec_122,tag=rlk_hr_trf,tag=rlk_hr_trsu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}

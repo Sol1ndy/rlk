@@ -273,7 +273,12 @@ PAT_END = {'a1': 24, 'a2': 22, 'a3': 79, 'a3s': 40, 'd4': 64, 'tri': 70, 'a4': 4
 # lets the clip's follow-through play TAIL_MOVE t after the last hit / release (A4: until it lands; R1 / R3: until the solid
 # row), then she moves as in the recovery (ai/tail: the recovery's move and clip, ai/tail_step each later tick) while she
 # turns to the player; the recovery after it keeps that move (ai/tail_keep).
-TAIL_MOVE = 4
+# 12-22f: 4 -> 8. At 4 the walk's legs took over in the middle of the follow-through (she slid out of her lunge); at 8 the cut has run out
+# and the feet are on their way together. PAT_END, the hits and the punish window are as before.
+TAIL_MOVE = 8
+# The rings: in P1 the clip has a fifth ring that is not cut there, and its turn starts 5 t after r4. The move must have taken over by then,
+# or she would show her back for a ring that does not come. In P2 the fifth ring is the last one: the common value.
+RINGS_TAIL = {1: 5, 2: TAIL_MOVE}
 WALK_SPEED, GLIDE_SPEED = 0.12, 0.18                      # recovery walk / strafe (P1) and the P2 glide, b/t
 
 # ---------------------------------------------------------------------------------------------
@@ -289,7 +294,7 @@ BAL = {'after_repel': 3, 'floor_min': 3, 'grog_in': 12, 'kip': 20}   # balance p
 #                                                      step that met a break; the grog_in clip; the kip-up's ticks left
 PP_FLINCH = 6             # a perfect parry on a pattern's last / single hit: clip flinch, the pattern ends this many t later
 CUE_LEAD = 7              # the parry cue: exactly this many t before every parryable hit (= LOCK_LEAD, the aim-lock tick)
-CUE_KIT = ('glint', {'c': 2})          # the white-gold cue sparkle (HA-07; a pink glint inside) at rig anchor blade_mid
+CUE_KIT = ('glint', {'c': 2})          # the white-gold star of the parry cue at rig anchor blade_mid
 CUE_SND = 'parry_cue'                  # KIT_SOUND_RECIPES: block.note_block.iron_xylophone 0.7 pitch 1.8 (HA-06)
 # the module's own unparriable flashes on her chest (anchor chest; #mbNpOwn mb 1 for the whole fight): (kit preset, args)
 FLASH = {'yellow': ('yellow_tell', {'t': 6}), 'purple': ('star4', {}), 'blue': ('flash_blue', {'t': 15})}
@@ -756,10 +761,10 @@ RIG_MACRO_CALLS = {'face/set': ['yaw']}
 CLIPS_PLAN = {
     'idle': (40, (0, 40), {}),
     'idle2': (40, (0, 40), {}),
-    'walk': (24, (0, 24), {'step1': 0, 'step2': 12}),
+    'walk': (14, (0, 14), {'step1': 0, 'step2': 7}),        # 12-22f: 24 -> 14, the stride of mv/toward 0.12 b/t (no sliding feet)
     'glide': (16, (0, 16), {}),
-    'strafe_l': (20, (0, 20), {'step1': 0, 'step2': 10}),
-    'strafe_r': (20, (0, 20), {'step1': 0, 'step2': 10}),
+    'strafe_l': (14, (0, 14), {'step1': 0, 'step2': 7}),    # 12-22f: 20 -> 14, as the walk
+    'strafe_r': (14, (0, 14), {'step1': 0, 'step2': 7}),
     'backstep': (12, None, {'land': 10}),
     'flinch': (6, None, {}),
     'a1': (34, None, {'pivot': 0, 'glint': 6, 'lock': 7, 'fan': 10, 'hit': 14, 'end': 34}),
@@ -986,6 +991,9 @@ KIT_PRESETS_HR = {
     #                           7 t (a line, never an area on the floor: hr_design §8.6)
     'sky_pillar': ['r'],      # q: the pink-white light column at the lock point (r tenths: 24)
     'qi_beam': ['len'],       # q / nb: the diagonal sword-qi band (the qi_band sprite pitched 35 deg), len tenths (140 / 160)
+    'hit_cut': ['roll'],      # 12-22f: her blade has cut the player: a short crimson-white slash across the avatar (core/hit_fx)
+    'kick_dust': ['r'],       # 12-22f: dust at her feet: a take-off, a dash's first step, a landing (r tenths)
+    'dash_petals': ['len'],   # 12-22f: the petals a dash stirs up along its way (len tenths)
 }
 
 
@@ -1162,7 +1170,7 @@ KIT_FIXED = ('card', 'cardx', 'look', 'clear', 'uninstall')     # fx/<name> (no 
 # F2 (HR-17 / HR-23): two switches around preset calls (fx/<name>, no args). keep_on .. keep_off: the cards made meanwhile
 # carry rlk_hr_fx_keep and survive fx/clear and the ager's dead / revive clear (the instant death's line, CS3's kick); the
 # module's cleanup and fx/uninstall still remove them. follow_on (@s = the lead: her body) .. follow_off: the cards made
-# meanwhile follow the lead every tick (its x / z, their own height over it).
+# meanwhile follow the lead every tick (each keeps its own place beside it).
 KIT_FIXED += ('keep_on', 'keep_off', 'follow_on', 'follow_off')
 KIT_KEEP_TAG = 'rlk_hr_fx_keep'
 FX_CARD_CAP, AMBIENT_CARD_CAP = 96, 48                           # the 아를레키노 caps; the ager kills the oldest
@@ -1178,8 +1186,8 @@ KIT_SPRITES = {
     'shards': ((2, 32, 32),),                        # shield_refill / pip_break
     'lotus': ((2, 32, 32),),                         # bud / bloom
     'yellow_tell': ((1, 64, 64), (1, 128, 16)),      # sphere + flare line
-    'ghost_burst': ((3, 64, 64),), 'ghost_flash': ((1, 64, 64),), 'blink_bubble': ((1, 64, 64),),
-    'afterimage': ((1, 64, 128),),
+    'ghost_burst': ((2, 64, 64),), 'ghost_flash': ((1, 64, 64),), 'blink_bubble': ((1, 64, 64),),
+    'afterimage': ((3, 32, 64),),                    # 12-22f: soft light in three dissolving frames (one of 64 x 128 before)
     'dive_impact': ((1, 128, 128),),                 # also burst_radial
     'light_column': ((1, 32, 128),), 'claw_streaks': ((1, 32, 128),), 'deco_bolt': ((1, 32, 128),),
     'clash_gold': ((2, 64, 64),),                    # clash_gold / kick_flash
@@ -1190,16 +1198,25 @@ KIT_SPRITES = {
     'disc': ((2, 64, 64),),
     'seat_rock': (),                                 # vanilla block textures
 }
-KIT_SPRITE_CAP = 260_000
+KIT_SPRITE_CAP = 320_000       # 12-22f: 260 000 -> 320 000 (the trail painted as light: 8 frames in 4 colours); the items atlas: 13.19 of 13.2 M px
 # hr_design §5.4: 22 432 px were left; the one planned new sprite group (lane H1c), counted once the kit generator declares it
 KIT_SPRITES_HR = {'flash_blue': ((1, 64, 64),),      # the translucent blue sphere (<= 4 096 px); everything else reuses sprites
                   'cue': ((1, 64, 64),),             # HA-07 (review H-A): the parry cue's white-gold sparkle (4 096 px)
-                  # round V (lane VB): the flashes' rimmed star (sw_head); round W (lane WB, w_brief §2 WB): the blade's trail -
-                  # the band / ribbon / rim wall (sw_rib), the swept sector (sw_arc) and strip (sw_quad), 3 fading frames each
-                  'sw_rib': ((3, 16, 16),), 'sw_head': ((1, 64, 64),), 'sw_arc': ((3, 64, 64),), 'sw_quad': ((3, 16, 16),)}
+                  # round V (lane VB): the flashes' star (sw_head); round W (lane WB) / 12-22f: the blade's trail - the swept
+                  # sector (sw_arc: 4 colours x 8 frames), the sheets of the four colours (sw_quad, sw_wall, sw_rib, sw_wave), the
+                  # thin tip line (sw_tip, sw_tipq) and the light on the blade (sw_band)
+                  'sw_head': ((1, 64, 64),), 'sw_arc': ((32, 32, 48),), 'sw_quad': ((8, 16, 48),), 'sw_wall': ((8, 16, 16),),
+                  'sw_tip': ((3, 16, 16),), 'sw_tipq': ((1, 16, 16),), 'sw_band': ((5, 16, 32),), 'sw_rib': ((3, 32, 64),),
+                  'sw_wave': ((3, 32, 64),),
+                  'light_core': ((1, 32, 64),),      # 12-22f: the white heart of a beam, on the quads of its glow (light_column)
+                  'puff': ((4, 32, 32),),            # 12-22f: the mist and the dust, dissolving (in the place of ghost_burst's frame 0)
+                  'hit_cut': ((1, 64, 16),)}         # 12-22f: the cut her blade leaves across the player
+# the ways a piece of the trail can stand (12-22f): the side of its card that looks up. The kit has a kind of each piece for each of them,
+# lit from that side (tools/mboss_hr_fx_light.py); blade.side_of() names it. (It is as bright mirrored left to right: no other needed.)
+TRAIL_SIDES = {'u': 'lying: its face up', 'r': 'standing: the way of the blade goes up', 't': 'standing: the tip up', 'b': 'standing: the tip down'}
 KIT_SPRITES.update({k: v for k, v in KIT_SPRITES_HR.items() if kit_declares('sprite', k)})
 KIT_SPRITE_PX = sum(f * w * h for rows in KIT_SPRITES.values() for f, w, h in rows)
-assert KIT_SPRITE_PX == 237_568 + sum(f * w * h for k, rows in KIT_SPRITES_HR.items() if k in KIT_SPRITES for f, w, h in rows) \
+assert KIT_SPRITE_PX == 231_424 + sum(f * w * h for k, rows in KIT_SPRITES_HR.items() if k in KIT_SPRITES for f, w, h in rows) \
     and KIT_SPRITE_PX <= KIT_SPRITE_CAP, KIT_SPRITE_PX
 ATLAS_CAP = {'rig': 150_000, 'kit': KIT_SPRITE_CAP, 'gate_icon': 5_000, 'event': 0, 'boss': 430_000}   # PLAN §9.5
 GATE_ICON_PX_CAP = ATLAS_CAP['gate_icon']
@@ -1688,7 +1705,7 @@ def _check_contract():
     assert all(f.startswith('function rlk:mboss/bars_') and not f.endswith(('/bars_hide', '/bars_show')) for f in BARS_FNS)
     assert set(KIT_SOUND_RECIPES) == set(KIT_SOUNDS) and all(
         ev_.islower() and 0 < (v or 0) <= 1.0 and 0.5 <= p <= 2.0 for r in KIT_SOUND_RECIPES.values() for ev_, v, p in r)
-    assert KIT_BASE_PRESETS == 50 and len(KIT_PRESETS_PLAN) == 56 and sum(k.startswith('ev_') for k in KIT_PRESETS) == 8
+    assert KIT_BASE_PRESETS == 50 and len(KIT_PRESETS_PLAN) == 59 and sum(k.startswith('ev_') for k in KIT_PRESETS) == 8
     assert set(KIT_PRESETS) <= set(KIT_PRESETS_PLAN) and not set(KIT_PRESETS_HR) & set(list(KIT_PRESETS_PLAN)[:KIT_BASE_PRESETS])
     assert sum(k.startswith('ev_') for k in KIT_SOUNDS) == 7
     assert sorted(OVERLAYS[k] for k in OVERLAYS_BASE) == list(range(0xEC10, 0xEC16)) and VIG == 0xEC16

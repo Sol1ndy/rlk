@@ -14,4 +14,3 @@ execute if score #pt hr matches 171 run return run function rlk:boss/scarlet/p/a
 execute if score #pt hr matches 172 run return run function rlk:boss/scarlet/p/a8/k/172
 execute if score #pt hr matches 173 run return run function rlk:boss/scarlet/p/a8/k/173
 execute if score #pt hr matches 174 run return run function rlk:boss/scarlet/p/a8/k/174
-execute if score #pt hr matches 175 run return run function rlk:boss/scarlet/p/a8/k/175

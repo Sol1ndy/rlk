@@ -2,9 +2,7 @@
 execute if score #pt hr matches 1..5 run function rlk:mboss/mv/turn {max:10}
 execute if score #pt hr matches 13..14 if score #pp hr matches 1 run function rlk:boss/scarlet/core/pp
 execute if score #pt hr matches 13..21 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 17..21 run function rlk:boss/scarlet/ai/tail_step
-execute if score #pt hr matches 1 run function rlk:boss/scarlet/p/a2/k/1
-execute if score #pt hr matches 2 run function rlk:boss/scarlet/p/a2/k/2
+execute if score #pt hr matches 21 run function rlk:boss/scarlet/ai/tail_step
 execute if score #pt hr matches 3 run function rlk:boss/scarlet/p/a2/k/3
 execute if score #pt hr matches 4 run function rlk:boss/scarlet/p/a2/k/4
 execute if score #pt hr matches 5 run function rlk:boss/scarlet/p/a2/k/5
@@ -24,4 +22,4 @@ execute if score #pt hr matches 18 run function rlk:boss/scarlet/p/a2/k/18
 execute if score #pt hr matches 19 run function rlk:boss/scarlet/p/a2/k/19
 execute if score #pt hr matches 20 run function rlk:boss/scarlet/p/a2/k/20
 execute if score #pt hr matches 21 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a2_13]
-execute if score #pt hr matches 22 run function rlk:boss/scarlet/p/a2/k/22
+execute if score #pt hr matches 22 run scoreboard players set #done hr 1

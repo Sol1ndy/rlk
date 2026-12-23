@@ -1,4 +1,4 @@
-# ending: the pose of tick 160, no interpolation (a jump of #cavT lands here); the next tick re-arms the running segments.
+# ending: the pose of tick 160, no interpolation (a jump of #cavT lands here); two ticks later the running segments are re-armed.
 data merge entity 524c4b4d-4349-4e45-8000-000000000000 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.0487f,1.41349f,0.42846f],left_rotation:[0.01239f,0.00736f,-0.01332f,0.99981f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000001 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.0487f,1.41349f,0.42846f],left_rotation:[0.08775f,0.08133f,-0.00719f,0.99279f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000002 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.39143f,1.29043f,0.46277f],left_rotation:[0.31736f,0.48061f,-0.25264f,0.77748f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
@@ -12,3 +12,4 @@ data merge entity 524c4b4d-4349-4e45-8000-000000000009 {start_interpolation:0,in
 data merge entity 524c4b4d-4349-4e45-8000-00000000000a {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.33774f,0.89797f,0.52501f],left_rotation:[-0.46157f,-0.4413f,-0.55608f,-0.53196f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 scoreboard players set #cavP cine 160
 scoreboard players set #cavR cine 160
+scoreboard players set #cavW cine 1

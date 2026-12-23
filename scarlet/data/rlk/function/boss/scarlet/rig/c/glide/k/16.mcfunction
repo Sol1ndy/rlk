@@ -1,0 +1,29 @@
+data merge entity 524c4b4d-4852-4400-8000-000000000000 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.00395f,0.67742f,0f],left_rotation:[0.12527f,-0.01593f,-0.00304f,0.99199f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000001 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.00433f,0.85903f,0.04662f],left_rotation:[0.25373f,-0.05979f,-0.00067f,0.96542f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000002 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.01201f,1.3491f,0.32224f],left_rotation:[0.15072f,-0.03614f,0.00186f,0.98791f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000003 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.01201f,1.3491f,0.32224f],left_rotation:[0.15072f,-0.03614f,0.00186f,0.98791f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000008 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.34967f,1.25107f,0.22142f],left_rotation:[0.6596f,0.31211f,0.04661f,0.68216f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000009 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.43671f,1.21969f,-0.01083f],left_rotation:[0.43909f,0.28609f,0.1332f,0.8412f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000000a {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.33292f,1.22932f,0.30056f],left_rotation:[0.68425f,-0.41339f,0.02221f,0.60035f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000000b {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.48101f,1.21367f,0.09976f],left_rotation:[0.24551f,-0.35847f,-0.20708f,0.87655f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000000c {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.12098f,0.67867f,-0.00386f],left_rotation:[-0.10947f,-0.07144f,-0.0362f,0.99076f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000000d {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.15375f,0.31364f,0.07555f],left_rotation:[0.52033f,-0.07864f,0.01514f,0.8502f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.12889f,0.67616f,0.00386f],left_rotation:[-0.37108f,0.0442f,0.0087f,0.92751f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.14724f,0.4045f,0.2617f],left_rotation:[0.30257f,0.03966f,-0.02136f,0.95206f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000014 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.26076f,0.73714f,0.12721f],left_rotation:[0.00545f,-0.04326f,0.10725f,0.99328f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000015 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.01932f,1.82829f,0.47166f],left_rotation:[0.15072f,-0.03614f,0.00186f,0.98791f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000016 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.01932f,1.82829f,0.47166f],left_rotation:[0.08122f,-0.0266f,-0.00245f,0.99634f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000017 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.41673f,0.94084f,-0.09923f],left_rotation:[-0.18149f,-0.61899f,0.74929f,-0.14993f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000018 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.41673f,0.94084f,-0.09923f],left_rotation:[-0.18149f,-0.61899f,0.74929f,-0.14993f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000019 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.25136f,0.81923f,0.21379f],left_rotation:[-0.7456f,0.10399f,0.21666f,0.62155f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000001a {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.25136f,0.81923f,0.21379f],left_rotation:[-0.7456f,0.10399f,0.21666f,0.62155f],scale:[0f,0f,0f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000001b {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.44875f,0.9268f,-0.37245f],left_rotation:[0f,-0.01543f,0f,0.99988f],scale:[0f,0f,0f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000001c {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.36623f,0.72654f,-0.25552f],left_rotation:[0.24551f,-0.35847f,-0.20708f,0.87655f],scale:[0f,0f,0f],right_rotation:[0f,0f,0f,1f]}}
+function rlk:boss/scarlet/rig/m/forearm_l/grip
+function rlk:boss/scarlet/rig/m/forearm_r/open
+function rlk:boss/scarlet/rig/m/face/calm
+scoreboard players set @s hrRigHat 0
+scoreboard players set @s hrRigSw 0
+scoreboard players set @s hrRigSc 1
+scoreboard players set @s hrRigCu 0
+scoreboard players set @s hrRigBo 0

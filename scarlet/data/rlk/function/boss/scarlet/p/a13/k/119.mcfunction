@@ -1,6 +1,9 @@
 # A13 pattern tick 119.
 function rlk:boss/scarlet/g/cut/aim {s:127}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13b100] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4727f,1.6063f,0.0163f],left_rotation:[-0.8881f,-0.3679f,0.1055f,0.2547f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13b99] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.3901f,1.3703f,0.2503f],left_rotation:[-0.6581f,-0.5177f,0.0943f,0.5386f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_111]
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_113] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_115] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_112] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_116]
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_117] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_2"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_118] remove rlk_hr_trr
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_118] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_1"}}

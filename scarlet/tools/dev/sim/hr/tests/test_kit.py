@@ -34,6 +34,8 @@ functions run. Sections:
   rp       (with a pack) sprites = api.KIT_SPRITES (sizes, sum <= 0.26 M), the gate icon <= 5 000 px, models, items,
            atlas entries, the font (glyph sizes, U+EC00-ECFF, ends with minecraft:default, no collision)
 """
+import colorsys
+import itertools
 import json
 import math
 import re
@@ -52,7 +54,8 @@ import hrfxsim  # noqa: E402
 WT = Path(sys.argv[1]).resolve()
 RP = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
 sys.path.insert(0, str(WT / 'tools'))
-import build_mboss_hr_fx as G  # noqa: E402
+import build_mboss_hr_fx as G
+import mboss_hr_fx_light as LT  # noqa: E402
 from mboss_scarlet import api  # noqa: E402
 import mboss_lib as L  # noqa: E402
 
@@ -418,8 +421,9 @@ T0 = s.gt
 s.run(G.fx('afterimage', len=20), pos=(X0, FLOOR + 1.2, Z0))
 e = s.cards(TAG + '_i')[0]
 s.tick(10)
-check(kind(s, e) == 'afterimage' and stages(s, e.id).get('kill') == T0 + api.AFTERIMAGE_FADE + 1,
-      f'engine: the afterimage is gone after 6 t ({stages(s, e.id)})')
+st_ = stages(s, e.id)
+check(st_.get('kill') == T0 + api.AFTERIMAGE_FADE + 1 and [st_.get(f'model:{G.NS_TEX}afterimage_{k}') for k in (1, 2)] == [T0 + 3, T0 + 5],
+      f'engine: the afterimage dissolves in three frames of 2 t and is gone after 6 t ({st_})')
 
 # ============================================================== presets
 # S2d (requests/s2d.md s2d-3, I2): the call heights of the player-size body (the S2a figure's x 0.78)
@@ -438,6 +442,8 @@ HEIGHT = {'qi_arc': (1.0, 0.3), 'qi_ring': (0.8, 0.1), 'qi_band': (0.3, 1.1), 'q
 # beam from her blade in the air and from a low executor)
 HEIGHT.update({k: v for k, v in {'flash_blue': (1.2,), 'ult_web': (0.0, 1.2), 'ult_burst': (0.0, 1.2), 'sky_mark': (0.0,),
                                  'sky_pillar': (0.0,), 'qi_beam': (6.3, 2.5, 1.2, 0.4)}.items() if k in api.KIT_PRESETS})
+# 12-22f: the cut across the player's body (core/hit_fx: the chest) and the dust under her feet (s3lib.kick: on the floor), the petals of a dash (s3lib.dash)
+HEIGHT.update({'hit_cut': (1.1,), 'kick_dust': (0.0,), 'dash_petals': (0.0,)})
 assert set(HEIGHT) == set(api.KIT_PRESETS)
 VARIANTS = {'qi_arc': [{}, {'pitch': -40, 'roll': 90}, {'pitch': 35, 'roll': -35}, {'r': 60, 'roll': 180},
                        {'r': 45, 'roll': -40}, {'r': 40, 'roll': 15}, {'r': 45, 'roll': 20}, {'r': 45, 'roll': -160},
@@ -448,6 +454,8 @@ VARIANTS = {'qi_arc': [{}, {'pitch': -40, 'roll': 90}, {'pitch': 35, 'roll': -35
             'qi_wedge': [{}, {'roll': -40}, {'roll': 10}, {'roll': 90, 'r': 28}],     # F-I: roll 90's reach x 0.78 (S2d's body)
             'scarlet_line': [{}, {'roll': -13}, {'yaw': 0}, {'len': 600, 'yaw': 90, 'roll': 13}, {'len': 600, 'yaw': 90, 'roll': -13},
                              {'len': 600, 'yaw': 0, 'roll': 13}], 'leaves_dark': [{'n': 40}, {'n': -20}],
+            'hit_cut': [{'roll': r} for r in (52, -52, 22, -22)], 'kick_dust': [{'r': 9}, {'r': 20}],
+            'dash_petals': [{'len': 40}, {'len': 120}],
             'yellow_tell': [{}, {'t': 106}], 'flash_blue': [{'t': 15}, {'t': 4}], 'ult_web': [{'t': 20}, {'t': 2}],
             'sky_pillar': [{'r': 24}, {'r': 40}], 'qi_beam': [{'len': 140}, {'len': 160}, {'len': 30}]}
 for name in api.KIT_PRESETS:
@@ -516,8 +524,8 @@ tints = {}
 for c in range(1, 6):
     s = fresh()
     s.run(G.fx('glint', c=c), pos=(X0, FLOOR + 1.5, Z0))
-    tints[c] = tuple(sorted(tint(s, e) for e in s.cards()))
-check(len(set(tints.values())) == 5, f'presets: glint c 1-5 tints differ {tints}')
+    tints[c] = tuple(sorted((kind(s, e), tint(s, e)) for e in s.cards()))      # (c 2 = the parry cue: its own painted star, 12-22f)
+check(len(set(tints.values())) == 5, f'presets: glint c 1-5 look different {tints}')
 # scarlet_line: a lancex card along executor yaw + yaw (-90 card yaw), roll lifts the + end
 s = fresh()
 s.run(G.fx('scarlet_line', len=600, yaw=90, roll=13), pos=(X0, FLOOR + 1.3, Z0), rot=(40.0, 0.0))
@@ -640,7 +648,7 @@ for name, a, kinds, mode in (('qi_vert', dict(h=34, yaw=0, c=1), 'qi_arc_', 'acr
                              ('qi_wedge', dict(r=46, roll=40), 'qi_wedge', 'across'),
                              ('qi_arc', dict(r=40, yaw=0, pitch=0, roll=0, c=1), 'qi_arc_', 'flat'),
                              ('qi_arc', dict(r=40, yaw=0, pitch=0, roll=15, c=1), 'qi_arc_', 'flat'),
-                             ('qi_line', dict(len=60), 'qline', 'line')):
+                             ('qi_line', dict(len=60), 'qbeam', 'line')):
     s = fresh()
     s.run(G.fx(name, **a), pos=(X0, FLOOR + 1.3, Z0), rot=(Y0, 0.0))
     blades = [e for e in s.cards() if kind(s, e).startswith(kinds) and s.nbt[e.id].get('billboard', 'fixed') == 'fixed']
@@ -738,7 +746,7 @@ def qline_axes(ln):
             ent = [e for e in s.ents if e.etype == ty and e is not her][-1]
         tgt = (ent.pos[0], ent.pos[1] + (ent.data.get('eye', 0.0) if face_t.group(3) == 'eyes' else 0.0), ent.pos[2])
     s.run(COND_Q.sub('', ln), ex=her, pos=tuple(her.pos), rot=(0.0, 0.0))
-    return [(tuple(e.pos), card_axes(s, e)[1], tgt) for e in s.cards() if kind(s, e) == 'qline']
+    return [(tuple(e.pos), card_axes(s, e)[1], tgt) for e in s.cards() if kind(s, e) == 'qbeam']
 
 
 COND_Q = re.compile(r' (?:if|unless) score \S+ \S+ matches \S+')
@@ -807,7 +815,7 @@ if MERGED:
             mk.rot = [DASH_YAW, 0.0]
         s.run(COND_Q.sub('', ln), ex=her, pos=tuple(her.pos), rot=(0.0, 0.0))
         got = [(tuple(e.pos), card_axes(s, e)[1], float(cdata(s, e)['hrG']['transformation']['scale'][2])) for e in s.cards()
-               if kind(s, e) == 'qline']
+               if kind(s, e) == 'qbeam']
         check(bool(got), f'qline: kcut: the line makes its cards with the lock and the dash-start markers in the scene — `{ln[:120]}`')
         for pos, z, lg in got[:1]:
             mid = [pos[i] + z[i] * lg / 2 for i in range(3)]
@@ -906,6 +914,20 @@ if (FX / 'follow_on.mcfunction').exists():
         check(fol and all(abs(e.pos[0] - lead.pos[0]) < 1e-6 and abs(e.pos[2] - lead.pos[2]) < 1e-6
                           and abs(e.pos[1] - lead.pos[1] - dy[e.id]) < 0.011 for e in fol if e.alive),
               f'follow: the cards made between follow_on / off stay on the lead (its x / z, their height over it) step {step}')
+    # 12-22f: a card made beside the lead keeps its place beside it (the parry star on a blade held out wide: it used to jump to her axis)
+    s2 = fresh()
+    s2.run(f'summon minecraft:husk {X0} {FLOOR} {Z0} {{Tags:["rlk_mb_body"]}}')
+    ld = [e for e in s2.ents if e.etype == 'husk'][0]
+    s2.run(f'function {NSF}follow_on', ex=ld, pos=tuple(ld.pos))
+    s2.run(G.fx('glint', c=2), ex=ld, pos=(X0 + 1.44, FLOOR + 1.96, Z0 - 0.95))
+    s2.run(f'function {NSF}follow_off', ex=ld, pos=tuple(ld.pos))
+    star = s2.cards()
+    for step in range(3):
+        ld.pos = [X0 - 0.7 * step, FLOOR + 0.3 * step, Z0 + 1.1 * step]
+        s2.tick(1)
+        off = [[e.pos[i] - ld.pos[i] for i in range(3)] for e in star if e.alive]
+        check(off and all(abs(o[0] - 1.44) < 0.011 and abs(o[1] - 1.96) < 0.011 and abs(o[2] + 0.95) < 0.011 for o in off),
+              f'follow: a card made beside the lead keeps its place beside it, step {step} {off[:1]}')
     check(all(e.pos == p0[e.id] for e in still if e.alive), 'follow: a card made after follow_off stays where it was made')
     lead.alive = False
     s.ents = [e for e in s.ents if e.alive]
@@ -1217,12 +1239,14 @@ if HR_PRESETS:
     check(api.OVERLAYS.get('web') == 0xEC18 and 'web' in G.GLYPHS and all(f'web_{k}' in G.GLYPHS for k in range(1, G.OVL_STEPS)),
           'hr1c: the web overlay U+EC18 and its opacity steps')
     # (review H-A, HA-07: the parry cue's own 64 x 64 sprite is the one new sprite: 4 096 px)
-    # round V (lane VB): + the flashes' rimmed star (sw_head); round W (lane WB): the blade's trail - band / ribbon / rim wall
-    # (sw_rib), the swept wedge (sw_arc) and strip (sw_quad), three frames each (17 920 px with sw_head; round V's sw_path is gone)
-    check(G.SPRITE_PX == 237_568 + 4_096 + 17_920 and 'flash_blue' not in G.SPRITES and 'cue' in G.SPRITES
-          and all(k in G.SPRITES for k in ('sw_rib', 'sw_head', 'sw_arc', 'sw_quad')) and 'sw_path' not in G.SPRITES
-          and G.atlas_px() == 237_568 + 4_096 + 17_920 + G.GATE_PX,
-          f'hr1c: the new sprites: the cue (4 096 px), round V\'s sw_head and round W\'s trail (17 920 px): {G.SPRITE_PX}')
+    # round V (lane VB): + the flashes' star (sw_head); round W / 12-22f: the blade's trail painted as light (api.KIT_SPRITES_HR: 8 frames
+    # in 4 colours of the sector, the sheets of the strip, the rim wall, the ribbon and the struck line, the thin tip line, the band), the
+    # four frames of a puff (in the place of ghost_burst's frame 0) and the cut on the player
+    new = sum(f * w * h for k, rows in api.KIT_SPRITES_HR.items() if k != 'flash_blue' for f, w, h in rows)
+    check(G.SPRITE_PX == 231_424 + new <= api.KIT_SPRITE_CAP and 'flash_blue' not in G.SPRITES and 'cue' in G.SPRITES
+          and all(k in G.SPRITES for k in api.KIT_SPRITES_HR if k != 'flash_blue') and 'sw_path' not in G.SPRITES
+          and G.atlas_px() == 231_424 + new + G.GATE_PX,
+          f'hr1c: the new sprites are the ones of api.KIT_SPRITES_HR ({new} px): {G.SPRITE_PX} of {api.KIT_SPRITE_CAP}')
     want_snd = {'parry_cue': (('block.note_block.iron_xylophone', 0.7, 1.8),), 'flash_blue': (('block.beacon.activate', 0.5, 1.8),),
                 'ult_cut1': (('item.trident.thunder', 0.6, 1.6), ('block.glass.break', 0.7, 0.6)),
                 'ult_cut2': (('entity.generic.explode', 0.4, 1.6), ('block.glass.break', 0.8, 0.5)),
@@ -1251,6 +1275,9 @@ if HR_PRESETS:
         check(abs(fl[0] * 2 - d_want * 2.5) < 1e-3, f'hr1c: yellow_tell t {t_arg}: flare {fl[0] * 2} b (want {d_want * 2.5})')
         s.tick(20)
         check(all(killed(s, e) == T0 + life + 1 for e in cs.values()), f'hr1c: yellow_tell t {t_arg} lasts {life} t')
+        # (12-22f: turned to the camera, its +z looks at it: the three stand behind the body as it is seen, beyond the brim of her hat)
+        zs = [float(cdata(s, e)['hrG']['transformation']['translation'][2]) for e in cs.values()]
+        check(all(z <= -0.9 for z in zs), f'hr1c: yellow_tell t {t_arg}: behind her, no card through her head ({zs})')
     # ---- the parry cue (review H-A, HA-07): its own white-gold sparkle cue_0, whose rays fill the card (glint_0 shows only its
     #      central third: the old 1.8-b card read as a 0.5-b pink dot), >= 1.0 b visible from its first tick, white-gold, a
     #      sparkle only (no ring, no flare, no sphere: unlike the yellow / purple / blue flashes); a small pink glint inside
@@ -1280,8 +1307,9 @@ if HR_PRESETS:
           f'hr1c: the cue is white in the core, warm gold round it ({core}, {rim})')
     ring = max(paint_cue(0.82 * math.cos(math.radians(a)), 0.82 * math.sin(math.radians(a)))[3] for a in (20, 25, 65, 70, 110, 160))
     check(ring < 0.05 and f_cue > 0, f'hr1c: the cue sprite has no ring (between its rays at r 0.82: alpha {ring:.2f})')
-    check({kind(s, e) for e in cue} == {'cue_0', 'glint_0'} and any(kind(s, e) == 'glint_0' and tint(s, e) == G.TINT[2] for e in cue),
-          f'hr1c: the cue = cue_0 cards + a pink glint inside ({sorted(kind(s, e) for e in cue)})')
+    # (12-22f: the pink glint inside is gone - its crimson glow is painted into the star now -, and so are the end rods and the dust that
+    # hung over her head for three seconds after it)
+    check({kind(s, e) for e in cue} == {'cue_0'} and len(cue) == 2, f'hr1c: the cue = two cue_0 cards, nothing else ({sorted(kind(s, e) for e in cue)})')
     s.tick(12)
     check(max(killed(s, e) for e in cue) == T0 + 8, 'hr1c: the parry cue lasts 7 t (hit - 7 .. hit)')
     # ---- the cue's sound (review H-A, HA-06): its own family, none of the flashes' (purple = the amethyst chime)
@@ -1308,6 +1336,14 @@ if HR_PRESETS:
         check(all(stages(s, e.id).get('hrS') == T0 + G.FLASH_YELLOW_T + 1 for e in main), 'hr1c: flash_blue: the sphere shows at tick 4')
         check(all(killed(s, e) == T0 + G.FLASH_YELLOW_T + t_arg + 1 for e in main), f'hr1c: flash_blue: the sphere lasts t = {t_arg}')
         check(max(killed(s, e) for e in cs) <= T0 + G.FLASH_YELLOW_T + t_arg + 2, 'hr1c: flash_blue: nothing outlives the sphere')
+    # ---- 12-22f: the purple and the blue flash stand behind her as she is seen, as the yellow tell does, and reach out past her hat (brim 1.3 b)
+    for fl_name, fl_args in (('star4', {}), ('flash_blue', {'t': 15})):
+        s = fresh()
+        s.run(G.fx(fl_name, **fl_args), pos=(X0, FLOOR + 1.2, Z0))
+        zs = [float(cdata(s, e)['hrG']['transformation']['translation'][2]) for e in s.cards()]
+        wide = [end_scale(s, e)[0] for e in s.cards()]
+        check(zs and all(z <= -0.9 for z in zs), f'hr1c: {fl_name}: behind her, no card through her head ({zs})')
+        check(min(wide) >= 1.7, f'hr1c: {fl_name}: every card of it reaches out beside her ({wide})')
     # ---- ult_web {t} / ult_burst: 12 lines (+ 4 glows) for t ticks, laid over the floor whatever the caller's height (lane H1
     #      calls it at her body, 1.2 b up); the overlay is the caller's; the burst takes the lines over
     s = fresh()
@@ -1319,9 +1355,9 @@ if HR_PRESETS:
     cs = s.cards()
     check(high == sorted((round(e.pos[0], 2), round(e.pos[1], 2), round(e.pos[2], 2)) for e in cs),
           'hr1c: ult_web: called 1.2 b up (her body) the lines lie where they do called on the floor')
-    check(len(cs) == 16 and {kind(s, e) for e in cs} == {'qline'}, f'hr1c: ult_web: 12 lines + 4 glows ({len(cs)})')
-    core = [e for e in cs if end_scale(s, e)[0] < 0.3]
-    check(len(core) == 12 and all(30 <= end_scale(s, e)[2] <= 40 for e in cs), 'hr1c: ult_web: 12 cores, every line 30-40 b long')
+    core = cs
+    check(len(cs) == 12 and sorted(kind(s, e) for e in cs) == ['qbeam'] * 4 + ['qline'] * 8, f'hr1c: ult_web: 12 lines, four of them with a glow ({len(cs)})')
+    check(all(30 <= end_scale(s, e)[2] <= 40 for e in cs), 'hr1c: ult_web: every line 30-40 b long')
     check(all(0.15 <= end_scale(s, e)[0] <= 0.5 for e in cs), 'hr1c: ult_web: lines 0.16 b / glows 0.45 b wide (seen, not screen-wide)')
     mid = []
     for e in core:      # the height where the line passes the executor (its midpoint): under the F5 camera
@@ -1339,12 +1375,12 @@ if HR_PRESETS:
     check(tt and chr(api.OVERLAYS['web']) in tt[-1] or any(chr(api.OVERLAYS['web']) in t or any(chr(G.GLYPHS[f'web_{k}'][0]) in t for k in range(1, G.OVL_STEPS)) for t in tt),
           'hr1c: fx/hud/ovl {g:"web"} shows the web overlay')
     s.tick(19)
-    check(len(s.cards()) == 16, 'hr1c: ult_web: the lines stay to t')
+    check(len(s.cards()) == 12, 'hr1c: ult_web: the lines stay to t')
     s.run(G.fx('ult_burst'), pos=(X0, FLOOR, Z0), rot=(0.0, 0.0))
     s.tick(2)
     left = s.cards()
     check(not [e for e in left if e in cs], 'hr1c: ult_web: its lines are gone as ult_burst takes over (t + 1)')
-    lines = [e for e in left if kind(s, e) == 'qline']
+    lines = [e for e in left if kind(s, e) in ('qline', 'qbeam')]
     check(len(lines) == 12 and len([e for e in left if kind(s, e).startswith('shards_')]) == 12, f'hr1c: ult_burst: 12 lines, 12 shards ({len(left)})')
     web_pos = sorted((round(e.pos[0], 2), round(e.pos[1], 2), round(e.pos[2], 2)) for e in core)
     check(sorted((round(e.pos[0], 2), round(e.pos[1], 2), round(e.pos[2], 2)) for e in lines) == web_pos, 'hr1c: ult_burst: the same 12 lines')
@@ -1356,11 +1392,11 @@ if HR_PRESETS:
     T0 = s.gt
     s.run(G.fx('sky_mark'), pos=(X0, FLOOR, Z0), rot=(0.0, 0.0))
     cs = s.cards()
-    check({kind(s, e) for e in cs} == {'col_face', 'qline', 'glint_0'}, f'hr1c: sky_mark: a light line, a foot line, a glint ({sorted({kind(s, e) for e in cs})})')
+    check({kind(s, e) for e in cs} == {'col_face', 'qbeam', 'glint_0'}, f'hr1c: sky_mark: a light line, a foot line, a glint ({sorted({kind(s, e) for e in cs})})')
     check(not [e for e in cs if G.kind_info(kind(s, e))[0] == 'flat'], 'hr1c: sky_mark: no flat card (no area on the floor)')
     col = [e for e in cs if kind(s, e) == 'col_face']
     check(all(abs(end_scale(s, e)[1] - 12) < 1e-6 and end_scale(s, e)[0] * 0.25 <= 0.36 for e in col), 'hr1c: sky_mark: a 12-b line no wider than 0.35 b')
-    ft = [e for e in cs if kind(s, e) == 'qline']
+    ft = [e for e in cs if kind(s, e) == 'qbeam']
     check(ft and all(abs(end_scale(s, e)[2] - 2.0) < 1e-6 and abs(e.pos[1] - FLOOR - 0.15) < 1e-6 and end_scale(s, e)[0] <= 0.27 for e in ft),
           'hr1c: sky_mark: the 2-b flash line 0.15 b over the floor, <= 0.26 b wide')
     check(all(abs((e.pos[0] - X0) ** 2 + (e.pos[2] - Z0) ** 2 - 1.0) < 1e-6 for e in ft), 'hr1c: sky_mark: the foot line is centred on the lock')
@@ -1370,10 +1406,14 @@ if HR_PRESETS:
         s = fresh()
         s.run(G.fx('sky_pillar', r=r), pos=(X0, FLOOR, Z0), rot=(20.0, 30.0))
         cs = s.cards()
-        cols = sorted((e for e in cs if kind(s, e) == 'light_column'), key=lambda e: -end_scale(s, e)[0])
+        cols = sorted((e for e in cs if kind(s, e) == 'col_face'), key=lambda e: -end_scale(s, e)[0])
         ring = [e for e in cs if kind(s, e) == 'dive_impact']
-        check(len(cols) == 2 and len(ring) == 1, f'hr1c: sky_pillar r {r}: two columns and the shock ring')
-        check(abs(end_scale(s, cols[0])[0] * 0.25 - r / 10 * 1.25) < 1e-3 and end_scale(s, cols[0])[1] >= 16, f'hr1c: sky_pillar r {r}: the column is 1.25 r wide, 16 b tall')
+        check(len(cols) == 3 and len(ring) == 1, f'hr1c: sky_pillar r {r}: three shells of light (12-22f) and the shock ring')
+        check(all(abs(end_scale(s, e)[0] * 0.25 - r / 10 * w) < 1e-3 and end_scale(s, e)[1] >= 16 for e, w in zip(cols, (0.8, 0.4, 0.15))),
+              f'hr1c: sky_pillar r {r}: 0.8 / 0.4 / 0.15 r wide, 16 b tall')
+        off = [float(cdata(s, e)['hrG']['transformation']['translation'][2]) for e in cols]
+        check(all(s.nbt[e.id]['billboard'] == 'vertical' for e in cols) and off == sorted(off) and len(set(off)) == 3,
+              f'hr1c: sky_pillar r {r}: turned to the camera about the upright, the inner shell nearer to it ({off})')
         check(abs(end_scale(s, ring[0])[0] - r / 10) < 1e-3, f'hr1c: sky_pillar r {r}: the ring has radius r')
         check(all(abs(e.rot[1]) < 1e-6 for e in cols + ring), 'hr1c: sky_pillar is upright whatever the executor\'s pitch')
     # ---- qi_beam {len}: along an aimed executor, 35 deg down from a level one in the air (never into the floor); a level call
@@ -1381,12 +1421,13 @@ if HR_PRESETS:
     #      it at the lock point, 0.6 b up)
     for h, pitch, want_p, tag in ((6.3, 40.0, 40, 'aimed'), (6.3, 0.0, G.BEAM_PITCH, 'level in the air'), (6.3, 5.0, G.BEAM_PITCH, 'nearly level'),
                                   (1.2, 0.0, 0, 'level and low'), (0.6, 0.0, 0, 'the band at the lock'), (0.0, -20.0, 0, 'the band, looking up'),
-                                  (2.0, 60.0, 60, 'aimed steeply from low'), (6.3, -30.0, G.BEAM_PITCH, 'looking up')):
+                                  (2.0, 60.0, 60, 'aimed steeply from low'), (6.3, 45.0, 45, 'aimed half way down'), (9.0, 80.0, 80, 'aimed nearly straight down'),
+                                  (6.3, -30.0, G.BEAM_PITCH, 'looking up')):
         for ln in (140, 160):
             s = fresh()
             s.run(G.fx('qi_beam', len=ln), pos=(X0, FLOOR + h, Z0), rot=(0.0, pitch))
             cs = s.cards()
-            check(len(cs) == 3 and {kind(s, e) for e in cs} == {'qline'}, f'hr1c: qi_beam {tag}: body, inner beam, core')
+            check([kind(s, e) for e in cs] == ['qbeamd' if want_p >= 45 else 'qbeam'], f'hr1c: qi_beam {tag}: one card, the glow and its white heart')
             check(all(abs(e.rot[1] - want_p) < 1e-6 for e in cs), f'hr1c: qi_beam {tag}: pitch {want_p} ({cs[0].rot[1]})')
             body = max(cs, key=lambda e: end_scale(s, e)[0])
             w, lg = end_scale(s, body)[0], end_scale(s, body)[2]
@@ -1404,10 +1445,119 @@ if HR_PRESETS:
             check(lg <= ln / 10 + 1e-6 and (end_y >= 1.3 or want_p == 0), f'hr1c: qi_beam {tag} len {ln}: {lg:.1f} b long, ends {end_y:.2f} b up')
             if want_p and h > 3:
                 check(lg >= min(ln / 10, (h - 1.4) / math.sin(math.radians(want_p))) - 0.25, f'hr1c: qi_beam {tag}: not shorter than the floor asks ({lg:.1f})')
-            check(all(abs(end_scale(s, e)[2] - lg) < 1e-6 for e in cs), 'hr1c: qi_beam: the three beams share the length')
             s.tick(2)
             check(all(stages(s, e.id).get('hrG') is not None for e in cs), 'hr1c: qi_beam is at full length 2 t after the call')
 
+
+# ============================================================== 12-22f: light, dust, what hangs in the air
+# the puffs of ground dust travel through the world: out along the floor, never into it, wherever the camera looks
+for name, args, h0, want in (('kick_dust', {'r': 9}, 0.0, (0.9,)), ('kick_dust', {'r': 20}, 0.0, (2.0,)), ('dive_impact', {'r': 30}, 0.1, (2.4, 1.5)),
+                             ('dive_impact', {'r': 26}, 0.1, (2.08, 1.3)), ('dust_ring', {'r': 15}, 0.1, (1.5,)), ('ghost_burst', {}, 0.8, (1.0,))):
+    s = fresh()
+    s.run(G.fx(name, **args), pos=(X0, FLOOR + h0, Z0), rot=(40.0, 25.0))
+    puffs = [e for e in s.cards() if kind(s, e) == 'puff_0']
+    start = {e.id: tuple(e.pos) for e in puffs}
+    lo = min(e.pos[1] for e in puffs)
+    look = {e.id: [] for e in puffs}
+
+    def seen_():
+        for e in s.cards():
+            if e.id in look:
+                look[e.id].append(kind(s, e))
+    s.tick(1)
+    seen_()
+    check(all(tuple(e.pos) == start[e.id] for e in puffs), f'dust: {name} {args}: a puff is where it was made when it is first seen')
+    s.tick(2)
+    mid = {e.id: math.dist(e.pos, start[e.id]) for e in puffs}
+    way = {}
+    for _ in range(12):
+        for e in puffs:
+            if e in s.cards():
+                way[e.id] = math.dist(e.pos, start[e.id])
+                lo = min(lo, e.pos[1])
+        seen_()
+        s.tick(1)
+    check(puffs and all(min(abs(w - x) for x in want) < 0.1 for w in way.values()) and {min(want, key=lambda x: abs(w - x)) for w in way.values()} == set(want),
+          f'dust: {name} {args}: the puffs end {want} b out ({sorted(round(w, 2) for w in way.values())})')
+    check(all(0.6 < mid[i] / way[i] < 0.8 for i in way), f'dust: {name} {args}: most of the way in the first ticks')
+    # (a puff that shrank away looked like a pebble)
+    check(all([k_ for k_, _ in itertools.groupby(v)] == [f'puff_{i}' for i in range(4)] and 'hrF' not in stages(s, i_) and stages(s, i_).get('hrG') is not None
+              for i_, v in look.items()), f'dust: {name} {args}: a puff dissolves frame by frame and never shrinks')
+    check(lo >= FLOOR + 0.05, f'dust: {name} {args}: over the floor ({lo - FLOOR:.2f})')
+    check(all(s.sc(f, OBJ) == 0 for f in ('#out',)), f'dust: {name}: the next cards stay where they are')
+    s.run(G.fx('glint', c=1), pos=(X0, FLOOR + 1, Z0))
+    e = [e for e in s.cards() if kind(s, e).startswith('glint')][0]
+    s.tick(4)
+    check(math.dist(e.pos, (X0, FLOOR + 1, Z0)) < 1e-6, f'dust: {name}: a glint after it does not travel')
+# the cut across a player who is hit is broad before it thins: its first state stands for two ticks (a client that reads two server ticks in one of its
+# own skips a first state of one tick: the cut was then a hair from its birth)
+for roll in (52, -22):
+    s = fresh()
+    s.run(G.fx('hit_cut', roll=roll), pos=(X0, FLOOR + 1.1, Z0), rot=(30.0, 0.0))
+    cs = {kind(s, e): e for e in s.cards()}
+    s.tick(12)
+    at = {k_: stages(s, e.id) for k_, e in cs.items()}
+    ck_ = at.get('hit_cut', {})
+    check(set(cs) == {'hit_cut', 'sw_head'} and ck_.get('hrG') is not None and s.sc('#hold', OBJ) == 0, f'hit_cut {roll}: its two cards ({sorted(at)}), the next cards start at once')
+    check(ck_.get('hrG', 0) == at.get('sw_head', {}).get('hrG', 0) + 1, f'hit_cut {roll}: the cut stands broad a tick longer than the star ({at})')
+# nothing of a fight's effects hangs in the air after it: end rods and snowflakes live for seconds (events and cutscenes may)
+for f_ in sorted((FX / 'p').rglob('*.mcfunction')):
+    if f_.stem.startswith(('ev_', 'arrive_')) or f_.parent.name == 'ev':
+        continue
+    check(not re.search(r'particle minecraft:(end_rod|snowflake)', f_.read_text(encoding='utf-8')), f'hang: fx/p/{f_.relative_to(FX / "p")} makes no end rods, no snowflakes')
+check(all(float(m) <= G.DUST_MAX for f_ in FX.rglob('*.mcfunction') for m in re.findall(r'particle minecraft:dust\{[^}]*scale:([0-9.]+)', f_.read_text(encoding='utf-8'))),
+      f'hang: no grain of dust is bigger than {G.DUST_MAX}')
+# a card of light has its full colour (tools/mboss_hr_fx_light.py): every quad of every kind stays where it is, and what shines is shaded by a
+# normal that looks up as it is used: turned to the camera (it looks up to 60 deg down or 30 up), flung out, along a level beam, on the trail
+def at_pitch(n, deg):
+    c, z = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return n[0], n[1] * c - n[2] * z, n[1] * z + n[2] * c
+def all_yaws(n):
+    return min(LT.shade((n[0] * math.cos(a) - n[2] * math.sin(a), n[1], n[0] * math.sin(a) + n[2] * math.cos(a))) for a in (math.radians(d) for d in range(0, 360, 15)))
+for k in G.KINDS:
+    plane, light = G.KINDS[k][0], G.light_of(k)
+    quads_ = G.quads(k)
+    area = {}
+    for name, els, tr in G.layers(k):
+        for el in els:
+            for side in el['faces']:
+                ax = next(i for i in range(3) if el['from'][i] == el['to'][i])
+                area[side] = area.get(side, 0) + math.prod(el['to'][i] - el['from'][i] for i in range(3) if i != ax)
+                if tr is None:
+                    continue
+                pts, n = LT.seen({**el, 'faces': {side: el['faces'][side]}}, side, tr)
+                want = [tuple((el['to'] if i >> a & 1 else el['from'])[a] / 16 for a in range(3)) for i in range(8)]
+                check(max(math.dist(a, b) for a, b in zip(pts, want)) < 1e-4, f'light: {k} {name}: the quad stays where it is')
+                if plane in ('fanw', 'stripw'):
+                    p_ = G._AXIS[k.split('_')[1][-1]]
+                    check(LT.dot(n, p_) > 0.999, f'light: {k} {name}: shaded by the side that looks up ({n})')
+                elif plane == 'face' and not k.startswith(G.FLY_KINDS):
+                    # (its face is model -z: a camera that looks down by a has it lean back by a)
+                    check(side == 'south' or min(all_yaws(at_pitch(n, a)) for a in range(-30, 61, 10)) > 0.97, f'light: {k} {name}: full light at every pitch of the camera')
+                elif plane == 'lance':
+                    # (a beam that comes down by a: at_pitch(-a); from 45 deg on it is the steep kind)
+                    steep = G.STEEP.get(k)
+                    check(min(all_yaws(at_pitch(n, a)) for a in ((-45, -60, -75, -90) if steep is G.LANCE_BACK else (45, 60, 75, 90) if steep else (-45, -35, 0, 40))) > 0.97,
+                          f'light: {k} {name}: the beam\'s side is lit')
+    # (a kind laid over another one draws its quads once for each, always the lower one first, on the very same corners: G.OVER)
+    n_ = len(G.OVER.get(k, (k,)))
+    if n_ > 1:
+        ls = G.layers(k)
+        check(all(a[2] == b[2] and [(e['from'], e['to'], e.get('rotation')) for e in a[1]] == [(e['from'], e['to'], e.get('rotation')) for e in b[1]]
+                  and f'/{G.OVER[k][0]}_' in f'/{a[0]}' and f'/{G.OVER[k][1]}_' in f'/{b[0]}' for a, b in zip(ls[::2], ls[1::2])), f'light: {k}: its heart lies on the quads of its glow')
+    # (the ribbon's item shows the look of its way: 0 level, 1 coming down, 2 going up: core/sw/rib1 gives the number)
+    if k.startswith('sw_rib_'):
+        m_ = G.item_json(k)['model']
+        looks_ = [m_['fallback'], *(e['model'] for e in m_['entries'])]
+        check((m_['type'], m_['property'], m_['index'], [e['threshold'] for e in m_['entries']]) == ('minecraft:range_dispatch', 'minecraft:custom_model_data', 0, [1.0, 2.0])
+              and all(sorted(r['model'].split('/')[-1] for r in lk['models']) == sorted(n for n, _e, _t in G.layers(kk))
+                      for lk, kk in zip(looks_, (k, k.replace('rib_', 'ribd_'), k.replace('rib_', 'ribu_')))), f'light: {k}: a look for each way of the ribbon')
+    full = {}
+    for el in quads_.values():
+        for side in el['faces']:
+            ax = next(i for i in range(3) if el['from'][i] == el['to'][i])
+            full[side] = full.get(side, 0) + n_ * math.prod(el['to'][i] - el['from'][i] for i in range(3) if i != ax)
+    check(set(full) == set(area) and all(abs(full[x] - area[x]) < 1e-3 for x in full), f'light: {k}: every side of every quad is drawn once')
 
 # ============================================================== props
 for name, (doc, looks, bb, anim) in G.PROPS.items():
@@ -1430,7 +1580,8 @@ for name, (doc, looks, bb, anim) in G.PROPS.items():
             want = {'bottle': 1, 'bare': 0, 'set': 2}[lk]
             check(len(items) == want, f'props: seat_rock {lk}: {len(items)} items, want {want}')
             for it in items:
-                check(s.nbt[it.id]['item']['id'] in ('minecraft:potion', 'minecraft:bowl'), 'props: seat items vanilla')
+                check(s.nbt[it.id]['item']['components']['minecraft:item_model'] in ('rlk:mboss/scarlet/bottle', 'rlk:mboss/scarlet/cup'),
+                      'props: the bottle and the cup on the seat are the ones she takes up')
                 check(it.pos[1] >= d.pos[1] + 0.19, f'props: seat item on the stone top ({it.pos[1] - d.pos[1]:.2f})')   # S2d: top 0.24
         elif kd is None:
             check(nb['transformation']['scale'] == [0, 0, 0], f'props: {name} {lk} hidden')
@@ -1759,7 +1910,12 @@ for k in range(5):
     s.run(G.hud('skip', s=k))
     t = [t for _g, t in s.titles if t.startswith('actionbar')][-1]
     parts = re.findall(r'text:"([^"]*)",color:"(#[0-9A-F]{6})"', t)
-    check([p[0] for p in parts] == [api.SKIP_TEXT, api.SKIP_HINT], f'hud: skip text verbatim {parts}')
+    # (12-22: the hint names the player's own jump key by a keybind component, api.skip_hint_c; api.SKIP_HINT is its plain reading)
+    hint = api.skip_hint_c(api.SKIP_COLOR, 'minecraft:default')
+    check(parts and parts[0][0] == api.SKIP_TEXT and t.count(hint) == 1
+          and re.sub(r'\{keybind:"key\.jump"\}', '{text:"(점프 키)"}', hint).count('(점프 키)') == 1
+          and ''.join(re.findall(r'text:"([^"]*)"', re.sub(r'\{keybind:"key\.jump"\}', '{text:"(점프 키)"}', hint))) == api.SKIP_HINT,
+          f'hud: skip text verbatim {parts}')
     check(parts[0][1] == G.SKIP_COLS[k] and parts[1][1] == api.SKIP_COLOR, f'hud: skip step {k} colours {parts}')
     check(s.sc(('e', s.player.id), 'hudHold') == 2, 'hud: skip sets hudHold 2')
 s.run(G.hud('skip', s=5))
@@ -1786,6 +1942,8 @@ check(any(t == 'actionbar ""' for g, t in s.titles[-6:]), 'hud: clear: the skip 
 STR_OK = set(api.LINES.values()) | {'', api.SKIP_TEXT, api.SKIP_HINT, api.WARN_HL[0], '홍련 sounds: ', '$(t)', '$(cur)',
                                     '$(ch)', '$(cs)'} | {chr(v) for v in api.OVERLAYS.values()} | {chr(api.VIG), chr(G.SP_NEG1)}
 STR_OK |= {x for pages in PAGES.values() for pg in pages for x in G.typed(pg)}
+SKIP_C = api.skip_hint_c(api.SKIP_COLOR, 'minecraft:default')      # (the hint: its children take their font from the parent component)
+STR_OK |= set(re.findall(r'text:"([^"]*)"', SKIP_C))
 for p in FX.rglob('*.mcfunction'):
     rel = p.relative_to(FX).as_posix()
     txt = p.read_text(encoding='utf-8')
@@ -1799,7 +1957,7 @@ for p in FX.rglob('*.mcfunction'):
         for rid in re.findall(r'"(rlk:[^"]+)"', s_):
             check(rid == rid.lower(), f'static: {rel}:{i} uppercase id {rid}')
         # every text component names its font; a kit-font component is never a root (always inside extra:[...])
-        for m in re.finditer(r'\{text:"([^"]*)"([^{}]*)\}', s_):
+        for m in re.finditer(r'\{text:"([^"]*)"([^{}]*)\}', s_.replace(SKIP_C, '{text:""}')):
             if m.group(1) == '' and s_[m.end():m.end() + 0] == '' and 'extra' in s_[m.start():m.start() + 30]:
                 continue
             if m.group(1) == '' and not m.group(2):
@@ -1871,10 +2029,35 @@ if RP:
     gw, gh = png_size(tex / 'gate_icon.png')
     check(gw * gh <= api.GATE_ICON_PX_CAP, f'rp: gate icon {gw * gh} px <= {api.GATE_ICON_PX_CAP}')
     check(sorted(p.stem for p in tex.glob('*.png')) == sorted(G.TEXTURES), 'rp: no stray textures')
+    models = {p.stem for p in (RP / 'assets/rlk/models/item/mboss/hr_kit').glob('*.json')}
+    check(models == set(G.MODELS), f'rp: the models are the kit\'s ({len(models)}; stray {sorted(models - set(G.MODELS))[:3]}, missing {sorted(set(G.MODELS) - models)[:3]})')
     for k in G.ALL_KINDS:
-        if k not in G.RIFT:
-            check((RP / f'assets/rlk/models/item/mboss/hr_kit/{k}.json').exists(), f'rp: model {k}')
-        check((RP / f'assets/rlk/items/mboss/hr_kit/{k}.json').exists(), f'rp: item {k}')
+        f_ = RP / f'assets/rlk/items/mboss/hr_kit/{k}.json'
+        check(f_.exists(), f'rp: item {k}')
+        refs = re.findall(r'"model":\s*"rlk:item/mboss/hr_kit/(\w+)"', f_.read_text(encoding='utf-8')) if f_.exists() else []
+        check(set(refs) <= models and (refs or k in G.RIFT), f'rp: item {k}: its layers exist ({refs[:4]})')
+    # the colour of the trail is a rule (white-gold = a parry works; yellow, purple, blue = it does not) and it is painted into the pictures: what
+    # stands on a card of a letter is that colour (test_blade.py reads the letter of a card only)
+    from PIL import Image  # noqa: E402
+
+    def hue_of(k):
+        """(mean hue in deg, how much the pixels agree 0..1) of all that the item k shows, weighted by alpha, saturation and value"""
+        c = s_ = w = 0.0
+        for m_ in re.findall(r'"model":\s*"rlk:item/mboss/hr_kit/(\w+)"', (RP / f'assets/rlk/items/mboss/hr_kit/{k}.json').read_text(encoding='utf-8')):
+            j = json.loads((RP / f'assets/rlk/models/item/mboss/hr_kit/{m_}.json').read_text(encoding='utf-8'))
+            for fc in [f for e in j.get('elements', []) for f in e['faces'].values()]:
+                im = Image.open(RP / f"assets/rlk/textures/{j['textures'][fc['texture'][1:]].split(':')[1]}.png").convert('RGBA')
+                (x0, x1), (y0, y1) = sorted(fc['uv'][::2]), sorted(fc['uv'][1::2])
+                box = (int(x0 / 16 * im.width), int(y0 / 16 * im.height), math.ceil(x1 / 16 * im.width), math.ceil(y1 / 16 * im.height))
+                for r_, g_, b_, a_ in im.crop(box).getdata():
+                    h_, sat, val = colorsys.rgb_to_hsv(r_ / 255, g_ / 255, b_ / 255)
+                    c, s_, w = c + a_ * sat * val * math.cos(2 * math.pi * h_), s_ + a_ * sat * val * math.sin(2 * math.pi * h_), w + a_ * sat * val
+        return math.degrees(math.atan2(s_, c)) % 360, math.hypot(c, s_) / max(w, 1e-9)
+    HUES = {'p': (12, 43), 'y': (44, 54), 'v': (268, 287), 'b': (203, 219)}
+    hues = {k: hue_of(k) for k in G.ALL_KINDS if re.fullmatch(r'sw_(band_[pyvb]|(fan|quad)u_[pyvb][036]|(rib|wave)_[pyvb]0)', k)}
+    LET = {k: re.search(r'_([pyvb])\d?$', k).group(1) for k in hues}
+    bad_h = {k: tuple(round(x, 2) for x in v) for k, v in hues.items() if not (HUES[LET[k]][0] <= v[0] <= HUES[LET[k]][1] and v[1] > 0.8)}
+    check(len(hues) >= 36 and not bad_h, f'rp: the light of every letter is painted in its colour (white-gold p, yellow y, purple v, blue b; {len(hues)} pictures) {bad_h or ""}')
     atlas = json.loads((RP / 'assets/minecraft/atlases/items.json').read_text(encoding='utf-8'))
     srcs = {s_.get('resource') for s_ in atlas['sources']}
     check(all(G.NS_TEX + k in srcs for k in G.TEXTURES), 'rp: atlas sources')

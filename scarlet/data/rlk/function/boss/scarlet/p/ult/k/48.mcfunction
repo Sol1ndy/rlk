@@ -1,7 +1,8 @@
 # ULT pattern tick 48
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ultb1] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.2782f,0.805f,0.1458f],left_rotation:[-0.6846f,0.5948f,0.1769f,-0.3824f],scale:[0.26f,0.26f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_42] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_2"
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_44] run data modify entity @s item.components."minecraft:item_model" set value "rlk:mboss/hr_kit/sw_fan_1"
-tag @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_46] remove rlk_hr_trr
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_47,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[-0.1052f,0.8802f,0.2855f],left_rotation:[0.8058f,-0.0077f,-0.5725f,0.1516f],scale:[0.4915f,0.3f,1.7788f],right_rotation:[0f,0f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_47,tag=rlk_hr_tr_i1] run data merge entity @s {start_interpolation:0,transformation:{translation:[-0.1467f,0.8648f,0.2659f],left_rotation:[0.8757f,-0.0162f,-0.451f,0.172f],scale:[0.485f,0.3f,1.7553f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ultb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.4266f,0.7095f,0.105f],left_rotation:[-0.7003f,0.6297f,0.0977f,-0.3216f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_43] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v5"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_44] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v4"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_45] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v3"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_46] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v2"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_47] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v2"}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_48,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[-0.3405f,0.7412f,0.233f],left_rotation:[-0.0255f,-0.9241f,0.1777f,0.3372f],scale:[0.4186f,0.34f,1.7535f],right_rotation:[0f,-0.0052f,0f,1f]}}

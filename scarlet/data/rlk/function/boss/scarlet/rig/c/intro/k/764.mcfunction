@@ -9,5 +9,4 @@ data merge entity 524c4b4d-4852-4400-8000-000000000015 {start_interpolation:0,in
 data merge entity 524c4b4d-4852-4400-8000-000000000016 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.11316f,1.53393f,0.35265f],left_rotation:[0.15293f,-0.14958f,0.00441f,0.97684f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4852-4400-8000-000000000017 {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.08201f,0.64566f,0.27383f],left_rotation:[-0.692f,0.22182f,0.42822f,0.53718f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4852-4400-8000-000000000018 {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.08201f,0.64566f,0.27383f],left_rotation:[-0.692f,0.22182f,0.42822f,0.53718f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4852-4400-8000-00000000001a {start_interpolation:0,interpolation_duration:22,transformation:{translation:[-0.25f,0.5746f,0.16434f],left_rotation:[-0.692f,0.22182f,0.42822f,0.53718f],scale:[0f,0f,0f],right_rotation:[0f,0f,0f,1f]}}
 scoreboard players set @s hrRigSw 0

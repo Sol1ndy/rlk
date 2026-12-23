@@ -1,1 +1,1 @@
-# ending: the segments running across tick 1360, sent one tick after the snap.
+# ending: the segments running across tick 1360, sent two ticks after the snap.

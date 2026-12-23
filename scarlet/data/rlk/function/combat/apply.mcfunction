@@ -25,9 +25,9 @@ execute unless entity @s[tag=rlk_mb_scarlet] if score #crit tmp matches 0 run fu
 # round W (통합, 리뷰 T3-09): 홍련의 몸체에 뜨는 숫자는 작게, 그녀 옆에서(combat/text_normal_side) — 예비 동작 · 칼의 궤적을 가리지 않게
 execute if entity @s[tag=rlk_mb_scarlet] run function rlk:combat/text_normal_side
 
-# 타격 임팩트
+# 타격 임팩트 (진짜 피해는 컷신의 체력 단계다 — 칼자루 · 메치기 · 발차기에 칼을 휘두른 호가 뜨지 않게 한다)
 particle minecraft:crit ~ ~1 ~ 0.25 0.35 0.25 0.12 12
-particle minecraft:sweep_attack ~ ~1 ~ 0 0 0 0 1
+execute unless score #trueDmg tmp matches 1 run particle minecraft:sweep_attack ~ ~1 ~ 0 0 0 0 1
 execute if score #crit tmp matches 1 run particle minecraft:enchanted_hit ~ ~1 ~ 0.4 0.5 0.4 0.25 20
 # 기본공격 경직
 execute if score #stunHit tmp matches 1 run function rlk:mob/stun

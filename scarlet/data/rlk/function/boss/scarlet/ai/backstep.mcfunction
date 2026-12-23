@@ -5,3 +5,4 @@ scoreboard players set #ai_bs hr 1
 scoreboard players set #ai_mv hr 6
 scoreboard players set #rec hr 12
 function rlk:boss/scarlet/rig/play/backstep
+execute at @s rotated as @s rotated ~ 0 positioned ~ 201 ~ run function rlk:boss/scarlet/fx/p/kick_dust {r:9}

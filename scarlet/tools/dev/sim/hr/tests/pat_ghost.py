@@ -51,7 +51,7 @@ for g in api.GAUNTLETS:
     ck(f'{g}: {len(cuts)} cuts made / struck as the script', [(h['pt'], h['pt'] + h['tell']) for h in hz] == [(c[0], c[2]) for c in cuts],
        [(h['pt'], h['pt'] + h['tell']) for h in hz])
     ck(f'{g}: every cut a quiet parryable Electro disc r {api.CUT_R}, tier TC, no knockback',
-       all((h['kind'], h['r'], h['np'], h['kb'], h['dmg'], h['quiet'], h['el']) == (1, round(api.CUT_R * 10), 0, 0, api.DMG['TC'], 1, api.ELEC)
+       all((h['kind'], h['r'], h['np'], h['kb'], h['dmg'], h['quiet'], h['el']) == (1, round(api.CUT_R * 10), 0, 0, api.DMG['TC'], 1, api.HIT_EL)
            for h in hz), [(h['kind'], h['r'], h['np'], h['kb'], h['dmg']) for h in hz][:3])
     cues = sorted(t - t0 for t, c, a in s.kitl[k0:] if c == 'snd/parry_cue')
     ck(f'{g}: the parry cue at every lock tick (strike - {api.LOCK_LEAD})', cues == [c[1] for c in cuts], cues)

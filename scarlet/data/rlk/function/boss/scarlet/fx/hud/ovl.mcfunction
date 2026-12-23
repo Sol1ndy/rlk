@@ -4,7 +4,7 @@
 # in + hold + out rests the F5 crosshair title meanwhile. A running line keeps its text on the overlay (else the
 # subtitle is blanked first), the overlay then fading by opacity steps (F2, HR-30). `negative` is an approximation
 # (titles can only paint over the screen).
-execute unless data storage rlk:hr fx{init:2b} run function rlk:boss/scarlet/fx/e/init
+execute unless data storage rlk:hr fx{init:3b} run function rlk:boss/scarlet/fx/e/init
 $data modify storage rlk:hr fx.ov set value {g:"$(g)"}
 $data modify storage rlk:hr fx.ov.ch set from storage rlk:hr fx.gl.$(g)
 $data modify storage rlk:hr fx.ov.gs set from storage rlk:hr fx.gs.$(g)

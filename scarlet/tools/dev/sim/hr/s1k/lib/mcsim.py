@@ -259,6 +259,8 @@ class Sim:
                 for kv in v.strip('{}').split(','):
                     o, r = kv.split('=')
                     res = [e for e in res if self.in_range(self.sc(('e', e.id), o), r)]
+            elif k in ('x_rotation', 'y_rotation'):
+                res = [e for e in res if self.in_range(e.rot[k[0] == 'x'], v)]
             elif k in ('dx', 'dy', 'dz', 'x', 'y', 'z'):
                 pass
         if sort == 'nearest':

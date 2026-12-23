@@ -334,132 +334,204 @@ def paint_glint(a, b):
     return ramp(GREYS, 0.6 * smooth(0.0, 0.8, r)) + (al,)
 
 
-CUE_GOLD = hexc('#FFD878')
-SW_INK = hexc('#1C0B2E')               # round V: the dark rim of every tell (a tint multiplies it: it stays dark)
+CUE_GOLD = hexc('#FFC95C')
+CUE_ROSE = hexc('#C2184E')
 
 
 def paint_cue(a, b):
-    """cue frame 0 (HA-07, review H-A: the parry cue at her blade): a white-gold sparkle that reads from the F5 camera on
-    the crimson P2 field: a bright white core with a warm gold rim, four long white rays that reach the card's edge (alpha
-    >= 0.5 to 80 % of the half-width) and four short diagonal rays; painted in colour (the kit tints it white). Unlike
-    glint_0 (a soft dot whose rays fade at a third of the card) it fills the card it is given."""
+    """cue frame 0 (HA-07: the parry cue at her blade; repainted 12-22f): a sparkle of light, painted in colour: a white-hot core,
+    four long tapering rays to the card's edge (white, gold at their sides), four short diagonal ones, and round it all a soft
+    crimson glow. The glow is what sets it off from her white hat and the pale straw field (review v C2): round V's hard black
+    outline did that too, but it read as a paper cut-out."""
     r = math.hypot(a, b)
 
     def ray(u, v, reach, w0):
         t = abs(u) / reach
         if t >= 1:
             return 0.0
-        return glow(abs(v), w0 * (1 - t) ** 0.7 + 0.03, 1.0) * (1 - t ** 4)
+        w = w0 * (1 - t) ** 1.25 + 0.012
+        return clamp01(1.25 * (1 - abs(v) / w)) * (1 - t ** 3) if abs(v) < w else 0.0
     d1, d2 = (a + b) / 1.4142, (a - b) / 1.4142
-    core = glow(r, 0.27, 1.0)
-    halo = 0.6 * glow(r, 0.45, 1.0)
-    main = max(ray(a, b, 0.99, 0.13), ray(b, a, 0.99, 0.13))
-    diag = 0.9 * max(ray(d1, d2, 0.62, 0.09), ray(d2, d1, 0.62, 0.09))
-    al = max(core, halo, main, diag)
-    if al < 0.04:
+    core = clamp01(1.5 * (1 - r / 0.2)) if r < 0.2 else 0.0
+    star = max(core, ray(a, b, 1.0, 0.115), ray(b, a, 1.0, 0.115), 0.92 * ray(d1, d2, 0.56, 0.075), 0.92 * ray(d2, d1, 0.56, 0.075))
+    fat = max(ray(a, b, 1.0, 0.24), ray(b, a, 1.0, 0.24), 0.8 * ray(d1, d2, 0.62, 0.17), 0.8 * ray(d2, d1, 0.62, 0.17), glow(r, 0.36, 1.2))
+    out = CUE_ROSE + (clamp01(max(0.8 * glow(r, 0.8, 0.95), 0.0)),)                       # the crimson glow
+    out = over(mix(CUE_ROSE, CUE_GOLD, smooth(0.1, 0.55, fat)) + (clamp01(0.95 * fat),), out)      # gold sides
+    out = over(mix(CUE_GOLD, WHITE, smooth(0.0, 0.5, star)) + (star,), out)
+    return out if out[3] >= 0.06 else CLEAR
+
+
+# ---- the blade's trail (round V lane VB, round W lane WB; repainted 12-22f) --------------------------------------------------------
+# What the blade leaves behind it in a cut is a sheet of light: white-hot along the way of the tip, then the colour of the hit, dying
+# into a deeper hue toward the hilt, drawn out in fine lines along the way it went, and thinning from the inside out as it ages: the
+# newest part is broad and white, the oldest a thread at the rim, so a whole cut reads as one tapering crescent. No outlines: the deep
+# hue at the inner side is what it stands out by on the pale straw of the P1 field (review v C2, w T3-08), and it covers little of the
+# frame (T3-11: the inner part is thin and gone after three ticks).
+#   p a parryable hit: white, gold, her crimson   y the yellow flash's: white, yellow, amber   v the purple one's   b the blue one's
+SW_RAMP = {'p': (hexc('#FFFDF3'), hexc('#FFD27A'), hexc('#D22B5A')), 'y': (hexc('#FFFFEE'), hexc('#FFDC2E'), hexc('#D07A00')),
+           'v': (hexc('#FFF4FF'), hexc('#CB72FF'), hexc('#5F22B4')), 'b': (hexc('#F2FAFF'), hexc('#4FA8FF'), hexc('#173FB8'))}
+SW_COLS = tuple(SW_RAMP)               # the order of the colour columns of a sheet
+SW_N = 8                               # the frames of a swept piece: one a tick, 0 = just opened
+SW_IN = (0.46, 0.54, 0.62, 0.69, 0.76, 0.82, 0.87, 0.91)       # its inner edge (share of the tip's radius / the strip's length)
+SW_A = (0.94, 0.86, 0.74, 0.61, 0.48, 0.36, 0.25, 0.16)        # its strength
+SW_ARC_TAN = 0.46                      # the sector's edges: a = +-SW_ARC_TAN b (blade.ARC_TAN)
+SW_PX, SW_IN0 = (32, 48), 0.4          # the sector's sprite: its pixels, and the radius its first row stands for
+
+
+def _strand(r):
+    """the fine lines along the way of the blade: 0..1 over the radius, the same in every frame"""
+    return clamp01(0.75 * vnoise(r * 34.0, 3.7) + 0.4 * vnoise(r * 90.0, 9.1))
+
+
+def _swept(r, k, c):
+    """the swept piece's look at r (0 the blade's base .. 1 the way of its tip), frame k, colour c"""
+    lo = SW_IN[k]
+    if r <= lo or r > 1.0:
         return CLEAR
-    # round V (lane VB; review v C2): a dark rim round the star's body (the core and the rays) - where the old sprite faded out
-    # softly into whatever was behind it (her white hat, the pale straw grass of the P1 field) it now ends in ink
-    shape = max(core, main, diag)
-    if 0.08 <= shape < 0.42:
-        return SW_INK + (0.9,)
-    gold = smooth(0.06, 0.22, r) * (1 - smooth(0.3, 0.55, r)) + 0.35 * smooth(0.55, 1.0, r)
-    if shape >= 0.42:
-        return mix(WHITE, CUE_GOLD, gold) + (1.0,)
-    return mix(WHITE, CUE_GOLD, gold) + (min(1.0, al * 0.6),)
+    white, main, deep = SW_RAMP[c]
+    age = k / (SW_N - 1)
+    u = (r - lo) / (1 - lo)
+    n = _strand(r)
+    heat = smooth(0.74 + 0.1 * age, 0.96, u) * (1 - 0.45 * age)            # white-hot at the rim only, cooling
+    col = mix(mix(deep, main, smooth(0.30 + 0.12 * age, 0.72 + 0.12 * age, u)), white, heat)
+    lines = 0.34 + 0.66 * smooth(0.25 + 0.2 * age, 0.65 + 0.2 * age, n)    # strands of light with thin air between them
+    lines += (1 - lines) * smooth(0.62, 0.9, u)                            # (the rim itself is whole)
+    al = SW_A[k] * (0.2 + 0.8 * smooth(0.0, 0.8, u)) * lines * smooth(0.0, 0.16, u)
+    return col + (clamp01(al),)
 
 
-# ---- round V (lane VB) / round W (lane WB; w_brief.md §2 WB): the blade's trail ---------------------------------------------------
-# All are neutral (white, tinted per hit) with a DARK rim: a tell must read on the pale straw grass and her white hat of the P1
-# field as well as on the crimson P2 field (review v C2; review w T3-08: round V's white-gold line was lost on the P1 wheat).
-SW_CORE = 0.56                         # the band / ribbon's bright core: this share of the card's width (blade.RIB_CORE); ink
-#                                        on both sides of it (each 0.18 of the width): it reads on the pale P1 wheat by its border
-SW_ARC_TAN = 0.5                       # the sector's edges: a = +-SW_ARC_TAN b (blade.ARC_TAN)
-SW_ALPHA = (1.0, 0.62, 0.3)            # the fading frames
-# the swept piece (sector / strip): a bright ribbon along the tip's way (the outer RIBBON of the radius / the strip's length),
-# ink at its outer edge, and only a faint fill inward (review w T3-11: round V's full translucent sheet covered up to 45 % of
-# the frame when she cut near the camera)
-SW_RIB_IN, SW_RIB_OUT, SW_FILL_IN, SW_INK_W = 0.68, 0.92, 0.42, 0.06   # ink at both edges of the ribbon
+def _sector(a, b, px, b0):
+    """Is the pixel of the point (a, b) part of a sector's sprite (px pixels, its rows from b0 to 1)? Whole pixels, and one more on each
+    side than the straight sides have: neighbouring pieces overlap by it, the nearer one hides under the farther (blade.lay)."""
+    ca = (math.floor((a + 0.5) * px[0]) + 0.5) / px[0] - 0.5
+    cb = b0 + (math.floor((b - b0) / (1 - b0) * px[1]) + 0.5) / px[1] * (1 - b0)
+    return abs(ca) <= SW_ARC_TAN * cb + 1.0 / px[0]
 
 
-def make_sw_rib(k):
-    """sw_rib frame k (a lance card, a across its width -0.5 .. 0.5, b along its length: the band on the blade, a ribbon behind
-    her, a struck line, a piece's rim wall): a solid bright core SW_CORE of the width, a dark rim, even along its length; frames
-    1, 2 = the same at SW_ALPHA (the fade)."""
-    A = SW_ALPHA[k]
-
-    def paint(a, b):
-        x = abs(a) * 2
-        if x <= SW_CORE:
-            return WHITE + (A,)
-        if x <= 0.92:
-            return SW_INK + (0.9 * A,)
-        return SW_INK + (0.9 * A * (1 - smooth(0.92, 1.0, x)),)
-    return paint
+def make_sw_arc(c, k):
+    """sw_arc_<c><k> (sw_fan's swept wedge: a flat card, the apex at a 0 b 0, the axis along b; the chord b = 1 between its corners is
+    the way of the tip: the card is squeezed across to each piece's angle, and a circle would bulge past it)"""
+    return lambda a, b: _swept(b, k, c) if _sector(a, b, SW_PX, SW_IN0) else CLEAR
 
 
-def _swept(r, A):
-    """the swept piece's profile at r (the share of the tip's radius / the strip's length from the blade's base)"""
-    if r > 1.0 or r < SW_FILL_IN:
-        return CLEAR
-    if r >= SW_RIB_OUT:
-        return SW_INK + (0.9 * A,)
-    if r >= SW_RIB_IN:
-        return WHITE + (A,)
-    if r >= SW_RIB_IN - SW_INK_W:
-        return SW_INK + (0.8 * A,)
-    t = (r - SW_FILL_IN) / (SW_RIB_IN - SW_INK_W - SW_FILL_IN)
-    return mix(hexc('#D8D8D8'), WHITE, t) + (A * (0.12 + 0.3 * t),)
-
-
-def make_sw_arc(k):
-    """sw_arc frame k (sw_fan's swept wedge: a flat card, the apex at a 0 b 0, the axis along b): the chord b = 1 between its
-    corners (the tips of the two blade positions) as a bright ribbon with ink outside it, a faint fill inward; cut hard on the two
-    edges a = +-SW_ARC_TAN b so that the pieces of a sweep close up; frames 1, 2 = the same at SW_ALPHA (the fade). (The rim is
-    the chord, not a circle: the card is squeezed across to each piece's angle, and a circle would bulge past the tip's way.)"""
-    A = SW_ALPHA[k]
-
-    def paint(a, b):
-        if b <= 0 or abs(a) > SW_ARC_TAN * b:
-            return CLEAR
-        return _swept(b, A)
-    return paint
+def _sheet(a, look):
+    """a sheet of the four colours side by side (a -0.5 .. 0.5): look(colour, x across its own column -1 .. 1)"""
+    i = min(3, max(0, int((a + 0.5) * 4)))
+    return look(SW_COLS[i], ((a + 0.5) * 4 - i) * 2 - 1)
 
 
 def make_sw_quad(k):
-    """sw_quad frame k (sw_quad's strip between two blade lines: a flat card, a across the way, b from the blade's base 0 to the
-    tip 1): the same profile as the sector along b."""
-    A = SW_ALPHA[k]
+    """sw_quad_<k> (sw_quad's strip between two blade lines, b from the blade's base 0 to the tip 1): the same look as the sector,
+    the four colours side by side (it is even across the way)"""
+    return lambda a, b: _sheet(a, lambda c, _x: _swept(b, k, c))
 
+
+def make_sw_wall(k):
+    """sw_wall_<k> (the rim of a piece, standing on the way of the tip: what is seen of a flat cut from its own height), b across its
+    height: a line of light, soft to both sides; the four colours side by side"""
+    def look(c, y):
+        white, main, deep = SW_RAMP[c]
+        d = abs(y)
+        t = clamp01(1 - d)
+        return mix(mix(deep, main, smooth(0.1, 0.5, t)), white, smooth(0.55, 0.95, t) * (1 - 0.08 * k)) + (SW_A[k] * t ** 1.6,)
+    return lambda a, b: _sheet(a, lambda c, _x: look(c, 2 * b - 1))
+
+
+SW_TIP_A = (0.42, 0.26, 0.13)          # the three frames of the line the tip leaves when the blade is only being moved
+
+
+def _tipline(r, k):
+    t = 1 - abs(r - 0.955) / 0.045
+    return WHITE + (SW_TIP_A[k] * smooth(0.0, 0.8, t),) if t > 0 else CLEAR
+
+
+def make_sw_tip(k):
+    """sw_tip_<k> (neutral, tinted): the blade raised, lowered, carried round: only a thin faint line along the way of its tip (a
+    wind-up must not look like a cut); the sector's shape"""
+    return lambda a, b: _tipline(b, k) if _sector(a, b, (16, 16), 0.8) else CLEAR
+
+
+def paint_sw_tipq(a, b):
+    """sw_tipq (neutral, tinted): the same for a strip, its three frames side by side (columns 0 - 2)"""
+    k = int((a + 0.5) * 4)
+    return _tipline(b, k) if k < 3 else CLEAR
+
+
+def make_sw_band(c):
+    """sw_band_<c> (the light on her blade in a cut, from the wind-up on where it is unparriable; a lance card, a across it, b from the guard 0 to the tip 1): a soft glow round the
+    blade, brighter toward the tip, that lets the steel show; c None = neutral (tinted) and faint: the blade between two cuts"""
     def paint(a, b):
-        return _swept(b, A)
+        d = abs(a) * 2
+        if d >= 1:
+            return CLEAR
+        t = 1 - d
+        along = smooth(0.0, 0.22, b) * (0.62 + 0.38 * b) * (1 - 0.6 * smooth(0.94, 1.0, b))
+        if c is None:
+            return WHITE + (0.30 * t ** 1.7 * along,)
+        white, main, deep = SW_RAMP[c]
+        return mix(mix(deep, main, smooth(0.05, 0.45, t)), white, smooth(0.5, 0.95, t)) + (0.86 * t ** 1.5 * along,)
     return paint
 
 
+SW_RIB_A = (0.92, 0.6, 0.3)
+
+
+def _beam(c, x, k, heat=1.0):
+    """a beam of light across its width x -1 .. 1"""
+    white, main, deep = SW_RAMP[c]
+    t = clamp01(1 - abs(x))
+    return mix(mix(deep, main, smooth(0.08, 0.5, t)), white, heat * smooth(0.5, 0.9, t)) + (SW_RIB_A[k] * t ** 1.35,)
+
+
+def make_sw_rib(k):
+    """sw_rib_<k> (a lance card: the ribbon behind her where her body carries the blade; b 0 where the move began .. 1 at her hand; the
+    four colours side by side): a comet's tail, thin and dim where it began, broad and bright at her hand, in long strands"""
+    def look(c, x, b):
+        w = 0.25 + 0.75 * smooth(0.0, 0.85, b)
+        if abs(x) >= w:
+            return CLEAR
+        r, g, bl, al = _beam(c, x / w, k)
+        n = vnoise(x * 5.0 + 11.0, b * 2.2 + 4.0)
+        return (r, g, bl, al * (0.18 + 0.82 * smooth(0.0, 0.7, b)) * (0.62 + 0.38 * n))
+    return lambda a, b: _sheet(a, lambda c, x: look(c, x, b))
+
+
+def make_sw_wave(k):
+    """sw_wave_<k> (a lance card: the struck line of a hit beyond her blade's reach; the four colours side by side): a slash of light
+    tapering to both ends"""
+    def look(c, x, b):
+        w = max(1e-6, (4 * b * (1 - b))) ** 0.55 * (1.0, 0.75, 0.5)[k]
+        return _beam(c, x / w, k) if abs(x) < w else CLEAR
+    return lambda a, b: _sheet(a, lambda c, x: look(c, x, b))
+
+
 def paint_sw_head(a, b):
-    """sw_head (round V's path head; now the flashes' rimmed star only): a round white core, four short rays, a dark rim."""
+    """sw_head (the star in the middle of the flashes; neutral, tinted): a bright four-ray star with a soft halo. (Until 12-22e it had a
+    black outline.)"""
     r = math.hypot(a, b)
-    ang = math.atan2(b, a)
-    reach = 0.42 + 0.44 * abs(math.cos(2 * ang)) ** 8
-    if r <= reach:
-        return WHITE + (1.0,)
-    if r <= reach + 0.13:
-        return SW_INK + (0.92,)
-    return SW_INK + (0.92 * (1 - smooth(reach + 0.13, reach + 0.2, r)),)
+
+    def ray(u, v):
+        t = abs(u)
+        w = 0.2 * (1 - t) ** 1.3 + 0.01
+        return clamp01(1.4 * (1 - abs(v) / w)) * (1 - t ** 3) if abs(v) < w and t < 1 else 0.0
+    star = max(ray(a, b), ray(b, a), clamp01(1.4 * (1 - r / 0.3)) if r < 0.3 else 0.0)
+    out = over(WHITE + (star,), hexc('#C8C8C8') + (0.62 * glow(r, 0.85, 1.0),))
+    return out if out[3] >= 0.06 else CLEAR
 
 
 def paint_star4(a, b):
-    """glint frame 1 (star4): a slim four-point star inside a thin circle (A9's chest star; neutral)."""
+    """glint frame 1 (star4: the purple flash; neutral, tinted): a bold four-ray star in a thin circle. It stands behind her, so what is
+    seen of it is the outer half of its rays: they stay broad that far and run to a point at the edge of the card. (Until 12-22e they
+    kept their breadth to the end: a bar cross in a ring.)"""
     r = math.hypot(a, b)
-    ang = math.atan2(b, a)
-    k = abs(math.cos(2 * ang))
-    reach = 0.18 + 0.78 * k ** 6
-    star = (1 - smooth(reach - 0.05, reach + 0.02, r)) if r < reach + 0.05 else 0.0
-    ring = glow(abs(r - 0.82), 0.035, 0.9)
-    al = max(star, ring)
-    if al < 0.05:
-        return CLEAR
-    return ramp(GREYS, 0.5 * r) + (al,)
+
+    def ray(u, v):
+        t = abs(u)
+        w = 0.17 * (1 - t ** 2.4) + 0.01
+        return clamp01(1.9 * (1 - abs(v) / w)) * (1 - t ** 6) if t < 1 and abs(v) < w else 0.0
+    star = max(ray(a, b), ray(b, a), clamp01(1.4 * (1 - r / 0.3)) if r < 0.3 else 0.0)
+    out = over(ramp(GREYS, 0.35 * r) + (star,), hexc('#C8C8C8') + (max(0.5 * glow(r, 0.7, 1.0), glow(abs(r - 0.8), 0.045, 0.8)),))
+    return out if out[3] >= 0.06 else CLEAR
 
 
 def make_shard(k):
@@ -556,18 +628,39 @@ def paint_tell_flare(a, b):
 
 
 # ----------------------------------------------------------------------------- the ghost: mist, ribbons, sparkles, flash, bubble
+PUFF_N = 4
+_PUFF = ((0.02, -0.10, 0.54), (-0.40, -0.20, 0.42), (0.42, -0.22, 0.40), (-0.20, 0.20, 0.42), (0.26, 0.16, 0.40), (-0.64, -0.06, 0.31), (0.66, -0.08, 0.29),
+         (0.04, 0.42, 0.33), (-0.44, 0.30, 0.27), (0.50, 0.26, 0.26))
+
+
+def make_puff(k):
+    """puff frame k (neutral: the lilac mist of the ghost and the dust of the ground, by its tint; fx/e/age_out steps through them): lumps
+    of a small cloud, thin toward the rim and nowhere solid, lighter where they swell up. From frame to frame the lumps go apart, thin
+    out and tear open at their thin places: it does not shrink. (One picture that shrank away looked like a pebble; until 12-22e it was a
+    disc of lilac with a hard bright rim: a landing threw up purple balls.)"""
+    top, cut, wide = (0.62, 0.50, 0.38, 0.29)[k], (0.10, 0.27, 0.46, 0.66)[k], 1 + 0.06 * k
+    rnd = random.Random(31)
+    lumps = [(x * wide, y * wide, r * rnd.uniform(0.92, 1.08)) for x, y, r in _PUFF]
+
+    def paint(a, b):
+        d, hi = 0.0, 0.0
+        for x, y, r in lumps:
+            q = 1 - ((a - x) ** 2 + (b - y) ** 2) / (r * r)
+            if q > 0:
+                d += q * q
+                hi = max(hi, q * smooth(-0.5, 0.7, (b - y) / r))        # (the upper side of each lump catches the light)
+        n = 0.6 * fbm(a * 3.1 + 4.0, b * 3.1 + 1.0) + 0.4 * fbm(a * 7.3 + 11.0, b * 7.3 + 2.0)
+        v = d * (0.45 + 1.1 * n) - cut * (0.35 + 1.3 * (1 - n))
+        al = top * smooth(0.0, 0.55, v) * (1 - smooth(0.82, 1.0, math.hypot(a, b)))
+        if al < 0.05:
+            return CLEAR
+        return mix(hexc('#BDB6B4'), WHITE, clamp01(0.35 + 0.75 * hi)) + (al,)
+    return paint
+
+
 def make_ghost(k):
-    """ghost_burst frame k: 0 a lilac-white mist puff, 1 white-lilac ribbon strands (the silhouette traced), 2 sparkles."""
+    """ghost_burst frame k: 1 white-lilac ribbon strands (the silhouette traced), 2 sparkles. (Its frame 0 was the puff: make_puff.)"""
     rnd = random.Random(90 + k)
-    if k == 0:
-        def paint(a, b):
-            r = math.hypot(a, b)
-            n = fbm(a * 2.8 + 4.0, b * 2.8 + 1.0)
-            al = (1 - smooth(0.35 + 0.35 * n, 0.95, r)) * 0.8
-            if al < 0.05:
-                return CLEAR
-            return mix(WHITE, LILAC, 0.25 + 0.6 * smooth(0.0, 0.9, r)) + (al,)
-        return paint
     if k == 1:
         strands = []
         for i in range(4):
@@ -624,62 +717,39 @@ def paint_bubble(a, b):
 
 
 # ----------------------------------------------------------------------------- the afterimage silhouette (a -0.25..0.25, b 0..1)
-AI_S = 2.65        # S2d (request s2d-1): >= HAT_TOP 2.30 + 0.05 and >= 2 x BRIM_D (the brim fits the card's half width 0.25 x AI_S)
+AI_S = 2.4         # b: the card's height (its width half of it: the hat's brim fits)
+AI_N = 3           # frames: whole, coming apart, nearly gone
+# her outline in blocks (x, y), feet at y 0, as capsules (x0, y0, x1, y1, radius at the first end, at the second), after her model at the first
+# step of a dash seen from the front: the hat's brim and crown, the head, the trunk, the arms swung out, the legs astride
+AI_BODY = ((-0.50, 1.72, 0.50, 1.72, 0.07, 0.07), (0.0, 1.80, 0.0, 1.92, 0.25, 0.23), (0.0, 1.40, 0.0, 1.56, 0.26, 0.27), (0.0, 1.10, 0.0, 0.66, 0.27, 0.25),
+           (-0.22, 1.10, -0.46, 0.80, 0.15, 0.11), (0.22, 1.10, 0.46, 0.84, 0.15, 0.11), (-0.14, 0.62, -0.27, 0.12, 0.15, 0.12), (0.14, 0.62, 0.25, 0.12, 0.15, 0.12))
 
 
-def paint_afterimage(a, b):
-    """afterimage: one translucent lilac silhouette of her, the player-size figure (S2d): 2.0 b to the head top, the hat crown
-    2.31, feet at b 0, 2.65 b tall at scale 2.65 (the flat round brim hat, the square head, the body and two legs, her slim
-    arms, the long sword held low at her side; ORIGINAL design)."""
-    x = a * AI_S
-    y = b * AI_S
-    inside = 0.0
-    # the hat: the flat brim at y 2.00 and the crown
-    if abs(y - 2.00) < 0.035 and abs(x) < 0.66:
-        inside = 1.0
-    if 2.00 <= y <= 2.31 and abs(x) < 0.25:
-        inside = 1.0
-    # the head (square)
-    if 1.49 <= y <= 2.02 and abs(x) < 0.28:
-        inside = 1.0
-    # the torso and the two legs
-    if 0.74 <= y <= 1.50 and abs(x) < 0.265:
-        inside = 1.0
-    if 0.0 <= y <= 0.75 and 0.01 < abs(x) < 0.265:
-        inside = 1.0
-    # the slim arms (3 px + the sleeve layer: 0.11 b half-width, shoulders +-0.344); the left arm (+x) forward with the sword
-    if seg_dist(x, y, -0.344, 1.40, -0.39, 0.78) < 0.11:
-        inside = 1.0
-    if seg_dist(x, y, 0.344, 1.40, 0.42, 0.86) < 0.11:
-        inside = 1.0
-    # the sword: a thin line down-forward from the left hand
-    if seg_dist(x, y, 0.42, 0.86, 0.63, 0.10) < 0.022:
-        inside = max(inside, 0.9)
-    if inside <= 0:
-        return CLEAR
-    rim = 0.0
-    for dx, dy in ((0.05, 0), (-0.05, 0), (0, 0.05), (0, -0.05)):
-        if paint_inside(x + dx, y + dy) <= 0:
-            rim = 1.0
-    col = mix(LILAC, RIM, 0.55 * rim) if rim else mix(LILAC_DEEP, LILAC, 0.55 + 0.25 * fbm(x * 3, y * 3))
-    return col + ((0.85 if rim else 0.62) * inside,)
+def ai_dist(x, y):
+    """how far (x, y) lies outside her outline (b; inside: negative)"""
+    best = 9.0
+    for x0, y0, x1, y1, r0, r1 in AI_BODY:
+        dx, dy = x1 - x0, y1 - y0
+        t = clamp01(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))
+        best = min(best, math.hypot(x - x0 - t * dx, y - y0 - t * dy) - (r0 + (r1 - r0) * t))
+    return best
 
 
-def paint_inside(x, y):
-    """the silhouette mask at (x, y) in blocks (for the rim test of paint_afterimage; S2d: the player-size figure)"""
-    if abs(y - 2.00) < 0.035 and abs(x) < 0.66:
-        return 1.0
-    if 2.00 <= y <= 2.31 and abs(x) < 0.25:
-        return 1.0
-    if 1.49 <= y <= 2.02 and abs(x) < 0.28:
-        return 1.0
-    if 0.74 <= y <= 1.50 and abs(x) < 0.265:
-        return 1.0
-    if 0.0 <= y <= 0.75 and 0.01 < abs(x) < 0.265:
-        return 1.0
-    if seg_dist(x, y, -0.344, 1.40, -0.39, 0.78) < 0.11 or seg_dist(x, y, 0.344, 1.40, 0.42, 0.86) < 0.11:
-        return 1.0
-    return 0.0
+def make_afterimage(k):
+    """afterimage frame k: what the eye keeps of her where she dashed from: her outline in soft pale light, no line round it, the feet
+    already fading; it comes apart in rising wisps from frame to frame. (12-22f; before: a lilac cut-out with a bright line round it,
+    which stood in the air like a purple frame with the hat's brim for wings.)"""
+    def paint(a, b):
+        x, y = a * AI_S, b * AI_S
+        lift = 0.07 * k                                  # the wisps rise
+        body = smooth(0.05, -0.07, ai_dist(x, y - lift))
+        if body <= 0:
+            return CLEAR
+        n = fbm(x * 4.0 + 7.0, (y - 2.2 * lift) * 1.8 + 3.0) + 0.10 * (y - 1.0)
+        gone = 1.0 if k == 0 else smooth(*((0.34, 0.52), (0.47, 0.62))[k - 1], n)
+        al = (0.50, 0.40, 0.28)[k] * body * gone * smooth(0.0, 0.8, y)
+        return mix(LILAC, RIM, 0.45 + 0.55 * smooth(-0.02, -0.16, ai_dist(x, y - lift))) + (al,) if al >= 0.05 else CLEAR
+    return paint
 
 
 # ----------------------------------------------------------------------------- impacts, columns, streaks, bolts
@@ -712,10 +782,20 @@ def paint_column(a, b):
     tinted lilac / white); also qi_line's beam (lance)."""
     w = 0.125
     d = abs(a) / w
-    al = (1 - smooth(0.25, 1.0, d)) * smooth(0.0, 0.06, b) * (1 - smooth(0.75, 1.0, b))
+    al = math.exp(-(d / 0.55) ** 2) * smooth(0.0, 0.06, b) * (1 - smooth(0.75, 1.0, b))
     if al < 0.04:
         return CLEAR
-    return ramp(GREYS, 0.6 * d) + (al,)
+    return WHITE + (al,)                                 # (light thins out toward its edge, it does not turn grey: until 12-22e it did)
+
+
+def paint_core(a, b):
+    """light_core (a -0.125..0.125, b 0..1): the white heart of a beam (12-22f): the same shape as light_column, a third as wide. It lies on
+    the very same quads as the beam's tinted glow (the kind qbeam), where a second, thinner card was half hidden by the wider one."""
+    d = abs(a) / 0.125
+    al = max(math.exp(-(d / 0.13) ** 2), 0.55 * math.exp(-(d / 0.3) ** 2)) * smooth(0.0, 0.05, b) * (1 - smooth(0.78, 1.0, b))
+    if al < 0.04:
+        return CLEAR
+    return WHITE + (al,)
 
 
 _CL = random.Random(53)
@@ -813,6 +893,20 @@ def paint_scarlet_line(a, b):
     if al < 0.04:
         return CLEAR
     return mix(hexc('#FFF2F2'), CRIMSON, smooth(w * 0.15, w * 0.9, d) * 0.85 + 0.15 * (1 - u)) + (al,)
+
+
+def paint_hit_cut(a, b):
+    """hit_cut (a -1..1 the length, b -0.25..0.25): the cut her blade leaves across the player for a moment (12-22f): a long lens, a
+    little bent, drawn out to a point at both ends: white-hot along its middle, crimson and torn at its edge."""
+    u = 1 - a * a
+    if u <= 0:
+        return CLEAR
+    d = abs(b - 0.09 * (u - 0.55)) / (0.165 * u ** 1.35 + 0.004)
+    n = fbm(a * 7.0 + 9.0, b * 9.0 + 2.0)
+    al = 1 - smooth(0.60 + 0.30 * n, 0.95 + 0.30 * n, d)
+    if al < 0.05:
+        return CLEAR
+    return mix(mix(WHITE, hexc('#FFD9DE'), smooth(0.0, 0.3, d)), CRIMSON, smooth(0.25, 0.70, d)) + (al,)
 
 
 # ----------------------------------------------------------------------------- petals, leaves, motes

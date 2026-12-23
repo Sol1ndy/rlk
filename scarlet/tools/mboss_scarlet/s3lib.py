@@ -58,7 +58,7 @@ AT_OF = {'a8': 60, 'a13': 5}                   # repel {at} of each gauntlet's c
 CONSTS = api.CORE_CONSTS
 # HA-09: the gauge close (ai/ult_close) ran once; round W: the ribbon's length (core/sw/rib1), core/cam_ok's flag; round X
 # (body.py): the body rule's guard / separation
-FP_EXTRA = ('#ai_uc', '#sw_n', '#sw_x', '#sw_y', '#sw_z', '#sw_u', '#sw_c',
+FP_EXTRA = ('#ai_uc', '#hfx', '#sw_n', '#sw_x', '#sw_y', '#sw_z', '#sw_u', '#sw_c', '#sw_o',
             '#bx_px', '#bx_pz', '#bx_t', '#bx_nx', '#bx_nz', '#bx_dx', '#bx_dz', '#bx_qx', '#bx_qz', '#bx_a', '#bx_b', '#bx_u',
             '#bx_h', '#bx_k', '#bx_n', '#bx_d', '#bx_r', '#bx_ux', '#bx_uz', '#bx_p', '#bx_mx', '#bx_mz', '#bx_in', '#bx_al')
 FP_PATTERN_PREFIXES = tuple(f'#{k}_' for k in api.P1 + api.P2)   # the patterns' own scores (#<key>_<x>)
@@ -161,6 +161,16 @@ def fx(name, fallback=(), pos=None, **a):
     return placed(fx_lines(name, fallback, **a), pos or f'{AT_BODY} positioned ~ ~1.0 ~')
 
 
+def kick(r=12, pos=None):
+    """The ground answers her weight (12-22f): the kit's kick_dust (r tenths wide) on the floor under her, or at pos."""
+    return fx('kick_dust', pos=f'{pos or AT_BODY} positioned ~ {CY} ~', r=int(r))
+
+
+def dash(r, length):
+    """A dash's first step (12-22f): the dust under her and the petals she stirs up on her way (length b along her facing)."""
+    return [kick(r), fx('dash_petals', pos=f'{AT_BODY} positioned ~ {CY} ~', len=int(length * 10))]
+
+
 def fx_arc(r, c=api.C_LILAC, yaw=0, pitch=0, roll=0, h=1.0):
     """A sword-qi crescent (kit qi_arc {r,yaw,pitch,roll,c}, r in blocks; the kit args are offsets from the executor,
     which is rotated as the body), else a lilac dust fan at the reach."""
@@ -235,7 +245,7 @@ def anchored(anchor, lines, follow=False):
 
 
 def cue(pos=None):
-    """The parry cue (hr_design §2.1 code P): the pink sparkle glint api.CUE_KIT at her blade (anchor blade_mid; pos: execute
+    """The parry cue (hr_design §2.1 code P): the white-gold star api.CUE_KIT at her blade (anchor blade_mid; pos: execute
     subcommands of another point, e.g. a gauntlet's reappear point) + the sound api.CUE_SND; @s = the body."""
     name, a = api.CUE_KIT
     g = fx_lines(name, CUE_FB, **a)

@@ -650,6 +650,23 @@ SWAP = re.compile(r'function ' + re.escape(NS) + r'/m/(forearm_l|forearm_r|face)
 HAT_IDX = re.compile(r'scoreboard players set @s hrRigHat (\d)$')
 
 
+# 12-22f: a clip with a way in from the clip before (manifest `glide_in`, `chain_in`) has the first keys of the sword arm more than once: the
+# glide's behind `if score #gl hrRigT matches 1`, those after another clip (chain_in[i]) behind `matches i + 2`, the guard's behind `unless`
+GATE = re.compile(r'execute (if|unless) score #gl hrRigT matches (\d)(?:\.\.(\d))? run (.*)$')
+
+
+def key_lines(f, gl=0):
+    """The lines of a key file as they run with #gl hrRigT at this value (0 from the guard, 1 after the glide, 2.. chain_in)."""
+    out = []
+    for line in (f.read_text().splitlines() if f.exists() else []):
+        m = GATE.match(line)
+        if m is None:
+            out.append(line)
+        elif (int(m.group(2)) <= gl <= int(m.group(3) or m.group(2))) == (m.group(1) == 'if'):
+            out.append(m.group(4))
+    return out
+
+
 def shown_at(tgt, n, t):
     frm, to, t0, d = tgt[n]
     if d == 0 or t >= t0 + d or frm is None:
@@ -658,26 +675,32 @@ def shown_at(tgt, n, t):
     return {'t': [a + (b - a) * u for a, b in zip(frm['t'], to['t'])], 'q': slerp(frm['q'], to['q'], u), 's': [a + (b - a) * u for a, b in zip(frm['s'], to['s'])]}
 
 
+def tick_file(clip, t):
+    """The key file of clip tick t in a running clip. A loop with a lead-in (manifest `lead`, 12-22f: its k/0 is the start key of the first
+    cycle after rig/play) keeps the ticks 0 .. lead - 1 of its later cycles in the files len .. len + lead - 1."""
+    c = MAN['clips'][clip]
+    return t + c['len'] if t < c.get('lead', 0) else t
+
+
 def replay(clip):
-    """Per tick: ({part: (shown transform, snapped this tick)}, {hand / face models}, hat state index) from the key files."""
+    """Per tick: ({part: (shown transform, snapped this tick)}, {hand / face models}, hat state index) from the key files (of a loop
+    with a lead-in: a later cycle)."""
     cd = RIG / 'c' / clip / 'k'
     L = MAN['clips'][clip]['len']
     tgt, out, mdl, hat = {}, [], {'forearm_l': PART['forearm_l']['model'], 'forearm_r': PART['forearm_r']['model'], 'face': PART['face']['model']}, None
     for t in range(L + 1):
-        f = cd / f'{t}.mcfunction'
-        if f.exists():
-            for line in f.read_text().splitlines():
-                m = KEY.match(line)
-                if m and m.group(1) in UUID2PART:
-                    n = UUID2PART[m.group(1)]
-                    tgt[n] = (shown_at(tgt, n, t) if n in tgt else None, parse_tf(m.group(3)), t, int(m.group(2)))
-                    continue
-                m = SWAP.match(line)
-                if m:
-                    mdl[m.group(1)] = MAN['look_models']['hands'][m.group(1)][m.group(2)] if m.group(1) != 'face' else MAN['look_models']['face'][m.group(2)]
-                m = HAT_IDX.match(line)
-                if m:
-                    hat = int(m.group(1))
+        for line in key_lines(cd / f'{tick_file(clip, t)}.mcfunction'):
+            m = KEY.match(line)
+            if m and m.group(1) in UUID2PART:
+                n = UUID2PART[m.group(1)]
+                tgt[n] = (shown_at(tgt, n, t) if n in tgt else None, parse_tf(m.group(3)), t, int(m.group(2)))
+                continue
+            m = SWAP.match(line)
+            if m:
+                mdl[m.group(1)] = MAN['look_models']['hands'][m.group(1)][m.group(2)] if m.group(1) != 'face' else MAN['look_models']['face'][m.group(2)]
+            m = HAT_IDX.match(line)
+            if m:
+                hat = int(m.group(1))
         out.append(({n: (shown_at(tgt, n, t), tgt[n][3] == 0 and tgt[n][2] == t) for n in api.PARTS if n in tgt}, dict(mdl), hat))
     return out
 
@@ -898,7 +921,9 @@ def an_gap(a, ta, b, tb, names=None):
 
 
 L_ = lambda c: MAN['clips'][c]['len']      # noqa: E731
-HANDOVER = [('intro', L_('intro'), 'intro_end', 0, None, .03), ('intro_end', L_('intro_end'), 'idle', 0, None, .03),
+# (idle, 12-22f: the breath of the loop keeps the sword hand clear of her chest, planned over the whole loop: at its tick 0 the hand stands
+# 0.037 b off the bare stance the cutscene ends in; the idle blends in over 5 ticks)
+HANDOVER = [('intro', L_('intro'), 'intro_end', 0, None, .03), ('intro_end', L_('intro_end'), 'idle', 0, None, .04),
             ('cs1', L_('cs1'), 'lead60', 0, None, .03), ('lead60', L_('lead60'), 'g_brim', 14, None, .03),
             ('lead5', L_('lead5'), 'g_brim', 14, None, .03), ('lead_re', L_('lead_re'), 'g_brim', 14, None, .03),
             ('ending', L_('ending'), 'ev_give', 0, None, .03), ('ending', L_('ending'), 'ev_toast', 0, None, .03),
@@ -1062,8 +1087,7 @@ def steady(clip):
     lines = {}
     for g, t in enumerate(order):
         if t not in lines:
-            f = cd / f'{t}.mcfunction'
-            lines[t] = f.read_text().splitlines() if f.exists() else []
+            lines[t] = key_lines(cd / f'{tick_file(clip, t)}.mcfunction')
         for line in lines[t]:
             m = KEY.match(line)
             if m and m.group(1) in UUID2PART:
@@ -1152,6 +1176,12 @@ if SKEL:
             if set(got) != set(w['uv']) or any(abs(a - b) > 1e-4 for k in got for a, b in zip(got[k], w['uv'][k])):
                 return 'uv'
         return ''
+    # 12-22f: the sides of an elbow or a knee are no longer one plane: the lower limb's box JOINT px wider than the avatar's on both sides, the
+    # thigh's as much narrower (scarlet_geometry.mjs JOINT); all the rest is the avatar's box
+    JOINT = {**{m: .02 for m in AV if m.startswith(('forearm_', 'shin_'))}, 'thigh_r': -.02, 'thigh_l': -.02}
+
+    def widened(els, d):
+        return [{**e, 'from': [e['from'][0] - d, *e['from'][1:]], 'to': [e['to'][0] + d, *e['to'][1:]]} for e in els]
     body_bad, n_rp, tab_bad = [], 0, []
     for m in sorted(AV):
         ref = avatar(m)
@@ -1160,11 +1190,12 @@ if SKEL:
             why = same_els(ref, classic(m))
             if why:
                 tab_bad.append(f'{m}: {why}')
-        why = same_els(item_model(f'rlk:mboss/scarlet/{m}')['elements'], ref or classic(m))
+        why = same_els(item_model(f'rlk:mboss/scarlet/{m}')['elements'], widened(ref or classic(m), JOINT.get(m, 0)))
         if why:
             body_bad.append(f'{m}: {why}')
-    check(f'body: the {len(AV)} body models equal the player avatar\'s two elements exactly (from / to, the six face UVs; {n_rp} against '
-          f'the RP\'s avatar models, {len(AV) - n_rp} against the spec table)', len(AV) == 15 and not body_bad, '; '.join(body_bad[:5]))
+    check(f'body: the {len(AV)} body models equal the player avatar\'s two elements exactly but for the 0.02 px between the side planes at an elbow, a knee '
+          f'and the hip (from / to, the six face UVs; {n_rp} against the RP\'s avatar models, {len(AV) - n_rp} against the spec table)',
+          len(AV) == 15 and len(JOINT) == 10 and not body_bad, '; '.join(body_bad[:5]))
     if n_rp:
         check(f'body: the test\'s spec table reproduces the RP\'s avatar models ({n_rp})', not tab_bad, '; '.join(tab_bad[:5]))
     # S2d round 2: the arm boxes' width follows the skin's own arm layout (a slim skin paints 3 + 3 columns on its arm tops and
@@ -1636,7 +1667,7 @@ if SUPT and DIMS and SKEL:
                 continue
             f0 = RIG / 'c' / clip / 'k' / '0.mcfunction'
             durs = {}
-            for line in (f0.read_text().splitlines() if f0.exists() else []):
+            for line in key_lines(f0):
                 m = KEY.match(line)
                 if m and m.group(1) in UUID2PART and UUID2PART[m.group(1)] not in MAN['skin']['hidden']:
                     durs[UUID2PART[m.group(1)]] = int(m.group(2))
@@ -1651,6 +1682,114 @@ if SUPT and DIMS and SKEL:
         check(f'blend-in: in every one-shot clip the riders\' first keys end with their part\'s (head / face / hat / strings; arm_l / '
               f'forearm_l / sword / glow; {_n1 - len(fk_info)} of {_n1} clips with one first-key end for every shown part'
               f'{": not " + ", ".join(fk_info[:8]) if fk_info else ""})', not fk_bad, '; '.join(fk_bad[:6]))
+        # 12-22f: a loop is started from any pose (the end of an attack, a flinch): its first keys are the blend (>= 3 t), and every shown
+        # part's ends on the same tick. (Walk, strafe and glide are keyed tick by tick: without a start key of their own they pulled the
+        # whole body out of an attack within one tick)
+        lk_bad, lk = [], {}
+        for clip in REPLAY:
+            if not MAN['clips'][clip]['loop']:
+                continue
+            f0 = RIG / 'c' / clip / 'k' / '0.mcfunction'
+            durs = {}
+            for line in key_lines(f0):
+                m = KEY.match(line)
+                if m and m.group(1) in UUID2PART and UUID2PART[m.group(1)] not in MAN['skin']['hidden']:
+                    durs[UUID2PART[m.group(1)]] = int(m.group(2))
+            lk[clip] = sorted(set(durs.values()))
+            if len(lk[clip]) != 1 or lk[clip][0] < 3:
+                lk_bad.append(f'{clip} ' + ', '.join(f'{d}: {[n for n in durs if durs[n] == d]}' for d in lk[clip]))
+        check(f'blend-in: every loop blends the whole body in over one first key of >= 3 t ({", ".join(f"{c_} {v[0]}" for c_, v in lk.items())})',
+              lk and not lk_bad, '; '.join(lk_bad)[:900])
+        # 12-22f: the way in from the glide. An attack starts from the guard (the blade low before her); the glide trails the blade behind
+        # her left side, and from there the guard's first keys turned it by up to 180 deg within one tick. Every clip the module starts
+        # out of a glide (the first clip of every entry of the AI - a weighted pick, the counter, the rear rule, the finisher -, the
+        # backstep, the stagger; not the gauntlets: they start from the lead-in scene) has first keys of its own for the sword arm, chosen
+        # when it is played
+        def glide_in():
+            first = {k_: re.findall(r'rig/play/(\w+)', (RIG.parent / 'p' / k_ / 'start.mcfunction').read_text())[0] for k_ in api.P1 + api.P2 if k_ not in ('a8', 'a13')}
+            GL = {*first.values(), 'backstep', 'grog_in'}
+            gi = {c_: v['glide_in'] for c_, v in MAN['clips'].items() if v.get('glide_in')}
+            check(f'glide in: the clips that can follow the glide have a way in from it ({", ".join(f"{c_} {n_}" for c_, n_ in gi.items())} t)',
+                  set(gi) == set(GL), str(sorted(set(gi) ^ set(GL))))
+            ask = lambda c_: ['scoreboard players set #gl hrRigT 0', f'execute if score @s hrRigC matches {MAN["clips"]["glide"]["id"]} '    # noqa: E731
+                              f'if score @s hrRigT matches {MAN["clips"][c_]["glide_from"]}.. run scoreboard players set #gl hrRigT 1']
+            # ... and the finisher after the ring cuts: the last tick shown of rings is the tick before the core starts ult
+            ci = {c_: v['chain_in'] for c_, v in MAN['clips'].items() if v.get('chain_in')}
+            last_ = [api.ev('rings', r_) + api.ULT_AFTER - 1 for r_ in ('r4', 'r5')]
+            check(f'chain in: ult has a way in from the pose the ring cuts end in, in P1 and in P2 (rings ticks {last_})',
+                  list(ci) == ['ult'] and [(x['from'], x['at']) for x in ci['ult']] == [('rings', t_) for t_ in last_]
+                  and [x['when'] for x in ci['ult']] == [f'..{api.ev("rings", "r5")}', f'{api.ev("rings", "r5") + 1}..'], str(ci))
+            gp_bad = []
+            for c_ in MAN['clips']:
+                more = [f'execute if score @s hrRigC matches {MAN["clips"][x["from"]]["id"]} if score @s hrRigT matches {x["when"]} run scoreboard players set #gl hrRigT {i_ + 2}'
+                        for i_, x in enumerate(ci.get(c_, []))]
+                for kind in ('play', 'start'):
+                    ln = [x for x in (RIG / kind / f'{c_}.mcfunction').read_text().splitlines() if not x.startswith('#')]
+                    if (ln[:2 + len(more)] != ask(c_) + more or any('#gl' in x for x in ln[2 + len(more):]) if c_ in gi else any('#gl' in x for x in ln)):
+                        gp_bad.append(f'{kind}/{c_}')
+                gated = {int(f.stem) for f in (RIG / 'c' / c_ / 'k').glob('*.mcfunction') if any(GATE.match(x) for x in f.read_text().splitlines())}
+                if gated and c_ not in gi or c_ in gi and not (0 in gated and max(gated) <= gi[c_]):
+                    gp_bad.append(f'c/{c_} {sorted(gated)}')
+            check('glide in: rig/play asks for the glide before it sets the clip, and only the first keys depend on it', not gp_bad, '; '.join(gp_bad[:8]))
+            way = {'turn': (0,), 'arm': (0,), 'tip': (9,), 'shoulder': (0,)}
+            inv = lambda q_: [-q_[0], -q_[1], -q_[2], q_[3]]
+            for c_, n_, src, ph, gl_ in ([(c_, n_, 'glide', ph, 1) for c_, n_ in gi.items() for ph in range(MAN['clips']['glide']['len'])]
+                                         + [(c_, gi[c_], x['from'], x['at'], i_ + 2) for c_, L_ in ci.items() for i_, x in enumerate(L_)]):
+                    tg = {p: (None, v, 0, 0) for p, (v, _s) in REPLAY[src][ph][0].items() if v is not None}
+                    last = None
+                    for t_ in range(n_ + 3):
+                        for line in key_lines(RIG / 'c' / c_ / 'k' / f'{t_}.mcfunction', gl_):
+                            m = KEY.match(line)
+                            if m and m.group(1) in UUID2PART:
+                                p = UUID2PART[m.group(1)]
+                                tg[p] = (shown_at(tg, p, t_) if p in tg else None, parse_tf(m.group(3)), t_, int(m.group(2)))
+                        now = {p: shown_at(tg, p, t_) for p in ('sword', 'arm_l', 'forearm_l', 'torso')}
+                        at = f'{c_} t{t_} ({src} {ph})'
+                        if last:
+                            way['turn'] = max(way['turn'], (qangle(last['sword']['q'], now['sword']['q']), at))
+                            # (a spin of the whole body, a9's, turns the arm with it: then the turn against the chest counts)
+                            rel = lambda f_, p: qmul(inv(f_['torso']['q']), f_[p]['q'])                              # noqa: E731
+                            way['arm'] = max(way['arm'], *((min(qangle(last[p]['q'], now[p]['q']), qangle(rel(last, p), rel(now, p))), f'{p} {at}')
+                                                           for p in ('arm_l', 'forearm_l')))
+                        way['tip'] = min(way['tip'], (world(now['sword'], (0, SW_TIP / SW_DS, 0))[1], at))
+                        sh = qrot(inv(now['torso']['q']), [a - b for a, b in zip(now['arm_l']['t'], now['torso']['t'])])
+                        own = REPLAY[c_][n_][0]
+                        ref = qrot(inv(own['torso'][0]['q']), [a - b for a, b in zip(own['arm_l'][0]['t'], own['torso'][0]['t'])])
+                        way['shoulder'] = max(way['shoulder'], (math.dist(sh, ref), at))
+                        last = now
+            check('glide in / chain in: from every tick of the glide, and from the last ring cut, the sword turns <= 90 deg a tick, the arm <= 90, the tip stays >= 0.10 b over the floor, '
+                  'the shoulder where the clip has it (' + ', '.join(f'{k} {v[0]:.2f} {v[1]}' for k, v in way.items()) + ')',
+                  way['turn'][0] <= 90 and way['arm'][0] <= 90 and way['tip'][0] >= .10 and way['shoulder'][0] <= .15)
+
+        glide_in()
+
+        # 12-22f: nothing is sent to a part while it is hidden. The key that only moved it there came right after the one that hid it, and
+        # a display starts every new interpolation from what it drew last: the part stood there again and shrank over the whole of the next
+        # key (her bare sword before her chest for 5 s after the sheathing of the ending). It is put where it will show two ticks ahead
+        def quiet():
+            bad_, n_, far_ = [], 0, 0
+            for c_ in MAN['clips']:
+                prev = {}
+                for t_ in sorted(int(f.stem) for f in (RIG / 'c' / c_ / 'k').glob('*.mcfunction')):
+                    for line in key_lines(RIG / 'c' / c_ / 'k' / f'{t_}.mcfunction', 0):
+                        m = KEY.match(line)
+                        if not m or m.group(1) not in UUID2PART:
+                            continue
+                        p, v, d_ = UUID2PART[m.group(1)], parse_tf(m.group(3)), int(m.group(2))
+                        off = max(abs(x) for x in v['s']) <= 1e-4
+                        if p in prev and t_ < MAN['clips'][c_]['len']:
+                            t0_, d0_, off0, v0 = prev[p]
+                            if off0 and off and d_:
+                                bad_.append(f'{c_} {p} t{t_}: moved while hidden (dur {d_})')
+                            elif off0 and not off:
+                                n_ += 1
+                                far_ = max(far_, math.dist(v['t'], v0['t']))
+                                if d0_ == 0 and t_ - t0_ < 2 and t0_ > 0:
+                                    bad_.append(f'{c_} {p} t{t_}: put there {t_ - t0_} t before it shows')
+                        prev[p] = (t_, d_, off, v)
+            check(f'hidden: no key goes to a part while it is hidden, and it stands where it will show >= 2 t before it does ({n_} times a part shows again; '
+                  f'it moves {far_:.2f} b at most as it shows)', not bad_, f'{len(bad_)}: ' + '; '.join(bad_[:8]))
+        quiet()
         # S2d round 3 (C3-1): the clips the module starts from state/hidden (every part at scale 0 where it stood): g_dive after
         # g_vert's 'gone' (p_ghost.py), g_dash / g_glide / g_run / g_reform / a7_tell after a script vanish or a clip-end hide.
         # There is no pose to blend from, so every shown part's first key ends on the same tick: the whole body grows in together
@@ -1658,7 +1797,7 @@ if SUPT and DIMS and SKEL:
         for clip in ('g_dive', 'g_dash', 'g_glide', 'g_run', 'g_reform', 'a7_tell'):
             f0 = RIG / 'c' / clip / 'k' / '0.mcfunction'
             durs = {}
-            for line in (f0.read_text().splitlines() if f0.exists() else []):
+            for line in key_lines(f0):
                 m = KEY.match(line)
                 if m and m.group(1) in UUID2PART and UUID2PART[m.group(1)] not in MAN['skin']['hidden'] and min(parse_tf(m.group(3))['s']) > 1e-4:
                     durs[UUID2PART[m.group(1)]] = int(m.group(2))
@@ -1866,9 +2005,10 @@ if RET and DIMS:
     s10 = [t for t in range(560, 660) if tag1 in txt(t)]
     falls = [t for t in range(t0_, t1_ + 1) if tag2 not in txt(t)]
     check(f'couplings: no S10 petal (round W); the S11 petal is moved on every tick of its fall {t0_}-{t1_}', not s10 and not falls, f'{s10[:4]} {falls[:4]}')
-    check(f'couplings: seq.S0 {_sq.S0} == api.ITEM_SWORD_SCALE == the manifest item_sword display scale',
-          _sq.S0 == api.ITEM_SWORD_SCALE == MAN['item_sword']['display_scale'])
-    check(f'couplings: seq.SWORD_R {_sq.SWORD_R} == ITEM_SWORD_LEN / 2 / ITEM_SWORD_SCALE', abs(_sq.SWORD_R - api.ITEM_SWORD_LEN / 2 / api.ITEM_SWORD_SCALE) <= .001)
+    if hasattr(_sq, 'S0'):                 # (the sword thrown to the player: the reward event, which the 홍련-only pack does not have)
+        check(f'couplings: seq.S0 {_sq.S0} == api.ITEM_SWORD_SCALE == the manifest item_sword display scale',
+              _sq.S0 == api.ITEM_SWORD_SCALE == MAN['item_sword']['display_scale'])
+        check(f'couplings: seq.SWORD_R {_sq.SWORD_R} == ITEM_SWORD_LEN / 2 / ITEM_SWORD_SCALE', abs(_sq.SWORD_R - api.ITEM_SWORD_LEN / 2 / api.ITEM_SWORD_SCALE) <= .001)
 else:
     skipped('couplings', 'retarget / dims')
 
@@ -1938,6 +2078,12 @@ class Sim(mcsim.Sim):
             for e in self.select(t[3], ctx):
                 self.merge(e.data, v)
             return 1
+        if c == 'item' and t[1] == 'modify' and t[2] == 'entity':                  # a part's other model (12-22f: the item slot)
+            f = self.snbt2(t[5])
+            assert t[4] == 'contents' and f['type'] == 'minecraft:set_components', t
+            for e in (self.select(t[3], ctx) if t[3] != '@s' else [ctx.ex]):
+                self.merge(e.data['item']['components'], f['components'])
+            return 1
         if c == 'data' and t[1] == 'modify' and t[2] == 'entity' and len(t) > 7 and t[6] == 'value':
             path = [p.strip('"') for p in re.findall(r'"[^"]*"|[^.\[\]]+', t[4])]
             val = self.snbt2('{"v":' + t[7] + '}')['v']
@@ -1978,7 +2124,7 @@ try:
     check('runtime: the parts stand on the anchor (follow)', all(math.dist(e.pos, anchor.pos) < 1e-6 for e in P.values()))
     an = sim.storage.get('rlk:hr', {}).get('rig', {}).get('an', [])
     check(f'runtime: the anchor table is loaded (rlk:hr rig.an, one entry per clip: {len(an)})', len(an) == len(api.CLIPS)
-          and all(len(an[MAN['clips'][c]['id']]['hand_l']) == api.CLIPS[c][0] + 2 for c in api.CLIPS))
+          and all(len(an[MAN['clips'][c]['id']]['hand_l']) == api.CLIPS[c][0] + MAN['clips'][c].get('lead', 0) + 2 for c in api.CLIPS))
     for _ in range(5):
         call('tick')
     check('runtime: tick advances hrRigT (idle queued at spawn)', sc('hrRigT') == 4, str(sc('hrRigT')))
@@ -1992,6 +2138,27 @@ try:
         if sc('hrRigT') != api.CLIPS[clip][0] + 1 and not api.CLIPS[clip][1]:
             bad.append(clip + ' (end)')
     check('runtime: play/<clip> queues every clip (hrRigC = id, hrRigT -1) and every clip runs to its end', not bad, str(bad))
+    # 12-22f: the lead-in of a loop: rig/play -> the start key once (its interpolation runs alone to tick `lead`), then the cycle, whose
+    # ticks 0 .. lead - 1 are the runner's ticks len .. len + lead - 1
+    ld_bad, LEADS = [], {c: MAN['clips'][c]['lead'] for c in api.CLIPS if MAN['clips'][c].get('lead')}
+    # (a hidden part stands wherever its last key left it: only that it is hidden counts)
+    pose = lambda: {n: json.dumps(e.data.get('transformation'), sort_keys=True) if any((e.data.get('transformation') or {}).get('scale', [1])) else 'hidden'
+                    for n, e in parts(sim).items() if n in UUID2PART.values()}
+    for clip, ld in LEADS.items():
+        ln = api.CLIPS[clip][0]
+        call(f'play/{clip}')
+        seen = []
+        for _ in range(2 * ln + ld):
+            call('tick')
+            seen.append((sc('hrRigT'), pose()))
+        want_t = [*range(ln + ld), *range(ld, ln + ld)]
+        if [t for t, _ in seen] != want_t:
+            ld_bad.append(f'{clip}: the runner\'s ticks {[t for t, _ in seen]}')
+        elif len({json.dumps(p_, sort_keys=True) for _, p_ in seen[:ld]}) != 1:
+            ld_bad.append(f'{clip}: a part is keyed again in the lead-in')
+        elif [p_ for _, p_ in seen[ld:ln + ld]] != [p_ for _, p_ in seen[ln + ld:]]:
+            ld_bad.append(f'{clip}: the second cycle differs from the first')
+    check(f'runtime: a loop with a lead-in plays its start key once and then its cycle ({LEADS})', LEADS and not ld_bad, '; '.join(ld_bad)[:600])
     call('start/idle')
     check('runtime: start/<clip> applies tick 0 now (hrRigT 0)', sc('hrRigT') == 0 and sc('hrRigC') == MAN['clips']['idle']['id'])
     snap = lambda: json.dumps({n: e.data for n, e in sorted(parts(sim).items())}, sort_keys=True) + json.dumps({o: sc(o) for o in sorted(objs)})

@@ -298,14 +298,14 @@
   },
   "walk": {
    "id": 2,
-   "len": 24,
+   "len": 14,
    "loop": [
     0,
-    24
+    14
    ],
    "events": {
     "step1": 0,
-    "step2": 12
+    "step2": 7
    },
    "owner": "S2a"
   },
@@ -321,27 +321,27 @@
   },
   "strafe_l": {
    "id": 4,
-   "len": 20,
+   "len": 14,
    "loop": [
     0,
-    20
+    14
    ],
    "events": {
     "step1": 0,
-    "step2": 10
+    "step2": 7
    },
    "owner": "S2a"
   },
   "strafe_r": {
    "id": 5,
-   "len": 20,
+   "len": 14,
    "loop": [
     0,
-    20
+    14
    ],
    "events": {
     "step1": 0,
-    "step2": 10
+    "step2": 7
    },
    "owner": "S2a"
   },

@@ -437,8 +437,10 @@ def run_pattern(st, sim, key, ph, dist, strafe=0.0, seed=7, limit=260):
                     NB[e.id] = PV.parse_snbt(' '.join(t[5:]))
             elif t and t[0] == 'data' and t[1] == 'merge' and t[2] == 'entity' and ctx.ex is not None and ctx.ex.id in NB:
                 PV.deep_merge(NB[ctx.ex.id], PV.parse_snbt(' '.join(t[4:])))
-            elif t and t[0] == 'data' and t[1] == 'modify' and ctx.ex is not None and ctx.ex.id in NB and 'item_model' in t[4]:
-                NB[ctx.ex.id]['item']['components']['minecraft:item_model'] = t[-1].strip('"')
+            elif t and t[0] == 'item' and t[1] == 'modify' and t[2] == 'entity':            # the next picture (12-22f: the item slot)
+                for e in (self.select(t[3], ctx) if t[3] != '@s' else [ctx.ex]):
+                    if e is not None and e.id in NB:
+                        NB[e.id]['item']['components'].update(PV.parse_snbt(t[5])['components'])
         except Exception as ex:      # noqa: BLE001
             print('replay', ex, t[:4])
         return r

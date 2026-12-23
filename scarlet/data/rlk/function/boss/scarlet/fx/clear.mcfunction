@@ -4,7 +4,7 @@
 # (rlk_hr_fx_keep, fx/keep_on) stay and finish their life (the module's cleanup and fx/uninstall remove them).
 kill @e[type=minecraft:item_display,tag=rlk_hr_fx,tag=!rlk_hr_fx_keep]
 kill @e[type=minecraft:marker,tag=rlk_hr_fx_bm]
-execute unless data storage rlk:hr fx{init:2b} run function rlk:boss/scarlet/fx/e/init
+execute unless data storage rlk:hr fx{init:3b} run function rlk:boss/scarlet/fx/e/init
 scoreboard players set #n hrFx 0
 scoreboard players set #na hrFx 0
 scoreboard players set #ni hrFx 0

@@ -1,4 +1,4 @@
 # The forearm_l hand 'grip' (stored hrRigHL = 1) in the current form. @s = the boss.
 scoreboard players set @s hrRigHL 1
-execute if score @s hrRigForm matches 1 run return run data modify entity 524c4b4d-4852-4400-8000-00000000000b item.components."minecraft:item_model" set value "rlk:mboss/scarlet/forearm_l_grip_g"
-data modify entity 524c4b4d-4852-4400-8000-00000000000b item.components."minecraft:item_model" set value "rlk:mboss/scarlet/forearm_l_grip"
+execute if score @s hrRigForm matches 1 run return run item modify entity 524c4b4d-4852-4400-8000-00000000000b contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/scarlet/forearm_l_grip_g"}}
+item modify entity 524c4b4d-4852-4400-8000-00000000000b contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/scarlet/forearm_l_grip"}}

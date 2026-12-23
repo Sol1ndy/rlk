@@ -1,1 +1,1 @@
-# repel: the segments running across tick 140, sent one tick after the snap.
+# repel: the segments running across tick 140, sent two ticks after the snap.

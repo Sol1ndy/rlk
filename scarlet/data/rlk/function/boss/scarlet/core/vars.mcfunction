@@ -108,12 +108,14 @@ scoreboard players set #cd_mx hr 0
 scoreboard players set #cd_nb hr 0
 scoreboard players set #cd_q hr 0
 scoreboard players set #ai_uc hr 0
+scoreboard players set #hfx hr 0
 scoreboard players set #sw_n hr 0
 scoreboard players set #sw_x hr 0
 scoreboard players set #sw_y hr 0
 scoreboard players set #sw_z hr 0
 scoreboard players set #sw_u hr 0
 scoreboard players set #sw_c hr 0
+scoreboard players set #sw_o hr 0
 scoreboard players set #bx_px hr 0
 scoreboard players set #bx_pz hr 0
 scoreboard players set #bx_t hr 0

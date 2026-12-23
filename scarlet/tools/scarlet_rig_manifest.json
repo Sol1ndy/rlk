@@ -465,10 +465,10 @@
      0
     ],
     "q": [
-     -0.23188,
+     -0.23198,
      -0.05256,
-     -0.03662,
-     0.97063
+     -0.03663,
+     0.97061
     ],
     "s": [
      1,
@@ -496,15 +496,15 @@
    ],
    "rest": {
     "t": [
-     -0.1608,
-     0.40606,
-     0.16736
+     -0.16081,
+     0.4061,
+     0.16743
     ],
     "q": [
-     0.31354,
+     0.31364,
      -0.06396,
      -0.00348,
-     0.94741
+     0.94738
     ],
     "s": [
      1,
@@ -537,10 +537,10 @@
      0
     ],
     "q": [
-     -0.26567,
-     0.05622,
+     -0.2657,
+     0.05621,
      0.02062,
-     0.9622
+     0.96219
     ],
     "s": [
      1,
@@ -568,12 +568,12 @@
    ],
    "rest": {
     "t": [
-     0.15108,
-     0.41798,
-     0.19085
+     0.15109,
+     0.418,
+     0.19087
     ],
     "q": [
-     0.14671,
+     0.14674,
      0.05975,
      -0.00391,
      0.98736
@@ -933,10 +933,10 @@
      0.18
     ],
     "q": [
-     -0.82876,
-     0.09665,
-     0.15111,
-     0.53007
+     -0.83005,
+     0.09202,
+     0.14387,
+     0.53089
     ],
     "s": [
      1.5,
@@ -969,10 +969,10 @@
      0.18
     ],
     "q": [
-     -0.82876,
-     0.09665,
-     0.15111,
-     0.53007
+     -0.83005,
+     0.09202,
+     0.14387,
+     0.53089
     ],
     "s": [
      0,
@@ -1128,10 +1128,10 @@
    ],
    "events": {},
    "owner": "S2a",
-   "key_files": 20,
-   "keys": 81,
-   "keys_per_tick": 2,
-   "source": "v1 8.0-9.6 / v3 6.5-8.2 (the stance: blade low across her front); sway sine 40 t",
+   "key_files": 30,
+   "keys": 121,
+   "keys_per_tick": 3,
+   "source": "v1 8.0-9.6 / v3 6.5-8.2 (the stance: blade low across her front); a breath of 40 t",
    "note": "",
    "authored": true
   },
@@ -1144,29 +1144,30 @@
    ],
    "events": {},
    "owner": "S2a",
-   "key_files": 17,
-   "keys": 76,
-   "keys_per_tick": 1.9,
-   "source": "P2: lower, the blade further out (PLAN §2.5)",
+   "key_files": 28,
+   "keys": 109,
+   "keys_per_tick": 2.7,
+   "source": "P2: lower, the blade further out (PLAN §2.5); a breath of 40 t",
    "note": "",
    "authored": true
   },
   "walk": {
    "id": 2,
-   "len": 24,
+   "len": 14,
    "loop": [
     0,
-    24
+    14
    ],
+   "lead": 5,
    "events": {
     "step1": 0,
-    "step2": 12
+    "step2": 7
    },
    "owner": "S2a",
-   "key_files": 23,
-   "keys": 199,
-   "keys_per_tick": 8,
-   "source": "v1 8-26 (P1 walking between attacks), v5 9-13.5 (the walk-in)",
+   "key_files": 15,
+   "keys": 284,
+   "keys_per_tick": 18.9,
+   "source": "v1 8-26 (P1 walking between attacks), v5 9-13.5 (the walk-in); the feet at mv/toward 0.12 b/t",
    "note": "",
    "authored": true
   },
@@ -1177,50 +1178,53 @@
     0,
     16
    ],
+   "lead": 5,
    "events": {},
    "owner": "S2a",
-   "key_files": 6,
-   "keys": 64,
-   "keys_per_tick": 3.8,
+   "key_files": 17,
+   "keys": 320,
+   "keys_per_tick": 18.8,
    "source": "P2 walk-in (PLAN §2.5; the ghost glide D2 on foot)",
    "note": "",
    "authored": true
   },
   "strafe_l": {
    "id": 4,
-   "len": 20,
+   "len": 14,
    "loop": [
     0,
-    20
+    14
    ],
+   "lead": 5,
    "events": {
     "step1": 0,
-    "step2": 10
+    "step2": 7
    },
    "owner": "S2a",
-   "key_files": 19,
-   "keys": 103,
-   "keys_per_tick": 4.9,
-   "source": "circling the player (P1 / P2 recoveries)",
+   "key_files": 15,
+   "keys": 284,
+   "keys_per_tick": 18.9,
+   "source": "circling the player (P1 / P2 recoveries); the feet at ai/step 0.12 b/t",
    "note": "",
    "authored": true
   },
   "strafe_r": {
    "id": 5,
-   "len": 20,
+   "len": 14,
    "loop": [
     0,
-    20
+    14
    ],
+   "lead": 5,
    "events": {
     "step1": 0,
-    "step2": 10
+    "step2": 7
    },
    "owner": "S2a",
-   "key_files": 19,
-   "keys": 104,
-   "keys_per_tick": 5,
-   "source": "circling the player",
+   "key_files": 15,
+   "keys": 284,
+   "keys_per_tick": 18.9,
+   "source": "circling the player; the feet at ai/step 0.12 b/t",
    "note": "",
    "authored": true
   },
@@ -1228,13 +1232,15 @@
    "id": 6,
    "len": 12,
    "loop": null,
+   "glide_in": 6,
+   "glide_from": 3,
    "events": {
     "land": 10
    },
    "owner": "S2a",
-   "key_files": 11,
-   "keys": 132,
-   "keys_per_tick": 10.2,
+   "key_files": 12,
+   "keys": 208,
+   "keys_per_tick": 16,
    "source": "a hop back (recovery spacing)",
    "note": "",
    "authored": true
@@ -1245,9 +1251,9 @@
    "loop": null,
    "events": {},
    "owner": "S2a",
-   "key_files": 4,
-   "keys": 65,
-   "keys_per_tick": 9.3,
+   "key_files": 5,
+   "keys": 99,
+   "keys_per_tick": 14.1,
    "source": "hit reaction",
    "note": "",
    "authored": true
@@ -1256,6 +1262,8 @@
    "id": 8,
    "len": 34,
    "loop": null,
+   "glide_in": 4,
+   "glide_from": 3,
    "events": {
     "pivot": 0,
     "glint": 6,
@@ -1264,10 +1272,10 @@
     "hit": 14
    },
    "owner": "S2a",
-   "key_files": 33,
-   "keys": 293,
-   "keys_per_tick": 8.4,
-   "source": "v1 9.667-10.400 (cr_v1_a1, v1s_a2_*): pivot, magenta glint, rising fan, flat crescent; footage glint -> hit 6 t, stretched to 14",
+   "key_files": 32,
+   "keys": 424,
+   "keys_per_tick": 12.1,
+   "source": "v1 9.667-10.400 (cr_v1_a1, v1s_a2_*): the pivot, the glint, the flat crescent; footage glint -> hit 6 t, stretched to 14",
    "note": "",
    "authored": true
   },
@@ -1275,6 +1283,8 @@
    "id": 9,
    "len": 30,
    "loop": null,
+   "glide_in": 4,
+   "glide_from": 2,
    "events": {
     "glint": 0,
     "draw": 4,
@@ -1283,9 +1293,9 @@
     "hit": 12
    },
    "owner": "S2a",
-   "key_files": 30,
-   "keys": 349,
-   "keys_per_tick": 11.3,
+   "key_files": 27,
+   "keys": 379,
+   "keys_per_tick": 12.2,
    "source": "v1 19.050-19.500 (cr_v1_a2a6a5, v1s_a8_*): glint -> hit 4.3 t (the fastest), stretched to 12; recovery v1 19.65-19.90",
    "note": "",
    "authored": true
@@ -1294,6 +1304,8 @@
    "id": 10,
    "len": 96,
    "loop": null,
+   "glide_in": 4,
+   "glide_from": 2,
    "events": {
     "glint": 0,
     "lock1": 7,
@@ -1308,9 +1320,9 @@
     "h5": 69
    },
    "owner": "S2a",
-   "key_files": 88,
-   "keys": 939,
-   "keys_per_tick": 9.7,
+   "key_files": 95,
+   "keys": 1388,
+   "keys_per_tick": 14.3,
    "source": "v1 23.150-26.300 (cr_v1_a3_leads, v1s_a12*, v1s_combo5): gaps 16 / 15 / 12 / 12; open after hit 5",
    "note": "",
    "authored": true
@@ -1319,6 +1331,8 @@
    "id": 11,
    "len": 60,
    "loop": null,
+   "glide_in": 4,
+   "glide_from": 3,
    "events": {
     "crouch": 0,
     "leap": 2,
@@ -1336,9 +1350,9 @@
     "land": 38
    },
    "owner": "S2a",
-   "key_files": 60,
-   "keys": 786,
-   "keys_per_tick": 12.9,
+   "key_files": 55,
+   "keys": 816,
+   "keys_per_tick": 13.4,
    "source": "v1 10.800-12.550 (cr_v1_a4, v1s_a3_*, v1s_a4_*): leap, apex glint, flip, the S-ribbon dive; the ring spin; apex 7 t",
    "note": "",
    "authored": true
@@ -1347,6 +1361,8 @@
    "id": 12,
    "len": 20,
    "loop": null,
+   "glide_in": 4,
+   "glide_from": 3,
    "events": {
     "bubble": 0,
     "gone": 2,
@@ -1354,9 +1370,9 @@
     "settle": 10
    },
    "owner": "S2a",
-   "key_files": 13,
-   "keys": 113,
-   "keys_per_tick": 5.4,
+   "key_files": 19,
+   "keys": 256,
+   "keys_per_tick": 12.2,
    "source": "v1 16.233-16.367 (cr_v1_a6, v1s_a7_*): the back-blink, then line 12",
    "note": "",
    "authored": true
@@ -1365,6 +1381,8 @@
    "id": 13,
    "len": 64,
    "loop": null,
+   "glide_in": 6,
+   "glide_from": 3,
    "events": {
     "turn": 0,
     "spin": 3,
@@ -1377,9 +1395,9 @@
     "cut": 28
    },
    "owner": "S2a",
-   "key_files": 59,
-   "keys": 529,
-   "keys_per_tick": 8.1,
+   "key_files": 57,
+   "keys": 614,
+   "keys_per_tick": 9.4,
    "source": "v1 13.067-14.733 (cr_v1_a9_ring*, cr_yellow_cmp, v1s_a5_*, v1s_a6_*): spin, the ring, the yellow tell, the star, the magenta screen, the iai cut",
    "note": "",
    "authored": true
@@ -1388,6 +1406,8 @@
    "id": 14,
    "len": 56,
    "loop": null,
+   "glide_in": 5,
+   "glide_from": 3,
    "events": {
     "crouch": 0,
     "spring": 2,
@@ -1398,9 +1418,9 @@
     "hit": 22
    },
    "owner": "S2a",
-   "key_files": 53,
-   "keys": 435,
-   "keys_per_tick": 7.6,
+   "key_files": 41,
+   "keys": 516,
+   "keys_per_tick": 9.1,
    "source": "v1 20.000-21.700 (v1s_a10_*, cr_yellow_cmp): spring, the yellow tell in the air, the dive, the radial burst",
    "note": "",
    "authored": true
@@ -1409,6 +1429,8 @@
    "id": 15,
    "len": 12,
    "loop": null,
+   "glide_in": 4,
+   "glide_from": 2,
    "events": {
     "hit": 0,
     "buckle": 3,
@@ -1416,9 +1438,9 @@
     "land": 10
    },
    "owner": "H1",
-   "key_files": 11,
-   "keys": 202,
-   "keys_per_tick": 15.5,
+   "key_files": 12,
+   "keys": 226,
+   "keys_per_tick": 17.4,
    "source": "no footage (video_notes §1.7: the video never reaches a balance break); the fall = repel 68-75 (v2f_c_throw) from her feet",
    "note": "",
    "authored": true
@@ -1427,6 +1449,8 @@
    "id": 16,
    "len": 80,
    "loop": null,
+   "glide_in": 4,
+   "glide_from": 3,
    "events": {
     "glint": 0,
     "lock1": 7,
@@ -1439,9 +1463,9 @@
     "h4": 54
    },
    "owner": "H1",
-   "key_files": 73,
-   "keys": 893,
-   "keys_per_tick": 11,
+   "key_files": 71,
+   "keys": 1046,
+   "keys_per_tick": 12.9,
    "source": "v 112.40-114.80 (P-d; vid d4): the chest glint, the flat ring, the rising fan, the vertical, the small slash; video gaps 20 / 8 / 8 -> 20 / 10 / 10",
    "note": "",
    "authored": true
@@ -1450,6 +1474,8 @@
    "id": 17,
    "len": 84,
    "loop": null,
+   "glide_in": 4,
+   "glide_from": 3,
    "events": {
     "glint": 0,
     "lock0": 7,
@@ -1463,9 +1489,9 @@
     "h3": 60
    },
    "owner": "H1",
-   "key_files": 80,
-   "keys": 940,
-   "keys_per_tick": 11.1,
+   "key_files": 76,
+   "keys": 1055,
+   "keys_per_tick": 12.4,
    "source": "v 146.9-149.4 (P-i; vid tri): the lunge, then three big crescents descending across the frame; video gaps 24 / 10 / 12",
    "note": "",
    "authored": true
@@ -1474,6 +1500,8 @@
    "id": 18,
    "len": 78,
    "loop": null,
+   "glide_in": 4,
+   "glide_from": 3,
    "events": {
     "glint": 0,
     "lock1": 7,
@@ -1488,9 +1516,9 @@
     "r5": 54
    },
    "owner": "H1",
-   "key_files": 78,
-   "keys": 1216,
-   "keys_per_tick": 15.4,
+   "key_files": 72,
+   "keys": 1243,
+   "keys_per_tick": 15.7,
    "source": "v 150.0-151.9 (P-j; vid rings): flat rings at her chest height while she turns, one every 8-12 t -> 10 t",
    "note": "",
    "authored": true
@@ -1499,6 +1527,20 @@
    "id": 19,
    "len": 86,
    "loop": null,
+   "glide_in": 7,
+   "glide_from": 3,
+   "chain_in": [
+    {
+     "from": "rings",
+     "at": 49,
+     "when": "..54"
+    },
+    {
+     "from": "rings",
+     "at": 59,
+     "when": "55.."
+    }
+   ],
    "events": {
     "yellow": 0,
     "star1": 12,
@@ -1509,9 +1551,9 @@
     "settle": 56
    },
    "owner": "H1",
-   "key_files": 72,
-   "keys": 551,
-   "keys_per_tick": 6.3,
+   "key_files": 65,
+   "keys": 895,
+   "keys_per_tick": 10.3,
    "source": "v 151.93-155.2 / 264.40-267.6 (U; ref ult_space_cut): yellow, the star, the slash into the white, the web, the star, the second white",
    "note": "",
    "authored": true
@@ -1520,6 +1562,8 @@
    "id": 20,
    "len": 52,
    "loop": null,
+   "glide_in": 5,
+   "glide_from": 2,
    "events": {
     "yellow": 2,
     "sparkle": 8,
@@ -1528,9 +1572,9 @@
     "cut": 26
    },
    "owner": "H1",
-   "key_files": 42,
-   "keys": 395,
-   "keys_per_tick": 7.5,
+   "key_files": 48,
+   "keys": 519,
+   "keys_per_tick": 9.8,
    "source": "v 129.0-130.2, 231.2-232.6 (P-h): the far yellow, the sparkle at her, the huge flat disc swept at knee-to-waist height; video yellow -> cut 18 t -> 24",
    "note": "",
    "authored": true
@@ -1539,6 +1583,8 @@
    "id": 21,
    "len": 46,
    "loop": null,
+   "glide_in": 5,
+   "glide_from": 2,
    "events": {
     "yellow": 0,
     "blue": 4,
@@ -1547,9 +1593,9 @@
     "hit": 22
    },
    "owner": "H1",
-   "key_files": 42,
-   "keys": 376,
-   "keys_per_tick": 8,
+   "key_files": 37,
+   "keys": 561,
+   "keys_per_tick": 11.9,
    "source": "v 136.80-137.85 (P-blue; ref unblockable_flashes 136.88-137.85): the yellow ring turns into the blue sphere round her, then the lunge",
    "note": "",
    "authored": true
@@ -1558,6 +1604,8 @@
    "id": 22,
    "len": 50,
    "loop": null,
+   "glide_in": 5,
+   "glide_from": 2,
    "events": {
     "crouch": 0,
     "yellow": 3,
@@ -1568,9 +1616,9 @@
     "cut": 22
    },
    "owner": "H1",
-   "key_files": 46,
-   "keys": 510,
-   "keys_per_tick": 10,
+   "key_files": 45,
+   "keys": 593,
+   "keys_per_tick": 11.6,
    "source": "v 158.20-159.30 (P-k; ref tells_p2 158.45-159.20): the crouch, the big yellow, the lilac charge, the dash through with long cut lines; video yellow -> cuts 15 t -> 19",
    "note": "",
    "authored": true
@@ -1579,6 +1627,8 @@
    "id": 23,
    "len": 60,
    "loop": null,
+   "glide_in": 5,
+   "glide_from": 2,
    "events": {
     "crouch": 0,
     "star": 4,
@@ -1589,9 +1639,9 @@
     "dome": 28
    },
    "owner": "H1",
-   "key_files": 54,
-   "keys": 616,
-   "keys_per_tick": 10.1,
+   "key_files": 46,
+   "keys": 632,
+   "keys_per_tick": 10.4,
    "source": "v 236.25-236.9, 244.40-246.2 (P-m; ref tells_p2): the purple star, two crossing crescents with a star burst, the dome",
    "note": "",
    "authored": true
@@ -1600,6 +1650,8 @@
    "id": 24,
    "len": 66,
    "loop": null,
+   "glide_in": 7,
+   "glide_from": 3,
    "events": {
     "crouch": 0,
     "leap": 2,
@@ -1613,9 +1665,9 @@
     "land": 46
    },
    "owner": "H1",
-   "key_files": 64,
-   "keys": 723,
-   "keys_per_tick": 10.8,
+   "key_files": 54,
+   "keys": 844,
+   "keys_per_tick": 12.6,
    "source": "v 261.00-262.05 (P-n; ref tells_p2 261.20 / 262.05): two huge diagonal bands from above, then a third; video gaps 6-12 t / 8 t -> 10 / 10",
    "note": "",
    "authored": true
@@ -1624,6 +1676,8 @@
    "id": 25,
    "len": 40,
    "loop": null,
+   "glide_in": 5,
+   "glide_from": 3,
    "events": {
     "glint": 0,
     "ghost": 4,
@@ -1633,9 +1687,9 @@
     "grab": 20
    },
    "owner": "H1",
-   "key_files": 37,
-   "keys": 378,
-   "keys_per_tick": 9.2,
+   "key_files": 34,
+   "keys": 405,
+   "keys_per_tick": 9.9,
    "source": "v 247.00-247.60 (P-q; ref hr_grab_4fps 246.80-247.55): the far lilac glint, the lilac ghost lunge = the grab",
    "note": "",
    "authored": true
@@ -1663,9 +1717,9 @@
     "land2": 84
    },
    "owner": "H1",
-   "key_files": 81,
-   "keys": 936,
-   "keys_per_tick": 9.6,
+   "key_files": 91,
+   "keys": 1224,
+   "keys_per_tick": 12.6,
    "source": "v 247.8-258.2 (P-q; ref hr_grab_4fps 247.80-257.80): the throw upward, the diagonal beam 252.80, the dive 254.00, she floats high 256.4, the pillar 257.40",
    "note": "",
    "authored": true
@@ -1682,8 +1736,8 @@
    },
    "owner": "S2a",
    "key_files": 13,
-   "keys": 158,
-   "keys_per_tick": 9.3,
+   "keys": 154,
+   "keys_per_tick": 9.1,
    "source": "v3 14.63-15.10 (cr_v3_tell_zoom, mg_yellow_cmp): the yellow tell, the retreat",
    "note": "",
    "authored": true
@@ -1701,8 +1755,8 @@
    },
    "owner": "S2a",
    "key_files": 14,
-   "keys": 267,
-   "keys_per_tick": 15.7,
+   "keys": 241,
+   "keys_per_tick": 14.2,
    "source": "v3 15.10-16.90 (v3r_d1/d2/d3_*, cr_v3_disc1_gold): crouch, blade up, the crescent, the spin, the release",
    "note": "",
    "authored": true
@@ -1719,9 +1773,9 @@
     "hold": 6
    },
    "owner": "S2a",
-   "key_files": 8,
-   "keys": 73,
-   "keys_per_tick": 4.9,
+   "key_files": 11,
+   "keys": 116,
+   "keys_per_tick": 7.7,
    "source": "v2 f540-f550, v3 f440-f448 (cr_pretell_*): the hand to the brim",
    "note": "",
    "authored": true
@@ -1736,9 +1790,9 @@
     "gone": 4
    },
    "owner": "S2a",
-   "key_files": 4,
-   "keys": 71,
-   "keys_per_tick": 5.5,
+   "key_files": 6,
+   "keys": 83,
+   "keys_per_tick": 6.4,
    "source": "v2 f582-f620, v3 f492-f523 (cr_tell_T0): one-tick lilac switch, burst, ribbons",
    "note": "",
    "authored": true
@@ -1752,9 +1806,9 @@
     "solid": 4
    },
    "owner": "S2a",
-   "key_files": 8,
-   "keys": 78,
-   "keys_per_tick": 7.1,
+   "key_files": 9,
+   "keys": 164,
+   "keys_per_tick": 14.9,
    "source": "the ghost reforms (R1 / R3, A8 fail)",
    "note": "",
    "authored": true
@@ -1769,9 +1823,9 @@
     "arrive": 10
    },
    "owner": "S2a",
-   "key_files": 10,
-   "keys": 161,
-   "keys_per_tick": 12.4,
+   "key_files": 12,
+   "keys": 224,
+   "keys_per_tick": 17.2,
    "source": "v2 10.433 / 15.00, v3 8.933 / 11.550 (v2f_b1_dash): far reappear, hover, straight dash",
    "note": "",
    "authored": true
@@ -1786,9 +1840,9 @@
     "stop": 9
    },
    "owner": "S2a",
-   "key_files": 10,
-   "keys": 90,
-   "keys_per_tick": 6.9,
+   "key_files": 12,
+   "keys": 190,
+   "keys_per_tick": 14.6,
    "source": "v2 13.350, v3 13.100 (v3 f810-f813): side reappear, the glide",
    "note": "",
    "authored": true
@@ -1804,9 +1858,9 @@
     "land": 12
    },
    "owner": "S2a",
-   "key_files": 9,
-   "keys": 163,
-   "keys_per_tick": 10.9,
+   "key_files": 11,
+   "keys": 188,
+   "keys_per_tick": 12.5,
    "source": "v2 16.067-16.733 (mg_v2_blink): flash, blink, drop",
    "note": "",
    "authored": true
@@ -1821,9 +1875,9 @@
     "lunge": 10
    },
    "owner": "S2a",
-   "key_files": 12,
-   "keys": 160,
-   "keys_per_tick": 10.7,
+   "key_files": 14,
+   "keys": 247,
+   "keys_per_tick": 16.5,
    "source": "v3 17.667 (v3r_s7..): the run-in",
    "note": "",
    "authored": true
@@ -1839,8 +1893,8 @@
    },
    "owner": "S2a",
    "key_files": 14,
-   "keys": 249,
-   "keys_per_tick": 16.6,
+   "keys": 247,
+   "keys_per_tick": 16.5,
    "source": "v2 11.050, v3 9.583 (v2f_s1_1f): the ring cut",
    "note": "",
    "authored": true
@@ -1856,8 +1910,8 @@
    },
    "owner": "S2a",
    "key_files": 12,
-   "keys": 180,
-   "keys_per_tick": 12,
+   "keys": 199,
+   "keys_per_tick": 13.3,
    "source": "v2 11.683, v3 10.200 (cr_a82_windup): spin, arms up, the band",
    "note": "",
    "authored": true
@@ -1874,9 +1928,9 @@
     "gone": 16
    },
    "owner": "S2a",
-   "key_files": 16,
-   "keys": 314,
-   "keys_per_tick": 16.5,
+   "key_files": 18,
+   "keys": 317,
+   "keys_per_tick": 16.7,
    "source": "v2 12.450, v3 10.92 (v2f_s3_*): coil, the leaping cut, tumbling, vanishes",
    "note": "",
    "authored": true
@@ -1891,9 +1945,9 @@
     "spring": 4
    },
    "owner": "S2a",
-   "key_files": 12,
-   "keys": 141,
-   "keys_per_tick": 9.4,
+   "key_files": 14,
+   "keys": 248,
+   "keys_per_tick": 16.5,
    "source": "v2 13.700, v3 13.583 (v2f_s4_*): the low sweep, the spring",
    "note": "",
    "authored": true
@@ -1909,9 +1963,9 @@
     "gone": 14
    },
    "owner": "S2a",
-   "key_files": 12,
-   "keys": 182,
-   "keys_per_tick": 10.7,
+   "key_files": 15,
+   "keys": 226,
+   "keys_per_tick": 13.3,
    "source": "v2 14.317, v3 14.183 (v2f_s5_*): the X",
    "note": "",
    "authored": true
@@ -1926,8 +1980,8 @@
    },
    "owner": "S2a",
    "key_files": 12,
-   "keys": 159,
-   "keys_per_tick": 12.2,
+   "keys": 213,
+   "keys_per_tick": 16.4,
    "source": "v2 ~16.91, v3 ~18.300 (v2f_s6_*): the wrap-around",
    "note": "",
    "authored": true
@@ -1942,8 +1996,8 @@
    },
    "owner": "S2a",
    "key_files": 12,
-   "keys": 197,
-   "keys_per_tick": 15.2,
+   "keys": 214,
+   "keys_per_tick": 16.5,
    "source": "v2 ~17.36, v3 18.767 (v2f_s7_*): the spin dome",
    "note": "",
    "authored": true
@@ -1960,9 +2014,9 @@
     "gone": 18
    },
    "owner": "S2a",
-   "key_files": 18,
-   "keys": 310,
-   "keys_per_tick": 14.8,
+   "key_files": 17,
+   "keys": 299,
+   "keys_per_tick": 14.2,
    "source": "v2 ~18.11, v3 ~19.500 (mg_pink_glint): the pink glow, the rising vertical cut, rising out of view",
    "note": "",
    "authored": true
@@ -1977,9 +2031,9 @@
     "hit": 18
    },
    "owner": "S2a",
-   "key_files": 21,
-   "keys": 238,
-   "keys_per_tick": 10.3,
+   "key_files": 20,
+   "keys": 221,
+   "keys_per_tick": 9.6,
    "source": "v2 19.083, v3 20.483 (v2f_s9_dive, v3r_s10_dive_1f): the diving overhead strike, blade down",
    "note": "",
    "authored": true
@@ -1995,8 +2049,8 @@
    },
    "owner": "S2a",
    "key_files": 12,
-   "keys": 171,
-   "keys_per_tick": 13.2,
+   "keys": 167,
+   "keys_per_tick": 12.8,
    "source": "v2 19.10-19.28 (the parried dive), v2f_c1 (the lock)",
    "note": "",
    "authored": true
@@ -2025,8 +2079,8 @@
    },
    "owner": "H2",
    "key_files": 121,
-   "keys": 1647,
-   "keys_per_tick": 11.7,
+   "keys": 1496,
+   "keys_per_tick": 10.6,
    "source": "v 215.6-222.6 (ref/hr_repel_5fps.jpg, gauntlet_repel.jpg; hr_design §3.4): the deflected dive, the lock, the seized wrist, the hilt on the hat, two cuts, back to back, the shoulder throw, the kick, up again",
    "note": "",
    "authored": true
@@ -2040,9 +2094,9 @@
    ],
    "events": {},
    "owner": "S2a",
-   "key_files": 5,
-   "keys": 54,
-   "keys_per_tick": 1.3,
+   "key_files": 35,
+   "keys": 217,
+   "keys_per_tick": 5.3,
    "source": "v2 24.95 -> v3 4.10 (v2f_d_*, cr_v2_down): lying on her back, the hat beside her",
    "note": "",
    "authored": true
@@ -2058,9 +2112,9 @@
     "raise": 14
    },
    "owner": "S2a",
-   "key_files": 19,
-   "keys": 267,
-   "keys_per_tick": 12.7,
+   "key_files": 21,
+   "keys": 312,
+   "keys_per_tick": 14.9,
    "source": "v3 4.10 (v3r_a_kipup, cr_v3_kipup): the kip-up; the hat picked up and put on (v3 4.7-6.5)",
    "note": "",
    "authored": true
@@ -2075,9 +2129,9 @@
     "brim": 40
    },
    "owner": "H2",
-   "key_files": 41,
-   "keys": 185,
-   "keys_per_tick": 3.2,
+   "key_files": 49,
+   "keys": 304,
+   "keys_per_tick": 5.3,
    "source": "v 203.0-205.8 (the stand-off before the lilac flash; cr_pretell_hand: the hand to the brim)",
    "note": "",
    "authored": true
@@ -2094,9 +2148,9 @@
     "brim": 100
    },
    "owner": "H2",
-   "key_files": 99,
-   "keys": 714,
-   "keys_per_tick": 6.1,
+   "key_files": 110,
+   "keys": 1335,
+   "keys_per_tick": 11.4,
    "source": "v 272.0-277.8 (backs off at the floor HP, the gauge refills 275.0, the lilac flash 277.8); cr_pretell_v3: the hand to the brim",
    "note": "",
    "authored": true
@@ -2110,9 +2164,9 @@
     "brim": 44
    },
    "owner": "H2",
-   "key_files": 29,
-   "keys": 130,
-   "keys_per_tick": 2.1,
+   "key_files": 53,
+   "keys": 296,
+   "keys_per_tick": 4.9,
    "source": "hr_design §3.3 (the lead5 beats from standing; cr_pretell_v3)",
    "note": "",
    "authored": true
@@ -2152,9 +2206,9 @@
     "land": 1258
    },
    "owner": "H2",
-   "key_files": 566,
-   "keys": 2843,
-   "keys_per_tick": 2.2,
+   "key_files": 606,
+   "keys": 3058,
+   "keys_per_tick": 2.4,
    "source": "v 0-94.8 (ref/cs_intro.jpg; hr_design §3.1 I1-I17): seated with the cup, the bottle poured, the cup to the moon, the drink, the thumb on the guard, up on the rock, the walk with a hand on the brim, the hat tipped, the leap and the landing",
    "note": "",
    "authored": true
@@ -2172,9 +2226,9 @@
     "music": 130
    },
    "owner": "H2",
-   "key_files": 94,
-   "keys": 690,
-   "keys_per_tick": 4.6,
+   "key_files": 98,
+   "keys": 661,
+   "keys_per_tick": 4.4,
    "source": "v 94.8-101.5 (ref/cs_intro.jpg I18-I20; hr_design §3.1): under the brim, the brim lifted, the cross-draw, the blade upright, the stance",
    "note": "",
    "authored": true
@@ -2210,9 +2264,9 @@
     "music": 676
    },
    "owner": "H2",
-   "key_files": 388,
-   "keys": 2151,
-   "keys_per_tick": 3,
+   "key_files": 441,
+   "keys": 2242,
+   "keys_per_tick": 3.1,
    "source": "v 160.5-203.0 (ref/cs1_60pct.jpg; hr_design §3.2): the lunge and the blade lock, shoved apart, the hat swing, the bottle offered and drunk, the mouth wiped, the iai, 홍련일섬",
    "note": "",
    "authored": true
@@ -2268,9 +2322,9 @@
     "open": 1360
    },
    "owner": "H2",
-   "key_files": 680,
-   "keys": 4317,
-   "keys_per_tick": 3.1,
+   "key_files": 755,
+   "keys": 4493,
+   "keys_per_tick": 3.3,
    "source": "v 296.5-373.1 (ref/cs_ending.jpg, hr_duel_2_5fps.jpg; hr_design §3.5): the kip-up, the lock, the run and the clash, the aerial duel, the sheathing, the turn away, the moon, the greeting and the hat tip",
    "note": "",
    "authored": true
@@ -2286,8 +2340,8 @@
    },
    "owner": "S2a",
    "key_files": 27,
-   "keys": 194,
-   "keys_per_tick": 5.5,
+   "keys": 182,
+   "keys_per_tick": 5.2,
    "source": "PLAN §7.3.2 item branch E0-E34 (lift, present, toss)",
    "note": "",
    "authored": true
@@ -2303,8 +2357,8 @@
    },
    "owner": "S2a",
    "key_files": 20,
-   "keys": 102,
-   "keys_per_tick": 2.9,
+   "keys": 93,
+   "keys_per_tick": 2.7,
    "source": "PLAN §7.3.2 buff branch E0-E34 (look, palm, offer)",
    "note": "",
    "authored": true
@@ -2319,8 +2373,8 @@
    },
    "owner": "S2a",
    "key_files": 8,
-   "keys": 107,
-   "keys_per_tick": 9.7,
+   "keys": 101,
+   "keys_per_tick": 9.2,
    "source": "PLAN §7.3.2 E34-E40 (the turn away; petals and wind hide her)",
    "note": "",
    "authored": true
@@ -2536,7 +2590,7 @@
  "view_range": 2,
  "storage": {
   "anchors": "rlk:hr rig.an",
-  "version": 40567679
+  "version": 25536316
  },
  "ghost_texture": "rlk:mboss/scarlet/ghost",
  "skin": {
@@ -2804,12 +2858,12 @@
    },
    "forearm_r": {
     "from": [
-     6.5,
+     6.48,
      2,
      6
     ],
     "to": [
-     9.5,
+     9.52,
      8,
      10
     ],
@@ -2833,12 +2887,12 @@
    },
    "forearm_l": {
     "from": [
-     6.5,
+     6.48,
      2,
      6
     ],
     "to": [
-     9.5,
+     9.52,
      8,
      10
     ],
@@ -2862,12 +2916,12 @@
    },
    "thigh_r": {
     "from": [
-     6,
+     6.02,
      2,
      6
     ],
     "to": [
-     10,
+     9.98,
      8,
      10
     ],
@@ -2891,12 +2945,12 @@
    },
    "thigh_l": {
     "from": [
-     6,
+     6.02,
      2,
      6
     ],
     "to": [
-     10,
+     9.98,
      8,
      10
     ],
@@ -2920,12 +2974,12 @@
    },
    "shin_r": {
     "from": [
-     6,
+     5.98,
      2,
      6
     ],
     "to": [
-     10,
+     10.02,
      8,
      10
     ],
@@ -2949,12 +3003,12 @@
    },
    "shin_l": {
     "from": [
-     6,
+     5.98,
      2,
      6
     ],
     "to": [
-     10,
+     10.02,
      8,
      10
     ],
@@ -3100,7 +3154,7 @@
     ]
    ]
   },
-  "_doc": "map: model -> [region, row start, row end] (the base box shows the region's base layer, the second box its outer layer, inflated on all six sides). specs: the avatar's box specs (from / to in model units about the pivot [8, 8, 8], uv / over = [u, v, w, h, d], rows start..end). hidden: parts the skin already shows (model empty, scale 0). face_overlays: [col, row, cols, rows] of the 8 x 8 face painted by face_fx."
+  "_doc": "map: model -> [region, row start, row end] (the base box shows the region's base layer, the second box its outer layer, inflated on all six sides). specs: the avatar's box specs (from / to in model units about the pivot [8, 8, 8]; the forearms and shins 0.02 px wider on each side, the thighs as much narrower: no two side planes in one at a joint, uv / over = [u, v, w, h, d], rows start..end). hidden: parts the skin already shows (model empty, scale 0). face_overlays: [col, row, cols, rows] of the 8 x 8 face painted by face_fx."
  },
  "item_sword": {
   "model": "rlk:mboss/scarlet/item_sword",
@@ -4001,8 +4055,6 @@
     0.004,
     0.004,
     0.004,
-    0.004,
-    0.004,
     0.005,
     0.005,
     0.005,
@@ -4016,7 +4068,9 @@
     0.005,
     0.005,
     0.005,
-    0.004,
+    0.005,
+    0.005,
+    0.005,
     0.004,
     0.004,
     0.004,
@@ -4243,31 +4297,21 @@
   },
   "walk": {
    "low_ref": [
-    0.001,
-    0,
-    0.007,
-    0.013,
-    0.007,
-    0.003,
-    0.003,
+    0.006,
     0.004,
     0.005,
+    0.006,
+    0.006,
+    0.006,
     0.005,
-    0.005,
-    0.002,
-    0.001,
-    0,
-    0.007,
-    0.013,
-    0.007,
-    0.003,
-    0.003,
+    0.006,
     0.004,
     0.005,
+    0.006,
+    0.006,
+    0.006,
     0.005,
-    0.005,
-    0.002,
-    0.001
+    0.006
    ],
    "seat": [],
    "lie": [],
@@ -4275,15 +4319,11 @@
    "feet_l": [
     [
      0,
-     2
+     7
     ],
     [
-     4,
-     12
-    ],
-    [
-     24,
-     24
+     14,
+     14
     ]
    ],
    "feet_r": [
@@ -4292,40 +4332,18 @@
      0
     ],
     [
-     12,
+     7,
      14
-    ],
-    [
-     16,
-     24
     ]
    ],
    "touch": [
     [
      0,
-     2
-    ],
-    [
-     4,
      14
-    ],
-    [
-     16,
-     24
     ]
    ],
    "air": [],
    "w_root": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
     0,
@@ -4346,13 +4364,13 @@
    "held": [
     [
      0,
-     24
+     14
     ]
    ],
    "free_r": [
     [
      0,
-     24
+     14
     ]
    ],
    "cuts": [],
@@ -4367,13 +4385,13 @@
     0.005,
     0.005,
     0.005,
-    0.004,
-    0.004,
+    0.005,
     0.006,
     0.006,
     0.006,
     0.004,
-    0.004,
+    0.005,
+    0.005,
     0.005,
     0.005,
     0.005,
@@ -4383,22 +4401,8 @@
    "seat": [],
    "lie": [],
    "kneel": [],
-   "feet_l": [
-    [
-     0,
-     4
-    ],
-    [
-     12,
-     16
-    ]
-   ],
-   "feet_r": [
-    [
-     4,
-     12
-    ]
-   ],
+   "feet_l": [],
+   "feet_r": [],
    "touch": [
     [
      0,
@@ -4446,25 +4450,19 @@
   "strafe_l": {
    "low_ref": [
     0.005,
+    0.004,
+    0.005,
     0.006,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.004,
-    0.004,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
     0.004,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
     0.005
    ],
    "seat": [],
@@ -4473,45 +4471,31 @@
    "feet_l": [
     [
      0,
-     0
+     7
     ],
     [
-     5,
-     10
-    ],
-    [
-     15,
-     20
+     14,
+     14
     ]
    ],
    "feet_r": [
     [
      0,
-     5
+     0
     ],
     [
-     10,
-     15
-    ],
-    [
-     20,
-     20
+     7,
+     14
     ]
    ],
    "touch": [
     [
      0,
-     20
+     14
     ]
    ],
    "air": [],
    "w_root": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
     0,
@@ -4532,13 +4516,13 @@
    "held": [
     [
      0,
-     20
+     14
     ]
    ],
    "free_r": [
     [
      0,
-     20
+     14
     ]
    ],
    "cuts": [],
@@ -4548,27 +4532,21 @@
   },
   "strafe_r": {
    "low_ref": [
+    0.006,
+    0.004,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
     0.005,
     0.004,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006
    ],
    "seat": [],
    "lie": [],
@@ -4576,15 +4554,11 @@
    "feet_l": [
     [
      0,
-     5
+     7
     ],
     [
-     10,
-     15
-    ],
-    [
-     20,
-     20
+     14,
+     14
     ]
    ],
    "feet_r": [
@@ -4593,28 +4567,18 @@
      0
     ],
     [
-     5,
-     10
-    ],
-    [
-     15,
-     20
+     7,
+     14
     ]
    ],
    "touch": [
     [
      0,
-     20
+     14
     ]
    ],
    "air": [],
    "w_root": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
     0,
@@ -4635,13 +4599,13 @@
    "held": [
     [
      0,
-     20
+     14
     ]
    ],
    "free_r": [
     [
      0,
-     20
+     14
     ]
    ],
    "cuts": [],
@@ -4653,17 +4617,17 @@
    "low_ref": [
     0.004,
     0.005,
+    0.015,
+    0.078,
+    0.168,
+    0.197,
+    0.191,
+    0.14,
+    0.086,
     0.005,
-    0.065,
-    0.151,
-    0.13,
-    0.087,
-    0.048,
-    0.032,
     0.006,
     0.006,
-    0.004,
-    0.005
+    0.004
    ],
    "seat": [],
    "lie": [],
@@ -4671,17 +4635,17 @@
    "feet_l": [
     [
      0,
-     2
+     1
     ],
     [
-     10,
+     11,
      12
     ]
    ],
    "feet_r": [
     [
      0,
-     2
+     0
     ],
     [
      10,
@@ -4691,7 +4655,7 @@
    "touch": [
     [
      0,
-     2
+     1
     ],
     [
      9,
@@ -4701,7 +4665,7 @@
    "air": [
     [
      3,
-     6
+     8
     ]
    ],
    "w_root": [
@@ -4743,7 +4707,7 @@
     0.004,
     0.005,
     0.005,
-    0.004,
+    0.005,
     0.004,
     0.004
    ],
@@ -4759,6 +4723,14 @@
    "feet_r": [
     [
      0,
+     0
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     6,
      6
     ]
    ],
@@ -4801,34 +4773,34 @@
     0.004,
     0.005,
     0.005,
-    0.004,
     0.005,
     0.005,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
     0.004,
     0.005,
     0.005,
     0.005,
     0.005,
     0.005,
+    0.007,
+    0.009,
+    0.002,
+    0.009,
+    0.007,
+    0.004,
+    0.004,
+    0.008,
+    0.008,
+    0,
+    0.008,
+    0.006,
+    0.006,
+    0.006,
     0.005,
     0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004,
@@ -4840,12 +4812,28 @@
    "feet_l": [
     [
      0,
+     9
+    ],
+    [
+     13,
+     20
+    ],
+    [
+     25,
      34
     ]
    ],
    "feet_r": [
     [
      0,
+     0
+    ],
+    [
+     5,
+     17
+    ],
+    [
+     22,
      34
     ]
    ],
@@ -4914,8 +4902,6 @@
   "a2": {
    "low_ref": [
     0.004,
-    0.003,
-    0.005,
     0.005,
     0.005,
     0.005,
@@ -4926,20 +4912,22 @@
     0.005,
     0.006,
     0.006,
+    0.009,
     0.008,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
     0.008,
-    0.008,
+    0.011,
     0.007,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
     0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004,
@@ -4951,12 +4939,32 @@
    "feet_l": [
     [
      0,
+     7
+    ],
+    [
+     11,
+     18
+    ],
+    [
+     23,
      30
     ]
    ],
    "feet_r": [
     [
      0,
+     0
+    ],
+    [
+     3,
+     11
+    ],
+    [
+     14,
+     15
+    ],
+    [
+     20,
      30
     ]
    ],
@@ -5022,97 +5030,97 @@
    "low_ref": [
     0.004,
     0.004,
-    0.005,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.005,
+    0.02,
+    0.099,
+    0.006,
     0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.004,
+    0.007,
+    0.007,
+    0.013,
     0.009,
+    0.007,
+    0.008,
+    0.008,
     0.009,
-    0.009,
-    0.005,
-    0.005,
-    0.005,
-    0.004,
-    0.005,
-    0.005,
-    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
     0.006,
     0.006,
     0.006,
     0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.005,
+    0.007,
+    0.006,
+    0.007,
+    0.006,
+    0.006,
+    0.008,
+    0.007,
+    0.006,
     0.005,
     0.004,
     0.004,
     0.004,
+    0.005,
+    0.005,
+    0.007,
+    0.009,
+    0.01,
+    0.006,
     0.002,
-    0.001,
-    0.001,
-    0.001,
-    0.001,
-    0.001,
+    0.052,
+    0.044,
     0.003,
+    0.001,
+    0.005,
     0.005,
     0.004,
-    0.011,
-    0.011,
+    0.004,
+    0.006,
+    0.01,
+    0.006,
+    0.006,
+    0.005,
+    0.012,
+    0.006,
+    0.004,
+    0.004,
+    0.004,
+    0.005,
+    0.005,
+    0.004,
+    0.006,
+    0.004,
     0.005,
     0.005,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    -0.002,
-    -0.002,
-    -0.002,
-    -0.002,
-    -0.002,
-    -0.002,
-    -0.001,
-    -0.001,
-    0,
-    0.001,
-    0.002,
-    0.002,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.002,
-    0.001,
-    0,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.018,
+    0.019,
+    0.006,
+    0.006,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004,
@@ -5124,22 +5132,127 @@
    "feet_l": [
     [
      0,
+     1
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     14,
+     18
+    ],
+    [
+     22,
+     31
+    ],
+    [
+     35,
+     41
+    ],
+    [
+     45,
+     45
+    ],
+    [
+     50,
+     59
+    ],
+    [
+     63,
+     65
+    ],
+    [
+     69,
+     73
+    ],
+    [
+     79,
      96
     ]
    ],
    "feet_r": [
     [
      0,
+     0
+    ],
+    [
+     5,
+     7
+    ],
+    [
+     10,
+     15
+    ],
+    [
+     18,
+     25
+    ],
+    [
+     30,
+     34
+    ],
+    [
+     38,
+     45
+    ],
+    [
+     57,
+     58
+    ],
+    [
+     62,
+     68
+    ],
+    [
+     71,
+     72
+    ],
+    [
+     76,
      96
     ]
    ],
    "touch": [
     [
      0,
+     1
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     9,
+     46
+    ],
+    [
+     49,
+     59
+    ],
+    [
+     61,
+     73
+    ],
+    [
+     76,
      96
     ]
    ],
-   "air": [],
+   "air": [
+    [
+     3,
+     3
+    ],
+    [
+     47,
+     47
+    ]
+   ],
    "w_root": [
     0,
     0,
@@ -5249,10 +5362,10 @@
    "free_r": [
     [
      0,
-     47
+     48
     ],
     [
-     59,
+     60,
      96
     ]
    ],
@@ -5260,6 +5373,16 @@
    "lift": {},
    "hat_push": {},
    "contacts": [
+    [
+     51,
+     "twohand",
+     -1
+    ],
+    [
+     52,
+     "twohand",
+     -1
+    ],
     [
      53,
      "twohand",
@@ -5284,68 +5407,73 @@
      57,
      "twohand",
      -1
+    ],
+    [
+     58,
+     "twohand",
+     -1
     ]
    ]
   },
   "a4": {
    "low_ref": [
     0.004,
-    0.006,
-    0.006,
-    0.006,
-    0.06,
-    0.255,
-    0.387,
-    0.433,
-    0.443,
-    0.453,
-    0.495,
-    0.575,
-    0.616,
-    0.989,
-    1.311,
-    1.358,
-    1.775,
-    1.419,
-    0.503,
-    0.115,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.264,
-    0.259,
-    0.256,
-    0.258,
-    0.262,
-    0.264,
-    0.259,
-    0.22,
-    0.125,
+    0.005,
+    0.005,
+    0.003,
+    0.053,
+    0.108,
+    0.204,
+    0.32,
+    0.422,
+    0.525,
+    0.62,
+    0.707,
+    0.811,
+    0.856,
+    1.111,
+    1.164,
+    1.772,
+    1.027,
+    0.269,
+    0.023,
+    0.005,
     0.006,
     0.006,
     0.006,
     0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.121,
+    0.121,
+    0.12,
+    0.117,
+    0.106,
+    0.083,
+    0.038,
+    0.006,
+    0.01,
+    0.005,
     0.006,
     0.006,
     0.006,
+    0.006,
+    0.005,
+    0.005,
+    0.005,
     0.005,
     0.005,
     0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004,
@@ -5357,14 +5485,18 @@
    "feet_l": [
     [
      0,
-     2
+     3
     ],
     [
      20,
-     27
+     28
     ],
     [
      38,
+     43
+    ],
+    [
+     46,
      60
     ]
    ],
@@ -5375,10 +5507,14 @@
     ],
     [
      20,
-     27
+     28
     ],
     [
-     38,
+     40,
+     41
+    ],
+    [
+     45,
      60
     ]
    ],
@@ -5389,7 +5525,7 @@
     ],
     [
      20,
-     27
+     29
     ],
     [
      37,
@@ -5399,11 +5535,11 @@
    "air": [
     [
      4,
-     19
+     18
     ],
     [
-     28,
-     36
+     30,
+     35
     ]
    ],
    "w_root": [
@@ -5479,10 +5615,10 @@
    "free_r": [
     [
      0,
-     17
+     18
     ],
     [
-     21,
+     23,
      60
     ]
    ],
@@ -5494,17 +5630,17 @@
   "a6": {
    "low_ref": [
     0.004,
+    0.089,
+    0.198,
+    0.196,
+    0.091,
+    0.007,
+    0.01,
+    0.012,
+    0.013,
+    0.012,
     0.006,
-    0.004,
-    0.006,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.004,
-    0.004,
-    0.004,
     0.004,
     0.004,
     0.004,
@@ -5524,23 +5660,44 @@
      0
     ],
     [
-     3,
+     10,
      20
     ]
    ],
    "feet_r": [
     [
      0,
+     0
+    ],
+    [
+     9,
+     9
+    ],
+    [
+     13,
      20
     ]
    ],
    "touch": [
     [
      0,
+     0
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
      20
     ]
    ],
-   "air": [],
+   "air": [
+    [
+     1,
+     4
+    ]
+   ],
    "w_root": [
     0,
     0,
@@ -5585,14 +5742,9 @@
   "a9": {
    "low_ref": [
     0.004,
+    0.005,
+    0.006,
     0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
     0.006,
     0.006,
     0.006,
@@ -5600,49 +5752,54 @@
     0.006,
     0.006,
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.008,
+    0.008,
+    0.008,
+    0.008,
+    0.011,
+    0.022,
+    0.007,
+    0.007,
+    0.008,
+    0.008,
+    0.008,
     0.009,
-    0.009,
+    0.007,
+    0.015,
+    0.005,
     0.006,
     0.006,
     0.006,
-    0.006,
+    0.005,
     0.005,
     0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004,
@@ -5656,18 +5813,50 @@
    "feet_l": [
     [
      0,
+     8
+    ],
+    [
+     11,
+     25
+    ],
+    [
+     28,
+     33
+    ],
+    [
+     37,
      64
     ]
    ],
    "feet_r": [
     [
      0,
+     2
+    ],
+    [
+     9,
+     25
+    ],
+    [
+     37,
+     37
+    ],
+    [
+     41,
      64
     ]
    ],
    "touch": [
     [
      0,
+     26
+    ],
+    [
+     28,
+     34
+    ],
+    [
+     36,
      64
     ]
    ],
@@ -5749,68 +5938,153 @@
    "free_r": [
     [
      0,
+     7
+    ],
+    [
+     27,
      64
     ]
    ],
    "cuts": [],
    "lift": {},
    "hat_push": {},
-   "contacts": []
+   "contacts": [
+    [
+     10,
+     "throat",
+     -1
+    ],
+    [
+     11,
+     "throat",
+     -1
+    ],
+    [
+     12,
+     "throat",
+     -1
+    ],
+    [
+     13,
+     "throat",
+     -1
+    ],
+    [
+     14,
+     "throat",
+     -1
+    ],
+    [
+     15,
+     "throat",
+     -1
+    ],
+    [
+     16,
+     "throat",
+     -1
+    ],
+    [
+     17,
+     "throat",
+     -1
+    ],
+    [
+     18,
+     "throat",
+     -1
+    ],
+    [
+     19,
+     "throat",
+     -1
+    ],
+    [
+     20,
+     "throat",
+     -1
+    ],
+    [
+     21,
+     "throat",
+     -1
+    ],
+    [
+     22,
+     "throat",
+     -1
+    ],
+    [
+     23,
+     "throat",
+     -1
+    ],
+    [
+     24,
+     "throat",
+     -1
+    ],
+    [
+     25,
+     "throat",
+     -1
+    ]
+   ]
   },
   "a10": {
    "low_ref": [
     0.004,
     0.005,
-    0.006,
-    0.006,
-    0.071,
-    0.118,
-    0.4,
-    0.629,
-    0.775,
-    0.825,
-    0.825,
-    0.827,
-    0.829,
-    0.831,
-    0.834,
-    0.836,
-    0.839,
-    0.841,
-    0.842,
-    0.843,
-    0.521,
-    0.297,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
     0.005,
     0.004,
+    0.064,
+    0.127,
+    0.192,
+    0.299,
+    0.397,
+    0.456,
+    0.496,
+    0.529,
+    0.562,
+    0.602,
+    0.648,
+    0.696,
+    0.74,
+    0.773,
+    0.791,
+    0.717,
+    0.461,
+    0.079,
     0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
     0.005,
+    0.006,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004,
@@ -5823,10 +6097,14 @@
    "feet_l": [
     [
      0,
-     2
+     3
     ],
     [
      22,
+     30
+    ],
+    [
+     33,
      56
     ]
    ],
@@ -5837,6 +6115,10 @@
     ],
     [
      22,
+     27
+    ],
+    [
+     31,
      56
     ]
    ],
@@ -5925,10 +6207,10 @@
    "free_r": [
     [
      0,
-     6
+     3
     ],
     [
-     34,
+     29,
      56
     ]
    ],
@@ -5936,6 +6218,26 @@
    "lift": {},
    "hat_push": {},
    "contacts": [
+    [
+     5,
+     "twohand",
+     -1
+    ],
+    [
+     6,
+     "twohand",
+     -1
+    ],
+    [
+     7,
+     "twohand",
+     -1
+    ],
+    [
+     8,
+     "twohand",
+     -1
+    ],
     [
      9,
      "twohand",
@@ -6025,29 +6327,34 @@
      26,
      "twohand",
      -1
+    ],
+    [
+     27,
+     "twohand",
+     -1
     ]
    ]
   },
   "grog_in": {
    "low_ref": [
     0.004,
-    0.003,
-    0.003,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
     0.004,
-    0.004,
-    0.022,
-    0.022,
-    0.022
+    0.005,
+    0.005,
+    0.006,
+    0.006,
+    0.005,
+    0.005,
+    0.006,
+    0.193,
+    0.155,
+    0.191,
+    0.174
    ],
    "seat": [],
    "lie": [
     [
-     10,
+     9,
      12
     ]
    ],
@@ -6055,19 +6362,23 @@
    "feet_l": [
     [
      0,
-     5
+     8
     ]
    ],
    "feet_r": [
     [
      0,
-     5
+     0
+    ],
+    [
+     3,
+     4
     ]
    ],
    "touch": [
     [
      0,
-     9
+     8
     ]
    ],
    "air": [],
@@ -6081,7 +6392,7 @@
     0,
     0,
     0,
-    0,
+    1,
     1,
     1,
     1
@@ -6099,9 +6410,7 @@
      12
     ]
    ],
-   "cuts": [
-    6
-   ],
+   "cuts": [],
    "lift": {},
    "hat_push": {},
    "contacts": []
@@ -6109,82 +6418,82 @@
   "d4": {
    "low_ref": [
     0.004,
+    0.005,
+    0.005,
+    0.006,
+    0.006,
+    0.004,
     0.004,
     0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
     0.004,
     0.005,
-    0.005,
-    0.006,
-    0.006,
-    0.005,
     0.006,
     0.006,
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.005,
-    0.004,
-    0.003,
-    0.001,
-    0.001,
-    0.001,
-    0.001,
-    0.001,
-    0.001,
-    0.005,
-    0.004,
-    0.011,
-    0.011,
-    0.006,
-    0.005,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.009,
-    0.009,
-    0.009,
-    0.009,
-    0.009,
     0.009,
     0.008,
+    0.008,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.01,
+    0.011,
+    0.011,
+    0.006,
+    0.005,
+    0.012,
+    0.007,
+    0.005,
+    0.006,
+    0.005,
+    0.005,
+    0.006,
+    0.032,
+    0.009,
+    0.008,
+    0.045,
+    0.006,
+    0.006,
+    0.007,
+    0.008,
+    0.008,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
     0.005,
     0.005,
     0.005,
     0.005,
     0.006,
     0.006,
-    0.006,
-    0.006,
     0.005,
     0.005,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004,
@@ -6196,18 +6505,70 @@
    "feet_l": [
     [
      0,
+     2
+    ],
+    [
+     6,
+     18
+    ],
+    [
+     23,
+     30
+    ],
+    [
+     34,
+     36
+    ],
+    [
+     40,
+     41
+    ],
+    [
+     44,
+     45
+    ],
+    [
+     49,
+     52
+    ],
+    [
+     59,
      80
     ]
    ],
    "feet_r": [
     [
      0,
+     0
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     17,
+     33
+    ],
+    [
+     52,
+     59
+    ],
+    [
+     63,
      80
     ]
    ],
    "touch": [
     [
      0,
+     42
+    ],
+    [
+     44,
+     45
+    ],
+    [
+     47,
      80
     ]
    ],
@@ -6317,6 +6678,16 @@
    "hat_push": {},
    "contacts": [
     [
+     39,
+     "twohand",
+     -1
+    ],
+    [
+     40,
+     "twohand",
+     -1
+    ],
+    [
      41,
      "twohand",
      -1
@@ -6341,87 +6712,87 @@
   "tri": {
    "low_ref": [
     0.004,
-    0.005,
     0.006,
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.01,
-    0.01,
-    0.01,
-    0.009,
-    0.009,
-    0.009,
-    0.009,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
     0.004,
-    0.004,
-    0.005,
-    0.01,
-    0.009,
-    0.009,
-    0.009,
-    0.011,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
     0.009,
     0.009,
     0.009,
     0.009,
-    0.01,
+    0.009,
+    0.009,
+    0.009,
+    0.009,
     0.007,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.011,
+    0.095,
+    0.007,
+    0.006,
+    0.006,
+    0.009,
+    0.01,
+    0.013,
+    0.014,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.015,
     0.008,
-    0.008,
-    0.008,
-    0.008,
-    0.008,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
     0.009,
     0.009,
     0.01,
     0.01,
+    0.006,
+    0.005,
+    0.005,
+    0.007,
+    0.007,
+    0.008,
+    0.007,
     0.01,
+    0.006,
+    0.006,
+    0.037,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.005,
+    0.006,
     0.011,
-    0.011,
-    0.01,
-    0.01,
+    0.009,
     0.01,
     0.009,
+    0.01,
+    0.012,
+    0.007,
+    0.003,
+    0.007,
+    0.006,
     0.005,
     0.005,
     0.004,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004
@@ -6432,30 +6803,103 @@
    "feet_l": [
     [
      0,
+     0
+    ],
+    [
+     4,
      11
     ],
     [
      14,
+     18
+    ],
+    [
+     24,
+     25
+    ],
+    [
+     27,
+     35
+    ],
+    [
+     38,
+     39
+    ],
+    [
+     43,
+     46
+    ],
+    [
+     55,
+     57
+    ],
+    [
+     60,
+     64
+    ],
+    [
+     68,
      84
     ]
    ],
    "feet_r": [
     [
      0,
+     3
+    ],
+    [
+     6,
      11
     ],
     [
-     14,
+     21,
+     25
+    ],
+    [
+     29,
+     36
+    ],
+    [
+     47,
+     49
+    ],
+    [
+     52,
+     58
+    ],
+    [
+     65,
      84
     ]
    ],
    "touch": [
     [
      0,
+     12
+    ],
+    [
+     14,
+     18
+    ],
+    [
+     21,
+     25
+    ],
+    [
+     27,
+     49
+    ],
+    [
+     51,
      84
     ]
    ],
-   "air": [],
+   "air": [
+    [
+     13,
+     13
+    ]
+   ],
    "w_root": [
     0,
     0,
@@ -6553,91 +6997,111 @@
    "free_r": [
     [
      0,
+     54
+    ],
+    [
+     61,
      84
     ]
    ],
    "cuts": [],
    "lift": {},
    "hat_push": {},
-   "contacts": []
+   "contacts": [
+    [
+     57,
+     "twohand",
+     -1
+    ],
+    [
+     58,
+     "twohand",
+     -1
+    ],
+    [
+     59,
+     "twohand",
+     -1
+    ]
+   ]
   },
   "rings": {
    "low_ref": [
     0.004,
     0.005,
     0.005,
-    0.005,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.004,
-    0.006,
-    0.005,
-    0.005,
-    0.005,
-    0.006,
-    0.006,
     0.006,
     0.005,
     0.004,
+    0.006,
+    0.005,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
     0.004,
     0.006,
+    0.006,
     0.005,
     0.005,
     0.005,
-    0.006,
-    0.006,
-    0.006,
     0.005,
     0.004,
     0.004,
-    0.006,
-    0.005,
-    0.005,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
     0.004,
     0.004,
-    0.006,
-    0.005,
-    0.005,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
     0.004,
     0.004,
-    0.006,
-    0.005,
-    0.005,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004,
@@ -6649,12 +7113,44 @@
    "feet_l": [
     [
      0,
+     2
+    ],
+    [
+     6,
+     12
+    ],
+    [
+     23,
+     32
+    ],
+    [
+     43,
+     52
+    ],
+    [
+     62,
      78
     ]
    ],
    "feet_r": [
     [
      0,
+     0
+    ],
+    [
+     13,
+     22
+    ],
+    [
+     33,
+     42
+    ],
+    [
+     53,
+     61
+    ],
+    [
+     64,
      78
     ]
    ],
@@ -6768,87 +7264,87 @@
    "low_ref": [
     0.004,
     0.005,
+    0.006,
+    0.006,
+    0.008,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.007,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.006,
+    0.005,
+    0.008,
+    0.008,
+    0.006,
+    0.008,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.007,
+    0.009,
     0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
     0.006,
     0.006,
     0.005,
     0.005,
     0.005,
     0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004,
@@ -6860,12 +7356,36 @@
    "feet_l": [
     [
      0,
+     2
+    ],
+    [
+     5,
+     20
+    ],
+    [
+     24,
+     50
+    ],
+    [
+     54,
      86
     ]
    ],
    "feet_r": [
     [
      0,
+     0
+    ],
+    [
+     4,
+     21
+    ],
+    [
+     46,
+     53
+    ],
+    [
+     57,
      86
     ]
    ],
@@ -6978,7 +7498,7 @@
      1
     ],
     [
-     78,
+     23,
      86
     ]
    ],
@@ -6986,6 +7506,11 @@
    "lift": {},
    "hat_push": {},
    "contacts": [
+    [
+     3,
+     "throat",
+     -1
+    ],
     [
      4,
      "throat",
@@ -7075,296 +7600,61 @@
      21,
      "throat",
      -1
-    ],
-    [
-     22,
-     "throat",
-     -1
-    ],
-    [
-     23,
-     "throat",
-     -1
-    ],
-    [
-     24,
-     "throat",
-     -1
-    ],
-    [
-     25,
-     "throat",
-     -1
-    ],
-    [
-     26,
-     "throat",
-     -1
-    ],
-    [
-     27,
-     "throat",
-     -1
-    ],
-    [
-     28,
-     "throat",
-     -1
-    ],
-    [
-     29,
-     "throat",
-     -1
-    ],
-    [
-     30,
-     "throat",
-     -1
-    ],
-    [
-     31,
-     "throat",
-     -1
-    ],
-    [
-     32,
-     "throat",
-     -1
-    ],
-    [
-     33,
-     "throat",
-     -1
-    ],
-    [
-     34,
-     "throat",
-     -1
-    ],
-    [
-     35,
-     "throat",
-     -1
-    ],
-    [
-     36,
-     "throat",
-     -1
-    ],
-    [
-     37,
-     "throat",
-     -1
-    ],
-    [
-     38,
-     "throat",
-     -1
-    ],
-    [
-     39,
-     "throat",
-     -1
-    ],
-    [
-     40,
-     "throat",
-     -1
-    ],
-    [
-     41,
-     "throat",
-     -1
-    ],
-    [
-     42,
-     "throat",
-     -1
-    ],
-    [
-     43,
-     "throat",
-     -1
-    ],
-    [
-     44,
-     "throat",
-     -1
-    ],
-    [
-     45,
-     "throat",
-     -1
-    ],
-    [
-     46,
-     "throat",
-     -1
-    ],
-    [
-     47,
-     "throat",
-     -1
-    ],
-    [
-     48,
-     "throat",
-     -1
-    ],
-    [
-     49,
-     "throat",
-     -1
-    ],
-    [
-     50,
-     "throat",
-     -1
-    ],
-    [
-     51,
-     "throat",
-     -1
-    ],
-    [
-     52,
-     "throat",
-     -1
-    ],
-    [
-     53,
-     "throat",
-     -1
-    ],
-    [
-     54,
-     "throat",
-     -1
-    ],
-    [
-     55,
-     "throat",
-     -1
-    ],
-    [
-     56,
-     "throat",
-     -1
-    ],
-    [
-     57,
-     "throat",
-     -1
-    ],
-    [
-     58,
-     "throat",
-     -1
-    ],
-    [
-     59,
-     "throat",
-     -1
-    ],
-    [
-     60,
-     "throat",
-     -1
-    ],
-    [
-     61,
-     "throat",
-     -1
-    ],
-    [
-     62,
-     "throat",
-     -1
-    ],
-    [
-     63,
-     "throat",
-     -1
-    ],
-    [
-     64,
-     "throat",
-     -1
-    ],
-    [
-     65,
-     "throat",
-     -1
-    ],
-    [
-     66,
-     "throat",
-     -1
-    ],
-    [
-     67,
-     "throat",
-     -1
-    ],
-    [
-     68,
-     "throat",
-     -1
     ]
    ]
   },
   "hcut": {
    "low_ref": [
     0.004,
+    0.005,
     0.006,
-    0.006,
-    0.006,
+    0.074,
     0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
     0.006,
     0.006,
-    0.003,
-    -0.003,
-    -0.005,
     0.006,
     0.006,
-    0.008,
-    0.008,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.009,
+    0.043,
+    0.007,
+    0.006,
     0.007,
     0.007,
     0.007,
-    0.008,
-    0.008,
-    0.008,
-    0.008,
-    0.008,
-    0.008,
-    0.008,
-    0.008,
-    0.008,
-    0.008,
+    0.007,
     0.006,
-    0.006,
-    0.006,
+    0.007,
+    0.01,
+    0.004,
     0.006,
     0.006,
     0.005,
     0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004
@@ -7375,30 +7665,55 @@
    "feet_l": [
     [
      0,
-     23
+     0
     ],
     [
      26,
+     31
+    ],
+    [
+     35,
      52
     ]
    ],
    "feet_r": [
     [
      0,
+     1
+    ],
+    [
+     5,
      23
     ],
     [
-     26,
+     35,
+     35
+    ],
+    [
+     39,
      52
     ]
    ],
    "touch": [
     [
      0,
+     2
+    ],
+    [
+     4,
+     24
+    ],
+    [
+     26,
      52
     ]
    ],
-   "air": [],
+   "air": [
+    [
+     3,
+     3
+    ]
+   ],
    "w_root": [
     0,
     0,
@@ -7475,49 +7790,49 @@
   "blue": {
    "low_ref": [
     0.004,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.002,
+    0.005,
+    0.005,
     0.002,
     0.001,
-    0.001,
-    0.004,
+    0,
+    0,
+    0,
+    0.003,
     0.005,
     0.005,
+    0.012,
+    0.01,
+    0.009,
+    0.009,
+    0.009,
+    0.009,
+    0.009,
+    0.009,
+    0.008,
+    0.009,
+    0.01,
     0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.009,
-    0.009,
-    0.009,
-    0.009,
-    0.009,
-    0.009,
-    0.009,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.009,
     0.005,
     0.005,
     0.004,
+    0.008,
+    0.009,
+    0.007,
+    0.006,
+    0.006,
+    0.006,
     0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004
@@ -7528,26 +7843,50 @@
    "feet_l": [
     [
      0,
+     0
+    ],
+    [
+     3,
+     8
+    ],
+    [
+     12,
      19
     ],
     [
      22,
+     28
+    ],
+    [
+     32,
      46
     ]
    ],
    "feet_r": [
     [
      0,
+     1
+    ],
+    [
+     4,
+     9
+    ],
+    [
+     12,
      19
     ],
     [
-     22,
+     29,
      46
     ]
    ],
    "touch": [
     [
      0,
+     10
+    ],
+    [
+     12,
      46
     ]
    ],
@@ -7622,7 +7961,9 @@
   "kcut": {
    "low_ref": [
     0.004,
-    0.004,
+    0.005,
+    0.006,
+    0.025,
     0.006,
     0.006,
     0.006,
@@ -7639,35 +7980,33 @@
     0.006,
     0.006,
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.009,
-    0.011,
-    0.009,
     0.008,
-    0.011,
-    0.009,
-    0.009,
-    0.009,
-    0.009,
-    0.009,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
-    0.01,
+    0.023,
+    0.007,
+    0.006,
+    0.007,
     0.007,
     0.005,
     0.005,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.01,
+    0.013,
+    0.007,
+    0.006,
+    0.006,
+    0.006,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.004,
     0.004,
     0.004,
@@ -7679,26 +8018,50 @@
    "feet_l": [
     [
      0,
+     1
+    ],
+    [
+     4,
      19
     ],
     [
-     22,
+     31,
+     31
+    ],
+    [
+     35,
      50
     ]
    ],
    "feet_r": [
     [
      0,
-     19
+     0
     ],
     [
      22,
+     28
+    ],
+    [
+     32,
      50
     ]
    ],
    "touch": [
     [
      0,
+     2
+    ],
+    [
+     4,
+     20
+    ],
+    [
+     22,
+     29
+    ],
+    [
+     31,
      50
     ]
    ],
@@ -7770,13 +8133,96 @@
     ]
    ],
    "cuts": [],
-   "lift": {},
+   "lift": {
+    "5": 0.001,
+    "7": 0.001,
+    "8": 0.001,
+    "11": 0.001,
+    "19": 0.001
+   },
    "hat_push": {},
-   "contacts": []
+   "contacts": [
+    [
+     4,
+     "floor",
+     -1
+    ],
+    [
+     5,
+     "floor",
+     -1
+    ],
+    [
+     6,
+     "floor",
+     -1
+    ],
+    [
+     7,
+     "floor",
+     -1
+    ],
+    [
+     8,
+     "floor",
+     -1
+    ],
+    [
+     9,
+     "floor",
+     -1
+    ],
+    [
+     10,
+     "floor",
+     -1
+    ],
+    [
+     11,
+     "floor",
+     -1
+    ],
+    [
+     12,
+     "floor",
+     -1
+    ],
+    [
+     13,
+     "floor",
+     -1
+    ],
+    [
+     14,
+     "floor",
+     -1
+    ],
+    [
+     15,
+     "floor",
+     -1
+    ],
+    [
+     16,
+     "floor",
+     -1
+    ],
+    [
+     17,
+     "floor",
+     -1
+    ],
+    [
+     18,
+     "floor",
+     -1
+    ]
+   ]
   },
   "mx": {
    "low_ref": [
     0.005,
+    0.006,
     0.005,
     0.006,
     0.006,
@@ -7788,41 +8234,40 @@
     0.006,
     0.006,
     0.006,
+    0.004,
+    0.007,
+    0.128,
+    0.013,
+    0.017,
+    0.005,
+    0.006,
+    0.005,
+    0.006,
+    0.006,
+    0.005,
     0.006,
     0.006,
     0.006,
     0.006,
     0.008,
     0.009,
-    0.009,
-    0.008,
-    0.006,
-    0.006,
-    0.004,
-    0.004,
-    0.004,
     0.006,
     0.006,
     0.006,
     0.006,
     0.006,
+    0.005,
     0.006,
-    0.006,
-    0.006,
-    0.004,
-    0.004,
-    0.004,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
     0.005,
     0.005,
     0.005,
@@ -7844,30 +8289,63 @@
    "feet_l": [
     [
      0,
+     0
+    ],
+    [
+     4,
      13
     ],
     [
-     16,
+     19,
+     19
+    ],
+    [
+     22,
+     32
+    ],
+    [
+     36,
      60
     ]
    ],
    "feet_r": [
     [
      0,
+     2
+    ],
+    [
+     5,
      13
     ],
     [
-     16,
+     19,
+     22
+    ],
+    [
+     31,
+     34
+    ],
+    [
+     39,
      60
     ]
    ],
    "touch": [
     [
      0,
+     14
+    ],
+    [
+     18,
      60
     ]
    ],
-   "air": [],
+   "air": [
+    [
+     15,
+     15
+    ]
+   ],
    "w_root": [
     0,
     0,
@@ -7953,64 +8431,64 @@
    "low_ref": [
     0.005,
     0.006,
+    0.004,
     0.006,
-    0.006,
-    0.06,
-    0.336,
-    0.58,
-    0.743,
-    0.8,
-    0.802,
-    0.807,
-    0.813,
-    0.818,
-    0.82,
-    0.822,
-    0.825,
-    0.829,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.83,
-    0.87,
-    0.87,
-    0.872,
-    0.877,
-    0.88,
-    0.88,
-    0.8,
-    0.8,
-    0.593,
-    0.396,
-    0.214,
-    0.077,
-    0.006,
-    0.006,
-    0.006,
+    0.025,
+    0.137,
+    0.218,
+    0.287,
+    0.334,
+    0.343,
+    0.346,
+    0.346,
+    0.346,
+    0.351,
+    0.361,
+    0.374,
+    0.388,
+    0.403,
+    0.459,
+    0.569,
+    0.607,
+    0.375,
+    0.272,
+    0.248,
+    0.264,
+    0.294,
+    0.32,
+    0.338,
+    0.401,
+    0.53,
+    0.577,
+    0.368,
+    0.366,
+    0.57,
+    0.688,
+    0.73,
+    0.771,
+    0.798,
+    0.804,
+    0.826,
+    0.682,
+    0.477,
+    0.354,
+    0.233,
+    0.08,
+    0.001,
     0.006,
     0.006,
     0.006,
     0.006,
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
     0.005,
     0.005,
     0.005,
@@ -8029,6 +8507,10 @@
     ],
     [
      46,
+     50
+    ],
+    [
+     53,
      66
     ]
    ],
@@ -8039,6 +8521,10 @@
     ],
     [
      46,
+     48
+    ],
+    [
+     51,
      66
     ]
    ],
@@ -8048,14 +8534,14 @@
      3
     ],
     [
-     46,
+     45,
      66
     ]
    ],
    "air": [
     [
-     4,
-     45
+     5,
+     44
     ]
    ],
    "w_root": [
@@ -8140,7 +8626,7 @@
      33
     ],
     [
-     48,
+     43,
      66
     ]
    ],
@@ -8177,43 +8663,48 @@
      40,
      "twohand",
      -1
+    ],
+    [
+     41,
+     "twohand",
+     -1
     ]
    ]
   },
   "q_grab": {
    "low_ref": [
     0.005,
+    0.006,
+    0.005,
     0.004,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.016,
-    0.608,
-    0.605,
-    0.603,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.462,
+    0.555,
+    0.075,
     0.008,
-    0.008,
-    0.009,
-    0.009,
     0.008,
     0.007,
-    0.006,
-    0.006,
+    0.007,
+    0.013,
+    0.013,
+    0.012,
+    0.007,
+    0.007,
+    0.007,
     0.005,
-    0.005,
-    0.005,
-    0.006,
+    0.004,
     0.005,
     0.005,
     0.005,
@@ -8230,30 +8721,54 @@
    "feet_l": [
     [
      0,
-     15
+     1
+    ],
+    [
+     5,
+     16
     ],
     [
      20,
+     23
+    ],
+    [
+     27,
+     27
+    ],
+    [
+     31,
      40
     ]
    ],
    "feet_r": [
     [
      0,
-     15
+     0
+    ],
+    [
+     3,
+     16
     ],
     [
      20,
+     23
+    ],
+    [
+     28,
      40
     ]
    ],
    "touch": [
     [
      0,
-     15
+     16
     ],
     [
      20,
+     23
+    ],
+    [
+     27,
      40
     ]
    ],
@@ -8327,89 +8842,89 @@
   "q_air": {
    "low_ref": [
     0.008,
-    0.005,
-    0.005,
-    0.112,
-    0.369,
-    0.533,
-    0.625,
-    0.698,
+    0.011,
+    0.001,
+    0.099,
+    0.218,
+    0.309,
+    0.464,
+    0.638,
+    0.727,
+    0.739,
+    0.747,
     0.751,
-    0.782,
-    0.793,
-    0.795,
-    0.8,
-    0.806,
+    0.756,
+    0.763,
+    0.773,
+    0.786,
+    0.799,
     0.811,
-    0.813,
-    0.815,
     0.818,
-    0.821,
-    0.823,
-    0.823,
-    0.823,
-    0.823,
-    0.823,
-    0.823,
-    0.823,
-    0.823,
-    0.823,
-    0.94,
-    1.146,
-    1.251,
-    1.255,
-    1.264,
-    1.269,
-    1.251,
-    1.151,
-    0.865,
-    0.422,
-    0.043,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.06,
-    0.308,
-    0.502,
-    0.632,
-    0.678,
-    0.679,
-    0.68,
-    0.682,
-    0.685,
-    0.688,
-    0.691,
-    0.694,
-    0.696,
-    0.697,
-    0.698,
-    0.699,
-    0.701,
-    0.704,
+    0.819,
+    0.783,
     0.707,
-    0.708,
-    0.71,
-    0.713,
-    0.716,
-    0.718,
-    0.718,
-    0.718,
-    0.718,
-    0.718,
-    0.708,
-    0.688,
-    0.678,
-    0.549,
-    0.433,
-    0.33,
-    0.198,
-    0.077,
+    0.601,
+    0.375,
+    0.319,
+    0.333,
+    0.428,
+    0.58,
+    0.787,
+    0.787,
+    0.779,
+    0.797,
+    0.813,
+    0.819,
+    0.842,
+    0.858,
+    0.659,
+    0.478,
+    0.004,
+    0.005,
+    0.005,
+    0.005,
+    0.004,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.005,
+    0.022,
+    0.148,
+    0.224,
+    0.265,
+    0.298,
+    0.311,
+    0.308,
+    0.3,
+    0.29,
+    0.282,
+    0.278,
+    0.281,
+    0.289,
+    0.301,
+    0.314,
+    0.327,
+    0.339,
+    0.349,
+    0.361,
+    0.371,
+    0.381,
+    0.387,
+    0.392,
+    0.393,
+    0.439,
+    0.516,
+    0.627,
+    0.625,
+    0.615,
+    0.573,
+    0.519,
+    0.411,
+    0.257,
+    0.127,
+    0.024,
+    0.005,
     0.006,
     0.006,
     0.006,
@@ -8417,7 +8932,7 @@
     0.006,
     0.006,
     0.006,
-    0.006,
+    0.004,
     0.006,
     0.005,
     0.005,
@@ -8430,14 +8945,18 @@
    "feet_l": [
     [
      0,
-     1
+     0
     ],
     [
-     40,
+     39,
      46
     ],
     [
-     84,
+     83,
+     90
+    ],
+    [
+     93,
      96
     ]
    ],
@@ -8447,11 +8966,19 @@
      1
     ],
     [
-     40,
+     39,
+     42
+    ],
+    [
+     45,
      46
     ],
     [
-     84,
+     83,
+     88
+    ],
+    [
+     91,
      96
     ]
    ],
@@ -8461,11 +8988,11 @@
      2
     ],
     [
-     39,
+     38,
      47
     ],
     [
-     84,
+     83,
      96
     ]
    ],
@@ -8475,8 +9002,8 @@
      37
     ],
     [
-     48,
-     83
+     49,
+     81
     ]
    ],
    "w_root": [
@@ -8591,7 +9118,7 @@
      27
     ],
     [
-     45,
+     42,
      96
     ]
    ],
@@ -8599,6 +9126,11 @@
    "lift": {},
    "hat_push": {},
    "contacts": [
+    [
+     29,
+     "twohand",
+     -1
+    ],
     [
      30,
      "twohand",
@@ -8823,7 +9355,7 @@
     0.005,
     0.005,
     0.005,
-    0.005,
+    0.004,
     0.005,
     0.005,
     0.005,
@@ -8896,49 +9428,49 @@
      6,
      "brim",
      -1,
-     80
+     82.86
     ],
     [
      7,
      "brim",
      -1,
-     80
+     82.5
     ],
     [
      8,
      "brim",
      -1,
-     80
+     82.14
     ],
     [
      9,
      "brim",
      -1,
-     80
+     81.79
     ],
     [
      10,
      "brim",
      -1,
-     80
+     81.43
     ],
     [
      11,
      "brim",
      -1,
-     80
+     81.07
     ],
     [
      12,
      "brim",
      -1,
-     80
+     80.71
     ],
     [
      13,
      "brim",
      -1,
-     80
+     80.36
     ],
     [
      14,
@@ -8951,13 +9483,13 @@
   "g_tell": {
    "low_ref": [
     0.005,
+    0.006,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.005,
     0.005,
     0.005,
@@ -9038,66 +9570,6 @@
      80
     ],
     [
-     2,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     3,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     4,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     5,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     6,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     7,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     8,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     9,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     10,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     11,
-     "brim",
-     -1,
-     80
-    ],
-    [
      12,
      "brim",
      -1,
@@ -9113,9 +9585,9 @@
     0.006,
     0.006,
     0.006,
-    0.006,
-    0.005,
-    0.005,
+    0.013,
+    0.008,
+    0.007,
     0.005,
     0.005
    ],
@@ -9124,19 +9596,35 @@
    "kneel": [],
    "feet_l": [
     [
-     3,
+     0,
+     5
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     10,
      10
     ]
    ],
    "feet_r": [
     [
-     3,
+     0,
+     5
+    ],
+    [
+     8,
      10
     ]
    ],
    "touch": [
     [
-     3,
+     0,
+     5
+    ],
+    [
+     7,
      10
     ]
    ],
@@ -9154,12 +9642,7 @@
     0,
     0
    ],
-   "ghost": [
-    [
-     0,
-     2
-    ]
-   ],
+   "ghost": [],
    "held": [
     [
      0,
@@ -9179,19 +9662,19 @@
   },
   "g_dash": {
    "low_ref": [
-    0.357,
-    0.357,
-    0.357,
-    0.357,
-    0.357,
-    0.357,
-    0.357,
-    0.361,
-    0.439,
-    0.458,
-    0.006,
-    0.006,
-    0.006
+    0.13,
+    0.168,
+    0.231,
+    0.263,
+    0.331,
+    0.384,
+    0.276,
+    0.433,
+    0.602,
+    0.115,
+    0.008,
+    0.009,
+    0.009
    ],
    "seat": [],
    "lie": [],
@@ -9216,7 +9699,7 @@
    ],
    "air": [
     [
-     6,
+     2,
      9
     ]
    ],
@@ -9238,7 +9721,7 @@
    "ghost": [
     [
      0,
-     5
+     1
     ]
    ],
    "held": [
@@ -9260,18 +9743,18 @@
   },
   "g_glide": {
    "low_ref": [
+    0.005,
+    0.005,
     0.006,
-    0.004,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
     0.007,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.006,
-    0.006,
-    0.006,
+    0.008,
+    0.009,
+    0.008,
+    0.008,
     0.006
    ],
    "seat": [],
@@ -9279,13 +9762,13 @@
    "kneel": [],
    "feet_l": [
     [
-     2,
+     3,
      12
     ]
    ],
    "feet_r": [
     [
-     4,
+     2,
      12
     ]
    ],
@@ -9336,19 +9819,19 @@
   },
   "g_drop": {
    "low_ref": [
+    0.008,
+    0.011,
+    0.007,
+    0.011,
+    0.114,
+    0.223,
+    0.316,
+    0.344,
+    0.328,
+    0.306,
+    0.167,
+    0.014,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.373,
-    0.374,
-    0.379,
-    0.4,
-    0.218,
-    0.006,
     0.006,
     0.006
    ],
@@ -9358,7 +9841,7 @@
    "feet_l": [
     [
      0,
-     0
+     1
     ],
     [
      12,
@@ -9368,7 +9851,7 @@
    "feet_r": [
     [
      0,
-     0
+     1
     ],
     [
      12,
@@ -9378,7 +9861,7 @@
    "touch": [
     [
      0,
-     0
+     1
     ],
     [
      12,
@@ -9388,7 +9871,7 @@
    "air": [
     [
      7,
-     11
+     10
     ]
    ],
    "w_root": [
@@ -9410,7 +9893,7 @@
    ],
    "ghost": [
     [
-     1,
+     2,
      6
     ]
    ],
@@ -9436,17 +9919,17 @@
   },
   "g_run": {
    "low_ref": [
-    0.011,
-    0.004,
-    0.005,
-    0.032,
-    0.001,
-    0.004,
-    0.005,
-    0.032,
-    0.004,
+    0.081,
     0.006,
+    0.091,
+    0.076,
     0.006,
+    0.1,
+    0.084,
+    0.006,
+    0.089,
+    0.075,
+    0.005,
     0.006,
     0.006,
     0.006,
@@ -9457,18 +9940,18 @@
    "kneel": [],
    "feet_l": [
     [
-     2,
-     2
+     7,
+     7
     ],
     [
-     8,
+     12,
      14
     ]
    ],
    "feet_r": [
     [
      4,
-     6
+     4
     ],
     [
      10,
@@ -9477,19 +9960,32 @@
    ],
    "touch": [
     [
-     2,
-     2
+     4,
+     4
     ],
     [
-     4,
+     7,
+     7
+    ],
+    [
+     10,
+     14
+    ]
+   ],
+   "air": [
+    [
+     2,
+     3
+    ],
+    [
+     5,
      6
     ],
     [
      8,
-     14
+     9
     ]
    ],
-   "air": [],
    "w_root": [
     0,
     0,
@@ -9532,21 +10028,21 @@
   },
   "g_ring": {
    "low_ref": [
+    0.009,
+    0.008,
+    0.007,
     0.006,
     0.006,
+    0.005,
+    0.006,
+    0.005,
     0.006,
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006
+    0.007,
+    0.005,
+    0.009,
+    0.008,
+    0.008
    ],
    "seat": [],
    "lie": [],
@@ -9554,12 +10050,20 @@
    "feet_l": [
     [
      0,
+     3
+    ],
+    [
+     10,
      14
     ]
    ],
    "feet_r": [
     [
      0,
+     8
+    ],
+    [
+     12,
      14
     ]
    ],
@@ -9607,21 +10111,21 @@
   },
   "g_rise": {
    "low_ref": [
+    0.008,
+    0.008,
+    0.008,
+    0.008,
+    0.008,
+    0.007,
+    0.007,
+    0.009,
     0.006,
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
+    0.001,
+    0.135,
+    0.101,
     0.005,
-    0.003,
-    0.198,
-    0.203,
-    0.207,
-    0.209,
-    0.21
+    0.005
    ],
    "seat": [],
    "lie": [],
@@ -9629,25 +10133,41 @@
    "feet_l": [
     [
      0,
-     9
+     6
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     14,
+     14
     ]
    ],
    "feet_r": [
     [
      0,
      9
+    ],
+    [
+     13,
+     14
     ]
    ],
    "touch": [
     [
      0,
-     9
+     10
+    ],
+    [
+     13,
+     14
     ]
    ],
    "air": [
     [
-     10,
-     14
+     11,
+     12
     ]
    ],
    "w_root": [
@@ -9687,25 +10207,25 @@
   },
   "g_leap": {
    "low_ref": [
+    0.005,
     0.006,
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.12,
-    0.225,
-    0.225,
-    0.225,
-    0.513,
-    1.223,
-    1.83,
-    1.824,
-    2.041,
-    2.243,
-    1.38,
-    1.38,
-    1.38
+    0.005,
+    0.01,
+    0.075,
+    0.154,
+    0.234,
+    0.369,
+    0.381,
+    0.748,
+    1.407,
+    1.743,
+    1.856,
+    2.285,
+    1.605,
+    0.956,
+    0.869,
+    0.834
    ],
    "seat": [],
    "lie": [],
@@ -9713,24 +10233,24 @@
    "feet_l": [
     [
      0,
-     5
+     3
     ]
    ],
    "feet_r": [
     [
      0,
-     5
+     3
     ]
    ],
    "touch": [
     [
      0,
-     5
+     4
     ]
    ],
    "air": [
     [
-     6,
+     5,
      15
     ]
    ],
@@ -9783,20 +10303,20 @@
   "g_sweep": {
    "low_ref": [
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.138,
-    0.198,
-    0.198,
-    0.197,
-    0.195,
-    0.194,
-    0.192,
-    0.191,
-    0.191
+    0.009,
+    0.004,
+    0.004,
+    0.008,
+    0.041,
+    0.306,
+    0.376,
+    0.38,
+    0.324,
+    0.262,
+    0.222,
+    0.185,
+    0.158,
+    0.148
    ],
    "seat": [],
    "lie": [],
@@ -9816,7 +10336,7 @@
    "touch": [
     [
      0,
-     5
+     4
     ]
    ],
    "air": [
@@ -9862,46 +10382,63 @@
   },
   "g_x": {
    "low_ref": [
+    0.148,
     0.005,
     0.005,
+    0.006,
+    0.009,
+    0.012,
+    0.006,
     0.005,
-    0.005,
-    0.005,
     0.006,
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006
+    0.007,
+    0.007,
+    0.008,
+    0.008,
+    0.008,
+    0.008,
+    0.008
    ],
    "seat": [],
    "lie": [],
    "kneel": [],
    "feet_l": [
     [
-     0,
+     2,
+     3
+    ],
+    [
+     6,
      13
     ]
    ],
    "feet_r": [
     [
-     0,
+     2,
+     4
+    ],
+    [
+     6,
      13
     ]
    ],
    "touch": [
     [
-     0,
+     1,
+     4
+    ],
+    [
+     6,
      13
     ]
    ],
-   "air": [],
+   "air": [
+    [
+     0,
+     0
+    ]
+   ],
    "w_root": [
     0,
     0,
@@ -9950,17 +10487,17 @@
    "low_ref": [
     0.006,
     0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.006,
-    0.006,
     0.004,
-    0.004
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.008,
+    0.013,
+    0.007,
+    0.006,
+    0.007,
+    0.007
    ],
    "seat": [],
    "lie": [],
@@ -9968,18 +10505,34 @@
    "feet_l": [
     [
      0,
+     3
+    ],
+    [
+     7,
+     7
+    ],
+    [
+     9,
      12
     ]
    ],
    "feet_r": [
     [
      0,
+     6
+    ],
+    [
+     9,
      12
     ]
    ],
    "touch": [
     [
      0,
+     7
+    ],
+    [
+     9,
      12
     ]
    ],
@@ -10019,19 +10572,19 @@
   },
   "g_dome": {
    "low_ref": [
-    0.006,
-    0.004,
-    0.006,
-    0.006,
-    0.006,
-    0.004,
+    0.007,
+    0.007,
     0.006,
     0.006,
     0.006,
     0.006,
     0.006,
-    0.004,
-    0.004
+    0.008,
+    0.006,
+    0.009,
+    0.006,
+    0.006,
+    0.007
    ],
    "seat": [],
    "lie": [],
@@ -10039,12 +10592,20 @@
    "feet_l": [
     [
      0,
+     7
+    ],
+    [
+     10,
      12
     ]
    ],
    "feet_r": [
     [
      0,
+     0
+    ],
+    [
+     9,
      12
     ]
    ],
@@ -10090,27 +10651,27 @@
   },
   "g_vert": {
    "low_ref": [
+    0.007,
+    0.007,
+    0.007,
+    0.008,
+    0.012,
     0.006,
-    0.006,
+    0.005,
     0.004,
-    0.004,
-    0.004,
-    0.006,
-    0.129,
-    0.329,
-    0.601,
-    0.891,
-    1.054,
-    1.278,
-    1.317,
-    1.202,
-    1.185,
-    1.277,
-    1.287,
-    1.391,
-    1.391,
-    1.391,
-    1.391
+    0.184,
+    0.251,
+    0.388,
+    0.763,
+    1.137,
+    1.362,
+    1.279,
+    1.188,
+    1.366,
+    1.541,
+    0.966,
+    0.099,
+    -0.023
    ],
    "seat": [],
    "lie": [],
@@ -10118,25 +10679,37 @@
    "feet_l": [
     [
      0,
-     5
+     3
+    ],
+    [
+     5,
+     7
     ]
    ],
    "feet_r": [
     [
      0,
-     5
+     3
+    ],
+    [
+     5,
+     6
     ]
    ],
    "touch": [
     [
      0,
-     5
+     3
+    ],
+    [
+     5,
+     7
     ]
    ],
    "air": [
     [
-     6,
-     15
+     8,
+     16
     ]
    ],
    "w_root": [
@@ -10164,7 +10737,7 @@
    ],
    "ghost": [
     [
-     16,
+     17,
      20
     ]
    ],
@@ -10183,35 +10756,37 @@
    "cuts": [
     18
    ],
-   "lift": {},
+   "lift": {
+    "18": 0.089
+   },
    "hat_push": {},
    "contacts": []
   },
   "g_dive": {
    "low_ref": [
-    0.732,
-    0.733,
-    0.737,
-    0.742,
-    0.748,
-    0.754,
-    0.759,
-    0.763,
-    0.764,
-    0.762,
-    0.756,
-    0.748,
-    0.74,
-    0.734,
-    0.732,
-    0.853,
-    1.041,
-    1.496,
-    1.533,
-    1.533,
-    1.533,
-    1.533,
-    1.533
+    0.38,
+    0.399,
+    0.446,
+    0.505,
+    0.563,
+    0.604,
+    0.63,
+    0.65,
+    0.666,
+    0.679,
+    0.691,
+    0.705,
+    0.713,
+    0.863,
+    1.017,
+    1.158,
+    1.328,
+    1.567,
+    1.605,
+    1.605,
+    1.605,
+    1.605,
+    1.605
    ],
    "seat": [],
    "lie": [],
@@ -10934,47 +11509,47 @@
   },
   "down": {
    "low_ref": [
-    0.022,
-    0.022,
-    0.022,
-    0.022,
-    0.021,
-    0.021,
-    0.021,
-    0.02,
-    0.02,
-    0.02,
-    0.019,
-    0.019,
-    0.018,
-    0.018,
-    0.018,
-    0.017,
-    0.017,
-    0.017,
-    0.017,
-    0.017,
-    0.017,
-    0.017,
-    0.017,
-    0.017,
-    0.017,
-    0.017,
-    0.018,
-    0.018,
-    0.018,
-    0.019,
-    0.019,
-    0.02,
-    0.02,
-    0.02,
-    0.021,
-    0.021,
-    0.021,
-    0.022,
-    0.022,
-    0.022,
-    0.022
+    0.139,
+    0.139,
+    0.139,
+    0.139,
+    0.138,
+    0.137,
+    0.137,
+    0.136,
+    0.136,
+    0.136,
+    0.136,
+    0.137,
+    0.137,
+    0.138,
+    0.139,
+    0.141,
+    0.143,
+    0.146,
+    0.142,
+    0.12,
+    0.087,
+    0.051,
+    0.015,
+    0.006,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.007,
+    0.005,
+    0.007,
+    0.032,
+    0.106,
+    0.135,
+    0.135,
+    0.137,
+    0.138,
+    0.139,
+    0.139
    ],
    "seat": [],
    "lie": [
@@ -11045,30 +11620,33 @@
     ]
    ],
    "cuts": [],
-   "lift": {},
+   "lift": {
+    "21": 0.003,
+    "22": 0.003
+   },
    "hat_push": {},
    "contacts": []
   },
   "kipup": {
    "low_ref": [
-    0.022,
-    0.098,
-    0.139,
-    0.124,
-    0.119,
-    0.186,
-    0.112,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
+    0.007,
+    0.169,
+    0.198,
+    0.194,
+    0.001,
+    0.709,
+    0.778,
+    0.884,
     0.005,
     0.005,
     0.005,
+    0.007,
+    0.008,
+    0.057,
+    0.044,
     0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
     0.005,
     0.005,
     0.004
@@ -11077,7 +11655,7 @@
    "lie": [
     [
      0,
-     5
+     2
     ]
    ],
    "kneel": [
@@ -11089,38 +11667,54 @@
    "feet_l": [
     [
      12,
+     12
+    ],
+    [
+     15,
      20
     ]
    ],
    "feet_r": [
     [
-     12,
+     18,
      20
     ]
    ],
    "touch": [
     [
-     7,
-     7
+     4,
+     4
     ],
     [
      11,
+     12
+    ],
+    [
+     15,
      20
     ]
    ],
    "air": [
     [
-     6,
+     3,
+     3
+    ],
+    [
+     5,
      6
+    ],
+    [
+     13,
+     13
     ]
    ],
    "w_root": [
     1,
     1,
     1,
-    1,
-    1,
-    1,
+    0.993,
+    0.844,
+    0,
     0,
     0.5,
     1,
@@ -11155,33 +11749,26 @@
     ]
    ],
    "cuts": [],
-   "lift": {},
+   "lift": {
+    "2": 0.004,
+    "3": 0.004
+   },
    "hat_push": {
-    "12": 2.3,
-    "13": 18.2,
-    "14": 15.9,
-    "15": 4.9
+    "13": 4.6,
+    "14": 18.3,
+    "15": 5.2
    },
    "contacts": [
     [
-     8,
-     "hatfloor",
-     -1
-    ],
-    [
      9,
      "hatfloor",
      -1
     ],
     [
-     9,
-     "hatfloor",
-     -1
-    ],
-    [
-     10,
-     "hatfloor",
-     -1
+     16,
+     "brim",
+     -1,
+     80
     ],
     [
      16,
@@ -11200,9 +11787,17 @@
    "low_ref": [
     0.005,
     0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.008,
+    0.008,
+    0.007,
+    0.007,
+    0.006,
     0.005,
     0.005,
     0.005,
@@ -11212,15 +11807,7 @@
     0.005,
     0.005,
     0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
     0.005,
     0.005,
     0.005,
@@ -11262,12 +11849,20 @@
    "feet_l": [
     [
      0,
+     6
+    ],
+    [
+     13,
      56
     ]
    ],
    "feet_r": [
     [
      0,
+     13
+    ],
+    [
+     19,
      56
     ]
    ],
@@ -11425,70 +12020,70 @@
   "lead5": {
    "low_ref": [
     0.005,
+    0.004,
+    0.004,
+    0.005,
+    0.005,
+    0.006,
+    0.006,
+    0.006,
+    0.008,
     0.005,
     0.006,
     0.005,
+    0.005,
+    0.006,
+    0.008,
+    0.007,
     0.006,
     0.006,
     0.005,
+    0.005,
+    0.006,
+    0.007,
+    0.005,
+    0.006,
+    0.005,
+    0.005,
+    0.007,
+    0.008,
+    0.007,
+    0.006,
+    0.006,
+    0.005,
+    0.005,
+    0.006,
+    0.007,
+    0.005,
+    0.006,
+    0.005,
+    0.005,
+    0.007,
+    0.008,
+    0.007,
+    0.006,
+    0.006,
+    0.005,
+    0.005,
+    0.006,
+    0.007,
+    0.005,
+    0.006,
+    0.005,
+    0.005,
+    0.007,
+    0.008,
+    0.007,
+    0.006,
     0.006,
     0.005,
     0.005,
     0.005,
-    0.004,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
-    0.002,
     0.006,
-    0.005,
-    0.005,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
-    0.002,
+    0.007,
+    0.007,
+    0.007,
     0.006,
-    0.005,
-    0.005,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
-    0.002,
-    0.006,
-    0.005,
-    0.005,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
-    0.002,
-    0.006,
-    0.005,
-    0.005,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
-    0.002,
-    0.006,
-    0.005,
-    0.005,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
-    0.002,
-    0.006,
-    0.005,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
     0.005,
     0.005,
     0.005,
@@ -11548,44 +12143,56 @@
    "feet_l": [
     [
      0,
-     0
+     7
     ],
     [
-     6,
-     16
+     14,
+     20
     ],
     [
-     26,
-     32
+     27,
+     33
     ],
     [
-     42,
-     48
+     40,
+     46
     ],
     [
-     58,
+     53,
+     59
+    ],
+    [
+     65,
      116
     ]
    ],
    "feet_r": [
     [
      0,
-     8
+     1
     ],
     [
-     18,
-     24
+     5,
+     13
     ],
     [
-     34,
-     40
+     20,
+     26
     ],
     [
-     50,
-     56
+     33,
+     39
     ],
     [
-     66,
+     46,
+     52
+    ],
+    [
+     59,
+     64
+    ],
+    [
+     69,
      116
     ]
    ],
@@ -11813,11 +12420,11 @@
     0.005,
     0.005,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.005,
     0.005,
     0.005,
@@ -11876,6 +12483,10 @@
    "feet_r": [
     [
      0,
+     14
+    ],
+    [
+     21,
      60
     ]
    ],
@@ -12877,47 +13488,47 @@
     0.325,
     0.325,
     0.325,
+    0.325,
+    0.325,
     0.333,
+    0.334,
+    0.334,
+    0.335,
+    0.334,
     0.333,
-    0.333,
-    0.333,
-    0.333,
-    0.333,
-    0.333,
-    0.333,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
     0.332,
+    0.323,
+    0.323,
+    0.322,
+    0.325,
+    0.327,
+    0.328,
+    0.329,
+    0.327,
+    0.325,
+    0.323,
+    0.322,
+    0.322,
+    0.322,
     0.333,
+    0.336,
+    0.337,
+    0.338,
+    0.335,
     0.333,
-    0.333,
-    0.333,
-    0.333,
-    0.333,
-    0.333,
-    0.333,
+    0.332,
+    0.322,
+    0.323,
+    0.323,
+    0.325,
+    0.327,
+    0.327,
+    0.327,
+    0.326,
     0.325,
     0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
-    0.325,
+    0.324,
+    0.324,
     0.325,
     0.325,
     0.325,
@@ -15311,54 +15922,6 @@
      -1
     ],
     [
-     1044,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     1045,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     1046,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     1047,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     1048,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     1049,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     1050,
-     "brim",
-     -1,
-     80
-    ],
-    [
-     1051,
-     "brim",
-     -1,
-     80
-    ],
-    [
      1052,
      "brim",
      -1,
@@ -16662,25 +17225,25 @@
     0.005,
     0.005,
     0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.005,
     0.005,
     0.005,
@@ -16762,19 +17325,6 @@
     0.004,
     0.004,
     0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
     0.005,
     0.005,
     0.005,
@@ -16783,6 +17333,19 @@
     0.005,
     0.005,
     0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.003,
+    0.003,
     0.004,
     0.004,
     0.004,
@@ -17343,18 +17906,6 @@
     ],
     [
      58,
-     "brim",
-     -1,
-     90
-    ],
-    [
-     59,
-     "brim",
-     -1,
-     90
-    ],
-    [
-     60,
      "brim",
      -1,
      90
@@ -19631,7 +20182,7 @@
     0.006,
     0.006,
     0.004,
-    0.005,
+    0.004,
     0.005,
     0.005,
     0.005,
@@ -20269,12 +20820,31 @@
     0.004,
     0.004,
     0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.003,
     0.003,
     0.003,
+    0.002,
     0.003,
     0.003,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.003,
+    0.003,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
+    0.004,
     0.003,
     0.003,
     0.003,
@@ -20289,28 +20859,9 @@
     0.004,
     0.004,
     0.004,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
-    0.003,
     0.004,
     0.004,
     0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.003,
-    0.003,
     0.004,
     0.004,
     0.004,
@@ -21011,18 +21562,18 @@
     ],
     [
      334,
-     650
+     652
     ],
     [
-     659,
-     669
+     660,
+     672
     ],
     [
-     679,
-     689
+     680,
+     692
     ],
     [
-     699,
+     700,
      1070
     ],
     [
@@ -21065,14 +21616,14 @@
     ],
     [
      334,
-     659
+     662
     ],
     [
-     669,
-     679
+     670,
+     682
     ],
     [
-     689,
+     690,
      1089
     ],
     [
@@ -24064,9 +24615,9 @@
     ],
     "set": {
      "gF": 0,
-     "gB": -80,
-     "gE": -25,
-     "gD": 0.42,
+     "gB": -82,
+     "gE": -24,
+     "gD": 0.62,
      "cB": -115,
      "cR": 0,
      "th": -12,
@@ -24173,45 +24724,6 @@
      "th": 95
     },
     "why": "V1 (HR-47): the airborne two-hand guard held as a high guard before her face (the player-size arms cannot hold the blade laid back over her head)"
-   },
-   {
-    "id": "WALK",
-    "clip": "walk",
-    "in": [
-     0,
-     0
-    ],
-    "out": [
-     24,
-     24
-    ],
-    "why": "V1 (HR-49): a longer stride (each sole planted 0.38 b ahead, swept steadily 0.76 b back over its 12-t stance, swung forward lifted), the hips bobbing with it"
-   },
-   {
-    "id": "STRAFE-L",
-    "clip": "strafe_l",
-    "in": [
-     0,
-     0
-    ],
-    "out": [
-     20,
-     20
-    ],
-    "why": "V1 (HR-49): ASIDE-like lifted side steps at the strafe speed (four a cycle, the feet 0.26 -> 0.97 b apart, the hips 0.10 b down)"
-   },
-   {
-    "id": "STRAFE-R",
-    "clip": "strafe_r",
-    "in": [
-     0,
-     0
-    ],
-    "out": [
-     20,
-     20
-    ],
-    "why": "V1 (HR-49): ASIDE-like lifted side steps at the strafe speed (four a cycle, the feet 0.26 -> 0.97 b apart, the hips 0.10 b down)"
    }
   ],
   "iai_delta": 14,
@@ -24328,8 +24840,8 @@
    "idle": {
     "passes": 3,
     "corrections": {
-     "gripClear": 5.44,
-     "scabArm": 9
+     "gripClear": 5.81,
+     "scabArm": 10
     },
     "contacts": {},
     "stretch": 1,
@@ -24337,20 +24849,20 @@
     "support_dy": 0,
     "lift": 0,
     "clear": {
-     "guard.head": -0.455,
-     "guard.torso": -0.178,
-     "hand_l.head": -0.431,
-     "hand_l.torso": -0.028,
-     "hand_r.head": -0.528,
+     "guard.head": -0.468,
+     "guard.torso": -0.128,
+     "hand_l.head": -0.44,
+     "hand_l.torso": -0.021,
+     "hand_r.head": -0.502,
      "hand_r.torso": -0.186,
-     "hilt.head": -0.361,
-     "hilt.torso": -0.02
+     "hilt.head": -0.362,
+     "hilt.torso": -0.018
     }
    },
    "idle2": {
     "passes": 2,
     "corrections": {
-     "scabArm": 13
+     "scabArm": 14
     },
     "contacts": {},
     "stretch": 1,
@@ -24358,64 +24870,64 @@
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.442,
-     "guard.torso": -0.156,
-     "hand_l.head": -0.427,
-     "hand_l.torso": -0.062,
-     "hand_r.head": -0.523,
+     "guard.head": -0.446,
+     "guard.torso": -0.109,
+     "hand_l.head": -0.412,
+     "hand_l.torso": -0.065,
+     "hand_r.head": -0.502,
      "hand_r.torso": -0.186,
-     "hilt.head": -0.377,
-     "hilt.torso": -0.072
+     "hilt.head": -0.368,
+     "hilt.torso": -0.073
     }
    },
    "walk": {
-    "passes": 3,
+    "passes": 2,
     "corrections": {
-     "drop": 0.54,
-     "gripClear": 4.88,
-     "scabArm": 25
+     "drop": 2.99,
+     "scabArm": 26
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.002,
+    "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.453,
-     "guard.torso": -0.163,
-     "hand_l.head": -0.438,
-     "hand_l.torso": -0.02,
-     "hand_r.head": -0.525,
-     "hand_r.torso": -0.184,
-     "hilt.head": -0.359,
-     "hilt.torso": -0.017
+     "guard.head": -0.497,
+     "guard.torso": -0.18,
+     "hand_l.head": -0.466,
+     "hand_l.torso": -0.029,
+     "hand_r.head": -0.456,
+     "hand_r.torso": -0.192,
+     "hilt.head": -0.441,
+     "hilt.torso": -0.04
     }
    },
    "glide": {
     "passes": 2,
     "corrections": {
-     "gripClear": 10.5
+     "gripClear": 12.19
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0,
+    "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.527,
-     "guard.torso": -0.161,
-     "hand_l.head": -0.384,
-     "hand_l.torso": -0.157,
-     "hand_r.head": -0.429,
-     "hand_r.torso": -0.228,
-     "hilt.head": -0.369,
+     "guard.head": -0.478,
+     "guard.torso": -0.166,
+     "hand_l.head": -0.356,
+     "hand_l.torso": -0.133,
+     "hand_r.head": -0.319,
+     "hand_r.torso": -0.221,
+     "hilt.head": -0.365,
      "hilt.torso": -0.02
     }
    },
    "strafe_l": {
-    "passes": 3,
+    "passes": 2,
     "corrections": {
-     "gripClear": 5.5
+     "drop": 1.89,
+     "gripClear": 0.31
     },
     "contacts": {},
     "stretch": 1,
@@ -24424,19 +24936,19 @@
     "lift": 0,
     "clear": {
      "guard.head": -0.443,
-     "guard.torso": -0.196,
-     "hand_l.head": -0.444,
-     "hand_l.torso": -0.03,
-     "hand_r.head": -0.485,
-     "hand_r.torso": -0.239,
-     "hilt.head": -0.382,
-     "hilt.torso": -0.02
+     "guard.torso": -0.142,
+     "hand_l.head": -0.427,
+     "hand_l.torso": -0.02,
+     "hand_r.head": -0.476,
+     "hand_r.torso": -0.231,
+     "hilt.head": -0.334,
+     "hilt.torso": -0.03
     }
    },
    "strafe_r": {
-    "passes": 3,
+    "passes": 2,
     "corrections": {
-     "gripClear": 4.37
+     "drop": 1.89
     },
     "contacts": {},
     "stretch": 1,
@@ -24444,238 +24956,21 @@
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.436,
-     "guard.torso": -0.189,
-     "hand_l.head": -0.423,
-     "hand_l.torso": -0.026,
-     "hand_r.head": -0.536,
-     "hand_r.torso": -0.239,
-     "hilt.head": -0.378,
-     "hilt.torso": -0.02
+     "guard.head": -0.498,
+     "guard.torso": -0.187,
+     "hand_l.head": -0.464,
+     "hand_l.torso": -0.051,
+     "hand_r.head": -0.48,
+     "hand_r.torso": -0.231,
+     "hilt.head": -0.444,
+     "hilt.torso": -0.064
     }
    },
    "backstep": {
-    "passes": 3,
+    "passes": 2,
     "corrections": {
-     "gripClear": 5.44,
-     "scabArm": 13
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.04,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.395,
-     "guard.torso": -0.169,
-     "hand_l.head": -0.419,
-     "hand_l.torso": -0.022,
-     "hand_r.head": -0.437,
-     "hand_r.torso": -0.288,
-     "hilt.head": -0.339,
-     "hilt.torso": -0.02
-    }
-   },
-   "flinch": {
-    "passes": 3,
-    "corrections": {
-     "gripClear": 5.56,
-     "scabArm": 9
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.472,
-     "guard.torso": -0.135,
-     "hand_l.head": -0.44,
-     "hand_l.torso": -0.02,
-     "hand_r.head": -0.413,
-     "hand_r.torso": -0.186,
-     "hilt.head": -0.362,
-     "hilt.torso": -0.022
-    }
-   },
-   "a1": {
-    "passes": 3,
-    "corrections": {
-     "bPush": 9.88,
-     "gripClear": 35.13,
-     "scabArm": 9
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.001,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.02,
-     "guard.torso": -0.044,
-     "hand_l.head": -0.113,
-     "hand_l.torso": -0.023,
-     "hand_r.head": -0.362,
-     "hand_r.torso": -0.186,
-     "hilt.head": -0.064,
-     "hilt.torso": -0.017
-    }
-   },
-   "a2": {
-    "passes": 3,
-    "corrections": {
-     "bPush": 15.26,
-     "bTurn": 12,
-     "gripClear": 33.44,
-     "scabArm": 16
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.001,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.019,
-     "guard.torso": -0.054,
-     "hand_l.head": -0.077,
-     "hand_l.torso": -0.026,
-     "hand_r.head": -0.445,
-     "hand_r.torso": -0.186,
-     "hilt.head": -0.071,
-     "hilt.torso": -0.017
-    }
-   },
-   "a3": {
-    "passes": 3,
-    "corrections": {
-     "bPush": 11.13,
-     "bTurn": 15,
-     "drop": 7.83,
-     "gripClear": 64.66,
-     "handClearR": 10.58,
-     "scabArm": 40
-    },
-    "contacts": {
-     "twohand": 0.099
-    },
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.002,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.02,
-     "guard.torso": -0.165,
-     "hand_l.head": -0.086,
-     "hand_l.torso": -0.027,
-     "hand_r.head": -0.083,
-     "hand_r.torso": -0.021,
-     "hilt.head": -0.071,
-     "hilt.torso": -0.02
-    }
-   },
-   "a4": {
-    "passes": 3,
-    "corrections": {
-     "gripClear": 56.63,
-     "scab": 10.03,
-     "scabArm": 9
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.066,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.02,
-     "guard.torso": -0.048,
-     "hand_l.head": -0.077,
-     "hand_l.torso": -0.022,
-     "hand_r.head": -0.126,
-     "hand_r.torso": -0.111,
-     "hilt.head": -0.058,
-     "hilt.torso": -0.02
-    }
-   },
-   "a6": {
-    "passes": 3,
-    "corrections": {
-     "gripClear": 6.38,
-     "scabArm": 12
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.001,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.44,
-     "guard.torso": -0.143,
-     "hand_l.head": -0.432,
-     "hand_l.torso": -0.025,
-     "hand_r.head": -0.477,
-     "hand_r.torso": -0.186,
-     "hilt.head": -0.361,
-     "hilt.torso": -0.017
-    }
-   },
-   "a9": {
-    "passes": 3,
-    "corrections": {
-     "bPush": 21.48,
-     "gripClear": 39.59,
-     "scab": 0.88,
-     "scabArm": 30
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.001,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.132,
-     "guard.torso": -0.02,
-     "hand_l.head": -0.171,
-     "hand_l.torso": -0.025,
-     "hand_r.head": -0.344,
-     "hand_r.torso": -0.129,
-     "hilt.head": -0.114,
-     "hilt.torso": -0.016
-    }
-   },
-   "a10": {
-    "passes": 3,
-    "corrections": {
-     "gripClear": 70.88,
-     "scab": 2.75,
-     "scabArm": 40
-    },
-    "contacts": {
-     "twohand": 0.1
-    },
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.024,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.043,
-     "guard.torso": -0.143,
-     "hand_l.head": -0.077,
-     "hand_l.torso": -0.025,
-     "hand_r.head": -0.113,
-     "hand_r.torso": -0.047,
-     "hilt.head": -0.06,
-     "hilt.torso": -0.013
-    }
-   },
-   "grog_in": {
-    "passes": 3,
-    "corrections": {
-     "hatPush": 20.77,
-     "incl": 19,
-     "rock+": 1,
-     "sash": 27.66,
-     "scab": 35.5,
-     "scabArm": 9
+     "drop": 1.12,
+     "scabArm": 10
     },
     "contacts": {},
     "stretch": 1,
@@ -24683,75 +24978,21 @@
     "support_dy": 0.065,
     "lift": 0,
     "clear": {
-     "guard.head": -0.243,
-     "guard.torso": -0.261,
-     "hand_l.head": -0.255,
-     "hand_l.torso": -0.154,
-     "hand_r.head": -0.206,
-     "hand_r.torso": -0.242,
-     "hilt.head": -0.25,
-     "hilt.torso": -0.106
+     "guard.head": -0.373,
+     "guard.torso": -0.315,
+     "hand_l.head": -0.374,
+     "hand_l.torso": -0.09,
+     "hand_r.head": -0.362,
+     "hand_r.torso": -0.239,
+     "hilt.head": -0.394,
+     "hilt.torso": -0.087
     }
    },
-   "d4": {
-    "passes": 3,
+   "flinch": {
+    "passes": 2,
     "corrections": {
-     "bPush": 11.36,
-     "bTurn": 24,
-     "drop": 1.94,
-     "gripClear": 55.6,
-     "handClearR": 9.75,
-     "scabArm": 40
-    },
-    "contacts": {
-     "twohand": 0.1
-    },
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.002,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.065,
-     "guard.torso": -0.059,
-     "hand_l.head": -0.093,
-     "hand_l.torso": -0.02,
-     "hand_r.head": -0.072,
-     "hand_r.torso": -0.021,
-     "hilt.head": -0.052,
-     "hilt.torso": -0.015
-    }
-   },
-   "tri": {
-    "passes": 3,
-    "corrections": {
-     "bPush": 22.94,
-     "bTurn": 30,
-     "gripClear": 54.25,
-     "scab": 0.88,
+     "gripClear": 4.25,
      "scabArm": 10
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.025,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.022,
-     "guard.torso": -0.02,
-     "hand_l.head": -0.094,
-     "hand_l.torso": -0.021,
-     "hand_r.head": -0.288,
-     "hand_r.torso": -0.17,
-     "hilt.head": -0.056,
-     "hilt.torso": -0.019
-    }
-   },
-   "rings": {
-    "passes": 3,
-    "corrections": {
-     "bPush": 3.27,
-     "gripClear": 19.44,
-     "scabArm": 15
     },
     "contacts": {},
     "stretch": 1,
@@ -24759,22 +25000,297 @@
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.13,
-     "guard.torso": -0.082,
-     "hand_l.head": -0.149,
-     "hand_l.torso": -0.02,
-     "hand_r.head": -0.266,
+     "guard.head": -0.412,
+     "guard.torso": -0.178,
+     "hand_l.head": -0.345,
+     "hand_l.torso": -0.028,
+     "hand_r.head": -0.422,
      "hand_r.torso": -0.186,
-     "hilt.head": -0.167,
-     "hilt.torso": -0.018
+     "hilt.head": -0.361,
+     "hilt.torso": -0.02
+    }
+   },
+   "a1": {
+    "passes": 3,
+    "corrections": {
+     "drop": 11.11,
+     "gripClear": 12,
+     "scab": 5.94,
+     "scabArm": 10
+    },
+    "contacts": {},
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.02,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.044,
+     "guard.torso": -0.076,
+     "hand_l.head": -0.12,
+     "hand_l.torso": -0.026,
+     "hand_r.head": -0.386,
+     "hand_r.torso": -0.186,
+     "hilt.head": -0.092,
+     "hilt.torso": -0.016
+    }
+   },
+   "a2": {
+    "passes": 3,
+    "corrections": {
+     "gripClear": 5.5,
+     "scab": 6.25,
+     "scabArm": 10
+    },
+    "contacts": {},
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.008,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.074,
+     "guard.torso": -0.146,
+     "hand_l.head": -0.163,
+     "hand_l.torso": -0.022,
+     "hand_r.head": -0.391,
+     "hand_r.torso": -0.186,
+     "hilt.head": -0.165,
+     "hilt.torso": -0.02
+    }
+   },
+   "a3": {
+    "passes": 3,
+    "corrections": {
+     "drop": 2.19,
+     "gripClear": 6.25,
+     "scab": 5.78,
+     "scabArm": 10
+    },
+    "contacts": {
+     "twohand": 0
+    },
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.061,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.06,
+     "guard.torso": -0.175,
+     "hand_l.head": -0.075,
+     "hand_l.torso": -0.023,
+     "hand_r.head": -0.121,
+     "hand_r.torso": -0.028,
+     "hilt.head": -0.032,
+     "hilt.torso": -0.02
+    }
+   },
+   "a4": {
+    "passes": 3,
+    "corrections": {
+     "bPush": 1.19,
+     "bTurn": 3,
+     "gripClear": 15.88,
+     "handClearR": 7.37,
+     "scab": 10.13,
+     "scabArm": 10
+    },
+    "contacts": {},
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.023,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.045,
+     "guard.torso": -0.064,
+     "hand_l.head": -0.102,
+     "hand_l.torso": -0.024,
+     "hand_r.head": -0.051,
+     "hand_r.torso": -0.144,
+     "hilt.head": -0.045,
+     "hilt.torso": -0.02
+    }
+   },
+   "a6": {
+    "passes": 3,
+    "corrections": {
+     "gripClear": 6.94,
+     "scab": 5.75,
+     "scabArm": 10
+    },
+    "contacts": {},
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.095,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.281,
+     "guard.torso": -0.176,
+     "hand_l.head": -0.211,
+     "hand_l.torso": -0.026,
+     "hand_r.head": -0.299,
+     "hand_r.torso": -0.185,
+     "hilt.head": -0.212,
+     "hilt.torso": -0.019
+    }
+   },
+   "a9": {
+    "passes": 3,
+    "corrections": {
+     "bPush": 2.34,
+     "bTurn": 6,
+     "gripClear": 40.13,
+     "scab": 2.94,
+     "scabArm": 13
+    },
+    "contacts": {
+     "throat": 0
+    },
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.003,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.231,
+     "guard.torso": -0.02,
+     "hand_l.head": -0.202,
+     "hand_l.torso": -0.027,
+     "hand_r.head": -0.365,
+     "hand_r.torso": 0.001,
+     "hilt.head": -0.239,
+     "hilt.torso": -0.017
+    }
+   },
+   "a10": {
+    "passes": 3,
+    "corrections": {
+     "drop": 1.89,
+     "gripClear": 17.88,
+     "handClearR": 4,
+     "scabArm": 23
+    },
+    "contacts": {
+     "twohand": 0.041
+    },
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.004,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.109,
+     "guard.torso": -0.098,
+     "hand_l.head": -0.075,
+     "hand_l.torso": -0.022,
+     "hand_r.head": -0.108,
+     "hand_r.torso": -0.054,
+     "hilt.head": -0.117,
+     "hilt.torso": -0.017
+    }
+   },
+   "grog_in": {
+    "passes": 3,
+    "corrections": {
+     "rock+": 6,
+     "rock-": 3,
+     "sash": 23.91,
+     "scab": 39.91,
+     "scabArm": 10
+    },
+    "contacts": {},
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.003,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.29,
+     "guard.torso": -0.376,
+     "hand_l.head": -0.178,
+     "hand_l.torso": -0.245,
+     "hand_r.head": -0.207,
+     "hand_r.torso": -0.282,
+     "hilt.head": -0.211,
+     "hilt.torso": -0.129
+    }
+   },
+   "d4": {
+    "passes": 3,
+    "corrections": {
+     "drop": 1.13,
+     "gripClear": 6.44,
+     "scab": 6.34,
+     "scabArm": 10
+    },
+    "contacts": {
+     "twohand": 0.087
+    },
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.023,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.124,
+     "guard.torso": -0.154,
+     "hand_l.head": -0.09,
+     "hand_l.torso": -0.023,
+     "hand_r.head": -0.093,
+     "hand_r.torso": -0.023,
+     "hilt.head": -0.1,
+     "hilt.torso": -0.014
+    }
+   },
+   "tri": {
+    "passes": 2,
+    "corrections": {
+     "drop": 2.84,
+     "gripClear": 4.69,
+     "scab": 0.72,
+     "scabArm": 10
+    },
+    "contacts": {
+     "twohand": 0.085
+    },
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.058,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.085,
+     "guard.torso": -0.176,
+     "hand_l.head": -0.108,
+     "hand_l.torso": -0.028,
+     "hand_r.head": -0.152,
+     "hand_r.torso": -0.043,
+     "hilt.head": -0.09,
+     "hilt.torso": -0.02
+    }
+   },
+   "rings": {
+    "passes": 3,
+    "corrections": {
+     "gripClear": 13.94,
+     "scab": 0.25,
+     "scabArm": 10
+    },
+    "contacts": {},
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.001,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.163,
+     "guard.torso": -0.137,
+     "hand_l.head": -0.205,
+     "hand_l.torso": -0.028,
+     "hand_r.head": -0.288,
+     "hand_r.torso": -0.186,
+     "hilt.head": -0.206,
+     "hilt.torso": -0.02
     }
    },
    "ult": {
     "passes": 3,
     "corrections": {
-     "gripClear": 11.62,
-     "scab": 0.88,
-     "scabArm": 24
+     "bPush": 13.61,
+     "gripClear": 10.63,
+     "scabArm": 19
     },
     "contacts": {
      "throat": 0
@@ -24784,192 +25300,184 @@
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.163,
-     "guard.torso": -0.017,
-     "hand_l.head": -0.154,
-     "hand_l.torso": -0.017,
-     "hand_r.head": -0.449,
-     "hand_r.torso": -0.029,
-     "hilt.head": -0.145,
-     "hilt.torso": -0.016
+     "guard.head": -0.215,
+     "guard.torso": -0.072,
+     "hand_l.head": -0.235,
+     "hand_l.torso": -0.022,
+     "hand_r.head": -0.304,
+     "hand_r.torso": -0.025,
+     "hilt.head": -0.165,
+     "hilt.torso": -0.02
     }
    },
    "hcut": {
     "passes": 3,
     "corrections": {
-     "gripClear": 30.81,
-     "scabArm": 40
+     "gripClear": 23.88,
+     "scabArm": 10
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.033,
+    "support_dy": 0.045,
     "lift": 0,
     "clear": {
-     "guard.head": -0.295,
-     "guard.torso": -0.061,
-     "hand_l.head": -0.376,
-     "hand_l.torso": -0.02,
-     "hand_r.head": -0.313,
-     "hand_r.torso": -0.183,
-     "hilt.head": -0.346,
-     "hilt.torso": -0.014
+     "guard.head": -0.261,
+     "guard.torso": -0.095,
+     "hand_l.head": -0.327,
+     "hand_l.torso": -0.024,
+     "hand_r.head": -0.355,
+     "hand_r.torso": -0.185,
+     "hilt.head": -0.354,
+     "hilt.torso": -0.009
     }
    },
    "blue": {
     "passes": 3,
     "corrections": {
-     "drop": 0.43,
-     "gripClear": 23.44,
-     "scabArm": 9
+     "drop": 1.19,
+     "gripClear": 4.25,
+     "scabArm": 10
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.007,
+    "support_dy": 0.002,
     "lift": 0,
     "clear": {
-     "guard.head": -0.068,
-     "guard.torso": -0.177,
-     "hand_l.head": -0.108,
-     "hand_l.torso": -0.02,
-     "hand_r.head": -0.249,
-     "hand_r.torso": -0.11,
-     "hilt.head": -0.059,
-     "hilt.torso": -0.015
+     "guard.head": -0.26,
+     "guard.torso": -0.178,
+     "hand_l.head": -0.26,
+     "hand_l.torso": -0.028,
+     "hand_r.head": -0.299,
+     "hand_r.torso": -0.184,
+     "hilt.head": -0.165,
+     "hilt.torso": -0.02
     }
    },
    "kcut": {
     "passes": 3,
     "corrections": {
-     "bPush": 11.81,
-     "gripClear": 48.19,
-     "scab": 0.72,
-     "scabArm": 28
+     "gripClear": 26.75,
+     "scabArm": 10
     },
-    "contacts": {},
+    "contacts": {
+     "floor": 0.03
+    },
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.033,
-    "lift": 0,
+    "support_dy": 0.024,
+    "lift": 0.001,
     "clear": {
-     "guard.head": -0.042,
-     "guard.torso": -0.178,
-     "hand_l.head": -0.069,
-     "hand_l.torso": -0.026,
-     "hand_r.head": -0.403,
+     "guard.head": -0.064,
+     "guard.torso": -0.054,
+     "hand_l.head": -0.237,
+     "hand_l.torso": -0.02,
+     "hand_r.head": -0.278,
      "hand_r.torso": -0.186,
-     "hilt.head": -0.085,
+     "hilt.head": -0.143,
      "hilt.torso": -0.018
     }
    },
    "mx": {
     "passes": 3,
     "corrections": {
-     "bPush": 11.22,
-     "gripClear": 29,
-     "scab": 1.81,
+     "gripClear": 16.31,
      "scabArm": 40
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.005,
+    "support_dy": 0.08,
     "lift": 0,
     "clear": {
-     "guard.head": -0.041,
-     "guard.torso": -0.034,
-     "hand_l.head": -0.125,
-     "hand_l.torso": -0.044,
-     "hand_r.head": -0.326,
+     "guard.head": -0.098,
+     "guard.torso": -0.157,
+     "hand_l.head": -0.157,
+     "hand_l.torso": -0.065,
+     "hand_r.head": -0.301,
      "hand_r.torso": -0.186,
-     "hilt.head": -0.1,
-     "hilt.torso": -0.014
+     "hilt.head": -0.071,
+     "hilt.torso": -0.02
     }
    },
    "nb": {
     "passes": 3,
     "corrections": {
-     "bPush": 11.18,
-     "bTurn": 18,
-     "gripClear": 72.17,
-     "handClearR": 10.01,
-     "scab": 2.13,
-     "scabArm": 40
+     "gripClear": 23.27,
+     "scabArm": 18
     },
     "contacts": {
-     "twohand": 0.083
+     "twohand": 0.074
     },
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.047,
+    "support_dy": 0.026,
     "lift": 0,
     "clear": {
-     "guard.head": -0.01,
+     "guard.head": -0.096,
      "guard.torso": -0.157,
-     "hand_l.head": -0.093,
-     "hand_l.torso": -0.065,
-     "hand_r.head": -0.091,
-     "hand_r.torso": -0.025,
-     "hilt.head": -0.065,
+     "hand_l.head": -0.096,
+     "hand_l.torso": -0.045,
+     "hand_r.head": -0.138,
+     "hand_r.torso": -0.057,
+     "hilt.head": -0.042,
      "hilt.torso": -0.02
     }
    },
    "q_grab": {
-    "passes": 2,
+    "passes": 3,
     "corrections": {
-     "gripClear": 23.81,
-     "scabArm": 36
+     "gripClear": 9.06,
+     "scabArm": 26
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.007,
+    "support_dy": 0.046,
     "lift": 0,
     "clear": {
-     "guard.head": -0.428,
-     "guard.torso": -0.146,
-     "hand_l.head": -0.239,
-     "hand_l.torso": -0.063,
-     "hand_r.head": -0.113,
-     "hand_r.torso": -0.096,
-     "hilt.head": -0.257,
-     "hilt.torso": -0.015
+     "guard.head": -0.424,
+     "guard.torso": -0.157,
+     "hand_l.head": -0.274,
+     "hand_l.torso": -0.065,
+     "hand_r.head": -0.153,
+     "hand_r.torso": -0.156,
+     "hilt.head": -0.171,
+     "hilt.torso": -0.02
     }
    },
    "q_air": {
     "passes": 3,
     "corrections": {
-     "bPush": 27.72,
-     "drop": 2.83,
-     "gripClear": 40.65,
-     "handClearR": 31.62,
-     "scab": 3.38,
-     "scabArm": 13
+     "bTurn": 43.41,
+     "gripClear": 22.38,
+     "handClearR": 34.95,
+     "scabArm": 14
     },
     "contacts": {
-     "twohand": 0.086
+     "twohand": 0.027
     },
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.047,
+    "support_dy": 0.022,
     "lift": 0,
     "clear": {
-     "guard.head": -0.038,
-     "guard.torso": -0.142,
-     "hand_l.head": -0.12,
-     "hand_l.torso": -0.049,
-     "hand_r.head": -0.056,
-     "hand_r.torso": -0.04,
-     "hilt.head": -0.021,
-     "hilt.torso": -0.02
+     "guard.head": -0.077,
+     "guard.torso": -0.155,
+     "hand_l.head": -0.091,
+     "hand_l.torso": -0.065,
+     "hand_r.head": -0.096,
+     "hand_r.torso": -0.047,
+     "hilt.head": -0.045,
+     "hilt.torso": -0.018
     }
    },
    "a7_tell": {
     "passes": 3,
     "corrections": {
-     "gripClear": 28.13,
-     "scabArm": 13
+     "gripClear": 28.25,
+     "scabArm": 14
     },
     "contacts": {},
     "stretch": 1,
@@ -24979,11 +25487,11 @@
     "clear": {
      "guard.head": -0.087,
      "guard.torso": -0.157,
-     "hand_l.head": -0.099,
+     "hand_l.head": -0.1,
      "hand_l.torso": -0.045,
      "hand_r.head": -0.467,
      "hand_r.torso": -0.186,
-     "hilt.head": -0.048,
+     "hilt.head": -0.049,
      "hilt.torso": -0.032
     }
    },
@@ -24991,7 +25499,7 @@
     "passes": 3,
     "corrections": {
      "bPush": 21.73,
-     "gripClear": 29.63,
+     "gripClear": 29.69,
      "scabArm": 40
     },
     "contacts": {},
@@ -25001,13 +25509,13 @@
     "lift": 0,
     "clear": {
      "guard.head": -0.02,
-     "guard.torso": -0.219,
-     "hand_l.head": -0.115,
-     "hand_l.torso": -0.149,
+     "guard.torso": -0.22,
+     "hand_l.head": -0.11,
+     "hand_l.torso": -0.15,
      "hand_r.head": -0.526,
      "hand_r.torso": -0.131,
      "hilt.head": -0.066,
-     "hilt.torso": -0.063
+     "hilt.torso": -0.044
     }
    },
    "g_brim": {
@@ -25021,14 +25529,14 @@
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.396,
-     "guard.torso": -0.157,
-     "hand_l.head": -0.403,
+     "guard.head": -0.335,
+     "guard.torso": -0.156,
+     "hand_l.head": -0.393,
      "hand_l.torso": -0.065,
-     "hand_r.head": -0.176,
-     "hand_r.torso": -0.166,
-     "hilt.head": -0.362,
-     "hilt.torso": -0.075
+     "hand_r.head": -0.159,
+     "hand_r.torso": -0.191,
+     "hilt.head": -0.369,
+     "hilt.torso": -0.073
     }
    },
    "g_tell": {
@@ -25042,65 +25550,64 @@
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.452,
-     "guard.torso": -0.16,
-     "hand_l.head": -0.428,
-     "hand_l.torso": -0.062,
-     "hand_r.head": -0.183,
-     "hand_r.torso": -0.272,
-     "hilt.head": -0.356,
-     "hilt.torso": -0.079
+     "guard.head": -0.349,
+     "guard.torso": -0.205,
+     "hand_l.head": -0.406,
+     "hand_l.torso": -0.143,
+     "hand_r.head": -0.012,
+     "hand_r.torso": -0.168,
+     "hilt.head": -0.381,
+     "hilt.torso": -0.145
     }
    },
    "g_reform": {
     "passes": 2,
     "corrections": {
-     "scabArm": 13
+     "scabArm": 14
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.001,
+    "support_dy": 0.006,
     "lift": 0,
     "clear": {
-     "guard.head": -0.389,
+     "guard.head": -0.376,
      "guard.torso": -0.157,
-     "hand_l.head": -0.412,
-     "hand_l.torso": -0.063,
-     "hand_r.head": -0.535,
-     "hand_r.torso": -0.185,
-     "hilt.head": -0.377,
+     "hand_l.head": -0.37,
+     "hand_l.torso": -0.065,
+     "hand_r.head": -0.396,
+     "hand_r.torso": -0.186,
+     "hilt.head": -0.375,
      "hilt.torso": -0.075
     }
    },
    "g_dash": {
     "passes": 2,
     "corrections": {
-     "scabArm": 39
+     "scab": 2.91
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0,
+    "support_dy": 0.039,
     "lift": 0,
     "clear": {
-     "guard.head": -0.26,
-     "guard.torso": -0.293,
-     "hand_l.head": -0.236,
-     "hand_l.torso": -0.222,
-     "hand_r.head": -0.372,
-     "hand_r.torso": -0.18,
-     "hilt.head": -0.109,
-     "hilt.torso": -0.107
+     "guard.head": -0.456,
+     "guard.torso": -0.37,
+     "hand_l.head": -0.264,
+     "hand_l.torso": -0.249,
+     "hand_r.head": -0.309,
+     "hand_r.torso": -0.192,
+     "hilt.head": -0.246,
+     "hilt.torso": -0.218
     }
    },
    "g_glide": {
     "passes": 3,
     "corrections": {
-     "bPush": 19.75,
-     "bTurn": 36,
-     "gripClear": 41.13,
-     "scab": 4.94
+     "drop": 2.72,
+     "gripClear": 0.19,
+     "scab": 26.97
     },
     "contacts": {},
     "stretch": 1,
@@ -25108,181 +25615,174 @@
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.36,
-     "guard.torso": -0.053,
-     "hand_l.head": -0.395,
-     "hand_l.torso": -0.08,
-     "hand_r.head": -0.523,
-     "hand_r.torso": -0.185,
-     "hilt.head": -0.421,
-     "hilt.torso": -0.143
+     "guard.head": -0.164,
+     "guard.torso": -0.145,
+     "hand_l.head": -0.189,
+     "hand_l.torso": -0.079,
+     "hand_r.head": -0.416,
+     "hand_r.torso": -0.236,
+     "hilt.head": -0.185,
+     "hilt.torso": -0.02
     }
    },
    "g_drop": {
-    "passes": 3,
+    "passes": 2,
     "corrections": {
-     "gripClear": 5.44,
-     "scabArm": 40
+     "scab": 7.06
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.064,
+    "support_dy": 0.084,
     "lift": 0,
     "clear": {
-     "guard.head": -0.525,
-     "guard.torso": -0.506,
-     "hand_l.head": -0.307,
-     "hand_l.torso": -0.293,
-     "hand_r.head": -0.535,
-     "hand_r.torso": -0.186,
-     "hilt.head": -0.147,
-     "hilt.torso": -0.113
+     "guard.head": -0.243,
+     "guard.torso": -0.272,
+     "hand_l.head": -0.292,
+     "hand_l.torso": -0.129,
+     "hand_r.head": -0.314,
+     "hand_r.torso": -0.253,
+     "hilt.head": -0.189,
+     "hilt.torso": -0.028
     }
    },
    "g_run": {
     "passes": 2,
     "corrections": {
-     "drop": 3.61,
+     "scab": 1.5,
      "scabArm": 40
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.01,
+    "support_dy": 0.063,
     "lift": 0,
     "clear": {
-     "guard.head": -0.256,
-     "guard.torso": -0.314,
-     "hand_l.head": -0.147,
-     "hand_l.torso": -0.164,
-     "hand_r.head": -0.353,
-     "hand_r.torso": -0.186,
-     "hilt.head": -0.101,
-     "hilt.torso": -0.023
+     "guard.head": -0.41,
+     "guard.torso": -0.38,
+     "hand_l.head": -0.283,
+     "hand_l.torso": -0.265,
+     "hand_r.head": -0.342,
+     "hand_r.torso": -0.193,
+     "hilt.head": -0.229,
+     "hilt.torso": -0.193
     }
    },
    "g_ring": {
-    "passes": 3,
-    "corrections": {
-     "gripClear": 24.31,
-     "scab": 0.88,
-     "scabArm": 39
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.001,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.272,
-     "guard.torso": -0.076,
-     "hand_l.head": -0.257,
-     "hand_l.torso": -0.022,
-     "hand_r.head": -0.535,
-     "hand_r.torso": -0.186,
-     "hilt.head": -0.293,
-     "hilt.torso": -0.018
-    }
-   },
-   "g_rise": {
     "passes": 2,
     "corrections": {
-     "gripClear": 32
+     "gripClear": 0.25,
+     "scab": 7.38
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.034,
+    "support_dy": 0.002,
     "lift": 0,
     "clear": {
-     "guard.head": -0.282,
-     "guard.torso": -0.055,
-     "hand_l.head": -0.215,
-     "hand_l.torso": -0.064,
-     "hand_r.head": -0.294,
-     "hand_r.torso": -0.259,
-     "hilt.head": -0.15,
-     "hilt.torso": -0.014
-    }
-   },
-   "g_leap": {
-    "passes": 3,
-    "corrections": {
-     "gripClear": 5,
-     "handClearR": 16.88,
-     "scabArm": 19
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.075,
-    "lift": 0,
-    "clear": {
-     "guard.head": -0.071,
-     "guard.torso": -0.074,
-     "hand_l.head": -0.055,
-     "hand_l.torso": -0.043,
-     "hand_r.head": -0.152,
-     "hand_r.torso": -0.026,
-     "hilt.head": -0.043,
+     "guard.head": -0.234,
+     "guard.torso": -0.221,
+     "hand_l.head": -0.242,
+     "hand_l.torso": -0.114,
+     "hand_r.head": -0.319,
+     "hand_r.torso": -0.291,
+     "hilt.head": -0.279,
      "hilt.torso": -0.02
     }
    },
-   "g_sweep": {
+   "g_rise": {
     "passes": 3,
     "corrections": {
-     "bPush": 22.47,
-     "bTurn": 30,
-     "gripClear": 35.13,
-     "scab": 1.5
+     "drop": 8.07,
+     "gripClear": 1.12,
+     "scab": 12.59
     },
+    "contacts": {},
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.051,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.182,
+     "guard.torso": -0.244,
+     "hand_l.head": -0.121,
+     "hand_l.torso": -0.117,
+     "hand_r.head": -0.312,
+     "hand_r.torso": -0.267,
+     "hilt.head": -0.12,
+     "hilt.torso": -0.02
+    }
+   },
+   "g_leap": {
+    "passes": 1,
+    "corrections": {},
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
     "support_dy": 0.042,
     "lift": 0,
     "clear": {
-     "guard.head": -0.019,
-     "guard.torso": -0.076,
-     "hand_l.head": -0.164,
-     "hand_l.torso": -0.134,
-     "hand_r.head": -0.368,
-     "hand_r.torso": -0.186,
-     "hilt.head": -0.1,
-     "hilt.torso": -0.02
+     "guard.head": -0.06,
+     "guard.torso": -0.095,
+     "hand_l.head": -0.037,
+     "hand_l.torso": -0.072,
+     "hand_r.head": -0.129,
+     "hand_r.torso": -0.129,
+     "hilt.head": -0.063,
+     "hilt.torso": -0.037
+    }
+   },
+   "g_sweep": {
+    "passes": 3,
+    "corrections": {
+     "drop": 10.31,
+     "gripClear": 0.88,
+     "scab": 14.25
+    },
+    "contacts": {},
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.117,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.071,
+     "guard.torso": -0.21,
+     "hand_l.head": -0.091,
+     "hand_l.torso": -0.1,
+     "hand_r.head": -0.399,
+     "hand_r.torso": -0.267,
+     "hilt.head": -0.107,
+     "hilt.torso": -0.023
     }
    },
    "g_x": {
     "passes": 3,
     "corrections": {
-     "bPush": 9.66,
-     "bTurn": 6,
-     "gripClear": 34.38
+     "gripClear": 2.63,
+     "scab": 8.5
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0,
+    "support_dy": 0.093,
     "lift": 0,
     "clear": {
-     "guard.head": -0.02,
-     "guard.torso": -0.081,
-     "hand_l.head": -0.188,
-     "hand_l.torso": -0.151,
-     "hand_r.head": -0.368,
-     "hand_r.torso": -0.317,
-     "hilt.head": -0.1,
-     "hilt.torso": -0.095
+     "guard.head": -0.085,
+     "guard.torso": -0.266,
+     "hand_l.head": -0.13,
+     "hand_l.torso": -0.208,
+     "hand_r.head": -0.41,
+     "hand_r.torso": -0.268,
+     "hilt.head": -0.12,
+     "hilt.torso": -0.042
     }
    },
    "g_wrap": {
     "passes": 3,
     "corrections": {
-     "bPush": 5.73,
-     "gripClear": 27.31,
-     "scab": 0.25,
-     "scabArm": 40
+     "drop": 5.36,
+     "gripClear": 0.31,
+     "scab": 10.16
     },
     "contacts": {},
     "stretch": 1,
@@ -25290,84 +25790,80 @@
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.161,
-     "guard.torso": -0.021,
-     "hand_l.head": -0.102,
-     "hand_l.torso": -0.055,
-     "hand_r.head": -0.535,
-     "hand_r.torso": -0.186,
-     "hilt.head": -0.068,
-     "hilt.torso": -0.021
+     "guard.head": -0.11,
+     "guard.torso": -0.221,
+     "hand_l.head": -0.139,
+     "hand_l.torso": -0.152,
+     "hand_r.head": -0.346,
+     "hand_r.torso": -0.296,
+     "hilt.head": -0.129,
+     "hilt.torso": -0.02
     }
    },
    "g_dome": {
     "passes": 3,
     "corrections": {
-     "gripClear": 18.38,
-     "scabArm": 25
+     "drop": 4.71,
+     "scab": 10.16
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0,
+    "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.035,
-     "guard.torso": -0.02,
-     "hand_l.head": -0.092,
-     "hand_l.torso": -0.064,
-     "hand_r.head": -0.524,
-     "hand_r.torso": -0.129,
-     "hilt.head": -0.094,
-     "hilt.torso": -0.02
+     "guard.head": -0.109,
+     "guard.torso": -0.327,
+     "hand_l.head": -0.136,
+     "hand_l.torso": -0.189,
+     "hand_r.head": -0.314,
+     "hand_r.torso": -0.332,
+     "hilt.head": -0.179,
+     "hilt.torso": -0.025
     }
    },
    "g_vert": {
     "passes": 3,
     "corrections": {
-     "gripClear": 41.62,
-     "scabArm": 38
+     "drop": 2.54,
+     "gripClear": 15.81,
+     "scab": 13.53
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.027,
-    "lift": 0,
+    "support_dy": 0.012,
+    "lift": 0.089,
     "clear": {
-     "guard.head": -0.02,
-     "guard.torso": -0.161,
-     "hand_l.head": -0.08,
-     "hand_l.torso": -0.066,
-     "hand_r.head": -0.214,
-     "hand_r.torso": -0.074,
-     "hilt.head": -0.055,
-     "hilt.torso": -0.038
+     "guard.head": -0.065,
+     "guard.torso": -0.289,
+     "hand_l.head": -0.121,
+     "hand_l.torso": -0.184,
+     "hand_r.head": -0.181,
+     "hand_r.torso": -0.136,
+     "hilt.head": -0.071,
+     "hilt.torso": -0.043
     }
    },
    "g_dive": {
-    "passes": 3,
-    "corrections": {
-     "bPush": 11.56,
-     "bTurn": 27,
-     "gripClear": 71.69,
-     "handClearR": 3.75
-    },
+    "passes": 1,
+    "corrections": {},
     "contacts": {
-     "twohand": 0.104
+     "twohand": 0
     },
     "stretch": 1,
     "blade_residue": 0,
     "support_dy": 0,
     "lift": 0,
     "clear": {
-     "guard.head": -0.055,
-     "guard.torso": -0.191,
-     "hand_l.head": -0.088,
-     "hand_l.torso": -0.187,
-     "hand_r.head": -0.102,
-     "hand_r.torso": -0.021,
-     "hilt.head": -0.108,
-     "hilt.torso": -0.02
+     "guard.head": -0.231,
+     "guard.torso": -0.379,
+     "hand_l.head": -0.123,
+     "hand_l.torso": -0.219,
+     "hand_r.head": -0.147,
+     "hand_r.torso": -0.056,
+     "hilt.head": -0.154,
+     "hilt.torso": -0.055
     }
    },
    "g_deflect": {
@@ -25383,16 +25879,16 @@
     },
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.074,
+    "support_dy": 0.075,
     "lift": 0,
     "clear": {
      "guard.head": -0.019,
      "guard.torso": -0.141,
-     "hand_l.head": -0.024,
+     "hand_l.head": -0.025,
      "hand_l.torso": -0.131,
      "hand_r.head": -0.132,
      "hand_r.torso": -0.114,
-     "hilt.head": -0.118,
+     "hilt.head": -0.119,
      "hilt.torso": -0.241
     }
    },
@@ -25402,19 +25898,18 @@
      "armUp": 100,
      "drop": 1.42,
      "gripClear": 29.44,
-     "handClearR": 9.31,
+     "handClearR": 9.38,
      "hatClear": 20.93,
      "hatPush": 37.43,
      "incl": 19,
      "rock+": 10.33,
      "sash": 100.66,
      "scab": 44.34,
-     "scabArm": 19,
      "strings": 64.22
     },
     "contacts": {
-     "floor": 0.046,
-     "hatfloor": 0.035,
+     "floor": 0.045,
+     "hatfloor": 0.036,
      "hat": 0
     },
     "stretch": 1,
@@ -25424,142 +25919,145 @@
     "clear": {
      "guard.head": -0.059,
      "guard.torso": -0.02,
-     "hand_l.head": -0.107,
+     "hand_l.head": -0.109,
      "hand_l.torso": -0.02,
      "hand_r.head": -0.018,
      "hand_r.torso": -0.09,
      "hilt.head": -0.041,
-     "hilt.torso": -0.009
+     "hilt.torso": -0.01
     }
    },
    "down": {
-    "passes": 2,
+    "passes": 3,
     "corrections": {
-     "incl": 19,
-     "rock+": 1,
-     "sash": 20.91,
-     "scab": 35.5,
-     "tip": 2
+     "incl": 2,
+     "rock+": 11,
+     "sash": 21.84,
+     "scab": 40.56
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
     "support_dy": 0,
-    "lift": 0,
+    "lift": 0.003,
     "clear": {
-     "guard.head": -0.798,
-     "guard.torso": -0.261,
-     "hand_l.head": -0.569,
-     "hand_l.torso": -0.154,
-     "hand_r.head": -0.448,
-     "hand_r.torso": -0.275,
-     "hilt.head": -0.419,
-     "hilt.torso": -0.131
+     "guard.head": -0.6,
+     "guard.torso": -0.639,
+     "hand_l.head": -0.417,
+     "hand_l.torso": -0.488,
+     "hand_r.head": -0.338,
+     "hand_r.torso": -0.334,
+     "hilt.head": -0.355,
+     "hilt.torso": -0.419
     }
    },
    "kipup": {
     "passes": 3,
     "corrections": {
      "aTorP+": 4,
-     "aTorR+": 6,
+     "aTorR+": 2,
      "armUp": 100,
-     "gripClear": 25.75,
-     "hatClear": 18.17,
-     "incl": 19,
+     "gripClear": 5.44,
+     "hat": 7.19,
+     "hatClear": 18.3,
+     "incl": 5.91,
      "rock+": 11,
-     "sash": 55.38,
-     "scab": 41.81,
+     "rock-": 9.28,
+     "sash": 20.75,
+     "scab": 52.66,
+     "scabArm": 34,
      "strings": 64.22
     },
     "contacts": {
-     "hatfloor": 0.019,
-     "hat": 0,
-     "brim": 0
+     "hatfloor": 0.008,
+     "brim": 0,
+     "hat": 0
     },
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.12,
-    "lift": 0,
+    "support_dy": 0.073,
+    "lift": 0.004,
     "clear": {
-     "guard.head": -0.297,
-     "guard.torso": -0.147,
-     "hand_l.head": -0.152,
-     "hand_l.torso": -0.022,
-     "hand_r.head": -0.026,
-     "hand_r.torso": -0.125,
-     "hilt.head": -0.178,
+     "guard.head": -0.408,
+     "guard.torso": -0.166,
+     "hand_l.head": -0.179,
+     "hand_l.torso": -0.025,
+     "hand_r.head": -0.031,
+     "hand_r.torso": -0.153,
+     "hilt.head": -0.149,
      "hilt.torso": -0.02
     }
    },
    "lead60": {
     "passes": 2,
     "corrections": {
-     "scabArm": 14
+     "gripClear": 3.25,
+     "scabArm": 15
     },
     "contacts": {
-     "brim": 0
+     "brim": 0.01
     },
     "stretch": 1,
     "blade_residue": 0,
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.396,
-     "guard.torso": -0.155,
-     "hand_l.head": -0.403,
-     "hand_l.torso": -0.065,
-     "hand_r.head": -0.177,
-     "hand_r.torso": -0.168,
-     "hilt.head": -0.361,
-     "hilt.torso": -0.041
+     "guard.head": -0.335,
+     "guard.torso": -0.145,
+     "hand_l.head": -0.382,
+     "hand_l.torso": -0.051,
+     "hand_r.head": -0.147,
+     "hand_r.torso": -0.176,
+     "hilt.head": -0.343,
+     "hilt.torso": -0.011
     }
    },
    "lead5": {
     "passes": 3,
     "corrections": {
-     "drop": 3.1,
-     "gripClear": 2.87,
-     "scabArm": 40
+     "aHeadR+": 1,
+     "gripClear": 3,
+     "scabArm": 31
     },
     "contacts": {
-     "brim": 0
+     "brim": 0.004
     },
     "stretch": 1,
     "blade_residue": 0,
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.06,
-     "guard.torso": -0.143,
-     "hand_l.head": -0.077,
-     "hand_l.torso": -0.059,
-     "hand_r.head": -0.177,
-     "hand_r.torso": -0.075,
-     "hilt.head": -0.074,
-     "hilt.torso": -0.072
+     "guard.head": -0.071,
+     "guard.torso": -0.125,
+     "hand_l.head": -0.076,
+     "hand_l.torso": -0.049,
+     "hand_r.head": -0.13,
+     "hand_r.torso": -0.099,
+     "hilt.head": -0.072,
+     "hilt.torso": -0.052
     }
    },
    "lead_re": {
     "passes": 2,
     "corrections": {
-     "scabArm": 14
+     "scabArm": 19
     },
     "contacts": {
-     "brim": 0
+     "brim": 0.01
     },
     "stretch": 1,
     "blade_residue": 0,
     "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.396,
-     "guard.torso": -0.156,
-     "hand_l.head": -0.402,
-     "hand_l.torso": -0.062,
-     "hand_r.head": -0.177,
-     "hand_r.torso": -0.163,
-     "hilt.head": -0.361,
-     "hilt.torso": -0.072
+     "guard.head": -0.335,
+     "guard.torso": -0.147,
+     "hand_l.head": -0.38,
+     "hand_l.torso": -0.051,
+     "hand_r.head": -0.148,
+     "hand_r.torso": -0.177,
+     "hilt.head": -0.342,
+     "hilt.torso": -0.06
     }
    },
    "intro": {
@@ -25571,12 +26069,12 @@
      "aTorR-": 6,
      "closeY-": 28,
      "drop": 3.1,
-     "handClearL": 28.87,
-     "handClearR": 7.69,
+     "handClearL": 29.94,
+     "handClearR": 7.88,
      "sash": 34.56,
      "sashSeat": 46.06,
      "scab": 13.97,
-     "scabArm": 19,
+     "scabArm": 22,
      "scabFwd": 4.92
     },
     "contacts": {
@@ -25595,7 +26093,7 @@
     "clear": {
      "guard.head": -0.241,
      "guard.torso": -0.016,
-     "hand_l.head": -0.056,
+     "hand_l.head": -0.057,
      "hand_l.torso": 0.009,
      "hand_r.head": -0.021,
      "hand_r.torso": -0.065,
@@ -25612,7 +26110,7 @@
      "bPush": 3.16,
      "bTurn": 12,
      "closeY-": 28,
-     "gripClear": 7.5,
+     "gripClear": 7.62,
      "scab": 0.88,
      "scabArm": 31,
      "scabFwd": 8.27
@@ -25632,10 +26130,10 @@
      "guard.torso": -0.017,
      "hand_l.head": -0.1,
      "hand_l.torso": -0.023,
-     "hand_r.head": -0.161,
+     "hand_r.head": -0.122,
      "hand_r.torso": -0.072,
      "hilt.head": -0.095,
-     "hilt.torso": -0.018
+     "hilt.torso": -0.017
     }
    },
    "cs1": {
@@ -25646,11 +26144,11 @@
      "aTorY+": 14,
      "bPush": 10.74,
      "closeY-": 28,
-     "gripClear": 24.88,
-     "handClearL": 19.37,
-     "handClearR": 2.44,
+     "gripClear": 24.94,
+     "handClearL": 19.38,
+     "handClearR": 6.94,
      "hatClear": 25.09,
-     "scab": 1.5,
+     "scab": 1.81,
      "scabArm": 40,
      "scabFwd": 13.9
     },
@@ -25672,9 +26170,9 @@
      "hand_l.head": -0.015,
      "hand_l.torso": -0.001,
      "hand_r.head": -0.017,
-     "hand_r.torso": -0.1,
-     "hilt.head": -0.034,
-     "hilt.torso": -0.014
+     "hand_r.torso": -0.118,
+     "hilt.head": -0.033,
+     "hilt.torso": -0.013
     }
    },
    "ending": {
@@ -25685,7 +26183,7 @@
      "bTurn": 12,
      "close": 23.58,
      "drop": 3.1,
-     "gripClear": 42.44,
+     "gripClear": 42.5,
      "handClearL": 8.19,
      "handClearR": 33.88,
      "hatClear": 19.99,
@@ -25693,12 +26191,12 @@
      "rock+": 11,
      "sash": 65.09,
      "scab": 67.94,
-     "scabArm": 10,
+     "scabArm": 11,
      "strings": 64.22
     },
     "contacts": {
-     "floor": 0.046,
-     "hatfloor": 0.029,
+     "floor": 0.043,
+     "hatfloor": 0.032,
      "hat": 0,
      "brim": 0.005,
      "throat": 0,
@@ -25709,13 +26207,13 @@
     "support_dy": 0.247,
     "lift": 0,
     "clear": {
-     "guard.head": -0.019,
-     "guard.torso": -0.061,
-     "hand_l.head": -0.033,
+     "guard.head": -0.02,
+     "guard.torso": -0.062,
+     "hand_l.head": -0.034,
      "hand_l.torso": -0.022,
      "hand_r.head": -0.009,
      "hand_r.torso": -0.072,
-     "hilt.head": -0.036,
+     "hilt.head": -0.038,
      "hilt.torso": -0.002
     }
    },
@@ -25793,10 +26291,10 @@
   "elements_budget": 6500,
   "parts": 29,
   "models": 64,
-  "key_files": 3461,
-  "keys": 28767,
-  "rig_functions": 4222,
-  "rig_bytes": 8808856,
+  "key_files": 3706,
+  "keys": 34093,
+  "rig_functions": 4506,
+  "rig_bytes": 10325846,
   "cull_overhang_ticks": 0
  },
  "sprites": {
