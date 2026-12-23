@@ -405,19 +405,19 @@ const INTRO_END0 = {...LANDED, pos: [0, -.4, 0], tor: [-24, 6, 0], head: [-20, -
     .k(341, {plwL: .5, aL: [60, -20, .7], tor: [-9, -14, -3], head: [-13, -10, 0], botT: -8, aR: [78, -26, .68]}, 'i')
     .k(345, {plwL: .15, aL: [66, -34, .78], tor: [-8, -16, -1], head: [-14, -6, 0], botT: -14, aR: [70, -63, .74]}, 'l')
     .k(348, {plwL: .04, aL: [69, -40, .82], tor: [-8, -16, 0], head: [-14, -5, 0], botT: -17, aR: [58, -66, .8]}, 'l')
-    .k(353, {plwL: 0, aL: [70, -44, .84], tor: [-8, -17, 0], head: [-14, -4, 0], botT: -20, botH: 140, aR: [44, -37, .88]}, 'o')
-    .k(360, {aL: [44.6, -72.7, .99], botW: 1, tor: [-8, -18, 0], pL: [.14, -.17, -.05]}, 'io').k(384, {botH: 154, head: [-16, -2, 0]})
-    .k(388, {}).k(393, {botT: -14, botW: .55, aL: [60, -52, .9], tor: [-8, -17, 0], pL: [.3, -.24, .2], aR: [47, -46, .87], head: [-14, -3, 0]}, 'i')
-    .k(396, {botT: -10, botW: .3, aL: [62, -38, .8], tor: [-8, -15, 0], pL: [.4, -.3, .4], aR: [60, -66, .8], head: [-13, -4, 0]}, 'l')
-    .k(399, {botT: -8, botW: .14, aL: [61, -26, .73], tor: [-8, -12, 0], pL: [.47, -.32, .6], aR: [70, -60, .74], head: [-12, -5, 0]}, 'l')
-    .k(403, {botT: -6, botW: .02, aL: [58, -15, .66], tor: [-8, -7, 0], pL: [.53, -.34, .72], aR: [80, -20, .66], head: [-11, -6, 0]}, 'l')
+    .k(353, {plwL: 0, aL: [70, -44, .84], tor: [-8, -15, 0], head: [-14, -4, 0], botT: -20, botH: 137, aR: [44.3, -53.1, .92], pR: [.36, -.17, .92]}, 'o')   // (the elbow up: the forearm over the hilt on her lap, not through it)
+    .k(360, {aL: [52.6, -75.1, .96], botW: 1, tor: [-8, -13, 0], pL: [-.02, -.3, -.06]}, 'io').k(384, {botH: 151, head: [-16, -2, 0]})
+    .k(388, {}).k(393, {botT: -14, botW: .55, aL: [60, -54, .9], tor: [-8, -13, 0], pL: [.24, -.28, .2], aR: [52, -58, .87], pR: [.4, -.2, .9], head: [-14, -3, 0]}, 'i')
+    .k(396, {botT: -10, botW: .3, aL: [62, -38, .8], tor: [-8, -12, 0], pL: [.38, -.3, .4], aR: [60, -66, .8], pR: [.45, -.25, .85], head: [-13, -4, 0]}, 'l')
+    .k(399, {botT: -8, botW: .14, aL: [61, -26, .73], tor: [-8, -10, 0], pL: [.47, -.32, .6], aR: [70, -60, .74], pR: [.5, -.3, .8], head: [-12, -5, 0]}, 'l')
+    .k(403, {botT: -6, botW: .02, aL: [58, -15, .66], tor: [-8, -7, 0], pL: [.53, -.34, .72], aR: [80, -20, .66], pR: [.55, -.35, .75], head: [-11, -6, 0]}, 'l')
     .k(409, {botW: 0, aL: [56, -10, .62], tor: [-8, -4, 0], pL: [.55, -.35, .75], aR: [70, 12, .55], head: [-10, -6, 0]}, 'o');
   // I7: the bottle set down 414-424; the cup turned in her right hand 430-456
   k.k(414, {}).k(423, {plwL: 1, plL: [.5, .84, .04], tor: [-11, -14, -6], head: [-12, -16, 0]}, 'i')
     .k(424, {bottle: 'none', hL: 'open', botT: 0}).k(430, {plwL: 0, aL: [35, 8, .62], tor: [-6, 0, 0], head: [-10, 8, 0]}, 'io')
     .k(438, {cupT: 14, aR: [74, 8, .55]}).k(446, {cupT: -10, aR: [72, 16, .55]}).k(456, {cupT: 0, aR: [70, 12, .55], head: [-6, 0, 0]});
-  // I8: the cup raised to the moon 470-500, held
-  k.k(470, {}).k(500, {aR: [138, 12, .95], head: [22, 0, 0], tor: [6, 4, 0], cupT: 8}, 'io').k(518, {head: [24, -2, 0], tor: [7, 4, 1]}).k(536, {aR: [138, 12, .96], head: [24, -2, 0], tor: [6, 4, 0]});
+  // I8: the cup raised to the moon 470-500, held (12-22g: the arm out toward the moon, elevation 122, was 150: the cup stood beside her nose)
+  k.k(470, {}).k(500, {aR: [122, 10, .98], head: [22, 0, 0], tor: [3, 4, 0], cupT: 8}, 'io').k(518, {head: [24, -2, 0], tor: [4, 4, 1]}).k(536, {aR: [122, 10, .98], head: [24, -2, 0], tor: [3, 4, 0]});
   // I9: the arm out with the cup 536-590; the drink (round W: the cup comes to her lips LEVEL 590-602, then the cup and the head
   // tip back together 602-615, held with a second sip 624, both come level again 636-644, lowered 644-664; the rim at her mouth
   // 602-644: the SIP patch of scarlet_retarget.mjs, test_cine D2)

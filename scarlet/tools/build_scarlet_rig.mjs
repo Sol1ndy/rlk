@@ -679,6 +679,10 @@ for (const c of CLIPS) {
         return ok ? [[a, b]] : compiler.segments(seq.slice(a, b + 1), n, 1).map(([x, y]) => [x + a, y + a]);
       });
     }
+    // 12-22g: where the sheathed hilt comes or goes on a cut the scabbard snaps with it: both then start their next key on the same tick
+    // and stay one thing
+    const withHilt = n === 'scabbard' ? cuts.filter(t => t > 0 && shown(F[t].d.hilt_sheathed) !== shown(F[t - 1].d.hilt_sheathed)) : [];
+    if (withHilt.length) segs = segs.flatMap(([a, b]) => { const p = [a, ...withHilt.flatMap(t => [t - 1, t]).filter(t => t > a && t < b), b]; return p.slice(1).map((y, i) => [p[i], y]); });
     // the keys as shipped {at, dur, to}: a 1-tick segment ending on a cut tick and turning > 60 deg (or showing a hidden part)
     // snaps (a 0-tick key at b; the next segment starts one tick later)
     const snapAt = new Set(cuts), keyList = [], partMotion = [];
@@ -687,11 +691,9 @@ for (const c of CLIPS) {
     for (const [i, [a, b]] of segs.entries()) {
       // 12-22g: a hold sends nothing. The transform it would send is the one the client has, and start_interpolation with an unchanged
       // transform makes the client play the move before it once more
-      if (a > 0 && sent[a] === sent[b] && keyList.length) continue;
+      if (a > 0 && sent[a] === sent[b] && keyList.length && !withHilt.includes(b)) continue;
       const turn = qAngle(seq[a].q, seq[b].q);
-      // (12-22g: a part that goes away on a cut snaps too, and the scabbard with the hilt that comes into it: both then wait the same ticks
-      // before their next key and stay one thing)
-      const popped = v => shown(v[a]) !== shown(v[b]), pop = popped(seq) || (n === 'scabbard' && popped(F.map(fr => fr.d.hilt_sheathed)));
+      const pop = shown(seq[a]) !== shown(seq[b]) || withHilt.includes(b);           // (12-22g: a part that goes away on a cut snaps too)
       if (b - a === 1 && snapAt.has(b) && (turn > 60 || pop || len(sub(seq[a].t, seq[b].t)) > .25)) { keyList.push({at: b, dur: 0, from: a, to: b}); snapped = b; continue; }
       if (turn > 118 && shown(seq[a]) && shown(seq[b])) partMotion.push(`${c.name} ${n} t${a}-${b}: ${turn.toFixed(0)} degree key (ambiguous slerp)`);
       // (12-22f: a longer one waits two ticks: a client that reads the snap and the key after it in one of its own ticks never draws the snap,

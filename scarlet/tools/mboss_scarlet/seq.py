@@ -813,7 +813,7 @@ CS0_RESEND = 44                                                      # ticks the
 I2_T = 76                                                            # the cut to the side track
 I3_P0, I3_Y = 124, (3.0, -3.0)                                      # (round W) the I3 petal: its first tick, its height before the lens
 PETAL_HAND = 0.26                                                    # (round W) the card on her hand (the kit's: 0.8; 12-22g: 0.42 was as wide as her sleeve)
-PETAL_REST = (0.093, 0.044, 0.089)                                   # ... where it rests, from her hand's anchor (left, up, forward): on the cup's rim
+PETAL_REST = (0.093, 0.12, 0.089)                                    # ... where it rests, from her hand's anchor (left, up, forward): in the cup, its tip on the bottom
 
 
 def build_intro(W):
@@ -846,7 +846,7 @@ def build_intro(W):
     tr.cut(350, A, HR(0.22, 1.03, 1.2), HR(0, 0.88, 0.25), 'I7 the pour, the cup', ('her',))
     # I8 (12-22g): from her left, beside her head: the raised cup free against the sky, the moon beyond it, her profile under
     # the brim (from her right and below her fist covered the cup)
-    tr.cut(460, B, HR(-1.4, 1.35, -0.15), HR(-0.63, 1.62, 0.49), 'I8 cup to the moon', ('her', 'moon'))
+    tr.cut(460, B, HR(-1.15, 1.15, -0.02), HR(-0.3, 1.58, 0.75), 'I8 cup to the moon', ('her', 'moon'))
     # (HF-B, HB-06: every line on a shot close on her, lines 4-10) I9 pushed in: the design's 2.4 b from her head -> 2.0-1.7
     # (12-22g: over her right shoulder, the side of the cup, was her left: the lens stays on the side of the moon in I8)
     tr.cut(536, A, HR(1.45, 1.5, -1.0), HR(-0.1, 1.5, 0.6), 'I9 over her shoulder', ('her',))
@@ -859,7 +859,8 @@ def build_intro(W):
     tr.cut(790, A, HR(0.5, 1.45, 1.7), HR(0, 1.6, 0), 'I12a standing up', ('her',))
     # the silhouette against the moon where no line plays (820-838), then her turn to the actor and the smile in one close shot
     # from the actor's side (lines 6 and 7; the video's I13 framing)
-    tr.cut(820, B, ST(0, 0.25, 14.0), HR(0, 1.5, 0), 'I12 against the moon', ('her', 'moon'))
+    # (12-22g: the lens 1 b up, was 0.25: the disc stands on her hat; from the floor the hat hid all of it)
+    tr.cut(820, B, ST(0, 1.0, 16.0), HR(0, 1.7, 0), 'I12 against the moon', ('her', 'moon'))
     tr.cut(838, A, ST(0.25, 1.75, 19.3), HR(0, 1.7, 0), 'I13 the turn, smile', ('her',))
     tr.cut(960, B, WP(878, 204.5, 2), WP(858, 203, 14), 'I14 the field', ())
     tr.cut(980, A, HR(0.7, 2.25, 1.5), HR(0, 1.9, 0), 'I14b her (line 8)', ('her',))
@@ -908,7 +909,7 @@ def build_intro(W):
     # ---- I3-I4: one petal falls through the moon shot and settles on her right hand. Round W (T3-PETAL-I3 / -I4: it popped in
     # at full size mid-frame; on her hand it was a 330 x 510 px card that rolled toward the lens and vanished at its biggest):
     # it enters from above the picture (2.5 b before the lens, above the top edge at a field of view of 90) and falls out at the
-    # bottom (124-170); in I4 a smaller card (PETAL_HAND) drops onto the cup in her hand (176-190), rests on its rim, and is
+    # bottom (124-170); in I4 a smaller card (PETAL_HAND) drops onto the cup in her hand (176-190), stands in it, and is
     # lifted off by the wind to her left, away from the lens, shrinking to nothing (207-217) before it goes. (12-22g: its places
     # are in HER frame: the mover runs as the petal, whose own yaw is 0, so it flew off in a direction of the world, into the
     # lens; and the kit's slow rock, a new interpolation every 20 ticks, is off before the shrink, or it takes its place)

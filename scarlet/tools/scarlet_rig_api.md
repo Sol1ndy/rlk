@@ -64,12 +64,12 @@ is used unchanged. Two builds are byte-identical.
 
 Item displays, `billboard:"fixed"`, `view_range:2f`, culling 8 × 8, block brightness 13 (`sword_glow` 15; the ghost form 15;
 `sash_tails` 14 in P2), tags `rlk_room rlk_mb_aux rlk_mb_part rlk_hr_part rlk_hr_<part>` (the shadow: no `rlk_mb_part`).
-S2d: head top 2.00 b (`api.HEIGHT`; the idle-t0 head 1.98), crown top 2.30 (`api.HAT_TOP`), brim Ø 1.32 (`api.BRIM_D`: four 1.32 b
-squares at 0 / 22.5 / 45 / −22.5° stacked 0.003 b apart, each painting only its own corner wedges inside the ring of radius
+S2d: head top 2.00 b (`api.HEIGHT`; the idle-t0 head 1.98), crown top 2.33 (`api.HAT_TOP`), brim Ø 1.32 (`api.BRIM_D`: four 1.32 b
+squares at 0 / 22.5 / 45 / −22.5° stacked 0.001 b apart, each painting only its own corner wedges inside the ring of radius
 0.66: no coplanar faces, no stacked translucency; the underside tinted through the item definition), crown Ø 0.50 × 0.30
 (a 16-facet drum; its top the same 16-gon: an annulus of 16 quads over a centre square, S2d round 2);
-worn, the hat sits level on the head: the brim 0.502 above the neck (`SK.brim`, `SK.brimTilt` 0), the crown's bottom 0.013 over
-the head's top,
+worn, the hat sits level on the head: the brim 0.533 above the neck (`SK.brim`, `SK.brimTilt` 0; 12-22g, it was 0.502), so the
+skin's outer hair layer stays under it; the bead strings hinge at the brim's front edge, where they are fastened,
 sword 1.94 b (`api.SWORD_LEN`: the blade tip 1.60 from the grip centre, the pommel −0.34) and scabbard 1.52 b
 (`api.SCABBARD_LEN`; both at display scale 1.5). Left-handed: the sword in `forearm_l`, the scabbard at the right hip / in
 the right hand. Elements at rest 224 (ghost 224) ≤ 6 500; 62 models; the atlas 47 872 px (27 painted sprites + the 4 096-px

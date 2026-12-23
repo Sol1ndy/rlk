@@ -1,4 +1,4 @@
 data merge entity 524c4b4d-4852-4400-8000-000000000002 {start_interpolation:0,interpolation_duration:8,transformation:{translation:[0.00295f,1.48863f,0.03514f],left_rotation:[0.05231f,0.07929f,0.05761f,0.99381f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4852-4400-8000-000000000003 {start_interpolation:0,interpolation_duration:8,transformation:{translation:[0.00295f,1.48863f,0.03514f],left_rotation:[0.05231f,0.07929f,0.05761f,0.99381f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4852-4400-8000-000000000016 {start_interpolation:0,interpolation_duration:8,transformation:{translation:[-0.04969f,2.00027f,0.09323f],left_rotation:[0.02704f,0.07573f,0.03388f,0.99619f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000016 {start_interpolation:0,interpolation_duration:8,transformation:{translation:[-0.04942f,2.0003f,0.09319f],left_rotation:[0.029f,0.07382f,0.05916f,0.99509f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 function rlk:boss/scarlet/rig/m/face/smile

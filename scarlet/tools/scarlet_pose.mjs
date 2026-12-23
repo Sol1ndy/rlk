@@ -1330,7 +1330,10 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
         const L = rot(iq, sub(W, Nb)); w = Math.max(w, Math.min(L[0] - hlo[0], hhi[0] - L[0], L[1] - hlo[1], hhi[1] - L[1], L[2] - hlo[2], hhi[2] - L[2])); } return w; };
       // (S2d round 2: the lag behind the hat at most 30 degrees: a fast spin no longer swings the strands round into her face)
       const lagTh = 2 * Math.acos(Math.min(1, Math.abs(hQ[0] * pq[0] + hQ[1] * pq[1] + hQ[2] * pq[2] + hQ[3] * pq[3]))) / D, lagCap = lagTh > 60 ? 60 / lagTh : 1;
-      const strQ = (lag, pull) => { const s0 = slerp(hQ, pq, .5 * lag * lagCap), down = rot(s0, [0, -1, 0]); return mul(slerp(ID, fromTo(down, [0, -1, 0]), .45 * pull * gfade(down)), s0); };
+      // (12-22g: their left-right axis stays in the brim's plane: both strands hang on one card, so a turn about the hat's fore-aft
+      // axis lifted the top of one strand through the brim: a dark patch on a hat held out at a slant)
+      const inBrim = Q => { const x = rot(mul(conj(hQ), Q), [1, 0, 0]), n = Math.hypot(x[0], x[2]); return n < .2 ? Q : mul(hQ, mul(fromTo(x, [x[0] / n, 0, x[2] / n]), mul(conj(hQ), Q))); };
+      const strQ = (lag, pull) => { const s0 = slerp(hQ, pq, .5 * lag * lagCap), down = rot(s0, [0, -1, 0]); return inBrim(mul(slerp(ID, fromTo(down, [0, -1, 0]), .45 * pull * gfade(down)), s0)); };
       sq = strQ(1, 1);
       if (hS && inHead(sq) > -.005) {
         const ease = f => { let lo = 0, hi = 1; for (let k = 0; k < 10; k++) { const md = (lo + hi) / 2; if (inHead(f(md)) <= -.005) lo = md; else hi = md; } return lo; };

@@ -1,14 +1,14 @@
 # ending: 1372 t, holds the last pose. @s = rig anchor.
 execute if score @s hrRigT matches 1373.. run return run scoreboard players set @s hrRigT 1373
-execute if score @s hrRigT matches ..76 run return run function rlk:boss/scarlet/rig/c/ending/b2/0_76
-execute if score @s hrRigT matches ..177 run return run function rlk:boss/scarlet/rig/c/ending/b2/77_177
-execute if score @s hrRigT matches ..248 run return run function rlk:boss/scarlet/rig/c/ending/b2/178_248
-execute if score @s hrRigT matches ..315 run return run function rlk:boss/scarlet/rig/c/ending/b2/249_315
-execute if score @s hrRigT matches ..414 run return run function rlk:boss/scarlet/rig/c/ending/b2/316_414
-execute if score @s hrRigT matches ..564 run return run function rlk:boss/scarlet/rig/c/ending/b2/415_564
-execute if score @s hrRigT matches ..699 run return run function rlk:boss/scarlet/rig/c/ending/b2/566_699
-execute if score @s hrRigT matches ..847 run return run function rlk:boss/scarlet/rig/c/ending/b2/700_847
-execute if score @s hrRigT matches ..1077 run return run function rlk:boss/scarlet/rig/c/ending/b2/848_1077
-execute if score @s hrRigT matches ..1141 run return run function rlk:boss/scarlet/rig/c/ending/b2/1078_1141
-execute if score @s hrRigT matches ..1261 run return run function rlk:boss/scarlet/rig/c/ending/b2/1142_1261
-execute if score @s hrRigT matches ..1370 run return run function rlk:boss/scarlet/rig/c/ending/b2/1262_1370
+execute if score @s hrRigT matches ..75 run return run function rlk:boss/scarlet/rig/c/ending/b2/0_75
+execute if score @s hrRigT matches ..176 run return run function rlk:boss/scarlet/rig/c/ending/b2/76_176
+execute if score @s hrRigT matches ..247 run return run function rlk:boss/scarlet/rig/c/ending/b2/177_247
+execute if score @s hrRigT matches ..314 run return run function rlk:boss/scarlet/rig/c/ending/b2/248_314
+execute if score @s hrRigT matches ..413 run return run function rlk:boss/scarlet/rig/c/ending/b2/315_413
+execute if score @s hrRigT matches ..563 run return run function rlk:boss/scarlet/rig/c/ending/b2/414_563
+execute if score @s hrRigT matches ..696 run return run function rlk:boss/scarlet/rig/c/ending/b2/564_696
+execute if score @s hrRigT matches ..838 run return run function rlk:boss/scarlet/rig/c/ending/b2/697_838
+execute if score @s hrRigT matches ..1073 run return run function rlk:boss/scarlet/rig/c/ending/b2/841_1073
+execute if score @s hrRigT matches ..1138 run return run function rlk:boss/scarlet/rig/c/ending/b2/1075_1138
+execute if score @s hrRigT matches ..1248 run return run function rlk:boss/scarlet/rig/c/ending/b2/1139_1248
+execute if score @s hrRigT matches ..1370 run return run function rlk:boss/scarlet/rig/c/ending/b2/1249_1370

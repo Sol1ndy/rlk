@@ -2,4 +2,4 @@
 # own hat states; PLAN §2.4). @s = the boss.
 scoreboard players set @s hrRigHat 4
 data merge entity 524c4b4d-4852-4400-8000-000000000015 {start_interpolation:0,interpolation_duration:2,transformation:{translation:[-0.00927f,2.01618f,0.11298f],left_rotation:[0.06962f,-0.01732f,0.00365f,0.99742f],scale:[0f,0f,0f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4852-4400-8000-000000000016 {start_interpolation:0,interpolation_duration:2,transformation:{translation:[-0.00907f,1.99598f,0.11016f],left_rotation:[0.03831f,-0.01735f,0.00201f,0.99911f],scale:[0f,0f,0f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000016 {start_interpolation:0,interpolation_duration:2,transformation:{translation:[-0.00905f,1.99598f,0.11016f],left_rotation:[0.03829f,-0.01747f,0.0031f,0.99911f],scale:[0f,0f,0f],right_rotation:[0f,0f,0f,1f]}}
