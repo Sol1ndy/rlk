@@ -438,7 +438,8 @@ P2_RECOVER, GROGGY_RECOVER = 20, 12   # P2's first decision after the repel {at:
 # superseded (contract change log).
 COUNTER_PM = {60: (15, 15, 15), 5: (15, 15, 'kill')}
 COUNTER_EV = ('strike', 'land', 'kick')           # repel 49 / 101 / 129 (hr_design §3.4)
-FAIL60_PM = 500           # A8 fail (ULT60_LETHAL false): pl_dot 500 per mille, #mbDotLethal 0 (cannot kill) + a push
+FAIL60_PM = 750           # A8 fail (ULT60_LETHAL false): pl_dot 750 per mille, #mbDotLethal 0 (cannot kill) + a push; 500 before 12-23d (the
+#                           user: every damage taken x 1.5; a share of the max HP does not pass player/take_damage, where the rest is scaled)
 # round X (x_brief ruling 1, cause 6): the push ring is centred on HER landing point (g/spot/land, 2 b from the player), not on the
 # player's spot (that one sent them 3 b toward the arena start - through her when they faced it): whoever is within 4 b of it
 # goes straight away from it to 5 b (~3 b), in 3 t, the same tick (ult/fail60_push)

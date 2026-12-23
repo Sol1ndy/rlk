@@ -147,7 +147,7 @@ def judged(dmg=60, st=1):          # a hit through the judge of dodge and parry
     s.call('rlk:player/hit_in', ctx()); src_.alive = False; s.ents = [e for e in s.ents if e.alive]; return h0 - P('curHealth'), [x[1] for x in s.log]
 if 'hurt' in PARTS:
     s.look = ('rlk:player/knockback/start', 'rlk:player/kd/start', 'rlk:player/sk/fx/sa_break', 'rlk:player/hit_fx')
-    ready(); a, r = hit(); ck('a plain hit: damage and push', a == 60 * 160 // 198 and 'player/knockback/start' in r and sk('#kd') == 0, (a, r))
+    ready(); a, r = hit(); ck('a plain hit: damage and push', a == 60 * 160 // 198 * 150 // 100 and 'player/knockback/start' in r and sk('#kd') == 0, (a, r))
     ready(); press(1); run(6, lambda k: dict(rc=k == 0)); b, r = hit(st=1); ck('super armour against a strong hit: half the damage, no push, no fall, the skill goes on', b == a // 2 and r == ['player/hit_fx'] and sk('#id') == 1 and sk('#kd') == 0 and sk('#hitStr') == 0, (a, b, r))
     b, r = hit(st=2); ck('a hit of strength 2 breaks it: full damage, she falls', b == a and 'player/sk/fx/sa_break' in r and 'player/kd/start' in r and (sk('#kd'), sk('#id'), sk('#sa'), P('pmMoveLock')) == (1, 0, 0, 1), (b, r))
     o = run(170); ck('knockdown: 14 falling, 100 lying, 34 getting up slowly', kd(o) == [(13, 2), (113, 3), (147, 0)], kd(o)); ck('locked until she stands', all(x['lock'] == 1 for x in o[:147]) and o[147]['lock'] == 0)

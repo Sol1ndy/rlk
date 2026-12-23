@@ -1,5 +1,5 @@
 # 피격 (@s = 플레이어, at @s anchored eyes). 입력: #dmgIn = 원피해, 피해 문맥 #hcK · #hcC · #hcNP · #hcND · 태그 rlk_hc_atk(player/def/judge)
-# 실제 피해 = 원피해 × #defK / (#defK + 방어력). scarlet/ 팩: 고정 방어 상수(load 의 #defK), 원소 · 몹 레벨 · 보호막 · 아이템 보정 없음
+# 실제 피해 = 원피해 × #defK / (#defK + 방어력) × #stIn %. scarlet/ 팩: 고정 방어 상수(load 의 #defK), 원소 · 몹 레벨 · 보호막 · 아이템 보정 없음
 # round D (레인 DS): 사망 연출 중에는 맞지 않는다(판정 · 피해 없음; 피해 문맥만 지움)
 execute if score @s dthP matches 1.. run return run function rlk:player/death/hit_void
 scoreboard players set #dodged tmp 0
@@ -11,6 +11,8 @@ scoreboard players operation #dfD tmp = #dfK tmp
 scoreboard players operation #dfD tmp += @s def
 scoreboard players operation #dmgIn tmp *= #dfK tmp
 scoreboard players operation #dmgIn tmp /= #dfD tmp
+scoreboard players operation #dmgIn tmp *= #stIn tmp
+scoreboard players operation #dmgIn tmp /= #100 tmp
 execute if score #dmgIn tmp matches ..0 run scoreboard players set #dmgIn tmp 1
 scoreboard players set #elem tmp 0
 # 2단계 · 1단계 패링: 피해를 줄임

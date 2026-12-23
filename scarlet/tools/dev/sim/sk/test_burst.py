@@ -83,7 +83,7 @@ if 'skills' in PARTS:
 # ---------------------------------------------------------------- 맞을 때
 if 'hurt' in PARTS:
     s.look = ('rlk:player/knockback/start', 'rlk:player/kd/start', 'rlk:player/sk/fx/sa_break', 'rlk:player/hit_fx', 'rlk:player/def/pd', 'rlk:player/def/pp', 'rlk:player/sk/armour', 'rlk:player/def/dg_refund')
-    ready(); full_, r = hit(); ck('a plain hit', full_ == 60 * 160 // 198 and 'knockback/start' in r, (full_, r))
+    ready(); full_, r = hit(); ck('a plain hit', full_ == 60 * 160 // 198 * 150 // 100 and 'knockback/start' in r, (full_, r))
     for n in (1, 2, 3):
         ready(); fire(n); run(6 if n != 3 else 2); a, r = hit(st=1); ck(f'burst {n}: a strong hit: half the damage, no push, no fall, the skill goes on', a == full_ // 2 and 'kd/start' not in r and 'knockback/start' not in r and sk('#id') == n + 4, (a, r))
         a, r = hit(st=2); ck(f'burst {n}: strength 2 breaks the armour', a == full_ and 'kd/start' in r and (sk('#kd'), sk('#id'), sk('#sa')) == (1, 0, 0), (a, r))

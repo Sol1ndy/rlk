@@ -256,13 +256,16 @@ scoreboard players set #mobDmgMul tmp 5
 scoreboard players set #defK tmp 160
 # ===== 고정 스탯(조절 지점) =====
 # roguelike/ 의 레벨 · 아이템 · 각인 대신 쓰는 플레이어 스탯(player/stats 가 매 접속 · 리로드 · init 에 적용). 기준: 홍련을 만나는 16레벨
-#   루미네의 무난한 빌드(hr_split.md). 체력 #stHp · 공격력 #stAtk · 방어력 #stDef · 치명타 확률(%) #stCrC · 치명타 피해(%) #stCrD
+#   루미네의 무난한 빌드(hr_split.md). 체력 #stHp · 공격력 #stAtk · 방어력 #stDef · 치명타 확률(%) #stCrC · 치명타 피해(%) #stCrD ·
+#   받는 피해(%) #stIn(방어 뒤에 곱한다: player/take_damage)
+#   12-23d(사용자 「주는 피해와 받는 피해 모두 늘려. 50%정도」): 공격력 18 → 27, 받는 피해 100 → 150
 #   이동 속도 · 공격 속도는 100% 고정(player/stats). 평타 계수는 char/lumine/def 의 na1..na4(100 · 100 · 110 · 140 %)
 scoreboard players set #stHp tmp 268
-scoreboard players set #stAtk tmp 18
+scoreboard players set #stAtk tmp 27
 scoreboard players set #stDef tmp 38
 scoreboard players set #stCrC tmp 10
 scoreboard players set #stCrD tmp 150
+scoreboard players set #stIn tmp 150
 
 # 시점 시스템(숄더뷰): 걷는 속도(칸/틱 × 10000, 이동 속도 100% 기준). 달리기는 없다(「달리기」 키 = 닷지: player/def/input)
 scoreboard players set #viewWalk tmp 2159
@@ -332,7 +335,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-23d 대사 · 사망 화면"
+data modify storage rlk:config build set value "12-23d 대사 · 사망 화면 · 피해 1.5배"
 # 퍼펙트 닷지 잔상 등을 치우는 먼 고정 청크(player/def/fx/ghost_out)
 forceload add 1000000 1000000
 # 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost; round V: 붉은 2페이즈 꽃밭에서도 보이게 흰색)
