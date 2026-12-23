@@ -18,6 +18,8 @@
     (96000..119999) and never runs backwards along the path; the arena clocks are new-moon midnights; timeline
     rlk:arena_sky (in the tag minecraft:in_overworld) is clear at every clock but the crimson / dark plateaus
     (python3 tools/field_check.py --sky: only d, no grid)
+ e  the leap of 라이징 브레이크 (5 b, player/sk/b2): nothing over the path to stand on at y 203 or above (a second leap from
+    there would pass the barrier band), and every closed gate is higher than a leap from every place to stand on beside it
 """
 import json
 import math
