@@ -1,41 +1,67 @@
 # 베타 스킬의 입력 (@s = 플레이어, at @s; player/def/input 의 끝, 매 틱). 규칙: tools/dev/plan/split/skills.md 3절
-#   #slot 고른 칸의 스킬(0 = 없음) · #new 이 틱에 새로 고른 스킬 · #nT 숫자를 누른 지 몇 틱 · #rcG 우클릭을 누르고 있다고 보는 남은 틱 · #prs 이 틱에
-#   우클릭을 새로 누름 · #q 이 틱의 요청(1 ~ 4 스킬, 5 그냥 우클릭) · #rq · #rqT 기억한 요청과 남은 틱 · #rdy 준비 자세의 틱(0 = 아님)
+#   스킬은 「우클릭 + 숫자」를 함께 눌렀을 때만 나간다. 우클릭만으로는(누르고 있어도) 아무것도 나가지 않고, 추가타도 같은 조합을 한 번 더 눌러야 나간다(사용자 12-23)
+#   #ix 고른 칸(단축 바 슬롯 번호) · #sig 이 틱의 우클릭 신호 · #rcG 우클릭을 누르고 있다고 보는 남은 틱(2 이상 = 누르고 있음) · #prs 이 틱에 우클릭을 새로 누름 ·
+#   #new 이 틱에 누른 숫자(1 ~ 4) · #q 이 틱의 명령(스킬 번호, 0 = 없음)
 # 고른 칸. 패링 키를 누른 틱에는 손에 든 것이 왼손에 가 있어 오른손이 비어 있다: 앞의 값을 그대로 둔다
-scoreboard players operation #slP sk = #slot sk
+scoreboard players operation #ixP sk = #ix sk
 execute if items entity @s weapon.mainhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/sk/in/slot
 execute unless items entity @s weapon.mainhand *[minecraft:custom_data~{rlk_ui:{}}] unless items entity @s weapon.offhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/sk/in/slot_n
-scoreboard players set #new sk 0
-execute unless score #slot sk = #slP sk if score #slot sk matches 1.. run scoreboard players operation #new sk = #slot sk
-scoreboard players add #nT sk 1
-execute if score #new sk matches 1.. run scoreboard players set #nT sk 0
 # 우클릭의 신호(#rcI; combat/rclick_do)는 누른 틱과, 누르고 있는 동안 4틱마다 온다(앞뒤로 한 틱 흔들린다). 앞 신호에서 3 ~ 5틱 뒤의 것은 누르고 있는
-# 것, 그보다 이르거나 늦은 것은 새로 누른 것. 뗀 것은 신호가 5틱 동안 없으면 안다(#rcG 1 이하)
+# 것, 그보다 이르거나 늦은 것은 새로 누른 것(칸을 옮긴 우클릭은 언제든 새로 누른 것: in/moved). 뗀 것은 신호가 5틱 동안 없으면 안다(#rcG 1 이하)
+scoreboard players operation #sig sk = #rcI sk
+scoreboard players set #rcI sk 0
 execute if score #rcG sk matches 1.. run scoreboard players remove #rcG sk 1
 scoreboard players set #prs sk 0
-execute if score #rcI sk matches 1 unless score #rcG sk matches 1..3 run scoreboard players set #prs sk 1
-execute if score #rcI sk matches 1 run scoreboard players set #rcG sk 6
-scoreboard players set #rcI sk 0
-# 쓸 수 없는 상태: 쓰러짐 · 연출 카메라 · 넉다운
+execute if score #sig sk matches 1 unless score #rcG sk matches 1..3 run scoreboard players set #prs sk 1
+execute if score #sig sk matches 1 run scoreboard players set #rcG sk 6
+# 신호가 끊겼다 다시 온 것이 분명한가(#sgN 1 = 앞 신호에서 7틱 넘게 지남): 누르고 있는 우클릭의 신호는 렉으로 한두 틱 늦을 수 있다
+scoreboard players add #sgT sk 1
+scoreboard players set #sgN sk 0
+execute if score #sig sk matches 1 if score #sgT sk matches 7.. run scoreboard players set #sgN sk 1
+execute if score #sig sk matches 1 run scoreboard players set #sgT sk 0
+# 지난 틱: 숫자(#nT) · 우클릭(#pT)을 누른 뒤. 닷지 키를 누르고 있거나 방금 뗌(#shT 1 이상)
+scoreboard players add #nT sk 1
+scoreboard players add #pT sk 1
+execute if score #shT sk matches 1.. run scoreboard players remove #shT sk 1
+execute if predicate rlk:in_sprint run scoreboard players set #shT sk 3
+# 쓸 수 없는 상태: 쓰러짐 · 연출 카메라
 execute if score @s dead matches 1 run return run function rlk:player/sk/in/off
 execute if score @s dthP matches 1.. run return run function rlk:player/sk/in/off
 execute if entity @s[tag=rlk_mb_camh] run return run function rlk:player/sk/in/off
-execute if score #kd sk matches 1.. run return run function rlk:player/sk/in/off
-# 이 틱의 요청: 우클릭을 누른 채(또는 준비 자세에서) 숫자 · 숫자 바로 뒤의 우클릭 · 그냥 우클릭
+# 이 틱에 누른 숫자: 칸이 바뀌었거나(#ixP 0 = 아직 모름: /reload 뒤 첫 틱), 우클릭과 한꺼번에 눌러 바뀐 것이 보이지 않은 틱
+scoreboard players set #new sk 0
+execute if score #d1 sk matches 1.. if score #prs sk matches 1 run scoreboard players set #d1 sk 0
+execute if score #d1 sk matches 1 run function rlk:player/sk/in/learn_d
+execute if score #d1 sk matches 1.. run scoreboard players remove #d1 sk 1
+execute if score #ixP sk matches 1.. unless score #ix sk = #ixP sk run function rlk:player/sk/in/moved
+execute if score #ix sk = #ixP sk if score #sgN sk matches 1 if score #ix sk matches 2..9 if score #lay sk matches 2.. run function rlk:player/sk/in/num_b
+execute if score #ix sk = #ixP sk if score #sgN sk matches 1 if score #ix sk matches 1..4 if score #lay sk matches ..-2 run function rlk:player/sk/in/merged
+execute if score #prs sk matches 1 if score #ix sk matches 1 run scoreboard players set #c1 sk 1
+execute if score #new sk matches 1.. run scoreboard players operation #nL sk = #new sk
+execute if score #new sk matches 1.. run scoreboard players set #nT sk 0
+execute if score #prs sk matches 1 run scoreboard players set #pT sk 0
+execute if score #prs sk matches 1 run scoreboard players set #btU sk 0
+# 명령 = 숫자 + 우클릭. 순서는 상관없다: 우클릭을 누르고 있거나 누른 지 #inAf 틱 안에 숫자, 또는 숫자를 누른 지 #inAf 틱 안에 우클릭.
+# 우클릭 한 번은 명령 하나(#btU 1 = 이미 썼다). 누르고 있는 채 다른 숫자를 누르면 그 스킬이다(#lnF = 마지막 명령)
 scoreboard players set #q sk 0
-execute if score #new sk matches 1.. if score #rcG sk matches 2.. run scoreboard players operation #q sk = #new sk
-execute if score #new sk matches 1.. if score #rdy sk matches 1.. run scoreboard players operation #q sk = #new sk
-execute if score #new sk matches 1.. if score #imp sk matches 1 if score #t sk <= #inSw sk run scoreboard players operation #q sk = #new sk
-execute if score #prs sk matches 1 if score #nT sk <= #inAf sk if score #slot sk matches 1.. run scoreboard players operation #q sk = #slot sk
-# (「단축 바 슬롯 9」를 우클릭에 함께 지정하면 누른 틱에 고른 칸이 9번으로 바뀐다: 방금 누른 숫자는 앞 틱의 칸이다. README 11.8)
-execute if score #prs sk matches 1 if score #nT sk <= #inAf sk if score #slot sk matches 0 if score #slP sk matches 1.. run scoreboard players operation #q sk = #slP sk
-execute if score #prs sk matches 1 if score #q sk matches 0 run scoreboard players set #q sk 5
-execute if score #q sk matches 1..4 run scoreboard players set #nT sk 999
+execute if score #new sk matches 1.. if score #btU sk matches 0 if score #rcG sk matches 2.. run scoreboard players operation #q sk = #new sk
+execute if score #new sk matches 1.. if score #btU sk matches 0 if score #pT sk <= #inAf sk run scoreboard players operation #q sk = #new sk
+execute if score #new sk matches 1.. if score #btU sk matches 1 if score #rcG sk matches 2.. unless score #new sk = #lnF sk run scoreboard players operation #q sk = #new sk
+execute if score #prs sk matches 1 if score #q sk matches 0 if score #nT sk <= #inAf sk run scoreboard players operation #q sk = #nL sk
+execute if score #q sk matches 1.. run function rlk:player/sk/in/used
+# 우클릭을 기다리는 숫자(HUD 의 밝은 테)
+scoreboard players set #slot sk 0
+execute if score #nT sk <= #inAf sk run scoreboard players operation #slot sk = #nL sk
+# 넉다운 중에는 받지 않는다
+execute if score #kd sk matches 1.. run return run function rlk:player/sk/in/off
 # 스킬이 도는 중 · 추가타를 기다리는 중 · 그 밖
 execute if score #id sk matches 1.. run function rlk:player/sk/in/run
 execute if score #id sk matches 0 if score #gr sk matches 1.. if score #q sk matches 1.. run function rlk:player/sk/in/late
 execute if score #id sk matches 0 if score #q sk matches 1.. run function rlk:player/sk/in/ask
+# 숫자 없이 새로 누른 우클릭: 준비 자세(누르고 있는 동안만)
+execute if score #prs sk matches 1 if score #q sk matches 0 if score #id sk matches 0 if score #gr sk matches 0 if score #rq sk matches 0 run scoreboard players set #rq sk 5
 # 추가타 → 준비 자세 → 기억한 요청
-execute if score #gr sk matches 1.. run function rlk:player/sk/in/chain
+execute if score #gr sk matches 1.. if score #fq sk matches 1 run function rlk:player/sk/in/chain
 execute if score #rdy sk matches 1.. run function rlk:player/sk/in/ready
-execute if score #rq sk matches 1.. run function rlk:player/sk/in/try
+execute if score #rq sk matches 1..4 run function rlk:player/sk/in/try
+execute if score #rq sk matches 5 run function rlk:player/sk/in/stance

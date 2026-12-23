@@ -19,10 +19,12 @@ execute if score #xh view matches 0 unless score @s vBig matches 1.. run functio
 # 손에 든 무기·지도는 3인칭에서 안 보이는 모델로
 function rlk:view/hand_wrap
 
-# 우클릭(아이템 사용 중) 감지: 핫바 0~3번(베타 스킬 1~4의 칸)을 '쓸 수 있는' 아이템으로 만들어 둠
+# 우클릭(아이템 사용 중) 감지: 핫바 0~3번(베타 스킬 1~4의 칸)과 7 · 8번(우클릭이나 숫자를 지정하는 칸)을 '쓸 수 있는' 아이템으로 만들어 둠
 execute if items entity @s hotbar.0 *[minecraft:custom_data~{rlk_ui:{}}] unless items entity @s hotbar.0 *[minecraft:consumable] run item modify entity @s hotbar.0 {type:"minecraft:set_components",components:{"minecraft:consumable":{consume_seconds:1000000f,animation:"none",sound:"minecraft:intentionally_empty",has_consume_particles:false}}}
 execute if items entity @s hotbar.1 *[minecraft:custom_data~{rlk_ui:{}}] unless items entity @s hotbar.1 *[minecraft:consumable] run item modify entity @s hotbar.1 {type:"minecraft:set_components",components:{"minecraft:consumable":{consume_seconds:1000000f,animation:"none",sound:"minecraft:intentionally_empty",has_consume_particles:false}}}
 execute if items entity @s hotbar.2 *[minecraft:custom_data~{rlk_ui:{}}] unless items entity @s hotbar.2 *[minecraft:consumable] run item modify entity @s hotbar.2 {type:"minecraft:set_components",components:{"minecraft:consumable":{consume_seconds:1000000f,animation:"none",sound:"minecraft:intentionally_empty",has_consume_particles:false}}}
 execute if items entity @s hotbar.3 *[minecraft:custom_data~{rlk_ui:{}}] unless items entity @s hotbar.3 *[minecraft:consumable] run item modify entity @s hotbar.3 {type:"minecraft:set_components",components:{"minecraft:consumable":{consume_seconds:1000000f,animation:"none",sound:"minecraft:intentionally_empty",has_consume_particles:false}}}
+execute if items entity @s hotbar.7 *[minecraft:custom_data~{rlk_ui:{}}] unless items entity @s hotbar.7 *[minecraft:consumable] run item modify entity @s hotbar.7 {type:"minecraft:set_components",components:{"minecraft:consumable":{consume_seconds:1000000f,animation:"none",sound:"minecraft:intentionally_empty",has_consume_particles:false}}}
+execute if items entity @s hotbar.8 *[minecraft:custom_data~{rlk_ui:{}}] unless items entity @s hotbar.8 *[minecraft:consumable] run item modify entity @s hotbar.8 {type:"minecraft:set_components",components:{"minecraft:consumable":{consume_seconds:1000000f,animation:"none",sound:"minecraft:intentionally_empty",has_consume_particles:false}}}
 # 우클릭 누름(rcU · rcT → combat/rc_hold)은 rlk:tick 맨 앞의 player/def/input 이 받는다(전투 개편 C: 이번 틱의 피격보다 먼저)
 # 지도는 슬롯 선택으로 열리지 않고 combat/on_attack·rclick_do의 클릭으로 연다.

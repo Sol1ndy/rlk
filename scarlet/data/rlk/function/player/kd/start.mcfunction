@@ -5,7 +5,7 @@ execute if score @s dead matches 1 run return 0
 execute if score @s dthP matches 1.. run return 0
 execute if score @s curHealth matches ..0 run return 0
 execute if entity @s[tag=rlk_mb_camh] run return 0
-# 하던 것을 모두 멈춘다: 스킬 · 평타 · 닷지 · E 의 창 · 기억한 입력 · 밀려나던 몸 · 조준
+# 하던 것을 모두 멈춘다: 스킬 · 평타 · 닷지 · 패링의 창 · 기억한 입력 · 밀려나던 몸 · 조준
 function rlk:player/sk/stop
 function rlk:player/def/beat/act
 scoreboard players set @s atkHit 0

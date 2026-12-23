@@ -28,11 +28,8 @@ scoreboard players set #saDmg sk 50
 # 누워 있는 시간(틱): 지나면 천천히 일어난다. 스페이스바는 그 전에 언제든 / 작은 적이 누워 있는 시간
 scoreboard players set #kdLie sk 100
 scoreboard players set #kdMob sk 60
-# 입력(틱): 숫자를 누른 뒤 이 안에 우클릭하면 그 스킬이 바로(#inAf) · 숫자 없이 우클릭을 누르고 있으면 이만큼 뒤에 고른 스킬이(#inWt; 떼면 그때) ·
-#   그렇게 나간 스킬을 숫자로 바꿀 수 있는 처음 틱(#inSw) · 지금 나갈 수 없는 요청을 기억하는 틱(#inBf)
+# 입력(틱): 우클릭과 숫자가 이 안에 함께 눌리면 그 스킬(#inAf; 순서는 상관없다) · 지금 나갈 수 없는 요청을 기억하는 틱(#inBf)
 scoreboard players set #inAf sk 10
-scoreboard players set #inWt sk 9
-scoreboard players set #inSw sk 5
 scoreboard players set #inBf sk 10
 
 # ===== 상수 =====
@@ -45,6 +42,17 @@ execute unless score #bu sk matches 0.. run scoreboard players set #bu sk 0
 # 도는 스킬 · 넉다운은 끝난 것으로 한다(아바타의 클립과 잠금은 char/motion/init 이 푼다)
 function rlk:player/sk/zero
 scoreboard players set #slot sk 0
+scoreboard players set #ix sk 0
+scoreboard players set #btU sk 1
+scoreboard players set #pT sk 999
+scoreboard players set #sgT sk 999
+scoreboard players set #shT sk 0
+scoreboard players set #tmB sk -1000000
+scoreboard players set #c9 sk 0
+scoreboard players set #c1 sk 0
+scoreboard players set #d1 sk 0
+# 키 설정에서 알아낸 것(player/sk/in/moved)은 /reload 에도 남는다
+execute unless score #lay sk matches -3..5 run scoreboard players set #lay sk 0
 scoreboard players set #rcG sk 0
 scoreboard players set #rcI sk 0
 scoreboard players set #nT sk 999

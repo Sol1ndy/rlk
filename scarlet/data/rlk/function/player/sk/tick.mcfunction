@@ -3,10 +3,12 @@
 execute unless score #btHold cb matches 1 if entity @e[type=minecraft:marker,tag=rlk_sk_wv,limit=1] run function rlk:player/sk/wave/tick
 execute if score #gr sk matches 1.. run scoreboard players remove #gr sk 1
 execute if score #id sk matches 0 run return 0
-# 히트 스톱으로 클립이 선 틱에는 이 시계도 선다: #t = 클립의 pmTick
-execute if score #pmHold tmp matches 1 if entity @e[tag=rlk_av,limit=1] run return 0
 # 다른 동작이 클립을 가져갔으면 스킬도 끝(개발자 모드는 아바타도 클립도 없이 시계만 돈다)
 execute if entity @e[tag=rlk_av,limit=1] unless score @s pmClip = #clip sk run return run function rlk:player/sk/stop
+# 실드 브레이커가 7틱의 자세로 서서 우클릭을 떼는지 보는 중(player/sk/s3/hold)
+execute if score #hd sk matches 1 run return run function rlk:player/sk/s3/hold
+# 히트 스톱으로 클립이 선 틱에는 이 시계도 선다: #t = 클립의 pmTick
+execute if score #pmHold tmp matches 1 if entity @e[tag=rlk_av,limit=1] run return 0
 scoreboard players add #t sk 1
 execute if score #id sk matches 1 if score #st sk matches 0 at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/s1/tick
 execute if score #id sk matches 1 if score #st sk matches 1 at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/s1/tick2

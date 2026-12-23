@@ -5,7 +5,6 @@ scoreboard players operation #go sk = #rq sk
 scoreboard players set #rq sk 0
 # 에너지가 모자라면 아무것도 나가지 않는다
 execute if score #be sk < #cost sk run return run function rlk:player/sk/in/deny
-execute if score #go sk matches 5 run return run function rlk:player/sk/in/stance
 scoreboard players operation #be sk -= #cost sk
 scoreboard players operation #id sk = #go sk
 scoreboard players set #st sk 0

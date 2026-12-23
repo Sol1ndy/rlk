@@ -9,7 +9,7 @@ scoreboard players set #fq sk 0
 scoreboard players set #rq sk 0
 scoreboard players set #rqT sk 0
 scoreboard players set #rdy sk 0
-scoreboard players set #imp sk 0
+scoreboard players set #hd sk 0
 scoreboard players set #kd sk 0
 scoreboard players set #kdT sk 0
 scoreboard players set #kdB sk 0

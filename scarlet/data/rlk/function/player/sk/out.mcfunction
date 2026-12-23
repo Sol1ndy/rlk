@@ -3,7 +3,6 @@
 scoreboard players set #id sk 0
 scoreboard players set #st sk 0
 scoreboard players set #t sk 0
-scoreboard players set #imp sk 0
 execute if score #sa sk matches 1 run function rlk:player/sk/sa_end
 tag @e[tag=rlk_skk] remove rlk_skk
 tag @e[tag=rlk_sk_tg] remove rlk_sk_tg

@@ -1,7 +1,7 @@
 # 플레이어 HUD (@s = 플레이어, 매 틱; 사용자 12-23): 왼쪽 아래 BU(버스트 에너지) · BE(베타 에너지) · HP, 오른쪽 아래 스킬 네 개. 액션바 한 줄로 그리고,
 #   화면 구석으로 가는 것은 리소스팩의 core/text 셰이더다(tools/build_player_hud.py). 바닐라 HUD 는 리소스팩에서 투명하다.
 #   한 줄 = 저장소 rlk:hud v. v.extra 의 번호: 0 바탕 · 1 오른쪽 바탕 · 2 글자 · 3 bu 빈칸 · 4 bu · 5 be 빈칸 · 6 be · 7 hp 빈칸 · 8 잃은 체력 · 9 hp · 10 반짝임 ·
-#   11 원판 · 12 테 · 13~16 스킬 1~4 · 17 발동 섬광 · 18 고른 칸 · 19 유예 고리 · 20 숫자 받침 · 21 소모량 · 22 숫자
+#   11 원판 · 12 테 · 13~16 스킬 1~4 · 17 발동 섬광 · 18 누른 숫자 · 19 유예 고리 · 20 숫자 받침 · 21 소모량 · 22 숫자
 #   바뀐 부분만 다시 쓰고(#h… sk = 마지막에 그린 값), 바뀐 틱과 10틱마다 보낸다(액션바는 60틱 뒤에 흐려진다)
 # 다른 액션바 안내(건너뛰기 등)가 떠 있는 동안(hudHold)은 덮어쓰지 않음
 execute if score @s hudHold matches 1.. run scoreboard players set #hT sk 10
@@ -42,7 +42,7 @@ execute if score #pn sk matches 1000 if score #bu sk matches 12.. run scoreboard
 execute if score #pn sk matches 1100 if score #bu sk matches 16.. run scoreboard players add #pn sk 100
 execute if score #pn sk matches ..999 if score #gr sk matches 1.. run scoreboard players operation #pn sk += #n0 sk
 execute unless score #pn sk = #hPn sk run function rlk:player/hud/panel
-# 고른 칸(핫바 1~4)
+# 우클릭을 기다리는 숫자
 execute unless score #slot sk = #hSl sk run function rlk:player/hud/sel
 # 추가타 유예: 남은 만큼의 고리(8조각). #ar = 스킬 × 10 + 조각
 scoreboard players set #ar sk 0

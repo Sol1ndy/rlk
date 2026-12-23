@@ -1,5 +1,5 @@
-# 스킬의 한 단계를 시작한다 (@s = 플레이어; #id 스킬 · #st 단계(0 본 동작, 1 추가타)): player/sk/in/try · chain · swap 이 부른다
-# 하던 것을 끊는다: 평타(아직 안 들어간 타격 · 콤보 · 선입력) · 선입력한 닷지 · E 의 창 · 닷지의 창 · 밀려남 · 박자의 동작
+# 스킬의 한 단계를 시작한다 (@s = 플레이어; #id 스킬 · #st 단계(0 본 동작, 1 추가타)): player/sk/in/try · chain 이 부른다
+# 하던 것을 끊는다: 평타(아직 안 들어간 타격 · 콤보 · 선입력) · 선입력한 닷지 · 패링의 창 · 닷지의 창 · 밀려남 · 박자의 동작
 scoreboard players set @s comboStep 0
 scoreboard players set @s atkHit 0
 scoreboard players set @s atkBuf 0
@@ -17,6 +17,7 @@ scoreboard players set #gr sk 0
 scoreboard players set #n0 sk 0
 scoreboard players set #fq sk 0
 scoreboard players set #rdy sk 0
+scoreboard players set #hd sk 0
 tag @e[tag=rlk_skk] remove rlk_skk
 tag @e[tag=rlk_sk_tg] remove rlk_sk_tg
 # 조준선 쪽으로, 가까운 적이 있으면 그 적 쪽으로(평타와 같음). 쇼크 웨이브는 멀리 있는 적도

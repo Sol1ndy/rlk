@@ -21,6 +21,8 @@ bad = [str(p.relative_to(FN)) for p in files for l in p.read_text(encoding='utf-
 ck('static: no negative literal in players add / remove', not bad, bad)
 v = {re.search(r'v:(\d+)', src(f)).group(1) for f in ('player/hotbar/place', 'char/weapon_item')}
 ck('static: the weapon version is the same in place and weapon_item', len(v) == 1, v)
+bad = [str(p.relative_to(FN)) for p in (FN / 'player/sk').rglob('*.mcfunction') for l in p.read_text(encoding='utf-8').split('\n') if l[:1] != '#' and re.search(r'#(imp|inWt|inSw|slP) sk', l)]
+ck('static: nothing of the old rule (a skill from the right button alone) is left', not bad, bad)
 ck('static: a right click never dodges', 'player/dash' not in '\n'.join(code('combat/rclick_do')))
 ck('static: the attack never looks at the item in the hand (any hotbar slot, any game mode)', 'mainhand' not in '\n'.join(code('combat/on_attack') + code('combat/buffer')))
 ck('static: the nine hotbar slots are filled in every game mode', 'function rlk:player/hotbar/fill' in code('player/hotbar/place'))
@@ -47,7 +49,7 @@ s.call = call
 def ready(dist=2.6, be=32, wait=45, bu=0):
     s.call('rlk:player/sk/cut', ctx()); H.place_player(s, 880.5, 8.5 + dist); H.place_body(s, 880.5, 8.5); pl.rot = [180.0, 0.0]; P('curHealth', 268); P('dashInvT', 0)      # the look = at her
     for _ in range(wait): tick(s)
-    s.judged.clear(); HITS.clear(); sk('#be', be); sk('#bu', bu); s.log.clear()
+    sk('#lay', 0); s.judged.clear(); HITS.clear(); sk('#be', be); sk('#bu', bu); s.log.clear()
 def run(n, f=lambda k: {}):
     out = []
     for k in range(n): tick(s, **f(k)); out.append(dict(id=sk('#id'), st=sk('#st'), t=sk('#t'), sa=sk('#sa'), gr=sk('#gr'), be=sk('#be'), kd=sk('#kd'), rdy=sk('#rdy'), lock=P('pmMoveLock')))
@@ -55,8 +57,11 @@ def run(n, f=lambda k: {}):
 def first(o, **kw): return next((k for k, x in enumerate(o) if all(x[a] == b for a, b in kw.items())), None)
 def starts(o): return [k for k in range(len(o)) if o[k]['id'] and (k == 0 or not o[k - 1]['id'] or (o[k]['t'] == 1 and o[k - 1]['t'] != 1))]
 def press(n): tick(s, slot=n % 4); tick(s, slot=n - 1); HITS.clear(); s.log.clear()      # the key n, pressed now (from another slot)
-def sel(n): press(n); [tick(s) for _ in range(14)]; HITS.clear(); s.log.clear()          # slot n, chosen long ago
 def pulses(a, n): return lambda k: dict(rc=a <= k < a + n and (k - a) % 4 == 0)          # the button held for n ticks: a click at once, then every 4 ticks
+NUM, RM = {1: 0, 2: 1, 3: 2, 4: 3}, 8          # the right button on hotbar slot 9 (README 11.8; both settings: test_input.py)
+def second(n, a):
+    """after press(n): the click at tick 0 starts skill n (the number was pressed just before), the whole command again at tick a"""
+    return lambda k: dict(rc=True) if k == 0 else dict(rc=True, slot=RM) if k == a else dict(slot=NUM[n]) if k == a + 2 else {}
 def rel(t0): return [(h['t'] - t0, h['dmg'], h['dn'], h['sh']) for h in HITS]
 
 # ---------------------------------------------------------------- 에너지
@@ -80,41 +85,37 @@ for n in (1, 2, 3, 4):
 ck('no flag is left behind', all((s.sc(k, 'tmp') or 0) == 0 for k in ('#skillDmg', '#skDown', '#skShield')))
 
 # ---------------------------------------------------------------- 입력
-for n in (1, 2, 3, 4):
-    ready(4 if n == 4 else 2.6); sel(n); o = run(70, lambda k: dict(rc=k == 0)); ck(f'a click without a number: skill {n}, once, after the button is up', starts(o) and starts(o)[0] <= 7 and o[-1]['be'] == 24 and o[0]['rdy'] == 1, (starts(o), o[-1]['be']))
-ready(); sel(1); o = run(150, pulses(0, 120)); ck('button held without a number: the skill and its follow-up once, no repeat', [x['be'] for x in o][-1] == 24 and first(o, st=1) is not None and not any(x['id'] for x in o[70:]), (starts(o), o[-1]['be']))
-ready(); sel(1); o = run(60, lambda k: dict(rc=k in (0, 4, 8, 12), slot=1 if k >= 3 else None)); ck('button first, then 2: skill 2 in that tick', first(o, id=2) == 3 and first(o, id=1) is None, first(o, id=2))
-ready(); sel(1); o = run(60, lambda k: dict(rc=k in (0, 4, 8, 12, 16, 20), slot=2 if k >= 11 else None)); ck('a skill that started without a number: the number changes it for free', first(o, id=3) == 11 and o[-1]['be'] == 24, (first(o, id=1), first(o, id=3), o[-1]['be']))
-ready(); o = run(20, lambda k: dict(rc=k == 0, slot=6)); ck('slots 5 to 9: the stance only, no skill, no cost', not any(x['id'] for x in o) and o[-1]['be'] == 32 and o[-1]['rdy'] == 0); tick(s, slot=0)
-bind = [first((ready(4 if n == 4 else 2.6), press(n), run(30, lambda k: dict(rc=k == 2, slot=8 if k == 2 else None)))[2], id=n) for n in (1, 2, 3, 4)]; tick(s, slot=0); ck('key 9 bound to the right button too: the number, then the click', bind == [2] * 4, bind)
-ready(); press(2); o = run(100, lambda k: dict(rc=k in (0, 60, 64, 68), slot={0: 8, 60: 8, 63: 1}.get(k))); ck('... and the same number again, the button held: caught as new', [k for k in starts(o)] == [0, 63] and o[-1]['be'] == 16, (starts(o), o[-1]['be'])); tick(s, slot=0)
 ready(be=7); press(2); s.look = ('rlk:player/hud/no',); o = run(30, lambda k: dict(rc=k == 0)); ck('7 squares: refused, the gauge blinks once', not any(x['id'] for x in o) and [x[1] for x in s.log].count('player/hud/no') == 1 and o[-1]['be'] == 7)
-ready(); press(2); tick(s, rc=True, f=True); o = run(10); ck('E and the right click in one tick: the skill all the same', first(o, id=2) == 0, first(o, id=2))
+ready(); press(2); tick(s, rc=True, f=True); o = run(10); ck('F and the right click in one tick: the skill all the same', first(o, id=2) == 0, first(o, id=2))
 ready(); press(1); s.look = ('rlk:player/dash_go',); o = run(60, lambda k: dict(rc=k == 0, keys='p' if k == 21 else '')); ck('sprint key 5 ticks before the exit: the dodge goes on the exit', len(s.log) == 1 and s.log[0][0] - s.t + 60 in (26, 27), [x[0] - s.t + 60 for x in s.log])
 ready(); press(1); s.look = ('rlk:combat/request',); o = run(60, lambda k: dict(rc=k == 0, lc=k == 21)); ck('left click 5 ticks before the exit: the attack goes on the exit', len(s.log) == 1, [x[0] - s.t + 60 for x in s.log])
 ready(); press(1); s.look = ('rlk:player/dash_go', 'rlk:combat/request', 'rlk:char/motion/go/guard'); o = run(24, lambda k: dict(rc=k == 0, lc=k == 4, f=k == 5, keys='p' if k == 6 else '')); ck('early in a skill: no dodge, attack or guard cuts it', not s.log and o[-1]['id'] == 1, s.log)
-ready(); press(1); o = run(90, lambda k: dict(rc=k in (0, 20), slot=1 if k >= 19 else None)); ck('another number + click near the end: that skill right after', first(o, id=2) in (25, 26) and o[-1]['be'] == 16, (first(o, id=2), o[-1]['be']))
+ready(); press(1); o = run(90, lambda k: dict(rc=k in (0, 20), slot={19: 1}.get(k))); ck('another number + click near the end: that skill right after', first(o, id=2) in (25, 26) and o[-1]['be'] == 16, (first(o, id=2), o[-1]['be']))
 tick(s, slot=0); ready(); P('comboStep', 0); o = run(40, lambda k: dict(lc=k == 0, rc=k == 5, slot=1 if k >= 4 else None)); ck('a skill cuts a basic attack', first(o, id=2) == 5 and [h['sk'] for h in HITS][-1] == 1, (first(o, id=2), [(h['sk'], h['k']) for h in HITS])); tick(s, slot=0)
 ready(); s.look = ('rlk:player/dash_go',); o = run(30, lambda k: dict(keys='p' if k == 0 else '', rc=k == 2, slot=3 if k >= 1 else None)); ck('asked for during a dodge: after the dodge', first(o, id=4) is not None and first(o, id=4) >= 3 and len(s.log) == 1, first(o, id=4)); tick(s, slot=0)
 
 # ---------------------------------------------------------------- 추가타
 for n, m in ((1, [6, 9, 18]), (2, [13]), (4, [7, 15])):
     d = 4 if n == 4 else 2.6
-    ready(d); press(n); t0 = s.t; o = run(110, lambda k: dict(rc=k in (0, 12))); a = first(o, st=1); ck(f'skill {n}, clicked during it: the follow-up when the window opens, free', a is not None and o[-1]['be'] == 24 and len(HITS) > len(m), (a, rel(t0)))
-    ready(d); press(n); o = run(110, lambda k: dict(rc=k in (0, 34))); ck(f'skill {n}, clicked after it, inside the grace: the follow-up', first(o, st=1) == 34 and o[-1]['be'] == 24, first(o, st=1))
-    ready(d); press(n); o = run(110, lambda k: dict(rc=k in (0, 46))); ck(f'skill {n}, clicked after the grace: a new skill', first(o, st=1) is None and o[-1]['be'] == 16, o[-1]['be'])
-    ready(d); press(n); o = run(110, lambda k: dict(rc=k in (0, 34), slot=2 if k >= 33 else None)); ck(f'skill {n}, another number inside the grace: that skill', first(o, id=3) == 34 and first(o, st=1) is None and o[-1]['be'] == 16, (first(o, id=3), o[-1]['be'])); tick(s, slot=0)
-ready(); press(1); b0 = H.bal(s); run(110, lambda k: dict(rc=k in (0, 12))); ck('쿼드러플렛 takes one notch of the balance', H.bal(s) == b0 - 1, (b0, H.bal(s)))
-ready(); press(1); z0 = pl.pos[2]; o = run(110, lambda k: dict(rc=k in (0, 12))); ck('트리플렛 and 쿼드러플렛 stop before her body', 1.2 < abs(pl.pos[2] - 8.5) <= z0 - 8.5 + .01, pl.pos[2])
+    ready(d); press(n); t0 = s.t; o = run(110, second(n, 12)); a = first(o, st=1); ck(f'skill {n}, the command again during it: the follow-up when the window opens, free', a is not None and o[-1]['be'] == 24 and len(HITS) > len(m), (a, rel(t0)))
+    ready(d); press(n); o = run(110, second(n, 32)); ck(f'skill {n}, the command again after it, inside the grace: the follow-up', first(o, st=1) == 34 and o[-1]['be'] == 24, first(o, st=1))
+    ready(d); press(n); o = run(110, second(n, 44)); ck(f'skill {n}, the command again after the grace: a new skill', first(o, st=1) is None and o[-1]['be'] == 16, o[-1]['be'])
+    ready(d); press(n); o = run(110, lambda k: dict(rc=k in (0, 34), slot={33: 2}.get(k))); ck(f'skill {n}, another number inside the grace: that skill', first(o, id=3) == 34 and first(o, st=1) is None and o[-1]['be'] == 16, (first(o, id=3), o[-1]['be'])); tick(s, slot=0)
+ready(); press(1); b0 = H.bal(s); run(110, second(1, 12)); ck('쿼드러플렛 takes one notch of the balance', H.bal(s) == b0 - 1, (b0, H.bal(s)))
+ready(); press(1); z0 = pl.pos[2]; o = run(110, second(1, 12)); ck('트리플렛 and 쿼드러플렛 stop before her body', 1.2 < abs(pl.pos[2] - 8.5) <= z0 - 8.5 + .01, pl.pos[2])
 
 # ---------------------------------------------------------------- 실드 브레이커 · 듀얼 브레이커
 ready(); press(3); o = run(110, pulses(0, 4)); ck('실드 브레이커: one kick, 2 shield segments', first(o, st=1) is None and [(h['sh'], h['dn']) for h in HITS] == [(2, 0)], rel(0) and [(h['sh'], h['dn']) for h in HITS])
-ready(); press(3); t0 = s.t; o = run(110, pulses(0, 12)); ck('held: 듀얼 브레이커, two kicks, the second one knocks down', first(o, st=1) == 6 and [(h['sh'], h['dn']) for h in HITS] == [(2, 0), (2, 1)] and o[-1]['be'] == 24, (first(o, st=1), rel(t0)))
-ready(); press(3); o = run(30, pulses(0, 12)); H.place_player(s, 880.5, 30.5); o = run(4); H.place_player(s, 880.5, 11.1); o = run(70); ck('the first kick alone missed: the second one does not knock down', len(HITS) == 2 or not any(h['dn'] for h in HITS), [(h['k'], h['dn']) for h in HITS])
-ready(6.5); press(3); run(29, pulses(0, 12)); H.place_player(s, 880.5, 11.1); o = run(60); ck('only the second kick lands: no knockdown', [(h['dn']) for h in HITS] == [0], [(h['k'], h['dn']) for h in HITS])
+ready(); press(3); t0 = s.t; o = run(110, pulses(0, 12)); ck('held: 듀얼 브레이커, two kicks, the second one knocks down', first(o, st=1) == 8 and [(h['sh'], h['dn']) for h in HITS] == [(2, 0), (2, 1)] and o[-1]['be'] == 24, (first(o, st=1), rel(t0)))
+ready(); press(3); o = run(32, pulses(0, 12)); H.place_player(s, 880.5, 30.5); o = run(4); H.place_player(s, 880.5, 11.1); o = run(70); ck('the first kick alone missed: the second one does not knock down', len(HITS) == 2 or not any(h['dn'] for h in HITS), [(h['k'], h['dn']) for h in HITS])
+ready(6.5); press(3); run(31, pulses(0, 12)); H.place_player(s, 880.5, 11.1); o = run(60); ck('only the second kick lands: no knockdown', [(h['dn']) for h in HITS] == [0], [(h['k'], h['dn']) for h in HITS])
+
+for h, want in ((1, (12, None)), (3, (12, None)), (5, (15, None)), (8, (15, None)), (9, (None, 8))):          # held for h ticks from the command on: (the tick of the kick, the tick of the split)
+    ready(); press(3); t0 = s.t + 1; o = run(110, pulses(0, h)); k_ = [x[0] for x in rel(t0)]; ck(f'the button down for {h} ticks: ' + ('실드 브레이커' if want[0] else '듀얼 브레이커'), (k_[0] if want[0] else None, first(o, st=1)) == want, (k_, first(o, st=1)))
+ready(); o = run(110, lambda k: dict(rc=k in (0, 4), **({0: {'slot': RM}, 6: {'slot': NUM[3]}}.get(k, {})))); ck('the button down for 6 ticks before the number and let go with it: 실드 브레이커', first(o, st=1) is None and len(HITS) == 1, (first(o, st=1), rel(0))); tick(s, slot=0)
 
 # ---------------------------------------------------------------- 검기
-ready(15); press(4); t0 = s.t; o = run(110, lambda k: dict(rc=k in (0, 12))); h = rel(t0); ck('쇼크 웨이브 and 크로스 웨이브 reach her at 15 blocks, the third one knocks down', [x[2] for x in h] == [0, 0, 1] and h[0][0] > 10, h)
+ready(15); press(4); t0 = s.t; o = run(110, second(4, 12)); h = rel(t0); ck('쇼크 웨이브 and 크로스 웨이브 reach her at 15 blocks, the third one knocks down', [x[2] for x in h] == [0, 0, 1] and h[0][0] > 10, h)
 ready(15); press(4); o = run(8, lambda k: dict(rc=k == 0)); H.body_of(s).tags.add('rlk_sk_tg'); held = 'rlk_sk_tg' in H.body_of(s).tags; o = run(30); ck('the far target is let go when the skill ends', held and o[-1]['id'] == 0 and 'rlk_sk_tg' not in H.body_of(s).tags, (held, sorted(H.body_of(s).tags)))
 ready(24); press(4); o = run(60, lambda k: dict(rc=k == 0)); ck('out of reach at 24 blocks', not HITS, HITS); ck('no wave marker is left', not [e for e in s.ents if e.alive and 'rlk_sk_wv' in e.tags])
 
@@ -176,7 +177,7 @@ def zombie(x=0.0, z=2.4, **sc):
     return e
 def E(e, o): return s.sc(('e', e.id), o) or 0
 ready(20); b = H.body_of(s); z = zombie(flTk=12); press(2); run(20, lambda k: dict(rc=k == 0)); ck('a small mob: its strike is cut off', E(z, 'flTk') <= 0 and E(z, 'mhpC') < 900 and E(z, 'kdT') == 0, (E(z, 'flTk'), E(z, 'mhpC')))
-z.alive = False; s.ents = [e for e in s.ents if e.alive]; ready(20); z = zombie(z=5); press(4); run(45, lambda k: dict(rc=k in (0, 12))); ck('크로스 웨이브 knocks a small mob down', E(z, 'kdT') > 0 and any('rlk_kd_seat' in e.tags for e in s.ents if e.alive), (E(z, 'kdT'), E(z, 'mhpC')))
+z.alive = False; s.ents = [e for e in s.ents if e.alive]; ready(20); z = zombie(z=5); press(4); run(45, second(4, 12)); ck('크로스 웨이브 knocks a small mob down', E(z, 'kdT') > 0 and any('rlk_kd_seat' in e.tags for e in s.ents if e.alive), (E(z, 'kdT'), E(z, 'mhpC')))
 for _ in range(70):
     if E(z, 'kdT') >= 1: s.call('rlk:mob/kd/tick', ctx(z))
 ck('it stands up after 60 ticks, the seat is gone', E(z, 'kdT') == 0 and not any('rlk_kd_seat' in e.tags for e in s.ents if e.alive), E(z, 'kdT')); z.alive = False; s.ents = [e for e in s.ents if e.alive]
@@ -206,7 +207,7 @@ for k in range(420):          # whatever happens, every part of the line is the 
     if R.random() < .05: hit(dmg=R.choice((20, 60, 120)), st=R.choice((0, 0, 1)))
     if R.random() < .02: P('curHealth', 268)
     if P('curHealth') < 1: P('curHealth', 30)
-    tick(s, **({'slot': R.randrange(4), 'rc': True} if R.random() < .1 else {}), keys=R.choice(('', '', '', 'p', 'j')))
+    tick(s, **({'slot': R.randrange(4), 'rc': R.random() < .5} if R.random() < .1 else {}), keys=R.choice(('', '', '', 'p', 'j')))
     n, t, be, bu = -(-P('curHealth') * 120 // P('maxHealth')), sk('#tr'), sk('#be'), sk('#bu')
     for name, ok in (('hp', part(9) == dfn('hp_f')[n] and part(9, 'color') == ('#FEFF00' if n > 30 else '#FEFF01')), ('lost', part(7) == dfn('hp_e')[t] and part(8) == (dfn('hp_f')[t] if t > n else '')),
                      ('be', part(5) == dfn('be_e')[be] and part(6) == dfn('be_f')[be]), ('bu', part(3) == dfn('bu_e')[bu] and part(4) == dfn('bu_f')[bu]),

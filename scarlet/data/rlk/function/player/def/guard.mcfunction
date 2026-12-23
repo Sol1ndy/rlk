@@ -1,4 +1,4 @@
-# @s = 플레이어. 가드 자세(받은 E): 아바타가 조준선을 보며 칼을 세워 든다(클립 guard; 걷는 중이면 다리는 계속 걷는다). 칼끝 앞에 작은 금빛 반짝임
+# @s = 플레이어. 가드 자세(받은 패링 키): 아바타가 조준선을 보며 칼을 세워 든다(클립 guard; 걷는 중이면 다리는 계속 걷는다). 칼끝 앞에 작은 금빛 반짝임
 execute unless entity @s[tag=rlk_body] if entity @e[tag=rlk_av,limit=1] run function rlk:view/face_lock
 execute unless entity @s[tag=rlk_body] if entity @e[tag=rlk_av,limit=1] run function rlk:view/lock
 function rlk:char/motion/go/guard
