@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""The player's corner HUD (사용자 12-23): the gauges at the bottom left (BU burst energy, BE beta energy, HP) and the skill
-panel at the bottom right (four round icons in a diamond, their keys and costs), drawn by one action bar line.
+"""The player's corner HUD (사용자 12-23): the gauges at the bottom left (BU burst energy, BE beta energy, HP; over them, while
+오버 드라이브 runs, the red blade of its time left) and the skill panel at the bottom right (four round icons in a diamond, their
+keys and costs: the beta skills, or the burst skills while #pnB sk is 1), drawn by one action bar line.
 
     python3 tools/build_player_hud.py [--datapack <pack root>] [--resourcepack <unpacked resource pack>] [--preview <out.png>]
 
 Datapack (always): data/rlk/function/player/hud/def.mcfunction - every string the HUD is put together from, in storage
 rlk:hud def, and the empty line rlk:hud v (what each part of the line is: PARTS below). player/hud/** (hand-written) picks
-the strings by index and sends the line.
+the strings by index and sends the line. tools/dev/sim/sk/test_hud.py compares what they leave with state() below.
 Resource pack (--resourcepack):
   assets/rlk/font/sk.json, assets/rlk/textures/font/sk/*.png   font rlk:sk: gauge squares, letters, discs, emblems, rings
   assets/minecraft/shaders/core/text.vsh, text.fsh             the corner anchor (below), soft edges for the HUD's glyphs
@@ -115,6 +116,21 @@ def lens(length, w, bend=0.0, n=24):
     return up + lo
 
 
+def brush(pts, w, n=14):
+    """a drawn stroke: the outline of a smooth curve through the points, w = its half width at each of them"""
+    p = np.array([pts[0], *pts, pts[-1]], float)
+    q, r = [], []
+    for i in range(len(pts) - 1):
+        a, b, c, d = p[i:i + 4]
+        for t in np.linspace(0, 1, n, endpoint=i == len(pts) - 2):
+            q.append((2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3) / 2)
+            r.append(w[i] + (w[i + 1] - w[i]) * t)
+    q = np.array(q)
+    g = np.gradient(q, axis=0)
+    o = np.stack([-g[:, 1], g[:, 0]], 1) * (np.array(r) / np.hypot(g[:, 0], g[:, 1]))[:, None]
+    return [(x, y) for x, y in np.vstack([q + o, (q - o)[::-1]])]
+
+
 # ------------------------------------------------------------------ the glyphs: name -> (cell w, h, top above the screen's lower edge, alpha)
 G = {}
 CPS = {}
@@ -221,7 +237,7 @@ OFF = 23.5
 POS = {1: (-1, 0), 2: (0, -1), 3: (0, 1), 4: (1, 0)}      # 1 left, 2 top, 3 bottom, 4 right
 KEY_AT = {1: (1, 1), 2: (1, 1), 3: (1, 23), 4: (23, 1)}     # the key's upper left corner in the icon cell (clear of the neighbours' costs)
 COST_AT = (19, 20)                           # the cost's upper left corner in the icon cell
-COST = {'be': (2, 2, 2, 2), 'bu': (3, 3, 4, 4)}
+COST = {'be': (2, 2, 2, 2), 'bu': (3, 3, 3, 4)}
 ARC = 8
 
 
@@ -264,26 +280,20 @@ def emblems():
     e['be4'] = c.poly(rot(lens(11.2, 1.75, 1.2), 45)) | c.poly(rot(lens(11.2, 1.75, 1.2), -45)) | (c.ring(9.4, 16, 12.0, 13.0) & (np.abs(c.y - 16) < 4.6) & (c.x > 16))
     # its follow-up: the wave that rises
     e['be4b'] = c.poly(rot(lens(11.4, 2.3, 2.4), -90, 14.4, 16)) | c.poly([(21.0, 12.4), (24.4, 16.2), (22.6, 16.2), (21.0, 14.5), (19.4, 16.2), (17.6, 16.2)]) | c.poly([(21.0, 17.0), (24.4, 20.8), (22.6, 20.8), (21.0, 19.1), (19.4, 20.8), (17.6, 20.8)])
-    # burst (the skills come later; four emblems of our own): whirl, crown, three blades, nova
+    # burst: 1 퍼니싱 엣지 a whirl seen from the side, 2 라이징 브레이크 a lotus with a spear as its middle petal, 3 오버 드라이브 arrow heads rising one out of the other, 4 템페스트 three blades
+    m = c.poly(rot(brush([(.2, -5.6), (-3.7, -6.1), (-7.1, -5.1), (-8.1, -2.8), (-5.9, .4), (-1.2, 3.5), (4.1, 5.0), (7.8, 4.0), (10.0, .9)], (.4, .7, 1.0, 1.2, 1.2, 1.3, 1.2, .9, .1)), 0, 16, 15.5))
+    m |= c.poly(rot(brush([(3.9, -8.5), (6.2, -6.5), (6.7, -3.8), (4.4, -1.3), (0, 0)], (.1, .9, 1.3, 1.4, 1.2)), 0, 16, 15.5))
+    e['bu1'] = m | c.poly(rot(brush([(-10.5, 1.8), (-7.8, 4.8), (-3.4, 6.8), (.5, 7.4), (4.4, 7.3)], (.1, .9, 1.1, 1.0, .1)), 0, 16, 15.5))
+    both = lambda *half: c.poly([(16 + x, 16 + y) for x, y in half] + [(16 - x, 16 + y) for x, y in half[::-1] if x])      # the right half and its mirror image
+    m = both((0, -9.8), (1.5, -5.5), (2.0, -2.5), (3.4, -.3), (6.1, -3.0), (6.7, -1.2), (4.8, 1.3), (5.8, 1.3), (8.8, 2.1), (0, 9.2)) & ~both((0, -.5), (2.1, 1.6), (2.2, 4.4), (0, 6.7))
+    leaf = [(8.4, 4.0), (9.1, 5.1), (6.2, 7.9), (3.8, 9.5), (2.9, 8.4)]
+    e['bu2'] = m | c.poly(rot(leaf, 0)) | c.poly(rot([(-x, y) for x, y in leaf], 0))
+    e['bu3'] = both((0, -10.2), (4.9, -1.6), (3.5, .3), (0, -5.6)) | both((0, -4.1), (4.6, 3.6), (7.9, 3.9), (3.7, 6.2), (0, .4)) | both((0, 2.6), (1.45, 5.4), (0, 10.4))
     m = z()
-    for r, t, a0 in ((9.6, 1.9, 20), (6.5, 1.6, 140), (3.5, 1.3, 260)):
-        a = (c.angle(16, 16) - a0) % 360
-        w = t * np.clip(1 - a / 285, 0, 1)
-        m |= (np.abs(c.dist(16, 16) - r + w / 2) <= w / 2) & (a < 285)
-    e['bu1'] = m
-    m = z()
-    for x, top, w in ((0, -10, 2.3), (-4.5, -5.4, 1.9), (4.5, -5.4, 1.9), (-8.2, -.6, 1.6), (8.2, -.6, 1.6)):
-        m |= c.poly([(16 + x, 16 + top), (16 + x * .62 + w, 16 + 4.0), (16 + x * .62 - w, 16 + 4.0)])
-    e['bu2'] = m | c.poly([(7.2, 20.6), (16, 25.6), (24.8, 20.6), (24.8, 22.4), (16, 27.6), (7.2, 22.4)])
-    m = z()
-    for d in (0, 120, 240):
-        m |= c.poly(rot([(-1.2, -10.4), (3.4, -4.6), (7.6, 2.6), (8.8, 5.2), (4.2, 1.8), (.6, -3.4)], d))
-    e['bu3'] = m
-    m = z()
-    for i in range(8):
-        r = 10.6 if i % 2 == 0 else 7.0
-        m |= c.poly(rot([(0, -r), (1.5, -2.6), (-1.5, -2.6)], 45 * i))
-    e['bu4'] = m | c.ring(16, 16, 1.3, 2.7)
+    for d in (0, 120, 240):          # each blade is a corner: its long arm runs along the outside of one side, its short arm inside the long arm of the blade before it
+        m |= c.poly(rot([(0, -10.7), (2.1, -8.6), (4.5, -5.6), (6.4, -2.5), (8.2, 1.6), (5.9, -1.3), (3.6, -4.2), (1.7, -6.5), (0, -7.2),
+                         (-.2, -5.2), (-2.2, -3.0), (-3.8, -1.7), (-2.2, -4.1), (-1.1, -6.3), (-.9, -8.4)], d, 16, 15.4))
+    e['bu4'] = m
     return c, e
 
 
@@ -316,7 +326,7 @@ def panel_glyphs():
         num = letter(k, str(n), 2.3, 1.7, 3.4, 4.6, .85)
         glyph(f'keybg_{n}', 8, 8, top - KEY_AT[n][1], k.alpha(np.where(box, .78, 0)))
         glyph(f'key_{n}', 8, 8, top - KEY_AT[n][1], k.alpha(num | (box & ~(k.rect(.65, .65, 7.35, 7.35)))))
-    # the right mouse button in the diamond's middle
+    # in the diamond's middle what is held while the number is pressed: the right mouse button for a beta skill
     m = Cell(10, 14)
     body = _round(m, .6, .6, 9.4, 13.4, 4.2)
     inner = _round(m, 1.35, 1.35, 8.65, 12.65, 3.5)
@@ -327,6 +337,49 @@ def panel_glyphs():
     ys, xs = np.mgrid[0:h, 0:w]
     q = np.hypot(xs - (w + MID[0]), ys - (h - MID[1])) / 60
     glyph('corner', w, h, h, np.clip(1 - q, 0, 1) ** 1.3 * .5, texel=1)
+    # ... and Shift for a burst skill (after the glyphs of the 12-23 pack, so that those keep their code points)
+    m = Cell(14, 10)
+    cap = _round(m, .6, .6, 13.4, 9.4, 1.9) & ~_round(m, 1.35, 1.35, 12.65, 8.65, 1.15)
+    glyph('shift', 14, 10, MID[1] + 5, m.alpha(cap | m.poly([(7, 2.1), (10.2, 5.2), (8.25, 5.2), (8.25, 7.9), (5.75, 7.9), (5.75, 5.2), (3.8, 5.2)])))
+
+
+# the overdrive's time left (#od sk of #odL sk; only while it runs): a thin blade of light over the BU row, as long as the row, that burns down from
+# its white-hot point in OD_STEPS steps of OD_PITCH px. od_e = the hairline it runs on, od_f = the red blade and the glow at its point, od_h = the white over it
+# (near the end the whole blade is shorter than that part: the white then runs out at its foot, so that it is red to the last)
+OD_TOP, OD_H, OD_STEPS, OD_PITCH = 43, 2, 40, 1.5
+OD_X1 = ROW_X + PITCH * CELLS - 3            # the point of a full bar = the right end of the BU row
+OD_HOT, OD_GLOW = 10, 4                      # the length of the white part, the radius of the glow
+OD_BODY = (32, 16, 8, 4, 2, 1)               # the blade behind that part is put together from these lengths
+
+
+def od_end(k):
+    """step k: the point's x (whole or half px), its cell from x0 to x1 (whole px), the cell's name"""
+    p = OD_X1 - OD_PITCH * (OD_STEPS - k)
+    x1 = int(np.ceil(p))
+    x0 = max(ROW_X, x1 - OD_HOT)
+    return p, x0, x1, f'{x1 - x0}{"h" if p < x1 else ""}'
+
+
+def od_glyphs():
+    w = OD_X1 - ROW_X
+    c = Cell(w, OD_H)
+    glyph('od_e', w, OD_H, OD_TOP, c.alpha(c.rect(0, OD_H - .75, w, OD_H) | c.rect(w - .75, 0, w, OD_H)))
+    glyph('od_all', w, OD_H, OD_TOP, c.alpha(c.x < w - 2 * (OD_H - c.y)))
+    for n in OD_BODY:
+        glyph(f'od_b{n}', n, OD_H, OD_TOP, np.ones((OD_H * TEX, n * TEX)))
+    for k in range(1, OD_STEPS + 1):
+        p, x0, x1, name = od_end(k)
+        if f'od_r{name}' in G:
+            continue
+        c = Cell(x1 - x0, OD_H)
+        m = c.x + x0 < p - 2 * (OD_H - c.y)          # the upper edge falls to the point on the lower one
+        t = np.clip(1.35 * (1 - (p - x0 - c.x) / min(OD_HOT, p - ROW_X)), 0, 1)
+        glyph(f'od_r{name}', c.w, OD_H, OD_TOP, c.alpha(m))
+        glyph(f'od_w{name}', c.w, OD_H, OD_TOP, c.alpha(m, t * t * (3 - 2 * t)))
+    for name, dx in (('', 0), ('h', .5)):
+        c = Cell(2 * OD_GLOW + 1, 2 * OD_GLOW + OD_H)
+        d = np.hypot(c.x - OD_GLOW + dx, (c.y - OD_GLOW - 1.4) * 1.15)
+        glyph(f'od_g{name}', c.w, c.h, OD_TOP + OD_GLOW, c.alpha(np.clip(1 - d / OD_GLOW, 0, 1) ** 1.6, .75))
 
 
 def _round(c, x0, y0, x1, y1, r):
@@ -393,9 +446,21 @@ def one(pairs):
     return ln.text()
 
 
+def od(k):
+    """the overdrive's bar at step k (1 .. OD_STEPS): the red blade with its glow, the white over it (at the first step, just lit, over all of it)"""
+    p, x0, x1, name = od_end(k)
+    red = [(x1 - OD_GLOW, 'od_g' + 'h' * (p < x1))]
+    x = ROW_X
+    for n in OD_BODY:
+        while x0 - x >= n:
+            red.append((x, f'od_b{n}'))
+            x += n
+    return one(red + [(x0, f'od_r{name}')]), one([(ROW_X, 'od_all')] if k == OD_STEPS else [(x0, f'od_w{name}')])
+
+
 # the parts of the line rlk:hud v.extra[i]: name -> index (the hand-written functions name the index; the test checks both)
 PARTS = ('plate', 'corner', 'words', 'bu_e', 'bu_f', 'be_e', 'be_f', 'hp_e', 'hp_t', 'hp_f', 'glow',
-         'disc', 'rim', 's1', 's2', 's3', 's4', 'flash', 'sel', 'arc', 'pad', 'cost', 'key')
+         'disc', 'rim', 's1', 's2', 's3', 's4', 'flash', 'sel', 'arc', 'pad', 'cost', 'key', 'od_e', 'od_f', 'od_h')
 
 
 def strings():
@@ -410,32 +475,38 @@ def strings():
         'glow_be': [''] + [one([(ROW_X + PITCH * ((n - 1) // 4) - 3, 'be_glow')]) for n in range(1, 4 * CELLS + 1)],
         'glow_bu': [''] + [one([(ROW_X + PITCH * ((n - 1) // 4) - 3, 'bu_glow')]) for n in range(1, 4 * CELLS + 1)],
         'sel': [''] + [one([(icon_x(n), f'sel_{n}')]) for n in POS],
-        # arc[n - 1][k]: k eighths of the ring around skill n; flash[n - 1][k]
+        # arc[n - 1][k]: k eighths of the ring around skill n; flash[n - 1][k]; flash_bu[n - 1][k] (red, under the white emblem): a ring of fire round the disc
         'arc': [[''] + [one([(icon_x(n), f'arc_{n}_{k}')]) for k in range(1, ARC + 1)] for n in POS],
         'flash': [[one([(icon_x(n), f'flash_{n}_{k}')]) for k in range(3)] for n in POS],
+        'flash_bu': [[one([(icon_x(n), f'flash_{n}_{k}'), (icon_x(n), f'sel_{n}')][:2 if k < 2 else 1]) for k in range(3)] for n in POS],
         # sk.be[n - 1], sk.bu[n - 1]: the emblem of skill n; sk.fu[n - 1]: of its follow-up; cost.be, cost.bu: all four costs
         'sk': {'be': [one([(icon_x(n), f'be{n}')]) for n in POS],
                'bu': [one([(icon_x(n), f'bu{n}')]) for n in POS],
                'fu': [one([(icon_x(n), f'be{n}b' if n != 3 else 'be3')]) for n in POS]},
         'cost': {m: one([(icon_x(n) + COST_AT[0], f'cost_{n}_{COST[m][n - 1]}') for n in POS]) for m in ('be', 'bu')},
+        # key.be, key.bu: the four numbers and what is held with them
+        'key': {m: one([(icon_x(n) + KEY_AT[n][0], f'key_{n}') for n in POS] + [held]) for m, held in (('be', (MID[0] - 5, 'mouse')), ('bu', (MID[0] - 7, 'shift')))},
+        # the overdrive's bar: od.e, od.f[k], od.h[k] (k steps left; 0 = none)
+        'od': {'e': one([(ROW_X, 'od_e')]), 'f': [''] + [od(k)[0] for k in range(1, OD_STEPS + 1)], 'h': [''] + [od(k)[1] for k in range(1, OD_STEPS + 1)]},
     }
     fixed = {
         'plate': one([(0, 'plate')]), 'corner': one([(-104, 'corner')]),
         'words': one([(LBL_X, 'l_bu'), (LBL_X, 'l_be'), (LBL_X, 'l_hp')]),
         'disc': one([(icon_x(n), f'disc_{n}') for n in POS]), 'rim': one([(icon_x(n), f'rim_{n}') for n in POS]),
         'pad': one([(icon_x(n) + KEY_AT[n][0], f'keybg_{n}') for n in POS] + [(icon_x(n) + COST_AT[0], f'costbg_{n}') for n in POS]),
-        'key': one([(icon_x(n) + KEY_AT[n][0], f'key_{n}') for n in POS] + [(MID[0] - 5, 'mouse')]),
     }
     color = {'plate': mark('l', 0), 'corner': mark('r', 0), 'words': mark('l', 235),
              'bu_e': mark('l', 92), 'bu_f': mark('l', 255, 'burst'), 'be_e': mark('l', 92), 'be_f': mark('l', 255),
              'hp_e': mark('l', 62), 'hp_t': mark('l', 255, 'trail'), 'hp_f': mark('l', 255), 'glow': mark('l', 255),
              'disc': mark('r', 0), 'rim': mark('r', 120), 'sel': mark('r', 255), 'arc': mark('r', 255, 'amber'),
              'flash': mark('r', 255), 'pad': mark('r', 10), 'cost': mark('r', 225, 'ice'), 'key': mark('r', 190),
-             's1': mark('r', 110), 's2': mark('r', 110), 's3': mark('r', 110), 's4': mark('r', 110)}
+             's1': mark('r', 110), 's2': mark('r', 110), 's3': mark('r', 110), 's4': mark('r', 110),
+             'od_e': mark('l', 92), 'od_f': mark('l', 255, 'burst'), 'od_h': mark('l', 255)}
     start = dict(fixed)
     start.update({'bu_e': d['bu_e'][0], 'bu_f': d['bu_f'][0], 'be_e': d['be_e'][0], 'be_f': d['be_f'][0],
-                  'hp_e': d['hp_e'][-1], 'hp_t': '', 'hp_f': d['hp_f'][-1], 'glow': '', 'sel': '', 'arc': '', 'flash': '', 'cost': d['cost']['be'],
-                  's1': d['sk']['be'][0], 's2': d['sk']['be'][1], 's3': d['sk']['be'][2], 's4': d['sk']['be'][3]})
+                  'hp_e': d['hp_e'][-1], 'hp_t': '', 'hp_f': d['hp_f'][-1], 'glow': '', 'sel': '', 'arc': '', 'flash': '', 'cost': d['cost']['be'], 'key': d['key']['be'],
+                  's1': d['sk']['be'][0], 's2': d['sk']['be'][1], 's3': d['sk']['be'][2], 's4': d['sk']['be'][3],
+                  'od_e': '', 'od_f': '', 'od_h': ''})
     v = {'text': '', 'font': 'rlk:sk', 'shadow_color': 0, 'extra': [{'text': start[p], 'color': color[p]} for p in PARTS]}
     return d, v
 
@@ -710,7 +781,7 @@ def preview(out, bg, states, scale=4):
     mid = gw // 2
     inv = {v: k for k, v in CPS.items()}
     sp = {ch: w for w, ch in SP.items()}
-    for part in states['extra']:
+    for part in [q for p in states['extra'] for q in (p, *p.get('extra', ()))]:
         c = part['color']
         r, g, b = int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16)
         col = np.array(RGB[b]) * g / 255
@@ -723,7 +794,8 @@ def preview(out, bg, states, scale=4):
             k = a.shape[1] // w
             px = x - mid if r == LEFT else x - mid + W // scale
             py = gh - top
-            big = np.kron(a, np.ones((max(1, scale // k), max(1, scale // k)))) if scale >= k else a[::k // scale, ::k // scale]
+            tap = lambda n: ((np.arange(n * scale * 4) + .5) * k / (4 * scale)).astype(int)          # what text.fsh does: 4 x 4 taps per screen pixel
+            big = a[tap(h)][:, tap(w)].reshape(h * scale, 4, w * scale, 4).mean((1, 3))
             X, Y = int(px * scale), int(py * scale) - (gh * scale - H)
             hh, ww = big.shape
             y0, x0 = max(0, Y), max(0, X)
@@ -737,6 +809,49 @@ def preview(out, bg, states, scale=4):
     Image.fromarray((np.clip(cv, 0, 1) * 255).astype(np.uint8)).save(out)
 
 
+def state(d, v, st):
+    """the line as player/hud/** leaves it in a state (--state)"""
+    i = {p: k for k, p in enumerate(PARTS)}
+    v = json.loads(json.dumps(v))
+    ex = v['extra']
+    be, bu, h = int(st.get('be', 13)), int(st.get('bu', 9)), int(st.get('hp', 88))
+    ex[i['bu_f']]['text'], ex[i['bu_e']]['text'] = d['bu_f'][bu], d['bu_e'][bu]
+    ex[i['be_f']]['text'], ex[i['be_e']]['text'] = d['be_f'][be], d['be_e'][be]
+    t = int(st.get('trail', h))
+    ex[i['hp_f']]['text'], ex[i['hp_e']]['text'], ex[i['hp_t']]['text'] = d['hp_f'][h], d['hp_e'][t], d['hp_f'][t]
+    mode = st.get('mode', 'be')
+    for n in POS:
+        ex[i[f's{n}']]['text'] = d['sk'][mode][n - 1]
+        on = str(n) in st.get('ready', '')
+        ex[i[f's{n}']]['color'] = mark('r', 255 if on else 110)
+    if mode == 'bu':
+        ex[i['rim']]['color'] = mark('r', 200, 'burst')
+        ex[i['cost']] = {'text': d['cost']['bu'], 'color': mark('r', 255, 'burst')}
+        ex[i['key']]['text'] = d['key']['bu']
+    ex[i['sel']]['text'] = d['sel'][int(st.get('sel', 0))]
+    if 'follow' in st:
+        n = int(st['follow'])
+        ex[i[f's{n}']] = {'text': d['sk']['fu'][n - 1], 'color': mark('r', 255, 'amber')}
+    if 'arc' in st:
+        n, k = map(int, st['arc'].split(':'))
+        ex[i['arc']]['text'] = d['arc'][n - 1][k]
+    if 'flash' in st:
+        n, k = map(int, st['flash'].split(':'))
+        ex[i['flash']]['text'] = d['flash'][n - 1][k]
+        if mode == 'bu':
+            ex[i['flash']] = {'text': d['flash_bu'][n - 1][k], 'color': mark('r', 255, 'burst'), 'extra': [{'text': d['sk']['bu'][n - 1], 'color': mark('r', 255)}]}
+    if 'glow' in st:
+        row, n = st['glow'].split(':') if ':' in st['glow'] else ('be', st['glow'])
+        ex[i['glow']] = {'text': d['glow_' + row][int(n)], 'color': mark('l', 255, 'burst' if row == 'bu' else 'ice')}
+    if 'no' in st:
+        ex[i[st['no'] + '_e']]['color'] = mark('l', 255, 'trail')
+        ex[i[st['no'] + '_f']]['color'] = mark('l', 255)
+    k = -(-int(st.get('od', 0)) * OD_STEPS // 400)
+    if k:
+        ex[i['od_e']]['text'], ex[i['od_f']]['text'], ex[i['od_h']]['text'] = d['od']['e'], d['od']['f'][k], d['od']['h'][k]
+    return v
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--datapack', default=str(ROOT))
@@ -744,10 +859,11 @@ def main():
     ap.add_argument('--preview')
     ap.add_argument('--bg')
     ap.add_argument('--scale', type=int, default=4)
-    ap.add_argument('--state', default='', help='be=13,bu=20,hp=70,trail=92,sel=1,mode=bu,ready=1234,arc=1:5,flash=2:0,follow=1,glow=9')
+    ap.add_argument('--state', default='', help='be=13,bu=20,hp=70,trail=92,sel=1,mode=bu,ready=1234,arc=1:5,flash=2:0,follow=1,glow=9,no=bu,od=230 (glow=bu:9: of the BU row; no: the row that is short; od: ticks left of 400)')
     a = ap.parse_args()
     gauge_glyphs()
     panel_glyphs()
+    od_glyphs()
     d, v = strings()
     lines = ['# 자동 생성(tools/build_player_hud.py): 플레이어 HUD 의 글자열. 고치지 말고 생성기를 고칠 것',
              '# rlk:hud def = 조각들(번호로 고름), rlk:hud v = 액션바 한 줄(v.extra 의 순서: ' + ' '.join(f'{i} {p}' for i, p in enumerate(PARTS)) + ')',
@@ -763,35 +879,7 @@ def main():
         n, m = resourcepack(rp)
         print(f'resource pack: font rlk:sk ({m} glyphs), core/text.vsh + .fsh, {len(BLANK) + len(BLANK_SPEC)} blank HUD sprites ({n} files written)')
     if a.preview:
-        st = dict(x.split('=') for x in a.state.split(',') if x)
-        i = {p: k for k, p in enumerate(PARTS)}
-        ex = v['extra']
-        be, bu, h = int(st.get('be', 13)), int(st.get('bu', 9)), int(st.get('hp', 88))
-        ex[i['bu_f']]['text'], ex[i['bu_e']]['text'] = d['bu_f'][bu], d['bu_e'][bu]
-        ex[i['be_f']]['text'], ex[i['be_e']]['text'] = d['be_f'][be], d['be_e'][be]
-        t = int(st.get('trail', h))
-        ex[i['hp_f']]['text'], ex[i['hp_e']]['text'], ex[i['hp_t']]['text'] = d['hp_f'][h], d['hp_e'][t], d['hp_f'][t]
-        mode = st.get('mode', 'be')
-        for n in POS:
-            ex[i[f's{n}']]['text'] = d['sk'][mode][n - 1]
-            on = str(n) in st.get('ready', '')
-            ex[i[f's{n}']]['color'] = mark('r', 255 if on else 110, 'burst' if mode == 'bu' and on else 'white')
-        if mode == 'bu':
-            ex[i['rim']]['color'] = mark('r', 200, 'burst')
-            ex[i['cost']] = {'text': d['cost']['bu'], 'color': mark('r', 255, 'burst')}
-        ex[i['sel']]['text'] = d['sel'][int(st.get('sel', 0))]
-        if 'follow' in st:
-            n = int(st['follow'])
-            ex[i[f's{n}']] = {'text': d['sk']['fu'][n - 1], 'color': mark('r', 255, 'amber')}
-        if 'arc' in st:
-            n, k = map(int, st['arc'].split(':'))
-            ex[i['arc']]['text'] = d['arc'][n - 1][k]
-        if 'flash' in st:
-            n, k = map(int, st['flash'].split(':'))
-            ex[i['flash']]['text'] = d['flash'][n - 1][k]
-        if 'glow' in st:
-            ex[i['glow']]['text'] = d['glow_be'][int(st['glow'])]
-        preview(a.preview, a.bg, v, a.scale)
+        preview(a.preview, a.bg, state(d, v, dict(x.split('=') for x in a.state.split(',') if x)), a.scale)
 
 
 if __name__ == '__main__':

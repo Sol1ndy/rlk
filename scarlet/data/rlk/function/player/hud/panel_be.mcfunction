@@ -2,6 +2,7 @@
 data modify storage rlk:hud v.extra[12].color set value "#FD7800"
 data modify storage rlk:hud v.extra[21].color set value "#FDE102"
 data modify storage rlk:hud v.extra[21].text set from storage rlk:hud def.cost.be
+data modify storage rlk:hud v.extra[22].text set from storage rlk:hud def.key.be
 data modify storage rlk:hud v.extra[13] set value {text:"",color:"#FD6E00"}
 data modify storage rlk:hud v.extra[14] set value {text:"",color:"#FD6E00"}
 data modify storage rlk:hud v.extra[15] set value {text:"",color:"#FD6E00"}

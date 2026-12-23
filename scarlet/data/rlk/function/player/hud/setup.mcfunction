@@ -3,5 +3,7 @@
 data remove storage rlk:hud hpbar
 data remove storage rlk:hud hp
 data remove storage rlk:hud hn
+# 상수: 오버 드라이브의 줄의 걸음 수(tools/build_player_hud.py 의 OD_STEPS)
+scoreboard players set #40 sk 40
 function rlk:player/hud/def
 function rlk:player/hud/redraw

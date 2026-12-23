@@ -59,6 +59,8 @@ function carried(tr, K) {
 // a foot is lifted at t0 and set down at [r, f] on t1
 const step = (tr, side, t0, t1, [r, f], h = .06) => tr.mv(t0, t1, {['f' + side]: [r, 0, f]}, 'io', {['f' + side]: [0, h, 0]});
 
+export {swing, home, step};     // for skills_burst.mjs
+
 // ============================================================ the kicks ===========================================================
 // The somersault kick, one row per tick: from the take-off on row 0 the right leg whips from behind her past the target's chest (row 3) straight up over
 // the head while the trunk still follows, the left one trails; the body goes once round backward, and the feet reach the floor on the tick after the

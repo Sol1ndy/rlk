@@ -5,9 +5,10 @@
 # (#dmHead tmp), end pose from 26 (#dmLen tmp). A second call while the pose is on only keeps the driver alive.
 # #dmLie tmp 1 (player/death/start): it was lying on the floor and stays there (frame 27) until death/kneel.
 execute if score @s dmOn matches 1 run return run function rlk:char/motion/death/keep
-# whatever the avatar does ends here: the clip, the trail, a glow (a beat may be running), a red flash
+# whatever the avatar does ends here: the clip, the trail, a glow (a beat or a burst skill may be running), a red flash
 function rlk:char/motion/release
 function rlk:char/motion/arc/end
+function rlk:char/motion/tint/off
 function rlk:char/motion/beat/wglow_off
 function rlk:char/motion/beat/tint_off
 execute if score @s pmHurtT matches 1.. run scoreboard players set @s pmHurtT 1

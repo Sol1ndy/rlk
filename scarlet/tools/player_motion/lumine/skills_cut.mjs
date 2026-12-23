@@ -57,6 +57,8 @@ const rise = (tr, t, L) => {
   return {L, tr: back(tr, L)};
 };
 
+export {ray, cw, ccw, gaze, reach, place, polar, feet, whirl};     // for skills_burst.mjs
+
 // ======================================================= the common ready pose =======================================================
 function ready() {
   const L = 14, tr = new Tracks(L, {...READY, ...pose([0, -.09, -.02], [0, 29, 0], [-7, 14, 0], [.50, -.86, -.04], .54, ray(20, 3), [.4, -1, 0]), aL: [22, 0, 52, 38]});

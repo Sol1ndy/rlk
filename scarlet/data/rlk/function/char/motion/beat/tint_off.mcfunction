@@ -2,3 +2,5 @@
 execute unless score @s pbTint matches 1 run return 0
 scoreboard players set @s pbTint 0
 execute as @e[type=minecraft:item_display,tag=rlk_pm,tag=!rlk_pm_weapon] run function rlk:char/motion/beat/untint
+# (the red of a burst skill that is still on)
+execute if score @s pmRed matches 1.. run function rlk:char/motion/tint/show

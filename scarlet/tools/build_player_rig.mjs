@@ -136,10 +136,12 @@ function weaponModels(){
  for(const[name,elements]of Object.entries({spear,scythe,sword,cryo_sword:cryo,...buildNaviaWeaponGeometry()})){
   for(const el of elements)for(const v of[...el.from,...el.to])if(v<-16||v>32)throw new Error(name+': element outside -16..32');
   weaponSpan[name]=spanOf(elements);
+  // the player's sword takes a colour like the body's parts: red while a burst skill glows (char/motion/tint/red)
+  const own=name==='sword',tinted=own?elements.map(el=>({...el,faces:Object.fromEntries(Object.entries(el.faces).map(([k,f])=>[k,{...f,tintindex:0}]))})):elements;
   const used=[...new Set(elements.flatMap(el=>Object.values(el.faces).map(f=>f.texture.slice(1))))];
   const textures=Object.fromEntries(used.map(n=>[n,spriteId(n)]));textures.particle=textures[used[0]];
-  json(path.join(assets,'models/item/player_motion/weapons',name+'.json'),{ambientocclusion:false,textures,elements});
-  json(path.join(assets,'items/player_motion/weapons',name+'.json'),{model:{type:'minecraft:model',model:'rlk:item/player_motion/weapons/'+name}});
+  json(path.join(assets,'models/item/player_motion/weapons',name+'.json'),{ambientocclusion:false,textures,elements:tinted});
+  json(path.join(assets,'items/player_motion/weapons',name+'.json'),{model:{type:'minecraft:model',model:'rlk:item/player_motion/weapons/'+name,...(own&&{tints:[{type:'minecraft:custom_model_data',index:0,default:16777215}]})}});
   // <name>_glow (round V): the weapon while it glows yellow-white (perfect parry): its own elements + an emissive shell of
   // the same elements on the "hot" copies of its sprites (build_player_beat.mjs). The player's sword has none (12-22d: the glint).
   if(!GLOW_MODELS.includes(name))for(const d of ['models/item','items'])fs.rmSync(path.join(assets,d,'player_motion/weapons',name+'_glow.json'),{force:true});

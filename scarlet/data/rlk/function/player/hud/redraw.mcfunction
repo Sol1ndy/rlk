@@ -7,7 +7,9 @@ scoreboard players set #hPn sk -1
 scoreboard players set #hSl sk -1
 scoreboard players set #hAr sk -1
 scoreboard players set #hFl sk -1
+scoreboard players set #hOb sk -1
 scoreboard players set #hGl sk 0
 scoreboard players set #hNo sk 0
+scoreboard players set #hNu sk 0
 scoreboard players set #tr sk -1
 scoreboard players set #hT sk 0

@@ -8,7 +8,7 @@ scoreboard players set @s pmLen 46
 scoreboard players set @s pmOut 36
 scoreboard players set @s pmLayer 0
 scoreboard players set @s pmBlend 2
-execute if score @s pmSheath matches 1 at @e[type=minecraft:mannequin,tag=rlk_av,limit=1] rotated as @e[type=minecraft:mannequin,tag=rlk_av,limit=1] rotated ~ 0 positioned ^-0.47 ^0.9 ^0.18 run function rlk:char/motion/sheath/fx_hand
+execute if score @s pmSheath matches 1 at @e[type=minecraft:mannequin,tag=rlk_av,limit=1] rotated as @e[type=minecraft:mannequin,tag=rlk_av,limit=1] rotated ~ 0 positioned ^-0.39 ^0.84 ^0.03 run function rlk:char/motion/sheath/fx_hand
 scoreboard players set @s pmSheath 0
 scoreboard players set @s pmShT 100
 function rlk:char/motion/clip/begin
