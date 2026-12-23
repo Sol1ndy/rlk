@@ -31,11 +31,12 @@ scoreboard players add #nT sk 1
 scoreboard players add #pT sk 1
 execute if score #shT sk matches 1.. run scoreboard players remove #shT sk 1
 execute if score #sT sk matches ..98 run scoreboard players add #sT sk 1
-execute if predicate rlk:in_sprint unless score #shT sk matches 2 run function rlk:player/sk/in/shift
-execute if predicate rlk:in_sprint run scoreboard players set #shT sk 3
+execute if predicate rlk:in_sprint unless score #shT sk matches 3 run function rlk:player/sk/in/shift
+execute if predicate rlk:in_sprint run scoreboard players set #shT sk 4
 execute if score #prs sk matches 1 run scoreboard players set #md sk 1
+# Shift 를 누르고 있는데 우클릭의 신호가 #inAf 틱 넘게 없다: 우클릭은 뗀 것이다(렉으로 늦는 신호와 헷갈리지 않게 넉넉히 기다린다)
+execute if predicate rlk:in_sprint if score #md sk matches 1 if score #sgT sk > #inAf sk run scoreboard players set #md sk 2
 # HUD 의 오른쪽 아래: 버스트 스킬의 판(player/hud/tick 이 읽는다)
-execute if predicate rlk:in_sprint if score #md sk matches 1 if score #rcG sk matches ..1 if score #pT sk > #inAf sk run scoreboard players set #md sk 2
 scoreboard players set #pnB sk 0
 execute if predicate rlk:in_sprint if score #md sk matches 2 run scoreboard players set #pnB sk 1
 # 쓸 수 없는 상태: 쓰러짐 · 연출 카메라
@@ -53,11 +54,11 @@ execute if score #ixP sk matches 1.. unless score #ix sk = #ixP sk run function 
 execute if score #ix sk = #ixP sk if score #sgN sk matches 1 if score #ix sk matches 2..9 if score #lay sk matches 2.. run function rlk:player/sk/in/num_b
 execute if score #ix sk = #ixP sk if score #sgN sk matches 1 if score #ix sk matches 1..4 if score #lay sk matches ..-2 run function rlk:player/sk/in/merged
 execute if score #prs sk matches 1 if score #ix sk matches 1 run scoreboard players set #c1 sk 1
-# Shift 를 누르고 있고 마지막에 누른 것이 Shift 면 이 숫자는 버스트 스킬이다. 막 뗀 뒤(두 틱)에 온 숫자도: in/rel
+# Shift 를 누르고 있고 마지막에 누른 것이 Shift 면 이 숫자는 버스트 스킬이다. 막 뗀 뒤(세 틱; 둘을 한꺼번에 떼면 숫자의 칸이 Shift 보다 두 틱 늦게 온다)에 온 숫자도: in/rel
 scoreboard players set #qb sk 0
 execute if score #prs sk matches 1 run scoreboard players set #md sk 1
-execute if score #new sk matches 1.. if score #md sk matches 2 if score #shT sk matches 3 run scoreboard players operation #qb sk = #new sk
-execute if score #new sk matches 1.. if score #md sk matches 2 if score #shT sk matches 1..2 unless score #rcG sk matches 2.. run function rlk:player/sk/in/rel
+execute if score #new sk matches 1.. if score #md sk matches 2 if score #shT sk matches 4 run scoreboard players operation #qb sk = #new sk
+execute if score #new sk matches 1.. if score #md sk matches 2 if score #shT sk matches 1..3 unless score #rcG sk matches 2.. run function rlk:player/sk/in/rel
 execute if score #qb sk matches 1.. run scoreboard players set #new sk 0
 execute if score #sT sk matches 4 if score #sS sk matches 0 unless score #sC sk matches 1.. run function rlk:player/sk/in/still
 execute if score #new sk matches 1.. run scoreboard players operation #nL sk = #new sk

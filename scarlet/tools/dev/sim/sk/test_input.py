@@ -190,6 +190,15 @@ if 'burst' in PARTS:
     r = []
     for n in ALL: go('9', layS=-3); o = run(24, shift('9', [(4, 8)], [(4, n)])); r.append((burst(o), LG()))
     ck('Shift = slot 8: both in one client tick: the number is lost, a dodge (README 11.8)', r == [([], ['dash_go'])] * 4, r)
+    r = []
+    for n in ALL: go('1', slot=5, layS=3); o = run(24, lambda k: dict(slot=1 if k == 4 else SET['1'][1][n] if k == 6 else None)); r.append((burst(o), LG()))
+    ck('the Shift only brushed (its slot comes, the key itself is never seen): a dodge, and the number two ticks later that burst skill', r == [([(6, n)], ['dash_go']) for n in ALL], r)
+    r = []
+    for n in ALL: go('1', slot=5, layS=3); o = run(24, lambda k: dict(slot=1 if k == 6 else SET['1'][1][n] if k == 4 else None)); r.append((burst(o), LG()))
+    ck('... with the number two ticks before it: that burst skill, no dodge', r == [([(6, n)], []) for n in ALL], r)
+    r = []
+    for w, layS in (('1', 0), ('1', -3), ('9', -3), ('9', 3)): go(w, slot=5, layS=layS); o = run(24, lambda k: dict(slot=1 if k == 4 else None)); r.append((starts(o), LG(), sk('#bu')))
+    ck('... slot 2 is no Shift as long as that is not known, and never with the right button on slot 9', r == [([], [], 32)] * 4, r)
     for w in ('9', '1'):          # the Shift is given no slot at all
         go(w, layS=0); r = []
         for k in range(6): run(24, shift(w, [(2, 5)], own=False)); run(24); sk('#bu', 32); o = run(60, shift(w, [(2, 8)], [(3, 2)] if w == '9' else [(3, 1)], own=False)); r.append([x[1] for x in burst(o)]); run(10, lambda k: dict(slot=5))
