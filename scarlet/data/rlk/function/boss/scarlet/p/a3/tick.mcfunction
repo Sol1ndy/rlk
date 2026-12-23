@@ -1,15 +1,15 @@
 # A3 오연 반월: one pattern tick (#pt hr = 1..79); events in k/<t>.
-execute if score #pt hr matches 1..13 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 1..13 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 1..7 run function rlk:mboss/mv/turn {max:10}
 execute if score #pt hr matches 15..23 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 16..25 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
-execute if score #pt hr matches 26..29 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.375}
+execute if score #pt hr matches 16..25 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 26..29 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.375}
 execute if score #pt hr matches 31..38 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 32..43 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 32..43 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 46..50 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 47..55 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 47..55 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 58..62 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 59..67 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 59..67 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 70..71 if score #pp hr matches 1 run function rlk:boss/scarlet/core/pp
 execute if score #pt hr matches 70..78 run function rlk:mboss/mv/turn {max:10}
 execute if score #pt hr matches 78 run function rlk:boss/scarlet/ai/tail_step

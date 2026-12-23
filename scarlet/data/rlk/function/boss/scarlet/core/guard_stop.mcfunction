@@ -8,6 +8,8 @@ summon minecraft:marker ~ ~ ~ {Tags:["rlk_hr_bxp","rlk_room","rlk_mb_aux"]}
 execute store result entity @e[type=minecraft:marker,tag=rlk_hr_bxn,limit=1] Pos[0] double 0.001 run scoreboard players get #bx_nx hr
 execute store result entity @e[type=minecraft:marker,tag=rlk_hr_bxn,limit=1] Pos[2] double 0.001 run scoreboard players get #bx_nz hr
 execute as @e[type=minecraft:marker,tag=rlk_hr_bxp,limit=1] at @s facing entity @e[type=minecraft:marker,tag=rlk_hr_bxn,limit=1] feet rotated ~ 0 run tp @s ~ ~ ~ ~ 0
+kill @e[type=minecraft:marker,tag=rlk_hr_bxa]
+execute at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ run summon minecraft:marker ~ ~ ~ {Tags:["rlk_hr_bxa","rlk_room","rlk_mb_aux"]}
 scoreboard players set #bx_k hr 0
 execute as @e[type=minecraft:marker,tag=rlk_hr_bxp,limit=1] at @s run function rlk:boss/scarlet/core/guard_step
 execute store result entity @e[type=minecraft:marker,tag=rlk_hr_bxp,limit=1] Pos[1] double 0.001 run scoreboard players get @s mbMvY1
@@ -18,3 +20,4 @@ execute store result storage rlk:hr bx.t int 1 run scoreboard players get #bx_k 
 execute positioned as @e[type=minecraft:marker,tag=rlk_hr_bxp,limit=1] run function rlk:mboss/mv/glide with storage rlk:hr bx
 kill @e[type=minecraft:marker,tag=rlk_hr_bxn]
 kill @e[type=minecraft:marker,tag=rlk_hr_bxp]
+kill @e[type=minecraft:marker,tag=rlk_hr_bxa]

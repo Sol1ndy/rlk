@@ -33,11 +33,13 @@ AVATAR = '@e[tag=rlk_body,limit=1]'
 AV = '@e[tag=rlk_av,limit=1]'
 GN, GP = 'rlk_hr_bxn', 'rlk_hr_bxp'          # the guard's next-step and probe markers (made and killed in one function)
 GN_M, GP_M = f'@e[type=minecraft:marker,tag={GN},limit=1]', f'@e[type=minecraft:marker,tag={GP},limit=1]'
+GA = 'rlk_hr_bxa'                            # the avatar's floor point for the guard: the avatar may be in the air (라이징 브레이크, 5 b)
+GA_ALL = f'@e[type=minecraft:marker,tag={GA}]'
 STO = f'{api.STORAGE} bx'
 WALK = '524c4b50-4d52-4947-8000-000000000030'       # the avatar's walker (player/shift/on|off; tag rlk_dwk)
 FP = ('#bx_px', '#bx_pz', '#bx_t', '#bx_nx', '#bx_nz', '#bx_dx', '#bx_dz', '#bx_qx', '#bx_qz', '#bx_a', '#bx_b', '#bx_u',
       '#bx_h', '#bx_k', '#bx_n', '#bx_d', '#bx_r', '#bx_ux', '#bx_uz', '#bx_p', '#bx_mx', '#bx_mz', '#bx_in', '#bx_al')
-REACH = 11      # b: no glide step of hers is longer than 8.7 b (hcut: 16 b + the spot's 1.5 b in 2 t), + 'stop'
+REACH = 12      # b: no glide step of hers is longer than 8.7 b (hcut: 16 b + the spot's 1.5 b in 2 t), + 'stop', 5.2 b under an airborne avatar
 MARGIN = 10     # mb: core/sep's push and Motion clamp aim this far past the rule (whole-milliblock reads)
 
 
@@ -65,6 +67,8 @@ def runtime(W):
     w = W.w
     isqrt(W)
     stop_cb = int(round(STOP * 100))
+    av_floor = [f'kill {GA_ALL}', f'execute at {AVATAR} positioned ~ {CY} ~ run summon minecraft:marker ~ ~ ~ {{Tags:["{GA}","rlk_room","rlk_mb_aux"]}}']
+    on_av = f'entity @e[type=minecraft:marker,tag={GA},distance=..{num(STOP)}]'
     w('core/body', [
         f'# Round X (x_brief rulings 1-2; tools/mboss_scarlet/body.py): the body rule at the end of a fight tick (@s = the body, at it;',
         f'# P1 / P2 / G1 / G2): her glide checked against the live avatar (core/guard), the avatar kept {num(RULE)} b off her (core/sep).',
@@ -117,20 +121,20 @@ def runtime(W):
         f'execute store result entity {GN_M} Pos[0] double 0.001 run scoreboard players get #bx_nx {OBJ}',
         f'execute store result entity {GN_M} Pos[2] double 0.001 run scoreboard players get #bx_nz {OBJ}',
         f'execute as {GP_M} at @s facing entity {GN_M} feet rotated ~ 0 run tp @s ~ ~ ~ ~ 0',
-        sset('#bx_k', 0),
+        *av_floor, sset('#bx_k', 0),
         f'execute as {GP_M} at @s run {fn("core/guard_step")}',
         f'execute store result entity {GP_M} Pos[1] double 0.001 run scoreboard players get @s mbMvY1',
         mb('#bx_k', '=', '@s mbMvN'), mb('#bx_k', '-=', '@s mbMvT'),
         f'execute if score #bx_k {OBJ} matches ..0 run {sset("#bx_k", 1)}',
         f'execute store result storage {STO}.t int 1 run scoreboard players get #bx_k {OBJ}',
         f'execute positioned as {GP_M} run function rlk:mboss/mv/glide with storage {STO}',
-        f'kill @e[type=minecraft:marker,tag={GN}]', f'kill @e[type=minecraft:marker,tag={GP}]'])
+        f'kill @e[type=minecraft:marker,tag={GN}]', f'kill @e[type=minecraft:marker,tag={GP}]', f'kill {GA_ALL}'])
     w('core/guard_step', [
         f'# @s = the guard\'s probe (at / rotated as it): 0.2 b on toward the step\'s end while the point keeps {num(STOP)} b from the',
-        '# avatar on the floor plane (at most 44 steps: 8.8 b).',
+        f'# avatar on the floor plane (its floor point: the marker {GA}; at most 44 steps: 8.8 b).',
         f'execute if score #bx_k {OBJ} matches 44.. run return 0',
         f'execute if entity @e[type=minecraft:marker,tag={GN},distance=..0.2] run return 0',
-        f'execute positioned ^ ^ ^0.2 positioned ~ {CY} ~ if entity @e[tag=rlk_body,distance=..{num(STOP)}] run return 0',
+        f'execute positioned ^ ^ ^0.2 positioned ~ {CY} ~ if {on_av} run return 0',
         'tp @s ^ ^ ^0.2', f'scoreboard players add #bx_k {OBJ} 1', f'execute at @s run {fn("core/guard_step")}'])
     w('core/guard_arc', [
         f'# @s = the body in a leap (mboss/mv/leap: the arc of mbMvH): the arc is kept; its end (mbMvX1 / Z1) inside {num(STOP)} b of the',
@@ -139,13 +143,16 @@ def runtime(W):
         f'execute positioned ~ {CY} ~ run summon minecraft:marker ~ ~ ~ {{Tags:["{GN}","rlk_room","rlk_mb_aux"]}}',
         f'execute store result entity {GN_M} Pos[0] double 0.001 run scoreboard players get @s mbMvX1',
         f'execute store result entity {GN_M} Pos[2] double 0.001 run scoreboard players get @s mbMvZ1',
-        f'execute at {GN_M} unless entity @e[tag=rlk_body,distance=..{num(STOP)}] run return run kill {GN_M}',
-        f'execute at {AVATAR} positioned ~ {CY} ~ facing entity {GN_M} feet rotated ~ 0 positioned ^ ^ ^{num(STOP + 0.1)} '
+        *av_floor,
+        f'execute at {GN_M} if {on_av} run {fn("core/guard_end")}',
+        f'kill {GN_M}', f'kill {GA_ALL}'])
+    w('core/guard_end', [
+        f'# @s = the body in a leap whose end (the marker {GN}) is inside {num(STOP)} b of the avatar\'s floor point ({GA}): the end pulled out.',
+        f'execute at {GA_ALL[:-1]},limit=1] facing entity {GN_M} feet rotated ~ 0 positioned ^ ^ ^{num(STOP + 0.1)} '
         f'if function rlk:mboss/mv/ok run tp {GN_M} ~ ~ ~',
-        f'execute at {GN_M} if entity @e[tag=rlk_body,distance=..{num(STOP)}] run return run kill {GN_M}',
+        f'execute at {GN_M} if {on_av} run return 0',
         f'execute store result score @s mbMvX1 run data get entity {GN_M} Pos[0] 1000',
-        f'execute store result score @s mbMvZ1 run data get entity {GN_M} Pos[2] 1000',
-        f'kill {GN_M}'])
+        f'execute store result score @s mbMvZ1 run data get entity {GN_M} Pos[2] 1000'])
     # ---------------------------------------------------------------------------------------------------------------- the separation
     # the push and the Motion clamp aim MARGIN mb past the rule (the positions are read in whole milliblocks: aiming at the rule
     # itself leaves 1.3996 b)

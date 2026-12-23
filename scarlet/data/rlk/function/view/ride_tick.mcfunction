@@ -16,7 +16,7 @@ scoreboard players operation @s vTtp = @s ttlT
 scoreboard players add #xh view 1
 execute if score #xh view matches 10.. run scoreboard players set #xh view 0
 execute if score #xh view matches 0 unless score @s vBig matches 1.. run function rlk:view/xhair
-# 손에 든 무기·지도는 3인칭에서 안 보이는 모델로
+# 손에 든 무기는 3인칭에서 안 보이는 모델로
 function rlk:view/hand_wrap
 
 # 우클릭(아이템 사용 중) 감지: 핫바 0~3번(베타 스킬 1~4의 칸)과 7 · 8번(우클릭이나 숫자를 지정하는 칸)을 '쓸 수 있는' 아이템으로 만들어 둠

@@ -5,7 +5,7 @@
 
 - **데이터팩과 같은 날짜의 것을 쓴다.** 이 팩의 날짜는 리소스 팩 화면의 설명 줄 끝에, 데이터팩의 날짜는 `/data get storage rlk:config build` 에 있다. 데이터팩의 판 기록(`README.md` 12.3)이 어느 리소스팩이 필요한지 적는다.
 - 소리 파일은 없다. 모든 소리는 데이터팩이 바닐라의 소리로 낸다.
-- 큰 게임 `roguelike/` 의 리소스팩에서 갈라져 나왔다. 이 게임이 쓰지 않는 파일(다른 보스 · 몹 · 캐릭터 · 미니맵)은 12-23e 부터 없다: 새 판을 낼 때마다 `rp_trim.py` 가 지운다(1절).
+- 큰 게임 `roguelike/` 의 리소스팩에서 갈라져 나왔다. 이 게임이 쓰지 않는 파일(다른 보스 · 몹 · 캐릭터 · 미니맵)은 12-23e 부터 없다: 새 판을 낼 때마다 `rp_trim.py` 가 지운다(1절). 그 게임의 월드에는 이 팩이 아니라 그 게임의 zip(12-13c)을 쓴다.
 
 ## 1. 저장소에 없다
 
@@ -35,7 +35,7 @@
 | `rlk/{items,models/item}/hr_cine/**` | 컷신에서 홍련이 가르는 꽃잎의 두 쪽 | `build_blank_tex.py` |
 | `rlk/{items,models/item,textures}/mboss/bf_kit/cres_cyan.*` | 플레이어 평타의 칼빛 | 없음(이전 팩에서 온다) |
 | `rlk/{models/item,textures}/rift/**` | 킷의 `rift_*` 가 쓰는 모델과 그림 | 없음(이전 팩에서 온다) |
-| `rlk/items/{empty,claymore}.json` · `rlk/items/h/**` · `rlk/models/item/claymore.json` | 손에 든 아이템: 보이지 않는 채움 무기, 3인칭과 핫바에서 보이지 않는 무기 | 없음(이전 팩에서 온다) |
+| `rlk/items/empty.json` · `rlk/items/h/iron_sword.json` | 손에 든 아이템: 보이지 않는 채움 무기, 3인칭과 핫바에서 보이지 않는 무기 | 없음(이전 팩에서 온다) |
 | `rlk/textures/skin/{lumine,blank}.png` | 아바타와 컷신 배우의 스킨, 보이지 않는 마네킹의 스킨 | `build_player_rig.mjs` · `build_blank_tex.py` |
 | `rlk/items/fade/room.json` 과 그 모델 · 그림 | 사망 공간의 검은 안감 | `build_fade.py` |
 

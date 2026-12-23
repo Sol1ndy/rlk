@@ -153,8 +153,13 @@ def sw_runtime(W):
             f'# {num(CAM_R)} b from the player\'s eyes and from every point 0.5 .. {num(CAM_BACK)} b behind them along their view.',
             f'# Round X (x_brief ruling 1): and off the player\'s BODY - the point at least {num(BODY_STOP)} b from the avatar\'s feet (0.05 b of',
             '# slack: a stop chosen at it passes). The eyes are the seat rider\'s, high over the avatar: the line alone passed with her on it.',
-            f'execute if entity @e[tag=rlk_body,distance=..{num(BODY_STOP - 0.05)}] run return fail',
-            f'summon minecraft:marker ~ ~1 ~ {{Tags:["rlk_hr_camp","rlk_room","rlk_mb_aux"]}}', sset('#sw_c', 0)]
+            '# The avatar may be in the air (라이징 브레이크, 5 b up) and comes down again, its camera with it: both are measured as if it',
+            '# stood on the floor (the body on the floor plane; the point goes up by the avatar\'s height for the camera line).',
+            f'summon minecraft:marker ~ ~1 ~ {{Tags:["rlk_hr_camp","rlk_room","rlk_mb_aux"]}}', sset('#sw_c', 0),
+            f'execute at {S.PLAYER} positioned ~ {CY + 1} ~ if entity @e[type=minecraft:marker,tag=rlk_hr_camp,distance=..{num(BODY_STOP - 0.05)}] '
+            f'run {sset("#sw_c", 1)}',
+            f'execute store result entity @e[type=minecraft:marker,tag=rlk_hr_camp,limit=1] Pos[1] double 0.001 run data get entity {S.PLAYER} Pos[1] 1000',
+            'execute as @e[type=minecraft:marker,tag=rlk_hr_camp,limit=1] at @s run tp @s ~ ~1 ~']
             # (round X: `anchored eyes` takes the EXECUTOR's eye height - vanilla EntityAnchorArgument.Anchor.apply reads the source
             # entity, not the `at` one: run as the player, else her own 1.74 b went on top of the seat rider's feet, ~4 b over the
             # avatar's feet and 1.6 b over the real camera line)
@@ -550,7 +555,7 @@ def build_a10(W):
     W.w(f'p/{key}/drift', [
         f'# A10 apex drift (@s = the body, ticks {apex + 1}-{lock - 1}): {num(drift)} b toward the player while farther than 1.5 b',
         '# (horizontal; the floor point below must pass mv/ok).',
-        f'execute at @s positioned ~ {CY} ~ if entity {S.PLAYER[:-1]},distance=..3.0] run return 0',
+        f'execute {S.by_player(3.0, y=CY + h)} run return 0',
         f'execute at @s facing entity {S.PLAYER} feet rotated ~ 0 positioned ^ ^ ^{num(drift)} positioned ~ {CY} ~ if function '
         f'rlk:mboss/mv/ok at @s facing entity {S.PLAYER} feet rotated ~ 0 positioned ^ ^ ^{num(drift)} run tp @s ~ ~ ~'])
     pb.at(spring, S.kick(12), fn(f'p/{key}/spring'), S.snd('leap'))
@@ -664,8 +669,7 @@ def build_rings(W):
     for i, t in enumerate(ts):
         cond = P2c if i == 4 else None
         ln = f'function rlk:mboss/mv/turn {{max:{TRK["deg"]}}}'
-        st = (f'execute at @s unless entity {S.PLAYER[:-1]},distance=..{num(TRK["min"], 2)}] run function rlk:mboss/mv/step '
-              f'{{d:{num(TRK["step"], 3)}}}')
+        st = f'execute {S.by_player(TRK["min"], far=True)} run function rlk:mboss/mv/step {{d:{num(TRK["step"], 3)}}}'
         for a in range(prev + 1, t - S.LOCK + 1):
             pb.at(a, S.gate(cond, ln) if cond else ln, S.gate(cond, st) if cond else st)
         pb.motions.append((prev + 1, t - S.LOCK, 'step'))

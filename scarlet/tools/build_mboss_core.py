@@ -92,6 +92,11 @@ BEAT_HOLD = ('# VP beat: a held tick of the perfect parry / dodge beat (player/d
 BEAT_NOW_NP = '# VP beat: on the beat\'s clock\nscoreboard players operation #npNow mb -= #btAdj cb'
 BEAT_INV = '\n# VP beat: untouchable for the beat\nexecute if score #btInv cb matches 1 run return 0'
 TOK.update({'@BEAT_HOLD@': BEAT_HOLD, '@BEAT_NOW_NP@': BEAT_NOW_NP, '@BEAT_INV@': BEAT_INV})
+# The player's invulnerable skill (tools/dev/plan/split/skills.md 10.5: #inv sk 1 from its cast to its release). A hit asks
+# player/def/judge, which knows it; what reaches the player without the judge asks here: pl_dot2 (damage), pull/start (every pull and
+# every push ring) and the body push of world_cm_post. (#inv hr is another score: the 홍련 module's own window.)
+SK_INV = '# the player\'s invulnerable skill (#inv sk): no damage, no pull, no push\nexecute if score #inv sk matches 1 run return '
+TOK.update({'@SK_INV0@': SK_INV + '0', '@SK_INVF@': SK_INV + 'fail'})
 BEAT_BOSSES = [b for b in BOSSES if b.get('beat')]
 # The generic rocked-back tilt pivots the whole rig about the anchor: right for an upright, man-sized body only (a long or
 # lying body would swing its far end metres). Default by id; a registry entry may say "rock": 0 / 1.
@@ -719,8 +724,8 @@ function rlk:mboss/mv/lv_sample
 ''')
 w('world_cm_post', '''
 # From mboss/world in a chapter fight (#mbMode 1), after the module tick (and the rig tick inside it): the body push
-# (#mbPushOn set by the module this tick), the music clock.
-execute if score #mbPushOn mb matches 1 as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s rotated as @s run function rlk:mboss/push/capsule
+# (#mbPushOn set by the module this tick; not during the player's invulnerable skill, #inv sk), the music clock.
+execute if score #mbPushOn mb matches 1 unless score #inv sk matches 1 as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s rotated as @s run function rlk:mboss/push/capsule
 execute if score #mbMusPh mb matches 1.. run function rlk:mboss/music/tick
 ''')
 w('main', '''
@@ -2182,6 +2187,7 @@ scoreboard players operation #plFace mb = #pullFace mb
 scoreboard players set #pullFace mb 1
 execute if score #mbSt mb matches 2 run return fail
 execute unless entity @a[tag=player,scores={dead=0},limit=1] run return fail
+@SK_INVF@
 kill @e[tag=rlk_mb_pullpt]
 kill @e[tag=rlk_plkb]
 summon minecraft:marker ~ ~ ~ {Tags:["rlk_mb_pullpt","rlk_mb_aux","rlk_room"]}
@@ -2999,6 +3005,7 @@ scoreboard players set #mbNoRx mb 0
 w('pl_dot2', '''
 # @s = player.
 @BEAT_INV@
+@SK_INV0@
 scoreboard players operation #mbDI mb = @s dashInvT
 scoreboard players set @s dashInvT 0
 scoreboard players operation #dmgIn tmp = @s maxHealth

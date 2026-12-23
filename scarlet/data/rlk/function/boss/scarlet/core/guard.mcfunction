@@ -1,7 +1,7 @@
 # @s = the body gliding (rlk_mb_mv): the step mboss/mv/tick takes next tick (its own arithmetic at mbMvT + 1) against the
 # avatar now. A step that would come nearer than 1.6 b to it: core/guard_stop (she stops on her path). A leap (mbMvH):
 # its end only (core/guard_arc). Centi-blocks relative to her: every product stays inside int32.
-execute at @s positioned ~ 201 ~ unless entity @e[tag=rlk_body,distance=..11] run return 0
+execute at @s positioned ~ 201 ~ unless entity @e[tag=rlk_body,distance=..12] run return 0
 execute if score @s mbMvH matches 1.. run return run function rlk:boss/scarlet/core/guard_arc
 scoreboard players set #mbPlG mb -1
 execute unless function rlk:mboss/mv/plpos run return 0

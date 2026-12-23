@@ -199,8 +199,9 @@ def build(W, ctx):
         f'execute if score #rec {OBJ} matches 1.. run scoreboard players remove #rec {OBJ} 1',
         f'function rlk:mboss/mv/turn {{max:{api.TRACK["deg"]}}}',
         # 스킬에 끊긴 비틀거림(core/skc/go)은 클립보다 길다: 클립이 끝나면 선 자세로 숨을 쉰다(마지막 자세에서 굳지 않게)
-        *[f'execute if score #ai_fl {OBJ} matches {api.SKILL["stagger"] - api.CLIPS["flinch"][0]} if score #ph {OBJ} matches {FPS[p]} run {api.play(c)}'
-          for p, c in ((1, 'idle'), (2, 'idle2'))],
+        # 끝은 클립의 틱으로 안다: 연타(core/skc/more)는 클립을 이어 둔 채 #ai_fl 만 다시 센다
+        *[f'execute if score #ai_fl {OBJ} matches 2.. if score @s hrRigC matches {S.clip_id("flinch")} if score @s hrRigT matches {api.CLIPS["flinch"][0] - 1}.. '
+          f'if score #ph {OBJ} matches {FPS[p]} run {api.play(c)}' for p, c in ((1, 'idle'), (2, 'idle2'))],
         f'execute if score #ai_fl {OBJ} matches 1 run {fn("ai/play_move")}',
         f'execute if score #ai_fl {OBJ} matches 1.. run scoreboard players remove #ai_fl {OBJ} 1',
         f'execute if score #ai_fl {OBJ} matches 1.. run return 0',
@@ -229,16 +230,16 @@ def build(W, ctx):
         '# One step of the move #ai_mv (@s = body; the recovery, a pattern\'s kept tail): walk / glide in (stop at 3 b), the far',
         f'# fallback\'s glide, strafe left / right, the backstep (straight away from the player while nearer than {api.L.num(bk["until"])} b,',
         f'# its first {bk["move_t"]} t); every step mv/ok-checked.',
-        f'execute if score #ai_mv {OBJ} matches 1 at @s unless entity {S.PLAYER[:-1]},distance=..3] run function rlk:mboss/mv/toward {{d:{sp}}}',
-        f'execute if score #ai_mv {OBJ} matches 5 at @s unless entity {S.PLAYER[:-1]},distance=..3] run function rlk:mboss/mv/toward {{d:{api.L.num(api.GLIDE_SPEED, 3)}}}',
-        f'execute if score #ai_mv {OBJ} matches 4 at @s unless entity {S.PLAYER[:-1]},distance=..{api.L.num(api.A3_GLIDE[0], 1)}] run function rlk:mboss/mv/toward {{d:{api.L.num(api.A3_GLIDE[1], 3)}}}',
-        f'execute if score #ai_mv {OBJ} matches 4 at @s if entity {S.PLAYER[:-1]},distance=..{api.L.num(api.A3_GLIDE[0], 1)}] run {sset("#rec", 0)}',
-        f'execute if score #ai_mv {OBJ} matches {MV_UC} at @s unless entity {S.PLAYER[:-1]},distance=..{api.L.num(GAUGE_CLOSE["stop"], 1)}] run function rlk:mboss/mv/toward {{d:{api.L.num(api.A3_GLIDE[1], 3)}}}',
-        f'execute if score #ai_mv {OBJ} matches {MV_UC} at @s if entity {S.PLAYER[:-1]},distance=..{api.L.num(GAUGE_CLOSE["stop"], 1)}] run {sset("#rec", 0)}',
-        f'execute if score #ai_mv {OBJ} matches 1 at @s if entity {S.PLAYER[:-1]},distance=..3] run {fn("ai/walk_end")}',
+        f'execute if score #ai_mv {OBJ} matches 1 {S.by_player(3, far=True)} run function rlk:mboss/mv/toward {{d:{sp}}}',
+        f'execute if score #ai_mv {OBJ} matches 5 {S.by_player(3, far=True)} run function rlk:mboss/mv/toward {{d:{api.L.num(api.GLIDE_SPEED, 3)}}}',
+        f'execute if score #ai_mv {OBJ} matches 4 {S.by_player(api.A3_GLIDE[0], far=True)} run function rlk:mboss/mv/toward {{d:{api.L.num(api.A3_GLIDE[1], 3)}}}',
+        f'execute if score #ai_mv {OBJ} matches 4 {S.by_player(api.A3_GLIDE[0])} run {sset("#rec", 0)}',
+        f'execute if score #ai_mv {OBJ} matches {MV_UC} {S.by_player(GAUGE_CLOSE["stop"], far=True)} run function rlk:mboss/mv/toward {{d:{api.L.num(api.A3_GLIDE[1], 3)}}}',
+        f'execute if score #ai_mv {OBJ} matches {MV_UC} {S.by_player(GAUGE_CLOSE["stop"])} run {sset("#rec", 0)}',
+        f'execute if score #ai_mv {OBJ} matches 1 {S.by_player(3)} run {fn("ai/walk_end")}',
         f'execute if score #ai_mv {OBJ} matches 2..3 run return run {fn("ai/strafe")}',
-        f'execute if score #ai_mv {OBJ} matches {MV_BACK} if score #rec {OBJ} matches {BS_T - bk["move_t"]}.. at @s if entity '
-        f'{S.PLAYER[:-1]},distance=..{api.L.num(bk["until"])}] facing entity {S.PLAYER} feet rotated ~180 0 positioned ^ ^ ^{api.L.num(bk["speed"], 3)} '
+        f'execute if score #ai_mv {OBJ} matches {MV_BACK} if score #rec {OBJ} matches {BS_T - bk["move_t"]}.. {S.by_player(bk["until"])} '
+        f'at @s facing entity {S.PLAYER} feet rotated ~180 0 positioned ^ ^ ^{api.L.num(bk["speed"], 3)} '
         f'if function rlk:mboss/mv/ok run tp @s ~ ~ ~'])
     # ------------------------------------------------------------------------------------------- the decision
     dec = ['# The decision (@s = body, the end of the recovery): the test hold, the reserved phase step (a floor was reached),',
@@ -356,7 +357,7 @@ def build(W, ctx):
         f'execute if score #pat {OBJ} matches {S.TID["a6"]} run return fail',
         f'execute if score #pat {OBJ} matches 1.. if score #pt {OBJ} matches {A["windup_t"] + 1}.. run return fail',
         f'execute if score #pat {OBJ} matches {min(S.TID[g] for g in api.GAUNTLETS)}.. run return fail',
-        f'execute at @s unless entity {S.PLAYER[:-1]},distance=..{api.L.num(A["near"])}] run return fail',
+        f'execute {S.by_player(A["near"], far=True)} run return fail',
         f'execute store result score #t {OBJ} run random value 1..100',
         f'execute if score #t {OBJ} matches {A["chance"] + 1}.. run return fail',
         f'execute if score #pat {OBJ} matches 1.. run {fn("core/cancel_pat0")}',

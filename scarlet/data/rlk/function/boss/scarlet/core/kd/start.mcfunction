@@ -3,6 +3,7 @@
 execute if score #pat hr matches 1.. run function rlk:boss/scarlet/core/skc/cut
 scoreboard players set #ai_nx hr 0
 scoreboard players set #ai_fl hr 0
+scoreboard players set #kda hr 0
 scoreboard players set #kd hr 81
 function rlk:boss/scarlet/rig/play/grog_in
 # 바닥에 그리는 고리와 먼지이므로, 공중에서 끊겨 넘어질 때도 그녀 아래의 바닥에서 부른다.

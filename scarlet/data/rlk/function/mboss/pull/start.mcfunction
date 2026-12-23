@@ -6,6 +6,8 @@ scoreboard players operation #plFace mb = #pullFace mb
 scoreboard players set #pullFace mb 1
 execute if score #mbSt mb matches 2 run return fail
 execute unless entity @a[tag=player,scores={dead=0},limit=1] run return fail
+# the player's invulnerable skill (#inv sk): no damage, no pull, no push
+execute if score #inv sk matches 1 run return fail
 kill @e[tag=rlk_mb_pullpt]
 kill @e[tag=rlk_plkb]
 summon minecraft:marker ~ ~ ~ {Tags:["rlk_mb_pullpt","rlk_mb_aux","rlk_room"]}

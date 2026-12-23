@@ -22,6 +22,9 @@ The gauge is api.GAUGE_FP (#gau hr, 0-50 = tenths of a segment). Outside the gau
 - ult/fatal (@s = the player; F:boss/raiden/hazard/fatal's model): nothing while the player is reviving (rnDie >= 1);
   else player/hurt_do with all current HP (physical), curHealth 0, player/die: it bypasses mboss/hurt, so i-frames, parries
   and every shield are ignored; Ronova's one revive still applies; a death in a test ends in mboss/test/defeat.
+- the player's invulnerable skill (#inv sk 1; tools/dev/plan/split/skills.md 10.5) voids both fails: ult/fail60 takes nothing
+  (mboss/pl_dot2 asks), its push ring and the knockdown stay out (mboss/pull/start asks; #mbDotDmg 0), ult/fatal does nothing:
+  the gauntlet's fail then goes on as with any player who survived it (G1: P2; G2: revive -> lead_re -> G2 again).
 - shield/off (any executor): #gau 0 (a cancelled gauntlet, death, cleanup).
 """
 from . import api
@@ -108,6 +111,8 @@ def build(W):
     w('ult/fatal', [
         '# The 5 % instant death (ULT5_LETHAL true; @s = the player): all current HP as the hit (the number, physical), curHealth',
         '# 0, player/die. It bypasses mboss/hurt (i-frames and parries are ignored); the death ends in player/hook_respawn.',
+        '# 플레이어의 무적 스킬(#inv sk 1) 동안에는 아무 일도 없다: 살아남은 것이므로 core/g/end 가 연참을 다시 건다(core/revive).',
+        'execute if score #inv sk matches 1 run return 0',
         'scoreboard players operation #hurtDmg tmp = @s curHealth',
         f'scoreboard players set #elem tmp {api.HIT_EL}',
         'function rlk:player/hurt_do',

@@ -1,12 +1,12 @@
 # D4 원월 사연: one pattern tick (#pt hr = 1..64); events in k/<t>.
 execute if score #pt hr matches 1..7 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 1..7 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 1..7 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 15..27 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 16..32 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 16..32 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 35..37 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 36..42 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 36..42 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 45..47 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 46..52 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 46..52 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 55..56 if score #pp hr matches 1 run function rlk:boss/scarlet/core/pp
 execute if score #pt hr matches 55..63 run function rlk:mboss/mv/turn {max:10}
 execute if score #pt hr matches 63 run function rlk:boss/scarlet/ai/tail_step

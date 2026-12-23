@@ -1,6 +1,6 @@
 # RINGS pattern tick 17
 function rlk:mboss/mv/turn {max:10}
-execute at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 function rlk:boss/scarlet/fx/follow_on
 execute at @s rotated as @s rotated ~ 0 positioned ^0.08 ^3.005 ^0.242 run function rlk:boss/scarlet/fx/p/glint {c:2}
 function rlk:boss/scarlet/fx/follow_off

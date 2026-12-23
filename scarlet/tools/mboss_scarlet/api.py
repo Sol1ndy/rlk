@@ -300,12 +300,16 @@ BAL = {'after_repel': 3, 'floor_min': 3, 'grog_in': 12, 'kip': 20}   # balance p
 # 플레이어의 베타 스킬에 맞았을 때(core/skc, core/kd). 틱은 맞은 틱부터 센다.
 #   stagger  비틀거림: 클립 flinch 6틱 + 서 있는 자세. 스킬의 타마다 다시 세므로 한 스킬의 타 사이 가장 긴 틈(트리플렛의 셋째 박 9틱)보다 길어야
 #            다음 타가 비틀거리는 동안에 들어간다
+#   string   템페스트(#id sk = string_id)의 타가 비틀거리기 시작한 지 이 틱 안에 오면 flinch 를 처음부터 다시 틀지 않는다(core/skc/more): 3틱 연타에
+#            젖힌 자세로 굳어 있지 않게. 다른 스킬은 타마다 처음부터 튼다(트리플렛의 「탁 탁 탁」에 한 번씩 젖혀진다)
 #   rec      끊긴 뒤 다음 행동을 고를 때까지(보통은 RECOVER 의 12 ~ 20)
 #   down     넉다운: grog_in 12틱에 등으로 넘어지고 down 으로 누워 있다가 맞은 지 3초(60틱)에 kipup 20틱으로 일어난다. 클립은 그로기의 것
 #   down_in  down(40틱 되풀이)에 들어가는 틱. 20 이면 48틱 뒤에 28 에서 나온다: kipup 은 down 의 28틱 자세에서 시작하는 클립이다
 #   fall     공중에서 끊겼을 때 바닥까지 내려오는 틱
-#   refuse   일어난 뒤 다시 넘어지지 않는 틱. 넉다운으로 번 에너지로 또 넉다운하는 되풀이를 막는다(그동안에는 끊기고 비틀거리기만 한다)
-SKILL = {'stagger': 14, 'rec': 24, 'down': 80, 'down_in': 20, 'fall': 4, 'refuse': 240}
+#   refuse   일어난 뒤 다시 넘어지지 않는 틱. 넉다운으로 번 에너지로 또 넉다운하는 되풀이를 막는다(그동안에는 끊기고 비틀거리기만 한다). 버스트 스킬의
+#            강제 넉다운은 이것을 보지 않는다: 버스트 에너지는 퍼펙트 닷지로만 차므로 넉다운한 동안에는 벌 수 없다
+#   again    누워 있는 동안 강제 넉다운에 맞으면 누운 시간을 처음부터 센다. 한 넉다운에 이 횟수까지(가득 찬 버스트 에너지로 쓸 수 있는 스킬이 둘이다)
+SKILL = {'stagger': 14, 'string': 4, 'string_id': 8, 'rec': 24, 'down': 80, 'down_in': 20, 'fall': 4, 'refuse': 240, 'again': 2}
 PP_FLINCH = 6             # a perfect parry on a pattern's last / single hit: clip flinch, the pattern ends this many t later
 CUE_LEAD = 7              # the parry cue: exactly this many t before every parryable hit (= LOCK_LEAD, the aim-lock tick)
 CUE_KIT = ('glint', {'c': 2})          # the white-gold star of the parry cue at rig anchor blade_mid
@@ -636,7 +640,7 @@ TEST_IDS = {1: 'a1', 2: 'a2', 3: 'a3', 4: 'a4', 5: 'a6', 6: 'a9', 7: 'a10', 8: '
             28: 'a13 with the gauge at 0 (repel -> kill -> ending)', 29: 'a13 fail (instant death; test/defeat)',
             30: 'intro replay', 32: 'look crimson', 33: 'p2 now (skip cs1 / a8)', 34: 'HP = 5 % floor + 1',
             35: 'intro skip at tick 100', 36: 'cs1 skip at tick 100', 37: 'gauge = 50', 38: 'balance = 1',
-            39: 'knockdown', 40: 'skill cancel',
+            39: 'knockdown', 40: 'skill cancel', 41: 'forced knockdown',
             80: 'HP = next floor + 1', 99: 'hold'}
 TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월', 4: '월하 낙참 + 공중 원륜', 5: '후방 섬보',
                    6: '황광 원참', 7: '황광 낙참', 8: '쌍월참', 9: '원월 사연', 10: '돌진 삼월참', 11: '회전 월륜',
@@ -647,7 +651,7 @@ TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월'
                    27: '필살 · 자영 연참', 28: '필살 (실드 0칸 → 엔딩)', 29: '필살 실패 (즉사)', 30: '등장 다시',
                    32: '붉은 들판', 33: '2페이즈로', 34: '체력 = 5% + 1', 35: '등장 건너뛰기 (100틱)',
                    36: '60% 컷신 건너뛰기 (100틱)', 37: '게이지 가득', 38: '균형치 1칸',
-                   39: '넉다운', 40: '스킬로 끊기',
+                   39: '넉다운', 40: '스킬로 끊기', 41: '강제 넉다운',
                    80: '체력 = 다음 바닥 + 1', 99: '멈춤'}
 LOCK_IDS = tuple(i for i in sorted(TEST_IDS) if 1 <= i <= 18)
 # Her lines: the one table of what she says, word for word as in the original scenes ('' = no subtitle, no typing sound; the line keeps
@@ -715,8 +719,8 @@ CORE_FP += (('#t', '#t2', '#t3', '#t4', '#t5', '#cn1', '#cn1000') + tuple(f'#c{c
             # follows the running rings, #hpp the player hits read this tick, #c30 / #c50 constants' helpers
             + ('#pp', '#ppf', '#ultq', '#hpp', '#grc')
             # 플레이어의 베타 스킬에 대한 반응: 이 틱에 스킬에 맞음(#skc) · 그 타가 넉다운(#skd) · 깎을 실드 칸(#sks) · 끊겨서 내려오는 중(#skf) ·
-            # 넉다운의 남은 틱(#kd) · 다시 넘어지지 않는 남은 틱(#kdRe)
-            + ('#skc', '#skd', '#sks', '#skf', '#kd', '#kdRe')
+            # 넉다운의 남은 틱(#kd) · 다시 넘어지지 않는 남은 틱(#kdRe) · 이 넉다운에서 누운 시간을 다시 센 횟수(#kda)
+            + ('#skc', '#skd', '#sks', '#skf', '#kd', '#kdRe', '#kda')
             + ('#ai_d2', '#ai_mv', '#ai_pht', '#ai_sum', '#ai_r', '#ai_rc', '#ai_ff', '#ai_nx', '#ai_rcd', '#ai_fl', '#ai_lf',
                '#ai_ls', '#ai_nn', '#ai_bs',        # F1 (HR-13): an empty pick in a row, the backstep's mid pick pending
                '#ai_tmc',                           # F1 round 1 (HR-14): the module clock of a kept tail's last move tick

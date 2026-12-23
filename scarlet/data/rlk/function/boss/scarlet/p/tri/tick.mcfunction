@@ -1,12 +1,12 @@
 # TRI 돌진 삼월참: one pattern tick (#pt hr = 1..70); events in k/<t>.
 execute if score #pt hr matches 1..6 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 1..11 at @s unless entity @e[tag=rlk_body,limit=1,distance=..6] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 1..11 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..6] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 15..31 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 16..36 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 16..36 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 39..41 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 40..46 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 40..46 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 49..53 run function rlk:mboss/mv/turn {max:10}
-execute if score #pt hr matches 50..58 at @s unless entity @e[tag=rlk_body,limit=1,distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
+execute if score #pt hr matches 50..58 at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..2.4] run function rlk:mboss/mv/step {d:0.3}
 execute if score #pt hr matches 61..62 if score #pp hr matches 1 run function rlk:boss/scarlet/core/pp
 execute if score #pt hr matches 61..69 run function rlk:mboss/mv/turn {max:10}
 execute if score #pt hr matches 69 run function rlk:boss/scarlet/ai/tail_step

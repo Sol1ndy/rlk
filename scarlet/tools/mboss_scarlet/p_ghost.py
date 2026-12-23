@@ -841,7 +841,7 @@ def build_mx(W):
         sset('#mx_pre', -1), fn(f'p/{key}/start')])
     pb.tick_head = [f'execute if score #mx_pre {OBJ} matches 1.. run return run {fn(f"p/{key}/pre")}']
     pb.at(0, FACE,
-          f'execute unless score #mx_pre {OBJ} matches -1 at @s if entity {PLAYER[:-1]},distance=..{num(near)}] run return run {fn(f"p/{key}/retreat")}',
+          f'execute unless score #mx_pre {OBJ} matches -1 {S.by_player(near)} at @s run return run {fn(f"p/{key}/retreat")}',
           sset('#mx_pre', 0), api.play(key))
     pb.motions.append((0, pre_t, 'retreat (held clock)'))
     pb.track(1, lock - 1, TRK['deg'])

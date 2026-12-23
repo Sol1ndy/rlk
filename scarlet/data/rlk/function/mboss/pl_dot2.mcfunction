@@ -2,6 +2,8 @@
 
 # VP beat: untouchable for the beat
 execute if score #btInv cb matches 1 run return 0
+# the player's invulnerable skill (#inv sk): no damage, no pull, no push
+execute if score #inv sk matches 1 run return 0
 scoreboard players operation #mbDI mb = @s dashInvT
 scoreboard players set @s dashInvT 0
 scoreboard players operation #dmgIn tmp = @s maxHealth

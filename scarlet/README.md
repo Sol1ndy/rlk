@@ -117,7 +117,7 @@
 - 시험 별칭:
   - `/function rlk:boss/test/special {id:"scarlet"}`: 위와 같고, 받으면 `#mbTest mb 1`. 거절하면 이유를 채팅에 적는다(`mboss/test/refused`).
   - `boss/test/kill`: 남은 체력만큼 진짜 타격. 엔딩(1372틱 + 꼬리 16틱, 사망 연출 1390틱)을 거쳐 `flow/on_clear` 까지 간다.
-  - `boss/test/pattern {id:…}`(39 넉다운 · 40 스킬 캔슬, 번호 목록은 `{id:"help"}`) · `lock` · `abort` · `stop`(정리만).
+  - `boss/test/pattern {id:…}`(39 넉다운 · 40 스킬 캔슬 · 41 강제 넉다운, 번호 목록은 `{id:"help"}`) · `lock` · `abort` · `stop`(정리만).
 - 정리(보상 · 훅 없음): `function rlk:mboss/cleanup`. `rlk:reset` 과 사망 뒤 `player/hook_respawn` 이 쓴다.
 - 처치: 몸이 사라지면 `mboss/sp/won` → `sp/won_kill` 순서로 간다.
   - (시험이면 시험 끝 줄) → `mboss/forget` → `flow/on_clear`. 처치 제목은 레지스트리의 `winWord` 가 비어 있어 없다(11.4).

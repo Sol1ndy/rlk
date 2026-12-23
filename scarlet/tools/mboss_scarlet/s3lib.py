@@ -18,6 +18,16 @@ NS, OBJ, CY = api.NS, api.OBJ, api.CY
 BODY = '@e[type=minecraft:husk,tag=rlk_mb_body,limit=1]'
 PLAYER = '@e[tag=rlk_body,limit=1]'                 # the player's body (the avatar in F5 / shoulder view): hit / aim point
 PL = '@a[tag=player,limit=1]'                       # the player entity (scores: dashInvT, rnDie, curHealth, ...)
+
+
+def by_player(d, far=False, y=None):
+    """Subcommands (@s = her body, on the floor): only when the player's body is within d b of her on the floor plane (far: only
+    when it is farther). The player's skill 라이징 브레이크 carries the body 5 b up: a plain `at @s if entity <player>,distance=..d`
+    counts the height, so she would never have arrived and walk on until she stands under them. y = her height when she is
+    not on the floor. The command after it runs at the player's floor point: one that needs her own place starts with at @s."""
+    return f'at {PLAYER} positioned ~ {num(api.CY if y is None else y)} ~ {"unless" if far else "if"} entity @s[distance=..{num(d, 2)}]'
+
+
 ARENA_M = '@e[type=minecraft:marker,tag=rlk_mb_arena,limit=1]'
 LOCK_T = api.TAGS['lock']
 LOCK_M = f'@e[type=minecraft:marker,tag={LOCK_T},limit=1]'
@@ -303,8 +313,7 @@ class PB:
 
     def advance(self, t0, t1, d=api.TRACK['step'], stop=api.TRACK['min']):
         """Step d blocks forward per tick on t0..t1 while the player is farther than stop (mv/step: mv/ok-checked)."""
-        self.rng(max(1, t0), t1, f'execute at @s unless entity {PLAYER[:-1]},distance=..{num(stop, 2)}] '
-                                 f'run function rlk:mboss/mv/step {{d:{num(d, 3)}}}')
+        self.rng(max(1, t0), t1, f'execute {by_player(stop, far=True)} run function rlk:mboss/mv/step {{d:{num(d, 3)}}}')
         self.motions.append((max(1, t0), t1, 'step'))
 
     def group(self, t):

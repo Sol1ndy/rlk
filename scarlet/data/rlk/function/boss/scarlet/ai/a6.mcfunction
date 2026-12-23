@@ -7,7 +7,7 @@ execute if score #a6cd hr > #clk hr run return fail
 execute if score #pat hr matches 5 run return fail
 execute if score #pat hr matches 1.. if score #pt hr matches 7.. run return fail
 execute if score #pat hr matches 21.. run return fail
-execute at @s unless entity @e[tag=rlk_body,limit=1,distance=..4.5] run return fail
+execute at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ unless entity @s[distance=..4.5] run return fail
 execute store result score #t hr run random value 1..100
 execute if score #t hr matches 61.. run return fail
 execute if score #pat hr matches 1.. run function rlk:boss/scarlet/core/cancel_pat0
