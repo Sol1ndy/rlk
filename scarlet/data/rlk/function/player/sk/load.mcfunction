@@ -51,4 +51,6 @@ scoreboard players set #nT sk 999
 scoreboard players set #flN sk 0
 scoreboard players set #flT sk 0
 kill @e[type=minecraft:marker,tag=rlk_sk_wv]
+tag @e[tag=rlk_sk_tg] remove rlk_sk_tg
+tag @e[tag=rlk_skk] remove rlk_skk
 function rlk:player/sk/fx/init

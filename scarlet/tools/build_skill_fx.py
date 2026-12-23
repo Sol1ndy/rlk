@@ -468,7 +468,7 @@ def design():
         spark(T(0, 'star_0', 2, 'star_1', 4), (0, 1.35, 2.95), 4.4, 15),
         spark(T(0, '', 1, 'flake_0', 5, 'flake_1', 13), (0, 1.7, 2.85), 4.6, grow=(5, 8, 1.35)),
         spark(T(0, 'flare', 2), (0, 1.35, 2.75), 1.8, -4),
-        *beams(6.8, 2.1, 1.3, 5)],
+        *beams(6.4, 2.1, 1.3, 5)],
        sounds=[snd('entity.player.attack.strong', 1.4, 0.85), snd('entity.ravager.step', 0.5, 0.9), snd('item.trident.thunder', 0.45, 1.7),
                snd('entity.generic.explode', 0.25, 1.8), snd('item.trident.riptide_2', 0.35, 1.6)])
 
@@ -492,7 +492,7 @@ def design():
         # 폭발에서 뛰쳐나오는 굵은 번개 두 가닥
         spark(T(0, '', 1, 'slit_2', 3, 'slit_3', 6), (0, 1.4, 2.6), 1.9, 27),
         spark(T(0, '', 2, 'slit_3', 4, 'slit_2', 7), (0, 1.5, 2.5), 1.6, -52),
-        *beams(7.5, 2.6, 1.3, 5)],
+        *beams(6.7, 2.6, 1.3, 5)],
        sounds=[snd('entity.player.attack.strong', 1.6, 0.7), snd('entity.ravager.step', 0.75, 0.7), snd('item.trident.thunder', 0.7, 1.35),
                snd('entity.generic.explode', 0.5, 1.3), snd('block.anvil.land', 0.45, 0.8), snd('entity.lightning_bolt.impact', 0.45, 1.5)])
 

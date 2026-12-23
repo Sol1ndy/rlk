@@ -283,8 +283,9 @@ f('grog/clear',
 
 # ---- families
 f('fam/noai_on',
-  '# NoAI for the groggy, remembering whether the mob had it before',
-  'execute if data entity @s {NoAI:1b} run tag @s add rlk_bal_noai',
+  '# NoAI for the groggy, remembering whether the mob had it before (a mob on the floor from a beta skill: mob/kd/start knows)',
+  'execute if data entity @s {NoAI:1b} unless score @s kdT matches 1.. run tag @s add rlk_bal_noai',
+  'execute if score @s kdT matches 1.. if entity @s[tag=rlk_kd_noai] run tag @s add rlk_bal_noai',
   'data merge entity @s {NoAI:1b}')
 f('fam/noai_off',
   '# (a mob knocked down by a beta skill gets its AI back when it stands up: mob/kd/end)',

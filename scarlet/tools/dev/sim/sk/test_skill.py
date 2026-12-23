@@ -154,6 +154,7 @@ ck('player/sk/respawn: state and energy empty', busy() and (s.call('rlk:player/s
 ck('static: respawn and init call it', all('function rlk:player/sk/respawn' in code(f) for f in ('player/hook_respawn', 'player/init')) and 'function rlk:player/hook_respawn' in src('player/on_respawn'))
 ready(); hit(st=1); run(30); s.call('rlk:player/dodge/cut', ctx()); ck('player/dodge/cut ends a knockdown', clean())
 ready(); sk('#be', 9); sk('#bu', 5); s.call('rlk:player/sk/load', C0); ck('/reload keeps the energy', (sk('#be'), sk('#bu')) == (9, 5))
+ready(15); H.body_of(s).tags.add('rlk_sk_tg'); s.call('rlk:player/sk/load', C0); ck('/reload lets the far target go', 'rlk_sk_tg' not in H.body_of(s).tags)
 ready(15); press(4); run(12, lambda k: dict(rc=k == 0)); n0 = len([e for e in s.ents if e.alive and 'rlk_sk_wv' in e.tags]); s.call('rlk:player/sk/cut', ctx()); ck('player/sk/cut removes flying waves', n0 >= 1 and not [e for e in s.ents if e.alive and 'rlk_sk_wv' in e.tags], n0)
 
 # ---------------------------------------------------------------- 작은 적
@@ -167,6 +168,14 @@ z.alive = False; s.ents = [e for e in s.ents if e.alive]; ready(20); z = zombie(
 for _ in range(70):
     if E(z, 'kdT') >= 1: s.call('rlk:mob/kd/tick', ctx(z))
 ck('it stands up after 60 ticks, the seat is gone', E(z, 'kdT') == 0 and not any('rlk_kd_seat' in e.tags for e in s.ents if e.alive), E(z, 'kdT')); z.alive = False; s.ents = [e for e in s.ents if e.alive]
+
+ready(20); far = []      # x = right of the player, z = ahead; a target per place, one call of the hit function
+for f, x, z, want in (('thrust', 0, 4.6, 1), ('thrust', 0, 5.2, 0), ('lance', 0, 5.9, 1), ('lance', 0, 6.5, 0), ('lance', 2.2, 3.6, 1), ('lance', 2.2, 5.0, 0),
+                      ('slash', -3, 0.1, 1), ('slash', 2.5, -2.5, 1), ('slash', -2.5, -2.5, 0), ('slash', 0, -3, 0), ('slash', 0, 5.0, 1),
+                      ('round', 0, -3.5, 1), ('round', -2.5, -2.5, 1), ('round', 0, -4.4, 0), ('round', 0, 5.0, 1), ('round', 0, 5.5, 0)):
+    e = zombie(x, z); HITS.clear(); sk('#co', 100); s.call('rlk:player/sk/hit/' + f, ctx()); n = len(HITS); e.alive = False; s.ents = [q for q in s.ents if q.alive]
+    if n != want: far.append((f, x, z, n))
+ck('the hits reach as far as their pictures, each target once', not far, far)
 
 # ---------------------------------------------------------------- HUD 줄
 def part(i, k='text'): return s.storage['rlk:hud']['v']['extra'][i][k]

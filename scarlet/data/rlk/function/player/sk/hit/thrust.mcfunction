@@ -1,4 +1,4 @@
-# 찌르기의 판정 (@s = 플레이어, at 몸 rotated ~ 0): 앞 4.8칸, 좌우 35도
+# 찌르기의 판정 (@s = 플레이어, at 몸 rotated ~ 0; 트리플렛의 첫째 · 둘째): 앞 4.8칸, 좌우 35도
 function rlk:player/sk/hit/roll
 function rlk:combat/melee_begin
 scoreboard players set #skA sk 3500

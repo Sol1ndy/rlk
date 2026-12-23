@@ -2,5 +2,5 @@
 function rlk:player/sk/fx/s1_h3
 scoreboard players operation #co sk = #c13 sk
 scoreboard players set #kb sk 260
-function rlk:player/sk/hit/thrust
+function rlk:player/sk/hit/lance
 execute if score #skHit sk matches 1.. run scoreboard players set @s pmHs 2
