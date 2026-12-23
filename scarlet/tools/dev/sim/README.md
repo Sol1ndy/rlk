@@ -12,12 +12,13 @@
 
 - `sk/`(3-3)의 스위트와 정적 검사기(3-1)는 이 꾸러미의 자리에서 바로 돌린다. 홍련 스위트(3-2) 가운데 `test_kit` · `test_cine` · `test_blade` · `test_clips_h1c` · `test_contact` 도
   이 꾸러미만으로 돈다: `cd tools/dev/sim/hr/tests && python3 test_kit.py <이 꾸러미의 절대 경로>`.
-- 나머지 홍련 스위트는 챕터 보스 틀의 방 · 상태 파일까지 읽으므로 `roguelike/` 가 있어야 한다. 데이터팩 밖에 `roguelike/` 를 복사하고, 이 꾸러미의 `boss/scarlet` 과 `tools` 를
+- 나머지 홍련 스위트는 챕터 보스 틀의 방 · 상태 파일까지 읽으므로 `roguelike/` 가 있어야 한다. 데이터팩 밖에 `roguelike/` 를 복사하고, 이 꾸러미의 `boss/scarlet` · `view/talk`(대사)과 `tools` 를
   그 위에 넣은 폴더에서 돌린다.
 
   ```bash
   cp -a /home/user/rlk/roguelike <작업>/roguelike && R=<작업>/roguelike
   rm -rf $R/data/rlk/function/boss/scarlet && cp -a data/rlk/function/boss/scarlet $R/data/rlk/function/boss/
+  cp -a data/rlk/function/view/talk $R/data/rlk/function/view/
   cp -a tools/. $R/tools/
   cd $R/tools/dev/sim/hr/tests && python3 pat_p1.py $R
   ```

@@ -1104,16 +1104,9 @@ def sec_inv():
         s.call('rlk:mboss/push/ring', H.bctx(s), {'r': 40, 'to': 50, 'kb': 3})
         got[inv] = ((h0 - hp(s)) > 0, s.sc('#mbDotDmg', 'mb') > 0, sum('rlk_mb_pullpt' in e.tags for e in s.ents if e.alive))
     ck('#inv sk 1: mboss/pl_dot takes no health and the push ring does not move the player (0: both do)', got == {0: (True, True, 1), 1: (False, False, 0)}, got)
-    s = own(fresh(1), 'mboss/world_cm_post')
-    got = {}
-    s.setsc('#mbPushOn', 'mb', 1)
-    seen = s.watch['rlk:mboss/push/capsule'] = []
-    for inv in (0, 1):
-        s.setsc('#inv', 'sk', inv)
-        n = len(seen)
-        s.call('rlk:mboss/world_cm_post', H.bctx(s))
-        got[inv] = len(seen) - n
-    ck('... nor the body push of the framework', got == {0: 1, 1: 0}, got)
+    # 옛 보스들이 쓰던 몸 밀치기(mboss/push/capsule)는 12-24 에서 지웠다. 되살리면 무적(#inv sk 1)인 플레이어를 밀지 않는지 다시 볼 것
+    left = [f.name for f in (PACK / 'data/rlk/function/mboss').rglob('*.mcfunction') if 'push/capsule' in f.read_text(encoding='utf-8') or '#mbPushOn' in f.read_text(encoding='utf-8')]
+    ck('... and nothing in the pack asks for the old body push of the framework (mboss/push/capsule)', not left, left[:4])
     # 연참 1 의 실패(판정 없는 60 % 피해 · 밀기 · 넘어뜨리기)와 연참 2 의 실패(즉사)
     got = {}
     for inv in (0, 1):
