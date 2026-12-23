@@ -78,6 +78,8 @@ scoreboard players operation @s mbHzFX -= #ox mb
 scoreboard players operation @s mbHzFZ -= #oz mb
 kill @e[tag=rlk_mb_hzax]
 function rlk:mboss/hz/init_draw
+# 플레이어를 넘어뜨리는 세기: 맞는 틱에 hz/hurt 가 읽는다
+scoreboard players operation @s mbHzStr = #hzStr mb
 # combat overhaul C: unparriable (#hzNoParry 1 / 2, else the default rule hz/np_def) and, for an unparriable hazard, the
 # warning glint when it is one to dodge and its own wind-up is the tell (hz/np_auto)
 scoreboard players operation @s mbHzNP = #hzNoParry mb

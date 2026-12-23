@@ -211,6 +211,11 @@ HITS = {
           ('q_air', 'hit', 'pdisc', (2.6,), 'T3', KB_CHAIN, 'P'), ('q_air', 'pillar', 'pdisc', (2.4,), 'T3', KB_FINAL, 'N')],
 }
 HIT_PH = {'rings': {3: 1, 4: 2, 5: 2}}            # HITS row -> the only fight phase it is made in (1 P1 / 2 P2)
+# 플레이어를 넘어뜨리는 타격: HITS 의 줄 -> 1 강함(넘어진다) / 2 강력함(슈퍼아머까지 깬다). 여기 없는 줄은 0 = 보통이다. 판정 표식이 이 값을
+# 들고 있다가(hz_opts(strong=) -> mbHzStr) 맞는 틱에 player/hit_in 이 읽는 #hitStr sk 로 넘어간다. 밀어냄 3 으로는 가릴 수 없다: 넘어뜨리지 않는
+# 연속 공격의 마지막 타(T2)도 3 이다. 귀혼 연참의 실패는 판정 없이 들어가므로 여기에 없다(ult/fail60_push).
+HIT_STR = {'a9': {0: 1, 1: 1}, 'a10': {0: 1}, 'hcut': {0: 1, 1: 1}, 'nb': {2: 1},
+           'kcut': {0: 2, 1: 2, 2: 2, 3: 2}, 'ult': {1: 2}, 'q': {3: 2}}
 KCUT_YAW = (0, 55, -55)                           # kcut's three lines through the lock, degrees from the dash direction
 NB_YAW = (-30, 30, 0)                             # nb's bands through each lock, degrees from her aim
 # The flash of every N hit: HITS row -> ((colour, clip, event, offset), ...): the flash is called at ev(clip, event) + offset.
@@ -292,6 +297,15 @@ GAUGE = {'max': 50, 'seg': 10, 'pat': 3, 'hit': 1}   # #gau hr in tenths of a se
 GAUGE_FP = '#gau'                                    # objective OBJ; the under bar #buSub = #gau / seg, #buSubMax 5, BU_SHIELD
 BAL = {'after_repel': 3, 'floor_min': 3, 'grog_in': 12, 'kip': 20}   # balance pips back after repel {at:60}; bal after a floor
 #                                                      step that met a break; the grog_in clip; the kip-up's ticks left
+# 플레이어의 베타 스킬에 맞았을 때(core/skc, core/kd). 틱은 맞은 틱부터 센다.
+#   stagger  비틀거림: 클립 flinch 6틱 + 서 있는 자세. 스킬의 타마다 다시 세므로 한 스킬의 타 사이 가장 긴 틈(트리플렛의 셋째 박 9틱)보다 길어야
+#            다음 타가 비틀거리는 동안에 들어간다
+#   rec      끊긴 뒤 다음 행동을 고를 때까지(보통은 RECOVER 의 12 ~ 20)
+#   down     넉다운: grog_in 12틱에 등으로 넘어지고 down 으로 누워 있다가 맞은 지 3초(60틱)에 kipup 20틱으로 일어난다. 클립은 그로기의 것
+#   down_in  down(40틱 되풀이)에 들어가는 틱. 20 이면 48틱 뒤에 28 에서 나온다: kipup 은 down 의 28틱 자세에서 시작하는 클립이다
+#   fall     공중에서 끊겼을 때 바닥까지 내려오는 틱
+#   refuse   일어난 뒤 다시 넘어지지 않는 틱. 넉다운으로 번 에너지로 또 넉다운하는 되풀이를 막는다(그동안에는 끊기고 비틀거리기만 한다)
+SKILL = {'stagger': 14, 'rec': 24, 'down': 80, 'down_in': 20, 'fall': 4, 'refuse': 240}
 PP_FLINCH = 6             # a perfect parry on a pattern's last / single hit: clip flinch, the pattern ends this many t later
 CUE_LEAD = 7              # the parry cue: exactly this many t before every parryable hit (= LOCK_LEAD, the aim-lock tick)
 CUE_KIT = ('glint', {'c': 2})          # the white-gold star of the parry cue at rig anchor blade_mid
@@ -621,6 +635,7 @@ TEST_IDS = {1: 'a1', 2: 'a2', 3: 'a3', 4: 'a4', 5: 'a6', 6: 'a9', 7: 'a10', 8: '
             28: 'a13 with the gauge at 0 (repel -> kill -> ending)', 29: 'a13 fail (instant death; test/defeat)',
             30: 'intro replay', 32: 'look crimson', 33: 'p2 now (skip cs1 / a8)', 34: 'HP = 5 % floor + 1',
             35: 'intro skip at tick 100', 36: 'cs1 skip at tick 100', 37: 'gauge = 50', 38: 'balance = 1',
+            39: 'knockdown', 40: 'skill cancel',
             80: 'HP = next floor + 1', 99: 'hold'}
 TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월', 4: '월하 낙참 + 공중 원륜', 5: '후방 섬보',
                    6: '황광 원참', 7: '황광 낙참', 8: '쌍월참', 9: '원월 사연', 10: '돌진 삼월참', 11: '회전 월륜',
@@ -631,6 +646,7 @@ TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월'
                    27: '필살 · 자영 연참', 28: '필살 (실드 0칸 → 엔딩)', 29: '필살 실패 (즉사)', 30: '등장 다시',
                    32: '붉은 들판', 33: '2페이즈로', 34: '체력 = 5% + 1', 35: '등장 건너뛰기 (100틱)',
                    36: '60% 컷신 건너뛰기 (100틱)', 37: '게이지 가득', 38: '균형치 1칸',
+                   39: '넉다운', 40: '스킬로 끊기',
                    80: '체력 = 다음 바닥 + 1', 99: '멈춤'}
 LOCK_IDS = tuple(i for i in sorted(TEST_IDS) if 1 <= i <= 18)
 # Her lines: the one table of what she says, empty for now ('' = no subtitle, no typing sound; the line keeps its id and its
@@ -698,6 +714,9 @@ CORE_FP += (('#t', '#t2', '#t3', '#t4', '#t5', '#cn1', '#cn1000') + tuple(f'#c{c
             # hr_design §1.2-1.5 (H1's build): #pp a perfect parry seen this tick, #ppf the PP flinch's ticks left, #ultq ult
             # follows the running rings, #hpp the player hits read this tick, #c30 / #c50 constants' helpers
             + ('#pp', '#ppf', '#ultq', '#hpp', '#grc')
+            # 플레이어의 베타 스킬에 대한 반응: 이 틱에 스킬에 맞음(#skc) · 그 타가 넉다운(#skd) · 깎을 실드 칸(#sks) · 끊겨서 내려오는 중(#skf) ·
+            # 넉다운의 남은 틱(#kd) · 다시 넘어지지 않는 남은 틱(#kdRe)
+            + ('#skc', '#skd', '#sks', '#skf', '#kd', '#kdRe')
             + ('#ai_d2', '#ai_mv', '#ai_pht', '#ai_sum', '#ai_r', '#ai_rc', '#ai_ff', '#ai_nx', '#ai_rcd', '#ai_fl', '#ai_lf',
                '#ai_ls', '#ai_nn', '#ai_bs',        # F1 (HR-13): an empty pick in a row, the backstep's mid pick pending
                '#ai_tmc',                           # F1 round 1 (HR-14): the module clock of a kept tail's last move tick
@@ -1182,6 +1201,7 @@ KIT_FIXED = ('card', 'cardx', 'look', 'clear', 'uninstall')     # fx/<name> (no 
 # meanwhile follow the lead every tick (each keeps its own place beside it).
 KIT_FIXED += ('keep_on', 'keep_off', 'follow_on', 'follow_off')
 KIT_KEEP_TAG = 'rlk_hr_fx_keep'
+KIT_AMBIENT_TAG = 'rlk_hr_fx_a'     # 배경 카드(흩날리는 꽃잎 · 빛 조각)의 묶음
 FX_CARD_CAP, AMBIENT_CARD_CAP = 96, 48                           # the 아를레키노 caps; the ager kills the oldest
 AFTERIMAGE_MAX, AFTERIMAGE_FADE = 4, 6                           # one silhouette card per frame, <= 4 alive, fades 6 t
 # Kit sprites in the items atlas (the §9.2 table): name -> ((frames, w, h), ...); the kit generator asserts its sprites
@@ -1699,6 +1719,15 @@ def _check_contract():
         assert sq in SEQS and 0 <= t0 <= t1 <= SEQ_LEN[sq] and len(pt) == 3, cid
     assert ACTOR_CLIPS == {'cs0': SEQ_LEN['intro'], 'cs1': SEQ_LEN['cs1'], 'repel': SEQ_LEN['repel'],
                            'ending': SEQ_LEN['ending'], 'coda': 120} and set(ACTOR_UNUSED) <= set(ACTOR_CLIPS)
+    # 플레이어를 넘어뜨리는 타격은 밀어냄 3 인 줄뿐이고, 한 묶음(같은 사건)의 줄은 세기가 같다: 어느 줄에 맞아도 같은 결과여야 한다
+    for k, rows in HIT_STR.items():
+        assert all(0 <= i < len(HITS[k]) and v in (1, 2) and HITS[k][i][5] == KB_FINAL for i, v in rows.items()), k
+        for i, h in enumerate(HITS[k]):
+            assert rows.get(i, 0) == max(rows.get(j, 0) for j, g in enumerate(HITS[k]) if g[:2] == h[:2]), (k, i)
+    # 넉다운: down 에서 나오는 틱이 kipup 의 첫 자세(28)여야 이어진다. 비틀거림은 클립보다 길고 회복보다 길지 않다
+    lie = SKILL['down'] - BAL['kip'] - BAL['grog_in']
+    assert (SKILL['down_in'] + lie) % CLIPS['down'][0] == 28 and CLIPS['grog_in'][0] == BAL['grog_in'] and CLIPS['kipup'][0] == BAL['kip']
+    assert CLIPS['flinch'][0] < SKILL['stagger'] <= SKILL['rec']
     # the new-combat constants (hr_design §1.2, §2.1)
     assert GAUGE['max'] == PIPS * GAUGE['seg'] and FLASH_SND.keys() == FLASH.keys()
     for _name, (_kit, _a) in list(FLASH.items()) + [('cue', CUE_KIT)]:

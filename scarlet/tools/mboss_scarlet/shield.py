@@ -59,6 +59,18 @@ def build(W):
       + S.fx('pip_break', [part(S.DUST['lilac'], 0.4, 0.5, 0.4, 0.1, 14), part('minecraft:end_rod', 0.3, 0.4, 0.3, 0.06, 6)],
              pos=f'at {S.PLAYER} positioned ~ ~1.1 ~')
       + S.snd('pip_break', pos=f'at {S.PLAYER}'))
+    w('shield/break', [
+        '# 플레이어의 실드 브레이커(@s = 몸; core/fight · bal_tick): 필살기가 차는 게이지에서 #sks 칸을 깎는다. 0 아래로는 내려가지 않는다. 싸움(1 · 2페이즈)',
+        '# 에서만: 연참의 다섯 칸은 퍼펙트 패링으로만 깎인다(그때 홍련은 무적이라 스킬이 들어가지도 않는다).',
+        f'scoreboard players operation #t5 {OBJ} = #sks {OBJ}', sset('#sks', 0),
+        f'execute unless score #ph {OBJ} matches {api.PH["p1"]} unless score #ph {OBJ} matches {api.PH["p2"]} run return 0',
+        f'execute if score {GAU} {OBJ} matches ..0 run return 0',
+        f'scoreboard players operation #t5 {OBJ} *= #c{G["seg"]} {OBJ}',
+        f'scoreboard players operation {GAU} {OBJ} -= #t5 {OBJ}',
+        f'execute if score {GAU} {OBJ} matches ..-1 run {sset(GAU, 0)}']
+      + S.fx('pip_break', [part(S.DUST['lilac'], 0.4, 0.5, 0.4, 0.1, 14), part('minecraft:end_rod', 0.3, 0.4, 0.3, 0.06, 6)],
+             pos='at @s positioned ~ ~1.1 ~')
+      + S.snd('pip_break', pos='at @s'))
     w('shield/judge', [
         '# The judge (the final dive\'s contact; the gauntlet at api.JUDGE_T): #gres hr 1 = the gauge is 0 (the deflect: the',
         '# core starts seq/repel in this tick), 2 = fail (the gauntlet\'s own branch follows). The gauge is 0 afterwards.',
@@ -85,7 +97,14 @@ def build(W):
         f'# {api.L.num(api.FAIL60_PUSH[0])} b goes straight away from it to {api.L.num(api.FAIL60_PUSH[2])} b in {api.FAIL60_PUSH[1]} t (the framework\'s push ring:',
         '# collision-checked, never into a live hazard). It was centred on the player: a player at the centre goes toward the arena',
         '# start, through her when they faced it.',
-        L.push_ring(*api.FAIL60_PUSH)])
+        L.push_ring(*api.FAIL60_PUSH),
+        '# 강한 타격이므로 플레이어가 넘어진다. player/hit_in 을 거치지 않는 피해(mboss/pl_dot)라 따로 부른다. 맞은 곳의 출처를 홍련이 내려앉은 이 자리에',
+        '# 두고 플레이어 쪽을 보게 한다: 넘어지는 쪽과 밀리는 쪽이 같아야 두 움직임이 싸우지 않는다. 피해가 들어가지 않았으면(#mbDotDmg 0) 넘어지지 않는다.',
+        'kill @e[type=minecraft:marker,tag=rlk_plkb_source]',
+        'summon minecraft:marker ~ ~ ~ {Tags:["rlk_plkb_source"]}',
+        'execute as @e[type=minecraft:marker,tag=rlk_plkb_source,limit=1] at @s facing entity @e[tag=rlk_body,limit=1] feet rotated ~ 0 run tp @s ~ ~ ~ ~ 0',
+        f'execute if score #mbDotDmg mb matches 1.. as {S.PL[:-1]},scores={{dead=0}}] at @s run function rlk:player/kd/force',
+        'kill @e[type=minecraft:marker,tag=rlk_plkb_source]'])
     w('ult/fatal', [
         '# The 5 % instant death (ULT5_LETHAL true; @s = the player): all current HP as the hit (the number, physical), curHealth',
         '# 0, player/die. It bypasses mboss/hurt (i-frames and parries are ignored); the death ends in player/hook_respawn.',

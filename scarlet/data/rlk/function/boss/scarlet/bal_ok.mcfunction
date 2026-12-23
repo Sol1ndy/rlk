@@ -6,6 +6,8 @@ execute if score #sqn hr matches 1.. run return fail
 execute if score #rvw hr matches 1.. run return fail
 execute if score #inv hr matches 1.. run return fail
 execute if score #fl hr matches 1.. run return fail
+execute if score #skf hr matches 1.. run return fail
+execute if score #kd hr matches 1..20 run return fail
 execute if entity @s[tag=rlk_hr_ghost] run return fail
 execute if entity @s[tag=rlk_mb_inv] run return fail
 execute if score #pat hr matches 4 if score #pt hr matches 2..20 run return fail

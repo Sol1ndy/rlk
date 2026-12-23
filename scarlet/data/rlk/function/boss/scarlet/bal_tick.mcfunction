@@ -9,6 +9,7 @@ execute if score #fl hr matches 1.. if score @s grgT matches 21.. run scoreboard
 function rlk:boss/scarlet/core/amb
 function rlk:boss/scarlet/core/inv
 function rlk:boss/scarlet/core/ev0
+execute if score #sks hr matches 1.. run function rlk:boss/scarlet/shield/break
 execute if score @s grgT matches 88 run function rlk:boss/scarlet/rig/play/down
 execute if score @s grgT matches 20 run function rlk:boss/scarlet/rig/play/kipup
 function rlk:boss/scarlet/rig/tick

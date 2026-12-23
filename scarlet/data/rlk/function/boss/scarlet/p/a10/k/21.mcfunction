@@ -6,6 +6,7 @@ scoreboard players set #hzKBDir mb 2
 scoreboard players set #hzSfx mb 0
 scoreboard players set #hzQuiet mb 1
 scoreboard players set #hzNoParry mb 1
+scoreboard players set #hzStr mb 1
 execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] rotated as @s positioned ~ 201 ~ run function rlk:mboss/hz/disc {r:35,tell:1,dmg:54}
 execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run function rlk:boss/scarlet/core/hz_tag/a10
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a10b5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.052f,0.9153f,0.7643f],left_rotation:[0.2419f,0f,0f,0.9703f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}

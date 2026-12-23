@@ -17,6 +17,8 @@ execute if score #cmKB tmp matches 1.. run function rlk:mboss/kb_src
 # combat overhaul C: the hit context for player/def/judge (boss class; kind 1 direct / sector / line / disc, 2 projectile,
 # 3 ring / full / mask; #mbNoDodge = no dodge and no i-frames, #mbNoParry = unparriable), the attacker = the boss body
 function rlk:mboss/hurt_ctx
+# 넘어뜨리는 세기: player/hit_in 이 읽고 0 으로 되돌린다. 매번 여기서 정하므로 앞 타격의 값이 남지 않는다(직접 타격 · 투사체 = 0)
+scoreboard players operation #hitStr sk = #mbStrIn mb
 execute as @a[tag=player,limit=1] run function rlk:player/hit_in
 scoreboard players set #mbNoParry mb 0
 scoreboard players set #mbNRNow mb 0

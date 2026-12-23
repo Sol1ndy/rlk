@@ -18,6 +18,8 @@ scoreboard players set #hzRearm mb 0
 # unparriable, 2 = unparriable and the module warns itself: mboss_lib.hz_opts(noparry=1, glint=False))
 scoreboard players set #hzNoParry mb -1
 scoreboard players set #pjNoParry mb -1
+# 플레이어를 넘어뜨리는 세기: 0 보통, 1 강함, 2 강력함
+scoreboard players set #hzStr mb 0
 scoreboard players set #pjEl mb -1
 scoreboard players set #pjKB mb 2
 scoreboard players set #pjRet mb 0

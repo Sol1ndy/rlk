@@ -150,6 +150,8 @@ PER_ENTITY = [
     'mbHzPm', 'mbHzPmL',
     # ar FN-1 (scratchpad ar/contract.md 3.1): the Bond-of-Life option (1..100) of a hazard marker or a projectile prop
     'mbBol',
+    # 플레이어를 넘어뜨리는 세기(0 보통, 1 강함, 2 강력함): 판정이 들고 있다가 맞는 틱에 player/hit_in 으로 넘긴다(#hitStr sk)
+    'mbHzStr',
 ]
 OBJECTIVES = ['mb', 'mres'] + PER_ENTITY
 
@@ -382,6 +384,8 @@ scoreboard players set #hzRearm mb 0
 # unparriable, 2 = unparriable and the module warns itself: mboss_lib.hz_opts(noparry=1, glint=False))
 scoreboard players set #hzNoParry mb -1
 scoreboard players set #pjNoParry mb -1
+# 플레이어를 넘어뜨리는 세기: 0 보통, 1 강함, 2 강력함
+scoreboard players set #hzStr mb 0
 scoreboard players set #pjEl mb -1
 scoreboard players set #pjKB mb 2
 scoreboard players set #pjRet mb 0
@@ -903,6 +907,8 @@ execute if score #cmKB tmp matches 1.. run function rlk:mboss/kb_src
 # combat overhaul C: the hit context for player/def/judge (boss class; kind 1 direct / sector / line / disc, 2 projectile,
 # 3 ring / full / mask; #mbNoDodge = no dodge and no i-frames, #mbNoParry = unparriable), the attacker = the boss body
 function rlk:mboss/hurt_ctx
+# 넘어뜨리는 세기: player/hit_in 이 읽고 0 으로 되돌린다. 매번 여기서 정하므로 앞 타격의 값이 남지 않는다(직접 타격 · 투사체 = 0)
+scoreboard players operation #hitStr sk = #mbStrIn mb
 execute as @a[tag=player,limit=1] run function rlk:player/hit_in
 scoreboard players set #mbNoParry mb 0
 scoreboard players set #mbNRNow mb 0
@@ -921,7 +927,8 @@ w('hurt', '''
 # #mbNoParry mb 1 = unparriable (a hazard / prop marked so, mbHzNP / mbPjNP); both 0 again after the call.
 # Chapter mode (AZ-CM, cm.md 13.3 / 13.4): one-shot inputs #mbNoRx (no player-side reaction; kept for the library
 # options, nothing reads it here: hz/hurt and pj/hit copy their hazard's / prop's option into it) and #mbSrc
-# (1 hazard, 2 projectile; 0 = a direct call); refused while #mbCine 1; after a call that reached the player the hit /
+# (1 hazard, 2 projectile; 0 = a direct call) and #mbHitStr (넘어뜨리는 세기 0 ~ 2, hz/hurt 가 판정의 mbHzStr 를 넣는다;
+# player/hit_in 이 #hitStr sk 로 읽는다); refused while #mbCine 1; after a call that reached the player the hit /
 # dodge events #mbHitEv #mbHitEl #mbHitSh #mbHitRA #mbHitSrc / #mbDodgeEv #mbDodgeOk (read and cleared by the module).
 # ar FN-1: an attacker with mbBol (a hazard / prop made with the Bond-of-Life option) finishes in mboss/hurt_bol.
 scoreboard players set #dodged tmp 0
@@ -929,6 +936,8 @@ scoreboard players operation #mbNRIn mb = #mbNoRx mb
 scoreboard players set #mbNoRx mb 0
 scoreboard players operation #mbSrcIn mb = #mbSrc mb
 scoreboard players set #mbSrc mb 0
+scoreboard players operation #mbStrIn mb = #mbHitStr mb
+scoreboard players set #mbHitStr mb 0
 execute unless entity @a[tag=player,scores={dead=0},limit=1] run return 0
 execute if score #mbSt mb matches 2 run return 0
 execute if score #mbCine mb matches 1 run return 0
@@ -1421,6 +1430,8 @@ scoreboard players operation @s mbHzFX -= #ox mb
 scoreboard players operation @s mbHzFZ -= #oz mb
 kill @e[tag=rlk_mb_hzax]
 function rlk:mboss/hz/init_draw
+# 플레이어를 넘어뜨리는 세기: 맞는 틱에 hz/hurt 가 읽는다
+scoreboard players operation @s mbHzStr = #hzStr mb
 # combat overhaul C: unparriable (#hzNoParry 1 / 2, else the default rule hz/np_def) and, for an unparriable hazard, the
 # warning glint when it is one to dodge and its own wind-up is the tell (hz/np_auto)
 scoreboard players operation @s mbHzNP = #hzNoParry mb
@@ -1788,6 +1799,7 @@ scoreboard players operation #mbKBDir mb = @s mbHzKD
 scoreboard players operation #mbNoDodge mb = @s mbHzND
 scoreboard players operation #mbNoParry mb = @s mbHzNP
 scoreboard players operation #mbNoRx mb = @s mbHzNR
+scoreboard players operation #mbHitStr mb = @s mbHzStr
 scoreboard players set #mbSrc mb 1
 function rlk:mboss/hurt
 scoreboard players set #mbNoDodge mb 0

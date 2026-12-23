@@ -15,6 +15,7 @@ scoreboard players operation #mbKBDir mb = @s mbHzKD
 scoreboard players operation #mbNoDodge mb = @s mbHzND
 scoreboard players operation #mbNoParry mb = @s mbHzNP
 scoreboard players operation #mbNoRx mb = @s mbHzNR
+scoreboard players operation #mbHitStr mb = @s mbHzStr
 scoreboard players set #mbSrc mb 1
 function rlk:mboss/hurt
 scoreboard players set #mbNoDodge mb 0

@@ -198,6 +198,9 @@ def build(W, ctx):
         '# F1 HR-25: its last tick plays the move clip again), then the decision when the recovery ran out.',
         f'execute if score #rec {OBJ} matches 1.. run scoreboard players remove #rec {OBJ} 1',
         f'function rlk:mboss/mv/turn {{max:{api.TRACK["deg"]}}}',
+        # 스킬에 끊긴 비틀거림(core/skc/go)은 클립보다 길다: 클립이 끝나면 선 자세로 숨을 쉰다(마지막 자세에서 굳지 않게)
+        *[f'execute if score #ai_fl {OBJ} matches {api.SKILL["stagger"] - api.CLIPS["flinch"][0]} if score #ph {OBJ} matches {FPS[p]} run {api.play(c)}'
+          for p, c in ((1, 'idle'), (2, 'idle2'))],
         f'execute if score #ai_fl {OBJ} matches 1 run {fn("ai/play_move")}',
         f'execute if score #ai_fl {OBJ} matches 1.. run scoreboard players remove #ai_fl {OBJ} 1',
         f'execute if score #ai_fl {OBJ} matches 1.. run return 0',

@@ -665,6 +665,10 @@ def setup_sc(dp, seed=1018, lv=4, hp=100000, player_level=5, cls=None):
     s.setsc('#mapType', 'room', 1)
     # the engine stubs a fight relies on
     s.cache['rlk:char/ronova/revive'] = ['scoreboard players set @s rnRev 1']
+    # 홍련의 모듈이 부르는 scarlet/ 만의 플레이어 함수. roguelike/ 의 나무에는 없으므로 빈 함수로 둔다
+    for f in ('player/shift/on', 'player/shift/off', 'player/sk/fx/cancel', 'player/sk/fx/down', 'player/kd/force'):
+        if not (s.root / f'{f}.mcfunction').exists():
+            s.cache['rlk:' + f] = []
     # the arena's look jobs while S1K's theme is missing (a theme-on dry build calls them): a no-op unless a test stubs them
     base_load = s.load
 

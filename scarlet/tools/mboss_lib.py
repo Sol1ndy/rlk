@@ -410,7 +410,7 @@ def _tenths(v):
 
 def hz_opts(act=None, el=None, kb=None, kbdir=None, y0=None, y1=None, r0=None, back=None,
             sfx=None, vis=None, col=None, linger=None, quiet=None, grp=False, nododge=None, rearm=None,
-            norx=None, safe_g=None, pm=None, pm_lethal=None, bol=None, noparry=None, glint=True):
+            norx=None, safe_g=None, pm=None, pm_lethal=None, bol=None, noparry=None, glint=True, strong=None):
     """Lines that set the one-shot options of the next hazard (reset after each create).
     grp=True: the hazard joins the current volley group #mbGrp (grp_new): one hit per group.
     nododge=1: no dodge and no i-frames help (#hzNoDodge). noparry=1 / 0 (combat overhaul C, #hzNoParry): unparriable /
@@ -426,7 +426,9 @@ def hz_opts(act=None, el=None, kb=None, kbdir=None, y0=None, y1=None, r0=None, b
     (#hzPm, 1..1000); pm_lethal=0: that hit never kills (#hzPmL; default 1 = lethal; only with pm), cm.md 13.11.
     ar FN-1 (scratchpad ar/contract.md 3.1): bol=N (1..100): a Bond-of-Life hazard (#hzBol): its raw damage x #mbBolRe
     mb / 100 (module-owned, unset = 100; a per-mille hit keeps its per mille), and a hit that reached the player sets
-    #mbHitBol mb N."""
+    #mbHitBol mb N.
+    strong=N (0..2): 플레이어를 넘어뜨리는 세기(#hzStr): 0 보통, 1 강함, 2 강력함(슈퍼아머도 깬다). 맞는 틱에 player/hit_in 이 #hitStr sk 로
+    읽는다."""
     out = []
     if grp:
         out.append('scoreboard players operation #hzGrp mb = #mbGrp mb')
@@ -446,12 +448,14 @@ def hz_opts(act=None, el=None, kb=None, kbdir=None, y0=None, y1=None, r0=None, b
     if noparry is not None:
         assert int(noparry) in (0, 1)
     assert glint or (noparry is not None and int(noparry) == 1), 'glint=False goes with noparry=1'
+    if strong is not None:
+        assert int(strong) in (0, 1, 2)
     if not glint:
         noparry = 2
     pairs = [('#hzAct', act), ('#hzEl', el), ('#hzKB', kb), ('#hzKBDir', kbdir), ('#hzSfx', sfx),
              ('#hzVis', vis), ('#hzCol', col), ('#hzLinger', linger), ('#hzQuiet', quiet),
              ('#hzNoDodge', nododge), ('#hzRearm', rearm), ('#hzNR', norx), ('#hzSafeG', safe_g),
-             ('#hzPm', pm), ('#hzPmL', pm_lethal), ('#hzBol', bol), ('#hzNoParry', noparry)]
+             ('#hzPm', pm), ('#hzPmL', pm_lethal), ('#hzBol', bol), ('#hzNoParry', noparry), ('#hzStr', strong)]
     for k, v in pairs:
         if v is not None:
             out.append(f'scoreboard players set {k} mb {int(v)}')

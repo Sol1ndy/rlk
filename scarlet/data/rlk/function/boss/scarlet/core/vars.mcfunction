@@ -54,6 +54,12 @@ scoreboard players set #ppf hr 0
 scoreboard players set #ultq hr 0
 scoreboard players set #hpp hr 0
 scoreboard players set #grc hr 0
+scoreboard players set #skc hr 0
+scoreboard players set #skd hr 0
+scoreboard players set #sks hr 0
+scoreboard players set #skf hr 0
+scoreboard players set #kd hr 0
+scoreboard players set #kdRe hr 0
 scoreboard players set #ai_d2 hr 0
 scoreboard players set #ai_mv hr 0
 scoreboard players set #ai_pht hr 0

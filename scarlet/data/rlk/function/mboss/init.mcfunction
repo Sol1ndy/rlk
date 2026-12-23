@@ -70,6 +70,7 @@ scoreboard objectives add mbPjNP dummy
 scoreboard objectives add mbHzPm dummy
 scoreboard objectives add mbHzPmL dummy
 scoreboard objectives add mbBol dummy
+scoreboard objectives add mbHzStr dummy
 bossbar add rlk:mboss {text:""}
 bossbar add rlk:mboss_state {text:""}
 bossbar add rlk:mboss_sub {text:""}

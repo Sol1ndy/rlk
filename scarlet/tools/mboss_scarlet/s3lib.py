@@ -200,16 +200,16 @@ def hz_tag(key):
             f'function {NS}core/hz_tag/{key}')
 
 
-def hz_opts(kb, grp=False, act=None, noparry=0, kbdir=None):
+def hz_opts(kb, grp=False, act=None, noparry=0, kbdir=None, strong=0):
     """The one-shot options of every hazard of 홍련: quiet (#hzQuiet 1, no framework outline or flash: no floor decal of
     any kind), no framework sound (the kit / stand-in sounds are the pattern's), physical (el api.HIT_EL = 0), knockback; noparry is
     always explicit (hr_design §2.1: 0 for a P hit - the default rule would flag the long lines and big discs -, 1 for an
-    N hit; the module draws its own flash, #mbNpOwn mb 1)."""
+    N hit; the module draws its own flash, #mbNpOwn mb 1). strong: 플레이어를 넘어뜨리는 세기(api.HIT_STR; 0 = 보통은 적지 않는다)."""
     assert int(noparry) in (0, 1)
-    return L.hz_opts(quiet=1, sfx=0, grp=grp, kb=kb, el=api.HIT_EL, act=act, noparry=int(noparry), kbdir=kbdir)
+    return L.hz_opts(quiet=1, sfx=0, grp=grp, kb=kb, el=api.HIT_EL, act=act, noparry=int(noparry), kbdir=kbdir, strong=strong or None)
 
 
-def hazard(key, hit, grp=False, tell=1, pos=None, dims=None, kbdir=None):
+def hazard(key, hit, grp=False, tell=1, pos=None, dims=None, kbdir=None, strong=0):
     """Lines that create the quiet hazard of api.HITS entry `hit`, striking `tell` ticks later. pos: execute
     subcommands for the origin (default: the body on the floor, aim = body yaw); dims: shape args override."""
     clip, event, shape, hdims, tier, kb, par = hit
@@ -217,7 +217,7 @@ def hazard(key, hit, grp=False, tell=1, pos=None, dims=None, kbdir=None):
     if shape == 'pdisc':
         shape = 'disc'
     assert shape in SHAPE_FN, (key, shape)
-    out = hz_opts(kb, grp=grp, noparry=1 if par == 'N' else 0, kbdir=kbdir)
+    out = hz_opts(kb, grp=grp, noparry=1 if par == 'N' else 0, kbdir=kbdir, strong=strong)
     call = SHAPE_FN[shape](*dims, tell, api.DMG[tier])
     where = pos or f'{AT_BODY} positioned ~ {CY} ~'
     out.append(f'execute {where} run {call}')
@@ -327,7 +327,7 @@ class PB:
             cond = f'if score #ph {OBJ} matches {api.PH["p1"] if ph == 1 else api.PH["p2"]}'
         g8 = (lambda ls: [gate(cond, x) for x in ls]) if cond else (lambda ls: ls)
         assert made >= 0 and tell_from <= t and made < t
-        self.at(made, g8(hazard(self.key, h, grp=bool(grp), tell=t - made, **kw)))
+        self.at(made, g8(hazard(self.key, h, grp=bool(grp), tell=t - made, strong=api.HIT_STR.get(self.key, {}).get(idx, 0), **kw)))
         rec = dict(t=t, idx=idx, tell=tell_from, grp=grp, kb=h[5], shape=h[2], tier=h[4], dims=h[3], parry=h[6], ph=ph,
                    made=made, cue=None, flash=[])
         if h[6] == 'P':

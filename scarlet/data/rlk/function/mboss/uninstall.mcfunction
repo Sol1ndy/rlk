@@ -111,3 +111,4 @@ scoreboard objectives remove mbPjNP
 scoreboard objectives remove mbHzPm
 scoreboard objectives remove mbHzPmL
 scoreboard objectives remove mbBol
+scoreboard objectives remove mbHzStr

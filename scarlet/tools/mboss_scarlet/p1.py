@@ -477,7 +477,7 @@ def dash_through(pb, key, go, cut, row=0, grp=True):
     pb.at(go, fn(f'p/{key}/dash'))
     pb.motions.append((go, cut, 'dash'))
     ds = f'at {DS_M} rotated as {DS_M}'
-    hl = S.hz_opts(h[5], grp=grp, noparry=1 if h[6] == 'N' else 0)
+    hl = S.hz_opts(h[5], grp=grp, noparry=1 if h[6] == 'N' else 0, strong=api.HIT_STR.get(key, {}).get(row, 0))
     hl += [f'execute {ds} positioned ~ {CY} ~ run function rlk:mboss/hz/line with storage {DASH_STO}', S.hz_tag(key)]
     pb.at(cut - 1, hl)
     pb.at(cut + 1, f'kill @e[type=minecraft:marker,tag={DS_T}]')

@@ -35,5 +35,7 @@ execute if score #tst hr matches 35 run return run function rlk:boss/scarlet/tes
 execute if score #tst hr matches 36 run return run function rlk:boss/scarlet/test/cs1_skip
 execute if score #tst hr matches 37 run return run function rlk:boss/scarlet/test/gauge
 execute if score #tst hr matches 38 run return run function rlk:boss/scarlet/test/bal1
+execute if score #tst hr matches 39 run return run function rlk:boss/scarlet/test/kd
+execute if score #tst hr matches 40 run return run function rlk:boss/scarlet/test/skc
 execute if score #tst hr matches 80 run return run function rlk:boss/scarlet/test/floor
 execute if score #tst hr matches 99 run return run function rlk:boss/scarlet/test/hold

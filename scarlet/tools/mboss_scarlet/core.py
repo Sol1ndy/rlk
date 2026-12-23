@@ -15,7 +15,8 @@ revive wait, 3 the judged deflect goes on to the repel, 4 the judged G1 fail goe
 its end state, 7 the repel -> its end state, 8 a lead-in again from 0, 9 CS0 -> its end state). #fl the reserved floor step
 (1 CS1, 2 lead5). #inv the core's invulnerable window (rlk_mb_inv = #inv or the ghost tag or A6 ticks 0-4: core/inv).
 #gau the gauge (tenths of a segment). #pp a perfect parry seen this tick, #ppf the flinch it started, #ultq ult follows the
-running rings, #hpp her hits that landed since the last tick.
+running rings, #hpp her hits that landed since the last tick. #skc #skd #sks #skf #kd #kdRe 플레이어의 베타 스킬에 대한 반응: 끊기 ·
+비틀거림 · 넉다운 · 실드 게이지(skill_files; 스킬의 코어가 세우는 점수와 약속은 on_hit).
 """
 import math
 
@@ -231,6 +232,12 @@ def build(W, ctx):
         fn('core/look'),
         f'execute if score #mbFloorHit mb matches 1 run {fn("core/floor_hit")}',
         f'execute if score #mbFloor mb matches 1.. if score @s mhpC <= #mbFloor mb run {fn("core/floor_hit")}',
+        # 이 틱에 들어온 스킬(on_hit 은 점수만 세운다). 바닥에 닿았는지 본 뒤여야 넉다운을 거를 수 있고, 상태 틱보다 앞이어야 이 틱의 타격이 나가지
+        # 않는다. 실드의 조각은 끊기가 카드를 치운 뒤에 낸다
+        f'execute if score #kdRe {OBJ} matches 1.. run scoreboard players remove #kdRe {OBJ} 1',
+        f'execute if score #skf {OBJ} matches 1.. run scoreboard players remove #skf {OBJ} 1',
+        f'execute if score #skc {OBJ} matches 1 run {fn("core/skc/go")}',
+        f'execute if score #sks {OBJ} matches 1.. run {fn("shield/break")}',
         fn('core/state'),
         # round X (x_brief rulings 1-2, body.py): the body rule after every move of this fight tick (P1 / P2 / the gauntlets)
         ] + [f'execute if score #ph {OBJ} matches {PH[k]} at @s run {fn("core/body")}' for k in ('p1', 'a8', 'p2', 'a13')]
@@ -255,6 +262,7 @@ def build(W, ctx):
     w('core/state', [
         '# The state of the phase (@s = body).',
         f'execute if score #rp {OBJ} matches 1 run return run {fn("core/replay/tick")}',
+        f'execute if score #kd {OBJ} matches 1.. run return run {fn("core/kd/tick")}',
         f'execute if score #ph {OBJ} matches {PH["p1"]} run return run {fn("core/fp")}',
         f'execute if score #ph {OBJ} matches {PH["p2"]} run return run {fn("core/fp")}',
         f'execute if score #ph {OBJ} matches {PH["a8"]} run return run {fn("core/g/tick")}',
@@ -311,6 +319,7 @@ def build(W, ctx):
         f'scoreboard players operation #t5 {OBJ} -= #h4 {OBJ}',
         f'execute if score #t5 {OBJ} matches ..{api.COUNTER_TRIGGER["window"]} run {sset("#ctr", 1)}'])
     pattern_files(W, ctx)
+    skill_files(W)
     phase_files(W, ctx)
     seq_runner(W, ctx)
     look_files(W)
@@ -535,6 +544,9 @@ def pattern_files(W, ctx):
                  f'execute if score #rvw {OBJ} matches 1.. run return fail',
                  f'execute if score #inv {OBJ} matches 1.. run return fail',
                  f'execute if score #fl {OBJ} matches 1.. run return fail',
+                 # 스킬에 끊겨 내려오는 중 · 넉다운에서 일어나는 중(누워 있을 때는 된다: core/kd/grog)
+                 f'execute if score #skf {OBJ} matches 1.. run return fail',
+                 f'execute if score #kd {OBJ} matches 1..{kip} run return fail',
                  'execute if entity @s[tag=rlk_hr_ghost] run return fail',
                  'execute if entity @s[tag=rlk_mb_inv] run return fail']
       + [f'execute if score #pat {OBJ} matches {TID[k]} if score #pt {OBJ} matches {a}..{b if b is not None else ""} run return fail'
@@ -544,10 +556,14 @@ def pattern_files(W, ctx):
     w('bal_on', ['# @s = body: the break. The pattern goes (hazards, locks, the ghost state, the blade look; an airborne body is put',
                  f'# on the floor), the gauge stays, the queued reactions go (core/trig0); clip grog_in ({gin} t: the guard is smashed',
                  '# open, she falls onto her back).',
-                 fn('core/cancel_pat0'), sset('#ai_fl', 0), fn('core/trig0'), api.play('grog_in')])
+                 '# 스킬의 타가 균형까지 깼으면 패턴은 스킬이 끊은 것으로 치운다(예고 카드까지). 넉다운으로 누워 있었으면 다시 넘어지지 않고 이어 간다.',
+                 f'execute if score #skc {OBJ} matches 1 if score #pat {OBJ} matches 1.. run {fn("core/skc/cut")}', sset('#skf', 0),
+                 fn('core/cancel_pat0'), sset('#ai_fl', 0), fn('core/trig0'),
+                 f'execute if score #kd {OBJ} matches 1.. run return run {fn("core/kd/grog")}', api.play('grog_in')])
     w('core/trig0', ['# HA-02 (review H-A, lead ruling): the reactions queued "while she recovers" go at the groggy\'s start and end (@s any):',
                      '# the counter trigger and its hit count, the flinch, the skill trigger (on_hit feeds none of them while groggy).',
-                     sset('#ctr', 0), sset('#flq', 0), sset('#a6q', 0), sset('#hits', 0)])
+                     '# 스킬의 끊기 · 넉다운도: 균형을 깬 타의 것이 남아 있으면 그로기가 끝난 뒤에야 비틀거린다.',
+                     sset('#ctr', 0), sset('#flq', 0), sset('#a6q', 0), sset('#hits', 0), sset('#skc', 0), sset('#skd', 0)])
     w('bal_tick', ['# @s = body, instead of the hook tick while groggy: the clock, the looks, the ambience; a floor reached now is',
                    f'# reserved and cuts the groggy to its kip-up (grgT {kip}); down (loop) once grog_in ended, kipup in the last {kip} t;',
                    '# hittable all along. Her hits\' events are dropped (no gauge charge while groggy).',
@@ -557,6 +573,7 @@ def pattern_files(W, ctx):
                    f'execute if score #fl {OBJ} matches 1.. if score @s grgT matches {kip + 1}.. run scoreboard players set @s grgT {kip}']
       + ([fn('core/amb')] if api.K.p('ambient_p1') and api.K.p('ambient_p2') else [])
       + [fn('core/inv'), fn('core/ev0'),
+         f'execute if score #sks {OBJ} matches 1.. run {fn("shield/break")}',
          f'execute if score @s grgT matches {GRG - gin} run {api.play("down")}',
          f'execute if score @s grgT matches {kip} run {api.play("kipup")}',
          api.rig('tick')])
@@ -589,6 +606,96 @@ def pattern_files(W, ctx):
 
 
 BAL_REFUSE = {}          # pattern -> [(first, last #pt tick), ...] bal_ok refuses (tests; last None = to the end)
+
+
+# ================================================================================================== the player's beta skills
+def skill_files(W):
+    """플레이어의 베타 스킬에 맞았을 때의 반응. 스킬의 코어는 combat/apply 앞에서 점수(#skillDmg #skDown #skShield tmp)만 세우고, 나머지는
+    모두 여기서 한다: on_hit -> core/skc/hit(점수) -> 같은 틱의 core/fight -> core/skc/go. 정말 끊었을 때 player/sk/fx/cancel, 정말 넘어졌을 때
+    player/sk/fx/down 을 몸으로, 몸 자리에서(down 은 공중이면 그 아래 바닥에서) 부른다."""
+    w = W.w
+    SK = api.SKILL
+    kip, gin = api.BAL['kip'], api.BAL['grog_in']
+    lie, loop = SK['down'] - gin, api.CLIPS['down'][0]            # 다 넘어진 때의 #kd, down 의 길이
+    grog = 100                                                    # 그로기의 길이(build_balance.py 의 #grg3 bal)
+    ph12 = f'execute unless score #ph {OBJ} matches {PH["p1"]} unless score #ph {OBJ} matches {PH["p2"]} run return 0'
+    w('core/skc/hit', [
+        '# 베타 스킬의 타격(on_hit): 끊기(#skc)와 넉다운(#skd)을 이 틱의 core/fight 에 맡긴다. combat/apply 한가운데이므로 점수만 세운다.',
+        '# core/hit_rec 을 거치지 않으므로 세 번 찌르는 스킬이 반격을 부르지 않는다.',
+        sset('#skc', 1), f'execute if score #skDown tmp matches 1 run {sset("#skd", 1)}'])
+    w('core/skc/go', [
+        '# 이 틱에 스킬에 맞았다(@s = 몸): 도는 패턴을 끊고 비틀거린다(쉬는 중이면 비틀거리기만). 넉다운이면 넘어진다: 체력이 바닥(#fl)에 닿았거나',
+        '# 일어난 지 얼마 안 됐으면(#kdRe) 끊기만 한다. 1 · 2페이즈의 싸움에서만(장면 · 등장 다시 보기에서는 아무 일도 없다).',
+        '# ai/rec_start 가 클립과 #rec · #ai_fl 을 새로 정하므로 그 뒤에 덮어쓴다. 비틀거리는 클립은 맨 끝: 앞의 취소가 도는 클립을 다시 트는 패턴이 있다(q).',
+        f'scoreboard players operation #t5 {OBJ} = #skd {OBJ}', fn('core/trig0'), ph12,
+        f'execute if score #rp {OBJ} matches 1.. run return 0',
+        f'execute if score #inv {OBJ} matches 1.. run return 0',
+        # unless: 이 점수가 없던 버전에서 저장한 싸움에는 #kdRe 가 아직 없다
+        f'execute if score #t5 {OBJ} matches 1 if score #fl {OBJ} matches 0 unless score #kdRe {OBJ} matches 1.. run return run {fn("core/kd/start")}',
+        f'execute if score #pat {OBJ} matches 1.. run {fn("core/skc/cut")}',
+        sset('#ai_nx', 0), fn('ai/rec_start'),
+        f'execute if score #rec {OBJ} matches ..{SK["rec"] - 1} run {sset("#rec", SK["rec"])}',
+        sset('#ai_fl', SK['stagger']), api.play('flinch')])
+    keep = 'rlk_hr_skp'                                           # 끊는 동안만 붙는 꼬리표
+    amb = '@e[type=minecraft:item_display,tag={}]'
+    w('core/skc/cut', [
+        '# 스킬이 도는 패턴을 끊는다(@s = 몸). 패턴의 취소가 판정 · 표식 · 칼빛 · 유령 모습을 치우고, 꼬리표가 없는 예고 카드와 화면 덮개, 앞 패턴이 끝나며',
+        '# 두고 간 판정은 여기서 이 틱에 치운다: 남으면 오지 않을 공격을 보고 피하게 된다. 배경의 꽃잎은 남긴다.',
+        '# 필살기(공간 참, 거기로 이어질 회전 월륜)는 끊겨도 쓴 것으로 친다: 게이지가 남으면 다음 결정에서 바로 다시 시작한다(ai/decide).',
+        f'execute if score #pat {OBJ} matches {TID["ult"]} run {sset(api.GAUGE_FP, 0)}',
+        f'execute if score #pat {OBJ} matches {TID["rings"]} if score #ultq {OBJ} matches 1 run {sset(api.GAUGE_FP, 0)}',
+        sset('#mx_rep', 0),
+        f'# 공중이면 한 틱에 바닥으로 옮기지 않고 {SK["fall"]}틱에 걸쳐 내려온다(core/ground_to 가 #skf 를 본다). 서 있었으면 내려올 것이 없다.',
+        sset('#skf', SK['fall']), fn('core/cancel_pat0'),
+        f'execute unless entity @s[tag=rlk_mb_mv] run {sset("#skf", 0)}', f'kill @e[tag={api.TAGS["pat"]}]']
+      + ([f'tag {amb.format(api.KIT_AMBIENT_TAG + ",tag=!" + api.KIT_KEEP_TAG)} add {keep}',
+          f'tag {amb.format(keep)} add {api.KIT_KEEP_TAG}', K.fixed('clear'),
+          f'tag {amb.format(keep)} remove {api.KIT_KEEP_TAG}', f'tag {amb.format(keep)} remove {keep}',
+          fn('fx/hud/e/ov_off')] if K._on() else [])
+      + ['execute at @s run function rlk:player/sk/fx/cancel'])
+    w('core/kd/start', [
+        f'# 넉다운(@s = 몸): 등으로 넘어진다. #kd = 남은 틱(이 틱의 core/kd/tick 이 {SK["down"]} 으로 만든다). 그로기의 시계 grgT 를 쓰지 않는다: 받는',
+        '# 피해가 커지고 균형 게이지가 비었다 차는 것이 딸려 온다. 넉다운에서는 피해가 평소와 같다.',
+        f'execute if score #pat {OBJ} matches 1.. run {fn("core/skc/cut")}',
+        sset('#ai_nx', 0), sset('#ai_fl', 0), sset('#kd', SK['down'] + 1), api.play('grog_in'),
+        '# 바닥에 그리는 고리와 먼지이므로, 공중에서 끊겨 넘어질 때도 그녀 아래의 바닥에서 부른다.',
+        f'execute at @s positioned ~ {CY} ~ run function rlk:player/sk/fx/down'])
+    w('core/kd/tick', [
+        f'# 넉다운의 한 틱(@s = 몸; core/state 에서 페이즈의 틱 대신): 넘어짐 {gin}틱 -> 누움 -> 남은 {kip}틱에 차고 일어남. 맞을 수 있다. 끊기기 직전에 들어간',
+        '# 제 타격의 사건은 평소대로 읽는다(core/ev). 누운 사이에 체력이 바닥에 닿으면 바로 일어난다: 다음 결정에서 장면으로 넘어간다.',
+        f'scoreboard players remove #kd {OBJ} 1', fn('core/ev'),
+        f'execute if score #fl {OBJ} matches 1.. if score #kd {OBJ} matches {kip + 1}..{lie} run {sset("#kd", kip)}',
+        f'execute if score #kd {OBJ} matches {lie} run {fn("core/kd/lie")}',
+        f'execute if score #kd {OBJ} matches {kip} run {api.play("kipup")}',
+        f'execute if score #kd {OBJ} matches ..0 run {fn("core/kd/end")}'])
+    w('core/kd/lie', [
+        f'# 다 넘어졌다(@s = 몸): down 을 {SK["down_in"]}틱부터 보인다. {lie - kip}틱 뒤 kipup 이 시작하는 자세에서 나오게 하려는 것이다.',
+        api.play('down'), f'scoreboard players set @s hrRigT {SK["down_in"] - 1}'])
+    w('core/kd/end', [
+        f'# 일어섰다(@s = 몸): 그로기 뒤와 같은 {api.GROGGY_RECOVER}틱의 쉼 뒤에 다시 싸운다. {SK["refuse"]}틱 동안은 넉다운에도 끊기기만 한다. 시험의 멈춤(#lock)',
+        '# 에서는 쉼이 돌지 않으므로 걷는 클립 대신 서 있는다.',
+        sset('#kd', 0), sset('#kdRe', SK['refuse']), fn('core/trig0'), fn('ai/rec_start'), sset('#rec', api.GROGGY_RECOVER),
+        *[f'execute if score #lock {OBJ} matches 1 if score #ph {OBJ} matches {PH[p]} run {api.play(c)}' for p, c in (('p1', 'idle'), ('p2', 'idle2'))]])
+    w('core/kd/grog', [
+        '# 넘어지는 중이나 누운 사이에 균형이 깨졌다(@s = 몸, bal_on): 자세를 그대로 두고 그로기로 이어 간다. grgT 를 도는 클립에 맞춘다: 넘어지는 중이면',
+        f'# 끝에서 down 이 이어지고, 누워 있으면 bal_tick 이 down 을 다시 트는 틱이 그 클립의 처음과 겹친다(그로기 {2 * loop + 1} ~ {3 * loop}틱). 다시',
+        '# 넘어지지 않는 틱은 일어선 뒤부터 센다.',
+        f'scoreboard players operation @s grgT = #kd {OBJ}',
+        f'execute if score #kd {OBJ} matches {lie + 1}.. run scoreboard players add @s grgT {grog - SK["down"]}',
+        f'execute if score #kd {OBJ} matches ..{lie} run scoreboard players add @s grgT {loop}',
+        f'execute if score #kd {OBJ} matches ..{loop} run scoreboard players add @s grgT {loop}',
+        sset('#kd', 0), sset('#kdRe', SK['refuse'])])
+    w('core/kd/re', [
+        '# /reload 이 넉다운 도중에 몸을 서 있는 자세로 다시 만들었다(@s = 몸): 멈춘 틱의 자세로 되돌린다(다음 rig/tick 이 hrRigT 다음 틱을 보인다).',
+        f'execute if score #kd {OBJ} matches {lie + 1}.. run {api.play("grog_in")}',
+        f'execute if score #kd {OBJ} matches {kip + 1}..{lie} run {api.play("down")}',
+        f'execute if score #kd {OBJ} matches ..{kip} run {api.play("kipup")}',
+        sset('#t', SK['down']),
+        f'execute if score #kd {OBJ} matches {kip + 1}..{lie} run {sset("#t", lie + SK["down_in"])}',
+        f'execute if score #kd {OBJ} matches ..{kip} run {sset("#t", kip)}',
+        f'scoreboard players operation #t {OBJ} -= #kd {OBJ}',
+        f'execute if score #t {OBJ} matches {loop}.. run scoreboard players remove #t {OBJ} {loop}',
+        f'scoreboard players operation @s hrRigT = #t {OBJ}'])
 
 
 # ================================================================================================== phases
@@ -819,6 +926,8 @@ def helper_files(W):
                       f'execute at @s positioned ~ {CY} ~ if function rlk:mboss/mv/ok run return run {fn("core/ground_to")}',
                       f'execute positioned as {S.ARENA_M} positioned ~ {CY} ~ run {fn("core/ground_to")}'])
     w('core/ground_to', ['# @s = body, at the floor spot core/ground found: there at once, her model with her (S.RIG_NOW).',
+                         '# 스킬에 끊겼으면(#skf) 미끄러져 내려온다.',
+                         f'execute if score #skf {OBJ} matches 1.. run return run function rlk:mboss/mv/glide {{t:{api.SKILL["fall"]}}}',
                          'tp @s ~ ~ ~'] + ([S.RIG_NOW] if S.RIG_NOW else []))
     w('core/clamp', ['# @s = a marker on the floor: 0.5 b toward the arena axis until mv/ok passes there (at most 60 steps; the',
                      '# guaranteed fallback is the axis itself).',
@@ -858,9 +967,14 @@ def hooks(W, ctx):
         '# Hook on_hit (@s = body inside combat/apply, before apply_mods; scores only): a hit while she recovers / idles feeds the',
         '# counter trigger. HA-02: none of it while the balance groggy runs (grgT; the punish window queues no reaction).',
         f'# A6 HOOK: the skill trigger is the score #a6q {OBJ} (1 = run ai/a6 at the next fight tick, core/fp). roguelike/ set it',
-        '# here for a character skill / burst hit (#skillDmg tmp 1); this pack has no skills, so NOTHING sets it now. A future',
-        f'# trigger sets `scoreboard players set #a6q {OBJ} 1` (any executor) while she fights.',
+        '# here for a character skill / burst hit (#skillDmg tmp 1). 이 꾸러미에서는 아무도 세우지 않는다: A6 는 무적이 되어 등 뒤로 순간이동하는',
+        '# 회피라, 패턴을 끊는 베타 스킬과 반대다.',
+        '# 베타 스킬: 스킬의 코어가 combat/apply 앞에서 세우고 바로 뒤에 0 으로 되돌리는 점수. #skillDmg tmp 1 = 끊고 비틀거린다, #skDown tmp 1 =',
+        '# 넉다운까지, #skShield tmp <n> = 실드 게이지 n 칸. 넉다운으로 누워 있는 동안의 타격은 반격도 움찔도 부르지 않고 다시 끊지도 않는다.',
+        f'execute if score #skillDmg tmp matches 1 if score #skShield tmp matches 1.. run scoreboard players operation #sks {OBJ} += #skShield tmp',
         f'execute if score @s grgT matches 1.. run return 0',
+        f'execute if score #kd {OBJ} matches 1.. run return 0',
+        f'execute if score #skillDmg tmp matches 1 run return run {fn("core/skc/hit")}',
         f'execute if score #pat {OBJ} matches 0 if score #ph {OBJ} matches {PH["p1"]} run {fn("core/hit_rec")}',
         f'execute if score #pat {OBJ} matches 0 if score #ph {OBJ} matches {PH["p2"]} run {fn("core/hit_rec")}'])
     w('aux_hit', ['# Hook aux_hit: 홍련 has no aux objects (framework default).'])
@@ -959,6 +1073,7 @@ def hooks(W, ctx):
                         fn('core/cancel_d')] + cancels
       + [sset('#pat', 0), sset('#pt', 0), sset('#done', 0), sset('#sqn', 0), sset('#sqdone', 0), sset('#sq_sig', 0),
          sset('#rvw', 0), sset('#grs', 0), sset('#rp', 0), sset('#ppf', 0), sset('#ultq', 0),
+         *[sset(x, 0) for x in ('#skc', '#skd', '#sks', '#skf', '#kd', '#kdRe')],
          f'kill @e[tag={api.TAGS["pat"]}]', f'kill @e[tag={api.TAGS["cut"]}]', f'kill @e[type=minecraft:marker,tag={S.LOCK_T}]',
          f'execute as {S.BODY[:-1]},tag=rlk_mb_mv] run function rlk:mboss/mv/stop'])
     w('death_start', [
@@ -1011,6 +1126,7 @@ def hooks(W, ctx):
         f'execute if score #ph {OBJ} matches {PH["p1"]} if score #pat {OBJ} matches 1.. run {fn("core/cancel_pat")}',
         f'execute if score #ph {OBJ} matches {PH["p2"]} if score #pat {OBJ} matches 1.. run {fn("core/cancel_pat")}',
         f'execute if score @s grgT matches 1.. run {fn("core/grog_re")}',
+        f'execute if score #kd {OBJ} matches 1.. run {fn("core/kd/re")}',
         f'execute if score #ph {OBJ} matches {PH["cs1"]}.. run {fn("core/re/look")}',
         f'execute if score #ph {OBJ} matches {PH["cs1"]} run return run {fn("core/re/cs1")}',
         f'execute if score #ph {OBJ} matches {PH["lead60"]} run return run {fn("core/re/lead")}',
@@ -1103,6 +1219,7 @@ def tests(W, ctx):
     table = {19: 'test/groggy', 20: 'test/cs1', 21: 'test/a8', 22: 'test/a8_0', 23: 'test/a8_fail', 24: 'test/repel', 26: 'test/lead',
              27: 'test/a13', 28: 'test/a13_0', 29: 'test/a13_fail', 30: 'test/intro', 32: 'test/look_crimson',
              33: 'test/p2', 34: 'test/hp5', 35: 'test/skip100', 36: 'test/cs1_skip', 37: 'test/gauge', 38: 'test/bal1',
+             39: 'test/kd', 40: 'test/skc',
              80: 'test/floor', 99: 'test/hold'}
     assert set(table) | {TID[k] for k in api.P1 + api.P2 if k not in GAUNT} == set(api.TEST_IDS), sorted(set(api.TEST_IDS) ^ (set(table) | {TID[k] for k in api.P1 + api.P2 if k not in GAUNT}))
     for tid, rel in table.items():
@@ -1152,6 +1269,11 @@ def tests(W, ctx):
                     f'execute if score #mbSt mb matches 0 run {fn("core/intro/done")}',
                     'execute if score @s grgT matches 1.. run return 0', 'tag @s remove rlk_bal_pend',
                     'scoreboard players set @s bal 1', 'scoreboard players operation @s balT = #rd3 bal', 'function rlk:bal/ui/draw'])
+    # 스킬 없이 스킬에 맞은 것처럼: 도는 패턴을 멈추지 않고 부르므로 끊기는 모습을 볼 수 있다. 실제 타격이 들어가지 않는 때(무적 · 그로기)에는 아무 일도 없다
+    skill = [f'execute if score #mbSt mb matches 0 run {fn("core/intro/done")}', 'execute if entity @s[tag=rlk_mb_inv] run return 0',
+             'execute if score @s grgT matches 1.. run return 0', f'execute if score #kd {OBJ} matches 1.. run return 0']
+    w('test/kd', ['# Test 39: 넉다운(다시 넘어지지 않는 틱은 없던 것으로 한다).', *skill, sset('#kdRe', 0), sset('#skc', 1), sset('#skd', 1)])
+    w('test/skc', ['# Test 40: 스킬로 끊기(도는 패턴을 끊고 비틀거린다).', *skill, sset('#skc', 1)])
     w('test/hp5', ['# Test 34: HP = the 5 % floor + 1.', f'execute if score #mbSt mb matches 0 run {fn("core/intro/done")}',
                    f'scoreboard players operation @s mhpC = #fl5 {OBJ}', 'scoreboard players add @s mhpC 1'])
     w('test/floor', ['# Test 80: HP = the next floor + 1 (P1: 60 %, later 5 %).', f'execute if score #mbSt mb matches 0 run {fn("core/intro/done")}',

@@ -8,7 +8,8 @@
 # #mbNoParry mb 1 = unparriable (a hazard / prop marked so, mbHzNP / mbPjNP); both 0 again after the call.
 # Chapter mode (AZ-CM, cm.md 13.3 / 13.4): one-shot inputs #mbNoRx (no player-side reaction; kept for the library
 # options, nothing reads it here: hz/hurt and pj/hit copy their hazard's / prop's option into it) and #mbSrc
-# (1 hazard, 2 projectile; 0 = a direct call); refused while #mbCine 1; after a call that reached the player the hit /
+# (1 hazard, 2 projectile; 0 = a direct call) and #mbHitStr (넘어뜨리는 세기 0 ~ 2, hz/hurt 가 판정의 mbHzStr 를 넣는다;
+# player/hit_in 이 #hitStr sk 로 읽는다); refused while #mbCine 1; after a call that reached the player the hit /
 # dodge events #mbHitEv #mbHitEl #mbHitSh #mbHitRA #mbHitSrc / #mbDodgeEv #mbDodgeOk (read and cleared by the module).
 # ar FN-1: an attacker with mbBol (a hazard / prop made with the Bond-of-Life option) finishes in mboss/hurt_bol.
 scoreboard players set #dodged tmp 0
@@ -16,6 +17,8 @@ scoreboard players operation #mbNRIn mb = #mbNoRx mb
 scoreboard players set #mbNoRx mb 0
 scoreboard players operation #mbSrcIn mb = #mbSrc mb
 scoreboard players set #mbSrc mb 0
+scoreboard players operation #mbStrIn mb = #mbHitStr mb
+scoreboard players set #mbHitStr mb 0
 execute unless entity @a[tag=player,scores={dead=0},limit=1] run return 0
 execute if score #mbSt mb matches 2 run return 0
 execute if score #mbCine mb matches 1 run return 0
@@ -38,6 +41,8 @@ execute if score #cmKB tmp matches 1.. run function rlk:mboss/kb_src
 # combat overhaul C: the hit context for player/def/judge (boss class; kind 1 direct / sector / line / disc, 2 projectile,
 # 3 ring / full / mask; #mbNoDodge = no dodge and no i-frames, #mbNoParry = unparriable), the attacker = the boss body
 function rlk:mboss/hurt_ctx
+# 넘어뜨리는 세기: player/hit_in 이 읽고 0 으로 되돌린다. 매번 여기서 정하므로 앞 타격의 값이 남지 않는다(직접 타격 · 투사체 = 0)
+scoreboard players operation #hitStr sk = #mbStrIn mb
 execute as @a[tag=player,limit=1] run function rlk:player/hit_in
 scoreboard players set #mbNoParry mb 0
 scoreboard players set #mbNRNow mb 0
