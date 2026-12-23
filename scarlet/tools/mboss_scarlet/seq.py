@@ -45,9 +45,11 @@ Round V (lane VC, tools/dev/plan/combat/v_brief.md §3 "VC"; the facts in review
 - the camera: empty item_displays seen from 4 blocks behind (F5), keyframes the client interpolates, every rotation on the
   360 / 256 grid, cuts between settled cameras (cam.py);
 - her lines in a locked sequence are drawn on the camera's text_display (lower third, dark backdrop; say()); the kit's
-  subtitle line only when no camera holds the player (the developer mode, a run that lost its lock);
+  subtitle line only when no camera holds the player (the developer mode, a run that lost its lock); a line without a text
+  (api.LINES) draws nothing, and while no line and no prompt has one the sequences never touch the camera's texts;
 - the skip is the jump key held SKIP_HOLD ticks (seq/<name>/skipin; Shift ends a spectate inside the game and stays
-  free), its prompt the camera's hint text; the core's own Shift input (core/skip) rests while #skip hr is -1;
+  free), its prompt (api.SKIP_TEXT, none while empty) the camera's hint text; the core's own Shift input (core/skip) rests
+  while #skip hr is -1;
 - an instant move of her body is followed by RIG_NOW: the rig's follow runs in the tick's stale execution position, so
   without it her model stays where the body was until the body moves again (the 11-11 test: the CS0 skip showed an empty
   mark and she popped in when the fight began).
@@ -100,7 +102,6 @@ CAM = {1: L.cam_sel(1), 2: L.cam_sel(2)}
 # follow's cache; rig/tick's own follow later in the tick runs in the stale execution position of the hook)
 RIG_NOW = f'execute at @s rotated as @s rotated ~ 0 run {api.rig("follow_now")}'
 SKIP_FP, SKIP_STEP_FP, SKIP_DONE_FP, SKIP_NOW_FP = '#sq_sk', '#sq_sks', '#sq_skd', '#sq_skn'   # the skip input (skipin)
-SKIP_KEY_HINT = api.SKIP_HINT                                        # the pack's control hint after api.SKIP_TEXT (in words)
 SKIP_COLS = ('#A8A8B0', '#BEBEC5', '#D3D3D9', '#E9E9EC', '#FFFFFF')   # the prompt brightening in api.SKIP_STEPS steps
 LINE_GAP = 2                                                         # ticks per typing step (two syllables per step)
 TYPE_SND = 'execute as @a[tag=player] at @s run playsound minecraft:block.note_block.hat voice @s ~ ~ ~ 0.3 1 0'
@@ -271,7 +272,11 @@ def her_of(name):
 # the kit's own typing sound, held for api.LINE_AT's ticks on screen, a line of api.LINE_PAGES as consecutive pages (the hold
 # split by their lengths). The text is in the world, 0.3 b before the lens: a full-screen overlay (a title) covers it, so
 # nothing is ever typed over the black of a skip. Without a held player (the developer mode, a run that lost its lock)
-# there is no camera text: the kit's subtitle line plays instead.
+# there is no camera text: the kit's subtitle line plays instead. A line whose text is empty adds nothing to the timeline.
+LINE_OFF = L.cam_line(None) if api.CAM_TEXT else []                 # the camera's line / hint cleared: only while one can be up
+HINT_OFF = L.cam_hint(None) if api.CAM_TEXT else []
+
+
 def line_steps(lid, hold):
     """[(dt, text | None)]: the camera-text steps of line `lid` on its own clock (None = cleared at its end)."""
     pages = api.LINE_PAGES.get(lid) or (api.LINES[lid],)
@@ -293,6 +298,8 @@ def line_steps(lid, hold):
 
 def say(s, t, lid, cond=''):
     """Line `lid` from tick t of timeline s (cond: an execute condition for both drawings)."""
+    if not api.LINES[lid]:
+        return s
     hold = api.LINE_AT[lid][2]
     held = f'entity @a[tag=player,tag={HOLD_TAG}]'
     kit = line(lid)
@@ -380,25 +387,28 @@ def skip_cams(tr, shot):
 def skip_files(W, name, tr):
     """seq/<name>/skipin (+ skipgo, skipoff): the skip input of a locked sequence, every tick of it (@s = the body): the jump
     key held api.SKIP_HOLD ticks inside api.SKIP[name]['window'] (Shift ends a spectate inside the game: it is no input
-    here); the prompt 「⊙ 건너뛰기 · (점프 키) 길게」 on the camera's hint text, brightening in api.SKIP_STEPS steps (on the action
-    bar when no camera holds the player). The core's own Shift input rests (#skip hr -1: core/skip returns at once); its test
-    hook #skp hr (the skip at that tick) is honoured here."""
+    here); while api.SKIP_TEXT is set, the prompt on the camera's hint text, brightening in api.SKIP_STEPS steps (on the
+    action bar when no camera holds the player). The core's own Shift input rests (#skip hr -1: core/skip returns at once);
+    its test hook #skp hr (the skip at that tick) is honoured here."""
     base = f'{SEQ}/{name}'
     (lo, hi), to = api.SKIP[name]['window'], api.SKIP[name]['to']
     held = f'entity @a[tag=player,tag={HOLD_TAG}]'
     comp = lambda k: (f'{{text:"",extra:[{{text:"{api.SKIP_TEXT}",color:"{SKIP_COLS[k]}"}},'      # noqa: E731
                       f'{api.skip_hint_c(SKIP_COLS[0])}]}}')
     rows = []
-    for k in range(api.SKIP_STEPS + 1):
+    for k in range(api.SKIP_STEPS + 1 if api.SKIP_TEXT else 0):
         a, b = (0, 0) if k == 0 else ((k - 1) * 5 + 1, k * 5 if k < api.SKIP_STEPS else api.SKIP_HOLD - 1)
         rng = f'{a}..{b}' if a != b else str(a)
         rows += [*gate(f'if score {SKIP_FP} {OBJ} matches {rng} unless score {SKIP_STEP_FP} {OBJ} matches {k}', L.cam_hint(comp(k))),
                  f'execute if score {SKIP_FP} {OBJ} matches {rng} unless {held} run title @a[tag=player] actionbar {comp(k)}',
                  f'execute if score {SKIP_FP} {OBJ} matches {rng} run {sset(SKIP_STEP_FP, k)}']
+    if rows:
+        rows.append(HUD_HOLD)
     W.w(f'seq/{name}/skipin', [
-        f'# The {name} skip input (@s = the body, every tick of the sequence; v_brief VC 5): from {lo} to {hi} the prompt',
-        f'# {api.SKIP_TEXT}{SKIP_KEY_HINT}; holding the jump key (rlk:in_jump) brightens it in {api.SKIP_STEPS} steps of 5 t, a release',
-        f'# resets the count; {api.SKIP_HOLD} t held -> the skip (skipgo: seq/{name}/skip, then #sq = {to - 1}: the next tick is {to}).',
+        f'# The {name} skip input (@s = the body, every tick of the sequence; v_brief VC 5): from {lo} to {hi} the jump key',
+        f'# (rlk:in_jump) counts while it is held, a release resets the count; {api.SKIP_HOLD} t held -> the skip (skipgo:',
+        f'# seq/{name}/skip, then #sq = {to - 1}: the next tick is {to}).'
+        + (f' The prompt brightens in {api.SKIP_STEPS} steps of 5 t.' if rows else ' Nothing on the screen says so (api.SKIP_TEXT is empty).'),
         '# The core\'s Shift input (core/skip) rests while #skip is -1.',
         sset('#skip', -1),
         f'execute if score {SKIP_DONE_FP} {OBJ} matches 1 run return 0',
@@ -408,12 +418,12 @@ def skip_files(W, name, tr):
         f'execute as {PL} if predicate rlk:in_jump run scoreboard players add {SKIP_FP} {OBJ} 1',
         f'execute as {PL} unless predicate rlk:in_jump run {sset(SKIP_FP, 0)}',
         f'execute if score {SKIP_FP} {OBJ} matches {api.SKIP_HOLD}.. run return run function {base}/skipgo',
-        *rows, HUD_HOLD])
-    W.w(f'seq/{name}/skipoff', [f'# The {name} skip prompt off for good (the window ended, the skip).',
-                                sset(SKIP_DONE_FP, 1), *L.cam_hint(None),
-                                f'execute unless {held} run title @a[tag=player] actionbar ""'])
+        *rows])
+    W.w(f'seq/{name}/skipoff', [f'# The {name} skip input off for good (the window ended, the skip)' + (', its prompt gone.' if rows else '.'),
+                                sset(SKIP_DONE_FP, 1),
+                                *([*HINT_OFF, f'execute unless {held} run title @a[tag=player] actionbar ""'] if rows else [])])
     W.w(f'seq/{name}/skipgo', [
-        f'# The {name} skip (@s = the body): the prompt gone, the sequence\'s skip (the black, its state at tick {to}), then the',
+        f'# The {name} skip (@s = the body): the input off, the sequence\'s skip (the black, its state at tick {to}), then the',
         f'# clock jumps: the next tick is {to}. {SKIP_NOW_FP}: the rest of this tick\'s timeline is not played.',
         f'function {base}/skipoff', sset('#skp', 0), f'function {base}/skip', sset('#sq', to - 1), sset(SKIP_NOW_FP, 1)])
     return [f'function {base}/skipin',
@@ -518,10 +528,11 @@ def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track
     # a cancel releases everything at once (the core cancels on a pause / reload and goes to the end state itself): the lock
     # request of this tick taken back (the framework then releases the player in this tick), the kit's line / overlay off,
     # the HUD hold ended
-    release = [x for x in (f'scoreboard players set {L.CAM_REQ[0]} {L.CAM_REQ[1]} 0', K.hud('clear'), *L.cam_line(None), *L.cam_hint(None),
+    release = [x for x in (f'scoreboard players set {L.CAM_REQ[0]} {L.CAM_REQ[1]} 0', K.hud('clear'), *LINE_OFF, *HINT_OFF,
                            HUD_FREE) if x]
     skipin = skip_files(W, name, track) if skip else []
-    skip0 = [sset(SKIP_FP, 0), sset(SKIP_STEP_FP, -1), sset(SKIP_DONE_FP, 0), sset(SKIP_NOW_FP, 0), sset('#skip', -1)] if skip else []
+    skip0 = [sset(SKIP_FP, 0), *([sset(SKIP_STEP_FP, -1)] if api.SKIP_TEXT else []), sset(SKIP_DONE_FP, 0), sset(SKIP_NOW_FP, 0),
+             sset('#skip', -1)] if skip else []
     stop_lines = actor_lines('stop')
     if keep and stop_lines:
         stop_lines = [f'execute unless score {KEEP_FP} {OBJ} matches 1 run {x}' for x in stop_lines] + [sset(KEEP_FP, 0)]
@@ -824,7 +835,7 @@ def build_intro(W):
     e = lambda k, d=0: ev('intro', k, d)                              # noqa: E731
     x = lambda k, d=0: api.SKIP_T + ev('intro_end', k, d)             # noqa: E731  intro_end events on the intro clock
     # ---- the camera: 20 shots (the stage is fixed and every eye is checked offline: no clamp)
-    tr = C.Track('intro', {'ST': STAGE, 'HR': BODY}, LOCK['intro'][1], clamp=False, her=her_of('intro'))
+    tr = C.Track('intro', {'ST': STAGE, 'HR': BODY}, LOCK['intro'][1], clamp=False, her=her_of('intro'), text=api.CAM_TEXT)
     # (the design's start f -9.0 is in the barrier ring, 26.6 b from the axis: f -7.4 is the walk disc's edge)
     # round V: the black of the arrival covers ticks 0-41 (CS0_MASK): I1 pushes in behind the walking actor 24-74, the side
     # track follows the last of the walk (the actor's f = -6 + 0.075 (t - 20), at the origin at 100)
@@ -975,8 +986,8 @@ def build_intro(W):
     for t in (e('leap', 2), e('leap', 10)):
         s.me(t, K.p('afterimage', len=20), y=1.2)
     s.me(e('land'), K.p('dust_ring', r=12), y=.1).at(e('land'), snd('land_far'))
-    # ---- I18-I20 on the intro_end clip: line 11, the draw (the title, the glint at the blade tip, the white-lilac crescent),
-    # music 1
+    # ---- I18-I20 on the intro_end clip: line 11, the draw (her names on the bar while the registry has them, the glint at the
+    # blade tip, the white-lilac crescent), music 1
     assert api.LINE_AT[11] == ('intro_end', ev('intro_end', 'l11'), api.LINE_AT[11][2])
     s.at(api.SKIP_T, api.play('intro_end'), FACE_ACTOR)
     say(s, x('l11'), 11)
@@ -1004,13 +1015,13 @@ def build_intro(W):
     b18 = tr.shot_at(api.SKIP_T)
     assert b18.t == api.SKIP_T and b18.name.startswith('I18'), b18.name
     W.w('seq/intro/skip', [
-        '# The intro skip (@s = the body; hr_design §3.1, v_brief VC 8): the black falls; under it the intro is cleared (the line,',
-        '# the wind, the rock and the props, a move in progress, the petal), she stands at f 6.5 facing the actor (the',
+        '# The intro skip (@s = the body; hr_design §3.1, v_brief VC 8): the black falls; under it the intro is cleared (a line on',
+        '# screen, the wind, the rock and the props, a move in progress, the petal), she stands at f 6.5 facing the actor (the',
         '# landing\'s place) and her model with her (RIG_NOW: the rig\'s own follow runs in the tick\'s stale position, so without',
         '# it she stayed on the rock until the fight began), both cameras are made anew on I18; seq/intro/skipgo then sets #sq to',
         '# 1289 and the next tick plays intro_end from its tick 0. The actor shows its tick 1290 by itself (#cavT cine follows',
-        '# #sq). Line 11 is typed on the camera text, under the black until that has faded.',
-        *[c for c in (K.hud('clear'), *L.cam_line(None), K.ovl('black', 0, 20, 6), stop_wind) if c], *halo(False), HUD_HOLD, KILL_PROPS,
+        '# #sq). Line 11 (while it has a text) is typed on the camera text, under the black until that has faded.',
+        *[c for c in (K.hud('clear'), *LINE_OFF, K.ovl('black', 0, 20, 6), stop_wind) if c], *halo(False), HUD_HOLD, KILL_PROPS,
         STOP, rock_kill(), api.rig('look/props/none'),
         f'execute {floor_pt(END_F)} run {TP}', FACE_ACTOR, RIG_NOW,
         *skip_cams(tr, b18)])
@@ -1074,7 +1085,8 @@ def her_mark(mv):
 def build_cs1(W):
     s, mv = Seq('cs1'), Moves('cs1')
     e = lambda k, d=0: ev('cs1', k, d)                                # noqa: E731
-    tr = C.Track('cs1', {'ST': STAGE, 'HR': BODY}, LOCK['cs1'][1], lift=LIFT, over=OVER, her=her_of('cs1'), inside=CAMIN)
+    tr = C.Track('cs1', {'ST': STAGE, 'HR': BODY}, LOCK['cs1'][1], lift=LIFT, over=OVER, her=her_of('cs1'), inside=CAMIN,
+                 text=api.CAM_TEXT)
     # (round W: S1 holds through her lunge 6-9, both figures whole in the wide frame; S2 opens on the blades meeting)
     tr.cut(0, A, ST(-9.0, 2.2, 4.5), ST(0, 1.2, 4.5), 'S1 apart', ('her', 'actor'), full=True)
     tr.cut(S2_T, B, ST(-2.8, 1.3, 1.15), ST(0, 1.42, 1.15), 'S2 clash', ('her', 'actor'))
@@ -1188,12 +1200,12 @@ def build_cs1(W):
     assert s10.name.startswith('S10') and not s10.moves, s10.name
     seek = [f'scoreboard players set @s {RIG_T} {to - 1}'] if api.rig_real() else []
     W.w('seq/cs1/skip', [
-        '# The CS1 skip (@s = the body; hr_design §3.2): the black falls; under it the line and the petals go, she stands on her',
+        '# The CS1 skip (@s = the body; hr_design §3.2): the black falls; under it a line on screen and the petals go, she stands on her',
         f'# mark facing the actor with the sword sheathed, the hat on and the bottle gone (the state of tick {to}), her clip is',
         f'# moved to tick {to - 1} (the rig shows {to} at the next rig/tick: the clip keys every part there), her model put at the',
         f'# mark now (RIG_NOW), both cameras made anew on S10; seq/cs1/skipgo then sets #sq to {to - 1}. Line 15, line 16 and the',
         '# slash follow.',
-        *[c for c in (K.hud('clear'), *L.cam_line(None), K.ovl('black', 0, 20, 6)) if c], HUD_HOLD, KILL_PROPS, STOP, mark, FACE_ACTOR,
+        *[c for c in (K.hud('clear'), *LINE_OFF, K.ovl('black', 0, 20, 6)) if c], HUD_HOLD, KILL_PROPS, STOP, mark, FACE_ACTOR,
         RIG_NOW,
         api.rig('look/sword/sheathed'), api.rig('look/hat/worn'), api.rig('look/scabbard/hip'), api.rig('look/props/none'),
         api.rig('look/face/calm'), *seek,
@@ -1280,7 +1292,8 @@ def build_repel(W):
     assert [e(k) for k in api.COUNTER_EV] == [49, 101, 129]
     at60 = f'if score #sq_at {OBJ} matches 60'
     at5 = f'if score #sq_at {OBJ} matches 5'
-    tr = C.Track('repel', {'ST': STAGE, 'HR': BODY}, LOCK['repel'][1], lift=LIFT, over=OVER, her=her_of('repel'), inside=CAMIN)
+    tr = C.Track('repel', {'ST': STAGE, 'HR': BODY}, LOCK['repel'][1], lift=LIFT, over=OVER, her=her_of('repel'), inside=CAMIN,
+                 text=api.CAM_TEXT)
     # (round W: she lands 1.3 b beyond KR, the bodies apart: the lock from the side at its middle, both whole in the picture)
     tr.cut(0, A, ST(-2.3, 1.35, 1.0), ST(0, 1.6, 1.0), 'R0 deflect / R1 blade lock', ('her', 'actor'))
     tr.move(4, 26 - 1, eye=ST(-1.9, 1.35, 1.0), look=ST(0, 1.5, 1.0))
@@ -1376,7 +1389,8 @@ KA = [ST(*api.CONTACT[k][2]) for k in ('KA1', 'KA2', 'KA3', 'KA4')]
 def build_ending(W):
     s, mv = Seq('ending'), Moves('ending')
     e = lambda k, d=0: ev('ending', k, d)                             # noqa: E731
-    tr = C.Track('ending', {'ST': STAGE, 'ST2': STAGE2, 'HR': BODY}, LOCK['ending'][1], lift=LIFT, over=OVER, her=her_of('ending'), inside=CAMIN)
+    tr = C.Track('ending', {'ST': STAGE, 'ST2': STAGE2, 'HR': BODY}, LOCK['ending'][1], lift=LIFT, over=OVER, her=her_of('ending'), inside=CAMIN,
+                 text=api.CAM_TEXT)
     # (round W: her marks 0.6 b farther from the actor - the locks a swordfighter's distance apart - and the aerial duel replaced by
     # the exchange on the ground in close shots between face and abdomen, cut between her side, the actor's side and the blades)
     tr.cut(0, A, ST(-3.6, 1.3, 2.9), ST(0, 1.1, 3.2), 'E1 she rises, the lunge', ('her', 'actor'), full=True)

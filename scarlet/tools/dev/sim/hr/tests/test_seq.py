@@ -15,7 +15,8 @@ core contract says, the core parked; the F5 view and the lock of hr/h2/camsim.py
   run     per sequence at the centre stage: its length; the request on every tick of its lock span, the player held from
           tick 1, released at the span's end, nothing left; the live camera of every tick; at every cut tick the stand
           where the table puts it (stage / her frame) looking at its look point; each line id at its tick (verbatim text,
-          span); overlays, signals, music, the title, the look request; her marks and the distances of the design
+          span; a line without a text: nothing is typed or sent); overlays, signals, music, the title, the look request;
+          her marks and the distances of the design
   stages  cs1 / repel / ending + coda on a stage at the centre and at radius 24 on four bearings (there the stage's
           forward is the arena centre): every lens inside the walk disc, 0.2 b or more over the floor, in an air cell of
           the real arena; her feet and head in free cells inside the arena floor at every tick
@@ -237,6 +238,10 @@ def static():
         k = tick_files(n)
         for i, t in tab.items():
             sp = LINE_SPAN[i]
+            if not api.LINES[i]:                       # no text: nothing is sent, the line only keeps its place (api.LINE_AT)
+                if any(f'fx/hud/line {{id:{i}}}' in ln or 'camtx.line set value {text:{' in ln for tt in range(t, t + sp) for ln in k.get(tt, [])):
+                    why.append((n, i, 'an empty line is shown'))
+                continue
             kl = [ln for ln in k.get(t, []) if f'fx/hud/line {{id:{i}}}' in ln]
             if len(kl) != 1 or f'unless {held}' not in kl[0]:
                 why.append((n, i, 'kit line', kl))
@@ -251,12 +256,15 @@ def static():
             if not any('data modify storage rlk:mboss camtx.line set value {text:"",background:0}' in ln for ln in k.get(t + sp, [])):
                 why.append((n, i, 'not cleared at', t + sp))
         allc = [(t, int(m.group(1))) for t, ls in k.items() for ln in ls for m in [re.search(r'fx/hud/line \{id:(\d+)\}', ln)] if m]
-        ok &= sorted(allc) == sorted((t, i) for i, t in tab.items())
-    ck('S4 each line id at its tick, once (1-11 intro, 13-16 cs1, 17-23 ending): typed on the camera text from that tick (two '
+        ok &= sorted(allc) == sorted((t, i) for i, t in tab.items() if api.LINES[i])
+    ck('S4 each line id with a text at its tick, once (1-11 intro, 13-16 cs1, 17-23 ending): typed on the camera text from that tick (two '
        'syllables first, every step a prefix, each page of api.LINE_PAGES whole), cleared at the end of its span; the kit\'s '
-       'subtitle line only when no camera holds the player', ok and not why, str(why[:4]))
+       'subtitle line only when no camera holds the player; one without a text is not sent at all', ok and not why, str(why[:4]))
+    if not api.CAM_TEXT:
+        cam = [(p.relative_to(SQ).as_posix(), ln) for p in files for ln in fn_lines(p) if 'camtx' in ln or 'mboss/cam/text' in ln]
+        ck('S4 no line and no prompt has a text: seq/** never writes or draws the camera\'s text', not cam, str(cam[:3]))
     ck('S4 the lines are api.LINES verbatim, their spans the design\'s',
-       all(api.LINE_AT[i][2] == sp for i, sp in LINE_SPAN.items()) and len(api.LINES) == 25
+       all(api.LINE_AT[i][2] == sp for i, sp in LINE_SPAN.items()) and set(api.LINES) >= set(LINE_SPAN)
        and all(kit['lines'][str(i)]['text'] == api.LINES[i] and kit['lines'][str(i)]['on_screen'] == sp for i, sp in LINE_SPAN.items())
        and all(' '.join(api.LINE_PAGES.get(i) or (api.LINES[i],)) == api.LINES[i] for i in api.LINES))
     # round V (v_brief VC 1-3, 5, 8): the camera rules in the tables and the generated files
@@ -289,9 +297,12 @@ def static():
            not runs, str(runs[:6]))
     for n in ('intro', 'cs1'):
         si = fn_lines(SQ / n / 'skipin.mcfunction')
-        ck(f'S7 {n}: the skip input is the jump key (never Shift), the core\'s Shift input rests (#skip hr -1), the prompt names Space',
+        shown = [x for x in si if 'camtx' in x or 'actionbar' in x or 'fx/hud/skip' in x]
+        ck(f'S7 {n}: the skip input is the jump key (never Shift), the core\'s Shift input rests (#skip hr -1), the prompt is api.SKIP_TEXT '
+           'with the player\'s own jump key (without a text: no prompt)',
            any('predicate rlk:in_jump' in x for x in si) and not any('in_sneak' in x for x in si) and si[0] == 'scoreboard players set #skip hr -1'
-           and any('Space 길게' in x and '건너뛰기' in x for x in si) and not any('Shift' in x for x in si), str(si[:2]))
+           and (any(api.SKIP_TEXT in x and ('key.jump' in x or not any(api.SKIP_KEY)) for x in shown) if api.SKIP_TEXT else not shown)
+           and not any('Shift' in x for x in si), str((si[:2], shown[:2])))
         tk = fn_lines(SQ / n / 'tick.mcfunction')
         ck(f'S7 {n}: tick calls skipin before its timeline and stops the tick of a skip there',
            f'function rlk:boss/scarlet/seq/{n}/skipin' in tk and tk.index(f'function rlk:boss/scarlet/seq/{n}/skipin') < next(i for i, x in enumerate(tk) if '/k/' in x or '/kb/' in x))
@@ -307,7 +318,11 @@ def static():
         return any(frag in ln for ln in tick_files(n).get(t, []))
     ck('S5 music 1 at intro 1420, music 2 at cs1 676, music 3 at ending 420',
        has('intro', 1420, 'music/set {ph:1}') and has('cs1', 676, 'music/set {ph:2}') and has('ending', 420, 'music/set {ph:3}'))
-    ck('S5 the title 홍련 / 월하곡 at the draw (intro 1356)', has('intro', 1356, 'mboss/title {title:"홍련",sub:"월하곡"'))
+    if api.NAME or api.SUB:
+        ck('S5 the title (the registry\'s name / sub) at the draw (intro 1356)', has('intro', 1356, f'mboss/title {{title:"{api.NAME}",sub:"{api.SUB}"'))
+    else:
+        ttl = [(p.relative_to(SQ).as_posix(), ln) for p in files for ln in fn_lines(p) if 'mboss/title' in ln]
+        ck('S5 she has no name in the registry: no title is shown', not ttl, str(ttl[:3]))
     ck('S5 the crimson look request and the rig\'s P2 accents at cs1 660', has('cs1', 660, '#hrLook hr 2') and has('cs1', 660, 'rig/look/phase/p2'))
     ck('S5 intro_end starts at 1290 (the skip target); the rock and the props go at 1052',
        has('intro', 1290, 'rig/play/intro_end') and has('intro', 1052, 'rig/look/props/none'))
@@ -492,6 +507,8 @@ def run():
                 # round V (VC 10): a held run shows every line on the live camera's text, never the kit's subtitle
                 tbad = []
                 for i, t in LINE_T.get(sn, {}).items():
+                    if not api.LINES[i]:              # (no text: nothing at all, the check after this one)
+                        continue
                     sp = LINE_SPAN[i]
                     pages = api.LINE_PAGES.get(i) or (api.LINES[i],)
                     seen = [by[tt]['text'] for tt in range(t, t + sp) if tt in by]
@@ -499,12 +516,12 @@ def run():
                             or not all(x and any(pg.startswith(x) for pg in pages) for x in seen) or by[t + sp]['text'] not in ('', None) \
                             or (t - 1 in by and by[t - 1]['text'] not in ('', None)):
                         tbad.append((i, t, seen[:2], seen[-1:], by[t + sp]['text']))
-                ck(f'R4 {tag}: every line typed on the live camera\'s text for its span (each page whole), gone after it; the kit\'s '
+                ck(f'R4 {tag}: every line with a text typed on the live camera\'s text for its span (each page whole), gone after it; the kit\'s '
                    'subtitle line never called while held', not tbad and not ls, f'{tbad[:3]} {ls[:3]}')
-                other = [t for t in sorted(by) if by[t]['text'] and not any(tt <= t < tt + LINE_SPAN[i] for i, tt in LINE_T.get(sn, {}).items())]
-                ck(f'R4 {tag}: no text outside the line spans', not other or sn == 'event', str(other[:5]))
+                other = [t for t in sorted(by) if by[t]['text'] and not any(tt <= t < tt + LINE_SPAN[i] for i, tt in LINE_T.get(sn, {}).items() if api.LINES[i])]
+                ck(f'R4 {tag}: no text outside the spans of the lines that have one', not other or sn == 'event', str(other[:5]))
             else:
-                ck(f'R4 {tag}: the lines at their ticks', sorted(ls) == sorted((t, i) for i, t in LINE_T.get(sn, {}).items())
+                ck(f'R4 {tag}: the lines at their ticks', sorted(ls) == sorted((t, i) for i, t in LINE_T.get(sn, {}).items() if api.LINES[i])
                    or sn == 'event' or key == 'repel5', str(ls))
             # her marks and the distances
             miss = [(t, f, round(stage_f(by[t])[1], 2)) for t, f in HER_F.get(sn, []) if t in by and by[t]['stage']
@@ -627,13 +644,13 @@ def run():
             # live camera shows it
             stray, shown = [], []
             for sn_, by_ in parts.items():
-                lt = {r['sq'] for r in rows if r['seq'] == sn_ and r['line'] and not r['gone']}
+                lt = {r['sq'] for r in rows if r['seq'] == sn_ and any(api.LINES[i] for i in r['line']) and not r['gone']}
                 stray += [(sn_, t, by_[t]['live'], by_[t].get('texts')) for t in sorted(by_) if by_[t]['held']
                           and any(c != by_[t]['live'] for c, _tg, _x in by_[t].get('texts', []))]
                 if sn_ != 'event':          # (the coda's lines need the core's branch #hrEv, which this run does not set)
                     shown += [(sn_, t) for t in sorted(lt) if t in by_ and by_[t]['held'] and not by_[t].get('text')]
-            ck(f'X1 {key} (WC 7): no text on any camera but the live one on any held tick; the line on the live camera on every '
-               'line tick', not stray and not shown, f'{stray[:3]} {shown[:5]}')
+            ck(f'X1 {key} (WC 7): no text on any camera but the live one on any held tick; a line with a text on the live camera on '
+               'every tick of it', not stray and not shown, f'{stray[:3]} {shown[:5]}')
             if key == 'cs1':
                 petal_checks(parts['cs1'], rows, L)
             if key == 'ending':
@@ -842,12 +859,16 @@ def skip():
             CS.world(s)
         ref_end = state(s)
         ref_tail = lines_from(s.rec[k0:], name, to)
-        ck(f'K0 {name}: the full run has lines after {to} (the check below is not empty)', len([x for x in ref_tail if x[1]]) >= 1, str(ref_tail))
+        said = [i for i, t in LINE_T[name].items() if t >= to and api.LINES[i]]
+        ck(f'K0 {name}: the full run shows the lines after {to} that have a text ({said}), else nothing', bool([x for x in ref_tail if x[1]]) == bool(said), str(ref_tail))
         hint0 = [r['hint'] for r in s.rec[k0:] if r['seq'] == name]
-        ck(f'K5 {name}: the prompt 「⊙ 건너뛰기 · Space 길게」 on the live camera\'s hint text through the window {lo}..{hi}, nothing before '
-           'or after it; never the word Shift',
-           all((('건너뛰기' in (h or '') and 'Space 길게' in (h or '')) == (lo <= t <= hi)) and 'Shift' not in (h or '') for t, h in enumerate(hint0)),
-           str([(t, h) for t, h in enumerate(hint0) if (('건너뛰기' in (h or '')) != (lo <= t <= hi))][:4]))
+        if api.SKIP_TEXT:
+            ck(f'K5 {name}: the prompt (api.SKIP_TEXT) on the live camera\'s hint text through the window {lo}..{hi}, nothing before '
+               'or after it; never the word Shift',
+               all(((api.SKIP_TEXT in (h or '')) == (lo <= t <= hi)) and 'Shift' not in (h or '') for t, h in enumerate(hint0)),
+               str([(t, h) for t, h in enumerate(hint0) if ((api.SKIP_TEXT in (h or '')) != (lo <= t <= hi))][:4]))
+        else:
+            ck(f'K5 {name}: no prompt is shown on any tick (api.SKIP_TEXT is empty)', not any(hint0), str([(t, h) for t, h in enumerate(hint0) if h][:4]))
         for at in sorted({lo, lo + 37, (lo + hi) // 2, hi - 51, hi - api.SKIP_HOLD}):
             s, pl = world(name)
             Q.play(s, name, until=lambda s: (s.sc('#sq', 'hr') or 0) >= at)

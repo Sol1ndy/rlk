@@ -30,7 +30,9 @@ execute if predicate rlk:in_r run scoreboard players remove #s view 1
 # 평타를 휘두르는 동안(swHold)은 뛰지 않는다. 평타 사이 간격에서 뛰면 다음 평타는 1타부터(player/swing/jump)
 scoreboard players set #vJmp view 0
 execute if score #jBuf view matches 1.. run scoreboard players remove #jBuf view 1
-execute if predicate rlk:in_jump run scoreboard players set #jBuf view 3
+# 빠르게 일어난 그 스페이스바로 뛰지 않게: 뗄 때까지 무시한다(player/kd/kip 의 #kdJ)
+execute if score #kdJ sk matches 1 unless predicate rlk:in_jump run scoreboard players set #kdJ sk 0
+execute if predicate rlk:in_jump unless score #kdJ sk matches 1 run scoreboard players set #jBuf view 3
 execute unless score @s swHold matches 1 if score #jBuf view matches 1.. as @e[tag=rlk_av,limit=1] if predicate rlk:on_ground run scoreboard players set #vJmp view 1
 execute unless score @s swHold matches 1 if score #jBuf view matches 1.. if score @s pmAirN matches 1..2 run scoreboard players set #vJmp view 1
 execute if score #vJmp view matches 1 run scoreboard players set #jBuf view 0

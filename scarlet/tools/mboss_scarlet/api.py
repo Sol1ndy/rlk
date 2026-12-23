@@ -60,8 +60,8 @@ assert BOSS['kind'] == 'special' and BOSS['n'] == N and ROOT == 'boss/scarlet', 
 assert BOSS['phases'] == [100] and 'el' not in BOSS and 'res' not in BOSS, 'one pool, no element, no resistance'
 assert (BOSS['intro'], BOSS['death']) == (1450, 1390), 'hr_design §3.6 (scarlet/: the ending + its tail, no coda)'
 assert (BOSS['scale'], BOSS['hit']) == (1.0, {'w': 1.2, 'h': 2.42}) and not BOSS.get('px'), 'PLAN §2.1: no hit proxies (S2d: player size)'
-NAME, SUB, COLOR = BOSS['name'], BOSS['sub'], BOSS['color']      # 홍련 / 월하곡 / #E8466A
-TITLE = (NAME, SUB, COLOR)        # mboss_lib.title(*TITLE) at the draw: clip intro_end 'draw' (CS0 610, PLAN §3.1)
+NAME, SUB, COLOR = BOSS['name'], BOSS['sub'], BOSS['color']      # her shown names (both empty: the bar's name line stays blank) / #E8466A
+TITLE = (NAME, SUB, COLOR)        # mboss_lib.title(*TITLE) at the draw: clip intro_end 'draw' (CS0 610, PLAN §3.1); '' without names
 HIT_EL = 0                        # #elem of every hit: physical (roguelike/ had 3 = Electro, 1U each; this pack has no elements)
 MUSIC_PH = {1: 'P1 (cherry grove pool, from intro_end music)', 2: 'P2 (crimson forest, from cs1 music)',
             3: 'CS4 ending (cherry grove once, from ending music)'}
@@ -437,8 +437,10 @@ REVIVE = {'dist': 8.0, 'wait': 60}                # after a Ronova revive: she s
 ULT60_LETHAL = False      # A8 fail = the 500 per-mille hit (True: the instant death + the banner)
 ULT5_LETHAL = True        # A13 fail = the instant death (ult/fatal; Ronova's revive applies) + the banner
 DARK_LIGHT = True         # the `dark` look dims the walk light layer (False: fallback B, dome / moon / lanterns only)
-WARN_TEXT = '베기를 완벽하게 패링해 실드를 모두 깎으세요 — 실드가 남으면 즉사합니다'   # hr_design §2.4 (the perfect-parry rule)
-WARN_HL = ('즉사', '#FF3A55')   # bossbar rlk:hr_warn: white text, this word crimson; only while a lethal gauntlet runs
+# The shown texts of the module are LINES, SKIP_TEXT / SKIP_KEY, WARN_TEXT here and the names of the registry. An empty one is not
+# drawn at all: no function, no call, no sound of its typing; a text put in here comes back with the next regeneration.
+WARN_TEXT = ''                # the instant-death warning (hr_design §2.4): bossbar rlk:hr_warn while a lethal gauntlet runs (lead5 + a13)
+WARN_HL = ('', '#FF3A55')     # white text, this word of it crimson ('' = none)
 END_PROFILE = 'std'       # CS4 profile (question 7); only std is built: short (~600 t) / full (~1500 t) = a request
 END_H = {'std': 1372}     # the ending's length H (= clip `ending`, hr_design §3.5); registry death = H + END_TAIL['len'] + 2
 # scarlet/ pack: the reward coda (화무십일홍 / 월하대작) is cut (hr_split.md: it becomes the flow's clear screen). The ending
@@ -452,14 +454,16 @@ SKIP_HOLD, SKIP_T, SKIP_WINDOW = 20, 1290, (20, 1270)
 # hr_design §3.0 / §3.2: CS0 and CS1 may be skipped (the jump key held SKIP_HOLD t inside the window -> ovl black, the jump to `to`)
 SKIP = {'intro': {'window': (20, 1270), 'to': 1290}, 'cs1': {'window': (40, 560), 'to': 566}}
 assert SKIP['intro'] == {'window': SKIP_WINDOW, 'to': SKIP_T}
-SKIP_TEXT = '⊙ 건너뛰기'      # the original's prompt, verbatim (actionbar, hudHold)
-SKIP_HINT = ' · (점프 키) 길게'   # the pack's control hint after it (round V: the skip is the jump key, never Shift); drawn by skip_hint_c
+SKIP_TEXT = ''            # the skip prompt of CS0 / CS1, shown inside the window (top right of the picture); '' = no prompt, the skip works
+SKIP_KEY = ('', '')       # the control hint after it: the words before and after the player's own jump key (a keybind component)
 
 
 def skip_hint_c(col, font=''):
-    """the control hint as a text component: the player's own jump key (a keybind component), not the word Space"""
+    """the control hint (SKIP_KEY) as a text component: the player's own jump key, not the word Space; an empty one without words"""
     f = f',font:"{font}"' if font else ''
-    return f'{{text:" · ",color:"{col}"{f},extra:[{{keybind:"key.jump"}},{{text:" 길게"}}]}}'
+    if not any(SKIP_KEY):
+        return f'{{text:""{f}}}'
+    return f'{{text:"{SKIP_KEY[0]}",color:"{col}"{f},extra:[{{keybind:"key.jump"}},{{text:"{SKIP_KEY[1]}"}}]}}'
 
 
 SKIP_COLOR, SKIP_STEPS = '#A8A8B0', 4    # grey; brightens in four 5-t steps while held (fx/hud/skip {s:0..4}, s 5 clears)
@@ -629,32 +633,34 @@ TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월'
                    36: '60% 컷신 건너뛰기 (100틱)', 37: '게이지 가득', 38: '균형치 1칸',
                    80: '체력 = 다음 바닥 + 1', 99: '멈춤'}
 LOCK_IDS = tuple(i for i in sorted(TEST_IDS) if 1 <= i <= 18)
-# Lines (PLAN §3.0, verbatim from the user's wiki pages w1 / w2 and the footage subtitles; speaker 홍련): kit
-# fx/hud/line {id} types two syllables per 2-t step with block.note_block.hat 0.3, holds, clears; a new line replaces a
-# running one; while an overlay is up the line keeps the overlay glyph on the title.
-LINES = {1: '꽃 속에 술 한 병 놓고,',
-         2: '벗 없이 혼자 술잔 드네.',
-         3: '잔 들어 밝은 달 맞이하니,',
-         4: '달과 나와 그림자 셋이 되었네...',
-         5: '그리고 이제 친구가 와 주었으니 월하독작이 아니라, 대작이 되겠구만.',
-         6: '낭자, 내 말하지 않았던가?',
-         7: '곧 또 보게 될 것 같다고.',
-         8: '아름다운 곳이지 않나?',
-         9: '신세진 것도 있겠다, 이 달 아래서...',
-         10: '한 수 가르침을 청하고 싶네만.',
-         11: '낭자 생각은 어떤가?',
-         12: '거기가 아닐세.',
-         13: '낭자, 대단하구만.',
-         14: '진심으로 가겠네.',
-         15: '천지만물을 벤다는 건...',
-         16: '이런 것일세.',
-         17: '낭자, 여기까지 하세.',
-         18: '대단하네, 좋은 수련이 되었어.',
-         19: '이제 정말 가야겠네.',
-         20: '다음 번에 만나면, 그땐 같이 한잔 하면 좋을 텐데...',
-         21: '달빛과 바람을 안주 삼아... 말일세.',
-         22: '어디 보자, 낭자네에선 이렇게 인사한다고 들었는데...',
-         23: '당신의 기억이 이어지기를.'}       # (24 / 25 were the cut reward coda's lines)
+# Her lines: the one table of what she says, empty for now ('' = no subtitle, no typing sound; the line keeps its id and its
+# place LINE_AT, so the scene around it does not move). A text put in here is typed at that moment - in a cutscene on the
+# camera's text (seq.say), else on the subtitle (kit fx/hud/line {id}): two syllables per 2-t step with block.note_block.hat 0.3,
+# held LINE_AT's ticks, gone; a new line replaces a running one; while an overlay is up the line keeps the overlay glyph on the
+# title. The font widths of build_mboss_hr_fx.ADVANCE must know its characters; one wider than LINE_MAX_PX needs LINE_PAGES.
+LINES = {1: '',      # CS0 the arrival: seated on the rock in the field, her profile (she has just taken the bottle)
+         2: '',      # CS0: the bottle, from behind her
+         3: '',      # CS0: the cup raised to the moon
+         4: '',      # CS0: over her shoulder, the moonlit field before her
+         5: '',      # CS0: the guest (the player) has come; the cup set down, her hand to the sword (a long hold)
+         6: '',      # CS0: she turns to the player, a smile
+         7: '',      # CS0: the same shot, right after 6
+         8: '',      # CS0: the field, no figure in the picture
+         9: '',      # CS0: she rises and walks up, the hat tipped
+         10: '',     # CS0: the end of the walk, before the leap
+         11: '',     # CS0: landed before the player, her eyes under the brim; the draw follows (a skip lands here)
+         12: '',     # the fight, pattern a6: right after her blink behind the player who cut at her
+         13: '',     # CS1 (60 % of her HP): thrown back, she stands and looks up
+         14: '',     # CS1: she gets serious, the hand at the hat
+         15: '',     # CS1: before the slash that turns the field crimson (a skip lands before it)
+         16: '',     # CS1: the slash itself
+         17: '',     # the ending: the duel is over, she sheathes the sword
+         18: '',     # the ending: her face, right after 17
+         19: '',     # the ending: she turns to leave
+         20: '',     # the ending: her back, the look over her shoulder (a long hold)
+         21: '',     # the ending: the two under the moon (a long hold)
+         22: '',     # the ending: she turns round for the farewell greeting (a long hold)
+         23: ''}     # the ending: the hat tipped, the last words before the black
 LINE_COLOR = '#F2D0E8'
 # LINE_AT[id] = (where, tick, ticks on screen): where = a clip (its played tick; the sequence / pattern playing it calls
 # the line at that tick); the clip event l<id> sits at the same tick.
@@ -669,8 +675,9 @@ LINE_AT = {1: ('intro', 258, 54), 2: ('intro', 340, 60), 3: ('intro', 462, 60), 
 # one after the other inside its LINE_AT hold (the hold split by the pages' widths); the pages joined with one space are the
 # line verbatim (LINES stays whole). As the footage shows its long line as two subtitles (15 / 16).
 LINE_MAX_PX = 192
-LINE_PAGES = {5: ('그리고 이제 친구가 와 주었으니', '월하독작이 아니라, 대작이 되겠구만.'),
-              22: ('어디 보자,', '낭자네에선 이렇게 인사한다고 들었는데...')}
+LINE_PAGES = {}           # {id: (page, page, ...)}
+# a text of hers in the world, on the live camera (mboss_lib.cam_line / cam_hint): the sequences fill and clear it only then
+CAM_TEXT = any(LINES.values()) or bool(SKIP_TEXT)
 MUSIC_AT = {1: ('intro_end', 'music'), 2: ('cs1', 'music'), 3: ('ending', 'music')}   # api.music(ph) at these events
 
 # =============================================================================================
@@ -1151,11 +1158,13 @@ KIT_SOUND_RECIPES = {
     'kcut_go': (('item.trident.riptide_3', 0.6, 1.4),),                   # kcut's dash-through 20
 }
 KIT_SOUNDS = tuple(KIT_SOUND_RECIPES)
-# fx/hud/<name>: line {id} (LINES 1-25, letter reveal, overlay-aware), ovl {g,in,hold,out} (a full-screen title glyph;
+# fx/hud/<name>: line {id} (LINES, letter reveal, overlay-aware), ovl {g,in,hold,out} (a full-screen title glyph;
 # vBig = in + hold + out), warn {on} (bossbar WARN_BOSSBAR: WARN_TEXT, WARN_HL), skip {s} (the intro prompt SKIP_TEXT +
-# SKIP_HINT at brightness step s 0-4, hudHold 2; s 5 clears it), clear. Font FONT: glyph roots empty and unstyled,
-# every component names its font, the font ends with a minecraft:default reference.
+# skip_hint_c at brightness step s 0-4, hudHold 2; s 5 clears it), clear. Font FONT: glyph roots empty and unstyled,
+# every component names its font, the font ends with a minecraft:default reference. line, warn and skip are built only while
+# they have a text (HUD_TEXT): api.K gives '' for a call without one, so nothing calls a function that is not there.
 KIT_HUD = {'line': ['id'], 'ovl': ['g', 'in', 'hold', 'out'], 'warn': ['on'], 'skip': ['s'], 'clear': []}
+HUD_TEXT = {'line': any(LINES.values()), 'warn': bool(WARN_TEXT), 'skip': bool(SKIP_TEXT)}
 OVERLAYS = {'black': 0xEC10, 'negative': 0xEC11, 'pinkwhite': 0xEC12, 'red_tint': 0xEC13, 'magenta': 0xEC14,
             'white': 0xEC15}     # ~144 x 81 glyphs sized as Apep's; `negative` is an approximation (PLAN §3.0)
 VIG = 0xEC16                     # §7.4.5: the edge-only vignette glyph (centre clear) SR's hand-written item code titles
@@ -1277,12 +1286,16 @@ class _Kit:
     def hud(self, name, **a):
         if name == 'line':
             assert a.get('id') in LINES, a
+            if not LINES[a['id']]:
+                return ''
         if name == 'ovl':
             assert a.get('g') in OVERLAYS_PLAN, a
             if a['g'] in OVERLAYS_HR and not self.has('glyphs', a['g']):
                 return ''
         if name == 'skip':
             assert 0 <= int(a.get('s', -1)) <= 5, a
+        if not HUD_TEXT.get(name, True):
+            return ''
         return self._call('hud/', KIT_HUD, name, a)
 
     def ovl(self, g, t_in, hold, t_out):
@@ -1584,9 +1597,9 @@ def music(ph):
 
 
 # FN-a / FN-c (S1, PLAN §7.1.3-7.1.5): the registry fields S1 adds (with their validation). scarlet/ pack: no FN-b reward
-# hook (rwHook false): the reward coda is cut, mboss/sp/won_kill shows the clear title and calls F:flow/on_clear.
-FN_FIELDS = {'winWord': '도전 성공', 'rwHook': False, 'poof': False}
-WIN_WORD = FN_FIELDS['winWord']
+# hook (rwHook false): the reward coda is cut, mboss/sp/won_kill shows the clear title (only with a winWord) and calls F:flow/on_clear.
+WIN_WORD = BOSS['winWord']
+FN_FIELDS = {'winWord': WIN_WORD, 'rwHook': False, 'poof': False}
 assert all(BOSS.get(k, False) == v for k, v in FN_FIELDS.items()), 'registry winWord / rwHook / poof'
 
 # =============================================================================================
@@ -1649,7 +1662,8 @@ def _check_contract():
     assert all(k in P1 + P2 for k in list(MID_MAX) + list(MID_MIN) + list(PAT_END) + list(DASH_BEYOND))
     for fp in (1, 2):
         assert all(k in WEIGHTS or k in TRIGGER_ONLY for k in FAR_RULE[fp]) and FAR_RULE['fallback'][1] in P1
-    assert sorted(LINES) == list(range(1, 24)) and all(LINES.values())
+    assert sorted(LINES) == list(range(1, 24)) and all(isinstance(x, str) and x == x.strip() for x in LINES.values())
+    assert all(isinstance(x, str) for x in (SKIP_TEXT, *SKIP_KEY, WARN_TEXT, *WARN_HL)) and WARN_HL[0] in WARN_TEXT
     assert sorted(LINE_AT) == sorted(LINES), 'every line has a place'
     assert all(i in LINES and len(p) >= 2 and ' '.join(p) == LINES[i] for i, p in LINE_PAGES.items()), 'LINE_PAGES verbatim'
     for i, (where, t, hold) in LINE_AT.items():
@@ -1744,5 +1758,5 @@ if __name__ == '__main__':
         check()
         ev_n = sum(len(v[2]) for v in CLIPS.values())
         print(f'scarlet api: {len(PARTS)} parts + shadow, {len(CLIPS)} clips ({ev_n} events), {len(HITS)} hit tables, '
-              f'{len(LINES)} lines, {len(KIT_PRESETS)} presets, {len(KIT_SOUNDS)} sounds, {KIT_SPRITE_PX} kit px, '
+              f'{len(LINES)} lines ({sum(map(bool, LINES.values()))} with a text), {len(KIT_PRESETS)} presets, {len(KIT_SOUNDS)} sounds, {KIT_SPRITE_PX} kit px, '
               f'{len(FILES_9_1)} owned paths: ok')

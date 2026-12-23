@@ -1,6 +1,6 @@
 # The intro is over (its end, the framework cap, a reload or a test; @s = body): the fight state, P1 with the 60 % floor,
-# the title / music 1 (the end state of the full intro), the skip prompt gone, the boss bars back (F2, HR-29: they fill
-# over the first 1.5 s of the fight, the bars hook).
+# music 1 (the end state of the full intro), the skip input off, the boss bars back (F2, HR-29: they fill over the
+# first 1.5 s of the fight, the bars hook).
 function rlk:mboss/intro_end
 execute unless score #ph hr matches 0 run return 0
 function rlk:boss/scarlet/core/skip_clear
@@ -12,7 +12,6 @@ scoreboard players set #sqdone hr 0
 scoreboard players set #pat hr 0
 scoreboard players set #inv hr 0
 scoreboard players set #rp hr 0
-function rlk:mboss/title {title:"홍련",sub:"월하곡",color:"#E8466A"}
 execute unless score #mbMusPh mb matches 1 run function rlk:mboss/music/set {ph:1}
 function rlk:boss/scarlet/core/floors
 scoreboard players operation #mbFloor mb = #fl60 hr

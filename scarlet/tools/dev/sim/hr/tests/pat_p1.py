@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pat_p1.py: the P1 kit of the rebuilt 홍련 fight (hr_design §2.1-2.2, §6.1; lane H1): a1 a2 a3 a3s a4 a6 a9 a10 d4 tri
 rings ult hcut blue kcut, in P1 and in P2 (rings: four rings in P1, five in P2). The checks are pat_lib.check_key's; plus:
-a6 has no hazard and says line 12; ult spends the gauge at its second cut; rings chains into ult only at a full gauge.
+a6 has no hazard and says line 12 (once it has a text); ult spends the gauge at its second cut; rings chains into ult only at a full gauge.
     python3 pat_p1.py <roguelike>      (from a copy of tools/dev/sim outside the datapack)
 """
 import sys
@@ -26,7 +26,8 @@ for ph in (1, 2):
 # a6: no hazard, the line, the end
 r = P.run_key(DP, api, S, 'a6', 1, 3.0)
 ck('a6: no hazard', not r['hz'], r['hz'])
-ck('a6: line 12 at its tick', [(t, a.get('id')) for t, c, a in r['kit'] if c == 'hud/line'] == [(api.A6_TRIGGER['line_t'], 12)],
+ck('a6: line 12 at its tick, or no line while it has no text',
+   [(t, a.get('id')) for t, c, a in r['kit'] if c == 'hud/line'] == ([(api.A6_TRIGGER['line_t'], 12)] if api.LINES[12] else []),
    [(t, c) for t, c, a in r['kit'] if c == 'hud/line'])
 ck('a6: ends at its `next` tick', r['end'] == api.A6_TRIGGER['next'], r['end'])
 

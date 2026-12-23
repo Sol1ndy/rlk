@@ -6,4 +6,7 @@ execute if score #crit tmp matches 1 unless score #k27 snd matches 1 run functio
 execute if score @s atkStep matches 3 run playsound minecraft:entity.player.attack.strong player @a[tag=player] ~ ~1 ~ 0.7 0.75
 execute if score @s pmClip matches 1..4 run scoreboard players set @s pmHs 1
 execute if score @s pmClip matches 4 run scoreboard players set @s pmHs 2
+# 베타 에너지: 2타와 4타(사용자 12-23: 「일반공격의 2타와 4타 적중 시 각각 1개」)
+execute if score @s atkStep matches 1 run function rlk:player/en/hit
+execute if score @s atkStep matches 3 run function rlk:player/en/hit
 function rlk:combat/on_hit

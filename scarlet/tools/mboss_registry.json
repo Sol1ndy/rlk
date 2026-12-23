@@ -12,7 +12,7 @@
     "phases: pool split in % of #mbTot (phases[0] applied at spawn when < 100; the module calls mboss/repool for the later ones).",
     "shield: false = no click shield in any state (rlk_mb_noshield). hit: click-shield size, default {w:1.0,h:1.0} when shield is false.",
     "arenas{}: every arena {n (= #mbAr, unique, never reused; the plaza is 0), theme (T:mboss_arena_<theme>.py), ver, cx cy cz, r walk safe, start, box, looks (looks[0] = the default), oob {y0,y1} (default cy-3..cy+16), sweep {y0,y1}}.",
-    "Boss n 21 and arena n 5 (hr_field) are 홍련's (special, fn boss/scarlet). winWord (special entries only, at most 12 chars: the clear title says it instead of 처치), rwHook (true: F:mboss/sp/reward runs <fn>/reward as the player, mboss_lib.SPECIAL_OPT_HOOKS; 홍련 false: her reward coda is cut, the clear title then F:flow/on_clear), poof (false: no poof particle at F:mboss/death_finish).",
+    "Boss n 21 and arena n 5 (hr_field) are 홍련's (special, fn boss/scarlet). name, sub: the boss bar's name line and the second name (empty = the line shows nothing; mboss_lib.title sends none). winWord (special entries only, at most 12 chars: the clear title = the name and this word, F:mboss/sp/win_title; empty = no clear title), rwHook (true: F:mboss/sp/reward runs <fn>/reward as the player, mboss_lib.SPECIAL_OPT_HOOKS; 홍련 false: her reward coda is cut, F:flow/on_clear follows), poof (false: no poof particle at F:mboss/death_finish).",
     "glint: [up, forward] in blocks from the body anchor = where the unparriable-attack warning glint is drawn by F:mboss/np_glint (generated table F:mboss/d/np_at). Default (mboss_lib.glint_of): 3/4 of the husk height (1.95 b x scale).",
     "fn: the module's function root under F: (default mboss/<id>; a special boss may say boss/<id>). Only the function root moves: entity tags, scoreboards, storage and resource-pack paths keep their mboss names. boss/test is reserved (the test aliases rlk:boss/test/<cmd>)."
   ],
@@ -32,10 +32,10 @@
   "boss": [
     {
       "id": "scarlet", "n": 21, "bal": true, "fn": "boss/scarlet", "kind": "special", "enabled": true,
-      "name": "홍련", "sub": "월하곡", "color": "#E8466A",
+      "name": "", "sub": "", "color": "#E8466A",
       "hp": 5049, "atk": 12, "atkMul": 145, "dmgMul": 135,
       "scale": 1.0, "hit": {"w": 1.2, "h": 2.42}, "intro": 1450, "death": 1390, "deathSnd": false,
-      "winWord": "도전 성공", "rwHook": false, "poof": false,
+      "winWord": "", "rwHook": false, "poof": false,
       "arena": "hr_field", "theme": "hr_field", "phases": [100],
       "music": {"1": {"ev": "minecraft:music.overworld.cherry_grove", "len": 7604},
                 "2": {"ev": "minecraft:music.nether.crimson_forest", "len": 6076},

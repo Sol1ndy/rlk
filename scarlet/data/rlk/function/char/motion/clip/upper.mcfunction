@@ -6,3 +6,4 @@ execute if score @s pmClip matches 4 run return run function rlk:char/motion/c/p
 execute if score @s pmClip matches 5 run return run function rlk:char/motion/c/guard/u
 execute if score @s pmClip matches 6 run return run function rlk:char/motion/c/guard_hit/u
 execute if score @s pmClip matches 7 run return run function rlk:char/motion/c/flinch/u
+execute if score @s pmClip matches 14 run return run function rlk:char/motion/c/sk_ready/u

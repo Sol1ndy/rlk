@@ -84,7 +84,18 @@ def look_req(look):
 
 
 def warn(on):
+    """The warning banner on / off ([] while api.WARN_TEXT is empty: there is none)."""
     return S.hud('warn', on=int(on))
+
+
+def warn_flag(lethal):
+    """#warn hr = the running gauntlet's fail is lethal; only the banner reads it."""
+    return [sset('#warn', int(lethal))] if api.WARN_TEXT else []
+
+
+def her_title():
+    """Her names on the boss bar ([] while the registry has none)."""
+    return [x for x in (L.title(*api.TITLE),) if x]
 
 
 def seat_gone():
@@ -189,18 +200,18 @@ def build(W, ctx):
                            seq(ctx, 'intro', 'start')])
     w('core/intro/done', [
         '# The intro is over (its end, the framework cap, a reload or a test; @s = body): the fight state, P1 with the 60 % floor,',
-        '# the title / music 1 (the end state of the full intro), the skip prompt gone, the boss bars back (F2, HR-29: they fill',
-        '# over the first 1.5 s of the fight, the bars hook).',
+        '# music 1 (the end state of the full intro), the skip input off, the boss bars back (F2, HR-29: they fill over the',
+        '# first 1.5 s of the fight, the bars hook).',
         'function rlk:mboss/intro_end',
         f'execute unless score #ph {OBJ} matches {PH["intro"]} run return 0',
         fn('core/skip_clear'), api.bars(1),
         sset('#ph', PH['p1']), sset('#sqn', 0), sset('#sq', 0), sset('#sqdone', 0), sset('#pat', 0), sset('#inv', 0),
-        sset('#rp', 0), L.title(*api.TITLE), music_to(1), fn('core/floors'),
+        sset('#rp', 0), *her_title(), music_to(1), fn('core/floors'),
         f'scoreboard players operation #mbFloor mb = #fl60 {OBJ}',
         *seat_gone(),
         fn('core/ev0'), fn('ai/phase'), fn('core/looks'), fn('ai/rec_start'), sset('#rec', 20)])
     w('core/intro/reload', ['# /reload during the intro: straight to the end of E12 (standing, the sword drawn, the rock gone,',
-                            '# the title shown, music 1).',
+                            '# music 1).',
                             seq(ctx, 'intro', 'cancel'), fn('core/intro/done')])
     skip_files(W, ctx)
     gauge_files(W)
@@ -368,17 +379,17 @@ def skip_files(W, ctx):
     """The skip prompt + input of CS0 (core/skip, every intro tick) and CS1 (core/skip_cs1, every CS1 tick): api.SKIP."""
     w = W.w
     prompt = []
-    for s in range(api.SKIP_STEPS + 1):
+    for s in range(api.SKIP_STEPS + 1 if api.SKIP_TEXT else 0):
         k = K.hud('skip', s=s)
         if k:
             prompt.append((s, [k]))
         else:
-            # the actionbar stand-in while the kit is missing: the original's prompt verbatim + the control hint, the HUD held
+            # the actionbar stand-in while the kit is missing: the prompt + the control hint, the HUD held
             grey = ['#A8A8B0', '#BDBDC4', '#D0D0D6', '#E4E4E8', '#FFFFFF'][s]
             prompt.append((s, [f'title @a[tag=player] actionbar ["",{{text:"{api.SKIP_TEXT}",color:"{grey}"}},'
                                f'{api.skip_hint_c(grey)}]',
                                'scoreboard players set @a[tag=player] hudHold 2']))
-    clear = K.hud('skip', s=5) or 'title @a[tag=player] actionbar ""'
+    clear = [K.hud('skip', s=5) or 'title @a[tag=player] actionbar ""'] if prompt else []
     rows = []
     for s, lines in prompt:
         a, b = (0, 0) if s == 0 else ((s - 1) * 5 + 1, s * 5 if s < api.SKIP_STEPS else api.SKIP_HOLD - 1)
@@ -387,9 +398,10 @@ def skip_files(W, ctx):
         (lo, hi), to = api.SKIP[name]['window'], api.SKIP[name]['to']
         go = f'{rel}_go'
         w(rel, [
-            f'# The {name} skip input (@s = body, every tick of the sequence; hr_design §3.0): from {lo} to {hi} the prompt',
-            f'# {api.SKIP_TEXT}{api.SKIP_HINT} (hudHold); holding the jump key (rlk:in_jump; round V: Shift is no input) brightens it in {api.SKIP_STEPS} steps of 5 t, a release',
-            f'# resets the count; {api.SKIP_HOLD} t held -> the skip (seq/{name}/skip, then #sq = {to - 1}: the next tick is {to}).',
+            f'# The {name} skip input (@s = body, every tick of the sequence; hr_design §3.0): from {lo} to {hi} the jump key',
+            '# (rlk:in_jump; round V: Shift is no input) counts while it is held, a release resets the count;',
+            f'# {api.SKIP_HOLD} t held -> the skip (seq/{name}/skip, then #sq = {to - 1}: the next tick is {to}).'
+            + (f' The prompt (hudHold) brightens in {api.SKIP_STEPS} steps of 5 t.' if rows else ''),
             f'# Parked while a sequence of seq.py runs (seq/{name}/skipin holds #skip at -1 and reads the key itself): this input',
             '# only serves a stand-in sequence.',
             f'execute if score #skip {OBJ} matches ..-1 run return 0',
@@ -399,11 +411,11 @@ def skip_files(W, ctx):
             f'execute as {S.PL} if predicate rlk:in_jump run scoreboard players add #skip {OBJ} 1',
             f'execute as {S.PL} unless predicate rlk:in_jump run {sset("#skip", 0)}',
             f'execute if score #skip {OBJ} matches {api.SKIP_HOLD}.. run return run {fn(go)}'] + rows)
-        w(go, [f'# The {name} skip (@s = body): the prompt gone, the sequence\'s skip (the black, its state at tick {to}), then the',
+        w(go, [f'# The {name} skip (@s = body): the input off, the sequence\'s skip (the black, its state at tick {to}), then the',
                f'# clock jumps: the next tick is {to}.',
-               clear, sset('#skip', -1), sset('#skp', 0), seq(ctx, name, 'skip'), sset('#sq', to - 1)])
-    w('core/skip_clear', ['# The skip prompt off for good (the window ended, the skip, the sequence\'s end).',
-                          f'execute if score #skip {OBJ} matches ..-1 run return 0', clear, sset('#skip', -1)])
+               *clear, sset('#skip', -1), sset('#skp', 0), seq(ctx, name, 'skip'), sset('#sq', to - 1)])
+    w('core/skip_clear', ['# The skip input off for good (the window ended, the skip, the sequence\'s end)' + (', its prompt gone.' if clear else '.'),
+                          f'execute if score #skip {OBJ} matches ..-1 run return 0', *clear, sset('#skip', -1)])
 
 
 # ================================================================================================== patterns
@@ -596,10 +608,10 @@ def phase_files(W, ctx):
     w('core/lead60/start', [
         '# lead60 tick 0 (CS1 ended, a reload / pause in CS1 or lead60, tests; @s = body): cine off, the bars back with the gauge',
         '# 5/5 under them (the refill of its tick 0), no balance damage until P2 (#mbBalOff), the G1 chain (#gk 1; its fail is',
-        '# lethal only with ULT60_LETHAL: #warn).',
+        '# lethal only with ULT60_LETHAL).',
         L.cine(False), api.bars(1), sset('#hud', 1), fn('shield/arm'), sset('#ph', PH['lead60']), sset('#inv', 1),
         'tag @s add rlk_mb_inv', BOFF(1), fn('core/skip_clear'),
-        sset('#gk', S.GK['a8']), sset('#warn', int(api.ULT60_LETHAL)), fn('core/looks'), fn('core/seq/lead60')])
+        sset('#gk', S.GK['a8']), *warn_flag(api.ULT60_LETHAL), fn('core/looks'), fn('core/seq/lead60')])
     # the gauntlets
     for g in GAUNT:
         w(f'core/g/start/{g}', [
@@ -607,7 +619,7 @@ def phase_files(W, ctx):
             '# result cleared; invulnerable (the ghost body; only the scripted true damage passes); no balance damage.',
             fn('core/stop_move'), sset('#ph', PH[g]), sset('#gk', S.GK[g]), sset('#pat', TID[g]), sset('#pt', 0), sset('#done', 0),
             sset('#gres', 0), sset('#sqn', 0), sset('#inv', 1), 'tag @s add rlk_mb_inv', BOFF(1), fn('core/ev0'),
-            sset('#warn', int(api.ULT60_LETHAL if g == 'a8' else api.ULT5_LETHAL)), gcall(ctx, g, 'start')])
+            *warn_flag(api.ULT60_LETHAL if g == 'a8' else api.ULT5_LETHAL), gcall(ctx, g, 'start')])
     gt = ['# A gauntlet tick (@s = body): #pt + 1, p/<g>/tick (or the stand-in), the segment check (shield/tick), its end.',
           f'scoreboard players add #pt {OBJ} 1']
     for g in GAUNT:
@@ -657,13 +669,13 @@ def phase_files(W, ctx):
         sq = 'lead_re' if name.startswith('re_') else 'lead5'
         w(f'core/lead/{name}', [
             f'# The {what} -> {g.upper()} (@s = body): invulnerable to the ending (G2) / the repel (G1), no balance damage; the gauge',
-            '# is refilled at the sequence\'s refill beat (#sq_sig refill -> shield/arm); the warning banner belongs to the sequence',
-            '# (when #warn: the gauntlet\'s fail is lethal).' + (' A pending break is dropped (bal 3).' if sq == 'lead5' else ''),
+            '# is refilled at the sequence\'s refill beat (#sq_sig refill -> shield/arm)'
+            + ('; the banner of #warn is the sequence\'s.' if api.WARN_TEXT else '.') + (' A pending break is dropped (bal 3).' if sq == 'lead5' else ''),
             fn('core/cancel_d'), f'kill @e[tag={api.TAGS["pat"]}]', sset('#pat', 0), fn('core/stop_move'), fn('core/ground'),
             sset('#ph', PH['lead']), sset('#gk', S.GK[g]), sset('#fl', 0), sset('#rvw', 0),
             sset('#inv', 1), 'tag @s add rlk_mb_inv', BOFF(1), L.cine(False)]
           + ([pend] if sq == 'lead5' else [fn('shield/off')])
-          + [sset('#warn', int(api.ULT60_LETHAL if g == 'a8' else api.ULT5_LETHAL)),
+          + [*warn_flag(api.ULT60_LETHAL if g == 'a8' else api.ULT5_LETHAL),
              fn(f'core/seq/{sq}' + ('' if sq == 'lead5' else f'_{g}'))])
     w('core/revive/start', [
         f'# The instant death was survived (Ronova\'s revive; @s = body): she stands {L.num(api.REVIVE["dist"])} b from',
@@ -1148,7 +1160,7 @@ def tests(W, ctx):
                      'scoreboard players add @s mhpC 1'])
     w('test/hold', ['# Test 99: hold / release the AI (a running pattern finishes).',
                     f'execute if score #lock {OBJ} matches 1 run return run {sset("#lock", 0)}', sset('#lock', 1)])
-    rows = [H.head('/function rlk:boss/test/pattern {id:…}', f'{api.NAME} 시험 번호')]
+    rows = [H.head('/function rlk:boss/test/pattern {id:…}', f'{api.NAME} 시험 번호'.strip())]
     for tid, name in api.TEST_HELP_NAMES.items():
         key = api.TEST_IDS[tid]
         if key in api.P1 + api.P2 and key not in present:
@@ -1177,7 +1189,7 @@ def stand_in_seqs(W, ctx):
         if name == 'intro':
             n0 = api.CLIPS['intro'][0]
             d[n0] = [api.play('intro_end')] + S.line(11)
-            d[n0 + E('intro_end', 'draw')] = [L.title(*api.TITLE)]
+            d[n0 + E('intro_end', 'draw')] = her_title()
             d[n0 + E('intro_end', 'music')] = [music_to(1), 'kill @e[tag=rlk_hr_deco_seat_rock]']
             d[E('intro', 'turn')] = ['function rlk:mboss/mv/face']
             for t in range(E('intro', 'l6'), E('intro', 'l10') + 1, 12):

@@ -10,14 +10,14 @@
 //   moving     a cut under a held movement key: its upper body and legs that step with it (STEPS)
 // All have one pose per tick. hit_ticks / chain_tick: the blade reaches the front on the hit tick; the next hit may start from the
 // chain tick. combat/request reads the same numbers as constants of load.mcfunction (the builder checks that they are equal).
-import {Tracks, solve, shoulders, REST, SWORD, SK, HIP_Y, SOLE, LEG_REACH as LEG} from '../cine/lib.mjs';
+import {Tracks, solve, shoulders, lowest, REST, SWORD, SK, HIP_Y, SOLE, LEG_REACH as LEG} from '../cine/lib.mjs';
 
-const norm = v => { const m = Math.hypot(...v); return v.map(x => x / m); };
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const add = (a, b) => a.map((x, i) => x + b[i]);
-const mix = (a, b, u) => a.map((x, i) => x + (b[i] - x) * u);
+export const norm = v => { const m = Math.hypot(...v); return v.map(x => x / m); };
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const add = (a, b) => a.map((x, i) => x + b[i]);
+export const mix = (a, b, u) => a.map((x, i) => x + (b[i] - x) * u);
 // the grip at `hilt`, the blade along `dir`, its edge toward `edge` (the way it cuts)
-const hold = (hilt, dir, edge = [0, -1, 0]) => { const d = norm(dir); return {hR: hilt, bd: d, bn: norm(cross(d, edge)), wR: 1, ws: 1}; };
+export const hold = (hilt, dir, edge = [0, -1, 0]) => { const d = norm(dir); return {hR: hilt, bd: d, bn: norm(cross(d, edge)), wR: 1, ws: 1}; };
 // The sword arm on the move hangs from its shoulder: dir = where the hand is from there (right, up, forward), elbow = the elbow's inner angle
 // (180 = straight). Never under 120 degrees while it walks, turns or jumps (the user, 12-22): a sharply bent arm looks stiff.
 const hang = (c, dir, elbow) => add(shoulders({...REST, ...c}).R, norm(dir).map(x => x * Math.sqrt(SK.armU ** 2 + SK.fore ** 2 - 2 * SK.armU * SK.fore * Math.cos(elbow * Math.PI / 180))));
@@ -27,16 +27,27 @@ const tidy = pose => Object.fromEntries(Object.entries(pose).map(([k, v]) => [k,
 // ---- one pose per tick from a track; `loop`: solved twice round so the first tick already has its predecessor -------------------
 // It begins with the face of the blade that the ready stance shows (`ready`, set by build): both faces look alike, but the blend from one
 // clip into the next would roll the sword half a turn in the hand.
+//   from   the solver's history to begin with instead (a clip that follows another one: `hists` of that clip at its tick)
+//   rest   t -> true: the hip is moved up or down until the lowest corner of the body lies on the floor (a figure that lies or gets up)
+// Returns the frames; `hists` = the history of every tick.
 let ready = null;
-function bake(tr, len, {loop = false} = {}) {
+export function bake(tr, len, {loop = false, from = null, rest = null} = {}) {
   const out = [];
-  let hist = ready;
+  let hist = from || ready;
+  out.hists = [];
   for (let pass = loop ? 0 : 1; pass < 2; pass++) for (let t = 0; t <= len; t++) {
-    const s = solve(tr.sample(t), 0, hist);
+    let c = tr.sample(t);
+    if (rest?.(t)) c = {...c, hip: [c.hip[0], onFloor(c, hist), c.hip[2]]};
+    const s = solve(c, 0, hist);
     hist = s.hist;
-    if (pass === 1) out.push({tick: t, pose: tidy(s.pose), short: s.info.short});
+    if (pass === 1) { out.push({tick: t, pose: tidy(s.pose), short: s.info.short}); out.hists.push(hist); }
   }
   return out;
+}
+function onFloor(c, hist) {
+  let lo = c.hip[1] - .5, hi = c.hip[1] + .5;
+  for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (lowest(solve({...c, hip: [c.hip[0], m, c.hip[2]]}, 0, hist).pose).body >= -1e-3) hi = m; else lo = m; }
+  return hi;
 }
 
 // ============================================================ stances ============================================================
@@ -44,7 +55,7 @@ function bake(tr, len, {loop = false} = {}) {
 // raised. The blade always leaves the fist ahead of the arm, at rest, on the run and in the air: a blade that points back along a bent
 // forearm looks like a reverse grip.
 export const LEGS_HIP = .70;                     // the hip height of the running legs under an `upper` pose
-const READY = {
+export const READY = {
   ...REST, fL: [-.14, 0, .17], fR: [.16, 0, -.17], kL: [-.25, 0, 1], kR: [.45, 0, 1],
   hip: [0, -.045, 0], rot: [0, 24, 0], tor: [-5, 4, 0], head: [2, -26, 0],
   aL: [24, 0, 20, 52], ...hold([.47, .90, .18], [.52, .10, .85], [.4, -1, .1]), pR: [.7, -.3, -.7],
@@ -205,7 +216,7 @@ function air({drawn}) {
 // ============================================================ the combo ===========================================================
 // Every cut lands within 2-5 ticks of the click; the blade passes the front on the hit tick and slows down after it, so the eye
 // reads the cut from the wind-up and the held end.
-const back = (tr, t, ease = 'io') => tr.at(t, {...READY, wL: 0, two: 0}, ease);
+export const back = (tr, t, ease = 'io') => tr.at(t, {...READY, wL: 0, two: 0}, ease);
 
 // 1: from low at the right, up across to high at the left; the right foot steps in
 function cut1() {

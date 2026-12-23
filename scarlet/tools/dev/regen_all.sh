@@ -3,15 +3,15 @@
 # pack checker. Afterwards `git status` must list only the files your change owns, and a second run must change nothing
 # (gate "regenerate twice -> identical").
 # Order: mboss core (registry: scarlet only) -> arenas (plaza, hr_field) -> 홍련 FX kit (--skip-rp) -> 홍련 module ->
-#   balance gauge -> parry / dodge glyph commands -> check_mboss_pack; the wild valley map (field/**, structure/field, the
-#   overworld dimension, the arena sky timeline) runs beside them from the start.
+#   balance gauge -> parry / dodge glyph commands -> the HUD's strings -> beta skill effects -> check_mboss_pack; the wild valley map (field/**,
+#   structure/field, the overworld dimension, the arena sky timeline) runs beside them from the start.
 # The resource-pack side is NOT run here (README.md 「생성기와 빌드 순서」): the node builders
 #   node tools/build_player_rig.mjs --datapack . --resourcepack <RP>   (also writes char/motion/**, char/cine/**: run it
 #                                                                       after editing tools/player_motion/** or the rig builders)
 #   node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>
-# and the RP halves of build_mboss_hr_fx.py / build_balance.py / build_combat_fx.py (--resourcepack <RP>), build_bossbar.py
-# (needs --resourcepack; it ALSO writes the datapack's bossui/**: run it instead of editing bossui/ by hand), build_fade.py,
-# build_blank_tex.py.
+# and the RP halves of build_mboss_hr_fx.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py (--resourcepack <RP>),
+# build_bossbar.py (needs --resourcepack; it ALSO writes the datapack's bossui/**: run it instead of editing bossui/ by hand),
+# build_fade.py, build_blank_tex.py.
 # Each generator's output goes to one log file, shown only on failure. Log dir: $RLK_REGEN_LOGDIR (default: mktemp in $TMPDIR).
 DP=$(cd "$(dirname "$0")/../.." && pwd)
 for a in "$@"; do DP=$a; done
@@ -32,6 +32,10 @@ run tools/build_mboss_scarlet.py
 run tools/build_balance.py
 # parry / dodge effect glyph commands: player/def/fx/g/** (datapack only here; the font with --resourcepack)
 run tools/build_combat_fx.py
+# the HUD (gauges bottom left, skill panel bottom right): player/hud/def (datapack only here; font, shader and blank sprites with --resourcepack)
+run tools/build_player_hud.py
+# beta skill effects and sounds: player/sk/fx/** (datapack only here; the font with --resourcepack)
+run tools/build_skill_fx.py
 if ! wait $FPID; then echo "FAILED: tools/build_field.py"; tail -20 "$FLOG"; fail=1; fi; rm -f "$FLOG"
 run tools/check_mboss_pack.py
 tail -1 "$LOG"; rm -f "$LOG"

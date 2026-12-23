@@ -40,7 +40,7 @@ scoreboard objectives add dgBuf dummy
 scoreboard objectives add intOwner dummy
 scoreboard objectives add msid dummy
 
-# 닷지(우클릭; 옛 대쉬의 이동 · 재사용 대기) · 패링(F) — 전투 개편 C (player/def/)
+# 닷지(바닐라 「달리기」 키; 옛 대쉬의 이동 · 재사용 대기) · 패링(「양손 바꾸기」 키) — 전투 개편 C (player/def/)
 # dashCool = 닷지 재사용 대기(틱), dashInvT = 대쉬가 아닌 무적(닷지는 쓰지 않음)
 # 시각(gametime) 도장: parAt 받은 F · parLk 이때까지 F 무시 · parHit 그 F 로 막은 틱 · dgAt 닷지 시작 · dgRw 보상을 준 닷지
 scoreboard objectives add dashCool dummy
@@ -95,7 +95,6 @@ scoreboard objectives add dead dummy
 # round D (레인 DS): 사망 연출(player/death/*) — dthP 단계(1 쓰러지는 중 · 2 사망 공간 · 3 돌아가는 중) · dthT 그 단계의 틱
 scoreboard objectives add dthP dummy
 scoreboard objectives add dthT dummy
-scoreboard objectives add hpKey dummy
 
 # 바닐라 체력 고정값 적용 여부
 scoreboard objectives add vhp dummy
@@ -195,7 +194,7 @@ scoreboard players set #kbBasic tmp 180
 # 4타(내려찍기)의 경직 · 밀림
 scoreboard players set #stunFin tmp 8
 scoreboard players set #kbFin tmp 320
-# 닷지(우클릭, player/dash): 재사용 대기(틱) — 누르면 #dashCoolT(아무것도 피하지 못한 닷지), 그 닷지가 공격을 피하면(퍼펙트 · 넓은 닷지)
+# 닷지(player/dash): 재사용 대기(틱) — 누르면 #dashCoolT(아무것도 피하지 못한 닷지), 그 닷지가 공격을 피하면(퍼펙트 · 넓은 닷지)
 # #dashCoolHitT 가 되게 차이만큼 돌려준다(닷지 한 번에 한 번, player/def/dg_refund). 이 팩은 각인이 없어 두 값이 고정이다
 scoreboard players set #dashCoolT tmp 18
 scoreboard players set #dashCoolHitT tmp 12
@@ -264,8 +263,6 @@ scoreboard players set #stAtk tmp 18
 scoreboard players set #stDef tmp 38
 scoreboard players set #stCrC tmp 10
 scoreboard players set #stCrD tmp 150
-# 액션바 HP 바 칸 수 (바꾸면 p10 의 HPSEG 로 다시 만든 player/hud/setup 과 같아야 함)
-scoreboard players set #hudHpSeg tmp 30
 
 # 시점 시스템(숄더뷰): 걷는 속도(칸/틱 × 10000, 이동 속도 100% 기준). 달리기는 없다(「달리기」 키 = 닷지: player/def/input)
 scoreboard players set #viewWalk tmp 2159
@@ -292,6 +289,8 @@ scoreboard players set #st4 tmp 4
 scoreboard players set #st10 tmp 10
 
 function rlk:char/setup
+# 베타 스킬 · 에너지 · 넉다운(점수판 sk 와 조절 값), HUD
+function rlk:player/sk/load
 function rlk:player/hud/setup
 # 서버 시작·/reload 뒤 첫 틱에 시점 엔티티를 새로 만든다(view/fresh)
 scoreboard players set #vFresh view 1
@@ -332,7 +331,8 @@ kill @e[tag=rlk_hb_fg]
 kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
-tellraw @a [{"text":"[홍련] 시스템 로드 완료","color":"green"},{"text":" · 빌드 12-22g 홍련 컷신의 흠 고침","color":"gray"}]
+# 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
+data modify storage rlk:config build set value "12-23 베타 스킬"
 # 퍼펙트 닷지 잔상 등을 치우는 먼 고정 청크(player/def/fx/ghost_out)
 forceload add 1000000 1000000
 # 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost; round V: 붉은 2페이즈 꽃밭에서도 보이게 흰색)

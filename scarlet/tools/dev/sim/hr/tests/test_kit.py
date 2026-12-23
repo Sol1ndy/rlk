@@ -23,7 +23,8 @@ functions run. Sections:
            bossbar, schedules, tags)
   sounds   every recipe = api.KIT_SOUND_RECIPES, vanilla ids only (tools/dev/sim/rd/tests/sound_ids.txt), the
            mboss_lib.sound min-volume line
-  hud      lines 1-25 verbatim (api.LINES), revealed in prefixes two syllables per 2 t with one hat each, held for
+  hud      the lines with a text verbatim (api.LINES; an empty one, warning or prompt: no function, no call), revealed in
+           prefixes two syllables per 2 t with one hat each, held for
            api.LINE_AT[id][2] t; a line during an overlay keeps the overlay glyph on the title, ttl_blank once it ended;
            ovl vBig = in + hold + out; the warn bossbar lifecycle; the skip prompt (text verbatim + hint, hudHold 2, s:5
            clears it); clear
@@ -83,6 +84,13 @@ def fresh():
     s = hrfxsim.fresh(FN)
     s.player.pos = [X0, FLOOR, Z0 + 12]
     return s
+
+
+def hud_on(sim, name, **args):
+    """The module's own HUD call (api.K.hud: nothing for a line / warning / prompt without a text)."""
+    ln = api.K.hud(name, **args)
+    if ln:
+        sim.run(ln)
 
 
 def comp(s, e):
@@ -238,6 +246,9 @@ def card_lowest(s, e):
 for sub, table in (('p', api.KIT_PRESETS), ('hud', api.KIT_HUD), ('prop', {k: list(v) for k, v in api.KIT_PROPS.items()})):
     for name, args in table.items():
         p = FX / f'{sub}/{name}.mcfunction'
+        if sub == 'hud' and not api.HUD_TEXT.get(name, True):      # line / warn / skip: built only while api.py has a text for them
+            check(not p.exists() and api.K.hud(name, **{a: 1 for a in args}) == '', f'names: {sub}/{name} has no text: no function, no call')
+            continue
         check(p.exists(), f'names: {sub}/{name} missing')
         if not p.exists():
             continue
@@ -272,8 +283,8 @@ for name in api.KIT_PRESETS:
     check((FX / f'test/{name}.mcfunction').exists(), f'names: demo test/{name}')
 for name in api.KIT_PROPS:
     check((FX / f'test/prop/{name}.mcfunction').exists(), f'names: demo test/prop/{name}')
-for lid in api.LINES:
-    check((FX / f'hud/l/{lid}.mcfunction').exists(), f'names: line hud/l/{lid}')
+for lid, text in api.LINES.items():
+    check((FX / f'hud/l/{lid}.mcfunction').exists() == bool(text), f'names: line hud/l/{lid} exists as long as it has a text')
 
 # ============================================================== calls (S3 + S4, S2b: the module built with the kit on)
 CALL_RE = re.compile(r'function rlk:boss/scarlet/fx/([a-z0-9_/]+)(?: (\{[^}]*\}|with storage \S+ \S+))?')
@@ -1705,9 +1716,9 @@ s.run(api.K.prop('lotus', look='bud'), ex=[e for e in s.ents if e.etype == 'mark
 s.run(f'summon minecraft:item_display {X0} {FLOOR} {Z0} {{Tags:["rlk_hr_seat"]}}')
 seat = [e for e in s.ents if e.etype == 'item_display' and 'rlk_hr_seat' in e.tags][0]
 s.run(api.K.prop('seat_rock', look='set'), ex=seat)
-s.run(G.hud('warn', on=1))
-s.run(G.hud('line', id=3))
-s.run(G.hud('skip', s=2))
+hud_on(s, 'warn', on=1)
+hud_on(s, 'line', id=3)
+hud_on(s, 'skip', s=2)
 s.run(f'function {NSF}test/hud')
 s.run(f'function {NSF}uninstall')
 check(not s.cards() and not s.cards(G.FOLLOW) and not s.cards(G.FOLLOW_STAY) and not [e for e in s.ents if G.DEMO in e.tags],
@@ -1760,7 +1771,11 @@ for lid, text in api.LINES.items():
     check(font_px(text) <= 192 or lid in PAGES, f'hud: line {lid} ({font_px(text)} px) wider than 192 px has pages')
 for lid, pages in PAGES.items():
     check(' '.join(pages) == api.LINES[lid] and all(font_px(p) <= 192 for p in pages), f'hud: line {lid} pages verbatim, <= 192 px')
+SAID = [i for i, v in api.LINES.items() if v]                 # the lines that have a text
 for lid, text in api.LINES.items():
+    if not text:
+        check(api.K.hud('line', id=lid) == '', f'hud: line {lid} has no text: the module sends nothing')
+        continue
     s = fresh()
     T0 = s.gt
     s.run(G.hud('line', id=lid))
@@ -1787,7 +1802,7 @@ for lid, text in api.LINES.items():
     check(all('font:"minecraft:default"' in t and f'color:"{api.LINE_COLOR}"' in t for g, t in s.titles
               if t.startswith('subtitle {')), 'hud: line colour #F2D0E8, font named')
 # typed(): two syllables per step (Hangul syllables; punctuation rides on its syllable)
-for text in api.LINES.values():
+for text in (api.LINES[i] for i in SAID):
     steps = G.typed(text)
     for a, b in zip([''] + steps, steps):
         grown = len(re.sub(r'[ .,!?…]', '', b)) - len(re.sub(r'[ .,!?…]', '', a))
@@ -1800,15 +1815,19 @@ check(s.sc(('e', s.player.id), 'vBig') == 13, 'hud: ovl vBig = in + hold + out')
 glyph = chr(api.OVERLAYS['black'])
 check(any(t.startswith('title {') and glyph in t for g, t in s.titles), 'hud: ovl shows the black glyph')
 s.tick(2)
-s.run(G.hud('line', id=13))
-s.tick(1)
-after = [(g, t) for g, t in s.titles if g >= T0 + 2]
-check(any(t.startswith('title {') and glyph in t for g, t in after), 'hud: a line step during the overlay re-sends the glyph')
-check(not any(t == 'title {"text":""}' for g, t in after if g < T0 + 13), 'hud: no blank title while the overlay is up')
-s.tick(30)
-blank = [g for g, t in s.titles if t == 'title {"text":""}']
-check(blank and min(blank) >= T0 + 13, f'hud: ttl_blank once the overlay ended ({[b - T0 for b in blank][:3]})')
-check(subtitles(s)[-1] == api.LINES[13], 'hud: the line text comes back after the overlay')
+if SAID:
+    s.run(G.hud('line', id=SAID[-1]))
+    s.tick(1)
+    after = [(g, t) for g, t in s.titles if g >= T0 + 2]
+    check(any(t.startswith('title {') and glyph in t for g, t in after), 'hud: a line step during the overlay re-sends the glyph')
+    check(not any(t == 'title {"text":""}' for g, t in after if g < T0 + 13), 'hud: no blank title while the overlay is up')
+    s.tick(60)
+    blank = [g for g, t in s.titles if t == 'title {"text":""}']
+    check(blank and min(blank) >= T0 + 13, f'hud: ttl_blank once the overlay ended ({[b - T0 for b in blank][:3]})')
+    check(subtitles(s)[-1] == PAGES.get(SAID[-1], (api.LINES[SAID[-1]],))[-1], 'hud: the line text comes back after the overlay')
+else:
+    s.tick(30)
+    check(not subtitles(s) and any(t == 'subtitle ""' for _g, t in s.titles), 'hud: no line has a text: an overlay only blanks an older subtitle')
 for g in api.OVERLAYS:
     s = fresh()
     s.run(G.hud('ovl', g=g, **{'in': 2, 'hold': 4, 'out': 2}))
@@ -1867,6 +1886,7 @@ for case, calls in (('CS1 C4 black + line 15, line 16 under negative / pinkwhite
                                                      (1, G.hud('line', id=11))]),
                     ('an overlay fading in under a line', [(0, G.hud('line', id=13)),
                                                            (6, G.hud('ovl', g='white', **{'in': 8, 'hold': 4, 'out': 8}))])):
+    calls = [(dt, ln) for dt, ln in calls if '/line {' not in ln or int(re.search(r'\{id:(\d+)\}', ln).group(1)) in SAID]
     s = fresh()
     T0 = s.gt
     for dt, line in sorted(calls, key=lambda c: c[0]):
@@ -1875,6 +1895,7 @@ for case, calls in (('CS1 C4 black + line 15, line 16 under negative / pinkwhite
         s.run(line)
     s.tick(120)
     cl = client(s, s.gt)
+    check(any(x for _a, x in cl.values()) == any('/line {' in ln for _dt, ln in calls), f'hud: {case}: a subtitle shows only for a line with a text')
     for dt, line in calls:
         m = re.search(r'\{id:(\d+)\}', line)
         if not m:
@@ -1891,55 +1912,62 @@ for case, calls in (('CS1 C4 black + line 15, line 16 under negative / pinkwhite
                 seen.append(cl[T][1])
         check(seen == want, f'hud: {case}: line {lid} every typing step shown ({len(seen)} of {len(want)})')
 # the warn bossbar: on, idempotent, off, on again
-s = fresh()
-s.run(G.hud('warn', on=1))
-bb = s.bossbars.get(G.WARN_BAR)
-check(bb and bb['visible'] is True and bb['players'] == '@a[tag=player]', f'hud: warn bossbar shown {bb}')
-txt = ''.join(re.findall(r'text:"([^"]*)"', bb['name']))
-check(txt == api.WARN_TEXT, f'hud: warn text = api.WARN_TEXT ({txt})')
-check(f'text:"{api.WARN_HL[0]}",color:"{api.WARN_HL[1]}"' in bb['name'], 'hud: 즉사 highlighted')
-s.run(G.hud('warn', on=1))
-check(len(s.bossbars) == 1, 'hud: warn re-open is idempotent')
-s.run(G.hud('warn', on=0))
-check(s.bossbars[G.WARN_BAR]['visible'] is False, 'hud: warn off')
-s.run(G.hud('warn', on=1))
-check(s.bossbars[G.WARN_BAR]['visible'] is True, 'hud: warn on again')
+if api.WARN_TEXT:
+    s = fresh()
+    s.run(G.hud('warn', on=1))
+    bb = s.bossbars.get(G.WARN_BAR)
+    check(bb and bb['visible'] is True and bb['players'] == '@a[tag=player]', f'hud: warn bossbar shown {bb}')
+    txt = ''.join(re.findall(r'text:"([^"]*)"', bb['name']))
+    check(txt == api.WARN_TEXT, f'hud: warn text = api.WARN_TEXT ({txt})')
+    check(f'text:"{api.WARN_HL[0]}",color:"{api.WARN_HL[1]}"' in bb['name'], 'hud: the word of WARN_HL highlighted')
+    s.run(G.hud('warn', on=1))
+    check(len(s.bossbars) == 1, 'hud: warn re-open is idempotent')
+    s.run(G.hud('warn', on=0))
+    check(s.bossbars[G.WARN_BAR]['visible'] is False, 'hud: warn off')
+    s.run(G.hud('warn', on=1))
+    check(s.bossbars[G.WARN_BAR]['visible'] is True, 'hud: warn on again')
+else:
+    check(not [p for p in FX.rglob('*.mcfunction') if re.search(rf'bossbar (add|set) {G.WARN_BAR}', p.read_text(encoding='utf-8'))],
+          'hud: the warning has no text: no function makes its bossbar')
 # the skip prompt
 s = fresh()
-for k in range(5):
+for k in range(5 if api.SKIP_TEXT else 0):
     s.run(G.hud('skip', s=k))
     t = [t for _g, t in s.titles if t.startswith('actionbar')][-1]
     parts = re.findall(r'text:"([^"]*)",color:"(#[0-9A-F]{6})"', t)
-    # (12-22: the hint names the player's own jump key by a keybind component, api.skip_hint_c; api.SKIP_HINT is its plain reading)
+    # (12-22: the hint names the player's own jump key by a keybind component between the two words of api.SKIP_KEY)
     hint = api.skip_hint_c(api.SKIP_COLOR, 'minecraft:default')
+    read = ''.join(re.findall(r'text:"([^"]*)"', hint.replace('{keybind:"key.jump"}', '{text:"<jump>"}')))
     check(parts and parts[0][0] == api.SKIP_TEXT and t.count(hint) == 1
-          and re.sub(r'\{keybind:"key\.jump"\}', '{text:"(점프 키)"}', hint).count('(점프 키)') == 1
-          and ''.join(re.findall(r'text:"([^"]*)"', re.sub(r'\{keybind:"key\.jump"\}', '{text:"(점프 키)"}', hint))) == api.SKIP_HINT,
-          f'hud: skip text verbatim {parts}')
-    check(parts[0][1] == G.SKIP_COLS[k] and parts[1][1] == api.SKIP_COLOR, f'hud: skip step {k} colours {parts}')
+          and read == ('<jump>'.join(api.SKIP_KEY) if any(api.SKIP_KEY) else ''), f'hud: skip text verbatim {parts}')
+    check(parts[0][1] == G.SKIP_COLS[k] and all(c == api.SKIP_COLOR for _x, c in parts[1:]), f'hud: skip step {k} colours {parts}')
     check(s.sc(('e', s.player.id), 'hudHold') == 2, 'hud: skip sets hudHold 2')
-s.run(G.hud('skip', s=5))
-# F2 (HR-29): the prompt goes, hudHold runs out by itself (the intro holds the HUD every tick until its end)
-check(s.titles[-1][1] == 'actionbar ""' and s.storage['rlk:hr']['fx']['hud']['skip'] in (0, '0b', False),
-      'hud: skip s 5 clears it')
+if api.SKIP_TEXT:
+    s.run(G.hud('skip', s=5))
+    # F2 (HR-29): the prompt goes, hudHold runs out by itself (the intro holds the HUD every tick until its end)
+    check(s.titles[-1][1] == 'actionbar ""' and s.storage['rlk:hr']['fx']['hud']['skip'] in (0, '0b', False),
+          'hud: skip s 5 clears it')
 check(G.SKIP_COLS[0] == api.SKIP_COLOR, 'hud: skip starts grey #A8A8B0')
 # clear
 s = fresh()
-s.run(G.hud('warn', on=1))
-s.run(G.hud('line', id=6))
-s.run(G.hud('skip', s=1))
+hud_on(s, 'warn', on=1)
+hud_on(s, 'line', id=(SAID or [6])[0])
+hud_on(s, 'skip', s=1)
 s.run(G.hud('ovl', g='white', **{'in': 0, 'hold': 40, 'out': 5}))
 s.tick(3)
 s.run(G.hud('clear'))
 s.tick(20)
-check(s.bossbars[G.WARN_BAR]['visible'] is False, 'hud: clear: warn off')
+check(not s.bossbars.get(G.WARN_BAR, {}).get('visible'), 'hud: clear: warn off')
 check(not [k for k in s.sched if 'hud/e' in k] and s.sc('#lnA', OBJ) == 0, 'hud: clear: the line stops')
 check(any(t == 'subtitle ""' for g, t in s.titles[-6:]) and any(t == 'clear' for g, t in s.titles[-6:]),
       'hud: clear: the line blanked and the overlay cleared')
-check(any(t == 'actionbar ""' for g, t in s.titles[-6:]), 'hud: clear: the skip prompt off')
+if api.SKIP_TEXT:
+    check(any(t == 'actionbar ""' for g, t in s.titles[-6:]), 'hud: clear: the skip prompt off')
+else:
+    check(not any(t.startswith('actionbar') for g, t in s.titles), 'hud: the prompt has no text: the action bar is never touched')
 
 # ============================================================== static
-STR_OK = set(api.LINES.values()) | {'', api.SKIP_TEXT, api.SKIP_HINT, api.WARN_HL[0], '홍련 sounds: ', '$(t)', '$(cur)',
+STR_OK = set(api.LINES.values()) | {'', api.SKIP_TEXT, *api.SKIP_KEY, api.WARN_HL[0], '홍련 sounds: ', '$(t)', '$(cur)',
                                     '$(ch)', '$(cs)'} | {chr(v) for v in api.OVERLAYS.values()} | {chr(api.VIG), chr(G.SP_NEG1)}
 STR_OK |= {x for pages in PAGES.values() for pg in pages for x in G.typed(pg)}
 SKIP_C = api.skip_hint_c(api.SKIP_COLOR, 'minecraft:default')      # (the hint: its children take their font from the parent component)

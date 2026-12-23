@@ -7,6 +7,14 @@ function rlk:bal/uninstall
 scoreboard objectives remove lcSeen
 execute as @a[tag=player] run function rlk:char/motion/stop
 # 시스템 제거: 임시 엔티티/UI 아이템/스코어보드 정리 후 틱 처리 정지 (사용: /function rlk:uninstall)
+# 베타 스킬 · 에너지 · 넉다운 · HUD
+kill @e[type=minecraft:marker,tag=rlk_sk_wv]
+kill @e[type=minecraft:block_display,tag=rlk_kd_seat]
+function rlk:player/sk/fx/uninstall
+scoreboard objectives remove sk
+scoreboard objectives remove skL
+scoreboard objectives remove kdT
+data remove storage rlk:hud v
 kill @e[tag=rlk_plkb]
 kill @e[tag=rlk_plkb_source]
 scoreboard objectives remove pkbT
@@ -147,4 +155,3 @@ scoreboard objectives remove bu
 scoreboard objectives remove buTrail
 scoreboard objectives remove buLast
 scoreboard objectives remove buT
-tellraw @a {"text":"[홍련] 시스템이 제거되었습니다. (/reload 하면 다시 설치됩니다. 완전히 끄려면 데이터팩을 비활성화하세요)","color":"red"}

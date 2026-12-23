@@ -49,3 +49,5 @@ execute if score #mobHP tmp matches ..0 if entity @s[tag=miniboss] run scoreboar
 execute if score #mobHP tmp matches ..0 if entity @s[tag=rlk_mb_body] run function rlk:mboss/death_start
 execute if score #mobHP tmp matches ..0 unless entity @s[tag=rlk_mb_body] run kill @s
 execute if score #mobHP tmp matches 1.. run scoreboard players operation @s mhpC = #mobHP tmp
+# 베타 스킬에 맞은 작은 적: 치던 것을 끊고 밀려나거나 넘어진다(홍련의 반응은 모듈이 한다: 위의 mboss/d/on_hit)
+execute if score #skillDmg tmp matches 1 if score #mobHP tmp matches 1.. unless entity @s[tag=boss] run function rlk:mob/sk_react

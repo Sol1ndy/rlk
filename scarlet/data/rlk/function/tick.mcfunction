@@ -5,15 +5,14 @@ scoreboard players reset * snd
 execute unless data storage rlk:config {installed:1b} run return 0
 # ===== 'player' 태그 보유자만 시스템 적용. 2명 이상이면 전원 태그 제거 (인벤/아이템 저장소가 1인 기준) =====
 execute store result score #pcount tmp if entity @a[tag=player]
-execute if score #pcount tmp matches 2.. run tellraw @a [{"text":"[홍련] ","color":"red","bold":true},{"text":"'player' 태그는 한 명만 가질 수 있습니다. 전원 태그를 제거합니다.","color":"red"}]
 # 태그를 잃으면 player/swing/tick 이 더 돌지 않으므로 휘두르기 느려짐(1인칭 점프 수정자)을 먼저 푼다
 execute if score #pcount tmp matches 2.. as @a[tag=player] run function rlk:player/swing/release
 # 연출 카메라에 잡혀 있던 플레이어(mboss/cam/hold, 태그 rlk_mb_camh)도 이 길에서는 아래 줄이 돌지 않으므로 여기서 풀어 준다
 execute if score #pcount tmp matches 2.. as @a[tag=rlk_mb_camh] run function rlk:mboss/cam/release
 execute if score #pcount tmp matches 2.. run tag @a[tag=player] remove player
 execute if score #pcount tmp matches 2.. run return 0
-# 전투 개편 C: 입력 앞 단계. 이번 틱의 모든 피격(아바타의 바닐라 피격 · 보스)보다 먼저 F(패링)와
-# 우클릭(닷지)을 받고, 이번 틱의 gametime(#now cb)과 퍼펙트 닷지 창(#dgOpen cb)을 정한다(player/def/input)
+# 전투 개편 C: 입력 앞 단계. 이번 틱의 모든 피격(아바타의 바닐라 피격 · 보스)보다 먼저 패링 키 · 닷지 키와
+# 우클릭(베타 스킬)을 받고, 이번 틱의 gametime(#now cb)과 퍼펙트 닷지 창(#dgOpen cb)을 정한다(player/def/input)
 execute store result score #now cb run time query gametime
 # round V (lane VP): 퍼펙트 패링 · 퍼펙트 닷지의 박자(player/def/beat/*). 박자가 도는 동안(#btK cb)만 그 시계가 이번 틱을 정한다: 세계를 멈춘
 # 틱(#btHold cb 1)에는 아래의 적 쪽 줄들(몹의 타이머 · 근접 재판정: 각 줄의 `unless score #btHold cb
@@ -22,6 +21,8 @@ execute store result score #now cb run time query gametime
 # #now cb = 전투 시계 = gametime − 지금까지 멈춘 틱(#btAdj cb): 창 · 잠금 · 재사용 대기는 멈추지 않은 세계의 틱 수로 센다
 execute if score #btK cb matches 1.. run function rlk:player/def/beat/clock
 scoreboard players operation #now cb -= #btAdj cb
+# 베타 스킬의 이펙트: 나이와 그림 바꾸기(박자가 세계를 멈춘 틱에는 스스로 선다). 이 틱에 새로 생기는 이펙트보다 먼저
+execute if entity @e[type=minecraft:text_display,tag=rlk_sk_fx,limit=1] run function rlk:player/sk/fx/tick
 execute as @a[tag=player] at @s run function rlk:player/def/input
 execute store success score #dgOpen cb if score #now cb <= #dgEnd cb
 # 창이 끝난 다음 틱에 시작 자리 상자를 지운다(그 틱을 놓쳤어도 지울 때까지: player/def/box_end)
@@ -43,7 +44,7 @@ execute as @a[tag=player] run function rlk:player/tick
 execute if score #dthOn tmp matches 1.. as @a[tag=player] at @s run function rlk:player/death/tick
 function rlk:combat/text_tick
 
-# 흐름(flow/tick): 맵 짓기 대기 · 처음 자리 · 공터(관문 · 자리 표시 몹 · 안내 글) · 수련 검객의 타격 · 경기장 입구 · 홍련전 감시 · 클리어 화면.
+# 흐름(flow/tick): 맵 짓기 대기 · 처음 자리 · 공터(관문 · 자리 표시 몹 · 안내 글) · 수련 검객의 타격 · 경기장 입구 · 홍련전 감시 · 클리어.
 # 몹 처리보다 먼저: 이번 틱에 소환한 자리 표시 몹이 바로 아래 줄에서 팩의 몹이 된다(mob/setup)
 function rlk:flow/tick
 
@@ -64,6 +65,8 @@ execute if score #aggT tmp matches 0 unless score #btHeld cb matches 1 as @e[tag
 # 체력바/빙결 정리: 몹 또는 체력바가 존재할 때만
 execute if entity @e[tag=rlk_mob,limit=1] run function rlk:mob/hb_cleanup
 execute unless entity @e[tag=rlk_mob,limit=1] if entity @e[tag=rlk_hb_bg,limit=1] run function rlk:mob/hb_cleanup
+# 넘어진 채 쓰러진 작은 적의 앉은 자리
+execute if entity @e[type=minecraft:block_display,tag=rlk_kd_seat,limit=1] run function rlk:mob/kd/orphan
 # 몹 클릭 실드: 존재할 때만 (고아 정리 + 클릭/우클릭 폴링)
 execute if entity @e[tag=rlk_mshield,limit=1] run function rlk:combat/mshield_tick
 
@@ -91,7 +94,7 @@ execute if score #btK cb matches 1.. run function rlk:player/def/beat/post
 # 버려진 UI 아이템 제거: 바닥에 아이템 엔티티가 하나라도 있을 때만
 execute if entity @e[type=minecraft:item,limit=1] run function rlk:cleanup_grounditems
 
-# 눈앞 atkBlock/atkStrike 인터랙션 유지 + 좌클릭 폴링(공격). 우클릭(닷지)은 맨 앞의 player/def/input 이 받는다
+# 눈앞 atkBlock/atkStrike 인터랙션 유지 + 좌클릭 폴링(공격). 우클릭(베타 스킬)은 맨 앞의 player/def/input 이 받는다
 execute as @a[tag=player] run function rlk:combat/atkblock_manage
 scoreboard players set #ptk tmp 0
 # 닷지 방향용 이전 위치 저장(다음 틱 델타)

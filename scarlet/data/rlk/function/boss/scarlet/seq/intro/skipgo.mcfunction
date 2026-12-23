@@ -1,4 +1,4 @@
-# The intro skip (@s = the body): the prompt gone, the sequence's skip (the black, its state at tick 1290), then the
+# The intro skip (@s = the body): the input off, the sequence's skip (the black, its state at tick 1290), then the
 # clock jumps: the next tick is 1290. #sq_skn: the rest of this tick's timeline is not played.
 function rlk:boss/scarlet/seq/intro/skipoff
 scoreboard players set #skp hr 0

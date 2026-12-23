@@ -10,5 +10,5 @@ start)
 cmd) shift; echo "$*" > $P/in.fifo ;;
 stop) P0=$($0 pid); [ -n "$P0" ] && { timeout 5 bash -c "echo stop > $P/in.fifo"; for i in $(seq 60); do kill -0 $P0 2>/dev/null || break; sleep 1; done; kill $P0 2>/dev/null; }; echo stopped ;;   # a server whose console pipe is gone never reads "stop": killed after a minute
 log) tail -n ${2:-20} $P/run.log | sed 's/^\[[0-9:]*\] \[[^]]*\]: //' | cut -c1-${3:-300} ;;
-pid) for p in $(pgrep -f "Xmx4G -XX:.UnlockDiagnosticVMOptions.*mcjar/server.jar"); do [ "$(cat /proc/$p/comm)" = java ] && echo $p; done | head -1 ;;
+pid) for p in $(pgrep -f "Xmx4G -XX:.UnlockDiagnosticVMOptions.*$S/mcjar/server.jar"); do [ "$(cat /proc/$p/comm)" = java ] && echo $p; done | head -1 ;;
 esac

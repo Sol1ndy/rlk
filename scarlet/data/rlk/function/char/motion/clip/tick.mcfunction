@@ -3,6 +3,8 @@
 execute if score @s pmHs matches 1.. run scoreboard players set #pmHold tmp 1
 execute if score #pmHold tmp matches 1 run scoreboard players remove @s pmHs 1
 execute if score #pmHold tmp matches 1 run return 0
+execute if score @s pmClip matches 23 if score @s pmTick >= @s pmLen run return 0
+execute if score @s pmClip matches 24 if score @s pmTick >= @s pmLen run scoreboard players set @s pmTick 0
 scoreboard players add @s pmTick 1
 execute if score @s pmTick > @s pmLen run return run function rlk:char/motion/finish
 # the recovery gives way to a held movement key (or a jump)

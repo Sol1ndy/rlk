@@ -289,10 +289,9 @@ class PB:
 
     def at(self, t, *lines):
         for ln in lines:
-            if isinstance(ln, (list, tuple)):
-                self.ticks[t].extend(x for x in ln if x)
-            elif ln:
-                self.ticks[t].append(ln)
+            for x in ln if isinstance(ln, (list, tuple)) else (ln,):
+                if x:                                    # nothing to run (a line of hers without a text) makes no tick
+                    self.ticks[t].append(x)
 
     def rng(self, t0, t1, cmd):
         if t1 >= t0 and cmd:

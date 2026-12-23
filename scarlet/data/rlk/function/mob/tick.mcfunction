@@ -5,6 +5,8 @@ function rlk:mob/shield_ensure
 # round V: 박자가 세계를 멈춘 틱(#btHold cb)에는 경직 · 균형치 타이머가 흐르지 않는다
 execute if score @s stunT matches 1.. unless score #btHold cb matches 1 run scoreboard players remove @s stunT 1
 execute if score @s stunT matches 0 run function rlk:mob/unstun
+# 베타 스킬의 넉다운(mob/kd)
+execute if score @s kdT matches 1.. unless score #btHold cb matches 1 run function rlk:mob/kd/tick
 # 균형치: 회복 · 그로기 시간(레지스트리 보스는 전투가 멈추면 멈춤)
 execute if score @s balT matches 1.. unless score #btHold cb matches 1 run function rlk:bal/tick
 # 체력/최대체력 (스코어 mhpC / mhpM)

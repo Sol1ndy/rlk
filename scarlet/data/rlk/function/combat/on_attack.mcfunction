@@ -2,6 +2,8 @@
 advancement revoke @s only rlk:attack
 # round D (레인 DS): 사망 연출 중의 좌클릭은 사망 공간의 버튼만 누른다(player/death/click; 쓰러지는 중에는 아무 일도 하지 않음)
 execute if score @s dthP matches 1.. run return run function rlk:player/death/click
+# 스킬 중의 좌클릭은 기억했다가 풀리는 틱에 친다(combat/buffer)
+execute if score @s pmMoveLock matches 1 if score #id sk matches 1.. run scoreboard players operation @s atkBuf = #atkBufT tmp
 execute if score @s pmMoveLock matches 1 run return 0
 # 방금 UI 를 누른 클릭의 두 번째 인식은 무시
 execute if score @s uiCd matches 1.. run return 0

@@ -5,11 +5,11 @@ scoreboard players set @a[tag=player] hudHold 2
 execute if score #sq hr matches ..1439 unless score #sq_cx hr matches 1 run function rlk:boss/scarlet/seq/intro/lock
 function rlk:boss/scarlet/seq/intro/skipin
 execute if score #sq_skn hr matches 1 run return run scoreboard players set #sq_skn hr 0
-execute if score #sq hr matches 24..139 run return run function rlk:boss/scarlet/seq/intro/kb/24_139
-execute if score #sq hr matches 140..167 run return run function rlk:boss/scarlet/seq/intro/kb/140_167
-execute if score #sq hr matches 168..216 run return run function rlk:boss/scarlet/seq/intro/kb/168_216
-execute if score #sq hr matches 217..522 run return run function rlk:boss/scarlet/seq/intro/kb/217_522
-execute if score #sq hr matches 530..766 run return run function rlk:boss/scarlet/seq/intro/kb/530_766
-execute if score #sq hr matches 770..990 run return run function rlk:boss/scarlet/seq/intro/kb/770_990
-execute if score #sq hr matches 1024..1236 run return run function rlk:boss/scarlet/seq/intro/kb/1024_1236
+execute if score #sq hr matches 24..127 run return run function rlk:boss/scarlet/seq/intro/kb/24_127
+execute if score #sq hr matches 128..143 run return run function rlk:boss/scarlet/seq/intro/kb/128_143
+execute if score #sq hr matches 144..159 run return run function rlk:boss/scarlet/seq/intro/kb/144_159
+execute if score #sq hr matches 160..180 run return run function rlk:boss/scarlet/seq/intro/kb/160_180
+execute if score #sq hr matches 181..212 run return run function rlk:boss/scarlet/seq/intro/kb/181_212
+execute if score #sq hr matches 213..712 run return run function rlk:boss/scarlet/seq/intro/kb/213_712
+execute if score #sq hr matches 758..1236 run return run function rlk:boss/scarlet/seq/intro/kb/758_1236
 execute if score #sq hr matches 1244..1440 run return run function rlk:boss/scarlet/seq/intro/kb/1244_1440

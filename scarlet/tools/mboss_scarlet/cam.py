@@ -148,13 +148,15 @@ class Shot:
 class Track:
     """The camera track of one sequence. anchors: {'ST': selector, 'ST2': selector, 'HR': selector}; t_end: the first tick
     without the lock; her: tick -> (frame 'ST' | 'ST2', r, u, f, yaw) = her body on the stage as the sequence moves it (the
-    lead of a segment whose points are in her frame), None: she is taken where she is."""
+    lead of a segment whose points are in her frame), None: she is taken where she is. text: a line or a hint of the sequence
+    may be up at a cut (it goes over to the camera that goes live); False: the sequence never writes on a camera."""
 
-    def __init__(self, seq, anchors, t_end, clamp=True, lift=None, over=None, her=None, inside=None):
+    def __init__(self, seq, anchors, t_end, clamp=True, lift=None, over=None, her=None, inside=None, text=True):
         self.seq, self.anchors, self.t_end, self.clamp, self.lift = seq, dict(anchors), t_end, clamp, lift
         self.over = over            # a function run as the camera after the clamp of a stage eye (the lens off the actor)
         self.inside = inside or CLAMP   # a clamped track: run as the camera ENTITY after mboss/cam/fix (into the disc, off the floor)
         self.her = her
+        self.text = text
         self.shots = []
 
     # ---- the table --------------------------------------------------------------------------------------------------
@@ -348,7 +350,7 @@ class Track:
                 add(s.t - 3, L.cam('spawn'), L.cam_dur(s.cam, 0))      # a camera that was killed is back for this cut (idempotent)
                 add(s.t - 2, *self.put(s.cam, s.eye, s.look, s.clamp))
             # the cut: the other camera live, and the line / the hint with it (round W: only the live camera carries a text)
-            add(s.t, f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {s.cam}', TEXT)
+            add(s.t, f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {s.cam}', TEXT if self.text else '')
             dur = 0
             for k in s.keys:
                 if k.dur != dur:

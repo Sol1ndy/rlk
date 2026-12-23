@@ -181,7 +181,8 @@ H.run_h1(s, rb - 1)
 ck('lead5: the gauge keeps its P2 value until the refill beat', g(s) == 17, g(s))
 H.run_h1(s, 2)
 ck(f'lead5: 5/5 at the refill beat ({rb})', g(s) == G['max'], g(s))
-ck('lead5: the warning banner is on from the refill beat (the lethal gauntlet)', [a.get('on') for t, c, a in s.kitl if c == 'hud/warn'][-1:] == [1],
+ck('lead5: the warning banner is on from the refill beat (the lethal gauntlet), or never touched while it has no text',
+   [a.get('on') for t, c, a in s.kitl if c == 'hud/warn'][-1:] == ([1] if api.WARN_TEXT else []),
    [a for t, c, a in s.kitl if c == 'hud/warn'][-2:])
 s = fresh(p2=True)
 H.test_id(s, 27)

@@ -14,8 +14,8 @@ are hr/tests/test_seq.py; this suite needs no world for most of it and pins the 
            ev/title - nothing else, never the core; no negative add / remove literals; lowercase resource ids; every summoned
            display rotated after it; the lock only as the framework's request (#mbCam, in lock files): no spectate / gamemode
   ticks    every tick a sequence uses <= its length (api.SEQ_LEN); #sqdone at the length; the dispatch trees (timeline and
-           camera) reach exactly their leaves; the lines at api.LINE_AT (each of 1-25 but 12 once), music at api.MUSIC_AT, the
-           title at the draw, the crimson look at cs1 recolour, the banner only at the refill beats and only while #warn hr 1,
+           camera) reach exactly their leaves; the lines at api.LINE_AT (each with a text but 12 once), music at api.MUSIC_AT, the
+           title at the draw (with a name), the crimson look at cs1 recolour, the banner (with a text) only at the refill beats and only while #warn hr 1,
            #sq_sig only = api.SIG at the repel's api.COUNTER_EV and the refill beats of lead5 / lead_re, the halo's bright looks
   event    (mcsim, both branches x 8 player positions incl. 20 b away): 120 t; the line at E4 cleared at E52 (< E56), the grant
            + title once at E56, the black at E110 (6 / 16 / 0: opaque at E116, before the hand-back at E118, HF-B), ev_leave at E34, state/hidden at E40; the thrown sword: rotated
@@ -189,13 +189,14 @@ check(f'static: the HUD-off sequences {seq.HUD_OFF} blank the actionbar once at 
       all(v == 1 for v in blank_bad.values()) and not blank_more, (blank_bad, blank_more[:3]))
 korean = sorted({x for l in ALL.split('\n') for x in re.findall(r'"([^"\n]*[가-힣][^"\n]*)"', l)})
 # round V: her lines are typed on the camera's text: every literal is a prefix of a page of api.LINES (verbatim), or the
-# skip prompt (api.SKIP_TEXT verbatim + the pack's key hint)
-pages = [pg for i in api.LINES for pg in (api.LINE_PAGES.get(i) or (api.LINES[i],))]
+# skip prompt (api.SKIP_TEXT verbatim + the words around the jump key, api.SKIP_KEY); an empty one is not in the text at all
+SAID = [i for i, v in api.LINES.items() if v]
+pages = [pg for i in SAID for pg in (api.LINE_PAGES.get(i) or (api.LINES[i],))]
 typed = {x for x in korean if any(pg.startswith(x) for pg in pages)}
 rest = set(korean) - typed
 check(f'static: the only literal on-screen words are the title / sub, her lines (prefixes of api.LINES pages, {len(typed)}) and the skip prompt',
-      rest <= {api.NAME, api.SUB, api.SKIP_TEXT, seq.SKIP_KEY_HINT} and all(any(pg in typed for pg in (api.LINE_PAGES.get(i) or (api.LINES[i],)))
-                                                                            for i in api.LINES if i != 12), sorted(rest))
+      rest <= {api.NAME, api.SUB, api.SKIP_TEXT, *api.SKIP_KEY} and all(any(pg in typed for pg in (api.LINE_PAGES.get(i) or (api.LINES[i],)))
+                                                                        for i in SAID if i != 12), sorted(rest))
 cam = [l for l in ALL.split('\n') if re.search(r'(^| run )(spectate|gamemode)\b|inputPermission|attribute .*movement_speed', l)]
 check('static: the control lock is only the framework\'s (no spectate, game mode or input command in a sequence)', not cam, cam[:2])
 req = sorted(r for r, L in F.items() if any('#mbCam mb 1' in l for l in L if not l.startswith('#')))
@@ -276,19 +277,19 @@ for n in api.SEQS:
             for i in re.findall(r'fx/hud/line \{id:(\d+)\}', l):
                 placed.setdefault(int(i), []).append((n, t))
 for i, (where, t0, _hold) in api.LINE_AT.items():
-    if where == 'a6':
+    if where == 'a6' or i not in SAID:
         continue
     want = (clk[where], off[where] + t0)
     if placed.get(i) != [want]:
         wrong.append((i, placed.get(i), want))
-check('lines: each of 1-25 (but 12, A6 is the core\'s) exactly once at api.LINE_AT (11 = intro_end 4 = #sq 1294; 24 / 25 the coda at E4)',
-      not wrong and 12 not in placed, wrong)
+check('lines: each with a text (but 12, A6 is the core\'s) exactly once at api.LINE_AT (11 = intro_end 4 = #sq 1294; 24 / 25 the coda at E4)',
+      not wrong and set(placed) <= set(SAID) - {12}, wrong)
 mus = sorted((n, t, int(m)) for n in api.SEQS for t, L in T[n].items() for l in L for m in re.findall(r'mboss/music/set \{ph:(\d)\}', l))
 want_mus = sorted((('intro' if c == 'intro_end' else c), (api.SKIP_T if c == 'intro_end' else 0) + api.ev(c, e), ph) for ph, (c, e) in api.MUSIC_AT.items())
 check(f'music: api.music(ph) at api.MUSIC_AT ({mus})', mus == want_mus, want_mus)
 title = [(n, t) for n in api.SEQS for t, L in T[n].items() for l in L if 'mboss/title' in l]
-check('title: mboss_lib.title(*api.TITLE) once at intro_end draw', title == [('intro', api.SKIP_T + api.ev('intro_end', 'draw'))]
-      and api.L.title(*api.TITLE) in ALL, title)
+check('title: mboss_lib.title(*api.TITLE) once at intro_end draw (none without a name in the registry)',
+      title == ([('intro', api.SKIP_T + api.ev('intro_end', 'draw'))] if api.L.title(*api.TITLE) else []) and api.L.title(*api.TITLE) in ALL, title)
 looks = sorted((n, t, l.split()[-1]) for n in api.SEQS for t, L in T[n].items() for l in L if '#hrLook' in l)
 check(f'looks: the crimson look request at cs1 recolour, no other ({looks})', looks == [('cs1', api.ev('cs1', 'recolour'), str(api.LOOK_ID['crimson']))])
 phase = [(n, t) for n in api.SEQS for t, L in T[n].items() for l in L if 'look/phase/' in l]
@@ -308,12 +309,12 @@ check(f'halo: p1b / p2b by the arena look at intro {H0} and ending {G0}, p1 / p2
       f'the intro / ending cancel, no other halo line', halo_at == want_halo and halo_any == sorted(want_halo),
       {r: (halo_at.get(r), want_halo.get(r)) for r in set(halo_at) | set(want_halo) if halo_at.get(r) != want_halo.get(r)})
 warn_on = sorted((n, t, l) for n in api.SEQS for t, L in T[n].items() for l in L if 'fx/hud/warn {on:1}' in l)
-want_warn = [('lead5', api.ev('lead5', 'refill')), ('lead_re', api.ev('lead_re', 'refill'))]
+want_warn = [('lead5', api.ev('lead5', 'refill')), ('lead_re', api.ev('lead_re', 'refill'))] if api.WARN_TEXT else []
 check('banner: on only at the refill beat of lead5 (60) and lead_re (10), and only while #warn hr 1 (the core sets it for a lethal gauntlet)',
       [(n, t) for n, t, _l in warn_on] == want_warn and all(l.startswith('execute if score #warn hr matches 1 run ') for _n, _t, l in warn_on), warn_on)
 warn_off = sorted(n for n in api.SEQS if any('fx/hud/warn {on:0}' in l for l in F[f'seq/{n}/start']))
 check(f'banner: off at the start of every lead-in ({warn_off}); nothing else touches it (the judge turns it off)',
-      warn_off == ['lead5', 'lead60', 'lead_re'] and ALL.count('fx/hud/warn') == len(warn_on) + 3, ALL.count('fx/hud/warn'))
+      warn_off == (['lead5', 'lead60', 'lead_re'] if api.WARN_TEXT else []) and ALL.count('fx/hud/warn') == len(warn_on) + len(warn_off), ALL.count('fx/hud/warn'))
 sigs = sorted((n, t, int(v)) for n in api.SEQS for t, L in T[n].items() for l in L for v in re.findall(r'#sq_sig hr (\d+)', l))
 want_sig = sorted([('repel', api.ev('repel', e), api.SIG[f'hp{i + 1}']) for i, e in enumerate(api.COUNTER_EV)]
                   + [('lead5', api.ev('lead5', 'refill'), api.SIG['refill']), ('lead_re', api.ev('lead_re', 'refill'), api.SIG['refill'])])

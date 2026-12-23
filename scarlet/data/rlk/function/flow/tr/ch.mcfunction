@@ -5,6 +5,8 @@
 # 바닐라 근접이 닿아도 피해는 없다. 그로기 동안의 AI 는 균형치(bal/fam/noai_*)가 맡는다(멈춤 표식 rlk_fl_hold 는 그대로 둠).
 # 한 번에 하나씩 벤다: 한 좀비가 베기 시작하면 #flChT fl 26틱 동안 다른 좀비는 몸을 보며 기다린다(첫 공터에서 다섯이 한꺼번에 베어, 글을 읽고
 # 서 있던 사람이 8초 만에 쓰러지던 것). 차례는 벤 횟수(flCt)가 가장 적은 좀비부터라 모두 돌아가며 벤다. 겹쳐 서면 옆으로 비켜 선다(flow/tr/ch_side)
+# 넘어져 있는 동안(mob/kd, 베타 스킬)은 쫓지도 치지도 않는다
+execute if score @s kdT matches 1.. run return 0
 execute if score @s flTk matches 1.. run return run function rlk:flow/tr/tick
 execute if entity @s[tag=rlk_bal_grog] run return run function rlk:flow/tr/tick
 execute unless entity @s[tag=rlk_fl_hold] if entity @e[tag=rlk_body,distance=..2.6,limit=1] if predicate rlk:on_ground run function rlk:flow/tr/ch_stop

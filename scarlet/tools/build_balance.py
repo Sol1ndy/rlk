@@ -287,7 +287,8 @@ f('fam/noai_on',
   'execute if data entity @s {NoAI:1b} run tag @s add rlk_bal_noai',
   'data merge entity @s {NoAI:1b}')
 f('fam/noai_off',
-  'execute unless entity @s[tag=rlk_bal_noai] run data merge entity @s {NoAI:0b}',
+  '# (a mob knocked down by a beta skill gets its AI back when it stands up: mob/kd/end)',
+  'execute unless entity @s[tag=rlk_bal_noai] unless score @s kdT matches 1.. run data merge entity @s {NoAI:0b}',
   'tag @s remove rlk_bal_noai')
 f('fam/va_on',
   '# a vanilla-AI mob: AI off (slowness does not stop a bow or a bite)',

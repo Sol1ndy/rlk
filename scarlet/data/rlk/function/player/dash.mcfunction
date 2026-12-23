@@ -1,5 +1,7 @@
+# 스킬 중에 누른 닷지는 기억했다가 풀리는 틱에 나간다(player/def/dodge_buf). 넉다운 중에는 받지 않는다
+execute if score @s pmMoveLock matches 1 if score #id sk matches 1.. run scoreboard players operation @s dgBuf = #dgBufT tmp
 execute if score @s pmMoveLock matches 1 run return 0
-# 닷지 발동 시도 (@s = 플레이어, at @s; 우클릭 = combat/rclick_do). round W(사용자: 「기존의 '대쉬'는 없어지는거야. 스텔라블레이드의 닷지로
+# 닷지 발동 시도 (@s = 플레이어, at @s; 닷지 키 = player/def/key_dodge). round W(사용자: 「기존의 '대쉬'는 없어지는거야. 스텔라블레이드의 닷지로
 # 완전히 전환」): 긴 대쉬(3칸 / 3틱)는 없다. 닷지 = 원작의 닷지 한 벌(tools/dev/plan/combat/wp_progress.md 에 잰 값) —
 #   일반 닷지   방향키 없이: 제자리에서 몸을 비트는 회피(시선 쪽으로 0.4칸 / 3틱, #dgMv cb 1). 방향키를 누른 채: 그 방향으로 낮게
 #               내딛는 한 걸음(1.6칸 / 5틱, #dgMv cb 3; player/dash_dir). 그 닷지가 공격을 피하면(퍼펙트 · 넓은 닷지) 그 순간 공격한
@@ -8,7 +10,7 @@ execute if score @s pmMoveLock matches 1 run return 0
 # 충전 없이 재사용 대기 #dashCoolT 틱(아무것도 피하지 못한 닷지 18틱; 공격을 피하면 player/def/dg_refund 가 #dashCoolHitT 12틱이 되게
 # 돌려줌; 질주 2개면 14 / 10). 재사용 대기 중의 누름은 닷지가 되지 않는다(도장 · 창 · 이동 없음; player/dash_fail 의 둔탁한 소리뿐. round Y, 사용자 11-30 「더블 닷지는 없애」:
 # round W 의 두 번째 누름 — 공중 옆돌기 — 은 없다).
-# 이 시도의 시각(#dgTry cb)과 바로 앞 시도부터의 틱 수(#dgTryD cb): 누르고 있어 4틱마다 반복되는 우클릭의 실패 소리를 가린다(player/dash_fail)
+# 이 시도의 시각(#dgTry cb)과 바로 앞 시도부터의 틱 수(#dgTryD cb): 잇달아 두드린 키의 실패 소리를 가린다(player/dash_fail)
 execute store result score #t cb run time query gametime
 scoreboard players operation #dgTryD cb = #t cb
 scoreboard players operation #dgTryD cb -= #dgTry cb

@@ -1,28 +1,16 @@
-# 흐름의 안내 글 표(한 곳): 저장소 rlk:flow txt.<키> = {t 큰 제목, s 아랫줄, c 채팅 한 줄}. 글을 바꾸려면 이 파일만 고친다.
-# 튜토리얼 구역(Z0 ~ Z4)과 그 밖(맵 준비 · 길 열림 · 클리어)에서만 쓴다. 홍련전 안에서는 아무것도 띄우지 않는다(README 9절 「팁 금지」).
-# 키 이름은 keybind 컴포넌트(플레이어가 바꾼 키가 그대로 보임). 보이는 곳: flow/say_now(t · s · c), flow/hold/tick(prep*),
-# flow/on_join · flow/intro(f5), flow/clear/show(clear; 시간은 저장소 rlk:flow clr 의 글).
+# 흐름의 안내 글 표(한 곳). 지금은 비어 있다: 화면에도 채팅에도 아무 글이 뜨지 않는다. 글을 넣으려면 이 파일의 맨 아래에
+#   data modify storage rlk:flow txt.<키> set value ...
+# 를 한 줄씩 더한다. 있는 키만 그 자리에 뜬다(부르는 쪽은 고칠 것이 없다). 키와 나오는 곳:
+#   f5            채팅: 처음 자리에 설 때(flow/intro) · 맵 짓기를 기다리기 시작할 때(flow/hold/start) · 다시 접속할 때(flow/on_join, 싸우는 중이면
+#                 player/join/rejoin). 클라이언트가 1인칭으로 시작하는 순간들이다
+#   keys          채팅: 첫 공터를 깰 때까지 들어올 때마다(flow/keys)
+#   prep          액션바: 맵을 짓는 동안의 진행 숫자(「37%」) 바로 앞(flow/hold/tick)
+#   z0            처음 자리에 섰을 때(flow/intro)
+#   z1 z2 z3 z4   그 공터의 싸움이 시작될 때(flow/zone/start)
+#   open          공터 1 ~ 3 을 깼을 때, open4 는 공터 4 를 깨 경기장이 열렸을 때(flow/zone/clear)
+#   clear         홍련을 이긴 뒤 조작이 돌아왔을 때(flow/clear/show). 이긴 월드에 다시 들어오면 c 만 다시(flow/on_join). 다시 하기 버튼은 c 안의 글에
+#                 click_event:{action:"run_command",command:"/trigger flRetry set 1"} (1 다시 도전 · 2 처음부터: flow/retry)
+# f5 · keys · prep 은 글(컴포넌트) 하나, 나머지는 {t:큰 제목, s:아랫줄, c:채팅 한 줄} 이고 셋 가운데 있는 것만 뜬다(flow/say_now). 글마다
+# font:"minecraft:default" 를 적고, 키 이름은 keybind 컴포넌트로 쓴다(플레이어가 바꾼 키가 그대로 보임).
+# 홍련전 안에서는 아무것도 띄우지 않는다(README 9절 「팁 금지」). 홍련의 대사 · 이름 등 다른 글의 자리는 README 「글자를 넣는 곳」.
 data modify storage rlk:flow txt set value {}
-# F5 안내(원래 팩 view/seat_new 의 문구 그대로; 처음 자리에 설 때와 다시 접속할 때)
-data modify storage rlk:flow txt.f5 set value {text:"",font:"minecraft:default",extra:[{text:"[시점] ",color:"gold",bold:true},{text:"F5 위쪽 시점입니다. ",color:"#7FD3FF"},{keybind:"key.togglePerspective",color:"yellow",bold:true},{text:" 키를 눌러 3인칭(뒤에서 보기)으로 바꿔 주세요.",color:"gray"}]}
-# 키 설정 안내(flow/keys: 월드마다 한 번). 동작 이름 · 메뉴 이름은 클라이언트의 말(translate), 지금 키는 keybind
-data modify storage rlk:flow txt.keys set value {text:"",font:"minecraft:default",color:"gray",extra:[{text:"[키 설정] ",color:"gold",bold:true},{translate:"options.title",color:"white"},{text:" → "},{translate:"controls.title",color:"white"},{text:" → "},{translate:"controls.keybinds.title",color:"white"},{text:"에서 넷을 바꿔 주세요."},{text:"\n  "},{translate:"key.sprint",color:"white"},{text:" → "},{text:"왼쪽 Shift",color:"yellow"},{text:" : 닷지 (지금 "},{keybind:"key.sprint",color:"yellow"},{text:")"},{text:"\n  "},{translate:"key.sneak",color:"white"},{text:" → "},{text:"안 쓰는 키",color:"yellow"},{text:" (지금 "},{keybind:"key.sneak",color:"yellow"},{text:")"},{text:"\n  "},{translate:"key.swapOffhand",color:"white"},{text:" → "},{text:"E",color:"yellow"},{text:" : 패링 (지금 "},{keybind:"key.swapOffhand",color:"yellow"},{text:")"},{text:"\n  "},{translate:"key.inventory",color:"white"},{text:" → "},{text:"안 쓰는 키",color:"yellow"},{text:" (지금 "},{keybind:"key.inventory",color:"yellow"},{text:")"},{text:"\n이 맵에는 달리기가 없습니다. 조작 화면의 "},{translate:"key.sprint",color:"white"},{text:" 설정은 "},{translate:"options.key.hold",color:"white"},{text:"(누르는 동안)로 두고, Windows 의 고정 키(Shift 다섯 번) 알림은 꺼 두세요."}]}
-# 맵을 짓는 동안(액션바; #flPc fl = 골짜기 걸음 %)
-data modify storage rlk:flow txt.prep set value {text:"",font:"minecraft:default",extra:[{text:"맵을 준비하는 중",color:"#FFE08A"},{text:"  골짜기 ",color:"gray"},{score:{name:"#flPc",objective:"fl"},color:"white"},{text:"%",color:"gray"}]}
-data modify storage rlk:flow txt.prep2 set value {text:"",font:"minecraft:default",extra:[{text:"맵을 준비하는 중",color:"#FFE08A"},{text:"  경기장",color:"gray"}]}
-data modify storage rlk:flow txt.prepf set value {text:"",font:"minecraft:default",extra:[{text:"맵을 짓지 못했습니다. ",color:"#FF8A7A"},{text:"/function rlk:field/build/start 로 다시 지어 주세요.",color:"gray"}]}
-# Z0 스폰 공터: 이동 · 시점(F5) · 좌클릭 공격(허수아비)
-data modify storage rlk:flow txt.z0 set value {t:{text:"이동 · 시점 · 공격",font:"minecraft:default",color:"#FFE08A",bold:true},s:{text:"",font:"minecraft:default",color:"gray",extra:[{keybind:"key.forward",color:"yellow"},{keybind:"key.left",color:"yellow"},{keybind:"key.back",color:"yellow"},{keybind:"key.right",color:"yellow"},{text:" 이동  "},{keybind:"key.togglePerspective",color:"yellow"},{text:" 시점  "},{keybind:"key.attack",color:"yellow"},{text:" 공격"}]},c:{text:"",font:"minecraft:default",color:"gray",extra:[{text:"[안내] ",color:"gold",bold:true},{text:"길을 따라 골짜기 안쪽으로 가세요. 공터에 들어서면 앞길이 막히고 적이 나옵니다. 모두 쓰러뜨리면 길이 열립니다. 앞의 허수아비로 공격("},{keybind:"key.attack",color:"yellow"},{text:")을 연습하고, 닷지("},{keybind:"key.sprint",color:"yellow"},{text:")와 패링("},{keybind:"key.swapOffhand",color:"yellow"},{text:")도 눌러 보세요."}]}}
-# Z1: 콤보
-data modify storage rlk:flow txt.z1 set value {t:{text:"콤보",font:"minecraft:default",color:"#FFE08A",bold:true},s:{text:"",font:"minecraft:default",color:"gray",extra:[{keybind:"key.attack",color:"yellow"},{text:" 연타  ·  4타 콤보"}]},c:{text:"",font:"minecraft:default",color:"gray",extra:[{text:"[안내] ",color:"gold",bold:true},{text:"공격 키("},{keybind:"key.attack",color:"yellow"},{text:")를 이어 누르면 1타에서 4타까지 이어집니다. 3타는 둘레를 한 바퀴 베고, 4타 내려찍기가 가장 셉니다(피해 140%). 공격 사이에 뛰거나 닷지하면 다시 1타부터입니다."}]}}
-# Z2: 패링(F). 막을 수 있는 공격은 맞기 7틱 전에 칼이 흰 · 금빛으로 반짝인다
-data modify storage rlk:flow txt.z2 set value {t:{text:"패링",font:"minecraft:default",color:"#FFE08A",bold:true},s:{text:"",font:"minecraft:default",color:"gray",extra:[{text:"흰 · 금빛 반짝임",color:"#FFF3C4"},{text:" → "},{keybind:"key.swapOffhand",color:"yellow"},{text:" 패링"}]},c:{text:"",font:"minecraft:default",color:"gray",extra:[{text:"[안내] ",color:"gold",bold:true},{text:"검객 앞으로 다가가면 벱니다. 칼이 흰 · 금빛으로 반짝이면 곧 막을 수 있는 공격이 옵니다. 패링 키("},{keybind:"key.swapOffhand",color:"yellow"},{text:")를 누르세요. 맞기 직전에 누르면 퍼펙트 패링(피해 없음), 조금 이르면 피해만 줄어듭니다."}]}}
-# Z3: 퍼펙트 닷지(닷지 키 = 바닐라 「달리기」 키). 노란 섬광 = 패링할 수 없는 공격
-data modify storage rlk:flow txt.z3 set value {t:{text:"퍼펙트 닷지",font:"minecraft:default",color:"#FFE08A",bold:true},s:{text:"",font:"minecraft:default",color:"gray",extra:[{text:"노란 섬광",color:"#FFD24A"},{text:" → "},{keybind:"key.sprint",color:"yellow"},{text:" 닷지"}]},c:{text:"",font:"minecraft:default",color:"gray",extra:[{text:"[안내] ",color:"gold",bold:true},{text:"검객 앞으로 다가가면 벱니다. 노란 섬광과 종소리가 나면 그 공격은 패링할 수 없습니다. 닷지 키("},{keybind:"key.sprint",color:"yellow"},{text:")로 피하세요. 방향키를 함께 누르면 그쪽으로 움직입니다. 맞기 직전에 피하면 퍼펙트 닷지입니다."}]}}
-# Z4: 균형치 · 그로기
-data modify storage rlk:flow txt.z4 set value {t:{text:"균형치 · 그로기",font:"minecraft:default",color:"#FFE08A",bold:true},s:{text:"퍼펙트 패링으로 마름모를 모두 깨면 그로기",font:"minecraft:default",color:"gray"},c:{text:"",font:"minecraft:default",color:"gray",extra:[{text:"[안내] ",color:"gold",bold:true},{text:"적 머리 위의 마름모 줄이 균형치입니다. 퍼펙트 패링 한 번에 한 칸씩 깨지고, 다 깨지면 그 적은 잠시 그로기(무방비, 받는 피해 증가)가 됩니다. 가운데 우두머리로 해 보세요."}]}}
-# 공터를 깸
-data modify storage rlk:flow txt.open set value {t:{text:"길이 열렸다",font:"minecraft:default",color:"#BFE8A0",bold:true},s:{text:"다음 공터로",font:"minecraft:default",color:"gray"}}
-data modify storage rlk:flow txt.open4 set value {t:{text:"길이 열렸다",font:"minecraft:default",color:"#BFE8A0",bold:true},s:{text:"골짜기 끝, 경기장으로",font:"minecraft:default",color:"gray"}}
-# 홍련 격파(flow/clear/show; clr.t 홍련전 시간 · clr.ta 골짜기부터 · #flTry 시도 횟수)
-data modify storage rlk:flow txt.clear set value {t:{text:"CLEAR",font:"minecraft:default",color:"#FFE08A",bold:true},s:{text:"",font:"minecraft:default",extra:[{text:"홍련 격파",color:"#E8466A",bold:true},{text:"   ",color:"gray"},{nbt:"clr.t",storage:"rlk:flow",interpret:true,color:"white"}]},c:{text:"",font:"minecraft:default",color:"gray",extra:[{text:"[CLEAR] ",color:"#FFE08A",bold:true},{text:"홍련 격파",color:"#E8466A",bold:true},{text:"  걸린 시간 "},{nbt:"clr.t",storage:"rlk:flow",interpret:true,color:"white"},{text:" · 시도 "},{score:{name:"#flTry",objective:"fl"},color:"white"},{text:"번 · 골짜기부터 "},{nbt:"clr.ta",storage:"rlk:flow",interpret:true,color:"white"},{text:"\n"},{keybind:"key.chat",color:"yellow"},{text:" 키로 채팅창을 열고 누르세요:  "},{text:"[다시 도전]",color:"#E8466A",bold:true,click_event:{action:"run_command",command:"/trigger flRetry set 1"},hover_event:{action:"show_text",value:{text:"경기장 입구로. 걸어 들어가면 홍련전이 다시 시작됩니다."}}},{text:"  "},{text:"[처음부터]",color:"#BFE8A0",bold:true,click_event:{action:"run_command",command:"/trigger flRetry set 2"},hover_event:{action:"show_text",value:{text:"스폰 공터로. 공터 네 곳을 다시 지납니다."}}},{text:"\n경기장 밖으로 걸어 나갔다가 다시 들어가도 다시 시작됩니다."}]}}

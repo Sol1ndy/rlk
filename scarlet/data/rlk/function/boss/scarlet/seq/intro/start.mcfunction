@@ -30,7 +30,6 @@ scoreboard players set #sqdone hr 0
 scoreboard players set #sq_cx hr 0
 scoreboard players set #sq_h hr 0
 scoreboard players set #sq_sk hr 0
-scoreboard players set #sq_sks hr -1
 scoreboard players set #sq_skd hr 0
 scoreboard players set #sq_skn hr 0
 scoreboard players set #skip hr -1

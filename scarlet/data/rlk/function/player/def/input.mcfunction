@@ -5,16 +5,18 @@
 # 누르면 그 뒤로 패링이 받아지지 않았다: 웅크린 시간 통계 sneakT 를 비우던 줄이 팩을 나눌 때 빠졌다). 아이템 회수는 player/hotbar/tick
 execute if items entity @s weapon.offhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/f_key
 # 닷지 키 = 바닐라 「달리기」 키(사용자 12-21: 「shift 닷지는 달리기로 지정해서 해결해. 달리기 작동 안하게 할꺼야」; 키 설정에서 왼쪽 Shift 로 옮겨
-# 쓴다: flow/keys 의 안내). 입력 술어 rlk:in_sprint 는 키가 눌려 있는지라, 눌린 첫 틱(0 → 1)에만 닷지. 받침에 탄 채로도 읽힌다
+# 쓴다: README 11.8). 입력 술어 rlk:in_sprint 는 키가 눌려 있는지라, 눌린 첫 틱(0 → 1)에만 닷지. 받침에 탄 채로도 읽힌다
 execute unless predicate rlk:in_sprint run scoreboard players set @s spkP 0
 execute if predicate rlk:in_sprint unless score @s spkP matches 1 run function rlk:player/def/key_dodge
 # 재사용 대기가 끝나기 직전에 누른 닷지(선입력)
 execute if score @s dgBuf matches 1.. run function rlk:player/def/dodge_buf
 # 우클릭: 눈앞 입력 실드(atkBlock · atkStrike) · 몹 / 아바타 실드(rlk_mshield) · 챕터 보스의 타격 대역(rlk_mb_px)에 남은 우클릭을 지금 소비(combat/rclick_do → 무기면
-# 닷지; player/def/rc_int). 좌클릭은 그대로 틱 끝(combat/atkblock_manage · mshield_tick)
+# 베타 스킬의 입력; player/def/rc_int). 좌클릭은 그대로 틱 끝(combat/atkblock_manage · mshield_tick)
 execute as @e[type=minecraft:interaction] if data entity @s interaction run function rlk:player/def/rc_int
 # F5: 우클릭을 누르고 있음(아이템 사용 rlk:rc_use → rcU; 처음 틱과 4틱마다, player/def/rc). 지도 화면은 view/map_tick 이 받는다.
 # 누른 틱 수 rcT 는 손을 뗀 틱(rcU 없음)에 0 으로: player/def/rc 가 rcU 를 지우므로 그보다 먼저 본다(뒤에 보면 매 틱 0 이 되어
 # 누르고 있는 동안 매 틱 우클릭이 된다)
 execute if score @s rcT matches 1.. unless score @s rcU matches 1.. run scoreboard players set @s rcT 0
 execute if score @s rcU matches 1.. run function rlk:player/def/rc
+# 베타 스킬: 이 틱의 우클릭(#rcI sk)과 고른 핫바 칸으로(사용자 12-23: 「스킬 발동은 우클릭 + 숫자키(1234)」)
+function rlk:player/sk/input

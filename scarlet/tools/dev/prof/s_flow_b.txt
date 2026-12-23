@@ -1,6 +1,6 @@
 # scarlet/ flow walkthrough 2: the world of s_flow_a.txt (same copy). The arena entrance -> walk through the gap -> the fight (CS0 skipped)
 # -> a death in the fight -> back at the entrance -> walk in again (the fight restarts) -> boss/test/kill -> the ending -> flow/on_clear
-# -> the CLEAR screen -> the chat buttons: trigger flRetry 1 (entrance) and 2 (from the start).
+# -> the clear event (a sound; no text while flow/text has none) -> /trigger flRetry 1 (entrance) and 2 (from the start).
 wait 100
 mark rejoin
 con scoreboard players get #flSt fl
@@ -16,7 +16,6 @@ input f
 wait 60
 input -
 con scoreboard players get #flSt fl
-con scoreboard players get #flTry fl
 con execute as @e[tag=rlk_av] run data get entity @s Pos
 con scoreboard players get #spOn mb
 con scoreboard players get #spWait mb
@@ -54,7 +53,6 @@ input f
 wait 60
 input -
 con scoreboard players get #flSt fl
-con scoreboard players get #flTry fl
 con scoreboard players get #spOn mb
 wait 60
 input j
@@ -88,17 +86,12 @@ con scoreboard players get #mbLive mb
 con scoreboard players get #spOn mb
 con scoreboard players get #flSt fl
 con scoreboard players get #flCl fl
-con data get storage rlk:flow clr
-con scoreboard players get #flDt fl
-con scoreboard players get #flDa fl
-con scoreboard players get #flTry fl
 con scoreboard players get Bot vBig
 con execute in minecraft:overworld if block 880 201 33 minecraft:air
 con execute as @e[tag=rlk_av] run data get entity @s Pos
 con time query time
 wait 140
 con scoreboard players get #flCl fl
-con data get storage rlk:flow clr
 mark retry
 cmd trigger flRetry set 1
 wait 40

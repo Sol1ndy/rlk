@@ -17,10 +17,11 @@ decides gameplay (hits, hazards, projectiles, timings stay in the module). Parts
      / cup as kit followers), sound recipes fx/snd/<name> (api.KIT_SOUND_RECIPES: vanilla events only, the mboss_lib.sound
      min-volume rule).
   3. The HUD: font rlk:mboss_hr (U+EC00-ECFF): the six full-screen overlay glyphs U+EC10-EC15 (api.OVERLAYS, 144 x 81,
-     sized as Apep's) and `vig` U+EC16 (api.VIG, the edge vignette SR's item code titles); fx/hud/line {id} (api.LINES
-     1-25, Raiden's letter reveal, held api.LINE_AT[id][2] t, overlay-aware), fx/hud/ovl {g,in,hold,out}, fx/hud/warn {on}
+     sized as Apep's) and `vig` U+EC16 (api.VIG, the edge vignette SR's item code titles); fx/hud/line {id} (api.LINES,
+     Raiden's letter reveal, held api.LINE_AT[id][2] t, overlay-aware), fx/hud/ovl {g,in,hold,out}, fx/hud/warn {on}
      (bossbar rlk:hr_warn = api.WARN_TEXT), fx/hud/skip {s} (the intro's actionbar prompt), fx/hud/clear. Glyph roots
      are empty and unstyled, every text component names its font, the font ends with a reference to minecraft:default.
+     line, warn and skip are written only while api.py holds a text for them (api.HUD_TEXT).
   4. In-game demos fx/test/<preset>, fx/test/prop/<name> on a vanilla stand-in (an armour stand with an iron sword),
      fx/test/{stage,stop,sounds,hud,kinds}.
 
@@ -684,7 +685,7 @@ def glyph_title(ch):
 
 
 def warn_component():
-    """api.WARN_TEXT in white with 「즉사」 in #FF3A55 (api.WARN_HL); an empty unstyled root, every part naming its font"""
+    """api.WARN_TEXT in white, its word api.WARN_HL in crimson; an empty unstyled root, every part naming its font"""
     a = api.WARN_TEXT[:WARN_SPLIT]
     hl, col = api.WARN_HL
     b = api.WARN_TEXT[WARN_SPLIT + len(hl):]
@@ -694,8 +695,8 @@ def warn_component():
 
 
 def skip_component(s):
-    """the intro's actionbar prompt at brightness step s: 「⊙ 건너뛰기」 (api.SKIP_TEXT, verbatim) brightening, the hint
-    「 · (점프 키) 길게」 (api.skip_hint_c) grey"""
+    """the intro's actionbar prompt at brightness step s: api.SKIP_TEXT brightening, the hint with the jump key
+    (api.skip_hint_c) grey"""
     return (f'{{text:"",extra:[{{text:"{_jstr(api.SKIP_TEXT)}",color:"{SKIP_COLS[s]}",font:"minecraft:default"}},'
             f'{api.skip_hint_c(api.SKIP_COLOR, "minecraft:default")}]}}')
 
@@ -2079,8 +2080,8 @@ FAKE = ('#n', '#na', '#ni', '#ser', '#now', '#now2', '#wd', '#c2', '#col', '#rol
         '#out', '#hold', '#t2')                                              # 12-22f (e/out, e/born, e/age_ai)
 # F2: the init version (2: the face-mode crescent table, the overlay fade steps, the keep / follow switches, #c104): a world
 # whose storage holds an older kit's init runs e/init again at the first call (the tables are rewritten, the objectives exist);
-# 3 (12-22f): the objectives hrFxX / hrFxZ
-INIT_V = 3
+# 3 (12-22f): the objectives hrFxX / hrFxZ; 4: no text any more, the warning bar an older kit left on goes (hud/warn makes it anew)
+INIT_V = 4
 INIT = f'execute unless data storage {STO} fx{{init:{INIT_V}b}} run function {E}init'
 NEG_LIT = re.compile(r'scoreboard players (add|remove) \S+ \S+ -')
 
@@ -2383,7 +2384,7 @@ def engine(W):
                    '# the full-screen glyphs of fx/hud/ovl (font rlk:mboss_hr) and their fade steps (F2, HR-30)',
                    f'data modify storage {STO} fx.gl set value {{{gl}}}',
                    f'data modify storage {STO} fx.gs set value {{{gs}}}',
-                   f'data modify storage {STO} fx.hud set value {{warn:0b,skip:0b}}',
+                   f'data modify storage {STO} fx.hud set value {{warn:0b,skip:0b}}', f'bossbar remove {WARN_BAR}',
                    f'data modify storage {STO} fx.init set value {INIT_V}b'])
     W.w('e/hgt', ['# #h = the executor\'s height over the floor in hundredths (storage fx.fl = the floor y x 100), #pt = its',
                   '# pitch (degrees, + down).',
@@ -2588,7 +2589,7 @@ def engine(W):
                       f'scoreboard objectives remove {OBJ}', *[f'scoreboard objectives remove {o}' for o in OBJECTIVES],
                       f'data remove storage {STO} fx',
                       f'schedule clear {E}world', f'schedule clear {E}anim', f'schedule clear {E}stay_t',
-                      f'schedule clear {FN}hud/e/ln',
+                      *([f'schedule clear {FN}hud/e/ln'] if api.HUD_TEXT['line'] else []),
                       f'schedule clear {FN}test/e/tick', f'schedule clear {FN}test/e/hud2', f'schedule clear {FN}test/e/hud3'])
     W.w('look', [
         '# Dress @s (an item_display the module owns) as a kit sprite: {kind, col:<RGB int>}. Full bright; the caller',
@@ -2736,7 +2737,10 @@ def props(W):
             '# her rig\'s own model in the rig\'s light, standing on the top.',
             f'summon minecraft:item_display ^{num(x)} ^{num(y)} ^{num(z)} {{Tags:["{FOLLOW_STAY}","{TAG}_nf","{api.TAGS["deco"]}",'
             f'"rlk_room","rlk_mb_aux"],item:{{id:"minecraft:paper",count:1,components:{{"minecraft:item_model":"{it}"}}}},item_display:"none",'
-            'brightness:{sky:15,block:13},view_range:2f,shadow_radius:0f}',
+            'brightness:{sky:15,block:13},view_range:2f,shadow_radius:0f'
+            # (12-23: the bottle stands turned as the stone and as her rig holds it, so its pattern does not jump 153 degrees when she takes it)
+            + (',transformation:{translation:[0f,0f,0f],left_rotation:[0f,-0.167f,0f,0.986f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}' if part_ == 'bottle' else '') + '}',
+            *([f'rotate {sel_new[:-1]},limit=1] ~ 0'] if part_ == 'bottle' else []),
             f'scoreboard players operation {sel_new} hrFxL = #l {OBJ}', f'tag {sel_new} remove {TAG}_nf'])
     W.w('prop/seat_rock', [f'# {PROPS["seat_rock"][0]}',
                            '# @s = the item_display the caller summoned at the floor point and rotated toward the moon (dressed',
@@ -2811,7 +2815,10 @@ def line_pages(lid):
 def line_steps(lid):
     """[(text, stay, fade, ttl, gap)] of api.LINES[lid]: two syllables per LINE_GAP t; the full line holds until
     api.LINE_AT[lid][2] t after the line started (its ticks on screen), then fades over LINE_FADE t. F2 (HR-16): a line of
-    api.LINE_PAGES is typed page by page, each page replacing the last at its first tick (no gap, no fade between)."""
+    api.LINE_PAGES is typed page by page, each page replacing the last at its first tick (no gap, no fade between).
+    [] = a line without a text."""
+    if not api.LINES[lid]:
+        return []
     hold = api.LINE_AT[lid][2]
     out = []
     pages = line_pages(lid)
@@ -2833,7 +2840,8 @@ def line_steps(lid):
     return out
 
 
-def hud_funcs(W):
+def line_funcs(W):
+    """her typed line on the subtitle and the overlay under it (hud_funcs: only while a line of api.LINES has a text)"""
     H = FN + 'hud/'
     sub = '{text:"$(t)",color:"' + LINE_COL + '",font:"minecraft:default"}'
     W.w('hud/line', [f'# {{id}}: her line api.LINES[id] (ids {min(api.LINES)}..{max(api.LINES)}) on the subtitle slot, Raiden\'s letter',
@@ -2844,7 +2852,7 @@ def hud_funcs(W):
                      '# a title fade would dim the line and its end drop it); when the overlay ends the line goes on a blank title.',
                      f'# A line of api.LINE_PAGES shows as consecutive subtitles (F2, HR-16).',
                      f'$function {H}l/$(id)'])
-    for lid in api.LINES:
+    for lid in (i for i, v in api.LINES.items() if v):
         steps = line_steps(lid)
         q = []
         for text, stay, fade, ttl, gap in steps:
@@ -2949,15 +2957,24 @@ def hud_funcs(W):
                           f'scoreboard players set #lnA {OBJ} 0', f'scoreboard players set #lnE {OBJ} 0',
                           'title @a[tag=player] subtitle ""',
                           'scoreboard players set @a[tag=player,scores={ttlT=1..}] ttlT 0'])
+
+
+def hud_funcs(W):
+    H = FN + 'hud/'
+    ln, wn, sk = (api.HUD_TEXT[k] for k in ('line', 'warn', 'skip'))
+    if ln:
+        line_funcs(W)
     W.w('hud/ovl', [
         '# {g,in,hold,out}: a full-screen overlay glyph on the title (g = black / negative / pinkwhite / red_tint / magenta /',
         '# white; font rlk:mboss_hr, an empty unstyled root, no text shadow): fade-in in, hold, fade-out out ticks; vBig =',
-        '# in + hold + out rests the F5 crosshair title meanwhile. A running line keeps its text on the overlay (else the',
-        '# subtitle is blanked first), the overlay then fading by opacity steps (F2, HR-30). `negative` is an approximation',
-        '# (titles can only paint over the screen).', INIT,
+        *(['# in + hold + out rests the F5 crosshair title meanwhile. A running line keeps its text on the overlay (else the',
+           '# subtitle is blanked first), the overlay then fading by opacity steps (F2, HR-30). `negative` is an approximation',
+           '# (titles can only paint over the screen).'] if ln else
+          ['# in + hold + out rests the F5 crosshair title meanwhile; an older subtitle is blanked first. `negative` is an',
+           '# approximation (titles can only paint over the screen).']), INIT,
         f'$data modify storage {STO} fx.ov set value {{g:"$(g)"}}',
         f'$data modify storage {STO} fx.ov.ch set from storage {STO} fx.gl.$(g)',
-        f'$data modify storage {STO} fx.ov.gs set from storage {STO} fx.gs.$(g)',
+        *([f'$data modify storage {STO} fx.ov.gs set from storage {STO} fx.gs.$(g)'] if ln else []),
         f'$scoreboard players set #oi {OBJ} $(in)', f'$scoreboard players set #oh {OBJ} $(hold)',
         f'$scoreboard players set #oo {OBJ} $(out)',
         f'execute store result score #ovS {OBJ} run time query gametime',
@@ -2967,9 +2984,10 @@ def hud_funcs(W):
         f'scoreboard players operation #a {OBJ} = #oi {OBJ}', f'scoreboard players operation #a {OBJ} += #oh {OBJ}',
         f'scoreboard players operation #a {OBJ} += #oo {OBJ}',
         f'execute store result score @a[tag=player] vBig run scoreboard players get #a {OBJ}',
-        f'execute unless score #lnA {OBJ} matches 1 run title @a[tag=player] subtitle ""',
-        '# a line running: the ln chain (later this tick) sends the overlay as opacity steps at full title alpha (F2, HR-30)',
-        f'execute if score #lnA {OBJ} matches 1 run return run schedule function {H}e/ln 1t replace',
+        *([f'execute unless score #lnA {OBJ} matches 1 run title @a[tag=player] subtitle ""',
+           '# a line running: the ln chain (later this tick) sends the overlay as opacity steps at full title alpha (F2, HR-30)',
+           f'execute if score #lnA {OBJ} matches 1 run return run schedule function {H}e/ln 1t replace'] if ln else
+          ['title @a[tag=player] subtitle ""']),
         '$title @a[tag=player] times $(in) $(hold) $(out)',
         f'function {H}e/ov_t with storage {STO} fx.ov'])
     W.w('hud/e/ov_t', ['# Internal (macro: ch the glyph).', f'$title @a[tag=player] title {glyph_title("$(ch)")}'])
@@ -2978,9 +2996,21 @@ def hud_funcs(W):
                          f'execute unless score #ovE {OBJ} > #now2 {OBJ} run return run scoreboard players set #ovE {OBJ} 0',
                          f'scoreboard players set #ovE {OBJ} 0', f'scoreboard players set #ovH {OBJ} 0', f'scoreboard players set #ovI {OBJ} 0',
                          'scoreboard players set @a[tag=player] vBig 0', 'title @a[tag=player] clear'])
+    if wn:
+        warn_funcs(W)
+    if sk:
+        skip_funcs(W)
+    W.w('hud/clear', ['# An overlay still up off, and with it the line, the warning and the skip prompt while they have a text (cleanup, uninstall).', INIT,
+                      *([f'function {H}e/ln_stop'] if ln else []), f'function {H}e/ov_off',
+                      *([f'function {H}e/warn_off'] if wn else []),
+                      *([f'execute if data storage {STO} fx.hud{{skip:1b}} run function {H}e/skip_off'] if sk else [])])
+
+
+def warn_funcs(W):
+    H = FN + 'hud/'
     W.w('hud/warn', [
         f'# {{on}}: the instant-death warning (PLAN §5.5) on its own line under the boss bars: bossbar {WAR_BAR_DOC} named',
-        f'# api.WARN_TEXT, white with 「{api.WARN_HL[0]}」 in {api.WARN_HL[1]} (no bar: the pack\'s white progress is invisible); 0 = off.',
+        f'# api.WARN_TEXT, white with its word api.WARN_HL in {api.WARN_HL[1]} (no bar: the pack\'s white progress is invisible); 0 = off.',
         '# Only while a gauntlet whose fail is lethal runs (the callers check the switch).', INIT,
         f'$scoreboard players set #on {OBJ} $(on)',
         f'execute unless score #on {OBJ} matches 1 run return run function {H}e/warn_off',
@@ -2992,8 +3022,12 @@ def hud_funcs(W):
                            f'execute unless data storage {STO} fx.hud{{warn:1b}} run return 0',
                            f'bossbar set {WARN_BAR} visible false', f'bossbar set {WARN_BAR} players',
                            f'data modify storage {STO} fx.hud.warn set value 0b'])
-    skip = [f'# {{s}}: the intro\'s skip prompt on the actionbar (PLAN §3.1): 「{api.SKIP_TEXT}」 (the original\'s, verbatim) at',
-            f'# brightness step s 0..{api.SKIP_STEPS} (grey {api.SKIP_COLOR} -> white while the jump key is held) and the hint 「{api.SKIP_HINT}」',
+
+
+def skip_funcs(W):
+    H = FN + 'hud/'
+    skip = ['# {s}: the intro\'s skip prompt on the actionbar (PLAN §3.1): api.SKIP_TEXT at',
+            f'# brightness step s 0..{api.SKIP_STEPS} (grey {api.SKIP_COLOR} -> white while the jump key is held) and the hint with the jump key',
             '# (grey); hudHold 2 (the caller sends it every tick, so the regular actionbar HUD rests); s 5 clears it.', INIT,
             f'$scoreboard players set #sk {OBJ} $(s)',
             f'execute if score #sk {OBJ} matches 5.. run return run function {H}e/skip_off']
@@ -3005,9 +3039,6 @@ def hud_funcs(W):
     W.w('hud/e/skip_off', ['# Internal: the skip prompt off (F2, HR-29: hudHold is left to run out: the intro holds the HUD itself every',
                            '# tick until its end, and no tick of the actionbar HUD shows between the prompt and that hold).',
                            'title @a[tag=player] actionbar ""', f'data modify storage {STO} fx.hud.skip set value 0b'])
-    W.w('hud/clear', ['# The line, an overlay still up, the warning and the skip prompt off (cleanup, the coda, uninstall).', INIT,
-                      f'function {H}e/ln_stop', f'function {H}e/ov_off', f'function {H}e/warn_off',
-                      f'execute if data storage {STO} fx.hud{{skip:1b}} run function {H}e/skip_off'])
 
 
 WAR_BAR_DOC = api.WARN_BOSSBAR
@@ -3315,10 +3346,13 @@ def tests(W):
                         'tellraw @s [{"text":"홍련 sounds: ","color":"#E8466A","font":"minecraft:default"}' +
                         ''.join(f',{{"text":"[{n}] ","color":"#E8C2F6","font":"minecraft:default","click_event":{{"action":"run_command",'
                                 f'"command":"/execute at @s run function {FN}snd/{n}"}}}}' for n in SOUNDS) + ']'])
-    W.w('test/hud', ['# The HUD: line 1, the black overlay over line 15, the warning, the skip prompt; all off after 6 s.',
-                     hud('line', id=1), f'schedule function {T}e/hud2 60t replace'])
-    W.w('test/e/hud2', [hud('ovl', g='black', **{'in': 0, 'hold': 10, 'out': 3}), hud('line', id=15), hud('warn', on=1),
-                        hud('skip', s=2), f'schedule function {T}e/hud3 60t replace'])
+    said = [i for i, v in api.LINES.items() if v]
+    W.w('test/hud', ['# The HUD: her first line, the black overlay (over her last line), the warning, the skip prompt - of these what has a text -;',
+                     '# all off after 6 s.',
+                     *([hud('line', id=said[0])] if said else []), f'schedule function {T}e/hud2 60t replace'])
+    W.w('test/e/hud2', [hud('ovl', g='black', **{'in': 0, 'hold': 10, 'out': 3}), *([hud('line', id=said[-1])] if said else []),
+                        *([hud('warn', on=1)] if api.HUD_TEXT['warn'] else []), *([hud('skip', s=2)] if api.HUD_TEXT['skip'] else []),
+                        f'schedule function {T}e/hud3 60t replace'])
     W.w('test/e/hud3', [hud('clear')])
     kinds = ['# Every fx kind in rows in front of the executor (3 s each):',
              f'# /execute as @p at @s rotated ~ 0 run function {T}kinds']
@@ -3397,7 +3431,7 @@ def manifest():
         'glyphs': {k: {'cp': f'U+{v[0]:04X}', 'px': list(v[2]), 'height': v[3], 'ascent': v[4]} for k, v in GLYPHS.items()},
         'space': f'U+{SP_NEG1:04X} (-1)',
         'warn': {'bossbar': WARN_BAR, 'text': api.WARN_TEXT, 'component': warn_component()},
-        'skip': {'text': api.SKIP_TEXT, 'hint': api.SKIP_HINT, 'steps': list(SKIP_COLS)},
+        'skip': {'text': api.SKIP_TEXT, 'hint': list(api.SKIP_KEY), 'steps': list(SKIP_COLS)},
         'gate_icon': api.GATE_ICON_MODEL,
         'demos': demo_lens(),
     }
@@ -3414,7 +3448,8 @@ def main():
     if not MANIFEST.exists() or MANIFEST.read_text(encoding='utf-8') != text:
         MANIFEST.write_text(text, encoding='utf-8')
     msg = (f'scarlet fx kit: {n} functions ({removed} stale removed), {len(PRESETS)} presets, {len(PROPS)} props, '
-           f'{len(SOUNDS)} sounds, {len(api.KIT_HUD)} hud calls, {len(api.LINES)} lines')
+           f'{len(SOUNDS)} sounds, {sum(api.HUD_TEXT.get(k, True) for k in api.KIT_HUD)} hud calls, '
+           f'{sum(map(bool, api.LINES.values()))} of {len(api.LINES)} lines with a text')
     if not a.skip_rp:
         if not a.resourcepack:
             ap.error('--resourcepack is required unless --skip-rp')

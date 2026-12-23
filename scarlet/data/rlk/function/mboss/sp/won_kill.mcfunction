@@ -1,4 +1,4 @@
-# The special was killed: the clear title and the module's reward hook (sp/reward), the test line, forget, then the
+# The special was killed: the clear title and the module's reward hook, if any (sp/reward), the test line, forget, then the
 # flow's clear hook F:flow/on_clear (the ending is over: it ran in the death sequence). Returns 1.
 function rlk:mboss/sp/reward
 execute if score #mbTest mb matches 1 if data storage rlk:mboss cur run function rlk:mboss/test/won with storage rlk:mboss cur

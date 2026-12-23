@@ -29,8 +29,8 @@
   reset; no FN-1 name is ever set outright in F:mboss)
 - 홍련 S1 (scratchpad hr/contract.md 3.1): an enabled special that sets an optional hook flag
   (mboss_lib.SPECIAL_OPT_HOOKS: rwHook -> reward) has that hook (not a macro), and F:mboss/sp/reward holds exactly those
-  entries' literal hook lines (mboss_lib.special_hook_line) after its "# hr FN-b" comment, at its end (FN-b); the guarded
-  처치 / winWord title lines (FN-a); death_finish's poof only unless
+  entries' literal hook lines (mboss_lib.special_hook_line) after its "# hr FN-b" comment, at its end (FN-b); the clear
+  title (sp/win_title) exists and is called exactly while an enabled special has a winWord (FN-a); death_finish's poof only unless
   cur{poof:0b} (FN-c); the records carry winWord / poof:0b exactly where the registry sets them; FN-f: the wrappers
   mboss/bars_off / bars_on are exactly "flag + bars_hide / bars_show", world skips mboss/bars while #mbBarOff is 1,
   fight_vars and cleanup_fight clear it, start_go's closing bars_show is skipped while it is 1 (홍련 F-I, f2-8: a spawn
@@ -38,6 +38,9 @@
   mboss_lib.bars(on) returns the one wrapper line
 - balance gauge (combat overhaul lane B): an enabled entry with "bal" true has mboss_lib.BAL_HOOKS (not macros), and
   mboss/d/bal_has + mboss/d/<BAL_HOOKS> dispatch exactly the flagged entries
+- no message of the framework in play: outside the test commands (mboss/test, mboss/ar/<aid>/test, mboss/d/test_help) no
+  function of F:mboss runs tellraw, and none sends a title / subtitle / action bar but sp/win_title and the typed line
+  mboss/line/** (both only show what the registry / a module gives them) and the empty texts that blank an older one
 Exit code 1 on any problem.
 """
 import re
@@ -242,9 +245,6 @@ def _record(txt, b):
 
 
 HR_FN_LINES = {
-    'mboss/sp/reward': [
-        'execute unless data storage rlk:mboss cur.winWord run title @a[tag=player] title [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{text:" 처치",color:"#FFE08A",bold:true}]',
-        'execute if data storage rlk:mboss cur.winWord run title @a[tag=player] title [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{text:" "},{nbt:"cur.winWord",storage:"rlk:mboss",interpret:true,color:"#FFE08A",bold:true}]'],
     'mboss/death_finish': ['execute unless data storage rlk:mboss cur{poof:0b} at @s run particle minecraft:poof ~ ~1 ~ 0.6 1 0.6 0.02 30 force @a[tag=player]',
                            'execute if data storage rlk:mboss cur{poof:0b} at @s run tp @s ~ -250 ~', 'kill @s'],
     'mboss/world': ['execute if score #mbSt mb matches 0..1 unless score #mbBarOff mb matches 1 as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run function rlk:mboss/bars'],
@@ -255,6 +255,14 @@ HR_FN_LINES = {
     # 홍련 F-I (f2-8): the framework's start shows the bars only while the spawn hook left them on (her spawn hook's bars(0))
     'mboss/start_go': ['execute unless score #mbBarOff mb matches 1 run function rlk:mboss/bars_show'],
 }
+# FN-a: the clear title, only while the registry gives one a word
+WIN = ['execute if data storage rlk:mboss cur.winWord run function rlk:mboss/sp/win_title']
+if any(b.get('winWord') for b in specs):
+    HR_FN_LINES['mboss/sp/reward'] = WIN
+    HR_FN_LINES['mboss/sp/win_title'] = [
+        'title @a[tag=player] title [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{text:" "},{nbt:"cur.winWord",storage:"rlk:mboss",interpret:true,color:"#FFE08A",bold:true}]']
+elif 'mboss/sp/win_title' in funcs or WIN[0] in _fn_lines('mboss/sp/reward'):
+    problems.append('F:mboss/sp/reward: a clear title although no enabled special has a winWord (hr FN-a)')
 for rel, want in HR_FN_LINES.items():
     have = _fn_lines(rel)
     for line in want:
@@ -292,11 +300,24 @@ for b in L.enabled_bosses(REG):
     rec = _record(reg_txt, b)
     if not rec:
         continue
-    ww = b.get('winWord')
+    ww = b.get('winWord') or None
     if ('winWord:' in rec) != (ww is not None) or (ww is not None and f'winWord:{L.snbt_str(ww)}' not in rec):
         problems.append(f'register: {b["id"]} record winWord does not match the registry ({ww!r})')
     if ('poof:0b' in rec) != (b.get('poof') is False):
         problems.append(f'register: {b["id"]} record poof:0b does not match the registry (poof {b.get("poof")!r})')
+# no message of the framework in play (the module's texts: tools/mboss_scarlet/api.py LINES / SKIP_TEXT / WARN_TEXT)
+for p in sorted((FN / 'mboss').rglob('*.mcfunction')):
+    rel = p.relative_to(FN).with_suffix('').as_posix()
+    if rel.startswith('mboss/test/') or rel == 'mboss/d/test_help' or re.fullmatch(r'mboss/ar/(\w+/)?test', rel):
+        continue
+    for i, line in enumerate(p.read_text(encoding='utf-8').split('\n'), 1):
+        if line.lstrip().startswith('#'):
+            continue
+        if re.search(r'\btellraw ', line):
+            problems.append(f'{rel}:{i} writes to the chat outside a test command')
+        elif re.search(r'\btitle @\S+ (title|subtitle|actionbar) (?!""|\{text:""\}\s*$)', line) and rel != 'mboss/sp/win_title' \
+                and not rel.startswith('mboss/line/'):
+            problems.append(f'{rel}:{i} shows a text on the screen: {line[:110]}')
 A = REG['arena']
 ens = (FN / 'mboss/arena/ensure.mcfunction')
 if not ens.exists() or f'{A["theme"]}@{A["ver"]}' not in ens.read_text(encoding='utf-8'):

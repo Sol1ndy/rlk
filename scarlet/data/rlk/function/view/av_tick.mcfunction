@@ -22,4 +22,7 @@ execute as @a[tag=player,limit=1] run function rlk:view/av_hurt
 scoreboard players set #kk view 60
 execute if score #parT tmp matches 1..2 run scoreboard players set #kk view 25
 execute if score #dodged tmp matches 1 run scoreboard players set #kk view 0
+# 베타 스킬의 슈퍼아머 · 넉다운 중에는 밀리지 않는다
+execute if score #sa sk matches 1 run scoreboard players set #kk view 0
+execute if score #kd sk matches 1.. run scoreboard players set #kk view 0
 execute as @a[tag=player,limit=1] run function rlk:view/kick

@@ -3,7 +3,6 @@
 function rlk:boss/scarlet/core/stop_all
 function rlk:boss/scarlet/shield/off
 function rlk:boss/scarlet/fx/clear
-function rlk:boss/scarlet/fx/hud/warn {on:0}
 function rlk:mboss/cine/end
 scoreboard players set #mbFloor mb 0
 scoreboard players set #ph hr 11

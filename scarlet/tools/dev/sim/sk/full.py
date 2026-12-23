@@ -1,0 +1,80 @@
+"""full.py: scarlet's own pack, the player's REAL input + player/tick and 홍련's REAL fight in one simulated tick (rlk:tick order)."""
+from own import *
+import psim as PZ, re
+from mcsim import split, Return
+KEY = dict(in_f='f', in_b='b', in_l='l', in_r='r', in_jump='j', in_sneak='s', in_sprint='p')
+class Full(H.H1Sim):
+    def __init__(self, root):
+        super().__init__(root); self.keys = set(); self.slot = 0; self.errors = {}; self.log = []; self.look = (); self.pl_ = None
+    inv_of, set_slot, c_item, c_clear, c_give = (getattr(PZ.PSim, k) for k in ('inv_of', 'set_slot', 'c_item', 'c_clear', 'c_give'))      # the player's inventory model of cb/tests/lib/psim.py
+    def changed(self, where): pass
+    def execute(self, t, ctx):
+        t = list(t)                                   # `if items|predicate|loaded` and `on` inside a chain: the subcommands before it run first
+        for j in range(len(t)):
+            if t[j] == 'run': break
+            if j and ((t[j] in ('if', 'unless') and t[j + 1] in ('items', 'predicate', 'loaded')) or (t[j] == 'on' and t[j + 1] in ('attacker', 'target', 'origin', 'vehicle', 'passengers'))):
+                return self.execute(t[:j] + ['run', 'execute'] + t[j:], ctx)
+        if t[0] in ('if', 'unless') and t[1] == 'predicate' and t[2].split(':')[1] in KEY: ok, n = KEY[t[2].split(':')[1]] in self.keys, 3
+        elif t[0] in ('if', 'unless') and t[1:3] == ['items', 'entity']:
+            es = self.select(t[3], ctx) if t[3] != '@s' else [ctx.ex]; p = PZ.parse_pred(t[5])
+            ok, n = any(PZ.pred_ok(e.data.get('inv', {}).get(k), p) for e in es if e for k in PZ.slot_names(t[4])), 6
+        elif t[0] == 'on':                            # vehicle / passengers = what `ride` made; the other relations: nobody
+            es = [e for e in self.ents if e.alive and (ctx.ex is not None) and ((t[1] == 'vehicle' and ctx.ex.data.get('veh') is e) or (t[1] == 'passengers' and e.data.get('veh') is ctx.ex))]
+            return max([self.execute(t[2:], ctx.copy(ex=e)) or 0 for e in es] or [0])
+        else: return super().execute(t, ctx)
+        if ok == (t[0] == 'unless'): return 0
+        return self.execute(t[n:], ctx) if len(t) > n else 1
+    def cmd(self, t, ctx):
+        try:
+            if t[0] == 'ride':
+                e = (self.select(t[1], ctx) or [None])[0]; v = self.select(t[3], ctx) if t[2] == 'mount' else [None]
+                if e is None or not v: return 0
+                e.data['veh'] = v[0]; return 1
+            if t[0] in ('item', 'clear', 'give'): return {'item': self.c_item, 'clear': self.c_clear, 'give': self.c_give}[t[0]](t, ctx)
+            return super().cmd(t, ctx)
+        except Return: raise
+        except (NotImplementedError, KeyError, IndexError, ValueError, TypeError, AttributeError, RuntimeError, AssertionError) as e:
+            k = (self.stack[-1] if self.stack else '', type(e).__name__, str(e)[:60]); self.errors[k] = self.errors.get(k, 0) + 1; return 0
+    def select(self, sel, ctx):
+        m = re.search(r'gamemode=(!?)(\w+)', sel); r = super().select(sel, ctx)
+        return r if not m else [e for e in r if (e.data.get('gm', 'adventure') == m[2]) != (m[1] == '!')]
+    def data_get(self, toks, ctx):
+        if toks[0] == 'entity' and len(toks) > 2 and toks[2] in ('Health', 'foodLevel', 'SelectedItemSlot'):
+            return int({'Health': getattr(self, 'vh', 1024.0), 'foodLevel': 20, 'SelectedItemSlot': self.slot}[toks[2]] * float(toks[3] if len(toks) > 3 else 1))
+        return super().data_get(toks, ctx)
+    def call(self, fid, ctx, macro=None):
+        if fid.startswith(self.look): self.log.append((self.t, fid[4:]))
+        if fid == 'rlk:player/die': return super(H.ScSim, self).call(fid, ctx, macro)      # the real death path (hrsim models it: s.deaths)
+        return super().call(fid, ctx, macro)
+SLOT = [0]; _slots = PZ.slot_names
+PZ.slot_names = lambda spec: [f'hotbar.{SLOT[0]}'] if spec in ('weapon', 'weapon.mainhand') else _slots(spec)      # the selected slot
+TICK = [l for l in (DP / 'data/rlk/function/tick.mcfunction').read_text(encoding='utf-8').split('\n') if l.strip() and not l.startswith('#')]
+def L(a, b=None): i = next(i for i, l in enumerate(TICK) if a in l); return TICK[i:(next(j for j, l in enumerate(TICK) if b in l) if b else i) + 1]
+PRE, PT, MAIN, NEAR, MAN = L('#now cb run time query', 'player/def/box_end'), L('function rlk:player/tick'), L('function rlk:mboss/main'), L('mboss/near_all'), L('atkblock_manage')
+def tick(s, keys='', f=False, rc=False, lc=False, slot=None):
+    pl = s.pl_; s.t += 1; s.keys = set(keys); inv = pl.data.setdefault('inv', {})
+    if slot is not None: s.slot = SLOT[0] = slot
+    if f:                                                          # F: the client swaps the hands
+        h, o = f'hotbar.{SLOT[0]}', 'weapon.offhand'; a, b = inv.pop(h, None), inv.pop(o, None)
+        if a: inv[o] = a
+        if b: inv[h] = b
+    sh = next((e for e in s.ents if e.alive and 'atkBlock' in e.tags), None)
+    if sh:
+        if rc: sh.data['interaction'] = {'timestamp': s.t}
+        if lc: sh.data['attack'] = {'timestamp': s.t}
+    for l in PRE + PT: s.cmd(split(l), C0)
+    b = H.body_of(s)
+    if b is not None and (s.sc(('e', b.id), 'balT') or 0) >= 1: s.call('rlk:bal/tick', Ctx(b, tuple(b.pos), tuple(b.rot)))
+    for l in MAIN + NEAR + MAN: s.cmd(split(l), C0)
+    s.run_sched()
+def begin():
+    s, pl = setup(cls=Full); s.pl_ = pl
+    s.setsc('#10', 'tmp', 10)
+    for k in ('rlk:player/die', 'rlk:combat/input/poll_attack', 'rlk:combat/input/poll_right', 'rlk:player/knockback/start', 'rlk:player/hurt_do'): s.cache.pop(k, None)
+    assert fight(s); s.setsc(('e', pl.id), 'pid', 1); s.setsc(('e', pl.id), 'init', 1); s.call('rlk:char/setup', C0); s.call('rlk:player/reset_one', Ctx(pl, tuple(pl.pos), tuple(pl.rot)))
+    return s, pl
+def hurt(s, dmg, np=0, nd=0, attacker=None):
+    """one enemy hit on the player with the real judge (what player/hit_in and mboss/hurt end in): returns the health lost"""
+    pl = s.pl_; b = attacker or H.body_of(s); h0 = s.sc(('e', pl.id), 'curHealth')
+    for k, v in (('#hcK', 1), ('#hcC', 0), ('#hcNP', np), ('#hcND', nd), ('#dmgIn', dmg)): s.setsc(k, 'tmp', v)
+    b.tags.add('rlk_hc_atk'); s.call('rlk:player/take_damage', Ctx(pl, tuple(pl.pos), tuple(pl.rot))); return h0 - s.sc(('e', pl.id), 'curHealth')

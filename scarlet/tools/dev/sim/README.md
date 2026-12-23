@@ -180,6 +180,11 @@ test_arena_fl · test_kit) 돌리고 결과를 `out/<tag>_<스위트>.txt` 에 �
 - `hr/tests/lib/hrsim.py`(I1): `#rlk:dash_pass` · `#rlk:cm_pass` 를 데이터팩의 태그 파일대로 푼다(26.3 의 `#minecraft:replaceable` 포함) —
   사본 `cmsim.py` 는 공기와 빛만 통과시켜, 경기장의 마른 풀 · 진홍 뿌리 칸에서 `mv/ok` 가 막혔다(게임에서는 통과).
 
+### 3-4b. 플레이어의 베타 스킬 (`sk/`; 12-23)
+
+`python3 tools/dev/sim/sk/test_skill.py .`(이 꾸러미의 자리에서 바로 돌린다; 약 70초). 팩 전체(`tick` · `load` · 입력 · 시점 · 전투)를 틱마다 돌리는 모의기 `full.py`
+위에서 에너지 · 입력 · 네 스킬의 타격 틱과 범위 · 추가타 · 홀드 · 슈퍼아머 · 넉다운 · 정리 · 작은 적을 본다. `own.py` 는 모의기에 없던 명령과 플레이어의 입력(든 칸 · 우클릭 · 점프)이다.
+
 ### 3-5. 전투 개편 lane R (`cb/tests/`; 11-10, 가지 `wip/combat-rm`)
 `python3 test_rm.py <dp> [static yoi view picksub]`(데이터팩 밖 사본에서). 모의기 `cb/tests/lib/psim.py` + `lib/mcsim.py` = 전투 개편 조사의
 하네스(`tools/dev/plan/combat/perf_harness/psim.py`, 그 mcsim = `ar/tests/lib/mcsim.py` 에 값 없는 점수를 0 으로 읽는 판)를 복사해 둔 것이고,

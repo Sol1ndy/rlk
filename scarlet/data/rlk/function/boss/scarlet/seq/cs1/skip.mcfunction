@@ -1,11 +1,9 @@
-# The CS1 skip (@s = the body; hr_design §3.2): the black falls; under it the line and the petals go, she stands on her
+# The CS1 skip (@s = the body; hr_design §3.2): the black falls; under it a line on screen and the petals go, she stands on her
 # mark facing the actor with the sword sheathed, the hat on and the bottle gone (the state of tick 566), her clip is
 # moved to tick 565 (the rig shows 566 at the next rig/tick: the clip keys every part there), her model put at the
 # mark now (RIG_NOW), both cameras made anew on S10; seq/cs1/skipgo then sets #sq to 565. Line 15, line 16 and the
 # slash follow.
 function rlk:boss/scarlet/fx/hud/clear
-data modify storage rlk:mboss camtx.line set value {text:"",background:0}
-function rlk:mboss/cam/text
 function rlk:boss/scarlet/fx/hud/ovl {g:"black",in:0,hold:20,out:6}
 scoreboard players set @a[tag=player] hudHold 2
 kill @e[type=minecraft:item_display,tag=rlk_hr_sqp]

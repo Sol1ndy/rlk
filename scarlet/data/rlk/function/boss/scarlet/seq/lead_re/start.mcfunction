@@ -5,6 +5,5 @@ $data modify storage rlk:hr seq.g set value "$(g)"
 execute if data storage rlk:hr seq{g:"a8"} run function rlk:boss/scarlet/seq/lead_re/g/a8
 execute if data storage rlk:hr seq{g:"a13"} run function rlk:boss/scarlet/seq/lead_re/g/a13
 function rlk:boss/scarlet/rig/play/lead_re
-function rlk:boss/scarlet/fx/hud/warn {on:0}
 scoreboard players set #sqdone hr 0
 function rlk:boss/scarlet/seq/lead_re/m/place

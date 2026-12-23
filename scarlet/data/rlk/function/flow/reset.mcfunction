@@ -3,7 +3,6 @@
 scoreboard players set #flSt fl 1
 scoreboard players set #flZs fl 0
 scoreboard players set #flN fl 0
-scoreboard players set #flTry fl 0
 scoreboard players set #flCl fl 0
 scoreboard players set #flTx fl 0
 scoreboard players add #flGen fl 1

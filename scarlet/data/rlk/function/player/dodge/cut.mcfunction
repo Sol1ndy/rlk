@@ -5,6 +5,8 @@ scoreboard players set @s atkHit 0
 scoreboard players set @s atkBuf 0
 scoreboard players set @s dgBuf 0
 scoreboard players set @s stepT 0
+# 베타 스킬 · 넉다운 · 날아가는 검기
+function rlk:player/sk/cut
 # 기억한 점프도(view/move): 돌아온 뒤 아무것도 누르지 않았는데 한 번 뛰지 않게
 scoreboard players set #jBuf view 0
 # round Y: 퍼펙트 닷지의 잔상(player/def/fx/pd_ghost: 투명 + 빛나는 마네킹 — 살아 있는 엔티티라 컷신의 관전 시점에는 반투명한 몸으로 보인다)이

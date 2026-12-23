@@ -3,4 +3,4 @@
 tag @s remove rlk_bt_noai
 tag @s remove rlk_noai
 tag @s remove rlk_bal_noai
-execute unless score @s frzT matches 1.. unless score @s grgT matches 1.. run data merge entity @s {NoAI:0b}
+execute unless score @s frzT matches 1.. unless score @s grgT matches 1.. unless score @s kdT matches 1.. run data merge entity @s {NoAI:0b}

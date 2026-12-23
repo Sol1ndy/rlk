@@ -1,2 +1,2 @@
 function rlk:help/head {cmd:"/function rlk:mboss/test/special {id:…}",what:"특수 보스 id (= rlk:boss/test/special)"}
-tellraw @s [{text:"",click_event:{action:"suggest_command",command:'/function rlk:mboss/test/special {id:"scarlet"}'},hover_event:{action:"show_text",value:'/function rlk:mboss/test/special {id:"scarlet"}'}},{text:"  scarlet",color:"yellow"},{text:" — ",color:"dark_gray"},{text:"홍련 · 월하곡",color:"white"}]
+tellraw @s [{text:"",click_event:{action:"suggest_command",command:'/function rlk:mboss/test/special {id:"scarlet"}'},hover_event:{action:"show_text",value:'/function rlk:mboss/test/special {id:"scarlet"}'}},{text:"  scarlet",color:"yellow"},{text:" — ",color:"dark_gray"},{text:"n 21",color:"white"}]

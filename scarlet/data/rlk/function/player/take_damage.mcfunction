@@ -16,6 +16,8 @@ scoreboard players set #elem tmp 0
 # 2단계 · 1단계 패링: 피해를 줄임
 execute if score #parT tmp matches 1..2 run function rlk:player/def/par_keep
 # (받는 피해 감소 등 피격 보정은 여기에 추가)
+# 베타 스킬의 슈퍼아머: 받는 피해 #saDmg %. 슈퍼아머를 깨는 타격(#hitStr sk 2)은 그대로
+execute if score #sa sk matches 1 unless score #hitStr sk matches 2 run function rlk:player/sk/soak
 scoreboard players operation @s curHealth -= #dmgIn tmp
 execute if score @s curHealth matches ..0 run scoreboard players set @s curHealth 0
 scoreboard players operation #hurtDmg tmp = #dmgIn tmp

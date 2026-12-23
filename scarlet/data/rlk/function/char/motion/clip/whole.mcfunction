@@ -12,3 +12,16 @@ execute if score @s pmClip matches 10 run return run function rlk:char/motion/c/
 execute if score @s pmClip matches 11 run return run function rlk:char/motion/c/pparry/f
 execute if score @s pmClip matches 12 run return run function rlk:char/motion/c/pdodge/f
 execute if score @s pmClip matches 13 run return run function rlk:char/motion/c/sheathe/f
+execute if score @s pmClip matches 14 run return run function rlk:char/motion/c/sk_ready/f
+execute if score @s pmClip matches 15 run return run function rlk:char/motion/c/sk1/f
+execute if score @s pmClip matches 16 run return run function rlk:char/motion/c/sk1b/f
+execute if score @s pmClip matches 17 run return run function rlk:char/motion/c/sk2/f
+execute if score @s pmClip matches 18 run return run function rlk:char/motion/c/sk2b/f
+execute if score @s pmClip matches 19 run return run function rlk:char/motion/c/sk3/f
+execute if score @s pmClip matches 20 run return run function rlk:char/motion/c/sk3c/f
+execute if score @s pmClip matches 21 run return run function rlk:char/motion/c/sk4/f
+execute if score @s pmClip matches 22 run return run function rlk:char/motion/c/sk4b/f
+execute if score @s pmClip matches 23 run return run function rlk:char/motion/c/kd_fall/f
+execute if score @s pmClip matches 24 run return run function rlk:char/motion/c/kd_lie/f
+execute if score @s pmClip matches 25 run return run function rlk:char/motion/c/kd_up/f
+execute if score @s pmClip matches 26 run return run function rlk:char/motion/c/kd_kip/f

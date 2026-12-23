@@ -1,0 +1,35 @@
+# 스킬의 한 단계를 시작한다 (@s = 플레이어; #id 스킬 · #st 단계(0 본 동작, 1 추가타)): player/sk/in/try · chain · swap 이 부른다
+# 하던 것을 끊는다: 평타(아직 안 들어간 타격 · 콤보 · 선입력) · 선입력한 닷지 · E 의 창 · 박자의 동작
+scoreboard players set @s comboStep 0
+scoreboard players set @s atkHit 0
+scoreboard players set @s atkBuf 0
+scoreboard players set @s atkCD 0
+scoreboard players set @s dgBuf 0
+scoreboard players set @s parAt -1000000
+function rlk:player/def/beat/act
+scoreboard players set #t sk 0
+scoreboard players set #gr sk 0
+scoreboard players set #n0 sk 0
+scoreboard players set #fq sk 0
+scoreboard players set #rdy sk 0
+tag @e[tag=rlk_skk] remove rlk_skk
+tag @e[tag=rlk_sk_tg] remove rlk_sk_tg
+# 조준선 쪽으로, 가까운 적이 있으면 그 적 쪽으로(평타와 같음). 쇼크 웨이브는 멀리 있는 적도
+execute unless entity @s[tag=rlk_body] if entity @e[tag=rlk_av,limit=1] run function rlk:view/face_lock
+execute unless entity @s[tag=rlk_body] if entity @e[tag=rlk_av,limit=1] run function rlk:view/lock
+execute if score #id sk matches 4 unless entity @s[tag=rlk_body] if entity @e[tag=rlk_av,limit=1] run function rlk:player/sk/aim_far
+# 단계마다: 클립 · 풀리는 틱 · 슈퍼아머의 끝 · 조준을 따라가는 틱
+execute if score #id sk matches 1 if score #st sk matches 0 run function rlk:player/sk/s1/go
+execute if score #id sk matches 1 if score #st sk matches 1 run function rlk:player/sk/s1/go2
+execute if score #id sk matches 2 if score #st sk matches 0 run function rlk:player/sk/s2/go
+execute if score #id sk matches 2 if score #st sk matches 1 run function rlk:player/sk/s2/go2
+execute if score #id sk matches 3 run function rlk:player/sk/s3/go
+execute if score #id sk matches 4 if score #st sk matches 0 run function rlk:player/sk/s4/go
+execute if score #id sk matches 4 if score #st sk matches 1 run function rlk:player/sk/s4/go2
+# go/<클립> 이 잠금을 푸므로 그 뒤에 잠근다
+function rlk:char/motion/control/lock
+execute unless score #sa sk matches 1 at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/fx/sa_on
+scoreboard players set #sa sk 1
+# HUD 의 발동 섬광
+scoreboard players operation #flN sk = #id sk
+scoreboard players set #flT sk 6

@@ -1,6 +1,6 @@
 # scarlet/ flow walkthrough 1 (README 11절): a FRESH world (rm -rf $RLK_DEV/mcprof/world) and the copy of tools/dev/prof/flow_copy.sh.
-# Join -> the map builds while the player waits in the cage (a test start meanwhile is refused: #spOk 0) -> spawn (Lumine, F5 guide,
-# Z0 text) -> zones 1-4: walk or go to each zone's entry (the gates close, the text, the placeholders; the Z1 chasers stop near the
+# Join -> the map builds while the player waits in the cage (a test start meanwhile is refused: #spOk 0) -> spawn (Lumine)
+# -> zones 1-4: walk or go to each zone's entry (the gates close, the placeholders; the Z1 chasers stop near the
 # body and strike after the tell: 16 each, vanilla attack 0), the Z2 trainer's hits (24 each) then perfect parries (#ftPar: 4 -> groggy),
 # the Z3 unparriable hits (F does not help) then a perfect dodge (#ftDg), a death in Z4 (the pack's path: curHealth 0 -> the death room
 # -> 「돌아가기」 = death/finish) -> the zone restarts at its entry; kill @e -> the gate opens; after Z4 the arena gap is open.

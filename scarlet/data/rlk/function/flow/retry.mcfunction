@@ -1,4 +1,5 @@
-# 클리어 화면의 버튼 (@s = 플레이어, flRetry 1 = 다시 도전 · 2 = 처음부터). 버튼은 다시 쓸 수 있게 트리거를 다시 연다.
+# 다시 하기 (@s = 플레이어가 /trigger flRetry set 1 | 2 를 부름: 1 = 다시 도전 · 2 = 처음부터; 홍련을 이기면 열린다: flow/clear/show). 다시 쓸 수 있게
+# 트리거를 또 연다. 화면에 버튼은 없다(넣으려면 flow/text 의 clear 에 click_event 가 든 채팅 줄).
 # 홍련전 · 사망 연출 중에는 듣지 않는다. 다시 도전은 경기장 입구가 열린 뒤(단계 5 ~ 7)에만.
 scoreboard players operation #flR fl = @s flRetry
 scoreboard players set @s flRetry 0

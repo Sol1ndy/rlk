@@ -1,4 +1,4 @@
-# 흐름 매 틱(rlk:tick 이 몹 처리 앞에서 부른다; 실행자 없음). 맵 짓기 대기 → 처음 자리 → 공터 · 관문 · 경기장 입구 · 홍련전 감시 · 클리어 화면.
+# 흐름 매 틱(rlk:tick 이 몹 처리 앞에서 부른다; 실행자 없음). 맵 짓기 대기 → 처음 자리 → 공터 · 관문 · 경기장 입구 · 홍련전 감시 · 클리어.
 execute if score #flRl fl matches 1 run scoreboard players set #flRl fl 0
 # 노는 중에 난이도를 평화로움으로 바꾸면 자리 표시 몹(좀비)과 홍련의 몸(허스크)이 그 틱에 사라진다: 엔티티가 움직이기 전에 보통으로 되돌린다(매 틱)
 execute store result score #flDf fl run difficulty
@@ -28,9 +28,9 @@ function rlk:flow/gate/tick
 # Z0 허수아비: 없으면(그 청크가 읽혀 있을 때) 하나 세우고, 1초마다 체력을 채운다(쓰러지지 않는 연습 상대)
 execute if score #flTk fl matches 3 unless entity @e[tag=rlk_fl_dm,limit=1] run function rlk:flow/zone/dm with storage rlk:field map.spawn
 execute if score #flTk fl matches 3 as @e[tag=rlk_fl_dm] run scoreboard players operation @s mhpC = @s mhpM
-# 클리어 화면의 버튼(트리거 flRetry: 1 다시 도전 · 2 처음부터)
+# 다시 하기 트리거 flRetry(1 다시 도전 · 2 처음부터)
 execute as @a[tag=player,scores={flRetry=1..}] at @s run function rlk:flow/retry
-# 홍련전 감시 · 클리어 화면 · 경기장 겉모습 되돌리기가 끝났는지
+# 홍련전 감시 · 클리어 · 경기장 겉모습 되돌리기가 끝났는지
 execute if score #flSt fl matches 6 run function rlk:flow/arena/watch
 execute if score #flCl fl matches 1.. run function rlk:flow/clear/tick
 execute if score #flLk fl matches 1 run function rlk:flow/arena/look_done

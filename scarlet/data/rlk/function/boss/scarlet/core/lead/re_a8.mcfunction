@@ -1,6 +1,5 @@
 # The lead_re {g:"a8"} (a G1 restart) -> A8 (@s = body): invulnerable to the ending (G2) / the repel (G1), no balance damage; the gauge
-# is refilled at the sequence's refill beat (#sq_sig refill -> shield/arm); the warning banner belongs to the sequence
-# (when #warn: the gauntlet's fail is lethal).
+# is refilled at the sequence's refill beat (#sq_sig refill -> shield/arm).
 function rlk:boss/scarlet/core/cancel_d
 kill @e[tag=rlk_hr_p]
 scoreboard players set #pat hr 0
@@ -15,5 +14,4 @@ tag @s add rlk_mb_inv
 scoreboard players set #mbBalOff mb 1
 function rlk:mboss/cine/end
 function rlk:boss/scarlet/shield/off
-scoreboard players set #warn hr 0
 function rlk:boss/scarlet/core/seq/lead_re_a8

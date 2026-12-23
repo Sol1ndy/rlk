@@ -52,7 +52,8 @@ REMOVED_FIELDS = ('w', 'minCh', 'maxCh', 'el', 'xp', 'lvAdd', 'goldMul', 'sap', 
 # resume the AI. Entries without the flag have no gauge and need none of them. The gauge clock runs in mob/tick (paused
 # with the fight); the boss row is the bossbar name's second component (storage rlk:bal brow).
 BAL_HOOKS = ['bal_ok', 'bal_on', 'bal_tick', 'bal_off']
-# hr FN-a: the reward word of a special entry (winWord, shown instead of 처치): a non-empty string of at most this many chars
+# hr FN-a: the clear title's word of a special entry (winWord, F:mboss/sp/win_title): at most this many chars; empty or
+# absent = no clear title
 WIN_WORD_MAX = 12
 # Combat overhaul (reviews B-02 / B-03): the unparriable-attack warning glint. NP_LEAD = the least ticks between the glint
 # and the strike (the telegraph rule: >= 12 t, >= 20 t for the big hits where the pattern's tell allows): the framework
@@ -165,11 +166,11 @@ def load_registry():
             assert k not in b, f'{b["id"]}: {k} is a field of roguelike/ that this pack removed'
         aid = b.get('arena', 'plaza')
         assert aid != 'plaza' and (aid in arenas or not b.get('enabled', True)), f'{b["id"]}: a special entry needs its own arena ({aid})'
-        # hr FN-a (scratchpad hr/PLAN.md §7.1.3): the clear word shown instead of 처치 (sp/reward)
+        # hr FN-a (scratchpad hr/PLAN.md §7.1.3): the clear title's word (sp/win_title); '' = no clear title
         if 'winWord' in b:
             ww = b['winWord']
-            assert isinstance(ww, str) and ww.strip() and ww.isprintable() and len(ww) <= WIN_WORD_MAX, \
-                f'{b["id"]}: winWord must be a non-empty printable string of at most {WIN_WORD_MAX} chars'
+            assert isinstance(ww, str) and (ww == '' or ww.strip()) and ww.isprintable() and len(ww) <= WIN_WORD_MAX, \
+                f'{b["id"]}: winWord must be a printable string of at most {WIN_WORD_MAX} chars (empty = no clear title)'
         # hr FN-b (§7.1.4): an optional hook flag is a JSON boolean
         for f in SPECIAL_OPT_HOOKS:
             assert f not in b or isinstance(b[f], bool), f'{b["id"]}: {f} must be true or false'
@@ -823,9 +824,11 @@ def repool(pct):
 
 
 def title(text, sub, color):
-    """Rename the fight title (boss bar name, gate texts read cur.title / cur.sub)."""
+    """Rename the fight title (boss bar name, gate texts read cur.title / cur.sub); '' while there is no name to show."""
     for t in (text, sub, color):
         assert '"' not in t and '\\' not in t
+    if not (text or sub):
+        return ''
     return f'function rlk:mboss/title {{title:"{text}",sub:"{sub}",color:"{color}"}}'
 
 

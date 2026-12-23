@@ -47,8 +47,8 @@ bash tools/dev/prof/srv.sh stop
   makes a copy whose flow steps print `say FLOW <function>` and whose helper tick presses F / right-click on a trainer's cue
   (flags `#ftPar` · `#ftDg fl`). Then, with `rm -rf $RLK_DEV/mcprof/world` first, one server session per script on the same world:
   `s_flow_a.txt` (fresh world: the build wait with a refused test start, the spawn, zones 1-4, the chasers' told strikes, parry ·
-  dodge, a zone death), `s_flow_b.txt` (the arena entry, a death in the fight, re-entry, `boss/test/kill` to the CLEAR screen, the
-  two chat buttons), `s_flow_c.txt` (the test commands, a rebuild, `/reload`), `s_flow_d.txt` (vanilla deaths in a zone and in the
+  dodge, a zone death), `s_flow_b.txt` (the arena entry, a death in the fight, re-entry, `boss/test/kill` to the clear event, the
+  two retry triggers), `s_flow_c.txt` (the test commands, a rebuild, `/reload`), `s_flow_d.txt` (vanilla deaths in a zone and in the
   fight, the raw `rlk:field/build/start` in a zone fight and in the fight). Each fits in `PROF_MAX=360`. The log must show no error
   and no `Serialization errors`. `s_flow_a.txt` touches no movement key until 100 ticks after the map is built and then walks: on
   the first join of a fresh world the avatar once could not walk at all (12-22b; what an older note here called "the bot's

@@ -70,7 +70,7 @@ scoreboard objectives add mbPjNP dummy
 scoreboard objectives add mbHzPm dummy
 scoreboard objectives add mbHzPmL dummy
 scoreboard objectives add mbBol dummy
-bossbar add rlk:mboss {text:"중간보스"}
+bossbar add rlk:mboss {text:""}
 bossbar add rlk:mboss_state {text:""}
 bossbar add rlk:mboss_sub {text:""}
 # Resource-pack boss bar (tools/build_bossbar.py): white bars are transparent; the names carry

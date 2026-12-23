@@ -20,7 +20,8 @@ scoreboard players set @s dashCool 0
 scoreboard players set @s dashInvT 0
 scoreboard players set @s dashMoveT 0
 function rlk:player/def/reset
-scoreboard players set @s hpKey -1
+# 베타 스킬 · 넉다운의 상태와 에너지
+function rlk:player/sk/respawn
 scoreboard players set @s hudHold 0
 # 캐릭터
 function rlk:char/player_init

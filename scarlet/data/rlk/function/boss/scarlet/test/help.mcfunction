@@ -1,4 +1,4 @@
-function rlk:help/head {cmd:"/function rlk:boss/test/pattern {id:…}",what:"홍련 시험 번호"}
+function rlk:help/head {cmd:"/function rlk:boss/test/pattern {id:…}",what:"시험 번호"}
 tellraw @s [{text:"",click_event:{action:"suggest_command",command:'/function rlk:boss/test/pattern {id:1}'},hover_event:{action:"show_text",value:'/function rlk:boss/test/pattern {id:1}'}},{text:"  1",color:"yellow"},{text:" — ",color:"dark_gray"},{text:"회전 반월참",color:"white"}]
 tellraw @s [{text:"",click_event:{action:"suggest_command",command:'/function rlk:boss/test/pattern {id:2}'},hover_event:{action:"show_text",value:'/function rlk:boss/test/pattern {id:2}'}},{text:"  2",color:"yellow"},{text:" — ",color:"dark_gray"},{text:"역습 일섬",color:"white"}]
 tellraw @s [{text:"",click_event:{action:"suggest_command",command:'/function rlk:boss/test/pattern {id:3}'},hover_event:{action:"show_text",value:'/function rlk:boss/test/pattern {id:3}'}},{text:"  3",color:"yellow"},{text:" — ",color:"dark_gray"},{text:"오연 반월",color:"white"}]

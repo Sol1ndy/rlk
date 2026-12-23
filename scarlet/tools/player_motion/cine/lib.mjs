@@ -26,6 +26,7 @@
 //   sw [x,y,z]      the sword's euler in the right forearm's frame ([-90,0,0]: the blade square to the forearm, to its
 //                   front); bd, bn [r,u,f] the blade's direction and the normal of its broad face in ST; ws 0..1 blends
 //   two 0..1        the left hand on the hilt below the right (two hands)
+//   lh 0..1         the grip goes over to the left hand (1 = it is held there; the blade's direction still comes from bd / bn, ws 1)
 //   look [r,u,f]    a ST point the head turns to (clamped to the neck's range); wl 0..1
 //   br 0..1         the idle breathing layer
 import {add, sub, times, lerp, dot, cross, len, unit, mul, q, rot, slerp, basisQ, perp, aimQ, sp, smoothK} from '../../mboss_rig_math.mjs';
@@ -83,7 +84,7 @@ export const REST = {
   fR: [.125, 0, 0], fL: [-.125, 0, 0], kR: [.06, 0, 1], kL: [-.06, 0, 1],
   lR: [0, 0, 0, 0], lL: [0, 0, 0, 0], lfR: 0, lfL: 0,
   aR: [0, 0, 0, 0], aL: [0, 0, 0, 0], hR: [.3, 1, .3], hL: [-.3, 1, .3], pR: [.6, -.5, -.8], pL: [-.6, -.5, -.8], wR: 0, wL: 0,
-  sw: [-90, 0, 0], bd: [0, 0, 1], bn: [1, 0, 0], ws: 0, two: 0,
+  sw: [-90, 0, 0], bd: [0, 0, 1], bn: [1, 0, 0], ws: 0, two: 0, lh: 0,
   look: [0, 1.6, 6], wl: 0, br: 0,
 };
 export const CHANNELS = Object.keys(REST);
@@ -250,7 +251,7 @@ export function solve(c, t, hist = null) {
     left_arm: E('left_arm', mul(conj(Qbody), AL.Qa)), left_elbow: E('left_elbow', mul(conj(AL.Qa), AL.Qf)),
     right_leg: E('right_leg', mul(conj(Qroot), LR.Ql)), right_knee: E('right_knee', mul(conj(LR.Ql), LR.Qs)),
     left_leg: E('left_leg', mul(conj(Qroot), LL.Ql)), left_knee: E('left_knee', mul(conj(LL.Ql), LL.Qs)),
-    weapon: E('weapon', mul(conj(AR.Qf), Qw)), weapon_shift: [0, 0, 0], weapon_scale: [1, 1, 1],
+    weapon: E('weapon', mul(conj(AR.Qf), Qw)), weapon_shift: c.lh > 0 ? times(rot(conj(AR.Qf), sub(AL.W, AR.W)), c.lh) : [0, 0, 0], weapon_scale: [1, 1, 1],
   };
   return {pose, info, hist: {pose, Qw, v: {legR: LR.v, legL: LL.v, armR: AR.v, armL: AL.v}}};
 }

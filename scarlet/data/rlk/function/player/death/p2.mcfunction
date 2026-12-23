@@ -8,7 +8,7 @@ execute if score @s dthT < #dthLiftE tmp run scoreboard players set @s vBig 3
 execute if score @s dthT = #dthLift tmp run function rlk:player/death/fade_lift
 # 액션바의 체력 줄은 쉰다(player/hud/tick 의 hudHold)
 execute unless score @s hudHold matches 2.. run scoreboard players set @s hudHold 2
-# 글 · 버튼이 없어졌으면(밖에서 지움) 다시 그린다: 버튼 없는 검은 방에 남지 않는다
+# 버튼이 없어졌으면(밖에서 지움) 다시 그린다: 버튼 없는 검은 방에 남지 않는다
 execute unless entity @e[type=minecraft:text_display,tag=rlk_dth_b2,limit=1] run function rlk:player/death/ui_draw
 # 버튼은 #dthBtn 틱부터 반응(전투 중에 누르던 클릭이 버튼을 누르지 않게)
 execute if score #dthCd tmp matches 1.. run scoreboard players remove #dthCd tmp 1

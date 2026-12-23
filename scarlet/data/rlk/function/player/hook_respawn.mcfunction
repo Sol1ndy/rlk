@@ -1,4 +1,6 @@
 # 부활 시 추가 처리 지점 (@s = 플레이어; player/on_respawn — 사망 공간의 「돌아가기」(player/death/finish) 또는 바닐라 부활)
+# 베타 스킬 · 넉다운의 상태를 비우고 에너지는 0 부터
+function rlk:player/sk/respawn
 # 보스 전투 중에 쓰러짐: 전투를 접는다(몸 · 보조 엔티티 · 보스바 · 경기장 정리; 처치가 아니므로 flow/on_clear 는 돌지 않음)
 execute if score #spOn mb matches 1 run function rlk:mboss/cleanup
 execute if score #mbLive mb matches 1 run function rlk:mboss/cleanup
