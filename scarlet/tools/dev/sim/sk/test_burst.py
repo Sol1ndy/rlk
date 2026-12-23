@@ -117,6 +117,10 @@ if 'drive' in PARTS:
     ready(); sk('#od', 0); tick(s, slot=1); HITS.clear(); tick(s, rc=True); run(40); x0 = [x['dmg'] for x in HITS]; ready(); sk('#od', 5000); tick(s, slot=1); HITS.clear(); tick(s, rc=True); run(40); x1 = [x['dmg'] for x in HITS]
     ck('the cuts of the beta skills are stronger too', len(x0) == len(x1) == 1 and x1[0] == ATK * (ATK and s.sc('#c21', 'sk') * 135 // 100) // 100, (x0, x1))
     ready(4); sk('#od', 5000); tick(s, slot=3); HITS.clear(); tick(s, rc=True); run(60); ck('the flying waves are not', [x['dmg'] for x in HITS] == [ATK * s.sc('#c41', 'sk') // 100, ATK * s.sc('#c42', 'sk') // 100], [x['dmg'] for x in HITS])
+    s.look = ('rlk:char/motion/tint/off', 'rlk:char/motion/tint/half', 'rlk:char/motion/tint/red'); lit = lambda t0: [(t - t0, n.rsplit('/', 1)[1]) for t, n, *_ in s.log]
+    ready(bu=32); s.log.clear(); fire(3); t0 = s.t; run(40); r = lit(t0); ck('the red light of the cast: full, half, gone after 26 ticks', [x[1] for x in r] == ['red', 'half', 'off'] and r[2][0] - r[1][0] == 6, r)
+    ready(bu=32); fire(3); run(21); s.log.clear(); s.call('rlk:player/sk/od/clear', ctx()); ck('she dies before that: the light goes at once', [x[1] for x in lit(0)] == ['off'], s.log)
+    ready(bu=32); fire(3); run(20); s.log.clear(); fire(1); run(30); r = [x[1] for x in lit(0)]; ck('퍼니싱 엣지 right after it keeps its own light', r == ['half', 'off'], r); s.look = ()
     ready(); sk('#od', 300); s.call('rlk:player/sk/respawn', ctx()); a = sk('#od'); sk('#od', 300); s.call('rlk:player/sk/load', C0); ck('respawn ends it, /reload does not', (a, sk('#od')) == (0, 300), (a, sk('#od'))); sk('#od', 0)
 
 # ---------------------------------------------------------------- 라이징 브레이크의 도약: 아바타 하나와 작은 물리
