@@ -215,6 +215,15 @@ if 'burst' in PARTS:
         for late in (0, 1):
             if g > late: go('9', lay=0, layS=0); o = run(30, lambda k: dict(rc=k == 6 + late, slot=8 if k == 6 else 7 if k == 7 + g else None, keys='p' if 6 + g <= k < 12 + g else '')); bad.update({(g, late): (starts(o), LG())} if starts(o) or LG() != ['dash_go'] or sk('#bu') != 32 else {})
     ck('... the right button of slot 9, then the Shift: a dodge', not bad, bad)
+    bad = {}
+    for lay, layS in ((0, 0), (1, 2), (-1, 0)):          # setting (가) not known: the Shift goes to slot 8, the 2 pressed right after it to slot 2: not the Shift of the other setting
+        go('9', lay=lay, layS=layS)
+        for i, g in enumerate((1, 2, 1, 1)): sk('#bu', 32); o = run(50, shift('9', [(2, 8)], [(2 + g, 2)])); bad.update({(lay, layS, i): burst(o)} if [x[1] for x in burst(o)] != [2] else {}); run(10, lambda k: dict(slot=5))
+        for sl in (5, 8, 0, 7, 7): run(30, lambda k: dict(slot=sl)); sk('#bu', 32); s.log.clear(); o = run(50, shift('9', [(2, 8)])); bad.update({(lay, layS, 'dodge', sl): (starts(o), LG())} if starts(o) or LG() != ['dash_go'] else {})
+        go('9', lay=lay, layS=layS)
+        for _ in range(4): run(30, lambda k: dict(slot=7)); sk('#bu', 32); run(50, shift('9', [(2, 8)], [(3, 2)]))          # ... with slot 8 selected before: it cannot be told, nothing is learned from it
+        bad.update({(lay, layS, 'from 8'): (sk('#lay'), sk('#layS'))} if sk('#lay') > 1 else {})
+    ck('Shift = slot 8 and nothing known: the 2 right after the Shift is a 2, plain dodges stay dodges', not bad, bad)
     s.look = (); R_ = random.Random(8); bad = []; n_ = 0
     for w in ('9', '1'):
         for _ in range(60):

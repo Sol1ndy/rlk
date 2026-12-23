@@ -11,7 +11,6 @@ command calls after the check ($function ..._do {id:$(id)} parses with id = help
 
 The list is one header line and one line per value, "id — 한국어 이름"; clicking a line suggests the full command. Every
 component is plain text whose root is an empty text without style, so nothing inherits a colour, bold or a glyph font.
-A list put together at run time uses the same format through F:help/list · row.
 """
 HQ = 'rlk:tmp'          # storage of the check (key hq)
 
@@ -32,19 +31,13 @@ def check_lines(arg, help_fn):
 
 def _plain(s):
     if any(c in str(s) for c in '"\'\\'):
-        raise ValueError('help text with a quote or backslash (it is a macro argument of F:help/head · sub): ' + str(s))
+        raise ValueError('help text with a quote or backslash (it is a macro argument of F:help/head): ' + str(s))
     return str(s)
 
 
 def head(cmd, what):
-    """Header line (F:help/head, shared with the runtime lists): the command as typed (its argument shown as …) and
-    what the list holds."""
+    """Header line (F:help/head): the command as typed (its argument shown as …) and what the list holds."""
     return f'function rlk:help/head {{cmd:"{_plain(cmd)}",what:"{_plain(what)}"}}'
-
-
-def sub(title):
-    """Group line inside a list (a phase): F:help/sub."""
-    return f'function rlk:help/sub {{title:"{_plain(title)}"}}'
 
 
 def note(text):

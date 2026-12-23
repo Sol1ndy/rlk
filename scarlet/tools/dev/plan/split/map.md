@@ -168,9 +168,6 @@
 - 도착 틈은 짓기 직후 **닫혀 있다**(배리어 고리의 일부; 경기장 짓기 · look 작업 · ensure 가 매번 같은 칸을 배리어로 둔다).
   골짜기에서 들어오게 하려면 흐름 레인이 `rlk:field/gate/arena/open` 을 부르고, 들어온 뒤 `rlk:field/gate/arena/close`.
   `close` 는 틈 칸(x 879..881, y 201..215, z 33..34)에 생물이 닿아 있으면 아무것도 놓지 않고 **실패**(`return fail`)한다 — §9.
-- **엔진의 `clear` 주의**: `rlk:mboss/arena/hr_field/clear`(엔진 `build_mboss_arena.py` 가 만듦; 테마가 바꿀 수 없음)는 상자 y 190..250 을
-  모두 공기로 만든다. 평지 월드에서는 상자 자리에 **96 × 96 의 구덩이**(y 190..200 땅까지)가 남는다. 이 팩에서 `clear` 를 부르는 곳은 기존
-  `room/remove` → `cb/remove` 뿐이다(가지치기 레인이 지움). 지웠다면 `rlk:field/build/start` 로 다시 짓는다.
 
 ## 7. 하늘 · 시간 (자리에 따라)
 

@@ -37,6 +37,8 @@ data remove storage rlk:mboss spforce
 data remove storage rlk:mboss spid
 data remove storage rlk:mboss spg
 data remove storage rlk:mboss camret
+data remove storage rlk:mboss lv
+data remove storage rlk:mboss hzc
 data remove storage rlk:mboss built_hr_field
 data remove storage rlk:mboss look_hr_field
 scoreboard objectives remove mb

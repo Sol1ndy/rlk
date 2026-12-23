@@ -315,6 +315,8 @@ data remove storage rlk:mboss spforce
 data remove storage rlk:mboss spid
 data remove storage rlk:mboss spg
 data remove storage rlk:mboss camret
+data remove storage rlk:mboss lv
+data remove storage rlk:mboss hzc
 ''' + ''.join(f'data remove storage rlk:mboss built_{aid}\ndata remove storage rlk:mboss look_{aid}\n' for aid, _ in ARENAS)
   + '\n'.join(f'scoreboard objectives remove {o}' for o in OBJECTIVES + OLD_OBJECTIVES))
 
