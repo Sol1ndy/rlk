@@ -136,21 +136,8 @@ ready(); run(True, 3, {}); o = run(True, 40, {0: sc}, {20: clear}); ck('fx/hud/c
 ready(); run(True, 3, {}); o = run(lambda k: k < 20, 60, {0: sc}); ck('a scene ends under its line: it fades out, the HUD comes back', o[19][0] and not any(p for p, _h, _a in o[26:]) and o[-1][1], [round(block(p), 2) for p, _h, _a in o[18:28]])
 ready(); run(True, 3, {}); o = run(True, 60, {0: sc}, {20: lambda: s.call('rlk:view/talk/load', C0)}); ck('/reload under a line: it goes, the next one comes as ever', not any(p for p, _h, _a in o[20:]) and run(True, 5, {0: sc})[4][0] is not None)
 ready(); n = len(s.titles); s.call('rlk:view/talk/off', C0); ck('off without a line sends nothing', len(s.titles) == n)
-# ---------------------------------------------------------------- 입: 말하는 동안 #tkL sk 가 0 ~ 2 로 바뀌고, 말이 끝나거나 끊기면 3(얼굴 그대로)
-def mouth(): return s.sc('#tkL', 'sk')
-bad = []
-for i in SAID:
-    ready(); scene = api.LINE_AT[i][0] != 'a6'; m = []; hold = api.LINE_AT[i][2]
-    for k in range(hold + 6):
-        look(step(scene, start(i) if k == 0 else None)); m.append(mouth())
-    said = [k for k, v in enumerate(m) if v != 3]
-    if not said or said[0] != 0 or m[-1] != 3 or 2 not in m or 0 not in m: bad.append((i, 'not open and shut, or not done', m))
-    elif max(len(list(g)) for v, g in __import__('itertools').groupby(m[:said[-1]]) if v) > 12: bad.append((i, 'stands open'))
-    elif said[-1] >= hold: bad.append((i, 'speaks on after the line', said[-1], hold))
-ck('her mouth moves from the first tick of every line, open and shut, and is done before the line goes', not bad, bad[:3])
-ready(); run(True, 3, {}); run(True, 12, {0: sc}); a = mouth(); clear(); ck('a line cut off (skip, clean-up): the face as it was', a != 3 and mouth() == 3, (a, mouth()))
-rig = {k: code(f'boss/scarlet/rig/m/mouth/{k}') for k in ('0', '1', '2', 'off')}
-ck('static: the mouth functions of the rig: not in a glowing form, not with her eyes closed, off = the stored face', all(rig[k][0] == 'execute if score @s hrRigForm matches 1.. run return 0' and len(rig[k]) == 3 and 'hrRigFc matches 2' not in ' '.join(rig[k]) for k in '012')
-   and len(rig['off']) == 3)
+# ---------------------------------------------------------------- 얼굴: 말하는 동안 홍련의 얼굴과 입은 가만히 있다(사용자 12-24)
+rig = sorted(k for k, v in have.items() if 'boss/scarlet/rig' in v)
+ck('static: the subtitles never touch her rig (her mouth stays still while she speaks)', not rig, rig[:3])
 ck('no command of the simulated ticks failed', not s.errors, list(s.errors.items())[:4])
 print(f'test_talk: {sum(OK)}/{len(OK)}'); sys.exit(sum(OK) != len(OK))

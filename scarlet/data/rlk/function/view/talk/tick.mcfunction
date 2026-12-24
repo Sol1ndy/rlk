@@ -8,7 +8,6 @@ execute if score #tkP sk matches 0 unless score @s hudHold matches 1.. if score 
 scoreboard players set #tkS sk 0
 execute if score #tkT sk = #tkN sk run function rlk:view/talk/next
 execute if data storage rlk:talk l.q[0] run function rlk:view/talk/type
-execute if data storage rlk:talk l.m[0] run function rlk:view/talk/lips
 execute if score #tkT sk < #tkE sk if score #tkF sk matches ..3 run function rlk:view/talk/up
 execute if score #tkT sk >= #tkE sk run scoreboard players remove #tkF sk 1
 execute if score #tkF sk matches ..0 run return run function rlk:view/talk/off

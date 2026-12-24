@@ -31,7 +31,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {PART_NAMES, PART_SCALE, PART_BRIGHT, DEFAULT_MODEL, HAND_MODELS, FACE_MODELS, MOUTH_MODELS, PHASE_MODELS, BLADE_MODELS, ghostOf, TINTS, allModels,
+import {PART_NAMES, PART_SCALE, PART_BRIGHT, DEFAULT_MODEL, HAND_MODELS, FACE_MODELS, PHASE_MODELS, BLADE_MODELS, ghostOf, TINTS, allModels,
   ITEM_SWORD, ICON, HIDDEN, SKIN, SKIN_REGIONS, SKIN_MAP, FACE_FX, SWORD, SCAB, HAT, STRINGS, SASH, CUP, BOTTLE, MODEL_SCALE, BODY_SPECS, stringPoints} from './scarlet_geometry.mjs';
 const SWORD_BLADE = [SWORD.bladeLo, SWORD.tip];
 import {scarletSprites, paintScarlet, spriteId, PAINT_ROLES, TEX_DIR} from './scarlet_paint.mjs';
@@ -1169,10 +1169,6 @@ for (const [part, map] of Object.entries(HAND_MODELS)) {
   STUB.hands.forEach((v, i) => fn(`m/${part}/${v}`, [`# The ${part} hand '${v}' (stored ${OBJ}${st} = ${i}) in the current form. @s = the boss.`, `scoreboard players set @s ${OBJ}${st} ${i}`, ...ghostIf(part, map[v])]));
 }
 LOOKS.face.forEach((v, i) => fn(`m/face/${v}`, [`# The face '${v}' (stored ${OBJ}Fc = ${i}) in the current form. @s = the boss.`, `scoreboard players set @s ${OBJ}Fc ${i}`, ...ghostIf('face', FACE_MODELS[v])]));
-for (const k of [0, 1, 2]) fn(`m/mouth/${k}`, [`# Her mouth while she speaks: ${['shut', 'half open', 'open'][k]} (rlk:view/talk/mouth); not in a glowing form, not with her eyes closed. @s = the boss.`,
-  `execute if score @s ${OBJ}Form matches 1.. run return 0`,
-  ...LOOKS.face.flatMap((v, i) => MOUTH_MODELS[v] ? [`execute if score @s ${OBJ}Fc matches ${i} run return run ${swap('face', MOUTH_MODELS[v][k])}`] : [])]);
-fn('m/mouth/off', ['# She has spoken: the stored face again. @s = the boss.', ...LOOKS.face.map((v, i) => `execute if score @s ${OBJ}Fc matches ${i} run return run function ${NS}/m/face/${v}`)]);
 for (const [part, nm] of [['hat', 'hat'], ['sash_tails', 'sash']]) {
   fn(`m/${nm}`, [`# Internal: the ${part} model of the stored phase and form.`,
     ...LOOKS.phase.map((ph, i) => `execute if score @s ${OBJ}Ph matches ${i} if score @s ${OBJ}Form matches 1.. run ${swap(part, ghostOf(PHASE_MODELS[part][ph]))}`),
@@ -1256,7 +1252,7 @@ const manifest = {
   reparent: STUB.reparent, shadow: {...STUB.shadow, model: itemId('empty')},
   clips: Object.fromEntries(CLIP_NAMES.map(n => [n, clipInfo[n]])), cine_source: CINE_SOURCE,
   looks: LOOKS, hands: STUB.hands, prop_states: STUB.prop_states, anchors: ANCHORS, calls: STUB.calls, macro_calls: STUB.macro_calls,
-  look_models: {hands: HAND_MODELS, face: FACE_MODELS, mouth: MOUTH_MODELS, phase: PHASE_MODELS, blade: BLADE_MODELS, ghost: 'every model <m> has the twin <m>_g (texture rlk:mboss/scarlet/ghost, tint = the form\'s)', form: API.FORM},
+  look_models: {hands: HAND_MODELS, face: FACE_MODELS, phase: PHASE_MODELS, blade: BLADE_MODELS, ghost: 'every model <m> has the twin <m>_g (texture rlk:mboss/scarlet/ghost, tint = the form\'s)', form: API.FORM},
   stored_looks: Object.fromEntries(Object.entries(STORE).map(([k, v]) => [k, OBJ + v])),
   tags: {part: 'rlk_hr_part', anchor: 'rlk_hr_anchor', per_part: 'rlk_hr_<part>', all: ['rlk_room', 'rlk_mb_aux', 'rlk_mb_part', 'rlk_hr_part'], face_marker: 'rlk_hr_face'},
   objectives: OBJS, culling: CULL, view_range: VIEW_RANGE, storage: {anchors: 'rlk:hr rig.an', version: anVer},

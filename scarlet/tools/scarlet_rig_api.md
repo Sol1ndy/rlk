@@ -85,9 +85,7 @@ exactly (`test_rig.py` `body`); `skin.map` in the manifest lists every model's r
 fixed scale-0 transform keyed at a clip's tick 0): `hair_tail_1` `hair_tail_2` (the skin's own back hair reads as the
 player model's), `lock_r` `lock_l`, `skirt_fl` `skirt_fr` `skirt_bl` `skirt_br`. The hands are the arm's lower end (the three
 hand models are one box). Faces: `calm` shows the skin's own face (no overlay), `smile` narrows the eyes and adds a thin mouth,
-`closed` lays eyelids over both eyes (`face_fx`, 0.003 b in front of the face). While she speaks `m/mouth/<0|1|2>` (shut, half
-open, open; called by `view/talk/lips`) puts the same face with a mouth on (`MOUTH_MODELS`; not in a glowing form, not with her
-eyes closed), `m/mouth/off` the stored face again. The joints are the avatar's: rigid boxes about
+`closed` lays eyelids over both eyes (`face_fx`, 0.003 b in front of the face). The joints are the avatar's: rigid boxes about
 their pivots, so in deep forward bends (the kneels, the iaido stance) the torso / pelvis seam opens at the lower back by up to
 ~0.13 b (2 px; kipup 10, lead_down 9; the iaido stance cs1 104-161 0.06-0.09), as the avatar's elbows and knees do: accepted
 (design §1.3, risk 17). The elbow is a hinge (S2d round 3): the upper arm and the forearm share one front, so the forearm box
