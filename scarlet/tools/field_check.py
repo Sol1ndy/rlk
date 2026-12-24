@@ -162,7 +162,7 @@ def _ev(state, rel, look):
     """run the generated function rel (the sky files' command forms) on the scoreboard dict state; returns True on return"""
     for ln in fn_lines(rel):
         t = ln.split()
-        if t[0] == 'schedule' or ln.startswith(('execute unless entity', 'execute as @a', 'execute store')):
+        if t[0] == 'schedule' or ln.startswith(('execute unless entity', 'execute if entity @a[scores={dthP=', 'execute as @a', 'execute store')):
             continue
         conds_ok = True
         while t and t[0] == 'execute':

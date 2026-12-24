@@ -325,10 +325,11 @@ def arena_gap_cells():
 
 
 # the nights of the arena (timeline rlk:arena_sky) per look: the sky overhead, the fog (also the sky at the horizon), the light that falls
-# from the sky (colour and strength), the light that is everywhere, the stars. Measured in the client at fov 90 beside the footage
+# from the sky (colour and strength), the light that is everywhere, the stars. Measured in the client at fov 90 beside the footage. The fog of `dark`
+# is a plain zero: under night vision (the black room after a death has it) the game blows any other fog up until its brightest channel is full
 NIGHT = {'moon': {'sky': '#12305a', 'fog': '#2f5684', 'light': '#e6edff', 'strength': 0.40, 'ambient': '#0e1626', 'stars': 0.10},
          'crimson': {'sky': '#20123a', 'fog': '#401a3e', 'light': '#ffa199', 'strength': 0.90, 'ambient': '#1a0d14', 'stars': 0.0},
-         'dark': {'sky': '#000000', 'fog': '#030305', 'light': '#ffffff', 'strength': 0.04, 'ambient': '#030305', 'stars': 0.0}}
+         'dark': {'sky': '#000000', 'fog': '#000000', 'light': '#ffffff', 'strength': 0.04, 'ambient': '#030305', 'stars': 0.0}}
 FOG = {'fog_start_distance': 20.0, 'fog_end_distance': 95.0, 'sky_fog_end_distance': 62.0}      # blocks, in every look
 LAMP_TINT = '#ffb060'                           # the light of lanterns in the arena
 NIGHT_FROM = T.DAY_BASE + T.SKY_KNOTS[-3][1]    # the clock where the arena's night begins to come in: the sunset of z 219 .. 165
@@ -563,6 +564,8 @@ def sky_functions(out):
         'execute as @a[limit=1,sort=arbitrary] store result score #fz field run data get entity @s Pos[2]',
         f'execute if score #fz field matches ..{T.SKY_ARENA_Z} run function rlk:field/sky/arena',
         f'execute if score #fz field matches {T.SKY_ARENA_Z + 1}.. run function rlk:field/sky/valley',
+        '# the black room after a death (player/death, dthP 2 ..): a black sky and nothing in the air, whatever the arena looks like',
+        f'execute if entity @a[scores={{dthP=2..}}] run scoreboard players set #fieldSkyT field {T.ARENA_CLOCK["dark"]}',
         '# once a second, near the arena: the cards of its sky stand (rlk:field/cards/ensure)',
         'scoreboard players add #fcT field 1',
         f'execute if score #fcT field matches 20.. if score #fz field matches ..{CARDS_Z} run function rlk:field/cards/ensure',
