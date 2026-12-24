@@ -13,3 +13,5 @@ function rlk:flow/gate/g2
 function rlk:flow/gate/g3
 function rlk:flow/gate/g4
 execute unless score #mbArBuild mb matches 1.. run function rlk:flow/gate/g5
+# 바위와 나무의 턱을 막는 배리어(12-24 앞의 판으로 지은 월드에는 없다)
+function rlk:field/gate/ledge
