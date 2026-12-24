@@ -1,8 +1,8 @@
 """drv.py: 진짜 클라이언트(run.sh)와 시험 서버(tools/dev/prof/srv.sh)를 함께 몬다. 키 · 마우스는 xdotool, 명령은 서버 콘솔.
-환경: RLK_CLIENT, RLK_DEV. 느린 기계에서도 부드러운 영상은 서버를 초당 5틱으로 돌리고 찍은 뒤 4배로 튼다(film · cut)."""
+환경: RLK_CLIENT, RLK_DEV, RLK_DISPLAY(가상 화면 번호, 기본 77: 둘을 함께 돌릴 때만 바꾼다). 느린 기계에서도 부드러운 영상은 서버를 초당 5틱으로 돌리고 찍은 뒤 4배로 튼다(film · cut)."""
 import os, re, shutil, subprocess, sys, time
 H = os.path.dirname(os.path.abspath(__file__)); PACK = os.path.abspath(H + '/../../..'); SRV = PACK + '/tools/dev/prof/srv.sh'
-C = os.environ.get('RLK_CLIENT') or os.path.expanduser('~/dev_client'); P = os.environ['RLK_DEV'] + '/mcprof'; E = dict(os.environ, DISPLAY=':77'); S = 4.0; MK = [int(time.time()) % 100000]
+C = os.environ.get('RLK_CLIENT') or os.path.expanduser('~/dev_client'); P = os.environ['RLK_DEV'] + '/mcprof'; X = ':' + os.environ.get('RLK_DISPLAY', '77'); E = dict(os.environ, DISPLAY=X); S = 4.0; MK = [int(time.time()) % 100000]
 
 
 def x(*a): subprocess.run(['xdotool', *map(str, a)], env=E, check=False)
@@ -63,7 +63,7 @@ def arena():
 
 
 def rec(f, sec, fps=24, size='1280x720'):
-    return subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'x11grab', '-framerate', str(fps), '-video_size', size, '-i', ':77', '-t', str(sec), '-c:v', 'libx264',
+    return subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'x11grab', '-framerate', str(fps), '-video_size', size, '-i', X, '-t', str(sec), '-c:v', 'libx264',
                              '-preset', 'ultrafast', '-qp', '18', f], env=E)
 
 

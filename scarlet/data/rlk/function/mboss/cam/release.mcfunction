@@ -24,4 +24,6 @@ execute unless score @s dead matches 1 run function rlk:mboss/cam/back
 data remove storage rlk:mboss camret
 # a post effect of the scene still on (a sequence takes its own off by name at its end: this is the net)
 function rlk:view/post/clear
+# the moon of the field back to its place (a scene may have moved and scaled it)
+function rlk:view/moon/home
 function rlk:char/cine/stop
