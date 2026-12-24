@@ -9,7 +9,7 @@ EFFECTS = {
     'cs1_close': dict(depth=True, note='cs1: 앞부분의 색'),
     # 갓 밑(S10, 500~639틱)을 잡는 컷의 렌즈: 화면 가운데를 2.2배로 당기고, 챙의 끝에 어두운 테를 두르고, 얼굴과 소매를 보랏빛 그늘에 둔다. 장면 카메라는 플레이어의 시야각을 그대로 써서 렌즈를 따로 바꿀 수 없다
     # 흐림은 lens.glsl 의 식 그대로다. 그림을 2.2배로 당기므로 원의 크기는 그만큼 작게 그린다
-    'cs1_under': dict(depth=True, head=(Path(__file__).parent / 'lens.glsl').read_text, define={'FOCUS': '1.8', 'RADIUS': '(0.018 / 2.2)'},
+    'cs1_under': dict(depth=True, head=(Path(__file__).parent / 'lens.glsl').read_text, define={'FOCUS': '1.8', 'RADIUS': '(0.006 / 2.2)'},
                       pre=[dict(frag='lens_small', out='small', size=(640, 360)), dict(frag='lens_disc', out='far', size=(640, 360), more={'Small': 'small'}), dict(frag='cs1_under_rim', out='rim1', size=(480, 270)),
                                        dict(frag='cs1_under_rim2', out='rim', size=(480, 270), more={'Rim1': 'rim1'})],
                       more={'Far': 'far', 'Rim': 'rim'}, note='cs1: 갓 밑을 당겨 잡는 렌즈'),
