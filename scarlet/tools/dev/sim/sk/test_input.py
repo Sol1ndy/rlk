@@ -188,6 +188,9 @@ if 'burst' in PARTS:
     for n in ALL: go('1', slot=SET['1'][1][n], layS=3); o = run(24, shift('1', [(4, 8)], [(4, n)])); r.append(burst(o))
     ck('... also when that slot was the one selected before (nothing changes): four ticks later', r == [[(8, n)] for n in ALL], r)
     r = []
+    for n in ALL: go('1', slot=SET['1'][1][n], layS=3); run(110, shift('1', [(4, 8)], [(4, n)])); sk('#bu', 32); o = run(24, shift('1', [(4, 8)], [(4, n)])); r.append(burst(o))
+    ck('... and the same burst once more in the same way', r == [[(8, n)] for n in ALL], r)
+    r = []
     for n in ALL: go('9', layS=-3); o = run(24, shift('9', [(4, 8)], [(4, n)])); r.append((burst(o), LG()))
     ck('Shift = slot 8: both in one client tick: the number is lost, a dodge (README 11.8)', r == [([], ['dash_go'])] * 4, r)
     r = []
