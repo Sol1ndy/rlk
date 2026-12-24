@@ -1,4 +1,4 @@
-"""fight.py <out.mp4> <초> [시험 번호]: 홍련전을 진짜 키로 싸우며 찍는다. 생성된 패턴 파일에서 타격 틱을 읽어 막을 수 있는 타격은 E(퍼펙트 패링),
+"""fight.py <out.mp4> <초> [시험 번호]: 홍련전을 진짜 키로 싸우며 찍는다. 생성된 패턴 파일에서 타격 틱을 읽어 막을 수 있는 타격은 F(퍼펙트 패링),
 막을 수 없는 타격은 Shift(닷지)로 받는다. 먼저 `drv.py join`. 시험 번호: `/function rlk:boss/scarlet/test/help`"""
 import glob
 from drv import *
@@ -31,7 +31,7 @@ if __name__ == '__main__':
         nx = next((h for h in T.get(p, []) if h[0] > pt and h not in done), None)
         if nx and nx[0] - pt <= 3:
             done.add(nx); n += 1
-            if nx[1]: key('e', .21)
+            if nx[1]: key('f', .21)
             else: down(side); time.sleep(.02); key('Shift_L', .22); up(side); side = 'd' if side == 'a' else 'a'
             time.sleep(.1); continue
         if nx and nx[0] - pt <= 6: continue

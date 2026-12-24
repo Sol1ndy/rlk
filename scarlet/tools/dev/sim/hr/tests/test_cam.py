@@ -35,12 +35,13 @@ the tick-advancement reward, rlk:tick's FN-cam lines after mboss/main); the figh
   text    (VC 10) the line and the hint of every camera: set, cleared, their geometry (lower third, >= 28 px / 16 px at
           a field of view of 70 .. 90)
   paths   every exit path from a held state leaves nothing behind (camsim.clean)
-  stand   the live camera killed: released at once, held again when the cameras are back; the idle one killed: nothing
-  idem    release twice / on a player who is not held changes nothing; a developer-mode player is never locked
+  stand   the live camera killed: made again where the player stands with it, never released (12-24e); the idle one killed: nothing
+  idem    release twice / on a player who is not held changes nothing; a request without cameras gets them (12-24e); a developer-mode player is never locked
   cost    commands per tick: the framework's share without a lock and while held
   ident   against the base commit (default: origin/wip/v): outside F:boss/scarlet/**, F:mboss/cam/** and F:char/cine/**
           only the listed shared files change
 """
+import math
 import re
 import subprocess
 import sys
@@ -152,7 +153,7 @@ def static():
        un[0] == 'function rlk:mboss/cleanup' and 'data remove storage rlk:mboss camret' in un)
     # the cameras
     sp = cmds('mboss/cam/spawn')
-    ok = len(sp) == 2
+    ok = len(sp) == 3 and sp[2] == 'scoreboard players set #mbCamS mb 1'          # (12-24e) the cameras are meant to stand
     living = ('armor_stand', 'husk', 'zombie', 'mannequin', 'interaction')
     for n_, l in zip((1, 2), sp):
         ok &= l.startswith(f'execute unless entity @e[type=minecraft:item_display,tag=rlk_mb_cam{n_},limit=1] run summon minecraft:item_display ~ ~ ~ ')
@@ -167,7 +168,7 @@ def static():
     ck('S6 cam/spawn: two EMPTY item_displays (no item, no living entity), each carrying its line and its hint text_display '
        '(billboard center, empty), rlk_room rlk_mb_aux, idempotent', ok, str(sp)[:300])
     ck('S6 cam/kill removes the cameras and their texts and blanks the stored line and hint',
-       cmds('mboss/cam/kill') == ['kill @e[tag=rlk_mb_camx]', 'data modify storage rlk:mboss camtx set value {line:{text:"",background:0},hint:{text:"",background:0}}'])
+       cmds('mboss/cam/kill') == ['kill @e[tag=rlk_mb_camx]', 'scoreboard players set #mbCamS mb 0', 'data modify storage rlk:mboss camtx set value {line:{text:"",background:0},hint:{text:"",background:0}}'])
     tx = cmds('mboss/cam/text')
     ck('S6 (round W) cam/text: per live camera the OTHER camera\'s texts blanked, the live one\'s line and hint from storage; the live rule is '
        'cam/hold\'s (2, else 1)', len(tx) == 6 and all(l.startswith('execute unless score #mbCamId mb matches 2 as ') for l in tx[:3])
@@ -380,11 +381,11 @@ def paths():
     s.cam_req = None
     CS.world(s)
     ck_clean('P7 relog: released in the first tick back', s, gm0='creative', stands=True, seat=False)
-    ck('P7 relog: ... at the stored return point', _near(pl.pos, av0), f'{pl.pos} {av0}')
+    ck('P7 relog: ... the new avatar at the stored return point, the player on its seat', _near(s.avatar().pos, av0) and CS.seated(s), f'{s.avatar().pos} {av0}')
     CS.run(s, 2)
     ck_clean('P7 relog: the new avatar and the seat', s, gm0='creative', stands=True)
-    # relog while the module goes on asking (a core that resumes its sequence): the rebuilt view makes the player the body
-    # for a tick; the hold releases instead of leaving a tagged free spectator
+    # relog while the module goes on asking (the ending goes on): the avatar went while nobody was on; mboss/cam/av makes it
+    # again before the fight could pause for a missing body, and the player stays held
     s, pl = held_world(gm='survival')
     av0 = list(s.avatar().pos)
     s.ents.remove(pl)
@@ -393,11 +394,11 @@ def paths():
     s.ents.append(pl)
     s.setsc('#vFresh', 'view', 1)
     CS.world(s)
-    ck_clean('P7b relog, the module still asking: released in the first tick back', s, gm0='survival', stands=True, seat=False, req=False)
-    ck('P7b ... at the stored return point', _near(pl.pos, av0), f'{pl.pos} {av0}')
-    s.cam_req = None                               # (a real sequence sees the release and stops asking: test_seq)
+    ck('P7b relog, the module still asking: held in the first tick back, the new avatar is the body and stands at the old place', CS.held(s)
+       and CS.gm(s) == 'spectator' and 'rlk_mb_cam1' in CS.watching(s) and 'rlk_body' not in pl.tags and _near(s.avatar().pos, av0), f'{CS.gm(s)} {s.avatar()} {av0}')
+    s.cam_req = None
     CS.run(s, 2)
-    ck_clean('P7b ... the new avatar and the seat', s, gm0='survival', stands=True)
+    ck_clean('P7b ... the request ends: released at the avatar', s, gm0='survival', stands=True)
     # cleanup (room/clear, run end, test stop)
     s, pl = held_world()
     s.call('rlk:mboss/cleanup', C0)
@@ -446,20 +447,24 @@ def stand():
     s.ents = [e for e in s.ents if e.alive]
     s.net_tick(pl)
     ck('K1 the live stand killed: the game drops the camera', s.st(pl)['cam'] is None and CS.gm(s) == 'spectator')
+    n0 = len(s.gm_log)
     CS.world(s)
-    ck_clean('K1 ... the next tick releases the player (never a free spectator)', s, gm0='survival', stands=True, req=False)
-    CS.run(s, 5)
-    ck('K1 ... stays released while the stand is missing, though the module still asks',
-       not CS.held(s) and CS.gm(s) == 'survival' and CS.seated(s))
-    s.call('rlk:mboss/cam/spawn', H.bctx(s))
+    new = next((e for e in s.ents if e.alive and 'rlk_mb_cam1' in e.tags), None)
+    ck('K1 ... the next tick has it again, at its place and rotation, and the player is on it: never released, never a free spectator',
+       CS.held(s) and len(s.gm_log) == n0 and new is not None and 'rlk_mb_cam1' in CS.watching(s) and math.dist(new.pos, live.pos) < 1e-3
+       and all(abs((a - b + 180) % 360 - 180) < 1e-3 for a, b in zip(new.rot, live.rot)), f'{new and new.pos} {live.pos} {new and new.rot} {live.rot}')
+    kill = [e for e in s.ents if e.alive and 'rlk_av' in e.tags]
+    for e in kill:
+        e.alive = False
+    s.ents = [e for e in s.ents if e.alive]
     CS.world(s)
-    ck('K2 the stands are back (cam/spawn is idempotent): held again', CS.held(s) and CS.gm(s) == 'spectator'
-       and 'rlk_mb_cam1' in CS.watching(s) and len(s.stands()) == 2)
+    ck('K2 the avatar killed: made again at its place, the player never released, the fight not paused', CS.held(s) and len(s.gm_log) == n0
+       and s.avatar() is not None and _near(s.avatar().pos, kill[0].pos) and (H.mb(s, '#mbPause') or 0) == 0 and abs(s.scale_of(s.avatar()) - 0.0625) < 1e-6)
     idle = next(e for e in s.ents if e.alive and 'rlk_mb_cam2' in e.tags)
     idle.alive = False
     s.ents = [e for e in s.ents if e.alive]
     CS.run(s, 3)
-    ck('K3 the idle stand killed: the hold goes on', CS.held(s) and 'rlk_mb_cam1' in CS.watching(s))
+    ck('K3 the idle stand killed: the hold goes on, the stand is made again', CS.held(s) and 'rlk_mb_cam1' in CS.watching(s) and len(s.stands()) == 2)
     s, pl = held_world()
     s.cam_req = None
     pl.data['sneak'] = True
@@ -859,13 +864,13 @@ def idem():
     s.call('rlk:mboss/cam/release', H.ctx(pl))
     ck_clean('I2 release again after a release: nothing more happens', s, gm0='creative', stands=True)
     ck('I2 ... no game mode change', len(s.gm_log) == n)
-    # no stands: the request alone never switches the game mode
+    # no stands: the framework makes both where the player looks from and holds (12-24e: a request is never left without its lock)
     s, pl = CS.setup(DP)
     CS.fight(s, SID)
     s.cam_req = 1
     CS.run(s, 3)
-    ck('I3 a request without stands: not held, adventure, seated', not CS.held(s) and CS.gm(s) == 'adventure' and CS.seated(s)
-       and not s.gm_log)
+    ck('I3 a request without stands: both are made, the player is held on the live one', CS.held(s) and CS.gm(s) == 'spectator' and len(s.stands()) == 2
+       and 'rlk_mb_cam1' in CS.watching(s))
     # developer mode: the player is the body
     s, pl = CS.setup(DP)
     s.setsc(('e', pl.id), 'devMode', 1)
@@ -906,10 +911,12 @@ def cost():
     # (round V: the tick advancement armed, the movement-key check, mboss/cam/post in the player's own tick)
     # (round Y: + mboss/cam/veil, 6 commands a held tick with nothing to hide; veil_in 5 at the first, unveil 8 at the release)
     # (round Z: + one veil line for the kit icons that ride the avatar, rlk_krd)
-    ck('C2 a held tick costs at most 31 commands (post and the veil included)', max(heldc) <= 31, str(max(heldc)))
+    # (12-24e: + the check of the avatar and of the game mode, 2 in every held tick; the release also takes the scene's screen effects off and puts the moon back)
+    ck('C2 a held tick costs at most 33 commands (post and the veil included)', max(heldc) <= 33, str(max(heldc)))
     actor_stop = (F / 'char/cine/stop.mcfunction').exists()        # lane H3's actor: the release ends it (its own commands)
-    ck(f'C2 the first held tick at most 70, the release tick at most {70 if actor_stop else 50}'
-       f'{" (with char/cine/stop, the actor\'s own end)" if actor_stop else ""}', first <= 70 and rel <= (70 if actor_stop else 50), f'{first} {rel}')
+    # 이 검사의 장면에는 카메라가 없어 첫 틱에 둘 다 새로 만든다(mboss/cam/anew): 실제 장면은 시작할 때 세워 두므로 이보다 적다
+    ck(f'C2 the first held tick at most 75, the release tick at most {78 if actor_stop else 58}'
+       f'{" (with char/cine/stop, the actor\'s own end)" if actor_stop else ""}', first <= 75 and rel <= (78 if actor_stop else 58), f'{first} {rel}')
 
 
 # ============================================================================================================ ident

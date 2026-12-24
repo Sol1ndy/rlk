@@ -158,6 +158,7 @@ class Track:
         self.her = her
         self.text = text
         self.shots = []
+        self.next = None
 
     # ---- the table --------------------------------------------------------------------------------------------------
     def cut(self, t, cam, eye, look, name='', sub=(), clamp=None, full=False):
@@ -227,6 +228,13 @@ class Track:
         for t in range(t0, t1):
             s.keys.append(Key(t, t + 1, e0, l0, CHASE_DUR))
         return s
+
+    def hand(self, t, eye, look):
+        """The next sequence begins in tick t, the last of this one, and takes the two cameras over: the one that is not live stands at that
+        sequence's first eye by then, as before any cut."""
+        s = self.shots[-1]
+        assert t - PRE >= s.t and s.last_motion() < t, (self.seq, t)
+        self.next = t, 3 - s.cam, eye, look
 
     # ---- her frame at a later tick ------------------------------------------------------------------------------------
     def lead(self, t, at):
@@ -358,6 +366,10 @@ class Track:
                     add(k.t - 1, L.cam_dur(s.cam, k.dur))
                     dur = k.dur
                 add(k.t, *self.put(s.cam, k.eye, k.look, s.clamp, lead=self.lead(k.t, k.at), keep=k.keep))
+        if self.next:
+            t, cam, eye, look = self.next
+            add(t - 3, L.cam('spawn'), L.cam_dur(cam, 0))
+            add(t - 2, *self.put(cam, eye, look, self.clamp))
         return {t: [x for x in ls if x] for t, ls in sorted(out.items())}
 
     # ---- queries (tests, the shot sheets) -----------------------------------------------------------------------------

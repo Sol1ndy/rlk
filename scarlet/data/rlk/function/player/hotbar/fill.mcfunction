@@ -1,4 +1,4 @@
-# 핫바 1~8번의 빈칸을 보이지 않는 무기로 채움 (@s = 플레이어; player/hotbar/place, 매 틱). 아바타가 드는 것은 늘 0번 칸(view/slow)이라 모습은 그대로다.
+# 핫바 1~8번과 왼손의 빈칸을 보이지 않는 무기로 채움 (@s = 플레이어; player/hotbar/place, 매 틱). 아바타가 드는 것은 늘 0번 칸(view/slow)이라 모습은 그대로다.
 # 0~3번(숫자키 1~4) = 베타 스킬 1~4(custom_data rlk_ui.sk; 0번은 char/weapon_item). 네 칸의 아이템 종류가 서로 달라야 한다: 우클릭을 누른 채 칸을
 # 바꾸면 서버는 「사용」을 멈추는데, 클라이언트는 새 칸의 아이템이 다른 종류일 때만 사용을 다시 시작한다 — 종류가 같으면 누르고 있는 우클릭이 사라진다
 # 7 · 8번(단축 바 슬롯 8 · 9)의 n = 칸 번호: 우클릭이나 숫자를 이 칸들에 지정한 키 설정을 읽는다(player/sk/in/slot · moved). 같은 까닭으로 이 둘의 종류도 서로, 앞의 네 칸과 다르다
@@ -16,3 +16,6 @@ execute if items entity @s hotbar.7 *[minecraft:custom_data~{rlk_ui:{fill:1b}}] 
 execute unless items entity @s hotbar.7 * run item replace entity @s hotbar.7 with minecraft:copper_sword[minecraft:item_model="rlk:empty",minecraft:item_name={text:""},minecraft:tooltip_display={hide_tooltip:true},minecraft:attribute_modifiers=[],!minecraft:piercing_weapon,!minecraft:kinetic_weapon,!minecraft:minimum_attack_charge,minecraft:unbreakable={},minecraft:custom_data={rlk_ui:{role:"attack",fill:1b,n:8}}]
 execute if items entity @s hotbar.8 *[minecraft:custom_data~{rlk_ui:{fill:1b}}] unless items entity @s hotbar.8 *[minecraft:custom_data~{rlk_ui:{n:9}}] run item replace entity @s hotbar.8 with air
 execute unless items entity @s hotbar.8 * run item replace entity @s hotbar.8 with minecraft:diamond_sword[minecraft:item_model="rlk:empty",minecraft:item_name={text:""},minecraft:tooltip_display={hide_tooltip:true},minecraft:attribute_modifiers=[],!minecraft:piercing_weapon,!minecraft:kinetic_weapon,!minecraft:minimum_attack_charge,minecraft:unbreakable={},minecraft:custom_data={rlk_ui:{role:"attack",fill:1b,n:9}}]
+# 왼손(비어 있을 때만): 보이지 않는 채움 아이템. F 와 닷지 키가 한 서버 틱에 오면 먼저 온 것이 손을 비우는데, 빈손을 바꾸거나 빈손에서 떨어뜨린 것은 서버에 아무 흔적이 없다. 왼손에 이것이 있으면 F 다음의 닷지 키는
+# 이것을 떨어뜨리고(통계 minecraft.drop 이 오른다), 닷지 키 다음의 F 는 이것을 핫바로 옮긴다(player/def/input): 둘 다 받는다. F 를 누르고 있는 채 닷지 키를 누르면 F 의 되풀이와 자주 한 틱에 온다
+execute unless items entity @s weapon.offhand * run item replace entity @s weapon.offhand with minecraft:iron_sword[minecraft:item_model="rlk:empty",minecraft:item_name={text:""},minecraft:tooltip_display={hide_tooltip:true},minecraft:attribute_modifiers=[],!minecraft:piercing_weapon,!minecraft:kinetic_weapon,!minecraft:minimum_attack_charge,minecraft:unbreakable={},minecraft:custom_data={rlk_off:1b}]

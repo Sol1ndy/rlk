@@ -58,7 +58,6 @@ TID = _tid()            # a1 1 a2 2 a3 3 a4 4 a6 5 a9 6 a10 7 a3s 8 d4 9 tri 10 
 KEY_OF = {v: k for k, v in TID.items()}
 SEQ_ID = {n: i + 1 for i, n in enumerate(api.SEQS)}   # #sqn hr: the running sequence (0 none)
 GK = {'a8': 1, 'a13': 2}                       # #gk hr: the current / pending gauntlet
-AT_OF = {'a8': 60, 'a13': 5}                   # repel {at} of each gauntlet's counter cinematic
 
 
 # ------------------------------------------------------------------------------------------------- the core's fake players

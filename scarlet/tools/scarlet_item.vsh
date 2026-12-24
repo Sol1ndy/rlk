@@ -6,6 +6,7 @@
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:projection.glsl>
 #include <minecraft:sample_lightmap.glsl>
+#include <rlk:room.glsl>
 
 layout(location = 0) in vec3 Position;
 layout(location = 1) in vec4 Color;
@@ -37,12 +38,19 @@ layout(location = 6) out vec2 texCoordGlint;
 
 // rlk: the glowing body of 홍련 (tools/build_scarlet_rig.mjs writes this file; api.glow_tint). Her glowing forms are told by the low three bits
 // of the tint: green 5, blue 3; red says how far she has fallen apart (0 whole .. 7 almost gone). Green 5, blue 4 is a card of her blade's light
-// (build_mboss_hr_fx.CARD: rlkGone 10). Every other item stays as the game draws it.
+// (build_mboss_hr_fx.CARD: rlkGone 10). Every other item stays as the game draws it; in the death room all of them stand still in the picture
+// (room.glsl: tools/build_fade.py).
 layout(location = 7) out float rlkGone;
 layout(location = 8) out vec3 rlkPos;
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+    vec3 camera = rlk_room_camera();
+    if (rlk_in_room(camera)) {
+        // (nearer than two blocks: the sword in the player's own hand, seen in the first person. It would cover the picture: thrown out)
+        vec3 seen = Position + camera;
+        gl_Position = dot(seen, seen) < 4.0 ? vec4(0.0, 0.0, 2.0, 1.0) : rlk_still(seen);
+    }
 
     #ifndef OIT_ALPHA_ONLY
     sphericalVertexDistance = fog_spherical_distance(Position);
@@ -54,7 +62,9 @@ void main() {
     overlayColor = texelFetch(Sampler1, UV1, 0);
     #endif
 
-    ivec3 rlk = ivec3(Color.rgb * 255.0 + 0.5) & 7;
+    ivec3 rlk = ivec3(Color.rgb * 255.0 + 0.5);
+    // (the game's own tint of a grass block in the hand has the same low bits as her body)
+    rlk = rlk == ivec3(124, 189, 107) ? ivec3(0) : rlk & 7;
     rlkGone = -1.0;
     rlkPos = Position;
     if (rlk.g == 5 && rlk.b == 3) {

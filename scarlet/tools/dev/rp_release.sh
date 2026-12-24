@@ -1,16 +1,20 @@
 #!/bin/bash
 # rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-23> <한 줄 설명> <나올 zip> — 이전 리소스팩의 사본에 이 팩의 생성기(build_player_rig.mjs · build_scarlet_rig.mjs · build_mboss_hr_fx.py · build_field_rp.py · build_combat_fx.py ·
-# build_player_hud.py · build_skill_fx.py · build_dialogue.py · build_post_fx.py · build_intro_cards.py)가 만드는 모델 · 텍스처 · 글꼴 · 셰이더를 덮어쓰고, pack.mcmeta 의 설명(도장)과 README.md(tools/dev/rp_README.md + 버전 기록)를 새로 써 zip 으로 묶는다. 이전 폴더는 그대로 둔다. 바뀐 파일 목록을 찍는다.
+# build_fade.py · build_player_hud.py · build_skill_fx.py · build_dialogue.py · build_post_fx.py · build_intro_cards.py)가 만드는 모델 · 텍스처 · 글꼴 · 셰이더를 덮어쓰고, pack.mcmeta 의 설명(도장)과 README.md(tools/dev/rp_README.md + 버전 기록)를 새로 써 zip 으로 묶는다. 이전 폴더는 그대로 둔다. 바뀐 파일 목록을 찍는다.
 set -e; [ $# = 4 ] || { sed -n 2,3p "$0"; exit 1; }
 H=$(cd "$(dirname "$0")/../.." && pwd); W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; Z=$(realpath -m "$4"); O=$(realpath "$1")
 cp -r "$O" "$W/rp"; node "$H/tools/build_player_rig.mjs" --datapack "$H" --resourcepack "$W/rp"
-# (홍련의 몸 모델: 함수와 궤적 표는 임시 폴더로 나가고 리소스팩의 모델 · 그림만 남는다)
-node "$H/tools/build_scarlet_rig.mjs" --resourcepack "$W/rp" --datapack "$W/rig" --only idle | tail -1
+# (홍련의 몸 모델: 함수와 궤적 표는 임시 폴더로 나가고 리소스팩의 모델 · 그림만 남는다. 그림자 모습 items/mboss/scarlet/sh/* 는 그 자세가 있는 동작을
+# 풀어야 나오므로 scarlet_cine.mjs 의 SHADOWS 에 있는 동작을 모두 고른다)
+C=$(node --input-type=module -e 'const m = await import(process.argv[1]); console.log([...new Set(Object.values(m.SHADOWS).map(([clip]) => clip))].join())' "file://$H/tools/scarlet_cine.mjs")
+node "$H/tools/build_scarlet_rig.mjs" --resourcepack "$W/rp" --datapack "$W/rig" --only "$C" | tail -1
 python3 "$H/tools/build_mboss_hr_fx.py" --datapack "$H" --resourcepack "$W/rp"
 # (전장: 억새 · 벚꽃 · 장대의 블록 모델과 그림, 글꼴 rlk:field 의 달과 안개, 바람 셰이더. numpy 가 있어야 한다)
 python3 "$H/tools/build_field_rp.py" --datapack "$H" --resourcepack "$W/rp"
 # (패링 · 닷지 · 예고의 글꼴 rlk:cb 와 그 그림: numpy 가 있어야 한다)
 python3 "$H/tools/build_combat_fx.py" --resourcepack "$W/rp"
+# (사망 화면: 검은 방과 「돌아가기」 버튼의 글꼴 · 그림 rlk:death, 그 버튼을 그리는 셰이더)
+python3 "$H/tools/build_fade.py" --resourcepack "$W/rp"
 python3 "$H/tools/build_player_hud.py" --datapack "$H" --resourcepack "$W/rp"
 # (베타 스킬 이펙트의 글꼴 rlk:skfx 와 그 그림: numpy 가 있어야 한다)
 python3 "$H/tools/build_skill_fx.py" --resourcepack "$W/rp"

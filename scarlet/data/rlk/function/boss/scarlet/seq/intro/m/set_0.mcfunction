@@ -1,8 +1,8 @@
 # The set at tick 0 (@s = the body).
-execute if score #sq_cx hr matches 1 run return run function rlk:boss/scarlet/seq/intro/m/strike
 function rlk:view/moon/set {x:888.891d,y:228.001d,z:-31.949d,s:1.5}
 execute positioned 888.891 228.001 -31.949 rotated 4.22 2.81 as @e[type=minecraft:text_display,tag=rlk_fc_moon] run tp @s ~ ~ ~ ~ ~
 execute positioned 888.891 228.001 -31.949 rotated 4.22 2.81 as @e[type=minecraft:text_display,tag=rlk_fc_halo] run tp @s ^ ^ ^-0.2 ~ ~
+posteffect add @a[tag=player] rlk:lens_half
 posteffect add @a[tag=player] rlk:cs0_close
 execute as @e[type=minecraft:item_display,tag=rlk_hr_hat] run data merge entity @s {brightness:{sky:9,block:0}}
 summon minecraft:text_display 856.034 201.001 4.280 {Tags:["rlk_room","rlk_mb_aux","rlk_hr_in","rlk_hr_in_g76","rlk_hr_in_55"],Rotation:[4.22f,0f],teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,view_range:3f,brightness:{sky:15,block:15},text:{text:"\ue219",font:"rlk:intro",color:"white",shadow_color:0},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[9f,9f,1f],right_rotation:[0f,0f,0f,1f]}}

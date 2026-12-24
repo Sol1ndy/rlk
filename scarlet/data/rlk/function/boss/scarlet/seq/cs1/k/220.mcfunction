@@ -1,5 +1,4 @@
 # cs1: the timeline at #sq 220 (@s = the body).
-execute unless score #sq_cx hr matches 1 run posteffect add @a[tag=player,limit=1] rlk:cs1_close
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^6.5 run tp @s ~ ~ ~
 execute rotated as @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run rotate @s ~180 0
 execute at @s rotated as @s rotated ~ 0 run function rlk:boss/scarlet/rig/follow_now

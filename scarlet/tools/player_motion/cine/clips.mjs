@@ -1,9 +1,10 @@
 // The cutscene actor's 5 clips (lane H3; tools/dev/plan/combat/hr_design.md §3 shot tables, §4.2, §4.3), as channel tracks for
 // tools/player_motion/cine/lib.mjs. The player plays Eve's part of the reference video (video_notes.md §2.3-§2.6): walking in
 // and standing in CS0; the blade lock, the shove, the hit and the knee in CS1; the deflect, the grab, the hilt strike, the two
-// cuts, the throw and the kick in the repel; the ground and aerial duel of the ending. The clips run on the sequence clock
-// (`#sq hr` -> `#cavT cine`), so every tick below is a tick of §3's tables. Positions are ST(r, u, f): r to the actor's right, u up,
-// f forward (toward her); the stage origin is the avatar's feet.
+// cuts, the throw and the kick in the repel; the ground and aerial duel of the ending; in `last`, right before the ending, the
+// parry, the ring of her shadows, her own scabbard as the trap for her thrust, the one cut, and the sheathed sword thrown back to
+// her. The clips run on the sequence clock (`#sq hr` -> `#cavT cine`), so every tick below is a tick of §3's tables. Positions are
+// ST(r, u, f): r to the actor's right, u up, f forward (toward her); the stage origin is the avatar's feet.
 //
 // Everything a sequence or her clip relies on is data here: LIMIT (api.ACTOR_LIMIT), CONTACT (§4.3, the actor's side of each
 // row), and per clip len / grip / beats / handback / two (two-hand spans) / slides (spans where the soles may drag) / steps
@@ -12,7 +13,7 @@ import fs from 'node:fs';
 import {REST, SWORD, SK, HIP_Y, Tracks, solve, frames, points, shoulders, groundHip, A, rot} from './lib.mjs';
 import {q as quat, mul as qmul} from '../../mboss_rig_math.mjs';
 
-export const LIMIT = {fwd: 2.5, back: 1.5, side: 1.5, cs0_back: 6.0, ending_back: 6.0, ending_fwd: 6.6, air: 7.0};
+export const LIMIT = {fwd: 2.5, back: 1.5, side: 1.5, cs0_back: 6.0, ending_back: 6.0, ending_fwd: 6.6, last_fwd: 10.2, air: 7.0};
 // (round Y) the ending's approach E4 (E4T = tools/scarlet_cine.mjs E4, tools/mboss_scarlet/seq.py E4_*): the coil, the burst, the stop
 export const E4T = {coil: 174, dash: 181, stop: 187};
 const add = (a, b) => a.map((x, i) => x + b[i]);
@@ -30,6 +31,7 @@ export const K = {
   K1: [0, 1.45, .95], KR: [0, 1.55, .65], KW: [.15, 1.95, .85], KH: [0, 2.20, 1.10], KS: [.20, 1.50, 1.60], KK: [-.02, 1.24, 1.84],
   KE2: [0, 1.5, 2.2], KL2: [.14, 1.64, 2.3], KL3: [-.1, 1.42, 2.14], KL4: [.1, 1.3, 2.26], KL5: [0, 1.52, 2.2], KE5: [0, 1.5, 3.45],
   KA1: [0, 7.95, 3.5], KA2: [0, 8.35, 3.3], KA3: [0, 7.75, 3.5], KA4: [0, 8.0, 3.45], KA5: [.05, 7.9, 3.45],
+  KF1: [0, 1.55, 10.65], KF5: [.10, 1.30, 1.60], KF6: [0, 1.0, .35],
 };
 export const CONTACT = {
   K1: {clip: 'cs1', ticks: [10, 30], p: K.K1, what: 'blade', tol: .08},
@@ -49,6 +51,9 @@ export const CONTACT = {
   KA2: {clip: 'ending', ticks: [262, 264], p: K.KA2, what: 'blade', tol: .08},
   KA3: {clip: 'ending', ticks: [286, 288], p: K.KA3, what: 'blade', tol: .08},
   KA4: {clip: 'ending', ticks: [298, 304], p: K.KA4, what: 'blade', tol: .08},
+  KF1: {clip: 'last', ticks: [0, 4], p: K.KF1, what: 'blade', tol: .08},
+  KF5: {clip: 'last', ticks: [97, 97], p: K.KF5, what: 'blade', tol: .08},
+  KF6: {clip: 'last', ticks: [79, 94], p: K.KF6, what: 'hand_l', tol: .03},
 };
 
 // (HF-B, HB-01) the mutual rows (both figures' points; the same table as tools/scarlet_cine.mjs MUTUAL and test_contact.py): her
@@ -521,13 +526,18 @@ const reachR = (tr, t0, t1, far = .58) => {
   for (let t = t0; t <= t1; t++) { const c = tr.sample(t), S = shoulders(c).R, d = sub(c.hR, S), n = Math.hypot(...d); out.push({t, v: n > far ? add(S, mulv(d, far / n)) : [...c.hR], e: 'l'}); }
   tr.k.hR = [...ks.filter(k => k.t < t0), ...out, ...ks.filter(k => k.t > t1)];
 };
-// a run in place under a moving root: a step every four ticks, the body thrown forward, the blade trailing (every tick)
-function sprint(tr, t0, t1, f0, f1, {lean = 1, up = 0, from = 0} = {}) {
-  for (let t = t0; t <= t1; t++) {
-    const u = (t - t0) / Math.max(1, t1 - t0), p = ((t + from) % 8) / 8 * 2 * Math.PI, s = Math.sin(p), c = Math.cos(p), f = f0 + (f1 - f0) * u;
-    const hilt = [.44, .72 + up + .03 * c, f - .22 + .05 * s];
-    tr.at(t, {root: [0, 0, f], hip: [0, -.025 + up + .05 * Math.abs(c), 0], rot: [-42 * lean, 0, 0], tor: [-16 * lean, 8 * s, 0], head: [42 * lean, -4 * s, 0], lfR: 1, lfL: 1,
-      lR: [30 + 52 * s, 0, -3, 46 + 40 * c], lL: [30 - 52 * s, 0, 3, 46 - 40 * c], aL: [-10 - 46 * s, 0, 16, 56], hR: hilt, bd: norm([.16, .06, -1]), bn: [1, 0, 0], wR: 1, ws: 1, pR: [.9, .3, -.4], two: 0, wL: 0, wl: 0}, 'l');
+// the run of the charge from tick t0 (the root at f0) to t1, RUN_V a tick: a step every four ticks, the body thrown forward, the blade trailing
+// (every tick). STRIDE: a foot's place under him, [forward, up]: it stands on its spot for two ticks (the ground passes under it at RUN_V), then
+// swings through (the same as hers: scarlet_cine.mjs); the right one comes down at t % 8 = 0, so it is the front foot of the coil at 174.
+// from = the tick of a picture cut in view: the snap there takes the pose of t0 = from + 2, as the next key goes out two ticks after a snap (no
+// leap to make up for them)
+const RUN_V = .4, STRIDE = [[.32, 0], [-.08, 0], [-.48, .02], [-.66, .3], [-.42, .46], [.02, .42], [.4, .34], [.52, .16]];
+function sprint(tr, t0, t1, f0, from = t0) {
+  for (let t = from; t <= t1; t++) {
+    const n = Math.max(t, t0), f = f0 + RUN_V * (n - t0), R = STRIDE[n % 8], L = STRIDE[(n + 4) % 8], s = Math.cos((n % 8 + .6) / 4 * Math.PI);      // s = 1: the right leg in front
+    const hilt = [.44, .7 - .03 * s * s, f - .22 - .05 * s];
+    tr.at(t, {root: [0, 0, f], hip: [0, -.13 - .04 * s * s, 0], rot: [-32, 0, 0], tor: [-14, 8 * s, 0], head: [34, -4 * s, 0], lfR: 0, lfL: 0, fR: [.1, R[1], f + R[0]], fL: [-.1, L[1], f + L[0]], kR: REST.kR, kL: REST.kL,
+      aL: [-10 + 46 * s, 0, 16, 56], hR: hilt, bd: norm([.16, .06, -1]), bn: [1, 0, 0], wR: 1, ws: 1, pR: [.9, .3, -.4], two: 0, wL: 0, wl: 0}, 'l');
   }
 }
 
@@ -535,8 +545,8 @@ function sprint(tr, t0, t1, f0, f1, {lean = 1, up = 0, from = 0} = {}) {
 // ending: 1372 t. Opens under a full white with a place of its own (the ready stance at f 0.3). 12-24 she comes in with a low spinning cut:
 // the actor drops under it and slips forward to f 1.3, the sword stretched back; 28-48 (very slow) up, the sword goes back over the right
 // shoulder; 50-54 into her lunge; the five clashes KE2 56, KL2 62, KL3 70, KL4 74, KL5 77, pressed to 80; knocked away 80-93.
-// 94 (picture cut) a backward cartwheel f 0 -> -4.9, 108-120 the slide on to -6.0, low, the blade high behind; 120-166 the low run past the lens
-// (0.28 b/t); 166 (cut) the run toward her, 174-180 the coil, 181-187 the burst (1.04 b/t with hers), the cut into the clash KE5 at 190;
+// 94 (picture cut) a backward cartwheel f 0 -> -4.9, 108-120 the slide on to -6.0, low, the blade high behind, 119-121 up into the run; 122-174 the charge: the low run at
+// her (0.4 b/t), from 124 (picture cut 122) at f 1.4, set back out of the picture at 142 and 161; 174-180 the coil, 181-187 the burst (1.04 b/t with hers), the cut into the clash KE5 at 190;
 // 206-306 the fight in the air, every shot a cut with a place of its own: thrown over backward 206-222, KA1 228 the block, KA5 248, KA2 262
 // the guard over the head, 274-284 a turn, KA3 286 cut on cut, KA4 298-304 the upright lock; 306-338 thrown apart, down to f -1.5; crouched
 // among the reeds to 378; 378 (cut) standing at the stage origin; 566-588 the sword held up overhead (it goes out at 578), the arm down by
@@ -596,15 +606,15 @@ function ending(tr) {
   tr.at(109, {rot: [360, 0, 0], lfR: 1, lfL: 1, hip: [0, -.08, 0]}, 'l'); tr.at(110, {rot: [0, 0, 0]}, 'l');
   tr.at(109, {fR: low.fR, fL: low.fL, kR: [.4, 0, 1], kL: [-.5, 0, .6], hR: high.hR, bd: high.bd, bn: high.bn}, 'l');
   tr.at(111, {lfR: 0, lfL: 0, wR: 1, ws: 1, hip: [.0, -.32, .02], tor: [-34, 24, 0], head: [30, -20, 0], aL: [58, 0, 30, 14]}, 'o');
-  for (const [t, f] of [[108, 0], [112, -.6], [116, -.95], [120, -1.1]]) tr.at(t, {...(t > 108 ? {root: [0, 0, -4.9 + f], fR: add(low.fR, [0, 0, f]), fL: add(low.fL, [0, 0, f]), hR: add(high.hR, [0, 0, f])} : {})}, 'l');
+  for (const [t, f] of [[108, 0], [112, -.6], [116, -.95], [119, -1.1]]) tr.at(t, {...(t > 108 ? {root: [0, 0, -4.9 + f], fR: add(low.fR, [0, 0, f]), fL: add(low.fL, [0, 0, f]), hR: add(high.hR, [0, 0, f])} : {})}, 'l');
   tr.at(118, {hip: [0, -.36, .04], tor: [-40, 20, 0], head: [34, -16, 0]}, 'io');
-  // 120-166 the run: low, flat, the blade trailing; past the lens from 150
-  tr.hold(120, ...Object.keys(REST));
-  sprint(tr, 122, 165, -5.6, 6.6, {from: 2});
-  // E4 (cut 166): toward her 166-174; the coil to 180, the burst, the hard stop on the right foot
-  tr.hold(165, ...Object.keys(REST)); { const a = new Set(Object.keys(REST)); void a; }
-  tr.at(166, {root: [0, 0, -2.3]}, 'l');
-  sprint(tr, 166, 173, -2.3, -.28, {from: 3});
+  // out of the slide into the run in the last two ticks before the cut 122. The charge 122-174: low, the blade trailing, in three stretches (seq.py
+  // ACTOR_RUNS): he is in the picture 122-131, 145-157 and from 169 on
+  tr.hold(119, ...Object.keys(REST)); sprint(tr, 121, 121, -5.7);
+  sprint(tr, 124, 133, 1.4, 122);
+  tr.hold(141, ...Object.keys(REST)); sprint(tr, 142, 158, -6.0);
+  tr.hold(160, ...Object.keys(REST)); sprint(tr, 161, 172, -5.2);
+  // E4: the coil 174-180, the burst, the hard stop on the right foot
   const E5b = [0, 0, 0], E6 = [0, 0, 2.5];
   const r5b = readyAt(E5b, {drop: .2, yaw: -16, hand: [.42, .8, .02], dir: [.5, .05, -.86]}), coil = blade(add(E5b, [.4, .8, -.04]), [.5, .05, -.86], [0, 1, 0]);
   tr.at(174, {...r5b, lfR: 0, lfL: 0, hR: coil.hR, bd: coil.bd, bn: coil.bn, wl: 0, tor: [-22, 14, 0], head: [18, 0, 0], aL: [30, 0, 24, 60]}, 'l');
@@ -693,6 +703,155 @@ function ending(tr) {
   reachR(tr, 14, 305);
 }
 
+// ============================================================================================================================
+// last: 140 t (§3.5), right before the ending and on its stage; 62, 98, 103 and 126 are cuts of the picture. In the heart of the
+// flower (f 10): the parry at KF1 (the repel's first guard), the knees and the elbows give 2-5; her figure bursts against him: the
+// jolt 7-9 throws the left hand off the hilt and turns the head aside, the guard again at 12. Eight shadows rise round him and he does
+// not look about: the blade sinks 13-21, turned out to the side (from behind and from above it would hide behind him), quite still
+// 22-33; 34-37 one sweep, faster and faster, up into the guard: the blade right over his head, under the eight points (held to 61, not
+// seen). 62 in the moon behind her, upright, HER scabbard beside his head in his left hand (SCAB: its line); 64-68 it turns once round
+// the hand and stops dead; still to 77. 78-79 he opens like a door, a quarter turn to his right and one step aside, the scabbard level
+// before the belly, its mouth toward her (KF6): her point goes in. Like stone to 94, the knees give at 88 (her guard meets the mouth).
+// 94-97 the door shuts: the hips first, he throws himself back and wrenches the hilt up out of her fingers, the left hand goes on
+// round his front and back past his side, the blade comes from low behind up through her (KF5 at 97). 98-102 the end of the cut, held.
+// 103 from behind: the blade sinks to 109, he looks at the sheathed sword 111, draws back 112-114, throws: it leaves the hand at 116,
+// he follows through to 119. 126 the ending's tick 0 in every channel: the ending goes on with the same actor.
+const HEART = [0, 0, 10];
+// the channels of another clip at a tick (a shared pose is written once, in its own clip); the same pose somewhere else on the floor
+const played = {};
+const tickOf = (id, t) => {
+  if (!played[id]) { const c = CLIPS.find(x => x.id === id); played[id] = new Tracks(c.len, c.start || IDLE_CHANNELS); c.build(played[id]); }
+  return played[id].sample(t);
+};
+const moved = (c, d) => ({...c, ...Object.fromEntries(['root', 'fR', 'fL', 'hR', 'hL', 'look'].map(k => [k, add(c[k], d)]))});
+// a vector turned a degrees about the upright axis (+ = to his right); a pose without the named channels (they have keys of their own)
+const turned = (v, a) => { const s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180); return [v[0] * c + v[2] * s, v[1], v[2] * c - v[0] * s]; };
+const but = (c, ...chs) => Object.fromEntries(Object.entries(c).filter(([k]) => !chs.includes(k)));
+// the broad face of a blade that points along d turned to the sky, or half to the sky and half to the side (it shows from behind and from straight above)
+const skyward = d => { d = norm(d); return norm(sub([0, 1, 0], mulv(d, d[1]))); };
+const halfUp = d => { const u = skyward(d); return norm(sub(u, cross(norm(d), u))); };
+// her scabbard in his left hand, 62-116 (from 94 with her sword in it): the direction from the mouth to the tail and the side of its edge
+// (the cords). The fist holds it SCAB_HOLD behind the mouth: the line itself comes from the solved hand (scabbardLine)
+const SCAB_HOLD = .30, UPRIGHT = [.06, .99, .05];
+const spun = a => { const s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180); return [[UPRIGHT[0] * c + s, UPRIGHT[1] * c - .06 * s, .05 + .05 * Math.max(0, c)], [-c, s, 0]]; };
+const SCAB = [[62, ...spun(0)], [63, ...spun(0)], [64, ...spun(-14)], [65, ...spun(76)], [66, ...spun(173)], [67, ...spun(270)], [68, ...spun(360)], [77, ...spun(0)],
+  [78, [.80, .60, -.06], [-.60, .80, 0]], [79, [0, 0, -1], [0, 1, 0]], [94, [0, 0, -1], [0, 1, 0]],
+  [95, [.72, -.66, -.19], [0, 1, 0]], [96, [.02, -.21, -.98], [0, .4, -.9]], [97, [-.21, -.29, -.93], [0, .95, -.3]],
+  [98, [.12, -.28, -.95], [0, .96, -.28]], [102, [.12, -.28, -.95], [0, .96, -.28]],
+  [103, [-.12, -.45, -.88], [0, .88, -.45]], [109, [-.12, -.45, -.88], [0, .88, -.45]], [111, [-.14, -.40, -.90], [0, .9, -.4]],
+  [114, [-.10, -.26, -.96], [0, .96, -.26]], [115, [-.06, -.10, -.99], [0, .99, -.1]], [116, [-.04, -.30, -.95], [0, .95, -.3]]];
+function last(tr) {
+  const H = HEART, h = v => add(H, v), ALL = Object.keys(REST);
+  // the parry 0-6: her weight presses the grip down and toward him, the blade stays on KF1
+  const g0 = moved(tickOf('repel', 0), H), g4 = moved(tickOf('repel', 4), H), grip = add(g4.hR, [.01, -.05, -.04]);
+  const give = {...g4, hR: grip, bd: norm(sub(K.KF1, grip))};
+  pose(tr, 0, g0); tr.hold(2, ...ALL);
+  pose(tr, 5, give, 'o');
+  tr.at(6, {hip: add(g4.hip, [-.01, -.015, -.01]), head: [13, 0, 0], wL: 1}, 'io');
+  tr.hold(6, ...ALL);
+  // the burst 7-10: chest and hip back, the head aside, the blade upright before him as cover, the left arm thrown out; half a step back
+  const jolt = {...give, two: 0, wl: 0, hip: [.17, -.2, -.07], tor: [11, 12, 4], head: [-6, 32, -6], ...blade(h([.35, 1.37, .23]), [-.32, .94, .02], [1, 0, .3])};
+  pose(tr, 8, but(jolt, 'fL', 'fR', 'hL', 'wL', 'two'), 'o');
+  tr.at(7, {two: 0}, 'l');
+  for (const [t, p] of [[7, [.06, 1.32, .42]], [8, [-.38, 1.38, .36]], [9, [-.68, 1.28, .10]], [10, [-.72, 1.10, -.04]]]) tr.at(t, {hL: h(p)}, 'l');
+  step(tr, 'L', 6, 9, [H[0] - .26, H[2] - .38], .05);
+  tr.at(9, {hip: add(jolt.hip, [-.01, -.02, -.01]), tor: add(jolt.tor, [2, 1, 0])}, 'l');
+  // the guard at 12 (the ready stance of cs1, wider)
+  const G = {...readyAt(H, {drop: .1, yaw: -14}), fR: h([.27, 0, .14]), fL: h([-.26, 0, -.38])};
+  G.hip = flatHip(G, .1);
+  tr.hold(9, ...ALL.filter(c => c !== 'hL')); tr.hold(10, 'hL', 'wL');
+  pose(tr, 12, but(G, 'fL', 'hL', 'two'), 'io');
+  // the blade sinks 13-21, he draws himself up, the left foot comes up beside the right
+  const dLow = [.62, -.5, .6];
+  const low = {...standAt(H), fR: h([.27, 0, .14]), fL: h([-.2, 0, -.08]), hip: [.035, -.02, .03], tor: [-2, 0, 0], head: [-2, 0, 0], aL: [6, 0, 14, 14],
+    ...blade(h([.56, .84, .12]), dLow), bn: halfUp(dLow), pR: [.6, -.5, -.8]};
+  tr.hold(13, ...ALL);
+  step(tr, 'L', 14, 19, [low.fL[0], low.fL[2]], .05);
+  tr.at(21, but(low, 'fL'), 'io');
+  // up over the head 34-37: round the front, faster and faster, the broad face to the sky (the lens hangs straight above). At 37 the blade lies
+  // right over his head, where the eight points meet (u 1.82): the head ducks aside under it, the left palm is up beside it
+  tr.hold(33, ...ALL);
+  const dTop = norm([-Math.cos(18 * Math.PI / 180), Math.sin(18 * Math.PI / 180), .03]);
+  for (const [t, p, d] of [[34, [.58, .92, .24], [.52, -.34, .78]], [35, [.57, 1.14, .38], [.22, .06, .97]], [36, [.52, 1.46, .34], [-.38, .30, .87]], [37, [.46, 1.67, .05], dTop]])
+    tr.at(t, {hR: h(p), bd: norm(d), bn: t === 34 ? norm(add(halfUp(d), skyward(d))) : skyward(d)}, 'l');
+  tr.at(37, {hip: [0, -.31, 0], tor: [0, 0, -6], head: [0, 0, 14], kR: [.35, 0, 1], kL: [-.45, 0, 1], pR: [.9, -.5, -.1]}, 'i');
+  tr.at(34, {hL: h([-.50, .95, .2])}, 'l'); tr.at(35, {hL: h([-.56, 1.13, .34]), wL: 1, pL: [-.9, -.4, .2]}, 'l');
+  tr.at(36, {hL: h([-.56, 1.34, .34])}, 'l'); tr.at(37, {hL: h([-.52, 1.48, .24])}, 'l');
+  // 62 (picture cut) in the moon behind her, her scabbard upright beside his head
+  const B = [.35, 0, .1], b = v => add(B, v), fist = [-.17, 1.36, .32], dRest = [.50, -.52, .69];
+  snap(tr, 62, {root: B, rot: [0, 6, 0], fR: b([.21, 0, .10]), fL: b([-.23, 0, .02]), hip: [.05, -.03, .04], tor: [5, 5, -1], head: [-8, -11, 1], kR: [.25, 0, 1], kL: [-.45, 0, 1],
+    ...blade(b([.45, .83, .12]), dRest), bn: halfUp(dRest), pR: [.6, -.5, -.8], hL: fist, wL: 1, pL: [-.7, -1, -.1]});
+  // 64-68 the scabbard turns once round the fist (SCAB): the fist goes round with it, the elbow swings; stops dead
+  tr.hold(64, ...ALL);
+  for (const [t, p, pole] of [[65, [-.16, 1.31, .52], [-1, -.6, 0]], [66, [-.20, 1.37, .54], [-1, -.3, .1]], [67, [-.27, 1.41, .46], [-1, -.6, 0]], [68, [-.17, 1.34, .32], [-.7, -1, -.1]]])
+    tr.at(t, {hL: p, pL: pole}, 'l');
+  tr.at(70, {hL: fist}, 'io');
+  tr.at(65, {tor: [4, 11, 0]}, 'o'); tr.at(68, {tor: [5, 4, -2]}, 'io'); tr.at(71, {tor: [5, 5, -1]}, 'io');
+  tr.at(65, {head: [-7, -17, 0]}, 'o'); tr.at(68, {head: [-8, -10, 2]}, 'io'); tr.at(71, {head: [-8, -11, 1]}, 'io');
+  // 78-79 opens like a door: a quarter turn to his right, one step aside; the head stays on her
+  tr.hold(77, ...ALL);
+  const T = [-.35, 0, .05];
+  const trap = {root: T, rot: [0, 90, 0], hip: [0, -.12, 0], tor: [-4, 0, 0], head: [0, -70, 0], fL: [-.35, 0, .42], fR: [-.35, 0, -.38], kR: [.3, 0, 1], kL: [-.3, 0, 1],
+    ...blade([-.30, .80, -.42], [-.05, -.42, -.90], [0, 1, 0]), pR: [.6, -.5, -.8], hL: K.KF6, wL: 1, pL: [-.6, -.5, -.8]};
+  tr.at(78, {root: [-.02, 0, .08], rot: [0, 45, 0], hip: [0, -.06, 0], tor: [-2, 4, 0], head: [1, -44, 0], kR: [.2, 0, 1], kL: [-.25, 0, 1], fL: [-.10, .07, .26], fR: [.10, .06, -.14],
+    ...blade([.42, .86, -.14], [.79, -.51, -.33]), bn: norm([.59, .78, .20]), pR: [.6, -.5, -.8], hL: [-.04, 1.17, .54], pL: [-.05, -.3, -.85]}, 'l');
+  tr.at(79, trap, 'l');
+  // 88 her guard meets the mouth: the knees give a little, the hand stays
+  tr.hold(87, ...ALL);
+  tr.at(89, {hip: [.03, -.15, 0], hR: [-.30, .775, -.44]}, 'o');
+  // 92-94 a breath in: down and back
+  tr.hold(92, ...ALL);
+  tr.at(94, {hL: K.KF6, hip: [.04, -.17, 0], tor: [-6, 7, 0], head: [2, -76, 0], hR: [-.28, .77, -.47], bd: norm([0, -.40, -.92])}, 'io');
+  // 94-97 the door shuts. The sheathed sword goes round his front (95 its tail toward the lens, 96 at arm's length on his left): any
+  // shorter way leads through his chest or through the brim of her hat; the elbows (pL, pR) are the ones that turn least
+  for (const [t, root, yaw, hip, tor, head] of [[95, [-.32, 0, .11], 54, [.02, -.17, .03], [1.5, 19, 19], [4, -62, -6]], [96, [-.26, 0, .20], 16, [0, -.16, .06], [-12, 16, -6.5], [4, -32, 0]], [97, [-.20, 0, .30], -10, [0, -.15, .10], [-4, 2, 0], [2, 8, 0]]])
+    tr.at(t, {root, rot: [0, yaw, 0], hip, tor, head}, 'l');
+  for (const [t, p, d] of [[95, [-.29, .91, -.68], [.78, -.42, -.47]], [96, [.32, .95, .05], [.72, -.49, .50]], [97, [.24, 1.02, .78], [-.14, .28, .82]]])
+    tr.at(t, {hR: p, bd: norm(d), bn: norm(cross(norm(d), norm([-.3, 1, .2])))}, 'l');
+  for (const [t, p, pole] of [[95, [-.05, 1.24, .71], [1.14, 0, .74]], [96, [-.98, 1.21, .92], [.09, -.88, .25]], [97, [-1.05, 1.19, .17], [-3.3, -.41, -.57]]]) tr.at(t, {hL: p, pL: pole}, 'l');
+  for (const [t, pole] of [[95, [3.8, 1.2, 1.3]], [96, [.35, -.56, .07]], [97, [.6, -.5, -.8]]]) tr.at(t, {pR: pole}, 'l');
+  for (const [t, p] of [[95, [-.10, .09, -.10]], [96, [.02, .11, .50]], [97, [-.05, 0, .92]]]) tr.at(t, {fR: p}, 'l');
+  tr.at(97, {kR: [.1, 0, 1], kL: [-.3, 0, 1]}, 'l');
+  // 98 (picture cut) the end of the cut, black from the side: the rear leg by its angles, straight, on its toes
+  const E = [-.2, 0, .4], e = v => add(E, v);
+  snap(tr, 98, {root: E, rot: [0, -14, 0], hip: [0, -.32, .14], tor: [-18, -24, 0], head: [14, 38, 0], fR: e([.12, 0, .58]), kR: [.1, 0, 1], lfL: 1, lL: [-64.2, 0, 3, 4],
+    ...blade(e([.12, 1.50, .84]), [0, .999, .02], [0, 0, -1]), pR: [.6, -1, .1], hL: e([-.46, 1.08, -.42]), wL: 1, pL: [-.8, -.2, -.6]});
+  // 103 (picture cut) from behind: the blade sinks 103-109 to his right side
+  const Q = [.70, 0, .1], w = v => add(Q, v), broad = d => { d = norm(d); return norm(sub([-.6, .5, -.7], mulv(d, dot(d, [-.6, .5, -.7])))); };   // broad: its broad face to the lens
+  snap(tr, 103, {root: Q, rot: [0, 0, 0], hip: [0, -.06, 0], tor: [-2, 0, 0], head: [2, -6, 0], fL: w([-.24, 0, -.14]), fR: w([.23, 0, .20]), kR: [.25, 0, 1], kL: [-.35, 0, 1],
+    ...blade(w([.40, 1.66, .26]), [.12, .98, .12]), bn: broad([.12, .98, .12]), pR: [.9, -.6, -.3], hL: w([-.42, .95, .10]), wL: 1, pL: [-.9, -.4, -.4]});
+  tr.hold(105, ...ALL);
+  for (const [t, p, d] of [[106, [.49, 1.54, .30], [.42, .88, .17]], [107, [.58, 1.22, .28], [.86, .40, .30]], [108, [.58, .92, .17], [.93, -.22, .32]], [109, [.52, .85, .13], [.83, -.49, .28]]])
+    tr.at(t, {hR: w(p), bd: norm(d), bn: broad(d)}, 'l');
+  // 109-111 looks at what he holds; 112-114 draws back; 116 lets go; 117-119 follows through
+  tr.hold(108, 'head', 'tor', 'rot', 'hip', 'hL');
+  tr.at(111, {head: [-24, -46, 0], tor: [-4, -6, 0], hL: w([-.44, 1.02, .16])}, 'io');
+  tr.hold(112, ...ALL);
+  tr.at(114, {rot: [0, -20, 0], hip: [-.05, -.14, -.09], tor: [-8, -28, 0], head: [6, 44, 0], hL: [.02, 1.02, -.46], pL: [-.8, .2, -.8]}, 'io');
+  tr.at(115, {rot: [0, -2, 0], hip: [-.02, -.13, .02], tor: [-12, -6, 0], head: [6, 8, 0], hL: [.10, .87, .30], pL: [-1, -.2, -.6]}, 'l');
+  tr.at(116, {rot: [0, 16, 0], hip: [.03, -.08, .12], tor: [-8, 20, 0], head: [4, -34, 0], hL: [.15, 1.50, .65], pL: [-.7, .6, -.7]}, 'l');
+  tr.at(117, {hL: [.18, 1.68, .62], hip: [.03, -.07, .12]}, 'l'); tr.at(119, {hL: [.20, 1.40, .52], tor: [-5, 10, 0], hip: [.02, -.06, .08], head: [2, -20, 0], rot: [0, 10, 0]}, 'io');
+  // 126 (picture cut) the ending's first tick
+  snap(tr, 126, tickOf('ending', 0));
+}
+// a direction at a tick: the keys of SCAB, turned from one to the next
+const scabAt = t => {
+  const i = Math.max(1, SCAB.findIndex(k => k[0] >= t)), [ta, da, ea] = SCAB[i - 1], [tb, db, eb] = SCAB[i], u = Math.min(1, Math.max(0, (t - ta) / (tb - ta)));
+  const d = slerpDir(da, db, u), e = slerpDir(ea, eb, u); return [d, norm(sub(e, mulv(d, dot(d, e))))];
+};
+// the line of her scabbard on every tick 62-116: m its mouth, d toward the tail, e its edge, all in ST; the hand is taken as it is solved
+function scabbardLine() {
+  const tr = new Tracks(140, IDLE_CHANNELS), out = {}; let hist = null;
+  last(tr);
+  for (let t = 62; t <= 116; t++) {
+    if (t === 62 || t === 98 || t === 103) hist = null;
+    const s = solve(tr.sample(t), t, hist), [d, e] = scabAt(t); hist = s.hist;
+    const r4 = v => v.map(x => +x.toFixed(4) + 0);
+    out[t] = {m: r4(sub(points(s.pose).hand_l, mulv(d, SCAB_HOLD))), d: r4(d), e: r4(e)};
+  }
+  return out;
+}
+
 const mk = (id, len, build, extra = {}) => ({id, len, build, handback: [len], ...extra});
 export const CLIPS = [
   mk('cs0', 1440, cs0, {grip: 'right hand, the point down until 1266', sync: [1290], slow: ['root 20-100', 'root 652-674'], slides: [[639, 641]], steps: [...CS0_PLANTS, 102, 658, 665, 672, 678, 1259, 1263, 1395, 1400, 1434, 1438],
@@ -704,9 +863,15 @@ export const CLIPS = [
   mk('repel', 140, repel, {grip: 'two hands 0-30; left hand free 30-140 (on her wrist 36-48; the throw: the right fist with the sword hooked over her sword forearm 78-96, the left hand round her wrist 86-91)', two: [[0, 26]], slides: [[61, 68], [129, 139]], steps: [34, 38, 52, 68, 72, 102, 106, 128, 132, 138],
     beats: 'high guard at KR 0-4; holds 4-22; heaves 22-26; beats her blade aside 26-30; steps in 30-36; left hand on her wrist at KW 36-48; hilt strike at KH 49; lands and hops back to f -0.7 50-52 (round X); rising cut 56; level cut 62, round her right side 62-67 (r -1.0); behind her 68; hooks her arm over the right shoulder 70-76; the throw 78-96: the right fist over her sword forearm 78-96, the left hand round her wrist 86-91 (reaching 79-85, letting go 92-97), the hips back under her, the back bent, the head ducked left: she goes over the right shoulder, low (her pelvis 0.35 b over it at 88); lets go 96, straightens and steps back to f .95 96-108; the right knee up 108-118, waiting there to 127; kick at KK 129; back-flip 132-138; idle 140',
     her: [[0, [0, 0, 1.95]], [6, [0, 0, 1.95]], [52, [0, 0, 1.1]], [68, [0, 0, 1.2]], [78, [0, 0, 1.2]], [88, [0.28, 1.4, 2.0]], [101, [0, 0, 3.0]], [108, [0, 1.76, 2.75]], [118, [0, 0.89, 2.52]], [129, [0, 0.8, 2.47]], [135, [0, 0, 8]], [140, [0, 0, 9]]]}),
-  mk('ending', 1372, ending, {cuts: [94, 166, 206, 222, 240, 256, 274, 292, 306, 378], grounded: [[378, 1372]],
+  mk('ending', 1372, ending, {cuts: [94, 122, 142, 161, 206, 222, 240, 256, 274, 292, 306, 378], grounded: [[378, 1372]],
     grip: 'right hand; two hands 56-58, 77-80, 190-204, 298-304; none from 578 on (the sword has gone)', two: [[56, 57], [77, 80], [190, 204], [298, 304]],
-    slides: [[13, 30], [49, 56], [80, 94], [108, 174], [174, 175], [187, 189], [338, 341]], steps: [18, 24, 30, 54, 172, 187, 189, 338],
-    beats: 'the ready stance 0; ducks under her cut and slips in 13-24; up, the sword over the shoulder 28-49; the clashes at KE2 56, KL2 62, KL3 70, KL4 74, KL5 77-80; knocked away 80-93; a turn over the hand 94-108, the slide to 120; the low run 122-165; the run in 166-174, coil, burst 181-187, the clash at KE5 190; in the air 206-305 (KA1 228, KA5 248, KA2 262, KA3 286, KA4 298-304); thrown apart, down at 338; crouched to 377; stands from 378; the sword up overhead 562-576, gone at 578, the arm down 588-604; nod 860; stands to 1372',
+    slides: [[13, 30], [49, 56], [80, 94], [108, 121], [172, 175], [187, 189], [338, 341]], steps: [18, 24, 30, 54, 124, 128, 132, 144, 148, 152, 156, 164, 168, 172, 187, 189, 338],
+    beats: 'the ready stance 0; ducks under her cut and slips in 13-24; up, the sword over the shoulder 28-49; the clashes at KE2 56, KL2 62, KL3 70, KL4 74, KL5 77-80; knocked away 80-93; a turn over the hand 94-108, the slide to 120; the charge at her 122-174 (0.4 b/t; set anew at 122, 142 and 161), coil, burst 181-187, the clash at KE5 190; in the air 206-305 (KA1 228, KA5 248, KA2 262, KA3 286, KA4 298-304); thrown apart, down at 338; crouched to 377; stands from 378; the sword up overhead 562-576, gone at 578, the arm down 588-604; nod 860; stands to 1372',
     her: [[0, [0, 0, 4.7]], [12, [0, 0, 4.7]], [19, [0, 0, 2.9]], [24, [0, 0, 2.9]], [32, [0, 0, 4.1]], [50, [0, 0, 4.1]], [54, [0, 0, 3.5]], [80, [0, 0, 3.5]], [90, [0, 0, 7.2]], [181, [0, 0, 11]], [187, [0, 0, 4.75]], [206, [0, 6.5, 4.75]], [306, [0, 5.5, 4.75]], [334, [0, 0, 10.5]], [378, [0, 0, 9]]]}),
+  mk('last', 140, last, {cuts: [62, 98, 103, 126], handback: [], grip: 'right hand; two hands 0-6; her scabbard in the left 62-116', two: [[0, 6]],
+    steps: [9, 19, 79, 97],
+    beats: 'the parry at KF1 0-4, pressed to 6; her figure bursts against him 7-9, guard 12; the blade sinks 13-21, still to 33; up over the head 34-37, held to 61; from 62 before the moon, her scabbard beside his head: it turns once round the hand 64-68, still to 77; opens like a door 78-79, the scabbard level (KF6), her point goes in; like stone to 94; the door shuts 94-97: her sheathed sword wrenched up out of her fingers at 95 and carried past his left side, the rising cut through KF5 at 97; the end of the cut held 98-102; from behind 103: the blade sinks to 109, looks at the sheathed sword 111, throws it at 116; the ending\'s tick 0 from 126',
+    her: [[0, [0, 0, 11.95]], [6, [0, 0, 11.95]], [53, [-.2, 0, 6.3]], [58, [-.2, 0, 4.7]], [77, [-.2, 0, 4.7]], [80, [-.12, 0, 2.54]], [84, [-.12, 0, 2.54]], [88, [-.12, 0, 2.04]], [97, [-.1, 0, 2.0]], [98, [-.1, 0, 2.2]], [103, [0, 0, 3.0]], [108, [0, 0, 4.7]]]}),
 ];
+// what `last` holds besides the sword, tick by tick (here: its poses borrow from two clips of this list)
+CLIPS.find(c => c.id === 'last').props = {scabbard: scabbardLine()};

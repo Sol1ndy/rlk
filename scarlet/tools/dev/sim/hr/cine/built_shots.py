@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """built_shots.py — 홍련's cutscene frames through the cameras AS BUILT, with her real rig and the real actor (fix lane HF-B).
 
-  python3 -I built_shots.py <roguelike> --dbg <debug dp> --rp <rp> --seq intro|cs1|repel60|repel5|ending
+  python3 -I built_shots.py <roguelike> --dbg <debug dp> --rp <rp> --seq intro|cs1|repel|last|ending
                             (--ticks a,b,c | --lines | --shots) [--actor skirk] [--ortho az,el,ext] [--stage c|n|e|s|w]
                             [--rec <cache.json>] [--cols 3] [--w 640] [-o out.jpg]
 
@@ -43,7 +43,7 @@ HERE = Path(__file__).resolve().parent
 SIM = HERE.parent.parent
 sys.path.insert(0, str(HERE.parent / 'h2'))
 CY = 201.0
-ACLIP = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending'}
+ACLIP = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'last': 'last', 'ending': 'ending'}
 FACE2_AT = 378                    # ending: the actor's root stands on ST2 from this cut on
 HEAD_H = 0.25                     # her head anchor = the centre of the 0.5-b head box
 
@@ -94,7 +94,7 @@ def main():
     ap.add_argument('dp')
     ap.add_argument('--dbg', required=True)
     ap.add_argument('--rp', required=True)
-    ap.add_argument('--seq', required=True, choices=['intro', 'cs1', 'repel60', 'repel5', 'ending'])
+    ap.add_argument('--seq', required=True, choices=['intro', 'cs1', 'repel', 'last', 'ending'])
     ap.add_argument('--ticks')
     ap.add_argument('--lines', action='store_true')
     ap.add_argument('--shots', action='store_true')
@@ -115,7 +115,7 @@ def main():
     sys.path.insert(0, str(dp / 'tools'))
     api = importlib.import_module('mboss_scarlet.api')
     SEQ = importlib.import_module('mboss_scarlet.seq')
-    seq = {'repel60': 'repel', 'repel5': 'repel'}.get(a.seq, a.seq)
+    seq = a.seq
     recs = run_records(dp, a.seq, a.stage, a.rec)[seq]
     tr = SEQ.tracks()[seq]
     lines = {i: (s, t0, n) for i, (s, t0, n) in api.LINE_AT.items() if s == seq or (seq == 'intro' and s == 'intro_end')}

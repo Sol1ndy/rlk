@@ -174,6 +174,20 @@
     32
    ]
   ],
+  "lotus_petal": [
+   [
+    1,
+    64,
+    112
+   ]
+  ],
+  "solid": [
+   [
+    1,
+    16,
+    16
+   ]
+  ],
   "ghost_burst": [
    [
     2,
@@ -423,6 +437,14 @@
   "lotus_1": [
    32,
    32
+  ],
+  "lotus_petal": [
+   64,
+   112
+  ],
+  "solid": [
+   16,
+   16
   ],
   "ghost_burst_1": [
    64,
@@ -1162,6 +1184,22 @@
    "texture": "rlk:mboss/hr_kit/lotus_1",
    "desc": "open crimson lotus, base at b 0"
   },
+  "lotus_petal": {
+   "plane": "flat",
+   "px": [
+    64,
+    112
+   ],
+   "extent": [
+    -0.2857,
+    0.2857,
+    0,
+    1
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/lotus_petal",
+   "desc": "one petal of the great lotus, 0.5714 wide, its foot at b 0, its point at 1 (tinted)"
+  },
   "ghost_burst_1": {
    "plane": "face",
    "px": [
@@ -1401,6 +1439,22 @@
    "tint": "neutral",
    "texture": "rlk:mboss/hr_kit/light_column",
    "desc": "thin light beam along +z (tinted)"
+  },
+  "rod": {
+   "plane": "lance",
+   "px": [
+    16,
+    16
+   ],
+   "extent": [
+    -0.5,
+    0.5,
+    0,
+    1
+   ],
+   "tint": "neutral",
+   "texture": "rlk:mboss/hr_kit/solid",
+   "desc": "a rod of light along +z with a hard edge (tinted): for a picture in flat colours"
   },
   "qcore": {
    "plane": "lance",
@@ -7915,8 +7969,8 @@
    "desc": "the same for a strip, frame 2 (tinted)"
   }
  },
- "atlas_px_new": 257536,
- "sprite_px": 253440,
+ "atlas_px_new": 264960,
+ "sprite_px": 260864,
  "sprite_cap": 320000,
  "gate_icon_px": 4096,
  "presets": {
@@ -8754,6 +8808,102 @@
    "args": [],
    "doc": "A8.9 the lunge goes home (a segment of the gauge is left; at the player's spot on the floor): her cut stands level across the picture behind the player, white and pink rays and torn dashes fly out from the chest, light and reeds go up on both sides of the feet, the ground is pink; gone after 10 t.",
    "cards": 0,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_apart": {
+   "args": [],
+   "doc": "L1 the blow the actor holds off belongs to a shadow (at its chest): it bursts into great petals, black, crimson and magenta, that fly after the lens as it is thrown back; gone after 11 t.",
+   "cards": 16,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_rise": {
+   "args": [],
+   "doc": "L2 one of the eight rises out of the reeds (on the floor under it): a thin ring of magenta light runs outward over their ears, torn ears fly up.",
+   "cards": 6,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_cue": {
+   "args": [],
+   "doc": "L3 the eight strike in the same tick, 7 t from now (over each of them, seen from straight above): the star of a blow that can be parried, larger.",
+   "cards": 2,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_ring": {
+   "args": [],
+   "doc": "L3 the flower of light flies apart (its heart): a ring of light runs out over the reeds, great petals with it; seen from above, and three ticks later from the ground.",
+   "cards": 26,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_blue": {
+   "args": [],
+   "doc": "L5 she sets herself for the thrust that no guard stops (@s = the body: round it): a blue ring draws together behind her as the lens sees her, 4 t, and bursts as she goes; the tell of the blue dash in a quarter of its time.",
+   "cards": 0,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_twirl": {
+   "args": [],
+   "doc": "L4 he turns the scabbard once round his hand (his fist): a thin pale ring in the air, 5 t.",
+   "cards": 0,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_catch": {
+   "args": [],
+   "doc": "L4 a hand closes on the scabbard (at the hand): a small star, a ring, three petals.",
+   "cards": 4,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_hold": {
+   "args": [],
+   "doc": "L6 her hand closes on the sheathed sword (at the hand, 1.5 b from the lens): last_catch in small.",
+   "cards": 1,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_draw": {
+   "args": [],
+   "doc": "L6 she draws (before her at the height of the blade, to the lens): the cut lies in the plane of the eye, so all that is seen of it is one line of light, from one side of the picture to the other; it thins out in 5 t. A small star where the blade leaves the scabbard.",
+   "cards": 1,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_squeeze": {
+   "args": [],
+   "doc": "L5 her blade goes home in her own scabbard: the light on it is squeezed out at the mouth (there, turned as the blade points away from the lens): a star, needles of light round it, 4 t.",
+   "cards": 12,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_cres": {
+   "args": [],
+   "doc": "L5 the one cut (the middle of the way his blade takes, turned to the lens at his right): the crescent of light it leaves, in one stroke. Its plane leans away from the lens: it lies before the two at the ground and behind her above her hip, so it goes through her. It stands still: for these ticks the picture is printed in two colours (rlk:last_ink); 6 t.",
+   "cards": 0,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
+  "last_gust": {
+   "args": [],
+   "doc": "L6 the cut goes on down the field at the lens, which stands on the left of its way: a step of 1.8 b (on the floor at the middle of it, turned along it): light and torn reeds go up like a wall on the far side, great petals fly along the way and out to the far side, none at the lens, a pale blue strip on the ground; gone after 10 t.",
+   "cards": 5,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -9969,6 +10119,18 @@
   "ring_in": 50,
   "blade_fire": 50,
   "lunge_hit": 50,
+  "last_apart": 50,
+  "last_rise": 50,
+  "last_cue": 50,
+  "last_ring": 50,
+  "last_blue": 50,
+  "last_twirl": 50,
+  "last_catch": 50,
+  "last_hold": 50,
+  "last_draw": 50,
+  "last_squeeze": 50,
+  "last_cres": 50,
+  "last_gust": 50,
   "silk_dash": 53,
   "cross_beam": 56,
   "prop/disc": 90,

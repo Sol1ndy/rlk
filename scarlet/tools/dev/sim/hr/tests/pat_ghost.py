@@ -2,7 +2,7 @@
 """pat_ghost.py: the gauntlets G1 (a8, 60 %) and G2 (a13, 5 %) of the rebuilt 홍련 fight (hr_design §1.2, §2.4, §6.1; lane
 H1): both scripts' made / lock / strike, every cut a parryable disc with the cue at its lock, gaps >= 14 t; a perfect parry
 on a cut takes exactly one segment, a perfect dodge / a tier 2 / a tier 1 parry / walking out take none; 5 perfect parries
--> the repel starts in the judge tick, 4 -> the fail of each gauntlet; no balance pip leaves during a gauntlet (#mbBalOff);
+-> its counter scene starts in the judge tick, 4 -> the fail of each gauntlet; no balance pip leaves during a gauntlet (#mbBalOff);
 a pause / a reload restarts it through lead_re {g} with the gauge 5/5.
     python3 pat_ghost.py <roguelike>      (from a copy of tools/dev/sim outside the datapack)
 """
@@ -95,7 +95,7 @@ for g in api.GAUNTLETS:
     run(s, t0, h + 3, each=walk)
     ck(f'{g}: walking out of the locked disc: no hit, no segment', not [x for x in s.judged if x['t'] >= t0 + h - 1] and H.hr(s, '#gau') == MAXG)
 
-    # 5 perfect parries -> the repel starts in the judge tick; 4 -> the fail
+    # 5 perfect parries -> the counter scene (G1 the repel, G2 `last`) starts in the judge tick; 4 -> the fail
     for n in (5, 4):
         s, t0 = start(g, revive=40 if g == 'a13' else 0)
         for c in cuts[:n]:
@@ -110,9 +110,9 @@ for g in api.GAUNTLETS:
         H.heal(s)
         H.world_h1(s)
         if n == 5:
-            ck(f'{g}: gauge 0 at the judge: the repel starts in the judge tick (#sqn repel, cine, the gauge 0)',
+            ck(f'{g}: gauge 0 at the judge: its counter scene starts in the judge tick (#sqn, cine, the gauge 0)',
                (H.hr(s, '#sqn'), H.hr(s, '#ph'), s.sc('#mbCine', 'mb'), H.hr(s, '#pat')) ==
-               (S.SEQ_ID['repel'], api.PH['cs2' if g == 'a8' else 'cs3'], 1, 0),
+               (S.SEQ_ID['repel' if g == 'a8' else 'last'], api.PH['cs2' if g == 'a8' else 'cs3'], 1, 0),
                (H.hr(s, '#sqn'), H.hr(s, '#ph'), s.sc('#mbCine', 'mb'), H.hr(s, '#pat')))
             ck(f'{g}: no g_deflect clip is played', not [c for t, c in s.rigl if c.endswith('g_deflect')])
         elif g == 'a8':

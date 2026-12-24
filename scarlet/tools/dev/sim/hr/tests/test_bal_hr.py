@@ -2,7 +2,7 @@
 """test_bal_hr.py: 홍련's balance adapter on the new combat (hr_design §1.3-1.5, §6.1; lane H1; replaces her rows of
 bal/tests/test_bal_boss.py): the groggy = grog_in -> down -> kipup in its last 20 t, 100 t, hittable, damage taken x 1.30;
 every bal_ok refusal leaves the break pending and it starts at the first allowed tick; no balance damage in the lead-ins /
-gauntlets (#mbBalOff) and the cutscenes; the floor rule (a pending break is dropped, bal 3); + 3 after the repel {at:60};
+gauntlets (#mbBalOff) and the cutscenes; the floor rule (a pending break is dropped, bal 3); + 3 after the repel;
 a floor reached while groggy cuts it to its kip-up; the perfect-parry flinch (PP_FLINCH). Review H-A: HA-02 hits during the
 groggy queue no reaction (the counter, the flinch, A6): the first pattern after it starts after the full recovery, as
 without hits; HA-04 /reload during the groggy: she lies in the down loop at once, the kip-up at 20 left (from its tick);
@@ -286,13 +286,13 @@ H.until_h1(s, lambda s: (H.bal(s, 'grgT') or 0) > 0, 60, each=lambda s: H.heal(s
 ck('HA-05 a4: ... and starts once she has landed', (H.bal(s, 'grgT') or 0) > 0 and abs(H.body_of(s).pos[1] - api.CY) < 0.06,
    (H.bal(s, 'grgT'), H.body_of(s).pos[1]))
 
-# ---- + 3 after the repel {at:60}
+# ---- + 3 after the repel
 s = fresh()
 b = H.body_of(s)
 s.setsc(('e', b.id), 'bal', 5)
 H.test_id(s, 22)                                   # G1 with the gauge at 0 -> the repel -> P2
 H.until_h1(s, lambda s: H.hr(s, '#ph') == api.PH['p2'], api.JUDGE_T['a8'] + api.SEQ_LEN['repel'] + 10, each=lambda s: H.heal(s))
-ck(f'after the repel {{at:60}}: balance + {api.BAL["after_repel"]}', H.bal(s) == 5 + api.BAL['after_repel'], H.bal(s))
+ck(f'after the repel: balance + {api.BAL["after_repel"]}', H.bal(s) == 5 + api.BAL['after_repel'], H.bal(s))
 ck(f'... and P2 at once with a {api.P2_RECOVER}-t recovery, balance damage on', (H.hr(s, '#ph'), s.sc('#mbBalOff', 'mb')) == (api.PH['p2'], 0)
    and (H.hr(s, '#rec') or 0) >= api.P2_RECOVER - 1, (H.hr(s, '#ph'), H.hr(s, '#rec')))
 

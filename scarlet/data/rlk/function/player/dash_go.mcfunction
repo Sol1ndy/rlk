@@ -10,6 +10,8 @@ scoreboard players set @s atkHit 0
 scoreboard players set @s atkBuf 0
 scoreboard players set @s dgBuf 0
 scoreboard players set @s atkCD 0
+# 기다리던 버스트 스킬의 명령도 버린다(나중에 누른 것이 나간다)
+execute if score #rq sk matches 11..14 run scoreboard players set #rq sk 0
 execute at @e[tag=rlk_body,limit=1] run function rlk:player/dodge/snd_step
 execute at @e[tag=rlk_body,limit=1] run particle minecraft:cloud ~ ~0.15 ~ 0.2 0.03 0.2 0.01 3
 # 현재 이동 입력 방향(없으면 시선 방향)으로 이동 시작

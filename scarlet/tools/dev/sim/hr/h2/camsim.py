@@ -37,6 +37,8 @@ What it adds to ScSim:
 - the hold's attribute modifiers (s.mods(e)), the sidebar (s.sidebar), action bars (s.abar; tellraws are cmsim's s.tells), the
   input predicates rlk:in_jump / in_f / in_b / in_l / in_r / in_sprint (e.data['keys']), data merge on the cameras and
   their texts (teleport_duration, OnGround, text, background), the passengers of a summon (the texts).
+- (12-24e) 화면에 걸린 효과 s.st(pl)['fx'](posteffect add / remove / clear)와 전장의 달 s.moon(view/moon/set 의 인자, None = 제자리): 풀렸다가 다시 잡힌
+  장면이 제 화면을 되찾는지 보는 데 쓴다.
 """
 import math
 import re
@@ -62,7 +64,7 @@ GM = ('survival', 'creative', 'adventure', 'spectator')
 MODULE_TICKS = ('rlk:mboss/d/tick', 'rlk:mboss/d/intro_tick', 'rlk:mboss/d/death_tick')
 VIEW_EMPTY = ('rlk:view/ride_apply', 'rlk:view/menu_do', 'rlk:view/burst_camera_tick', 'rlk:view/map_tick', 'rlk:view/move', 'rlk:view/sprint_fov',
               'rlk:view/av_tick', 'rlk:view/aim', 'rlk:view/slow', 'rlk:view/mob_aggro', 'rlk:boss/raiden/camera/hold',
-              'rlk:view/sel_xhair', 'rlk:view/xhair', 'rlk:view/hand_wrap')
+              'rlk:view/xhair', 'rlk:view/hand_wrap')
 SEAT_UP = 1.9          # the seat above the avatar's feet, the riding player above the seat (positions only for show)
 
 
@@ -95,6 +97,7 @@ class CamSim(H.ScSim):
         self.cam_packets = []         # (tick, entity id | None, applied by the client)
         self.sidebar = 'stacks'
         self.abar = []
+        self.moon = None              # the last view/moon/set (its macro), None = home
         self.all_sent, self.all_segs = [], []   # every rotation sent for a camera (tick, rot); every interpolation the client ran (tick, length)
 
     # ------------------------------------------------------------------ player state
@@ -266,6 +269,18 @@ class CamSim(H.ScSim):
 
     def cmd(self, t, ctx):
         c = t[0]
+        if c == 'posteffect':
+            self.ncmd += 1
+            es = self._targets(t[2], ctx)
+            for e in es:
+                on = self.st(e).setdefault('fx', [])
+                if t[1] == 'clear':
+                    on.clear()
+                elif t[1] == 'add' and t[3] not in on:
+                    on.append(t[3])
+                elif t[1] == 'remove' and t[3] in on:
+                    on.remove(t[3])
+            return 1 if es else 0
         if c == 'summon' and len(t) > 5 and f'"{CAM_TAG}"' not in t[5]:
             n0 = len(self.ents)
             r = super().cmd(t, ctx)
@@ -406,6 +421,8 @@ class CamSim(H.ScSim):
         if self.view_on:
             if fid in VIEW_EMPTY:
                 return 1
+            if fid in ('rlk:view/moon/set', 'rlk:view/moon/home'):
+                self.moon = dict(macro) if macro else None
             hook = {'rlk:view/spawn': self.v_spawn, 'rlk:view/ride_tick': self.v_ride_tick, 'rlk:view/hold': self.v_hold,
                     'rlk:view/fps_tick': self.v_fps, 'rlk:view/fresh': self.v_fresh}.get(fid)
             if hook:

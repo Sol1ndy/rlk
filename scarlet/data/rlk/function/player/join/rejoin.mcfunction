@@ -10,6 +10,9 @@ function rlk:player/dodge/cut
 attribute @s minecraft:movement_speed modifier remove rlk:beat_fov
 scoreboard players set @s pbTint 0
 scoreboard players set @s pbGlow 0
+# 연출 카메라에 잡힌 채로 나갔으면 한 번 푼다. 장면이 아직 돌고 있으면(서버에서 엔딩 중에 끊겼을 때) 다음 틱에 다시 잡으면서 화면 효과 · 달 · 배우까지
+# 되돌린다(boss/scarlet/seq/*/lock · again)
+function rlk:mboss/cam/release
 # 나갈 때 걸려 있던 화면 효과는 플레이어 데이터에 남아 다시 걸린 채로 들어온다
 function rlk:view/post/clear
 scoreboard players set #warm sk 0

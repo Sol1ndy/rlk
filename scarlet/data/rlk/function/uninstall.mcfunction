@@ -51,6 +51,7 @@ execute as @a run attribute @s minecraft:jump_strength modifier remove rlk:swing
 tag @a remove rlk_sw13
 tag @e remove rlk_mob
 clear @a *[minecraft:custom_data~{rlk_ui:{}}]
+clear @a *[minecraft:custom_data~{rlk_off:1b}]
 # 속성 원복
 execute as @a run attribute @s minecraft:max_health base set 20
 execute as @a run attribute @s minecraft:movement_speed base set 0.1
@@ -124,7 +125,7 @@ scoreboard objectives remove moveSpeed
 scoreboard objectives remove msid
 scoreboard objectives remove pid
 scoreboard objectives remove rcT
-scoreboard objectives remove spkP
+scoreboard objectives remove dgKey
 scoreboard objectives remove rcU
 scoreboard objectives remove stepT
 scoreboard objectives remove stunT

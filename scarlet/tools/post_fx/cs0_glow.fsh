@@ -9,7 +9,7 @@ void main() {
         float w = smoothstep(0.62, 0.94, rlk_luma(c));
         s += c * w;
         sum += 1.0;
-        near += step(0.05 / 1.45, texture(DepthSampler, uv).r);
+        near += step(0.05 / 0.30, texture(DepthSampler, uv).r);
     }
     fragColor = vec4(s / sum, near / sum);
 }

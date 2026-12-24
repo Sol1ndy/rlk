@@ -8,6 +8,7 @@ execute if score #sqn hr matches 4 run function rlk:boss/scarlet/seq/repel/cance
 execute if score #sqn hr matches 5 run function rlk:boss/scarlet/seq/lead5/cancel
 execute if score #sqn hr matches 6 run function rlk:boss/scarlet/seq/lead_re/cancel
 execute if score #sqn hr matches 7 run function rlk:boss/scarlet/seq/ending/cancel
+execute if score #sqn hr matches 8 run function rlk:boss/scarlet/seq/last/cancel
 scoreboard players set #pat hr 0
 scoreboard players set #pt hr 0
 scoreboard players set #done hr 0
@@ -19,6 +20,7 @@ scoreboard players set #grs hr 0
 scoreboard players set #rp hr 0
 scoreboard players set #ppf hr 0
 scoreboard players set #ultq hr 0
+scoreboard players set #hp0 hr 0
 scoreboard players set #skc hr 0
 scoreboard players set #skd hr 0
 scoreboard players set #sks hr 0

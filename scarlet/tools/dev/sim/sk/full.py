@@ -39,6 +39,8 @@ class Full(H.H1Sim):
         except (NotImplementedError, KeyError, IndexError, ValueError, TypeError, AttributeError, RuntimeError, AssertionError) as e:
             k = (self.stack[-1] if self.stack else '', type(e).__name__, str(e)[:60]); self.errors[k] = self.errors.get(k, 0) + 1; return 0
     def select(self, sel, ctx):
+        if 'type=minecraft:item,nbt=' in sel:          # weapons on the ground (the simulator itself does not read nbt)
+            r = [e for e in super().select(sel.replace(',limit=1', ''), ctx) if ('rlk_off' if 'rlk_off' in sel else 'rlk_ui') in ((e.data.get('inv') or {}).get('contents') or {}).get('c', {}).get('minecraft:custom_data', {})]; return r[:1] if ',limit=1' in sel else r
         m = re.search(r'gamemode=(!?)(\w+)', sel); r = super().select(sel, ctx)
         return r if not m else [e for e in r if (e.data.get('gm', 'adventure') == m[2]) != (m[1] == '!')]
     def data_get(self, toks, ctx):
@@ -54,13 +56,18 @@ PZ.slot_names = lambda spec: [f'hotbar.{SLOT[0]}'] if spec in ('weapon', 'weapon
 TICK = [l for l in (DP / 'data/rlk/function/tick.mcfunction').read_text(encoding='utf-8').split('\n') if l.strip() and not l.startswith('#')]
 def L(a, b=None): i = next(i for i, l in enumerate(TICK) if a in l); return TICK[i:(next(j for j, l in enumerate(TICK) if b in l) if b else i) + 1]
 PRE, PT, MAIN, NEAR, MAN = L('#now cb run time query', 'player/def/box_end'), L('function rlk:player/tick'), L('function rlk:mboss/main'), L('mboss/near_all'), L('atkblock_manage')
-def tick(s, keys='', f=False, rc=False, lc=False, slot=None):
+def drop(s):
+    """the game's drop key = the dodge key (left Shift): the stack leaves the selected slot, is counted (minecraft.drop) and lies on the ground. An empty hand counts nothing: one event a tick"""
+    pl = s.pl_; me = ('e', pl.id); it = pl.data.setdefault('inv', {}).pop(f'hotbar.{SLOT[0]}', None)
+    if it: e = Ent('item', tuple(pl.pos)); e.data['inv'] = {'contents': it}; s.ents.append(e); s.setsc(me, 'dgKey', (s.sc(me, 'dgKey') or 0) + 1)
+def tick(s, keys='', f=False, rc=False, lc=False, slot=None, q=False):          # keys 'p' = the sprint key = the burst key (left Alt), held; q = the drop key = the dodge
     pl = s.pl_; s.t += 1; s.keys = set(keys); inv = pl.data.setdefault('inv', {})
     if slot is not None: s.slot = SLOT[0] = slot
     if f:                                                          # F: the client swaps the hands
         h, o = f'hotbar.{SLOT[0]}', 'weapon.offhand'; a, b = inv.pop(h, None), inv.pop(o, None)
         if a: inv[o] = a
         if b: inv[h] = b
+    if q: drop(s)
     sh = next((e for e in s.ents if e.alive and 'atkBlock' in e.tags), None)
     if sh:
         if rc: sh.data['interaction'] = {'timestamp': s.t}
@@ -73,6 +80,8 @@ def tick(s, keys='', f=False, rc=False, lc=False, slot=None):
 def begin():
     s, pl = setup(cls=Full); s.pl_ = pl
     s.setsc('#10', 'tmp', 10)
+    for l in (DP / 'data/rlk/function/load.mcfunction').read_text(encoding='utf-8').split('\n'):          # the start values of the dodge key's filter
+        if '#dk' in l and not l.startswith('#'): s.cmd(split(l), C0)
     for k in ('rlk:player/die', 'rlk:combat/input/poll_attack', 'rlk:combat/input/poll_right', 'rlk:player/knockback/start', 'rlk:player/hurt_do'): s.cache.pop(k, None)
     assert fight(s); s.setsc(('e', pl.id), 'pid', 1); s.setsc(('e', pl.id), 'init', 1); s.call('rlk:char/setup', C0); s.call('rlk:player/reset_one', Ctx(pl, tuple(pl.pos), tuple(pl.rot)))
     return s, pl

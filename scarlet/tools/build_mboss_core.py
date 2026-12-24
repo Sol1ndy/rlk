@@ -594,12 +594,15 @@ w('world', '''
 # The libraries are scanned only while their activity flag is set (#mbMvOn #mbHzOn #mbPlOn: set when
 # one is created, kept by every live one in its tick, so the scan stops one tick after the last one ends).
 execute unless entity @a[tag=player,limit=1] run return run function rlk:mboss/pause_tick
+# 12-24e: 연출 카메라에 잡힌 플레이어의 아바타나 카메라가 없어졌으면 먼저 다시 만든다: 몸이 없다고 멈추면 잠금이 풀리고 장면의 나머지를 건너뛴다
+# (쓰러진 플레이어는 뺀다: 그때의 아바타는 사망 연출의 것이다)
+execute as @a[tag=player,tag=@CAMH@,limit=1] unless score @s dead matches 1 run function rlk:mboss/cam/av
 scoreboard players set #mbP mb 0
 execute if entity @a[tag=player,scores={dead=1}] run scoreboard players set #mbP mb 1
 execute unless entity @e[tag=rlk_body,limit=1] run scoreboard players set #mbP mb 1
 # 12-22c: the player came (back) into a running fight (player/join/rejoin sets #mbRj 60): 3 s of pause, so that the first hit does
-# not land behind the client's loading screen
-execute if score #mbRj mb matches 1.. run scoreboard players set #mbP mb 1
+# not land behind the client's loading screen. 엔딩(#mbSt 2)에는 맞을 것이 없으므로 쉬지 않는다: 쉬는 동안 잠금이 풀려 걸어 다닐 수 있었다
+execute if score #mbRj mb matches 1.. unless score #mbSt mb matches 2 run scoreboard players set #mbP mb 1
 execute if score #mbRj mb matches 1.. run scoreboard players remove #mbRj mb 1
 execute if score #mbP mb matches 1 run return run function rlk:mboss/pause_tick
 execute if score #mbPause mb matches 1 run function rlk:mboss/resume
@@ -1718,7 +1721,9 @@ w('cam/spawn', [
     '# FN-cam: the two cameras at the execution position (idempotent: a camera that exists is left where it is). Empty',
     '# item_displays (nothing is drawn, also not to a spectator), each carrying its dialogue line and its hint (text_displays,',
     '# empty until mboss_lib.cam_line / cam_hint fill them); rlk_mb_aux: they go with the fight\'s helper entities.',
-    *[f'execute unless entity {L.cam_sel(i)} run summon minecraft:item_display ~ ~ ~ {cam_nbt(L.CAM_TAGS[i], L.CAM_TEXT_OF[i])}' for i in (1, 2)]])
+    '# #mbCamS mb 1: 카메라가 서 있어야 한다. 이때 없어지면 다시 만든다(mboss/cam/av). mboss/cam/kill 이 0 으로 되돌린다',
+    *[f'execute unless entity {L.cam_sel(i)} run summon minecraft:item_display ~ ~ ~ {cam_nbt(L.CAM_TAGS[i], L.CAM_TEXT_OF[i])}' for i in (1, 2)],
+    'scoreboard players set #mbCamS mb 1'])
 w('cam/grid', [
     '# FN-cam (@s = a camera or a helper marker standing AT a viewpoint, aimed): its rotation onto the grid the client gets',
     f'# (360 / 256 = {L.num(L.CAM_GRID, 5)} degrees, the nearest step: half a step is added, the byte index floored and written back',
@@ -1745,7 +1750,8 @@ w('cam/spawn_at', [
     '# FN-cam: camera $(id) (1 = rlk_mb_cam1, 2 = rlk_mb_cam2) for the viewpoint at the execution position looking along the',
     '# execution rotation: a one-tick marker takes the pose, mboss/cam/grid puts its rotation on the grid and moves it 4',
     '# blocks forward, the camera is summoned there with that rotation in its NBT (its first frame on the client is this',
-    '# pose). Idempotent per camera.',
+    '# pose). Idempotent per camera. #mbCamS mb 1: mboss/cam/spawn 과 같다',
+    'scoreboard players set #mbCamS mb 1',
     '$execute if entity @e[type=minecraft:item_display,tag=rlk_mb_cam$(id),limit=1] run return 0',
     'summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_mb_camr"]}',
     f'execute as {CAMR} run tp @s ~ ~ ~ ~ ~',
@@ -1763,8 +1769,10 @@ TXT_BLANK = '{text:"",background:0}'
 w('cam/kill', f"""
 # FN-cam: the cameras and their texts gone (a module's sequence end / cancel / cleanup), the stored line and hint blank
 # (new cameras start without a text). A player still spectating one falls back to their own view by the game itself;
-# rlk:tick's release (the request has stopped) puts them back.
+# rlk:tick's release (the request has stopped) puts them back. #mbCamS mb 0 (12-24e): 일부러 지웠다. 장면이 틱 사이에 취소되면 플레이어는 다음 틱의
+# 끝에야 풀리는데, 그 틱의 mboss/cam/av 가 카메라를 다시 만들면 지울 사람이 없는 카메라가 남는다
 kill @e[tag={L.CAM_PART_TAG}]
+scoreboard players set #mbCamS mb 0
 data modify storage {L.CAM_TXT_STORE} set value {{line:{TXT_BLANK},hint:{TXT_BLANK}}}
 """)
 
@@ -1793,14 +1801,17 @@ w('cam/hold', f"""
 # No fight any more (the request outlived it): the request is dropped and the player released.
 execute unless score #mbLive mb matches 1 run scoreboard players set #mbCam mb 0
 execute unless score #mbLive mb matches 1 run return run function rlk:mboss/cam/release
-# The player is their own body (developer mode; the tick after a relog or a /reload rebuilt the view: no avatar to
-# leave behind): never locked, and a player who still carries the hold from before is released.
-execute if entity @s[tag=rlk_body] run return run function rlk:mboss/cam/release
-execute unless entity @e[tag=rlk_av,limit=1] run return run function rlk:mboss/cam/release
-# The live camera is gone (killed): the player is not left a free spectator; the lock comes back with the camera.
-execute if score #mbCamId mb matches 2 unless entity @CAM2@ run return run function rlk:mboss/cam/release
-execute unless score #mbCamId mb matches 2 unless entity @CAM1@ run return run function rlk:mboss/cam/release
+# 개발자 모드에서는 플레이어가 몸이다: 잡지 않고, 잡힌 채로 켰으면 푼다.
+execute if score @s devMode matches 1 run return run function rlk:mboss/cam/release
+# 12-24e: 그 밖에는 요청이 있는 동안 놓지 않는다. 예전에는 아바타나 비추던 카메라가 한 틱만 없어도 여기서 풀었고, 장면은 그 뒤로 다시 잡지 않았다.
+# 아바타가 없으면 다시 만들고(mboss/cam/av; 이미 잡혀 있으면 mboss/world 가 틱마다 카메라와 함께 먼저 본다), 두 카메라 가운데 없는 것은 플레이어가 있는 자리에 다시 만든다:
+# 서버는 관전 중인 플레이어를 비추는 카메라의 자리와 방향에 두므로 화면이 그대로 이어지고, 다음 키나 다음 컷부터 모듈의 줄이 새 카메라를 옮긴다.
+execute unless entity @s[tag=@CAMH@] run function rlk:mboss/cam/av
+execute unless entity @CAM1@ at @s positioned ^ ^ ^-{L.num(L.CAM_BACK)} run function rlk:mboss/cam/anew {{id:1}}
+execute unless entity @CAM2@ at @s positioned ^ ^ ^-{L.num(L.CAM_BACK)} run function rlk:mboss/cam/anew {{id:2}}
 execute unless entity @s[tag=@CAMH@] run function rlk:mboss/cam/hold_in
+# 잡혀 있는 동안 다른 것이 게임 모드를 바꾸면(F3+N · F3+F4 · 명령) 카메라가 풀려 걸어 다닐 수 있다: 관전 모드로 되돌린다. 돌려줄 모드는 잡힐 때 적어 둔 것이다
+execute unless entity @s[gamemode=spectator] run gamemode spectator @s
 # The game's own player tick runs after every function and ends a spectate while Shift is down (ServerPlayer.tick:
 # wantsToStopRiding -> setCamera(self)); right after that it fires the `tick` advancement trigger. Revoking the
 # advancement arms it for this tick: its reward mboss/cam/post spectates again in the same server tick.
@@ -1824,6 +1835,32 @@ function rlk:mboss/cam/veil
 execute if score #mbCamId mb matches 2 run return run spectate @CAM2@
 spectate @CAM1@
 """)
+w('cam/av', '''
+# FN-cam (12-24e): @s = 연출 카메라에 잡힌, 또는 이번 틱에 잡힐 플레이어. 잡혀 있는 동안에는 view/tick 이 쉬므로, 아바타가 지워졌거나 시점을 새로 만들면서
+# (view/fresh: 재접속) 몸 표식 rlk_body 가 플레이어에게 넘어와 있으면 여기서 아바타를 다시 만들고 표식을 돌려준다. 자리는 잡힐 때 적어 둔 아바타의
+# 자리(rlk:mboss camret), 적어 둔 것이 없으면 평소처럼 플레이어의 자리(view/new). 개발자 모드에서는 플레이어가 몸이므로 만들지 않는다.
+# 잡혀 있는 동안 없어진 카메라도 여기서 먼저 만든다: 전투 틱의 맨 앞(mboss/world)이라 이번 틱의 카메라 줄이 새 카메라에 그대로 듣는다
+# (#mbCamS mb 0: 장면이 스스로 지운 것은 만들지 않는다)
+execute if score #mbCamS mb matches 1 if entity @s[tag=@CAMH@] unless entity @CAM1@ at @s positioned ^ ^ ^-@BACK@ run function rlk:mboss/cam/anew {id:1}
+execute if score #mbCamS mb matches 1 if entity @s[tag=@CAMH@] unless entity @CAM2@ at @s positioned ^ ^ ^-@BACK@ run function rlk:mboss/cam/anew {id:2}
+execute if entity @e[tag=rlk_av,limit=1] unless entity @s[tag=rlk_body] run return 0
+execute if score @s devMode matches 1 run return 0
+execute unless entity @e[tag=rlk_av,limit=1] if data storage rlk:mboss camret.x run function rlk:mboss/cam/av_at with storage rlk:mboss camret
+execute unless entity @e[tag=rlk_av,limit=1] run function rlk:view/new
+# 새 아바타도 남은 장면 동안 화면에 보이지 않게 줄인다(mboss/cam/veil_in 은 잡히는 틱에 한 번 돈다: 잡히기 전이면 그때 돈다)
+execute if entity @s[tag=@CAMH@] run function rlk:mboss/cam/veil_in
+execute if entity @e[tag=rlk_av,limit=1] run tag @s remove rlk_body
+'''.replace('@BACK@', L.num(L.CAM_BACK)))
+w('cam/anew', f'''
+# FN-cam (12-24e): 장면 한가운데에서 없어진 카메라 {{id:1|2}} 를 실행 자리에 다시 만든다 (mboss/cam/av · hold). {' '.join(L.CAM_NEW)} 1 은 모듈에게 알리는 값이다:
+# 이 카메라를 놓은 지난 줄이 함께 사라졌다 (홍련: seq/<이름>/recam 이 두 틱 전부터의 카메라 줄을 다시 돌리고 0 으로 되돌린다).
+$function rlk:mboss/cam/spawn_at {{id:$(id)}}
+scoreboard players set {' '.join(L.CAM_NEW)} 1
+''')
+w('cam/av_at', '''
+# FN-cam: 아바타를 {x,y,z}(rlk:mboss camret) 자리에 다시 만든다 (@s = 플레이어; mboss/cam/av). 좌표 쓰는 법은 mboss/cam/ret 과 같다.
+$execute in minecraft:overworld positioned 0.0 0.02 0.0 positioned ~$(x) ~$(y) ~$(z) run function rlk:view/spawn
+''')
 _VEIL_SHRINK = L.num(L.CAM_GHOST_SCALE - 1, 4)
 w('cam/veil_in', [
     '# FN-cam, the first held tick (round Y, lane YC): the two living entities of a hold - the boss body (a husk) and the',
@@ -1904,9 +1941,10 @@ CINE_STOP = (L.FN / 'char/cine/stop.mcfunction').exists()     # lane H3's actor 
 w('cam/release', f"""
 # FN-cam: the hand-back (@s = a player; a no-op unless they carry the hold tag, so it is idempotent). Called by rlk:tick
 # when the request has stopped (a sequence's end / cancel / skip to an unlocked state, a pause: death,
-# a missing player or body), by mboss/cam/hold (no fight, the live camera gone), by cleanup_fight
-# (won, cancelled, cleanup, abort, the tests, uninstall) and by mboss/init (/reload); a player who logged out held is
-# released by rlk:tick in their first tick back. Un-spectate, the stored game mode and the hold's attribute modifiers
+# a missing player or body), by mboss/cam/hold (no fight, the developer mode), by cleanup_fight
+# (won, cancelled, cleanup, abort, the tests, uninstall), by mboss/init (/reload) and by player/join/rejoin (a player who
+# logged out held). 장면이 아직 잠금 구간 안이면 모듈이 다음 틱에 다시 잡고 여기서 걷은 것을 되돌린다
+# (tools/mboss_scarlet/seq.py 의 lock · again). Un-spectate, the stored game mode and the hold's attribute modifiers
 # back, back to the avatar's place facing the boss, on the F5 seat again; the cinematic actor goes and the avatar shows
 # (char/cine/stop, when lane H3's exists). This pack shows no sidebar.
 execute unless entity @s[tag=@CAMH@] run return 0

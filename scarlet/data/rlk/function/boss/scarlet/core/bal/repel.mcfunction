@@ -1,4 +1,4 @@
-# hr_design §1.3: after repel {at:60} (@s = body): balance + 3 pips (at most her maximum; the video's
+# hr_design §1.3: after the repel (@s = body): balance + 3 pips (at most her maximum; the video's
 # single refill). Nothing while a groggy runs or without a gauge.
 execute unless score @s balMax matches 1.. run return 0
 execute if score @s grgT matches 1.. run return 0

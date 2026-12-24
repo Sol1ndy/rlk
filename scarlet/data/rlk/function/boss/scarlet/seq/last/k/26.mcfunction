@@ -1,0 +1,9 @@
+# last: the timeline at #sq 26 (@s = the body).
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_sh_0,limit=1] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/scarlet/sh/cross4","minecraft:custom_model_data":{colors:[1283,16276947]}}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_sh_1,limit=1] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/scarlet/sh/vert4","minecraft:custom_model_data":{colors:[1283,16276947]}}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_sh_2,limit=1] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/scarlet/sh/cross2","minecraft:custom_model_data":{colors:[1283,16276947]}}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_sh_3,limit=1] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/scarlet/sh/cross4","minecraft:custom_model_data":{colors:[1283,16276947]}}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_sh_4,limit=1] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/scarlet/sh/vert4","minecraft:custom_model_data":{colors:[1283,16276947]}}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_sh_5,limit=1] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/scarlet/sh/cross2","minecraft:custom_model_data":{colors:[1283,16276947]}}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_sh_6,limit=1] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/scarlet/sh/vert4","minecraft:custom_model_data":{colors:[1283,16276947]}}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_sh_7,limit=1] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/scarlet/sh/cross4","minecraft:custom_model_data":{colors:[1283,16276947]}}}

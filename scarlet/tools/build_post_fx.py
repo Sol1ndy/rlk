@@ -24,6 +24,9 @@
          처음 걸린 프레임의 그 자리에는 무엇이 있을지 모르므로, 쓰는 쪽이 시계를 보고 그 프레임 전에 한 번은 그려 둔다
   more   {샘플러: 자리}: pre 가 그려 둔 자리를 본 패스에서 읽는다
   head   이 효과의 .fsh 앞에 놓을 GLSL 을 주는 함수: 표나 함수를 두 효과가 함께 쓸 때
+  define {이름: 값}: 이 효과의 모든 패스 앞에 `#define` 으로 놓을 값. pre 의 셰이더도 이 효과만의 것이 된다(rlk:post/<효과>_<frag>); 그 값을 쓰지 않는
+         pre 에는 common=True 를 적어 셰이더 하나를 여러 효과가 함께 쓴다(그 효과들은 depth · clock 이 같아야 한다)
+  src    .fsh 의 이름이 효과의 이름과 다를 때. define 과 함께 쓰면 글 하나로 상수만 다른 효과를 여럿 만든다(장면의 렌즈 lens_*)
 
 변형: .fsh 에 `#define` 몇 줄과 `//@use <다른 .fsh 의 이름>` 한 줄만 적으면 그 자리에 그 파일의 글이 들어간다(부딪힘 빛 clash 의 여러 크기).
 
@@ -59,8 +62,8 @@ def load():
             table.update(own)
     for n, e in effects.items():
         assert NAME.fullmatch(n), n
-        assert (SRC / f'{n}.fsh').is_file(), f'{n}: tools/post_fx/{n}.fsh 가 없다'
-        assert set(e) <= {'depth', 'clock', 'catch', 'tex', 'pre', 'more', 'head', 'note'}, (n, sorted(e))
+        assert (SRC / f"{e.get('src', n)}.fsh").is_file(), f"{n}: tools/post_fx/{e.get('src', n)}.fsh 가 없다"
+        assert set(e) <= {'src', 'define', 'depth', 'clock', 'catch', 'tex', 'pre', 'more', 'head', 'note'}, (n, sorted(e))
         assert set(e.get('tex', {}).values()) <= set(textures), f'{n}: TEXTURES 에 없는 그림'
     return effects, textures, files
 
@@ -97,20 +100,22 @@ def blit(a, b):
 def chain(name, e, sizes):
     """({셰이더 이름: 글}, post_effect JSON)"""
     targets, passes, shaders = {'swap': {}}, [], {}
-    head = e['head']() if 'head' in e else ''
+    defs, more_head = e.get('define', {}), e['head']() if 'head' in e else ''
+    head = ''.join(f'#define {k} {v}\n' for k, v in defs.items()) + more_head
     if e.get('clock'):
         targets['clock'] = {'width': 2, 'height': 1, 'persistent': True}
         targets['clock_new'] = {'width': 2, 'height': 1}
         passes += [{'vertex_shader': VERTEX, 'fragment_shader': 'rlk:post/clock', 'inputs': [{'sampler_name': 'Prev', 'target': 'clock'}], 'output': 'clock_new',
                     'uniforms': {'ClockConfig': [{'name': n, 'type': 'float', 'value': float(v)} for n, v in (('Restart', e['clock']), ('Catch', e.get('catch', 3)))]}}, blit('clock_new', 'clock')]
-    steps = [(p['frag'], p.get('more', {}), p['out'], p.get('size'), p.get('keep')) for p in e.get('pre', [])] + [(name, e.get('more', {}), 'swap', None, None)]
-    for frag, more, out, size, keep in steps:
+    steps = [(p['frag'], more_head if p.get('common') else head, p['frag'] if p.get('common') or not defs or p['frag'].startswith(name) else f"{name}_{p['frag']}", p.get('more', {}), p['out'], p.get('size'), p.get('keep'))
+             for p in e.get('pre', [])]
+    for src, top, frag, more, out, size, keep in [*steps, (e.get('src', name), head, name, e.get('more', {}), 'swap', None, None)]:
         if keep:
             targets.setdefault(keep, {**(dict(zip(('width', 'height'), size)) if size else {}), 'persistent': True})
         assert NAME.fullmatch(frag) and set(more.values()) <= set(targets), (name, frag, more)
         targets.setdefault(out, dict(zip(('width', 'height'), size)) if size else {})
         inp = inputs_of(e, more)
-        shaders[frag] = shader(frag, inp, head)
+        shaders[frag] = shader(src, inp, top)
         passes.append({'vertex_shader': VERTEX, 'fragment_shader': f'rlk:post/{frag}', 'output': out, 'inputs': [
             {'sampler_name': k, **v, **(dict(zip(('width', 'height'), sizes[v['location'][4:]])) if 'location' in v else {})} for k, v in inp]})
         if keep:
@@ -136,7 +141,11 @@ def check(datapack, effects):
     print(f'화면 효과 {len(effects)}개, 데이터팩이 거는 것 {len(calls)}개' + (f', 아무도 걸지 않는 것: {", ".join(idle)}' if idle else ''))
 
 
+WRITTEN = set()                        # 이번에 쓴 파일(build 가 예전 효과의 것을 지울 때 본다)
+
+
 def write(p, data):
+    WRITTEN.add(p)
     p.parent.mkdir(parents=True, exist_ok=True)
     data = data if isinstance(data, bytes) else data.encode('utf-8')
     if p.is_file() and p.read_bytes() == data:
@@ -175,9 +184,11 @@ def build(rp, effects, textures, files):
         im.save(b, 'PNG', optimize=True)
         write(a / f'textures/effect/{n}.png', b.getvalue())
         sizes[n] = im.size
+    seen = {}
     for n, e in effects.items():
         shaders, js = chain(n, e, sizes)
         for k, text in shaders.items():
+            assert seen.setdefault(k, text) == text, f'{n}: 셰이더 {k} 의 글이 다른 효과와 다르다'
             write(a / f'shaders/post/{k}.fsh', text)
         write(a / f'post_effect/{n}.json', json.dumps(js, indent=1) + '\n')
     if effects:
@@ -192,7 +203,11 @@ def build(rp, effects, textures, files):
             x.save(b, 'PNG', optimize=True)
             x = b.getvalue()
         write(a / rel, x)
-    print(f'화면 효과 {len(effects)}개, 그림 {len(sizes)}장, 다른 파일 {len(files)}개 → {a}')
+    # 이 두 폴더에는 이 생성기의 것만 있다: 이제 만들지 않는 효과의 파일은 지운다
+    old = [p for d in ('post_effect', 'shaders/post') for p in sorted((a / d).glob('*')) if p not in WRITTEN]
+    for p in old:
+        p.unlink()
+    print(f'화면 효과 {len(effects)}개, 그림 {len(sizes)}장, 다른 파일 {len(files)}개 → {a}' + (f' (예전 것 {len(old)}개 지움: {", ".join(p.stem for p in old)})' if old else ''))
 
 
 def main():

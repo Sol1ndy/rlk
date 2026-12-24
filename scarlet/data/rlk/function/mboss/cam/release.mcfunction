@@ -1,8 +1,9 @@
 # FN-cam: the hand-back (@s = a player; a no-op unless they carry the hold tag, so it is idempotent). Called by rlk:tick
 # when the request has stopped (a sequence's end / cancel / skip to an unlocked state, a pause: death,
-# a missing player or body), by mboss/cam/hold (no fight, the live camera gone), by cleanup_fight
-# (won, cancelled, cleanup, abort, the tests, uninstall) and by mboss/init (/reload); a player who logged out held is
-# released by rlk:tick in their first tick back. Un-spectate, the stored game mode and the hold's attribute modifiers
+# a missing player or body), by mboss/cam/hold (no fight, the developer mode), by cleanup_fight
+# (won, cancelled, cleanup, abort, the tests, uninstall), by mboss/init (/reload) and by player/join/rejoin (a player who
+# logged out held). 장면이 아직 잠금 구간 안이면 모듈이 다음 틱에 다시 잡고 여기서 걷은 것을 되돌린다
+# (tools/mboss_scarlet/seq.py 의 lock · again). Un-spectate, the stored game mode and the hold's attribute modifiers
 # back, back to the avatar's place facing the boss, on the F5 seat again; the cinematic actor goes and the avatar shows
 # (char/cine/stop, when lane H3's exists). This pack shows no sidebar.
 execute unless entity @s[tag=rlk_mb_camh] run return 0

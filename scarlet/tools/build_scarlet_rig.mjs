@@ -546,6 +546,27 @@ function wayIn(c, F, compiledD, keyLists, f0, from_, at_) {
   }
   return {n, keys: out};
 }
+// ---- her shadows (scarlet_cine.mjs SHADOWS {name: [clip, tick]}): her whole figure in one pose as ONE item, items/mboss/scarlet/sh/<name> -------
+// a composite of her ghost parts, each with the place its part has at that tick of the clip, so a single item display shows (and moves, turns, scales)
+// a whole posed figure. The transformation of an item model lies in the item's own space: x and z point the other way than in the display that
+// shows it, and it turns about the corner of the model's 1-b cube, not its middle. The colour is custom_model_data's first, the blade's its second (api.glow_tint).
+const SHADOWS = (cineMod && cineMod.SHADOWS) || {}, SHADOW_LESS = ['sword_glow', 'cup', 'bottle', 'face'], shadowTable = {};
+for (const [name, [clip, t]] of Object.entries(SHADOWS)) if (!CONTRACT[clip] || t > CONTRACT[clip].len) throw new Error(`shadow ${name}: no tick ${t} of a clip ${clip}`);
+function writeShadow(name, clip, t, d, p) {
+  const out = [], n5 = v => v.map(x => (Math.abs(x) < 5e-6 ? 0 : +x.toFixed(5)));
+  for (const n of PART_NAMES) {
+    if (SHADOW_LESS.includes(n) || HIDDEN.includes(n) || !shown(d[n])) continue;
+    const m = ghostOf(HAND_MODELS[n] ? HAND_MODELS[n][p[Object.entries(HAND_PART).find(([, part]) => part === n)[0]]] : DEFAULT_MODEL[n]);
+    if (!ecount(m)) continue;
+    const v = d[n], Q = [-v.q[0], v.q[1], -v.q[2], v.q[3]], c = rot(Q, v.s.map(x => -.5 * x)), T = [-v.t[0], v.t[1], -v.t[2]];
+    out.push({type: 'minecraft:model', model: 'rlk:item/mboss/scarlet/' + m,
+      transformation: {translation: n5(T.map((x, i) => .5 + x + c[i])), left_rotation: n5(Q), scale: n5(v.s), right_rotation: [0, 0, 0, 1]},
+      tints: [{type: 'minecraft:custom_model_data', index: n === 'sword' ? 1 : 0, default: API.FORM.ghost[0]}]});
+  }
+  if (out.length < 12) throw new Error(`shadow ${name} (${clip} ${t}): only ${out.length} parts show there`);
+  put(path.join(itemDir, 'sh', name + '.json'), JSON.stringify({model: {type: 'minecraft:composite', models: out}}));
+  shadowTable[name] = {clip, t, parts: out.length};
+}
 const trackPoint = v => [+v[0].toFixed(4), +v[1].toFixed(4), +(-v[2]).toFixed(4)];
 const trackOf = F => F.map(fr => {
   const A = fr.o._anchors, q = fr.q;
@@ -910,6 +931,10 @@ for (const c of CLIPS) {
       bladeSw[c.name] = compiledD[n].map(v => ({p: v.t.map(x => +x.toFixed(5)), q: v.q.map(x => +x.toFixed(5))}));
     }
   }
+  for (const [name, [clip, t]] of Object.entries(SHADOWS)) if (clip === c.name) {
+    if ((F[t].q.vis ?? 1) < .999) throw new Error(`shadow ${name}: at tick ${t} of ${clip} she is not whole`);
+    writeShadow(name, clip, t, Object.fromEntries(PART_NAMES.map(n => [n, F[t].d[n]])), F[t].p);
+  }
   // discrete channels: hands and face (model swaps through rig/m/*), the re-parent states (stored), at tick 0 and changes
   F.forEach((fr, t) => {
     const prv = t ? F[t - 1].p : null;
@@ -1256,7 +1281,7 @@ const manifest = {
   stored_looks: Object.fromEntries(Object.entries(STORE).map(([k, v]) => [k, OBJ + v])),
   tags: {part: 'rlk_hr_part', anchor: 'rlk_hr_anchor', per_part: 'rlk_hr_<part>', all: ['rlk_room', 'rlk_mb_aux', 'rlk_mb_part', 'rlk_hr_part'], face_marker: 'rlk_hr_face'},
   objectives: OBJS, culling: CULL, view_range: VIEW_RANGE, storage: {anchors: 'rlk:hr rig.an', version: anVer},
-  ghost_texture: itemId('ghost'),
+  ghost_texture: itemId('ghost'), shadows: shadowTable,
   skin: {texture: SKIN_ID, file: `${TEX_DIR}/skin.png`, source: 'tools/scarlet_skin.mjs: the user\'s own skin (11-05), bytes written unchanged',
     bytes: SKIN_BYTES, sha1: SKIN_SHA1, size: [64, 64],
     layout: 'player avatar (tools/build_player_rig.mjs bodyModels = tools/arlecchino_geometry.mjs P1_SPECS) with its slim 3-px arms (the user\'s skin is a slim skin)',

@@ -86,8 +86,9 @@ for m in re.finditer(r'^\| (K\w+) \| `(\w+)` ([\d\- /]+) \| (.+?) \|', sec, re.M
     for i, sp in enumerate(spans):
         ROWS.append((kid if len(spans) == 1 else f'{kid}.{("over", "land")[i]}', clip, sp[0], sp[-1], P[i if len(P) > 1 else 0]))
 KIND = {'K1': 'blade', 'KR': 'blade', 'KW': 'hand_l', 'KH': 'hat_crown', 'KS': 'forearm_l', 'KT.over': 'pelvis', 'KT.land': 'pelvis', 'KK': 'hat_crown',
-        **{k: 'blade' for k in ('KE2', 'KL2', 'KL3', 'KL4', 'KL5', 'KE5', 'KA1', 'KA5', 'KA2', 'KA3', 'KA4')}}
-ok(len(ROWS) == 19 and {r[0] for r in ROWS} == set(KIND), f'table: the 19 rows of hr_design §4.3 ({len(ROWS)} parsed)')
+        **{k: 'blade' for k in ('KE2', 'KL2', 'KL3', 'KL4', 'KL5', 'KE5', 'KA1', 'KA5', 'KA2', 'KA3', 'KA4', 'KF1')},
+        'KF2': 'hand_l', 'KF3': 'hand_l', 'KF4': 'hand_r'}
+ok(len(ROWS) == 23 and {r[0] for r in ROWS} == set(KIND), f'table: the 23 rows of hr_design §4.3 ({len(ROWS)} parsed)')
 built = {c['id']: c for c in TR.get('contacts', [])}
 ok(set(built) == set(KIND), f'table: her_tracks.json judges the same rows ({sorted(set(KIND) ^ set(built))})')
 for kid, clip, t0, t1, P in ROWS:
@@ -116,7 +117,7 @@ if AM is None:
     print('skipped: the actor rows and the meeting (no tools/player_motion/cine/manifest.json; --actor <manifest>)')
 else:
     AC = AM['contact']
-    ACLIP = {'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending'}
+    ACLIP = {'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending', 'last': 'last'}
     for kid, clip, t0, t1, P in ROWS:
         a = AM['clips'][ACLIP[clip]]['tick']; h = TR['clips'][clip]; kind = KIND[kid]
         base = kid.split('.')[0]
@@ -159,6 +160,22 @@ if AM is not None:
     ok(0 <= du <= .6 and dxz <= .5, f'mutual: KT.over her pelvis at its highest (t{top}) {du:.3f} b over the actor\'s right shoulder (0-0.6), {dxz:.3f} b off it (<= 0.5)')
     hd = min(seg(a['head'][t], h['pelvis'][t], h['head'][t]) for t in range(79, 97))
     ok(hd >= .30, f'mutual: the throw 79-96: the actor\'s head stays {hd:.3f} b off her torso axis (>= 0.30: no head through her body)')
+# ---- sheath (`last`): her sword goes into the scabbard the actor holds out, and his one cut goes through her -----------------------------
+if AM and 'last' in TR['clips']:
+    h, a = TR['clips']['last'], AM['clips']['last']
+    rod = {int(k): v for k, v in a['props']['scabbard'].items()}
+    off = max(seg(rod[t]['m'], h['hilt'][t], h['tip'][t]) for t in range(80, 94))
+    ok(off <= .03, f'sheath: 80-93 her blade runs through the scabbard\'s mouth within {off:.3f} b (<= 0.03)')
+    dirs = [sum(p * (q - r) for p, q, r in zip(rod[t]['d'], h['tip'][t], h['hilt'][t])) / math.dist(h['tip'][t], h['hilt'][t]) for t in range(80, 94)]
+    ok(min(dirs) >= .999, f'sheath: 80-93 it lies along the scabbard (cosine >= {min(dirs):.4f})')
+    dist = [math.dist(h['hilt'][t], rod[t]['m']) for t in range(80, 94)]
+    ok(dist[0] > .5 and all(y <= x + 1e-3 for x, y in zip(dist, dist[1:])) and dist[8] < .2 and max(dist[8:]) - min(dist[8:]) < .02,
+       f'sheath: her guard comes up to the mouth and stays there from 88 ({dist[0]:.2f} b at 80, {dist[8]:.2f} b at 88)')
+    # the shot looks along r: the cut is judged in the picture (u, f); r is the depth, which the picture does not show
+    flat = lambda p: [0, p[1], p[2]]
+    cut = segseg(flat(a['tick']['hilt'][97]), flat(a['tick']['tip'][97]), flat(h['pelvis'][97]), flat(h['head'][97]))
+    deep = segseg(a['tick']['hilt'][97], a['tick']['tip'][97], h['pelvis'][97], h['head'][97])
+    ok(cut <= .02 and deep <= .35, f'sheath: at 97 the actor\'s blade crosses her (pelvis to head) in the side picture ({cut:.3f} b off, <= 0.02), {deep:.3f} b beside her in depth (<= 0.35)')
 # ---- gap (round W; round X: every tick of every two-figure clip) ------------------------------------------------------------------
 # Round W checked the torsos only on the eight lock / clash spans (GAP_SPANS); the repel's R2-R6 went 0.04-0.7 b torso to torso
 # unchecked (x_brief cause 3). Round X (ruling 3): on every tick where both figures are on the stage, her torso axis (pelvis -> 0.8
@@ -169,7 +186,7 @@ sys.path.insert(0, str(DP / 'tools'))
 from mboss_scarlet import api as HA  # noqa: E402
 GAP = HA.CINE_GAP
 GAP_MIN = GAP['min']
-PAIRS = [('intro', 'cs0', 0), ('intro_end', 'cs0', 1290), ('cs1', 'cs1', 0), ('repel', 'repel', 0), ('ending', 'ending', 0)]
+PAIRS = [('intro', 'cs0', 0), ('intro_end', 'cs0', 1290), ('cs1', 'cs1', 0), ('repel', 'repel', 0), ('last', 'last', 0), ('ending', 'ending', 0)]
 
 
 def _segd(a0, a1, b0, b1, n=12):

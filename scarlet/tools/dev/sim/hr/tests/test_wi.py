@@ -401,7 +401,7 @@ def trailcut():
     ck(f'trailcut: a sequence started while her trail is alive (CS1 in P1: a1 a3 a9 tri hcut kcut; the ending in P2: mx nb q; each '
        f'with no beat, a perfect parry\'s freeze and a perfect dodge\'s slow motion running): no trail entity one tick later '
        f'({seen} trail entities alive at the starts)', not bad and seen > 0, bad[:6])
-    # the repel: a cleared gauntlet's judge (G1, the ideal parrier) -> no trail entity on the tick the repel starts
+    # the counter scenes: a cleared gauntlet's judge (the ideal parrier) -> no trail entity on the tick the repel / `last` starts
     for key in api.GAUNTLETS:
         s, pl = tc_world(key, 1)                            # (test_vi's gauntlet runs: no phase-2 setup)
         H.facing_setup(s, 6.0)
@@ -415,10 +415,10 @@ def trailcut():
             H.heal(s)
             H.world_h1(s)
             most = max(most, len(trail_alive(s)))
-            if (H.hr(s, '#ph') or 0) in (api.PH['cs2'], api.PH['cs3']) and at is None:     # the repel {at:60} / {at:5}
+            if (H.hr(s, '#ph') or 0) in (api.PH['cs2'], api.PH['cs3']) and at is None:     # the repel / `last`
                 at, left = s.t - t0, trail_alive(s)
                 break
-        ck(f'trailcut: {key} cleared by the ideal parrier -> the repel starts at {at} (judge {api.JUDGE_T[key]}) with no trail entity '
+        ck(f'trailcut: {key} cleared by the ideal parrier -> its counter starts at {at} (judge {api.JUDGE_T[key]}) with no trail entity '
            f'left (the gauntlet\'s trail: up to {most} alive)', at is not None and not left and most > 0,
            (at, sorted({t for e in (left or []) for t in e.tags if t.startswith('rlk_hr_')})[:6], most))
 

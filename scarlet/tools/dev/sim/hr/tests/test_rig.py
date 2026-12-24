@@ -74,7 +74,7 @@ datapack; S2b takes it over with the manifest, api.HANDOVER).
   retarget   every correction within its bound, IK stretch <= 1.0005, contact shortfalls per kind (the per-clip table printed)
   couplings  cs1 has no petal cards from 560 on (the petal is a screen effect); seq.S0 / SWORD_R == api / manifest
   cine       (HI: hr_design §4.1, test_cine.py's versions on this replay) the 8 clips authored from tools/scarlet_cine.mjs, no
-             placeholder, the hat / sword / scabbard / prop states at the §4.1 ticks, the §4.1 hand-overs (repel kick -> ending 0,
+             placeholder, the hat / sword / scabbard / prop states at the §4.1 ticks, the §4.1 hand-overs (last 140 -> ending 0,
              repel 140 -> idle2, the lead-ins -> g_brim), the lethal kick's seam under the ending's
              tick-0 hard cut, the big swings keyed every tick; KNOWN = hi_todo 11's reported items (bounded)
   --rebuild  runs the builder twice: the rig functions, the RP mboss/scarlet files, the atlas and the manifest byte-identical
@@ -838,7 +838,7 @@ KNOWN = {'hilt_pivot': {('intro', 787): .025, ('intro', 788): .025},           #
          # head box (HI's high throw: 0.21). Measured for other ticks: leaving at 80-83 0.34-0.68, 86 0.29, 88 0.18 (and moves the
          # clip event, its sound and the state spans), 89 and later the worn hat holds her pelvis off KT.over)
          'floor': {'repel': .05, 'ending': .05}}                               # the lying fist while it reaches for the hat
-# ================================================================ cine (lane H2c: the 8 cinematic clips of tools/scarlet_cine.mjs)
+# ================================================================ cine (lane H2c: the 9 cinematic clips of tools/scarlet_cine.mjs)
 # (HI, hi_todo 5 / 10: the 11-06 rows - sq1 / lead_down / lead_stand, the 11-06 events, the CS3 -> CS4 seam at repel 102, the
 # old big-swing spans - are replaced by the §4.1 versions lane H2c's test_cine.py checks: the same states, hand-overs and seam on
 # this suite's own replay of the shipped key files)
@@ -872,7 +872,7 @@ def span_of(st, key, val):
 
 
 cs_ok = MAN.get('cine_source') == 'tools/scarlet_cine.mjs' and all(MAN['clips'][c]['authored'] for c in CINE)
-check('cine: the 8 cinematic clips come from tools/scarlet_cine.mjs, authored (not the placeholder)', cs_ok, MAN.get('cine_source'))
+check('cine: the 9 cinematic clips come from tools/scarlet_cine.mjs, authored (not the placeholder)', cs_ok, MAN.get('cine_source'))
 check('cine: no placeholder clip in the manifest', not [c for c, v in MAN['clips'].items() if v.get('placeholder')],
       [c for c, v in MAN['clips'].items() if v.get('placeholder')])
 check('cine: the 11-06 cinematic clips are gone (sq1, lead_down, lead_stand)', not {'sq1', 'lead_down', 'lead_stand'} & set(MAN['clips']))
@@ -926,8 +926,8 @@ L_ = lambda c: MAN['clips'][c]['len']      # noqa: E731
 HANDOVER = [('intro', L_('intro'), 'intro_end', 0, None, .03), ('intro_end', L_('intro_end'), 'idle', 0, None, .04),
             ('cs1', L_('cs1'), 'lead60', 0, None, .03), ('lead60', L_('lead60'), 'g_brim', 14, None, .03),
             ('lead5', L_('lead5'), 'g_brim', 14, None, .03), ('lead_re', L_('lead_re'), 'g_brim', 14, None, .03),
-            # the lethal kick (repel 129 -> ending 0) and repel 140 -> idle2: the body; the right hand is reported below
-            ('repel', api.ev('repel', 'kick'), 'ending', 0, [a for a in api.ANCHORS if a != 'hand_r'], .03),
+            # the scene before the ending goes over into it; repel 140 -> idle2: the body; the right hand is reported below
+            ('last', L_('last'), 'ending', 0, None, .03),
             ('repel', L_('repel'), 'idle2', 0, [a for a in api.ANCHORS if a != 'hand_r'], .03),
             # repel 0 against g_dive's last pose (the lunge that meets the guard): the head, the chest and the crown
             ('repel', 0, 'g_dive', L_('g_dive'), ['head', 'chest', 'hat_crown'], .25)]
@@ -937,15 +937,12 @@ for a, ta, b, tb, names, tol in HANDOVER:
     if d > tol:
         ho_bad.append((f'{a}[{ta}] -> {b}[{tb}]', round(d, 3), tol))
 check(f'cine: the §4.1 hand-over poses meet ({len(HANDOVER)} pairs, the 8 anchors within 0.03 b; repel 0 / g_dive 0.25)', not ho_bad, ho_bad)
-d_k = an_gap('repel', api.ev('repel', 'kick'), 'ending', 0, ['hand_r'])
 d_e = an_gap('repel', L_('repel'), 'idle2', 0, ['hand_r'])
-check(f'cine: the right hand at the hand-overs (repel kick -> ending 0 {d_k:.3f} b <= 0.06: the hat pick-up\'s pre-roll; repel 140 -> idle2 '
-      f'{d_e:.2f} b <= 0.7: leaving the brim)', d_k <= .06 and d_e <= .7)
-# the lethal kick's seam (lane H2: repel {at:5} -> the ending in the same tick, her place jumps 3.0 -> 4.2): the ending opens under a
-# full-screen hard cut (ovl white / black / gold in 0, hold >= 2) that covers the jump and the hat's 1-t move
+check(f'cine: the right hand at the hand-over repel 140 -> idle2 ({d_e:.2f} b <= 0.7: leaving the brim)', d_e <= .7)
+# the seam `last` -> the ending in the same tick is a plain cut (test_seq A7); an ending that begins by itself opens under a full-screen hard cut (ovl white / black / gold in 0, hold >= 2)
 st = DP / 'data/rlk/function/boss/scarlet/seq/ending/start.mcfunction'
 m_ = re.search(r'fx/hud/ovl \{g:"(white|black|gold)",in:0,hold:(\d+),out:\d+\}', st.read_text() if st.exists() else '')
-check(f'cine: the seam repel {api.ev("repel", "kick")} -> ending 0 opens under a hard cut (ovl in 0, hold >= 2: {m_.group(0) if m_ else None})',
+check(f'cine: an ending that begins by itself opens under a hard cut (ovl in 0, hold >= 2: {m_.group(0) if m_ else None})',
       m_ is not None and int(m_.group(2)) >= 2)
 # the ending ends in H_POSE's states
 H_STATES = {'Hat': 'worn', 'Sw': 'sheathed', 'Sc': 'hand'}

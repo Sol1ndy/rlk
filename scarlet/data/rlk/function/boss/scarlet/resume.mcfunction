@@ -1,6 +1,6 @@
 # Hook resume (@s = body): a pattern's own resume; what the pause left (#grs): the gauntlet's restart (1), the revive
-# stance (2), the repel (3), P2 after the judged G1 fail (4), the pending lethal fail (5), CS1's end state (6), the
-# repel's end state (7), the lead-in again (8), CS0's end state (9).
+# stance (2), the counter scene (3), P2 after the judged G1 fail (4), the pending lethal fail (5), CS1's end state (6), the
+# counter scene's end state (7), the lead-in again (8), CS0's end state (9).
 execute if score #pat hr matches 13 run function rlk:boss/scarlet/p/hcut/resume
 execute if score #pat hr matches 18 run function rlk:boss/scarlet/p/q/resume
 execute if score #grs hr matches 1 if score #gk hr matches 1 run function rlk:boss/scarlet/core/lead/re_a8

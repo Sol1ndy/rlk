@@ -1,0 +1,2 @@
+# last: the timeline at #sq 92 (@s = the body).
+summon minecraft:item_display 877.945 201.000 11.020 {Tags:["rlk_room","rlk_mb_aux","rlk_hr_ls","rlk_hr_ls_hi"],item_display:"none",brightness:{sky:15,block:13},view_range:0f,transformation:{translation:[-1.8096f,1.0000f,-0.3846f],left_rotation:[-0.54953f,0.44500f,0.44500f,0.54953f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:stick",components:{"minecraft:item_model":"rlk:mboss/scarlet/hilt"}}}

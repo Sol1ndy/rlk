@@ -1,9 +1,13 @@
 # The set at tick 110 (@s = the body).
-execute if score #sq_cx hr matches 1 run return run function rlk:boss/scarlet/seq/intro/m/strike
 kill @e[type=minecraft:text_display,tag=rlk_hr_in_g110]
 function rlk:view/moon/set {x:888.891d,y:221.001d,z:-31.949d,s:1.6667}
 execute positioned 888.891 221.001 -31.949 rotated 8.34 5.01 as @e[type=minecraft:text_display,tag=rlk_fc_moon] run tp @s ~ ~ ~ ~ ~
 execute positioned 888.891 221.001 -31.949 rotated 8.34 5.01 as @e[type=minecraft:text_display,tag=rlk_fc_halo] run tp @s ^ ^ ^-0.2 ~ ~
+posteffect remove @a[tag=player] rlk:lens_half
+posteffect remove @a[tag=player] rlk:cs0
+posteffect add @a[tag=player] rlk:lens_near
+posteffect add @a[tag=player] rlk:cs0_close
+execute as @e[type=minecraft:text_display,tag=rlk_hr_in_s110] run data merge entity @s {view_range:3f}
 execute as @e[type=minecraft:text_display,tag=rlk_hr_in_1,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:60,transformation:{translation:[0.1202f,0.291f,0f]}}
 execute as @e[type=minecraft:text_display,tag=rlk_hr_in_2,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:60,transformation:{translation:[-0.3543f,0.3114f,0f]}}
 execute as @e[type=minecraft:text_display,tag=rlk_hr_in_3,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:60,transformation:{translation:[-0.0527f,0.1197f,0f]}}
@@ -16,6 +20,6 @@ execute as @e[type=minecraft:text_display,tag=rlk_hr_in_9,limit=1] run data merg
 execute as @e[type=minecraft:text_display,tag=rlk_hr_in_10,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:60,transformation:{translation:[-0.1068f,0.4411f,0f]}}
 execute as @e[type=minecraft:text_display,tag=rlk_hr_in_11,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:60,transformation:{translation:[0.1772f,0.3818f,0f]}}
 execute as @e[type=minecraft:text_display,tag=rlk_hr_in_12,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:60,transformation:{translation:[-0.382f,0.4561f,0f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_71,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:12,transformation:{left_rotation:[0f,0f,0.04422f,0.99902f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_72,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:12,transformation:{left_rotation:[0f,0f,-0.05973f,0.99821f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_73,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:12,transformation:{left_rotation:[0f,0f,0.08242f,0.9966f]}}
+execute as @e[type=minecraft:text_display,tag=rlk_hr_in_68,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:12,transformation:{left_rotation:[0f,0f,0.04422f,0.99902f]}}
+execute as @e[type=minecraft:text_display,tag=rlk_hr_in_69,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:12,transformation:{left_rotation:[0f,0f,-0.05973f,0.99821f]}}
+execute as @e[type=minecraft:text_display,tag=rlk_hr_in_70,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:12,transformation:{left_rotation:[0f,0f,0.08242f,0.9966f]}}

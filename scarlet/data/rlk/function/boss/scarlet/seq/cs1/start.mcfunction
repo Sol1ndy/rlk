@@ -35,19 +35,23 @@ execute as @a[tag=player,limit=1] unless entity @s[tag=rlk_body] at @e[type=mine
 function rlk:char/cine/play {clip:"cs1"}
 function rlk:boss/scarlet/rig/play/cs1
 scoreboard players set #sqdone hr 0
-scoreboard players set #sq_cx hr 0
 scoreboard players set #sq_h hr 0
+scoreboard players set #mbCamN mb 0
 scoreboard players set #sq_sk hr 0
 scoreboard players set #sq_skd hr 0
 scoreboard players set #sq_skn hr 0
 scoreboard players set #skip hr -1
 scoreboard players set @a[tag=player] hudHold 2
 title @a[tag=player] actionbar ""
-execute unless score #sq_cx hr matches 1 run function rlk:boss/scarlet/seq/cs1/lock
+function rlk:boss/scarlet/seq/cs1/lock
+posteffect add @a[tag=player,limit=1] rlk:lens_full
+posteffect add @a[tag=player,limit=1] rlk:cs1_close
 function rlk:boss/scarlet/fx/hud/ovl {g:"white",in:0,hold:2,out:2}
 playsound minecraft:entity.generic.explode hostile @a[tag=player] ~ ~ ~ 0.3 1.4 0.1
 posteffect add @a[tag=player,limit=1] rlk:cs1_clash
-posteffect add @a[tag=player,limit=1] rlk:cs1_close
 posteffect add @a[tag=player,limit=1] rlk:cs1_under
+posteffect add @a[tag=player,limit=1] rlk:lens_near
+posteffect add @a[tag=player,limit=1] rlk:lens_half
+posteffect add @a[tag=player,limit=1] rlk:lens_wide
 posteffect add @a[tag=player,limit=1] rlk:cs1_petal
 posteffect add @a[tag=player,limit=1] rlk:cs1_cut

@@ -6,7 +6,7 @@ scoreboard players set @s dthP 1
 scoreboard players set @s dthT 0
 scoreboard players set #dthOn tmp 1
 scoreboard players set #dthHov tmp 0
-scoreboard players set #dthCd tmp 0
+scoreboard players set #dthCk tmp 0
 function rlk:player/death/cfg
 data remove storage rlk:death ret
 # 하던 것을 끝낸다: 닷지 이동 · 평타 · 선입력 · 잔상 · 걸음(player/dodge/cut). 클립은 사망 동작(pose_on)이 이어 받거나 다음 char/motion/tick 의 dead 줄이, 박자 · 패링 ·
@@ -25,7 +25,7 @@ execute if entity @s[tag=rlk_body] run function rlk:player/death/lock
 # 사망 동작(레인 DM 의 계약 함수: 아바타가 없으면 아무것도 하지 않는다) + 낮은 소리 하나
 execute at @e[tag=rlk_body,limit=1] run function rlk:player/death/pose_on
 execute at @s run playsound minecraft:block.beacon.deactivate master @s ~ ~ ~ 0.3 0.55
-# 제목 줄은 지금부터 연출의 것: 조준점 · 큰 제목 · 화면 덮개를 지운다(vBig 을 세워 두면 조준점을 보내는 쪽이 쉰다: view/ride_tick · sel_xhair)
+# 제목 줄은 지금부터 연출의 것: 조준점 · 큰 제목 · 화면 덮개를 지운다(vBig 을 세워 두면 조준점을 보내는 쪽이 쉰다: view/ride_tick)
 title @s clear
 # 걸려 있던 화면 효과(패링 · 필살기 · 연출)도 사망 연출의 화면 아래에 남지 않게
 function rlk:view/post/clear

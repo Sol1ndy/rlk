@@ -21,8 +21,8 @@ two comment-only stubs. A trial merge of the two branches is clean and was teste
 | 50, 52 | full black re-armed (`times 0 26 0` + the glyph) so that the move can never show | `fade_hold` |
 | 52 | under black: the death spot is remembered (`rlk:death ret`), the player is taken off the seat and moved to the room, the avatar is put in the middle (no gravity, no `rlk_body` tag), the room's UI is drawn. `dthP 2` | `enter` |
 | 58 – 70 | the black lifts: `title times 0 0 12` only (on a showing title this restarts its fade-out from full) | `fade_lift` |
-| 72 | the crosshair is back (the first resend after `vBig` ran out) | `player/death/view` → `view/sel_xhair` |
-| 80 – | the buttons react: hover (scale 1.6 → 1.85 over 2 ticks, brighter plate, a tick sound), click | `ui_tick`, `click` |
+| 58 – | (12-24e) the view turns to the front, the pointer appears in the middle and moves as the view turns; the picture itself stands still. No crosshair | `ptr_on`, `ptr` |
+| 70 – | the button reacts (12-24e: from the last tick of the lift; before: 80): hover (scale 1.6 → 1.85 over 2 ticks, brighter plate, a tick sound), click | `ui_tick`, `click` |
 | press | 각성: deny sound + the actionbar line `아직 준비 중입니다`; nothing else changes | `awaken` |
 | press | 돌아가기: `dthP 3`, a soft sound, `times 10 40 0` + the glyph (black in 10 ticks) | `back` |
 | press + 12 | under black: room entities removed, `pose_off`, the avatar the body again, then **`player/on_respawn`** (the function a vanilla respawn runs: health, elements, shield, `player/hook_respawn`), then `times 0 3 15` + the glyph: the lobby fades in over 15 ticks | `finish` |
@@ -41,13 +41,13 @@ seen. `boss/raiden/test/defeat` has a chat line and it stays; `mboss/test/defeat
 
 ### Constants (`load`, after the lobby block)
 `#dthFade 20` · `#dthFadeBf 2` · `#dthFadeN 30` (the darkening's longest length; it always ends by room − 2) · `#dthRoom 52` ·
-`#dthLift 58` · `#dthLiftN 12` · `#dthBtn 80` · `#dthOut 10` · `#dthOutH 2` (ticks of full black before the result) ·
+`#dthLift 58` · `#dthLiftN 12` · `#dthBtn 70` · `#dthOut 10` · `#dthOutH 2` (ticks of full black before the result) ·
 `#dthIn 15` — all on `tmp`. `player/death/cfg` derives the rest at T 0 (`#dthF0`, `#dthFN`, `#dthBk`, `#dthLiftE`, `#dthHold`,
 `#dthFinT`). Suite: other values move the timeline; `#dmHead 30` moves the fade start to 28.
 
 State: objectives `dthP` (1 kneeling in place · 2 the room · 3 returning), `dthT`; `#dthOn tmp` (1 = somebody is in the sequence;
 the one line in `rlk:tick` runs only then; 2 = a `/reload` came, resolve), `#dthFin tmp` (1 only inside `finish`), `#dthHov tmp`
-(the button under the crosshair), storage `rlk:death` (`ret` the death spot, `pin` the avatar's x / z, `f` the fade's macro).
+(the button under the crosshair; 12-24e: 1 = the pointer is on it), storage `rlk:death` (`ret` the death spot, `pin` the avatar's x / z, `f` the fade's macro).
 
 Sounds (vanilla, quiet): T 0 `block.beacon.deactivate` 0.3 / pitch 0.55; hover `block.note_block.hat` (the pack's `snd/f413`);
 각성 `block.note_block.bass` (through `char/deny`); 돌아가기 `block.portal.trigger` 0.25 / 2.0 (`snd/f412`). Lane DM adds the knee thud.
@@ -88,13 +88,17 @@ the lobby's own blocks), built on first use by `player/death/room_build`, remove
 - the wall plane z 9.92 (text displays, yaw 180, full bright): title `사망했습니다!` bold `#E0483C` at 120.5 198.8, scale 2.6;
   각성 (`#8FC1FF`) at x 121.8 and 돌아가기 (`#F0F0F0`) at x 119.2, y 194.21, scale 1.6, dark plate; hovered: scale 1.85, brighter plate
 - hit test: three markers a button, a ray from the eye (0.2 steps from 5 to 8.4 blocks, radius 0.46)
-- developer mode: one `interaction` (120.5 194.6 6.0, 3 × 4) takes the click, because that mode has no input shield
+- developer mode: one `interaction` (120.5 194.6 6.0, 3 × 4) takes the click, because that mode has no input shield (12-24e: 120.5 194.6 3.5, around the eye, in every mode: a click counts wherever the view looks)
 
 The picture from the eye (120.5, 196.62, 3.5), angles up positive: title 18.8° … 23.8°; the avatar's feet −9.2°, the kneeling
 top about +10°, standing top +17°; buttons −21.0° … −16.5°, 11.45° left and right of the middle. It is the same for every camera
 setting (distance 2.5 / 3.5 / 4.5 × sensitivity, first person): the player is off the seat and `camera_distance` is 0 there, so
 the camera is at his eye (bytecode, above). At a vertical FOV under about 50° the title and the buttons are outside the
 screen until the player looks up or down (he can).
+
+12-24e: the picture is always 70 degrees high and stands still; the view moves the pointer. The pointer stops at the edges of a 16:9 window. The
+commands do not know the window: in a narrower one the pointer stops at the picture's edge as well, but the way back begins with up to 10 degrees
+(16:10) or 26 degrees (4:3) of turning before it moves. With the option "Invert Mouse Y" it goes against the hand up and down, as the view does.
 
 ## 4. Guards — what was added outside `player/death/**` and why
 
@@ -109,7 +113,7 @@ Single lines elsewhere (each with a `# round D (레인 DS)` comment):
 | file | line | why |
 |---|---|---|
 | `tick` | `if #dthOn 1.. → player/death/tick` | the sequence's clock; nothing runs while nobody is dying |
-| `view/tick` | `dthP 1.. → return player/death/view` | phase 1: the seat is kept, no movement / aim / hit detection; the room: no seat, crosshair only |
+| `view/tick` | `dthP 1.. → return player/death/view` | phase 1: the seat is kept, no movement / aim / hit detection; the room: the seat of `player/death/seat`, no crosshair (12-24e; before: no seat, crosshair only) |
 | `combat/on_attack` | `dthP 1.. → return player/death/click` | a left click does nothing but press a room button |
 | `combat/rclick_do` | `dthP 1.. → return 0` | no dodge, skill, burst, map |
 | `lvup/toggle` | `dthP 1.. → return 0` | no G menu / Shift+F |
@@ -300,5 +304,5 @@ RLK_DEV=<dev> bash tools/dev/loadcheck.sh . <tag>
   `#dthOutH` · `#dthIn`(`load`); 「돌아가기」 = `player/on_respawn` → `player/hook_respawn`(나루카미 테스트 → 보스 테스트 → 런 → 로비).
   진짜 바닐라 사망(/kill · 공허)은 예전 길 그대로. 사망 공간: 113 188 0 … 127 202 10(로비 forceload 안), 엔티티 태그 `rlk_dth`.
 - the tunables table: the ten `#dth*` constants (section 1).
-- the font table: `rlk:fade` U+E110 (검은 화면 글리프; 셀 8 px, height 2048, ascent 1021).
+- the font table: `rlk:fade` U+E110 (검은 화면 글리프; 셀 8 px, height 2048, ascent 1021); `rlk:death` U+E111 (12-24e: 가상 마우스 포인터).
 - the 각성 hook: `player/death/awaken` (지금은 거절음 + `아직 준비 중입니다`).

@@ -3,7 +3,7 @@
 
     python3 sheets.py <datapack root> <out dir> [sequence ...] [--stage c|n|e|s|w|all] [--no-img] [--w 320]
 
-For each sequence (intro, cs1, repel60, repel5, ending) and each stage placement it runs the real sequence functions in
+For each sequence (intro, cs1, repel, last, ending) and each stage placement it runs the real sequence functions in
 the lane's world (seqsim), takes for every shot its cut tick, the end of each of its moves, its middle (16 t and more) and (60 t and more)
 its last tick, and from the live stand's real pose renders what the camera sees (shots.py) with the stand-in figures. Per frame
 it reports (frames.json; test_seq.py asserts on it):
@@ -55,6 +55,7 @@ ACTOR_SHIFT = {
             (664, (0, 0, -0.5)), (694, (0, 0, -0.5)), (716, (0, 0, 0))],
     'repel': [(0, (0, 0, 0)), (30, (0, 0, 0)), (36, (0, 0, 0.5)), (62, (0, 0, 0.5)), (68, (0, 0, 1.8)), (132, (0, 0, 1.8)),
               (139, (0, 0, 0))],
+    'last': [(0, (0, 0, 0))],
     'ending': [(0, (0, 0, 1.8)), (4, (0, 0, 1.8)), (16, (0, 0, 0.8)), (50, (0, 0, 0.8)), (54, (0, 0, 1.3)), (80, (0, 0, 1.3)),
                (90, (0, 0, -0.6)), (94, (0, 0, -0.6)), (104, (0, 0, -1.5)), (118, (0, 0, -1.5)), (124, (0, 0, 1.0)),
                (150, (0, 0, 1.0)), (188, (0, 0, 2.5)), (304, (0, 0, 2.5)), (310, (0, 0, 1.9)), (315, (0, 0, 1.45)),
@@ -67,6 +68,7 @@ HER_POSE = {
     'cs1': [],
     'repel': [(101, 133, 'lie')],
     'ending': [(0, 10, 'lie'), (334, 340, 'crouch')],
+    'last': [],
 }
 HEAD = {'stand': 1.73, 'sit': 1.37, 'crouch': 1.05, 'kneel': 1.0}   # the rig's head anchor: standing 1.73, seated 1.37
 ROCK_UNTIL = 1052           # CS0: the seat rock is there until she steps off it
@@ -88,7 +90,7 @@ def world_of(frame, r, u, f):
 
 def actor_state(seq_name, rec):
     """(feet position, yaw, posture) of the actor's stand-in at a recorded tick."""
-    key = {'repel60': 'repel', 'repel5': 'repel'}.get(seq_name, seq_name)
+    key = seq_name
     t = rec['sq']
     st = rec['stage']
     if key == 'ending' and t >= 338 and rec['stage2']:
@@ -99,7 +101,7 @@ def actor_state(seq_name, rec):
     return world_of(st, r, u, f), st[1], pose_of(ACTOR_POSE, key, t)
 
 
-CLIP_OF = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending'}
+CLIP_OF = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'last': 'last', 'ending': 'ending'}
 FACE2_AT = 378              # ending: the actor's root stands on ST2 from this cut on
 _MAN = {}
 
@@ -122,7 +124,7 @@ def actor_frame(key, rec):
 def actor_fig(dp, seq_name, rec):
     """(stand-in boxes, the head point, the root's floor point) of the actor at a recorded tick; ([], None, None) without a
     stage. With the manifest: the root's shift, the head and the sword of that clip tick; else the design's table."""
-    key = {'repel60': 'repel', 'repel5': 'repel'}.get(seq_name, seq_name)
+    key = seq_name
     st = actor_frame(key, rec)
     if st is None:
         return [], None, None
@@ -148,7 +150,7 @@ def actor_fig(dp, seq_name, rec):
 
 
 def her_state(seq_name, rec):
-    key = {'repel60': 'repel', 'repel5': 'repel'}.get(seq_name, seq_name)
+    key = seq_name
     pos, yaw = rec['body']
     return pos, yaw, pose_of(HER_POSE, key, rec['sq'])
 
@@ -186,8 +188,8 @@ STAGES = {
     's': (Q.polar(24.0, 180), Q.polar(24.0, 195)),
     'w': (Q.polar(24.0, 270), Q.polar(24.0, 285)),
 }
-PLAN = {'intro': ('intro', None, None), 'cs1': ('cs1', None, None), 'repel60': ('repel', {'at': 60}, None),
-        'repel5': ('repel', {'at': 5}, None), 'ending': ('ending', None, None)}
+PLAN = {'intro': ('intro', None, None), 'cs1': ('cs1', None, None), 'repel': ('repel', None, None),
+        'last': ('last', None, None), 'ending': ('ending', None, None)}
 
 
 def frame_ticks(track):
@@ -224,10 +226,7 @@ def run(dp, name, stage='c'):
     else:
         av, her = STAGES[stage]
         Q.place(s, av, her)
-    stop_at = (lambda s: False)
-    if name == 'repel5':
-        stop_at = (lambda s: (s.sc('#sq', 'hr') or 0) >= 129 and s.drive and s.drive['name'] == 'repel')
-    rec = Q.play(s, seq_name, args=args, then=then, until=stop_at)
+    rec = Q.play(s, seq_name, args=args, then=then)
     by = {}
     for r in rec:
         by.setdefault(r['seq'], {})[r['sq']] = r
@@ -246,10 +245,8 @@ def frames_of(dp, name, stage, arenas, img=True, w=320):
             rec = by.get(sn, {}).get(t)
             if rec is None or rec['cam'][shot.cam] is None:
                 continue
-            if name == 'repel5' and t > 129:
-                continue
             (eye, rot) = rec['cam'][shot.cam]
-            look = 'crimson' if (sn in ('repel', 'ending') or (sn == 'cs1' and t >= 664)) else 'moon'
+            look = 'crimson' if (sn in ('repel', 'last', 'ending') or (sn == 'cs1' and t >= 664)) else 'moon'
             ar = arenas[look]
             hp, hy, hpose = her_state(sn, rec)
             boxes = SH.fig_boxes('her', hp, hy, hpose)

@@ -626,6 +626,42 @@ def paint_lotus_bloom(a, b):
     return CLEAR
 
 
+# ---- one petal of the great lotus that opens under her shadows (`last`): flat, b 0 = its foot, 1 = its point; its length is 1
+LP_PX, LP_SS = (64, 112), 4            # its texels (square ones), their samples
+LP_A = LP_PX[0] / LP_PX[1] / 2         # half the card's width
+LP_INK, LP_DEEP, LP_RED, LP_HOT, LP_PALE = map(hexc, ('#2A0210', '#7E0826', '#DC1238', '#FF5A7E', '#FFE3EA'))
+
+
+def _lp_half(b):
+    """half the petal's width at b: a slim foot, full in the upper half, a drawn-out point"""
+    b = clamp01(b)
+    w = LP_A * 0.97 * math.sin(math.pi * b ** 1.18) ** 0.62 * (0.34 + 0.66 * smooth(0.0, 0.42, b))
+    return w * ((1 - b) / 0.3) ** 0.28 if b > 0.7 else w
+
+
+LP_W = [_lp_half(1 - (j + 0.5) / (LP_PX[1] * LP_SS)) for j in range(LP_PX[1] * LP_SS)]      # ... at every row of samples, from the point down
+
+
+def paint_lotus_petal(a, b):
+    """lotus_petal (neutral: the card's tint dims a petal that lies under others): ink at the foot, crimson, hot towards the sides and the
+    point, veins, a bright rim that parts it from its neighbours. A texel is in or out as a whole: the rim stays hard, nothing is half seen through."""
+    i, j = math.floor((a / LP_A + 1) / 2 * LP_PX[0]), math.floor((1 - b) * LP_PX[1])
+    xs = [abs(((i + (u + 0.5) / LP_SS) / LP_PX[0] * 2 - 1) * LP_A) for u in range(LP_SS)]
+    if 2 * sum(x < w for w in LP_W[j * LP_SS:(j + 1) * LP_SS] for x in xs) < LP_SS * LP_SS:
+        return CLEAR
+    w = max(_lp_half(b), 1e-4)
+    q = min(abs(a) / w, 1.0)               # 0 on the midrib .. 1 at the rim
+    c = mix(LP_INK, LP_DEEP, smooth(0.02, 0.28, b))
+    c = mix(c, LP_RED, smooth(0.18, 0.62, b) * (1 - 0.35 * q * q))
+    c = mix(c, LP_HOT, 0.75 * smooth(0.35, 1.0, q) ** 1.6 * smooth(0.25, 0.7, b) + 0.55 * smooth(0.72, 1.0, b))
+    for k in (0.26, 0.52, 0.76):           # the veins run up from the foot and lean to the sides
+        v = abs(q - k * (0.55 + 0.45 * smooth(0.0, 0.9, b)))
+        c = mix(c, LP_DEEP, 0.38 * (1 - smooth(0.0, 0.045, v)) * smooth(0.1, 0.3, b) * (1 - smooth(0.8, 0.96, b)))
+    c = mix(c, LP_HOT, 0.55 * (1 - smooth(0.0, 0.05, q)) * smooth(0.12, 0.4, b) * (1 - smooth(0.86, 0.98, b)))
+    k = 1 - 0.26 * smooth(0.05, 0.9, a / w)      # its right half lies in the shadow of the next petal
+    return mix(tuple(x * k for x in c), LP_PALE, 1 - smooth(0.006, 0.019, w - abs(a))) + (1.0,)
+
+
 # ----------------------------------------------------------------------------- the ghost: mist, ribbons, sparkles, flash, bubble
 PUFF_N = 4
 _PUFF = ((0.02, -0.10, 0.54), (-0.40, -0.20, 0.42), (0.42, -0.22, 0.40), (-0.20, 0.20, 0.42), (0.26, 0.16, 0.40), (-0.64, -0.06, 0.31), (0.66, -0.08, 0.29),

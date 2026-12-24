@@ -5,6 +5,9 @@
 scoreboard players set #dthFin tmp 1
 function rlk:player/death/cleanup
 function rlk:player/on_respawn
+# /reload 뒤 첫 틱에는 아바타가 없다(view/fresh 가 지웠다): 돌아갈 자리로 옮긴 바로 이 틱에 만든다. 다음 틱의 view/tick 에 맡기면 그 사이에 늦게 온
+# 클라이언트의 시점(방에서 보던 정면)이 플레이어의 방향을 덮어, 새 아바타가 카메라를 보고 서는 일이 있었다
+execute unless score @s devMode matches 1 unless entity @e[tag=rlk_av,limit=1] at @s if loaded ~ ~ ~ run function rlk:view/new
 scoreboard players set #dthFin tmp 0
 # 제목 줄: 돌아간 자리가 검은 화면에서 밝아진다. 테스트 패배 함수가 보낸 큰 제목 · 아랫줄도 이 길에서는 검은 화면으로 덮어 띄우지 않는다(채팅 줄은 그대로).
 # 다 밝아질 때까지 제목 줄은 연출의 것(vBig), 그 뒤 조준점이 돌아온다

@@ -1,0 +1,4 @@
+# last: the timeline at #sq 61 (@s = the body).
+summon minecraft:item_display 881.582 201.920 12.427 {Tags:["rlk_room","rlk_mb_aux","rlk_hr_lt","rlk_hr_lt_by"],Rotation:[-78.0f,0f],brightness:{sky:15,block:15},view_range:4f,interpolation_duration:0,item_display:"none",item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/qbeam","minecraft:custom_model_data":{colors:[13166076]}}},transformation:{translation:[0f,0f,0f],left_rotation:[-0.00016f,0.99969f,0.00683f,0.02391f],scale:[0.55f,0.55f,5.857f],right_rotation:[0f,0f,0f,1f]}}
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^-0.62 ^1.14 ^4.15 run playsound minecraft:entity.phantom.swoop hostile @a[tag=player] ~ ~ ~ 0.7 1.5 0.23
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^-0.62 ^1.14 ^4.15 run playsound minecraft:entity.breeze.wind_burst hostile @a[tag=player] ~ ~ ~ 0.5 1.6 0.17

@@ -152,7 +152,7 @@ for k in range(4000):
 ck('4000 random ticks: the whole line is the drawing of the state on every tick', not bad and len(kinds) > 30, (bad, len(kinds)))
 ck('no swallowed command error', not s.errors, list(s.errors.items())[:6])
 
-# ---------------------------------------------------------------- 입력 · 전투와 함께 (Shift + 숫자)
+# ---------------------------------------------------------------- 입력 · 전투와 함께 (왼쪽 Alt + 숫자)
 def end(): print(f'{sum(OK)}/{len(OK)} {time.process_time() - T0:.1f}s'); sys.exit(0 if all(OK) else 1)
 if not (DP / 'data/rlk/function/player/sk/in/deny_b.mcfunction').exists(): print('--   no burst skills in this pack: the checks with the whole tick are left out'); end()
 s, pl = begin(); me = ('e', pl.id); BAD = {}; LOG = []; _call = s.call
@@ -172,13 +172,13 @@ s.call = watched; H.hold(s, True)
 def full(n, f=lambda k: {}): LOG.clear(); [tick(s, **f(k)) for k in range(n)]; return list(LOG)
 def ready(be=20, bu=32):
     s.call('rlk:player/sk/cut', Ctx(pl, tuple(pl.pos), tuple(pl.rot))); H.place_player(s, 880.5, 11.1); H.place_body(s, 880.5, 8.5); pl.rot = [180.0, 0.0]; P('curHealth', 268); P('dashInvT', 0); full(30, lambda k: dict(slot=5) if k == 0 else {})
-    sk('#be', be); sk('#bu', bu); sk('#lay', -3); sk('#layS', -3); full(1)          # the numbers are the slots 1 ~ 4 here, the Shift has no slot
+    sk('#be', be); sk('#bu', bu); sk('#lay', -3); sk('#layS', -3); full(1)          # the numbers are the slots 1 ~ 4 here, the burst key has no slot
 r = []
 for n in (1, 2, 3, 4):
     ready(); sk('#odL', 60); o = full(100, lambda k: {**(dict(slot=n - 1) if k == 6 else {}), 'keys': 'p' if 2 <= k < 8 else ''}); at = next((k for k, x in enumerate(o) if x['id']), None)
     r.append((at, [x['flash'] for x in o[at:at + 6]] == [(1, n, 0), (1, n, 1), (1, n, 1), (1, n, 2), (1, n, 2), None], [k for k, x in enumerate(o) if x['panel']]))
     if n == 3: bar = [(x['bar'], x['od']) for x in o]
-ck('Shift + 1 ~ 4: the burst panel in the tick of the key, the red flash on that place in the tick the skill starts, the beta panel after it', all(a is not None and f and p == list(range(2, max(8, a + 5))) for a, f, p in r), r)
+ck('Alt + 1 ~ 4: the burst panel in the tick of the key, the red flash on that place in the tick the skill starts, the beta panel after it', all(a is not None and f and p == list(range(2, max(8, a + 5))) for a, f, p in r), r)
 up = [k for k, b in enumerate(bar) if b[0]]; ck('the overdrive: the bar from the tick of the buff to its end, 40 steps down to 1', up == [k for k, b in enumerate(bar) if b[1] > 0] and up == list(range(up[0], up[-1] + 1)) and bar[up[0]][0] == 40 and bar[up[-1]][0] == 1 and bar[-1][0] == 0, bar)
 r = []
 for n in (1, 2, 3, 4):

@@ -11,6 +11,7 @@ script lines (one per 50 ms tick unless noted):   # comment
   attack <ticks> <every> left-click (attack) the nearest interaction entity the bot has seen, every <every> ticks
   use <ticks> <every>    right-click (use item) every <every> ticks
   swapf                  the F key (swap item with offhand)
+  drop                   the drop key (one item): the dodge key of scarlet/ (the sprint key is its burst key)
   mark <label>           starts a section: prints 'MARK <label> <unix time>' and the finished section's 'STAT' line — the server's
                          own per-tick time (the F3 TPS chart's data, dedicated_server_tick_time) — n avg p50 p95 max, ticks over 50 ms
   cmd <chat command>     as the op player;  con <console command>;  sh <shell command>
@@ -160,6 +161,7 @@ def main():
                 # player_action (41): action enum, block pos, direction byte, sequence. 26.3's enum (javap): START_DESTROY_BLOCK 0,
                 # CHANGE_DESTROY_DIRECTION 1 (new), ABORT 2, STOP 3, DROP_ALL 4, DROP 5, RELEASE_USE_ITEM 6, SWAP_ITEM_WITH_OFFHAND 7, STAB 8
                 elif a[0] == 'swapf': c.send(41, vi(7) + struct.pack('>q', 0) + b'\x00' + vi(seq)); seq += 1
+                elif a[0] == 'drop': c.send(41, vi(5) + struct.pack('>q', 0) + b'\x00' + vi(seq)); seq += 1
                 elif a[0] == 'mark':
                     flush_sec(); sec = a[1]; print('MARK', a[1], time.time(), flush=True)
                 elif a[0] == 'cmd': c.send(7, st(' '.join(a[1:])))

@@ -55,7 +55,7 @@ scoreboard players set #tnK view 3
 execute if score #lk view matches 0 unless score @s pmClip matches 11..12 run function rlk:view/turn
 # 단위 방향 벡터(× 1000)와 아바타의 자리. 닷지 방향도 이것이다
 function rlk:view/unit
-# 속도(칸/틱 × 10000) = #viewWalk × 이동 속도%. 달리기는 없다(사용자 12-21: 「달리기 작동 안하게 할꺼야」 — 「달리기」 키는 닷지: player/def/input)
+# 속도(칸/틱 × 10000) = #viewWalk × 이동 속도%. 달리기는 없다(사용자 12-21: 「달리기 작동 안하게 할꺼야」 — 「달리기」 키는 버스트 키: player/def/input)
 scoreboard players operation #sp view = #viewWalk tmp
 scoreboard players operation #sp view *= @s moveSpeed
 scoreboard players operation #sp view /= #100 tmp

@@ -26,15 +26,15 @@ execute as @a[tag=player,limit=1] unless entity @s[tag=rlk_body] at @e[type=mine
 function rlk:char/cine/play {clip:"cs0"}
 function rlk:boss/scarlet/rig/play/intro
 scoreboard players set #sqdone hr 0
-scoreboard players set #sq_cx hr 0
 scoreboard players set #sq_h hr 0
+scoreboard players set #mbCamN mb 0
 scoreboard players set #sq_sk hr 0
 scoreboard players set #sq_skd hr 0
 scoreboard players set #sq_skn hr 0
 scoreboard players set #skip hr -1
 scoreboard players set @a[tag=player] hudHold 2
 title @a[tag=player] actionbar ""
-execute unless score #sq_cx hr matches 1 run function rlk:boss/scarlet/seq/intro/lock
+function rlk:boss/scarlet/seq/intro/lock
 function rlk:boss/scarlet/seq/intro/m/set_0
 function rlk:field/cards/moon_bright
 function rlk:boss/scarlet/fx/hud/ovl {g:"black",in:0,hold:34,out:8}

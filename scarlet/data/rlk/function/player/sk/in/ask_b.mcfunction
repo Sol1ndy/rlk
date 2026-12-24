@@ -5,8 +5,9 @@ execute if score #bu sk < #cst sk run return run function rlk:player/sk/in/deny_
 scoreboard players operation #rq sk = #qb sk
 scoreboard players add #rq sk 10
 scoreboard players operation #rqT sk = #inBf sk
-# 이 Shift 로 기억한 닷지, 추가타 · 준비 자세는 버린다
+# 앞에서 기억한 닷지, 추가타 · 준비 자세는 버린다(나중에 누른 것이 나간다)
 scoreboard players set @s dgBuf 0
+scoreboard players set #dkW cb 0
 scoreboard players set #fq sk 0
 scoreboard players set #rdy sk 0
 execute if score #id sk matches 0 run scoreboard players set #gr sk 0

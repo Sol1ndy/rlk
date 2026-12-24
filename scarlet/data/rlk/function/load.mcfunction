@@ -29,9 +29,10 @@ scoreboard objectives add cboIdle dummy
 scoreboard objectives add swHold dummy
 scoreboard objectives add swJump minecraft.custom:minecraft.jump
 scoreboard objectives add swungAt dummy
-# 12-24c 부터 쓰지 않는 목표(예전 판으로 만든 월드에서 지운다)
+# 12-24c 부터 쓰지 않는 목표(예전 판으로 만든 월드에서 지운다). spkP 는 12-24d 까지
 scoreboard objectives remove swT
 scoreboard objectives remove swPrev
+scoreboard objectives remove spkP
 # 평타: atkStep 이번 타(0..3) · atkHit 판정까지 남은 틱 · atkBuf 선입력한 좌클릭이 살아 있는 틱 / dgBuf 선입력한 닷지
 scoreboard objectives add atkStep dummy
 scoreboard objectives add atkHit dummy
@@ -43,7 +44,7 @@ scoreboard objectives add dgBuf dummy
 scoreboard objectives add intOwner dummy
 scoreboard objectives add msid dummy
 
-# 닷지(바닐라 「달리기」 키; 옛 대쉬의 이동 · 재사용 대기) · 패링(「양손 바꾸기」 키) — 전투 개편 C (player/def/)
+# 닷지(바닐라 「선택한 아이템 떨어뜨리기」 키; 옛 대쉬의 이동 · 재사용 대기) · 패링(「양손 바꾸기」 키) — 전투 개편 C (player/def/)
 # dashCool = 닷지 재사용 대기(틱), dashInvT = 대쉬가 아닌 무적(닷지는 쓰지 않음)
 # 시각(gametime) 도장: parAt 받은 F · parLk 이때까지 F 무시 · parHit 그 F 로 막은 틱 · dgAt 닷지 시작 · dgRw 보상을 준 닷지
 scoreboard objectives add dashCool dummy
@@ -53,7 +54,7 @@ scoreboard objectives add parHit dummy
 scoreboard objectives add dgAt dummy
 scoreboard objectives add dgRw dummy
 # 전투 개편 C 의 전역 값(#now 이번 틱 gametime, #dgOpen 퍼펙트 닷지 창이 열림, #dgEnd · #dgKill · #dgBox 시작 자리 상자, 섬광 간격,
-# #parMl 무시한 F 뒤 받지 않는 끝, #dgRf 재사용 대기를 돌려준 닷지, #dgTry 마지막 닷지 시도)
+# #parMl 무시한 F 뒤 받지 않는 끝, #dgRf 재사용 대기를 돌려준 닷지, #dgTry 마지막 닷지 시도, #dk… 닷지 키의 되풀이 거르기: player/def/key_ev)
 scoreboard objectives add cb dummy
 # 빛의 카드(player/def/fx/g/x): 끝나는 나이 · 크기(1000분의 1) · 홍련의 몸 옆의 자리(100분의 1칸)
 scoreboard objectives add cbE dummy
@@ -65,6 +66,12 @@ scoreboard players add #dgBox cb 0
 execute unless score #parMl cb matches -2147483648.. run scoreboard players set #parMl cb -1000000
 execute unless score #dgRf cb matches -2147483648.. run scoreboard players set #dgRf cb -1000000
 execute unless score #dgTry cb matches -2147483648.. run scoreboard players set #dgTry cb -1000000
+# 닷지 키를 누르고 있으면 되풀이가 시작되기까지의 틱 #dkD: 알아낸 값은 /reload 에도 남고, 모르면 Windows 의 기본값(0.5초)
+execute unless score #dkAt cb matches -2147483648.. run scoreboard players set #dkAt cb -1000000
+execute unless score #dkD cb matches 4..25 run scoreboard players set #dkD cb 10
+scoreboard players add #dkG cb 0
+scoreboard players add #dkS cb 0
+scoreboard players set #dkW cb 0
 # round W: #dgMv 지금 닷지 동작(1 제자리 비틀기 · 3 내딛는 걸음 · 4 백스텝; round Y: 2 = 더블 닷지의 옆돌기는 없앰)
 scoreboard players add #dgMv cb 0
 # 피해 문맥(한 번 쓰고 지움, player/def/judge): 비어 있는 값으로
@@ -144,8 +151,8 @@ scoreboard objectives add rlkLeave minecraft.custom:minecraft.leave_game
 scoreboard objectives add vBig dummy
 scoreboard objectives add vTtp dummy
 
-# 닷지 키(바닐라 「달리기」 키)가 지난 틱에 눌려 있었는지(player/def/input · key_dodge)
-scoreboard objectives add spkP dummy
+# 닷지 키(바닐라 「선택한 아이템 떨어뜨리기」 키)를 누른 횟수(player/def/input → key_ev 가 비운다)
+scoreboard objectives add dgKey minecraft.custom:minecraft.drop
 
 # F5 위쪽 시점: 웅크리기 직전 상태 · 우클릭(사용 중) 표시 · 누른 틱 수
 scoreboard objectives add rcU dummy
@@ -169,14 +176,14 @@ scoreboard players set #dmLen tmp 26
 forceload add 113 0 127 10
 # round D (레인 DS): 사망 연출의 시간표(틱; 체력이 0 이 된 틱 = 0). #dthFade 화면이 어두워지기 시작(레인 DM 의 #dmHead 가 있으면 그보다 #dthFadeBf 틱 앞이
 #   우선) · #dthFadeN 어두워지는 길이 · #dthRoom 검은 화면 아래에서 사망 공간으로 · #dthLift 검은 화면이 걷히기 시작 · #dthLiftN 걷히는 길이 · #dthBtn 버튼이
-#   반응하기 시작 / 「돌아가기」: #dthOut 검어지는 길이 · #dthOutH 다 검은 채로 기다리는 틱(그 뒤 결과) · #dthIn 돌아간 자리가 밝아지는 길이
+#   반응하기 시작(다 걷힌 틱) / 「돌아가기」: #dthOut 검어지는 길이 · #dthOutH 다 검은 채로 기다리는 틱(그 뒤 결과) · #dthIn 돌아간 자리가 밝아지는 길이
 scoreboard players set #dthFade tmp 20
 scoreboard players set #dthFadeBf tmp 2
 scoreboard players set #dthFadeN tmp 30
 scoreboard players set #dthRoom tmp 52
 scoreboard players set #dthLift tmp 58
 scoreboard players set #dthLiftN tmp 12
-scoreboard players set #dthBtn tmp 80
+scoreboard players set #dthBtn tmp 70
 scoreboard players set #dthOut tmp 10
 scoreboard players set #dthOutH tmp 2
 scoreboard players set #dthIn tmp 15
@@ -257,15 +264,16 @@ scoreboard players set #defK tmp 160
 #   루미네의 무난한 빌드(hr_split.md). 체력 #stHp · 공격력 #stAtk · 방어력 #stDef · 치명타 확률(%) #stCrC · 치명타 피해(%) #stCrD ·
 #   받는 피해(%) #stIn(방어 뒤에 곱한다: player/take_damage)
 #   12-23d(사용자 「주는 피해와 받는 피해 모두 늘려. 50%정도」): 공격력 18 → 27, 받는 피해 100 → 150
+#   12-24e(사용자 「받는 대미지를 좀 키우고, 주는 대미지는 좀 낮춰」): 공격력 27 → 22, 받는 피해 150 → 190
 #   이동 속도 · 공격 속도는 100% 고정(player/stats). 평타 계수는 char/lumine/def 의 na1..na4(100 · 100 · 110 · 140 %)
 scoreboard players set #stHp tmp 268
-scoreboard players set #stAtk tmp 27
+scoreboard players set #stAtk tmp 22
 scoreboard players set #stDef tmp 38
 scoreboard players set #stCrC tmp 10
 scoreboard players set #stCrD tmp 150
-scoreboard players set #stIn tmp 150
+scoreboard players set #stIn tmp 190
 
-# 시점 시스템(숄더뷰): 걷는 속도(칸/틱 × 10000, 이동 속도 100% 기준). 달리기는 없다(「달리기」 키 = 닷지: player/def/input)
+# 시점 시스템(숄더뷰): 걷는 속도(칸/틱 × 10000, 이동 속도 100% 기준). 달리기는 없다(「달리기」 키 = 버스트 키: player/def/input)
 scoreboard players set #viewWalk tmp 2159
 # view/idle · lead_put 의 상수
 scoreboard players set #zero view 0
@@ -327,7 +335,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-24d 영상 맞춤"
+data modify storage rlk:config build set value "12-24e 영상 맞춤"
 # 퍼펙트 닷지 잔상 등을 치우는 먼 고정 청크(player/def/fx/ghost_out)
 forceload add 1000000 1000000
 # 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost): 어두운 청록 — 붉은 꽃밭에서도 보이고, 그 순간 붉게 물드는 홍련의 윤곽선과 갈린다

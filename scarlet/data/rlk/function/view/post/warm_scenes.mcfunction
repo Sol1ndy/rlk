@@ -30,4 +30,15 @@ posteffect add @s rlk:talk_soft4
 posteffect add @s rlk:talk_soft5
 posteffect add @s rlk:talk_wide
 posteffect add @s rlk:fade_star
+posteffect add @s rlk:last_back
+posteffect add @s rlk:last_rush
+posteffect add @s rlk:last_bloom
+posteffect add @s rlk:last_ask
+posteffect add @s rlk:last_ink
+# 장면의 렌즈(tools/post_fx/lens.py). lens_half 는 뺀다: 등장 장면이 첫 틱부터 스스로 걸고 있어, 여기서 걸었다 빼면 그 장면의 흐림이 사라진다
+posteffect add @s rlk:lens_near
+posteffect add @s rlk:lens_full
+posteffect add @s rlk:lens_wide
+posteffect add @s rlk:lens_far
+posteffect add @s rlk:lens_out
 schedule function rlk:view/post/warm_scenes_off 3t replace

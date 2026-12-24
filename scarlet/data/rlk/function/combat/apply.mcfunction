@@ -26,7 +26,8 @@ execute unless entity @s[tag=rlk_mb_scarlet] if score #crit tmp matches 0 run fu
 execute if entity @s[tag=rlk_mb_scarlet] run function rlk:combat/text_normal_side
 
 # 타격 임팩트 (진짜 피해는 컷신의 체력 단계다 — 칼자루 · 메치기 · 발차기에 칼을 휘두른 호가 뜨지 않게 한다)
-particle minecraft:crit ~ ~1 ~ 0.25 0.35 0.25 0.12 12
+# (엔딩 직전 장면의 마지막 틱이 하는 처치는 칼이 닿는 순간이 아니라 화면이 바뀌는 순간이다: 불꽃을 내지 않는다. #sq_keep hr 1 = 그 틱)
+execute unless score #sq_keep hr matches 1 run particle minecraft:crit ~ ~1 ~ 0.25 0.35 0.25 0.12 12
 execute unless score #trueDmg tmp matches 1 run particle minecraft:sweep_attack ~ ~1 ~ 0 0 0 0 1
 execute if score #crit tmp matches 1 run particle minecraft:enchanted_hit ~ ~1 ~ 0.4 0.5 0.4 0.25 20
 # 기본공격 경직

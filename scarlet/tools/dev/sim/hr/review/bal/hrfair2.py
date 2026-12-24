@@ -347,7 +347,7 @@ def run_gauntlet(job):
     cuts_dmg = 100.0 * sum(m.loss) / m.maxhp
     gau = H.hr(s, '#gau') or 0
     world(s)
-    cleared = (H.hr(s, '#sqn') or 0) == S.SEQ_ID['repel']
+    cleared = (H.hr(s, '#sqn') or 0) == S.SEQ_ID[{'a8': 'repel', 'a13': 'last'}[g]]
     presses = sum(1 for t, ok in s.f_log[f0:] if ok)
     return dict(job, cleared=cleared, segs=(api.GAUGE['max'] - gau) // api.GAUGE['seg'], presses=presses,
                 cuts_dmg=cuts_dmg, **hit_stats(s, ag, t0))

@@ -73,7 +73,7 @@ def pattern(n, act, T=70, be=0):
     return out
 if 'use' in PARTS:
     b0 = H.bal(s); pattern(1, lambda pt: dict(f=pt == 13)); ck('perfect parry: 2 beta squares, no burst', (sk('#be'), sk('#bu')) == (2, 0), (sk('#be'), sk('#bu')))
-    pattern(1, lambda pt: dict(keys='p' if pt == 13 else '')); ck('perfect dodge: 3 burst squares, no beta', (sk('#be'), sk('#bu')) == (0, 3), (sk('#be'), sk('#bu')))
+    pattern(1, lambda pt: dict(q=pt == 13)); ck('perfect dodge: 3 burst squares, no beta', (sk('#be'), sk('#bu')) == (0, 3), (sk('#be'), sk('#bu')))
     ready(1.8, be=0); P('comboStep', 0); o = run(34, lambda k: dict(lc=k % 3 == 0)); g = [x['be'] for x in o]; ck('basic combo: one square at hit 2 and one at hit 4', g[-1] == 2 and len(HITS) == 4 and all(h['sk'] == 0 for h in HITS), (g[-1], len(HITS)))
     ready(6, be=0); pl.rot = [0.0, 0.0]; P('comboStep', 0); run(34, lambda k: dict(lc=k % 3 == 0)); ck('a combo into the air gives nothing', sk('#be') == 0 and not HITS, (sk('#be'), len(HITS)))
     ready(be=31); s.call('rlk:player/en/pp', ctx()); s.call('rlk:player/en/pp', ctx()); sk('#bu', 30); s.call('rlk:player/en/pd', ctx()); ck('both gauges stop at 32', (sk('#be'), sk('#bu')) == (32, 32))
@@ -92,12 +92,12 @@ if 'use' in PARTS:
 if 'use' in PARTS:
     ready(be=7); press(2); s.look = ('rlk:player/hud/no',); o = run(30, lambda k: dict(rc=k == 0)); ck('7 squares: refused, the gauge blinks once', not any(x['id'] for x in o) and [x[1] for x in s.log].count('player/hud/no') == 1 and o[-1]['be'] == 7)
     ready(); press(2); tick(s, rc=True, f=True); o = run(10); ck('F and the right click in one tick: the skill all the same', first(o, id=2) == 0, first(o, id=2))
-    ready(); press(1); s.look = ('rlk:player/dash_go',); o = run(60, lambda k: dict(rc=k == 0, keys='p' if k == 21 else '')); ck('sprint key 5 ticks before the exit: the dodge goes on the exit', len(s.log) == 1 and s.log[0][0] - s.t + 60 in (26, 27), [x[0] - s.t + 60 for x in s.log])
+    ready(); press(1); s.look = ('rlk:player/dash_go',); o = run(60, lambda k: dict(rc=k == 0, q=k == 21)); ck('dodge key 5 ticks before the exit: the dodge goes on the exit', len(s.log) == 1 and s.log[0][0] - s.t + 60 in (26, 27), [x[0] - s.t + 60 for x in s.log])
     ready(); press(1); s.look = ('rlk:combat/request',); o = run(60, lambda k: dict(rc=k == 0, lc=k == 21)); ck('left click 5 ticks before the exit: the attack goes on the exit', len(s.log) == 1, [x[0] - s.t + 60 for x in s.log])
-    ready(); press(1); s.look = ('rlk:player/dash_go', 'rlk:combat/request', 'rlk:char/motion/go/guard'); o = run(24, lambda k: dict(rc=k == 0, lc=k == 4, f=k == 5, keys='p' if k == 6 else '')); ck('early in a skill: no dodge, attack or guard cuts it', not s.log and o[-1]['id'] == 1, s.log)
+    ready(); press(1); s.look = ('rlk:player/dash_go', 'rlk:combat/request', 'rlk:char/motion/go/guard'); o = run(24, lambda k: dict(rc=k == 0, lc=k == 4, f=k == 5, q=k == 6)); ck('early in a skill: no dodge, attack or guard cuts it', not s.log and o[-1]['id'] == 1, s.log)
     ready(); press(1); o = run(90, lambda k: dict(rc=k in (0, 20), slot={19: 1}.get(k))); ck('another number + click near the end: that skill right after', first(o, id=2) in (25, 26) and o[-1]['be'] == 16, (first(o, id=2), o[-1]['be']))
     tick(s, slot=0); ready(); P('comboStep', 0); o = run(40, lambda k: dict(lc=k == 0, rc=k == 5, slot=1 if k >= 4 else None)); ck('a skill cuts a basic attack', first(o, id=2) == 5 and [h['sk'] for h in HITS][-1] == 1, (first(o, id=2), [(h['sk'], h['k']) for h in HITS])); tick(s, slot=0)
-    ready(); s.look = ('rlk:player/dash_go',); o = run(30, lambda k: dict(keys='p' if k == 0 else '', rc=k == 2, slot=3 if k >= 1 else None)); ck('asked for during a dodge: after the dodge', first(o, id=4) is not None and first(o, id=4) >= 3 and len(s.log) == 1, first(o, id=4)); tick(s, slot=0)
+    ready(); s.look = ('rlk:player/dash_go',); o = run(30, lambda k: dict(q=k == 0, rc=k == 2, slot=3 if k >= 1 else None)); ck('asked for during a dodge: after the dodge', first(o, id=4) is not None and first(o, id=4) >= 3 and len(s.log) == 1, first(o, id=4)); tick(s, slot=0)
 
 # ---------------------------------------------------------------- 추가타
 if 'chain' in PARTS:
@@ -147,7 +147,7 @@ def judged(dmg=60, st=1):          # a hit through the judge of dodge and parry
     s.call('rlk:player/hit_in', ctx()); src_.alive = False; s.ents = [e for e in s.ents if e.alive]; return h0 - P('curHealth'), [x[1] for x in s.log]
 if 'hurt' in PARTS:
     s.look = ('rlk:player/knockback/start', 'rlk:player/kd/start', 'rlk:player/sk/fx/sa_break', 'rlk:player/hit_fx')
-    ready(); a, r = hit(); ck('a plain hit: damage and push', a == 60 * 160 // 198 * 150 // 100 and 'player/knockback/start' in r and sk('#kd') == 0, (a, r))
+    ready(); a, r = hit(); ck('a plain hit: damage and push', a == 60 * 160 // 198 * 190 // 100 and 'player/knockback/start' in r and sk('#kd') == 0, (a, r))
     ready(); press(1); run(6, lambda k: dict(rc=k == 0)); b, r = hit(st=1); ck('super armour against a strong hit: half the damage, no push, no fall, the skill goes on', b == a // 2 and r == ['player/hit_fx'] and sk('#id') == 1 and sk('#kd') == 0 and sk('#hitStr') == 0, (a, b, r))
     b, r = hit(st=2); ck('a hit of strength 2 breaks it: full damage, she falls', b == a and 'player/sk/fx/sa_break' in r and 'player/kd/start' in r and (sk('#kd'), sk('#id'), sk('#sa'), P('pmMoveLock')) == (1, 0, 0, 1), (b, r))
     o = run(170); ck('knockdown: 14 falling, 100 lying, 34 getting up slowly', kd(o) == [(13, 2), (113, 3), (147, 0)], kd(o)); ck('locked until she stands', all(x['lock'] == 1 for x in o[:147]) and o[147]['lock'] == 0)
@@ -155,15 +155,15 @@ if 'hurt' in PARTS:
     ready(); z0 = tuple(pl.pos); hit(st=1); run(12); d = sum((a - b) ** 2 for a, b in zip(z0, pl.pos)) ** .5; ck('slides back about 2.2 blocks', 1.6 < d < 2.5, d)
     ready(); hit(st=1); o = run(80, lambda k: dict(keys='j' if 40 <= k < 60 else '')); ck('Space while lying: up in 13 ticks', kd(o) == [(13, 2), (40, 4), (53, 0)], kd(o)); ck('the same Space does not jump', (s.sc('#jBuf', 'view') or 0) == 0)
     ready(); hit(st=1); o = run(80, lambda k: dict(keys='j' if k == 9 else '')); ck('Space during the fall: up as soon as she is down', kd(o) == [(13, 4), (26, 0)], kd(o))
-    ready(); hit(st=1); run(30); b, r = hit(st=1); ck('hit while lying: damage only', b == a and r == ['player/hit_fx'] and sk('#kd') == 2, (b, r)); b, r = hit(st=2); ck('also by the strongest hit', b == a and sk('#kd') == 2)
-    s.look = ('rlk:player/dash_go', 'rlk:combat/request', 'rlk:player/sk/begin', 'rlk:char/motion/go/guard'); ready(); hit(st=1); run(60, lambda k: dict(lc=k == 20, f=k == 25, rc=k == 30, keys='p' if k == 35 else '')); ck('lying: no attack, parry, skill or dodge', not s.log and sk('#kd') == 2, s.log)
+    ready(); hit(st=1); run(30); b, r = hit(st=1); ck('hit while lying: damage only', b == a and r == ['player/hit_fx'] and sk('#kd') == 2, (b, r)); P('curHealth', 268); b, r = hit(st=2); ck('also by the strongest hit', b == a and sk('#kd') == 2)
+    s.look = ('rlk:player/dash_go', 'rlk:combat/request', 'rlk:player/sk/begin', 'rlk:char/motion/go/guard'); ready(); hit(st=1); run(60, lambda k: dict(lc=k == 20, f=k == 25, rc=k == 30, q=k == 35)); ck('lying: no attack, parry, skill or dodge', not s.log and sk('#kd') == 2, s.log)
     ready(); P('curHealth', 5); s.log.clear(); hit(st=1); ck('a strong hit that kills: no knockdown, death takes over', sk('#kd') == 0 and P('curHealth') == 0); P('curHealth', 268)
     ready(); s.look = ('rlk:player/kd/start',); s.call('rlk:player/kd/force', ctx()); ck('player/kd/force: falls without a hit', sk('#kd') == 1); s.look = ()
     L = s.sc('#dmLen', 'tmp') or int(re.search(r'#dmLen tmp (\d+)', src('load')).group(1)); r = dies(True), dies(False)
     ck('who dies lying on the floor stays lying until the black room; standing: kneels as before', r == ([1, L + 1, 0, L], [1, -1, 0, -1]), r)
 
     s.look = ('rlk:player/def/pd', 'rlk:player/kd/start', 'rlk:player/sk/armour')
-    ready(); press(1); tick(s, keys='p'); d0 = judged(); ck('a hit in the first ticks of a dodge: perfect dodge', d0[0] == 0 and 'player/def/pd' in d0[1], d0)
+    ready(); press(1); tick(s, q=True); d0 = judged(); ck('a hit in the first ticks of a dodge: perfect dodge', d0[0] == 0 and 'player/def/pd' in d0[1], d0)
     ready(); s.call('rlk:player/def/dodge_stamp', ctx()); s.call('rlk:player/sk/load', C0); sk('#id', 1); sk('#st', 0); s.call('rlk:player/sk/begin', ctx()); d0 = judged(); ck('a skill right after a dodge closes the window of the dodge: armour, not a perfect dodge', d0 == (a // 2, ['player/sk/armour']) and s.sc('#dgEnd', 'cb') < 0, d0)
     ready(); hit(kb=5); n0 = len([e for e in s.ents if e.alive and 'rlk_plkb' in e.tags]); sk('#id', 1); sk('#st', 0); s.call('rlk:player/sk/begin', ctx()); ck('a skill ends the push of an earlier hit', n0 == 1 and not [e for e in s.ents if e.alive and 'rlk_plkb' in e.tags], n0); s.look = ()
 
@@ -209,7 +209,7 @@ if 'hud' in PARTS:
     ready(); hit(dmg=60); trail = []
     for _ in range(60): tick(s); trail.append((sk('#n'), sk('#tr'), part(9) == dfn('hp_f')[sk('#n')], part(7) == dfn('hp_e')[sk('#tr')], part(8) == (dfn('hp_f')[sk('#tr')] if sk('#tr') > sk('#n') else '')))
     ck('the lost health: red squares from the tick of the hit, held 12 ticks, then shrinking to the health', all(all(x[2:]) for x in trail) and trail[0][1] == 120 > trail[0][0] and [x[1] for x in trail[:12]].count(120) >= 11 and trail[-1][0] == trail[-1][1], trail[:3] + trail[-1:])
-    tick(s, keys='p'); c1 = part(12, 'color'); tick(s); c2 = part(12, 'color'); ck('sprint key held: the burst panel; released: the beta panel', c1 != c2, (c1, c2))
+    tick(s, keys='p'); c1 = part(12, 'color'); tick(s); c2 = part(12, 'color'); ck('burst key held: the burst panel; released: the beta panel', c1 != c2, (c1, c2))
 
     import random
     R = random.Random(5); ready(be=20, bu=8); bad = {}; seen = set()
@@ -219,7 +219,7 @@ if 'hud' in PARTS:
         if R.random() < .05: hit(dmg=R.choice((20, 60, 120)), st=R.choice((0, 0, 1)))
         if R.random() < .02: P('curHealth', 268)
         if P('curHealth') < 1: P('curHealth', 30)
-        tick(s, **({'slot': R.randrange(4), 'rc': R.random() < .5} if R.random() < .1 else {}), keys=R.choice(('', '', '', 'p', 'j')))
+        tick(s, **({'slot': R.randrange(4), 'rc': R.random() < .5} if R.random() < .1 else {}), keys=R.choice(('', '', '', 'p', 'j')), q=R.random() < .05)
         n, t, be, bu = -(-P('curHealth') * 120 // P('maxHealth')), sk('#tr'), sk('#be'), sk('#bu')
         for name, ok in (('hp', part(9) == dfn('hp_f')[n] and part(9, 'color') == ('#FEFF00' if n > 30 else '#FEFF01')), ('lost', part(7) == dfn('hp_e')[t] and part(8) == (dfn('hp_f')[t] if t > n else '')),
                          ('be', part(5) == dfn('be_e')[be] and part(6) == dfn('be_f')[be]), ('bu', part(3) == dfn('bu_e')[bu] and part(4) == dfn('bu_f')[bu]),

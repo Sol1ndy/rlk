@@ -296,7 +296,7 @@ GAUGE = {'max': 50, 'seg': 10, 'pat': 3, 'hit': 1}   # #gau hr in tenths of a se
 #                                                      +hit per hit of hers that lands (tier 1-2 parries land; PP / PD do not),
 #                                                      -seg per perfect-parried gauntlet cut; U is armed at max
 GAUGE_FP = '#gau'                                    # objective OBJ; the under bar #buSub = #gau / seg, #buSubMax 5, BU_SHIELD
-BAL = {'after_repel': 3, 'floor_min': 3, 'grog_in': 12, 'kip': 20}   # balance pips back after repel {at:60}; bal after a floor
+BAL = {'after_repel': 3, 'floor_min': 3, 'grog_in': 12, 'kip': 20}   # balance pips back after the repel; bal after a floor
 #                                                      step that met a break; the grog_in clip; the kip-up's ticks left
 # 플레이어의 베타 스킬에 맞았을 때(core/skc, core/kd). 틱은 맞은 틱부터 센다.
 #   stagger  비틀거림: 클립 flinch 6틱 + 서 있는 자세. 스킬의 타마다 다시 세므로 한 스킬의 타 사이 가장 긴 틈(트리플렛의 셋째 박 9틱)보다 길어야
@@ -377,7 +377,7 @@ def _g1_rows(s, j):
             # round V (v_brief §3 VB 4: nothing hits from an empty screen): the dive reappears 18 t before the judge, in the F5
             # view, and holds its wind-up 15 t (clip g_dive: appear 0, dive 15, hit 18)
             (j - 18, 'A8.9', 'g_dive', None),
-            (j, 'judge', None, None))                         # gauge 0: seq/repel {at:60} in this tick; fail §2.4: g_reform,
+            (j, 'judge', None, None))                         # gauge 0: seq/repel in this tick; fail §2.4: g_reform,
     #                                                           the P2 decision at FAIL60_P2_T
 
 
@@ -402,7 +402,7 @@ def _g2_rows(s, j):
             (s10 - 3, 'A8.7', 'g_dome', c(s10, s11)),         # c11
             (s11 - 5, 'A8.8', 'g_vert', None),                # rises (cut short by the dive's reappearance)
             (j - 18, 'A8.9', 'g_dive', None),                 # out of the sky 18 t before the judge, into the ground at 15, the lunge from 7
-            (j, 'judge', None, None))                         # gauge 0: seq/repel {at:5}; fail: the instant death
+            (j, 'judge', None, None))                         # gauge 0: seq/last in this tick; fail: the instant death
 
 
 A8_SCRIPT = _g1_rows(G1_STRIKES, G1_JUDGE)
@@ -416,7 +416,7 @@ EXTRA_VANISH = {'a13': (min(G2_STRIKES[3] - 3 + 12, G2_STRIKES[4] - 14 - 2),)}  
 # HA-03: G1's 102 -> 99 and G2's 205 -> 198 (the re-timed cuts would put them on a lock / one tick before a strike)
 BOLTS = {'a8': (205,), 'a13': (227,)}    # sky_bolt on the player's right as she strikes the ground (no hit), T+
 JUDGE_T = {'a8': 220, 'a13': 242}
-REPEL_T = JUDGE_T                                 # the repel starts in the judge tick (its first frames are the gold deflect)
+REPEL_T = JUDGE_T                                 # the repel / the last counter starts in the judge tick
 # the 11-06 moon disc: only the kit's prop size reads it now (build_mboss_hr_fx.py DISC_SCALE); the module launches none
 DISC = {'hr': 1.4, 'y0': 0.2, 'y1': 2.4, 'speed': 1.75, 'life': 16, 'shape': 1, 'spin': 30, 'tier': 'T2', 'kb': 0,
         'kb_last_r2': 2}
@@ -434,12 +434,11 @@ REAPPEAR = {
     'D4': {'dist': 12.0, 'bearing': -55},
     'A8.9': {'up': 7.0, 'dist': 3.1},                # out of the sky: above the frame, over the spot before the player's feet she comes down on
 }
-P2_RECOVER, GROGGY_RECOVER = 20, 12   # P2's first decision after the repel {at:60}; the recovery after the balance groggy
-# The counter cinematic's scripted HP steps (true damage, per mille of mhpM via mboss/true_hit, at repel events
-# COUNTER_EV): repel {at:60} three steps (-4.5 %), repel {at:5} two steps then the lethal true hit (true_pct 100) at
-# 'kick'. PLAN §3.4 / §4.6 / §4.8 give 15, 15 at 5 % (-3 %, the footage 5.2 -> 2.3 %); §9.0's "(10, 10, 'kill')" is
-# superseded (contract change log).
-COUNTER_PM = {60: (15, 15, 15), 5: (15, 15, 'kill')}
+P2_RECOVER, GROGGY_RECOVER = 20, 12   # P2's first decision after the repel; the recovery after the balance groggy
+# The scripted HP steps of the repel at 60 % (true damage, per mille of mhpM via mboss/true_hit, at its events COUNTER_EV): -4.5 %.
+# The counter at 5 % is a scene of its own, `last`, and takes none: her last 5 % go at its one cut, where the bar is shown empty (SIG
+# 'empty': core/sig -> #hp0, the bars hook); the lethal true hit (all the HP she has left) comes on its last tick and starts the ending.
+COUNTER_PM = (15, 15, 15)
 COUNTER_EV = ('strike', 'land', 'kick')           # repel 49 / 101 / 129 (hr_design §3.4)
 FAIL60_PM = 750           # A8 fail (ULT60_LETHAL false): pl_dot 750 per mille, #mbDotLethal 0 (cannot kill) + a push; 500 before 12-23d (the
 #                           user: every damage taken x 1.5; a share of the max HP does not pass player/take_damage, where the rest is scaled)
@@ -551,18 +550,19 @@ NO_REPEAT = True                                 # no immediate repeat of an ent
 # 5. Keys, sequences, ownership, test ids, lines (PLAN §3.0, §9.0-9.2)
 P1 = ('a1', 'a2', 'a3', 'a3s', 'a4', 'a6', 'a9', 'a10', 'd4', 'tri', 'rings', 'ult', 'hcut', 'blue', 'kcut')   # p1.py
 P2 = ('mx', 'nb', 'q', 'a8', 'a13')                 # p_ghost.py -> p/<key>/** (P2's three entries + the gauntlets G1 / G2)
-SEQS = ('intro', 'cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'ending')   # H2: seq.py -> seq/<name>/** (scarlet/: no coda)
+# (#sqn hr = the place in this list + 1, kept in a saved world: a new one goes to the end)
+SEQS = ('intro', 'cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'ending', 'last')   # H2: seq.py -> seq/<name>/** (scarlet/: no coda)
 SEQ_CONTRACT = 2          # seq.py declares `CONTRACT = 2` once it implements this table (else: the core stand-ins)
 SEQ_CLIPS = {'intro': ('intro', 'intro_end'), 'cs1': ('cs1',), 'lead60': ('lead60',), 'repel': ('repel',),
-             'lead5': ('lead5',), 'lead_re': ('lead_re',), 'ending': ('ending',)}
-SEQ_ARGS = {'repel': {'at': (60, 5)}, 'lead_re': {'g': ('a8', 'a13')}}   # macro args of seq/<name>/start
+             'lead5': ('lead5',), 'lead_re': ('lead_re',), 'ending': ('ending',), 'last': ('last',)}
+SEQ_ARGS = {'lead_re': {'g': ('a8', 'a13')}}   # macro args of seq/<name>/start
 SEQ_EXTRA = {'intro': ('skip',), 'cs1': ('skip',)}   # seq/<name>/skip: the core calls it after SKIP_HOLD t of sneak (SKIP)
 # A sequence never calls core functions: it signals the core through the score SEQ_SIGNAL (objective OBJ, S2b's #sq_
 # prefix) = a SIG value in the tick of the beat; the core reads it right after seq/<name>/tick, applies it (an HP step:
-# COUNTER_PM[at][i - 1] via mboss/true_hit, 'kill' = true_pct 100; refill: shield/arm) and resets it to 0.
+# COUNTER_PM[i - 1] via mboss/true_hit; refill: shield/arm; empty: the HP bar at 0 until she dies) and resets it to 0.
 SEQ_SIGNAL = '#sq_sig'
-SIG = {'hp1': 1, 'hp2': 2, 'hp3': 3, 'refill': 4}   # repel: hp1-hp3 at COUNTER_EV; lead60 (tick 0) / lead5 / lead_re: refill
-SEQ_LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 140, 'lead5': 116, 'lead_re': 60, 'ending': 1372}
+SIG = {'hp1': 1, 'hp2': 2, 'hp3': 3, 'refill': 4, 'empty': 5}   # repel: hp1-hp3 at COUNTER_EV; lead60 (tick 0) / lead5 / lead_re: refill; last: empty
+SEQ_LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 140, 'lead5': 116, 'lead_re': 60, 'ending': 1372, 'last': 140}
 # hr_design §3.0-3.5 (lane H2): the stage, CS0's fixed stage, the contacts (stage frame ST(r, u, f), blocks), the actor
 STAGE_FMAX = {'cs1': 10, 'repel': 10, 'ending': 12}    # the stage's forward must pass mv/ok this far, else it faces C
 CS0_P0 = (881.28, 201.0, 25.55)                         # CS0 stage origin: start + CS0_WALK_BACK b toward SEAT_POS
@@ -589,6 +589,14 @@ CONTACT = {                                             # id: (sequence, (tick f
     'KA2': ('ending', (262, 264), (0, 8.35, 3.3), 'her overhead cut on the actor\'s horizontal guard'),
     'KA3': ('ending', (286, 288), (0, 7.75, 3.5), 'cut on cut (the big flash)'),
     'KA4': ('ending', (298, 304), (0, 8.0, 3.45), 'the upright lock, then thrown apart'),
+    # the scene before the ending: the parry on the flower's heart; her thrust ends in her own scabbard, held out by the actor; the one cut;
+    # the sheathed sword comes back to her
+    'KF1': ('last', (0, 4), (0, 1.55, 10.65), 'her blade on the actor\'s guard'),
+    'KF2': ('last', (80, 84), (0, 1.0, 1.31), 'her hand behind the hilt: the scabbard\'s mouth has taken her point'),
+    'KF3': ('last', (88, 93), (0, 1.0, 0.81), 'the same, her guard on the mouth: the sword is home'),
+    'KF6': ('last', (79, 94), (0, 1.0, 0.35), 'the actor\'s left hand on the scabbard'),
+    'KF5': ('last', (97, 97), (0.10, 1.30, 1.60), 'the actor\'s blade in the middle of the one cut, through her'),
+    'KF4': ('last', (122, 122), (-0.79, 1.37, 4.35), 'her right hand closes on the scabbard as it comes down'),
 }
 CONTACT['KT1'] = ('repel', (88, 88), (0.28, 1.4, 2.0), 'her pelvis over the actor\'s right shoulder')   # HF-B (HB-01): the low throw
 CONTACT_TOL = {'blade': 0.08, 'body': 0.12}             # b: blades; hands and feet
@@ -604,6 +612,7 @@ CINE_GAP = {'min': 1.5, 'contact': 0.25, 'rows': (
     ('repel', 67, 78, 0.25, 'KS: behind her, back to back, the hook over the shoulder'),
     ('repel', 79, 101, 0.25, 'KT: the throw over the shoulder, her fall'),
     ('repel', 106, 129, 0.25, 'KK: she hangs before the actor\'s knee, the kick'),
+    ('last', 88, 102, 1.1, 'KF3 / KF5: her sword is home in the scabbard before the actor\'s belly; the cut, and she hangs over it'),
     ('ending', 18, 26, 1.0, 'E1: he slips in under her cut, they pass each other'),
     ('ending', 246, 266, 1.2, 'KA5 / KA2: in the air, the quick cut and her overhead one'),
     ('ending', 296, 305, 0.9, 'KA4: in the air, the upright lock face to face'))}
@@ -619,6 +628,7 @@ CINE_GAP = {'min': 1.5, 'contact': 0.25, 'rows': (
 # 1.5 b or more of gap.
 CINE_APPROACH = (
     ('cs1', 'S2 her lunge onto the raised guard, the lock at K1', 0, 6, 10, 10),
+    ('last', 'L5 her thrust out of the draw, her point in the mouth of the scabbard (KF2)', 72, 77, 80, 80),
     ('ending', 'E4 the standoff, both burst, cut meets cut at KE5 (round Y: was a run of 38 t at a peak of 0.28 b/t)', 174, 181, 187, 190),
 )
 CINE_APPROACH_RULE = {'coil': 4, 'hold': 0.3, 'sink': 0.03, 'wind': 0.25, 'burst': 8, 'closed': 2.0, 'peak': 0.8, 'stop': 0.12, 'freeze': 0.03}
@@ -626,11 +636,11 @@ CINE_WALKS = (('intro', 0, 110, 'I1 the actor walks into the arena'), ('intro', 
               ('intro', 1040, 1150, 'I15 she steps off the rock and walks in'),
               ('intro', 1218, 1264, 'I16 her leap to the fight mark'),
               ('ending', 10, 34, 'E1 her low cut in, the actor under it, she springs back'),
-              ('ending', 92, 176, 'E3 the two run apart from each other, E4 both run in (cuts at 94 and 166)'),
+              ('ending', 92, 176, 'E3 / E4 the charge at each other from far off, set anew between its shots (her 110 / 150, the actor 122 / 142 / 161), then the coil'),
               ('ending', 1090, 1156, 'E16 she walks in for the greeting'))
-ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372}   # H3: tools/player_motion/cine/<id>.json
+ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372, 'last': 140}   # H3: tools/player_motion/cine/<id>.json
 CINE_CUTS = (('cs1', 83, 84, 'S4 her mark is set nearer to him at the cut'), ('cs1', 219, 220, 'S6 the same'))   # a jump of the gap on a camera cut: no approach
-ACTOR_LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'ending_back': 6.0, 'ending_fwd': 6.6, 'air': 7.0}   # the actor's displacement from the stage origin
+ACTOR_LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'ending_back': 6.0, 'ending_fwd': 6.6, 'last_fwd': 10.2, 'air': 7.0}   # the actor's displacement from the stage origin
 ACTOR_MANIFEST = _TOOLS / 'player_motion/cine/manifest.json'                      # H3 writes it
 ACTOR_CALLS = {'spawn': [], 'play': ['clip'], 'tick': [], 'face': ['yaw'], 'stop': []}   # function rlk:char/cine/<call>
 ACTOR_CLOCK = ('#cavT', 'cine')                         # the clip tick to show: the module writes #sq hr into it every tick
@@ -645,8 +655,8 @@ PATTERN_NAMES = {'a1': '회전 반월참', 'a2': '역습 일섬', 'a3': '오연 
 TEST_IDS = {1: 'a1', 2: 'a2', 3: 'a3', 4: 'a4', 5: 'a6', 6: 'a9', 7: 'a10', 8: 'a3s', 9: 'd4', 10: 'tri', 11: 'rings',
             12: 'ult', 13: 'hcut', 14: 'blue', 15: 'kcut', 16: 'mx', 17: 'nb', 18: 'q', 19: 'groggy now',
             20: 'cs1 -> lead60 -> a8', 21: 'a8 now (5/5)', 22: 'a8 with the gauge at 0 (repel -> p2)', 23: 'a8 fail',
-            24: 'repel {at:60} only', 26: 'lead5 + a13', 27: 'a13 now',
-            28: 'a13 with the gauge at 0 (repel -> kill -> ending)', 29: 'a13 fail (instant death; test/defeat)',
+            24: 'repel only', 26: 'lead5 + a13', 27: 'a13 now',
+            28: 'a13 with the gauge at 0 (last -> kill -> ending)', 29: 'a13 fail (instant death; test/defeat)',
             30: 'intro replay', 32: 'look crimson', 33: 'p2 now (skip cs1 / a8)', 34: 'HP = 5 % floor + 1',
             35: 'intro skip at tick 100', 36: 'cs1 skip at tick 100', 37: 'gauge = 50', 38: 'balance = 1',
             39: 'knockdown', 40: 'skill cancel', 41: 'forced knockdown',
@@ -723,7 +733,7 @@ CORE_FP = ('#ph', '#pat', '#pt', '#done', '#clk', '#rigc', '#rigt', '#sq', '#sqd
 CORE_CONSTS = (2, 3, 5, 6, 10, 64, 100, 577, 1000, 36000)
 CORE_FP += (('#t', '#t2', '#t3', '#t4', '#t5', '#cn1', '#cn1000') + tuple(f'#c{c}' for c in CORE_CONSTS)
             + ('#fl60', '#fl5', '#sqn', '#sqh', '#shb', '#grs', '#rvw', '#a6q', '#ctr', '#flq', '#h1', '#h2',
-               '#h3', '#h4', '#pipoff', '#lk', '#skp', '#rp')
+               '#h3', '#h4', '#pipoff', '#lk', '#skp', '#rp', '#hp0')
             # hr_design §1.2-1.5 (H1's build): #pp a perfect parry seen this tick, #ppf the PP flinch's ticks left, #ultq ult
             # follows the running rings, #hpp the player hits read this tick, #c30 / #c50 constants' helpers
             + ('#pp', '#ppf', '#ultq', '#hpp', '#grc')
@@ -896,6 +906,8 @@ CLIPS_PLAN = {
                             'l20': 716, 'look_back': 760, 'hand': 800, 'l21': 910, 'gaze': 990, 'pivot': 1072, 'l22': 1082,
                             'walk': 1094, 'stop': 1154, 'gesture': 1160, 'brim': 1216, 'l23': 1230, 'eyes': 1240,
                             'pull': 1290, 'open': 1360, 'end': 1372}),
+    'last': (140, None, {'burst': 7, 'coil': 24, 'top': 30, 'rush': 33, 'lotus': 37, 'real': 46, 'scatter': 50, 'halt': 58, 'take': 62, 'knock': 68, 'whirl': 72, 'bow': 76, 'lunge': 78, 'mouth': 80, 'slide': 84,
+                         'click': 88, 'turn': 94, 'cut': 97, 'fling': 103, 'knee': 110, 'throw': 116, 'catch': 122, 'hip': 127, 'draw': 128, 'low': 132, 'end': 140}),
 }
 for _k, (_ln, _lp, _ev) in CLIPS_PLAN.items():
     assert _ev.get('end', _ln) == _ln, f'clip {_k}: end {_ev.get("end")} != len {_ln}'
@@ -904,8 +916,8 @@ for _k, (_ln, _lp, _ev) in CLIPS_PLAN.items():
 # order) = the index in CLIP_ORDER.
 CLIPS = {k: (ln, lp, {e: t for e, t in ev_.items() if e != 'end'}) for k, (ln, lp, ev_) in CLIPS_PLAN.items()}
 CLIP_ORDER = tuple(CLIPS)
-assert len(CLIPS) == 56                 # 8 of the cutscenes, 12 fight clips of the HR rebuild, 36 of S2a
-CINE_CLIPS = ('intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending')   # H2 / H2c (scarlet_cine.mjs)
+assert len(CLIPS) == 57                 # 9 of the cutscenes, 12 fight clips of the HR rebuild, 36 of S2a
+CINE_CLIPS = ('intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending', 'last')   # H2 / H2c (scarlet_cine.mjs)
 NEW_FIGHT_CLIPS = ('grog_in', 'd4', 'tri', 'rings', 'ult', 'hcut', 'blue', 'kcut', 'mx', 'nb', 'q_grab', 'q_air')   # H1 / H1c
 UNUSED_CLIPS = ('a7_tell', 'a7_throw', 'g_deflect')     # kept in the rig, never played from H1's build on (hr_design §2.3)
 # the rig generator takes owners 'S2b' / 'H2' from scarlet_cine.mjs and 'S2a' / 'H1' from scarlet_clips.mjs
@@ -1082,6 +1094,19 @@ KIT_PRESETS_HR = {
     'sky_burst': [],          # q: the burst at the foot of the sky pillar, six violet bolts out of the ground round it
     'blade_fire': [],         # a3s: a point of white fire at the lower end of the first cut
     'lunge_hit': [],          # a8: the last lunge goes home (a segment of the gauge is left): the cut level across the picture, rays, the ground pink
+    # the scene before the ending (last)
+    'last_apart': [],         # the shadow the actor holds off bursts into great petals
+    'last_rise': [],          # one of the eight rises out of the reeds: a ring of light over their ears
+    'last_cue': [],           # the star of a blow that can be parried, seen from above
+    'last_ring': [],          # the flower of light flies apart: a ring of light and great petals
+    'last_blue': [],          # her thrust that no guard stops: the blue tell in five ticks
+    'last_twirl': [],         # he turns the scabbard round his hand
+    'last_catch': [],         # a hand closes on the scabbard
+    'last_hold': [],          # the same, near the lens
+    'last_draw': [],          # she draws: one line of light
+    'last_squeeze': [],       # the light on her blade is squeezed out at the scabbard's mouth
+    'last_cres': [],          # the one cut: the crescent of his blade
+    'last_gust': [],          # the cut goes on down the field at the lens: a step of its way
 }
 
 
@@ -1276,7 +1301,9 @@ KIT_SPRITES = {
 }
 KIT_SPRITE_CAP = 320_000       # 12-22f: 260 000 -> 320 000 (the trail painted as light: 8 frames in 4 colours); the items atlas: 13.19 of 13.2 M px
 # hr_design §5.4: 22 432 px were left; the one planned new sprite group (lane H1c), counted once the kit generator declares it
-KIT_SPRITES_HR = {'flash_blue': ((1, 64, 64),),      # the translucent blue sphere (<= 4 096 px); everything else reuses sprites
+KIT_SPRITES_HR = {'lotus_petal': ((1, 64, 112),),  # one petal of the flower that opens under her shadows (`last`)
+                  'solid': ((1, 16, 16),),         # white all over: a rod of light with a hard edge (`last`)
+                  'flash_blue': ((1, 64, 64),),      # the translucent blue sphere (<= 4 096 px); everything else reuses sprites
                   'cue': ((1, 64, 64),),             # HA-07 (review H-A): the parry cue's white-gold sparkle (4 096 px)
                   # round V (lane VB): the flashes' star (sw_head); round W (lane WB) / 12-22f: the blade's trail - the swept
                   # sector (sw_arc: its fill, magenta and blue, x 8 frames; sw_rim: its rim, 4 colours x 8 frames), the sheets of the four colours (sw_quad, sw_wall, sw_rib, sw_wave), the
@@ -1438,7 +1465,7 @@ class Pattern:
 class Service:
     """A sequence body (S2b's seq.py, written by S3's generator with Writer('S2b', OWN['S2b'])):
     seq/<name>/{start,tick,cancel} on clock #sq hr (0 at start, +1 before tick); sets #sqdone hr 1 at its end; cancel is
-    idempotent. start takes SEQ_ARGS[name] as macro args (repel {at:60|5}, lead_re {g:"a8"|"a13"}); intro and cs1 also have
+    idempotent. start takes SEQ_ARGS[name] as macro args (lead_re {g:"a8"|"a13"}); intro and cs1 also have
     seq/<name>/skip (SEQ_EXTRA, SKIP). The core owns invulnerability, cine, the phase switch, floors, the death finish, when a
     sequence starts, the HP steps (the sequence marks COUNTER_EV, the core applies them) and the intro skip input; a
     sequence owns its clips, sounds, kit effects / props, lines (K.hud('line')), titles, overlays, push rings, the look
@@ -1755,10 +1782,10 @@ def _check_contract():
     assert SEQ_LEN['intro'] == CLIPS['intro'][0] + CLIPS['intro_end'][0] <= BOSS['intro'] and SKIP_T == CLIPS['intro'][0]
     assert SEQ_LEN['ending'] == CLIPS['ending'][0] == END_H['std'] and BOSS['death'] == END_H[END_PROFILE] + END_TAIL['len'] + 2
     assert 0 < END_TAIL['black'] + END_BLACK[1] <= END_TAIL['release'] <= END_TAIL['len'], 'the hand-back under the opaque black'
-    for s in ('cs1', 'lead60', 'repel', 'lead5', 'lead_re'):
+    for s in ('cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'last'):
         assert SEQ_LEN[s] == CLIPS[s][0], s
-    assert len(CINE_CLIPS) == 8 and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 36
-    assert sum(o == 'H1' for o in CLIP_OWNER.values()) == 12 and sum(o == 'H2' for o in CLIP_OWNER.values()) == 8
+    assert len(CINE_CLIPS) == 9 and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 36
+    assert sum(o == 'H1' for o in CLIP_OWNER.values()) == 12 and sum(o == 'H2' for o in CLIP_OWNER.values()) == 9
     # hr_design §3: the skips, the counter events, the contacts and the actor clips against the sequence table
     for name, sk in SKIP.items():
         assert name in SEQ_EXTRA and 'skip' in SEQ_EXTRA[name] and 0 < sk['window'][0] < sk['window'][1] < sk['to'] < SEQ_LEN[name]
@@ -1767,7 +1794,7 @@ def _check_contract():
     for cid, (sq, (t0, t1), pt, _what) in CONTACT.items():
         assert sq in SEQS and 0 <= t0 <= t1 <= SEQ_LEN[sq] and len(pt) == 3, cid
     assert ACTOR_CLIPS == {'cs0': SEQ_LEN['intro'], 'cs1': SEQ_LEN['cs1'], 'repel': SEQ_LEN['repel'],
-                           'ending': SEQ_LEN['ending']}
+                           'ending': SEQ_LEN['ending'], 'last': SEQ_LEN['last']}
     # 플레이어를 넘어뜨리는 타격은 밀어냄 3 인 줄뿐이고, 한 묶음(같은 사건)의 줄은 세기가 같다: 어느 줄에 맞아도 같은 결과여야 한다
     for k, rows in HIT_STR.items():
         assert all(0 <= i < len(HITS[k]) and v in (1, 2) and HITS[k][i][5] == KB_FINAL for i, v in rows.items()), k

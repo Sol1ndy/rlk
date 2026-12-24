@@ -5,12 +5,15 @@
 # The libraries are scanned only while their activity flag is set (#mbMvOn #mbHzOn #mbPlOn: set when
 # one is created, kept by every live one in its tick, so the scan stops one tick after the last one ends).
 execute unless entity @a[tag=player,limit=1] run return run function rlk:mboss/pause_tick
+# 12-24e: 연출 카메라에 잡힌 플레이어의 아바타나 카메라가 없어졌으면 먼저 다시 만든다: 몸이 없다고 멈추면 잠금이 풀리고 장면의 나머지를 건너뛴다
+# (쓰러진 플레이어는 뺀다: 그때의 아바타는 사망 연출의 것이다)
+execute as @a[tag=player,tag=rlk_mb_camh,limit=1] unless score @s dead matches 1 run function rlk:mboss/cam/av
 scoreboard players set #mbP mb 0
 execute if entity @a[tag=player,scores={dead=1}] run scoreboard players set #mbP mb 1
 execute unless entity @e[tag=rlk_body,limit=1] run scoreboard players set #mbP mb 1
 # 12-22c: the player came (back) into a running fight (player/join/rejoin sets #mbRj 60): 3 s of pause, so that the first hit does
-# not land behind the client's loading screen
-execute if score #mbRj mb matches 1.. run scoreboard players set #mbP mb 1
+# not land behind the client's loading screen. 엔딩(#mbSt 2)에는 맞을 것이 없으므로 쉬지 않는다: 쉬는 동안 잠금이 풀려 걸어 다닐 수 있었다
+execute if score #mbRj mb matches 1.. unless score #mbSt mb matches 2 run scoreboard players set #mbP mb 1
 execute if score #mbRj mb matches 1.. run scoreboard players remove #mbRj mb 1
 execute if score #mbP mb matches 1 run return run function rlk:mboss/pause_tick
 execute if score #mbPause mb matches 1 run function rlk:mboss/resume

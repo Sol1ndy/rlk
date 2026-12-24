@@ -1,5 +1,5 @@
-// The picture of the entrance scene: the night (cs0_night); in the lower part of the picture (the ears of the reeds before the lens) sharp from
-// 1.4 blocks on, else sharp everywhere; spilling light, darker corners
+// The picture of the entrance scene: the night (cs0_night), spilling light, darker corners; only what is nearer than 0.3 blocks blurs, as in cs0_close
+// (what lies behind the focus: the lens, lens.py)
 void main() {
     vec3 c = texture(NightSampler, texCoord).rgb;
     vec4 glow = texture(GlowSampler, texCoord);
@@ -11,11 +11,11 @@ void main() {
         for (int i = 0; i < 14; i++) {
             float a = float(i) * 2.39996 + turn, r = sqrt((float(i) + 0.5) / 14.0);
             vec2 uv = texCoord + vec2(cos(a), sin(a) * OutSize.x / OutSize.y) * r * 0.0085;
-            float w = smoothstep(0.05 / 1.45, 0.05 / 0.95, texture(DepthSampler, uv).r);
+            float w = smoothstep(0.05 / 0.30, 0.05 / 0.22, texture(DepthSampler, uv).r);
             s += texture(NightSampler, uv).rgb * w;
             sum += w;
         }
-        c = mix(c, s / sum, clamp(sum / 14.0 * 1.25, 0.0, 1.0) * (1.0 - smoothstep(0.26, 0.44, texCoord.y)));
+        c = mix(c, s / sum, clamp(sum / 14.0 * 1.25, 0.0, 1.0));
     }
     c = rlk_screen(c, glow.rgb * (0.90 - 0.55 * rlk_luma(c)));
     vec2 q = (texCoord - 0.5) * vec2(1.0, 0.92);

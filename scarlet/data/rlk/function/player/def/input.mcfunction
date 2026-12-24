@@ -4,11 +4,18 @@
 # F: 무기가 왼손에 넘어옴 = 패링(player/f_key). 웅크리고 있어도 같다: 이 팩에는 Shift+F 로 여는 창이 없다(12-22e 까지는 웅크리기를 한 번이라도
 # 누르면 그 뒤로 패링이 받아지지 않았다: 웅크린 시간 통계 sneakT 를 비우던 줄이 팩을 나눌 때 빠졌다). 아이템 회수는 player/hotbar/tick
 execute if items entity @s weapon.offhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/f_key
-# 닷지 키 = 바닐라 「달리기」 키(사용자 12-21: 「shift 닷지는 달리기로 지정해서 해결해. 달리기 작동 안하게 할꺼야」; 키 설정에서 왼쪽 Shift 로 옮겨
-# 쓴다: README 11.8). 입력 술어 rlk:in_sprint 는 키가 눌려 있는지라, 눌린 첫 틱(0 → 1)에만 닷지. 받침에 탄 채로도 읽힌다.
-# 숫자를 바로 앞에 누른 것은 버스트 스킬(Shift + 숫자)이다: 닷지하지 않는다(player/sk/in/pre 가 1 을 돌려준다)
-execute unless predicate rlk:in_sprint run scoreboard players set @s spkP 0
-execute if predicate rlk:in_sprint unless score @s spkP matches 1 unless function rlk:player/sk/in/pre run function rlk:player/def/key_dodge
+# 닷지 키가 한 서버 틱에 먼저 와서 빈손이었으면 왼손의 채움 아이템(player/hotbar/fill)만 핫바로 넘어온다: 이것도 F 다. 넘어온 채움 아이템은 바로 지운다(뒤의 줄들은 빈손을 본다)
+execute if items entity @s hotbar.* *[minecraft:custom_data~{rlk_off:1b}] unless items entity @s weapon.offhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/f_key
+execute if items entity @s hotbar.* *[minecraft:custom_data~{rlk_off:1b}] run clear @s *[minecraft:custom_data~{rlk_off:1b}]
+# 닷지 키 · F · 닷지 키가 한 서버 틱에 왔으면(닷지 키를 누르고 있을 때의 되풀이) 그 채움 아이템까지 떨어져 바닥에 있다: 이것도 F 다. 바닥의 것은 key_ev 가 지운다
+execute if score @s dgKey matches 1.. unless items entity @s weapon.offhand *[minecraft:custom_data~{rlk_ui:{}}] if entity @e[type=minecraft:item,nbt={Item:{components:{"minecraft:custom_data":{rlk_off:1b}}}}] run function rlk:player/f_key
+# 닷지 키 = 바닐라 「선택한 아이템 떨어뜨리기」 키(키 설정에서 왼쪽 Shift 로 옮겨 쓴다: README 11.8). 누를 때마다 손의 아이템이 하나 떨어지고 통계 minecraft.drop(dgKey)이 오른다:
+# 누른 다음의 첫 틱에 안다. 누르고 있어 되풀이된 것은 key_ev 가 거르고, 되풀이인지 바로 가릴 수 없는 것은 두 틱 기다려 본다(#dkW cb)
+execute if score @s dgKey matches 1.. run function rlk:player/def/key_ev
+execute if score #dkW cb matches 1.. run function rlk:player/def/key_wait
+# 버스트 키 = 바닐라 「달리기」 키(사용자 12-24: 「버스트 키를 Left Alt로 바꾸고 싶음」; 키 설정에서 왼쪽 Alt 로 옮겨 쓴다). 입력 술어 rlk:in_sprint 는 키가 눌려 있는지다:
+# 받침에 탄 채로도 읽힌다. 누른 첫 틱(#shT 4 = 지난 틱에도 눌려 있었음)에는 바로 앞에 누른 숫자를 버스트 스킬로 낸다. 이 키만 누르면 아무 일도 없다
+execute if predicate rlk:in_sprint unless score #shT sk matches 4 run function rlk:player/sk/in/pre
 # 재사용 대기가 끝나기 직전에 누른 닷지(선입력)
 execute if score @s dgBuf matches 1.. run function rlk:player/def/dodge_buf
 # 우클릭: 눈앞 입력 실드(atkBlock · atkStrike) · 몹 / 아바타 실드(rlk_mshield)에 남은 우클릭을 지금 소비(combat/rclick_do → 무기면

@@ -1,0 +1,6 @@
+# last: the timeline at #sq 38 (@s = the body).
+execute as @e[type=minecraft:item_display,tag=rlk_hr_lt_heart] run data merge entity @s {start_interpolation:0,interpolation_duration:3,transformation:{scale:[2.4f,2.4f,2.4f]}}
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^4.2 ^10.28 run playsound minecraft:block.amethyst_block.resonate hostile @a[tag=player] ~ ~ ~ 0.6 0.6 0.2
+execute as @e[type=minecraft:item_display,tag=rlk_hr_lt_p0] run data merge entity @s {start_interpolation:0,interpolation_duration:5,transformation:{translation:[0f,0f,1.78f],left_rotation:[0.00000f,0.00000f,0.00000f,1.00000f],scale:[2.61f,1f,2.61f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_lt_p1] run data merge entity @s {start_interpolation:0,interpolation_duration:4,transformation:{translation:[0f,0f,1.43f],left_rotation:[0.00000f,0.00000f,0.00000f,1.00000f],scale:[2.13f,1f,2.13f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_lt_p2] run data merge entity @s {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,0f,0.957f],left_rotation:[0.00000f,0.00000f,0.00000f,1.00000f],scale:[1.39f,1f,1.39f],right_rotation:[0f,0f,0f,1f]}}

@@ -443,6 +443,9 @@ def bars(on):
 # #mbCamId mb = the live camera (1 = rlk_mb_cam1, 2 = rlk_mb_cam2). rlk:tick reads the request right after mboss/main:
 # 1 -> mboss/cam/hold (the player in spectator mode on the live camera), else mboss/cam/release for a player still
 # carrying the hold tag.
+# 12-24e: 요청이 있는 동안 hold 는 플레이어를 놓지 않는다(개발자 모드와 전투가 끝난 때만 푼다). 아바타가 없어졌으면 mboss/cam/av 가 다시 만들고, 두 카메라
+# 가운데 없는 것은 플레이어가 있는 자리에 다시 만들고(#mbCamN mb 1 로 알린다; cam('kill') 로 지운 것은 만들지 않는다: #mbCamS mb), 잡혀 있는 동안 바뀐 게임 모드는 관전으로 되돌린다. 요청이 한두 틱 끊겨 풀렸다면 모듈이 다시 요청하는 틱에 다시 잡는다: 그때 release 가 걷어 간
+# 화면 효과 · 달 · 배우를 되돌리는 것은 모듈의 몫이다(홍련: tools/mboss_scarlet/seq.py 의 seq/<이름>/again · actor).
 #
 # The camera (26.3 client and server bytecode; every statement is in vc_progress.md "Verified"):
 # - a camera is an EMPTY item_display (a display draws only its content: nothing, also to a spectator; an armour stand or
@@ -482,6 +485,7 @@ CAM_BACK = 4.0                                                         # the F5 
 CAM_GRID = 360.0 / 256.0                                               # the rotation step that reaches the client (1.40625)
 CAM_SEG_MAX = 59                                                       # teleport_duration is clamped to 0..59
 CAM_FNS = ('spawn', 'spawn_at', 'fix', 'hold', 'release', 'kill', 'text')
+CAM_NEW = ('#mbCamN', 'mb')                                            # 1: 없어진 카메라를 다시 만들었다 (mboss/cam/anew); 모듈이 보고 0 으로
 CAM_RESEND = ('#mbCamRe', 'mb')                                        # ticks left in which the camera is re-sent for real
 CAM_RESEND_HOLD = 3                                                    # ... at the start of every hold
 CAM_MOD = 'rlk:mb_cam'                                                 # the id of the hold's attribute modifiers

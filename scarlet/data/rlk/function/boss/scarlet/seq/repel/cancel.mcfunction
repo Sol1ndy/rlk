@@ -1,4 +1,4 @@
-# repel {at:60|5} (hr_design §3.4): the deflect, the blade lock, the grab, the hilt on her hat, two cuts, back to back, the throw, the kick; HP steps at 49 / 101 / 129; locked 0-140, the bars on.
+# repel, the counter at 60 % (hr_design §3.4): the deflect, the blade lock, the grab, the hilt on her hat, two cuts, back to back, the throw, the kick; HP steps at 49 / 101 / 129; locked 0-140, the bars on.
 # Cancel (no executor; idempotent): what this sequence made.
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^1.25 ^0 ^3.55 run function rlk:field/reeds/rise
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^3 run function rlk:field/reeds/rise
@@ -7,9 +7,7 @@ kill @e[type=minecraft:marker,tag=rlk_hr_stage]
 kill @e[type=minecraft:marker,tag=rlk_hr_stage2]
 kill @e[type=minecraft:marker,tag=rlk_hr_sqh]
 function rlk:mboss/cam/kill
-execute unless score #sq_keep hr matches 1 run function rlk:char/cine/stop
-scoreboard players set #sq_keep hr 0
-scoreboard players set #sq_cx hr 0
+function rlk:char/cine/stop
 scoreboard players set #sq_h hr 0
 scoreboard players set #mbCam mb 0
 function rlk:boss/scarlet/fx/hud/clear

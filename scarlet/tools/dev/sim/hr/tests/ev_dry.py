@@ -7,7 +7,7 @@ are hr/tests/test_seq.py; this suite needs no world for most of it and pins the 
 
   build    SERVICES = one api.Service per api.SEQS (clips api.SEQ_CLIPS, args api.SEQ_ARGS); a dummy Writer: every file under
            seq/<its own name>/ (+ the shared seq/lib/), the entry points start / tick / cancel (+ api.SEQ_EXTRA's skips, lock /
-           unlock / fin / cam of the locked ones, lead_re/g/<g>), the macro starts take exactly their api.SEQ_ARGS; the kit /
+           again / fin / cam of the locked ones, lead_re/g/<g>), the macro starts take exactly their api.SEQ_ARGS; the kit /
            theme / reward off -> no fx / look / ev line and no empty line; deterministic; CONTRACT = 2 on a line of its own
   refs     every function a sequence calls: its own seq/** files, rig/** (api.RIG_CALLS, play / start of api.CLIPS), the kit
            through api.K (contract names and args), the framework (mboss/**, view/sync), the actor (char/cine/*), ev/apply +
@@ -115,8 +115,8 @@ check(f'build: every file under seq/** ({len(F)} files; kit off {len(FOFF)})', a
 check('build: each service writes only under seq/<its name>/ (and the shared seq/lib/)',
       all(all(r.startswith((f'seq/{n}/', 'seq/lib/')) for r in rs) for n, rs in OWNER.items()), {n: [r for r in rs if not r.startswith((f'seq/{n}/', 'seq/lib/'))][:2] for n, rs in OWNER.items()})
 need = [f'seq/{n}/{p}' for n in api.SEQS for p in ('start', 'tick', 'cancel')] + [f'seq/{n}/{x}' for n, xs in api.SEQ_EXTRA.items() for x in xs] + \
-    [f'seq/{n}/{p}' for n in LOCKED for p in ('lock', 'unlock', 'fin', 'cam')] + [f'seq/lead_re/g/{g}' for g in api.SEQ_ARGS['lead_re']['g']]
-check('build: entry points start / tick / cancel of the 8, intro/skip + cs1/skip, lock / unlock / fin / cam of the locked five, lead_re/g/<g>',
+    [f'seq/{n}/{p}' for n in LOCKED for p in ('lock', 'again', 'fin', 'cam') if (n, p) != ('last', 'fin')] + [f'seq/lead_re/g/{g}' for g in api.SEQ_ARGS['lead_re']['g']]
+check('build: entry points start / tick / cancel of the 8, intro/skip + cs1/skip, lock / again / fin / cam of the locked five, lead_re/g/<g>',
       all(r in F and r in FOFF for r in need), [r for r in need if r not in F or r not in FOFF])
 macro_args = {n: sorted(set(re.findall(r'\$\((\w+)\)', '\n'.join(F[f'seq/{n}/start'])))) for n in api.SEQS}
 check('build: the macro starts take exactly api.SEQ_ARGS (repel at, lead_re g; the others none)',
@@ -338,7 +338,7 @@ check('event: EVENT[lines] off -> no line 24 / 25 (a wordless coda)', not re.sea
 # what a cancel releases (lane H1: on a pause / reload the core cancels and goes to the end state itself)
 canc = {n: F[f'seq/{n}/cancel'] for n in api.SEQS}
 rel_bad = {n: [w for w, ok in (('the stands', 'function rlk:mboss/cam/kill' in L), ('the stage', any('tag=rlk_hr_stage]' in l and l.startswith('kill') for l in L)),
-                                 ('the request', 'scoreboard players set #mbCam mb 0' in L), ('the lock flags', any('#sq_cx hr 0' in l for l in L)),
+                                 ('the request', 'scoreboard players set #mbCam mb 0' in L), ('the lock flag', any('#sq_h hr 0' in l for l in L)),
                                  ('the overlay / line', f'function {api.NS}fx/hud/clear' in L), ('hudHold', any('hudHold 0' in l for l in L)),
                                  ('the actor', (not api.actor_ready()) or any('char/cine/stop' in l for l in L))) if not ok] for n, L in canc.items() if n in LOCKED}
 check('cancel: a locked sequence\'s cancel takes the request back and removes the stands, the stage, the actor, the kit\'s line / overlay and the HUD hold',
@@ -679,13 +679,13 @@ for br, code in (('item', 1), ('buff', 2)):
             cancel_bad.append((br, cut_at, rest))
 check('event: cancel (twice, no executor) at every tick E0-E120 leaves no rlk_hr_ev / stage / stand / helper entity', not cancel_bad, cancel_bad[:3])
 TRK = seq.tracks()
-for name in ('intro', 'cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'ending'):
+for name in ('intro', 'cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'last', 'ending'):
     bad_c = []
     pts = {1, api.SEQ_LEN[name] // 2, api.SEQ_LEN[name]} | {t for _n, t, _v in want_sig if _n == name}
     pts |= {t for t, _c, _nm in TRK[name].cuts()} | {t + 2 for t, _c, _nm in TRK[name].cuts()} if name in TRK else set()
     for cut_at in sorted(t for t in pts if 0 <= t <= api.SEQ_LEN[name]):
         s, body, pl = world(F, (C0[0], api.CY, C0[2] - 4), 0.0, (C0[0], api.CY, C0[2] + 4), 180.0)
-        args = {'at': 5} if name == 'repel' else {'g': 'a13'} if name == 'lead_re' else None
+        args = {'g': 'a13'} if name == 'lead_re' else None
         run_seq(s, body, name, cut_at, start_args=args)
         s.call(f'{api.NS}seq/{name}/cancel', mcsim.Ctx(None, C0, (0.0, 0.0)))
         s.call(f'{api.NS}seq/{name}/cancel', mcsim.Ctx(None, C0, (0.0, 0.0)))

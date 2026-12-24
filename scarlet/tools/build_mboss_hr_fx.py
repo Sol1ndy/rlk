@@ -127,6 +127,7 @@ STRIP = (-1, 1, -0.25, 0.25)
 TRAIL = (0, 1, -0.125, 0.125)
 TALL = (-0.125, 0.125, 0, 1)
 SPARK = (-0.125, 0.125, -0.5, 0.5)
+LP_BOX = (-P.LP_A, P.LP_A, 0, 1)
 SW_BOX = (-0.5, 0.5, 0, 1)
 SW_OUT = (-0.5, 0.5, P.SW_IN0, 1)            # the outer part of a swept piece: nearer the hilt there is nothing to draw (P.SW_IN)
 SW_BODY, SW_EDGE = (-0.5, 0.5, P.SW_IN0, P.SW_SPLIT), (-0.5, 0.5, P.SW_SPLIT, 1)      # ... in two sprites: the fill, the rim (finer)
@@ -143,6 +144,8 @@ SPRITES = {
     'cue': [('cue_0', (64, 64), UNIT, P.paint_cue, 3)],
     'shards': [(f'shards_{k}', (32, 32), UNIT, P.make_shard(k), 3) for k in range(2)],
     'lotus': [('lotus_0', (32, 32), UNIT, P.paint_lotus_bud, 3), ('lotus_1', (32, 32), UNIT, P.paint_lotus_bloom, 3)],
+    'lotus_petal': [('lotus_petal', P.LP_PX, LP_BOX, P.paint_lotus_petal, P.LP_SS)],      # (api.KIT_SPRITES_HR)
+    'solid': [('solid', (16, 16), UNIT, lambda a, b: (1.0, 1.0, 1.0, 1.0), 1)],
     'ghost_burst': [(f'ghost_burst_{k}', (64, 64), UNIT, P.make_ghost(k), 2) for k in (1, 2)],
     # 12-22f (api.KIT_SPRITES_HR; in the place of ghost_burst_0): the mist and the dust, dissolving frame by frame
     'puff': [(f'puff_{k}', (32, 32), UNIT, P.make_puff(k), 3) for k in range(P.PUFF_N)],
@@ -230,6 +233,7 @@ KINDS = {
     'shards_1': ('face', 'shards_1', SQ, True, 'broken shard splinter (tinted)'),
     'lotus_0': ('face', 'lotus_0', (-0.5, 0.5, 0, 1), False, 'lotus bud on its pads, base at b 0'),
     'lotus_1': ('face', 'lotus_1', (-0.5, 0.5, 0, 1), False, 'open crimson lotus, base at b 0'),
+    'lotus_petal': ('flat', 'lotus_petal', LP_BOX, True, 'one petal of the great lotus, 0.5714 wide, its foot at b 0, its point at 1 (tinted)'),
     'ghost_burst_1': ('face', 'ghost_burst_1', SQ, False, 'ghost ribbons'),
     'ghost_burst_2': ('face', 'ghost_burst_2', SQ, False, 'ghost sparkles'),
     **{f'puff_{k}': ('face', f'puff_{k}', SQ, True, f'a puff of mist or ground dust, dissolving, frame {k} (tinted; fx/e/age_out)') for k in range(P.PUFF_N)},
@@ -241,6 +245,7 @@ KINDS = {
     'dive_impact': ('flat', 'dive_impact', UNIT, False, 'shock ring with radial spikes (unit radius)'),
     'col_face': ('face', 'light_column', TALL, True, 'one light-column quad (vertical billboard; tinted)'),
     'qline': ('lance', 'light_column', (-0.5, 0.5, 0, 1), True, 'thin light beam along +z (tinted)'),
+    'rod': ('lance', 'solid', (-0.5, 0.5, 0, 1), True, 'a rod of light along +z with a hard edge (tinted): for a picture in flat colours'),
     'qcore': ('lance', 'light_core', (-0.5, 0.5, 0, 1), False, 'the white heart of qbeam (no card of its own)'),
     'qbeam': ('lance', 'light_column', (-0.5, 0.5, 0, 1), True, 'light beam along +z: a tinted glow with a white heart (qline + qcore on the same quads)'),
     # the same three for a beam that comes down steeply (45 deg and more): what looks up on it is its near end, not its top side (LANCE_BACK)
@@ -2266,6 +2271,138 @@ def _p_lunge_hit():
             part('electric_spark', '~ ~0.5 ~', (0.4, 0.4, 0.4), 0.7, 16), dust(DUSTC[5], 1.2, '~ ~0.2 ~', (0.9, 0.4, 0.9), 8)]
 
 
+# ----- the scene before the ending (last). Every call is one of tools/mboss_scarlet/seq.py build_last; the lens stands where its shot says (hr_design.md 3.5)
+def _petals(rnd, n, cols, el, dist, life=9, s0=(0.45, 0.7), s1=(0.7, 1.05), h=0.0, dur=7, around=(0, 360)):
+    """n great petals flung out over the field, evenly round the executor (or within `around`, degrees to its right)"""
+    out = []
+    for k in range(n):
+        yaw = around[0] + (around[1] - around[0]) * (k + rnd.uniform(0.15, 0.85)) / n
+        out.append(fly(f'petal_big_{k % 3}', round(yaw, 1), round(rnd.uniform(*el), 1), rnd.uniform(*dist), h=h, s0=round(rnd.uniform(*s0), 2), s1=round(rnd.uniform(*s1), 2),
+                       life=life + k % 2, fade=3, dur=dur, roll=rnd.randint(-80, 80), spin=rnd.choice((-140, -90, 90, 140)), col=cols[k % len(cols)]))
+    return out
+
+
+NIGHT_RED = rgb('#5A1020')                              # a petal of the shadows: nearly black, red where the light goes through it
+SHREDS = (NIGHT_RED, rgb('#FF9CB4'), LEAF_BLACK, rgb('#FF7FD0'))
+
+
+@preset('last_apart', 'L1 the blow the actor holds off belongs to a shadow (at its chest): it bursts into great petals, black, crimson and magenta, that fly after the lens as it is '
+        'thrown back; gone after 11 t.')
+def _p_last_apart():
+    rnd = RND(701)
+    out = [G.card([(0, dict(p='ult_flash', s=2.4, a=1.0, c='#FFC4DC', at=(0, 0, -0.3))), (1, dict(s=3.4, c='#FF7FB0')), (4, dict(s=4.4, a=0.1))], 4, bb='center'),
+           G.card([(0, dict(p='cut_bits_0', s=2.0, a=1.0, c='#FF9CD8')), (2, dict(p='cut_bits_1', s=3.6)), (5, dict(p='cut_bits_2', s=5.0)), (9, dict(s=6.2, a=0.1))], 9, bb='center')]
+    for k in range(16):
+        a, d = 2 * math.pi * (k + rnd.uniform(-0.35, 0.35)) / 16, rnd.uniform(0.9, 2.6)
+        out.append(card(f'petal_big_{k % 3}', '~ ~ ~', bb='center', s0=round(rnd.uniform(0.5, 0.9), 2), s1=round(rnd.uniform(0.4, 0.8), 2),
+                        move=(round(d * math.cos(a), 2), round(0.8 * d * math.sin(a), 2), round(rnd.uniform(1.0, 4.6), 2)), roll=rnd.randint(0, 359),
+                        spin=rnd.choice((-160, -100, 110, 170)), life=10 + k % 2, fade=3, dur=8, col=SHREDS[k % 4]))
+    return out + [part('electric_spark', '~ ~ ~', (0.3, 0.6, 0.3), 0.7, 12)]
+
+
+@preset('last_rise', 'L2 one of the eight rises out of the reeds (on the floor under it): a thin ring of magenta light runs outward over their ears, torn ears fly up.')
+def _p_last_rise():
+    rnd = RND(703)
+    return [G.card([(0, dict(p='ghring_0', s=1.0, a=1.0, c='#FF8AE0')), (3, dict(s=2.2)), (4, dict(p='ghring_1', s=2.5)), (7, dict(s=3.1, a=0.1))], 7, '~ ~1.12 ~', flat=True),
+            *[fly(f'petal_{k % 4}', yaw, rnd.uniform(48, 74), rnd.uniform(0.9, 1.7), h=0.9, s0=0.3, s1=0.42, life=8 + k % 3, fade=3, dur=6, roll=rnd.randint(-80, 80), spin=120,
+                  col=(rgb('#C81E3C'), rgb('#FF8FB4'), NIGHT_RED)[k % 3]) for k, yaw in enumerate(radial(6, 17))],
+            blockp('pink_petals', '~ ~1.1 ~', (0.25, 0.1, 0.25), 0.15, 5)]
+
+
+@preset('last_cue', 'L3 the eight strike in the same tick, 7 t from now (over each of them, seen from straight above): the star of a blow that can be parried, larger.')
+def _p_last_cue():
+    return [card('cue_0', '~ ~ ~', bb='center', roll=-30, spin=60, s0=2.7, s1=3.4, life=7, fade=3, col=WHITE),
+            card('cue_0', '~ ~ ~', bb='center', roll=45, spin=-40, s0=1.2, s1=1.8, off=NEAR, life=6, fade=3, col=WHITE)]
+
+
+@preset('last_ring', 'L3 the flower of light flies apart (its heart): a ring of light runs out over the reeds, great petals with it; seen from above, and three ticks later from the ground.')
+def _p_last_ring():
+    rnd = RND(709)
+    # (the ball is gone while it is still bright: half through, it lay on the ring as a grey disc)
+    return [G.card([(0, dict(p='ball', s=2.4, a=1.0, c='#FFF0F6', at=(0, 0, 0))), (1, dict(s=4.4, a=0.7)), (2, dict(s=5.0, a=0.1))], 2, flat=True),
+            G.card([(0, dict(p='ghring_0', s=3.4, a=1.0, c='#FFE6F0', at=(0, 0.05, 0))), (3, dict(s=11.0)), (6, dict(s=17.0, a=0.1))], 6, flat=True),
+            *_petals(rnd, 26, (CRIMSON, rgb('#FF86AC'), NIGHT_RED, rgb('#FFE0EA')), (4, 30), (3.4, 8.6), life=10, s0=(0.6, 0.9), s1=(0.8, 1.25)),
+            part('cherry_leaves', '~ ~ ~', (3.0, 0.5, 3.0), 0.2, 24)]
+
+
+@preset('last_blue', 'L5 she sets herself for the thrust that no guard stops (@s = the body: round it): a blue ring draws together behind her as the lens sees her, 4 t, and bursts '
+        'as she goes; the tell of the blue dash in a quarter of its time.')
+def _p_last_blue():
+    return [G.card([(0, dict(p='ball', s=1.5, a=0.85, c='#3F86FF', at=(0, 0, -1.0))), (4, dict(s=2.8, a=0.95)), (5, dict(s=3.6, c='#7CB8FF')), (8, dict(s=4.4, a=0.1))], 8, '~ ~1.1 ~', bb='center'),
+            G.card([(0, dict(p='ghring_0', s=4.0, a=0.95, c='#6FB4FF', at=(0, 0, -0.9))), (4, dict(s=1.7)), (5, dict(p='ye_nova_0', s=3.6, c='#5CCBFF')), (6, dict(p='ye_nova_1', s=4.6)),
+                    (9, dict(p='ye_nova_2', s=5.6, a=0.1))], 9, '~ ~1.1 ~', bb='center'),
+            dust((0.23, 0.53, 1.0), 0.8, '~ ~1.1 ~', (0.6, 0.7, 0.6), 10), part('electric_spark', '~ ~1.1 ~', (0.6, 0.7, 0.6), 0.3, 10)]
+
+
+@preset('last_twirl', 'L4 he turns the scabbard once round his hand (his fist): a thin pale ring in the air, 5 t.')
+def _p_last_twirl():
+    return [G.card([(0, dict(p='ghring_1', s=1.5, a=0.75, c='#DCEBFF')), (2, dict(s=2.0, a=0.95)), (5, dict(s=2.3, a=0.1))], 5, bb='center')]
+
+
+@preset('last_catch', 'L4 a hand closes on the scabbard (at the hand): a small star, a ring, three petals.')
+def _p_last_catch():
+    return [card('glint_0', '~ ~ ~', bb='center', roll=-20, spin=50, s0=0.5, s1=1.7, off=NEAR, life=5, fade=2, col=WHITE),
+            G.card([(0, dict(p='ghring_1', s=0.5, a=1.0, c='#F2F6FF')), (2, dict(s=1.3)), (5, dict(s=1.9, a=0.1))], 5, bb='center'),
+            *[card(f'petal_{k}', '~ ~ ~', bb='center', s0=0.24, s1=0.2, move=(x, y, 0.4), roll=60 * k, spin=140, life=12, fade=4, dur=8, col=CARD)
+              for k, (x, y) in enumerate(((0.8, 0.35), (-0.55, 0.6), (0.2, -0.6)))],
+            part('electric_spark', '~ ~ ~', (0.08, 0.08, 0.08), 0.35, 6)]
+
+
+@preset('last_hold', 'L6 her hand closes on the sheathed sword (at the hand, 1.5 b from the lens): last_catch in small.')
+def _p_last_hold():
+    return [card('glint_0', '~ ~ ~', bb='center', roll=-20, spin=50, s0=0.3, s1=0.85, off=NEAR, life=4, fade=2, col=WHITE),
+            G.card([(0, dict(p='ghring_1', s=0.25, a=1.0, c='#F2F6FF')), (2, dict(s=0.6)), (5, dict(s=0.9, a=0.1))], 5, bb='center'),
+            part('electric_spark', '~ ~ ~', (0.05, 0.05, 0.05), 0.25, 6)]
+
+
+@preset('last_squeeze', 'L5 her blade goes home in her own scabbard: the light on it is squeezed out at the mouth (there, turned as the blade points away from the lens): a star, needles of '
+        'light round it, 4 t.')
+def _p_last_squeeze():
+    rnd = RND(719)
+    out = [G.card([(0, dict(p='cut_star_0', s=2.6, a=1.0, c='#FFC8F2', at=(0, 0, 0.35))), (2, dict(p='cut_star_1', s=1.7)), (4, dict(s=0.9, a=0.1))], 4, bb='center')]
+    for k in range(12):                                  # (a wheel of needles in the plane across the blade, thrown a little back along it)
+        a, ln = 2 * math.pi * (k + rnd.uniform(-0.3, 0.3)) / 12, rnd.uniform(0.7, 1.7)
+        ln = min(ln, 1 / max(-math.sin(a), 0.01))                    # (the mouth is 1 b over the ground: none goes into it)
+        w = round(rnd.uniform(0.03, 0.06), 3)
+        out.append(card('qline', '~ ~ ~', f'~{ang(round(math.degrees(math.atan2(-math.cos(a), 0.45)), 1))} {ang(round(-math.degrees(math.asin(0.9 * math.sin(a))), 1))}',
+                        s0=(w, w, 0.25), s1=(round(w * 0.5, 3), round(w * 0.5, 3), round(ln, 2)), life=4 + k % 2, fade=2, dur=2, col=(WHITE, rgb('#FF9CEB'))[k % 2]))
+    return out + [part('electric_spark', '~ ~ ~', (0.05, 0.1, 0.1), 0.6, 14)]
+
+
+CRES = 3.86                                             # the whole crescent across (b): its edge passes 1.8 b from its middle, 0.4 beyond the tip of his blade
+
+
+@preset('last_cres', 'L5 the one cut (the middle of the way his blade takes, turned to the lens at his right): the crescent of light it leaves, in one stroke. Its plane leans away from the '
+        'lens: it lies before the two at the ground and behind her above her hip, so it goes through her. It stands still: for these ticks the picture is printed in two colours '
+        '(rlk:last_ink); 6 t.')
+def _p_last_cres():
+    h = CRES / 4
+    return [G.card([(0, dict(p=f'last_cres_{q}', s=CRES / 2, a=1.0, at=(x * h, y * h, 0)))], 6, rot='~ -28') for q, x, y in (('a', -1, -1), ('b', 1, -1), ('c', 1, 1))]
+
+
+@preset('last_draw', 'L6 she draws (before her at the height of the blade, to the lens): the cut lies in the plane of the eye, so all that is seen of it is one line of light, from '
+        'one side of the picture to the other; it thins out in 5 t. A small star where the blade leaves the scabbard.')
+def _p_last_draw():
+    return [G.card([(0, dict(p='cut_needle', s=(2.0, 0.22), a=1.0, c='#FFF2FF', at=(-0.55, 0, 0))), (1, dict(s=(3.9, 0.24), at=(0.2, 0, 0))), (2, dict(s=(4.3, 0.13), c='#FFD6FA')),
+                    (5, dict(s=(4.7, 0.02), a=0.1))], 5, bb='center', roll=-2),
+            card('glint_0', '^0.55 ^-0.04 ^0.3', bb='center', roll=12, spin=40, s0=0.9, s1=0.3, off=NEAR, life=4, fade=2, col=WHITE)]
+
+
+@preset('last_gust', 'L6 the cut goes on down the field at the lens, which stands on the left of its way: a step of 1.8 b (on the floor at the middle of it, turned along it): light and torn '
+        'reeds go up like a wall on the far side, great petals fly along the way and out to the far side, none at the lens, a pale blue strip on the ground; gone after 10 t.')
+def _p_last_gust():
+    rnd = RND(727)
+
+    def wing(x, m):
+        def key(p, s, **k):
+            return dict(p=f'cut_gust_{p}', s=(1.2 * s, s), at=(0, s / 2, 0), **k)
+        return G.card([(0, key(0, 1.7 * m, a=1.0, c='#FF9CB8')), (2, key(1, 2.6 * m)), (5, key(2, 3.1 * m, c='#F0708E')), (10, key(2, 3.6 * m, a=0.1))], 10, f'^{x} ^ ^', bb='vertical')
+    return [G.card([(0, dict(p='moon_strip', s=(1.3, 2.2), a=0.95, c='#D6E8FF')), (3, dict(c='#A8CCFF')), (10, dict(s=(0.5, 2.2), a=0.1))], 10, '~ ~0.35 ~', flat=True),
+            wing(-1.9, 0.75),
+            *_petals(rnd, 5, (CRIMSON, rgb('#FF86AC'), NIGHT_RED), (8, 34), (2.4, 4.4), h=0.7, life=11, s0=(0.35, 0.55), s1=(0.5, 0.8), around=(12, 80)),
+            blockp('pink_petals', '^-0.9 ^0.6 ^', (0.9, 0.4, 0.9), 0.25, 10)]
+
+
 
 assert set(PRESETS) == set(api.KIT_PRESETS), set(PRESETS) ^ set(api.KIT_PRESETS)
 PRESETS = {k: PRESETS[k] for k in api.KIT_PRESETS}   # api order
@@ -3257,6 +3394,9 @@ def _demos():
                                                          ('kick_ring', 'chest', 'leap'), ('wind_threads', 'spotg', 'leap'), ('silk_ring', 'air', 'g_tell'), ('fire_burst', 'spot', 'a4_impact'),
                                                          ('sky_burst', 'spotg', 'sky_pillar'), ('ring_in', 'chest', 'g_flash'), ('blade_fire', 'tip', 'a3_h1'),
                                                          ('lunge_hit', 'spotg', 'fail_impact'))})
+    # the scene before the ending
+    D.update({k: _ev(5, w, f(k)) for k, w in (('last_apart', 'chest1'), ('last_rise', 'spotg'), ('last_cue', 'chest1'), ('last_ring', 'chest1'), ('last_blue', 'body'), ('last_twirl', 'chest1'),
+                                              ('last_catch', 'chest1'), ('last_hold', 'chest1'), ('last_draw', 'chest1'), ('last_squeeze', 'chest1'), ('last_cres', 'chest1'), ('last_gust', 'spotg'))})
     D['silk_dash'] = sum([_ev(5 + i, 'chest', f('silk_dash', c=1 + i)) for i in range(4)], [])
     D['cross_beam'] = _ev(5, 'chest', f('cross_beam', c=4)) + sum([_ev(7 + 2 * i, 'chest', f('cross_beam', c=1 + i)) for i in range(3)], [])
     assert set(D) == set(PRESETS), set(D) ^ set(PRESETS)

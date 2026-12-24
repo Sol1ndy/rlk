@@ -12,6 +12,7 @@ function rlk:boss/scarlet/seq/repel/cancel
 function rlk:boss/scarlet/seq/lead5/cancel
 function rlk:boss/scarlet/seq/lead_re/cancel
 function rlk:boss/scarlet/seq/ending/cancel
+function rlk:boss/scarlet/seq/last/cancel
 function rlk:boss/scarlet/fx/clear
 function rlk:boss/scarlet/fx/hud/clear
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/scarlet/rig/kill

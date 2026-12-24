@@ -7,7 +7,7 @@ The script starts when the avatar stands at the spawn of a built map (the world 
 training dummy gone. One command a line:
   mark <name>          a name for this moment (replay.py --marks)          wait <seconds>
   input <keys>         held from now: f b l r j s p, '-' = none            tap <key> <keys after>   the key for .08 s
-  look <yaw>           parry (the swap key)       click <n> <every s>      left clicks on the click shield
+  look <yaw>           parry (the swap key)       dodge (the drop key)       click <n> <every s>      left clicks on the click shield
   mob <distance>       a standing husk (100000 HP) in the direction of the look     hit  it hits the avatar (the damage path of a real attack)
   cmd <console command>
 """
@@ -30,7 +30,7 @@ mark run
 input l
 wait .9
 mark dodge
-tap p l
+dodge
 wait .6
 mark turn
 input r
@@ -44,12 +44,10 @@ wait .06
 hit
 wait 1.2
 mark perfect dodge
-input p
+dodge
 wait .06
 hit
-wait .04
-input -
-wait 1.3
+wait 1.34
 mark jump
 input fj
 wait .1
@@ -107,6 +105,7 @@ class Client(threading.Thread):
     def hold(s, keys): s.keys = sum({'f': 1, 'b': 2, 'l': 4, 'r': 8, 'j': 16, 's': 32, 'p': 64}.get(c, 0) for c in keys)
     def click(s): s.shield is not None and s.queue.append((1, out_varint(s.shield)))
     def swap(s): s.queue.append((41, out_varint(7) + struct.pack('>q', 0) + b'\x00\x00'))
+    def drop(s): s.queue.append((41, out_varint(5) + struct.pack('>q', 0) + b'\x00\x00'))
 
     def run(s):
         text = lambda t: out_varint(len(t)) + t.encode()
@@ -169,6 +168,7 @@ def main():
             elif k == 'tap': c.hold(a[0]); time.sleep(.08); c.hold(a[1])
             elif k == 'look': c.yaw = float(v)
             elif k == 'parry': c.swap()
+            elif k == 'dodge': c.drop()
             elif k == 'click':
                 shield(c)
                 for _ in range(int(a[0])): c.click(); time.sleep(float(a[1]))

@@ -1,4 +1,4 @@
-# P2 after the repel {at:60} (@s = body): the P1 kit with the P2 recoveries + mx / nb / q, the 5 % floor kept;
+# P2 after the repel (@s = body): the P1 kit with the P2 recoveries + mx / nb / q, the 5 % floor kept;
 # the gauge starts empty and charges again.
 scoreboard players set #ph hr 7
 scoreboard players set #sqn hr 0

@@ -3,14 +3,19 @@
 execute in minecraft:overworld positioned 120.5 195 3.5 unless entity @s[distance=..2.5] run return run function rlk:player/death/finish
 # 움직이지 못하게 받침에 붙들어 둔다
 function rlk:player/death/seat
-# 화면: #dthLift 틱에 검은 화면이 걷히기 시작, 다 걷힐 때(#dthLiftE)까지 제목 줄은 연출의 것 — 그 뒤 조준점이 돌아온다(F5: player/death/view)
+# 화면: #dthLift 틱에 검은 화면이 걷히기 시작, 다 걷힐 때(#dthLiftE)까지 제목 줄은 연출의 것
 execute if score @s dthT < #dthLiftE tmp run scoreboard players set @s vBig 3
 execute if score @s dthT = #dthLift tmp run function rlk:player/death/fade_lift
+# 그 틱에 포인터가 화면 한가운데에 나온다. 그 뒤로는 시선이 움직이는 만큼 움직인다
+execute if score @s dthT = #dthLift tmp run function rlk:player/death/ptr_on
 # 액션바의 체력 줄은 쉰다(player/hud/tick 의 hudHold)
 execute unless score @s hudHold matches 2.. run scoreboard players set @s hudHold 2
 # 글 · 버튼이 없어졌으면(밖에서 지움) 다시 그린다: 버튼 없는 검은 방에 남지 않는다
 execute unless entity @e[type=minecraft:text_display,tag=rlk_dth_b2,limit=1] run function rlk:player/death/ui_draw
-# 버튼은 #dthBtn 틱부터 반응(전투 중에 누르던 클릭이 버튼을 누르지 않게)
-execute if score #dthCd tmp matches 1.. run scoreboard players remove #dthCd tmp 1
-execute if score @s dthT >= #dthBtn tmp run function rlk:player/death/ui_tick
-execute if score @s dthT matches ..99999 run scoreboard players add @s dthT 1
+execute unless entity @e[type=minecraft:text_display,tag=rlk_dth_ptr,limit=1] run function rlk:player/death/ui_draw
+execute if score @s dthT > #dthLift tmp run function rlk:player/death/ptr
+# 눈을 감싼 인터랙션에 남은 좌클릭(버튼이 아직 반응하지 않는 동안의 것은 player/death/click 이 버린다)
+execute as @e[type=minecraft:interaction,tag=rlk_dth_int,limit=1] if data entity @s attack run function rlk:player/death/int_click
+# 버튼은 #dthBtn 틱(다 걷힌 틱)부터 반응한다
+execute if score @s dthP matches 2 if score @s dthT >= #dthBtn tmp run function rlk:player/death/ui_tick
+execute if score @s dthP matches 2 if score @s dthT matches ..99999 run scoreboard players add @s dthT 1

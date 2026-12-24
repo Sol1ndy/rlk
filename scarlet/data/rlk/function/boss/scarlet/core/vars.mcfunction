@@ -49,6 +49,7 @@ scoreboard players set #pipoff hr 0
 scoreboard players set #lk hr 0
 scoreboard players set #skp hr 0
 scoreboard players set #rp hr 0
+scoreboard players set #hp0 hr 0
 scoreboard players set #pp hr 0
 scoreboard players set #ppf hr 0
 scoreboard players set #ultq hr 0

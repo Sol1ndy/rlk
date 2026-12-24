@@ -1,14 +1,13 @@
 # CS1 (hr_design §3.2): the clash, pushed apart, the hat and the bottle, the petal, the cut, the red field; locked 0-720, skippable 40-560 -> 566.
-# The lock of this tick (@s = the body; #sq 0..719 while #sq_cx is not 1): the request the framework holds the
-# player on (#mbCam mb 1, cleared by mboss/main every tick), the actor on the sequence clock, the camera lines.
-# #sq_h = this run has seen the player held. Released after that (a pause, /reload, a relog, a killed stand), or
-# never held by tick 3 (the framework holds in the tick of the first request made inside mboss/main, one tick
-# later for a start outside it: a kill by a hit) -> no lock for the rest of the run (unlock). Never in the developer
-# mode: its player is the body and is never held.
+# 이번 틱의 잠금 (@s = 보스의 몸, #sq 0..719 의 모든 틱): 프레임워크가 플레이어를 잡아 두게 하는 요청(#mbCam mb 1; mboss/main 이 틱마다 지운다),
+# 장면의 시계로 도는 배우, 카메라 줄.
+# #sq_h = 이 장면에서 플레이어가 잡힌 적이 있다. 그런데 지금 풀려 있으면 풀릴 때 걷힌 것을 되돌리고(again) 이번 틱에 다시 잡는다. 한 번 풀렸다고 남은
+# 장면을 풀린 채로 두지 않는다. 배우가 없으면 이 틱의 모습으로 다시 세운다(actor). 개발자 모드(플레이어가 몸)에서는 잡지 않는다.
 execute if entity @a[tag=player,tag=rlk_mb_camh] run scoreboard players set #sq_h hr 1
-execute if score #sq_h hr matches 1 unless entity @a[tag=player,tag=rlk_mb_camh] unless entity @a[tag=player,tag=rlk_body] run return run function rlk:boss/scarlet/seq/cs1/unlock
-execute if score #sq hr matches 3.. unless score #sq_h hr matches 1 unless entity @a[tag=player,tag=rlk_body] run return run function rlk:boss/scarlet/seq/cs1/unlock
+execute if score #sq_h hr matches 1 unless entity @a[tag=player,tag=rlk_mb_camh] unless entity @a[tag=player,tag=rlk_body] run function rlk:boss/scarlet/seq/cs1/again
 scoreboard players set #mbCam mb 1
+execute unless entity @e[type=minecraft:marker,tag=rlk_cine_root,limit=1] unless entity @a[tag=player,tag=rlk_body] run function rlk:boss/scarlet/seq/cs1/actor
 scoreboard players operation #cavT cine = #sq hr
 execute as @a[tag=player,limit=1] run function rlk:char/cine/tick
+execute if score #mbCamN mb matches 1 run function rlk:boss/scarlet/seq/cs1/recam
 function rlk:boss/scarlet/seq/cs1/cam

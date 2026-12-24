@@ -1,6 +1,6 @@
 """Core of the 홍련 (Scarlet) module on the new combat (hr_design §1; lane H1): the hooks + test/help, init (objective
-hr), the phase machine intro (CS0) -> P1 -> CS1 -> lead60 -> G1 (a8) -> (gauge 0) repel {at:60} -> P2 | (fail) fail-60 -> P2
--> (5 %) lead5 -> G2 (a13) -> (gauge 0) repel {at:5} -> the kill -> death (the ending + its tail; no coda) | (fail) the instant
+hr), the phase machine intro (CS0) -> P1 -> CS1 -> lead60 -> G1 (a8) -> (gauge 0) repel -> P2 | (fail) fail-60 -> P2
+-> (5 %) lead5 -> G2 (a13) -> (gauge 0) last -> the kill -> death (the ending + its tail; no coda) | (fail) the instant
 death -> (revive) lead_re -> G2 again; the floors, the invulnerable windows, the repel's HP steps (#sq_sig), the 5-segment
 gauge (charge, the forced rings -> ult, the under bar), the balance adapter (bal_ok / bal_on / bal_tick / bal_off: the groggy
 = grog_in -> down -> kipup; #mbBalOff through the lead-ins and the gauntlets), the perfect-parry flinch, the decor props,
@@ -9,7 +9,7 @@ the stand-ins while another lane's files are missing: rig_stub/**, the sequences
 core/gs/**.
 
 #ph = api.PH. #pat = a running pattern (s3lib.TID), else 0. #sqn = the running sequence (s3lib.SEQ_ID) on the clock #sq (0
-at its start, + 1 before each tick); #sqdone 1 ends it. #gk = the gauntlet of the current chain (1 G1 / 2 G2; the repel {at}
+at its start, + 1 before each tick); #sqdone 1 ends it. #gk = the gauntlet of the current chain (1 G1 / 2 G2; repel or last
 and lead_re {g} follow it), #gres its judge (1 deflect / 2 fail), #grs what resume does after a pause (1 lead_re {g}, 2 the
 revive wait, 3 the judged deflect goes on to the repel, 4 the judged G1 fail goes on to P2, 5 a lethal fail pending, 6 CS1 ->
 its end state, 7 the repel -> its end state, 8 a lead-in again from 0, 9 CS0 -> its end state). #fl the reserved floor step
@@ -35,7 +35,7 @@ CY = api.CY
 PH = api.PH
 TID = S.TID
 GAUNT = api.GAUNTLETS
-SEQ_FIGHT = ('cs1', 'lead60', 'repel', 'lead5', 'lead_re')     # sequences of the fight state (#mbSt 1)
+SEQ_FIGHT = ('cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'last')     # sequences of the fight state (#mbSt 1)
 INTRO_LEN = api.SEQ_LEN['intro']
 TAGS_ALL = sorted(set(api.TAGS.values()))        # I1 (s3-5): S3's extra tags are in api.TAGS now
 
@@ -592,7 +592,7 @@ def pattern_files(W, ctx):
         f'scoreboard players set @s bal {api.BAL["floor_min"]}',
         'scoreboard players operation @s balT = #rd3 bal', 'scoreboard players set @s balF 0', 'function rlk:bal/ui/draw'])
     w('core/bal/repel', [
-        f'# hr_design §1.3: after repel {{at:60}} (@s = body): balance + {api.BAL["after_repel"]} pips (at most her maximum; the video\'s',
+        f'# hr_design §1.3: after the repel (@s = body): balance + {api.BAL["after_repel"]} pips (at most her maximum; the video\'s',
         '# single refill). Nothing while a groggy runs or without a gauge.',
         'execute unless score @s balMax matches 1.. run return 0',
         'execute if score @s grgT matches 1.. run return 0',
@@ -755,35 +755,35 @@ def phase_files(W, ctx):
     w('core/g/tick', gt)
     w('core/g/end', [
         '# The gauntlet set #done (@s = body; at the judge with the gauge at 0, at FAIL60_P2_T after the G1 fail, 12 t after a',
-        '# survived G2 fail): #gres decides. Gauge 0 -> the repel {at:60} (G1) / {at:5} (G2), started in this tick. G1 fail -> P2',
+        '# survived G2 fail): #gres decides. Gauge 0 -> the repel (G1) / the last counter (G2), started in this tick. G1 fail -> P2',
         '# (the fail-60 hit and g_reform were the gauntlet\'s). G2 fail (the instant death did not end the run) -> the revive',
         '# stance -> G2 again. A test\'s forced fail (#pipoff, tests 23 / 29) applies to this one judge only.',
         sset('#done', 0), sset('#pat', 0), sset('#pt', 0), sset('#pipoff', 0), *B.end_lines(),
         f'execute if score #gres {OBJ} matches 1 run return run {fn("core/repel/start")}',
         f'execute if score #gk {OBJ} matches {S.GK["a8"]} run return run {fn("core/p2/from_fail")}',
         fn('core/revive/start')])
-    # the repel counter (after either gauntlet)
+    # the counter after either gauntlet: the repel (G1), the scene `last` (G2)
     w('core/repel/start', [
-        '# The repel counter (the judge with the gauge at 0; @s = body): cine (her hits refused, no balance damage), invulnerable',
-        '# (only its scripted true damage passes), the boss bars stay on; the sequence repel {at:60} after G1 / {at:5} after G2;',
-        '# its HP steps come through #sq_sig.',
+        '# The counter (the judge with the gauge at 0; @s = body): cine (her hits refused, no balance damage), invulnerable (only the',
+        '# scripted true damage passes), the boss bars stay on; the sequence repel after G1, last after G2. Their HP beats come through #sq_sig.',
         fn('core/stop_move'), sset('#ph', PH['cs2']), f'execute if score #gk {OBJ} matches {S.GK["a13"]} run {sset("#ph", PH["cs3"])}',
-        sset('#inv', 1), 'tag @s add rlk_mb_inv', L.cine(True), sset('#sqh', 0), sset('#gres', 0), fn('shield/off'),
+        sset('#inv', 1), 'tag @s add rlk_mb_inv', L.cine(True), sset('#sqh', 0), sset('#hp0', 0), sset('#gres', 0), fn('shield/off'),
         api.rig('look/form/normal'), f'tag @s remove {api.TAGS["ghost"]}',
+        f'execute if score #gk {OBJ} matches {S.GK["a13"]} run return run {fn("core/seq/last")}',
         fn('core/seq/repel')])
     w('core/repel/end', [
-        f'# The repel ended (@s = body): cine off. After G1: balance + {api.BAL["after_repel"]}, P2 at once (first decision after',
-        f'# {api.P2_RECOVER} t; no down window). After G2: the lethal true hit if its kick did not land (it normally kills at',
-        f'# {api.ev("repel", "kick")}: death_start took over before this).',
-        L.cine(False),
-        f'execute if score #ph {OBJ} matches {PH["cs3"]} run return run {fn("core/kill")}',
-        fn('core/bal/repel'), fn('core/p2/from_repel')])
-    w('core/kill', ['# The scripted kill (@s = body): true damage of her whole HP (physical number): the kill -> death_start (the ending).',
-                    f'scoreboard players set #mbTrueEl mb {api.HIT_EL}', 'function rlk:mboss/true_pct {pct:100}'])
+        f'# The repel ended (@s = body): cine off, balance + {api.BAL["after_repel"]}, P2 at once (first decision after {api.P2_RECOVER} t; no down window).',
+        L.cine(False), fn('core/bal/repel'), fn('core/p2/from_repel')])
+    w('core/last/end', [
+        '# The scene `last` ended (its last tick; also a pause or a /reload in it; @s = body): cine off, the lethal true hit: death_start',
+        '# starts the ending in this tick (and stops this sequence).',
+        L.cine(False), fn('core/kill')])
+    w('core/kill', ['# The scripted kill (@s = body): true damage of all the HP she has left (physical number): the kill -> death_start (the ending).',
+                    f'scoreboard players set #mbTrueEl mb {api.HIT_EL}', 'scoreboard players operation #mbTrue mb = @s mhpC', 'function rlk:mboss/true_hit'])
     # P2
     p2 = [sset('#ph', PH['p2']), sset('#sqn', 0), sset('#inv', 0), sset('#pat', 0), sset('#gres', 0), sset(api.GAUGE_FP, 0),
           BOFF(0), fn('core/ev0'), fn('core/looks'), fn('ai/phase')]
-    w('core/p2/from_repel', ['# P2 after the repel {at:60} (@s = body): the P1 kit with the P2 recoveries + mx / nb / q, the 5 % floor kept;',
+    w('core/p2/from_repel', ['# P2 after the repel (@s = body): the P1 kit with the P2 recoveries + mx / nb / q, the 5 % floor kept;',
                              '# the gauge starts empty and charges again.']
       + p2 + [fn('ai/rec_start'), sset('#rec', api.P2_RECOVER)])
     w('core/p2/from_fail', [f'# P2 after the G1 fail (T + {api.FAIL60_P2_T}; @s = body): her HP unchanged, no repel.']
@@ -860,13 +860,9 @@ def seq_runner(W, ctx):
                 # round V: the fight's blade edge goes with a locked cutscene, stays through a lead-in (the player moves)
                 api.rig('look/blade/edge' if name in ('lead60', 'lead5', 'lead_re') else 'look/blade/off'),
                 seq(ctx, name, 'start', args)]
-    for name in ('cs1', 'lead60', 'lead5', 'ending'):
+    for name in ('cs1', 'lead60', 'repel', 'lead5', 'last', 'ending'):
         w(f'core/seq/{name}', start(name))
-    w('core/seq/repel', [f'# The counter cinematic by the chain: repel {{at:{S.AT_OF["a8"]}}} (CS2) / {{at:{S.AT_OF["a13"]}}} (CS3).',
-                         f'execute if score #gk {OBJ} matches {S.GK["a13"]} run return run {fn("core/seq/repel_5")}',
-                         fn('core/seq/repel_60')])
     for g in GAUNT:
-        w(f'core/seq/repel_{S.AT_OF[g]}', start('repel', {'at': S.AT_OF[g]}))
         w(f'core/seq/lead_re_{g}', start('lead_re', {'g': f'"{g}"'}))
     tk = ['# A sequence tick of the fight state (@s = body): #sq + 1, seq/<name>/tick, its signal (#sq_sig, read right after the',
           '# tick), its end (#sqdone).', f'scoreboard players add #sq {OBJ} 1']
@@ -882,23 +878,21 @@ def seq_runner(W, ctx):
                        f'execute if score #sqn {OBJ} matches {S.SEQ_ID["cs1"]} run return run {fn("core/lead60/start")}',
                        f'execute if score #sqn {OBJ} matches {S.SEQ_ID["lead60"]} run return run {fn("core/g/start/a8")}',
                        f'execute if score #sqn {OBJ} matches {S.SEQ_ID["repel"]} run return run {fn("core/repel/end")}',
+                       f'execute if score #sqn {OBJ} matches {S.SEQ_ID["last"]} run return run {fn("core/last/end")}',
                        f'execute if score #gk {OBJ} matches {S.GK["a8"]} run return run {fn("core/g/start/a8")}',
                        fn('core/g/start/a13')])
-    sig = ['# The sequence signal (@s = body, right after the tick that set it; api.SIG): repel hp1..hp3 -> the HP step of the',
-           '# chain (api.COUNTER_PM per mille of mhpM, true damage; kill = true_pct 100), refill -> shield/arm (the gauge 5/5).',
-           '# Reset to 0.',
+    sig = ['# The sequence signal (@s = body, right after the tick that set it; api.SIG): repel hp1..hp3 -> its HP steps (api.COUNTER_PM',
+           '# per mille of mhpM, true damage), refill -> shield/arm (the gauge 5/5), empty (last) -> her HP bar at 0 from now on (#hp0: the',
+           '# bars hook). Reset to 0.',
            f'scoreboard players operation #t {OBJ} = #sq_sig {OBJ}', sset('#sq_sig', 0),
            f'execute if score #t {OBJ} matches {api.SIG["refill"]} run return run {fn("shield/arm")}',
+           f'execute if score #t {OBJ} matches {api.SIG["empty"]} run return run {sset("#hp0", 1)}',
            f'execute unless score #sqn {OBJ} matches {S.SEQ_ID["repel"]} run return 0',
            f'scoreboard players add #sqh {OBJ} 1']
-    for g in GAUNT:
-        at = S.AT_OF[g]
-        for i, v in enumerate(api.COUNTER_PM[at]):
-            sid = api.SIG[f'hp{i + 1}']
-            cond = f'if score #gk {OBJ} matches {S.GK[g]} if score #t {OBJ} matches {sid}'
-            sig.append(f'execute {cond} run return run {fn("core/kill") if v == "kill" else fn(f"core/hp/pm{v}")}')
+    for i, v in enumerate(api.COUNTER_PM):
+        sig.append(f'execute if score #t {OBJ} matches {api.SIG[f"hp{i + 1}"]} run return run {fn(f"core/hp/pm{v}")}')
     w('core/sig', sig)
-    for v in sorted({v for vs in api.COUNTER_PM.values() for v in vs if v != 'kill'}):
+    for v in sorted(set(api.COUNTER_PM)):
         w(f'core/hp/pm{v}', [f'# A scripted HP step (@s = body): true damage of {v} per mille of her max HP (physical number).']
           + S.pm_of('#mbTrue', '@s', 'mhpM', v, dst_obj='mb') + [f'scoreboard players set #mbTrueEl mb {api.HIT_EL}',
                                                                   'function rlk:mboss/true_hit'])
@@ -1002,17 +996,17 @@ def hooks(W, ctx):
     pause = ['# Hook pause (the fight froze: dead, reviving, a menu, no player; @s = body): the kit cards go; a pattern\'s own pause;',
              '# a running gauntlet is cancelled (hazards, ghost, the banner off) and restarts at resume through lead_re {g} from T0',
              '# with the gauge 5/5 (hr_design §1.5); a judged result is kept: after its fatal the revive stance, after the judged',
-             '# deflect the repel, after the judged G1 fail P2 at once (#grs 4), a lethal gauntlet paused past its last cut with',
+             '# deflect its counter scene, after the judged G1 fail P2 at once (#grs 4), a lethal gauntlet paused past its last cut with',
              '# segments left: its fail at the resume (#grs 5). A locked cutscene never resumes in the middle (§3.6; the lock is',
-             '# released by the framework, no module tick requests it): CS0 / CS1 / the repel go to their end state at resume,',
+             '# released by the framework, no module tick requests it): CS0 / CS1 / the repel / last go to their end state at resume,',
              '# a lead-in restarts from 0 (#grs 6-9, core/seq/pause). What her cut left in the air goes too (the light on the blade',
              '# itself stays), except in the death scene, where the cut that killed the player stands still with her (12-22f: a world',
              '# left in the middle of a cut and opened with a newer version showed the old cards, whose models the pack no longer has).']
     pause += [x for x in (K.fixed('clear'),) if x]
     pause.append('execute unless entity @a[tag=player,scores={dead=1}] run kill @e[type=minecraft:item_display,tag=rlk_hr_tr,tag=!rlk_hr_trb]')
     resume = ['# Hook resume (@s = body): a pattern\'s own resume; what the pause left (#grs): the gauntlet\'s restart (1), the revive',
-              '# stance (2), the repel (3), P2 after the judged G1 fail (4), the pending lethal fail (5), CS1\'s end state (6), the',
-              '# repel\'s end state (7), the lead-in again (8), CS0\'s end state (9).']
+              '# stance (2), the counter scene (3), P2 after the judged G1 fail (4), the pending lethal fail (5), CS1\'s end state (6), the',
+              '# counter scene\'s end state (7), the lead-in again (8), CS0\'s end state (9).']
     for k in present:
         if k not in GAUNT and ctx.pat_file(W, k, 'pause'):
             pause.append(f'execute if score #pat {OBJ} matches {TID[k]} run {fn(f"p/{k}/pause")}')
@@ -1032,10 +1026,11 @@ def hooks(W, ctx):
                sset('#grs', 0)]
     w('core/seq/pause', [
         '# A sequence was running when the fight froze (@s = body): what resume does (#grs). CS0 (also its replay) -> 9;',
-        '# CS1 -> 6; the repel -> 7; a lead-in -> 8.',
+        '# CS1 -> 6; the repel, last -> 7; a lead-in -> 8.',
         f'execute if score #sqn {OBJ} matches {S.SEQ_ID["intro"]} run return run {sset("#grs", 9)}',
         f'execute if score #sqn {OBJ} matches {S.SEQ_ID["cs1"]} run return run {sset("#grs", 6)}',
         f'execute if score #sqn {OBJ} matches {S.SEQ_ID["repel"]} run return run {sset("#grs", 7)}',
+        f'execute if score #sqn {OBJ} matches {S.SEQ_ID["last"]} run return run {sset("#grs", 7)}',
         f'execute if score #sqn {OBJ} matches {S.SEQ_ID["lead60"]} run return run {sset("#grs", 8)}',
         f'execute if score #sqn {OBJ} matches {S.SEQ_ID["lead5"]} run return run {sset("#grs", 8)}',
         f'execute if score #sqn {OBJ} matches {S.SEQ_ID["lead_re"]} run return run {sset("#grs", 8)}'])
@@ -1084,7 +1079,7 @@ def hooks(W, ctx):
                         '# sequence, the pattern hazards and markers, the glide (the gauge is kept: death_start / cleanup empty it).',
                         fn('core/cancel_d')] + cancels
       + [sset('#pat', 0), sset('#pt', 0), sset('#done', 0), sset('#sqn', 0), sset('#sqdone', 0), sset('#sq_sig', 0),
-         sset('#rvw', 0), sset('#grs', 0), sset('#rp', 0), sset('#ppf', 0), sset('#ultq', 0),
+         sset('#rvw', 0), sset('#grs', 0), sset('#rp', 0), sset('#ppf', 0), sset('#ultq', 0), sset('#hp0', 0),
          *[sset(x, 0) for x in ('#skc', '#skd', '#sks', '#skf', '#kd', '#kdRe', '#kda')],
          f'kill @e[tag={api.TAGS["pat"]}]', f'kill @e[tag={api.TAGS["cut"]}]', f'kill @e[type=minecraft:marker,tag={S.LOCK_T}]',
          f'execute as {S.BODY[:-1]},tag=rlk_mb_mv] run function rlk:mboss/mv/stop'])
@@ -1128,7 +1123,7 @@ def hooks(W, ctx):
     w('reload', [
         '# Hook reload (@s = body after /reload: the rig parts, hazards, markers, props and kit cards are gone; scores are kept).',
         '# hr_design §3.6: CS0 -> its end; CS1 -> its end state -> lead60 from 0; a lead-in -> restarted from 0; a gauntlet -> as',
-        '# pause (lead_re {g}); the repel -> its end (the rest of the HP steps, then P2 / the kill); a P1 / P2 pattern ->',
+        '# pause (lead_re {g}); the repel -> its end (the rest of the HP steps, then P2), last -> the kill; a P1 / P2 pattern ->',
         '# cancelled + the recovery. (The death state never gets here: the framework finishes it at once.)',
         fn('init'), api.rig('init'), api.rig('spawn'), sset('#lock', 0), fn('core/deco_re'),
         f'execute if score #ph {OBJ} matches {PH["intro"]} run return run {fn("core/intro/reload")}',
@@ -1160,15 +1155,15 @@ def hooks(W, ctx):
                     f'execute if score #grs {OBJ} matches 2 run {fn("core/revive/start")}',
                     f'execute if score #grs {OBJ} matches 3 run {fn("core/repel/start")}', *grs_go(reload=True), *seq_hold('#grs'),
                     (f'execute unless score #grs {OBJ} matches 5 run {sset("#grs", 0)}' if any(LETHAL.values()) else sset('#grs', 0))])
-    rest = ['# /reload or a pause in the repel: its end state (the HP steps it had not applied yet, then after G1: balance + 3,',
-            '# P2; after G2: the lethal hit -> the ending).', seq(ctx, 'repel', 'cancel'), sset('#sqn', 0), L.cine(False)]
-    for g in GAUNT:
-        for i, v in enumerate(api.COUNTER_PM[S.AT_OF[g]]):
-            if v == 'kill':
-                continue
-            rest.append(f'execute if score #gk {OBJ} matches {S.GK[g]} if score #sqh {OBJ} matches ..{i} run {fn(f"core/hp/pm{v}")}')
-    rest += [f'execute if score #ph {OBJ} matches {PH["cs3"]} run return run {fn("core/kill")}', fn('core/bal/repel'),
-             fn('core/p2/from_repel')]
+    rest = ['# /reload or a pause in a counter scene: its end state. last: the lethal hit -> the ending; the repel: the HP steps it had not applied',
+            '# yet, balance + 3, P2.',
+            f'execute if score #ph {OBJ} matches {PH["cs3"]} run {seq(ctx, "last", "cancel")}',
+            f'execute if score #ph {OBJ} matches {PH["cs3"]} run {sset("#sqn", 0)}',
+            f'execute if score #ph {OBJ} matches {PH["cs3"]} run return run {fn("core/last/end")}',
+            seq(ctx, 'repel', 'cancel'), sset('#sqn', 0), L.cine(False)]
+    for i, v in enumerate(api.COUNTER_PM):
+        rest.append(f'execute if score #sqh {OBJ} matches ..{i} run {fn(f"core/hp/pm{v}")}')
+    rest += [fn('core/bal/repel'), fn('core/p2/from_repel')]
     w('core/re/repel', rest)
     w('core/re/lead', ['# /reload or a pause in a lead-in / the revive stance: the lead-in again from 0, its clock held one tick.',
                        fn('core/re/lead_go'), sset('#sq', -1)])
@@ -1182,8 +1177,10 @@ def hooks(W, ctx):
     # bars: the under bar
     w('bars', ['# Hook bars (@s = body, every tick in intro / fight while the bars are on): the under bar = the 5-segment gauge',
                '# (electro) from control to the ending; nothing while the module HUD is off (#hud 0: CS1). The HP bar fills over the',
-               '# first 30 t of the fight (mboss/bars_ramp: its intro ramp, here at control, the bars being off in CS0).',
+               '# first 30 t of the fight (mboss/bars_ramp: its intro ramp, here at control, the bars being off in CS0). #hp0: the scene `last`',
+               '# has struck her down: the bar is empty, whatever she really has left until its last tick.',
                'execute if score #mbSt mb matches 1 if score #mbT mb matches ..29 run function rlk:mboss/bars_ramp',
+               f'execute if score #hp0 {OBJ} matches 1 run scoreboard players set #buHp bu 0',
                f'execute if score #hud {OBJ} matches 0 run return 0',
                f'execute if score #mbSt mb matches 1 run {fn("hud/bar_shield")}'])
     # the intro replay (test 30 / 35)
@@ -1262,7 +1259,7 @@ def tests(W, ctx):
         w(f'test/{name}', [f'# Test {tid}: {g.upper()} now, {what}.', f'execute unless function {NS}core/force run return 0',
                            fn('test/prep'), fn('shield/arm')] + ([sset(GAU, 0)] if gz == 0 else [])
           + [sset('#pipoff', off), sset('#gk', S.GK[g]), fn(f'core/g/start/{g}')])
-    w('test/repel', ['# Test 24: the repel {at:60} now (then P2).', f'execute unless function {NS}core/force run return 0',
+    w('test/repel', ['# Test 24: the repel now (then P2).', f'execute unless function {NS}core/force run return 0',
                      fn('test/prep'), sset('#gk', S.GK['a8']), fn('core/repel/start')])
     w('test/lead', ['# Test 26: lead5 -> G2.', f'execute unless function {NS}core/force run return 0', fn('test/prep'),
                     sset('#pipoff', 0), fn('core/lead/a13')])
@@ -1339,6 +1336,8 @@ def stand_in_seqs(W, ctx):
         elif name == 'repel':
             for i, e in enumerate(api.COUNTER_EV):
                 d[E('repel', e)] = [sset('#sq_sig', api.SIG[f'hp{i + 1}'])]
+        elif name == 'last':
+            d[E('last', 'cut')] = [sset('#sq_sig', api.SIG['empty'])]
         elif name in ('lead5', 'lead_re'):
             # hr_design §3.3: the refill beat (gauge 5/5) + the warning banner while the gauntlet's fail is lethal (#warn)
             d[E(name, 'refill')] = [sset('#sq_sig', api.SIG['refill'])] + refill_fx() \

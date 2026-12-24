@@ -1,6 +1,6 @@
 # Hook reload (@s = body after /reload: the rig parts, hazards, markers, props and kit cards are gone; scores are kept).
 # hr_design §3.6: CS0 -> its end; CS1 -> its end state -> lead60 from 0; a lead-in -> restarted from 0; a gauntlet -> as
-# pause (lead_re {g}); the repel -> its end (the rest of the HP steps, then P2 / the kill); a P1 / P2 pattern ->
+# pause (lead_re {g}); the repel -> its end (the rest of the HP steps, then P2), last -> the kill; a P1 / P2 pattern ->
 # cancelled + the recovery. (The death state never gets here: the framework finishes it at once.)
 function rlk:boss/scarlet/init
 function rlk:boss/scarlet/rig/init

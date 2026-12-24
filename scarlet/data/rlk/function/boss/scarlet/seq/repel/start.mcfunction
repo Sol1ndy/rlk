@@ -1,7 +1,5 @@
-# repel {at:60|5} (hr_design §3.4): the deflect, the blade lock, the grab, the hilt on her hat, two cuts, back to back, the throw, the kick; HP steps at 49 / 101 / 129; locked 0-140, the bars on.
-# Start (@s = the body, at it; #sq hr = 0) — macro.
-$scoreboard players set #sq_at hr $(at)
-scoreboard players set #sq_keep hr 0
+# repel, the counter at 60 % (hr_design §3.4): the deflect, the blade lock, the grab, the hilt on her hat, two cuts, back to back, the throw, the kick; HP steps at 49 / 101 / 129; locked 0-140, the bars on.
+# Start (@s = the body, at it; #sq hr = 0).
 function rlk:boss/scarlet/seq/repel/m/stage
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^1.25 ^0 ^3.55 run function rlk:field/reeds/mow
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^3 run function rlk:field/reeds/mow
@@ -37,10 +35,11 @@ execute as @a[tag=player,limit=1] unless entity @s[tag=rlk_body] at @e[type=mine
 function rlk:char/cine/play {clip:"repel"}
 function rlk:boss/scarlet/rig/play/repel
 scoreboard players set #sqdone hr 0
-scoreboard players set #sq_cx hr 0
 scoreboard players set #sq_h hr 0
+scoreboard players set #mbCamN mb 0
 scoreboard players set @a[tag=player] hudHold 2
 title @a[tag=player] actionbar ""
-execute unless score #sq_cx hr matches 1 run function rlk:boss/scarlet/seq/repel/lock
+function rlk:boss/scarlet/seq/repel/lock
+posteffect add @a[tag=player,limit=1] rlk:lens_half
 function rlk:boss/scarlet/fx/hud/ovl {g:"white",in:0,hold:1,out:2}
 function rlk:boss/scarlet/fx/snd/deflect

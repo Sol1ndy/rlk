@@ -38,9 +38,9 @@ scoreboard players set #c55 sk 1300
 scoreboard players set #odL sk 400
 scoreboard players set #odD sk 135
 scoreboard players set #odS sk 35
-# 템페스트의 회복(최대 체력의 %): 검광 하나 · 마지막 타
-scoreboard players set #hl1 sk 3
-scoreboard players set #hl2 sk 5
+# 템페스트의 회복(최대 체력의 천분율): 검광 하나(열 번) · 마지막 타. 다 맞으면 10.5 %(12-24e 에 0.3배: 그 전은 30 · 50)
+scoreboard players set #hl1 sk 9
+scoreboard players set #hl2 sk 15
 # 슈퍼아머 동안 받는 피해(%)
 scoreboard players set #saDmg sk 50
 # 누워 있는 시간(틱): 지나면 천천히 일어난다. 스페이스바는 그 전에 언제든 / 작은 적이 누워 있는 시간
@@ -83,6 +83,7 @@ scoreboard players set #sS sk 1
 scoreboard players set #qb sk 0
 scoreboard players set #pnB sk 0
 scoreboard players set #rcG sk 0
+scoreboard players set #rcS sk 0
 scoreboard players set #rcI sk 0
 scoreboard players set #nT sk 999
 scoreboard players set #flN sk 0

@@ -1,5 +1,5 @@
-// The air of the talk after the fight: what lies behind the two is out of focus and dark violet, lanterns and fireflies glow there, petals drift, and the
-// moon's light runs along the edge of hair and cloth. SOFT 0 = the wide picture: only the colours.
+// The air of the talk after the fight: what lies behind the two is dark violet, lanterns and fireflies glow there, petals drift, and the moon's light runs
+// along the edge of hair and cloth. SOFT 0 = the wide picture: only the colours. (What is out of focus: the lens under it, lens.py.)
 #ifndef SOFT
 #define SOFT 1.0
 #endif
@@ -16,14 +16,6 @@ void main() {
     vec3 c = texture(InSampler, texCoord).rgb;
     vec2 q = vec2(texCoord.x * asp, texCoord.y);
     float back = smoothstep(4.0, 7.0, z);
-    if (SOFT > 0.0 && back > 0.0) {
-        float R = mix(0.004, 0.0135, smoothstep(5.0, 24.0, z)) * SOFT, n = 0.0, j = rlk_hash(gl_FragCoord.xy) * 6.2832; vec3 b = vec3(0.0);
-        for (float i = 0.0; i < 16.0; i++) {
-            vec2 uv = texCoord + sqrt((i + 0.5) / 16.0) * R * vec2(cos(i * 2.39996 + j) / asp, sin(i * 2.39996 + j));
-            vec3 s = texture(InSampler, uv).rgb; float w = smoothstep(3.6, 5.0, far_(uv)) * (1.0 + 5.0 * pow(rlk_luma(s), 3.0)) + 1e-4; b += s * w; n += w;
-        }
-        c = mix(c, b / n, back);
-    }
     // the background: no green, a haze that grows with the distance, magenta over the reeds and violet above; the moon, its light and the marks
     // of the slabs stay
     float l = rlk_luma(c), keep = max(smoothstep(0.42, 0.72, l) * max(smoothstep(0.02, 0.15, c.r - c.g), smoothstep(0.60, 0.78, l)),

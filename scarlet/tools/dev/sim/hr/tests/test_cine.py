@@ -9,7 +9,7 @@ boss/scarlet/rig/an/load.mcfunction, the clips' key files and tools/dev/sim/hr/c
              function, and with it the tick's judgement
   handover   the §4.1 hand-over poses on the shipped anchor table (the 8 anchors of the last tick of A against tick 0 of B, b):
              intro 1290 = intro_end 0, intro_end 150 = idle 0, cs1 720 = lead60 0, lead60 / lead5 / lead_re end = g_brim's hold,
-             repel 140 = idle2 0, repel 0 = g_dive's last pose, the lunge that meets the guard: the body, the sword hand and
+             repel 140 = idle2 0, last 140 = ending 0, repel 0 = g_dive's last pose, the lunge that meets the guard: the body, the sword hand and
              the tip within 0.25 b
   states     the hat / sword / scabbard / props states the clips key at the contract's ticks (the key files' stored looks): cs1
              sheathed at 200 and in her hand from 640 (the cut behind the petal), the bottle 216-500, the hat off 240-258; repel the hat on her head throughout; intro
@@ -50,7 +50,7 @@ for m in re.finditer(r'^\| `(\w+)` \| (\d+) \([^)]*\) \| (.+?) \|$', sec, re.M):
     ev = {}
     for name, tick in re.findall(r'(\w+) (\d+)', m.group(3).split('(')[0]): ev[name] = int(tick)
     TABLE[m.group(1)] = (int(m.group(2)), ev)
-ok(sorted(TABLE) == sorted(['intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending']), f'contract: the design lists 8 cinematic clips ({sorted(TABLE)})')
+ok(sorted(TABLE) == sorted(['intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending', 'last']), f'contract: the design lists 9 cinematic clips ({sorted(TABLE)})')
 for name, (ln, ev) in TABLE.items():
     c = MAN['clips'].get(name)
     ok(c is not None and c['len'] == ln, f'contract: {name} is {ln} t (manifest {c and c["len"]})')
@@ -89,12 +89,10 @@ def gap(a, ta, b, tb, names=None):
 
 
 for a, ta, b, tb in [('intro', 1290, 'intro_end', 0), ('intro_end', 150, 'idle', 0), ('cs1', 720, 'lead60', 0), ('lead60', 56, 'g_brim', 14), ('lead5', 116, 'g_brim', 14),
-                     ('lead_re', 60, 'g_brim', 14)]:      # (the ending's last pose goes into nothing: she stays bowed under the fade to black)
+                     ('lead_re', 60, 'g_brim', 14), ('last', 140, 'ending', 0)]:      # (the ending's last pose goes into nothing: she stays bowed under the fade to black)
     d = gap(a, ta, b, tb)
     # (idle, 12-22f: its breath keeps the sword hand clear of her chest over the whole loop: 0.037 b off the bare stance, blended in over 5 t)
     ok(d <= (.04 if b == 'idle' else .03), f'handover: {a} {ta} = {b} {tb} (the 8 anchors within {d:.3f} b)')
-# (repel 129 and ending 0 are two pictures: the kick's flash, then the seam's white over a cut to the ending's own stage - she hangs in the air
-# in the one and crouches in the other -, so no anchors are compared there)
 # repel 140 = idle2: she has come down on her feet at 137; the right hand may still be on its way (the arm turns <= 85 degrees a tick):
 # every other anchor is on idle2, the hand within its 3-tick blend (reported)
 d = gap('repel', 140, 'idle2', 0, [a for a in MAN['anchors'] if a != 'hand_r'])
@@ -130,17 +128,20 @@ S = {c: states(c) for c in TABLE}
 ok(span(S['cs1'], 'Sw', 'sheathed') == (200, 639) and S['cs1'][640]['Sw'] == 'hand', f'states: cs1 sheathed 200-639, in her hand from 640 ({span(S["cs1"], "Sw", "sheathed")})')
 ok(span(S['cs1'], 'Bo', 'hand') == (216, 499), f'states: cs1 the bottle in hand 216-499 ({span(S["cs1"], "Bo", "hand")})')
 ok(all(s['Hat'] == 'worn' for s in S['cs1']), f'states: cs1 the hat stays on her head ({span(S["cs1"], "Hat", "hand")})')
-ok(all(s['Sc'] == 'hip' for c in ('intro', 'intro_end', 'cs1', 'repel', 'lead60', 'lead5', 'lead_re') for s in S[c]), 'states: the scabbard stays at the hip outside the ending')
+ok(all(s['Sc'] == 'hip' for c in ('intro', 'intro_end', 'cs1', 'repel', 'lead60', 'lead5', 'lead_re') for s in S[c]), 'states: the scabbard stays at the hip outside the ending and `last`')
 ok(all(s['Hat'] == 'worn' for s in S['repel']), 'states: repel the hat stays on her head (the kick lands on its crown)')
 ok(span(S['intro'], 'Bo', 'hand') == (326, 423) and span(S['intro'], 'Cu', 'hand') == (0, 711), f'states: intro the bottle 326-423, the cup to 711 ({span(S["intro"], "Bo", "hand")}, {span(S["intro"], "Cu", "hand")})')
 ok(all(s['Sw'] == 'sheathed' for i, s in enumerate(S['intro']) if not 764 <= i <= 786) and S['intro_end'][66]['Sw'] == 'hand' and S['intro_end'][65]['Sw'] == 'sheathed',
    'states: the sword sheathed through the intro (a hand\'s width out 764-786), drawn at intro_end 66')
 ok(all(s['Hat'] == 'worn' for s in S['ending']), 'states: ending the hat stays on her head')
 ok(S['ending'][452]['Sw'] == 'sheathed' and S['ending'][451]['Sw'] == 'hand' and span(S['ending'], 'Sc', 'hand') == (388, 1372), f'states: ending sheathed at 452, the scabbard in hand from 388 ({span(S["ending"], "Sc", "hand")})')
+ok(span(S['last'], 'Sc', 'gone') == (62, 126) and span(S['last'], 'Sw', 'gone') == (94, 126) and S['last'][127]['Sw'] == 'sheathed' and S['last'][128]['Sw'] == 'hand'
+   and all(s['Sc'] == 'hip' for t, s in enumerate(S['last']) if not 62 <= t <= 126) and all(s['Hat'] == 'worn' for s in S['last']),
+   f'states: last without her scabbard 62-126 (the actor has it), without the sword 94-126, sheathed on her hip 127, drawn 128 ({span(S["last"], "Sc", "gone")}, {span(S["last"], "Sw", "gone")})')
 ok(all(S[c][-1]['Hat'] == 'worn' for c in TABLE), 'states: every clip ends with the hat worn')
 
 # ---- tracks ---------------------------------------------------------------------------------------------------------------------------
-STAGED = {'intro': 0, 'intro_end': 1290, 'cs1': 0, 'repel': 0, 'ending': 0}
+STAGED = {'intro': 0, 'intro_end': 1290, 'cs1': 0, 'repel': 0, 'ending': 0, 'last': 0}
 COLS = ('root', 'hilt', 'tip', 'hand_l', 'hand_r', 'elbow_l', 'foot_l', 'foot_r', 'pelvis', 'head', 'hat_crown', 'brim')
 for c, t0 in STAGED.items():
     t = TR['clips'].get(c, {})
@@ -155,10 +156,11 @@ for c, t, want in [('intro', 0, [0, 0, 20.73, 0]), ('intro', 870, [0, 0, 20.73, 
                    ('cs1', 0, [0, 0, 9, 180]), ('cs1', 10, [0, 0, 2.25, 180]), ('cs1', 30, [0, 0, 2.25, 180]), ('cs1', 50, [0, 0, 9, 180]), ('cs1', 720, [0, 0, 9, 180]),
                    ('repel', 0, [0, 0, 1.95, 180]), ('repel', 6, [0, 0, 1.95, 180]), ('repel', 36, [0, 0, 1.1, 180]), ('repel', 68, [0, 0, 1.2, 180]), ('repel', 101, [0, 0, 3, 180]),
                    ('repel', 64, [0, 0, 1.2, 180]), ('repel', 129, [0, 0, 3, 180]), ('repel', 140, [0, 0, 9, 180]), ('ending', 0, [0, 0, 4.7, 180]), ('ending', 19, [0, 0, 2.9, 180]),
-                   ('ending', 50, [0, 0, 4.1, 180]), ('ending', 54, [0, 0, 3.5, 180]), ('ending', 90, [0, 0, 7.2, 180]), ('ending', 118, [-6.5, 0, -1, 0]), ('ending', 166, [0, 0, 13.3, 180]),
+                   ('ending', 50, [0, 0, 4.1, 180]), ('ending', 54, [0, 0, 3.5, 180]), ('ending', 90, [0, 0, 7.2, 180]), ('ending', 122, [0, 0, 23, 180]), ('ending', 146, [0, 0, 13.4, 180]), ('ending', 169, [0, 0, 13, 180]),
                    ('ending', 181, [0, 0, 11, 180]), ('ending', 187, [0, 0, 4.75, 180]), ('ending', 190, [0, 0, 4.75, 180]), ('ending', 206, [0, 6.5, 4.75, 180]), ('ending', 304, [0, 6.5, 4.75, 180]),
                    ('ending', 334, [0, 0, 10.5, 180]), ('ending', 378, [0, 0, 9, 180]), ('ending', 700, [0, 0, 9, 0]), ('ending', 910, [2.2, 0, 4.9, 0]), ('ending', 1072, [0, 0, 9, 0]),
-                   ('ending', 1154, [0, 0, 4.5, 180]), ('ending', 1372, [0, 0, 4.5, 180])]:
+                   ('ending', 1154, [0, 0, 4.5, 180]), ('ending', 1372, [0, 0, 4.5, 180]),
+                   ('last', 0, [0, 0, 11.95, 180]), ('last', 58, [-.2, 0, 4.7, 0]), ('last', 80, [-.12, 0, 2.54, 180]), ('last', 88, [-.12, 0, 2.04, 180]), ('last', 140, [0, 0, 4.7, 180])]:
     ok(all(abs(a - b) < 1e-6 for a, b in zip(R(c, t)[:3], want[:3])) and abs((R(c, t)[3] - want[3]) % 360) < 1e-6, f'tracks: her root at {c} {t} = ST{tuple(want[:3])} yaw {want[3]} ({R(c, t)})')
 # the throw's root glides on the ground (seq.py toss; her pelvis rides its own path over the actor's shoulder)
 d88 = R('repel', 88); ok(abs(d88[1]) < .01 and abs(d88[2] - 1.983) < .01, f'tracks: repel 88 the root on the ground under her ({d88})')
@@ -172,7 +174,7 @@ for c in STAGED:
     ok(low >= -.012, f'tracks: {c} soles and pelvis never under the root\'s floor ({low:+.3f} b)')
 
 # ---- contacts --------------------------------------------------------------------------------------------------------------------------
-ok(len(TR['contacts']) == 19, f'contacts: 19 rows judged by the builder ({len(TR["contacts"])})')
+ok(len(TR['contacts']) == 23, f'contacts: 23 rows judged by the builder ({len(TR["contacts"])})')
 for c in TR['contacts']:
     ok(c['worst'] <= c['tol'], f'contacts: {c["id"]} ({c["clip"]} {c["ticks"][0]}-{c["ticks"][1]}, {c["kind"]}) {c["worst"]} b <= {c["tol"]}')
 RIM_R = {'cup': .074, 'bottle': .0}    # tools/scarlet_geometry.mjs CUP.r; the bottle's mouth is its rim centre

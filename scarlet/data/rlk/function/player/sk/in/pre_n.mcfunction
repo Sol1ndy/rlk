@@ -1,4 +1,4 @@
-# 키 설정을 아직 모르는데(#lay -1 ~ 1) Shift 바로 앞에 9 · 8번 칸으로 왔다 (player/sk/in/pre): 우클릭 · 좌클릭 · 닷지 키가 옮긴 것이 아니면(#tmB, player/sk/in/moved; 그 뒤에
+# 키 설정을 아직 모르는데(#lay -1 ~ 1) 버스트 키 바로 앞에 9 · 8번 칸으로 왔다 (player/sk/in/pre): 우클릭 · 좌클릭 · 버스트 키가 옮긴 것이 아니면(#tmB, player/sk/in/moved; 그 뒤에
 # 우클릭 신호도 없음) (나)의 숫자 1 · 2 를 먼저 누른 것이다. (나)임을 안다: 새 월드에서 처음 쓰는 버스트 스킬도 숫자부터 눌러 나간다
 execute store result score #tmD sk run time query gametime
 scoreboard players operation #tmD sk -= #tmB sk

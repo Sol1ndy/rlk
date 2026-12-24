@@ -66,7 +66,7 @@ con data get storage rlk:flow pk
 con execute in minecraft:overworld unless block 871 201 487 minecraft:air
 con execute in minecraft:overworld unless block 880 201 33 minecraft:air
 # first steps in a new world (no movement key was pressed before): W 40 ticks must move the avatar about 9 blocks north; then the dodge
-# key (sprint, input p): one short twist (#dgMv 1, 0.4 b), and held with W only one step, no running (40 ticks: about 10 b)
+# key (drop): one short twist (#dgMv 1, 0.4 b); W with the sprint key held (the burst key): no running, no dodge (40 ticks: about 9 b)
 wait 60
 mark walk
 con execute as @e[tag=rlk_av] run data get entity @s Pos
@@ -76,11 +76,10 @@ wait 40
 input -
 wait 6
 con execute as @e[tag=rlk_av] run data get entity @s Pos
-input p
+drop
 wait 4
 con scoreboard players get #dgMv cb
 con scoreboard players get Bot dashCool
-input -
 wait 30
 input f
 wait 10

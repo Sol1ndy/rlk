@@ -14,7 +14,8 @@ Resource pack (--resourcepack):
   assets/minecraft/textures/gui/sprites/hud/*.png              the vanilla HUD, transparent (hot bar, experience, air ...)
   assets/minecraft/textures/gui/sprites/spectator/*.png, lang  the spectator's menu: no icons, no words (a cutscene's camera is a
                                                                spectator's: a number key opens that menu); its key numbers: text.vsh
-  assets/rlk/items/h/*.json                                    the weapon in the hot bar is not drawn either (GUI context empty)
+  assets/rlk/items/h/*.json                                    the weapon is not drawn in the hot bar either, nor on the ground (GUI and ground context
+                                                               empty): the dodge key is the game's drop key, player/def/key_ev puts the weapon back
 
 How a line of the action bar gets into the corners
   The client draws the action bar around the middle of the screen: x = guiWidth / 2 - width / 2, text top = guiHeight - 72
@@ -337,10 +338,13 @@ def panel_glyphs():
     ys, xs = np.mgrid[0:h, 0:w]
     q = np.hypot(xs - (w + MID[0]), ys - (h - MID[1])) / 60
     glyph('corner', w, h, h, np.clip(1 - q, 0, 1) ** 1.3 * .5, texel=1)
-    # ... and Shift for a burst skill (after the glyphs of the 12-23 pack, so that those keep their code points)
+    # ... and the Alt key for a burst skill: a key cap with its three letters (after the glyphs of the 12-23 pack, so that those keep their code points)
     m = Cell(14, 10)
     cap = _round(m, .6, .6, 13.4, 9.4, 1.9) & ~_round(m, 1.35, 1.35, 12.65, 8.65, 1.15)
-    glyph('shift', 14, 10, MID[1] + 5, m.alpha(cap | m.poly([(7, 2.1), (10.2, 5.2), (8.25, 5.2), (8.25, 7.9), (5.75, 7.9), (5.75, 5.2), (3.8, 5.2)])))
+    big_a = m.poly([(2.2, 7.5), (3.95, 2.5), (5.05, 2.5), (6.8, 7.5), (5.75, 7.5), (4.5, 3.75), (3.25, 7.5)]) | m.rect(3.3, 5.5, 5.7, 6.35)
+    small_l = m.rect(7.5, 2.5, 8.45, 7.5)
+    small_t = m.rect(9.75, 2.95, 10.7, 7.5) | m.rect(9.1, 3.95, 11.75, 4.75) | m.rect(9.75, 6.65, 11.75, 7.5)
+    glyph('alt', 14, 10, MID[1] + 5, m.alpha(cap | big_a | small_l | small_t))
 
 
 # the overdrive's time left (#od sk of #odL sk; only while it runs): a thin blade of light over the BU row, as long as the row, that burns down from
@@ -485,7 +489,7 @@ def strings():
                'fu': [one([(icon_x(n), f'be{n}b' if n != 3 else 'be3')]) for n in POS]},
         'cost': {m: one([(icon_x(n) + COST_AT[0], f'cost_{n}_{COST[m][n - 1]}') for n in POS]) for m in ('be', 'bu')},
         # key.be, key.bu: the four numbers and what is held with them
-        'key': {m: one([(icon_x(n) + KEY_AT[n][0], f'key_{n}') for n in POS] + [held]) for m, held in (('be', (MID[0] - 5, 'mouse')), ('bu', (MID[0] - 7, 'shift')))},
+        'key': {m: one([(icon_x(n) + KEY_AT[n][0], f'key_{n}') for n in POS] + [held]) for m, held in (('be', (MID[0] - 5, 'mouse')), ('bu', (MID[0] - 7, 'alt')))},
         # the overdrive's bar: od.e, od.f[k], od.h[k] (k steps left; 0 = none)
         'od': {'e': one([(ROW_X, 'od_e')]), 'f': [''] + [od(k)[0] for k in range(1, OD_STEPS + 1)], 'h': [''] + [od(k)[1] for k in range(1, OD_STEPS + 1)]},
     }
@@ -540,7 +544,8 @@ VSH = '''#version 330
 // core/text of the client with additions (rlk, tools/build_player_hud.py): GUI text whose colour carries the HUD's mark
 // (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle; the spoken
 // lines (red byte 252: tools/build_dialogue.py); and the key numbers of the spectator's menu are not drawn. Text in the world whose
-// red byte is 251 is a card of the arena's sky (tools/field_cards.py).
+// red byte is 251 is a card of the arena's sky (tools/field_cards.py). Text in the death room stands still in the picture, and the
+// one whose red byte is 250 is the pointer there (room.glsl: tools/build_fade.py).
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 #include <minecraft:fog.glsl>
@@ -551,6 +556,8 @@ VSH = '''#version 330
 #include <minecraft:projection.glsl>
 #ifdef IS_GUI
 #include <minecraft:globals.glsl>
+#else
+#include <rlk:room.glsl>
 #endif
 
 layout(location = 0) in vec3 Position;
@@ -616,6 +623,21 @@ void main() {
 #endif
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
     texCoord0 = uv;
+#ifndef IS_GUI
+    vec3 camera = rlk_room_camera();
+    if (rlk_in_room(camera)) {
+        gl_Position = rlk_still(pos + camera);
+#ifndef IS_SEE_THROUGH
+        if (floor(Color.r * 255.0 + 0.5) == 250.0) {
+            // the corner from the place on the font's own page: the glyph is large and near the page's upper left corner
+            gl_Position = rlk_pointer(pos + camera, step(vec2(48.0, 72.0) / 256.0, uv), floor(Color.a * 255.0 + 0.5));
+            vertexColor = vec4(1.0);
+            sphericalVertexDistance = -2.0;                   // no fog, and the mark for text.fsh: smoothed
+            cylindricalVertexDistance = 0.0;
+        }
+#endif
+    }
+#endif
 }
 '''
 
@@ -624,7 +646,8 @@ FSH = '''#version 330
 
 // core/text of the client with additions (rlk, tools/build_player_hud.py): a HUD glyph (rlkHud, set by text.vsh) is
 // averaged over the screen pixel (4 x 4 taps: its picture has 4 texels per GUI px) and is never cut at alpha 0.1; nor are the
-// cards of the arena's sky (their vertex distance is -1); and the spoken lines (tools/build_dialogue.py).
+// cards of the arena's sky (their vertex distance is -1); the pointer of the death room (-2) is averaged in the same way, with its
+// colours; and the spoken lines (tools/build_dialogue.py).
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 #include <minecraft:fog.glsl>
@@ -690,6 +713,19 @@ void main() {
         }
         texColor = vec4(1.0, 1.0, 1.0, a / 16.0);
     }
+    #elif !defined(IS_SEE_THROUGH)
+    if (sphericalVertexDistance < -1.5) {
+        vec2 dx = dFdx(texCoord0);
+        vec2 dy = dFdy(texCoord0);
+        vec4 sum = vec4(0.0);
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4; j++) {
+                vec4 t = texture(Sampler0, texCoord0 + dx * (float(i) * 0.25 - 0.375) + dy * (float(j) * 0.25 - 0.375));
+                sum += vec4(t.rgb * t.a, t.a);
+            }
+        }
+        texColor = vec4(sum.rgb / max(sum.a, 0.001), sum.a / 16.0);
+    }
     #endif
 
     vec4 color = texColor * vertexColor * ColorModulator;
@@ -699,7 +735,7 @@ void main() {
         discard;
     }
     #elif !defined(IS_SEE_THROUGH)
-    if (color.a < (sphericalVertexDistance < -0.5 ? 0.006 : 0.1)) {
+    if (color.a < (abs(sphericalVertexDistance + 1.0) < 0.5 ? 0.006 : 0.1)) {
         discard;
     }
     #else
@@ -774,8 +810,8 @@ def resourcepack(rp):
         j = json.loads(p.read_text(encoding='utf-8'))
         for case in j['model'].get('cases', []):
             w = case['when'] if isinstance(case['when'], list) else [case['when']]
-            if 'thirdperson_righthand' in w and 'gui' not in w:
-                case['when'] = w + ['gui']
+            if 'thirdperson_righthand' in w:
+                case['when'] = w + [k for k in ('gui', 'ground') if k not in w]
         n += write(p, json.dumps(j, ensure_ascii=False, indent=1))
     return n, len(providers) - 1
 

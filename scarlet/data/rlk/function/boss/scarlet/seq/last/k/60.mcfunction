@@ -1,0 +1,3 @@
+# last: the timeline at #sq 60 (@s = the body).
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^-0.2 ^1.6 ^5.4 run function rlk:boss/scarlet/fx/p/petals_drift
+summon minecraft:item_display 877.945 201.000 11.020 {Tags:["rlk_room","rlk_mb_aux","rlk_hr_ls","rlk_hr_ls_sc"],item_display:"none",brightness:{sky:15,block:13},view_range:0f,transformation:{translation:[-2.1227f,1.0621f,-0.6435f],left_rotation:[0.04686f,0.99266f,0.03517f,0.10583f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:stick",components:{"minecraft:item_model":"rlk:mboss/scarlet/scabbard"}}}

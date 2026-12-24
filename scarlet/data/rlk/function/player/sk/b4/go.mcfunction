@@ -6,3 +6,5 @@ scoreboard players set #sa sk 0
 scoreboard players set #inv sk 1
 scoreboard players set @s vAimT 27
 function rlk:char/motion/go/bu4
+# 회복의 나머지(player/sk/b4/heal)
+scoreboard players set #hlR sk 0

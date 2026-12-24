@@ -13,7 +13,7 @@
           없으면 그 폴더를 통째로 남긴다. id 전체가 매크로인 것(`$(model)`)은 넘기는 쪽에 온전한 id 가 적혀 있으므로 위의 「이름」이 잡는다.
   바닐라  assets/minecraft 의 파일은 아래의 표대로 한다: VANILLA(남긴다) · VANILLA_DROP(지운다). 표에 없는 것이 있으면 멈춘다.
   딸린 것  아이템 정의 → 모델 → 부모 모델 → 그림(.mcmeta 도), 글꼴 → 글자 그림 · 다른 글꼴, 블록 상태(바닐라 덮어쓰기) → 모델,
-          화면 효과(post_effect) → 셰이더 → #include 한 파일, 셰이더가 읽는 그림(textures/effect/).
+          화면 효과(post_effect) → 셰이더, 셰이더(바닐라 덮어쓰기도) → #include 한 파일, 셰이더가 읽는 그림(textures/effect/).
 나머지는 지우고, 그림 목록(assets/minecraft/atlases/*.json)에서 남는 모델이 쓰지 않는 항목을 뺀다(순서와 서식은 그대로).
 
 멈추는 때(아무것도 바꾸지 않는다): 데이터팩이 부르는 것이나 남는 파일이 가리키는 것이 팩에 없다, 표에 없는 바닐라 덮어쓰기가 있다, 이 도구가
@@ -32,8 +32,9 @@ from pathlib import Path
 # 바닐라의 그림 · 글 · 셰이더를 덮어쓰는 파일(assets/minecraft/ 아래의 경로, 왜 남기나). 새로 덮어쓰면 여기에 까닭과 함께 적는다
 VANILLA = [
     ('atlases/items.json', '아이템 그림의 목록(남는 모델이 쓰는 그림만 남긴다)'),
-    ('shaders/core/text.[vf]sh', 'HUD 를 화면 구석으로 옮기고 관전자 메뉴의 글자를 지운다'),
-    ('shaders/core/item.[vf]sh', '홍련의 빛나는 몸: 램프의 그늘을 받지 않고, 흩어질 때 알갱이로 부서진다'),
+    ('shaders/core/text.[vf]sh', 'HUD 를 화면 구석으로 옮기고 관전자 메뉴의 글자를 지운다. 사망 화면을 고정하고 그 포인터를 그린다'),
+    ('shaders/core/item.[vf]sh', '홍련의 빛나는 몸: 램프의 그늘을 받지 않고, 흩어질 때 알갱이로 부서진다. 사망 화면을 고정한다'),
+    ('shaders/core/position_tex_color.fsh', '사망 화면에서만 화면 구석의 어두운 테두리를 뺀다(가상 마우스 포인터가 구석에서 어두워지지 않게)'),
     ('lang/*.json', '비운 글: 탈것 안내(플레이어는 늘 좌석에 앉아 있다) · 관전자 메뉴(컷신의 카메라)'),
     ('textures/gui/sprites/hud/*', '투명한 바닐라 HUD: 이 게임의 HUD 가 대신한다(heart/vehicle_* 는 타고 있는 좌석의 체력)'),
     ('textures/gui/sprites/spectator/*', '투명한 관전자 메뉴의 그림(컷신 중에 숫자 키를 누르면 뜬다)'),
@@ -55,7 +56,7 @@ VANILLA = [
 VANILLA_DROP = [
     ('textures/entity/zombie/husk_baby.png', '새끼 허스크는 나오지 않는다(소환이 모두 IsBaby:0b)'),
 ]
-PLAIN = ('textures/', 'lang/', 'shaders/')          # 다른 파일을 가리키지 않는 종류
+PLAIN = ('textures/', 'lang/')                      # 다른 파일을 가리키지 않는 종류
 KINDS = {'items': '.json', 'models': '.json', 'font': '.json', 'textures': '.png', 'post_effect': '.json'}        # id 하나가 파일 하나인 종류
 # id 앞에 오는 말 → 종류. 여기에 적힌 id 는 팩에 꼭 있어야 한다
 CONTEXT = {'item_model': 'items', 'font': 'font', 'texture': 'textures', 'cape': 'textures', 'elytra': 'textures', 'sprite': 'textures',
@@ -490,6 +491,8 @@ def vanilla(pack):
                 pack.need(kind, 'minecraft:' + p[len(kind) + 1:-5], '바닐라 덮어쓰기')
             elif kind == 'blockstates':
                 pack.blockstate(rel)
+            elif kind == 'shaders':
+                pack.source(rel, '바닐라 덮어쓰기')
             elif p.startswith(PLAIN) or kind == 'atlases':
                 pack.keep.add(rel)
             else:

@@ -5,9 +5,9 @@ F:char/cine/**) and the real kit, with a player
 who answers her: a perfect parry (F at h - 1) for every parry cue, nothing else (no dodge). Every phase in order:
 
   CS0 (locked 1440 t) -> P1 (patterns, the gauge, landed hits on her, a groggy) -> the 60 % floor -> CS1 (locked 720 t) ->
-  lead60 -> G1 cleared by five perfect parries -> repel {at:60} (locked 140 t, three 15 ‰ steps) -> P2 (+3 balance) ->
+  lead60 -> G1 cleared by five perfect parries -> repel (locked 140 t, three 15 ‰ steps) -> P2 (+3 balance) ->
   the 5 % floor -> lead5 -> G2 failed (no parry: the instant death) -> Ronova's revive -> the stance -> lead_re -> G2 cleared
-  -> repel {at:5} (the kill at the kick) -> the ending (1372 t) and its tail under the black (16 t) -> the end of the fight
+  -> `last` (locked 140 t, the kill at its last tick) -> the ending (1372 t) and its tail under the black (16 t) -> the end of the fight
 
 and two branches taken from copies of that run: G1 failed (50 % hit, P2 at T + 240) and the lock's exit paths inside CS1
 (player death, Ronova's revive, /reload, a relog, the framework's abort, uninstall): the player is released at the avatar in
@@ -196,20 +196,20 @@ snap_g1 = copy.deepcopy(s)             # the branch: G1 failed
 t1 = s.t
 ok, _h = run_until(s, lambda s: ph(s) != PH['a8'], api.JUDGE_T['a8'] + 10, each=heal)
 pp = [j for j in s.judged if j['t'] > t1 and j['parT'] == 3]
-ck(f'G1 cleared by perfect parries ({len(pp)} perfect of the cuts): the repel {{at:60}} at the judge (T + {api.JUDGE_T["a8"]})',
+ck(f'G1 cleared by perfect parries ({len(pp)} perfect of the cuts): the repel at the judge (T + {api.JUDGE_T["a8"]})',
    ok and ph(s) == PH['cs2'] and s.t - t1 in (api.JUDGE_T['a8'], api.JUDGE_T['a8'] + 1) and len(pp) >= 5, (PHN.get(ph(s)), s.t - t1, len(pp)))
-mark(s, 'repel {at:60}')
+mark(s, 'repel')
 c0 = hp(s)[0]
 s.setsc(('e', H.body_of(s).id), 'bal', 4)     # (so that the + 3 after the repel shows)
 s.setsc(('e', H.body_of(s).id), 'balT', 0)    # (and no pip of her own recovery comes in the meantime)
 b0 = H.bal(s)
 ok, held = run_until(s, lambda s: ph(s) == PH['p2'], L['repel'] + 10, each=heal)
 c1, m = hp(s)
-ck(f'the repel {{at:60}} runs locked ({held} t), three 15 ‰ steps ({c0 - c1} = 3 x {m * 15 // 1000}), then P2', ok and held >= L['repel'] - 5
+ck(f'the repel runs locked ({held} t), three 15 ‰ steps ({c0 - c1} = 3 x {m * 15 // 1000}), then P2', ok and held >= L['repel'] - 5
    and c0 - c1 == 3 * (m * 15 // 1000), (held, c0 - c1, m))
 ck(f'... balance + {api.BAL["after_repel"]} after it ({b0} -> {H.bal(s)})', H.bal(s) == min(12, (b0 or 0) + api.BAL['after_repel']), (b0, H.bal(s)))
 world(s)
-clean_ok(s, 'repel {at:60} hand-back')
+clean_ok(s, 'repel hand-back')
 mark(s, 'P2')
 H.facing_setup(s, 5.0)
 seen = set()
@@ -249,13 +249,12 @@ ck('... G2 again with the gauge 5/5', ok and H.hr(s, '#gau') == api.GAUGE['max']
 mark(s, 'G2 again (parried)')
 t1 = s.t
 ok, _h = run_until(s, lambda s: ph(s) != PH['a13'], api.JUDGE_T['a13'] + 10, each=heal)
-ck(f'G2 cleared: the repel {{at:5}} at the judge (T + {api.JUDGE_T["a13"]})', ok and ph(s) == PH['cs3'] and s.t - t1 in
+ck(f'G2 cleared: the scene `last` at the judge (T + {api.JUDGE_T["a13"]})', ok and ph(s) == PH['cs3'] and s.t - t1 in
    (api.JUDGE_T['a13'], api.JUDGE_T['a13'] + 1), (PHN.get(ph(s)), s.t - t1))
-mark(s, 'repel {at:5}')
+mark(s, 'last')
 t1 = s.t
-ok, held = run_until(s, lambda s: (H.mb(s, '#mbSt') or 0) == 2, L['repel'] + 10, each=heal)
-ck(f'the repel {{at:5}}: the kill at its kick ({api.ev("repel", "kick")}), locked all the way', ok and s.t - t1 in
-   (api.ev('repel', 'kick'), api.ev('repel', 'kick') + 1) and held >= s.t - t1 - 2, (s.t - t1, held))
+ok, held = run_until(s, lambda s: (H.mb(s, '#mbSt') or 0) == 2, L['last'] + 10, each=heal)
+ck(f'`last`: the kill at its last tick ({L["last"]}), locked all the way', ok and s.t - t1 in (L['last'], L['last'] + 1) and held >= s.t - t1 - 2, (s.t - t1, held))
 mark(s, 'the kill -> the ending')
 t1 = s.t
 s.cache.setdefault('rlk:boss/scarlet/reward', [])      # (roguelike/ calls it at the end; it is not in this pack)
@@ -332,9 +331,10 @@ for e in s.ents:
         e.alive = False
 s.ents = [e for e in s.ents if e.alive]
 world(s)
-ck('exits: the live camera stand killed inside CS1 -> released in the next tick', not CS.held(s) and CS.gm(s) == 'adventure', CS.held(s))
-ok, _h = run_until(s, lambda s: ph(s) == PH['a8'], 900, each=heal)
-ck('exits: ... and the chain goes on into G1', ok, PHN.get(ph(s)))
+ck('exits: the live camera stand killed inside CS1 -> made again, still held in the next tick (12-24e)', CS.held(s) and CS.gm(s) == 'spectator'
+   and any(e.alive and f'rlk_mb_cam{live}' in e.tags for e in s.ents), (CS.held(s), CS.gm(s)))
+ok, held = run_until(s, lambda s: ph(s) == PH['a8'], 900, each=heal)
+ck(f'exits: ... held to the end of the scene ({held} t) and the chain goes on into G1', ok and held >= 720 - 262, (PHN.get(ph(s)), held))
 
 s = at_cs1(300)
 for e in s.ents:

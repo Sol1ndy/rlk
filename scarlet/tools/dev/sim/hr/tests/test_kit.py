@@ -470,7 +470,10 @@ HEIGHT.update({k: (0.0,) for k in ('moon_ring', 'moon_last', 'moon_cres', 'moon_
 HEIGHT.update({'slam': (0.0,), 'sky_bolt': (0.0,), 'ring_in': (1.15,), 'silk_dash': (0.9,), 'grains': (0.8, 0.9), 'grab_sparks': (1.1,), 'kick_ring': (0.9,),
                'wind_threads': (0.0,), 'silk_ring': (0.95,), 'cross_beam': (1.0,), 'fire_burst': (1.0,), 'sky_burst': (0.62,), 'blade_fire': (0.2, 1.4),
                'lunge_hit': (0.62,)})
-assert set(HEIGHT) == set(api.KIT_PRESETS)
+# the scene before the ending (mboss_scarlet/seq.py, build_last)
+HEIGHT.update({'last_apart': (1.2,), 'last_rise': (0.05,), 'last_cue': (2.2,), 'last_ring': (1.3,), 'last_blue': (0.0,), 'last_twirl': (1.0,), 'last_catch': (1.0,), 'last_hold': (1.37,),
+               'last_draw': (0.99,), 'last_squeeze': (1.0,), 'last_cres': (1.75,), 'last_gust': (0.05,)})
+assert set(HEIGHT) == set(api.KIT_PRESETS), set(HEIGHT) ^ set(api.KIT_PRESETS)
 PICS = {chr(c) for c in G.G.CP.values()}            # the pictures of the glyph cards
 GLYPH_ONLY = ('light', 'halo', 'ghost_in')         # made of glyph cards alone (tools/mboss_hr_fx_glyph.py: text_displays, their own block "glyph:")
 # the great attack
@@ -483,6 +486,8 @@ GLYPH_ONLY += ('cut_ball', 'cut_ballhit', 'cut_dash', 'cut_dash_k', 'cut_needle'
 GLYPH_ONLY += ('moon_ring', 'moon_last', 'moon_cres', 'moon_rise', 'moon_fall', 'moon_silk', 'moon_strip', 'moon_cross', 'moon_dome')
 # the two great sequences, the grab, the double slash
 GLYPH_ONLY += ('sky_bolt', 'ring_in', 'silk_dash', 'grains', 'kick_ring', 'wind_threads', 'fire_burst', 'sky_burst', 'blade_fire', 'lunge_hit')
+# the scene before the ending
+GLYPH_ONLY += ('last_blue', 'last_twirl', 'last_cres')
 GLYPH_C = {('cross_beam', c) for c in (1, 2, 3, 5)}  # (its echoes; the beam itself, c 4, has a flash of the kit in it)
 VARIANTS = {'qi_arc': [{}, {'pitch': -40, 'roll': 90}, {'pitch': 35, 'roll': -35}, {'r': 60, 'roll': 180},
                        {'r': 45, 'roll': -40}, {'r': 40, 'roll': 15}, {'r': 45, 'roll': 20}, {'r': 45, 'roll': -160},

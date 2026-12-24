@@ -1,4 +1,4 @@
-# repel {at:60|5} (hr_design §3.4): the deflect, the blade lock, the grab, the hilt on her hat, two cuts, back to back, the throw, the kick; HP steps at 49 / 101 / 129; locked 0-140, the bars on.
+# repel, the counter at 60 % (hr_design §3.4): the deflect, the blade lock, the grab, the hilt on her hat, two cuts, back to back, the throw, the kick; HP steps at 49 / 101 / 129; locked 0-140, the bars on.
 # The camera lines of this tick (@s = the body; from lock, only while the lock holds).
 execute if score #sq hr matches 0..27 run return run function rlk:boss/scarlet/seq/repel/cb/0_27
 execute if score #sq hr matches 30..46 run return run function rlk:boss/scarlet/seq/repel/cb/30_46

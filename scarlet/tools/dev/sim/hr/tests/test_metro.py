@@ -202,6 +202,6 @@ if run('real'):
             H.heal(s)
             H.world_h1(s)
             ck(f'real {g}: a {k}-t metronome from T{t0r:+d} takes {taken} segment(s) = the train\'s {pp} perfect parries '
-               f'(at most {api.PIPS}), {"no repel" if pp < api.PIPS else "the repel"}',
-               taken == min(pp, api.PIPS) and (H.hr(s, '#sqn') == S.SEQ_ID['repel']) == (pp >= api.PIPS), (taken, pp, H.hr(s, '#sqn')))
+               f'(at most {api.PIPS}), {"no counter" if pp < api.PIPS else "the counter"}',
+               taken == min(pp, api.PIPS) and (H.hr(s, '#sqn') == S.SEQ_ID['repel' if g == 'a8' else 'last']) == (pp >= api.PIPS), (taken, pp, H.hr(s, '#sqn')))
 sys.exit(P.summary('test_metro'))

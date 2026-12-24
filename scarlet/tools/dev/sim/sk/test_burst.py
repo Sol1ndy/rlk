@@ -43,7 +43,7 @@ def run(n, f=lambda k: {}):
     out = []
     for k in range(n): tick(s, **f(k)); out.append({x: sk('#' + x) for x in ('id', 't', 'sa', 'inv', 'bu', 'be', 'kd', 'od')} | dict(lock=P('pmMoveLock'), hp=P('curHealth')))
     return out
-def fire(n): tick(s, slot=n - 1); HITS.clear(); s.log.clear(); tick(s, keys='p'); assert sk('#id') == n + 4, (n, sk('#id'))          # the number, then the Shift: no dodge. This tick is tick 1 of the skill
+def fire(n): tick(s, slot=n - 1); HITS.clear(); s.log.clear(); tick(s, keys='p'); assert sk('#id') == n + 4, (n, sk('#id'))          # the number, then the burst key. This tick is tick 1 of the skill
 def rel(t0): return [x['t'] - t0 for x in HITS]
 def hit(dmg=60, st=0, kb=5, cm=0):          # one enemy hit through the judge of dodge and parry; returns (health lost, functions called)
     b = H.body_of(s); s.log.clear(); sk('#hitStr', st); h0 = P('curHealth'); e = Ent('minecraft:marker', tuple(pl.pos), (0.0, 0.0), ['rlk_plkb_source']); s.ents.append(e)
@@ -78,15 +78,15 @@ if 'skills' in PARTS:
     ck('the hits reach as far as their pictures, each target once', not far, far)
     ready(30); a, b, c = zombie(0, 3), zombie(3, -2), zombie(-4, 1); fire(1); run(40); ck('퍼니싱 엣지: everyone around', sorted(x['on'] for x in HITS) == sorted(e.id for e in (a, b, c)), [x['on'] for x in HITS]); gone(a, b, c)
 
-    ready(); P('curHealth', 100); fire(4); o = run(100); g = [y['hp'] - x['hp'] for x, y in zip(o, o[1:])]; ck('템페스트: health back at every cut that lands', [x for x in g if x] == [268 * 3 // 100] * 10 + [268 * 5 // 100], [x for x in g if x])
+    ready(); P('curHealth', 100); fire(4); o = run(100); g = [y['hp'] - x['hp'] for x, y in zip(o, o[1:])]; w = [268 * k // 1000 for k in [9 * (j + 1) for j in range(10)] + [105]]; ck('템페스트: health back at every cut that lands, 10.5 % in all', [x for x in g if x] == [b - a for a, b in zip([0] + w, w)], [x for x in g if x])
     ready(30); P('curHealth', 100); fire(4); o = run(100); ck('템페스트 into the air: no hit, no health', not HITS and o[-1]['hp'] == 100, (len(HITS), o[-1]['hp']))
-    ready(30); e = [zombie(1.5 * k, 3) for k in range(4)]; P('curHealth', 100); fire(4); o = run(28); ck('템페스트 on four: the health of one cut, not of four', len(HITS) == 4 and o[-1]['hp'] == 108, (len(HITS), o[-1]['hp'])); run(80); gone(*e)
+    ready(30); e = [zombie(1.5 * k, 3) for k in range(4)]; P('curHealth', 100); fire(4); o = run(28); ck('템페스트 on four: the health of one cut, not of four', len(HITS) == 4 and o[-1]['hp'] == 100 + 268 * 9 // 1000, (len(HITS), o[-1]['hp'])); run(80); gone(*e)
     ready(); P('curHealth', 265); fire(4); o = run(100); ck('the health stops at its maximum', o[-1]['hp'] == 268, o[-1]['hp'])
 
 # ---------------------------------------------------------------- 맞을 때
 if 'hurt' in PARTS:
     s.look = ('rlk:player/knockback/start', 'rlk:player/kd/start', 'rlk:player/sk/fx/sa_break', 'rlk:player/hit_fx', 'rlk:player/def/pd', 'rlk:player/def/pp', 'rlk:player/sk/armour', 'rlk:player/def/dg_refund')
-    ready(); full_, r = hit(); ck('a plain hit', full_ == 60 * 160 // 198 * 150 // 100 and 'knockback/start' in r, (full_, r))
+    ready(); full_, r = hit(); ck('a plain hit', full_ == 60 * 160 // 198 * 190 // 100 and 'knockback/start' in r, (full_, r))
     for n in (1, 2, 3):
         ready(); fire(n); run(6 if n != 3 else 2); a, r = hit(st=1); ck(f'burst {n}: a strong hit: half the damage, no push, no fall, the skill goes on', a == full_ // 2 and 'kd/start' not in r and 'knockback/start' not in r and sk('#id') == n + 4, (a, r))
         a, r = hit(st=2); ck(f'burst {n}: strength 2 breaks the armour', a == full_ and 'kd/start' in r and (sk('#kd'), sk('#id'), sk('#sa')) == (1, 0, 0), (a, r))
@@ -130,6 +130,7 @@ if 'drive' in PARTS:
     p0, k0 = beat(330, 0); p1, k1 = beat(330, 10000); sk('#od', 0); s.call = real; gone(avd); pl.tags.add('rlk_body'); [e.tags.discard('rlk_lock') for e in s.ents]
     ck('basic attacks with hit stop: 35 % faster too, every cut on the same tick of its clip', abs(p0 / p1 - 1.35) < .03 and k0 == k1 and len(k1) == 4, (p0, p1, k0, k1))
     ready(); fire(3); on = sk('#od'); run(60); n = 0; a = sk('#od'); run(100); b = sk('#od'); pl.tags.add('rlk_mb_camh'); run(50); c = sk('#od'); pl.tags.discard('rlk_mb_camh')
+    gone(*[e for e in s.ents if 'rlk_av' in e.tags]); pl.tags.add('rlk_body')      # (the lock made the avatar this bare world does not have: mboss/cam/av)
     while sk('#od') and n < 500: tick(s); n += 1
     ck('it lasts 20 seconds from the press, and stands still in a cutscene', on in (399, 400) and a - b == 100 and c == b and b - n == 0, (on, a, b, c, n))
     ready(); sk('#od', 100); fire(3); ck('used again: 20 seconds from the start, not more', sk('#od') in (399, 400), sk('#od'))

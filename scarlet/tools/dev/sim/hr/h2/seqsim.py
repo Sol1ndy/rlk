@@ -16,6 +16,8 @@ avatar pos, held, gm, sig, kit [(sub, args)], cmds; and, filled in when the worl
   con                       the camera the client looks through (1 / 2, None: its own player);
   text / hint               the line and the hint on the live camera's texts;
   rig                       where her model stands (the rig's follow: see SeqSim.rig_follow);
+  end                       틱이 다 끝난 뒤의 상태 {held, gm, on(서버의 카메라 번호), fx(걸린 화면 효과, 그리는 차례로), moon, actor(배우의 자리와 방향), av(아바타의 자리), hud}:
+                            잠금이 한 틱 빠졌을 때 무엇이 언제 돌아오는지 본다 (test_seq 의 lost);
   living                    the living entities in the world (type, their framework tags): a spectator sees every
                             invisible one of them as a ghost unless its texture is blank.
 """
@@ -46,7 +48,7 @@ DISPLAYS = ('item_display', 'block_display', 'text_display')
 # props, the kit's effect cards, the glyph cards of the entrance (mboss_scarlet/intro_set.py), the clods and the light in the
 # actor's leg (seq.py), the light of the cuts laid in a scene
 STAGE_OWN = {'rlk_hr_part', 'rlk_hr_deco', 'rlk_cine_part', 'rlk_mb_camx', 'rlk_mb_cam', 'rlk_hr_sqp', 'rlk_hr_ev', 'rlk_hr_fx', 'rlk_hr_fxf', 'rlk_hr_fxfs', 'rlk_hr_in', 'rlk_hr_clod', 'rlk_hr_legl',
-             'rlk_hr_p_scene'}
+             'rlk_hr_p_scene', 'rlk_hr_sh', 'rlk_hr_ls', 'rlk_hr_lt'}      # (the last three: the shadows, the loose sword and scabbard, the lotus of `last`)
 
 
 class SeqSim(CS.CamSim):
@@ -107,6 +109,11 @@ class SeqSim(CS.CamSim):
             r['texts'] = sorted((cam_of.get(x.data.get('riding'), 0), tg, x.data.get('text', '')) for x in self.ents
                                 if x.alive and x.etype == 'text_display' and x.data.get('text') for tg in (CS.LINE_TAG, CS.HINT_TAG) if tg in x.tags)
             r['rig'] = self.rig_pos
+            root, av = self.actor_root(), self.avatar()
+            r['end'] = dict(held=pl is not None and CS.HOLD_TAG in pl.tags, gm=d.get('gm'), fx=list(d.get('fx', [])), moon=self.moon,
+                            on=next((i for i in (1, 2) if e is not None and f'rlk_mb_cam{i}' in e.tags), None),
+                            actor=(tuple(root.pos), root.rot[0]) if root else None, av=tuple(av.pos) if av else None,
+                            hud=(self.sc(('e', pl.id), 'hudHold') or 0) if pl is not None else None)
             r['props'] = self.props()
             r['living'] = sorted({(e.etype, tuple(sorted(t for t in e.tags if t in LIVING_KEYS))) for e in self.ents
                                   if e.alive and e.etype not in NOT_LIVING})
@@ -240,7 +247,7 @@ class SeqSim(CS.CamSim):
         return dict(seq=name, sq=self.sc('#sq', 'hr'), t=self.t, live=self.sc('#mbCamId', 'mb'), cam=cams,
                     body=(tuple(b.pos), b.rot[0]) if b else None, stage=self.marker('rlk_hr_stage'),
                     stage2=self.marker('rlk_hr_stage2'), avatar=tuple(av.pos) if av else None,
-                    req=self.sc('#mbCam', 'mb') or 0, cx=self.sc('#sq_cx', 'hr') or 0, sig=sg, kit=kit, cmds=cmds,
+                    req=self.sc('#mbCam', 'mb') or 0, sig=sg, kit=kit, cmds=cmds,
                     held=CS.HOLD_TAG in pl.tags if pl else None, gm=self.st(pl)['gm'] if pl else None)
 
 
@@ -253,7 +260,7 @@ def setup(dp, **kw):
 
 def fight(s, park=True, limit=1200):
     """Her rift entered (the REAL sp/gate) until her body, the avatar and the arena exist; park: the intro ended at once
-    (core/intro/done) and the core parked (see the module doc), the AI held. Returns ok."""
+    (core/intro/done; its cameras go, as at every end of a scene) and the core parked (see the module doc), the AI held. Returns ok."""
     z, a = H.rift_zone(s, 'scarlet')
     s.player().pos = list(a.pos)
     r = H.enter(s, a)
@@ -262,6 +269,7 @@ def fight(s, park=True, limit=1200):
                               and (H.mb(s, '#mbSt') or 0) == 0 and (s.sc('#sq', 'hr') or 0) >= 1, limit)
     if ok and park:
         H.call_sc(s, 'core/intro/done')
+        s.call('rlk:mboss/cam/kill', C0)
         park_core(s)
         CS.run(s, 2)
     return ok

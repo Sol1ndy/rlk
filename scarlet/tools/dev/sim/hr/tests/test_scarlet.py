@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """test_scarlet.py: the core of the rebuilt 홍련 fight (hr_design §1.1, §1.5, §3.6, §5.1, §6.1; lane H1): the phase
-machine intro -> P1 -> CS1 -> lead60 -> G1 -> repel {at:60} -> P2 -> lead5 -> G2 -> repel {at:5} -> the kill -> the ending
+machine intro -> P1 -> CS1 -> lead60 -> G1 -> repel -> P2 -> lead5 -> G2 -> last -> the kill -> the ending
 (no down window: #ph 6 never occurs), the floors and the invulnerable windows, the fails (G1 -> P2, G2 -> the instant death
 -> the revive stance -> lead_re -> G2), the skips of CS0 and CS1, pause / reload of the locked sequences, the new test ids,
 the framework flags (#mbNpOwn for the whole fight; cleanup resets #gau, #mbNpOwn, #mbBalOff), the tick cost.
@@ -71,7 +71,7 @@ to(s, lambda s: s.t - t1 >= jt - 1, jt + 5, each=lambda s: (heal(s), seen.add(ph
 s.setsc('#gau', 'hr', 0)
 c0, m = hp(s)
 H.world_h1(s)
-ck('G1 judged with the gauge at 0: the repel {at:60} starts in the judge tick, bars on', (ph(s), H.hr(s, '#sqn'), s.sc('#mbBarOff', 'mb')) ==
+ck('G1 judged with the gauge at 0: the repel starts in the judge tick, bars on', (ph(s), H.hr(s, '#sqn'), s.sc('#mbBarOff', 'mb')) ==
    (PH['cs2'], S.SEQ_ID['repel'], 0), (ph(s), H.hr(s, '#sqn')))
 t1 = s.t
 steps = {}
@@ -112,12 +112,18 @@ jt = api.JUDGE_T['a13']
 to(s, lambda s: s.t - t1 >= jt - 1, jt + 5, each=lambda s: (heal(s), seen.add(ph(s))))
 s.setsc('#gau', 'hr', 0)
 H.world_h1(s)
-ck('G2 judged with the gauge at 0: the repel {at:5}', (ph(s), H.hr(s, '#sqn')) == (PH['cs3'], S.SEQ_ID['repel']), (ph(s), H.hr(s, '#sqn')))
+ck('G2 judged with the gauge at 0: the scene `last` starts in the judge tick, bars on', (ph(s), H.hr(s, '#sqn'), s.sc('#mbBarOff', 'mb')) ==
+   (PH['cs3'], S.SEQ_ID['last'], 0), (ph(s), H.hr(s, '#sqn')))
 t1 = s.t
-ok = to(s, lambda s: (H.mb(s, '#mbSt') or 0) == 2, L['repel'] + 5, each=lambda s: (heal(s), seen.add(ph(s))))
-ck(f'the repel {{at:5}}: the kill at its kick ({api.ev("repel", "kick")}), the death state, the ending starts',
-   ok and s.t - t1 in (api.ev('repel', 'kick'), api.ev('repel', 'kick') + 1) and (ph(s), H.hr(s, '#sqn')) == (PH['death'], S.SEQ_ID['ending']),
+c0, bar = hp(s)[0], {}
+ok = to(s, lambda s: (H.mb(s, '#mbSt') or 0) == 2, L['last'] + 5,
+        each=lambda s: (heal(s), seen.add(ph(s)), bar.update({s.t - t1: (H.hr(s, '#hp0') or 0, hp(s)[0])})))
+ck(f'`last`: the kill at its last tick ({L["last"]}), the death state, the ending starts',
+   ok and s.t - t1 in (L['last'], L['last'] + 1) and (ph(s), H.hr(s, '#sqn')) == (PH['death'], S.SEQ_ID['ending']),
    (s.t - t1, ph(s), H.hr(s, '#sqn')))
+CUT = api.ev('last', 'cut')
+bad = [(t, x) for t, x in bar.items() if t < s.t - t1 and (x[1] != c0 or x[0] != (1 if t > CUT else 0) and t != CUT)]
+ck(f'`last`: her bar reads empty from the one cut ({CUT}) on, her real HP stays until the kill', not bad and len(bar) > 100, bad[:4])
 t1 = s.t
 END = L['ending'] + api.END_TAIL['len']
 ok = to(s, lambda s: (H.hr(s, '#sqdone') or 0) == 1, END + 5)
@@ -190,8 +196,17 @@ c0, m = hp(s)
 H.run_h1(s, 60)
 pause(s)
 c1, _m = hp(s)
-ck('a pause in the repel {at:60}: at resume its end state (all three HP steps, P2)', ph(s) == PH['p2'] and c0 - c1 == 3 * (m * 15 // 1000),
+ck('a pause in the repel: at resume its end state (all three HP steps, P2)', ph(s) == PH['p2'] and c0 - c1 == 3 * (m * 15 // 1000),
    (ph(s), c0 - c1, m))
+for t in (40, 120):
+    s = fresh()
+    H.test_id(s, 28)
+    to(s, lambda s: H.hr(s, '#sqn') == S.SEQ_ID['last'], api.JUDGE_T['a13'] + 10, each=heal)
+    H.run_h1(s, t)
+    pause(s)
+    to(s, lambda s: (H.mb(s, '#mbSt') or 0) == 2, 5)
+    ck(f'a pause at tick {t} of `last`: at resume its end state (the kill, the ending)', (ph(s), H.hr(s, '#sqn'), H.mb(s, '#mbSt')) == (PH['death'], S.SEQ_ID['ending'], 2),
+       (ph(s), H.hr(s, '#sqn'), H.mb(s, '#mbSt')))
 s = fresh()
 H.test_id(s, 26)
 H.run_h1(s, 70)

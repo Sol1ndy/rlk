@@ -15,6 +15,7 @@ from collections import namedtuple
 import mboss_lib as L
 
 from . import cam as C
+from . import post as PF
 
 FONT = 'rlk:intro'
 UNIT = 40                                    # font units a glyph is high: 1 block at scale 1 (a font unit is .025 b)
@@ -115,6 +116,7 @@ class Card:
         self.g, self.pos, self.rot, self.t0, self.t1, self.tag, self.group = glyph, pos, rot, t0, t1, tag, group
         self.keys = [(t0, 0, state)]
         self.path, self.glide = [], 0            # the placements of one that flies: (tick, ticks, position, rotation); its teleport_duration
+        self.cut = None                          # one that is there before its shot: the tick of the cut at which it is shown
 
     def to(self, t, dur, **st):
         """from tick t on it goes to this state in `dur` ticks (what is not named stays)"""
@@ -178,11 +180,11 @@ class Card:
     def summon(self, t=None):
         """its summon in the state it has at tick t (None: its first one)"""
         st = self.keys[0][2] if t is None else self.at(t)
-        tags = ','.join(f'"{x}"' for x in ('rlk_room', 'rlk_mb_aux', TAG, self.group, self.tag))
+        tags = ','.join(f'"{x}"' for x in ('rlk_room', 'rlk_mb_aux', TAG, self.group, self.tag, *([f'{TAG}_s{self.cut}'] if self.cut else ())))
         pos, rot = (self.pos, self.rot) if t is None else self.place(t)
         x, y, z = map(_at, pos)
         return (f'summon minecraft:text_display {x} {y} {z} {{Tags:[{tags}],Rotation:[{_f(rot[0], 2)},{_f(rot[1], 2)}],'
-                f'teleport_duration:{self.glide},background:0,text_opacity:{_op(st["op"])},shadow:0b,see_through:0b,line_width:1000,view_range:3f,'
+                f'teleport_duration:{self.glide},background:0,text_opacity:{_op(st["op"])},shadow:0b,see_through:0b,line_width:1000,view_range:{0 if self.cut and t is None else 3}f,'
                 f'brightness:{{sky:{st["light"][0]},block:{st["light"][1]}}},'
                 f'text:{{text:"\\u{GLYPHS[self.g].cp:04x}",font:"{FONT}",color:"white",shadow_color:0}},'
                 f'transformation:{{{self._tf(st)},right_rotation:[0f,0f,0f,1f]}}}}')
@@ -228,10 +230,11 @@ class Set:
 
     # ---- things
     def put(self, glyph, t0, t1, where, h, w=1.0, roll=0.0, op=254, light=(15, 15), pre=1):
-        """A card from `pre` ticks before t0 to t1 (a new display is drawn after its first client tick: a tick ahead it is there with the cut,
-        two ticks ahead it would flash up in the shot before)."""
+        """A card from the cut at t0 to t1. A new display is drawn only after its first client tick, so it is made `pre` ticks ahead, unseen
+        (view_range 0, which the client reads at every frame), and shown at the cut itself: never in the shot before, never late."""
         self.n += 1
         c = Card(glyph, where[0], where[1], max(0, t0 - pre), t1, dict(x=0.0, y=0.0, z=0.0, h=h, w=w, roll=roll, op=op, light=light), f'{TAG}_{self.n}', f'{TAG}_g{t1}')
+        c.cut = t0 if t0 > c.t0 else None
         self.cards.append(c)
         return c
 
@@ -273,7 +276,16 @@ class Set:
         self.moons.append((t, w, d / MOON_D, face))
 
     def fx(self, t, name):
+        """the night over the picture from the cut at t on (None: none); the lens under it: post.LENS"""
         self.fxs.append((t, name))
+
+    def stack(self):
+        """the lens and the night, in the order they are drawn in"""
+        out = PF.Stack('intro')
+        for (t, name), (end, _n) in zip(self.fxs, (*self.fxs[1:], (None, None))):
+            if name:
+                out.put(t, end, 'air', name)
+        return out
 
     def light(self, t, her=None, actor=None, hat=None):
         """From the cut at t the light on her / on the guest / on her hat alone: (sky, block), None = their own"""
@@ -294,11 +306,8 @@ class Set:
                 add(t - 1, *moon_lines(last[0], s, last[2]))
             add(t, *moon_lines(p, s, r))
             last = (p, s, r)
-        live = None
-        for t, name in self.fxs:
-            if name != live:
-                add(t, *([f'posteffect add @a[tag=player] rlk:{name}'] if name else []), *([f'posteffect remove @a[tag=player] rlk:{live}'] if live else []))
-            live = name
+        for t, ls in self.stack().lines('@a[tag=player]').items():
+            add(t, *ls)
         lit = (None, None, None)
         for t, her, actor, hat in self.lights:              # (a tick ahead: the client takes it over at its next tick)
             t = max(0, t - 1)
@@ -311,6 +320,8 @@ class Set:
             lit = (her, actor, hat)
         for t in sorted({c.t0 for c in self.cards}):
             add(t, *self.summons([c for c in self.cards if c.t0 == t]))
+        for t in sorted({c.cut for c in self.cards if c.cut}):
+            add(t, f'execute as @e[type=minecraft:text_display,tag={TAG}_s{t}] run data merge entity @s {{view_range:3f}}')
         for c in self.cards:
             for i in range(1, len(c.keys)):
                 add(c.keys[i][0], c.merge(i))
@@ -326,10 +337,22 @@ class Set:
             return -sum((c.pos[i] - e[i]) * f[i] for i in range(3))
         return [c.summon(t) for c in sorted(cards, key=far)]
 
+    def view_again(self, t):
+        """잠금이 풀렸다가 틱 t 에 다시 잡힐 때 되돌릴 줄: 풀릴 때 치워진 화면 효과와 제자리로 간 달 (카드와 그녀의 빛은 풀려도 남아 있다)"""
+        stack = self.stack()
+        out = [stack.add(r, '@a[tag=player]') for r in stack.at(t - 1)]
+        m = [x for x in self.moons if x[0] < t]
+        return out + (moon_lines(*m[-1][1:]) if m and m[-1][1] != MOON_HOME else [])
+
+    def actor_again(self, t):
+        """배우를 틱 t 에 다시 세울 때 걸 줄: 그 컷의 빛 (새 배우는 제 빛으로 선다)"""
+        return [actor_light(actor) for _k, _her, actor, _hat in [x for x in self.lights if x[0] <= t][-1:] if actor]
+
     def at_skip(self, t):
         """the lines that bring the set to tick t from anywhere (the effects and the lights were cleared before)"""
         out = [STRIKE]
-        out += [f'posteffect add @a[tag=player] rlk:{n}' for _k, n in [x for x in self.fxs if x[0] <= t][-1:] if n]
+        stack = self.stack()
+        out += [stack.add(r, '@a[tag=player]') for r in stack.at(t)]
         for _k, her, actor, hat in [x for x in self.lights if x[0] <= t][-1:]:
             out += ([her_light(her)] if her else []) + ([hat_light(hat)] if hat else []) + ([actor_light(actor)] if actor else [])
         out += self.summons([c for c in self.cards if c.t0 < t < c.t1], t)
@@ -412,11 +435,12 @@ def motes(S, *spans):
 def dress(S):
     put, pic, stand = S.put, S.pic, S.stand
     motes(S, (110, 170, 12, 128), (460, 536, 12, 500), (821, 872, 14, 846), (1040, 1226, 12, 1190))
-    # ---- the night over the picture; the close shots blur what lies behind the figure (both are up once under the black of the arrival:
+    # ---- the night over the picture: cs0_close where a figure stands right before the lens (both are up once under the black of the arrival:
     # the client builds an effect's programs when it first shows it)
     S.fx(0, 'cs0_close')
     S.fx(12, 'cs0')
-    for t, n in ((222, 'cs0_close'), (320, 'cs0_close'), (460, 'cs0'), (536, 'cs0_close'), (652, 'cs0'), (690, 'cs0_close'), (821, 'cs0'), (872, 'cs0_close'),
+    # (it changes at a cut only; the two differ in the light on the figure, not in what is sharp)
+    for t, n in ((110, 'cs0_close'), (460, 'cs0'), (536, 'cs0_close'), (652, 'cs0'), (690, 'cs0_close'), (821, 'cs0'), (872, 'cs0_close'),
                  (984, 'cs0'), (1290, 'cs0_close'), (1387, 'cs0'), (1438, None)):
         S.fx(t, n)
     # ---- the moon: where it hangs and how wide the disc is
@@ -452,18 +476,14 @@ def dress(S):
         put('reed_mid', 0, 76, stand(ST(r, 0, f), 60), h).sway(3.0, phase=ph)
     for g, x, d, h in (('cherry_tree', .20, 25, 9.0), ('cherry_tree', .80, 23, 8.4), ('lantern', .335, 19, 2.6), ('lantern', .655, 21, 2.6), ('bamboo_dark', .07, 13, 9.5), ('bamboo_dark', .92, 12, 9.0)):
         put(g, 0, 76, S.foot(60, x, d), h)
-    # ---- I2: two trunks and reeds right before the lens; it goes past them
-    for f in (-2.55, -1.05, 0.25):
-        put('bamboo_near', 76, 110, stand(ST(1.85, 1.5, f), 92), 3.6, w=.35, pre=1)
+    # ---- I2: the lens goes along with the guest, reeds pass low before it. Nothing tall stands between the two (the user, 12-24: no trunks past the lens)
     for r, f, h, ph in ((1.7, -2.15, .92, 0), (1.55, -1.55, .84, .4), (1.7, -0.55, .95, .7), (1.6, .3, .9, .2)):
         put('reed_near', 76, 110, stand(ST(r, -.1, f), 92), h, pre=1).sway(4.0, phase=ph)
     for g, x, d, h in (('cherry_tree', .66, 13, 7.0), ('lantern', .22, 9, 2.4), ('bamboo_dark', .90, 11, 8.0)):
         put(g, 76, 110, S.foot(92, x, d), h, pre=1)
-    # ---- I3: a branch over the moon, two trunks, the mossy rock; the petal
+    # ---- I3: a branch over the moon, the mossy rock; the petal
     for x, y, d, h, a, ph in ((.88, .14, 3.1, 3.3, 4, .2), (.71, .33, 2.8, 2.3, -6, .5), (.93, .54, 2.6, 2.9, 10, .8)):
         put('cherry', 110, 250, pic(118, x, y, d), h, roll=a).sway(1.2, phase=ph, t1=200)
-    for p, h in ((HR(.92, 2.0, 2.86), 5.2), (HR(.40, 1.9, 2.35), 4.9)):
-        put('bamboo_near', 110, 250, stand(p, 155), h, w=.30)
     put('rock_moss', 110, 250, stand(HR(-.55, .05, 1.62), 180), 1.35)
     for g, x, d, h in (('lantern', .20, 11, 2.6), ('cherry_tree', .335, 17, 7.0), ('cherry_tree', .72, 15, 6.4), ('lantern', .64, 10, 2.4)):
         put(g, 110, 250, S.foot(214, x, d), h)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """framing.py: per-tick framing of 홍련's cutscenes through the cameras as built (fix lane HF-B; test_seq.py `frame` / `lines`).
 
-    python3 framing.py <datapack root> [intro cs1 repel60 ending] [--stage c]
+    python3 framing.py <datapack root> [intro cs1 repel last ending] [--stage c]
 
 For every tick of a locked sequence run in lane H2's world (seqsim, the stage placement of sheets.py) it takes the live stand's
 real pose and projects into its picture (70 degrees vertical, 16 : 9): her head and pelvis (her rig's own points: lane H2c's
@@ -27,7 +27,7 @@ import shots as SH  # noqa: E402
 CLOSE = 2.2              # b: the lens to her head while a line plays (a 70-degree frame 3.1 b tall there: head and shoulders
                          # with the hat, about 1 b, fill a third of it and more)
 INNER = 0.85             # her head inside this part of the frame (sx, sy in -INNER..INNER) while a line plays
-ACLIP = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending'}
+ACLIP = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'last': 'last', 'ending': 'ending'}
 FACE2_AT = 378           # the ending: the actor's root stands on ST2 from this cut on
 LAND2 = 378              # the ending: her root track is in ST2 from this cut on
 
@@ -127,8 +127,6 @@ def analyse(dp, name, stage='c', recs=None):
         for t in sorted(by):
             r = by[t]
             if not r.get('held') or r['cam'].get(r['live']) is None:
-                continue
-            if name == 'repel5' and t > 129:
                 continue
             (eye, rot) = r['cam'][r['live']]
             sh = tr.shot_at(t)
@@ -250,7 +248,7 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opt = {a.split('=')[0]: (a.split('=')[1] if '=' in a else True) for a in sys.argv[1:] if a.startswith('--')}
     dp = Path(args[0]).resolve()
-    names = args[1:] or ['intro', 'cs1', 'repel60', 'ending']
+    names = args[1:] or ['intro', 'cs1', 'repel', 'last', 'ending']
     for name in names:
         rows = analyse(dp, name, opt.get('--stage', 'c'))
         print(f'== {name}: {len(rows)} held ticks')

@@ -1,5 +1,5 @@
 # cs1: the timeline at #sq 10 (@s = the body).
-execute unless score #sq_cx hr matches 1 run posteffect add @a[tag=player,limit=1] rlk:cs1_clash
+posteffect add @a[tag=player,limit=1] rlk:cs1_clash
 function rlk:boss/scarlet/fx/snd/blade_lock
 function rlk:mboss/music/set {ph:0}
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^1.45 ^0.95 run function rlk:boss/scarlet/fx/p/clash_spark

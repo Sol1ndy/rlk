@@ -1,7 +1,6 @@
 // The lens of S10 of CS1, under the brim of her hat: the middle of the picture enlarged (a scene camera shows the player's own field of view, a longer
 // lens is only possible here), the field behind her dark and melted, and the light of the shot: the moon on the brim, a dark rim along its edge, her
 // face and the sleeve before it in a violet shade.
-const float SHARP = 1.5, FAR = 6.0;         // blocks
 const float ZOOM = 2.2;
 
 vec3 fine(vec2 uv) {                        // the enlarged picture, sharper than bilinear (Catmull-Rom, 5 reads)
@@ -15,7 +14,7 @@ vec3 fine(vec2 uv) {                        // the enlarged picture, sharper tha
 
 void main() {
     vec2 uv = 0.5 + (texCoord - 0.5) / ZOOM;
-    float z = 0.05 / max(texture(DepthSampler, uv).r, 1e-5), c0 = smoothstep(SHARP, FAR, z);
+    float z = 0.05 / max(texture(DepthSampler, uv).r, 1e-5), c0 = coc(uv);
     vec3 c = fine(uv);
     float y = rlk_luma(c), v = texture(RimSampler, texCoord).r, x = (texCoord.x - 0.52) / 0.36;
     // the figure: dark things lifted, white ones taken back, all of it violet, lightest round her mouth; the sleeve before it darker; the shadow of the

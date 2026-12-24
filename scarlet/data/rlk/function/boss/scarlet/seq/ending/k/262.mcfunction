@@ -1,5 +1,5 @@
 # ending: the timeline at #sq 262 (@s = the body).
-execute unless score #sq_cx hr matches 1 run posteffect add @a[tag=player,limit=1] rlk:clash_air3
+posteffect add @a[tag=player,limit=1] rlk:clash_air3
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^8.35 ^3.3 run playsound minecraft:block.anvil.land hostile @a[tag=player] ~ ~ ~ 1.6 1.6 0.4
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^8.35 ^3.3 run playsound minecraft:entity.zombie.attack_iron_door hostile @a[tag=player] ~ ~ ~ 0.6 0.9 0.2
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^8.35 ^3.3 run playsound minecraft:item.trident.hit hostile @a[tag=player] ~ ~ ~ 0.8 1.2 0.27

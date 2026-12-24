@@ -725,7 +725,7 @@ class Walk:
         g.ev(jt, 'shield', 'judge', 'JUDGE_T')
         g.ev(jt, 'hud', 'warn0', 'JUDGE_T')
         g.at(jt, S.gate(f'if score #gres {OBJ} matches 2', fn(f'p/{key}/fail')))
-        # gauge 0 (#gres 1): no hazard; #done in this tick: the core starts seq/repel {at} at once (REPEL_T = JUDGE_T; the
+        # gauge 0 (#gres 1): no hazard; #done in this tick: the core starts the counter scene at once (seq/repel, seq/last; REPEL_T = JUDGE_T; the
         # repel's first frames are the gold deflect: she is 2 b from the player in normal colours, the lunge's last pose)
         g.end(jt, cond=f'if score #gres {OBJ} matches 1')
         # the fail branch by the gauntlet's switch (hr_design §2.4): lethal = the instant death staged as 홍련일섬 (G2 by
@@ -1150,8 +1150,8 @@ BUILD = {'mx': build_mx, 'nb': build_nb, 'q': build_q, 'a8': build_gauntlet('a8'
 NOTES = {'mx': 'the purple X on the locked spot (unparriable) + the dome round her (parryable); a leap back first when near',
          'nb': 'a leap, three long diagonal bands through the locked spots (parryable), the landing',
          'q': 'the ghost grab (unparriable); landed: the beam, the dive (parryable), the sky pillar (unparriable)',
-         'a8': 'G1, the 60 % gauntlet: 9 parry cuts, the dive = the judge (gauge 0 -> repel {at:60}, else fail60 -> P2)',
-         'a13': 'G2, the 5 % ultimate: 11 parry cuts, the dive = the judge (gauge 0 -> repel {at:5}, else the instant death)'}
+         'a8': 'G1, the 60 % gauntlet: 9 parry cuts, the dive = the judge (gauge 0 -> repel, else fail60 -> P2)',
+         'a13': 'G2, the 5 % ultimate: 11 parry cuts, the dive = the judge (gauge 0 -> last, else the instant death)'}
 CLIPS_OF = {'mx': ('mx', 'backstep'), 'nb': ('nb',), 'q': ('q_grab', 'q_air', 'g_reform')}
 
 
