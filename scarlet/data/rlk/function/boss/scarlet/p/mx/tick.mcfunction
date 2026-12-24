@@ -39,5 +39,10 @@ execute if score #pt hr matches 34 run function rlk:boss/scarlet/p/mx/k/34
 execute if score #pt hr matches 35 run function rlk:boss/scarlet/p/mx/k/35
 execute if score #pt hr matches 36 run function rlk:boss/scarlet/p/mx/k/36
 execute if score #pt hr matches 37 run function rlk:boss/scarlet/p/mx/k/37
-execute if score #pt hr matches 38 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_30]
-execute if score #pt hr matches 40 run scoreboard players set #done hr 1
+execute if score #pt hr matches 38 run function rlk:boss/scarlet/p/mx/k/38
+execute if score #pt hr matches 39 run function rlk:boss/scarlet/p/mx/k/39
+execute if score #pt hr matches 40 run function rlk:boss/scarlet/p/mx/k/40
+execute if score #pt hr matches 41 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_27]
+execute if score #pt hr matches 42 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_28]
+execute if score #pt hr matches 43 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_29]
+execute if score #pt hr matches 44 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_30]

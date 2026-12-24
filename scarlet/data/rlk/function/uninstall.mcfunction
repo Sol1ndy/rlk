@@ -87,6 +87,11 @@ scoreboard objectives remove parHit
 scoreboard objectives remove dgAt
 scoreboard objectives remove dgRw
 scoreboard objectives remove cb
+scoreboard objectives remove cbE
+scoreboard objectives remove cbS
+scoreboard objectives remove cbX
+scoreboard objectives remove cbY
+scoreboard objectives remove cbZ
 team remove rlk_cbred
 kill @e[tag=rlk_cb_fx]
 kill @e[tag=rlk_dgo]

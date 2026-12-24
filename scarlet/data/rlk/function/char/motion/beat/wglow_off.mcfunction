@@ -3,4 +3,4 @@ execute unless score @s pbGlow matches 1 run return 0
 scoreboard players set @s pbGlow 0
 data merge entity 524c4b50-4d52-4947-8000-00000000000a {shadow_strength:1f,item:{components:{"minecraft:enchantment_glint_override":false}}}
 # (it still glows red: char/motion/tint/red)
-execute unless score @s pmRed matches 2 run data remove entity 524c4b50-4d52-4947-8000-00000000000a brightness
+execute unless score @s pmRed matches 2 run data modify entity 524c4b50-4d52-4947-8000-00000000000a brightness set value {sky:15,block:9}

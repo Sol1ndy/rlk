@@ -229,8 +229,11 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     '# a new player: the sword is on the back from the start', `execute unless score @s pmSheath matches 0.. run ${ONE} pmSheath 1`,
     `execute at ${AV} run function ${M}/spawn_at`,
     `${ONE} pmVisible 1`, `${ONE} pmShown -1`, `${ONE} pmLoc -1`, `${ONE} pmWAt -1`, `${ONE} pmLegY 0`, `${ONE} pmDir 0`, `${ONE} pmHurtT 0`, `${ONE} pmRed 0`, `function ${M}/turn/off`, `function ${M}/ride/on`].join('\n'));
+  // the light on her body: the sky's and a little of a lamp's, so that she stays readable in the night of the arena (by day it changes nothing). The same value
+  // is given back after a glow: tint/sword, tint/show here, beat/untint and beat/wglow_off in tools/build_player_beat.mjs
+  const LIT = '{sky:15,block:9}';
   fn('spawn_at', [gen, ...parts.map((n, i) => `summon minecraft:item_display ~ ~${RIDE_Y} ~ {UUID:${uid.ints(n)},Tags:["rlk_view","rlk_pet","rlk_pm","${RIDER}","${LEGS.includes(n) ? 'rlk_pm_lo' : 'rlk_pm_up'}","rlk_pm_${n}"],` +
-    `NoGravity:1b,Invulnerable:1b,billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:1.5f,width:0f,height:0f,shadow_radius:0f,transformation:${nbt(rest[n])},` +
+    `NoGravity:1b,Invulnerable:1b,billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:1.5f,width:0f,height:0f,shadow_radius:0f,brightness:${LIT},transformation:${nbt(rest[n])},` +
     `item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:player_motion/${n === W ? 'weapons/sword' : 'lumine/' + n}"}}}`)].join('\n'));
 
   // ================================================== every tick ==================================================
@@ -503,12 +506,12 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
 
   // ---- hurt ----
   const flash = (c, sh) => `execute as ${RIG.replace(']', ',tag=!rlk_pm_weapon]')} run data merge entity @s {shadow_strength:${sh}f,item:{components:{"minecraft:custom_model_data":{colors:[${c}]}}}}`;
-  fn('hurt', [gen, '# player/hurt_do: a hit took health. A red flash (4 ticks), and a flinch only when no action plays: a hit never takes the control away.',
+  fn('hurt', [gen, '# player/hurt_do: a hit took health. A red breath over the body (3 ticks), and a flinch only when no action plays: a hit never takes the control away.',
     'execute if score @s dmOn matches 1 run return 0', 'execute unless score @s pmVisible matches 1 run return 0',
     `execute unless score @s pbTint matches 1 run function ${M}/hurt/on`,
     `execute if score @s pmClip matches 0 run return run function ${M}/go/flinch`, `execute if score @s pmClip matches 13 run function ${M}/go/flinch`].join('\n'));
   // (a write that is not a pose carries a changed shadow_strength: without a changed render property the client would replay the last interpolation)
-  fn('hurt/on', [gen, `${ONE} pmHurtT 4`, flash(16734296, .98)].join('\n'));
+  fn('hurt/on', [gen, `${ONE} pmHurtT 3`, flash(16747660, .98)].join('\n'));
   fn('hurt/tick', [gen, 'scoreboard players remove @s pmHurtT 1', 'execute if score @s pmHurtT matches 1.. run return 0',
     '# (a perfect dodge\'s glow has the colour now: char/motion/beat/tint_off gives it back)', 'execute if score @s pbTint matches 1 run return 0', `function ${M}/tint/show`].join('\n'));
   // ---- the red of the burst skills (player/sk/b1 .. b3): pmRed 2 = red, 1 = half, 0 = none ----
@@ -526,11 +529,11 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
       ...(k === 2 ? [`data merge entity ${uid(W)} ${look(REDW, .97, LINE)}`] : [`execute if score @s pmRed matches 2 run function ${M}/tint/sword`]),
       `${ONE} pmRed ${k}`, 'execute if score @s pmHurtT matches 1.. run return 0', 'execute if score @s pbTint matches 1 run return 0', `function ${M}/tint/show`].join('\n'));
   fn('tint/sword', [gen, '# the sword is not red any more (a perfect parry\'s glow keeps its brightness)', `data merge entity ${uid(W)} ${look(WHITE, .96)}`,
-    `execute unless score @s pbGlow matches 1 run data remove entity ${uid(W)} brightness`].join('\n'));
+    `execute unless score @s pbGlow matches 1 run data modify entity ${uid(W)} brightness set value ${LIT}`].join('\n'));
   fn('tint/show', [gen, '# The body\'s colour by pmRed: after tint/red, half and off, after a hit\'s flash (hurt/tick) and a beat\'s glow (beat/tint_off).',
     `execute if score @s pmRed matches 2 run return run function ${M}/tint/hot`,
     `execute if score @s pmRed matches 1 run function ${M}/tint/warm`, `execute unless score @s pmRed matches 1 as ${BODY} run data merge entity @s ${look(WHITE, 1)}`,
-    `execute as ${BODY} run data remove entity @s brightness`].join('\n'));
+    `execute as ${BODY} run data modify entity @s brightness set value ${LIT}`].join('\n'));
   fn('tint/hot', [gen, ...parts.filter(n => n !== W).map(n => `data merge entity ${uid(n)} ${look(RED[n], .97, LINE)}`)].join('\n'));
   fn('tint/warm', [gen, ...parts.filter(n => n !== W).map(n => `data merge entity ${uid(n)} ${look(HALF[n], .96)}`)].join('\n'));
 

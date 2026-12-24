@@ -445,7 +445,7 @@ arbitrary tick. Registry: `intro` 1450 (CS0 1440 + 10), `death` 1494 (1372 + 120
 |---|---|---|
 | `intro` | 1290 (554) | l1 258, take_bottle 326, pour 352, l2 340, bottle_down 414, l3 462, raise 470, l4 540, drink 600, l5 690, cup_down 700, grip 756, glint 764, stand 792, l6 838, turn 840, l7 906, smile 912, l8 980, off_rock 1040, l9 1044, walk 1052, l10 1140, stop 1148, tip 1160, crouch 1230, leap 1234, land 1258, end 1290 |
 | `intro_end` | 150 (86) | l11 4, brim 40, smile 60, draw 66, stance 90, music 130, end 150 (`#sq` − 1290; tick 0 = the skip's target pose: crouched from the landing, hat low) |
-| `cs1` | 720 (213) | lunge 6, lock 10, push 30, leap 34, land 50, l13 110, sheathe 200, bottle 216, l14 232, hat_off 240, hat_on 258, smile 280, raise 300, offer 404, drink 458, props_off 500, wipe 506, l15 578, iai 610, l16 618, draw 642, slash 650, recolour 660, music 676, end 720 |
+| `cs1` | 720 (213) | lunge 6, lock 10, push 30, leap 34, land 50, l13 110, sheathe 200, bottle 216, l14 232, smile 280, raise 300, offer 404, drink 458, props_off 500, wipe 506, l15 586, recolour 626, l16 634, slash 650, music 706, end 720 |
 | `lead60` | 56 (new; replaces `sq1`) | rise 0, stand 20, brim 40, end 56 |
 | `lead5` | 116 (new; replaces `lead_stand`) | stagger 0, back 8, refill 60, glow 84, brim 100, end 116 |
 | `lead_re` | 60 (new) | refill 10, brim 44, end 60 |

@@ -50,4 +50,9 @@ execute if score #pt hr matches 45 run function rlk:boss/scarlet/p/nb/k/45
 execute if score #pt hr matches 46 run function rlk:boss/scarlet/p/nb/k/46
 execute if score #pt hr matches 47 run function rlk:boss/scarlet/p/nb/k/47
 execute if score #pt hr matches 48 run function rlk:boss/scarlet/ai/tail
+execute if score #pt hr matches 49 run function rlk:boss/scarlet/p/nb/k/49
+execute if score #pt hr matches 50 run function rlk:boss/scarlet/p/nb/k/50
+execute if score #pt hr matches 51 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_38]
 execute if score #pt hr matches 52 run scoreboard players set #done hr 1
+execute if score #pt hr matches 53 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_39]
+execute if score #pt hr matches 54 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_40]

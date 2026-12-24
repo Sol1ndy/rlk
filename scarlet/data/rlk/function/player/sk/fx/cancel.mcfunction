@@ -2,7 +2,7 @@
 # 패턴을 끊은 틱: 몸 둘레로 퍼지는 충격 고리와 깨지는 소리.
 # 한 틱에 여럿에게 부르면 그림은 저마다, 소리는 1번까지(#cancel skF = 이 틱에 부른 횟수, fx/tick 이 0 으로 되돌린다)
 scoreboard players add #cancel skF 1
-summon minecraft:text_display ~ ~ ~ {Tags:["rlk_sk_fx","rlk_skf_t","rlk_skg10","rlk_skk86"],billboard:"fixed",teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]},transformation:{translation:[0.0044f,0.05f,0f],left_rotation:[0f,0.7071f,0.7071f,0f],scale:[0.35f,0.35f,0.35f],right_rotation:[0f,0f,0f,1f]}}
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_sk_fx","rlk_skf_t","rlk_skg10","rlk_skk86"],billboard:"fixed",teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]},transformation:{translation:[0.0044f,0.63f,0f],left_rotation:[0f,0.7071f,0.7071f,0f],scale:[0.35f,0.35f,0.35f],right_rotation:[0f,0f,0f,1f]}}
 summon minecraft:text_display ^ ^1.1 ^ {Tags:["rlk_sk_fx","rlk_skg10","rlk_skk87"],billboard:"center",teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]},transformation:{translation:[-0.0063f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.5f,0.5f,0.5f],right_rotation:[0f,0f,0f,1f]}}
 tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t

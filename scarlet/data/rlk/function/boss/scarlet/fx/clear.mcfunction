@@ -4,8 +4,11 @@
 # (rlk_hr_fx_keep, fx/keep_on) stay and finish their life (the module's cleanup and fx/uninstall remove them).
 # The post effects (/posteffect, tools/build_post_fx.py) of the pattern or scene that was cut short go with them.
 kill @e[type=minecraft:item_display,tag=rlk_hr_fx,tag=!rlk_hr_fx_keep]
+kill @e[type=minecraft:text_display,tag=rlk_hr_gl,tag=!rlk_hr_fx_keep]
 kill @e[type=minecraft:marker,tag=rlk_hr_fx_bm]
 execute as @a[tag=player] run function rlk:view/post/clear
+# The light cards of her tells (tools/build_combat_fx.py).
+function rlk:player/def/fx/g/clear_w
 execute unless data storage rlk:hr fx{init:5b} run function rlk:boss/scarlet/fx/e/init
 scoreboard players set #n hrFx 0
 scoreboard players set #na hrFx 0

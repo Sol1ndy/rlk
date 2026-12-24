@@ -5,7 +5,7 @@ $execute rotated ~ 0 run function rlk:boss/scarlet/fx/cardx {kind:"qi_ring_1",po
 execute rotated ~ 0 run function rlk:boss/scarlet/fx/card {kind:"glint_0",pos:"~ ~0.6 ~",rot:"~ ~",bb:"center",roll:0,spin:0,s0:0.8,s1:2.4,move:"0f,0f,0f",life:4,fade:2,col:16777215}
 $particle minecraft:dust{color:[0.79f,0.49f,0.87f],scale:0.8} ~ ~0.2 ~ $(pd) 0.1 $(pd) 0 30 force @a[tag=player]
 particle minecraft:electric_spark ~ ~0.3 ~ 0.8 0.2 0.8 0.1 10 force @a[tag=player]
-particle minecraft:block{block_state:"minecraft:short_grass"} ~ ~0.2 ~ 0.5 0.1 0.5 0.2 14 force @a[tag=player]
+particle minecraft:block{block_state:"minecraft:pink_petals"} ~ ~0.2 ~ 0.5 0.2 0.5 0.2 20 force @a[tag=player]
 $scoreboard players set #out hrFx $(r)
 scoreboard players operation #out hrFx *= #c4 hrFx
 scoreboard players operation #out hrFx /= #c5 hrFx

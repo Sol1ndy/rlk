@@ -208,8 +208,6 @@ export const PATCHES = [
   {id: 'SIP', clip: 'intro', in: [596, 602], out: [644, 660], set: {wLip: 1}, why: 'the cup at her lips (H2c 11-11: the 1290-t intro)'},
   {id: 'IAI-E', clip: 'intro_end', in: [58, 62], out: [66, 69], add: {tor: [0, IAI_DELTA, 0], head: [0, -IAI_DELTA, 0]},
     why: 'the cross-draw reach to the hip hilt (H2c 11-11: intro_end draws from the hip)'},
-  {id: 'IAI', clip: 'cs1', in: [606, 610], out: [641, 644], add: {tor: [0, 44, 0], head: [0, -44, 0]},
-    why: 'the cross-draw reach to the hip hilt (12-22g: 44, not IAI_DELTA: at 14 the torso guard worked and let go through the whole hold, and the hilt stood through the forearm; held through the draw at 642, so the turning torso does not sweep over the hilt; H2c 11-11: the 720-t cs1)'},
   {id: 'SH0', clip: SHEATHE.clip, in: [SHEATHE.t0 + 1, SHEATHE.t0 + 1], out: [SHEATHE.out, SHEATHE.out], sh0: true, why: 'the sheathe entry on the new scabbard axis (SH0\')'},
   {id: 'A10-HIGH', clip: 'a10', in: [4, 8], out: [19, 20], set: A10_HIGH,
     why: 'V1 (HR-47): the airborne two-hand guard held as a high guard before her face (the player-size arms cannot hold the blade laid back over her head)'},

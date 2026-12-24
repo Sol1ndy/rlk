@@ -1,3 +1,6 @@
 # MX pattern tick 37
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_29]
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_30] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_23]
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_27,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_27,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_30,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_30,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}

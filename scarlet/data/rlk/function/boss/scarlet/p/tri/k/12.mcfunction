@@ -10,8 +10,8 @@ function rlk:boss/scarlet/p/tri/lunge
 execute at @s run function rlk:boss/scarlet/fx/snd/lunge
 execute at @s rotated as @s rotated ~ 0 positioned ~ ~1.2 ~ run function rlk:boss/scarlet/fx/p/afterimage {len:60}
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4617f,1.1405f,0.8744f],left_rotation:[-0.0174f,0.0262f,0.0005f,0.9995f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_11] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_12,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.5127f,1.0324f,0.3613f],left_rotation:[-0.0394f,0.0089f,-0.0443f,0.9982f],scale:[0.3682f,0.34f,1.9238f],right_rotation:[0f,0.199f,0f,0.98f]}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_11] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p3"}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_12,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.5127f,1.0324f,0.3613f],left_rotation:[-0.0394f,0.0089f,-0.0443f,0.9982f],scale:[0.3682f,0.5f,1.9238f],right_rotation:[0f,0.199f,0f,0.98f]}}
 kill @e[type=minecraft:marker,tag=rlk_hr_trt]
 execute at @s rotated as @s rotated ~ 0 positioned ^0.599 ^0.945 ^0.417 run summon minecraft:marker ~ ~ ~ {Tags:["rlk_hr_tr","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_tri","rlk_hr_trt"]}
 tag @e[type=minecraft:item_display,tag=rlk_hr_trg] remove rlk_hr_trg

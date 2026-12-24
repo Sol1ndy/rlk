@@ -70,7 +70,7 @@ def _in(c, b):
 
 def emit(aid, reg=None):
     """{'build': [[cmd]], 'looks': {look: [[cmd]]}} of an arena with a theme module (no file writes): build slices (air + row
-    spans; the done call is added by the writer), look jobs (the theme's look_lines or the cell diff against looks[0],
+    spans, the last one with the theme's after_build() commands; the done call is added by the writer), look jobs (the theme's look_lines or the cell diff against looks[0],
     grouped by the slices() boxes)."""
     reg = reg or REG
     a = reg['arenas'][aid]
@@ -101,6 +101,8 @@ def emit(aid, reg=None):
         (x0, y0, z0), (x1, y1, z1) = b
         cmds = [f'fill {x0} {y0} {z0} {x1} {y1} {z1} minecraft:air strict']
         cmds += _span_lines({c: v for c, v in lay0.items() if _in(c, b)})
+        if i == len(sl) - 1 and hasattr(th, 'after_build'):
+            cmds += th.after_build()
         assert len(cmds) <= MAX_CMDS, f'{aid}: build slice {i} has {len(cmds)} commands'
         build.append(cmds)
     out_looks = {}

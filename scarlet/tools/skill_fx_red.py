@@ -1008,7 +1008,7 @@ def shapes(G):
 def design(G):
     T, UP, FWD, LEFT, fx, snd, floor = G.T, G.UP, G.FWD, G.LEFT, G.fx, G.snd, G.floor
     Moving, ring, disc, walls, spark, pillar = shapes(G)
-    F = 0.04                                          # height of the floor cards
+    F = 0.62                                          # height of the floor cards: on the reeds' tips (MARK_H of tools/mboss_scarlet/api.py)
 
     def ember(at, spread, scale, count, speed=0.0):
         """a few glowing specks (they die within a second)"""
@@ -1176,7 +1176,7 @@ def design(G):
         spark(T(0, '', 3, 'r_ember_0', 9, 'r_ember_1', 18), (0.1, 1.5, 1.9), 4.8, to=[(4, 5, 5.4, 0.9), (9, 9, 6.0, 2.0)], near=0.7),
         spark(T(0, '', 4, 'r_ember_0', 11, 'r_ember_1', 19), (-0.3, 1.1, 0.7), 3.4, 180, to=[(5, 6, 3.8, 0.7), (11, 8, 4.2, 1.6)])],
        particles=[ember((0, 0.4, 1.9), (1.6, 0.4, 1.6), 1.3, 40, 0.2),
-                  'particle minecraft:block{block_state:"minecraft:mycelium"} ^ ^0.2 ^1.9 1.2 0.2 1.2 0.35 60 force @a[tag=player]'],
+                  'particle minecraft:block{block_state:"minecraft:pink_petals"} ^ ^0.3 ^1.9 1.2 0.3 1.2 0.35 60 force @a[tag=player]'],
        sounds=[snd('entity.generic.explode', 0.6, 0.8), snd('entity.ravager.step', 0.9, 0.6), snd('item.mace.smash_ground_heavy', 0.7, 0.8),
                snd('item.trident.thunder', 0.8, 0.9), snd('block.anvil.land', 0.5, 0.6), snd('entity.player.attack.strong', 1.8, 0.5),
                snd('entity.lightning_bolt.impact', 0.5, 1.1), snd('entity.generic.big_fall', 0.8, 0.7)])
@@ -1210,14 +1210,14 @@ def design(G):
         d = G.az(a)
         return pillar(T(*([0, ''] if a0 else []), a0, 'r_scr_0', a0 + 2, 'r_scr_1', a0 + 5), (d[0] * r, 0.02, d[2] * r), h, 1.0, to=[(a0 + 2, 3, h * 1.25, 1.0)])
     fx('b3_l', '칼끝이 오른쪽 바닥을 긁는 불티(13): 앞에서 뒤로 이어지는 작은 불꽃 다섯과 바닥을 스치는 주황 자취.',
-       [floor(T(0, 'r_floor', 5), (-1.2, 0.03, 0.6), 3.4),
-        *ring([(-68, T(0, 'r_cres_0', 2, 'r_cres_1', 5))], (0, 0.05, 0), 1.7),
+       [floor(T(0, 'r_floor', 5), (-1.2, F - 0.01, 0.6), 3.4),
+        *ring([(-68, T(0, 'r_cres_0', 2, 'r_cres_1', 5))], (0, F + 0.01, 0), 1.7),
         spot(-22, 1.75, 0.9, 0), spot(-45, 1.70, 1.25, 0), spot(-66, 1.65, 1.05, 1), spot(-90, 1.6, 1.2, 2), spot(-115, 1.5, 0.9, 3)],
        sounds=[snd('block.grindstone.use', 0.35, 1.7), snd('item.trident.hit_ground', 0.4, 1.4), snd('entity.player.attack.sweep', 0.4, 1.2)])
     raised = (-0.70, 1.80, 0.15), (-0.95, 0.56, -0.05)
     fx('b3_g', '버프를 두름(16): 몸 둘레에서 터졌다가 몸으로 빨려드는 붉은 빛, 발밑에서 퍼지는 고리, 타오르는 칼, 솟는 불티.',
-       [wash(T(0, 'r_floor', 9), (0, 0.07, 0), 2.8, (1, 3, 5.4), (4, 5, 1.4)),
-        floor(T(0, 'r_shock', 5), (0, 0.09, 0), 1.2, grow=(1, 4, 5.4 / 4)),
+       [wash(T(0, 'r_floor', 9), (0, F + 0.03, 0), 2.8, (1, 3, 5.4), (4, 5, 1.4)),
+        floor(T(0, 'r_shock', 5), (0, F + 0.05, 0), 1.2, grow=(1, 4, 5.4 / 4)),
         spark(T(0, 'r_flare', 3), (0, 1.15, 0), 1.4, 0, to=[(1, 2, 2.4)], near=-0.30),
         pillar(T(0, 'r_aura_0', 2, 'r_aura_1', 4, 'r_aura_0', 5, 'r_aura_1', 9), (0, 0, 0), 2.2, 1.0, to=[(1, 1, 2.75, 1.45), (2, 2, 2.6, 1.25), (5, 4, 2.0, 0.7)],
                near=-0.22),
@@ -1259,7 +1259,7 @@ def design(G):
 
     # ---- 슈퍼아머 · 적에게
     fx('sa_on_r', '버스트의 슈퍼아머가 켜진 틱(붉은 쪽): 발밑에서 퍼지는 고리와 어깨 · 허리의 붉은 불티.',
-       [floor(T(0, 'shock', 4), (0, 0.03, 0), 1.0, grow=(1, 3, 0.62), tint='#FF7048'),
+       [floor(T(0, 'shock', 4), (0, F - 0.01, 0), 1.0, grow=(1, 3, 0.62), tint='#FF7048'),
         *G.crackles((0.52, 1.05, 0.0, 'r_glint_0', 0.62, 0), (-0.50, 1.25, -0.05, 'r_glint_1', 0.55, 0), (-0.58, 0.45, 0.05, 'r_glint_0', 0.5, 0), tint=G.WHITE)],
        sounds=[snd('block.respawn_anchor.charge', 0.22, 1.7)])
     fx('sa_off_r', '버스트의 슈퍼아머가 끝난 틱(붉은 쪽): 남은 빛 몇 점.', particles=[ember((0, 1.0, 0), (0.35, 0.5, 0.35), 0.5, 6)])

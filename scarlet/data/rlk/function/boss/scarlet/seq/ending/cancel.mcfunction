@@ -1,10 +1,10 @@
 # The ending (hr_design §3.5): she rises, the clash, the aerial duel, the landing, the sheathe, lines 17-23, the hat tip; H at its end, held, then the black and the hand-back (api.END_TAIL; no coda in scarlet/).
 # Cancel (no executor; idempotent): what this sequence made.
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^1.25 ^0 ^3.55 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:crimson_roots replace minecraft:light[level=1] strict
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^3 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:crimson_roots replace minecraft:light[level=1] strict
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^4 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:crimson_roots replace minecraft:light[level=1] strict
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^1.25 ^0 ^5.35 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:crimson_roots replace minecraft:light[level=1] strict
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^5.3 run fill ~-1 ~ ~-1 ~1 ~ ~1 minecraft:crimson_roots replace minecraft:light[level=1] strict
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^1.25 ^0 ^3.55 run function rlk:field/reeds/rise
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^3 run function rlk:field/reeds/rise
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^4 run function rlk:field/reeds/rise
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^1.25 ^0 ^5.35 run function rlk:field/reeds/rise
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^5.3 run function rlk:field/reeds/rise
 kill @e[type=minecraft:marker,tag=rlk_hr_stage]
 kill @e[type=minecraft:marker,tag=rlk_hr_stage2]
 kill @e[type=minecraft:marker,tag=rlk_hr_sqh]
@@ -16,5 +16,4 @@ scoreboard players set #mbCam mb 0
 function rlk:boss/scarlet/fx/hud/clear
 scoreboard players set @a[tag=player] hudHold 0
 kill @e[type=minecraft:item_display,tag=rlk_hr_sqp]
-execute if data storage rlk:mboss {look_hr_field:"moon"} as @e[type=minecraft:item_display,tag=rlk_hr_deco_moon_halo] run function rlk:boss/scarlet/fx/prop/moon_halo {look:"p1"}
-execute if data storage rlk:mboss {look_hr_field:"crimson"} as @e[type=minecraft:item_display,tag=rlk_hr_deco_moon_halo] run function rlk:boss/scarlet/fx/prop/moon_halo {look:"p2"}
+function rlk:field/cards/moon_normal

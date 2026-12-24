@@ -450,7 +450,7 @@ def ribbons(G, a, b):
 
 def design(G):
     Card, T, snd = G.Card, G.T, G.snd
-    FLOOR = 0.04
+    FLOOR = 0.62
 
     class Light(Card):
         """a card that can also grow faint and lean over. fade = [(age, ticks, opacity 0..255)]; the client counts from byte to byte with

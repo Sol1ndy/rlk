@@ -254,12 +254,13 @@ export function buildBeat({fn, dpRoot, parts, uid, poseLine, nbtFeet, transform,
     ...AIM_OFF, LOOK, `function ${M}/go/pdodge`, `function ${M}/beat/tint_on`].join('\n'));
   // Every write to a display that is not a pose carries a changed shadow_strength: a bare NBT write would replay its last interpolation
   // (Display.readAdditionalSaveData always re-sends start_interpolation; with a changed render property the client blends from what it shows).
+  const LIT = '{sky:15,block:9}';                      // the body's own light (tools/build_player_runtime.mjs: spawn_at)
   fn('beat/wglow_on', [`${GEN}. @s = player. The sword itself glows yellow-white (until beat/wglow_off).`, NOT_DEAD, 'scoreboard players set @s pbGlow 1',
     `data merge entity ${sword} {${GLOW},item:{components:{"minecraft:enchantment_glint_override":true}}}`].join('\n'));
   fn('beat/wglow_off', [`${GEN}. @s = player. The sword goes back to its own light.`,
     'execute unless score @s pbGlow matches 1 run return 0', 'scoreboard players set @s pbGlow 0',
     `data merge entity ${sword} {shadow_strength:1f,item:{components:{"minecraft:enchantment_glint_override":false}}}`,
-    '# (it still glows red: char/motion/tint/red)', `execute unless score @s pmRed matches 2 run data remove entity ${sword} brightness`].join('\n'));
+    '# (it still glows red: char/motion/tint/red)', `execute unless score @s pmRed matches 2 run data modify entity ${sword} brightness set value ${LIT}`].join('\n'));
   const TINT = 'Glowing:1b,glow_color_override:16747660,brightness:{sky:15,block:15},shadow_strength:0.99f,item:{components:{"minecraft:custom_model_data":{colors:[16755376]}}}';
   const UNTINT = 'Glowing:0b,shadow_strength:1f,item:{components:{"minecraft:custom_model_data":{colors:[16777215]}}}';
   fn('beat/tint_on', [`${GEN}. @s = player. The perfect dodge\'s red-pink glow: every body part tinted, at full brightness and outlined in pink.`,
@@ -267,7 +268,7 @@ export function buildBeat({fn, dpRoot, parts, uid, poseLine, nbtFeet, transform,
   fn('beat/tint_off', [`${GEN}. @s = player. The red-pink glow goes (the landing, or the beat ended early).`,
     'execute unless score @s pbTint matches 1 run return 0', 'scoreboard players set @s pbTint 0', `execute as ${SKIN} run function ${M}/beat/untint`,
     '# (the red of a burst skill that is still on)', `execute if score @s pmRed matches 1.. run function ${M}/tint/show`].join('\n'));
-  fn('beat/untint', [`data merge entity @s {${UNTINT}}`, 'data remove entity @s brightness'].join('\n'));
+  fn('beat/untint', [`data merge entity @s {${UNTINT}}`, `data modify entity @s brightness set value ${LIT}`].join('\n'));
   fn('beat/off', [`${GEN}. @s = player (player/def/beat/end): the sword's glow and the body's glow go.`, `function ${M}/beat/wglow_off`, `function ${M}/beat/tint_off`].join('\n'));
 
   // ---- the death motion (char/motion/death/**) ----

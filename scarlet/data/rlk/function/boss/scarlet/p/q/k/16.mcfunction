@@ -3,7 +3,7 @@ function rlk:boss/scarlet/p/q/lunge
 execute at @s run function rlk:boss/scarlet/fx/snd/g_dash
 execute at @s rotated as @s rotated ~ 0 positioned ~ ~0.95 ~ run function rlk:boss/scarlet/fx/p/ghost_trail {len:140}
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_q0b5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4859f,1.1254f,-0.0144f],left_rotation:[0.3408f,-0.8879f,0.1107f,-0.2885f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_q0_16,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.3108f,1.0261f,0.1136f],left_rotation:[0.601f,0.7233f,0.1878f,0.2836f],scale:[0.3663f,0.34f,1.9825f],right_rotation:[0f,0.0864f,0f,0.9963f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_q0_16,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.3108f,1.0261f,0.1136f],left_rotation:[0.601f,0.7233f,0.1878f,0.2836f],scale:[0.3663f,0.5f,1.9825f],right_rotation:[0f,0.0864f,0f,0.9963f]}}
 kill @e[type=minecraft:marker,tag=rlk_hr_trt]
 execute at @s rotated as @s rotated ~ 0 positioned ^0.707 ^0.88 ^-0.425 run summon minecraft:marker ~ ~ ~ {Tags:["rlk_hr_tr","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_q","rlk_hr_trt"]}
 tag @e[type=minecraft:item_display,tag=rlk_hr_trg] remove rlk_hr_trg

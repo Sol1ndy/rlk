@@ -1,5 +1,2 @@
 # cs1: the timeline at #sq 649 (@s = the body).
-execute as @e[type=minecraft:item_display,tag=rlk_hr_sqp_3_a,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:15,transformation:{left_rotation:{angle:-1.1f,axis:[0f,0f,1f]}}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_sqp_3_b,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:15,transformation:{left_rotation:{angle:0.8f,axis:[0f,0f,1f]}}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_sqp_3_a,limit=1] at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 positioned ^1.1 ^0.884 ^1.09 run tp @s ~ ~ ~
-execute as @e[type=minecraft:item_display,tag=rlk_hr_sqp_3_b,limit=1] at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 positioned ^0.956 ^0.792 ^1.174 run tp @s ~ ~ ~
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^-0.864 ^2.61 ^-0.458 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_hr_sqp","rlk_hr_sqp_card","rlk_hr_sqp_card_w"],billboard:"center",background:0,shadow:0b,line_width:4000,view_range:3f,brightness:{sky:15,block:15},text:"        ",transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[12f,12f,12f],right_rotation:[0f,0f,0f,1f]},background:-1}

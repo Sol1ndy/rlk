@@ -72,7 +72,7 @@ datapack; S2b takes it over with the manifest, api.HANDOVER).
              non-cut switch; strings: idle t0 >= 0.005 outside the head's outer layer
   angles     node tools/scarlet_retarget.mjs --dump all: every angle channel == the source outside the declared patches
   retarget   every correction within its bound, IK stretch <= 1.0005, contact shortfalls per kind (the per-clip table printed)
-  couplings  the cs1 petal (S10, 590-605) passes behind her head at about the built head anchor's height (round V); seq.S0 / SWORD_R == api / manifest
+  couplings  cs1 has no petal cards from 560 on (the petal is a screen effect); seq.S0 / SWORD_R == api / manifest
   cine       (HI: hr_design §4.1, test_cine.py's versions on this replay) the 8 clips authored from tools/scarlet_cine.mjs, no
              placeholder, the hat / sword / scabbard / prop states at the §4.1 ticks, the §4.1 hand-overs (repel kick -> ending 0,
              repel 140 -> idle2, the lead-ins -> g_brim, ending -> ev_give / ev_toast), the lethal kick's seam under the ending's
@@ -884,7 +884,7 @@ ST_ = {c: states(c) for c in CINE + ['ev_give', 'ev_toast', 'idle', 'idle2']}
 # the hat / sword / scabbard / prop states the clips key at the contract's ticks (hr_design §4.1; test_cine.py `states`)
 SC_ = ST_
 st_rows = [
-    ('cs1 sheathed 200-641, drawn at 642', span_of(SC_['cs1'], 'Sw', 'sheathed') == (200, 641) and SC_['cs1'][642].get('Sw') == 'hand'),
+    ('cs1 sheathed 200-639, in her hand from 640', span_of(SC_['cs1'], 'Sw', 'sheathed') == (200, 639) and SC_['cs1'][640].get('Sw') == 'hand'),
     ('cs1 the bottle in hand 216-499', span_of(SC_['cs1'], 'Bo', 'hand') == (216, 499)),
     ('cs1 the hat off 240, on 258', span_of(SC_['cs1'], 'Hat', 'hand') == (240, 257) and SC_['cs1'][258].get('Hat') == 'worn'),
     ('the scabbard at the hip outside the ending', all(s_.get('Sc') == 'hip' for c in ('intro', 'intro_end', 'cs1', 'repel', 'lead60', 'lead5', 'lead_re')
@@ -954,7 +954,7 @@ check(f'cine: ending {L_("ending")} = ev_give / ev_toast 0 states (hat worn, swo
 # big swings keyed every tick (README 0-6: the short-way interpolation turns a sparse swing into a stab): the spans lane H2c
 # authors "every tick" in tools/scarlet_cine.mjs - the draws, the hat swing, the slash, the beaten blade, the throw, the kip-ups,
 # the aerial duel, the scabbard swing
-SWING = {'intro_end': [(66, 72), (90, 100)], 'cs1': [(6, 9), (240, 252), (642, 650)], 'repel': [(26, 30), (78, 101), (133, 137)],
+SWING = {'intro_end': [(66, 72), (90, 100)], 'cs1': [(6, 9), (240, 252)], 'repel': [(26, 30), (78, 101), (133, 137)],
          'ending': [(6, 16), (225, 229), (259, 263), (283, 287), (398, 418)]}      # (round W: the exchange's cuts; the aerial duel is gone)
 sw_bad = [(c, t) for c, spans in SWING.items() for a, b in spans for t in range(a, b + 1) if not (RIG / 'c' / c / 'k' / f'{t}.mcfunction').exists()]
 check(f'cine: big swings keyed every tick ({sum(b - a + 1 for v in SWING.values() for a, b in v)} ticks in {sum(len(v) for v in SWING.values())} spans)', not sw_bad, str(sw_bad[:6]))
@@ -1996,16 +1996,10 @@ if RET and DIMS:
     import importlib
     from mboss_scarlet import seq as _sq
     _sq = importlib.reload(_sq)
-    # round W (lane WC, T3-PETAL-I3: S10's petal behind her head was never seen): S10 has no petal; the S11 petal falls through the
-    # close frame from CUT_T - PETAL_FALL to the cut (a move on every tick: no hanging petal) and its halves after it (test_seq
-    # P1-P6 judge it in the picture and against her blade)
-    tag1, tag2 = _sq.PETAL[1], _sq.PETAL[2]
-    t0_, t1_ = _sq.CUT_T - _sq.PETAL_FALL, _sq.CUT_T
+    # the petal of the phase change is a screen effect (tools/post_fx/cs1_petal.fsh): no petal card is carried from 560 on
     k_ = lambda t: (DP / f'data/rlk/function/boss/scarlet/seq/cs1/k/{t}.mcfunction')     # noqa: E731
-    txt = lambda t: k_(t).read_text() if k_(t).exists() else ''                           # noqa: E731
-    s10 = [t for t in range(560, 660) if tag1 in txt(t)]
-    falls = [t for t in range(t0_, t1_ + 1) if tag2 not in txt(t)]
-    check(f'couplings: no S10 petal (round W); the S11 petal is moved on every tick of its fall {t0_}-{t1_}', not s10 and not falls, f'{s10[:4]} {falls[:4]}')
+    cards = [t for t in range(560, 721) if k_(t).exists() and any(tag in k_(t).read_text() for tag in _sq.PETAL)]
+    check('couplings: no petal card in cs1 from 560 on', not cards, str(cards[:6]))
     if hasattr(_sq, 'S0'):                 # (the sword thrown to the player: the reward event, which the 홍련-only pack does not have)
         check(f'couplings: seq.S0 {_sq.S0} == api.ITEM_SWORD_SCALE == the manifest item_sword display scale',
               _sq.S0 == api.ITEM_SWORD_SCALE == MAN['item_sword']['display_scale'])

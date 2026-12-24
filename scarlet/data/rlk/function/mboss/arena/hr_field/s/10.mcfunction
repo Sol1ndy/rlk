@@ -19,1563 +19,1257 @@ fill 832 200 -35 928 200 -35 minecraft:dirt strict
 fill 832 200 -34 928 200 -34 minecraft:dirt strict
 fill 832 200 -33 873 200 -33 minecraft:dirt strict
 fill 874 200 -33 877 200 -33 minecraft:stone strict
-fill 878 200 -33 879 200 -33 minecraft:dirt strict
-setblock 880 200 -33 minecraft:stone strict
-fill 881 200 -33 928 200 -33 minecraft:dirt strict
-fill 832 200 -32 888 200 -32 minecraft:dirt strict
-fill 889 200 -32 890 200 -32 minecraft:stone strict
+setblock 878 200 -33 minecraft:dirt strict
+setblock 879 200 -33 minecraft:cobbled_deepslate strict
+fill 880 200 -33 881 200 -33 minecraft:deepslate strict
+setblock 882 200 -33 minecraft:cobbled_deepslate strict
+fill 883 200 -33 884 200 -33 minecraft:deepslate strict
+setblock 885 200 -33 minecraft:cobbled_deepslate strict
+fill 886 200 -33 928 200 -33 minecraft:dirt strict
+fill 832 200 -32 877 200 -32 minecraft:dirt strict
+setblock 878 200 -32 minecraft:cobbled_deepslate strict
+setblock 879 200 -32 minecraft:deepslate strict
+setblock 880 200 -32 minecraft:deepslate_tiles strict
+setblock 881 200 -32 minecraft:cobbled_deepslate strict
+setblock 882 200 -32 minecraft:deepslate strict
+fill 883 200 -32 884 200 -32 minecraft:deepslate_tiles strict
+fill 885 200 -32 890 200 -32 minecraft:cobbled_deepslate strict
 fill 891 200 -32 928 200 -32 minecraft:dirt strict
-fill 832 200 -31 888 200 -31 minecraft:dirt strict
-setblock 889 200 -31 minecraft:stone strict
-fill 890 200 -31 891 200 -31 minecraft:dirt strict
-setblock 892 200 -31 minecraft:stone strict
-fill 893 200 -31 928 200 -31 minecraft:dirt strict
+fill 832 200 -31 877 200 -31 minecraft:dirt strict
+setblock 878 200 -31 minecraft:cobbled_deepslate strict
+setblock 879 200 -31 minecraft:deepslate_tiles strict
+setblock 880 200 -31 minecraft:polished_blackstone strict
+fill 881 200 -31 882 200 -31 minecraft:blackstone strict
+setblock 883 200 -31 minecraft:deepslate strict
+setblock 884 200 -31 minecraft:blackstone strict
+fill 885 200 -31 890 200 -31 minecraft:cobbled_deepslate strict
+setblock 891 200 -31 minecraft:blackstone strict
+setblock 892 200 -31 minecraft:polished_blackstone strict
+setblock 893 200 -31 minecraft:deepslate strict
+fill 894 200 -31 928 200 -31 minecraft:dirt strict
 fill 832 200 -30 862 200 -30 minecraft:dirt strict
 setblock 863 200 -30 minecraft:stone strict
-fill 864 200 -30 879 200 -30 minecraft:dirt strict
-fill 880 200 -30 882 200 -30 minecraft:coarse_dirt strict
-fill 883 200 -30 884 200 -30 minecraft:podzol strict
-setblock 885 200 -30 minecraft:coarse_dirt strict
-fill 886 200 -30 928 200 -30 minecraft:dirt strict
+fill 864 200 -30 877 200 -30 minecraft:dirt strict
+setblock 878 200 -30 minecraft:cobbled_deepslate strict
+setblock 879 200 -30 minecraft:deepslate strict
+setblock 880 200 -30 minecraft:polished_blackstone strict
+fill 881 200 -30 884 200 -30 minecraft:deepslate strict
+fill 885 200 -30 890 200 -30 minecraft:cobbled_deepslate strict
+fill 891 200 -30 892 200 -30 minecraft:blackstone strict
+setblock 893 200 -30 minecraft:deepslate strict
+setblock 894 200 -30 minecraft:polished_blackstone strict
+fill 895 200 -30 896 200 -30 minecraft:blackstone strict
+fill 897 200 -30 928 200 -30 minecraft:dirt strict
 fill 832 200 -29 860 200 -29 minecraft:dirt strict
 setblock 861 200 -29 minecraft:stone strict
 fill 862 200 -29 867 200 -29 minecraft:dirt strict
-setblock 868 200 -29 minecraft:mycelium strict
-setblock 869 200 -29 minecraft:moss_block strict
-setblock 870 200 -29 minecraft:mycelium strict
-fill 871 200 -29 879 200 -29 minecraft:dirt strict
-fill 880 200 -29 881 200 -29 minecraft:packed_mud strict
-setblock 882 200 -29 minecraft:mud_bricks strict
-setblock 883 200 -29 minecraft:packed_mud strict
-fill 884 200 -29 885 200 -29 minecraft:mud_bricks strict
-setblock 886 200 -29 minecraft:coarse_dirt strict
-fill 887 200 -29 888 200 -29 minecraft:mycelium strict
-fill 889 200 -29 928 200 -29 minecraft:dirt strict
+setblock 868 200 -29 minecraft:tuff strict
+fill 869 200 -29 870 200 -29 minecraft:podzol[snowy=true] strict
+fill 871 200 -29 877 200 -29 minecraft:dirt strict
+setblock 878 200 -29 minecraft:deepslate strict
+setblock 879 200 -29 minecraft:cobbled_deepslate strict
+setblock 880 200 -29 minecraft:blackstone strict
+setblock 881 200 -29 minecraft:polished_blackstone strict
+setblock 882 200 -29 minecraft:blackstone strict
+setblock 883 200 -29 minecraft:deepslate strict
+setblock 884 200 -29 minecraft:blackstone strict
+fill 885 200 -29 890 200 -29 minecraft:cobbled_deepslate strict
+setblock 891 200 -29 minecraft:deepslate strict
+fill 892 200 -29 893 200 -29 minecraft:blackstone strict
+setblock 894 200 -29 minecraft:deepslate strict
+setblock 895 200 -29 minecraft:polished_blackstone strict
+setblock 896 200 -29 minecraft:blackstone strict
+setblock 897 200 -29 minecraft:cobbled_deepslate strict
+setblock 898 200 -29 minecraft:deepslate_tiles strict
+fill 899 200 -29 928 200 -29 minecraft:dirt strict
 fill 832 200 -28 866 200 -28 minecraft:dirt strict
-fill 867 200 -28 868 200 -28 minecraft:coarse_dirt strict
-fill 869 200 -28 870 200 -28 minecraft:mycelium strict
-setblock 871 200 -28 minecraft:moss_block strict
-fill 872 200 -28 877 200 -28 minecraft:mycelium strict
-fill 878 200 -28 879 200 -28 minecraft:moss_block strict
-fill 880 200 -28 886 200 -28 minecraft:water strict
-setblock 887 200 -28 minecraft:packed_mud strict
-fill 888 200 -28 890 200 -28 minecraft:coarse_dirt strict
-fill 891 200 -28 899 200 -28 minecraft:dirt strict
+setblock 867 200 -28 minecraft:podzol[snowy=true] strict
+setblock 868 200 -28 minecraft:muddy_mangrove_roots strict
+fill 869 200 -28 871 200 -28 minecraft:podzol[snowy=true] strict
+setblock 872 200 -28 minecraft:muddy_mangrove_roots strict
+fill 873 200 -28 877 200 -28 minecraft:podzol[snowy=true] strict
+setblock 878 200 -28 minecraft:deepslate_tiles strict
+setblock 879 200 -28 minecraft:cobbled_deepslate strict
+fill 880 200 -28 881 200 -28 minecraft:blackstone strict
+setblock 882 200 -28 minecraft:polished_blackstone strict
+fill 883 200 -28 884 200 -28 minecraft:deepslate strict
+fill 885 200 -28 891 200 -28 minecraft:cobbled_deepslate strict
+setblock 892 200 -28 minecraft:blackstone strict
+setblock 893 200 -28 minecraft:deepslate strict
+setblock 894 200 -28 minecraft:polished_blackstone strict
+setblock 895 200 -28 minecraft:deepslate strict
+setblock 896 200 -28 minecraft:polished_blackstone strict
+setblock 897 200 -28 minecraft:deepslate strict
+setblock 898 200 -28 minecraft:cobbled_deepslate strict
+setblock 899 200 -28 minecraft:dirt strict
 setblock 900 200 -28 minecraft:stone strict
 fill 901 200 -28 928 200 -28 minecraft:dirt strict
 fill 832 200 -27 865 200 -27 minecraft:dirt strict
-setblock 866 200 -27 minecraft:coarse_dirt strict
-setblock 867 200 -27 minecraft:mud_bricks strict
+setblock 866 200 -27 minecraft:podzol[snowy=true] strict
+setblock 867 200 -27 minecraft:muddy_mangrove_roots strict
 fill 868 200 -27 871 200 -27 minecraft:water strict
-setblock 872 200 -27 minecraft:mud_bricks strict
-fill 873 200 -27 875 200 -27 minecraft:packed_mud strict
-setblock 876 200 -27 minecraft:mud_bricks strict
-setblock 877 200 -27 minecraft:packed_mud strict
-setblock 878 200 -27 minecraft:mud_bricks strict
-setblock 879 200 -27 minecraft:packed_mud strict
-fill 880 200 -27 888 200 -27 minecraft:water strict
-setblock 889 200 -27 minecraft:mud_bricks strict
-fill 890 200 -27 891 200 -27 minecraft:coarse_dirt strict
-setblock 892 200 -27 minecraft:mycelium strict
-fill 893 200 -27 928 200 -27 minecraft:dirt strict
+setblock 872 200 -27 minecraft:muddy_mangrove_roots strict
+fill 873 200 -27 875 200 -27 minecraft:podzol[snowy=true] strict
+setblock 876 200 -27 minecraft:muddy_mangrove_roots strict
+setblock 877 200 -27 minecraft:podzol[snowy=true] strict
+setblock 878 200 -27 minecraft:cobbled_deepslate strict
+setblock 879 200 -27 minecraft:deepslate_tiles strict
+setblock 880 200 -27 minecraft:cobbled_deepslate strict
+setblock 881 200 -27 minecraft:deepslate strict
+fill 882 200 -27 883 200 -27 minecraft:deepslate_tiles strict
+setblock 884 200 -27 minecraft:deepslate strict
+fill 885 200 -27 892 200 -27 minecraft:cobbled_deepslate strict
+setblock 893 200 -27 minecraft:deepslate_tiles strict
+setblock 894 200 -27 minecraft:deepslate strict
+fill 895 200 -27 896 200 -27 minecraft:cobbled_deepslate strict
+setblock 897 200 -27 minecraft:deepslate_tiles strict
+fill 898 200 -27 928 200 -27 minecraft:dirt strict
 fill 832 200 -26 864 200 -26 minecraft:dirt strict
-fill 865 200 -26 866 200 -26 minecraft:mycelium strict
+fill 865 200 -26 866 200 -26 minecraft:podzol[snowy=true] strict
 fill 867 200 -26 872 200 -26 minecraft:water strict
 setblock 873 200 -26 minecraft:big_dripleaf[facing=south,tilt=none,waterlogged=true] strict
 fill 874 200 -26 876 200 -26 minecraft:water strict
 setblock 877 200 -26 minecraft:big_dripleaf[facing=west,tilt=none,waterlogged=true] strict
-fill 878 200 -26 890 200 -26 minecraft:water strict
-setblock 891 200 -26 minecraft:packed_mud strict
-setblock 892 200 -26 minecraft:podzol strict
-setblock 893 200 -26 minecraft:moss_block strict
-fill 894 200 -26 928 200 -26 minecraft:dirt strict
+setblock 878 200 -26 minecraft:cobbled_deepslate strict
+setblock 879 200 -26 minecraft:deepslate strict
+fill 880 200 -26 881 200 -26 minecraft:cobbled_deepslate strict
+setblock 882 200 -26 minecraft:deepslate strict
+setblock 883 200 -26 minecraft:cobbled_deepslate strict
+setblock 884 200 -26 minecraft:deepslate_tiles strict
+fill 885 200 -26 892 200 -26 minecraft:cobbled_deepslate strict
+fill 893 200 -26 894 200 -26 minecraft:deepslate_tiles strict
+setblock 895 200 -26 minecraft:deepslate strict
+setblock 896 200 -26 minecraft:deepslate_tiles strict
+setblock 897 200 -26 minecraft:cobbled_deepslate strict
+fill 898 200 -26 928 200 -26 minecraft:dirt strict
 fill 832 200 -25 863 200 -25 minecraft:dirt strict
-fill 864 200 -25 865 200 -25 minecraft:moss_block strict
-fill 866 200 -25 883 200 -25 minecraft:water strict
-setblock 884 200 -25 minecraft:big_dripleaf[facing=west,tilt=none,waterlogged=true] strict
-fill 885 200 -25 892 200 -25 minecraft:water strict
-setblock 893 200 -25 minecraft:packed_mud strict
-setblock 894 200 -25 minecraft:moss_block strict
-fill 895 200 -25 928 200 -25 minecraft:dirt strict
+fill 864 200 -25 865 200 -25 minecraft:podzol[snowy=true] strict
+fill 866 200 -25 878 200 -25 minecraft:water strict
+fill 879 200 -25 880 200 -25 minecraft:cobbled_deepslate strict
+setblock 881 200 -25 minecraft:deepslate strict
+setblock 882 200 -25 minecraft:cobbled_deepslate strict
+setblock 883 200 -25 minecraft:deepslate strict
+fill 884 200 -25 886 200 -25 minecraft:cobbled_deepslate strict
+fill 887 200 -25 888 200 -25 minecraft:deepslate_tiles strict
+setblock 889 200 -25 minecraft:cobbled_deepslate strict
+fill 890 200 -25 891 200 -25 minecraft:deepslate strict
+setblock 892 200 -25 minecraft:deepslate_tiles strict
+setblock 893 200 -25 minecraft:cobbled_deepslate strict
+setblock 894 200 -25 minecraft:deepslate strict
+setblock 895 200 -25 minecraft:cobbled_deepslate strict
+setblock 896 200 -25 minecraft:deepslate_tiles strict
+fill 897 200 -25 928 200 -25 minecraft:dirt strict
 fill 832 200 -24 860 200 -24 minecraft:dirt strict
-setblock 861 200 -24 minecraft:podzol strict
-setblock 862 200 -24 minecraft:coarse_dirt strict
-fill 863 200 -24 864 200 -24 minecraft:moss_block strict
-setblock 865 200 -24 minecraft:packed_mud strict
+fill 861 200 -24 865 200 -24 minecraft:podzol[snowy=true] strict
 fill 866 200 -24 874 200 -24 minecraft:water strict
 setblock 875 200 -24 minecraft:big_dripleaf[facing=west,tilt=none,waterlogged=true] strict
-fill 876 200 -24 891 200 -24 minecraft:water strict
-setblock 892 200 -24 minecraft:big_dripleaf[facing=south,tilt=none,waterlogged=true] strict
-setblock 893 200 -24 minecraft:water strict
-setblock 894 200 -24 minecraft:packed_mud strict
-setblock 895 200 -24 minecraft:mycelium strict
-setblock 896 200 -24 minecraft:coarse_dirt strict
+fill 876 200 -24 881 200 -24 minecraft:water strict
+setblock 882 200 -24 minecraft:deepslate strict
+setblock 883 200 -24 minecraft:deepslate_tiles strict
+setblock 884 200 -24 minecraft:deepslate strict
+setblock 885 200 -24 minecraft:cobbled_deepslate strict
+setblock 886 200 -24 minecraft:deepslate_tiles strict
+setblock 887 200 -24 minecraft:cobbled_deepslate strict
+setblock 888 200 -24 minecraft:deepslate_tiles strict
+fill 889 200 -24 890 200 -24 minecraft:cobbled_deepslate strict
+setblock 891 200 -24 minecraft:deepslate strict
+fill 892 200 -24 893 200 -24 minecraft:cobbled_deepslate strict
+setblock 894 200 -24 minecraft:deepslate strict
+setblock 895 200 -24 minecraft:soul_soil strict
+setblock 896 200 -24 minecraft:podzol[snowy=true] strict
 fill 897 200 -24 928 200 -24 minecraft:dirt strict
 fill 832 200 -23 857 200 -23 minecraft:dirt strict
-setblock 858 200 -23 minecraft:coarse_dirt strict
-fill 859 200 -23 860 200 -23 minecraft:mycelium strict
-setblock 861 200 -23 minecraft:podzol strict
-setblock 862 200 -23 minecraft:coarse_dirt strict
-fill 863 200 -23 864 200 -23 minecraft:mud_bricks strict
+fill 858 200 -23 861 200 -23 minecraft:podzol[snowy=true] strict
+setblock 862 200 -23 minecraft:soul_soil strict
+fill 863 200 -23 864 200 -23 minecraft:muddy_mangrove_roots strict
 fill 865 200 -23 873 200 -23 minecraft:water strict
 setblock 874 200 -23 minecraft:big_dripleaf[facing=south,tilt=none,waterlogged=true] strict
-fill 875 200 -23 894 200 -23 minecraft:water strict
-fill 895 200 -23 896 200 -23 minecraft:packed_mud strict
-fill 897 200 -23 898 200 -23 minecraft:mycelium strict
+fill 875 200 -23 883 200 -23 minecraft:water strict
+setblock 884 200 -23 minecraft:deepslate strict
+setblock 885 200 -23 minecraft:cobbled_deepslate strict
+setblock 886 200 -23 minecraft:deepslate strict
+setblock 887 200 -23 minecraft:deepslate_tiles strict
+setblock 888 200 -23 minecraft:cobbled_deepslate strict
+setblock 889 200 -23 minecraft:deepslate strict
+setblock 890 200 -23 minecraft:cobbled_deepslate strict
+fill 891 200 -23 894 200 -23 minecraft:water strict
+fill 895 200 -23 896 200 -23 minecraft:podzol[snowy=true] strict
+setblock 897 200 -23 minecraft:muddy_mangrove_roots strict
+setblock 898 200 -23 minecraft:podzol[snowy=true] strict
 fill 899 200 -23 928 200 -23 minecraft:dirt strict
 fill 832 200 -22 856 200 -22 minecraft:dirt strict
-fill 857 200 -22 858 200 -22 minecraft:coarse_dirt strict
-setblock 859 200 -22 minecraft:packed_mud strict
-fill 860 200 -22 892 200 -22 minecraft:water strict
-setblock 893 200 -22 minecraft:moss_block strict
-fill 894 200 -22 895 200 -22 minecraft:mossy_cobblestone strict
-setblock 896 200 -22 minecraft:water strict
-fill 897 200 -22 898 200 -22 minecraft:packed_mud strict
-fill 899 200 -22 900 200 -22 minecraft:moss_block strict
+fill 857 200 -22 859 200 -22 minecraft:podzol[snowy=true] strict
+fill 860 200 -22 883 200 -22 minecraft:water strict
+setblock 884 200 -22 minecraft:big_dripleaf[facing=west,tilt=none,waterlogged=true] strict
+setblock 885 200 -22 minecraft:water strict
+setblock 886 200 -22 minecraft:cobbled_deepslate strict
+setblock 887 200 -22 minecraft:deepslate strict
+setblock 888 200 -22 minecraft:cobbled_deepslate strict
+fill 889 200 -22 896 200 -22 minecraft:water strict
+fill 897 200 -22 900 200 -22 minecraft:podzol[snowy=true] strict
 fill 901 200 -22 928 200 -22 minecraft:dirt strict
 fill 832 200 -21 855 200 -21 minecraft:dirt strict
-setblock 856 200 -21 minecraft:moss_block strict
-setblock 857 200 -21 minecraft:coarse_dirt strict
-setblock 858 200 -21 minecraft:packed_mud strict
-fill 859 200 -21 891 200 -21 minecraft:water strict
-setblock 892 200 -21 minecraft:moss_block strict
-fill 893 200 -21 894 200 -21 minecraft:tuff strict
-setblock 895 200 -21 minecraft:mossy_cobblestone strict
-setblock 896 200 -21 minecraft:moss_block strict
-fill 897 200 -21 898 200 -21 minecraft:water strict
-setblock 899 200 -21 minecraft:mud_bricks strict
-setblock 900 200 -21 minecraft:mycelium strict
-setblock 901 200 -21 minecraft:coarse_dirt strict
+setblock 856 200 -21 minecraft:podzol[snowy=true] strict
+setblock 857 200 -21 minecraft:muddy_mangrove_roots strict
+setblock 858 200 -21 minecraft:podzol[snowy=true] strict
+fill 859 200 -21 885 200 -21 minecraft:water strict
+fill 886 200 -21 888 200 -21 minecraft:cobbled_deepslate strict
+fill 889 200 -21 898 200 -21 minecraft:water strict
+setblock 899 200 -21 minecraft:muddy_mangrove_roots strict
+fill 900 200 -21 901 200 -21 minecraft:podzol[snowy=true] strict
 fill 902 200 -21 928 200 -21 minecraft:dirt strict
 fill 832 200 -20 854 200 -20 minecraft:dirt strict
-setblock 855 200 -20 minecraft:moss_block strict
-setblock 856 200 -20 minecraft:coarse_dirt strict
+fill 855 200 -20 856 200 -20 minecraft:podzol[snowy=true] strict
 fill 857 200 -20 859 200 -20 minecraft:water strict
 fill 860 200 -20 861 200 -20 minecraft:big_dripleaf[facing=south,tilt=none,waterlogged=true] strict
 fill 862 200 -20 874 200 -20 minecraft:water strict
-setblock 875 200 -20 minecraft:mud_bricks strict
-setblock 876 200 -20 minecraft:packed_mud strict
-fill 877 200 -20 878 200 -20 minecraft:mud_bricks strict
-fill 879 200 -20 883 200 -20 minecraft:packed_mud strict
-setblock 884 200 -20 minecraft:mud_bricks strict
-fill 885 200 -20 891 200 -20 minecraft:water strict
-setblock 892 200 -20 minecraft:mossy_cobblestone strict
-fill 893 200 -20 896 200 -20 minecraft:tuff strict
-fill 897 200 -20 900 200 -20 minecraft:water strict
-setblock 901 200 -20 minecraft:mud_bricks strict
-fill 902 200 -20 904 200 -20 minecraft:coarse_dirt strict
+setblock 875 200 -20 minecraft:muddy_mangrove_roots strict
+fill 876 200 -20 877 200 -20 minecraft:podzol[snowy=true] strict
+setblock 878 200 -20 minecraft:muddy_mangrove_roots strict
+fill 879 200 -20 883 200 -20 minecraft:podzol[snowy=true] strict
+setblock 884 200 -20 minecraft:muddy_mangrove_roots strict
+setblock 885 200 -20 minecraft:water strict
+setblock 886 200 -20 minecraft:cobbled_deepslate strict
+setblock 887 200 -20 minecraft:deepslate_tiles strict
+setblock 888 200 -20 minecraft:deepslate strict
+fill 889 200 -20 900 200 -20 minecraft:water strict
+fill 901 200 -20 903 200 -20 minecraft:podzol[snowy=true] strict
+setblock 904 200 -20 minecraft:soul_soil strict
 fill 905 200 -20 928 200 -20 minecraft:dirt strict
 fill 832 200 -19 853 200 -19 minecraft:dirt strict
-fill 854 200 -19 855 200 -19 minecraft:moss_block strict
-setblock 856 200 -19 minecraft:packed_mud strict
+setblock 854 200 -19 minecraft:tuff strict
+setblock 855 200 -19 minecraft:soul_soil strict
+setblock 856 200 -19 minecraft:podzol[snowy=true] strict
 fill 857 200 -19 870 200 -19 minecraft:water strict
-setblock 871 200 -19 minecraft:mud_bricks strict
-setblock 872 200 -19 minecraft:packed_mud strict
-fill 873 200 -19 874 200 -19 minecraft:mud_bricks strict
-fill 875 200 -19 884 200 -19 minecraft:mycelium strict
-setblock 885 200 -19 minecraft:mud_bricks strict
-setblock 886 200 -19 minecraft:packed_mud strict
-fill 887 200 -19 888 200 -19 minecraft:mud_bricks strict
-fill 889 200 -19 891 200 -19 minecraft:water strict
-fill 892 200 -19 894 200 -19 minecraft:moss_block strict
-fill 895 200 -19 896 200 -19 minecraft:mossy_cobblestone strict
-fill 897 200 -19 899 200 -19 minecraft:water strict
+setblock 871 200 -19 minecraft:muddy_mangrove_roots strict
+setblock 872 200 -19 minecraft:podzol[snowy=true] strict
+fill 873 200 -19 874 200 -19 minecraft:muddy_mangrove_roots strict
+setblock 875 200 -19 minecraft:podzol[snowy=true] strict
+setblock 876 200 -19 minecraft:tuff strict
+setblock 877 200 -19 minecraft:podzol[snowy=true] strict
+setblock 878 200 -19 minecraft:tuff strict
+fill 879 200 -19 883 200 -19 minecraft:podzol[snowy=true] strict
+setblock 884 200 -19 minecraft:soul_soil strict
+setblock 885 200 -19 minecraft:muddy_mangrove_roots strict
+setblock 886 200 -19 minecraft:deepslate strict
+setblock 887 200 -19 minecraft:deepslate_tiles strict
+setblock 888 200 -19 minecraft:cobbled_deepslate strict
+setblock 889 200 -19 minecraft:water strict
+setblock 890 200 -19 minecraft:big_dripleaf[facing=west,tilt=none,waterlogged=true] strict
+fill 891 200 -19 899 200 -19 minecraft:water strict
 setblock 900 200 -19 minecraft:big_dripleaf[facing=east,tilt=none,waterlogged=true] strict
 fill 901 200 -19 902 200 -19 minecraft:water strict
-setblock 903 200 -19 minecraft:packed_mud strict
-fill 904 200 -19 905 200 -19 minecraft:coarse_dirt strict
+setblock 903 200 -19 minecraft:podzol[snowy=true] strict
+setblock 904 200 -19 minecraft:muddy_mangrove_roots strict
+setblock 905 200 -19 minecraft:podzol[snowy=true] strict
 fill 906 200 -19 928 200 -19 minecraft:dirt strict
 fill 832 200 -18 853 200 -18 minecraft:dirt strict
-setblock 854 200 -18 minecraft:moss_block strict
-setblock 855 200 -18 minecraft:packed_mud strict
+fill 854 200 -18 855 200 -18 minecraft:podzol[snowy=true] strict
 fill 856 200 -18 868 200 -18 minecraft:water strict
-setblock 869 200 -18 minecraft:packed_mud strict
-setblock 870 200 -18 minecraft:mud_bricks strict
-fill 871 200 -18 883 200 -18 minecraft:mycelium strict
-setblock 884 200 -18 minecraft:tuff strict
-fill 885 200 -18 888 200 -18 minecraft:mycelium strict
-fill 889 200 -18 890 200 -18 minecraft:mud_bricks strict
-fill 891 200 -18 892 200 -18 minecraft:water strict
-fill 893 200 -18 895 200 -18 minecraft:tuff strict
-fill 896 200 -18 904 200 -18 minecraft:water strict
-fill 905 200 -18 906 200 -18 minecraft:mycelium strict
+setblock 869 200 -18 minecraft:podzol[snowy=true] strict
+setblock 870 200 -18 minecraft:muddy_mangrove_roots strict
+fill 871 200 -18 873 200 -18 minecraft:podzol[snowy=true] strict
+setblock 874 200 -18 minecraft:soul_soil strict
+setblock 875 200 -18 minecraft:podzol[snowy=true] strict
+setblock 876 200 -18 minecraft:muddy_mangrove_roots strict
+fill 877 200 -18 886 200 -18 minecraft:podzol[snowy=true] strict
+setblock 887 200 -18 minecraft:cobbled_deepslate strict
+fill 888 200 -18 890 200 -18 minecraft:muddy_mangrove_roots strict
+fill 891 200 -18 904 200 -18 minecraft:water strict
+setblock 905 200 -18 minecraft:muddy_mangrove_roots strict
+setblock 906 200 -18 minecraft:soul_soil strict
 fill 907 200 -18 928 200 -18 minecraft:dirt strict
 fill 832 200 -17 852 200 -17 minecraft:dirt strict
-setblock 853 200 -17 minecraft:mycelium strict
-setblock 854 200 -17 minecraft:mud_bricks strict
+setblock 853 200 -17 minecraft:podzol[snowy=true] strict
+setblock 854 200 -17 minecraft:muddy_mangrove_roots strict
 fill 855 200 -17 866 200 -17 minecraft:water strict
-setblock 867 200 -17 minecraft:packed_mud strict
-setblock 868 200 -17 minecraft:mud_bricks strict
-fill 869 200 -17 890 200 -17 minecraft:mycelium strict
-fill 891 200 -17 892 200 -17 minecraft:mud_bricks strict
+setblock 867 200 -17 minecraft:podzol[snowy=true] strict
+setblock 868 200 -17 minecraft:muddy_mangrove_roots strict
+setblock 869 200 -17 minecraft:soul_soil strict
+fill 870 200 -17 884 200 -17 minecraft:podzol[snowy=true] strict
+setblock 885 200 -17 minecraft:tuff_bricks strict
+setblock 886 200 -17 minecraft:podzol[snowy=true] strict
+setblock 887 200 -17 minecraft:deepslate_tiles strict
+fill 888 200 -17 890 200 -17 minecraft:podzol[snowy=true] strict
+fill 891 200 -17 892 200 -17 minecraft:muddy_mangrove_roots strict
 fill 893 200 -17 896 200 -17 minecraft:water strict
 setblock 897 200 -17 minecraft:big_dripleaf[facing=west,tilt=none,waterlogged=true] strict
-fill 898 200 -17 904 200 -17 minecraft:water strict
-setblock 905 200 -17 minecraft:packed_mud strict
-setblock 906 200 -17 minecraft:mycelium strict
+fill 898 200 -17 900 200 -17 minecraft:water strict
+setblock 901 200 -17 minecraft:deepslate strict
+fill 902 200 -17 904 200 -17 minecraft:water strict
+fill 905 200 -17 906 200 -17 minecraft:podzol[snowy=true] strict
 fill 907 200 -17 928 200 -17 minecraft:dirt strict
 fill 832 200 -16 852 200 -16 minecraft:dirt strict
-setblock 853 200 -16 minecraft:coarse_dirt strict
-setblock 854 200 -16 minecraft:packed_mud strict
+fill 853 200 -16 854 200 -16 minecraft:podzol[snowy=true] strict
 fill 855 200 -16 864 200 -16 minecraft:water strict
-fill 865 200 -16 866 200 -16 minecraft:packed_mud strict
-fill 867 200 -16 886 200 -16 minecraft:mycelium strict
-setblock 887 200 -16 minecraft:pale_moss_block strict
-setblock 888 200 -16 minecraft:coarse_dirt strict
-fill 889 200 -16 892 200 -16 minecraft:mycelium strict
-fill 893 200 -16 894 200 -16 minecraft:packed_mud strict
-fill 895 200 -16 904 200 -16 minecraft:water strict
-setblock 905 200 -16 minecraft:packed_mud strict
-setblock 906 200 -16 minecraft:mycelium strict
+fill 865 200 -16 883 200 -16 minecraft:podzol[snowy=true] strict
+setblock 884 200 -16 minecraft:muddy_mangrove_roots strict
+setblock 885 200 -16 minecraft:deepslate_tiles strict
+fill 886 200 -16 888 200 -16 minecraft:podzol[snowy=true] strict
+setblock 889 200 -16 minecraft:muddy_mangrove_roots strict
+fill 890 200 -16 891 200 -16 minecraft:podzol[snowy=true] strict
+setblock 892 200 -16 minecraft:muddy_mangrove_roots strict
+fill 893 200 -16 894 200 -16 minecraft:podzol[snowy=true] strict
+fill 895 200 -16 898 200 -16 minecraft:water strict
+fill 899 200 -16 901 200 -16 minecraft:cobbled_deepslate strict
+fill 902 200 -16 903 200 -16 minecraft:podzol[snowy=true] strict
+setblock 904 200 -16 minecraft:water strict
+fill 905 200 -16 906 200 -16 minecraft:podzol[snowy=true] strict
 fill 907 200 -16 928 200 -16 minecraft:dirt strict
 fill 832 200 -15 853 200 -15 minecraft:dirt strict
-setblock 854 200 -15 minecraft:packed_mud strict
+setblock 854 200 -15 minecraft:podzol[snowy=true] strict
 fill 855 200 -15 863 200 -15 minecraft:water strict
-setblock 864 200 -15 minecraft:packed_mud strict
-fill 865 200 -15 872 200 -15 minecraft:mycelium strict
-fill 873 200 -15 874 200 -15 minecraft:pale_moss_block strict
-fill 875 200 -15 879 200 -15 minecraft:mycelium strict
-setblock 880 200 -15 minecraft:tuff strict
-fill 881 200 -15 883 200 -15 minecraft:mycelium strict
-setblock 884 200 -15 minecraft:pale_moss_block strict
-fill 885 200 -15 886 200 -15 minecraft:mycelium strict
-fill 887 200 -15 890 200 -15 minecraft:pale_moss_block strict
-setblock 891 200 -15 minecraft:mycelium strict
-setblock 892 200 -15 minecraft:pale_moss_block strict
-setblock 893 200 -15 minecraft:mycelium strict
-setblock 894 200 -15 minecraft:coarse_dirt strict
-setblock 895 200 -15 minecraft:packed_mud strict
-fill 896 200 -15 900 200 -15 minecraft:water strict
-setblock 901 200 -15 minecraft:big_dripleaf[facing=west,tilt=none,waterlogged=true] strict
-fill 902 200 -15 904 200 -15 minecraft:water strict
-setblock 905 200 -15 minecraft:packed_mud strict
-setblock 906 200 -15 minecraft:moss_block strict
+fill 864 200 -15 882 200 -15 minecraft:podzol[snowy=true] strict
+setblock 883 200 -15 minecraft:muddy_mangrove_roots strict
+setblock 884 200 -15 minecraft:podzol[snowy=true] strict
+setblock 885 200 -15 minecraft:soul_soil strict
+setblock 886 200 -15 minecraft:podzol[snowy=true] strict
+setblock 887 200 -15 minecraft:cobbled_deepslate strict
+fill 888 200 -15 895 200 -15 minecraft:podzol[snowy=true] strict
+fill 896 200 -15 898 200 -15 minecraft:water strict
+setblock 899 200 -15 minecraft:cobbled_deepslate strict
+setblock 900 200 -15 minecraft:deepslate strict
+setblock 901 200 -15 minecraft:podzol[snowy=true] strict
+fill 902 200 -15 903 200 -15 minecraft:deepslate strict
+setblock 904 200 -15 minecraft:water strict
+fill 905 200 -15 906 200 -15 minecraft:podzol[snowy=true] strict
 fill 907 200 -15 928 200 -15 minecraft:dirt strict
 fill 832 200 -14 853 200 -14 minecraft:dirt strict
-setblock 854 200 -14 minecraft:moss_block strict
+setblock 854 200 -14 minecraft:podzol[snowy=true] strict
 setblock 855 200 -14 minecraft:big_dripleaf[facing=east,tilt=none,waterlogged=true] strict
 fill 856 200 -14 861 200 -14 minecraft:water strict
-setblock 862 200 -14 minecraft:packed_mud strict
-setblock 863 200 -14 minecraft:mud_bricks strict
-fill 864 200 -14 872 200 -14 minecraft:mycelium strict
-setblock 873 200 -14 minecraft:pale_moss_block strict
-setblock 874 200 -14 minecraft:coarse_dirt strict
-fill 875 200 -14 876 200 -14 minecraft:pale_moss_block strict
-fill 877 200 -14 881 200 -14 minecraft:mycelium strict
-setblock 882 200 -14 minecraft:tuff strict
-setblock 883 200 -14 minecraft:pale_moss_block strict
-setblock 884 200 -14 minecraft:coarse_dirt strict
-fill 885 200 -14 886 200 -14 minecraft:pale_moss_block strict
-setblock 887 200 -14 minecraft:coarse_dirt strict
-setblock 888 200 -14 minecraft:mycelium strict
-fill 889 200 -14 890 200 -14 minecraft:pale_moss_block strict
-setblock 891 200 -14 minecraft:tuff strict
-setblock 892 200 -14 minecraft:mycelium strict
-setblock 893 200 -14 minecraft:pale_moss_block strict
-fill 894 200 -14 895 200 -14 minecraft:coarse_dirt strict
-fill 896 200 -14 897 200 -14 minecraft:packed_mud strict
-fill 898 200 -14 904 200 -14 minecraft:water strict
-setblock 905 200 -14 minecraft:packed_mud strict
-setblock 906 200 -14 minecraft:moss_block strict
+setblock 862 200 -14 minecraft:podzol[snowy=true] strict
+setblock 863 200 -14 minecraft:muddy_mangrove_roots strict
+fill 864 200 -14 882 200 -14 minecraft:podzol[snowy=true] strict
+setblock 883 200 -14 minecraft:soul_soil strict
+setblock 884 200 -14 minecraft:tuff_bricks strict
+setblock 885 200 -14 minecraft:deepslate_tiles strict
+setblock 886 200 -14 minecraft:podzol[snowy=true] strict
+setblock 887 200 -14 minecraft:deepslate_tiles strict
+fill 888 200 -14 897 200 -14 minecraft:podzol[snowy=true] strict
+setblock 898 200 -14 minecraft:water strict
+setblock 899 200 -14 minecraft:cobbled_deepslate strict
+setblock 900 200 -14 minecraft:podzol[snowy=true] strict
+fill 901 200 -14 903 200 -14 minecraft:cobbled_deepslate strict
+setblock 904 200 -14 minecraft:water strict
+fill 905 200 -14 906 200 -14 minecraft:podzol[snowy=true] strict
 fill 907 200 -14 928 200 -14 minecraft:dirt strict
 fill 832 200 -13 853 200 -13 minecraft:dirt strict
-setblock 854 200 -13 minecraft:moss_block strict
+setblock 854 200 -13 minecraft:podzol[snowy=true] strict
 fill 855 200 -13 856 200 -13 minecraft:water strict
 setblock 857 200 -13 minecraft:big_dripleaf[facing=south,tilt=none,waterlogged=true] strict
 fill 858 200 -13 860 200 -13 minecraft:water strict
-setblock 861 200 -13 minecraft:packed_mud strict
-fill 862 200 -13 864 200 -13 minecraft:mycelium strict
-setblock 865 200 -13 minecraft:tuff strict
-fill 866 200 -13 873 200 -13 minecraft:mycelium strict
-fill 874 200 -13 875 200 -13 minecraft:pale_moss_block strict
-fill 876 200 -13 878 200 -13 minecraft:mycelium strict
-setblock 879 200 -13 minecraft:tuff strict
-fill 880 200 -13 882 200 -13 minecraft:mycelium strict
-fill 883 200 -13 884 200 -13 minecraft:tuff strict
-fill 885 200 -13 886 200 -13 minecraft:pale_moss_block strict
-setblock 887 200 -13 minecraft:coarse_dirt strict
-fill 888 200 -13 890 200 -13 minecraft:pale_moss_block strict
-setblock 891 200 -13 minecraft:tuff strict
-setblock 892 200 -13 minecraft:pale_moss_block strict
-setblock 893 200 -13 minecraft:mycelium strict
-fill 894 200 -13 897 200 -13 minecraft:coarse_dirt strict
-setblock 898 200 -13 minecraft:mud_bricks strict
-fill 899 200 -13 904 200 -13 minecraft:water strict
-setblock 905 200 -13 minecraft:mycelium strict
+fill 861 200 -13 883 200 -13 minecraft:podzol[snowy=true] strict
+fill 884 200 -13 885 200 -13 minecraft:deepslate_tiles strict
+setblock 886 200 -13 minecraft:cobbled_deepslate strict
+setblock 887 200 -13 minecraft:deepslate_tiles strict
+fill 888 200 -13 892 200 -13 minecraft:podzol[snowy=true] strict
+setblock 893 200 -13 minecraft:soul_soil strict
+fill 894 200 -13 896 200 -13 minecraft:podzol[snowy=true] strict
+setblock 897 200 -13 minecraft:soul_soil strict
+setblock 898 200 -13 minecraft:podzol[snowy=true] strict
+setblock 899 200 -13 minecraft:water strict
+fill 900 200 -13 901 200 -13 minecraft:deepslate strict
+setblock 902 200 -13 minecraft:cobbled_deepslate strict
+fill 903 200 -13 904 200 -13 minecraft:water strict
+setblock 905 200 -13 minecraft:podzol[snowy=true] strict
 fill 906 200 -13 928 200 -13 minecraft:dirt strict
 fill 832 200 -12 853 200 -12 minecraft:dirt strict
-setblock 854 200 -12 minecraft:coarse_dirt strict
+setblock 854 200 -12 minecraft:podzol[snowy=true] strict
 fill 855 200 -12 859 200 -12 minecraft:water strict
-setblock 860 200 -12 minecraft:packed_mud strict
-fill 861 200 -12 873 200 -12 minecraft:mycelium strict
-setblock 874 200 -12 minecraft:pale_moss_block strict
-fill 875 200 -12 876 200 -12 minecraft:mycelium strict
-setblock 877 200 -12 minecraft:coarse_dirt strict
-setblock 878 200 -12 minecraft:mycelium strict
-setblock 879 200 -12 minecraft:coarse_dirt strict
-fill 880 200 -12 881 200 -12 minecraft:mycelium strict
-fill 882 200 -12 883 200 -12 minecraft:tuff strict
-setblock 884 200 -12 minecraft:mycelium strict
-setblock 885 200 -12 minecraft:pale_moss_block strict
-fill 886 200 -12 889 200 -12 minecraft:mycelium strict
-fill 890 200 -12 891 200 -12 minecraft:pale_moss_block strict
-fill 892 200 -12 898 200 -12 minecraft:mycelium strict
-setblock 899 200 -12 minecraft:mud_bricks strict
+fill 860 200 -12 883 200 -12 minecraft:podzol[snowy=true] strict
+setblock 884 200 -12 minecraft:deepslate_tiles strict
+setblock 885 200 -12 minecraft:podzol[snowy=true] strict
+setblock 886 200 -12 minecraft:soul_soil strict
+setblock 887 200 -12 minecraft:deepslate_tiles strict
+fill 888 200 -12 890 200 -12 minecraft:podzol[snowy=true] strict
+setblock 891 200 -12 minecraft:muddy_mangrove_roots strict
+setblock 892 200 -12 minecraft:tuff strict
+fill 893 200 -12 898 200 -12 minecraft:podzol[snowy=true] strict
+setblock 899 200 -12 minecraft:muddy_mangrove_roots strict
 setblock 900 200 -12 minecraft:big_dripleaf[facing=south,tilt=none,waterlogged=true] strict
 fill 901 200 -12 904 200 -12 minecraft:water strict
-setblock 905 200 -12 minecraft:moss_block strict
+setblock 905 200 -12 minecraft:podzol[snowy=true] strict
 fill 906 200 -12 928 200 -12 minecraft:dirt strict
 fill 832 200 -11 854 200 -11 minecraft:dirt strict
-setblock 855 200 -11 minecraft:packed_mud strict
+setblock 855 200 -11 minecraft:podzol[snowy=true] strict
 fill 856 200 -11 858 200 -11 minecraft:water strict
-setblock 859 200 -11 minecraft:packed_mud strict
-fill 860 200 -11 865 200 -11 minecraft:mycelium strict
-fill 866 200 -11 867 200 -11 minecraft:coarse_dirt strict
-fill 868 200 -11 876 200 -11 minecraft:mycelium strict
-fill 877 200 -11 878 200 -11 minecraft:coarse_dirt strict
-fill 879 200 -11 880 200 -11 minecraft:mycelium strict
-setblock 881 200 -11 minecraft:coarse_dirt strict
-fill 882 200 -11 888 200 -11 minecraft:mycelium strict
+fill 859 200 -11 878 200 -11 minecraft:podzol[snowy=true] strict
+setblock 879 200 -11 minecraft:soul_soil strict
+fill 880 200 -11 882 200 -11 minecraft:podzol[snowy=true] strict
+setblock 883 200 -11 minecraft:soul_soil strict
+setblock 884 200 -11 minecraft:muddy_mangrove_roots strict
+fill 885 200 -11 886 200 -11 minecraft:deepslate_tiles strict
+setblock 887 200 -11 minecraft:muddy_mangrove_roots strict
+setblock 888 200 -11 minecraft:podzol[snowy=true] strict
 setblock 889 200 -11 minecraft:tuff strict
-fill 890 200 -11 891 200 -11 minecraft:pale_moss_block strict
-fill 892 200 -11 897 200 -11 minecraft:mycelium strict
-setblock 898 200 -11 minecraft:tuff strict
-setblock 899 200 -11 minecraft:mycelium strict
-setblock 900 200 -11 minecraft:mud_bricks strict
+fill 890 200 -11 899 200 -11 minecraft:podzol[snowy=true] strict
+setblock 900 200 -11 minecraft:muddy_mangrove_roots strict
 fill 901 200 -11 903 200 -11 minecraft:water strict
-setblock 904 200 -11 minecraft:packed_mud strict
-setblock 905 200 -11 minecraft:moss_block strict
+fill 904 200 -11 905 200 -11 minecraft:podzol[snowy=true] strict
 fill 906 200 -11 928 200 -11 minecraft:dirt strict
 fill 832 200 -10 854 200 -10 minecraft:dirt strict
-setblock 855 200 -10 minecraft:moss_block strict
+setblock 855 200 -10 minecraft:podzol[snowy=true] strict
 fill 856 200 -10 857 200 -10 minecraft:water strict
-setblock 858 200 -10 minecraft:mud_bricks strict
-fill 859 200 -10 862 200 -10 minecraft:mycelium strict
-fill 863 200 -10 864 200 -10 minecraft:pale_moss_block strict
-setblock 865 200 -10 minecraft:mycelium strict
-fill 866 200 -10 867 200 -10 minecraft:coarse_dirt strict
-fill 868 200 -10 869 200 -10 minecraft:mycelium strict
-setblock 870 200 -10 minecraft:pale_moss_block strict
-fill 871 200 -10 875 200 -10 minecraft:mycelium strict
-fill 876 200 -10 879 200 -10 minecraft:coarse_dirt strict
-fill 880 200 -10 881 200 -10 minecraft:mycelium strict
-setblock 882 200 -10 minecraft:tuff strict
-fill 883 200 -10 890 200 -10 minecraft:mycelium strict
-fill 891 200 -10 892 200 -10 minecraft:coarse_dirt strict
-setblock 893 200 -10 minecraft:mycelium strict
-setblock 894 200 -10 minecraft:coarse_dirt strict
-fill 895 200 -10 899 200 -10 minecraft:mycelium strict
-setblock 900 200 -10 minecraft:pale_moss_block strict
-setblock 901 200 -10 minecraft:packed_mud strict
+setblock 858 200 -10 minecraft:muddy_mangrove_roots strict
+fill 859 200 -10 877 200 -10 minecraft:podzol[snowy=true] strict
+fill 878 200 -10 879 200 -10 minecraft:soul_soil strict
+fill 880 200 -10 884 200 -10 minecraft:podzol[snowy=true] strict
+setblock 885 200 -10 minecraft:cobbled_deepslate strict
+setblock 886 200 -10 minecraft:tuff_bricks strict
+setblock 887 200 -10 minecraft:muddy_mangrove_roots strict
+setblock 888 200 -10 minecraft:soul_soil strict
+fill 889 200 -10 901 200 -10 minecraft:podzol[snowy=true] strict
 fill 902 200 -10 903 200 -10 minecraft:water strict
-setblock 904 200 -10 minecraft:mud_bricks strict
+setblock 904 200 -10 minecraft:muddy_mangrove_roots strict
 fill 905 200 -10 928 200 -10 minecraft:dirt strict
 fill 832 200 -9 854 200 -9 minecraft:dirt strict
-setblock 855 200 -9 minecraft:mycelium strict
+setblock 855 200 -9 minecraft:soul_soil strict
 fill 856 200 -9 857 200 -9 minecraft:water strict
-setblock 858 200 -9 minecraft:packed_mud strict
-fill 859 200 -9 863 200 -9 minecraft:mycelium strict
-fill 864 200 -9 865 200 -9 minecraft:tuff strict
-setblock 866 200 -9 minecraft:mycelium strict
-fill 867 200 -9 868 200 -9 minecraft:coarse_dirt strict
-fill 869 200 -9 876 200 -9 minecraft:mycelium strict
-setblock 877 200 -9 minecraft:pale_moss_block strict
-fill 878 200 -9 889 200 -9 minecraft:mycelium strict
-setblock 890 200 -9 minecraft:pale_moss_block strict
-fill 891 200 -9 895 200 -9 minecraft:coarse_dirt strict
-fill 896 200 -9 899 200 -9 minecraft:mycelium strict
-setblock 900 200 -9 minecraft:pale_moss_block strict
-setblock 901 200 -9 minecraft:packed_mud strict
+fill 858 200 -9 877 200 -9 minecraft:podzol[snowy=true] strict
+setblock 878 200 -9 minecraft:muddy_mangrove_roots strict
+fill 879 200 -9 882 200 -9 minecraft:podzol[snowy=true] strict
+setblock 883 200 -9 minecraft:muddy_mangrove_roots strict
+fill 884 200 -9 885 200 -9 minecraft:cobbled_deepslate strict
+fill 886 200 -9 887 200 -9 minecraft:tuff_bricks strict
+fill 888 200 -9 889 200 -9 minecraft:muddy_mangrove_roots strict
+fill 890 200 -9 901 200 -9 minecraft:podzol[snowy=true] strict
 fill 902 200 -9 903 200 -9 minecraft:water strict
-setblock 904 200 -9 minecraft:mycelium strict
+setblock 904 200 -9 minecraft:podzol[snowy=true] strict
 fill 905 200 -9 928 200 -9 minecraft:dirt strict
 fill 832 200 -8 854 200 -8 minecraft:dirt strict
-setblock 855 200 -8 minecraft:mycelium strict
+setblock 855 200 -8 minecraft:podzol[snowy=true] strict
 setblock 856 200 -8 minecraft:water strict
-setblock 857 200 -8 minecraft:mud_bricks strict
-fill 858 200 -8 862 200 -8 minecraft:mycelium strict
-setblock 863 200 -8 minecraft:tuff strict
-setblock 864 200 -8 minecraft:mycelium strict
-setblock 865 200 -8 minecraft:coarse_dirt strict
-fill 866 200 -8 867 200 -8 minecraft:mycelium strict
-fill 868 200 -8 869 200 -8 minecraft:coarse_dirt strict
-fill 870 200 -8 888 200 -8 minecraft:mycelium strict
-fill 889 200 -8 890 200 -8 minecraft:pale_moss_block strict
-fill 891 200 -8 895 200 -8 minecraft:coarse_dirt strict
-setblock 896 200 -8 minecraft:mycelium strict
-fill 897 200 -8 898 200 -8 minecraft:pale_moss_block strict
-fill 899 200 -8 901 200 -8 minecraft:mycelium strict
-setblock 902 200 -8 minecraft:mud_bricks strict
+setblock 857 200 -8 minecraft:muddy_mangrove_roots strict
+fill 858 200 -8 865 200 -8 minecraft:podzol[snowy=true] strict
+setblock 866 200 -8 minecraft:muddy_mangrove_roots strict
+fill 867 200 -8 880 200 -8 minecraft:podzol[snowy=true] strict
+setblock 881 200 -8 minecraft:soul_soil strict
+fill 882 200 -8 883 200 -8 minecraft:podzol[snowy=true] strict
+setblock 884 200 -8 minecraft:deepslate_tiles strict
+setblock 885 200 -8 minecraft:tuff_bricks strict
+fill 886 200 -8 896 200 -8 minecraft:podzol[snowy=true] strict
+setblock 897 200 -8 minecraft:muddy_mangrove_roots strict
+setblock 898 200 -8 minecraft:soul_soil strict
+setblock 899 200 -8 minecraft:muddy_mangrove_roots strict
+fill 900 200 -8 901 200 -8 minecraft:podzol[snowy=true] strict
+setblock 902 200 -8 minecraft:muddy_mangrove_roots strict
 setblock 903 200 -8 minecraft:water strict
-setblock 904 200 -8 minecraft:coarse_dirt strict
+setblock 904 200 -8 minecraft:podzol[snowy=true] strict
 fill 905 200 -8 928 200 -8 minecraft:dirt strict
 fill 832 200 -7 854 200 -7 minecraft:dirt strict
-setblock 855 200 -7 minecraft:coarse_dirt strict
-setblock 856 200 -7 minecraft:packed_mud strict
-fill 857 200 -7 861 200 -7 minecraft:mycelium strict
-setblock 862 200 -7 minecraft:tuff strict
-fill 863 200 -7 865 200 -7 minecraft:coarse_dirt strict
-fill 866 200 -7 868 200 -7 minecraft:mycelium strict
-setblock 869 200 -7 minecraft:coarse_dirt strict
-fill 870 200 -7 879 200 -7 minecraft:mycelium strict
-setblock 880 200 -7 minecraft:tuff strict
-fill 881 200 -7 883 200 -7 minecraft:mycelium strict
-setblock 884 200 -7 minecraft:pale_moss_block strict
-fill 885 200 -7 890 200 -7 minecraft:mycelium strict
-fill 891 200 -7 892 200 -7 minecraft:coarse_dirt strict
-setblock 893 200 -7 minecraft:tuff strict
-fill 894 200 -7 895 200 -7 minecraft:coarse_dirt strict
-setblock 896 200 -7 minecraft:mycelium strict
-fill 897 200 -7 899 200 -7 minecraft:pale_moss_block strict
-setblock 900 200 -7 minecraft:mycelium strict
-setblock 901 200 -7 minecraft:coarse_dirt strict
-setblock 902 200 -7 minecraft:mycelium strict
-setblock 903 200 -7 minecraft:mud_bricks strict
-setblock 904 200 -7 minecraft:moss_block strict
+fill 855 200 -7 866 200 -7 minecraft:podzol[snowy=true] strict
+setblock 867 200 -7 minecraft:soul_soil strict
+fill 868 200 -7 872 200 -7 minecraft:podzol[snowy=true] strict
+setblock 873 200 -7 minecraft:muddy_mangrove_roots strict
+fill 874 200 -7 879 200 -7 minecraft:podzol[snowy=true] strict
+fill 880 200 -7 882 200 -7 minecraft:soul_soil strict
+fill 883 200 -7 884 200 -7 minecraft:podzol[snowy=true] strict
+setblock 885 200 -7 minecraft:deepslate_tiles strict
+fill 886 200 -7 897 200 -7 minecraft:podzol[snowy=true] strict
+setblock 898 200 -7 minecraft:muddy_mangrove_roots strict
+fill 899 200 -7 902 200 -7 minecraft:podzol[snowy=true] strict
+setblock 903 200 -7 minecraft:muddy_mangrove_roots strict
+setblock 904 200 -7 minecraft:soul_soil strict
 fill 905 200 -7 928 200 -7 minecraft:dirt strict
 fill 832 200 -6 845 200 -6 minecraft:dirt strict
-setblock 846 200 -6 minecraft:mycelium strict
+setblock 846 200 -6 minecraft:podzol[snowy=true] strict
 fill 847 200 -6 853 200 -6 minecraft:dirt strict
-fill 854 200 -6 855 200 -6 minecraft:podzol strict
-setblock 856 200 -6 minecraft:coarse_dirt strict
-fill 857 200 -6 861 200 -6 minecraft:mycelium strict
-setblock 862 200 -6 minecraft:tuff strict
-fill 863 200 -6 864 200 -6 minecraft:coarse_dirt strict
-fill 865 200 -6 876 200 -6 minecraft:mycelium strict
-setblock 877 200 -6 minecraft:pale_moss_block strict
-fill 878 200 -6 879 200 -6 minecraft:mycelium strict
-setblock 880 200 -6 minecraft:tuff strict
-fill 881 200 -6 889 200 -6 minecraft:mycelium strict
-fill 890 200 -6 891 200 -6 minecraft:pale_moss_block strict
-setblock 892 200 -6 minecraft:coarse_dirt strict
-setblock 893 200 -6 minecraft:tuff strict
-fill 894 200 -6 896 200 -6 minecraft:mycelium strict
-fill 897 200 -6 898 200 -6 minecraft:pale_moss_block strict
-fill 899 200 -6 902 200 -6 minecraft:mycelium strict
-setblock 903 200 -6 minecraft:coarse_dirt strict
-setblock 904 200 -6 minecraft:moss_block strict
-setblock 905 200 -6 minecraft:mycelium strict
+fill 854 200 -6 873 200 -6 minecraft:podzol[snowy=true] strict
+setblock 874 200 -6 minecraft:soul_soil strict
+fill 875 200 -6 881 200 -6 minecraft:podzol[snowy=true] strict
+setblock 882 200 -6 minecraft:soul_soil strict
+fill 883 200 -6 884 200 -6 minecraft:podzol[snowy=true] strict
+setblock 885 200 -6 minecraft:deepslate_tiles strict
+setblock 886 200 -6 minecraft:tuff_bricks strict
+fill 887 200 -6 892 200 -6 minecraft:podzol[snowy=true] strict
+setblock 893 200 -6 minecraft:soul_soil strict
+fill 894 200 -6 897 200 -6 minecraft:podzol[snowy=true] strict
+setblock 898 200 -6 minecraft:muddy_mangrove_roots strict
+fill 899 200 -6 902 200 -6 minecraft:podzol[snowy=true] strict
+setblock 903 200 -6 minecraft:tuff strict
+fill 904 200 -6 905 200 -6 minecraft:podzol[snowy=true] strict
 fill 906 200 -6 912 200 -6 minecraft:dirt strict
-setblock 913 200 -6 minecraft:coarse_dirt strict
+setblock 913 200 -6 minecraft:podzol[snowy=true] strict
 fill 914 200 -6 928 200 -6 minecraft:dirt strict
 fill 832 200 -5 845 200 -5 minecraft:dirt strict
-fill 846 200 -5 848 200 -5 minecraft:mycelium strict
+fill 846 200 -5 848 200 -5 minecraft:podzol[snowy=true] strict
 fill 849 200 -5 853 200 -5 minecraft:dirt strict
-fill 854 200 -5 855 200 -5 minecraft:coarse_dirt strict
-setblock 856 200 -5 minecraft:tuff strict
-fill 857 200 -5 861 200 -5 minecraft:mycelium strict
-fill 862 200 -5 863 200 -5 minecraft:tuff strict
-setblock 864 200 -5 minecraft:coarse_dirt strict
-fill 865 200 -5 876 200 -5 minecraft:mycelium strict
-setblock 877 200 -5 minecraft:pale_moss_block strict
-setblock 878 200 -5 minecraft:mycelium strict
-setblock 879 200 -5 minecraft:pale_moss_block strict
-fill 880 200 -5 889 200 -5 minecraft:mycelium strict
-fill 890 200 -5 891 200 -5 minecraft:pale_moss_block strict
-setblock 892 200 -5 minecraft:mycelium strict
-fill 893 200 -5 894 200 -5 minecraft:coarse_dirt strict
-fill 895 200 -5 898 200 -5 minecraft:mycelium strict
-setblock 899 200 -5 minecraft:pale_moss_block strict
-fill 900 200 -5 903 200 -5 minecraft:mycelium strict
-fill 904 200 -5 905 200 -5 minecraft:coarse_dirt strict
-setblock 906 200 -5 minecraft:mycelium strict
+fill 854 200 -5 866 200 -5 minecraft:podzol[snowy=true] strict
+setblock 867 200 -5 minecraft:soul_soil strict
+fill 868 200 -5 871 200 -5 minecraft:podzol[snowy=true] strict
+setblock 872 200 -5 minecraft:soul_soil strict
+fill 873 200 -5 879 200 -5 minecraft:podzol[snowy=true] strict
+setblock 880 200 -5 minecraft:muddy_mangrove_roots strict
+fill 881 200 -5 883 200 -5 minecraft:podzol[snowy=true] strict
+setblock 884 200 -5 minecraft:tuff strict
+setblock 885 200 -5 minecraft:deepslate_tiles strict
+setblock 886 200 -5 minecraft:tuff_bricks strict
+fill 887 200 -5 894 200 -5 minecraft:podzol[snowy=true] strict
+setblock 895 200 -5 minecraft:soul_soil strict
+fill 896 200 -5 900 200 -5 minecraft:podzol[snowy=true] strict
+setblock 901 200 -5 minecraft:soul_soil strict
+fill 902 200 -5 903 200 -5 minecraft:podzol[snowy=true] strict
+setblock 904 200 -5 minecraft:muddy_mangrove_roots strict
+fill 905 200 -5 906 200 -5 minecraft:podzol[snowy=true] strict
 fill 907 200 -5 910 200 -5 minecraft:dirt strict
-setblock 911 200 -5 minecraft:coarse_dirt strict
-setblock 912 200 -5 minecraft:mycelium strict
-setblock 913 200 -5 minecraft:podzol strict
+setblock 911 200 -5 minecraft:podzol[snowy=true] strict
+setblock 912 200 -5 minecraft:tuff strict
+setblock 913 200 -5 minecraft:podzol[snowy=true] strict
 fill 914 200 -5 928 200 -5 minecraft:dirt strict
 fill 832 200 -4 845 200 -4 minecraft:dirt strict
-fill 846 200 -4 849 200 -4 minecraft:moss_block strict
-fill 850 200 -4 851 200 -4 minecraft:mycelium strict
+setblock 846 200 -4 minecraft:podzol[snowy=true] strict
+setblock 847 200 -4 minecraft:soul_soil strict
+setblock 848 200 -4 minecraft:podzol[snowy=true] strict
+setblock 849 200 -4 minecraft:muddy_mangrove_roots strict
+fill 850 200 -4 851 200 -4 minecraft:podzol[snowy=true] strict
 setblock 852 200 -4 minecraft:dirt strict
-setblock 853 200 -4 minecraft:mycelium strict
-fill 854 200 -4 855 200 -4 minecraft:coarse_dirt strict
-fill 856 200 -4 860 200 -4 minecraft:mycelium strict
-setblock 861 200 -4 minecraft:coarse_dirt strict
-fill 862 200 -4 863 200 -4 minecraft:tuff strict
-setblock 864 200 -4 minecraft:coarse_dirt strict
-fill 865 200 -4 870 200 -4 minecraft:mycelium strict
-setblock 871 200 -4 minecraft:pale_moss_block strict
-setblock 872 200 -4 minecraft:mycelium strict
-fill 873 200 -4 877 200 -4 minecraft:coarse_dirt strict
-fill 878 200 -4 881 200 -4 minecraft:pale_moss_block strict
-fill 882 200 -4 893 200 -4 minecraft:mycelium strict
-setblock 894 200 -4 minecraft:coarse_dirt strict
-fill 895 200 -4 901 200 -4 minecraft:mycelium strict
-setblock 902 200 -4 minecraft:coarse_dirt strict
-setblock 903 200 -4 minecraft:mycelium strict
-setblock 904 200 -4 minecraft:podzol strict
-setblock 905 200 -4 minecraft:coarse_dirt strict
-setblock 906 200 -4 minecraft:mycelium strict
+fill 853 200 -4 865 200 -4 minecraft:podzol[snowy=true] strict
+setblock 866 200 -4 minecraft:soul_soil strict
+fill 867 200 -4 879 200 -4 minecraft:podzol[snowy=true] strict
+setblock 880 200 -4 minecraft:tuff strict
+setblock 881 200 -4 minecraft:muddy_mangrove_roots strict
+setblock 882 200 -4 minecraft:soul_soil strict
+setblock 883 200 -4 minecraft:podzol[snowy=true] strict
+setblock 884 200 -4 minecraft:tuff strict
+fill 885 200 -4 886 200 -4 minecraft:cobbled_deepslate strict
+fill 887 200 -4 893 200 -4 minecraft:podzol[snowy=true] strict
+setblock 894 200 -4 minecraft:soul_soil strict
+fill 895 200 -4 906 200 -4 minecraft:podzol[snowy=true] strict
 setblock 907 200 -4 minecraft:dirt strict
-setblock 908 200 -4 minecraft:mycelium strict
-setblock 909 200 -4 minecraft:moss_block strict
-setblock 910 200 -4 minecraft:mycelium strict
-fill 911 200 -4 913 200 -4 minecraft:coarse_dirt strict
+fill 908 200 -4 910 200 -4 minecraft:podzol[snowy=true] strict
+setblock 911 200 -4 minecraft:muddy_mangrove_roots strict
+fill 912 200 -4 913 200 -4 minecraft:podzol[snowy=true] strict
 fill 914 200 -4 928 200 -4 minecraft:dirt strict
 fill 832 200 -3 845 200 -3 minecraft:dirt strict
-fill 846 200 -3 853 200 -3 minecraft:moss_block strict
-setblock 854 200 -3 minecraft:coarse_dirt strict
-setblock 855 200 -3 minecraft:pale_moss_block strict
-fill 856 200 -3 861 200 -3 minecraft:mycelium strict
-setblock 862 200 -3 minecraft:coarse_dirt strict
-fill 863 200 -3 868 200 -3 minecraft:mycelium strict
-setblock 869 200 -3 minecraft:tuff strict
-setblock 870 200 -3 minecraft:mycelium strict
-setblock 871 200 -3 minecraft:pale_moss_block strict
-setblock 872 200 -3 minecraft:mycelium strict
-fill 873 200 -3 877 200 -3 minecraft:coarse_dirt strict
-setblock 878 200 -3 minecraft:tuff strict
-setblock 879 200 -3 minecraft:pale_moss_block strict
-fill 880 200 -3 881 200 -3 minecraft:tuff strict
-fill 882 200 -3 899 200 -3 minecraft:mycelium strict
+fill 846 200 -3 847 200 -3 minecraft:podzol[snowy=true] strict
+setblock 848 200 -3 minecraft:soul_soil strict
+fill 849 200 -3 867 200 -3 minecraft:podzol[snowy=true] strict
+fill 868 200 -3 869 200 -3 minecraft:soul_soil strict
+fill 870 200 -3 872 200 -3 minecraft:podzol[snowy=true] strict
+setblock 873 200 -3 minecraft:soul_soil strict
+setblock 874 200 -3 minecraft:podzol[snowy=true] strict
+setblock 875 200 -3 minecraft:muddy_mangrove_roots strict
+setblock 876 200 -3 minecraft:podzol[snowy=true] strict
+setblock 877 200 -3 minecraft:tuff strict
+setblock 878 200 -3 minecraft:podzol[snowy=true] strict
+setblock 879 200 -3 minecraft:soul_soil strict
+fill 880 200 -3 883 200 -3 minecraft:podzol[snowy=true] strict
+setblock 884 200 -3 minecraft:deepslate_tiles strict
+fill 885 200 -3 892 200 -3 minecraft:podzol[snowy=true] strict
+setblock 893 200 -3 minecraft:muddy_mangrove_roots strict
+fill 894 200 -3 897 200 -3 minecraft:podzol[snowy=true] strict
+setblock 898 200 -3 minecraft:tuff strict
+setblock 899 200 -3 minecraft:podzol[snowy=true] strict
 setblock 900 200 -3 minecraft:tuff strict
-fill 901 200 -3 904 200 -3 minecraft:mycelium strict
-setblock 905 200 -3 minecraft:coarse_dirt strict
-fill 906 200 -3 908 200 -3 minecraft:mycelium strict
-setblock 909 200 -3 minecraft:moss_block strict
-setblock 910 200 -3 minecraft:mycelium strict
-setblock 911 200 -3 minecraft:coarse_dirt strict
-setblock 912 200 -3 minecraft:podzol strict
-setblock 913 200 -3 minecraft:coarse_dirt strict
+setblock 901 200 -3 minecraft:podzol[snowy=true] strict
+setblock 902 200 -3 minecraft:soul_soil strict
+setblock 903 200 -3 minecraft:muddy_mangrove_roots strict
+fill 904 200 -3 913 200 -3 minecraft:podzol[snowy=true] strict
 fill 914 200 -3 928 200 -3 minecraft:dirt strict
 fill 832 200 -2 844 200 -2 minecraft:dirt strict
-setblock 845 200 -2 minecraft:mycelium strict
-fill 846 200 -2 848 200 -2 minecraft:moss_block strict
-setblock 849 200 -2 minecraft:mycelium strict
-setblock 850 200 -2 minecraft:moss_block strict
-fill 851 200 -2 852 200 -2 minecraft:mycelium strict
-setblock 853 200 -2 minecraft:moss_block strict
-setblock 854 200 -2 minecraft:coarse_dirt strict
-fill 855 200 -2 859 200 -2 minecraft:mycelium strict
-fill 860 200 -2 861 200 -2 minecraft:coarse_dirt strict
-setblock 862 200 -2 minecraft:mycelium strict
-fill 863 200 -2 864 200 -2 minecraft:pale_moss_block strict
-fill 865 200 -2 868 200 -2 minecraft:mycelium strict
-fill 869 200 -2 871 200 -2 minecraft:tuff strict
-fill 872 200 -2 876 200 -2 minecraft:mycelium strict
-fill 877 200 -2 882 200 -2 minecraft:pale_moss_block strict
-fill 883 200 -2 890 200 -2 minecraft:mycelium strict
-fill 891 200 -2 894 200 -2 minecraft:tuff strict
-fill 895 200 -2 899 200 -2 minecraft:mycelium strict
-setblock 900 200 -2 minecraft:tuff strict
-fill 901 200 -2 902 200 -2 minecraft:mycelium strict
-setblock 903 200 -2 minecraft:coarse_dirt strict
-setblock 904 200 -2 minecraft:mycelium strict
-fill 905 200 -2 906 200 -2 minecraft:coarse_dirt strict
-fill 907 200 -2 910 200 -2 minecraft:mycelium strict
-fill 911 200 -2 913 200 -2 minecraft:coarse_dirt strict
-setblock 914 200 -2 minecraft:mycelium strict
+setblock 845 200 -2 minecraft:soul_soil strict
+fill 846 200 -2 850 200 -2 minecraft:podzol[snowy=true] strict
+setblock 851 200 -2 minecraft:soul_soil strict
+fill 852 200 -2 862 200 -2 minecraft:podzol[snowy=true] strict
+setblock 863 200 -2 minecraft:muddy_mangrove_roots strict
+fill 864 200 -2 865 200 -2 minecraft:podzol[snowy=true] strict
+setblock 866 200 -2 minecraft:soul_soil strict
+fill 867 200 -2 882 200 -2 minecraft:podzol[snowy=true] strict
+setblock 883 200 -2 minecraft:tuff_bricks strict
+setblock 884 200 -2 minecraft:podzol[snowy=true] strict
+setblock 885 200 -2 minecraft:deepslate_tiles strict
+fill 886 200 -2 907 200 -2 minecraft:podzol[snowy=true] strict
+setblock 908 200 -2 minecraft:soul_soil strict
+fill 909 200 -2 910 200 -2 minecraft:podzol[snowy=true] strict
+setblock 911 200 -2 minecraft:tuff strict
+fill 912 200 -2 914 200 -2 minecraft:podzol[snowy=true] strict
 fill 915 200 -2 928 200 -2 minecraft:dirt strict
 fill 832 200 -1 844 200 -1 minecraft:dirt strict
-setblock 845 200 -1 minecraft:mycelium strict
-fill 846 200 -1 847 200 -1 minecraft:moss_block strict
-fill 848 200 -1 849 200 -1 minecraft:mycelium strict
-setblock 850 200 -1 minecraft:moss_block strict
-fill 851 200 -1 852 200 -1 minecraft:mycelium strict
-setblock 853 200 -1 minecraft:coarse_dirt strict
-fill 854 200 -1 855 200 -1 minecraft:pale_moss_block strict
-fill 856 200 -1 863 200 -1 minecraft:mycelium strict
-fill 864 200 -1 865 200 -1 minecraft:tuff strict
-setblock 866 200 -1 minecraft:pale_moss_block strict
-fill 867 200 -1 879 200 -1 minecraft:mycelium strict
-fill 880 200 -1 882 200 -1 minecraft:pale_moss_block strict
-fill 883 200 -1 884 200 -1 minecraft:coarse_dirt strict
-fill 885 200 -1 893 200 -1 minecraft:mycelium strict
-setblock 894 200 -1 minecraft:coarse_dirt strict
-setblock 895 200 -1 minecraft:tuff strict
-fill 896 200 -1 905 200 -1 minecraft:mycelium strict
-setblock 906 200 -1 minecraft:coarse_dirt strict
-setblock 907 200 -1 minecraft:mycelium strict
-fill 908 200 -1 909 200 -1 minecraft:coarse_dirt strict
-fill 910 200 -1 912 200 -1 minecraft:mycelium strict
-setblock 913 200 -1 minecraft:coarse_dirt strict
-setblock 914 200 -1 minecraft:mycelium strict
+fill 845 200 -1 862 200 -1 minecraft:podzol[snowy=true] strict
+fill 863 200 -1 864 200 -1 minecraft:soul_soil strict
+setblock 865 200 -1 minecraft:podzol[snowy=true] strict
+setblock 866 200 -1 minecraft:muddy_mangrove_roots strict
+fill 867 200 -1 882 200 -1 minecraft:podzol[snowy=true] strict
+setblock 883 200 -1 minecraft:muddy_mangrove_roots strict
+setblock 884 200 -1 minecraft:soul_soil strict
+fill 885 200 -1 886 200 -1 minecraft:podzol[snowy=true] strict
+setblock 887 200 -1 minecraft:muddy_mangrove_roots strict
+fill 888 200 -1 899 200 -1 minecraft:podzol[snowy=true] strict
+setblock 900 200 -1 minecraft:soul_soil strict
+setblock 901 200 -1 minecraft:podzol[snowy=true] strict
+setblock 902 200 -1 minecraft:soul_soil strict
+fill 903 200 -1 908 200 -1 minecraft:podzol[snowy=true] strict
+setblock 909 200 -1 minecraft:muddy_mangrove_roots strict
+fill 910 200 -1 914 200 -1 minecraft:podzol[snowy=true] strict
 fill 915 200 -1 928 200 -1 minecraft:dirt strict
 fill 832 200 0 844 200 0 minecraft:dirt strict
-setblock 845 200 0 minecraft:moss_block strict
-fill 846 200 0 847 200 0 minecraft:mycelium strict
-fill 848 200 0 850 200 0 minecraft:moss_block strict
-fill 851 200 0 852 200 0 minecraft:mycelium strict
-setblock 853 200 0 minecraft:coarse_dirt strict
-fill 854 200 0 855 200 0 minecraft:pale_moss_block strict
-setblock 856 200 0 minecraft:mycelium strict
-fill 857 200 0 858 200 0 minecraft:pale_moss_block strict
-fill 859 200 0 861 200 0 minecraft:mycelium strict
-setblock 862 200 0 minecraft:tuff strict
-setblock 863 200 0 minecraft:mycelium strict
-setblock 864 200 0 minecraft:tuff strict
-fill 865 200 0 868 200 0 minecraft:pale_moss_block strict
-fill 869 200 0 870 200 0 minecraft:mycelium strict
-setblock 871 200 0 minecraft:coarse_dirt strict
-fill 872 200 0 878 200 0 minecraft:mycelium strict
-fill 879 200 0 881 200 0 minecraft:pale_moss_block strict
-setblock 882 200 0 minecraft:tuff strict
-fill 883 200 0 885 200 0 minecraft:coarse_dirt strict
-setblock 886 200 0 minecraft:pale_moss_block strict
-fill 887 200 0 888 200 0 minecraft:mycelium strict
-setblock 889 200 0 minecraft:tuff strict
-fill 890 200 0 893 200 0 minecraft:mycelium strict
-fill 894 200 0 895 200 0 minecraft:coarse_dirt strict
-fill 896 200 0 898 200 0 minecraft:tuff strict
-setblock 899 200 0 minecraft:coarse_dirt strict
-setblock 900 200 0 minecraft:mycelium strict
-setblock 901 200 0 minecraft:pale_moss_block strict
-setblock 902 200 0 minecraft:coarse_dirt strict
-fill 903 200 0 905 200 0 minecraft:mycelium strict
-setblock 906 200 0 minecraft:coarse_dirt strict
-setblock 907 200 0 minecraft:moss_block strict
-setblock 908 200 0 minecraft:mycelium strict
-fill 909 200 0 912 200 0 minecraft:coarse_dirt strict
-setblock 913 200 0 minecraft:mycelium strict
-setblock 914 200 0 minecraft:moss_block strict
+fill 845 200 0 848 200 0 minecraft:podzol[snowy=true] strict
+setblock 849 200 0 minecraft:tuff strict
+fill 850 200 0 867 200 0 minecraft:podzol[snowy=true] strict
+setblock 868 200 0 minecraft:muddy_mangrove_roots strict
+setblock 869 200 0 minecraft:tuff strict
+setblock 870 200 0 minecraft:soul_soil strict
+setblock 871 200 0 minecraft:muddy_mangrove_roots strict
+fill 872 200 0 882 200 0 minecraft:podzol[snowy=true] strict
+fill 883 200 0 884 200 0 minecraft:tuff_bricks strict
+fill 885 200 0 899 200 0 minecraft:podzol[snowy=true] strict
+setblock 900 200 0 minecraft:soul_soil strict
+fill 901 200 0 908 200 0 minecraft:podzol[snowy=true] strict
+setblock 909 200 0 minecraft:soul_soil strict
+setblock 910 200 0 minecraft:muddy_mangrove_roots strict
+setblock 911 200 0 minecraft:tuff strict
+fill 912 200 0 914 200 0 minecraft:podzol[snowy=true] strict
 fill 915 200 0 928 200 0 minecraft:dirt strict
 fill 832 200 1 844 200 1 minecraft:dirt strict
-fill 845 200 1 847 200 1 minecraft:moss_block strict
-fill 848 200 1 850 200 1 minecraft:mycelium strict
-setblock 851 200 1 minecraft:coarse_dirt strict
-fill 852 200 1 853 200 1 minecraft:podzol strict
-setblock 854 200 1 minecraft:pale_moss_block strict
-fill 855 200 1 857 200 1 minecraft:mycelium strict
-setblock 858 200 1 minecraft:pale_moss_block strict
-fill 859 200 1 862 200 1 minecraft:mycelium strict
-fill 863 200 1 867 200 1 minecraft:pale_moss_block strict
-fill 868 200 1 869 200 1 minecraft:mycelium strict
-setblock 870 200 1 minecraft:coarse_dirt strict
-fill 871 200 1 878 200 1 minecraft:mycelium strict
-fill 879 200 1 881 200 1 minecraft:pale_moss_block strict
-setblock 882 200 1 minecraft:coarse_dirt strict
-setblock 883 200 1 minecraft:mycelium strict
-setblock 884 200 1 minecraft:pale_moss_block strict
-fill 885 200 1 893 200 1 minecraft:mycelium strict
-setblock 894 200 1 minecraft:coarse_dirt strict
-setblock 895 200 1 minecraft:mycelium strict
-setblock 896 200 1 minecraft:coarse_dirt strict
-setblock 897 200 1 minecraft:tuff strict
-setblock 898 200 1 minecraft:mycelium strict
-setblock 899 200 1 minecraft:coarse_dirt strict
-fill 900 200 1 905 200 1 minecraft:mycelium strict
-setblock 906 200 1 minecraft:coarse_dirt strict
-setblock 907 200 1 minecraft:moss_block strict
-setblock 908 200 1 minecraft:mycelium strict
-setblock 909 200 1 minecraft:coarse_dirt strict
-setblock 910 200 1 minecraft:podzol strict
-setblock 911 200 1 minecraft:coarse_dirt strict
-fill 912 200 1 914 200 1 minecraft:mycelium strict
+fill 845 200 1 846 200 1 minecraft:muddy_mangrove_roots strict
+fill 847 200 1 849 200 1 minecraft:podzol[snowy=true] strict
+setblock 850 200 1 minecraft:tuff strict
+setblock 851 200 1 minecraft:muddy_mangrove_roots strict
+fill 852 200 1 866 200 1 minecraft:podzol[snowy=true] strict
+setblock 867 200 1 minecraft:soul_soil strict
+fill 868 200 1 882 200 1 minecraft:podzol[snowy=true] strict
+setblock 883 200 1 minecraft:cobbled_deepslate strict
+setblock 884 200 1 minecraft:tuff_bricks strict
+fill 885 200 1 887 200 1 minecraft:podzol[snowy=true] strict
+setblock 888 200 1 minecraft:muddy_mangrove_roots strict
+fill 889 200 1 911 200 1 minecraft:podzol[snowy=true] strict
+setblock 912 200 1 minecraft:tuff strict
+fill 913 200 1 914 200 1 minecraft:podzol[snowy=true] strict
 fill 915 200 1 928 200 1 minecraft:dirt strict
 fill 832 200 2 844 200 2 minecraft:dirt strict
-fill 845 200 2 848 200 2 minecraft:moss_block strict
-fill 849 200 2 850 200 2 minecraft:mycelium strict
-fill 851 200 2 852 200 2 minecraft:podzol strict
-setblock 853 200 2 minecraft:coarse_dirt strict
-fill 854 200 2 856 200 2 minecraft:mycelium strict
-setblock 857 200 2 minecraft:pale_moss_block strict
-fill 858 200 2 862 200 2 minecraft:mycelium strict
-fill 863 200 2 866 200 2 minecraft:pale_moss_block strict
-setblock 867 200 2 minecraft:coarse_dirt strict
-fill 868 200 2 872 200 2 minecraft:mycelium strict
-setblock 873 200 2 minecraft:tuff strict
-fill 874 200 2 879 200 2 minecraft:mycelium strict
-fill 880 200 2 882 200 2 minecraft:pale_moss_block strict
-fill 883 200 2 890 200 2 minecraft:mycelium strict
-setblock 891 200 2 minecraft:tuff strict
-fill 892 200 2 903 200 2 minecraft:mycelium strict
-fill 904 200 2 905 200 2 minecraft:tuff strict
-fill 906 200 2 909 200 2 minecraft:coarse_dirt strict
-fill 910 200 2 911 200 2 minecraft:podzol strict
-setblock 912 200 2 minecraft:coarse_dirt strict
-setblock 913 200 2 minecraft:mycelium strict
-setblock 914 200 2 minecraft:moss_block strict
+fill 845 200 2 850 200 2 minecraft:podzol[snowy=true] strict
+fill 851 200 2 852 200 2 minecraft:soul_soil strict
+setblock 853 200 2 minecraft:muddy_mangrove_roots strict
+fill 854 200 2 862 200 2 minecraft:podzol[snowy=true] strict
+setblock 863 200 2 minecraft:muddy_mangrove_roots strict
+fill 864 200 2 866 200 2 minecraft:podzol[snowy=true] strict
+fill 867 200 2 868 200 2 minecraft:muddy_mangrove_roots strict
+fill 869 200 2 870 200 2 minecraft:podzol[snowy=true] strict
+setblock 871 200 2 minecraft:soul_soil strict
+fill 872 200 2 881 200 2 minecraft:podzol[snowy=true] strict
+setblock 882 200 2 minecraft:cobbled_deepslate strict
+setblock 883 200 2 minecraft:tuff_bricks strict
+setblock 884 200 2 minecraft:soul_soil strict
+fill 885 200 2 898 200 2 minecraft:podzol[snowy=true] strict
+setblock 899 200 2 minecraft:muddy_mangrove_roots strict
+fill 900 200 2 901 200 2 minecraft:podzol[snowy=true] strict
+setblock 902 200 2 minecraft:muddy_mangrove_roots strict
+fill 903 200 2 913 200 2 minecraft:podzol[snowy=true] strict
+setblock 914 200 2 minecraft:muddy_mangrove_roots strict
 fill 915 200 2 928 200 2 minecraft:dirt strict
 fill 832 200 3 844 200 3 minecraft:dirt strict
-setblock 845 200 3 minecraft:moss_block strict
-fill 846 200 3 847 200 3 minecraft:mycelium strict
-setblock 848 200 3 minecraft:moss_block strict
-setblock 849 200 3 minecraft:podzol strict
-setblock 850 200 3 minecraft:coarse_dirt strict
-fill 851 200 3 852 200 3 minecraft:podzol strict
-fill 853 200 3 862 200 3 minecraft:mycelium strict
-fill 863 200 3 865 200 3 minecraft:pale_moss_block strict
-setblock 866 200 3 minecraft:mycelium strict
-fill 867 200 3 868 200 3 minecraft:coarse_dirt strict
-fill 869 200 3 870 200 3 minecraft:mycelium strict
-fill 871 200 3 874 200 3 minecraft:pale_moss_block strict
-fill 875 200 3 878 200 3 minecraft:mycelium strict
-fill 879 200 3 881 200 3 minecraft:pale_moss_block strict
-fill 882 200 3 886 200 3 minecraft:mycelium strict
-fill 887 200 3 889 200 3 minecraft:coarse_dirt strict
-fill 890 200 3 891 200 3 minecraft:tuff strict
-fill 892 200 3 904 200 3 minecraft:mycelium strict
-setblock 905 200 3 minecraft:tuff strict
-fill 906 200 3 907 200 3 minecraft:coarse_dirt strict
-fill 908 200 3 911 200 3 minecraft:podzol strict
-setblock 912 200 3 minecraft:coarse_dirt strict
-fill 913 200 3 914 200 3 minecraft:moss_block strict
+setblock 845 200 3 minecraft:muddy_mangrove_roots strict
+setblock 846 200 3 minecraft:podzol[snowy=true] strict
+setblock 847 200 3 minecraft:muddy_mangrove_roots strict
+fill 848 200 3 850 200 3 minecraft:podzol[snowy=true] strict
+setblock 851 200 3 minecraft:soul_soil strict
+fill 852 200 3 864 200 3 minecraft:podzol[snowy=true] strict
+setblock 865 200 3 minecraft:muddy_mangrove_roots strict
+fill 866 200 3 881 200 3 minecraft:podzol[snowy=true] strict
+setblock 882 200 3 minecraft:deepslate_tiles strict
+setblock 883 200 3 minecraft:tuff_bricks strict
+fill 884 200 3 894 200 3 minecraft:podzol[snowy=true] strict
+setblock 895 200 3 minecraft:soul_soil strict
+fill 896 200 3 897 200 3 minecraft:podzol[snowy=true] strict
+setblock 898 200 3 minecraft:muddy_mangrove_roots strict
+fill 899 200 3 914 200 3 minecraft:podzol[snowy=true] strict
 fill 915 200 3 928 200 3 minecraft:dirt strict
 fill 832 200 4 844 200 4 minecraft:dirt strict
-setblock 845 200 4 minecraft:moss_block strict
-setblock 846 200 4 minecraft:mycelium strict
-setblock 847 200 4 minecraft:moss_block strict
-fill 848 200 4 850 200 4 minecraft:mycelium strict
-fill 851 200 4 852 200 4 minecraft:coarse_dirt strict
-fill 853 200 4 854 200 4 minecraft:mycelium strict
-setblock 855 200 4 minecraft:pale_moss_block strict
-fill 856 200 4 857 200 4 minecraft:mycelium strict
-setblock 858 200 4 minecraft:tuff strict
-fill 859 200 4 862 200 4 minecraft:mycelium strict
-fill 863 200 4 865 200 4 minecraft:pale_moss_block strict
-setblock 866 200 4 minecraft:mycelium strict
-fill 867 200 4 868 200 4 minecraft:coarse_dirt strict
-setblock 869 200 4 minecraft:pale_moss_block strict
-fill 870 200 4 872 200 4 minecraft:tuff strict
-fill 873 200 4 874 200 4 minecraft:pale_moss_block strict
-fill 875 200 4 878 200 4 minecraft:mycelium strict
-setblock 879 200 4 minecraft:pale_moss_block strict
-setblock 880 200 4 minecraft:tuff strict
-fill 881 200 4 882 200 4 minecraft:pale_moss_block strict
-fill 883 200 4 886 200 4 minecraft:mycelium strict
-setblock 887 200 4 minecraft:coarse_dirt strict
-setblock 888 200 4 minecraft:mycelium strict
-fill 889 200 4 890 200 4 minecraft:coarse_dirt strict
-setblock 891 200 4 minecraft:tuff strict
-fill 892 200 4 904 200 4 minecraft:mycelium strict
-setblock 905 200 4 minecraft:coarse_dirt strict
-setblock 906 200 4 minecraft:mycelium strict
-setblock 907 200 4 minecraft:coarse_dirt strict
-setblock 908 200 4 minecraft:mycelium strict
-fill 909 200 4 911 200 4 minecraft:coarse_dirt strict
-setblock 912 200 4 minecraft:mycelium strict
-setblock 913 200 4 minecraft:moss_block strict
-setblock 914 200 4 minecraft:mycelium strict
+setblock 845 200 4 minecraft:muddy_mangrove_roots strict
+fill 846 200 4 847 200 4 minecraft:podzol[snowy=true] strict
+fill 848 200 4 849 200 4 minecraft:soul_soil strict
+fill 850 200 4 851 200 4 minecraft:podzol[snowy=true] strict
+setblock 852 200 4 minecraft:muddy_mangrove_roots strict
+fill 853 200 4 856 200 4 minecraft:podzol[snowy=true] strict
+fill 857 200 4 858 200 4 minecraft:soul_soil strict
+fill 859 200 4 863 200 4 minecraft:podzol[snowy=true] strict
+setblock 864 200 4 minecraft:soul_soil strict
+fill 865 200 4 866 200 4 minecraft:tuff strict
+setblock 867 200 4 minecraft:muddy_mangrove_roots strict
+fill 868 200 4 874 200 4 minecraft:podzol[snowy=true] strict
+setblock 875 200 4 minecraft:soul_soil strict
+fill 876 200 4 882 200 4 minecraft:podzol[snowy=true] strict
+setblock 883 200 4 minecraft:cobbled_deepslate strict
+setblock 884 200 4 minecraft:tuff_bricks strict
+fill 885 200 4 893 200 4 minecraft:podzol[snowy=true] strict
+setblock 894 200 4 minecraft:soul_soil strict
+fill 895 200 4 897 200 4 minecraft:podzol[snowy=true] strict
+setblock 898 200 4 minecraft:soul_soil strict
+fill 899 200 4 914 200 4 minecraft:podzol[snowy=true] strict
 fill 915 200 4 928 200 4 minecraft:dirt strict
 fill 832 200 5 844 200 5 minecraft:dirt strict
-setblock 845 200 5 minecraft:moss_block strict
-setblock 846 200 5 minecraft:mycelium strict
-setblock 847 200 5 minecraft:moss_block strict
-setblock 848 200 5 minecraft:podzol strict
-setblock 849 200 5 minecraft:moss_block strict
-setblock 850 200 5 minecraft:mycelium strict
-fill 851 200 5 852 200 5 minecraft:coarse_dirt strict
-fill 853 200 5 857 200 5 minecraft:mycelium strict
-setblock 858 200 5 minecraft:tuff strict
-setblock 859 200 5 minecraft:mycelium strict
-setblock 860 200 5 minecraft:tuff strict
-fill 861 200 5 862 200 5 minecraft:mycelium strict
-fill 863 200 5 865 200 5 minecraft:pale_moss_block strict
-fill 866 200 5 867 200 5 minecraft:mycelium strict
-setblock 868 200 5 minecraft:coarse_dirt strict
-setblock 869 200 5 minecraft:mycelium strict
-fill 870 200 5 872 200 5 minecraft:tuff strict
-fill 873 200 5 874 200 5 minecraft:pale_moss_block strict
-fill 875 200 5 879 200 5 minecraft:mycelium strict
-setblock 880 200 5 minecraft:tuff strict
-setblock 881 200 5 minecraft:pale_moss_block strict
-fill 882 200 5 886 200 5 minecraft:mycelium strict
-fill 887 200 5 890 200 5 minecraft:coarse_dirt strict
-setblock 891 200 5 minecraft:tuff strict
-fill 892 200 5 906 200 5 minecraft:mycelium strict
-setblock 907 200 5 minecraft:coarse_dirt strict
-setblock 908 200 5 minecraft:mycelium strict
-setblock 909 200 5 minecraft:podzol strict
-fill 910 200 5 912 200 5 minecraft:coarse_dirt strict
-setblock 913 200 5 minecraft:mycelium strict
-setblock 914 200 5 minecraft:moss_block strict
+fill 845 200 5 846 200 5 minecraft:podzol[snowy=true] strict
+setblock 847 200 5 minecraft:tuff strict
+setblock 848 200 5 minecraft:soul_soil strict
+fill 849 200 5 852 200 5 minecraft:podzol[snowy=true] strict
+setblock 853 200 5 minecraft:muddy_mangrove_roots strict
+fill 854 200 5 861 200 5 minecraft:podzol[snowy=true] strict
+setblock 862 200 5 minecraft:muddy_mangrove_roots strict
+fill 863 200 5 865 200 5 minecraft:podzol[snowy=true] strict
+setblock 866 200 5 minecraft:muddy_mangrove_roots strict
+fill 867 200 5 876 200 5 minecraft:podzol[snowy=true] strict
+setblock 877 200 5 minecraft:soul_soil strict
+setblock 878 200 5 minecraft:podzol[snowy=true] strict
+setblock 879 200 5 minecraft:soul_soil strict
+setblock 880 200 5 minecraft:muddy_mangrove_roots strict
+setblock 881 200 5 minecraft:podzol[snowy=true] strict
+setblock 882 200 5 minecraft:cobbled_deepslate strict
+setblock 883 200 5 minecraft:deepslate_tiles strict
+setblock 884 200 5 minecraft:cobbled_deepslate strict
+fill 885 200 5 893 200 5 minecraft:podzol[snowy=true] strict
+setblock 894 200 5 minecraft:soul_soil strict
+fill 895 200 5 896 200 5 minecraft:podzol[snowy=true] strict
+setblock 897 200 5 minecraft:soul_soil strict
+setblock 898 200 5 minecraft:tuff strict
+fill 899 200 5 914 200 5 minecraft:podzol[snowy=true] strict
 fill 915 200 5 928 200 5 minecraft:dirt strict
 fill 832 200 6 844 200 6 minecraft:dirt strict
-setblock 845 200 6 minecraft:moss_block strict
-setblock 846 200 6 minecraft:podzol strict
-setblock 847 200 6 minecraft:moss_block strict
-fill 848 200 6 849 200 6 minecraft:podzol strict
-setblock 850 200 6 minecraft:moss_block strict
-setblock 851 200 6 minecraft:mycelium strict
-setblock 852 200 6 minecraft:coarse_dirt strict
-fill 853 200 6 854 200 6 minecraft:tuff strict
-fill 855 200 6 856 200 6 minecraft:mycelium strict
-setblock 857 200 6 minecraft:coarse_dirt strict
-fill 858 200 6 860 200 6 minecraft:mycelium strict
-setblock 861 200 6 minecraft:tuff strict
-setblock 862 200 6 minecraft:mycelium strict
-fill 863 200 6 864 200 6 minecraft:pale_moss_block strict
-setblock 865 200 6 minecraft:coarse_dirt strict
-setblock 866 200 6 minecraft:mycelium strict
-setblock 867 200 6 minecraft:coarse_dirt strict
-fill 868 200 6 872 200 6 minecraft:tuff strict
-setblock 873 200 6 minecraft:coarse_dirt strict
-fill 874 200 6 880 200 6 minecraft:mycelium strict
-setblock 881 200 6 minecraft:pale_moss_block strict
-fill 882 200 6 884 200 6 minecraft:mycelium strict
-fill 885 200 6 886 200 6 minecraft:pale_moss_block strict
-fill 887 200 6 890 200 6 minecraft:coarse_dirt strict
-fill 891 200 6 892 200 6 minecraft:tuff strict
-fill 893 200 6 900 200 6 minecraft:mycelium strict
-fill 901 200 6 904 200 6 minecraft:coarse_dirt strict
-fill 905 200 6 906 200 6 minecraft:mycelium strict
-setblock 907 200 6 minecraft:coarse_dirt strict
-setblock 908 200 6 minecraft:mycelium strict
-setblock 909 200 6 minecraft:coarse_dirt strict
-fill 910 200 6 913 200 6 minecraft:mycelium strict
-setblock 914 200 6 minecraft:moss_block strict
+fill 845 200 6 846 200 6 minecraft:muddy_mangrove_roots strict
+fill 847 200 6 851 200 6 minecraft:podzol[snowy=true] strict
+fill 852 200 6 853 200 6 minecraft:muddy_mangrove_roots strict
+fill 854 200 6 861 200 6 minecraft:podzol[snowy=true] strict
+setblock 862 200 6 minecraft:soul_soil strict
+fill 863 200 6 864 200 6 minecraft:muddy_mangrove_roots strict
+fill 865 200 6 871 200 6 minecraft:podzol[snowy=true] strict
+setblock 872 200 6 minecraft:muddy_mangrove_roots strict
+fill 873 200 6 874 200 6 minecraft:podzol[snowy=true] strict
+setblock 875 200 6 minecraft:soul_soil strict
+fill 876 200 6 877 200 6 minecraft:podzol[snowy=true] strict
+setblock 878 200 6 minecraft:soul_soil strict
+fill 879 200 6 881 200 6 minecraft:podzol[snowy=true] strict
+setblock 882 200 6 minecraft:deepslate_tiles strict
+setblock 883 200 6 minecraft:cobbled_deepslate strict
+fill 884 200 6 894 200 6 minecraft:podzol[snowy=true] strict
+setblock 895 200 6 minecraft:soul_soil strict
+fill 896 200 6 914 200 6 minecraft:podzol[snowy=true] strict
 fill 915 200 6 928 200 6 minecraft:dirt strict
 fill 832 200 7 844 200 7 minecraft:dirt strict
-setblock 845 200 7 minecraft:mycelium strict
-fill 846 200 7 847 200 7 minecraft:moss_block strict
-setblock 848 200 7 minecraft:mycelium strict
-fill 849 200 7 850 200 7 minecraft:moss_block strict
-setblock 851 200 7 minecraft:mycelium strict
-setblock 852 200 7 minecraft:coarse_dirt strict
-fill 853 200 7 854 200 7 minecraft:tuff strict
-setblock 855 200 7 minecraft:mycelium strict
-fill 856 200 7 857 200 7 minecraft:coarse_dirt strict
-fill 858 200 7 861 200 7 minecraft:tuff strict
-setblock 862 200 7 minecraft:mycelium strict
-fill 863 200 7 864 200 7 minecraft:pale_moss_block strict
-setblock 865 200 7 minecraft:mycelium strict
-setblock 866 200 7 minecraft:tuff strict
-setblock 867 200 7 minecraft:coarse_dirt strict
-fill 868 200 7 872 200 7 minecraft:tuff strict
-fill 873 200 7 874 200 7 minecraft:coarse_dirt strict
-setblock 875 200 7 minecraft:tuff strict
-fill 876 200 7 878 200 7 minecraft:mycelium strict
-setblock 879 200 7 minecraft:pale_moss_block strict
-setblock 880 200 7 minecraft:mycelium strict
-fill 881 200 7 882 200 7 minecraft:pale_moss_block strict
-setblock 883 200 7 minecraft:mycelium strict
-setblock 884 200 7 minecraft:pale_moss_block strict
-setblock 885 200 7 minecraft:mycelium strict
-setblock 886 200 7 minecraft:coarse_dirt strict
-setblock 887 200 7 minecraft:pale_moss_block strict
-setblock 888 200 7 minecraft:coarse_dirt strict
-fill 889 200 7 891 200 7 minecraft:mycelium strict
-setblock 892 200 7 minecraft:coarse_dirt strict
-setblock 893 200 7 minecraft:tuff strict
-fill 894 200 7 899 200 7 minecraft:mycelium strict
-fill 900 200 7 904 200 7 minecraft:coarse_dirt strict
-fill 905 200 7 906 200 7 minecraft:mycelium strict
-setblock 907 200 7 minecraft:coarse_dirt strict
-fill 908 200 7 910 200 7 minecraft:mycelium strict
-setblock 911 200 7 minecraft:podzol strict
-fill 912 200 7 914 200 7 minecraft:moss_block strict
+setblock 845 200 7 minecraft:podzol[snowy=true] strict
+fill 846 200 7 847 200 7 minecraft:soul_soil strict
+fill 848 200 7 852 200 7 minecraft:podzol[snowy=true] strict
+setblock 853 200 7 minecraft:muddy_mangrove_roots strict
+fill 854 200 7 860 200 7 minecraft:podzol[snowy=true] strict
+setblock 861 200 7 minecraft:muddy_mangrove_roots strict
+setblock 862 200 7 minecraft:podzol[snowy=true] strict
+setblock 863 200 7 minecraft:muddy_mangrove_roots strict
+setblock 864 200 7 minecraft:soul_soil strict
+fill 865 200 7 866 200 7 minecraft:podzol[snowy=true] strict
+setblock 867 200 7 minecraft:soul_soil strict
+fill 868 200 7 881 200 7 minecraft:podzol[snowy=true] strict
+setblock 882 200 7 minecraft:tuff_bricks strict
+setblock 883 200 7 minecraft:cobbled_deepslate strict
+fill 884 200 7 897 200 7 minecraft:podzol[snowy=true] strict
+setblock 898 200 7 minecraft:muddy_mangrove_roots strict
+fill 899 200 7 912 200 7 minecraft:podzol[snowy=true] strict
+setblock 913 200 7 minecraft:soul_soil strict
+setblock 914 200 7 minecraft:podzol[snowy=true] strict
 fill 915 200 7 928 200 7 minecraft:dirt strict
 fill 832 200 8 844 200 8 minecraft:dirt strict
-setblock 845 200 8 minecraft:podzol strict
-setblock 846 200 8 minecraft:coarse_dirt strict
-setblock 847 200 8 minecraft:moss_block strict
-setblock 848 200 8 minecraft:podzol strict
-fill 849 200 8 851 200 8 minecraft:mycelium strict
-setblock 852 200 8 minecraft:coarse_dirt strict
-fill 853 200 8 854 200 8 minecraft:pale_moss_block strict
-fill 855 200 8 858 200 8 minecraft:mycelium strict
-fill 859 200 8 860 200 8 minecraft:tuff strict
-fill 861 200 8 868 200 8 minecraft:mycelium strict
-setblock 869 200 8 minecraft:tuff strict
-fill 870 200 8 873 200 8 minecraft:mycelium strict
-setblock 874 200 8 minecraft:coarse_dirt strict
-setblock 875 200 8 minecraft:mycelium strict
-setblock 876 200 8 minecraft:tuff strict
-fill 877 200 8 887 200 8 minecraft:mycelium strict
-setblock 888 200 8 minecraft:tuff strict
-fill 889 200 8 906 200 8 minecraft:mycelium strict
-setblock 907 200 8 minecraft:coarse_dirt strict
-fill 908 200 8 909 200 8 minecraft:mycelium strict
-fill 910 200 8 911 200 8 minecraft:moss_block strict
-fill 912 200 8 913 200 8 minecraft:podzol strict
-setblock 914 200 8 minecraft:moss_block strict
+fill 845 200 8 848 200 8 minecraft:podzol[snowy=true] strict
+setblock 849 200 8 minecraft:soul_soil strict
+fill 850 200 8 857 200 8 minecraft:podzol[snowy=true] strict
+fill 858 200 8 859 200 8 minecraft:muddy_mangrove_roots strict
+fill 860 200 8 867 200 8 minecraft:podzol[snowy=true] strict
+fill 868 200 8 869 200 8 minecraft:muddy_mangrove_roots strict
+fill 870 200 8 872 200 8 minecraft:podzol[snowy=true] strict
+setblock 873 200 8 minecraft:muddy_mangrove_roots strict
+fill 874 200 8 881 200 8 minecraft:podzol[snowy=true] strict
+fill 882 200 8 883 200 8 minecraft:deepslate_tiles strict
+setblock 884 200 8 minecraft:cobbled_deepslate strict
+fill 885 200 8 887 200 8 minecraft:podzol[snowy=true] strict
+setblock 888 200 8 minecraft:muddy_mangrove_roots strict
+fill 889 200 8 891 200 8 minecraft:podzol[snowy=true] strict
+setblock 892 200 8 minecraft:soul_soil strict
+fill 893 200 8 897 200 8 minecraft:podzol[snowy=true] strict
+setblock 898 200 8 minecraft:soul_soil strict
+fill 899 200 8 900 200 8 minecraft:podzol[snowy=true] strict
+setblock 901 200 8 minecraft:soul_soil strict
+fill 902 200 8 914 200 8 minecraft:podzol[snowy=true] strict
 fill 915 200 8 928 200 8 minecraft:dirt strict
 fill 832 200 9 844 200 9 minecraft:dirt strict
-fill 845 200 9 846 200 9 minecraft:podzol strict
-setblock 847 200 9 minecraft:coarse_dirt strict
-fill 848 200 9 849 200 9 minecraft:podzol strict
-setblock 850 200 9 minecraft:coarse_dirt strict
-setblock 851 200 9 minecraft:mycelium strict
-setblock 852 200 9 minecraft:moss_block strict
-setblock 853 200 9 minecraft:mycelium strict
-setblock 854 200 9 minecraft:pale_moss_block strict
-fill 855 200 9 858 200 9 minecraft:mycelium strict
-fill 859 200 9 860 200 9 minecraft:tuff strict
-fill 861 200 9 868 200 9 minecraft:mycelium strict
-setblock 869 200 9 minecraft:tuff strict
-fill 870 200 9 872 200 9 minecraft:mycelium strict
-setblock 873 200 9 minecraft:pale_moss_block strict
-setblock 874 200 9 minecraft:mycelium strict
-fill 875 200 9 876 200 9 minecraft:tuff strict
-fill 877 200 9 885 200 9 minecraft:mycelium strict
-setblock 886 200 9 minecraft:coarse_dirt strict
-fill 887 200 9 889 200 9 minecraft:tuff strict
-fill 890 200 9 894 200 9 minecraft:mycelium strict
-fill 895 200 9 896 200 9 minecraft:tuff strict
-fill 897 200 9 905 200 9 minecraft:mycelium strict
-setblock 906 200 9 minecraft:tuff strict
-setblock 907 200 9 minecraft:coarse_dirt strict
-setblock 908 200 9 minecraft:mycelium strict
-fill 909 200 9 910 200 9 minecraft:moss_block strict
-setblock 911 200 9 minecraft:mycelium strict
-setblock 912 200 9 minecraft:podzol strict
-setblock 913 200 9 minecraft:coarse_dirt strict
-setblock 914 200 9 minecraft:podzol strict
+fill 845 200 9 858 200 9 minecraft:podzol[snowy=true] strict
+setblock 859 200 9 minecraft:soul_soil strict
+fill 860 200 9 870 200 9 minecraft:podzol[snowy=true] strict
+setblock 871 200 9 minecraft:muddy_mangrove_roots strict
+fill 872 200 9 873 200 9 minecraft:soul_soil strict
+setblock 874 200 9 minecraft:podzol[snowy=true] strict
+setblock 875 200 9 minecraft:soul_soil strict
+fill 876 200 9 881 200 9 minecraft:podzol[snowy=true] strict
+fill 882 200 9 883 200 9 minecraft:tuff_bricks strict
+setblock 884 200 9 minecraft:podzol[snowy=true] strict
+setblock 885 200 9 minecraft:soul_soil strict
+fill 886 200 9 896 200 9 minecraft:podzol[snowy=true] strict
+setblock 897 200 9 minecraft:muddy_mangrove_roots strict
+setblock 898 200 9 minecraft:soul_soil strict
+setblock 899 200 9 minecraft:podzol[snowy=true] strict
+setblock 900 200 9 minecraft:soul_soil strict
+setblock 901 200 9 minecraft:muddy_mangrove_roots strict
+fill 902 200 9 914 200 9 minecraft:podzol[snowy=true] strict
 fill 915 200 9 928 200 9 minecraft:dirt strict
 fill 832 200 10 844 200 10 minecraft:dirt strict
-fill 845 200 10 847 200 10 minecraft:coarse_dirt strict
-setblock 848 200 10 minecraft:moss_block strict
-fill 849 200 10 850 200 10 minecraft:coarse_dirt strict
-setblock 851 200 10 minecraft:mycelium strict
-setblock 852 200 10 minecraft:coarse_dirt strict
-setblock 853 200 10 minecraft:mycelium strict
-setblock 854 200 10 minecraft:coarse_dirt strict
-setblock 855 200 10 minecraft:pale_moss_block strict
-fill 856 200 10 857 200 10 minecraft:mycelium strict
-fill 858 200 10 860 200 10 minecraft:tuff strict
-fill 861 200 10 866 200 10 minecraft:mycelium strict
-fill 867 200 10 868 200 10 minecraft:pale_moss_block strict
-fill 869 200 10 870 200 10 minecraft:mycelium strict
-setblock 871 200 10 minecraft:tuff strict
-fill 872 200 10 876 200 10 minecraft:mycelium strict
-setblock 877 200 10 minecraft:coarse_dirt strict
-fill 878 200 10 892 200 10 minecraft:mycelium strict
-fill 893 200 10 895 200 10 minecraft:pale_moss_block strict
-fill 896 200 10 904 200 10 minecraft:mycelium strict
-setblock 905 200 10 minecraft:coarse_dirt strict
-setblock 906 200 10 minecraft:tuff strict
-fill 907 200 10 908 200 10 minecraft:coarse_dirt strict
-setblock 909 200 10 minecraft:moss_block strict
-fill 910 200 10 913 200 10 minecraft:mycelium strict
-setblock 914 200 10 minecraft:moss_block strict
+setblock 845 200 10 minecraft:muddy_mangrove_roots strict
+fill 846 200 10 859 200 10 minecraft:podzol[snowy=true] strict
+setblock 860 200 10 minecraft:soul_soil strict
+fill 861 200 10 867 200 10 minecraft:podzol[snowy=true] strict
+setblock 868 200 10 minecraft:muddy_mangrove_roots strict
+fill 869 200 10 870 200 10 minecraft:soul_soil strict
+setblock 871 200 10 minecraft:muddy_mangrove_roots strict
+setblock 872 200 10 minecraft:soul_soil strict
+fill 873 200 10 881 200 10 minecraft:podzol[snowy=true] strict
+setblock 882 200 10 minecraft:cobbled_deepslate strict
+fill 883 200 10 888 200 10 minecraft:podzol[snowy=true] strict
+setblock 889 200 10 minecraft:muddy_mangrove_roots strict
+setblock 890 200 10 minecraft:podzol[snowy=true] strict
+setblock 891 200 10 minecraft:soul_soil strict
+fill 892 200 10 896 200 10 minecraft:podzol[snowy=true] strict
+setblock 897 200 10 minecraft:soul_soil strict
+fill 898 200 10 900 200 10 minecraft:podzol[snowy=true] strict
+setblock 901 200 10 minecraft:muddy_mangrove_roots strict
+setblock 902 200 10 minecraft:soul_soil strict
+fill 903 200 10 914 200 10 minecraft:podzol[snowy=true] strict
 fill 915 200 10 928 200 10 minecraft:dirt strict
 fill 832 200 11 844 200 11 minecraft:dirt strict
-setblock 845 200 11 minecraft:mycelium strict
-setblock 846 200 11 minecraft:moss_block strict
-setblock 847 200 11 minecraft:podzol strict
-setblock 848 200 11 minecraft:mycelium strict
-setblock 849 200 11 minecraft:podzol strict
-setblock 850 200 11 minecraft:mycelium strict
-fill 851 200 11 852 200 11 minecraft:coarse_dirt strict
-setblock 853 200 11 minecraft:mycelium strict
-setblock 854 200 11 minecraft:coarse_dirt strict
-fill 855 200 11 857 200 11 minecraft:mycelium strict
-fill 858 200 11 859 200 11 minecraft:tuff strict
-fill 860 200 11 866 200 11 minecraft:mycelium strict
-fill 867 200 11 868 200 11 minecraft:pale_moss_block strict
-fill 869 200 11 870 200 11 minecraft:mycelium strict
-setblock 871 200 11 minecraft:tuff strict
-fill 872 200 11 873 200 11 minecraft:mycelium strict
-setblock 874 200 11 minecraft:pale_moss_block strict
-setblock 875 200 11 minecraft:mycelium strict
-fill 876 200 11 877 200 11 minecraft:coarse_dirt strict
-fill 878 200 11 886 200 11 minecraft:mycelium strict
-setblock 887 200 11 minecraft:coarse_dirt strict
-fill 888 200 11 893 200 11 minecraft:mycelium strict
-fill 894 200 11 895 200 11 minecraft:pale_moss_block strict
-fill 896 200 11 900 200 11 minecraft:mycelium strict
-setblock 901 200 11 minecraft:pale_moss_block strict
-fill 902 200 11 904 200 11 minecraft:mycelium strict
-setblock 905 200 11 minecraft:coarse_dirt strict
-setblock 906 200 11 minecraft:tuff strict
-fill 907 200 11 910 200 11 minecraft:coarse_dirt strict
-setblock 911 200 11 minecraft:podzol strict
-fill 912 200 11 914 200 11 minecraft:moss_block strict
+fill 845 200 11 869 200 11 minecraft:podzol[snowy=true] strict
+setblock 870 200 11 minecraft:soul_soil strict
+fill 871 200 11 872 200 11 minecraft:podzol[snowy=true] strict
+setblock 873 200 11 minecraft:soul_soil strict
+fill 874 200 11 881 200 11 minecraft:podzol[snowy=true] strict
+setblock 882 200 11 minecraft:cobbled_deepslate strict
+setblock 883 200 11 minecraft:podzol[snowy=true] strict
+setblock 884 200 11 minecraft:muddy_mangrove_roots strict
+setblock 885 200 11 minecraft:soul_soil strict
+fill 886 200 11 887 200 11 minecraft:podzol[snowy=true] strict
+setblock 888 200 11 minecraft:muddy_mangrove_roots strict
+fill 889 200 11 896 200 11 minecraft:podzol[snowy=true] strict
+setblock 897 200 11 minecraft:muddy_mangrove_roots strict
+fill 898 200 11 899 200 11 minecraft:podzol[snowy=true] strict
+setblock 900 200 11 minecraft:muddy_mangrove_roots strict
+fill 901 200 11 914 200 11 minecraft:podzol[snowy=true] strict
 fill 915 200 11 928 200 11 minecraft:dirt strict
 fill 832 200 12 844 200 12 minecraft:dirt strict
-fill 845 200 12 846 200 12 minecraft:mycelium strict
-setblock 847 200 12 minecraft:podzol strict
-fill 848 200 12 849 200 12 minecraft:moss_block strict
-setblock 850 200 12 minecraft:mycelium strict
-setblock 851 200 12 minecraft:coarse_dirt strict
-setblock 852 200 12 minecraft:podzol strict
-fill 853 200 12 858 200 12 minecraft:mycelium strict
-fill 859 200 12 860 200 12 minecraft:tuff strict
-fill 861 200 12 870 200 12 minecraft:mycelium strict
-setblock 871 200 12 minecraft:tuff strict
-fill 872 200 12 874 200 12 minecraft:mycelium strict
-setblock 875 200 12 minecraft:coarse_dirt strict
-fill 876 200 12 899 200 12 minecraft:mycelium strict
-fill 900 200 12 901 200 12 minecraft:pale_moss_block strict
-fill 902 200 12 905 200 12 minecraft:mycelium strict
-setblock 906 200 12 minecraft:tuff strict
-fill 907 200 12 908 200 12 minecraft:coarse_dirt strict
-setblock 909 200 12 minecraft:podzol strict
-setblock 910 200 12 minecraft:coarse_dirt strict
-fill 911 200 12 912 200 12 minecraft:mycelium strict
-setblock 913 200 12 minecraft:podzol strict
-setblock 914 200 12 minecraft:mycelium strict
+setblock 845 200 12 minecraft:muddy_mangrove_roots strict
+setblock 846 200 12 minecraft:podzol[snowy=true] strict
+setblock 847 200 12 minecraft:soul_soil strict
+fill 848 200 12 881 200 12 minecraft:podzol[snowy=true] strict
+setblock 882 200 12 minecraft:tuff_bricks strict
+setblock 883 200 12 minecraft:cobbled_deepslate strict
+fill 884 200 12 889 200 12 minecraft:podzol[snowy=true] strict
+setblock 890 200 12 minecraft:soul_soil strict
+setblock 891 200 12 minecraft:muddy_mangrove_roots strict
+setblock 892 200 12 minecraft:podzol[snowy=true] strict
+setblock 893 200 12 minecraft:tuff strict
+fill 894 200 12 896 200 12 minecraft:podzol[snowy=true] strict
+setblock 897 200 12 minecraft:muddy_mangrove_roots strict
+fill 898 200 12 912 200 12 minecraft:podzol[snowy=true] strict
+fill 913 200 12 914 200 12 minecraft:soul_soil strict
 fill 915 200 12 928 200 12 minecraft:dirt strict
 fill 832 200 13 844 200 13 minecraft:dirt strict
-fill 845 200 13 850 200 13 minecraft:mycelium strict
-setblock 851 200 13 minecraft:coarse_dirt strict
-setblock 852 200 13 minecraft:podzol strict
-setblock 853 200 13 minecraft:coarse_dirt strict
-fill 854 200 13 859 200 13 minecraft:mycelium strict
-setblock 860 200 13 minecraft:tuff strict
-setblock 861 200 13 minecraft:pale_moss_block strict
-fill 862 200 13 873 200 13 minecraft:mycelium strict
-setblock 874 200 13 minecraft:coarse_dirt strict
-fill 875 200 13 882 200 13 minecraft:mycelium strict
-setblock 883 200 13 minecraft:pale_moss_block strict
-setblock 884 200 13 minecraft:coarse_dirt strict
-setblock 885 200 13 minecraft:pale_moss_block strict
-fill 886 200 13 887 200 13 minecraft:tuff strict
-fill 888 200 13 892 200 13 minecraft:mycelium strict
-setblock 893 200 13 minecraft:tuff strict
-fill 894 200 13 896 200 13 minecraft:mycelium strict
-fill 897 200 13 900 200 13 minecraft:pale_moss_block strict
-setblock 901 200 13 minecraft:coarse_dirt strict
-setblock 902 200 13 minecraft:tuff strict
-setblock 903 200 13 minecraft:mycelium strict
-fill 904 200 13 905 200 13 minecraft:tuff strict
-fill 906 200 13 907 200 13 minecraft:coarse_dirt strict
-setblock 908 200 13 minecraft:mycelium strict
-setblock 909 200 13 minecraft:podzol strict
-setblock 910 200 13 minecraft:coarse_dirt strict
-fill 911 200 13 912 200 13 minecraft:mycelium strict
-setblock 913 200 13 minecraft:coarse_dirt strict
-setblock 914 200 13 minecraft:moss_block strict
+fill 845 200 13 847 200 13 minecraft:podzol[snowy=true] strict
+setblock 848 200 13 minecraft:muddy_mangrove_roots strict
+fill 849 200 13 852 200 13 minecraft:podzol[snowy=true] strict
+setblock 853 200 13 minecraft:muddy_mangrove_roots strict
+fill 854 200 13 881 200 13 minecraft:podzol[snowy=true] strict
+setblock 882 200 13 minecraft:cobbled_deepslate strict
+setblock 883 200 13 minecraft:podzol[snowy=true] strict
+setblock 884 200 13 minecraft:tuff strict
+setblock 885 200 13 minecraft:podzol[snowy=true] strict
+setblock 886 200 13 minecraft:soul_soil strict
+fill 887 200 13 894 200 13 minecraft:podzol[snowy=true] strict
+setblock 895 200 13 minecraft:tuff strict
+fill 896 200 13 914 200 13 minecraft:podzol[snowy=true] strict
 fill 915 200 13 928 200 13 minecraft:dirt strict
 fill 832 200 14 844 200 14 minecraft:dirt strict
-setblock 845 200 14 minecraft:coarse_dirt strict
-fill 846 200 14 847 200 14 minecraft:mycelium strict
-fill 848 200 14 849 200 14 minecraft:podzol strict
-setblock 850 200 14 minecraft:coarse_dirt strict
-fill 851 200 14 853 200 14 minecraft:podzol strict
-fill 854 200 14 872 200 14 minecraft:mycelium strict
-setblock 873 200 14 minecraft:coarse_dirt strict
-fill 874 200 14 875 200 14 minecraft:mycelium strict
-setblock 876 200 14 minecraft:tuff strict
-fill 877 200 14 882 200 14 minecraft:mycelium strict
-fill 883 200 14 885 200 14 minecraft:pale_moss_block strict
-setblock 886 200 14 minecraft:mycelium strict
-setblock 887 200 14 minecraft:tuff strict
-fill 888 200 14 896 200 14 minecraft:mycelium strict
-setblock 897 200 14 minecraft:coarse_dirt strict
-fill 898 200 14 899 200 14 minecraft:pale_moss_block strict
-setblock 900 200 14 minecraft:coarse_dirt strict
-setblock 901 200 14 minecraft:pale_moss_block strict
-setblock 902 200 14 minecraft:tuff strict
-setblock 903 200 14 minecraft:mycelium strict
-fill 904 200 14 905 200 14 minecraft:pale_moss_block strict
-fill 906 200 14 908 200 14 minecraft:coarse_dirt strict
-fill 909 200 14 910 200 14 minecraft:podzol strict
-fill 911 200 14 912 200 14 minecraft:mycelium strict
-setblock 913 200 14 minecraft:coarse_dirt strict
-setblock 914 200 14 minecraft:mycelium strict
+fill 845 200 14 847 200 14 minecraft:podzol[snowy=true] strict
+setblock 848 200 14 minecraft:soul_soil strict
+fill 849 200 14 852 200 14 minecraft:podzol[snowy=true] strict
+setblock 853 200 14 minecraft:soul_soil strict
+setblock 854 200 14 minecraft:podzol[snowy=true] strict
+setblock 855 200 14 minecraft:tuff strict
+fill 856 200 14 881 200 14 minecraft:podzol[snowy=true] strict
+setblock 882 200 14 minecraft:tuff_bricks strict
+fill 883 200 14 887 200 14 minecraft:podzol[snowy=true] strict
+setblock 888 200 14 minecraft:muddy_mangrove_roots strict
+fill 889 200 14 890 200 14 minecraft:podzol[snowy=true] strict
+setblock 891 200 14 minecraft:soul_soil strict
+fill 892 200 14 896 200 14 minecraft:podzol[snowy=true] strict
+setblock 897 200 14 minecraft:tuff strict
+fill 898 200 14 910 200 14 minecraft:podzol[snowy=true] strict
+setblock 911 200 14 minecraft:tuff strict
+setblock 912 200 14 minecraft:podzol[snowy=true] strict
+setblock 913 200 14 minecraft:soul_soil strict
+setblock 914 200 14 minecraft:podzol[snowy=true] strict
 fill 915 200 14 928 200 14 minecraft:dirt strict
 fill 832 200 15 845 200 15 minecraft:dirt strict
-setblock 846 200 15 minecraft:mycelium strict
-setblock 847 200 15 minecraft:coarse_dirt strict
-fill 848 200 15 853 200 15 minecraft:podzol strict
-fill 854 200 15 856 200 15 minecraft:mycelium strict
-setblock 857 200 15 minecraft:pale_moss_block strict
-fill 858 200 15 859 200 15 minecraft:mycelium strict
-setblock 860 200 15 minecraft:pale_moss_block strict
-fill 861 200 15 873 200 15 minecraft:mycelium strict
-setblock 874 200 15 minecraft:tuff strict
-fill 875 200 15 876 200 15 minecraft:mycelium strict
-fill 877 200 15 878 200 15 minecraft:tuff strict
-fill 879 200 15 882 200 15 minecraft:mycelium strict
-setblock 883 200 15 minecraft:pale_moss_block strict
-fill 884 200 15 896 200 15 minecraft:mycelium strict
-fill 897 200 15 898 200 15 minecraft:pale_moss_block strict
-fill 899 200 15 900 200 15 minecraft:mycelium strict
-setblock 901 200 15 minecraft:pale_moss_block strict
-fill 902 200 15 905 200 15 minecraft:mycelium strict
-fill 906 200 15 907 200 15 minecraft:coarse_dirt strict
-fill 908 200 15 910 200 15 minecraft:podzol strict
-fill 911 200 15 913 200 15 minecraft:coarse_dirt strict
+setblock 846 200 15 minecraft:podzol[snowy=true] strict
+setblock 847 200 15 minecraft:tuff strict
+fill 848 200 15 851 200 15 minecraft:podzol[snowy=true] strict
+setblock 852 200 15 minecraft:muddy_mangrove_roots strict
+setblock 853 200 15 minecraft:podzol[snowy=true] strict
+fill 854 200 15 855 200 15 minecraft:muddy_mangrove_roots strict
+setblock 856 200 15 minecraft:soul_soil strict
+fill 857 200 15 882 200 15 minecraft:podzol[snowy=true] strict
+setblock 883 200 15 minecraft:tuff_bricks strict
+fill 884 200 15 887 200 15 minecraft:podzol[snowy=true] strict
+setblock 888 200 15 minecraft:soul_soil strict
+fill 889 200 15 891 200 15 minecraft:podzol[snowy=true] strict
+fill 892 200 15 894 200 15 minecraft:muddy_mangrove_roots strict
+fill 895 200 15 896 200 15 minecraft:podzol[snowy=true] strict
+setblock 897 200 15 minecraft:muddy_mangrove_roots strict
+fill 898 200 15 913 200 15 minecraft:podzol[snowy=true] strict
 fill 914 200 15 928 200 15 minecraft:dirt strict
 fill 832 200 16 845 200 16 minecraft:dirt strict
-fill 846 200 16 847 200 16 minecraft:mycelium strict
-setblock 848 200 16 minecraft:coarse_dirt strict
-setblock 849 200 16 minecraft:podzol strict
-fill 850 200 16 853 200 16 minecraft:coarse_dirt strict
-fill 854 200 16 855 200 16 minecraft:mycelium strict
-fill 856 200 16 860 200 16 minecraft:pale_moss_block strict
-fill 861 200 16 865 200 16 minecraft:mycelium strict
-setblock 866 200 16 minecraft:pale_moss_block strict
-fill 867 200 16 873 200 16 minecraft:mycelium strict
-setblock 874 200 16 minecraft:tuff strict
-fill 875 200 16 877 200 16 minecraft:mycelium strict
-setblock 878 200 16 minecraft:tuff strict
-fill 879 200 16 886 200 16 minecraft:mycelium strict
-setblock 887 200 16 minecraft:coarse_dirt strict
-fill 888 200 16 901 200 16 minecraft:mycelium strict
-setblock 902 200 16 minecraft:pale_moss_block strict
-fill 903 200 16 905 200 16 minecraft:mycelium strict
-setblock 906 200 16 minecraft:coarse_dirt strict
-setblock 907 200 16 minecraft:mycelium strict
-setblock 908 200 16 minecraft:coarse_dirt strict
-setblock 909 200 16 minecraft:podzol strict
-fill 910 200 16 913 200 16 minecraft:coarse_dirt strict
+fill 846 200 16 847 200 16 minecraft:podzol[snowy=true] strict
+setblock 848 200 16 minecraft:muddy_mangrove_roots strict
+setblock 849 200 16 minecraft:soul_soil strict
+fill 850 200 16 851 200 16 minecraft:podzol[snowy=true] strict
+fill 852 200 16 853 200 16 minecraft:soul_soil strict
+setblock 854 200 16 minecraft:podzol[snowy=true] strict
+setblock 855 200 16 minecraft:soul_soil strict
+setblock 856 200 16 minecraft:podzol[snowy=true] strict
+setblock 857 200 16 minecraft:muddy_mangrove_roots strict
+fill 858 200 16 881 200 16 minecraft:podzol[snowy=true] strict
+setblock 882 200 16 minecraft:cobbled_deepslate strict
+fill 883 200 16 894 200 16 minecraft:podzol[snowy=true] strict
+setblock 895 200 16 minecraft:muddy_mangrove_roots strict
+fill 896 200 16 897 200 16 minecraft:podzol[snowy=true] strict
+setblock 898 200 16 minecraft:soul_soil strict
+fill 899 200 16 908 200 16 minecraft:podzol[snowy=true] strict
+setblock 909 200 16 minecraft:tuff strict
+fill 910 200 16 913 200 16 minecraft:podzol[snowy=true] strict
 fill 914 200 16 928 200 16 minecraft:dirt strict
 fill 832 200 17 845 200 17 minecraft:dirt strict
-setblock 846 200 17 minecraft:moss_block strict
-setblock 847 200 17 minecraft:mycelium strict
-fill 848 200 17 850 200 17 minecraft:coarse_dirt strict
-fill 851 200 17 852 200 17 minecraft:mycelium strict
-setblock 853 200 17 minecraft:coarse_dirt strict
-setblock 854 200 17 minecraft:podzol strict
-fill 855 200 17 856 200 17 minecraft:coarse_dirt strict
-setblock 857 200 17 minecraft:pale_moss_block strict
-fill 858 200 17 859 200 17 minecraft:mycelium strict
-setblock 860 200 17 minecraft:pale_moss_block strict
-fill 861 200 17 865 200 17 minecraft:mycelium strict
-setblock 866 200 17 minecraft:pale_moss_block strict
-fill 867 200 17 868 200 17 minecraft:coarse_dirt strict
-fill 869 200 17 879 200 17 minecraft:mycelium strict
-fill 880 200 17 881 200 17 minecraft:coarse_dirt strict
-setblock 882 200 17 minecraft:tuff strict
-fill 883 200 17 886 200 17 minecraft:mycelium strict
-fill 887 200 17 888 200 17 minecraft:coarse_dirt strict
-fill 889 200 17 904 200 17 minecraft:mycelium strict
-fill 905 200 17 908 200 17 minecraft:moss_block strict
-fill 909 200 17 910 200 17 minecraft:mycelium strict
-fill 911 200 17 912 200 17 minecraft:moss_block strict
-setblock 913 200 17 minecraft:coarse_dirt strict
+fill 846 200 17 854 200 17 minecraft:podzol[snowy=true] strict
+setblock 855 200 17 minecraft:tuff strict
+setblock 856 200 17 minecraft:muddy_mangrove_roots strict
+fill 857 200 17 868 200 17 minecraft:podzol[snowy=true] strict
+setblock 869 200 17 minecraft:soul_soil strict
+setblock 870 200 17 minecraft:podzol[snowy=true] strict
+fill 871 200 17 872 200 17 minecraft:soul_soil strict
+fill 873 200 17 881 200 17 minecraft:podzol[snowy=true] strict
+setblock 882 200 17 minecraft:tuff_bricks strict
+setblock 883 200 17 minecraft:soul_soil strict
+setblock 884 200 17 minecraft:podzol[snowy=true] strict
+fill 885 200 17 886 200 17 minecraft:muddy_mangrove_roots strict
+fill 887 200 17 893 200 17 minecraft:podzol[snowy=true] strict
+setblock 894 200 17 minecraft:soul_soil strict
+fill 895 200 17 896 200 17 minecraft:podzol[snowy=true] strict
+setblock 897 200 17 minecraft:muddy_mangrove_roots strict
+fill 898 200 17 899 200 17 minecraft:podzol[snowy=true] strict
+setblock 900 200 17 minecraft:soul_soil strict
+setblock 901 200 17 minecraft:muddy_mangrove_roots strict
+fill 902 200 17 913 200 17 minecraft:podzol[snowy=true] strict
 fill 914 200 17 928 200 17 minecraft:dirt strict
 fill 832 200 18 845 200 18 minecraft:dirt strict
-setblock 846 200 18 minecraft:moss_block strict
-setblock 847 200 18 minecraft:mycelium strict
-setblock 848 200 18 minecraft:podzol strict
-setblock 849 200 18 minecraft:coarse_dirt strict
-setblock 850 200 18 minecraft:mycelium strict
-fill 851 200 18 852 200 18 minecraft:moss_block strict
-setblock 853 200 18 minecraft:mycelium strict
-setblock 854 200 18 minecraft:podzol strict
-fill 855 200 18 856 200 18 minecraft:mycelium strict
-fill 857 200 18 858 200 18 minecraft:pale_moss_block strict
-fill 859 200 18 866 200 18 minecraft:mycelium strict
-setblock 867 200 18 minecraft:pale_moss_block strict
-fill 868 200 18 870 200 18 minecraft:mycelium strict
-setblock 871 200 18 minecraft:tuff strict
-fill 872 200 18 874 200 18 minecraft:mycelium strict
-fill 875 200 18 876 200 18 minecraft:tuff strict
-fill 877 200 18 878 200 18 minecraft:mycelium strict
-fill 879 200 18 881 200 18 minecraft:coarse_dirt strict
-setblock 882 200 18 minecraft:tuff strict
-fill 883 200 18 885 200 18 minecraft:mycelium strict
-fill 886 200 18 887 200 18 minecraft:tuff strict
-setblock 888 200 18 minecraft:coarse_dirt strict
-fill 889 200 18 904 200 18 minecraft:mycelium strict
-fill 905 200 18 906 200 18 minecraft:moss_block strict
-fill 907 200 18 908 200 18 minecraft:mycelium strict
-fill 909 200 18 913 200 18 minecraft:moss_block strict
+setblock 846 200 18 minecraft:muddy_mangrove_roots strict
+fill 847 200 18 850 200 18 minecraft:podzol[snowy=true] strict
+setblock 851 200 18 minecraft:soul_soil strict
+fill 852 200 18 869 200 18 minecraft:podzol[snowy=true] strict
+setblock 870 200 18 minecraft:muddy_mangrove_roots strict
+setblock 871 200 18 minecraft:soul_soil strict
+fill 872 200 18 873 200 18 minecraft:podzol[snowy=true] strict
+fill 874 200 18 875 200 18 minecraft:soul_soil strict
+fill 876 200 18 881 200 18 minecraft:podzol[snowy=true] strict
+setblock 882 200 18 minecraft:cobbled_deepslate strict
+setblock 883 200 18 minecraft:deepslate_tiles strict
+setblock 884 200 18 minecraft:soul_soil strict
+fill 885 200 18 896 200 18 minecraft:podzol[snowy=true] strict
+setblock 897 200 18 minecraft:muddy_mangrove_roots strict
+fill 898 200 18 901 200 18 minecraft:podzol[snowy=true] strict
+setblock 902 200 18 minecraft:soul_soil strict
+fill 903 200 18 905 200 18 minecraft:podzol[snowy=true] strict
+setblock 906 200 18 minecraft:soul_soil strict
+fill 907 200 18 913 200 18 minecraft:podzol[snowy=true] strict
 fill 914 200 18 928 200 18 minecraft:dirt strict
 fill 832 200 19 846 200 19 minecraft:dirt strict
-setblock 847 200 19 minecraft:moss_block strict
-setblock 848 200 19 minecraft:coarse_dirt strict
-setblock 849 200 19 minecraft:podzol strict
-fill 850 200 19 853 200 19 minecraft:mycelium strict
-fill 854 200 19 855 200 19 minecraft:podzol strict
-setblock 856 200 19 minecraft:mycelium strict
-setblock 857 200 19 minecraft:coarse_dirt strict
-fill 858 200 19 865 200 19 minecraft:mycelium strict
-fill 866 200 19 869 200 19 minecraft:coarse_dirt strict
-fill 870 200 19 871 200 19 minecraft:mycelium strict
-setblock 872 200 19 minecraft:tuff strict
-fill 873 200 19 876 200 19 minecraft:mycelium strict
-fill 877 200 19 879 200 19 minecraft:coarse_dirt strict
-fill 880 200 19 885 200 19 minecraft:mycelium strict
-fill 886 200 19 887 200 19 minecraft:coarse_dirt strict
-fill 888 200 19 903 200 19 minecraft:mycelium strict
-fill 904 200 19 905 200 19 minecraft:coarse_dirt strict
-fill 906 200 19 908 200 19 minecraft:mycelium strict
-setblock 909 200 19 minecraft:moss_block strict
-setblock 910 200 19 minecraft:mycelium strict
-setblock 911 200 19 minecraft:coarse_dirt strict
-setblock 912 200 19 minecraft:moss_block strict
+setblock 847 200 19 minecraft:podzol[snowy=true] strict
+setblock 848 200 19 minecraft:muddy_mangrove_roots strict
+fill 849 200 19 866 200 19 minecraft:podzol[snowy=true] strict
+setblock 867 200 19 minecraft:muddy_mangrove_roots strict
+setblock 868 200 19 minecraft:soul_soil strict
+fill 869 200 19 870 200 19 minecraft:podzol[snowy=true] strict
+setblock 871 200 19 minecraft:soul_soil strict
+fill 872 200 19 874 200 19 minecraft:podzol[snowy=true] strict
+setblock 875 200 19 minecraft:muddy_mangrove_roots strict
+setblock 876 200 19 minecraft:tuff strict
+fill 877 200 19 886 200 19 minecraft:podzol[snowy=true] strict
+setblock 887 200 19 minecraft:soul_soil strict
+fill 888 200 19 901 200 19 minecraft:podzol[snowy=true] strict
+setblock 902 200 19 minecraft:soul_soil strict
+setblock 903 200 19 minecraft:podzol[snowy=true] strict
+setblock 904 200 19 minecraft:muddy_mangrove_roots strict
+fill 905 200 19 912 200 19 minecraft:podzol[snowy=true] strict
 fill 913 200 19 928 200 19 minecraft:dirt strict
 fill 832 200 20 846 200 20 minecraft:dirt strict
-setblock 847 200 20 minecraft:moss_block strict
-setblock 848 200 20 minecraft:mycelium strict
-setblock 849 200 20 minecraft:coarse_dirt strict
-fill 850 200 20 853 200 20 minecraft:mycelium strict
-fill 854 200 20 855 200 20 minecraft:podzol strict
-fill 856 200 20 857 200 20 minecraft:pale_moss_block strict
-fill 858 200 20 862 200 20 minecraft:mycelium strict
-fill 863 200 20 865 200 20 minecraft:pale_moss_block strict
-fill 866 200 20 869 200 20 minecraft:coarse_dirt strict
-setblock 870 200 20 minecraft:pale_moss_block strict
-setblock 871 200 20 minecraft:coarse_dirt strict
-fill 872 200 20 874 200 20 minecraft:mycelium strict
-setblock 875 200 20 minecraft:pale_moss_block strict
-fill 876 200 20 877 200 20 minecraft:coarse_dirt strict
-setblock 878 200 20 minecraft:tuff strict
-fill 879 200 20 881 200 20 minecraft:coarse_dirt strict
-fill 882 200 20 889 200 20 minecraft:mycelium strict
-fill 890 200 20 891 200 20 minecraft:pale_moss_block strict
-fill 892 200 20 893 200 20 minecraft:mycelium strict
-setblock 894 200 20 minecraft:coarse_dirt strict
-fill 895 200 20 903 200 20 minecraft:mycelium strict
-fill 904 200 20 906 200 20 minecraft:podzol strict
-setblock 907 200 20 minecraft:coarse_dirt strict
-fill 908 200 20 909 200 20 minecraft:mycelium strict
-fill 910 200 20 912 200 20 minecraft:coarse_dirt strict
+fill 847 200 20 849 200 20 minecraft:podzol[snowy=true] strict
+setblock 850 200 20 minecraft:soul_soil strict
+fill 851 200 20 869 200 20 minecraft:podzol[snowy=true] strict
+setblock 870 200 20 minecraft:soul_soil strict
+fill 871 200 20 877 200 20 minecraft:podzol[snowy=true] strict
+setblock 878 200 20 minecraft:soul_soil strict
+fill 879 200 20 881 200 20 minecraft:podzol[snowy=true] strict
+setblock 882 200 20 minecraft:cobbled_deepslate strict
+fill 883 200 20 886 200 20 minecraft:podzol[snowy=true] strict
+setblock 887 200 20 minecraft:soul_soil strict
+fill 888 200 20 898 200 20 minecraft:podzol[snowy=true] strict
+setblock 899 200 20 minecraft:soul_soil strict
+setblock 900 200 20 minecraft:muddy_mangrove_roots strict
+fill 901 200 20 904 200 20 minecraft:podzol[snowy=true] strict
+setblock 905 200 20 minecraft:soul_soil strict
+fill 906 200 20 912 200 20 minecraft:podzol[snowy=true] strict
 fill 913 200 20 928 200 20 minecraft:dirt strict
 fill 832 200 21 846 200 21 minecraft:dirt strict
-fill 847 200 21 850 200 21 minecraft:moss_block strict
-fill 851 200 21 852 200 21 minecraft:mycelium strict
-setblock 853 200 21 minecraft:coarse_dirt strict
-fill 854 200 21 856 200 21 minecraft:podzol strict
-setblock 857 200 21 minecraft:coarse_dirt strict
-setblock 858 200 21 minecraft:pale_moss_block strict
-setblock 859 200 21 minecraft:mycelium strict
-setblock 860 200 21 minecraft:tuff strict
-fill 861 200 21 864 200 21 minecraft:mycelium strict
-setblock 865 200 21 minecraft:pale_moss_block strict
-fill 866 200 21 868 200 21 minecraft:coarse_dirt strict
-fill 869 200 21 873 200 21 minecraft:pale_moss_block strict
-fill 874 200 21 875 200 21 minecraft:mycelium strict
-setblock 876 200 21 minecraft:coarse_dirt strict
-setblock 877 200 21 minecraft:tuff strict
-setblock 878 200 21 minecraft:coarse_dirt strict
-setblock 879 200 21 minecraft:tuff strict
-setblock 880 200 21 minecraft:coarse_dirt strict
-fill 881 200 21 883 200 21 minecraft:mycelium strict
-setblock 884 200 21 minecraft:pale_moss_block strict
-fill 885 200 21 889 200 21 minecraft:mycelium strict
-setblock 890 200 21 minecraft:pale_moss_block strict
-fill 891 200 21 901 200 21 minecraft:mycelium strict
-setblock 902 200 21 minecraft:tuff strict
-fill 903 200 21 906 200 21 minecraft:podzol strict
-setblock 907 200 21 minecraft:coarse_dirt strict
-fill 908 200 21 909 200 21 minecraft:mycelium strict
-fill 910 200 21 911 200 21 minecraft:coarse_dirt strict
-setblock 912 200 21 minecraft:podzol strict
+setblock 847 200 21 minecraft:podzol[snowy=true] strict
+setblock 848 200 21 minecraft:soul_soil strict
+fill 849 200 21 851 200 21 minecraft:podzol[snowy=true] strict
+setblock 852 200 21 minecraft:soul_soil strict
+fill 853 200 21 867 200 21 minecraft:podzol[snowy=true] strict
+fill 868 200 21 869 200 21 minecraft:muddy_mangrove_roots strict
+fill 870 200 21 871 200 21 minecraft:tuff strict
+fill 872 200 21 873 200 21 minecraft:podzol[snowy=true] strict
+setblock 874 200 21 minecraft:soul_soil strict
+setblock 875 200 21 minecraft:muddy_mangrove_roots strict
+fill 876 200 21 882 200 21 minecraft:podzol[snowy=true] strict
+setblock 883 200 21 minecraft:tuff strict
+fill 884 200 21 886 200 21 minecraft:podzol[snowy=true] strict
+setblock 887 200 21 minecraft:tuff strict
+fill 888 200 21 897 200 21 minecraft:podzol[snowy=true] strict
+setblock 898 200 21 minecraft:soul_soil strict
+fill 899 200 21 901 200 21 minecraft:podzol[snowy=true] strict
+fill 902 200 21 903 200 21 minecraft:muddy_mangrove_roots strict
+setblock 904 200 21 minecraft:podzol[snowy=true] strict
+setblock 905 200 21 minecraft:muddy_mangrove_roots strict
+fill 906 200 21 912 200 21 minecraft:podzol[snowy=true] strict
 fill 913 200 21 928 200 21 minecraft:dirt strict
 fill 832 200 22 847 200 22 minecraft:dirt strict
-fill 848 200 22 850 200 22 minecraft:moss_block strict
-setblock 851 200 22 minecraft:mycelium strict
-setblock 852 200 22 minecraft:coarse_dirt strict
-setblock 853 200 22 minecraft:mycelium strict
-fill 854 200 22 855 200 22 minecraft:podzol strict
-setblock 856 200 22 minecraft:coarse_dirt strict
-fill 857 200 22 859 200 22 minecraft:mycelium strict
-setblock 860 200 22 minecraft:tuff strict
-fill 861 200 22 862 200 22 minecraft:mycelium strict
-fill 863 200 22 864 200 22 minecraft:pale_moss_block strict
-fill 865 200 22 869 200 22 minecraft:coarse_dirt strict
-fill 870 200 22 872 200 22 minecraft:pale_moss_block strict
-fill 873 200 22 877 200 22 minecraft:mycelium strict
-setblock 878 200 22 minecraft:tuff strict
-fill 879 200 22 890 200 22 minecraft:mycelium strict
-setblock 891 200 22 minecraft:pale_moss_block strict
-fill 892 200 22 896 200 22 minecraft:mycelium strict
-setblock 897 200 22 minecraft:tuff strict
-fill 898 200 22 901 200 22 minecraft:mycelium strict
-setblock 902 200 22 minecraft:tuff strict
-setblock 903 200 22 minecraft:coarse_dirt strict
-fill 904 200 22 906 200 22 minecraft:mycelium strict
-setblock 907 200 22 minecraft:coarse_dirt strict
-setblock 908 200 22 minecraft:podzol strict
-setblock 909 200 22 minecraft:coarse_dirt strict
-fill 910 200 22 911 200 22 minecraft:mycelium strict
+fill 848 200 22 849 200 22 minecraft:podzol[snowy=true] strict
+fill 850 200 22 851 200 22 minecraft:soul_soil strict
+fill 852 200 22 865 200 22 minecraft:podzol[snowy=true] strict
+setblock 866 200 22 minecraft:tuff strict
+fill 867 200 22 868 200 22 minecraft:podzol[snowy=true] strict
+setblock 869 200 22 minecraft:muddy_mangrove_roots strict
+fill 870 200 22 872 200 22 minecraft:podzol[snowy=true] strict
+setblock 873 200 22 minecraft:soul_soil strict
+fill 874 200 22 885 200 22 minecraft:podzol[snowy=true] strict
+setblock 886 200 22 minecraft:muddy_mangrove_roots strict
+setblock 887 200 22 minecraft:soul_soil strict
+fill 888 200 22 899 200 22 minecraft:podzol[snowy=true] strict
+setblock 900 200 22 minecraft:soul_soil strict
+setblock 901 200 22 minecraft:podzol[snowy=true] strict
+setblock 902 200 22 minecraft:soul_soil strict
+fill 903 200 22 904 200 22 minecraft:podzol[snowy=true] strict
+setblock 905 200 22 minecraft:soul_soil strict
+setblock 906 200 22 minecraft:tuff strict
+fill 907 200 22 911 200 22 minecraft:podzol[snowy=true] strict
 fill 912 200 22 928 200 22 minecraft:dirt strict
 fill 832 200 23 847 200 23 minecraft:dirt strict
-setblock 848 200 23 minecraft:moss_block strict
-setblock 849 200 23 minecraft:mycelium strict
-setblock 850 200 23 minecraft:moss_block strict
-fill 851 200 23 854 200 23 minecraft:mycelium strict
-fill 855 200 23 858 200 23 minecraft:coarse_dirt strict
-fill 859 200 23 862 200 23 minecraft:mycelium strict
-fill 863 200 23 865 200 23 minecraft:pale_moss_block strict
-setblock 866 200 23 minecraft:coarse_dirt strict
-fill 867 200 23 871 200 23 minecraft:pale_moss_block strict
-fill 872 200 23 889 200 23 minecraft:mycelium strict
-setblock 890 200 23 minecraft:pale_moss_block strict
-fill 891 200 23 896 200 23 minecraft:mycelium strict
-setblock 897 200 23 minecraft:coarse_dirt strict
-setblock 898 200 23 minecraft:mycelium strict
-setblock 899 200 23 minecraft:coarse_dirt strict
-fill 900 200 23 901 200 23 minecraft:mycelium strict
-fill 902 200 23 903 200 23 minecraft:moss_block strict
-setblock 904 200 23 minecraft:mycelium strict
-fill 905 200 23 907 200 23 minecraft:coarse_dirt strict
-setblock 908 200 23 minecraft:podzol strict
-setblock 909 200 23 minecraft:coarse_dirt strict
-fill 910 200 23 911 200 23 minecraft:mycelium strict
+setblock 848 200 23 minecraft:tuff strict
+fill 849 200 23 881 200 23 minecraft:podzol[snowy=true] strict
+setblock 882 200 23 minecraft:cobbled_deepslate strict
+fill 883 200 23 894 200 23 minecraft:podzol[snowy=true] strict
+setblock 895 200 23 minecraft:soul_soil strict
+fill 896 200 23 898 200 23 minecraft:podzol[snowy=true] strict
+setblock 899 200 23 minecraft:soul_soil strict
+fill 900 200 23 911 200 23 minecraft:podzol[snowy=true] strict
 fill 912 200 23 928 200 23 minecraft:dirt strict
 fill 832 200 24 848 200 24 minecraft:dirt strict
-setblock 849 200 24 minecraft:mycelium strict
-setblock 850 200 24 minecraft:podzol strict
-setblock 851 200 24 minecraft:moss_block strict
-fill 852 200 24 853 200 24 minecraft:mycelium strict
-setblock 854 200 24 minecraft:moss_block strict
-setblock 855 200 24 minecraft:mycelium strict
-fill 856 200 24 860 200 24 minecraft:coarse_dirt strict
-fill 861 200 24 863 200 24 minecraft:mycelium strict
-fill 864 200 24 865 200 24 minecraft:pale_moss_block strict
-fill 866 200 24 867 200 24 minecraft:coarse_dirt strict
-fill 868 200 24 870 200 24 minecraft:pale_moss_block strict
-setblock 871 200 24 minecraft:tuff strict
-fill 872 200 24 883 200 24 minecraft:mycelium strict
-setblock 884 200 24 minecraft:coarse_dirt strict
-fill 885 200 24 886 200 24 minecraft:mycelium strict
-setblock 887 200 24 minecraft:tuff strict
-fill 888 200 24 894 200 24 minecraft:mycelium strict
-setblock 895 200 24 minecraft:tuff strict
-setblock 896 200 24 minecraft:mycelium strict
-fill 897 200 24 898 200 24 minecraft:coarse_dirt strict
-setblock 899 200 24 minecraft:mycelium strict
-setblock 900 200 24 minecraft:pale_moss_block strict
-setblock 901 200 24 minecraft:coarse_dirt strict
-fill 902 200 24 903 200 24 minecraft:moss_block strict
-setblock 904 200 24 minecraft:mycelium strict
-setblock 905 200 24 minecraft:coarse_dirt strict
-setblock 906 200 24 minecraft:podzol strict
-setblock 907 200 24 minecraft:coarse_dirt strict
-setblock 908 200 24 minecraft:podzol strict
-setblock 909 200 24 minecraft:coarse_dirt strict
-setblock 910 200 24 minecraft:mycelium strict
+fill 849 200 24 879 200 24 minecraft:podzol[snowy=true] strict
+setblock 880 200 24 minecraft:tuff_bricks strict
+setblock 881 200 24 minecraft:cobbled_deepslate strict
+setblock 882 200 24 minecraft:deepslate_tiles strict
+fill 883 200 24 889 200 24 minecraft:podzol[snowy=true] strict
+setblock 890 200 24 minecraft:soul_soil strict
+fill 891 200 24 892 200 24 minecraft:podzol[snowy=true] strict
+fill 893 200 24 894 200 24 minecraft:soul_soil strict
+fill 895 200 24 897 200 24 minecraft:podzol[snowy=true] strict
+setblock 898 200 24 minecraft:soul_soil strict
+fill 899 200 24 900 200 24 minecraft:podzol[snowy=true] strict
+fill 901 200 24 902 200 24 minecraft:soul_soil strict
+fill 903 200 24 908 200 24 minecraft:podzol[snowy=true] strict
+setblock 909 200 24 minecraft:soul_soil strict
+setblock 910 200 24 minecraft:podzol[snowy=true] strict
 fill 911 200 24 928 200 24 minecraft:dirt strict
 fill 832 200 25 848 200 25 minecraft:dirt strict
-fill 849 200 25 850 200 25 minecraft:moss_block strict
-setblock 851 200 25 minecraft:mycelium strict
-setblock 852 200 25 minecraft:moss_block strict
-setblock 853 200 25 minecraft:mycelium strict
-setblock 854 200 25 minecraft:podzol strict
-setblock 855 200 25 minecraft:moss_block strict
-fill 856 200 25 857 200 25 minecraft:mycelium strict
-fill 858 200 25 859 200 25 minecraft:coarse_dirt strict
-setblock 860 200 25 minecraft:pale_moss_block strict
-setblock 861 200 25 minecraft:coarse_dirt strict
-fill 862 200 25 865 200 25 minecraft:mycelium strict
-setblock 866 200 25 minecraft:coarse_dirt strict
-fill 867 200 25 868 200 25 minecraft:mycelium strict
-setblock 869 200 25 minecraft:pale_moss_block strict
-setblock 870 200 25 minecraft:mycelium strict
-setblock 871 200 25 minecraft:pale_moss_block strict
-fill 872 200 25 885 200 25 minecraft:mycelium strict
-fill 886 200 25 888 200 25 minecraft:tuff strict
-fill 889 200 25 890 200 25 minecraft:mycelium strict
-setblock 891 200 25 minecraft:pale_moss_block strict
-fill 892 200 25 900 200 25 minecraft:mycelium strict
-setblock 901 200 25 minecraft:coarse_dirt strict
-fill 902 200 25 903 200 25 minecraft:moss_block strict
-setblock 904 200 25 minecraft:mycelium strict
-setblock 905 200 25 minecraft:moss_block strict
-setblock 906 200 25 minecraft:podzol strict
-setblock 907 200 25 minecraft:moss_block strict
-setblock 908 200 25 minecraft:coarse_dirt strict
-fill 909 200 25 910 200 25 minecraft:mycelium strict
+fill 849 200 25 866 200 25 minecraft:podzol[snowy=true] strict
+setblock 867 200 25 minecraft:soul_soil strict
+setblock 868 200 25 minecraft:podzol[snowy=true] strict
+setblock 869 200 25 minecraft:soul_soil strict
+setblock 870 200 25 minecraft:muddy_mangrove_roots strict
+fill 871 200 25 872 200 25 minecraft:podzol[snowy=true] strict
+setblock 873 200 25 minecraft:soul_soil strict
+fill 874 200 25 879 200 25 minecraft:podzol[snowy=true] strict
+fill 880 200 25 882 200 25 minecraft:tuff_bricks strict
+fill 883 200 25 887 200 25 minecraft:podzol[snowy=true] strict
+setblock 888 200 25 minecraft:muddy_mangrove_roots strict
+fill 889 200 25 890 200 25 minecraft:podzol[snowy=true] strict
+setblock 891 200 25 minecraft:soul_soil strict
+fill 892 200 25 895 200 25 minecraft:podzol[snowy=true] strict
+setblock 896 200 25 minecraft:muddy_mangrove_roots strict
+setblock 897 200 25 minecraft:podzol[snowy=true] strict
+setblock 898 200 25 minecraft:tuff strict
+fill 899 200 25 908 200 25 minecraft:podzol[snowy=true] strict
+setblock 909 200 25 minecraft:muddy_mangrove_roots strict
+setblock 910 200 25 minecraft:podzol[snowy=true] strict
 fill 911 200 25 928 200 25 minecraft:dirt strict
 fill 832 200 26 849 200 26 minecraft:dirt strict
-setblock 850 200 26 minecraft:moss_block strict
-setblock 851 200 26 minecraft:mycelium strict
-setblock 852 200 26 minecraft:podzol strict
-fill 853 200 26 855 200 26 minecraft:moss_block strict
-fill 856 200 26 857 200 26 minecraft:mycelium strict
-fill 858 200 26 859 200 26 minecraft:coarse_dirt strict
-fill 860 200 26 861 200 26 minecraft:mycelium strict
-setblock 862 200 26 minecraft:pale_moss_block strict
-fill 863 200 26 876 200 26 minecraft:mycelium strict
-fill 877 200 26 878 200 26 minecraft:coarse_dirt strict
-fill 879 200 26 882 200 26 minecraft:mycelium strict
-fill 883 200 26 884 200 26 minecraft:coarse_dirt strict
-fill 885 200 26 886 200 26 minecraft:mycelium strict
-setblock 887 200 26 minecraft:tuff strict
-setblock 888 200 26 minecraft:mycelium strict
-fill 889 200 26 891 200 26 minecraft:tuff strict
-fill 892 200 26 899 200 26 minecraft:mycelium strict
-fill 900 200 26 901 200 26 minecraft:coarse_dirt strict
-fill 902 200 26 904 200 26 minecraft:moss_block strict
-setblock 905 200 26 minecraft:mycelium strict
-setblock 906 200 26 minecraft:podzol strict
-setblock 907 200 26 minecraft:coarse_dirt strict
-setblock 908 200 26 minecraft:mycelium strict
-setblock 909 200 26 minecraft:coarse_dirt strict
+fill 850 200 26 866 200 26 minecraft:podzol[snowy=true] strict
+setblock 867 200 26 minecraft:muddy_mangrove_roots strict
+fill 868 200 26 870 200 26 minecraft:podzol[snowy=true] strict
+setblock 871 200 26 minecraft:muddy_mangrove_roots strict
+fill 872 200 26 879 200 26 minecraft:podzol[snowy=true] strict
+setblock 880 200 26 minecraft:deepslate_tiles strict
+setblock 881 200 26 minecraft:podzol[snowy=true] strict
+setblock 882 200 26 minecraft:cobbled_deepslate strict
+fill 883 200 26 886 200 26 minecraft:podzol[snowy=true] strict
+fill 887 200 26 888 200 26 minecraft:muddy_mangrove_roots strict
+fill 889 200 26 893 200 26 minecraft:podzol[snowy=true] strict
+setblock 894 200 26 minecraft:soul_soil strict
+fill 895 200 26 896 200 26 minecraft:tuff strict
+setblock 897 200 26 minecraft:podzol[snowy=true] strict
+setblock 898 200 26 minecraft:muddy_mangrove_roots strict
+fill 899 200 26 908 200 26 minecraft:podzol[snowy=true] strict
+setblock 909 200 26 minecraft:soul_soil strict
 fill 910 200 26 928 200 26 minecraft:dirt strict
 fill 832 200 27 850 200 27 minecraft:dirt strict
-setblock 851 200 27 minecraft:coarse_dirt strict
-fill 852 200 27 853 200 27 minecraft:podzol strict
-fill 854 200 27 856 200 27 minecraft:mycelium strict
-fill 857 200 27 860 200 27 minecraft:coarse_dirt strict
-setblock 861 200 27 minecraft:mycelium strict
-fill 862 200 27 863 200 27 minecraft:pale_moss_block strict
-fill 864 200 27 868 200 27 minecraft:mycelium strict
-fill 869 200 27 870 200 27 minecraft:tuff strict
-fill 871 200 27 876 200 27 minecraft:mycelium strict
-fill 877 200 27 878 200 27 minecraft:coarse_dirt strict
-fill 879 200 27 882 200 27 minecraft:mycelium strict
-fill 883 200 27 885 200 27 minecraft:coarse_dirt strict
-fill 886 200 27 889 200 27 minecraft:mycelium strict
-fill 890 200 27 891 200 27 minecraft:tuff strict
-fill 892 200 27 895 200 27 minecraft:mycelium strict
-setblock 896 200 27 minecraft:pale_moss_block strict
-fill 897 200 27 898 200 27 minecraft:mycelium strict
-fill 899 200 27 900 200 27 minecraft:coarse_dirt strict
-fill 901 200 27 903 200 27 minecraft:mycelium strict
-fill 904 200 27 905 200 27 minecraft:moss_block strict
-fill 906 200 27 908 200 27 minecraft:podzol strict
+fill 851 200 27 880 200 27 minecraft:podzol[snowy=true] strict
+setblock 881 200 27 minecraft:tuff_bricks strict
+fill 882 200 27 886 200 27 minecraft:podzol[snowy=true] strict
+fill 887 200 27 888 200 27 minecraft:muddy_mangrove_roots strict
+setblock 889 200 27 minecraft:soul_soil strict
+fill 890 200 27 893 200 27 minecraft:podzol[snowy=true] strict
+setblock 894 200 27 minecraft:soul_soil strict
+setblock 895 200 27 minecraft:muddy_mangrove_roots strict
+setblock 896 200 27 minecraft:soul_soil strict
+fill 897 200 27 908 200 27 minecraft:podzol[snowy=true] strict
 fill 909 200 27 928 200 27 minecraft:dirt strict
 fill 832 200 28 851 200 28 minecraft:dirt strict
-setblock 852 200 28 minecraft:mycelium strict
-setblock 853 200 28 minecraft:podzol strict
-setblock 854 200 28 minecraft:moss_block strict
-fill 855 200 28 856 200 28 minecraft:mycelium strict
-fill 857 200 28 861 200 28 minecraft:coarse_dirt strict
-setblock 862 200 28 minecraft:mycelium strict
-fill 863 200 28 864 200 28 minecraft:pale_moss_block strict
-fill 865 200 28 869 200 28 minecraft:mycelium strict
-setblock 870 200 28 minecraft:tuff strict
-setblock 871 200 28 minecraft:mycelium strict
-setblock 872 200 28 minecraft:tuff strict
-fill 873 200 28 876 200 28 minecraft:mycelium strict
-setblock 877 200 28 minecraft:coarse_dirt strict
-fill 878 200 28 893 200 28 minecraft:mycelium strict
-setblock 894 200 28 minecraft:coarse_dirt strict
-setblock 895 200 28 minecraft:pale_moss_block strict
-setblock 896 200 28 minecraft:mycelium strict
-setblock 897 200 28 minecraft:tuff strict
-fill 898 200 28 900 200 28 minecraft:coarse_dirt strict
-fill 901 200 28 902 200 28 minecraft:mycelium strict
-fill 903 200 28 904 200 28 minecraft:coarse_dirt strict
-setblock 905 200 28 minecraft:moss_block strict
-setblock 906 200 28 minecraft:podzol strict
-setblock 907 200 28 minecraft:coarse_dirt strict
+fill 852 200 28 866 200 28 minecraft:podzol[snowy=true] strict
+setblock 867 200 28 minecraft:soul_soil strict
+fill 868 200 28 871 200 28 minecraft:podzol[snowy=true] strict
+setblock 872 200 28 minecraft:soul_soil strict
+fill 873 200 28 881 200 28 minecraft:podzol[snowy=true] strict
+setblock 882 200 28 minecraft:deepslate_tiles strict
+fill 883 200 28 894 200 28 minecraft:podzol[snowy=true] strict
+setblock 895 200 28 minecraft:muddy_mangrove_roots strict
+fill 896 200 28 901 200 28 minecraft:podzol[snowy=true] strict
+setblock 902 200 28 minecraft:tuff strict
+setblock 903 200 28 minecraft:podzol[snowy=true] strict
+setblock 904 200 28 minecraft:muddy_mangrove_roots strict
+fill 905 200 28 907 200 28 minecraft:podzol[snowy=true] strict
 fill 908 200 28 928 200 28 minecraft:dirt strict
 fill 832 200 29 852 200 29 minecraft:dirt strict
-fill 853 200 29 855 200 29 minecraft:coarse_dirt strict
-fill 856 200 29 858 200 29 minecraft:mycelium strict
-fill 859 200 29 863 200 29 minecraft:coarse_dirt strict
-setblock 864 200 29 minecraft:tuff strict
-fill 865 200 29 868 200 29 minecraft:mycelium strict
-fill 869 200 29 871 200 29 minecraft:tuff strict
-fill 872 200 29 893 200 29 minecraft:mycelium strict
-fill 894 200 29 899 200 29 minecraft:coarse_dirt strict
-fill 900 200 29 901 200 29 minecraft:mycelium strict
-fill 902 200 29 903 200 29 minecraft:podzol strict
-setblock 904 200 29 minecraft:coarse_dirt strict
-fill 905 200 29 906 200 29 minecraft:mycelium strict
+setblock 853 200 29 minecraft:podzol[snowy=true] strict
+setblock 854 200 29 minecraft:muddy_mangrove_roots strict
+fill 855 200 29 860 200 29 minecraft:podzol[snowy=true] strict
+setblock 861 200 29 minecraft:muddy_mangrove_roots strict
+fill 862 200 29 869 200 29 minecraft:podzol[snowy=true] strict
+setblock 870 200 29 minecraft:muddy_mangrove_roots strict
+fill 871 200 29 878 200 29 minecraft:podzol[snowy=true] strict
+setblock 879 200 29 minecraft:tuff_bricks strict
+fill 880 200 29 881 200 29 minecraft:podzol[snowy=true] strict
+setblock 882 200 29 minecraft:cobbled_deepslate strict
+fill 883 200 29 886 200 29 minecraft:podzol[snowy=true] strict
+setblock 887 200 29 minecraft:muddy_mangrove_roots strict
+fill 888 200 29 892 200 29 minecraft:podzol[snowy=true] strict
+setblock 893 200 29 minecraft:soul_soil strict
+fill 894 200 29 901 200 29 minecraft:podzol[snowy=true] strict
+setblock 902 200 29 minecraft:soul_soil strict
+fill 903 200 29 906 200 29 minecraft:podzol[snowy=true] strict
 fill 907 200 29 928 200 29 minecraft:dirt strict
 fill 832 200 30 854 200 30 minecraft:dirt strict
-setblock 855 200 30 minecraft:podzol strict
-setblock 856 200 30 minecraft:coarse_dirt strict
-setblock 857 200 30 minecraft:moss_block strict
-fill 858 200 30 862 200 30 minecraft:mycelium strict
-fill 863 200 30 864 200 30 minecraft:moss_block strict
-fill 865 200 30 866 200 30 minecraft:mycelium strict
-setblock 867 200 30 minecraft:pale_moss_block strict
-fill 868 200 30 869 200 30 minecraft:mycelium strict
-fill 870 200 30 873 200 30 minecraft:pale_moss_block strict
-setblock 874 200 30 minecraft:coarse_dirt strict
-setblock 875 200 30 minecraft:pale_moss_block strict
-fill 876 200 30 893 200 30 minecraft:mycelium strict
-fill 894 200 30 898 200 30 minecraft:coarse_dirt strict
-fill 899 200 30 900 200 30 minecraft:mycelium strict
-setblock 901 200 30 minecraft:coarse_dirt strict
-fill 902 200 30 903 200 30 minecraft:podzol strict
-setblock 904 200 30 minecraft:coarse_dirt strict
+fill 855 200 30 856 200 30 minecraft:podzol[snowy=true] strict
+setblock 857 200 30 minecraft:soul_soil strict
+fill 858 200 30 862 200 30 minecraft:podzol[snowy=true] strict
+setblock 863 200 30 minecraft:soul_soil strict
+fill 864 200 30 870 200 30 minecraft:podzol[snowy=true] strict
+setblock 871 200 30 minecraft:muddy_mangrove_roots strict
+fill 872 200 30 878 200 30 minecraft:podzol[snowy=true] strict
+fill 879 200 30 880 200 30 minecraft:cobbled_deepslate strict
+setblock 881 200 30 minecraft:deepslate_tiles strict
+fill 882 200 30 886 200 30 minecraft:podzol[snowy=true] strict
+setblock 887 200 30 minecraft:soul_soil strict
+fill 888 200 30 894 200 30 minecraft:podzol[snowy=true] strict
+setblock 895 200 30 minecraft:tuff strict
+fill 896 200 30 904 200 30 minecraft:podzol[snowy=true] strict
 fill 905 200 30 928 200 30 minecraft:dirt strict
 fill 832 200 31 856 200 31 minecraft:dirt strict
-fill 857 200 31 858 200 31 minecraft:moss_block strict
-setblock 859 200 31 minecraft:mycelium strict
-fill 860 200 31 861 200 31 minecraft:coarse_dirt strict
-fill 862 200 31 863 200 31 minecraft:mycelium strict
-setblock 864 200 31 minecraft:coarse_dirt strict
-setblock 865 200 31 minecraft:moss_block strict
-setblock 866 200 31 minecraft:coarse_dirt strict
-setblock 867 200 31 minecraft:pale_moss_block strict
-setblock 868 200 31 minecraft:tuff strict
-setblock 869 200 31 minecraft:mycelium strict
-setblock 870 200 31 minecraft:tuff strict
-fill 871 200 31 875 200 31 minecraft:pale_moss_block strict
-fill 876 200 31 877 200 31 minecraft:mycelium strict
-fill 878 200 31 879 200 31 minecraft:pale_moss_block strict
-fill 880 200 31 886 200 31 minecraft:mycelium strict
-setblock 887 200 31 minecraft:tuff strict
-fill 888 200 31 892 200 31 minecraft:mycelium strict
-fill 893 200 31 896 200 31 minecraft:coarse_dirt strict
-setblock 897 200 31 minecraft:podzol strict
-fill 898 200 31 899 200 31 minecraft:coarse_dirt strict
-setblock 900 200 31 minecraft:mycelium strict
-setblock 901 200 31 minecraft:coarse_dirt strict
-setblock 902 200 31 minecraft:podzol strict
+fill 857 200 31 859 200 31 minecraft:podzol[snowy=true] strict
+setblock 860 200 31 minecraft:muddy_mangrove_roots strict
+setblock 861 200 31 minecraft:podzol[snowy=true] strict
+setblock 862 200 31 minecraft:soul_soil strict
+fill 863 200 31 879 200 31 minecraft:podzol[snowy=true] strict
+setblock 880 200 31 minecraft:deepslate_tiles strict
+fill 881 200 31 882 200 31 minecraft:cobbled_deepslate strict
+fill 883 200 31 885 200 31 minecraft:podzol[snowy=true] strict
+setblock 886 200 31 minecraft:muddy_mangrove_roots strict
+setblock 887 200 31 minecraft:soul_soil strict
+fill 888 200 31 893 200 31 minecraft:podzol[snowy=true] strict
+setblock 894 200 31 minecraft:soul_soil strict
+setblock 895 200 31 minecraft:muddy_mangrove_roots strict
+fill 896 200 31 899 200 31 minecraft:podzol[snowy=true] strict
+setblock 900 200 31 minecraft:soul_soil strict
+setblock 901 200 31 minecraft:podzol[snowy=true] strict
+setblock 902 200 31 minecraft:soul_soil strict
 fill 903 200 31 928 200 31 minecraft:dirt strict
 fill 832 200 32 858 200 32 minecraft:dirt strict
-fill 859 200 32 860 200 32 minecraft:mycelium strict
-setblock 861 200 32 minecraft:moss_block strict
-fill 862 200 32 865 200 32 minecraft:mycelium strict
-setblock 866 200 32 minecraft:coarse_dirt strict
-setblock 867 200 32 minecraft:moss_block strict
-setblock 868 200 32 minecraft:coarse_dirt strict
-fill 869 200 32 877 200 32 minecraft:mycelium strict
-setblock 878 200 32 minecraft:pale_moss_block strict
-fill 879 200 32 884 200 32 minecraft:mycelium strict
-fill 885 200 32 889 200 32 minecraft:pale_moss_block strict
-setblock 890 200 32 minecraft:mycelium strict
-fill 891 200 32 893 200 32 minecraft:coarse_dirt strict
-setblock 894 200 32 minecraft:moss_block strict
-setblock 895 200 32 minecraft:mycelium strict
-setblock 896 200 32 minecraft:coarse_dirt strict
-setblock 897 200 32 minecraft:podzol strict
-setblock 898 200 32 minecraft:coarse_dirt strict
-setblock 899 200 32 minecraft:mycelium strict
-setblock 900 200 32 minecraft:moss_block strict
+fill 859 200 32 860 200 32 minecraft:podzol[snowy=true] strict
+setblock 861 200 32 minecraft:soul_soil strict
+fill 862 200 32 868 200 32 minecraft:podzol[snowy=true] strict
+setblock 869 200 32 minecraft:soul_soil strict
+setblock 870 200 32 minecraft:muddy_mangrove_roots strict
+setblock 871 200 32 minecraft:soul_soil strict
+fill 872 200 32 878 200 32 minecraft:podzol[snowy=true] strict
+setblock 879 200 32 minecraft:deepslate_tiles strict
+fill 880 200 32 881 200 32 minecraft:tuff_bricks strict
+fill 882 200 32 883 200 32 minecraft:podzol[snowy=true] strict
+setblock 884 200 32 minecraft:muddy_mangrove_roots strict
+fill 885 200 32 898 200 32 minecraft:podzol[snowy=true] strict
+setblock 899 200 32 minecraft:tuff strict
+setblock 900 200 32 minecraft:podzol[snowy=true] strict
 fill 901 200 32 928 200 32 minecraft:dirt strict
 fill 832 200 33 859 200 33 minecraft:dirt strict
-fill 860 200 33 861 200 33 minecraft:moss_block strict
-setblock 862 200 33 minecraft:mycelium strict
-fill 863 200 33 864 200 33 minecraft:coarse_dirt strict
-setblock 865 200 33 minecraft:mycelium strict
-fill 866 200 33 867 200 33 minecraft:moss_block strict
-setblock 868 200 33 minecraft:coarse_dirt strict
-fill 869 200 33 870 200 33 minecraft:podzol strict
-fill 871 200 33 872 200 33 minecraft:mycelium strict
-setblock 873 200 33 minecraft:tuff strict
-fill 874 200 33 877 200 33 minecraft:mycelium strict
-setblock 878 200 33 minecraft:tuff strict
-fill 879 200 33 882 200 33 minecraft:mycelium strict
-fill 883 200 33 884 200 33 minecraft:pale_moss_block strict
-setblock 885 200 33 minecraft:mycelium strict
-setblock 886 200 33 minecraft:coarse_dirt strict
-fill 887 200 33 888 200 33 minecraft:pale_moss_block strict
-fill 889 200 33 892 200 33 minecraft:coarse_dirt strict
-fill 893 200 33 894 200 33 minecraft:moss_block strict
-setblock 895 200 33 minecraft:mycelium strict
-setblock 896 200 33 minecraft:coarse_dirt strict
-setblock 897 200 33 minecraft:podzol strict
-setblock 898 200 33 minecraft:coarse_dirt strict
-setblock 899 200 33 minecraft:mycelium strict
+setblock 860 200 33 minecraft:podzol[snowy=true] strict
+setblock 861 200 33 minecraft:muddy_mangrove_roots strict
+setblock 862 200 33 minecraft:soul_soil strict
+fill 863 200 33 870 200 33 minecraft:podzol[snowy=true] strict
+setblock 871 200 33 minecraft:soul_soil strict
+fill 872 200 33 878 200 33 minecraft:podzol[snowy=true] strict
+setblock 879 200 33 minecraft:deepslate_tiles strict
+fill 880 200 33 881 200 33 minecraft:cobbled_deepslate strict
+fill 882 200 33 898 200 33 minecraft:podzol[snowy=true] strict
+setblock 899 200 33 minecraft:soul_soil strict
 fill 900 200 33 928 200 33 minecraft:dirt strict
 fill 832 200 34 863 200 34 minecraft:dirt strict
-setblock 864 200 34 minecraft:coarse_dirt strict
-setblock 865 200 34 minecraft:mycelium strict
-fill 866 200 34 868 200 34 minecraft:moss_block strict
-setblock 869 200 34 minecraft:mycelium strict
-fill 870 200 34 872 200 34 minecraft:coarse_dirt strict
-setblock 873 200 34 minecraft:moss_block strict
-setblock 874 200 34 minecraft:coarse_dirt strict
-fill 875 200 34 882 200 34 minecraft:mycelium strict
-fill 883 200 34 886 200 34 minecraft:coarse_dirt strict
-setblock 887 200 34 minecraft:moss_block strict
-setblock 888 200 34 minecraft:coarse_dirt strict
-setblock 889 200 34 minecraft:moss_block strict
-fill 890 200 34 892 200 34 minecraft:mycelium strict
-fill 893 200 34 895 200 34 minecraft:moss_block strict
+fill 864 200 34 872 200 34 minecraft:podzol[snowy=true] strict
+setblock 873 200 34 minecraft:muddy_mangrove_roots strict
+fill 874 200 34 878 200 34 minecraft:podzol[snowy=true] strict
+setblock 879 200 34 minecraft:deepslate_tiles strict
+setblock 880 200 34 minecraft:tuff_bricks strict
+setblock 881 200 34 minecraft:cobbled_deepslate strict
+fill 882 200 34 888 200 34 minecraft:podzol[snowy=true] strict
+fill 889 200 34 890 200 34 minecraft:soul_soil strict
+fill 891 200 34 895 200 34 minecraft:podzol[snowy=true] strict
 fill 896 200 34 928 200 34 minecraft:dirt strict
 fill 832 200 35 867 200 35 minecraft:dirt strict
-fill 868 200 35 870 200 35 minecraft:mycelium strict
-fill 871 200 35 872 200 35 minecraft:moss_block strict
-setblock 873 200 35 minecraft:coarse_dirt strict
-setblock 874 200 35 minecraft:moss_block strict
-setblock 875 200 35 minecraft:coarse_dirt strict
-fill 876 200 35 878 200 35 minecraft:podzol strict
+setblock 868 200 35 minecraft:podzol[snowy=true] strict
+setblock 869 200 35 minecraft:muddy_mangrove_roots strict
+setblock 870 200 35 minecraft:tuff strict
+setblock 871 200 35 minecraft:muddy_mangrove_roots strict
+fill 872 200 35 878 200 35 minecraft:podzol[snowy=true] strict
 fill 879 200 35 881 200 35 minecraft:mycelium strict
-fill 882 200 35 883 200 35 minecraft:coarse_dirt strict
-fill 884 200 35 885 200 35 minecraft:podzol strict
-setblock 886 200 35 minecraft:coarse_dirt strict
-fill 887 200 35 890 200 35 minecraft:mycelium strict
-setblock 891 200 35 minecraft:coarse_dirt strict
+fill 882 200 35 891 200 35 minecraft:podzol[snowy=true] strict
 fill 892 200 35 928 200 35 minecraft:dirt strict
 fill 832 200 36 870 200 36 minecraft:dirt strict
-fill 871 200 36 874 200 36 minecraft:moss_block strict
-setblock 875 200 36 minecraft:mycelium strict
-fill 876 200 36 878 200 36 minecraft:coarse_dirt strict
-fill 879 200 36 883 200 36 minecraft:mycelium strict
-setblock 884 200 36 minecraft:podzol strict
-fill 885 200 36 886 200 36 minecraft:coarse_dirt strict
-fill 887 200 36 888 200 36 minecraft:podzol strict
+setblock 871 200 36 minecraft:podzol[snowy=true] strict
+setblock 872 200 36 minecraft:soul_soil strict
+fill 873 200 36 878 200 36 minecraft:podzol[snowy=true] strict
+fill 879 200 36 881 200 36 minecraft:mycelium strict
+fill 882 200 36 888 200 36 minecraft:podzol[snowy=true] strict
 fill 889 200 36 928 200 36 minecraft:dirt strict
 fill 832 200 37 876 200 37 minecraft:dirt strict
-fill 877 200 37 878 200 37 minecraft:coarse_dirt strict
+fill 877 200 37 878 200 37 minecraft:podzol[snowy=true] strict
 fill 879 200 37 881 200 37 minecraft:mycelium strict
-setblock 882 200 37 minecraft:coarse_dirt strict
+setblock 882 200 37 minecraft:podzol[snowy=true] strict
 setblock 883 200 37 minecraft:grass_block strict
 fill 884 200 37 928 200 37 minecraft:dirt strict
 fill 832 200 38 877 200 38 minecraft:dirt strict

@@ -1,2 +1,2 @@
 # cs1: the timeline at #sq 644 (@s = the body).
-execute as @e[type=minecraft:item_display,tag=rlk_hr_sqp_3,limit=1] at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 positioned ^0.92 ^1.085 ^1.15 run tp @s ~ ~ ~
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^1.5 ^0 run playsound minecraft:entity.breeze.inhale hostile @a[tag=player] ~ ~ ~ 0.8 2 0.27

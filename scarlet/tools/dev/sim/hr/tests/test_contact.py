@@ -255,7 +255,7 @@ if AM:
         ok(fz <= RULE['freeze'] and fa <= 0.06, f'{tag}: the freeze on the contact: on {kt + 1}-{kt + 2} both hilts and her body move {fz:.3f} b/t '
            f'(<= {RULE["freeze"]}), the actor\'s waist {fa:.3f} b/t (<= 0.06)')
     # no undeclared approach: every run of consecutive ticks in which the gap falls
-    declared = [(q, b0 - 1, kt) for q, _w, _c, b0, _b1, kt in APR] + [(q, a, b) for q, a, b, _w in HA.CINE_WALKS] + [(r[0], r[1] - 8, r[2]) for r in GAP['rows']]
+    declared = [(q, b0 - 1, kt) for q, _w, _c, b0, _b1, kt in APR] + [(q, a, b) for q, a, b, _w in HA.CINE_WALKS + HA.CINE_CUTS] + [(r[0], r[1] - 8, r[2]) for r in GAP['rows']]
     slow = []
     for hc, ac, off in PAIRS:
         Hc, Ac = TR['clips'][hc], AM['clips'][ac]['tick']
@@ -274,7 +274,7 @@ if AM:
             else:
                 t += 1
     ok(not slow, f'approach: no run of ticks closes the two figures by 1.5 b or more outside the {len(APR)} declared approaches, the {len(HA.CINE_WALKS)} '
-       f'declared slow beats and the contact rows ({slow})')
+       f'declared slow beats, the {len(HA.CINE_CUTS)} cuts to a new mark and the contact rows ({slow})')
 
 
 print(f'test_contact: {n - len(fails)} / {n} ok' + ('' if not fails else f', {len(fails)} FAILED'))

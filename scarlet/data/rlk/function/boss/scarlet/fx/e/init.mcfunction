@@ -47,7 +47,7 @@ data modify storage rlk:hr fx.lowf set value [I;88,88,88,88,88,88,88,88,88,87,85
 # sin(0..90 deg) per mille (fx/e/sinf: the band clamp and its level sweep, the scarlet line clamp)
 data modify storage rlk:hr fx.sin set value [I;0,17,35,52,70,87,105,122,139,156,174,191,208,225,242,259,276,292,309,326,342,358,375,391,407,423,438,454,469,485,500,515,530,545,559,574,588,602,616,629,643,656,669,682,695,707,719,731,743,755,766,777,788,799,809,819,829,839,848,857,866,875,883,891,899,906,914,921,927,934,940,946,951,956,961,966,970,974,978,982,985,988,990,993,995,996,998,999,999,1000,1000]
 # the full-screen glyphs of fx/hud/ovl (font rlk:mboss_hr); what an older kit kept for a line on the subtitle goes
-data modify storage rlk:hr fx.gl set value {black:"",negative:"",pinkwhite:"",red_tint:"",magenta:"",white:"",web:"",gold:"",vig:""}
+data modify storage rlk:hr fx.gl set value {black:"",pinkwhite:"",magenta:"",white:"",web:"",gold:"",vig:""}
 data remove storage rlk:hr fx.gs
 data remove storage rlk:hr fx.ln
 data modify storage rlk:hr fx.hud set value {warn:0b,skip:0b}

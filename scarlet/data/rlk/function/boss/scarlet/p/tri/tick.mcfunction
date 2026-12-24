@@ -31,15 +31,15 @@ execute if score #pt hr matches 20 as @e[type=minecraft:item_display,tag=rlk_hr_
 execute if score #pt hr matches 21 run function rlk:boss/scarlet/p/tri/k/21
 execute if score #pt hr matches 22 run function rlk:boss/scarlet/p/tri/k/22
 execute if score #pt hr matches 23 run function rlk:boss/scarlet/p/tri/k/23
-execute if score #pt hr matches 24 run function rlk:boss/scarlet/p/tri/k/24
-execute if score #pt hr matches 25 as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.2583f,1.4088f,0.3858f],left_rotation:[-0.5522f,-0.3525f,0.0753f,0.7517f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 24 as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.2241f,1.4082f,0.4311f],left_rotation:[-0.52f,-0.3041f,0.1097f,0.7906f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 25 run function rlk:boss/scarlet/p/tri/k/25
 execute if score #pt hr matches 26 as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.2901f,1.3871f,0.3509f],left_rotation:[-0.5643f,-0.3978f,0.0537f,0.7214f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute if score #pt hr matches 27 as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.3177f,1.3586f,0.3158f],left_rotation:[-0.5701f,-0.4363f,0.0374f,0.6951f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 27 run function rlk:boss/scarlet/p/tri/k/27
 execute if score #pt hr matches 28 as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.3369f,1.3329f,0.2864f],left_rotation:[-0.5684f,-0.4599f,0.0283f,0.6816f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 29 as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.3561f,1.3072f,0.2569f],left_rotation:[-0.5663f,-0.4832f,0.0191f,0.6674f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 30 as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.3711f,1.2868f,0.2329f],left_rotation:[-0.5649f,-0.4959f,0.0137f,0.6594f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 31 run function rlk:boss/scarlet/p/tri/k/31
-execute if score #pt hr matches 32 as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.3898f,1.2629f,0.2043f],left_rotation:[-0.5665f,-0.5081f,-0.0021f,0.6488f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 32 run function rlk:boss/scarlet/p/tri/k/32
 execute if score #pt hr matches 33 run function rlk:boss/scarlet/p/tri/k/33
 execute if score #pt hr matches 34 run function rlk:boss/scarlet/p/tri/k/34
 execute if score #pt hr matches 35 run function rlk:boss/scarlet/p/tri/k/35
@@ -76,4 +76,5 @@ execute if score #pt hr matches 65 run function rlk:boss/scarlet/p/tri/k/65
 execute if score #pt hr matches 66 run function rlk:boss/scarlet/p/tri/k/66
 execute if score #pt hr matches 67 run function rlk:boss/scarlet/p/tri/k/67
 execute if score #pt hr matches 68 run function rlk:boss/scarlet/p/tri/k/68
+execute if score #pt hr matches 69 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_61]
 execute if score #pt hr matches 70 run scoreboard players set #done hr 1

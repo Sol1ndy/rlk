@@ -35,7 +35,7 @@ execute if score #pt hr matches 24 run function rlk:boss/scarlet/p/d4/k/24
 execute if score #pt hr matches 25 run function rlk:boss/scarlet/p/d4/k/25
 execute if score #pt hr matches 26 run function rlk:boss/scarlet/p/d4/k/26
 execute if score #pt hr matches 27 run function rlk:boss/scarlet/p/d4/k/27
-execute if score #pt hr matches 28 as @e[type=minecraft:item_display,tag=rlk_hr_tr_d4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.4361f,0.9396f,0.3786f],left_rotation:[-0.5232f,-0.1946f,0.8204f,-0.1241f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 28 run function rlk:boss/scarlet/p/d4/k/28
 execute if score #pt hr matches 29 run function rlk:boss/scarlet/p/d4/k/29
 execute if score #pt hr matches 30 run function rlk:boss/scarlet/p/d4/k/30
 execute if score #pt hr matches 31 run function rlk:boss/scarlet/p/d4/k/31
@@ -70,5 +70,5 @@ execute if score #pt hr matches 59 run function rlk:boss/scarlet/p/d4/k/59
 execute if score #pt hr matches 60 run function rlk:boss/scarlet/p/d4/k/60
 execute if score #pt hr matches 61 run function rlk:boss/scarlet/p/d4/k/61
 execute if score #pt hr matches 62 run function rlk:boss/scarlet/p/d4/k/62
-execute if score #pt hr matches 63 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_d4_55]
+execute if score #pt hr matches 63 run function rlk:boss/scarlet/p/d4/k/63
 execute if score #pt hr matches 64 run scoreboard players set #done hr 1

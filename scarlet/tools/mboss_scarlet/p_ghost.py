@@ -39,6 +39,7 @@ from . import api
 from . import s3lib as S
 from .s3lib import PB, sset, fn, part, placed
 from . import blade as B
+from . import glow as GL
 
 L, K = api.L, api.K
 E = api.ev
@@ -460,6 +461,7 @@ class Walk:
         self.strikes = {r[3][2]: r for r in self.rows if r[3]}
         self.gauntlet = key in GAUNT
         self.cuts, self.ribs, self.dive = [], [], None          # round W: the trail's hits and ribbons
+        self.forms = {}                                         # tick -> the form of the ghost's body from there on (forms_out)
 
     # ------------------------------------------------------------------ helpers
     def next_clip_t(self, t):
@@ -478,9 +480,34 @@ class Walk:
         tg, te = t + E(clip, gone), t + E(clip, 'end')
         if burst and (nxt is None or nxt > tg):
             g.fx(tg, 'ghost_burst', puff_fb(), at_body(0.95), src=(clip, gone))
+            self.scatter(tg)
         if nxt is None or nxt > te:
             g.at(te, hide())
             g.ev(te, 'rig', 'state/hidden', (clip, 'end'))
+
+    # ------------------------------------------------------------------ the ghost's body: one glowing colour (api.FORM_TINT)
+    def gather(self, t, near):
+        """She shows at t: out of grains (fade3, fade2), dim while she is far away, bright from `near` on; the ball of threads round her."""
+        self.forms.update({t: 'fade3', t + 1: 'fade2', t + 2: 'ghost_far' if near > t + 2 else 'ghost', near: 'ghost'})
+        self.gb.at(t, S.fx('ghost_in', pos=at_body(0.95)))
+
+    def scatter(self, t):
+        """She is gone at t: the last two ticks of her come apart into grains; the pool of light under the burst."""
+        self.forms.update({t - 2: 'fade1', t - 1: 'fade2', t: 'fade3', t + 1: 'ghost'})
+        self.gb.at(t, GL.ground(3.0, 3))
+
+    def forms_out(self, t_on, t_off):
+        """the forms as lines, in the ticks t_on (the tell gives her the first one) .. t_off (she is herself again); a cut blazes up"""
+        for s, _sw, _t0 in self.cuts:
+            for t in range(s - GL.CUT_LIGHT[0], s + GL.CUT_LIGHT[1]):
+                self.forms[t] = 'ghost_cut'
+            self.forms.setdefault(s + GL.CUT_LIGHT[1], 'ghost')
+            self.gb.at(s - 1, S.fx('halo', pos=f'{S.AT_BODY} positioned ^ ^1.1 ^-0.5'))
+        last = 'ghost'
+        for t in sorted(self.forms):
+            if t_on < t < t_off and self.forms[t] != last:
+                last = self.forms[t]
+                self.gb.at(t, api.rig(f'look/form/{last}'))
 
     def contact_fx(self, step, s, clip, t):
         """The contact of a move at strike s (clip started at t): its sound (round W: the blade's trail is the whole script's,
@@ -508,12 +535,15 @@ class Walk:
         col_at, hot_at = B.colours(hits)
         out = B.Out()
         # (every move of her body in a gauntlet is a glide to a station or past the player: her pieces stay behind)
-        B.trail(out, self.key, self.key, sh, t0, last, col_at, hot_at, fast={t: False for a, b, *_k in g.moves for t in range(a + 1, b + 1)})
+        B.trail(out, self.key, self.key, sh, t0, last, col_at, hot_at, fast={t: False for a, b, *_k in g.moves for t in range(a + 1, b + 1)},
+                reach=B.reaches(self.key, hits, sh))
         for n, (ta, tb, seg, dive) in enumerate(self.ribs):
             B.ribbon(out, self.key, f'{self.key}r{n}', sh, ta, tb, B.COL['purple'] if dive else B.COL['P'], seg=seg)
         for tt in sorted(out.t):
             g.at(tt, out.t[tt])
         self.shown = sh
+        GL.hit_lights(g.at, self.key, hits)
+        self.forms_out(next(r[0] for r in self.rows if r[1] == 'A8.T'), next(r[0] for r in self.rows if r[1] == 'A8.9'))
 
     def restation(self, s):
         """A chain cut: at its lock (s - LOCK_LEAD) she shifts to the station beside the locked spot and faces the player."""
@@ -530,6 +560,7 @@ class Walk:
         g.ev(t, 'tag', 'ghost+', ('g_tell', 'lilac'))
         g.snd(t, 'g_tell', src=('g_tell', 'lilac'))
         g.fx(t + E('g_tell', 'burst'), 'ghost_burst', puff_fb(n=24), at_body(0.95), src=('g_tell', 'burst'))
+        self.scatter(t + E('g_tell', 'gone'))
         self.ends_vanished(t, 'g_tell', 'gone', burst=False)   # the burst is at 3 (PLAN §4.5 A8.T)
 
     def s_d1(self, t):
@@ -538,6 +569,7 @@ class Walk:
         g.play(t, 'g_dash')
         g.at(t - 1, tp_spot('d1'))
         g.moves.append((t - 1, t - 1, 'reappear d1'))
+        self.gather(t, arr - 2)
         g.snd(t, 'g_appear', src=('g_dash', 'appear'))
         g.at(go, FACE)
         g.trail(go, 'D1', [part(DUST['lilac'], 0.3, 0.4, 0.3, 0, 12)], 0.95, src=('g_dash', 'go'))
@@ -553,6 +585,7 @@ class Walk:
         g.play(t, 'g_glide')
         g.at(t - 1, tp_spot('d2'))
         g.moves.append((t - 1, t - 1, 'reappear d2'))
+        self.gather(t, t + 6)
         g.snd(t, 'g_appear', src=('g_glide', 'appear'))
         g.at(go, FACE)
         g.trail(go, 'D2', [part(DUST['lilac'], 0.3, 0.2, 0.3, 0, 10)], 0.45, src=('g_glide', 'go'))
@@ -570,6 +603,8 @@ class Walk:
              at_body(0.95), src=('g_drop', 'flash'))
         g.snd(t, 'g_flash', src=('g_drop', 'flash'))
         g.fx(gone, 'ghost_burst', puff_fb(c='white'), at_body(1.1), src=('g_drop', 'gone'))
+        self.scatter(gone)
+        self.gather(app, app + 2)
         g.at(app - 1, tp_spot('d3', RE['D3']['up']))
         g.moves.append((app - 1, app - 1, 'reappear d3 (up)'))
         g.at(app, glide_st(land - app, APPROACH_END['D3']))
@@ -583,7 +618,7 @@ class Walk:
         g.play(t, 'g_run')
         g.at(t - 1, tp_spot('d4'))
         g.moves.append((t - 1, t - 1, 'reappear d4'))
-        g.fx(t, 'ghost_burst', puff_fb(), at_body(0.8), src=('g_run', 'appear'))
+        self.gather(t, lunge - 2)
         g.at(run, FACE)
         g.trail(run, 'D4', [part(DUST['lilac'], 0.3, 0.3, 0.3, 0, 10)], 0.8, src=('g_run', 'run'))
         g.at(run, glide_st(lunge - run, APPROACH_END['D4']))
@@ -633,6 +668,7 @@ class Walk:
             g.moves.append((rs, end, 'rise out of view'))
             if end < gone:
                 g.fx(end, 'ghost_burst', puff_fb(), at_body(0.95), src=('g_vert', 'gone'))
+                self.scatter(end)
             g.at(end, hide())
             g.ev(end, 'rig', 'state/hidden', ('g_vert', 'gone'))
         self.contact_fx(step, s, clip, t)
@@ -764,6 +800,7 @@ class Walk:
                 g.cut(c, 1 if self.gauntlet else 0, step, cue_pos=f'at {ST_M} positioned {B.car(cp)}')
         for t in EXTRA_VANISH.get(key, ()):
             g.fx(t, 'ghost_burst', puff_fb(), at_body(0.95), src=('script', 'vanish'))
+            self.scatter(t)
             g.at(t, hide())
             g.ev(t, 'rig', 'state/hidden', ('script', 'vanish'))
         if self.gauntlet:
@@ -1005,7 +1042,7 @@ def build_q(W):
     pb.motions.append((dive, hit, 'dive'))
     pb.hit(2, tell_from=beam, t=hit, cond=HIT, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~')
     P1F.rib(pb, dive, hit, 2, cond=HIT)
-    pb.at(hit, gh(S.fx('dive_impact', [part(DUST['lilac'], 1.0, 0.1, 1.0, 0, 30)], pos=f'at {S.LOCK_M} positioned ~ {CY + 0.1} ~', r=26)),
+    pb.at(hit, gh(S.fx('dive_impact', [part(DUST['lilac'], 1.0, 0.1, 1.0, 0, 30)], pos=f'at {S.LOCK_M} positioned ~ {CY + api.MARK_H} ~', r=26)),
           gh(S.snd('a4_impact', pos=f'at {S.LOCK_M}')))
     P1F.cam_clear(pb, hit + 1, cond=HIT)
     pb.rng(hit + 1, leap2 - 1, S.gate(HIT, turn))

@@ -7,3 +7,5 @@ execute store result storage rlk:hud a.n int 1 run scoreboard players get #n sk
 function rlk:player/hud/hp_set with storage rlk:hud a
 execute if score #n sk matches 31.. run data modify storage rlk:hud v.extra[9].color set value "#FEFF00"
 execute if score #n sk matches ..30 run data modify storage rlk:hud v.extra[9].color set value "#FEFF01"
+# 그 문턱을 넘으면 화면 모서리가 붉게 뛴다
+function rlk:view/post/low

@@ -51,6 +51,12 @@ scoreboard objectives add dgRw dummy
 # 전투 개편 C 의 전역 값(#now 이번 틱 gametime, #dgOpen 퍼펙트 닷지 창이 열림, #dgEnd · #dgKill · #dgBox 시작 자리 상자, 섬광 간격,
 # #parMl 무시한 F 뒤 받지 않는 끝, #dgRf 재사용 대기를 돌려준 닷지, #dgTry 마지막 닷지 시도)
 scoreboard objectives add cb dummy
+# 빛의 카드(player/def/fx/g/x): 끝나는 나이 · 크기(1000분의 1) · 홍련의 몸 옆의 자리(100분의 1칸)
+scoreboard objectives add cbE dummy
+scoreboard objectives add cbS dummy
+scoreboard objectives add cbX dummy
+scoreboard objectives add cbY dummy
+scoreboard objectives add cbZ dummy
 scoreboard players add #dgBox cb 0
 execute unless score #parMl cb matches -2147483648.. run scoreboard players set #parMl cb -1000000
 execute unless score #dgRf cb matches -2147483648.. run scoreboard players set #dgRf cb -1000000
@@ -327,9 +333,9 @@ kill @e[tag=rlk_mshield]
 data modify storage rlk:config build set value "12-24 버스트 스킬"
 # 퍼펙트 닷지 잔상 등을 치우는 먼 고정 청크(player/def/fx/ghost_out)
 forceload add 1000000 1000000
-# 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost; round V: 붉은 2페이즈 꽃밭에서도 보이게 흰색)
+# 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost): 어두운 청록 — 붉은 꽃밭에서도 보이고, 그 순간 붉게 물드는 홍련의 윤곽선과 갈린다
 team add rlk_cbred
-team modify rlk_cbred color white
+team modify rlk_cbred color dark_aqua
 team modify rlk_cbred collisionRule never
 team modify rlk_cbred seeFriendlyInvisibles false
 # 상수

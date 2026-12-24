@@ -89,4 +89,5 @@ execute if score #pt hr matches 74 run function rlk:boss/scarlet/p/a3/k/74
 execute if score #pt hr matches 75 run function rlk:boss/scarlet/p/a3/k/75
 execute if score #pt hr matches 76 run function rlk:boss/scarlet/p/a3/k/76
 execute if score #pt hr matches 77 run function rlk:boss/scarlet/p/a3/k/77
+execute if score #pt hr matches 78 run function rlk:boss/scarlet/p/a3/k/78
 execute if score #pt hr matches 79 run scoreboard players set #done hr 1

@@ -23,7 +23,12 @@
 
 | 경로 | 내용 | 만드는 것(`scarlet/tools/`) |
 |---|---|---|
-| `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 홍련의 대사(빨강 252)를 제자리로 옮겨 그림자 · 금빛 이름 · 가는 줄 · 어두운 바탕과 함께 그린다. 컷신 중 관전자 메뉴의 글자를 지운다 | `build_player_hud.py`(대사의 몫은 `build_dialogue.py` 안에 있다) |
+| `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 홍련의 대사(빨강 252)를 제자리로 옮겨 그림자 · 금빛 이름 · 가는 줄 · 어두운 바탕과 함께 그린다. 컷신 중 관전자 메뉴의 글자를 지운다. 전장의 하늘 카드(빨강 251)는 안개와 세계의 빛을 받지 않게 그린다 | `build_player_hud.py`(대사의 몫은 `build_dialogue.py` 안에 있다) |
+| `minecraft/shaders/core/item.{vsh,fsh}` | 홍련의 빛나는 몸을 한 색으로 칠하고 칼빛을 온 밝기로 그린다. 다른 아이템은 바닐라와 똑같다 | `build_scarlet_rig.mjs`(원본 `scarlet_item.{vsh,fsh}`) |
+| `minecraft/shaders/core/terrain.vsh` | 억새의 바람, 렌즈 앞에서 가라앉는 억새, 연못의 물빛 | `build_field_rp.py` |
+| `minecraft/blockstates/{pink_petals,bamboo,cherry_leaves,podzol,…}` · `rlk/models/block/reed/**` · `rlk/textures/block/**` | 전장의 블록: 은빛 · 붉은 억새(`pink_petals`), 검은 장대(`bamboo[stage=1]`), 두 색의 벚잎, 밤 흙, 비석, 종이 등불 | `build_field_rp.py` |
+| `minecraft/post_effect/entity_outline.json` | 빛나는 몸의 윤곽선: 몸의 가장자리에 밝은 선, 바깥에 제 색의 번짐 | `build_post_fx.py` |
+| `rlk/post_effect/**` · `rlk/shaders/post/**` · `rlk/textures/effect/**` | 화면 전체의 효과: `parry` · `hit` · `hit_big` · `lowhp`(전투), `cs1_*`(2페이즈 전환). 목록과 걸고 빼는 곳은 데이터팩 README 3.2절 | `build_post_fx.py`(원본 `post_fx/`) |
 | `minecraft/textures/gui/sprites/{hud,spectator,boss_bar}/**` | 투명한 바닐라 HUD 그림(핫바 · 경험치 · 하트 · 허기 · 갑옷 · 공기 · 관전자 메뉴 · 흰 보스바) | `build_player_hud.py` · `build_bossbar.py` |
 | `minecraft/lang/{en_us,ko_kr}.json` | 비운 글: 탈것 안내, 관전자 메뉴 | `build_player_rig.mjs` · `build_player_hud.py` |
 | `minecraft/textures/misc/enchanted_glint_item.png` | 마법 부여 반짝임을 금빛으로: 퍼펙트 패링 때의 칼 | `build_player_rig.mjs`(`build_player_beat.mjs`) |
@@ -48,9 +53,11 @@
 | `rlk:sk` | 왼쪽 아래의 게이지(BU · BE · HP, 오버 드라이브의 남은 시간), 오른쪽 아래의 스킬 칸(베타 · 버스트) | `build_player_hud.py` |
 | `rlk:talk` · `rlk:talk_n` | 홍련의 대사 · 그 위의 이름. 글자는 `rlk/font/talk.ttf`(Noto Sans KR SemiBold 에서 쓰는 글자만; 라이선스는 팩 맨 위의 `LICENSE_talk_font.txt`: 지우지 않는다), 연꽃은 그림 | `build_dialogue.py` |
 | `rlk:skfx` | 베타 · 버스트 스킬 · 슈퍼아머 · 넉다운의 이펙트 | `build_skill_fx.py` |
-| `rlk:cb` | 패링 · 닷지의 이펙트 | `build_combat_fx.py` |
+| `rlk:cb` | 패링 · 닷지의 이펙트, 막을 수 없는 공격의 예고(U+EE20 부터) | `build_combat_fx.py`(그림은 `combat_fx_paint.py`) |
 | `rlk:bossbar` · `rlk:bal` | 홍련의 체력바와 궁극기 게이지 · 균형치 마름모 | `build_bossbar.py` · `build_balance.py` |
-| `rlk:mboss_hr` | 홍련의 화면 덮개(검정 · 흰빛 · 금빛 · 깨진 유리 …) | `build_mboss_hr_fx.py` |
+| `rlk:mboss_hr` | 홍련의 화면 덮개(검정 · 흰빛 · 금빛 · 깨진 유리 …)와 이펙트의 큰 그림(바닥 빛 · 섬광 · 빛실 · 가루: U+EC40 부터) | `build_mboss_hr_fx.py`(큰 그림은 `mboss_hr_fx_glyph.py`) |
+| `rlk:field` | 전장의 하늘 카드: 달 · 달무리 · 비석의 무늬 · 안개 · 구름 · 폐허 · 빛무리(붉은 그림은 +0x10) | `build_field_rp.py`(표는 `field_cards.py`) |
+| `rlk:phase` | 2페이즈 전환 컷신의 그림 | `build_post_fx.py`(그림은 `post_fx/phase.py`) |
 | `rlk:fade` | 사망 연출의 암전 | `build_fade.py` |
 
 ## 4. 규칙
@@ -58,6 +65,10 @@
 - 경로와 id 는 소문자 `[a-z0-9_.-/]` 만 쓴다. 하나만 어겨도 클라이언트가 아틀라스나 모델 묶음 전체를 버린다.
 - 글꼴 그림의 칸은 256 × 256 px 이하, `ascent` ≤ `height`. 넘으면 그 글자만 네모 상자로 나온다.
 - 코어 셰이더가 컴파일되지 않으면 클라이언트가 리소스팩을 통째로 버린다(보라 · 검정 그림). 고친 뒤에는 진짜 클라이언트로 켜서 로그의 `Couldn't compile` 을 본다(`scarlet/tools/dev/client/`).
+- 화면 효과(`post_effect`)의 `inputs` 의 차례는 셰이더의 `SamplerInfo` 에 적은 vec2 의 차례와 같아야 한다. 다르면 화면의 크기가 뒤바뀐다.
+- 가장자리가 부드러운 글자 카드(text_display)는 `text_opacity:-2b` 로 둔다. 255(기본값)이고 배경이 없으면 단단한 물체처럼 깊이를 남겨, 거의 비치는 점까지 뒤에 있는 것을 지운다. 불투명도 0.1 밑의 점은 셰이더가 버린다.
+- 글꼴 그림의 마지막 열이 비면 글자의 너비가 줄어 가운데가 어긋난다: 그 열에 알파 1 의 점을 찍는다.
+- 셰이더 모드를 켜면 코어 셰이더 덮어쓰기와 화면 효과가 듣지 않을 수 있다: 억새가 흔들리지 않고, 빛나는 몸에 게임의 명암이 섞이고, 화면 효과가 없다. 놀 수는 있다.
 - 묶기 전에 `python3 scarlet/tools/dev/rplint.py <풀어 둔 팩>` 이 0 을 내야 한다(`rp_release.sh` 가 돌린다).
 - 바닐라의 파일을 새로 덮어쓰면(`assets/minecraft/**`) `rp_trim.py` 의 표 `VANILLA` 에 까닭과 함께 적는다. 표에 없는 것이 있으면 `rp_trim.py` 가 멈춘다.
 - 모델 · 그림 · 글꼴의 이름은 데이터팩에 온전히 적는다. 매크로로 이름을 조립해야 하면 앞부분은 적어 둔다(`rlk:mboss/hr_kit/$(kind)`): `rp_trim.py` 가 부르는 곳에서 값을 찾고, 찾지 못하면 그 폴더를 통째로 남긴다.

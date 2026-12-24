@@ -40,7 +40,7 @@ def main():
     ap.add_argument('--cols', type=int, default=4)
     ap.add_argument('--w', type=int, default=480)
     a = ap.parse_args()
-    effects, textures = B.load()
+    effects, textures, _ = B.load()
     e = effects[a.name]
     ctx = moderngl.create_standalone_context(backend='egl', require=330)
     im = Image.open(a.frame).convert('RGB')
@@ -89,6 +89,8 @@ def main():
         for step in js['passes']:
             k = step['fragment_shader'].split('/')[-1]
             if k not in prog:
+                if k == 'blit' and step['output'] in fbo:                    # 다음 프레임까지 남기는 자리(keep): 여기서는 앞서 그린 틱의 그림이다
+                    ctx.copy_framebuffer(fbo[step['output']], fbo[step['inputs'][0]['target']])
                 continue
             p, f = prog[k], fbo[step['output']]
             f.use()

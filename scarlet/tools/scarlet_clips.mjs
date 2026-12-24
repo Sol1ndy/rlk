@@ -10,7 +10,7 @@
 // linear (spins)). Pose channels: scarlet_pose.mjs. Clip ticks are played ticks; the module schedules its hits on the
 // events. Root motion is never in a clip (the module / sequence moves the body); a clip only poses her about the anchor.
 //
-// Per clip (beyond keys): cuts (ticks where every part takes a 1-tick key), src (the footage the motion follows), note.
+// Per clip (beyond keys): cuts (ticks where every part takes a 1-tick key), fresh (cuts to another pose: it has settled at that tick), src (the footage the motion follows), note.
 import {accumulate as accumulateLib, sampleClip as sampleLib} from './mboss_rig_clips.mjs';
 import {q, mul, rot as rotQ, slerp, smoothK} from './mboss_rig_math.mjs';
 

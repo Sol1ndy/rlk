@@ -46,6 +46,8 @@ execute unless score #flFc fl matches 0.. run scoreboard players set #flFc fl 0
 execute unless data storage rlk:flow cp run data modify storage rlk:flow cp set from storage rlk:field map.spawn
 # 처음 로드(또는 실패한 짓기): 맵을 짓는다(약 900틱). 그동안 플레이어는 스폰 위 대기 칸에서 기다린다(flow/hold/*)
 execute unless score #fieldBuilt field matches 1 unless score #fieldPhase field matches 1..3 run function rlk:field/build/start
+# 이미 지은 맵의 경기장이 옛 판이면 새 판으로 다시 짓는다
+function rlk:flow/arena/renew
 # 지금 공터의 지점(맵 자료가 바뀌었을 수 있으니 다시 읽음) · 관문은 모두 다시 맞춤
 execute if score #flSt fl matches 1..4 run function rlk:flow/zone/load_cur
 function rlk:flow/gate/dirty_all

@@ -165,10 +165,19 @@ def fx_lines(name, fallback=(), **a):
     return [k] if k else list(fallback)
 
 
+# the effects of a heavy blow on the floor and what it does to the reeds there (rlk:field/reeds/*: tools/build_field.py)
+REEDS = {'dive_impact': 'cut_2', 'burst_radial': 'cut_2', 'sky_pillar': 'cut_2', 'ult_burst': 'cut_9'}
+
+
+def reeds(name, pos=None):
+    """The reeds fall round her (or at pos): rlk:field/reeds/<name>."""
+    return [f'execute {pos or AT_BODY} positioned ~ {CY} ~ run function rlk:field/reeds/{name}']
+
+
 def fx(name, fallback=(), pos=None, **a):
     """The kit preset fx/p/<name> {a} at pos (execute subcommands; default: the body, 1.0 b up, rotated as it), else the
     fallback lines there."""
-    return placed(fx_lines(name, fallback, **a), pos or f'{AT_BODY} positioned ~ ~1.0 ~')
+    return placed(fx_lines(name, fallback, **a), pos or f'{AT_BODY} positioned ~ ~1.0 ~') + (reeds(REEDS[name], pos) if name in REEDS else [])
 
 
 def kick(r=12, pos=None):
@@ -268,13 +277,18 @@ def cue(pos=None):
     return (placed(g, pos) if pos else anchored('blade_mid', g, follow=True)) + snd(api.CUE_SND)
 
 
+# where a tell stands (rig anchor) and the line round her body that goes with it: rig/outline's arguments. Blue has a second line, at the lock (p1.py build_blue)
+FLASH_AT_BODY = {'yellow': ('head', dict(c=0xFFE570, t=10, s=94)), 'purple': ('hand_r', dict(c=0xE9A0FF, t=8, s=95)), 'blue': ('head', dict(c=0xFFE570, t=4, s=94))}
+BLUE_LINE = dict(c=0x35C8F4, t=8, s=96)
+
+
 def flash(colour, **over):
     """The module's own unparriable flash on her chest (api.FLASH / FLASH_SND; the cards follow her): yellow / purple / blue.
     over: other preset args (kcut's longer yellow)."""
     name, a = api.FLASH[colour]
-    # round V (v_brief §3 VB 2: seen past the avatar): at her head, not her chest (the avatar's own head covers her chest from the
-    # F5 camera when the player aims at her)
-    return anchored('head', fx_lines(name, FLASH_FB[colour], **{**a, **over}), follow=True) + snd(api.FLASH_SND[colour])
+    # the ring stands round her whole body, the violet star at her sword hand (12-22f: nothing of a tell crosses her face)
+    anchor, line = FLASH_AT_BODY[colour]
+    return anchored(anchor, fx_lines(name, FLASH_FB[colour], **{**a, **over}), follow=True) + [api.rig('outline', **line)] + snd(api.FLASH_SND[colour])
 
 
 # ------------------------------------------------------------------------------------------------- pattern builder
@@ -315,6 +329,14 @@ class PB:
         """Step d blocks forward per tick on t0..t1 while the player is farther than stop (mv/step: mv/ok-checked)."""
         self.rng(max(1, t0), t1, f'execute {by_player(stop, far=True)} run function rlk:mboss/mv/step {{d:{num(d, 3)}}}')
         self.motions.append((max(1, t0), t1, 'step'))
+
+    def fov(self, t, v):
+        """The player's field of view from tick t on (view/post/fov: +0.33 = the picture x0.81, -0.14 = x1.10; 0 = back). The client smooths a change over
+        about 5 ticks. Bring it back to 0 where the picture asks for it; every end, a perfect parry and the cancel do so in any case."""
+        off = blade.FOV_OFF
+        self.at(t, f'function rlk:view/post/fov {{v:{num(v, 3)}}}' if v else off)
+        if off not in self.cancel_lines:
+            self.cancel_lines.append(off)
 
     def group(self, t):
         """A new volley group at tick t (before the hazards of one strike: one hit per group)."""

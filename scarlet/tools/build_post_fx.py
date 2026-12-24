@@ -12,12 +12,16 @@
 
     EFFECTS = {'cs1_petal': dict(depth=True, clock=40, tex={'Petal': 'petal'}, note='무엇에 쓰나')}
     TEXTURES = {'petal': paint_petal}                    인자 없이 부르면 PIL 그림을 주는 함수, 또는 그 폴더에 있는 .png 의 이름
+    FILES = {'font/phase.json': phase_font}              효과와 짝이 되는 다른 파일(글꼴과 그 그림): assets/rlk/ 아래의 경로와, 글이나 PIL 그림을 주는 함수
 
   depth  True 면 DepthSampler. 깊이는 거꾸로다: 먼 곳(하늘)이 0, 거리 z ≈ 0.05 / 깊이 (칸)
   clock  수를 주면 시계가 붙는다: rlk_t() = 이 효과가 걸린 뒤 지난 틱(소수까지). 그 수의 틱보다 오래 그려지지 않다가 다시 그려지면 0부터 센다.
          시계는 클라이언트의 것이라 서버가 느려도 1초에 20틱을 간다
+  catch  한 프레임에 시계가 나아가는 틱의 한도(기본 3): 화면이 멎었다 풀리면 짧은 효과는 멎은 자리에서 이어진다. 장면의 틱에 맞춰야 하는 효과는 크게 준다
   tex    {샘플러: 그림 이름}: sampler2D <샘플러>Sampler, 그림은 assets/rlk/textures/effect/<그림 이름>.png
   pre    본 패스 앞에 도는 패스들(흐린 그림 따위): [dict(frag='<이름>', out='<자리>', size=(가로, 세로) 또는 None, more={샘플러: 자리})]
+         keep='<자리>' 를 더하면 그 패스가 그린 것을 다음 프레임까지 그 자리에 남긴다: 그 패스와 뒤의 패스가 more 로 읽으면 지난 프레임의 그림이다(얼린 그림).
+         처음 걸린 프레임의 그 자리에는 무엇이 있을지 모르므로, 쓰는 쪽이 시계를 보고 그 프레임 전에 한 번은 그려 둔다
   more   {샘플러: 자리}: pre 가 그려 둔 자리를 본 패스에서 읽는다
 
 .fsh 에는 상수 · 함수 · void main() 만 적는다. 머리(버전, #include, 샘플러와 그 크기, texCoord, fragColor, rlk_t)는 이 생성기가 붙인다: 크기 묶음
@@ -41,21 +45,21 @@ CALL = re.compile(r'\bposteffect (?:add|remove) \S+ ([^\s"\']+)')
 
 
 def load():
-    """({이름: 항목}, {그림 이름: 그리는 함수나 파일}): tools/post_fx/*.py 를 모두 읽는다"""
-    effects, textures = {}, {}
+    """({이름: 항목}, {그림 이름: 그리는 함수나 파일}, {다른 파일의 경로: 만드는 함수}): tools/post_fx/*.py 를 모두 읽는다"""
+    effects, textures, files = {}, {}, {}
     for p in sorted(SRC.glob('*.py')):
         spec = importlib.util.spec_from_file_location(f'post_fx_{p.stem}', p)
         m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(m)
-        for table, own in ((effects, getattr(m, 'EFFECTS', {})), (textures, getattr(m, 'TEXTURES', {}))):
+        for table, own in ((effects, getattr(m, 'EFFECTS', {})), (textures, getattr(m, 'TEXTURES', {})), (files, getattr(m, 'FILES', {}))):
             assert not set(table) & set(own), f'{p.name}: 이름이 겹친다: {sorted(set(table) & set(own))}'
             table.update(own)
     for n, e in effects.items():
         assert NAME.fullmatch(n), n
         assert (SRC / f'{n}.fsh').is_file(), f'{n}: tools/post_fx/{n}.fsh 가 없다'
-        assert set(e) <= {'depth', 'clock', 'tex', 'pre', 'more', 'note'}, (n, sorted(e))
+        assert set(e) <= {'depth', 'clock', 'catch', 'tex', 'pre', 'more', 'note'}, (n, sorted(e))
         assert set(e.get('tex', {}).values()) <= set(textures), f'{n}: TEXTURES 에 없는 그림'
-    return effects, textures
+    return effects, textures, files
 
 
 def inputs_of(e, more):
@@ -93,15 +97,19 @@ def chain(name, e, sizes):
         targets['clock'] = {'width': 2, 'height': 1, 'persistent': True}
         targets['clock_new'] = {'width': 2, 'height': 1}
         passes += [{'vertex_shader': VERTEX, 'fragment_shader': 'rlk:post/clock', 'inputs': [{'sampler_name': 'Prev', 'target': 'clock'}], 'output': 'clock_new',
-                    'uniforms': {'ClockConfig': [{'name': 'Restart', 'type': 'float', 'value': float(e['clock'])}]}}, blit('clock_new', 'clock')]
-    steps = [(p['frag'], p.get('more', {}), p['out'], p.get('size')) for p in e.get('pre', [])] + [(name, e.get('more', {}), 'swap', None)]
-    for frag, more, out, size in steps:
+                    'uniforms': {'ClockConfig': [{'name': n, 'type': 'float', 'value': float(v)} for n, v in (('Restart', e['clock']), ('Catch', e.get('catch', 3)))]}}, blit('clock_new', 'clock')]
+    steps = [(p['frag'], p.get('more', {}), p['out'], p.get('size'), p.get('keep')) for p in e.get('pre', [])] + [(name, e.get('more', {}), 'swap', None, None)]
+    for frag, more, out, size, keep in steps:
+        if keep:
+            targets.setdefault(keep, {**(dict(zip(('width', 'height'), size)) if size else {}), 'persistent': True})
         assert NAME.fullmatch(frag) and set(more.values()) <= set(targets), (name, frag, more)
         targets.setdefault(out, dict(zip(('width', 'height'), size)) if size else {})
         inp = inputs_of(e, more)
         shaders[frag] = shader(frag, inp)
         passes.append({'vertex_shader': VERTEX, 'fragment_shader': f'rlk:post/{frag}', 'output': out, 'inputs': [
             {'sampler_name': k, **v, **(dict(zip(('width', 'height'), sizes[v['location'][4:]])) if 'location' in v else {})} for k, v in inp]})
+        if keep:
+            passes.append(blit(out, keep))
     return shaders, {'targets': targets, 'passes': [*passes, blit('swap', 'minecraft:main')]}
 
 
@@ -131,7 +139,26 @@ def write(p, data):
     p.write_bytes(data)
 
 
-def build(rp, effects, textures):
+def outline(rp):
+    """게임이 빛나는 몸(Glowing)에 두르는 윤곽선 minecraft:entity_outline 을 빛의 선으로 바꾼다: tools/post_fx/outline_blur.glsl(가로 · 세로), outline_rim.glsl"""
+    def frag(name, inputs, *more):
+        text = '\n'.join([*HEAD[:3], *[f'uniform sampler2D {k}Sampler;' for k in inputs], '', 'layout(std140) uniform SamplerInfo {', '    vec2 OutSize;',
+                          *[f'    vec2 {k}Size;' for k in inputs], '};', '', *more, 'layout(location = 0) in vec2 texCoord;', '', 'layout(location = 0) out vec4 fragColor;', '', ''])
+        write(rp / f'assets/rlk/shaders/post/{name}.fsh', text + (SRC / f'{name}.glsl').read_text(encoding='utf-8'))
+    frag('outline_blur', ['In'], 'layout(std140) uniform BlurConfig {', '    vec2 BlurDir;', '    float Radius;', '};', '')
+    frag('outline_rim', ['In', 'Soft'])
+    body = 'minecraft:entity_outline'
+
+    def blur(a, b, way):
+        return {'vertex_shader': VERTEX, 'fragment_shader': 'rlk:post/outline_blur', 'inputs': [{'sampler_name': 'In', 'target': a, 'bilinear': True}], 'output': b,
+                'uniforms': {'BlurConfig': [{'name': 'BlurDir', 'type': 'vec2', 'value': way}, {'name': 'Radius', 'type': 'float', 'value': 2.0}]}}
+    rim = {'vertex_shader': VERTEX, 'fragment_shader': 'rlk:post/outline_rim', 'output': 'swap',
+           'inputs': [{'sampler_name': 'In', 'target': body}, {'sampler_name': 'Soft', 'target': 'soft', 'bilinear': True}]}
+    js = {'targets': {'swap': {}, 'soft': {}}, 'passes': [blur(body, 'swap', [1.0, 0.0]), blur('swap', 'soft', [0.0, 1.0]), rim, blit('swap', body)]}
+    write(rp / 'assets/minecraft/post_effect/entity_outline.json', json.dumps(js, indent=1) + '\n')
+
+
+def build(rp, effects, textures, files):
     import io
     from PIL import Image
     a = rp / 'assets/rlk'
@@ -152,7 +179,15 @@ def build(rp, effects, textures):
         write(a / 'shaders/include/fx.glsl', (SRC / 'fx.glsl').read_text(encoding='utf-8'))
     if any(e.get('clock') for e in effects.values()):
         write(a / 'shaders/post/clock.fsh', '\n'.join(HEAD) + (SRC / 'clock.glsl').read_text(encoding='utf-8'))
-    print(f'화면 효과 {len(effects)}개, 그림 {len(sizes)}장 → {a}')
+    outline(rp)
+    for rel, make in files.items():
+        x = make()
+        if not isinstance(x, str):
+            b = io.BytesIO()
+            x.save(b, 'PNG', optimize=True)
+            x = b.getvalue()
+        write(a / rel, x)
+    print(f'화면 효과 {len(effects)}개, 그림 {len(sizes)}장, 다른 파일 {len(files)}개 → {a}')
 
 
 def main():
@@ -161,10 +196,10 @@ def main():
     ap.add_argument('--resourcepack', type=Path)
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
-    effects, textures = load()
+    effects, textures, files = load()
     check(a.datapack, effects)
     if a.resourcepack:
-        build(a.resourcepack, effects, textures)
+        build(a.resourcepack, effects, textures, files)
     elif not a.check:
         ap.error('--resourcepack 이나 --check 가 있어야 한다')
 

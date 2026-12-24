@@ -54,6 +54,12 @@ def _key(p):
     return p[1:-1] if p.startswith('"') else p
 
 
+def fits(b, want):
+    """the block state b has the id and every property the predicate `want` names"""
+    (n, _, have), (m, _, need) = b.rstrip(']').partition('['), want.rstrip(']').partition('[')
+    return n == m and set(filter(None, need.split(','))) <= set(have.split(','))
+
+
 class CmSim(A.AzSim):
     # cproto's tiny anchor rig (clip / tick scores, two displays) is part of the framework test: it runs for real
     RIGS = tuple(r for r in A.AzSim.RIGS if 'cproto' not in r)
@@ -169,7 +175,7 @@ class CmSim(A.AzSim):
                     for z in range(lo[2], hi[2] + 1):
                         if flt is not None:
                             cur = self.blocks.get((x, y, z), 'air')
-                            if cur != flt and cur.split('[')[0] != flt:
+                            if cur != flt and cur.split('[')[0] != flt and not fits(cur, flt):
                                 continue
                         self.setb(x, y, z, blk)
                         n += 1

@@ -30,6 +30,7 @@ import json
 import math
 import multiprocessing
 import os
+import random
 import sys
 from pathlib import Path
 
@@ -39,6 +40,9 @@ sys.path.insert(0, str(TOOLS))
 sys.dont_write_bytecode = True
 import field_terrain as T  # noqa: E402
 import field_nbt as N  # noqa: E402
+import field_cards as F  # noqa: E402
+import mboss_arena_hr_field as A  # noqa: E402
+from mboss_arena_hr_field import REED_FACING  # noqa: E402
 
 FN = ROOT / 'data/rlk/function'
 ST = ROOT / 'data/rlk/structure/field'
@@ -46,12 +50,19 @@ DATA_VERSION = 5023              # 26.3 (server jar version.json world_version)
 STEP_BUDGET = 5000               # blocks placed per build tick (pieces are grouped up to this; a piece is never split)
 WINDOW = 3                       # steps whose chunks are forceloaded ahead of the running step
 AIR_TOP_PAD = 2                  # the air fill reaches this far over a piece's highest block (re-runs clear old leftovers)
-ARENA_STAMP = 'hr_field@1:moon'
+ARENA_STAMP = 'hr_field@2:moon'
+APPROACH_Z = (57, 164)           # the last steps of the path, from the edge of the arena box to where the sun is down: lit by lanterns only
+REEDS_FROM, LEAD_X, LEAD_Y = 150, (850, 905), 209       # the arena's reeds begin beside the path: from here north, thicker towards the field
+POSTS = ((62, 1), (72, -1), (86, 1), (100, -1), (114, 1), (128, -1), (142, 1))     # the lanterns beside it: (z, side: -1 west, 1 east)
+CARDS_Z = 150                    # north of this the cards of the arena's sky are looked after (they are seen from z ~ 100 on)
 ARENA_TRIES = 3                  # the arena job is started again when it ends without its stamp, up to this many times
 GAMERULES = ('advance_time', 'advance_weather', 'spawn_mobs', 'spawn_monsters', 'spawn_patrols', 'spawn_phantoms',
              'spawn_wandering_traders', 'spawn_wardens')     # all false in the map world (26.3 names)
 OCCUPANT = ('type=!minecraft:marker,type=!minecraft:item_display,type=!minecraft:block_display,type=!minecraft:text_display,'
             'type=!minecraft:interaction,type=!minecraft:area_effect_cloud,type=!minecraft:item,type=!minecraft:experience_orb')
+
+# the soils of the reeds that vanilla does not count as soil
+REED_STONES = ('soul_soil', 'tuff', 'tuff_bricks', 'cobbled_deepslate', 'deepslate_tiles')
 
 # the arena seam: the arrival gap (registry walls) and the respawn / entry
 GAP_X = (879, 881)
@@ -313,35 +324,229 @@ def arena_gap_cells():
     return out
 
 
-SKY_CRIMSON = ('#ff5c0d1a', '#ff3c0812')        # (sky, fog) ARGB alpha-blended over the vanilla night in the look crimson
-SKY_DARK = ('#ff000000', '#ff030305')           # ... in the look dark (and the stars off)
+# the nights of the arena (timeline rlk:arena_sky) per look: the sky overhead, the fog (also the sky at the horizon), the light that falls
+# from the sky (colour and strength), the light that is everywhere, the stars. Measured in the client at fov 90 beside the footage
+NIGHT = {'moon': {'sky': '#12305a', 'fog': '#2f5684', 'light': '#e6edff', 'strength': 0.40, 'ambient': '#0e1626', 'stars': 0.10},
+         'crimson': {'sky': '#20123a', 'fog': '#401a3e', 'light': '#ffa199', 'strength': 0.90, 'ambient': '#1a0d14', 'stars': 0.0},
+         'dark': {'sky': '#000000', 'fog': '#030305', 'light': '#ffffff', 'strength': 0.04, 'ambient': '#030305', 'stars': 0.0}}
+FOG = {'fog_start_distance': 20.0, 'fog_end_distance': 95.0, 'sky_fog_end_distance': 62.0}      # blocks, in every look
+LAMP_TINT = '#ffb060'                           # the light of lanterns in the arena
+NIGHT_FROM = T.DAY_BASE + T.SKY_KNOTS[-3][1]    # the clock where the arena's night begins to come in: the sunset of z 219 .. 165
 SKY_PERIOD = 4 * 192000                         # 4 moon cycles: the clocks 114000 / 306000 / 498000 are apart in it
 SKY_EDGE = 200                                  # the timeline's ramps (never seen: the clock jumps straight onto a plateau)
 
 
+def _leaf(kind, probability, **kw):
+    return {'particle': {'type': 'minecraft:' + kind, **kw}, 'probability': probability}
+
+
+# what drifts in the air of the arena (the client makes it round the camera), and its wind
+AIR = {'moon': [_leaf('cherry_leaves', 0.0005), _leaf('white_ash', 0.0010)],
+       'crimson': [_leaf('cherry_leaves', 0.0008), _leaf('tinted_leaves', 0.0010, color=[1.0, 0.16, 0.30, 1.0]), _leaf('crimson_spore', 0.0030)],
+       'dark': []}
+
+
+def _wind(chance):
+    return {'loop': 'minecraft:ambient.soul_sand_valley.loop', 'additions': {'sound': 'minecraft:block.dry_grass.ambient', 'tick_chance': chance}}
+
+
+WIND = {'moon': _wind(0.015), 'crimson': _wind(0.020), 'dark': _wind(0.015)}
+
+
 def arena_sky_timeline():
-    """timeline rlk:arena_sky (tag minecraft:in_overworld appends it after the vanilla day, so it acts last): at the
-    clocks ARENA_CLOCK crimson / dark (both a new-moon midnight, like moon's 114000) the sky and the fog blend fully to
-    crimson / black and the stars go out (dark); at every other clock (the valley's day, the arena's moon) it is clear
-    (alpha 0, stars x 1). The clouds are off at every clock: their layer (y 192 .. 196) lies under the map's ground (y 200),
-    so the only place they ever showed was inside the black death room (y 189 .. 202), over its button"""
-    cc, cd = T.ARENA_CLOCK['crimson'], T.ARENA_CLOCK['dark']
-    assert 0 < cc - SKY_EDGE and cd + 4 * SKY_EDGE < SKY_PERIOD and cc + 4 * SKY_EDGE < cd - SKY_EDGE
-    for c in T.ARENA_CLOCK.values():
+    """timeline rlk:arena_sky (tag minecraft:in_overworld appends it after the vanilla day, so it acts last): the arena's nights.
+    The clock walks from the sunset before the approach (NIGHT_FROM) to 114000 = the look moon, so its values blend in on the way in; at
+    the clocks of crimson / dark (both a new-moon midnight like 114000) it stands on their plateaus. At every other clock it is clear
+    (alpha 0). The clouds are off at every clock: their layer (y 192 .. 196) lies under the map's ground (y 200), so the only place they
+    ever showed was inside the black death room (y 189 .. 202), over its button"""
+    clocks = T.ARENA_CLOCK
+    come = NIGHT_FROM
+    assert come < clocks['moon'] and clocks['dark'] + 5 * SKY_EDGE < SKY_PERIOD
+    for c in clocks.values():
         assert c % 24000 == 18000 and c % 192000 == 114000, c       # day: midnight; moon: new moon
 
-    def plateau(c, on, off):
-        return [(c - SKY_EDGE, off), (c, on), (c + 4 * SKY_EDGE, on), (c + 5 * SKY_EDGE, off)]
+    def number(v, alpha):
+        return {'value': v, 'alpha': alpha}
 
-    def track(on_c, on_d, off, modifier):
-        keys = [(0, off)] + plateau(cc, on_c, off) + plateau(cd, on_d, off)
-        return {'modifier': modifier, 'keyframes': [{'ticks': t, 'value': v} for t, v in keys]}
-    clear = '#00000000'
-    return {'clock': 'minecraft:overworld', 'period_ticks': SKY_PERIOD,
-            'tracks': {'minecraft:visual/sky_color': track(SKY_CRIMSON[0], SKY_DARK[0], clear, 'alpha_blend'),
-                       'minecraft:visual/fog_color': track(SKY_CRIMSON[1], SKY_DARK[1], clear, 'alpha_blend'),
-                       'minecraft:visual/star_brightness': track(1.0, 0.0, 1.0, 'multiply'),
-                       'minecraft:visual/cloud_color': {'modifier': 'multiply', 'keyframes': [{'ticks': 0, 'value': '#00ffffff'}]}}}
+    def colour(v, alpha):
+        return ('#ff' if alpha else '#00') + v[1:]
+
+    def track(form, value):
+        """value(look) -> the value; alpha 1 on the plateaus, 0 elsewhere"""
+        keys = [(0, form(value('moon'), 0))]
+        for look in ('moon', 'crimson', 'dark'):
+            c, v = clocks[look], value(look)
+            keys += [(come if look == 'moon' else c - SKY_EDGE, form(v, 0)), (c, form(v, 1)), (c + 4 * SKY_EDGE, form(v, 1)),
+                     (c + 5 * SKY_EDGE, form(v, 0))]
+        return {'modifier': 'alpha_blend', 'keyframes': [{'ticks': t, 'value': v} for t, v in keys]}
+
+    def switch(table, off):
+        keys = [(0, off)]
+        for look in ('moon', 'crimson', 'dark'):
+            c = clocks[look]
+            keys += [(c - 10, off), (c, table[look]), (c + 4 * SKY_EDGE, table[look]), (c + 4 * SKY_EDGE + 10, off)]
+        return {'modifier': 'override', 'keyframes': [{'ticks': t, 'value': v} for t, v in keys]}
+    vis = 'minecraft:visual/'
+    tracks = {vis + 'sky_color': track(colour, lambda k: NIGHT[k]['sky']),
+              vis + 'fog_color': track(colour, lambda k: NIGHT[k]['fog']),
+              vis + 'sky_light_color': track(colour, lambda k: NIGHT[k]['light']),
+              vis + 'sky_light_factor': track(number, lambda k: NIGHT[k]['strength']),
+              vis + 'ambient_light_color': track(colour, lambda k: NIGHT[k]['ambient']),
+              vis + 'star_brightness': track(number, lambda k: NIGHT[k]['stars']),
+              vis + 'block_light_tint': track(colour, lambda k: LAMP_TINT),
+              vis + 'cloud_color': {'modifier': 'multiply', 'keyframes': [{'ticks': 0, 'value': '#00ffffff'}]},
+              vis + 'ambient_particles': switch(AIR, []),
+              'minecraft:audio/ambient_sounds': switch(WIND, {})}
+    for name, v in FOG.items():
+        tracks[vis + name] = track(number, lambda k, v=v: v)
+    return {'clock': 'minecraft:overworld', 'period_ticks': SKY_PERIOD, 'tracks': tracks}
+
+
+def posts():
+    """[(x, y, z)] the lowest cell of every lantern beside the approach: on the first column outside the floor"""
+    out = []
+    for z, side in POSTS:
+        row = [x for x in range(T.ARENA_BOX[0], T.ARENA_BOX[2] + 1) if T.walkable(x, z)]
+        x = max(row) + 1 if side > 0 else min(row) - 1
+        out.append((x, T.top_y(x, z) + 1, z))
+    return out
+
+
+def lead_in():
+    """[(x, y, z, kind)] the arena's reeds beside the last steps of the path: a few at REEDS_FROM, thick at the edge of the arena box, on
+    the soil of the floor and of the banks' first steps, never on the path or in a gate. The look moon's; red with the arena"""
+    gates = [T.gate_box(n) for n in T.GATE_STYLE]
+    out = []
+    for z in range(APPROACH_Z[0], REEDS_FROM):
+        near = (REEDS_FROM - z) / (REEDS_FROM - APPROACH_Z[0])
+        for x in range(LEAD_X[0], LEAD_X[1] + 1):
+            y = T.top_y(x, z) + 1
+            if y > LEAD_Y or T.path_cell(x, z) or any(b[0] - 1 <= x <= b[3] + 1 and b[2] - 1 <= z <= b[5] + 1 for b in gates):
+                continue
+            if T.column_blocks(x, z, {}) not in T.PLANT_OK:
+                continue
+            p = 0.9 * T.smooth(0.0, 1.0, near) * (1.0 if T.fbm(x, z, 5.0, 951) > 0.45 else 0.45) * (1.0 if T.walkable(x, z) else 0.6)
+            if any(T.path_cell(x + i, z + k) for i, k in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                p *= 0.5
+            v = T.mix(x, z, 953)
+            if v < p:
+                out.append((x, y, z, 'tall' if v < 0.12 * p else 'mid'))
+    return out
+
+
+def approach_functions(out):
+    """rlk:field/approach/*: what the valley's pieces do not know of the night in the arena. The hidden lights over the last steps of the
+    path go, lanterns and the first reeds stand beside it, and the cherry crowns that reach over the edge of the arena box take its colours. Run by the
+    sky loop when the chunks are there, so a world built by an older pack gets it as well"""
+    z0, z1 = APPROACH_Z
+    lamps = posts()
+    x, y, z = lamps[-1]
+    reds = 36                                                  # so far (blocks from z0) the reeds of the path turn red with the arena
+    far = next(q for q in lead_in() if z0 + reds - 12 <= q[2] < z0 + reds)      # one of them: it tells whether they wear the look
+    probe = 'execute in minecraft:overworld if data storage rlk:mboss {{look_hr_field:"{}"}} if block {} {} {} minecraft:pink_petals[facing={}] run function rlk:field/approach/reeds_{}'
+    out.fn('field/approach/ensure', [
+        '# GENERATED by tools/build_field.py. 전장으로 가는 길의 밤 단장이 아직이면 한다: 마지막 등불이 서 있으면 이미 된 것이다. rlk:field/sky/tick 이',
+        '# 플레이어가 전장 쪽에 있을 때 1초에 한 번 부른다(실행자 없음). 길가의 억새가 전장과 다른 빛깔이면(바뀔 때 청크가 읽혀 있지 않았다) 맞춘다']
+        + [probe.format(look, *far[:3], A.REED_FACING[was][0], name) for look, was, name in
+           (('moon', 'crimson', 'moon'), ('crimson', 'moon', 'red'), ('dark', 'moon', 'red'))]
+        + [f'execute in minecraft:overworld if block {x} {y + 1} {z} {A.FIRE.split("[")[0]} run return 0']
+        + [f'execute in minecraft:overworld unless loaded {a} 200 {c} run return 0' for a in LEAD_X for c in (z0, z1)]
+        + ['execute in minecraft:overworld run function rlk:field/approach/dress'])
+    rows = ['# GENERATED by tools/build_field.py. 전장으로 가는 길(오버월드): 바닥 위의 숨은 빛을 지우고 길가에 종이 등불을 세운다. 빛은 하늘과 등불뿐이다']
+    for a in range(z0, z1 + 1, 12):
+        b = min(z1, a + 11)
+        r = [q for q in range(T.ARENA_BOX[0], T.ARENA_BOX[2] + 1) for c in range(a, b + 1) if T.light_spot(q, c)]
+        rows.append(f'fill {min(r)} {T.LIGHT_Y} {a} {max(r)} {T.LIGHT_Y} {b} minecraft:air replace minecraft:light strict')
+    for x, y, z in lamps:
+        rows += [f'setblock {x} {y} {z} minecraft:polished_blackstone_bricks strict', f'setblock {x} {y + 1} {z} {A.FIRE} strict',
+                 f'setblock {x} {y + 2} {z} minecraft:deepslate_tile_slab[type=bottom,waterlogged=false] strict']
+    rows.append('# 전장의 억새가 길가에서부터 시작된다: 마른 풀이 억새로 바뀌고, 전장에 가까울수록 빽빽하다. 길 위에는 없다')
+    for a in range(z0, REEDS_FROM, 12):
+        for old, kind in (('tall_dry_grass', 'tall'), ('short_dry_grass', 'mid')):
+            if old == 'tall_dry_grass' or a < (z0 + REEDS_FROM) // 2:
+                rows.append(f'fill {LEAD_X[0]} 201 {a} {LEAD_X[1]} {LEAD_Y} {min(a + 11, REEDS_FROM - 1)} {A.reed(kind)} replace minecraft:{old} strict')
+    run = {}
+    for x, y, z, kind in lead_in():
+        if run.get((x, y, kind)) and run[x, y, kind][-1][1] == z - 1:
+            run[x, y, kind][-1][1] = z
+        else:
+            run.setdefault((x, y, kind), []).append([z, z])
+    rows += [f'fill {x} {y} {a} {x} {y} {b} {A.reed(kind)} replace minecraft:air strict' for (x, y, kind), ab in run.items() for a, b in ab]
+    rows += [f'execute if data storage rlk:mboss {{look_hr_field:"{look}"}} run function rlk:field/approach/reeds_red' for look in ('crimson', 'dark')]
+    out.fn('field/approach/dress', rows)
+    out.fn('field/approach/crowns', [
+        '# GENERATED by tools/build_field.py. 경기장 상자 밖으로 나간 벚나무 갓을 상자 안의 나무와 같은 빛깔로. rlk:field/cards/ensure 가 부른다',
+        'execute if data storage rlk:mboss {look_hr_field:"crimson"} in minecraft:overworld run return run function rlk:field/approach/crowns_red',
+        'execute if data storage rlk:mboss {look_hr_field:"dark"} in minecraft:overworld run return run function rlk:field/approach/crowns_red',
+        'execute in minecraft:overworld run function rlk:field/approach/crowns_moon'])
+    for name, look in (('moon', 'moon'), ('red', 'crimson')):
+        out.fn(f'field/approach/crowns_{name}', [f'# GENERATED by tools/build_field.py. 상자 밖의 벚나무 갓: 겉모습 {look}(오버월드에서)']
+               + A._swap(A.outer_leaves(), 'minecraft:cherry_leaves', A.cherry_leaves(look)))
+        out.fn(f'field/approach/reeds_{name}', [f'# GENERATED by tools/build_field.py. 입구에서 보이는 길가의 억새: 겉모습 {look}. rlk:field/cards/look/{name} 과 field/approach/ensure 가 부른다']
+               + [f'execute in minecraft:overworld run fill {LEAD_X[0]} 201 {a} {LEAD_X[1]} {LEAD_Y} {a + 11} {A.reed(kind, look)} replace '
+                  f'{A.reed(kind, "crimson" if look == "moon" else "moon")} strict' for a in range(z0, z0 + reds, 12) for kind in ('tall', 'mid')])
+
+
+HEAL, HEAL_STEP = 2, 267                                       # the regrowing reeds: tufts a tick, how far from one tuft to the next
+
+
+def reed_functions(out):
+    """rlk:field/reeds/*: the reeds fall where a heavy blow lands and stand again later. Run at a point of the floor (y 201 ..).
+    cut_<r>: a disc of r blocks: stubs, a third of them pressed flat instead, a few plumes left; mow / rise: the 3 x 3 blocks of a
+    place a camera looks at (all stubs / all standing); grow: the whole field; heal: a little of it every tick, so that a long fight
+    does not end on bare ground. Both looks are answered (a fill that finds nothing costs nothing); the look job stands them up too
+    (tools/mboss_arena_hr_field.py look_lines)"""
+    faces = [REED_FACING[k][0] for k in ('moon', 'crimson')]
+
+    def state(face, n):
+        return f'minecraft:pink_petals[facing={face},flower_amount={n}]'
+
+    def swap(box, a, b):
+        x0, z0, x1, z1 = box
+        return [f'fill ~{x0 or ""} ~ ~{z0 or ""} ~{x1 or ""} ~ ~{z1 or ""} {state(f, b)} replace {state(f, a)} strict' for f in faces]
+    note = '# GENERATED by tools/build_field.py (reed_functions): '
+    for r in (2, 5, 9):
+        rows = {}
+        for dz in range(r + 1):
+            rows[int(math.sqrt((r + 0.45) ** 2 - dz * dz))] = dz
+        rnd = random.Random(910 + r)
+        body = [c for w, dz in rows.items() for c in swap((-w, -dz, w, dz), 2, 4)]
+        area = math.pi * r * r
+        for _ in range(max(2, round(area / 9))):                # patches pressed flat: 1 x 2 .. 2 x 2 blocks
+            a, q = rnd.uniform(0, math.tau), r * math.sqrt(rnd.uniform(0.02, 0.95))
+            x, z, w, h = round(q * math.cos(a)), round(q * math.sin(a)), rnd.randint(0, 1), rnd.randint(0, 1)
+            body += swap((x, z, x + w, z + h), 4, 3)
+        for _ in range(round(area / 26)):                       # and a few plumes nobody hit
+            a, q = rnd.uniform(0, math.tau), r * math.sqrt(rnd.uniform(0.15, 0.95))
+            x, z = round(q * math.cos(a)), round(q * math.sin(a))
+            body += swap((x, z, x, z), 4, 2)
+        out.fn(f'field/reeds/cut_{r}', [note + f'the reeds within {r} blocks of here are cut (at a point of the arena\'s floor).'] + body)
+    out.fn('field/reeds/mow', [note + 'the 3 x 3 blocks round here become stubs (the places a scene lies close to).']
+           + swap((-1, -1, 1, 1), 2, 4) + swap((-1, -1, 1, 1), 3, 4))
+    out.fn('field/reeds/rise', [note + 'the 3 x 3 blocks round here stand again (after rlk:field/reeds/mow).'] + swap((-1, -1, 1, 1), 4, 2))
+    x0, z0, x1, z1 = int(F.CX) - 26, int(F.CZ) - 26, int(F.CX) + 25, int(F.CZ) + 25
+    out.fn('field/reeds/grow', [note + 'every reed of the field stands again (the start of a fight; no executor).']
+           + [f'execute in minecraft:overworld run fill {x0} 201 {z0} {x1} 201 {z1} {state(f, 2)} replace {state(f, n)} strict' for f in faces for n in (3, 4)])
+    n = (x1 - x0 + 1) // 2                                      # tufts of 2 x 2 blocks: n rows of n, HEAL_STEP apart from one to the next
+    assert (x1 - x0, z1 - z0) == (2 * n - 1, 2 * n - 1) and math.gcd(HEAL_STEP, n * n) == 1, 'every tuft has its turn'
+    out.fn('field/reeds/heal', [
+        note + f'cut and pressed reeds grow again: {HEAL} tufts of 2 x 2 blocks a tick, scattered over the field, each of',
+        f'# them in turn every {n * n // HEAL / 20:.0f} s (a stub lies first and stands at the next turn). rlk:field/sky/tick, every tick near the arena.',
+        '# not in the picture of a scene',
+        'execute if entity @a[tag=rlk_mb_camh] run return 0',
+        f'scoreboard players set #rdM field {n}'] + HEAL * [
+        f'scoreboard players add #rdN field {HEAL_STEP}',
+        f'execute if score #rdN field matches {n * n}.. run scoreboard players remove #rdN field {n * n}',
+        'scoreboard players operation #rdX field = #rdN field',
+        'scoreboard players operation #rdX field /= #rdM field',
+        'scoreboard players operation #rdZ field = #rdN field',
+        'scoreboard players operation #rdZ field %= #rdM field',
+        'function rlk:field/reeds/heal_x'])
+    out.fn('field/reeds/heal_x', [note + 'the row of the tuft whose turn it is (#rdX field).'] + [
+        f'execute if score #rdX field matches {k} positioned {x0 + 2 * k} 201 {z0} run return run function rlk:field/reeds/heal_z' for k in range(n)])
+    out.fn('field/reeds/heal_z', [note + 'its place in the row (#rdZ field).'] + [
+        f'execute if score #rdZ field matches {k} positioned ~ ~ ~{2 * k or ""} run return run function rlk:field/reeds/sprout' for k in range(n)])
+    out.fn('field/reeds/sprout', [note + 'one tuft: what lay stands, what was a stub lies.'] + swap((0, 0, 1, 1), 3, 2) + swap((0, 0, 1, 1), 4, 3))
 
 
 def sky_functions(out):
@@ -358,6 +563,13 @@ def sky_functions(out):
         'execute as @a[limit=1,sort=arbitrary] store result score #fz field run data get entity @s Pos[2]',
         f'execute if score #fz field matches ..{T.SKY_ARENA_Z} run function rlk:field/sky/arena',
         f'execute if score #fz field matches {T.SKY_ARENA_Z + 1}.. run function rlk:field/sky/valley',
+        '# once a second, near the arena: the cards of its sky stand (rlk:field/cards/ensure)',
+        'scoreboard players add #fcT field 1',
+        f'execute if score #fcT field matches 20.. if score #fz field matches ..{CARDS_Z} run function rlk:field/cards/ensure',
+        f'execute if score #fcT field matches 20.. if score #fz field matches ..{CARDS_Z * 2} run function rlk:field/approach/ensure',
+        'execute if score #fcT field matches 20.. run scoreboard players set #fcT field 0',
+        '# the reeds the fight cut or pressed grow again',
+        f'execute if score #fz field matches ..{CARDS_Z} run function rlk:field/reeds/heal',
         '# every 5 s the clock is set again even when unchanged (something else may have moved it)',
         'scoreboard players add #fieldSkyN field 1',
         'execute if score #fieldSkyN field matches 100.. run scoreboard players reset #fieldSkyNow field',
@@ -576,9 +788,17 @@ def main():
            + [f'fill {x} 201 {z} {x} 215 {z} minecraft:air strict' for x, z in gap])
     # the sky: the frozen clock follows the player (field_terrain.sky_clock), the arena's looks pick its midnight
     sky_functions(out)
+    reed_functions(out)
+    approach_functions(out)
     out.raw(ROOT / 'data/rlk/timeline/arena_sky.json', (json.dumps(arena_sky_timeline(), indent=2) + '\n').encode('utf-8'))
     out.raw(ROOT / 'data/minecraft/tags/timeline/in_overworld.json',
             (json.dumps({'values': ['rlk:arena_sky']}, indent=2) + '\n').encode('utf-8'))
+    # the cards of the arena's sky (moon, halo, marks, mist, clouds, ruins)
+    for path, text in F.functions('# GENERATED by tools/build_field.py (tools/field_cards.py).', A.outer_leaf()).items():
+        out.raw(FN / f'{path}.mcfunction', text.encode('utf-8'))
+    # the reeds stand on the arena's stones too (minecraft:pink_petals: tools/mboss_arena_hr_field.py)
+    out.raw(ROOT / 'data/minecraft/tags/block/supports_vegetation.json',
+            (json.dumps({'replace': False, 'values': [f'minecraft:{b}' for b in REED_STONES]}, indent=2) + '\n').encode('utf-8'))
     # data
     sp = spawn_point()
     zs = zone_points()

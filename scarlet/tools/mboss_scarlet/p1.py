@@ -19,6 +19,7 @@ from . import api
 from . import s3lib as S
 from .s3lib import PB, sset, fn, num, part, placed
 from . import blade as B
+from . import glow as GL
 
 K = api.K
 
@@ -216,7 +217,7 @@ def trail_of(pb, key):
         return
     sw_runtime(pb.W)
     specs = getattr(pb, 'specs', None) or [{}]
-    pb.shown = None
+    pb.shown, lit = None, []
     for i, sp in enumerate(specs):
         segs = sp.get('segs') or [(0, api.HITS[key][0][0])]
         t0_of = sp.get('t0_of') or {c: t for t, c in segs}
@@ -228,10 +229,14 @@ def trail_of(pb, key):
         col_at, hot_at = B.colours(hits)
         cond = sp.get('cond')
         out = B.Out()
-        B.trail(out, key, f'{key}{i}' if len(specs) > 1 else key, sh, t0, t_hi, col_at, hot_at, (lambda t, c=cond: c), B.fast_ticks(pb.motions))
+        B.trail(out, key, f'{key}{i}' if len(specs) > 1 else key, sh, t0, t_hi, col_at, hot_at, (lambda t, c=cond: c), B.fast_ticks(pb.motions),
+                B.reaches(key, hits, sh))
         out.into(pb)
+        GL.hit_lights(pb.at, key, hits, cond)
+        lit += hits
         if pb.shown is None or sp.get('ribs'):
             pb.shown = sh
+    GL.body(pb, key, lit)
     for n, r in enumerate(getattr(pb, 'ribs', [])):
         out = B.Out()
         sh = r.get('shown') or pb.shown
@@ -363,7 +368,7 @@ def build_a4(W):
     pb.motions.append((dive, hit, 'dive'))
     g = pb.group(hit - 1)
     pb.hit(0, tell_from=0, grp=g, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~')
-    pb.at(hit, S.fx('dive_impact', [part(S.DUST['lilac'], 1.0, 0.1, 1.0, 0, 30)], pos=f'at {S.LOCK_M} positioned ~ {CY + 0.1} ~',
+    pb.at(hit, S.fx('dive_impact', [part(S.DUST['lilac'], 1.0, 0.1, 1.0, 0, 30)], pos=f'at {S.LOCK_M} positioned ~ {CY + api.MARK_H} ~',
                     r=26), S.snd('a4_impact', pos=f'at {S.LOCK_M}'))
     cam_clear(pb, hit + 1)
     # A5: the straight slash line (cosmetic), the aim locks again (lock2), she spins ~1 b off the ground, the ring round her
@@ -374,6 +379,7 @@ def build_a4(W):
     pb.hit(1, tell_from=hit)
     pb.at(hit2, f'execute at @s positioned ~ {CY} ~ run function rlk:mboss/mv/glide {{t:{land - hit2}}}')
     pb.motions.append((hit2, land, 'land'))
+    pb.at(hit2, S.reeds('cut_5'))
     pb.at(land, S.kick(10))
     tail(pb, hit2, end, moved=land)
     ground(pb)
@@ -574,7 +580,7 @@ def build_a10(W):
     # the yellow flash (in the air, on her chest: api.FLASH_AT) comes with the hit row
     pb.hit(0, tell_from=0, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', kbdir=KB_FROM_HER)
     pb.at(hit, S.fx('burst_radial', [part(S.DUST['lilac'], 1.4, 0.2, 1.4, 0, 36), part('minecraft:end_rod', 0.2, 1.5, 0.2, 0.05, 10)],
-                    pos=f'at {S.LOCK_M} positioned ~ {CY + 0.1} ~', r=35), S.kick(20, f'at {S.LOCK_M}'), S.snd('a10_impact', pos=f'at {S.LOCK_M}'))
+                    pos=f'at {S.LOCK_M} positioned ~ {CY + api.MARK_H} ~', r=35), S.kick(20, f'at {S.LOCK_M}'), S.snd('a10_impact', pos=f'at {S.LOCK_M}'))
     cam_clear(pb, hit + 1)
     tail(pb, hit, end)
     ground(pb)
@@ -663,7 +669,7 @@ def build_rings(W):
     ULT, NOULT = f'if score #ultq {OBJ} matches 1', f'unless score #ultq {OBJ} matches 1'
     pb.at(0, FACE, api.play(key),
           at_anchor('blade_mid', S.fx_lines('glint', [part(S.DUST['lilac'], 0.1, 0.1, 0.1, 0, 6)], c=api.C_LILAC)))
-    ring_fx = lambda: S.snd('g_ring')  # noqa: E731  (round V: the ring is the blade's own sweep, blade.ride)
+    ring_fx = lambda: S.snd('g_ring') + S.reeds('cut_5')  # noqa: E731  (round V: the ring is the blade's own sweep, blade.ride)
     ts = [E(key, f'r{i}') for i in (1, 2, 3, 4, 5)]
     prev = 0
     for i, t in enumerate(ts):
@@ -728,7 +734,7 @@ def build_ult(W):
     pb.hit(1, tell_from=0, pos=full)
     pb.at(cut2, sset(api.GAUGE_FP, 0), [x for x in (K.ovl('white', 0, 3, 6),) if x],
           S.fx('ult_burst', [part(S.DUST['white'], 8.0, 1.5, 8.0, 0.2, 100)], pos=f'{S.AT_BODY} positioned ~ ~1.2 ~'),
-          S.fx('burst_radial', [part(S.DUST['lilac'], 2.5, 0.2, 2.5, 0, 50)], pos=f'{S.AT_BODY} positioned ~ ~0.1 ~', r=60),
+          S.fx('burst_radial', [part(S.DUST['lilac'], 2.5, 0.2, 2.5, 0, 50)], pos=f'{S.AT_BODY} positioned ~ ~{api.MARK_H} ~', r=60),
           S.snd('ult_cut2'))
     # the second cut strikes after this module tick: its own landed hit must not charge the spent gauge
     pb.at(cut2 + 1, sset(api.GAUGE_FP, 0))
@@ -774,7 +780,7 @@ def build_blue(W):
     assert lock == hit - S.LOCK
     pb.at(0, FACE, api.play(key))
     pb.track(1, lock - 1, TRK['deg'])
-    pb.at(lock, lock_dash(pb, key))
+    pb.at(lock, lock_dash(pb, key), api.rig('outline', **S.BLUE_LINE))
     ds = dash_through(pb, key, go, hit, grp=False)
     rib(pb, go, hit, 0)
     wave(pb, hit, f'{ds} positioned ~ {num(CY + WAVE_Y, 2)} ~', 0, store=f'#{key}_n')

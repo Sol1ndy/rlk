@@ -69,7 +69,7 @@ assert sorted(int(k) for k in BOSS['music']) == sorted(MUSIC_PH)
 
 AID = 'hr_field'
 # The arena entry D0 added to arenas{} (PLAN §6.1); stub functions until S1K's theme tools/mboss_arena_hr_field.py exists.
-ARENA_SPEC = {'n': 5, 'theme': 'hr_field', 'ver': 1, 'cx': 880, 'cy': 201, 'cz': 8, 'r': 28, 'walk': 25, 'safe': 23,
+ARENA_SPEC = {'n': 5, 'theme': 'hr_field', 'ver': 2, 'cx': 880, 'cy': 201, 'cz': 8, 'r': 28, 'walk': 25, 'safe': 23,
               'start': {'x': 880.5, 'y': 201.0, 'z': 31.5, 'yaw': 180.0, 'pitch': 0.0},
               'box': {'x0': 832, 'y0': 190, 'z0': -40, 'x1': 928, 'y1': 250, 'z1': 56},
               'looks': ['moon', 'crimson', 'dark'], 'oob': {'y0': 198, 'y1': 236}}
@@ -78,24 +78,24 @@ assert all(REG['arenas'][AID].get(k) == v for k, v in ARENA_SPEC.items()), f'are
 assert BOSS['arena'] == AID
 ARENA = dict(ARENA_SPEC, aid=AID)
 CX, CY, CZ = ARENA['cx'], ARENA['cy'], ARENA['cz']    # block corner = the axis C (880.0 201 8.0); floor blocks at y 200
+MARK_H = 0.62                                       # blocks over the floor: a mark that lies on the ground lies on the reeds' tips
 WALK, SAFE = float(ARENA['walk']), float(ARENA['safe'])
 ARENA_LOOKS = tuple(ARENA['looks'])
 LOOK_DEFAULT, LOOK_P2, LOOK_DARK = 'moon', 'crimson', 'dark'    # P1 / P2 (CS1 173-176) / the gauntlets (T0 - 17 -> judge)
 LOOK_ID = {'moon': 1, 'crimson': 2, 'dark': 3}                  # values of the request #hrLook hr (0 = none pending)
 LOOK_REQ = '#hrLook'                                             # objective OBJ; the core starts the job when #mbArBuild 0
-# "north" = -z = bearing 0 (the moon side); bearings clockwise (90 = east, +x). The moon: a block disc r 5 on the north
-# dome wall at bearing 12, elevation 22 from C, facing south, in open sky right of the pine crown (PLAN §6.2).
+# "north" = -z = bearing 0 (the moon side); bearings clockwise (90 = east, +x). The moon: a card of the arena's sky (a text_display
+# of tools/field_cards.py, tag rlk_fc_moon) r 9 at bearing 12, elevation 22 from C, facing south, between the two slabs.
 MOON_POS = (889.0, 218.0, -34.0)
-MOON_BEARING, MOON_ELEV, MOON_R = 12, 22, 5
+MOON_BEARING, MOON_ELEV, MOON_R = 12, 22, 9
 # CS0: her seat (kit prop seat_rock) on the start -> moon line (§3.1), 26.7 b from start. I1b (lead decision 1): 5 b nearer
 # start than D0's (884.5, 201, 0), so the 0.15 b/t walk (17 legs of 1.2 b) meets a player who stays at start at <= 7 b.
 SEAT_POS = (884.0, 201.0, 5.0)
 # Decor props the module (S3) spawns at `spawn` (kit fx/prop/*, PLAN §6.7). S1K's theme may override them with a dict
-# DECO of the same shape (deco() reads it); these are the D0 defaults: the halo card 1 b in front of the moon, eight lotus
-# flowers on the pond (bearing, r) at the water surface, the seat rock.
+# DECO of the same shape (deco() reads it); these are the D0 defaults: eight lotus flowers on the pond (bearing, r) at the water
+# surface, the seat rock.
 LOTUS_POLAR = ((304, 30.5), (316, 33.0), (333, 29.0), (346, 32.0), (2, 30.0), (14, 33.5), (44, 30.0), (55, 33.0))
 DECO_DEFAULT = {
-    'moon_halo': (MOON_POS[0], MOON_POS[1], MOON_POS[2] + 1.0),
     'lotus': tuple((round(CX + r * math.sin(math.radians(b)), 2), CY - 0.1, round(CZ - r * math.cos(math.radians(b)), 2))
                    for b, r in LOTUS_POLAR),
     'seat_rock': SEAT_POS,
@@ -124,7 +124,7 @@ def look_job(look):
 
 
 def deco():
-    """Decor prop points {moon_halo: (x,y,z), lotus: ((x,y,z) x 8), seat_rock: (x,y,z)}: the theme's DECO when S1K's
+    """Decor prop points {lotus: ((x,y,z) x 8), seat_rock: (x,y,z)}: the theme's DECO when S1K's
     module defines it, else DECO_DEFAULT (S3 spawns from here; S1K keeps every point on its pond / field)."""
     th = L.theme_module(ARENA['theme']) if theme_ready() else None
     d = getattr(th, 'DECO', None) if th else None
@@ -419,7 +419,6 @@ REPEL_T = JUDGE_T                                 # the repel starts in the judg
 # the 11-06 moon disc: only the kit's prop size reads it now (build_mboss_hr_fx.py DISC_SCALE); the module launches none
 DISC = {'hr': 1.4, 'y0': 0.2, 'y1': 2.4, 'speed': 1.75, 'life': 16, 'shape': 1, 'spin': 30, 'tier': 'T2', 'kb': 0,
         'kb_last_r2': 2}
-DARK_SLICES = (-17, -14, -11, -8)                 # the `dark` job's four real slices land 3 t apart (PLAN §6.6)
 # Reappear geometry (S4's g/**), relative to the player's facing (+ = right), blocks / degrees (PLAN §4.5)
 # F1 (HR-27, lead decision 11-05): D2 / D4 at +-55 deg (was +-80): inside the default F5 view near its edge, as the footage
 # shows them (camera 3.5 b behind the player, FOV 70: half-width 51.2 deg at 16:9, 48.2 at 16:10; D2 8 b at 39.0 deg off
@@ -455,7 +454,6 @@ REVIVE = {'dist': 8.0, 'wait': 60}                # after the instant death: she
 # Switches (PLAN §0.1 questions 5-7; each one value here, the default the build proceeds with)
 ULT60_LETHAL = False      # A8 fail = the 500 per-mille hit (True: the instant death + the banner)
 ULT5_LETHAL = True        # A13 fail = the instant death (ult/fatal) + the banner
-DARK_LIGHT = True         # the `dark` look dims the walk light layer (False: fallback B, dome / moon / lanterns only)
 # The shown texts of the module are LINES, SKIP_TEXT / SKIP_KEY, WARN_TEXT here and the names of the registry. An empty one is not
 # drawn at all: no function, no call, no sound of its typing; a text put in here comes back with the next regeneration.
 WARN_TEXT = ''                # the instant-death warning (hr_design §2.4): bossbar rlk:hr_warn while a lethal gauntlet runs (lead5 + a13)
@@ -620,6 +618,7 @@ CINE_APPROACH_RULE = {'coil': 4, 'hold': 0.3, 'sink': 0.03, 'wind': 0.25, 'burst
 CINE_WALKS = (('intro', 0, 110, 'I1 the actor walks into the arena'), ('intro', 1040, 1150, 'I15 she steps off the rock and walks in'),
               ('intro', 1230, 1260, 'I16 her leap to the fight mark'), ('ending', 1090, 1156, 'E16 she walks in for the greeting'))
 ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372, 'coda': 120}   # H3: tools/player_motion/cine/<id>.json
+CINE_CUTS = (('cs1', 83, 84, 'S4 her mark is set nearer to him at the cut'), ('cs1', 219, 220, 'S6 the same'))   # a jump of the gap on a camera cut: no approach
 ACTOR_UNUSED = ('coda',)   # scarlet/: still built by build_player_cine.mjs (its ending 1372 = coda 0 check), never played
 ACTOR_LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'air': 7.0}   # the actor's displacement from the stage origin
 ACTOR_MANIFEST = _TOOLS / 'player_motion/cine/manifest.json'                      # H3 writes it
@@ -688,7 +687,7 @@ LINE_NAME = '홍련'                    # who speaks: the name over every line (
 LINE_AT = {1: ('intro', 258, 54), 2: ('intro', 340, 60), 3: ('intro', 462, 60), 4: ('intro', 540, 84),
            5: ('intro', 690, 130), 6: ('intro', 838, 64), 7: ('intro', 906, 44), 8: ('intro', 980, 44),
            9: ('intro', 1044, 90), 10: ('intro', 1140, 70), 11: ('intro_end', 4, 62), 12: ('a6', 12, 63),
-           13: ('cs1', 110, 52), 14: ('cs1', 232, 40), 15: ('cs1', 578, 36), 16: ('cs1', 618, 36),
+           13: ('cs1', 110, 52), 14: ('cs1', 232, 40), 15: ('cs1', 586, 36), 16: ('cs1', 634, 36),
            17: ('ending', 420, 58), 18: ('ending', 486, 66), 19: ('ending', 628, 42), 20: ('ending', 716, 118),
            21: ('ending', 910, 128), 22: ('ending', 1082, 128), 23: ('ending', 1230, 88)}    # hr_design §3
 # F2 (HR-16): a line too wide for one row (build_dialogue.WIDEST) is shown as consecutive pages split at its natural pause, typed one
@@ -773,7 +772,21 @@ REPARENT = {('hat', 'worn'): 'head', ('hat', 'back'): 'torso', ('hat', 'hand'): 
             ('cup', 'rock'): None, ('bottle', 'hand'): 'forearm_l', ('bottle', 'rock'): None}
 # look channels the module / sequences call (rig/look/<channel>/<value>); the module itself calls only form, phase,
 # blade and state (clips key hat / sword / scabbard / face / hands / props at their own events)
-LOOKS = {'form': ('normal', 'ghost'), 'phase': ('p1', 'p2'), 'hat': ('worn', 'back', 'hand', 'world', 'gone'),
+# The glowing forms: her whole body, hat, clothes and blade in one opaque colour of light (tint, the blade's glow, how far it has fallen
+# apart into grains 0..7). `ghost` alone goes with the tag "cannot be hit"; the others are looks only. The last three of the form are the
+# steps in which she goes to pieces or gathers again. The order is the stored index (hrRigForm): 0 = normal, 1.. = glowing.
+FORM_TINT = {'ghost': (0xFDE9FE, 'pink', 0), 'ghost_far': (0xC683BB, 'lilac', 0), 'ghost_cut': (0xFFF6FF, 'pink', 0),
+             'pink': (0xF3B7ED, 'pink', 0), 'deep': (0xDB20D5, 'pink', 0), 'gold': (0xFDF08A, 'gold', 0), 'red': (0xFB7498, 'pink', 0),
+             'fade1': (0xFBD3FA, 'pink', 2), 'fade2': (0xF6B4F2, 'off', 4), 'fade3': (0xEE95E6, 'off', 6)}
+
+
+def glow_tint(rgb, gone=0):
+    """The tint of a glowing form as the item shader (tools/scarlet_item.vsh / .fsh) knows it: green ends on 5, blue on 3 (their three low
+    bits), red on how far the body has fallen apart. To the eye it is the same colour."""
+    return (rgb & 0xF8F8F8) | (gone & 7) << 16 | 5 << 8 | 3
+
+
+LOOKS = {'form': ('normal', *FORM_TINT), 'phase': ('p1', 'p2'), 'hat': ('worn', 'back', 'hand', 'world', 'gone'),
          'sword': ('hand', 'sheathed', 'gone'), 'blade': ('off', 'lilac', 'pink', 'violet', 'gold', 'edge'),
          'scabbard': ('hand', 'hip', 'gone'), 'face': ('calm', 'smile', 'closed'), 'props': ('none',)}
 HANDS = ('open', 'grip', 'brim')                 # forearm_r / forearm_l hand models (clip-keyed)
@@ -863,9 +876,9 @@ CLIPS_PLAN = {
                            'end': 1290}),
     'intro_end': (150, None, {'l11': 4, 'brim': 40, 'smile': 60, 'draw': 66, 'stance': 90, 'music': 130, 'end': 150}),
     'cs1': (720, None, {'lunge': 6, 'lock': 10, 'push': 30, 'leap': 34, 'land': 50, 'l13': 110, 'sheathe': 200, 'bottle': 216,
-                        'l14': 232, 'hat_off': 240, 'hat_on': 258, 'smile': 280, 'raise': 300, 'offer': 404, 'drink': 458,
-                        'props_off': 500, 'wipe': 506, 'l15': 578, 'iai': 610, 'l16': 618, 'draw': 642, 'slash': 650,
-                        'recolour': 660, 'music': 676, 'end': 720}),
+                        'l14': 232, 'smile': 280, 'raise': 300, 'offer': 404, 'drink': 458,
+                        'props_off': 500, 'wipe': 506, 'l15': 586, 'recolour': 626, 'l16': 634, 'slash': 650, 'music': 706,
+                        'end': 720}),
     'ending': (1372, None, {'up': 6, 'hat_on': 20, 'raise': 28, 'lunge': 50, 'graze': 52, 'lock': 56, 'burst': 70, 'shove': 80,
                             'back': 116, 'run': 150, 'clash': 190, 'rise': 204, 'a1': 228, 'a2': 262, 'a3': 286, 'a4': 298,
                             'off': 304, 'fly': 314, 'land': 334, 'scab_up': 388, 'swing': 398, 'l17': 420, 'music': 420,
@@ -1024,6 +1037,15 @@ KIT_PRESETS_HR = {
     'hit_cut': ['roll'],      # 12-22f: her blade has cut the player: a short crimson-white slash across the avatar (core/hit_fx)
     'kick_dust': ['r'],       # 12-22f: dust at her feet: a take-off, a dash's first step, a landing (r tenths)
     'dash_petals': ['len'],   # 12-22f: the petals a dash stirs up along its way (len tenths)
+    'light': ['r', 'c'],      # a pool of light on the ground (r tenths of a block; c 1 a cut, 2 a great one, 3 phase 2, 4 a parry): glow.py
+    'cut_petals': [],         # the petals a cut throws up
+    'halo': [],               # the glow behind her while the ghost cuts
+    'ghost_in': [],           # the ghost gathers out of a ball of threads
+    # the great attack
+    # the golden burst, the golden plunge, the blue dash
+    # the golden dashes
+    # the turning rings, the three crescents, the violet cross, the hanging moons
+    # the two great sequences, the grab, the double slash
 }
 
 
@@ -1077,8 +1099,6 @@ KIT_SOUND_RECIPES = {
     'glint_ring': (('block.amethyst_block.resonate', 0.5, 1.8),),         # C3 96
     'black_drop': (('block.beacon.deactivate', 0.5, 0.6),),               # C4 100
     'petal_drift': (('block.cherry_leaves.fall', 0.4, 1.0),),             # C5 114
-    'petal_cut': (('block.amethyst_block.chime', 0.6, 2.0),),             # C5 154
-    'negative': (('entity.player.attack.sweep', 1.0, 0.5), ('item.trident.riptide_3', 0.6, 1.6)),   # C6 161
     'iai_slash': (('item.trident.thunder', 0.5, 1.4), ('entity.generic.explode', 0.3, 1.8),
                   ('block.glass.break', 0.5, 0.6)),                       # C8 169 (홍련일섬)
     # SQ1 and the lead-ins (§3.3, §3.5)
@@ -1188,8 +1208,8 @@ KIT_SOUNDS = tuple(KIT_SOUND_RECIPES)
 # they have a text (HUD_TEXT): api.K gives '' for a call without one, so nothing calls a function that is not there.
 KIT_HUD = {'line': ['id'], 'ovl': ['g', 'in', 'hold', 'out'], 'warn': ['on'], 'skip': ['s'], 'clear': []}
 HUD_TEXT = {'line': any(LINES.values()), 'warn': bool(WARN_TEXT), 'skip': bool(SKIP_TEXT)}
-OVERLAYS = {'black': 0xEC10, 'negative': 0xEC11, 'pinkwhite': 0xEC12, 'red_tint': 0xEC13, 'magenta': 0xEC14,
-            'white': 0xEC15}     # ~144 x 81 glyphs sized as Apep's; `negative` is an approximation (PLAN §3.0)
+OVERLAYS = {'black': 0xEC10, 'pinkwhite': 0xEC12, 'magenta': 0xEC14,
+            'white': 0xEC15}     # ~144 x 81 glyphs sized as Apep's
 VIG = 0xEC16                     # §7.4.5: the edge-only vignette glyph (centre clear) SR's hand-written item code titles
 OVERLAYS_BASE = tuple(OVERLAYS)
 # hr_design §3.0 / §2.2: `gold` (lane H2c: the deflect / clash wash) and `web` (lane H1c: U's shattered glass); in OVERLAYS once
@@ -1236,9 +1256,9 @@ KIT_SPRITE_CAP = 320_000       # 12-22f: 260 000 -> 320 000 (the trail painted a
 KIT_SPRITES_HR = {'flash_blue': ((1, 64, 64),),      # the translucent blue sphere (<= 4 096 px); everything else reuses sprites
                   'cue': ((1, 64, 64),),             # HA-07 (review H-A): the parry cue's white-gold sparkle (4 096 px)
                   # round V (lane VB): the flashes' star (sw_head); round W (lane WB) / 12-22f: the blade's trail - the swept
-                  # sector (sw_arc: 4 colours x 8 frames), the sheets of the four colours (sw_quad, sw_wall, sw_rib, sw_wave), the
+                  # sector (sw_arc: its fill, magenta and blue, x 8 frames; sw_rim: its rim, 4 colours x 8 frames), the sheets of the four colours (sw_quad, sw_wall, sw_rib, sw_wave), the
                   # thin tip line (sw_tip, sw_tipq) and the light on the blade (sw_band)
-                  'sw_head': ((1, 64, 64),), 'sw_arc': ((32, 32, 48),), 'sw_quad': ((8, 16, 48),), 'sw_wall': ((8, 16, 16),),
+                  'sw_head': ((1, 64, 64),), 'sw_arc': ((16, 32, 32),), 'sw_rim': ((32, 32, 32),), 'sw_quad': ((8, 16, 48),), 'sw_wall': ((8, 16, 16),),
                   'sw_tip': ((3, 16, 16),), 'sw_tipq': ((1, 16, 16),), 'sw_band': ((5, 16, 32),), 'sw_rib': ((3, 32, 64),),
                   'sw_wave': ((3, 32, 64),),
                   'light_core': ((1, 32, 64),),      # 12-22f: the white heart of a beam, on the quads of its glow (light_column)
@@ -1754,14 +1774,13 @@ def _check_contract():
     assert all(f.startswith('function rlk:mboss/bars_') and not f.endswith(('/bars_hide', '/bars_show')) for f in BARS_FNS)
     assert set(KIT_SOUND_RECIPES) == set(KIT_SOUNDS) and all(
         ev_.islower() and 0 < (v or 0) <= 1.0 and 0.5 <= p <= 2.0 for r in KIT_SOUND_RECIPES.values() for ev_, v, p in r)
-    assert KIT_BASE_PRESETS == 49 and len(KIT_PRESETS_PLAN) == 58 and sum(k.startswith('ev_') for k in KIT_PRESETS) == 8
+    assert KIT_BASE_PRESETS == 49 and len(KIT_PRESETS_PLAN) == KIT_BASE_PRESETS + len(KIT_PRESETS_HR) and sum(k.startswith('ev_') for k in KIT_PRESETS) == 8
     assert set(KIT_PRESETS) <= set(KIT_PRESETS_PLAN) and not set(KIT_PRESETS_HR) & set(list(KIT_PRESETS_PLAN)[:KIT_BASE_PRESETS])
     assert sum(k.startswith('ev_') for k in KIT_SOUNDS) == 7
-    assert sorted(OVERLAYS[k] for k in OVERLAYS_BASE) == list(range(0xEC10, 0xEC16)) and VIG == 0xEC16
+    assert len({OVERLAYS[k] for k in OVERLAYS_BASE}) == len(OVERLAYS_BASE) and all(0xEC10 <= OVERLAYS[k] < 0xEC16 for k in OVERLAYS_BASE) and VIG == 0xEC16
     assert sorted(OVERLAYS_HR.values()) == [0xEC17, 0xEC18] and list(OVERLAYS_PLAN)[-2:] == ['gold', 'web']
     assert all(FONT_RANGE[0] <= c <= FONT_RANGE[1] for c in list(OVERLAYS_PLAN.values()) + [VIG])
     assert all(0 < t <= JUDGE_T[g] for g in GAUNTLETS for t in BOLTS[g])
-    assert DARK_SLICES == tuple(DARK_SLICES[0] + 3 * i for i in range(4))    # the theme's dark look (never requested now)
     assert LOOKS['scabbard'][-1] == 'gone' and set(ARENA_LOOKS) == set(LOOK_ID)
     assert xyz((884.0, 201.0, -5.0)) == '884.0 201 -5.0' and xyz((880.5, 200.9, 31.25)) == '880.5 200.9 31.25'
     return True

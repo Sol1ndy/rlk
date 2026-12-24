@@ -6,32 +6,27 @@
  1. registry = api.ARENA_SPEC = the theme CHECK; the constants the theme copies = api's; the theme names; deterministic (a
     second interpreter gives the same layouts / look jobs / DECO); that interpreter runs with -B (V2, HR-55: it writes no
     bytecode into the tested tree, whatever the caller's environment)
- 2. the walk disc (d <= 25): y 200 flat full opaque blocks in every look (the moon palette shares); at y 201 only
-    #rlk:dash_pass plants and light; nothing else above it below y 226 but the light layer (y 206); solid below
+ 2. the walk disc (d <= 25): y 200 flat full opaque blocks (no block a body sinks into), the same in every look; at y 201 only
+    reeds (#rlk:dash_pass); nothing over it below y 226; solid below; no hidden light block in the box; the share of the reeds
  3. the barrier is closed: at every y 201..215 no passable cell joins the walk disc to d > 27 (4-connected flood); every
-    ring cell 25 < d <= 27, y 201..215 is barrier
+    ring cell 25 < d <= 27 is barrier at y 202..215, at y 201 the hedge of the look or barrier
  4. looks: all six transitions moon <-> crimson <-> dark block-exact (look_lines applied to each source look gives the
-    target layout exactly; idempotent on the target); 4 real slices, `dark` with its real slices 3 t apart (index 0, 3, 6,
-    9 = api.DARK_SLICES - DARK_SLICES[0]); every fill <= 32 768, <= 8 000 commands per slice, <= 40 slices; a plant and
-    its support in the same slice; the generated l/<look>/<i> and s/<i> files = the emitter; the job sizes
+    target layout exactly; idempotent on the target; reeds cut in a fight stand again); 2 slices; every fill <= 32 768,
+    <= 8 000 commands per slice; only reeds, hedge, crowns and pole leaves differ between the looks; the generated
+    l/<look>/<i> and s/<i> files = the emitter
  5. the build slices: <= 40, disjoint, covering the box, <= 32 768 blocks; <= 8 000 commands; every key in the box
- 6. light (an independent flood): the walk floor >= 12 (moon, crimson) / >= 6 (dark); every other spawnable cell of the
-    lit columns (the own field, the corridor floor: T.lit_column) >= 1 (the wild hills are not spawn-proofed: natural
-    mob spawning is off in the map); no dome (the real night sky): a player-movement flood from `start` (stand on
-    collision, step up 1, drop any) stays in the walk disc with the arrival gap closed, and in the walk disc + the gap +
-    the corridor floor (W.walkable) with it open (rlk:field/gate/arena/open), leaving the box only along the corridor
- 7. plants: every plant on a valid support in every look (vanilla 26.3 tags: supports_dry_vegetation,
-    supports_crimson_roots, supports_bamboo, supports_big_dripleaf, supports_vegetation (firefly bush), lily pads on
-    water, carpets on a block); the
-    walk's grass shares
- 8. the moon: centre / bearing / elevation = api; the disc unobstructed from C and from `start` (sight lines to 49
-    points of its face); no stairway within +-20 deg of its bearing; no two block masses >= 8 b tall mirrored about it
-    within +-25 deg; no text display, sign or banner, no free-standing glyph column / monolith anywhere
- 9. points: DECO (the moon halo 1 b before the moon face; 8 lotus on open water; the seat rock = api.SEAT_POS on the
-    field, clear of grass); POINTS; api.deco() returns the theme's DECO
-10. the sim build (cmsim, the shipped tree): build -> the moon layout exactly, stamp hr_field@1:moon; look/crimson runs;
+ 6. the lanterns: every light block of the box has its glow card (field_cards.LANTERNS); a player-movement flood from `start`
+    (stand on collision, step up 1, drop any) stays in the walk disc with the arrival gap closed, and in the walk disc + the
+    gap + the corridor floor (W.walkable) with it open (rlk:field/gate/arena/open), leaving the box only along the corridor
+ 7. plants: every plant on a valid support in every look (vanilla 26.3 tags + the pack's supports_vegetation; lily pads on
+    water, carpets on a block)
+ 8. the moon: centre / bearing / elevation / size = api; the disc unobstructed from C and from `start` but for the thin poles
+    (sight lines to 49 points of its face); the two slabs left and right of its bearing, leaning together; no sign or banner
+ 9. points: DECO (8 lotus on open water; the seat rock = api.SEAT_POS on the field, clear of reeds); POINTS; api.deco()
+    returns the theme's DECO
+10. the sim build (cmsim, the shipped tree): build -> the moon layout exactly, stamp hr_field@2:moon; look/crimson runs;
     a look/dark call during it is refused (the request waits: #hrLook as the core keeps it), then runs when the job ends
-    (its real slices land 3 t apart) -> dark exactly; ensure restores moon exactly
+    (two ticks) -> dark exactly; ensure restores moon exactly
 """
 import hashlib
 import json
@@ -128,11 +123,11 @@ def rlk_tag(name):
 
 # light / opacity classes (vanilla: opaque full blocks stop light; leaves and water dampen it by one more; the thin
 # blocks, plants, light, barrier pass it); spawning (free: no collision, no fluid)
-PLANTS = {'short_dry_grass', 'tall_dry_grass', 'crimson_roots', 'firefly_bush', 'short_grass', 'fern', 'bush'}
+PLANTS = {'pink_petals', 'short_dry_grass', 'tall_dry_grass', 'firefly_bush', 'short_grass', 'fern', 'bush'}
 FREE = {'air', 'light'} | PLANTS
-THIN = ('_wall', '_stairs', '_slab', 'iron_bars', 'moss_carpet', 'lily_pad', 'big_dripleaf', 'bamboo')
+THIN = ('_wall', '_stairs', '_slab', 'iron_bars', 'moss_carpet', 'lily_pad', 'big_dripleaf', 'bamboo', '_grate')
 DAMP = ('_leaves', 'water')
-EMIT = {'ochre_froglight': 15, 'pearlescent_froglight': 15}
+EMIT = {'verdant_froglight': 15}
 
 
 def opaque(b):
@@ -189,10 +184,20 @@ def spawnable(cells):
 WALK = [(x, z) for z in range(A['cz'] - 26, A['cz'] + 26) for x in range(A['cx'] - 26, A['cx'] + 26) if d_of(x, z) <= A['walk']]
 
 
+def matches(b, want):
+    """the block b fits the predicate `want` (id and the states it names)"""
+    if b is None or bid(b) != bid(want):
+        return False
+    have = set(b.rstrip(']').partition('[')[2].split(','))
+    return all(p in have for p in want.rstrip(']').partition('[')[2].split(',') if p)
+
+
 def apply_cmds(state, cmds):
-    """fill / setblock (strict) on a {cell: block} dict"""
+    """fill (replace <block>) / setblock (strict) on a {cell: block} dict; a function call (the cards) changes no block"""
     for c in cmds:
         t = c.split()
+        if t[0] == 'function':
+            continue
         if t[0] == 'setblock':
             x, y, z = map(int, t[1:4])
             if bid(t[4]) == 'air':
@@ -202,10 +207,13 @@ def apply_cmds(state, cmds):
         elif t[0] == 'fill':
             x0, y0, z0, x1, y1, z1 = map(int, t[1:7])
             blk = t[7]
-            assert len(t) == 9 and t[8] == 'strict', c
+            only = t[9] if len(t) == 11 and t[8] == 'replace' else None
+            assert t[-1] == 'strict' and len(t) == (11 if only else 9), c
             for x in range(min(x0, x1), max(x0, x1) + 1):
                 for y in range(min(y0, y1), max(y0, y1) + 1):
                     for z in range(min(z0, z1), max(z0, z1) + 1):
+                        if only and not matches(state.get((x, y, z)), only):
+                            continue
                         if bid(blk) == 'air':
                             state.pop((x, y, z), None)
                         else:
@@ -220,10 +228,9 @@ if want(1):
     spec = {k: v for k, v in API.ARENA_SPEC.items()}
     check('1a registry arenas.hr_field = api.ARENA_SPEC = the theme CHECK', all(A.get(k) == v for k, v in spec.items())
           and all(A.get(k) == v for k, v in T.CHECK.items()) and set(T.CHECK) <= set(A), (T.CHECK, A))
-    check('1b the copied constants = api (MOON_POS, MOON_BEARING / ELEV / R, SEAT_POS, LOOK_ID, DARK_SLICES, DARK_LIGHT)',
+    check('1b the copied constants = api (MOON_POS, MOON_BEARING / ELEV / R, SEAT_POS, LOOK_ID)',
           T.MOON_POS == API.MOON_POS and (T.MOON_BEARING, T.MOON_ELEV, T.MOON_R) == (API.MOON_BEARING, API.MOON_ELEV, API.MOON_R)
-          and T.SEAT_POS == API.SEAT_POS and T.LOOK_ID == API.LOOK_ID and T.DARK_SLICES == API.DARK_SLICES
-          and T.DARK_LIGHT == API.DARK_LIGHT)
+          and T.SEAT_POS == API.SEAT_POS and T.LOOK_ID == API.LOOK_ID)
     names = ('THEME', 'AID', 'SENTINEL', 'POINTS', 'CHECK', 'DECO', 'slices', 'arena_layout', 'look_lines', 'props')
     check('1c the theme names', all(hasattr(T, n) for n in names) and T.THEME == T.AID == 'hr_field' and T.props() == [])
     check('1d api.theme_ready() and the look lines (request / job) are on', API.theme_ready()
@@ -264,14 +271,12 @@ if want(2):
         bad_floor = [(x, z, lay.get((x, 200, z))) for x, z in WALK if not opaque(lay.get((x, 200, z)))]
         check(f'2a {lk}: every walk cell has a full opaque floor block at y 200 ({len(WALK)} cells)', not bad_floor, bad_floor[:4])
         y201 = [(x, z, lay[(x, 201, z)]) for x, z in WALK if (x, 201, z) in lay]
-        bad = [c for c in y201 if bid(c[2]) not in dash or bid(c[2]) not in (PLANTS | {'light'})]
-        check(f'2b {lk}: at y 201 only plants of #rlk:dash_pass and light ({len(y201)} cells)', not bad, bad[:4])
-        over = [(x, y, z, lay[(x, y, z)]) for x, z in WALK for y in range(202, 226) if (x, y, z) in lay
-                and not (y == T.LIGHT_Y and bid(lay[(x, y, z)]) == 'light')]
-        check(f'2c {lk}: nothing over the walk below y 226 but the light layer (y 206)', not over, over[:4])
-        layer = [lay.get((x, T.LIGHT_Y, z)) for x, z in WALK]
-        lv = {'moon': 15, 'crimson': 15, 'dark': 6 if T.DARK_LIGHT else 15}[lk]
-        check(f'2d {lk}: the light layer y 206 over every walk cell, level {lv}', all(b == f'{B}light[level={lv}]' for b in layer))
+        bad = [c for c in y201 if bid(c[2]) not in dash or bid(c[2]) not in PLANTS]
+        check(f'2b {lk}: at y 201 only plants of #rlk:dash_pass ({len(y201)} cells)', not bad, bad[:4])
+        over = [(x, y, z, lay[(x, y, z)]) for x, z in WALK for y in range(202, 226) if (x, y, z) in lay]
+        check(f'2c {lk}: nothing over the walk below y 226', not over, over[:4])
+        hid = [c for c, b in lay.items() if bid(b) == 'light']
+        check(f'2d {lk}: no hidden light block in the box', not hid, hid[:4])
         below = [(x, y, z) for x, z in WALK for y in range(BX['y0'], 200) if not opaque(lay.get((x, y, z)))]
         check(f'2e {lk}: solid below the walk floor (y 190..199)', not below, below[:3])
         sh[lk] = {}
@@ -280,13 +285,13 @@ if want(2):
             sh[lk][n] = sh[lk].get(n, 0) + 1
     tot = len(WALK)
     share = {k: round(v / tot, 3) for k, v in sh['moon'].items()}
-    check('2f moon floor shares: mycelium 70 %, pale moss 12 %, coarse dirt 10 %, tuff 8 % (+-1 %)',
-          abs(share.get('mycelium', 0) - 0.70) <= 0.01 and abs(share.get('pale_moss_block', 0) - 0.12) <= 0.01
-          and abs(share.get('coarse_dirt', 0) - 0.10) <= 0.01 and abs(share.get('tuff', 0) - 0.08) <= 0.01, share)
-    check('2g crimson / dark floor: mycelium -> crimson nylium, pale moss -> nether wart block, coarse dirt / tuff kept',
-          sh['crimson'] == sh['dark'] and sh['crimson'].get('crimson_nylium') == sh['moon'].get('mycelium')
-          and sh['crimson'].get('nether_wart_block') == sh['moon'].get('pale_moss_block')
-          and sh['crimson'].get('tuff') == sh['moon'].get('tuff'), sh['crimson'])
+    stones = sum(share.get(k, 0) for k in ('deepslate_tiles', 'cobbled_deepslate', 'tuff_bricks'))
+    check('2f the floor: night earth 65..85 %, the stones of the path 3..10 %, no block a body sinks into (mud, soul sand)',
+          0.65 <= share.get('podzol', 0) <= 0.85 and 0.03 <= stones <= 0.10 and not {'mud', 'soul_sand', 'dirt_path', 'farmland'} & set(share), share)
+    check('2g the floor is the same in every look', sh['crimson'] == sh['dark'] == sh['moon'], sh['crimson'])
+    kinds = [v for c, v in T.base_markers().items() if v[0] == 'reed' and c[1] == 201 and (c[0], c[2]) in set(WALK)]
+    high = sum(1 for v in kinds if v[1] in ('tall', 'mid')) / tot
+    check(f'2h standing reeds on 60..80 % of the walk ({high:.2f})', 0.60 <= high <= 0.80)
 
 # ================================================================================================== 3
 if want(3):
@@ -295,8 +300,9 @@ if want(3):
         lay = LAY[lk]
         ring = [(x, z) for z in range(A['cz'] - 28, A['cz'] + 28) for x in range(A['cx'] - 28, A['cx'] + 28)
                 if A['walk'] < d_of(x, z) <= T.BARRIER_R]
-        holes = [(x, y, z) for x, z in ring for y in range(T.BARRIER_Y[0], T.BARRIER_Y[1] + 1) if bid(lay.get((x, y, z))) != 'barrier']
-        check(f'3a {lk}: every ring cell 25 < d <= 27, y 201..215 is barrier ({len(ring)} columns)', not holes, holes[:4])
+        holes = [(x, y, z) for x, z in ring for y in range(T.BARRIER_Y[0], T.BARRIER_Y[1] + 1)
+                 if bid(lay.get((x, y, z))) != 'barrier' and not (y == 201 and lay.get((x, y, z)) == T.hedge(lk))]
+        check(f'3a {lk}: every ring cell 25 < d <= 27 is barrier (y 201: or the hedge) up to y 215 ({len(ring)} columns)', not holes, holes[:4])
         leak = []
         for y in range(T.BARRIER_Y[0], T.BARRIER_Y[1] + 1):
             seen = {(x, z) for x, z in WALK}
@@ -329,12 +335,20 @@ if want(4):
                 apply_cmds(st, g)
             diff = [c for c in set(st) | set(LAY[dst]) if st.get(c) != LAY[dst].get(c)]
             check(f'4a {src} -> {dst}: block-exact', not diff, [(c, st.get(c), LAY[dst].get(c)) for c in diff[:3]])
+            st = dict(LAY[src])                                 # reeds cut (4) and pressed (3) in the fight
+            mown = [c for c, v in T.base_markers().items() if v == ('reed', 'mid') and (c[0] + c[2]) % 3]
+            for c in mown:
+                st[c] = T.reed('mid', src).replace('flower_amount=2', f'flower_amount={3 + c[0] % 2}')
+            for g in lines[dst]:
+                apply_cmds(st, g)
+            diff = [c for c in set(st) | set(LAY[dst]) if st.get(c) != LAY[dst].get(c)]
+            check(f'4a {src} -> {dst}: {len(mown)} cut reeds stand again', not diff, [(c, st.get(c), LAY[dst].get(c)) for c in diff[:3]])
     lc = T.look_cells()
     check(f'4b the job writes every changed cell ({len(lc)} cells in the union)', len(lc) > 5000)
     for lk in LOOKS:
         gs = lines[lk]
         real = [i for i, g in enumerate(gs) if g]
-        want_idx = [0, 1, 2, 3] if lk != 'dark' else [s - T.DARK_SLICES[0] for s in T.DARK_SLICES]
+        want_idx = [0, 1]
         check(f'4c {lk}: real slices at {real} (= {want_idx}); {len(gs)} slices <= 40', real == want_idx and len(gs) <= 40)
         nc = [len(g) for g in gs]
         big = [c for g in gs for c in g if c.startswith('fill ') and (lambda t: (abs(int(t[4]) - int(t[1])) + 1)
@@ -352,23 +366,9 @@ if want(4):
         else:
             check(f'4f {lk}: the generated l/{lk}/<i> files = the emitter', True)
         print(f'   {lk}: {sum(nc)} commands in {len(real)} real slices {nc}')
-    # a plant and its support change in the same slice (every source look), floor rows first
-    for lk in LOOKS:
-        where = {}
-        for i, g in enumerate(lines[lk]):
-            for c in g:
-                t = c.split()
-                if t[0] == 'setblock':
-                    where[tuple(map(int, t[1:4]))] = i
-                else:
-                    x0, y0, z0, x1, y1, z1 = map(int, t[1:7])
-                    for x in range(x0, x1 + 1):
-                        for y in range(y0, y1 + 1):
-                            for z in range(z0, z1 + 1):
-                                where[(x, y, z)] = i
-        split = [c for c in where if bid(LAY[lk].get(c)) in PLANTS and (c[0], c[1] - 1, c[2]) in where
-                 and where[(c[0], c[1] - 1, c[2])] != where[c]]
-        check(f'4g {lk}: every changing plant shares its slice with its changing support', not split, split[:3])
+    kinds = {bid(LAY[a].get(c)) for a in LOOKS for b in LOOKS for c in LAY[a] if LAY[a].get(c) != LAY[b].get(c)}
+    check('4g only reeds, the hedge, crowns and pole leaves differ between the looks', kinds == {'pink_petals', 'cherry_leaves', 'bamboo',
+          'waxed_oxidized_copper_grate', 'waxed_weathered_copper_grate'}, kinds)
 
 # ================================================================================================== 5
 if want(5):
@@ -395,15 +395,10 @@ if want(5):
 # ================================================================================================== 6
 if want(6):
     print('== 6. light and the sky')
-    for lk in LOOKS:
-        lay = LAY[lk]
-        lv = flood(lay)
-        walk = [lv.get((x, 201, z), 0) for x, z in WALK]
-        need = T.FLOOR_MIN[lk]
-        check(f'6a {lk}: the walk floor (y 201) has block light >= {need} (min {min(walk)})', min(walk) >= need, min(walk))
-        sp = [c for c in spawnable(lay) if not (c[1] == 201 and d_of(c[0], c[2]) <= A['walk']) and T.lit_column(c[0], c[2])]
-        dark = [c for c in sp if lv.get(c, 0) < 1]
-        check(f'6b {lk}: every other spawnable cell has block light >= 1 ({len(sp)} cells)', not dark, dark[:4])
+    lamps = sorted(c for c, b in LAY['moon'].items() if emits(b))
+    glow = sorted((math.floor(x), math.floor(y), math.floor(z)) for x, y, z, _s in T.F.LANTERNS)
+    check(f'6a every light block of the box ({len(lamps)}) has its glow card, in every look', lamps == glow
+          and all(sorted(c for c, b in LAY[lk].items() if emits(b)) == lamps for lk in LOOKS), (lamps, glow))
     # 6f the wild hill ring of the box is not lit (as the valley's hills): no natural spawning in the map world at all
     init = (DP / 'data/rlk/function/field/init.mcfunction').read_text(encoding='utf-8').splitlines()
     rules = ('spawn_mobs', 'spawn_monsters', 'spawn_patrols', 'spawn_phantoms')
@@ -462,13 +457,13 @@ if want(6):
     outb = [c for c in out if not T.W.walkable(c[0], c[2]) and not blocked_out(c)]
     check(f'6d gap open: the player reaches only the walk disc, the gap and the corridor floor ({len(seen)} feet cells, '
           f'{len(out)} steps out of the box)', not bad and not outb and out, (bad[:4], outb[:2]))
-    print(f'   hidden lights (level {T.HIDDEN_LV}, all looks): {len(T.hidden_lights())}')
 
 # ================================================================================================== 7
 if want(7):
     print('== 7. plants')
+    own = {v.replace(B, '') for v in json.loads((DP / 'data/minecraft/tags/block/supports_vegetation.json').read_text(encoding='utf-8'))['values']}
     SUP = {'short_dry_grass': tag('supports_dry_vegetation'), 'tall_dry_grass': tag('supports_dry_vegetation'),
-           'crimson_roots': tag('supports_crimson_roots'), 'bamboo': tag('supports_bamboo') | {'bamboo'},
+           'pink_petals': tag('supports_vegetation') | own,
            'big_dripleaf': tag('supports_big_dripleaf'), 'firefly_bush': tag('supports_vegetation'),
            'short_grass': tag('supports_vegetation'), 'fern': tag('supports_vegetation'), 'bush': tag('supports_vegetation')}
     for lk in LOOKS:
@@ -517,13 +512,6 @@ if want(7):
     diff = [c for c in covered if len({LAY[lk].get(c) for lk in LOOKS}) != 1 or bid(LAY['moon'].get(c)) in TICKS]
     check(f'7e the floor under covers ({len(covered)} cells) is one non-ticking block in every look', not diff,
           [(c, [LAY[lk].get(c) for lk in LOOKS]) for c in diff[:2]])
-    myc = [(x, z) for x, z in WALK if bid(LAY['moon'][(x, 200, z)]) == 'mycelium']
-    short = sum(1 for x, z in myc if bid(LAY['moon'].get((x, 201, z))) == 'short_dry_grass')
-    tall = sum(1 for x, z in myc if bid(LAY['moon'].get((x, 201, z))) == 'tall_dry_grass')
-    other = [(x, z) for x, z in WALK if bid(LAY['moon'].get((x, 201, z))) in PLANTS and (x, z) not in set(myc)]
-    check(f'7c the walk grass: short dry grass on 25 % and tall on 12 % of the mycelium cells only ({short}, {tall} of {len(myc)})',
-          abs(short / len(myc) - 0.25) <= 0.01 and abs(tall / len(myc) - 0.12) <= 0.01 and not other, (short, tall, other[:3]))
-
 # ================================================================================================== 8
 if want(8):
     print('== 8. the moon, the composition')
@@ -531,18 +519,18 @@ if want(8):
     cx, cz = A['cx'], A['cz']
     br = math.degrees(math.atan2(mx - cx, -(mz - cz))) % 360
     el = math.degrees(math.atan2(my - A['cy'], math.hypot(mx - cx, mz - cz)))
-    mc = T.moon_cells()
-    check(f'8a the moon disc: centre api.MOON_POS, bearing {br:.1f} ~ 12, elevation {el:.1f} ~ 22, r 5, facing south',
-          abs(br - API.MOON_BEARING) < 0.5 and abs(el - API.MOON_ELEV) < 0.6 and len(mc) >= 70
-          and all(c[2] == T.MOON_Z for c in mc) and T.MOON_Z + 1 == mz)
+    R = T.MOON_R
+    check(f'8a the moon card: centre api.MOON_POS, bearing {br:.1f} ~ 12, elevation {el:.1f} ~ 22, r {R}, rlk:view/moon/home the same',
+          abs(br - API.MOON_BEARING) < 0.5 and abs(el - API.MOON_ELEV) < 0.6 and T.F.MOON == API.MOON_POS
+          and T.F.GLYPHS['moon'][1] == 2 * R == 2 * API.MOON_R)
     for lk in LOOKS:
         lay = LAY[lk]
         blocked = []
         for eye_name, eye in (('C', (cx, A['cy'] + 1.62, cz)), ('start', (A['start']['x'], A['start']['y'] + 1.62, A['start']['z']))):
             for i in range(-3, 4):
                 for j in range(-3, 4):
-                    tx, ty = mx + i * 4.6 / 3 * (1 if abs(i) < 3 else 0.97), my + j * 4.6 / 3
-                    if math.hypot(tx - mx, ty - my) > 4.7:
+                    tx, ty = mx + i * (R - .4) / 3 * (1 if abs(i) < 3 else 0.97), my + j * (R - .4) / 3
+                    if math.hypot(tx - mx, ty - my) > R - .3 or ty < 210:
                         continue
                     tgt = (tx, ty, mz + 0.001)
                     v = [tgt[k] - eye[k] for k in range(3)]
@@ -551,76 +539,18 @@ if want(8):
                     for s in range(1, steps):
                         p = [eye[k] + v[k] * s / steps for k in range(3)]
                         c = (math.floor(p[0]), math.floor(p[1]), math.floor(p[2]))
-                        if c in mc:
-                            break
                         b = lay.get(c)
-                        if b is not None and bid(b) not in ('air', 'light', 'barrier'):
+                        if b is not None and bid(b) not in ('air', 'light', 'barrier', 'bamboo'):
                             blocked.append((eye_name, (round(tx, 1), round(ty, 1)), c, bid(b)))
                             break
-        check(f'8b {lk}: the moon disc unobstructed from C and from start (sight lines to its face)', not blocked, blocked[:4])
-    lay = LAY['moon']
-    stairs = {c: b for c, b in lay.items() if bid(b).endswith('_stairs')}
-    fac = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
-    runs = []
-    for (x, y, z), b in stairs.items():
-        if abs(angdiff(bearing_of(x + 0.5, z + 0.5), API.MOON_BEARING)) > 20 or 'half=top' in b:
-            continue
-        f = fac[b.split('facing=')[1].split(',')[0]]
-        n, cx_, cy_, cz_ = 1, x, y, z
-        while True:
-            q = (cx_ + f[0], cy_ + 1, cz_ + f[1])
-            if q in lay and (opaque(lay[q]) or bid(lay[q]).endswith('_stairs')):
-                n += 1
-                cx_, cy_, cz_ = q
-            else:
-                break
-        if n >= 3:
-            runs.append((x, y, z))
-    check('8c no stairway (>= 3 rising steps) within +-20 deg of the moon bearing', not runs, runs[:3])
-    # block masses above the ground (not the dome, the moon, the ground, plants, light, barrier)
-    tops = T._build()[3]
-    cand = {c for c, b in lay.items() if c[1] > tops.get((c[0], c[2]), 200) and c not in mc
-            and bid(b) not in FREE | {'barrier', 'water'} and d_of(c[0], c[2]) > A['walk']}
-    masses, seen = [], set()
-    for c in sorted(cand):
-        if c in seen:
-            continue
-        comp, todo = [], [c]
-        seen.add(c)
-        while todo:
-            x, y, z = todo.pop()
-            comp.append((x, y, z))
-            for n in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z), (x, y, z + 1), (x, y, z - 1)):
-                if n in cand and n not in seen:
-                    seen.add(n)
-                    todo.append(n)
-        h = max(p[1] for p in comp) - min(tops.get((p[0], p[2]), 200) for p in comp)
-        brs = [angdiff(bearing_of(p[0] + 0.5, p[2] + 0.5), API.MOON_BEARING) for p in comp]
-        masses.append((h, min(brs), max(brs), len(comp)))
-    tall = [m for m in masses if m[0] >= 8 and m[1] <= 25 and m[2] >= -25]
-    pairs = [(a, b) for i, a in enumerate(tall) for b in tall[i + 1:]
-             if (a[2] < 0 < b[1] or b[2] < 0 < a[1]) and max(a[1], -b[2]) <= min(a[2], -b[1]) + 6]
-    check(f'8d no two block masses >= 8 b tall mirrored about the moon bearing within +-25 deg ({len(tall)} tall masses touch the '
-          f'sector)', not pairs, pairs[:2])
+        check(f'8b {lk}: the moon disc over y 210 unobstructed from C and from start but for thin poles (sight lines to its face)', not blocked, blocked[:4])
+    feet = sorted((p[2], p[7]) for p in T.F.PROPS if p[0] == 'slab' and p[3] == T.F.SLAB['base'])
+    side = [angdiff(bearing_of(x, T.F.SLAB['front']), br) for x, _lean in feet]
+    check('8c two slabs, left and right of the bearing of the moon, their tops leaning together', len(feet) == 2 and side[0] < 0 < side[1]
+          and feet[0][1] > 0 > feet[1][1], (feet, side))
     words = ('sign', 'banner', 'lectern', 'text', 'glyph', 'item_frame', 'map')
     texty = sorted({bid(b) for lk in LOOKS for b in LAY[lk].values() if any(w in bid(b) for w in words)})
-    cols = []
-    for (x, z), top in tops.items():
-        run, last = 0, None
-        for y in range(top + 1, 230):
-            b = lay.get((x, y, z))
-            n = bid(b)
-            if b is not None and opaque(b) and not n.endswith(('_log', '_leaves')) and (x, y, z) not in mc:
-                run = run + 1 if n == last else 1
-                last = n
-                free_side = sum(1 for q in ((x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)) if lay.get(q) is None)
-                if run >= 6 and free_side >= 3:
-                    cols.append((x, y, z, n))
-                    break
-            else:
-                run, last = 0, None
-    check('8e no sign / banner / text block, no free-standing glyph column or monolith (>= 6 b of one stone block)',
-          not texty and not cols, (texty, cols[:3]))
+    check('8e no sign / banner / text block', not texty, texty)
 
 # ================================================================================================== 9
 if want(9):
@@ -629,11 +559,6 @@ if want(9):
     lay = LAY['moon']
     check('9a api.deco() returns the theme DECO (same shape as DECO_DEFAULT)', API.deco() is T.DECO
           and set(D) == set(API.DECO_DEFAULT) and len(D['lotus']) == len(API.DECO_DEFAULT['lotus']) == 8)
-    hx, hy, hz = D['moon_halo']
-    check('9b the moon halo 1 b before the moon face (south of it, on the moon axis), in open air',
-          (hx, hy) == (T.MOON_POS[0], T.MOON_POS[1]) and hz == T.MOON_POS[2] + 1.0
-          and (math.floor(hx), math.floor(hy), math.floor(hz)) not in lay
-          and (math.floor(hx), math.floor(hy), math.floor(hz) - 2) in T.moon_cells())
     bad = []
     cells = set()
     for x, y, z in D['lotus']:
@@ -647,8 +572,8 @@ if want(9):
           not bad and len(cells) == 8, bad)
     sx, sy, sz = D['seat_rock']
     near = [(x, z) for x, z in WALK if math.hypot(x + 0.5 - sx, z + 0.5 - sz) <= T.SEAT_CLEAR
-            and bid(lay.get((x, 201, z))) in PLANTS]
-    check('9d the seat rock = api.SEAT_POS on the field (walk disc, solid floor), clear of grass',
+            and T.base_markers().get((x, 201, z)) in (('reed', 'tall'), ('reed', 'mid'))]
+    check('9d the seat rock = api.SEAT_POS on the field (walk disc, solid floor), clear of standing reeds',
           D['seat_rock'] == API.SEAT_POS and d_of(math.floor(sx), math.floor(sz)) <= A['walk'] - 1
           and opaque(lay.get((math.floor(sx), 200, math.floor(sz)))) and not near, near)
     P = T.POINTS
@@ -663,6 +588,15 @@ if want(10):
     s, pl = M.setup(DP)
     M.PLAYER_LOAD[0] = 0
     C0 = M.C0
+    shipped = s.load
+
+    def load(fid):
+        """the simulator's tick also calls functions of the old game that this pack does not have; the cards change no block"""
+        if fid not in s.cache and (fid.startswith('rlk:field/cards/')
+                                   or not (DP / f'data/rlk/function/{fid.split(":", 1)[1]}.mcfunction').is_file()):
+            s.cache[fid] = []
+        return shipped(fid)
+    s.load = load
     s.call('rlk:mboss/ar/hr_field/fl_on', C0)
     M.run(s, 5)
 
@@ -686,8 +620,11 @@ if want(10):
     w = world_of(s)
     NM = norm(LAY['moon'])
     diff = [c for c in set(w) | set(NM) if w.get(c) != NM.get(c)]
-    check(f'10a the build job ({n} ticks) leaves the moon layout exactly; stamp hr_field@1:moon', not diff
-          and st.get('built_hr_field') == 'hr_field@1:moon', (len(diff), [(c, w.get(c), NM.get(c)) for c in diff[:3]]))
+    check(f'10a the build job ({n} ticks) leaves the moon layout exactly; stamp hr_field@2:moon', not diff
+          and st.get('built_hr_field') == 'hr_field@2:moon', (len(diff), [(c, w.get(c), NM.get(c)) for c in diff[:3]]))
+    s.setsc('#spOn', 'mb', 1)                                   # as in a fight: the chunks stay loaded after a job
+    s.call('rlk:mboss/ar/hr_field/fl_on', C0)
+    M.run(s, 5)
     # the core's request: #hrLook hr keeps the wanted look; a job starts at the first tick with #mbArBuild 0
     req = {'look': None}
     started = []
@@ -725,17 +662,18 @@ if want(10):
     ND = norm(LAY['dark'])
     diff = [c for c in set(w) | set(ND) if w.get(c) != ND.get(c)]
     check(f'10c the request waits for the crimson job, then runs: dark exactly (started at {started})', not diff and started
-          and started[0][1] == 'dark' and s.storage['rlk:mboss'].get('built_hr_field') == 'hr_field@1:dark',
+          and started[0][1] == 'dark' and s.storage['rlk:mboss'].get('built_hr_field') == 'hr_field@2:dark',
           (len(diff), [(c, w.get(c), ND.get(c)) for c in diff[:3]]))
-    dark_ticks = [t for t in ticks if t >= started[0][0]] if started else []
-    gaps = [b - a for a, b in zip(dark_ticks, dark_ticks[1:])]
-    check(f'10d the dark job changes the world on 4 ticks 3 t apart ({dark_ticks})', len(dark_ticks) == 4 and gaps == [3, 3, 3])
+    first = started[0][0] if started else 0
+    red, dark = [t for t in ticks if t < first], [t for t in ticks if t >= first]
+    check(f'10d the crimson job changes the world on 2 ticks in a row ({red}); dark has its blocks, nothing changes', len(red) == 2
+          and red[1] - red[0] == 1 and not dark, dark)
     r = s.call('rlk:mboss/arena/hr_field/ensure', C0)
     n = run_job(50)
     w = world_of(s)
     diff = [c for c in set(w) | set(NM) if w.get(c) != NM.get(c)]
     check(f'10e ensure (the next prep) restores moon with the look job ({n} ticks), not a rebuild; then ensure returns 1',
-          not r and not diff and s.storage['rlk:mboss'].get('built_hr_field') == 'hr_field@1:moon'
+          not r and not diff and s.storage['rlk:mboss'].get('built_hr_field') == 'hr_field@2:moon'
           and s.call('rlk:mboss/arena/hr_field/ensure', C0) == 1, len(diff))
     M.PLAYER_LOAD[0] = 96
 

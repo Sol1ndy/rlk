@@ -85,7 +85,7 @@ def build(W):
         '# #mbDotLethal 0: it never kills), the impact effects and sound. The push (pl_dot has no knockback) is ult/fail60_push, at her',
         '# landing point (round X).']
       + L.pl_dot(api.FAIL60_PM, api.HIT_EL, 0)
-      + S.fx('dive_impact', [part(S.DUST['lilac'], 1.2, 0.1, 1.2, 0, 30)], pos='positioned ~ ~0.1 ~', r=30)
+      + S.fx('dive_impact', [part(S.DUST['lilac'], 1.2, 0.1, 1.2, 0, 30)], pos=f'positioned ~ ~{api.MARK_H} ~', r=30)
       # round V (v_brief §3 VB 4; review v G2: the kit's 9 b light column - two crossed quads over a block wide on the player's own
       # spot - filled over half the screen for 7 frames when the push carried the lens through it): a thin column instead (12-22f: the
       # kit's column of light turned to the camera about the upright, its light a quarter of the card's width: FAIL_COL_W wide,

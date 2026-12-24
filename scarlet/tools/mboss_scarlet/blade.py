@@ -283,8 +283,11 @@ class Out:
 # model after rig/tick (RIDE_CMD: at the rig's root part). Every command is a literal line on a pattern tick: a held or slowed
 # pattern clock holds the trail with the blade.
 FRAMES = 8                    # a cut's piece: a frame a tick (mboss_hr_fx_paint.SW_N), gone after the last
-V_FRAME = ((1.2, 0), (0.8, 1), (0.5, 2), (0.0, 3))   # b / t of the tip -> the frame the pieces of that tick start with
-LINE_LIFE = 3                 # t (= its frames): the line of a blade that is only being moved
+V_FRAME = ((0.8, 0), (0.5, 1), (0.0, 2))   # b / t of the tip -> the frame the pieces of that tick start with
+FILL_FRAMES = 4               # in these first frames a piece has its fill, and a fill of its own for the first half of a tick's way (half)
+LINE_LIFE, LINE_FRAMES = 6, 3       # t; frames: the line of a blade that is only being moved
+LINGER = {5: 2, 6: 3, 7: 4}   # in the patterns of phase 2 alone the threads a cut falls apart into hang in the air: frame -> the ticks it stays (else 1)
+LINGER_KEYS = ('mx', 'nb', 'q', 'a8', 'a13')
 V_LINE = 0.45                 # b / t: a blade moved slower than this leaves no line
 RIDE_T = 2                    # t: a piece rides her model from its summon to its opening tick at least (then it stays where it was swept)
 #                               12-22f: the pieces of ONE cut ride it together to the cut's last sweep (carried): in a chain she still steps
@@ -303,11 +306,11 @@ LAG = 0                       # t: the sweep t -> t + 1 opens on tick t, in step
 W_BAND = 0.44                 # b: the light on the blade (soft: RIB_CORE of it is at least half as bright as its middle)
 RIB_CORE = 0.36               # the bright share of a band's / ribbon's / struck line's width and of a rim wall's height
 RIBBON = 0.30                 # the bright rim of a cut's piece: this share of its length from the blade's base
-WALL = 0.34                   # b: the rim wall of a cut's piece (the trail seen edge-on; soft: RIB_CORE of it is bright)
+WALL = 0.5                    # b: the rim wall of a cut's piece (the trail seen edge-on; soft: RIB_CORE of it is bright)
 RIB_W = 0.46                  # b: a body ribbon's width
 RIB_LIFE = 6                  # t: a ribbon is gone this long after its last growth
 WAVE_W, WAVE_LIFE = 0.46, 4
-ARC_STEP, LINE_ARC = 15.0, 24.0     # deg of blade turn per planar piece (its chord lies within 1 % of the radius inside the tip's way) / per line
+ARC_STEP, LINE_ARC = 10.0, 24.0     # deg of blade turn per planar piece (its chord lies within 1 % of the radius inside the tip's way) / per line
 MAX_PIECES = 14               # pieces of one tick at most (a tick turns the blade 120 deg at most: the rig's gate)
 TIP_STEP, LINE_STEP = 0.8, 1.2      # b of tip travel per planar piece / per line
 MIN_TURN = 3.0                # deg: under it the blade did not turn (a strip, or nothing)
@@ -317,6 +320,26 @@ WEDGE_R = 2.66                # b: a wedge reaches at most this far from the poi
 #                               b 0.46 out) then lies on the blade (1.435 b from guard to tip); a wider turn is laid as strips
 STRIP_LN = 2.1                # b: a strip's length: its light is as deep as a wedge's of an outstretched arm (1.1 b in from the tip)
 FAN_CHORD = 1.0               # the wedge sprite's corners lie at b = this (its rim and the rim wall are the chord between them)
+# how far from her chest the light of a cut runs (b), per pattern or per hit (key, api.HITS index): beyond the way of the tip, up to about
+# where the hit itself ends (its range at most). None / not here: it ends at the tip. The blade's front edge stays the light's front edge.
+RADIUS = {
+    # the chains of the start
+    'a1': 3.3, 'a2': 3.3, 'a3': 3.4, ('a3', 4): 3.6, ('a4', 0): 2.9, ('a4', 1): 3.1,
+    ('d4', 0): 3.0, ('d4', 1): 3.4, ('d4', 2): 3.4, ('d4', 3): 3.3,
+    # the golden burst and the golden plunge
+    'a9': 4.0, 'a10': 3.3,
+    # the golden dashes
+    'hcut': 4.1, 'kcut': 3.2,
+    # the turning rings, the three crescents, the violet cross, the hanging moons
+    'rings': 2.95, 'tri': 4.0, ('tri', 0): None, ('mx', 1): 3.3, 'nb': 3.3,
+    # the double slash, the grab, the two great sequences
+    'a3s': 3.7, 'q': 3.2, ('q', 0): None, 'a8': 3.3, 'a13': 3.3,
+    # the great attack
+    'ult': 3.2,
+}
+REACH_FROM = (0.0, 1.15, 0.0)
+REACH_IN, REACH_OUT = (70.0, 0.32), (55.0, 0.24)       # deg of the cut's turn (its share of the turn at most) over which the light grows
+#                               out of the tip's way and comes back to it: a crescent pointed at both ends
 TAG = 'rlk_hr_sw'             # round V's tag: card() (shield.py's fail column) keeps it
 TAG_NEW = 'rlk_hr_swn'
 TR, TR_RIDE, TR_BAND, TR_GROW, TR_TGT, TR_NEW = 'rlk_hr_tr', 'rlk_hr_trr', 'rlk_hr_trb', 'rlk_hr_trg', 'rlk_hr_trt', 'rlk_hr_trn'
@@ -325,13 +348,15 @@ SEAT_FP = '#sw_o'             # 1: this tick summoned riding cards
 TR_FAM = {'fan': 'rlk_hr_trf', 'quad': 'rlk_hr_trq', 'rib': 'rlk_hr_tri'}      # the model family of a cut's card (core/pp fades by it)
 TR_LINE, TR_LFAM = 'rlk_hr_trl', {'fan': 'rlk_hr_trlf', 'quad': 'rlk_hr_trlq'}      # the lines of a moved blade
 TR_SIDE = {s: f'rlk_hr_trs{s}' for s in api.TRAIL_SIDES}      # which side of a cut's piece looks up (side_of)
+TR_LOOK = 'rlk_hr_trk'        # + family, side, h: the pieces of one tick that change their picture together (look_tag)
 BEAT_TAG = 'rlk_mb_part'      # lane VP's beat passes take displays with this tag (the rig's parts carry it)
 TR_SEL = SEL.format(TR)
-# colours: a parryable hit white-gold, an unparriable one its flash's colour. The ints tint the neutral cards (the faint band, the
-# lines); the cards of a cut are painted per colour (LETTER: mboss_hr_fx_paint.SW_COLS)
-COL = {'P': 0xFFE9A8, 'yellow': 0xFFE14A, 'purple': 0xD68BFF, 'blue': 0x5AA8FF}
+# colours: every cut of hers is filled with magenta, its rim is white for a parryable hit and has its flash's colour for an unparriable one
+# (the blue one's light is blue altogether). The ints name the kind and tint the neutral cards (the faint band, the lines); the cards of a
+# cut are painted per kind (LETTER: mboss_hr_fx_paint.SW_COLS)
+COL = {'P': 0xFFC4F2, 'yellow': 0xFFE14A, 'purple': 0xD68BFF, 'blue': 0x5AA8FF}
 LETTER = {COL['P']: 'p', COL['yellow']: 'y', COL['purple']: 'v', COL['blue']: 'b'}
-WHITE = 0xFFFFFF
+WHITE = 0xFFFDFC              # white to the eye: the tint by which the item shader knows a card of light (build_mboss_hr_fx.CARD)
 R_LANCE = (-math.sqrt(0.5), 0.0, 0.0, math.sqrt(0.5))   # turns a lance card's +z onto the sword part's +y (the blade's axis)
 
 
@@ -346,9 +371,29 @@ def frame0(v):
     return next(f for lo, f in V_FRAME if v >= lo)
 
 
-def kind_of(fam, col, fr, cut=True, side='u'):
-    """The kit kind of a piece (fam 'fan' | 'quad', side: side_of) of the colour int col, frame fr: of a cut, or the line of a moved blade."""
+def pictures(key, f0):
+    """The frames a piece of a cut of the pattern key shows, tick by tick, from its first one (frame0) to its last."""
+    return [f for f in range(f0, FRAMES) for _ in range(LINGER.get(f, 1) if key in LINGER_KEYS else 1)]
+
+
+def kind_of(fam, col, fr, cut=True, side='u', half=False):
+    """The kit kind of a piece (fam 'fan' | 'quad', side: side_of) of the colour int col, frame fr: of a cut, or the line of a moved blade.
+    half: it lies in the first half of its tick's way, half a tick older than the rest (the fill dies in steps half as high)."""
+    if cut and half and fam == 'fan' and fr < FILL_FRAMES:
+        fam = 'fanh'
     return f'sw_{fam}{side}_{LETTER[col]}{fr}' if cut else f'sw_{"tip" if fam == "fan" else "tipq"}_{fr}'
+
+
+def look_tag(pc):
+    return f'{TR_LOOK}{pc["kind"][0]}{pc["side"]}{"h" if pc["kind"] == "fan" and pc["half"] else ""}'
+
+
+def looks_of(pcs):
+    """{look_tag: a piece of that look} of the pieces of one tick of a cut"""
+    out = {}
+    for pc in pcs:
+        out.setdefault(look_tag(pc), pc)
+    return dict(sorted(out.items()))
 
 
 # --- quaternions (x, y, z, w) ----------------------------------------------------------------------------------------------------
@@ -443,6 +488,46 @@ class Shown:
         return add(p, qrot(q, (0.0, self.lo, 0.0))), add(p, qrot(q, (0.0, self.hi, 0.0)))
 
 
+# --- how far the light runs beyond the blade -------------------------------------------------------------------------------------
+def reaches(key, hits, sh):
+    """reach_at(u): how far (b) beyond the blade's tip, along the blade, the light of the cuts `hits` (colours()) ends at the float pattern tick
+    u of the shown sword sh. In the middle of a cut it ends RADIUS from her chest; toward the cut's two ends it comes back to the tip."""
+    rows = []
+    for h in hits:
+        a, b = h[5] + h[1].a, h[5] + h[1].b
+        rad = RADIUS.get((key, h[4]), RADIUS.get(key))
+        us = [a + i / 4 for i in range(4 * (b - a) + 1)]
+        bl = [sh.blade(u) for u in us]
+        if rad is None or any(x is None for x in bl):
+            us, bl = zip(*[(u, x) for u, x in zip(us, bl) if x]) if rad is not None and any(bl) else ((), ())
+        full = max(0.0, rad - max(math.dist(x[1], REACH_FROM) for x in bl)) if len(bl) > 1 else 0.0
+        if full:
+            cum = [0.0]
+            for x, y in zip(bl, bl[1:]):
+                cum.append(cum[-1] + angle(sub(x[1], x[0]), sub(y[1], y[0])))
+            rows.append((us, cum, full))
+
+    def ease(v):
+        v = max(0.0, min(1.0, v))
+        return v * v * (3 - 2 * v)
+
+    def at(u):
+        best = 0.0
+        for us, cum, full in rows:
+            if us[0] <= u <= us[-1]:
+                i = min(len(us) - 2, max(0, next((j for j, x in enumerate(us) if x > u), len(us)) - 1))
+                f = (u - us[i]) / (us[i + 1] - us[i])
+                c, tot = cum[i] + (cum[i + 1] - cum[i]) * f, max(1e-6, cum[-1])
+                best = max(best, full * ease(c / min(REACH_IN[0], REACH_IN[1] * tot)) * ease((tot - c) / min(REACH_OUT[0], REACH_OUT[1] * tot)))
+        return best
+    return at
+
+
+def beyond(bl, r):
+    """the end of the light on the blade bl = (base, tip), r beyond its tip"""
+    return add(bl[1], mul(unit(sub(bl[1], bl[0])), r)) if r else bl[1]
+
+
 # --- the pieces: the surface the blade sweeps in one tick ------------------------------------------------------------------------
 def splits(sh, t, arc=ARC_STEP, step=TIP_STEP):
     """Float ticks t .. t + 1 with <= arc deg of blade turn and <= step b of tip travel between two of them."""
@@ -524,26 +609,27 @@ def _wedge(ta, tb, q, b0, t0, wall):
     return dict(kind='fan', side=side, o=q, xv=xv, zv=zv, n=n, xf0=_closed(b0, t0, norm(zv), n, wall), xf1=xf1)
 
 
-def _strip(ba, ta, bb, tb, b0, t0, wall):
-    """The strip card between two blade lines that hardly turned: its far edge from tip to tip, its sides along the blade."""
+def _strip(ba, ta, bb, tb, b0, t0, wall, ln=STRIP_LN):
+    """The strip card (ln long) between two blade lines that hardly turned: its far edge from tip to tip, its sides along the blade."""
     u = unit(add(unit(sub(ta, ba)), unit(sub(tb, bb))))
     c, m = sub(tb, ta), lerp(ta, tb, 0.5)
     if norm(sub(c, mul(u, dot(c, u)))) < MIN_THICK:        # (it slid along itself: the light on the blade is the trail there)
         return None
-    zv = mul(u, STRIP_LN)
+    zv = mul(u, ln)
     o = sub(m, zv)
     xv, side = side_of(c, zv)
     xf1, n = _plane(o, xv, zv, wall)
-    return dict(kind='quad', side=side, o=o, xv=xv, zv=zv, n=n, xf0=_closed(b0, t0, STRIP_LN, n, wall), xf1=xf1)
+    return dict(kind='quad', side=side, o=o, xv=xv, zv=zv, n=n, xf0=_closed(b0, t0, ln, n, wall), xf1=xf1)
 
 
-def sweep(sh, t, wall=WALL, arc=ARC_STEP, step=TIP_STEP):
+def sweep(sh, t, wall=WALL, arc=ARC_STEP, step=TIP_STEP, reach=None):
     """The pieces of the blade's way t -> t + 1: [dict(kind 'fan' | 'quad', u0, u1, xf0 = (translation, rotation, scale) with no
     width on the blade's line of tick t, xf1 = its full shape, + its geometry for the tests)]. All pieces of a tick open together
     from the tick's first blade line, each as far as its share of the way: at any instant they lie side by side behind the blade.
     Where the blade only slid along itself, or the piece would be narrower than MIN_THICK, there is none (the light on the blade
-    is the trail there)."""
-    b0, t0 = sh.blade(t)
+    is the trail there). reach (reaches()): how far beyond the tip the pieces end."""
+    far = reach or (lambda u: 0.0)
+    b0, t0 = sh.blade(t)[0], beyond(sh.blade(t), far(t))
     us = splits(sh, t, arc, step)
     out, todo = [], list(zip(us, us[1:]))
     while todo:
@@ -559,14 +645,16 @@ def sweep(sh, t, wall=WALL, arc=ARC_STEP, step=TIP_STEP):
             ra, rb = norm(sub(ta, q)), norm(sub(tb, q))
             if min(dot(sub(ta, q), da), dot(sub(tb, q), db)) > 0.3 and max(ra, rb) <= WEDGE_R and math.dist(ta, tb) >= MIN_THICK \
                     and RIBBON * min(ra, rb) >= MIN_THICK:
-                pc = _wedge(ta, tb, q, b0, t0, wall)
+                pc = _wedge(beyond((ba, ta), far(ua)), beyond((bb, tb), far(ub)), q, b0, t0, wall)
         if pc is None and angle(da, db) > STRIP_TURN and len(out) + len(todo) < MAX_PIECES - 1:
             um = (ua + ub) / 2
             todo[:0] = [(ua, um), (um, ub)]
             continue
-        pc = pc or _strip(ba, ta, bb, tb, b0, t0, wall)
+        ea, eb = beyond((ba, ta), far(ua)), beyond((bb, tb), far(ub))
+        ln = STRIP_LN + (far(ua) + far(ub)) / 2
+        pc = pc or _strip(ba, ea, bb, eb, b0, t0, wall, ln)
         if pc:
-            pc.update(u0=ua - t, u1=ub - t, tips=(ta, tb), bases=(ba, bb), start=(b0, t0), back=0.0)
+            pc.update(u0=ua - t, u1=ub - t, tips=(ea, eb), bases=(ba, bb), start=(b0, t0), back=0.0, ln=ln, half=(ua + ub) / 2 - t < 0.5)
             out.append(pc)
     return out
 
@@ -611,13 +699,14 @@ def shut(seq, wall=WALL):
             pc = _wedge(tc, tb, b['o'], *b['start'], wall)
         else:
             u = unit(b['zv'])
-            pc = _strip(sub(tc, u), tc, sub(tb, u), tb, *b['start'], wall)
+            pc = _strip(sub(tc, u), tc, sub(tb, u), tb, *b['start'], wall, b['ln'])
         if pc:
             seq[i].update(pc, back=back)
 
 
 LAY = 0.002                   # b: how much one piece of a sweep lies above the next (lay)
 EYE = (0.0, 1.62, 4.0)        # where the eye of the one she fights is, as a rule (her frame, +z = before her)
+EYE_OF = {'nb': (0.0, 1.62 - api.LEAP_H['nb'], 4.0)}      # ... and under her where she cuts from the air
 
 
 def _middle(pc):
@@ -644,11 +733,12 @@ def lay(seq, eye=EYE):
         pc['lay'] = k
 
 
-def band_xf(s, w=W_BAND):
+def band_xf(s, w=W_BAND, reach=0.0):
     """The band's transformation for the sword transform s = (translation, rotation): the sword's own frame, the lance turned onto
-    its +y (sw_band's lance runs from bladeLo / tip to 1 of its length: scaled to the tip it starts at the guard)."""
+    its +y (sw_band's lance runs from bladeLo / tip to 1 of its length: scaled to the tip it starts at the guard). reach: in a cut it goes
+    on beyond the tip, as far as the cut's light does."""
     p, q = s
-    return p, qmul(q, R_LANCE), (w, w, blade_span()[1])
+    return p, qmul(q, R_LANCE), (w, w, blade_span()[1] + reach)
 
 
 # --- cards -----------------------------------------------------------------------------------------------------------------------
@@ -701,13 +791,14 @@ def carried(o, last, hot_at, fast):
     return e
 
 
-def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=None):
+def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=None, reach=None):
     """The band and the pieces of the shown sword sh on pattern ticks t0 .. t1 into out: the band shows the poses t0 .. t1, the
     pieces the sweeps t -> t + 1 for t0 <= t < t1. col_at(t) = the colour (int) of tick t's sweep; hot_at(t): it belongs to a
-    swing (a cut; 2: that has struck); cond_at(t): an execute condition for the commands of tick t (or None); fast: fast_ticks(). Returns the record (TRAILS)."""
-    hot_at = hot_at or (lambda t: False)
+    swing (a cut; 2: that has struck); cond_at(t): an execute condition for the commands of tick t (or None); fast: fast_ticks(); reach:
+    reaches(). Returns the record (TRAILS)."""
+    hot_at, reach = hot_at or (lambda t: False), reach or (lambda u: 0.0)
     cond_at, fast = cond_at or (lambda t: None), fast or {}
-    rec = dict(uid=uid, shown=sh, t0=t0, t1=t1, pieces={}, band=[], col={}, hot={}, f0={}, bandcol={}, ride={}, born={})
+    rec = dict(uid=uid, shown=sh, t0=t0, t1=t1, pieces={}, band=[], col={}, hot={}, f0={}, bandcol={}, ride={}, born={}, life={}, reach=reach)
     fresh = set()             # the ticks that summon riding cards
 
     def band_look(k):
@@ -738,7 +829,7 @@ def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=Non
         for k in range(t, e + 1):
             if not sh.known(k + 1):
                 break
-            xf = _xf(*band_xf(sh.st[k + 1]))
+            xf = _xf(*band_xf(sh.st[k + 1], reach=reach(k + 1)))
             new = band_look(k)
             extra = f',{_item(*new)}' if new != look else ''
             look = new
@@ -762,17 +853,19 @@ def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=Non
             # (the cut has struck and her body springs away: a piece of its end would hang in the air above the crescent it belongs to)
             gone = hot_at(t) == 2 and t + 1 in fast
             if (cut or v >= V_LINE) and not gone:
-                pcs = sweep(sh, t, WALL) if cut else sweep(sh, t, WALL, LINE_ARC, LINE_STEP)
+                pcs = sweep(sh, t, WALL, reach=reach) if cut else sweep(sh, t, WALL, LINE_ARC, LINE_STEP)
         if pcs:
             ways[t] = (cut, v, pcs)
             run += pcs
         elif run:
             shut(run)
-            lay(run)
+            lay(run, EYE_OF.get(key, EYE))
             run = []
     for t, (cut, v, pcs) in ways.items():
         col = col_at(t)
-        f0, life = (frame0(v), FRAMES - frame0(v)) if cut else (0, LINE_LIFE)
+        f0 = frame0(v) if cut else 0
+        pics = pictures(key, f0) if cut else [dt * LINE_FRAMES // LINE_LIFE for dt in range(LINE_LIFE)]
+        life = len(pics)
         o = t + LAG                                     # the tick it opens on
         grp = f'{TR}_{uid}_{t}'
         gsel = SEL.format(grp)
@@ -781,25 +874,27 @@ def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=Non
             born = o - 1
         for i, pc in enumerate(pcs):
             fam, side = pc['kind'], pc['side']
-            out.at(born, tcard(key, kind_of(fam, col, f0, cut, side), pc['xf0'], None if cut else col,
-                                (TR_RIDE, TR_SEAT, *((TR_FAM[fam], TR_SIDE[side]) if cut else (TR_LINE, TR_LFAM[fam])), grp, f'{TR}_i{i}')), cond=cond_at(born))
+            out.at(born, tcard(key, kind_of(fam, col, f0, cut, side, pc['half']), pc['xf0'], None if cut else col,
+                                (TR_RIDE, TR_SEAT, *((TR_FAM[fam], TR_SIDE[side], look_tag(pc)) if cut else (TR_LINE, TR_LFAM[fam])), grp, f'{TR}_i{i}')), cond=cond_at(born))
             fresh.add(born)
             out.at(o, f'execute as {gsel[:-1]},tag={TR}_i{i}] run data merge entity @s {{start_interpolation:0,{_xf(*pc["xf1"])}}}',
                    cond=cond_at(o))
-        ride = carried(t, t + life - 2, hot_at, fast) + LAG
+        ride = carried(t, t + (FRAMES - f0 if cut else LINE_LIFE) - 2, hot_at, fast) + LAG
         out.at(ride + 1, f'tag {gsel} remove {TR_RIDE}', cond=cond_at(ride + 1))
-        looks = sorted({(pc['kind'], pc['side'] if cut else 'u') for pc in pcs})
+        looks = looks_of(pcs) if cut else {TR_LFAM[pc['kind']]: pc for pc in pcs}
         for dt in range(1, life):
-            for fam, side in looks:
-                s_ = gsel if len({f for f, _s in looks}) == 1 else f'{gsel[:-1]},tag={(TR_FAM if cut else TR_LFAM)[fam]}]'
-                s_ = s_ if len({s for _f, s in looks}) == 1 else f'{s_[:-1]},tag={TR_SIDE[side]}]'
-                out.at(o + dt, _model_cmd(s_, kind_of(fam, col, f0 + dt, cut, side)), cond=cond_at(o + dt))
+            fr = pics[dt]
+            if fr == pics[dt - 1]:
+                continue
+            for tg, pc in looks.items():
+                s_ = gsel if len(looks) == 1 else f'{gsel[:-1]},tag={tg}]'
+                out.at(o + dt, _model_cmd(s_, kind_of(pc['kind'], col, fr, cut, pc['side'], pc['half'])), cond=cond_at(o + dt))
         out.at(o + life, f'kill {gsel}', cond=cond_at(o + life))
         rec['pieces'][t], rec['born'][t] = pcs, born
-        rec['col'][t], rec['hot'][t], rec['f0'][t], rec['ride'][t] = col, cut, f0, ride
+        rec['col'][t], rec['hot'][t], rec['f0'][t], rec['ride'][t], rec['life'][t] = col, cut, f0, ride, life
     for t in sorted(fresh):
         out.at(t, f'scoreboard players set {SEAT_FP} {api.OBJ} 1', cond=cond_at(t))
-    rec['end'] = max([e + 1 for _t, e in rec['band']] + [t + LAG + (FRAMES - rec['f0'][t] if rec['hot'][t] else LINE_LIFE) for t in rec['pieces']] + [t0])
+    rec['end'] = max([e + 1 for _t, e in rec['band']] + [t + LAG + rec['life'][t] for t in rec['pieces']] + [t0])
     TRAILS.setdefault(key, []).append(rec)
     return rec
 
@@ -836,13 +931,14 @@ class Held:
 
 
 SCENES = []               # the records of scene_trail() (the tests)
+SCENE_COL = {COL['P']: COL['blue']}
 
 
 def scene_trail(line, uid, sh, t0, t1, col, stage, eye):
-    """The light of one cut in a scene: the pieces of the way t0 .. t1 of the blade sh (Held), in the colour col (COL). line(tick, command)
-    takes the commands; stage = the execute chain of the stage's origin and way (there the pieces stand from their summon to their end);
+    """The light of one cut in a scene: the pieces of the way t0 .. t1 of the blade sh (Held), in the colour col (COL; the parryable hits' is
+    hers alone: a cut of the player's in it takes the blue light, SCENE_COL). line(tick, command) takes the commands; stage = the execute chain of the stage's origin and way (there the pieces stand from their summon to their end);
     eye = where the lens is meanwhile, in the frame of sh (lay). Returns the record (SCENES)."""
-    ways, run = {}, []
+    ways, run, col = {}, [], SCENE_COL.get(col, col)
     for t in range(t0, t1):
         pcs = sweep(sh, t)
         if pcs:
@@ -852,15 +948,15 @@ def scene_trail(line, uid, sh, t0, t1, col, stage, eye):
     lay(run, eye)
     for t, (f0, pcs) in ways.items():
         grp = f'{TR}_{uid}_{t}'
-        gsel, born, looks = SEL.format(grp), t - LEAD, sorted({(pc['kind'], pc['side']) for pc in pcs})
+        gsel, born, looks = SEL.format(grp), t - LEAD, looks_of(pcs)
         for i, pc in enumerate(pcs):
-            line(born, f'execute {stage} run ' + tcard('scene', kind_of(pc['kind'], col, f0, True, pc['side']), pc['xf0'], None,
-                                                       (TR_FAM[pc['kind']], TR_SIDE[pc['side']], grp, f'{TR}_i{i}'), beat=False))
+            line(born, f'execute {stage} run ' + tcard('scene', kind_of(pc['kind'], col, f0, True, pc['side'], pc['half']), pc['xf0'], None,
+                                                       (TR_FAM[pc['kind']], TR_SIDE[pc['side']], look_tag(pc), grp, f'{TR}_i{i}'), beat=False))
             line(t, f'execute as {gsel[:-1]},tag={TR}_i{i}] run data merge entity @s {{start_interpolation:0,{_xf(*pc["xf1"])}}}')
         line(born, f'execute {stage} run tp {gsel} ~ ~ ~ ~ ~')
         for dt in range(1, FRAMES - f0):
-            for fam, side in looks:
-                line(t + dt, _model_cmd(f'{gsel[:-1]},tag={TR_FAM[fam]},tag={TR_SIDE[side]}]', kind_of(fam, col, f0 + dt, True, side)))
+            for tg, pc in looks.items():
+                line(t + dt, _model_cmd(f'{gsel[:-1]},tag={tg}]', kind_of(pc['kind'], col, f0 + dt, True, pc['side'], pc['half'])))
         line(t + FRAMES - f0, f'kill {gsel}')
     rec = dict(uid=uid, shown=sh, t0=t0, t1=t1, col=col, pieces={t: pcs for t, (_f, pcs) in ways.items()}, f0={t: f for t, (f, _p) in ways.items()})
     SCENES.append(rec)
@@ -878,24 +974,29 @@ RIDE_CMD = f'execute at {RIG_ROOT} run tp {SEL.format(TR_RIDE)} ~ ~ ~ ~ ~'
 SEAT_CMD = f'execute if score {SEAT_FP} {api.OBJ} matches 1 run function {api.NS}core/sw/seat'
 
 
-STOP_FRAME = 5
+STOP_FRAME = 1
+FOV_OFF = 'function rlk:view/post/fov_off'            # a pattern that changes the player's field of view (s3lib.PB.fov): every end gives it back
+
+
+# her body turns into light in some attacks (glow.py): whatever ends the attack gives her her own look back (@s = her body)
+FORM_OFF = (f'execute if score @s {api.RIG_OBJ_PREFIX}Form matches 1.. unless entity @s[tag={api.TAGS["ghost"]}] run '
+            f'{api.rig("look/form/normal")}')
 
 
 def stop_lines():
-    """A perfect parry's flinch (core/pp): the band goes with the swing, the lines too; the cut hangs in the air, half faded (a
-    perfect parry is only made of a parryable hit: its colour), the ribbon at its last frame (the pattern ends PP_FLINCH t
-    later, core/pat_end kills them)."""
-    return [f'kill {SEL.format(TR_BAND)}', f'kill {SEL.format(TR_LINE)}', f'tag {SEL.format(TR_RIDE)} remove {TR_RIDE}',
-            f'tag {SEL.format(TR_GROW)} remove {TR_GROW}',
-            f'kill @e[type=minecraft:marker,tag={TR_TGT}]'] + \
-        [_model_cmd(f'{SEL.format(TR_FAM[f])[:-1]},tag={TR_SIDE[s]}]', kind_of(f, COL['P'], STOP_FRAME, side=s))
+    """A perfect parry's flinch (core/pp): the band goes with the swing, the lines too; the cut (its pieces still ride her model;
+    what is left of the one before does not) hangs in the air, full (a perfect parry is only made of a parryable hit: its colour), the
+    ribbon at its last frame (the pattern ends PP_FLINCH t later, core/pat_end kills them)."""
+    return [f'kill {SEL.format(TR_BAND)}', f'kill {SEL.format(TR_LINE)}'] + \
+        [_model_cmd(f'{SEL.format(TR_FAM[f])[:-1]},tag={TR_SIDE[s]},tag={TR_RIDE}]', kind_of(f, COL['P'], STOP_FRAME, side=s))
          for f in ('fan', 'quad') for s in TR_SIDE] + \
-        [_model_cmd(SEL.format(TR_FAM['rib']), 'sw_rib_p2')]
+        [f'tag {SEL.format(TR_RIDE)} remove {TR_RIDE}', f'tag {SEL.format(TR_GROW)} remove {TR_GROW}',
+         f'kill @e[type=minecraft:marker,tag={TR_TGT}]', _model_cmd(SEL.format(TR_FAM['rib']), 'sw_rib_p2'), FORM_OFF, FOV_OFF]
 
 
 def end_lines():
-    """core/pat_end and the gauntlet's end: whatever of a trail is left."""
-    return [f'kill {TR_SEL}', f'kill @e[type=minecraft:marker,tag={TR_TGT}]']
+    """core/pat_end and the gauntlet's end: whatever of a trail is left, and her body's light."""
+    return [f'kill {TR_SEL}', f'kill @e[type=minecraft:marker,tag={TR_TGT}]', FORM_OFF, FOV_OFF]
 
 
 # --- the ribbon: her body carries the blade ---------------------------------------------------------------------------------------
@@ -1008,7 +1109,7 @@ def wave(out, key, uid, h, col, where, length=None, store=None, w=WAVE_W, cond=N
 
 # --- a pattern's hits and its trail ----------------------------------------------------------------------------------------------
 def colour_of(key, idx):
-    """The trail colour of api.HITS[key][idx]: white-gold for a parryable hit, else its (group's) last flash's colour."""
+    """The trail colour of api.HITS[key][idx]: COL['P'] for a parryable hit, else its (group's) last flash's colour."""
     row = api.HITS[key][idx]
     if row[6] == 'P':
         return COL['P'], 'P'

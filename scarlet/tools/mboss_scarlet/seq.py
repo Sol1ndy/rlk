@@ -84,9 +84,9 @@ OKW = f'function {SEQ}/lib/ok'                                       # the arena
 OKW_R = 26.5
 LIFT = f'function {SEQ}/lib/lift'                                    # a low camera eye out of the field's plants (cam.Track lift)
 PLANTS = ('minecraft:short_dry_grass', 'minecraft:tall_dry_grass', 'minecraft:crimson_roots')
-# (12-22g) the red roots where she and her hat come down in the repel (the arena is crimson then): away while it plays - the hat lay
-# inside a plant -, held by a light block of a level the arena does not use (invisible, no collision, free for the lens checks)
-ROOTS, NO_ROOTS = 'minecraft:crimson_roots', 'minecraft:light[level=1]'
+# (the reeds, minecraft:pink_petals, are not among them: they are no block of a full cell's height and the resource pack's terrain
+# shader leaves out those right before the lens)
+# the reeds where she and her hat come down in the repel are stubs while it plays (the hat lay inside a plant), and stand again after it
 ROOTS_AT = ((-1.25, 3.55), (0.0, 3.0), (0.0, 4.0))      # ST(r, f), 3 x 3 blocks each: the hat's place, her back, her way on
 # ... and for the ending's first shots: the same ground (the picture goes on after the kick, through a white flash) and her place there
 ROOTS_END = (*ROOTS_AT, (-1.25, 5.35), (0.0, 5.3))
@@ -190,9 +190,8 @@ def at_pt(pt):
 
 
 def roots(away, places=ROOTS_AT):
-    """The lines that take the red roots at `places` away for a scene / put them back (while the stage marker stands)."""
-    a, b = (NO_ROOTS, ROOTS) if away else (ROOTS, NO_ROOTS)
-    return [f'execute {floor_pt(f, r)} run fill ~-1 ~ ~-1 ~1 ~ ~1 {a} replace {b} strict' for r, f in places]
+    """The lines that mow the reeds at `places` for a scene / let them stand again (while the stage marker stands)."""
+    return [f'execute {floor_pt(f, r)} run function rlk:field/reeds/{"mow" if away else "rise"}' for r, f in places]
 
 
 def floor_pt(f, r=0.0, frame='ST'):
@@ -236,7 +235,9 @@ _SF = round(math.dist(api.CS0_P0[::2], api.SEAT_POS[::2]), 2)
 HER = {
     'intro': [_row(0, 840, (0, 0, _SF), y0=0), _row(840, 880, (0, 0, _SF), y0=0, y1=180), _row(880, 1052, (0, 0, _SF)),
               _row(1052, 1148, (0, 0, _SF), (0, 0, 13.5)), _row(1234, 1258, (0, 0, 13.5), (0, 0, 6.5), 4.5), _row(1258, 1440, (0, 0, 6.5))],
-    'cs1': [_row(0, 6, (0, 0, 9)), _row(6, 10, (0, 0, 9), (0, 0, LOCK_F)), _row(34, 50, (0, 0, LOCK_F), (0, 0, 9), 1.2), _row(50, 720, (0, 0, 9))],
+    # (84, 180, 220, 276: her mark changes under a cut, CS1_MARKS)
+    'cs1': [_row(0, 6, (0, 0, 9)), _row(6, 10, (0, 0, 9), (0, 0, LOCK_F)), _row(34, 50, (0, 0, LOCK_F), (0, 0, 9), 1.2), _row(50, 84, (0, 0, 9)),
+            _row(84, 180, (0, 0, 2.8)), _row(180, 220, (0, 0, 9)), _row(220, 276, (0, 0, 6.5)), _row(276, 720, (0, 0, 9))],
     'repel': [_row(0, 6, (0, 1, REPEL_F0), (0, 0, REPEL_F)), _row(30, 36, (0, 0, REPEL_F), (0, 0, 1.1)), _row(56, 64, (0, 0, 1.1), (0, 0, 1.2)),
               _row(78, 101, (0, 0, 1.2), (0, 0, 3), THROW_H / 10), _row(129, 135, (0, 0, 3), (0, 0, 8)), _row(135, 140, (0, 0, 8), (0, 0, 9))],
     # (round W: the bodies a swordfighter's distance apart in the locks; the exchange on the ground instead of the aerial duel)
@@ -326,7 +327,7 @@ KILL_FIGHT_FX = 'kill @e[type=minecraft:item_display,tag=rlk_hr_sw]'   # (round 
 # opening mask). The framework's hold does the rest (mboss/cam/veil*: both living bodies shrunk, the
 # player's effects and shield out of view).
 FIGHT_CLEAN = [KILL_FIGHT_FX, 'kill @e[type=minecraft:item_display,tag=rlk_hr_tr]',
-               f'execute if score @s {api.RIG_OBJ_PREFIX}Form matches 1 run {api.rig("look/form/normal")}',
+               f'execute if score @s {api.RIG_OBJ_PREFIX}Form matches 1.. run {api.rig("look/form/normal")}',
                f'tag @s remove {api.TAGS["ghost"]}']
 # (round W, T3-HAND-1: the hand-backs jumped 50 / 165 px over 4-6 frames as the player's own view settled, unmasked) a short
 # black over every hand-back to the fight: in 3, held 5 (the release tick inside it), out 5; it starts HB_PRE ticks before
@@ -654,14 +655,8 @@ def rock_kill():
 
 
 def halo(bright):
-    """The core's decor moon halo in the bright look of the arena's current look (moon -> p1b, crimson -> p2b) or back."""
-    out = []
-    for look, base in (('moon', 'p1'), ('crimson', 'p2')):
-        c = K.prop('moon_halo', look=base + ('b' if bright else ''))
-        if c:
-            out.append(f'execute if data storage rlk:mboss {{look_{api.AID}:"{look}"}} as @e[type=minecraft:item_display,'
-                       f'tag={api.TAGS["deco_moon_halo"]}] run {c}')
-    return out
+    """The moon card and its halo (tools/field_cards.py) at full brightness, or back."""
+    return [f'function rlk:field/cards/moon_{"bright" if bright else "normal"}']
 
 
 def line(i):
@@ -723,46 +718,8 @@ def petal_move(tag, pos, cam=None):
     return f'execute as @e[type=minecraft:item_display,tag={tag},limit=1] {pos} run tp @s ~ ~ ~'
 
 
-def petal_look(tag, look, scale=None):
-    c = K.prop('petal_big', look=look)
-    sel = f'@e[type=minecraft:item_display,tag={tag},limit=1]'
-    return [f'execute as {sel} run {c}', f'execute as {sel} run {PETAL_BB}', *([f'execute as {sel} run {petal_scale(scale)}'] if scale else [])] if c else None
-
-
 def petal_kill(tag):
     return f'kill @e[type=minecraft:item_display,tag={tag}]'
-
-
-# The two halves of a cut petal (round W): the kit's whole petal texture on two half cards of the pack (item models
-# rlk:hr_cine/petal_half_a = the upper half, _b = the lower: tools/build_blank_tex.py; no new texture), each its own
-# billboard display with the centre of the whole card as its origin, so both start exactly where the whole petal was.
-HALF_MODEL = 'rlk:hr_cine/petal_half_{}'
-
-
-def _half_sel(tag, which):
-    return f'@e[type=minecraft:item_display,tag={tag}_{which},limit=1]'
-
-
-def half_summon(tag, which, pos, scale):
-    k = num(scale)
-    return (f'execute {pos} run summon minecraft:item_display ~ ~ ~ {{Tags:{tags(PROP_T, f"{tag}_{which}")},teleport_duration:1,view_range:2f,'
-            f'billboard:"center",item_display:"none",brightness:{{sky:15,block:15}},shadow_radius:0f,'
-            f'item:{{id:"minecraft:paper",count:1,components:{{"minecraft:item_model":"{HALF_MODEL.format(which)}"}}}},'
-            f'transformation:{{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[{k}f,{k}f,{k}f],right_rotation:[0f,0f,0f,1f]}}}}')
-
-
-def half_move(tag, which, pos):
-    return f'execute as {_half_sel(tag, which)} {pos} run tp @s ~ ~ ~'
-
-
-def half_turn(tag, which, angle, over):
-    """The half turns in the picture's plane by `angle` rad over `over` ticks (one interpolation, started now)."""
-    return (f'execute as {_half_sel(tag, which)} run data merge entity @s {{start_interpolation:0,interpolation_duration:{int(over)},'
-            f'transformation:{{left_rotation:{{angle:{num(angle)}f,axis:[0f,0f,1f]}}}}}}')
-
-
-def half_kill(tag):
-    return [f'kill @e[type=minecraft:item_display,tag={tag}_{w}]' for w in ('a', 'b')]
 
 
 def before_cam(cam, x, y, d):
@@ -994,47 +951,59 @@ def build_intro(W):
 # =============================================================================================================================
 # CS1 — the 60 % cutscene (hr_design §3.2; clip cs1 720) and its skip (-> #sq 566)
 HER_F = 9.0                                                          # her mark: 9 b ahead of the actor
-S13_T = 654                                                          # (HF-B) the wide of 홍련일섬 after line 16 (618 + 36)
-S11_T = 608                                                          # the cut to S11: two ticks before she sinks into the iai
-#                                                                      stance (609: in S10's close frame her face would dip under line 15)
-# ---- S11 (round W; the user: "the petal is too small, and it feels like cutting one that hangs in the air, not one coming
-# down"). The petal FALLS: summoned high above the frame during S10 (behind that lens), it drifts down with a sway through
-# S11's foreground, on her left of the frame, and is still falling when her draw meets it: at CUT_T the blade of her clip
-# (cs1 643-649, a level cut at her waist: tools/scarlet_cine.mjs DRAW_GE / DRAW_TH) passes through S11_CUT, the petal's
-# place on that tick (test_seq P1: within 0.15 b of the blade's line by her_tracks.json). After it the two halves (the
-# pack's half-petal models, tools/build_blank_tex.py) fall apart and on. The lens is 1.2 b from the cut point: the petal is
-# about 370 px tall at 1080p at a field of view of 90 (520 at 70, 260 at 110); her face is 100 px clear of it on its
-# other side for the whole of line 16 (test_seq P3).
-CUT_T = 647                                                          # the tick her blade passes the petal
-S11_CUT = HR(-1.0, 0.92, 1.15)                                       # ... there (on her blade's line at CUT_T): 1.15 b before her, 1 b to her left, waist high
-S11_EYE = HR(-0.75, 1.15, 2.3)                                       # the S11 lens: 2.0 b from her head, 1.2 b from the cut point
-S11_LOOK = HR(-0.65, 1.38, 0.5)
-PETAL_S = 0.95                                                       # the cut petal's card (the kit's is 0.8): 0.82 b of petal
-PETAL_ART = (0.625, 0.86)                                            # the petal's art on its card (width, height; petal_big_0)
-PETAL_FALL, PETAL_V = 46, 0.055                                      # ticks it falls before the cut, b / t (1.1 b / s)
-PETAL_SWAY, PETAL_SWAY_T = 0.12, 26                                  # the sway across the picture (b), its period (t)
-HALF_T = 17                                                          # ticks the halves fall on after the cut
-HALF_FLOOR = 0.06                                                    # ... and no lower than this over the floor
+# The change to the second phase, 604-720 (cs1_change). A petal comes down before the lens on her, opens and fills the picture (the screen effect
+# rlk:cs1_petal, tools/post_fx/cs1_petal.fsh); behind it the field turns red (626) and the camera goes over to the field shot (640). At 650 the picture is
+# cut in two (rlk:cs1_cut): the petal inside out, a black bar that burns out, the field with its halves apart, sliding home, still silver - and from her
+# row the red runs over it (669-681). From 696 on the effect shows the picture as it is; it goes at 698.
+PETAL_T, FIELD_T, CUT_T, CUT_END = 604, 640, 650, 698
+BURST_T = 656                                                        # the first of the 12 pictures of the petals that burst where she stands
+CARD_T = f'{PROP_T}_card'                                            # the text displays of the change
+KILL_CARDS = f'kill @e[type=minecraft:text_display,tag={PROP_T}]'
+# the field shot (ST eye, look), from (tick) to (tick): low behind the player's right shoulder, back and up while the red runs, then still.
+# Both figures lie on one line through the middle of the picture at a field of view of 90 and of 70 (at 70 the player's feet are just inside)
+FIELD_CAM = [(None, FIELD_T, (0.76, 2.77, -0.81), (2.57, 0.0, 5.29)), (658, 659, (0.74, 2.62, -0.78), (1.40, 0.0, 5.30)), (659, 662, (0.52, 2.38, -0.88), (0.12, 0.0, 4.30)),
+             (662, 667, (0.58, 2.37, -1.10), (-0.19, 0.0, 3.95)), (667, 677, (0.72, 2.59, -1.48), (-0.40, 0.0, 4.70)), (677, 686, (0.74, 2.67, -1.64), (-0.27, 0.0, 3.87)),
+             (686, 700, (0.68, 2.68, -1.68), (-0.29, 0.0, 3.83))]
 
 
-def petal_fall(t):
-    """The falling petal's centre at tick t <= CUT_T (in her frame): straight down at PETAL_V with a sway along her
-    left-right (across S11's picture), on S11_CUT at CUT_T with its full downward speed."""
-    n = CUT_T - t
-    return HR(S11_CUT[1] + PETAL_SWAY * math.sin(2 * math.pi * n / PETAL_SWAY_T), S11_CUT[2] + PETAL_V * n, S11_CUT[3])
-
-
-def half_fall(which, k):
-    """A half's centre k ticks after the cut: both keep falling; the upper one ('a') is carried along the blade's way (to
-    her left and back) and falls slower at first, the lower one ('b') drops on at the petal's speed and drifts the other way."""
-    vx, vy, vz, g = {'a': (-0.050, -0.012, -0.030, 0.0030), 'b': (0.022, -PETAL_V - 0.005, 0.012, 0.0020)}[which]
-    return HR(S11_CUT[1] + vx * k, max(HALF_FLOOR, S11_CUT[2] + vy * k - g * k * k), S11_CUT[3] + vz * k)   # never under the floor
-
-
+# the scene's fixed stage: the player at (875.5, 8), forward = east (yaw -90): the moon stands behind them in the wide shots, the wood before the field shot
+CS1_STAGE = [f'kill @e[type=minecraft:marker,tag={STAGE_T}]', f'kill @e[type=minecraft:marker,tag={STAGE2_T}]',
+             f'summon minecraft:marker 875.5 {CY} 8.0 {{Tags:{tags(STAGE_T)},Rotation:[-90f,0f]}}',
+             f'execute as {PL} at {STAGE} run tp @s ~ ~ ~ ~ 0', f'execute as {PL} run function rlk:view/sync']
 K1 = ST(*api.CONTACT['K1'][2])                                       # the blade lock
 S2_T = 9                                                             # the cut to the clash (she arrives at 10)
-S9B_T = 446                                                          # the cut to the drink's profile shot
-S5_UP, S5B_T = 6.5, 198                                              # the overhead shot's height; the cut to the waiting actor
+S5_UP = 10.0                                                         # the overhead shot's height over the floor
+S5_AIM = [(round(0.05 * math.sin(math.radians(a)), 4), 0.0, round(4.5 + 0.05 * math.cos(math.radians(a)), 4)) for a in (52, 62)]   # its up in the picture: degrees from forward to the right
+
+
+# CS1 is played on a fixed stage: from the south side the moon of the field stands between the two figures, the slabs left and right of it
+CS1_MARKS = ((84, 2.8), (180, 9.0), (220, 6.5), (276, 9.0))          # her mark (f) from this cut on (the shot's own distance between the two)
+HER_PARTS = '@e[type=minecraft:item_display,tag=rlk_hr_part]'
+
+
+def her_jump(s, t, f):
+    """Her mark on the stage axis changes to f under the cut at t. The parts of her model take the new place at once: their
+    teleport_duration is 0 from the tick before (the client uses the duration it already has) to the tick after."""
+    s.at(t - 1, f'execute as {HER_PARTS} run data merge entity @s {{teleport_duration:0}}')
+    s.at(t, f'execute {floor_pt(f)} run {TP}', FACE_ACTOR, RIG_NOW)
+    s.at(t + 1, f'execute as {HER_PARTS} run data merge entity @s {{teleport_duration:1}}')
+
+
+def by_her(f):
+    """HR(r, u, f) at her mark f, facing the actor, as a stage point: for a shot that opens on the cut her mark changes under."""
+    return lambda r, u, fw: ST(-r, u, f - fw)
+
+
+# the moon of the front shots S7-S9 (view/moon/set: world place, 1.0 = 18 b across) and its own place again
+S7_MOON, MOON_HOME = 'function rlk:view/moon/set {x:916.0d,y:225.7d,z:-21.9d,s:1.4}', 'function rlk:view/moon/home'
+
+
+def fx_on(name):
+    return f'posteffect add {PL} rlk:{name}'
+
+
+def fx_off(name):
+    return f'posteffect remove {PL} rlk:{name}'
 
 
 def her_mark(mv):
@@ -1045,122 +1014,164 @@ def her_mark(mv):
                   'Her mark 9.0 b before the actor on the stage axis (candidates in order; none passes: she stays)')
 
 
+def other(tr):
+    """The camera the next cut of the track goes to."""
+    return B if tr.shots[-1].cam == A else A
+
+
+def cs1_change_cam(tr):
+    """S10 (line 15: under the brim, close; back a little while the petal comes in) and S11, the field (line 16, the cut, the red)."""
+    tr.cut(500, other(tr), HR(0.05, 1.53, 1.06), HR(0.03, 1.40, 0.3), 'S10 under the brim', ('her',))
+    tr.move(607, 619, eye=HR(0.05, 1.53, 1.48), look=HR(0.03, 1.42, 0.3), ease='io')
+    (_, t, eye, look), *way = FIELD_CAM
+    tr.cut(t, other(tr), ST(*eye), ST(*look), 'S11 the field', ('her', 'actor?'))
+    for t0, t1, eye, look in way:
+        tr.move(t0, t1, eye=ST(*eye), look=ST(*look))
+
+
+def card(tag, pos, text='', scale=1.0, up=0.0, more=''):
+    """A text display of the change, turned to the lens, lit by itself; `up` b over its place in the picture."""
+    k = num(scale)
+    return (f'execute {pos} run summon minecraft:text_display ~ ~ ~ {{Tags:{tags(PROP_T, CARD_T, tag)},billboard:"center",background:0,shadow:0b,line_width:4000,view_range:3f,'
+            f'brightness:{{sky:15,block:15}},text:{text or chr(34) * 2},transformation:{{translation:[0f,{num(up)}f,0f],left_rotation:[0f,0f,0f,1f],scale:[{k}f,{k}f,{k}f],'
+            f'right_rotation:[0f,0f,0f,1f]}}{more}}}')
+
+
+def glyphs(*rows):
+    """A picture of the font rlk:phase (tools/post_fx/phase.py): rows of two glyphs over each other; E0FE takes back the gap a glyph leaves, E0FF a row."""
+    return json.dumps({'text': '\uE0FF'.join(f'{chr(a)}\uE0FE{chr(a + 1)}' for a in rows), 'font': 'rlk:phase', 'color': 'white'})
+
+
+def cs1_change(s, e):
+    """604-720: the screen effects, the red field behind them, the petals round her, the sounds, the music, the short black at the end."""
+    fx = lambda how, name: f'posteffect {how} {PL} rlk:{name}'                                       # noqa: E731
+    s.at(0, fx('add', 'cs1_petal'), fx('add', 'cs1_cut')).at(2, fx('remove', 'cs1_petal'), fx('remove', 'cs1_cut'))   # their first use makes the client build them: under the white of 0-2
+    s.at(PETAL_T, fx('add', 'cs1_petal'))
+    s.at(e('recolour'), api.arena_look('crimson'), api.rig('look/phase/p2'))
+    s.at(e('slash'), fx('add', 'cs1_cut'), fx('remove', 'cs1_petal')).at(CUT_END, fx('remove', 'cs1_cut'))
+    # without the effects (a client that draws its own pipeline) the cut is a white flash before the lens: the effects do not read the picture then
+    _, _, eye, look = FIELD_CAM[0]
+    n = math.dist(eye, look)
+    s.at(CUT_T - 1, card(f'{CARD_T}_w', at_pt(ST(*(a + (b - a) * 0.4 / n for a, b in zip(eye, look)))), '"        "', 12, more=',background:-1')).at(CUT_T + 3, f'kill @e[type=minecraft:text_display,tag={CARD_T}_w]')
+    # the petals that burst where she stands, and the ring of violet lightning that closes in on her: a picture a tick
+    b, q = f'{CARD_T}_b', f'{CARD_T}_r'
+    s.at(BURST_T - 1, card(b, at_pt(ST(0, 0, HER_F - 0.8)), scale=1.5, up=5.2), card(q, at_pt(ST(0, 0, HER_F + 0.6)), scale=1.5))
+    for k in range(12):
+        s.at(BURST_T + k, f'data modify entity @e[type=minecraft:text_display,tag={b},limit=1] text set value {glyphs(0xE000 + 4 * k, 0xE002 + 4 * k)}')
+    for k in range(3):
+        s.at(BURST_T + 1 + k, f'data modify entity @e[type=minecraft:text_display,tag={q},limit=1] text set value {glyphs(0xE100 + 2 * k)}')
+    s.at(BURST_T + 4, f'kill @e[type=minecraft:text_display,tag={q}]').at(BURST_T + 12, KILL_CARDS)
+    # the sounds, near the lens: the light drawn off, a breath, the click of the hilt, the cut and the wind of it, silence, the music
+    near_ = ST(0, 1.5, 0)
+    for t, name, vol, pitch in ((617, 'block.beacon.deactivate', 0.8, 0.5), (617, 'entity.warden.sonic_charge', 0.2, 0.5), (644, 'entity.breeze.inhale', 0.8, 2.0),
+                                (646, 'block.iron_trapdoor.close', 0.25, 2.0), (648, 'entity.player.attack.sweep', 1.0, 0.5), (648, 'item.trident.riptide_3', 0.6, 1.6),
+                                (667, 'entity.generic.explode', 0.25, 0.5), (667, 'item.elytra.flying', 0.25, 0.5)):
+        s.st(t, near_, raw(name, vol, pitch))
+    s.st(648, near_, snd('iai_slash')).at(684, f'stopsound {PL} * minecraft:item.elytra.flying')
+    s.at(e('music'), api.music(2)).at(716, K.ovl('black', 2, 4, 3))
+
+
 def build_cs1(W):
     s, mv = Seq('cs1'), Moves('cs1')
     e = lambda k, d=0: ev('cs1', k, d)                                # noqa: E731
     tr = C.Track('cs1', {'ST': STAGE, 'HR': BODY}, LOCK['cs1'][1], lift=LIFT, over=OVER, her=her_of('cs1'), inside=CAMIN,
                  text=api.CAM_TEXT)
-    # (round W: S1 holds through her lunge 6-9, both figures whole in the wide frame; S2 opens on the blades meeting)
-    tr.cut(0, A, ST(-9.0, 2.2, 4.5), ST(0, 1.2, 4.5), 'S1 apart', ('her', 'actor'), full=True)
-    tr.cut(S2_T, B, ST(-2.8, 1.3, 1.15), ST(0, 1.42, 1.15), 'S2 clash', ('her', 'actor'))
-    tr.move(S2_T + 1, 22, eye=ST(-1.75, 1.42, 1.15))
-    tr.cut(34, A, ST(-13.0, 3.0, 4.0), ST(0, 1.0, 4.0), 'S3 pushed apart', ('her', 'actor'))
-    tr.cut(84, B, ST(0.55, 1.75, -1.3), ST(0, 1.4, 9.0), 'S4 over the shoulder', ('her', 'actor?'))
-    # (HF-B, HB-06) line 13 (110-161) on a close shot of her: the over-the-shoulder wide keeps the beat before it
-    tr.cut(110, A, HR(0.45, 1.45, 1.7), HR(0, 1.6, 0), 'S4b her (line 13)', ('her',))
-    # S5 (round W, the user: "the view from above does not show both avatars"): straight down from 6.5 b over the middle
-    # of the stage axis, the axis lying ACROSS the picture (screen-up = the actor's right: she on the left, the actor on the
-    # right, as in S1): both figures head to foot inside the picture at a field of view of 70, 90 and 110 (at 70 the picture
-    # is 16.2 x 9.1 b on the floor; the figures stand 9 b apart). It was 5 b up with the axis running up the picture: 7 b
-    # of floor at 70 (10 b at 90), the two figures just outside the top and the bottom edge. S5b: the actor waiting, while
-    # she sheathes and takes the bottle (the clip's cut at 200: off screen)
-    tr.cut(180, B, ST(0, S5_UP, 4.5), ST(0.05, 0, 4.5), 'S5 from above', ('her', 'actor'), full=True)
-    tr.cut(S5B_T, A, ST(0.85, 1.55, 2.3), ST(0, 1.4, 0), 'S5b the actor waits', ('actor',))
-    tr.cut(220, B, HR(0.5, 1.6, -1.6), ST(0, 1.2, 0), 'S6 hat swing', ('her', 'actor'))
-    tr.cut(276, A, HR(0.2, 1.45, 1.9), HR(0, 1.45, 0), 'S7 the bottle', ('her',))
-    # S8: on the actor's left (the design's ST(0.5, 1.5, 1.8) is where the point of its blade comes up in the half guard
-    # 350-370: 0.15 b from the lens by lane H3's manifest)
-    tr.cut(340, B, ST(-0.7, 1.5, 2.1), ST(0, 1.45, 0), 'S8 the actor', ('actor',))
-    tr.cut(380, A, HR(-0.3, 1.5, 1.5), HR(0, 1.5, 0), 'S9 the offer', ('her',))
-    # S9b (round W, the drink): from her right front, three quarters on her face: the bottle comes up before her mouth and
-    # tips back with her head in profile (from straight ahead its base covered her face); no line plays here
-    tr.cut(S9B_T, B, HR(1.05, 1.55, 0.8), HR(0, 1.52, -0.1), 'S9b the drink', ('her',))
-    tr.cut(500, A, HR(0.1, 1.38, 0.95), HR(0, 1.6, 0), 'S10 under the brim', ('her',))
-    # (HF-B, HB-06) line 16 (618-653): S11 is a close shot of her in the iai stance from her front left; it holds through
-    # the draw and the slash to the line's end. Round W: the petal falls through its foreground on the other side of the
-    # picture from her face and is cut on its way down (S11_CUT, CUT_T: see above)
-    tr.cut(S11_T, B, S11_EYE, S11_LOOK, 'S11 the petal, her iai', ('her',))
-    # (the design's eye r 0.4 hides her behind the actor: 1.2 b to the right shows both, the actor near, her beyond)
-    tr.cut(S13_T, A, ST(1.2, 2.1, -4.2), ST(0.2, 1.2, 4.0), 'S13 홍련일섬', ('her', 'actor?'))
+    # S1 holds through her lunge 6-9, both figures whole in the frame over the reeds; S2 opens on the blades meeting (the contact K1 in the
+    # middle of the picture), pushes in on the hands and flies back with the shove into the wide shot under the moon: one take 8-83
+    tr.cut(0, A, ST(6.6, 1.25, 4.2), ST(0, 1.35, 4.5), 'S1 apart', ('her', 'actor'), full=True)
+    tr.cut(S2_T, B, ST(1.32, 1.38, 1.22), ST(0, 1.46, 1.02), 'S2 clash', ('her', 'actor'))
+    tr.move(12, 28, eye=ST(0.95, 1.43, 1.1), look=ST(0, 1.46, 1.02), ease='l')
+    tr.move(28, 33, eye=ST(7.4, 1.9, 2.2), look=ST(0, 1.6, 3.3), ease='l')
+    tr.move(33, 41, eye=ST(10.2, 2.1, 2.3), look=ST(0, 1.75, 4.3), ease='l')
+    tr.move(41, 83, eye=ST(10.8, 2.2, 2.35), look=ST(0, 1.85, 4.4), ease='l')
+    # S4: the actor's back near on the right, rising out of the crouch; she stands beyond, the hand going to the brim
+    tr.cut(84, A, ST(-1.12, 1.5, -0.72), ST(1.85, 1.38, 3.3), 'S4 over the shoulder', ('her', 'actor?'))
+    # (HF-B, HB-06) line 13 (110-161) on a close shot of her: the over-the-shoulder shot keeps the beat before it
+    tr.cut(110, B, HR(0.32, 1.52, 1.02), HR(0, 1.68, 0), 'S4b her (line 13)', ('her',))
+    tr.move(112, 178, eye=HR(0.25, 1.53, 0.9), look=HR(0, 1.7, 0), ease='l')
+    # S5: straight down on the field, the stage axis lying across the picture at a slant (she upper left, the actor lower right); the
+    # lens turns slowly. She sheathes (200) and takes the bottle (216) here, too small to be seen
+    tr.cut(180, A, ST(0, S5_UP, 4.5), ST(*S5_AIM[0]), 'S5 from above', ('her', 'actor'), full=True)
+    tr.move(182, 219, look=ST(*S5_AIM[1]), ease='l')
+    # S6: behind her right shoulder, the actor small beyond the brim; she turns round to the lens, bowing: the hat sweeps past it
+    P = by_her(6.5)
+    tr.cut(220, B, P(1.2, 1.62, -0.7), P(-1.5, 1.5, 3.2), 'S6 the brim', ('her', 'actor'))
+    # S7: from under the brim the head comes up (284-298), she smiles and holds the bottle out to the lens (300-318)
+    P = by_her(HER_F)
+    tr.cut(276, A, P(0.24, 1.42, 1.2), P(0, 1.55, 0), 'S7 the bottle', ('her',))
+    tr.move(284, 299, eye=P(0.16, 1.44, 1.18), look=P(-0.03, 1.62, 0), ease='l')
+    tr.move(299, 322, eye=P(0.02, 1.44, 1.1), look=P(-0.12, 1.6, 0), ease='l')
+    tr.move(322, 339, eye=P(0.03, 1.45, 1.15), look=P(-0.12, 1.6, 0), ease='l')
+    # S8: the actor alone: the blade flicks up past the face (346-359): the offer refused
+    # (an eye nearer than OVER_R to the actor's place would be lifted over the head: 1.05 b at the end)
+    tr.cut(340, B, ST(0.32, 1.66, 1.18), ST(-0.1, 1.62, 0), 'S8 the refusal', ('actor',))
+    tr.move(342, 378, eye=ST(0.25, 1.65, 1.02), look=ST(-0.1, 1.62, 0), ease='l')
+    # S9: one take: the bottle drawn back, she turns away to her right, looks at it, lifts it and drinks, the lens drawing back
+    tr.cut(380, A, HR(-0.06, 1.5, 0.98), HR(-0.12, 1.66, 0), 'S9 the drink', ('her',))
+    tr.move(392, 424, eye=HR(-0.38, 1.55, 1.08), look=HR(-0.05, 1.54, 0), ease='l')
+    tr.move(424, 456, eye=HR(-0.46, 1.6, 1.22), look=HR(-0.02, 1.54, 0), ease='l')
+    tr.move(456, 492, eye=HR(-0.6, 1.74, 1.66), look=HR(0, 1.45, 0), ease='l')
+    cs1_change_cam(tr)
     TRACKS['cs1'] = tr
     STAGED['cs1'] = [(0, 'ST', HER_F, 'S1 apart'), (10, 'ST', LOCK_F, 'the lock'), (50, 'ST', HER_F, 'landed'),
-                     (720, 'ST', HER_F, 'the end')]
+                     *((t, 'ST', f, 'her mark under the cut') for t, f in CS1_MARKS), (720, 'ST', HER_F, 'the end')]
     mark = her_mark(mv)
-    # ---- S1: the white mask (hides the game-mode switch, the actor's spawn and her placement)
-    s.at(0, K.ovl('white', 0, 2, 2))
+    # ---- S1: the white mask (hides the game-mode switch, the move to the stage, the actor's spawn and her placement)
+    s.at(0, K.ovl('white', 0, 2, 2), raw('entity.generic.explode', .3, 1.4))
     # ---- S2: the lunge f 9.0 -> 1.5 (6-10), the cut stopped at K1 at 10: the gold flash, arcs 14-22, sparks every 3 t 12-30
     lunge = mv.add('lunge', [cand(floor_pt(d), glide(e('lock') - e('lunge'))) for d in (LOCK_F, LOCK_F + 0.6)], f'S2 the lunge to f {LOCK_F}')
     s.at(e('lunge'), lunge, snd('lunge'))
     for t in range(e('lunge'), e('lock') - 2, 2):                    # (12-22g: not at 8: that one stood in the clash's frame)
         s.me(t, K.p('afterimage', len=20), y=0)
-    s.at(e('lock'), gold(0, 1, 2)).st(e('lock'), K1, K.p('clash_gold')).at(e('lock'), snd('blade_lock'))
+    # the star on the crossed blades, the lens bar, the golden light and the lightning are the post effect cs1_clash (10-33); the particles
+    # at K1 are its sparks in the space, few of them. Both effects of this scene are made ready once under the white of the first ticks
+    s.at(0, fx_on('cs1_clash'), fx_on('cs1_close')).at(1, fx_off('cs1_clash'), fx_off('cs1_close'))
+    s.at(e('lock'), fx_on('cs1_clash'), snd('blade_lock')).at(e('leap'), fx_off('cs1_clash'))
+    s.at(e('lock'), api.music(0))                                    # the fight's music ends on the blow
+    # the lens of the near shots: on from S4 to the end of S10, but not in the shot from above
+    s.at(84, fx_on('cs1_close')).at(180, fx_off('cs1_close')).at(220, fx_on('cs1_close'))
+    s.at(next(t for t, _cam, _name in tr.cuts() if t > 500), fx_off('cs1_close'))
     # (round Y) the impact of a 1.7 b/t lunge: sparks from the contact tick, the heavy clash under the lock's ring
-    s.st(e('lock'), K1, K.p('clash_spark')).st(e('lock', 1), K1, K.p('clash_spark'))
+    s.st(e('lock'), K1, K.p('clash_spark'))
     for c in CLASH_HEAVY:
         s.st(e('lock'), K1, c)
-    for t in range(e('lock', 4), e('lock', 13), 2):
-        s.st(t, K1, K.p('clash_arc'))
-    for t in range(e('lock', 2), e('push', 1), 3):
+    for t in range(e('lock', 4), e('push', 1), 4):
         s.st(t, K1, K.p('clash_spark'))
     s.at(e('lock', 4), snd('arc_crackle')).at(e('lock', 8), snd('arc_crackle'))
     # ---- S3: shoved off 30-34, the leap back f 1.5 -> 9.0 (34-50, apex 1.2 b), lands low
     back = mv.add('back', [cand(floor_pt(d), leap(e('land') - e('leap'), 12), ok) for d, ok in ((HER_F, OK), (8.0, OK), (7.0, OK),
                                                                                              (HER_F, OKW), (7.0, OKW), (5.0, OKW))],
                   'S3 the leap back to her mark (apex 1.2 b)')
-    s.at(e('push', 2), snd('thrown')).at(e('leap'), back).at(e('land'), snd('land_grass'), FACE_ACTOR)
+    s.at(e('push', -2), raw('entity.breeze.wind_burst', .6, .8))      # the lens flies back with the shove
+    s.at(e('push', 2), snd('thrown')).at(e('leap'), back).at(e('land'), snd('land_grass'), raw('block.wool.hit', .5, .5), FACE_ACTOR)
+    # ---- S7-S9 look east, S10 on as before: the moon stands upper left behind her from the cut at 276 to the cut at 500
+    s.at(276, S7_MOON).at(500, MOON_HOME)
+    # ---- her mark changes under the cuts of S4, S5, S6 and S7
+    for t, f in CS1_MARKS:
+        her_jump(s, t, f)
     # ---- S4: line 13; S5: the grass (petals on the wind, a few dark leaves); she sheathes and takes the bottle off screen
     for i in (13, 14, 15, 16):
         assert api.LINE_AT[i][:2] == ('cs1', e(f'l{i}')), i
         say(s, e(f'l{i}'), i)
     s.st(180, ST(0, 0.8, 4.5), K.p('petals_wind')).st(200, ST(0, 0.8, 4.5), K.p('petals_wind'))
     s.st(186, ST(0, 4.0, 4.5), K.p('leaves_dark', n=8))
-    # ---- S6: the hat swept off and back on (240 / 260); S9: she drinks from the bottle (464, 478); S10: the props gone 500
-    s.at(e('hat_off'), snd('hat_swing')).at(e('hat_on', 2), snd('hat_swing'))
+    # ---- S6: the turn under the hat (238); S8: the blade past the actor's face (353); S9: she drinks from the bottle (464, 478); S10: the
+    # props gone 500, the sleeve over her mouth (573, 581)
+    s.at(238, raw('entity.breeze.wind_burst', .3, .7)).at(353, raw('entity.player.attack.sweep', .5, .8))
+    s.at(573, raw('block.wool.step', .5, .5)).at(581, raw('block.wool.step', .5, .5))
     s.at(e('drink', 6), snd('cs0_sip')).at(e('drink', 20), snd('cs0_sip'))     # (HI) the kit's sip, was a raw stand-in
     s.at(e('props_off'), api.rig('look/props/none'))
-    # (round W, T3-PETAL-I3: S10's petal passed behind her head and was never seen: it is gone; the S11 petal falls from above)
-    p2 = PETAL[2]
-    # ---- S11 (round W): the second petal FALLS through the close frame's foreground (CUT_T - PETAL_FALL .. CUT_T: 601-647,
-    # in the picture from about 609 at a field of view of 90) and her draw meets it at CUT_T: the glowing line and the
-    # glint on that tick; the two halves fall apart from the next
-    pp = S11_CUT
-    t0 = CUT_T - PETAL_FALL
-    s.at(t0, petal_summon(p2, at_pt(petal_fall(t0)), scale=PETAL_S))
-    for t in range(t0 + 1, CUT_T + 1):
-        s.at(t, petal_move(p2, at_pt(petal_fall(t))))
-    s.at(CUT_T, petal_look(p2, 'cut', scale=PETAL_S), snd('petal_cut'))
-    # (12-22g) the glint 0.1 b behind the petal as the lens sees it: on the petal it covered the cut
-    d = [a - b for a, b in zip(pp[1:], S11_EYE[1:])]
-    gl = HR(*(a + 0.1 * x / math.hypot(*d) for a, x in zip(pp[1:], d)))
-    s.at(CUT_T, f'execute {at_pt(gl)} run {K.p("glint", c=api.C_WHITE)}' if K.p('glint', c=api.C_WHITE) else None)
-    # ---- S12: the draw at 642: negative 3 t, pink-white 3 + 4 t
-    s.at(e('draw'), K.ovl('negative', 0, 3, 0), snd('negative')).at(e('draw', 3), K.ovl('pinkwhite', 0, 3, 4))
-    # ---- S13 홍련일섬: the red line across the view through the actor's chest (650), the petal burst at her, the red tint,
-    # the slash; the arena turns crimson and the rig's P2 accents at 660; the dark leaves in two halves on consecutive
-    # ticks (one burst of 40 is too many commands for a tick); music 2 at 676. The petal's halves (CUT_T + 1 .. + HALF_T):
-    # each its own card, falling on and apart, turning
-    s.at(CUT_T + 1, petal_kill(p2), half_summon(p2, 'a', at_pt(half_fall('a', 1)), PETAL_S), half_summon(p2, 'b', at_pt(half_fall('b', 1)), PETAL_S))
-    s.at(CUT_T + 2, half_turn(p2, 'a', -1.1, HALF_T - 2), half_turn(p2, 'b', 0.8, HALF_T - 2))
-    for k in range(2, HALF_T):
-        s.at(CUT_T + k, half_move(p2, 'a', at_pt(half_fall('a', k))), half_move(p2, 'b', at_pt(half_fall('b', k))))
-    s.at(CUT_T + HALF_T, half_kill(p2))
-    s.st(e('slash'), ST(0, 1.3, 0), K.p('scarlet_line', len=600, yaw=90, roll=13))
-    s.at(e('slash'), K.ovl('red_tint', 0, 4, 20), snd('iai_slash'))      # (HI) the kit's 홍련일섬 recipe, was a raw stand-in
-    s.me(e('slash'), K.p('petal_burst', r=20))
-    s.me(e('slash', 6), K.p('leaves_dark', n=20), y=6).me(e('slash', 7), K.p('leaves_dark', n=-20), y=6)
-    s.at(e('recolour'), api.arena_look('crimson'), api.rig('look/phase/p2'))
-    s.at(e('music'), api.music(2)).at(LOCK['cs1'][1] - HB_PRE, K.ovl(*HB_MASK))
-    mv.stage(api.STAGE_FMAX['cs1'])
-    head = ('CS1 (hr_design §3.2): the clash, pushed apart, the hat and the bottle, the petal, 홍련일섬, the crimson field; '
+    cs1_change(s, e)
+    head = ('CS1 (hr_design §3.2): the clash, pushed apart, the hat and the bottle, the petal, the cut, the red field; '
             'locked 0-720, skippable 40-560 -> 566.')
     write(W, 'cs1', s, head, api.SEQ_LEN['cs1'], track=tr, skip=True,
-          start_head=[mv.ref('stage'), 'scoreboard players set #mbNoLeash mb 1', STOP, mark, FACE_ACTOR, RIG_NOW, *stands(tr),
+          start_head=[*CS1_STAGE, 'scoreboard players set #mbNoLeash mb 1', STOP, mark, FACE_ACTOR, RIG_NOW, *stands(tr),
                       *actor_spawn('cs1'), api.play('cs1')],
-          cancel=[KILL_PROPS])
+          cancel=[KILL_PROPS, KILL_CARDS])
     # ---- the skip (the core counts the hold, calls this, then sets #sq to 565: the next tick is 566, inside S10)
     to = api.SKIP['cs1']['to']
     s10 = tr.shot_at(to)
-    assert s10.name.startswith('S10') and not s10.moves, s10.name
+    assert s10.name.startswith('S10') and all(m[0] > to + C.PRE for m in s10.moves), s10.name
     seek = [f'scoreboard players set @s {RIG_T} {to - 1}'] if api.rig_real() else []
     W.w('seq/cs1/skip', [
         '# The CS1 skip (@s = the body; hr_design §3.2): the black falls; under it a line on screen and the petals go, she stands on her',
@@ -1169,7 +1180,7 @@ def build_cs1(W):
         f'# mark now (RIG_NOW), both cameras made anew on S10; seq/cs1/skipgo then sets #sq to {to - 1}. Line 15, line 16 and the',
         '# slash follow.',
         *[c for c in (K.hud('clear'), K.ovl('black', 0, 20, 6)) if c], HUD_HOLD, KILL_PROPS, STOP, mark, FACE_ACTOR,
-        RIG_NOW,
+        RIG_NOW, fx_on('cs1_close'), MOON_HOME,
         api.rig('look/sword/sheathed'), api.rig('look/hat/worn'), api.rig('look/scabbard/hip'), api.rig('look/props/none'),
         api.rig('look/face/calm'), *seek,
         *skip_cams(tr, s10)])

@@ -34,6 +34,8 @@ execute as @a[tag=player,scores={flRetry=1..}] at @s run function rlk:flow/retry
 execute if score #flSt fl matches 6 run function rlk:flow/arena/watch
 execute if score #flCl fl matches 1.. run function rlk:flow/clear/tick
 execute if score #flLk fl matches 1 run function rlk:flow/arena/look_done
+# 옛 판의 경기장을 새 판으로 다시 짓는 일이 끝나지 않았으면(청크를 기다리다 그만둔 때) 1초마다 다시
+execute if score #flRn fl matches 1 if score #flTk fl matches 13 run function rlk:flow/arena/renew
 # 먼 이동(flow/go)을 기다리는 동안은 공터 · 입구 · 수련 검객이 쉰다(플레이어가 아직 옛 자리에 있음)
 execute if score #flGo fl matches 1 run return run function rlk:flow/go_tick
 # 여기부터 살아 있는 플레이어가 있을 때만(사망 연출 중이면 공터 · 입구 · 수련 검객이 쉰다)

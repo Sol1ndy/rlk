@@ -56,6 +56,7 @@
 //                      (before her mouth, head frame);  botW 0..1 blends the bottle from the forearm's frame (botT) to the
 //                      HEAD's: botH = its tilt there (deg: 0 upright, + the base swings forward and up, the rim to her mouth),
 //                      so the bottle tips WITH the head. All three 0 = the old behaviour, bit for bit.
+//   botS               the bottle's size (1 = its model; a close shot shows it larger), its neck stays in the fist
 //   discrete: hat (worn|back|hand|world|gone), sword (hand|sheathed|gone), scab (hip|hand|gone), face (calm|smile|closed),
 //             hL, hR (open|grip|brim), cup, bottle (none|hand|rock)
 //   ph                 the loop phase 0..1 (idle sway, set by the sampler)
@@ -599,7 +600,7 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
     if (side < 0 && wLip > 0) { const M = add(Nb, rot(Hq, SK.lipMouth)), H = sub(M, times(prevAx('forearm_r'), CUP.hand)); T = lerp(T, H, wLip); if (wLip >= FULL) cts.push({kind: 'lips', T: H, w: wLip}); }
     if (side > 0 && (p.lipL || 0) > 0) {
       // the bottle at her lips: its rim (BOTTLE.h - BOTTLE.neck above the fist along the bottle) on the mouth point
-      const bq = mul(Hq, q([p.botH || 0, 0, 0])), H = sub(add(Nb, rot(Hq, SK.lipBottle)), rot(bq, [0, BOTTLE.h - BOTTLE.neck, 0]));
+      const bq = mul(Hq, q([p.botH || 0, 0, 0])), H = sub(add(Nb, rot(Hq, SK.lipBottle)), rot(bq, [0, (BOTTLE.h - BOTTLE.neck) * (p.botS ?? 1), 0]));
       T = lerp(T, H, p.lipL); if (p.lipL >= FULL) cts.push({kind: 'lipsL', T: H, w: p.lipL});
     }
     if (side < 0 && p.hatX && p.hatX.hold) {
@@ -1387,8 +1388,8 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
     const fl = o.forearm_l.q;
     let botQ = mul(fl, q([p.botT || 0, 0, 0]));
     if ((p.botW || 0) > 0) botQ = slerp(botQ, mul(o.head.q, q([p.botH || 0, 0, 0])), Math.min(1, p.botW));
-    const botBase = sub(add(gripL, rot(fl, [0, .008, 0])), rot(botQ, [0, BOTTLE.neck, 0]));
-    if (bot === 'hand') part('bottle', botBase, botQ);
+    const botS = p.botS ?? 1, botBase = sub(add(gripL, rot(fl, [0, .008, 0])), rot(botQ, [0, BOTTLE.neck * botS, 0]));
+    if (bot === 'hand') part('bottle', botBase, botQ, botS);
     else part('bottle', botBase, botQ, 0);
     keep.ax = {forearm_r: axR, forearm_l: rot(fl, [0, -1, 0])};
   }

@@ -8,6 +8,8 @@ execute if score #btA cb matches 2 run function rlk:player/def/beat/p/a2
 # round W(검토 T3-07: 낫이 3틱쯤 주황빛이다 어두워짐): 쳐내는 클립의 첫 프레임이 무기 모델을 제 모델로 다시 쓰므로 1 · 2틱에 빛나는 모델을 다시 씌운다
 execute if score #btA cb matches 1..2 as @a[tag=player,limit=1] run function rlk:char/motion/beat/wglow_on
 execute if score #btA cb matches 6 run function rlk:player/def/beat/p/a6
-execute if score #btA cb matches 7..15 at @e[tag=rlk_bt_atk,limit=1] rotated ~ 0 run function rlk:player/def/fx/p3_bolt
+execute if score #btA cb matches 6..15 at @e[type=minecraft:marker,tag=rlk_bt_pt,limit=1] run function rlk:player/def/fx/p3_bolt
+# 화면 효과는 8틱에 다 걷혔다: 다음 퍼펙트 패링이 처음부터 다시 걸 수 있게 바로 뺀다
+execute if score #btA cb matches 8 as @a[tag=player] run function rlk:view/post/parry_off
 execute if score #btA cb matches 12 as @a[tag=player,limit=1] run function rlk:char/motion/beat/wglow_off
 execute if score #btA cb matches 17.. run function rlk:player/def/beat/end

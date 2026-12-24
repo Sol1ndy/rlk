@@ -1897,6 +1897,8 @@ gamemode spectator @s
 kill @e[tag=rlk_vseat]
 # (round Y) the two living entities of a hold shrunk and unlit, the combat effect cards gone: mboss/cam/veil_in
 function rlk:mboss/cam/veil_in
+# the fight's screen effects (parry, hit, low health) off by name: those the scene has put on in this tick stay
+function rlk:view/post/scene_in
 """)
 CINE_STOP = (L.FN / 'char/cine/stop.mcfunction').exists()     # lane H3's actor (F:char/cine/**); absent until it lands
 w('cam/release', f"""

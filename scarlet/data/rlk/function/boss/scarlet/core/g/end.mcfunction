@@ -8,6 +8,8 @@ scoreboard players set #pt hr 0
 scoreboard players set #pipoff hr 0
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr]
 kill @e[type=minecraft:marker,tag=rlk_hr_trt]
+execute if score @s hrRigForm matches 1.. unless entity @s[tag=rlk_hr_ghost] run function rlk:boss/scarlet/rig/look/form/normal
+function rlk:view/post/fov_off
 execute if score #gres hr matches 1 run return run function rlk:boss/scarlet/core/repel/start
 execute if score #gk hr matches 1 run return run function rlk:boss/scarlet/core/p2/from_fail
 function rlk:boss/scarlet/core/revive/start

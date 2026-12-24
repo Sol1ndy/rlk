@@ -119,14 +119,22 @@ execute if score #demo hrFx matches 57 as @e[type=minecraft:armor_stand,tag=rlk_
 execute if score #demo hrFx matches 57 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
 execute if score #demo hrFx matches 58 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_beam
 execute if score #demo hrFx matches 58 if score #dt hrFx matches 70.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 59 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/disc
-execute if score #demo hrFx matches 59 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 60 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/petal_big
-execute if score #demo hrFx matches 60 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 61 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/moon_halo
-execute if score #demo hrFx matches 61 if score #dt hrFx matches 140.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 62 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/lotus
-execute if score #demo hrFx matches 62 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 63 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/seat_rock
+execute if score #demo hrFx matches 59 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/light
+execute if score #demo hrFx matches 59 if score #dt hrFx matches 92.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 60 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_petals
+execute if score #demo hrFx matches 60 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 61 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/halo
+execute if score #demo hrFx matches 61 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 62 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ghost_in
+execute if score #demo hrFx matches 62 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 63 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/disc
 execute if score #demo hrFx matches 63 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 64 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/petal_big
+execute if score #demo hrFx matches 64 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 65 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/moon_halo
+execute if score #demo hrFx matches 65 if score #dt hrFx matches 140.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 66 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/lotus
+execute if score #demo hrFx matches 66 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 67 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/seat_rock
+execute if score #demo hrFx matches 67 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
 schedule function rlk:boss/scarlet/fx/test/e/tick 1t replace

@@ -33,12 +33,23 @@ from pathlib import Path
 VANILLA = [
     ('atlases/items.json', '아이템 그림의 목록(남는 모델이 쓰는 그림만 남긴다)'),
     ('shaders/core/text.[vf]sh', 'HUD 를 화면 구석으로 옮기고 관전자 메뉴의 글자를 지운다'),
+    ('shaders/core/item.[vf]sh', '홍련의 빛나는 몸: 램프의 그늘을 받지 않고, 흩어질 때 알갱이로 부서진다'),
     ('lang/*.json', '비운 글: 탈것 안내(플레이어는 늘 좌석에 앉아 있다) · 관전자 메뉴(컷신의 카메라)'),
     ('textures/gui/sprites/hud/*', '투명한 바닐라 HUD: 이 게임의 HUD 가 대신한다(heart/vehicle_* 는 타고 있는 좌석의 체력)'),
     ('textures/gui/sprites/spectator/*', '투명한 관전자 메뉴의 그림(컷신 중에 숫자 키를 누르면 뜬다)'),
     ('textures/gui/sprites/boss_bar/white_*', '투명한 흰 보스바: 글자만 쓰고 막대는 글꼴 rlk:bossbar 가 그린다'),
     ('textures/misc/enchanted_glint_item.png*', '퍼펙트 패링 때 칼의 금빛 반짝임'),
+    ('post_effect/entity_outline.json', '빛나는 몸의 윤곽선: 바깥이 검어지는 바닐라의 줄 대신 빛의 선(tools/build_post_fx.py)'),
     ('textures/entity/zombie/husk.png', '투명한 허스크: 홍련의 몸과 도우미. 투명 효과만으로는 컷신의 관전자에게 반투명하게 보인다'),
+    ('shaders/core/terrain.vsh', '억새가 바람에 흔들리고 눈앞에서 가라앉는다. 억새가 아닌 블록은 바닐라와 같다. (하늘의 카드 = 달 · 안개를 밤에 어두워지지 않게 하는 것은 text.vsh 의 갈래다)'),
+    ('shaders/core/particle.fsh', '렌즈 바로 앞을 지나는 입자(꽃잎 · 재)가 점점이 사라진다. 나머지는 바닐라와 같다'),
+    ('blockstates/pink_petals.json', '분홍 꽃잎 블록 = 전장의 억새(은빛 · 붉은빛, 키 넷). 이 맵에 분홍 꽃잎은 없다'),
+    ('blockstates/waxed_*_copper_grate.json', '구리 격자 둘 = 부딪히는 억새(경기장 방벽 고리의 맨 아랫단). 이 맵에 구리 격자는 없다'),
+    ('blockstates/cherry_leaves.json', 'distance=6 · 7 만 전장의 벚꽃(연보라 · 진홍)이고 나머지는 바닐라와 같다'),
+    ('blockstates/bamboo.json', 'stage=1 만 전장의 검은 장대와 그 잎(청록 · 검붉은빛)이고 나머지는 바닐라와 같다'),
+    ('blockstates/podzol.json', 'snowy=true 만 전장의 밤 흙이고 나머지는 바닐라와 같다. 이 맵에 눈은 없다'),
+    ('blockstates/purpur_pillar.json', '퍼퍼 기둥 = 전장의 비석 둘의 돌. 이 맵에 퍼퍼는 없다'),
+    ('blockstates/verdant_froglight.json', '초록 개구리불 = 전장의 종이 등불. 이 맵에 다른 개구리불은 없다'),
 ]
 VANILLA_DROP = [
     ('textures/entity/zombie/husk_baby.png', '새끼 허스크는 나오지 않는다(소환이 모두 IsBaby:0b)'),
@@ -474,7 +485,7 @@ def vanilla(pack):
         p = rel[10:]
         if any(fnmatch.fnmatchcase(p, pat) for pat, _ in VANILLA):
             kind = p.split('/')[0]
-            if kind in ('items', 'models', 'font') and p.endswith('.json'):
+            if kind in ('items', 'models', 'font', 'post_effect') and p.endswith('.json'):
                 pack.need(kind, 'minecraft:' + p[len(kind) + 1:-5], '바닐라 덮어쓰기')
             elif kind == 'blockstates':
                 pack.blockstate(rel)

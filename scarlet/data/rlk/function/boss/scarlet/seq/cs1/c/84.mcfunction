@@ -1,2 +1,2 @@
 # cs1: the camera at #sq 84 (@s = the body).
-scoreboard players set #mbCamId mb 2
+scoreboard players set #mbCamId mb 1

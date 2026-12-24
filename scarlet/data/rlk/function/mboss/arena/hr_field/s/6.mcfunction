@@ -49,7 +49,7 @@ fill 832 196 5 928 196 5 minecraft:stone strict
 fill 832 196 6 928 196 6 minecraft:stone strict
 fill 832 196 7 928 196 7 minecraft:stone strict
 fill 832 196 8 879 196 8 minecraft:stone strict
-setblock 880 196 8 minecraft:polished_tuff strict
+setblock 880 196 8 minecraft:polished_deepslate strict
 fill 881 196 8 928 196 8 minecraft:stone strict
 fill 832 196 9 928 196 9 minecraft:stone strict
 fill 832 196 10 928 196 10 minecraft:stone strict

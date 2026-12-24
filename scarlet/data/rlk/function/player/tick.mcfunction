@@ -6,10 +6,13 @@ execute if entity @s[tag=rlk_mb_camh] run function rlk:player/dodge/cut
 # 아직 초기화되지 않았으면 초기화
 execute unless score @s init matches 1 run function rlk:player/init
 
-# 상시 야간투시: 입자 없이 무한 유지. 사망/효과 해제 뒤에도 자동 복구.
+# 낮 골짜기와 사망 공간의 야간투시: 입자 없이 무한 유지. 사망/효과 해제 뒤에도 자동 복구.
 # round Z (레인 ZE): 매 틱 플레이어 NBT 전체를 읽어 확인하던 것을 조건 없는 effect give 로 — 같은 무한 효과가 이미 있으면 게임이 아무것도
 # 바꾸지 않고(MobEffectInstance.update 가 false: 패킷 없음) 없으면 예전과 같은 틱에 다시 준다
-effect give @s minecraft:night_vision infinite 0 true
+# 경기장과 그 앞길(z 283 의 남쪽 낮 골짜기를 지난 뒤)에서는 끈다: 달밤과 붉은 밤의 빛(타임라인 rlk:arena_sky)이 그대로 보여야 한다. 그 경계는 해가 높은
+# 때라 켜고 꺼도 화면의 밝기가 튀지 않는다
+execute unless entity @s[x=700,y=-64,z=-200,dx=360,dy=448,dz=483] run effect give @s minecraft:night_vision infinite 0 true
+execute if entity @s[x=700,y=-64,z=-200,dx=360,dy=448,dz=483] run effect clear @s minecraft:night_vision
 
 function rlk:player/apply_attributes
 function rlk:player/health_tick

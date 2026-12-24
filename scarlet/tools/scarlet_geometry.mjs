@@ -60,8 +60,9 @@ export const BLADE_MODELS = {off: 'empty', lilac: 'glow_lilac', pink: 'glow_pink
 // the ghost twin of a model (same geometry, every face the texture rlk:mboss/scarlet/ghost); glows / empty have none
 export const ghostOf = m => (m === 'empty' || m.startsWith('glow_') ? m : m + '_g');
 export const GHOST_TEX = 'ghost';
-// the brim's underside carries tintindex 0: the item definitions of the hat models shade it lilac-grey (one shared sprite)
-export const TINTS = {hat_p1: 0xA8A0BC, hat_p2: 0xA8A0BC};
+// the brim's underside carries tintindex 0: the item definitions of the hat models shade it (one shared sprite) a dark violet grey,
+// so that her face stands out light under it; in phase 2 a dark wine red
+export const TINTS = {hat_p1: 0x4E4862, hat_p2: 0x523646};
 
 // ---- tiles (texel density per block for the boxed props) -------------------------------------------------------------------
 // [w, h, px per block]; WRAP sprites map u round a loft and v along its whole length (bands at fixed places)
@@ -161,7 +162,7 @@ function sashTails(p2) {
 // one brim sprite, which paints only its corner wedges (22.5 deg each round the 45 deg diagonals) and the radial ribs on
 // their boundaries, so the four tile the disc with no coplanar faces and no stacked translucency (PLAN §2.3, FE-16). The
 // centre (r < 0.20) is clear on all four: the crown's bottom closes it. Top face = the weave; the underside the same sprite,
-// tinted lilac-grey by the item definition (tintindex 0). The crown: a 16-facet lacquered drum (D 0.50 x 0.30, the 8-px head's
+// tinted dark by the item definition (tintindex 0). The crown: a 16-facet lacquered drum (D 0.50 x 0.30, the 8-px head's
 // width; S2d) with the silk
 // band and the red-lotus knot at the back; P2 knot = brighter (hat_p2). S2c colours (matched to the skin's white cap and
 // black band): a white 백립-style weave and crown, a black band, the knot in the skin's crimson.
@@ -392,9 +393,9 @@ export function allModels() {
   for (const [n, els] of Object.entries(B)) {
     M[n] = IN_UNITS.has(n) ? els : toUnits(els, MODEL_SCALE[n] || 1); checkBounds(n, M[n]);
     if (!NO_GHOST.has(n)) {
-      // the ghost twin: every face the ghost texture, no tint, the faces unshaded (a flat glowing lilac, PLAN §2.2)
+      // the ghost twin: every face the ghost texture and tint index 0 (the form's colour: api.FORM_TINT), the faces unshaded
       M[ghostOf(n)] = M[n].map(e => ({...e, shade: false, faces: Object.fromEntries(Object.entries(e.faces).map(([k, f]) => {
-        const o = {...f, texture: '#' + GHOST_TEX, uv: ghostUV(f)}; delete o.tintindex;
+        const o = {...f, texture: '#' + GHOST_TEX, uv: ghostUV(f), tintindex: 0};
         return [k, o];
       }))}));
     }

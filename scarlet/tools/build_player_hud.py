@@ -539,7 +539,8 @@ VSH = '''#version 330
 
 // core/text of the client with additions (rlk, tools/build_player_hud.py): GUI text whose colour carries the HUD's mark
 // (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle; the spoken
-// lines (red byte 252: tools/build_dialogue.py); and the key numbers of the spectator's menu are not drawn.
+// lines (red byte 252: tools/build_dialogue.py); and the key numbers of the spectator's menu are not drawn. Text in the world whose
+// red byte is 251 is a card of the arena's sky (tools/field_cards.py).
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 #include <minecraft:fog.glsl>
@@ -579,6 +580,13 @@ void main() {
     sphericalVertexDistance = fog_spherical_distance(Position);
     cylindricalVertexDistance = fog_cylindrical_distance(Position);
     vertexColor = Color * sample_lightmap(Sampler2, UV2);
+    // rlk: a card of the arena's sky (tools/field_cards.py: the moon, its halo, the marks on the slabs, mist): red byte 251 = no fog,
+    // no light of the world; green = its brightness. It fades out between 110 and 135 blocks: not seen from the day valley.
+    if (floor(Color.r * 255.0 + 0.5) == 251.0) {
+        vertexColor = vec4(vec3(Color.g), Color.a * (1.0 - smoothstep(110.0, 135.0, sphericalVertexDistance)));
+        sphericalVertexDistance = -1.0;                       // no fog, and the mark for text.fsh: soft to the last alpha
+        cylindricalVertexDistance = 0.0;
+    }
 #else
     vertexColor = Color;
 #endif
@@ -615,8 +623,8 @@ FSH = '''#version 330
 #extension GL_ARB_separate_shader_objects : require
 
 // core/text of the client with additions (rlk, tools/build_player_hud.py): a HUD glyph (rlkHud, set by text.vsh) is
-// averaged over the screen pixel (4 x 4 taps: its picture has 4 texels per GUI px) and is never cut at alpha 0.1; and the
-// spoken lines (tools/build_dialogue.py).
+// averaged over the screen pixel (4 x 4 taps: its picture has 4 texels per GUI px) and is never cut at alpha 0.1; nor are the
+// cards of the arena's sky (their vertex distance is -1); and the spoken lines (tools/build_dialogue.py).
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 #include <minecraft:fog.glsl>
@@ -688,6 +696,10 @@ void main() {
 
     #ifdef IS_GUI
     if (color.a < (rlkHud > 0.5 ? 0.008 : 0.1)) {
+        discard;
+    }
+    #elif !defined(IS_SEE_THROUGH)
+    if (color.a < (sphericalVertexDistance < -0.5 ? 0.006 : 0.1)) {
         discard;
     }
     #else

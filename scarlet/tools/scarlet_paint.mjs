@@ -32,7 +32,7 @@ export const PAL = {
   iron: C('#2C2A2E'), brass: [C('#EEDFAA'), C('#B9A472'), C('#FFF6D8')], cord: C('#6A5B9B'), ray: C('#EEE9DE'),
   scab: [C('#1C1A1E'), C('#8168B9'), C('#4A4652')], porcelain: C('#F4F3F8'), cobalt: C('#6A5B9B'),
   skinFx: [C('#F0C9CA'), C('#302A2A'), C('#D99A9E')],
-  ghost: [C('#C97EDD'), C('#9A4FB8'), C('#F0C8FA')],
+  ghost: [C('#FFFFFF'), C('#F6DCF5'), C('#F3AFEE')],
 };
 // the base paints per role, for the palette-distance check (test_rig.py reads the manifest's paint_roles): the hat and the
 // gold are ours; the body roles are the user's skin (its own pixels, the user's choice: exempt, value 'skin')
@@ -110,11 +110,11 @@ function brimMask(u, v, px) {
   if (onRib) return 'rib';
   return r > BRIM_R - .022 || r < .225 ? 'rim' : 'weave';
 }
-// the brim (128 x 128 over X, Z -0.8..0.8, translucent): a white 백립-style weave (fine lilac-white horsehair / ramie),
+// the brim (128 x 128 over X, Z -0.8..0.8, opaque): a white 백립-style weave (fine lilac-white horsehair / ramie),
 // concentric rings and radial ribs in lilac-grey, a lilac sheen on the outer rim; ONLY the corner wedges (|angle - 45 - 90 n|
 // <= 11.25) and the 1.2-px ribs on their boundaries are painted (the four squares tile the disc); the centre r < 0.2 is
-// clear. Coverage is decided at the pixel centre (hard edges, no seam of partial alpha); the weave alpha 215, the ribs and
-// the rim opaque.
+// clear. Coverage is decided at the pixel centre (hard edges, no seam of partial alpha). Nothing of it is translucent: from
+// below, in the close shots of the scenes, the white crown would show through it.
 function brim(u, v) {
   const m = brimMask(u, v, BRIM_PX);
   if (!m) return T;
@@ -127,8 +127,7 @@ function brim(u, v) {
   if (rib > .42) c = mix(c, C('#B4ABC6'), .5);
   if (rs > BRIM_R - .03) c = mix(c, PAL.weave[2], .6 * smooth(BRIM_R - .03, BRIM_R - .005, rs));
   if (m === 'rib') return mix(C('#B0A6C4'), PAL.weave[0], .25);
-  if (m === 'rim') return c;
-  return withA(c, 215 / 255);
+  return c;
 }
 // face_fx (32 x 16 = two 8 x 8 faces at 2 x 2 px per skin pixel; scarlet_geometry FACE_FX places the cards), colours taken from
 // the skin's own face: left half 'closed' = eyelids (the skin tone #F0C9CA) over the eyes' rows 4-5 and a lash line (#302A2A)
@@ -217,13 +216,16 @@ function bottleSpr(u, v) {
   if (lo) c = mix(lo, PAL.cobalt, .85);
   return c;
 }
-// the ghost texture (96 x 32, alpha 200; PLAN §2.2: core #9A4FB8 -> body #C97EDD -> rim #F0C8FA). Three regions, so every ghost
-// twin uses this one texture and keeps its silhouette: u 0..1/3 the body gradient (every face), 1/3..2/3 the brim's wedge mask
-// (the four brim squares of the hat), 2/3..1 the bead strings' mask (scarlet_geometry.allModels remaps the UVs)
+// the texture of her glowing body (96 x 32, opaque; the form's tint multiplies it, api.FORM_TINT): white inside with a breath of cloud, a
+// soft pink towards the edge and the outermost pixel of every box a clear pink, so the limbs still read when the whole body is one colour.
+// Three regions, so every ghost twin uses this one texture and keeps its silhouette: u 0..1/3 the body gradient (every face), 1/3..2/3
+// the brim's wedge mask (the four brim squares of the hat), 2/3..1 the bead strings' mask (scarlet_geometry.allModels remaps the UVs)
 function ghostGrad(u, v) { const d = Math.max(Math.abs(u - .5), Math.abs(v - .5)) * 2;
-  return d < .35 ? mix(PAL.ghost[1], PAL.ghost[0], d / .35) : mix(PAL.ghost[0], PAL.ghost[2], smooth(.55, 1, d)); }
+  if (d > 1 - 2 / 32) return PAL.ghost[2];
+  const cloud = .16 * (.5 + .5 * Math.sin(u * 9.4 + 1.3 * Math.sin(v * 7.1)) * Math.sin(v * 8.3 + 1.7));
+  return mix(PAL.ghost[0], PAL.ghost[1], Math.min(1, cloud + smooth(.5, .95, d))); }
 function ghost(u, v) {
-  const a = 200 / 255;
+  const a = 1;
   if (u < 1 / 3) return withA(ghostGrad(u * 3, v), a);
   if (u < 2 / 3) {
     const uu = (u - 1 / 3) * 3, c = brimMask(uu, v, 32);
@@ -247,7 +249,7 @@ export function scarletSprites() {
     glow_lilac: [16, 128, glowSpr('#C97EDD', '#FFE6FA'), true], glow_pink: [16, 128, glowSpr('#FF5AB4', '#FFE0F0'), true],
     glow_violet: [16, 128, glowSpr('#8A4CFF', '#E8DCFF'), true], glow_gold: [16, 128, glowSpr('#FFC83A', '#FFF6D0'), true],
     glow_edge: [16, 128, glowSpr('#D9C8FF', '#FFFFFF', true), true],
-    cup_in: [16, 16, cupIn, false], cup_rim: [16, 16, cupRim, false], bottle: [32, 32, bottleSpr, false], ghost: [96, 32, ghost, true],
+    cup_in: [16, 16, cupIn, false], cup_rim: [16, 16, cupRim, false], bottle: [32, 32, bottleSpr, false], ghost: [96, 32, ghost, false],
   });
   return S;
 }

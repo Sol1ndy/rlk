@@ -32,21 +32,21 @@
 | 폴더 | 내용 | 손 / 생성 |
 |---|---|---|
 | `mboss/` | 보스 엔진: 레지스트리(홍련 하나) · 시작 · 정리 · 타격 · 위험 지대 · 연출 카메라 · 시험 명령 | `build_mboss_core.py` |
-| `mboss/arena/`, `mboss/ar/` | 경기장 `hr_field`(n 5): 짓기 · 확인 · 청크 고정 | `build_mboss_arena.py` (`ar/` 는 core) |
+| `mboss/arena/`, `mboss/ar/` | 경기장 `hr_field`(n 5): 짓기 · 확인 · 겉모습(달밤 · 붉은 밤 · 어둠) · 청크 고정. 은빛 억새밭 · 비석 · 장대숲의 설계는 `tools/mboss_arena_hr_field.py` 와 `tools/dev/plan/split/map.md` 14절 | `build_mboss_arena.py` (`ar/` 는 core) |
 | `boss/scarlet/` | 홍련 모듈(패턴 · AI · 보호막 · 궁극기 · 컷신 · 엔딩) / `rig/` 리그 / `fx/` 효과 킷. 동작 · 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md` | `build_mboss_scarlet.py` / `build_scarlet_rig.mjs` / `build_mboss_hr_fx.py` |
 | `boss/test/` | 시험 별칭 `special` · `pattern` · `lock` · `kill` · `abort` · `stop` | `build_mboss_core.py` |
 | `bossui/` | 리소스팩 보스바 | `build_bossbar.py`(`--resourcepack`, `regen_all.sh` 밖: 6절) |
 | `bal/` | 균형치 · 그로기 | `build_balance.py` |
-| `player/def/` | 패링(「다른 손과 아이템 맞바꾸기」 키: 기본 F) · 닷지(「달리기」 키: 권장 왼쪽 Shift) · 박자 / `fx/g/` 글리프 명령 | 손 / `build_combat_fx.py` |
+| `player/def/` | 패링(「다른 손과 아이템 맞바꾸기」 키: 기본 F) · 닷지(「달리기」 키: 권장 왼쪽 Shift) · 박자 / `fx/g/` 패링 · 닷지 · 공격의 예고(3.2절)를 그리는 글리프 명령 | 손 / `build_combat_fx.py` |
 | `player/sk/`, `player/en/`, `player/kd/` | 베타 · 버스트 스킬(입력 `input` · `in/` · 단계 `s1` ~ `s4` · 버스트 `b1` ~ `b4` · 오버 드라이브의 버프 `od/` · 판정 `hit/` · 검기 `wave/`) · 에너지 · 플레이어의 넉다운. 설계와 값은 `tools/dev/plan/split/skills.md` / `sk/fx/` 스킬의 이펙트 | 손 / `build_skill_fx.py` |
 | `player/hud/` | 화면 구석의 게이지(BU · BE · HP, 오버 드라이브의 남은 시간)와 스킬 안내: 액션바 한 줄로 그린다. 화면 구석으로 보내는 것은 리소스팩의 셰이더 / `def` 글리프 문자열 | 손 / `build_player_hud.py` |
 | `player/` | 고정 스탯 · 체력 · 피격(`take_damage` · `hit_in`) · 넉백 · 공격 중 이동 규칙(`swing/`) · 사망 연출(`death/`) · 접속(`join/`) | 손 |
 | `combat/` | 평타 입력 · 선입력(`buffer`) · 4타 콤보 · 전진(`step_in`) · 판정(`hit_tick` → `strike`) · 히트스톱(`landed`) · `combat/apply`(물리만, 원소 · 레벨 보정 없음) · 데미지 숫자 | 손 |
 | `char/` | 루미네 하나(`lumine/def`: 한손검, 4타 100 · 100 · 110 · 140 % 물리) | 손 |
 | `char/motion/`, `char/cine/` | 아바타 리그(디스플레이 11개): 동작 · 층 · 궤적 · 칼 넣기 · 박자 · 사망 동작 / 컷신 배우. 설계와 값은 `tools/dev/plan/split/avatar.md` | `build_player_rig.mjs`(`build_player_runtime` · `beat` · `cine` 를 부른다) |
-| `view/` | F5 위쪽 시점 · 아바타의 이동(`move` · `lead*` · `idle`) · 조준 보정(`lock`) · 몸의 규칙 / `talk/` 홍련의 대사 표시(이름표 · 가는 줄 · 한 글자씩: 컷신에서는 화면 아래, 전투 중에는 체력바 아래) | 손 / `build_dialogue.py` |
+| `view/` | F5 위쪽 시점 · 아바타의 이동(`move` · `lead*` · `idle`) · 조준 보정(`lock`) · 몸의 규칙 · `post/` 화면 전체의 효과를 걸고 빼는 곳(3.2절) · `moon/` 연출이 달을 옮기고 되돌리는 곳 / `talk/` 홍련의 대사 표시(이름표 · 가는 줄 · 한 글자씩: 컷신에서는 화면 아래, 전투 중에는 체력바 아래) | 손 / `build_dialogue.py` |
 | `mob/` | 몹 공통층(체력 · 체력바 · 경직 · 넉백 · 방패 · 베타 · 버스트 스킬의 끊기와 넉다운). 커스텀 몹은 없다(8절) | 손 |
-| `field/` | 맵: 골짜기 짓기(`build/*`) · 관문 닫기 · 열기(`gate/*`) · 하늘 고리(`sky/*`) · 맵 지점(저장소 `rlk:field map`) | `build_field.py`(맵 레인) |
+| `field/` | 맵: 골짜기 짓기(`build/*`) · 관문 닫기 · 열기(`gate/*`; `gate/ledge` 는 길 위로 나온 바위 턱의 배리어) · 하늘 고리(`sky/*`) · 전장의 억새 베기와 되살리기(`reeds/*`) · 하늘 카드와 비석(`cards/*`) · 접근로의 등불과 나무(`approach/*`) · 맵 지점(저장소 `rlk:field map`) | `build_field.py`(맵 레인) |
 | `flow/` | 게임 흐름: 접속 · 맵 짓기 대기 · 스폰 · 공터 Z0 ~ Z4 · 관문 · 경기장 입구 · 사망 · 클리어 · 시험 명령(5절 · 11절) | 손 |
 | `snd/` `help/` `util/` `dev/` | 효과음 묶음 · 명령 도움말 · 도구 · 개발자 모드(`dev/toggle` · `dev/refill`) | 손 |
 
@@ -106,6 +106,28 @@
   평타 · 근접 스킬 · 버스트 스킬의 피해와 평타의 속도에 붙고, 날아가는 검기에는 붙지 않는다.
 - 시험: `function rlk:player/en/full`(두 에너지 가득; 플레이어로 실행) · `function rlk:player/kd/test`(넘어뜨리기).
 
+### 3.2 전투의 신호와 화면 효과 (12-24b, 사용자의 영상에 맞춤)
+
+- **칼빛**은 모두 자홍이고, 바깥 테의 색이 종류를 알린다: 흰 테 = 패링할 수 있음, 금 테 = 노란 공격, 연보라 테 = 보라 공격, 푸른 빛 = 청광. 패링할 수 있는 타격에는 7틱 전에 칼 위의 금빛 별과 종소리가 온다.
+- **막을 수 없는 공격의 예고**(12틱 넘게 전): 노랑 = 등 뒤의 속 빈 고리와 가슴 앞을 지나는 물결 실, 보라 = 칼 쥔 손 앞에서 도는 네 갈래 별, 파랑 = 고리에 원반이 차오르다 터짐. 저마다 몸의 윤곽선이 함께 빛난다.
+  멀수록 크게 그린다(5칸 밖 1.22배, 9칸 밖 1.48배).
+- 센 공격을 하는 동안 홍련의 몸이 빛나고(분홍 · 금빛), 2페이즈의 분신은 속이 찬 분홍 흰빛이다. 베인 땅의 억새는 자홍으로, 패링한 자리는 주황으로 물든다.
+
+화면 전체의 효과는 리소스팩의 셰이더(`posteffect`)다. 원본은 `tools/post_fx/`(효과마다 `.fsh` 하나, 표는 `*.py`), 만드는 것은 `tools/build_post_fx.py`, 데이터팩에서 걸고 빼는 곳은 `view/post/` 다.
+
+| 효과 | 언제 | 거는 곳 · 빼는 곳 |
+|---|---|---|
+| `rlk:parry` | 퍼펙트 패링: 가장자리의 방사 흐림과 접점의 주황 빛(8틱). 그 앞에 빛의 줄 · 별빛 · 불티, 뒤에 금빛 번개 | `view/post/parry` · 박자의 8틱과 `player/def/beat/end` |
+| `rlk:hit` · `rlk:hit_big` | 체력이 줄어든 타격: 붉은 가장자리(6틱 · 막을 수 없는 큰 공격 8틱) | `player/take_damage` → `view/post/hit` · 예약 `view/post/hit_off` |
+| `rlk:lowhp` | 체력이 4분의 1 아래: 네 모서리가 20틱에 한 번 붉게 뛴다 | `player/hud/hp` → `view/post/low` |
+| `rlk:cs1_*` | 2페이즈 전환 컷신: 맞부딪힌 칼의 빛, 가까운 화면, 꽃잎, 화면이 갈라지며 붉은 들이 드러남(`hr_design.md` 3.2절) | 컷신의 틱 |
+
+- 모든 끝(연출 카메라가 풀릴 때 · 건너뛰기 · 취소 · 싸움의 끝 · 사망 · 재접속 · `rlk:reset`)은 `view/post/clear` 로 모두 끈다. 연출이 시작되면 `view/post/scene_in` 이 싸움의 효과만 뺀다. 서버가 걸린 목록을 플레이어 데이터에
+  남기므로, 새 효과를 걸면 이 길들에서 빠지는지 본다.
+- 클라이언트는 셰이더를 처음 쓸 때 만드느라 잠깐 끊긴다. 싸움의 효과는 등장 컷신의 검은 화면 아래에서 한 번씩 미리 건다(`view/post/warm`, 접속마다 한 번).
+- 셰이더 모드(Iris 등)를 켜면 `posteffect` 와 코어 셰이더 덮어쓰기가 듣지 않을 수 있다. 판정과 예고는 그대로고 화면 효과만 없다. 2페이즈 전환은 흰 화면으로 넘어간다.
+- 패턴이 시야를 넓힐 때는 `view/post/fov`(이동 속도 속성의 수정자 `rlk:pat_fov`)를 쓴다. 플레이어는 좌석에 앉아 있어 걷는 속도는 그대로다.
+
 ## 4. 전투 시작 · 정리 · 멈춤
 
 - 시작: `function rlk:mboss/sp/start {id:"scarlet"}` (실행자 상관없음).
@@ -148,21 +170,23 @@
 
 ## 6. 생성기와 빌드 순서
 
-데이터팩 쪽은 한 번에 돌린다: `bash tools/dev/regen_all.sh`(약 50초). 아래 1~10 을 순서대로 돌리되 느린 3(`build_field.py`)은 처음부터 옆에서 함께 돌리고, 끝에 `check_mboss_pack.py` 를 돌린다.
+데이터팩 쪽은 한 번에 돌린다: `bash tools/dev/regen_all.sh`(약 50초). 아래 1~11 을 순서대로 돌리되(11 은 검사만) 느린 3(`build_field.py`)은 처음부터 옆에서 함께 돌리고, 끝에 `check_mboss_pack.py` 를 돌린다.
 
 | # | 생성기 | 데이터팩 출력 | 리소스팩(`--resourcepack <RP>`) |
 |---|---|---|---|
 | 1 | `tools/build_mboss_core.py` | `mboss/**`(arena 제외) · `boss/test/*` | — |
 | 2 | `tools/build_mboss_arena.py` | `mboss/arena/**` | — |
-| 3 | `tools/build_field.py` | `field/**` · `structure/field/*.nbt` · 평지 오버월드(`data/minecraft/dimension/overworld.json`) · 경기장 하늘 타임라인(`timeline/arena_sky.json`) · 빈 `flow/on_field_built`(없을 때만) | — |
-| 4 | `tools/build_mboss_hr_fx.py --skip-rp` | `boss/scarlet/fx/**` · `tools/mboss_hr_fx_manifest.json` | 홍련 효과 그림 · 글꼴 |
+| 3 | `tools/build_field.py` | `field/**` · `structure/field/*.nbt` · 평지 오버월드(`data/minecraft/dimension/overworld.json`) · 경기장 하늘 타임라인(`timeline/arena_sky.json`) · 빈 `flow/on_field_built`(없을 때만) | `tools/build_field_rp.py`(아래) |
+| 4 | `tools/build_mboss_hr_fx.py --skip-rp` | `boss/scarlet/fx/**` · `tools/mboss_hr_fx_manifest.json` | 홍련 효과 그림 · 글꼴 `rlk:mboss_hr`(화면 덮개와 큰 그림: `tools/mboss_hr_fx_glyph.py`. 아이템 그림의 자리가 거의 찼으므로 큰 그림은 여기에 더한다) |
 | 5 | `tools/build_mboss_scarlet.py` | `boss/scarlet/**`(rig · fx 제외) | — |
 | 6 | `tools/build_balance.py` | `bal/**` | 글꼴 `rlk:bal` |
-| 7 | `tools/build_combat_fx.py` | `player/def/fx/g/**` | 글꼴 `rlk:cb` |
+| 7 | `tools/build_combat_fx.py` | `player/def/fx/g/**` | 글꼴 `rlk:cb`(그림은 `tools/combat_fx_paint.py`) |
 | 8 | `tools/build_player_hud.py` | `player/hud/def` | 글꼴 `rlk:sk` · 셰이더 `core/text` · 투명한 바닐라 HUD 그림 · 관전자 메뉴(그림과 말) 지움 |
 | 9 | `tools/build_skill_fx.py` | `player/sk/fx/**` | 글꼴 `rlk:skfx` |
 | 10 | `tools/build_dialogue.py` | `view/talk/**` | 글꼴 `rlk:talk` · `rlk:talk_n`(글자 파일 `talk.ttf`), 연꽃 그림, 글꼴의 라이선스. 셰이더의 몫은 이 파일에 있고 8 이 `core/text` 에 끼워 넣는다 |
-| — | `node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>` | `boss/scarlet/rig/**` · `tools/scarlet_rig_manifest.json` | 홍련 리그 모델 · 텍스처 |
+| 11 | `tools/build_post_fx.py` (`--check` 는 검사만) | — (데이터팩이 거는 이름과 `tools/post_fx/*.py` 의 표를 견준다) | 화면 전체의 효과: `post_effect/` · `shaders/post/` · `textures/effect/` |
+| — | `tools/build_field_rp.py --datapack . --resourcepack <RP>` | — | 전장: 억새 · 장대 · 등불 · 벚잎의 모델과 그림, 글꼴 `rlk:field`(달 · 비석의 무늬 · 안개: 표는 `tools/field_cards.py`), 바람이 부는 `core/terrain.vsh` |
+| — | `node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>` | `boss/scarlet/rig/**` · `tools/scarlet_rig_manifest.json` | 홍련 리그 모델 · 텍스처, 빛나는 몸을 한 색으로 그리는 `core/item`(원본 `tools/scarlet_item.{vsh,fsh}`) |
 | — | `node tools/build_player_rig.mjs --datapack . --resourcepack <RP>` | `char/motion/**` · `char/cine/**` | 아바타 · 칼 · 배우 모델 |
 | — | `build_bossbar.py --resourcepack <RP>` | `bossui/**` | 보스바 글꼴 · 텍스처 |
 | — | `build_fade.py` · `build_blank_tex.py` | — | 화면 페이드 · 투명 텍스처 |
@@ -172,6 +196,7 @@
 - `tools/field_terrain.py` · `tools/build_field.py`: 맵(골짜기 · 공터 · 관문 · 하늘 시계 · 맵 지점), 설계는 `tools/dev/plan/split/map.md`
 - `tools/mboss_scarlet/*`: 홍련 모듈
 - `tools/player_motion/lumine/moves.mjs`(아바타의 동작 · 궤적) · `skills_cut.mjs` · `skills_kick.mjs`(베타 스킬과 넉다운의 동작) · `skills_burst.mjs`(버스트 스킬의 동작) · `beat/`(퍼펙트 패링 · 닷지) · `cine/`(컷신 배우): 아바타도 배우도 루미네 하나다. 아바타 설계는 `tools/dev/plan/split/avatar.md`
+- `tools/post_fx/`: 화면 전체의 효과(효과마다 `.fsh`, 표 `*.py`, 함께 쓰는 식 `fx.glsl` · `clock.glsl`). 표의 `inputs` 의 차례는 셰이더의 `SamplerInfo` 에 적은 vec2 의 차례와 같아야 한다. 게임 없이 보기: `tools/dev/postfx_sheet.py`
 - `tools/talk/`: 대사의 글꼴(Noto Sans KR SemiBold 에서 쓰는 글자만 남긴 `talk.ttf`, 글자의 너비 `advance.json`, 라이선스 `OFL.txt`). 만든 도구는 `make_font.py`(손으로, 글자가 모자랄 때만)
 - `tools/scarlet_clips.mjs`(홍련의 전투 동작) · `tools/scarlet_cine.mjs`(컷신 동작): 쓰는 법과 규칙, 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md`
 
@@ -182,7 +207,7 @@
 홍련의 리그 생성기(`build_scarlet_rig.mjs`)도 `regen_all.sh` 밖이다(약 3분). `tools/scarlet_{clips,cine,pose,retarget,geometry}.mjs` 를 고쳤을 때 돌리고, 이어서 아바타 리그 생성기, 마지막에
 `regen_all.sh` 를 돌린다. 이 순서를 지킨다: 컷신의 배우는 홍련 리그가 쓰는 `tools/dev/sim/hr/cine/her_tracks.json` 을 읽고, 칼 궤적과 신호의 자리는 `tools/scarlet_blade_track.json` 에서 나온다.
 
-모델 · 텍스처가 바뀌면 리소스팩도 새 판으로 낸다. 이전 리소스팩의 사본에 아바타 리그 · 홍련 리그 · 효과 킷 · HUD · 스킬 이펙트 · 대사 생성기를 돌리고, 도장과 버전 기록을 올려 zip 으로 묶고, 바뀐 파일을 찍는다(약 1분):
+모델 · 텍스처가 바뀌면 리소스팩도 새 판으로 낸다. 이전 리소스팩의 사본에 아바타 리그 · 홍련 리그 · 효과 킷 · 전장 · 패링과 예고 · HUD · 스킬 이펙트 · 대사 · 화면 효과 생성기를 돌리고, 도장과 버전 기록을 올려 zip 으로 묶고, 바뀐 파일을 찍는다(약 1분):
 
 ```bash
 bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-23> '<한 줄 설명>' <나올 zip>
@@ -195,10 +220,10 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 1. `bash tools/dev/regen_all.sh` 가 `failures: 0` 을 낸다. 커밋 뒤 한 번 더 돌리면 `git status --short` 가 비어 있다.
 2. `python3 tools/check_mboss_pack.py` 가 `0 problem(s)` 를 낸다.
-3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 6줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
+3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 7줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
    - `char/cine/c/`
    - `player/def/fx/g/t_` · `view/talk/l/`(홍련의 대사)
-   - `player/sk/fx/wv_`(베타 스킬의 검기)
+   - `player/sk/fx/wv_`(베타 스킬의 검기) · `boss/scarlet/fx/e/gl/k/`(홍련 이펙트의 글리프 카드)
    - `field/build/{s,fl}/`(맵 레인)
 4. grep 검사: 지운 폴더로 가는 호출이 없다. `tick` · `load` 에서 닿는 원소 · 원신의 에너지(입자) · 골드 · 경험치 · 아이템 보상 로직이 없다.
 5. `RLK_DEV=<개발 폴더> bash tools/dev/loadcheck.sh . <tag>` 가 `0 function load failure(s)` 를 낸다. 로그에 `Couldn't load tag` 가 없다.
@@ -307,6 +332,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 6. 경기장 입장(`flow/arena/enter`): 몸이 틈을 지나 경기장 안(x 878 ~ 884, z < 33)에 들어서면 단계 6, 체력 가득, 경기장 시작 자리로 옮기고
    틈을 닫은 뒤(뒤를 막음) `mboss/sp/start {id:"scarlet"}` — 경기장 확인 뒤 CS0(점프 길게 = 건너뛰기). 싸우는 동안은 다시 시작되지 않는다.
    엔진이 전투 없이 끝나면(취소 · `rlk:mboss/cleanup` 등; `flow/arena/watch` 가 20틱 본다) 입구로 되돌린다.
+   - 예전 판으로 지은 월드의 경기장은 새 판을 넣으면 저절로 새 모습으로 바뀐다(`flow/arena/renew`: 도장이 `hr_field@2` 가 아니면 경기장만 다시 짓는다. 약 45틱, 싸우는 중에도).
 7. 사망(`on_death`): 언제나 체력 가득.
    - 홍련전: 경기장 입구로(단계 5, 틈 열림, 경기장 겉모습이 진홍 · 검정이면 달로 되돌림). 다시 걸어 들어가면 CS0 부터 다시.
    - 싸우던 공터: 그 공터의 입구로. 남은 몹은 지우고 관문은 닫힌 채 — 입구가 공터 원 안이라 곧 다시 시작한다(몹).
@@ -371,6 +397,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
   GUI 배율에서 양끝이 잘린다.
 - 하늘: 맵 레인의 하늘 고리(`field/sky/tick`)가 플레이어가 선 곳으로 오버월드 시계를 정한다(스폰 100500 · Z1 102000 · 경기장 114000 = 그믐
   자정; 192000 으로 나눈 나머지가 96000 ~ 119999 이면 그믐). 흐름은 `/time` 을 쓰지 않는다. 끄기: `scoreboard players set #fieldSky field 0`.
+  경기장의 달은 하늘 카드(`field/cards`)라 진짜 달은 뜨지 않는다. 야간투시는 낮의 골짜기에서만 켜진다(`player/tick`): 경기장과 마지막 접근로는 밤이다.
 
 ### 11.5 점수 · 저장소 (목표 `fl`)
 
@@ -485,7 +512,7 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 이 팩은 오버월드를 평지로 바꾸므로(`data/minecraft/dimension/overworld.json`) **월드를 만들 때** 넣어야 한다. 이미 있는 월드에 넣지 않는다: 접속하자마자
 **인벤토리와 입은 장비가 지워지고**(`player/reset_one` 의 `clear`), 세계 규칙 · 게임 모드가 바뀌고, 골짜기가 옛 지형 위 공중에 지어진다.
 
-1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1224.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
+1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1224b.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
    꼭 있어야 한다: 게이지와 스킬 안내를 화면 구석으로 보내는 것이 리소스팩의 셰이더다.
 2. 새 월드 만들기 → 「데이터 팩」 → `scarlet.zip` 을 창에 끌어다 놓고 선택됨 쪽으로 옮긴다. `roguelike` 데이터팩은 함께 넣지 않는다. 월드 종류는
    무엇이든 된다(팩의 차원 정의가 쓰인다). 처음부터 다시 하기(11.9)와 시험 명령(11.7)을 쓰려면 치트를 켜고 만든다.
@@ -497,6 +524,16 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 
 ### 12.3 판 기록 (최신이 위)
 
+- **12-24b** 사용자가 보낸 영상에 맞춰 전장 · 2페이즈 전환 · 전투의 이펙트를 새로 했다. **새 리소스팩 12-24b**: 데이터팩과 함께 바꾼다. 월드는 그대로 쓴다(경기장만 저절로 새로 지어진다). 조작은 12-24 와 같다.
+  사용자: 「지금의 컷신과 패턴들은 이 영상에 나온 걸 모티브로 만든 건데, 전 모델이 좀 단순하게 표현해놓은 부분이 많아. 이를 알맞게 고쳐줘. 특히 페이즈 전환(빨간색 배경으로 바뀔 때) 시의 연출이 좀 밋밋하니까 신경써서 만들어줘.」
+  패턴의 순서 · 타격의 틱 · 피해 · 판정 · 예고의 시점은 12-24 와 같다.
+  - 전장: 무릎 높이의 은빛 억새밭, 비석 두 장 사이의 큰 달, 돌계단, 검은 장대숲, 낮은 안개. 억새는 바람에 물결치고 큰 공격에 둥글게 베였다가 천천히 다시 자란다. 2페이즈에는 들과 하늘과 달이 붉어진다.
+  - 2페이즈 전환: 맞댄 칼에서 별빛과 번개가 튀고, 갓의 챙이 화면을 쓸고 지나간다. 꽃잎 한 장이 화면을 채우고, 화면이 사선으로 갈라지며, 은빛 들이 홍련에게서 플레이어 쪽으로 붉게 물든다. 대사 · 길이 · 건너뛰기는 그대로다.
+  - 칼빛: 넓은 자홍 초승달이 되었고 테의 색이 종류를 알린다(3.2절). 벤 자리의 억새가 물들고, 센 공격에서는 몸이 빛난다. 2페이즈의 분신은 유리 상자 같던 몸이 속이 찬 빛이 되었고 실과 가루로 흩어진다.
+  - 예고 · 패링 · 닷지 · 피격: 노랑 · 보라 · 파랑 예고를 크고 또렷하게 다시 그렸다. 퍼펙트 패링은 화면이 접점에서 번지며 주황 빛과 금빛 번개가 서고, 퍼펙트 닷지는 빗나간 홍련이 붉게 물든다. 맞으면 화면 가장자리가 붉어지고, 체력이 4분의 1 아래면 모서리가 뛴다.
+  - 등장 · 반격 · 엔딩 컷신과 패턴 하나하나의 모습(필살기 · 원참 · 낙참 등)은 다음 판에서 고친다.
+  - 버스트 스킬의 작은 고침 셋: 같은 순간에 두 번째 버스트가 나가지 않던 것, 연출이 시작될 때 남던 붉은 몸빛, 조작 문서.
+  - 12-24 앞의 판으로 지은 월드에서도 관문 옆의 바위 턱을 딛고 넘어가지 못한다(`field/gate/ledge`).
 - **12-24** 버스트 스킬(사용자). **새 리소스팩 12-24**: 데이터팩과 함께 바꾼다. 월드는 그대로 쓴다. 조작: 왼쪽 Shift + 숫자 1 ~ 4(11.8).
   **12-23c ~ 12-23e 에서 올라왔으면 키 설정에 두 가지를 더한다: 「단축 바 슬롯 2」 = 왼쪽 Shift, 「단축 바 슬롯 8」 = 2**(우클릭을 「단축 바 슬롯 9」에 둔 설정이면
   「단축 바 슬롯 8」 = 왼쪽 Shift 하나). 지정하지 않으면 바로 앞에서 쓴 번호(베타든 버스트든)의 버스트 스킬은 나가지 않고 닷지만 된다. 규칙과 값: 3.1절, `tools/dev/plan/split/skills.md` 10절.

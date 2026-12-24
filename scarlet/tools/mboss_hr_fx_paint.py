@@ -361,57 +361,114 @@ def paint_cue(a, b):
     return out if out[3] >= 0.06 else CLEAR
 
 
-# ---- the blade's trail (round V lane VB, round W lane WB; repainted 12-22f) --------------------------------------------------------
-# What the blade leaves behind it in a cut is a sheet of light: white-hot along the way of the tip, then the colour of the hit, dying
-# into a deeper hue toward the hilt, drawn out in fine lines along the way it went, and thinning from the inside out as it ages: the
-# newest part is broad and white, the oldest a thread at the rim, so a whole cut reads as one tapering crescent. No outlines: the deep
-# hue at the inner side is what it stands out by on the pale straw of the P1 field (review v C2, w T3-08), and it covers little of the
-# frame (T3-11: the inner part is thin and gone after three ticks).
-#   p a parryable hit: white, gold, her crimson   y the yellow flash's: white, yellow, amber   v the purple one's   b the blue one's
-SW_RAMP = {'p': (hexc('#FFFDF3'), hexc('#FFD27A'), hexc('#D22B5A')), 'y': (hexc('#FFFFEE'), hexc('#FFDC2E'), hexc('#D07A00')),
-           'v': (hexc('#FFF4FF'), hexc('#CB72FF'), hexc('#5F22B4')), 'b': (hexc('#F2FAFF'), hexc('#4FA8FF'), hexc('#173FB8'))}
+# ---- the blade's trail ----------------------------------------------------------------------------------------------------------------
+# What the blade leaves behind it in a cut is a broad sheet of light: a full magenta fill in long strands along the way it went, a thin
+# white-hot rim a little beyond the way of its tip with a pink glow round it. The front is whole; behind it the fill empties from the hilt
+# outward, rows of short white grains come up inside the rim, the rim thins, splits into two or three hairs and those break up. A piece
+# goes through that in SW_N ticks, so a whole cut reads as one crescent, full at the blade and dissolving at its tail.
+# The fill is magenta whatever the hit is; the RIM tells the kind (SW_SIG): p a parryable hit's white, y the yellow flash's gold, v the
+# purple one's pale violet. b, the blue one's, is blue altogether; the light of the player's stand-in in the scenes takes it too.
+SW_SIG = {'p': hexc('#FFF7FD'), 'y': hexc('#FFE98A'), 'v': hexc('#E9C6FF'), 'b': hexc('#F2FAFF')}
+#          the rim's edge       a bright strand      the fill             a dark strand        the fill, dying      a grain              a hair               the glow
+SW_FILL = {'m': (hexc('#FDBDF5'), hexc('#FBAFF2'), hexc('#EC70E0'), hexc('#C246C4'), hexc('#A75CB6'), hexc('#FFF0FD'), hexc('#F9CBF3'), hexc('#EE6FDC')),
+           'b': (hexc('#CFE8FF'), hexc('#9CD0FF'), hexc('#4FA8FF'), hexc('#2458D0'), hexc('#3B66B4'), hexc('#F2FAFF'), hexc('#C4E2FF'), hexc('#4FA8FF'))}
+SW_OF = {'p': 'm', 'y': 'm', 'v': 'm', 'b': 'b'}       # colour letter -> its fill
+SW_RAMP = {c: (SW_SIG[c], SW_FILL[f][2], SW_FILL[f][3]) for c, f in SW_OF.items()}      # core, body and edge of a beam of that light
 SW_COLS = tuple(SW_RAMP)               # the order of the colour columns of a sheet
 SW_N = 8                               # the frames of a swept piece: one a tick, 0 = just opened
-SW_IN = (0.46, 0.54, 0.62, 0.69, 0.76, 0.82, 0.87, 0.91)       # its inner edge (share of the tip's radius / the strip's length)
-SW_A = (0.94, 0.86, 0.74, 0.61, 0.48, 0.36, 0.25, 0.16)        # its strength
+SW_FILLED = 4                          # its frames that have a fill (painted in half ticks: a tick's way is laid in two halves, blade.kind_of)
+SW_IN = (0.42, 0.44, 0.52, 0.64, 0.80, 0.86, 0.88, 0.90)       # the fill's inner edge (share of the rim's radius / the strip's length)
+SW_FA = (0.94, 0.90, 0.74, 0.46, 0.0, 0.0, 0.0, 0.0)           # its strength
+SW_MID = 0.945                         # where the rim runs
+SW_CORE = (0.050, 0.047, 0.041, 0.034, 0.025, 0.0, 0.0, 0.0)   # half the rim's width
+SW_CA = (1.0, 1.0, 1.0, 0.96, 0.88, 0.0, 0.0, 0.0)             # its strength
+SW_GW = (0.17, 0.17, 0.16, 0.13, 0.09, 0.06, 0.045, 0.035)     # the glow round it: its width
+SW_GA = (0.80, 0.76, 0.70, 0.60, 0.44, 0.26, 0.16, 0.08)       # ... its strength
+SW_GR = (0.0, 0.45, 0.88, 0.84, 0.70, 0.48, 0.28, 0.12)        # how many of the grains are there
+SW_GR_BOX = (4, 11, 0.842, 0.978)                              # the grains lie scattered: cells along the way, rows, from this radius to that
+SW_HAIR = {5: ((0.976, 0.85), (0.944, 0.75)), 6: ((0.982, 0.70), (0.952, 0.62), (0.918, 0.46)), 7: ((0.978, 0.46), (0.940, 0.36))}      # what the rim splits into
+SW_A = (0.94, 0.88, 0.80, 0.68, 0.54, 0.38, 0.26, 0.16)        # the rim wall's strength
 SW_ARC_TAN = 0.46                      # the sector's edges: a = +-SW_ARC_TAN b (blade.ARC_TAN)
-SW_PX, SW_IN0 = (32, 48), 0.4          # the sector's sprite: its pixels, and the radius its first row stands for
+SW_IN0, SW_SPLIT = 0.4, 0.84           # the radius a piece's sprite begins at; the one its rim's own sprite begins at (finer: hairs and grains)
+SW_PX = (32, 32)                       # the pixels of each of the two
 
 
-def _strand(r):
-    """the fine lines along the way of the blade: 0..1 over the radius, the same in every frame"""
-    return clamp01(0.75 * vnoise(r * 34.0, 3.7) + 0.4 * vnoise(r * 90.0, 9.1))
+def _at(tab, k):
+    """the value of a frame table at the frame k (a half: between two)"""
+    i = int(k)
+    return tab[i] if i == k else (tab[i] + tab[i + 1]) / 2
 
 
-def _swept(r, k, c):
-    """the swept piece's look at r (0 the blade's base .. 1 the way of its tip), frame k, colour c"""
-    lo = SW_IN[k]
-    if r <= lo or r > 1.0:
+def _swept(r, a, k, c, cells=3):
+    """the swept piece's look at r (0 the pivot of the cut .. 1 its outer end) and a (-0.5 .. 0.5 along the way of the blade), frame k (its fill
+    also at halves), colour c; cells: how many grains of a row lie on one piece"""
+    lo, body = _at(SW_IN, k), _at(SW_FA, k)
+    if r >= 1.0 or r <= lo and r < SW_SPLIT:
         return CLEAR
-    white, main, deep = SW_RAMP[c]
-    age = k / (SW_N - 1)
-    u = (r - lo) / (1 - lo)
-    n = _strand(r)
-    heat = smooth(0.74 + 0.1 * age, 0.96, u) * (1 - 0.45 * age)            # white-hot at the rim only, cooling
-    col = mix(mix(deep, main, smooth(0.30 + 0.12 * age, 0.72 + 0.12 * age, u)), white, heat)
-    lines = 0.34 + 0.66 * smooth(0.25 + 0.2 * age, 0.65 + 0.2 * age, n)    # strands of light with thin air between them
-    lines += (1 - lines) * smooth(0.62, 0.9, u)                            # (the rim itself is whole)
-    al = SW_A[k] * (0.2 + 0.8 * smooth(0.0, 0.8, u)) * lines * smooth(0.0, 0.16, u)
-    return col + (clamp01(al),)
+    inner, hi, fill, dark, film, grain, hair, halo = SW_FILL[SW_OF[c]]
+    out = CLEAR
+    if body and lo < r < 0.985:
+        st = 0.6 * vnoise(r * 26.0, 3.7) + 0.4 * vnoise(r * 70.0, 9.1)              # strands along the way of the blade
+        u = clamp01((r - lo) / (0.96 - lo))
+        col = mix(mix(dark, fill, smooth(0.25, 0.60, st + 0.25 * u)), hi, 0.8 * smooth(0.55, 0.85, st))
+        col = mix(col, inner, _at((0.55, 0.45, 0.25, 0.1, 0.0), min(4, k)) * smooth(0.62, 0.92, r))      # (white-hot toward the rim)
+        col = mix(col, film, _at((0.0, 0.0, 0.22, 0.45, 0.6), min(4, k)))
+        # (it does not fade evenly: it comes apart into its strands, the dark ones first)
+        cut = _at((0.0, 0.06, 0.32, 0.55, 0.7), min(4, k))
+        out = col + (body * smooth(lo, lo + 0.12, r) * (0.25 + 0.75 * smooth(cut - 0.12, cut + 0.12, st + 0.1 * u)),)
+    if r < SW_SPLIT and k != int(k):
+        return out[:3] + (clamp01(out[3]),)                                          # (the rim has whole frames only)
+    k = int(k)
+    d = abs(r - SW_MID)
+    end = 1 - smooth(0.968, 0.998, r)                                                # (nothing of it reaches the piece's straight outer side)
+    g = SW_GA[k] * clamp01(1 - d / SW_GW[k]) ** 1.8 * (end if r > SW_MID else 1.0)
+    if g > 0:
+        out = over(halo + (g,), out)
+    if SW_CORE[k]:
+        t = clamp01(1 - d / SW_CORE[k])
+        if t > 0:
+            out = over(mix(inner, SW_SIG[c], smooth(0.30, 0.70, t)) + (SW_CA[k] * smooth(0.0, 0.5, t),), out)
+    for i, (at, q) in enumerate(SW_HAIR.get(k, ())):
+        t = clamp01(1 - abs(r - at) / 0.009)
+        if t > 0:
+            br = 1.0 if k == 5 else 0.35 + 0.65 * smooth(0.25, 0.6, vnoise(a * 3.0 + i * 3.1, 8.8))      # (threads, not dashes)
+            out = over(mix(hair, SW_SIG[c], 0.5 if i == 0 else 0.0) + (q * smooth(0.0, 1.0, t) * br,), out)
+    nc, nr, r0, r1 = SW_GR_BOX
+    if SW_GR[k] and r0 <= r < r1:                                                     # the grains: short bright chips along the way, no two alike
+        row = int((r - r0) / (r1 - r0) * nr)
+        ph = (a + 0.5) * nc * cells / 3 + 0.61 * row
+        cell = math.floor(ph)
+        u = (row + 0.5) / nr                                                          # (few far inside, most of them near the rim)
+        if _lat(cell + 5 * row, 3 * row + 1) < SW_GR[k] * (0.10 + 0.34 * u):
+            w = 0.07 + 0.25 * _lat(cell + 2 * row, 40 + row) ** 2
+            if abs(ph - cell - 0.5 + 0.3 * (_lat(cell, 60 + row) - 0.5)) < w:
+                t = clamp01(1.25 - abs((r - r0) / (r1 - r0) * nr - row - 0.5) / 0.42)
+                out = over(grain + ((0.55 + 0.45 * _lat(cell, 80 + row)) * smooth(0.0, 0.5, t),), out)
+    return out[:3] + (clamp01(out[3]),)
 
 
-def _sector(a, b, px, b0):
-    """Is the pixel of the point (a, b) part of a sector's sprite (px pixels, its rows from b0 to 1)? Whole pixels, and one more on each
+def _sector(a, b, px, b0, b1=1.0):
+    """Is the pixel of the point (a, b) part of a sector's sprite (px pixels, its rows from b0 to b1)? Whole pixels, and one more on each
     side than the straight sides have: neighbouring pieces overlap by it, the nearer one hides under the farther (blade.lay)."""
     ca = (math.floor((a + 0.5) * px[0]) + 0.5) / px[0] - 0.5
-    cb = b0 + (math.floor((b - b0) / (1 - b0) * px[1]) + 0.5) / px[1] * (1 - b0)
+    cb = b0 + (math.floor((b - b0) / (b1 - b0) * px[1]) + 0.5) / px[1] * (b1 - b0)
     return abs(ca) <= SW_ARC_TAN * cb + 1.0 / px[0]
 
 
-def make_sw_arc(c, k):
-    """sw_arc_<c><k> (sw_fan's swept wedge: a flat card, the apex at a 0 b 0, the axis along b; the chord b = 1 between its corners is
-    the way of the tip: the card is squeezed across to each piece's angle, and a circle would bulge past it)"""
-    return lambda a, b: _swept(b, k, c) if _sector(a, b, SW_PX, SW_IN0) else CLEAR
+def _arc(c, k, b0, b1):
+    return lambda a, b: _swept(b, a / (2 * SW_ARC_TAN * b), k, c) if _sector(a, b, SW_PX, b0, b1) else CLEAR
+
+
+def make_sw_arc(f, k):
+    """sw_arc_<f><2k> (the inner part of sw_fan's swept wedge, SW_IN0 .. SW_SPLIT, of the fill f at the frame k, in halves: a flat card, the apex at a 0 b 0, the axis
+    along b; the chord b = 1 between its corners is the way of the tip: the card is squeezed across to each piece's angle, and a circle
+    would bulge past it)"""
+    return _arc({'m': 'p', 'b': 'b'}[f], k, SW_IN0, SW_SPLIT)
+
+
+def make_sw_rim(c, k):
+    """sw_rim_<c><k> (its outer part, SW_SPLIT .. 1: the rim in the colour of the hit's kind, its glow, its hairs and grains)"""
+    return _arc(c, k, SW_SPLIT, 1.0)
 
 
 def _sheet(a, look):
@@ -421,19 +478,25 @@ def _sheet(a, look):
 
 
 def make_sw_quad(k):
-    """sw_quad_<k> (sw_quad's strip between two blade lines, b from the blade's base 0 to the tip 1): the same look as the sector,
-    the four colours side by side (it is even across the way)"""
-    return lambda a, b: _sheet(a, lambda c, _x: _swept(b, k, c))
+    """sw_quad_<k> (sw_quad's strip between two blade lines), the four colours side by side: the same look as the sector; its upper half is
+    the rim's part, its lower half the inner one (quads(): two faces)"""
+    def r_of(b):
+        return SW_SPLIT + (2 * b - 1) * (1 - SW_SPLIT) if b >= 0.5 else SW_IN0 + 2 * b * (SW_SPLIT - SW_IN0)
+    return lambda a, b: _sheet(a, lambda c, x: _swept(r_of(b), x / 2, k, c, 2))
 
 
 def make_sw_wall(k):
     """sw_wall_<k> (the rim of a piece, standing on the way of the tip: what is seen of a flat cut from its own height), b across its
-    height: a line of light, soft to both sides; the four colours side by side"""
+    height: a line of light in the kind's colour, soft to both sides, its glow the fill's; the four colours side by side"""
     def look(c, y):
-        white, main, deep = SW_RAMP[c]
+        inner, _hi, _fill, _dark, _film, _grain, hair, halo = SW_FILL[SW_OF[c]]
         d = abs(y)
         t = clamp01(1 - d)
-        return mix(mix(deep, main, smooth(0.1, 0.5, t)), white, smooth(0.55, 0.95, t) * (1 - 0.08 * k)) + (SW_A[k] * t ** 1.6,)
+        if k >= 5:                                                                    # (split into hairs like the rim itself)
+            t2 = max(clamp01(1 - abs(d - 0.16) / 0.13), 0.0)
+            return over(hair + (SW_A[k] * smooth(0.0, 0.9, t2),), halo + (0.5 * SW_A[k] * t ** 2.2,))
+        core = smooth(0.62 + 0.04 * k, 0.94, t)
+        return over(mix(inner, SW_SIG[c], smooth(0.35, 0.9, core)) + (SW_A[k] * core,), halo + (0.8 * SW_A[k] * t ** 1.7,))
     return lambda a, b: _sheet(a, lambda c, _x: look(c, 2 * b - 1))
 
 
@@ -469,7 +532,7 @@ def make_sw_band(c):
         if c is None:
             return WHITE + (0.30 * t ** 1.7 * along,)
         white, main, deep = SW_RAMP[c]
-        return mix(mix(deep, main, smooth(0.05, 0.45, t)), white, smooth(0.5, 0.95, t)) + (0.86 * t ** 1.5 * along,)
+        return mix(mix(deep, main, smooth(0.0, 0.32, t)), white, smooth(0.52, 0.9, t)) + (0.95 * t ** 1.25 * along,)
     return paint
 
 
@@ -1090,16 +1153,6 @@ def glyph_flat(hx, al):
     return paint
 
 
-def glyph_negative(x, y):
-    """the `negative` frame (an approximation: titles can only paint over the screen): a pale cyan-white field with a dark
-    rim and a dark diagonal band (lower-left -> upper-right)."""
-    edge = max(abs(x), abs(y))
-    rim = smooth(0.72, 1.0, edge)
-    band = glow(abs(y - 0.55 * x + 0.05) / 1.15, 0.22, 1.0)
-    col = mix(hexc('#DDF6FA'), hexc('#18202A'), max(rim * 0.85, band * 0.9))
-    return col + (0.97,)
-
-
 def glyph_pinkwhite(x, y):
     """the overexposed pink-white frame with a dark-red then gold diagonal line (CS1 C7)."""
     t = y - 0.5 * x
@@ -1109,12 +1162,6 @@ def glyph_pinkwhite(x, y):
     col = mix(col, hexc('#7A0A1E'), red)
     col = mix(col, hexc('#FFD24A'), gold)
     return col + (0.96,)
-
-
-def glyph_red_tint(x, y):
-    """the red tint over 홍련일섬 (fading out over the recolour): translucent crimson, a little darker at the edges."""
-    edge = smooth(0.5, 1.0, max(abs(x), abs(y)))
-    return mix(hexc('#E0283C'), hexc('#7A0A1E'), edge) + (0.42 + 0.2 * edge,)
 
 
 def glyph_vignette(x, y):

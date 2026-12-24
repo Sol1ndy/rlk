@@ -1,4 +1,3 @@
-data merge entity 524c4b4d-4852-4400-8000-000000000002 {start_interpolation:0,interpolation_duration:4,transformation:{translation:[0.01548f,1.48816f,0.03902f],left_rotation:[0.11986f,-0.05313f,0.00648f,0.99135f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4852-4400-8000-000000000003 {start_interpolation:0,interpolation_duration:4,transformation:{translation:[0.01548f,1.48816f,0.03902f],left_rotation:[0.11986f,-0.05313f,0.00648f,0.99135f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-function rlk:boss/scarlet/rig/m/forearm_r/brim
-scoreboard players set @s hrRigHat 0
+data merge entity 524c4b4d-4852-4400-8000-00000000000b {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.16486f,1.10786f,0.4178f],left_rotation:[-0.11277f,-0.94183f,-0.07678f,0.30715f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000019 {start_interpolation:0,interpolation_duration:2,transformation:{translation:[-0.08121f,0.88813f,-0.29716f],left_rotation:[-0.6319f,-0.35633f,-0.55712f,0.40416f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000001a {start_interpolation:0,interpolation_duration:2,transformation:{translation:[-0.08121f,0.88813f,-0.29716f],left_rotation:[-0.6319f,-0.35633f,-0.55712f,0.40416f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}

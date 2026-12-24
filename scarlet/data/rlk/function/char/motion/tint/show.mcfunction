@@ -3,4 +3,4 @@
 execute if score @s pmRed matches 2 run return run function rlk:char/motion/tint/hot
 execute if score @s pmRed matches 1 run function rlk:char/motion/tint/warm
 execute unless score @s pmRed matches 1 as @e[type=minecraft:item_display,tag=rlk_pm,tag=!rlk_pm_weapon] run data merge entity @s {Glowing:0b,shadow_strength:1f,item:{components:{"minecraft:custom_model_data":{colors:[16777215]}}}}
-execute as @e[type=minecraft:item_display,tag=rlk_pm,tag=!rlk_pm_weapon] run data remove entity @s brightness
+execute as @e[type=minecraft:item_display,tag=rlk_pm,tag=!rlk_pm_weapon] run data modify entity @s brightness set value {sky:15,block:9}

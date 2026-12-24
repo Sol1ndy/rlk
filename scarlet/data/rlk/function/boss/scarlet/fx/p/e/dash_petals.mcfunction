@@ -5,5 +5,5 @@ $execute rotated ~ 0 run particle minecraft:cherry_leaves ^ ^0.35 ^$(p1) 0.35 0.
 $execute rotated ~ 0 run particle minecraft:cherry_leaves ^ ^0.35 ^$(p2) 0.35 0.25 0.35 0.03 3 force @a[tag=player]
 $execute rotated ~ 0 run particle minecraft:cherry_leaves ^ ^0.35 ^$(p3) 0.35 0.25 0.35 0.03 3 force @a[tag=player]
 $execute rotated ~ 0 run particle minecraft:cherry_leaves ^ ^0.35 ^$(p4) 0.35 0.25 0.35 0.03 3 force @a[tag=player]
-$execute rotated ~ 0 run particle minecraft:block{block_state:"minecraft:short_grass"} ^ ^0.1 ^$(p1) 0.25 0.05 0.25 0.1 3 force @a[tag=player]
-$execute rotated ~ 0 run particle minecraft:block{block_state:"minecraft:short_grass"} ^ ^0.1 ^$(p3) 0.25 0.05 0.25 0.1 3 force @a[tag=player]
+$execute rotated ~ 0 run particle minecraft:block{block_state:"minecraft:pink_petals"} ^ ^0.4 ^$(p1) 0.25 0.2 0.25 0.1 3 force @a[tag=player]
+$execute rotated ~ 0 run particle minecraft:block{block_state:"minecraft:pink_petals"} ^ ^0.4 ^$(p3) 0.25 0.2 0.25 0.1 3 force @a[tag=player]

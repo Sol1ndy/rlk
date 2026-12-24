@@ -16,7 +16,7 @@
     "fn: the module's function root under F: (default mboss/<id>; a special boss may say boss/<id>). Only the function root moves: entity tags, scoreboards, storage and resource-pack paths keep their mboss names. boss/test is reserved (the test aliases rlk:boss/test/<cmd>)."
   ],
   "arenas": {
-    "hr_field": {"n": 5, "theme": "hr_field", "ver": 1, "cx": 880, "cy": 201, "cz": 8, "r": 28, "walk": 25, "safe": 23,
+    "hr_field": {"n": 5, "theme": "hr_field", "ver": 2, "cx": 880, "cy": 201, "cz": 8, "r": 28, "walk": 25, "safe": 23,
                  "start": {"x": 880.5, "y": 201.0, "z": 31.5, "yaw": 180.0, "pitch": 0.0},
                  "box": {"x0": 832, "y0": 190, "z0": -40, "x1": 928, "y1": 250, "z1": 56},
                  "looks": ["moon", "crimson", "dark"], "oob": {"y0": 198, "y1": 236}}

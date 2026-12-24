@@ -337,17 +337,16 @@ def build(W, ctx):
 AMB_EVERY = (10, 6)
 assert AMB_EVERY[0] in S.CONSTS
 # I1b: the decor props' looks per arena look (PLAN §6.3 / §6.4 / §6.5 "kit props"; core/look/go re-looks them with the job)
-DECO_LOOK = {'moon': ('p1', 'bud'), 'crimson': ('p2', 'bloom'), 'dark': ('off', 'bloom')}
+DECO_LOOK = {'moon': 'bud', 'crimson': 'bloom', 'dark': 'bloom'}
 
 
 def deco(W):
     """core/deco (spawn): the decor props of api.deco() through the kit (fx/prop/*), each an item_display summoned at its
-    point, then rotated, then given its look; tag rlk_hr_deco + rlk_hr_deco_<name>. core/deco_re (reload): the moon halo
-    and the lotus again in the look of the phase (the seat rock only belongs to the intro). Without the kit no prop.
+    point, then rotated, then given its look; tag rlk_hr_deco + rlk_hr_deco_<name>. core/deco_re (reload): the lotus
+    again in the look of the phase (the seat rock only belongs to the intro). Without the kit no prop.
     I1b verification round 2 (m1): the seat rock is summoned at exactly api.SEAT_POS (api.xyz), the point her body spawns on
-    and the intro finds it at; the halo and the lotus keep their old form (the lotus points are never whole)."""
+    and the intro finds it at; the lotus keeps its old form (the lotus points are never whole)."""
     d = api.deco()
-    c = (api.CX, api.CY, api.CZ)
     tg = api.TAGS['deco']
 
     def one(name, pt, yaw, look, exact=False):
@@ -361,25 +360,21 @@ def deco(W):
                 f'execute as @e[type=minecraft:item_display,tag=rlk_hr_dnew] run {cmd}',
                 'tag @e[type=minecraft:item_display,tag=rlk_hr_dnew] remove rlk_hr_dnew']
 
-    halo = d['moon_halo']
-    yaw_halo = yaw_to(halo, c)
-    # F2 (LF-01): the halo's point is whole (889 218 -33): written exactly (api.xyz), else the game puts it 0.5 b east and 0.5 b
-    # further out (1.5 b in front of the moon disc instead of 1 b)
     lotus = []
     for i, p in enumerate(d['lotus']):
         lotus += one('lotus', p, (i * 47) % 360, 'bud')
     seat = d['seat_rock']
     seat_l = one('seat_rock', seat, yaw_to(seat, api.MOON_POS), 'bottle', exact=True)
     kill = [f'kill @e[type=minecraft:item_display,tag={tg}]']
-    W.w('core/deco', ['# The decor props at spawn (PLAN §6.7): the moon halo (p1), 8 lotus buds, the seat rock (bottle).']
-        + kill + one('moon_halo', halo, yaw_halo, 'p1', exact=True) + lotus + seat_l)
+    W.w('core/deco', ['# The decor props at spawn (PLAN §6.7): 8 lotus buds, the seat rock (bottle); the reeds the last fight cut stand again.']
+        + kill + lotus + seat_l + ['function rlk:field/reeds/grow'])
     bloom = []
     for i, p in enumerate(d['lotus']):
         bloom += one('lotus', p, (i * 47) % 360, 'bloom')
-    W.w('core/deco_re', ['# The decor props after a /reload (aux entities are gone): the moon halo and the lotus of the phase (a',
-                         '# look request then sets them to its look, core/look/go).']
-        + kill + [S.gate(f'if score #ph {OBJ} matches ..{PH["p1"]}', x) for x in one('moon_halo', halo, yaw_halo, 'p1', exact=True) + lotus]
-        + [S.gate(f'if score #ph {OBJ} matches {PH["cs1"]}..', x) for x in one('moon_halo', halo, yaw_halo, 'p2', exact=True) + bloom])
+    W.w('core/deco_re', ['# The decor props after a /reload (aux entities are gone): the lotus of the phase (a look request then sets',
+                         '# it to its look, core/look/go).']
+        + kill + [S.gate(f'if score #ph {OBJ} matches ..{PH["p1"]}', x) for x in lotus]
+        + [S.gate(f'if score #ph {OBJ} matches {PH["cs1"]}..', x) for x in bloom])
     W.w('core/deco_seat', ['# The seat rock again (the intro replay).'] + seat_gone() + seat_l)
 
 
@@ -923,13 +918,12 @@ def look_files(W):
             stamp = f'{api.AID}@{api.ARENA["ver"]}:{look}'
             go.append(f'execute if score #hrLook {OBJ} matches {i} unless data storage rlk:mboss {{built_{api.AID}:"{stamp}"}} '
                       f'in minecraft:overworld run {job}')
-    # I1b: the decor props follow the look (PLAN §6.3-6.5 "kit props"): the halo p1 / p2 / off, the lotus bud / bloom
+    # I1b: the decor props follow the look (PLAN §6.3-6.5 "kit props"): the lotus bud / bloom
     for look, i in api.LOOK_ID.items():
-        for name, lk in (('moon_halo', DECO_LOOK[look][0]), ('lotus', DECO_LOOK[look][1])):
-            c = K.prop(name, look=lk)
-            if c:
-                go.append(f'execute if score #hrLook {OBJ} matches {i} as @e[type=minecraft:item_display,'
-                          f'tag={api.TAGS["deco_" + name]}] run {c}')
+        c = K.prop('lotus', look=DECO_LOOK[look])
+        if c:
+            go.append(f'execute if score #hrLook {OBJ} matches {i} as @e[type=minecraft:item_display,'
+                      f'tag={api.TAGS["deco_lotus"]}] run {c}')
     go.append(sset('#hrLook', 0))
     w('core/look/go', go)
     w('core/look', ['# The look request (PLAN §6.6): started at the first tick with no arena job (#mbArBuild 0), so a pause or a',

@@ -1,4 +1,4 @@
-# CS1 (hr_design §3.2): the clash, pushed apart, the hat and the bottle, the petal, 홍련일섬, the crimson field; locked 0-720, skippable 40-560 -> 566.
+# CS1 (hr_design §3.2): the clash, pushed apart, the hat and the bottle, the petal, the cut, the red field; locked 0-720, skippable 40-560 -> 566.
 # The lock of this tick (@s = the body; #sq 0..719 while #sq_cx is not 1): the request the framework holds the
 # player on (#mbCam mb 1, cleared by mboss/main every tick), the actor on the sequence clock, the camera lines.
 # #sq_h = this run has seen the player held. Released after that (a pause, /reload, a relog, a killed stand), or

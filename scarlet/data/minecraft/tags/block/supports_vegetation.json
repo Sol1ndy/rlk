@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:soul_soil",
+    "minecraft:tuff",
+    "minecraft:tuff_bricks",
+    "minecraft:cobbled_deepslate",
+    "minecraft:deepslate_tiles"
+  ]
+}

@@ -10,7 +10,7 @@ boss/scarlet/rig/an/load.mcfunction, the clips' key files and tools/dev/sim/hr/c
              repel 140 = idle2 0, ending 1372 = ev_give 0 (H_POSE) within 0.03 b; repel 129 = ending 0 (the right hand 0.06 b); repel 0 against g_dive's
              last pose: the head and the chest within 0.25 b (the dive's body; the sword is re-gripped on the dive's line: reported)
   states     the hat / sword / scabbard / props states the clips key at the contract's ticks (the key files' stored looks): cs1
-             sheathed at 200 and drawn at 642, the bottle 216-500, the hat off 240-258; repel hat off at 84 and on at 139; intro
+             sheathed at 200 and in her hand from 640 (the cut behind the petal), the bottle 216-500, the hat off 240-258; repel hat off at 84 and on at 139; intro
              bottle 326-424, cup to 712; ending hat on at 20, sheathed at 452, the scabbard in hand from 388
   tracks     her_tracks.json: the 5 staged clips carry every column for len + 1 ticks, the lead-ins are not staged; her root at
              the table's marks = lane H2's sequence moves (cs1 lock f 2.25, repel 88 over the actor, ending 52 half way, the exchange, ...); no root motion in a
@@ -127,9 +127,9 @@ def span(st, key, val):
 
 
 S = {c: states(c) for c in TABLE}
-ok(span(S['cs1'], 'Sw', 'sheathed') == (200, 641) and S['cs1'][642]['Sw'] == 'hand', f'states: cs1 sheathed 200-641, drawn at 642 ({span(S["cs1"], "Sw", "sheathed")})')
+ok(span(S['cs1'], 'Sw', 'sheathed') == (200, 639) and S['cs1'][640]['Sw'] == 'hand', f'states: cs1 sheathed 200-639, in her hand from 640 ({span(S["cs1"], "Sw", "sheathed")})')
 ok(span(S['cs1'], 'Bo', 'hand') == (216, 499), f'states: cs1 the bottle in hand 216-499 ({span(S["cs1"], "Bo", "hand")})')
-ok(span(S['cs1'], 'Hat', 'hand') == (240, 257) and S['cs1'][258]['Hat'] == 'worn', f'states: cs1 the hat off 240, on 258 ({span(S["cs1"], "Hat", "hand")})')
+ok(all(s['Hat'] == 'worn' for s in S['cs1']), f'states: cs1 the hat stays on her head ({span(S["cs1"], "Hat", "hand")})')
 ok(all(s['Sc'] == 'hip' for c in ('intro', 'intro_end', 'cs1', 'repel', 'lead60', 'lead5', 'lead_re') for s in S[c]), 'states: the scabbard stays at the hip outside the ending')
 ok(span(S['repel'], 'Hat', 'world') == (84, 130) and span(S['repel'], 'Hat', 'hand') == (131, 138) and S['repel'][139]['Hat'] == 'worn', f'states: repel hat off 84, taken up 131, on 139 ({span(S["repel"], "Hat", "world")})')
 ok(span(S['intro'], 'Bo', 'hand') == (326, 423) and span(S['intro'], 'Cu', 'hand') == (0, 711), f'states: intro the bottle 326-423, the cup to 711 ({span(S["intro"], "Bo", "hand")}, {span(S["intro"], "Cu", "hand")})')
@@ -181,7 +181,7 @@ RIM_R = {'cup': .074, 'bottle': .0}    # tools/scarlet_geometry.mjs CUP.r; the b
 # ---- drinks (round W) ------------------------------------------------------------------------------------------------------------------
 def drink(clip, prop, lift, at_lips, tilt, level_by, rim_max, tilt_min):
     """lift: (t0, t1) the vessel rises to her lips; at_lips: (t0, t1) the rim at her mouth; tilt: (t0, t1) the held tilt;
-    level_by: the tick it is upright again (still at her lips)."""
+    level_by: the tick it is upright again (still at her lips); None: the shot is cut while she drinks."""
     c = TR['clips'][clip]
     if 'mouth' not in c or prop not in c:
         ok(False, f'drinks: {clip} her_tracks has no mouth / {prop} column (rig builder)')
@@ -199,8 +199,9 @@ def drink(clip, prop, lift, at_lips, tilt, level_by, rim_max, tilt_min):
         w = [v[k] - a * U[k] for k in range(3)]
         n = math.sqrt(sum(x * x for x in w)) or 1
         return math.dist(M[t], [C[k] + w[k] / n * RIM_R[prop] for k in range(3)])
-    ok(all(P[t] for t in range(lift[0], level_by + 1)), f'drinks: {clip} the {prop} in her hand {lift[0]}-{level_by}')
-    if not all(P[t] for t in range(lift[0], level_by + 1)):
+    last = level_by or tilt[1]
+    ok(all(P[t] for t in range(lift[0], last + 1)), f'drinks: {clip} the {prop} in her hand {lift[0]}-{last}')
+    if not all(P[t] for t in range(lift[0], last + 1)):
         return
     lv = max(up_ang(t) for t in range(lift[0], lift[1] + 1))
     ok(lv <= 20, f'drinks: {clip} the {prop} is lifted upright {lift[0]}-{lift[1]} (tilt <= 20 deg: {lv:.0f})')
@@ -211,11 +212,11 @@ def drink(clip, prop, lift, at_lips, tilt, level_by, rim_max, tilt_min):
     ok(tl >= tilt_min, f'drinks: {clip} tipped back {tilt[0]}-{tilt[1]} (>= {tilt_min} deg: least {tl:.0f})')
     # the head goes back with it: her head's pitch is not tracked; its top moves back (toward her back) against the lift's end
     hb = (H[tilt[0]][1] - M[tilt[0]][1]) - (H[lift[1]][1] - M[lift[1]][1])
-    ok(up_ang(level_by) <= 25, f'drinks: {clip} upright again by {level_by} ({up_ang(level_by):.0f} deg)')
+    if level_by: ok(up_ang(level_by) <= 25, f'drinks: {clip} upright again by {level_by} ({up_ang(level_by):.0f} deg)')
     return hb
 
 
-drink('cs1', 'bottle', (446, 457), (457, 490), (468, 484), 491, .08, 60)
+drink('cs1', 'bottle', (446, 457), (457, 499), (468, 499), None, .08, 60)
 drink('intro', 'cup', (590, 602), (602, 644), (615, 636), 646, .08, 40)
 print(f'test_cine: {n - len(fails)} / {n} ok' + ('' if not fails else f', {len(fails)} FAILED'))
 sys.exit(1 if fails else 0)

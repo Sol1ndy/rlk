@@ -12,4 +12,6 @@ execute if score #btTp cb matches 1 run function rlk:player/def/beat/st/tp_off
 tag @e[tag=rlk_bt_atk] remove rlk_bt_atk
 kill @e[type=minecraft:marker,tag=rlk_bt_pt]
 execute as @a[tag=player] run attribute @s minecraft:movement_speed modifier remove rlk:beat_fov
+execute as @a[tag=player] run function rlk:view/post/parry_off
+execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] if score @s hrRigForm matches 7 run function rlk:boss/scarlet/rig/look/form/normal
 execute as @a[tag=player,limit=1] run function rlk:char/motion/beat/off

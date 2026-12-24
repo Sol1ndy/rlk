@@ -25,4 +25,4 @@ execute if score #pt hr matches 20 run function rlk:boss/scarlet/p/a1/k/20
 execute if score #pt hr matches 21 run function rlk:boss/scarlet/p/a1/k/21
 execute if score #pt hr matches 22 run function rlk:boss/scarlet/p/a1/k/22
 execute if score #pt hr matches 23 run function rlk:boss/scarlet/p/a1/k/23
-execute if score #pt hr matches 24 run scoreboard players set #done hr 1
+execute if score #pt hr matches 24 run function rlk:boss/scarlet/p/a1/k/24

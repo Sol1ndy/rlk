@@ -9,5 +9,5 @@ execute if score #sq hr matches 36..53 run return run function rlk:boss/scarlet/
 execute if score #sq hr matches 54..58 run return run function rlk:boss/scarlet/seq/repel/kb/54_58
 execute if score #sq hr matches 59..63 run return run function rlk:boss/scarlet/seq/repel/kb/59_63
 execute if score #sq hr matches 64..68 run return run function rlk:boss/scarlet/seq/repel/kb/64_68
-execute if score #sq hr matches 69..110 run return run function rlk:boss/scarlet/seq/repel/kb/69_110
-execute if score #sq hr matches 129..140 run return run function rlk:boss/scarlet/seq/repel/kb/129_140
+execute if score #sq hr matches 69..101 run return run function rlk:boss/scarlet/seq/repel/kb/69_101
+execute if score #sq hr matches 110..140 run return run function rlk:boss/scarlet/seq/repel/kb/110_140

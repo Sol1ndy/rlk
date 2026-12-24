@@ -33,7 +33,7 @@ execute if score #pt hr matches 33 run function rlk:boss/scarlet/p/ult/k/33
 execute if score #pt hr matches 34 run function rlk:boss/scarlet/p/ult/k/34
 execute if score #pt hr matches 35 as @e[type=minecraft:item_display,tag=rlk_hr_tr_ultb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.7987f,1.1256f,-0.0907f],left_rotation:[-0.6394f,0.5431f,-0.302f,0.4528f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 36 as @e[type=minecraft:item_display,tag=rlk_hr_tr_ultb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8045f,1.1141f,-0.0903f],left_rotation:[-0.6468f,0.5416f,-0.2855f,0.4548f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute if score #pt hr matches 37 as @e[type=minecraft:item_display,tag=rlk_hr_tr_ultb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8103f,1.1025f,-0.0899f],left_rotation:[-0.654f,0.5398f,-0.2688f,0.4567f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 37 run function rlk:boss/scarlet/p/ult/k/37
 execute if score #pt hr matches 38 as @e[type=minecraft:item_display,tag=rlk_hr_tr_ultb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8167f,1.0908f,-0.0895f],left_rotation:[-0.6575f,0.5389f,-0.2602f,0.4578f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 39 as @e[type=minecraft:item_display,tag=rlk_hr_tr_ultb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8306f,1.0856f,-0.0941f],left_rotation:[-0.6561f,0.5385f,-0.2637f,0.4583f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 40 run function rlk:boss/scarlet/p/ult/k/40
@@ -51,4 +51,5 @@ execute if score #pt hr matches 51 run function rlk:boss/scarlet/p/ult/k/51
 execute if score #pt hr matches 52 run function rlk:boss/scarlet/p/ult/k/52
 execute if score #pt hr matches 53 run function rlk:boss/scarlet/p/ult/k/53
 execute if score #pt hr matches 54 run function rlk:boss/scarlet/p/ult/k/54
+execute if score #pt hr matches 55 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_47]
 execute if score #pt hr matches 58 run scoreboard players set #done hr 1

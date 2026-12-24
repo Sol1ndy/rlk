@@ -457,7 +457,7 @@ def dust(at, spread, scale, count, speed=0, col=(0.89, 0.965, 1.0)):
 
 
 def design():
-    G = 0.04                                          # height of the floor cards
+    G = 0.62                                          # height of the floor cards: on the reeds' tips (MARK_H of tools/mboss_scarlet/api.py)
     # ---- 준비 자세
     fx('ready', '준비 자세를 잡은 틱: 칼을 쥔 손의 짧은 별빛.',
        [spark(T(0, 'flare', 3), (-0.57, 0.92, 0.34), 0.45)],
@@ -710,11 +710,11 @@ def design():
         spark(T(0, '', 1, 'flake_0', 3, 'flake_1', 8), (0, 0.2, 0), 2.0, grow=(3, 5, 0.6, (0, 0.2, 0)))],
        sounds=[snd('entity.player.attack.knockback', 0.78, 0.9), snd('block.bone_block.hit', 0.65, 0.6)])
     fx('cancel', '패턴을 끊은 틱: 몸 둘레로 퍼지는 충격 고리와 깨지는 소리.',
-       [floor(T(0, 'shock', 5), (0, 0.05, 0), 1.4, grow=(1, 4, 1.05)), spark(T(0, 'ring', 5), (0, 1.1, 0), 1.0, grow=(1, 4, 1.7))],
+       [floor(T(0, 'shock', 5), (0, G + 0.01, 0), 1.4, grow=(1, 4, 1.05)), spark(T(0, 'ring', 5), (0, 1.1, 0), 1.0, grow=(1, 4, 1.7))],
        sounds=[snd('block.glass.break', 0.6, 0.8), snd('block.anvil.place', 0.3, 1.6), snd('block.respawn_anchor.deplete', 0.3, 1.8)])
     fx('down', '적이 넉다운된 틱: 바닥의 큰 고리와 먼지.',
-       [floor(T(0, 'floor', 4), (0, 0.04, 0), 5.0, tint=ICE), floor(T(0, 'shock', 6), (0, 0.07, 0), 1.6, grow=(1, 5, 1.35)),
-        floor(T(0, '', 1, 'tend_0', 3, 'tend_1', 5, 'tend_2', 8), (0, 0.06, 0), 4.4), spark(T(0, 'dust', 5), (0, 0.45, 0), 0.9, grow=(1, 4, 1.3))],
+       [floor(T(0, 'floor', 4), (0, G, 0), 5.0, tint=ICE), floor(T(0, 'shock', 6), (0, G + 0.03, 0), 1.6, grow=(1, 5, 1.35)),
+        floor(T(0, '', 1, 'tend_0', 3, 'tend_1', 5, 'tend_2', 8), (0, G + 0.02, 0), 4.4), spark(T(0, 'dust', 5), (0, 0.45, 0), 0.9, grow=(1, 4, 1.3))],
        sounds=[snd('entity.ravager.step', 0.6, 0.8), snd('block.anvil.land', 0.5, 0.8), snd('entity.generic.big_fall', 0.8, 0.8), snd('entity.player.attack.strong', 1.2, 0.7)])
 
     # ---- 플레이어의 넉다운

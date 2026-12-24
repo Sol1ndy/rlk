@@ -81,14 +81,14 @@ def want(n):
 
 # ---- the design's tables (hr_design §3, written out: the test must not read them back from the code under test) -----------
 # (HF-B, HB-06) every line on a shot close on her: CS0 I10b (690), I12a (790, the silhouette I12 now 820-838), I13 from 838,
-# I14 960-980, I14b (980), I15 tracking; CS1 S4b (110), S11 close on her to 654 (S13 from 654); the ending E9b (420), E14b
+# I14 960-980, I14b (980), I15 tracking; CS1 S4b (110), S10 close on her to 640, the field from 640; the ending E9b (420), E14b
 # (910), E15 from 1038; the coda E4 / E30 / E52 (the opposite stand of the ending's last shot first)
 CUTS = {
     'intro': [(0, 1), (76, 2), (110, 1), (170, 2), (250, 1), (320, 2), (350, 1), (460, 2), (536, 1), (666, 2), (690, 1), (750, 2),
               (790, 1), (820, 2), (838, 1), (960, 2), (980, 1), (1040, 2), (1230, 1), (1260, 2), (1290, 1), (1350, 2), (1406, 1)],
     # (round W) cs1: S2 from 9 (S1 holds the lunge), S5 from above 180 + S5b the waiting actor 198, S9b the drink 446
     'cs1': [(0, 1), (9, 2), (34, 1), (84, 2), (110, 1), (180, 2), (198, 1), (220, 2), (276, 1), (340, 2), (380, 1), (446, 2), (500, 1),
-            (608, 2), (654, 1)],
+            (640, 2)],
     'repel': [(0, 1), (42, 2), (52, 1), (68, 2), (78, 1), (102, 2), (118, 1), (132, 2)],      # (round W: R8 from 118)
     # (round W: E1 holds the lunge to 54; the exchange on the ground 212-312 in close shots; E7 the landing from 312)
     # (round Y: E4 the standoff 150, her coil 166, the burst 178; the cut on the impact 190)
@@ -100,14 +100,14 @@ CUTS = {
 LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 140, 'lead5': 116, 'lead_re': 60, 'ending': 1372, 'event': 120}
 LOCK = {'intro': (0, 1440), 'cs1': (0, 720), 'repel': (0, 140), 'ending': (0, 1373), 'event': (0, 118)}
 LINE_T = {'intro': {1: 258, 2: 340, 3: 462, 4: 540, 5: 690, 6: 838, 7: 906, 8: 980, 9: 1044, 10: 1140, 11: 1294},
-          'cs1': {13: 110, 14: 232, 15: 578, 16: 618},
+          'cs1': {13: 110, 14: 232, 15: 586, 16: 634},
           'ending': {17: 420, 18: 486, 19: 628, 20: 716, 21: 910, 22: 1082, 23: 1230}}
 LINE_SPAN = {1: 54, 2: 60, 3: 60, 4: 84, 5: 130, 6: 64, 7: 44, 8: 44, 9: 90, 10: 70, 11: 62, 13: 52, 14: 40, 15: 36, 16: 36,
              17: 58, 18: 66, 19: 42, 20: 118, 21: 128, 22: 128, 23: 88}
 GOLD = 'gold' if api.K.ovl('gold', 0, 1, 1) else 'white'       # the stand-in while lane H2c's glyph is missing
 # (round W, T3-HAND-1: every hand-back to the fight under a short black: 1435 / 715 / 135)
-OVL = {'intro': [(0, 'black', 0, 34, 8), (1435, 'black', 3, 5, 5)], 'cs1': [(0, 'white', 0, 2, 2), (10, GOLD, 0, 1, 2), (642, 'negative', 0, 3, 0),
-                                                                          (645, 'pinkwhite', 0, 3, 4), (650, 'red_tint', 0, 4, 20), (715, 'black', 3, 5, 5)],
+OVL = {'intro': [(0, 'black', 0, 34, 8), (1435, 'black', 3, 5, 5)], 'cs1': [(0, 'white', 0, 2, 2), (10, GOLD, 0, 1, 2),
+                                                                          (716, 'black', 2, 4, 3)],
        'repel': [(0, GOLD, 0, 4, 3), (135, 'black', 3, 5, 5)],
        'ending': [(0, 'white', 0, 2, 1), (70, GOLD, 0, 1, 2), (190, GOLD, 0, 6, 6), (228, GOLD, 0, 1, 2), (262, GOLD, 0, 1, 2), (286, GOLD, 0, 3, 6)],
        'event': [(110, 'black', 6, 16, 0)], 'lead60': [], 'lead5': [], 'lead_re': []}
@@ -303,7 +303,7 @@ def static():
     else:
         ttl = [(p.relative_to(SQ).as_posix(), ln) for p in files for ln in fn_lines(p) if 'mboss/title' in ln]
         ck('S5 she has no name in the registry: no title is shown', not ttl, str(ttl[:3]))
-    ck('S5 the crimson look request and the rig\'s P2 accents at cs1 660', has('cs1', 660, '#hrLook hr 2') and has('cs1', 660, 'rig/look/phase/p2'))
+    ck('S5 the crimson look request and the rig\'s P2 accents at cs1 626', has('cs1', 626, '#hrLook hr 2') and has('cs1', 626, 'rig/look/phase/p2'))
     ck('S5 intro_end starts at 1290 (the skip target); the rock and the props go at 1052',
        has('intro', 1290, 'rig/play/intro_end') and has('intro', 1052, 'rig/look/props/none'))
 
@@ -609,8 +609,6 @@ def run():
                 stray += [(sn_, t, by_[t]['live'], by_[t].get('texts')) for t in sorted(by_) if by_[t]['held']
                           and any(c != by_[t]['live'] for c, _tg, _x in by_[t].get('texts', []))]
             ck(f'X1 {key} (WC 7): no text on any camera but the live one on any held tick', not stray, str(stray[:3]))
-            if key == 'cs1':
-                petal_checks(parts['cs1'], rows, L)
             if key == 'ending':
                 n_line = sum(1 for r in rows if r['line'] and not r['gone'])
                 ck('F2 ... the ending\'s lines 17-23 and the coda\'s 24 / 25 (while she is there) were measured', n_line >= 600, str(n_line))
@@ -628,91 +626,6 @@ def run():
             ck(f'R8 {key} hand-back: the avatar where it stood, she 9.0 b ahead facing it',
                abs(math.dist(b.pos[::2], av.pos[::2]) - 9.0) < 0.05
                and ang(b.rot[0], math.degrees(math.atan2(-(av.pos[0] - b.pos[0]), av.pos[2] - b.pos[2]))) < 0.5, f'{av.pos} {b.pos} {b.rot}')
-
-
-def petal_checks(by, rows, L):
-    """(round W, WC 2; the user: the petal too small, cut hanging in the air) the S11 petal on the live camera's picture at a
-    field of view of 90 (the user's): it enters from above and falls with a sway for >= 1.5 s before the cut, is still
-    falling at the cut, is >= 60 px tall at 1080p there, her blade passes through it on that tick, its halves fall on apart;
-    no petal card over her face on a line tick (any field of view: the projection scales alike)."""
-    import framing as FR
-    tracks = json.loads((DP / 'tools/dev/sim/hr/cine/her_tracks.json').read_text())['clips']
-    tag, ta, tb = SEQ.PETAL[2], SEQ.PETAL[2] + '_a', SEQ.PETAL[2] + '_b'
-    cut, fall, art = SEQ.CUT_T, SEQ.PETAL_FALL, SEQ.PETAL_ART
-    tv = math.tan(math.radians(45))
-
-    def prop(t, tg):
-        return next((p for p in by.get(t, {}).get('props', []) if tg in p['tags']), None)
-
-    def scr(t, p):
-        """(sx, sy in -1..1, depth, height px at 1080p) of a prop card on the live camera's picture at FOV 90."""
-        eye, rot = by[t]['cam'][by[t]['live']]
-        f, r, u = CS_basis(rot)
-        d = [p['pos'][i] - eye[i] for i in range(3)]
-        z = sum(d[i] * f[i] for i in range(3))
-        if z <= 0.05:
-            return None
-        return (sum(d[i] * r[i] for i in range(3)) / (z * tv * 16 / 9), sum(d[i] * u[i] for i in range(3)) / (z * tv), z,
-                art[1] * p['scale'] / (z * tv) * 540)
-    ys = [(t, prop(t, tag)) for t in range(cut - fall, cut + 1)]
-    ok_all = all(p is not None for _t, p in ys)
-    dy = [ys[i + 1][1]['pos'][1] - ys[i][1]['pos'][1] for i in range(len(ys) - 1)] if ok_all else []
-    ck(f'P1 the petal falls from {cut - fall} to the cut at {cut}: down every tick ({min(dy, default=0):.3f}..{max(dy, default=0):.3f} b / t), '
-       f'still falling at the cut', ok_all and dy and max(dy) < -0.03 and dy[-1] < -0.03, str(dy[:4]))
-    vis = [t for t, p in ys if p and scr(t, p) and abs(scr(t, p)[0]) < 1 and abs(scr(t, p)[1]) < 1]
-    first = scr(vis[0], prop(vis[0], tag)) if vis else None
-    ck(f'P2 ... in the picture (FOV 90) for {len(vis)} t >= 30 (1.5 s) before the cut, entering from above (first seen at sy '
-       f'{first[1] if first else None})', len(vis) >= 30 and vis[-1] == cut and first is not None and first[1] > 0.6 and all(vis[i + 1] == vis[i] + 1 for i in range(len(vis) - 1)))
-    sx = [scr(t, prop(t, tag))[0] for t in vis]
-    ck(f'P2 ... with a visible sway (the picture x of its centre turns {sum(1 for i in range(1, len(sx) - 1) if (sx[i] - sx[i - 1]) * (sx[i + 1] - sx[i]) < 0)} times, '
-       f'{(max(sx) - min(sx)) * 960 if sx else 0:.0f} px wide)', sx and (max(sx) - min(sx)) * 960 >= 40
-       and sum(1 for i in range(1, len(sx) - 1) if (sx[i] - sx[i - 1]) * (sx[i + 1] - sx[i]) < 0) >= 2)
-    pc = prop(cut, tag)
-    h = scr(cut, pc)[3] if pc and scr(cut, pc) else 0
-    ck(f'P3 ... at the cut it is {h:.0f} px tall at 1080p, FOV 90 (>= 60; {h * math.tan(math.radians(45)) / math.tan(math.radians(55)):.0f} at 110)', h >= 60)
-    rc = by[cut]
-    hilt, tip = FR.her_point(tracks, 'cs1', rc, 'hilt'), FR.her_point(tracks, 'cs1', rc, 'tip')
-    dist = seg_dist(pc['pos'], hilt, tip) if pc and hilt and tip else 9
-    ck(f'P4 ... her blade passes through it on the cut tick ({dist:.3f} b from its centre to the blade, <= 0.15)', dist <= 0.15)
-    ha = [prop(cut + k, ta) for k in range(1, SEQ.HALF_T)]
-    hb = [prop(cut + k, tb) for k in range(1, SEQ.HALF_T)]
-    okh = all(ha) and all(hb)
-    da = [ha[i + 1]['pos'][1] - ha[i]['pos'][1] for i in range(len(ha) - 1)] if okh else [0]
-    db = [hb[i + 1]['pos'][1] - hb[i]['pos'][1] for i in range(len(hb) - 1)] if okh else [0]
-    gap = [math.dist(a['pos'], b['pos']) for a, b in zip(ha, hb)] if okh else [0]
-    ck(f'P5 the halves fall on (each down every tick until the floor) and apart ({gap[0]:.2f} -> {gap[-1]:.2f} b)',
-       okh and all(v < 0 or abs(a['pos'][1] - 201.0 - SEQ.HALF_FLOOR) < 0.02 for v, a in zip(da, ha[1:])) and all(v < 0 or abs(b['pos'][1] - 201.0 - SEQ.HALF_FLOOR) < 0.02 for v, b in zip(db, hb[1:]))
-       and gap[-1] > gap[0] + 0.3 and prop(cut + SEQ.HALF_T, ta) is None and prop(cut + 1, tag) is None)
-    # no petal card over her face while a line plays
-    over = []
-    for r in rows:
-        if not r['line'] or r['seq'] != 'cs1' or r['her'] is None or r['her'][0] is None:
-            continue
-        t = r['sq']
-        hx, hy, hz = FR.at_fov(r['her'], 90)
-        hr = FR.HEAD_R / (hz * tv)
-        for p in by[t].get('props', []):
-            q = scr(t, p)
-            if q is None:
-                continue
-            pw, ph = art[0] * p['scale'] / (q[2] * tv) / 2, art[1] * p['scale'] / (q[2] * tv) / 2
-            if abs(q[0] * 16 / 9 - hx * 16 / 9) < pw + hr and abs(q[1] - hy) < ph + hr and q[2] < hz:
-                over.append((t, p['tags']))
-    ck('P6 no petal card lies over her face (before it) on any line tick of CS1', not over, str(over[:4]))
-
-
-def CS_basis(rot):
-    y, p = math.radians(rot[0]), math.radians(rot[1])
-    f = (-math.sin(y) * math.cos(p), -math.sin(p), math.cos(y) * math.cos(p))
-    r = (-math.cos(y), 0.0, -math.sin(y))
-    u = (r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0])
-    return f, r, u
-
-
-def seg_dist(p, a, b):
-    ab = [b[i] - a[i] for i in range(3)]
-    u = max(0.0, min(1.0, sum((p[i] - a[i]) * ab[i] for i in range(3)) / max(1e-9, sum(v * v for v in ab))))
-    return math.dist(p, [a[i] + ab[i] * u for i in range(3)])
 
 
 # ============================================================================================================ stages

@@ -7,8 +7,10 @@
     up of 1 with head room, a level step, a drop of any depth; walls / slabs / leaves count as full blocks, which only
     adds reach) with the arena gap open reaches only the walkable valley floor (field_terrain.walkable, at any height:
     the floor boulders), the gap and the arena walk disc; it never leaves the map grid
- b  light: every feet cell of that flood on the valley floor (y 201) has block light >= 6 (an independent flood from
-    every light block / froglight of the map: full blocks stop it, leaves and water take one more)
+ b  light: every feet cell of that flood on the floor of the day valley (y 201, south of build_field.APPROACH_Z) has block light
+    >= 6 (an independent flood from every light block / froglight of the map: full blocks stop it, leaves and water take one
+    more). The last steps of the path and the arena are night: no hidden light there, the lanterns of rlk:field/approach/dress
+    stand beside the path, and the crown that rlk:field/cards/ensure looks at is there
  c  the gates: with gate n closed (its close function applied) the flood from the spawn never passes it (no feet cell
     farther along the path than the gate), and with it open again the whole floor is reachable; every close function
     (gates 1-4, the arena gap) first fails while a creature touches its cells (no one shut inside blocks)
@@ -16,7 +18,8 @@
     box's wild ring are not lit: nothing may spawn there) and starts the sky loop; the generated rlk:field/sky functions,
     run line by line, give field_terrain.sky_clock for every z and arena look; every valley clock is on the new-moon day
     (96000..119999) and never runs backwards along the path; the arena clocks are new-moon midnights; timeline
-    rlk:arena_sky (in the tag minecraft:in_overworld) is clear at every clock but the crimson / dark plateaus
+    rlk:arena_sky (in the tag minecraft:in_overworld) is clear at every clock of the day valley, comes in on the last steps to
+    the arena and gives the nights of build_field.NIGHT at the clocks of the three looks
     (python3 tools/field_check.py --sky: only d, no grid)
  e  the leap of 라이징 브레이크 (5 b, player/sk/b2): nothing over the path to stand on at y 203 or above (a second leap from
     there would pass the barrier band), and every closed gate is higher than a leap from every place to stand on beside it
@@ -45,11 +48,11 @@ def check(name, ok, info=''):
         FAILS.append(name)
 
 
-PASS = ('air', 'light', 'short_dry_grass', 'tall_dry_grass', 'crimson_roots', 'firefly_bush', 'short_grass', 'tall_grass', 'fern',
+PASS = ('air', 'light', 'pink_petals', 'short_dry_grass', 'tall_dry_grass', 'crimson_roots', 'firefly_bush', 'short_grass', 'tall_grass', 'fern',
         'large_fern', 'bush', 'dandelion', 'poppy', 'oxeye_daisy', 'azure_bluet', 'cornflower', 'wildflowers', 'leaf_litter',
         'moss_carpet', 'pale_moss_carpet', 'lily_pad', 'structure_void')
-LIGHT_THIN = ('_slab', '_stairs', '_wall', '_fence', 'iron_bars', 'bamboo', 'barrier', 'lily_pad', 'big_dripleaf', 'carpet')
-EMIT = {'ochre_froglight': 15, 'pearlescent_froglight': 15, 'lantern': 15, 'firefly_bush': 2}
+LIGHT_THIN = ('_grate', '_slab', '_stairs', '_wall', '_fence', 'iron_bars', 'bamboo', 'barrier', 'lily_pad', 'big_dripleaf', 'carpet')
+EMIT = {'verdant_froglight': 15, 'lantern': 15, 'firefly_bush': 2}
 
 
 def classes(g):
@@ -132,6 +135,10 @@ def reach(g, coll, start):
     return seen, out
 
 
+def name_at(g, x, y, z):
+    return g.names[g.a[x - g.x0, y - P.Y0, z - g.z0]]
+
+
 def apply(g, lines):
     for ln in lines:
         t = ln.split()
@@ -139,10 +146,12 @@ def apply(g, lines):
             g.set(int(t[1]), int(t[2]), int(t[3]), t[4])
         elif t[0] == 'fill':
             x0, y0, z0, x1, y1, z1 = map(int, t[1:7])
+            only = t[9] if len(t) > 9 and t[8] == 'replace' else None                   # a block without states
             for x in range(x0, x1 + 1):
                 for y in range(y0, y1 + 1):
                     for z in range(z0, z1 + 1):
-                        g.set(x, y, z, t[7])
+                        if only is None or name_at(g, x, y, z).split('[')[0] == only:
+                            g.set(x, y, z, t[7])
 
 
 def fn_lines(rel):
@@ -197,7 +206,7 @@ def _ev(state, rel, look):
 
 def _cmd(state, t, look):
     if t[0] == 'function':
-        if len(t) == 2:
+        if len(t) == 2 and not t[1].startswith(('rlk:field/cards/', 'rlk:field/reeds/')):       # neither moves the clock
             _ev(state, t[1].split(':')[1], look)
     elif t[:2] == ['scoreboard', 'players']:
         op, a = t[2], t[3]
@@ -236,6 +245,11 @@ def _key_at(keys, tick, period):
     raise ValueError(tick)
 
 
+def _step(keys, tick, period):
+    """the alpha of a timeline track at a tick: 0 or 1 on its plateaus, between them the ramp"""
+    return _key_at([{'ticks': t, 'value': v} for t, v in keys], tick, period)
+
+
 def check_sky():
     init = fn_lines('field/init')
     miss = [g for g in BF.GAMERULES if f'gamerule {g} false' not in init]
@@ -262,22 +276,24 @@ def check_sky():
     per = tl['period_ticks']
     tr = tl['tracks']
     probs = []
-    for c in sorted(set(clocks) | {arena['moon']}):
-        for k in ('minecraft:visual/sky_color', 'minecraft:visual/fog_color'):
-            if not _key_at(tr[k]['keyframes'], c, per).startswith('#00'):
+    come = BF.NIGHT_FROM
+    names = {'sky_color': 'sky', 'fog_color': 'fog', 'sky_light_color': 'light', 'sky_light_factor': 'strength',
+             'ambient_light_color': 'ambient', 'star_brightness': 'stars'}
+    for k, field in names.items():
+        keys = tr['minecraft:visual/' + k]['keyframes']
+        alpha = [(k0['ticks'], (int(k0['value'][1:3], 16) / 255 if isinstance(k0['value'], str) else k0['value']['alpha'])) for k0 in keys]
+        for c in sorted(set(clocks)):
+            if c <= come and _step(alpha, c, per) != 0:
                 probs.append((c, k))
-        if _key_at(tr['minecraft:visual/star_brightness']['keyframes'], c, per) != 1.0:
-            probs.append((c, 'stars'))
-    for lk, want in (('crimson', BF.SKY_CRIMSON), ('dark', BF.SKY_DARK)):
-        got = tuple(_key_at(tr[k]['keyframes'], arena[lk], per) for k in ('minecraft:visual/sky_color', 'minecraft:visual/fog_color'))
-        if got != want:
-            probs.append((lk, got))
-    if _key_at(tr['minecraft:visual/star_brightness']['keyframes'], arena['dark'], per) != 0.0:
-        probs.append(('dark', 'stars'))
+        for lk in ('moon', 'crimson', 'dark'):
+            at = [k0['value'] for k0 in keys if k0['ticks'] == arena[lk]]
+            want = BF.NIGHT[lk][field]
+            if at != ['#ff' + want[1:] if isinstance(want, str) else {'value': want, 'alpha': 1}] or _step(alpha, arena[lk] + 400, per) != 1:
+                probs.append((lk, k, at))
     cl = tr['minecraft:visual/cloud_color']
     if cl['modifier'] != 'multiply' or any(not k['value'].startswith('#00') for k in cl['keyframes']):
         probs.append(('clouds', cl))
-    check('d timeline rlk:arena_sky: clear at the valley / moon clocks, crimson / black at the look clocks, no clouds, in the tag',
+    check('d timeline rlk:arena_sky: clear at the clocks of the day valley, the nights of the looks at their clocks, no clouds, in the tag',
           not probs and tag['values'] == ['rlk:arena_sky'] and tl['clock'] == 'minecraft:overworld', probs[:4])
 
 
@@ -335,6 +351,15 @@ def main():
     check_sky()
     check_guards()
     g = P.load('moon')
+    leaf = BF.A.outer_leaf()
+    check(f'b the leaf {leaf} of a crown outside the arena box is as the valley builds it', 'cherry_leaves' in name_at(g, *leaf)
+          and 'distance=1,' in name_at(g, *leaf) + ',', name_at(g, *leaf))
+    apply(g, fn_lines('field/approach/dress'))
+    z0, z1 = BF.APPROACH_Z
+    hid = [(int(i) + g.x0, int(j) + P.Y0, int(k) + g.z0) for n, nm in enumerate(g.names) if nm.startswith('minecraft:light[')
+           for i, j, k in zip(*np.nonzero(g.a == n)) if int(k) + g.z0 <= z1]
+    check(f'b no hidden light at z <= {z1}, the {len(BF.POSTS)} lanterns beside the approach stand', not hid
+          and all('verdant_froglight' in name_at(g, x, y + 1, z) for x, y, z in BF.posts()), hid[:4])
     apply(g, fn_lines('field/gate/arena/open'))
     coll, opq, damp, emit = classes(g)
     sp = BF.spawn_point()
@@ -356,9 +381,9 @@ def main():
     check_leap(g, coll)
     lv = flood_light(g, opq, damp, emit)
     dark = sorted((c[0] + g.x0, c[1] + P.Y0, c[2] + g.z0, int(lv[c])) for c in seen
-                  if c[1] + P.Y0 == 201 and T.walkable(c[0] + g.x0, c[2] + g.z0) and lv[c] < 6)
-    vals = [int(lv[c]) for c in seen if c[1] + P.Y0 == 201 and T.walkable(c[0] + g.x0, c[2] + g.z0)]
-    check(f'b every floor feet cell has block light >= 6 (min {min(vals)}, mean {sum(vals) / len(vals):.1f})', not dark, dark[:6])
+                  if c[1] + P.Y0 == 201 and c[2] + g.z0 > z1 and T.walkable(c[0] + g.x0, c[2] + g.z0) and lv[c] < 6)
+    vals = [int(lv[c]) for c in seen if c[1] + P.Y0 == 201 and c[2] + g.z0 > z1 and T.walkable(c[0] + g.x0, c[2] + g.z0)]
+    check(f'b every floor feet cell of the day valley has block light >= 6 (min {min(vals)}, mean {sum(vals) / len(vals):.1f})', not dark, dark[:6])
     for n in sorted(T.GATE_STYLE):
         g2 = P.load('moon')
         apply(g2, fn_lines(f'field/gate/{n}/close'))

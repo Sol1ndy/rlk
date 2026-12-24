@@ -44,4 +44,5 @@ execute if score #pt hr matches 35 run function rlk:boss/scarlet/p/a3s/k/35
 execute if score #pt hr matches 36 run function rlk:boss/scarlet/p/a3s/k/36
 execute if score #pt hr matches 37 run function rlk:boss/scarlet/p/a3s/k/37
 execute if score #pt hr matches 38 run function rlk:boss/scarlet/p/a3s/k/38
+execute if score #pt hr matches 39 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3s_31]
 execute if score #pt hr matches 40 run scoreboard players set #done hr 1

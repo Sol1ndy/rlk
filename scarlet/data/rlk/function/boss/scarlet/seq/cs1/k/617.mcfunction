@@ -1,2 +1,3 @@
 # cs1: the timeline at #sq 617 (@s = the body).
-execute as @e[type=minecraft:item_display,tag=rlk_hr_sqp_3,limit=1] at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 positioned ^0.901 ^2.57 ^1.15 run tp @s ~ ~ ~
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^1.5 ^0 run playsound minecraft:block.beacon.deactivate hostile @a[tag=player] ~ ~ ~ 0.8 0.5 0.27
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^1.5 ^0 run playsound minecraft:entity.warden.sonic_charge hostile @a[tag=player] ~ ~ ~ 0.2 0.5 0

@@ -2,7 +2,7 @@
 # shadow helper (…40) in the rest pose, re-applies the stored form / phase / blade / face / hands, and queues idle.
 function rlk:boss/scarlet/rig/init
 function rlk:boss/scarlet/rig/kill
-execute unless score @s hrRigForm matches 0..1 run scoreboard players set @s hrRigForm 0
+execute unless score @s hrRigForm matches 0..10 run scoreboard players set @s hrRigForm 0
 execute unless score @s hrRigPh matches 0..1 run scoreboard players set @s hrRigPh 0
 execute unless score @s hrRigBl matches 0..5 run scoreboard players set @s hrRigBl 0
 execute unless score @s hrRigFc matches 0..2 run scoreboard players set @s hrRigFc 0

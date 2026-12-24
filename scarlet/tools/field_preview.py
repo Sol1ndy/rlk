@@ -28,7 +28,8 @@ import field_terrain as T  # noqa: E402
 
 Y0, Y1 = 196, 251
 
-COL = [('water', (38, 62, 140)), ('short_dry_grass', (190, 180, 140)), ('tall_dry_grass', (200, 190, 150)),
+COL = [('pink_petals', (120, 132, 160)), ('verdant_froglight', (255, 190, 104)), ('copper_grate', (120, 132, 160)),
+       ('water', (38, 62, 140)), ('short_dry_grass', (190, 180, 140)), ('tall_dry_grass', (200, 190, 150)),
        ('grass_block', (86, 140, 56)), ('cherry_leaves', (232, 168, 200)), ('birch_leaves', (112, 158, 72)),
        ('spruce_leaves', (46, 78, 52)), ('dark_oak_leaves', (44, 92, 34)), ('flowering_azalea', (120, 130, 80)),
        ('azalea_leaves', (88, 124, 52)), ('leaves', (62, 118, 42)),
@@ -50,7 +51,7 @@ COL = [('water', (38, 62, 140)), ('short_dry_grass', (190, 180, 140)), ('tall_dr
        ('iron_bars', (110, 110, 110)), ('clay', (160, 165, 180)), ('snow', (245, 245, 250)), ('concrete', (210, 210, 210)),
        ('terracotta', (120, 90, 80)), ('planks', (150, 120, 75))]
 CLEAR = ('air', 'barrier', 'light', 'structure_void')
-PLANTS = ('short_grass', 'tall_grass', 'fern', 'dandelion', 'poppy', 'oxeye', 'azure', 'cornflower', 'wildflowers', 'leaf_litter',
+PLANTS = ('pink_petals', 'short_grass', 'tall_grass', 'fern', 'dandelion', 'poppy', 'oxeye', 'azure', 'cornflower', 'wildflowers', 'leaf_litter',
           'dry_grass', 'crimson_roots', 'moss_carpet', 'pale_moss_carpet', 'bush', 'lily_pad')
 
 
@@ -58,6 +59,8 @@ def colour(name):
     n = name.split(':')[-1].split('[')[0]
     for k, c in COL:
         if k in n:
+            if k == 'pink_petals':
+                return (200, 40, 40) if 'facing=south' in name or 'facing=west' in name else c
             if 'white_concrete' in n:
                 return (236, 236, 232)
             if 'light_gray' in n:
@@ -191,7 +194,8 @@ SKY_KEYS = ((0, (110, 150, 220), (180, 205, 240), (185, 205, 235)),
             (12800, (34, 40, 86), (150, 82, 74), (82, 56, 66)),
             (13700, (8, 10, 22), (22, 26, 46), (20, 24, 40)),
             (24000, (8, 10, 22), (22, 26, 46), (20, 24, 40)))
-LOOK_SKY = {'crimson': ((92, 13, 26), (70, 10, 20), (60, 8, 18)), 'dark': ((0, 0, 0), (2, 2, 3), (3, 3, 5))}   # build_field SKY_*
+LOOK_SKY = {'moon': ((18, 48, 90), (47, 86, 132), (47, 86, 132)), 'crimson': ((32, 18, 58), (64, 26, 62), (64, 26, 62)),
+            'dark': ((0, 0, 0), (2, 2, 3), (3, 3, 5))}        # build_field NIGHT
 
 
 def _keys(keys, t):

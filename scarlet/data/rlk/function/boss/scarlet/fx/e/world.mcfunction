@@ -10,6 +10,7 @@ execute as @e[type=minecraft:item_display,tag=rlk_hr_fx_fc] run function rlk:bos
 execute store result score #now hrFx run time query gametime
 scoreboard players operation #now hrFx -= #btLag cb
 execute as @e[type=minecraft:item_display,tag=rlk_hr_fx] run function rlk:boss/scarlet/fx/e/age
+execute as @e[type=minecraft:text_display,tag=rlk_hr_gl] run function rlk:boss/scarlet/fx/e/gl/age
 execute as @e[type=minecraft:marker,tag=rlk_hr_fx_bm] at @s run function rlk:boss/scarlet/fx/e/beam
 execute store result score #n hrFx if entity @e[type=minecraft:item_display,tag=rlk_hr_fx_c]
 execute store result score #na hrFx if entity @e[type=minecraft:item_display,tag=rlk_hr_fx_a]

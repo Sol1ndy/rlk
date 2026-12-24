@@ -7,6 +7,13 @@ execute unless entity @a run return 0
 execute as @a[limit=1,sort=arbitrary] store result score #fz field run data get entity @s Pos[2]
 execute if score #fz field matches ..62 run function rlk:field/sky/arena
 execute if score #fz field matches 63.. run function rlk:field/sky/valley
+# once a second, near the arena: the cards of its sky stand (rlk:field/cards/ensure)
+scoreboard players add #fcT field 1
+execute if score #fcT field matches 20.. if score #fz field matches ..150 run function rlk:field/cards/ensure
+execute if score #fcT field matches 20.. if score #fz field matches ..300 run function rlk:field/approach/ensure
+execute if score #fcT field matches 20.. run scoreboard players set #fcT field 0
+# the reeds the fight cut or pressed grow again
+execute if score #fz field matches ..150 run function rlk:field/reeds/heal
 # every 5 s the clock is set again even when unchanged (something else may have moved it)
 scoreboard players add #fieldSkyN field 1
 execute if score #fieldSkyN field matches 100.. run scoreboard players reset #fieldSkyNow field

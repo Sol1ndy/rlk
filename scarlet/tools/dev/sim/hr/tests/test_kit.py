@@ -268,10 +268,10 @@ check(api.K.ovl('black', 0, 10, 3).split()[1] == f'{NSF}hud/ovl', 'names: api.K.
 for name in api.KIT_SOUNDS:
     check((FX / f'snd/{name}.mcfunction').exists(), f'names: snd/{name}')
     check(api.K.snd(name) == f'function {NSF}snd/{name}', f'names: api.K.snd {name}')
-# HR rebuild (hr_design §5.1): the 11-06 kit (49 presets without the dungeon rift's tear, 104 sounds, six overlays) + the H-lane names the kit declares
+# HR rebuild (hr_design §5.1): the 11-06 kit (49 presets without the dungeon rift's tear, 102 sounds, four overlays) + the H-lane names the kit declares
 HR_SOUNDS = ('parry_cue', 'flash_blue', 'ult_cut1', 'ult_cut2', 'sky_pillar', 'kcut_go')   # (kcut_go: lane H1's build 2, counted once its api declares it)
 HR_PRESETS = [k for k in getattr(api, 'KIT_PRESETS_HR', {}) if k in api.KIT_PRESETS]
-N_SOUNDS = 104 + sum(k in api.KIT_SOUNDS for k in HR_SOUNDS)
+N_SOUNDS = 102 + sum(k in api.KIT_SOUNDS for k in HR_SOUNDS)
 check(tuple(G.SOUNDS) == tuple(api.KIT_SOUNDS) and len(api.KIT_SOUNDS) == N_SOUNDS, f'names: {N_SOUNDS} sound recipes = api.KIT_SOUNDS')
 for name in api.KIT_FIXED:
     check((FX / f'{name}.mcfunction').exists(), f'names: fx/{name}')
@@ -458,7 +458,31 @@ HEIGHT.update({k: v for k, v in {'flash_blue': (1.2,), 'ult_web': (0.0, 1.2), 'u
                                  'sky_pillar': (0.0,), 'qi_beam': (6.3, 2.5, 1.2, 0.4)}.items() if k in api.KIT_PRESETS})
 # 12-22f: the cut across the player's body (core/hit_fx: the chest) and the dust under her feet (s3lib.kick: on the floor), the petals of a dash (s3lib.dash)
 HEIGHT.update({'hit_cut': (1.1,), 'kick_dust': (0.0,), 'dash_petals': (0.0,)})
+# the light on the ground (glow.py: LIGHT_H over the floor), the petals of a cut and the glow behind the ghost (her chest), the ball of threads (her body)
+HEIGHT.update({'light': (0.62,), 'cut_petals': (1.1,), 'halo': (1.1,), 'ghost_in': (0.95,)})
+# the great attack
+HEIGHT.update({})
+# the golden burst, the golden plunge, the blue dash
+HEIGHT.update({})
+# the golden dashes
+HEIGHT.update({})
+# the turning rings, the three crescents, the violet cross, the hanging moons
+HEIGHT.update({})
+# the two great sequences, the grab, the double slash
+HEIGHT.update({})
 assert set(HEIGHT) == set(api.KIT_PRESETS)
+PICS = {chr(c) for c in G.G.CP.values()}            # the pictures of the glyph cards
+GLYPH_ONLY = ('light', 'halo', 'ghost_in')         # made of glyph cards alone (tools/mboss_hr_fx_glyph.py: text_displays, their own block "glyph:")
+# the great attack
+GLYPH_ONLY += ()
+# the golden burst, the golden plunge, the blue dash
+GLYPH_ONLY += ()
+# the golden dashes
+GLYPH_ONLY += ()
+# the turning rings, the three crescents, the violet cross, the hanging moons
+GLYPH_ONLY += ()
+# the two great sequences, the grab, the double slash
+GLYPH_ONLY += ()
 VARIANTS = {'qi_arc': [{}, {'pitch': -40, 'roll': 90}, {'pitch': 35, 'roll': -35}, {'r': 60, 'roll': 180},
                        {'r': 45, 'roll': -40}, {'r': 40, 'roll': 15}, {'r': 45, 'roll': 20}, {'r': 45, 'roll': -160},
                        {'r': 40, 'pitch': -30, 'roll': 35}, {'r': 40, 'roll': -25}], 'qi_fan': [{'h': 16}],   # V2 (HR-48): A1's
@@ -472,6 +496,7 @@ VARIANTS = {'qi_arc': [{}, {'pitch': -40, 'roll': 90}, {'pitch': 35, 'roll': -35
             'dash_petals': [{'len': 40}, {'len': 120}],
             'yellow_tell': [{}, {'t': 106}], 'flash_blue': [{'t': 15}, {'t': 4}], 'ult_web': [{'t': 20}, {'t': 2}],
             'sky_pillar': [{'r': 24}, {'r': 40}], 'qi_beam': [{'len': 140}, {'len': 160}, {'len': 30}]}
+TELLS = ('yellow_tell', 'star4', 'flash_blue')     # light cards of the player's font (tools/build_combat_fx.py)
 for name in api.KIT_PRESETS:
     cvals = [1, 2, 3, 4, 5] if 'c' in api.KIT_PRESETS[name] else [None]
     for c in cvals:
@@ -485,7 +510,7 @@ for name in api.KIT_PRESETS:
                 tag = f'{name} c {c} h {h} {var}'
                 check(len(made) <= MAN['presets'][name]['cards'], f'presets: {tag}: {len(made)} cards > manifest '
                                                                    f'{MAN["presets"][name]["cards"]}')
-                if name not in G.PTCL:
+                if name not in G.PTCL and name not in GLYPH_ONLY and name not in TELLS:      # (the tells are text_displays: their own block, "tell:")
                     check(made, f'presets: {tag} spawns cards')
                 else:
                     check(not made or name == 'ev_beam', f'presets: {tag} is particles only')
@@ -502,6 +527,33 @@ for name in api.KIT_PRESETS:
                 s.tick(130)
                 check(not s.cards() and f'{NSF}e/world' not in s.sched, f'presets: {tag}: every card expires, the ager stops')
                 check(not [e for e in s.ents if e.etype == 'marker'], f'presets: {tag}: no marker left')
+# the cards made of a glyph (text_displays): how many a preset makes, how long they live, that they lie over the floor and go with a clear
+def glyphs(s):
+    return [e for e in s.ents if e.etype == 'text_display' and G.G.GTAG in e.tags]
+
+
+for name, args, h, count, life in (('light', {'r': 36, 'c': 1}, 0.62, 1, 8), ('light', {'r': 44, 'c': 2}, 0.62, 1, 9), ('light', {'r': 30, 'c': 3}, 0.62, 1, 8),
+                                   ('light', {'r': 25, 'c': 4}, 0.62, 1, 8), ('halo', {}, 1.1, 1, 5), ('ghost_in', {}, 0.95, 2, 10),
+                                   ('ghost_burst', {}, 0.95, 4, 16), ('ghost_flash', {}, 0.95, 1, 3)):
+    s = fresh()
+    s.run(G.fx(name, **args), pos=(X0, FLOOR + h, Z0), rot=(30.0, 40.0))
+    made = glyphs(s)
+    check(len(made) == count and all(e.pos[1] >= FLOOR + h - 0.5 and G.G.GTAG + '_new' not in e.tags for e in made), f'glyph: {name} {args} makes {len(made)} cards (want {count})')
+    if name == 'light':
+        sc = [float(v) * s.sc('#gs', OBJ) * G.G.UNIT for v in re.findall(r'transformation\.scale\[[01]\] float ([\d.]+) run scoreboard players get #gs',
+                                                                         (FX / f'e/gl/n/{s.sc("#glk", OBJ)}.mcfunction').read_text(encoding='utf-8'))]
+        check(len(sc) == 2 and all(abs(v - args['r'] / 5) < 0.01 for v in sc), f'glyph: {name} {args}: {sc} b wide (want {args["r"] / 5})')
+        check(made[0].rot[1] == 0, f'glyph: {name} lies level, wherever its caller looks ({made[0].rot})')
+    last = 0
+    for t in range(1, 40):
+        s.tick(1)
+        last = t if glyphs(s) else last
+    check(abs(last - life) <= 2, f'glyph: {name} {args} is gone after {last} t (want {life})')
+    check(f'{NSF}e/world' not in s.sched, f'glyph: {name}: the ager stops with the last card')
+    s = fresh()
+    s.run(G.fx(name, **args), pos=(X0, FLOOR + h, Z0))
+    s.run('function rlk:boss/scarlet/fx/clear', pos=(X0, FLOOR, Z0))
+    check(not glyphs(s), f'glyph: fx/clear takes the cards of {name}')
 # leaves_dark: n < 0 = the last -n of the 40 (I1b verification round 1: S2b's CS1 burst is spread as {n:20} then {n:-20} on the
 # next tick); the halves are exactly the 40 cards of {n:40}, a positive n keeps the first n, n 0 makes none
 
@@ -914,7 +966,7 @@ if (FX / 'follow_on.mcfunction').exists():
     s.run(f'summon minecraft:husk {X0} {FLOOR} {Z0} {{Tags:["rlk_mb_body"]}}')
     lead = [e for e in s.ents if e.etype == 'husk'][0]
     s.run(f'function {NSF}follow_on', ex=lead, pos=tuple(lead.pos))
-    s.run(G.fx('yellow_tell', t=8), ex=lead, pos=(X0, FLOOR + 1.3, Z0))
+    s.run(G.fx('qi_ribbon'), ex=lead, pos=(X0, FLOOR + 1.3, Z0))
     s.run(G.fx('blink_bubble'), ex=lead, pos=(X0, FLOOR + 1.3, Z0))
     s.run(f'function {NSF}follow_off', ex=lead, pos=tuple(lead.pos))
     s.run(G.fx('glint', c=1), pos=(X0, FLOOR + 1.5, Z0))
@@ -1275,22 +1327,76 @@ if HR_PRESETS:
                    for m in re.finditer(r'\bparticle (?:minecraft:)?([a-z_]+)(?=[ \n])', f.read_text(encoding='utf-8'))
                    if m.group(1) in NEEDS_OPT})
     check(not bare, f'hr1c: no particle that needs options is written without them {bare[:4]}')
-    # ---- the yellow tell: plain (2.4 b, flare 6 b) and big (t >= 100: 3.0 b, flare 7.5 b), each for its ticks (round V: was
-    # 1.6 / 2.0 b: seen past the avatar's head now), with the dark-rimmed yellow star inside (sw_head)
-    for t_arg, d_want, life in ((6, 2.4, 6), (12, 2.4, 12), (106, 3.0, 6), (112, 3.0, 12)):
-        s = fresh()
-        T0 = s.gt
-        s.run(G.fx('yellow_tell', t=t_arg), pos=(X0, FLOOR + 1.2, Z0))
-        cs = {kind(s, e): e for e in s.cards()}
-        check(set(cs) == {'yellow_tell_0', 'yellow_tell_1', 'sw_head'}, f'hr1c: yellow_tell t {t_arg}: sphere + flare + the rimmed star')
-        sp, fl = end_scale(s, cs['yellow_tell_0']), end_scale(s, cs['yellow_tell_1'])
-        check(abs(sp[0] - d_want) < 1e-3 and abs(sp[1] - d_want) < 1e-3, f'hr1c: yellow_tell t {t_arg}: sphere {sp[0]} b (want {d_want})')
-        check(abs(fl[0] * 2 - d_want * 2.5) < 1e-3, f'hr1c: yellow_tell t {t_arg}: flare {fl[0] * 2} b (want {d_want * 2.5})')
-        s.tick(20)
-        check(all(killed(s, e) == T0 + life + 1 for e in cs.values()), f'hr1c: yellow_tell t {t_arg} lasts {life} t')
-        # (12-22f: turned to the camera, its +z looks at it: the three stand behind the body as it is seen, beyond the brim of her hat)
-        zs = [float(cdata(s, e)['hrG']['transformation']['translation'][2]) for e in cs.values()]
-        check(all(z <= -0.9 for z in zs), f'hr1c: yellow_tell t {t_arg}: behind her, no card through her head ({zs})')
+    # ---- the three tells (yellow_tell, star4, flash_blue) are light cards of the player's font (tools/build_combat_fx.py: text_displays with the tag rlk_cb_w; every
+    #      picture is drawn, not a tinted sprite): they ride beside her body and are aged once a tick by player/def/fx/world
+    def tell(name, far=4.0, ticks=30, held=(), up=1.3, **args):
+        """kind -> {'life': ticks it is there, 'z' / 'w' / 'o': [(age, translation z / width in blocks / text_opacity) of every change], 'e': the entity}"""
+        sm = fresh()
+        sm.run(f'summon minecraft:husk {X0} {FLOOR} {Z0} {{Tags:["rlk_mb_body"]}}')
+        her = next(e for e in sm.ents if e.etype == 'husk')
+        sm.player.pos = [X0, FLOOR, Z0 + far]
+        sm.run(G.fx(name, **args), ex=her, pos=(X0, FLOOR + up, Z0))
+        out = {}
+        for e in [e for e in sm.ents if e.etype == 'text_display' and 'rlk_cb_w' in e.tags]:
+            out[next(t for t in e.tags if t.startswith('rlk_cb_k_'))[9:]] = dict(e=e, life=0, z=[], w=[], o=[], dx=[])
+        for k in range(ticks):
+            sm.setsc('#btHold', 'cb', 1 if k in held else 0)
+            her.pos = [X0 + 0.5 * k, FLOOR, Z0]
+            n = len(sm.merges)
+            sm.run('function rlk:player/def/fx/world')
+            for c in out.values():
+                if c['e'].alive:
+                    c['life'] += 1
+                    if k not in held:
+                        c['dx'].append(abs(c['e'].pos[0] - her.pos[0]))
+                    for _gt, i, m in sm.merges[n:]:
+                        if i == c['e'].id:
+                            q = re.search(r'scale:\[([\d.]+)f', m)
+                            c['w'] += [(k, float(q.group(1)) * 2.4)] if q else []
+                            q = re.search(r'text_opacity:(-?\d+)b', m)
+                            c['o'] += [(k, int(q.group(1)))] if q else []
+            sm.tick(1)
+        for c in out.values():
+            src = [x for f in ('tell_y1', 'tell_v1', 'tell_b', 'tell_b1') for x in (Path(FN) / f'player/def/fx/g/{f}.mcfunction').read_text(encoding='utf-8').split('\n')
+                   if f'"{next(t for t in c["e"].tags if t.startswith("rlk_cb_k_"))}"' in x]
+            q = re.search(r'translation:\[[^,]+,[^,]+,(-?[\d.]+)f\]', src[0])
+            c['z0'], c['src'] = float(q.group(1)), src[0]
+        return out
+    BEHIND = {'yellow_tell': ('y_ring', 'y_star'), 'star4': ('v_ring', 'v_mist'), 'flash_blue': ('b_ring', 'b_disc', 'b_wave')}
+    THREAD = {'yellow_tell': 'y_wave', 'flash_blue': 'y_wave', 'star4': 'v_star'}
+    TELL_T = {}
+    for t_name, t_args, t_far in (('yellow_tell', {'t': 6}, 4), ('yellow_tell', {'t': 106}, 4), ('yellow_tell', {'t': 12}, 7), ('star4', {}, 4), ('flash_blue', {'t': 15}, 4),
+                                  ('flash_blue', {'t': 15}, 12)):
+        c = tell(t_name, far=t_far, **t_args)
+        TELL_T[t_name, tuple(t_args.values()), t_far] = c
+        want = set(BEHIND[t_name]) | ({THREAD[t_name]} if t_name in THREAD else set())
+        check(set(c) == want, f'tell: {t_name} {t_args}: the cards {sorted(want)} ({sorted(c)})')
+        # nothing of a tell lies over her face or body (12-22f), but thin lines: the threads of light that swing across her, the rays of the star at her sword hand
+        check(all(c[k]['z0'] <= -0.9 for k in BEHIND[t_name]) and all(c[THREAD[t_name]]['z0'] > 0 for _ in [0] if t_name in THREAD),
+              f'tell: {t_name}: every card a block behind her as she is seen, only the threads (violet: the star at her hand) before her ({ {k: v["z0"] for k, v in c.items()} })')
+        check(all('billboard:"center"' in v['src'] and 'block:15' in v['src'] and 'font:"rlk:cb"' in v['src'] for v in c.values()), f'tell: {t_name}: faces the viewer, bright')
+        check(all(max(v['dx'][:v['life']]) < 0.02 for v in c.values()), f'tell: {t_name}: every card stays beside her body')
+        check(all(not any(x in (0, -1) for _k, x in v['o']) for v in c.values()), f'tell: {t_name}: no opacity a client would draw opaque by mistake')
+    y6, y106, y12 = (TELL_T['yellow_tell', (t,), f] for t, f in ((6, 4), (106, 4), (12, 7)))
+    check(y6['y_ring']['life'] == y6['y_wave']['life'] == 9 and y12['y_ring']['life'] == 15 and y106['y_ring']['life'] == 9 and y6['y_star']['life'] == 4,
+          'tell: yellow: ring and threads for t + 3 ticks (t >= 100: t - 97), the star 4')
+    big = [max(w for _k, w in c['y_ring']['w']) for c in (y6, y106, y12)]
+    check(big[0] >= 3.0 and abs(big[1] / big[0] - 1.15) < 0.01 and big[2] / big[0] > 1.2, f'tell: yellow: the ring >= 3 b (seen past the avatar), the big one 1.15 x, larger far away ({big})')
+    v4 = TELL_T['star4', (), 4]
+    check(v4['v_star']['life'] == 8 and v4['v_ring']['life'] == 12 and max(w for _k, w in v4['v_star']['w']) >= 2.8, 'tell: violet: the star 8 ticks, its ring and smoke 11-12')
+    v_y = {u: {round(c['e'].pos[1] - FLOOR, 2) for c in tell('star4', ticks=3, up=u).values()} for u in (0.1, 0.4, 0.6, 0.8, 1.0, 1.2, 1.3, 1.8)}
+    check(all(len(y) == 1 and (y == {u} if u >= 1.1 else 1.1 <= min(y) <= 1.35) for u, y in v_y.items()), f'tell: violet: never lower than her chest (the avatar would hide it) ({v_y})')
+    bl = TELL_T['flash_blue', (15,), 4]
+    check(bl['b_disc']['life'] >= 18 and bl['b_ring']['life'] >= 20 and bl['b_ring']['life'] <= 24, f'tell: blue: the disc up to the lunge at 19-20, the ring bursts at it '
+          f'({ {k: v["life"] for k, v in bl.items()} })')
+    hd = tell('yellow_tell', t=6, held=(3, 4, 5))
+    check(hd['y_ring']['life'] == 9 + 3, 'tell: it stands still with the world on the held ticks of a perfect parry')
+    s = fresh()
+    s.run(f'summon minecraft:husk {X0} {FLOOR} {Z0} {{Tags:["rlk_mb_body"]}}')
+    her = next(e for e in s.ents if e.etype == 'husk')
+    s.run(G.fx('yellow_tell', t=6), ex=her, pos=(X0, FLOOR + 1.3, Z0))
+    s.run(f'function {NSF}clear')
+    check(not [e for e in s.ents if e.alive and 'rlk_cb_w' in e.tags], 'tell: fx/clear takes the light cards of a tell with it')
     # ---- the parry cue (review H-A, HA-07): its own white-gold sparkle cue_0, whose rays fill the card (glint_0 shows only its
     #      central third: the old 1.8-b card read as a 0.5-b pink dot), >= 1.0 b visible from its first tick, white-gold, a
     #      sparkle only (no ring, no flare, no sphere: unlike the yellow / purple / blue flashes); a small pink glint inside
@@ -1331,32 +1437,6 @@ if HR_PRESETS:
     fl_f = {fam(ev) for snd in api.FLASH_SND.values() for ev, _v, _p in api.KIT_SOUND_RECIPES[snd]}
     check(not cue_f & fl_f and all(0.5 <= v <= 0.8 for _e, v, _p in api.KIT_SOUND_RECIPES[api.CUE_SND]),
           f'hr1c: the cue\'s sound family {sorted(cue_f)} is none of the flashes\' {sorted(fl_f)}, short and light')
-    # ---- flash_blue {t}: the yellow tell 4 t, then the blue sphere 1.8 b for t ticks
-    for t_arg in (15, 20):
-        s = fresh()
-        T0 = s.gt
-        s.run(G.fx('flash_blue', t=t_arg), pos=(X0, FLOOR + 1.2, Z0))
-        cs = s.cards()
-        yel = [e for e in cs if kind(s, e).startswith('yellow_tell')]
-        blue = [e for e in cs if kind(s, e) == 'blink_bubble']
-        check(len(yel) == 2 and len(blue) == 3, f'hr1c: flash_blue: yellow sphere + flare, three bubbles ({len(yel)}, {len(blue)})')
-        check(all(s.nbt[e.id].get('billboard') == 'center' for e in cs), 'hr1c: flash_blue faces the viewer')
-        main = [e for e in blue if abs(end_scale(s, e)[0] - 2.65) < 0.07]          # round V: 1.8 -> 2.6 b
-        check(len(main) == 2 and all((tint(s, e) & 255) > 2 * (tint(s, e) >> 16 & 255) for e in main)
-              and all((tint(s, e) & 255) > (tint(s, e) >> 16 & 255) for e in blue), 'hr1c: flash_blue: the sphere is 2.6 b, blue')
-        s.tick(t_arg + 12)
-        check(all(killed(s, e) <= T0 + G.FLASH_YELLOW_T + 2 for e in yel), f'hr1c: flash_blue: the yellow is gone after {G.FLASH_YELLOW_T} t')
-        check(all(stages(s, e.id).get('hrS') == T0 + G.FLASH_YELLOW_T + 1 for e in main), 'hr1c: flash_blue: the sphere shows at tick 4')
-        check(all(killed(s, e) == T0 + G.FLASH_YELLOW_T + t_arg + 1 for e in main), f'hr1c: flash_blue: the sphere lasts t = {t_arg}')
-        check(max(killed(s, e) for e in cs) <= T0 + G.FLASH_YELLOW_T + t_arg + 2, 'hr1c: flash_blue: nothing outlives the sphere')
-    # ---- 12-22f: the purple and the blue flash stand behind her as she is seen, as the yellow tell does, and reach out past her hat (brim 1.3 b)
-    for fl_name, fl_args in (('star4', {}), ('flash_blue', {'t': 15})):
-        s = fresh()
-        s.run(G.fx(fl_name, **fl_args), pos=(X0, FLOOR + 1.2, Z0))
-        zs = [float(cdata(s, e)['hrG']['transformation']['translation'][2]) for e in s.cards()]
-        wide = [end_scale(s, e)[0] for e in s.cards()]
-        check(zs and all(z <= -0.9 for z in zs), f'hr1c: {fl_name}: behind her, no card through her head ({zs})')
-        check(min(wide) >= 1.7, f'hr1c: {fl_name}: every card of it reaches out beside her ({wide})')
     # ---- ult_web {t} / ult_burst: 12 lines (+ 4 glows) for t ticks, laid over the floor whatever the caller's height (lane H1
     #      calls it at her body, 1.2 b up); the overlay is the caller's; the burst takes the lines over
     s = fresh()
@@ -1410,8 +1490,8 @@ if HR_PRESETS:
     col = [e for e in cs if kind(s, e) == 'col_face']
     check(all(abs(end_scale(s, e)[1] - 12) < 1e-6 and end_scale(s, e)[0] * 0.25 <= 0.36 for e in col), 'hr1c: sky_mark: a 12-b line no wider than 0.35 b')
     ft = [e for e in cs if kind(s, e) == 'qbeam']
-    check(ft and all(abs(end_scale(s, e)[2] - 2.0) < 1e-6 and abs(e.pos[1] - FLOOR - 0.15) < 1e-6 and end_scale(s, e)[0] <= 0.27 for e in ft),
-          'hr1c: sky_mark: the 2-b flash line 0.15 b over the floor, <= 0.26 b wide')
+    check(ft and all(abs(end_scale(s, e)[2] - 2.0) < 1e-6 and abs(e.pos[1] - FLOOR - G.api.MARK_H) < 1e-6 and end_scale(s, e)[0] <= 0.27 for e in ft),
+          'hr1c: sky_mark: the 2-b flash line on the tips of the reeds (api.MARK_H over the floor), <= 0.26 b wide')
     check(all(abs((e.pos[0] - X0) ** 2 + (e.pos[2] - Z0) ** 2 - 1.0) < 1e-6 for e in ft), 'hr1c: sky_mark: the foot line is centred on the lock')
     s.tick(12)
     check(max(killed(s, e) for e in cs) == T0 + 8, 'hr1c: sky_mark lasts 7 t')
@@ -1465,7 +1545,7 @@ if HR_PRESETS:
 # ============================================================== 12-22f: light, dust, what hangs in the air
 # the puffs of ground dust travel through the world: out along the floor, never into it, wherever the camera looks
 for name, args, h0, want in (('kick_dust', {'r': 9}, 0.0, (0.9,)), ('kick_dust', {'r': 20}, 0.0, (2.0,)), ('dive_impact', {'r': 30}, 0.1, (2.4, 1.5)),
-                             ('dive_impact', {'r': 26}, 0.1, (2.08, 1.3)), ('dust_ring', {'r': 15}, 0.1, (1.5,)), ('ghost_burst', {}, 0.8, (1.0,))):
+                             ('dive_impact', {'r': 26}, 0.1, (2.08, 1.3)), ('dust_ring', {'r': 15}, 0.1, (1.5,))):
     s = fresh()
     s.run(G.fx(name, **args), pos=(X0, FLOOR + h0, Z0), rot=(40.0, 25.0))
     puffs = [e for e in s.cards() if kind(s, e) == 'puff_0']
@@ -1878,7 +1958,7 @@ for p in FX.rglob('*.mcfunction'):
         if rel.startswith('test/sounds'):
             continue
         for t in re.findall(r'text:"([^"]*)"', s_):
-            check(t in STR_OK or any(t and v.startswith(t) for v in api.LINES.values()) or api.WARN_TEXT.startswith(t)
+            check(t in STR_OK or t in PICS or any(t and v.startswith(t) for v in api.LINES.values()) or api.WARN_TEXT.startswith(t)
                   or t in api.WARN_TEXT, f'static: {rel}:{i} text {t!r} is not an api string (no tutorial text)')
 # one card per projectile (the disc prop = one display), summon then rotate (spawn: summon, then tp with rotation)
 sp = fbody('e/spawn').split('\n')
@@ -1898,7 +1978,7 @@ for name in allk:
     seen = 0
     for _ in range(lens[name] + 4):
         s.tick(1)
-        seen = max(seen, len([e for e in s.ents if e.etype == 'item_display']))
+        seen = max(seen, len([e for e in s.ents if e.etype in ('item_display', 'text_display')]))
     check(seen > 0 or name in G.PTCL, f'demos: test/{name} showed something')
     check(s.sc('#demo', OBJ) == 0, f'demos: test/{name} ran to its end')
     s.run(f'function {NSF}test/stop')

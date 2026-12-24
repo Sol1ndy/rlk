@@ -64,7 +64,7 @@ const OBJ = 'hrRig';
 // ---- contract (api.py itself: api.stub_manifest(), the stub file's generator) -------------------------------------------------
 const STUB = JSON.parse(execFileSync('python3', ['-c', 'import json, sys; sys.path.insert(0, "tools"); from mboss_scarlet import api; ' +
   'm = api.stub_manifest(); m["_api"] = {k: getattr(api, k, None) for k in ("HEIGHT", "HAT_TOP", "BRIM_D", "SWORD_LEN", "SCABBARD_LEN", "SHADOW_R", ' +
-  '"ITEM_SWORD_LEN", "ITEM_SWORD_SCALE")}; m["_api"]["BOSS"] = {"scale": api.BOSS["scale"], "hit": api.BOSS["hit"]}; ' +
+  '"ITEM_SWORD_LEN", "ITEM_SWORD_SCALE")}; m["_api"]["FORM"] = {k: [api.glow_tint(c, g), b] for k, (c, b, g) in api.FORM_TINT.items()}; m["_api"]["BOSS"] = {"scale": api.BOSS["scale"], "hit": api.BOSS["hit"]}; ' +
   'print(json.dumps(m, ensure_ascii=False))'], {cwd: path.join(here, '..'), encoding: 'utf8'}));
 const API = STUB._api; delete STUB._api;
 if (JSON.stringify(STUB.parts.map(p => p.name)) !== JSON.stringify(PART_NAMES)) throw new Error('parts differ from the contract');
@@ -143,6 +143,9 @@ const ICON_DISPLAY = {
   fixed: {rotation: [0, 180, 0], translation: [0, 0, 0], scale: [1, 1, 1]},
   ground: {rotation: [0, 0, 0], translation: [0, 2, 0], scale: [.5, .5, .5]},
 };
+// the item shader with her glowing body in it (scarlet_item.vsh / .fsh: the game's own files and the lines marked rlk): the lamps' shade would
+// turn the one-colour body into a grey box doll. Without it (an older pack, a shader mod) the forms keep their colours, shaded as items are
+for (const x of ['vsh', 'fsh']) put(path.join(rp, 'assets/minecraft/shaders/core/item.' + x), fs.readFileSync(path.join(here, 'scarlet_item.' + x), 'utf8').trimEnd());
 const usedSprites = new Set();
 for (const [name, els] of Object.entries(models)) {
   const used = [...new Set(els.flatMap(e => Object.values(e.faces).map(f => f.texture.slice(1))))].sort();
@@ -155,6 +158,8 @@ for (const [name, els] of Object.entries(models)) {
   json(path.join(modelDir, name + '.json'), m);
   let def = {type: 'minecraft:model', model: 'rlk:item/mboss/scarlet/' + name};
   if (TINTS[name] !== undefined) def.tints = [{type: 'minecraft:constant', value: TINTS[name]}];
+  // the glowing twins take the colour of the form she is in (look/form/<v> writes it on every part)
+  if (name.endsWith('_g')) def.tints = [{type: 'minecraft:custom_model_data', index: 0, default: API.FORM.ghost[0]}];
   if (name === 'item_sword') def = {type: 'minecraft:select', property: 'minecraft:display_context',
     cases: [{when: ICON_CONTEXTS, model: {type: 'minecraft:model', model: 'rlk:item/mboss/scarlet/item_sword_icon'}}], fallback: def};
   json(path.join(itemDir, name + '.json'), {model: def});
@@ -277,14 +282,20 @@ function solveClip(c, over = null) {      // (over(q, t): the pose channels of t
   const run = (plan, pass, fctx) => {
     const out = [];
     const warm = loop ? c.len : 0;   // loops settle their secondary motion over one silent cycle
-    const hist = k => out[out.length - k]?.o || null;
+    let settled = null, born = 0;    // (fresh: a cut to another pose: the pose has settled when the new shot opens, and nothing of the one before it is carried over)
+    const hist = k => (settled && out.length - k < born ? settled : out[out.length - k]?.o || null);
     let refPrev = {};
     for (let i = 0; i <= warm + c.len; i++) {
       const t = i - warm, tt = t < 0 ? t + c.len : t;
       const p = sampleClip(c, tt, ks, base);
       const ref = refCore(p, refPrev); refPrev = ref.prev;
       const q0 = overlay(retarget(p, c.name, tt), c.name, tt, {sh0: c.name === 'ending' ? SH0P : null, hatSwitches: switches, cuts, flight: fctx, flightSrc}), qq = over ? over(q0, tt) : q0;
-      const o = solve(qq, hist, plan ? plan[tt] : {}, {pass, clip: c.name, t: tt, ref, ev: evTicks.has(tt), pre: t >= 0 && tt < pre0});
+      const how = {pass, clip: c.name, t: tt, ref, ev: evTicks.has(tt), pre: t >= 0 && tt < pre0};
+      let o = solve(qq, hist, plan ? plan[tt] : {}, how);
+      if ((c.fresh || []).includes(tt)) {
+        for (let n = 0; n < 12; n++) { settled = o; o = solve(qq, () => settled, plan ? plan[tt] : {}, how); }
+        settled = o; born = out.length;
+      }
       out.push({o, p, q: qq, t: tt, ref});
     }
     return out.slice(warm);
@@ -463,7 +474,7 @@ function cinePoints(o, qq) {
     // (round W, lane WC: the drinks) her mouth on the face, the cup's / the bottle's rim centre and axis while in her hand
     mouth: add(o.head.t, rot(o.head.q, MOUTH)),
     cup: o.cup.s[0] > 1e-4 ? {rim: add(o.cup.t, rot(o.cup.q, [0, CUP.h, 0])), up: rot(o.cup.q, [0, 1, 0])} : null,
-    bottle: o.bottle.s[0] > 1e-4 ? {rim: add(o.bottle.t, rot(o.bottle.q, [0, BOTTLE.h, 0])), up: rot(o.bottle.q, [0, 1, 0])} : null,
+    bottle: o.bottle.s[0] > 1e-4 ? {rim: add(o.bottle.t, rot(o.bottle.q, [0, BOTTLE.h * o.bottle.s[0], 0])), up: rot(o.bottle.q, [0, 1, 0])} : null,
     boxes: ['pelvis', 'torso', 'thigh_l', 'thigh_r'].map(n => ({n, t: o[n].t, q: o[n].q}))};
 }
 const supportTable = {}, retargetTable = {}, boundErrors = [], KEEP_F = {};
@@ -692,7 +703,8 @@ for (const c of CLIPS) {
     for (const [i, [a, b]] of segs.entries()) {
       // 12-22g: a hold sends nothing. The transform it would send is the one the client has, and start_interpolation with an unchanged
       // transform makes the client play the move before it once more
-      if (a > 0 && sent[a] === sent[b] && keyList.length && !withHilt.includes(b)) continue;
+      // (the last key sent must have brought it there: the tick after a snap has no key of its own)
+      if (a > 0 && sent[a] === sent[b] && keyList.length && sent[keyList.at(-1).to] === sent[b] && !withHilt.includes(b)) continue;
       const turn = qAngle(seq[a].q, seq[b].q);
       // (12-22g: a part that goes away on a cut snaps too, and the arm that holds the scabbard with the scabbard: it went down a tick before it)
       const pop = shown(seq[a]) !== shown(seq[b]) || withHilt.includes(b) || ((n === 'arm_r' || n === 'forearm_r') && scabSnap(a, b));
@@ -1112,7 +1124,7 @@ const REST_STATE = {
 };
 const summon = n => summonPart({uuid: uuidInts(n), tags: TAGS(n), item: itemId(DEFAULT_MODEL[n]), brightness: PART_BRIGHT[n], pose: written(REST.d[n]),
   viewRange: VIEW_RANGE, cull: CULL});
-const defaults = [['form', 0, 1], ['phase', 0, 1], ['blade', 0, 5], ['face', 0, 2], ['hR', 0, 2], ['hL', 1, 2], ['hat', 0, 4], ['sword', 0, 2], ['scabbard', 1, 2], ['props', 0, 0], ['cup', 0, 2], ['bottle', 0, 2]];
+const defaults = [['form', 0, LOOKS.form.length - 1], ['phase', 0, 1], ['blade', 0, 5], ['face', 0, 2], ['hR', 0, 2], ['hL', 1, 2], ['hat', 0, 4], ['sword', 0, 2], ['scabbard', 1, 2], ['props', 0, 0], ['cup', 0, 2], ['bottle', 0, 2]];
 fn('spawn', ['# @s = the boss (the anchor), at its feet. Kills old parts, summons the 29 parts (fixed UUIDs 524c4b4d-4852-4400-8000-0000000000NN) and the',
   '# shadow helper (…40) in the rest pose, re-applies the stored form / phase / blade / face / hands, and queues idle.', `function ${NS}/init`, `function ${NS}/kill`,
   ...defaults.map(([k, d, hi]) => `execute unless score @s ${OBJ}${STORE[k]} matches 0..${hi} run scoreboard players set @s ${OBJ}${STORE[k]} ${d}`),
@@ -1139,8 +1151,13 @@ fn('state/normal', ['# Visible again. From hidden: the current clip restarts fro
 const FLASH = PART_NAMES.filter(n => !['sword_glow', 'cup', 'bottle', 'hilt_sheathed'].includes(n));
 fn('flash', ['# Hit feedback: the body outlines white-pink for 3 ticks. @s = the boss.', `scoreboard players set @s ${OBJ}F 3`,
   ...FLASH.map(n => `data merge entity ${uuidOf(n)} {Glowing:1b,glow_color_override:16767725}`)]);
+// (a write that is not a pose carries a changed shadow_strength - her parts have no shadow -: without a changed render property the client would play the last step of
+// every part again; s = its two decimals, another one for every colour)
+fn('outline', ['# {c, t, s}: the body in an outline of the colour c (r x 65536 + g x 256 + b) for t ticks: her tells. s: two digits, another one for every colour (a write must change',
+  '# a property the client draws with, or it plays the last step of every part again). @s = the boss. (macro)', `$scoreboard players set @s ${OBJ}F $(t)`,
+  ...FLASH.map(n => `$data merge entity ${uuidOf(n)} {Glowing:1b,glow_color_override:$(c),shadow_strength:0.$(s)f}`)]);
 fn('flash_tick', ['# Internal: counts the flash down.', `scoreboard players remove @s ${OBJ}F 1`, `execute if score @s ${OBJ}F matches ..0 run function ${NS}/flash_off`]);
-fn('flash_off', ['# Internal: end of the hit flash.', `scoreboard players set @s ${OBJ}F 0`, ...FLASH.map(n => `data merge entity ${uuidOf(n)} {Glowing:0b}`)]);
+fn('flash_off', ['# Internal: end of the hit flash.', `scoreboard players set @s ${OBJ}F 0`, ...FLASH.map(n => `data merge entity ${uuidOf(n)} {Glowing:0b,shadow_strength:0.93f}`)]);
 // H2 (hr_design §5.4): her cutscenes lock the player on a camera stand (FN-cam: a spectator, far from the body), so the rig
 // faces the player's body (the avatar in the F5 view; the player in developer mode) instead of the nearest non-spectator
 compiler.writeFace({marker: 'rlk_hr_face', maxDeg: 12, target: FACE_BODY});
@@ -1148,7 +1165,8 @@ compiler.writeFace({marker: 'rlk_hr_face', maxDeg: 12, target: FACE_BODY});
 // ---- models by look (form-aware swaps) ----------------------------------------------------------------------------------------
 // m/<part>/<value>: the hand / face model of the current form (the clips call these at their own ticks); m/hat, m/sash: the
 // phase variant of the current form; m/body: every fixed part of the current form; m/glow: the blade look of the current form
-const ghostIf = (n, model) => [`execute if score @s ${OBJ}Form matches 1 run return run ${swap(n, ghostOf(model))}`, swap(n, model)];
+const FORMS = LOOKS.form.filter(v => v !== 'normal');
+const ghostIf = (n, model) => [`execute if score @s ${OBJ}Form matches 1.. run return run ${swap(n, ghostOf(model))}`, swap(n, model)];
 for (const [part, map] of Object.entries(HAND_MODELS)) {
   const st = part === 'forearm_r' ? 'HR' : 'HL';
   STUB.hands.forEach((v, i) => fn(`m/${part}/${v}`, [`# The ${part} hand '${v}' (stored ${OBJ}${st} = ${i}) in the current form. @s = the boss.`, `scoreboard players set @s ${OBJ}${st} ${i}`, ...ghostIf(part, map[v])]));
@@ -1156,21 +1174,21 @@ for (const [part, map] of Object.entries(HAND_MODELS)) {
 LOOKS.face.forEach((v, i) => fn(`m/face/${v}`, [`# The face '${v}' (stored ${OBJ}Fc = ${i}) in the current form. @s = the boss.`, `scoreboard players set @s ${OBJ}Fc ${i}`, ...ghostIf('face', FACE_MODELS[v])]));
 for (const [part, nm] of [['hat', 'hat'], ['sash_tails', 'sash']]) {
   fn(`m/${nm}`, [`# Internal: the ${part} model of the stored phase and form.`,
-    ...LOOKS.phase.map((ph, i) => `execute if score @s ${OBJ}Ph matches ${i} if score @s ${OBJ}Form matches 1 run ${swap(part, ghostOf(PHASE_MODELS[part][ph]))}`),
-    ...LOOKS.phase.map((ph, i) => `execute if score @s ${OBJ}Ph matches ${i} unless score @s ${OBJ}Form matches 1 run ${swap(part, PHASE_MODELS[part][ph])}`)]);
+    ...LOOKS.phase.map((ph, i) => `execute if score @s ${OBJ}Ph matches ${i} if score @s ${OBJ}Form matches 1.. run ${swap(part, ghostOf(PHASE_MODELS[part][ph]))}`),
+    ...LOOKS.phase.map((ph, i) => `execute if score @s ${OBJ}Ph matches ${i} unless score @s ${OBJ}Form matches 1.. run ${swap(part, PHASE_MODELS[part][ph])}`)]);
 }
 const FIXED = PART_NAMES.filter(n => !['forearm_r', 'forearm_l', 'face', 'hat', 'sash_tails', 'sword_glow'].includes(n));
 fn('m/body', ['# Internal: every fixed part\'s model in the stored form (normal: its own; ghost: its twin textured rlk:mboss/scarlet/ghost).',
-  ...FIXED.map(n => `execute if score @s ${OBJ}Form matches 1 run ${swap(n, ghostOf(DEFAULT_MODEL[n]))}`),
-  ...FIXED.map(n => `execute unless score @s ${OBJ}Form matches 1 run ${swap(n, DEFAULT_MODEL[n])}`)]);
-fn('m/glow', ['# Internal: the blade glow (sword_glow): lilac in the ghost form, else the stored blade look.',
-  `execute if score @s ${OBJ}Form matches 1 run return run ${swap('sword_glow', BLADE_MODELS.lilac)}`,
+  ...FIXED.map(n => `execute if score @s ${OBJ}Form matches 1.. run ${swap(n, ghostOf(DEFAULT_MODEL[n]))}`),
+  ...FIXED.map(n => `execute unless score @s ${OBJ}Form matches 1.. run ${swap(n, DEFAULT_MODEL[n])}`)]);
+fn('m/glow', ['# Internal: the blade glow (sword_glow): the form\'s own in a glowing form, else the stored blade look.',
+  ...FORMS.map((v, i) => `execute if score @s ${OBJ}Form matches ${i + 1} run return run ${swap('sword_glow', BLADE_MODELS[API.FORM[v][1]])}`),
   ...LOOKS.blade.map((v, i) => `execute if score @s ${OBJ}Bl matches ${i} run ${swap('sword_glow', BLADE_MODELS[v])}`)]);
-fn('m/bright', ['# Internal: block brightness: 15 for every part in the ghost form; else 13 (sword_glow 15, sash_tails 14 in phase p2).',
-  ...PART_NAMES.map(n => `execute if score @s ${OBJ}Form matches 1 run data merge entity ${uuidOf(n)} {brightness:{block:15,sky:15}}`),
-  ...PART_NAMES.filter(n => n !== 'sash_tails').map(n => `execute unless score @s ${OBJ}Form matches 1 run data merge entity ${uuidOf(n)} {brightness:{block:${PART_BRIGHT[n]},sky:15}}`),
-  `execute unless score @s ${OBJ}Form matches 1 if score @s ${OBJ}Ph matches 1 run data merge entity ${uuidOf('sash_tails')} {brightness:{block:14,sky:15}}`,
-  `execute unless score @s ${OBJ}Form matches 1 unless score @s ${OBJ}Ph matches 1 run data merge entity ${uuidOf('sash_tails')} {brightness:{block:13,sky:15}}`]);
+fn('m/bright', ['# Internal: block brightness: 15 for every part in a glowing form; else 13 (sword_glow 15, sash_tails 14 in phase p2).',
+  ...PART_NAMES.map(n => `execute if score @s ${OBJ}Form matches 1.. run data merge entity ${uuidOf(n)} {brightness:{block:15,sky:15}}`),
+  ...PART_NAMES.filter(n => n !== 'sash_tails').map(n => `execute unless score @s ${OBJ}Form matches 1.. run data merge entity ${uuidOf(n)} {brightness:{block:${PART_BRIGHT[n]},sky:15}}`),
+  `execute unless score @s ${OBJ}Form matches 1.. if score @s ${OBJ}Ph matches 1 run data merge entity ${uuidOf('sash_tails')} {brightness:{block:14,sky:15}}`,
+  `execute unless score @s ${OBJ}Form matches 1.. unless score @s ${OBJ}Ph matches 1 run data merge entity ${uuidOf('sash_tails')} {brightness:{block:13,sky:15}}`]);
 fn('m/hands', ['# Internal: both hands and the face in the stored form.',
   ...STUB.hands.map((v, i) => `execute if score @s ${OBJ}HR matches ${i} run function ${NS}/m/forearm_r/${v}`),
   ...STUB.hands.map((v, i) => `execute if score @s ${OBJ}HL matches ${i} run function ${NS}/m/forearm_l/${v}`),
@@ -1179,11 +1197,21 @@ fn('m/all', ['# Internal: every part\'s model and brightness from the stored for
   `function ${NS}/m/body`, `function ${NS}/m/hands`, `function ${NS}/m/hat`, `function ${NS}/m/sash`, `function ${NS}/m/glow`, `function ${NS}/m/bright`]);
 // ---- looks (rig/look/<channel>/<value>) ---------------------------------------------------------------------------------------
 const tf = (n, v) => `data merge entity ${uuidOf(n)} {start_interpolation:0,interpolation_duration:2,transformation:${nbt(written(v))}}`;
-LOOKS.form.forEach((v, i) => fn(`look/form/${v}`, [`# Form ${v}${v === 'ghost' ? ': every part its ghost twin (one flat glowing lilac, rlk:mboss/scarlet/ghost), brightness 15, sword_glow lilac' : ': every part its own model, brightness 13 (sword_glow 15, sash_tails 14 in p2), the stored blade look'}. @s = the boss.`,
-  `scoreboard players set @s ${OBJ}Form ${i}`, `function ${NS}/m/all`]));
+// a glowing form: its colour on every part first, then the twins themselves unless she wears them already (from one glowing form to another
+// only the colour and the blade's glow change); the colour stays on the part through later model changes, the normal models ignore it
+const TINTED = PART_NAMES.filter(n => n !== 'sword_glow' && !HIDDEN.includes(n));
+const tint = (n, c) => `item modify entity ${uuidOf(n)} contents {type:"minecraft:set_components",components:{"minecraft:custom_model_data":{colors:[${c}]}}}`;
+LOOKS.form.forEach((v, i) => fn(`look/form/${v}`, v === 'normal'
+  ? ['# Form normal: every part its own model, brightness 13 (sword_glow 15, sash_tails 14 in p2), the stored blade look. @s = the boss.',
+    `scoreboard players set @s ${OBJ}Form ${i}`, `function ${NS}/m/all`]
+  : [`# Form ${v}: every part its glowing twin (rlk:mboss/scarlet/ghost) in one colour, brightness 15, the blade's glow ${API.FORM[v][1]} (api.FORM_TINT). @s = the boss.`,
+    ...TINTED.map(n => tint(n, API.FORM[v][0])),
+    `execute if score @s ${OBJ}Form matches 1.. run return run function ${NS}/m/form/${v}`,
+    `scoreboard players set @s ${OBJ}Form ${i}`, `function ${NS}/m/all`]));
+FORMS.forEach((v, i) => fn(`m/form/${v}`, [`# Internal: form ${v} from another glowing form: the twins are on already.`, `scoreboard players set @s ${OBJ}Form ${i + 1}`, `function ${NS}/m/glow`]));
 LOOKS.phase.forEach((v, i) => fn(`look/phase/${v}`, [`# Phase ${v}: the hat knot and the sash tails' edge ${v === 'p2' ? 'glow crimson' : 'as painted'} (models in the current form). @s = the boss.`,
   `scoreboard players set @s ${OBJ}Ph ${i}`, `function ${NS}/m/hat`, `function ${NS}/m/sash`, `function ${NS}/m/bright`]));
-LOOKS.blade.forEach((v, i) => fn(`look/blade/${v}`, [`# Blade look ${v} (stored ${OBJ}Bl = ${i}): the glow overlay on the blade${v === 'off' ? ' hidden' : ''} (the ghost form keeps lilac until form normal). @s = the boss.`,
+LOOKS.blade.forEach((v, i) => fn(`look/blade/${v}`, [`# Blade look ${v} (stored ${OBJ}Bl = ${i}): the glow overlay on the blade${v === 'off' ? ' hidden' : ''} (a glowing form keeps its own until form normal). @s = the boss.`,
   `scoreboard players set @s ${OBJ}Bl ${i}`, `function ${NS}/m/glow`]));
 LOOKS.face.forEach((v, i) => fn(`look/face/${v}`, [`# Face ${v} (stored ${OBJ}Fc = ${i}; clips key their own faces). @s = the boss.`, `function ${NS}/m/face/${v}`]));
 LOOKS.hat.forEach((v, i) => fn(`look/hat/${v}`, [`# Hat ${v} (stored ${OBJ}Hat = ${i}): the rest-pose transform of that state until the running clip keys the hat again (clips key their`,
@@ -1227,7 +1255,7 @@ const manifest = {
   reparent: STUB.reparent, shadow: {...STUB.shadow, model: itemId('empty')},
   clips: Object.fromEntries(CLIP_NAMES.map(n => [n, clipInfo[n]])), cine_source: CINE_SOURCE,
   looks: LOOKS, hands: STUB.hands, prop_states: STUB.prop_states, anchors: ANCHORS, calls: STUB.calls, macro_calls: STUB.macro_calls,
-  look_models: {hands: HAND_MODELS, face: FACE_MODELS, phase: PHASE_MODELS, blade: BLADE_MODELS, ghost: 'every model <m> has the twin <m>_g (texture rlk:mboss/scarlet/ghost)'},
+  look_models: {hands: HAND_MODELS, face: FACE_MODELS, phase: PHASE_MODELS, blade: BLADE_MODELS, ghost: 'every model <m> has the twin <m>_g (texture rlk:mboss/scarlet/ghost, tint = the form\'s)', form: API.FORM},
   stored_looks: Object.fromEntries(Object.entries(STORE).map(([k, v]) => [k, OBJ + v])),
   tags: {part: 'rlk_hr_part', anchor: 'rlk_hr_anchor', per_part: 'rlk_hr_<part>', all: ['rlk_room', 'rlk_mb_aux', 'rlk_mb_part', 'rlk_hr_part'], face_marker: 'rlk_hr_face'},
   objectives: OBJS, culling: CULL, view_range: VIEW_RANGE, storage: {anchors: 'rlk:hr rig.an', version: anVer},

@@ -34,9 +34,9 @@ execute if score #pt hr matches 26 run function rlk:boss/scarlet/p/q/k/26
 execute if score #pt hr matches 27 run function rlk:boss/scarlet/p/q/k/27
 execute if score #pt hr matches 28 run function rlk:boss/scarlet/p/q/k/28
 execute if score #pt hr matches 29 run function rlk:boss/scarlet/p/q/k/29
-execute if score #pt hr matches 30 if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.5596f,1.5359f,0.2644f],left_rotation:[-0.4863f,-0.5055f,-0.0759f,0.7086f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 30 run function rlk:boss/scarlet/p/q/k/30
 execute if score #pt hr matches 31 run function rlk:boss/scarlet/p/q/k/31
-execute if score #pt hr matches 32 if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.5831f,1.5399f,0.2609f],left_rotation:[-0.49f,-0.5038f,-0.0719f,0.7077f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 32 run function rlk:boss/scarlet/p/q/k/32
 execute if score #pt hr matches 33 if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.5948f,1.5418f,0.2591f],left_rotation:[-0.4919f,-0.5029f,-0.0699f,0.7073f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 34 run function rlk:boss/scarlet/p/q/k/34
 execute if score #pt hr matches 35 if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.6183f,1.5458f,0.2556f],left_rotation:[-0.4955f,-0.5012f,-0.0659f,0.7063f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
@@ -78,9 +78,9 @@ execute if score #pt hr matches 70 run function rlk:boss/scarlet/p/q/k/70
 execute if score #pt hr matches 71 run function rlk:boss/scarlet/p/q/k/71
 execute if score #pt hr matches 72 run function rlk:boss/scarlet/p/q/k/72
 execute if score #pt hr matches 73 run function rlk:boss/scarlet/p/q/k/73
-execute if score #pt hr matches 74 if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4201f,2.2551f,0.0559f],left_rotation:[-0.4961f,0.5107f,0.381f,0.5898f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute if score #pt hr matches 75 if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4228f,2.2533f,0.0567f],left_rotation:[-0.4952f,0.5131f,0.3824f,0.5877f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
-execute if score #pt hr matches 76 if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4255f,2.2516f,0.0575f],left_rotation:[-0.4943f,0.5154f,0.3838f,0.5855f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 74 run function rlk:boss/scarlet/p/q/k/74
+execute if score #pt hr matches 75 run function rlk:boss/scarlet/p/q/k/75
+execute if score #pt hr matches 76 run function rlk:boss/scarlet/p/q/k/76
 execute if score #pt hr matches 77 if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4281f,2.2498f,0.0583f],left_rotation:[-0.4934f,0.5177f,0.3852f,0.5833f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 78 if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4269f,2.2484f,0.061f],left_rotation:[-0.4942f,0.5164f,0.3846f,0.5841f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 79 if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4256f,2.247f,0.0638f],left_rotation:[-0.495f,0.5151f,0.384f,0.585f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
@@ -106,6 +106,9 @@ execute if score #pt hr matches 98 run function rlk:boss/scarlet/p/q/k/98
 execute if score #pt hr matches 99 run function rlk:boss/scarlet/p/q/k/99
 execute if score #pt hr matches 100 run function rlk:boss/scarlet/p/q/k/100
 execute if score #pt hr matches 101 run function rlk:boss/scarlet/p/q/k/101
-execute if score #pt hr matches 102 if score #q_hit hr matches 1 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_94]
+execute if score #pt hr matches 103 run function rlk:boss/scarlet/p/q/k/103
+execute if score #pt hr matches 104 run function rlk:boss/scarlet/p/q/k/104
 execute if score #pt hr matches 105 run function rlk:boss/scarlet/p/q/k/105
+execute if score #pt hr matches 107 run function rlk:boss/scarlet/p/q/k/107
+execute if score #pt hr matches 108 if score #q_hit hr matches 1 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_94]
 execute if score #pt hr matches 111 run scoreboard players set #done hr 1
