@@ -45,6 +45,7 @@
 //   sh 0..1, shW 0..1  sheathing: the sword slides into the scabbard (sh 0 = the tip at the mouth, 1 = the guard at the
 //                      mouth); shW blends the sword from the free blade frame onto the scabbard's axis
 //   skF                the sash's outward swing scale (1 = rest); skG skIF skIB skW (S2a's skirt panels: unused)
+//   hatT [pitch, roll, lift]   the worn hat turned on her head (the hat tip)
 //   hwP [x,y,z], hwE [p,y,r]   the hat in the world state (rig frame: relative to the root); scarlet_retarget.mjs maps the
 //                      source spots onto HAT_REST and re-anchors the thrown paths (hwF: the flight's position)
 //   hhB hhE, hhN [b,e] the hat in the right hand: the direction hand -> brim centre (bearing / elevation, yaw frame) and
@@ -514,7 +515,9 @@ export function solve(p, hist = () => null, plan = {}, ctx = {}) {
   const throatOf = () => add(scHipT, rot(scHipQ, [0, SK.throat, 0]));
 
   // ---- 6. the worn hat's frame (the brim targets of the hands) ----
-  const hatWorn = () => ({t: add(Nb, rot(Hq, SK.brim)), q: mul(Hq, q([SK.brimTilt, 0, 0]))});
+  // (hatT: the worn hat pulled out of its seat: pitch (- = the front down) and roll in degrees, a shift along the head's up axis in blocks)
+  const hatTn = p.hatT || [0, 0, 0];
+  const hatWorn = () => ({t: add(Nb, rot(Hq, add(SK.brim, [0, hatTn[2], 0]))), q: mul(Hq, q([SK.brimTilt + hatTn[0], 0, hatTn[1]]))});
   const brimHold = (bz, side, hat = hatWorn()) => {
     const az = Math.max(SK.brimHold.azMin, Math.min(SK.brimHold.azMax, bz + SK.brimHold.azAdd));
     return add(add(hat.t, rot(hat.q, times(dirBE(-side * az, 0), SK.brimHold.r))), [0, SK.brimHold.dy, 0]);

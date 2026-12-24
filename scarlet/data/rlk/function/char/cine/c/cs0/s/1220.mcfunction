@@ -1,5 +1,5 @@
 # cs0: the pose of tick 1220, no interpolation (a jump of #cavT lands here); two ticks later the running segments are re-armed.
-data merge entity 524c4b4d-4349-4e45-8000-000000000000 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0f,1.50606f,0.1084f],left_rotation:[-0.00698f,0f,0f,0.99998f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-000000000000 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0f,1.50606f,0.1084f],left_rotation:[-0.00203f,0f,0f,1f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000001 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0f,1.50606f,0.1084f],left_rotation:[0.03228f,0f,0f,0.99948f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000002 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.34375f,1.38132f,0.10033f],left_rotation:[-0.04441f,0.00665f,-0.06069f,0.99715f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000003 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.37386f,1.13414f,0.12268f],left_rotation:[-0.1656f,0.01399f,-0.05942f,0.9843f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}

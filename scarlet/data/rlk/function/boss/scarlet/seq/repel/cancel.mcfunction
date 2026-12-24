@@ -16,3 +16,7 @@ function rlk:boss/scarlet/fx/hud/clear
 scoreboard players set @a[tag=player] hudHold 0
 scoreboard players set #mbNoLeash mb 0
 kill @e[type=minecraft:item_display,tag=rlk_hr_sqp]
+kill @e[type=minecraft:block_display,tag=rlk_hr_clod]
+kill @e[type=minecraft:text_display,tag=rlk_hr_legl]
+data merge entity @e[type=minecraft:item_display,tag=rlk_cine_right_leg,limit=1] {Glowing:0b,brightness:{sky:15,block:13}}
+data merge entity @e[type=minecraft:item_display,tag=rlk_cine_right_shin,limit=1] {Glowing:0b,brightness:{sky:15,block:13}}

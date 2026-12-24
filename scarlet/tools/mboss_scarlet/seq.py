@@ -60,6 +60,7 @@ import math
 from . import api
 from . import blade as BL
 from . import cam as C
+from . import intro_set as IS
 
 CONTRACT = 2
 
@@ -88,8 +89,8 @@ PLANTS = ('minecraft:short_dry_grass', 'minecraft:tall_dry_grass', 'minecraft:cr
 # shader leaves out those right before the lens)
 # the reeds where she and her hat come down in the repel are stubs while it plays (the hat lay inside a plant), and stand again after it
 ROOTS_AT = ((-1.25, 3.55), (0.0, 3.0), (0.0, 4.0))      # ST(r, f), 3 x 3 blocks each: the hat's place, her back, her way on
-# ... and for the ending's first shots: the same ground (the picture goes on after the kick, through a white flash) and her place there
-ROOTS_END = (*ROOTS_AT, (-1.25, 5.35), (0.0, 5.3))
+# ... and in the ending: where she crouches and slips in low, the actor's slide under her cut, his low landing
+ROOTS_END = ((0.0, 4.6), (0.0, 1.6), (0.0, -1.5))
 LIFT_TO, LIFT_AHEAD = 1.15, 0.9
 OVER = f'function {SEQ}/lib/over'                                    # a clamped stage eye off the actor (cam.Track over)
 OVER_R, OVER_TO = 1.0, 2.5                                           # nearer than OVER_R to the stage origin -> OVER_TO over the floor
@@ -117,6 +118,7 @@ MOON = WP(*api.MOON_POS)
 LOCK = {'intro': (0, api.SEQ_LEN['intro']), 'cs1': (0, api.SEQ_LEN['cs1']), 'repel': (0, api.SEQ_LEN['repel']),
         'ending': (0, api.SEQ_LEN['ending'] + api.END_TAIL['release'])}
 TRACKS = {}                                                          # name -> cam.Track (filled by the builders; tests read it)
+SETS = {}                                                            # name -> intro_set.Set (the cards and the light of a scene)
 STAGED = {}                                                          # name -> [(tick, 'ST' | 'ST2', f, note)]: her marks on the axis
 
 
@@ -181,6 +183,25 @@ def actor_cut(s, uid, clip, t0, t1, eye):
         BL.scene_trail(s.at, uid, BL.Held(clip), t0, t1, BL.COL['P'], at_pt(ST(0, 0, 0)) + ' rotated ~ 0', (-eye[1], eye[2], eye[3]))
 
 
+class HerBlade(BL.Held):
+    """The sword in her own hand on a scene's clock, in the same frame (tools/dev/sim/hr/cine/her_tracks.json)."""
+
+    def __init__(self, clip):
+        tick = json.loads((api._TOOLS / 'dev/sim/hr/cine/her_tracks.json').read_text(encoding='utf-8'))['clips'][clip]
+        side = lambda p: p and (-p[0], p[1], p[2])                                                              # noqa: E731
+        self.hilt = [side(p) for p in tick['hilt']]
+        self.way = [p and BL.unit(BL.sub(side(p), h)) for p, h in zip(tick['tip'], self.hilt)]
+        self.lo, self.hi = BL.blade_span()
+
+    def known(self, t):
+        return super().known(t) and bool(self.hilt[t])
+
+
+def her_cut(s, uid, clip, t0, t1, eye):
+    """The light of a cut of hers in a scene, on the way t0 .. t1 of her blade by her tracks: magenta, as her cuts in the fight."""
+    BL.scene_trail(s.at, uid, HerBlade(clip), t0, t1, BL.COL['purple'], at_pt(ST(0, 0, 0)) + ' rotated ~ 0', (-eye[1], eye[2], eye[3]))
+
+
 def at_pt(pt):
     """The execute chain of a point: ST / ST2 at the stage marker (its yaw, pitch 0), HR at her body, W absolute."""
     if pt[0] == 'W':
@@ -216,15 +237,14 @@ def _row(t0, t1, a, b=None, h=0.0, y0=180.0, y1=None, fr='ST'):
     return (t0, t1, tuple(map(float, a)), tuple(map(float, b or a)), float(h), float(y0), float(y0 if y1 is None else y1), fr)
 
 
-THROW_H = 6                                 # (HF-B) the throw's root apex, tenths (= tools/scarlet_cine.mjs THROW_H)
 # (round W, lane WC: w_brief §4.5 / §4.6) her marks for the locks and the exchange: 1.3 b beyond the contact (her torso >= 1.2 b
 # from the actor's; tools/scarlet_cine.mjs ROOTS, tools/player_motion/cine/clips.mjs)
 LOCK_F = 2.25                               # CS1: the lunge to the lock at K1 (f 0.95)
-R8_T = 118                                  # the repel's cut to the kick
 REPEL_F = 1.95                              # the repel: she lands 1.3 b beyond KR (f 0.65), pulled in to 1.1 for the grab (30-36)
 REPEL_F0 = 1.4                              # round X: her place at tick 0 (1 b up; was 1.0: the torsos 1.4 b apart at 2-3)
-EX_F, EX_IN, EX_OFF = 4.75, 4.35, 5.3       # the ending's exchange: her mark (the actor at 2.5), the step in for the overhead, pushed off
-FLY_H = 10                                  # the spring back to her landing mark: apex 1.0 b (tenths; was 4 b: the "thrusters")
+EX_F = 4.75                                 # the ending: her mark at the clash KE5 (the actor at 2.5)
+AIR_U = 6.5                                 # the fight in the air (206-306): her root's height, seen in close shots against the sky only
+FALL_H = 24                                 # the parting 306-334: her fall from u 5.5 as a parabola (tenths): 0.0245 b/t2, real gravity
 # (round Y, lane YC: y_brief "YC" 2; the user: "the two approaching each other to cross blades are too slow, no tension - give it
 # speed") the ending's approach E4 on its old clock (the event `run` 150 .. `clash` 190): no run of 38 t at 0.16 b/t any more. The
 # standoff 150-174, the coil E4_COIL-180, the burst E4_DASH-E4_STOP (her root 11 -> 4.75 = 1.04 b/t, the actor's 0 -> 2.5: the
@@ -233,20 +253,20 @@ FLY_H = 10                                  # the spring back to her landing mar
 E4_COIL, E4_DASH, E4_STOP = 174, 181, 187
 _SF = round(math.dist(api.CS0_P0[::2], api.SEAT_POS[::2]), 2)
 HER = {
-    'intro': [_row(0, 840, (0, 0, _SF), y0=0), _row(840, 880, (0, 0, _SF), y0=0, y1=180), _row(880, 1052, (0, 0, _SF)),
-              _row(1052, 1148, (0, 0, _SF), (0, 0, 13.5)), _row(1234, 1258, (0, 0, 13.5), (0, 0, 6.5), 4.5), _row(1258, 1440, (0, 0, 6.5))],
+    'intro': [_row(0, 830, (0, 0, _SF), y0=0), _row(830, 870, (0, 0, _SF), y0=0, y1=180), _row(870, 1052, (0, 0, _SF)),
+              _row(1052, 1148, (0, 0, _SF), (0, 0, 13.5)), _row(1222, 1262, (0, 0, 13.5), (0, 0, 6.5), 10), _row(1262, 1440, (0, 0, 6.5))],
     # (84, 180, 220, 276: her mark changes under a cut, CS1_MARKS)
     'cs1': [_row(0, 6, (0, 0, 9)), _row(6, 10, (0, 0, 9), (0, 0, LOCK_F)), _row(34, 50, (0, 0, LOCK_F), (0, 0, 9), 1.2), _row(50, 84, (0, 0, 9)),
             _row(84, 180, (0, 0, 2.8)), _row(180, 220, (0, 0, 9)), _row(220, 276, (0, 0, 6.5)), _row(276, 720, (0, 0, 9))],
     'repel': [_row(0, 6, (0, 1, REPEL_F0), (0, 0, REPEL_F)), _row(30, 36, (0, 0, REPEL_F), (0, 0, 1.1)), _row(56, 64, (0, 0, 1.1), (0, 0, 1.2)),
-              _row(78, 101, (0, 0, 1.2), (0, 0, 3), THROW_H / 10), _row(129, 135, (0, 0, 3), (0, 0, 8)), _row(135, 140, (0, 0, 8), (0, 0, 9))],
+              _row(78, 101, (0, 0, 1.2), (0, 0, 3)), _row(129, 135, (0, 0, 3), (0, 0, 8)), _row(135, 140, (0, 0, 8), (0, 0, 9))],
     # (round W: the bodies a swordfighter's distance apart in the locks; the exchange on the ground instead of the aerial duel)
-    'ending': [_row(0, 6, (0, 0, 4.8)), _row(6, 22, (0, 0, 4.8), (0, 0, 5.2)), _row(50, 54, (0, 0, 5.2), (0, 0, 3.5)),
-               _row(80, 86, (0, 0, 3.5), (0, 0, 6.6)), _row(116, 136, (0, 0, 6.6), (0, 0, 11), 1.2), _row(E4_DASH, E4_STOP, (0, 0, 11), (0, 0, EX_F)),
-               _row(254, 262, (0, 0, EX_F), (0, 0, EX_IN)), _row(266, 274, (0, 0, EX_IN), (0, 0, EX_F)), _row(304, 310, (0, 0, EX_F), (0, 0, EX_OFF)),
-               _row(314, 334, (0, 0, EX_OFF), (0, 0, 9), FLY_H / 10),
-               _row(334, 650, (0, 0, 9), fr='ST2'), _row(650, 700, (0, 0, 9), y0=180, y1=360, fr='ST2'),
-               _row(700, 1072, (0, 0, 9), y0=0, fr='ST2'), _row(1072, 1094, (0, 0, 9), y0=0, y1=180, fr='ST2'),
+    'ending': [_row(0, 12, (0, 0, 4.7)), _row(12, 19, (0, 0, 4.7), (0, 0, 2.9)), _row(24, 32, (0, 0, 2.9), (0, 0, 4.1), 0.4),
+               _row(50, 54, (0, 0, 4.1), (0, 0, 3.5)), _row(80, 90, (0, 0, 3.5), (0, 0, 7.2), 0.5), _row(110, 118, (-6.5, 0, -1), y0=0),
+               _row(118, 166, (-6.5, 0, -1), (-6.5, 0, 12.2), y0=0), _row(166, 174, (0, 0, 13.3), (0, 0, 11)), _row(E4_DASH, E4_STOP, (0, 0, 11), (0, 0, EX_F)),
+               _row(206, 306, (0, AIR_U, EX_F)), _row(306, 334, (0, 5.5, EX_F), (0, 0, 10.5), FALL_H / 10),
+               _row(378, 650, (0, 0, 9), fr='ST2'), _row(650, 700, (0, 0, 9), y0=180, y1=360, fr='ST2'),
+               _row(700, 882, (0, 0, 9), y0=0, fr='ST2'), _row(882, 910, (2.2, 0, 3), (2.2, 0, 4.9), y0=0, fr='ST2'), _row(1072, 1094, (0, 0, 9), y0=0, y1=180, fr='ST2'),
                _row(1094, 1154, (0, 0, 9), (0, 0, 4.5), fr='ST2'), _row(1154, 1500, (0, 0, 4.5), fr='ST2')],
 }
 
@@ -746,87 +766,144 @@ WALK_F, END_F = 13.5, api.CS0_END_DIST                               # she walks
 CS0_MASK = ('black', 0, 34, 8)
 CS0_RESEND = 44                                                      # ticks the hold re-sends the camera for real (the arrival)
 I2_T = 76                                                            # the cut to the side track
-I3_P0, I3_Y = 124, (3.0, -3.0)                                      # (round W) the I3 petal: its first tick, its height before the lens
-PETAL_HAND = 0.26                                                    # (round W) the card on her hand (the kit's: 0.8; 12-22g: 0.42 was as wide as her sleeve)
-PETAL_REST = (0.093, 0.12, 0.089)                                    # ... where it rests, from her hand's anchor (left, up, forward): in the cup, its tip on the bottom
+# I3's rail: tick, the lens (HR: r, u, f; she sits), the view's turn from her facing (+ = right) and its tilt up, both in degrees
+I3_RAIL = ((110, 1.90, 1.75, 1.60, 14, 13), (128, 1.90, 1.75, 1.60, 14, 13), (140, 1.78, 1.70, 1.58, 3, 12), (147, 1.71, 1.66, 1.55, -9, 11),
+           (153, 1.65, 1.60, 1.50, -21, 9), (158, 1.58, 1.54, 1.45, -33, 7), (163, 1.50, 1.47, 1.40, -45, 5), (168, 1.42, 1.40, 1.35, -57, 3),
+           (174, 1.33, 1.32, 1.29, -69, 1), (180, 1.24, 1.24, 1.22, -81, -1), (186, 1.14, 1.15, 1.14, -93, -2), (193, 1.03, 1.05, 1.05, -105, -3),
+           (200, 0.94, 0.95, 0.97, -116, -3), (209, 0.86, 0.87, 0.90, -126, -2), (224, 0.80, 0.80, 0.82, -131, 1))
+# I16's rail: the lens stands on the ground (ST) where she will come down; tick, the view's turn from the stage's forward (+ = right) and
+# its tilt up, both in degrees: after her up into the fog, down with her to the landing (she is a little faster); the ground shakes 1264-1270
+I16_EYE = (0.63, 0.55, 4.76)
+I16_RAIL = ((1226, 4, 14), (1229, 3, 24), (1232, 1, 33), (1235, -1, 41), (1238, -4, 48), (1241, -7, 53), (1245, -10, 58), (1249, -12, 61),
+            (1254, -14, 59), (1256, -16, 52.5), (1258, -19, 42.5), (1260, -22, 31.5), (1262, -24, 20.5), (1264, -26, 10))
+I16_LAND = ((1266, 6, 0.05), (1268, 6, -0.035), (1270, 6, 0.0))      # tick, tilt, the lens so much higher
+
+
+def I3_AT(t):
+    """(eye, look) of the one take at a tick of I3_RAIL"""
+    _t, r, u, f, yaw, up = next(x for x in I3_RAIL if x[0] == t)
+    a, b = math.radians(yaw), math.radians(up)
+    return HR(r, u, f), HR(r + 4 * math.sin(a) * math.cos(b), u + 4 * math.sin(b), f + 4 * math.cos(a) * math.cos(b))
+
+
+def I16_AT(t, tilt=None, du=0.0):
+    """(eye, look) of the leap's take at a tick of I16_RAIL (tilt: with this one; du: the lens so much higher)"""
+    _t, yaw, up = next(x for x in I16_RAIL if x[0] == t)
+    up = up if tilt is None else tilt
+    a, b, (r, u, f) = math.radians(yaw), math.radians(up), I16_EYE
+    return ST(r, u + du, f), ST(r + 4 * math.sin(a) * math.cos(b), u + du + 4 * math.sin(b), f + 4 * math.cos(a) * math.cos(b))
+
+
+def arc(tr, t0, t1, via, eye, look, n):
+    """The live shot goes to eye / look through `via` (half way, two frames of the same kind) on a curve, slow at both ends: n pieces."""
+    e0, l0 = tr.shots[-1].at(t0)
+    for a, b in ((t0 + round((t1 - t0) * i / n), t0 + round((t1 - t0) * (i + 1) / n)) for i in range(n)):
+        x = C.ease('io', (b - t0) / (t1 - t0))
+        mid = [2 * v - .5 * (p + q) for p, v, q in zip(e0[1:], via[1:], eye[1:])]
+        tr.move(a, b, (eye[0], *((1 - x) ** 2 * p + 2 * x * (1 - x) * m + x * x * q for p, m, q in zip(e0[1:], mid, eye[1:]))),
+                (look[0], *(p + (q - p) * x for p, q in zip(l0[1:], look[1:]))))
 
 
 def build_intro(W):
     s, mv = Seq('intro'), Moves('intro')
     e = lambda k, d=0: ev('intro', k, d)                              # noqa: E731
     x = lambda k, d=0: api.SKIP_T + ev('intro_end', k, d)             # noqa: E731  intro_end events on the intro clock
-    # ---- the camera: 20 shots (the stage is fixed and every eye is checked offline: no clamp)
+    # ---- the camera: 17 shots (the stage is fixed and every eye is checked offline: no clamp). The places are for a field of view of
+    # 90 (figures, faces and the moon have the footage's share of the picture there; inside it at 70 and 110)
     tr = C.Track('intro', {'ST': STAGE, 'HR': BODY}, LOCK['intro'][1], clamp=False, her=her_of('intro'), text=api.CAM_TEXT)
     # (the design's start f -9.0 is in the barrier ring, 26.6 b from the axis: f -7.4 is the walk disc's edge)
-    # round V: the black of the arrival covers ticks 0-41 (CS0_MASK): I1 pushes in behind the walking actor 24-74, the side
-    # track follows the last of the walk (the actor's f = -6 + 0.075 (t - 20), at the origin at 100)
-    # (round V: the client's 4-b line from the viewpoint must clear the barrier ring by its 0.1-b corner rays: f -7.0)
-    tr.cut(0, A, ST(0.6, 1.9, -7.0), ST(0, 1.4, -3.0), 'I1 arrival', ('actor',))
-    tr.move(24, 74, ST(0.6, 1.7, -4.5), ST(0, 1.4, 0.0))
-    tr.cut(I2_T, B, ST(-7.0, 1.2, -2.0), ST(0, 1.2, -2.0), 'I2 side track', ('actor',))
-    tr.move(I2_T, 102, ST(-7.0, 1.2, -0.2), ST(0, 1.2, -0.2))
-    tr.cut(110, A, ST(-3.0, 1.5, 14.0), WP(MOON[1] - 6, MOON[2], MOON[3]), 'I3 moon', ('moon',))
-    tr.move(110, 169, look=MOON)
-    tr.cut(170, B, HR(0.9, 0.75, 0.9), HR(0.25, 0.8, 0.35), 'I4 petal on her hand', ('her',))
-    tr.move(220, 236, look=HR(0.3, 0.8, 0.1))
-    tr.move(236, 249, look=HR(0, 1.55, 0))
-    # (round V, VC 10: line 1 sits in the lower third; the lens looks at her shoulder so her face is in the upper half)
-    tr.cut(250, A, HR(1.1, 1.42, 0.25), HR(0, 1.2, 0.05), 'I5 profile', ('her',))
-    tr.move(250, 319, eye=HR(1.1, 1.42, 0.35))
-    tr.cut(320, B, HR(-0.55, 0.5, -0.7), HR(-0.35, 1.05, 0.5), 'I6 bottle', ('her',))
-    # I7 (12-22g: from 350, was 410: the pour was hidden behind her back and forearm in I6): from before her, a little over
-    # the cup: the bottle's mouth over the cup, the pour, her face above it; then the cup turned in her hand to 460. (round V:
-    # the client looks from 4 b behind the camera entity, so a lens that looks down at something low has its entity under the
-    # floor: it looks down 9 degrees only)
-    tr.cut(350, A, HR(0.22, 1.03, 1.2), HR(0, 0.88, 0.25), 'I7 the pour, the cup', ('her',))
-    # I8 (12-22g): from her left, beside her head: the raised cup free against the sky, the moon beyond it, her profile under
-    # the brim (from her right and below her fist covered the cup)
-    tr.cut(460, B, HR(-1.2, 0.95, -0.08), HR(-0.27, 1.46, 0.68), 'I8 cup to the moon', ('her', 'moon'))       # 12-23: lower: the cup against the sky, not the cherry
-    # (HF-B, HB-06: every line on a shot close on her, lines 4-10) I9 pushed in: the design's 2.4 b from her head -> 2.0-1.7
-    # (12-23: from before her left side, low: the brim is a clear disc from below (12-22g had the lens in its plane: a slit), and
-    # the cup she drinks from is seen, which her fist hid from behind)
-    tr.cut(536, A, HR(-0.6, 1.25, 1.0), HR(0, 1.4, 0.12), 'I9 she drinks', ('her',))
-    # the guest (no line) until line 5; line 5 (690-819): her face from before her (the cup set down 700-712), then I11 framing
-    # her face with both hands on the sword, then she stands up on the rock in the same close frame
-    tr.cut(666, B, ST(0.45, 1.75, -0.9), ST(0, 1.5, 20.7), 'I10 the guest', ('actor', 'her'))
-    tr.cut(690, A, HR(-0.35, 1.45, 1.5), HR(0, 1.35, 0), 'I10b her (line 5)', ('her',))
-    tr.cut(750, B, HR(0.8, 1.2, 0.95), HR(0.2, 1.02, 0.12), 'I11 hand on the sword', ('her',))
-    tr.cut(790, A, HR(0.5, 1.45, 1.7), HR(0, 1.6, 0), 'I12a standing up', ('her',))
-    # the silhouette against the moon where no line plays (820-838), then her turn to the actor and the smile in one close shot
-    # from the actor's side (lines 6 and 7; the video's I13 framing)
-    # (12-22g: the lens 1 b up, was 0.25: the disc stands on her hat; from the floor the hat hid all of it)
-    tr.cut(820, B, ST(0, 1.0, 16.0), HR(0, 1.7, 0), 'I12 against the moon', ('her', 'moon'))
-    tr.cut(838, A, ST(0.25, 1.75, 19.3), HR(0, 1.7, 0), 'I13 the turn, smile', ('her',))
-    tr.cut(960, B, WP(878, 204.5, 2), WP(858, 203, 14), 'I14 the field', ())
-    tr.cut(980, A, HR(0.7, 2.25, 1.5), HR(0, 1.9, 0), 'I14b her (line 8)', ('her',))
-    # lines 9 and 10: a close shot before her that walks back with her (an HR eye moved onto itself is placed in her frame
-    # every tick): the walk with the hand on the brim, the stop, the hat tipped back
-    # (12-22g: the lens at 1.76, was 1.65: level with the raised brim, it saw the hat without one as she stepped off the rock)
-    tr.cut(1040, B, HR(-0.45, 1.76, 1.75), HR(0, 1.65, 0), 'I15 walk, hat tipped', ('her',))
+    # round V: the black of the arrival covers ticks 0-41 (CS0_MASK); the client's 4-b line from the viewpoint must clear the barrier
+    # ring by its 0.1-b corner rays: f -7.0. I1 is a crane: it rises behind the walking guest and lifts its head, the moon comes down
+    # into the picture; the side track follows the last of the walk (the actor's f = -6 + 0.075 (t - 20), at the origin at 100)
+    tr.cut(0, A, ST(0.25, 2.15, -7.0), ST(0.15, 0.75, -4.3), 'I1 arrival', ('actor',))
+    tr.move(24, 50, ST(0.25, 2.2, -6.0), ST(0.1, 1.75, -3.0), ease='io')
+    tr.move(50, 74, ST(0.25, 2.3, -5.0), ST(0.05, 2.7, -2.0), ease='io')
+    # from the guest's right: it walks to the right of the picture between two trunks right before the lens
+    tr.cut(I2_T, B, ST(2.75, 1.15, -1.95), ST(0, 1.15, -2.0), 'I2 side track', ('actor',))
+    tr.move(I2_T, 107, ST(2.75, 1.0, -0.75), ST(0, 1.08, -0.8))
+    # I3 + I4 in one take (110-249): the moon and a branch; a petal; the lens turns left after it, faster and faster, past two trunks
+    # and a mossy rock behind her to the cup in her hand, and climbs to her chin
+    tr.cut(110, A, *I3_AT(110), 'I3 the petal', ('moon',))
+    for (t0, *_a), (t1, *_b) in zip(I3_RAIL, I3_RAIL[1:]):
+        if t1 > 128:
+            tr.move(t0, t1, *I3_AT(t1))
+    tr.move(224, 249, HR(0.44, 1.04, 0.94), HR(0.0, 1.36, 0.08), ease='io')
+    # (line 1) her profile a hand's breadth away, under the brim; every held shot drifts
+    tr.cut(250, B, HR(0.62, 1.15, 0.44), HR(0.02, 1.28, 0.14), 'I5 profile', ('her',))
+    tr.move(252, 318, eye=HR(0.57, 1.14, 0.53))
+    # (line 2) low over the stone: the bottle on it, a hand takes it up; the lens goes with it: bottle, stream and cup before the moon
+    tr.cut(320, A, HR(-0.82, 0.42, 0.20), HR(-0.42, 0.43, -0.13), 'I6 bottle', ('her',))
+    tr.move(326, 343, HR(-0.55, 0.73, 0.90), HR(-0.15, 0.83, 0.47), ease='io')
+    tr.move(345, 402, eye=HR(-0.49, 0.74, 0.83))
+    # her hands: the bottle comes down on the stone, the lens goes round before her to the cup, turned by its rim. It looks down by 6
+    # degrees at most: the entity it is spectated through is 4 b ahead of it and must not go into the ground
+    tr.cut(404, B, HR(-0.96, 0.50, 0.44), HR(-0.36, 0.50, 0.06), 'I7 her hands', ('her',))
+    tr.move(406, 424, eye=HR(-0.90, 0.50, 0.40))
+    arc(tr, 426, 452, HR(-0.25, 0.71, 0.98), HR(0.46, 0.80, 0.78), HR(0.27, 0.76, 0.20), 7)
+    # (line 3) with her eyes: the cup up to the lower edge of the moon
+    tr.cut(460, A, HR(-0.10, 1.32, 0.46), HR(0.10, 1.70, 1.42), 'I8 the cup to the moon', ('moon',))
+    tr.move(468, 504, HR(-0.20, 1.29, 0.14), HR(0.03, 1.68, 1.08), ease='io')
+    # (line 4) from behind her right shoulder: the arm with the cup, the drink; the lens draws back
+    tr.cut(536, B, HR(0.78, 1.36, -0.46), HR(0.06, 1.38, 0.24), 'I9 she drinks', ('her',))
+    tr.move(538, 650, eye=HR(0.90, 1.36, -0.66))
+    # the guest (no line until line 5): its outline comes in from the right, past the lens
+    tr.cut(652, A, ST(-0.62, 1.50, -1.1), ST(-0.35, 1.62, 6.0), 'I10 the guest', ('actor', 'her', 'moon'))
+    tr.move(654, 688, eye=ST(-0.66, 1.50, -1.16))
+    tr.cut(690, B, HR(-0.42, 1.24, 1.06), HR(-0.02, 1.36, 0.02), 'I10b her (line 5)', ('her',))
+    tr.move(692, 748, eye=HR(-0.38, 1.26, 0.93))
+    # the light between her fingers; then the lens stands up with her
+    tr.cut(750, A, HR(0.60, 0.75, 0.62), HR(0.17, 0.67, 0.08), 'I11 hand on the sword', ('her',))
+    tr.move(752, 790, eye=HR(0.56, 0.75, 0.56))
+    tr.move(792, 818, HR(0.62, 1.52, 1.02), HR(0.0, 1.78, 0.04), ease='io')
+    # no line: her outline before the moon (she turns to the guest 830-870)
+    tr.cut(821, B, ST(-1.25, 0.42, 17.2), ST(-0.3, 1.32, 20.73), 'I12 against the moon', ('her', 'moon'))
+    tr.move(823, 869, ST(0.05, 0.42, 17.25), ST(0.02, 1.32, 20.73), ease='io')
+    # (lines 6 and 7) her face from a little below, the moon blurred beside it; the smile
+    tr.cut(872, A, ST(0.32, 1.74, 20.00), ST(0.0, 1.92, 20.66), 'I13 the turn, smile', ('her',))
+    tr.move(874, 981, eye=ST(0.22, 1.76, 20.06))
+    # the field and she who looks out over it (line 8): she stands on the left of the picture, the lens draws back and the field opens
+    tr.cut(984, B, WP(883.25, 202.77, 6.09), WP(897.75, 202.45, -0.68), 'I14 the field, her (line 8)', ('her',))
+    tr.move(986, 1036, WP(882.92, 202.84, 6.69), WP(897.40, 202.50, -0.08), ease='io')
+    # (lines 9 and 10) before the moon, the lens low: she comes down from the stone and walks up to it, goes once round, lifts the brim,
+    # crouches under it and is gone; the empty moon
+    tr.cut(1040, A, HR(-0.20, 1.32, 1.66), HR(0, 1.42, 0), 'I15 before the moon', ('her', 'moon'))
+    tr.move(1041, 1052, HR(-0.20, 1.05, 1.60), HR(0, 1.17, 0))
     tr.track(e('walk'), e('stop'), every=24)                         # the lens walks back before her (0.075 b/t, four segments)
-    # round V (T1-STAGE-4: from under her path she was a 40-px speck in the dome): the leap from the side, 4.6 b off the
-    # axis at her landing's depth: she crosses the frame a third of its height tall; the lens follows her (chase)
-    tr.cut(1230, A, ST(-4.6, 1.3, 9.2), HR(0, 1.0, 0), 'I16 leap', ('her',))
-    # (round W, T3-CHASE-1: the per-tick chase stepped up to 39 px with reversals) 4-tick segments led along her arc
-    tr.track(e('leap'), e('land') + 1, every=4)
-    tr.cut(1260, B, ST(1.6, 0.5, 4.2), HR(0, 0.9, 0), 'I17 landing', ('her',))
-    # (HF-B, HB-07) under the brim: the lens a little over her eye line, so her low, forward-tipped brim (intro_end 0-40, head
-    # about 25-44 degrees down) lies between it and her eyes (every eye pixel: the face's rows 4-5). It opens 2.0 b out on the
-    # crouched figure and pushes in once she has risen (1298-1312) to 1.25 b: her mouth shows under the brim edge from 1302,
-    # her eyes only when the brim lifts (1330-1346); the lens stays >= 0.5 b from the brim (her_tracks.json; test_seq F3)
-    # (12-22g: 5 cm higher over the raised brim, and up with the brim as it lifts: at its height it was a bare line)
-    tr.cut(1290, A, HR(0.15, 2.0, 1.9), HR(0, 1.55, 0), 'I18 under the brim', ('her',))
-    tr.move(1298, 1312, eye=HR(0.15, 1.9, 1.4), ease='io')
-    tr.move(1330, 1344, eye=HR(0.15, 2.1, 1.4), ease='io')
-    tr.cut(1350, B, HR(0.4, 1.4, 1.6), HR(0, 1.3, 0), 'I19 draw, stance', ('her',))
-    tr.move(1350, 1400, eye=HR(0.6, 1.3, 3.2))
-    # ('actor?': the lens starts before the actor and arcs back over its head: the actor is in the picture from 1426 on)
-    tr.cut(1406, A, ST(0.6, 1.8, 3.0), ST(0, 1.5, 6.5), 'I20 back to the player', ('her', 'actor?'))
-    tr.move(1406, 1421, eye=ST(0.3, 2.9, 0.0))                       # the arc over the actor's head ...
-    tr.move(1421, 1436, eye=ST(0, 2.6, -3.4))                        # ... to the F5 camera's place
+    tr.move(e('stop'), 1180, HR(-0.12, 1.16, 1.40), HR(0, 1.30, 0), ease='io')
+    tr.move(1180, 1206, HR(-0.07, 1.38, 1.06), HR(0, 1.56, 0), ease='io')
+    tr.move(1208, 1219, HR(-0.07, 0.95, 2.20), HR(0, 1.15, 0), ease='io')
+    # the leap, the fog, the rays and the landing in one take: the lens stays on the ground where she will come down
+    tr.cut(1226, B, *I16_AT(1226), 'I16 leap, landing', ('her',))
+    for (t0, *_a), (t1, *_b) in zip(I16_RAIL, I16_RAIL[1:]):
+        tr.move(max(t0, 1227), t1, *I16_AT(t1))
+    for t, tilt, du in I16_LAND:
+        tr.move(t - 2, t, *I16_AT(1264, tilt, du))
+    # (HE: her frame at the landing mark, in stage coordinates: the lens goes from her to the player in one piece)
+    HE = lambda r, u, f: ST(-r, u, END_F - f)                         # noqa: E731
+    # (line 11) from under the brim (her mouth) through the blade before her face, the turn and the stance to the player's back, in one take
+    tr.cut(1290, A, HE(0.06, 1.02, 0.80), HE(0, 1.24, 0), 'I18 under the brim', ('her',))
+    tr.move(1291, 1303, HE(0.05, 1.16, 0.70), HE(0, 1.42, 0), ease='io')
+    tr.move(1303, 1327, eye=HE(0.05, 1.17, 0.67))
+    tr.move(1328, 1348, HE(0.12, 1.42, 1.02), HE(0, 1.60, 0), ease='io')
+    tr.move(1348, 1370, HE(0.16, 1.47, 1.24), HE(0, 1.55, 0), ease='io')
+    tr.move(1370, 1390, HE(0.34, 1.36, 1.86), HE(0, 1.30, 0), ease='io')
+    tr.move(1390, 1405, HE(0.50, 1.26, 2.40), HE(0, 1.22, 0))
+    tr.move(1406, 1414, ST(-0.95, 1.35, -1.5), ST(0, 1.35, 6.5))     # back over the ears of the reeds, past the player ...
+    tr.move(1414, 1436, ST(0, 2.6, -3.4), ST(0, 1.5, 6.5), ease='io')   # ... to the F5 camera's place
     TRACKS['intro'] = tr
-    STAGED['intro'] = [(0, 'ST', SEAT_F, 'seated'), (1148, 'ST', WALK_F, 'the walk ends'), (1258, 'ST', END_F, 'the landing'),
+    STAGED['intro'] = [(0, 'ST', SEAT_F, 'seated'), (1148, 'ST', WALK_F, 'the walk ends'), (1262, 'ST', END_F, 'the landing'),
                        (1440, 'ST', END_F, 'control')]
+    # ---- the set (intro_set.py): the cards round the lens, the moon's place and size, the night over the picture, the light on the
+    # figures, shot by shot: one function a tick, struck when the run has lost its lock
+    S = IS.dress(IS.Set(tr, IS.frames_of(her_of('intro'), P0, YAW0)))
+    SETS['intro'] = S
+    struck = [IS.STRIKE, f'execute as {BODY} run {IS.HER_LIGHT}', IS.actor_light(None)]
+    strike = mv.add('strike', struck, 'The cards of the scene go, the figures have their own light again')
+    lost = f'execute if score {CX_FP} {OBJ} matches 1 run return run {strike}'
+    for t, ls in S.lines(BODY).items():
+        s.at(t, mv.add(f'set_{t}', [lost, *ls], f'The set at tick {t}'))
+    # the moon is at full brightness for the whole scene (back to normal under the last black)
+    s.at(0, halo(True)).at(LOCK['intro'][1] - 2, halo(False))
     # ---- I1-I2: the ambient, the wind (2 s), the actor's steps (its clip's footfalls). scarlet/ pack: no rift closing behind
     # the actor any more (the dungeon rift is gone; the player walks in from the valley)
     # (HF-B, HB-03) the opening mask: the arrival blindness is the player's own effect and does not reach a stand's view; a
@@ -842,37 +919,10 @@ def build_intro(W):
     for i in range(1, 11):
         assert api.LINE_AT[i][0] == 'intro' and api.LINE_AT[i][1] == e(f'l{i}'), i
         say(s, api.LINE_AT[i][1], i)
-    # ---- I3-I4: one petal falls through the moon shot and settles on her right hand. Round W (T3-PETAL-I3 / -I4: it popped in
-    # at full size mid-frame; on her hand it was a 330 x 510 px card that rolled toward the lens and vanished at its biggest):
-    # it enters from above the picture (2.5 b before the lens, above the top edge at a field of view of 90) and falls out at the
-    # bottom (124-170); in I4 a smaller card (PETAL_HAND) drops onto the cup in her hand (176-190), stands in it, and is
-    # lifted off by the wind to her left, away from the lens, shrinking to nothing (207-217) before it goes. (12-22g: its places
-    # are in HER frame: the mover runs as the petal, whose own yaw is 0, so it flew off in a direction of the world, into the
-    # lens; and the kit's slow rock, a new interpolation every 20 ticks, is off before the shrink, or it takes its place)
-    p1 = PETAL[0]
-    s.at(I3_P0, petal_summon(p1, before_cam(A, 0.6, I3_Y[0], 2.5)), snd('cs0_petals'))
-    for t in range(I3_P0 + 1, 170):
-        u = (t - I3_P0) / (170 - I3_P0)
-        s.at(t, petal_move(p1, before_cam(A, 0.6 - 0.9 * u + 0.12 * math.sin(u * 2 * math.pi * 1.5), I3_Y[0] + (I3_Y[1] - I3_Y[0]) * u, 2.5)))
-    s.at(170, petal_kill(p1))
-    if K.prop('petal_big', look='whole'):
-        px, py, pz = PETAL_REST
-        on_hand = lambda h, x=0.0, z=0.0: (f'at {ANCHOR} rotated as {BODY} rotated ~ 0 '     # noqa: E731
-                                           f'positioned ^{num(px + x)} ^{num(h)} ^{num(pz + z)}')
-        s.at(176, api.rig('anchor/hand_r'), petal_summon(p1, on_hand(0.8), B, scale=PETAL_HAND))
-        for t in range(177, 207):
-            h = max(py, 0.8 - (0.8 - py) * (t - 176) / 14)
-            s.at(t, api.rig('anchor/hand_r'), petal_move(p1, on_hand(h), B))
-        # 207-217: lifted off her hand by the wind to her left (away from the lens), shrinking to nothing (one interpolation)
-        s.at(207, f'tag @e[type=minecraft:item_display,tag={p1}] remove {PETAL_ROCK}',
-                  f'execute as @e[type=minecraft:item_display,tag={p1},limit=1] run data merge entity @s {{start_interpolation:0,'
-                  f'interpolation_duration:10,transformation:{{scale:[0f,0f,0f]}}}}')
-        for t in range(207, 218):
-            u = (t - 206) / 11
-            s.at(t, api.rig('anchor/hand_r'), petal_move(p1, on_hand(py + 0.12 * u, 0.5 * u, -0.15 * u), B))
-        s.at(218, petal_kill(p1))
-    # ---- I6-I10: the bottle (rock bare 326, pour 359, back 424), the cup to the moon (the halo brighter 474-530, the chime
-    # 486), the drink 612, the cup set down 700 (rock set)
+    # ---- I3: the petal (a card of the set) brushes her cup 207-212; motes in the air before the lens
+    s.at(110, raw('block.amethyst_block.resonate', 0.3, 0.5)).at(118, snd('cs0_petals')).at(205, raw('block.cherry_leaves.step', 0.5, 1.4))
+    # ---- I6-I10: the bottle (rock bare 326, pour 359, back 424), the cup to the moon (the chime 490), the drink 612, the cup set
+    # down 700 (rock set)
     s.at(e('take_bottle'), rock('bare')).at(e('pour', 7), snd('cs0_pour'))
     # (12-23) the sake itself: a thin pale stream from the bottle's mouth into the cup while both hang still, 360-388
     s.me(e('pour', 8), f'execute positioned ^0.127 ^ ^0.455 run summon minecraft:item_display ~ ~ ~ {{Tags:["{PROP_T}","{PROP_T}_sake"],'
@@ -880,33 +930,36 @@ def build_intro(W):
          'left_rotation:[0f,0f,0f,1f],scale:[0.012f,0.144f,0.012f],right_rotation:[0f,0f,0f,1f]}}', y=.706)
     s.at(e('pour', 36), f'kill @e[type=minecraft:item_display,tag={PROP_T}_sake]')
     s.at(e('bottle_down', 10), rock('bottle'), snd('cs0_cup'))
-    s.at(e('raise', 4), halo(True)).at(e('raise', 16), snd('cs0_moon')).at(530, halo(False))
+    s.at(e('raise', 20), snd('cs0_moon'))
     s.at(e('drink', 12), snd('cs0_sip'))
     s.at(e('cup_down', 12), rock('set'))
-    # ---- I11: both hands on the sheathed sword: the chain's sound 758, the white glint at the scabbard's mouth 770
-    # (12-22g: 0.17 b nearer to the lens than the scabbard_mouth anchor, HR(.34, .68, .29): the anchor lies in her fist)
-    s.at(e('grip', 2), snd('scab_raise'))
+    # ---- I11: both hands on the sheathed sword: the chain's sound 758, the light between her fingers from 764 (cards of the set), the
+    # white glint at the scabbard's mouth 770 (12-22g: 0.17 b nearer to the lens than the scabbard_mouth anchor, HR(.34, .68, .29): the
+    # anchor lies in her fist)
+    s.at(e('grip', 2), snd('scab_raise')).at(e('glint'), raw('block.amethyst_block.chime', 0.6, 1.6))
     s.me(e('glint', 6), f'execute positioned ^-0.34 ^ ^0.29 run {K.p("glint", c=api.C_WHITE)}', y=.68)
-    # ---- I12: she stands up on the rock (the clip), turns to the actor 840-880 (4.5 deg / t, then exactly)
+    # ---- I11-I12: she stands up on the rock (the clip), turns to the actor 830-870 (4.5 deg / t, then exactly)
     turn = mv.turn('turn_pl', f'entity {PLB} feet', 4.5, 'the avatar', right=True)
     for t in range(e('turn'), e('turn', 40)):
         s.at(t, turn)
     s.at(e('turn', 40), FACE_ACTOR)
-    # ---- I14: the field (the petals drift, the leaves' sound; 12-22g: from the shot's start, they came when it was over)
-    s.st(e('l8', -34), WP(868, 203, 8), K.p('petals_drift')).at(e('l8', 10), snd('cs0_petals'))
+    # ---- I14: the field (the petals drift, the leaves' sound; a gust over the ears 1000-1020)
+    s.st(984, WP(872, 203, 6), K.p('petals_drift')).at(e('l8', 6), snd('cs0_petals'))
     # ---- I15: off the rock 1040-1052 (rock and props gone 1052), the walk f 20.73 -> 13.5 (1052-1148, 0.075 b/t)
     walk = mv.add('walk', [cand(floor_pt(WALK_F), glide(e('stop') - e('walk')))],
                   f'I15 the walk to f {WALK_F} over {e("stop") - e("walk")} t (0.075 b/t)')
     s.at(e('walk'), rock_kill(), api.rig('look/props/none'), FACE_ACTOR, walk)
     for t in range(e('walk'), e('stop'), 12):
         s.at(t, snd('grass_step'))
-    # ---- I16-I17: the leap f 13.5 -> 6.5 (1234-1258, apex 4.5 b), the afterimages, the landing (dust ring)
-    lp = mv.add('leap', [cand(floor_pt(END_F), leap(e('land') - e('leap'), 45))], f'I16 the leap to f {END_F} (apex 4.5 b)')
-    s.at(e('leap'), lp, snd('leap'))
-    # (12-22g: from her chest: the preset puts its card 1.2 b under the point it is called at; in the air it hung at her feet)
-    for t in (e('leap', 2), e('leap', 10)):
-        s.me(t, K.p('afterimage', len=20), y=1.2)
-    s.me(e('land'), K.p('dust_ring', r=12), y=.1).at(e('land'), snd('land_far'))
+    # ---- I16: the leap f 13.5 -> 6.5 (1222-1262, apex 10 b): what the push throws up, the wind of it, the fog and the rays (the set), the
+    # landing (dust ring, earth, the shake)
+    lp = mv.add('leap', [cand(floor_pt(END_F), leap(e('land') - e('leap'), 100))], f'I16 the leap to f {END_F} (apex 10 b)')
+    s.at(e('leap'), lp, snd('leap'), raw('entity.breeze.jump', 0.8, 0.7), raw('entity.phantom.swoop', 0.6, 0.8),
+         f'execute at {PL} run ' + raw('item.elytra.flying', 0.6, 1.2))
+    s.me(e('leap'), K.p('dust_ring', r=8), y=.1)
+    s.at(e('land'), stop_wind or 'stopsound @a[tag=player] * minecraft:item.elytra.flying')
+    s.me(e('land'), K.p('dust_ring', r=9), y=.1).at(e('land'), snd('land_far'), raw('entity.generic.big_fall', 1.0, 0.7), raw('block.grass.break', 1.0, 0.6),
+                                                     raw('block.grass.break', 0.8, 0.8))
     # ---- I18-I20 on the intro_end clip: line 11, the draw (her names on the bar while the registry has them, the glint at the
     # blade tip, the white-lilac crescent), music 1
     assert api.LINE_AT[11] == ('intro_end', ev('intro_end', 'l11'), api.LINE_AT[11][2])
@@ -914,13 +967,19 @@ def build_intro(W):
     say(s, x('l11'), 11)
     s.at(x('draw', -4), snd('draw_spin'))
     s.at(x('draw'), L.title(*api.TITLE), snd('draw'))
-    # (12-22g) the crescent stands on her right side and sweeps from low right over her head with the blade, 2 t later (a flat
-    # one round her waist ran against the blade, its dust at the lens); the glint on the blade itself once it is out
-    s.fx(x('draw', 3), 'blade_mid', K.p('glint', c=api.C_WHITE))
-    s.me(x('draw', 2), K.p('qi_arc', r=16, yaw=180, pitch=0, roll=-60, c=api.C_LILAC))
+    # the light runs down the blade before her face 1362-1369 (a card of the set); the turn 1380-1390: a white arc from low on her right
+    # over to her left, 2 t behind the blade (12-22g: a flat one round her waist ran against the blade, its dust at the lens)
+    s.at(x('draw', 6), raw('block.amethyst_block.resonate', 0.5, 1.8))
+    s.at(x('stance', 4), raw('entity.player.attack.sweep', 0.8, 0.7))
+    # (the four pictures of the kit's white qi_arc, reach 1.6, without its dust and sparks: so near the lens they are grey crumbs)
+    for i in range(4):
+        o, life = ','.join([f'{num(.012 * i)}f'] * 3), 'life:9,fade:6,hit:6,col2:12632264' if i == 3 else 'life:3,fade:0,hit:-1,col2:-1'
+        s.me(x('stance', 7), f'function {api.NS}fx/cardx {{kind:"qi_arcf_{i}",pos:"^ ^ ^",rot:"~180 ~",bb:"fixed",roll:-24,spin:0,s0:"1.44f,1.44f,1.44f",s1:"1.6f,1.6f,1.6f",'
+                             f'off:"{o}",move:"{o}",{life},col:16777215,dly:{i},dur:2,pl:0,tg:"rlk_hr_fx_c"}}')
+    s.at(1406, raw('entity.phantom.swoop', 0.6, 0.8))
     s.at(x('music'), api.music(1)).at(LOCK['intro'][1] - HB_PRE, K.ovl(*HB_MASK))
     mv.write(W)
-    head = ('CS0 intro (hr_design §3.1): 20 shots, lines 1-11; seated with the cup and the bottle, the walk, the leap; intro_end: '
+    head = ('CS0 intro (hr_design §3.1): 17 shots, lines 1-11; seated with the cup and the bottle, the walk, the leap; intro_end: '
             'line 11, the draw, the stance.')
     stage0 = [f'kill @e[type=minecraft:marker,tag={STAGE_T}]', f'kill @e[type=minecraft:marker,tag={STAGE2_T}]',
               f'summon minecraft:marker {api.xyz(P0, 3)} {{Tags:{tags(STAGE_T)}}}',
@@ -930,7 +989,7 @@ def build_intro(W):
               f'execute as {PL} at {STAGE} run tp @s ~ ~ ~ ~ 0', f'execute as {PL} run function rlk:view/sync']
     write(W, 'intro', s, head, api.SEQ_LEN['intro'], track=tr, skip=True,
           start_head=stage0 + [*stands(tr), L.cam_resend(CS0_RESEND), *actor_spawn('cs0'), api.play('intro')],
-          cancel=[stop_wind, KILL_PROPS] + halo(False))
+          cancel=[stop_wind, KILL_PROPS, *struck, *halo(False)])
     # ---- the skip (the core calls it after api.SKIP_HOLD t of sneak, then sets #sq to SKIP_T - 1: the next tick is I18)
     b18 = tr.shot_at(api.SKIP_T)
     assert b18.t == api.SKIP_T and b18.name.startswith('I18'), b18.name
@@ -941,7 +1000,8 @@ def build_intro(W):
         '# it she stayed on the rock until the fight began), both cameras are made anew on I18; seq/intro/skipgo then sets #sq to',
         '# 1289 and the next tick plays intro_end from its tick 0. The actor shows its tick 1290 by itself (#cavT cine follows',
         '# #sq). Line 11 (while it has a text) is typed under the black until that has faded.',
-        *[c for c in (K.hud('clear'), K.ovl('black', 0, 20, 6), stop_wind) if c], *halo(False), HUD_HOLD, KILL_PROPS,
+        *[c for c in (K.hud('clear'), K.ovl('black', 0, 20, 6), stop_wind) if c], HUD_HOLD, KILL_PROPS,
+        *struck, 'execute as @a[tag=player] run function rlk:view/post/clear', mv.add('set_skip', [lost, *S.at_skip(api.SKIP_T)], 'The set as I18 has it'),
         STOP, rock_kill(), api.rig('look/props/none'),
         f'execute {floor_pt(END_F)} run {TP}', FACE_ACTOR, RIG_NOW,
         *skip_cams(tr, b18)])
@@ -997,6 +1057,8 @@ def by_her(f):
 # the moon of the front shots S7-S9 (view/moon/set: world place, 1.0 = 18 b across) and its own place again
 S7_MOON, MOON_HOME = 'function rlk:view/moon/set {x:916.0d,y:225.7d,z:-21.9d,s:1.4}', 'function rlk:view/moon/home'
 
+CS1_LENS = ('cs1_clash', 'cs1_close', 'cs1_under')                    # the scene's effects before the petal
+
 
 def fx_on(name):
     return f'posteffect add {PL} rlk:{name}'
@@ -1020,9 +1082,11 @@ def other(tr):
 
 
 def cs1_change_cam(tr):
-    """S10 (line 15: under the brim, close; back a little while the petal comes in) and S11, the field (line 16, the cut, the red)."""
-    tr.cut(500, other(tr), HR(0.05, 1.53, 1.06), HR(0.03, 1.40, 0.3), 'S10 under the brim', ('her',))
-    tr.move(607, 619, eye=HR(0.05, 1.53, 1.48), look=HR(0.03, 1.42, 0.3), ease='io')
+    """S10 (line 15: under the brim, close; back a little while the petal comes in) and S11, the field (line 16, the cut, the red).
+    S10 is seen through the effect rlk:cs1_under, which enlarges the middle of the picture 2.2 times: the brim fills its upper half, below it only
+    her mouth, her chin and the sleeve. The brim's edge stands a quarter of a block before the lens: a nearer eye or a bigger nod moves it a lot."""
+    tr.cut(500, other(tr), HR(0.07, 1.49, 1.04), HR(0.03, 1.46, 0.3), 'S10 under the brim', ('her',))
+    tr.move(607, 619, eye=HR(0.07, 1.50, 1.26), look=HR(0.03, 1.46, 0.3), ease='io')
     (_, t, eye, look), *way = FIELD_CAM
     tr.cut(t, other(tr), ST(*eye), ST(*look), 'S11 the field', ('her', 'actor?'))
     for t0, t1, eye, look in way:
@@ -1124,13 +1188,13 @@ def build_cs1(W):
     for t in range(e('lunge'), e('lock') - 2, 2):                    # (12-22g: not at 8: that one stood in the clash's frame)
         s.me(t, K.p('afterimage', len=20), y=0)
     # the star on the crossed blades, the lens bar, the golden light and the lightning are the post effect cs1_clash (10-33); the particles
-    # at K1 are its sparks in the space, few of them. Both effects of this scene are made ready once under the white of the first ticks
-    s.at(0, fx_on('cs1_clash'), fx_on('cs1_close')).at(1, fx_off('cs1_clash'), fx_off('cs1_close'))
+    # at K1 are its sparks in the space, few of them. The effects of this scene are made ready once under the white of the first ticks
+    s.at(0, *map(fx_on, CS1_LENS)).at(1, *map(fx_off, CS1_LENS))
     s.at(e('lock'), fx_on('cs1_clash'), snd('blade_lock')).at(e('leap'), fx_off('cs1_clash'))
     s.at(e('lock'), api.music(0))                                    # the fight's music ends on the blow
-    # the lens of the near shots: on from S4 to the end of S10, but not in the shot from above
+    # the lens of the near shots: on from S4 to the end of S9, but not in the shot from above; S10 has a longer one of its own
     s.at(84, fx_on('cs1_close')).at(180, fx_off('cs1_close')).at(220, fx_on('cs1_close'))
-    s.at(next(t for t, _cam, _name in tr.cuts() if t > 500), fx_off('cs1_close'))
+    s.at(500, fx_off('cs1_close'), fx_on('cs1_under')).at(next(t for t, _cam, _name in tr.cuts() if t > 500), fx_off('cs1_under'))
     # (round Y) the impact of a 1.7 b/t lunge: sparks from the contact tick, the heavy clash under the lock's ring
     s.st(e('lock'), K1, K.p('clash_spark'))
     for c in CLASH_HEAVY:
@@ -1180,7 +1244,7 @@ def build_cs1(W):
         f'# mark now (RIG_NOW), both cameras made anew on S10; seq/cs1/skipgo then sets #sq to {to - 1}. Line 15, line 16 and the',
         '# slash follow.',
         *[c for c in (K.hud('clear'), K.ovl('black', 0, 20, 6)) if c], HUD_HOLD, KILL_PROPS, STOP, mark, FACE_ACTOR,
-        RIG_NOW, fx_on('cs1_close'), MOON_HOME,
+        RIG_NOW, fx_off('cs1_close'), fx_on('cs1_under'), MOON_HOME,
         api.rig('look/sword/sheathed'), api.rig('look/hat/worn'), api.rig('look/scabbard/hip'), api.rig('look/props/none'),
         api.rig('look/face/calm'), *seek,
         *skip_cams(tr, s10)])
@@ -1258,6 +1322,103 @@ def build_lead_re(W):
 # =============================================================================================================================
 # The repel counter repel {at:60|5} (hr_design §3.4; clip repel 140): locked, the bars stay on
 KR = ST(*api.CONTACT['KR'][2])
+CLOD_T, LEG_T = 'rlk_hr_clod', 'rlk_hr_legl'
+KILL_LOOSE = f'kill @e[type=minecraft:block_display,tag={CLOD_T}]', f'kill @e[type=minecraft:text_display,tag={LEG_T}]'
+AT_STAGE = at_pt(ST(0, 0, 0)) + ' rotated ~ 0'
+
+
+def quat_of(ex, ey, ez):
+    """The quaternion (x y z w) of the turn that takes the axes to ex, ey, ez."""
+    m = [[ex[k], ey[k], ez[k]] for k in range(3)]
+    w = math.sqrt(max(0.0, 1 + m[0][0] + m[1][1] + m[2][2])) / 2
+    if w > 1e-3:
+        return (m[2][1] - m[1][2]) / (4 * w), (m[0][2] - m[2][0]) / (4 * w), (m[1][0] - m[0][1]) / (4 * w), w
+    k = max(range(3), key=lambda n: m[n][n])
+    a, b = (k + 1) % 3, (k + 2) % 3
+    q = [0.0] * 4
+    q[k] = math.sqrt(max(0.0, 1 + m[k][k] - m[a][a] - m[b][b])) / 2
+    q[a], q[b], q[3] = (m[a][k] + m[k][a]) / (4 * q[k]), (m[b][k] + m[k][b]) / (4 * q[k]), (m[b][a] - m[a][b]) / (4 * q[k])
+    return tuple(q)
+
+
+def xf(t, q, sc):
+    f = lambda v: '[' + ','.join(f'{x:.4f}f' for x in v) + ']'         # noqa: E731
+    return f'transformation:{{translation:{f(t)},left_rotation:{f(q)},scale:{f(sc)},right_rotation:[0f,0f,0f,1f]}}'
+
+
+# Clods of earth thrown up where she hits the ground (stage frame r, u, f): (where they hang, size, turn about the vertical)
+CLODS = (((.55, 1.42, 2.2), .11, 20), ((-.5, 1.7, 2.7), .16, 50), ((.3, 1.86, 3.3), .13, 75), ((.62, .62, 2.62), .09, 10), ((-.9, 1.1, 1.75), .14, 35), ((.2, 1.05, 1.72), .07, 60),
+         ((.5, 1.95, 2.75), .08, 15), ((-.4, .85, 3.5), .12, 80))
+
+
+def clods(s, t, t_go, t_end):
+    """They fly up at t, hang (nearly) still until t_go, and are blown on with her."""
+    cc = lambda p, z, a, up=0.0: xf((-p[0], p[1] + up, p[2]), quat_of((math.cos(math.radians(a)), 0, -math.sin(math.radians(a))), (0, 1, 0), (math.sin(math.radians(a)), 0, math.cos(math.radians(a)))),
+                                    (z, z * .8, z))                   # noqa: E731
+    for i, (p, z, a) in enumerate(CLODS):
+        me = f'@e[type=minecraft:block_display,tag={CLOD_T}{i},limit=1]'
+        s.at(t, f'execute {AT_STAGE} run summon minecraft:block_display ~ ~ ~ {{Tags:{tags(CLOD_T, f"{CLOD_T}{i}")},block_state:{{Name:"minecraft:{("coarse_dirt", "mud", "rooted_dirt")[i % 3]}"}},'
+                f'brightness:{{sky:9,block:7}},view_range:2f,interpolation_duration:0,{cc((p[0] * .4, .02, 3.0 + (p[2] - 3.0) * .3), z, a)}}}')
+        s.at(t + 1, f'data merge entity {me} {{start_interpolation:0,interpolation_duration:11,{cc(p, z, a + 70)}}}')
+        s.at(t + 12, f'data merge entity {me} {{start_interpolation:0,interpolation_duration:{t_go - t - 12},{cc(p, z, a + 84, -.1)}}}')
+        s.at(t_go, f'data merge entity {me} {{start_interpolation:0,interpolation_duration:6,{cc((p[0] * 1.6, max(.1, p[1] - .5), p[2] + 3.4), z, a + 240)}}}')
+    s.at(t, f'execute {AT_STAGE} run tp @e[type=minecraft:block_display,tag={CLOD_T}] ~ ~ ~ ~ 0')
+    s.at(t_end, KILL_LOOSE[0])
+
+
+def poles(s, t, t_end, places, tall=7.0):
+    """Black poles of the grove, `tall` b high, before the lens (stage frame: r, f, thickness, lean in degrees)."""
+    for i, (r, f, w, a) in enumerate(places):
+        q = (math.sin(math.radians(a / 2)), 0.0, 0.0, math.cos(math.radians(a / 2)))
+        s.at(t, f'execute {AT_STAGE} run summon minecraft:block_display ~ ~ ~ {{Tags:{tags(CLOD_T, f"{CLOD_T}p{i}")},block_state:{{Name:"minecraft:polished_blackstone"}},'
+                f'brightness:{{sky:6,block:0}},view_range:2f,{xf((-r - w / 2, -.1, f), q, (w, tall, w))}}}')
+    s.at(t, f'execute {AT_STAGE} run tp @e[type=minecraft:block_display,tag={CLOD_T}] ~ ~ ~ ~ 0')
+    s.at(t_end, KILL_LOOSE[0])
+
+
+# E15 (r, f, thickness, lean): seven poles between her and the great moon, 7-12 b from the lens
+MOON_POLES = ((-15.95, 5.19, 0.26, 2.0), (-12.66, 7.13, 0.17, -1.5), (-12.87, 11.22, 0.22, 1.0), (-9.6, 11.54, 0.13, -2.5), (-11.41, 17.11, 0.24, 2.5), (-8.27, 17.04, 0.24, -1.0), (-6.79, 16.74, 0.17, 3.0))
+
+
+# The light in the actor's kicking leg: two soft beams along the thigh and the shin (glyph BEAM of the skill font, 4 x 2 b), before the leg as the
+# lens at r > 0 sees it, and the leg itself bright with a pale blue line round it. (hip, knee, foot) on the stage
+BEAM = 0xEF73
+LEG_UP = ((.18, .74, .92), (.16, .98, 1.24), (.14, .56, 1.17))
+LEG_OUT = ((.16, .80, 1.32), (.13, 1.04, 1.60), (-.02, 1.26, 1.85))
+
+
+LEGS = ['@e[type=minecraft:item_display,tag=rlk_cine_right_%s,limit=1]' % p for p in ('leg', 'shin')]
+# (also in the cancel of repel: at 5 % the scene ends in the tick of the kick and the actor stays for the ending)
+LEG_OFF = [f'data merge entity {p} {{Glowing:0b,brightness:{{sky:15,block:13}}}}' for p in LEGS]
+
+
+def leg_light(s, t, t_go, t_end):
+    s.at(t, *[f'data merge entity {p} {{Glowing:1b,glow_color_override:10082790,brightness:{{sky:15,block:15}}}}' for p in LEGS])
+    s.at(t_end, *LEG_OFF)
+
+    def seg(a, b, wide, near):
+        a, b = [(-(p[0] + near), p[1], p[2]) for p in (a, b)]          # (the display's x is the stage's left)
+        d = [y - x for x, y in zip(a, b)]
+        ln = math.hypot(*d)
+        ex, ez = [v / ln for v in d], (-1.0, 0.0, 0.0)                 # its front to the lens
+        k = ex[0] * ez[0]
+        ez = [z - k * x for z, x in zip(ez, ex)]
+        n = math.hypot(*ez)
+        ez = [v / n for v in ez]
+        ey = [ez[1] * ex[2] - ez[2] * ex[1], ez[2] * ex[0] - ez[0] * ex[2], ez[0] * ex[1] - ez[1] * ex[0]]
+        return xf([(x + y) / 2 for x, y in zip(a, b)], quat_of(ex, ey, ez), (ln * 1.5 / 4, wide / 1.0, 1))
+
+    for i, (wide, near, col, op) in enumerate(((.85, .10, '#63CFF2', 96), (.34, .14, '#C9F4FF', 200))):
+        for j in (0, 1):
+            tag, up, out = f'{LEG_T}{i}{j}', LEG_UP[j:j + 2], LEG_OUT[j:j + 2]
+            text = f'{{text:"\\u{BEAM:04X}",font:"rlk:skfx",color:"{col}"}}'
+            me = f'@e[type=minecraft:text_display,tag={tag},limit=1]'
+            s.at(t, f'execute {AT_STAGE} run summon minecraft:text_display ~ ~ ~ {{Tags:{tags(LEG_T, tag)},billboard:"fixed",background:0,text_opacity:26b,brightness:{{sky:15,block:15}},view_range:2f,'
+                    f'line_width:1000,interpolation_duration:0,text:{text},{seg(*up, wide * .5, near)}}}')
+            s.at(t + 1, f'data merge entity {me} {{start_interpolation:0,interpolation_duration:6,text_opacity:{op - 256 if op > 127 else op}b,{seg(*up, wide, near)}}}')
+            s.at(t_go, f'data merge entity {me} {{start_interpolation:0,interpolation_duration:2,{seg(*out, wide * 1.2, near)}}}')
+    s.at(t, f'execute {AT_STAGE} run tp @e[type=minecraft:text_display,tag={LEG_T}] ~ ~ ~ ~ 0')
+    s.at(t_end, KILL_LOOSE[1])
 
 
 def build_repel(W):
@@ -1268,70 +1429,78 @@ def build_repel(W):
     at5 = f'if score #sq_at {OBJ} matches 5'
     tr = C.Track('repel', {'ST': STAGE, 'HR': BODY}, LOCK['repel'][1], lift=LIFT, over=OVER, her=her_of('repel'), inside=CAMIN,
                  text=api.CAM_TEXT)
-    # (round W: she lands 1.3 b beyond KR, the bodies apart: the lock from the side at its middle, both whole in the picture)
-    tr.cut(0, A, ST(-2.3, 1.35, 1.0), ST(0, 1.6, 1.0), 'R0 deflect / R1 blade lock', ('her', 'actor'))
-    tr.move(4, 26 - 1, eye=ST(-1.9, 1.35, 1.0), look=ST(0, 1.5, 1.0))
-    # R2 / R3: further round to the actor's right than the design's ST(1.9, 1.5, -0.4): from there the actor, stepping in to
-    # f 0.5, stands before her (shot sheet); here the hilt on her hat is between the two heads. (12-22g: from 42, was 26: the
-    # actor's head covers the seized wrist from this side; the lens of the lock holds through the grab at 36)
-    tr.cut(42, B, ST(2.2, 1.5, 0.1), ST(0, 1.4, 0.8), 'R3 hat strike', ('her', 'actor'))
-    # R4 (round X: the actor hops back to f -0.7 and cuts from a sword's reach, then passes her right side 1 b off): from the
-    # actor's left, wide, both figures side-on (from ST(-2.2, 1.2, 2.4) the pass-by filled the lens)
-    tr.cut(52, A, ST(-3.6, 1.5, 1.6), ST(0, 1.2, 0.4), 'R4 two cuts', ('her', 'actor'))
-    # R5: three-quarter from the actor's right (the design's head-on ST(0, 1.6, 3.6) has the actor's head before hers: she
-    # stands behind it; from here her head and the hooked arm over the right shoulder are beside the actor's)
-    tr.cut(68, B, ST(2.1, 1.6, 2.7), ST(0, 1.3, 1.5), 'R5 back to back', ('her', 'actor'))
-    # R6: the design's frame again (HF-B, HB-01: the throw goes low over the actor's right shoulder; the step back and the
-    # higher look of H2 were for the old 2.2-b arc)
-    # (12-22g: R6 and R8 over the crimson roots, which are 1 b tall: from 0.7 / 0.8 b a plant 1-2 b ahead filled the picture)
-    tr.cut(78, A, ST(-2.8, 1.45, 1.8), ST(0, 1.2, 2.0), 'R6 the throw', ('her', 'actor'))
-    tr.cut(102, B, ST(1.6, 1.2, 4.6), ST(0, 0.6, 2.6), 'R7 over her', ('her', 'actor'))
-    # (round W, T4-REPEL-KICK: the kick was on screen for 3 frames) R8 from 118: the leg drawn back 120-128 and the kick 129 read
-    tr.cut(R8_T, A, ST(-2.4, 1.4, 2.6), ST(0, 0.75, 2.8), 'R8 the kick', ('her',))
-    tr.cut(132, B, ST(-5.0, 2.4, -2.0), ST(0, 1.0, 4.0), 'R9 apart (60 % only)', ('her', 'actor'))
+    # R0-R5 one shot from the actor's left, he near at the right, she at the left: as close to the crossed blades as the two heads allow;
+    # out and round with the grab (24-36); in on the hat for the hilt (42-48: KH over the middle of the picture, where the light of the hit is:
+    # CEN of clash_hilt.fsh)
+    tr.cut(0, A, ST(-1.0, 1.5, 0.4), KR, 'R0 deflect / R1 blade lock / R2 the grab / R3 hat strike / R4 two cuts / R5 back to back', ('her', 'actor'))
+    tr.move(4, 23, eye=ST(-0.88, 1.47, 0.44), look=KR)
+    tr.move(24, 36, eye=ST(-1.65, 1.25, 0.62), look=ST(0, 1.5, 0.75), ease='io')
+    tr.move(42, 48, eye=ST(-1.5, 1.45, 0.5), look=ST(0, api.CONTACT['KH'][2][1] - 0.4, api.CONTACT['KH'][2][2]), ease='io')
+    # R4 (round X: the actor hops back to f -0.7 and cuts from a sword's reach, then passes her right side 1 b off, between her and the
+    # lens): the same side, back as the two part; R5 back to back in the same shot
+    tr.move(53, 65, eye=ST(-2.3, 1.35, 1.0), look=ST(0, 1.2, 0.8), ease='io')
+    tr.move(66, 77, eye=ST(-1.9, 1.25, 1.55), look=ST(0, 1.25, 1.45))
+    # R6: low before the actor, off his right: she comes over his shoulder into the lens
+    tr.cut(78, B, ST(1.1, 0.7, 4.2), ST(-0.05, 1.0, 1.6), 'R6 the throw', ('actor',))
+    tr.move(80, 100, eye=ST(1.2, 0.65, 4.0), look=ST(0, 0.95, 1.8))
+    # R7 / R8: from the actor's right, both side-on, close: he at the left, the crown of her hat in the middle, where the kick lands (KK)
+    tr.cut(102, A, ST(1.45, 0.95, 1.95), ST(0, 1.1, 1.95), 'R7 she hangs in the air, R8 the kick', ('actor',))
+    tr.move(104, 118, eye=ST(1.28, 0.92, 1.95), look=ST(0, 1.1, 1.97), ease='io')
+    tr.move(118, 128, eye=ST(1.2, 0.92, 1.95), look=ST(0, 1.1, 1.98))
+    tr.cut(132, B, ST(-2.9, 1.9, -2.4), ST(0, 1.0, 4.0), 'R9 apart (60 % only)', ('her', 'actor'))
     TRACKS['repel'] = tr
     STAGED['repel'] = [(6, 'ST', REPEL_F, 'the lock'), (36, 'ST', 1.1, 'the grab'), (68, 'ST', 1.2, 'back to back'),
                        (101, 'ST', 3.0, 'on her back'), (135, 'ST', 8.0, 'kicked away (60 %)'), (140, 'ST', HER_F, 'the hand-back (60 %)')]
-    # ---- R0: she drops onto the raised blade: 1 b above ST(0, 0, REPEL_F0) at tick 0, down to f REPEL_F by 6; the gold wash, the gold
-    # star and the light column at KR, the deflect
+    fx = Post(s)
+    # ---- R0: she drops onto the raised blade: 1 b above ST(0, 0, REPEL_F0) at tick 0, down to f REPEL_F by 6; under a white of two ticks, then
+    # the light of the clash; the picture is tilted, the other way from the grab on
     drop = mv.add('drop', [cand(floor_pt(REPEL_F0), 'tp @s ~ ~1 ~')], f'R0 her place at tick 0: 1 b above ST(0, 0, {REPEL_F0}), the dive\'s end')
     land = mv.add('land', [cand(floor_pt(d), glide(6)) for d in (REPEL_F, REPEL_F + 0.5)], f'R0 down onto the blade: f {REPEL_F} by tick 6')
-    s.at(0, gold(0, 4, 3), snd('deflect')).st(0, KR, K.p('clash_gold')).st(0, KR, K.p('light_column'))
+    s.at(0, K.ovl('white', 0, 1, 2), snd('deflect'))
+    fx.look(1, 'talk_wide', 'tilt_lock')
+    fx.clash(1, 'clash_open', 22)
     # ---- R1: the blade lock (sparks every 3 t, the blade ticks 8 / 16); R2: her sword wrist seized 36, f 1.1 (30-36)
+    fx.clash(6, 'clash_lock', 20)
     for t in range(4, 26, 3):
         s.st(t, KR, K.p('clash_spark'))
     s.at(8, snd('blade_tick')).at(16, snd('blade_tick'))
     s.at(30, mv.add('in', [cand(floor_pt(1.1), glide(6))], 'R2 she is pulled to f 1.1')).at(e('grab'), snd('grabbed'))
-    # ---- R3: the hilt on her hat crown at 49: the gold star (12-22g: at the contact KH itself: the rig's anchor is read before
-    # this tick's pose is shown, .45 b beside it), hp1
-    s.st(e('strike'), ST(*api.CONTACT['KH'][2]), K.p('clash_gold')).at(e('strike'), sig('hp1'), snd('hat_clash'))
-    # ---- R4: the actor's two cuts (56 rising, 62 level; white-gold: the player's cuts are never lilac), she staggers to f 1.2.
+    # ---- R3: the hilt on her hat crown at 49, hp1
+    fx.clash(e('strike'), 'clash_hilt', 16)
+    s.st(e('strike'), ST(*api.CONTACT['KH'][2]), K.p('clash_spark')).at(e('strike'), sig('hp1'), snd('hat_clash'))
+    # ---- R4: the actor's two cuts (56 rising, 62 level), she staggers to f 1.2; the picture comes level.
     # 12-22f: the light lies on the way of the actor's own blade (53-56 up from the lower left, 61-64 past her)
+    fx.look(52, 'talk_wide', 'tilt_back')
+    fx.look(66, 'talk_wide')
     cut_at = ST(0, 1.2, 1.0)
     s.st(e('cut1'), cut_at, raw('entity.player.attack.sweep', 0.7, 1.2)).st(e('cut2'), cut_at, raw('entity.player.attack.sweep', 0.7, 1.4))
-    actor_cut(s, 'rc1', 'repel', e('cut1', -3), e('cut1'), ST(-3.6, 1.5, 1.6))
-    actor_cut(s, 'rc2', 'repel', e('cut2', -1), e('cut2', 2), ST(-3.6, 1.5, 1.6))
+    actor_cut(s, 'rc1', 'repel', e('cut1', -3), e('cut1'), ST(-2.8, 1.38, 0.7))
+    actor_cut(s, 'rc2', 'repel', e('cut2', -1), e('cut2', 2), ST(-3.4, 1.4, 1.0))
+    s.st(e('cut1'), ST(0, 1.25, 0.95), K.p('clash_spark')).st(e('cut2', 1), ST(-.2, 1.15, 1.1), K.p('clash_spark'))
     s.at(e('cut1'), mv.add('stagger', [cand(floor_pt(1.2), glide(8))], 'R4 she staggers to f 1.2'))
-    # ---- R5: back to back (the step 68); R6: thrown over the actor's shoulder 78 -> on her back at f 3.0 at 101, the dust ring,
-    # hp2. (HF-B, HB-01) a low arc (THROW_H): her clip carries her pelvis over the actor's right shoulder, the actor's hands on
-    # her sword forearm to 96; the old 2.2-b apex sailed her 2 b over a bent actor
+    # ---- R5: back to back (the step 68); R6: thrown over the actor's shoulder 78 -> on her back at f 3.0 at 101, the dust ring, clods of
+    # earth, hp2. Her root stays on the ground: her clip carries her pelvis over the actor's right shoulder, the actor's hands on her sword
+    # forearm to 96
     s.st(68, ST(0, 0, 1.8), snd('step_light'))
-    toss = mv.add('toss', [cand(floor_pt(d), leap(e('land') - e('throw'), THROW_H)) for d in (3.0, 2.4)],
-                  f'R6 the throw: over the actor\'s shoulder to f 3.0 (apex {THROW_H / 10} b)')
+    toss = mv.add('toss', [cand(floor_pt(d), glide(e('land') - e('throw'))) for d in (3.0, 2.4)],
+                  'R6 the throw: over the actor\'s shoulder to f 3.0')
     s.at(e('throw'), toss, snd('thrown'))
     s.me(e('land'), K.p('dust_ring', r=15), y=.1).at(e('land'), sig('hp2'), snd('land_back'))
-    # ---- R7: lying (the petal burst at 5 % only); R8: the kick at 129 (kept cards: at 5 % it kills her in this tick and
-    # death_start's kit clear would take the flash with it), hp3; she slides to f 8.0 by 135 (60 %)
+    clods(s, e('land'), e('kick'), e('kick', 8))
+    # ---- R7: she bounces and hangs in the air before the actor's raised knee (the petal burst at 5 % only), the light gathers in his leg; R8: the
+    # kick at 129 (at 5 % it kills her in this tick, and the ending starts under its white), hp3; she flies back to f 8.0 by 135 (60 %)
     burst = K.p('petal_burst', r=10)
     s.at(110, gate(at5, [(f'execute positioned ~ ~0.3 ~ run {burst}' if burst else None), snd('petal_break')]))
-    s.at(e('kick'), K.fixed('keep_on')).fx(e('kick'), 'chest', K.p('kick_flash')).at(e('kick'), K.fixed('keep_off'))
-    slide = mv.add('slide', [cand(floor_pt(d), glide(6)) for d in (8.0, 7.0, 6.0)], 'R8 kicked away: she slides to f 8.0 by 135 (60 %)')
+    s.st(112, KR, raw('block.beacon.ambient', 0.6, 1.7)).st(e('float'), KR, raw('block.amethyst_block.resonate', 0.6, 0.7))
+    leg_light(s, 112, e('kick', -2), e('kick', 3))
+    s.at(e('kick'), gate(at60, f'posteffect add {PL} rlk:clash_kick')).at(e('kick', 14), f'posteffect remove {PL} rlk:clash_kick' if e('kick', 14) <= LOCK['repel'][1] else None)
+    slide = mv.add('slide', [cand(floor_pt(d), glide(6)) for d in (8.0, 7.0, 6.0)], 'R8 kicked away: she flies to f 8.0 by 135 (60 %)')
     s.at(e('kick'), snd('kick'), gate(at60, slide), sig('hp3'))
     # the lethal kick (5 %): the core kills her on hp3 in this tick (death_start -> core/stop_all -> this cancel -> the
     # ending's start): the actor is kept for the ending (lane H3: repel 129 = ending 0, no new spawn)
     if api.actor_ready():
         s.at(e('kick'), f'execute {at5} unless score {CX_FP} {OBJ} matches 1 run {sset(KEEP_FP, 1)}')
-    # ---- R9 (60 % only): she rolls to her feet and stands at f 9.0 (135-140), the actor lands 139
+    # ---- R9 (60 % only): she comes down on her feet and stands at f 9.0 (135-140), the actor lands 139
     up = mv.add('up', [cand(floor_pt(d), glide(5), ok) for d, ok in ((HER_F, OK), (HER_F, OKW), (8.0, OKW))],
                 'R9 to her feet at f 9.0 (135-140)')
     s.at(135, up).st(139, ST(0, 0, 0), snd('land_grass')).at(e('end'), FACE_ACTOR)     # (HI) the kit's landing, was raw
@@ -1344,7 +1513,7 @@ def build_repel(W):
     write(W, 'repel', s, head, api.SEQ_LEN['repel'], macro=True, track=tr, keep=True,
           start_head=[f'$scoreboard players set #sq_at {OBJ} $(at)', sset(KEEP_FP, 0), mv.ref('stage'), *roots(True), 'scoreboard players set #mbNoLeash mb 1', STOP,
                       drop, FACE_ACTOR, RIG_NOW, land, *stands(tr), *actor_spawn('repel'), api.play('repel')],
-          cancel=[KILL_PROPS], cancel_first=roots(False))
+          cancel=[KILL_PROPS, *KILL_LOOSE, *LEG_OFF], cancel_first=roots(False))
 
 
 # =============================================================================================================================
@@ -1352,116 +1521,241 @@ def build_repel(W):
 # H + END_TAIL['black'], the hand-back under it at H + END_TAIL['release'], #sqdone at H + END_TAIL['len']; the framework's
 # death finish follows under the black
 SEAM_CUT = ('white', 0, 2, 1)      # the opening cut (ovl g, in, hold, out): fully white over ticks 0-1, out at 2
-LAND_F = 9.0                       # her landing mark: 9 b from the stage origin (toward the moon, else along the stage)
+# The stage of the ending: always this spot of the field (x, z, yaw of its forward), whatever the fight left the two at (the cut is under
+# the white). Every camera of the fight stands at r > 0 and looks past the two to the moon side; the actor left, she right
+END_P0, END_YAW = (875.0, 10.0), -78.0
+LAND_F = 9.0                       # her place in the talk: 9 b from the stage origin toward the moon (ST2)
 END_NEAR = 4.5                     # E16: she walks in to 4.5 b
 KE2, KE5 = ST(*api.CONTACT['KE2'][2]), ST(*api.CONTACT['KE5'][2])
-E2_BACK = (ST(5.0, 1.8, 2.8), ST(0, 1.3, 3.0))     # (HF-B, HB-04) E2's eye / look after the pull-back with the shove (80-90)
 E16_D = 1.75                                       # (HF-B) E16: the lens before her face, b
-KA = [ST(*api.CONTACT[k][2]) for k in ('KA1', 'KA2', 'KA3', 'KA4')]
+
+
+def end_xyz(r, u, f, frame='ST'):
+    """A point of the ending's stage in the world (ST2: the same origin facing the moon)."""
+    a = math.radians(END_YAW) if frame == 'ST' else math.atan2(-(api.MOON_POS[0] - END_P0[0]), api.MOON_POS[2] - END_P0[1])
+    fx, fz = -math.sin(a), math.cos(a)
+    return END_P0[0] + fx * f - fz * r, CY + u, END_P0[1] + fz * f + fx * r
+
+
+def moon_at(x, y, z, width):
+    """The field's moon with its middle at a world point, `width` b across (view/moon/set; mboss/cam/release brings it home)."""
+    return f'function rlk:view/moon/set {{x:{x:.2f}d,y:{y:.2f}d,z:{z:.2f}d,s:{width / 18:.3f}}}'
+
+
+def moon_view(tr, t, x, y, width, dist=40.0):
+    """The moon where the shot of tick t shows it at (x, y) of the picture (0 0 = its upper left), `width` of the picture wide, at a field of
+    view of 90 (the angles stay at another one)."""
+    eye, look = (end_xyz(*tr.nominal(q, t)[1:], frame=tr.nominal(q, t)[0]) for q in tr.shot_at(t).at(t))
+    d = [b - a for a, b in zip(eye, look)]
+    n = math.sqrt(sum(v * v for v in d))
+    f = [v / n for v in d]
+    h = math.hypot(f[0], f[2])
+    rt = (-f[2] / h, 0.0, f[0] / h)
+    up = (-f[0] * f[1] / h, h, -f[2] * f[1] / h)
+    a, b = (x - 0.5) * 32 / 9, (0.5 - y) * 2
+    return moon_at(*(e + dist * (f[i] + a * rt[i] + b * up[i]) for i, e in enumerate(eye)), 32 / 9 * width * dist)
+
+
+
+
+def moon_far():
+    """The moon out of the picture (the shots with a sky of their own)."""
+    return moon_at(*api.MOON_POS, 0.2)
+
+
+def snap_parts(on):
+    """Her parts and the actor's jump at a cut instead of gliding there for a tick (they follow a placement over teleport_duration 1)."""
+    return [f'execute as @e[type=minecraft:item_display,tag={g}] run data merge entity @s {{teleport_duration:{0 if on else 1}}}' for g in ('rlk_hr_part', 'rlk_cine_part')]
+
+
+def actor_stage2():
+    """The actor's root and parts on ST2, at once (char/cine/face would turn it over 12 ticks)."""
+    if not api.actor_ready():
+        return []
+    root = '@e[type=minecraft:marker,tag=rlk_cine_root,limit=1]'
+    return [f'execute as {root} at {STAGE2} rotated as {STAGE2} run tp @s ~ ~ ~ ~ 0',
+            f'execute at {root} rotated as {root} run tp @e[type=minecraft:item_display,tag=rlk_cine_part] ~ ~ ~ ~ 0']
+
+
+def vanish(lo, hi):
+    """The actor's sword goes out between the points lo and hi: it is gone at once, splinters of light rise from where it was."""
+    out = ['execute as @e[type=minecraft:item_display,tag=rlk_cine_weapon] run data merge entity @s {view_range:0f}']
+    for i in range(14):
+        u = i / 13
+        p = [a + (b - a) * u for a, b in zip(lo[1:], hi[1:])]
+        side = 0.06 * (-1) ** i
+        out.append(f'execute {at_pt(("ST2", p[0] + side, p[1], p[2]))} run particle minecraft:end_rod ~ ~ ~ {num(0.35 * side / 0.06)} {num(1.0 + 0.5 * (i % 3))} {num(0.2 * (-1) ** (i // 2))} 0.05 0 force')
+    return [*out, f'execute {at_pt(lo)} run {raw("block.amethyst_block.chime", 0.5, 1.4)}', f'execute {at_pt(lo)} run {raw("item.trident.return", 0.3, 1.5)}']
+
+
+def talk_looks(fx):
+    """The world behind her out of focus with its lanterns, per shot of the talk (the shot over her head to the moon stays sharp)."""
+    for t, look in ((378, 'talk_soft1'), (420, 'talk_soft2'), (470, 'talk_soft3'), (556, 'talk_soft4'), (616, 'talk_soft1'), (700, 'talk_soft2'), (846, 'talk_soft4'),
+                    (882, 'talk_wide'), (910, None), (1072, 'talk_soft3'), (1212, 'talk_soft5')):
+        fx.look(t, look)
+
+
+class Post:
+    """The post effects of a scene (tools/post_fx/ending.py), laid on the player. The order they are added in is the order they are
+    drawn in: the sky behind the figures (`sky`), the roll of the picture (`tilt`), the light of a clash on top (`clash`); so a new
+    sky takes the roll off and lays it on again."""
+
+    def __init__(self, s):
+        self.s, self.sky_on, self.tilt_on = s, None, None
+
+    def add(self, t, name, out=None):
+        self.s.at(t, f'posteffect add {PL} rlk:{name}')
+        if out is not None:
+            self.s.at(out, f'posteffect remove {PL} rlk:{name}')
+
+    def off(self, t, name):
+        self.s.at(t, f'posteffect remove {PL} rlk:{name}')
+
+    def look(self, t, sky=None, tilt=None):
+        """The sky and the roll from the cut at t on (None: none)."""
+        if self.tilt_on and (tilt != self.tilt_on or sky != self.sky_on):
+            self.off(t, self.tilt_on)
+        if self.sky_on and sky != self.sky_on:
+            self.off(t, self.sky_on)
+        new = sky != self.sky_on
+        if sky and new:
+            self.add(t, sky)
+        if tilt and (new or tilt != self.tilt_on):
+            self.add(t, tilt)
+        self.sky_on, self.tilt_on = sky, tilt
+
+    def clash(self, t, name='clash', out=20):
+        self.add(t, name, t + out)
 
 
 def build_ending(W):
     s, mv = Seq('ending'), Moves('ending')
     e = lambda k, d=0: ev('ending', k, d)                             # noqa: E731
-    tr = C.Track('ending', {'ST': STAGE, 'ST2': STAGE2, 'HR': BODY}, LOCK['ending'][1], lift=LIFT, over=OVER, her=her_of('ending'), inside=CAMIN,
-                 text=api.CAM_TEXT)
-    # (round W: her marks 0.6 b farther from the actor - the locks a swordfighter's distance apart - and the aerial duel replaced by
-    # the exchange on the ground in close shots between face and abdomen, cut between her side, the actor's side and the blades)
-    tr.cut(0, A, ST(-3.6, 1.3, 2.9), ST(0, 1.1, 3.2), 'E1 she rises, the lunge', ('her', 'actor'), full=True)
-    tr.cut(54, B, ST(1.6, 1.45, 2.4), ST(0, 1.45, 2.4), 'E2 clash', ('her', 'actor'))
-    # (HF-B, HB-04) the shove (80-90: she to f 6.6, the actor to -0.6) left the close frame empty: B pulls back and pans with it
-    tr.move(80, 90, eye=E2_BACK[0], look=E2_BACK[1], ease='io')
-    tr.cut(94, A, ST(1.2, 0.35, 1.2), ST(0, 1.0, -0.4), 'E3 the actor (skid)', ('actor',))
-    tr.cut(118, B, ST(-1.8, 0.5, 3.6), ST(0, 1.1, 1.0), 'E3 the actor (dash-cut)', ('actor',))
-    # (round Y) E4 was one far side shot of a 38-t run (14 b off: two small figures jogging). Now: the standoff from the side,
-    # drifting in (150-166); her coiling, low from her front left (166-178); the burst from a low side shot that pushes in with the
-    # dash toward the point where the blades will meet (178-190); the cut on the impact (E5, 190)
-    tr.cut(150, A, ST(-8.0, 1.2, 5.5), ST(0, 1.0, 5.5), 'E4 the standoff', ('her', 'actor'), full=True)
-    tr.move(150, 164, eye=ST(-7.0, 1.05, 5.5))
-    tr.cut(166, B, HR(0.8, 1.25, 2.0), HR(0, 1.1, 0), 'E4 her, the coil', ('her',))
-    tr.cut(178, A, ST(-6.6, 0.75, 5.8), ST(0, 1.0, 5.3), 'E4 the burst', ('her', 'actor'), full=True)
-    tr.move(E4_DASH, E4_STOP + 1, eye=ST(-3.4, 1.15, 4.1), look=ST(0, 1.25, 3.6), ease='io')
-    tr.cut(190, B, ST(1.75, 1.45, 3.6), ST(0, 1.42, 3.6), 'E5 gold flash', ('her', 'actor'))
-    tr.cut(212, A, ST(-1.75, 1.45, 3.65), ST(0, 1.42, 3.65), 'E6 the guard (side)', ('her', 'actor'))
-    tr.cut(222, B, HR(0.85, 1.42, 1.05), HR(0.1, 1.3, 0.45), 'E6 a1, her side', ('her',))
-    tr.cut(234, A, ST(-1.0, 1.5, 3.35), ST(0.05, 1.4, 2.5), 'E6 the actor', ('actor',))
-    tr.cut(250, B, ST(1.6, 1.05, 3.45), ST(0, 1.65, 3.3), 'E6 a2, the blades (low)', ('her', 'actor'))
-    tr.cut(270, A, HR(-0.8, 1.42, 1.0), HR(-0.1, 1.3, 0.4), 'E6 her, the wind-up', ('her',))
-    tr.cut(280, B, ST(-1.45, 1.85, 6.0), ST(0.1, 1.35, 3.0), 'E6 a3, over her shoulder', ('actor', 'her'))
-    tr.cut(292, A, ST(-1.75, 1.45, 3.65), ST(0, 1.42, 3.65), 'E6 a4 the lock (side)', ('her', 'actor'))
-    # E7: the spring back seen at its landing: low before her landing mark (ST2 is made at the push-off, 304)
-    tr.cut(312, B, ST2(1.3, 0.75, 10.6), ST2(0, 1.0, 8.2), 'E7 the spring, the landing', ('her',))
-    tr.cut(338, A, WP(880, 206, 30), MOON, 'E8 the field', ('moon',))
-    tr.cut(378, B, ST2(0.8, 1.2, 4.6), HR(0, 1.3, 0), 'E9 sheathe', ('her',))
-    # (HF-B, HB-06: lines 17-22 on shots close on her) line 17 (420-477): the sheathe from 1.3 b, her face over the hands at
-    # the hip, the red moon behind her head
-    tr.cut(420, A, HR(0.45, 1.35, 1.35), HR(0.05, 1.42, 0), 'E9b her, sheathing (line 17)', ('her',))
-    tr.cut(470, B, HR(0.2, 1.5, 1.3), HR(0, 1.6, 0), 'E10 her face', ('her',))
-    tr.cut(556, A, ST2(0.4, 1.5, 1.7), ST2(0, 1.45, 0), 'E11 the actor', ('actor',))
-    tr.cut(616, B, HR(0.45, 1.5, 1.95), HR(0, 1.4, 0), 'E12 turning away', ('her',))
+    # (the stage is always the same spot of the field: the eyes stand where the table says, no clamp)
+    tr = C.Track('ending', {'ST': STAGE, 'ST2': STAGE2, 'HR': BODY}, LOCK['ending'][1], her=her_of('ending'), clamp=False, text=api.CAM_TEXT)
+    # E1: past the actor's left shoulder: she crouches before him; as he slips under her cut (12-22) the lens goes round behind him to his
+    # right side; the slow beat 28-48 past his right shoulder
+    tr.cut(0, A, ST(-1.3, 1.2, -0.35), ST(0.8, 1.0, 2.45), 'E1 she crouches, the low cut, the slow beat', ('her', 'actor'))
+    tr.move(13, 19, eye=ST(-0.1, 1.15, -1.0), look=ST(0.05, 1.0, 2.6))
+    tr.move(19, 27, eye=ST(1.5, 1.25, 1.0), look=ST(-1.0, 1.15, 2.7), ease='io')
+    tr.move(28, 50, eye=ST(1.62, 1.28, 0.95), look=ST(-0.9, 1.17, 2.7))
+    # E2: the clashes from the side, the blades in the middle of the picture; back with the shove
+    tr.cut(54, B, ST(1.75, 1.45, 2.3), ST(0, 1.47, 2.2), 'E2 the clashes', ('her', 'actor'))
+    tr.move(56, 78, eye=ST(1.45, 1.42, 2.4), look=ST(0, 1.45, 2.22))
+    tr.move(80, 90, eye=ST(3.6, 1.5, 2.9), look=ST(0, 1.35, 3.0), ease='io')
+    # E3: one shot from his right side, low: the cartwheel, the slide, the run that carries the lens along (0.28 b/t), past it from 150 on
+    # he at the left of the picture, the slabs with the moon and she beyond them at the right
+    tr.cut(94, A, ST(2.2, 0.75, 0.1), ST(0, 0.75, -0.45), 'E3 the actor: over, the slide, the run', ('actor',))
+    for t0, t1, f0, f1 in ((95, 108, -0.9, -5.2), (108, 121, -5.2, -6.0), (121, 136, -6.0, -2.0), (136, 150, -2.0, 1.9)):
+        tr.move(t0, t1, eye=ST(2.1 if t1 < 121 else 1.75, 0.7, f1 + (1.15 if t1 < 121 else 1.8)), look=ST(0, 0.8, f1 + (0.6 if t1 < 121 else 1.15)))
+    tr.move(150, 164, eye=ST(3.6, 0.75, 4.6), look=ST(0, 0.85, 5.6))
+    # E4: low and wide from the side: both run in (166-174), the coil, the burst E4_DASH-E4_STOP toward the point where the blades will meet
+    tr.cut(166, B, ST(5.7, 0.7, 5.5), ST(0, 1.2, 5.5), 'E4 both run in, the coil, the burst', ('her', 'actor'), full=True)
+    tr.move(176, 188, eye=ST(3.3, 0.85, 4.0), look=ST(0, 1.25, 3.8), ease='io')
+    tr.cut(190, A, ST(1.85, 1.45, 3.5), ST(0, 1.47, 3.45), 'E5 the clash', ('her', 'actor'))
+    tr.move(192, 204, eye=ST(1.6, 1.42, 3.5))
+    # E6: the fight in the air (206-306): close shots against the sky only (air_sky / air_moon draw it), no ground, no far figure: the two
+    # turn and drift by themselves, the lens moves little. From below as he is thrown over; a1 from the side; from above behind her hat;
+    # a2 from below; past her; the upright lock before the small moon
+    tr.cut(206, B, ST(2.1, 6.7, 2.7), ST(0, 7.75, 3.2), 'E6 the actor is thrown over', ('her', 'actor'))
+    tr.move(208, 220, eye=ST(2.0, 6.75, 2.95))
+    tr.cut(222, A, ST(2.35, 7.75, 3.3), ST(0, 7.9, 3.5), 'E6 a1, the side', ('her', 'actor'))
+    tr.move(224, 238, eye=ST(2.2, 7.9, 3.6), look=ST(0, 7.85, 3.5))
+    tr.cut(240, B, ST(1.7, 9.1, 5.3), ST(-0.1, 7.65, 3.3), 'E6 from above', ('her', 'actor'))
+    tr.move(242, 254, eye=ST(1.8, 9.05, 5.0))
+    tr.cut(256, A, ST(2.25, 6.75, 3.0), ST(0, 8.0, 3.4), 'E6 a2, from below', ('her', 'actor'))
+    tr.move(258, 272, eye=ST(2.2, 6.65, 3.3))
+    tr.cut(274, B, ST(1.7, 7.95, 5.35), ST(-0.35, 7.75, 3.0), 'E6 past her, a3', ('her', 'actor'))
+    tr.move(276, 290, eye=ST(1.75, 7.9, 5.1))
+    tr.cut(292, A, ST(1.75, 8.05, 3.45), ST(0, 8.0, 3.45), 'E6 the lock', ('her', 'actor'))
+    tr.move(294, 304, eye=ST(1.6, 8.03, 3.45))
+    # E7: one shot of the parting before the great moon: from below on the last flash (in the middle of the picture), down with the two: both
+    # fall for 28 ticks, land, stay down among the reeds
+    tr.cut(306, B, ST(5.4, 4.6, 3.9), ST(0, 7.9, 3.45), 'E7 the parting, the landing', ('her', 'actor'))
+    tr.move(308, 334, eye=ST(8.4, 0.95, 4.6), look=ST(0, 1.6, 4.5), ease='io')
+    # From here on the moon stands at its own place between the two slabs, straight behind her: the lens goes to her right side (r > 0), so the
+    # two slabs and the moon stand at the left of the picture, she at the right.
+    # E9: low in the reeds near her: the hat comes up first, the sword stands upright in her hand, the sheathe (click 452); line 17 on
+    # the close shot. (The lens of a cut is set 2 ticks before it: where she is put elsewhere in the tick of the cut, 378 and 1072, it is
+    # given on the stage, not in her frame)
+    tr.cut(378, A, ST2(-1.05, 0.55, LAND_F - 1.65), ST2(-0.42, 1.1, LAND_F), 'E9 she rises from the reeds', ('her',))
+    tr.move(382, 414, eye=ST2(-0.9, 0.8, LAND_F - 1.55), look=ST2(-0.36, 1.4, LAND_F), ease='io')
+    tr.cut(420, B, HR(0.7, 1.35, 1.15), HR(0.14, 1.48, 0), 'E9b her, sheathing (line 17)', ('her',))
+    tr.move(424, 468, eye=HR(0.62, 1.38, 1.02))
+    tr.cut(470, A, HR(0.42, 1.5, 1.05), HR(0.08, 1.64, 0), 'E10 her face', ('her',))
+    tr.move(474, 552, eye=HR(0.36, 1.5, 0.9))
+    tr.cut(556, B, ST2(0.42, 1.45, 1.4), ST2(0, 1.68, 0), 'E11 the actor, the sword goes out', ('actor',))
+    tr.move(560, 612, eye=ST2(0.3, 1.45, 1.3))
+    tr.cut(616, A, HR(0.8, 1.4, 1.5), HR(0.22, 1.5, 0), 'E12 turning away', ('her',))
+    tr.move(620, 696, eye=HR(0.95, 1.4, 1.35))
     # line 20 (716-833): close behind her left shoulder (her back to the lens 700-760), so her look back over that shoulder
     # (760-800) turns her face to the lens
-    tr.cut(700, A, HR(-0.95, 1.6, -0.85), HR(0, 1.55, 0.15), 'E12 her back, the look back', ('her',))
-    tr.cut(846, B, ST2(-0.4, 1.5, 1.6), ST2(0, 1.45, 0), 'E13 the actor', ('actor',))
-    tr.cut(882, A, ST2(-2.2, 1.6, -2.6), ST2(1.2, 1.2, 9.0), 'E14 the two', ('her', 'actor?'))
-    # line 21 (910-1037): her face from before her (between her and the moon, the actor small beyond her), the lens drifting
-    # round to her left as she looks up at the moon (990-1060); the moon over her shoulder where the line has ended. (12-22g:
-    # on her left: she looks up to that side; from her right the brim covered her eyes)
-    tr.cut(910, B, HR(-0.9, 1.6, 1.45), HR(0, 1.62, 0), 'E14b her (line 21)', ('her',))
-    tr.move(960, 1037, eye=HR(-1.0, 1.45, 1.25), ease='io')
-    # E15: over her right shoulder to the moon. In her own frame (she has faced the moon since 700, wherever ST2 points); the
-    # design's ST2(0.5, 1.6, 8.0) sat 1 b behind her head: the brim hid the moon (shot sheet)
-    tr.cut(1038, A, HR(1.3, 1.1, -2.2), MOON, 'E15 the moon', ('her', 'moon'))     # (12-22g: 1.1, was 1.5: the moon under the brim)
+    tr.cut(700, B, HR(-0.95, 1.6, -0.85), HR(0, 1.62, 0.15), 'E12 her back, the look back', ('her',))
+    tr.move(706, 836, eye=HR(-1.12, 1.52, -0.58))
+    tr.cut(846, A, ST2(-0.4, 1.55, 1.1), ST2(0, 1.55, 0), 'E13 the actor', ('actor',))
+    tr.move(850, 880, eye=ST2(-0.32, 1.55, 1.02))
+    # E14: the backs of the two before the moon, she walks on toward it. Line 21 (910-1037): the back of her head and the great moon
+    # beyond it, which comes free of the hat as she looks up (944 on)
+    tr.cut(882, B, ST2(1.15, 1.7, -2.1), ST2(1.45, 1.6, 6.6), 'E14 the two', ('her', 'actor'))
+    tr.move(884, 908, eye=ST2(1.15, 1.68, -1.85))
+    tr.cut(910, A, HR(0.45, 1.5, -1.1), HR(1.0, 1.96, 0.8), 'E15 her and the moon (line 21)', ('her',))
+    tr.move(914, 1068, eye=HR(0.65, 1.45, -1.2), look=HR(0.98, 1.88, 0.75))
     # line 22 (1082-1209): 1.7 b from where her face comes round in the pivot (1072-1094); the lens walks back with her
-    # (1094-1154, f 9.0 -> 4.5), the gesture (1160-1196) 1.7 b away
-    tr.cut(1072, B, ST2(0.4, 1.6, 9.0 - E16_D), HR(0, 1.6, 0), 'E16 the greeting', ('her',))
-    tr.move(1094, 1153, eye=ST2(0.4, 1.6, END_NEAR - E16_D))
-    tr.cut(1212, A, HR(0.15, 1.5, 1.15), HR(0, 1.6, 0), 'E17 the hat tip', ('her',))
-    tr.move(1290, 1330, eye=HR(0.15, 1.25, 1.15), ease='io')         # (12-22g) down with the tipped brim: her mouth stays in sight
+    # (1094-1154, f 9.0 -> 4.5), the gesture (1160-1196) 1.7 b away; the moon stands right over her hat
+    tr.cut(1072, B, ST2(0.75, 1.72, 9.0 - E16_D), ST2(0, 1.6, 9.0), 'E16 the greeting', ('her',))
+    tr.move(1094, 1153, eye=ST2(0.75, 1.72, END_NEAR - E16_D), look=ST2(0, 1.6, END_NEAR))
+    tr.move(1156, 1208, eye=ST2(0.62, 1.7, END_NEAR - E16_D + 0.1))
+    tr.cut(1212, A, HR(0.32, 1.45, 1.1), HR(0.05, 1.63, 0), 'E17 the hat tip', ('her',))
+    # (the lens a little above her eyes: the brim comes over them 1310-1345 and gives them free again at the end)
+    tr.move(1290, 1348, eye=HR(0.28, 1.525, 1.05), look=HR(0.05, 1.56, 0))
     TRACKS['ending'] = tr
-    STAGED['ending'] = [(0, 'ST', 4.8, 'lying'), (22, 'ST', 5.2, 'up'), (54, 'ST', 3.5, 'the lunge'), (86, 'ST', 6.6, 'shoved back'),
-                        (136, 'ST', 11.0, 'out of reach'), (E4_STOP, 'ST', EX_F, 'the burst'), (262, 'ST', EX_IN, 'the overhead'),
-                        (310, 'ST', EX_OFF, 'pushed off'), (334, 'ST2', LAND_F, 'landed'),
-                        (1154, 'ST2', END_NEAR, 'the greeting')]
-    # ---- E1: the hard cut (a white flash at tick 0: under it the game-mode switch, the actor, her place on her back at f 4.2);
-    # she kips up 6-22 to f 4.6, raises the sword (the violet glow 30-48)
-    lie = mv.add('lie', [cand(floor_pt(d), TP) for d in (4.8, 4.0, 3.2)], 'E1 her place at tick 0: on her back at f 4.8')
-    s.at(0, K.ovl(*SEAM_CUT))
-    s.at(e('up'), mv.add('up', [cand(floor_pt(5.2), glide(16))], 'E1 up to f 5.2'))
-    s.at(e('raise', 2), api.rig('look/blade/violet'), snd('blade_charge')).at(48, api.rig('look/blade/off'))
-    # ---- E2: both lunge (50-54, she to f 2.9), the brim grazed 52, the lock at KE2 56-80 (sparks every 3 t), the burst at 70,
-    # shoved back to f 6.0 (80-86)
-    s.at(e('lunge'), mv.add('lunge', [cand(floor_pt(d), glide(4)) for d in (3.5, 4.0)], 'E2 the lunge to f 3.5'))
-    s.fx(e('graze'), 'hat_crown', K.p('clash_spark'))
-    s.at(e('lock'), snd('blade_lock'))       # (HI) the kit's blade lock (as CS1's K1), was a raw stand-in
-    # (round Y) the impact of the two lunges: the gold card and the heavy clash at the contact tick (the flash stays the burst's)
-    s.st(e('lock'), KE2, K.p('clash_gold'))
-    for c in CLASH_HEAVY:
-        s.st(e('lock'), KE2, c)
-    for t in range(e('lock'), e('shove'), 3):
-        s.st(t, KE2, K.p('clash_spark'))
-    s.at(e('burst'), gold(0, 1, 2), snd('bolt_crackle')).st(e('burst'), KE2, K.p('clash_gold'))
-    for t in (e('burst'), e('burst', 2), e('burst', 4)):
-        s.st(t, KE2, K.p('clash_arc'))
-    s.at(e('shove'), mv.add('shove', [cand(floor_pt(d), glide(6)) for d in (6.6, 5.6)], 'E2 shoved back to f 6.6'))
-    # ---- E3: the actor skids (steps 96 / 100), dash-cuts into the air (119-123: the light on its blade's way, the dust it leaves);
-    # she springs back out of reach to f 11 (116-136)
-    s.st(96, ST(0, 0, -1.0), snd('grass_step')).st(100, ST(0, 0, -1.4), snd('grass_step'))
-    # (12-23: the plants come back under the full gold flash, was 96: a root could stand in the skid lens, and the next shots showed them before the feet)
-    assert tr.shot_at(192).name.startswith('E5 gold flash')
-    s.at(192, *roots(False, ROOTS_END))
-    s.at(e('back'), mv.add('away', [cand(floor_pt(d), leap(20, 12)) for d in (11.0, 10.0, 9.0, 8.0)], 'E3 she springs back to f 11'))
-    s.st(120, ST(0, 1.2, 0.5), raw('entity.player.attack.sweep', 0.7, 1.3))
-    # (12-22f: the light lies on the way of the actor's own blade; the old crescent hung over the head in the low shot that follows)
-    actor_cut(s, 'ec', 'ending', 119, 123, ST(-1.8, 0.5, 3.6))
-    s.st(119, ST(0, 0.1, 0.2), K.p('dust_ring', r=12))               # (12-22g: the afterimage here was HER shape, at the actor)
-    # ---- E4: both run in (150-188; she f 11 -> 4.0 at 0.18 b/t), steps every 4 t; E5: cut meets cut at KE5 at 190 (gold)
-    # (round Y) the standoff (run 150: a foot set, the blade's low hum at the coil), the burst E4_DASH-E4_STOP: her glide of 6 t
-    # (1.04 b/t), the launch (the leap's burst, a sweep, a dust ring where each stood), her afterimages along the way, the dust
-    # of the hard stop; E5: cut meets cut at KE5 at 190: the gold flash, the gold card, three ticks of sparks, arcs, the kit's
-    # big clash under the round W perfect-parry stack (CLASH_HEAVY)
-    assert e('run') == 150 and e('clash') == 190 and e('run') < E4_COIL < E4_DASH < E4_STOP < e('clash') and E4_STOP - E4_DASH <= 8
-    s.at(e('run'), snd('grass_step')).at(e('run', 12), snd('grass_step'))
+    STAGED['ending'] = [(0, 'ST', 4.7, 'crouched'), (19, 'ST', 2.9, 'the low cut'), (32, 'ST', 4.1, 'back'), (54, 'ST', 3.5, 'the lunge'),
+                        (90, 'ST', 7.2, 'shoved back'), (174, 'ST', 11.0, 'out of reach'), (E4_STOP, 'ST', EX_F, 'the burst'),
+                        (334, 'ST', 10.5, 'landed'), (378, 'ST2', LAND_F, 'in the reeds'), (1154, 'ST2', END_NEAR, 'the greeting')]
+    fx = Post(s)
+    she = lambda key, r, u, f, what: mv.add(key, [f'execute {at_pt(("ST", float(r), float(u), float(f)))} run tp @s ~ ~ ~'], what)     # noqa: E731
+    # ---- E1: under the opening flash the two stand on the ending's own stage; the picture is tilted and comes level 15-28. The low
+    # cut 12-22: a magenta crescent through the whole picture, the actor under it; she springs back; the slow beat 28-48 has the hum of
+    # the blade only, its point glowing
+    lie = mv.add('lie', [cand(floor_pt(d), TP) for d in (4.7, 4.0, 3.2)], 'E1 her place at tick 0: crouched at f 4.7')
+    # (the damage number of the kill stays out of the picture)
+    # the first look goes away from the slabs: the moon stands in it for that time and is back between them when the lens whips round (22)
+    s.at(0, K.ovl(*SEAM_CUT), moon_view(tr, 0, 0.30, 0.17, 0.07)).at(22, MOON_HOME).at(1, 'kill @e[type=minecraft:text_display,tag=dmgText]')
+    fx.look(0, 'talk_wide')
+    fx.add(0, 'tilt_open', 30)
+    s.at(12, mv.add('in', [cand(floor_pt(d), glide(7)) for d in (2.9, 3.4)], 'E1 the low cut in to f 2.9'), snd('leap'))
+    her_cut(s, 'ec1', 'ending', 12, 18, ST(-0.7, 1.2, -0.7))
+    s.st(15, ST(0, 1.2, 1.6), snd('air_slash')).st(18, ST(0, 0.1, 2.9), K.p('dust_ring', r=10)).st(24, ST(0, 0.1, 1.3), K.p('dust_ring', r=8))
+    s.at(e('up'), mv.add('up', [cand(floor_pt(d), leap(8, 4)) for d in (4.1, 4.6)], 'E1 back out of reach to f 4.1'), snd('step_light'))
+    s.at(28, raw('block.beacon.ambient', 0.3, 0.5)).at(32, snd('land_grass')).at(e('raise', 2), snd('blade_charge')).at(e('raise', 2), api.rig('look/blade/violet')).at(50, api.rig('look/blade/off'))
+    # ---- E2: both lunge (50-54, she to f 3.5); five clashes, each at a point of its own: the first and the third the hard ones
+    s.at(e('lunge'), mv.add('lunge', [cand(floor_pt(d), glide(4)) for d in (3.5, 4.0)], 'E2 the lunge to f 3.5'), snd('leap'))
+    for k, name, heavy in (('KE2', 'clash', 1), ('KL2', 'clash_a', 0), ('KL3', 'clash_arc', 1), ('KL4', 'clash_b', 0), ('KL5', 'clash_star', 0)):
+        t, pt = api.CONTACT[k][1][0], ST(*api.CONTACT[k][2])
+        fx.clash(t, name)
+        for c in CLASH_HEAVY if heavy else (snd('air_clash'), snd('blade_tick')):
+            s.st(t, pt, c)
+        s.st(t, pt, K.p('clash_spark')).st(t + 1, pt, K.p('clash_spark'))
+    s.at(e('burst'), snd('bolt_crackle'))
+    s.at(e('shove'), mv.add('shove', [cand(floor_pt(d), leap(10, 5)) for d in (7.2, 6.4)], 'E2 shoved back to f 7.2'), snd('blade_lock'))
+    s.st(e('shove'), KE2, K.p('clash_spark')).at(90, snd('land_grass'))
+    # ---- E3: the actor alone in the picture: over the hand (its steps 100 / 108), the slide (dirt every 3 t), the run (a step every 4 t).
+    # She runs beside him far behind (118-166), out of focus of the lens
+    s.st(97, ST(0, 0, -1.4), snd('grass_step')).st(108, ST(0, 0, -4.9), snd('land_grass'))
+    for t in range(108, 121, 3):
+        f = -4.9 - 1.1 * (t - 108) / 12
+        s.st(t, ST(0, 0.05, f), K.p('dust_ring', r=6)).st(t, ST(0, 0, f), snd('grass_step'))
+    s.at(110, STOP, she('beside', -6.5, 0, -1, 'E3 off screen: her start beside the actor'), f'execute rotated as {STAGE} run rotate @s ~ 0', RIG_NOW)
+    s.at(118, mv.add('along', [cand(floor_pt(12.2, -6.5), glide(48))], 'E3 she runs along, 6.5 b beyond the actor'))
+    for t in range(122, 164, 4):
+        f = -5.6 + 12.2 * (t - 122) / 43
+        s.st(t, ST(0, 0, f), snd('grass_step'), *([K.p('dust_ring', r=5)] if t % 8 == 2 else []))
+    # ---- E4: both run in; the standoff is the coil 174-180 (the blade's hum), the burst E4_DASH-E4_STOP: her glide of 6 t (1.04 b/t), the
+    # launch (the leap's burst, a sweep, a dust ring where each stood), her afterimages on the way, the dust of the hard stop
+    assert e('run') == 150 and e('clash') == 190 and E4_COIL < E4_DASH < E4_STOP < e('clash') and E4_STOP - E4_DASH <= 8
+    s.at(166, STOP, she('far', 0, 0, 13.3, 'E4 her place before the run in'), FACE_ACTOR, RIG_NOW, mv.add('close', [cand(floor_pt(d), glide(8)) for d in (11.0, 10.0)], 'E4 she runs in to f 11'))
+    s.at(168, snd('grass_step')).at(172, snd('grass_step'))
+    poles(s, 166, 190, ((4.55, 3.85, .13, 3.0), (4.2, 7.5, .11, -4.0), (3.9, 8.1, .08, 2.0)))
     s.at(E4_COIL, snd('blade_charge')).at(E4_COIL + 2, snd('grass_step'))
     s.at(E4_DASH, mv.add('run', [cand(floor_pt(d), glide(E4_STOP - E4_DASH)) for d in (EX_F, EX_F + 0.6)], f'E4 the burst to f {EX_F}'), snd('leap'))
     s.st(E4_DASH, ST(0, 0.1, 11.0), K.p('dust_ring', r=14)).st(E4_DASH, ST(0, 0.1, 0.0), K.p('dust_ring', r=12))
@@ -1469,61 +1763,67 @@ def build_ending(W):
     for t in range(E4_DASH + 1, E4_STOP, 2):
         s.me(t, K.p('afterimage', len=14), y=0)
     s.st(E4_STOP, ST(0, 0.1, EX_F), K.p('dust_ring', r=10)).st(E4_STOP, ST(0, 0.1, 2.5), K.p('dust_ring', r=10)).at(E4_STOP, snd('land_far'))
-    s.at(e('clash'), gold(0, 6, 6), snd('clash_big')).st(e('clash'), KE5, K.p('clash_gold'))
+    # ---- E5: cut meets cut at KE5 at 190 (both still for 2 ticks): the biggest light but one; the lock to 205 throws sparks
+    s.at(e('clash'), snd('clash_big'))
+    fx.clash(e('clash'), 'clash_max', 14)
+    fx.add(e('clash', 6), 'clash_lock', 206)
     for c in CLASH_HEAVY:
         s.st(e('clash'), KE5, c)
-    for d in range(3):
+    for d in (0, 1, 2, 5, 8, 11, 14):
         s.st(e('clash', d), KE5, K.p('clash_spark'))
-    s.st(e('clash'), KE5, K.p('clash_arc')).st(e('clash', 2), KE5, K.p('clash_arc'))
-    # ---- E6 (round W, w_brief §4.6; the user: the aerial duel "as if thrusters were attached"): the exchange on the ground, 2.25 b
-    # apart. At every clash a burst of sparks at the blades' crossing point (clash_spark x 3 over 3 t, the gold flash card and arcs),
-    # a flash and a ringing sound; the lock at KA4 throws sparks every 2 t. She steps in for the overhead (254-262) and back
-    s.at(254, mv.add('ex_in', [cand(floor_pt(d), glide(8)) for d in (EX_IN, EX_F)], f'E6 the step in to f {EX_IN} (the overhead cut)'))
-    s.at(266, mv.add('ex_back', [cand(floor_pt(d), glide(8)) for d in (EX_F, EX_F + 0.4)], f'E6 back to f {EX_F}'))
-    for i, k in enumerate(('a1', 'a2', 'a3', 'a4')):
-        t = e(k)
-        s.st(t, KA[i], K.p('clash_gold')).st(t, KA[i], K.p('clash_spark')).st(t + 1, KA[i], K.p('clash_spark')).st(t + 2, KA[i], K.p('clash_spark'))
-        s.st(t, KA[i], K.p('clash_arc')).st(t + 2, KA[i], K.p('clash_arc'))
-    for t in range(e('a4', 2), e('off'), 2):
-        s.st(t, KA[3], K.p('clash_spark'))
-    s.st(e('a1'), KA[0], snd('air_slash')).at(e('a1'), gold(0, 1, 2))
-    s.st(e('a2'), KA[1], snd('air_clash')).at(e('a2'), gold(0, 1, 2))
-    s.at(e('a3'), gold(0, 3, 6)).st(e('a3'), KA[2], snd('air_white'))
-    s.st(e('a4'), KA[3], snd('blade_lock'))
-    s.at(e('off'), mv.add('off', [cand(floor_pt(d), glide(6)) for d in (EX_OFF, EX_F)], f'E6 pushed off to f {EX_OFF}'))
-    # ---- E7: pushed off 304, she flies back in an arc to her landing mark (314-334): 9 b from the stage origin toward the
-    # moon when that passes mv/ok, else along the stage. ST2 = the same origin facing that mark (made at 314)
+    # ---- E6: the fight in the air: every cut has its own sky and roll; the clashes light the whole picture
+    s.at(206, STOP, she('air', 0, AIR_U, EX_F, 'E6 her place in the air'), FACE_ACTOR, RIG_NOW, moon_far(), snd('thrown'))
+    s.at(292, moon_view(tr, 292, 0.40, 0.17, 0.075, 20.0))        # (20 b away: air_moon lets what stands there through its sky)
+    fx.look(206, 'air_sky')
+    fx.clash(206, 'clash', 10)
+    for t, sky, tilt in ((222, 'air_sky', 'tilt_l'), (240, 'air_sky', 'tilt_r'), (256, 'air_sky2', 'tilt_l'), (274, 'air_sky2', 'tilt_r'), (292, 'air_moon', None)):
+        fx.look(t, sky, tilt)
+    for k, name, heavy in (('KA1', 'clash_air1', 0), ('KA5', 'clash_air2', 0), ('KA2', 'clash_air3', 1), ('KA3', 'clash_air4', 1), ('KA4', 'clash_c', 0)):
+        t, pt = api.CONTACT[k][1][0], ST(*api.CONTACT[k][2])
+        fx.clash(t, name, min([18] + [c - t for c in (240, 256, 274, 292, 306) if c > t]))     # (a new sky is laid over it: it ends with its shot)
+        for c in CLASH_HEAVY if heavy else (snd('air_clash'), snd('blade_tick')):
+            s.st(t, pt, c)
+        for d in range(3):
+            s.st(t + d, pt, K.p('clash_spark'))
+    s.st(e('a1'), ST(*api.CONTACT['KA1'][2]), snd('air_slash')).st(e('a3'), ST(*api.CONTACT['KA3'][2]), snd('air_white'))
+    KA4 = ST(*api.CONTACT['KA4'][2])
+    s.st(e('a4'), KA4, snd('blade_lock'))
+    fx.add(e('a4', 2), 'clash_lock', 306)
+    for t in (300, 302, 304):
+        s.st(t, KA4, K.p('clash_spark'))
+    # ---- E7: thrown apart by the last flash: she falls to f 10.5 (28 t, real gravity), the actor lands 338; the slabs and the moon stand between them; the
+    # last sparks fall between them; then nothing moves but the reeds (to 378)
+    s.at(e('off'), STOP, she('high', 0, 5.5, EX_F, 'E7 her place at the parting'), RIG_NOW, mv.add('fall', [cand(floor_pt(d), leap(28, FALL_H)) for d in (10.5, 9.5)], 'E7 her fall to f 10.5'),
+         MOON_HOME, snd('leap'))
+    fx.look(306, 'talk_wide')
+    fx.clash(306, 'clash_a', 14)
+    s.st(306, ST(0, 6.8, 3.5), K.p('clash_spark')).st(308, ST(0, 6.4, 3.5), K.p('clash_spark')).st(311, ST(0, 5.6, 3.5), K.p('clash_spark'))
+    # the music ends with her landing, one thud with his (338), then only the wind over the reeds to 400
+    s.me(e('land'), K.p('dust_ring', r=12), y=.1).at(e('land'), api.music(0))
+    s.st(338, ST(0, 0.1, -1.5), K.p('dust_ring', r=10)).st(338, ST(0, 0, -1.5), snd('land_far')).at(338, snd('cs0_wind'))
+    s.at(400, 'stopsound @a[tag=player] * minecraft:item.elytra.flying')
+    # ST2: the same origin facing the moon; she and the actor change to it at the cut 378 (instantly: the parts' one-tick glide off around it)
     mp = api.MOON_POS
     mk2 = mv.add('stage2', [
         f'kill @e[type=minecraft:marker,tag={STAGE2_T}]',
         f'execute at {STAGE} run summon minecraft:marker ~ ~ ~ {{Tags:{tags(STAGE2_T)}}}',
-        f'execute as {STAGE2} at @s rotated as {STAGE} run tp @s ~ ~ ~ ~ 0',
-        f'execute as {STAGE2} at @s facing {api.xyz((mp[0], CY, mp[2]), 3)} positioned ^ ^ ^{num(LAND_F)} if {OK} at @s facing '
-        f'{api.xyz((mp[0], CY, mp[2]), 3)} run tp @s ~ ~ ~ ~ 0',
-        f'execute store result storage rlk:{OBJ} seq.face.yaw float 0.01 run data get entity {STAGE2} Rotation[0] 100'],
-        'E7 ST2: the stage origin facing her landing mark (toward the moon when that point passes mv/ok, else as ST)')
-    fly = mv.add('fly', [cand(floor_pt(d, frame='ST2'), leap(20, FLY_H)) for d in (LAND_F, 8.0, 7.0)],
-                 f'E7 the spring back to her landing mark, 9 b from the stage origin (apex {FLY_H / 10} b: round W)')
-    # (round W: ST2 is made at the push-off, so that E7's camera, prepared 3 t before the spring, can stand in it)
-    s.at(e('off'), mk2).at(e('fly'), fly, snd('leap')).st(316, ST(0, 1.5, EX_OFF), K.p('petals_wind'))
-    s.st(330, ST(0, 0, 0), snd('land_far')).at(e('land'), snd('land_far'))
-    # ---- E8: she rises and turns to the actor (338-350); the actor is turned to ST2 (char/cine/face, 12 t)
-    face2 = [f'function rlk:char/cine/face with storage rlk:{OBJ} seq.face'] if api.actor_ready() else []
-    s.at(338, *face2)
-    tpl = mv.turn('turn_pl', f'entity {PLB} feet', 15, 'the avatar')
-    for t in range(338, 350):
-        s.at(t, tpl)
-    s.at(350, FACE_ACTOR2)
+        f'execute as {STAGE2} at @s facing {api.xyz((mp[0], CY, mp[2]), 3)} run tp @s ~ ~ ~ ~ 0'],
+        'E9 ST2: the stage origin facing the moon')
+    s.at(304, mk2)
+    s.at(376, *snap_parts(True))
+    s.at(378, STOP, mv.add('reeds', [cand(floor_pt(d, frame='ST2'), TP) for d in (LAND_F, 8.0)], 'E9 her place in the reeds before the moon'), FACE_ACTOR2, RIG_NOW,
+         *actor_stage2(), MOON_HOME)
+    s.at(380, *snap_parts(False))
     # ---- E9: the scabbard, the sheathe (click 452), line 17 + music 3 at 420, a big petal crosses the frame 422-469
     for i in range(17, 24):
         assert api.LINE_AT[i][:2] == ('ending', e(f'l{i}')), i
         say(s, e(f'l{i}'), i)
-    assert e('music') == e('l17')
+    assert tr.shot_at(e('music')).t == e('music'), 'the music comes in with a cut'
     s.at(e('music'), api.music(3)).at(e('sheathed'), snd('sheathe_click'))
     # (round V, T1-STAGE-1: line 17 is up: the petal crosses BEHIND her, 3.2 b before the lens of the close shot E9b)
     # (12-22g: in and out beside the picture, which is 4 b wide to each side there at a field of view of 90 and more: it came
     # up from nothing in the open sky and went out beside her cheek)
-    p3, c9, p3a, p3b = PETAL[3], tr.shot_at(430).cam, 422, 469
+    p3, c9, p3a, p3b = PETAL[3], tr.shot_at(430).cam, 424, 469
     assert tr.shot_at(p3a) is tr.shot_at(p3b - 1), 'E9b holds while the petal crosses it'
     across = lambda t: before_cam(c9, 4.6 - 0.2 * (t - p3a), 0.85 - 0.013 * (t - p3a) + 0.06 * math.sin((t - p3a) / 5), 3.2)     # noqa: E731
     s.at(p3a, petal_summon(p3, across(p3a)))
@@ -1535,27 +1835,43 @@ def build_ending(W):
     for t in range(e('turn'), e('turn', 50)):
         s.at(t, tm)
     s.at(e('turn', 8), snd('grass_step')).at(e('turn', 28), snd('grass_step'))
-    # ---- E15: the moon gaze (the halo brighter 980-1060, the heart petals 1020); E16: the pivot back (1072-1094, <= 9 deg / t),
-    # the walk-in f 9.0 -> 4.5 (1094-1154, 0.075 b/t); E17: the hat tip (the heart petals 1300)
-    s.at(980, halo(True)).at(1060, halo(False)).me(1020, K.p('petals_heart'))
-    tp9 = mv.turn('turn_back', f'entity {PLB} feet', 9, 'the avatar', right=True)
+    # ---- E11: the sword held up over the head goes out in light (578): three star cards, twelve splinters rising, a chime
+    s.at(578, *vanish(ST2(0.2, 2.0, 0.05), ST2(0.2, 3.3, 0.1)))
+    fx.add(578, 'fade_star', 592)
+    # ---- E14: she walks on toward the moon (882-910), seen from behind; E16: back at her place, the pivot (1072-1094, <= 9 deg / t), the
+    # walk-in f 9.0 -> 4.5 (1094-1154, 0.075 b/t); E17: the hat tip
+    s.at(880, *snap_parts(True))
+    s.at(882, STOP, f'execute {at_pt(("ST2", 2.2, 0.0, 3.0))} run tp @s ~ ~ ~', RIG_NOW, mv.add('on', [cand(floor_pt(4.9, 2.2, 'ST2'), glide(28))], 'E14 she walks on toward the moon'))
+    s.at(884, *snap_parts(False)).at(886, snd('grass_step')).at(898, snd('grass_step'))
+    # (E15: the great moon stands behind the poles of the grove)
+    s.at(910, moon_view(tr, 910, 0.62, 0.36, 0.35, 16.0)).me(1020, K.p('petals_wind'))
+    poles(s, 910, 1072, MOON_POLES, 16.0)
+    s.at(1070, *snap_parts(True))
+    s.at(1072, STOP, f'execute {at_pt(("ST2", 0.0, 0.0, LAND_F))} run tp @s ~ ~ ~', RIG_NOW, MOON_HOME)
+    s.at(1074, *snap_parts(False))
+    tp9 = mv.turn('turn_back', f'entity {STAGE2} feet', 9, 'the actor', right=True)
     for t in range(e('pivot'), e('pivot', 22)):
         s.at(t, tp9)
     s.at(e('walk'), FACE_ACTOR2, mv.add('walk', [cand(floor_pt(d, frame='ST2'), glide(e('stop') - e('walk'))) for d in (END_NEAR, 5.5)],
                                         f'E16 the walk-in to {END_NEAR} b (0.075 b/t)'))
     for t in range(e('walk'), e('stop'), 12):
         s.at(t, snd('grass_step'))
-    s.me(e('pull', 10), K.p('petals_heart'))
+    s.me(e('pull', 10), K.p('petals_wind'))
+    talk_looks(fx)
     # ---- the tail (scarlet/: the reward coda is cut): the rig and the actor hold their H pose (a clip past its length shows
     # its last frame), the black at H + END_TAIL['black'] (opaque before the hand-back), the fin under it
     s.at(api.SEQ_LEN['ending'] + api.END_TAIL['black'], K.ovl(*api.END_BLACK))
-    mv.stage(api.STAGE_FMAX['ending'])
+    s.at(api.SEQ_LEN['ending'] + api.END_TAIL['release'] - 1, *roots(False, ROOTS_END))     # (while the stage marker stands)
+    mv.add('stage', [
+        f'kill @e[type=minecraft:marker,tag={STAGE_T}]', f'kill @e[type=minecraft:marker,tag={STAGE2_T}]',
+        f'summon minecraft:marker {num(END_P0[0])} {CY} {num(END_P0[1])} {{Tags:{tags(STAGE_T)}}}',
+        f'execute as {STAGE} at @s run tp @s ~ ~ ~ {num(END_YAW)} 0'], 'The stage of the ending: always the same spot of the field')
     mv.write(W)
-    head = ('The ending (hr_design §3.5): she rises, the clash, the aerial duel, the landing, the sheathe, lines 17-23, the hat '
+    head = ('The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat '
             'tip; H at its end, held, then the black and the hand-back (api.END_TAIL; no coda in scarlet/).')
     write(W, 'ending', s, head, api.SEQ_LEN['ending'] + api.END_TAIL['len'], track=tr,
-          start_head=[mv.ref('stage'), *roots(True, ROOTS_END), STOP, lie, FACE_ACTOR, RIG_NOW, *stands(tr), *actor_spawn('ending', carry=True), api.play('ending')],
-          cancel=[KILL_PROPS] + halo(False), cancel_first=roots(False, ROOTS_END))
+          start_head=[mv.ref('stage'), *roots(True, ROOTS_END), STOP, lie, FACE_ACTOR, RIG_NOW, *stands(tr), *actor_spawn('ending'), api.play('ending')],
+          cancel=[KILL_PROPS, KILL_LOOSE[0]], cancel_first=roots(False, ROOTS_END))
 
 
 # ---- services -----------------------------------------------------------------------------------------------------------------

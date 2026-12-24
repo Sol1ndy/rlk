@@ -7,4 +7,5 @@ item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_rc1_54,tag=rlk_h
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_rc1_54,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_b2"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_rc1_55,tag=rlk_hr_trkft] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fant_b1"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_rc1_55,tag=rlk_hr_trkfth] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanht_b1"}}
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^1.25 ^0.95 run function rlk:boss/scarlet/fx/p/clash_spark
 function rlk:boss/scarlet/seq/repel/m/stagger

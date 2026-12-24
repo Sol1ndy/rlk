@@ -464,8 +464,8 @@ END_H = {'std': 1372}     # the ending's length H (= clip `ending`, hr_design §
 # holds its last frame (H_POSE: the rig and the actor hold a clip's last pose), the black comes in at H + black (in 6), the
 # lock is handed back under it at H + release, #sqdone at H + len; the framework's death finish (registry death) follows
 # under the black, then mboss/sp/won_kill: the clear title and F:flow/on_clear.
-END_TAIL = {'black': 8, 'release': 16, 'len': 16}
-END_BLACK = ('black', 6, 24, 0)   # K.ovl at H + END_TAIL['black']: opaque from H + 14 until the module cleanup clears it
+END_TAIL = {'black': -6, 'release': 16, 'len': 16}
+END_BLACK = ('black', 22, 24, 0)  # K.ovl at H + END_TAIL['black']: a slow fade, opaque from H + 16 until the module cleanup clears it
 INTRO_SKIP = True         # hold the jump key (round V: Space; Shift ends a spectate) SKIP_HOLD t at any tick in SKIP_WINDOW -> black -> jump to SKIP_T (intro_end)
 SKIP_HOLD, SKIP_T, SKIP_WINDOW = 20, 1290, (20, 1270)
 # hr_design §3.0 / §3.2: CS0 and CS1 may be skipped (the jump key held SKIP_HOLD t inside the window -> ovl black, the jump to `to`)
@@ -574,16 +574,21 @@ CONTACT = {                                             # id: (sequence, (tick f
     'KH': ('repel', (49, 49), (0, 2.20, 1.10), 'the actor\'s hilt on her hat crown (her anchor hat_crown)'),
     'KS': ('repel', (70, 78), (0.20, 1.50, 1.60), 'her sword forearm over the actor\'s right shoulder'),
     'KT1': ('repel', (88, 88), (0, 2.95, 1.9), 'her pelvis over the top'),
-    'KT2': ('repel', (101, 101), (0, 0.25, 3.0), 'her pelvis on the ground (head toward +f)'),
-    'KK': ('repel', (129, 129), (0, 0.35, 2.7), 'the actor\'s right foot on her flank'),
-    'KG': ('ending', (52, 52), (0, 2.05, 2.95), 'the actor\'s blade tip on the near edge of her brim'),
-    'KE2': ('ending', (56, 80), (0, 1.5, 2.2), 'blade lock (X)'),
+    'KT2': ('repel', (101, 101), (0, 0.25, 3.0), 'her pelvis on the ground (head toward +f), before she bounces'),
+    'KK': ('repel', (129, 129), (-0.02, 1.24, 1.84), 'the actor\'s right foot on the crown of her hat as she hangs before him'),
+    # the ending: five clashes on the ground (KE2 the first and the pressed last ones), KE5 after the burst, the fight in the air (her root
+    # at u 6.5, f 4.75)
+    'KE2': ('ending', (56, 58), (0, 1.5, 2.2), 'blade on blade (X)'),
+    'KL2': ('ending', (62, 63), (0.14, 1.64, 2.3), 'blade on blade, high'),
+    'KL3': ('ending', (70, 71), (-0.1, 1.42, 2.14), 'blade on blade, the hard one'),
+    'KL4': ('ending', (74, 74), (0.1, 1.3, 2.26), 'blade on blade, low'),
+    'KL5': ('ending', (77, 80), (0, 1.52, 2.2), 'blade lock (X), then the shove'),
     'KE5': ('ending', (190, 204), (0, 1.5, 3.45), 'blade lock (X)'),
-    # (round W, lane WC: w_brief §4.6, the aerial duel is gone) the exchange on the ground, her root at f 4.75, the actor's at 2.5
-    'KA1': ('ending', (228, 228), (0, 1.45, 3.5), 'her diagonal cut on the actor\'s block'),
-    'KA2': ('ending', (262, 262), (0, 1.85, 3.05), 'her overhead cut on the actor\'s horizontal guard (she has stepped in to f 4.35)'),
-    'KA3': ('ending', (286, 286), (0, 1.25, 3.55), 'cut on cut (the big flash)'),
-    'KA4': ('ending', (298, 304), (0, 1.5, 3.45), 'blade lock (X), then both push off'),
+    'KA1': ('ending', (228, 230), (0, 7.95, 3.5), 'her diagonal cut on the actor\'s block'),
+    'KA5': ('ending', (248, 249), (0.05, 7.9, 3.45), 'a quick one'),
+    'KA2': ('ending', (262, 264), (0, 8.35, 3.3), 'her overhead cut on the actor\'s horizontal guard'),
+    'KA3': ('ending', (286, 288), (0, 7.75, 3.5), 'cut on cut (the big flash)'),
+    'KA4': ('ending', (298, 304), (0, 8.0, 3.45), 'the upright lock, then thrown apart'),
 }
 CONTACT['KT1'] = ('repel', (88, 88), (0.28, 1.4, 2.0), 'her pelvis over the actor\'s right shoulder')   # HF-B (HB-01): the low throw
 CONTACT_TOL = {'blade': 0.08, 'body': 0.12}             # b: blades; hands and feet
@@ -597,8 +602,11 @@ CINE_GAP = {'min': 1.5, 'contact': 0.25, 'rows': (
     ('repel', 49, 51, 0.25, 'KH: the hilt on her hat, the landing before the hop back'),
     ('repel', 62, 66, 0.9, 'the level cut 62 carrying the actor round her right side, 1 b off'),
     ('repel', 67, 78, 0.25, 'KS: behind her, back to back, the hook over the shoulder'),
-    ('repel', 79, 100, 0.25, 'KT: the throw over the shoulder, her fall'),
-    ('repel', 118, 129, 0.25, 'KK: the step in, the leg drawn back, the kick'))}
+    ('repel', 79, 101, 0.25, 'KT: the throw over the shoulder, her fall'),
+    ('repel', 106, 129, 0.25, 'KK: she hangs before the actor\'s knee, the kick'),
+    ('ending', 18, 26, 1.0, 'E1: he slips in under her cut, they pass each other'),
+    ('ending', 246, 266, 1.2, 'KA5 / KA2: in the air, the quick cut and her overhead one'),
+    ('ending', 296, 305, 0.9, 'KA4: in the air, the upright lock face to face'))}
 # round Y (lane YC; y_brief §2 "YC" 2 - the user: "where the two close in on each other to cross blades the approach is too slow;
 # the cutscene has no tension; give it speed"): every approach of the two figures to a blade contact is a coil, a burst and a hard
 # stop (test_contact.py `approach`, from her_tracks.json and the actor's manifest; the gap = her pelvis to the actor's waist on the
@@ -611,16 +619,19 @@ CINE_GAP = {'min': 1.5, 'contact': 0.25, 'rows': (
 # 1.5 b or more of gap.
 CINE_APPROACH = (
     ('cs1', 'S2 her lunge onto the raised guard, the lock at K1', 0, 6, 10, 10),
-    ('ending', 'E2 both lunge, the lock at KE2', 44, 49, 54, 56),
     ('ending', 'E4 the standoff, both burst, cut meets cut at KE5 (round Y: was a run of 38 t at a peak of 0.28 b/t)', 174, 181, 187, 190),
 )
 CINE_APPROACH_RULE = {'coil': 4, 'hold': 0.3, 'sink': 0.03, 'wind': 0.25, 'burst': 8, 'closed': 2.0, 'peak': 0.8, 'stop': 0.12, 'freeze': 0.03}
-CINE_WALKS = (('intro', 0, 110, 'I1 the actor walks into the arena'), ('intro', 1040, 1150, 'I15 she steps off the rock and walks in'),
-              ('intro', 1230, 1260, 'I16 her leap to the fight mark'), ('ending', 1090, 1156, 'E16 she walks in for the greeting'))
+CINE_WALKS = (('intro', 0, 110, 'I1 the actor walks into the arena'), ('intro', 652, 676, 'I10 the actor steps into the picture'),
+              ('intro', 1040, 1150, 'I15 she steps off the rock and walks in'),
+              ('intro', 1218, 1264, 'I16 her leap to the fight mark'),
+              ('ending', 10, 34, 'E1 her low cut in, the actor under it, she springs back'),
+              ('ending', 92, 176, 'E3 the two run apart from each other, E4 both run in (cuts at 94 and 166)'),
+              ('ending', 1090, 1156, 'E16 she walks in for the greeting'))
 ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372, 'coda': 120}   # H3: tools/player_motion/cine/<id>.json
 CINE_CUTS = (('cs1', 83, 84, 'S4 her mark is set nearer to him at the cut'), ('cs1', 219, 220, 'S6 the same'))   # a jump of the gap on a camera cut: no approach
 ACTOR_UNUSED = ('coda',)   # scarlet/: still built by build_player_cine.mjs (its ending 1372 = coda 0 check), never played
-ACTOR_LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'air': 7.0}   # the actor's displacement from the stage origin
+ACTOR_LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'ending_back': 6.0, 'ending_fwd': 6.6, 'air': 7.0}   # the actor's displacement from the stage origin
 ACTOR_MANIFEST = _TOOLS / 'player_motion/cine/manifest.json'                      # H3 writes it
 ACTOR_CALLS = {'spawn': [], 'play': ['clip'], 'tick': [], 'face': ['yaw'], 'stop': []}   # function rlk:char/cine/<call>
 ACTOR_CLOCK = ('#cavT', 'cine')                         # the clip tick to show: the module writes #sq hr into it every tick
@@ -685,7 +696,7 @@ LINE_NAME = '홍련'                    # who speaks: the name over every line (
 # LINE_AT[id] = (where, tick, ticks on screen): where = a clip (its played tick; the sequence / pattern playing it calls
 # the line at that tick); the clip event l<id> sits at the same tick.
 LINE_AT = {1: ('intro', 258, 54), 2: ('intro', 340, 60), 3: ('intro', 462, 60), 4: ('intro', 540, 84),
-           5: ('intro', 690, 130), 6: ('intro', 838, 64), 7: ('intro', 906, 44), 8: ('intro', 980, 44),
+           5: ('intro', 690, 130), 6: ('intro', 872, 64), 7: ('intro', 938, 44), 8: ('intro', 986, 44),
            9: ('intro', 1044, 90), 10: ('intro', 1140, 70), 11: ('intro_end', 4, 62), 12: ('a6', 12, 63),
            13: ('cs1', 110, 52), 14: ('cs1', 232, 40), 15: ('cs1', 586, 36), 16: ('cs1', 634, 36),
            17: ('ending', 420, 58), 18: ('ending', 486, 66), 19: ('ending', 628, 42), 20: ('ending', 716, 118),
@@ -860,8 +871,7 @@ CLIPS_PLAN = {
     'g_dive': (22, None, {'appear': 0, 'dive': 15, 'hit': 18, 'end': 22}),      # round V: the wind-up held 15 t in view (was dive 3, hit 6)
     'g_deflect': (12, None, {'stop': 0, 'fall': 2, 'lock': 10, 'end': 12}),
     'repel': (140, None, {'lock': 0, 'heave': 22, 'wide': 26, 'grab': 36, 'strike': 49, 'cut1': 56, 'cut2': 62, 'hook': 70,
-                          'throw': 78, 'hat_off': 84, 'over': 88, 'land': 101, 'lie': 104, 'kick': 129, 'roll': 133,
-                          'hat_on': 139, 'end': 140}),
+                          'throw': 78, 'over': 88, 'land': 101, 'float': 118, 'kick': 129, 'feet': 137, 'end': 140}),
     'down': (40, (0, 40), {}),
     'kipup': (20, None, {'legs': 0, 'up': 8, 'crouch': 10, 'raise': 14, 'end': 20}),
     # hr_design §4.1 (lane H2 / H2c, scarlet_cine.mjs): the three lead-ins (sq1 / lead_down / lead_stand are gone) and the
@@ -871,18 +881,18 @@ CLIPS_PLAN = {
     'lead_re': (60, None, {'refill': 10, 'brim': 44, 'end': 60}),
     'intro': (1290, None, {'l1': 258, 'take_bottle': 326, 'pour': 352, 'l2': 340, 'bottle_down': 414, 'l3': 462, 'raise': 470,
                            'l4': 540, 'drink': 600, 'l5': 690, 'cup_down': 700, 'grip': 756, 'glint': 764, 'stand': 792,
-                           'l6': 838, 'turn': 840, 'l7': 906, 'smile': 912, 'l8': 980, 'off_rock': 1040, 'l9': 1044,
-                           'walk': 1052, 'l10': 1140, 'stop': 1148, 'tip': 1160, 'crouch': 1230, 'leap': 1234, 'land': 1258,
+                           'l6': 872, 'turn': 830, 'l7': 938, 'smile': 944, 'l8': 986, 'off_rock': 1040, 'l9': 1044,
+                           'walk': 1052, 'l10': 1140, 'stop': 1148, 'tip': 1190, 'crouch': 1211, 'leap': 1222, 'land': 1262,
                            'end': 1290}),
     'intro_end': (150, None, {'l11': 4, 'brim': 40, 'smile': 60, 'draw': 66, 'stance': 90, 'music': 130, 'end': 150}),
     'cs1': (720, None, {'lunge': 6, 'lock': 10, 'push': 30, 'leap': 34, 'land': 50, 'l13': 110, 'sheathe': 200, 'bottle': 216,
                         'l14': 232, 'smile': 280, 'raise': 300, 'offer': 404, 'drink': 458,
                         'props_off': 500, 'wipe': 506, 'l15': 586, 'recolour': 626, 'l16': 634, 'slash': 650, 'music': 706,
                         'end': 720}),
-    'ending': (1372, None, {'up': 6, 'hat_on': 20, 'raise': 28, 'lunge': 50, 'graze': 52, 'lock': 56, 'burst': 70, 'shove': 80,
-                            'back': 116, 'run': 150, 'clash': 190, 'rise': 204, 'a1': 228, 'a2': 262, 'a3': 286, 'a4': 298,
-                            'off': 304, 'fly': 314, 'land': 334, 'scab_up': 388, 'swing': 398, 'l17': 420, 'music': 420,
-                            'sheathe': 426, 'sheathed': 452, 'l18': 486, 'l19': 628, 'head_down': 640, 'turn': 650,
+    'ending': (1372, None, {'cut_in': 12, 'up': 24, 'raise': 28, 'lunge': 50, 'lock': 56, 'burst': 70, 'shove': 80, 'wheel': 94,
+                            'run': 150, 'clash': 190, 'rise': 206, 'a1': 228, 'a2': 262, 'a3': 286, 'a4': 298,
+                            'off': 306, 'land': 334, 'scab_up': 388, 'swing': 398, 'l17': 420,
+                            'sheathe': 426, 'sheathed': 452, 'l18': 486, 'music': 616, 'l19': 628, 'head_down': 640, 'turn': 650,
                             'l20': 716, 'look_back': 760, 'hand': 800, 'l21': 910, 'gaze': 990, 'pivot': 1072, 'l22': 1082,
                             'walk': 1094, 'stop': 1154, 'gesture': 1160, 'brim': 1216, 'l23': 1230, 'eyes': 1240,
                             'pull': 1290, 'open': 1360, 'end': 1372}),

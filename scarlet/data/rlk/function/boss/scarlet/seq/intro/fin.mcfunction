@@ -1,4 +1,4 @@
-# CS0 intro (hr_design §3.1): 20 shots, lines 1-11; seated with the cup and the bottle, the walk, the leap; intro_end: line 11, the draw, the stance.
+# CS0 intro (hr_design §3.1): 17 shots, lines 1-11; seated with the cup and the bottle, the walk, the leap; intro_end: line 11, the draw, the stance.
 # The first tick without the lock (the framework releases the player in this tick): the stands, the actor and the
 # stage go.
 function rlk:mboss/cam/kill

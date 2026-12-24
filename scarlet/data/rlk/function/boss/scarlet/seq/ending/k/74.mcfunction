@@ -1,3 +1,5 @@
 # ending: the timeline at #sq 74 (@s = the body).
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^1.5 ^2.2 run function rlk:boss/scarlet/fx/p/clash_spark
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^1.5 ^2.2 run function rlk:boss/scarlet/fx/p/clash_arc
+posteffect add @a[tag=player,limit=1] rlk:clash_b
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^-0.1 ^1.3 ^2.26 run function rlk:boss/scarlet/fx/snd/air_clash
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^-0.1 ^1.3 ^2.26 run function rlk:boss/scarlet/fx/snd/blade_tick
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^-0.1 ^1.3 ^2.26 run function rlk:boss/scarlet/fx/p/clash_spark

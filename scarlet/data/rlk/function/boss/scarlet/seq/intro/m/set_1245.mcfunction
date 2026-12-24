@@ -1,0 +1,3 @@
+# The set at tick 1245 (@s = the body).
+execute if score #sq_cx hr matches 1 run return run function rlk:boss/scarlet/seq/intro/m/strike
+summon minecraft:text_display 885.177 201.001 16.685 {Tags:["rlk_room","rlk_mb_aux","rlk_hr_in","rlk_hr_in_g1290","rlk_hr_in_181"],Rotation:[32.05f,0f],teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,view_range:3f,brightness:{sky:15,block:15},text:{text:"\ue217",font:"rlk:intro",color:"white",shadow_color:0},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[2f,2f,1f],right_rotation:[0f,0f,0f,1f]}}

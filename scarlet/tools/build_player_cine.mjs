@@ -38,6 +38,8 @@
 // together with the snap (two server ticks read in one client tick; both in one server tick after a test command) replaced
 // the snap: the parts then drifted from their OLD pose for the whole segment (the sword through her face for the 25 ticks of
 // the blade lock; up to 99 ticks after the skip of the intro).
+// `cuts` of a clip (ticks at which the picture cuts and the actor stands somewhere else): every part snaps to the pose of the
+// cut tick (interpolation_duration 0) and its next segment starts two ticks later, for the same reason.
 import fs from 'node:fs';
 import path from 'node:path';
 import {Tracks, solve, frames, points, lowest, bladeInBody, SWORD, HIP_Y} from './player_motion/cine/lib.mjs';
@@ -140,11 +142,12 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     const tr = new Tracks(L, clip.start || IDLE_CHANNELS);
     clip.build(tr);
     fail(`${name}: a channel drifts over a long gap (hold it first)`, tr.slow().filter(x => !(clip.slow || []).includes(x)));
-    const solved = [], shortAll = [];
+    const solved = [], shortAll = [], cuts = clip.cuts || [];
     // a clip that takes over from another without a respawn starts from that clip's solve (the limbs' bend sides carry on)
     let hist = clip.after ? hists[clip.after[0]][clip.after[1]] : null;
     hists[name] = {};
     for (let t = 0; t <= L; t++) {
+      if (cuts.includes(t)) hist = null;               // a new place: the limbs' bend sides start afresh
       const s = solve(tr.sample(t), t, hist);
       hist = s.hist; solved.push(roundPose(s.pose));
       if ((clip.keep || []).includes(t)) hists[name][t] = hist;
@@ -154,6 +157,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     const keys = [0];
     {
       const fits = (a, b) => {
+        if (cuts.some(c => a < c && b >= c)) return false;
         for (let t = a + 1; t < b; t++) {
           const u = (t - a) / (b - a);
           for (const k of FIELDS) { const tol = k === 'shift' ? 4e-4 : .02; for (let i = 0; i < 3; i++) if (Math.abs(solved[a][k][i] + (solved[b][k][i] - solved[a][k][i]) * u - solved[t][k][i]) > tol) return false; }
@@ -185,12 +189,12 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       if (low.body < -.006) floor.push(`t${t} ${low.part} ${low.body.toFixed(3)}`);
       if (low.sword < -.006) floor.push(`t${t} sword ${low.sword.toFixed(3)}`);
       const [r, u, f] = rootAt[t], cs0 = name === 'cs0';
-      if (f > LIMIT.fwd + 1e-6 || f < -(cs0 ? LIMIT.cs0_back : LIMIT.back) - 1e-6 || Math.abs(r) > LIMIT.side + 1e-6 || u < -1e-6 || u > (name === 'ending' ? LIMIT.air : 0) + 1e-6) lim.push(`t${t} [${rootAt[t]}]`);
-      if (t) for (const n of PARTS) { const ang = qAngle(disp[t - 1][n].q, disp[t][n].q); if (ang > MAX_STEP) steps.push(`t${t - 1}->${t} ${n} ${ang.toFixed(0)}`); }
+      if (f > (name === 'ending' ? LIMIT.ending_fwd : LIMIT.fwd) + 1e-6 || f < -(cs0 ? LIMIT.cs0_back : name === 'ending' ? LIMIT.ending_back : LIMIT.back) - 1e-6 || Math.abs(r) > LIMIT.side + 1e-6 || u < -1e-6 || u > (name === 'ending' ? LIMIT.air : 0) + 1e-6) lim.push(`t${t} [${rootAt[t]}]`);
+      if (t && !cuts.includes(t)) for (const n of PARTS) { const ang = qAngle(disp[t - 1][n].q, disp[t][n].q); if (ang > MAX_STEP) steps.push(`t${t - 1}->${t} ${n} ${ang.toFixed(0)}`); }
       const bi = bladeInBody(pose[t]);
       if (bi > .03) blade.push(`t${t} ${bi.toFixed(2)}`);
       // a sole on the floor at both ticks does not travel, outside the clip's declared slides
-      if (t && !(clip.slides || []).some(([a, b]) => t > a && t <= b)) for (const s of ['foot_r', 'foot_l']) {
+      if (t && !cuts.includes(t) && !(clip.slides || []).some(([a, b]) => t > a && t <= b)) for (const s of ['foot_r', 'foot_l']) {
         const p0 = pts[t - 1][s], p1 = pts[t][s];
         if (p0[1] < .012 && p1[1] < .012 && Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) > .012) slide.push(`t${t} ${s} ${Math.hypot(p1[0] - p0[0], p1[2] - p0[2]).toFixed(3)}`);
       }
@@ -240,14 +244,17 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
         const fits = bb => { if (qAngle(seq[a].q, seq[bb].q) > MAX_STEP - 2) return false; for (let t = a + 1; t < bb; t++) if (!close(interp(seq[a], seq[bb], (t - a) / (bb - a)), seq[t], n)) return false; return true; };
         // (12-22g: a key of the sword ends where the key of the forearm that holds it ends, else the sword drifts out of the fist)
         const cap = n === 'weapon' ? segs.right_forearm.find(([x, y]) => x <= a && a < y)[1] : L;
-        while (b + 1 <= cap && fits(b + 1)) b++;
+        const cut = cuts.find(c => c > a) ?? L + 1, fresh = cuts.includes(a);
+        if (b < cut) while (b + 1 <= cap && b + 1 < cut && fits(b + 1)) b++;
+        if (fresh) b = Math.max(b, Math.min(a + 3, cut - 1, L));      // (its key goes out two ticks after the snap)
         out.push([a, b]); a = b;
       }
       segs[n] = out;
       for (const [a2, b2] of out) {
-        if (a2 === 0 || held(seq[a2], seq[b2])) continue;       // tick 0 is reached by a seek only (s/0 + r/0); a hold sends nothing
-        if (!byTick.has(a2)) byTick.set(a2, []);
-        byTick.get(a2).push(`data merge entity ${UUID(PARTS.indexOf(n))} {start_interpolation:0,interpolation_duration:${b2 - a2},transformation:${nbt(seq[b2])}}`);
+        const at = cuts.includes(b2) ? b2 : cuts.includes(a2) ? a2 + 2 : a2;                       // the snap of a cut; the segment after it
+        if (a2 === 0 || !cuts.includes(b2) && held(seq[a2], seq[b2])) continue;       // tick 0 is reached by a seek only (s/0 + r/0); a hold sends nothing
+        if (!byTick.has(at)) byTick.set(at, []);
+        byTick.get(at).push(`data merge entity ${UUID(PARTS.indexOf(n))} {start_interpolation:0,interpolation_duration:${cuts.includes(b2) ? 0 : b2 - at},transformation:${nbt(seq[b2])}}`);
         keyCount++;
       }
     }
@@ -322,7 +329,8 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       tick: {shift: rootAt, hilt: col('hilt'), tip: col('tip'), hand_r: col('hand_r'), hand_l: col('hand_l'), pommel: col('pommel'), foot_r: col('foot_r'), foot_l: col('foot_l'), head: col('head'), shoulder_r: col('shoulder_r'), chest: col('chest'), waist: col('waist')}};
   });
   // the clips that follow each other without a respawn meet in one pose
-  for (const [a, ta, b] of [['repel', 129, 'ending'], ['ending', 1372, 'coda']]) {
+  // (the ending has a place and a first pose of its own: it opens under a full white)
+  for (const [a, ta, b] of [['ending', 1372, 'coda']]) {
     const ma = manifest.clips[a], mb = manifest.clips[b];
     if (ta > ma.len) continue;
     const d = Math.max(...['shift', 'hilt', 'tip', 'hand_r', 'hand_l', 'foot_r', 'foot_l', 'head'].map(k => dist(ma.tick[k][ta], mb.tick[k][0])));

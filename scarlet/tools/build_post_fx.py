@@ -24,6 +24,8 @@
          처음 걸린 프레임의 그 자리에는 무엇이 있을지 모르므로, 쓰는 쪽이 시계를 보고 그 프레임 전에 한 번은 그려 둔다
   more   {샘플러: 자리}: pre 가 그려 둔 자리를 본 패스에서 읽는다
 
+변형: .fsh 에 `#define` 몇 줄과 `//@use <다른 .fsh 의 이름>` 한 줄만 적으면 그 자리에 그 파일의 글이 들어간다(부딪힘 빛 clash 의 여러 크기).
+
 .fsh 에는 상수 · 함수 · void main() 만 적는다. 머리(버전, #include, 샘플러와 그 크기, texCoord, fragColor, rlk_t)는 이 생성기가 붙인다: 크기 묶음
 (SamplerInfo)의 차례가 입력의 차례와 어긋나면 값이 조용히 뒤섞이기 때문이다. 쓸 수 있는 것: InSampler(지금 화면) · <샘플러>Sampler · OutSize · InSize ·
 <샘플러>Size · texCoord(왼쪽 아래 0,0) · GameTime · ScreenSize, 그리고 tools/post_fx/fx.glsl 의 rlk_hash · rlk_noise · rlk_luma · rlk_screen.
@@ -81,6 +83,7 @@ def shader(name, inputs):
     if any(k == 'Clock' for k, _ in inputs):
         s += ['// the age of the effect in ticks (post/clock.fsh keeps it)', 'float rlk_t() { return rlk_dec(texelFetch(ClockSampler, ivec2(0, 0), 0)); }', '']
     body = (SRC / f'{name}.fsh').read_text(encoding='utf-8')
+    body = re.sub(r'^//@use (\w+)$', lambda m: (SRC / f'{m[1]}.fsh').read_text(encoding='utf-8'), body, flags=re.M)      # 같은 효과의 변형: 앞의 #define 만 다르다
     assert '#version' not in body and '#include' not in body and 'SamplerInfo' not in body, f'{name}.fsh: 머리는 생성기가 붙인다'
     return '\n'.join([*HEAD, *s]) + body.rstrip('\n') + '\n'
 

@@ -48,5 +48,6 @@ function rlk:boss/scarlet/fx/hud/ovl {g:"white",in:0,hold:2,out:2}
 playsound minecraft:entity.generic.explode hostile @a[tag=player] ~ ~ ~ 0.3 1.4 0.1
 posteffect add @a[tag=player,limit=1] rlk:cs1_clash
 posteffect add @a[tag=player,limit=1] rlk:cs1_close
+posteffect add @a[tag=player,limit=1] rlk:cs1_under
 posteffect add @a[tag=player,limit=1] rlk:cs1_petal
 posteffect add @a[tag=player,limit=1] rlk:cs1_cut

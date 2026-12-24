@@ -1,4 +1,4 @@
-# CS0 intro (hr_design §3.1): 20 shots, lines 1-11; seated with the cup and the bottle, the walk, the leap; intro_end: line 11, the draw, the stance.
+# CS0 intro (hr_design §3.1): 17 shots, lines 1-11; seated with the cup and the bottle, the walk, the leap; intro_end: line 11, the draw, the stance.
 # Start (@s = the body, at it; #sq hr = 0).
 kill @e[type=minecraft:marker,tag=rlk_hr_stage]
 kill @e[type=minecraft:marker,tag=rlk_hr_stage2]
@@ -14,11 +14,11 @@ kill @e[type=minecraft:item_display,tag=rlk_hr_tr]
 execute if score @s hrRigForm matches 1.. run function rlk:boss/scarlet/rig/look/form/normal
 tag @s remove rlk_hr_ghost
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_hr_sqh"]}
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^-0.6 ^1.9 ^-7 facing ^0 ^1.4 ^-3
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^-0.25 ^2.15 ^-7 facing ^-0.15 ^0.75 ^-4.3
 execute at @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] run function rlk:mboss/cam/spawn_at {id:1}
 kill @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1]
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_hr_sqh"]}
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^7 ^1.2 ^-2 facing ^0 ^1.2 ^-2
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^-2.75 ^1.15 ^-1.95 facing ^0 ^1.15 ^-2
 execute at @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] run function rlk:mboss/cam/spawn_at {id:2}
 kill @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1]
 execute unless score #mbCamRe mb matches 44.. run scoreboard players set #mbCamRe mb 44
@@ -35,6 +35,8 @@ scoreboard players set #skip hr -1
 scoreboard players set @a[tag=player] hudHold 2
 title @a[tag=player] actionbar ""
 execute unless score #sq_cx hr matches 1 run function rlk:boss/scarlet/seq/intro/lock
+function rlk:boss/scarlet/seq/intro/m/set_0
+function rlk:field/cards/moon_bright
 function rlk:boss/scarlet/fx/hud/ovl {g:"black",in:0,hold:34,out:8}
 function rlk:boss/scarlet/fx/p/ambient_p1
 execute at @a[tag=player,limit=1] run function rlk:boss/scarlet/fx/snd/cs0_wind

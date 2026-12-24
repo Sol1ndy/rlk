@@ -1,4 +1,4 @@
-# CS0 intro (hr_design §3.1): 20 shots, lines 1-11; seated with the cup and the bottle, the walk, the leap; intro_end: line 11, the draw, the stance.
+# CS0 intro (hr_design §3.1): 17 shots, lines 1-11; seated with the cup and the bottle, the walk, the leap; intro_end: line 11, the draw, the stance.
 # The lock of this tick (@s = the body; #sq 0..1439 while #sq_cx is not 1): the request the framework holds the
 # player on (#mbCam mb 1, cleared by mboss/main every tick), the actor on the sequence clock, the camera lines.
 # #sq_h = this run has seen the player held. Released after that (a pause, /reload, a relog, a killed stand), or

@@ -1283,13 +1283,9 @@ if MERGED:
     for (rel, name), lines in sorted(anchored.items()):
         px = view_of(lines, 'F5')
         check(300 <= px < FULL, f'view: {rel} {name}: {px} card px in F5 (>= 300, < 90 % of the frame; HR-45)')
-    # the deflect (hr_design §3.4 R0): the gold starburst and the light column at KR, in the repel sequence's first tick, at the
-    # stage marker (the actor's feet; in developer mode the player's)
-    kr = api.CONTACT['KR'][2]
-    pos = f'at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^{api.L.num(kr[0], 2)} ^{api.L.num(kr[1], 2)} ^{api.L.num(kr[2], 2)} run'
-    rs = (MOD / 'seq/repel/start.mcfunction').read_text(encoding='utf-8').split('\n') if (MOD / 'seq/repel/start.mcfunction').exists() else []
-    dfl = sorted(n_ for ln in rs for n_ in ('clash_gold', 'light_column') if f'fx/p/{n_}' in ln and pos in ln)
-    check(dfl == ['clash_gold', 'light_column'], f'view: the deflect\'s starburst and column at KR in seq/repel/start ({dfl})')
+    # the deflect (hr_design §3.4 R0): the light of the two blades at KR is a screen effect of the repel sequence's first tick (the lens looks at KR)
+    rs = MOD / 'seq/repel/k/1.mcfunction'
+    check(rs.exists() and 'rlk:clash_open' in rs.read_text(encoding='utf-8'), 'view: the deflect\'s light rlk:clash_open in seq/repel/k/1')
 
 # ============================================================== H1 block (lane H1c; hr_design §2.1-§2.2, §5.1, §5.4)
 def end_scale(s_, e_):

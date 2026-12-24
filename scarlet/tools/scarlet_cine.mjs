@@ -11,8 +11,8 @@
 // hands / cup / bottle states at their own ticks. Walks are walks in place whose planted foot travels back at the body's glide
 // speed. Hand-overs (§4.1): intro 1290 = intro_end 0 (crouched from the landing, hat low); intro_end 150 = idle; cs1 720 = lead60 0
 // (rising from the post-slash crouch); lead60 / lead5 / lead_re end in g_brim's hold (g_tell starts from it); repel 0 = g_dive's
-// last pose (head down, blade down); repel 129 = ending 0 (on her back, her right hand on the hat beside her); repel 140 = idle2;
-// ending 1372 = H_POSE (tick 0 of ev_give / ev_toast).
+// last pose (head down, blade down); repel 129 and ending 0 are two pictures (the kick's flash, then a cut under the seam's white);
+// repel 140 = idle2; ending 1372 = the bow of the hat tip, held under the fade to black.
 //
 // Native keys: the clips of this rig are authored on S2a's 2.55-b skeleton and retargeted per sample (scarlet_retarget.mjs). The
 // contacts are points in blocks, so the helpers below write channels that land on native targets after the retarget: nP (the
@@ -34,18 +34,18 @@ const FULL = p => ({...BASE, ...p});               // a key that resets every ch
 // ---- the contract (hr_design.md §4.1; 'end' = the length) ----------------------------------------------------------------------
 export const CONTRACT = {
   intro: {len: 1290, events: {l1: 258, take_bottle: 326, pour: 352, l2: 340, bottle_down: 414, l3: 462, raise: 470, l4: 540, drink: 600, l5: 690,
-    cup_down: 700, grip: 756, glint: 764, stand: 792, l6: 838, turn: 840, l7: 906, smile: 912, l8: 980, off_rock: 1040, l9: 1044, walk: 1052, l10: 1140,
-    stop: 1148, tip: 1160, crouch: 1230, leap: 1234, land: 1258}},
+    cup_down: 700, grip: 756, glint: 764, stand: 792, l6: 872, turn: 830, l7: 938, smile: 944, l8: 986, off_rock: 1040, l9: 1044, walk: 1052, l10: 1140,
+    stop: 1148, tip: 1190, crouch: 1211, leap: 1222, land: 1262}},
   intro_end: {len: 150, events: {l11: 4, brim: 40, smile: 60, draw: 66, stance: 90, music: 130}},
   cs1: {len: 720, events: {lunge: 6, lock: 10, push: 30, leap: 34, land: 50, l13: 110, sheathe: 200, bottle: 216, l14: 232,
     smile: 280, raise: 300, offer: 404, drink: 458, props_off: 500, wipe: 506, l15: 586, recolour: 626, l16: 634, slash: 650, music: 706}},
   lead60: {len: 56, events: {rise: 0, stand: 20, brim: 40}},
   lead5: {len: 116, events: {stagger: 0, back: 8, refill: 60, glow: 84, brim: 100}},
   lead_re: {len: 60, events: {refill: 10, brim: 44}},
-  repel: {len: 140, events: {lock: 0, heave: 22, wide: 26, grab: 36, strike: 49, cut1: 56, cut2: 62, hook: 70, throw: 78, hat_off: 84, over: 88, land: 101,
-    lie: 104, kick: 129, roll: 133, hat_on: 139}},
-  ending: {len: 1372, events: {up: 6, hat_on: 20, raise: 28, lunge: 50, graze: 52, lock: 56, burst: 70, shove: 80, back: 116, run: 150, clash: 190, rise: 204,
-    a1: 228, a2: 262, a3: 286, a4: 298, off: 304, fly: 314, land: 334, scab_up: 388, swing: 398, l17: 420, music: 420, sheathe: 426, sheathed: 452, l18: 486,
+  repel: {len: 140, events: {lock: 0, heave: 22, wide: 26, grab: 36, strike: 49, cut1: 56, cut2: 62, hook: 70, throw: 78, over: 88, land: 101,
+    float: 118, kick: 129, feet: 137}},
+  ending: {len: 1372, events: {cut_in: 12, up: 24, raise: 28, lunge: 50, lock: 56, burst: 70, shove: 80, wheel: 94, run: 150, clash: 190, rise: 206,
+    a1: 228, a2: 262, a3: 286, a4: 298, off: 306, land: 334, scab_up: 388, swing: 398, l17: 420, sheathe: 426, sheathed: 452, l18: 486, music: 616,
     l19: 628, head_down: 640, turn: 650, l20: 716, look_back: 760, hand: 800, l21: 910, gaze: 990, pivot: 1072, l22: 1082, walk: 1094, stop: 1154,
     gesture: 1160, brim: 1216, l23: 1230, eyes: 1240, pull: 1290, open: 1360}},
 };
@@ -58,21 +58,21 @@ const E = Object.fromEntries(Object.entries(CONTRACT).map(([n, c]) => [n, {...c.
 const R = (t0, t1, from, to = from, h = 0, y0 = 180, y1 = y0) => ({t0, t1, from, to, h, y0, y1});
 // (HF-B, HB-01) the throw's root arc (= seq.py `toss`, leap h in tenths): low, so her body goes over the actor's shoulder, not over
 // its head (her pelvis rides THROW.P, the actor's hands hold her sword forearm on THROW.G)
-export const THROW_H = .6;
+export const THROW_H = 0;
 // (round Y, lane YC: y_brief "YC" 2 - the user: the two approaching each other to cross blades were too slow, no tension) the
 // ending's approach E4 on its old clock (run 150 .. clash 190): the standoff from 150, the coil from E4.coil, the burst
 // E4.dash .. E4.stop (her root 11 -> 4.75, the actor's 0 -> 2.5), the hard stop, the cut at 190. The same numbers are in
 // tools/mboss_scarlet/seq.py (E4_COIL / E4_DASH / E4_STOP) and tools/player_motion/cine/clips.mjs (E4T).
 export const E4 = {coil: 174, dash: 181, stop: 187};
 export const ROOTS = {
-  // CS0 (§3.1): seated at f 20.73 facing the moon; turned to the actor 840-880; walks 1052-1148 to f 13.5; the leap 1234-1258 to 6.5
-  intro: [R(0, 840, [0, 0, 20.73], undefined, 0, 0), R(840, 880, [0, 0, 20.73], undefined, 0, 0, 180), R(880, 1052, [0, 0, 20.73]),
-    R(1052, 1148, [0, 0, 20.73], [0, 0, 13.5]), R(1234, 1258, [0, 0, 13.5], [0, 0, 6.5], 4.5), R(1258, 1440, [0, 0, 6.5])],
+  // CS0 (§3.1): seated at f 20.73 facing the moon; turned to the actor 830-870; walks 1052-1148 to f 13.5; the leap 1222-1262 to 6.5
+  intro: [R(0, 830, [0, 0, 20.73], undefined, 0, 0), R(830, 870, [0, 0, 20.73], undefined, 0, 0, 180), R(870, 1052, [0, 0, 20.73]),
+    R(1052, 1148, [0, 0, 20.73], [0, 0, 13.5]), R(1222, 1262, [0, 0, 13.5], [0, 0, 6.5], 10), R(1262, 1440, [0, 0, 6.5])],
   // CS1 (§3.2): f 9.0; the lunge 6-10 to 1.5; the leap back 34-50 (apex 1.2) to 9.0; her mark changes under the cuts 84, 180, 220, 276 (seq.py CS1_MARKS)
   cs1: [R(0, 6, [0, 0, 9]), R(6, 10, [0, 0, 9], [0, 0, 2.25]), R(34, 50, [0, 0, 2.25], [0, 0, 9], 1.2), R(50, 84, [0, 0, 9]), R(84, 180, [0, 0, 2.8]),
     R(180, 220, [0, 0, 9]), R(220, 276, [0, 0, 6.5]), R(276, 720, [0, 0, 9])],
   // the repel (§3.4): 1 b above ST(0, 0, 1.4) (round X: was 1.0 - the torsos 1.4 b apart at 2-3), down to f 1.95 by 6; yanked in to 1.1 (30-36); staggers to 1.2 (56-64); thrown 78-101 over
-  // the actor's shoulder (HF-B: a low arc, apex THROW_H; her pelvis rides its own path over the shoulder) to 3.0; kicked 129:
+  // the actor's shoulder (apex THROW_H; her pelvis rides its own path over the shoulder) to 3.0; kicked 129:
   // slides to 8.0 by 135, on to 9.0 by 140 (at 5 % the sequence ends at 129: the ending)
   repel: [R(0, 6, [0, 1, 1.4], [0, 0, 1.95]), R(30, 36, [0, 0, 1.95], [0, 0, 1.1]), R(56, 64, [0, 0, 1.1], [0, 0, 1.2]), R(78, 101, [0, 0, 1.2], [0, 0, 3], THROW_H),
     R(129, 135, [0, 0, 3], [0, 0, 8]), R(135, 140, [0, 0, 8], [0, 0, 9])],
@@ -82,10 +82,10 @@ export const ROOTS = {
   // 4.75 in one burst (E4.dash-E4.stop = 181-187, 1.04 b/t; was a run of 38 t at 0.16 b/t); round W: the exchange on the ground
   // (the aerial duel is gone): a step in to 4.35 for the overhead (254-262) and back (266-274); pushed off to 5.3 (304-310); a low
   // spring back 314-334 (apex 1.0) to the mark 9.0; turned away 650-700, back to the actor 1072-1094; walks in 1094-1154 to 4.5
-  ending: [R(0, 6, [0, 0, 4.8]), R(6, 22, [0, 0, 4.8], [0, 0, 5.2]), R(50, 54, [0, 0, 5.2], [0, 0, 3.5]), R(80, 86, [0, 0, 3.5], [0, 0, 6.6]),
-    R(116, 136, [0, 0, 6.6], [0, 0, 11], 1.2), R(E4.dash, E4.stop, [0, 0, 11], [0, 0, 4.75]), R(254, 262, [0, 0, 4.75], [0, 0, 4.35]), R(266, 274, [0, 0, 4.35], [0, 0, 4.75]),
-    R(304, 310, [0, 0, 4.75], [0, 0, 5.3]), R(314, 334, [0, 0, 5.3], [0, 0, 9], 1.0),
-    R(650, 700, [0, 0, 9], undefined, 0, 180, 360), R(700, 1072, [0, 0, 9], undefined, 0, 0), R(1072, 1094, [0, 0, 9], undefined, 0, 0, 180),
+  ending: [R(0, 12, [0, 0, 4.7]), R(12, 19, [0, 0, 4.7], [0, 0, 2.9]), R(24, 32, [0, 0, 2.9], [0, 0, 4.1], .4), R(50, 54, [0, 0, 4.1], [0, 0, 3.5]), R(80, 90, [0, 0, 3.5], [0, 0, 7.2], .5),
+    R(110, 118, [-6.5, 0, -1], undefined, 0, 0), R(118, 166, [-6.5, 0, -1], [-6.5, 0, 12.2], 0, 0), R(166, 174, [0, 0, 13.3], [0, 0, 11]), R(E4.dash, E4.stop, [0, 0, 11], [0, 0, 4.75]),
+    R(206, 306, [0, 6.5, 4.75]), R(306, 334, [0, 5.5, 4.75], [0, 0, 10.5], 2.4), R(378, 650, [0, 0, 9]),
+    R(650, 700, [0, 0, 9], undefined, 0, 180, 360), R(700, 882, [0, 0, 9], undefined, 0, 0), R(882, 910, [2.2, 0, 3], [2.2, 0, 4.9], 0, 0), R(1072, 1094, [0, 0, 9], undefined, 0, 0, 180),
     R(1094, 1154, [0, 0, 9], [0, 0, 4.5]), R(1154, 1372, [0, 0, 4.5])],
 };
 // the sequence and the #sq tick of each clip's tick 0 (the lead-ins are not staged: the fight is open there)
@@ -109,8 +109,9 @@ const rigOf = (clip, t, S) => toRig(rootAt(clip, t), S);
 export const TOL = {blade: .08, body: .12};
 // (round W, lane WC: w_brief §4.5 / §4.6) the locks a swordfighter's distance apart (her root 1.3 b beyond K, the actor's hilt 0.55 b
 // before it: the torsos >= 1.2 b apart, test_contact.py GAP), and the exchange on the ground instead of the aerial duel (KA1-KA4)
-const KP = {K1: [0, 1.45, .95], KR: [0, 1.55, .65], KW: [.15, 1.95, .85], KH: [0, 2.2, 1.1], KS: [.2, 1.5, 1.6], KT1: [.28, 1.4, 2.0], KT2: [0, .25, 3], KK: [0, .35, 2.7],
-  KG: [0, 2.05, 2.95], KE2: [0, 1.5, 2.2], KE5: [0, 1.5, 3.45], KA1: [0, 1.45, 3.5], KA2: [0, 1.85, 3.05], KA3: [0, 1.25, 3.55], KA4: [0, 1.5, 3.45]};
+const KP = {K1: [0, 1.45, .95], KR: [0, 1.55, .65], KW: [.15, 1.95, .85], KH: [0, 2.2, 1.1], KS: [.2, 1.5, 1.6], KT1: [.28, 1.4, 2.0], KT2: [0, .25, 3], KK: [-.02, 1.24, 1.84],
+  KG: [0, 2.05, 2.95], KE2: [0, 1.5, 2.2], KL2: [.14, 1.64, 2.3], KL3: [-.1, 1.42, 2.14], KL4: [.1, 1.3, 2.26], KL5: [0, 1.52, 2.2], KE5: [0, 1.5, 3.45],
+  KA1: [0, 7.95, 3.5], KA2: [0, 8.35, 3.3], KA3: [0, 7.75, 3.5], KA4: [0, 8.0, 3.45], KA5: [.05, 7.9, 3.45]};
 const CT = (id, clip, t0, t1, kind, key = id) => ({id, clip, t0, t1, kind, p: KP[key], tol: kind === 'blade' ? TOL.blade : TOL.body});
 // (HF-B, HB-01) the mutual rows: her points against the actor's (lane H3's tools/player_motion/cine/manifest.json), so that
 // neither side can meet a contact on its own. what: [her point | segment, the actor's point], tol (b); `over`: her pelvis no
@@ -123,13 +124,14 @@ export const MUTUAL = [
   {id: 'KT.grip_l', clip: 'repel', t0: 86, t1: 91, her: ['elbow_l', 'hand_l'], actor: 'hand_l', tol: .15},
   {id: 'KT.grip_r', clip: 'repel', t0: 78, t1: 96, her: ['elbow_l', 'hand_l'], actor: 'hand_r', tol: .15},
   {id: 'KT.over', clip: 'repel', t0: 84, t1: 92, over: true, up: .6, r: .5},
-  {id: 'KK.kick', clip: 'repel', t0: 129, t1: 129, her: 'pelvis', actor: 'foot_r', tol: .5},
+  {id: 'KK.kick', clip: 'repel', t0: 129, t1: 129, her: 'hat_crown', actor: 'foot_r', tol: .2},
 ];
 export const CONTACTS = [
   CT('K1', 'cs1', 10, 30, 'blade'), CT('KR', 'repel', 0, 26, 'blade'), CT('KW', 'repel', 36, 48, 'hand_l'), CT('KH', 'repel', 49, 49, 'hat_crown'),
   CT('KS', 'repel', 70, 78, 'forearm_l'), CT('KT.over', 'repel', 88, 88, 'pelvis', 'KT1'), CT('KT.land', 'repel', 101, 101, 'pelvis', 'KT2'),
-  CT('KK', 'repel', 129, 129, 'body'), CT('KG', 'ending', 52, 52, 'brim'), CT('KE2', 'ending', 56, 80, 'blade'), CT('KE5', 'ending', 190, 204, 'blade'),
-  CT('KA1', 'ending', 228, 228, 'blade'), CT('KA2', 'ending', 262, 262, 'blade'), CT('KA3', 'ending', 286, 286, 'blade'), CT('KA4', 'ending', 298, 304, 'blade'),
+  CT('KK', 'repel', 129, 129, 'hat_crown'), CT('KE2', 'ending', 56, 58, 'blade'), CT('KL2', 'ending', 62, 63, 'blade'), CT('KL3', 'ending', 70, 71, 'blade'),
+  CT('KL4', 'ending', 74, 74, 'blade'), CT('KL5', 'ending', 77, 80, 'blade'), CT('KE5', 'ending', 190, 204, 'blade'),
+  CT('KA1', 'ending', 228, 230, 'blade'), CT('KA5', 'ending', 248, 249, 'blade'), CT('KA2', 'ending', 262, 264, 'blade'), CT('KA3', 'ending', 286, 288, 'blade'), CT('KA4', 'ending', 298, 304, 'blade'),
 ];
 
 // ---- native keys ---------------------------------------------------------------------------------------------------------------
@@ -364,7 +366,7 @@ const SLASH_UP = {...SLASHED, pos: [0, -.26, 0], tor: [-14, -26, 0], head: [-4, 
 
 // =================================================================================================================================
 // intro (1290 t = CS0 #sq 0-1290; §3.1 I1-I17; v 0-94.8: ref/cs_intro.jpg). Her root: ROOTS.intro (seated at f 20.73 with her back to
-// the actor, facing the moon; turned to the actor 840-880; walks 1052-1148; the leap 1234-1258 to f 6.5).
+// the actor, facing the moon; turned to the actor 830-870; walks 1052-1148; the leap 1222-1262 to f 6.5).
 // I1-I5 0-320 seated on the kit's seat_rock, the cup in her right hand resting on her knee, the sheathed sword at her right hip
 //    (the petal on her hand 190-216 is the sequence's); line 1 (258): a slow breath, the head a little up;
 // I6 the left hand takes the bottle from the rock (take_bottle 326), lifts it 334-353, pours into the cup 360-388 (its sound from 359),
@@ -375,13 +377,15 @@ const SLASH_UP = {...SLASHED, pos: [0, -.26, 0], tor: [-14, -26, 0], head: [-4, 
 // I10 sets the cup down 700-712 (cup_down 700; line 5 at 690);
 // I11 both hands on the sheathed sword at her right hip: the right grips the throat (grip 756), the left thumb slides the blade a
 //    hand's width out and back 764-786 (glint 764);
-// I12 stands up on the rock 792-820 (stand 792), the hat brim low; line 6 (838); turned to the actor 840-880 (turn 840: the
-//    sequence turns the body; the feet step on the stone's top);
-// I13 the smile (smile 912; line 7 at 906), a small head tilt 930-950; I14 line 8 (980);
+// I12 stands up on the rock 792-820 (stand 792), the hat brim low; turned to the actor 830-870 (turn 830: the sequence turns the
+//    body; the feet step on the stone's top): her outline before the moon; line 6 (872);
+// I13 line 7 (938), the smile (smile 944), a small head tilt 956-976; I14 line 8 (986);
 // I15 steps down off the rock 1040-1052 (off_rock 1040; line 9 at 1044), walks 1052-1148 with her right hand on the brim (walk 1052:
-//    a 16-t cycle at the sequence's 0.075 b/t; line 10 at 1140), stops (stop 1148), tips the hat back 1160-1180 (tip 1160: her face);
-// I16 the crouch (crouch 1230), the leap 1234-1258 (leap 1234: airborne, legs tucked, the hat held low by the brim);
-// I17 lands crouched under the hat (land 1258), the left hand on the ground, holds, rises a little 1276-1290 (= intro_end 0).
+//    a 16-t cycle at the sequence's 0.075 b/t; line 10 at 1140), stops (stop 1148), goes once round 1150-1194 with the hand on the
+//    brim (her back to the lens 1166-1178), tips the hat back 1190-1202 (tip 1190: her face, the smile);
+// I16 pulls the brim down into the crouch (crouch 1211: the crown of the hat before her), the leap 1222-1262 (leap 1222: straight up,
+//    a tucked somersault 1242-1252, then down feet first);
+// I17 lands crouched under the hat (land 1262), the left hand on the ground, holds, rises a little 1278-1290 (= intro_end 0).
 // the pelvis offset that stands her on the stone's top (0.24 b)
 const ROCK_T = .24;
 const LANDED = {...ST, ...LOW, pos: [0, -.5, 0], tor: [-30, 6, 0], head: [-18, -4, 0], fL: [.26, .1, -.28], fR: [-.26, .1, .3], ...SHEATHED, hL: 'open', hR: 'brim', bwR: 1, bzR: 30,
@@ -415,12 +419,14 @@ const INTRO_END0 = {...LANDED, pos: [0, -.4, 0], tor: [-24, 6, 0], head: [-20, -
   k.k(414, {}).k(423, {plwL: 1, plL: [.5, .84, .04], tor: [-11, -14, -6], head: [-12, -16, 0], botT: -24}, 'i')
     .k(424, {bottle: 'none', hL: 'open', botT: -24}).k(430, {plwL: 0, aL: [35, 8, .62], tor: [-6, 0, 0], head: [-10, 8, 0], botT: 0}, 'io')
     .k(438, {cupT: 14, aR: [74, 8, .55]}).k(446, {cupT: -10, aR: [72, 16, .55]}).k(456, {cupT: 0, aR: [70, 12, .55], head: [-6, 0, 0]});
-  // I8: the cup raised to the moon 470-500, held (12-22g: the arm out toward the moon, elevation 122, was 150: the cup stood beside her nose)
-  k.k(470, {}).k(500, {aR: [122, 10, .98], head: [22, 0, 0], tor: [3, 4, 0], cupT: 8}, 'io').k(518, {head: [24, -2, 0], tor: [4, 4, 1]}).k(536, {aR: [122, 10, .98], head: [24, -2, 0], tor: [3, 4, 0]});
+  // I8: the cup raised to the moon 470-504 (12-22g: the arm out toward the moon, elevation 119, was 150: the cup stood beside her nose), the
+  // right shoulder going with it, the elbow low: seen with her eyes the forearm comes up from below, the cup to the lower edge of the disc; held, breathing
+  k.k(470, {}).k(488, {aR: [96, 14, .84], head: [12, 4, 0], tor: [-2, -4, 0], cupT: 4}, 'io').k(504, {aR: [121, 18, .94], pR: [.1, -1, .1], head: [16, 6, 0], tor: [3, -14, 0], cupT: 7}, 'io')
+    .k(520, {aR: [122.5, 19, .94], head: [17, 5, 0], tor: [4, -14, 1], cupT: 3}).k(536, {aR: [121, 19, .94], head: [17, 4, 0], tor: [3, -13, 0], cupT: 5});
   // I9: the arm out with the cup 536-590; the drink (round W: the cup comes to her lips LEVEL 590-602, then the cup and the head
   // tip back together 602-615, held with a second sip 624, both come level again 636-644, lowered 644-664; the rim at her mouth
   // 602-644: the SIP patch of scarlet_retarget.mjs, test_cine D2)
-  k.k(560, {aR: [118, 30, .97], head: [10, 8, 0], tor: [2, 8, 0], cupT: 0}, 'io').k(590, {aR: [116, 34, .97], head: [8, 10, 0]})
+  k.k(560, {aR: [118, 30, .97], pR: [.55, -.35, .75], head: [10, 8, 0], tor: [2, 8, 0], cupT: 0}, 'io').k(590, {aR: [116, 34, .97], head: [8, 10, 0]})
     .k(600, {aR: [116, -36, .44], cupT: 0, head: [2, 2, 0], tor: [-4, 0, 0]}, 'io').k(603, {})
     .k(615, {aR: [120, -36, .43], cupT: 52, head: [12, 2, 0], tor: [1, 0, 0]}, 'io').k(624, {cupT: 58, head: [13, 2, 0], tor: [2, 0, 0]}, 'io')
     .k(636, {cupT: 54, head: [12, 2, 0], tor: [1, 0, 0]}, 'io').k(644, {cupT: 0, head: [3, 2, 0], tor: [-4, 0, 0]}, 'io')
@@ -436,24 +442,24 @@ const INTRO_END0 = {...LANDED, pos: [0, -.4, 0], tor: [-24, 6, 0], head: [-20, -
   k.k(792, {}).k(800, {pos: [0, -.3, .06], tor: [-22, 0, 0], head: [-2, 0, 0], aL: [40, 6, .62], aR: [40, 6, .62], skG: .3}, 'io')
     .k(808, {pos: [...nP(0, ROCK_T - .3, .02)], tor: [-20, 0, 0], fL: nF('L', .13, ROCK_T, .02), fR: nF('R', -.13, ROCK_T * .5, -.2), kL: [.12, 0, -1], kR: [-.12, 0, -1]}, 'io')
     .k(814, {pos: [...nP(0, ROCK_T - .14, 0)], tor: [-12, 0, 0], fR: nF('R', -.13, ROCK_T, -.04), aL: [10, 8, .9], aR: [10, 10, .9], skG: 0}, 'io')
-    .k(820, {pos: [...nP(0, ROCK_T - .03, 0)], tor: [-4, 0, 0], head: [-14, 0, 0], aL: [0, 8, .97], aR: [6, 10, .96]}, 'io').k(838, {head: [-12, 0, 0]});
-  // the turn 840-880 (the sequence turns the root at an even 4.5 deg/t; the clip's own yaw gives it a soft start and lets it run out
-  // at 886): the head looks round first, the chest follows it, the arms trail and swing past; four small steps on the stone's top,
+    .k(820, {pos: [...nP(0, ROCK_T - .03, 0)], tor: [-4, 0, 0], head: [-14, 0, 0], aL: [0, 8, .97], aR: [6, 10, .96]}, 'io').k(829, {head: [-12, 0, 0]});
+  // the turn 830-870 (the sequence turns the root at an even 4.5 deg/t; the clip's own yaw gives it a soft start and lets it run out
+  // at 876): the head looks round first, the chest follows it, the arms trail and swing past; four small steps on the stone's top,
   // the chest over the standing foot; then a breath
   const hump = (t, a, b, c, d) => sm((t - a) / (b - a)) * (1 - sm((t - c) / (d - c)));
-  for (let t = 840; t <= 902; t += 2) {
-    const yaw = 180 * (sm((t - 840) / 46) - Math.min(1, (t - 840) / 40)), i = Math.floor((t - 842) / 10), v = t - 842 - i * 10;
+  for (let t = 830; t <= 892; t += 2) {
+    const yaw = 180 * (sm((t - 830) / 46) - Math.min(1, (t - 830) / 40)), i = Math.floor((t - 832) / 10), v = t - 832 - i * 10;
     const up = i >= 0 && i < 4 && v < 7 ? Math.sin(Math.PI * v / 7) : 0, L = i % 2 ? 0 : up, Rt = i % 2 ? up : 0;
-    const go = hump(t, 840, 854, 866, 886), past = hump(t, 878, 887, 888, 902), eye = hump(t, 838, 850, 860, 880);
+    const go = hump(t, 830, 844, 856, 876), past = hump(t, 868, 877, 878, 892), eye = hump(t, 828, 840, 850, 870);
     k.k(t, {rot: [0, +yaw.toFixed(2), 0], pos: [...nP(0, ROCK_T - .03 + go * (.018 * up - .008), 0)], fL: nF('L', .13, ROCK_T + .08 * L, .02), fR: nF('R', -.13, ROCK_T + .08 * Rt, -.04),
       tor: [+(-4 - 1.5 * go + 2.6 * past).toFixed(2), +(9 * go + 3 * past).toFixed(2), +(1.8 * (L - Rt)).toFixed(2)],
-      head: [+(-12 + 2 * sm((t - 850) / 30) - 1.4 * past).toFixed(2), +(20 * eye - 3 * past).toFixed(2), +(1.1 * (Rt - L) + 3 * eye).toFixed(2)],
+      head: [+(-12 + 2 * sm((t - 840) / 30) - 1.4 * past).toFixed(2), +(20 * eye - 3 * past).toFixed(2), +(1.1 * (Rt - L) + 3 * eye).toFixed(2)],
       aL: [+(-11 * go + 6 * past).toFixed(2), +(8 + 4 * go).toFixed(2), .97], aR: [+(6 + 8 * go - 5 * past).toFixed(2), +(10 + 4 * go).toFixed(2), .96]}, 'l');
   }
-  k.k(906, {});
-  // I13: the smile, a small head tilt 930-950
-  k.k(912, {face: 'smile', head: [-6, -4, 4]}).k(930, {}).k(940, {head: [-4, -8, 10]}, 'io').k(950, {head: [-6, -4, 4]}, 'io')
-    .k(972, {head: [-6, -3, 3], tor: [-4.4, 0, 0]}).k(994, {head: [-8.5, -2, 2], tor: [-1.4, 0, .7]}).k(1016, {head: [-6.5, -1, 1], tor: [-4.6, 0, 0]})
+  // I13: her eyes come up under the brim with line 6, a breath, the smile on line 7, a small head tilt 956-976
+  k.k(906, {head: [-5, -6, 2], tor: [-2.4, 2, 0]}, 'io').k(926, {head: [-7, -5, 2], tor: [-4.2, 1, 0]}, 'io')
+    .k(944, {face: 'smile', head: [-6, -4, 4], tor: [-3, 0, 0]}, 'io').k(956, {}).k(966, {head: [-4, -8, 10]}, 'io').k(977, {head: [-6, -4, 4], tor: [-4.4, 0, 0]}, 'io')
+    .k(996, {head: [-8.5, -2, 2], tor: [-1.4, 0, .7]}).k(1016, {head: [-6.5, -1, 1], tor: [-4.6, 0, 0]})
     .k(1030, {face: 'calm', head: [-8, 0, 0], tor: [-3, 0, .3]});
   // I15: down off the rock 1040-1052 (the left foot down before it, the right after it), the right hand to the brim
   // (the sole targets are relative to the floor point under the pelvis: REL turns a rig-frame foot into that)
@@ -470,45 +476,69 @@ const INTRO_END0 = {...LANDED, pos: [0, -.4, 0], tor: [-24, 6, 0], head: [-20, -
   k.all(walk(1052, 1148, {P: 16, s: .5, lean: -5}));
   k.k(1056, {pos: [...nP(0, -.04, -.39)]}, 'l').k(1060, {pos: [...nP(0, -.06, -.26)]}, 'l').k(1064, {pos: [...nP(0, -.03, -.13)]}, 'l');
   k.k(1150, {...F_ST, pos: [0, -.04, 0], rot: [0, 0, 0], tor: [-4, 0, 0], aL: [2, 8, .97], head: [-12, 0, 0]}, 'io');
-  // the hat tipped back 1160-1180 (her face, smiling), the hand down 1196-1206
-  k.k(1160, {}).k(1180, {head: [8, 0, 0], bzR: 46, aR: [128, 26, .9], face: 'smile', tor: [-2, 0, 0]}, 'io').k(1196, {})
-    .k(1206, {hR: 'open', bwR: 0, aR: [6, 10, .96], pR: [.55, -.35, .75], head: [4, 0, 0]}, 'io').k(1226, {face: 'calm'});
-  // I16: the crouch 1230, the leap 1234-1258 (airborne), I17 the landing 1258 crouched under the hat, the left hand on the ground
-  k.k(1230, {...CROUCH, pos: [0, -.3, 0], tor: [-18, 0, 0], head: [-6, 0, 0], aL: [-20, 14, .9], aR: [-20, 14, .9]}, 'io').k(1233, {pos: [0, -.42, 0], tor: [-24, 0, 0]}, 'io')
-    .k(1238, {...AIR, pos: [0, .06, 0], rot: [-8, 0, 0], tor: [4, 0, 0], head: [-10, 0, 0], fL: [.13, .4, -.1], fR: [-.13, .34, .12], lf: .8, aL: [150, 30, .9], hR: 'brim', bwR: 1, bzR: 30,
-      aR: [120, 30, .9], pR: [.8, -.2, .3], skW: .6}, 'o')
-    .k(1246, {rot: [0, 0, 0], fL: [.13, .56, -.26], fR: [-.13, .5, -.1], aL: [120, 60, .9], tor: [-6, 0, 0], skW: -.2}, 'io')
-    .k(1254, {rot: [8, 0, 0], fL: [.14, .36, -.3], fR: [-.14, .3, .1], aL: [60, 50, .9], tor: [-12, 0, 0], head: [-16, 0, 0], skW: -.6}, 'io')
-    .k(1258, {...FULL(LANDED), plL: [.48, .16, -.72], plwL: 1, tor: [-50, 10, 0], pos: [0, -.8, 0]}, 'i')
-    .k(1262, {pos: [0, -.84, 0]}, 'o')   /* the deep landing crouch: the left palm on the ground 1258-1276 */.k(1276, {pos: [0, -.82, 0], plwL: 1}).k(1290, {...FULL(INTRO_END0)}, 'io');
+  // once round on the spot over her right, 1150-1194 (the clip's own yaw: the lens rides on the body): the chest leads and the head comes
+  // after it, her back is to the lens 1166-1178 while the turn runs slow, the free arm swings out; six small steps on the balls of her feet
+  const round = t => (t < 1166 ? 160 * sm((t - 1149) / 17.5) : t < 1178 ? 160 + 40 * (t - 1166) / 12 : 200 + 160 * sm((t - 1177.5) / 17.5));
+  for (let t = 1150; t <= 1200; t += 2) {
+    const y = t >= 1195 ? 360 : t <= 1150 ? 0 : round(t), i = Math.floor((t - 1150) / 7.5), v = (t - 1150) / 7.5 - i, w = (round(Math.min(1195, t + 1)) - round(Math.max(1149, t - 1))) / 24;
+    const up = i < 6 ? Math.sin(Math.PI * Math.min(1, v * 1.15)) : 0, L = i % 2 ? up : 0, Rt = i % 2 ? 0 : up;
+    k.k(t, {rot: [0, +y.toFixed(1), 0], pos: [0, +(-.05 - .03 * up).toFixed(3), 0], fL: [.13, +(.1 + .1 * L).toFixed(3), -.1], fR: [-.14, +(.1 + .1 * Rt).toFixed(3), .06],
+      tor: [+(-4 + 1.5 * w).toFixed(1), +(9 * w).toFixed(1), +(1.6 * (L - Rt)).toFixed(1)], head: [+(-12 - 2 * w).toFixed(1), +(-15 * w).toFixed(1), +(2.5 * w).toFixed(1)],
+      aL: [+(2 + 5 * w).toFixed(1), +(8 + 24 * w).toFixed(1), .96]}, 'l');
+  }
+  // the hat tipped back 1190-1202 (her face, smiling); pulled down again 1206-1212
+  k.k(1194, {bzR: 32}, 'l').k(1202, {head: [9, -3, 3], bzR: 46, aR: [128, 26, .9], face: 'smile', tor: [-1, 0, 0]}, 'io').k(1207, {head: [8, -2, 2], tor: [-2, 0, 0]}, 'io');
+  // I16: the crouch 1211-1220 under the hat, the leap 1222-1262 (10 b high): stretched after the push, the knees drawn in at the top, once
+  // over forward 1242-1252 (about her middle), the legs down for the ground; I17 the landing 1262, the left hand on the ground
+  k.k(1212, {...F_WIDE, pos: [0, -.2, 0], rot: [0, 360, 0], tor: [-20, 0, 0], head: [-14, 0, 0], bzR: 30, aR: [120, 30, .9], aL: [-6, 16, .92], face: 'calm'}, 'io')
+    .k(1218, {pos: [0, -.46, 0], tor: [-46, 0, 0], head: [-20, 0, 0], aL: [-34, 22, .9]}, 'io').k(1221, {pos: [0, -.5, 0], tor: [-50, 0, 0], head: [-20, 0, 0], aL: [-40, 24, .9]}, 'o')
+    .k(1222, {pos: [0, -.3, 0], tor: [-36, 0, 0], head: [-14, 0, 0], lf: 0}, 'l')
+    .k(1224, {...AIR, pos: [0, .06, 0], rot: [-4, 360, 0], tor: [4, 0, 0], head: [6, 0, 0], fL: [.11, .1, .08], fR: [-.12, .16, .2], lf: 1, aL: [-24, 16, .97], hR: 'brim', bwR: 1, bzR: 30,
+      aR: [120, 30, .9], pR: [.8, -.2, .3], skW: .6}, 'l')
+    .k(1232, {rot: [4, 360, 0], fL: [.12, .3, -.08], fR: [-.13, .16, .14], aL: [-10, 34, .96], tor: [7, 0, 0], head: [2, 0, 0], skW: .3}, 'io')
+    .k(1241, {rot: [6, 360, 0], fL: [.13, .56, -.3], fR: [-.13, .5, -.12], aL: [58, 46, .9], tor: [-10, 0, 0], head: [-12, 0, 0], skW: -.1}, 'io');
+  for (let t = 1242; t <= 1252; t++) {
+    const u = (t - 1241) / 11, pt = 6 - 366 * (.55 * u + .45 * sm(u)), tuck = Math.sin(Math.PI * Math.min(1, u * 1.05));
+    k.k(t, {rot: [+pt.toFixed(1), 360, 0], pos: flipPos(pt, .42, .06), fL: [.13, +(.56 + .12 * tuck).toFixed(3), +(-.3 - .06 * tuck).toFixed(3)], fR: [-.13, +(.5 + .14 * tuck).toFixed(3), +(-.12 - .14 * tuck).toFixed(3)],
+      tor: [+(-10 - 26 * tuck).toFixed(1), 0, 0], head: [+(-12 - 16 * tuck).toFixed(1), 0, 0], aL: [+(58 + 30 * tuck).toFixed(1), +(46 - 20 * tuck).toFixed(1), .85], skW: -.4}, 'l');
+  }
+  k.k(1257, {rot: [-352, 360, 0], pos: [0, .04, 0], fL: [.14, .22, -.2], fR: [-.14, .3, .06], aL: [84, 56, .95], tor: [-8, 0, 0], head: [-16, 0, 0], skW: .5}, 'io')
+    .k(1261, {rot: [-354, 360, 0], pos: [0, -.1, 0], fL: [.2, .12, -.28], fR: [-.2, .14, .22], aL: [70, 40, .95], tor: [-26, 4, 0], head: [-18, -2, 0], skW: .7}, 'i')
+    .k(1262, {...FULL(LANDED), plL: [.48, .16, -.72], plwL: 1, tor: [-44, 10, 0], pos: [0, -.66, 0], skW: .5}, 'l')
+    .k(1264, {tor: [-52, 10, 0], pos: [0, -.86, 0], skW: -.3}, 'o').k(1268, {tor: [-48, 10, 0], pos: [0, -.82, 0], skW: 0}, 'io')   /* the deep landing crouch: the left palm on the ground 1262-1278 */
+    .k(1278, {pos: [0, -.82, 0], plwL: 1}).k(1290, {...FULL(INTRO_END0)}, 'io');
   C('intro', k, {cuts: [326, 424, 712, 764, 787], src: 'v 0-94.8 (ref/cs_intro.jpg; hr_design §3.1 I1-I17): seated with the cup, the bottle poured, the cup to the moon, the drink, the thumb on the guard, up on the rock, the walk with a hand on the brim, the hat tipped, the leap and the landing'});
 }
 
 // =================================================================================================================================
 // intro_end (150 t = CS0 #sq 1290-1440, the skip's target; §3.1 I18-I20; v 94.8-101.5). From the landing crouch (hat low) she rises
-// 0-12 with her right hand still on the brim, speaks under it (l11 4), lifts the brim 40-56 (brim 40: her eyes), the smile (smile
-// 60); the left hand crosses to the hilt at her right hip 58-65, the right steadies the scabbard's throat; the cross-draw at 66
-// (draw 66; every tick 66-72), the blade brought up before her 72-88 (12-22g: slanting forward, th 52-54: straight up it stood through
-// the brim); swung down into the stance 90-110 (stance 90: the sword
-// out low to her left, the hat dipping), the scabbard hand let go; settles 110-150 into the fight stance (music 130; 150 = idle).
+// 0-12 with her right hand still on the brim, speaks under it (l11 4; the smile's mouth, her eyes are behind the brim), lifts the brim
+// 40-56 (brim 40: her eyes), the smile (smile 60); the left hand crosses to the hilt at her right hip 58-65, the right steadies the scabbard's throat; the cross-draw at 66
+// (draw 66; every tick 66-72), the blade raised before her face 72-88: it stands nearly upright, 20 degrees forward (clear of the
+// brim) and a little to her left, her eyes beside it; the brim dips and she goes once round over her left 90-100 (stance 90), the
+// blade sweeping down and out with her; low on the wide feet at 101, the scabbard hand let go; settles 110-150 into the fight stance
+// (music 130; 150 = idle).
 {
-  const UP = {...ST, pos: [0, -.06, 0], tor: [-6, 4, 0], head: [-22, -2, 0], ...F_ST, ...SHEATHED, hR: 'brim', bwR: 1, bzR: 30, aR: [120, 30, .9], pR: [.8, -.2, .3], aL: [4, 10, .96], hat: 'worn'};
-  const k = Keys().k(0, FULL(INTRO_END0)).k(12, {...UP}, 'io').k(26, {head: [-23, -1, 0], tor: [-2.8, 4, .6], pos: [0, -.04, 0]}).k(40, {head: [-20, 0, 0], tor: [-5.5, 4, 0], pos: [0, -.06, 0]})
+  const UP = {...ST, pos: [0, -.06, 0], tor: [-6, 4, 0], head: [-38, -2, 0], ...F_ST, ...SHEATHED, hR: 'brim', bwR: 1, bzR: 30, aR: [120, 30, .9], pR: [.8, -.2, .3], aL: [4, 10, .96], hat: 'worn'};
+  const k = Keys().k(0, {...FULL(INTRO_END0), face: 'smile'}).k(12, {...UP, face: 'smile'}, 'io').k(26, {head: [-41, -1, 0], tor: [-2.8, 4, .6], pos: [0, -.04, 0]}).k(40, {head: [-38, 0, 0], tor: [-5.5, 4, 0], pos: [0, -.06, 0], face: 'calm'})
     .k(56, {head: [-2, 0, 0], bzR: 46, aR: [128, 26, .9], tor: [-3, 2, 0]}, 'io').k(58, {})
     .k(60, {face: 'smile', aL: [40, 34, .8], aR: [108, 38, .86], bwR: .6}, 'i').k(65, {hR: 'grip', bwR: 0, hsR: 1, aR: [20, 10, .8], hL: 'grip', hiL: 1, tor: [-10, -18, 0], head: [-8, 12, 0], pos: [0, -.14, 0]}, 'io');
   // the draw 66-72: the blade out of the hip scabbard up to her right, then round to upright before her (every tick)
   k.k(66, {sword: 'hand', hold: 1, hiL: 0, shW: 1, sh: 1, gF: 0, gB: 40, gE: -24, gD: .5, cB: 150, cR: 0, th: -10, ed: -1, rh: 0, hsR: 1}, 'l');
   // (12-22g: held to 67: the sword is cut to the scabbard at 66 and leaves at 67; the fist left a tick before it)
-  k.k(67, {}, 'l').all(every(67, 72, u => ({shW: +lerp(.7, 0, Math.min(1, u * 1.5)).toFixed(2), sh: +lerp(.5, 0, Math.min(1, u * 2)).toFixed(2), gB: +lerp(30, 0, u).toFixed(1), gE: +lerp(-20, 6, u).toFixed(1),
-    gD: +lerp(.52, .58, u).toFixed(2), cB: +lerp(120, 10, u).toFixed(1), th: +lerp(4, 52, u).toFixed(1), tor: [+lerp(-10, -4, u).toFixed(1), +lerp(-18, 0, u).toFixed(1), 0],
+  k.k(67, {}, 'l').all(every(67, 72, u => ({shW: +lerp(.7, 0, Math.min(1, u * 1.5)).toFixed(2), sh: +lerp(.5, 0, Math.min(1, u * 2)).toFixed(2), gB: +lerp(30, -26, u).toFixed(1), gE: +lerp(-20, -22, u).toFixed(1),
+    gD: +lerp(.52, .78, u).toFixed(2), cB: +lerp(120, 6, u).toFixed(1), th: +lerp(4, 54, u ** 1.7).toFixed(1), tor: [+lerp(-10, -4, u).toFixed(1), +lerp(-18, 0, u).toFixed(1), 0],
     head: [-6, +lerp(12, 0, u).toFixed(1), 0], pos: [0, +lerp(-.14, -.06, u).toFixed(3), 0]})).slice(1));
-  k.k(76, {gB: 0, gE: 8, gD: .58, cB: 0, th: 52, hsR: 1}, 'io').k(88, {gE: 10, th: 54, head: [-4, 0, 2]});
-  // the stance 90-110: the blade swept down to her left (every tick 90-100), the hat dipping, the right hand off the scabbard
-  k.all(every(90, 100, u => ({gB: +lerp(0, -32, sm(u)).toFixed(1), gE: +lerp(10, -50, sm(u)).toFixed(1), gD: +lerp(.58, .6, u).toFixed(2), cB: +lerp(0, 38, sm(u)).toFixed(1),
-    th: +lerp(54, -40, sm(u)).toFixed(1), tor: [+lerp(-4, -10, Math.sin(u * Math.PI)).toFixed(1), +lerp(0, 6, u).toFixed(1), 0], head: [+lerp(-4, -18, Math.sin(u * Math.PI)).toFixed(1), +lerp(0, -4, u).toFixed(1), 0],
-    hsR: 1, pos: [0, +lerp(-.06, -.12, Math.sin(u * Math.PI)).toFixed(3), 0]})));
-  k.k(104, {hR: 'open', hsR: 0, aR: [10, 26, .94], face: 'calm'}, 'io').k(110, {...ST, hat: 'worn', hiL: 0, hsR: 0, shW: 0, sh: 0}, 'io').k(120, {pos: [0, -.06, 0], tor: [-6, 7, 0], head: [-3, -4, 0]})
-    .k(136, {pos: [0, -.03, 0], tor: [-1.5, 6, .7], head: [-6, -4, 0]}).k(150, {...FULL(ST)});
+  k.k(76, {gB: -28, gE: -24, gD: .8, cB: 0, cR: 0, th: 57, hsR: 1, head: [-3, 2, 3]}, 'io').k(84, {gE: -26, th: 58, head: [-2, -2, 4], tor: [-3, 2, 0]}, 'io').k(88, {gE: -27, th: 57, head: [-3, 0, 2], pos: [0, -.08, 0], tor: [-3, 4, 0]}, 'io');
+  // once round over her left 90-100 (every tick), the brim tipped toward the lens, the left foot drawn up; the blade falls from upright to
+  // level and out to her left with the turn
+  k.all(every(90, 100, u => { const s = sm(u), a = Math.sin(u * Math.PI); return {rot: [0, +(-360 * s).toFixed(1), 0], gB: +lerp(-28, -40, s).toFixed(1), gE: +lerp(-27, -34, s).toFixed(1), gD: +lerp(.8, .72, s).toFixed(2),
+    cB: +lerp(0, -20, s).toFixed(1), cR: 0, th: +lerp(57, -26, s).toFixed(1), tor: [+(-3 - 3 * u - 9 * a).toFixed(1), +lerp(4, 8, u).toFixed(1), +(5 * a).toFixed(1)], head: [+(-3 - 5 * u - 16 * a).toFixed(1), +(12 * a).toFixed(1), +(4 * a).toFixed(1)],
+    fL: [.13, +(.1 + .22 * a).toFixed(3), +(-.12 + .16 * a).toFixed(3)], fR: [-.1, .1, +(.1 - .06 * a).toFixed(3)], hsR: +(1 - Math.min(1, u * 3)).toFixed(2), hR: u > .3 ? 'open' : 'grip', aR: [+(20 + 14 * a).toFixed(1), +lerp(14, 44, sm(u * 1.6)).toFixed(1), .94],
+    pos: [0, +(-.08 - .02 * u + .04 * a).toFixed(3), 0]}; }));
+  k.k(101, {rot: [0, 0, 0]}, 'l').k(104, {...F_WIDE, pos: [0, -.3, 0], tor: [-17, 8, 0], head: [-10, -6, 0], gB: -46, gE: -38, cB: 26, th: -34, gD: .72, hR: 'open', hsR: 0, aR: [16, 40, .94], face: 'calm'}, 'o')
+    .k(110, {pos: [0, -.27, 0], tor: [-15, 8, 0]}, 'io').k(122, {...ST, ...F_WIDE, pos: [0, -.14, 0], tor: [-9, 7, 0], head: [-4, -4, 0], hat: 'worn', hiL: 0, hsR: 0, shW: 0, sh: 0}, 'io')
+    .k(132, {fL: [ST.fL[0], .16, ST.fL[2]], pos: [0, -.06, 0]}, 'io').k(136, {...F_ST, pos: [0, -.03, 0], tor: [-1.5, 6, .7], head: [-6, -4, 0]}).k(150, {...FULL(ST)});
   C('intro_end', k, {cuts: [66], src: 'v 94.8-101.5 (ref/cs_intro.jpg I18-I20; hr_design §3.1): under the brim, the brim lifted, the cross-draw, the blade upright, the stance'});
 }
 
@@ -646,21 +676,22 @@ const cs1Lock = (t, G = K1_G[t]) => xLock('cs1', t, 'K1', G, K1_POS[t], {tor: [t
     aR: [[380, [6, 10, .96]], [406, [5, 11, .96]], [418, [15, 6, .93]], [430, [2, 13, .96]], [440, [6, 10, .96]]],
     lipL: [[380, 0], [444, 0], [457, 1]],
     botH: [[380, 0], [398, 0], [407, 10], [416, -4], [426, 14], [444, 12], [457, 0], [458, 0], [466, 98], [472, 92], [478, 102], [488, 98], [499, 99]],
-    skW: [[380, 0], [404, 0], [416, .4], [430, -.12], [438, 0]], hairS: [[380, 0], [404, 0], [416, .4], [430, -.12], [438, 0]],
+    skW: [[380, 0], [404, 0], [416, .4], [430, -.12], [438, 0]], hairS: [[380, 0], [404, 0], [416, .4], [430, -.12], [438, 0]], hatT: [[380, [0, 0, 0]], [499, [0, 0, 0]]],
   });
-  // S10 (500): near her, the brim down over her eyes; the back of the right forearm is drawn across the mouth 503-552 (the chest and the head turn
-  // against it), the hand goes down 556-584; she holds that pose, breathing, to the end of the shot; line 15
-  k.k(500, {...EASY, bottle: 'none', hL: 'open', face: 'calm', botT: 0, botW: 0, botH: 0, botS: 1, lipL: 0, aL: [8, 10, .96], pL: [.55, -.35, .75], rot: [0, 0, 0], skW: 0, hairS: 0}, 'l');
+  // S10 (500): near her, the hat pulled down over her eyes (hatT: the face under it stays turned to the lens); the back of the right forearm is drawn
+  // across the mouth 503-552 (the chest and the head turn against it), the hand goes down 556-584; she holds that pose, breathing, to the end of the
+  // shot; line 15. The brim's edge stands a quarter of a block before the lens: small angles only
+  k.k(500, {...EASY, bottle: 'none', hL: 'open', face: 'calm', botT: 0, botW: 0, botH: 0, botS: 1, lipL: 0, aL: [8, 10, .96], pL: [.55, -.35, .75], rot: [0, 0, 0], skW: 0, hairS: 0, hatT: [-20, 10, -.04]}, 'l');
   layers(k, 500, 639, {
-    head: [[500, [-27, 10, -6]], [510, [-26, 14, -7]], [522, [-27, 13, -6]], [540, [-27.5, -2, -5]], [552, [-26, -5, -4]], [570, [-27, -1, -5]], [588, [-25.5, 0, -4]], [606, [-27, 0, -5]], [624, [-25.5, 0, -4]], [639, [-27, 0, -5]]],
-    tor: [[500, [-12, -10, 0]], [512, [-11, -15, 0]], [524, [-12, -13, 0]], [542, [-12, -3, 0]], [556, [-10.5, -1, 0]], [576, [-12, 0, 0]], [592, [-10, 0, .5]], [608, [-12, 0, 0]], [624, [-10, 0, .5]], [639, [-12, 0, 0]]],
-    pos: [[500, [0, -.04, 0]], [592, [0, -.035, 0]], [608, [0, -.045, 0]], [624, [0, -.035, 0]], [639, [0, -.045, 0]]],
+    head: [[500, [-15, 10, -6]], [510, [-14, 14, -7]], [522, [-15, 13, -6]], [540, [-15.2, -2, -5]], [552, [-14.4, -5, -4]], [570, [-15, -1, -4.6]], [588, [-14.4, 0, -4]], [606, [-15, 0, -4.4]], [624, [-14.4, 0, -4]], [639, [-15, 0, -4.4]]],
+    tor: [[500, [-10, -10, 0]], [512, [-9.5, -15, 0]], [524, [-10, -13, 0]], [542, [-10, -3, 0]], [556, [-9.3, -1, 0]], [576, [-10, 0, 0]], [592, [-9.3, 0, .3]], [608, [-10, 0, 0]], [624, [-9.3, 0, .3]], [639, [-10, 0, 0]]],
+    pos: [[500, [0, -.04, 0]], [592, [0, -.037, 0]], [608, [0, -.041, 0]], [624, [0, -.037, 0]], [639, [0, -.041, 0]]],
     aR: [[500, [116, 58, .78]], [512, [120, 61, .79]], [524, [119, 61, .80]], [541, [117, 63, .83]], [553, [96, 54, .77]], [566, [46, 24, .78]], [582, [8, 11, .95]], [590, [6, 10, .96]]],
     pR: [[500, [.7, -.9, -.1]], [546, [.7, -.9, -.1]], [566, [.7, -.6, .3]], [582, [.55, -.35, .75]]],
   });
   // the petal fills the picture from 624 on; behind it, at 640, she is in the crouch after the cut already (S11, the field: the slash 650 is the cut
   // through the picture), held still, small and far; rises half way 700-720 (= lead60 0)
-  k.k(639, {}).k(640, {...SLASHED, sword: 'hand', hat: 'worn', shW: 0, sh: 0, gN: 0})
+  k.k(639, {}).k(640, {...SLASHED, sword: 'hand', hat: 'worn', hatT: [0, 0, 0], shW: 0, sh: 0, gN: 0})
     .k(642, {tor: [-23.2, -42.6, 0]}).k(646, {tor: [-24, -44, 0]}).k(700, {}).k(720, FULL(SLASH_UP), 'io');   // (the small turn at 642: the hand sends its place again after the snap)
   C('cs1', k, {cuts: [84, 200, 220, 276, 380, 500, 501, 566, 567, 640], fresh: [276, 500], src: 'v 160.5-203.0 (ref/cs1_60pct.jpg; hr_design §3.2): the lunge and the blade lock, shoved apart, the turn under the hat, the bottle offered and drunk, the mouth wiped, 홍련일섬'});
 }
@@ -678,20 +709,15 @@ const cs1Lock = (t, G = K1_G[t]) => xLock('cs1', t, 'K1', G, K1_POS[t], {tor: [t
 //    still facing the stage origin (the root to 1.2, 56-62);
 // R5 68-78 the actor's back against hers: tipped backward, the sword forearm drawn back over the actor's right shoulder at KS (hook 70);
 // R6 78-101 pulled over the shoulder (throw 78; every tick): tipped onto its back, head first over the top with the legs flying
-//    (over 88: the pelvis at KT.over), the hat off at 84 (hat world: its own arc out to her right, landing with her), falling back
-//    to slam onto her back at f 3.0 (land 101: the pelvis at KT.land, the head toward +f);
-// R7 101-128 lies on her back (lie 104), the sword along the ground at her left; the right hand lifts weakly 112-118 and falls on the
-//    brim of the hat beside her 118-124;
-// R8 129 kicked (kick 129: KK on her hip); 129-133 the body jolts and skids on its back (the root slides to 8.0), the right hand
-//    takes the hat (hat hand 131);
-// R9 133-139 a backward roll onto her feet (roll 133; every tick), the hat back on at 139 (hat_on), into the P2 stance at 140 (= idle2).
+//    (over 88: the pelvis at KT.over), falling back to slam onto her back at f 3.0 (land 101: the pelvis at KT.land, the head
+//    toward +f); the hat slips down behind her head on the way (91-99);
+// R7 101-118 bounced off the ground: the hips and legs fly on over her head (the way she was thrown), she sinks belly down with
+//    the head toward the actor, the hat settling on it again; 118-128 hangs there, the crown of the hat toward the actor, the arms and
+//    legs trailing (the slow moment: at most .01 b a tick);
+// R8 129 the kick (kick 129: KK on the crown of the hat): thrown back, 129-137 on over onto her feet (the root to 8.0 by 135), into the
+//    P2 stance at 140 (= idle2).
 const DIVE0 = {...ST, ...AIR, lf: .9, rot: [-60, 0, 0], pos: [0, .9, .2], tor: [-10, 0, 0], head: [-20, 0, 0], ...B(0, 0, -70, -1, {gL: .55}), rh: 1, fL: [.12, .6, .25], fR: [-.12, .56, .3],
   hairS: .6, skW: -.8, hat: 'worn', hR: 'grip'};
-// lying after the throw (repel 104-129 = ending 0): DOWN with the hat at the hold spot beside her head and the right hand on its brim
-// HOLD_HAND: her right fist on the hat's rim (0.64 in from its centre), as low as a fist lying on the floor goes from any history
-// (0.17: repel 129 = ending 0); the elbow out to her side toward her feet (pR), never into the floor
-const HAT_HOLD = HAT_REST.hold.t, HOLD_HAND = nH(HAT_HOLD[0] + .64, .17, HAT_HOLD[2] - .02);
-const LIE = {...DOWN, hat: 'world', hwP: [...HAT_HOLD], hwE: [0, 20, 0], head: [-10, -18, 0], tor: [2, 0, 0], hR: 'grip', plR: HOLD_HAND, plwR: 1, aR: [20, 60, .9], pR: [-.8, .1, -.4], gN: 0};
 // R0-R1 (the rig frame; the root drops to the floor at 6). Tick 0: the dive's body (g_dive's last pose), the sword in the left hand
 // alone on the dive's line through KR, its grip clear of her body (g_dive's own two-hand grip sits in her chest: the solver's clear
 // guards carry it up to 0.7 b off the line). 1-2 (never shown: the rig blends from g_dive's pose to the key at 3 under the gold
@@ -782,11 +808,13 @@ const hookPose = (t, H = t === 68 ? HOOK.H68 : HOOK.H) => { const [pos, pitch, t
   // right shoulder as it bends: she is levered up onto its back face up and rolled over that shoulder head first, low: her pelvis
   // on THROW.P (stage frame; 0.35 b over the shoulder at the top, 88: KT.over), pitched back on THROW.PT, her sword hand on
   // THROW.G (the actor's hands on the forearm behind it: MUTUAL KT.grip_l / _r); let go at 96 she drops off in front onto her back
-  // at f 3.0 (101: KT.land), the blade swung up and down beside her as she falls (97-100). Her root arcs only THROW_H (the rig's
-  // floor is the root: nothing hangs below it).
+  // at f 3.0 (101: KT.land), the blade swung up and down beside her as she falls (97-100). Her root stays on the ground (THROW_H; the rig's
+  // floor is the root: nothing hangs below it, not even the brim). The hat slips down behind her head as she comes over (hatT 91-99): worn upright its
+  // brim would stand in the ground under her.
+  const HAT_BACK = 84;             // deg: the hat hanging behind her head (hatT)
   const THROW = {
     P: {78: [-.10, .71, 1.34], 80: [0, 1.03, 1.45], 82: [.12, 1.17, 1.58], 84: [.2, 1.28, 1.72], 86: [.26, 1.37, 1.86], 88: [.28, 1.4, 2.0],
-      90: [.28, 1.35, 2.13], 92: [.28, 1.24, 2.26], 94: [.27, 1.07, 2.38], 96: [.24, .85, 2.5], 98: [.15, .53, 2.76], 100: [.05, .3, 2.96]},
+      90: [.28, 1.38, 2.13], 92: [.28, 1.36, 2.26], 94: [.27, 1.25, 2.38], 96: [.24, .96, 2.5], 98: [.15, .56, 2.76], 100: [.05, .3, 2.96]},
     PT: {78: 6, 80: 35, 82: 62, 84: 82, 86: 95, 88: 102, 90: 106, 92: 108, 94: 108, 96: 106, 98: 100, 100: 94},
     G: {78: [.33, 1.48, 1.74], 80: [.28, 1.4, 1.84], 82: [.24, 1.31, 1.96], 84: [.21, 1.21, 2.08], 86: [.2, 1.12, 2.19], 88: [.2, 1.04, 2.29],
       90: [.2, .97, 2.37], 92: [.22, .9, 2.43], 94: [.24, .83, 2.48], 96: [.26, .77, 2.52]},
@@ -812,211 +840,216 @@ const hookPose = (t, H = t === 68 ? HOOK.H68 : HOOK.H) => { const [pos, pitch, t
     const Gs = keyed(THROW.G, Math.min(t, 96));
     const bdir = vunit(slerpDir(HOOK.d, THROW.D, wb)), bedge = vunit(vadd(vmul([0, -1, 0], 1 - wb), vmul(THROW.E, wb)));
     // (97-100: let go, the blade swings up over her and down beside her left side, its edge to her right all the way (no roll),
-    // to where it lies at 101: along the ground at her left, the point toward her feet. It passes 17 degrees to her left of
+    // to where it lies as she hits the ground at 101: along the ground at her left, the point toward her feet. It passes 17 degrees to her left of
     // straight up: through the vertical itself the rig's sword channels turn it over (146 degrees in a tick))
     const LAND = {G: [.416, .183, 3.035], d: [.1, 0, -.99]}, wl = (t - 96) / 5;
     const swing = () => { const up = vunit([.3, 1, 0]), d0 = vunit(THROW.D), d = wl <= .5 ? slerpDir(d0, up, wl * 2) : slerpDir(up, LAND.d, wl * 2 - 1);
       return blade(lerp3(toRig(Rt, Gs), toRig(Rt, LAND.G), sm(wl)), d, {pos: posN, yaw: 0, edge: [-1, 0, 0]}); };
     const sw = t <= 96 ? blade(toRig(Rt, Gs), bdir, {pos: posN, yaw: 0, edge: bedge}) : swing();
     k.k(t, {rot: [+pt.toFixed(1), 0, 0], pos: posN.map(x => +(x / kOf(lf)).toFixed(4)), lf,
-      tor: [+lerp(17, lerp(-4, 2, w2), wb).toFixed(1), +lerp(-4, 0, wb).toFixed(1), +lerp(30, 0, wb).toFixed(1)],
-      head: [+lerp(12, lerp(-14, -10, w2), sm((t - 78) / 2)).toFixed(1), +lerp(8, lerp(0, -18, w2), wb).toFixed(1), +lerp(12, 0, wb).toFixed(1)],
+      tor: [+lerp(17, lerp(-4, -18, w2), wb).toFixed(1), +lerp(-4, 0, wb).toFixed(1), +lerp(30, 0, wb).toFixed(1)],
+      head: [+lerp(12, lerp(-14, -34, w2), sm((t - 78) / 2)).toFixed(1), +lerp(8, 0, wb).toFixed(1), +lerp(12, 0, wb).toFixed(1)],
       fL: [.15, +lerp(.1, .62, fly).toFixed(3), +lerp(-.06, -.34, fly).toFixed(3)], fR: [-.15, +lerp(.1, .4, fly).toFixed(3), +lerp(-.02, -.12, fly).toFixed(3)],
-      ...sw, aR: [+lerp(-16, lerp(110, 30, w2), w).toFixed(1), +lerp(56, 70, w).toFixed(1), .95], hR: 'open',
-      pL: [.55, -.35, .75], skG: +(u * .5).toFixed(2), skIB: +(u * .08).toFixed(3), scHip: [+lerp(lerp(0, -72, Math.min(1, u * 2)), -54, sm((t - 85) / 8)).toFixed(1),
-        +(-42 * wb * (1 - sm((t - 90) / 6))).toFixed(1)]}, 'l');   // (12-22g: turned out while she lies over the actor, back as she drops off: it went through the actor's head)
+      ...sw, aR: [+lerp(-16, lerp(110, 30, w2), w).toFixed(1), +lerp(56, 70, w).toFixed(1), .95], hR: 'open', hatT: [+(HAT_BACK * sm((t - 91) / 8)).toFixed(1), 0, 0],
+      pL: [.55, -.35, .75], skG: +(u * .5).toFixed(2), skIB: +(u * .08).toFixed(3), scHip: [+lerp(0, -72, Math.min(1, u * 2)).toFixed(1),
+        +(-42 * wb - 12 * sm((t - 94) / 5)).toFixed(1)]}, 'l');   // (turned out from her hip all through the fall: it went through the actor's head, and dug into the ground as she drops off)
   }
-  // the hat: off her head at 84, thrown with her (the rig's floor is the root: it cannot fall below her while she is in the air;
-  // HF-B: a lower toss over the low throw):
-  // up and out to her right, turning over, landing flat at the hold spot as she lands. hwP = the rig-frame path whose bulge the
-  // retarget carries between the solved hat at 83 and the spot
-  {
-    const A1 = [0, 1.6, 1.0], t0 = 84, t1 = 101, B1 = HAT_HOLD, PA = [0, 1.75, 1.0];
-    for (let t = t0; t < t1; t++) {
-      const w = (t - t0) / (t1 - t0), lin = lerp3(PA, B1, w), dev = [-.35 * Math.sin(Math.PI * w), .5 * 4 * w * (1 - w) + .25 * (1 - w), .1 * Math.sin(Math.PI * w)];
-      const P = t === t0 ? PA : vadd(lin, vmul(dev, 1 / K_ARC));
-      k.k(t, {hat: 'world', hwP: P.map(x => +x.toFixed(3)), hwE: [+(100 * (1 - sm(w * 1.25))).toFixed(1), +lerp(0, 20, w).toFixed(1), +(40 * Math.sin(w * Math.PI * 2) * (1 - w) ** 1.5).toFixed(1)]}, 'l');
-    }
-    void A1;
+  // R7-R9 (101-139, every tick): her pelvis on FLY.P (stage frame), pitched back on FLY.TH. She hits the ground at 101 and goes on over: up
+  // to 1.75 b with the head down (108: the brim clears the ground; the hat settles on her head again 106-114), and sinks belly down, the
+  // head toward the actor, to hang knee-high through the slow moment (118-128), the crown of the hat before the actor's knee. Kicked at 129
+  // she flies back and turns up onto her feet (137). The pitch starts anew at the lens cut 102, a full turn less (the clip's cut: the parts
+  // snap to their places there), so that she ends upright at 0
+  const FLY = {
+    P: {101: [0, .3, 3.0], 102: [0, .34, 3.0], 103: [0, .66, 3.02], 104: [0, 1.0, 3.05], 105: [0, 1.32, 3.08], 106: [0, 1.57, 3.1], 107: [0, 1.71, 3.12], 108: [0, 1.76, 3.14], 109: [0, 1.73, 3.15],
+      110: [0, 1.64, 3.17], 111: [0, 1.5, 3.18], 112: [0, 1.35, 3.2], 114: [0, 1.07, 3.22], 116: [0, .87, 3.23], 118: [0, .75, 3.24], 120: [0, .7, 3.25], 129: [0, .64, 3.25],
+      130: [0, .78, 3.9], 131: [0, .96, 4.7], 132: [0, 1.08, 5.5], 133: [0, 1.12, 6.25], 134: [0, 1.05, 6.95], 135: [0, .9, 7.6], 136: [0, .7, 8.1], 137: [0, .5, 8.4], 138: [0, .56, 8.6], 139: [0, .66, 8.8]},
+    TH: {101: 94, 102: 95, 103: 102, 104: 115, 105: 132, 106: 150, 107: 168, 108: 186, 109: 203, 110: 218, 111: 231, 112: 242, 113: 251, 114: 258, 116: 270, 118: 278, 120: 282, 129: 287,
+      130: 293, 131: 302, 132: 313, 133: 325, 134: 337, 135: 348, 136: 356, 137: 360, 139: 360},
+    FL: {101: [.15, .3, -.2], 103: [.15, .44, -.32], 106: [.15, .5, -.3], 110: [.16, .28, -.12], 114: [.16, .14, .04], 118: [.16, .12, -.08], 129: [.16, .16, -.14], 131: [.16, .3, -.44], 134: [.18, .3, -.34], 137: [.25, .1, -.22], 139: [.25, .06, -.2]},
+    FR: {101: [-.15, .2, -.1], 103: [-.15, .34, -.2], 106: [-.15, .3, -.14], 110: [-.16, .4, .06], 114: [-.16, .4, .16], 118: [-.16, .34, .1], 129: [-.16, .38, .04], 131: [-.16, .46, -.3], 134: [-.18, .4, -.1], 137: [-.25, .1, .2], 139: [-.25, .06, .2]},
+    TOR: {101: [-18, 0, 0], 102: [-22, 0, 0], 105: [-24, 0, 0], 110: [-10, 0, 0], 114: [4, 0, 0], 118: [2, 4, 0], 129: [-4, 4, 0], 130: [-24, 2, 0], 132: [-30, 0, 0], 137: [-26, -4, 0], 139: [-10, 9, 0]},
+    HEAD: {101: [-34, 0, 0], 103: [-34, 0, 0], 106: [-20, 0, 0], 110: [-8, 0, 0], 114: [-8, 0, 0], 118: [16, -8, 0], 129: [22, -10, 0], 130: [40, -6, 0], 133: [4, 0, 0], 137: [6, 4, 0], 139: [0, -4, 0]},
+    // the sword hand and the blade seen from the pelvis: [to her left, along the spine, before her]
+    G: {101: [.416, .043, -.117], 105: [.44, .1, .06], 111: [.42, .22, .4], 118: [.36, .27, .53], 129: [.37, .3, .5], 131: [.4, .5, .4], 134: [.44, .3, .3]},
+    D: {101: [.1, -.99, -.07], 105: [.2, -.96, .1], 111: [.26, -.9, -.2], 118: [.25, -.88, -.4], 129: [.26, -.9, -.36], 132: [.3, -.8, .3], 134: [.4, -.7, .3]},
+    AR: {101: [40, 76, .95], 104: [96, 60, .95], 109: [110, 44, .95], 114: [84, 24, .95], 118: [64, 16, .95], 129: [58, 18, .95], 130: [84, 40, .95], 133: [120, 40, .9], 136: [150, 22, .9], 139: [104, 32, .9]},
+  };
+  const endG = [.243, .884, -.29], endD = vunit([-.7, -.47, -.55]), endE = [.37, -.88, .29];     // the sword of the P2 stance (idle2) at the hand-back, from her root: hilt, blade, edge
+  for (let t = 101; t <= 139; t++) {
+    const Rt = rootAt('repel', t), P = keyed(FLY.P, t), th = keyed(FLY.TH, t), c = Math.cos(th * DEG), s = Math.sin(th * DEG), lf = t <= 134 ? 1 : {135: .7, 136: .3}[t] || 0;
+    const posN = [P[0] - Rt.p[0], P[1] - Rt.p[1] - HIP_Y, P[2] - Rt.p[2]];
+    // from the body's axes (left, along the spine, before) to the rig's: the spine (0, c, s), before her (0, s, -c)
+    const out = ([x, y, z]) => [x, y * c + z * s, y * s - z * c], g = keyed(FLY.G, Math.min(t, 134)), d = keyed(FLY.D, Math.min(t, 134)), w = sm((t - 133) / 6);
+    const G = lerp3(vadd([posN[0], posN[1] + HIP_Y, posN[2]], out(g)), endG, w), D = w > 0 ? slerpDir(vunit(out(d)), endD, w) : vunit(out(d));
+    k.k(t, {rot: [+(t < 102 ? th : th - 360).toFixed(1), 0, 0], pos: posN.map(x => +(x / kOf(lf)).toFixed(4)), lf, tor: keyed(FLY.TOR, t), head: keyed(FLY.HEAD, t), fL: keyed(FLY.FL, t), fR: keyed(FLY.FR, t),
+      ...blade(G, D, {pos: posN, yaw: 0, edge: w > 0 ? slerpDir([-1, 0, 0], vunit(endE), w) : [-1, 0, 0]}), aR: keyed(FLY.AR, t), hR: t >= 136 && t < 139 ? 'grip' : 'open', hatT: [+(HAT_BACK * (1 - sm((t - 106) / 8))).toFixed(1), 0, 0], hat: 'worn', plwR: 0,
+      skG: t < 118 ? .5 : +lerp(.5, 0, sm((t - 129) / 6)).toFixed(2), skIB: t < 135 ? .08 : 0, scHip: [+lerp(lerp(-72, -54, sm((t - 103) / 9)), 0, sm((t - 129) / 7)).toFixed(1), +lerp(-54, 0, sm((t - 102) / 12)).toFixed(1)]}, 'l');
   }
-  // land 101: the slam, a short bounce, then lying
-  k.k(101, {...FULL(LIE), plwR: 0, hR: 'open', aR: [70, 80, .95], pos: [0, -1.0, 0], tor: [6, 0, 0], head: [-18, -10, 0]}, 'i')
-    .k(102, {tor: [-3, 0, 0], head: [-4, -12, 0], pos: [0, -1.04, 0]}, 'o').k(104, {tor: [2, 0, 0], head: [-10, -18, 0], aR: [40, 76, .95]}, 'io')
-    .k(112, {tor: [3, 0, 0]}).k(118, {aR: [118, 40, .8], head: [-6, -8, 0], tor: [3, 2, 0]}, 'io')       // the right hand lifts weakly
-    .k(124, {...LIE, tor: [2, 0, 0]}, 'io').k(128, {...LIE, tor: [3, 0, 0]});
-  // R8: the kick at 129 (the pose still the lying one: = ending 0); the jolt 130-133: the body skids on its back (the root slides
-  // away), the legs thrown up; the right hand takes the hat (hat hand 131)
-  const KIP_BLADE = {gF: 0, gN: 1, gB: -80, gE: -25, gD: .42, cB: -115, cR: 0, th: -12, ed: -1, tw: 0};
-  const LIE_BLADE = {gF: 0, gN: 0, gB: -90, gE: -58, gD: .62, cB: 0, cR: 90, th: 6, ed: -1, tw: 0}, UP_BLADE = {gF: 0, gN: 0, gB: -40, gE: -42, gD: .7, cB: 52, cR: 0, th: -30, ed: -1, tw: 0};
-  const mixB = (a, b, u) => Object.fromEntries(Object.keys(a).map(n => [n, +(a[n] + (b[n] - a[n]) * u).toFixed(3)]));
-  k.k(129, {...FULL(LIE)}).k(130, {tor: [-8, 4, -14], head: [-22, -8, 0], fL: [.15, .4, -.14], fR: [-.15, .3, -.08], pos: [0, -1.0, 0], ...mixB(LIE_BLADE, KIP_BLADE, .25)}, 'l')
-    .k(131, {hat: 'hand', hhB: 90, hhE: 0, hhN: [0, 90], tor: [-14, 2, 0], head: [-20, -4, 0], fL: [.14, .7, -.3], fR: [-.14, .6, -.22], pos: [0, -1.06, 0], ...mixB(LIE_BLADE, KIP_BLADE, .5)}, 'l')
-    .k(132, {tor: [-20, 0, 0], head: [-20, 0, 0], fL: [.13, .9, -.4], fR: [-.13, .86, -.3], pos: [0, -1.12, 0], plwR: .5, pR: [.2, -.5, .6], ...mixB(LIE_BLADE, KIP_BLADE, .75)}, 'l')
-    // R9: the kip-up with it 133-137 (roll 133; every tick), crouched 137, up 139 with the hat set back on (worn 139), the P2
-    // stance at 140 (= idle2)
-    .k(133, {rot: [70, 0, 0], pos: [0, -1.0, 0], lf: 1, tor: [-28, 0, 0], head: [-10, 0, 0], fL: [.13, .8, -.5], fR: [-.13, .76, -.42], plwR: 0, aR: [60, 50, .9], hhB: 80, hhE: 0, hhN: [0, 90],
-      ...KIP_BLADE, skG: .3}, 'l')
-    .k(134, {rot: [48, 0, 0], pos: [0, -.84, 0], lf: .8, tor: [-30, 0, 0], fL: [.13, .56, -.52], fR: [-.13, .5, -.42], aR: [80, 44, .9], pR: [.55, -.35, .75], hhB: 70, hhE: 6, hhN: [20, 80]}, 'l')
-    .k(135, {rot: [24, 0, 0], pos: [0, -.62, 0], lf: .5, tor: [-30, -4, 0], head: [-2, 4, 0], fL: [.14, .3, -.46], fR: [-.14, .26, -.36], aR: [100, 38, .9], hhB: 60, hhE: 10, hhN: [40, 70], skG: 0,
-      skIB: 0, scHip: [-30, 0]}, 'l')
-    .k(136, {...ST2, ...LOW, rot: [6, 0, 0], lf: .2, pos: [0, -.5, 0], tor: [-30, -6, 0], head: [4, 6, 0], fL: [.2, .14, -.3], fR: [-.2, .12, -.1], aR: [120, 30, .9], hat: 'hand', hR: 'grip',
-      hhB: 40, hhE: 16, hhN: [20, 78], ...KIP_BLADE, scHip: [0, 0], skG: 0, skIB: 0, hairF: 0}, 'l')
-    .k(137, {rot: [0, 0, 0], lf: 0, pos: [0, -.44, 0], tor: [-26, -4, 0], head: [6, 4, 0], fL: [.25, .1, -.22], fR: [-.25, .1, .2], aR: [150, 20, .9], hhB: 10, hhE: 26, hhN: [0, 74], ...mixB(KIP_BLADE, UP_BLADE, .33)}, 'l')
-    .k(138, {pos: [0, -.3, 0], tor: [-18, 4, 0], head: [0, -4, 0], aR: [150, 20, .9], hhB: 0, hhE: 15, hhN: [0, 88], ...mixB(KIP_BLADE, UP_BLADE, .66)}, 'l')
-    // (hat_on 139 and the idle2 pose at 140 are one tick apart: the hand leaves the brim as the hat settles and is still on its
-    // way down at 140; the next clip's 3-tick blend carries it)
-    .k(139, {...ST2, pos: [0, -.14, 0], tor: [-10, 9, 0], hat: 'worn', hR: 'open', bwR: .5, bzR: 24, aR: [104, 32, .9], gN: 0}, 'l')
-    .k(140, {...FULL(ST2), hat: 'worn', aR: [72, 31, .92]}, 'o');
-  C('repel', k, {src: 'v 215.6-222.6 (ref/hr_repel_5fps.jpg, gauntlet_repel.jpg; hr_design §3.4): the deflected dive, the lock, the seized wrist, the hilt on the hat, two cuts, back to back, the shoulder throw, the kick, up again'});
+  k.k(140, {...FULL(ST2), hat: 'worn', aR: [72, 31, .92]}, 'o');
+  C('repel', k, {cuts: [102], src: 'v 215.6-222.6 (ref/hr_repel_5fps.jpg, gauntlet_repel.jpg; hr_design §3.4): the deflected dive, the lock, the seized wrist, the hilt on the hat, two cuts, back to back, the shoulder throw, the bounce, the slow moment before the kick, the kick, on her feet again'});
 }
 
 // =================================================================================================================================
 // ending (1372 t = H; §3.5 E1-E17; v 296.5-373.1: ref/cs_ending.jpg, hr_duel_2_5fps.jpg). Her root: ROOTS.ending.
-// E1 0-50: on her back with her hand on the hat (= repel 129; the root skids 0-4); the kip-up 6-16 taking the hat (up 6; every
-//    tick), rising 16-22 with the hat set back on (hat_on 20), stands; raises the sword high 28-42 (raise 28), holds;
-// E2 the lunge 50-54 (lunge 50; the sequence glides the root to f 3.5): at 52 the actor's point grazes her brim (graze 52: the near edge of the brim at
-//    KG, the head knocked back); the X lock at KE2 56-80 (lock 56), a jolt at the burst (burst 70); shoved back 80-86 (shove 80);
-// E3 86-116 a turned guard (off screen); springs back 116-136 (back 116: airborne, legs tucked), lands low;
-// E4 (round Y) the standoff 150-174 (run 150), the coil 174-180, the burst 181-187 (1.04 b/t), the hard stop 187;
+// The hat stays on her head all the time. In the parts where the player's figure is on the stage too, both clips are written on one clock
+// (tools/player_motion/cine/clips.mjs `ending`); contacts: KP / CONTACTS (KE2-KL5, KE5, KA1-KA5).
+// E1 0-54: crouched, the blade drawn back low; 12-22 in under the player's guard with a low spinning cut (cut_in 12), 24-32 back out of
+//    reach, 34-50 the blade rises beside her, very slowly (raise 28);
+// E2 the lunge 50-54 (lunge 50), five clashes 56 / 62 / 70 / 74 / 77 (lock 56, burst 70), the last one pressed to 80; shoved back 80-86 (shove 80);
+// E3 / E4: out of the picture while the player turns over his hand (wheel 94); a low run far off beside him 118-166, in toward him 166-174
+//    (run 150), the coil 174-180, the burst 181-187 (1.04 b/t), the hard stop 187;
 // E5 the cut into the clash at 190 (clash 190), the X lock at KE5 190-204;
-// E6 (round W: the aerial duel is gone) the exchange on the ground 204-310, 2.25 b apart: the lock broken, three clashes - a1 228 the
-//    diagonal onto the actor's block at KA1, a2 262 the overhead onto its raised guard at KA2 (stepping in), a3 286 cut on cut at
-//    KA3 (the big flash) - and the X lock at KA4 298-304 (a4 298); pushed off (off 304) to f 5.3;
-// E7 springs back low 314-334 (fly 314; seen as the launch and the landing), lands crouched at the mark (land 334);
-// E8 338-378 rises, the blade lowered;
-// E9 the scabbard from the hip into the right hand (scab_up 388), raised upright 388-398, swung down to her right while the left
-//    hand lifts the blade across to its mouth 398-418 (swing 398; every tick), the blade on its axis 418-426, slid in 426-450
+// E6 206-306: in the air, seven close shots against the sky (the cuts 206 / 222 / 240 / 256 / 274 / 292): each is one move into or out of a clash -
+//    a1 228 her diagonal, 248 the quick one, a2 262 her overhead, a3 286 cut on cut, a4 298-304 the upright lock, face to face;
+// E7 306-338 thrown apart (off 306): one real fall (0.0123 b/t2), lands crouched (land 334), low among the reeds to 377;
+// E8 / E9 378-: rises, the scabbard from the hip into the right hand (scab_up 388), raised upright 388-398, swung down to her right while
+//    the left hand lifts the blade across to its mouth 398-418 (swing 398; every tick), the blade on its axis 418-426, slid in 426-450
 //    (sheathe 426), seated (sheathed 452: the click); line 17 (420); the sheathed sword carried in the right hand from here on;
 // E10 the smile 476-556 (line 18 at 486); E12 the head lowered (head_down 640; line 19 at 628), turned away 650-700 (turn 650: the
 //    sequence turns the body; the feet step, the hat swaying), her back 700-760 (line 20 at 716), her face over her left shoulder
 //    (look_back 760), one open hand chest-high 800-820 (hand 800), the smile 820-846; E14 half turned (line 21 at 910);
 // E15 the moon gaze: head up 990-1060 (gaze 990); E16 the pivot 1072-1094 (pivot 1072; the feet step), the walk in 1094-1154 (walk
 //    1094; line 22 at 1082), stops (stop 1154), the open-palm "let me see" 1160-1196 (gesture 1160);
-// E17 the left hand to the brim 1216-1232 (brim 1216; line 23 at 1230), eyes closed (eyes 1240), the brim pulled down with a
-//    10-degree bow 1290-1330 (pull 1290), held, the face rises under the held brim with open eyes (open 1360) = H_POSE at 1372.
-const KE2_G = {56: [.1, 1.04, -.6], 68: [.1, 1.04, -.6], 72: [.1, 1.06, -.58], 80: [.1, 1.04, -.6]};
-const KE2_POS = {56: [0, -.1, .06], 68: [0, -.1, .05], 72: [0, -.09, .07], 80: [0, -.1, .04]};
-const ke2Lock = (t, G = KE2_G[t]) => xLock('ending', t, 'KE2', G, KE2_POS[t]);
+// E17 the left hand to the brim 1216-1232 (brim 1216; line 23 at 1230), one blink 1284, the body, the head and the hat go down together
+//    1290-1310 (pull 1290) until the brim covers her eyes, held; the black from 1366.
 const KE5_G = {190: [.1, 1.2, -.55], 197: [.1, 1.2, -.55], 204: [.1, 1.21, -.54]};
 const KE5_POS = {190: [0, -.1, .06], 197: [0, -.1, .05], 204: [0, -.09, .04]};
 const ke5Lock = (t, G = KE5_G[t]) => xLock('ending', t, 'KE5', G, KE5_POS[t], {tor: [0, 14, 0]});
-// E6 (round W, w_brief §4.6: the aerial duel is gone): the exchange on the ground, her root 2.25 b from the actor's (4.75 / 2.5).
-// The guard GRD: the wide stance turned 18 degrees to her right, the blade up and forward; a cut = the grip and the blade's
-// direction at its contact tick (through its K), wound up 8 t before and followed through 4 t after (every tick around it)
-const GRD_N = [0, -.12, 0], GRD_Y = 18;
-const GRD = {...ST2, rot: [0, GRD_Y, 0], pos: nP(...GRD_N), ...F_WIDE, tor: [-8, 10, 0], head: [-4, -22, 0], lf: 0, hat: 'worn', hR: 'open', aR: [20, 40, .85]};
-const gBlade = (G, d, x = {}, edge = [0, -1, 0]) => ({...blade(G, d, {pos: GRD_N, yaw: GRD_Y, edge}), ...x});
-const GUARD = gBlade([.1, 1.05, -.42], [-.1, .7, -.7]);
-const KA_G = {228: [-.05, 1.12, -.5], 262: [.14, 1.4, -.6], 286: [.45, .92, -.5], 298: [.1, 1.2, -.55], 304: [.1, 1.21, -.54]};
-const KA_OF = {228: 'KA1', 262: 'KA2', 286: 'KA3', 298: 'KA4', 304: 'KA4'};
-const kaPose = (t, G = KA_G[t], edge = [0, -1, 0]) => ({...GRD, ...gBlade(G, vsub(rigOf('ending', t, KP[KA_OF[t]]), G), {}, edge)});
-const ka4Lock = t => xLock('ending', t, 'KA4', KA_G[t], [0, -.1, .05], {tor: [0, 14, 0]});
+// (the parts of the ending that are seen from far or in slow motion) a run in place: the legs swing about the hip with a step every `n` ticks,
+// the body thrown forward; the sequence carries her
 {
-  const k = Keys().k(0, FULL(LIE)).k(4, {tor: [3, 0, 0]}).k(5, {});
-  const KIP_BLADE = {gF: 0, gN: 1, gB: -80, gE: -25, gD: .42, cB: -115, cR: 0, th: -12, ed: -1, tw: 0};
-  const LIE_BLADE = {gF: 0, gN: 0, gB: -90, gE: -58, gD: .62, cB: 0, cR: 90, th: 6, ed: -1, tw: 0}, UP_BLADE = {gF: 0, gN: 0, gB: -40, gE: -42, gD: .7, cB: 52, cR: 0, th: -30, ed: -1, tw: 0};
-  const mixB = (a, b, u) => Object.fromEntries(Object.keys(a).map(n => [n, +(a[n] + (b[n] - a[n]) * u).toFixed(3)]));
-  // E1: the kip-up 6-16 (every tick): the legs swung up 6-9, the hat taken up (hand 9), rolled forward onto her feet 10-15
-  const KIPR = [[6, 88, -1.04, 1, [.15, .3, -.1], [-.15, .2, -.06], -4], [7, 88, -1.06, 1, [.14, .56, -.24], [-.14, .46, -.16], -10], [8, 88, -1.1, 1, [.13, .8, -.36], [-.13, .74, -.28], -18],
-    [9, 86, -1.12, 1, [.13, .9, -.4], [-.13, .86, -.3], -22], [10, 76, -1.04, 1, [.13, .84, -.48], [-.13, .8, -.4], -26], [11, 62, -.94, 1, [.13, .7, -.52], [-.13, .64, -.44], -30],
-    [12, 46, -.82, .8, [.13, .54, -.52], [-.13, .48, -.42], -30], [13, 30, -.68, .6, [.14, .36, -.48], [-.14, .3, -.38], -30], [14, 16, -.56, .35, [.18, .2, -.38], [-.18, .16, -.2], -30],
-    [15, 6, -.5, .15, [.22, .12, -.3], [-.22, .1, 0], -28]];
-  // (6-11: she rolls a little toward the hat as she takes it at 9: the fist reaches its rim from above)
-  const KROLL = {6: -6, 7: -10, 8: -14, 9: -12, 10: -6, 11: -2};
-  for (const [t, pt, y, lf, fL, fR, tp] of KIPR) k.k(t, {rot: [pt, 0, 0], pos: [0, y, 0], lf, fL, fR, tor: [tp, 0, KROLL[t] || 0], head: [-16, 0, 0], ...mixB(LIE_BLADE, KIP_BLADE, Math.min(1, (t - 5) / 4)),
-    skG: +(.5 * (1 - (t - 6) / 9)).toFixed(2), skIB: 0, scHip: [+(-70 * (1 - (t - 6) / 9)).toFixed(1), 0]}, 'l');
-  k.k(9, {hat: 'hand', hhB: 90, hhE: 0, hhN: [0, 90]}, 'l').k(11, {plwR: 0, aR: [60, 50, .9], pR: [.55, -.35, .75], hhB: 80, hhE: 4, hhN: [10, 86]}, 'l')
-    .k(13, {aR: [90, 40, .9], hhB: 64, hhE: 10, hhN: [30, 74]}, 'l').k(15, {aR: [120, 30, .9], hhB: 40, hhE: 16, hhN: [20, 78]}, 'l');
-  k.k(16, {...ST2, ...LOW, rot: [0, 0, 0], lf: 0, pos: [0, -.44, 0], tor: [-26, -4, 0], head: [6, 4, 0], fL: [.25, .1, -.22], fR: [-.25, .1, .2], aR: [150, 20, .9], hat: 'hand', hR: 'grip',
-    hhB: 10, hhE: 26, hhN: [0, 74], ...KIP_BLADE, scHip: [0, 0], skG: 0, skIB: 0, plwR: 0}, 'l')
-    .k(18, {pos: [0, -.3, 0], tor: [-18, 4, 0], head: [0, -4, 0], hhB: 0, hhE: 15, hhN: [0, 88], ...mixB(KIP_BLADE, UP_BLADE, .5)}, 'l')
-    .k(20, {...ST2, pos: [0, -.18, 0], tor: [-12, 8, 0], hat: 'worn', hR: 'brim', bwR: 1, bzR: 24, aR: [120, 30, .9], gN: 0}, 'l')
-    .k(24, {...ST2, hR: 'open', bwR: .45, aR: [92, 36, .86]}, 'i').k(28, {bwR: 0, aR: [36, 30, .92]}, 'o');   // (the hand comes off the brim over eight ticks)
-  // the sword raised high 28-42 (the module's violet glow), held (12-22g: beside the hat: led back over the head, it went through the brim;
-  // 12-23: upright before her, leaning a little to the player: from this shot's lens the 12-22g blade stood behind her hat)
-  k.k(42, {...ST, pos: [0, -.06, 0], ...F_WIDE, tor: [-4, 0, 0], head: [-4, 0, 0], aR: [40, 70, .95], ...blade([.4, 1.45, -.55], [.05, .9, -.42], {pos: [0, -.05, 0]})}, 'io')
-    .k(48, {...blade([.4, 1.48, -.55], [.05, .91, -.4], {pos: [0, -.05, 0]})});
-  // E2: the lunge 50-54 (the sequence glides her 5.2 -> 3.5): forward on the left foot; 52 = the graze half way (root 4.35): the
-  // body thrown 0.45 b ahead of the root, the head knocked back (the brim's near edge at KG); 54 over her feet at 3.5
-  k.k(50, {pos: [0, -.2, -.06], tor: [-14, 6, 0], head: [0, -6, 0], ...F_LUNGE, gB: -20, gE: 10, gD: .62, cB: -10, th: 60, aR: [10, 30, .9]}, 'i')
-    // 51-53 a fleche: off the ground for three ticks, the body thrown ahead of the gliding root (52: 0.55 b), the right leg trailing
-    .k(51, {...AIR, lf: .9, pos: [0, .05, -.3], rot: [0, 10, 0], tor: [-10, 8, 0], fL: [.15, .22, -.32], fR: [-.15, .3, .3], gB: -24, gE: 4, cB: 0, th: 30}, 'l')
-    .k(52, {...AIR, lf: .9, pos: [0, .1, -.55], rot: [0, 20, 0], tor: [-19, 4, 0], head: [16, -18, 0], fL: [.15, .32, -.3], fR: [-.15, .42, .42],
-      ...blade([.12, 1.05, -.95], [-.08, .78, -.62], {pos: [0, .1, -.55], yaw: 20}), aR: [30, 40, .85]}, 'l')
-    .k(53, {...AIR, lf: .9, pos: [0, .04, -.3], rot: [0, 28, 0], tor: [-4, 6, 0], head: [6, -24, 0], fL: [.15, .12, -.28], fR: [-.15, .28, .3]}, 'l')
-    .k(54, {lf: 0, kL: ST.kL, kR: ST.kR, fL: nF('L', .2, 0, -.2), fR: nF('R', -.2, 0, .2), pos: nP(0, -.08, .04), rot: [0, 36, 0], tor: [-6, 10, 0], head: [0, -30, 0], ...blade([.1, 1.02, -.55], [-.1, .72, -.68], {pos: [0, -.08, .04], yaw: 36})}, 'l');
-  for (const t of [56, 68, 72, 80]) k.k(t, {...ke2Lock(t), ...(t === 72 ? {tor: [-6, 12, 0], head: [4, -40, 0]} : {})}, t === 56 ? 'l' : 'io');
-  k.k(70, {...ke2Lock(68), tor: [-14, 14, 0]}, 'l');
-  // shoved back 80-86 (the root to 6.0): heels dug in, the blade knocked up; 86-116 a turned guard
-  k.k(83, {pos: nP(0, -.16, .1), rot: [0, 30, 0], tor: [6, 4, 0], head: [6, -24, 0], ...blade([.1, 1.35, -.3], [.3, .85, -.4], {pos: [0, -.16, .1], yaw: 30}), aR: [50, 50, .9],
-    fL: nF('L', .2, 0, -.3), fR: nF('R', -.22, 0, .26)}, 'o')
-    .k(92, {...ST2, rot: [0, 30, 0], pos: [0, -.2, 0], tor: [-8, -10, 0], head: [-2, -24, 0], ...F_WIDE, gF: 0, gN: 0, gB: -20, gE: 10, gD: .62, cB: -30, cR: 0, th: 50, ed: -1, aR: [30, 50, .9]}, 'io')
-    .k(112, {pos: [0, -.24, 0]}).k(115, {...CROUCH, rot: [0, 0, 0], pos: [0, -.34, 0], tor: [-18, 0, 0], head: [-2, -4, 0]}, 'io');
-  // the spring back 116-136 (airborne), the landing 136, the ready crouch
-  k.k(120, {...AIR, pos: [0, .06, .04], rot: [10, 0, 0], tor: [-2, 6, 0], fL: [.13, .55, -.25], fR: [-.13, .5, -.1], lf: .8, ...B(-40, 0, 40, -1, {gL: .58}), gN: 0, aR: [60, 50, .9], hairS: .5, skW: -.6}, 'o')
-    .k(130, {rot: [6, 0, 0], fL: [.13, .45, -.3], fR: [-.13, .4, -.15]})
-    .k(136, {...ST, ...LOW, rot: [0, 0, 0], lf: 0, pos: [0, -.38, 0], fL: [.3, .1, -.36], fR: [-.28, .1, .34], tor: [-22, 14, 0], head: [6, -10, 0], gF: 0, gN: 0, gB: -60, gE: -38, gD: .66, cB: -84,
-      cR: 0, th: -24, ed: -1, rh: 0, aR: [30, 40, .9], hairS: 0, skW: 0}, 'i')
-    .k(146, {pos: [0, -.34, 0]});
-  // E4 (round Y; was a run in place 150-188 on a root gliding 0.16 b/t): the standoff 150-174 - a low ready stance turned a
-  // quarter to her right, the sword held back at her left hip, her weight settling -, the coil 174-180 (she sinks over the rear
-  // leg, wound back, the hair and the skirt lifting), the burst 181-187 (the sequence glides her 11 -> 4.75 in 6 t, 1.04 b/t:
-  // off the ground, thrown flat 0.45-0.5 b ahead of the root, the rear leg stretched out behind, the blade trailing), the hard
-  // stop on the front foot at 187 (the body still braking behind it)
-  const RUNB = {gF: 0, gN: 0, gB: -110, gE: -40, gD: .62, cB: -150, cR: 0, th: -14, ed: -1, tw: 0};
-  k.k(150, {...ST2, pos: [0, -.2, 0], rot: [0, 22, 0], tor: [-10, -6, 0], head: [2, -22, 0], ...F_WIDE, ...RUNB, aR: [-10, 24, .94], hairS: 0, skW: 0}, 'io')
-    .k(162, {pos: [0, -.24, 0], tor: [-12, -10, 0], head: [4, -20, 0]}, 'io')
-    .k(E4.coil, {pos: [0, -.22, 0], tor: [-11, -8, 0], head: [2, -22, 0]}, 'io')
-    .k(E4.dash - 1, {pos: [0, -.44, .12], rot: [0, 30, 0], tor: [-30, -16, 0], head: [18, -26, 0], fL: [.2, .1, -.42], fR: [-.26, .1, .4], gB: -128, gE: -30, cB: -160, th: -8,
-      aR: [-20, 30, .9], hairS: .35, skW: -.3}, 'i')
-    .k(E4.dash, {...AIR, lf: .9, pos: [0, -.12, -.45], rot: [0, 8, 0], tor: [-34, 6, 0], head: [26, -6, 0], fL: [.14, .2, -.5], fR: [-.14, .34, .62], ...RUNB, aR: [-36, 14, .95],
-      hairS: -.8, skW: .8}, 'l')
-    .k(E4.stop - 1, {pos: [0, -.1, -.5], fL: [.14, .24, -.44], fR: [-.14, .3, .66]}, 'l')
-    .k(E4.stop, {lf: 0, kL: ST.kL, kR: ST.kR, pos: nP(0, -.26, .14), rot: [0, 26, 0], tor: [-4, 8, 0], head: [4, -26, 0], fL: nF('L', .22, 0, -.42), fR: nF('R', -.22, 0, .3),
-      gB: -90, gE: -20, cB: -120, th: 10, aR: [10, 40, .85], hairS: -.6, skW: .6}, 'l');
-  // E5: the cut swung up into the clash 188-190, the X lock at KE5 190-204 (190-192 the freeze: both figures stand still on the contact)
+  const k = Keys();
+  // E1 0-54: crouched with the hat on, the blade drawn back low at her left; 12-22 in under the player's guard with a low spinning cut
+  // (a full turn to her right, every tick; the player ducks under it), 24-32 back out of reach; 34-50 the blade rises beside her, very slowly
+  const COIL = {...ST2, pos: [0, -.42, 0], rot: [0, -14, 0], tor: [-24, -10, 0], head: [12, 20, 0], fL: [.26, .1, -.34], fR: [-.26, .1, .34], gF: 0, gN: 0, gB: -104, gE: -34, gD: .62, cB: -146, cR: 0,
+    th: -12, ed: -1, tw: 0, aR: [24, 40, .9], hat: 'worn', hR: 'open', face: 'calm'};
+  k.k(0, FULL(COIL)).k(8, {pos: [0, -.44, 0], tor: [-26, -14, 0]}).k(11, {pos: [0, -.47, .02], rot: [0, -34, 0], tor: [-28, -20, 0], head: [14, 44, 0]}, 'i');
+  const SPIN = {pos: [0, -.36, 0], ...blade([.56, 1.18, -.36], [.86, .06, -.5], {pos: [0, -.3, 0]})};
+  k.all(every(12, 22, u => { const s = sm(u), yaw = -34 + 394 * s, near = Math.max(0, 1 - Math.abs(u - .55) * 2.2);
+    return {...SPIN, pos: [0, +lerp(-.44, -.3, Math.sin(u * Math.PI)).toFixed(3), 0], rot: [-8 * Math.sin(u * Math.PI), +yaw.toFixed(1), 0], tor: [+(-20 + 8 * near).toFixed(1), +lerp(-20, 26, s).toFixed(1), 0], head: [6, +lerp(44, -20, sm(u * 1.4)).toFixed(1), 0],
+      fL: [.2, +(.1 + .16 * Math.sin(u * Math.PI * 2) ** 2).toFixed(3), -.26], fR: [-.24, +(.1 + .16 * Math.cos(u * Math.PI * 2) ** 2 * Math.sin(u * Math.PI)).toFixed(3), .3], aR: [+lerp(24, -30, s).toFixed(1), 60, .92], hairS: +(-.8 * Math.sin(u * Math.PI)).toFixed(2),
+      skW: +(.8 * Math.sin(u * Math.PI)).toFixed(2)}; }));
+  k.k(24, {pos: [0, -.3, 0], rot: [0, 366, 0], tor: [-16, 26, 0], head: [2, -26, 0]}, 'o');
+  k.k(25, {rot: [0, 6, 0]}, 'l');
+  k.k(27, {...AIR, lf: .8, pos: [0, .06, .04], rot: [8, 4, 0], tor: [-4, 10, 0], head: [-2, -14, 0], fL: [.14, .44, -.3], fR: [-.15, .4, .1], hairS: .5, skW: -.6, aR: [40, 56, .9]}, 'o')
+    .k(32, {...ST2, lf: 0, pos: [0, -.26, 0], rot: [0, 4, 0], tor: [-16, 8, 0], head: [2, -10, 0], fL: nF('L', .24, 0, -.26), fR: nF('R', -.24, 0, .3), gN: 0, gB: -60, gE: -30, gD: .64, cB: -20, th: -10, hairS: .2, skW: -.2, aR: [30, 44, .9]}, 'i');
+  // (from here to 50 a quarter of the speed: the blade comes up beside her, its point toward the player)
+  const RISE = {pos: [0, -.1, .02], G: [.42, 1.42, -.5], d: [-.02, .84, -.54]};
+  k.k(49, {...ST, ...F_WIDE, pos: nP(...RISE.pos), rot: [0, 10, 0], tor: [-9, 6, 0], head: [-2, -12, 0], aR: [34, 60, .92], ...blade(RISE.G, RISE.d, {pos: RISE.pos, yaw: 10}), hairS: 0, skW: 0}, 'io');
+  // E2: 50-54 the lunge (the sequence glides her in): off the ground for three ticks, the body thrown ahead of the root; 56 the first of five
+  // clashes. EX: her grip and the blade through the point K at a contact tick; between two contacts both blades leave each other
+  k.k(50, {pos: nP(0, -.2, .04), tor: [-14, 10, 0], head: [0, -14, 0], fL: nF('L', .18, 0, -.4), fR: nF('R', -.18, 0, .32)}, 'i')
+    .k(52, {...AIR, lf: .9, pos: [0, .08, -.42], rot: [0, 20, 0], tor: [-16, 16, 0], head: [8, -26, 0], fL: [.15, .3, -.34], fR: [-.15, .42, .4], ...blade([.36, 1.5, -.72], [.36, .9, .1], {pos: [0, .08, -.42], yaw: 20}), aR: [30, 40, .85], hairS: -.8, skW: .7}, 'l')
+    .k(54, {lf: 0, kL: ST.kL, kR: ST.kR, fL: nF('L', .2, 0, -.2), fR: nF('R', -.2, 0, .2), pos: nP(0, -.08, .02), rot: [0, 32, 0], tor: [-10, 16, 0], head: [0, -34, 0], ...blade([.24, 1.32, -.6], [.1, .98, -.18], {pos: [0, -.08, .02], yaw: 32})}, 'l');
+  const EXB = (t, Kn, G, pos, x = {}, ease = 'l') => k.k(t, {...xLock('ending', t, Kn, G, pos), ...x}, ease);
+  EXB(56, 'KE2', [.1, 1.04, -.6], [0, -.1, .06]); EXB(58, 'KE2', [.1, 1.04, -.6], [0, -.1, .06]);
+  // 60 the blade is taken back to her right, 62 across; 65-67 back over her left, 70 the hard one; 72 / 74 and 76 / 77 two quick ones, 77-80 pressed
+  k.k(60, {pos: nP(0, -.12, .14), rot: [0, 50, 0], tor: [-6, 34, 0], head: [-2, -56, 0], ...blade([-.34, 1.26, -.34], [-.72, .66, .1], {pos: [0, -.12, .14], yaw: 50}), aR: [30, 50, .8]}, 'o');
+  EXB(62, 'KL2', [-.2, 1.2, -.56], [0, -.08, .02], {tor: [-10, 22, 0]}); EXB(63, 'KL2', [-.2, 1.2, -.56], [0, -.08, .02], {tor: [-10, 22, 0]});
+  k.k(66, {pos: nP(0, -.16, .12), rot: [0, 26, 0], tor: [-2, -20, 0], head: [-2, -8, 0], ...blade([.52, 1.4, -.2], [.62, .74, .1], {pos: [0, -.16, .12], yaw: 26}), aR: [10, 40, .85]}, 'io');
+  EXB(70, 'KL3', [.32, 1.24, -.62], [0, -.12, -.02], {tor: [-16, 6, 0]}, 'i'); EXB(71, 'KL3', [.32, 1.24, -.62], [0, -.12, -.02], {tor: [-14, 6, 0]});
+  k.k(73, {pos: nP(0, -.12, .06), tor: [-8, 20, 0], ...blade([.0, 1.0, -.44], [-.5, .2, -.5], {pos: [0, -.12, .06], yaw: XL_YAW})}, 'o');
+  EXB(74, 'KL4', [.02, .94, -.58], [0, -.14, .02], {tor: [-12, 18, 0]});
+  k.k(76, {pos: nP(0, -.1, .1), tor: [-4, 2, 0], ...blade([.3, 1.24, -.42], [.3, .86, -.2], {pos: [0, -.1, .1], yaw: XL_YAW})}, 'o');
+  EXB(77, 'KL5', [.1, 1.05, -.6], [0, -.1, .04]); EXB(80, 'KL5', [.1, 1.05, -.6], [0, -.1, .03]);
+  // knocked apart 80-90 (the sequence carries her back): the blade knocked up, the heels off the ground, down again low
+  k.k(83, {...AIR, lf: .8, pos: [0, .1, .1], rot: [14, 30, 0], tor: [10, 0, 0], head: [10, -20, 0], ...blade([.36, 1.7, -.1], [.6, .76, .2], {pos: [0, .1, .1], yaw: 30}), aR: [70, 60, .9], fL: [.15, .4, -.4], fR: [-.15, .3, -.1], hairS: -.7, skW: .7}, 'o')
+    .k(90, {...ST2, ...LOW, lf: 0, rot: [0, 20, 0], pos: [0, -.36, 0], tor: [-20, -6, 0], head: [6, -16, 0], ...F_WIDE, gF: 0, gN: 0, gB: -90, gE: -30, gD: .62, cB: -120, cR: 0, th: -10, ed: -1, tw: 0, aR: [30, 50, .9], hairS: 0, skW: 0}, 'io').k(110, {});
+  // E3 / E4: far off beside the player 118-166 and in toward it 166-174: a low run, a step every four ticks (every tick; RUN_B: the blade
+  // trails behind her left hip)
+  const RUN_B = {gF: 0, gN: 0, gB: -112, gE: -36, gD: .62, cB: -150, cR: 0, th: -14, ed: -1, tw: 0};
+  const RUN = (t0, t1, lean = 1) => { for (let t = t0; t <= t1; t++) { const p = (t % 8) / 8 * 2 * Math.PI, s = Math.sin(p), c = Math.cos(p);
+    k.k(t, {...AIR, lf: .9, rot: [-34 * lean, 0, 0], pos: [0, +(-.2 + .05 * Math.abs(c)).toFixed(3), 0], tor: [-14 * lean, +(6 * s).toFixed(1), 0], head: [34 * lean, 0, 0], fL: [.13, +(.2 + .3 * Math.max(0, c)).toFixed(3), +(-.02 - .5 * s).toFixed(3)],
+      fR: [-.13, +(.2 + .3 * Math.max(0, -c)).toFixed(3), +(-.02 + .5 * s).toFixed(3)], ...RUN_B, aR: [+(-30 + 30 * s).toFixed(1), 20, .9], hairS: -.8, skW: .7, hat: 'worn', hR: 'open', kL: [.12, -.2, -1], kR: [-.12, -.2, -1]}, 'l'); } };
+  RUN(118, 173);
+  // the coil 174-180: both feet set, she sinks over the rear leg; the burst E4.dash-E4.stop (1.04 b/t); the hard stop, the cut up into the clash
+  k.k(174, {lf: 0, kL: ST.kL, kR: ST.kR, ...ST2, pos: [0, -.3, .06], rot: [0, 22, 0], tor: [-22, -8, 0], head: [12, -20, 0], fL: [.2, .1, -.42], fR: [-.26, .1, .4], ...RUN_B, aR: [-10, 24, .94], hairS: -.3, skW: .3}, 'l')
+    .k(E4.dash - 1, {pos: [0, -.46, .12], rot: [0, 30, 0], tor: [-30, -16, 0], head: [18, -26, 0], fL: [.2, .1, -.42], fR: [-.26, .1, .4], gB: -128, gE: -30, cB: -160, th: -8, aR: [-20, 30, .9], hairS: .35, skW: -.3}, 'i')
+    .k(E4.dash, {...AIR, lf: .9, pos: [0, -.12, -.45], rot: [0, 8, 0], tor: [-34, 6, 0], head: [26, -6, 0], fL: [.14, .2, -.5], fR: [-.14, .34, .62], ...RUN_B, aR: [-36, 14, .95], hairS: -.8, skW: .8}, 'l')
+    .k(E4.stop - 1, {pos: [0, .3, -.5], fL: [.14, .34, -.44], fR: [-.14, .4, .66]}, 'l')
+    .k(E4.stop, {lf: 0, kL: ST.kL, kR: ST.kR, pos: nP(0, -.26, .14), rot: [0, 26, 0], tor: [-4, 8, 0], head: [4, -26, 0], fL: nF('L', .22, 0, -.42), fR: nF('R', -.22, 0, .3), gB: -90, gE: -20, cB: -120, th: 10, aR: [10, 40, .85], hairS: -.6, skW: .6}, 'l');
   k.k(189, {rot: [0, 30, 0], pos: nP(0, -.14, 0), tor: [-12, 10, 0], head: [0, -30, 0], fL: nF('L', .22, 0, -.2), fR: nF('R', -.22, 0, .22),
     ...blade([-.1, .95, -.4], [.7, 0, -.7], {pos: [0, -.14, 0], yaw: 30}), aR: [20, 40, .8], hairS: -.3, skW: .3}, 'l');
-  for (const t of [190, 197, 204]) k.k(t, {...ke5Lock(t), hairS: 0, skW: 0}, t === 190 ? 'l' : 'io');
-  k.k(192, {...ke5Lock(190), hairS: 0, skW: 0}, 'l');
-  // E6 (round W): the lock broken 204-212 into the guard; a1 228 the diagonal from high on her right onto the actor's block; a2 262
-  // the overhead cut down onto its raised guard (the sequence steps her in to 4.35 254-262 and back 266-274); a3 286 the rising
-  // cut from low on her left on its descending cut (the big flash); the X lock at KA4 298-304; pushed off 304-310 (to 5.3)
-  k.k(212, {...GRD, ...GUARD}, 'io');
-  // (edge: the side the blade's edge faces, kept for the whole cut: a direction that passes the default edge's line flips the blade)
-  const CUT = (t, wind, follow, edge = [0, -1, 0]) => {   // wind / follow: [G, dir] 8 t before and 4 t after the contact tick t
-    const Gk = KA_G[t], dk = vunit(vsub(rigOf('ending', t, KP[KA_OF[t]]), Gk));
-    k.k(t - 8, {...GRD, ...gBlade(wind[0], wind[1], {}, edge), tor: [-2, 22, 0]}, 'io');
-    for (let i = 3; i >= 1; i--) { const u = 1 - i / 4; k.k(t - i, {...gBlade(lerp3(wind[0], Gk, u), slerpDir(wind[1], dk, u), {}, edge), tor: [+lerp(-2, -12, u).toFixed(1), +lerp(22, 4, u).toFixed(1), 0]}, 'l'); }
-    k.k(t, {...kaPose(t, Gk, edge), tor: [-12, 4, 0]}, 'l').k(t + 1, {...gBlade(lerp3(Gk, follow[0], .35), slerpDir(dk, follow[1], .35), {}, edge)}, 'l')
-      .k(t + 4, {...gBlade(follow[0], follow[1], {}, edge), tor: [-8, -6, 0]}, 'o');
-  };
-  // (12-22g: the two wind-ups with the hand before the face and the blade beside the hat: led back over the head, it went through her brim)
-  CUT(228, [[-.3, 1.4, -.6], [-.7, .65, .3]], [[.3, .85, -.35], [.6, -.55, -.55]]);
-  k.k(240, {...GRD, ...GUARD}, 'io');
-  CUT(262, [[.4, 1.5, -.6], [.45, .8, .4]], [[.08, 1.31, -.54], [-.05, .43, -.8]], [0, 0, -1]);   // (12-22g: stopped ON the guard: it went on through the actor's sword and face)
-  k.k(274, {...GRD, ...GUARD}, 'io');
-  CUT(286, [[.35, .7, -.15], [.5, -.55, .45]], [[-.15, 1.35, -.45], [-.55, .7, -.45]]);
-  k.k(295, {...GRD, ...gBlade([.05, 1.15, -.5], [-.2, .45, -.9])}, 'io').k(298, ka4Lock(298), 'l').k(304, {...ka4Lock(304), tor: [-12, 10, 0]}, 'io');
-  // pushed off 304-310 (the heels dug in, the blade knocked up), crouched 313; the spring back 314-334 (low, apex 1.0), lands crouched
-  k.k(308, {...GRD, pos: nP(0, -.18, .08), rot: [0, 26, 0], tor: [6, 4, 0], head: [6, -20, 0], ...blade([.1, 1.3, -.28], [.3, .85, -.4], {pos: [0, -.18, .08], yaw: 26}), aR: [50, 50, .9]}, 'o')
-    .k(313, {...CROUCH, rot: [0, 0, 0], pos: [0, -.34, 0], tor: [-18, 0, 0], head: [-2, -4, 0], gF: 0, gN: 0, gB: -50, gE: -20, gD: .6, cB: -40, cR: 0, th: 30, ed: -1, tw: 0}, 'io')
-    .k(318, {...AIR, pos: [0, .06, .04], rot: [10, 0, 0], tor: [-2, 6, 0], fL: [.13, .55, -.25], fR: [-.13, .5, -.1], lf: .8, ...B(-40, 0, 40, -1, {gL: .58}), gN: 0, aR: [60, 50, .9], hairS: .5, skW: -.6}, 'o')
-    .k(328, {rot: [6, 0, 0], fL: [.13, .45, -.3], fR: [-.13, .4, -.15]})
-    .k(334, {...LOW, ...ST2, rot: [0, 0, 0], lf: 0, pos: [0, -.44, 0], ...F_WIDE, tor: [-26, 6, 0], head: [10, -6, 0], gF: 0, gN: 0, gB: -100, gE: -40, gD: .66,
-      cB: -110, cR: 0, th: -30, ed: -1, rh: 0, aR: [20, 50, .9], hairS: 0, skW: 0, kL: [.12, 0, -1], kR: [-.12, 0, -1]}, 'i').k(338, {pos: [0, -.42, 0]});
-  // E8: rises, the blade lowered at her left
-  k.k(352, {...ST, pos: [0, -.04, 0], tor: [-4, 0, 0], head: [-4, 0, 0], gN: 0, hat: 'worn'}, 'io').k(378, {});
-  // E9: the scabbard from the hip into the right hand 380-388, upright 398; the swing 399-418; on the axis 418-426; in 426-450
+  for (const t of [190, 192, 197, 205]) k.k(t, {...ke5Lock(t === 192 ? 190 : t === 205 ? 204 : t), hairS: 0, skW: 0, ...(t > 192 ? {tor: [-6, 14, 0]} : {})}, t <= 192 ? 'l' : 'io');
+  // E6 206-306: the fight in the air. Every shot is a picture cut and starts from a place and a pose of its own. SKY(t, P, rot, x): her pelvis at
+  // the stage point P, pitched / turned / rolled by rot; SKB: the grip and the blade's direction in the stage frame
+  const inRig = (t, S) => rigOf('ending', t, S), dirRig = d => [d[0], d[1], d[2]];
+  const SKY = (t, P, rot, x = {}, ease = 'l') => { const R0 = rootAt('ending', t).p; k.k(t, {lf: 1, rot, pos: [P[0] - R0[0], P[1] - R0[1] - HIP_Y, P[2] - R0[2]].map(v => +v.toFixed(3)), ...x}, ease); };
+  const SKB = (t, P, yaw, G, d, edge) => { const R0 = rootAt('ending', t).p; return blade(inRig(t, G), dirRig(d), {pos: [P[0] - R0[0], P[1] - R0[1] - HIP_Y, P[2] - R0[2]], yaw, ...(edge ? {edge} : {})}); };
+  const thruK = (t, P, yaw, G, Kn, edge) => SKB(t, P, yaw, G, vsub(KP[Kn], G), edge);
+  const FLOAT = FULL({...ST, ...AIR, lf: 1, hat: 'worn', face: 'calm', hairF: 0, hairS: -.7, skW: .8, hR: 'open'});
+  const LEGS = (a, b, c = 0) => ({fL: [.14, .42 + c, a], fR: [-.14, .42 - c, b]});
+  // 2 (206-222), from behind the player: she comes diving after him out of the depth
+  k.k(205, {});
+  SKY(206, [-.5, 8.25, 5.55], [-34, 14, -10], {...FLOAT, tor: [-12, -14, 0], head: [22, -4, 0], ...LEGS(-.1, .4), ...RUN_B, aR: [-30, 40, .95]});
+  SKY(213, [-.44, 8.12, 5.05], [-46, 6, 4], {tor: [-14, -18, 0], ...LEGS(.1, .46, .06)}, 'l');
+  SKY(221, [-.34, 7.95, 4.35], [-54, -10, 14], {tor: [-10, -26, 0], head: [30, 8, 0], ...LEGS(.3, .5, .1), gB: -96, gE: 10, cB: -110, aR: [-60, 50, .95]}, 'l');
+  // 3 (222-240), from the side: a1, her diagonal onto his guard at 228; both are thrown round by it
+  { const P = [0, 7.86, 4.55];
+    SKY(222, [0, 8.2, 4.95], [-22, 16, -16], {...FLOAT, tor: [-4, 26, 0], head: [8, -30, 0], ...LEGS(.2, .44), ...SKB(222, [0, 8.2, 4.95], 16, [-.3, 8.72, 4.45], [-.6, .74, .3]), aR: [30, 60, .9]});
+    SKY(225, [0, 8.06, 4.78], [-22, 22, -10], {...SKB(225, [0, 8.06, 4.78], 22, [-.26, 8.7, 4.3], [-.5, .84, .05]), tor: [-4, 24, 0]});
+    SKY(228, P, [-16, 30, -4], {tor: [-10, 6, 0], head: [4, -30, 0], ...thruK(228, P, 30, [.12, 8.12, 4.02], 'KA1'), ...LEGS(-.1, .4)}, 'i');
+    SKY(230, [0, 7.88, 4.58], [-12, 30, 0], {...thruK(230, [0, 7.88, 4.58], 30, [.12, 8.12, 4.02], 'KA1')});
+    SKY(239, [.1, 8.02, 5.05], [22, 52, 26], {tor: [6, -16, 0], head: [6, -34, 0], ...SKB(239, [.1, 8.02, 5.05], 52, [.52, 8.3, 4.82], [.7, .2, .5]), aR: [70, 60, .92], ...LEGS(-.4, .1, .1)}, 'o'); }
+  // 4 (240-256), from above behind her hat: a small one at 248
+  { const P = [.05, 7.78, 4.42];
+    SKY(240, [.2, 8.05, 4.95], [-8, -20, 24], {...FLOAT, tor: [-6, -30, 0], head: [6, 26, 0], ...LEGS(-.3, .3), ...SKB(240, [.2, 8.05, 4.95], -20, [.72, 8.4, 4.72], [.7, .66, .2]), aR: [20, 60, .9]});
+    SKY(248, P, [-18, 8, 6], {tor: [-10, -4, 0], head: [6, -6, 0], ...thruK(248, P, 8, [.3, 8.02, 3.98], 'KA5'), ...LEGS(.1, .4)}, 'i');
+    SKY(249, P, [-18, 8, 6], {...thruK(249, P, 8, [.3, 8.02, 3.98], 'KA5')});
+    SKY(255, [-.2, 7.6, 4.62], [-6, 34, -18], {tor: [-4, 26, 0], head: [2, -34, 0], ...SKB(255, [-.2, 7.6, 4.62], 34, [-.5, 7.95, 4.25], [-.7, .3, -.4]), ...LEGS(-.2, .3)}, 'o'); }
+  // 5 (256-274), from below: a2 at 262, her overhead cut onto the guard over his head
+  { const P = [0, 8.3, 4.12];
+    SKY(256, [.1, 8.62, 4.55], [-4, 10, -14], {...FLOAT, tor: [2, 10, 0], head: [14, -16, 0], ...LEGS(-.3, .34, .1), ...SKB(256, [.1, 8.62, 4.55], 10, [.4, 9.12, 4.1], [.3, .88, .3]), aR: [40, 70, .9]});
+    SKY(259, [.05, 8.48, 4.34], [-14, 4, -8], {...SKB(259, [.05, 8.48, 4.34], 4, [.36, 9.08, 3.92], [.24, .96, .0])});
+    SKY(262, P, [-26, 0, -4], {tor: [-12, -4, 0], head: [22, -4, 0], ...thruK(262, P, 0, [.2, 8.74, 3.54], 'KA2', [0, 0, -1]), ...LEGS(.2, .46)}, 'l');
+    SKY(264, P, [-28, 0, -2], {...thruK(264, P, 0, [.2, 8.74, 3.54], 'KA2', [0, 0, -1])});
+    SKY(273, [.3, 8.62, 4.5], [24, -26, 30], {tor: [10, -14, 0], head: [4, 20, 0], ...SKB(273, [.3, 8.62, 4.5], -26, [.78, 8.98, 4.26], [.6, .7, .2]), aR: [90, 50, .92], ...LEGS(-.44, -.1, .1)}, 'o'); }
+  // 6 (274-292), past her: the slow beat 274-284 (the blade drawn back), a3 at 286 cut on cut (the picture goes white)
+  { const P = [.1, 7.72, 4.42];
+    SKY(274, [.16, 7.76, 4.78], [-6, 44, -12], {...FLOAT, tor: [-4, 30, 0], head: [2, -58, 0], ...LEGS(-.1, .4), ...SKB(274, [.16, 7.76, 4.78], 44, [-.32, 7.98, 4.72], [-.6, .3, .7]), aR: [10, 60, .92]});
+    SKY(283, [.13, 7.75, 4.64], [-12, 50, -6], {tor: [-6, 36, 0], head: [2, -64, 0], ...SKB(283, [.13, 7.75, 4.64], 50, [-.34, 7.92, 4.62], [-.7, .16, .66])}, 'io');
+    SKY(284, [.12, 7.74, 4.56], [-14, 40, -5], {tor: [-8, 30, 0], ...SKB(284, [.12, 7.74, 4.56], 40, [-.3, 7.86, 4.36], [-.86, .1, .1]), head: [2, -50, 0]});
+    SKY(285, [.11, 7.73, 4.48], [-15, 30, -4], {tor: [-10, 20, 0], ...SKB(285, [.11, 7.73, 4.48], 30, [-.14, 7.84, 4.08], [-.6, .1, -.6]), head: [2, -36, 0]});
+    SKY(286, P, [-16, 22, -2], {tor: [-12, 8, 0], head: [2, -26, 0], ...thruK(286, P, 22, [.1, 7.8, 3.98], 'KA3'), ...LEGS(.2, .44)});
+    SKY(288, P, [-16, 22, -2], {...thruK(288, P, 22, [.1, 7.8, 3.98], 'KA3')});
+    SKY(291, [.14, 7.76, 4.6], [-4, 26, 6], {tor: [-2, 0, 0], ...SKB(291, [.14, 7.76, 4.6], 26, [.2, 7.98, 4.12], [.2, .9, -.3])}, 'o'); }
+  // 7 (292-306), from the side: the upright lock at KA4, face to face
+  { const P0 = [0, 7.42, 4.42], PK = t => [0, 7.42 - (t - 298) * .01, 4.3 - (t > 298 ? .01 * (t - 298) : 0)], up = t => ({...thruK(t, PK(t), 34, [.07, 7.64, 3.72], 'KA4')});
+    SKY(292, P0, [-2, 30, 6], {...FLOAT, tor: [-2, 10, 0], head: [2, -34, 0], ...LEGS(-.16, .3), ...SKB(292, P0, 30, [.16, 7.7, 3.9], [.1, .98, .2]), aR: [30, 60, .9]});
+    SKY(298, PK(298), [-6, 34, 2], {tor: [-6, 12, 0], head: [2, -38, 0], ...up(298)}, 'i');
+    SKY(301, PK(301), [-7, 34, -3], {tor: [-7, 12, 0], ...up(301)}, 'l');
+    SKY(305, PK(305), [-8, 34, -9], {tor: [-8, 12, 0], ...up(305)}, 'l'); }
+  // E7 306-334: thrown apart, she falls to her mark (the sequence's arc is her fall): the body opened by the blow, laid back, the legs
+  // under her for the landing; crouched among the reeds, still, to 378
+  const DROP = [[306, 8, [-.3, .1]], [310, 30, [-.36, -.1]], [316, 50, [-.42, -.3]], [321, 40, [-.4, -.34]], [326, 18, [-.26, -.1]], [330, 4, [-.1, .1]]];
+  for (const [t, pt, [a, b]] of DROP) k.k(t, {...(t === 306 ? {...FLOAT, tor: [8, 0, 0], aR: [80, 70, .95], gN: 0, gF: 0, gB: -84, gE: 6, gD: .68, cB: -60, cR: 0, th: 10, ed: -1, tw: 0, hR: 'open'} : {}), lf: 1, rot: [pt, 10, 0], pos: [0, .0, 0],
+    head: [t < 324 ? -14 : 8, -4, 0], tor: [t < 312 ? 10 : t < 324 ? -26 : -14, 0, 0], ...LEGS(a, b), hairS: t < 326 ? .6 : -.3, skW: t < 326 ? -.7 : .6}, 'l');
+  k.k(334, {...FULL(ST2), ...LOW, pos: [0, -.46, 0], rot: [0, 10, 0], tor: [-30, 4, 0], head: [14, -8, 0], fL: [.27, .1, -.32], fR: [-.27, .1, .34], gB: -98, gE: -30, gD: .64, cB: -112, th: -20, aR: [50, 60, .9], hat: 'worn', hairS: -.5, skW: .5}, 'l')
+    .k(338, {pos: [0, -.5, 0], tor: [-33, 4, 0], hairS: .2, skW: -.2}, 'o').k(348, {pos: [0, -.46, 0], tor: [-28, 4, 0], hairS: 0, skW: 0}, 'io').k(362, {head: [18, -8, 0], tor: [-29.4, 4, 0]}).k(377, {head: [15, -6, 0], tor: [-28, 4, 0]});
+  // E9 378-452 (a picture cut: nearer, toward the moon): she comes up out of the reeds, the hat first
+  const RISE0 = {...ST2, ...LOW, pos: [0, -.5, 0], rot: [0, 0, 0], tor: [-34, 0, 0], head: [-6, 0, 0], ...F_WIDE, ...blade([.46, .62, -.24], [.6, -.36, .6], {pos: [0, -.5, 0], yaw: 0, edge: [0, 0, -1]}), rh: 0, aR: [16, 20, .95], hairS: 0, skW: 0, hat: 'worn', hR: 'grip', hsR: 1};
+  k.k(378, RISE0, 'l');
+  // E9: she straightens 380-398 out of the reeds, the hat first; the sword comes up at her left side and stands upright 398-408; the scabbard
+  // from the hip into the right hand 388, held low at her right side; both swing onto one axis 409-422 (SHEATHE); in 426-450
   const L1 = (a, b, u) => +lerp(a, b, u).toFixed(1), L2 = (a, b, u) => +lerp(a, b, u).toFixed(2);
   const SH0 = {gF: 0, gB: -58.4, gE: 21.3, gD: 1.01, cB: 90, cR: 0, th: -25, ed: -1, tw: -60};   // the free blade = the on-axis pose at sh .22
-  k.k(380, {hR: 'grip', hsR: 1}).k(388, {scab: 'hand', ...HIP_DIR, hsR: 1})
-    .k(391, {hsR: 0, scB: 95, scE: -32, scR: -80, scOff: .2, aR: [28, 34, .8], pR: [.6, -.4, .4]})
-    .k(394, {scB: 40, scE: 24, scR: -20, scOff: .28, aR: [62, 18, .72]})
-    .k(398, {...F_ST, pos: [0, -.04, 0], rot: [0, 0, 0], tor: [-4, 0, 0], aR: [84, 10, .66], scB: 20, scE: 76, scR: 0, scOff: .3, sh: .22});
-  k.all(every(399, 418, u => { const sv = sm(u);
-    return {scB: L1(20, 90, sv), scE: L1(76, -25, sv), aR: [L1(84, 40, u), L1(10, 34, u), L2(.66, .95, u)], scOff: L2(.3, .12, u), gF: 0, gB: L1(-32, SH0.gB, sv),
-      gE: L1(-50, SH0.gE, sv), gD: L2(.6, SH0.gD, sv), cB: L1(38, SH0.cB, sv), cR: 0, th: L1(-40, SH0.th, sv), ed: -1, tw: L1(0, SH0.tw, sv),
+  const UPR = {gB: -56.8, gE: -6.9, gD: .626, cB: 60, th: 83.5, tw: -60};                          // the sword upright (= SHEATHE.from)
+  const SCL = {scB: 84, scE: -34, scR: 0, scOff: .14, aR: [30, 30, .92]};                           // the scabbard low at her right side
+  k.k(382, RISE0, 'l');      // (still for the first ticks of the shot)
+  { const LB = [[.46, .62, -.24], [.6, -.36, .6]], UB = [[.52, 1.2, -.34], [-.098, .9936, -.057]], SCK = [[388, HIP_DIR], [392, {scB: 92, scE: -34, scR: -60, scOff: .2}], [398, SCL]];
+    for (let t = 383; t <= 398; t++) {
+      const u = sm((t - 382) / 16), g = sm((t - 384) / 14), p = {pos: [0, +lerp(-.5, -.04, u).toFixed(4), 0], tor: [+lerp(-34, -4, u).toFixed(2), 0, 0], head: [+(-6 + 14 * Math.sin(Math.PI * u) * (1 - u)).toFixed(2), 0, 0],
+        fL: lerp3(F_WIDE.fL, F_ST.fL, u), fR: lerp3(F_WIDE.fR, F_ST.fR, u), aR: lerp3([16, 20, .95], SCL.aR, u)};
+      Object.assign(p, t < 398 ? blade(lerp3(LB[0], UB[0], g), slerpDir(LB[1], UB[1], g), {pos: p.pos, yaw: 0, edge: [0, 0, -1]}) : UPR);
+      if (t >= 388) { const i = Math.min(SCK.length - 2, SCK.findLastIndex(([a]) => a <= t)), [ta, A_] = SCK[i], [tb, B_] = SCK[i + 1], v = (t - ta) / (tb - ta);
+        for (const n of ['scB', 'scE', 'scR', 'scOff']) p[n] = +lerp(A_[n], B_[n], v).toFixed(3);
+        p.hsR = t === 388 ? 1 : 0; if (t === 388) p.scab = 'hand'; if (t >= 391) p.pR = [.6, -.4, .4]; }
+      k.k(t, p, 'l');
+    } }
+  k.k(408, {sh: .22});
+  k.all(every(409, 422, u => { const sv = sm(u);
+    return {scB: L1(SCL.scB, 90, sv), scE: L1(SCL.scE, -25, sv), aR: [L1(SCL.aR[0], 40, u), L1(SCL.aR[1], 34, u), L2(SCL.aR[2], .95, u)], scOff: L2(SCL.scOff, .12, u), gF: 0, gB: L1(UPR.gB, SH0.gB, sv),
+      gE: L1(UPR.gE, SH0.gE, sv), gD: L2(UPR.gD, SH0.gD, sv), cB: L1(UPR.cB, SH0.cB, sv), cR: 0, th: L1(UPR.th, SH0.th, sv), ed: -1, tw: L1(UPR.tw, SH0.tw, sv),
       pL: [L2(.55, .9, u), L2(-.35, .3, u), L2(.75, .2, u)], tor: [-4, 0, 0]}; }));
   // the left hand stays on the seated hilt at the click (452) and lets go at 453
   // (12-22g: she holds the sheathed sword across until the lens cut to E10 at 470, where the carry at her side snaps in: it swung
@@ -1024,10 +1057,10 @@ const ka4Lock = t => xLock('ending', t, 'KA4', KA_G[t], [0, -.1, .05], {tor: [0,
   k.k(426, {shW: 1, sh: .22}, 'io').k(450, {sh: .97, aR: [40, 5, .9], pL: [.8, 0, .5]}, 'io').k(452, {sword: 'sheathed', sh: 1}).k(453, {hold: 0, hL: 'open', aL: [34, -70, 1]}, 'l')
     .k(467, {aL: [4, 10, .97], pL: [.55, -.35, .75], shW: 0, sh: 0, tor: [-3, 0, 0], head: [-6, 0, 0]}, 'io')
     .k(468, {...F_TOG, pos: [0, -.02, 0]}).k(469, {}).k(470, {aR: [20, 14, .92], scB: 8, scE: -22, scOff: .2});
-  // E10 the smile (head a little tilted) 476-560
+  // E10 the smile (head a little tilted) 476-560; as she speaks the head turns a little aside at 490, back at 512, aside again at 536
   // (from here to the hat tip every still pose breathes: the chest opens and sinks over about two seconds, the head stays level)
-  k.k(476, {face: 'smile', head: [-4, -4, 6]}).k(495, {head: [-5.4, -5, 6.5], tor: [-.4, 0, .7]}).k(515, {head: [-2.6, -6, 7], tor: [-3.8, 0, 0]})
-    .k(536, {head: [-5.4, -5, 6.5], tor: [-.4, 0, .7]}).k(556, {head: [-4, -4, 6], tor: [-3, 0, 0]}).k(566, {face: 'calm', head: [-6, 0, 2]})
+  k.k(476, {face: 'smile', head: [-4, -4, 6]}).k(488, {head: [-5, -4, 6.3], tor: [-1.4, 0, .4]}).k(496, {head: [-5.4, -10, 7], tor: [-.4, 0, .7]}).k(511, {head: [-3, -10, 7.4], tor: [-3.6, 0, 0]})
+    .k(519, {head: [-2.6, 0, 5], tor: [-3.8, 0, 0]}).k(534, {head: [-5.2, 0, 5], tor: [-.4, 0, .7]}).k(543, {head: [-5, -7, 7], tor: [-1.2, 0, .5]}).k(556, {head: [-4, -4, 6], tor: [-3, 0, 0]}).k(566, {face: 'calm', head: [-6, 0, 2]})
     .k(588, {head: [-7.4, 0, 2], tor: [-.6, 0, .6]}).k(608, {head: [-5.4, 0, 2], tor: [-3.8, 0, 0]});
   // E12: the head lowered 632-640; the turn away 650-700 (the sequence turns the body; the feet step, the hat swaying); her face
   // over her left shoulder 760-774, one open hand chest-high 800-820, the smile 820-846
@@ -1046,15 +1079,17 @@ const ka4Lock = t => xLock('ending', t, 'KA4', KA_G[t], [0, -.1, .05], {tor: [0,
       aL: [+(4 - 11 * go + 6 * past).toFixed(2), +(10 + 4 * go).toFixed(2), .97], aR: [+(20 + 5 * go - 3 * past).toFixed(2), +(14 + 3 * go).toFixed(2), .92]}, 'l');
   }
   k.k(731, {head: [-9.4, 0, 0], tor: [-1, 0, .7]}).k(742, {head: [-5, 0, 0], tor: [-4.6, 0, 0]}).k(760, {head: [-7, 0, 0], tor: [-1.6, 0, .5]})
-    .k(774, {head: [-4, -70, 0], tor: [-3, -20, 0]}, 'io').k(787, {head: [-5.4, -70, 0], tor: [-.8, -20, .6]}).k(800, {head: [-4, -70, 0], tor: [-3, -20, 0]}).k(812, {hL: 'open', aL: [70, -10, .62], frL: 60, pL: [.6, -.4, .5]}, 'io')
-    .k(820, {face: 'smile'}).k(833, {head: [-5.4, -69, 0], tor: [-.8, -20, .6]}).k(846, {head: [-4, -70, 0], tor: [-3, -20, 0]}).k(858, {face: 'calm', aL: [4, 10, .97], frL: 0, pL: [.55, -.35, .75], head: [-4, -46, 0], tor: [-3, -24, 0]}, 'io')
-    .k(880, {head: [-5.6, -46, 0], tor: [-.4, -24, .7]}).k(902, {head: [-3, -45, 0], tor: [-3.8, -24, 0]}).k(925, {head: [-5.6, -45, 0], tor: [-.4, -24, .7]})
-    .k(948, {head: [-3, -44, 0], tor: [-3.8, -24, 0]}).k(972, {head: [-5, -44, 0], tor: [-1, -24, .5]});
-  // E15: the moon gaze: faces it, head up 990-1060
-  k.k(990, {head: [-4, 0, 0], tor: [-2, 0, 0]}, 'io').k(1004, {head: [15, 0, 0]}, 'io').k(1023, {head: [13.6, .6, 0], tor: [1, 0, .7]}).k(1043, {head: [17, 1.4, 0], tor: [-2.8, 0, 0]}).k(1060, {head: [16, 2, 0], tor: [-1, 0, .3]}).k(1070, {head: [4, 2, 0]}, 'io');
+    .k(774, {head: [-4, -70, 0], tor: [-3, -20, 0]}, 'io').k(787, {head: [-5.4, -70, 0], tor: [-.8, -20, .6]}).k(800, {head: [-4, -70, 0], tor: [-3, -20, 0]}).k(812, {hL: 'open', aL: [42, -6, .70], frL: 60, pL: [.6, -.4, .5]}, 'io')
+    .k(820, {face: 'smile'}).k(833, {head: [-5.4, -69, 0], tor: [-.8, -20, .6]}).k(846, {head: [-4, -70, 0], tor: [-3, -20, 0]})
+    .k(858, {face: 'calm', aL: [4, 10, .97], frL: 0, pL: [.55, -.35, .75], head: [-4, -30, 0], tor: [-3, -10, 0]}, 'io').k(881, {head: [0, 0, 0], tor: [-2, 0, 0]}, 'io');
+  // E14: she walks on toward the moon 882-910 (the sequence carries her), seen from behind with the actor; E15 (910-1072) the back of her
+  // head before the moon: the head comes up to it 940-966
+  k.k(882, {}).all(walk(882, 910, {P: 16, s: .5, lean: -3}));
+  k.k(912, {...F_TOG, pos: [0, -.02, 0], rot: [0, 0, 0], tor: [-2, 0, 0], aL: [4, 10, .97], head: [-2, 3, 0]}, 'io').k(926, {head: [-3.4, 4, 0], tor: [-.6, 0, .6]}).k(940, {head: [-2, 4, 0], tor: [-2.6, 0, 0]})
+    .k(966, {head: [15, 1, 0], tor: [0, 0, 0]}, 'io').k(988, {head: [13.6, 1.6, 0], tor: [1.4, 0, .7]}).k(1012, {head: [16.4, 2, 0], tor: [-2.4, 0, 0]}).k(1036, {head: [14.4, 1, 0], tor: [1, 0, .6]}).k(1060, {head: [16, 2, 0], tor: [-1.6, 0, .3]}).k(1071, {});
   // E16: the pivot 1072-1094 (the sequence turns the body): the feet step, the sheathed sword stays at her side (12-22g: it swept flat
   // behind her legs, its hilt through her belly, and flipped back at 1154-1158)
-  k.k(1076, {fL: [.13, .24, -.08], head: [1, 16, 2], tor: [-1.4, 5, .5]}).k(1080, {fL: [.13, .1, -.04], aR: [10, 20, .94], head: [-1, 25, 3], tor: [-1.8, 8, 0]});
+  k.k(1072, {head: [4, 2, 0], tor: [-1, 0, 0]}, 'l').k(1076, {fL: [.13, .24, -.08], head: [1, 16, 2], tor: [-1.4, 5, .5]}).k(1080, {fL: [.13, .1, -.04], aR: [10, 20, .94], head: [-1, 25, 3], tor: [-1.8, 8, 0]});
   k.all(every(1081, 1089, u => ({aR: [+lerp(10, -20, u).toFixed(1), +lerp(20, 24, u).toFixed(1), .94],
     head: [+lerp(-1.2, -3.6, u).toFixed(1), +lerp(25, 7, sm(u)).toFixed(1), +lerp(3, 1, u).toFixed(1)], tor: [-2, +lerp(8, 4, sm(u)).toFixed(1), 0]})));
   k.k(1090, {fR: [-.13, .24, .06], head: [-3.8, 5, .8], tor: [-2, 3.4, 0]}).k(1094, {...F_ST, fR: [-.14, .1, .1], head: [-4, 0, 0], tor: [-2, 0, 0], pos: [0, -.04, 0], aR: [14, 16, .95]});
@@ -1064,16 +1099,18 @@ const ka4Lock = t => xLock('ending', t, 'KA4', KA_G[t], [0, -.1, .05], {tor: [0,
   // the open-palm "let me see" 1160-1196, the closed-lip smile after
   k.k(1160, {}).k(1170, {hL: 'open', aL: [70, 6, .7], frL: 90, pL: [.6, -.4, .5], head: [-2, -4, 3]}, 'io').k(1190, {aL: [74, 4, .72]})
     .k(1200, {aL: [6, 10, .97], frL: 0, head: [-4, 0, 0]}, 'io').k(1206, {face: 'smile'}).k(1216, {});
-  // E17: the hat tip: the left hand to the brim 1216-1232, eyes closed 1240; the bow and the brim pulled down 1290-1330, held; the
-  // face rises under the held brim, eyes open 1360; H_POSE 1372
-  k.k(1232, {hL: 'brim', bwL: 1, bzL: 40, aL: [120, 30, .9], pL: [.7, -.2, .2], frL: 0, head: [-4, 0, 0]}, 'o').k(1240, {face: 'closed'}).k(1257, {head: [-5.4, 0, 0], tor: [.6, 0, .6]}).k(1276, {head: [-3.4, 0, 0], tor: [-2.8, 0, 0]}).k(1290, {head: [-4, 0, 0], tor: [-2, 0, 0]})
-    .k(1330, {tor: [-10, 0, 0], head: [-16, 0, 0], bzL: 24, pos: [0, -.04, 0]}, 'io').k(1350, {tor: [-10, 0, 0], head: [-15, 0, 0]})
-    .k(1360, {face: 'calm', tor: [-2, 0, 0], head: [-6, 0, 0], bzL: 40, pos: [0, -.02, 0]}, 'io').k(1372, FULL(H_POSE));
-  C('ending', k, {cuts: [452, 470], src: 'v 296.5-373.1 (ref/cs_ending.jpg, hr_duel_2_5fps.jpg; hr_design §3.5): the kip-up, the lock, the run and the clash, the aerial duel, the sheathing, the turn away, the moon, the greeting and the hat tip'});
+  // E17: the hat tip: the left hand to the brim 1216-1232, one blink 1284; the body, the head and the hat go down together 1290-1310 until the
+  // brim covers her eyes, held 1310-1338, a little up again to the end; black from 1366. The bow is the head's: the hat itself turns only 8 deg and
+  // sits .06 higher, so that the hair of her crown stays under the brim (at 19 deg its front corner stands .15 above it)
+  k.k(1232, {hL: 'brim', bwL: 1, bzL: 50, aL: [120, 30, .9], pL: [.9, -.5, .2], frL: 0, head: [-4, 0, 0]}, 'o').k(1257, {head: [-5.4, 0, 0], tor: [.6, 0, .6]}).k(1276, {head: [-3.4, 0, 0], tor: [-2.8, 0, 0]}).k(1283, {})
+    .k(1284, {face: 'closed'}, 'l').k(1288, {face: 'smile'}, 'l').k(1290, {head: [-4, 0, 0], tor: [-2, 0, 0]})
+    .k(1310, {tor: [-11, 0, 0], head: [-27, 2, -4], hatT: [-8, 8, .06], pos: [0, -.06, 0]}, 'io').k(1324, {tor: [-10.4, 0, .3], head: [-27.6, 2, -4]}).k(1338, {tor: [-11, 0, 0], head: [-27, 2, -4]})
+    .k(1366, {tor: [-9.6, 0, 0], head: [-25, 2, -4], hatT: [-8, 8, .06]}, 'io').k(1372, {});
+  C('ending', k, {cuts: [206, 222, 240, 256, 274, 292, 306, 378, 452, 470, 882, 1072], fresh: [378], src: 'v 296.5-373.1 (ref/cs_ending.jpg, hr_duel_2_5fps.jpg; hr_design §3.5): the low cut in, five clashes, the run and the clash, the fight in the air, the fall, the sheathing, the turn away, the moon, the greeting and the hat tip'});
 }
 
 // (authoring: the native-key helpers for tools/dev/sim/hr/cine scratch scripts)
-export const _t = {nP, nF, nH, blade, bladeThru, rigOf, toRig, KP, r0Pose, lockPose, LOCK_G, R0_GRIP, hookPose, HOOK, cs1Lock, K1_G, xLock, ke2Lock, KE2_G, ke5Lock, KE5_G, kaPose, KA_G, ka4Lock};
+export const _t = {nP, nF, nH, blade, bladeThru, rigOf, toRig, KP, r0Pose, lockPose, LOCK_G, R0_GRIP, hookPose, HOOK, cs1Lock, K1_G, xLock, ke5Lock, KE5_G};
 
 // ---- export ------------------------------------------------------------------------------------------------------------------
 const ORDER = ['intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending'];

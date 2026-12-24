@@ -1,0 +1,24 @@
+// The picture of the entrance scene: the night (cs0_night); in the lower part of the picture (the ears of the reeds before the lens) sharp from
+// 1.4 blocks on, else sharp everywhere; spilling light, darker corners
+void main() {
+    vec3 c = texture(NightSampler, texCoord).rgb;
+    vec4 glow = texture(GlowSampler, texCoord);
+    // things right before the lens are out of focus (and run over what stands behind them)
+    if (glow.a > 0.004) {
+        vec3 s = vec3(0.0);
+        float own = 0.0, sum = 0.0001;
+        float turn = rlk_hash(floor(texCoord * OutSize)) * 1.2;
+        for (int i = 0; i < 14; i++) {
+            float a = float(i) * 2.39996 + turn, r = sqrt((float(i) + 0.5) / 14.0);
+            vec2 uv = texCoord + vec2(cos(a), sin(a) * OutSize.x / OutSize.y) * r * 0.0085;
+            float w = smoothstep(0.05 / 1.45, 0.05 / 0.95, texture(DepthSampler, uv).r);
+            s += texture(NightSampler, uv).rgb * w;
+            sum += w;
+        }
+        c = mix(c, s / sum, clamp(sum / 14.0 * 1.25, 0.0, 1.0) * (1.0 - smoothstep(0.26, 0.44, texCoord.y)));
+    }
+    c = rlk_screen(c, glow.rgb * (0.90 - 0.55 * rlk_luma(c)));
+    vec2 q = (texCoord - 0.5) * vec2(1.0, 0.92);
+    c *= 1.0 - 0.42 * smoothstep(0.32, 0.74, length(q));
+    fragColor = vec4(c + (rlk_hash(texCoord * OutSize) - 0.5) / 255.0, 1.0);
+}

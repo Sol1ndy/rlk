@@ -5,13 +5,15 @@ boss/scarlet/rig/an/load.mcfunction, the clips' key files and tools/dev/sim/hr/c
 
   contract   the 8 cinematic clips of the manifest == the §4.1 table of tools/dev/plan/combat/hr_design.md: names, lengths, every
              event and its tick ('end' = the length); sq1 / lead_down / lead_stand are gone; a runner, play/ and start/ exist per clip
+  commands   no function of the staged scenes gives `data … entity` a selector that may match several: the server refuses the whole
+             function, and with it the tick's judgement
   handover   the §4.1 hand-over poses on the shipped anchor table (the 8 anchors of the last tick of A against tick 0 of B, b):
              intro 1290 = intro_end 0, intro_end 150 = idle 0, cs1 720 = lead60 0, lead60 / lead5 / lead_re end = g_brim's hold,
-             repel 140 = idle2 0, ending 1372 = ev_give 0 (H_POSE) within 0.03 b; repel 129 = ending 0 (the right hand 0.06 b); repel 0 against g_dive's
+             repel 140 = idle2 0, repel 0 against g_dive's
              last pose: the head and the chest within 0.25 b (the dive's body; the sword is re-gripped on the dive's line: reported)
   states     the hat / sword / scabbard / props states the clips key at the contract's ticks (the key files' stored looks): cs1
-             sheathed at 200 and in her hand from 640 (the cut behind the petal), the bottle 216-500, the hat off 240-258; repel hat off at 84 and on at 139; intro
-             bottle 326-424, cup to 712; ending hat on at 20, sheathed at 452, the scabbard in hand from 388
+             sheathed at 200 and in her hand from 640 (the cut behind the petal), the bottle 216-500, the hat off 240-258; repel the hat on her head throughout; intro
+             bottle 326-424, cup to 712; ending the hat on throughout, sheathed at 452, the scabbard in hand from 388
   tracks     her_tracks.json: the 5 staged clips carry every column for len + 1 ticks, the lead-ins are not staged; her root at
              the table's marks = lane H2's sequence moves (cs1 lock f 2.25, repel 88 over the actor, ending 52 half way, the exchange, ...); no root motion in a
              clip on the ground: the pelvis stays within 0.75 b of the root's axis; the feet never under the floor of the stage
@@ -64,6 +66,11 @@ for gone in ('sq1', 'lead_down', 'lead_stand'):
     ok(gone not in MAN['clips'] and (not f.exists() or 'STAND-IN (H2c)' in f.read_text()), f'contract: {gone} is gone')
 ok(MAN.get('cine_source') == 'tools/scarlet_cine.mjs', 'contract: the clips come from tools/scarlet_cine.mjs')
 
+# ---- commands: `data … entity` takes one entity -----------------------------------------------------------------------------------
+loose = [f'{f.parent.parent.name}/{f.parent.name}/{f.stem}' for f in sorted((DP / 'data/rlk/function/boss/scarlet/seq').rglob('*.mcfunction'))
+         if any('limit=1' not in m for m in re.findall(r'\bdata (?:get|merge|modify|remove) entity (@[ae]\S*)', f.read_text(encoding='utf-8')))]
+ok(not loose, f'commands: every `data … entity` of the scenes names one entity ({loose[:6]})')
+
 # ---- handover: the shipped anchor table -------------------------------------------------------------------------------------------
 AN = {}
 for line in (RIG / 'an/load.mcfunction').read_text().splitlines():
@@ -82,23 +89,18 @@ def gap(a, ta, b, tb, names=None):
 
 
 for a, ta, b, tb in [('intro', 1290, 'intro_end', 0), ('intro_end', 150, 'idle', 0), ('cs1', 720, 'lead60', 0), ('lead60', 56, 'g_brim', 14), ('lead5', 116, 'g_brim', 14),
-                     ('lead_re', 60, 'g_brim', 14), ('ending', 1372, 'ev_give', 0)]:
+                     ('lead_re', 60, 'g_brim', 14)]:      # (the ending's last pose goes into nothing: she stays bowed under the fade to black)
     d = gap(a, ta, b, tb)
     # (idle, 12-22f: its breath keeps the sword hand clear of her chest over the whole loop: 0.037 b off the bare stance, blended in over 5 t)
     ok(d <= (.04 if b == 'idle' else .03), f'handover: {a} {ta} = {b} {tb} (the 8 anchors within {d:.3f} b)')
-# repel 129 = ending 0 (the lethal kick; lane H2 cuts it under the seam's white, where her place also jumps 3.0 -> 4.2): the
-# body within 0.03 b; the right hand is already reaching for the hat in the repel (the pick-up's 4-tick pre-roll from 127), the
-# ending starts with it resting on the brim: within 0.06 b (reported)
-d = gap('repel', 129, 'ending', 0, [a for a in MAN['anchors'] if a != 'hand_r'])
-ok(d <= .03, f'handover: repel 129 = ending 0 (the anchors but the right hand within {d:.3f} b)')
-d = gap('repel', 129, 'ending', 0, ['hand_r'])
-ok(d <= .06, f'handover: repel 129 = ending 0 the right hand {d:.3f} b (the hat pick-up\'s pre-roll; under the seam\'s white)')
-# repel 140 = idle2: hat_on is at 139, so the right hand that set the hat on is still coming down at 140 (the arm turns <= 85
-# degrees a tick): every other anchor is on idle2, the hand within its 3-tick blend (reported)
+# (repel 129 and ending 0 are two pictures: the kick's flash, then the seam's white over a cut to the ending's own stage - she hangs in the air
+# in the one and crouches in the other -, so no anchors are compared there)
+# repel 140 = idle2: she has come down on her feet at 137; the right hand may still be on its way (the arm turns <= 85 degrees a tick):
+# every other anchor is on idle2, the hand within its 3-tick blend (reported)
 d = gap('repel', 140, 'idle2', 0, [a for a in MAN['anchors'] if a != 'hand_r'])
 ok(d <= .03, f'handover: repel 140 = idle2 0 (the anchors but the right hand within {d:.3f} b)')
 dr = gap('repel', 140, 'idle2', 0, ('hand_r',))
-ok(dr <= .7, f'handover: repel 140 the right hand {dr:.2f} b from idle2\'s (leaving the brim: hat_on is 139)')
+ok(dr <= .7, f'handover: repel 140 the right hand {dr:.2f} b from idle2\'s')
 GD = 22        # g_dive's last tick (round V, lane VB: the contract's length 10 -> 22, the same last pose)
 d = gap('repel', 0, 'g_dive', GD, ('head', 'chest', 'hat_crown'))
 ok(d <= .25, f'handover: repel 0 = g_dive\'s last pose (head / chest / crown within {d:.3f} b)')
@@ -131,11 +133,11 @@ ok(span(S['cs1'], 'Sw', 'sheathed') == (200, 639) and S['cs1'][640]['Sw'] == 'ha
 ok(span(S['cs1'], 'Bo', 'hand') == (216, 499), f'states: cs1 the bottle in hand 216-499 ({span(S["cs1"], "Bo", "hand")})')
 ok(all(s['Hat'] == 'worn' for s in S['cs1']), f'states: cs1 the hat stays on her head ({span(S["cs1"], "Hat", "hand")})')
 ok(all(s['Sc'] == 'hip' for c in ('intro', 'intro_end', 'cs1', 'repel', 'lead60', 'lead5', 'lead_re') for s in S[c]), 'states: the scabbard stays at the hip outside the ending')
-ok(span(S['repel'], 'Hat', 'world') == (84, 130) and span(S['repel'], 'Hat', 'hand') == (131, 138) and S['repel'][139]['Hat'] == 'worn', f'states: repel hat off 84, taken up 131, on 139 ({span(S["repel"], "Hat", "world")})')
+ok(all(s['Hat'] == 'worn' for s in S['repel']), 'states: repel the hat stays on her head (the kick lands on its crown)')
 ok(span(S['intro'], 'Bo', 'hand') == (326, 423) and span(S['intro'], 'Cu', 'hand') == (0, 711), f'states: intro the bottle 326-423, the cup to 711 ({span(S["intro"], "Bo", "hand")}, {span(S["intro"], "Cu", "hand")})')
 ok(all(s['Sw'] == 'sheathed' for i, s in enumerate(S['intro']) if not 764 <= i <= 786) and S['intro_end'][66]['Sw'] == 'hand' and S['intro_end'][65]['Sw'] == 'sheathed',
    'states: the sword sheathed through the intro (a hand\'s width out 764-786), drawn at intro_end 66')
-ok(S['ending'][0]['Hat'] == 'world' and S['ending'][20]['Hat'] == 'worn' and S['ending'][19]['Hat'] == 'hand', 'states: ending hat on at 20')
+ok(all(s['Hat'] == 'worn' for s in S['ending']), 'states: ending the hat stays on her head')
 ok(S['ending'][452]['Sw'] == 'sheathed' and S['ending'][451]['Sw'] == 'hand' and span(S['ending'], 'Sc', 'hand') == (388, 1372), f'states: ending sheathed at 452, the scabbard in hand from 388 ({span(S["ending"], "Sc", "hand")})')
 ok(all(S[c][-1]['Hat'] == 'worn' for c in TABLE), 'states: every clip ends with the hat worn')
 
@@ -149,19 +151,18 @@ for c in ('lead60', 'lead5', 'lead_re'):
     ok(TR['clips'].get(c, {}).get('staged') is False, f'tracks: {c} is not staged (the fight is open there)')
 R = lambda c, t: TR['clips'][c]['root'][t]
 # (round W, lane WC: the locks a swordfighter's distance apart - cs1 2.25, the repel 1.95, the ending's lunge 3.5 and run 4.75 -
-# and the exchange on the ground instead of the aerial duel: 204-304 at 4.75, the step in to 4.35 for the overhead; round X:
-# the repel starts 1 b above f 1.4, was 1.0)
-for c, t, want in [('intro', 0, [0, 0, 20.73, 0]), ('intro', 880, [0, 0, 20.73, 180]), ('intro', 1148, [0, 0, 13.5, 180]), ('intro', 1258, [0, 0, 6.5, 180]), ('intro_end', 150, [0, 0, 6.5, 180]),
+# and the exchange in the air 206-306 at 4.75 and u 6.5, in close shots; round X: the repel starts 1 b above f 1.4, was 1.0)
+for c, t, want in [('intro', 0, [0, 0, 20.73, 0]), ('intro', 870, [0, 0, 20.73, 180]), ('intro', 1148, [0, 0, 13.5, 180]), ('intro', 1262, [0, 0, 6.5, 180]), ('intro_end', 150, [0, 0, 6.5, 180]),
                    ('cs1', 0, [0, 0, 9, 180]), ('cs1', 10, [0, 0, 2.25, 180]), ('cs1', 30, [0, 0, 2.25, 180]), ('cs1', 50, [0, 0, 9, 180]), ('cs1', 720, [0, 0, 9, 180]),
                    ('repel', 0, [0, 1, 1.4, 180]), ('repel', 6, [0, 0, 1.95, 180]), ('repel', 36, [0, 0, 1.1, 180]), ('repel', 68, [0, 0, 1.2, 180]), ('repel', 101, [0, 0, 3, 180]),
-                   ('repel', 64, [0, 0, 1.2, 180]), ('repel', 129, [0, 0, 3, 180]), ('repel', 140, [0, 0, 9, 180]), ('ending', 0, [0, 0, 4.8, 180]), ('ending', 22, [0, 0, 5.2, 180]),
-                   ('ending', 52, [0, 0, 4.35, 180]), ('ending', 54, [0, 0, 3.5, 180]),
-                   ('ending', 56, [0, 0, 3.5, 180]), ('ending', 86, [0, 0, 6.6, 180]), ('ending', 190, [0, 0, 4.75, 180]), ('ending', 216, [0, 0, 4.75, 180]), ('ending', 228, [0, 0, 4.75, 180]),
-                   ('ending', 262, [0, 0, 4.35, 180]), ('ending', 286, [0, 0, 4.75, 180]), ('ending', 304, [0, 0, 4.75, 180]), ('ending', 310, [0, 0, 5.3, 180]),
-                   ('ending', 334, [0, 0, 9, 180]), ('ending', 1154, [0, 0, 4.5, 180]), ('ending', 1372, [0, 0, 4.5, 180])]:
+                   ('repel', 64, [0, 0, 1.2, 180]), ('repel', 129, [0, 0, 3, 180]), ('repel', 140, [0, 0, 9, 180]), ('ending', 0, [0, 0, 4.7, 180]), ('ending', 19, [0, 0, 2.9, 180]),
+                   ('ending', 50, [0, 0, 4.1, 180]), ('ending', 54, [0, 0, 3.5, 180]), ('ending', 90, [0, 0, 7.2, 180]), ('ending', 118, [-6.5, 0, -1, 0]), ('ending', 166, [0, 0, 13.3, 180]),
+                   ('ending', 181, [0, 0, 11, 180]), ('ending', 187, [0, 0, 4.75, 180]), ('ending', 190, [0, 0, 4.75, 180]), ('ending', 206, [0, 6.5, 4.75, 180]), ('ending', 304, [0, 6.5, 4.75, 180]),
+                   ('ending', 334, [0, 0, 10.5, 180]), ('ending', 378, [0, 0, 9, 180]), ('ending', 700, [0, 0, 9, 0]), ('ending', 910, [2.2, 0, 4.9, 0]), ('ending', 1072, [0, 0, 9, 0]),
+                   ('ending', 1154, [0, 0, 4.5, 180]), ('ending', 1372, [0, 0, 4.5, 180])]:
     ok(all(abs(a - b) < 1e-6 for a, b in zip(R(c, t)[:3], want[:3])) and abs((R(c, t)[3] - want[3]) % 360) < 1e-6, f'tracks: her root at {c} {t} = ST{tuple(want[:3])} yaw {want[3]} ({R(c, t)})')
-# (HF-B, HB-01) the throw's root arcs 0.6 b (seq.py toss; her pelvis rides its own path over the actor's shoulder)
-d88 = R('repel', 88); ok(abs(d88[1] - 0.59) < .01 and abs(d88[2] - 1.983) < .01, f'tracks: repel 88 the root on its low arc ({d88})')
+# the throw's root glides on the ground (seq.py toss; her pelvis rides its own path over the actor's shoulder)
+d88 = R('repel', 88); ok(abs(d88[1]) < .01 and abs(d88[2] - 1.983) < .01, f'tracks: repel 88 the root on the ground under her ({d88})')
 for c in STAGED:
     t = TR['clips'][c]; worst = 0; low = 9
     for i in range(TABLE[c][0] + 1):
@@ -172,7 +173,7 @@ for c in STAGED:
     ok(low >= -.012, f'tracks: {c} soles and pelvis never under the root\'s floor ({low:+.3f} b)')
 
 # ---- contacts --------------------------------------------------------------------------------------------------------------------------
-ok(len(TR['contacts']) == 15, f'contacts: 15 rows judged by the builder ({len(TR["contacts"])})')
+ok(len(TR['contacts']) == 19, f'contacts: 19 rows judged by the builder ({len(TR["contacts"])})')
 for c in TR['contacts']:
     ok(c['worst'] <= c['tol'], f'contacts: {c["id"]} ({c["clip"]} {c["ticks"][0]}-{c["ticks"][1]}, {c["kind"]}) {c["worst"]} b <= {c["tol"]}')
 RIM_R = {'cup': .074, 'bottle': .0}    # tools/scarlet_geometry.mjs CUP.r; the bottle's mouth is its rim centre

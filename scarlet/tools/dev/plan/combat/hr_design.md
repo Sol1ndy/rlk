@@ -303,7 +303,7 @@ Unparriable: `ult` 2, `a9`, `a10`, `hcut`, `blue`, `kcut`, `mx` X, `q` pillar. H
 **Length**: 1440 t = 72 s = 0.71 × the video. The arrival and establishing shots I1-I4 run at 0.43 × (our arena has no
 stair approach and the first second is the arrival blindness); every dialogue shot runs at 0.8-0.9 × with each line on
 screen ≥ 0.8 × its video span (typed subtitles, no voice, still read at the video's pace); the leap, landing, draw and
-stance run at ≈ 1.0 ×. All 20 shots and 11 lines are kept in order. The skip (window `#sq` 20-1270) jumps to 1290 =
+stance run at ≈ 1.0 ×. The 11 lines are kept in order. The skip (window `#sq` 20-1270) jumps to 1290 =
 shot I18 = line 11, as the original's skip does: 7.5 s remain.
 **Stage** (fixed): origin `P0` = `start` + 6.0 b along the bearing start → `SEAT_POS` (7.5°) = W(881.28, 201, 25.55).
 At tick 0 the avatar is moved from `start` to `P0` (`tp` + `view/sync`, under the blindness) — the one avatar teleport.
@@ -311,28 +311,25 @@ The actor's clip starts 6.0 b behind (`shift` f −6.0 = `start`: the CS0 clip a
 Her seat is at `ST(0, 0, 20.73)`; she, the seat and the moon are on the stage axis, so every camera on the axis behind
 her target sees her against the moon. Boss invulnerable, bars off, no hazards.
 
-| shot | `#sq` | camera (eye → look) | her (clip `intro`; position `f` on the stage axis) | actor (clip `cs0`) | line · effects · sounds |
+| shot | `#sq` | picture | her (clip `intro`; position `f` on the stage axis) | actor (clip `cs0`) | line · sounds |
 |---|---|---|---|---|---|
-| I1 arrival | 0-60 | A follow: `ST(0.6, 1.9, −9.0)` → `ST(0.6, 1.7, −4.5)` (linear 20-60), look `ST(0, 1.4, actor f + 3)` | seated on `seat_rock` at f 20.73, back to the actor, facing the moon; cup in the right hand, bottle on the rock, hat worn, sword sheathed | walks in f −6.0 → −3.0 (20-60, 0.075 b/t), the sword low in the right hand, point down | `arrive_rift` behind the actor 0; `cs0_wind`; `ambient_p1`; steps `block.grass.step` 0.25 / 12 t |
-| I2 side track | 60-110 | B: `ST(−7.0, 1.2, −3.5)` → `ST(−7.0, 1.2, −0.5)` (60-100), look `ST(0, 1.2, same f)` | — | walks f −3.0 → 0.0 (60-100), stops, looks ahead (100-110) | steps; (the video's bamboo foreground has no counterpart) |
-| I3 moon | 110-170 | A: `ST(−3.0, 1.5, 14.0)`, look pans W`MOON_POS` − (6, 0, 0) → `MOON_POS` | — | idle | one `petal_big` (whole) falls through the frame 150-170, 1.5 b before the lens; `block.cherry_leaves.fall` 0.3 at 150 |
-| I4 petal on her hand | 170-250 | B: `HR(0.9, 0.75, 0.9)`, look `HR(0.25, 0.62, 0.35)` (the right hand on her knee) → tilt to the hilt `HR(0.3, 0.8, 0.1)` 220-236 → the brim `HR(0, 1.55, 0)` 236-250 | still; the petal lands on her hand 190 (follows `hand_r`), rolls off 206-216 | idle | — |
-| I5 profile | 250-320 | A: `HR(1.1, 1.45, 0.25)` → drifts 0.1 b forward, look `HR(0, 1.6, 0.05)` | still, speaks | idle | **1** at 258 (54 t) |
-| I6 bottle | 320-410 | B: `HR(−0.55, 0.5, −0.7)`, look `HR(−0.35, 1.05, 0.5)` (the bottle against the moon) | left hand takes the bottle 326 (rock `bare`), lifts 334-350, pours into the cup 352-384, lowers 388-404 | idle | **2** at 340 (60 t); `cs0_pour` 356 |
-| I7 cup | 410-460 | A: `HR(0.9, 0.6, 0.5)`, look `HR(0.45, 0.28, 0)` (the rock top) | sets the bottle down 414-424 (rock `bottle`), turns the cup in her right hand 430-456 | idle | `block.decorated_pot.insert` 0.3 p 1.8 at 424 |
-| I8 cup to the moon | 460-536 | B: `HR(0.75, 1.0, −0.9)`, look W`MOON_POS` | raises the cup toward the moon 470-500 (the cup crosses the disc), holds | idle | **3** at 462 (60 t); `moon_halo` `p1b` 474-530; `block.amethyst_block.chime` 0.3 p 1.2 at 486 |
-| I9 over her shoulder | 536-666 | A: `HR(−1.6, 1.5, −2.2)` → `HR(−1.3, 1.45, −1.8)` (slow push), look `HR(0.2, 1.3, 0.6)` | arm out with the cup 536-590, brings it back 592-600, drinks 600-650 (head back), lowers 650-664 | idle | **4** at 540 (84 t); `entity.generic.drink` 0.35 p 1.3 at 612 |
-| I10 the guest | 666-750 | B: `ST(0.45, 1.75, −0.9)`, look `ST(0, 1.5, 20.7)` (over the actor's right shoulder) | (far, tiny) sets the cup down 700-712 (rig `cup none`, rock `set`) | lifts the head toward her 670-690, a half step and stop 690-700 | **5** at 690 (130 t, two pages, runs to 820 over I11 and into I12 as in the video) |
-| I11 hand on the sword | 750-790 | A: `HR(0.7, 0.85, 0.6)`, look `HR(0.3, 0.8, 0.1)` | both hands on the sheathed sword at her right hip (the scabbard stays `hip`): the right hand grips its throat 756, the left thumb pushes the guard and slides the blade a hand's width out and back: a white glint 764-786 | idle | `glint {c:5}` at `scabbard_mouth` 770; `item.armor.equip_chain` 0.3 p 1.4 at 758 |
-| I12 against the moon | 790-910 | B: `ST(0, 0.25, 16.0)`, look `HR(0, 1.5, 0)` (low, 4.7 b before her: her silhouette inside the moon disc) | stands up on the rock 792-820, turns to the actor 840-880 (yaw by the sequence), hat brim low | idle | **6** at 838 (64 t) |
-| I13 smile | 910-970 | A: `ST(0.25, 1.75, 19.3)`, look `HR(0, 1.7, 0)` | `face smile` 912, a small head tilt 930-950 | idle | **7** at 906 (44 t; starts on I12's tail as in the video) |
-| I14 the field | 970-1040 | B: W(878, 204.5, 2), look W(858, 203, 14) (the west grove; neither figure in frame) | — | idle | **8** at 980 (44 t); `petals_drift`; `block.cherry_leaves.fall` 0.3 at 990 |
-| I15 walk, hat tipped | 1040-1230 | A: `ST(0, 1.3, 9.5)`, look `HR(0, 1.4, 0)` | steps off the rock 1040-1052 (rock and props removed 1052), walks f 20.7 → 13.5 (1052-1148, 0.075 b/t, `walk`) with the right hand on the brim; stops 1148; tips the hat back 1160-1180 (face visible, smiling); the sword stays sheathed at the hip | idle | **9** at 1044 (90 t); **10** at 1140 (70 t); steps |
-| I16 leap | 1230-1260 | B: `ST(0.8, 0.3, 8.5)`, look follows her (`facing entity`, eyes) | crouch 1230, `mv/leap` f 13.5 → 6.5 (1234-1258, apex 4.5 b) | head follows her up 1236-1250, a guarded half step back (shift f −0.3) 1250-1258 | `entity.breeze.jump` 0.5 at 1234; `afterimage` 1236 / 1244 |
-| I17 landing | 1260-1290 | A: `ST(1.6, 0.5, 4.2)`, look `HR(0, 0.9, 0)` | lands crouched under the hat 1258, one hand on the ground, holds, rises a little 1276-1290 | raises the sword into a middle guard 1262-1284 | `entity.generic.big_fall` 0.4 + `dust_ring {r:12}` at 1258 |
-| I18 under the brim | 1290-1350 (`intro_end` 0-60) | B: `HR(0.15, 1.35, 1.0)`, look `HR(0, 1.62, 0)` | speaks; lifts the brim 1330-1346 (eyes) | guard, still | **11** at 1294 (62 t). **Skip target** |
-| I19 draw, stance | 1350-1406 | A: `HR(0.4, 1.4, 1.6)` → `HR(0.6, 1.3, 3.2)` (pull back 1350-1400), look `HR(0, 1.3, 0)` | smile 1350; **draws** 1356 (left hand, cross-draw; the blade upright before her 1358-1378); swings into the stance 1380-1400 (sword out low to her left, the hat dipping); the right hand steadies the scabbard at the hip through the draw | steps back to shift 0 by 1400, guard | title 「홍련」 / 「월하곡」 at 1356; `glint {c:5}` at `blade_tip` + `qi_arc {r:18,c:1}` 1356; `item.trident.return` 0.6 p 0.9 at 1352, `entity.player.attack.sweep` 0.6 p 1.4 at 1356 |
-| I20 back to the player | 1406-1440 | B: `ST(0.6, 1.8, 3.0)` → `ST(0, 2.6, −3.4)` (arc over the actor 1406-1436 = the F5 camera's place), look `ST(0, 1.5, 6.5)` | stance (`idle`) at f 6.5, facing the actor | ready stance → idle pose 1430-1440 | music 1 at 1420; bars on + the HP ramp at 1440 (control) |
+| I1 arrival | 0-75 | behind the walking actor the lens rises and looks up; the moon comes down between the two slabs (black to 34) | seated on `seat_rock` at f 20.73, back to the actor; cup, bottle, hat | walks in f −6.0 → 0 | steps every 12 t |
+| I2 side track | 76-109 | along the right side of the actor; blurred bamboo and ears of reed pass right before the lens | — | walks, stops 100-110 |  |
+| I3 one shot | 110-249 | the great moon with a cherry bough → after one petal to the left, past two bamboos and a mossy rock → the petal grazes the cup (205-212) → up to her chin (`I3_RAIL`, `PETAL`) | still | idle | `block.cherry_leaves.fall` |
+| I5 profile | 250-319 | her profile under the brim | speaks | idle | **1** at 258 |
+| I6 bottle | 320-403 | the bottle on the rock, up with the hand; the bottle, the stream and the cup before the blurred moon | takes the bottle 326, pours 360-388 | idle | **2** at 340 |
+| I7 cup | 404-459 | the hand that sets the bottle down, round to the hand that turns the cup | sets it down 414-424, turns the cup | idle |  |
+| I8 cup to the moon | 460-535 | her eye: the brim leaves the picture upward, the moon comes in | raises the cup: its rim touches the lower edge of the moon | idle | **3** at 462 |
+| I9 over her shoulder | 536-651 | behind her right shoulder, slowly back; the blurred moon and the slabs behind | holds the cup out, drinks 600-650 | back at f −1.6 from 640 | **4** at 540 |
+| I10 the guest | 652-689 | the actor steps in from the right as a black shape; far off the moon and the slabs | far | walks 652-674, looks up 677-692 |  |
+| I10b · I11 | 690-820 | her face → both hands on the sword, white light between the fingers → up with her as she stands | the right hand on the throat 756, the guard pushed 764, stands up 792-820 | idle | **5** at 690 |
+| I12 in the moon | 821-871 | her black outline in the moon between two rocks, bamboo, leaves, white ears; no line | turns to the actor 830-870 | idle |  |
+| I13 smile | 872-983 | her face from below, the great blurred moon beside her cheek | smiles | idle | **6** at 872 · **7** at 938 |
+| I14 the field | 984-1039 | she on the left looks out over the field: cherries, lanterns, the slabs, a corner of the moon; the lens draws back, one gust goes over the reeds | speaks | idle | **8** at 986 |
+| I15 before the moon | 1040-1225 | from the front, the great moon (44 b) behind her, black cliffs and bamboo at the sides, one shot | steps off the rock, walks 1052-1148 to f 13.5, one turn, tips the hat, crouches | idle | **9** at 1044 · **10** at 1140 |
+| I16 the leap | 1226-1289 | one shot: up, gone in blue mist (1240-1252), down out of rays, the landing that throws up earth and leaves, the head slowly up | `mv/leap` f 13.5 → 6.5 (1222-1262, apex 10 b) | head after her, half a step back 1254-1263, middle guard 1266-1286 | the landing 1262 |
+| I18-I20 under the brim | 1290-1439 | one shot: the mouth under the brim → the eyes → the light running down the upright blade → the stance → back over the ears of the reeds behind the player (black for 5 t) | draws 1356, stance 1380-1400 | steps forward 1390-1400 | **11** at 1294. **Skip target** 1290 |
+The set of the scene (cards of the font `rlk:intro`, the moon's places, the effects `rlk:cs0` and `rlk:cs0_close`, the light on the figures) is in `tools/mboss_scarlet/intro_set.py`; the lenses are in `seq.py` `build_intro`.
 Distances: 26.7 b (I1, from `start`) → 20.7 (I2-I14, from `P0`) → 13.5 (end of I15) → **6.5 b** at control (as today's 6.5-6.8).
 Skip: clear lines / wind / props / rock; she → f 6.5 crouched (I17's last pose), `#sq` 1289; the actor clip shows its
 tick 1290 (guard) by itself. Reload → `#sq` 1440's end state.
@@ -353,7 +350,7 @@ Skip window 40-560 → jumps to `#sq` 566 (the wipe's end, line 15 next), as the
 | S7 the bottle | 276-339 | her face from the front, the moon behind on her left (`S7_MOON`, 276-499) | raises her head, smiles, holds the bottle out to the lens 299-316 (channel `botS`: 1.5 times its size, 216-499) | — | — |
 | S8 the refusal | 340-379 | the actor | — | lays the sword across 342-351, sweeps it past the face up to the left 351-358, lowers the arm 364-384 | — |
 | S9 the drink | 380-499 | one shot | closes and opens her eyes, takes the bottle back 398-410, turns 78° to the right, looks down at it 424-444, drinks 458-499 | — | `entity.generic.drink` 0.35 p 1.2 at 464, 478 |
-| S10 under the brim | 500-639 | the brim covers the upper half of the picture; the lens draws back a little 607-619. `rlk:cs1_petal` from 604: a petal comes in from the upper left, lies over and turns 608-621, opens and fills the picture 620-643; what lies behind loses its focus 617-624 and then stands still | the bottle gone 500, wipes her mouth 503-552, lowers the hand to 584 | — | **15** at 586, **16** at 634. **626**: the real field, sky and moon turn red behind the petal (look `crimson`, rig `phase p2`) |
+| S10 under the brim | 500-639 | seen through `rlk:cs1_under` (the middle of the picture enlarged 2.2 times): the hat pulled down over her eyes covers the upper half of the picture, below it her mouth, her chin and the sleeve; the lens draws back a little 607-619. `rlk:cs1_petal` from 604: a petal comes in from the upper left, lies over and turns 608-621, opens and fills the picture 620-643; what lies behind loses its focus 617-624 and then stands still | the bottle gone 500, wipes her mouth 503-552, lowers the hand to 584 | — | **15** at 586, **16** at 634. **626**: the real field, sky and moon turn red behind the petal (look `crimson`, rig `phase p2`) |
 | S13 the cut | 640-720 | the lens over the field, hidden by the petal. 642-650 a line of light grows along its fold. `rlk:cs1_cut` from 650: the petal in inverted colours for a tick, black, red and pink bars, 656 the field inverted for a tick, its two halves slipped along the slant by .605 of the height; 657-663 the silver field flares white-lilac and settles; 660-674 the halves slide together; 663-680 the red wave runs from her to the lens; 681-691 the brightest red. From 696 on the picture is the real one, 698 the effect is taken off | low pose after the cut from 640, half up 700-720 | stands with the sword lowered from 641, stance 700-720 | 656 petals burst round her (font `rlk:phase`), a storm of petals to 690; the cut 648, a far explosion 667, silence 684-706, music 2 at 706, a short black at 716 |
 The lenses are in `seq.py` (`build_cs1`, `cs1_change_cam`), the effects in `tools/post_fx/phase_front.py` and `phase.py`. In a client without them (a shader mod) a white card covers 649-653; the camera, the red field, the burst and the sounds are the same.
 Distances: 9.0 (S1) → 1.5 (lock, K1 0.75 from each) → 10.2 (S3, she 9.0, the actor −1.2) → 9.0 from 80 to the end.
@@ -441,18 +438,18 @@ arbitrary tick. Registry: `intro` 1450 (CS0 1440 + 10), `death` 1494 (1372 + 120
 ### 4.1 Her cinematic clips (H2, `scarlet_cine.mjs`; 8 clips; events are contract, `api.CLIPS_PLAN`)
 | clip | len (was) | events |
 |---|---|---|
-| `intro` | 1290 (554) | l1 258, take_bottle 326, pour 352, l2 340, bottle_down 414, l3 462, raise 470, l4 540, drink 600, l5 690, cup_down 700, grip 756, glint 764, stand 792, l6 838, turn 840, l7 906, smile 912, l8 980, off_rock 1040, l9 1044, walk 1052, l10 1140, stop 1148, tip 1160, crouch 1230, leap 1234, land 1258, end 1290 |
+| `intro` | 1290 (554) | l1 258, take_bottle 326, pour 352, l2 340, bottle_down 414, l3 462, raise 470, l4 540, drink 600, l5 690, cup_down 700, grip 756, glint 764, stand 792, l6 872, turn 830, l7 938, smile 944, l8 986, off_rock 1040, l9 1044, walk 1052, l10 1140, stop 1148, tip 1190, crouch 1211, leap 1222, land 1262, end 1290 |
 | `intro_end` | 150 (86) | l11 4, brim 40, smile 60, draw 66, stance 90, music 130, end 150 (`#sq` − 1290; tick 0 = the skip's target pose: crouched from the landing, hat low) |
 | `cs1` | 720 (213) | lunge 6, lock 10, push 30, leap 34, land 50, l13 110, sheathe 200, bottle 216, l14 232, smile 280, raise 300, offer 404, drink 458, props_off 500, wipe 506, l15 586, recolour 626, l16 634, slash 650, music 706, end 720 |
 | `lead60` | 56 (new; replaces `sq1`) | rise 0, stand 20, brim 40, end 56 |
 | `lead5` | 116 (new; replaces `lead_stand`) | stagger 0, back 8, refill 60, glow 84, brim 100, end 116 |
 | `lead_re` | 60 (new) | refill 10, brim 44, end 60 |
-| `repel` | 140 (104) | lock 0, heave 22, wide 26, grab 36, strike 49, cut1 56, cut2 62, hook 70, throw 78, hat_off 84, over 88, land 101, lie 104, kick 129, roll 133, hat_on 139, end 140 |
-| `ending` | 1372 (1042) | up 6, hat_on 20, raise 28, lunge 50, graze 52, lock 56, burst 70, shove 80, back 116, run 150, clash 190, rise 204, a1 228, a2 262, a3 286, a4 298, off 304, fly 314, land 334, scab_up 388, swing 398, l17 420, music 420, sheathe 426, sheathed 452, l18 486, l19 628, head_down 640, turn 650, l20 716, look_back 760, hand 800, l21 910, gaze 990, pivot 1072, l22 1082, walk 1094, stop 1154, gesture 1160, brim 1216, l23 1230, eyes 1240, pull 1290, open 1360, end 1372 |
+| `repel` | 140 (104) | lock 0, heave 22, wide 26, grab 36, strike 49, cut1 56, cut2 62, hook 70, throw 78, over 88, land 101, float 118, kick 129, feet 137, end 140 |
+| `ending` | 1372 (1042) | cut_in 12, up 24, raise 28, lunge 50, lock 56, burst 70, shove 80, wheel 94, run 150, clash 190, rise 206, a1 228, a2 262, a3 286, a4 298, off 306, land 334, scab_up 388, swing 398, l17 420, sheathe 426, sheathed 452, l18 486, music 616, l19 628, head_down 640, turn 650, l20 716, look_back 760, hand 800, l21 910, gaze 990, pivot 1072, l22 1082, walk 1094, stop 1154, gesture 1160, brim 1216, l23 1230, eyes 1240, pull 1290, open 1360, end 1372 |
 Removed: `sq1`, `lead_down`, `lead_stand`. Hand-over poses: `intro` 1290 = `intro_end` 0; `intro_end` 150 = `idle`; `cs1`
 720 = `lead60` 0 (the post-slash pose); the three lead-ins end in `g_brim`'s hold (`g_tell` starts from it); `repel` 0 =
-`g_dive`'s last pose (head down, blade down, 1 b up; no longer `LOCK`); `repel` 129 = `ending` 0 (on her back, hat
-beside her); `repel` 140 = `idle2`; `ending` 1372 = `H_POSE`. Props and states keyed in the clips as today: `cup` /
+`g_dive`'s last pose (head down, blade down, 1 b up; no longer `LOCK`); `repel` 129 and `ending` 0 are two pictures (the kick's
+flash, then the seam's white); `repel` 140 = `idle2`; `ending` 1372 = the bow of the hat tip, held under the fade to black. Props and states keyed in the clips as today: `cup` /
 `bottle` (hand / rock / none), hat (worn / world / hand), sword (hand / sheathed), `face`. The scabbard stays `hip` in
 every clip but `ending` (388-452, `hand`). Quiet beats may key every 2-4 t; the draw, the throw, the kip-up, the hat
 swing and every cut are keyed every tick.
@@ -481,14 +478,18 @@ back-flip, the aerial duel) leave it.
 | KH | `repel` 49 | `ST(0, 2.20, 1.10)` | the actor's hilt on her hat crown (her anchor `hat_crown` is there) |
 | KS | `repel` 70-78 | `ST(0.20, 1.50, 1.60)` | her sword forearm over the actor's right shoulder |
 | KT | `repel` 88 / 101 | `ST(0.28, 1.4, 2.0)` / `ST(0, 0.25, 3.0)` | her pelvis over the actor's right shoulder (HF-B: 0.3-0.6 b over it, the actor's hands on her sword forearm) / on the ground (head toward +f) |
-| KK | `repel` 129 | `ST(0, 0.35, 2.7)` | the actor's right foot on her flank |
-| KG | `ending` 52 | `ST(0, 2.05, 2.95)` | the actor's blade tip on the near edge of her brim |
-| KE2 | `ending` 56-80 | `ST(0, 1.5, 2.2)` | blade lock (X) |
-| KE5 | `ending` 190-204 | `ST(0, 1.5, 3.45)` | blade lock (X) |
-| KA1 | `ending` 228 | `ST(0, 1.45, 3.5)` | round W, on the ground: her diagonal cut on the actor's block |
-| KA2 | `ending` 262 | `ST(0, 1.85, 3.05)` | her overhead cut on the actor's raised horizontal guard (she has stepped in to f 4.35) |
-| KA3 | `ending` 286 | `ST(0, 1.25, 3.55)` | cut on cut (the big flash) |
-| KA4 | `ending` 298-304 | `ST(0, 1.5, 3.45)` | blade lock (X), then both push off |
+| KK | `repel` 129 | `ST(-0.02, 1.24, 1.84)` | the actor's right foot on the crown of her hat as she hangs before him |
+| KE2 | `ending` 56-58 | `ST(0, 1.5, 2.2)` | the first clash (X), the hard one |
+| KL2 | `ending` 62-63 | `ST(0.14, 1.64, 2.3)` | clash, high |
+| KL3 | `ending` 70-71 | `ST(-0.1, 1.42, 2.14)` | clash, the hard one with the arch of lightning |
+| KL4 | `ending` 74 | `ST(0.1, 1.3, 2.26)` | clash, low |
+| KL5 | `ending` 77-80 | `ST(0, 1.52, 2.2)` | clash, blade lock (X), then the shove |
+| KE5 | `ending` 190-204 | `ST(0, 1.5, 3.45)` | blade lock (X) after the burst |
+| KA1 | `ending` 228-230 | `ST(0, 7.95, 3.5)` | in the air (her root at u 6.5, f 4.75): her diagonal cut on the actor's block |
+| KA5 | `ending` 248-249 | `ST(0.05, 7.9, 3.45)` | a quick one |
+| KA2 | `ending` 262-264 | `ST(0, 8.35, 3.3)` | her overhead cut on the actor's horizontal guard |
+| KA3 | `ending` 286-288 | `ST(0, 7.75, 3.5)` | cut on cut (the big flash) |
+| KA4 | `ending` 298-304 | `ST(0, 8.0, 3.45)` | the upright lock, then thrown apart |
 
 Round W (lane WC, `w_brief.md` §4.5 / §4.6): every lock / clash keeps a swordfighter's distance — her root 1.3 b beyond the
 contact, the actor's hilt 0.55 b before it (`tools/player_motion/cine/clips.mjs` LOCK_OFF): the torso axes >= 1.5 b apart
@@ -518,7 +519,7 @@ Both figures' points, her side from `her_tracks.json`, the actor's from its mani
 | KT.grip_r | 78-96 | sword forearm | `hand_r` (the fist with the sword hooked over it) | 0.15 b |
 | KT.grip_l | 86-91 | sword forearm | `hand_l` (round her wrist; 79-85 it reaches for it, 92-97 it lets go) | 0.15 b |
 | KT.over | 84-92, at her highest pelvis | `pelvis` | `shoulder_r` | 0-0.6 b over it, ≤ 0.5 b off it on the floor plane |
-| KK.kick | 129 | `pelvis` | `foot_r` | 0.50 b |
+| KK.kick | 129 | `hat_crown` | `foot_r` | 0.20 b |
 
 The throw (78-101, HF-B): her root arcs only 0.6 b (`seq.py` `toss`); her pelvis rides its own path onto the actor's back and
 over its right shoulder, low (0.34 b over it at 88), head first, face up; the actor bends forward with the hips back under

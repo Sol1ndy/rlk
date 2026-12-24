@@ -702,8 +702,9 @@ for key in api.GAUNTLETS:
     check(not st, f'{key}: no trail card stands at a cut\'s station (round V drew the cut there before she came)')
 
 # ----------------------------------------------------------------------------- the scenes: the light of the player's stand-in
-# the cuts of the counter scene and of the last duel (seq.actor_cut): {uid: (sequence, its clip, the ticks of its hit)}
-SCENE_CUTS = {'rc1': ('repel', api.ev('repel', 'cut1')), 'rc2': ('repel', api.ev('repel', 'cut2')), 'ec': ('ending', 121)}
+# the cuts of the counter scene (seq.actor_cut): {uid: (sequence, its clip, the ticks of its hit)}; the last duel has none: its blades meet, and
+# the light of that is on the screen (rlk:clash_*)
+SCENE_CUTS = {'rc1': ('repel', api.ev('repel', 'cut1')), 'rc2': ('repel', api.ev('repel', 'cut2'))}
 _act = json.loads(api.ACTOR_MANIFEST.read_text(encoding='utf-8'))
 
 

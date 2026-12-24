@@ -37,6 +37,7 @@ VANILLA = [
     ('lang/*.json', '비운 글: 탈것 안내(플레이어는 늘 좌석에 앉아 있다) · 관전자 메뉴(컷신의 카메라)'),
     ('textures/gui/sprites/hud/*', '투명한 바닐라 HUD: 이 게임의 HUD 가 대신한다(heart/vehicle_* 는 타고 있는 좌석의 체력)'),
     ('textures/gui/sprites/spectator/*', '투명한 관전자 메뉴의 그림(컷신 중에 숫자 키를 누르면 뜬다)'),
+    ('textures/environment/celestial/moon/new_moon.png', '투명한 그믐달: 전장의 하늘은 늘 그믐이고 달은 글리프 카드다(바닐라 그믐달은 하늘 꼭대기에 네모난 자국으로 보인다)'),
     ('textures/gui/sprites/boss_bar/white_*', '투명한 흰 보스바: 글자만 쓰고 막대는 글꼴 rlk:bossbar 가 그린다'),
     ('textures/misc/enchanted_glint_item.png*', '퍼펙트 패링 때 칼의 금빛 반짝임'),
     ('post_effect/entity_outline.json', '빛나는 몸의 윤곽선: 바깥이 검어지는 바닐라의 줄 대신 빛의 선(tools/build_post_fx.py)'),

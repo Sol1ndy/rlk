@@ -38,11 +38,8 @@ export const SUPPORTS = {stone: SUP};
 export const HAT_REST = {side: {t: [1.00, .02, -.35]}, leg: {t: [-1.00, .02, -.40]}, face: null, hold: {t: [-1.25, .02, .55]}};
 // the source spots (S2a's hwP values) that map onto them; any other world-hat value outside a flight is a build error
 const HAT_SOURCE = [[[.95, .02, -.35], 'side'], [[-1.05, .02, -.5], 'leg'], [[0, .52, .96], 'face'], [[-1.25, .02, .55], 'hold']];
-// the thrown path: repel 84-101 (H2c 11-11: from the hat on her head at 83, as she goes over the actor's shoulder, to the hold spot
-// as she lands); P'(t) = A' + (B' - A') u + K_ARC (P(t) - (A + (B - A) u)), u = (t - t0) / (t1 - t0)
-export const HAT_FLIGHTS = {
-  repel: {t0: 84, t1: 101, from: {state: 'worn', t: 83}, to: {spot: 'hold'}},
-};
+// the thrown paths of the hat (clip -> its ticks, where from, where to): P'(t) = A' + (B' - A') u + K_ARC (P(t) - (A + (B - A) u)), u = (t - t0) / (t1 - t0)
+export const HAT_FLIGHTS = {};
 export function setHatFace(spot) { HAT_REST.face = spot; }
 // lane H1c (11-11): grog_in, the balance break (hr_design.md §1.4): the hat leaves her head as she topples backward (6) and lands on
 // DOWN's spot beside her right leg (10), where `down` and `kipup` expect it
@@ -167,9 +164,9 @@ const KNEEL = {pos: [0, -.29, -.02], rot: [-25, 0, 0], tor: [-55, -10, 0], head:
 // torso, and the grip comes forward with the kip (a grip left in the yaw frame would let the shoulder swing past it)
 const KNEEL_BLADE = {gF: 0, gB: -82, gE: -24, gD: .62, cB: -115, cR: 0, th: -12, ed: -1, tw: 0};
 export const IAI_DELTA = 14;
-// H2c (11-11): the ending's sheathe (hr_design §3.5 E9): the scabbard swung down 398-418 while the left hand brings the blade onto its
+// H2c (11-11): the ending's sheathe (hr_design §3.5 E9): the scabbard swung down 408-422 while the left hand brings the upright blade onto its
 // axis (t1 = the builder's probe tick: SH0'), held on it to 426, slid in 426-450, seated 452; the patch ramps the free blade to SH0'
-export const SHEATHE = {clip: 'ending', t0: 398, t1: 418, t2: 426, out: 460};
+export const SHEATHE = {clip: 'ending', t0: 408, t1: 422, t2: 426, out: 460, from: {gB: -56.8, gE: -6.9, gD: .626, cB: 60, th: 83.5, tw: -60}};   // from: the upright blade at t0
 // V1 (HR-47): a10's airborne crouch (9-19, both hands on the grip, the torso bowed 24 deg) raised S2a's blade laid back over the
 // head (th 120): the player-size arms put the fists behind and in the head, and the dive strike at 20-21 had to bring them through
 // it. Held instead as a high guard before her face: the grip on the swing sphere ahead of her chin, the blade upright (S2a units)
@@ -234,8 +231,9 @@ export function overlay(q0, clip, t, ctx = {}) {
       const S = ctx.sh0;
       if (t <= SHEATHE.t1) {
         const s = smooth((t - SHEATHE.t0) / (SHEATHE.t1 - SHEATHE.t0));
-        Object.assign(o, {gF: 0, gB: L1(-32, S.gB, s), gE: L1(-50, S.gE, s), gD: L1(.6 * S_ARM, S.gD, s), cB: L1(38, S.cB, s), cR: 0, th: L1(-40, S.th, s), ed: -1,
-          tw: L1(0, S.tw, s)});
+        const V = SHEATHE.from;
+        Object.assign(o, {gF: 0, gB: L1(V.gB, S.gB, s), gE: L1(V.gE, S.gE, s), gD: L1(V.gD * S_ARM, S.gD, s), cB: L1(V.cB, S.cB, s), cR: 0, th: L1(V.th, S.th, s), ed: -1,
+          tw: L1(V.tw, S.tw, s)});
       } else Object.assign(o, {gF: 0, gB: S.gB, gE: S.gE, gD: S.gD, cB: S.cB, cR: 0, th: S.th, ed: -1, tw: S.tw});
       if (S.sh && t >= SHEATHE.t1 && t <= SHEATHE.t2) o.sh = Math.max(o.sh || 0, S.sh);
     }

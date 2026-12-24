@@ -23,7 +23,7 @@ export const DEFAULT_POSE = {
   aL: [0, 8, .97], aR: [6, 10, .96], plL: [.3, .1, -.4], plR: [-.3, .1, -.4], plwL: 0, plwR: 0,
   pL: [.55, -.35, .75], pR: [.55, -.35, .75], frL: 0, frR: 0, bwL: 0, bwR: 0, bzL: 35, bzR: 35, hiL: 0, hsR: 0, scHip: [0, 0],
   hairF: 0, hairS: 0, vis: 1, sh: 0, shW: 0, skF: 1, skG: 0, skIF: 0, skIB: 0,
-  hwP: [.95, .02, -.35], hwE: [0, 0, 0], hhB: 0, hhE: -90, hhN: [90, 0], scB: 0, scE: 80, scR: 0, scOff: 0, skW: 0,
+  hwP: [.95, .02, -.35], hwE: [0, 0, 0], hatT: [0, 0, 0], hhB: 0, hhE: -90, hhN: [90, 0], scB: 0, scE: 80, scR: 0, scOff: 0, skW: 0,
   cupP: [.32, .46, -.18], botP: [-.3, .46, -.16], cupT: 0, botT: 0,
   hat: 'worn', sword: 'hand', scab: 'hip', face: 'calm', hL: 'grip', hR: 'open', cup: 'none', bottle: 'none',
 };

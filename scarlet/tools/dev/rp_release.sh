@@ -1,6 +1,6 @@
 #!/bin/bash
 # rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-23> <한 줄 설명> <나올 zip> — 이전 리소스팩의 사본에 이 팩의 생성기(build_player_rig.mjs · build_scarlet_rig.mjs · build_mboss_hr_fx.py · build_field_rp.py · build_combat_fx.py ·
-# build_player_hud.py · build_skill_fx.py · build_dialogue.py · build_post_fx.py)가 만드는 모델 · 텍스처 · 글꼴 · 셰이더를 덮어쓰고, pack.mcmeta 의 설명(도장)과 README.md(tools/dev/rp_README.md + 버전 기록)를 새로 써 zip 으로 묶는다. 이전 폴더는 그대로 둔다. 바뀐 파일 목록을 찍는다.
+# build_player_hud.py · build_skill_fx.py · build_dialogue.py · build_post_fx.py · build_intro_cards.py)가 만드는 모델 · 텍스처 · 글꼴 · 셰이더를 덮어쓰고, pack.mcmeta 의 설명(도장)과 README.md(tools/dev/rp_README.md + 버전 기록)를 새로 써 zip 으로 묶는다. 이전 폴더는 그대로 둔다. 바뀐 파일 목록을 찍는다.
 set -e; [ $# = 4 ] || { sed -n 2,3p "$0"; exit 1; }
 H=$(cd "$(dirname "$0")/../.." && pwd); W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; Z=$(realpath -m "$4"); O=$(realpath "$1")
 cp -r "$O" "$W/rp"; node "$H/tools/build_player_rig.mjs" --datapack "$H" --resourcepack "$W/rp"
@@ -18,6 +18,8 @@ python3 "$H/tools/build_skill_fx.py" --resourcepack "$W/rp"
 python3 "$H/tools/build_dialogue.py" --datapack "$H" --resourcepack "$W/rp"
 # (화면 전체에 거는 효과: post_effect · shaders/post · textures/effect)
 python3 "$H/tools/build_post_fx.py" --datapack "$H" --resourcepack "$W/rp"
+# (등장 장면의 카드: 글꼴 rlk:intro 와 그 그림. numpy 가 있어야 한다)
+python3 "$H/tools/build_intro_cards.py" --resourcepack "$W/rp"
 # (여기까지가 생성기다. 데이터팩이 쓰지 않는 파일을 지우고 검사한다: 문제가 있으면 멈추고 zip 을 만들지 않는다)
 python3 "$H/tools/dev/rp_trim.py" "$W/rp" --datapack "$H"
 python3 "$H/tools/dev/rplint.py" "$W/rp"

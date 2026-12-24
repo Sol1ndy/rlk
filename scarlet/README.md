@@ -121,6 +121,8 @@
 | `rlk:hit` · `rlk:hit_big` | 체력이 줄어든 타격: 붉은 가장자리(6틱 · 막을 수 없는 큰 공격 8틱) | `player/take_damage` → `view/post/hit` · 예약 `view/post/hit_off` |
 | `rlk:lowhp` | 체력이 4분의 1 아래: 네 모서리가 20틱에 한 번 붉게 뛴다 | `player/hud/hp` → `view/post/low` |
 | `rlk:cs1_*` | 2페이즈 전환 컷신: 맞부딪힌 칼의 빛, 가까운 화면, 꽃잎, 화면이 갈라지며 붉은 들이 드러남(`hr_design.md` 3.2절) | 컷신의 틱 |
+| `rlk:cs0` · `rlk:cs0_close` | 등장 컷신의 밤(남색 달빛 · 먼 안개 · 번짐)과 그 근접 컷(뒤가 흐려짐) | 컷신의 틱(`tools/mboss_scarlet/intro_set.py`) |
+| `rlk:clash*` · `air_*` · `tilt_*` · `talk_*` · `fade_star` | 반격 장면과 엔딩: 부딪힌 칼의 빛 11가지, 하늘만 보이는 공중의 화면, 기울어진 화면, 대화의 공기, 칼이 흩어지는 별빛 | 컷신의 틱(`tools/post_fx/ending.py`) |
 
 - 모든 끝(연출 카메라가 풀릴 때 · 건너뛰기 · 취소 · 싸움의 끝 · 사망 · 재접속 · `rlk:reset`)은 `view/post/clear` 로 모두 끈다. 연출이 시작되면 `view/post/scene_in` 이 싸움의 효과만 뺀다. 서버가 걸린 목록을 플레이어 데이터에
   남기므로, 새 효과를 걸면 이 길들에서 빠지는지 본다.
@@ -185,6 +187,7 @@
 | 9 | `tools/build_skill_fx.py` | `player/sk/fx/**` | 글꼴 `rlk:skfx` |
 | 10 | `tools/build_dialogue.py` | `view/talk/**` | 글꼴 `rlk:talk` · `rlk:talk_n`(글자 파일 `talk.ttf`), 연꽃 그림, 글꼴의 라이선스. 셰이더의 몫은 이 파일에 있고 8 이 `core/text` 에 끼워 넣는다 |
 | 11 | `tools/build_post_fx.py` (`--check` 는 검사만) | — (데이터팩이 거는 이름과 `tools/post_fx/*.py` 의 표를 견준다) | 화면 전체의 효과: `post_effect/` · `shaders/post/` · `textures/effect/` |
+| — | `tools/build_intro_cards.py --resourcepack <RP>` | — | 등장 컷신의 카드 그림과 글꼴 `rlk:intro`(억새 · 대나무 · 바위 · 벚가지 · 안개 …: 표는 `tools/mboss_scarlet/intro_set.py`) |
 | — | `tools/build_field_rp.py --datapack . --resourcepack <RP>` | — | 전장: 억새 · 장대 · 등불 · 벚잎의 모델과 그림, 글꼴 `rlk:field`(달 · 비석의 무늬 · 안개: 표는 `tools/field_cards.py`), 바람이 부는 `core/terrain.vsh` |
 | — | `node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>` | `boss/scarlet/rig/**` · `tools/scarlet_rig_manifest.json` | 홍련 리그 모델 · 텍스처, 빛나는 몸을 한 색으로 그리는 `core/item`(원본 `tools/scarlet_item.{vsh,fsh}`) |
 | — | `node tools/build_player_rig.mjs --datapack . --resourcepack <RP>` | `char/motion/**` · `char/cine/**` | 아바타 · 칼 · 배우 모델 |
@@ -531,7 +534,10 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
   - 2페이즈 전환: 맞댄 칼에서 별빛과 번개가 튀고, 갓의 챙이 화면을 쓸고 지나간다. 꽃잎 한 장이 화면을 채우고, 화면이 사선으로 갈라지며, 은빛 들이 홍련에게서 플레이어 쪽으로 붉게 물든다. 대사 · 길이 · 건너뛰기는 그대로다.
   - 칼빛: 넓은 자홍 초승달이 되었고 테의 색이 종류를 알린다(3.2절). 벤 자리의 억새가 물들고, 센 공격에서는 몸이 빛난다. 2페이즈의 분신은 유리 상자 같던 몸이 속이 찬 빛이 되었고 실과 가루로 흩어진다.
   - 예고 · 패링 · 닷지 · 피격: 노랑 · 보라 · 파랑 예고를 크고 또렷하게 다시 그렸다. 퍼펙트 패링은 화면이 접점에서 번지며 주황 빛과 금빛 번개가 서고, 퍼펙트 닷지는 빗나간 홍련이 붉게 물든다. 맞으면 화면 가장자리가 붉어지고, 체력이 4분의 1 아래면 모서리가 뛴다.
-  - 등장 · 반격 · 엔딩 컷신과 패턴 하나하나의 모습(필살기 · 원참 · 낙참 등)은 다음 판에서 고친다.
+  - 등장: 꽃잎 하나를 따라가는 화면, 달 속의 검은 윤곽, 큰 달 앞의 걸음, 안개 속으로 솟았다가 내려와 땅을 치는 도약, 챙 아래의 입에서 세운 칼까지 이어지는 화면으로 새로 찍었다(컷 23개 → 17개). 대사 셋(6 · 7 · 8번)이 조금 늦게 나온다. 길이와 건너뛰기는 그대로다.
+  - 반격과 엔딩: 칼이 부딪힐 때마다 금빛 섬광과 번개와 불똥이 튀고 두 사람이 그 빛에 물든다. 반격은 끊기지 않는 한 화면으로 이어진다. 엔딩은 비석 사이의 붉은 달 앞에서 벌어지고, 공중의 맞부딪힘은 하늘을 배경으로 한 가까운 화면이다. 착지하면 음악이 멎고 바람만 남는다.
+    마지막에는 챙이 내려와 홍련의 눈을 가린 채 어두워진다. 대사 · 길이 · 판정은 그대로다.
+  - 패턴 하나하나의 모습(필살기 · 원참 · 낙참 등)은 다음 판에서 고친다.
   - 버스트 스킬의 작은 고침 셋: 같은 순간에 두 번째 버스트가 나가지 않던 것, 연출이 시작될 때 남던 붉은 몸빛, 조작 문서.
   - 12-24 앞의 판으로 지은 월드에서도 관문 옆의 바위 턱을 딛고 넘어가지 못한다(`field/gate/ledge`).
 - **12-24** 버스트 스킬(사용자). **새 리소스팩 12-24**: 데이터팩과 함께 바꾼다. 월드는 그대로 쓴다. 조작: 왼쪽 Shift + 숫자 1 ~ 4(11.8).

@@ -43,8 +43,8 @@ NOT_LIVING = ('marker', 'item_display', 'block_display', 'text_display', 'intera
 LIVING_KEYS = ('rlk_av', 'rlk_vseat', 'rlk_mb_body', 'rlk_lure', 'rlk_mb_cam', 'rlk_mb_px')
 DISPLAYS = ('item_display', 'block_display', 'text_display')
 # (round Y) the displays a locked sequence shows on purpose: her rig and its decor, the actor, the camera set, a sequence's
-# props / the coda's thrown sword, the kit's effect cards
-STAGE_OWN = {'rlk_hr_part', 'rlk_hr_deco', 'rlk_cine_part', 'rlk_mb_camx', 'rlk_mb_cam', 'rlk_hr_sqp', 'rlk_hr_ev', 'rlk_hr_fx', 'rlk_hr_fxf', 'rlk_hr_fxfs'}
+# props / the coda's thrown sword, the kit's effect cards, the glyph cards of the entrance (mboss_scarlet/intro_set.py)
+STAGE_OWN = {'rlk_hr_part', 'rlk_hr_deco', 'rlk_cine_part', 'rlk_mb_camx', 'rlk_mb_cam', 'rlk_hr_sqp', 'rlk_hr_ev', 'rlk_hr_fx', 'rlk_hr_fxf', 'rlk_hr_fxfs', 'rlk_hr_in'}
 
 
 class SeqSim(CS.CamSim):

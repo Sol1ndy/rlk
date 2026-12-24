@@ -227,9 +227,11 @@ function hatStrings() {
 // katana): grip -0.31..0.14 (two box fists, 0.22 apart), guard 0.155 (the left fist, half-width 0.14 with its outer layer, ends
 // 0.014 under it), blade 0.165..1.60 (1.435), pommel to -0.34.
 export const SWORD = {gripLo: -.31, gripHi: .14, guard: .155, bladeLo: .165, tip: 1.60, pommel: -.34};
+// the plate on the pommel's end: the steps of the round pommel would draw a stroke there that reads like a letter close up
+const pommelEnd = off => box([-.017, off + SWORD.pommel - .004, -.017], [.017, off + SWORD.pommel + .002, .017], 'brass');
 function sword() {
   const e = limb([[SWORD.gripLo, .021], [SWORD.gripHi, .019]], 'grip', {n: 8, caps: ''});
-  e.push(...limb([[SWORD.pommel, .02], [SWORD.gripLo, .025]], 'brass', {n: 8}));
+  e.push(...limb([[SWORD.pommel, .02], [SWORD.gripLo, .025]], 'brass', {n: 8}), pommelEnd(0));
   // the lotus guard (eight petals; dark iron with a pale-gold rim), a disc across the blade, both faces
   e.push(cardY('guard', SWORD.guard, {X0: -.10, X1: .10, Z0: -.10, Z1: .10}));
   e.push(box([-.012, SWORD.guard - .012, -.04], [.012, SWORD.guard + .006, .04], 'iron'));
@@ -277,7 +279,7 @@ export const HILT_OFF = -(SWORD.guard + .01);
 function hiltSheathed() {
   const off = HILT_OFF, e = [];
   e.push(...limb([[off + SWORD.gripLo, .021], [off + SWORD.gripHi, .019]], 'grip', {n: 8, caps: ''}));
-  e.push(...limb([[off + SWORD.pommel, .02], [off + SWORD.gripLo, .025]], 'brass', {n: 8}));
+  e.push(...limb([[off + SWORD.pommel, .02], [off + SWORD.gripLo, .025]], 'brass', {n: 8}), pommelEnd(off));
   e.push(cardY('guard', off + SWORD.guard, {X0: -.10, X1: .10, Z0: -.10, Z1: .10}));
   e.push(box([-.012, off + SWORD.guard - .012, -.04], [.012, off + SWORD.guard + .006, .04], 'iron'));
   return e;

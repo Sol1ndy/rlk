@@ -80,12 +80,12 @@ def want(n):
 
 
 # ---- the design's tables (hr_design §3, written out: the test must not read them back from the code under test) -----------
-# (HF-B, HB-06) every line on a shot close on her: CS0 I10b (690), I12a (790, the silhouette I12 now 820-838), I13 from 838,
-# I14 960-980, I14b (980), I15 tracking; CS1 S4b (110), S10 close on her to 640, the field from 640; the ending E9b (420), E14b
+# (HF-B, HB-06) every line on a shot close on her: CS0 (17 shots) I10b (690), I11 to 820 (the silhouette I12 821-871 has no line),
+# I13 from 872, I14 from 984 (she stands in the picture while line 8 runs), I15 from 1040 in one shot to the leap; CS1 S4b (110), S10 close on her to 640, the field from 640; the ending E9b (420), E14b
 # (910), E15 from 1038; the coda E4 / E30 / E52 (the opposite stand of the ending's last shot first)
 CUTS = {
-    'intro': [(0, 1), (76, 2), (110, 1), (170, 2), (250, 1), (320, 2), (350, 1), (460, 2), (536, 1), (666, 2), (690, 1), (750, 2),
-              (790, 1), (820, 2), (838, 1), (960, 2), (980, 1), (1040, 2), (1230, 1), (1260, 2), (1290, 1), (1350, 2), (1406, 1)],
+    'intro': [(0, 1), (76, 2), (110, 1), (250, 2), (320, 1), (404, 2), (460, 1), (536, 2), (652, 1), (690, 2), (750, 1), (821, 2),
+              (872, 1), (984, 2), (1040, 1), (1226, 2), (1290, 1)],
     # (round W) cs1: S2 from 9 (S1 holds the lunge), S5 from above 180 + S5b the waiting actor 198, S9b the drink 446
     'cs1': [(0, 1), (9, 2), (34, 1), (84, 2), (110, 1), (180, 2), (198, 1), (220, 2), (276, 1), (340, 2), (380, 1), (446, 2), (500, 1),
             (640, 2)],
@@ -99,11 +99,16 @@ CUTS = {
 }
 LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 140, 'lead5': 116, 'lead_re': 60, 'ending': 1372, 'event': 120}
 LOCK = {'intro': (0, 1440), 'cs1': (0, 720), 'repel': (0, 140), 'ending': (0, 1373), 'event': (0, 118)}
-LINE_T = {'intro': {1: 258, 2: 340, 3: 462, 4: 540, 5: 690, 6: 838, 7: 906, 8: 980, 9: 1044, 10: 1140, 11: 1294},
+LINE_T = {'intro': {1: 258, 2: 340, 3: 462, 4: 540, 5: 690, 6: 872, 7: 938, 8: 986, 9: 1044, 10: 1140, 11: 1294},
           'cs1': {13: 110, 14: 232, 15: 586, 16: 634},
           'ending': {17: 420, 18: 486, 19: 628, 20: 716, 21: 910, 22: 1082, 23: 1230}}
 LINE_SPAN = {1: 54, 2: 60, 3: 60, 4: 84, 5: 130, 6: 64, 7: 44, 8: 44, 9: 90, 10: 70, 11: 62, 13: 52, 14: 40, 15: 36, 16: 36,
              17: 58, 18: 66, 19: 42, 20: 118, 21: 128, 22: 128, 23: 88}
+# lines on a close shot that does not hold her whole face: the cup before the moon with her own eyes (3), her hands on the sword with her
+# mouth at the upper edge (5), her mouth under the brim (11). There the lens is within NEAR_D of her head
+NEAR, NEAR_D = {'intro': ('I8', 'I11', 'I18')}, 1.1
+GONE = {'intro': (1224, 1225)}                                  # she has leapt out of I15's picture: the moon alone before the cut
+COMES = {'intro': range(652, 668)}                              # I10: the guest walks into the picture past the lens, whole in it from 668 on
 GOLD = 'gold' if api.K.ovl('gold', 0, 1, 1) else 'white'       # the stand-in while lane H2c's glyph is missing
 # (round W, T3-HAND-1: every hand-back to the fight under a short black: 1435 / 715 / 135)
 OVL = {'intro': [(0, 'black', 0, 34, 8), (1435, 'black', 3, 5, 5)], 'cs1': [(0, 'white', 0, 2, 2), (10, GOLD, 0, 1, 2),
@@ -114,7 +119,7 @@ OVL = {'intro': [(0, 'black', 0, 34, 8), (1435, 'black', 3, 5, 5)], 'cs1': [(0, 
 SIGS = {'repel': [(49, 1), (101, 2), (129, 3)], 'lead5': [(60, 4)], 'lead_re': [(10, 4)], 'lead60': [], 'intro': [], 'cs1': [],
         'ending': [], 'event': []}
 # her mark on the stage axis at a tick (f, tolerance) and the distance her <-> the actor the design names
-HER_F = {'intro': [(0, 20.73), (1040, 20.73), (1148, 13.5), (1230, 13.5), (1258, 6.5), (1440, 6.5)],
+HER_F = {'intro': [(0, 20.73), (1040, 20.73), (1148, 13.5), (1222, 13.5), (1262, 6.5), (1440, 6.5)],
          'cs1': [(0, 9.0), (10, 2.25), (30, 2.25), (50, 9.0), (720, 9.0)],
          'repel': [(6, 1.95), (36, 1.1), (64, 1.2), (101, 3.0), (135, 8.0), (140, 9.0)],
          'ending': [(0, 4.8), (22, 5.2), (54, 3.5), (86, 6.6), (136, 11.0), (188, 4.75), (262, 4.35), (300, 4.75), (310, 5.3)]}
@@ -175,8 +180,8 @@ def static():
         got = [(t, c) for t, c, _nm in TR[n].cuts()]
         ck(f'S2 {n}: the cut ticks and cameras of the design ({len(cuts)} shots)', got == cuts, str([x for x in got if x not in cuts]))
         ck(f'S2 {n}: consecutive shots alternate A / B', all(a[1] != b[1] for a, b in zip(got, got[1:])))
-    ck('S2 CS0 has 23 shots, I18 (the skip target) at 1290 on camera A',
-       len(CUTS['intro']) == 23 and TR['intro'].shot_at(1290).t == 1290 and TR['intro'].shot_at(1290).cam == 1)
+    ck('S2 CS0 has 17 shots, I18 (the skip target) at 1290 on camera A',
+       len(CUTS['intro']) == 17 and TR['intro'].shot_at(1290).t == 1290 and TR['intro'].shot_at(1290).cam == 1)
     # (HF-B, HB-03) every locked start makes its stands at their first shots (mboss/cam/spawn_at, the rotation in the NBT),
     # never with the plain spawn at the stage marker
     sp = {n: fn_lines(SQ / n / 'start.mcfunction') for n in ('intro', 'cs1', 'repel', 'ending')}
@@ -311,7 +316,8 @@ def static():
 def reveal():
     """(HF-B, HB-07) I18 under the brim, from her own points (her_tracks.json: intro_end head, brim) and the built shot: her
     eyes behind the brim from 1290 until the brim lift (intro_end 40-56 = #sq 1330-1346), seen once it has lifted; the mouth
-    under the brim edge while she speaks; the lens >= 0.3 b from the brim."""
+    under the brim edge while she speaks; the lens >= 0.2 b from the brim (the near plane is 0.05). The lens is under the hat: the front of the brim is a
+    card of the set right before it (intro_set.dress, glyph `brim`), which hides what the brim itself would."""
     T = json.loads((DP / 'tools/dev/sim/hr/cine/her_tracks.json').read_text())
     c, BR = T['clips']['intro_end'], T['brim_r']
 
@@ -325,6 +331,7 @@ def reveal():
         n = math.sqrt(dot(a, a))
         return [x / n for x in a]
     tr = TR['intro']
+    band = [x for x in SEQ.SETS['intro'].cards if x.g == 'brim']
     eyes, mouth, near_b = {}, {}, []
     for t in range(api.SKIP_T, 1350):
         ct = t - api.SKIP_T
@@ -332,7 +339,25 @@ def reveal():
         eye_pt = tr.shot_at(t).at(t)[0]
         a = math.radians(root[3])
         fw, rt = (math.sin(a), math.cos(a)), (math.cos(a), -math.sin(a))
-        L = [root[0] + eye_pt[1] * rt[0] + eye_pt[3] * fw[0], root[1] + eye_pt[2], root[2] + eye_pt[1] * rt[1] + eye_pt[3] * fw[1]]
+        # (a point of the stage as it is, one of her frame through her root)
+        L = [*eye_pt[1:]] if eye_pt[0] == 'ST' else [root[0] + eye_pt[1] * rt[0] + eye_pt[3] * fw[0], root[1] + eye_pt[2], root[2] + eye_pt[1] * rt[1] + eye_pt[3] * fw[1]]
+
+        def carded(P, t=t, L=L):
+            """P is behind the card of the brim's front (its dark part: from the top down to its lower edge, 0.80-0.87 of its height)"""
+            st = {'ST': (SEQ.P0, SEQ.YAW0)}
+            e, q = CAM.to_world(('ST', *L), st), CAM.to_world(('ST', *P), st)
+            for x in band:
+                if x.t0 < t < x.t1:
+                    tl, bl, br, _tr = x.corners(t)
+                    ex, ey = v(lambda x, y: x - y, br, bl), v(lambda x, y: x - y, bl, tl)
+                    nn = [ex[1] * ey[2] - ex[2] * ey[1], ex[2] * ey[0] - ex[0] * ey[2], ex[0] * ey[1] - ex[1] * ey[0]]
+                    d = v(lambda x, y: x - y, q, e)
+                    k = dot(v(lambda x, y: x - y, tl, e), nn) / dot(d, nn)
+                    h = v(lambda x, y: x - y, [i + k * j for i, j in zip(e, d)], tl)
+                    a, b = dot(h, ex) / dot(ex, ex), dot(h, ey) / dot(ey, ey)
+                    if 0 < k < 1 and 0 < a < 1 and 0 < b < .80 + .07 * (2 * a - 1) ** 2:
+                        return True
+            return False
         up = unit(n)
         F = [fw[0], 0.0, fw[1]]
         fwd = unit(v(lambda x, y: x - y, F, [u * dot(F, up) for u in up]))
@@ -343,7 +368,7 @@ def reveal():
             if abs(den) < 1e-9:
                 return False
             k = dot(v(lambda x, y: x - y, ctr, L), up) / den
-            return 0 < k < 1 and math.dist([l + x * k for l, x in zip(L, d)], ctr) < BR
+            return 0 < k < 1 and math.dist([l + x * k for l, x in zip(L, d)], ctr) < BR or carded(P)
         # the face of the skin (8 x 8 px, 1 px = 1/16 b): the eyes rows 4-5 (the head's centre to 0.125 b under it), the mouth
         # rows 6-7: hidden = the lowest eye row behind the brim; seen = the eyes' middle in sight
         eyes[t] = (hidden([h + 0.25 * f - 0.125 * u for h, f, u in zip(head, fwd, up)]),
@@ -358,7 +383,7 @@ def reveal():
     ck(f'F3 ... and seen once it has lifted ({lift1}-1349)', not any(eyes[t][1] for t in range(lift1, 1350)), str([t for t in range(lift1, 1350) if eyes[t][1]]))
     ck('F3 ... her mouth under the brim edge while she speaks before the lift (>= 20 ticks of 1294-1329)',
        sum(not mouth[t] for t in range(1294, lift0)) >= 20, str(sum(not mouth[t] for t in range(1294, lift0))))
-    ck('F3 ... the lens >= 0.3 b from the brim over the whole shot', min(near_b) >= 0.3, f'{min(near_b):.3f}')
+    ck('F3 ... the lens >= 0.2 b from the brim over the whole shot', min(near_b) >= 0.2, f'{min(near_b):.3f}')
 
 
 # ============================================================================================================ helpers
@@ -589,16 +614,16 @@ def run():
             # points from her_tracks.json on her body, the actor's head from lane H3's manifest)
             import framing as FR
             rows = FR.analyse(DP, key, recs=parts)
-            emp = FR.spans(FR.empty_ticks(rows))
+            emp = FR.spans([r for r in FR.empty_ticks(rows) if r['sq'] not in GONE.get(key, ())])
             ck(f'F1 {key} (HB-04): no tick of a shot with a figure subject shows none of its subjects', not emp, str(emp[:4]))
-            far = FR.spans(FR.far_lines(rows))
+            far = FR.spans([r for r in FR.far_lines(rows) if not ((r['shot'] or '-').split()[0] in NEAR.get(key, ()) and r['d'] is not None and r['d'] <= NEAR_D)])
             ck(f'F2 {key} (HB-06): every tick of every line on a shot close on her (her head in the frame\'s middle, the lens <= '
                f'{FR.CLOSE} b from it)', not far, str(far[:4]))
             over = FR.spans(FR.face_under_text(rows, L))
             ck(f'F4 {key} (VC 10): on no tick of a line does the text box lie over her face', not over, str(over[:6]))
             # (round W, WC 3) a shot of both figures: both heads whole inside the 16 : 9 picture at a field of view of 70, 90
             # and 110 on every tick, never under the line box; a wide one (Shot.full) head to foot
-            tf = FR.two_figure_bad(rows, L)
+            tf = [x for x in FR.two_figure_bad(rows, L) if x[0]['sq'] not in COMES.get(key, ())]
             n2 = sorted({(r['seq'], r['shot']) for r in rows if 'her' in r['sub'] and 'actor' in r['sub']})
             ck(f'F5 {key} (WC 3): both figures inside the picture at 70 / 90 / 110 on every tick of its {len(n2)} two-figure shots',
                not tf and (n2 or key in ('intro',)), str([(r['seq'], r['shot'], r['sq'], fov, w) for r, fov, w in tf[:6]]))

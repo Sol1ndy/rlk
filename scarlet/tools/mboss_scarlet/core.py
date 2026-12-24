@@ -1192,12 +1192,12 @@ def hooks(W, ctx):
                             f'tp @s {api.xyz(api.SEAT_POS)} {L.num(yaw_to(api.SEAT_POS, api.MOON_POS))} 0',
                             *([S.RIG_NOW] if S.RIG_NOW else []),
                             sset('#rp', 1), sset('#inv', 1), sset('#sqn', S.SEQ_ID['intro']), sset('#sq', 0), sset('#sqdone', 0),
-                            sset('#skip', 0), seq(ctx, 'intro', 'start')])
+                            sset('#skip', 0), api.bars(0), api.rig('look/blade/off'), seq(ctx, 'intro', 'start')])      # (the fight's bright edge is not on the blade in a cutscene)
     w('core/replay/tick', [f'scoreboard players add #sq {OBJ} 1', seq(ctx, 'intro', 'tick'), sset('#sq_sig', 0), fn('core/skip'),
                            f'execute if score #sqdone {OBJ} matches 1 run return run {fn("core/replay/end")}',
                            f'execute if score #sq {OBJ} matches {INTRO_LEN + 2}.. run {fn("core/replay/end")}'])
     w('core/replay/end', [seq(ctx, 'intro', 'cancel'), fn('core/skip_clear'), sset('#rp', 0), sset('#sqn', 0), sset('#sq', 0),
-                          sset('#sqdone', 0), sset('#skp', 0), *seat_gone(),
+                          sset('#sqdone', 0), sset('#skp', 0), api.bars(1), *seat_gone(),
                           f'execute if score #ph {OBJ} matches {PH["p1"]} run {sset("#inv", 0)}',
                           f'execute if score #ph {OBJ} matches {PH["p2"]} run {sset("#inv", 0)}',
                           fn('core/looks'), fn('ai/rec_start')])

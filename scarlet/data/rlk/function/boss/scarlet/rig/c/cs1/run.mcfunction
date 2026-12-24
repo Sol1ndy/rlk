@@ -5,5 +5,5 @@ execute if score @s hrRigT matches ..215 run return run function rlk:boss/scarle
 execute if score @s hrRigT matches ..292 run return run function rlk:boss/scarlet/rig/c/cs1/b2/216_292
 execute if score @s hrRigT matches ..400 run return run function rlk:boss/scarlet/rig/c/cs1/b2/293_400
 execute if score @s hrRigT matches ..470 run return run function rlk:boss/scarlet/rig/c/cs1/b2/401_470
-execute if score @s hrRigT matches ..618 run return run function rlk:boss/scarlet/rig/c/cs1/b2/472_618
-execute if score @s hrRigT matches ..719 run return run function rlk:boss/scarlet/rig/c/cs1/b2/625_719
+execute if score @s hrRigT matches ..639 run return run function rlk:boss/scarlet/rig/c/cs1/b2/472_639
+execute if score @s hrRigT matches ..719 run return run function rlk:boss/scarlet/rig/c/cs1/b2/640_719

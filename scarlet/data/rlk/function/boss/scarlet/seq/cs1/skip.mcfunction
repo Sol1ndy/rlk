@@ -11,7 +11,8 @@ function rlk:mboss/mv/stop
 function rlk:boss/scarlet/seq/cs1/m/mark
 execute rotated as @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run rotate @s ~180 0
 execute at @s rotated as @s rotated ~ 0 run function rlk:boss/scarlet/rig/follow_now
-posteffect add @a[tag=player,limit=1] rlk:cs1_close
+posteffect remove @a[tag=player,limit=1] rlk:cs1_close
+posteffect add @a[tag=player,limit=1] rlk:cs1_under
 function rlk:view/moon/home
 function rlk:boss/scarlet/rig/look/sword/sheathed
 function rlk:boss/scarlet/rig/look/hat/worn
@@ -25,16 +26,16 @@ execute unless score #sq_cx hr matches 1 run kill @e[type=minecraft:item_display
 execute unless score #sq_cx hr matches 1 if score @s hrRigForm matches 1.. run function rlk:boss/scarlet/rig/look/form/normal
 execute unless score #sq_cx hr matches 1 run tag @s remove rlk_hr_ghost
 execute unless score #sq_cx hr matches 1 at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_hr_sqh"]}
-execute unless score #sq_cx hr matches 1 at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^-0.05 ^1.53 ^1.06
+execute unless score #sq_cx hr matches 1 at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^-0.07 ^1.49 ^1.04
 execute unless score #sq_cx hr matches 1 as @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] run function rlk:mboss/ar/clampw
-execute unless score #sq_cx hr matches 1 at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 run rotate @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] facing ^-0.03 ^1.4 ^0.3
+execute unless score #sq_cx hr matches 1 at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 run rotate @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] facing ^-0.03 ^1.46 ^0.3
 execute unless score #sq_cx hr matches 1 at @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] run function rlk:mboss/cam/spawn_at {id:1}
 execute unless score #sq_cx hr matches 1 run kill @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1]
 execute unless score #sq_cx hr matches 1 as @e[type=minecraft:item_display,tag=rlk_mb_cam1,limit=1] run function rlk:boss/scarlet/seq/lib/camin
 execute unless score #sq_cx hr matches 1 at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_hr_sqh"]}
-execute unless score #sq_cx hr matches 1 at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^-0.05 ^1.53 ^1.06
+execute unless score #sq_cx hr matches 1 at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^-0.07 ^1.49 ^1.04
 execute unless score #sq_cx hr matches 1 as @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] run function rlk:mboss/ar/clampw
-execute unless score #sq_cx hr matches 1 at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 run rotate @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] facing ^-0.03 ^1.4 ^0.3
+execute unless score #sq_cx hr matches 1 at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 run rotate @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] facing ^-0.03 ^1.46 ^0.3
 execute unless score #sq_cx hr matches 1 at @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] run function rlk:mboss/cam/spawn_at {id:2}
 execute unless score #sq_cx hr matches 1 run kill @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1]
 execute unless score #sq_cx hr matches 1 as @e[type=minecraft:item_display,tag=rlk_mb_cam2,limit=1] run function rlk:boss/scarlet/seq/lib/camin

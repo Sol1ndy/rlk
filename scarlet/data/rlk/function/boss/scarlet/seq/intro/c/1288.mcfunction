@@ -1,3 +1,3 @@
 # intro: the camera at #sq 1288 (@s = the body).
-execute at @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_mb_cam1,limit=1] ^-0.15 ^2 ^1.9 facing ^0 ^1.55 ^0
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @e[type=minecraft:item_display,tag=rlk_mb_cam1,limit=1] ^0.06 ^1.02 ^5.7 facing ^0 ^1.24 ^6.5
 execute as @e[type=minecraft:item_display,tag=rlk_mb_cam1,limit=1] run function rlk:mboss/cam/fix

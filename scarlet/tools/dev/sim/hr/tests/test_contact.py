@@ -85,9 +85,9 @@ for m in re.finditer(r'^\| (K\w+) \| `(\w+)` ([\d\- /]+) \| (.+?) \|', sec, re.M
     spans = [tuple(int(x) for x in t.strip().split('-')) for t in ticks.split('/')]
     for i, sp in enumerate(spans):
         ROWS.append((kid if len(spans) == 1 else f'{kid}.{("over", "land")[i]}', clip, sp[0], sp[-1], P[i if len(P) > 1 else 0]))
-KIND = {'K1': 'blade', 'KR': 'blade', 'KW': 'hand_l', 'KH': 'hat_crown', 'KS': 'forearm_l', 'KT.over': 'pelvis', 'KT.land': 'pelvis', 'KK': 'body', 'KG': 'brim',
-        'KE2': 'blade', 'KE5': 'blade', 'KA1': 'blade', 'KA2': 'blade', 'KA3': 'blade', 'KA4': 'blade'}
-ok(len(ROWS) == 15 and {r[0] for r in ROWS} == set(KIND), f'table: the 15 rows of hr_design §4.3 ({len(ROWS)} parsed)')
+KIND = {'K1': 'blade', 'KR': 'blade', 'KW': 'hand_l', 'KH': 'hat_crown', 'KS': 'forearm_l', 'KT.over': 'pelvis', 'KT.land': 'pelvis', 'KK': 'hat_crown',
+        **{k: 'blade' for k in ('KE2', 'KL2', 'KL3', 'KL4', 'KL5', 'KE5', 'KA1', 'KA5', 'KA2', 'KA3', 'KA4')}}
+ok(len(ROWS) == 19 and {r[0] for r in ROWS} == set(KIND), f'table: the 19 rows of hr_design §4.3 ({len(ROWS)} parsed)')
 built = {c['id']: c for c in TR.get('contacts', [])}
 ok(set(built) == set(KIND), f'table: her_tracks.json judges the same rows ({sorted(set(KIND) ^ set(built))})')
 for kid, clip, t0, t1, P in ROWS:
@@ -140,11 +140,11 @@ else:
         elif kid == 'KH':
             w = min(math.dist(h['hat_crown'][t0], a[x][t0]) for x in ('pommel', 'hilt')); ok(w <= .2, f'meet: KH the actor\'s pommel / hilt {w:.3f} b from her crown top')
         elif kid == 'KK':
-            w = math.dist(h['pelvis'][t0], a['foot_r'][t0]); ok(w <= .5, f'meet: KK the actor\'s right foot {w:.3f} b from her pelvis pivot (her hip under it)')
+            w = math.dist(h['hat_crown'][t0], a['foot_r'][t0]); ok(w <= .2, f'meet: KK the actor\'s right foot {w:.3f} b from the crown of her hat')
 # ---- the mutual rows (HF-B, HB-01): both figures' points ------------------------------------------------------------------------
 MUTUAL = [('KW.grip', 36, 48, 'hand_l', ('hand_l',), .2), ('KH.hilt', 49, 49, 'hat_crown', ('pommel', 'hilt'), .2),
           ('KS.hook', 70, 78, ('elbow_l', 'hand_l'), ('shoulder_r',), .3), ('KT.grip_r', 78, 96, ('elbow_l', 'hand_l'), ('hand_r',), .15),
-          ('KT.grip_l', 86, 91, ('elbow_l', 'hand_l'), ('hand_l',), .15), ('KK.kick', 129, 129, 'pelvis', ('foot_r',), .5)]
+          ('KT.grip_l', 86, 91, ('elbow_l', 'hand_l'), ('hand_l',), .15), ('KK.kick', 129, 129, 'hat_crown', ('foot_r',), .2)]
 if AM is not None:
     h, a = TR['clips']['repel'], AM['clips']['repel']['tick']
     for mid, t0, t1, her, act, tol in MUTUAL:
@@ -261,11 +261,12 @@ if AM:
         Hc, Ac = TR['clips'][hc], AM['clips'][ac]['tick']
         seq = hc if hc != 'intro_end' else 'intro'
         n_t = min(len(Hc['pelvis']), len(Ac['waist']) - off)
+        cut = set(Hc.get('cuts', []))                                    # (at her clip's cut ticks the two are set to new places: no approach)
         t = 1
         while t < n_t:
-            if _gapf(Hc, Ac, t, off) < _gapf(Hc, Ac, t - 1, off) - 0.02:
+            if t not in cut and _gapf(Hc, Ac, t, off) < _gapf(Hc, Ac, t - 1, off) - 0.02:
                 t0 = t - 1
-                while t < n_t and _gapf(Hc, Ac, t, off) < _gapf(Hc, Ac, t - 1, off) - 0.005:
+                while t < n_t and t not in cut and _gapf(Hc, Ac, t, off) < _gapf(Hc, Ac, t - 1, off) - 0.005:
                     t += 1
                 closed = _gapf(Hc, Ac, t0, off) - _gapf(Hc, Ac, t - 1, off)
                 a, b = t0 + off, t - 1 + off

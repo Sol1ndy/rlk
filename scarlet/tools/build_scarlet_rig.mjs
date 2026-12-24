@@ -287,6 +287,7 @@ function solveClip(c, over = null) {      // (over(q, t): the pose channels of t
     let refPrev = {};
     for (let i = 0; i <= warm + c.len; i++) {
       const t = i - warm, tt = t < 0 ? t + c.len : t;
+      if ((c.fresh || []).includes(tt)) refPrev = {};
       const p = sampleClip(c, tt, ks, base);
       const ref = refCore(p, refPrev); refPrev = ref.prev;
       const q0 = overlay(retarget(p, c.name, tt), c.name, tt, {sh0: c.name === 'ending' ? SH0P : null, hatSwitches: switches, cuts, flight: fctx, flightSrc}), qq = over ? over(q0, tt) : q0;
@@ -758,7 +759,7 @@ for (const c of CLIPS) {
   // stays >= 0.001 b above the head's top corners: a tick where the two interpolations drift closer keys head, face and hat
   // there (the solved frames hold it 0.002 above the base head's top; a cut tick and the tick after it, which holds the snap,
   // are exempt, and so is the blend-in before f0: in game it starts from the previous clip's pose, the three parts together)
-  const wornT = F.map((fr, t) => t >= f0 && (fr.q.hat || 'worn') === 'worn' && !fr.q.hatX && (fr.q.vis ?? 1) >= .999 && !cuts.includes(t) && !cuts.includes(t - 1));
+  const wornT = F.map((fr, t) => t >= f0 && (fr.q.hat || 'worn') === 'worn' && !fr.q.hatX && !(fr.q.hatT || []).some(v => v) && (fr.q.vis ?? 1) >= .999 && !cuts.includes(t) && !cuts.includes(t - 1));
   const [hbLo, hbHi] = BOX.head;
   const wornGap = t => {
     const hv = compiledD.head[t], tv = compiledD.hat[t];
@@ -869,6 +870,7 @@ for (const c of CLIPS) {
     }
   }
   // per-tick checks on what ships: floor (every shown model point; the blade / scabbard tips), culling, 1-tick turns
+  const rootU = t => cineMod?.rootAt?.(c.name, t)?.p[1] || 0;      // a scene that holds her root in the air: the floor is that far below it
   for (let t = 0; t <= c.len; t++) {
     for (const n of PART_NAMES) {
       const v = compiledD[n][t];
@@ -876,7 +878,7 @@ for (const c of CLIPS) {
       const pts = worldPoints(modelOn(n, F[t].p), n, fromDisplay(n, v));
       if (!pts.length) continue;
       const y = Math.min(...pts.map(P => P[1]));
-      if (y < -.01 && free(t)) floorErrors.push(`${c.name} t${t} ${n}: lowest point ${y.toFixed(3)} b`);
+      if (y + rootU(t) < -.01 && free(t)) floorErrors.push(`${c.name} t${t} ${n}: lowest point ${y.toFixed(3)} b`);
       const over = Math.max(...pts.map(P => cullOverhang(P, CULL)));
       if (over > 0) cullWarn.push(`${c.name} t${t} ${n} ${over.toFixed(2)} b`);
       if (t && !cuts.includes(t) && shown(compiledD[n][t - 1])) { const a = qAngle(compiledD[n][t - 1].q, v.q); if (a > 120) motionErrors.push(`${c.name} ${n} t${t - 1}->${t}: ${a.toFixed(0)} degrees`); }
@@ -1001,7 +1003,7 @@ if (cineMod && cineMod.rootAt) {
     const rows = T.map((P, t) => ({R: cineMod.rootAt(n, t), P}));
     if (!rows[0].R) { out.clips[n] = {len: CONTRACT[n].len, seq: info || null, staged: false}; continue; }
     const col = k => rows.map(({R, P}) => (P[k] ? r3(toStage(R, P[k])) : null));
-    out.clips[n] = {len: CONTRACT[n].len, seq: info, staged: true, root: rows.map(({R}) => [...r3(R.p), +R.yaw.toFixed(2)]),
+    out.clips[n] = {len: CONTRACT[n].len, seq: info, cuts: [...(CLIPS.find(c => c.name === n)?.cuts || [])], staged: true, root: rows.map(({R}) => [...r3(R.p), +R.yaw.toFixed(2)]),
       hilt: col('hilt'), tip: col('tip'), hand_l: col('hand_l'), hand_r: col('hand_r'), elbow_l: col('elbow_l'), foot_l: col('foot_l'), foot_r: col('foot_r'),
       pelvis: col('pelvis'), head: col('head'), hat_crown: col('hat_crown'),
       brim: rows.map(({R, P}) => (P.brim ? [r3(toStage(R, P.brim.c)), r3(toStageDir(R, P.brim.n))] : null)),

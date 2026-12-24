@@ -31,7 +31,7 @@ export const PAL = {
   jasper: C('#8168B9'), amber: C('#F4EAB8'), blade: [C('#CCC8D2'), C('#9C7BC8'), C('#F4F2F8'), C('#6E6874')],
   iron: C('#2C2A2E'), brass: [C('#EEDFAA'), C('#B9A472'), C('#FFF6D8')], cord: C('#6A5B9B'), ray: C('#EEE9DE'),
   scab: [C('#1C1A1E'), C('#8168B9'), C('#4A4652')], porcelain: C('#F4F3F8'), cobalt: C('#6A5B9B'),
-  skinFx: [C('#F0C9CA'), C('#302A2A'), C('#D99A9E')],
+  skinFx: [C('#F0C9CA'), C('#302A2A'), C('#C8606F')],
   ghost: [C('#FFFFFF'), C('#F6DCF5'), C('#F3AFEE')],
 };
 // the base paints per role, for the palette-distance check (test_rig.py reads the manifest's paint_roles): the hat and the

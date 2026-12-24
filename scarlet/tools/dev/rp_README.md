@@ -29,7 +29,8 @@
 | `minecraft/shaders/core/terrain.vsh` | 억새의 바람, 렌즈 앞에서 가라앉는 억새, 연못의 물빛 | `build_field_rp.py` |
 | `minecraft/blockstates/{pink_petals,bamboo,cherry_leaves,podzol,…}` · `rlk/models/block/reed/**` · `rlk/textures/block/**` | 전장의 블록: 은빛 · 붉은 억새(`pink_petals`), 검은 장대(`bamboo[stage=1]`), 두 색의 벚잎, 밤 흙, 비석, 종이 등불 | `build_field_rp.py` |
 | `minecraft/post_effect/entity_outline.json` | 빛나는 몸의 윤곽선: 몸의 가장자리에 밝은 선, 바깥에 제 색의 번짐 | `build_post_fx.py` |
-| `rlk/post_effect/**` · `rlk/shaders/post/**` · `rlk/textures/effect/**` | 화면 전체의 효과: `parry` · `hit` · `hit_big` · `lowhp`(전투), `cs1_*`(2페이즈 전환). 목록과 걸고 빼는 곳은 데이터팩 README 3.2절 | `build_post_fx.py`(원본 `post_fx/`) |
+| `rlk/post_effect/**` · `rlk/shaders/post/**` · `rlk/textures/effect/**` | 화면 전체의 효과: `parry` · `hit` · `hit_big` · `lowhp`(전투), `cs0*`(등장), `cs1_*`(2페이즈 전환), `clash*` · `air_*` · `tilt_*` · `talk_*` · `fade_star`(반격과 엔딩). 목록과 걸고 빼는 곳은 데이터팩 README 3.2절 | `build_post_fx.py`(원본 `post_fx/`) |
+| `minecraft/textures/environment/celestial/moon/new_moon.png` | 투명한 그믐달: 전장의 달은 글꼴 `rlk:field` 의 카드 하나뿐이다 | `build_intro_cards.py` |
 | `minecraft/textures/gui/sprites/{hud,spectator,boss_bar}/**` | 투명한 바닐라 HUD 그림(핫바 · 경험치 · 하트 · 허기 · 갑옷 · 공기 · 관전자 메뉴 · 흰 보스바) | `build_player_hud.py` · `build_bossbar.py` |
 | `minecraft/lang/{en_us,ko_kr}.json` | 비운 글: 탈것 안내, 관전자 메뉴 | `build_player_rig.mjs` · `build_player_hud.py` |
 | `minecraft/textures/misc/enchanted_glint_item.png` | 마법 부여 반짝임을 금빛으로: 퍼펙트 패링 때의 칼 | `build_player_rig.mjs`(`build_player_beat.mjs`) |
@@ -59,6 +60,7 @@
 | `rlk:mboss_hr` | 홍련의 화면 덮개(검정 · 흰빛 · 금빛 · 깨진 유리 …)와 이펙트의 큰 그림(바닥 빛 · 섬광 · 빛실 · 가루: U+EC40 부터) | `build_mboss_hr_fx.py`(큰 그림은 `mboss_hr_fx_glyph.py`) |
 | `rlk:field` | 전장의 하늘 카드: 달 · 달무리 · 비석의 무늬 · 안개 · 구름 · 폐허 · 빛무리(붉은 그림은 +0x10) | `build_field_rp.py`(표는 `field_cards.py`) |
 | `rlk:phase` | 2페이즈 전환 컷신의 그림 | `build_post_fx.py`(그림은 `post_fx/phase.py`) |
+| `rlk:intro` | 등장 컷신의 카드: 억새 · 대나무 · 바위 · 벚가지 · 꽃잎 · 안개 · 빛 (U+E200 부터 26장, 가로세로 129 ~ 256 px: 글꼴의 한 쪽을 혼자 써야 부른 차례대로 그려진다) | `build_intro_cards.py`(표는 `mboss_scarlet/intro_set.py`) |
 | `rlk:fade` | 사망 연출의 암전 | `build_fade.py` |
 
 ## 4. 규칙

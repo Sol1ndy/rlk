@@ -5,4 +5,5 @@ posteffect add @s rlk:parry
 posteffect add @s rlk:hit
 posteffect add @s rlk:hit_big
 posteffect add @s rlk:lowhp
+function rlk:view/post/warm_scenes
 schedule function rlk:view/post/warm_off 3t replace

@@ -1,2 +1,3 @@
 # ending: the camera at #sq 182 (@s = the body).
-data merge entity @e[type=minecraft:item_display,tag=rlk_mb_cam1,limit=1] {teleport_duration:3}
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run tp @e[type=minecraft:item_display,tag=rlk_mb_cam2,limit=1] ^-3.675 ^0.827 ^4.234 facing ^0 ^1.242 ^4.066
+execute as @e[type=minecraft:item_display,tag=rlk_mb_cam2,limit=1] run function rlk:mboss/cam/fix
