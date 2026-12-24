@@ -25,6 +25,7 @@
 |---|---|---|
 | `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 홍련의 대사(빨강 252)를 제자리로 옮겨 그림자 · 금빛 이름 · 가는 줄 · 어두운 바탕과 함께 그린다. 컷신 중 관전자 메뉴의 글자를 지운다. 전장의 하늘 카드(빨강 251)는 안개와 세계의 빛을 받지 않게 그린다 | `build_player_hud.py`(대사의 몫은 `build_dialogue.py` 안에 있다) |
 | `minecraft/shaders/core/item.{vsh,fsh}` | 홍련의 빛나는 몸을 한 색으로 칠하고 칼빛을 온 밝기로 그린다. 다른 아이템은 바닐라와 똑같다 | `build_scarlet_rig.mjs`(원본 `scarlet_item.{vsh,fsh}`) |
+| `minecraft/shaders/core/particle.fsh` | 렌즈 바로 앞을 지나는 입자(꽃잎 · 재)가 점점이 사라진다. 나머지는 바닐라와 같다 | `build_field_rp.py` |
 | `minecraft/shaders/core/terrain.vsh` | 억새의 바람, 렌즈 앞에서 가라앉는 억새, 연못의 물빛 | `build_field_rp.py` |
 | `minecraft/blockstates/{pink_petals,bamboo,cherry_leaves,podzol,…}` · `rlk/models/block/reed/**` · `rlk/textures/block/**` | 전장의 블록: 은빛 · 붉은 억새(`pink_petals`), 검은 장대(`bamboo[stage=1]`), 두 색의 벚잎, 밤 흙, 비석, 종이 등불 | `build_field_rp.py` |
 | `minecraft/post_effect/entity_outline.json` | 빛나는 몸의 윤곽선: 몸의 가장자리에 밝은 선, 바깥에 제 색의 번짐 | `build_post_fx.py` |
