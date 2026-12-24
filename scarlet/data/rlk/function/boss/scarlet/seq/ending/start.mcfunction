@@ -32,5 +32,7 @@ title @a[tag=player] actionbar ""
 execute unless score #sq_cx hr matches 1 run function rlk:boss/scarlet/seq/ending/lock
 function rlk:boss/scarlet/fx/hud/ovl {g:"white",in:0,hold:2,out:1}
 function rlk:view/moon/set {x:923.61d,y:226.28d,z:21.16d,s:0.553}
+execute positioned 923.61 226.28 21.16 rotated 138.87 -3.27 as @e[type=minecraft:text_display,tag=rlk_fc_moon,distance=..1] run tp @s ~ ~ ~ ~ ~
+execute positioned 923.61 226.28 21.16 rotated 138.87 -3.27 as @e[type=minecraft:text_display,tag=rlk_fc_halo,distance=..1] run tp @s ^ ^ ^-0.2 ~ ~
 posteffect add @a[tag=player,limit=1] rlk:talk_wide
 posteffect add @a[tag=player,limit=1] rlk:tilt_open

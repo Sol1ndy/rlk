@@ -260,6 +260,7 @@ class Card:
             # a text change re-reads start_interpolation and would restart the motion (one that brings the next motion with it may)
             assert all(not (g[0] < a < g[0] + g[1]) or f is None for a, f in tl), f'{tl}: a frame inside the motion {g}'
         assert all(a[0] + a[1] <= b[0] for a, b in zip(self.grow, self.grow[1:])), f'{grow}: motions one after the other'
+        self.low = not bb and not ride and abs(at[1] - REEDS) < 0.13 and abs(pr[1]) + abs(pu[1]) < 1e-6      # lies on the ground (see BARE)
 
     def place(self, size=None, at=None):
         """(translation, left_rotation, scale) for a size and a place"""
@@ -313,7 +314,7 @@ class Card:
     def summon(self, kind):
         tr, q, s3 = self.place()
         turned = [] if self.bb else ['rlk_skf_r' if self.ride else 'rlk_skf_t']
-        tags = ['rlk_sk_fx', *turned, *kind_tags(kind)] + (['rlk_skf_b'] if self.ride else []) + ([self.fly] if self.fly else [])
+        tags = ['rlk_sk_fx', *turned, *kind_tags(kind)] + (['rlk_skf_b'] if self.ride else []) + (['rlk_skf_l'] if self.low else []) + ([self.fly] if self.fly else [])
         pos = self.stand()
         return (f'summon minecraft:text_display {pos} {{Tags:[' + ','.join(f'"{t}"' for t in tags) + f'],billboard:"{self.bb or "fixed"}",'
                 'teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},'
@@ -764,12 +765,17 @@ AURA = [((0.55, 0.50, -0.05, 'glint_0', 0.55, 0), (-0.52, 1.00, -0.15, 'glint_1'
 
 # ------------------------------------------------------------------------------------------------- output
 TD = '@e[type=minecraft:text_display,tag=%s]'
+# The cards of the ground lie on the tips of the arena's reeds (G, F: 0.62). There are no reeds anywhere else: in the valley they come down to the bare floor.
+REEDS, BARE = 0.62, 0.04
+ARENA = '@s[x=880,y=201,z=8,distance=..36]'
 
 
 def body(cards):
     out = [c.summon(kind_of(c)) for c in cards]
     if any(not c.bb and not c.ride for c in cards):
         out += [f'tp {TD % "rlk_skf_t"} ~ ~ ~ ~ 0', f'tag {TD % "rlk_skf_t"} remove rlk_skf_t']
+    if any(c.low for c in cards):
+        out += [f'execute as {TD % "rlk_skf_l"} at @s unless entity {ARENA} run tp @s ~ ~{num(BARE - REEDS)} ~', f'tag {TD % "rlk_skf_l"} remove rlk_skf_l']
     out += [f'execute as {TD % t} run data merge entity @s {{teleport_duration:1}}' for t in sorted({c.fly for c in cards if c.fly})]
     turned = any(c.ride and not c.bb for c in cards)
     new = TD % 'rlk_skf_r'

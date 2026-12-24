@@ -7,8 +7,8 @@ Reads tools/field_terrain.py (the shared terrain the arena theme tools/mboss_are
   data/rlk/structure/field/*.nbt       one structure template per piece (a chunk column, cut to the part outside the arena box)
   data/rlk/function/field/**           init, the sliced build (build/start ... build/done), gates, data, the sky
   data/minecraft/dimension/overworld.json   the flat world (grass_block top at y 200, plains, no features / structures / lakes)
-  data/rlk/timeline/arena_sky.json + data/minecraft/tags/timeline/in_overworld.json   the arena's crimson / black sky
-                                       (a timeline over the vanilla day: it acts only at the clocks ARENA_CLOCK crimson / dark)
+  data/rlk/timeline/arena_sky.json + data/minecraft/tags/timeline/in_overworld.json   the arena's nights
+                                       (a timeline over the vanilla day: one night per look at its clock ARENA_CLOCK; the moon's comes up along the last approach)
   data/rlk/function/flow/on_field_built.mcfunction   an empty hook stub, only when missing (the flow lane owns it)
 The generator owns data/rlk/function/field/** and data/rlk/structure/field/** (stale files there are removed). Byte-stable:
 two runs give the same tree.

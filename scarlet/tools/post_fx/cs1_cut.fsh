@@ -1,4 +1,4 @@
-// The phase change (cs1), 650 .. 698: the cut through the picture and the red wave over the field. u = ticks since the cut. p = picture heights from the middle
+// The phase change (cs1), 650 .. 702: the cut through the picture and the red wave over the field. u = ticks since the cut. p = picture heights from the middle
 // of the picture, y up; d = the distance from the cut's line, along = the place on it. The curves are piecewise tables over u.
 //    0 ..  6   the petal inside out; a black bar tears through it, turns red and burns out into two thin lines on a pink glow
 //    6 .. 24   the field, one tick inside out, then over-exposed; its two halves hang apart along the cut and slide home; the glow thins to a red line

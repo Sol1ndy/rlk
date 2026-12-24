@@ -262,7 +262,7 @@ Unparriable: `ult` 2, `a9`, `a10`, `hcut`, `blue`, `kcut`, `mx` X, `q` pillar. H
   per tick on the live camera. Camera points below are **eye points**; H2 measures the stand's eye offset once.
 - **Stage** (`rlk_hr_stage`, made at a sequence's tick 0): origin = the avatar's feet on the floor (y `CY`); forward `f` =
   the bearing avatar → her, unless the point `ST(0, 0, FMAX)` fails `mv/ok`, then the bearing avatar → the arena centre
-  (FMAX: CS1 10, repel 10, ending 12). The avatar entity stays at the origin, hidden, for the whole sequence; it is
+  (FMAX: repel 10). CS1 and the ending have a fixed stage of their own (§3.2, §3.5). The avatar entity stays at the origin, hidden, for the whole sequence; it is
   never teleported (CS0 is the one exception, §3.1). She is moved by the sequence (`mv/glide|leap`, every end point
   through `mv/ok`).
 - **Actor**: `char/cine/spawn` at the stage (rotated as the stage), one clip per sequence (`cs0`, `cs1`, `repel`,
@@ -271,7 +271,7 @@ Unparriable: `ult` 2, `a9`, `a10`, `hcut`, `blue`, `kcut`, `mx` X, `q` pillar. H
   the clip's root yaw. **Displacement limits** (every clip): forward ≤ 2.5 b, backward ≤ 1.5 b (CS0's walk-in alone: 6.0 b), sideways ≤ 1.5 b, up
   0 except the ending's aerial duel (≤ 7.0 b); `shift` is (0, 0, 0) with the feet on the floor at every hand-back tick.
 - **Cut masks** (they hide the game-mode switch, the actor's spawn and her placement): CS0 the framework's 1-s arrival
-  blindness; CS1 ovl `white` 0 / 2 / 2; repel ovl **`gold`** (new) 0 / 4 / 3 = the deflect's wash; ending ovl `white`
+  blindness; CS1 ovl `white` 0 / 2 / 2; repel ovl `white` 0 / 1 / 2, the light of the deflect after it; ending ovl `white`
   0 / 2 / 1 (the existing `SEAM_CUT`).
 - **HUD**: spectator hides the hotbar and hearts; the actionbar HUD is held (`hudHold 2` every tick) in every locked
   sequence; boss bars off in CS0, CS1, the ending and the coda, **on** in the repels (the video keeps them).
@@ -297,7 +297,7 @@ Unparriable: `ult` 2, `a9`, `a10`, `hcut`, `blue`, `kcut`, `mx` X, `q` pillar. H
   | CS1 `cs1` | 0-720 | off | the avatar where it stood, facing her 9.0 b ahead; `lead60` runs unlocked |
   | `lead60` / `lead5` / `lead_re`, G1 / G2 | — (never locked) | on | — |
   | `repel {at:60}` | 0-140 (starts in the judge tick) | on | she stands 9.0 b ahead, P2 after 20 t |
-  | `repel {at:5}` → `ending` → coda | 0-129, then 0-1372, then E0-E118 without a break | on, then off | the reward path (the return under the coda's black) |
+  | `repel {at:5}` → `ending` | 0-129, then 0-1388 without a break | on, then off | the death finish (the return under the black) |
 
 ### 3.1 CS0 — intro (`seq/intro`, 1440 t; video 0-101.5 s = 2030 t)
 **Length**: 1440 t = 72 s = 0.71 × the video. The arrival and establishing shots I1-I4 run at 0.43 × (our arena has no
@@ -336,24 +336,24 @@ tick 1290 (guard) by itself. Reload → `#sq` 1440's end state.
 
 ### 3.2 CS1 — the 60 % cutscene (`seq/cs1`, 720 t; video 160.5-203.0 = 850 t, 0.85 ×)
 Core: `rlk_mb_inv` from 0 to the end of the repel (or the G1 fail), `cine/start` 0-720, hazards cancelled at 0, bars off,
-`#mbFloor` → 5 %. Stage per §3.0 (FMAX 10). At tick 0 under the white mask both stand on the fixed
+`#mbFloor` → 5 %. At tick 0 under the white mask both stand on the fixed
 stage of this scene, the actor at (875.5, 201, 8), she 9 b east (`CS1_STAGE`): the wide picture looks north, so the moon hangs between the two. No damage to the player.
 Skip window 40-560 → jumps to `#sq` 566 (the wipe's end, line 15 next), as the original's skip keeps the slash.
 
 | shot | `#sq` | picture | her (clip `cs1`) | actor (clip `cs1`) | line · effects · sounds |
 |---|---|---|---|---|---|
 | S1 apart | 0-8 | low and wide, the moon between the two | low ready stance at f 9.0 | ready stance | ovl `white` 0 / 2 / 2: under it the stage changes and the scene's effects are used for the first time |
-| S2 the clash | 9-83 | one shot: the point where the blades meet stands in the middle, the lens closes in (12-28), flies back (28-41) and drifts as a wide picture under the moon | lunges f 9.0 → 1.5 (6-10), the blades meet at K1 at **10**, lock 10-30, pushes 24-30, leaps back 34-50 | guard 6-10, takes the cut at 10, slides back 34-44, comes up low 60-82 | `rlk:cs1_clash` 10-34: star and bar of light, gold on the two, lightning, sparks; `clash_spark` every 4 t |
-| S4 over the shoulder | 84-179 | she stands 2.8 b before the actor for this shot alone (`CS1_MARKS`) | straightens 90-110, a small nod 120-140 | rises 86-114 | `rlk:cs1_close`; **13** at 110 (52 t) |
+| S2 the clash | 9-83 | one shot: the point where the blades meet stands in the middle, the lens closes in (12-28), flies back (28-41) and drifts as a wide picture under the moon | lunges f 9.0 → 2.25 (6-10), the blades meet at K1 at **10**, lock 10-30, pushes 24-30, leaps back 34-50 | guard 6-10, takes the cut at 10, slides back 34-44, comes up low 60-82 | `rlk:cs1_clash` 10-34: star and bar of light, gold on the two, lightning, sparks; `clash_spark` every 4 t |
+| S4 over the shoulder | 84-179 | she stands 2.8 b before the actor until 180 (`CS1_MARKS`); from 110 a close shot of her | straightens 90-110, a small nod 120-140 | rises 86-114 | `rlk:cs1_close`; **13** at 110 (52 t) |
 | S5 the grass | 180-219 | straight down from 10 b, she in the upper left, the actor in the lower right, the lens turns slowly | sheathes 200, takes the bottle 216 | idle | leaves and wind |
-| S6 the brim | 220-275 | close behind her | head down, turns 110° to the right 238-256: the top of the brim sweeps the lens (the hat never comes off) | stands | `rlk:cs1_close` from here to the first cut after 500; **14** at 232 (40 t) |
+| S6 the brim | 220-275 | close behind her | head down, turns 110° to the right 238-256: the top of the brim sweeps the lens (the hat never comes off) | stands | `rlk:cs1_close` from here to 500; **14** at 232 (40 t) |
 | S7 the bottle | 276-339 | her face from the front, the moon behind on her left (`S7_MOON`, 276-499) | raises her head, smiles, holds the bottle out to the lens 299-316 (channel `botS`: 1.5 times its size, 216-499) | — | — |
 | S8 the refusal | 340-379 | the actor | — | lays the sword across 342-351, sweeps it past the face up to the left 351-358, lowers the arm 364-384 | — |
 | S9 the drink | 380-499 | one shot | closes and opens her eyes, takes the bottle back 398-410, turns 78° to the right, looks down at it 424-444, drinks 458-499 | — | `entity.generic.drink` 0.35 p 1.2 at 464, 478 |
 | S10 under the brim | 500-639 | seen through `rlk:cs1_under` (the middle of the picture enlarged 2.2 times): the hat pulled down over her eyes covers the upper half of the picture, below it her mouth, her chin and the sleeve; the lens draws back a little 607-619. `rlk:cs1_petal` from 604: a petal comes in from the upper left, lies over and turns 608-621, opens and fills the picture 620-643; what lies behind loses its focus 617-624 and then stands still | the bottle gone 500, wipes her mouth 503-552, lowers the hand to 584 | — | **15** at 586, **16** at 634. **626**: the real field, sky and moon turn red behind the petal (look `crimson`, rig `phase p2`) |
 | S13 the cut | 640-720 | the lens over the field, hidden by the petal. 642-650 a line of light grows along its fold. `rlk:cs1_cut` from 650: the petal in inverted colours for a tick, black, red and pink bars, 656 the field inverted for a tick, its two halves slipped along the slant by .605 of the height; 657-663 the silver field flares white-lilac and settles; 660-674 the halves slide together; 663-680 the red wave runs from her to the lens; 681-691 the brightest red. From 696 on the picture is the real one, 698 the effect is taken off | low pose after the cut from 640, half up 700-720 | stands with the sword lowered from 641, stance 700-720 | 656 petals burst round her (font `rlk:phase`), a storm of petals to 690; the cut 648, a far explosion 667, silence 684-706, music 2 at 706, a short black at 716 |
 The lenses are in `seq.py` (`build_cs1`, `cs1_change_cam`), the effects in `tools/post_fx/phase_front.py` and `phase.py`. In a client without them (a shader mod) a white card covers 649-653; the camera, the red field, the burst and the sounds are the same.
-Distances: 9.0 (S1) → 1.5 (lock, K1 0.75 from each) → 10.2 (S3, she 9.0, the actor −1.2) → 9.0 from 80 to the end.
+Distances: 9.0 (S1) → 2.25 (the lock, K1 at f 0.95) → 10.2 (she 9.0 from 50, the actor −1.2) → 2.8 (S4) → 9.0 (S5) → 6.5 (S6) → 9.0 from 276 to the end.
 720: release, `seq/lead60` next tick. Reload / resume → the end state (crimson, `phase p2`, music 2, she at f 9.0).
 
 ### 3.3 Lead-ins (in the fight: not locked, the player moves; she is invulnerable; `#mbBalOff 1`)
@@ -365,59 +365,54 @@ Distances: 9.0 (S1) → 1.5 (lock, K1 0.75 from each) → 10.2 (S3, she 9.0, the
 
 ### 3.4 The repel counter (`seq/repel {at:60|5}`, 140 t; video 215.6-222.6 = 140 t, 1.0 ×; the same for both)
 Starts in the judge tick of a gauntlet with the gauge at 0. `cine/start` for its length, she stays `rlk_mb_inv`, bars
-**on**, locked. Stage per §3.0 (FMAX 10); at tick 0 she is 1 b above `ST(0, 0, 1.0)` (the dive's end, normal colours).
+**on**, locked. Stage per §3.0 (FMAX 10); at tick 0 she is 1 b above `ST(0, 0, 1.4)` (the dive's end, normal colours).
 HP steps through `#sq_sig` as now, at the events `strike` 49, `land` 101, `kick` 129: 15 / 15 / 15 ‰ at 60 %; 15 / 15 / the
 kill at 5 % (the sequence stops at 129 there: `death_start` → the ending's tick 0 at the next tick, the lock unbroken).
 
 | beat | `#sq` | camera | her (clip `repel`) | actor (clip `repel`) | effects · sounds |
 |---|---|---|---|---|---|
-| R0 deflect | 0-4 | A: `ST(−1.2, 0.9, 0.65)`, look KR = `ST(0, 1.55, 0.65)` | drops onto the actor's raised blade, lands at f 1.3 by 6, 180° | high guard, the blade over the head at KR, knees bent | ovl `gold` 0 / 4 / 3; `clash_gold` + `light_column` at KR; `block.anvil.land` 0.6 p 1.4 + `entity.player.attack.crit` 0.8 at 0 |
-| R1 blade lock | 4-26 | A → `ST(−1.0, 1.0, 0.65)` (slow push) | presses down, leaning in, hilt above KR | holds, then heaves up 22-26 | `clash_spark` at KR every 3 t; `item.trident.hit` 0.4 at 8, 16 |
-| R2 grab | 26-48 | B: `ST(1.9, 1.5, −0.4)`, look `ST(0, 1.3, 0.8)` | her blade is thrown wide 26-30; her sword wrist is seized 36 and yanked up; she rises on her toes, turned side-on, f 1.1 | throws her blade aside 26-30, steps in (shift f +0.5) 30-36, the left hand seizes her wrist 36, holds 36-48 | `item.armor.equip_chain` 0.4 p 0.8 at 36 |
-| R3 hat strike | 48-52 | B held | reels from the blow on her hat | the hilt comes down on her hat crown at **49** | `clash_gold` at her `hat_crown` at 49; **hp1**; `entity.player.attack.crit` 0.7 + `block.anvil.place` 0.3 p 1.6 |
-| R4 two cuts | 52-68 | A: `ST(−2.2, 1.2, 2.4)`, look `ST(0, 1.2, 0.8)` | staggers under the cuts to f 1.2, still facing the stage origin | rising cut 56, level cut 62 that carries the actor past her right side (shift f 0.5 → 1.8, 62-68) | `qi_arc {r:22,c:5}` at 56, 62 (white: the player's cuts are never lilac); `entity.player.attack.sweep` 0.7 p 1.2 / 1.4 |
-| R5 back to back | 68-78 | B: `ST(0, 1.6, 3.6)`, look `ST(0, 1.3, 1.4)` | pressed against the actor's back at f 1.2, tipped backward over its shoulder | at shift f 1.8, back to her, reaches over the right shoulder and hooks her sword arm 70-76 | `block.grass.step` 0.4 at 68 |
-| R6 the throw | 78-102 | A: `ST(−2.8, 0.7, 1.8)`, look `ST(0, 1.2, 2.0)` | (HF-B) levered onto the actor's back and rolled over its right shoulder, head first, low: her pelvis 0.34 b over that shoulder at 88 (root arc 0.6 b), the hat comes off 84 (`hat world`), slams onto her back at f 3.0 at **101** | its right fist hooked over her sword forearm 78-96, the left hand round her wrist 86-91; the hips back under her, bowed, the head ducked to the left of her body; lets go 96, straightens 96-102 | `entity.player.attack.knockback` 0.6 at 78; `dust_ring {r:15}` + `entity.generic.big_fall` 0.6 + `block.grass.break` 0.5 at 101; **hp2** |
-| R7 over her | 102-128 | B: `ST(1.6, 1.2, 4.6)`, look `ST(0, 0.6, 2.6)` | lies on her back, one hand lifts weakly 112-124 | stands over her at shift f 1.8, the blade pointed down 104-118, draws the leg back 120-128 | `at:5`: `petal_burst {r:10}` 110 |
-| R8 the kick | 128-132 | A: `ST(−2.4, 0.8, 2.6)`, look `ST(0, 0.5, 2.8)` | kicked at **129**: slides away (60 %: f 3.0 → 8.0 by 135; 5 %: → 4.2 by 133, inside the ending) | the kick lands at 129 | `kick_flash` at her (kept cards); **hp3** / the kill; `entity.player.attack.strong` 0.8 + `block.anvil.land` 0.4 p 1.2 |
-| R9 apart (60 % only) | 132-140 | B: `ST(−5.0, 2.4, −2.0)`, look `ST(0, 1.0, 4.0)` | rolls to her feet 133-140, snatches the hat (`hat worn` 139), stands in her stance at f 9.0 | back-flips to shift 0 (132-139), lands ready | `block.grass.step` 0.5 at 139 |
+| R0 deflect | 0-4 | A: `ST(−1.0, 1.5, 0.4)`, look KR = `ST(0, 1.55, 0.65)`: one shot from the actor's left up to 77, he near at the right, she at the left | drops onto the actor's raised blade, lands at f 1.95 by 6, 180° | high guard, the blade over the head at KR, knees bent | ovl `white` 0 / 1 / 2; `rlk:clash_open` 1-23; `rlk:talk_wide` + the tilted picture `rlk:tilt_lock` from 1; `block.anvil.land` + `entity.player.attack.crit` at 0 |
+| R1 blade lock | 4-26 | the same shot, slowly in to `ST(−0.88, 1.47, 0.44)` by 23 | presses down, leaning in, hilt above KR | holds, then heaves up 22-26 | `rlk:clash_lock` 6-26; `clash_spark` at KR every 3 t; `item.trident.hit` 0.4 at 8, 16 |
+| R2 grab | 26-48 | the same shot, out and round with it 24-36 to `ST(−1.65, 1.25, 0.62)`, look `ST(0, 1.5, 0.75)`; in on the hat 42-48 to `ST(−1.5, 1.45, 0.5)` | her blade is thrown wide 26-30; her sword wrist is seized 36 and yanked up; she rises on her toes, turned side-on, f 1.1 | throws her blade aside 26-30, steps in (shift f +0.5) 30-36, the left hand seizes her wrist 36, holds 36-48 | `item.armor.equip_chain` 0.4 p 0.8 at 36 |
+| R3 hat strike | 48-52 | the same shot, KH over the middle of the picture | reels from the blow on her hat | the hilt comes down on her hat crown at **49** | `rlk:clash_hilt` 49-65 and `clash_spark` at KH; **hp1**; the sound `hat_clash` |
+| R4 two cuts | 52-68 | the same side, back as the two part 53-65: `ST(−2.3, 1.35, 1.0)`, look `ST(0, 1.2, 0.8)` | staggers under the cuts to f 1.2, still facing the stage origin | hops back to f −0.7 (50-52); rising cut 56, level cut 62 that carries the actor past her right side 1 b off (62-68, to f 1.8) | the light of his own blade on both cuts (`seq.actor_cut`, blue-white: magenta is hers alone); `clash_spark` 56, 63; `rlk:tilt_back` 52-66, then level; `entity.player.attack.sweep` 0.7 p 1.2 / 1.4 |
+| R5 back to back | 68-78 | the same shot, `ST(−1.9, 1.25, 1.55)`, look `ST(0, 1.25, 1.45)` | pressed against the actor's back at f 1.2, tipped backward over its shoulder | at f 1.8, back to her, reaches over the right shoulder and hooks her sword arm 70-76 | `block.grass.step` 0.4 at 68 |
+| R6 the throw | 78-102 | B: `ST(1.1, 0.7, 4.2)`, look `ST(−0.05, 1.0, 1.6)`: low before the actor, she comes over his shoulder into the lens | levered onto the actor's back and rolled over its right shoulder, head first, low (her root stays on the ground, her clip carries the pelvis: 0.35 b over that shoulder at 88); the hat slips down behind her head and stays on; slams onto her back at f 3.0 at **101** | its right fist hooked over her sword forearm 78-96, the left hand round her wrist 86-91; the hips back under her, bowed, the head ducked to the left of her body; lets go 96 | `entity.player.attack.knockback` 0.6 at 78; `dust_ring {r:15}` + clods of earth + `entity.generic.big_fall` 0.6 + `block.grass.break` 0.5 at 101; **hp2** |
+| R7 in the air | 102-128 | A: `ST(1.45, 0.95, 1.95)`, look `ST(0, 1.1, 1.95)`, in to `ST(1.2, 0.92, 1.95)` by 128: from the actor's right, both side-on, he at the left, the crown of her hat in the middle | bounces up, head down (1.75 b at 108), and sinks belly down to hang knee-high before him 118-128 | steps back off her to f 0.95 (96-108), the right knee comes up 108-118 and waits 118-127 | the light gathers in his leg from 112 (`leg_light`); `at:5`: `petal_burst {r:10}` 110 |
+| R8 the kick | 128-132 | A held | kicked at **129** on the crown of her hat (KK): she flies back and turns up onto her feet (60 %: to f 8.0 by 135; at 5 % the ending starts under its white) | the kick lands at 129 | 60 %: `rlk:clash_kick` from 129; **hp3** / the kill; `entity.player.attack.strong` 0.8 + `block.anvil.land` 0.4 p 1.2 |
+| R9 apart (60 % only) | 132-140 | B: `ST(−2.9, 1.9, −2.4)`, look `ST(0, 1.0, 4.0)` | comes down on her feet 137, stands in her stance at f 9.0 | back-flips to shift 0 (132-138), lands ready | the landing 139; ovl `black` 3 / 5 / 5 from 135 over the hand-back |
 60 % hand-back at 140: release; `bal` + 3; P2's first decision after a 20-t recovery (no down window: v 222.6 "she is
-up"). Distances: 1.3 (lock) → 0.6 (grab) → back to back 0.6 → she lies 1.2 b before the actor → 9.0 at the hand-back.
+up"). Distances: 1.95 (lock) → 0.6 (grab) → back to back 0.6 → she hangs 1.5 b before the actor → 9.0 at the hand-back.
+The effects `rlk:clash*`, `air_*`, `tilt_*`, `talk_*` and `fade_star` of this scene and of the ending are post effects (`tools/post_fx/ending.py`); `seq.Post` lays them on.
 
-### 3.5 The ending (`seq/ending`, H = 1372 t; video 296.5-373.1 = 1532 t, 0.90 ×) and the coda
-Trigger: the repel's lethal kick → `death_start` (`#mbSt 2`, bars off, `ev/roll`) → `seq/ending`. The lock, the cameras,
-the stage and the actor continue from the repel (the actor is not respawned: `char/cine/play {clip:"ending"}`, whose
-tick 0 is the repel clip's tick 129 pose at shift f 1.8). When the ending starts without a repel before it (`boss/test/kill`,
-a reload inside the 5 % repel) it makes the stage itself (FMAX 12), puts her on her back at `ST(0, 0, 4.2)` and spawns the
-actor under its white mask. From E8 on the stage is **ST2**: same origin, forward = the
-bearing to her landing mark (9.0 b from the origin toward `MOON_POS` when that passes `mv/ok`, else along ST); the
-actor is turned to it by `char/cine/face` during E8.
+### 3.5 The ending (`seq/ending`, H = 1372 t; video 296.5-373.1 = 1532 t, 0.90 ×)
+Trigger: the repel's lethal kick → `death_start` (`#mbSt 2`, bars off, `ev/roll`) → `seq/ending`. The lock, the cameras and
+the actor continue from the repel (the actor is not respawned: `char/cine/play {clip:"ending"}`); its tick 0 is a new picture under
+the white. The **stage is always the same spot of the field**, whatever the fight left the two at: origin (875, 201, 10), yaw −78
+(`seq.END_P0`, `END_YAW`). Every camera of the fight stands at r > 0 and looks past the two to the moon side, the actor left, she right.
+From 378 on the stage is **ST2**: same origin, forward = the bearing to `MOON_POS`; the actor changes to it at that cut, at once.
 
 | shot | `#sq` | camera | her (clip `ending`) | actor (clip `ending`) | line · effects · sounds |
 |---|---|---|---|---|---|
-| E1 she rises | 0-50 | A: `ST(−3.2, 1.3, 2.6)`, look `ST(0, 1.1, 3.0)` | lies at f 4.2; kips up 6-22 taking the hat (`hat worn` 20); stands at f 4.6; raises the sword 28-42 (`blade violet` 30-48) | steps back to shift f 0.8 (4-16), ready stance | ovl `white` 0 / 2 / 1; `block.respawn_anchor.charge` 0.4 p 1.8 at 30 |
-| E2 clash | 50-94 | B: `ST(1.3, 1.5, 2.2)`, look KE2 = `ST(0, 1.5, 2.1)` | lunges to f 2.9 (50-54); her hat is grazed 52; lock at KE2 56-80; shoved back to f 6.0 (80-86) | lunges to shift f 1.3 (50-54), the cut clips her brim 52; lock 56-80; shoved back to −0.6 (80-90) | gold spark (`clash_spark`) at `hat_crown` 52; `clash_spark` at KE2 / 3 t; `clash_gold` + `clash_arc` ×3 + ovl `gold` 0 / 1 / 2 at 70; `block.anvil.land` 0.4 p 1.5 at 56; `entity.lightning_bolt.impact` 0.2 p 1.9 at 70 |
-| E3 the actor | 94-150 | A: `ST(1.2, 0.35, 1.2)`, look `ST(0, 1.0, −0.4)`; cut at 118 → B: `ST(−1.8, 0.5, 3.6)`, look `ST(0, 1.1, 1.0)` | off screen: springs back out of reach to f 11 (116-136) | skids back to shift −1.5 (94-104), crouches 104-116, dash-cut forward to +1.0 (118-124) that finds only air, holds the follow-through | `afterimage` + `qi_arc {r:26,c:5}` at 121; `entity.player.attack.sweep` 0.7 p 1.3 at 120; `block.grass.step` at 96, 100 |
-| E4 the standoff (round Y) | 150-166 | A: `ST(−8.0, 1.2, 5.5)` drifting to `ST(−7.0, 1.05, 5.5)`, look `ST(0, 1.0, 5.5)` | a low ready stance at f 11, the sword back at her left hip | two measured steps back to the stage origin (150-166), the sword low and back | a foot set 150 / 162 |
-| E4 her, the coil | 166-178 | B: `HR(0.8, 1.25, 2.0)`, look `HR(0, 1.1, 0)` | sinks over the rear leg 174-180, wound back | coils 174-180 (off screen until 178) | the blade's charge 174 |
-| E4 the burst | 178-190 | A: `ST(−6.6, 0.75, 5.8)` pushing in 181-188 to `ST(−3.4, 1.15, 4.1)`, look `ST(0, 1.0, 5.3)` → `ST(0, 1.25, 3.6)` | the burst 181-187: f 11 → 4.75 in 6 t (1.04 b/t), thrown flat, off the ground; the hard stop 187; the cut up 188-189 | the burst 181-187: f 0 → 2.5 (0.42 b/t), airborne; the stop 187; the cut down | the leap's burst + a sweep 181, dust rings where each stood and stopped, her afterimages 182 / 184 / 186 |
-| E5 gold flash | 190-204 | B: `ST(1.4, 1.5, 3.3)`, look KE5 = `ST(0, 1.5, 3.25)` | cut meets cut at 190, lock | the same | ovl `gold` 0 / 6 / 6; `clash_gold` at KE5; `block.anvil.place` 0.3 p 1.7 + `entity.player.attack.strong` 0.5; round Y: + the heavy clash (the round W perfect-parry layers, `seq.CLASH_HEAVY`), sparks 190-192, arcs 190 / 192; both figures still 190-192 |
-| E6 aerial duel | 204-314 | 204 A: `ST(−3.5, 3.0, 2.8)`, look `ST(0, 6.3, 2.8)`; 240 B: `ST(2.6, 6.8, 5.6)`, look `ST(0, 6.4, 2.6)`; 276 A: `ST(−1.6, 6.2, 0.2)`, look `ST(0, 6.5, 2.8)` | both spring up 204-216: she hangs at `ST(0, 6.0, 3.6)` (± 0.8), cuts at **228** (passing), **262** (overhead), **286** (the big one), lock **298**-304, pushed off 304 | rises to shift (0, 6.0, 1.5) (204-216), meets each cut at KA1-KA4 (§4.3), pushed off 304 | `clash_gold` at each K; ovl `gold` 0 / 3 / 6 at 286; `entity.player.attack.sweep` 0.6 at 228 / 262 / 286; `block.anvil.land` 0.5 p 1.3 at 262; `item.trident.thunder` 0.3 p 1.8 at 286 |
-| E7 apart | 314-338 | B: `ST(−16.0, 3.0, 2.0)`, look follows her (`facing entity`) | flies back in an arc to her landing mark (`mv/leap {t:20,h:40}`, lands 334, crouched) | falls back to shift (0, 0, 0), lands 330, rises | `petals_wind` 316-338; `entity.generic.big_fall` 0.4 at 330, 334 |
-| E8 the field | 338-378 | A: W(880, 206, 30), look W`MOON_POS` | rises, turns to the actor | turned to ST2 (338-350), lowers the sword | — |
-| E9 sheathe | 378-470 | B: `ST2(0.8, 1.2, 4.6)`, look `HR(0, 1.3, 0)` (the red moon behind her) | f 9.0; scabbard in the right hand 388; swings it down across her body 398-418; sheathes 426-452 (`sword sheathed` 452) | stands, sword low | **17** at 420 (58 t); `petal_big` crosses 430-438; `block.iron_trapdoor.close` 0.25 p 1.8 at 452; music 3 at 420 |
-| E10 her face | 470-556 | A: `HR(0.2, 1.5, 1.3)`, look `HR(0, 1.6, 0)` | `face smile`, head a little tilted | — | **18** at 486 (66 t) |
-| E11 the actor | 556-616 | B: `ST2(0.4, 1.5, 1.7)`, look `ST2(0, 1.45, 0)` | — | lifts the left hand half way 566-584, lowers it 590-606 | — |
-| E12 turning away | 616-846 | A: `HR(0.5, 1.4, 2.4)`, look `HR(0, 1.35, 0)`; cut at 700 → B: `ST2(−0.8, 1.5, 7.2)`, look `HR(0, 1.4, 0)` | lowers her head 640; turns away, the hat swinging 650-700 (yaw by the sequence, toward the moon); her back 700-760; looks over her left shoulder 760-800; one open hand chest-high 800-820; smiles 820-846 | — | **19** at 628 (42 t); **20** at 716 (118 t) |
-| E13 the actor | 846-882 | A: `ST2(−0.4, 1.5, 1.6)`, look `ST2(0, 1.45, 0)` | — | listens, a small nod 860 | — |
-| E14 the two | 882-972 | B: `ST2(−2.2, 1.6, −2.6)`, look `ST2(1.2, 1.2, 9.0)` | stands, half turned | left foreground, back to the lens | **21** at 910 (128 t, runs over E15) |
-| E15 the moon | 972-1072 | A: `ST2(0.5, 1.6, 8.0)`, look W`MOON_POS` (behind her right shoulder) | faces the moon, looks up (head +15°) 990-1060 | — | `moon_halo` `p2b` 980-1060; `petals_heart` 1020-1050 |
-| E16 the greeting | 1072-1212 | B: `ST2(0.6, 1.3, 2.0)`, look `HR(0, 1.3, 0)` | pivots to the actor 1072-1094; walks in f 9.0 → 4.5 (1094-1154, 0.075 b/t); the open-hand "let me see" gesture 1160-1196 | stands | **22** at 1082 (128 t, two pages) |
-| E17 the hat tip | 1212-1372 | A: `HR(0.15, 1.5, 1.15)`, look `HR(0, 1.6, 0)` | left hand to the brim 1216-1232; `face closed` 1240; pulls the brim down with a 10° bow 1290-1330 (the hat fills the frame); holds; the face rises under the held brim, eyes open (`face calm` 1360) = `H_POSE` | stands | **23** at 1230 (88 t); `petals_heart` 1300-1330 |
-H = 1372: `#sqdone`, the core starts `seq/event` (PLAN §7.3.2, 120 t, unchanged: she is 4.5 b away in `H_POSE`). Under
-the same lock: camera B static at `ST2(0.55, 1.75, −1.3)`, look `HR(0, 1.3, 0)`; actor clip `coda` (idle; the thrown
-sword / the moonlight still arrive at the avatar's place = the actor's). Release at E118, under the coda's black.
-Distances: 3.8 (E1) → 1.6 (E2 lock) → 6.6 → 1.5 (E5) → 2.1 in the air → 9.0 (E7-E15) → **4.5** (E16 to the end).
+| E1 the low cut | 0-53 | A: past the actor's left shoulder, `ST(−1.3, 1.2, −0.35)`, look `ST(0.8, 1.0, 2.45)`; as he slips under her cut round behind him (13-27) to `ST(1.5, 1.25, 1.0)`; the slow beat past his right shoulder | crouched at f 4.7, the blade drawn back low; 12-22 in to f 2.9 with a low spinning cut; 24-32 back to f 4.1; 34-50 the blade rises beside her, very slowly | the guard; ducks under the blade and slips forward to f 1.3 (13-24); 28-48 comes up, the sword over the right shoulder | ovl `white` 0 / 2 / 1; `rlk:talk_wide`, `rlk:tilt_open` 0-30; the light of her cut 12-18 (`seq.her_cut`); dust 18, 24; `blade violet` 30-50 |
+| E2 the clashes | 54-93 | B: from the side, `ST(1.75, 1.45, 2.3)`, look `ST(0, 1.47, 2.2)`; in 56-78, back with the shove 80-90 to `ST(3.6, 1.5, 2.9)` | lunges to f 3.5 (50-54), five clashes, the last one pressed to 80; shoved back to f 7.2 (80-90) | lunges 50-54, meets each cut, knocked away 80-93 | KE2 **56** `rlk:clash`, KL2 **62** `clash_a`, KL3 **70** `clash_arc`, KL4 **74** `clash_b`, KL5 **77** `clash_star`, 20 t each, two `clash_spark`s each; the heavy clash (`seq.CLASH_HEAVY`) at 56 and 70 |
+| E3 the actor | 94-165 | A: one low shot from his right side, `ST(2.2, 0.75, 0.1)`: along with him, past it from 150 on | runs far off beside him, 6.5 b to the side (118-166), out of focus | a backward cartwheel f 0 → −4.9 (94-108), the slide on to −6.0 (108-120), the low run to f 6.6 (122-165, 0.28 b/t) | a step every 4 t; `dust_ring` under the slide and the run |
+| E4 both run in, the burst | 166-189 | B: low and wide from the side, `ST(5.7, 0.7, 5.5)`, look `ST(0, 1.2, 5.5)`; in 176-188 to `ST(3.3, 0.85, 4.0)`; three poles of the grove stand in the picture | runs in f 13.3 → 11.0 (166-174); the coil 174-180; the burst 181-187 to f 4.75 (1.04 b/t); the hard stop 187, the cut up | runs in; the coil, the burst to f 2.5 and the stop on her ticks | the blade's charge 174; the leap's burst + a sweep 181; dust rings 181, 187; her afterimages 182 / 184 / 186 |
+| E5 the great clash | 190-205 | A: `ST(1.85, 1.45, 3.5)`, look `ST(0, 1.47, 3.45)` | cut meets cut at **190**, both still for 2 t, the X lock at KE5 to 204 | the same | `rlk:clash_max` 190-204, `rlk:clash_lock` 196-206; `clash_big` + the heavy clash; sparks 190-204 |
+| E6 in the air | 206-305 | six close shots against the sky alone, no ground: 206 B from below as he is thrown over, 222 A from the side, 240 B from above behind her hat, 256 A from below, 274 B past her, 292 A the lock | her root at u 6.5, f 4.75: **228** her diagonal cut, **248** a quick one, **262** overhead, **286** cut on cut, **298**-304 the upright lock, face to face | each shot a cut with a place of its own: thrown over backward 206-222, the block KA1, KA5, the guard over the head KA2, a turn 274-284, KA3, the lock KA4 | the sky `rlk:air_sky` 206, `air_sky2` 256, `air_moon` 292; `tilt_l` / `tilt_r` by turns 222-291; `rlk:clash` 206, `clash_air1` 228, `clash_air2` 248, `clash_air3` 262, `clash_air4` 286, `clash_c` 298, `clash_lock` from 300; the heavy clash at 262, 286 |
+| E7 the parting | 306-377 | B: one shot, from below on the last flash `ST(5.4, 4.6, 3.9)`, look `ST(0, 7.9, 3.45)`, down with the two (308-334) to `ST(8.4, 0.95, 4.6)`, look `ST(0, 1.6, 4.5)` | thrown apart from u 5.5, falls to f 10.5 in 28 t (real gravity), lands crouched **334**, still among the reeds | falls to f −1.5, down 338, still | `rlk:talk_wide`, `rlk:clash_a` 306-320; sparks 306 / 308 / 311; the music ends with her landing, from 338 on only the wind (to 400) |
+| E9 she rises, the sheathe | 378-469 | A: low in the reeds near her, `ST2(−1.05, 0.55, 7.35)`, look `ST2(−0.42, 1.1, 9.0)`; cut at 420 → B: `HR(0.7, 1.35, 1.15)`, look `HR(0.14, 1.48, 0)` | f 9.0; comes up out of the reeds, the hat first; scabbard in the right hand 388, both swing onto one axis 398-422, in 426-450, the click 452 | stands at the stage origin | the moon between the two slabs behind her; **17** at 420 (58 t); a big petal crosses behind her 424-469; `rlk:talk_soft1`-`soft5` / `talk_wide` from here on, one per shot (`seq.talk_looks`) |
+| E10 her face | 470-555 | A: `HR(0.42, 1.5, 1.05)`, look `HR(0.08, 1.64, 0)`, slowly in | smiles, the head a little tilted | — | **18** at 486 (66 t) |
+| E11 the actor | 556-615 | B: `ST2(0.42, 1.45, 1.4)`, look `ST2(0, 1.68, 0)` | — | lifts the sword up overhead 562-576; it goes out in light **578**; the arm down 588-604, both hands empty from here on | `rlk:fade_star` 578-592, splinters of light, a chime |
+| E12 turning away | 616-845 | A: `HR(0.8, 1.4, 1.5)`, look `HR(0.22, 1.5, 0)`; cut at 700 → B: close behind her left shoulder, `HR(−0.95, 1.6, −0.85)`, look `HR(0, 1.62, 0.15)` | lowers her head 632-640; turns away toward the moon 650-700, the hat swinging; her back 700-760; looks over her left shoulder 760-774 (her face to the lens); one open hand chest-high 800-820; smiles 820-846 | — | music 3 at 616; **19** at 628 (42 t); **20** at 716 (118 t) |
+| E13 the actor | 846-881 | A: `ST2(−0.4, 1.55, 1.1)`, look `ST2(0, 1.55, 0)` | — | listens, a small nod 856-864 | — |
+| E14 the two | 882-909 | B: `ST2(1.15, 1.7, −2.1)`, look `ST2(1.45, 1.6, 6.6)`: the backs of the two before the moon | walks on toward the moon, f 3.0 → 4.9 at r 2.2 | back to the lens | `rlk:talk_wide` |
+| E15 her and the moon | 910-1071 | A: close behind her, `HR(0.45, 1.5, −1.1)`, look `HR(1.0, 1.96, 0.8)`: the back of her head and the great moon behind the poles of the grove (`moon_view`, `MOON_POLES`) | looks up to it 940-966 | — | **21** at 910 (128 t); `petals_wind` 1020 |
+| E16 the greeting | 1072-1211 | B: 1.75 b before her place, `ST2(0.75, 1.72, 7.25)`, look `ST2(0, 1.6, 9.0)`; walks back with her 1094-1153; the moon right over her hat | back at f 9.0; pivots to the actor 1072-1094; walks in f 9.0 → 4.5 (1094-1154, 0.075 b/t); the open-hand "let me see" gesture 1160-1196 | stands | **22** at 1082 (128 t, two pages) |
+| E17 the hat tip | 1212-1372 | A: `HR(0.32, 1.45, 1.1)`, look `HR(0.05, 1.63, 0)`; 1290-1348 to `HR(0.28, 1.525, 1.05)`, look `HR(0.05, 1.56, 0)` | left hand to the brim 1216-1232; one blink 1284; the body, the head and the hat go down together 1290-1310 until the brim covers her eyes, held, a little up again to the end = `H_POSE` | stands | **23** at 1230 (88 t); `petals_wind` 1300; ovl `black` 22 / 24 / 0 from 1366 |
+H = 1372: `H_POSE` is held under the fade to black that starts at H − 6 (`api.END_BLACK`); the hand-back and `#sqdone` at H + 16
+(`api.END_TAIL`), then the framework's death finish under the black. This pack has no coda.
+Distances: 4.4 (E1) → 1.6-2.2 (the clashes) → 11 → 2.25 (E5 and in the air) → 12 (E7) → 9.0 (E9-E12) → **4.5** (E16 to the end).
 
 ### 3.6 Pause, reload, limits
 | running | pause → resume | `/reload` |
@@ -427,9 +422,9 @@ Distances: 3.8 (E1) → 1.6 (E2 lock) → 6.6 → 1.5 (E5) → 2.1 in the air �
 | lead-ins | freeze → restart from 0 | restart from 0 |
 | G1 / G2 | as PLAN §5.6 with `lead_re {g}` | as pause |
 | repel | release; resume: 60 % → its end (the three HP steps applied, `bal` + 3, P2); 5 % → the kill → the ending | the same |
-| ending / coda | release; the framework finishes the death, the reward hook applies the event (PLAN §7.3.4) | the same |
+| ending | release; the framework finishes the death | the same |
 A locked sequence never resumes in the middle: the camera, the actor and her clip would have to be rebuilt at an
-arbitrary tick. Registry: `intro` 1450 (CS0 1440 + 10), `death` 1494 (1372 + 120 + 2).
+arbitrary tick. Registry: `intro` 1450 (CS0 1440 + 10), `death` 1390 (1372 + 16 + 2).
 
 ---------------------------------------------------------------------------------------------------------------------
 
@@ -457,10 +452,10 @@ swing and every cut are keyed every tick.
 ### 4.2 Actor clips (H3, `tools/player_motion/cine/<id>.json`; 11 parts; the frame is the stage, `shift` = displacement from the stage origin)
 | id | len | grip | displacement (`shift` f unless noted) | beats |
 |---|---|---|---|---|
-| `cs0` | 1440 | right hand, the point down until 1262 | −6.0 → 0 (20-100); −0.3 (1250-1390); 0 from 1400 | 0-20 stands at −6.0 (under the blindness); walk cycle 20-100 (24-t cycle, 0.075 b/t, feet planted: no sliding); 100-110 stops, looks ahead; idle (breathing, key every 40 t) to 666; head up toward her 670-690, weight forward 690-700; idle to 1230; head follows her leap 1236-1250, half step back 1250-1258; raises the sword into a middle guard 1262-1284; steps forward to 0 (1390-1400); guard to 1430; lowers into the avatar's idle 1430-1440 |
-| `cs1` | 720 | right hand; **two hands 6-34** | 0; −1.2 (34-44) → 0 (60-80); −0.5 (652-664) → 0 (694-716) | ready 0-6; guard up 6-10; takes the cut at K1 at 10 (elbows give 10-14); lock 10-30, pushes 24-30; shoved back, sliding 34-44; recovers, steps forward 60-80; sword lowered 84-340; half guard 350-370, held; **hit** at 652 (chest back, sword arm flung), stagger 652-664, down on the right knee with the sword planted point-down 664-694 (head lowered), pushes up 694-716, ready 716-720 |
-| `repel` | 140 | **two hands 0-30**; left hand free 30-100 | 0 → +0.5 (30-36) → +1.8 (62-68), held; back-flip to 0 (132-139) | high guard at KR 0-4, knees bent; holds 4-22, heaves up 22-26; beats her blade aside 26-30; steps in, left hand to her wrist 36, holds it high 36-48; hilt strike down on her hat 49; rising cut 56, level cut 62 carrying past her right side; back to her 68, right arm reaches back over the right shoulder 70-76; the throw 78-96 (HF-B: the right fist on her sword forearm 78-96, the left hand round her wrist 86-91, the hips back under her, bowed, the head ducked left of her; she goes over the right shoulder), straightens 96-102; looks down at her, the blade pointed at her 104-118; right leg back 120-128, kick 129; back-flip 132-139, lands ready 140. `{at:5}` shows ticks 0-129 only |
-| `ending` | 1372 | right hand; two hands at 56-80, 190-204, 262, 298-304; left hand free 556-616 | starts +1.8; +0.8 (4-16); +1.3 (50-54); −0.6 (80-90); −1.5 (94-104); +1.0 (118-124); round Y: back to 0.0 (150-166), +2.5 in one burst (181-187); up (0, 6.0, 1.5) 204-216 … 304; (0, 0, 0) at 330 and to the end | ready; lunge and the brim graze 50-52; lock at KE2 56-80; shoved back 80-90; skid 94-104; crouch 104-116; dash-cut 118-124, follow-through; run 150-188; clash at KE5 190, lock to 204; springs up 204-216; cuts met at KA1 228, KA2 262 (horizontal guard overhead), KA3 286, lock KA4 298-304; pushed off, falls 304-330, lands in a crouch, rises; turned to ST2 338-350 (by `face`), sword lowered 380-400; left hand half raised 566-584, lowered 590-606; a nod 860; stands to 1372 |
+| `cs0` | 1440 | right hand, the point down until 1266 | −6.0 → 0 (20-100); −1.6 at 640 (unseen) → 0 (652-674); −0.3 (1254-1390); 0 from 1400 | 0-20 stands at −6.0 (under the blindness); walk cycle 20-100 (16-t cycle, 0.075 b/t, feet planted: no sliding); 100-110 stops, looks ahead; idle; the last steps to the mark 652-674; head up toward her 677-692, weight forward 690-700; idle; head follows her leap 1223-1262, half step back 1254-1263; raises the sword into a middle guard 1266-1286; steps forward to 0 (1390-1400); lowers into the avatar's idle 1430-1440 |
+| `cs1` | 720 | right hand; **two hands 6-34** | 0; −1.2 (34-44) → 0 (60-82) | ready 0-6; guard up 6-10; takes the cut at K1 at 10; lock 10-30, pushes 24-30; the shove 30-34, slides back 34-44; recovers, low steps forward 60-82 into a crouch; rises 86-114; refuses the bottle with a flick of the sword 344-362, the arm down by 384; stands with the feet apart 641-702; steps together 704-718; idle 720 |
+| `repel` | 140 | **two hands 0-30**; left hand free from 30 (on her wrist 36-48, round it again 86-91) | 0 → +0.5 (30-36) → −0.7 (50-52) → +1.8 (62-68) → +0.95 (96-108); the kick's lunge 126-129; back-flip to 0 (132-138) | high guard at KR 0-4, knees bent; holds 4-22, heaves up 22-26; beats her blade aside 26-30; steps in, left hand to her wrist 36, holds it high 36-48; hilt strike down on her hat 49; hops back 50-52; rising cut 56, level cut 62 carrying past her right side; back to her 68, right arm reaches back over the right shoulder 70-76; the throw 78-96 (HF-B: the right fist on her sword forearm 78-96, the left hand round her wrist 86-91, the hips back under her, bowed, the head ducked left of her; she goes over the right shoulder), straightens and steps back 96-108; the right knee up 108-118, waiting 118-127, kick at KK 129; back-flip 132-138, lands ready 140. `{at:5}` shows ticks 0-129 only |
+| `ending` | 1372 | right hand; two hands at 56-58, 77-80, 190-204, 298-304; none from 578 on (the sword has gone) | starts at 0.3; +1.3 (13-24); away 80-93; −4.9 (94-108), −6.0 (120), +6.6 (165); +2.5 in one burst (181-187); in the air 206-306, each shot a place of its own; −1.5 at 338; 0 from 378 to the end | picture cuts at 94, 166, 206, 222, 240, 256, 274, 292, 306, 378; the guard; ducks under her cut and slips in 13-24; up, the sword over the shoulder 28-49; the clashes KE2 56, KL2 62, KL3 70, KL4 74, KL5 77-80; knocked away 80-93; a turn over the hand 94-108, the slide to 120, the low run 122-165; the run in 166-174, coil, burst 181-187, the clash at KE5 190; in the air: KA1 228, KA5 248, KA2 262 (horizontal guard overhead), KA3 286, lock KA4 298-304; thrown apart, down at 338, crouched to 377; stands from 378; the sword up overhead 562-576, gone at 578, the arm down 588-604; a nod 856-864; stands to 1372 |
 | `coda` | 120 | right hand, sword low | 0 | idle; the right forearm lifts a little 44-56 (the gift arrives), back by 70 |
 Rules for H3: scale 1.0 and the same skeleton for all 7 characters (the 3 rig characters reuse their part models, the
 other 4 get part models on `rlk:skin/<id>`); one weapon model `cine_sword` for all; the feet never under the floor; no
@@ -493,16 +488,15 @@ back-flip, the aerial duel) leave it.
 
 Round W (lane WC, `w_brief.md` §4.5 / §4.6): every lock / clash keeps a swordfighter's distance — her root 1.3 b beyond the
 contact, the actor's hilt 0.55 b before it (`tools/player_motion/cine/clips.mjs` LOCK_OFF): the torso axes >= 1.5 b apart
-(test_contact `gap`; the 11-12 locks were 0.9-1.2 b, chest to chest). The aerial duel (E6 204-314) is gone: the exchange
-KA1-KA4 is on the ground, 2.25 b apart, in close shots between face and abdomen with sparks at every contact; she springs back
-to her mark low (apex 1 b, 314-334), seen at the landing.
+(test_contact `gap`; the 11-12 locks were 0.9-1.2 b, chest to chest). The exchange KA1-KA4 (E6)
+is in the air, against the sky alone, 2.25 b apart; both fall from it to their marks (306-338).
 Round X (lane XB, `x_brief.md` ruling 3): the bodies are apart on EVERY tick of every two-figure clip, not only in the locks:
 her torso axis and the actor's >= 1.5 b, except the declared contact rows of `api.CINE_GAP` (the grab 33-48, the hilt strike
 49-51, the pass-by 62-66 at >= 0.9 b, the hook 67-78, the throw 79-100, the kick 118-129), which keep >= 0.25 b (no body through
 the other even in contact). The repel's R2-R6 were 0.04-0.7 b torso to torso: now she starts 1 b above f 1.4 (was 1.0), the
 actor hops back to f -0.7 after the hilt strike and cuts from a sword's reach (56 / 62), passes her right side 1 b off (r -1.0),
-steps back to f 1.5 after the throw (98-102) and in again for the kick (116-122); the throw's fit keeps its torso 0.3 b off hers
-(79-80 were 0.04 b). The R4 camera is wide on the actor's left (ST(-3.6, 1.5, 1.6) -> ST(0, 1.2, 0.4)).
+steps back to f 0.95 after the throw (96-108), where the kick starts from; the throw's fit keeps its torso 0.3 b off hers
+(79-80 were 0.04 b). The R4 camera stands on the actor's left (§3.4).
 `test_contact.py` (HI, after H2 and H3 land): at each row's ticks the distance from the point to her blade's centre line
 (from her rig manifest's `hand_l` / `blade_tip` anchors) and to the actor's (from H3's manifest) is within tolerance.
 
@@ -521,7 +515,7 @@ Both figures' points, her side from `her_tracks.json`, the actor's from its mani
 | KT.over | 84-92, at her highest pelvis | `pelvis` | `shoulder_r` | 0-0.6 b over it, ≤ 0.5 b off it on the floor plane |
 | KK.kick | 129 | `hat_crown` | `foot_r` | 0.20 b |
 
-The throw (78-101, HF-B): her root arcs only 0.6 b (`seq.py` `toss`); her pelvis rides its own path onto the actor's back and
+The throw (78-101, HF-B): her root stays on the ground (`seq.py` `toss`); her pelvis rides its own path onto the actor's back and
 over its right shoulder, low (0.34 b over it at 88), head first, face up; the actor bends forward with the hips back under
 her, rolled left with the head ducked left of her body (≥ 0.38 b off her torso), its right fist hooked over her sword
 forearm from the hook to 96 and its left hand round her wrist 86-91, pulling down in front; let go, she drops onto her back

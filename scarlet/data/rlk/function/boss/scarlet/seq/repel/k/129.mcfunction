@@ -7,7 +7,7 @@ data merge entity @e[type=minecraft:block_display,tag=rlk_hr_clod4,limit=1] {sta
 data merge entity @e[type=minecraft:block_display,tag=rlk_hr_clod5,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[-0.3200f,0.5500f,5.1200f],left_rotation:[0.0000f,-0.5000f,0.0000f,0.8660f],scale:[0.0700f,0.0560f,0.0700f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity @e[type=minecraft:block_display,tag=rlk_hr_clod6,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[-0.8000f,1.4500f,6.1500f],left_rotation:[0.0000f,-0.7934f,0.0000f,0.6088f],scale:[0.0800f,0.0640f,0.0800f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity @e[type=minecraft:block_display,tag=rlk_hr_clod7,limit=1] {start_interpolation:0,interpolation_duration:6,transformation:{translation:[0.6400f,0.3500f,6.9000f],left_rotation:[0.0000f,-0.3420f,0.0000f,0.9397f],scale:[0.1200f,0.0960f,0.1200f],right_rotation:[0f,0f,0f,1f]}}
-execute if score #sq_at hr matches 60 run posteffect add @a[tag=player,limit=1] rlk:clash_kick
+execute unless score #sq_cx hr matches 1 if score #sq_at hr matches 60 run posteffect add @a[tag=player,limit=1] rlk:clash_kick
 function rlk:boss/scarlet/fx/snd/kick
 execute if score #sq_at hr matches 60 run function rlk:boss/scarlet/seq/repel/m/slide
 scoreboard players set #sq_sig hr 3

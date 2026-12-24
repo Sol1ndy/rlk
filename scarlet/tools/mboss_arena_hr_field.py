@@ -921,9 +921,16 @@ def _base():
             tops[q] = top
     for cx, cz, y, hx, hz in PAGODAS:
         g.update(pagoda_cells(cx, cz, y, hx, hz))
-    # night on the hills: dark stone and night earth, no green plants on them
+    # night on the hills: dark stone and night earth, no green plants on them; on the way in only the bright green goes (moss, grass)
     for (x, z), top in alltops.items():
-        if own(x, z) or W.walkable(x, z) or not _night(x, z):
+        if own(x, z) or not _night(x, z):
+            continue
+        if W.walkable(x, z):
+            v, over = g.get((x, top, z)), g.get((x, top + 1, z))
+            if isinstance(v, str) and _bid(v) in ('moss_block', 'grass_block'):
+                g[(x, top, z)] = _p('podzol')
+            if isinstance(over, str) and _bid(over) == 'moss_carpet':
+                del g[(x, top + 1, z)]
             continue
         for y in range(FLOOR_Y + 1, BOX['y1'] + 1):
             v = g.get((x, y, z))

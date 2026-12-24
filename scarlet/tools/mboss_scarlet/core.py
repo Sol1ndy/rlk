@@ -507,7 +507,7 @@ def pattern_files(W, ctx):
     w('core/cancel_pat0', ['# Cancel the running pattern, no recovery (A6 interrupts a windup, the groggy; @s = body).',
                            fn('core/cancel_d'), sset('#pat', 0), sset('#done', 0), sset('#pt', 0), sset('#ppf', 0), sset('#ultq', 0),
                            fn('core/stop_move'),
-                           f'kill @e[type=minecraft:marker,tag={S.LOCK_T}]', fn('core/ground')])
+                           f'kill @e[type=minecraft:marker,tag={S.LOCK_T}]', fn('core/ground'), B.FOV_OFF])
     w('core/cancel_pat', ['# Cancel the running pattern, then the recovery (reload, tests; @s = body).', fn('core/cancel_pat0'),
                           fn('ai/rec_start')])
     # Balance (hr_design §1.3-1.4; lane B's hooks mboss_lib.BAL_HOOKS, registry "bal"): 12 pips, taken only in P1 / P2 (the

@@ -210,7 +210,7 @@
 홍련의 리그 생성기(`build_scarlet_rig.mjs`)도 `regen_all.sh` 밖이다(약 3분). `tools/scarlet_{clips,cine,pose,retarget,geometry}.mjs` 를 고쳤을 때 돌리고, 이어서 아바타 리그 생성기, 마지막에
 `regen_all.sh` 를 돌린다. 이 순서를 지킨다: 컷신의 배우는 홍련 리그가 쓰는 `tools/dev/sim/hr/cine/her_tracks.json` 을 읽고, 칼 궤적과 신호의 자리는 `tools/scarlet_blade_track.json` 에서 나온다.
 
-모델 · 텍스처가 바뀌면 리소스팩도 새 판으로 낸다. 이전 리소스팩의 사본에 아바타 리그 · 홍련 리그 · 효과 킷 · 전장 · 패링과 예고 · HUD · 스킬 이펙트 · 대사 · 화면 효과 생성기를 돌리고, 도장과 버전 기록을 올려 zip 으로 묶고, 바뀐 파일을 찍는다(약 1분):
+모델 · 텍스처가 바뀌면 리소스팩도 새 판으로 낸다. 이전 리소스팩의 사본에 아바타 리그 · 홍련 리그 · 효과 킷 · 전장 · 패링과 예고 · HUD · 스킬 이펙트 · 대사 · 화면 효과 · 등장 컷신의 카드 생성기를 돌리고, 도장과 버전 기록을 올려 zip 으로 묶고, 바뀐 파일을 찍는다(약 1분):
 
 ```bash
 bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-23> '<한 줄 설명>' <나올 zip>

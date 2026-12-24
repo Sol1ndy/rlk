@@ -16,4 +16,4 @@ execute at @e[type=minecraft:marker,tag=rlk_hr_stage2,limit=1] positioned ^-0.26
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage2,limit=1] positioned ^-0.14 ^3.3 ^0.1 run particle minecraft:end_rod ~ ~ ~ -0.35 1.5 0.2 0.05 0 force
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage2,limit=1] positioned ^-0.2 ^2 ^0.05 run playsound minecraft:block.amethyst_block.chime hostile @a[tag=player] ~ ~ ~ 0.5 1.4 0.17
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage2,limit=1] positioned ^-0.2 ^2 ^0.05 run playsound minecraft:item.trident.return hostile @a[tag=player] ~ ~ ~ 0.3 1.5 0.1
-posteffect add @a[tag=player,limit=1] rlk:fade_star
+execute unless score #sq_cx hr matches 1 run posteffect add @a[tag=player,limit=1] rlk:fade_star

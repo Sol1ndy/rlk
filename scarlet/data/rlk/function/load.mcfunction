@@ -330,7 +330,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-24 버스트 스킬"
+data modify storage rlk:config build set value "12-24b 영상 맞춤"
 # 퍼펙트 닷지 잔상 등을 치우는 먼 고정 청크(player/def/fx/ghost_out)
 forceload add 1000000 1000000
 # 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost): 어두운 청록 — 붉은 꽃밭에서도 보이고, 그 순간 붉게 물드는 홍련의 윤곽선과 갈린다

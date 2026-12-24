@@ -8,6 +8,6 @@ function rlk:boss/scarlet/seq/ending/m/fall
 function rlk:view/moon/home
 function rlk:boss/scarlet/fx/snd/leap
 posteffect remove @a[tag=player,limit=1] rlk:air_moon
-posteffect add @a[tag=player,limit=1] rlk:talk_wide
-posteffect add @a[tag=player,limit=1] rlk:clash_a
+execute unless score #sq_cx hr matches 1 run posteffect add @a[tag=player,limit=1] rlk:talk_wide
+execute unless score #sq_cx hr matches 1 run posteffect add @a[tag=player,limit=1] rlk:clash_a
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^6.8 ^3.5 run function rlk:boss/scarlet/fx/p/clash_spark

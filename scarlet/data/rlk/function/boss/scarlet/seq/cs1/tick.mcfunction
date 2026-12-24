@@ -5,11 +5,11 @@ scoreboard players set @a[tag=player] hudHold 2
 execute if score #sq hr matches ..719 unless score #sq_cx hr matches 1 run function rlk:boss/scarlet/seq/cs1/lock
 function rlk:boss/scarlet/seq/cs1/skipin
 execute if score #sq_skn hr matches 1 run return run scoreboard players set #sq_skn hr 0
-execute if score #sq hr matches 1..28 run return run function rlk:boss/scarlet/seq/cs1/kb/1_28
-execute if score #sq hr matches 30..179 run return run function rlk:boss/scarlet/seq/cs1/kb/30_179
-execute if score #sq hr matches 180..238 run return run function rlk:boss/scarlet/seq/cs1/kb/180_238
-execute if score #sq hr matches 275..581 run return run function rlk:boss/scarlet/seq/cs1/kb/275_581
-execute if score #sq hr matches 586..648 run return run function rlk:boss/scarlet/seq/cs1/kb/586_648
-execute if score #sq hr matches 649..660 run return run function rlk:boss/scarlet/seq/cs1/kb/649_660
-execute if score #sq hr matches 661..684 run return run function rlk:boss/scarlet/seq/cs1/kb/661_684
-execute if score #sq hr matches 698..720 run return run function rlk:boss/scarlet/seq/cs1/kb/698_720
+execute if score #sq hr matches 1..30 run return run function rlk:boss/scarlet/seq/cs1/kb/1_30
+execute if score #sq hr matches 32..181 run return run function rlk:boss/scarlet/seq/cs1/kb/32_181
+execute if score #sq hr matches 186..277 run return run function rlk:boss/scarlet/seq/cs1/kb/186_277
+execute if score #sq hr matches 353..500 run return run function rlk:boss/scarlet/seq/cs1/kb/353_500
+execute if score #sq hr matches 573..646 run return run function rlk:boss/scarlet/seq/cs1/kb/573_646
+execute if score #sq hr matches 648..660 run return run function rlk:boss/scarlet/seq/cs1/kb/648_660
+execute if score #sq hr matches 661..702 run return run function rlk:boss/scarlet/seq/cs1/kb/661_702
+execute if score #sq hr matches 706..720 run return run function rlk:boss/scarlet/seq/cs1/kb/706_720

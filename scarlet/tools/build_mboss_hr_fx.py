@@ -1293,15 +1293,14 @@ def _p_glint(c):
         # (a star is lit as if it looked up along its upper ray: it turns through the upright, never further than 45 deg from it)
         return [card('cue_0', '~ ~ ~', bb='center', roll=-30, spin=60, s0=1.9, s1=2.3, life=7, fade=2, col=WHITE),
                 card('cue_0', '~ ~ ~', bb='center', roll=45, spin=-40, s0=0.8, s1=1.2, off=NEAR, life=6, fade=2, col=WHITE)] + \
-            [part('electric_spark', '~ ~ ~', (0.12, 0.12, 0.12), 0.5, 8)]
+            [part('electric_spark', '~ ~ ~', (0.12, 0.12, 0.12), 0.5, 8),
+             # in a chain of perfect parries the next star comes 4 ticks after the blow, while the golden lightning of the parry still runs over her
+             # (4.8 b wide, the same colour): the lightning in the air gives way to the star (tools/build_combat_fx.py p_bolts)
+             'scoreboard players set #btCue cb 1', 'kill @e[type=minecraft:text_display,tag=rlk_cb_air]']
     return [card('glint_0', '~ ~ ~', bb='center', roll=-45, spin=90, s0=0.2, s1=1.1, life=6, fade=3, col=TINT[c]),
             card('glint_0', '~ ~ ~', bb='center', roll=45, spin=-60, s0=0.15, s1=0.6, off=NEAR, life=5, fade=2, col=WHITE)] + \
         ([part('electric_spark', '~ ~ ~', (0.08, 0.08, 0.08), 0.05, 1)] if c == api.C_WHITE else c_parts(c, '~ ~ ~', (0.08, 0.08, 0.08), 4))
         # (12-23: the white glint has no dust: four coloured grains outlived the star and lay on her hand and sleeve like broken pixels)
-
-
-TELL_Z = -1.0                          # 12-22f: the flashes round her stand a block behind her as the camera sees her (a card turned to
-#                                        the camera has it on its +z): further than the brim of her hat reaches, so none cuts through her
 
 
 @preset('star4', 'The purple flash (at her sword hand): a white-hot star of four long rays that turns, a tick later a violet ring round it, torn violet smoke; '

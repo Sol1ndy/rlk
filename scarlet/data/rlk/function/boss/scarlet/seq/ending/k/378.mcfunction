@@ -7,4 +7,4 @@ execute as @e[type=minecraft:marker,tag=rlk_cine_root,limit=1] at @e[type=minecr
 execute at @e[type=minecraft:marker,tag=rlk_cine_root,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_cine_root,limit=1] run tp @e[type=minecraft:item_display,tag=rlk_cine_part] ~ ~ ~ ~ 0
 function rlk:view/moon/home
 posteffect remove @a[tag=player,limit=1] rlk:talk_wide
-posteffect add @a[tag=player,limit=1] rlk:talk_soft1
+execute unless score #sq_cx hr matches 1 run posteffect add @a[tag=player,limit=1] rlk:talk_soft1

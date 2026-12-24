@@ -457,6 +457,13 @@ def actor_spawn(clip, carry=False, chained=False):
             *[(f'execute {cx}run {x}' if cx else x) for x in actor_lines('play', clip=clip)]]
 
 
+def held_only(line):
+    """A line for the held view alone (an effect laid over the picture, the moon of a shot): not for a run that has lost its lock, whose player
+    stands in the field again (the framework's release has cleared both for it: mboss/cam/release)."""
+    view = 'posteffect add ' in line or 'function rlk:view/moon/set' in line
+    return gate(f'unless score {CX_FP} {OBJ} matches 1', line)[0] if view else line
+
+
 def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track=None, chain=False, fin=True, keep=False, skip=False, cancel_first=()):
     """seq/<name>/{start,tick,cancel} + k/<t> + kb/<a>_<b>; for a locked sequence (LOCK) also lock / unlock / fin / cam +
     c/<t> + cb/<a>_<b>. start = its head lines, #sqdone 0, the lock of tick 0, then the tick-0 lines. `chain`: the lock is
@@ -527,7 +534,7 @@ def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track
                               *s.t.get(0, [])])
     ticks = sorted(t for t in s.t if t > 0)
     assert all(t <= length for t in ticks), (name, max(ticks), length)
-    root = _tree(W, name, 'k', ticks, lambda t: s.t[t], 'the timeline')
+    root = _tree(W, name, 'k', ticks, lambda t: [held_only(c) for c in s.t[t]] if lock else s.t[t], 'the timeline')
     W.w(f'seq/{name}/tick', [f'# {head}',
                              f'# Tick (@s = the body; #sq {OBJ} 1.. = the clip tick shown this game tick); #sqdone at {length}.',
                              f'{sq(f"{length}..")} run scoreboard players set #sqdone {OBJ} 1', *hold, *lockn, *skipin, *root])
@@ -1014,8 +1021,8 @@ HER_F = 9.0                                                          # her mark:
 # The change to the second phase, 604-720 (cs1_change). A petal comes down before the lens on her, opens and fills the picture (the screen effect
 # rlk:cs1_petal, tools/post_fx/cs1_petal.fsh); behind it the field turns red (626) and the camera goes over to the field shot (640). At 650 the picture is
 # cut in two (rlk:cs1_cut): the petal inside out, a black bar that burns out, the field with its halves apart, sliding home, still silver - and from her
-# row the red runs over it (669-681). From 696 on the effect shows the picture as it is; it goes at 698.
-PETAL_T, FIELD_T, CUT_T, CUT_END = 604, 640, 650, 698
+# row the red runs over it (669-681). From 696 on the effect shows the picture as it is; it goes at 702 (a slow client is some ticks behind).
+PETAL_T, FIELD_T, CUT_T, CUT_END = 604, 640, 650, 702
 BURST_T = 656                                                        # the first of the 12 pictures of the petals that burst where she stands
 CARD_T = f'{PROP_T}_card'                                            # the text displays of the change
 KILL_CARDS = f'kill @e[type=minecraft:text_display,tag={PROP_T}]'
@@ -1054,8 +1061,10 @@ def by_her(f):
     return lambda r, u, fw: ST(-r, u, f - fw)
 
 
-# the moon of the front shots S7-S9 (view/moon/set: world place, 1.0 = 18 b across) and its own place again
+# the moon of the front shots S7-S9 (view/moon/set: world place, 1.0 = 18 b across) and its own place again; S7_FACE: from a tick on its cards
+# stand parallel to the picture (yaw, pitch), so the disc stays round at the edge of it
 S7_MOON, MOON_HOME = 'function rlk:view/moon/set {x:916.0d,y:225.7d,z:-21.9d,s:1.4}', 'function rlk:view/moon/home'
+S7_FACE = ((276, 99.1, 8.6), (380, 90.5, 8.0), (400, 86.5, 6.0), (406, 82.5, 3.8), (412, 78.5, 2.0), (418, 75.0, 0.2), (424, 71.5, -1.8))
 
 CS1_LENS = ('cs1_clash', 'cs1_close', 'cs1_under')                    # the scene's effects before the petal
 
@@ -1086,7 +1095,7 @@ def cs1_change_cam(tr):
     S10 is seen through the effect rlk:cs1_under, which enlarges the middle of the picture 2.2 times: the brim fills its upper half, below it only
     her mouth, her chin and the sleeve. The brim's edge stands a quarter of a block before the lens: a nearer eye or a bigger nod moves it a lot."""
     tr.cut(500, other(tr), HR(0.07, 1.49, 1.04), HR(0.03, 1.46, 0.3), 'S10 under the brim', ('her',))
-    tr.move(607, 619, eye=HR(0.07, 1.50, 1.26), look=HR(0.03, 1.46, 0.3), ease='io')
+    tr.move(607, 619, eye=HR(0.07, 1.50, 1.26), look=HR(0.03, 1.33, 0.3), ease='io')          # (lower: the crown stays above the picture)
     (_, t, eye, look), *way = FIELD_CAM
     tr.cut(t, other(tr), ST(*eye), ST(*look), 'S11 the field', ('her', 'actor?'))
     for t0, t1, eye, look in way:
@@ -1210,6 +1219,8 @@ def build_cs1(W):
     s.at(e('push', 2), snd('thrown')).at(e('leap'), back).at(e('land'), snd('land_grass'), raw('block.wool.hit', .5, .5), FACE_ACTOR)
     # ---- S7-S9 look east, S10 on as before: the moon stands upper left behind her from the cut at 276 to the cut at 500
     s.at(276, S7_MOON).at(500, MOON_HOME)
+    for t, yaw, pitch in S7_FACE:
+        s.at(t, *moon_face((916.0, 225.7, -21.9), yaw, pitch))
     # ---- her mark changes under the cuts of S4, S5, S6 and S7
     for t, f in CS1_MARKS:
         her_jump(s, t, f)
@@ -1236,7 +1247,8 @@ def build_cs1(W):
     to = api.SKIP['cs1']['to']
     s10 = tr.shot_at(to)
     assert s10.name.startswith('S10') and all(m[0] > to + C.PRE for m in s10.moves), s10.name
-    seek = [f'scoreboard players set @s {RIG_T} {to - 1}'] if api.rig_real() else []
+    # (the pose of `to` is given here and once more at `to`: the next key glides, and a client that reads two ticks at once would glide from the old pose)
+    seek = [f'function {api.NS}rig/c/cs1/k/{to}', f'scoreboard players set @s {RIG_T} {to - 1}'] if api.rig_real() else []
     W.w('seq/cs1/skip', [
         '# The CS1 skip (@s = the body; hr_design §3.2): the black falls; under it a line on screen and the petals go, she stands on her',
         f'# mark facing the actor with the sword sheathed, the hat on and the bottle gone (the state of tick {to}), her clip is',
@@ -1244,9 +1256,9 @@ def build_cs1(W):
         f'# mark now (RIG_NOW), both cameras made anew on S10; seq/cs1/skipgo then sets #sq to {to - 1}. Line 15, line 16 and the',
         '# slash follow.',
         *[c for c in (K.hud('clear'), K.ovl('black', 0, 20, 6)) if c], HUD_HOLD, KILL_PROPS, STOP, mark, FACE_ACTOR,
-        RIG_NOW, fx_off('cs1_close'), fx_on('cs1_under'), MOON_HOME,
+        RIG_NOW, fx_off('cs1_close'), held_only(fx_on('cs1_under')), MOON_HOME,
         api.rig('look/sword/sheathed'), api.rig('look/hat/worn'), api.rig('look/scabbard/hip'), api.rig('look/props/none'),
-        api.rig('look/face/calm'), *seek,
+        api.rig('look/face/smile'), *seek,
         *skip_cams(tr, s10)])
     mv.write(W)
 
@@ -1357,7 +1369,7 @@ def clods(s, t, t_go, t_end):
                                     (z, z * .8, z))                   # noqa: E731
     for i, (p, z, a) in enumerate(CLODS):
         me = f'@e[type=minecraft:block_display,tag={CLOD_T}{i},limit=1]'
-        s.at(t, f'execute {AT_STAGE} run summon minecraft:block_display ~ ~ ~ {{Tags:{tags(CLOD_T, f"{CLOD_T}{i}")},block_state:{{Name:"minecraft:{("coarse_dirt", "mud", "rooted_dirt")[i % 3]}"}},'
+        s.at(t, f'execute {AT_STAGE} run summon minecraft:block_display ~ ~ ~ {{Tags:{tags(CLOD_T, f"{CLOD_T}{i}")},block_state:{{id:"minecraft:{("coarse_dirt", "mud", "rooted_dirt")[i % 3]}"}},'
                 f'brightness:{{sky:9,block:7}},view_range:2f,interpolation_duration:0,{cc((p[0] * .4, .02, 3.0 + (p[2] - 3.0) * .3), z, a)}}}')
         s.at(t + 1, f'data merge entity {me} {{start_interpolation:0,interpolation_duration:11,{cc(p, z, a + 70)}}}')
         s.at(t + 12, f'data merge entity {me} {{start_interpolation:0,interpolation_duration:{t_go - t - 12},{cc(p, z, a + 84, -.1)}}}')
@@ -1370,7 +1382,7 @@ def poles(s, t, t_end, places, tall=7.0):
     """Black poles of the grove, `tall` b high, before the lens (stage frame: r, f, thickness, lean in degrees)."""
     for i, (r, f, w, a) in enumerate(places):
         q = (math.sin(math.radians(a / 2)), 0.0, 0.0, math.cos(math.radians(a / 2)))
-        s.at(t, f'execute {AT_STAGE} run summon minecraft:block_display ~ ~ ~ {{Tags:{tags(CLOD_T, f"{CLOD_T}p{i}")},block_state:{{Name:"minecraft:polished_blackstone"}},'
+        s.at(t, f'execute {AT_STAGE} run summon minecraft:block_display ~ ~ ~ {{Tags:{tags(CLOD_T, f"{CLOD_T}p{i}")},block_state:{{id:"minecraft:polished_blackstone"}},'
                 f'brightness:{{sky:6,block:0}},view_range:2f,{xf((-r - w / 2, -.1, f), q, (w, tall, w))}}}')
     s.at(t, f'execute {AT_STAGE} run tp @e[type=minecraft:block_display,tag={CLOD_T}] ~ ~ ~ ~ 0')
     s.at(t_end, KILL_LOOSE[0])
@@ -1432,17 +1444,19 @@ def build_repel(W):
     # R0-R5 one shot from the actor's left, he near at the right, she at the left: as close to the crossed blades as the two heads allow;
     # out and round with the grab (24-36); in on the hat for the hilt (42-48: KH over the middle of the picture, where the light of the hit is:
     # CEN of clash_hilt.fsh)
-    tr.cut(0, A, ST(-1.0, 1.5, 0.4), KR, 'R0 deflect / R1 blade lock / R2 the grab / R3 hat strike / R4 two cuts / R5 back to back', ('her', 'actor'))
+    tr.cut(0, A, ST(-1.0, 1.5, 0.4), KR, 'R0 deflect / R1 blade lock / R2 the grab / R3 hat strike / R4 two cuts', ('her', 'actor'))
     tr.move(4, 23, eye=ST(-0.88, 1.47, 0.44), look=KR)
     tr.move(24, 36, eye=ST(-1.65, 1.25, 0.62), look=ST(0, 1.5, 0.75), ease='io')
     tr.move(42, 48, eye=ST(-1.5, 1.45, 0.5), look=ST(0, api.CONTACT['KH'][2][1] - 0.4, api.CONTACT['KH'][2][2]), ease='io')
     # R4 (round X: the actor hops back to f -0.7 and cuts from a sword's reach, then passes her right side 1 b off, between her and the
-    # lens): the same side, back as the two part; R5 back to back in the same shot
+    # lens): the same side, back as the two part
     tr.move(53, 65, eye=ST(-2.3, 1.35, 1.0), look=ST(0, 1.2, 0.8), ease='io')
-    tr.move(66, 77, eye=ST(-1.9, 1.25, 1.55), look=ST(0, 1.25, 1.45))
-    # R6: low before the actor, off his right: she comes over his shoulder into the lens
-    tr.cut(78, B, ST(1.1, 0.7, 4.2), ST(-0.05, 1.0, 1.6), 'R6 the throw', ('actor',))
-    tr.move(80, 100, eye=ST(1.2, 0.65, 4.0), look=ST(0, 0.95, 1.8))
+    # R5: he passes close before the lens, and with him the view changes to their front: back to back, his face to the lens, she behind his
+    # shoulder; R6 in the same shot: down and back to his right while she comes over the shoulder into the lens
+    tr.cut(66, B, ST(0.05, 1.25, 3.0), ST(-0.12, 1.2, 1.2), 'R5 back to back / R6 the throw', ('actor',))
+    tr.move(67, 77, eye=ST(0.12, 1.22, 3.08), look=ST(-0.12, 1.2, 1.2))
+    tr.move(78, 88, eye=ST(1.1, 0.7, 4.15), look=ST(-0.05, 1.0, 1.6), ease='io')
+    tr.move(89, 100, eye=ST(1.2, 0.65, 4.0), look=ST(0, 0.95, 1.8))
     # R7 / R8: from the actor's right, both side-on, close: he at the left, the crown of her hat in the middle, where the kick lands (KK)
     tr.cut(102, A, ST(1.45, 0.95, 1.95), ST(0, 1.1, 1.95), 'R7 she hangs in the air, R8 the kick', ('actor',))
     tr.move(104, 118, eye=ST(1.28, 0.92, 1.95), look=ST(0, 1.1, 1.97), ease='io')
@@ -1542,9 +1556,16 @@ def moon_at(x, y, z, width):
     return f'function rlk:view/moon/set {{x:{x:.2f}d,y:{y:.2f}d,z:{z:.2f}d,s:{width / 18:.3f}}}'
 
 
+def moon_face(p, yaw, pitch):
+    """The moon's cards that stand at the world point p turned to face (yaw, pitch); view/moon/set turns them to the middle of the arena, upright.
+    A moon that is not there (at home: nobody is held) stays where it is."""
+    at = f'execute positioned {p[0]:.2f} {p[1]:.2f} {p[2]:.2f} rotated {yaw:.2f} {pitch:.2f} as @e[type=minecraft:text_display,tag=rlk_fc_'
+    return [at + 'moon,distance=..1] run tp @s ~ ~ ~ ~ ~', at + 'halo,distance=..1] run tp @s ^ ^ ^-0.2 ~ ~']
+
+
 def moon_view(tr, t, x, y, width, dist=40.0):
     """The moon where the shot of tick t shows it at (x, y) of the picture (0 0 = its upper left), `width` of the picture wide, at a field of
-    view of 90 (the angles stay at another one)."""
+    view of 90 (the angles stay at another one). Its cards stand parallel to the picture, so the disc is round away from the middle too."""
     eye, look = (end_xyz(*tr.nominal(q, t)[1:], frame=tr.nominal(q, t)[0]) for q in tr.shot_at(t).at(t))
     d = [b - a for a, b in zip(eye, look)]
     n = math.sqrt(sum(v * v for v in d))
@@ -1553,7 +1574,8 @@ def moon_view(tr, t, x, y, width, dist=40.0):
     rt = (-f[2] / h, 0.0, f[0] / h)
     up = (-f[0] * f[1] / h, h, -f[2] * f[1] / h)
     a, b = (x - 0.5) * 32 / 9, (0.5 - y) * 2
-    return moon_at(*(e + dist * (f[i] + a * rt[i] + b * up[i]) for i, e in enumerate(eye)), 32 / 9 * width * dist)
+    p = [e + dist * (f[i] + a * rt[i] + b * up[i]) for i, e in enumerate(eye)]
+    return [moon_at(*p, 32 / 9 * width * dist), *moon_face(p, math.degrees(math.atan2(f[0], -f[2])), math.degrees(math.asin(f[1])))]
 
 
 
@@ -1720,7 +1742,7 @@ def build_ending(W):
     lie = mv.add('lie', [cand(floor_pt(d), TP) for d in (4.7, 4.0, 3.2)], 'E1 her place at tick 0: crouched at f 4.7')
     # (the damage number of the kill stays out of the picture)
     # the first look goes away from the slabs: the moon stands in it for that time and is back between them when the lens whips round (22)
-    s.at(0, K.ovl(*SEAM_CUT), moon_view(tr, 0, 0.30, 0.17, 0.07)).at(22, MOON_HOME).at(1, 'kill @e[type=minecraft:text_display,tag=dmgText]')
+    s.at(0, K.ovl(*SEAM_CUT), *moon_view(tr, 0, 0.30, 0.17, 0.07)).at(22, MOON_HOME).at(1, 'kill @e[type=minecraft:text_display,tag=dmgText]')
     fx.look(0, 'talk_wide')
     fx.add(0, 'tilt_open', 30)
     s.at(12, mv.add('in', [cand(floor_pt(d), glide(7)) for d in (2.9, 3.4)], 'E1 the low cut in to f 2.9'), snd('leap'))
@@ -1773,7 +1795,7 @@ def build_ending(W):
         s.st(e('clash', d), KE5, K.p('clash_spark'))
     # ---- E6: the fight in the air: every cut has its own sky and roll; the clashes light the whole picture
     s.at(206, STOP, she('air', 0, AIR_U, EX_F, 'E6 her place in the air'), FACE_ACTOR, RIG_NOW, moon_far(), snd('thrown'))
-    s.at(292, moon_view(tr, 292, 0.40, 0.17, 0.075, 20.0))        # (20 b away: air_moon lets what stands there through its sky)
+    s.at(292, *moon_view(tr, 292, 0.40, 0.17, 0.075, 20.0))        # (20 b away: air_moon lets what stands there through its sky)
     fx.look(206, 'air_sky')
     fx.clash(206, 'clash', 10)
     for t, sky, tilt in ((222, 'air_sky', 'tilt_l'), (240, 'air_sky', 'tilt_r'), (256, 'air_sky2', 'tilt_l'), (274, 'air_sky2', 'tilt_r'), (292, 'air_moon', None)):
@@ -1814,7 +1836,7 @@ def build_ending(W):
     s.at(378, STOP, mv.add('reeds', [cand(floor_pt(d, frame='ST2'), TP) for d in (LAND_F, 8.0)], 'E9 her place in the reeds before the moon'), FACE_ACTOR2, RIG_NOW,
          *actor_stage2(), MOON_HOME)
     s.at(380, *snap_parts(False))
-    # ---- E9: the scabbard, the sheathe (click 452), line 17 + music 3 at 420, a big petal crosses the frame 422-469
+    # ---- E9: the scabbard, the sheathe (click 452), line 17 at 420, a big petal crosses the frame 422-469
     for i in range(17, 24):
         assert api.LINE_AT[i][:2] == ('ending', e(f'l{i}')), i
         say(s, e(f'l{i}'), i)
@@ -1844,7 +1866,7 @@ def build_ending(W):
     s.at(882, STOP, f'execute {at_pt(("ST2", 2.2, 0.0, 3.0))} run tp @s ~ ~ ~', RIG_NOW, mv.add('on', [cand(floor_pt(4.9, 2.2, 'ST2'), glide(28))], 'E14 she walks on toward the moon'))
     s.at(884, *snap_parts(False)).at(886, snd('grass_step')).at(898, snd('grass_step'))
     # (E15: the great moon stands behind the poles of the grove)
-    s.at(910, moon_view(tr, 910, 0.62, 0.36, 0.35, 16.0)).me(1020, K.p('petals_wind'))
+    s.at(910, *moon_view(tr, 910, 0.62, 0.36, 0.35, 16.0)).me(1020, K.p('petals_wind'))
     poles(s, 910, 1072, MOON_POLES, 16.0)
     s.at(1070, *snap_parts(True))
     s.at(1072, STOP, f'execute {at_pt(("ST2", 0.0, 0.0, LAND_F))} run tp @s ~ ~ ~', RIG_NOW, MOON_HOME)

@@ -3,3 +3,5 @@
 execute rotated ~ 0 run function rlk:boss/scarlet/fx/card {kind:"cue_0",pos:"~ ~ ~",rot:"~ ~",bb:"center",roll:-30,spin:60,s0:1.9,s1:2.3,move:"0f,0f,0f",life:7,fade:2,col:16777215}
 execute rotated ~ 0 run function rlk:boss/scarlet/fx/cardx {kind:"cue_0",pos:"~ ~ ~",rot:"~ ~",bb:"center",roll:45,spin:-40,s0:"0.8f,0.8f,0.8f",s1:"1.2f,1.2f,1.2f",off:"0f,0f,0.03f",move:"0f,0f,0.03f",life:6,fade:2,col:16777215,dly:0,dur:0,hit:-1,col2:-1,pl:0,tg:"rlk_hr_fx_c"}
 particle minecraft:electric_spark ~ ~ ~ 0.12 0.12 0.12 0.5 8 force @a[tag=player]
+scoreboard players set #btCue cb 1
+kill @e[type=minecraft:text_display,tag=rlk_cb_air]

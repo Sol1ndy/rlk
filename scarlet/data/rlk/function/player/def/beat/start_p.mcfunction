@@ -7,6 +7,8 @@ execute if score #btK cb matches 1.. run function rlk:player/def/beat/end
 scoreboard players set #btK cb 1
 scoreboard players set #btA cb 0
 scoreboard players set #btAct cb 0
+# 1 = 다음 타격의 별이 떴다: 공중의 번개는 그 별에 자리를 비운다(g/p_bolts, boss/scarlet/fx/p/glint {c:2})
+scoreboard players set #btCue cb 0
 tag @e[tag=rlk_hc_atk,limit=1] add rlk_bt_atk
 # 접점(검이 만난 자리: 머리 위, 적 쪽 0.75칸, 오른쪽으로 0.35칸)을 표식으로 남긴다: 0틱의 빛 · 6틱의 불꽃 · 번개가 같은 자리. round W(검토 T3-07):
 # 머리 높이 · 적과 아바타 사이의 줄 위에서는 카메라(아바타 뒤)에서 별빛 대부분이 아바타의 머리에 가렸다

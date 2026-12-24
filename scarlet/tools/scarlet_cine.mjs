@@ -680,7 +680,8 @@ const cs1Lock = (t, G = K1_G[t]) => xLock('cs1', t, 'K1', G, K1_POS[t], {tor: [t
   });
   // S10 (500): near her, the hat pulled down over her eyes (hatT: the face under it stays turned to the lens); the back of the right forearm is drawn
   // across the mouth 503-552 (the chest and the head turn against it), the hand goes down 556-584; she holds that pose, breathing, to the end of the
-  // shot; line 15. The brim's edge stands a quarter of a block before the lens: small angles only
+  // shot; line 15 (the face with the mouth: it is all of her that shows under the brim). The brim's edge stands a quarter of a block before the
+  // lens: small angles only
   k.k(500, {...EASY, bottle: 'none', hL: 'open', face: 'smile', botT: 0, botW: 0, botH: 0, botS: 1, lipL: 0, aL: [8, 10, .96], pL: [.55, -.35, .75], rot: [0, 0, 0], skW: 0, hairS: 0, hatT: [-20, 10, -.04]}, 'l');
   layers(k, 500, 639, {
     head: [[500, [-15, 10, -6]], [510, [-14, 14, -7]], [522, [-15, 13, -6]], [540, [-15.2, -2, -5]], [552, [-14.4, -5, -4]], [570, [-15, -1, -4.6]], [588, [-14.4, 0, -4]], [606, [-15, 0, -4.4]], [624, [-14.4, 0, -4]], [639, [-15, 0, -4.4]]],

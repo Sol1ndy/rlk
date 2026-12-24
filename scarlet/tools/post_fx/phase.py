@@ -411,7 +411,7 @@ BACK = dict(size=(480, 270))
 EFFECTS = {
     'cs1_petal': dict(clock=40, catch=40, tex={'Petal': 'petal'}, more={'Back': 'back'}, note='cs1 604 .. 650: the petal before the picture', pre=[
         dict(frag='cs1_back_a', out='half', **BACK), dict(frag='cs1_back_b', out='back', keep='back_old', more={'Half': 'half', 'Old': 'back_old'}, **BACK)]),
-    'cs1_cut': dict(depth=True, clock=40, catch=40, tex={'Petal': 'petal'}, note='cs1 650 .. 698: the cut, the two halves, the red wave'),
+    'cs1_cut': dict(depth=True, clock=40, catch=40, tex={'Petal': 'petal'}, note='cs1 650 .. 702: the cut, the two halves, the red wave'),
 }
 TEXTURES = {'petal': 'petal.png'}                                                # painted by petal() above: run this file after a change
 FILES = {'font/phase.json': phase_font, 'textures/font/phase/burst.png': burst, 'textures/font/phase/ring.png': ring}

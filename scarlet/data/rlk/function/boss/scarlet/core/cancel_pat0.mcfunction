@@ -8,3 +8,4 @@ scoreboard players set #ultq hr 0
 function rlk:boss/scarlet/core/stop_move
 kill @e[type=minecraft:marker,tag=rlk_hr_lock]
 function rlk:boss/scarlet/core/ground
+function rlk:view/post/fov_off

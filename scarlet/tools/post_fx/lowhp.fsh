@@ -1,5 +1,5 @@
 // Little health left: the corners and the sides of the picture beat red once in 20 ticks (8 up, 12 down). The middle stays as it is.
-const vec3 RED = vec3(0.650, 0.165, 0.185);
+const vec3 RED = vec3(0.735, 0.165, 0.190);
 
 void main() {
     float t = rlk_t();
@@ -10,7 +10,7 @@ void main() {
     float asp = OutSize.y / OutSize.x;
     vec2 e = min(texCoord, 1.0 - texCoord) * vec2(1.0, asp);
     float rag = 0.72 + 0.56 * rlk_noise(texCoord * vec2(9.0, 6.0) + 11.3);
-    float f = max(0.97 * exp(-(e.x + e.y) / (0.135 * rag)), 0.72 * exp(-min(e.x, e.y) / (0.023 * rag))) * beat;
+    float f = max(0.97 * exp(-(e.x + e.y) / (0.150 * rag)), 0.72 * exp(-min(e.x, e.y) / (0.023 * rag))) * beat;
     f *= smoothstep(0.02, 0.10, f);
     col = col * (1.0 - 0.86 * f) + RED * f * (0.90 + 0.5 * rlk_luma(col));
     fragColor = vec4(col, 1.0);

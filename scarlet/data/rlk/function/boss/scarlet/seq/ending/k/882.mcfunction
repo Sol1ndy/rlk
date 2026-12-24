@@ -4,4 +4,4 @@ execute at @e[type=minecraft:marker,tag=rlk_hr_stage2,limit=1] positioned ^-2.2 
 execute at @s rotated as @s rotated ~ 0 run function rlk:boss/scarlet/rig/follow_now
 function rlk:boss/scarlet/seq/ending/m/on
 posteffect remove @a[tag=player,limit=1] rlk:talk_soft4
-posteffect add @a[tag=player,limit=1] rlk:talk_wide
+execute unless score #sq_cx hr matches 1 run posteffect add @a[tag=player,limit=1] rlk:talk_wide

@@ -12,13 +12,14 @@ function rlk:boss/scarlet/seq/cs1/m/mark
 execute rotated as @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run rotate @s ~180 0
 execute at @s rotated as @s rotated ~ 0 run function rlk:boss/scarlet/rig/follow_now
 posteffect remove @a[tag=player,limit=1] rlk:cs1_close
-posteffect add @a[tag=player,limit=1] rlk:cs1_under
+execute unless score #sq_cx hr matches 1 run posteffect add @a[tag=player,limit=1] rlk:cs1_under
 function rlk:view/moon/home
 function rlk:boss/scarlet/rig/look/sword/sheathed
 function rlk:boss/scarlet/rig/look/hat/worn
 function rlk:boss/scarlet/rig/look/scabbard/hip
 function rlk:boss/scarlet/rig/look/props/none
-function rlk:boss/scarlet/rig/look/face/calm
+function rlk:boss/scarlet/rig/look/face/smile
+function rlk:boss/scarlet/rig/c/cs1/k/566
 scoreboard players set @s hrRigT 565
 execute unless score #sq_cx hr matches 1 run function rlk:mboss/cam/kill
 execute unless score #sq_cx hr matches 1 run kill @e[type=minecraft:item_display,tag=rlk_hr_sw]
