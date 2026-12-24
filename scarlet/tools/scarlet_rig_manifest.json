@@ -2523,6 +2523,18 @@
    "smile": "face_smile",
    "closed": "face_closed"
   },
+  "mouth": {
+   "calm": [
+    "face_calm_m0",
+    "face_calm_m1",
+    "face_calm_m2"
+   ],
+   "smile": [
+    "face_smile",
+    "face_smile_m1",
+    "face_smile_m2"
+   ]
+  },
   "phase": {
    "hat": {
     "p1": "hat_p1",
@@ -26474,11 +26486,11 @@
   },
   "elements_budget": 6500,
   "parts": 29,
-  "models": 64,
+  "models": 69,
   "key_files": 3744,
   "keys": 36030,
-  "rig_functions": 4569,
-  "rig_bytes": 10882752,
+  "rig_functions": 4573,
+  "rig_bytes": 10885043,
   "cull_overhang_ticks": 0
  },
  "sprites": {

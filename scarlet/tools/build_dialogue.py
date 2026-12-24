@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The spoken lines on the screen (사용자 12-23: 「자막 디자인도 좀 예쁘게 바꿔봐. 홍련이 말한다는 것도 좀 써놓고」): the speaker's name in gold, a thin gold rule
-with a small red lotus in its middle, and under it the line, typed letter by letter; a soft dark ground behind.
+with a small red lotus in its middle, and under it the line, typed letter by letter; a soft dark ground behind. While she says it her mouth moves.
 
     python3 tools/build_dialogue.py [--datapack <pack root>] [--resourcepack <unpacked resource pack>]
 
@@ -9,7 +9,8 @@ Datapack (always): data/rlk/function/view/talk/** - all of it is written here:
   load           the empty picture (storage rlk:talk def); called by rlk:load
   l/<id>         line <id> starts (called through boss/scarlet/fx/hud/line {id}, in a cutscene and in the fight alike)
   p/<n>          the text of one page
-  tick           one tick of a line that is up (rlk:tick, while #tkA sk is 1): types, fades in and out, sends
+  tick           one tick of a line that is up (rlk:tick, while #tkA sk is 1): types, moves her mouth, fades in and out, sends
+  lips           her mouth's next state (the list the page brought along, made by lips() from the syllables): the rig's m/mouth/<0|1|2|off>
   off            the line goes at once (skip, clean-up, death, uninstall)
 Resource pack (--resourcepack): assets/rlk/font/talk.json, talk_n.json (the line, the name), talk.ttf (tools/talk/: Noto Sans KR SemiBold, OFL),
   assets/rlk/textures/font/talk/*.png, and the licence LICENSE_talk_font.txt beside pack.mcmeta. The drawing is done by core/text: the shader parts are here
@@ -257,6 +258,36 @@ def ends(lid):
     return hold + gap + 2 if gap is not None and gap <= KEEP_GAP else hold
 
 
+# her mouth while she says it (the rig's m/mouth/<k>): 0 shut, 1 half open, 2 open, 3 = said, the face as it was
+WIDE = {0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 14, 15}      # the vowels (Unicode's order) spoken with the mouth open: ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅘ ㅙ ㅝ ㅞ
+SHUT_FIRST, SHUT_LAST = {6, 7, 8, 17}, {16, 17, 18, 26}      # ㅁ ㅂ ㅃ ㅍ before the vowel, ㅁ ㅂ ㅄ ㅍ after it: the lips meet
+SYLLABLE, PAUSE = 4.2, {' ': 1, ',': 4}             # ticks
+
+
+def lips(text, ticks):
+    """the mouth of every tick while text is said, at most `ticks`: a syllable by its vowel and its lip consonants, shut in the pauses"""
+    spoken = sum('가' <= c <= '힣' for c in text)
+    rest = sum(PAUSE.get(c, 0) for c in text)
+    one = min(SYLLABLE, (ticks - 1 - rest) / spoken)
+    assert one >= 1.8, (text, ticks, 'no time to say it')
+    out, t = [], 0.0
+    for c in text:
+        if '가' <= c <= '힣':
+            i = ord(c) - ord('가')
+            t += one
+            n = round(t) - len(out)
+            k = 2 if i // 28 % 21 in WIDE else 1
+            s = [k] * n
+            s[-1] = 0 if i % 28 in SHUT_LAST else k - 1
+            if i // 588 in SHUT_FIRST:
+                s[0] = 0
+        else:
+            t += PAUSE.get(c, 0)
+            s = [0] * (round(t) - len(out))
+        out += s
+    return out + [3]
+
+
 # ------------------------------------------------------------------ the text component (storage rlk:talk d; the parts by number)
 I = {'ground': 0, 'rule': 1, 'lotus': 2, 'name_shadow': 3, 'name': 4, 'half': 5, 'shadow': 6, 'back': 10, 'line': 11, 'end': 15}
 RUNS = (1.0, 2 / 3, 1 / 3, 0.0)                     # typed, the last two letters, not yet
@@ -293,14 +324,15 @@ def picture():
 # ------------------------------------------------------------------ functions
 NS = 'rlk:view/talk/'
 HEAD = '# (tools/build_dialogue.py 가 만든다)'
+MOUTH = 'as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run function rlk:boss/scarlet/rig/m/mouth/'
 D = 'data modify storage rlk:talk d.extra'
 
 
 def functions():
     out = {}
     lines = [i for i in sorted(api.LINES) if api.LINES[i]]
-    out['load'] = [f'# 대사 표시의 준비(rlk:load): 떠 있던 것을 지우고, 빈 그림을 저장소 rlk:talk def 에 둔다. d = 지금 그림, l = 지금 쪽(t 글, q 남은 단계) {HEAD}',
-                   f'function {NS}off', 'data remove storage rlk:talk l', 'data remove storage rlk:talk d',
+    out['load'] = [f'# 대사 표시의 준비(rlk:load): 떠 있던 것을 지우고, 빈 그림을 저장소 rlk:talk def 에 둔다. d = 지금 그림, l = 지금 쪽(t 글, q 남은 단계, m 남은 입 모양) {HEAD}',
+                   f'function {NS}off', 'scoreboard players set #tkL sk 3', 'data remove storage rlk:talk l', 'data remove storage rlk:talk d',
                    f'data modify storage rlk:talk def set value {picture()}']
     out['on'] = ['# 그림을 연다. 자리(#tkP sk): 컷신(hudHold 1~)에서는 0 = 화면 아래, 전투 중에는 1 = 홍련의 체력바 아래. 같은 자리에 이미 떠 있으면 그대로 이어 쓴다',
                  'scoreboard players set #tkQ sk 1',
@@ -323,8 +355,9 @@ def functions():
             stop = ps[j + 1][1] if j + 1 < len(ps) else hold
             assert start + len(q) + 8 <= stop, (lid, text, 'too short on the screen')
             steps = ','.join('{' + ','.join(f'{k}:{v}' for k, v in s.items()) + '}' for s in q)
+            mouth = ','.join(map(str, lips(text, stop - start - 2)))
             out[f'p/{number}'] = [f'# 대사 {lid} 의 {j + 1}쪽: 「{text}」 (너비 {w / OVER:g})',
-                                  f'data modify storage rlk:talk l set value {{t:"{text}",q:[{steps}]}}',
+                                  f'data modify storage rlk:talk l set value {{t:"{text}",q:[{steps}],m:[{mouth}]}}',
                                   f'{D}[{I["half"]}].text set value "{space(-(w // 2))}"', f'{D}[{I["back"]}].text set value "{space(-w)}"',
                                   f'{D}[{I["end"]}].text set value "{space(-(w - w // 2))}"',
                                   f'scoreboard players set #tkN sk {ps[j + 1][1] if j + 1 < len(ps) else -1}', f'scoreboard players set #tkI sk {number + 1}']
@@ -342,6 +375,7 @@ def functions():
         'scoreboard players set #tkS sk 0',
         f'execute if score #tkT sk = #tkN sk run function {NS}next',
         f'execute if data storage rlk:talk l.q[0] run function {NS}type',
+        f'execute if data storage rlk:talk l.m[0] run function {NS}lips',
         f'execute if score #tkT sk < #tkE sk if score #tkF sk matches ..{STEPS - 1} run function {NS}up',
         f'execute if score #tkT sk >= #tkE sk run scoreboard players remove #tkF sk 1',
         f'execute if score #tkF sk matches ..0 run return run function {NS}off',
@@ -357,6 +391,10 @@ def functions():
         cut.append(f'${D}[{I["line"] + r}].text set string storage rlk:talk l.t {a} {b}'.rstrip())
     cut += [f'{D}[{I["shadow"] + r}].text set from storage rlk:talk d.extra[{I["line"] + r}].text' for r in range(len(RUNS))]
     out['cut'] = cut
+    out['lips'] = ['# 입 모양 한 틱. #tkL sk = 지금 입: 0 다묾 · 1 반쯤 · 2 벌림 · 3 말하지 않음(얼굴 그대로)',
+                   'execute store result score #tkM sk run data get storage rlk:talk l.m[0]', 'data remove storage rlk:talk l.m[0]',
+                   'execute if score #tkM sk = #tkL sk run return 0', 'scoreboard players operation #tkL sk = #tkM sk',
+                   *[f'execute if score #tkL sk matches {k} {MOUTH}{k if k < 3 else "off"}' for k in range(4)]]
     out['up'] = ['scoreboard players add #tkF sk 1', f'function {NS}frame']
     out['frame'] = ['# 진하기 #tkF 의 색으로', 'scoreboard players set #tkS sk 1',
                     *[f'execute if score #tkP sk matches {p} if score #tkF sk matches {k} run return run function {NS}f/{p}_{k}' for p in (0, 1) for k in range(1, STEPS + 1)]]
@@ -368,6 +406,7 @@ def functions():
                    'function rlk:player/hud/send']
     out['off'] = ['# 떠 있는 대사를 바로 지운다(건너뛰기 · 정리 · 사망 · /reload · 제거). 없으면 아무 일도 없다',
                   'execute unless score #tkA sk matches 1 run return 0', 'scoreboard players set #tkA sk 0', 'data remove storage rlk:talk l',
+                  f'execute if score #tkL sk matches 0..2 {MOUTH}off', 'scoreboard players set #tkL sk 3',
                   f'execute as @a[tag=player] run function {NS}blank']
     out['blank'] = ['# (@s = 플레이어) 컷신 · 사망 공간에서는 빈 줄, 아니면 HUD 만', 'execute if score @s hudHold matches 1.. run return run title @s actionbar ""',
                     'execute if score @s dthP matches 2.. run return run title @s actionbar ""', 'function rlk:player/hud/send']

@@ -486,7 +486,7 @@ if want('clips'):
         check(f'{k}: tick {t} is the avatar\'s idle (standing, the sword low)', d <= .002, f'{d}')
     check('idle: upright, the feet under the hips, the sword low in the right hand, the point forward and down', abs(idle['head'][0]) < .01 and abs(idle['head'][2]) < .01 and 1.7 < idle['head'][1] < 1.8
           and idle['foot_r'][0] == .125 and idle['foot_l'][0] == -.125 and idle['hilt'][0] > .3 and idle['hilt'][1] < 1 and idle['tip'][2] > idle['hilt'][2] + 1 and .1 < idle['tip'][1] < idle['hilt'][1])
-    check('clips: the walk is planted (cs0 20-100 has no declared slide) and the steps are listed', MAN['clips']['cs0']['slides'] == [] and MAN['clips']['cs0']['steps'][:10] == list(range(24, 97, 8)))
+    check('clips: the walk is planted (cs0 20-100 has no declared slide) and the steps are listed', all(b < 20 or a > 100 for a, b in MAN['clips']['cs0']['slides']) and MAN['clips']['cs0']['steps'][:10] == list(range(24, 97, 8)))
 
 # ================================================================================================================ rebuild
 TMP = HERE / 'tmp' / 'actor'

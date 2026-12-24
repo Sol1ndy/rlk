@@ -31,7 +31,7 @@ export const PAL = {
   jasper: C('#8168B9'), amber: C('#F4EAB8'), blade: [C('#CCC8D2'), C('#9C7BC8'), C('#F4F2F8'), C('#6E6874')],
   iron: C('#2C2A2E'), brass: [C('#EEDFAA'), C('#B9A472'), C('#FFF6D8')], cord: C('#6A5B9B'), ray: C('#EEE9DE'),
   scab: [C('#1C1A1E'), C('#8168B9'), C('#4A4652')], porcelain: C('#F4F3F8'), cobalt: C('#6A5B9B'),
-  skinFx: [C('#F0C9CA'), C('#302A2A'), C('#C8606F')],
+  skinFx: [C('#F0C9CA'), C('#302A2A'), C('#C8606F'), C('#5A2030')],
   ghost: [C('#FFFFFF'), C('#F6DCF5'), C('#F3AFEE')],
 };
 // the base paints per role, for the palette-distance check (test_rig.py reads the manifest's paint_roles): the hat and the
@@ -132,8 +132,12 @@ function brim(u, v) {
 // face_fx (32 x 16 = two 8 x 8 faces at 2 x 2 px per skin pixel; scarlet_geometry FACE_FX places the cards), colours taken from
 // the skin's own face: left half 'closed' = eyelids (the skin tone #F0C9CA) over the eyes' rows 4-5 and a lash line (#302A2A)
 // on row 6; right half 'smile' = the eyes narrowed (row 4 skin, the lash on row 5 over the iris; row 6 the skin's own amber)
-// and a thin closed-lip mouth (the upper half of row 7, columns 3-4, a soft rose); clear elsewhere
+// and a thin closed-lip mouth (the upper half of row 7, columns 3-4, a soft rose); in the free rows of the left half the two
+// mouths of her speech (scarlet_geometry MOUTH_FX: half open 4 x 2 px at (2, 2), open 4 x 3 px at (10, 2)); clear elsewhere
+const MOUTH_PX = {'2,2': 'rddr', '2,3': '.rr.', '10,2': 'rrrr', '10,3': 'rddr', '10,4': '.rr.'};
 function faceFx(u, v) {
+  const X = Math.floor(u * 32), Y = Math.floor(v * 16), x0 = X < 6 ? 2 : 10, lip = X >= x0 && X < x0 + 4 && MOUTH_PX[`${x0},${Y}`];
+  if (lip && lip[X - x0] !== '.') return PAL.skinFx[lip[X - x0] === 'r' ? 2 : 3];
   const smile = u >= .5, c = Math.floor((smile ? u - .5 : u) * 16), r = Math.floor(v * 8);
   const eye = c === 1 || c === 2 || c === 5 || c === 6;
   if (!smile) { if (eye && r >= 4 && r <= 6) return r === 6 ? PAL.skinFx[1] : PAL.skinFx[0]; return T; }

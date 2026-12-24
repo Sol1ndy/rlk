@@ -681,7 +681,7 @@ const cs1Lock = (t, G = K1_G[t]) => xLock('cs1', t, 'K1', G, K1_POS[t], {tor: [t
   // S10 (500): near her, the hat pulled down over her eyes (hatT: the face under it stays turned to the lens); the back of the right forearm is drawn
   // across the mouth 503-552 (the chest and the head turn against it), the hand goes down 556-584; she holds that pose, breathing, to the end of the
   // shot; line 15. The brim's edge stands a quarter of a block before the lens: small angles only
-  k.k(500, {...EASY, bottle: 'none', hL: 'open', face: 'calm', botT: 0, botW: 0, botH: 0, botS: 1, lipL: 0, aL: [8, 10, .96], pL: [.55, -.35, .75], rot: [0, 0, 0], skW: 0, hairS: 0, hatT: [-20, 10, -.04]}, 'l');
+  k.k(500, {...EASY, bottle: 'none', hL: 'open', face: 'smile', botT: 0, botW: 0, botH: 0, botS: 1, lipL: 0, aL: [8, 10, .96], pL: [.55, -.35, .75], rot: [0, 0, 0], skW: 0, hairS: 0, hatT: [-20, 10, -.04]}, 'l');
   layers(k, 500, 639, {
     head: [[500, [-15, 10, -6]], [510, [-14, 14, -7]], [522, [-15, 13, -6]], [540, [-15.2, -2, -5]], [552, [-14.4, -5, -4]], [570, [-15, -1, -4.6]], [588, [-14.4, 0, -4]], [606, [-15, 0, -4.4]], [624, [-14.4, 0, -4]], [639, [-15, 0, -4.4]]],
     tor: [[500, [-10, -10, 0]], [512, [-9.5, -15, 0]], [524, [-10, -13, 0]], [542, [-10, -3, 0]], [556, [-9.3, -1, 0]], [576, [-10, 0, 0]], [592, [-9.3, 0, .3]], [608, [-10, 0, 0]], [624, [-9.3, 0, .3]], [639, [-10, 0, 0]]],
@@ -691,7 +691,7 @@ const cs1Lock = (t, G = K1_G[t]) => xLock('cs1', t, 'K1', G, K1_POS[t], {tor: [t
   });
   // the petal fills the picture from 624 on; behind it, at 640, she is in the crouch after the cut already (S11, the field: the slash 650 is the cut
   // through the picture), held still, small and far; rises half way 700-720 (= lead60 0)
-  k.k(639, {}).k(640, {...SLASHED, sword: 'hand', hat: 'worn', hatT: [0, 0, 0], shW: 0, sh: 0, gN: 0})
+  k.k(639, {}).k(640, {...SLASHED, sword: 'hand', hat: 'worn', face: 'calm', hatT: [0, 0, 0], shW: 0, sh: 0, gN: 0})
     .k(642, {tor: [-23.2, -42.6, 0]}).k(646, {tor: [-24, -44, 0]}).k(700, {}).k(720, FULL(SLASH_UP), 'io');   // (the small turn at 642: the hand sends its place again after the snap)
   C('cs1', k, {cuts: [84, 200, 220, 276, 380, 500, 501, 566, 567, 640], fresh: [276, 500], src: 'v 160.5-203.0 (ref/cs1_60pct.jpg; hr_design §3.2): the lunge and the blade lock, shoved apart, the turn under the hat, the bottle offered and drunk, the mouth wiped, 홍련일섬'});
 }

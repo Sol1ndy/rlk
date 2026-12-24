@@ -53,6 +53,8 @@ export const HAND_MODELS = {
 };
 // calm = the skin's own face (no overlay); smile / closed = small overlays in the skin's colours (sprite face_fx)
 export const FACE_MODELS = {calm: 'face_calm', smile: 'face_smile', closed: 'face_closed'};
+// while she speaks (the rig's m/mouth/<k>, called by view/talk): the face with its mouth shut / half open / open; none with the eyes closed
+export const MOUTH_MODELS = {calm: ['face_calm_m0', 'face_calm_m1', 'face_calm_m2'], smile: ['face_smile', 'face_smile_m1', 'face_smile_m2']};
 export const PHASE_MODELS = {hat: {p1: 'hat_p1', p2: 'hat_p2'}, sash_tails: {p1: 'sash_p1', p2: 'sash_p2'}};
 // round V (lane VB, v_brief.md §3 VB 1): `edge` = the fight's own look, a bright sheath crossed about the blade's axis (the
 // core sets it while she is fought; the cutscenes keep `off`)
@@ -137,13 +139,19 @@ const IN_UNITS = new Set([...Object.keys(SKIN_MAP), 'item_sword_icon']);   // F-
 // face overlays (part face, the head's frame): calm = none (the skin's own face); smile = the eyes narrowed (the upper lash
 // row lowered onto the iris row, the amber row kept) and a small closed-lip mouth; closed = eyelids over both eyes and a lash
 // line on their lower row. One sprite face_fx (32 x 16: the 8 x 8 face at 2 x 2 px per skin pixel, closed | smile), cards
-// 0.003 b in front of the face, on the skin's face pixels (1/16 b cells; inside the head's outer layer at -0.281)
+// 0.003 b in front of the face, on the skin's face pixels (1/16 b cells; inside the head's outer layer at -0.281). The mouths of
+// her speech lie in the free part of the closed half; the open one reaches half a skin pixel higher
 export const FACE_FX = {smile: [[1, 4, 2, 2], [5, 4, 2, 2], [3, 7, 2, 1]], closed: [[1, 4, 2, 3], [5, 4, 2, 3]]};   // [col, row, cols, rows] of the 8 x 8 face
-function faceOverlay(kind) {
-  const H = SKIN.headPx, z = -4 * H - .003, top = SKIN.head0 + 8 * H, u0 = kind === 'smile' ? 8 : 0;
-  return (FACE_FX[kind] || []).map(([c, r, w, h]) => cardZ('face_fx', z, {X0: -4 * H + c * H, X1: -4 * H + (c + w) * H, Y0: top - (r + h) * H, Y1: top - r * H},
-    {uvr: [(u0 + c) / 16, r / 8, (u0 + c + w) / 16, (r + h) / 8]}));
+export const MOUTH_FX = [[3, 7, 2, 1, 11, 7], [3, 7, 2, 1, 1, 1], [3, 6.5, 2, 1.5, 5, 1]];   // shut, half open, open: the card on the face as above, then its [col, row] in the 16 x 8 sprite
+function faceCard([c, r, w, h], [sc, sr]) {
+  const H = SKIN.headPx, z = -4 * H - .003, top = SKIN.head0 + 8 * H;
+  return cardZ('face_fx', z, {X0: -4 * H + c * H, X1: -4 * H + (c + w) * H, Y0: top - (r + h) * H, Y1: top - r * H},
+    {uvr: [sc / 16, sr / 8, (sc + w) / 16, (sr + h) / 8]});
 }
+const faceOverlay = kind => (FACE_FX[kind] || []).map(b => faceCard(b, [b[0] + (kind === 'smile' ? 8 : 0), b[1]]));
+// the face `kind` with the mouth k: its cards without those on the mouth's row, and the mouth
+const faceSpeaking = (kind, k) => [...(FACE_FX[kind] || []).filter(b => b[1] < 7).map(b => faceCard(b, [b[0] + (kind === 'smile' ? 8 : 0), b[1]])),
+  faceCard(MOUTH_FX[k], MOUTH_FX[k].slice(4))];
 // sash tails (pivot = the knot at the left hip): two crimson tails 0.32 / 0.29 with brass end caps (they end 62 % / 52 % down
 // the thigh, as S2c's did on its longer leg); p2: a glowing crimson edge
 export const SASH = {tails: [[-.03, .32], [.035, .29]]};
@@ -368,6 +376,7 @@ function bottle() {
 function blockModels() {
   const M = {empty: []};
   for (const [k, m] of Object.entries(FACE_MODELS)) M[m] = faceOverlay(k);
+  for (const [k, ms] of Object.entries(MOUTH_MODELS)) ms.forEach((m, i) => { M[m] = M[m] || faceSpeaking(k, i); });
   M.sash_p1 = sashTails(false); M.sash_p2 = sashTails(true);
   M.hat_p1 = hat(false); M.hat_p2 = hat(true); M.hat_strings = hatStrings();
   M.sword = sword(); M.scabbard = scabbard(); M.hilt = hiltSheathed(); M.item_sword = itemSword(); M.item_sword_icon = itemSwordIcon();
@@ -377,8 +386,9 @@ function blockModels() {
 }
 // the display scale a model is shown at (the part that uses it); item_sword: the event's thrown display and the reward item
 export const MODEL_SCALE = {sword: 1.5, scabbard: 1.5, hilt: 1.5, item_sword: 1.375, glow_lilac: 1.5, glow_pink: 1.5, glow_violet: 1.5, glow_gold: 1.5, glow_edge: 1.5};
-// models with no ghost twin (glows, the item, empty)
-const NO_GHOST = new Set(['empty', 'item_sword', 'item_sword_icon', 'glow_lilac', 'glow_pink', 'glow_violet', 'glow_gold', 'glow_edge']);
+// models with no ghost twin (glows, the item, empty, the mouths: a glowing form does not speak)
+const NO_GHOST = new Set(['empty', 'item_sword', 'item_sword_icon', 'glow_lilac', 'glow_pink', 'glow_violet', 'glow_gold', 'glow_edge',
+  ...Object.values(MOUTH_MODELS).flat().filter(m => !Object.values(FACE_MODELS).includes(m))]);
 // the ghost texture's three regions (scarlet_paint ghost): u 0..16/3 the body gradient, 16/3..32/3 the brim mask, 32/3..16 the
 // bead strings' mask. A tile / card face maps its own UV into the region; a skin face (a few pixels of the skin) shows the
 // whole gradient, so every box face of the ghost body glows the same (core in the middle, rim at the edges)
