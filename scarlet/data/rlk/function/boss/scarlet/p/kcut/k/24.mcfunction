@@ -24,7 +24,3 @@ execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_24,tag=rlk_hr_tr_i7
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_24,tag=rlk_hr_tr_i8] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.0431f,0.6878f,0.4146f],left_rotation:[-0.0134f,-0.1099f,-0.0646f,0.9918f],scale:[0.4788f,0.5f,2.7235f],right_rotation:[0f,-0.0045f,0f,1f]}}
 tag @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutr0r20] remove rlk_hr_trg
 kill @e[type=minecraft:marker,tag=rlk_hr_trt]
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw0w] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_y1"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw1w] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_y1"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw2w] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_y1"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw3w] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_y1"}}

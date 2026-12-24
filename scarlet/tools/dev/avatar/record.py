@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE))
 from replay import varint
 
 DEV = os.environ['RLK_DEV']; PROF = DEV + '/mcprof'; SRV = str(HERE.parent / 'prof/srv.sh'); AV = '@e[tag=rlk_av,limit=1]'
-SCORES = ['pmClip', 'pmTick', 'pmShown', 'pmLoc', 'pmDir', 'pmLegY', 'pmRunT', 'pmBlend', 'pmSheath', 'pmHs', 'pmArcT', 'pmHurtT', 'atkStep', 'atkCD', 'atkBuf', 'comboStep', 'dashCool', 'dashMoveT', 'stepT', 'curHealth']
+SCORES = ['pmClip', 'pmTick', 'pmShown', 'pmLoc', 'pmLg', 'pmTrn', 'pmRunT', 'pmBlend', 'pmSheath', 'pmHs', 'pmArcT', 'pmHurtT', 'atkStep', 'atkCD', 'atkBuf', 'comboStep', 'dashCool', 'dashMoveT', 'stepT', 'curHealth']
 DEFAULT = """mob 3.6
 mark stand
 wait .5

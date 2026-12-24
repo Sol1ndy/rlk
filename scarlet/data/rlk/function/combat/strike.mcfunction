@@ -29,9 +29,12 @@ scoreboard players set #mobKilled tmp 0
 scoreboard players set #killBoss tmp 0
 # 범위(대상마다 기본 데미지에서 시작): 1 · 2 · 4타 = 3.5칸(4타 3.8칸) 안에서 몸이 바라보는 앞쪽 180도, 3타(한 바퀴) = 둘레 3.3칸
 scoreboard players operation #dmgBase tmp = #dmg tmp
-execute if score @s atkStep matches 2 as @e[tag=rlk_mob,distance=..3.3] at @s run function rlk:combat/apply_reset
+#   먼 적에게 다가가는 걸음(pmLg 3, 1.2칸)은 1 · 2 · 3타의 판정 틱에 아직 끝나지 않았다(남은 0.43 · 0.43 · 0.31칸): 그만큼 더 닿는다(걸음이 끝난 자리에서 닿는 적은 맞는다)
+execute if score @s atkStep matches 2 unless score @s pmLg matches 3 as @e[tag=rlk_mob,distance=..3.3] at @s run function rlk:combat/apply_reset
+execute if score @s atkStep matches 2 if score @s pmLg matches 3 as @e[tag=rlk_mob,distance=..3.61] at @s run function rlk:combat/apply_reset
 execute unless score @s atkStep matches 2 run function rlk:combat/melee_begin
-execute if score @s atkStep matches 0..1 as @e[tag=rlk_mob,distance=..3.5] at @s run function rlk:combat/melee_apply
+execute if score @s atkStep matches 0..1 unless score @s pmLg matches 3 as @e[tag=rlk_mob,distance=..3.5] at @s run function rlk:combat/melee_apply
+execute if score @s atkStep matches 0..1 if score @s pmLg matches 3 as @e[tag=rlk_mob,distance=..3.93] at @s run function rlk:combat/melee_apply
 execute if score @s atkStep matches 3 as @e[tag=rlk_mob,distance=..3.8] at @s run function rlk:combat/melee_apply
 execute unless score @s atkStep matches 2 run kill @e[tag=rlk_melee_origin]
 execute if score @s atkStep matches 3 rotated ~ 0 positioned ^ ^0.1 ^1.9 run function rlk:combat/slam

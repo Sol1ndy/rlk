@@ -2,3 +2,5 @@
 scoreboard players operation #lnF sk = #q sk
 scoreboard players set #btU sk 1
 scoreboard players set #nT sk 999
+# 누른 순간의 이동 키(기다렸다가 나가는 스킬의 방향: combat/face)
+function rlk:combat/key_mem

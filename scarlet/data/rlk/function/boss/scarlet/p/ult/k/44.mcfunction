@@ -1,4 +1,5 @@
 # ULT pattern tick 44
+function rlk:view/post/ult_b
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ultb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.0692f,0.8747f,0.6513f],left_rotation:[-0.037f,0.037f,-0.7061f,0.7061f],scale:[0.44f,0.44f,2.384f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_42] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v4"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_43,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v1"}}

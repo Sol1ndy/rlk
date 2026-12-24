@@ -4,7 +4,7 @@
  "source": "stub",
  "_doc": "D0 stub of tools/scarlet_rig_manifest.json (S2a writes the real one with the same parts, clips, events, looks, anchors and calls; the real one adds transforms, models, budgets, sprites). Generated from tools/mboss_scarlet/api.py --write-stub: do not edit.",
  "height": 2.0,
- "hat_top": 2.3,
+ "hat_top": 2.33,
  "brim_d": 1.32,
  "uuid": "524c4b4d-4852-4400-8000-0000000000{:02x}",
  "parts": [
@@ -866,7 +866,9 @@
    "loop": null,
    "events": {
     "appear": 0,
-    "dive": 15,
+    "slam": 3,
+    "crouch": 4,
+    "lunge": 11,
     "hit": 18
    },
    "owner": "S2a"
@@ -896,13 +898,11 @@
     "cut2": 62,
     "hook": 70,
     "throw": 78,
-    "hat_off": 84,
     "over": 88,
     "land": 101,
-    "lie": 104,
+    "float": 118,
     "kick": 129,
-    "roll": 133,
-    "hat_on": 139
+    "feet": 137
    },
    "owner": "H2"
   },
@@ -981,20 +981,20 @@
     "grip": 756,
     "glint": 764,
     "stand": 792,
-    "l6": 838,
-    "turn": 840,
-    "l7": 906,
-    "smile": 912,
-    "l8": 980,
+    "l6": 872,
+    "turn": 830,
+    "l7": 938,
+    "smile": 944,
+    "l8": 986,
     "off_rock": 1040,
     "l9": 1044,
     "walk": 1052,
     "l10": 1140,
     "stop": 1148,
-    "tip": 1160,
-    "crouch": 1230,
-    "leap": 1234,
-    "land": 1258
+    "tip": 1190,
+    "crouch": 1211,
+    "leap": 1222,
+    "land": 1262
    },
    "owner": "H2"
   },
@@ -1026,21 +1026,17 @@
     "sheathe": 200,
     "bottle": 216,
     "l14": 232,
-    "hat_off": 240,
-    "hat_on": 258,
     "smile": 280,
     "raise": 300,
     "offer": 404,
     "drink": 458,
     "props_off": 500,
     "wipe": 506,
-    "l15": 578,
-    "iai": 610,
-    "l16": 618,
-    "draw": 642,
+    "l15": 586,
+    "recolour": 626,
+    "l16": 634,
     "slash": 650,
-    "recolour": 660,
-    "music": 676
+    "music": 706
    },
    "owner": "H2"
   },
@@ -1049,32 +1045,30 @@
    "len": 1372,
    "loop": null,
    "events": {
-    "up": 6,
-    "hat_on": 20,
+    "cut_in": 12,
+    "up": 24,
     "raise": 28,
     "lunge": 50,
-    "graze": 52,
     "lock": 56,
     "burst": 70,
     "shove": 80,
-    "back": 116,
+    "wheel": 94,
     "run": 150,
     "clash": 190,
-    "rise": 204,
+    "rise": 206,
     "a1": 228,
     "a2": 262,
     "a3": 286,
     "a4": 298,
-    "off": 304,
-    "fly": 314,
+    "off": 306,
     "land": 334,
     "scab_up": 388,
     "swing": 398,
     "l17": 420,
-    "music": 420,
     "sheathe": 426,
     "sheathed": 452,
     "l18": 486,
+    "music": 616,
     "l19": 628,
     "head_down": 640,
     "turn": 650,
@@ -1095,44 +1089,22 @@
     "open": 1360
    },
    "owner": "H2"
-  },
-  "ev_give": {
-   "id": 56,
-   "len": 34,
-   "loop": null,
-   "events": {
-    "lift": 0,
-    "present": 12,
-    "toss": 30
-   },
-   "owner": "S2a"
-  },
-  "ev_toast": {
-   "id": 57,
-   "len": 34,
-   "loop": null,
-   "events": {
-    "look": 0,
-    "palm": 14,
-    "offer": 30
-   },
-   "owner": "S2a"
-  },
-  "ev_leave": {
-   "id": 58,
-   "len": 10,
-   "loop": null,
-   "events": {
-    "turn": 0,
-    "gone": 6
-   },
-   "owner": "S2a"
   }
  },
  "looks": {
   "form": [
    "normal",
-   "ghost"
+   "ghost",
+   "ghost_far",
+   "ghost_cut",
+   "pink",
+   "deep",
+   "gold",
+   "red",
+   "fade1",
+   "fade2",
+   "fade3",
+   "gone"
   ],
   "phase": [
    "p1",
@@ -1206,6 +1178,16 @@
   "face/track",
   "look/form/normal",
   "look/form/ghost",
+  "look/form/ghost_far",
+  "look/form/ghost_cut",
+  "look/form/pink",
+  "look/form/deep",
+  "look/form/gold",
+  "look/form/red",
+  "look/form/fade1",
+  "look/form/fade2",
+  "look/form/fade3",
+  "look/form/gone",
   "look/phase/p1",
   "look/phase/p2",
   "look/hat/worn",

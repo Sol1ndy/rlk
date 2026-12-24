@@ -11,8 +11,6 @@ head (lane H3's tools/player_motion/cine/manifest.json, in the stage frame its r
   her       (sx, sy, depth) of her head (None: behind the lens), her pelvis likewise, `d` = the lens's distance to her head
   actor     (sx, sy, depth) of the actor's head
   line      the line ids on screen (api.LINE_AT spans)
-  gone      the coda after she has left (E40, state/hidden): nothing of her to frame (her points in the coda: the ending's
-            last pose, H_POSE, where the coda's clips start and stay)
 Used by test_seq.py: `frame` (no tick of a shot with a figure subject shows none of its subjects: HB-04) and `lines` (every tick
 of every line is on a shot close on her: her head inside the frame's middle, the lens within CLOSE b of it: HB-06).
 """
@@ -29,9 +27,9 @@ import shots as SH  # noqa: E402
 CLOSE = 2.2              # b: the lens to her head while a line plays (a 70-degree frame 3.1 b tall there: head and shoulders
                          # with the hat, about 1 b, fill a third of it and more)
 INNER = 0.85             # her head inside this part of the frame (sx, sy in -INNER..INNER) while a line plays
-ACLIP = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending', 'event': 'coda'}
-FACE2_AT = 344           # the ending: the actor's root has turned to ST2 (char/cine/face 338-350)
-LAND2 = 334              # the ending: her root track is in ST2 from her landing on
+ACLIP = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending'}
+FACE2_AT = 378           # the ending: the actor's root stands on ST2 from this cut on
+LAND2 = 378              # the ending: her root track is in ST2 from this cut on
 
 
 def world_of(frame, p):
@@ -53,8 +51,6 @@ def to_frame(p, frame):
 def her_clip(seq, t):
     if seq == 'intro':
         return ('intro', t) if t < 1290 else ('intro_end', t - 1290)
-    if seq == 'event':
-        return ('ending', 1372)        # the coda's clips start from the ending's last pose (H_POSE) and keep her in place
     return (seq, t)
 
 
@@ -62,13 +58,13 @@ def her_point(tracks, seq, rec, kind):
     """Her `kind` point (her_tracks: head / pelvis / ...) in world coordinates at a recorded tick, or None."""
     clip, ct = her_clip(seq, rec['sq'])
     c = tracks.get(clip)
+    if c and seq == 'ending':
+        ct = min(ct, len(c[kind]) - 1)           # (the last pose is held under the black)
     if not c or not c.get('staged') or ct >= len(c[kind]) or c[kind][ct] is None or rec['body'] is None:
         return None
     fr = rec['stage2'] if (seq == 'ending' and rec['sq'] >= LAND2 and rec['stage2']) else rec['stage']
     if fr is None:
         return None
-    if seq == 'event':
-        fr = rec['stage2'] or rec['stage']
     rt, P = c['root'][ct], c[kind][ct]
     d = (P[0] - rt[0], P[1] - rt[1], P[2] - rt[2])
     (bpos, byaw) = rec['body']
@@ -86,8 +82,6 @@ def actor_feet(man, seq, rec):
     fr = rec['stage']
     if seq == 'ending' and rec['sq'] >= FACE2_AT and rec['stage2']:
         fr = rec['stage2']
-    if seq == 'event' and rec['stage2']:
-        fr = rec['stage2']
     i = max(0, min(rec['sq'], len(tk['shift']) - 1))
     return world_of(fr, tk['shift'][i])
 
@@ -98,8 +92,6 @@ def actor_head(man, seq, rec):
     tk = man['clips'][ACLIP[seq]]['tick']
     fr = rec['stage']
     if seq == 'ending' and rec['sq'] >= FACE2_AT and rec['stage2']:
-        fr = rec['stage2']
-    if seq == 'event' and rec['stage2']:
         fr = rec['stage2']
     i = max(0, min(rec['sq'], len(tk['head']) - 1))
     return world_of(fr, tk['head'][i])
@@ -112,8 +104,6 @@ def lines_of(api, seq):
             out[i] = (t0, n)
         elif seq == 'intro' and s == 'intro_end':
             out[i] = (t0 + api.SKIP_T, n)
-        elif seq == 'event' and s == 'event':
-            out[i] = (t0, n)
     return out
 
 
@@ -146,10 +136,9 @@ def analyse(dp, name, stage='c', recs=None):
             pp = her_point(tracks, sn, r, 'pelvis')
             ah = actor_head(man, sn, r)
             pj = (lambda p: SH.project(eye, rot[0], rot[1], p) if p else None)  # noqa: E731
-            gone = sn == 'event' and t >= api.EV_T['hide']          # the coda: she has left (state/hidden at E40)
             hf = tuple(r['body'][0]) if r.get('body') else None      # her feet = her body on the floor
             af = actor_feet(man, sn, r)
-            out.append(dict(seq=sn, sq=t, gone=gone, shot=sh.name if sh else None, sub=tuple(sh.sub) if sh else (), her=pj(hp), pelvis=pj(pp),
+            out.append(dict(seq=sn, sq=t, shot=sh.name if sh else None, sub=tuple(sh.sub) if sh else (), her=pj(hp), pelvis=pj(pp),
                             full=bool(sh and getattr(sh, 'full', False)), her_feet=pj(hf), actor_feet=pj(af),
                             d=math.dist(eye, hp) if hp else None, actor=pj(ah), ad=math.dist(eye, ah) if ah else None,
                             line=[i for i, (t0, n) in lines.items() if t0 <= t < t0 + n]))
@@ -164,8 +153,6 @@ def empty_ticks(rows):
     """Ticks of a shot with a figure subject whose picture holds none of them (her head / pelvis, the actor's head)."""
     bad = []
     for r in rows:
-        if r['gone']:
-            continue
         subs = [x.rstrip('?') for x in r['sub']]
         if not any(x in ('her', 'actor') for x in subs):
             continue
@@ -177,7 +164,7 @@ def empty_ticks(rows):
 
 def far_lines(rows):
     """Ticks of a line not on a shot close on her: her head off the frame's middle or the lens farther than CLOSE from it."""
-    return [r for r in rows if r['line'] and not r['gone'] and not (inside(r['her'], INNER) and r['d'] is not None and r['d'] <= CLOSE)]
+    return [r for r in rows if r['line'] and not (inside(r['her'], INNER) and r['d'] is not None and r['d'] <= CLOSE)]
 
 
 HEAD_R = 0.27            # b: her face around her head point (a 0.5-b head box)
@@ -200,7 +187,7 @@ def face_under_text(rows, L, fov=70.0, aspect=16 / 9):
     bad = []
     for r in rows:
         h = r['her']
-        if not r['line'] or r['gone'] or h is None or h[2] is None or h[2] <= 0.05:
+        if not r['line'] or h is None or h[2] is None or h[2] <= 0.05:
             continue
         rr = HEAD_R / (h[2] * math.tan(math.radians(fov / 2)))
         if abs(h[0]) - rr / aspect < bx and h[1] - rr < by1 and h[1] + rr > by0:
@@ -226,7 +213,7 @@ def two_figure_bad(rows, L, fovs=FOVS, aspect=16 / 9):
     box while a line shows, or - a `full` shot - a figure's feet are outside. [(row, fov, what)]."""
     bad = []
     for r in rows:
-        if r['gone'] or not ('her' in r['sub'] and 'actor' in r['sub']):
+        if not ('her' in r['sub'] and 'actor' in r['sub']):
             continue
         for fov in fovs:
             tv = math.tan(math.radians(fov / 2))

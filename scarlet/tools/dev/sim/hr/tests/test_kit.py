@@ -16,9 +16,9 @@ functions run. Sections:
   presets  every preset with test values at its documented executor heights: cards <= the manifest count, all expire,
            every c variant; no card corner below the floor at any stage (start, end, mid-interpolation); qi_arc lifted /
            shrunk by the clamp at low heights, full reach when it fits; c tints; ambient presets in the ambient pool
-  props    disc / petal_big / moon_halo / lotus / seat_rock: dressed in place, re-looked, idempotent; the disc spins and
+  props    disc / petal_big / lotus / seat_rock: dressed in place, re-looked, idempotent; the disc spins and
            swaps its frames; a prop on a marker gets one follower that stays on it and goes with it; the seat rock's items
-  clear    fx/clear (pause): every card and beam gone, props and followers kept; a dead player clears the cards
+  clear    fx/clear (pause): every card gone, props and followers kept; a dead player clears the cards
   uninst   fx/uninstall: nothing of the kit left (cards, followers, stand-ins, objectives, scores, storage fx only, the warn
            bossbar, schedules, tags)
   sounds   every recipe = api.KIT_SOUND_RECIPES, vanilla ids only (tools/dev/sim/rd/tests/sound_ids.txt), the
@@ -268,18 +268,18 @@ check(api.K.ovl('black', 0, 10, 3).split()[1] == f'{NSF}hud/ovl', 'names: api.K.
 for name in api.KIT_SOUNDS:
     check((FX / f'snd/{name}.mcfunction').exists(), f'names: snd/{name}')
     check(api.K.snd(name) == f'function {NSF}snd/{name}', f'names: api.K.snd {name}')
-# HR rebuild (hr_design §5.1): the 11-06 kit (49 presets without the dungeon rift's tear, 102 sounds, four overlays) + the H-lane names the kit declares
+# HR rebuild (hr_design §5.1): the first kit (30 presets, 95 sounds, four overlays) + the H-lane names the kit declares
 HR_SOUNDS = ('parry_cue', 'flash_blue', 'ult_cut1', 'ult_cut2', 'sky_pillar', 'kcut_go')   # (kcut_go: lane H1's build 2, counted once its api declares it)
 HR_PRESETS = [k for k in getattr(api, 'KIT_PRESETS_HR', {}) if k in api.KIT_PRESETS]
-N_SOUNDS = 102 + sum(k in api.KIT_SOUNDS for k in HR_SOUNDS)
+N_SOUNDS = 95 + sum(k in api.KIT_SOUNDS for k in HR_SOUNDS)
 check(tuple(G.SOUNDS) == tuple(api.KIT_SOUNDS) and len(api.KIT_SOUNDS) == N_SOUNDS, f'names: {N_SOUNDS} sound recipes = api.KIT_SOUNDS')
 for name in api.KIT_FIXED:
     check((FX / f'{name}.mcfunction').exists(), f'names: fx/{name}')
     check(api.K.fixed(name) == f'function {NSF}{name}', f'names: api.K.fixed {name}')
 check(set(MAN['presets']) == set(api.KIT_PRESETS) and set(MAN['props']) == set(api.KIT_PROPS)
       and set(MAN['sounds']) == set(api.KIT_SOUNDS) and set(MAN['hud']) == set(api.KIT_HUD), 'names: manifest lists')
-check(len(api.KIT_PRESETS) == 49 + len(HR_PRESETS) and len(api.KIT_PROPS) == 5 and len(api.KIT_HUD) == 5,
-      f'names: {49 + len(HR_PRESETS)} presets, 5 props, 5 hud')
+check(len(api.KIT_PRESETS) == 30 + len(HR_PRESETS) and len(api.KIT_PROPS) == 4 and len(api.KIT_HUD) == 5,
+      f'names: {30 + len(HR_PRESETS)} presets, 4 props, 5 hud')
 for name in api.KIT_PRESETS:
     check((FX / f'test/{name}.mcfunction').exists(), f'names: demo test/{name}')
 for name in api.KIT_PROPS:
@@ -339,7 +339,7 @@ if MERGED or (shutil.which('git') and subprocess.run(['git', '-C', '/home/user/r
                 check(got == want, f'calls: {rel}: fx/{path} args {sorted(got)} vs {sorted(want)}')
     if MERGED:
         # F2 (HR-17 / HR-23 / HR-24): the module's own call lines. The instant deaths' cards (the 홍련일섬 line, the petals,
-        # the bolts of that tick) and CS3's kick flash between fx/keep_on and fx/keep_off; the tells / trails that travel with
+        # the bolts of that tick) between fx/keep_on and fx/keep_off; the tells / trails that travel with
         # her between fx/follow_on and fx/follow_off; A9's streak reads the probed dash length (the hazard line's compound)
         def between(lines, i, on, off):
             return any(x.endswith(on) for x in lines[:i]) and any(x.endswith(off) for x in lines[i + 1:])
@@ -350,7 +350,7 @@ if MERGED or (shutil.which('git') and subprocess.run(['git', '-C', '/home/user/r
             LL = [x for x in p.read_text(encoding='utf-8').split('\n') if x and not x.startswith('#')]
             fatal = [i for i, x in enumerate(LL) if x.endswith('rlk:boss/scarlet/ult/fatal')]
             for i, x in enumerate(LL):
-                if (fatal and i < fatal[0] and re.search(r'fx/p/(scarlet_line|petal_burst)\b', x)) or 'fx/p/kick_flash' in x:
+                if fatal and i < fatal[0] and re.search(r'fx/p/(scarlet_line|petal_burst)\b', x):
                     kept.append((rel, between(LL, i, 'fx/keep_on', 'fx/keep_off')))
                 # HR-23 on the rebuilt fight (hr_design §2.1): every flash on her chest (api.FLASH: yellow_tell, star4, flash_blue),
                 # A6's blink bubble and A4's ribbon travel with her
@@ -441,17 +441,15 @@ check(st_.get('kill') == T0 + api.AFTERIMAGE_FADE + 1 and [st_.get(f'model:{G.NS
 
 # ============================================================== presets
 # S2d (requests/s2d.md s2d-3, I2): the call heights of the player-size body (the S2a figure's x 0.78)
-HEIGHT = {'qi_arc': (1.0, 0.3), 'qi_ring': (0.8, 0.1), 'qi_band': (0.3, 1.1), 'qi_x': (0.1,), 'qi_dome': (0.0,),
+HEIGHT = {'qi_arc': (1.0, 0.3), 'qi_band': (0.3, 1.1),
           'qi_vert': (0.0, 0.15), 'qi_fan': (1.1,), 'qi_wedge': (0.85, 1.0), 'qi_ribbon': (1.0,), 'qi_line': (0.95, 0.8),
           'qi_cut': (0.8,), 'glint': (0.3, 1.5), 'star4': (1.0,), 'yellow_tell': (1.0,), 'ghost_burst': (0.8,),
           'ghost_trail': (0.45,), 'ghost_flash': (0.95,), 'afterimage': (0.0, 1.2), 'blink_bubble': (1.0,),
           'shield_refill': (1.1,), 'pip_break': (1.0,), 'dive_impact': (0.1,), 'light_column': (0.0,),
-          'claw_streaks': (2.0,), 'burst_radial': (0.1,), 'dust_ring': (0.1,), 'kick_flash': (1.5,), 'clash_gold': (1.0,),
-          'clash_spark': (0.5,), 'clash_arc': (1.0,), 'deco_bolt': (0.0,), 'scarlet_line': (1.3, 1.62), 'petal_burst': (0.3,),
-          'petals_drift': (1.1,), 'petals_wind': (0.8,), 'petals_heart': (1.1,), 'motes_warm': (0.4,),
-          'leaves_dark': (6.0,), 'leaves_swirl': (1.1,), 'ambient_p1': (0.0,), 'ambient_p2': (0.0,),
-          'ev_glint': (1.0,), 'ev_trail': (1.0,), 'ev_petals': (1.0,), 'ev_leave': (1.1,),
-          'ev_beam': (0.0,), 'ev_wind': (0.0,), 'ev_palm': (1.0,), 'ev_take': (1.2,)}
+          'dust_ring': (0.1,), 'clash_gold': (1.0,),
+          'clash_spark': (0.5,), 'scarlet_line': (1.3, 1.62), 'petal_burst': (0.3,),
+          'petals_drift': (1.1,), 'petals_wind': (0.8,),
+          'leaves_dark': (6.0,), 'ambient_p1': (0.0,), 'ambient_p2': (0.0,)}
 # H1c: the rebuilt fight's presets (flash_blue at her chest; the web / the sky mark / the pillar at the lock point on the floor; the
 # beam from her blade in the air and from a low executor)
 HEIGHT.update({k: v for k, v in {'flash_blue': (1.2,), 'ult_web': (0.0, 1.2), 'ult_burst': (0.0, 1.2), 'sky_mark': (0.0,),
@@ -461,32 +459,34 @@ HEIGHT.update({'hit_cut': (1.1,), 'kick_dust': (0.0,), 'dash_petals': (0.0,)})
 # the light on the ground (glow.py: LIGHT_H over the floor), the petals of a cut and the glow behind the ghost (her chest), the ball of threads (her body)
 HEIGHT.update({'light': (0.62,), 'cut_petals': (1.1,), 'halo': (1.1,), 'ghost_in': (0.95,)})
 # the great attack
-HEIGHT.update({})
+HEIGHT.update({'ult_white': (1.2,), 'ult_core': (1.1,), 'ult_threads': (0.0,)})
 # the golden burst, the golden plunge, the blue dash
-HEIGHT.update({})
+HEIGHT.update({'a9_burst': (0.62,), 'a9_rings': (0.62,), 'a10_star': (3.1, 6.5), 'a10_fall': (0.0, 1.7), 'a10_burst': (0.62,), 'blue_streak': (1.05,), 'blue_lance': (0.75,)})
 # the golden dashes
-HEIGHT.update({})
+HEIGHT.update({'cut_ball': (1.4,), 'cut_ballhit': (1.4,), 'cut_dash': (0.75,), 'cut_dash_k': (0.75,), 'cut_needle': (1.1,), 'cut_disc': (1.15,), 'cut_gust': (0.3,), 'cut_beams': (1.0,)})
 # the turning rings, the three crescents, the violet cross, the hanging moons
-HEIGHT.update({})
+HEIGHT.update({k: (0.0,) for k in ('moon_ring', 'moon_last', 'moon_cres', 'moon_rise', 'moon_fall', 'moon_silk', 'moon_cross', 'moon_dome')} | {'moon_strip': (0.65,)})
 # the two great sequences, the grab, the double slash
-HEIGHT.update({})
+HEIGHT.update({'slam': (0.0,), 'sky_bolt': (0.0,), 'ring_in': (1.15,), 'silk_dash': (0.9,), 'grains': (0.8, 0.9), 'grab_sparks': (1.1,), 'kick_ring': (0.9,),
+               'wind_threads': (0.0,), 'silk_ring': (0.95,), 'cross_beam': (1.0,), 'fire_burst': (1.0,), 'sky_burst': (0.62,), 'blade_fire': (0.2, 1.4),
+               'lunge_hit': (0.62,)})
 assert set(HEIGHT) == set(api.KIT_PRESETS)
 PICS = {chr(c) for c in G.G.CP.values()}            # the pictures of the glyph cards
 GLYPH_ONLY = ('light', 'halo', 'ghost_in')         # made of glyph cards alone (tools/mboss_hr_fx_glyph.py: text_displays, their own block "glyph:")
 # the great attack
-GLYPH_ONLY += ()
+GLYPH_ONLY += ('ult_white', 'ult_core')
 # the golden burst, the golden plunge, the blue dash
-GLYPH_ONLY += ()
+GLYPH_ONLY += ('a9_rings', 'a10_star', 'a10_fall', 'a10_burst', 'blue_streak', 'blue_lance')
 # the golden dashes
-GLYPH_ONLY += ()
+GLYPH_ONLY += ('cut_ball', 'cut_ballhit', 'cut_dash', 'cut_dash_k', 'cut_needle', 'cut_disc', 'cut_gust', 'cut_beams')
 # the turning rings, the three crescents, the violet cross, the hanging moons
-GLYPH_ONLY += ()
+GLYPH_ONLY += ('moon_ring', 'moon_last', 'moon_cres', 'moon_rise', 'moon_fall', 'moon_silk', 'moon_strip', 'moon_cross', 'moon_dome')
 # the two great sequences, the grab, the double slash
-GLYPH_ONLY += ()
+GLYPH_ONLY += ('sky_bolt', 'ring_in', 'silk_dash', 'grains', 'kick_ring', 'wind_threads', 'fire_burst', 'sky_burst', 'blade_fire', 'lunge_hit')
+GLYPH_C = {('cross_beam', c) for c in (1, 2, 3, 5)}  # (its echoes; the beam itself, c 4, has a flash of the kit in it)
 VARIANTS = {'qi_arc': [{}, {'pitch': -40, 'roll': 90}, {'pitch': 35, 'roll': -35}, {'r': 60, 'roll': 180},
                        {'r': 45, 'roll': -40}, {'r': 40, 'roll': 15}, {'r': 45, 'roll': 20}, {'r': 45, 'roll': -160},
                        {'r': 40, 'pitch': -30, 'roll': 35}, {'r': 40, 'roll': -25}], 'qi_fan': [{'h': 16}],   # V2 (HR-48): A1's
-            'qi_ring': [{'r': 30}, {'r': 22}], 'qi_dome': [{'r': 35}], 'qi_x': [{'r': 25}],
             'qi_band': [{'len': 70, 'pitch': 35}, {'len': 120}, {'roll': 30, 'pitch': -20}, {'len': 120, 'sw': 200}],
             'qi_vert': [{}, {'yaw': 90}, {'h': 19}, {'yaw': 180}],
             'qi_wedge': [{}, {'roll': -40}, {'roll': 10}, {'roll': 90, 'r': 28}],     # F-I: roll 90's reach x 0.78 (S2d's body)
@@ -510,10 +510,10 @@ for name in api.KIT_PRESETS:
                 tag = f'{name} c {c} h {h} {var}'
                 check(len(made) <= MAN['presets'][name]['cards'], f'presets: {tag}: {len(made)} cards > manifest '
                                                                    f'{MAN["presets"][name]["cards"]}')
-                if name not in G.PTCL and name not in GLYPH_ONLY and name not in TELLS:      # (the tells are text_displays: their own block, "tell:")
+                if name not in G.PTCL and name not in GLYPH_ONLY and (name, c) not in GLYPH_C and name not in TELLS:      # (the tells are text_displays: their own block, "tell:")
                     check(made, f'presets: {tag} spawns cards')
                 else:
-                    check(not made or name == 'ev_beam', f'presets: {tag} is particles only')
+                    check(not made, f'presets: {tag} is particles only')
                 pool = TAG + ('_a' if name in G.AMBIENT else '_i' if name == 'afterimage' else '_c')
                 if name != 'afterimage':
                     check(all(pool in e.tags for e in made), f'presets: {tag} cards in the pool {pool}')
@@ -534,7 +534,10 @@ def glyphs(s):
 
 for name, args, h, count, life in (('light', {'r': 36, 'c': 1}, 0.62, 1, 8), ('light', {'r': 44, 'c': 2}, 0.62, 1, 9), ('light', {'r': 30, 'c': 3}, 0.62, 1, 8),
                                    ('light', {'r': 25, 'c': 4}, 0.62, 1, 8), ('halo', {}, 1.1, 1, 5), ('ghost_in', {}, 0.95, 2, 10),
-                                   ('ghost_burst', {}, 0.95, 4, 16), ('ghost_flash', {}, 0.95, 1, 3)):
+                                   ('ghost_burst', {}, 0.95, 4, 16), ('ghost_flash', {}, 0.95, 1, 3),
+                                   # the golden burst, the golden plunge, the blue dash
+                                   ('a9_burst', {}, 0.62, 4, 22), ('a9_rings', {}, 0.62, 2, 14), ('a10_star', {'n': 3}, 3.1, 1, 2), ('a10_fall', {'n': 1}, 1.7, 1, 2), ('a10_fall', {'n': 2}, 0.0, 2, 8),
+                                   ('a10_burst', {}, 0.62, 6, 13), ('blue_streak', {'n': 1}, 1.05, 9, 4), ('blue_streak', {'n': 2}, 1.05, 9, 6), ('blue_streak', {'n': 3}, 1.05, 1, 10), ('blue_lance', {'len': 80}, 0.75, 8, 6)):
     s = fresh()
     s.run(G.fx(name, **args), pos=(X0, FLOOR + h, Z0), rot=(30.0, 40.0))
     made = glyphs(s)
@@ -600,12 +603,6 @@ check(abs(((e.rot[0] - 40) + 180) % 360 - 180) < 1e-6, f'scarlet_line: yaw 90 ->
 check(abs(cdata(s, e)['hrG']['transformation']['scale'][0] - 60) < 1e-6, 'scarlet_line: 60 b long')
 ang = s.nbt[e.id]['transformation']['left_rotation']['angle']
 check(ang < 0, f'scarlet_line: roll 13 -> card roll {ang:.3f} (the + end up)')
-# ev_beam: a column drawn by the ager, gone after t
-s = fresh()
-s.run(G.fx('ev_beam', h=80, t=10), pos=(X0, FLOOR, Z0))
-check(len([e for e in s.ents if e.etype == 'marker' and G.BEAM in e.tags]) == 1, 'ev_beam: one marker')
-s.tick(14)
-check(not [e for e in s.ents if e.etype == 'marker'], 'ev_beam: the marker is gone after t')
 
 # ============================================================== F2 review fixes (HR-12 / HR-17 / HR-23 / HR-32 / HR-41 / HR-42 /
 # HR-44 / HR-45): the executor's pitch with the module's real call arguments, the planes across the aim, the band's sweep,
@@ -935,8 +932,7 @@ if (FX / 'keep_on.mcfunction').exists():
         s.run(G.fx('glint', c=1), pos=(X0, FLOOR + 1.5, Z0))
         kept = [e for e in s.cards() if KEEP_T in e.tags]
         rest = [e for e in s.cards() if KEEP_T not in e.tags]
-        check(kept and any(kind(s, e) == 'scarlet_line' for e in kept) and rest and not any(k in ('glint_0', 'glint_1') for k in
-                                                                                          [kind(s, e) for e in kept]),
+        check(kept and any(kind(s, e) == 'scarlet_line' for e in kept) and rest and 'glint_0' not in [kind(s, e) for e in kept],
               f'keep: the cards made between keep_on / keep_off carry {KEEP_T}, not the later ones')
         T0 = s.gt
         if clear == 'clear':
@@ -1244,8 +1240,8 @@ if MERGED:
     for (rel, call), lines in sorted(by_file.items()):
         sig = tuple(sorted(re.sub(r',scores=\{hr=\d+\}', '', COND.sub('', x)) for x in lines))
         sites.setdefault(sig, (f'{call} ({rel})', lines))
-    # round V (lane VB): the hand-placed contact effects (qi_arc / qi_vert / qi_fan / qi_wedge / qi_ring / qi_band / qi_x /
-    # qi_dome at her or at the cut spot) are gone: every slash is generated from the blade track (test_blade.py checks plane,
+    # round V (lane VB): the hand-placed contact effects (qi_arc / qi_vert / qi_fan / qi_wedge / qi_band at her or at
+    # the cut spot) are gone: every slash is generated from the blade track (test_blade.py checks plane,
     # direction, reach, timing and size; vb/fightcam.py renders them from the fight camera)
     check(len(sites) == 0, f'view: no hand-placed contact effect is left in the patterns ({len(sites)})')
     n_a1 = 0
@@ -1298,15 +1294,14 @@ def killed(s_, e_):
 
 if HR_PRESETS:
     check(HR_PRESETS == list(api.KIT_PRESETS_HR), f'hr1c: the kit declares every preset of api.KIT_PRESETS_HR ({HR_PRESETS})')
-    check(api.OVERLAYS.get('web') == 0xEC18 and 'web' in G.GLYPHS, 'hr1c: the web overlay U+EC18')
     # (review H-A, HA-07: the parry cue's own 64 x 64 sprite is the one new sprite: 4 096 px)
     # round V (lane VB): + the flashes' star (sw_head); round W / 12-22f: the blade's trail painted as light (api.KIT_SPRITES_HR: 8 frames
     # in 4 colours of the sector, the sheets of the strip, the rim wall, the ribbon and the struck line, the thin tip line, the band), the
     # four frames of a puff (in the place of ghost_burst's frame 0) and the cut on the player
     new = sum(f * w * h for k, rows in api.KIT_SPRITES_HR.items() if k != 'flash_blue' for f, w, h in rows)
-    check(G.SPRITE_PX == 231_424 + new <= api.KIT_SPRITE_CAP and 'flash_blue' not in G.SPRITES and 'cue' in G.SPRITES
+    check(G.SPRITE_PX == 164_864 + new <= api.KIT_SPRITE_CAP and 'flash_blue' not in G.SPRITES and 'cue' in G.SPRITES
           and all(k in G.SPRITES for k in api.KIT_SPRITES_HR if k != 'flash_blue') and 'sw_path' not in G.SPRITES
-          and G.atlas_px() == 231_424 + new + G.GATE_PX,
+          and G.atlas_px() == 164_864 + new + G.GATE_PX,
           f'hr1c: the new sprites are the ones of api.KIT_SPRITES_HR ({new} px): {G.SPRITE_PX} of {api.KIT_SPRITE_CAP}')
     want_snd = {'parry_cue': (('block.note_block.iron_xylophone', 0.7, 1.8),), 'flash_blue': (('block.beacon.activate', 0.5, 1.8),),
                 'ult_cut1': (('item.trident.thunder', 0.6, 1.6), ('block.glass.break', 0.7, 0.6)),
@@ -1433,8 +1428,8 @@ if HR_PRESETS:
     fl_f = {fam(ev) for snd in api.FLASH_SND.values() for ev, _v, _p in api.KIT_SOUND_RECIPES[snd]}
     check(not cue_f & fl_f and all(0.5 <= v <= 0.8 for _e, v, _p in api.KIT_SOUND_RECIPES[api.CUE_SND]),
           f'hr1c: the cue\'s sound family {sorted(cue_f)} is none of the flashes\' {sorted(fl_f)}, short and light')
-    # ---- ult_web {t} / ult_burst: 12 lines (+ 4 glows) for t ticks, laid over the floor whatever the caller's height (lane H1
-    #      calls it at her body, 1.2 b up); the overlay is the caller's; the burst takes the lines over
+    # ---- ult_web {t} / ult_burst: 5 cuts of light (a core in a glow, a point of light where each ends) for t ticks, laid over the floor whatever the
+    #      caller's height (lane H1 calls it at her body, 1.2 b up); the burst takes them over. The broken glass is the screen's (rlk:ult_a / ult_b)
     s = fresh()
     s.run(G.fx('ult_web', t=20), pos=(X0, FLOOR + 1.2, Z0), rot=(0.0, 0.0))
     high = sorted((round(e.pos[0], 2), round(e.pos[1], 2), round(e.pos[2], 2)) for e in s.cards())
@@ -1444,36 +1439,32 @@ if HR_PRESETS:
     cs = s.cards()
     check(high == sorted((round(e.pos[0], 2), round(e.pos[1], 2), round(e.pos[2], 2)) for e in cs),
           'hr1c: ult_web: called 1.2 b up (her body) the lines lie where they do called on the floor')
-    core = cs
-    check(len(cs) == 12 and sorted(kind(s, e) for e in cs) == ['qbeam'] * 4 + ['qline'] * 8, f'hr1c: ult_web: 12 lines, four of them with a glow ({len(cs)})')
-    check(all(30 <= end_scale(s, e)[2] <= 40 for e in cs), 'hr1c: ult_web: every line 30-40 b long')
-    check(all(0.15 <= end_scale(s, e)[0] <= 0.5 for e in cs), 'hr1c: ult_web: lines 0.16 b / glows 0.45 b wide (seen, not screen-wide)')
-    mid = []
-    for e in core:      # the height where the line passes the executor (its midpoint): under the F5 camera
-        ln, pt = end_scale(s, e)[2], -e.rot[1]
-        mid.append(e.pos[1] - FLOOR + ln / 2 * math.sin(math.radians(pt)))
-        check(pt >= -1e-6 and e.pos[1] - FLOOR >= 0.5 - 1e-6, f'hr1c: ult_web: a line starts >= 0.5 b up and climbs ({e.pos[1] - FLOOR:.2f}, {pt:.1f})')
-        check(1.5 <= math.hypot(e.pos[0] + ln / 2 * -math.sin(math.radians(e.rot[0])) * math.cos(math.radians(pt)) - X0,
-                                e.pos[2] + ln / 2 * math.cos(math.radians(e.rot[0])) * math.cos(math.radians(pt)) - Z0) <= 6.6,
-              'hr1c: ult_web: a line passes 1.5-6.5 b beside the executor')
-    check(max(mid) <= 2.5 and min(mid) >= 0.5, f'hr1c: ult_web: the lines pass the executor 0.5-2.5 b up ({min(mid):.2f}..{max(mid):.2f})')
-    tt = [t for _g, t in s.titles if t.startswith('title {')]
-    check(not tt, 'hr1c: ult_web draws the world only (the web overlay is the caller\'s fx/hud/ovl call)')
-    s.run(f'function {G.FN}hud/ovl {{g:"web",in:2,hold:16,out:2}}', pos=(X0, FLOOR, Z0), rot=(0.0, 0.0))
-    tt = [t for _g, t in s.titles if t.startswith('title {')]
-    check(tt and chr(api.OVERLAYS['web']) in tt[-1],
-          'hr1c: fx/hud/ovl {g:"web"} shows the web overlay')
+    core, spots = [e for e in cs if kind(s, e) != 'glint_0'], [e for e in cs if kind(s, e) == 'glint_0']
+    check(sorted(kind(s, e) for e in cs) == ['glint_0'] * 5 + ['qbeam'] * 5 + ['qline'] * 5, f'hr1c: ult_web: 5 lines, each with a glow and a point of light ({len(cs)})')
+    check(all(15 <= end_scale(s, e)[2] <= 24 for e in core), 'hr1c: ult_web: every line 15-24 b long')
+    check(all(0.1 <= end_scale(s, e)[0] <= 0.5 for e in core), 'hr1c: ult_web: lines 0.13 b / glows 0.42 b wide (seen, not screen-wide)')
+    cam = []
+    for e in core:      # from high over the arena down to the floor beside the executor; clear of the F5 camera, which looks at her over the player ahead of her
+        ln, pt, yw = end_scale(s, e)[2], math.radians(e.rot[1]), math.radians(e.rot[0])
+        at = lambda k: (e.pos[0] - X0 - k * ln * math.sin(yw) * math.cos(pt), e.pos[1] - FLOOR - k * ln * math.sin(pt), e.pos[2] - Z0 + k * ln * math.cos(yw) * math.cos(pt))  # noqa: E731
+        x, y, z = at(1)
+        check(e.pos[1] - FLOOR >= 8 and 0.2 <= y <= 0.4, f'hr1c: ult_web: a line comes from 8 b up and more down to the floor ({e.pos[1] - FLOOR:.2f}, {y:.2f})')
+        check(3 <= math.hypot(x, z) <= 6.5, f'hr1c: ult_web: it ends 3-6.5 b from the executor ({math.hypot(x, z):.1f})')
+        check(any(math.hypot(q.pos[0] - X0 - x, q.pos[2] - Z0 - z) < 0.05 for q in spots), 'hr1c: ult_web: a point of light where it ends')
+        cam += [math.dist(at(i / 60), (0, 3.4, d)) for i in range(61) for d in (6, 7, 8, 9)]
+    check(min(cam) >= 1.5, f'hr1c: ult_web: no line nearer than 1.5 b to the F5 camera ({min(cam):.1f})')
+    check(not [t for _g, t in s.titles if t.startswith('title {')], 'hr1c: ult_web draws the world only')
     s.tick(19)
-    check(len(s.cards()) == 12, 'hr1c: ult_web: the lines stay to t')
+    check(len(s.cards()) == 15, 'hr1c: ult_web: the lines stay to t')
     s.run(G.fx('ult_burst'), pos=(X0, FLOOR, Z0), rot=(0.0, 0.0))
     s.tick(2)
     left = s.cards()
     check(not [e for e in left if e in cs], 'hr1c: ult_web: its lines are gone as ult_burst takes over (t + 1)')
     lines = [e for e in left if kind(s, e) in ('qline', 'qbeam')]
-    check(len(lines) == 12 and len([e for e in left if kind(s, e).startswith('shards_')]) == 12, f'hr1c: ult_burst: 12 lines, 12 shards ({len(left)})')
+    check(len(lines) == 10 and len([e for e in left if kind(s, e).startswith('shards_')]) == 12, f'hr1c: ult_burst: 5 lines in their glows, 12 shards ({len(left)})')
     web_pos = sorted((round(e.pos[0], 2), round(e.pos[1], 2), round(e.pos[2], 2)) for e in core)
-    check(sorted((round(e.pos[0], 2), round(e.pos[1], 2), round(e.pos[2], 2)) for e in lines) == web_pos, 'hr1c: ult_burst: the same 12 lines')
-    check(all(abs(cdata(s, e)['hrG']['transformation']['translation'][0]) >= 7 for e in lines), 'hr1c: ult_burst: every line is thrown >= 7 b aside')
+    check(sorted((round(e.pos[0], 2), round(e.pos[1], 2), round(e.pos[2], 2)) for e in lines) == web_pos, 'hr1c: ult_burst: the same 5 lines')
+    check(all(end_scale(s, e)[0] <= 0.1 for e in lines), 'hr1c: ult_burst: they thin out where they stand')
     s.tick(14)
     check(not s.cards(), 'hr1c: ult_burst is over in 12 t')
     # ---- sky_mark: lines only (never an area on the floor), 7 t; sky_pillar {r}
@@ -1486,9 +1477,11 @@ if HR_PRESETS:
     col = [e for e in cs if kind(s, e) == 'col_face']
     check(all(abs(end_scale(s, e)[1] - 12) < 1e-6 and end_scale(s, e)[0] * 0.25 <= 0.36 for e in col), 'hr1c: sky_mark: a 12-b line no wider than 0.35 b')
     ft = [e for e in cs if kind(s, e) == 'qbeam']
-    check(ft and all(abs(end_scale(s, e)[2] - 2.0) < 1e-6 and abs(e.pos[1] - FLOOR - G.api.MARK_H) < 1e-6 and end_scale(s, e)[0] <= 0.27 for e in ft),
-          'hr1c: sky_mark: the 2-b flash line on the tips of the reeds (api.MARK_H over the floor), <= 0.26 b wide')
-    check(all(abs((e.pos[0] - X0) ** 2 + (e.pos[2] - Z0) ** 2 - 1.0) < 1e-6 for e in ft), 'hr1c: sky_mark: the foot line is centred on the lock')
+    check(ft and all(abs(end_scale(s, e)[2] - G.SKY_MARK_W1 / 2) < 1e-6 and abs(e.pos[1] - FLOOR - G.api.MARK_H) < 1e-6 and end_scale(s, e)[0] <= 0.3 for e in ft),
+          f'hr1c: sky_mark: the foot line on the tips of the reeds (api.MARK_H over the floor) grows to {G.SKY_MARK_W1:.0f} b, <= 0.3 b wide: a line, never an area')
+    yaws = sorted({round(e.rot[0]) % 360 for e in ft})
+    check(all(abs(e.pos[0] - X0) + abs(e.pos[2] - Z0) < 1e-6 for e in ft) and len(yaws) == 2 and (yaws[1] - yaws[0]) == 180,
+          f'hr1c: sky_mark: the foot line runs to both sides of the lock ({yaws})')
     s.tick(12)
     check(max(killed(s, e) for e in cs) == T0 + 8, 'hr1c: sky_mark lasts 7 t')
     for r in (24, 30):
@@ -1589,10 +1582,8 @@ for roll in (52, -22):
     ck_ = at.get('hit_cut', {})
     check(set(cs) == {'hit_cut', 'sw_head'} and ck_.get('hrG') is not None and s.sc('#hold', OBJ) == 0, f'hit_cut {roll}: its two cards ({sorted(at)}), the next cards start at once')
     check(ck_.get('hrG', 0) == at.get('sw_head', {}).get('hrG', 0) + 1, f'hit_cut {roll}: the cut stands broad a tick longer than the star ({at})')
-# nothing of a fight's effects hangs in the air after it: end rods and snowflakes live for seconds (events and cutscenes may)
+# nothing of a fight's effects hangs in the air after it: end rods and snowflakes live for seconds
 for f_ in sorted((FX / 'p').rglob('*.mcfunction')):
-    if f_.stem.startswith(('ev_', 'arrive_')) or f_.parent.name == 'ev':
-        continue
     check(not re.search(r'particle minecraft:(end_rod|snowflake)', f_.read_text(encoding='utf-8')), f'hang: fx/p/{f_.relative_to(FX / "p")} makes no end rods, no snowflakes')
 check(all(float(m) <= G.DUST_MAX for f_ in FX.rglob('*.mcfunction') for m in re.findall(r'particle minecraft:dust\{[^}]*scale:([0-9.]+)', f_.read_text(encoding='utf-8'))),
       f'hang: no grain of dust is bigger than {G.DUST_MAX}')
@@ -1662,7 +1653,7 @@ for name, (doc, looks, bb, anim) in G.PROPS.items():
         if name != 'seat_rock':
             check(len(s.ents) == n0, f'props: {name} {lk} dressed in place (no extra entity)')
         nb = s.nbt[d.id]
-        kd, scl, *tint = looks[lk]          # I1b: a look may carry a tint (the halo's p1 / p2 under p1b / p2b)
+        kd, scl, *tint = looks[lk]          # (a look may carry a tint)
         if name == 'seat_rock':
             check(nb['item']['id'] == 'minecraft:tuff', f'props: seat rock is vanilla tuff {nb.get("item")}')
             items = s.cards(G.FOLLOW_STAY)
@@ -1681,14 +1672,6 @@ for name, (doc, looks, bb, anim) in G.PROPS.items():
             check(abs(sc[0] - scl) < 1e-6, f'props: {name} {lk} scale {sc} vs {scl}')
             col = nb['item']['components'].get('minecraft:custom_model_data', {}).get('colors', [None])[0]
             check(col == (tint[0] if tint else G.WHITE), f'props: {name} {lk} tint {col}')
-    if name == 'moon_halo':
-        # I1b (requests s1k-3 / s2b-4): p1b / p2b = the same sprites as p1 / p2, about 20 % brighter (a tint only darkens:
-        # the base looks carry 1 / 1.2 of white, the bright ones white)
-        for base in ('p1', 'p2'):
-            kb, _sb, *tb = looks[base]
-            kh, _sh, *th = looks[base + 'b']
-            ratio = (th[0] if th else G.WHITE) % 256 / ((tb[0] if tb else G.WHITE) % 256)
-            check(kb == kh and 1.15 <= ratio <= 1.25, f'props: moon_halo {base}b = {base}\'s sprite x {ratio:.3f} brighter')
     s.run(api.K.prop(name, **({'look': lks[-1]} if lks[-1] else {})), ex=d, pos=tuple(d.pos))
     check(len(s.ents) == n0 + (2 if name == 'seat_rock' else 0), f'props: {name} re-dress idempotent')
     if anim == 'd':
@@ -1708,7 +1691,7 @@ for name, (doc, looks, bb, anim) in G.PROPS.items():
         rots = [m for t, i, m in s.merges if i == d.id and 'left_rotation' in m]
         check(len(rots) >= 2, f'props: the big petal rocks ({len(rots)})')
 # a prop on a marker: one follower that stays on it and goes with it
-for name, kw in (('disc', {}), ('moon_halo', {'look': 'p1'}), ('lotus', {'look': 'bud'}), ('petal_big', {'look': 'whole'})):
+for name, kw in (('disc', {}), ('lotus', {'look': 'bud'}), ('petal_big', {'look': 'whole'})):
     s = fresh()
     s.run(f'summon minecraft:marker {X0} {FLOOR + 1} {Z0} {{Tags:["rlk_hr_pm"]}}')
     m = [e for e in s.ents if e.etype == 'marker'][0]
@@ -1773,9 +1756,8 @@ s = fresh()
 s.run(G.fx('qi_arc', r=36, yaw=0, pitch=0, roll=0, c=1), pos=(X0, FLOOR + 1.3, Z0))
 s.run(G.fx('petals_drift'), pos=(X0, FLOOR + 1.2, Z0))
 s.run(G.fx('afterimage', len=20), pos=(X0, FLOOR + 1.2, Z0))
-s.run(G.fx('ev_beam', h=80, t=20), pos=(X0, FLOOR, Z0))
 s.run(f'function {NSF}clear')
-check(not s.cards() and not [e for e in s.ents if e.etype == 'marker'], 'clear: every card (all pools) and beam')
+check(not s.cards() and not [e for e in s.ents if e.etype == 'marker'], 'clear: every card (all pools)')
 check(s.sc('#n', OBJ) == 0 and s.sc('#na', OBJ) == 0 and s.sc('#ni', OBJ) == 0, 'clear: counts zeroed')
 s = fresh()
 s.run(G.fx('dive_impact', r=26), pos=(X0, FLOOR + 0.1, Z0))
@@ -1788,7 +1770,6 @@ s = fresh()
 s.storage.setdefault('rlk:hr', {})['core'] = {'x': 1}
 s.run(f'function {NSF}test/stage', pos=(X0, FLOOR, Z0 + 10))
 s.run(G.fx('light_column'), pos=(X0, FLOOR, Z0))
-s.run(G.fx('ev_beam', h=60, t=30), pos=(X0, FLOOR, Z0))
 s.run(f'summon minecraft:marker {X0} {FLOOR + 1} {Z0} {{Tags:["rlk_hr_pm"]}}')
 s.run(api.K.prop('lotus', look='bud'), ex=[e for e in s.ents if e.etype == 'marker'][0])
 s.run(f'summon minecraft:item_display {X0} {FLOOR} {Z0} {{Tags:["rlk_hr_seat"]}}')
@@ -1801,7 +1782,6 @@ s.run(f'function {NSF}test/hud')
 s.run(f'function {NSF}uninstall')
 check(not s.cards() and not s.cards(G.FOLLOW) and not s.cards(G.FOLLOW_STAY) and not [e for e in s.ents if G.DEMO in e.tags],
       'uninstall: cards, followers, seat items, stand-ins')
-check(not [e for e in s.ents if e.etype == 'marker' and G.BEAM in e.tags], 'uninstall: beams')
 check(not (s.objectives & ({OBJ} | set(G.OBJECTIVES))), 'uninstall: objectives removed')
 check(not [k for k in s.scores if k[1] in ({OBJ} | set(G.OBJECTIVES))], 'uninstall: no kit scores left')
 check('fx' not in s.storage.get('rlk:hr', {}) and s.storage['rlk:hr'].get('core') == {'x': 1}, 'uninstall: storage fx only')
@@ -2019,28 +1999,38 @@ if RP:
         check(f_.exists(), f'rp: item {k}')
         refs = re.findall(r'"model":\s*"rlk:item/mboss/hr_kit/(\w+)"', f_.read_text(encoding='utf-8')) if f_.exists() else []
         check(set(refs) <= models and (refs or k in G.RIFT), f'rp: item {k}: its layers exist ({refs[:4]})')
-    # the colour of the trail is a rule (white-gold = a parry works; yellow, purple, blue = it does not) and it is painted into the pictures: what
-    # stands on a card of a letter is that colour (test_blade.py reads the letter of a card only)
+    # the colour of the trail is a rule and it is painted into the pictures: the light is magenta whatever the cut is, and its rim tells the kind (white =
+    # a parry works; gold, pale violet = it does not); the blue one's is blue altogether. What stands on a card of a letter is that colour (test_blade.py
+    # reads the letter of a card only). The frames 0 and 3: from 5 on the rim is gone
     from PIL import Image  # noqa: E402
+    import mboss_hr_fx_paint as PT  # noqa: E402
+    SIG = {k: tuple(round(255 * x) for x in v[:3]) for k, v in PT.SW_SIG.items()}
 
-    def hue_of(k):
-        """(mean hue in deg, how much the pixels agree 0..1) of all that the item k shows, weighted by alpha, saturation and value"""
+    def light_of(k):
+        """all that the item k shows, weighted by alpha: (the mean hue in deg of what is not its rim, letter -> the share that has the colour of its rim)"""
         c = s_ = w = 0.0
+        near = dict.fromkeys(SIG, 0.0)
         for m_ in re.findall(r'"model":\s*"rlk:item/mboss/hr_kit/(\w+)"', (RP / f'assets/rlk/items/mboss/hr_kit/{k}.json').read_text(encoding='utf-8')):
             j = json.loads((RP / f'assets/rlk/models/item/mboss/hr_kit/{m_}.json').read_text(encoding='utf-8'))
             for fc in [f for e in j.get('elements', []) for f in e['faces'].values()]:
                 im = Image.open(RP / f"assets/rlk/textures/{j['textures'][fc['texture'][1:]].split(':')[1]}.png").convert('RGBA')
                 (x0, x1), (y0, y1) = sorted(fc['uv'][::2]), sorted(fc['uv'][1::2])
                 box = (int(x0 / 16 * im.width), int(y0 / 16 * im.height), math.ceil(x1 / 16 * im.width), math.ceil(y1 / 16 * im.height))
-                for r_, g_, b_, a_ in im.crop(box).getdata():
-                    h_, sat, val = colorsys.rgb_to_hsv(r_ / 255, g_ / 255, b_ / 255)
-                    c, s_, w = c + a_ * sat * val * math.cos(2 * math.pi * h_), s_ + a_ * sat * val * math.sin(2 * math.pi * h_), w + a_ * sat * val
-        return math.degrees(math.atan2(s_, c)) % 360, math.hypot(c, s_) / max(w, 1e-9)
-    HUES = {'p': (12, 43), 'y': (44, 54), 'v': (268, 287), 'b': (203, 219)}
-    hues = {k: hue_of(k) for k in G.ALL_KINDS if re.fullmatch(r'sw_(band_[pyvb]|(fan|quad)u_[pyvb][036]|(rib|wave)_[pyvb]0)', k)}
-    LET = {k: re.search(r'_([pyvb])\d?$', k).group(1) for k in hues}
-    bad_h = {k: tuple(round(x, 2) for x in v) for k, v in hues.items() if not (HUES[LET[k]][0] <= v[0] <= HUES[LET[k]][1] and v[1] > 0.8)}
-    check(len(hues) >= 36 and not bad_h, f'rp: the light of every letter is painted in its colour (white-gold p, yellow y, purple v, blue b; {len(hues)} pictures) {bad_h or ""}')
+                raw = im.crop(box).tobytes()
+                for r_, g_, b_, a_ in zip(raw[::4], raw[1::4], raw[2::4], raw[3::4]):
+                    w += a_
+                    far = {q: math.dist((r_, g_, b_), v) for q, v in SIG.items()}
+                    for q in SIG:
+                        near[q] += a_ * (far[q] < 22)
+                    if min(far.values()) > 60:
+                        h_, sat, val = colorsys.rgb_to_hsv(r_ / 255, g_ / 255, b_ / 255)
+                        c, s_ = c + a_ * sat * val * math.cos(2 * math.pi * h_), s_ + a_ * sat * val * math.sin(2 * math.pi * h_)
+        return math.degrees(math.atan2(s_, c)) % 360, {q: v / max(w, 1e-9) for q, v in near.items()}
+    lit = {k: light_of(k) for k in G.ALL_KINDS if re.fullmatch(r'sw_(band_[pyvb]|(fan|quad)u_[pyvb][03]|(rib|wave)_[pyvb]0)', k)}
+    LET = {k: re.search(r'_([pyvb])\d?$', k).group(1) for k in lit}
+    bad_h = {k: (round(h_), {q: round(v, 2) for q, v in n_.items()}) for k, (h_, n_) in lit.items()
+             if not ((203 <= h_ <= 219) if LET[k] == 'b' else (290 <= h_ <= 320)) or n_[LET[k]] < 0.12 or n_[LET[k]] < max(n_.values()) - 1e-9}
+    check(len(lit) == 28 and not bad_h, f'rp: the light is magenta (b: blue) and its rim has the colour of the letter (white p, gold y, pale violet v; {len(lit)} pictures) {bad_h or ""}')
     atlas = json.loads((RP / 'assets/minecraft/atlases/items.json').read_text(encoding='utf-8'))
     srcs = {s_.get('resource') for s_ in atlas['sources']}
     check(all(G.NS_TEX + k in srcs for k in G.TEXTURES), 'rp: atlas sources')
@@ -2055,6 +2045,10 @@ if RP:
     for p_ in font['providers']:
         if p_.get('type') == 'bitmap':
             fp = RP / ('assets/rlk/textures/' + p_['file'].split(':', 1)[1])
+            if fp.stem.startswith('gl_'):        # a picture of a card in the world (tools/mboss_hr_fx_glyph*.py): a square
+                n_ = G.G.RES.get(fp.stem[3:], G.G.PX)
+                check(fp.stem[3:] in G.G.CP and n_ <= 256 and fp.exists() and png_size(fp) == (n_, n_), f'rp: picture {fp.name} {n_}')
+                continue
             want = tuple(G.GLYPHS[fp.stem][2]) if fp.stem in G.GLYPHS else api.OVERLAY_GLYPH
             # (H1c: `web` and its opacity steps are 256 x 144, the same 16:9 at the same on-screen height)
             check(want in (api.OVERLAY_GLYPH, (256, 144)) and want[0] * 9 == want[1] * 16 and max(want) <= 256, f'rp: glyph size {fp.name} {want}')

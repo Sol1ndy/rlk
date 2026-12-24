@@ -55,7 +55,7 @@ def afterimage(length=20):
 
 def trail(pb, ticks, length=15):
     """F1 (HR-28, lead decision 11-05): the trail of a leap / spring / dive along her motion, in both phases (PLAN §4.3 A4 /
-    A10; the P2-only afterimage stays on A3 / A6 / A9, §4.4): the kit afterimage {len} at her body on each of `ticks` (the
+    A10, and the blink A6; the P2-only afterimage stays on A3 / A9, §4.4): the kit afterimage {len} at her body on each of `ticks` (the
     move's start, middle and end: the fading silhouettes trace the path; each with a short streak)."""
     for t in ticks:
         pb.at(t, S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(length)))
@@ -194,10 +194,10 @@ def cam_clear(pb, t, cond=None):
     pb.at(t, S.gate(cond, fn('core/cam_clear')) if cond else fn('core/cam_clear'))
 
 
-def rib(pb, ta, tb, idx=0, seg=99, cond=None):
+def rib(pb, ta, tb, idx=0, seg=99, cond=None, col=None):
     """Her body carries the blade from pattern tick ta to tb (a glide / leap called at ta): the ribbon behind her (blade.ribbon),
-    in the colour of api.HITS[key][idx]."""
-    pb.ribs = getattr(pb, 'ribs', []) + [dict(ta=ta, tb=tb, idx=idx, seg=seg, cond=cond)]
+    in the colour of api.HITS[key][idx], or in col (a name of blade.COL)."""
+    pb.ribs = getattr(pb, 'ribs', []) + [dict(ta=ta, tb=tb, idx=idx, seg=seg, cond=cond, col=col)]
 
 
 def wave(pb, h, where, idx=0, length=None, store=None, cond=None):
@@ -207,7 +207,7 @@ def wave(pb, h, where, idx=0, length=None, store=None, cond=None):
 
 def spec(pb, **kw):
     """One stretch of the pattern's trail (default: the whole pattern, its first clip, all its hits): segs [(tick, clip)], only
-    (HITS indices), t_lo / t_hi (pattern ticks), cond (an execute condition), t0_of {clip: its tick 0}."""
+    (HITS indices), t_lo / t_hi (pattern ticks), cond (an execute condition), t0_of {clip: its tick 0}, hidden (blade.Shown)."""
     pb.specs = getattr(pb, 'specs', []) + [kw]
 
 
@@ -223,14 +223,21 @@ def trail_of(pb, key):
         t0_of = sp.get('t0_of') or {c: t for t, c in segs}
         hits = B.pattern_hits(key, t0_of, sp.get('only'))
         t_hi = sp.get('t_hi', B.end_of(hits))
-        sh = B.Shown(segs, last=t_hi + 1)
+        sh = B.Shown(segs, sp.get('hidden', ()), last=t_hi + 1)
         lo = sp.get('t_lo', 0)
         t0 = next((t for t in range(lo, t_hi + 1) if sh.known(t)), t_hi)
         col_at, hot_at = B.colours(hits)
         cond = sp.get('cond')
+        sh.grow = sp.get('grow')                               # (from, to): the light creeps along her blade
         out = B.Out()
         B.trail(out, key, f'{key}{i}' if len(specs) > 1 else key, sh, t0, t_hi, col_at, hot_at, (lambda t, c=cond: c), B.fast_ticks(pb.motions),
-                B.reaches(key, hits, sh))
+                B.reaches(key, hits, sh), gone_at=B.taken(key, hits))
+        for h in hits:                                         # the second rim inside a cut's light (blade.RIM2)
+            d = B.RIM2.get((key, h[4]))
+            if d:
+                far = B.Reach(B.reaches(key, [h], sh).rows, less=d)
+                B.trail(out, key, f'{key}i{h[4]}', sh, h[5] + h[1].a, h[5] + h[1].b, col_at, hot_at, (lambda t, c=cond: c), B.fast_ticks(pb.motions),
+                        far, band=False, lift=B.RIM2_LIFT)
         out.into(pb)
         GL.hit_lights(pb.at, key, hits, cond)
         lit += hits
@@ -240,7 +247,7 @@ def trail_of(pb, key):
     for n, r in enumerate(getattr(pb, 'ribs', [])):
         out = B.Out()
         sh = r.get('shown') or pb.shown
-        B.ribbon(out, key, f'{key}r{n}', sh, r['ta'], r['tb'], B.colour_of(key, r['idx'])[0], cond=r['cond'], seg=r['seg'])
+        B.ribbon(out, key, f'{key}r{n}', sh, r['ta'], r['tb'], B.COL[r['col']] if r.get('col') else B.colour_of(key, r['idx'])[0], cond=r['cond'], seg=r['seg'])
         out.into(pb)
     for n, w_ in enumerate(getattr(pb, 'waves', [])):
         out = B.Out()
@@ -320,7 +327,11 @@ def build_a3(W, key='a3'):
                 step_in(pb, prev, t)
         pb.hit(i, tell_from=0 if i == 0 else prev)
         pb.at(t, S.snd(f'a3_{ev_}'))
+        if i == 0:                                             # (a tick after the hit the blade is at the lower end of its way)
+            pb.at(t + 1, *at_anchor('blade_tip', S.fx_lines('blade_fire')))
         prev = t
+    if key == 'a3s':
+        spec(pb, t_hi=37)                                      # the light stays on her blade as long as in A3
     pb.pp_window(prev)
     tail(pb, prev, end)
     return finish(pb, key)
@@ -367,7 +378,10 @@ def build_a4(W):
     pb.at(dive, near(LAND_SHORT, hit - dive))
     pb.motions.append((dive, hit, 'dive'))
     g = pb.group(hit - 1)
-    pb.hit(0, tell_from=0, grp=g, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~')
+    # the star at her right side, as high over the ground as q's (she hangs 1 b higher here): over her raised blade it stood at the HP bar, and
+    # the somersault's light went across it for two ticks
+    sx, sy, sz = B.cue_beside(key, hit - api.CUE_LEAD, -1)
+    pb.hit(0, tell_from=0, grp=g, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', cue_pos=(sx, sy - 0.9, sz))
     pb.at(hit, S.fx('dive_impact', [part(S.DUST['lilac'], 1.0, 0.1, 1.0, 0, 30)], pos=f'at {S.LOCK_M} positioned ~ {CY + api.MARK_H} ~',
                     r=26), S.snd('a4_impact', pos=f'at {S.LOCK_M}'))
     cam_clear(pb, hit + 1)
@@ -414,14 +428,17 @@ def build_a6(W):
         sset('#t', back),
         f'execute at @s facing entity {S.PLAYER} feet rotated ~180 0 run {fn("core/dash/probe")}',
         fn(f'p/{key}/go')])
-    W.w(f'p/{key}/go', [f'# A6: glide to the probe point in {A["glide_t"]} t (the probe never leaves mv/ok ground).',
+    W.w(f'p/{key}/go', [f'# A6: glide to the probe point in {A["glide_t"]} t (the probe never leaves mv/ok ground); petals where she leaves and along her way.',
+                        *S.fx('dash_petals', pos=f'at @s positioned ~ {CY} ~ facing entity {S.PROBE_M} feet rotated ~ 0', len=int(A['glide'] * 10)),
+                        *S.fx('cut_petals', pos=f'{S.AT_BODY} positioned ~ ~1.1 ~'), *S.kick(12),
                         f'execute positioned as {S.PROBE_M} run function rlk:mboss/mv/glide {{t:{A["glide_t"]}}}',
                         f'kill @e[type=minecraft:marker,tag={S.PROBE_T}]'])
     pb.at(0, FACE, api.play(key), fn(f'p/{key}/blink'),
           follow(S.fx('blink_bubble', [part('minecraft:end_rod', 0.4, 0.8, 0.4, 0.02, 12)])), S.snd('a6_blink'),
-          *afterimage(int(A['glide'] * 10)))
+          S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(A['glide'] * 10)))
+    trail(pb, range(1, A['glide_t']), 1)               # both phases: her silhouettes on the way (their own streaks would be seen end-on, as a bar)
     pb.motions.append((0, A['glide_t'], 'blink'))
-    pb.at(A['glide_t'], S.snd('a6_arrive'))
+    pb.at(A['glide_t'], S.snd('a6_arrive'), *S.kick(10))
     pb.at(appear, FACE)
     pb.track(appear + 1, settle, TRK['deg'])
     pb.at(A['line_t'], S.line(A['line']))
@@ -509,6 +526,28 @@ def lock_dash(pb, key):
 
 
 # ================================================================================================= A9 황광 원참
+A9_FOV = ((8, 0.12), (11, 0.22), (14, 0.33), (40, 0))      # (pattern tick, how far the camera steps back)
+
+
+SPOT_NEAR = 3.4               # b: so near the locked spot the player is in the middle of the burst: the whole picture answers
+
+
+def screen(pb, name, t, ticks, far=None):
+    """The post effect rlk:<name> (tools/post_fx/yellow.py) on the player's picture for so many ticks from tick t on, if the player stands near the locked spot;
+    else rlk:<far>. It is taken off by the pattern and by its cancel."""
+    where = f'entity {S.LOCK_M[:-1]},distance=..{SPOT_NEAR}]'
+    pb.at(t, f'execute at {S.PLAYER} if {where} run posteffect add @a[tag=player,limit=1] rlk:{name}',
+          *([f'execute at {S.PLAYER} unless {where} run posteffect add @a[tag=player,limit=1] rlk:{far}'] if far else []))
+    off = 'execute as @a[tag=player,limit=1] run function rlk:view/post/yellow_off'
+    pb.at(t + ticks, off)
+    pb.cancel_lines.append(off)
+
+
+def on_spot():
+    """The locked spot, on the reeds, turned as she looks: where the light of a golden attack bursts (whether the player still stands there or not)."""
+    return f'at {S.LOCK_M} rotated as @s rotated ~ 0 positioned ~ {num(CY + api.MARK_H, 2)} ~'
+
+
 def build_a9(W):
     key = 'a9'
     pb = PB(key, W)
@@ -518,23 +557,32 @@ def build_a9(W):
     pb.at(0, FACE, api.play(key))
     pb.track(1, lock - 1, TRK['deg'])
     pb.at(lock, lock_dash(pb, key))
-    pb.at(flash, [x for x in (api.K.ovl('magenta', 0, 3, 6),) if x], S.snd('a9_flash'))
+    pb.at(flash, S.snd('a9_flash'))
+    # the camera steps back while she draws herself in and is home when she stands again
+    for t, v in A9_FOV:
+        pb.fov(t, v)
     # one strike group: the dash line from the start point along the dash + the disc at the locked spot (one landing);
     # the flashes of the group are the row 0's: yellow 8, purple 16 (exactly 12 t before the cut)
     g = pb.group(cut - 1)
     ds = dash_through(pb, key, go, cut)
     pb.at(go, *S.dash(14, api.DASH_LEN[key]), *afterimage(int(api.DASH_LEN[key] * 10)))
     rib(pb, go, cut, 0)
-    wave(pb, cut, f'{ds} positioned ~ {num(CY + WAVE_Y, 2)} ~', 0, store=f'#{key}_n')
+    wave(pb, cut, f'{ds} positioned ~ {num(CY + 0.58, 2)} ~', 0, store=f'#{key}_n')      # (under the light on the ground: api.MARK_H)
     pb.note_hit(0, cut, tell_from=0, grp=g)
     pb.hit(1, tell_from=0, grp=g, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', kbdir=KB_FROM_HER)
-    pb.at(cut, S.snd('a9_cut'))
+    pb.at(cut, S.snd('a9_cut'), S.fx('a9_burst', pos=on_spot()), S.reeds('cut_5', f'at {S.LOCK_M}'))
+    pb.at(cut + 2, S.fx('a9_rings', pos=on_spot()))
+    screen(pb, 'a9_burst', cut, end - cut, far='a9_far')
     cam_clear(pb, cut + 1)
     tail(pb, cut, end)
     return finish(pb, key)
 
 
 # ================================================================================================= A10 황광 낙참
+A10_FOV = ((2, 0.12), (5, 0.24), (8, 0.33), (22, 0.20), (25, 0.08), (28, 0))      # (as A9_FOV)
+A10_STAR_AT = (0.1, -0.45, 0.3)      # b from the guard of her raised blade: at the hand that holds it, before her
+
+
 def build_a10(W):
     key = 'a10'
     pb = PB(key, W)
@@ -565,22 +613,28 @@ def build_a10(W):
         f'execute at @s facing entity {S.PLAYER} feet rotated ~ 0 positioned ^ ^ ^{num(drift)} positioned ~ {CY} ~ if function '
         f'rlk:mboss/mv/ok at @s facing entity {S.PLAYER} feet rotated ~ 0 positioned ^ ^ ^{num(drift)} run tp @s ~ ~ ~'])
     pb.at(spring, S.kick(12), fn(f'p/{key}/spring'), S.snd('leap'))
+    for t, v in A10_FOV:                               # the camera steps back while she is in the air: she and her blade stay in the picture
+        pb.fov(t, v)
     trail(pb, (spring, (spring + apex) // 2, apex))     # F1 (HR-28): both phases, along the rise
     pb.motions.append((spring, apex, 'rise'))
     pb.rng(apex + 1, lock - 1, fn(f'p/{key}/drift'))
     pb.motions.append((apex + 1, lock - 1, 'drift'))
     pb.track(apex + 1, lock - 1, 20)
     pb.at(lock, lock_fn(pb, key), f'execute at @s facing entity {S.LOCK_M} feet run tp @s ~ ~ ~ ~ 0')
-    rib(pb, dive, hit, 0)
-    pb.at(dive, near(LAND_SHORT, hit - dive),
-          S.fx('claw_streaks', [part(S.DUST['lilac'], 0.6, 2.0, 0.6, 0, 20)], pos=f'at {S.LOCK_M} positioned ~ {CY + 2} ~', r=15),
-          S.snd('a10_dive'))
+    rib(pb, spring, apex, 0, col='P')                  # up: a thin pink band behind her hand (down: the light of a10_fall)
+    pb.at(dive, near(LAND_SHORT, hit - dive), S.snd('a10_dive'))
+    # she hangs: a star at the hilt of the raised blade (the blade itself lies behind the HP bar in the player's picture); she falls: a silken band of light behind her
+    tr = B.track(key)
+    for i, t in enumerate(range(lock, dive)):
+        pb.at(t, S.fx('a10_star', pos=f'{S.AT_BODY} positioned {B.car(B.add(tr["b"][t], A10_STAR_AT))}', n=i))
+    for i in (1, 2):
+        pb.at(dive + i, S.fx('a10_fall', pos=S.AT_BODY, n=i))
     trail(pb, (dive, dive + 1))
     pb.motions.append((dive, hit, 'dive'))
     # the yellow flash (in the air, on her chest: api.FLASH_AT) comes with the hit row
     pb.hit(0, tell_from=0, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', kbdir=KB_FROM_HER)
-    pb.at(hit, S.fx('burst_radial', [part(S.DUST['lilac'], 1.4, 0.2, 1.4, 0, 36), part('minecraft:end_rod', 0.2, 1.5, 0.2, 0.05, 10)],
-                    pos=f'at {S.LOCK_M} positioned ~ {CY + api.MARK_H} ~', r=35), S.kick(20, f'at {S.LOCK_M}'), S.snd('a10_impact', pos=f'at {S.LOCK_M}'))
+    screen(pb, 'a10_burst', hit, 8)
+    pb.at(hit, S.fx('a10_burst', pos=on_spot()), S.reeds('cut_2', f'at {S.LOCK_M}'), S.kick(20, f'at {S.LOCK_M}'), S.snd('a10_impact', pos=f'at {S.LOCK_M}'))
     cam_clear(pb, hit + 1)
     tail(pb, hit, end)
     ground(pb)
@@ -652,6 +706,7 @@ def build_tri(W):
         step_in(pb, prev, t)
         pb.hit(i + 1, tell_from=prev)
         pb.at(t, S.snd(('a3_h1', 'a3_h3', 'a3_h5')[i]))
+        pb.at(t + 1, S.fx('moon_cres', pos=S.AT_BODY, c=i + 1))      # it takes over from the blade's light (before she steps on: the hit's place)
         prev = t
     pb.pp_window(prev)
     tail(pb, prev, end)
@@ -669,7 +724,10 @@ def build_rings(W):
     ULT, NOULT = f'if score #ultq {OBJ} matches 1', f'unless score #ultq {OBJ} matches 1'
     pb.at(0, FACE, api.play(key),
           at_anchor('blade_mid', S.fx_lines('glint', [part(S.DUST['lilac'], 0.1, 0.1, 0.1, 0, 6)], c=api.C_LILAC)))
-    ring_fx = lambda: S.snd('g_ring') + S.reeds('cut_5')  # noqa: E731  (round V: the ring is the blade's own sweep, blade.ride)
+    # the ring is the blade's own sweep (blade.ride); on the hit the disc of light in its plane (moon.py)
+    ring_fx = lambda c: S.snd('g_ring') + S.reeds('cut_5') + S.fx('moon_ring', pos=S.AT_BODY, c=c)  # noqa: E731
+    # the last ring of a phase: its lines are gone before ULT begins, when that follows
+    last_fx = lambda c, cnd: [S.gate(f'{cnd} {q}', x) for q, n in ((ULT, 'moon_last'), (NOULT, 'moon_ring')) for x in S.fx(n, pos=S.AT_BODY, c=c)]  # noqa: E731
     ts = [E(key, f'r{i}') for i in (1, 2, 3, 4, 5)]
     prev = 0
     for i, t in enumerate(ts):
@@ -681,14 +739,14 @@ def build_rings(W):
         pb.motions.append((prev + 1, t - S.LOCK, 'step'))
         if i < 3:
             pb.hit(i, tell_from=0 if i == 0 else prev)
-            pb.at(t, ring_fx())
+            pb.at(t, ring_fx(i + 1))
         elif i == 3:
             pb.hit(3, tell_from=prev)          # P1: the last ring (T2, kb 3)
             pb.hit(4, tell_from=prev)          # P2: a chain ring
-            pb.at(t, ring_fx())
+            pb.at(t, S.snd('g_ring'), S.reeds('cut_5'), last_fx(4, P1c), [S.gate(P2c, x) for x in S.fx('moon_ring', pos=S.AT_BODY, c=4)])
         else:
             pb.hit(5, tell_from=prev)          # P2 only: the last ring
-            pb.at(t, [S.gate(P2c, x) for x in ring_fx()])
+            pb.at(t, [S.gate(P2c, x) for x in S.snd('g_ring') + S.reeds('cut_5')], last_fx(5, P2c))
         prev = t
     e1, e2 = api.RINGS_END[1], api.RINGS_END[2]
     u1, u2 = ts[3] + api.ULT_AFTER, ts[4] + api.ULT_AFTER
@@ -715,10 +773,16 @@ def build_rings(W):
 
 
 # ================================================================================================= ULT 공간 참 (U)
+ULT_POST = {'ult_a': 4, 'ult_b': 2}      # the screen of the two cuts (tools/post_fx/ult.py): ticks from the effect's start to its cut
+ULT_SEE = '@a[tag=player,scores={dead=0}]'
+
+
 def build_ult(W):
     """The space-cut ultimate (video U): yellow 0, purple 12, the first cut 24 (white, the web), purple 34, the second cut
     46 (white, the burst): two whole-arena hits, both unparriable (a perfect dodge avoids each); the gauge is spent at the
-    second cut. Only after RINGS at a full gauge. She is hittable throughout."""
+    second cut. Only after RINGS at a full gauge. She is hittable throughout.
+    The picture breaks at the first cut (rlk:ult_a, it holds its cracks until the second one takes over) and its pieces fall at the
+    second (rlk:ult_b). Without them (an old resource pack, a shader mod) the white cards at her body and the lines in the world tell the hits."""
     key = 'ult'
     pb = PB(key, W)
     cut1, web, cut2 = E(key, 'cut1'), E(key, 'web'), E(key, 'cut2')
@@ -727,15 +791,28 @@ def build_ult(W):
     pb.at(0, sset('#ultq', 0), api.play(key))
     pb.track(1, cut1 - S.LOCK, TRK['deg'])
     pb.hit(0, tell_from=0, pos=full)
-    pb.at(cut1, [x for x in (K.ovl('white', 0, 2, 2),) if x], S.snd('ult_cut1'))
+    a, b = cut1 - ULT_POST['ult_a'], cut2 - ULT_POST['ult_b']
+    off = 'function rlk:view/post/ult_off'
+    pb.cancel_lines.append(off)
+    pb.at(a, f'posteffect add {ULT_SEE} rlk:ult_a')
+    pb.at(cut1, S.fx('ult_white', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~'), S.snd('ult_cut1'))
+    pb.fov(cut1, 0.165)
     pb.at(web, S.fx('ult_web', [part(S.DUST['white'], 6.0, 1.5, 6.0, 0, 80), part(S.DUST['lilac'], 6.0, 1.5, 6.0, 0, 60)],
-                    pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', t=cut2 - web + 2),
-          [x for x in (K.ovl('web', 2, cut2 - web - 4, 2),) if x])
+                    pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', t=cut2 - web + 2))
+    pb.fov(b - 4, 0)
     pb.hit(1, tell_from=0, pos=full)
-    pb.at(cut2, sset(api.GAUGE_FP, 0), [x for x in (K.ovl('white', 0, 3, 6),) if x],
+    pb.at(b, 'function rlk:view/post/ult_b')
+    pb.at(cut2, sset(api.GAUGE_FP, 0), S.fx('ult_white', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~'),
           S.fx('ult_burst', [part(S.DUST['white'], 8.0, 1.5, 8.0, 0.2, 100)], pos=f'{S.AT_BODY} positioned ~ ~1.2 ~'),
-          S.fx('burst_radial', [part(S.DUST['lilac'], 2.5, 0.2, 2.5, 0, 50)], pos=f'{S.AT_BODY} positioned ~ ~{api.MARK_H} ~', r=60),
           S.snd('ult_cut2'))
+    pb.fov(cut2, -0.12)
+    pb.at(cut2 + 3, S.fx('ult_core', pos=f'{S.AT_BODY} positioned ~ ~1.1 ~'))
+    pb.at(cut2 + 5, S.fx('ult_threads', pos=f'at {S.PLAYER} facing entity @s feet rotated ~ 0 positioned ~ {CY} ~'))
+    pb.fov(cut2 + 8, 0)
+    # the red edge of a landed hit (view/post/hit) is put on at the blow, over the glass: a tick later the glass goes back on top of it (the client
+    # gets one list a tick, so the clock of the effect runs on)
+    for t, n in ((cut1 + 1, 'ult_a'), (cut2 + 1, 'ult_b')):
+        pb.at(t, f'posteffect remove {ULT_SEE} rlk:{n}', f'posteffect add {ULT_SEE} rlk:{n}')
     # the second cut strikes after this module tick: its own landed hit must not charge the spent gauge
     pb.at(cut2 + 1, sset(api.GAUGE_FP, 0))
     tail(pb, cut2, end)
@@ -743,9 +820,18 @@ def build_ult(W):
 
 
 # ================================================================================================= HCUT 황광 섬월
+HCUT_GONE = (10, 19)                 # the ticks on which only the ball of light is seen of her (glow.BODY_P1 / P2: the form `gone`)
+
+
+def way(name, ds):
+    """The light she leaves along a dash: the kit's <name> from the start marker on, as long as the line that strikes (storage core.dash)."""
+    k = api.K.pw(name, DASH_STO)
+    return [f'execute {ds} positioned ~ {num(CY + 0.75, 2)} ~ run {k}'] if k else []
+
+
 def build_hcut(W):
-    """The far yellow dash-cut (video P-h): yellow 2, a sparkle on her 8-16, the lock 19, the dash through the lock 24-26
-    (<= 16 b), the dash line + a flat disc at the lock (one group)."""
+    """The far yellow dash-cut (video P-h): yellow 2, at 8 she bursts into a ball of light and is not seen but for that until the lock 19 (she can be hit
+    all the while: the ball flashes); the dash through the lock 24-26 (<= 16 b), the dash line + a flat disc at the lock (one group)."""
     key = 'hcut'
     pb = PB(key, W)
     sparkle, lock, go, cut = (E(key, k) for k in ('sparkle', 'lock', 'go', 'cut'))
@@ -753,16 +839,30 @@ def build_hcut(W):
     assert lock == cut - S.LOCK
     pb.at(0, FACE, api.play(key))
     pb.track(1, lock - 1, TRK['deg'])
-    for t in range(sparkle, sparkle + 9, 4):
-        pb.at(t, at_anchor('blade_tip', S.fx_lines('glint', [part(S.DUST['white'], 0.08, 0.08, 0.08, 0, 6)], c=api.C_WHITE)))
-    pb.at(lock, lock_dash(pb, key))
+    spec(pb, hidden=(HCUT_GONE,))
+    ball = f'{S.AT_BODY} positioned ~ ~1.4 ~'
+    pb.at(sparkle, S.fx('cut_ball', pos=ball))
+    pb.at(HCUT_GONE[0] - 1, f'scoreboard players operation #hcut_hp {OBJ} = @s mhpC', api.rig('flash_off'))      # (the tell's line round a body that is not to be seen)
+    pb.rng(*HCUT_GONE, f'execute if score @s mhpC < #hcut_hp {OBJ} run {fn(f"p/{key}/hurt")}')
+    W.w(f'p/{key}/hurt', ['# HCUT: she was hit while she is a ball of light (@s = the body): the ball flashes.',
+                          f'scoreboard players operation #hcut_hp {OBJ} = @s mhpC', *S.fx('cut_ballhit', pos=ball)])
+    forms = api.LOOKS['form']
+    W.w(f'p/{key}/pause', ['# HCUT paused (the player is dead or gone; @s = the body): the ball was a card of the kit and went with the others, so she herself is seen again.',
+                           f'execute if score @s hrRigForm matches {forms.index("fade1")}..{forms.index("gone")} run {api.rig("look/form/normal")}'])
+    W.w(f'p/{key}/resume', ['# HCUT goes on (@s = the body): paused while the ball burst, it bursts again, or nothing would be seen of her until the lock.',
+                            *[f'execute if score #pt {OBJ} matches {sparkle}..{HCUT_GONE[0] - 1} run {x}' for x in S.fx('cut_ball', pos=ball)]])
+    pb.at(lock, lock_dash(pb, key), GL.ground(4.6, 2), S.snd('g_appear'))
+    pb.fov(sparkle, 0.08)
+    pb.fov(sparkle + 4, 0.165)
+    pb.fov(cut, 0)
     g = pb.group(cut - 1)
     ds = dash_through(pb, key, go, cut)
     rib(pb, go, cut, 0)
-    wave(pb, cut, f'{ds} positioned ~ {num(CY + WAVE_Y, 2)} ~', 0, store=f'#{key}_n')
     pb.at(go, *S.dash(14, api.DASH_LEN[key]), S.snd('g_dash'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(api.DASH_LEN[key] * 10)))
+    pb.at(go + 1, way('cut_dash', ds), S.fx('cut_needle', pos=f'{S.AT_BODY} positioned ~ ~1.1 ~'))
     pb.note_hit(0, cut, tell_from=0, grp=g)
     pb.hit(1, tell_from=0, grp=g, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', kbdir=KB_FROM_HER)
+    pb.at(cut, S.fx('cut_disc', pos=f'at {S.LOCK_M} rotated as {S.PL} rotated ~ 0 positioned ~ {num(CY + 1.15, 2)} ~'), S.reeds('cut_5', f'at {S.LOCK_M}'))
     pb.at(cut, S.snd('a9_cut'))
     cam_clear(pb, cut + 1)
     tail(pb, cut, end)
@@ -783,8 +883,10 @@ def build_blue(W):
     pb.at(lock, lock_dash(pb, key), api.rig('outline', **S.BLUE_LINE))
     ds = dash_through(pb, key, go, hit, grp=False)
     rib(pb, go, hit, 0)
-    wave(pb, hit, f'{ds} positioned ~ {num(CY + WAVE_Y, 2)} ~', 0, store=f'#{key}_n')
+    pb.at(hit, S.fx('blue_streak', pos=f'{S.AT_BODY} positioned ~ ~1.05 ~', n=3), way('blue_lance', ds))      # (the light on the ground first)
     pb.at(go, *S.dash(14, api.DASH_LEN[key]), S.snd('lunge'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(api.DASH_LEN[key] * 10)))
+    for i in (1, 2):                                   # the tongue of blue light her body draws after itself
+        pb.at(go + i, S.fx('blue_streak', pos=f'{S.AT_BODY} positioned ~ ~1.05 ~', n=i))
     pb.note_hit(0, hit, tell_from=0)
     pb.at(hit, S.snd('a2_hit'))
     cam_clear(pb, hit + 1)
@@ -794,8 +896,8 @@ def build_blue(W):
 
 # ================================================================================================= KCUT 황광 난참
 def build_kcut(W):
-    """The big yellow dash-through (video P-k): a low crouch, the big yellow flash 3, a pink sparkle 9, the lilac body glow
-    12-19, the lock 15, the dash through the lock 20-22 (<= 10 b): the dash line + three lines crossing the lock (one hit)."""
+    """The big yellow dash-through (video P-k): a low crouch, the big yellow flash 3, the light creeps along her blade 9-20, a sparkle ahead of it,
+    the lilac body glow 12-19, the lock 15, the dash through the lock 20-22 (<= 10 b): the dash line + three lines crossing the lock (one hit)."""
     key = 'kcut'
     pb = PB(key, W)
     sparkle, glow, lock, go, cut = (E(key, k) for k in ('sparkle', 'glow', 'lock', 'go', 'cut'))
@@ -804,7 +906,9 @@ def build_kcut(W):
     pb.flash_args['yellow'] = {'t': 110}           # the big yellow: the kit reads t >= 100 as the Ø 2.0 b tell for t - 100 t (HI)
     pb.at(0, FACE, api.play(key))
     pb.track(1, lock - 1, TRK['deg'])
-    pb.at(sparkle, at_anchor('blade_tip', S.fx_lines('glint', [part(S.DUST['white'], 0.08, 0.08, 0.08, 0, 6)], c=api.C_WHITE)))
+    spec(pb, grow=(sparkle, go))
+    for t, a in ((sparkle, 'hand_r'), (sparkle + 5, 'blade_mid'), (go - 1, 'blade_tip')):
+        pb.at(t, at_anchor(a, S.fx_lines('glint', [part(S.DUST['white'], 0.08, 0.08, 0.08, 0, 6)], c=api.C_YELLOW)))
     pb.at(glow, look('blade', 'lilac'))
     pb.at(go, look('blade', 'edge'))
     pb.cancel_lines.append(f'execute as {S.BODY} run {look("blade", "edge")}')
@@ -812,17 +916,19 @@ def build_kcut(W):
     g = pb.group(cut - 1)
     ds = dash_through(pb, key, go, cut)
     rib(pb, go, cut, 0)
-    wave(pb, cut, f'{ds} positioned ~ {num(CY + WAVE_Y, 2)} ~', 0, store=f'#{key}_n')
-    pb.at(go, *S.dash(14, api.DASH_LEN[key]), S.snd('kcut_go'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(api.DASH_LEN[key] * 10)))
+    pb.at(go, *S.dash(14, api.DASH_LEN[key]), S.snd('kcut_go'), S.fx('afterimage', pos=f'{S.AT_BODY} positioned ~ ~1.2 ~', len=int(api.DASH_LEN[key] * 10)),
+          S.fx('cut_gust', pos=f'{S.AT_BODY} positioned ~ {num(CY + 0.3, 2)} ~'))
+    pb.at(go + 1, way('cut_dash_k', ds))
     pb.note_hit(0, cut, tell_from=0, grp=g)
     ln = api.HITS[key][1][3][0]
     for i, yaw in enumerate(api.KCUT_YAW):
         at = f'at {S.LOCK_M} rotated as {DS_M} rotated ~{yaw} 0 positioned ^ ^ ^-{num(ln / 2)} positioned ~ {CY} ~'
         pb.hit(i + 1, tell_from=0, grp=g, pos=at, kbdir=KB_FROM_HER)
-        # round W: the three crossing lines flash ON the cut (round V drew them from the lock on: a path ahead)
-        wave(pb, cut, f'at {S.LOCK_M} rotated as {DS_M} rotated ~{yaw} 0 positioned ^ ^ ^-{num(ln / 2)} positioned ~ {num(CY + WAVE_Y, 2)} ~',
-             0, length=ln)
+    # round W: the crossing lines flash ON the cut (round V drew them from the lock on: a path ahead)
+    pb.at(cut, S.fx('cut_beams', pos=f'at {S.LOCK_M} rotated as {DS_M} rotated ~ 0 positioned ~ {num(CY + WAVE_Y, 2)} ~'), S.reeds('cut_5', f'at {S.LOCK_M}'), S.reeds('cut_2', f'at {DS_M}'))
     pb.at(cut, S.snd('a9_cut'))
+    pb.at(cut + 1, 'execute as @a[tag=player] unless score @s dead matches 1 run function rlk:view/post/cut')
+    pb.cancel_lines.append('function rlk:view/post/cut_off')
     cam_clear(pb, cut + 1)
     tail(pb, cut, end)
     return finish(pb, key)

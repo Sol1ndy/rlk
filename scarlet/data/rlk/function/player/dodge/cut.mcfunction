@@ -5,6 +5,8 @@ scoreboard players set @s atkHit 0
 scoreboard players set @s atkBuf 0
 scoreboard players set @s dgBuf 0
 scoreboard players set @s stepT 0
+# 조준을 붙드는 틱도: 남으면 풀린 뒤 이동 키와 상관없이 조준선을 본다(view/aim)
+scoreboard players set @s vAimT 0
 # 베타 스킬 · 넉다운 · 날아가는 검기
 function rlk:player/sk/cut
 # 기억한 점프도(view/move): 돌아온 뒤 아무것도 누르지 않았는데 한 번 뛰지 않게

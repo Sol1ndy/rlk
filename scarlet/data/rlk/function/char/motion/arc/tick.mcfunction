@@ -6,4 +6,6 @@ execute if score @s pmArcK matches 1 run return run function rlk:char/motion/arc
 execute if score @s pmArcK matches 2 run return run function rlk:char/motion/arc/physical_2/step
 execute if score @s pmArcK matches 3 run return run function rlk:char/motion/arc/physical_3/step
 execute if score @s pmArcK matches 4 run return run function rlk:char/motion/arc/physical_4/step
+execute if score @s pmArcK matches 11 run return run function rlk:char/motion/arc/physical_1_left/step
+execute if score @s pmArcK matches 12 run return run function rlk:char/motion/arc/physical_2_left/step
 function rlk:char/motion/arc/end

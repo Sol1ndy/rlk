@@ -19,6 +19,7 @@ scoreboard objectives remove pmStep
 scoreboard objectives remove pmRigChar
 scoreboard objectives remove pmLocMode
 scoreboard objectives remove pmWantMode
+scoreboard objectives remove pmDir
 scoreboard objectives remove pmLocT
 scoreboard objectives remove pmLocAcc
 scoreboard objectives remove pmLocSpeed
@@ -59,7 +60,8 @@ scoreboard objectives remove pmAirT
 scoreboard objectives remove pmAirN
 scoreboard objectives remove pmStall
 scoreboard objectives remove pmLegY
-scoreboard objectives remove pmDir
+scoreboard objectives remove pmLg
+scoreboard objectives remove pmTrn
 scoreboard objectives remove pmPX
 scoreboard objectives remove pmPZ
 scoreboard objectives remove pmYV

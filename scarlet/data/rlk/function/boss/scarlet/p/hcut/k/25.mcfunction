@@ -7,6 +7,8 @@ scoreboard players set #hzNoParry mb 1
 scoreboard players set #hzStr mb 1
 execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 201 ~ run function rlk:mboss/hz/line with storage rlk:hr core.dash
 execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run function rlk:boss/scarlet/core/hz_tag/hcut
+execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 201.75 ~ run function rlk:boss/scarlet/fx/p/cut_dash with storage rlk:hr core.dash
+execute at @s rotated as @s rotated ~ 0 positioned ~ ~1.1 ~ run function rlk:boss/scarlet/fx/p/cut_needle
 scoreboard players operation #hzGrp mb = #mbGrp mb
 scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 3
@@ -15,7 +17,7 @@ scoreboard players set #hzNoParry mb 1
 scoreboard players set #hzStr mb 1
 execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] rotated as @s positioned ~ 201 ~ run function rlk:mboss/hz/disc {r:45,tell:1,dmg:54}
 execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run function rlk:boss/scarlet/core/hz_tag/hcut
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.0079f,0.5199f,0.6106f],left_rotation:[-0.0739f,-0.0123f,0.7032f,-0.707f],scale:[0.44f,0.44f,3.3527f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutb19] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.0079f,0.5199f,0.6106f],left_rotation:[-0.0739f,-0.0123f,0.7032f,-0.707f],scale:[0.44f,0.44f,3.3527f],right_rotation:[0f,0f,0f,1f]}}
 tag @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_23] remove rlk_hr_trr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_23,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y3"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_23,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_y3"}}

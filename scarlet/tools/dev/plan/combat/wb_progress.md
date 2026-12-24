@@ -1,8 +1,8 @@
 # lane WB (round W: the boss in the fight) — progress
 
 Branch `wip/w-boss` (from `origin/wip/w` 2613c47f0, + the brief's §4 / §5 merged), worktree `<S>/cb/wt_wb`, pack copy
-`<S>/rp_wb` (from `<S>/rp_rel3`, the 11-12 release pack). Contract: `w_brief.md` §2 "WB" + §3 + §5 (the trailer
-`Claude Opus 5.5`). Scratch `<S>/wb/` (`dbg/` = the rig's debug frames for fightcam, `before/`, `after/` strips, logs).
+`<S>/rp_wb` (from `<S>/rp_rel3`, the 11-12 release pack). Contract: `w_brief.md` §2 "WB" + §3 + §5 (the commit
+trailer). Scratch `<S>/wb/` (`dbg/` = the rig's debug frames for fightcam, `before/`, `after/` strips, logs).
 
 ## Status
 - [x] read the briefs, the round V lane (vb_progress), the integration (vi_progress), t3's overview sheets, the fight review

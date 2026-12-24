@@ -1,6 +1,5 @@
 # TRI pattern tick 58
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.0112f,1.2214f,0.7077f],left_rotation:[-0.3908f,-0.29f,0.2794f,0.8277f],scale:[0.44f,0.44f,2.599f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_band_p","minecraft:custom_model_data":{colors:[16776700]}}}}
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_50]
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_52]
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_58,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.1279f,1.0158f,0.4406f],left_rotation:[-0.1758f,-0.6751f,-0.3225f,0.6398f],scale:[0.3506f,0.5f,2.0327f],right_rotation:[0f,-0.0128f,0f,0.9999f]}}
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_58,tag=rlk_hr_tr_i1] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.246f,0.9762f,0.4442f],left_rotation:[-0.1641f,-0.6155f,-0.3063f,0.7074f],scale:[0.3873f,0.5f,2.2822f],right_rotation:[0f,-0.0497f,0f,0.9988f]}}

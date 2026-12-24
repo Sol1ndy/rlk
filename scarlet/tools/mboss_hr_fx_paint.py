@@ -2,10 +2,9 @@
 (fixed seeds).
 
 Her effects (scratchpad hr/PLAN.md §1.3, §4.1): lilac sword-qi (#C97EDD body, a white-pink #FFE6FA cutting rim, fading
-0.3-0.8 s): crescents, rings, bands, the X, the dome; the lilac ghost form, its mist and ribbons; the yellow tell
-(#FFE14A sphere + flare line); the white / pink glints; the A7 moon disc; the pale blue-white back-blink bubble; the red
-slash line and the petal burst of 홍련일섬; the gold clash bursts (blade on blade only) and the cyan-gold kick flash (CS2
-R8 only). The player's own effects (orange / gold parry streaks, white-cyan crescents) are not painted here.
+0.3-0.8 s): crescents, rings, bands; the lilac ghost form, its mist and ribbons; the white / pink glints; the A7 moon disc;
+the pale blue-white back-blink bubble; the red slash line and the petal burst of 홍련일섬; the gold clash bursts (blade on
+blade only). The player's own effects (orange / gold parry streaks, white-cyan crescents) are not painted here.
 
 Card coordinates follow the fg / Apep / Tachy / Arlecchino kits: every painter takes (a, b) inside its kind's painter box
 (a = texture left -> right, b = texture bottom -> top) and returns straight-alpha (r, g, b, alpha) floats. Sprites the kit
@@ -185,23 +184,8 @@ def make_arc(k):
 
 
 # ----------------------------------------------------------------------------- qi_ring (flat, unit radius)
-def paint_ring(a, b):
-    """qi_ring frame 0: the flat lilac sword-qi ring (the rim at r 0.93, the body inward to ~0.66), streaked."""
-    r = math.hypot(a, b)
-    if r > 1.0 or r < 0.55:
-        return CLEAR
-    ph = math.atan2(a, b)
-    n = fbm(math.cos(ph) * 3 + 7, math.sin(ph) * 3 + r * 5)
-    dr = 0.935 - r
-    if dr < 0:
-        return RIM + (glow(-dr, 0.06, 0.8),)
-    d = dr / (0.20 + 0.10 * n)
-    return _qi(d, 0.9)
-
-
 def paint_ring_rim(a, b):
-    """qi_ring frame 1: the thin white-pink rim (r 0.95) with three swirl arcs inside (the dome's rim, the spin's
-    outline)."""
+    """qi_ring_1: the thin white-pink rim (r 0.95) with three swirl arcs inside (round dive_impact)."""
     r = math.hypot(a, b)
     if r > 1.0 or r < 0.5:
         return CLEAR
@@ -293,20 +277,7 @@ def paint_speedlines(a, b):
     return mix(WHITE, LILAC_PALE, 0.25) + (al,)
 
 
-# ----------------------------------------------------------------------------- dome, wedge
-def paint_dome(a, b):
-    """qi_dome (face, a -1..1, b 0..1): a translucent lilac dome silhouette with a thin white outline (the spin dome)."""
-    r = math.hypot(a, b)
-    if r > 1.0:
-        return CLEAR
-    edge = glow(abs(r - 0.965), 0.035, 1.0)
-    base = glow(b, 0.03, 0.6)
-    fill = 0.18 + 0.22 * smooth(0.55, 0.95, r) + 0.08 * fbm(a * 4, b * 4)
-    top = (WHITE + (edge,)) if edge > 0.05 else CLEAR
-    body = mix(LILAC_PALE, LILAC, 0.4) + (min(1.0, fill + base),)
-    return over(top, body)
-
-
+# ----------------------------------------------------------------------------- wedge
 def paint_wedge(a, b):
     """qi_wedge (flat, a -0.25..0.25 the width, b 0..1 the length): a lilac sword-qi spearhead, the point at b 1, the
     wide base at b ~0.12 fading back to b 0, white edges."""
@@ -582,21 +553,6 @@ def paint_sw_head(a, b):
     return out if out[3] >= 0.06 else CLEAR
 
 
-def paint_star4(a, b):
-    """glint frame 1 (star4: the purple flash; neutral, tinted): a bold four-ray star in a thin circle. It stands behind her, so what is
-    seen of it is the outer half of its rays: they stay broad that far and run to a point at the edge of the card. (Until 12-22e they
-    kept their breadth to the end: a bar cross in a ring.)"""
-    r = math.hypot(a, b)
-
-    def ray(u, v):
-        t = abs(u)
-        w = 0.17 * (1 - t ** 2.4) + 0.01
-        return clamp01(1.9 * (1 - abs(v) / w)) * (1 - t ** 6) if t < 1 and abs(v) < w else 0.0
-    star = max(ray(a, b), ray(b, a), clamp01(1.4 * (1 - r / 0.3)) if r < 0.3 else 0.0)
-    out = over(ramp(GREYS, 0.35 * r) + (star,), hexc('#C8C8C8') + (max(0.5 * glow(r, 0.7, 1.0), glow(abs(r - 0.8), 0.045, 0.8)),))
-    return out if out[3] >= 0.06 else CLEAR
-
-
 def make_shard(k):
     """shards frame 0 (shield_refill): an elongated crystal shard with a bright facet; frame 1 (pip_break): a broken
     splinter. Neutral (tinted lilac)."""
@@ -668,26 +624,6 @@ def paint_lotus_bloom(a, b):
     if pad > 0.3:
         return mix(hexc('#2E3A2A'), hexc('#4E5A3A'), clamp01(a * 0.5 + 0.5)) + (0.95,)
     return CLEAR
-
-
-# ----------------------------------------------------------------------------- the yellow tell
-def paint_tell_sphere(a, b):
-    """yellow_tell frame 0: the yellow tell sphere (white core, #FFE14A, a soft halo)."""
-    r = math.hypot(a, b)
-    if r > 1.0:
-        return CLEAR
-    if r < 0.55:
-        return mix(WHITE, YELLOW, smooth(0.0, 0.5, r)) + (1.0,)
-    return YELLOW + (glow(r - 0.55, 0.45, 0.85),)
-
-
-def paint_tell_flare(a, b):
-    """yellow_tell frame 1 (a -1..1, b -0.125..0.125): the horizontal flare line through the sphere."""
-    w = 0.03 + 0.06 * (1 - abs(a)) ** 2
-    al = glow(abs(b), w + 0.03, 1.0) * (1 - abs(a)) ** 0.7
-    if al < 0.04:
-        return CLEAR
-    return mix(WHITE, YELLOW, smooth(0.0, 0.6, abs(a)) * 0.8 + smooth(w * 0.4, w, abs(b)) * 0.4) + (al,)
 
 
 # ----------------------------------------------------------------------------- the ghost: mist, ribbons, sparkles, flash, bubble
@@ -815,14 +751,14 @@ def make_afterimage(k):
     return paint
 
 
-# ----------------------------------------------------------------------------- impacts, columns, streaks, bolts
+# ----------------------------------------------------------------------------- impacts, columns, streaks
 _DI = random.Random(41)
 DI_SPIKES = [(k * 360 / 14 + _DI.uniform(-8, 8), _DI.uniform(0.55, 1.0)) for k in range(14)]
 
 
 def paint_impact(a, b):
     """dive_impact (flat, unit radius): a bright lilac shock ring (r 0.6-0.8) with radial spikes and a soft centre (the dive
-    landing; burst_radial turns it)."""
+    landing)."""
     r = math.hypot(a, b)
     if r > 1.0:
         return CLEAR
@@ -861,40 +797,9 @@ def paint_core(a, b):
     return WHITE + (al,)
 
 
-_CL = random.Random(53)
-
-
-def paint_claw(a, b):
-    """claw_streaks (a -0.125..0.125, b 0..1): one claw-like lilac streak: a sharp point at the bottom (b 0), widening and
-    fading upward, slightly curved."""
-    cx = 0.03 * math.sin(b * 2.2)
-    half = 0.07 * smooth(0.0, 0.35, b) * (1 - 0.5 * b)
-    d = abs(a - cx)
-    if d > half + 0.03 or b > 0.98:
-        return CLEAR
-    al = (1 - smooth(half * 0.6, half + 0.03, d)) * (1 - smooth(0.6, 0.98, b))
-    if al < 0.04:
-        return CLEAR
-    return mix(RIM, LILAC, smooth(0.0, half + 0.01, d) * 0.7 + 0.3 * b) + (al,)
-
-
-_BO = random.Random(67)
-BOLT = jag(_BO, 0.0, 0.02, 0.0, 0.98, 9, 0.12)
-BOLT_FORK = jag(_BO, BOLT[4][0], BOLT[4][1], 0.07, 0.7, 4, 0.2)
-
-
-def paint_bolt(a, b):
-    """deco_bolt (a -0.125..0.125, b 0..1): a thin yellow lightning bolt with one fork (decoration, no hit box)."""
-    d = min(poly_dist(a, b, BOLT), poly_dist(a, b, BOLT_FORK) + 0.004)
-    al = glow(d, 0.035, 1.0)
-    if al < 0.05:
-        return CLEAR
-    return mix(hexc('#FFFDE8'), YELLOW, smooth(0.0, 0.03, d)) + (al,)
-
-
-def make_clash(k):
-    """clash_gold frame 0: the gold starburst (blade on blade); frame 1: the cyan-gold kick flash (CS2 R8)."""
-    rnd = random.Random(100 + k)
+def make_clash():
+    """clash_gold: the gold starburst (blade on blade)."""
+    rnd = random.Random(100)
     rays = [(rnd.uniform(0, 360), rnd.uniform(0.55, 1.0), rnd.uniform(0.02, 0.05)) for _ in range(16)]
 
     def paint(a, b):
@@ -909,41 +814,21 @@ def make_clash(k):
                 ray = max(ray, glow(da, w * (1.2 - r), 1.0) * (1 - r / ln))
         core = glow(r, 0.42, 1.0)
         al = max(core, ray)
-        if k == 1:
-            al = max(al, glow(abs(r - 0.5), 0.06, 0.9))
         if al < 0.04:
             return CLEAR
-        if k == 0:
-            col = mix(WHITE, GOLD, smooth(0.05, 0.5, r))
-        else:
-            col = mix(WHITE, hexc('#7FF4FF'), smooth(0.05, 0.4, r)) if r < 0.55 else mix(hexc('#7FF4FF'), GOLD, smooth(0.5, 0.8, r))
-        return col + (al,)
+        return mix(WHITE, GOLD, smooth(0.05, 0.5, r)) + (al,)
     return paint
 
 
-def make_spark(k):
-    """clash_spark frame 0 (a -0.125..0.125, b -0.5..0.5): a tapered spark streak (neutral white, tinted gold); frame 1:
-    a jagged lightning arc (neutral, tinted orange)."""
-    if k == 0:
-        def paint(a, b):
-            u = b + 0.5
-            w = 0.03 * u + 0.004
-            d = abs(a)
-            al = glow(d, w + 0.02, 1.0) * smooth(0.0, 0.4, u) * (1 - smooth(0.92, 1.0, u))
-            if al < 0.04:
-                return CLEAR
-            return ramp(GREYS, 0.5 * smooth(0.0, w + 0.02, d)) + (al,)
-        return paint
-    rnd = random.Random(7)
-    pts = jag(rnd, 0.0, -0.48, 0.0, 0.48, 8, 0.2)
-
-    def paint(a, b):
-        d = poly_dist(a, b, pts)
-        al = glow(d, 0.03, 1.0)
-        if al < 0.04:
-            return CLEAR
-        return ramp(GREYS, 0.6 * smooth(0.0, 0.025, d)) + (al,)
-    return paint
+def paint_spark(a, b):
+    """clash_spark (a -0.125..0.125, b -0.5..0.5): a tapered spark streak (neutral white, tinted gold)."""
+    u = b + 0.5
+    w = 0.03 * u + 0.004
+    d = abs(a)
+    al = glow(d, w + 0.02, 1.0) * smooth(0.0, 0.4, u) * (1 - smooth(0.92, 1.0, u))
+    if al < 0.04:
+        return CLEAR
+    return ramp(GREYS, 0.5 * smooth(0.0, w + 0.02, d)) + (al,)
 
 
 def paint_scarlet_line(a, b):
@@ -1063,26 +948,7 @@ def make_small(k):
     return paint
 
 
-# ----------------------------------------------------------------------------- the moon halo, the disc
-def make_halo(k):
-    """moon_halo frame k (the card in front of the block moon, r 5 -> the halo to r ~6.2 at a 12.4-b card): 0 the white-blue
-    P1 halo, 1 the red P2 halo; the centre clear (the block disc shows through)."""
-    inner, outer = hexc('#F2FAFF') if k == 0 else hexc('#FFD2D6'), hexc('#8FB6FF') if k == 0 else hexc('#E8304A')
-
-    def paint(a, b):
-        r = math.hypot(a, b)
-        if r < 0.78 or r > 1.0:
-            return CLEAR
-        rim = glow(abs(r - 0.81), 0.04, 0.9)
-        haze = (1 - smooth(0.8, 1.0, r)) * 0.55
-        wisp = 0.18 * smooth(0.5, 0.8, fbm(math.atan2(a, b) * 2 + 3, r * 6))
-        al = min(1.0, max(rim, haze) + wisp * haze)
-        if al < 0.04:
-            return CLEAR
-        return mix(inner, outer, smooth(0.8, 0.98, r)) + (al,)
-    return paint
-
-
+# ----------------------------------------------------------------------------- the disc
 def make_disc(k):
     """disc frame k (the A7 moon disc, flat, unit radius): a spinning lilac sword-qi disc: a bright crescent rim on a
     translucent disc, the gold-white edge line (the A13 gold blade line), two spin phases."""
@@ -1154,13 +1020,8 @@ def glyph_flat(hx, al):
 
 
 def glyph_pinkwhite(x, y):
-    """the overexposed pink-white frame with a dark-red then gold diagonal line (CS1 C7)."""
-    t = y - 0.5 * x
-    red = glow(abs(t + 0.06), 0.05, 1.0)
-    gold = glow(abs(t - 0.06), 0.04, 1.0)
+    """the overexposed pink-white frame of the instant death; no line on it (one texel covers 20 px of the screen and more: the cut itself is fx/scarlet_line, in the world)."""
     col = mix(hexc('#FFEAF3'), hexc('#FFD2E4'), smooth(0.0, 1.2, abs(x)))
-    col = mix(col, hexc('#7A0A1E'), red)
-    col = mix(col, hexc('#FFD24A'), gold)
     return col + (0.96,)
 
 

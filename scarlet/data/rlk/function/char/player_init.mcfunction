@@ -7,6 +7,6 @@ scoreboard players set @s atkStep 0
 scoreboard players set @s atkHit 0
 scoreboard players set @s atkBuf 0
 scoreboard players set @s dgBuf 0
-# 이전 평타 간격과 휘두르기 느려짐(player/swing)을 바로 끝낸다
+# 이전 평타 간격과 휘두르는 동안의 잠금(player/swing)을 바로 끝낸다
 scoreboard players set @s atkCD 0
 function rlk:player/swing/release

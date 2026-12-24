@@ -1,5 +1,7 @@
 # Q pattern tick 70
-execute if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.521f,2.112f,0.1078f],left_rotation:[-0.4893f,0.4918f,0.2958f,0.6567f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #q_hit hr matches 1 run function rlk:boss/scarlet/rig/look/form/ghost
+execute if score #q_hit hr matches 1 at @s rotated as @s rotated ~ 0 positioned ~ ~0.9 ~ run function rlk:boss/scarlet/fx/p/grains
+execute if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b50] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.521f,2.112f,0.1078f],left_rotation:[-0.4893f,0.4918f,0.2958f,0.6567f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #q_hit hr matches 1 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_57]
 execute if score #q_hit hr matches 1 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_58]
 execute if score #q_hit hr matches 1 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_64]

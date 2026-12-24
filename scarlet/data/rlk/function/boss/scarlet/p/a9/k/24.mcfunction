@@ -1,5 +1,4 @@
 # A9 pattern tick 24
-function rlk:boss/scarlet/fx/hud/ovl {g:"magenta",in:0,hold:3,out:6}
 execute at @s run function rlk:boss/scarlet/fx/snd/a9_flash
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a9b6] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.4583f,0.5979f,-0.118f],left_rotation:[-0.6355f,-0.6509f,0.31f,0.2763f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a9","rlk_hr_trr","rlk_hr_tro","rlk_hr_trf","rlk_hr_trsu","rlk_hr_trkfuh","rlk_hr_tr_a9_26","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[-0.0455f,0.7116f,0.3013f],left_rotation:[0.0283f,-0.8183f,0.0334f,0.5732f],scale:[0f,0.5f,2.3665f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_v0"}}}

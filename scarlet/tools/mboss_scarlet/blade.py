@@ -190,6 +190,10 @@ class Swing:
 # a hit whose swing the rule of thumb misreads: a4's plunge is one whirl of the blade from the flip's first tick (the wind-up is
 # the apex pose before it)
 SWING_OPTS = {('a4', 'hit'): dict(back=9)}
+# the hanging moons: from two ticks after each of the first two cuts on she only brings the blade up for the next one (no part of the cut)
+SWING_OPTS.update({('nb', 'b1'): dict(b=22), ('nb', 'b2'): dict(b=32)})
+# cuts that go straight down: from here on she only carries the blade over to the side for the next one; the upper cut: brings it up again
+SWING_OPTS.update({('a3', 'h1'): dict(b=15), ('a3', 'h2'): dict(b=32), ('a3', 'h4'): dict(b=58), ('d4', 'h3'): dict(b=45), ('a2', 'hit'): dict(b=14)})
 
 
 def swing_of(clip, event, **kw):
@@ -208,20 +212,6 @@ def car(p):
         s = f'{v:.3f}'.rstrip('0').rstrip('.')
         return '^' + ('' if s in ('0', '-0') else s)
     return f'{c(p[0])} {c(p[1])} {c(p[2])}'
-
-
-def _tags(key, *more):
-    return '[' + ','.join(f'"{t}"' for t in ('rlk_hr_sw', 'rlk_room', 'rlk_mb_aux', api.TAGS['pat'], f'rlk_hr_p_{key}') + more) + ']'
-
-
-def card(key, kind, t, q, s, col, tags=(), bb='fixed', tpd=1):
-    """One literal summon of a plain card at the executor (shield.py's fail column): translation t, left rotation q, scale s."""
-    return ('summon minecraft:item_display ~ ~ ~ {Tags:' + _tags(key, TAG_NEW, *tags) + f',billboard:"{bb}",item_display:"none",'
-            'brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,'
-            f'teleport_duration:{int(tpd)},interpolation_duration:0,transformation:{{translation:[{",".join(f4(v) for v in t)}],'
-            f'left_rotation:[{",".join(f4(v) for v in q)}],scale:[{",".join(f4(v) for v in s)}],right_rotation:[0f,0f,0f,1f]}},'
-            f'item:{{id:"minecraft:paper",count:1,components:{{"minecraft:item_model":"{KIT}{kind}",'
-            f'"minecraft:custom_model_data":{{colors:[{int(col)}]}}}}}}}}')
 
 
 SEL = '@e[type=minecraft:item_display,tag={}]'
@@ -288,15 +278,23 @@ FILL_FRAMES = 4               # in these first frames a piece has its fill, and 
 LINE_LIFE, LINE_FRAMES = 6, 3       # t; frames: the line of a blade that is only being moved
 LINGER = {5: 2, 6: 3, 7: 4}   # in the patterns of phase 2 alone the threads a cut falls apart into hang in the air: frame -> the ticks it stays (else 1)
 LINGER_KEYS = ('mx', 'nb', 'q', 'a8', 'a13')
+TAKEN = {'tri': 1, 'rings': 3}      # so many ticks after the hit a cut's pieces are gone: a disc of its own (moon.py) carries the light on, and the
+#                               threads of one turn do not lie over the next one
+SOMERSAULT = {'a4': (19, 20)}       # what the blade leaves before the first tick is gone on the second one: she lands with the light of the last cut alone
+CUTS_ONLY = ('nb', 'a1', 'a2', 'a3', 'a3s', 'a4', 'd4')     # only the cuts leave light: no threads where the blade is brought up between them
+DARK = {'a10': (19, 20)}                    # the pattern ticks whose sweeps leave no light: the golden plunge has that of the blow alone (what her blade leaves on the way down would hang behind the HP bar)
+RIM2 = {('a3', 0): 0.35, ('a3s', 0): 0.35}      # b: a second rim runs so far inside the first one (the opening cut the two chains share: nothing tells them apart)
+RIM2_LIFT = 0.03          # b: ... and lies so far over it
 V_LINE = 0.45                 # b / t: a blade moved slower than this leaves no line
 RIDE_T = 2                    # t: a piece rides her model from its summon to its opening tick at least (then it stays where it was swept)
 #                               12-22f: the pieces of ONE cut ride it together to the cut's last sweep (carried): in a chain she still steps
 #                               0.3 b and turns 10 deg a tick while she cuts, and pieces left behind one by one stood apart by as much. Only a
 #                               fast move of her body (FAST) leaves them where they were swept, along her way.
-FAST = {'lunge', 'dash', 'streak', 'ghost lunge', 'dive', 'blink'}      # the kinds of a pattern's body moves (pb.motions) at 1.5 b a tick or more
+FAST = {'lunge', 'dash', 'streak', 'ghost lunge', 'dive', 'plunge', 'blink'}      # the kinds of a pattern's body moves (pb.motions) at 1.5 b a tick or more
 DASH = FAST - {'dive'}        # 12-22f: ... and of these the ones of two or three ticks, 3 b and more a tick: what she sweeps on the way goes along to
 #                               where she arrives, one crescent with the rest of the cut (left on the way it stood alone in the air between the
-#                               launch and her: MX). A dive winds its light down her way.
+#                               launch and her: MX). A dive winds its light down her way; a plunge (a short one, a step of a dive's light would be a
+#                               patch by itself) takes the whole cut along from its first sweep.
 LEAD = 2                      # t: a piece is made this long before it opens (12-22f; 1 before): a client that reads two server ticks in one of its own
 #                               draws a card it did not know yet at its full size at once, and the piece stood in the blade's way before the blade
 #                               came. A piece it knows opens with the blade. (Never before she is seen: the first of a run is made a tick early.)
@@ -324,14 +322,14 @@ FAN_CHORD = 1.0               # the wedge sprite's corners lie at b = this (its 
 # where the hit itself ends (its range at most). None / not here: it ends at the tip. The blade's front edge stays the light's front edge.
 RADIUS = {
     # the chains of the start
-    'a1': 3.3, 'a2': 3.3, 'a3': 3.4, ('a3', 4): 3.6, ('a4', 0): 2.9, ('a4', 1): 3.1,
-    ('d4', 0): 3.0, ('d4', 1): 3.4, ('d4', 2): 3.4, ('d4', 3): 3.3,
-    # the golden burst and the golden plunge
-    'a9': 4.0, 'a10': 3.3,
+    'a1': 3.7, 'a2': 3.5, 'a3': 3.7, ('a4', 0): 3.1, ('a4', 1): 3.1,
+    ('d4', 0): 3.0, ('d4', 1): 3.7, ('d4', 2): 3.7, ('d4', 3): 3.5,
+    # the golden burst and the golden plunge (its light is one tick of 62 deg: grown beyond the tip and back in so short a turn it would have corners)
+    'a9': 4.0, 'a10': None,
     # the golden dashes
     'hcut': 4.1, 'kcut': 3.2,
     # the turning rings, the three crescents, the violet cross, the hanging moons
-    'rings': 2.95, 'tri': 4.0, ('tri', 0): None, ('mx', 1): 3.3, 'nb': 3.3,
+    'rings': 2.95, 'tri': 4.0, ('tri', 0): None, ('mx', 1): 3.3,
     # the double slash, the grab, the two great sequences
     'a3s': 3.7, 'q': 3.2, ('q', 0): None, 'a8': 3.3, 'a13': 3.3,
     # the great attack
@@ -340,14 +338,25 @@ RADIUS = {
 REACH_FROM = (0.0, 1.15, 0.0)
 REACH_IN, REACH_OUT = (70.0, 0.32), (55.0, 0.24)       # deg of the cut's turn (its share of the turn at most) over which the light grows
 #                               out of the tip's way and comes back to it: a crescent pointed at both ends
-TAG = 'rlk_hr_sw'             # round V's tag: card() (shield.py's fail column) keeps it
-TAG_NEW = 'rlk_hr_swn'
+# A cut straight down or across at eye height lies in a plane that holds the lens: flat in it, its light would be seen along its edge, a straight
+# bar. In these patterns the light beyond the tip leans out of that plane, and its inner end to the other side: the rim is a bow, its face is
+# seen. At both ends of the cut it lies in the plane (reaches), and near the tip the light goes through the blade all the way.
+BOW_KEYS = ('a1', 'a2', 'a3', 'a3s', 'a4', 'd4')
+BOW = 30.0                    # deg: the lean of a cut that is seen along its edge ...
+BOW_FACE = (0.22, 0.62)       # ... and none for one whose face is this far open to the lens (1: seen square on)
+BOW_IN = 0.5                  # how far the inner end goes the other way (1: the light goes exactly through the tip)
+BOW_RING = 0.35               # a level cut all the way round her leans so much less: it would stand as a dome over her
+BOW_ENDS = (110.0, 0.5)       # a light that leans grows and goes back over more of its turn than REACH_IN, REACH_OUT: a crescent
+BOW_CHOP = {('a4', 0): (50.0, 0.2)}      # ... but goes back late where a long turn ends in the chop that hits: the chop is a crescent of its own
+BOW_UP = {('a1', 0): 26.0, ('d4', 3): 20.0}      # deg: a level cut at knee height leans up: flat it would run under the tops of the reeds (glow.LIGHT_H)
+LENS = (0.0, 2.8, 6.5)        # where the lens stands as a rule (her frame): behind the back of the one she fights
 TR, TR_RIDE, TR_BAND, TR_GROW, TR_TGT, TR_NEW = 'rlk_hr_tr', 'rlk_hr_trr', 'rlk_hr_trb', 'rlk_hr_trg', 'rlk_hr_trt', 'rlk_hr_trn'
 TR_SEAT = 'rlk_hr_tro'        # a riding card on the tick of its summon (core/sw/seat)
 SEAT_FP = '#sw_o'             # 1: this tick summoned riding cards
 TR_FAM = {'fan': 'rlk_hr_trf', 'quad': 'rlk_hr_trq', 'rib': 'rlk_hr_tri'}      # the model family of a cut's card (core/pp fades by it)
 TR_LINE, TR_LFAM = 'rlk_hr_trl', {'fan': 'rlk_hr_trlf', 'quad': 'rlk_hr_trlq'}      # the lines of a moved blade
 TR_SIDE = {s: f'rlk_hr_trs{s}' for s in api.TRAIL_SIDES}      # which side of a cut's piece looks up (side_of)
+GROW_FROM = 0.26              # the share of the blade that is lit before the band of a `grow` (Shown.grow) creeps on (the hilt and a hand's breadth of steel)
 TR_LOOK = 'rlk_hr_trk'        # + family, side, h: the pieces of one tick that change their picture together (look_tag)
 BEAT_TAG = 'rlk_mb_part'      # lane VP's beat passes take displays with this tag (the rig's parts carry it)
 TR_SEL = SEL.format(TR)
@@ -434,12 +443,14 @@ class Shown:
     segs = [(pattern tick, clip)] (api.play at that tick: its clip tick 0 is that pattern tick); a clip's ticks before its f0 (the
     sword's first key) are the rig's blend from the transform shown before - known when that is, else None (a pattern's first
     clip: the stance she comes from is not known at build time, nor whether she comes from the glide: until `gl`, 12-22f). hidden = pattern ticks of state/hidden (until the next clip);
-    last = the last pattern tick wanted."""
+    last = the last pattern tick wanted. A pair (from, to) in hidden: hidden from .. to - 1, shown again in the same clip."""
 
     def __init__(self, segs, hidden=(), last=None):
         self.st, self.clip = {}, {}
         self.lo, self.hi = blade_span()
+        gone, hidden = [h for h in hidden if isinstance(h, tuple)], [h for h in hidden if not isinstance(h, tuple)]
         prev = None
+        self.grow = None                                     # (from, to): the band creeps along the blade from the tick `from` on, whole at `to`
         segs = sorted(segs)
         for i, (t0, clip) in enumerate(segs):
             tr = track(clip)
@@ -451,7 +462,7 @@ class Shown:
             start = prev
             for t in range(t0, t1 + 1):
                 ct = min(n, t - t0)
-                if hid is not None and t >= hid:
+                if hid is not None and t >= hid or any(a <= t < b for a, b in gone):
                     s = None
                 elif ct >= f0:
                     s = (tuple(tr['sp'][ct]), tuple(tr['sq'][ct])) if tr['on'][ct] else None
@@ -489,6 +500,82 @@ class Shown:
 
 
 # --- how far the light runs beyond the blade -------------------------------------------------------------------------------------
+_BOWS = {}
+
+
+def bow_of(key, idx, sw):
+    """(deg, side) of the cut idx (api.HITS) of the pattern key, its Swing sw: the light beyond the tip leans deg toward `side`, a normal of the
+    cut's plane (BOW); None: it lies in the plane."""
+    if key not in BOW_KEYS or not RADIUS.get((key, idx), RADIUS.get(key)):
+        return None
+    if (key, idx) in BOW_UP:
+        return BOW_UP[key, idx], (0.0, 1.0, 0.0)
+    if (key, idx) not in _BOWS:
+        rows = [sw.blade(sw.a + i / 4) for i in range(4 * (sw.b - sw.a) + 1)]
+        way = [unit(sub(t, b)) for b, t in rows]
+        n = (0.0, 0.0, 0.0)
+        for x, y in zip(way, way[1:]):
+            n = add(n, cross(x, y))
+        n = unit(n)
+        cum = [0.0]
+        for x, y in zip(way, way[1:]):
+            cum.append(cum[-1] + angle(x, y))
+        mid = rows[next(i for i, c in enumerate(cum) if c >= cum[-1] / 2)]
+        face = abs(dot(n, unit(sub(LENS, lerp(*mid, 0.7)))))
+        deg = BOW * max(0.0, min(1.0, (BOW_FACE[1] - face) / (BOW_FACE[1] - BOW_FACE[0]))) * (BOW_RING if cum[-1] > 300 and abs(n[1]) > 0.7 else 1.0)
+
+        def seen(side):                                       # the light's share of the picture, leaning to this side; as good as even: away from her
+            pic, out = 0.0, []
+            for (b, t), c in zip(rows, cum):
+                k = math.sin(math.pi * c / max(1e-6, cum[-1]))
+                e = beyond((b, t), 1.4 * k, (deg, side))
+                out.append((_on_lens(add(b, mul(side, -BOW_IN * k * math.tan(math.radians(deg))))), _on_lens(e)))
+            for (a, b), (c, d) in zip(out, out[1:]):
+                pic += abs((d[0] - a[0]) * (c[1] - b[1]) - (d[1] - a[1]) * (c[0] - b[0])) / 2
+            return pic + 0.02 * dot(side, sub(mid[1], REACH_FROM))
+        _BOWS[key, idx] = (deg, max((n, mul(n, -1)), key=seen)) if deg > 1 else None
+    return _BOWS[key, idx]
+
+
+def _on_lens(p):
+    """the point p of her frame in the picture of LENS, which looks at her chest"""
+    f = unit(sub(REACH_FROM, LENS))
+    r = unit(cross(f, (0.0, 1.0, 0.0)))
+    v = sub(p, LENS)
+    return dot(v, r) / dot(v, f), dot(v, cross(r, f)) / dot(v, f)
+
+
+class Reach:
+    """How far (b) beyond the blade's tip the light of the cuts of rows [(ticks, turn so far, reach, bow, BOW_CHOP)] ends at the float pattern tick
+    u: at(u); bow(u) = which way it leans there (bow_of). less: so much shorter (a light inside the first)."""
+
+    def __init__(self, rows, less=0.0):
+        self.rows, self.less = rows, less
+
+    def at(self, u):
+        best = (0.0, None)
+        for us, cum, full, bow, back in self.rows:
+            if us[0] <= u <= us[-1]:
+                i = min(len(us) - 2, max(0, next((j for j, x in enumerate(us) if x > u), len(us)) - 1))
+                f = (u - us[i]) / (us[i + 1] - us[i])
+                c, tot = cum[i] + (cum[i + 1] - cum[i]) * f, max(1e-6, cum[-1])
+                p, q = (BOW_ENDS, back or BOW_ENDS) if bow else (REACH_IN, REACH_OUT)
+                r = full * _ease(c / min(p[0], p[1] * tot)) * _ease((tot - c) / min(q[0], q[1] * tot))
+                best = max(best, (r, bow), key=lambda x: x[0])
+        return max(0.0, best[0] - self.less), best[1]
+
+    def __call__(self, u):
+        return self.at(u)[0]
+
+    def bow(self, u):
+        return self.at(u)[1]
+
+
+def _ease(v):
+    v = max(0.0, min(1.0, v))
+    return v * v * (3 - 2 * v)
+
+
 def reaches(key, hits, sh):
     """reach_at(u): how far (b) beyond the blade's tip, along the blade, the light of the cuts `hits` (colours()) ends at the float pattern tick
     u of the shown sword sh. In the middle of a cut it ends RADIUS from her chest; toward the cut's two ends it comes back to the tip."""
@@ -505,27 +592,20 @@ def reaches(key, hits, sh):
             cum = [0.0]
             for x, y in zip(bl, bl[1:]):
                 cum.append(cum[-1] + angle(sub(x[1], x[0]), sub(y[1], y[0])))
-            rows.append((us, cum, full))
-
-    def ease(v):
-        v = max(0.0, min(1.0, v))
-        return v * v * (3 - 2 * v)
-
-    def at(u):
-        best = 0.0
-        for us, cum, full in rows:
-            if us[0] <= u <= us[-1]:
-                i = min(len(us) - 2, max(0, next((j for j, x in enumerate(us) if x > u), len(us)) - 1))
-                f = (u - us[i]) / (us[i + 1] - us[i])
-                c, tot = cum[i] + (cum[i + 1] - cum[i]) * f, max(1e-6, cum[-1])
-                best = max(best, full * ease(c / min(REACH_IN[0], REACH_IN[1] * tot)) * ease((tot - c) / min(REACH_OUT[0], REACH_OUT[1] * tot)))
-        return best
-    return at
+            rows.append((us, cum, full, bow_of(key, h[4], h[1]), BOW_CHOP.get((key, h[4]))))
+    return Reach(rows)
 
 
-def beyond(bl, r):
-    """the end of the light on the blade bl = (base, tip), r beyond its tip"""
-    return add(bl[1], mul(unit(sub(bl[1], bl[0])), r)) if r else bl[1]
+def beyond(bl, r, bow=None):
+    """the end of the light on the blade bl = (base, tip), r beyond its tip; bow (bow_of): it leans out of the cut's plane"""
+    if not r:
+        return bl[1]
+    way = unit(sub(bl[1], bl[0]))
+    if bow:
+        deg, side = bow
+        side = unit(sub(side, mul(way, dot(side, way))))
+        way = add(mul(way, math.cos(math.radians(deg))), mul(side, math.sin(math.radians(deg))))
+    return add(bl[1], mul(way, r))
 
 
 # --- the pieces: the surface the blade sweeps in one tick ------------------------------------------------------------------------
@@ -628,8 +708,11 @@ def sweep(sh, t, wall=WALL, arc=ARC_STEP, step=TIP_STEP, reach=None):
     from the tick's first blade line, each as far as its share of the way: at any instant they lie side by side behind the blade.
     Where the blade only slid along itself, or the piece would be narrower than MIN_THICK, there is none (the light on the blade
     is the trail there). reach (reaches()): how far beyond the tip the pieces end."""
-    far = reach or (lambda u: 0.0)
-    b0, t0 = sh.blade(t)[0], beyond(sh.blade(t), far(t))
+    far = reach or Reach(())
+
+    def end(bl, u):
+        return beyond(bl, *far.at(u))
+    b0, t0 = sh.blade(t)[0], end(sh.blade(t), t)
     us = splits(sh, t, arc, step)
     out, todo = [], list(zip(us, us[1:]))
     while todo:
@@ -645,12 +728,16 @@ def sweep(sh, t, wall=WALL, arc=ARC_STEP, step=TIP_STEP, reach=None):
             ra, rb = norm(sub(ta, q)), norm(sub(tb, q))
             if min(dot(sub(ta, q), da), dot(sub(tb, q), db)) > 0.3 and max(ra, rb) <= WEDGE_R and math.dist(ta, tb) >= MIN_THICK \
                     and RIBBON * min(ra, rb) >= MIN_THICK:
-                pc = _wedge(beyond((ba, ta), far(ua)), beyond((bb, tb), far(ub)), q, b0, t0, wall)
+                r, bow = far.at((ua + ub) / 2)
+                if r and bow:                                      # (its inner end leans the other way)
+                    full = max(x[2] for x in far.rows if x[3] is bow)
+                    q = sub(q, mul(bow[1], BOW_IN * math.tan(math.radians(bow[0])) * min(ra, rb) * r / full))
+                pc = _wedge(end((ba, ta), ua), end((bb, tb), ub), q, b0, t0, wall)
         if pc is None and angle(da, db) > STRIP_TURN and len(out) + len(todo) < MAX_PIECES - 1:
             um = (ua + ub) / 2
             todo[:0] = [(ua, um), (um, ub)]
             continue
-        ea, eb = beyond((ba, ta), far(ua)), beyond((bb, tb), far(ub))
+        ea, eb = end((ba, ta), ua), end((bb, tb), ub)
         ln = STRIP_LN + (far(ua) + far(ub)) / 2
         pc = pc or _strip(ba, ea, bb, eb, b0, t0, wall, ln)
         if pc:
@@ -714,7 +801,7 @@ def _middle(pc):
     return add(pc['o'], mul(pc['zv'], 0.7))
 
 
-def lay(seq, eye=EYE):
+def lay(seq, eye=EYE, lift=0.0):
     """Lay the pieces of one run (in the order of the way) like tiles, a hair apart: neighbours overlap by a pixel of their sprite, and
     the client draws translucent cards from far to near and writes the depth of each. So of two neighbours the farther one has to lie on
     top: the nearer one then fails the depth test where they overlap, and neither a dark slit nor a bright spoke marks the seam."""
@@ -729,7 +816,7 @@ def lay(seq, eye=EYE):
     for pc, k in zip(seq, h):
         up = pc['n'] if dot(pc['n'], sub(eye, _middle(pc))) >= 0 else mul(pc['n'], -1)
         for xf in ('xf0', 'xf1'):
-            pc[xf] = (add(pc[xf][0], mul(up, LAY * k)), *pc[xf][1:])
+            pc[xf] = (add(pc[xf][0], mul(up, LAY * k + lift)), *pc[xf][1:])
         pc['lay'] = k
 
 
@@ -765,11 +852,11 @@ def tcard(key, model, xf, col, tags, tpd=0, ipd=1, beat=True):
             f'teleport_duration:{int(tpd)},interpolation_duration:{int(ipd)},{_xf(*xf)},{_item(model, col)}}}')
 
 
-def _model_cmd(sel, model):
+def _model_cmd(sel, model, kit=KIT):
     """The next frame of the cards `sel`. Through the item slot, not `data modify`: an NBT edit makes the client start the card's
     interpolation again from where its last drawn picture stood, so a piece that had one drawn picture less than a full tick to open went
     on opening for another tick while its neighbour already stood on the blade's line (dark gaps in the crescent, 12-22f)."""
-    return (f'item modify entity {sel} contents {{type:"minecraft:set_components",components:{{"minecraft:item_model":"{KIT}{model}"}}}}')
+    return (f'item modify entity {sel} contents {{type:"minecraft:set_components",components:{{"minecraft:item_model":"{kit}{model}"}}}}')
 
 
 # --- the trail of a pattern ------------------------------------------------------------------------------------------------------
@@ -777,26 +864,39 @@ TRAILS = {}               # key -> [record of trail()] (the tests)
 
 
 def fast_ticks(moves):
-    """The pattern ticks on which her body moves fast (a move called at t0 has her there on t0 + 1 .. t1): {tick: it is a dash (DASH)}"""
-    return {t: kind in DASH for t0, t1, kind in moves if kind in FAST for t in range(t0 + 1, t1 + 1)}
+    """The pattern ticks on which her body moves fast (a move called at t0 has her there on t0 + 1 .. t1): {tick: it is a dash (DASH; 2: a plunge)}"""
+    return {t: 2 if kind == 'plunge' else kind in DASH for t0, t1, kind in moves if kind in FAST for t in range(t0 + 1, t1 + 1)}
 
 
 def carried(o, last, hot_at, fast):
     """The last tick on which the pieces of the sweep that opens on tick o ride her model: the last sweep of the same swing (or of the
     swings that follow without a pause), at most tick `last`; the tick before a fast move of her body. A sweep made within a dash goes on to
-    the dash's last tick at least (fast: fast_ticks())."""
+    the dash's last tick at least, one made right before a plunge too (fast: fast_ticks())."""
     e, dash = o, bool(fast.get(o))
-    while hot_at(o) and e < last and (dash and fast.get(e + 1) or hot_at(e + 1) and (dash or e + 1 not in fast)):
+    while hot_at(o) and e < last and (dash and fast.get(e + 1) or hot_at(e + 1) and (dash or fast.get(e + 1, 2) == 2)):
         e += 1
+        dash = dash or fast.get(e) == 2
     return e
 
 
-def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=None, reach=None):
+def taken(key, hits):
+    """gone_at(t): the tick on which the pieces of the sweep that opens on t are gone, though they have pictures left (TAKEN, SOMERSAULT); None: as
+    they fade"""
+    if key in SOMERSAULT:
+        a, b = SOMERSAULT[key]
+        return lambda t: b if t < a else None
+    if key not in TAKEN:
+        return lambda t: None
+    return lambda t: next((h[0] + TAKEN[key] for h in hits if h[5] + h[1].a <= t and t + 1 <= h[5] + h[1].b and RADIUS.get((key, h[4]), RADIUS.get(key))), None)
+
+
+def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=None, reach=None, band=True, lift=0.0, mute=(), gone_at=None):
     """The band and the pieces of the shown sword sh on pattern ticks t0 .. t1 into out: the band shows the poses t0 .. t1, the
     pieces the sweeps t -> t + 1 for t0 <= t < t1. col_at(t) = the colour (int) of tick t's sweep; hot_at(t): it belongs to a
     swing (a cut; 2: that has struck); cond_at(t): an execute condition for the commands of tick t (or None); fast: fast_ticks(); reach:
-    reaches(). Returns the record (TRAILS)."""
-    hot_at, reach = hot_at or (lambda t: False), reach or (lambda u: 0.0)
+    reaches(). band False: the pieces alone, lift b over their plane (a second light inside the first); mute: the ticks whose
+    sweep leaves no line (another light covers it); gone_at: taken(). Returns the record (TRAILS)."""
+    hot_at, reach = hot_at or (lambda t: False), reach or Reach(())
     cond_at, fast = cond_at or (lambda t: None), fast or {}
     rec = dict(uid=uid, shown=sh, t0=t0, t1=t1, pieces={}, band=[], col={}, hot={}, f0={}, bandcol={}, ride={}, born={}, life={}, reach=reach)
     fresh = set()             # the ticks that summon riding cards
@@ -808,7 +908,7 @@ def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=Non
         letter = LETTER[col_at(k)]
         return (f'sw_band_{letter}', WHITE) if hot_at(k) or letter != 'p' else ('sw_band', col_at(k))
     # the band: runs of known transforms; at tick k it is sent the sword's transform of tick k + 1 (one tick of interpolation)
-    t = t0
+    t = t0 if band else t1 + 1
     while t <= t1:
         if not sh.known(t):
             t += 1
@@ -829,7 +929,11 @@ def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=Non
         for k in range(t, e + 1):
             if not sh.known(k + 1):
                 break
-            xf = _xf(*band_xf(sh.st[k + 1], reach=reach(k + 1)))
+            r, bow = reach.at(k + 1)                       # (where the light leans out of the cut's plane it ends at the tip)
+            bp, bq, bs = band_xf(sh.st[k + 1], reach=0.0 if bow else r)
+            if sh.grow:
+                bs = (*bs[:2], bs[2] * min(1.0, GROW_FROM + (1 - GROW_FROM) * max(0.0, (k + 1 - sh.grow[0]) / (sh.grow[1] - sh.grow[0]))))
+            xf = _xf(bp, bq, bs)
             new = band_look(k)
             extra = f',{_item(*new)}' if new != look else ''
             look = new
@@ -843,6 +947,8 @@ def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=Non
         t = e + 1
     # the pieces
     ways, run, seen = {}, [], {}      # (seen: the tick since when the sword has been shown)
+    if not band and sh.known(t0 - 1):
+        seen[t0 - 1] = t0 - 1
     for t in range(t0, t1 + 1):
         if sh.known(t):
             seen[t] = seen.get(t - 1, t)
@@ -851,22 +957,22 @@ def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=Non
             cut = bool(hot_at(t))
             v = math.dist(sh.blade(t)[1], sh.blade(t + 1)[1])
             # (the cut has struck and her body springs away: a piece of its end would hang in the air above the crescent it belongs to)
-            gone = hot_at(t) == 2 and t + 1 in fast
-            if (cut or v >= V_LINE) and not gone:
+            gone = hot_at(t) == 2 and t + 1 in fast or cut and gone_at and t >= (gone_at(t) or t + 1)
+            if (cut or v >= V_LINE and key not in CUTS_ONLY and t not in mute) and not gone and t not in DARK.get(key, ()):
                 pcs = sweep(sh, t, WALL, reach=reach) if cut else sweep(sh, t, WALL, LINE_ARC, LINE_STEP)
         if pcs:
             ways[t] = (cut, v, pcs)
             run += pcs
         elif run:
             shut(run)
-            lay(run, EYE_OF.get(key, EYE))
+            lay(run, EYE_OF.get(key, EYE), lift)
             run = []
     for t, (cut, v, pcs) in ways.items():
         col = col_at(t)
         f0 = frame0(v) if cut else 0
         pics = pictures(key, f0) if cut else [dt * LINE_FRAMES // LINE_LIFE for dt in range(LINE_LIFE)]
-        life = len(pics)
         o = t + LAG                                     # the tick it opens on
+        life = min(len(pics), (cut and gone_at and gone_at(t) or o + 99) - o)
         grp = f'{TR}_{uid}_{t}'
         gsel = SEL.format(grp)
         born = max(seen[t] - 1, o - LEAD)
@@ -889,7 +995,12 @@ def trail(out, key, uid, sh, t0, t1, col_at, hot_at=None, cond_at=None, fast=Non
             for tg, pc in looks.items():
                 s_ = gsel if len(looks) == 1 else f'{gsel[:-1]},tag={tg}]'
                 out.at(o + dt, _model_cmd(s_, kind_of(pc['kind'], col, fr, cut, pc['side'], pc['half'])), cond=cond_at(o + dt))
-        out.at(o + life, f'kill {gsel}', cond=cond_at(o + life))
+        # another light takes over (taken()): the pieces are emptied, and removed a tick later. The client takes a removed display away at once,
+        # but draws a new one only from its next tick on: between the two there would be no light at all.
+        late = int(cut and gone_at is not None and gone_at(t) == o + life)
+        if late:
+            out.at(o + life, _model_cmd(gsel, 'empty', kit='rlk:'), cond=cond_at(o + life))
+        out.at(o + life + late, f'kill {gsel}', cond=cond_at(o + life + late))
         rec['pieces'][t], rec['born'][t] = pcs, born
         rec['col'][t], rec['hot'][t], rec['f0'][t], rec['ride'][t], rec['life'][t] = col, cut, f0, ride, life
     for t in sorted(fresh):
@@ -1178,3 +1289,15 @@ def cue_point(clip, t):
     if m[1] < CUE_LOW or on_hat or on_face or not tr['on'][t]:
         return (k[0], k[1] + CUE_OVER, k[2])
     return m
+
+
+CUE_SIDE, CUE_AIR = 1.25, (1.75, 0.45)
+
+
+def cue_beside(clip, t, side=0):
+    """The star of a blow she strikes from high in the air (over her hat, or at its height, it would stand in her HP bar): beside her
+    shoulder, on the side her blade is on at clip tick t (side: -1 / 1 = always her right / left)."""
+    tr = track(clip)
+    t = max(0, min(len(tr['t']) - 1, t))
+    m, k = lerp(tr['b'][t], tr['t'][t], 0.5), tr['k'][t]
+    return (k[0] + math.copysign(CUE_SIDE, side or m[0] - k[0]), CUE_AIR[0], k[2] + CUE_AIR[1])

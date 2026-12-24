@@ -106,7 +106,7 @@ if 'hurt' in PARTS:
     ready(); s.call('rlk:player/kd/force', ctx()); ck('without it player/kd/force still knocks her down', sk('#kd') == 1); s.call('rlk:player/sk/cut', ctx())
 
 # ---------------------------------------------------------------- 오버 드라이브
-POSES = {'rlk:char/motion/' + x for x in ('spawn', 'clip/whole', 'clip/upper', 'clip/steps', 'loco/tick', 'loco/enter', 'yaw', 'cleanup')} | {'rlk:view/face_aim'}
+POSES = {'rlk:char/motion/' + x for x in ('spawn', 'clip/whole', 'clip/upper', 'clip/steps', 'loco/tick', 'loco/enter', 'yaw', 'cleanup', 'turn/cut_on', 'turn/cut')} | {'rlk:view/face_aim', 'rlk:view/face_tg'}
 if 'drive' in PARTS:
     def combo(T):          # the left button all the time: (ticks of the hits, their damage)
         P('comboStep', 0); P('atkCD', 0); HITS.clear(); t0 = s.t; H.place_player(s, 880.5, 10.3); run(T, lambda k: dict(lc=True)); return [x['t'] - t0 for x in HITS], [x['dmg'] for x in HITS]
@@ -186,7 +186,7 @@ if 'leap' in PARTS:
     o = leap(floor=lambda x, z: 201.0 if z > 59.5 else 202.0); ck('the ground a block higher: the impact comes with it', o[-1][0] == 34 and o[-1][2] == 202.0 and len(o) in (32, 33, 34), (o[-1], len(o)))
     o = leap(floor=lambda x, z: 201.0 if z > 59.5 else -900.0); ck('no ground at all: the skill does not hang for ever', o[-1][0] == 34 and len(o) <= 80, len(o))
     o = leap(ceil=203.0); ck('under a ceiling: the same clock', o[-1][0] == 34 and o[-1][2] == 201.0 and len(o) <= 34, (len(o), o[-1]))
-    aim = Ent('marker', (880.5, 202.0, 45.5), (0.0, 0.0), ['rlk_aim']); s.ents.append(aim); r = []
+    aim = Ent('marker', (880.5, 202.0, 45.5), (0.0, 0.0), ['rlk_aim']); s.ents.append(aim); r = []; s.setsc('#fk', 'view', 0)      # combat/face comes before the aim in the game: no movement key
     for z, az, want in ((55.0, 45.5, True), (52.0, 45.5, True), (49.8, 45.5, False), (52.0, 52.5, True), (48.0, 47.5, False)):
         av.pos = [880.5, 201.0, 60.5]; e.tags.discard('rlk_sk_tg'); e.pos = [880.5, 201.0, z]; aim.pos[2] = az; s.call('rlk:player/sk/b2/aim', ctx()); r.append(('rlk_sk_tg' in e.tags) == want); e.tags.discard('rlk_sk_tg')
     ck('the target: the one aimed at or one ahead, up to ten blocks', all(r), r); gone(e, aim, av); pl.tags.add('rlk_body')

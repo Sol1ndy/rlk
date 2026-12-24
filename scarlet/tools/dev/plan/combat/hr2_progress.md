@@ -1,7 +1,7 @@
 # lane H2 (홍련 rebuild: cutscenes, camera, control lock) — progress
 
 Branch `wip/combat-hr2` (from `origin/wip/combat` c7dcc4fbf; merged: H1 interface 15fad96a9, H3 0c762626b, H1 final
-c1e53b116, `origin/wip/combat` 8fe44f516 = fix lane FB + the Opus 5.5 trailer), worktree `<S>/cb/wt_hr2`, pack copy `<S>/rp_hr2`
+c1e53b116, `origin/wip/combat` 8fe44f516 = fix lane FB + the new commit trailer), worktree `<S>/cb/wt_hr2`, pack copy `<S>/rp_hr2`
 (`<S>` = the scratchpad of `h_common.md`). Contract: `hr_design.md` (§8 wins), `hr_brief.md` 「조작 잠금 · 카메라」.
 Owner of FN-cam (`build_mboss_core.py`, `mboss_lib.py`), the RIGLIB look target (`mboss_rig_compile.mjs`),
 `tools/mboss_scarlet/{seq,cam}.py`, the hand-file lines in `tick` / `view/tick` / `lvup/tick`, the suites

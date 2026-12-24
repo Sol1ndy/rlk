@@ -269,7 +269,7 @@ into §8 (the request rows cite them as §8; text unchanged except run_all's not
 ### 12.1 Merges (`git merge --no-ff`, in the lead's order)
 | # | branch | head | merge commit | conflicts |
 |---|---|---|---|---|
-| 4 | `claude/exciting-pascal-ek1vuy` (the work branch; README 0-2 2 ② / 0-8 EULA record only) | 0d65e87 | 3d2370e | none (README only, untouched on `wip/hr`) |
+| 4 | the work branch (README 0-2 2 ② / 0-8 EULA record only) | 0d65e87 | 3d2370e | none (README only, untouched on `wip/hr`) |
 | 5 | `wip/hr-s1k` (S1K kit + arena theme) | 1d2e877 | a0a7dff | none (0 shared paths: S1K 486 files vs `wip/hr` 3 653 since 5d2c3ac) |
 The work branch can now fast-forward to `wip/hr` (0d65e87 is an ancestor).
 
@@ -489,7 +489,7 @@ and J8 (`scarlet_line` `yaw:90`); `test_hwamu` docs lookup.
 3d2370e / a0a7dff the two `--no-ff` merges; 5e6c963 regeneration with the kit and the theme; 00e6489 the gate icon; 78e827f the
 requests + decision 1; eae34a8 the README; 7cc4a0c the suites into `tools/dev/sim/hr` + the sim README; **c3ce75a** a README line
 that began with `#FF3A55)` rewrapped (head). `WT` (`HR/wt_hr`) and `RP` (`HR/rp_hr`, whole pack 62e15a3f…) stay. The work branch
-`claude/exciting-pascal-ek1vuy` (0d65e87) is an ancestor of
+(0d65e87) is an ancestor of
 `wip/hr`, so it can fast-forward. Scratch outside the repository (not committed): this file, `progress.md`, `HR/contract.md` §7,
 `HR/rp_hr/README.md`, the renders `HR/renders/i1b_*.jpg`, the tools in `HR/i1/tools/`.
 

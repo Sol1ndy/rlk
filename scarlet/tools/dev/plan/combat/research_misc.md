@@ -1,6 +1,6 @@
 # research_misc — bow / Yoimiya removal, view removal, pick subtitle gate, late-game TPS
 
-Tree: `/home/user/rlk` @ `2dcc742` (branch `claude/exciting-pascal-ek1vuy`), datapack `roguelike/`, functions under
+Tree: `/home/user/rlk` @ `2dcc742` (the release branch), datapack `roguelike/`, functions under
 `F:` = `roguelike/data/rlk/function/`. Read-only research: nothing in the repo was changed. Measurements were made with a
 scratch harness in `cb/misc/perf/` (section 4.1). Line numbers are for `2dcc742`.
 

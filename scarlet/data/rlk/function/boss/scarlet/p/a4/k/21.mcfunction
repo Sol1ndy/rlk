@@ -1,23 +1,13 @@
 # A4 pattern tick 21
 function rlk:boss/scarlet/core/cam_clear
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.0307f,0.5603f,0.6612f],left_rotation:[0.1301f,-0.0392f,0.0391f,0.99f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_12]
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_13]
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_14,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p7"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_14,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p7"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_15,tag=rlk_hr_trkfbh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanb_p6"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_15,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p6"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_15,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_15,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p6"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_16,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p5"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_16,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_17,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p4"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_17,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p4"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_17,tag=rlk_hr_trkft] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fant_p4"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_18,tag=rlk_hr_trkft] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fant_p3"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_18,tag=rlk_hr_trkfth] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanht_p3"}}
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_14]
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_15]
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_16]
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_17]
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_18]
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_19,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p2"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a4_19,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhr_p2"}}
-summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a4","rlk_hr_trr","rlk_hr_tro","rlk_hr_trl","rlk_hr_trlf","rlk_hr_tr_a4_23","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.0816f,0.7231f,0.1816f],left_rotation:[0.0335f,-0.2755f,-0.2396f,0.9304f],scale:[0f,0.5f,2.0111f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_0","minecraft:custom_model_data":{colors:[16762098]}}}}
-summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a4","rlk_hr_trr","rlk_hr_tro","rlk_hr_trl","rlk_hr_trlf","rlk_hr_tr_a4_23","rlk_hr_tr_i1"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.0434f,0.7303f,0.2425f],left_rotation:[0.0066f,-0.2774f,-0.1483f,0.9492f],scale:[0f,0.5f,1.9386f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_0","minecraft:custom_model_data":{colors:[16762098]}}}}
-scoreboard players set #sw_o hr 1
 execute at @s rotated as @s rotated ~ 0 positioned ^0.02 ^0.517 ^0.82 run function rlk:boss/scarlet/core/sw/rib

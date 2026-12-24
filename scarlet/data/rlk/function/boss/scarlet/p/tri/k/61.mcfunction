@@ -1,12 +1,6 @@
 # TRI pattern tick 61
+execute at @s rotated as @s rotated ~ 0 run function rlk:boss/scarlet/fx/p/moon_cres {c:3}
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.5986f,0.8308f,0.4729f],left_rotation:[-0.3975f,-0.5431f,-0.134f,-0.7274f],scale:[0.44f,0.44f,1.8244f],right_rotation:[0f,0f,0f,1f]}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_58,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p3"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_58,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_p3"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_59,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p2"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_59,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_p2"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_60,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p1"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_60,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_p1"}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_61,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.2716f,1.0059f,0.4214f],left_rotation:[0.179f,0.4428f,-0.1084f,0.8718f],scale:[0.4911f,0.5f,3.3561f],right_rotation:[0f,0.0357f,0f,0.9994f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_61,tag=rlk_hr_tr_i1] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.2846f,0.9963f,0.4279f],left_rotation:[0.1663f,0.5037f,-0.1312f,0.8375f],scale:[0.4444f,0.5f,3.0752f],right_rotation:[0f,0.0623f,0f,0.9981f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_61,tag=rlk_hr_tr_i2] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.3113f,0.9844f,0.4376f],left_rotation:[0.1535f,0.5632f,-0.1525f,0.7975f],scale:[0.3848f,0.5f,2.6926f],right_rotation:[0f,0.0788f,0f,0.9969f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_61,tag=rlk_hr_tr_i3] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.352f,0.9698f,0.4462f],left_rotation:[0.1413f,0.6212f,-0.1718f,0.7514f],scale:[0.3277f,0.5f,2.2929f],right_rotation:[0f,0.0788f,0f,0.9969f]}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_58] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:empty"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_59] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:empty"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_60] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:empty"}}

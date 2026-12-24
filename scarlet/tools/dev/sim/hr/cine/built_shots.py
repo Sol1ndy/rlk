@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """built_shots.py — 홍련's cutscene frames through the cameras AS BUILT, with her real rig and the real actor (fix lane HF-B).
 
-  python3 -I built_shots.py <roguelike> --dbg <debug dp> --rp <rp> --seq intro|cs1|repel60|repel5|ending|event
+  python3 -I built_shots.py <roguelike> --dbg <debug dp> --rp <rp> --seq intro|cs1|repel60|repel5|ending
                             (--ticks a,b,c | --lines | --shots) [--actor skirk] [--ortho az,el,ext] [--stage c|n|e|s|w]
                             [--rec <cache.json>] [--cols 3] [--w 640] [-o out.jpg]
 
@@ -11,7 +11,7 @@ picture is taken from the live camera's VIEWPOINT as the client has it at each t
 pose, 4 b back along its view: seqsim's rec['cam']). Her figure is her rig as built (the rig builder's
 --debug-dp frames hr_dbg/<clip>/<t> of the clip tick the sequence shows) on her body as the sequence moved it; the actor is
 lane H3's (the player rig builder's --cine-debug-dp frames cine_dbg/<clip>/<t> and cine_dbg/spawn_<character>, copied into the
-same debug dp), in the stage frame the actor's root stands in (ST; ST2 from ending 344 and in the coda, char/cine/face).
+same debug dp), in the stage frame the actor's root stands in (ST; ST2 from ending 344, char/cine/face).
 Everything is drawn in that frame (origin 0 0 0, f = +Z, r = -X, u = +Y): no arena blocks, a flat floor.
 
   --ticks   the #sq ticks to draw;  --lines: the first, middle and last tick of every line this sequence plays (api.LINE_AT);
@@ -43,8 +43,8 @@ HERE = Path(__file__).resolve().parent
 SIM = HERE.parent.parent
 sys.path.insert(0, str(HERE.parent / 'h2'))
 CY = 201.0
-ACLIP = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending', 'event': 'coda'}
-FACE2_AT = 344                    # ending: the actor's root has turned to ST2 (char/cine/face 338-350)
+ACLIP = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending'}
+FACE2_AT = 378                    # ending: the actor's root stands on ST2 from this cut on
 HEAD_H = 0.25                     # her head anchor = the centre of the 0.5-b head box
 
 
@@ -52,8 +52,6 @@ def frame_of(seq, rec):
     """The frame the actor stands in at this record: (origin, yaw)."""
     st = rec['stage']
     if seq == 'ending' and rec['sq'] >= FACE2_AT and rec.get('stage2'):
-        st = rec['stage2']
-    if seq == 'event' and rec.get('stage2'):
         st = rec['stage2']
     return st
 
@@ -71,11 +69,9 @@ def render_xyz(st):
     return (-st[0], st[1], st[2])
 
 
-def her_clip(seq, t, branch='ev_give'):
+def her_clip(seq, t):
     if seq == 'intro':
         return ('intro', t) if t < 1290 else ('intro_end', t - 1290)
-    if seq == 'event':
-        return (branch, t)
     return (seq, t)
 
 
@@ -98,7 +94,7 @@ def main():
     ap.add_argument('dp')
     ap.add_argument('--dbg', required=True)
     ap.add_argument('--rp', required=True)
-    ap.add_argument('--seq', required=True, choices=['intro', 'cs1', 'repel60', 'repel5', 'ending', 'event'])
+    ap.add_argument('--seq', required=True, choices=['intro', 'cs1', 'repel60', 'repel5', 'ending'])
     ap.add_argument('--ticks')
     ap.add_argument('--lines', action='store_true')
     ap.add_argument('--shots', action='store_true')
@@ -120,8 +116,7 @@ def main():
     api = importlib.import_module('mboss_scarlet.api')
     SEQ = importlib.import_module('mboss_scarlet.seq')
     seq = {'repel60': 'repel', 'repel5': 'repel'}.get(a.seq, a.seq)
-    run_name = 'ending' if seq == 'event' else a.seq
-    recs = run_records(dp, run_name, a.stage, a.rec)[seq]
+    recs = run_records(dp, a.seq, a.stage, a.rec)[seq]
     tr = SEQ.tracks()[seq]
     lines = {i: (s, t0, n) for i, (s, t0, n) in api.LINE_AT.items() if s == seq or (seq == 'intro' and s == 'intro_end')}
     lines = {i: ((t0 + api.SKIP_T) if s == 'intro_end' else t0, n) for i, (s, t0, n) in lines.items()}

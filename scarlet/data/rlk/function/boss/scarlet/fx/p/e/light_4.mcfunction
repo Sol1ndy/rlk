@@ -2,4 +2,4 @@
 # Internal of p/light, c 4 (macro, storage rlk:hr fx.pa).
 kill @e[type=minecraft:text_display,tag=rlk_hr_gl_pool]
 $scoreboard players set #gs hrFx $(r)
-execute positioned ~ ~ ~ rotated ~ 0 run function rlk:boss/scarlet/fx/e/gl/n/8
+execute positioned ~ ~ ~ rotated ~ 0 run function rlk:boss/scarlet/fx/e/gl/n/9

@@ -71,10 +71,7 @@ execute if score #pt hr matches 60 run function rlk:boss/scarlet/p/tri/k/60
 execute if score #pt hr matches 61 run function rlk:boss/scarlet/p/tri/k/61
 execute if score #pt hr matches 62 run function rlk:boss/scarlet/p/tri/k/62
 execute if score #pt hr matches 63 run function rlk:boss/scarlet/p/tri/k/63
-execute if score #pt hr matches 64 run function rlk:boss/scarlet/p/tri/k/64
-execute if score #pt hr matches 65 run function rlk:boss/scarlet/p/tri/k/65
+execute if score #pt hr matches 64 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_trib4]
 execute if score #pt hr matches 66 run function rlk:boss/scarlet/p/tri/k/66
-execute if score #pt hr matches 67 run function rlk:boss/scarlet/p/tri/k/67
-execute if score #pt hr matches 68 run function rlk:boss/scarlet/p/tri/k/68
-execute if score #pt hr matches 69 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_tri_61]
+execute if score #pt hr matches 68 run function rlk:boss/scarlet/ai/tail
 execute if score #pt hr matches 70 run scoreboard players set #done hr 1

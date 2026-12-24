@@ -12,7 +12,6 @@ execute if entity @s[tag=rlk_cb_k_bar] run return run function rlk:player/def/fx
 execute if entity @s[tag=rlk_cb_k_star] run return run function rlk:player/def/fx/g/x/star
 execute if entity @s[tag=rlk_cb_k_sparks] run return run function rlk:player/def/fx/g/x/sparks
 execute if entity @s[tag=rlk_cb_k_still] run return run function rlk:player/def/fx/g/x/still
-execute if entity @s[tag=rlk_cb_k_bolt] run return run function rlk:player/def/fx/g/x/bolt
 execute if entity @s[tag=rlk_cb_k_mist] run return run function rlk:player/def/fx/g/x/mist
 execute if entity @s[tag=rlk_cb_k_y_ring] run return run function rlk:player/def/fx/g/x/y_ring
 execute if entity @s[tag=rlk_cb_k_y_wave] run return run function rlk:player/def/fx/g/x/y_wave

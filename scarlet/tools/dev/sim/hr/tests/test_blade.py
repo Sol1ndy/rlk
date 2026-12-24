@@ -13,12 +13,13 @@ the pattern's own files play (rig/play/*, rig/state/hidden). It fails when
            a gauntlet cut: the pose shown before it counts
   ahead    any point of a trail card lies, at any instant, where the blade has not been: farther than AHEAD_TOL from every blade
            position shown since the card's tick - 2 (nothing may show where the blade is going to go). In a cut the light goes on beyond
-           the tip, along the blade, to blade.RADIUS from her chest at most: there the blade counts as that long
+           the tip, along the blade or leaning out of the cut's plane (blade.bow_of), to blade.RADIUS from her chest at most: there the
+           blade counts as that long
   removed  any card of round V's drawn path (sw_path / sw_head cards, rlk_hr_swh / swl / swt, core/sw/aim / march / head)
   present  for any hit, a tick from the trail's start to the end of its follow-through without the band on the blade
   size     a band / ribbon / wave thinner than MIN_THICK (its bright core), a piece's rim wall or chord thinner
   life     a piece of a cut that does not change its frame every tick from its first one (blade.frame0) to the last, or is not gone
-           after it; the line of the tip that does not go through its LINE_FRAMES pictures, or is not gone, in LINE_LIFE t; a card alive after the pattern's end; a band that is not killed
+           after it (or on the tick blade.taken names: another light takes over); the line of the tip that does not go through its LINE_FRAMES pictures, or is not gone, in LINE_LIFE t; a card alive after the pattern's end; a band that is not killed
            when its run ends
   cut      a swept piece outside a hit's swing (a wind-up, a recovery: only the thin line of the tip may show there, 12-22f)
   seam     two neighbouring pieces of a cut of which the nearer one (from before her) lies on top: their overlap would show (blade.lay)
@@ -39,7 +40,7 @@ WT = Path(sys.argv[1]).resolve()
 VERBOSE = '-v' in sys.argv[2:]
 sys.path.insert(0, str(WT / 'tools'))
 sys.dont_write_bytecode = True
-from mboss_scarlet import api, blade as B  # noqa: E402
+from mboss_scarlet import api, blade as B, glow as GL  # noqa: E402
 import mboss_hr_fx_light as LT  # noqa: E402
 
 MOD = WT / 'data/rlk/function/boss/scarlet'
@@ -224,6 +225,7 @@ def replay(key, scen):
     scen = {**scen, '#hpp': scen.get('#q_hit', 0), '#q_hit': 0}
     cards, live, plays, hidden, other = [], {}, {}, [], []
     end = None
+    back = clock = None
     for t in sorted(ticks):
         for ln0 in ticks[t]:
             ln = cond_ok(ln0, scen)
@@ -236,7 +238,13 @@ def replay(key, scen):
             if m:
                 plays[t] = m.group(1)
             if ln.endswith('rig/state/hidden'):
-                hidden.append(t)
+                hidden.append((t, None))
+            if ln.endswith('rig/state/normal') and hidden and hidden[-1][1] is None and key not in ('a8', 'a13'):
+                hidden[-1] = (hidden[-1][0], t)             # (q: gone behind her beams, back in the same clip)
+                back = t
+            m = re.match(r'scoreboard players set @s hrRigT (-?\d+)$', ln)
+            if m:
+                clock = (t, int(m.group(1)))
             if re.search(r'#done hr 1$', ln) and end is None:
                 end = t
             if 'rlk_hr_tr' not in ln and 'core/sw/' not in ln and 'rlk_hr_sw' not in ln:
@@ -259,7 +267,9 @@ def replay(key, scen):
                 return [c for c in cards if all(x in c.tags for x in tg) and c.kill is None and c.t <= t]
             if ln.startswith('kill @e[type=minecraft:item_display') and tg:
                 for c in of():
-                    c.kill = t
+                    c.kill = t - (c.models.get(t - 1) == 'empty')      # (emptied on the tick before: gone since then)
+                    if c.kill < t:
+                        del c.models[c.kill]
                 continue
             if ' run data merge entity @s {start_interpolation:0' in ln and tg:
                 body = ln[ln.index('{start_interpolation'):]
@@ -271,7 +281,7 @@ def replay(key, scen):
                         c.models[t], c.cols[t] = lk
                 continue
             m = re.match(r'item modify entity @e\[[^\]]*\] contents \{type:"minecraft:set_components",components:'
-                         r'\{"minecraft:item_model":"rlk:mboss/hr_kit/(\w+)"\}\}$', ln)
+                         r'\{"minecraft:item_model":"rlk:(?:mboss/hr_kit/)?(\w+)"\}\}$', ln)
             if m and tg:
                 for c in of():
                     c.models[t] = m.group(1)
@@ -286,6 +296,10 @@ def replay(key, scen):
         c.cut = c.kill is None or c.kill > end      # alive at the pattern's end: core/pat_end / core/g/end kill it (checked below)
         if c.cut:
             c.kill = end
+    # rig/state/normal starts the running clip again from its tick 0 (rig/tick adds 1 first): the pattern has to put the clip's clock back
+    if back is not None:
+        want = (back, back - max(p for p in plays if p <= back) - 1)
+        assert clock == want, f'{key}: rig/state/normal at tick {back} starts {plays[max(p for p in plays if p <= back)]} again from its tick 0 (hrRigT {clock}, wanted {want})'
     return cards, plays, hidden, other, end
 
 
@@ -299,10 +313,10 @@ class Rig:
             tr = T[clip]
             n, f0 = len(tr['sp']) - 1, tr['f0'] if prev is not None else max(tr['f0'], tr.get('gl', 0))      # (gl: the way in from the glide)
             t1 = segs[i + 1][0] if i + 1 < len(segs) else last
-            hid = min((h for h in hidden if t0 <= h and (h < t1 or i + 1 == len(segs))), default=None)
+            hid, back = min(((h, b or 1e9) for h, b in hidden if t0 <= h and (h < t1 or i + 1 == len(segs))), default=(None, None))
             for t in range(t0, t1 + 1):
                 ct = min(n, t - t0)
-                if hid is not None and t >= hid:
+                if hid is not None and hid <= t < back:
                     s = None
                 elif ct >= f0:
                     s = (tuple(tr['sp'][ct]), tuple(tr['sq'][ct])) if tr['on'][ct] else None
@@ -397,22 +411,23 @@ def seg_dist(P, A, Bv):
 
 
 def swept(rig, t0, tau, step=0.05, ends=None):
-    """the blade lines shown in t0 .. tau: (from, end); ends(u, blade): where the light on it ends (the tip)"""
+    """the blade lines shown in t0 .. tau: (from, end); ends(u, blade): where the light that goes on beyond the tip ends"""
     us = np.arange(max(t0, 0.0), tau + 1e-9, step)
     if len(us) == 0 or us[-1] < tau - 1e-9:
         us = np.append(us, tau)
     bl = [(u, rig.blade(u)) for u in us]
-    bl = [(x[0], ends(u, x) if ends else x[1]) for u, x in bl if x]
+    bl = [s for u, x in bl if x for s in ((x,) if ends is None else (x, (x[1], ends(u, x))))]
     if not bl:
         return None
     return np.array([x[0] for x in bl]), np.array([x[1] for x in bl])
 
 
 # the pattern ticks on which her body dashes, dives or lunges (1.5 b a tick or more): a cut's pieces of before stay where they were swept. What
-# she sweeps within a dash goes along to where she arrives (12-22f); a dive (a4, a10, q's second) winds its light down her way
+# she sweeps within a dash goes along to where she arrives (12-22f); a dive (a4, a10) winds its light down her way
 FAST_T = {'a4': range(17, 21), 'a9': (27, 28), 'a10': (21, 22), 'tri': (13, 14), 'hcut': (25, 26), 'blue': (21, 22), 'kcut': (21, 22), 'mx': (15, 16),
           'q': (*range(17, 21), *range(56, 60))}
-DIVES = {'a4': range(17, 21), 'a10': (21, 22), 'q': range(56, 60)}
+DIVES = {'a4': range(17, 21), 'a10': (21, 22)}
+PLUNGES = {'q': range(56, 60)}                       # the whole cut goes along, its sweeps of before too
 
 
 def fast_of(key):
@@ -432,9 +447,11 @@ def check_trail(lab, key, scen, hits, wind_from=None):
     cards, plays, hidden, other, end = replay(key, scen)
     last = max([c.kill or 0 for c in cards] + [end])
     rig = Rig(plays, hidden, last)
-    def ends(u, bl):                                     # inside a cut the light may reach RADIUS from her chest, along the blade
-        rad = max((B.RADIUS.get((key, i), B.RADIUS.get(key)) or 0.0 for _h, s, _c, c0, i in hits if c0 + s.a <= u <= c0 + s.b), default=0.0)
-        return B.beyond(bl, max(0.0, rad - math.dist(bl[1], B.REACH_FROM)))
+    def ends(u, bl):                                     # inside a cut the light may reach RADIUS from her chest, along the blade or leaning
+        rad, i, s = max(((B.RADIUS.get((key, i), B.RADIUS.get(key)) or 0.0, i, s) for _h, s, _c, c0, i in hits if c0 + s.a <= u <= c0 + s.b),
+                        default=(0.0, 0, None), key=lambda x: x[0])
+        return B.beyond(bl, max(0.0, rad - math.dist(bl[1], B.REACH_FROM)), B.bow_of(key, i, s) if rad else None)
+    taken = B.taken(key, [(h, s, c, None, i, c0) for h, s, c, c0, i in hits])
     body = [c for c in cards if not c.world]
     bands = [c for c in body if c.model.startswith('sw_band')]
     pieces = [c for c in body if c.model.startswith(('sw_fan', 'sw_quad'))]
@@ -450,7 +467,7 @@ def check_trail(lab, key, scen, hits, wind_from=None):
         return int(c.model[-1])
 
     def frames(c):
-        return sum(stay(f) for f in range(f0(c), B.FRAMES)) if c in pieces else B.LINE_LIFE
+        return min(sum(stay(f) for f in range(f0(c), B.FRAMES)), (taken(c.o) or 999) - c.o) if c in pieces else B.LINE_LIFE
 
     def stay(f):                                         # the ticks a piece shows the picture f (in the patterns of phase 2 its threads hang longer)
         return B.LINGER.get(f, 1) if key in B.LINGER_KEYS else 1
@@ -464,14 +481,16 @@ def check_trail(lab, key, scen, hits, wind_from=None):
         o, n = c.o, frames(c)                            # it opens on o and shows a frame a tick, the last one on o + n - 1
         # a cut's pieces ride her model together to its last sweep, so that no step or turn of hers opens a gap between them
         e, dash = o, key not in ('a8', 'a13') and o in fast and o not in DIVES.get(key, ())
-        while c in pieces and e < o + B.FRAMES - f0(c) - 2 and (in_swing(e + 1) and (dash or e + 1 not in fast) or dash and e + 1 in fast):
+        plunge = PLUNGES.get(key, ())
+        while c in pieces and e < o + B.FRAMES - f0(c) - 2 and (in_swing(e + 1) and (dash or e + 1 not in fast or e + 1 in plunge) or dash and e + 1 in fast):
             e += 1
+            dash = dash or e in plunge
         def pic(d):                                      # the picture of its d-th tick: a piece's fill comes in halves (fanh) as long as it has one
             k = [f for f in range(f0(c), B.FRAMES) for _ in range(stay(f))][d] if c in pieces else d * B.LINE_FRAMES // B.LINE_LIFE
             return (c.model.replace('sw_fanh', 'sw_fan') if k >= B.FILL_FRAMES else c.model)[:-1] + str(k)
         want_ = {c.t: c.model, **{o + d: pic(d) for d in range(1, n) if (o + d < c.kill or not c.cut and o + d < o + n) and pic(d) != pic(d - 1)}}
         if (not c.cut and c.kill != o + n) or {t: m for t, m in c.models.items() if t < c.kill} != {t: m for t, m in want_.items() if t < c.kill} \
-                or c.detach != e + 1 and not (c.cut and c.detach is None):
+                or c.detach != e + 1 and not ((c.cut or o + n <= e + 1) and c.detach is None):
             bad.append(c)
     check(not bad, f'{lab}: every piece ({len(pieces)}) and line ({len(lines)}) rides her model to the end of its swing (a line: {B.RIDE_T} t), goes through '
           f'its frames tick by tick and is gone after the last', [(c.model, c.t, c.kill, sorted(c.models.items()), c.detach) for c in bad[:3]])
@@ -533,7 +552,7 @@ def check_trail(lab, key, scen, hits, wind_from=None):
             if c in bands and tau >= c.o and c.shown(tau)[2][0] > 0.01:
                 bl = rig.blade(tau)
                 if bl:
-                    on = seg_dist(P, np.array([bl[0]]), np.array([ends(tau, bl)])).max()
+                    on = seg_dist(P, np.array([bl[0], bl[1]]), np.array([bl[1], ends(tau, bl)])).max()
                     STATS['band'] = max(STATS['band'], on)
                     if on > ON_BLADE_TOL:
                         worst, at = max(worst, 9.0), f'band t{c.t} at {tau}: {on:.3f} b off the blade'
@@ -551,10 +570,14 @@ def check_trail(lab, key, scen, hits, wind_from=None):
         alive |= {c.t + i / 2 for i in range(int((c.kill - c.t) * 2))}
     first = min((c.o for c in bands), default=None)          # (summoned a tick early with no size)
     known = min((x for x in range(end + 1) if rig.blade(x) is not None), default=0)      # (before it: a blend from a pose not known here)
+    hid = [(a, b) for a, b, f in GL.BODY_P1.get(key, ()) if f == 'gone']                    # (she is a ball of light: nothing of her is to be seen)
+    for a, b in hid:
+        on = [(c.o, c.kill) for c in bands if c.o < b and c.kill > a]
+        check(not on, f'{lab}: no light on her blade while she is not to be seen ({a} - {b})', on[:3])
     for h, sw, col, c0, _i in hits:
         lo = max(first or 0, wind_from if wind_from is not None else c0 + sw.w)
         need = [lo + i / 2 for i in range(int((min(c0 + sw.b, end - 1) - lo) * 2) + 1)]
-        miss = [x for x in need if x not in alive and rig.blade(x) is not None]
+        miss = [x for x in need if x not in alive and rig.blade(x) is not None and not any(a <= x < b for a, b in hid)]
         check(first is not None and first <= max(c0 + sw.w, known) and not miss,
               f'{lab} hit@{h}: the trail is on the blade from its wind-up ({c0 + sw.w}; the trail from {first}) to the end of its '
               f'follow-through ({c0 + sw.b})', miss[:4])

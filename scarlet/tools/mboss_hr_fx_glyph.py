@@ -10,8 +10,8 @@ card's own axes, c its colour ('#RRGGBB', multiplied with the picture). What a k
 size, the place and the opacity go over smoothly; the picture and the colour change at the key. life: the age at which the card goes.
 pos / rot: where it stands, as in `execute positioned / rotated`. bb: None = it stands still and is seen from the side it faces only (its
 own +z: turn rot by 180 to show it to somebody behind), 'center' / 'vertical' = turned to the camera. flat: it lies on the ground, its
-top edge ahead. by=True: its size counts in units of the kit score #gs (tenths of a block; set it in a line before; such a card keeps
-its size). tag: one more tag, for whoever wants to find the card again. One card = one display; a preset may use as many as it needs, but they are drawn over each other in the order they are made.
+top edge ahead (roll: turned in its plane, against the clock as seen from above). by=True: its size counts in units of the kit score #gs (tenths of a block; set it
+in a line before; such a card keeps its size); by='w': its width alone does. tag: one more tag, for whoever wants to find the card again. One card = one display; a preset may use as many as it needs, but they are drawn over each other in the order they are made.
 
 Files: fx/e/gl/n/<i> makes card i, fx/e/gl/k/<i> is its life (called once a tick by fx/e/world through fx/e/gl/age). The clock is the
 kit's own (it stands still while the parry's hit stop holds the fight).
@@ -62,13 +62,41 @@ def _place(st, flat, bb, roll):
     sx, sy = w / UNIT, h / UNIT
     off, at = 0.5 / 40 * sx, st['at']
     if flat:                                           # the picture's right = the display's right (-x), its top = ahead (+z)
+        if roll:                                       # (that turn, then laid down)
+            a = math.radians(roll)
+            c, z = math.cos(a / 2) * math.sqrt(0.5), math.sin(a / 2) * math.sqrt(0.5)
+            return (at[0] + off * math.cos(a), at[1], at[2] - off * math.sin(a)), (z, c, c, -z), (sx, sy, 1)
         return (at[0] + off, at[1], at[2]), (0, math.sqrt(0.5), math.sqrt(0.5), 0), (sx, sy, 1)
     a = math.radians(roll)
     return (at[0] - off * math.cos(a), at[1] - off * math.sin(a), at[2]), (0, 0, math.sin(a / 2), math.cos(a / 2)), (sx, sy, 1)
 
 
-def card(keys, life, pos='~ ~ ~', rot='~ 0', bb=None, flat=False, by=False, roll=0, tag=None):
-    """The line that makes one glyph card (see the head of this file)."""
+def _even(states):
+    """The keys (t, state, step) of a card whose opacity shall go evenly over the middle. The byte is signed: on the way from 128 to 127 the
+    client passes 0, so the card would flare up and go out for a moment. Here that one tick is a step (step: this state is there at once), and
+    the next motion starts a tick later: a client that reads two ticks at once would lose the step."""
+    out, hi = [(*states[0], False)], lambda a: round(255 * a) > 127
+    for (t0, s0), (t1, s1) in zip(states, states[1:]):
+        n, up = t1 - t0, hi(s0['a'])
+        if up == hi(s1['a']):
+            out.append((t1, s1, False))
+            continue
+        go = lambda x, y, u: tuple(go(i, j, u) for i, j in zip(x, y)) if isinstance(x, tuple) else round(x + (y - x) * u, 4)
+        at = lambda j: {**s0, **{q: go(s0[q], s1[q], j / n) for q in ('s', 'at', 'a')}}
+        k = max(j for j in range(n) if hi(at(j)['a']) == up)
+        out += [(t0 + j, at(j), j == k + 1) for j in (k, k + 1) if 0 < j < n]
+        out.append((t1, s1, k + 1 == n))
+    i = 0
+    while i < len(out) - 1:
+        (t, st, step), (t1, s1, _) = out[i], out[i + 1]
+        if step:
+            out[i + 1:i + 2] = [(t1, s1, True)] if t1 == t + 1 else [(t + 1, st, False), out[i + 1]]
+        i += 1
+    return out
+
+
+def card(keys, life, pos="~ ~ ~", rot="~ 0", bb=None, flat=False, by=False, roll=0, tag=None, even=True):
+    """The line that makes one glyph card (see the head of this file). even: see _even."""
     st, states = dict(p=None, s=1.0, a=1.0, at=(0, 0, 0), c='#FFFFFF'), []
     for t, k in keys:
         assert set(k) <= set(st), k
@@ -83,7 +111,10 @@ def card(keys, life, pos='~ ~ ~', rot='~ 0', bb=None, flat=False, by=False, roll
            f'text_opacity:{_op(states[0][1]["a"])},shadow:0b,see_through:0b,line_width:1000,brightness:{{sky:15,block:15}},view_range:2f,'
            f'interpolation_duration:0,text:{_text(states[0][1]["p"], states[0][1]["c"])},transformation:{{translation:{fl(tr)},'
            f'left_rotation:{fl(q)},scale:{fl(sc)},right_rotation:[0f,0f,0f,1f]}}}}')
-    ev = []
+    ev, steps = [], set()
+    if even:
+        steps = {t for t, _s, j in _even(states) if j}
+        states = [(t, s) for t, s, _j in _even(states)]
     for i, (t, s) in enumerate(states):
         d = {}
         if i and (s['p'], s['c']) != (states[i - 1][1]['p'], states[i - 1][1]['c']):
@@ -96,10 +127,10 @@ def card(keys, life, pos='~ ~ ~', rot='~ 0', bb=None, flat=False, by=False, roll
                 a, _q, b = _place(s1, flat, bb, roll)
                 d['transformation'] = f'{{translation:{fl(a)},scale:{fl(b)}}}'
             if len(d) > ('text' in d):                 # (the first motion starts a tick after the card is there: the client has to know where it stood)
-                d = {'start_interpolation': '0', 'interpolation_duration': str(t1 - t), **d}
+                d = {'start_interpolation': '0', 'interpolation_duration': '0' if t1 in steps else str(t1 - t), **d}
         if d:
             ev.append((t + 1, '{' + ','.join(f'{k}:{v}' for k, v in d.items()) + '}'))
-    size = tuple(x / 10 for x in sc[:2]) if by else None
+    size = tuple(x / 10 for x in sc[:1 if by == 'w' else 2]) if by else None
     n = SPECS.setdefault((nbt, tuple(ev), life, size), len(SPECS))
     return f'execute positioned {pos} rotated {rot} run function {GL}n/{n}'
 

@@ -2,7 +2,7 @@
 """test_rig.py [--dp ROGUELIKE] [--rp RP] [--rebuild] [-v] — the S2a suite of the 홍련 (Scarlet) rig (run from HR/tests, outside the
 datapack; S2b takes it over with the manifest, api.HANDOVER).
 
-  manifest   api.check_manifest (29 parts in order, the 59 clips with identical len / loop / events / ids, anchors, looks, calls),
+  manifest   api.check_manifest (29 parts in order, the 56 clips with identical len / loop / events / ids, anchors, looks, calls),
              parents / re-parent table == api, the fight clips authored (S2a / lane H1c) and the 8 cine clips (lane H2c), UUIDs, every
              api.RIG_CALLS + play / start per clip + face/set exist, function references, objectives hrRig* only, no negative
              add / remove literals, lowercase ids, budgets (atlas <= 0.15 M px, elements at rest <= 6 500)
@@ -75,7 +75,7 @@ datapack; S2b takes it over with the manifest, api.HANDOVER).
   couplings  cs1 has no petal cards from 560 on (the petal is a screen effect); seq.S0 / SWORD_R == api / manifest
   cine       (HI: hr_design §4.1, test_cine.py's versions on this replay) the 8 clips authored from tools/scarlet_cine.mjs, no
              placeholder, the hat / sword / scabbard / prop states at the §4.1 ticks, the §4.1 hand-overs (repel kick -> ending 0,
-             repel 140 -> idle2, the lead-ins -> g_brim, ending -> ev_give / ev_toast), the lethal kick's seam under the ending's
+             repel 140 -> idle2, the lead-ins -> g_brim), the lethal kick's seam under the ending's
              tick-0 hard cut, the big swings keyed every tick; KNOWN = hi_todo 11's reported items (bounded)
   --rebuild  runs the builder twice: the rig functions, the RP mboss/scarlet files, the atlas and the manifest byte-identical
 """
@@ -157,14 +157,14 @@ try:
     check('manifest: api.check_manifest (parts, 47 clips len / loop / events / ids, anchors, looks, calls)', True)
 except AssertionError as e:
     check('manifest: api.check_manifest', False, str(e))
-NCLIPS = 59          # the rebuilt contract (hr_design §8.2; lane H1's interface: 47 + the 12 fight clips of lane H1c)
+NCLIPS = 56          # the rebuilt contract (hr_design §8.2): 8 of the cutscenes, 12 fight clips of lane H1c, 36 of S2a
 check(f'manifest: {NCLIPS} clips ({len(MAN["clips"])})', len(MAN['clips']) == NCLIPS == len(api.CLIPS))
 check('manifest: parents == api.PARENTS', {p['name']: p['parent'] for p in MAN['parts']} == dict(api.PARENTS))
 check('manifest: the re-parent table == api.REPARENT', {(r['part'], r['look']): r['parent'] for r in MAN['reparent']} == dict(api.REPARENT))
 own = {n: c['owner'] for n, c in MAN['clips'].items()}
 check('manifest: owners == api.CLIP_OWNER', own == dict(api.CLIP_OWNER))
 s2a = [n for n, o in api.CLIP_OWNER.items() if o == 'S2a']
-check(f'manifest: the {len(s2a)} S2a clips are authored', len(s2a) == 39 and all(MAN['clips'][n]['authored'] for n in s2a),
+check(f'manifest: the {len(s2a)} S2a clips are authored', len(s2a) == 36 and all(MAN['clips'][n]['authored'] for n in s2a),
       str([n for n in s2a if not MAN['clips'][n]['authored']]))
 cine = MAN.get('cine_source', '')
 check(f'manifest: the 8 cine clips come from S2b\'s tools/scarlet_cine.mjs or the built-in placeholder ({cine})',
@@ -880,7 +880,7 @@ src_bad = [c for c in CINE if not MAN['clips'][c]['source']]
 check('cine: every cinematic clip names its footage / plan source', not src_bad, src_bad)
 thin = {c: MAN['clips'][c]['key_files'] for c in CINE if MAN['clips'][c]['key_files'] < 12}
 check('cine: every cinematic clip is animated (>= 12 key files each)', not thin, thin)
-ST_ = {c: states(c) for c in CINE + ['ev_give', 'ev_toast', 'idle', 'idle2']}
+ST_ = {c: states(c) for c in CINE + ['idle', 'idle2']}
 # the hat / sword / scabbard / prop states the clips key at the contract's ticks (hr_design §4.1; test_cine.py `states`)
 SC_ = ST_
 st_rows = [
@@ -926,11 +926,10 @@ L_ = lambda c: MAN['clips'][c]['len']      # noqa: E731
 HANDOVER = [('intro', L_('intro'), 'intro_end', 0, None, .03), ('intro_end', L_('intro_end'), 'idle', 0, None, .04),
             ('cs1', L_('cs1'), 'lead60', 0, None, .03), ('lead60', L_('lead60'), 'g_brim', 14, None, .03),
             ('lead5', L_('lead5'), 'g_brim', 14, None, .03), ('lead_re', L_('lead_re'), 'g_brim', 14, None, .03),
-            ('ending', L_('ending'), 'ev_give', 0, None, .03), ('ending', L_('ending'), 'ev_toast', 0, None, .03),
             # the lethal kick (repel 129 -> ending 0) and repel 140 -> idle2: the body; the right hand is reported below
             ('repel', api.ev('repel', 'kick'), 'ending', 0, [a for a in api.ANCHORS if a != 'hand_r'], .03),
             ('repel', L_('repel'), 'idle2', 0, [a for a in api.ANCHORS if a != 'hand_r'], .03),
-            # repel 0 against g_dive's last pose: the head, the chest and the crown (the sword is re-gripped on the dive's line)
+            # repel 0 against g_dive's last pose (the lunge that meets the guard): the head, the chest and the crown
             ('repel', 0, 'g_dive', L_('g_dive'), ['head', 'chest', 'hat_crown'], .25)]
 ho_bad = []
 for a, ta, b, tb, names, tol in HANDOVER:
@@ -948,9 +947,10 @@ st = DP / 'data/rlk/function/boss/scarlet/seq/ending/start.mcfunction'
 m_ = re.search(r'fx/hud/ovl \{g:"(white|black|gold)",in:0,hold:(\d+),out:\d+\}', st.read_text() if st.exists() else '')
 check(f'cine: the seam repel {api.ev("repel", "kick")} -> ending 0 opens under a hard cut (ovl in 0, hold >= 2: {m_.group(0) if m_ else None})',
       m_ is not None and int(m_.group(2)) >= 2)
-# the ending ends in H_POSE's states (= ev_give / ev_toast tick 0)
-h_bad = [k for k in ('Hat', 'Sw', 'Sc', 'face') if ST_['ending'][L_('ending')].get(k) != ST_['ev_give'][0].get(k)]
-check(f'cine: ending {L_("ending")} = ev_give / ev_toast 0 states (hat worn, sword sheathed, scabbard in hand)', not h_bad, h_bad)
+# the ending ends in H_POSE's states
+H_STATES = {'Hat': 'worn', 'Sw': 'sheathed', 'Sc': 'hand'}
+h_bad = [k for k in H_STATES if ST_['ending'][L_('ending')].get(k) != H_STATES[k]]
+check(f'cine: ending {L_("ending")} in the H pose\'s states (hat worn, sword sheathed, scabbard in hand)', not h_bad, h_bad)
 # big swings keyed every tick (README 0-6: the short-way interpolation turns a sparse swing into a stab): the spans lane H2c
 # authors "every tick" in tools/scarlet_cine.mjs - the draws, the hat swing, the slash, the beaten blade, the throw, the kip-ups,
 # the aerial duel, the scabbard swing
@@ -1406,8 +1406,8 @@ if SUPT and DIMS and SKEL:
             if lo > .012:
                 bad['touch'].append(f'{clip} t{t} core {lo:.3f}')
         for t in ticks(sp['air']):
-            if t in ghost:              # (HI) ghost ticks and a one-shot clip's blend-in (repel 0-2: in game the blend from
-                continue                # g_dive's airborne end; this replay has no previous clip) are exempt, as the doc says
+            if t in ghost:              # (HI) ghost ticks and a one-shot clip's blend-in (this replay has no previous clip)
+                continue                # are exempt, as the doc says
             fr, mdl, _ = frames[t]
             # (a partial lying / kneeling root keeps her share on its support: the support pass's airborne height x (1 - w_root))
             lo, need = low_of(fr, mdl, CORE_P), min(.5 * S_LEG * sp['low_ref'][t], .05) * (1 - (sp.get('w_root') or [0] * (t + 1))[t])

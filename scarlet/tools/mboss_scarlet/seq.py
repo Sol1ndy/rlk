@@ -240,8 +240,7 @@ def _row(t0, t1, a, b=None, h=0.0, y0=180.0, y1=None, fr='ST'):
 # (round W, lane WC: w_brief §4.5 / §4.6) her marks for the locks and the exchange: 1.3 b beyond the contact (her torso >= 1.2 b
 # from the actor's; tools/scarlet_cine.mjs ROOTS, tools/player_motion/cine/clips.mjs)
 LOCK_F = 2.25                               # CS1: the lunge to the lock at K1 (f 0.95)
-REPEL_F = 1.95                              # the repel: she lands 1.3 b beyond KR (f 0.65), pulled in to 1.1 for the grab (30-36)
-REPEL_F0 = 1.4                              # round X: her place at tick 0 (1 b up; was 1.0: the torsos 1.4 b apart at 2-3)
+REPEL_F = 1.95                              # the repel: her place from tick 0, 1.3 b beyond KR (f 0.65), where the lunge ends; pulled in to 1.1 for the grab (30-36)
 EX_F = 4.75                                 # the ending: her mark at the clash KE5 (the actor at 2.5)
 AIR_U = 6.5                                 # the fight in the air (206-306): her root's height, seen in close shots against the sky only
 FALL_H = 24                                 # the parting 306-334: her fall from u 5.5 as a parabola (tenths): 0.0245 b/t2, real gravity
@@ -258,7 +257,7 @@ HER = {
     # (84, 180, 220, 276: her mark changes under a cut, CS1_MARKS)
     'cs1': [_row(0, 6, (0, 0, 9)), _row(6, 10, (0, 0, 9), (0, 0, LOCK_F)), _row(34, 50, (0, 0, LOCK_F), (0, 0, 9), 1.2), _row(50, 84, (0, 0, 9)),
             _row(84, 180, (0, 0, 2.8)), _row(180, 220, (0, 0, 9)), _row(220, 276, (0, 0, 6.5)), _row(276, 720, (0, 0, 9))],
-    'repel': [_row(0, 6, (0, 1, REPEL_F0), (0, 0, REPEL_F)), _row(30, 36, (0, 0, REPEL_F), (0, 0, 1.1)), _row(56, 64, (0, 0, 1.1), (0, 0, 1.2)),
+    'repel': [_row(0, 6, (0, 0, REPEL_F)), _row(30, 36, (0, 0, REPEL_F), (0, 0, 1.1)), _row(56, 64, (0, 0, 1.1), (0, 0, 1.2)),
               _row(78, 101, (0, 0, 1.2), (0, 0, 3)), _row(129, 135, (0, 0, 3), (0, 0, 8)), _row(135, 140, (0, 0, 8), (0, 0, 9))],
     # (round W: the bodies a swordfighter's distance apart in the locks; the exchange on the ground instead of the aerial duel)
     'ending': [_row(0, 12, (0, 0, 4.7)), _row(12, 19, (0, 0, 4.7), (0, 0, 2.9)), _row(24, 32, (0, 0, 2.9), (0, 0, 4.1), 0.4),
@@ -429,7 +428,7 @@ def actor_man():
     m = json.loads(api.ACTOR_MANIFEST.read_text(encoding='utf-8'))
     assert m['tags']['root'] in ACTOR_ROOT and m['calls']['spawn'] == 'rlk:char/cine/spawn', (m['tags'], m['calls'])
     assert all(m['clips'][c]['len'] == n for c, n in (('cs0', api.SEQ_LEN['intro']), ('cs1', api.SEQ_LEN['cs1']), ('repel', api.SEQ_LEN['repel']),
-                                                       ('ending', api.SEQ_LEN['ending']), ('coda', api.ACTOR_CLIPS['coda']))), 'actor clip lengths'
+                                                       ('ending', api.SEQ_LEN['ending']))), 'actor clip lengths'
     return m
 
 
@@ -1466,10 +1465,10 @@ def build_repel(W):
     STAGED['repel'] = [(6, 'ST', REPEL_F, 'the lock'), (36, 'ST', 1.1, 'the grab'), (68, 'ST', 1.2, 'back to back'),
                        (101, 'ST', 3.0, 'on her back'), (135, 'ST', 8.0, 'kicked away (60 %)'), (140, 'ST', HER_F, 'the hand-back (60 %)')]
     fx = Post(s)
-    # ---- R0: she drops onto the raised blade: 1 b above ST(0, 0, REPEL_F0) at tick 0, down to f REPEL_F by 6; under a white of two ticks, then
-    # the light of the clash; the picture is tilted, the other way from the grab on
-    drop = mv.add('drop', [cand(floor_pt(REPEL_F0), 'tp @s ~ ~1 ~')], f'R0 her place at tick 0: 1 b above ST(0, 0, {REPEL_F0}), the dive\'s end')
-    land = mv.add('land', [cand(floor_pt(d), glide(6)) for d in (REPEL_F, REPEL_F + 0.5)], f'R0 down onto the blade: f {REPEL_F} by tick 6')
+    # ---- R0: her lunge has met the raised blade: at f REPEL_F from tick 0; under a white of two ticks, then the light of the clash; the picture is
+    # tilted, the other way from the grab on
+    drop = mv.add('drop', [cand(floor_pt(REPEL_F), 'tp @s ~ ~ ~')], f'R0 her place at tick 0: ST(0, 0, {REPEL_F}), the lunge\'s end')
+    land = mv.add('land', [cand(floor_pt(d), glide(6)) for d in (REPEL_F, REPEL_F + 0.5)], f'R0 her weight on the lock: f {REPEL_F} by tick 6')
     s.at(0, K.ovl('white', 0, 1, 2), snd('deflect'))
     fx.look(1, 'talk_wide', 'tilt_lock')
     fx.clash(1, 'clash_open', 22)
@@ -1874,6 +1873,7 @@ def build_ending(W):
     tp9 = mv.turn('turn_back', f'entity {STAGE2} feet', 9, 'the actor', right=True)
     for t in range(e('pivot'), e('pivot', 22)):
         s.at(t, tp9)
+    s.at(1072, RIG_NOW)                                     # (after the turn too: else her model stands at 910's place for the first tick of the shot)
     s.at(e('walk'), FACE_ACTOR2, mv.add('walk', [cand(floor_pt(d, frame='ST2'), glide(e('stop') - e('walk'))) for d in (END_NEAR, 5.5)],
                                         f'E16 the walk-in to {END_NEAR} b (0.075 b/t)'))
     for t in range(e('walk'), e('stop'), 12):

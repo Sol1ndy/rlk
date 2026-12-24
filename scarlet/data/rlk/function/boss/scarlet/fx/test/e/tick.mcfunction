@@ -3,138 +3,180 @@
 execute unless entity @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run return 0
 execute if score #demo hrFx matches 1.. run scoreboard players add #dt hrFx 1
 execute as @e[type=minecraft:item_display,tag=rlk_hr_fx_demo_mv] at @s run tp @s ^ ^ ^0.6
-execute if score #demo hrFx matches 1 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_arc
-execute if score #demo hrFx matches 1 if score #dt hrFx matches 110.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 2 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_ring
-execute if score #demo hrFx matches 2 if score #dt hrFx matches 70.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 3 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_band
-execute if score #demo hrFx matches 3 if score #dt hrFx matches 75.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 4 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_x
-execute if score #demo hrFx matches 4 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 5 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_dome
+execute if score #demo hrFx matches 1 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/moon_ring
+execute if score #demo hrFx matches 1 if score #dt hrFx matches 106.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 2 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/moon_last
+execute if score #demo hrFx matches 2 if score #dt hrFx matches 64.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 3 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/moon_strip
+execute if score #demo hrFx matches 3 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 4 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/moon_silk
+execute if score #demo hrFx matches 4 if score #dt hrFx matches 74.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 5 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/moon_cross
 execute if score #demo hrFx matches 5 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 6 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_vert
-execute if score #demo hrFx matches 6 if score #dt hrFx matches 70.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 7 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_fan
-execute if score #demo hrFx matches 7 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 8 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_wedge
-execute if score #demo hrFx matches 8 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 9 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_ribbon
+execute if score #demo hrFx matches 6 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/moon_dome
+execute if score #demo hrFx matches 6 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 7 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/moon_cres
+execute if score #demo hrFx matches 7 if score #dt hrFx matches 82.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 8 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/moon_fall
+execute if score #demo hrFx matches 8 if score #dt hrFx matches 83.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 9 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/moon_rise
 execute if score #demo hrFx matches 9 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 10 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_line
-execute if score #demo hrFx matches 10 if score #dt hrFx matches 65.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 11 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_cut
-execute if score #demo hrFx matches 11 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 12 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/glint
-execute if score #demo hrFx matches 12 if score #dt hrFx matches 74.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 13 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/star4
+execute if score #demo hrFx matches 10 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_arc
+execute if score #demo hrFx matches 10 if score #dt hrFx matches 110.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 11 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_band
+execute if score #demo hrFx matches 11 if score #dt hrFx matches 75.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 12 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_vert
+execute if score #demo hrFx matches 12 if score #dt hrFx matches 70.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 13 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_fan
 execute if score #demo hrFx matches 13 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 14 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/yellow_tell
-execute if score #demo hrFx matches 14 if score #dt hrFx matches 75.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 15 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ghost_burst
+execute if score #demo hrFx matches 14 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_wedge
+execute if score #demo hrFx matches 14 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 15 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_ribbon
 execute if score #demo hrFx matches 15 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 16 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ghost_trail
-execute if score #demo hrFx matches 16 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 17 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ghost_flash
+execute if score #demo hrFx matches 16 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_line
+execute if score #demo hrFx matches 16 if score #dt hrFx matches 65.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 17 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_cut
 execute if score #demo hrFx matches 17 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 18 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/afterimage
-execute if score #demo hrFx matches 18 if score #dt hrFx matches 60.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 19 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/blink_bubble
+execute if score #demo hrFx matches 18 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/glint
+execute if score #demo hrFx matches 18 if score #dt hrFx matches 74.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 19 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/star4
 execute if score #demo hrFx matches 19 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 20 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/shield_refill
-execute if score #demo hrFx matches 20 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 21 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/pip_break
+execute if score #demo hrFx matches 20 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/yellow_tell
+execute if score #demo hrFx matches 20 if score #dt hrFx matches 75.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 21 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ghost_burst
 execute if score #demo hrFx matches 21 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 22 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/dive_impact
+execute if score #demo hrFx matches 22 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ghost_trail
 execute if score #demo hrFx matches 22 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 23 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/burst_radial
+execute if score #demo hrFx matches 23 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ghost_flash
 execute if score #demo hrFx matches 23 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 24 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/light_column
-execute if score #demo hrFx matches 24 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 25 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/claw_streaks
+execute if score #demo hrFx matches 24 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/afterimage
+execute if score #demo hrFx matches 24 if score #dt hrFx matches 60.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 25 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/blink_bubble
 execute if score #demo hrFx matches 25 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 26 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/dust_ring
+execute if score #demo hrFx matches 26 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/shield_refill
 execute if score #demo hrFx matches 26 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 27 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/kick_flash
+execute if score #demo hrFx matches 27 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/pip_break
 execute if score #demo hrFx matches 27 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 28 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/clash_gold
+execute if score #demo hrFx matches 28 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/dive_impact
 execute if score #demo hrFx matches 28 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 29 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/clash_spark
-execute if score #demo hrFx matches 29 if score #dt hrFx matches 62.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 30 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/clash_arc
-execute if score #demo hrFx matches 30 if score #dt hrFx matches 58.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 31 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/deco_bolt
+execute if score #demo hrFx matches 29 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/light_column
+execute if score #demo hrFx matches 29 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 30 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/dust_ring
+execute if score #demo hrFx matches 30 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 31 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/clash_gold
 execute if score #demo hrFx matches 31 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 32 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/scarlet_line
-execute if score #demo hrFx matches 32 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 33 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/petal_burst
+execute if score #demo hrFx matches 32 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/clash_spark
+execute if score #demo hrFx matches 32 if score #dt hrFx matches 62.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 33 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/scarlet_line
 execute if score #demo hrFx matches 33 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 34 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/petals_drift
+execute if score #demo hrFx matches 34 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/petal_burst
 execute if score #demo hrFx matches 34 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 35 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/petals_wind
+execute if score #demo hrFx matches 35 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/petals_drift
 execute if score #demo hrFx matches 35 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 36 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/petals_heart
+execute if score #demo hrFx matches 36 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/petals_wind
 execute if score #demo hrFx matches 36 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 37 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/motes_warm
+execute if score #demo hrFx matches 37 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/leaves_dark
 execute if score #demo hrFx matches 37 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 38 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/leaves_dark
-execute if score #demo hrFx matches 38 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 39 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/leaves_swirl
-execute if score #demo hrFx matches 39 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 40 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ambient_p1
-execute if score #demo hrFx matches 40 if score #dt hrFx matches 115.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 41 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ambient_p2
-execute if score #demo hrFx matches 41 if score #dt hrFx matches 123.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 42 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ev_glint
+execute if score #demo hrFx matches 38 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ambient_p1
+execute if score #demo hrFx matches 38 if score #dt hrFx matches 115.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 39 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ambient_p2
+execute if score #demo hrFx matches 39 if score #dt hrFx matches 123.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 40 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/hit_cut
+execute if score #demo hrFx matches 40 if score #dt hrFx matches 80.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 41 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/kick_dust
+execute if score #demo hrFx matches 41 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 42 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/dash_petals
 execute if score #demo hrFx matches 42 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 43 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ev_trail
-execute if score #demo hrFx matches 43 if score #dt hrFx matches 59.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 44 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ev_petals
-execute if score #demo hrFx matches 44 if score #dt hrFx matches 78.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 45 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ev_leave
+execute if score #demo hrFx matches 43 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_ball
+execute if score #demo hrFx matches 43 if score #dt hrFx matches 57.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 44 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_ballhit
+execute if score #demo hrFx matches 44 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 45 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_dash
 execute if score #demo hrFx matches 45 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 46 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ev_beam
+execute if score #demo hrFx matches 46 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_dash_k
 execute if score #demo hrFx matches 46 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 47 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ev_wind
+execute if score #demo hrFx matches 47 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_needle
 execute if score #demo hrFx matches 47 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 48 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ev_palm
-execute if score #demo hrFx matches 48 if score #dt hrFx matches 65.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 49 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ev_take
-execute if score #demo hrFx matches 49 if score #dt hrFx matches 75.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 50 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/hit_cut
-execute if score #demo hrFx matches 50 if score #dt hrFx matches 80.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 51 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/kick_dust
-execute if score #demo hrFx matches 51 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 52 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/dash_petals
+execute if score #demo hrFx matches 48 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_disc
+execute if score #demo hrFx matches 48 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 49 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_gust
+execute if score #demo hrFx matches 49 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 50 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_beams
+execute if score #demo hrFx matches 50 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 51 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/flash_blue
+execute if score #demo hrFx matches 51 if score #dt hrFx matches 54.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 52 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ult_white
 execute if score #demo hrFx matches 52 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 53 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/flash_blue
-execute if score #demo hrFx matches 53 if score #dt hrFx matches 54.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 54 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ult_web
-execute if score #demo hrFx matches 54 if score #dt hrFx matches 70.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 55 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ult_burst
+execute if score #demo hrFx matches 53 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ult_web
+execute if score #demo hrFx matches 53 if score #dt hrFx matches 70.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 54 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ult_burst
+execute if score #demo hrFx matches 54 if score #dt hrFx matches 53.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 55 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ult_threads
 execute if score #demo hrFx matches 55 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 56 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/sky_mark
-execute if score #demo hrFx matches 56 if score #dt hrFx matches 57.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 57 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/sky_pillar
-execute if score #demo hrFx matches 57 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 58 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_beam
-execute if score #demo hrFx matches 58 if score #dt hrFx matches 70.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 59 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/light
-execute if score #demo hrFx matches 59 if score #dt hrFx matches 92.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 60 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_petals
-execute if score #demo hrFx matches 60 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 61 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/halo
+execute if score #demo hrFx matches 56 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ult_core
+execute if score #demo hrFx matches 56 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 57 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/sky_mark
+execute if score #demo hrFx matches 57 if score #dt hrFx matches 57.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 58 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/sky_pillar
+execute if score #demo hrFx matches 58 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 59 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/qi_beam
+execute if score #demo hrFx matches 59 if score #dt hrFx matches 70.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 60 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/light
+execute if score #demo hrFx matches 60 if score #dt hrFx matches 92.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 61 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cut_petals
 execute if score #demo hrFx matches 61 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 62 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ghost_in
+execute if score #demo hrFx matches 62 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/halo
 execute if score #demo hrFx matches 62 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 63 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/disc
-execute if score #demo hrFx matches 63 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 64 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/petal_big
-execute if score #demo hrFx matches 64 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 65 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/moon_halo
-execute if score #demo hrFx matches 65 if score #dt hrFx matches 140.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 66 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/lotus
-execute if score #demo hrFx matches 66 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
-execute if score #demo hrFx matches 67 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/seat_rock
-execute if score #demo hrFx matches 67 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 63 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ghost_in
+execute if score #demo hrFx matches 63 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 64 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/a9_burst
+execute if score #demo hrFx matches 64 if score #dt hrFx matches 52.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 65 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/a9_rings
+execute if score #demo hrFx matches 65 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 66 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/a10_star
+execute if score #demo hrFx matches 66 if score #dt hrFx matches 55.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 67 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/a10_fall
+execute if score #demo hrFx matches 67 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 68 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/a10_burst
+execute if score #demo hrFx matches 68 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 69 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/blue_streak
+execute if score #demo hrFx matches 69 if score #dt hrFx matches 51.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 70 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/blue_lance
+execute if score #demo hrFx matches 70 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 71 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/slam
+execute if score #demo hrFx matches 71 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 72 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/sky_bolt
+execute if score #demo hrFx matches 72 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 73 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/grains
+execute if score #demo hrFx matches 73 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 74 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/grab_sparks
+execute if score #demo hrFx matches 74 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 75 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/kick_ring
+execute if score #demo hrFx matches 75 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 76 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/wind_threads
+execute if score #demo hrFx matches 76 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 77 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/silk_ring
+execute if score #demo hrFx matches 77 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 78 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/fire_burst
+execute if score #demo hrFx matches 78 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 79 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/sky_burst
+execute if score #demo hrFx matches 79 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 80 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/ring_in
+execute if score #demo hrFx matches 80 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 81 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/blade_fire
+execute if score #demo hrFx matches 81 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 82 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/lunge_hit
+execute if score #demo hrFx matches 82 if score #dt hrFx matches 50.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 83 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/silk_dash
+execute if score #demo hrFx matches 83 if score #dt hrFx matches 53.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 84 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/cross_beam
+execute if score #demo hrFx matches 84 if score #dt hrFx matches 56.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 85 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/disc
+execute if score #demo hrFx matches 85 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 86 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/petal_big
+execute if score #demo hrFx matches 86 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 87 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/lotus
+execute if score #demo hrFx matches 87 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
+execute if score #demo hrFx matches 88 as @e[type=minecraft:armor_stand,tag=rlk_hr_fx_demo,limit=1] run function rlk:boss/scarlet/fx/test/e/prop/seat_rock
+execute if score #demo hrFx matches 88 if score #dt hrFx matches 90.. run function rlk:boss/scarlet/fx/test/e/end
 schedule function rlk:boss/scarlet/fx/test/e/tick 1t replace

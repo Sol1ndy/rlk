@@ -43,8 +43,10 @@ NOT_LIVING = ('marker', 'item_display', 'block_display', 'text_display', 'intera
 LIVING_KEYS = ('rlk_av', 'rlk_vseat', 'rlk_mb_body', 'rlk_lure', 'rlk_mb_cam', 'rlk_mb_px')
 DISPLAYS = ('item_display', 'block_display', 'text_display')
 # (round Y) the displays a locked sequence shows on purpose: her rig and its decor, the actor, the camera set, a sequence's
-# props / the coda's thrown sword, the kit's effect cards, the glyph cards of the entrance (mboss_scarlet/intro_set.py)
-STAGE_OWN = {'rlk_hr_part', 'rlk_hr_deco', 'rlk_cine_part', 'rlk_mb_camx', 'rlk_mb_cam', 'rlk_hr_sqp', 'rlk_hr_ev', 'rlk_hr_fx', 'rlk_hr_fxf', 'rlk_hr_fxfs', 'rlk_hr_in'}
+# props, the kit's effect cards, the glyph cards of the entrance (mboss_scarlet/intro_set.py), the clods and the light in the
+# actor's leg (seq.py), the light of the cuts laid in a scene
+STAGE_OWN = {'rlk_hr_part', 'rlk_hr_deco', 'rlk_cine_part', 'rlk_mb_camx', 'rlk_mb_cam', 'rlk_hr_sqp', 'rlk_hr_ev', 'rlk_hr_fx', 'rlk_hr_fxf', 'rlk_hr_fxfs', 'rlk_hr_in', 'rlk_hr_clod', 'rlk_hr_legl',
+             'rlk_hr_p_scene'}
 
 
 class SeqSim(CS.CamSim):
@@ -221,7 +223,7 @@ class SeqSim(CS.CamSim):
             nxt = d.get('then')
             self.drive = dict(name=nxt[0], args=nxt[1], t=-1, then=None) if nxt else None
             if nxt:
-                self.step()          # the core starts the next sequence in the same tick (ending -> event)
+                self.step()          # the core starts the next sequence in the same tick
 
     def marker(self, tag):
         e = next((e for e in self.ents if e.alive and tag in e.tags and e.etype == 'marker'), None)
@@ -245,7 +247,7 @@ class SeqSim(CS.CamSim):
 # ---------------------------------------------------------------------------------------------------- setup
 def setup(dp, **kw):
     s, pl = CS.setup(dp, cls=SeqSim, **kw)
-    s.storage.setdefault('rlk:pinv', {}).setdefault('order', [])    # a run's inventory record (the coda's grant reads it)
+    s.storage.setdefault('rlk:pinv', {}).setdefault('order', [])    # a run's inventory record
     return s, pl
 
 

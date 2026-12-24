@@ -19,7 +19,8 @@ scoreboard objectives add pmAirT dummy
 scoreboard objectives add pmAirN dummy
 scoreboard objectives add pmStall dummy
 scoreboard objectives add pmLegY dummy
-scoreboard objectives add pmDir dummy
+scoreboard objectives add pmLg dummy
+scoreboard objectives add pmTrn dummy
 scoreboard objectives add pmPX dummy
 scoreboard objectives add pmPZ dummy
 scoreboard objectives add pmYV dummy
@@ -56,6 +57,7 @@ scoreboard objectives remove pmStep
 scoreboard objectives remove pmRigChar
 scoreboard objectives remove pmLocMode
 scoreboard objectives remove pmWantMode
+scoreboard objectives remove pmDir
 scoreboard objectives remove pmLocT
 scoreboard objectives remove pmLocAcc
 scoreboard objectives remove pmLocSpeed

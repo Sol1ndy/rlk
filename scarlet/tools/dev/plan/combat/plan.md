@@ -6,7 +6,7 @@
 
 ## 가지와 통합
 - 통합 가지 `wip/combat`(2dcc742 + 계획 문서). 각 작업은 `wip/combat-<lane>` 에서 하고, 검사를 통과한 단계마다 그 가지를 GitHub 에
-  올린다(사용자 허락: wip/*). 끝나면 리드가 `wip/combat` 으로 합친다. 릴리스 때만 `claude/exciting-pascal-ek1vuy` 로.
+  올린다(사용자 허락: wip/*). 끝나면 리드가 `wip/combat` 으로 합친다. 릴리스 때만 릴리스 가지로.
 - 공용 서버 검사: `RLK_DEV=/tmp/claude-0/-home-user-rlk/2f5e7b47-ba2f-58bc-b880-1598991e2f8e/scratchpad bash <wt>/roguelike/tools/dev/loadcheck.sh <wt>/roguelike <tag>`
   (서버 · JDK 25 준비됨; 한 번에 한 서버, 잠금이 줄 세움).
 
@@ -36,8 +36,7 @@
 ## 공통 규칙
 README 0-6 의 사용자 규칙 전부(팁 문구 금지 · 바닐라 소리 · 바닥 아래 금지 · 블록 속 순간이동 금지 · 소문자 id · 실제 게임 함정 …),
 생성 출력은 손으로 고치지 않고 생성기에서 고쳐 다시 만듦(0-4), 두 번 만들어 같아야 함, 다른 보스의 생성 출력은 그 레인의 의도된 변경만,
-스위트 · `run_all.sh`(0-9 의 알려진 실패만) · `check_mboss_pack` 0 · loadcheck 0. 커밋 끝 두 줄은 정확히
-`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` / `Claude-Session: https://claude.ai/code/session_019wi9c7roqDDkFi2TvFWw6G`.
+스위트 · `run_all.sh`(0-9 의 알려진 실패만) · `check_mboss_pack` 0 · loadcheck 0. 커밋 끝 두 줄은 리드가 준 그대로.
 컨테이너가 다시 시작될 수 있으니 진행 기록(`<lane>_progress.md`, 이 폴더)을 늘 최신으로 두고, 검사를 통과한 단계마다 커밋 · 푸시.
 
 ## 정기 보고

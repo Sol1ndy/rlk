@@ -25,28 +25,31 @@ POOL_R = {                                   # (blocks) where that says nothing,
     # the grab
     ('q', 0): 3.0, ('q', 3): 3.4,
 }
+LOW = {'rings': 0.30, 'mx': 0.30}            # blocks over the floor in the place of LIGHT_H: these cuts mow the reeds
 
 # her body as light: (from tick, to tick, form); it is her own again at `to`. In phase 2 a hit inside a window blazes up (ghost_cut).
 BODY_P1 = {
     # the golden burst and the golden plunge
     'a9': [(8, 16, 'gold'), (18, 28, 'pink')], 'a10': [(10, 22, 'gold')],
     # the golden dashes
-    'hcut': [(8, 27, 'pink')], 'kcut': [(3, 10, 'gold'), (10, 23, 'pink')],
+    'hcut': [(5, 8, 'pink'), (8, 9, 'fade1'), (9, 10, 'fade2'), (10, 19, 'gone'), (19, 21, 'ghost_cut'), (21, 30, 'pink')],
+    'kcut': [(3, 10, 'gold'), (10, 17, 'pink'), (17, 23, 'ghost_cut')],
     # the turning rings, the three crescents
     'rings': [(8, 50, 'pink')], 'tri': [(32, 37, 'deep'), (37, 66, 'pink')],
     # the great attack
-    'ult': [(40, 47, 'pink')],
+    'ult': [(40, 47, 'pink'), (47, 56, 'ghost')],
 }
 BODY_P2 = {
     # the golden burst and the golden plunge
     'a9': [(18, 28, 'ghost')], 'a10': [(10, 22, 'gold')],
     # the golden dashes
-    'hcut': [(6, 31, 'ghost')], 'kcut': [(3, 10, 'gold'), (10, 23, 'ghost')],
+    'hcut': [(5, 8, 'ghost'), (8, 9, 'fade1'), (9, 10, 'fade2'), (10, 19, 'gone'), (19, 21, 'ghost_cut'), (21, 31, 'ghost')],
+    'kcut': [(3, 10, 'gold'), (10, 23, 'ghost')],
     # the turning rings, the three crescents, the violet cross, the hanging moons
     'rings': [(8, 60, 'ghost')], 'tri': [(32, 37, 'deep'), (37, 66, 'ghost')],
     'mx': [(14, 19, 'ghost'), (26, 32, 'ghost')], 'nb': [(8, 45, 'ghost')],
     # the great attack
-    'ult': [(20, 24, 'ghost'), (26, 37, 'ghost'), (44, 48, 'ghost')],
+    'ult': [(20, 24, 'ghost'), (26, 37, 'ghost'), (44, 56, 'ghost')],
 }
 CUT_LIGHT = (1, 2)                           # ghost_cut from a hit - 1 to a hit + 2
 
@@ -77,9 +80,9 @@ def body(pb, key, hits):
         pb.cancel_lines.append(S.gate(f'as {S.BODY}', B.FORM_OFF))
 
 
-def ground(r, c, pos=S.AT_BODY):
+def ground(r, c, pos=S.AT_BODY, h=LIGHT_H):
     """the lines of a pool of light (r blocks) on the ground under pos"""
-    return S.fx('light', pos=f'{pos} positioned ~ {S.num(CY + LIGHT_H, 2)} ~', r=round(10 * r), c=c)
+    return S.fx('light', pos=f'{pos} positioned ~ {S.num(CY + h, 2)} ~', r=round(10 * r), c=c)
 
 
 def hit_lights(at, key, hits, cond=None):
@@ -96,6 +99,7 @@ def hit_lights(at, key, hits, cond=None):
         else:
             pos = S.AT_BODY + ('' if _of(ROUND, key, idx) else f' positioned ^ ^ ^{AHEAD}')
         big = key in BIG
-        lines = ground(r, 2, pos) if big else [S.gate(P1, x) for x in ground(r, 1, pos)] + [S.gate(P2, x) for x in ground(r, 3, pos)]
+        low = LOW.get(key, LIGHT_H)
+        lines = ground(r, 2, pos, low) if big else [S.gate(P1, x) for x in ground(r, 1, pos, low)] + [S.gate(P2, x) for x in ground(r, 3, pos, low)]
         lines += S.fx('cut_petals', pos=f'{pos} positioned ~ ~1.1 ~')
         at(h, [S.gate(cond, x) for x in lines] if cond else lines)

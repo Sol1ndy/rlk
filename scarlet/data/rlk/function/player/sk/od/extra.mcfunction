@@ -8,6 +8,10 @@ execute unless score #odA sk matches 100.. run return 0
 scoreboard players remove #odA sk 100
 execute if score @s atkCD matches 1.. run scoreboard players remove @s atkCD 1
 execute if score @s pmClip matches 1..4 run function rlk:char/motion/clip/tick
+# 걸음과 몸 돌리기도 한 틱 더
+execute if score @s pmClip matches 1..4 run function rlk:combat/lunge_tick
+execute if score @s pmTrn matches 1.. run function rlk:char/motion/turn/cut
+execute if entity @e[tag=rlk_av,limit=1] run function rlk:char/motion/yaw
 execute if score @s pmArcT matches 1.. run function rlk:char/motion/arc/tick
 execute if score @s pmClip matches 1..4 run function rlk:char/motion/arc/cue
 execute if score @s atkHit matches 1.. run function rlk:combat/hit_tick

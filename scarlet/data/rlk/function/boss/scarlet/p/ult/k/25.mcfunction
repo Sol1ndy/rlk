@@ -1,4 +1,6 @@
 # ULT pattern tick 25
+posteffect remove @a[tag=player,scores={dead=0}] rlk:ult_a
+posteffect add @a[tag=player,scores={dead=0}] rlk:ult_a
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ultb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.9145f,1.0491f,0.0687f],left_rotation:[-0.5213f,-0.6214f,-0.4777f,-0.3374f],scale:[0.44f,0.44f,1.6644f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_21,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v5"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_21,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v5"}}

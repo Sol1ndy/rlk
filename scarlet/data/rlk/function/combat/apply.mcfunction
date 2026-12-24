@@ -6,6 +6,8 @@
 # 중간보스: 쓰러지는 중에는 아무 피해도 받지 않음, 무적(rlk_mb_inv: 등장 · 모듈의 무적 동작)은 진짜 피해(#trueDmg)만 받음
 execute if entity @s[tag=rlk_mb_dying] run return 0
 execute if entity @s[tag=rlk_mb_inv] unless score #trueDmg tmp matches 1 run return 0
+# 낙월 사선(패턴 17)으로 떠 있는 동안(발 높이 2.2칸)의 기본 공격: 1 · 2타는 그녀 밑으로 들어간 3칸 안에서만, 3타(한 바퀴, 방향 마커 없음)는 닿지 않는다. 4타와 스킬은 제 거리대로
+execute if score #basic tmp matches 1 if entity @s[tag=rlk_mb_scarlet] if score #pat hr matches 17 if score #pt hr matches 8..41 unless entity @e[tag=rlk_melee_origin,distance=..3] unless entity @a[scores={atkStep=3}] run return 0
 scoreboard players set #hitLanded tmp 1
 # 중간보스 몸체: 이번 타격을 모듈에 알림(점수만 바꿈, 재귀 금지)
 execute if entity @s[tag=rlk_mb_body] unless score #trueDmg tmp matches 1 run function rlk:mboss/d/on_hit

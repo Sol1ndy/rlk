@@ -23,6 +23,7 @@
          keep='<자리>' 를 더하면 그 패스가 그린 것을 다음 프레임까지 그 자리에 남긴다: 그 패스와 뒤의 패스가 more 로 읽으면 지난 프레임의 그림이다(얼린 그림).
          처음 걸린 프레임의 그 자리에는 무엇이 있을지 모르므로, 쓰는 쪽이 시계를 보고 그 프레임 전에 한 번은 그려 둔다
   more   {샘플러: 자리}: pre 가 그려 둔 자리를 본 패스에서 읽는다
+  head   이 효과의 .fsh 앞에 놓을 GLSL 을 주는 함수: 표나 함수를 두 효과가 함께 쓸 때
 
 변형: .fsh 에 `#define` 몇 줄과 `//@use <다른 .fsh 의 이름>` 한 줄만 적으면 그 자리에 그 파일의 글이 들어간다(부딪힘 빛 clash 의 여러 크기).
 
@@ -59,7 +60,7 @@ def load():
     for n, e in effects.items():
         assert NAME.fullmatch(n), n
         assert (SRC / f'{n}.fsh').is_file(), f'{n}: tools/post_fx/{n}.fsh 가 없다'
-        assert set(e) <= {'depth', 'clock', 'catch', 'tex', 'pre', 'more', 'note'}, (n, sorted(e))
+        assert set(e) <= {'depth', 'clock', 'catch', 'tex', 'pre', 'more', 'head', 'note'}, (n, sorted(e))
         assert set(e.get('tex', {}).values()) <= set(textures), f'{n}: TEXTURES 에 없는 그림'
     return effects, textures, files
 
@@ -75,8 +76,8 @@ def inputs_of(e, more):
     return out + [(s, {'target': t, 'bilinear': True}) for s, t in more.items()]
 
 
-def shader(name, inputs):
-    """셰이더 하나의 글: 머리 + tools/post_fx/<이름>.fsh"""
+def shader(name, inputs, head=''):
+    """셰이더 하나의 글: 머리 + head + tools/post_fx/<이름>.fsh"""
     s = [f'uniform sampler2D {k}Sampler;' for k, _ in inputs]
     s += ['', 'layout(std140) uniform SamplerInfo {', '    vec2 OutSize;', *[f'    vec2 {k}Size;' for k, _ in inputs], '};', '',
           'layout(location = 0) in vec2 texCoord;', '', 'layout(location = 0) out vec4 fragColor;', '']
@@ -85,7 +86,7 @@ def shader(name, inputs):
     body = (SRC / f'{name}.fsh').read_text(encoding='utf-8')
     body = re.sub(r'^//@use (\w+)$', lambda m: (SRC / f'{m[1]}.fsh').read_text(encoding='utf-8'), body, flags=re.M)      # 같은 효과의 변형: 앞의 #define 만 다르다
     assert '#version' not in body and '#include' not in body and 'SamplerInfo' not in body, f'{name}.fsh: 머리는 생성기가 붙인다'
-    return '\n'.join([*HEAD, *s]) + body.rstrip('\n') + '\n'
+    return '\n'.join([*HEAD, *s]) + head + body.rstrip('\n') + '\n'
 
 
 def blit(a, b):
@@ -96,6 +97,7 @@ def blit(a, b):
 def chain(name, e, sizes):
     """({셰이더 이름: 글}, post_effect JSON)"""
     targets, passes, shaders = {'swap': {}}, [], {}
+    head = e['head']() if 'head' in e else ''
     if e.get('clock'):
         targets['clock'] = {'width': 2, 'height': 1, 'persistent': True}
         targets['clock_new'] = {'width': 2, 'height': 1}
@@ -108,7 +110,7 @@ def chain(name, e, sizes):
         assert NAME.fullmatch(frag) and set(more.values()) <= set(targets), (name, frag, more)
         targets.setdefault(out, dict(zip(('width', 'height'), size)) if size else {})
         inp = inputs_of(e, more)
-        shaders[frag] = shader(frag, inp)
+        shaders[frag] = shader(frag, inp, head)
         passes.append({'vertex_shader': VERTEX, 'fragment_shader': f'rlk:post/{frag}', 'output': out, 'inputs': [
             {'sampler_name': k, **v, **(dict(zip(('width', 'height'), sizes[v['location'][4:]])) if 'location' in v else {})} for k, v in inp]})
         if keep:

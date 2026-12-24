@@ -75,6 +75,7 @@ void main() {
     }
     // rlk: the glowing body falls apart into grains that stream upward
     else if (rlkGone > 0.5) {
+        if (rlkGone > 6.5) discard;      // nothing is left of it
         vec3 cell = floor(vec3(rlkPos.x, rlkPos.y - 0.09 * rlkGone, rlkPos.z) / vec3(0.045, 0.07, 0.045));
         if (fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453) < rlkGone * 0.13) discard;
     }

@@ -7,11 +7,11 @@ execute if score #pt hr matches 43..45 run function rlk:boss/scarlet/ai/tail_ste
 execute if score #pt hr matches 2 run function rlk:boss/scarlet/p/a4/k/2
 execute if score #pt hr matches 3 run function rlk:boss/scarlet/p/a4/k/3
 execute if score #pt hr matches 4 run function rlk:boss/scarlet/p/a4/k/4
-execute if score #pt hr matches 5 run function rlk:boss/scarlet/p/a4/k/5
+execute if score #pt hr matches 5 as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.5797f,1.9651f,-0.3203f],left_rotation:[-0.7757f,0.2298f,-0.1669f,0.5636f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 6 run function rlk:boss/scarlet/p/a4/k/6
-execute if score #pt hr matches 7 run function rlk:boss/scarlet/p/a4/k/7
-execute if score #pt hr matches 8 run function rlk:boss/scarlet/p/a4/k/8
-execute if score #pt hr matches 9 run function rlk:boss/scarlet/p/a4/k/9
+execute if score #pt hr matches 7 as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.5344f,1.9084f,-0.5065f],left_rotation:[-0.8548f,0.2613f,-0.1311f,0.4288f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 8 as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.5195f,1.9248f,-0.5445f],left_rotation:[-0.8585f,0.2625f,-0.1288f,0.4214f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 9 as @e[type=minecraft:item_display,tag=rlk_hr_tr_a4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.5047f,1.9412f,-0.5824f],left_rotation:[-0.8621f,0.2636f,-0.1265f,0.4139f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 10 run function rlk:boss/scarlet/p/a4/k/10
 execute if score #pt hr matches 11 run function rlk:boss/scarlet/p/a4/k/11
 execute if score #pt hr matches 12 run function rlk:boss/scarlet/p/a4/k/12

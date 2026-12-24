@@ -5,7 +5,7 @@ scoreboard players reset * snd
 execute unless data storage rlk:config {installed:1b} run return 0
 # ===== 'player' 태그 보유자만 시스템 적용. 2명 이상이면 전원 태그 제거 (인벤/아이템 저장소가 1인 기준) =====
 execute store result score #pcount tmp if entity @a[tag=player]
-# 태그를 잃으면 player/swing/tick 이 더 돌지 않으므로 휘두르기 느려짐(1인칭 점프 수정자)을 먼저 푼다
+# 태그를 잃으면 player/swing/tick 이 더 돌지 않으므로 휘두르기 잠금(1인칭 점프 수정자)을 먼저 푼다
 execute if score #pcount tmp matches 2.. as @a[tag=player] run function rlk:player/swing/release
 # 연출 카메라에 잡혀 있던 플레이어(mboss/cam/hold, 태그 rlk_mb_camh)도 이 길에서는 아래 줄이 돌지 않으므로 여기서 풀어 준다
 execute if score #pcount tmp matches 2.. as @a[tag=rlk_mb_camh] run function rlk:mboss/cam/release
@@ -31,7 +31,7 @@ execute if score #dgBox cb matches 1 if score #now cb >= #dgKill cb run function
 # 시점 시스템(숄더뷰): 몸(rlk_body) 정하기 · 아바타 이동 · 카메라. 플레이어가 없으면 아바타 정리
 # 이전 틱 피격의 남은 넉백을 카메라 갱신 전에 적용
 execute as @e[tag=rlk_plkb] run function rlk:player/knockback/tick
-# 평타 휘두르기 느려짐(swHold): 이번 틱의 이동(view/move, 1인칭 점프 속성)보다 먼저 atkCD 에서 다시 구한다
+# 평타를 휘두르는 동안의 잠금(swHold): 이번 틱의 이동(view/move, 1인칭 점프 속성)보다 먼저 다시 구한다
 execute as @a[tag=player] run function rlk:player/swing/tick
 execute as @a[tag=player] run function rlk:view/tick
 execute unless entity @a[tag=player,limit=1] if entity @e[tag=rlk_view,limit=1] run kill @e[tag=rlk_view]
@@ -93,7 +93,6 @@ execute if entity @e[type=minecraft:item,limit=1] run function rlk:cleanup_groun
 
 # 눈앞 atkBlock/atkStrike 인터랙션 유지 + 좌클릭 폴링(공격). 우클릭(베타 스킬)은 맨 앞의 player/def/input 이 받는다
 execute as @a[tag=player] run function rlk:combat/atkblock_manage
-scoreboard players set #ptk tmp 0
 # 닷지 방향용 이전 위치 저장(다음 틱 델타)
 # round Z (레인 ZE): 몸(마네킹 아바타 또는 플레이어)의 NBT 전체를 두 번 읽던 것을, 몸의 자리에 잠깐 세운 표식의 Pos 한 번으로(player/dash_prev)
 execute if entity @a[tag=player,limit=1] at @e[tag=rlk_body,limit=1] summon minecraft:marker run function rlk:player/dash_prev

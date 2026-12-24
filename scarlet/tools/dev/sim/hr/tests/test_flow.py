@@ -7,7 +7,7 @@ who answers her: a perfect parry (F at h - 1) for every parry cue, nothing else 
   CS0 (locked 1440 t) -> P1 (patterns, the gauge, landed hits on her, a groggy) -> the 60 % floor -> CS1 (locked 720 t) ->
   lead60 -> G1 cleared by five perfect parries -> repel {at:60} (locked 140 t, three 15 ‰ steps) -> P2 (+3 balance) ->
   the 5 % floor -> lead5 -> G2 failed (no parry: the instant death) -> Ronova's revive -> the stance -> lead_re -> G2 cleared
-  -> repel {at:5} (the kill at the kick) -> the ending (1372 t) -> the coda (120 t) -> the reward
+  -> repel {at:5} (the kill at the kick) -> the ending (1372 t) and its tail under the black (16 t) -> the end of the fight
 
 and two branches taken from copies of that run: G1 failed (50 % hit, P2 at T + 240) and the lock's exit paths inside CS1
 (player death, Ronova's revive, /reload, a relog, the framework's abort, uninstall): the player is released at the avatar in
@@ -201,6 +201,7 @@ ck(f'G1 cleared by perfect parries ({len(pp)} perfect of the cuts): the repel {{
 mark(s, 'repel {at:60}')
 c0 = hp(s)[0]
 s.setsc(('e', H.body_of(s).id), 'bal', 4)     # (so that the + 3 after the repel shows)
+s.setsc(('e', H.body_of(s).id), 'balT', 0)    # (and no pip of her own recovery comes in the meantime)
 b0 = H.bal(s)
 ok, held = run_until(s, lambda s: ph(s) == PH['p2'], L['repel'] + 10, each=heal)
 c1, m = hp(s)
@@ -257,11 +258,13 @@ ck(f'the repel {{at:5}}: the kill at its kick ({api.ev("repel", "kick")}), locke
    (api.ev('repel', 'kick'), api.ev('repel', 'kick') + 1) and held >= s.t - t1 - 2, (s.t - t1, held))
 mark(s, 'the kill -> the ending')
 t1 = s.t
-ok, held = run_until(s, lambda s: (H.mb(s, '#mbLive') or 0) == 0, L['ending'] + L['event'] + 60, each=heal)
-ck(f'the ending + the coda run under one lock to the reward ({held} t held of {s.t - t1})', ok and
-   L['ending'] + L['event'] - 10 <= held <= L['ending'] + L['event'] + 4, (held, s.t - t1))
+s.cache.setdefault('rlk:boss/scarlet/reward', [])      # (roguelike/ calls it at the end; it is not in this pack)
+END = L['ending'] + api.END_TAIL['len']
+ok, held = run_until(s, lambda s: (H.mb(s, '#mbLive') or 0) == 0, END + 300, each=heal)      # (the death time is the registry's: roguelike/ has its own)
+ck(f'the ending and its tail run under one lock to the end of the fight ({held} t held of {s.t - t1})', ok and
+   END - 10 <= held <= END + 4, (held, s.t - t1))
 run_until(s, lambda s: False, 3)
-clean_ok(s, 'after the coda')
+clean_ok(s, 'after the ending')
 mark(s, 'the fight is over')
 # the cost (README 0-5: a fight tick's mean <= Apep's ~830): per phase / sequence of this run, the heaviest ticks named
 by = {}

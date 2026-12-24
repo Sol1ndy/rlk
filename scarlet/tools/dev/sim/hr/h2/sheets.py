@@ -59,7 +59,6 @@ ACTOR_SHIFT = {
                (90, (0, 0, -0.6)), (94, (0, 0, -0.6)), (104, (0, 0, -1.5)), (118, (0, 0, -1.5)), (124, (0, 0, 1.0)),
                (150, (0, 0, 1.0)), (188, (0, 0, 2.5)), (304, (0, 0, 2.5)), (310, (0, 0, 1.9)), (315, (0, 0, 1.45)),
                (328, (0, 0, 0))],          # (round W: the exchange on the ground at 2.5, pushed off to 1.9, backs off home by 328)
-    'event': [(0, (0, 0, 0))],
 }
 ACTOR_POSE = {'cs1': [(664, 694, 'kneel')], 'ending': [(104, 116, 'crouch')]}
 # her posture per beat (her body position is the sequence's own; the clip gives the pose)
@@ -68,7 +67,6 @@ HER_POSE = {
     'cs1': [],
     'repel': [(101, 133, 'lie')],
     'ending': [(0, 10, 'lie'), (334, 340, 'crouch')],
-    'event': [],
 }
 HEAD = {'stand': 1.73, 'sit': 1.37, 'crouch': 1.05, 'kneel': 1.0}   # the rig's head anchor: standing 1.73, seated 1.37
 ROCK_UNTIL = 1052           # CS0: the seat rock is there until she steps off it
@@ -95,16 +93,14 @@ def actor_state(seq_name, rec):
     st = rec['stage']
     if key == 'ending' and t >= 338 and rec['stage2']:
         st = rec['stage2']
-    if key == 'event' and rec['stage2']:
-        st = rec['stage2']
     if st is None:
         return None
     r, u, f = lerp_keys(ACTOR_SHIFT[key], t)
     return world_of(st, r, u, f), st[1], pose_of(ACTOR_POSE, key, t)
 
 
-CLIP_OF = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending', 'event': 'coda'}
-FACE2_AT = 344              # ending: the actor's root is turned to ST2 over 338-350 (char/cine/face)
+CLIP_OF = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'ending': 'ending'}
+FACE2_AT = 378              # ending: the actor's root stands on ST2 from this cut on
 _MAN = {}
 
 
@@ -119,8 +115,6 @@ def manifest(dp):
 def actor_frame(key, rec):
     st = rec['stage']
     if key == 'ending' and rec['sq'] >= FACE2_AT and rec['stage2']:
-        st = rec['stage2']
-    if key == 'event' and rec['stage2']:
         st = rec['stage2']
     return st
 
@@ -168,6 +162,8 @@ def head_of(pos, yaw, posture):
 
 VIS_MIN = 0.5               # a subject's stand-in must show at least half of what it would with nothing before it
 NEAR_MIN = 0.3              # the lens is never nearer than this to a figure
+CLOSE = ('I8', 'I9', 'I13')     # ... but in these on purpose: with her eyes, over her shoulder, her face alone
+HANDS = ('I7',)             # her hands: her head is out of the picture on purpose
 FIELD_PLANTS = ('minecraft:short_dry_grass', 'minecraft:tall_dry_grass', 'minecraft:crimson_roots')
 PLANT_NEAR = 0.5            # a plant of the field nearer than this to the lens always counts as hiding
 
@@ -191,7 +187,7 @@ STAGES = {
     'w': (Q.polar(24.0, 270), Q.polar(24.0, 285)),
 }
 PLAN = {'intro': ('intro', None, None), 'cs1': ('cs1', None, None), 'repel60': ('repel', {'at': 60}, None),
-        'repel5': ('repel', {'at': 5}, None), 'ending': ('ending', None, ('event', None))}
+        'repel5': ('repel', {'at': 5}, None), 'ending': ('ending', None, None)}
 
 
 def frame_ticks(track):
@@ -253,7 +249,7 @@ def frames_of(dp, name, stage, arenas, img=True, w=320):
             if name == 'repel5' and t > 129:
                 continue
             (eye, rot) = rec['cam'][shot.cam]
-            look = 'crimson' if (sn in ('repel', 'ending', 'event') or (sn == 'cs1' and t >= 664)) else 'moon'
+            look = 'crimson' if (sn in ('repel', 'ending') or (sn == 'cs1' and t >= 664)) else 'moon'
             ar = arenas[look]
             hp, hy, hpose = her_state(sn, rec)
             boxes = SH.fig_boxes('her', hp, hy, hpose)
@@ -345,14 +341,15 @@ def verdict(rows):
     """(frames whose lens is in a block / plant, under 0.2 b over the floor, beyond the walk disc or nearer than NEAR_MIN to
     a figure; {(seq, stage, shot,
     subject): [(tick, entry)]} of the shots that never show a subject: on screen, its head unhidden, >= VIS_MIN of it)."""
-    eye_bad = [r for r in rows if not r['cell_ok'] or r['height'] < 0.2 or r['radius'] > 25.0 or r.get('near', 9) < NEAR_MIN]
+    eye_bad = [r for r in rows if not r['cell_ok'] or r['height'] < 0.2 or r['radius'] > 25.0
+               or r.get('near', 9) < NEAR_MIN and r['shot'].split()[0] not in CLOSE]
     seen, never = {}, {}
     for r in rows:
         for sub, v in r['sub'].items():
             k = (r['seq'], r['stage'], r['shot'], sub)
             seen.setdefault(k, []).append((r['sq'], v))
     for k, frames in seen.items():
-        if all(flagged(v) for _t, v in frames) and not (k[1] != 'c' and frames[0][1].get('opt')):
+        if all(flagged(v) for _t, v in frames) and not (k[1] != 'c' and frames[0][1].get('opt')) and k[2].split()[0] not in HANDS:
             never[k] = frames               # (an optional foreground figure, cam.Track.cut: required on the centre stage only)
     return eye_bad, never
 

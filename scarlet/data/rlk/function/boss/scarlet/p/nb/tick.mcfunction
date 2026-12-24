@@ -15,7 +15,7 @@ execute if score #pt hr matches 10 as @e[type=minecraft:item_display,tag=rlk_hr_
 execute if score #pt hr matches 11 as @e[type=minecraft:item_display,tag=rlk_hr_tr_nbb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.5746f,1.5499f,0.2429f],left_rotation:[-0.4893f,-0.5038f,-0.0725f,0.7081f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 12 as @e[type=minecraft:item_display,tag=rlk_hr_tr_nbb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.5882f,1.555f,0.2404f],left_rotation:[-0.4918f,-0.5025f,-0.0696f,0.7076f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 13 run function rlk:boss/scarlet/p/nb/k/13
-execute if score #pt hr matches 14 as @e[type=minecraft:item_display,tag=rlk_hr_tr_nbb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.6161f,1.562f,0.2341f],left_rotation:[-0.4958f,-0.5015f,-0.0659f,0.7059f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 14 run function rlk:boss/scarlet/p/nb/k/14
 execute if score #pt hr matches 15 as @e[type=minecraft:item_display,tag=rlk_hr_tr_nbb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.6298f,1.5649f,0.2319f],left_rotation:[-0.4979f,-0.5008f,-0.0638f,0.7052f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 16 run function rlk:boss/scarlet/p/nb/k/16
 execute if score #pt hr matches 17 run function rlk:boss/scarlet/p/nb/k/17

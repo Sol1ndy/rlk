@@ -4,7 +4,7 @@
 The Arlecchino kit's card engine (tools/build_mboss_kn_fx.py: the fg kit engine with its first-tick fix, the
 self-rescheduling ager, no shared-file hooks) copied and renamed, with the call list frozen in tools/mboss_scarlet/api.py
 §8 (KIT_PRESETS, KIT_PROPS, KIT_SOUND_RECIPES, KIT_HUD, OVERLAYS, VIG, KIT_FIXED, KIT_SPRITES; contract §3.3). The module
-(S3 core / phase 1, S4 ghost patterns, S2b sequences, the §7 event coda) calls it only through api.K; nothing here
+(S3 core / phase 1, S4 ghost patterns, S2b sequences) calls it only through api.K; nothing here
 decides gameplay (hits, hazards, projectiles, timings stay in the module). Parts, all regenerated on every run:
 
   1. The tinted card engine: painted sprites on short-lived item_display cards (planes face, flat, cross, lance, lancex).
@@ -87,7 +87,6 @@ DEMO = f'{TAG}_demo'
 ANIM = f'{TAG}a'                       # props the anim chain turns (rlk_hr_fxa + _d disc / _p petal)
 FOLLOW = f'{TAG}f'                     # follower displays (the seat rock's bottle and cup)
 LEAD = f'{TAG}l'                       # the entities followers stay with
-BEAM = f'{TAG}_bm'                     # the ev_beam column markers (aged by the ager)
 KEEP = api.KIT_KEEP_TAG                # F2 (HR-17): cards fx/clear leaves alone (rlk_hr_fx_keep)
 FCARD = f'{TAG}_fc'                    # F2 (HR-23): cards following a lead (fx/follow_on .. follow_off)
 WARN_BAR = api.WARN_BOSSBAR            # rlk:hr_warn
@@ -110,19 +109,15 @@ YELLOW = rgb('#FFE14A')
 CRIMSON = rgb('#E0203E')
 CRIMSON_DEEP = rgb('#801028')
 GOLD = rgb('#FFC84A')
-ORANGE = rgb('#FF9A3A')
 PINKW = rgb('#FFD6E6')
 LEAF_RED = rgb('#7A1426')
 LEAF_BLACK = rgb('#2A1018')
-WARM = rgb('#EAC5AF')
 C_ALL = (api.C_LILAC, api.C_MAGENTA, api.C_YELLOW, api.C_CRIMSON, api.C_WHITE)     # 1..5
 TINT = {1: LILAC, 2: MAGENTA, 3: YELLOW, 4: CRIMSON, 5: WHITE}          # neutral (white / grey) sprites x this
 QTINT = {1: WHITE, 2: rgb('#FF94E0'), 3: rgb('#FFF070'), 4: rgb('#FF6A80'), 5: WHITE}   # the lilac sword-qi sprites x this
 QFADE = {1: rgb('#A890B8'), 2: rgb('#C07098'), 3: rgb('#C0B060'), 4: rgb('#B05060'), 5: rgb('#C0C0C8')}
 DUSTC = {1: (0.79, 0.49, 0.87), 2: (0.88, 0.25, 0.63), 3: (1.0, 0.88, 0.29), 4: (0.88, 0.13, 0.24), 5: (1.0, 0.95, 0.98)}
 DUST_PETAL = (0.84, 0.36, 0.53)        # #D55D87 (arena.md §4)
-DUST_SILVER = (0.87, 0.90, 1.0)
-DUST_LILAC_EV = (0.79, 0.63, 1.0)
 
 # ----------------------------------------------------------------------------- sprites (the items atlas; = api.KIT_SPRITES)
 # sprite -> [(texture stem, (w, h), painter box (a0, a1, b0, b1), painter, supersampling)]
@@ -138,19 +133,16 @@ SW_BODY, SW_EDGE = (-0.5, 0.5, P.SW_IN0, P.SW_SPLIT), (-0.5, 0.5, P.SW_SPLIT, 1)
 SW_RIM = (-0.5, 0.5, 0.8, 1)            # ... of the thin line of the tip
 SPRITES = {
     'qi_arc': [(f'qi_arc_{k}', (128, 64), ARC_BOX, P.make_arc(k), 2) for k in range(4)],
-    'qi_ring': [('qi_ring_0', (128, 128), UNIT, P.paint_ring, 2), ('qi_ring_1', (128, 128), UNIT, P.paint_ring_rim, 2)],
+    'qi_ring': [('qi_ring_1', (128, 128), UNIT, P.paint_ring_rim, 2)],
     'qi_band': [('qi_band_0', (128, 32), STRIP, P.paint_band, 2), ('qi_band_1', (128, 32), STRIP, P.paint_band_edge, 2)],
     'qi_ribbon': [(f'qi_ribbon_{k}', (128, 32), STRIP, P.make_ribbon(k), 2) for k in range(2)],
     'ghost_trail': [('ghost_trail_0', (128, 32), TRAIL, P.paint_trail, 2), ('ghost_trail_1', (128, 32), TRAIL, P.paint_speedlines, 2)],
-    'qi_dome': [('qi_dome', (128, 64), ARC_BOX, P.paint_dome, 2)],
     'qi_wedge': [('qi_wedge', (64, 128), (-0.25, 0.25, 0, 1), P.paint_wedge, 2)],
-    'glint': [('glint_0', (32, 32), UNIT, P.paint_glint, 3), ('glint_1', (32, 32), UNIT, P.paint_star4, 3)],
+    'glint': [('glint_0', (32, 32), UNIT, P.paint_glint, 3)],
     # HA-07 (review H-A): the parry cue's own sparkle (api.KIT_SPRITES_HR 'cue'; 4 096 px), white-gold, rays to the edge
     'cue': [('cue_0', (64, 64), UNIT, P.paint_cue, 3)],
     'shards': [(f'shards_{k}', (32, 32), UNIT, P.make_shard(k), 3) for k in range(2)],
     'lotus': [('lotus_0', (32, 32), UNIT, P.paint_lotus_bud, 3), ('lotus_1', (32, 32), UNIT, P.paint_lotus_bloom, 3)],
-    'yellow_tell': [('yellow_tell_0', (64, 64), UNIT, P.paint_tell_sphere, 2),
-                    ('yellow_tell_1', (128, 16), (-1, 1, -0.125, 0.125), P.paint_tell_flare, 2)],
     'ghost_burst': [(f'ghost_burst_{k}', (64, 64), UNIT, P.make_ghost(k), 2) for k in (1, 2)],
     # 12-22f (api.KIT_SPRITES_HR; in the place of ghost_burst_0): the mist and the dust, dissolving frame by frame
     'puff': [(f'puff_{k}', (32, 32), UNIT, P.make_puff(k), 3) for k in range(P.PUFF_N)],
@@ -161,14 +153,11 @@ SPRITES = {
     'dive_impact': [('dive_impact', (128, 128), UNIT, P.paint_impact, 2)],
     'light_column': [('light_column', (32, 128), TALL, P.paint_column, 2)],
     'light_core': [('light_core', (32, 64), TALL, P.paint_core, 2)],
-    'claw_streaks': [('claw_streaks', (32, 128), TALL, P.paint_claw, 2)],
-    'deco_bolt': [('deco_bolt', (32, 128), TALL, P.paint_bolt, 2)],
-    'clash_gold': [(f'clash_gold_{k}', (64, 64), UNIT, P.make_clash(k), 2) for k in range(2)],
-    'clash_spark': [(f'clash_spark_{k}', (32, 128), SPARK, P.make_spark(k), 2) for k in range(2)],
+    'clash_gold': [('clash_gold_0', (64, 64), UNIT, P.make_clash(), 2)],
+    'clash_spark': [('clash_spark_0', (32, 128), SPARK, P.paint_spark, 2)],
     'scarlet_line': [('scarlet_line', (256, 16), (-1, 1, -0.0625, 0.0625), P.paint_scarlet_line, 2)],
     'petal_big': [(f'petal_big_{k}', (64, 64), UNIT, P.make_petal_big(k), 2) for k in range(3)],
     'petals_small': [(f'petals_small_{k}', (16, 16), UNIT, P.make_small(k), 4) for k in range(8)],
-    'moon_halo': [(f'moon_halo_{k}', (96, 96), UNIT, P.make_halo(k), 2) for k in range(2)],
     'disc': [(f'disc_{k}', (64, 64), UNIT, P.make_disc(k), 2) for k in range(2)],
     'seat_rock': [],                    # vanilla tuff, her rig's bottle and cup: 0 px
     # round V (lane VB) / round W (lane WB) / 12-22f (repainted: light instead of ink; mboss_hr_fx_paint "the blade's trail";
@@ -227,7 +216,6 @@ BAND_B0 = round(_BL[0] / _BL[1], 4)
 FAN_CHORD = P.SW_MID                  # the rim wall of a piece stands where its rim runs, on the chord across the sector
 KINDS = {
     **{f'qi_arc_{k}': ('flat', f'qi_arc_{k}', ARC_BOX, False, f'sword-qi crescent sweep frame {k} (rim at r 0.8)') for k in range(4)},
-    'qi_ring_0': ('flat', 'qi_ring_0', UNIT, False, 'flat lilac sword-qi ring (unit radius)'),
     'qi_ring_1': ('flat', 'qi_ring_1', UNIT, False, 'thin white-pink rim ring with swirls'),
     'qi_band_0': ('face', 'qi_band_0', (-0.5, 0.5, -0.125, 0.125), False, 'broad sword-qi band (length 1 along a)'),
     'qi_band_1': ('face', 'qi_band_1', (-0.5, 0.5, -0.125, 0.125), False, 'the band\'s leading streak'),
@@ -235,17 +223,13 @@ KINDS = {
     'qi_ribbon_1': ('flat', 'qi_ribbon_1', STRIP, False, 'fading ribbon strip'),
     'ghost_trail_0': ('lancex', 'ghost_trail_0', TRAIL, False, 'lilac flame trail (from the executor along +a)'),
     'ghost_trail_1': ('lancex', 'ghost_trail_1', TRAIL, False, 'white speed lines'),
-    'qi_dome': ('face', 'qi_dome', ARC_BOX, False, 'translucent dome silhouette (base at b 0)'),
     'qi_wedge': ('flat', 'qi_wedge', (-0.25, 0.25, 0, 1), False, 'sword-qi wedge, the point at b 1'),
     'glint_0': ('face', 'glint_0', SQ, True, 'four-ray glint (tinted)'),
-    'glint_1': ('face', 'glint_1', SQ, True, 'four-point star in a circle (tinted)'),
     'cue_0': ('face', 'cue_0', SQ, False, 'the parry cue: a white-gold sparkle, rays to the edge (HA-07)'),
     'shards_0': ('face', 'shards_0', SQ, True, 'crystal shard (tinted)'),
     'shards_1': ('face', 'shards_1', SQ, True, 'broken shard splinter (tinted)'),
     'lotus_0': ('face', 'lotus_0', (-0.5, 0.5, 0, 1), False, 'lotus bud on its pads, base at b 0'),
     'lotus_1': ('face', 'lotus_1', (-0.5, 0.5, 0, 1), False, 'open crimson lotus, base at b 0'),
-    'yellow_tell_0': ('face', 'yellow_tell_0', SQ, False, 'yellow tell sphere'),
-    'yellow_tell_1': ('face', 'yellow_tell_1', (-1, 1, -0.125, 0.125), False, 'yellow tell flare line (2 b at scale 1)'),
     'ghost_burst_1': ('face', 'ghost_burst_1', SQ, False, 'ghost ribbons'),
     'ghost_burst_2': ('face', 'ghost_burst_2', SQ, False, 'ghost sparkles'),
     **{f'puff_{k}': ('face', f'puff_{k}', SQ, True, f'a puff of mist or ground dust, dissolving, frame {k} (tinted; fx/e/age_out)') for k in range(P.PUFF_N)},
@@ -263,18 +247,13 @@ KINDS = {
     'qlined': ('lance', 'light_column', (-0.5, 0.5, 0, 1), True, 'qline, coming down steeply (no card of its own)'),
     'qcored': ('lance', 'light_core', (-0.5, 0.5, 0, 1), False, 'qcore, coming down steeply (no card of its own)'),
     'qbeamd': ('lance', 'light_column', (-0.5, 0.5, 0, 1), True, 'qbeam, coming down steeply: +z is 45 deg or more below level'),
-    'claw_streaks': ('face', 'claw_streaks', TALL, False, 'claw streak, its point at b 0'),
-    'deco_bolt': ('face', 'deco_bolt', TALL, False, 'thin yellow bolt, base at b 0'),
     'clash_gold_0': ('face', 'clash_gold_0', SQ, False, 'gold starburst'),
-    'clash_gold_1': ('face', 'clash_gold_1', SQ, False, 'cyan-gold kick flash'),
     'clash_spark_0': ('face', 'clash_spark_0', SPARK, True, 'spark streak (tinted)'),
-    'clash_spark_1': ('face', 'clash_spark_1', SPARK, True, 'lightning arc (tinted)'),
     'scarlet_line': ('lancex', 'scarlet_line', (-0.5, 0.5, -0.03125, 0.03125), False, 'the red slash line (centred, length 1)'),
     **{f'petal_big_{k}': ('face', f'petal_big_{k}', SQ, False, f'big red petal ({("whole", "cut", "split")[k]})') for k in range(3)},
     **{f'petal_{k}': ('face', f'petals_small_{k}', SQ, k >= 4, ('cherry petal', 'cherry petal', 'cherry petal', 'heart petal',
                                                                   'leaf (tinted)', 'leaf (tinted)', 'leaf (tinted)', 'mote (tinted)')[k])
        for k in range(8)},
-    **{f'moon_halo_{k}': ('face', f'moon_halo_{k}', SQ, False, ('white-blue halo (P1)', 'red halo (P2)')[k]) for k in range(2)},
     **{f'disc_{k}': ('flat', f'disc_{k}', UNIT, False, f'moon disc spin frame {k} (unit radius)') for k in range(2)},
     'gate_icon': ('face', 'gate_icon', SQ, False, 'gate label icon: a red lotus over a long blade'),
     # F2 (HR-12): the slanted crescents / wedge stand across the aim (the screen plane of a viewer behind the target) and
@@ -323,16 +302,16 @@ LANCE_FWD = {side: ((0.0, 0.0, -1.0), LT.FLAT) for side in LANCE_BACK}          
 STEEP = {'qlined': LANCE_BACK, 'qcored': LANCE_BACK, 'qbeamd': LANCE_BACK,
          **{k: LANCE_BACK if k.startswith('sw_ribd_') else LANCE_FWD for k in KINDS if k.startswith(('sw_ribd_', 'sw_ribu_'))}}
 LANCEX = {'up': None, 'down': (_UP, LT.FLAT), **FACE_UP}
-FLY_KINDS = ('clash_spark_', 'claw_streaks')
+FLY_KINDS = ('clash_spark_',)
 # a piece of the blade's trail stands at any angle, but at a known one: blade.side_of() names the axis of the card that looks up, and all
 # its sides (the sheet's two, the rim wall's two) are lit as if they did. Model axes: the card's local +x = -x, +z = -z.
 _TR = 60.0                             # (its scales differ along its axes: p has to win by far)
 _AXIS = {'u': (0.0, 1.0, 0.0), 'r': (-1.0, 0.0, 0.0), 't': (0.0, 0.0, -1.0), 'b': (0.0, 0.0, 1.0)}
 TRAIL_LIGHT = {l: {side: None if LT.FACES[side] == p else (p, _TR) for side in ('up', 'down', 'south', 'north')} for l, p in _AXIS.items()}
 assert set(_AXIS) == set(api.TRAIL_SIDES)
-# what has a light side and a dark one and keeps them: petals, shards, the lotus, the halo (its tint is tuned to the moon), the
+# what has a light side and a dark one and keeps them: petals, shards, the lotus, the
 # gate's label and everything that lies flat (its top side is the lit one)
-SHADED = ('shards_', 'lotus_', 'petal_', 'moon_halo_', 'gate_icon')
+SHADED = ('shards_', 'lotus_', 'petal_', 'gate_icon')
 
 
 def light_of(kind):
@@ -561,62 +540,6 @@ GLYPHS = {
     'white': (api.OVERLAYS['white'], P.glyph_flat('#FFFFFF', 0.92), OVL_PX, OVL_H, OVL_ASC),
     'vig': (api.VIG, P.glyph_vignette, OVL_PX, OVL_H, OVL_ASC),
 }
-# ===== H1 block, part 1 of 2 (lane H1c; hr_design §2.2 U, §5.1): the `web` screen overlay ============================
-# U's "shattered glass" (video 152.85-153.5, ref/ult_space_cut.jpg): long straight pink-white cut lines across the whole
-# screen, each with a cyan and a red fringe, the facets between them tinted a little differently; mostly clear, so the
-# fight stays visible under it. 256 x 144 texture px at the same on-screen size as the 144 x 81 glyphs (height 144): the
-# lines stay thin. Font glyphs are not in the items atlas (0 px of the sprite budget).
-WEB_PX = (256, 144)
-WEB_HUBS = ((-0.62, 0.20), (0.74, -0.24), (0.10, 0.58))    # the points the cuts pass near (x in screen heights)
-
-
-def _web_cuts():
-    rnd = random.Random(1146)
-    out = []
-    for k in range(15):
-        hx, hy = WEB_HUBS[k % 3]
-        ang = math.radians(12 * k + rnd.uniform(-5, 5))
-        out.append((hx + rnd.uniform(-0.16, 0.16), hy + rnd.uniform(-0.16, 0.16), -math.sin(ang), math.cos(ang),
-                    rnd.uniform(0.7, 1.0)))
-    return out
-
-
-WEB_CUTS = _web_cuts()
-_WEB_MEMO = {}
-
-
-def glyph_web(x, y):
-    """the `web` overlay: x / y -1..1 over the 16:9 screen"""
-    key = (round(x, 6), round(y, 6))
-    if key in _WEB_MEMO:
-        return _WEB_MEMO[key]
-    xs = x * 16 / 9
-    ds = [((xs - ox) * nx + (y - oy) * ny, br) for ox, oy, nx, ny, br in WEB_CUTS]
-    # the facets: one pale tint per region of the first eight cuts
-    h = sum(1 << k for k, (d, _b) in enumerate(ds[:8]) if d > 0)
-    f = ((h * 2654435761) >> 7 & 255) / 255
-    out = P.mix('#FFD9F1', '#CFF1FF', f) + (0.03 + 0.10 * f * f,)
-    for d, br in ds:
-        a = abs(d)
-        if a > 0.07:
-            continue
-        cy, rd = P.glow(abs(d - 0.017), 0.013, 0.55 * br), P.glow(abs(d + 0.017), 0.013, 0.55 * br)
-        if cy > 0:
-            out = P.over(P.hexc('#6FE8FF') + (cy,), out)
-        if rd > 0:
-            out = P.over(P.hexc('#FF4F7C') + (rd,), out)
-        g = P.glow(a, 0.055, 0.5 * br)
-        if g > 0:
-            out = P.over(P.hexc('#FF8FDC') + (g,), out)
-        c = P.glow(a, 0.014, 0.98 * br)
-        if c > 0:
-            out = P.over(P.hexc('#FFF4FB') + (c,), out)
-    _WEB_MEMO[key] = out
-    return out
-
-
-GLYPHS['web'] = (api.OVERLAYS['web'], glyph_web, WEB_PX, OVL_H, OVL_ASC)
-# ===== end of the H1 block, part 1 ==========================================================================================
 
 
 # ---- H2c block (11-11): the `gold` overlay ------------------------------------------------------------------------------------
@@ -932,10 +855,8 @@ def sound_line(event, vol, pitch):
 # '#score' of hrFx) and runs p/e/<name>[_<c>] with that storage; pre = lines run before the conv (floor clamps).
 PRESETS = {}
 PA = f'{STO} fx.pa'
-AMBIENT = ('ambient_p1', 'ambient_p2', 'petals_drift', 'petals_wind', 'petals_heart', 'motes_warm', 'leaves_dark',
-           'leaves_swirl')
-PTCL = ('ev_trail', 'ev_petals', 'ev_leave', 'ev_beam', 'ev_wind', 'ev_palm', 'ev_take', 'ambient_p2',
-        'dash_petals')
+AMBIENT = ('ambient_p1', 'ambient_p2', 'petals_drift', 'petals_wind', 'leaves_dark')
+PTCL = ('ambient_p2', 'dash_petals')
 
 
 def preset(name, doc, conv=(), split_c=False, pre=()):
@@ -1123,16 +1044,6 @@ def _p_qi_arc(c):
     return out
 
 
-@preset('qi_ring', 'A flat sword-qi ring of radius {r} (tenths) about the executor (S3: the body + 0.8 / 1.55; S4: the cut '
-        'spot + 0.8 / 0.1; the vanish: the body + 0.8), horizontal: the lilac ring spreading and turning, a white-pink rim ring '
-        'behind it, particles round its edge; c tints it.',
-        conv=(('s', 'r', 0.1), ('s3', 'r', 0.035), ('s5', 'r', 0.05), ('sr', 'r', 0.108), ('pd', 'r', 0.055)), split_c=True)
-def _p_qi_ring(c):
-    return [mac(card('qi_ring_0', '^ ^ ^', '~ 0', spin=150, s0=('$(s3)', 1, '$(s3)'), s1=('$(s)', 1, '$(s)'), **SPREAD, col=QTINT[c])),
-            mac(card('qi_ring_1', '^ ^0.05 ^', '~45 0', spin=-130, s0=('$(s5)', 1, '$(s5)'), s1=('$(sr)', 1, '$(sr)'), **SPREAD, col=QTINT[c]))] + \
-        [mac(l) for l in c_parts(c, '~ ~0.1 ~', ('$(pd)', 0.05, '$(pd)'), 16)]
-
-
 @preset('qi_band', 'A broad sword-qi band of length {len} (tenths) across the aim, centred on the executor (S4 A8.2: the cut spot '
         '+ 0.3, rotated as the player; S2b CS4 E1b: her + 1.1 facing the player): an upright sheet whose long axis runs to the '
         'aim\'s left and right, rising by {pitch} degrees toward its right end, {roll} leaning its top forward; {yaw} turns '
@@ -1156,32 +1067,6 @@ def _p_qi_band():
             mac('execute rotated ~$(yaw) 0 run ' + dust(DUSTC[1], 1.1, '^$(q) ^$(ly) ^1', (0.3, 0.3, 0.3), 8)),
             mac('execute rotated ~$(yaw) 0 run ' + dust(DUSTC[1], 1.1, '^$(mq) ^$(ly) ^1', (0.3, 0.3, 0.3), 8)),
             mac('execute rotated ~$(yaw) 0 run ' + part('electric_spark', '^ ^$(ly) ^1.2', (0.5, 0.3, 0.5), 0.05, 4))]
-
-
-@preset('qi_x', 'The X of two crossed sword-qi slashes of reach {r} (tenths) lying flat at the executor (S4 A8.5: the cut spot + '
-        '0.1, rotated as the player: a hit effect at the contact tick, never shown before it): two flattened crescents at '
-        '+-45 deg crossing on the executor, lilac.',
-        conv=(('s', 'r', 0.1), ('s9', 'r', 0.085), ('sb', 'r', 0.045), ('o', 'r', -0.022), ('pd', 'r', 0.04)))
-def _p_qi_x():
-    out = []
-    for k, y in enumerate((45, -45)):
-        out.append(mac(card('qi_arc_3', '^ ^ ^', f'~{y} 0', s0=('$(s9)', 1, '$(sb)'), s1=('$(s)', 1, '$(sb)'),
-                            off=(0, 0, '$(o)'), move=(0, 0, '$(o)'), life=10, fade=5, dly=k, dur=2, col=WHITE, hit=6,
-                            col2=QFADE[1])))
-    return out + [mac(dust(DUSTC[1], 1.2, '~ ~0.2 ~', ('$(pd)', 0.05, '$(pd)'), 20)),
-                  part('electric_spark', '~ ~0.3 ~', (0.8, 0.1, 0.8), 0.05, 6)]
-
-
-@preset('qi_dome', 'A8.7 the spin dome of radius {r} (tenths) at the executor (S4: the cut spot on the floor): the white-pink rim '
-        'ring at waist height (+0.9 b) turning out, and a translucent lilac dome that expands from the floor to radius r, '
-        'turns into a thin white outline and fades.',
-        conv=(('s', 'r', 0.1), ('s4', 'r', 0.04), ('s5', 'r', 0.05), ('pd', 'r', 0.05), ('ph', 'r', 0.05)))
-def _p_qi_dome():
-    return [mac(card('qi_ring_1', '^ ^0.9 ^', '~ 0', spin=140, s0=('$(s4)', 1, '$(s4)'), s1=('$(s)', 1, '$(s)'), **SPREAD)),
-            mac(card('qi_dome', '~ ~ ~', bb='vertical', s0=('$(s5)', '$(s5)', 1), s1=('$(s)', '$(s)', 1), life=12, fade=4,
-                     dur=5, hit=6, col2=PINKW)),
-            mac(dust(DUSTC[5], 1.0, '~ ~$(ph) ~', ('$(pd)', '$(ph)', '$(pd)'), 20)),
-            part('electric_spark', '~ ~1 ~', (1.2, 0.8, 1.2), 0.1, 10)]
 
 
 @preset('qi_vert', 'A vertical sword-qi crescent of height {h} (tenths) standing on the executor (S3 A3: the body + 0.15, '
@@ -1470,16 +1355,6 @@ def _p_dive_impact():
                        flat=0.85) for yaw in radial(3, 50)], '$(r)', 5, 10)
 
 
-@preset('burst_radial', 'A10 the landing burst of radius {r} (tenths) at the executor (the lock + 0.1): the lilac shock ring turning '
-        'the other way, six claw streaks flung out radially, motes rising.',
-        conv=(('s', 'r', 0.1), ('s3', 'r', 0.03), ('d', 'r', 0.075), ('pd', 'r', 0.04)))
-def _p_burst_radial():
-    out = [mac(card('dive_impact', '^ ^ ^', '~ 0', spin=-60, s0=('$(s3)', 1, '$(s3)'), s1=('$(s)', 1, '$(s)'), **SPREAD))]
-    out += [mac(fly('claw_streaks', yaw, 25, '$(d)', h=0.3, s0=0.6, s1=1.0, life=8, fade=3)) for yaw in radial(6, 0)]
-    return out + [mac(dust(DUSTC[1], 1.3, '~ ~0.3 ~', ('$(pd)', 0.2, '$(pd)'), 24)),
-                  part('electric_spark', '~ ~0.5 ~', (0.3, 1.0, 0.3), 0.2, 14)]
-
-
 def column(h, *shells, life=12, fade=6, dur=2):
     """12-22f: a column of light h b tall on the executor's spot: shells of light one in another, from the outside in: (width at first, width,
     tint). Each is one card turned to the camera about the upright: a column looks the same from every side. (Until then two crossed
@@ -1493,21 +1368,6 @@ def column(h, *shells, life=12, fade=6, dur=2):
 def _p_light_column():
     return column(9.0, (0.5, 1.3, rgb('#D9A8FF')), (0.25, 0.7, rgb('#F0DCFF')), (0.1, 0.3, WHITE), life=14, fade=8, dur=3) + \
         [part('electric_spark', '~ ~1.5 ~', (0.2, 2.0, 0.2), 0.2, 24), dust(DUSTC[1], 1.2, '~ ~2 ~', (0.3, 2.0, 0.3), 14)]
-
-
-CLAW_PTS = [(-0.45, 0.2), (0.1, -0.35), (0.5, 0.25), (-0.05, 0.55)]
-
-
-@preset('claw_streaks', 'A10 the claw streaks (the lock spot + 2.0): four lilac claw-like streaks inside radius {r} (tenths) fall '
-        'from 5 b above the executor onto it in 2 t (their points ending at the executor), then fade.',
-        conv=tuple((f'x{k}', 'r', 0.1 * x) for k, (x, _z) in enumerate(CLAW_PTS)) +
-        tuple((f'z{k}', 'r', 0.1 * z) for k, (_x, z) in enumerate(CLAW_PTS)))
-def _p_claw_streaks():
-    out = []
-    for k in range(len(CLAW_PTS)):
-        out.append(mac(card('claw_streaks', f'^$(x{k}) ^ ^$(z{k})', bb='vertical', s0=(3.2, 2.6, 3.2), s1=(3.2, 2.6, 3.2),
-                            off=(0, 5.0, 0), move=(0, -5.0, 0), life=7, fade=3, dly=k % 2, dur=2)))
-    return out + [dust(DUSTC[1], 1.2, '~ ~1 ~', (0.6, 1.0, 0.6), 12)]
 
 
 RING8 = [xz(1.0, yaw) for yaw in radial(8)]
@@ -1524,14 +1384,6 @@ def _p_dust_ring():
     out += outward([drift(yaw, 5 + 6 * (k % 2), h=0.5, s0=0.55, s1=round(rnd.uniform(0.95, 1.2), 2), life=11 + k % 2, fade=6, dur=4, col=DUST_GROUND,
                           roll=rnd.randint(-12, 12)) for k, yaw in enumerate(radial(6, 33))], '$(r)')
     return out + [mac(dust((0.55, 0.52, 0.55), 1.4, '~ ~0.2 ~', ('$(pd)', 0.1, '$(pd)'), 12))]
-
-
-@preset('kick_flash', 'CS2 / CS3 R8 the kick on her head (the head anchor): the cyan-gold impact flash (the only cyan-gold flash), '
-        'a white glint, sparks.')
-def _p_kick_flash():
-    return [card('clash_gold_1', '~ ~ ~', bb='center', roll=-25, spin=50, s0=0.5, s1=2.2, life=5, fade=2, dur=2),
-            card('glint_0', '~ ~ ~', bb='center', s0=0.4, s1=1.2, off=NEAR, life=4, fade=2, col=WHITE),
-            part('electric_spark', '~ ~ ~', (0.3, 0.3, 0.3), 0.15, 10), part('crit', '~ ~ ~', (0.3, 0.3, 0.3), 0.3, 6)]
 
 
 @preset('clash_gold', 'Blade on blade (the blade_mid / hat_crown anchors, the midpoint between them; the deflect at the player): the '
@@ -1552,21 +1404,6 @@ def _p_clash_spark():
     out = [fly('clash_spark_0', rnd.uniform(0, 360), rnd.uniform(0, 60), rnd.uniform(0.8, 1.1), s0=0.4, s1=0.6, life=4, fade=2,
                col=rgb('#FFE8A0')) for _ in range(4)]
     return out + [dust((0.85, 0.45, 0.85), 0.8, '~ ~ ~', (0.15, 0.15, 0.15), 4), part('crit', '~ ~ ~', (0.1, 0.1, 0.1), 0.25, 4)]
-
-
-@preset('clash_arc', 'CS1 C1 the orange lightning arcs between her blade and the player (the blade_mid anchor, every 2 t): two '
-        'jagged arcs facing the viewer, orange dust.')
-def _p_clash_arc():
-    return [card('clash_spark_1', '~ ~ ~', bb='center', roll=30, s0=0.8, s1=1.2, life=3, fade=1, col=ORANGE),
-            card('clash_spark_1', '~ ~ ~', bb='center', roll=-50, s0=0.7, s1=1.0, life=3, fade=1, col=rgb('#FFC070')),
-            dust((1.0, 0.6, 0.2), 0.9, '~ ~ ~', (0.3, 0.3, 0.3), 6)]
-
-
-@preset('deco_bolt', 'A decoration bolt (the gauntlets\' thin yellow lightning; no hit box) standing on the executor (a floor '
-        'spot 3-6 b from the player): the golden lightning of a perfect parry (rlk:player/def/fx/g/bolt, tools/build_combat_fx.py), 5.6 b, '
-        'four shapes in eight ticks, a glint where it strikes.')
-def _p_deco_bolt():
-    return ['function rlk:player/def/fx/g/bolt', card('glint_0', '~ ~0.2 ~', bb='center', s0=0.4, s1=1.0, life=3, fade=1, col=YELLOW)]
 
 
 @preset('scarlet_line', '홍련일섬\'s red slash line (CS1 C8, the 5 % instant death; S2b: the player\'s chest point, facing her): a '
@@ -1622,27 +1459,6 @@ def _p_petals_wind():
     return out + [part('cherry_leaves', '~ ~ ~', (2.0, 0.6, 2.0), 0.2, 10)]
 
 
-@preset('petals_heart', 'CS4 big pink heart-shaped petals crossing near her (at her chest, rotated as her): three slow, turning '
-        'heart petals for 30 t (ambient pool), cherry leaves.')
-def _p_petals_heart():
-    out = [card('petal_3', f'^{num(x)} ^{num(y)} ^{num(z)}', f'~{25 * k} 0', spin=60, s0=0.8 + 0.2 * k, s1=0.9 + 0.2 * k,
-                move=(-1.6, -0.5, 0.2), life=30, fade=8, dly=4 * k, pool='am')
-           for k, (x, y, z) in enumerate(((1.6, 0.8, 1.2), (-0.8, 1.4, 1.8), (0.4, 0.4, 2.4)))]
-    # (12-22g: the leaves fall before her, not between the lens and her face)
-    return out + [part('cherry_leaves', '^ ^ ^4', (1.0, 0.8, 1.0), 0, 6)]
-
-
-MOTE_PTS = [(-2.2, 0.2, 1.4), (1.8, 0.5, 0.6), (0.6, 0.3, -2.0), (-1.0, 0.7, -1.2), (2.6, 0.4, 2.2)]
-
-
-@preset('motes_warm', 'CS4 warm firefly-like motes low over the grass (at her + 0.4): five small warm motes rising slowly for 40 t '
-        '(ambient pool), fireflies.')
-def _p_motes_warm():
-    out = [card('petal_7', f'^{num(x)} ^{num(y)} ^{num(z)}', bb='center', s0=0.14, s1=0.18, move=(0, 0.8, 0), life=40, fade=10,
-                dly=3 * k, col=WARM, pool='am') for k, (x, y, z) in enumerate(MOTE_PTS)]
-    return out + [part('firefly', '~ ~0.3 ~', (3.0, 0.3, 3.0), 0, 2)]
-
-
 LEAF_N = 40
 _LF = random.Random(59)
 LEAF_PTS = [(_LF.uniform(5.0, 10.0), _LF.uniform(-1.5, 3.0), _LF.uniform(-5.0, 8.0), _LF.choice((LEAF_RED, LEAF_BLACK)), 4 + k % 3)
@@ -1664,16 +1480,6 @@ def _p_leaves_dark():
     return out
 
 
-@preset('leaves_swirl', 'Dark-red leaves swirling round her (CS1 C8 / SQ1: her + 1.1): ten leaves flung round and up, turning, '
-        'dark-red dust (ambient pool).')
-def _p_leaves_swirl():
-    rnd = RND(61)
-    out = [fly(f'petal_{4 + k % 3}', yaw, rnd.uniform(25, 70), rnd.uniform(1.2, 2.4), s0=0.3, s1=0.4, life=18, fade=6,
-               col=LEAF_RED if k % 3 else LEAF_BLACK, spin=170, pool='am', roll=rnd.randint(-90, 90))
-           for k, yaw in enumerate(radial(10, 7))]
-    return out + [dust((0.5, 0.08, 0.15), 1.2, '~ ~ ~', (1.0, 0.8, 1.0), 16)]
-
-
 @preset('ambient_p1', 'Arena ambience, P1 (the module, every ~10 t near the player; at the player): a pink petal drifting down '
         '(ambient pool), cherry leaves round a point 8 b before the player, one dark ash speck further out (arena.md §5: sparse).')
 def _p_ambient_p1():
@@ -1684,79 +1490,13 @@ def _p_ambient_p1():
             part('ash', '~ ~3 ~', (11.0, 3.0, 11.0), 0, 1)]
 
 
-@preset('ambient_p2', 'Arena ambience, P2 (the module, every ~6 t near the player; at the player): crimson spores, a pink mote, '
-        'a firefly low over the grass about every 20 t (particles only).')
+@preset('ambient_p2', 'Arena ambience, P2 (the module, every ~6 t near the player; at the player): crimson spores and a pink mote '
+        '(particles only) round a point 9 b before the player.')
 def _p_ambient_p2():
-    return [part('crimson_spore', '~ ~2 ~', (8.0, 2.0, 8.0), 0, 2), dust(DUST_PETAL, 1.2, '~ ~2 ~', (8.0, 2.0, 8.0), 1),
-            'execute store result score #g hrFx run time query gametime', 'scoreboard players operation #g hrFx -= #btLag cb',
-            'scoreboard players operation #g hrFx %= #c20 hrFx',
-            'execute if score #g hrFx matches ..5 run ' + part('firefly', '~ ~0.4 ~', (6.0, 0.2, 6.0), 0, 1)]
-
-
-# --- the event coda (PLAN §7.3.2; particles except the glint) -----------------------------------------------------------------
-@preset('ev_glint', 'E12 the glint running along the scabbard (S2b: at the hand_r anchor): three small white glints along her '
-        'facing 0 / 0.4 / 0.8 b, 2 t apart, end-rod motes (the fight kit\'s blade glint).')
-def _p_ev_glint():
-    return [card('glint_0', f'^ ^ ^{num(0.4 * k)}', bb='center', spin=60, s0=0.2, s1=0.7, life=5, fade=2, dly=2 * k, col=WHITE)
-            for k in range(3)] + [part('end_rod', '^ ^ ^0.4', (0.1, 0.1, 0.3), 0.01, 3)]
-
-
-@preset('ev_trail', 'The thrown sword\'s trail (each flight tick, at the sword): 2 cherry leaves + 1 lilac mote.')
-def _p_ev_trail():
-    return [part('cherry_leaves', '~ ~ ~', (0.1, 0.1, 0.1), 0, 2), dust(DUST_LILAC_EV, 1.0, '~ ~ ~', (0.05, 0.05, 0.05), 1)]
-
-
-@preset('ev_petals', 'Petals round the point (E56-E108 round the player every 4 t): {n} cherry leaves + {n} petal motes (#D55D87).',
-        conv=(('n', 'n', None),))
-def _p_ev_petals():
-    return [mac(part('cherry_leaves', '~ ~ ~', (0.7, 0.6, 0.7), 0, '$(n)')),
-            mac(dust(DUST_PETAL, 1.0, '~ ~ ~', (0.7, 0.6, 0.7), '$(n)'))]
-
-
-@preset('ev_leave', 'E34 she leaves in petals and wind (at her chest): 60 cherry leaves + 30 petal motes + a gust, spread 0.5 / '
-        '0.95 / 0.5.')
-def _p_ev_leave():
-    return [part('cherry_leaves', '~ ~ ~', (0.5, 0.95, 0.5), 0.05, 60), dust(DUST_PETAL, 1.2, '~ ~ ~', (0.5, 0.95, 0.5), 30),
-            part('gust', '~ ~ ~', (0, 0, 0), 0, 1)]
-
-
-@preset('ev_beam', 'A silver moonbeam (E44 onto the sword / E42 onto the player): a column from {h} (tenths) above the executor down '
-        'to it, drawn over {t} ticks by the ager (a marker the kit ages): end rods + silver dust at the falling front, silver '
-        'dust along the lit column, a flash at the point when it arrives.',
-        pre=[f'execute summon minecraft:marker run function {FN}e/beam_new', '$scoreboard players set #a hrFx $(h)',
-             f'scoreboard players operation @e[type=minecraft:marker,tag={BEAM}_n] hrFxG = #a hrFx',
-             '$scoreboard players set #a hrFx $(t)',
-             f'execute if score #a hrFx matches ..0 run scoreboard players set #a hrFx 1',
-             f'scoreboard players operation @e[type=minecraft:marker,tag={BEAM}_n] hrFxS = #a hrFx',
-             f'scoreboard players operation @e[type=minecraft:marker,tag={BEAM}_n] hrFxD = #a hrFx',
-             f'tag @e[type=minecraft:marker,tag={BEAM}_n] remove {BEAM}_n', f'schedule function {FN}e/world 1t replace'])
-def _p_ev_beam():
-    return []
-
-
-RING16 = [xz(1.0, yaw) for yaw in radial(16)]
-
-
-@preset('ev_wind', 'E42 the wind round the player: a 16-point ring of small white dust of radius {r} (tenths), a gust, 6 cherry '
-        'leaves.', conv=tuple((f'x{k}', 'r', 0.1 * x) for k, (x, _z) in enumerate(RING16)) +
-        tuple((f'z{k}', 'r', 0.1 * z) for k, (_x, z) in enumerate(RING16)))
-def _p_ev_wind():
-    out = [mac(dust((1.0, 1.0, 1.0), 0.6, f'^$(x{k}) ^0.6 ^$(z{k})', (0, 0, 0), 1)) for k in range(16)]
-    return out + [part('gust', '~ ~0.6 ~', (0, 0, 0), 0, 1), part('cherry_leaves', '~ ~1 ~', (1.0, 0.6, 1.0), 0, 6)]
-
-
-@preset('ev_palm', 'The moonlight "cup" in her palm / the orb (every tick): 2 end rods + 3 silver motes at the point.')
-def _p_ev_palm():
-    return [part('end_rod', '~ ~ ~', (0.05, 0.05, 0.05), 0.0, 2), dust(DUST_SILVER, 0.8, '~ ~ ~', (0.08, 0.08, 0.08), 3)]
-
-
-@preset('ev_take', 'E56 the grant (at the player\'s chest): 20 end rods (speed 0.15) and a 16-point ring (r 1.2) of lilac (c 1, the '
-        'item) or silver (c 2, the buff) dust.', split_c=True)
-def _p_ev_take(c):
-    col = DUST_LILAC_EV if c == 1 else DUST_SILVER
-    out = [part('end_rod', '~ ~ ~', (0.2, 0.2, 0.2), 0.15, 20)]
-    out += [dust(col, 1.0, f'^{num(1.2 * x, 3)} ^ ^{num(1.2 * z, 3)}', (0, 0, 0), 1) for x, z in RING16]
-    return out
+    # (before the player like the leaves of ambient_p1: round the player one of them was now and then right at the F5 lens, a flat square on the screen)
+    # (no firefly: its picture is one lit pixel and it drifts for 10 to 15 s, so it still came to the lens, a grey square of 15 to 18 px)
+    ahead = 'execute rotated ~ 0 positioned ^ ^ ^9 run '
+    return [ahead + part('crimson_spore', '~ ~2 ~', (8.0, 2.0, 6.0), 0, 2), ahead + dust(DUST_PETAL, 1.2, '~ ~2 ~', (8.0, 2.0, 6.0), 1)]
 
 
 # ===== H1 block, part 2 of 2 (lane H1c; hr_design §2.1-§2.2, §5.1): the presets of the rebuilt fight ======================
@@ -1769,6 +1509,7 @@ BLUE_MID = rgb('#62A8FF')
 BLUE_PALE = rgb('#A9D6FF')
 PINK_HOT = rgb('#FFE2F3')
 PINK_GLOW = rgb('#FF7FD2')
+WEB_GLOW = rgb('#F25CF0')
 FLASH_YELLOW_T = 4                     # the yellow ring's ticks before it turns blue (hr_design §2.1)
 
 
@@ -1822,27 +1563,21 @@ def _p_dash_petals():
 
 
 def _web_lines():
-    """the 12 cut lines of U (executor frame): (start x, start height, start z, heading deg, pitch up deg, length, side)
-    - every line starts >= 0.5 b over the executor's level and climbs, so none dips under the floor; `side` = the side of
-    the executor it passes (+1 its right), the way ult_burst throws it"""
-    rnd = RND(57)
+    """the 5 cut lines of U (executor frame): (start x, start height, start z, heading deg, pitch up deg, length). Each comes down from high over the
+    arena to a spot on the floor 3-6 b from the executor; none passes near the F5 camera (she faces the player: the camera stands ahead of her)"""
     out = []
-    for k in range(12):
-        yaw = 15 + 30 * k + rnd.uniform(-10, 10)
-        off = rnd.uniform(1.5, 6.5) * (1 if k % 2 else -1)
-        ln = rnd.uniform(30, 40)
-        # low and nearly level: where they pass the executor they are 0.5-2.4 b up, under the F5 camera (3.4 b), so no line
-        # crosses the lens as a screen-wide band
-        h0, up = rnd.uniform(0.5, 1.4), rnd.uniform(0, 3)
-        dx, dz = xz(1.0, yaw)
-        px, pz = xz(1.0, yaw + 90)
-        out.append((off * px - ln / 2 * dx, h0, off * pz - ln / 2 * dz, yaw, up, ln, 1 if off > 0 else -1))
+    for gx, gz, yaw, up, ln in ((-2.6, 2.2, 152, 31, 20.0), (3.9, 1.5, -118, 25, 22.0), (-4.7, -2.0, 84, 40, 16.0), (1.4, -4.6, -167, 46, 16.0), (5.0, -3.0, -62, 33, 18.0),
+                                # (from here on: ult_threads', in its own frame; none comes nearer to the F5 camera than 7 b)
+                                (-9.0, 9.0, -97, 9, 28.0), (9.0, 6.0, 84, 24, 28.0), (-3.0, 2.5, -62, 36, 24.0), (-3.0, 12.0, 60, 35, 22.0), (4.5, 13.0, -55, 40, 20.0),
+                                (7.0, 12.0, -80, 12, 20.0), (-10.5, 7.0, 75, 15, 20.0), (-7.5, 4.0, 96, 20, 16.0), (5.5, 3.5, -92, 10, 16.0)):
+        dx, dz = xz(ln * math.cos(math.radians(up)), yaw)
+        out.append((gx + dx, WEB_END_H + ln * math.sin(math.radians(up)), gz + dz, yaw + 180, -up, ln))
     return out
 
 
+WEB_END_H = 0.30                       # the height of the point where a line meets the floor
 WEB_LINES = _web_lines()
-WEB_OVL = (2, 16, 2)                   # the screen overlay `web` beside ult_web {t:22}: in / hold / out (the module's K.ovl call;
-#                                        the presets draw the world only, like every other preset)
+WEB_CUTS = 5                           # so many of them are the cuts themselves
 # the web lies over the floor whatever the caller's height (lane H1 calls it at her body, 1.2 b up): fx/e/hgt gives the
 # executor's height #h, the cards are made at the floor point under it
 WEB_FLOOR = [f'function {FN}e/hgt', f'execute store result storage {PA}.dy double -0.01 run scoreboard players get #h {OBJ}']
@@ -1852,43 +1587,45 @@ def _on_floor(line):
     return '$execute positioned ~ ~$(dy) ~ run ' + (line[1:] if line.startswith('$') else line)
 
 
-def _web_card(i, w, col, **kw):
-    x, h, z, yaw, up, ln, _sd = WEB_LINES[i]
-    return dict(kind='qline', pos=f'^{num(x, 2)} ^{num(h, 2)} ^{num(z, 2)}', rot=f'~{ang(yaw)} {ang(-up)}', col=col, **kw), w, ln
+def _web_card(i, kind, col, w0, w1, z0=1.0, **kw):
+    """the line i as one card: its width goes from w0 to w1, its length from z0 of itself to the whole"""
+    x, h, z, yaw, up, ln = WEB_LINES[i]
+    return card(kind, f'^{num(x, 2)} ^{num(h, 2)} ^{num(z, 2)}', f'~{ang(yaw)} {ang(-up)}', col=col,
+                s0=(w0, w0, round(ln * z0, 2)), s1=(w1, w1, round(ln, 2)), **kw)
 
 
-@preset('ult_web', 'U cut1, the "shattered glass" (at her body or the spot the cuts cross, at any height: the web is laid '
-        'over the floor under the executor): 12 long pink-white cut lines (30-40 b, 0.16 b wide, four in a magenta glow) shoot '
-        'through the arena round the executor in 2 t, low and nearly level (0.5-2.4 b over the floor where they pass it: under '
-        'the F5 camera; none dips under the floor), and stay {t} ticks (to cut2, where ult_burst takes them over). The screen '
-        'overlay `web` is the caller\'s (fx/hud/ovl).',
+def _web_end(i, h=0.4, back=0.0):
+    """the point on the floor where the line i ends, or the one `back` blocks before it"""
+    x, _h, z, yaw, up, ln = WEB_LINES[i]
+    dx, dz = xz((ln - back) * math.cos(math.radians(up)), yaw)
+    return f'^{num(x + dx, 2)} ^{num(h, 2)} ^{num(z + dz, 2)}'
+
+
+@preset('ult_web', 'U cut1, where it struck (at her body or the spot the cuts cross, at any height: it is laid over the floor under the executor): '
+        '5 straight cuts of light come down in 2 t from high over the arena to the floor round the executor, a white core in a violet glow, a point of '
+        'light where each one ends, and stay {t} ticks (to cut2, where ult_burst takes them over). The broken glass itself is the screen\'s (rlk:ult_a).',
         pre=WEB_FLOOR + ['$scoreboard players set #a hrFx $(t)', 'execute if score #a hrFx matches ..4 run scoreboard players set #a hrFx 5',
-             # the lines crack in over three ticks (dly 0 / 1 / 2) and all end at t: lives t0 = t, t1 = t - 1, t2 = t - 2
+             # the lines strike over two ticks (dly 0 / 1) and all end at t: lives t0 = t, t1 = t - 1
              f'execute store result storage {PA}.t0 int 1 run scoreboard players get #a hrFx',
-             f'execute store result storage {PA}.t1 int 1 run scoreboard players remove #a hrFx 1',
-             f'execute store result storage {PA}.t2 int 1 run scoreboard players remove #a hrFx 1'])
+             f'execute store result storage {PA}.t1 int 1 run scoreboard players remove #a hrFx 1'])
 def _p_ult_web():
     out = []
-    for i in range(len(WEB_LINES)):
-        kw, w, ln = _web_card(i, 0.45, PINK_GLOW, life='$(t0)', dur=2, dly=0) if i % 3 == 0 else \
-            _web_card(i, 0.16, PINK_HOT, life=f'$(t{i % 3})', dur=2, dly=i % 3)
-        out.append(mac(card(s0=(w, w, round(ln * 0.12, 2)), s1=(w, w, round(ln, 2)), **{**kw, 'kind': 'qline' if i % 3 else 'qbeam'})))
+    for i in range(WEB_CUTS):
+        d = i % 2
+        kw = dict(life=f'$(t{d})', dly=d, dur=2)
+        out += [mac(_web_card(i, 'qbeam', WEB_GLOW, 0.75, 0.42, 0.12, **kw)), mac(_web_card(i, 'qline', PINK_HOT, 0.30, 0.13, 0.12, **kw)),
+                mac(card('glint_0', _web_end(i), bb='center', s0=0.2, s1=0.95, col=PINK_HOT, **kw))]
     out += [dust(DUSTC[2], 1.4, '~ ~1.5 ~', (4.0, 1.5, 4.0), 30), part('electric_spark', '~ ~2 ~', (5.0, 2.0, 5.0), 0.1, 30)]
     return [_on_floor(x) for x in out]
 
 
-@preset('ult_burst', 'U cut2 (the same executor as ult_web, as its {t} ends; laid over the floor like it): the 12 cut lines '
-        'fly apart, each thrown 7-10 b sideways off the executor and upward while it thins and fades (8 t), twelve glass shards '
-        'flung out, a white glint; the white overlay and burst_radial are the caller\'s.', pre=WEB_FLOOR)
+@preset('ult_burst', 'U cut2 (the same executor as ult_web, as its {t} ends; laid over the floor like it): the 5 cuts blaze up and thin out where '
+        'they stand (8 t), twelve glass shards flung out round the executor, a white glint. The falling glass is the screen\'s (rlk:ult_b).', pre=WEB_FLOOR)
 def _p_ult_burst():
     rnd = RND(61)
     out = []
-    for i, (_x, _h, _z, _yaw, _up, ln, sd) in enumerate(WEB_LINES):
-        kw, w, ln = _web_card(i, 0.22, PINK_HOT if i % 3 else PINK_GLOW, life=9, fade=4, dur=7)
-        # the card frame: +x = the line's left, +y up
-        out.append(card(s0=(w, w, round(ln, 2)), s1=(0.1, 0.1, round(ln * 1.08, 2)), off=(0, 0, 0),
-                        move=(round(-sd * rnd.uniform(7, 10), 2), round(rnd.uniform(0.5, 2.0), 2), 0),
-                        **{**kw, 'kind': 'qline' if i % 3 else 'qbeam'}))
+    for i in range(WEB_CUTS):
+        out += [_web_card(i, 'qbeam', WEB_GLOW, 0.62, 0.1, life=9, fade=4, dur=7), _web_card(i, 'qline', WHITE, 0.45, 0.02, life=8, fade=3, dur=7)]
     out += [fly(f'shards_{k % 2}', yaw, rnd.uniform(10, 50), rnd.uniform(5.0, 8.0), h=1.4, s0=0.7, s1=1.1, life=10, fade=4,
                 col=PINK_HOT, roll=rnd.randint(-60, 60)) for k, yaw in enumerate(radial(12, 10))]
     out.append(card('glint_0', '~ ~1.4 ~', bb='center', s0=1.0, s1=3.6, life=5, fade=2, col=WHITE))
@@ -1897,20 +1634,31 @@ def _p_ult_burst():
     return [_on_floor(x) for x in out]
 
 
-SKY_MARK_T, SKY_MARK_H, SKY_MARK_W = 7, 12.0, 2.0
+@preset('ult_threads', 'U after cut2 (at the player\'s feet on the floor, turned to her): nine threads of light are left across the whole view, each on a point of '
+        'light on the ground, and thin out where they hang (24 t: gone before the star of whatever she does next).')
+def _p_ult_threads():
+    out = []
+    for i in range(WEB_CUTS, len(WEB_LINES)):
+        _x, _h, _z, yaw, up, ln = WEB_LINES[i]         # (a card's light sets in at once at its start and runs out slowly at its end: here it starts on the ground)
+        out += [card('qbeam', _web_end(i, WEB_END_H), f'~{ang(yaw + 180)} {ang(up)}', col=WEB_GLOW, s0=(0.52, 0.52, 1.15 * ln), s1=(0.1, 0.1, 1.15 * ln), life=24, fade=2, dur=21),
+                G.card([(0, dict(p='ball', s=0.85, a=0.95, c='#FFB9F5')), (22, dict(s=0.3, a=0.3))], 22, pos=_web_end(i, 0.55, 0.8), bb='center')]
+    return out
+
+
+SKY_MARK_T, SKY_MARK_H, SKY_MARK_W, SKY_MARK_W1 = 7, 12.0, 2.0, 7.0
 
 
 @preset('sky_mark', 'P-q the sky mark (video 257.00, the one ground mark of the footage; at the lock point on the floor, '
         f'rotated as the aim): a thin vertical light line from {SKY_MARK_H:.0f} b up down to the point (a white core in a pink '
-        f'glow) and a {SKY_MARK_W:.0f}-b pink flash line across the aim at the feet (on the reeds: {api.MARK_H} b over the floor), {SKY_MARK_T} t. '
+        f'glow) and a pink line across the aim at the feet (on the reeds: {api.MARK_H} b over the floor) that grows from {SKY_MARK_W:.0f} b to {SKY_MARK_W1:.0f} b, {SKY_MARK_T} t. '
         'Lines only: never an area on the floor (hr_design §8.6).')
 def _p_sky_mark():
     h, w, t = SKY_MARK_H, SKY_MARK_W, SKY_MARK_T
     # (the mark stands on the player: 3.5 b before the F5 lens, so the line is kept thin: a 0.1-b core in a 0.35-b glow)
     return [card('col_face', '~ ~ ~', bb='vertical', s0=(0.16, h, 0.16), s1=(0.4, h, 0.4), off=NEAR, life=t, fade=2, dur=2, col=WHITE),
             card('col_face', '~ ~ ~', bb='vertical', s0=(0.5, h, 0.5), s1=(1.4, h, 1.4), life=t, fade=2, dur=2, col=PINK_GLOW),
-            card('qbeam', f'^{num(w / 2)} ^{api.MARK_H} ^', '~90 0', s0=(0.1, 0.1, w), s1=(0.26, 0.26, w), life=t, fade=2, dur=2,
-                 col=PINK_GLOW),
+            *[card('qbeam', f'^ ^{api.MARK_H} ^', f'~{yaw} 0', s0=(a, a, w / 2), s1=(b, b, SKY_MARK_W1 / 2), life=t, fade=2, dur=4, col=c)
+              for yaw in (90, -90) for a, b, c in ((0.2, 0.28, PINK_GLOW), (0.1, 0.1, WHITE))],
             card('glint_0', f'~ ~{api.MARK_H} ~', bb='center', s0=0.3, s1=0.9, life=4, fade=2, col=PINK_HOT),
             dust(DUSTC[2], 1.0, '~ ~0.7 ~', (0.6, 0.05, 0.6), 8), part('electric_spark', '~ ~4 ~', (0.05, 2.5, 0.05), 0.0, 12)]
 
@@ -1925,7 +1673,7 @@ SKY_PILLAR_H = 16.0
                                                                     for n, f in (('v', 0.35), ('w', 1.0)))))
 def _p_sky_pillar():
     h = SKY_PILLAR_H
-    return [*map(mac, column(h, *((f'$(v{i})', f'$(w{i})', c) for i, c in enumerate((rgb('#FF9ADA'), rgb('#FFD6EE'), WHITE))))),
+    return [*map(mac, column(h, *((f'$(v{i})', f'$(w{i})', c) for i, c in enumerate((rgb('#FF9ADA'), rgb('#FFD6EE'), WHITE))), life=9, fade=4)),
             mac(card('dive_impact', f'^ ^{api.MARK_H} ^', '~ 0', spin=50, s0=('$(s3)', 1, '$(s3)'), s1=('$(sn)', 1, '$(sn)'), life=9, fade=4,
                      dur=3, col=PINKW)),
             card('glint_0', '~ ~1.0 ~', bb='center', s0=1.0, s1=3.2, life=4, fade=2, col=WHITE),
@@ -1996,29 +1744,537 @@ def _p_qi_beam():
 
 # ===== the pictures of single attacks ========================================================================================
 # ----- the great attack
+@preset('ult_white', 'U cut1 / cut2: the white of a cut at her body, 2 t. The screen effects (rlk:ult_a, rlk:ult_b) are whiter and lie over it; it is '
+        'what is left of the flash where they are missing (an old resource pack, a shader mod).')
+def _p_ult_white():
+    return [G.card([(0, dict(p='ult_flash', s=14, a=0.98)), (1, dict(s=20, a=0.98)), (2, dict(s=22, a=0.3))], 2, bb='center')]
+
+
+@preset('ult_core', 'U after cut2: a ball of light where she stands, from which her body comes together: it grows for 5 t, its sparks flicker, it goes out (13 t).')
+def _p_ult_core():
+    a, b = 'ult_core_0', 'ult_core_1'
+    return [G.card([(0, dict(p=a, s=0.6, a=0.9)), (2, dict(p=b, s=2.3, a=0.95)), (4, dict(p=a, s=3.3)), (6, dict(p=b, s=3.0)), (8, dict(p=a, s=2.3, a=0.9)),
+                    (10, dict(p=b, s=1.5, a=0.8)), (13, dict(s=0.3, a=0.3))], 13, bb='center'),
+            part('electric_spark', '~ ~ ~', (0.5, 0.7, 0.5), 0.15, 14)]
+
 
 # ----- the golden burst, the golden plunge, the blue dash
+@preset('a9_burst', 'The golden burst (a9; its hit tick, at the locked spot, level on the ground): the ground turns white and pink over the whole reach of the hit '
+        '(4.0 b), opens from the middle along a spiral from the second tick on and is gone after 6; a low dome of light for 3 ticks; sparks and petals flung out, '
+        'which sink for one and a half seconds.')
+def _p_a9_burst():
+    rnd = RND(906)
+    out = [G.card([(0, dict(p='ye_disc_0', s=6.6, a=0.97)), (1, dict(s=8.1)), (2, dict(p='ye_disc_1', s=8.5)), (4, dict(p='ye_disc_2', s=8.8, a=0.9)), (6, dict(s=9.1, a=0.1))], 6, '~ ~0.04 ~', flat=True),      # (over the pool of light every hit has, which lies at this height)
+           G.card([(0, dict(p='ball', s=(7.6, 2.0), a=0.62, c='#FFC4EA')), (1, dict(s=(9.0, 2.1))), (3, dict(s=(9.8, 1.7), a=0.1))], 3, '~ ~1.02 ~', bb='vertical'),      # (its foot fades out on the ground: no seam)
+           G.card([(0, dict(p='ye_spray_0', s=2.8, a=0.98)), (3, dict(s=6.6)), (5, dict(p='ye_spray_1', s=7.8)), (11, dict(s=8.6, at=(0, -0.45, 0), a=0.1))], 11, '~ ~0.7 ~', bb='center'),
+           G.card([(0, dict(p='ye_petals', s=2.2, a=0.98)), (4, dict(s=5.6, at=(0, 0.35, 0))), (10, dict(s=6.8, at=(0, 0.2, 0))), (22, dict(s=7.4, at=(0, -0.55, 0), a=0.1))], 22, '~ ~0.9 ~', bb='center')]
+    for i in range(18):
+        a, r = 2 * math.pi * (i + rnd.uniform(-0.35, 0.35)) / 18, rnd.uniform(0.8, 3.0)
+        up, side = rnd.uniform(0.7, 2.0), rnd.uniform(0.5, 1.5) * (1 if math.cos(a) > 0 else -1)
+        out.append(card(f'petal_{i % 3}', f'~{num(r * math.cos(a), 2)} ~{num(rnd.uniform(0.0, 0.4), 2)} ~{num(r * math.sin(a), 2)}', bb='center', s0=round(rnd.uniform(0.24, 0.40), 2),
+                        s1=round(rnd.uniform(0.18, 0.28), 2), move=(round(side, 2), round(up, 2), 0), roll=int(rnd.uniform(0, 360)), spin=rnd.choice((-170, -120, 110, 160)),
+                        life=int(rnd.uniform(20, 34)), fade=8, dur=int(rnd.uniform(9, 14)), col=CARD))
+    return out + [part('electric_spark', '~ ~0.3 ~', (1.9, 0.15, 1.9), 0.55, 30)]      # (no dust: it takes the light of the night and stands before the burst as dark specks)
+
+
+@preset('a9_rings', 'The golden burst (a9; two ticks after its hit, at the same spot): two rings of light, 4.0 and 2.4 b wide to each side, tilted against each other: broad and white '
+        'first, then a thin line with a blue outer and a red inner edge; it falls apart into a bundle of pink threads, the great one is gone at tick 14. The small one rises on the '
+        'side she looks to, where the camera of the player she has struck is: he sees all of it round himself.')
+def _p_a9_rings():
+    return [G.card([(0, dict(p='ye_ring_0', s=7.6, a=0.98)), (2, dict(p='ye_ring_1', s=8.6)), (6, dict(p='ye_ring_2', s=9.0)), (8, dict(p='ye_ring_3', s=9.2, a=0.9)), (14, dict(s=9.6, a=0.1))],
+                   14, '~ ~0.34 ~', '~28 9', flat=True),
+            G.card([(0, dict(p='ye_ring_0', s=4.4, a=0.5)), (3, dict(p='ye_ring_1', s=5.0, a=0.98)), (7, dict(p='ye_ring_3', s=5.2, a=0.8)), (11, dict(s=5.3, a=0.1))], 11, '~ ~0.8 ~', '~20 -11', flat=True)]
+
+
+A10_STAR = ((1.2, 0.8), (2.3, 1.0), (3.1, 1.0), (2.8, 1.0), (3.2, 1.0), (2.5, 0.95))     # the star at the hilt of her blade, tick by tick: its size (b), its opacity
+
+
+@preset('a10_star', 'The golden plunge (a10): the four-pointed star at the hilt of her raised blade while she hangs in the air, one tick of it: {n} = 0 .. 5; it turns by 9 degrees a tick.',
+        pre=['$scoreboard players set #n hrFx $(n)'])
+def _p_a10_star():
+    return [f'execute if score #n hrFx matches {i} run ' + G.card([(0, dict(p='ye_star', s=s, a=a)), (1, {}), (2, dict(a=0.1))], 2, bb='center', roll=9 * i - 12)
+            for i, (s, a) in enumerate(A10_STAR)]
+
+
+@preset('a10_fall', 'The golden plunge (a10): the silken band of light she draws down from the sky; {n} = 1 half way down, 2 where she lands (it is torn after 2 ticks and gone after 8).',
+        pre=['$scoreboard players set #n hrFx $(n)'])
+def _p_a10_fall():
+    return ['execute if score #n hrFx matches 1 run ' + G.card([(0, dict(p='ye_bands_0', s=(1.8, 4.2), a=0.95)), (1, dict(a=0.8)), (2, dict(a=0.1))], 2, '~ ~2.5 ~', bb='vertical'),
+            'execute if score #n hrFx matches 2 run ' + G.card([(0, dict(p='ye_bands_0', s=(2.2, 5.4), a=0.97)), (2, dict(p='ye_bands_1', s=(2.5, 5.4), a=0.95)),
+                                                                (4, dict(s=(2.7, 5.4))), (8, dict(s=(3.0, 5.5), at=(0, 0.3, 0), a=0.1))], 8, '~ ~2.7 ~', bb='vertical'),
+            'execute if score #n hrFx matches 2 run ' + G.card([(0, dict(p='ye_bands_0', s=(1.1, 4.8), a=0.97, at=(0.08, -0.3, 0.06))), (3, dict(p='ye_bands_1', s=(1.2, 4.8), a=0.9)),
+                                                                (7, dict(s=(1.4, 4.9), a=0.1))], 7, '~ ~2.7 ~', bb='vertical')]      # (its bright heart, a little before it)
+
+
+@preset('a10_burst', 'The golden plunge strikes (a10; its hit tick, at the locked spot, level on the ground): a white middle and needles of light flung over the reach of the hit (3.5 b), '
+        'the ground pink, then mauve, then dark under them; two curtains of light left and right; grains; long threads of light that stay on the ground until tick 13.')
+def _p_a10_burst():
+    out = [G.card([(0, dict(p='ye_nova_0', s=4.6, a=0.98)), (1, dict(s=7.0)), (2, dict(p='ye_nova_1', s=7.2)), (4, dict(p='ye_nova_2', s=7.7, c='#F6DCF4')), (6, dict(s=8.0, c='#D1A6C4', a=0.85)),
+                   (8, dict(s=8.2, c='#8F6480', a=0.6)), (10, dict(s=8.3, a=0.1))], 10, '~ ~0.04 ~', flat=True),      # (over the pool of light every hit has)
+           G.card([(0, dict(p='ye_wisp_0', s=4.2, a=0.1)), (3, dict(s=5.4, a=0.95)), (8, dict(p='ye_wisp_1', s=6.3, a=0.85, c='#E3B4DC')), (13, dict(s=6.8, a=0.1))], 13, '~ ~0.08 ~', flat=True)]
+    for sd, pic in ((1, 'l'), (-1, 'r')):
+        out.append(G.card([(0, dict(p=f'ye_veil_0{pic}', s=(1.5, 1.9), a=0.9, at=(0, 0.8, 0))), (2, dict(s=(2.3, 3.2), at=(0, 1.45, 0), a=0.95)), (4, dict(p=f'ye_veil_1{pic}', s=(2.6, 3.7), at=(0, 1.7, 0))),
+                           (8, dict(s=(3.0, 4.0), at=(0, 1.85, 0), a=0.1))], 8, f'^{2.4 * sd} ^ ^', bb='vertical'))
+    out += [G.card([(0, dict(p='ye_nova_0', s=3.0, a=0.95)), (1, dict(s=4.6)), (2, dict(p='ye_nova_1', s=5.2, a=0.85)), (4, dict(s=6.0, a=0.1))], 4, '~ ~0.55 ~', bb='center'),
+            G.card([(0, dict(p='ye_spray_0', s=2.0, a=0.98)), (3, dict(s=5.2, at=(0, 0.3, 0))), (5, dict(p='ye_spray_1', s=6.2)), (11, dict(s=6.9, at=(0, -0.5, 0), a=0.1))], 11, '~ ~0.7 ~', bb='center')]
+    return out + [part('electric_spark', '~ ~0.3 ~', (0.5, 0.2, 0.5), 0.9, 30)]      # (no dust: see a9_burst)
+
+
+@preset('blue_streak', 'The blue dash: the light her body draws after itself (at her chest, turned as she runs), {n} = 1 on the way, 2 where she stops (6 b long, gone after 6 ticks): '
+        'a lying tongue and three standing ones that spread and rise towards their tails, and behind her a blue flare with needles of light, which show it from the front; '
+        '{n} = 3 the blue on the ground there, called before what lies over it (blue_lance): a card hides what is drawn after it.',
+        pre=['$scoreboard players set #n hrFx $(n)'])
+def _p_blue_streak():
+    out = []
+
+    def tongue(n, ln, w, life, pic, yaw, dy=0.0, up=0.0, **kw):
+        """one card: its head at her body, its tail ln behind it, dy degrees to the left and up degrees higher"""
+        a, e = math.radians(dy), math.radians(up)
+        back = ln / 2 - 0.3
+        pos = f'^{num(back * math.sin(a), 2)} ^{num(back * math.sin(e), 2)} ^{num(-back * math.cos(a) * math.cos(e), 2)}'
+        k = [(0, dict(p=f'ye_streak_0{pic}', s=(ln, w), a=0.96)), (life // 2, dict(p=f'ye_streak_{n - 1}{pic}', s=(ln * 1.03, w * 1.1), a=0.9)), (life, dict(s=(ln * 1.06, w * 1.3), a=0.1))]
+        return f'execute if score #n hrFx matches {n} run ' + G.card(k, life, pos, f'~{num(yaw + dy, 1)} 0', **kw)
+    for n, ln, life in ((1, 4.2, 2), (2, 6.0, 6)):
+        out.append(f'execute if score #n hrFx matches {n} run ' + G.card([(0, dict(p='ball', s=2.4, a=0.85, c='#5FAEFF', at=(0, 0, -0.7))), (1, dict(s=3.0)), (4, dict(s=3.6, a=0.1))], 4, bb='center'))
+        out.append(f'execute if score #n hrFx matches {n} run ' + G.card([(0, dict(p='ye_nova_0', s=2.6 + 0.6 * n, a=0.9, c='#5CCBFF', at=(0, 0, -0.6))), (1, dict(p='ye_nova_1', s=3.4 + 0.6 * n)), (4, dict(p='ye_nova_2', s=4.4 + 0.6 * n, a=0.1))], 4, bb='center', roll=20))
+        out.append(tongue(n, ln, 1.9, life, '', -90, flat=True))
+        for dy, up, w in ((14, 6, 1.0), (-13, 8, 1.1), (2, 17, 1.2)):
+            out += [tongue(n, ln, w, life, '', 90, dy, up, roll=-up), tongue(n, ln, w, life, 'm', -90, dy, up, roll=up)]
+    # the ground under the blow takes the blue too: it lies over the pool of light every hit has (glow.py), 3 hundredths higher, and stays as long (the pink one would light up after it)
+    out.append('execute if score #n hrFx matches 3 run ' + G.card([(0, dict(p='pool', s=6.6, a=0.85, c='#3F9BFF')), (4, {}), (10, dict(a=0.1))], 10, '^ ^-0.4 ^1.5', flat=True))
+    return out + ['execute if score #n hrFx matches ..2 run ' + part('electric_spark', '^ ^ ^-1.5', (0.7, 0.4, 0.7), 0.15, 12)]
+
+
+BLUE_LANCE = 2.5                                        # its width (b): its picture is as wide as the blow (1.8 b) at the thickest
+
+
+@preset('blue_lance', 'BLUE 22 (the start of the dash on the floor + 0.75, rotated along it): the thrust, a lance of blue light with a white heart along the whole line that strikes '
+        '({len} tenths of a block): thickest where the one it hits stands, its point 2 b beyond; it lies, and it stands for whoever sees it from the side; from the third tick on only its threads are left, gone after 6.',
+        conv=(('h', '#cl', 0.05), ('t', '#ct', 0.1)),
+        pre=(f'$scoreboard players set #cl {OBJ} $(len)', f'scoreboard players remove #cl {OBJ} 20', f'execute if score #cl {OBJ} matches ..4 run scoreboard players set #cl {OBJ} 5',
+             f'scoreboard players operation #ct {OBJ} = #cl {OBJ}', f'scoreboard players add #ct {OBJ} 10'))      # (a dash that ends at once, at the edge of the field: the point alone)
+def _p_blue_lance():
+    def lay(up, yaw, pic, w, life, tip, **kw):
+        k = [(0, dict(p=f'ye_streak_0{pic}', s=(2.6 if tip else 1.0, w), a=0.97)), (2, dict(p=f'ye_streak_1{pic}', a=0.95, c='#A6D0FF')), (life, dict(a=0.1))]
+        return mac(G.card(k, life, f'^ ^{up} ^$({"t" if tip else "h"})', f'~{yaw} 0', by=False if tip else 'w', tag='rlk_hr_p_blue', **kw))
+    out = [f'scoreboard players operation #gs {OBJ} = #cl {OBJ}']
+    for tip, a, b in ((False, '', 'm'), (True, 'm', '')):      # (the way up to him; the point beyond him: the same picture turned round)
+        out += [lay('', -90, a, BLUE_LANCE, 6, tip, flat=True), lay(0.12, -90, a, BLUE_LANCE * 0.45, 5, tip, flat=True),      # (its heart, a little higher)
+                lay(0.2, 90, a, 1.5, 6, tip), lay(0.2, -90, b, 1.5, 6, tip)]
+    return out
+
 
 # ----- the golden dashes
+# hcut (황광 섬월), kcut (황광 난참): the pictures of tools/mboss_hr_fx_glyph_cut.py. Every card carries the tag of its pattern: what cuts the pattern off
+# (p/<key>/cancel) takes the cards with it at once.
+from mboss_hr_fx_glyph_cut import DISC_R as CUT_DISC_R  # noqa: E402
+HCUT, KCUT = 'rlk_hr_p_hcut', 'rlk_hr_p_kcut'
+CUT_TILT = (35, 11)                                    # the disc of hcut: which side is up (degrees to the right of straight ahead), by how much
+CUT_BALL = 1.2                                         # the size of the ball of light: she uses hcut from 8 b away and farther
+OUT_OF_SIGHT = 0.01                                    # the size of a card that is there before its turn (an opacity of 0.1 alone still shows a white heart)
+
+
+def _ball(keys, life):
+    return G.card([(t, {**k, 's': k['s'] * CUT_BALL} if 's' in k else k) for t, k in keys], life, bb='center', tag=HCUT)
+
+
+@preset('cut_ball', 'HCUT 8 (her body + 1.4; she stays on the spot until the dash 24): she bursts into a ball of light, then a tangle of threads turns slowly in '
+        'its place; it lights up after 11 t (the lock) and comes apart after 16. Round it a glow, behind it a pillar of violet dust that stays for 34 t.')
+def _p_cut_ball():
+    turn = {t: dict(p=f'cut_nest_{t // 2 % 5}') for t in range(2, 23, 2)}                                   # 24 degrees every 2 t
+    for t, k in {0: dict(p='cut_nest_0', s=1.6, a=0.1, c='#F0CDFB'), 2: dict(s=3.4, a=1.0), 10: dict(s=3.4), 11: dict(s=3.9, c='#FFFFFF'), 16: dict(s=3.9),
+                 18: dict(s=4.3, a=0.85), 20: dict(s=4.7, a=0.55), 23: dict(s=5.1, a=0.1)}.items():
+        turn[t] = {**turn.get(t, {}), **k}
+    return [_ball([(0, dict(p='cut_glow', s=2.0, a=0.1, c='#F3A6EE', at=(0, 0, -0.5))), (2, dict(s=7.4, a=0.95)), (10, dict(s=6.8, a=0.85)), (11, dict(s=11.0, a=1.0, c='#FFB9F0')),
+                    (14, dict(s=9.0, a=0.95)), (17, dict(s=7.4, a=0.6)), (23, dict(a=0.1))], 23),
+            G.card([(0, dict(p='dust_0', s=(3.5, 5.4), a=0.1, c='#E3BCF8', at=(0, 1.2, -0.3))), (3, dict(a=0.95)), (9, dict(p='dust_1', c='#D6A2F2', at=(0, 1.45, -0.3))),
+                    (16, dict(p='dust_2', c='#C48CE8', at=(0, 1.7, -0.3))), (25, dict(p='dust_3', c='#B07AD8', at=(0, 2.0, -0.3))), (34, dict(a=0.35))], 34, bb='vertical', tag=HCUT),
+            _ball([(0, dict(p='ball', s=1.4, a=0.95, c='#FFF3FE', at=(0, 0, -0.1))), (1, dict(s=3.0)), (3, dict(s=3.8, a=0.1))], 3),
+            _ball([(0, dict(p='cut_ball_0', s=2.0, a=1.0)), (2, dict(s=4.2)), (4, dict(p='cut_ball_1', s=4.6, a=0.95)), (8, dict(s=5.2, a=0.1))], 8),
+            _ball([(t, turn[t]) for t in sorted(turn)], 23),
+            _ball([(0, dict(p='ball', s=OUT_OF_SIGHT, a=0.1, c='#FFD9F7', at=(0, 0, 0.1))), (10, {}), (11, dict(s=3.0, a=0.9)), (12, dict(s=4.0, a=0.6)), (14, dict(s=4.8, a=0.1))], 14),
+            part('electric_spark', '~ ~ ~', (0.4, 0.6, 0.4), 0.12, 8)]                                  # (no dust: at night it stands before the light as dark specks)
+
+
+@preset('cut_ballhit', 'HCUT 10-18: the ball of threads flashes when she is hit in it (her body + 1.4).')
+def _p_cut_ballhit():
+    return [_ball([(0, dict(p='ball', s=1.8, a=0.95, c='#FFFFFF', at=(0, 0, 0.15))), (1, dict(s=3.2)), (3, dict(s=3.8, a=0.1))], 3),      # (before the threads: two cards in one plane cut each other in half)
+            part('electric_spark', '~ ~ ~', (0.5, 0.6, 0.5), 0.35, 8)]
+
+
+# the light she leaves along a dash. {len}: the tenths of the line that strikes (it goes on for 3 b beyond the locked spot; she stops 2 b before it)
+CUT_WAY = dict(conv=(('h', '#cl', 0.05), ('q', '#cl', 0.025)), pre=(f'$scoreboard players set #cl {OBJ} $(len)', f'scoreboard players remove #cl {OBJ} 50',
+               f'execute if score #cl {OBJ} matches ..19 run scoreboard players set #cl {OBJ} 20', f'scoreboard players set #k {OBJ} 2'))
+
+
+def _cut_way(tag, wide, a=1.0, c='#FFFFFF'):
+    """half of her way as she passes, the whole of it a tick later; gone after 7 t (#gs = the tenths of a block a card is long)"""
+    return [f'scoreboard players operation #gs {OBJ} = #cl {OBJ}', f'scoreboard players operation #gs {OBJ} /= #k {OBJ}',
+            mac(G.card([(0, dict(p='cut_streak', s=(1.0, wide * 0.9), a=a * 0.95, c=c))], 2, '^ ^ ^$(q)', '~-90 0', flat=True, by='w', tag=tag)),
+            f'scoreboard players operation #gs {OBJ} = #cl {OBJ}',
+            mac(G.card([(0, dict(p='cut_streak', s=(1.0, wide), a=0.1, c=c)), (1, dict(a=a)), (2, {}), (6, dict(a=0.1))], 6, '^ ^ ^$(h)', '~-90 0', flat=True, by='w', tag=tag))]
+
+
+@preset('cut_dash', 'HCUT 25 (the start of the dash on the floor + 0.75, rotated along it): the light she leaves along her way.', **CUT_WAY)
+def _p_cut_dash():
+    return _cut_way(HCUT, 2.4)
+
+
+@preset('cut_dash_k', 'KCUT 21 (the start of the dash on the floor + 0.75, rotated along it): the same, in violet and fainter: the lines of 22 lie over it.', **CUT_WAY)
+def _p_cut_dash_k():
+    return _cut_way(KCUT, 2.4, 0.75, '#D9A8EE')
+
+
+@preset('cut_needle', 'HCUT 25 (her body + 1.1): the thrust, a needle of light across the picture; gone after 6 t.')
+def _p_cut_needle():
+    return [G.card([(0, dict(p='cut_needle', s=(2.2, 0.60), a=0.95)), (1, dict(s=(6.0, 0.52))), (3, dict(s=(6.8, 0.30))), (6, dict(s=(7.6, 0.06), a=0.5))], 6, bb='center', roll=-11, tag=HCUT)]
+
+
+@preset('cut_disc', 'HCUT 26 (the locked spot + 1.15, rotated as the player looks): the disc, as wide as it strikes, its far side raised by CUT_TILT degrees so that it is seen '
+        'open from wherever the camera stands: the cut runs round from the near left, the fill dies behind it within 4 t, the rim breaks into dashes and grains; gone after 10 t.')
+def _p_cut_disc():
+    side = api.HITS['hcut'][1][3][0] / CUT_DISC_R
+    out = []
+    for turn, pic in ((180, 's'), (90, '0'), (0, 'o'), (270, '6')):                                         # near left, far left, far right, near right (only grains yet)
+        a, h = math.radians(turn), side / 2
+        at = (-h * (math.cos(a) - math.sin(a)), 0, h * (math.cos(a) + math.sin(a)))
+        keys = [(0, dict(p=f'cut_disc_{pic}', s=round(side, 3), at=at, a=1.0))]
+        keys += [(t, dict(p=f'cut_disc_{k}')) for t, k in ((1, 1), (2, 2), (3, 3), (4, 4), (6, 5), (8, 6))]                 # (all four alike from then on: no seam)
+        out.append(G.card(keys, 10, rot=f'~{CUT_TILT[0]} {-CUT_TILT[1]}', flat=True, roll=turn, tag=HCUT))
+    return out + [part('electric_spark', '~ ~ ~', (2.4, 0.3, 2.4), 0.25, 14)]
+
+
+@preset('cut_gust', 'KCUT 20 (her feet + 0.3): where she leaves, light and torn reeds go up like two wings; gone after 9 t.')
+def _p_cut_gust():
+    def key(p, s, **k):
+        return dict(p=f'cut_gust_{p}', s=(1.35 * s, s), at=(0, s / 2, 0), **k)
+    return [G.card([(0, dict(p='ball', s=1.4, a=0.95, c='#FFE6FA', at=(0, 0.9, -0.2))), (1, dict(s=2.8)), (4, dict(s=3.6, a=0.1))], 4, bb='center', tag=KCUT),
+            G.card([(0, key(0, 3.4, a=1.0)), (1, key(0, 4.4)), (2, key(1, 4.8)), (4, key(1, 5.4)), (5, key(2, 5.6)), (9, key(2, 6.4, a=0.1))], 9, bb='vertical', tag=KCUT),
+            blockp('pink_petals', '~ ~0.5 ~', (0.8, 0.5, 0.8), 0.25, 18), part('electric_spark', '~ ~0.8 ~', (0.5, 0.5, 0.5), 0.3, 8)]
+
+
+# the lines behind the three that strike: x, y, z of the middle beside the locked spot (z: along the dash, so the negative ones lie behind it for whoever looks at her),
+# the slant on the screen, the length, the width, the tick they come on, the picture (2 a violet plank, 1 magenta with a pale heart)
+CUT_PLANKS = ((-3.2, 2.3, -3.4, 63, 15, 0.92, 1, 2), (2.8, 2.6, -4.2, 113, 16, 0.86, 1, 1), (-0.9, 3.0, -5.2, 95, 17, 0.80, 2, 2), (4.8, 2.2, -2.8, 73, 14, 0.70, 2, 2),
+              (-5.4, 2.0, -4.6, 128, 15, 0.62, 2, 1), (1.0, 3.4, -6.2, 37, 18, 0.72, 3, 2), (-2.0, 3.2, -6.8, 151, 18, 0.60, 3, 2))
+CUT_STARS = ((-1.7, 1.7, -1.4, 3.6, 41, 4), (2.3, 1.3, -2.4, 2.7, 50, 6), (0.5, 2.7, -2.0, 2.1, 36, 8))     # x, y, z, across, the turn, the tick they come on
+
+
+@preset('cut_beams', 'KCUT 22 (the locked spot + 1.0, rotated along the dash): the three lines that strike (12 b, 0 / +55 / -55 degrees: api.KCUT_YAW; as wide as they strike) in '
+        'magenta with a white heart; thinner ones behind them from 23 on, each hot for a tick, then violet, that thin out into threads until 34; three violet stars 26-32, dashes that drift off until 42.')
+def _p_cut_beams():
+    ln, wd = api.HITS['kcut'][1][3][:2]
+    out = []
+    for x, y, z, roll, l_, w, t, pic in CUT_PLANKS:
+        out.append(G.card([(0, dict(p=f'cut_beam_{pic}', s=(l_, OUT_OF_SIGHT), a=0.1)), *([(t - 1, {})] if t > 1 else []), (t, dict(p='cut_beam_1', s=(l_, w), a=1.0)), (t + 1, dict(p=f'cut_beam_{pic}', a=0.95)), (t + 2, dict(s=(l_, w * 0.7))),
+                           (t + 3, dict(p='cut_beam_1', s=(l_, 0.13))), (7, dict(s=(l_, 0.18))), (9, dict(s=(l_, 0.07))), (12, dict(s=(l_, 0.03), a=0.4))], 12,
+                          f'^{x} ^{y} ^{z}', bb='center', roll=roll, tag=KCUT))
+    for i, yaw in enumerate(api.KCUT_YAW):
+        def keys(w):
+            return [(0, dict(p='cut_beam_0', s=(ln, w), a=1.0)), (1, {}), (2, dict(s=(ln, w * 0.75))), (3, dict(p='cut_beam_1', s=(ln, w * 0.42))), (5, dict(s=(ln, w * 0.16))),
+                    (9, dict(s=(ln, 0.05), a=0.5))]
+        out.append(G.card(keys(wd), 9, f'~ ~{num(0.02 * i, 2)} ~', f'~{yaw - 90} 0', flat=True, tag=KCUT))
+        out += [G.card(keys(wd * 0.62), 9, rot=f'~{yaw + s} 0', tag=KCUT) for s in (90, -90) if yaw]        # (standing too: from low down a lying strip is a line)
+    out.append(G.card([(0, dict(p='ball', s=1.3, a=0.95, c='#FFE9FB', at=(0, 0.1, 0))), (1, dict(s=2.3)), (3, dict(s=2.8, a=0.1))], 3, bb='center', tag=KCUT))      # where they cross
+    for x, y, z, s, roll, t in CUT_STARS:
+        out.append(G.card([(0, dict(p='cut_star_0', s=OUT_OF_SIGHT, a=0.1)), (t - 1, {}), (t, dict(s=s * 0.8, a=1.0)), (t + 1, dict(s=s)), (t + 2, dict(p='cut_star_1')), (t + 4, dict(s=s * 0.7, a=0.1))],
+                          t + 4, f'^{x} ^{y} ^{z}', bb='center', roll=roll, tag=KCUT))
+    for k, (x, y, z, s, dx, dy) in enumerate(((-1.6, 0.9, -1.8, 3.6, -0.7, 0.5), (1.9, 1.3, -2.6, 4.2, 0.8, 0.35), (0.2, 2.0, -1.0, 3.2, 0.1, 0.8))):
+        out.append(G.card([(0, dict(p=f'cut_bits_{k}', s=OUT_OF_SIGHT, a=0.1)), (5 + k, {}), (6 + k, dict(s=s * 0.75, a=1.0)), (13 + k, dict(s=s * 1.05, at=(dx * 0.6, dy * 0.6, 0))),
+                           (20, dict(s=s * 1.2, at=(dx, dy, 0), a=0.1))], 20, f'^{x} ^{y} ^{z}', bb='center', tag=KCUT))
+    return out + [part('electric_spark', '~ ~ ~', (2.4, 0.4, 2.4), 0.2, 14)]
 
 # ----- the turning rings, the three crescents, the violet cross, the hanging moons
+# (the planes of the discs: mboss_scarlet/moon.py; the pictures: mboss_hr_fx_glyph_moon.py; the executor: her feet, rotated as she stands)
+from mboss_scarlet import moon as MN  # noqa: E402
+MOON = 'rlk_hr_gl_moon'                # the tag of their cards
+
+
+def disc(d, keys, life, lift=0.0, roll=0.0, pin=False):
+    """a glyph card in the disc d (moon.Disc): the keys of G.card, but r = the radius of its rim (blocks) in the place of the size s, and
+    down = so far (b) it has sunk out of its plane; lift: so far out of its plane, toward the side it is seen from; roll: its picture turned
+    further, deg; pin: its strongest place stays where it is while it widens"""
+    ks, a = [], math.radians(d.roll)
+    for t, k in keys:
+        q = {x: v for x, v in k.items() if x not in ('r', 'down')}
+        if 'down' in k:
+            q['at'] = (0, 0, -k['down'])
+        if 'r' in k:
+            q['s'] = round(2 * k['r'] / MN.R_IN, 3)
+            if pin:
+                q['at'] = (round((d.r - k['r']) * math.sin(a), 3), round((k['r'] - d.r) * math.cos(a), 3), 0)
+        ks.append((t, q))
+    x, y, z = MN.carry(d.p, d.n, lift)
+    return G.card(ks, life, f'^{num(x, 3)} ^{num(y, 3)} ^{num(z, 3)}', f'~{ang(d.yaw)} {ang(d.pitch)}', roll=round(d.roll + roll, 2), tag=MOON, even=True)
+
+
+@preset('moon_ring', 'The turning rings: the disc of ring {c} in the plane of its turn (at her feet, rotated as she stands; the hit tick): a white band on '
+        'its near half and pale light over it, 2 t; then thin lines that widen and sink, so that the light of the next turn passes over them (a card hides what '
+        'is drawn behind it); gone after 10 t, when the next ring strikes (the third lies lowest: its lines stay where they are and 6 t more, under the '
+        'fourth).', split_c=True)
+def _p_moon_ring(c):
+    d, (r, a, _t), w = MN.ring(c), MN.RINGS[c], MN.WIDEN
+    low = [0, 0, 0] if c == 3 else [0.2, 0.55, 0.65]
+    tail, life = [(7, dict(p='moon_ring_5', r=1.18 * r, a=0.42 * a, down=low[1])), (10, dict(r=w * r, a=0.14, down=low[2]))], 10
+    if c == 3:
+        tail, life = [(10, dict(r=1.17 * r, a=0.45)), (16, dict(r=w * r, a=0.14))], 16
+    return [disc(d, [(0, dict(p='moon_ring_1', r=0.96 * r, a=0.98 * a)), (1, dict(p='moon_ring_2', r=1.02 * r, a=0.92 * a)),
+                     (2, dict(p='moon_ring_3', r=1.05 * r, a=0.66 * a)), (4, dict(p='moon_ring_4', r=1.11 * r, a=0.55 * a, down=low[0]))] + tail, life, lift=0.05)]
+
+
+@preset('moon_last', 'The turning rings: the last one (ring {c}: 4 or 5) when the great attack follows it: as moon_ring, but its lines are gone after 6 t, before that '
+        'attack begins.', split_c=True)
+def _p_moon_last(c):
+    c = 4 + (c - 1) % 2 if c < 4 else c
+    d, (r, a, _t) = MN.ring(c), MN.RINGS[c]
+    return [disc(d, [(0, dict(p='moon_ring_1', r=0.96 * r, a=0.98 * a)), (1, dict(p='moon_ring_2', r=1.02 * r, a=0.92 * a)),
+                     (2, dict(p='moon_ring_3', r=1.05 * r, a=0.62 * a)), (3, dict(p='moon_ring_4', r=1.10 * r, a=0.5 * a)), (6, dict(r=1.2 * r, a=0.12))], 6, lift=0.05)]
+
+
+def _cres(d, seq, life, roll=0.0):
+    """a crescent's card: seq = (age, picture (or None), its rim against d.r, opacity) ...; it stays on the point where the blade stops"""
+    ks = [(t, dict(p=f'moon_{p}' + ('r' if d.sd < 0 else ''), r=k * d.r, a=a) if p else dict(r=k * d.r, a=a)) for t, p, k, a in seq]
+    return disc(d, ks, life, lift=0.05, roll=roll, pin=True)
+
+
+@preset('moon_cres', 'The three crescents: the whole crescent {c} (1-3; at her feet, rotated as she stands; a tick after the hit): white-hot where the blade '
+        'stopped, pale light behind it, 2 t; then five lines round one middle over a torn violet trace, gone after 9 t, when the next one begins.', split_c=True)
+def _p_moon_cres(c):
+    return [_cres(MN.crescent((c - 1) % 3 + 1), [(0, 'cres_0', 1.0, 0.97), (1, 'cres_1', 1.01, 0.92), (3, 'cres_2', 1.03, 0.86), (5, 'cres_3', 1.06, 0.76),
+                                                 (7, 'cres_4', 1.10, 0.55), (9, None, 1.14, 0.16)], 9)]
+
+
+@preset('moon_rise', 'The hanging moons: the first piece of moon {c} (1-3), its end in the sky (at her feet, rotated as she hangs; the tick before the hit): two ticks, '
+        'the second one under moon_fall.', split_c=True)
+def _p_moon_rise(c):
+    # (the client takes a removed display away at once, but draws a new one only from its next tick on: gone with the hit tick, there would be no light for a moment)
+    d = MN.falling((c - 1) % 3 + 1)
+    return [_cres(d, [(0, 'dawn', 0.98, 0.9)], 2, roll=d.so_far)]
+
+
+@preset('moon_fall', 'The hanging moons: moon {c} (1-3) from the sky to the ground (at her feet, rotated as she hangs; the hit tick): white-hot for 2 t, five lines of '
+        'its rim over violet till 7, two till 10; a white fire point where it meets the ground, 3 t.', split_c=True)
+def _p_moon_fall(c):
+    d = MN.falling((c - 1) % 3 + 1)
+    x, y, z = MN.carry(MN.carry(d.p, d.down, d.r), d.n, 0.2)
+    return [_cres(d, [(0, 'fall_0', 0.98, 0.97), (1, 'fall_1', 0.99, 0.92), (3, 'cres_2', 1.0, 0.86), (5, 'cres_3', 1.02, 0.74), (7, 'cres_4', 1.05, 0.55), (10, None, 1.09, 0.14)], 10),
+            G.card([(0, dict(p='moon_star', s=1.5, a=1.0)), (3, dict(s=0.5, a=0.4))], 3, f'^{num(x, 3)} ^{num(y, 3)} ^{num(z, 3)}', bb='center', tag=MOON, even=True)]
+
+
+# yaw, pitch and roll of the hoop of threads c, its radius (b): it looks down and at the player, who sees it from below
+SILK = {1: (0, 60, 70, 1.75), 2: (22, 50, 160, 1.95), 3: (-18, 64, 235, 1.70), 4: (12, 54, 320, 2.0), 5: (-26, 58, 30, 1.8)}
+
+
+@preset('moon_silk', 'The hanging moons: threads of silk that run round her (at her feet, rotated as she hangs): hoop {c} of five, on and off again in 9 t; one after the '
+        'other they turn.', split_c=True)
+def _p_moon_silk(c):
+    yaw, pitch, roll, r = SILK[c]
+    size = 2 * r / MN.R_IN
+    return [G.card([(0, dict(p='moon_silk', s=0.92 * size, a=0.2)), (2, dict(s=0.98 * size, a=0.85)), (6, dict(s=1.03 * size, a=0.75)), (9, dict(s=1.08 * size, a=0.12))], 9,
+                   '~ ~1.05 ~', f'~{yaw} {pitch}', roll=roll, tag=MOON, even=True)]
+
+
+@preset('moon_strip', 'The hanging moons: the strip of ground that is struck (at its middle on the ground, along it): a thin white-pink heart in a pale area, 6 t.')
+def _p_moon_strip():
+    return [G.card([(0, dict(p='moon_strip', s=(3.2, 16.0), a=0.95)), (2, {}), (6, dict(s=(2.7, 16.0), a=0.12))], 6, flat=True, tag=MOON, even=True)]
+
+
+@preset('moon_cross', 'The violet cross: what the X strikes out of the ground (the locked spot on the floor, rotated as she stands): a pink-white burst with a ragged '
+        'violet edge, two crossing needles of light (2 t), three small stars before it, two broken arcs; all gone after 4 t.')
+def _p_moon_cross():
+    c = lambda keys, life, pos, *rot, **a: G.card(keys, life, pos, *rot, tag=MOON, even=True, **a)  # noqa: E731
+    return [c([(0, dict(p='moon_burst_0', s=(4.9, 3.0), a=0.96)), (1, dict(p='moon_burst_1', s=(5.6, 3.25), a=0.88)), (4, dict(s=(6.0, 3.35), a=0.14))], 4, '~ ~1.62 ~', bb='vertical')] + \
+        [c([(0, dict(p='moon_spike', s=(5.2, 0.72), a=0.98))], 2, '~ ~1.35 ~', bb='center', roll=r) for r in (38, -38)] + \
+        [c([(0, dict(p='moon_star', s=s0, a=1.0)), (1, dict(s=1.35 * s0)), (4, dict(s=0.5 * s0, a=0.3))], 4, f'^{x} ^{y} ^{z}', bb='center', roll=r)
+         for x, y, z, s0, r in ((-1.35, 0.92, 0.55, 0.84, 41), (0.25, 0.80, 1.15, 1.05, 48), (1.5, 1.05, 0.30, 0.72, 37))] + \
+        [c([(0, dict(p='moon_dashes', s=2 * 2.9 / MN.R_IN, a=0.95)), (4, dict(s=2 * 3.4 / MN.R_IN, a=0.3))], 4, '~ ~0.60 ~', flat=True),
+         c([(0, dict(p='moon_dashes', s=2 * 2.6 / MN.R_IN, a=0.95)), (4, dict(s=2 * 3.0 / MN.R_IN, a=0.3))], 4, '~ ~1.55 ~', '~-34 -62', roll=150)]
+
+
+@preset('moon_dome', 'The violet cross: the dome of her last cut (at her feet): a rim of light over a magenta film, violet smoke along its foot, a line round it on the '
+        'ground, a cloud of a hundred grains that drifts apart; gone after 8 t.')
+def _p_moon_dome():
+    c = lambda keys, life, pos, **a: G.card(keys, life, pos, tag=MOON, even=True, **a)  # noqa: E731
+    return [c([(0, dict(p='moon_dome_0', s=(6.4, 2.9), a=0.92)), (1, dict(p='moon_dome_1', s=(6.9, 3.05), a=0.8)), (8, dict(s=(7.4, 3.2), a=0.12))], 8, '~ ~1.62 ~', bb='vertical'),
+            c([(0, dict(p='moon_ring_4', s=2 * 3.0 / MN.R_IN, a=0.9)), (8, dict(s=2 * 3.5 / MN.R_IN, a=0.15))], 8, '~ ~0.74 ~', flat=True)] + \
+        [c([(0, dict(p='moon_dust', s=s0, a=1.0)), (3, dict(s=1.28 * s0)), (8, dict(s=1.42 * s0, at=(0, -0.25, 0), a=0.2))], 8, f'~ ~{y} ~', bb='center', roll=r) for s0, y, r in ((3.9, 1.45, 0), (5.6, 1.6, 90))]
+
+
+def moon_demos():
+    """the demos of the moon_* presets (_demos)"""
+    D = {'moon_ring': sum([_ev(5 + 14 * i, 'body', fx('moon_ring', c=i + 1), snd('g_ring')) for i in range(5)], [])}
+    D['moon_last'] = _ev(5, 'body', fx('moon_last', c=4)) + _ev(19, 'body', fx('moon_last', c=5))
+    D['moon_strip'] = _ev(5, 'spotg', fx('moon_strip'))
+    D['moon_silk'] = sum([_ev(5 + 6 * i, 'body', fx('moon_silk', c=i + 1)) for i in range(5)], [])
+    D['moon_cross'], D['moon_dome'] = _ev(5, 'spotg', fx('moon_cross')), _ev(5, 'body', fx('moon_dome'))
+    D['moon_cres'] = sum([_ev(5 + 16 * i, 'body', fx('moon_cres', c=i + 1), snd('a3_h1')) for i in range(3)], [])
+    D['moon_fall'] = sum([_ev(5 + 16 * i, 'body', fx('moon_rise', c=i + 1), snd('a3_h1')) + _ev(6 + 16 * i, 'body', fx('moon_fall', c=i + 1)) for i in range(3)], [])
+    D['moon_rise'] = _ev(5, 'body', fx('moon_rise', c=1))
+    return D
 
 # ----- the two great sequences, the grab, the double slash
+def _ground(c, r, hold, life, a=0.9, start=0.6, pos='~ ~ ~'):
+    """a pool of light on the ground that opens in 2 t to r blocks round the executor, stays, and is gone at `life`"""
+    return G.card([(0, dict(p='pool', s=2 * r * start, a=a, c=c)), (2, dict(s=2 * r)), (hold, {}), (life, dict(s=2.1 * r, a=0.1))], life, pos, flat=True)
+
+
+def _on_ground(pic, w, h, foot=0.62):
+    """size and place of a picture that stands with its spot (foot: under the picture's middle, in its half heights) on the executor"""
+    return dict(p=pic, s=(w, h), at=(0, round(foot * h / 2, 2), 0))
+
+
+@preset('slam', 'A8.9 she comes down head first and drives her sword into the ground (at her spot on the floor, 3 b before the player; no hit): a burst of white and '
+        'pink light 7 t, rays all the way up, the ground pink for 12 t, two bands thrown up, a pillar of dust behind her that climbs for 15 t, petals.')
+def _p_slam():
+    rnd, back = RND(311), lambda d, z: {**d, 'at': (*d['at'][:2], z)}
+    out = [_ground('#FF8FD0', 5.2, 8, 14), G.card([(0, dict(p='pool', s=4.4, a=0.95, c='#FFFFFF')), (3, dict(s=6.0, c='#FFD9F1')), (8, dict(a=0.1))], 8, '~ ~0.02 ~', flat=True),
+           G.card([(0, back(_on_ground('ghburst_0', 6.2, 5.6), -0.5) | dict(a=1.0)), (2, back(_on_ground('ghburst_1', 8.0, 7.2), -0.5) | dict(a=0.96)),
+                   (4, back(_on_ground('ghburst_2', 8.8, 8.0), -0.5) | dict(a=0.85)), (7, back(_on_ground('ghburst_2', 9.6, 8.8), -0.5) | dict(a=0.1))], 7, bb='vertical'),
+           G.card([(0, dict(p='ball', s=(3.6, 2.4), a=0.95, at=(0, 0.45, 0.5), c='#FFFFFF')), (2, dict(s=(4.6, 1.7), at=(0, 0.35, 0.5), c='#FFD9F1')), (5, dict(s=(5.4, 0.9), a=0.1))], 5, bb='vertical'),
+           *[G.card([(0, dict(p='dust_0', s=(w, 2.4), a=1.0, at=(x, 1.2, z), c=c0)), (3, dict(p='dust_1', s=(1.25 * w, 4.2), at=(x, 2.1, z))),
+                     (8, dict(p='dust_1', s=(1.4 * w, h), at=(x, 0.5 * h, z), a=1.0, c=c1)), (12, dict(p='dust_2', s=(1.5 * w, 1.15 * h), at=(x, 0.6 * h, z), a=0.85)),
+                     (16, dict(s=(1.5 * w, 1.2 * h), at=(x, 0.68 * h, z), a=0.1))], 16, bb='vertical')
+             for x, z, w, h, c0, c1 in ((-0.05, -0.9, 1.5, 4.6, '#FFFFFF', '#FF9BE0'), (0.08, -0.95, 2.4, 5.8, '#FFC0EC', '#C77FD8'))]]
+    for roll, x in ((62, 1.0), (118, -1.1)):               # the bands
+        out.append(G.card([(0, dict(p='ghband_0', s=2.4, a=0.95, at=(x, 1.2, -0.3))), (4, dict(p='ghband_1', s=3.2, at=(1.7 * x, 2.3, -0.3), a=0.85)),
+                           (9, dict(p='ghband_2', s=3.6, at=(2.1 * x, 2.9, -0.3), a=0.1))], 9, bb='vertical', roll=roll))
+    for i in range(8):                                     # the petals
+        a, d = math.radians(20 + 20 * i + rnd.uniform(-8, 8)), rnd.uniform(1.6, 3.0)
+        out.append(card(f'petal_{i % 3}', '~ ~0.5 ~', bb='center', s0=round(rnd.uniform(0.3, 0.42), 2), s1=round(rnd.uniform(0.18, 0.26), 2),
+                        move=(round(1.25 * d * math.cos(a), 2), round(d * math.sin(a), 2), 0), roll=int(rnd.uniform(0, 360)), spin=rnd.choice((-160, 150)), life=16 + i % 3 * 2,
+                        fade=6, dur=8, col=CARD))
+    return out + [part('cherry_leaves', '~ ~1.2 ~', (1.4, 0.8, 1.4), 0.1, 14), blockp('pink_petals', '~ ~0.2 ~', (0.7, 0.2, 0.7), 0.3, 12),
+                  dust(DUSTC[5], 1.4, '~ ~0.6 ~', (1.2, 0.5, 1.2), 6), part('electric_spark', '~ ~0.5 ~', (0.6, 0.4, 0.6), 0.5, 8)]
+
+
+@preset('sky_bolt', 'A8.9 the bolt that answers the blow (no hit; on the floor, at the player\'s right): 11 b of white and gold lightning as thick as an arm, three shapes in 7 t, '
+        'its arms along the ground, a gold pool under it, sparks.')
+def _p_sky_bolt():
+    return [_ground('#FFC662', 2.6, 4, 10, pos=f'~ ~{api.MARK_H} ~'), G.card([(0, dict(p='ball', s=(2.2, 1.3), a=0.95, at=(0, 0.85, 0.1), c='#FFF6D8')), (3, dict(s=(3.0, 1.0), at=(0, 0.7, 0.1), a=0.1))], 3, bb='vertical'),
+            G.card([(0, _on_ground('ghbolt_0', 6.8, 11.0, 0.74) | dict(a=1.0)), (2, dict(p='ghbolt_1', a=0.95)), (4, dict(p='ghbolt_2', a=0.85)), (7, dict(a=0.1))], 7, bb='vertical'),
+            part('electric_spark', '~ ~0.3 ~', (0.5, 0.3, 0.5), 0.6, 10), dust(DUSTC[3], 1.2, '~ ~0.4 ~', (0.7, 0.3, 0.7), 4)]
+
+
+@preset('ring_in', 'A13 a thin double ring of light flies in from 6 b ahead (at the spot of the cut, chest high, 3 t before it lands), 0.6 -> 2 b wide, and breaks as the cut lands.')
+def _p_ring_in():
+    return [G.card([(0, dict(p='ghring_0', s=0.7, a=0.9, at=(0.3, 1.5, -6.0))), (3, dict(s=2.2, a=1.0, at=(0, 0, -0.2))), (4, dict(p='ghring_1', s=2.7)), (7, dict(s=3.3, a=0.1))], 7, bb='center')]
+
+
+@preset('silk_dash', 'Q the ghost dashes in (at her, the body + 0.9, each tick of the dash): two broad bands of silk, 3.6 -> 5 b long, hold where she passed and tear after 5 t; '
+        'c 1..4: how they lie.', split_c=True)
+def _p_silk_dash(c):
+    rolls = {1: (12, 160), 2: (74, 206), 3: (128, 330), 4: (40, 248)}[c]
+    big = 1.0 + 0.06 * c
+    return [G.card([(0, dict(p='ghband_0', s=2.7 * big, a=1.0, at=(x, y, -0.2))), (2, dict(p='ghband_1', s=3.4 * big, a=0.95)), (4, dict(p='ghband_2', s=3.8 * big, a=0.75)), (6, dict(s=4.1 * big, a=0.1))],
+                   6, bb='center', roll=roll) for roll, x, y in ((rolls[0], 0.25, 0.7), (rolls[1], -0.3, 0.45))]
+
+
+@preset('grains', 'Q a cloud of white and violet grains round her (the body + 0.8) that drifts apart over 13 t, two thin threads in it.')
+def _p_grains():
+    return [G.card([(0, dict(p='ghdots_0', s=(2.3, 2.5), a=0.95)), (3, dict(p='ghdots_1', s=(2.9, 2.9), at=(0, 0.1, 0))), (8, dict(p='ghdots_2', s=(3.6, 3.2), at=(0, 0.25, 0), a=0.8)),
+                    (13, dict(s=(4.1, 3.4), at=(0, 0.4, 0), a=0.1))], 13, bb='vertical'),
+            G.card([(0, dict(p='silk_0', s=2.0, a=0.9)), (4, dict(p='silk_1', s=2.6, at=(0, 0.2, 0))), (8, dict(p='silk_2', s=3.0, at=(0, 0.4, 0), a=0.1))], 8, bb='center', roll=70)]
+
+
+@preset('grab_sparks', 'Q she takes hold (at the player\'s chest, rotated as her): a flash of gold, a haze and a cone of gold sparks driven out behind the player\'s back, 8 t.')
+def _p_grab_sparks():
+    rnd = RND(331)
+    cone = [card('qline', '^ ^ ^0.25', f'~{ang(a)} {el}', s0=(0.05, 0.05, 0.4), s1=(0.022, 0.022, ln), life=7, fade=3, dur=3, col=GOLD)
+            for a, el, ln in ((-34, -12, 1.7), (-16, 14, 2.1), (-4, -26, 2.0), (9, 4, 2.4), (22, -18, 1.9), (36, 10, 1.6), (15, 26, 1.5))]
+    return [G.card([(0, dict(p='ghcone_0', s=1.9, a=0.96, at=(0, 0.1, 0.3))), (2, dict(s=2.9)), (3, dict(p='ghcone_1', s=3.3, a=0.9)), (8, dict(s=4.3, a=0.1))], 8, bb='center', roll=int(rnd.uniform(0, 360))),
+            card('glint_0', '~ ~ ~', bb='center', s0=0.8, s1=2.2, life=3, fade=1, col=YELLOW), *cone,
+            part('electric_spark', '^ ^ ^0.6', (0.3, 0.3, 0.3), 0.6, 16), dust(DUSTC[3], 0.9, '^ ^ ^0.8', (0.4, 0.4, 0.4), 10)]
+
+
+@preset('kick_ring', 'Q her spinning kick (at her, the body + 0.9): a ring of gold fire torn off the heel, 2.4 b wide, open after 2 t, sparks that fly on along it, 8 t.')
+def _p_kick_ring():
+    return [G.card([(0, dict(p='ghkick_0', s=2.9, a=0.96)), (2, dict(p='ghkick_1', s=3.8)), (4, dict(p='ghkick_2', s=4.5, a=0.9)), (8, dict(s=5.2, a=0.1))], 8, bb='center'),
+            part('electric_spark', '~ ~ ~', (0.7, 0.2, 0.7), 0.4, 12)]
+
+
+@preset('wind_threads', 'Q she leaps (at her feet): two white threads of wind that wind up after her, 3 b high, 11 t, dust at the start.')
+def _p_wind_threads():
+    return [G.card([(0, dict(p='ghwind_0', s=(1.6, 1.8), a=0.95, at=(0, 0.9, 0))), (4, dict(s=(2.1, 3.2), at=(0, 1.8, 0))), (5, dict(p='ghwind_1', s=(2.2, 3.3), at=(0, 1.95, 0))),
+                    (8, dict(p='ghwind_0', s=(2.3, 3.4), at=(0, 2.3, 0), a=0.7)), (12, dict(s=(2.5, 3.6), at=(0, 2.7, 0), a=0.1))], 12, bb='vertical')]
+
+
+@preset('silk_ring', 'Q she draws a ball of light together in the air (the body + 0.95): white with a violet flare 4 t, then a hollow ring of silk loops 3 b wide that is flung apart, '
+        'and a cloud of grains; 12 t.')
+def _p_silk_ring():
+    return [G.card([(0, dict(p='ball', s=0.9, a=0.95, at=(0, 0, -0.2), c='#FFFFFF')), (3, dict(s=3.0)), (4, dict(s=2.6, a=0.9, c='#F3D3FF')), (7, dict(s=3.4, a=0.1))], 7, bb='center'),
+            card('glint_0', '~ ~ ~', bb='center', off=NEAR, s0=0.8, s1=3.0, life=5, fade=2, col=0xE3B4FF),
+            G.card([(0, dict(p='nest_0', s=1.0, a=0.9)), (3, dict(p='ghweb_0', s=2.6, a=0.96)), (6, dict(p='ghweb_1', s=3.6, a=0.9)), (11, dict(s=4.5, a=0.1))], 11, bb='center'),
+            G.card([(0, dict(p='ghdots_0', s=(0.8, 0.8), a=0.9, at=(0, 0, -0.4))), (4, dict(s=(2.8, 2.6))), (6, dict(p='ghdots_1', s=(3.2, 2.8))), (12, dict(p='ghdots_1', s=(3.7, 3.1), a=0.1))], 12, bb='center')]
+
+
+@preset('cross_beam', 'Q a beam across the lock point (at it, the chest): pink with a white heart, grains struck out of the place. c 4: the one that hits, from her cut above on the left '
+        'down to the right, 12 b long, 6 t; c 1..3: its three echoes (no hit), violet threads behind the place, 12 - 15 b, 4 t, each another way.', split_c=True)
+def _p_cross_beam(c):
+    if c == 4:
+        x, y = -2.9, 1.9                                    # (its lower end lies at the feet: the floor would cut it)
+        return [G.card([(0, dict(p='ball', s=(10.6, 3.0), a=0.85, at=(x - 0.7, y + 0.45, -0.5), c='#FF8FDA')), (2, dict(s=(12.4, 2.7), at=(x, y, -0.5))), (4, dict(s=(12.8, 1.9), a=0.7)), (6, dict(s=(13.0, 0.8), a=0.1))], 6, bb='center', roll=-33),
+                G.card([(0, dict(p='ball', s=(10.2, 1.25), a=1.0, at=(x - 0.7, y + 0.45, -0.45))), (2, dict(s=(12.0, 1.2), at=(x, y, -0.45))), (4, dict(s=(12.4, 0.65), a=0.95)), (6, dict(s=(12.6, 0.2), a=0.1))], 6, bb='center', roll=-33),
+                G.card([(0, dict(p='ghdots_0', s=1.4, a=1.0, at=(0, 0, 0.2))), (3, dict(s=3.2)), (4, dict(p='ghdots_1', s=3.6, a=0.9)), (8, dict(s=4.6, a=0.1))], 8, bb='center'),
+                card('glint_0', '~ ~ ~', bb='center', s0=1.0, s1=2.6, life=4, fade=2, col=PINK_HOT), part('electric_spark', '~ ~ ~', (0.4, 0.4, 0.4), 0.8, 16)]
+    # (echoes, not blows: violet threads behind the place, without a white heart, sparks or a flash: nobody shall parry them)
+    roll, x, y, w = {1: (78, 0.9, 4.4, 12.0), 2: (31, 3.3, 2.0, 13.6), 3: (-9, 0.0, 1.2, 15.0)}[c]
+    return [G.card([(0, dict(p='ball', s=(0.6 * w, 0.36), a=0.62, at=(x, y, -2.4), c='#C98BFF')), (1, dict(s=(w, 0.28))), (4, dict(s=(1.04 * w, 0.10), a=0.1))], 4, bb='center', roll=roll)]
+
+
+@preset('fire_burst', 'Q the plunge lands (at the lock point, 1 b up): a ball of white and gold fire that swells to 6 b, turns orange, then to dark smoke, 12 t; gold sparks, a gold light '
+        'on the ground. Nothing of it when the plunge is parried in this tick.')
+def _p_fire_burst():
+    return ['execute if score #btK cb matches 1 if score #btA cb matches 0 run return 0',
+            G.card([(0, dict(p='ghfire_0', s=4.4, a=1.0, at=(0, 0.5, -0.7))), (2, dict(p='ghfire_1', s=6.0, at=(0, 0.95, -0.7))), (4, dict(p='ghfire_2', s=6.8, at=(0, 1.4, -0.7), a=0.92)),
+                    (7, dict(p='ghfire_3', s=7.0, at=(0, 2.0, -0.7), a=0.8)), (13, dict(s=7.2, at=(0, 2.8, -0.7), a=0.1))], 13, bb='center'),
+            G.card([(0, dict(p='ghcone_1', s=3.4, a=0.96, at=(0, 0.1, -0.4))), (3, dict(s=5.8)), (7, dict(s=7.0, a=0.1))], 7, bb='center', roll=40),
+            G.card([(0, dict(p='pool', s=5.0, a=0.95, c='#FFB45F', at=(0, -0.36, 0))), (3, dict(s=7.4)), (5, {}), (11, dict(s=7.8, a=0.1))], 11, flat=True),
+            part('electric_spark', '~ ~ ~', (0.6, 0.5, 0.6), 0.9, 22), part('flame', '~ ~ ~', (0.5, 0.4, 0.5), 0.12, 10)]
+
+
+@preset('sky_burst', 'Q the foot of the sky pillar (at the lock point on the floor): a burst of white and pink rays 7 t, the ground pink, six violet bolts that stand up out of the ground '
+        'round it and climb, 9 t.')
+def _p_sky_burst():
+    out = [_ground('#FF8FD0', 3.6, 4, 11),
+           G.card([(0, _on_ground('ghburst_0', 3.0, 2.8) | dict(a=1.0)), (2, _on_ground('ghburst_1', 5.2, 4.8) | dict(a=0.95)), (4, _on_ground('ghburst_2', 6.4, 6.0) | dict(a=0.85)),
+                   (7, _on_ground('ghburst_2', 7.0, 6.6) | dict(a=0.1))], 7, bb='vertical')]
+    for i, (yaw, r, h, w) in enumerate(((20, 1.5, 3.0, 1.5), (78, 1.9, 2.4, 1.2), (142, 1.4, 2.7, 1.4), (205, 1.7, 2.2, 1.2), (262, 2.0, 2.6, 1.3), (322, 1.6, 3.2, 1.5))):
+        x, z = xz(r, yaw)
+        out.append(G.card([(0, dict(p='ghspike_0', s=(0.7 * w, 0.5 * h), a=0.96, at=(0, 0.25 * h, 0))), (2, dict(s=(w, h), at=(0, 0.5 * h, 0))), (4 + i % 2, dict(p='ghspike_1', at=(0, 0.5 * h + 0.3, 0))),
+                           (9, dict(at=(0, 0.5 * h + 1.1, 0), a=0.1))], 9, f'^{num(x, 2)} ^ ^{num(z, 2)}', bb='vertical'))
+    return out
+
+
+@preset('blade_fire', 'A3s a point of white fire at the lower end of the first cut (the blade_tip anchor), 0.7 b, 5 t.')
+def _p_blade_fire():
+    return [G.card([(0, dict(p='ghflame', s=0.9, a=1.0, at=(0, 0, 0.1))), (2, dict(s=1.15)), (5, dict(s=0.7, a=0.1))], 5, bb='center'), part('electric_spark', '~ ~ ~', (0.1, 0.1, 0.1), 0.25, 6)]
+
+
+@preset('lunge_hit', 'A8.9 the lunge goes home (a segment of the gauge is left; at the player\'s spot on the floor): her cut stands level across the picture behind the player, white and '
+        'pink rays and torn dashes fly out from the chest, light and reeds go up on both sides of the feet, the ground is pink; gone after 10 t.')
+def _p_lunge_hit():
+    def c(keys, life, **a):                                # (behind the player for whoever looks from behind them)
+        return G.card(keys, life, f'~ ~{num(1.1 - api.MARK_H, 2)} ~', bb='center', **a)
+
+    def g(p, s, **k):
+        return dict(p=f'cut_gust_{p}', s=(1.7 * s, s), at=(0, s / 2, -0.2), **k)
+    return [_ground('#FF7FC8', 3.4, 3, 10),
+            c([(0, dict(p='cut_needle', s=(5.0, 1.5), a=1.0, at=(0, 0, -0.3))), (1, dict(s=(9.0, 1.2))), (3, dict(s=(10.5, 0.65))), (7, dict(s=(11.5, 0.08), a=0.4))], 7, roll=-7),
+            c([(0, dict(p='ult_core_0', s=2.6, a=1.0, at=(0, 0, -0.35))), (2, dict(p='ult_core_1', s=4.6)), (4, dict(p='ult_core_0', s=5.0, a=0.8)), (7, dict(s=5.4, a=0.1))], 7, roll=20),
+            c([(0, dict(p='cut_bits_0', s=1.8, a=1.0, at=(0, 0, 0.2))), (2, dict(p='cut_bits_1', s=3.4)), (5, dict(p='cut_bits_2', s=4.6)), (10, dict(s=5.6, a=0.1))], 10),
+            G.card([(0, g(0, 1.8, a=0.95)), (1, g(0, 2.4)), (3, g(1, 2.8)), (6, g(2, 3.1)), (10, g(2, 3.4, a=0.1))], 10, bb='vertical'),
+            part('electric_spark', '~ ~0.5 ~', (0.4, 0.4, 0.4), 0.7, 16), dust(DUSTC[5], 1.2, '~ ~0.2 ~', (0.9, 0.4, 0.9), 8)]
+
 
 
 assert set(PRESETS) == set(api.KIT_PRESETS), set(PRESETS) ^ set(api.KIT_PRESETS)
 PRESETS = {k: PRESETS[k] for k in api.KIT_PRESETS}   # api order
-SPLIT_CS = {'ev_take': (1, 2), 'light': (1, 2, 3, 4)}         # the c variants a split preset has (default: all five)
+SPLIT_CS = {'light': (1, 2, 3, 4), 'silk_dash': (1, 2, 3, 4), 'cross_beam': (1, 2, 3, 4)}         # the c variants a split preset has (default: all five)
 
 # ----------------------------------------------------------------------------- props (api.KIT_PROPS)
 FOLLOW_STAY = f'{TAG}fs'               # followers that keep their own spot and go with their lead (the seat rock's items)
 STAY_EVERY = 10                        # V2 (HR-52): their check's period (e/stay_t; not in the per-tick prop chain)
 DISC_SCALE = api.DISC['hr']            # the flat unit-radius disc card x 1.4 = the hazard's half width
-# I1b (requests s1k-3 / s2b-4): the halo's bright looks p1b / p2b are the same sprites HALO_BRIGHT x brighter than p1 / p2.
-# A custom_model_data tint only multiplies (white = the sprite as painted), so p1 / p2 carry the tint 1 / HALO_BRIGHT
-# (212 = 0xD4D4D4) and p1b / p2b the white one.
-HALO_BRIGHT = 1.2
-HALO_TINT = round(255 / HALO_BRIGHT) * 0x010101
 PROPS = {
     # name -> (doc, {look: (kind or None (hidden), scale[, tint])}, billboard, anim ('d' disc spin / 'p' petal rock / None))
     'disc': ('A7 moon disc (R2, A13): one flat lilac disc card on the projectile display (radius 1.4 = the hazard\'s half '
@@ -2027,11 +2283,6 @@ PROPS = {
     'petal_big': ('CS1 the big red petal (0.8 b, the caller turns it to face the player each tick; it rocks slowly): {look} '
                   'whole / cut (a glowing line across) / split (the halves apart).',
                   {'whole': ('petal_big_0', 0.8), 'cut': ('petal_big_1', 0.8), 'split': ('petal_big_2', 0.8)}, 'fixed', 'p'),
-    'moon_halo': ('The halo card 1 b in front of the block moon (12.4 b, facing the arena as the caller turned it; its centre '
-                  'clear, the block disc shows through): {look} p1 white-blue / p2 red / off (hidden) / p1b, p2b = p1, p2 about '
-                  '20 % brighter (CS0 E3, the CS4 moon gaze).',
-                  {'p1': ('moon_halo_0', 12.4, HALO_TINT), 'p2': ('moon_halo_1', 12.4, HALO_TINT), 'off': (None, 0.0),
-                   'p1b': ('moon_halo_0', 12.4), 'p2b': ('moon_halo_1', 12.4)}, 'fixed', None),
     'lotus': ('A lotus flower on the pond (the water surface; 0.9 b, standing, turning to the viewer): {look} bud (closed, pale '
               'pink, P1) / bloom (open crimson, P2).', {'bud': ('lotus_0', 0.9), 'bloom': ('lotus_1', 0.9)}, 'vertical', None),
     'seat_rock': ('CS0 her seat: a low flat stone (vanilla tuff, 1.2 x 0.24 x 0.64 b, its top 0.24 b over the display (under her '
@@ -2260,7 +2511,7 @@ def engine(W):
                     f'tag @e[tag={TAG}_t] remove {TAG}_t'])
     W.w('e/fput', ['# Internal (12-22f), as a following card at its lead, args {x, y, z}: to its place beside it.', '$tp @s ~$(x) ~$(y) ~$(z)'])
     W.w('e/world', [
-        '# Ages the kit\'s cards and moonbeams once per tick while any is alive (scheduled from e/make and itself, so it runs',
+        '# Ages the kit\'s cards once per tick while any is alive (scheduled from e/make and itself, so it runs',
         '# at the end of the server tick; no hook in rlk:tick), then keeps every pool at its cap (the oldest go). A dead',
         '# player clears every card (fx/clear) but the kept ones (F2, HR-17: the instant death\'s line and petals);',
         '# the following cards (F2, HR-23) go to their lead first.',
@@ -2272,7 +2523,6 @@ def engine(W):
         f'execute store result score #now {OBJ} run time query gametime', f'scoreboard players operation #now {OBJ} -= #btLag cb',
         f'execute as {SEL}] run function {E}age',
         f'execute as {G.SEL}] run function {G.GL}age',
-        f'execute as @e[type=minecraft:marker,tag={BEAM}] at @s run function {E}beam',
         f'execute store result score #n {OBJ} if entity {SEL}_c]',
         f'execute store result score #na {OBJ} if entity {SEL}_a]',
         f'execute store result score #ni {OBJ} if entity {SEL}_i]',
@@ -2521,37 +2771,17 @@ def engine(W):
         f'scoreboard players operation #m {OBJ} *= #c100 {OBJ}', f'scoreboard players operation #m {OBJ} /= #f {OBJ}',
         f'scoreboard players operation #r {OBJ} < #m {OBJ}',
         f'execute if score #r {OBJ} matches ..0 run scoreboard players set #r {OBJ} 1'])
-    W.w('e/beam_new', ['# Internal: as the new moonbeam marker (summoned at the beam\'s foot).', f'tag @s add {TAG}',
-                       f'tag @s add {BEAM}', f'tag @s add {BEAM}_n', 'tag @s add rlk_room', 'tag @s add rlk_mb_aux'])
-    W.w('e/beam', [
-        '# As / at a moonbeam marker (each ager tick): the front at h x D / S (tenths over the foot) falls from h to 0;',
-        '# particles at the front and along the lit column above it; a flash at the foot when it arrives; then gone.',
-        f'scoreboard players operation #f {OBJ} = @s hrFxG', f'scoreboard players operation #f {OBJ} *= @s hrFxD',
-        f'scoreboard players operation #f {OBJ} /= @s hrFxS',
-        f'execute store result storage {STO} fx.bm.f float 0.1 run scoreboard players get #f {OBJ}',
-        f'scoreboard players operation #c {OBJ} = @s hrFxG', f'scoreboard players operation #c {OBJ} += #f {OBJ}',
-        f'execute store result storage {STO} fx.bm.c float 0.05 run scoreboard players get #c {OBJ}',
-        f'scoreboard players operation #c {OBJ} = @s hrFxG', f'scoreboard players operation #c {OBJ} -= #f {OBJ}',
-        f'execute store result storage {STO} fx.bm.d float 0.05 run scoreboard players get #c {OBJ}',
-        f'function {E}beam_d with storage {STO} fx.bm',
-        'execute if score @s hrFxD matches ..0 run ' + part('end_rod', '~ ~0.2 ~', (0.3, 0.3, 0.3), 0.05, 8),
-        'scoreboard players remove @s hrFxD 1',
-        'execute if score @s hrFxD matches ..-1 run kill @s'])
-    W.w('e/beam_d', ['# Internal (macro {f c d}): one moonbeam frame.',
-                     mac(part('end_rod', '~ ~$(f) ~', (0.05, 0.05, 0.05), 0.0, 2)),
-                     mac(dust(DUST_SILVER, 1.4, '~ ~$(f) ~', (0.08, 0.08, 0.08), 3)),
-                     mac(dust(DUST_SILVER, 1.0, '~ ~$(c) ~', (0.06, '$(d)', 0.06), 4))])
-    W.w('clear', ['# Remove every kit card (all pools) and moonbeam. Safe to call any time (pause, death_start, cleanup).',
+    W.w('clear', ['# Remove every kit card (all pools). Safe to call any time (pause, death_start, cleanup).',
                   '# Props (the module\'s displays and the seat rock\'s items) are not cards: they stay. F2 (HR-17): kept cards',
                   f'# ({KEEP}, fx/keep_on) stay and finish their life (the module\'s cleanup and fx/uninstall remove them).',
                   '# The post effects (/posteffect, tools/build_post_fx.py) of the pattern or scene that was cut short go with them.',
-                  f'kill {SEL},tag=!{KEEP}]', f'kill {G.SEL},tag=!{KEEP}]', f'kill @e[type=minecraft:marker,tag={BEAM}]', 'execute as @a[tag=player] run function rlk:view/post/clear',
+                  f'kill {SEL},tag=!{KEEP}]', f'kill {G.SEL},tag=!{KEEP}]', 'execute as @a[tag=player] run function rlk:view/post/clear',
                   '# The light cards of her tells (tools/build_combat_fx.py).', 'function rlk:player/def/fx/g/clear_w', INIT,
                   f'scoreboard players set #n {OBJ} 0', f'scoreboard players set #na {OBJ} 0', f'scoreboard players set #ni {OBJ} 0',
                   f'scoreboard players set #keep {OBJ} 0', f'scoreboard players set #fol {OBJ} 0'])
     W.w('keep_on', ['# F2 (HR-17): the cards made from now until fx/keep_off carry ' + KEEP + ' and survive fx/clear (the pause /',
                     '# death_start clears, the ager\'s dead / revive clear): the 5 % instant death\'s 홍련일섬 line, its petals and',
-                    '# bolts, CS3\'s kick flash. The module\'s cleanup and fx/uninstall still remove them.', INIT,
+                    '# bolts. The module\'s cleanup and fx/uninstall still remove them.', INIT,
                     f'scoreboard players set #keep {OBJ} 1'])
     W.w('keep_off', ['# F2 (HR-17): the cards made from now on are cleared by fx/clear again.', INIT,
                      f'scoreboard players set #keep {OBJ} 0'])
@@ -2563,10 +2793,10 @@ def engine(W):
                       *[f'execute store result score #f{a} {OBJ} run data get entity @s Pos[{i}] 100' for i, a in enumerate('xyz')]])
     W.w('follow_off', ['# F2 (HR-23): the cards made from now on stay where they are made again.', INIT,
                        f'scoreboard players set #fol {OBJ} 0'])
-    W.w('uninstall', ['# Remove the kit\'s cards, moonbeams, followers, demo stand-ins, the HUD lines, the warn bossbar, the',
+    W.w('uninstall', ['# Remove the kit\'s cards, followers, demo stand-ins, the HUD lines, the warn bossbar, the',
                       '# objectives, storage rlk:hr fx (other keys kept) and the schedules (the module\'s uninstall hook).',
                       f'execute if data storage {STO} fx.init run function {FN}hud/clear',
-                      f'kill {SEL}]', f'kill @e[type=minecraft:marker,tag={BEAM}]',
+                      f'kill {SEL}]',
                       f'kill @e[type=minecraft:item_display,tag={FOLLOW}]', f'kill @e[type=minecraft:item_display,tag={FOLLOW_STAY}]',
                       f'kill @e[tag={DEMO}]', f'tag @e[tag={LEAD}] remove {LEAD}',
                       *[f'tag @e[tag={t}] remove {t}' for t in (f'{ANIM}_d', f'{ANIM}_p', ANIM)],
@@ -2859,7 +3089,7 @@ def presets_dp(W):
         if name in AMBIENT:
             head.append(f'# Ambient: its cards go to the ambient pool (cap {CAP_AMB}; the ager removes the oldest).')
         variants = preset_variants(name)
-        if name in PTCL and name != 'ev_beam':
+        if name in PTCL:
             assert not any(f'{FN}card' in l for b in variants.values() for l in b), name
         if not args and not pre and not conv:
             body = variants[None]
@@ -2948,16 +3178,13 @@ def _ev(t, where, *lines):
 
 def _demos():
     f = fx
-    D = {}
+    D = moon_demos()
     D['qi_arc'] = sum([_ev(5 + 12 * i, 'chest', f('qi_arc', r=r, yaw=0, pitch=p, roll=ro, c=c), snd(s))
                        for i, (r, p, ro, c, s) in enumerate(((40, 0, 0, 1, 'a1_hit'), (36, 0, 35, 1, 'a2_hit'),
                                                              (40, 0, -35, 1, 'a3_h2'), (45, 0, -40, 1, 'g_leap_cut'),
                                                              (40, 0, 15, 4, 'g_wrap'), (18, 0, 0, 2, 'draw')))], [])
-    D['qi_ring'] = _ev(5, 'waist', f('qi_ring', r=30, c=1), snd('a5_spin')) + _ev(25, 'low', f('qi_ring', r=40, c=2), snd('a9_cut'))
     D['qi_band'] = _ev(5, 'chest1', f('qi_band', len=120, yaw=0, pitch=0, roll=0, sw=45), snd('band_sweep')) + \
         _ev(30, 'spot3', f('qi_band', len=70, yaw=0, pitch=35, roll=0, sw=25), snd('g_rise'))
-    D['qi_x'] = _ev(5, 'spotf', f('qi_x', r=25), snd('g_x'))
-    D['qi_dome'] = _ev(5, 'spot', f('qi_dome', r=35), snd('g_dome'))
     D['qi_vert'] = _ev(5, 'front', f('qi_vert', h=34, yaw=0, c=1), snd('a3_h1')) + _ev(25, 'front', f('qi_vert', h=34, yaw=0, c=2),
                                                                                          snd('g_vert'))
     D['qi_fan'] = _ev(5, 'fan', f('qi_fan', h=16, c=2), snd('a1_fan'))
@@ -2976,44 +3203,38 @@ def _demos():
     D['shield_refill'] = _ev(5, 'chest', f('shield_refill'), snd('shield_refill'))
     D['pip_break'] = _ev(5, 'chest1', f('pip_break'), snd('pip_break'))
     D['dive_impact'] = _ev(5, 'spot', f('dive_impact', r=26), snd('a4_impact'))
-    D['burst_radial'] = _ev(5, 'spot', f('burst_radial', r=35), snd('a10_impact'))
     D['light_column'] = _ev(5, 'spot', f('light_column'), snd('deflect'))
-    D['claw_streaks'] = _ev(5, 'spot2', f('claw_streaks', r=15), snd('a10_dive'))
     D['dust_ring'] = _ev(5, 'low', f('dust_ring', r=15), snd('land_back'))
-    D['kick_flash'] = _ev(5, 'head', f('kick_flash'), snd('kick'))
     D['clash_gold'] = _ev(5, 'chest1', f('clash_gold'), snd('clash'))
     D['clash_spark'] = sum([_ev(5 + 3 * i, 'chest1', f('clash_spark')) for i in range(5)], []) + _ev(5, 'chest1', snd('blade_tick'))
-    D['clash_arc'] = sum([_ev(5 + 2 * i, 'chest1', f('clash_arc')) for i in range(5)], []) + _ev(5, 'chest1', snd('arc_crackle'))
-    D['deco_bolt'] = _ev(5, 'spot', f('deco_bolt'), snd('deco_bolt'))
     D['scarlet_line'] = _ev(5, 'chest', f('scarlet_line', len=600, yaw=90, roll=13), snd('iai_slash'))
     D['petal_burst'] = _ev(5, 'chest', f('petal_burst', r=20), snd('petal_break'))
     D['petals_drift'] = _ev(5, 'chest', f('petals_drift'), snd('cs0_petals'))
     D['petals_wind'] = _ev(5, 'waist', f('petals_wind'))
-    D['petals_heart'] = _ev(5, 'chest', f('petals_heart'))
-    D['motes_warm'] = _ev(5, 'low', f('motes_warm'))
     D['leaves_dark'] = _ev(5, 'high', f('leaves_dark', n=24), snd('cs0_wind'))
-    D['leaves_swirl'] = _ev(5, 'chest', f('leaves_swirl'))
     D['ambient_p1'] = sum([_ev(t, 'body', f('ambient_p1')) for t in range(0, 80, 10)], [])
     D['ambient_p2'] = sum([_ev(t, 'body', f('ambient_p2')) for t in range(0, 80, 6)], [])
-    D['ev_glint'] = _ev(5, 'hand', f('ev_glint'), snd('ev_chime'))
-    D['ev_trail'] = sum([_ev(5 + i, 'chest', f('ev_trail')) for i in range(10)], [])
-    D['ev_petals'] = sum([_ev(5 + 4 * i, 'chest', f('ev_petals', n=2)) for i in range(8)], [])
-    D['ev_leave'] = _ev(5, 'chest', f('ev_leave'), snd('ev_leave'))
-    D['ev_beam'] = _ev(5, 'spot', f('ev_beam', h=80, t=10), snd('ev_beam'))
-    D['ev_wind'] = _ev(5, 'spot', f('ev_wind', r=15))
-    D['ev_palm'] = sum([_ev(5 + i, 'hand', f('ev_palm')) for i in range(16)], [])
-    D['ev_take'] = _ev(5, 'chest1', f('ev_take', c=1), snd('ev_take_i')) + _ev(30, 'chest1', f('ev_take', c=2), snd('ev_take_b'))
     # H1 block (lane H1c): the presets of the rebuilt fight; the yellow tell's big size after the plain one
     D['yellow_tell'] += _ev(30, 'chest', f('yellow_tell', t=YELLOW_BIG + 12), snd('yellow_chime'))
     D['hit_cut'] = sum([_ev(5 + 10 * i, 'chest', f('hit_cut', roll=r)) for i, r in enumerate((52, -52, 22, -22))], [])
     D['kick_dust'] = _ev(5, 'low', f('kick_dust', r=12), snd('lunge'))
     D['dash_petals'] = _ev(5, 'low', f('dash_petals', len=90), snd('g_dash'))
+    # the golden dashes
+    D['cut_ball'] = _ev(5, 'chest', f('cut_ball')) + _ev(12, 'chest', f('cut_ballhit'))
+    D['cut_ballhit'] = _ev(5, 'chest', f('cut_ballhit'))
+    D['cut_dash'] = _ev(5, 'low', f('cut_dash', len=140), snd('g_dash')) + _ev(5, 'chest', f('cut_needle'))
+    D['cut_dash_k'] = _ev(5, 'low', f('cut_dash_k', len=140), snd('kcut_go'))
+    D['cut_needle'] = _ev(5, 'chest', f('cut_needle'))
+    D['cut_disc'] = _ev(5, 'waist', f('cut_disc'), snd('a9_cut'))
+    D['cut_gust'] = _ev(5, 'low', f('cut_gust'), snd('kcut_go'))
+    D['cut_beams'] = _ev(5, 'waist', f('cut_beams'), snd('a9_cut'))
     D['flash_blue'] = _ev(5, 'chest', f('flash_blue', t=15), snd('yellow_chime')) + _ev(5 + FLASH_YELLOW_T, 'chest', snd('flash_blue'))
-    # (the web as the module calls it: at her body, t 22 = cut2 - web + 2, the overlay beside it; the burst at cut2)
-    D['ult_web'] = (_ev(5, 'chest', f('ult_web', t=22), snd('ult_cut1'),
-                        'function %shud/ovl {g:"web",in:%d,hold:%d,out:%d}' % ((FN,) + WEB_OVL))
-                    + _ev(25, 'chest', f('ult_burst'), snd('ult_cut2')))
-    D['ult_burst'] = _ev(5, 'chest', f('ult_burst'), snd('ult_cut2'))
+    # (the cuts as the module calls them: at her body, t 22 = cut2 - web + 2; the burst at cut2, the ball of light 3 t later)
+    D['ult_white'] = _ev(5, 'chest', f('ult_white'))
+    D['ult_web'] = _ev(3, 'chest', f('ult_white'), snd('ult_cut1')) + _ev(5, 'chest', f('ult_web', t=22)) + _ev(25, 'chest', f('ult_white'), f('ult_burst'), snd('ult_cut2'))
+    D['ult_burst'] = _ev(5, 'chest', f('ult_burst'), snd('ult_cut2')) + _ev(8, 'chest', f('ult_core'))
+    D['ult_threads'] = _ev(5, 'spotg', f('ult_threads'))
+    D['ult_core'] = _ev(5, 'chest', f('ult_core'))
     D['sky_mark'] = _ev(5, 'spotg', f('sky_mark')) + _ev(12, 'spotg', f('sky_pillar', r=24), snd('sky_pillar'))
     D['sky_pillar'] = _ev(5, 'spotg', f('sky_pillar', r=24), snd('sky_pillar'))
     # (P-q's beam from the air; P-n's band as the module calls it: at a floor point, level, 0.6 b up)
@@ -3023,6 +3244,21 @@ def _demos():
     D['cut_petals'] = _ev(5, 'chest', f('cut_petals'))
     D['halo'] = _ev(5, 'chest', f('halo'))
     D['ghost_in'] = _ev(5, 'chest', f('ghost_in'), snd('g_appear'))
+    # the golden burst, the golden plunge, the blue dash
+    D['a9_burst'] = _ev(5, 'spotg', f('a9_burst'), snd('a9_cut')) + _ev(7, 'spotg', f('a9_rings'))
+    D['a9_rings'] = _ev(5, 'spotg', f('a9_rings'))
+    D['a10_star'] = sum([_ev(5 + i, 'tip', f('a10_star', n=i)) for i in range(6)], [])
+    D['a10_fall'] = _ev(5, 'spotg', f('a10_fall', n=2), snd('a10_dive'))
+    D['a10_burst'] = _ev(5, 'spotg', f('a10_burst'), snd('a10_impact'))
+    D['blue_streak'] = _ev(5, 'chest', f('blue_streak', n=1), snd('lunge')) + _ev(6, 'chest', f('blue_streak', n=3), f('blue_streak', n=2))
+    D['blue_lance'] = _ev(5, 'low', f('blue_lance', len=80), snd('a2_hit'))
+    # the two great sequences, the grab, the double slash
+    D.update({k: _ev(5, w, f(k), snd(n)) for k, w, n in (('slam', 'spotg', 'a4_impact'), ('sky_bolt', 'spotg', 'deco_bolt'), ('grains', 'chest', 'g_appear'), ('grab_sparks', 'chest', 'thrown'),
+                                                         ('kick_ring', 'chest', 'leap'), ('wind_threads', 'spotg', 'leap'), ('silk_ring', 'air', 'g_tell'), ('fire_burst', 'spot', 'a4_impact'),
+                                                         ('sky_burst', 'spotg', 'sky_pillar'), ('ring_in', 'chest', 'g_flash'), ('blade_fire', 'tip', 'a3_h1'),
+                                                         ('lunge_hit', 'spotg', 'fail_impact'))})
+    D['silk_dash'] = sum([_ev(5 + i, 'chest', f('silk_dash', c=1 + i)) for i in range(4)], [])
+    D['cross_beam'] = _ev(5, 'chest', f('cross_beam', c=4)) + sum([_ev(7 + 2 * i, 'chest', f('cross_beam', c=1 + i)) for i in range(3)], [])
     assert set(D) == set(PRESETS), set(D) ^ set(PRESETS)
     return D
 
@@ -3039,12 +3275,8 @@ DEMO_WHERE = {
     'front': 'at @s rotated as @s rotated ~ 0 positioned ^ ^0.2 ^1.4',
     'line': 'at @s rotated as @s rotated ~ 0 positioned ^ ^1.2 ^1.5',
     'tip': 'at @s rotated as @s rotated ~ 0 positioned ^-0.4 ^1.9 ^1.0',
-    'hand': 'at @s rotated as @s rotated ~ 0 positioned ^-0.4 ^1.1 ^0.4',
-    'head': 'at @s rotated as @s rotated ~ 0 positioned ~ ~2.4 ~',
     'high': 'at @s rotated as @s rotated ~ 0 positioned ~ ~5 ~',
     'spot': 'at @s rotated as @s rotated ~ 0 positioned ^ ^ ^4.5',
-    'spotf': 'at @s rotated as @s rotated ~ 0 positioned ^ ^0.1 ^4.5',
-    'spot2': 'at @s rotated as @s rotated ~ 0 positioned ^ ^2 ^4.5',
     'spot3': 'at @s rotated as @s rotated ~ 0 positioned ^ ^0.3 ^4.5',
     'spotg': 'at @s rotated as @s rotated ~ 0 positioned ^ ^ ^3',                  # H1 block: a floor point before it
     'air': 'at @s rotated as @s rotated ~ 0 positioned ~ ~6 ~',                    # H1 block: her blade in the air
@@ -3052,7 +3284,7 @@ DEMO_WHERE = {
 
 
 def demo_lens():
-    # a prop demo shows its looks 25 t apart: 90 t, longer for the halo's five looks (I1b: p1b / p2b)
+    # a prop demo shows its looks 25 t apart: 90 t, longer for more than three looks
     return dict(DEMO_LEN, **{f'prop/{p}': max(90, 25 * len(PROPS[p][1]) + 15) for p in PROPS})
 
 
@@ -3108,7 +3340,7 @@ def tests(W):
         looks = [lk for lk in PROPS[name][1] if lk is not None]
         mv = name == 'disc'
         tags = f'["{DEMO}","rlk_room","rlk_mb_aux"{"," + chr(34) + DEMO + "_mv" + chr(34) if mv else ""}]'
-        up = {'moon_halo': '^ ^7 ^6', 'seat_rock': '^ ^ ^2', 'lotus': '^ ^ ^2'}.get(name, '^ ^1.2 ^1.5')
+        up = {'seat_rock': '^ ^ ^2', 'lotus': '^ ^ ^2'}.get(name, '^ ^1.2 ^1.5')
         lines = [f'# Demo prop "{name}" (as the stand-in).',
                  f'execute if score #dt {OBJ} matches 1 at @s rotated as @s rotated ~ 0 positioned {up} run summon '
                  f'minecraft:item_display ~ ~ ~ {{Tags:{tags},teleport_duration:1}}',
@@ -3175,7 +3407,7 @@ def manifest():
                  'rule': 'never skipped: the ager keeps the newest cards of a pool over its cap (the oldest go, hrFxQ serial)'},
         'objectives': [OBJ] + list(OBJECTIVES), 'fake_players': f'{", ".join(FAKE)} (objective {OBJ})',
         'tags': [TAG, f'{TAG}_c', f'{TAG}_a', f'{TAG}_i', f'{TAG}_new', f'{TAG}_go', f'{TAG}_sh', f'{TAG}_fd', f'{TAG}_hit',
-                 f'{TAG}_t', f'{TAG}_nf', BEAM, ANIM, f'{ANIM}_d', f'{ANIM}_p', FOLLOW, FOLLOW_STAY, LEAD, DEMO, f'{DEMO}_mv',
+                 f'{TAG}_t', f'{TAG}_nf', ANIM, f'{ANIM}_d', f'{ANIM}_p', FOLLOW, FOLLOW_STAY, LEAD, DEMO, f'{DEMO}_mv',
                  KEEP, FCARD],
         'switches': {'keep_on / keep_off': f'cards made between carry {KEEP}: fx/clear (pause, death_start, the ager\'s dead / '
                                            'revive clear) leaves them; the module cleanup and fx/uninstall remove them',

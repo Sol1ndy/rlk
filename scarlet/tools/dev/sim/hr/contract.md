@@ -1,7 +1,7 @@
 # 홍련 (Scarlet, special boss) — D0 contract (frozen)
 
 Branch `wip/hr-d0`, head **5d2c3ac** = the D0 commit `52b86b9` (parent `35b82e5`, the 11-03 handover head of
-`claude/exciting-pascal-ek1vuy`) + the D0 fixes commit `5d2c3ac` (FN-f names, ownership hand-overs; §7). Every stage
+the work branch) + the D0 fixes commit `5d2c3ac` (FN-f names, ownership hand-overs; §7). Every stage
 that starts from D0 branches from **5d2c3ac**.
 Design: `HR/PLAN.md` (§ numbers below refer to it; §9.0 is the D0 scope, §9.1-9.7 the stages). Source of truth for every
 number / name: **`tools/mboss_scarlet/api.py`** (import it; never copy values). This file is the prose around it. Changes
@@ -411,7 +411,7 @@ branches from S3).
     removes a worktree; `HR/tools/regen_d0.sh` makes its path absolute (with a relative `<wt>/roguelike` its closing
     `git status` failed after its own `cd`).
 - 11-05 (lead): the user gave the Minecraft EULA consent ("eula 동의"); README 0-2 2 ② / 0-8 record it (commit 0d65e87 on
-  `claude/exciting-pascal-ek1vuy`, pushed). Header, §4 and §5 gate 1 updated; the stage helpers `regen_d0.sh` /
+  the work branch, pushed). Header, §4 and §5 gate 1 updated; the stage helpers `regen_d0.sh` /
   `checkers.sh` use per-worktree scratch folders (S1 request 6).
 - 11-05 (lead): loadcheck on the real 26.3 server (`HR/lc/run_lc.sh`, results `HR/lc/<tag>.txt`): the work branch 0d65e87,
   `wip/hr-s1` 1945bce and `wip/hr-s2a` 0c88e7f each → `0 function load failure(s)`, exit 0, `Loaded 1870 advancements`.
@@ -442,7 +442,7 @@ branches from S3).
   we design ourselves (props, kit, arena); the body is the user's asset. Stage S2c (`wip/hr-s2c` from 66dafec) does the
   re-skin without changing parts, pivots, anchors or clips.
 - 11-05 (lead, **I1b** on `wip/hr`, notes `HR/i1/i1_notes.md` §12-§13): merges `--no-ff` of the work branch
-  `claude/exciting-pascal-ek1vuy` 0d65e87 (3d2370e: README EULA record only, so the work branch can fast-forward to `wip/hr`)
+  0d65e87 (3d2370e: README EULA record only, so the work branch can fast-forward to `wip/hr`)
   and `wip/hr-s1k` 1d2e877 (a0a7dff), no conflicts (0 shared paths); the kit built into `HR/rp_hr` (its 177 kit files hash
   the same as `HR/rp_s1k`'s; `HR/rp_s1k` removed); regenerated with the kit and the theme (5e6c963: only `F:boss/scarlet/**`
   changes, 1139 → later 1145 module functions); registry `icon.model` `rlk:mboss/hr_kit/gate_icon` (00e6489, the item stays

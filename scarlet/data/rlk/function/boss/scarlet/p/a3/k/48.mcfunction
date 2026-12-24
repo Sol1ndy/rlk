@@ -7,6 +7,7 @@ item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_43,tag=rlk_hr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_43,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_44,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p4"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_44,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p4"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_44,tag=rlk_hr_trkft] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fant_p4"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_45,tag=rlk_hr_trkft] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fant_p3"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_45,tag=rlk_hr_trkfth] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanht_p3"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_46,tag=rlk_hr_trkft] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fant_p4"}}

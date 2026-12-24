@@ -25,6 +25,9 @@ ASPECT = 16 / 9
 AIR, INVIS, PLANT, SOLID, WATER = 0, 1, 2, 3, 4
 PAL = [  # (name fragment, rgb, class) - first match wins
     ('barrier', (0, 0, 0), INVIS), ('light', (0, 0, 0), None), ('air', (0, 0, 0), AIR),
+    # the reeds are no obstacle: no collision, and the resource pack's shader leaves out those right before the lens (seq.py PLANTS)
+    ('pink_petals', (120, 132, 160), AIR), ('firefly_bush', (60, 80, 60), PLANT), ('grass_block', (60, 72, 58), SOLID), ('gravel', (96, 96, 100), SOLID),
+    ('soul_soil', (46, 40, 44), SOLID), ('copper_grate', (120, 132, 160), SOLID), ('black_stained_glass', (16, 16, 20), SOLID),
     ('short_dry_grass', (176, 150, 104), PLANT), ('tall_dry_grass', (186, 160, 110), PLANT), ('crimson_roots', (140, 30, 50), PLANT),
     ('dead_bush', (120, 90, 50), PLANT), ('fern', (70, 110, 60), PLANT), ('lily_pad', (40, 110, 50), PLANT),
     ('dripleaf', (90, 140, 60), PLANT), ('bamboo', (100, 150, 60), PLANT), ('vine', (60, 100, 40), PLANT),

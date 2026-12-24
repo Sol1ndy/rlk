@@ -63,9 +63,6 @@ execute if score #pt hr matches 55 run function rlk:boss/scarlet/p/rings/k/55
 execute if score #pt hr matches 56 run function rlk:boss/scarlet/p/rings/k/56
 execute if score #pt hr matches 57 run function rlk:boss/scarlet/p/rings/k/57
 execute if score #pt hr matches 58 run function rlk:boss/scarlet/p/rings/k/58
-execute if score #pt hr matches 59 run function rlk:boss/scarlet/p/rings/k/59
 execute if score #pt hr matches 60 run function rlk:boss/scarlet/p/rings/k/60
-execute if score #pt hr matches 61 run function rlk:boss/scarlet/p/rings/k/61
-execute if score #pt hr matches 62 run function rlk:boss/scarlet/p/rings/k/62
-execute if score #pt hr matches 63 run function rlk:boss/scarlet/p/rings/k/63
-execute if score #pt hr matches 64 run function rlk:boss/scarlet/p/rings/k/64
+execute if score #pt hr matches 62 if score #ph hr matches 7 unless score #ultq hr matches 1 run function rlk:boss/scarlet/ai/tail
+execute if score #pt hr matches 64 run scoreboard players set #done hr 1

@@ -2,7 +2,7 @@
 execute if score #q_hit hr matches 1 run function rlk:boss/scarlet/core/near {d:1.6,t:4}
 execute if score #q_hit hr matches 1 at @s run function rlk:boss/scarlet/fx/snd/g_dive
 execute if score #q_hit hr matches 1 at @s rotated as @s rotated ~ 0 positioned ~ ~1.2 ~ run function rlk:boss/scarlet/fx/p/afterimage {len:30}
-execute if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.1476f,1.6655f,0.6696f],left_rotation:[-0.5368f,-0.3344f,-0.158f,-0.7583f],scale:[0.44f,0.44f,2.3805f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b50] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.1476f,1.6655f,0.6696f],left_rotation:[-0.5368f,-0.3344f,-0.158f,-0.7583f],scale:[0.44f,0.44f,2.3805f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #q_hit hr matches 1 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_41]
 execute if score #q_hit hr matches 1 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_54,tag=rlk_hr_trkfb] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanb_p3"}}
 execute if score #q_hit hr matches 1 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_54,tag=rlk_hr_trkfbh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhb_p3"}}

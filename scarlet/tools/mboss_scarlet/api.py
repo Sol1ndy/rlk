@@ -254,7 +254,8 @@ DASH_LEN = {'a9': 12.0, 'a6': 12.0, 'cs1_lunge': 20.0,   # max dash / glide leng
             'hcut': 16.0, 'blue': 9.0, 'kcut': 10.0, 'tri': 6.0, 'q': 14.0}   # hr_design §2.2
 DASH_BEYOND = {'a9': 3.0, 'hcut': 3.0, 'blue': 2.0, 'kcut': 3.0}   # the dash ends this far beyond the locked spot
 # round V (v_brief §3 VB 4: she stays in the F5 frame): 6 / 5 / 5 / 5 / 6 b took her out of the top of the screen (review v C4)
-LEAP_H = {'a4': 3.4, 'a10': 3.4, 'nb': 3.4, 'q': 3.4, 'q2': 3.6}   # leap heights (b): A4 6 b in 4 t, A10 5 b; nb / q hr_design §2.2
+LEAP_H = {'a4': 3.4, 'a10': 3.4, 'nb': 2.2, 'q': 2.4, 'q2': 2.9}   # leap heights (b): A4 6 b in 4 t, A10 5 b; nb / q hr_design §2.2
+NB_SHORT = 4.2                                            # nb hangs this far before the player: over the head of the avatar in the F5 frame, under the HP bar
 NB_TRAVEL, TRI_GLIDE, MX_RETREAT = 6.0, (6.0, 0.3, 12), (6.0, 9.0, 12)   # nb travels <= 6 b; tri glides in 0.3 b/t beyond 6 b
 #                                                          (ticks 0-12); mx: player nearer than 6 b -> a 12-t leap back to ~9 b
 MX_REPEAT = {'hp_pct': 30, 'chance': 60}                  # mx may repeat once at once at <= 30 % HP (the video's second X)
@@ -400,7 +401,7 @@ def _g2_rows(s, j):
             (s9 - 3, 'A8.7', 'g_dome', c(s9, s10)),           # c10
             (s10 - 3, 'A8.7', 'g_dome', c(s10, s11)),         # c11
             (s11 - 5, 'A8.8', 'g_vert', None),                # rises (cut short by the dive's reappearance)
-            (j - 18, 'A8.9', 'g_dive', None),                 # reappears 18 t before the judge, dives 3 t before it
+            (j - 18, 'A8.9', 'g_dive', None),                 # out of the sky 18 t before the judge, into the ground at 15, the lunge from 7
             (j, 'judge', None, None))                         # gauge 0: seq/repel {at:5}; fail: the instant death
 
 
@@ -413,7 +414,7 @@ CUT_GAP_MIN = 14          # every strike gap: a missed F (12 t refusal) never bl
 EXTRA_VANISH = {'a13': (min(G2_STRIKES[3] - 3 + 12, G2_STRIKES[4] - 14 - 2),)}   # g_ring does not end vanished: the vanish
 #                                                   before D2's reappearance (its clip's end, at the latest 2 t before D2)
 # HA-03: G1's 102 -> 99 and G2's 205 -> 198 (the re-timed cuts would put them on a lock / one tick before a strike)
-BOLTS = {'a8': (34, 96, 166, 218), 'a13': (70, 160, 195, 240)}    # deco_bolt 3-6 b from the player (no hit), T+
+BOLTS = {'a8': (205,), 'a13': (227,)}    # sky_bolt on the player's right as she strikes the ground (no hit), T+
 JUDGE_T = {'a8': 220, 'a13': 242}
 REPEL_T = JUDGE_T                                 # the repel starts in the judge tick (its first frames are the gold deflect)
 # the 11-06 moon disc: only the kit's prop size reads it now (build_mboss_hr_fx.py DISC_SCALE); the module launches none
@@ -431,8 +432,7 @@ REAPPEAR = {
     'D2': {'dist': 8.0, 'bearing': 55, 'end': (2.0, 45)},
     'D3': {'dist': 2.5, 'up': 3.0, 'bearing': 60},
     'D4': {'dist': 12.0, 'bearing': -55},
-    'A8.9': {'up': 3.0},                             # round V: 3 b over a spot 4.5 b before the player (was 6 b over them: out of view;
-    #                                                  at 4 b her head left the top of the frame of a lens aimed 7 b ahead)
+    'A8.9': {'up': 7.0, 'dist': 3.1},                # out of the sky: above the frame, over the spot before the player's feet she comes down on
 }
 P2_RECOVER, GROGGY_RECOVER = 20, 12   # P2's first decision after the repel {at:60}; the recovery after the balance groggy
 # The counter cinematic's scripted HP steps (true damage, per mille of mhpM via mboss/true_hit, at repel events
@@ -628,9 +628,8 @@ CINE_WALKS = (('intro', 0, 110, 'I1 the actor walks into the arena'), ('intro', 
               ('ending', 10, 34, 'E1 her low cut in, the actor under it, she springs back'),
               ('ending', 92, 176, 'E3 the two run apart from each other, E4 both run in (cuts at 94 and 166)'),
               ('ending', 1090, 1156, 'E16 she walks in for the greeting'))
-ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372, 'coda': 120}   # H3: tools/player_motion/cine/<id>.json
+ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372}   # H3: tools/player_motion/cine/<id>.json
 CINE_CUTS = (('cs1', 83, 84, 'S4 her mark is set nearer to him at the cut'), ('cs1', 219, 220, 'S6 the same'))   # a jump of the gap on a camera cut: no approach
-ACTOR_UNUSED = ('coda',)   # scarlet/: still built by build_player_cine.mjs (its ending 1372 = coda 0 check), never played
 ACTOR_LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'ending_back': 6.0, 'ending_fwd': 6.6, 'air': 7.0}   # the actor's displacement from the stage origin
 ACTOR_MANIFEST = _TOOLS / 'player_motion/cine/manifest.json'                      # H3 writes it
 ACTOR_CALLS = {'spawn': [], 'play': ['clip'], 'tick': [], 'face': ['yaw'], 'stop': []}   # function rlk:char/cine/<call>
@@ -743,7 +742,7 @@ TAGS = {'part': 'rlk_hr_part', 'anchor': 'rlk_hr_anchor', 'fx': 'rlk_hr_fx', 'de
 # 'ghost', which they remove from the body): the pip windows, the aim lock / dash probe / A9 spot markers, the P2-entry and
 # near-spot probes, the decor props by name.
 TAGS.update({'shadow': 'rlk_hr_shadow', 'pip': 'rlk_hr_pip', 'lock': 'rlk_hr_lock', 'probe': 'rlk_hr_dp', 'a9s': 'rlk_hr_a9s',
-             'pl8': 'rlk_hr_pl8', 'near': 'rlk_hr_near', 'deco_moon_halo': 'rlk_hr_deco_moon_halo',
+             'pl8': 'rlk_hr_pl8', 'near': 'rlk_hr_near',
              'deco_lotus': 'rlk_hr_deco_lotus', 'deco_seat_rock': 'rlk_hr_deco_seat_rock'})
 #     pattern markers carry rlk_hr_p + rlk_hr_p_<key>; every part rlk_hr_<part>; everything spawned rlk_room rlk_mb_aux
 STORAGE = 'rlk:hr'
@@ -788,7 +787,8 @@ REPARENT = {('hat', 'worn'): 'head', ('hat', 'back'): 'torso', ('hat', 'hand'): 
 # steps in which she goes to pieces or gathers again. The order is the stored index (hrRigForm): 0 = normal, 1.. = glowing.
 FORM_TINT = {'ghost': (0xFDE9FE, 'pink', 0), 'ghost_far': (0xC683BB, 'lilac', 0), 'ghost_cut': (0xFFF6FF, 'pink', 0),
              'pink': (0xF3B7ED, 'pink', 0), 'deep': (0xDB20D5, 'pink', 0), 'gold': (0xFDF08A, 'gold', 0), 'red': (0xFB7498, 'pink', 0),
-             'fade1': (0xFBD3FA, 'pink', 2), 'fade2': (0xF6B4F2, 'off', 4), 'fade3': (0xEE95E6, 'off', 6)}
+             'fade1': (0xFBD3FA, 'pink', 2), 'fade2': (0xF6B4F2, 'off', 4), 'fade3': (0xEE95E6, 'off', 6),
+             'gone': (0xEE95E6, 'off', 7)}      # (she is not to be seen: hcut's ball of light; a form, so that every end of a pattern brings her back)
 
 
 def glow_tint(rgb, gone=0):
@@ -868,7 +868,7 @@ CLIPS_PLAN = {
     'g_wrap': (12, None, {'land': 0, 'hit': 3, 'end': 12}),
     'g_dome': (12, None, {'swirl': 0, 'hit': 3, 'end': 12}),
     'g_vert': (20, None, {'crouch': 0, 'glow': 1, 'hit': 5, 'rise': 6, 'gone': 18, 'end': 20}),
-    'g_dive': (22, None, {'appear': 0, 'dive': 15, 'hit': 18, 'end': 22}),      # round V: the wind-up held 15 t in view (was dive 3, hit 6)
+    'g_dive': (22, None, {'appear': 0, 'slam': 3, 'crouch': 4, 'lunge': 11, 'hit': 18, 'end': 22}),      # out of the sky, the blow into the ground, low under the hat, the lunge
     'g_deflect': (12, None, {'stop': 0, 'fall': 2, 'lock': 10, 'end': 12}),
     'repel': (140, None, {'lock': 0, 'heave': 22, 'wide': 26, 'grab': 36, 'strike': 49, 'cut1': 56, 'cut2': 62, 'hook': 70,
                           'throw': 78, 'over': 88, 'land': 101, 'float': 118, 'kick': 129, 'feet': 137, 'end': 140}),
@@ -896,9 +896,6 @@ CLIPS_PLAN = {
                             'l20': 716, 'look_back': 760, 'hand': 800, 'l21': 910, 'gaze': 990, 'pivot': 1072, 'l22': 1082,
                             'walk': 1094, 'stop': 1154, 'gesture': 1160, 'brim': 1216, 'l23': 1230, 'eyes': 1240,
                             'pull': 1290, 'open': 1360, 'end': 1372}),
-    'ev_give': (34, None, {'lift': 0, 'present': 12, 'toss': 30, 'end': 34}),
-    'ev_toast': (34, None, {'look': 0, 'palm': 14, 'offer': 30, 'end': 34}),
-    'ev_leave': (10, None, {'turn': 0, 'gone': 6, 'end': 10}),
 }
 for _k, (_ln, _lp, _ev) in CLIPS_PLAN.items():
     assert _ev.get('end', _ln) == _ln, f'clip {_k}: end {_ev.get("end")} != len {_ln}'
@@ -907,16 +904,14 @@ for _k, (_ln, _lp, _ev) in CLIPS_PLAN.items():
 # order) = the index in CLIP_ORDER.
 CLIPS = {k: (ln, lp, {e: t for e, t in ev_.items() if e != 'end'}) for k, (ln, lp, ev_) in CLIPS_PLAN.items()}
 CLIP_ORDER = tuple(CLIPS)
-assert len(CLIPS) == 59                 # hr_design §5.1: 47 - 3 (sq1, lead_down, lead_stand) + 3 lead-ins + 12 fight clips
+assert len(CLIPS) == 56                 # 8 of the cutscenes, 12 fight clips of the HR rebuild, 36 of S2a
 CINE_CLIPS = ('intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending')   # H2 / H2c (scarlet_cine.mjs)
-EV_CLIPS = ('ev_give', 'ev_toast', 'ev_leave')     # S2a (§7): the cut coda's; kept in the rig (build_scarlet_rig.mjs takes
-#                                                  item_sword's toss offset from ev_give 29), never played in scarlet/
 NEW_FIGHT_CLIPS = ('grog_in', 'd4', 'tri', 'rings', 'ult', 'hcut', 'blue', 'kcut', 'mx', 'nb', 'q_grab', 'q_air')   # H1 / H1c
 UNUSED_CLIPS = ('a7_tell', 'a7_throw', 'g_deflect')     # kept in the rig, never played from H1's build on (hr_design §2.3)
 # the rig generator takes owners 'S2b' / 'H2' from scarlet_cine.mjs and 'S2a' / 'H1' from scarlet_clips.mjs
 CLIP_OWNER = {k: ('H2' if k in CINE_CLIPS else 'H1' if k in NEW_FIGHT_CLIPS else 'S2a') for k in CLIPS}
 CLIP_SOURCE = {'S2a': 'scarlet_clips.mjs', 'H1': 'scarlet_clips.mjs', 'S2b': 'scarlet_cine.mjs', 'H2': 'scarlet_cine.mjs'}
-assert all(k in CLIPS for k in CINE_CLIPS + NEW_FIGHT_CLIPS + UNUSED_CLIPS + EV_CLIPS)
+assert all(k in CLIPS for k in CINE_CLIPS + NEW_FIGHT_CLIPS + UNUSED_CLIPS)
 
 REAL_MANIFEST = _TOOLS / 'scarlet_rig_manifest.json'                          # S2a writes it
 STUB_MANIFEST = Path(__file__).resolve().parent / 'stub_rig_manifest.json'   # D0
@@ -1018,28 +1013,26 @@ HITS.update({k: _script_hits(k) for k in GAUNTLETS})
 KIT_MANIFEST = _TOOLS / 'mboss_hr_fx_manifest.json'
 KIT_PRESETS = {                       # fx/p/<name> (position / rotation = the effect)
     # F2 (HR-32): qi_band's sw = the forward sweep (tenths; A8.2 25 = the 2.5 b it always had, CS4 E1b her distance + 1 b)
-    'qi_arc': ['r', 'yaw', 'pitch', 'roll', 'c'], 'qi_ring': ['r', 'c'], 'qi_band': ['len', 'yaw', 'pitch', 'roll', 'sw'],
-    'qi_x': ['r'], 'qi_dome': ['r'], 'qi_vert': ['h', 'yaw', 'c'], 'qi_fan': ['h', 'c'], 'qi_wedge': ['r', 'roll'],
+    'qi_arc': ['r', 'yaw', 'pitch', 'roll', 'c'], 'qi_band': ['len', 'yaw', 'pitch', 'roll', 'sw'],
+    'qi_vert': ['h', 'yaw', 'c'], 'qi_fan': ['h', 'c'], 'qi_wedge': ['r', 'roll'],
     'qi_ribbon': [], 'qi_line': ['len'], 'qi_cut': ['len'], 'glint': ['c'], 'star4': [], 'yellow_tell': ['t'],
     'ghost_burst': [], 'ghost_trail': ['len'], 'ghost_flash': [], 'afterimage': ['len'], 'blink_bubble': [],
-    'shield_refill': [], 'pip_break': [], 'dive_impact': ['r'], 'light_column': [], 'claw_streaks': ['r'],
-    'burst_radial': ['r'], 'dust_ring': ['r'], 'kick_flash': [], 'clash_gold': [], 'clash_spark': [], 'clash_arc': [],
-    'deco_bolt': [], 'scarlet_line': ['len', 'yaw', 'roll'], 'petal_burst': ['r'], 'petals_drift': [],
-    'petals_wind': [], 'petals_heart': [], 'motes_warm': [], 'leaves_dark': ['n'], 'leaves_swirl': [],
+    'shield_refill': [], 'pip_break': [], 'dive_impact': ['r'], 'light_column': [],
+    'dust_ring': ['r'], 'clash_gold': [], 'clash_spark': [],
+    'scarlet_line': ['len', 'yaw', 'roll'], 'petal_burst': ['r'], 'petals_drift': [],
+    'petals_wind': [], 'leaves_dark': ['n'],
     'ambient_p1': [], 'ambient_p2': [],
-    # PLAN §7.3.2: the event coda's 8
-    'ev_glint': [], 'ev_trail': [], 'ev_petals': ['n'], 'ev_leave': [], 'ev_beam': ['h', 't'], 'ev_wind': ['r'],
-    'ev_palm': [], 'ev_take': ['c'],
 }
-KIT_BASE_PRESETS = len(KIT_PRESETS)   # 49: the 11-06 kit without the dungeon rift's tear
+KIT_BASE_PRESETS = len(KIT_PRESETS)   # 30
 # hr_design §2.1-2.2 / §5.1 (lane H1c's block of build_mboss_hr_fx.py): the kit holds a name once its generator declares it
 # (kit_declares); KIT_PRESETS_PLAN is the whole contract (api.K checks names / args against it and returns '' for a preset
 # the kit manifest does not have yet).
 KIT_PRESETS_HR = {
     'flash_blue': ['t'],      # the blue unparriable flash on her chest: a yellow ring 4 t that turns into a translucent blue
     #                           sphere (diameter 1.8) round her for t ticks (blue: 15)
-    'ult_web': ['t'],         # U cut1: 12 long qi_line cards through the arena + the `web` overlay glyph, t ticks (20)
-    'ult_burst': [],          # U cut2: the web's lines fly outward
+    'ult_web': ['t'],         # U cut1: 5 cuts of light from high over the arena to the floor round her, t ticks (22)
+    'ult_burst': [],          # U cut2: they blaze up and go out, shards fly
+    'ult_threads': [],        # U after cut2, at the player's feet: threads of light across the view, 24 t
     'sky_mark': [],           # q: a thin vertical light line from 12 b up to the lock point + a 2-b pink flash line at the feet,
     #                           7 t (a line, never an area on the floor: hr_design §8.6)
     'sky_pillar': ['r'],      # q: the pink-white light column at the lock point (r tenths: 24)
@@ -1052,10 +1045,43 @@ KIT_PRESETS_HR = {
     'halo': [],               # the glow behind her while the ghost cuts
     'ghost_in': [],           # the ghost gathers out of a ball of threads
     # the great attack
+    'ult_white': [],          # the white of its cuts at her body (what is left of the flash without the screen effects)
+    'ult_core': [],           # the ball of light her body comes together from
     # the golden burst, the golden plunge, the blue dash
+    'a9_burst': [],           # the ground at the locked spot turns to light on the hit tick, opens, sparks and petals
+    'a9_rings': [],           # ... two ticks later: two tilted rings of light that thin out
+    'a10_star': ['n'],        # the star at the hilt of her blade while she hangs (n = its tick, 0 .. 5)
+    'a10_fall': ['n'],        # the silken band she draws down (n 1 half way, 2 where she lands)
+    'a10_burst': [],          # the plunge strikes: needles, curtains of light, grains, threads on the ground
+    'blue_streak': ['n'],     # the tongue of light behind the blue dash (n 1 on the way, 2 where she stops, 3 the light on the ground there)
+    'blue_lance': ['len'],    # its thrust: a lance of light along the whole line that strikes (len tenths)
     # the golden dashes
+    'cut_ball': [], 'cut_ballhit': [], 'cut_dash': ['len'], 'cut_needle': [], 'cut_disc': [],      # hcut: the ball of light she waits in, hit in it, her way, the thrust, the disc
+    'cut_gust': [], 'cut_dash_k': ['len'], 'cut_beams': [],      # kcut: where she leaves, her way, the lines with all that is left of them
     # the turning rings, the three crescents, the violet cross, the hanging moons
+    'moon_ring': ['c'],       # rings: the disc of light of ring c (1-5) in the plane of its turn, then its lines
+    'moon_last': ['c'],       # rings: the last ring (4 or 5) when the great attack follows it (its lines are gone in 6 t)
+    'moon_cres': ['c'],       # tri: the whole crescent c, its lines, its violet trace
+    'moon_rise': ['c'],       # nb: the first piece of the falling moon c (1-3)
+    'moon_fall': ['c'],       # nb: the whole moon c, from the sky to the ground, its lines
+    'moon_strip': [],         # nb: the strip of ground that is struck
+    'moon_silk': ['c'],       # nb: threads of silk round her as she hangs, hoop c (1-5)
+    'moon_cross': [], 'moon_dome': [],   # mx: what the X strikes out of the ground; the dome of the last cut
     # the two great sequences, the grab, the double slash
+    'slam': [],               # a8 / a13: she drives her sword into the ground before the player (no hit): a burst of white and pink light, dust
+    'sky_bolt': [],           # a8 / a13: the thick bolt that answers it from the sky, its arms along the ground (no hit)
+    'ring_in': [],            # a13: a ring of light flies in and joins the cut that lands 3 t later
+    'silk_dash': ['c'],        # q: two broad bands of silk beside the ghost as she dashes in (c 1..4: how they lie)
+    'grains': [],             # q: a cloud of white and violet grains, as she turns solid and as she comes together
+    'grab_sparks': [],        # q: gold sparks driven out behind the player's back as she takes hold
+    'kick_ring': [],          # q: the ring of sparks round her kick
+    'wind_threads': [],       # q: two white threads that wind up with her leap
+    'silk_ring': [],          # q: the ball of light she draws together in the air, the hollow ring of silk it opens to, the grains it leaves
+    'cross_beam': ['c'],       # q: a beam across the lock point (c 4: the one that hits; c 1..3: the three thin ones after it, no hits)
+    'fire_burst': [],         # q: the plunge's burst of gold and orange fire
+    'sky_burst': [],          # q: the burst at the foot of the sky pillar, six violet bolts out of the ground round it
+    'blade_fire': [],         # a3s: a point of white fire at the lower end of the first cut
+    'lunge_hit': [],          # a8: the last lunge goes home (a segment of the gauge is left): the cut level across the picture, rays, the ground pink
 }
 
 
@@ -1079,10 +1105,7 @@ KIT_PRESETS.update({k: v for k, v in KIT_PRESETS_HR.items() if kit_declares('pre
 SCARLET_LINE_ROLL = 'roll > 0 rises toward the player\'s right (CS1 C8 / the 5 % instant death: +13 deg)'
 # fx/prop/<name> {look}: @s = the card / marker the caller summoned (summoned, then rotated); calling it again with
 # another look re-looks it
-# I1b (requests s1k-3 / s2b-4): moon_halo p1b / p2b = p1 / p2 about 20 % brighter (the same sprite, a brighter tint), for
-# CS0 E3 (the cup raised to the moon) and the CS4 moon gaze (seq.py; back to p1 / p2 after).
 KIT_PROPS = {'disc': {}, 'petal_big': {'look': ('whole', 'cut', 'split')},
-             'moon_halo': {'look': ('p1', 'p2', 'off', 'p1b', 'p2b')},
              'lotus': {'look': ('bud', 'bloom')}, 'seat_rock': {'look': ('bottle', 'bare', 'set')}}
 # fx/snd/<name>: one recipe per sound of PLAN §3-§5 and §7 (vanilla events only, mboss_lib.sound min-volume rule). The
 # recipe the plan gives: ((event, volume, pitch), ...) layers; S1K may tune volumes by request.
@@ -1192,14 +1215,6 @@ KIT_SOUND_RECIPES = {
     'fail_impact': (('entity.generic.explode', 0.5, 1.4), ('block.amethyst_block.break', 0.8, 1.0)),
     'fatal_slash': (('item.trident.thunder', 0.7, 1.2), ('entity.player.attack.sweep', 1.0, 0.5),
                     ('block.glass.break', 0.6, 0.5)),
-    # the event coda (§7.3.2)
-    'ev_lift': (('item.armor.equip_chain', 0.6, 1.2),),
-    'ev_chime': (('block.amethyst_block.chime', 0.5, 1.4),),
-    'ev_toss': (('entity.breeze.wind_burst', 0.4, 1.6),),
-    'ev_leave': (('entity.breeze.whirl', 0.6, 1.3), ('block.cherry_leaves.break', 0.5, 1.0)),
-    'ev_beam': (('block.amethyst_block.resonate', 0.7, 0.9),),
-    'ev_take_i': (('item.armor.equip_netherite', 0.7, 1.1), ('block.note_block.chime', 0.6, 1.5)),
-    'ev_take_b': (('entity.generic.drink', 0.5, 1.2), ('block.amethyst_block.resonate', 0.7, 1.4)),
     # hr_design §2.1-2.2 (lane H1 / H1c; the kit generator writes fx/snd/<name> for every recipe of this table)
     # HA-06 (review H-A, lead ruling): the cue ("press F now") is its own sound family, unlike the purple flash's amethyst
     # chime ("F does nothing"): a short, light metal tink no other recipe of hers uses
@@ -1222,15 +1237,15 @@ OVERLAYS = {'black': 0xEC10, 'pinkwhite': 0xEC12, 'magenta': 0xEC14,
             'white': 0xEC15}     # ~144 x 81 glyphs sized as Apep's
 VIG = 0xEC16                     # §7.4.5: the edge-only vignette glyph (centre clear) SR's hand-written item code titles
 OVERLAYS_BASE = tuple(OVERLAYS)
-# hr_design §3.0 / §2.2: `gold` (lane H2c: the deflect / clash wash) and `web` (lane H1c: U's shattered glass); in OVERLAYS once
-# the kit generator declares them (kit_declares 'ovl'); their opacity steps follow the base six's (U+EC38-EC3F)
-OVERLAYS_HR = {'gold': 0xEC17, 'web': 0xEC18}
+# hr_design §3.0 / §2.2: `gold` (lane H2c: the deflect / clash wash); in OVERLAYS once
+# the kit generator declares it (kit_declares 'ovl'); its opacity steps follow the base six's (U+EC38-EC3F)
+OVERLAYS_HR = {'gold': 0xEC17}
 OVERLAYS_PLAN = {**OVERLAYS, **OVERLAYS_HR}
 OVERLAYS.update({k: v for k, v in OVERLAYS_HR.items() if kit_declares('ovl', k)})
 OVERLAY_GLYPH = (144, 81)
 KIT_FIXED = ('card', 'cardx', 'look', 'clear', 'uninstall')     # fx/<name> (no args)
 # F2 (HR-17 / HR-23): two switches around preset calls (fx/<name>, no args). keep_on .. keep_off: the cards made meanwhile
-# carry rlk_hr_fx_keep and survive fx/clear and the ager's dead / revive clear (the instant death's line, CS3's kick); the
+# carry rlk_hr_fx_keep and survive fx/clear and the ager's dead / revive clear (the instant death's line); the
 # module's cleanup and fx/uninstall still remove them. follow_on (@s = the lead: her body) .. follow_off: the cards made
 # meanwhile follow the lead every tick (each keeps its own place beside it).
 KIT_FIXED += ('keep_on', 'keep_off', 'follow_on', 'follow_off')
@@ -1241,23 +1256,21 @@ AFTERIMAGE_MAX, AFTERIMAGE_FADE = 4, 6                           # one silhouett
 # Kit sprites in the items atlas (the §9.2 table): name -> ((frames, w, h), ...); the kit generator asserts its sprites
 # against this and the sum <= KIT_SPRITE_CAP. The overlays and vig are font glyphs (not in the items atlas).
 KIT_SPRITES = {
-    'qi_arc': ((4, 128, 64),),                       # crescent (also qi_vert, qi_fan, qi_x = two crossed arcs)
-    'qi_ring': ((2, 128, 128),),                     # flat ring (also qi_dome's rim)
+    'qi_arc': ((4, 128, 64),),                       # crescent (also qi_vert, qi_fan)
+    'qi_ring': ((1, 128, 128),),                     # the rim ring round dive_impact
     'qi_band': ((2, 128, 32),), 'qi_ribbon': ((2, 128, 32),), 'ghost_trail': ((2, 128, 32),),
-    'qi_dome': ((1, 128, 64),), 'qi_wedge': ((1, 64, 128),),
-    'glint': ((2, 32, 32),),                         # glint + star4
+    'qi_wedge': ((1, 64, 128),),
+    'glint': ((1, 32, 32),),
     'shards': ((2, 32, 32),),                        # shield_refill / pip_break
     'lotus': ((2, 32, 32),),                         # bud / bloom
-    'yellow_tell': ((1, 64, 64), (1, 128, 16)),      # sphere + flare line
     'ghost_burst': ((2, 64, 64),), 'ghost_flash': ((1, 64, 64),), 'blink_bubble': ((1, 64, 64),),
     'afterimage': ((3, 32, 64),),                    # 12-22f: soft light in three dissolving frames (one of 64 x 128 before)
-    'dive_impact': ((1, 128, 128),),                 # also burst_radial
-    'light_column': ((1, 32, 128),), 'claw_streaks': ((1, 32, 128),), 'deco_bolt': ((1, 32, 128),),
-    'clash_gold': ((2, 64, 64),),                    # clash_gold / kick_flash
-    'clash_spark': ((2, 32, 128),),                  # clash_spark / clash_arc
+    'dive_impact': ((1, 128, 128),),
+    'light_column': ((1, 32, 128),),
+    'clash_gold': ((1, 64, 64),),
+    'clash_spark': ((1, 32, 128),),
     'scarlet_line': ((1, 256, 16),),
     'petal_big': ((3, 64, 64),), 'petals_small': ((8, 16, 16),),   # whole / cut / split; small petals and leaves
-    'moon_halo': ((2, 96, 96),),                     # p1 / p2
     'disc': ((2, 64, 64),),
     'seat_rock': (),                                 # vanilla block textures
 }
@@ -1279,7 +1292,7 @@ KIT_SPRITES_HR = {'flash_blue': ((1, 64, 64),),      # the translucent blue sphe
 TRAIL_SIDES = {'u': 'lying: its face up', 'r': 'standing: the way of the blade goes up', 't': 'standing: the tip up', 'b': 'standing: the tip down'}
 KIT_SPRITES.update({k: v for k, v in KIT_SPRITES_HR.items() if kit_declares('sprite', k)})
 KIT_SPRITE_PX = sum(f * w * h for rows in KIT_SPRITES.values() for f, w, h in rows)
-assert KIT_SPRITE_PX == 231_424 + sum(f * w * h for k, rows in KIT_SPRITES_HR.items() if k in KIT_SPRITES for f, w, h in rows) \
+assert KIT_SPRITE_PX == 164_864 + sum(f * w * h for k, rows in KIT_SPRITES_HR.items() if k in KIT_SPRITES for f, w, h in rows) \
     and KIT_SPRITE_PX <= KIT_SPRITE_CAP, KIT_SPRITE_PX
 ATLAS_CAP = {'rig': 150_000, 'kit': KIT_SPRITE_CAP, 'gate_icon': 5_000, 'event': 0, 'boss': 430_000}   # PLAN §9.5
 GATE_ICON_PX_CAP = ATLAS_CAP['gate_icon']
@@ -1525,7 +1538,7 @@ FILES_9_1 = (
     'F:mboss/world', 'F:mboss/fight_vars', 'F:mboss/cleanup_fight', 'F:mboss/test/swon', 'F:mboss/test/swon_msg_w',
     'F:mboss/register', 'F:mboss/ar/hr_field/ok', 'F:mboss/bars_off', 'F:mboss/bars_on', 'F:boss/test/special',
     'T:build_mboss_hr_fx.py', 'T:mboss_hr_fx_paint.py', 'T:mboss_hr_fx_manifest.json', 'T:mboss_arena_hr_field.py',
-    'F:boss/scarlet/fx/p/qi_arc', 'F:boss/scarlet/fx/p/ev_beam', 'RP:textures/mboss/hr_kit/qi_arc.png',
+    'F:boss/scarlet/fx/p/qi_arc', 'RP:textures/mboss/hr_kit/qi_arc.png',
     'RP:models/item/mboss/hr_kit/gate_icon.json', 'RP:items/mboss/hr_kit/gate_icon.json', 'RP:font/mboss_hr.json',
     'RP:textures/font/mboss_hr/black.png', 'F:mboss/arena/hr_field/look/dark', 'F:mboss/arena/job_tick',
     'F:mboss/arena/abort', 'HR:s1k/rp_readme_kit.md', 'HR:renders/s1k_sprites.jpg', 'HR:rp_s1k/pack.mcmeta',
@@ -1680,7 +1693,7 @@ def _check_scripts():
         assert all(b - a >= CUT_GAP_MIN for a, b in zip(strikes, strikes[1:])), (g, strikes)
         dive = [r for r in SCRIPTS[g] if r[2] == 'g_dive']
         assert len(dive) == 1 and dive[0][0] + ev('g_dive', 'hit') == JUDGE_T[g] == REPEL_T[g] == SCRIPTS[g][-1][0], g
-        assert all(0 < t <= JUDGE_T[g] for t in BOLTS[g]) and len(BOLTS[g]) == 4
+        assert BOLTS[g] == (dive[0][0] + ev('g_dive', 'slam'),)
     assert FAIL5_T['slash'] == JUDGE_T['a13'] and FAIL60_REFORM_T == JUDGE_T['a8'] < FAIL60_P2_T
     # hr_design §2.1: every pattern ends 8-12 t after its last hit, inside its clip (a4: after its landing)
     for key, end in PAT_END.items():
@@ -1744,7 +1757,7 @@ def _check_contract():
     assert 0 < END_TAIL['black'] + END_BLACK[1] <= END_TAIL['release'] <= END_TAIL['len'], 'the hand-back under the opaque black'
     for s in ('cs1', 'lead60', 'repel', 'lead5', 'lead_re'):
         assert SEQ_LEN[s] == CLIPS[s][0], s
-    assert len(CINE_CLIPS) == 8 and len(EV_CLIPS) == 3 and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 39
+    assert len(CINE_CLIPS) == 8 and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 36
     assert sum(o == 'H1' for o in CLIP_OWNER.values()) == 12 and sum(o == 'H2' for o in CLIP_OWNER.values()) == 8
     # hr_design §3: the skips, the counter events, the contacts and the actor clips against the sequence table
     for name, sk in SKIP.items():
@@ -1754,7 +1767,7 @@ def _check_contract():
     for cid, (sq, (t0, t1), pt, _what) in CONTACT.items():
         assert sq in SEQS and 0 <= t0 <= t1 <= SEQ_LEN[sq] and len(pt) == 3, cid
     assert ACTOR_CLIPS == {'cs0': SEQ_LEN['intro'], 'cs1': SEQ_LEN['cs1'], 'repel': SEQ_LEN['repel'],
-                           'ending': SEQ_LEN['ending'], 'coda': 120} and set(ACTOR_UNUSED) <= set(ACTOR_CLIPS)
+                           'ending': SEQ_LEN['ending']}
     # 플레이어를 넘어뜨리는 타격은 밀어냄 3 인 줄뿐이고, 한 묶음(같은 사건)의 줄은 세기가 같다: 어느 줄에 맞아도 같은 결과여야 한다
     for k, rows in HIT_STR.items():
         assert all(0 <= i < len(HITS[k]) and v in (1, 2) and HITS[k][i][5] == KB_FINAL for i, v in rows.items()), k
@@ -1784,11 +1797,10 @@ def _check_contract():
     assert all(f.startswith('function rlk:mboss/bars_') and not f.endswith(('/bars_hide', '/bars_show')) for f in BARS_FNS)
     assert set(KIT_SOUND_RECIPES) == set(KIT_SOUNDS) and all(
         ev_.islower() and 0 < (v or 0) <= 1.0 and 0.5 <= p <= 2.0 for r in KIT_SOUND_RECIPES.values() for ev_, v, p in r)
-    assert KIT_BASE_PRESETS == 49 and len(KIT_PRESETS_PLAN) == KIT_BASE_PRESETS + len(KIT_PRESETS_HR) and sum(k.startswith('ev_') for k in KIT_PRESETS) == 8
+    assert KIT_BASE_PRESETS == 30 and len(KIT_PRESETS_PLAN) == KIT_BASE_PRESETS + len(KIT_PRESETS_HR)
     assert set(KIT_PRESETS) <= set(KIT_PRESETS_PLAN) and not set(KIT_PRESETS_HR) & set(list(KIT_PRESETS_PLAN)[:KIT_BASE_PRESETS])
-    assert sum(k.startswith('ev_') for k in KIT_SOUNDS) == 7
     assert len({OVERLAYS[k] for k in OVERLAYS_BASE}) == len(OVERLAYS_BASE) and all(0xEC10 <= OVERLAYS[k] < 0xEC16 for k in OVERLAYS_BASE) and VIG == 0xEC16
-    assert sorted(OVERLAYS_HR.values()) == [0xEC17, 0xEC18] and list(OVERLAYS_PLAN)[-2:] == ['gold', 'web']
+    assert sorted(OVERLAYS_HR.values()) == [0xEC17] and list(OVERLAYS_PLAN)[-1:] == ['gold']
     assert all(FONT_RANGE[0] <= c <= FONT_RANGE[1] for c in list(OVERLAYS_PLAN.values()) + [VIG])
     assert all(0 < t <= JUDGE_T[g] for g in GAUNTLETS for t in BOLTS[g])
     assert LOOKS['scabbard'][-1] == 'gone' and set(ARENA_LOOKS) == set(LOOK_ID)

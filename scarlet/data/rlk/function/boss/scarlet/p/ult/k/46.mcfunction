@@ -1,11 +1,10 @@
 # ULT pattern tick 46
 scoreboard players set #gau hr 0
-function rlk:boss/scarlet/fx/hud/ovl {g:"white",in:0,hold:3,out:6}
+execute at @s rotated as @s rotated ~ 0 positioned ~ ~1.2 ~ run function rlk:boss/scarlet/fx/p/ult_white
 execute at @s rotated as @s rotated ~ 0 positioned ~ ~1.2 ~ run function rlk:boss/scarlet/fx/p/ult_burst
 execute at @s rotated as @s rotated ~ 0 positioned ~ ~1.2 ~ positioned ~ 201 ~ run function rlk:field/reeds/cut_9
-execute at @s rotated as @s rotated ~ 0 positioned ~ ~0.62 ~ run function rlk:boss/scarlet/fx/p/burst_radial {r:60}
-execute at @s rotated as @s rotated ~ 0 positioned ~ ~0.62 ~ positioned ~ 201 ~ run function rlk:field/reeds/cut_2
 execute at @s run function rlk:boss/scarlet/fx/snd/ult_cut2
+function rlk:view/post/fov {v:-0.12}
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_ultb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.4839f,0.7272f,0.2622f],left_rotation:[-0.5862f,0.4912f,0.3954f,-0.5087f],scale:[0.44f,0.44f,2.3012f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_42] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v6"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_43,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v3"}}

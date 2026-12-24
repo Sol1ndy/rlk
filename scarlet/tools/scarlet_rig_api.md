@@ -30,7 +30,7 @@ node tools/build_scarlet_rig.mjs --resourcepack <unpacked RP> [--datapack <dp>] 
 | `scarlet_paint.mjs` | the props' palette (matched to the skin; the hat and the gold keep ΔE ≥ 10 from the original's roles: `PAINT_ROLES`, the body roles `'skin'`), the tile sprites and the unique cards (the wedge-masked brim, knot, strings, sash tails, blade / glows, `face_fx`, the 3-region ghost texture); the skin is never painted here |
 | `scarlet_pose.mjs` | S2d: the avatar's skeleton `SK` (§9.1) and `solve(pose, hist, plan, ctx)` on the retargeted pose: the root contacts (seat, lying rest with the incline / chin tip / rock grid, kneel), IK legs clamped to the reach (no stretch; the boot loop, the planted-feet drop), the hip scabbard (two-axis floor guard, closeY), the hand targets (stone, brim, hilt, throat, lips, the hat hand-overs), IK arms (the turn / fold rate limits), the prop closure, the reach assists, the blade-body guard (push, turn), `groundSword`, the hat states with their hand-over blends and the flying hat's clearance, the strings / sash / cup / bottle, the support pass (S2a's contact truth), the anchors and the per-tick extras (`_guard`, `_contacts`, `_support`, `_lift`) |
 | `scarlet_retarget.mjs` | S2d: the retarget of a source sample (factors, the channel table, the derived weights `wLie` `wSeat`), the declared `PATCHES`, `overlay` (patches, the hat hand-overs, the re-anchored world-hat flights), the world-hat spots, `refCore` (S2a's own contact truth), `hipDirChannels`, `bladeChannels`, `faceSpot`; CLI `--dump <clip|all>` (the source and retargeted angle channels per tick) |
-| `scarlet_clips.mjs` | `DEFAULT_POSE` (the stance), the pose families (`ST`, `ST2`, `CROUCH`, `LOW`, `AIR`, `LOCK`, `DOWN`, `H_POSE`), the helpers `K` / `B` / `SW`, the 39 S2a clips, `CINE_PLACEHOLDER` |
+| `scarlet_clips.mjs` | `DEFAULT_POSE` (the stance), the pose families (`ST`, `ST2`, `CROUCH`, `LOW`, `AIR`, `LOCK`, `DOWN`, `H_POSE`), the helpers `K` / `B` / `SW`, the 36 S2a clips, `CINE_PLACEHOLDER` |
 | `scarlet_cine.mjs` | **S2b's** (absent until S2b writes it): the 8 cinematic clips (§6); S2d: `HIP_DIR = hipDirChannels()` (the hip ↔ hand hand-over key from the skeleton) |
 
 Generated (never hand-edit): `data/rlk/function/boss/scarlet/rig/**`, `tools/scarlet_rig_manifest.json`, the RP's
@@ -178,11 +178,11 @@ the hand on the swing sphere. Conventions the S2a clips keep: a cut that sweeps 
 flips turn about her centre of mass (`flipPos`) with the blade carried by the body (th = th_rel + pitch); a spin continues
 the sweep of the cut before it; values stay in the turned range after a flip / spin (−360) — the rotations are the same.
 
-The 39 S2a clips (len / loop / events = `api.CLIPS`; the `src` of each names its footage): locomotion `idle idle2 walk glide
+The 36 S2a clips (len / loop / events = `api.CLIPS`; the `src` of each names its footage): locomotion `idle idle2 walk glide
 strafe_l strafe_r backstep flinch`; P1 `a1 a2 a3 a4 a6 a9 a10 a7_tell a7_throw`; the gauntlet `g_brim g_tell g_reform g_dash
-g_glide g_drop g_run g_ring g_rise g_leap g_sweep g_x g_wrap g_dome g_vert g_dive g_deflect`; the down window `down kipup`;
-the event coda `ev_give ev_toast ev_leave`. Poses the other stages start from: `g_deflect` ends in `LOCK` (= `repel` tick 0),
-`down` is `DOWN` (= `lead_down` tick 0), `H_POSE` = the last pose of `ending` = tick 0 of `ev_give` / `ev_toast`.
+g_glide g_drop g_run g_ring g_rise g_leap g_sweep g_x g_wrap g_dome g_vert g_dive g_deflect`; the down window `down kipup`.
+Poses the other stages start from: `g_deflect` ends in `LOCK` (= `repel` tick 0),
+`down` is `DOWN` (= `lead_down` tick 0), `H_POSE` = the last pose of `ending`.
 
 ## 6. The cinematic clips (S2b): `tools/scarlet_cine.mjs`
 
@@ -211,9 +211,7 @@ vanilla sword (hilt lower left, tip upper right) with the vanilla handheld trans
 `api.ITEM_SWORD_SCALE`; 23.62 model units, within 1 % of S2c's 23.57, so the handheld transforms still frame it): a
 thrown-sword `item_display` (`item_display:"none"`, scale [1.375, 1.375, 1.375]) matches the rig's scabbard with the hilt.
 The scabbard runs along the model's (+X, +Y) diagonal (elements turned −45° about Z; tip at +X +Y, pommel at −X −Y), so a
-flight direction d needs the turn that takes (1, 1, 0)/√2 onto d. The manifest's `item_sword.toss_offset` = the item's
-centre from the right grip at the toss (ev_give 29, the last tick the scabbard is in her hand; ^left ^up ^forward): seq.py
-summons the thrown sword there.
+flight direction d needs the turn that takes (1, 1, 0)/√2 onto d.
 
 ## 8. Build gates and budgets
 

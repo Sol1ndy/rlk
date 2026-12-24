@@ -6,7 +6,8 @@ execute if score #q_hit hr matches 1 run scoreboard players set #hzNoParry mb 1
 execute if score #q_hit hr matches 1 run scoreboard players set #hzStr mb 2
 execute if score #q_hit hr matches 1 at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] rotated as @s positioned ~ 201 ~ run function rlk:mboss/hz/disc {r:24,tell:1,dmg:54}
 execute if score #q_hit hr matches 1 as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run function rlk:boss/scarlet/core/hz_tag/q
-execute if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.0094f,1.3033f,0.8845f],left_rotation:[-0.2756f,0f,0f,-0.9613f],scale:[0.44f,0.44f,1.6223f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #q_hit hr matches 1 run function rlk:boss/scarlet/rig/look/form/ghost_cut
+execute if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b50] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.0094f,1.3033f,0.8845f],left_rotation:[-0.2756f,0f,0f,-0.9613f],scale:[0.44f,0.44f,1.6223f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #q_hit hr matches 1 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_92,tag=rlk_hr_trkft] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fant_v3"}}
 execute if score #q_hit hr matches 1 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_92,tag=rlk_hr_trkfth] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanht_v3"}}
 execute if score #q_hit hr matches 1 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_93,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_v1"}}

@@ -37,7 +37,7 @@ scoreboard players set #c4 hrFx 4
 scoreboard players set #c26 hrFx 26
 scoreboard players set #c90 hrFx 90
 # spin axes (= the card normal) of the flat and cross kinds; face / lance kinds keep z (storage a default)
-data modify storage rlk:hr fx.ax set value {qi_arc_0:"0f,1f,0f",qi_arc_1:"0f,1f,0f",qi_arc_2:"0f,1f,0f",qi_arc_3:"0f,1f,0f",qi_ring_0:"0f,1f,0f",qi_ring_1:"0f,1f,0f",qi_ribbon_0:"0f,1f,0f",qi_ribbon_1:"0f,1f,0f",qi_wedge:"0f,1f,0f",dive_impact:"0f,1f,0f",disc_0:"0f,1f,0f",disc_1:"0f,1f,0f",sw_tip_0:"0f,1f,0f",sw_tip_1:"0f,1f,0f",sw_tip_2:"0f,1f,0f",sw_tipq_0:"0f,1f,0f",sw_tipq_1:"0f,1f,0f",sw_tipq_2:"0f,1f,0f"}
+data modify storage rlk:hr fx.ax set value {qi_arc_0:"0f,1f,0f",qi_arc_1:"0f,1f,0f",qi_arc_2:"0f,1f,0f",qi_arc_3:"0f,1f,0f",qi_ring_1:"0f,1f,0f",qi_ribbon_0:"0f,1f,0f",qi_ribbon_1:"0f,1f,0f",qi_wedge:"0f,1f,0f",dive_impact:"0f,1f,0f",disc_0:"0f,1f,0f",disc_1:"0f,1f,0f",sw_tip_0:"0f,1f,0f",sw_tip_1:"0f,1f,0f",sw_tip_2:"0f,1f,0f",sw_tipq_0:"0f,1f,0f",sw_tipq_1:"0f,1f,0f",sw_tipq_2:"0f,1f,0f"}
 # the floor (y x 100) the clamps measure from: the arena's (201); test/stage sets the demo floor
 data modify storage rlk:hr fx.fl set value 20100
 # the crescent floor clamp: the lowest point per mille per (pitch cell, roll cell), fx/e/clamp_arc
@@ -47,7 +47,7 @@ data modify storage rlk:hr fx.lowf set value [I;88,88,88,88,88,88,88,88,88,87,85
 # sin(0..90 deg) per mille (fx/e/sinf: the band clamp and its level sweep, the scarlet line clamp)
 data modify storage rlk:hr fx.sin set value [I;0,17,35,52,70,87,105,122,139,156,174,191,208,225,242,259,276,292,309,326,342,358,375,391,407,423,438,454,469,485,500,515,530,545,559,574,588,602,616,629,643,656,669,682,695,707,719,731,743,755,766,777,788,799,809,819,829,839,848,857,866,875,883,891,899,906,914,921,927,934,940,946,951,956,961,966,970,974,978,982,985,988,990,993,995,996,998,999,999,1000,1000]
 # the full-screen glyphs of fx/hud/ovl (font rlk:mboss_hr); what an older kit kept for a line on the subtitle goes
-data modify storage rlk:hr fx.gl set value {black:"",pinkwhite:"",magenta:"",white:"",web:"",gold:"",vig:""}
+data modify storage rlk:hr fx.gl set value {black:"",pinkwhite:"",magenta:"",white:"",gold:"",vig:""}
 data remove storage rlk:hr fx.gs
 data remove storage rlk:hr fx.ln
 data modify storage rlk:hr fx.hud set value {warn:0b,skip:0b}

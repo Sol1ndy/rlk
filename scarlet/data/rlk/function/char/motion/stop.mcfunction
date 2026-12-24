@@ -13,7 +13,7 @@ scoreboard players set @s pmStall 0
 scoreboard players set @s pmAirN 0
 scoreboard players set @s pmAirT 0
 scoreboard players set @s pmLegY 0
-scoreboard players set @s pmDir 0
+scoreboard players set @s pmTrn 0
 scoreboard players set @s pmSheath 1
 scoreboard players set @s pmWAt -1
 scoreboard players set @s pmShT 0

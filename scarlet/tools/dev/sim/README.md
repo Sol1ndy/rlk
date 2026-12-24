@@ -12,13 +12,13 @@
 
 - `sk/`(3-3)의 스위트와 정적 검사기(3-1)는 이 꾸러미의 자리에서 바로 돌린다. 홍련 스위트(3-2) 가운데 `test_kit` · `test_cine` · `test_blade` · `test_clips_h1c` · `test_contact` 도
   이 꾸러미만으로 돈다: `cd tools/dev/sim/hr/tests && python3 test_kit.py <이 꾸러미의 절대 경로>`.
-- 나머지 홍련 스위트는 챕터 보스 틀의 방 · 상태 파일까지 읽으므로 `roguelike/` 가 있어야 한다. 데이터팩 밖에 `roguelike/` 를 복사하고, 이 꾸러미의 `boss/scarlet` · `view/talk`(대사)과 `tools` 를
-  그 위에 넣은 폴더에서 돌린다.
+- 나머지 홍련 스위트는 챕터 보스 틀의 방 · 상태 파일까지 읽으므로 `roguelike/` 가 있어야 한다. 데이터팩 밖에 `roguelike/` 를 복사하고, 이 꾸러미의 `boss/scarlet` 과 그것이 부르는 폴더(대사 · 화면 효과 ·
+  달 · 억새 · 전투의 빛 카드), `tools` 를 그 위에 넣은 폴더에서 돌린다.
 
   ```bash
-  cp -a /home/user/rlk/roguelike <작업>/roguelike && R=<작업>/roguelike
-  rm -rf $R/data/rlk/function/boss/scarlet && cp -a data/rlk/function/boss/scarlet $R/data/rlk/function/boss/
-  cp -a data/rlk/function/view/talk $R/data/rlk/function/view/
+  cp -a /home/user/rlk/roguelike <작업>/roguelike && R=<작업>/roguelike F=data/rlk/function
+  for x in boss/scarlet view/talk view/post view/moon field/reeds field/cards player/def/fx; do
+    rm -rf $R/$F/$x; mkdir -p $R/$F/$(dirname $x); cp -a $F/$x $R/$F/$x; done
   cp -a tools/. $R/tools/
   cd $R/tools/dev/sim/hr/tests && python3 pat_p1.py $R
   ```
@@ -59,21 +59,24 @@
 `<dp>` = 시험할 데이터팩(1절의 폴더), `<rp>` = 풀어 둔 리소스팩. 폴더: `hr/tests/lib` = `hrsim.py` 와 모의기 사본, `hr/s1k/lib` = 효과 도구 · 경기장 모의기,
 `hr/s1k/vanilla/` = 경기장 시험이 읽는 26.3 바닐라 블록 태그 몇 개. 문서 안의 `HR/…` 는 `hr/…` 다.
 
-- 이 꾸러미만으로: `test_kit` · `test_cine` · `test_blade` · `test_clips_h1c` · `test_contact`. `test_actor` 는 157가지 가운데 131가지가 통과한다(실패하는 것은 다른 캐릭터의
-  모델과, 옛 아바타를 숨기고 되돌리는 검사).
-- `roguelike/` 사본에서(1절): `pat_p1` · `pat_p2` · `pat_ghost` · `test_gauge` · `test_step` · `test_cam` · `test_skill_target` · `test_bal_hr` · `test_input_hr` · `test_metro` · `test_wi`.
+- 이 꾸러미만으로: `test_kit` · `test_cine` · `test_blade` · `test_clips_h1c` · `test_contact`. `test_actor` 는 158가지 가운데 132가지가 통과한다(실패하는 것은 다른 캐릭터의
+  모델과, 옛 아바타를 숨기고 되돌리는 검사; `roguelike/` 사본에서는 158가지가 모두 통과한다).
+- `roguelike/` 사본에서(1절): `pat_p1` · `pat_p2` · `pat_ghost` · `test_gauge` · `test_step` · `test_cam` · `test_skill_target` · `test_bal_hr` · `test_input_hr` · `test_metro` · `test_wi` ·
+  `test_scarlet` · `test_flow` · `test_seq`. `test_seq` 는 길어서 부분마다 돌릴 수 있다: `python3 test_seq.py $R static|run|stages|skip|life|actor|frames`. 남아 있는 실패는 다섯이다: `static` 의 F3 I18(등장의 1290 ~ 1330틱에
+  챙 밑으로 눈의 아랫줄이 반 픽셀쯤 나온다는 계산. 필름에서 눈동자는 챙에 가려져 있다)과 `run` 의 F5(시야각 70에서 머리 하나가 화면 가장자리에 걸리는 틱이 있다: `cs1` · 두 반격 · 엔딩. 90에서는 `cs1` 9틱 · 반격 52틱뿐이다).
+  `frames` 는 장면을 무대 다섯에서 그리므로 가장 길다. 가운데 무대만 그려 돌린 결과는 F1 ~ F4 통과다.
   일부만 통과하는 것(12-23d): `test_vi`(208가지 가운데 207) · `test_body`(329가지 가운데 284: 연참 · `tri` · `nb` 에서 두 몸이 1.4칸보다 가까워지는 틱이 있다).
-- 이벤트 · 보상 · 방을 떼어 낸 뒤로 끝까지 돌지 않는 것: `test_scarlet` · `test_flow` · `test_seq`(`event` 를 읽음), `ev_dry`(보상 훅을 읽음), `test_arena_hr`(방의 파일을 읽음; 그 앞의 91가지는 이
+- 이벤트 · 보상 · 방을 떼어 낸 뒤로 끝까지 돌지 않는 것: `ev_dry`(보상 훅을 읽음), `test_arena_hr`(방의 파일을 읽음; 그 앞의 91가지는 이
   꾸러미에서 통과한다).
 
 | 파일 | 실행 | 무엇 |
 |---|---|---|
-| `test_rig.py` | `--dp <dp> --rp <rp> [--rebuild]` | 리그 계약(29부위 · 47클립 · 호출 · 앵커) · 소환 · 모델(유령 쌍둥이 · 갓 테) · `item_sword` · 모든 클립의 키(바닥 · 120도 · 컬링 · 소품 방향) · mcsim 실행 · 색 거리 · 영상 클립의 이벤트 상태 52곳 · 넘겨 주는 자세; S2c · S2d(I2, 매니페스트에 S2d 항목이 있을 때): 스킨 · 몸(아바타 모델과 같은 상자 · UV, 슬림 팔) · 뼈대 · 계약 값 = 빌드가 잰 값 · 접촉 · 공중 · 칼날 매 틱 · 든 소품 · 갓 · 섞여 들어오기 · 등장의 바위 · 각도 보존(`scarlet_retarget.mjs --dump`) · 리타깃 표 · 결합; `--rebuild` 는 리그 생성기를 두 번 실제로 돌려 바이트 비교(I2: 152); F-I: 아이템 정의의 `display_context` 고르기와 슬롯 아이콘 `item_sword_icon`(GUI × 2 에서 양 끝 모서리 줄 말고 줄마다 2 px 이상 · 100 px 이상 · 한 덩어리, 슬롯 안, 긴 부분 2 GUI px 이상, 바닥 변환), 코등이 카드 자리(HR-03), CS3(5 %) → CS4 이음매(몸은 맞물리고 머리 ≤ 0.25칸, 갓은 0틱 하드 컷 밑에서만, HR-31) |
-| `ev_dry.py` | `--dp <dp> [-v]` | 시퀀스 8개의 가짜 Writer 빌드(효과 도구 켜고 / 끄고, 두 번 같음) · 참조 · 정적 규칙 · 틱 · 대사 · 음악 · 모습 · 경고 띠 · 신호 · mcsim 시운전(이벤트 두 갈래, 매 틱 `cancel`, 건너뛰기, CS4 거리) · 장식 달무리의 밝은 모습(`p1b` / `p2b`: 등장 112~146 · CS4 690~780, 건너뛰기 · 취소 때 되돌림) · 던지는 칼의 크기 · 반지름(`seq.S0` · `SWORD_R`)과 손에서 나오는 자리(매니페스트 `item_sword.toss_offset`, S2d; I2: 68); F-I: CS4 0틱의 하드 컷(`seq.SEAM_CUT`, HR-31) |
+| `test_rig.py` | `--dp <dp> --rp <rp> [--rebuild]` | 리그 계약(29부위 · 56클립 · 호출 · 앵커) · 소환 · 모델(유령 쌍둥이 · 갓 테) · `item_sword` · 모든 클립의 키(바닥 · 120도 · 컬링 · 소품 방향) · mcsim 실행 · 색 거리 · 영상 클립의 이벤트 상태 52곳 · 넘겨 주는 자세; S2c · S2d(I2, 매니페스트에 S2d 항목이 있을 때): 스킨 · 몸(아바타 모델과 같은 상자 · UV, 슬림 팔) · 뼈대 · 계약 값 = 빌드가 잰 값 · 접촉 · 공중 · 칼날 매 틱 · 든 소품 · 갓 · 섞여 들어오기 · 등장의 바위 · 각도 보존(`scarlet_retarget.mjs --dump`) · 리타깃 표 · 결합; `--rebuild` 는 리그 생성기를 두 번 실제로 돌려 바이트 비교(I2: 152); F-I: 아이템 정의의 `display_context` 고르기와 슬롯 아이콘 `item_sword_icon`(GUI × 2 에서 양 끝 모서리 줄 말고 줄마다 2 px 이상 · 100 px 이상 · 한 덩어리, 슬롯 안, 긴 부분 2 GUI px 이상, 바닥 변환), 코등이 카드 자리(HR-03), CS3(5 %) → CS4 이음매(몸은 맞물리고 머리 ≤ 0.25칸, 갓은 0틱 하드 컷 밑에서만, HR-31) |
+| `ev_dry.py` | `--dp <dp> [-v]` | 시퀀스 8개의 가짜 Writer 빌드(효과 도구 켜고 / 끄고, 두 번 같음) · 참조 · 정적 규칙 · 틱 · 대사 · 음악 · 모습 · 경고 띠 · 신호 · mcsim 시운전(이벤트 두 갈래, 매 틱 `cancel`, 건너뛰기, CS4 거리); F-I: CS4 0틱의 하드 컷(`seq.SEAM_CUT`, HR-31) |
 | `test_scarlet.py` | `<dp> [절 …]` | 코어: 훅(앉는 돌 자리는 명령마다 소수점까지 그대로: `hooks` K3b — 게임은 소수점 없는 x · z 를 블록 가운데로 옮기고 모의기는 쓴 그대로 읽음) · 단계 순서 · 바닥 · 무적 · 실드 · 판정 · 쓰러짐 · lead-in · 건너뛰기(`skip`: 끝 상태가 전체 등장과 같음, 거리 포함) · AI · 멈춤 / `/reload`(시계 `#sq -1`) · 정리 · 배경 효과의 박자(`phases` P14 · P15: P1 10틱 · P2 쪽 6틱, 장면 중 없음) · 모습 작업마다 장식 소품(`look` L5) · CS4 거리(`cs4`) · 틱 비용(`cost`: 효과 도구도 진짜로 돌려(`kit_on`) 단계별 평균 · 최대 · 효과 도구 몫, 조각 틱 따로); F-I: `cleanup` C3(이긴 · 멈춘 · 정리 뒤 목표 hr 에는 이벤트 점수만, 저장소 `seq` 없음 — F3 요청 r5); V2(HR-50): `cost` 가 쓰러짐(타이머 · 5 % 바닥 → lead_down), A8 · A13 실패 갈래(되살아남 → lead_stand → A13), 멈춤 · `/reload`(A8 판정 직후 · P2 · 쓰러짐)까지 재고(Z5: 모두 닿음), Z4(HR-51: 이미 그 모습인 경기장에 모습 작업 없음) · Z6(HR-52: CS0 동안 킷의 틱마다 소품 사슬이 안 돎); `look` L6(HR-51: 도장이 요청한 모습이면 작업 없이 장식만) |
 | `pat_p1.py` · `pat_ghost.py` | `<dp> [key …]` | 1 · 2페이즈 패턴과 연참: 타격 틱 = 클립 이벤트, 모양 · 등급 · 넉백, 예고 ≥ 12 / 20틱, 겨눔 고정, 끝점(`mv/ok`), 유령 창, 원반(틱당 1.75칸), 베기 9번 · 대시 에이전트 · 실드 · 판정 · 스위치, 매 틱 취소 |
 | `test_skill_target.py` | `<dp> <scarlet> [절 …]` | 플레이어의 베타 · 버스트 스킬을 맞는 홍련(계획 `tools/dev/plan/split/skills.md` 6 · 10.5절): 모든 패턴의 모든 틱에서 끊기(`cut1` · `cut2`: 남는 것 없음 · 늦은 타격 없음 · 5틱 안에 바닥 · 무적 틱의 거절 · 필살기 게이지) · 비틀거림과 쉼(`flow`) · 넉다운(`kd`: 클립의 틱 · 피해 · 240틱의 거절, `kdx`: 바닥 · 균형 · `/reload` · 죽음 · 정리와 겹칠 때) · 실드 · 점수가 아직 없는 옛 저장 · 시험 39 · 40 · 41 · 연참 실패(`misc`) · 플레이어를 넘어뜨리는 타격의 목록(`strong`) · 강제 넉다운(`force`: 거절하는 틱 · 넘어지는 중 · 누운 중 · 일어나는 중) · 균형 2칸 + 강제 넉다운(`bal2`, 모든 패턴의 모든 틱에서 `balx`) · 플레이어의 무적(`inv`) · 몸이 5칸 위에 있을 때의 이동 · 판정 · 선택(`air`) · 템페스트의 연타(`train`: 무적인 패턴 · 체력 바닥 · 죽음 · 균형이 끼어도) · 작은 적(`mob`). `<dp>` = 이 꾸러미의 `boss/scarlet` 과 `tools` 를 넣은 `roguelike/` 사본, `<scarlet>` = 이 꾸러미. 모두 돌리면 약 18분: 긴 절(`air` 4분 · `cut1` · `cut2` · `strong` · `balx` 저마다 2분쯤)은 따로 돌리는 것이 빠르다 |
-| `test_kit.py` | `<dp> [<rp>]` | 효과 도구: 계약의 이름 · 인자, 모듈이 부르는 모든 킷 호출, 카드 엔진 · 풀, 프리셋 높이(I2: 플레이어 크기 몸의 부르는 높이, S2d 요청 s2d-3) · 수명 · 색, 소품(앉는 돌 위의 병 · 잔 0.19칸 위 이상, 달무리 `p1b` / `p2b` 의 밝기 비 포함), `leaves_dark` 의 음수 `n`(뒤쪽 잎: `{n:20}` + `{n:-20}` = 40장), 정리 · 제거, 바닐라 소리, HUD, RP 를 주면 그림 · 아틀라스 · 글꼴; F-I: 보기(`view`) 카메라는 S2d 몸의 가슴(모듈 기본 효과 높이 1.0칸)을 봄, A1 부채의 F5 바닥값 165 px(S2d 의 작은 부채), 롤 90 쐐기 변형의 길이 × 0.78; V2(HR-48): A1 의 효과(부채 · 초승달)는 7틱 중 3틱 이상에서 두 시점 모두 1 500 px(부채의 F5 는 250 px), 다른 효과는 최댓값; (HR-52) 앉는 돌의 병 · 잔은 틱마다 도는 `e/anim` 밖(10틱마다 `e/stay_t`), `bare` 로 바로 사라짐 |
+| `test_kit.py` | `<dp> [<rp>]` | 효과 도구: 계약의 이름 · 인자, 모듈이 부르는 모든 킷 호출, 카드 엔진 · 풀, 프리셋 높이(I2: 플레이어 크기 몸의 부르는 높이, S2d 요청 s2d-3) · 수명 · 색, 소품(앉는 돌 위의 병 · 잔 0.19칸 위 이상), `leaves_dark` 의 음수 `n`(뒤쪽 잎: `{n:20}` + `{n:-20}` = 40장), 정리 · 제거, 바닐라 소리, HUD, RP 를 주면 그림 · 아틀라스 · 글꼴; F-I: 보기(`view`) 카메라는 S2d 몸의 가슴(모듈 기본 효과 높이 1.0칸)을 봄, A1 부채의 F5 바닥값 165 px(S2d 의 작은 부채), 롤 90 쐐기 변형의 길이 × 0.78; V2(HR-48): A1 의 효과(부채 · 초승달)는 7틱 중 3틱 이상에서 두 시점 모두 1 500 px(부채의 F5 는 250 px), 다른 효과는 최댓값; (HR-52) 앉는 돌의 병 · 잔은 틱마다 도는 `e/anim` 밖(10틱마다 `e/stay_t`), `bare` 로 바로 사라짐 |
 | `test_arena_hr.py` | `<dp>` | 경기장 `hr_field`: 명세 = 레지스트리 · 걷는 원 · 방벽 · 빛 · 식물의 받침(`hr/s1k/vanilla` 태그) · 모습 셋의 절대 채우기 · `dark` 3틱 간격 · 조각 한도 · cmsim 으로 실제 짓기 · `ensure`; V2(HR-55): 1e 의 두 번째 인터프리터는 `-B`(1f: 시험한 트리에 바이트코드를 쓰지 않음) |
 | `gen_check_hr.py` | `<dp> --rp <rp>` | 복사본(`tmp/`)에서 이 보스에 닿는 생성기(코어 · 경기장 · 리그 · 킷 · 모듈 · 검사)를 두 번 · 정해진 순서 / 거꾸로 · 소유 경로만 쓰는지 · 리그와 킷의 RP 쪽 두 번 |
 

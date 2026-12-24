@@ -71,10 +71,10 @@ export const ROOTS = {
   // CS1 (§3.2): f 9.0; the lunge 6-10 to 1.5; the leap back 34-50 (apex 1.2) to 9.0; her mark changes under the cuts 84, 180, 220, 276 (seq.py CS1_MARKS)
   cs1: [R(0, 6, [0, 0, 9]), R(6, 10, [0, 0, 9], [0, 0, 2.25]), R(34, 50, [0, 0, 2.25], [0, 0, 9], 1.2), R(50, 84, [0, 0, 9]), R(84, 180, [0, 0, 2.8]),
     R(180, 220, [0, 0, 9]), R(220, 276, [0, 0, 6.5]), R(276, 720, [0, 0, 9])],
-  // the repel (§3.4): 1 b above ST(0, 0, 1.4) (round X: was 1.0 - the torsos 1.4 b apart at 2-3), down to f 1.95 by 6; yanked in to 1.1 (30-36); staggers to 1.2 (56-64); thrown 78-101 over
+  // the repel (§3.4): on the floor at f 1.95, where the lunge of g_dive ends; yanked in to 1.1 (30-36); staggers to 1.2 (56-64); thrown 78-101 over
   // the actor's shoulder (apex THROW_H; her pelvis rides its own path over the shoulder) to 3.0; kicked 129:
   // slides to 8.0 by 135, on to 9.0 by 140 (at 5 % the sequence ends at 129: the ending)
-  repel: [R(0, 6, [0, 1, 1.4], [0, 0, 1.95]), R(30, 36, [0, 0, 1.95], [0, 0, 1.1]), R(56, 64, [0, 0, 1.1], [0, 0, 1.2]), R(78, 101, [0, 0, 1.2], [0, 0, 3], THROW_H),
+  repel: [R(0, 6, [0, 0, 1.95]), R(30, 36, [0, 0, 1.95], [0, 0, 1.1]), R(56, 64, [0, 0, 1.1], [0, 0, 1.2]), R(78, 101, [0, 0, 1.2], [0, 0, 3], THROW_H),
     R(129, 135, [0, 0, 3], [0, 0, 8]), R(135, 140, [0, 0, 8], [0, 0, 9])],
   // the ending (§3.5; ST, from E8 = 338 on ST2 with her landing mark 9.0 b ahead; = lane H2's seq.py moves): placed on her back at
   // 4.8 at tick 0 (under the seam's white); up to 5.2 (6-22); the lunge to 3.5 (50-54: at the graze tick 52 she is half way, 4.35);
@@ -717,29 +717,23 @@ const cs1Lock = (t, G = K1_G[t]) => xLock('cs1', t, 'K1', G, K1_POS[t], {tor: [t
 //    legs trailing (the slow moment: at most .01 b a tick);
 // R8 129 the kick (kick 129: KK on the crown of the hat): thrown back, 129-137 on over onto her feet (the root to 8.0 by 135), into the
 //    P2 stance at 140 (= idle2).
-const DIVE0 = {...ST, ...AIR, lf: .9, rot: [-60, 0, 0], pos: [0, .9, .2], tor: [-10, 0, 0], head: [-20, 0, 0], ...B(0, 0, -70, -1, {gL: .55}), rh: 1, fL: [.12, .6, .25], fR: [-.12, .56, .3],
-  hairS: .6, skW: -.8, hat: 'worn', hR: 'grip'};
-// R0-R1 (the rig frame; the root drops to the floor at 6). Tick 0: the dive's body (g_dive's last pose), the sword in the left hand
-// alone on the dive's line through KR, its grip clear of her body (g_dive's own two-hand grip sits in her chest: the solver's clear
-// guards carry it up to 0.7 b off the line). 1-2 (never shown: the rig blends from g_dive's pose to the key at 3 under the gold
-// wash): she comes upright, the blade turning about KR. 3-6: a landing crouch turned 48 degrees to her right (her chest to the
-// side camera A stands on), the hilt before her chest and still in the stage, the blade up across the actor's guard at KR, while
-// the root comes down to the floor (6); 6-22 she rises into it and leans her weight on the lock; 22-26 heaved back (heave 22).
+// R0-R1 (the rig frame). Tick 0: the lunge's body (g_dive's last pose): on the floor, turned 40 degrees to her right, the sword in the left
+// hand, its blade up across the actor's guard at KR. 0-6 the blow runs out: the knees come up, the lean goes out of the hips, the turn goes on
+// to 48 degrees (her chest to the side camera A stands on), the hilt before her chest and still in the stage; 6-22 she rises into it and leans
+// her weight on the lock; 22-26 heaved back (heave 22).
 // The hilt is BELOW KR (design: above it, the blade down): a hand above KR sits under her own 1.3-b hat brim with the pommel
 // through it, and a blade pointing down past the guard ends in the actor (hr2c_progress.md).
-const LOCK_YAW = 48, LOCK_HS = [.1, 1.09, 1.5];      // (round W: she lands 1.3 b beyond KR, a swordfighter's distance)           // the hilt in the stage through the landing (ST r, u, f)
+const LOCK_YAW = 48, LOCK_HS = [.1, 1.09, 1.5];      // (round W: 1.3 b beyond KR, a swordfighter's distance)           // the hilt in the stage (ST r, u, f)
 // [pelvis pitch, yaw, pelvis height above the root, lf, torso, head]
-const R0_BODY = {0: [-60, 0, 1.666, .9, [-10, 0, 0], [-20, 0, 0]], 1: [-40, 16, 1.27, .9, [-10, 6, 0], [-14, -10, 0]], 2: [-20, 32, .87, .6, [-12, 12, 0], [-8, -24, 0]],
-  3: [0, LOCK_YAW, .47, 0, [-6, 14, 0], [2, -40, 0]], 4: [0, LOCK_YAW, .5, 0, [-6, 14, 0], [2, -40, 0]], 5: [0, LOCK_YAW, .55, 0, [-4, 14, 0], [0, -40, 0]],
+const R0_BODY = {0: [-12, 40, .57, 0, [-14, 12, 0], [6, -36, 0]], 1: [-10, 42, .53, 0, [-13, 12, 0], [5, -37, 0]], 2: [-7, 44, .51, 0, [-10, 13, 0], [4, -38, 0]],
+  3: [-4, 46, .52, 0, [-8, 13, 0], [3, -39, 0]], 4: [-2, LOCK_YAW, .54, 0, [-6, 14, 0], [2, -40, 0]], 5: [-1, LOCK_YAW, .58, 0, [-4, 14, 0], [0, -40, 0]],
   6: [0, LOCK_YAW, .62, 0, [-2, 14, 0], [-2, -40, 0]]};
-const R0_GRIP = {0: [.25, 1.73, .1], 1: [.3, 1.4, .05], 2: [.1, .85, -.15]};
-function r0Pose(t, G = R0_GRIP[t]) {
-  const [pt, yaw, h, lf, tor, head] = R0_BODY[t], w = sm(t / 3), posN = [0, h - HIP_Y, lerp(.2, .06, w)], kk = kOf(lf);
-  // (round W: the hilt rides 0.45 b before her root as she lands back from the guard: the stage height of LOCK_HS)
-  const Gt = G || rigOf('repel', t, [LOCK_HS[0], LOCK_HS[1], rootAt('repel', t).p[2] - .45]);
-  return {rot: [pt, yaw, 0], pos: posN.map(x => +(x / kk).toFixed(4)), lf, tor, head, fL: t >= 3 ? nF('L', .22, 0, -.2) : lerp3([.12, .6, .25], [.16, .3, -.1], w),
-    fR: t >= 3 ? nF('R', -.22, 0, .22) : lerp3([-.12, .56, .3], [-.16, .26, .2], w), kL: [.12, 0, -1], kR: [-.12, 0, -1],
-    ...bladeThru(Gt, rigOf('repel', t, KP.KR), {pos: posN, yaw}), rh: 0, hR: 'open', aR: t >= 3 ? [20, 40, .8] : [-30, 30, .9], hairS: +lerp(.6, 0, w).toFixed(2), skW: +lerp(-.8, 0, w).toFixed(2),
+function r0Pose(t) {
+  const [pt, yaw, h, lf, tor, head] = R0_BODY[t], w = sm(t / 6), posN = [0, h - HIP_Y, lerp(.02, .06, w)], kk = kOf(lf);
+  // (round W: the hilt 0.45 b before her root: the stage height of LOCK_HS)
+  const Gt = rigOf('repel', t, [LOCK_HS[0], LOCK_HS[1], rootAt('repel', t).p[2] - .45]);
+  return {rot: [pt, yaw, 0], pos: posN.map(x => +(x / kk).toFixed(4)), lf, tor, head, fL: nF('L', .22, 0, -.2), fR: nF('R', -.22, 0, .22), kL: [.12, 0, -1], kR: [-.12, 0, -1],
+    ...bladeThru(Gt, rigOf('repel', t, KP.KR), {pos: posN, yaw}), rh: 0, hR: 'open', aR: lerp3([-10, 46, .9], [20, 40, .8], w), hairS: +lerp(-.3, 0, w).toFixed(2), skW: +lerp(.3, 0, w).toFixed(2),
     hat: 'worn'};
 }
 // R1: the lock (leaning in from her turned stance; the hilt before her chest, the blade up across the guard at KR)
@@ -754,7 +748,7 @@ const hookPose = (t, H = t === 68 ? HOOK.H68 : HOOK.H) => { const [pos, pitch, t
   return {...ST, pos: nP(...pos), rot: [pitch, 0, 0], tor: [tp, -4, roll], head: [10, 4, 12], fL: nF('L', .16, 0, -.16), fR: nF('R', -.16, 0, -.02),
     ...blade(H, HOOK.d, {pos, yaw: 0}), rh: 0, hR: 'open', aR: [0, 44, .9], pL: HOOK.pole, hat: 'worn'}; };
 {
-  const k = Keys().k(0, FULL({...DIVE0, ...r0Pose(0)}));
+  const k = Keys().k(0, FULL({...ST, ...r0Pose(0)}));
   for (let t = 1; t <= 6; t++) k.k(t, r0Pose(t), 'l');
   const PRESS = (t, dG, pos, x = {}) => k.k(t, lockPose(t, vadd(LOCK_G, dG), pos, x), 'io');
   PRESS(10, [0, 0, 0], [0, -.1, .06]);
@@ -1111,7 +1105,7 @@ const ke5Lock = (t, G = KE5_G[t]) => xLock('ending', t, 'KE5', G, KE5_POS[t], {t
 }
 
 // (authoring: the native-key helpers for tools/dev/sim/hr/cine scratch scripts)
-export const _t = {nP, nF, nH, blade, bladeThru, rigOf, toRig, KP, r0Pose, lockPose, LOCK_G, R0_GRIP, hookPose, HOOK, cs1Lock, K1_G, xLock, ke5Lock, KE5_G};
+export const _t = {nP, nF, nH, blade, bladeThru, rigOf, toRig, KP, r0Pose, lockPose, LOCK_G, hookPose, HOOK, cs1Lock, K1_G, xLock, ke5Lock, KE5_G};
 
 // ---- export ------------------------------------------------------------------------------------------------------------------
 const ORDER = ['intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending'];

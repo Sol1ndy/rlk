@@ -1,5 +1,6 @@
 # KCUT pattern tick 23
 kill @e[type=minecraft:marker,tag=rlk_hr_a9s]
+execute as @a[tag=player] unless score @s dead matches 1 run function rlk:view/post/cut
 function rlk:boss/scarlet/core/cam_clear
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.3555f,0.9107f,0.4285f],left_rotation:[-0.4197f,-0.5434f,0.0332f,0.7263f],scale:[0.44f,0.44f,2.4386f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_18,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_y6"}}

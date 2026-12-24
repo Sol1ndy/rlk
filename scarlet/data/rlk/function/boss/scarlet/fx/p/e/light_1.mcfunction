@@ -2,4 +2,4 @@
 # Internal of p/light, c 1 (macro, storage rlk:hr fx.pa).
 execute if score #btK cb matches 1 if score #btA cb matches 0 run return 0
 $scoreboard players set #gs hrFx $(r)
-execute positioned ~ ~ ~ rotated ~ 0 run function rlk:boss/scarlet/fx/e/gl/n/5
+execute positioned ~ ~ ~ rotated ~ 0 run function rlk:boss/scarlet/fx/e/gl/n/6

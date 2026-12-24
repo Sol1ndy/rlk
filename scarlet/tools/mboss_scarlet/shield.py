@@ -16,7 +16,7 @@ The gauge is api.GAUGE_FP (#gau hr, 0-50 = tenths of a segment). Outside the gau
 - shield/judge (@s any): #gres hr = 1 (the gauge is 0: the deflect; the core starts seq/repel in this tick and the repel's
   first frames are the gold deflect) or 2 (fail: the gauntlet's own branch follows); the gauge is 0 after either outcome.
 - ult/fail60 (position = the impact point): mboss/pl_dot api.FAIL60_PM per mille of the player's max HP, physical,
-  #mbDotLethal 0 (never kills), the impact effects (kit dive_impact {r:30} + light_column) and the fail_impact sound;
+  #mbDotLethal 0 (never kills), the impact effects (kit lunge_hit + cut_petals) and the fail_impact sound;
   ult/fail60_push (position = HER landing point; round X): the push ring mboss_lib.push_ring(*api.FAIL60_PUSH) there in the
   same tick (the gauntlet's fail calls both: the player goes straight away from where she lands).
 - ult/fatal (@s = the player): player/hurt_do with all current HP (physical), curHealth 0, player/die: it bypasses
@@ -28,17 +28,12 @@ The gauge is api.GAUGE_FP (#gau hr, 0-50 = tenths of a segment). Outside the gau
 """
 from . import api
 from . import s3lib as S
-from . import blade as B
 from .s3lib import sset, fn, part
 
 L, K = api.L, api.K
 OBJ = api.OBJ
 GAU = api.GAUGE_FP
 G = api.GAUGE
-
-
-FAIL_COL_W, FAIL_COL_T, FAIL_COL_TAG = 0.5, 5, 'rlk_hr_sw_col'
-FAIL_COL_RGB = 0xE2B4FF                 # lilac (round V's slash colour)
 
 
 def build(W):
@@ -85,14 +80,9 @@ def build(W):
         '# #mbDotLethal 0: it never kills), the impact effects and sound. The push (pl_dot has no knockback) is ult/fail60_push, at her',
         '# landing point (round X).']
       + L.pl_dot(api.FAIL60_PM, api.HIT_EL, 0)
-      + S.fx('dive_impact', [part(S.DUST['lilac'], 1.2, 0.1, 1.2, 0, 30)], pos=f'positioned ~ ~{api.MARK_H} ~', r=30)
-      # round V (v_brief §3 VB 4; review v G2: the kit's 9 b light column - two crossed quads over a block wide on the player's own
-      # spot - filled over half the screen for 7 frames when the push carried the lens through it): a thin column instead (12-22f: the
-      # kit's column of light turned to the camera about the upright, its light a quarter of the card's width: FAIL_COL_W wide,
-      # 6 b tall; p/<g>/fail's caller removes it FAIL_COL_T t later)
-      + ['execute positioned ~ ~0.1 ~ run ' + B.card('a8', 'col_face', (0, 0, 0), (0, 0, 0, 1), (FAIL_COL_W * 4, 6.0, 1.0),
-                                                     FAIL_COL_RGB, (FAIL_COL_TAG,), bb='vertical', tpd=0),
-         f'tag {B.SEL.format(B.TAG_NEW)} remove {B.TAG_NEW}']
+      # the blow is level (the lunge): its cut stands across the picture behind the player, nothing of it comes from above
+      + S.fx('lunge_hit', [part(S.DUST['lilac'], 1.2, 0.1, 1.2, 0, 30)], pos=f'positioned ~ ~{api.MARK_H} ~')
+      + S.fx('cut_petals', pos='positioned ~ ~1.1 ~')
       + S.snd('fail_impact', pos='positioned ~ ~ ~'))
     w('ult/fail60_push', [
         f'# Round X (x_brief ruling 1, cause 6; position = her landing point, the same tick as ult/fail60): a player within',

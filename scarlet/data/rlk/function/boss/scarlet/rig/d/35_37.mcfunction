@@ -1,0 +1,3 @@
+execute if score @s hrRigC matches 35 run return run function rlk:boss/scarlet/rig/c/g_run/run
+execute if score @s hrRigC matches 36 run return run function rlk:boss/scarlet/rig/c/g_ring/run
+execute if score @s hrRigC matches 37 run return run function rlk:boss/scarlet/rig/c/g_rise/run

@@ -119,8 +119,9 @@ ck(f'the repel {{at:5}}: the kill at its kick ({api.ev("repel", "kick")}), the d
    ok and s.t - t1 in (api.ev('repel', 'kick'), api.ev('repel', 'kick') + 1) and (ph(s), H.hr(s, '#sqn')) == (PH['death'], S.SEQ_ID['ending']),
    (s.t - t1, ph(s), H.hr(s, '#sqn')))
 t1 = s.t
-ok = to(s, lambda s: H.hr(s, '#sqn') == S.SEQ_ID['event'], L['ending'] + 5)
-ck(f'the ending lasts {L["ending"]} t, then the coda', ok and s.t - t1 in (L['ending'], L['ending'] - 1), s.t - t1)
+END = L['ending'] + api.END_TAIL['len']
+ok = to(s, lambda s: (H.hr(s, '#sqdone') or 0) == 1, END + 5)
+ck(f'the ending lasts {L["ending"]} t, and {api.END_TAIL["len"]} t under the black', ok and s.t - t1 in (END, END - 1), s.t - t1)
 ck('the down window is gone: #ph 6 never occurred', PH['down'] not in seen, sorted(x for x in seen if x is not None))
 
 # ---------------------------------------------------------------------------------------------- the fails

@@ -1,5 +1,5 @@
 # HCUT pattern tick 28
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.4051f,0.7172f,0.2324f],left_rotation:[-0.6533f,0.6485f,0.2706f,-0.282f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutb19] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.4051f,0.7172f,0.2324f],left_rotation:[-0.6533f,0.6485f,0.2706f,-0.282f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_23,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y6"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_23,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y6"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_24,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y4"}}
@@ -15,4 +15,3 @@ execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_28,tag=rlk_hr_tr_i1
 execute unless score #ph hr matches 1 unless entity @s[tag=rlk_hr_ghost] run function rlk:boss/scarlet/rig/look/form/ghost
 tag @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutr0r24] remove rlk_hr_trg
 kill @e[type=minecraft:marker,tag=rlk_hr_trt]
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutw0w] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_y1"}}

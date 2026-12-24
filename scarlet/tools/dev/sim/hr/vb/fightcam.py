@@ -217,8 +217,7 @@ def cmd_strip(st, a):
         if a.tells and a.flash is None and sw.h - api.CUE_LEAD <= t < sw.h:
             cs.append(_card('rlk:mboss/hr_kit/cue_0', her_point(st.blade.cue_point(a.clip, sw.h - api.CUE_LEAD), a.dist), 1.9 + 0.4 * (t - sw.h + api.CUE_LEAD) / 6))
         if a.tells and a.flash is not None and a.flash <= t < a.flash + 8:
-            cs.append(_card('rlk:mboss/hr_kit/yellow_tell_0', her_point(tr['h'][t], a.dist), 2.4))
-            cs.append(_card('rlk:mboss/hr_kit/sw_head', her_point(tr['h'][t], a.dist), 1.3, 0xFFE14A, idx=8001))
+            cs.append(_card('rlk:mboss/hr_kit/sw_head', her_point(tr['h'][t], a.dist), 2.4, 0xFFE14A))
         if a.crop:
             x0, y0, x1, y1 = (int(v) for v in a.crop.split(','))
             img, _z, _v = st.frame(a.clip, t, a.dist, a.field, cs, w=1920, look=look)
@@ -295,8 +294,8 @@ def measure_hit(st, clip, event, dist, idle='idle', lead_rule=10):
     # the star against her hat: the share of the star's pixels that lie over her hat (white on white without the dark rim)
     hat_only = _mask(st.frame(clip, tc, dist, 'p1', (), w=W, avatar=False)[0], b_, 0.04)
     out['cue_on_her'] = round(int((alone & hat_only).sum()) / max(1, int(alone.sum())), 2)
-    # (e) the flash of an unparriable hit (the yellow sphere 2.4 b at her head at the wind-up)
-    fl = _card('rlk:mboss/hr_kit/yellow_tell_0', her_point(tr['h'][tw], dist), 2.4)
+    # (e) the flash of an unparriable hit (a yellow star 2.4 b at her head at the wind-up)
+    fl = _card('rlk:mboss/hr_kit/sw_head', her_point(tr['h'][tw], dist), 2.4, 0xFFE14A)
     alone = _mask(st.frame(clip, tw, dist, 'p1', [fl], w=W, her=False, avatar=False)[0], b_, 0.04)
     seen = _mask(st.frame(clip, tw, dist, 'p1', [fl], w=W)[0], nop, 0.04)
     out['flash_px'] = int(alone.sum())

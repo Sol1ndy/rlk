@@ -25,16 +25,20 @@ scoreboard objectives add hudHold dummy
 scoreboard objectives add atkCD dummy
 scoreboard objectives add comboStep dummy
 scoreboard objectives add cboIdle dummy
-# 평타 휘두르기 느려짐(player/swing/tick) · 1인칭 점프 통계(평타 사이 간격에서 뛰면 다음 평타는 1타부터)
+# 평타를 휘두르는 동안의 잠금(player/swing/tick) · 1인칭 점프 통계(평타 사이 간격에서 뛰면 다음 평타는 1타부터)
 scoreboard objectives add swHold dummy
-scoreboard objectives add swT dummy
-scoreboard objectives add swPrev dummy
 scoreboard objectives add swJump minecraft.custom:minecraft.jump
 scoreboard objectives add swungAt dummy
+# 12-24c 부터 쓰지 않는 목표(예전 판으로 만든 월드에서 지운다)
+scoreboard objectives remove swT
+scoreboard objectives remove swPrev
 # 평타: atkStep 이번 타(0..3) · atkHit 판정까지 남은 틱 · atkBuf 선입력한 좌클릭이 살아 있는 틱 / dgBuf 선입력한 닷지
 scoreboard objectives add atkStep dummy
 scoreboard objectives add atkHit dummy
 scoreboard objectives add atkBuf dummy
+# 공격을 누른 순간의 이동 키(기다렸다가 나가는 타의 방향: combat/key_mem): atkBF 앞뒤 · atkBS 옆
+scoreboard objectives add atkBF dummy
+scoreboard objectives add atkBS dummy
 scoreboard objectives add dgBuf dummy
 scoreboard objectives add intOwner dummy
 scoreboard objectives add msid dummy
@@ -124,7 +128,7 @@ scoreboard objectives add stepT dummy
 # 효과음 묶음(snd/): 같은 틱에 같은 소리를 겹쳐 내지 않는 표식(#k<n> snd)
 scoreboard objectives add snd dummy
 
-# 숄더뷰: 공격·스킬 뒤 조준선을 보는 남은 시간
+# 숄더뷰: 가드가 조준선 쪽을, 스킬이 고른 적을 보는 남은 틱(view/aim)
 scoreboard objectives add vAimT dummy
 
 # 화면 제목: 다른 제목이 떠 있는 남은 시간
@@ -179,7 +183,7 @@ scoreboard players set #dthIn tmp 15
 # /reload 가 연출 중에 왔으면 이어 가지 않고 '돌아가기'의 결과로 마무리한다(player/death/tick 이 다음 틱에)
 execute if score #dthOn tmp matches 1 run scoreboard players set #dthOn tmp 2
 # 숄더뷰: 걷던 중에 방향이 바뀔 때 속도가 한 틱에 바뀌는 크기(칸/틱 × 10000; 걷는 속도의 절반: view/steer. 몸이 도는 빠르기는 tools/build_player_runtime.mjs 의
-# EASE · 되돌아서는 동작은 moves.mjs 의 TURN) · 공격/스킬 뒤 조준선을 계속 보는 시간(틱)
+# EASE · 되돌아서는 동작은 moves.mjs 의 TURN) · 가드가 조준선 쪽을 보는 시간(틱: view/face_lock)
 scoreboard players set #viewAcc tmp 1080
 scoreboard players set #viewAimHold tmp 15
 # 기본 공격에 맞은 몹: 경직 시간(틱) / 밀려나는 세기(칸/틱 × 1000. 바닐라 넉백 = 400, 0 이면 안 밀림)
@@ -266,13 +270,6 @@ scoreboard players set #viewWalk tmp 2159
 # view/idle · lead_put 의 상수
 scoreboard players set #zero view 0
 scoreboard players set #c10000 view 10000
-# 평타를 휘두르는 동안(swHold) 걷는 속도(%). 숄더뷰 · F5 시점의 아바타(view/move). 1인칭은 걷기를 늦추지 않고
-# 점프만 막는다(이동 속도 속성을 낮추면 바닐라가 화면을 확대함, player/swing/tick). 사용자 12-13 「공격 시 슬로우 효과의 세기와
-# 지속시간을 줄여」: 50 → 75(느려짐 절반 → 4분의 1), 그리고 휘두르기마다 처음 #swSlowT 틱만 느려진다(전에는 휘두르는 내내).
-scoreboard players set #swSlow tmp 75
-# 휘두르기 하나에서 느려지는 틱 수(휘두르기를 시작한 틱부터; swT, player/swing/tick). 그 뒤에는 휘두르는 중이어도 걷는 속도 그대로
-# (점프 · 몸 돌리기는 휘두르기가 끝날 때까지 지금처럼 막힘). 0 = 느려지지 않음, 9999 = 휘두르는 내내(12-13 전의 동작)
-scoreboard players set #swSlowT tmp 6
 scoreboard players set #2 tmp 2
 
 # 상수
@@ -330,7 +327,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-24b 영상 맞춤"
+data modify storage rlk:config build set value "12-24c 영상 맞춤"
 # 퍼펙트 닷지 잔상 등을 치우는 먼 고정 청크(player/def/fx/ghost_out)
 forceload add 1000000 1000000
 # 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost): 어두운 청록 — 붉은 꽃밭에서도 보이고, 그 순간 붉게 물드는 홍련의 윤곽선과 갈린다

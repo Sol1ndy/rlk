@@ -49,7 +49,7 @@ def g2rows(s):
             (s4 - 3, 'A8.1', 'g_ring', None), (d2, 'D2', 'g_glide', (d2, s5 - 7, s5)), (s5 - 3, 'A8.4', 'g_sweep', (s5, s6 - 7, s6)),
             (s6 - 6, 'A8.5', 'g_x', None), (d4, 'D4', 'g_run', (d4, s7 - 7, s7)), (s7 - 3, 'A8.6', 'g_wrap', (s7, s8 - 7, s8)),
             (s8 - 3, 'A8.7', 'g_dome', (s8, s9 - 7, s9)), (s9 - 3, 'A8.7', 'g_dome', (s9, s10 - 7, s10)),
-            (s10 - 3, 'A8.7', 'g_dome', (s10, s11 - 7, s11)), (s11 - 5, 'A8.8', 'g_vert', None), (236, 'A8.9', 'g_dive', None),
+            (s10 - 3, 'A8.7', 'g_dome', (s10, s11 - 7, s11)), (s11 - 5, 'A8.8', 'g_vert', None), (224, 'A8.9', 'g_dive', None),
             (242, 'judge', None, None)], vanish
 
 

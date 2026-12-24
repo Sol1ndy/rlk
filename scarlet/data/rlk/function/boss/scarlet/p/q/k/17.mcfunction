@@ -1,4 +1,5 @@
 # Q pattern tick 17
+execute at @s rotated as @s rotated ~ 0 positioned ~ ~0.9 ~ run function rlk:boss/scarlet/fx/p/silk_dash {c:2}
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_q0b5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4822f,1.1564f,0.0121f],left_rotation:[0.3237f,-0.8971f,0.1107f,-0.2797f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 tag @e[type=minecraft:item_display,tag=rlk_hr_tr_q0_16] remove rlk_hr_trr
 summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_q","rlk_hr_trr","rlk_hr_tro","rlk_hr_trq","rlk_hr_trsr","rlk_hr_trkqr","rlk_hr_tr_q0_19","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.2099f,1.1136f,0.3106f],left_rotation:[0.6184f,0.7215f,0.1657f,0.2638f],scale:[0f,0.5f,2.1f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_quadr_v1"}}}

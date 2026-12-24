@@ -2,5 +2,8 @@
 # The clip ends now and the gait takes over in the same tick.
 execute if score @s dmOn matches 1 run return 0
 execute if score @s pmClip matches 0 run return 0
+# a cut that gives way to the run: it goes on from the foot that is ahead (the first cut: the right one)
+execute if score @s pmClip matches 1 run scoreboard players set @s pmRunT 1
+execute if score @s pmClip matches 2..4 run scoreboard players set @s pmRunT 7
 function rlk:char/motion/release
 execute if entity 524c4b50-4d52-4947-8000-000000000001 run function rlk:char/motion/loco/enter

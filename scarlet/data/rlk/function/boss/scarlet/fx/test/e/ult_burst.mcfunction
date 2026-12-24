@@ -2,3 +2,4 @@
 # Demo "ult_burst" events (as the stand-in; #dt = the demo tick).
 execute if score #dt hrFx matches 5 at @s rotated as @s rotated ~ 0 positioned ~ ~1.3 ~ run function rlk:boss/scarlet/fx/p/ult_burst
 execute if score #dt hrFx matches 5 at @s rotated as @s rotated ~ 0 positioned ~ ~1.3 ~ run function rlk:boss/scarlet/fx/snd/ult_cut2
+execute if score #dt hrFx matches 8 at @s rotated as @s rotated ~ 0 positioned ~ ~1.3 ~ run function rlk:boss/scarlet/fx/p/ult_core

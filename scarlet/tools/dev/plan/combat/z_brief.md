@@ -43,11 +43,7 @@ This is a review-and-fix round over code that earlier sessions wrote. Nothing ne
   your report under "requests". `data/rlk/function/load.mcfunction` is shared: add or change single lines only, never reorder.
   If your files are in the scope of `tools/dev/sim/hr/tests/ident_hr.py`, add your own allow group named `round Z <lane>` and
   extend the prefix tuple in `test_cam.py` D1 with `'round Z'` (several lanes will add the same tuple entry: that is fine).
-- Commits end with exactly these two lines (and nothing else model-related):
-  ```
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-  Claude-Session: https://claude.ai/code/session_019wi9c7roqDDkFi2TvFWw6G
-  ```
+- Commits end with the trailer given by the lead (exactly, and nothing else of that kind).
 - Usage is limited by the week (0-6): run the suites of what you changed, not everything, while iterating; one full pass at the end.
 - Nobody can run the game client here. The user is the only in-game test, so say plainly what you could not verify.
 

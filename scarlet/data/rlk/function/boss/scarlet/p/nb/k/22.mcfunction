@@ -1,16 +1,15 @@
 # NB pattern tick 22
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_nbb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8615f,1.4711f,-0.2066f],left_rotation:[0.0256f,-0.8802f,-0.0851f,-0.4663f],scale:[0.44f,0.44f,2.2103f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_nbb7] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8615f,1.4711f,-0.2066f],left_rotation:[0.0256f,-0.8802f,-0.0851f,-0.4663f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_band","minecraft:custom_model_data":{colors:[16762098]}}}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_18] remove rlk_hr_trr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_18,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_18,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p4"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_19] remove rlk_hr_trr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_19,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p3"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_19,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_p3"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_20] remove rlk_hr_trr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_20,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p2"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_20,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_p2"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_21] remove rlk_hr_trr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_21,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p1"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_21,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_p1"}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_22,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.2689f,1.4186f,0.1868f],left_rotation:[0.5984f,0.5193f,0.1936f,0.5786f],scale:[0.5358f,0.5f,2.8581f],right_rotation:[0f,-0.0007f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_22,tag=rlk_hr_tr_i1] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.2731f,1.4113f,0.1669f],left_rotation:[0.555f,0.591f,0.2207f,0.5421f],scale:[0.5195f,0.5f,2.8583f],right_rotation:[0f,-0.004f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_22,tag=rlk_hr_tr_i2] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.3141f,1.3975f,0.1424f],left_rotation:[0.5078f,0.6573f,0.2439f,0.5006f],scale:[0.5154f,0.5f,2.8372f],right_rotation:[0f,-0.007f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_22,tag=rlk_hr_tr_i3] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.3905f,1.3903f,0.108f],left_rotation:[0.4567f,0.7182f,0.2634f,0.4542f],scale:[0.5069f,0.5f,2.7904f],right_rotation:[0f,-0.0079f,0f,1f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_nb_22,tag=rlk_hr_tr_i4] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.496f,1.4011f,0.0586f],left_rotation:[0.4031f,0.7717f,0.2779f,0.4058f],scale:[0.4862f,0.5f,2.6758f],right_rotation:[0f,0.0076f,0f,1f]}}
 execute unless score #ph hr matches 1 unless entity @s[tag=rlk_hr_ghost] run function rlk:boss/scarlet/rig/look/form/ghost

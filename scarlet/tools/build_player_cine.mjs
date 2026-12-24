@@ -6,8 +6,8 @@
 //                                   [--cine-debug-clips a,b | all] [--cine-debug-step N]]
 //
 // The avatar's skeleton (transform() of build_player_rig.mjs) at scale 1.0, 11 item displays (the rig's part list), the
-// character's skin and one sword (`cine_sword` = the player rig's `sword` model). The 5
-// clips (cs0, cs1, repel, ending, coda) are written as channel tracks in tools/player_motion/cine/clips.mjs and solved by
+// character's skin and one sword (`cine_sword` = the player rig's `sword` model). The 4
+// clips (cs0, cs1, repel, ending) are written as channel tracks in tools/player_motion/cine/clips.mjs and solved by
 // tools/player_motion/cine/lib.mjs; they play on the sequence clock: the module writes its tick into `#cavT cine` and calls
 // char/cine/tick. The whole displacement of a clip (the manifest's `shift`) is inside the display transforms: the entities
 // stay at the stage origin, so the root only carries the stage's place and yaw.
@@ -23,7 +23,7 @@
 //                                                 tip and both hands in the stage frame (+ calls, tags, contacts, checks)
 //
 // Runtime (fake players on the objective `cine`, which spawn / play add and stop removes):
-//   #cavT  the clip tick to show (the module's `#sq hr`)      #cavC  the clip (1 cs0, 2 cs1, 3 repel, 4 ending, 5 coda)
+//   #cavT  the clip tick to show (the module's `#sq hr`)      #cavC  the clip (1 cs0, 2 cs1, 3 repel, 4 ending)
 //   #cavP  the tick shown last                                #cavR  the sync tick whose running segments wait to be re-armed
 //   #cavW  1 = the snap was sent a tick ago: wait this one tick before the re-arm
 //   #cavF, #cavFy  the face turn: ticks left, the target yaw x 100;   #cavCh  the character the parts were made for
@@ -328,15 +328,6 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       sync, keys: keyCount, key_files: keyTicks.length, json_frames: keys.length, contact, mutual,
       tick: {shift: rootAt, hilt: col('hilt'), tip: col('tip'), hand_r: col('hand_r'), hand_l: col('hand_l'), pommel: col('pommel'), foot_r: col('foot_r'), foot_l: col('foot_l'), head: col('head'), shoulder_r: col('shoulder_r'), chest: col('chest'), waist: col('waist')}};
   });
-  // the clips that follow each other without a respawn meet in one pose
-  // (the ending has a place and a first pose of its own: it opens under a full white)
-  for (const [a, ta, b] of [['ending', 1372, 'coda']]) {
-    const ma = manifest.clips[a], mb = manifest.clips[b];
-    if (ta > ma.len) continue;
-    const d = Math.max(...['shift', 'hilt', 'tip', 'hand_r', 'hand_l', 'foot_r', 'foot_l', 'head'].map(k => dist(ma.tick[k][ta], mb.tick[k][0])));
-    manifest.checks[`${a}_${ta}_to_${b}_0`] = r3(d);
-    if (d > .02) fail(`${a} ${ta} -> ${b} 0: the poses differ`, [d.toFixed(3)]);
-  }
 
   // ---- runtime ----------------------------------------------------------------------------------------------------------------
   const rest = display(idlePose);
@@ -369,7 +360,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     `tag ${AV} add ${TAG.hidden}`,
     `execute as @e[type=minecraft:item_display,tag=rlk_pm,tag=!${TAG.hidden}] run function ${NS}/hide_one`]);
   fn('hide_one', [`data merge entity @s {view_range:0f}`, `tag @s add ${TAG.hidden}`]);
-  fn('play', ['# function rlk:char/cine/play {clip:"cs0"|"cs1"|"repel"|"ending"|"coda"}: selects the clip; #cavT is the module\'s.',
+  fn('play', ['# function rlk:char/cine/play {clip:"cs0"|"cs1"|"repel"|"ending"}: selects the clip; #cavT is the module\'s.',
     `scoreboard objectives add ${OBJ} dummy`, `$function ${NS}/c/$(clip)/sel`]);
   fn('tick', ['# @s = the player, once per tick of a locked sequence, after the module wrote the clip tick into #cavT cine: shows that',
     '# tick of the selected clip (past the length: the last frame). Without an actor it restores the avatar (stop).',
@@ -404,7 +395,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     if (!fs.existsSync(path.join(debugDp, 'pack.mcmeta'))) fs.copyFileSync(path.join(dpRoot, 'pack.mcmeta'), path.join(debugDp, 'pack.mcmeta'));
   }
   manifest.checks.warnings = warns;
-  put(path.join(cineDir, 'manifest.json'), JSON.stringify(manifest, (k, v) => v, 0).replace(/("(?:shift|hilt|tip|hand_r|hand_l|pommel|foot_r|foot_l|head|shoulder_r|chest|waist)":)/g, '\n  $1').replace(/("(?:cs0|cs1|repel|ending|coda)":\{"id")/g, '\n $1'));
+  put(path.join(cineDir, 'manifest.json'), JSON.stringify(manifest, (k, v) => v, 0).replace(/("(?:shift|hilt|tip|hand_r|hand_l|pommel|foot_r|foot_l|head|shoulder_r|chest|waist)":)/g, '\n  $1').replace(/("(?:cs0|cs1|repel|ending)":\{"id")/g, '\n $1'));
   for (const w of warns) console.log('cine warning: ' + w);
   if (errors.length) throw new Error('cine actor:\n  ' + errors.join('\n  '));
   console.log(`Built the cutscene actor: ${CLIPS.length} clips, ${Object.values(manifest.clips).reduce((s, c) => s + c.keys, 0)} keys in ${Object.values(manifest.clips).reduce((s, c) => s + c.key_files, 0)} files.`);

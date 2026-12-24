@@ -13,7 +13,5 @@ scoreboard players set #pmRev tmp 0
 execute if score #inAct view matches 1 run function rlk:char/motion/observe_run
 execute unless score #inAct view matches 1 run scoreboard players set @s pmStall 0
 execute if score @s pmAirN matches 6.. run scoreboard players set @s pmWant 3
-# a cut: its steps are made for eight ways; the legs turn only by what is left
-execute if score @s pmClip matches 1..4 run function rlk:char/motion/clip/way
 # the legs' turn: at most 30 degrees a tick
 execute unless score @s pmLegY = #pmLY tmp run function rlk:char/motion/leg_turn

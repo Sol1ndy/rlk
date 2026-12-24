@@ -1,5 +1,6 @@
 # A13 pattern tick 186.
 function rlk:boss/scarlet/rig/play/g_dome
+execute at @e[type=minecraft:marker,tag=rlk_hr_cut,scores={hr=189},limit=1] rotated as @a[tag=player,limit=1] rotated ~ 0 positioned ~ ~1.15 ~ run function rlk:boss/scarlet/fx/p/ring_in
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13b138] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.2366f,0.9308f,0.4015f],left_rotation:[-0.3802f,-0.3136f,0.4879f,0.7204f],scale:[0.44f,0.44f,2.2173f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_band_p","minecraft:custom_model_data":{colors:[16776700]}}}}
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_172]
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a13_186,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[-0.3368f,0.9507f,0.2045f],left_rotation:[-0.0239f,-0.5722f,-0.5986f,0.5601f],scale:[0.3049f,0.5f,1.7226f],right_rotation:[0f,-0.0074f,0f,1f]}}

@@ -322,8 +322,6 @@ LIVES = {
     'star': [ev(1, 2.9, dur=1), ev(2, 2.6, pic='p_star_1', roll=24), ev(3, 2.45, dur=1, roll=20), ev(4, 2.2, pic='p_star_0', roll=-37), ev(5, 0.7, dur=1, roll=-30)],
     'sparks': [ev(1, 3.5, dur=1), ev(2, 4.0, pic='p_sparks_1', dur=2), ev(4, 4.5, pic='p_sparks_2', dur=2), ev(6, 5.0, pic='p_sparks_3', dur=3)],
     'still': [ev(1, alpha=-90)],                  # lightning: each shape full for a tick, weaker for the next (it crackles)
-    # a stray bolt of her long combos: four shapes in eight ticks
-    'bolt': [ev(2, 5.6, pic='p_arc_2'), ev(4, 5.4, pic='p_arc_4'), ev(6, 5.0, pic='p_arc_0', alpha=-128)],
     # the perfect dodge: red mist behind the one who missed (real ticks)
     'mist': [ev(1, 3.0, dur=3, roll=14), ev(-3, 3.6, dur=3, roll=26, alpha=-128)],
     # her tells
@@ -434,7 +432,7 @@ def light_files():
     # ---- the perfect parry
     out['p_light'] = ['# The light of a perfect parry at the point of contact, tick 0: the bar of light across the picture (over everything, as a lens draws it), the star,',
                       '# the grains that fly off.',
-                      *light('p_bar', 'bar', 8, 8.0, 0.92, see=True), *light('p_star_0', 'star', 6, 2.3, z=0.1), *light('p_sparks_0', 'sparks', 9, 3.0, z=0.05)]
+                      *light('p_bar', 'bar', 8, 8.0, 0.92, see=True), *light('p_star_0', 'star', 6, 2.3, z=0.1), *light('p_sparks_0', 'sparks', 9, 3.0, z=0.05, see=True)]     # see: a card that writes depth cuts dark holes into her light behind it
     bolts = ['# The lightning after a perfect parry, a new shape every other tick of 6..14 (#btA cb): over the ground at the avatar\'s feet; through the point of contact',
              '# (here), then smaller and beside it, and small on the attacker. Once the star of the next blow stands (#btCue cb: rlk:boss/scarlet/fx/p/glint {c:2}',
              '# sets it and takes away what is in the air) the air stays clear: the star is as golden as the lightning.']
@@ -452,8 +450,6 @@ def light_files():
         out[f'arc_{k}'] = ['# {s}: lightning in the air here, two ticks (2.4 b wide at 1).', *macro_scale(light(f'p_arc_{k}', 'still', 2, LIGHT_B, tag='rlk_cb_air'))]
     for k in range(3):
         out[f'crawl_{k}'] = ['# {s}: lightning over the ground here, two ticks (2.4 b wide at 1).', *macro_scale(light(f'p_crawl_{k}', 'still', 2, LIGHT_B, flat=True))]
-    out['bolt'] = ['# Golden lightning from above down to the floor here (no hit): the stray bolts of her long combos (boss/scarlet/fx/p/deco_bolt).',
-                   *light('p_arc_4', 'bolt', 8, 5.6, at='~ ~1.8 ~')]
     out['foe_mist'] = ['# A perfect dodge: red mist a little behind the one whose blow missed, as the camera sees it (here = the middle of the body), ten real ticks.',
                        *light('r_mist', 'mist', 10, 1.6, z=-0.8)]
     # ---- her tells; @s = her body, here = her feet

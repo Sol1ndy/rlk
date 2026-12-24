@@ -1,5 +1,7 @@
 # MX pattern tick 16
 execute at @s run function rlk:boss/scarlet/fx/snd/g_x
+execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] positioned ~ 201 ~ run function rlk:field/reeds/cut_5
+execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] rotated as @s positioned ~ 201 ~ run function rlk:boss/scarlet/fx/p/moon_cross
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_mxb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.6804f,1.5163f,0.3661f],left_rotation:[-0.5309f,0.4803f,-0.0468f,0.6966f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_12,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v4"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_mx_12,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v4"}}
@@ -23,7 +25,7 @@ summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room",
 summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_mx","rlk_hr_trr","rlk_hr_tro","rlk_hr_trf","rlk_hr_trsu","rlk_hr_trkfu","rlk_hr_tr_mx_18","rlk_hr_tr_i7"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.3851f,0.9101f,0.5648f],left_rotation:[-0.054f,0.1291f,0.1287f,0.9818f],scale:[0f,0.5f,2.0176f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v0"}}}
 summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_mx","rlk_hr_trr","rlk_hr_tro","rlk_hr_trf","rlk_hr_trsu","rlk_hr_trkfu","rlk_hr_tr_mx_18","rlk_hr_tr_i8"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.405f,0.9238f,0.6463f],left_rotation:[-0.0546f,0.1288f,0.1239f,0.9824f],scale:[0f,0.5f,1.9322f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v0"}}}
 scoreboard players set #sw_o hr 1
-execute if score #ph hr matches 1 at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] positioned ~ 201.62 ~ run function rlk:boss/scarlet/fx/p/light {r:33,c:1}
-execute unless score #ph hr matches 1 at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] positioned ~ 201.62 ~ run function rlk:boss/scarlet/fx/p/light {r:33,c:3}
+execute if score #ph hr matches 1 at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] positioned ~ 201.3 ~ run function rlk:boss/scarlet/fx/p/light {r:33,c:1}
+execute unless score #ph hr matches 1 at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] positioned ~ 201.3 ~ run function rlk:boss/scarlet/fx/p/light {r:33,c:3}
 execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] positioned ~ ~1.1 ~ run function rlk:boss/scarlet/fx/p/cut_petals
 execute at @s rotated as @s rotated ~ 0 positioned ^0.799 ^1.631 ^0.362 run function rlk:boss/scarlet/core/sw/rib

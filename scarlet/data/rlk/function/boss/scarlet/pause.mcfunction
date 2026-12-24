@@ -9,5 +9,7 @@
 # left in the middle of a cut and opened with a newer version showed the old cards, whose models the pack no longer has).
 function rlk:boss/scarlet/fx/clear
 execute unless entity @a[tag=player,scores={dead=1}] run kill @e[type=minecraft:item_display,tag=rlk_hr_tr,tag=!rlk_hr_trb]
+execute if score #pat hr matches 13 run function rlk:boss/scarlet/p/hcut/pause
+execute if score #pat hr matches 18 run function rlk:boss/scarlet/p/q/pause
 execute if score #pat hr matches 21.. run function rlk:boss/scarlet/core/g/pause
 execute if score #sqn hr matches 1.. if score #grs hr matches 0 run function rlk:boss/scarlet/core/seq/pause

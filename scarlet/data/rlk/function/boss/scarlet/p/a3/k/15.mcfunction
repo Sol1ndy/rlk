@@ -1,14 +1,28 @@
 # A3 pattern tick 15
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4377f,0.8533f,0.9608f],left_rotation:[-0.2799f,-0.1054f,-0.3137f,-0.9012f],scale:[0.44f,0.44f,1.9354f],right_rotation:[0f,0f,0f,1f]}}
+function rlk:boss/scarlet/rig/anchor/blade_tip
+execute at @e[type=minecraft:marker,tag=rlk_hr_anchor,limit=1] rotated as @s run function rlk:boss/scarlet/fx/p/blade_fire
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4377f,0.8533f,0.9608f],left_rotation:[-0.2799f,-0.1054f,-0.3137f,-0.9012f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_band","minecraft:custom_model_data":{colors:[16762098]}}}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_11] remove rlk_hr_trr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_11] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_quadt_p5"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_12] remove rlk_hr_trr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_12,tag=rlk_hr_trkft] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fant_p3"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_12,tag=rlk_hr_trkfth] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanht_p3"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_13] remove rlk_hr_trr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_13,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p2"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_13,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhr_p2"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_13,tag=rlk_hr_trkfth] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanht_p2"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_14] remove rlk_hr_trr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_14,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p1"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_14,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhr_p1"}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_15,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.2557f,1.1277f,0.5415f],left_rotation:[0.2181f,0.1153f,-0.1309f,0.9602f],scale:[0.3972f,0.5f,2.7122f],right_rotation:[0f,0.0279f,0f,0.9996f]}}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_15,tag=rlk_hr_tr_i1] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.2707f,1.0764f,0.5975f],left_rotation:[0.2364f,0.1488f,0.0058f,0.9602f],scale:[0.3638f,0.5f,2.484f],right_rotation:[0f,0.0401f,0f,0.9992f]}}
-summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a3","rlk_hr_trr","rlk_hr_tro","rlk_hr_trl","rlk_hr_trlf","rlk_hr_tr_a3_17","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.0688f,1.2515f,0.204f],left_rotation:[0.2302f,0.3453f,0.0626f,0.9077f],scale:[0f,0.5f,2.4971f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_0","minecraft:custom_model_data":{colors:[16762098]}}}}
-scoreboard players set #sw_o hr 1
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_11] remove rlk_hr_trr
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_11] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_quadt_p5"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_12] remove rlk_hr_trr
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_12,tag=rlk_hr_trkft] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fant_p3"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_12,tag=rlk_hr_trkfth] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanht_p3"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_13] remove rlk_hr_trr
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_13,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p2"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_13,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhr_p2"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_13,tag=rlk_hr_trkfth] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanht_p2"}}
+tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_14] remove rlk_hr_trr
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_14,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p1"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_14,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhr_p1"}}

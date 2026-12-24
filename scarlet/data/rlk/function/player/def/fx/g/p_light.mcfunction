@@ -9,7 +9,7 @@ summon minecraft:text_display ~ ~ ~ {Tags:["rlk_cb_fx","rlk_cb_x","rlk_cb_k_star
 scoreboard players set @e[type=minecraft:text_display,tag=rlk_cb_new] cb -1
 scoreboard players set @e[type=minecraft:text_display,tag=rlk_cb_new] cbE 6
 tag @e[type=minecraft:text_display,tag=rlk_cb_new] remove rlk_cb_new
-summon minecraft:text_display ~ ~ ~ {Tags:["rlk_cb_fx","rlk_cb_x","rlk_cb_k_sparks","rlk_cb_new"],billboard:"center",background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,teleport_duration:0,text:{text:"",extra:[{text:"",font:"rlk:cb",color:"white"}]},transformation:{translation:[0f,0f,0.05f],left_rotation:[0f,0f,0f,1f],scale:[1.25f,1.25f,1f],right_rotation:[0f,0f,0f,1f]}}
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_cb_fx","rlk_cb_x","rlk_cb_k_sparks","rlk_cb_new"],billboard:"center",background:0,text_opacity:-2b,shadow:0b,see_through:1b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,teleport_duration:0,text:{text:"",extra:[{text:"",font:"rlk:cb",color:"white"}]},transformation:{translation:[0f,0f,0.05f],left_rotation:[0f,0f,0f,1f],scale:[1.25f,1.25f,1f],right_rotation:[0f,0f,0f,1f]}}
 scoreboard players set @e[type=minecraft:text_display,tag=rlk_cb_new] cb -1
 scoreboard players set @e[type=minecraft:text_display,tag=rlk_cb_new] cbE 9
 tag @e[type=minecraft:text_display,tag=rlk_cb_new] remove rlk_cb_new

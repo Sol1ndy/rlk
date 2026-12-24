@@ -52,4 +52,5 @@ execute if score #pt hr matches 52 run function rlk:boss/scarlet/p/ult/k/52
 execute if score #pt hr matches 53 run function rlk:boss/scarlet/p/ult/k/53
 execute if score #pt hr matches 54 run function rlk:boss/scarlet/p/ult/k/54
 execute if score #pt hr matches 55 run kill @e[type=minecraft:item_display,tag=rlk_hr_tr_ult_47]
+execute if score #pt hr matches 56 run function rlk:boss/scarlet/p/ult/k/56
 execute if score #pt hr matches 58 run scoreboard players set #done hr 1

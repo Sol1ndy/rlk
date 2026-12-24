@@ -61,6 +61,8 @@ scoreboard objectives remove atkCD
 scoreboard objectives remove atkStep
 scoreboard objectives remove atkHit
 scoreboard objectives remove atkBuf
+scoreboard objectives remove atkBF
+scoreboard objectives remove atkBS
 scoreboard objectives remove dgBuf
 scoreboard objectives remove atkSpeed
 scoreboard objectives remove avId

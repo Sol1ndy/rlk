@@ -7,3 +7,10 @@ posteffect add @s rlk:hit_big
 posteffect add @s rlk:lowhp
 function rlk:view/post/warm_scenes
 schedule function rlk:view/post/warm_off 3t replace
+posteffect add @s rlk:ult_a
+posteffect add @s rlk:ult_b
+# 황광 원참 · 황광 낙참 (tools/post_fx/yellow.py)
+posteffect add @s rlk:a9_burst
+posteffect add @s rlk:a9_far
+posteffect add @s rlk:a10_burst
+posteffect add @s rlk:cut_veil

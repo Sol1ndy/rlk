@@ -9,8 +9,8 @@ boss/scarlet/rig/an/load.mcfunction, the clips' key files and tools/dev/sim/hr/c
              function, and with it the tick's judgement
   handover   the §4.1 hand-over poses on the shipped anchor table (the 8 anchors of the last tick of A against tick 0 of B, b):
              intro 1290 = intro_end 0, intro_end 150 = idle 0, cs1 720 = lead60 0, lead60 / lead5 / lead_re end = g_brim's hold,
-             repel 140 = idle2 0, repel 0 against g_dive's
-             last pose: the head and the chest within 0.25 b (the dive's body; the sword is re-gripped on the dive's line: reported)
+             repel 140 = idle2 0, repel 0 = g_dive's last pose, the lunge that meets the guard: the body, the sword hand and
+             the tip within 0.25 b
   states     the hat / sword / scabbard / props states the clips key at the contract's ticks (the key files' stored looks): cs1
              sheathed at 200 and in her hand from 640 (the cut behind the petal), the bottle 216-500, the hat off 240-258; repel the hat on her head throughout; intro
              bottle 326-424, cup to 712; ending the hat on throughout, sheathed at 452, the scabbard in hand from 388
@@ -102,10 +102,8 @@ ok(d <= .03, f'handover: repel 140 = idle2 0 (the anchors but the right hand wit
 dr = gap('repel', 140, 'idle2', 0, ('hand_r',))
 ok(dr <= .7, f'handover: repel 140 the right hand {dr:.2f} b from idle2\'s')
 GD = 22        # g_dive's last tick (round V, lane VB: the contract's length 10 -> 22, the same last pose)
-d = gap('repel', 0, 'g_dive', GD, ('head', 'chest', 'hat_crown'))
-ok(d <= .25, f'handover: repel 0 = g_dive\'s last pose (head / chest / crown within {d:.3f} b)')
-print(f'  (repel 0 against g_dive {GD}: the sword grip {gap("repel", 0, "g_dive", GD, ("hand_l",)):.2f} b, the tip {gap("repel", 0, "g_dive", GD, ("blade_tip",)):.2f} b apart: the dive\'s two-hand grip is re-gripped '
-      'in the left hand on the dive\'s line through KR; the rig blends the first 3 ticks from the shown pose)')
+d = gap('repel', 0, 'g_dive', GD, ('head', 'chest', 'hat_crown', 'hand_l', 'blade_tip'))
+ok(d <= .25, f'handover: repel 0 = g_dive\'s last pose, the lunge (head / chest / crown / sword hand / tip within {d:.3f} b)')
 
 # ---- states: the stored looks the key files set -------------------------------------------------------------------------------------
 LOOKS = MAN['looks']; PROPS = MAN['prop_states']
@@ -151,10 +149,11 @@ for c in ('lead60', 'lead5', 'lead_re'):
     ok(TR['clips'].get(c, {}).get('staged') is False, f'tracks: {c} is not staged (the fight is open there)')
 R = lambda c, t: TR['clips'][c]['root'][t]
 # (round W, lane WC: the locks a swordfighter's distance apart - cs1 2.25, the repel 1.95, the ending's lunge 3.5 and run 4.75 -
-# and the exchange in the air 206-306 at 4.75 and u 6.5, in close shots; round X: the repel starts 1 b above f 1.4, was 1.0)
+# and the exchange in the air 206-306 at 4.75 and u 6.5, in close shots; the repel starts on the floor at f 1.95, where the
+# lunge of g_dive ends)
 for c, t, want in [('intro', 0, [0, 0, 20.73, 0]), ('intro', 870, [0, 0, 20.73, 180]), ('intro', 1148, [0, 0, 13.5, 180]), ('intro', 1262, [0, 0, 6.5, 180]), ('intro_end', 150, [0, 0, 6.5, 180]),
                    ('cs1', 0, [0, 0, 9, 180]), ('cs1', 10, [0, 0, 2.25, 180]), ('cs1', 30, [0, 0, 2.25, 180]), ('cs1', 50, [0, 0, 9, 180]), ('cs1', 720, [0, 0, 9, 180]),
-                   ('repel', 0, [0, 1, 1.4, 180]), ('repel', 6, [0, 0, 1.95, 180]), ('repel', 36, [0, 0, 1.1, 180]), ('repel', 68, [0, 0, 1.2, 180]), ('repel', 101, [0, 0, 3, 180]),
+                   ('repel', 0, [0, 0, 1.95, 180]), ('repel', 6, [0, 0, 1.95, 180]), ('repel', 36, [0, 0, 1.1, 180]), ('repel', 68, [0, 0, 1.2, 180]), ('repel', 101, [0, 0, 3, 180]),
                    ('repel', 64, [0, 0, 1.2, 180]), ('repel', 129, [0, 0, 3, 180]), ('repel', 140, [0, 0, 9, 180]), ('ending', 0, [0, 0, 4.7, 180]), ('ending', 19, [0, 0, 2.9, 180]),
                    ('ending', 50, [0, 0, 4.1, 180]), ('ending', 54, [0, 0, 3.5, 180]), ('ending', 90, [0, 0, 7.2, 180]), ('ending', 118, [-6.5, 0, -1, 0]), ('ending', 166, [0, 0, 13.3, 180]),
                    ('ending', 181, [0, 0, 11, 180]), ('ending', 187, [0, 0, 4.75, 180]), ('ending', 190, [0, 0, 4.75, 180]), ('ending', 206, [0, 6.5, 4.75, 180]), ('ending', 304, [0, 6.5, 4.75, 180]),

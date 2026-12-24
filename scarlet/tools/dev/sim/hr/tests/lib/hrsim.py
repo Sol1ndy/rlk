@@ -695,7 +695,7 @@ def kit_on(s, vanilla_sched=True):
 
 def kit_ex(s, sub):
     """The logged kit calls fx/<sub> as dicts t, a (macro args), tags (the executor's), caller (the calling function), ph (#ph
-    hr at the call) — I1b round 1: e.g. which decor prop a prop/moon_halo call re-looked, from where, in which phase."""
+    hr at the call) — I1b round 1: e.g. which decor prop a prop/lotus call re-looked, from where, in which phase."""
     return [dict(t=t, a=a, tags=x, caller=f, ph=ph) for (t, c, a), (x, f, ph) in zip(s.kitl, s.kitx) if c == sub]
 
 

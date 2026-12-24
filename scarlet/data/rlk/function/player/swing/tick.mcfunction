@@ -1,25 +1,19 @@
-# 평타 휘두르기 느려짐 (@s = 플레이어). rlk:tick 이 매 틱 view/tick 보다 먼저 부른다: view/move(숄더뷰 · F5 시점)와 1인칭 속성
-# 수정자가 이 틱의 같은 값을 쓴다.
-# swHold 1 = 휘두르는 중: 평타를 시작한 순간부터 다음 평타 입력을 받는 틱 전까지(평타 간격 atkCD 가 남아 있는 동안: combat/request 가 정함).
-#   그동안 점프는 막히고, 그 처음 #swSlowT 틱 동안 걷기가 #swSlow % 로 느려진다(숄더뷰 · F5; swT, 아래). 1인칭(개발자 모드)은 점프만 막는다(아래).
-#   닷지(player/dash_go) · 패링(player/def/press)은 atkCD 를 0으로 만들어 바로 풀린다.
+# 평타를 휘두르는 동안의 잠금 (@s = 플레이어). rlk:tick 이 매 틱 view/tick 보다 먼저 부른다: view/move(숄더뷰)와 1인칭 속성 수정자가 이 틱의 같은 값을 쓴다.
+# swHold 1 = 휘두르는 중: 걷기와 점프를 하지 않는다(사용자 12-24: 「공격 중에는 이동이 안 되게 해」; view/cut). 타를 시작한 순간부터 그 동작이 이동 키에 길을 내주는
+#   틱(pmOut: 8 · 8 · 9 · 15)의 앞까지. 그 전에 다음 타 · 닷지 · 패링 · 스킬은 언제나처럼 나간다(다음 타는 간격 atkCD 가 끝난 뒤부터).
+#   닷지(player/dash_go) · 패링(player/def/press)은 atkCD 를 0으로 만들고 동작도 바꾸므로 바로 풀린다.
 # 이벤트에 기대지 않고 매 틱 다시 구하므로, 놓친 이벤트나 사라진(또는 남은) 수정자가 있어도 다음 틱에 맞춰진다.
 scoreboard players set #swHold tmp 0
 execute if score @s atkCD matches 1.. run scoreboard players set #swHold tmp 1
+# 이 틱에 보일 동작의 틱(이 줄은 char/motion/tick 보다 먼저 돈다): 앞 틱의 pmTick + 1, 히트 스톱(pmHs)이면 그대로
+scoreboard players operation #swE tmp = @s pmTick
+execute unless score @s pmHs matches 1.. run scoreboard players add #swE tmp 1
+execute if score @s pmClip matches 1..4 if score #swE tmp < @s pmOut run scoreboard players set #swHold tmp 1
 # 쉬는 상태(사망 · 지도 화면 · 선택 공간 · 보스 연출 카메라)에서는 풀린다
 execute if score @s dead matches 1 run scoreboard players set #swHold tmp 0
-# 숄더뷰 · F5 시점: view/move 가 이 값을 보고 아바타를 절반 속도로 걷게 하고(달리기 배율 없음) 점프를 하지 않는다.
 scoreboard players operation @s swHold = #swHold tmp
-# 느려지는 시간(swT = 이 휘두르기에서 지난 틱, 첫 틱 1): view/move 는 swT 가 #swSlowT(load) 이하일 때만 걷기를 늦춘다. 새 휘두르기는
-# atkCD 가 지난 틱의 값(swPrev)보다 커진 틱에 시작한다(간격 없이 이어지는 평타도 다시 센다).
-execute unless score @s swPrev matches -2147483648.. run scoreboard players set @s swPrev 0
-execute if score @s atkCD > @s swPrev run scoreboard players set @s swT 0
-scoreboard players operation @s swPrev = @s atkCD
-execute if score #swHold tmp matches 1 run scoreboard players add @s swT 1
-execute if score #swHold tmp matches 0 run scoreboard players set @s swT 0
-# 1인칭(몸 = 플레이어): 점프 힘 ×0 (수정자 rlk:swing_hold)만 붙이고, 걷기는 제 속도 그대로다. 이동 속도 속성은 건드리지 않는다:
+# 1인칭(개발자 모드, 몸 = 플레이어): 점프 힘 ×0 (수정자 rlk:swing_hold)만 붙이고, 걷기는 제 속도 그대로다. 이동 속도 속성은 건드리지 않는다:
 # 바닐라 클라이언트는 시야(FOV)를 (이동 속도 ÷ 걷기 속도 + 1) ÷ 2 배로 바꾸므로, 이동 속도를 낮추면 휘두를 때마다 화면이 확대된다.
-# 시야를 바꾸지 않고 1인칭 걷기를 늦출 바닐라 방법(투명한 탈것에 태우기 등)은 휘두를 때마다 화면이 튀어서 쓰지 않았다(README 3절).
 # 매 틱 다시 붙이거나 뗀다: 이미 있는 수정자의 add 와 없는 수정자의 remove 는 아무것도 바꾸지 않으므로, 사라진 수정자는 다시
 # 붙고 남은 수정자는 떨어진다.
 scoreboard players set #swMod tmp 0

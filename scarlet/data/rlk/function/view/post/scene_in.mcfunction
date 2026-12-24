@@ -3,6 +3,9 @@
 function rlk:view/post/parry_off
 function rlk:view/post/hit_off
 function rlk:view/post/low_off
+function rlk:view/post/ult_off
+function rlk:view/post/yellow_off
+function rlk:view/post/cut_off
 # 패턴이 바꾼 시야(view/post/fov)도
 attribute @s minecraft:movement_speed modifier remove rlk:pat_fov
 # 검은 덮개가 여섯 틱 넘게 남은 장면(등장의 첫 틱)이면 그 아래에서 싸움의 효과들을 한 번 돌려 둔다: 접속마다 한 번

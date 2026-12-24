@@ -5,6 +5,7 @@ execute at @s rotated as @s rotated ~ 0 positioned ~ 201 ~ run function rlk:boss
 execute at @s rotated as @s rotated ~ 0 positioned ~ 201 ~ run function rlk:boss/scarlet/fx/p/dash_petals {len:100}
 execute at @s run function rlk:boss/scarlet/fx/snd/kcut_go
 execute at @s rotated as @s rotated ~ 0 positioned ~ ~1.2 ~ run function rlk:boss/scarlet/fx/p/afterimage {len:100}
+execute at @s rotated as @s rotated ~ 0 positioned ~ 201.3 ~ run function rlk:boss/scarlet/fx/p/cut_gust
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.1592f,0.5574f,0.5938f],left_rotation:[-0.0493f,0.1228f,-0.7054f,0.6964f],scale:[0.44f,0.44f,2.4386f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_18,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_y3"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_18,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhr_y3"}}

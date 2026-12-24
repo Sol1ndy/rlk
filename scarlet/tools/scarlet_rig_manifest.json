@@ -1665,9 +1665,9 @@
     "land": 46
    },
    "owner": "H1",
-   "key_files": 57,
-   "keys": 827,
-   "keys_per_tick": 12.3,
+   "key_files": 58,
+   "keys": 854,
+   "keys_per_tick": 12.7,
    "source": "v 261.00-262.05 (P-n; ref tells_p2 261.20 / 262.05): two huge diagonal bands from above, then a third; video gaps 6-12 t / 8 t -> 10 / 10",
    "note": "",
    "authored": true
@@ -1717,9 +1717,9 @@
     "land2": 84
    },
    "owner": "H1",
-   "key_files": 94,
-   "keys": 1218,
-   "keys_per_tick": 12.6,
+   "key_files": 96,
+   "keys": 1235,
+   "keys_per_tick": 12.7,
    "source": "v 247.8-258.2 (P-q; ref hr_grab_4fps 247.80-257.80): the throw upward, the diagonal beam 252.80, the dive 254.00, she floats high 256.4, the pillar 257.40",
    "note": "",
    "authored": true
@@ -2027,14 +2027,16 @@
    "loop": null,
    "events": {
     "appear": 0,
-    "dive": 15,
+    "slam": 3,
+    "crouch": 4,
+    "lunge": 11,
     "hit": 18
    },
    "owner": "S2a",
-   "key_files": 19,
-   "keys": 201,
-   "keys_per_tick": 8.7,
-   "source": "v2 19.083, v3 20.483 (v2f_s9_dive, v3r_s10_dive_1f): the diving overhead strike, blade down",
+   "key_files": 22,
+   "keys": 339,
+   "keys_per_tick": 14.7,
+   "source": "v2 213.95-215.55: out of the sky head first, the blow into the ground, low under the hat, the lunge",
    "note": "",
    "authored": true
   },
@@ -2076,8 +2078,8 @@
     "feet": 137
    },
    "owner": "H2",
-   "key_files": 126,
-   "keys": 1880,
+   "key_files": 127,
+   "keys": 1875,
    "keys_per_tick": 13.3,
    "source": "v 215.6-222.6 (ref/hr_repel_5fps.jpg, gauntlet_repel.jpg; hr_design §3.4): the deflected dive, the lock, the seized wrist, the hilt on the hat, two cuts, back to back, the shoulder throw, the bounce, the slow moment before the kick, the kick, on her feet again",
    "note": "",
@@ -2320,56 +2322,6 @@
    "source": "v 296.5-373.1 (ref/cs_ending.jpg, hr_duel_2_5fps.jpg; hr_design §3.5): the low cut in, five clashes, the run and the clash, the fight in the air, the fall, the sheathing, the turn away, the moon, the greeting and the hat tip",
    "note": "",
    "authored": true
-  },
-  "ev_give": {
-   "id": 56,
-   "len": 34,
-   "loop": null,
-   "events": {
-    "lift": 0,
-    "present": 12,
-    "toss": 30
-   },
-   "owner": "S2a",
-   "key_files": 27,
-   "keys": 167,
-   "keys_per_tick": 4.8,
-   "source": "PLAN §7.3.2 item branch E0-E34 (lift, present, toss)",
-   "note": "",
-   "authored": true
-  },
-  "ev_toast": {
-   "id": 57,
-   "len": 34,
-   "loop": null,
-   "events": {
-    "look": 0,
-    "palm": 14,
-    "offer": 30
-   },
-   "owner": "S2a",
-   "key_files": 19,
-   "keys": 76,
-   "keys_per_tick": 2.2,
-   "source": "PLAN §7.3.2 buff branch E0-E34 (look, palm, offer)",
-   "note": "",
-   "authored": true
-  },
-  "ev_leave": {
-   "id": 58,
-   "len": 10,
-   "loop": null,
-   "events": {
-    "turn": 0,
-    "gone": 6
-   },
-   "owner": "S2a",
-   "key_files": 7,
-   "keys": 102,
-   "keys_per_tick": 9.3,
-   "source": "PLAN §7.3.2 E34-E40 (the turn away; petals and wind hide her)",
-   "note": "",
-   "authored": true
   }
  },
  "cine_source": "tools/scarlet_cine.mjs",
@@ -2385,7 +2337,8 @@
    "red",
    "fade1",
    "fade2",
-   "fade3"
+   "fade3",
+   "gone"
   ],
   "phase": [
    "p1",
@@ -2468,6 +2421,7 @@
   "look/form/fade1",
   "look/form/fade2",
   "look/form/fade3",
+  "look/form/gone",
   "look/phase/p1",
   "look/phase/p2",
   "look/hat/worn",
@@ -2594,6 +2548,10 @@
    "fade3": [
     15635939,
     "off"
+   ],
+   "gone": [
+    15701475,
+    "off"
    ]
   }
  },
@@ -2654,7 +2612,7 @@
  "view_range": 2,
  "storage": {
   "anchors": "rlk:hr rig.an",
-  "version": 229411970
+  "version": 18292589
  },
  "ghost_texture": "rlk:mboss/scarlet/ghost",
  "skin": {
@@ -3362,11 +3320,6 @@
     ]
    }
   },
-  "toss_offset": [
-   -0.02,
-   0.02,
-   0.04
-  ],
   "icon": {
    "model": "rlk:mboss/scarlet/item_sword_icon",
    "contexts": [
@@ -4015,12 +3968,7 @@
   "item_sword": {
    "len": 2.03,
    "scale": 1.375,
-   "units": 23.62,
-   "toss_offset": [
-    -0.02,
-    0.02,
-    0.04
-   ]
+   "units": 23.62
   },
   "seat_top": 0.24,
   "stone": {
@@ -7101,54 +7049,54 @@
     0.005,
     0.005,
     0.006,
+    0.007,
+    0.005,
     0.006,
     0.006,
     0.006,
+    0.007,
     0.006,
     0.006,
     0.005,
     0.006,
     0.006,
+    0.007,
+    0.005,
     0.006,
+    0.007,
+    0.006,
+    0.004,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.009,
+    0.007,
+    0.007,
+    0.009,
+    0.007,
+    0.007,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.007,
+    0.004,
+    0.005,
+    0.007,
+    0.007,
     0.005,
     0.006,
     0.006,
     0.006,
+    0.007,
+    0.011,
+    0.009,
+    0.009,
+    0.011,
     0.006,
-    0.006,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.006,
-    0.005,
-    0.006,
-    0.006,
+    0.008,
+    0.004,
     0.006,
     0.004,
     0.006,
@@ -8497,13 +8445,13 @@
     0.006,
     0.004,
     0.006,
-    0.025,
-    0.137,
-    0.218,
-    0.287,
-    0.334,
-    0.343,
+    0.033,
+    0.138,
+    0.222,
+    0.303,
+    0.337,
     0.346,
+    0.358,
     0.346,
     0.346,
     0.351,
@@ -8908,16 +8856,16 @@
     0.008,
     0.011,
     0.001,
-    0.099,
-    0.218,
-    0.309,
-    0.464,
-    0.638,
+    0.103,
+    0.294,
+    0.58,
+    0.782,
+    0.943,
     0.727,
-    0.739,
-    0.747,
-    0.751,
-    0.756,
+    0.736,
+    0.743,
+    0.749,
+    0.755,
     0.763,
     0.773,
     0.786,
@@ -10828,40 +10776,59 @@
   },
   "g_dive": {
    "low_ref": [
-    0.38,
-    0.399,
-    0.446,
-    0.505,
-    0.563,
-    0.604,
-    0.63,
-    0.65,
-    0.666,
-    0.679,
-    0.691,
-    0.705,
-    0.713,
-    0.863,
-    1.017,
-    1.158,
-    1.328,
-    1.567,
-    1.605,
-    1.605,
-    1.605,
-    1.605,
-    1.605
+    2.572,
+    2.495,
+    2.33,
+    1.848,
+    1.59,
+    0.748,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.004,
+    0.004,
+    0.006,
+    0.006,
+    0.006,
+    0.006,
+    0.006
    ],
    "seat": [],
    "lie": [],
    "kneel": [],
-   "feet_l": [],
-   "feet_r": [],
-   "touch": [],
+   "feet_l": [
+    [
+     6,
+     13
+    ],
+    [
+     18,
+     22
+    ]
+   ],
+   "feet_r": [
+    [
+     6,
+     22
+    ]
+   ],
+   "touch": [
+    [
+     6,
+     22
+    ]
+   ],
    "air": [
     [
      0,
-     22
+     5
     ]
    ],
    "w_root": [
@@ -10896,7 +10863,16 @@
      22
     ]
    ],
-   "free_r": [],
+   "free_r": [
+    [
+     2,
+     2
+    ],
+    [
+     4,
+     22
+    ]
+   ],
    "cuts": [],
    "lift": {},
    "hat_push": {},
@@ -10907,112 +10883,7 @@
      -1
     ],
     [
-     1,
-     "twohand",
-     -1
-    ],
-    [
-     2,
-     "twohand",
-     -1
-    ],
-    [
      3,
-     "twohand",
-     -1
-    ],
-    [
-     4,
-     "twohand",
-     -1
-    ],
-    [
-     5,
-     "twohand",
-     -1
-    ],
-    [
-     6,
-     "twohand",
-     -1
-    ],
-    [
-     7,
-     "twohand",
-     -1
-    ],
-    [
-     8,
-     "twohand",
-     -1
-    ],
-    [
-     9,
-     "twohand",
-     -1
-    ],
-    [
-     10,
-     "twohand",
-     -1
-    ],
-    [
-     11,
-     "twohand",
-     -1
-    ],
-    [
-     12,
-     "twohand",
-     -1
-    ],
-    [
-     13,
-     "twohand",
-     -1
-    ],
-    [
-     14,
-     "twohand",
-     -1
-    ],
-    [
-     15,
-     "twohand",
-     -1
-    ],
-    [
-     16,
-     "twohand",
-     -1
-    ],
-    [
-     17,
-     "twohand",
-     -1
-    ],
-    [
-     18,
-     "twohand",
-     -1
-    ],
-    [
-     19,
-     "twohand",
-     -1
-    ],
-    [
-     20,
-     "twohand",
-     -1
-    ],
-    [
-     21,
-     "twohand",
-     -1
-    ],
-    [
-     22,
      "twohand",
      -1
     ]
@@ -11157,9 +11028,9 @@
   },
   "repel": {
    "low_ref": [
-    1.533,
-    1.077,
-    0.312,
+    0.006,
+    0.006,
+    0.006,
     0.006,
     0.006,
     0.006,
@@ -11304,7 +11175,7 @@
    "kneel": [],
    "feet_l": [
     [
-     3,
+     0,
      78
     ],
     [
@@ -11314,7 +11185,7 @@
    ],
    "feet_r": [
     [
-     3,
+     0,
      78
     ],
     [
@@ -11324,7 +11195,7 @@
    ],
    "touch": [
     [
-     3,
+     0,
      78
     ],
     [
@@ -11333,10 +11204,6 @@
     ]
    ],
    "air": [
-    [
-     0,
-     2
-    ],
     [
      79,
      135
@@ -24438,347 +24305,6 @@
      90
     ]
    ]
-  },
-  "ev_give": {
-   "low_ref": [
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005,
-    0.005
-   ],
-   "seat": [],
-   "lie": [],
-   "kneel": [],
-   "feet_l": [
-    [
-     0,
-     34
-    ]
-   ],
-   "feet_r": [
-    [
-     0,
-     34
-    ]
-   ],
-   "touch": [
-    [
-     0,
-     34
-    ]
-   ],
-   "air": [],
-   "w_root": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
-   "ghost": [],
-   "held": [],
-   "free_r": [
-    [
-     30,
-     34
-    ]
-   ],
-   "cuts": [],
-   "lift": {},
-   "hat_push": {},
-   "contacts": [
-    [
-     0,
-     "brim",
-     1,
-     90
-    ],
-    [
-     12,
-     "hilt",
-     1
-    ],
-    [
-     13,
-     "hilt",
-     1
-    ],
-    [
-     14,
-     "hilt",
-     1
-    ],
-    [
-     15,
-     "hilt",
-     1
-    ],
-    [
-     16,
-     "hilt",
-     1
-    ],
-    [
-     17,
-     "hilt",
-     1
-    ],
-    [
-     18,
-     "hilt",
-     1
-    ],
-    [
-     19,
-     "hilt",
-     1
-    ],
-    [
-     20,
-     "hilt",
-     1
-    ],
-    [
-     21,
-     "hilt",
-     1
-    ],
-    [
-     22,
-     "hilt",
-     1
-    ]
-   ]
-  },
-  "ev_toast": {
-   "low_ref": [
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004
-   ],
-   "seat": [],
-   "lie": [],
-   "kneel": [],
-   "feet_l": [
-    [
-     0,
-     34
-    ]
-   ],
-   "feet_r": [
-    [
-     0,
-     34
-    ]
-   ],
-   "touch": [
-    [
-     0,
-     34
-    ]
-   ],
-   "air": [],
-   "w_root": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
-   "ghost": [],
-   "held": [],
-   "free_r": [],
-   "cuts": [],
-   "lift": {},
-   "hat_push": {},
-   "contacts": [
-    [
-     0,
-     "brim",
-     1,
-     90
-    ]
-   ]
-  },
-  "ev_leave": {
-   "low_ref": [
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004,
-    0.004
-   ],
-   "seat": [],
-   "lie": [],
-   "kneel": [],
-   "feet_l": [
-    [
-     0,
-     10
-    ]
-   ],
-   "feet_r": [
-    [
-     0,
-     10
-    ]
-   ],
-   "touch": [
-    [
-     0,
-     10
-    ]
-   ],
-   "air": [],
-   "w_root": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
-   "ghost": [],
-   "held": [],
-   "free_r": [],
-   "cuts": [],
-   "lift": {},
-   "hat_push": {},
-   "contacts": []
   }
  },
  "retarget": {
@@ -25477,23 +25003,24 @@
    "rings": {
     "passes": 3,
     "corrections": {
-     "gripClear": 13.94,
-     "scab": 0.25,
+     "bTurn": 3,
+     "gripClear": 21.56,
+     "scab": 10.38,
      "scabArm": 10
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.001,
+    "support_dy": 0.01,
     "lift": 0,
     "clear": {
-     "guard.head": -0.163,
+     "guard.head": -0.123,
      "guard.torso": -0.137,
-     "hand_l.head": -0.205,
+     "hand_l.head": -0.14,
      "hand_l.torso": -0.028,
      "hand_r.head": -0.288,
      "hand_r.torso": -0.186,
-     "hilt.head": -0.206,
+     "hilt.head": -0.124,
      "hilt.torso": -0.02
     }
    },
@@ -25664,7 +25191,7 @@
     "corrections": {
      "bTurn": 43.41,
      "gripClear": 22.38,
-     "handClearR": 34.95,
+     "handClearR": 24.75,
      "scabArm": 14
     },
     "contacts": {
@@ -25679,7 +25206,7 @@
      "guard.torso": -0.155,
      "hand_l.head": -0.091,
      "hand_l.torso": -0.065,
-     "hand_r.head": -0.096,
+     "hand_r.head": -0.057,
      "hand_r.torso": -0.047,
      "hilt.head": -0.045,
      "hilt.torso": -0.018
@@ -26063,24 +25590,28 @@
     }
    },
    "g_dive": {
-    "passes": 1,
-    "corrections": {},
+    "passes": 3,
+    "corrections": {
+     "gripClear": 59.7,
+     "handClearR": 0.44,
+     "scabArm": 32
+    },
     "contacts": {
-     "twohand": 0
+     "twohand": 0.084
     },
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0,
+    "support_dy": 0.001,
     "lift": 0,
     "clear": {
-     "guard.head": -0.231,
-     "guard.torso": -0.379,
-     "hand_l.head": -0.123,
-     "hand_l.torso": -0.219,
-     "hand_r.head": -0.147,
-     "hand_r.torso": -0.056,
-     "hilt.head": -0.154,
-     "hilt.torso": -0.055
+     "guard.head": -0.07,
+     "guard.torso": -0.178,
+     "hand_l.head": -0.072,
+     "hand_l.torso": -0.1,
+     "hand_r.head": -0.188,
+     "hand_r.torso": -0.038,
+     "hilt.head": -0.147,
+     "hilt.torso": -0.02
     }
    },
    "g_deflect": {
@@ -26115,13 +25646,13 @@
      "drop": 1.42,
      "gripClear": 21.75,
      "handClearR": 15.88,
-     "scab": 2.63,
+     "scab": 1.19,
      "scabArm": 40
     },
     "contacts": {},
     "stretch": 1,
     "blade_residue": 0,
-    "support_dy": 0.017,
+    "support_dy": 0.001,
     "lift": 0.339,
     "clear": {
      "guard.head": -0.063,
@@ -26409,58 +25940,6 @@
      "hilt.head": -0.02,
      "hilt.torso": 0
     }
-   },
-   "ev_give": {
-    "passes": 3,
-    "corrections": {
-     "aHeadR-": 1,
-     "handClearR": 22.56
-    },
-    "contacts": {
-     "hilt": 0
-    },
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.001,
-    "lift": 0,
-    "clear": {
-     "hand_l.head": -0.261,
-     "hand_l.torso": -0.055,
-     "hand_r.head": -0.208,
-     "hand_r.torso": -0.153
-    }
-   },
-   "ev_toast": {
-    "passes": 2,
-    "corrections": {
-     "aHeadR-": 1
-    },
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.001,
-    "lift": 0,
-    "clear": {
-     "hand_l.head": -0.176,
-     "hand_l.torso": -0.159,
-     "hand_r.head": -0.514,
-     "hand_r.torso": -0.213
-    }
-   },
-   "ev_leave": {
-    "passes": 1,
-    "corrections": {},
-    "contacts": {},
-    "stretch": 1,
-    "blade_residue": 0,
-    "support_dy": 0.001,
-    "lift": 0,
-    "clear": {
-     "hand_l.head": -0.499,
-     "hand_l.torso": -0.228,
-     "hand_r.head": -0.513,
-     "hand_r.torso": -0.212
-    }
    }
   },
   "_doc": "per sample: retarget (angles kept; pos x k(lf); soles about the hip joint x S_LEG; grip distances x S_ARM + the lock rule; planted hands x S_LEG; scOff x S_SCAB; world-hat spots) -> overlay (PATCHES, the hat hand-overs, the flights) -> solve. clips: per clip the solver passes, the largest value of every correction guard (degrees, or cm for drop / bPush / close / hatBackZ / hatPush / hatClear / gripClear / handClearL / handClearR / scabFwd, percent for armUp; +/- = the two senses), the largest contact distance per kind, the largest IK stretch, the blade residue inside the body (b), the largest support move and lift; clear (V1, HR-47): the deepest fist / hilt / guard sample in the head / torso base box as shipped (b; < 0 outside; the build fails at >= 0.01)"
@@ -26487,10 +25966,10 @@
   "elements_budget": 6500,
   "parts": 29,
   "models": 69,
-  "key_files": 3744,
-  "keys": 36030,
-  "rig_functions": 4573,
-  "rig_bytes": 10885043,
+  "key_files": 3698,
+  "keys": 35862,
+  "rig_functions": 4513,
+  "rig_bytes": 10826948,
   "cull_overhang_ticks": 0
  },
  "sprites": {

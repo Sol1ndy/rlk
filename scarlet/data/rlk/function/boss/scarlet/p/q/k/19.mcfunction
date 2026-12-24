@@ -1,4 +1,5 @@
 # Q pattern tick 19
+execute at @s rotated as @s rotated ~ 0 positioned ~ ~0.9 ~ run function rlk:boss/scarlet/fx/p/silk_dash {c:4}
 scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 0
 scoreboard players set #hzKBDir mb 1

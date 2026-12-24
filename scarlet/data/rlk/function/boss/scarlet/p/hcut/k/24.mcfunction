@@ -4,7 +4,7 @@ execute at @s rotated as @s rotated ~ 0 positioned ~ 201 ~ run function rlk:boss
 execute at @s rotated as @s rotated ~ 0 positioned ~ 201 ~ run function rlk:boss/scarlet/fx/p/dash_petals {len:160}
 execute at @s run function rlk:boss/scarlet/fx/snd/g_dash
 execute at @s rotated as @s rotated ~ 0 positioned ~ ~1.2 ~ run function rlk:boss/scarlet/fx/p/afterimage {len:160}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4427f,0.5678f,0.3831f],left_rotation:[-0.3044f,0.4005f,-0.6382f,0.5827f],scale:[0.44f,0.44f,3.3492f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutb19] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4427f,0.5678f,0.3831f],left_rotation:[-0.3044f,0.4005f,-0.6382f,0.5827f],scale:[0.44f,0.44f,3.3492f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_23,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y2"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_23,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_y2"}}
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_24,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.0911f,0.6919f,0.0669f],left_rotation:[0.0569f,0.8119f,-0.0564f,0.5783f],scale:[0.4084f,0.5f,2.4004f],right_rotation:[0f,0.0507f,0f,0.9987f]}}

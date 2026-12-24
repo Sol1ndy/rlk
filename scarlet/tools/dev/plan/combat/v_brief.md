@@ -183,11 +183,7 @@ final report), with these differences:
   progress file `v<c|b|p>_progress.md`. Pack copy: `cp -r $S/rp_fin $S/rp_v<c|b|p>` (`rp_fin` = the 11-11b release pack).
 - The contract is this file; `hr_design.md` still describes everything this file does not change. Where they
   disagree this file wins — and update `hr_design.md` / the README's 홍련 section and section 3 for what you change.
-- Commit trailer (exactly, and no model name anywhere else):
-  ```
-  Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-  Claude-Session: https://claude.ai/code/session_019wi9c7roqDDkFi2TvFWw6G
-  ```
+- Commit trailer: exactly the one given by the lead.
 - Look at your own work: render sheets (the drawing tools in README 0-8) of every clip, shot, path and effect you
   change, from the **fight camera's** real distance and angle for combat things, and check them against the user's
   words in §1 before you call it done.

@@ -7,4 +7,3 @@ execute if score #cavC cine matches 1 run return run function rlk:char/cine/c/cs
 execute if score #cavC cine matches 2 run return run function rlk:char/cine/c/cs1/run
 execute if score #cavC cine matches 3 run return run function rlk:char/cine/c/repel/run
 execute if score #cavC cine matches 4 run return run function rlk:char/cine/c/ending/run
-execute if score #cavC cine matches 5 run return run function rlk:char/cine/c/coda/run

@@ -1,6 +1,6 @@
 # Combat overhaul (parry on F, dodge replaces dash) — player-side research
 
-Repo `/home/user/rlk`, branch `claude/exciting-pascal-ek1vuy` @ `2dcc742`, datapack root `roguelike/`. Read-only research.
+Repo `/home/user/rlk`, the release branch @ `2dcc742`, datapack root `roguelike/`. Read-only research.
 Paths: `F:` = `roguelike/data/rlk/function/`, `T:` = `roguelike/tools/`, `R:` = `roguelike/README.md`, `S:` = `roguelike/tools/dev/sim/`.
 `F:x/y:12` = file `x/y.mcfunction`, line 12. The balance-gauge side (pips, groggy, `bal/**`) is in
 `cb/research_mobs.md`; these notes only give it a hook (`#balSrc tmp` + `function rlk:bal/parry`, as that file proposes, §4.4).

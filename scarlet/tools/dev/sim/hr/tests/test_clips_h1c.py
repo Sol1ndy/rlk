@@ -240,7 +240,8 @@ for c, e in RING:
     d, tip, mid = blade(c, t)
     out = math.hypot(tip[0], tip[2])
     check(abs(elev(d)) <= 30 and out >= 1.2, f'hits: {c} {e}@{t}: the blade is flat and out ({elev(d):.0f} deg, tip {out:.2f} b)')
-    check(0.7 <= mid[1] <= 1.7, f'hits: {c} {e}@{t}: at chest height (blade_mid {mid[1]:.2f} b up)')
+    # (each turn of the rings has its own height and tilt: the third and phase 2's fifth lie knee high, so that they are seen from above)
+    check((0.5 if (c, e) in (('rings', 'r3'), ('rings', 'r5')) else 0.7) <= mid[1] <= 1.7, f'hits: {c} {e}@{t}: at chest height (blade_mid {mid[1]:.2f} b up)')
     turn = abs(((bearing(an(c, 'hand_r', t + 1)) - bearing(an(c, 'hand_r', t - 1)) + 180) % 360) - 180) + \
         abs(((bearing(blade(c, t + 1)[1]) - bearing(blade(c, t - 1)[1]) + 180) % 360) - 180)
     check(turn >= 90, f'hits: {c} {e}@{t}: she is turning through the hit ({turn:.0f} deg of hand + blade bearing over 2 t)')

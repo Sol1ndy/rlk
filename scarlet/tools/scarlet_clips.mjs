@@ -13,6 +13,8 @@
 // Per clip (beyond keys): cuts (ticks where every part takes a 1-tick key), fresh (cuts to another pose: it has settled at that tick), src (the footage the motion follows), note.
 import {accumulate as accumulateLib, sampleClip as sampleLib} from './mboss_rig_clips.mjs';
 import {q, mul, rot as rotQ, slerp, smoothK} from './mboss_rig_math.mjs';
+import {bladeChannels} from './scarlet_retarget.mjs';
+import {HIP_Y, bladeQ} from './scarlet_pose.mjs';
 
 // ---- default pose: the fight stance (model.md §3: upright, hat on, the blade low at her left side pointing down and
 // across her front; left-handed: the sword in the left hand, the scabbard at the right hip) ---------------------------------
@@ -67,7 +69,7 @@ export const LOCK = {...ST, pos: [0, -.14, -.04], tor: [-14, -6, 0], head: [-8, 
 export const DOWN = {...ST, rot: [88, 0, 0], pos: [0, -1.04, 0], tor: [2, 0, 0], head: [-12, 24, 0], lf: 1, fL: [.15, .1, -.06], fR: [-.15, .1, -.02],
   kL: [.12, 0, -1], kR: [-.12, 0, -1], gF: 0, gB: -90, gE: -58, gD: .62, cB: 0, cR: 90, th: 6, ed: -1, aR: [6, 24, 1], hairF: 1, skG: .5, skIB: .08,
   hat: 'world', hwP: [-1.05, .02, -.5], hwE: [0, 30, 0], scHip: [-70, 0]};
-// ---- the H pose: the ending's last pose (PLAN §3.7 C3 at 1030-1042) = tick 0 of ev_give / ev_toast (§7.3.2). S2b's `ending`
+// ---- the H pose: the ending's last pose (PLAN §3.7 C3 at 1030-1042). S2b's `ending`
 // must end exactly in it: standing, facing the player, the left hand at the brim (hand brim), the hat worn, eyes open (face
 // calm), the sheathed sword (the scabbard with the hilt seated) upright-ish in her right hand
 export const H_POSE = {...ST, pos: [0, -.02, 0], tor: [-2, 0, 0], head: [-6, 0, 0], ...F_TOG, hold: 0, sword: 'sheathed', scab: 'hand',
@@ -945,23 +947,40 @@ const flipPos = (pt, c = .5, y0 = 0) => [0, +(y0 + c * (1 - Math.cos(pt * DEG)))
       cloth: [KF(3, {hairS: 0, skW: 0}), KF(5, {hairS: -.3, skW: .3}), KF(7, {hairS: .2, skW: -.2}), KF(9, {hairS: -.8, skW: .6}), KF(13, {hairS: -.5, skW: .5}), KF(16, {vis: 1}), KF(17, {vis: .4}, 'l'), KF(18, {vis: 0}, 'l'), KF(20, {vis: 0})],
     }, {from: DOME0, frame: 'clip', eyes: [[0, .65], [7, .6], [10, .2], [12, 0], [20, 0]], lag: {aR: 1}, src: 'v2 ~18.11, v3 ~19.500 (mg_pink_glint): the pink glow, the rising vertical cut, rising out of view', cuts: [18]});
   }
-  // A8.9 g_dive (contract len 22, dive 15, hit 18): reappears high in her normal colours, bent back like a bow, the sword raised in both hands
-  // clear before the brim of her hat, the left knee up, the right leg trailing; she hangs in view 0-14 - the wind-up nobody can miss -,
-  // floating up, the bow drawing tighter, tucks 12-14 and falls on the player head first 15-18: the hips go over, the legs kick out straight
-  // behind, the blade swings down in front and leads along the dive (hit 18)
-  const DV = {...ST, ...AIR, lf: .9, rot: [-60, 0, 0], pos: [0, .9, .1], tor: [-10, 0, 0], head: [-20, 0, 0], ...bl(0, -51, 180, -5.2, -50, 1.45), rh: 1, fL: [.12, .3, .3], fR: [-.12, .36, .42], hairS: .6, skW: -.8};
-  // blend 1: the module plays g_dive right after hiding the rig (g_vert's 'gone'), so there is no pose to blend from: the whole body shows at t1
-  F('g_dive', 22, {
-    hips: [KF(0, {pos: [0, .34, .04], rot: [10, 0, -5]}), KF(5, {pos: [0, .5, .06], rot: [13, 2, -6]}), KF(11, {pos: [0, .54, .08], rot: [15, 3, -7]}), KF(14, {pos: [0, .5, .12], rot: [18, 3, -6]}), KF(15, {pos: [0, .6, .1], rot: [2, 0, -2]}), KF(16, {pos: [0, .76, .08], rot: [-28, 0, 0]}),
-      KF(17, {pos: [0, .87, .09], rot: [-53, 0, 0]}), KF(18, {pos: [0, .9, .1], rot: [-60, 0, 0]})],
-    legs: [KF(0, {lf: 1, fL: [.17, .74, -.34], fR: [-.15, .24, .36]}), KF(6, {fL: [.17, .84, -.36], fR: [-.15, .36, .48]}), KF(12, {fL: [.17, .92, -.34], fR: [-.15, .44, .5]}), KF(14, {lf: 1, fL: [.15, 1, -.24], fR: [-.14, .74, .34]}), KF(15.5, {fL: [.14, .78, .14], fR: [-.13, .68, .34]}),
-      KF(17, {lf: .95, fL: [.12, .28, .28], fR: [-.12, .32, .4]}), KF(18, {lf: .9, fL: DV.fL, fR: DV.fR})],
-    chest: [KF(0, {tor: [10, -6, -3]}), KF(6, {tor: [14, -9, -4]}), KF(12, {tor: [16, -11, -5]}), KF(14, {tor: [18, -11, -4]}), KF(15, {tor: [8, -4, -1]}), KF(16, {tor: [-12, 0, 0]}), KF(17, {tor: [-14, 0, 0]}), KF(18, {tor: [-10, 0, 0]})],
-    head: [KF(0, {head: [-10, 6, 2]}), KF(12, {head: [-14, 8, 3]}), KF(14, {head: [-14, 8, 3]}), KF(15, {head: [-4, 4, 0]}), KF(16.5, {head: [4, 0, 0]}), KF(18, {head: [-20, 0, 0]})],
-    sword: [KF(0, {...bl(-46, 68, 180, -8, 30, .74), rh: 1}), KF(12, bl(-46, 70, 180, -8, 31, .74))],
-    blade: [KF(14, bl(-46, 73, 180, -8, 32, .74)), KF(15, bl(-32, 56, 180, -5, 21, .86)), KF(16, bl(-10, 16, 180, -4, -19, 1.2)), KF(17, bl(0, -32, 180, -5, -48, 1.42)), KF(18, {...bl(0, -51, 180, -5.2, -50, 1.45), rh: 1})],
-    cloth: [KF(0, {vis: 1, hairS: -.2, skW: .2}), KF(5, {hairS: .5, skW: -.4}), KF(10, {hairS: .1, skW: 0}), KF(14, {hairS: .4, skW: -.4}), KF(16, {hairS: .8, skW: -.8}), KF(18, {hairS: .6, skW: -.8})],
-  }, {from: {...ST, ...AIR}, to: DV, frame: 'clip', eyes: 0, blend: 1, src: 'v2 19.083, v3 20.483 (v2f_s9_dive, v3r_s10_dive_1f): the diving overhead strike, blade down'});
+  // A8.9 g_dive (contract len 22, slam 3, crouch 4, lunge 11, hit 18): the end of the sequence, in her normal colours. She falls head first out of the
+  // sky, both hands on the sword, its point ahead of her, and drives it into the ground 3 (the module lets her down); her legs swing down behind it 4-5
+  // and she is low on the floor 6, small under her hat - the brim hides the face -, the right foot in front, the sword drawn back past her left hip;
+  // she sinks a little deeper 6-11, the brim comes up 12-13, then the left foot goes past the right one and the blade comes round from behind her
+  // left side to the front 14-18: it meets the guard at 18 (the very pose the scene `repel` begins with: tools/scarlet_cine.mjs R0) and presses on
+  {
+    const at = (x, y, z, lf = 0) => [x, y, z].map(v => +(v / (lf > .75 ? 1 : S_LEG_SRC)).toFixed(4));       // the pelvis from its place at rest, in blocks
+    // the sword by its place: the hand G (left, up, back; blocks from her feet), the way the blade points, the way its edge looks; pos: the pelvis (blocks)
+    const held = (G, d, edge, pos, x = {}) => ({...bladeChannels(G, bladeQ(unit(d), edge), [pos[0], HIP_Y + pos[1], pos[2]], [0, 0, 0, 1]), gN: 1, ...x});
+    const unit = v => v.map(x => x / Math.hypot(...v));
+    // tick: [the pelvis (blocks), lf, its turn], [hand, blade, edge]
+    const way = [[0, [0, 2.3, .05], 1, [-152, 0, 0], [0, 1.62, -.06], [0, -1, -.06], [0, 0, -1]], [2, [0, 2.1, .05], 1, [-164, 0, 0], [0, 1.42, -.06], [0, -1, -.05], [0, 0, -1]],
+      [3, [0, 1.62, .06], 1, [-168, 0, 0], [0, .92, -.17], [0, -1, -.05], [0, 0, -1]], [4, [0, 1.12, .16], 1, [-112, -8, 0], [.22, 1.26, -.16], [.4, -.9, .12], [0, 0, -1]],
+      [5, [0, .3, .2], 1, [-52, -14, 0], [.56, 1.02, .06], [.78, -.36, .5], [0, -1, 0]], [6, [0, -.24, .12], 0, [-22, -18, 0], [.62, .74, .24], [.72, .24, .66], [0, -1, 0]],
+      [7.5, [0, -.345, .1], 0, [-18, -20, 0], [.58, .64, .3], [.62, .5, .6], [0, -1, 0]], [10, [0, -.335, .11], 0, [-18, -22, 0], [.57, .63, .33], [.58, .55, .6], [0, -1, 0]],
+      [12, [0, -.37, .15], 0, [-17, -26, 0], [.55, .6, .4], [.52, .6, .62], [0, -1, 0]], [13, [0, -.35, .1], 0, [-22, -22, 0], [.58, .63, .36], [.6, .54, .6], [0, -1, 0]],
+      [14, [0, -.29, 0], 0, [-28, -12, 0], [.66, .74, .22], [.8, .34, .5], [0, -1, -.3]], [15, [0, -.24, -.1], 0, [-30, 4, 0], [.76, .88, -.06], [.96, .1, .2], [0, -.5, -1]],
+      [16, [0, -.21, -.13], 0, [-26, 20, 0], [.66, 1, -.34], [.8, .14, -.58], [-.6, -.3, -1]], [17, [0, -.2, -.08], 0, [-18, 33, 0], [.36, 1.07, -.48], [.3, .34, -.9], [-1, -.4, 0]],
+      [18, [0, -.2, .02], 0, [-12, 40, 0], [.1, 1.09, -.45], [-.1, .46, -.85], [0, -1, 0]], [20, [0, -.21, .02], 0, [-12, 41, 0], [.1, 1.09, -.45], [-.1, .46, -.85], [0, -1, 0]]];
+    const hips = way.map(([t, p, lf, r]) => KF(t, {pos: at(...p, lf), rot: r}));
+    const L0 = [.34, .5], R0 = [-.26, -.44], L1 = [.24, -.42], R1 = [-.25, .44];                            // the feet: the crouch, the lunge
+    const low = {...ST2, pos: at(0, -.24, .12), rot: [-22, -18, 0]}, last = way[way.length - 1];
+    const end = {...ST2, ...held(last[4], last[5], last[6], last[1]), ...hips[hips.length - 1][1], lf: 0, tor: [-14, 12, 0], head: [6, -36, 0], fL: [L1[0], .1, L1[1]], fR: [R1[0], .1, R1[1]]};
+    F('g_dive', 22, {
+      hips,
+      legs: [KF(0, {lf: 1, fL: [.12, .16, .2], fR: [-.13, .46, .06]}), KF(3, {lf: 1, fL: [.12, .14, .08], fR: [-.13, .4, .22]}), KF(4, {lf: 1, fL: [.18, .3, .16], fR: [-.18, .5, -.1]}, 'l'), KF(5, {lf: 1, fL: [.24, .4, .3], fR: [-.22, .44, -.3]}, 'l'),
+        ...walk(6, 22, 22, low, end, hips, L0, R0, [['fL', 13.4, 17.4, ...L1, .13], ['fR', 14, 18, ...R1, 0]]), KF(6, {lf: 0}, 'l')],
+      chest: [KF(0, {tor: [-6, 0, 0]}), KF(3, {tor: [-10, 0, 0]}), KF(4, {tor: [-24, -4, 0]}), KF(6, {tor: [-34, -14, 0]}), KF(8, {tor: [-38, -18, 0]}), KF(12, {tor: [-37, -22, 0]}), KF(14, {tor: [-24, -14, 0]}), KF(16, {tor: [-14, 4, 0]}), KF(18, {tor: [-14, 12, 0]})],
+      head: [KF(0, {head: [10, 0, 0]}), KF(3, {head: [16, 0, 0]}), KF(5, {head: [-8, 4, 0]}), KF(7, {head: [-2, 16, 0]}), KF(11, {head: [0, 20, 0]}), KF(13, {head: [22, 26, 0]}), KF(15, {head: [26, 6, 0]}), KF(18, {head: [6, -36, 0]})],
+      blade: way.map(([t, p,, , G, d, e]) => KF(t, {...held(G, d, e, p), rh: 0})),
+      free: [KF(0, {rh: 1}), KF(3, {rh: 1}), KF(4, {rh: 0}), KF(5, {aR: [70, 40, .95]}), KF(7, {aR: [58, 16, .95]}), KF(12, {aR: [54, 12, .95]}), KF(14, {aR: [40, 30, .95]}), KF(16, {aR: [-20, 52, .95]}), KF(18, {aR: [-10, 46, .9]})],
+      cloth: [KF(0, {vis: 1, hairS: .8, skW: -.8}), KF(3, {hairS: .8, skW: -.8}), KF(5, {hairS: -.6, skW: .5}), KF(8, {hairS: .2, skW: -.1}), KF(11, {hairS: 0, skW: 0}), KF(15, {hairS: .8, skW: -.7}), KF(18, {hairS: -.3, skW: .3}), KF(21, {hairS: 0, skW: 0})],
+    }, {from: {...ST, ...AIR}, to: end, frame: 'clip', eyes: 0, blend: 1, src: 'v2 213.95-215.55: out of the sky head first, the blow into the ground, low under the hat, the lunge'});
+  }
   // g_deflect: halts 1 b above the player 0 (recoiling upright), falls into the blade lock 2-10 (both hands, the blade crossed
   // vertically against the player's position, leaning in) = the pose `repel` (S2b) starts from
   C('g_deflect', [K(0, {...ST, ...AIR, lf: .8, rot: [-60, 0, 0], ...B(0, 0, 60, -1, {gF: 0, gB: 0, gE: 10, gD: .5}), rh: 1, hairS: -.3}), K(2, {rot: [-10, 0, 0], tor: [10, 0, 0], ...B(0, 0, 110, -1, {gF: 0, gB: 0, gE: 30, gD: .5}), hairS: 0, pL: [.75, -.65, .1], pR: [.75, -.65, .1]}, 'o'),
@@ -1008,27 +1027,6 @@ const FELL = {...DOWN, pos: [0, -1.04, .1], tor: [-14, -5, 2], head: [-10, 20, 4
     cloth: [KF(4, {scHip: [-70, 0], hairF: .2}), KF(6, {scHip: [-50, 0], hairF: .6, skG: .3}), KF(8, {scHip: [0, 0], hairF: .2, skG: 0, skIB: 0}), KF(12, {hairF: 0})],
   }, {from: {...FELL, rot: [78, 0, 0], tor: [-28, -8, 2], head: [-17, 3, -1], fL: [.17, .23, -.06], fR: [-.16, .54, -.05], aR: [-33, 53, .92], face: 'calm'}, to: ST, eyes: [[0, 0], [8, 0], [13, .6], [20, .6]],
     src: 'v3 4.10 (v3r_a_kipup, cr_v3_kipup): the kip-up; the hat picked up and put on (v3 4.7-6.5)'});
-}
-
-// ---- the event clips (PLAN §7.3.2): tick 0 = the ending's last pose (H_POSE) -----------------------------------------------------
-{
-  // ev_give: the left hand leaves the brim, the right hand raises the sheathed sword 0-8 (lift); both hands hold it out horizontally
-  // at chest height, the hilt to the player's right (= her left) 12 (present); an underhand toss 26-30, the scabbard and the hilt
-  // hidden at 30 (scab gone: the event's thrown-sword display takes over at hand_r)
-  const PRES = {...H_POSE, hL: 'grip', bwL: 0, hiL: 1, aL: [70, 10, .8], pL: [.6, -.3, .4], scB: 90, scE: 4, scOff: .55, aR: [62, -8, .9], pR: [.7, -.4, .3], head: [-2, 0, 0]};
-  C('ev_give', [K(0, H_POSE), K(6, {...H_POSE, hL: 'open', bwL: 0, aL: [10, 14, .96], scB: 20, scE: 30, aR: [40, 10, .9]}, 'o'),
-    K(12, PRES, 'o'), K(22, {...PRES, pos: [0, -.04, 0]}), K(26, {...PRES, hiL: 0, hL: 'open', aL: [20, 20, .96], scB: 40, scE: -20, aR: [10, 20, .95], pos: [0, -.08, 0]}, 'io'),
-    K(30, {hiL: 0, scB: 10, scE: 50, aR: [80, 10, .95], scab: 'gone', sword: 'gone'}, 'i'), K(34, {aR: [60, 14, .95]})],
-    {src: 'PLAN §7.3.2 item branch E0-E34 (lift, present, toss)'});
-  // ev_toast: the left hand leaves the brim, she looks up at the moon, the left hand rises palm up 0-14 (palm), the palm extends to
-  // the player 30 (offer: the moonlight orb leaves it)
-  const PALM = {...H_POSE, hL: 'open', bwL: 0, aL: [70, 6, .7], frL: 90, pL: [.6, -.5, .3], head: [10, 0, 0]};
-  C('ev_toast', [K(0, H_POSE), K(6, {...H_POSE, hL: 'open', bwL: 0, aL: [40, 10, .8], head: [14, 4, 0], frL: 40}, 'o'), K(14, PALM, 'o'), K(24, {...PALM, head: [6, 0, 0]}),
-    K(30, {...PALM, aL: [84, 2, .96], head: [0, 0, 0]}, 'io'), K(34, {...PALM, aL: [86, 2, .97], head: [0, 0, 0]})],
-    {src: 'PLAN §7.3.2 buff branch E0-E34 (look, palm, offer)'});
-  // ev_leave: a quarter turn away 0-6 (the sequence hides the rig at 6: gone)
-  C('ev_leave', [K(0, {...H_POSE, hL: 'open', bwL: 0, aL: [10, 14, .96]}), K(6, {...H_POSE, hL: 'open', bwL: 0, aL: [6, 14, .96], rot: [0, 90, 0], tor: [-2, -10, 0], head: [-6, -20, 0], hairS: .3}, 'io'),
-    K(10, {rot: [0, 96, 0], hairS: .2})], {src: 'PLAN §7.3.2 E34-E40 (the turn away; petals and wind hide her)'});
 }
 
 // ---- the rebuilt fight kit (lane H1c, 11-11; tools/dev/plan/combat/hr_design.md §2.2-§2.3, §8.2): the 12 new fight clips.
@@ -1276,7 +1274,7 @@ const cut = (t0, n, cB, cR, th0, th1, ed, gl, x = () => ({})) => Array.from({len
   const knee = (s, a) => [s * Math.sin(a * DEG), 0, -Math.cos(a * DEG)];
   const L = {legs: [], hips: [], chest: [], head: [], blade: [], arm: []};
   const put = (t, o) => {
-    const rot = [0, o.yaw, 0], tor = [o.pitch, o.chest, o.roll];
+    const rot = [o.lp ?? 0, o.yaw, o.lr ?? 0], tor = [o.pitch, o.chest, o.roll];
     L.legs.push(KF(t, {fL: pin(1, o.fL, o.yaw, o.px, o.pz), fR: pin(-1, o.fR, o.yaw, o.px, o.pz), kL: knee(1, o.kL), kR: knee(-1, o.kR)}, 'l'));
     L.hips.push(KF(t, {pos: [o.px / S_LEG_SRC, o.y, o.pz / S_LEG_SRC], rot}, 'l'));
     L.chest.push(KF(t, {tor}, 'l'));
@@ -1284,13 +1282,26 @@ const cut = (t0, n, cB, cR, th0, th1, ed, gl, x = () => ({})) => Array.from({len
     L.blade.push(KF(t, {cB: o.blade, cR: 0, th: -o.down, ed: 1, tw: o.twist, gF: 0, gB: o.hand, gE: o.he ?? -10, gD: o.reach}, 'l'));
     L.arm.push(KF(t, {aR: [o.f0, o.f1, .95]}, 'l'));
   };
+  // Every turn has a plane of its own. The blade runs `tilt` degrees lower toward the bearing `low` (0 the player, + her right) and `up`
+  // blocks over where a flat turn has it; she sinks `sink` into it and leans toward its low side. IN: how much of that the ten ticks of
+  // the turn have (the coils between two turns are the same for all).
+  const PLANE = {14: {tilt: 0, low: 0, up: .12, sink: .04}, 24: {tilt: 11, low: -90, up: -.02, sink: -.04}, 34: {tilt: 15, low: 0, up: -.24, sink: -.13}, 44: {tilt: 8, low: 90, up: -.06, sink: -.05},
+    54: {tilt: 9, low: 0, up: -.42, sink: -.2}};
+  const IN = [.1, .45, .85, 1, 1, 1, 1, .85, .45, .15], REACH_1 = .7241;                              // (blocks of a hand's distance of 1)
+  const lay = (o, {tilt, low, up, sink}, k) => {
+    const cos = a => Math.cos((a - low) * DEG), el = (o.he ?? -10) * DEG, r = REACH_1 * o.reach * Math.cos(el);
+    const y = REACH_1 * o.reach * Math.sin(el) + up * k - r * Math.tan(tilt * k * DEG) * cos(o.hand);
+    return {...o, down: o.down + tilt * k * cos(o.blade), he: Math.atan2(y, r) / DEG, reach: Math.hypot(r, y) / REACH_1, y: o.y + sink * k,
+      lp: -.8 * tilt * k * cos(o.yaw), lr: -.8 * tilt * k * Math.sin((o.yaw - low) * DEG)};
+  };
   const turn = (h, sd, from = 0) => {
     const Y = sd > 0 ? 0 : -360, side = ([x, z, l]) => [sd * x, z, l];
     for (let i = from; i < 10; i++) {
       const o = Object.fromEntries(Object.entries(T).map(([n, v]) => [n, v[i]]));
       for (const n of ['yaw', 'look', 'blade', 'hand']) o[n] = Y + sd * o[n];
       for (const n of ['chest', 'roll', 'cant', 'twist', 'px']) o[n] *= sd;
-      put(h - 5 + i, {...o, reach: REACH[sd][i], f0: FREE[sd][i][0], f1: FREE[sd][i][1], [sd > 0 ? 'fL' : 'fR']: side(o.turn), [sd > 0 ? 'fR' : 'fL']: side(o.push), [sd > 0 ? 'kL' : 'kR']: o.kturn, [sd > 0 ? 'kR' : 'kL']: o.kpush});
+      Object.assign(o, lay({...o, reach: REACH[sd][i]}, PLANE[h], IN[i]));
+      put(h - 5 + i, {...o, f0: FREE[sd][i][0], f1: FREE[sd][i][1], [sd > 0 ? 'fL' : 'fR']: side(o.turn), [sd > 0 ? 'fR' : 'fL']: side(o.push), [sd > 0 ? 'kL' : 'kR']: o.kturn, [sd > 0 ? 'kR' : 'kL']: o.kpush});
     }
   };
   const step = (a, b, u, h) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u + h * Math.sin(Math.PI * u)];
@@ -1671,6 +1682,8 @@ const cut = (t0, n, cB, cR, th0, th1, ed, gl, x = () => ({})) => Array.from({len
       cloth: [KF(4, {hairS: -.6, skW: .5}), KF(9, {hairS: .3, skW: -.2}), KF(16, {hairS: .1, skW: 0}), KF(21, {hairS: -.4, skW: .4}), KF(26, {hairS: .1, skW: 0}), KF(31, {hairS: -.4, skW: .4}), KF(36, {hairS: .3, skW: -.1}),
         KF(43, {hairS: .6, skW: -.5}), KF(48, {hairS: -.3, skW: .3}), KF(54, {hairS: 0, skW: 0})],
     }, {lag: {aR: 1}, blend: 2,
+      // she rises turning once round to her right, 2-8, the blade going before; from 8 on the wind-up holds
+      spin: [[0, -360], [2, -360], [3, -330], [4, -256], [5, -168], [6, -80], [7, -18], [8, 0], [66, 0]],
       src: 'v 261.00-262.05 (P-n; ref tells_p2 261.20 / 262.05): two huge diagonal bands from above, then a third; video gaps 6-12 t / 8 t -> 10 / 10'},
       {on: [[0, 2], [46, 66]], steps: [['fL', 45, 46, .32, -.3, 0], ['fR', 45, 46, -.32, .32, 0], ['fR', 48.6, 51, -.25, .24, .06], ['fL', 50, 52.6, .25, -.2, .06]],
         gaze: [[0, -3, .6], [2, -3, .6], [6, -30, .75], [18, -34, .8], [31, -35, .8], [34, -22, .8], [38, -22, .8], [40, -34, .8], [42, -28, .7], [46, -8, .6], [53, -3, .6]]});
@@ -1707,14 +1720,14 @@ const cut = (t0, n, cB, cR, th0, th1, ed, gl, x = () => ({})) => Array.from({len
   }
   {
     // q_air (P-q, v 247.8-258.2; ref hr_grab_4fps, p2_aerial_grab), 12-22f. From the grab both arms heave upward out of the lunge (throw 0); she rises with the
-    // motion 2-10 (the module), stretched first, then tucked: she hangs over the player, the knees high, the blade wound out at her upper right (reached at 7; cue +
+    // motion 2-10 (the module) in one whole turn to her left 2-9, the right leg flung out flat in it (the kick 4-6), then tucks: she hangs before the player, the knees high, the blade wound out at her upper right (reached at 7; cue +
     // lock 15). The diagonal beam cut from the hips 21-23 (beam 22), the legs opening. The blade is turned point down before her breast in both hands, the left
     // knee drawn up (29; cue + lock 31); the dive 34 (the module): the arms drive the blade down, the legs trail behind (hit 38), a low, heavy landing 40. The
     // blade swept back low at her left, the second leap 46; from the apex 52 she floats, the blade thrust up at the sky, the free arm spread, the right knee up
     // and out, swaying slowly (the purple star 62, lock 67); it whips down to point at the player, the body folding after it 72-74 (the pillar 74). She drops 78
     // (the module), lands 84, the P2 stance 94
     P2('q_air', 96, {
-      hips: [KF(1, {pos: [0, -.3, -.17], rot: [-7, 0, 0]}), KF(2, {pos: [0, 0, -.1], rot: [3, 2, 0]}), KF(3, {pos: [0, .16, -.05], rot: [8, 6, 1]}), KF(5, {pos: [0, .26, -.02], rot: [4, 16, 5]}),
+      hips: [KF(1, {pos: [0, -.3, -.17], rot: [-7, 0, 0]}), KF(2, {pos: [0, 0, -.1], rot: [3, 2, 0]}), KF(3, {pos: [0, .16, -.05], rot: [8, 6, 4]}), KF(5, {pos: [0, .26, -.02], rot: [4, 12, 17]}), KF(6.5, {pos: [0, .3, -.01], rot: [0, 20, 13]}),
         KF(8, {pos: [0, .34, 0], rot: [-4, 26, 9]}), KF(13, {pos: [0, .37, .01], rot: [-6, 29, 10]}), KF(19, {pos: [0, .41, .02], rot: [-9, 33, 11]}), KF(21, {pos: [0, .37, -.02], rot: [-11, 10, 3]}),
         KF(22, {pos: [0, .29, -.06], rot: [-14, -8, -5]}), KF(23, {pos: [0, .24, -.07], rot: [-14, -22, -9]}), KF(24.5, {pos: [0, .26, -.05], rot: [-10, -26, -9]}), KF(27, {pos: [0, .5, .01], rot: [-3, -9, -3]}),
         KF(30, {pos: [0, .74, .04], rot: [2, 7, 4]}), KF(33, {pos: [0, .81, .05], rot: [4, 9, 5]}), KF(34, {pos: [0, .8, .03], rot: [0, 7, 3]}), KF(35, {pos: [0, .69, -.03], rot: [-17, 0, 0]}),
@@ -1734,7 +1747,7 @@ const cut = (t0, n, cB, cR, th0, th1, ed, gl, x = () => ({})) => Array.from({len
         KF(34, {head: [-10, 0, 0]}), KF(38, {head: [10, 0, 0]}), KF(41, {head: [20, -2, 0]}), KF(46, {head: [18, 22, 0]}), KF(50, {head: [-10, 6, 6]}), KF(53, {head: [-16, 8, 10]}), KF(62, {head: [-14, 10, 11]}),
         KF(70, {head: [-20, 8, 9]}), KF(73, {head: [-4, 0, 0]}), KF(74, {head: [16, -10, 0]}), KF(75.5, {head: [24, -14, 0]}), KF(78, {head: [18, -12, 0]}), KF(82, {head: [8, -8, 0]}), KF(85, {head: [18, -8, 0]}),
         KF(94, {head: ST2.head})],
-      air: [KF(1, {lf: 0}), KF(2, {fL: [.17, .12, .3], fR: [-.18, .1, -.3], lf: .5}), KF(3, {fL: [.15, .1, .52], fR: [-.17, .14, .24], lf: 1}), KF(5, {fL: [.18, .4, .1], fR: [-.2, .26, .34]}),
+      air: [KF(1, {lf: 0}), KF(2, {fL: [.17, .12, .3], fR: [-.18, .1, -.3], lf: .5}), KF(3, {fL: [.15, .1, .5], fR: [-.5, .6, -.05], lf: 1}), KF(4, {fL: [.16, .24, .36], fR: [-1.05, 1.24, -.28]}), KF(5, {fL: [.18, .42, .14], fR: [-1.18, 1.4, -.3]}), KF(6, {fL: [.21, .58, -.12], fR: [-1.05, 1.3, -.24]}), KF(7, {fL: [.25, .72, -.32], fR: [-.62, .96, -.04]}),
         KF(8, {fL: [.28, .84, -.46], fR: [-.28, .6, .1]}), KF(13, {fL: [.29, .86, -.48], fR: [-.3, .62, .12]}), KF(19, {fL: [.3, .9, -.5], fR: [-.31, .66, .14]}), KF(22, {fL: [.26, .5, .08], fR: [-.24, .5, -.02]}),
         KF(23.5, {fL: [.28, .26, .5], fR: [-.28, .68, -.44]}), KF(26, {fL: [.24, .26, .54], fR: [-.24, .56, -.06]}), KF(28, {fL: [.28, .5, .2], fR: [-.22, .5, .32]}), KF(30, {fL: [.34, .7, -.16], fR: [-.2, .42, .56]}),
         KF(33, {fL: [.36, .8, -.24], fR: [-.2, .46, .64]}), KF(34, {fL: [.34, .76, -.1], fR: [-.2, .48, .68]}), KF(35, {fL: [.26, .56, .28], fR: [-.19, .46, .68]}), KF(36, {fL: [.18, .34, .5], fR: [-.18, .44, .66]}),
@@ -1763,7 +1776,7 @@ const cut = (t0, n, cB, cR, th0, th1, ed, gl, x = () => ({})) => Array.from({len
       cloth: [KF(1, {hairS: .3, skW: 0}), KF(3, {hairS: -.7, skW: .6}), KF(9, {hairS: .2, skW: -.2}), KF(17, {hairS: .1, skW: 0}), KF(23, {hairS: -.4, skW: .4}), KF(29, {hairS: .3, skW: -.2}), KF(36, {hairS: .8, skW: -.7}),
         KF(41, {hairS: -.3, skW: .3}), KF(46, {hairS: .1, skW: 0}), KF(49, {hairS: -.6, skW: .5}), KF(55, {hairS: .2, skW: -.1}), KF(62, {hairS: -.1, skW: .1}), KF(69, {hairS: .1, skW: 0}), KF(74, {hairS: -.4, skW: .4}),
         KF(81, {hairS: .7, skW: -.6}), KF(86, {hairS: -.2, skW: .2}), KF(94, {hairS: 0, skW: 0})],
-    }, {from: G0, to: ST2, lag: {aR: 1}, blend: 2,
+    }, {from: G0, to: ST2, lag: {aR: 1}, blend: 2, spin: [[0, 0], [1, 0], [2, -14], [3, -62], [4, -132], [5, -206], [6, -274], [7, -326], [8, -352], [9, -360], [96, -360]],
       src: 'v 247.8-258.2 (P-q; ref hr_grab_4fps 247.80-257.80): the throw upward, the diagonal beam 252.80, the dive 254.00, she floats high 256.4, the pillar 257.40'},
       {on: [[0, 1], [39, 46], [83, 96]], steps: [['fL', 0, 2.4, .2, .1, .12], ['fL', 38, 39, .3, -.4, 0], ['fR', 38, 39, -.32, .3, 0], ['fR', 42.6, 45, -.26, .22, .05], ['fL', 82, 83, .27, -.26, 0], ['fR', 82, 83, -.27, .26, 0],
         ['fR', 88, 91, -.25, .24, .05], ['fL', 90, 93, .25, -.2, .05]],

@@ -12,7 +12,7 @@ scoreboard players set @s pmShown -1
 scoreboard players set @s pmLoc -1
 scoreboard players set @s pmWAt -1
 scoreboard players set @s pmLegY 0
-scoreboard players set @s pmDir 0
+scoreboard players set @s pmTrn 0
 scoreboard players set @s pmHurtT 0
 scoreboard players set @s pmRed 0
 function rlk:char/motion/turn/off

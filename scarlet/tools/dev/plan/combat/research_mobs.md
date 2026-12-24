@@ -1,4 +1,4 @@
-# Balance gauge (균형치) — enemy-side research (rlk, branch claude/exciting-pascal-ek1vuy @ 2dcc742)
+# Balance gauge (균형치) — enemy-side research (rlk, the release branch @ 2dcc742)
 
 Read-only research. Nothing in the repo was edited. `F:x` = `roguelike/data/rlk/function/x.mcfunction`, `T:x` = `roguelike/tools/x`,
 `R:n` = `roguelike/README.md` line n. Line numbers are per file at 2dcc742.

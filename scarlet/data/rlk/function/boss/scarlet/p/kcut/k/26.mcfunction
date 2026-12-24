@@ -20,7 +20,3 @@ item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_24,tag=rlk_
 tag @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_25] remove rlk_hr_trr
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_25,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y1"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_kcut_25,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_y1"}}
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw0w]
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw1w]
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw2w]
-kill @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutw3w]

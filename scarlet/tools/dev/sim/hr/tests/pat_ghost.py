@@ -100,9 +100,13 @@ for g in api.GAUNTLETS:
         s, t0 = start(g, revive=40 if g == 'a13' else 0)
         for c in cuts[:n]:
             s.press(at=t0 + c[2] - 1)
-        hp = s.sc(('e', s.player().id), 'maxHealth')
+        hp, k0 = s.sc(('e', s.player().id), 'maxHealth'), len(s.kitl)
         run(s, t0, jt - 1)
         ck(f'{g}: {n} perfect parries leave {5 - n} segment(s)', H.hr(s, '#gau') == MAXG - n * SEG, H.hr(s, '#gau'))
+        # the lunge of the judge: a blow that can be parried only with the gauge empty, and only then its star and bell stand
+        lunge = [t - t0 for t, c, a in s.kitl[k0:] if c in ('snd/parry_cue', 'p/glint') and t - t0 > cuts[-1][1]]
+        ck(f'{g}: the last lunge {"has the star and the bell 7 t before the judge" if n == 5 else "has no star (nothing turns it away)"}',
+           lunge == ([jt - api.LOCK_LEAD] * 2 if n == 5 else []), lunge)
         H.heal(s)
         H.world_h1(s)
         if n == 5:

@@ -1,4 +1,4 @@
 # KCUT pattern tick 9
-function rlk:boss/scarlet/rig/anchor/blade_tip
-execute at @e[type=minecraft:marker,tag=rlk_hr_anchor,limit=1] rotated as @s run function rlk:boss/scarlet/fx/p/glint {c:5}
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.3348f,0.8593f,-0.1173f],left_rotation:[-0.7041f,0.4729f,-0.0652f,0.5257f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+function rlk:boss/scarlet/rig/anchor/hand_r
+execute at @e[type=minecraft:marker,tag=rlk_hr_anchor,limit=1] rotated as @s run function rlk:boss/scarlet/fx/p/glint {c:3}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_kcutb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.3348f,0.8593f,-0.1173f],left_rotation:[-0.7041f,0.4729f,-0.0652f,0.5257f],scale:[0.44f,0.44f,0.5236f],right_rotation:[0f,0f,0f,1f]}}

@@ -1,9 +1,11 @@
 # Q pattern tick 67
 execute if score #q_hit hr matches 1 at @s rotated as @s rotated ~ 0 positioned ~ 201 ~ run function rlk:boss/scarlet/fx/p/kick_dust {r:12}
-execute if score #q_hit hr matches 1 at @s positioned ~ 204.6 ~ run function rlk:mboss/mv/glide {t:6}
+execute if score #q_hit hr matches 1 at @s rotated as @s rotated ~ 0 positioned ~ 201 ~ run function rlk:boss/scarlet/fx/p/wind_threads
+execute if score #q_hit hr matches 1 run function rlk:boss/scarlet/g/spot/hang2
+execute if score #q_hit hr matches 1 positioned as @e[type=minecraft:marker,tag=rlk_hr_gsp,limit=1] positioned ~ ~2.9 ~ run function rlk:mboss/mv/leap {t:6,h:12}
+execute if score #q_hit hr matches 1 run kill @e[type=minecraft:marker,tag=rlk_hr_gsp]
 execute if score #q_hit hr matches 1 at @s run function rlk:boss/scarlet/fx/snd/leap
-execute if score #q_hit hr matches 1 at @s rotated as @s rotated ~ 0 positioned ~ ~1.2 ~ run function rlk:boss/scarlet/fx/p/afterimage {len:20}
-execute if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b22] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8002f,1.0264f,0.2425f],left_rotation:[-0.1682f,0.5928f,-0.1321f,0.7764f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #q_hit hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_tr_q1b50] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8002f,1.0264f,0.2425f],left_rotation:[-0.1682f,0.5928f,-0.1321f,0.7764f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #q_hit hr matches 1 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_63] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_2"}}
 execute if score #q_hit hr matches 1 run item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_65] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_1"}}
 execute if score #q_hit hr matches 1 run tag @e[type=minecraft:item_display,tag=rlk_hr_tr_q1_66] remove rlk_hr_trr

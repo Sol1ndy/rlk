@@ -3,7 +3,7 @@
 Branch `wip/w-cam` (from `origin/wip/w` 540f5f68c; merged `origin/wip/w` up to the cine review ca7dc5924+), worktree `<S>/cb/wt_wc`,
 pack copy `<S>/rp_wc` (from `<S>/rp_rel3`, the 11-12 release pack); `<S>` = the scratchpad of `w_brief.md`. Contract: `w_brief.md`
 §2 "WC" 1–4, §4 "WC, added" 5–7, the cine review `review/w/findings_cine.json` (25 findings), `v_brief.md` §3 "VC" + §4, `h_common.md`.
-Commit trailer: w_brief §5 (Opus 5.5). Recordings: `<S>/cb/video3/t3.mp4`, `t4.mp4`; my frame grabs `<S>/cb/video3/wc/`.
+Commit trailer: w_brief §5. Recordings: `<S>/cb/video3/t3.mp4`, `t4.mp4`; my frame grabs `<S>/cb/video3/wc/`.
 Scratch: `<S>/cb/wc/` — scripts `fullregen.sh` (README 0-4 order, twice, hashes), `suite.sh <tag> <tests…>`, `regen.sh` (core + scarlet),
 `dbg.sh <her clips> <actor clips>` (debug frames), `shots.sh <seq> <ticks> <out>` (built_shots at FOV 90), `fr.py <seq>` (two-figure
 report), `stray.py` (where the idle camera's text showed in the old build), probes `pr_drink.mjs` / `pr_blade*.mjs`; sheets `a_*` =

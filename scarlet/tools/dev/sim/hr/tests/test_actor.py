@@ -11,10 +11,10 @@
   hide     spawn and every tick hide the avatar (invisibility, empty hands), a rig character's displays and a floating catalyst
            (view range 0); stop restores all of it, leaves no entity, no tag, no storage, no objective; stop twice; stop without
            an actor; the actor killed from outside (mboss cleanup, a room wipe, /reload) -> the next tick restores the avatar
-  clips    the manifest: the 5 lengths of the contract, per-tick columns, shift inside the limits at every tick and (0, 0, 0)
-           at the hand-back ticks (cs0 1440, cs1 720, repel 140, ending 330-1372, coda), no sole under the floor, the contacts
-           of §4.3 within tolerance, two-hand ticks, ending 1372 == coda 0 (the ending opens under the white of the kick, in a pose of its own), the last pose of cs0 / cs1 /
-           repel / coda == the idle; from the debug poses: no part turns more than 120 degrees in a tick
+  clips    the manifest: the 4 lengths of the contract, per-tick columns, shift inside the limits at every tick and (0, 0, 0)
+           at the hand-back ticks (cs0 1440, cs1 720, repel 140, ending 330-1372), no sole under the floor, the contacts
+           of §4.3 within tolerance, two-hand ticks (the ending opens under the white of the kick, in a pose of its own), the last pose of cs0 / cs1 /
+           repel / ending == the idle; from the debug poses: no part turns more than 120 degrees in a tick
   replay   (mcsim + a model of the client's display interpolation) every clip played tick by tick from play + #cavT: what
            the client shows at each tick == the built pose of that tick (0.02 b, 2.5 degrees), no key re-sends an unchanged
            transform (26.3 would replay the last interpolation), #cavT past the end holds the last frame without commands,
@@ -55,7 +55,7 @@ CINE = FN / 'char/cine'
 MAN = json.loads((DP / 'tools/player_motion/cine/manifest.json').read_text(encoding='utf8'))
 PARTS = MAN['parts']
 UUIDS = [MAN['uuid'].replace('{:02x}', f'{i:02x}') for i in range(len(PARTS))]
-CONTRACT = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372, 'coda': 120}
+CONTRACT = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372}
 LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'ending_back': 6.0, 'ending_fwd': 6.6, 'air': 7.0}
 CHARS = {1: ('lumine', 'lumine'), 3: ('skirk', 'skirk'), 4: ('clorinde', 'clorinde'), 5: ('arle', 'arlecchino'), 6: ('navia', 'navia'), 7: ('ronova', 'ronova'), 8: ('nefer', 'nefer')}
 RIG = {3, 5, 6}
@@ -435,8 +435,8 @@ if want('hide'):
 
 # ================================================================================================================ clips
 if want('clips'):
-    check('clips: the 5 clips and lengths of the contract', {k: c['len'] for k, c in MAN['clips'].items()} == CONTRACT, str({k: c['len'] for k, c in MAN['clips'].items()}))
-    check('clips: ids 1-5 in the order cs0 cs1 repel ending coda', [MAN['clips'][k]['id'] for k in CONTRACT] == [1, 2, 3, 4, 5])
+    check('clips: the 4 clips and lengths of the contract', {k: c['len'] for k, c in MAN['clips'].items()} == CONTRACT, str({k: c['len'] for k, c in MAN['clips'].items()}))
+    check('clips: ids 1-4 in the order cs0 cs1 repel ending', [MAN['clips'][k]['id'] for k in CONTRACT] == [1, 2, 3, 4])
     check('clips: the limits are the contract\'s', MAN['limit'] == LIMIT)
     for k, c in MAN['clips'].items():
         L, T = c['len'], c['tick']
@@ -444,7 +444,7 @@ if want('clips'):
         out = [t for t, (r, u, f) in enumerate(T['shift']) if f > LIMIT['ending_fwd' if k == 'ending' else 'fwd'] + 1e-6 or f < -LIMIT[{'cs0': 'cs0_back', 'ending': 'ending_back'}.get(k, 'back')] - 1e-6 or abs(r) > LIMIT['side'] + 1e-6
                or u < -1e-6 or u > (LIMIT['air'] if k == 'ending' else 0) + 1e-6]
         check(f'{k}: shift inside the limits at every tick', not out, str(out[:5]))
-        hb = {'cs0': [1440], 'cs1': [720], 'repel': [140], 'ending': list(range(378, 1373)), 'coda': [0, 120]}[k]
+        hb = {'cs0': [1440], 'cs1': [720], 'repel': [140], 'ending': list(range(378, 1373))}[k]
         check(f'{k}: shift (0, 0, 0) at the hand-back ticks', all(T['shift'][t] == [0, 0, 0] for t in hb))
         low = min(min(T['foot_r'][t][1], T['foot_l'][t][1]) for t in range(L + 1))
         check(f'{k}: no sole under the floor', low >= -.006, f'{low}')
@@ -477,11 +477,8 @@ if want('clips'):
         check(f'{c["clip"]}: {name} on the blade\'s centre line (manifest columns)', worst <= c['tol'], f'{worst:.3f}')
     T = MAN['clips']['repel']['tick']
     check('repel: KW the left hand, KK the right sole (manifest columns)', max(math.dist(cont['KW']['p'], T['hand_l'][t]) for t in range(36, 49)) <= .12 and math.dist(cont['KK']['p'], T['foot_r'][129]) <= .12)
-    for a, ta, b in (('ending', 1372, 'coda'),):
-        d = max(math.dist(MAN['clips'][a]['tick'][c][ta], MAN['clips'][b]['tick'][c][0]) for c in ('shift', 'hilt', 'tip', 'hand_r', 'hand_l', 'foot_r', 'foot_l', 'head'))
-        check(f'clips: {a} {ta} == {b} 0', d <= .02, f'{d}')
-    idle = {c: MAN['clips']['coda']['tick'][c][120] for c in ('hilt', 'tip', 'hand_r', 'hand_l', 'foot_r', 'foot_l', 'head')}
-    for k, t in (('cs0', 1440), ('cs1', 720), ('repel', 140), ('coda', 0), ('ending', 1372)):
+    idle = {c: MAN['clips']['repel']['tick'][c][140] for c in ('hilt', 'tip', 'hand_r', 'hand_l', 'foot_r', 'foot_l', 'head')}
+    for k, t in (('cs0', 1440), ('cs1', 720), ('repel', 140), ('ending', 1372)):
         d = max(math.dist(MAN['clips'][k]['tick'][c][t], idle[c]) for c in idle)
         check(f'{k}: tick {t} is the avatar\'s idle (standing, the sword low)', d <= .002, f'{d}')
     check('idle: upright, the feet under the hips, the sword low in the right hand, the point forward and down', abs(idle['head'][0]) < .01 and abs(idle['head'][2]) < .01 and 1.7 < idle['head'][1] < 1.8
@@ -713,7 +710,7 @@ if want('face'):
     for y0, y1 in ((55.0, 100.0), (170.0, -170.0), (-30.0, 12.5)):
         w = world(1)
         run(w, 'rlk:char/cine/spawn', at=(STAGE[0], (y0, 0.0)))
-        run(w, 'rlk:char/cine/play', {'clip': 'coda'})
+        run(w, 'rlk:char/cine/play', {'clip': 'repel'})
         tick(w, 0)
         run(w, 'rlk:char/cine/face', {'yaw': y1})
         ys = []

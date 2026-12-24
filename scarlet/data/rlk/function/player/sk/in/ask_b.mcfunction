@@ -10,3 +10,5 @@ scoreboard players set @s dgBuf 0
 scoreboard players set #fq sk 0
 scoreboard players set #rdy sk 0
 execute if score #id sk matches 0 run scoreboard players set #gr sk 0
+# 누른 순간의 이동 키(기다렸다가 나가는 스킬의 방향: combat/face)
+function rlk:combat/key_mem

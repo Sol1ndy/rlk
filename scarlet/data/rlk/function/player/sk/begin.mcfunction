@@ -21,12 +21,11 @@ scoreboard players set #rdy sk 0
 scoreboard players set #hd sk 0
 tag @e[tag=rlk_skk] remove rlk_skk
 tag @e[tag=rlk_sk_tg] remove rlk_sk_tg
-# 조준선 쪽으로, 가까운 적이 있으면 그 적 쪽으로(평타와 같음). 쇼크 웨이브는 멀리 있는 적도
-execute unless entity @s[tag=rlk_body] if entity @e[tag=rlk_av,limit=1] run function rlk:view/face_lock
-execute unless entity @s[tag=rlk_body] if entity @e[tag=rlk_av,limit=1] run function rlk:view/lock
+# 나갈 쪽은 평타와 같다(사용자 12-24: 「스킬도 이동방향으로」): 누르고 있는 이동 키의 쪽, 없으면 가까운 적이나 몸이 보던 쪽. 쇼크 웨이브와 라이징 브레이크는 그쪽 멀리 있는 적도
+execute unless entity @s[tag=rlk_body] if entity @e[tag=rlk_av,limit=1] run function rlk:combat/face
 execute if score #id sk matches 4 unless entity @s[tag=rlk_body] if entity @e[tag=rlk_av,limit=1] run function rlk:player/sk/aim_far
 execute if score #id sk matches 6 unless entity @s[tag=rlk_body] if entity @e[tag=rlk_av,limit=1] run function rlk:player/sk/b2/aim
-# 단계마다: 클립 · 풀리는 틱 · 슈퍼아머의 끝 · 조준을 따라가는 틱
+# 단계마다: 클립 · 풀리는 틱 · 슈퍼아머의 끝 · 고른 적을 따라 도는 틱(vAimT)
 execute if score #id sk matches 1 if score #st sk matches 0 run function rlk:player/sk/s1/go
 execute if score #id sk matches 1 if score #st sk matches 1 run function rlk:player/sk/s1/go2
 execute if score #id sk matches 2 if score #st sk matches 0 run function rlk:player/sk/s2/go

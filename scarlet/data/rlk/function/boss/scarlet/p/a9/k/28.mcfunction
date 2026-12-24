@@ -1,5 +1,9 @@
 # A9 pattern tick 28
 execute at @s run function rlk:boss/scarlet/fx/snd/a9_cut
+execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] rotated as @s rotated ~ 0 positioned ~ 201.62 ~ run function rlk:boss/scarlet/fx/p/a9_burst
+execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] positioned ~ 201 ~ run function rlk:field/reeds/cut_5
+execute at @e[tag=rlk_body,limit=1] if entity @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1,distance=..3.4] run posteffect add @a[tag=player,limit=1] rlk:a9_burst
+execute at @e[tag=rlk_body,limit=1] unless entity @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1,distance=..3.4] run posteffect add @a[tag=player,limit=1] rlk:a9_far
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a9b6] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.6522f,0.6796f,0.2569f],left_rotation:[-0.5f,-0.4639f,-0.5f,-0.5337f],scale:[0.44f,0.44f,3.1295f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a9_25,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v3"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a9_25,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_v3"}}
@@ -22,7 +26,7 @@ execute at @s rotated as @s rotated ~ 0 positioned ~ ~1.1 ~ run function rlk:bos
 execute if score #ph hr matches 1 unless entity @s[tag=rlk_hr_ghost] run function rlk:boss/scarlet/rig/look/form/normal
 execute unless score #ph hr matches 1 unless entity @s[tag=rlk_hr_ghost] run function rlk:boss/scarlet/rig/look/form/normal
 execute at @s rotated as @s rotated ~ 0 positioned ^0.816 ^0.668 ^0.268 run function rlk:boss/scarlet/core/sw/rib
-execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 202 ~ run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a9","rlk_hr_tri","rlk_hr_trn","rlk_hr_tr_a9w0w"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.46f,0.46f,0f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_v0"}}}
-execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 202 ~ run tp @e[type=minecraft:item_display,tag=rlk_hr_trn] ~ ~ ~ ~ ~
+execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 201.58 ~ run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a9","rlk_hr_tri","rlk_hr_trn","rlk_hr_tr_a9w0w"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.46f,0.46f,0f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_v0"}}}
+execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 201.58 ~ run tp @e[type=minecraft:item_display,tag=rlk_hr_trn] ~ ~ ~ ~ ~
 execute as @e[type=minecraft:item_display,tag=rlk_hr_trn] store result entity @s transformation.scale[2] float 0.5 run scoreboard players get #a9_n hr
 tag @e[type=minecraft:item_display,tag=rlk_hr_trn] remove rlk_hr_trn

@@ -7,6 +7,7 @@ scoreboard players set #hzNoParry mb 1
 scoreboard players set #hzStr mb 2
 execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 201 ~ run function rlk:mboss/hz/line with storage rlk:hr core.dash
 execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run function rlk:boss/scarlet/core/hz_tag/kcut
+execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 201.75 ~ run function rlk:boss/scarlet/fx/p/cut_dash_k with storage rlk:hr core.dash
 scoreboard players operation #hzGrp mb = #mbGrp mb
 scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 3

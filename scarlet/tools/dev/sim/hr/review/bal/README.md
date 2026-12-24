@@ -13,7 +13,7 @@ PLAN = `HR/PLAN.md` (§4.8 targets, §5.1 pips, §4.1-§4.7 patterns, §7.4-§7.
 | `run_base.sh` | how `base_tachy.json` / `.log` were made: 0d65e87 snapshot (disk-guarded) → `tk` + `gd` presets → `analyze.py base` → snapshot deleted |
 | `run_hr.sh` | the same for 홍련: `bash run_hr.sh [<commit> [<label> [<preset>]]]` (default `wip/hr hr hr`) → batch → `reward_ev.py --dp` → snapshot deleted → `analyze.py hr` (`<label>_summary.log/json`, `<label>_reward_ev.log/json`) |
 | `lib/` | vendored, unchanged: `HR/tests/lib/{mcsim,fgsim,azsim,cmsim,hrsim}.py` (S3's harness; ScSim with the dash model) + `S:ap/balance/azfair_core.py` (the sim of record's agent); md5s at the end |
-| `base_tachy.json`, `base_tachy.log` | **the 타키 baseline**: 45 runs (0d65e87, `claude/exciting-pascal-ek1vuy`) + 6 Guardian runs |
+| `base_tachy.json`, `base_tachy.log` | **the 타키 baseline**: 45 runs (0d65e87, the work branch) + 6 Guardian runs |
 | `smoke_hr.json`, `smoke_hr.log` | **the 홍련 smoke run** (wip/hr 66dafec, seed 11, 6 runs) — proves the tool end to end; **NOT the final measurement** |
 | `smoke_reward_ev.json`, `.log` | reward_ev on the smoke runs — **NOT final** (one 2600-t walker run) |
 | `out/base_tachy/`, `out/gd/`, `out/hr_smoke/` | the raw run JSONs; `out/*_runs.log` one summary line per run, `out/*_guard.log` the snapshot / disk events |

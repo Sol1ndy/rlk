@@ -61,11 +61,7 @@ the cb suites.
 ## 3. Common
 Base `origin/wip/y`; branches `wip/y-cam`, `wip/y-player`; worktrees `$S/cb/wt_yc`, `$S/cb/wt_yp`; pack copies
 `cp -r $S/rp_rel5 $S/rp_y<c|p>` (`rp_rel5` = the 11-16 release pack); progress files `y<c|p>_progress.md`. Commit
-trailer (exactly; no model name anywhere else):
-```
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_019wi9c7roqDDkFi2TvFWw6G
-```
+trailer: exactly the one given by the lead.
 Gates as in the earlier rounds (the lanes' suites incl. test_body, test_contact, test_wi, test_vi, test_cam, test_seq,
 test_cine, test_actor, test_cb, chainparry, test_metro, ident_hr with a 'round Y …' allow group — extend test_cam D1's
 prefix tuple —, gen_check_hr; `check_mboss_pack` 0; loadcheck 0 with `Done (` — if the server hangs on stop after

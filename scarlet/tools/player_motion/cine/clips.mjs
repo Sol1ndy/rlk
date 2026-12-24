@@ -693,14 +693,6 @@ function ending(tr) {
   reachR(tr, 14, 305);
 }
 
-// coda: 120 t. The idle; the right forearm lifts a little as the gift arrives 44-56, back by 70.
-function coda(tr) {
-  tr.at(16, {br: 1}, 'l');
-  tr.mv(44, 56, {aR: [12, 0, -9, 36], sw: [-116, 0, 0]}, 'io');
-  tr.at(70, {aR: ARM.lowR, sw: SW_LOW}, 'io');
-  tr.mv(100, 120, {br: 0}, 'l');
-}
-
 const mk = (id, len, build, extra = {}) => ({id, len, build, handback: [len], ...extra});
 export const CLIPS = [
   mk('cs0', 1440, cs0, {grip: 'right hand, the point down until 1266', sync: [1290], slow: ['root 20-100', 'root 652-674'], slides: [[639, 641]], steps: [...CS0_PLANTS, 102, 658, 665, 672, 678, 1259, 1263, 1395, 1400, 1434, 1438],
@@ -711,11 +703,10 @@ export const CLIPS = [
     her: [[0, [0, 0, 9]], [6, [0, 0, 9]], [10, [0, 0, 2.25]], [34, [0, 0, 2.25]], [50, [0, 0, 9]]]}),
   mk('repel', 140, repel, {grip: 'two hands 0-30; left hand free 30-140 (on her wrist 36-48; the throw: the right fist with the sword hooked over her sword forearm 78-96, the left hand round her wrist 86-91)', two: [[0, 26]], slides: [[61, 68], [129, 139]], steps: [34, 38, 52, 68, 72, 102, 106, 128, 132, 138],
     beats: 'high guard at KR 0-4; holds 4-22; heaves 22-26; beats her blade aside 26-30; steps in 30-36; left hand on her wrist at KW 36-48; hilt strike at KH 49; lands and hops back to f -0.7 50-52 (round X); rising cut 56; level cut 62, round her right side 62-67 (r -1.0); behind her 68; hooks her arm over the right shoulder 70-76; the throw 78-96: the right fist over her sword forearm 78-96, the left hand round her wrist 86-91 (reaching 79-85, letting go 92-97), the hips back under her, the back bent, the head ducked left: she goes over the right shoulder, low (her pelvis 0.35 b over it at 88); lets go 96, straightens and steps back to f .95 96-108; the right knee up 108-118, waiting there to 127; kick at KK 129; back-flip 132-138; idle 140',
-    her: [[0, [0, 1, 1.4]], [6, [0, 0, 1.95]], [52, [0, 0, 1.1]], [68, [0, 0, 1.2]], [78, [0, 0, 1.2]], [88, [0.28, 1.4, 2.0]], [101, [0, 0, 3.0]], [108, [0, 1.76, 2.75]], [118, [0, 0.89, 2.52]], [129, [0, 0.8, 2.47]], [135, [0, 0, 8]], [140, [0, 0, 9]]]}),
+    her: [[0, [0, 0, 1.95]], [6, [0, 0, 1.95]], [52, [0, 0, 1.1]], [68, [0, 0, 1.2]], [78, [0, 0, 1.2]], [88, [0.28, 1.4, 2.0]], [101, [0, 0, 3.0]], [108, [0, 1.76, 2.75]], [118, [0, 0.89, 2.52]], [129, [0, 0.8, 2.47]], [135, [0, 0, 8]], [140, [0, 0, 9]]]}),
   mk('ending', 1372, ending, {cuts: [94, 166, 206, 222, 240, 256, 274, 292, 306, 378], grounded: [[378, 1372]],
     grip: 'right hand; two hands 56-58, 77-80, 190-204, 298-304; none from 578 on (the sword has gone)', two: [[56, 57], [77, 80], [190, 204], [298, 304]],
     slides: [[13, 30], [49, 56], [80, 94], [108, 174], [174, 175], [187, 189], [338, 341]], steps: [18, 24, 30, 54, 172, 187, 189, 338],
     beats: 'the ready stance 0; ducks under her cut and slips in 13-24; up, the sword over the shoulder 28-49; the clashes at KE2 56, KL2 62, KL3 70, KL4 74, KL5 77-80; knocked away 80-93; a turn over the hand 94-108, the slide to 120; the low run 122-165; the run in 166-174, coil, burst 181-187, the clash at KE5 190; in the air 206-305 (KA1 228, KA5 248, KA2 262, KA3 286, KA4 298-304); thrown apart, down at 338; crouched to 377; stands from 378; the sword up overhead 562-576, gone at 578, the arm down 588-604; nod 860; stands to 1372',
     her: [[0, [0, 0, 4.7]], [12, [0, 0, 4.7]], [19, [0, 0, 2.9]], [24, [0, 0, 2.9]], [32, [0, 0, 4.1]], [50, [0, 0, 4.1]], [54, [0, 0, 3.5]], [80, [0, 0, 3.5]], [90, [0, 0, 7.2]], [181, [0, 0, 11]], [187, [0, 0, 4.75]], [206, [0, 6.5, 4.75]], [306, [0, 5.5, 4.75]], [334, [0, 0, 10.5]], [378, [0, 0, 9]]]}),
-  mk('coda', 120, coda, {grip: 'right hand, sword low', beats: 'idle; the right forearm lifts a little 44-56, back by 70', her: [[0, [0, 0, 4.5]]]}),
 ];

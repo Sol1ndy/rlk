@@ -81,7 +81,7 @@ to be shown ahead of the cut. Ruling:
 ## 3. Common
 Base branch `origin/wip/w`; branches `wip/w-cam`, `wip/w-player`, `wip/w-boss`; worktrees `$S/cb/wt_w<c|p|b>`; pack
 copies `cp -r $S/rp_rel3 $S/rp_w<c|p|b>` (`rp_rel3` = the 11-12 release pack); progress files `w<c|p|b>_progress.md`.
-Gates, rules, saving and the final report as in `h_common.md` / `v_brief.md` §4 (the Fable 5.2 trailer). Nobody can
+Gates, rules, saving and the final report as in `h_common.md` / `v_brief.md` §4 (with its commit trailer). Nobody can
 run the client here: verify in the bytecode what you can, render and look at what you build, and list what only the
 user can check.
 
@@ -129,11 +129,8 @@ In t4: gauntlet 2 from ≈ 38 s, the repel cutscene ≈ 50–56 s, the ending fr
    (engravings / items that changed dash distance, cooldown or charges such as 질주; room traversal; boss patterns
    whose fairness assumed dash travel — check the balance sims' dodging agents) — list each and what became of it.
 
-## 5. Commit trailer from 11-12 03:40 KST (the session's model changed; this replaces v_brief §4's trailer for round W)
-```
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_019wi9c7roqDDkFi2TvFWw6G
-```
+## 5. Commit trailer from 11-12 03:40 KST (this replaces v_brief §4's trailer for round W)
+The one given by the lead.
 Commits made before this point keep the trailer they have.
 
 ## 6. Addendum (11-12 04:05 KST): the parry whiff ladder goes

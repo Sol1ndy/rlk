@@ -125,10 +125,17 @@ SPOTS = {
     # player who walked in): 2.0 b at +60 (their front right), else -60 / +90 / -90
     'over': ([('face', 60, 2.0), ('face', -60, 2.0), ('face', 90, 2.0), ('face', -90, 2.0)], 2.0,
              '2.0 b beside the player at +60 (the A8.3 leap adds the height)'),
-    'dv': ([('face', 0, 4.5), ('face', 30, 4.5), ('face', -30, 4.5), ('face', 0, 3.0)], 3.0,
-           'the A8.9 dive\'s reappearance: 4.5 b in front of the player (the caller adds DIVE_UP): in the F5 view, the whole wind-up'),
-    'land': ([('face', 0, 2.0), ('face', 90, 2.0), ('face', -90, 2.0)], 2.0,
-             'the A13 fail landing 2 b in front of the player (she dove from straight above them: not toward her)'),
+    'dv': ([('face', a, RE['A8.9']['dist']) for a in (-28, 28, 0, -50, 50)], RE['A8.9']['dist'],
+           f'the A8.9 blow into the ground: {num(RE["A8.9"]["dist"], 1)} b before the player, on their left (the avatar would hide her straight ahead; the bolt strikes on their right; '
+           'the caller adds DIVE_UP): there she is low under her hat until the lunge'),
+    'land': ([('tobody', 0, 2.0), ('face', 0, 2.0), ('face', 90, 2.0), ('face', -90, 2.0)], 2.0,
+             'the A8.9 lunge\'s end and the fail landing 2 b from the player: on her own side, else in front of them'),
+    # the grab's two leaps: she hangs in the player's picture, before them (else on her own side, else where she is)
+    # (4.16 / 4.17 b from the feet of the player; in 12-24b 3.81 / 3.94 b: the same skills of the player reach her as before)
+    'hang1': ([('face', 0, 3.4), ('face', 20, 3.4), ('face', -20, 3.4), ('tobody', 0, 3.4), ('face', 40, 3.4), ('face', -40, 3.4)], None,
+              '3.4 b in front of the player (the caller adds api.LEAP_H q)'),
+    'hang2': ([('face', 0, 3.0), ('face', 20, 3.0), ('face', -20, 3.0), ('tobody', 0, 3.0), ('face', 40, 3.0), ('face', -40, 3.0)], None,
+              '3 b in front of the player (the caller adds api.LEAP_H q2)'),
 }
 
 
@@ -225,8 +232,8 @@ def body_files(W):
                   '# on the floor. Idempotent.',
                   f'tag @s remove {TAG_GHOST}', api.rig('look/form/normal'), api.rig('look/blade/edge'), api.rig('state/normal'),
                   fn('g/ground')])
-    w('g/bolt', [f'# A decoration bolt here (@s any; the floor spot 3-6 b from the player): no hit box (PLAN §4.5, questions.md Q-A12).']
-      + S.fx('deco_bolt', [part(DUST['yellow'], 0.05, 1.6, 0.05, 0, 14), part('minecraft:electric_spark', 0.1, 1.2, 0.1, 0.05, 6)],
+    w('g/bolt', [f'# The bolt that answers the A8.9 blow, here (@s any; the floor spot 3-6 b from the player): no hit box (PLAN §4.5, questions.md Q-A12).']
+      + S.fx('sky_bolt', [part(DUST['yellow'], 0.05, 1.6, 0.05, 0, 14), part('minecraft:electric_spark', 0.1, 1.2, 0.1, 0.05, 6)],
              pos='positioned ~ ~ ~')
       + S.snd('deco_bolt', pos='positioned ~ ~ ~'))
 
@@ -429,7 +436,7 @@ def face_st():
 CONTACT = {'A8.1': 'g_ring', 'A8.2': 'g_rise', 'A8.3': 'g_leap_cut', 'A8.4': 'g_sweep', 'A8.5': 'g_x', 'A8.6': 'g_wrap',
            'A8.7': 'g_dome', 'A8.8': 'g_vert'}
 # the spot a move cuts from (the station; g/spot/<name>) and its height
-ST_SPOT = {'A8.3': ('over', 2.5)}
+ST_SPOT = {'A8.3': ('over', 1.6)}                 # (higher, she cuts from behind the HP bar and over the player's head)
 APPROACH_END = {'D1': 'side', 'D2': 'd2e', 'D3': 'side', 'D4': 'side'}
 ST_UP = {name: up for name, up in ST_SPOT.values()}               # the height of each station spot (g/st/<name>)
 ST_NAMES = sorted({'side'} | set(APPROACH_END.values()) | set(ST_UP))
@@ -439,13 +446,16 @@ APPROACH = ('D1', 'D2', 'D3', 'D4')
 TRAIL = {'D1': dict(len=125, near=12, short=85), 'D2': dict(len=65, near=7, short=45), 'D4': dict(len=105, near=10, short=65)}
 HANG_UP, HANG_T = 3.0, 3                          # A8.4: she springs straight up and hangs (PLAN §4.5)
 RISE_UP = 8.0                                     # A8.8: she rises 8 b up and out of view
-LEAP_UP, LEAP_T, LEAP_H = 2.5, 6, 30              # A8.3: mv/leap {t:6,h:30} over the player (gauntlets: to 2.5 b above them)
-DIVE_UP, DIVE_STOP = RE['A8.9']['up'], 1.0        # A8.9: DIVE_UP above the spot `dv` (in view), the dive to 1 b above the spot `land`
+LEAP_T, LEAP_H = 6, 5                             # A8.3: mv/leap {t:6,h:5} up to ST_SPOT: a flat arc, level at its end (falling there, the pieces of the blade's light come apart)
+CUE_LEAP = 3.0                                    # A8.3: her star stands this high over the floor, beside the way she takes up (like the stars of the other
+                                                  # cuts): on the blade where the leap ends it was behind the HP bar and behind her
+DIVE_UP = RE['A8.9']['up']                        # A8.9: DIVE_UP above the spot `dv` (over the frame), straight down onto it
+LUNGE_T, SWING_T = 4, 5                           # ... her body goes to the spot `land` in the last LUNGE_T ticks, the blade comes round in the last SWING_T
 RESTATION_T, DROP_T = 3, 2                        # the chain cuts' small glide to the station; A8.5's drop from the hang
-LAND_T = 2                                        # the fail: her landing from 1 b above the player (A8: on the impact point;
-#                                                   the lethal fail: 2 b in front of the player)
-# Decoration bolts (api.BOLTS): (bearing relative to the player's facing, distance 3-6 b) per bolt
-BOLT_AT = ((-60, 3.6), (75, 4.4), (-130, 5.2), (150, 5.8))
+LAND_T = 2                                        # the fail: she settles on her spot (A8: the push ring's middle; the lethal fail: 2 b in front of the player)
+# The bolt of the A8.9 blow (api.BOLTS): (bearing relative to the player's facing, distance 3-6 b)
+BOLT_AT = ((48, 5.2),)
+RINGS_IN, RING_T = {'a13': api.G2_STRIKES[-3:]}, 3  # the last three cuts of the 5 % sequence each draw a ring of light in
 EXTRA_VANISH = api.EXTRA_VANISH                    # g_ring does not end vanished: the vanish before D2's reappearance
 FAIL_END = 12                                     # G2: #done this long after a survived fail (-> the revive stance)
 
@@ -460,7 +470,7 @@ class Walk:
         self.clip_rows = [r for r in self.rows if r[2]]
         self.strikes = {r[3][2]: r for r in self.rows if r[3]}
         self.gauntlet = key in GAUNT
-        self.cuts, self.ribs, self.dive = [], [], None          # round W: the trail's hits and ribbons
+        self.cuts, self.ribs, self.dive, self.mute = [], [], None, ()   # round W: the trail's hits and ribbons, the ticks without a line
         self.forms = {}                                         # tick -> the form of the ghost's body from there on (forms_out)
 
     # ------------------------------------------------------------------ helpers
@@ -536,11 +546,11 @@ class Walk:
         out = B.Out()
         # (every move of her body in a gauntlet is a glide to a station or past the player: her pieces stay behind)
         B.trail(out, self.key, self.key, sh, t0, last, col_at, hot_at, fast={t: False for a, b, *_k in g.moves for t in range(a + 1, b + 1)},
-                reach=B.reaches(self.key, hits, sh))
+                reach=B.reaches(self.key, hits, sh), mute=self.mute)
         for n, (ta, tb, seg, dive) in enumerate(self.ribs):
             B.ribbon(out, self.key, f'{self.key}r{n}', sh, ta, tb, B.COL['purple'] if dive else B.COL['P'], seg=seg)
         for tt in sorted(out.t):
-            g.at(tt, out.t[tt])
+            g.at(min(tt, g.end_t), out.t[tt])              # (what is left of the lunge's pieces goes with the pattern's last tick)
         self.shown = sh
         GL.hit_lights(g.at, self.key, hits)
         self.forms_out(next(r[0] for r in self.rows if r[1] == 'A8.T'), next(r[0] for r in self.rows if r[1] == 'A8.9'))
@@ -638,7 +648,7 @@ class Walk:
             g.at(lk, face_st())
             g.snd(lp, 'g_leap', src=('plan', 'A8.3 breeze.jump at 3'))
             g.at(lp, st_recheck(self.st_name[s]), f'execute positioned as {ST_M} run function rlk:mboss/mv/leap {{t:{LEAP_T},h:{LEAP_H}}}')
-            g.moves.append((lp, s, 'leap beside the player (2.5 b up)'))
+            g.moves.append((lp, s, f'leap beside the player ({num(ST_SPOT[step][1], 1)} b up)'))
             self.rib(lp, s, seg=2)
             self.ends_vanished(t, clip, 'gone')
         elif step == 'A8.5':
@@ -673,25 +683,39 @@ class Walk:
             g.ev(end, 'rig', 'state/hidden', ('g_vert', 'gone'))
         self.contact_fx(step, s, clip, t)
 
-    def s_dive(self, t):                              # A8.9: normal colours, 6 b above the player, the dive (the judge)
+    def s_dive(self, t):                              # A8.9: normal colours, out of the sky into the ground, low under the hat, the lunge (the judge)
         g = self.gb
-        dv, hit = t + E('g_dive', 'dive'), t + E('g_dive', 'hit')
+        slam, lunge, hit = (t + E('g_dive', k) for k in ('slam', 'lunge', 'hit'))
+        go, swing = hit - LUNGE_T, hit - SWING_T
+        assert lunge < swing < go
         g.play(t, 'g_dive')
         g.look(t, 'form', 'normal', ('g_dive', 'appear'))
         g.at(t, f'tag @s remove {TAG_GHOST}')
         g.ev(t, 'tag', 'ghost-', ('g_dive', 'appear'))
-        # round V (v_brief §3 VB 4): she reappears IN the F5 view, DIVE_UP over the spot `dv` 4.5 b before the player, the blade
-        # raised, for the whole wind-up (the clip's 15 t), the plunge's way drawn from her blade to the player (the head lands on
-        # the judge tick); the dive ends 1 b over the spot `land` 2 b before the player, never on them
+        # out of the sky: DIVE_UP over the spot `dv` before the player's feet, above the frame, head first, straight down in 3 t. The blow meets the
+        # ground, never the player: no hazard, no star, no mark; light, dust and the bolt at their right answer it
         g.at(t - 1, tp_spot('dv', DIVE_UP))
-        g.fx(t, 'ghost_burst', puff_fb(c='white'), at_body(1.1), src=('g_dive', 'appear'))
-        g.moves.append((t - 1, t - 1, f'reappear {num(DIVE_UP, 1)} b up, 4.5 b before the player'))
-        g.snd(dv, 'g_dive', src=('g_dive', 'dive'))
-        g.at(dv, glide_spot('land', hit - dv, DIVE_STOP))
-        g.moves.append((dv, hit, 'dive to 1 b above the spot before the player'))
+        g.moves.append((t - 1, t - 1, f'reappear {num(DIVE_UP, 1)} b up, {num(RE["A8.9"]["dist"], 1)} b before the player'))
+        g.at(t, f'execute at @s positioned ~ {CY} ~ run function rlk:mboss/mv/glide {{t:{slam - t}}}')
+        g.moves.append((t, slam, 'down onto the ground before the player'))
         P1F.sw_runtime(g.W)
-        # round W: the plunge's trail (its ribbon behind her, the blade's pieces); round V's line to the player is gone
-        self.rib(dv, hit, dive=True)
+        self.rib(t, slam)
+        self.mute = range(slam, slam + 4)               # (the blow's light covers the way of the sword out of the ground)
+        floor = f'at @s positioned ~ {CY + api.MARK_H} ~ rotated as {PL} rotated ~ 0'
+        g.fx(slam, 'slam', [part(DUST['magenta'], 1.4, 0.3, 1.4, 0, 40), part('minecraft:flash{color:[1.0,0.85,1.0,1.0]}', 0, 0, 0, 0, 1)], floor, src=('g_dive', 'slam'))
+        g.at(slam, S.reeds('cut_2'), S.kick(16))
+        g.snd(slam, 'a4_impact', src=('g_dive', 'slam'))
+        # low under her hat, 14 t before the judge: she turns with the player
+        g.rng(slam + 1, go - 1, f'function rlk:mboss/mv/turn {{max:{TRK["deg"]}}}')
+        # the gauge is empty: the lunge is met by the player's blade (the counter scene), so the star and the bell of a blow that can be parried stand
+        # over her as before every cut; with a segment left nothing turns it away, and nothing says so
+        g.at(lunge, [S.gate(f'if score {api.GAUGE_FP} {OBJ} matches ..0', ln) for ln in S.cue(B.cue_point('g_dive', E('g_dive', 'lunge')))])
+        g.ev(lunge, 'cue', 'parry (gauge 0)', ('g_dive', 'lunge'))
+        # the lunge: to 2 b from the player, on the floor, the blade round from behind her left
+        g.snd(swing, 'g_dive', src=('g_dive', 'lunge'))
+        g.at(go, S.kick(10), glide_spot('land', LUNGE_T))
+        g.moves.append((go, hit, 'the lunge to 2 b before the player'))
+        self.rib(swing, hit, dive=True)
         self.dive = (hit, B.Swing('g_dive', E('g_dive', 'hit')), B.COL['purple'], 'purple', None, t)
 
     def s_judge(self, jt):
@@ -702,7 +726,7 @@ class Walk:
         g.ev(jt, 'hud', 'warn0', 'JUDGE_T')
         g.at(jt, S.gate(f'if score #gres {OBJ} matches 2', fn(f'p/{key}/fail')))
         # gauge 0 (#gres 1): no hazard; #done in this tick: the core starts seq/repel {at} at once (REPEL_T = JUDGE_T; the
-        # repel's first frames are the gold deflect: she is 1 b above the player in normal colours, the dive's last pose)
+        # repel's first frames are the gold deflect: she is 2 b from the player in normal colours, the lunge's last pose)
         g.end(jt, cond=f'if score #gres {OBJ} matches 1')
         # the fail branch by the gauntlet's switch (hr_design §2.4): lethal = the instant death staged as 홍련일섬 (G2 by
         # default; G1 with ULT60_LETHAL), else the 500 per-mille dive hit (G1 by default). #done: G1 at FAIL60_P2_T (-> P2),
@@ -722,7 +746,6 @@ class Walk:
                      '# as 홍련일섬: the pink-white flash, the scarlet line across the player\'s view (yaw 90, as CS1) rising 13 deg',
                      '# toward their right through their chest, the petal burst, the slash; ult/fatal as the player (through i-frames,',
                      '# parries and shields). She lands 2 b in front of the player (g_reform).']
-                    + [x for x in (K.ovl('pinkwhite', 0, 3, 8),) if x]
                     + [x for x in (K.fixed('keep_on'),) if x]
                     + S.fx('scarlet_line', [part(DUST['crimson'], 3.0, 0.05, 0.05, 0, 60)], pos=f'{AVATAR} {at_player(1.3)}',
                            len=600, yaw=90, roll=13)
@@ -730,23 +753,21 @@ class Walk:
                     + S.fx('petal_burst', [part('minecraft:cherry_leaves', 1.2, 0.8, 1.2, 0.05, 40)], pos=at_player(1.0), r=20)
                     + [x for x in (K.fixed('keep_off'),) if x]
                     + S.snd('fatal_slash', pos=f'at {PLAYER}')
-                    + [f'execute as {PL} at @s run {api.shield("fatal")}', api.play('g_reform'), FACE] + glide_spot('land', LAND_T))
+                    + [f'execute as {PL} at @s run {api.shield("fatal")}']
+                    + [x for x in (K.ovl('pinkwhite', 0, 3, 8),) if x]      # (after the blow: player/death/start clears the title of its tick)
+                    + [api.play('g_reform'), FACE] + glide_spot('land', LAND_T))
             g.ev(jt, 'fail', 'fatal', 'JUDGE_T')
         else:
-            fail = [f'# {key.upper()} fail (#gres 2 at T + {jt}; not lethal: ULT{60 if key == "a8" else 5}_LETHAL {lethal}; @s = the body): the dive lands on the',
+            fail = [f'# {key.upper()} fail (#gres 2 at T + {jt}; not lethal: ULT{60 if key == "a8" else 5}_LETHAL {lethal}; @s = the body): the lunge strikes the',
                     f'# player: ult/fail60 at the player\'s floor spot ({api.FAIL60_PM} per mille, never kills); round X (x_brief cause 6): her',
                     f'# landing point first (g/spot/land, 2 b from the player), the push ring centred THERE (ult/fail60_push: straight away',
                     f'# from her to {num(api.FAIL60_PUSH[2], 1)} b; it was centred on the player and sent them toward the arena start, through her when',
-                    f'# they faced it); she lands there (from 1 b above it in {LAND_T} t), g_reform.',
+                    f'# they faced it); she settles there in {LAND_T} t, g_reform.',
                     spot('land'),
                     f'execute at {PLAYER} positioned ~ {CY} ~ run {api.shield("fail60")}',
                     f'execute at {SPOT_M} run {fn("ult/fail60_push")}', api.play('g_reform'), FACE,
                     f'execute positioned as {SPOT_M} run function rlk:mboss/mv/glide {{t:{int(LAND_T)}}}', KILL_SPOT]
             g.ev(jt, 'fail', 'fail60', 'JUDGE_T')
-            from . import shield as SH
-            col = B.SEL.format(SH.FAIL_COL_TAG)
-            g.at(jt + SH.FAIL_COL_T, f'kill {col}')
-            g.cancel_lines.append(f'kill {col}')
         g.W.w(f'p/{key}/fail', fail)
         g.at(jt + E('g_reform', 'end'), S.gate(f'if score #gres {OBJ} matches 2', api.play('idle2')))
         g.end(api.FAIL60_P2_T if key == 'a8' else jt + FAIL_END)
@@ -797,12 +818,16 @@ class Walk:
             if c:
                 cl, ct = self.cut_clip[c[2]]
                 cp = B.cue_point(cl, max(0, B.swing_of(cl, 'hit').a))
+                if self.st_name[c[2]] in ST_UP:
+                    cp = (cp[0], CUE_LEAP - ST_UP[self.st_name[c[2]]], cp[2])
                 g.cut(c, 1 if self.gauntlet else 0, step, cue_pos=f'at {ST_M} positioned {B.car(cp)}')
         for t in EXTRA_VANISH.get(key, ()):
             g.fx(t, 'ghost_burst', puff_fb(), at_body(0.95), src=('script', 'vanish'))
             self.scatter(t)
             g.at(t, hide())
             g.ev(t, 'rig', 'state/hidden', ('script', 'vanish'))
+        for s in RINGS_IN.get(key, ()):                      # a ring flies in and joins the cut that lands RING_T later
+            g.fx(s - RING_T, 'ring_in', [part(DUST['magenta'], 0.8, 0.8, 0.8, 0, 12)], at_cut(s, 1.15), src=('script', f'cut {s}'))
         if self.gauntlet:
             for i, bt in enumerate(api.BOLTS[key]):
                 b, d = BOLT_AT[i % len(BOLT_AT)]
@@ -810,7 +835,7 @@ class Walk:
                 g.at(bt, keep or None,
                      f'execute at {PLAYER} rotated as {PL} rotated ~{num(b, 1)} 0 positioned ^ ^ ^{num(d, 2)} positioned ~ {CY} ~ run '
                      f'{fn("g/bolt")}', (K.fixed('keep_off') if keep else None))
-                g.ev(bt, 'fx', 'deco_bolt', ('BOLTS', i))
+                g.ev(bt, 'fx', 'sky_bolt', ('BOLTS', i))
                 g.ev(bt, 'snd', 'deco_bolt', ('BOLTS', i))
             g.cancel_lines += S.hud('warn', on=0)
         self.trail()
@@ -890,11 +915,12 @@ def build_mx(W):
     pb.motions.append((go, x, 'streak'))
     pb.hit(0, tell_from=0, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~')
     P1F.rib(pb, go, x, 0)
-    pb.at(x, S.snd('g_x'))
+    pb.at(x, S.snd('g_x'), S.reeds('cut_5', f'at {S.LOCK_M}'),
+          S.fx('moon_cross', pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~'))      # (gone before the dome's gold star)
     P1F.cam_clear(pb, x + 1)
     pb.track(x + 1, dome - S.LOCK, TRK['deg'])
     pb.hit(1, tell_from=x)
-    pb.at(dome, S.snd('g_dome'))
+    pb.at(dome, S.snd('g_dome'), S.reeds('cut_5'), S.fx('moon_dome', pos=S.AT_BODY))
     pb.pp_window(dome)
     P1F.tail(pb, dome, end)
     return _finish(pb, key)
@@ -902,9 +928,9 @@ def build_mx(W):
 
 # ------------------------------------------------------------------------------------------------- NB 낙월 사선
 def build_nb(W):
-    """The falling-moon bands (video P-n): she leaps 5 b up and <= 6 b toward the player, hangs, and cuts three long
-    diagonal bands through the player's locked spot (each lock 7 t before its band, the cue there), then lands. In the air
-    2-46 (44 t: the ceiling of hr_design §8.5)."""
+    """The falling moons (video P-n): she rises 2.2 b to a place 4.2 b before the player (<= 6 b toward them, back if they stand nearer), hangs
+    there in their view, and throws three giant crescents from the sky down on the player's locked spot (each lock 7 t before its strip, the
+    cue there; the strips are what hits), then lands. In the air 2-46 (44 t: the ceiling of hr_design §8.5)."""
     g_files(W)
     key = 'nb'
     pb = PB(key, W)
@@ -912,20 +938,23 @@ def build_nb(W):
     leap, apex, land = E(key, 'leap'), E(key, 'apex'), E(key, 'land')
     bs = [E(key, f'b{i}') for i in (1, 2, 3)]
     end = api.PAT_END[key]
-    h, travel = api.LEAP_H[key], api.NB_TRAVEL
+    h, travel, short = api.LEAP_H[key], api.NB_TRAVEL, int(round(api.NB_SHORT * 10))
     ln, wd = api.HITS[key][0][3]
     assert land - leap <= api.AIR_MAX
     w = W.w
     w(f'p/{key}/leap', [
-        f'# NB leap (@s = the body, tick {leap}): the floor point <= {num(travel)} b toward the player (3 b short of them; probe),',
-        f'# then a rise of {num(h)} b to above it in {apex - leap} t.',
+        f'# NB leap (@s = the body, tick {leap}): the floor point {num(api.NB_SHORT - .5)} .. {num(api.NB_SHORT)} b short of the player (<= {num(travel)} b toward them, or back from',
+        f'# them; probe), then a rise of {num(h)} b to above it in {apex - leap} t.',
         'function rlk:mboss/mv/dist',
         f'scoreboard players operation #t {OBJ} = #mbDist mb',
-        f'scoreboard players remove #t {OBJ} 30',
+        # (the probe goes in half blocks: rounded up, she hangs at most `short` from the player, never up to 0.5 b farther than their skills reach)
+        f'scoreboard players remove #t {OBJ} {short - 4}',
+        f'execute if score #mbDist mb matches ..{short - 1} run {sset("#t", short)}',
+        f'execute if score #mbDist mb matches ..{short - 1} run scoreboard players operation #t {OBJ} -= #mbDist mb',
         f'scoreboard players operation #t {OBJ} /= #c5 {OBJ}',
-        f'execute if score #t {OBJ} matches ..-1 run {sset("#t", 0)}',
         f'execute if score #t {OBJ} matches {int(travel * 2) + 1}.. run {sset("#t", int(travel * 2))}',
-        f'execute at @s facing entity {PLAYER} feet rotated ~ 0 run {fn("core/dash/probe")}',
+        f'execute if score #mbDist mb matches {short}.. at @s facing entity {PLAYER} feet rotated ~ 0 run {fn("core/dash/probe")}',
+        f'execute if score #mbDist mb matches ..{short - 1} at @s facing entity {PLAYER} feet rotated ~180 0 run {fn("core/dash/probe")}',
         f'execute positioned as {S.PROBE_M} positioned ~ {CY + h} ~ run function rlk:mboss/mv/glide {{t:{apex - leap}}}',
         f'kill @e[type=minecraft:marker,tag={S.PROBE_T}]'])
     pb.at(0, FACE, api.play(key))
@@ -941,11 +970,19 @@ def build_nb(W):
         pb.at(lk, P1F.lock_fn(pb, key), FACE_LOCK)
         yaw = api.NB_YAW[i]
         org = f'at {S.LOCK_M} rotated as @s rotated ~{yaw} 0 positioned ^ ^ ^-{num(ln / 2)}'
-        pb.hit(i, tell_from=0 if i == 0 else prev, pos=f'{org} positioned ~ {CY} ~', kbdir=P1F.KB_FROM_HER)
-        # round W: the blade's trail (P1F.trail_of); round V's standing line through the locked spot from the lock on is gone
-        pb.at(t, S.fx('qi_beam', [part(DUST['lilac'], 0.5, 0.3, 4.0, 0, 40), part(DUST['white'], 0.3, 0.2, 3.0, 0, 12)],
-                      pos=f'at {S.LOCK_M} rotated as @s rotated ~{yaw} 0 positioned ~ ~0.6 ~', len=int(ln * 10)), S.snd('g_sweep'))
+        # (the star stands inside the moon before, not on its bright end)
+        pb.hit(i, tell_from=0 if i == 0 else prev, pos=f'{org} positioned ~ {CY} ~', kbdir=P1F.KB_FROM_HER, cue_pos=B.cue_beside(key, lk, (0, -1, 1)[i]))
+        # the strip that hits: a thin white-pink heart in a pale area, under the moon's end
+        pb.at(t, S.fx('moon_strip', pos=f'at {S.LOCK_M} rotated as @s rotated ~{yaw} 0 positioned ~ {num(CY + api.MARK_H + 0.03)} ~'), S.snd('g_sweep'))
+        # the moon she throws down: its first piece in the sky as the blade starts, all of it on the hit
+        pb.at(t - 1, S.fx('moon_rise', pos=S.AT_BODY, c=i + 1))
+        pb.at(t, S.fx('moon_fall', pos=S.AT_BODY, c=i + 1))
         prev = t + 1
+    # the third one lights the ground up wide
+    pb.at(bs[-1], S.fx('light', pos=f'at {S.LOCK_M} positioned ~ {num(CY + api.MARK_H + 0.01)} ~', r=58, c=1))
+    # threads of silk that run round her while she hangs
+    for i, t in enumerate(range(apex, land - 2, 6)):
+        pb.at(t, S.fx('moon_silk', pos=S.AT_BODY, c=i % 5 + 1))
     # she drops to the floor below after the last band and lands at `land`
     pb.at(bs[-1], f'execute at @s positioned ~ {CY} ~ run function rlk:mboss/mv/glide {{t:{land - bs[-1]}}}')
     pb.motions.append((bs[-1], land, 'land'))
@@ -962,8 +999,12 @@ def build_q(W):
     knockback: HA-08, the throw is her pose and only the pillar, the chain's last hit, pushes). The grab strikes after the module tick, so the branch is taken at api.Q_AIR_T0 (21): missed /
     perfect-dodged / left the disc -> she reforms, the end at api.Q_MISS_END; landed -> q_air from 21: she rises, the
     diagonal beam (cue, parryable), the dive (cue, parryable), a second leap, the purple star, the sky mark on the locked
-    spot (a line from the sky and a short line at the feet: never an area) and the pillar (unparriable). The player stays on
-    the ground and in control."""
+    spot (a line from the sky and a line at the feet: never an area) and the pillar (unparriable). The player stays on
+    the ground and in control.
+    What is seen: an opaque ghost with two bands of silk dashes in (16-19) and is flesh again as she takes hold; from the hold she kicks herself off
+    with a whole turn (24-27) and hangs before the player; she draws a ball of light together (38), cuts the beam out of it and is gone (GONE) while
+    three thin beams cross the place it struck (no hits; over before the dive's star), comes together again for the dive, and the second time hangs
+    there as a ghost until the pillar."""
     g_files(W)
     key = 'q'
     pb = PB(key, W)
@@ -974,6 +1015,15 @@ def build_q(W):
     HIT, MISS = f'if score #q_hit {OBJ} matches 1', f'unless score #q_hit {OBJ} matches 1'
     dmax = api.DASH_LEN[key]
     h1, h2 = api.LEAP_H['q'], api.LEAP_H['q2']
+    GONE = (A('beam') + 2, A('lock2') - 2)     # she is not seen from .. until: between the beam's cut and the dive's star
+    look = lambda v: gh([api.rig(f'look/form/{v}')])      # noqa: E731
+    W.w(f'p/{key}/pause', [f'# Q paused (the player is dead or gone; @s = the body): she is hidden from tick {GONE[0]} to {GONE[1]}, and the pause can last: she is shown where she hangs.',
+                           f'execute if score @s hrRigS matches 1 run {fn(f"p/{key}/show")}'])
+    W.w(f'p/{key}/show', ['# Q (@s = the body): the hidden rig again, now (nothing ticks it while the fight stands still), in the pose of the tick it stopped at',
+                          '# (state/normal alone starts the clip again from its tick 0).', api.rig('state/normal'),
+                          f'scoreboard players operation @s hrRigT = #pt {OBJ}', f'scoreboard players remove @s hrRigT {T0 + 1}', f'execute at @s run {api.rig("tick")}'])
+    W.w(f'p/{key}/resume', [f'# Q goes on (@s = the body): hidden again until tick {GONE[1]} when it was paused there.',
+                            f'execute if score #q_hit {OBJ} matches 1 if score #pt {OBJ} matches {GONE[0]}..{GONE[1] - 1} run {api.rig("state/hidden")}'])
     assert lock == grab - S.LOCK
     w = W.w
     gh = lambda ls: [S.gate(HIT, x) for x in ls if x]      # noqa: E731
@@ -1006,16 +1056,23 @@ def build_q(W):
         'tp @s ^ ^ ^0.5',
         f'scoreboard players add #t2 {OBJ} 1',
         f'execute at @s run {fn(f"p/{key}/lstep")}'])
-    pb.at(go, fn(f'p/{key}/lunge'), S.snd('g_dash'),
-          S.fx('ghost_trail', [part(DUST['lilac'], 0.3, 0.4, 0.3, 0, 12)], pos=at_body(0.95), len=int(dmax * 10)))
+    pb.at(go, fn(f'p/{key}/lunge'), S.snd('g_dash'))
+    for i in range(grab - go):
+        pb.at(go + i, S.fx('silk_dash', pos=at_body(0.9), c=1 + i % 4))
+    for t in (go, go + 2):
+        pb.at(t, GL.ground(1.6, 3))
     pb.motions.append((go, grab, 'ghost lunge'))
     pb.hit(0, tell_from=0, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', kbdir=1)
     P1F.rib(pb, go, grab, 0)
-    pb.at(grab, api.rig('look/form/normal'), f'tag @s remove {TAG_GHOST}',
-          S.fx('claw_streaks', [part(DUST['lilac'], 0.6, 1.0, 0.6, 0, 16)], pos=f'at {S.LOCK_M} positioned ~ {CY + 1} ~', r=12))
+    pb.at(grab, api.rig('look/form/fade1'), f'tag @s remove {TAG_GHOST}', S.fx('grains', puff_fb(n=20), pos=at_body(0.8)))
+    for i, v in enumerate(('fade2', 'fade3', 'fade3', 'normal'), 1):
+        pb.at(grab + i, api.rig(f'look/form/{v}'))
     # ---- the branch (the grab's result is this tick's #hpp: the hits of hers the core read)
     pb.at(T0, f'execute if score #hpp {OBJ} matches 1.. run {sset("#q_hit", 1)}',
-          S.gate(MISS, api.play('g_reform')), S.gate(HIT, api.play('q_air')), gh(S.snd('thrown')))
+          S.gate(MISS, api.play('g_reform')), S.gate(HIT, api.play('q_air')), gh(S.snd('thrown')),
+          # (behind the back of the one she holds: away from her)
+          gh(S.fx('grab_sparks', [part('minecraft:electric_spark', 0.3, 0.3, 0.3, 0.4, 16)],
+                  pos=f'at {PLAYER} positioned ~ ~1.1 ~ facing entity @s feet rotated ~180 0')))
     turn = f'function rlk:mboss/mv/turn {{max:{TRK["deg"]}}}'
     pb.rng(T0 + 1, api.Q_MISS_END - 1, S.gate(MISS, turn))
     pb.at(T0 + E('g_reform', 'end'), S.gate(MISS, fn('ai/tail')))
@@ -1026,29 +1083,40 @@ def build_q(W):
         A(k) for k in ('rise', 'apex', 'dive', 'hit', 'leap', 'apex2', 'lock3', 'pillar', 'drop', 'land2'))
     beam = A('beam')
     assert hit - rise <= api.AIR_MAX and land2 - leap2 <= api.AIR_MAX
-    pb.at(rise, gh(S.kick(12)), gh([f'execute at @s positioned ~ {CY + h1} ~ run function rlk:mboss/mv/glide {{t:{apex - rise}}}']),
-          gh(S.snd('leap')), gh(S.fx('afterimage', pos=at_body(1.2), len=20)))
+    # the arc is high enough to pass over the player when she took hold of them from behind
+    pb.at(rise, gh(S.kick(12)), gh(S.fx('wind_threads', pos=S.AT_BODY + f' positioned ~ {CY} ~')), gh(leap_spot('hang1', apex - rise, 16, h1)),
+          gh(S.snd('leap')))
+    pb.at(rise + 2, gh(S.fx('kick_ring', [part('minecraft:electric_spark', 0.7, 0.2, 0.7, 0.4, 12)], pos=at_body(0.9))))
+    pb.rng(rise + 1, apex - 1, S.gate(HIT, 'function rlk:mboss/mv/turn {max:34}'))
     pb.motions.append((rise, apex, 'rise'))
     pb.rng(apex, A('lock1') - 1, S.gate(HIT, f'function rlk:mboss/mv/turn {{max:20}}'))
-    pb.at(A('lock1'), gh([P1F.lock_fn(pb, key), FACE_LOCK]))
-    ln, wd = api.HITS[key][1][3]
-    pb.hit(1, tell_from=T0, t=beam, cond=HIT, pos=f'at @s positioned ~ {CY} ~ facing entity {S.LOCK_M} feet rotated ~ 0')
-    pb.at(beam, gh(S.fx('qi_beam', [part(DUST['lilac'], 0.4, 1.5, 0.4, 0, 40)],
-                        pos=f'at @s positioned ~ ~0.8 ~ facing entity {S.LOCK_M} feet', len=int(ln * 10))), gh(S.snd('g_rise')))
+    pb.at(A('lock1'), gh([P1F.lock_fn(pb, key), FACE_LOCK]), look('ghost_far'))
+    pb.at(A('lock1') + 2, look('ghost'), gh(S.fx('silk_ring', puff_fb(n=20), pos=at_body(0.95))), gh(S.snd('g_tell')))
+    pb.hit(1, tell_from=T0, t=beam, cond=HIT, pos=f'at @s positioned ~ {CY} ~ facing entity {S.LOCK_M} feet rotated ~ 0', cue_pos=B.cue_beside('q_air', E('q_air', 'lock1')))
+    pb.at(beam, gh(S.fx('cross_beam', [part(DUST['lilac'], 0.4, 1.5, 0.4, 0, 40)], pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY + 1} ~', c=4)), gh(S.snd('g_rise')))
     pb.rng(beam + 1, A('lock2') - 1, S.gate(HIT, f'function rlk:mboss/mv/turn {{max:20}}'))
+    pb.at(GONE[0], gh(hide()))
+    for i in range(3):
+        pb.at(beam + 2 + 2 * i, gh(S.fx('cross_beam', pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY + 1} ~', c=1 + i)))
+    # (state/normal starts the running clip again from its tick 0: its clock goes back to the pattern's, and the grip of its tick 28, which fell into the gap)
+    pb.at(GONE[1], gh([api.rig('state/normal'), fn('rig/m/forearm_r/grip'), f'scoreboard players set @s hrRigT {GONE[1] - T0 - 1}']), look('ghost'), gh(S.fx('grains', puff_fb(n=20), pos=at_body(0.9))))
+    for i, v in enumerate(('fade1', 'fade2', 'fade3', 'normal'), 1):
+        pb.at(GONE[1] + i, look(v))
     pb.at(A('lock2'), gh([P1F.lock_fn(pb, key), FACE_LOCK]))
     pb.at(dive, gh([P1F.near(P1F.LAND_SHORT, hit - dive)]), gh(S.snd('g_dive')),
           gh(S.fx('afterimage', pos=at_body(1.2), len=30)))
-    pb.motions.append((dive, hit, 'dive'))
-    pb.hit(2, tell_from=beam, t=hit, cond=HIT, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~')
+    pb.motions.append((dive, hit, 'plunge'))
+    pb.hit(2, tell_from=beam, t=hit, cond=HIT, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', cue_pos=B.cue_beside('q_air', E('q_air', 'lock2')))
     P1F.rib(pb, dive, hit, 2, cond=HIT)
-    pb.at(hit, gh(S.fx('dive_impact', [part(DUST['lilac'], 1.0, 0.1, 1.0, 0, 30)], pos=f'at {S.LOCK_M} positioned ~ {CY + api.MARK_H} ~', r=26)),
-          gh(S.snd('a4_impact', pos=f'at {S.LOCK_M}')))
+    pb.at(hit, gh(S.fx('fire_burst', [part('minecraft:flame', 1.0, 0.4, 1.0, 0.1, 30)], pos=f'at {S.LOCK_M} positioned ~ {CY + 1} ~')),
+          gh(S.reeds('cut_2', f'at {S.LOCK_M}')), gh(S.kick(26, f'at {S.LOCK_M}')), gh(S.snd('a4_impact', pos=f'at {S.LOCK_M}')))
     P1F.cam_clear(pb, hit + 1, cond=HIT)
     pb.rng(hit + 1, leap2 - 1, S.gate(HIT, turn))
-    pb.at(leap2, gh(S.kick(12)), gh([f'execute at @s positioned ~ {CY + h2} ~ run function rlk:mboss/mv/glide {{t:{apex2 - leap2}}}']),
-          gh(S.snd('leap')), gh(S.fx('afterimage', pos=at_body(1.2), len=20)))
+    pb.at(leap2, gh(S.kick(12)), gh(S.fx('wind_threads', pos=S.AT_BODY + f' positioned ~ {CY} ~')), gh(leap_spot('hang2', apex2 - leap2, 12, h2)),
+          gh(S.snd('leap')))
+    pb.rng(leap2 + 1, apex2 - 1, S.gate(HIT, 'function rlk:mboss/mv/turn {max:34}'))
     pb.motions.append((leap2, apex2, 'leap'))
+    pb.at(leap2 + 3, look('ghost'), gh(S.fx('grains', puff_fb(n=20), pos=at_body(0.9))))
     pb.rng(apex2, lock3 - 1, S.gate(HIT, f'function rlk:mboss/mv/turn {{max:20}}'))
     # the sky mark at the lock tick: the video's only ground mark, a line (never an area)
     pb.at(lock3, gh([P1F.lock_fn(pb, key), FACE_LOCK]),
@@ -1056,7 +1124,11 @@ def build_q(W):
                   pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~')))
     pb.hit(3, tell_from=hit, t=pillar, cond=HIT, pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', kbdir=P1F.KB_FROM_HER)
     pb.at(pillar, gh(S.fx('sky_pillar', [part(DUST['white'], 0.5, 6.0, 0.5, 0, 80), part(DUST['magenta'], 0.8, 0.3, 0.8, 0, 20)],
-                          pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', r=24)), gh(S.snd('sky_pillar', pos=f'at {S.LOCK_M}')))
+                          pos=f'at {S.LOCK_M} rotated as @s positioned ~ {CY} ~', r=24)),
+          gh(S.fx('sky_burst', pos=f'at {S.LOCK_M} rotated as @s positioned ~ {num(CY + api.MARK_H, 2)} ~')), gh(S.snd('sky_pillar', pos=f'at {S.LOCK_M}')))
+    pb.at(pillar - 1, look('ghost_cut'))
+    for i, v in enumerate(('ghost', 'fade1', 'fade2', 'fade3', 'normal')):
+        pb.at(pillar + 2 + i, look(v))
     pb.at(drop, gh([f'execute at @s positioned ~ {CY} ~ run function rlk:mboss/mv/glide {{t:{land2 - drop}}}']))
     pb.motions.append((drop, land2, 'drop'))
     end = T0 + 90
@@ -1069,8 +1141,8 @@ def build_q(W):
     # the trail: q_grab until the branch (both), q_air when the grab landed (the q_air ribbon follows its own clip)
     P1F.spec(pb, only=(0,), t_hi=T0 - 1)
     # (its cards are summoned from the tick of the branch on: a tick earlier #q_hit is not set yet and none would come)
-    P1F.spec(pb, segs=[(0, 'q_grab'), (T0, 'q_air')], only=(1, 2, 3), t_lo=T0 + 1, cond=HIT)
-    pb.ribs[-1]['shown'] = B.Shown([(0, 'q_grab'), (T0, 'q_air')], last=end)
+    P1F.spec(pb, segs=[(0, 'q_grab'), (T0, 'q_air')], only=(1, 2, 3), t_lo=T0 + 1, cond=HIT, hidden=(GONE,))
+    pb.ribs[-1]['shown'] = B.Shown([(0, 'q_grab'), (T0, 'q_air')], (GONE,), last=end)
     return _finish(pb, key)
 
 

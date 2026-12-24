@@ -1,0 +1,3 @@
+# HCUT pattern tick 18
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_hcut","rlk_hr_trr","rlk_hr_tro","rlk_hr_trb","rlk_hr_tr_hcutb19"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.4875f,0.5089f,-0.2149f],left_rotation:[-0.5997f,0.6509f,-0.3747f,0.2763f],scale:[0f,0f,0f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_band_y","minecraft:custom_model_data":{colors:[16776700]}}}}
+scoreboard players set #sw_o hr 1

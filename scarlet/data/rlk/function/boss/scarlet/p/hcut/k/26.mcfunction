@@ -1,6 +1,9 @@
 # HCUT pattern tick 26
+function rlk:view/post/fov_off
+execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] rotated as @a[tag=player,limit=1] rotated ~ 0 positioned ~ 202.15 ~ run function rlk:boss/scarlet/fx/p/cut_disc
+execute at @e[type=minecraft:marker,tag=rlk_hr_lock,limit=1] positioned ~ 201 ~ run function rlk:field/reeds/cut_5
 execute at @s run function rlk:boss/scarlet/fx/snd/a9_cut
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutb5] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.3424f,0.552f,0.5063f],left_rotation:[-0.4402f,0.3903f,0.5534f,-0.5896f],scale:[0.44f,0.44f,3.3527f],right_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_hcutb19] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.3424f,0.552f,0.5063f],left_rotation:[-0.4402f,0.3903f,0.5534f,-0.5896f],scale:[0.44f,0.44f,3.3527f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_23,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y4"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_23,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y4"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_hcut_24,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_y2"}}
@@ -20,7 +23,3 @@ scoreboard players set #sw_o hr 1
 execute at @s rotated as @s rotated ~ 0 positioned ^ ^ ^1.5 positioned ~ 201.62 ~ run function rlk:boss/scarlet/fx/p/light {r:45,c:2}
 execute at @s rotated as @s rotated ~ 0 positioned ^ ^ ^1.5 positioned ~ ~1.1 ~ run function rlk:boss/scarlet/fx/p/cut_petals
 execute at @s rotated as @s rotated ~ 0 positioned ^-0.499 ^0.538 ^0.557 run function rlk:boss/scarlet/core/sw/rib
-execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 202 ~ run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_hcut","rlk_hr_tri","rlk_hr_trn","rlk_hr_tr_hcutw0w"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.46f,0.46f,0f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_wave_y0"}}}
-execute at @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_a9s,limit=1] positioned ~ 202 ~ run tp @e[type=minecraft:item_display,tag=rlk_hr_trn] ~ ~ ~ ~ ~
-execute as @e[type=minecraft:item_display,tag=rlk_hr_trn] store result entity @s transformation.scale[2] float 0.5 run scoreboard players get #hcut_n hr
-tag @e[type=minecraft:item_display,tag=rlk_hr_trn] remove rlk_hr_trn

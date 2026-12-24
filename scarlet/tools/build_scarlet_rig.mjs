@@ -135,8 +135,8 @@ const ITEM_DISPLAY = {
 };
 // F-I (HR-03): the slot icon item_sword_icon (scarlet_geometry ICON, drawn in GUI px) and the contexts that show it instead of
 // the rig model: the inventory / hotbar / codex screens (gui), an item frame (fixed) and the dropped item (ground) - the
-// vanilla generated item's transforms (gui as drawn, upright in a frame, half size and bobbing on the ground); the hands and
-// the coda's thrown prop (item_display "none") keep item_sword
+// vanilla generated item's transforms (gui as drawn, upright in a frame, half size and bobbing on the ground); the hands
+// and item_display "none" keep item_sword
 const ICON_CONTEXTS = ['gui', 'fixed', 'ground'];
 const ICON_DISPLAY = {
   gui: {rotation: [0, 0, 0], translation: [0, 0, 0], scale: [1, 1, 1]},
@@ -481,9 +481,9 @@ function cinePoints(o, qq) {
 const supportTable = {}, retargetTable = {}, boundErrors = [], KEEP_F = {};
 const spansOf = flags => { const out = []; let a = -1; flags.forEach((f, t) => { if (f && a < 0) a = t; if (!f && a >= 0) { out.push([a, t - 1]); a = -1; } }); if (a >= 0) out.push([a, flags.length - 1]); return out; };
 const clipTime = {};
-// --only a,b (authoring, with --datapack <scratch dir>): solves / compiles / gates only these clips (+ idle and ev_give, which the
+// --only a,b (authoring, with --datapack <scratch dir>): solves / compiles / gates only these clips (+ idle, which the
 // built dimensions read) and writes neither the manifest nor the cinematic tracks
-const ONLY = arg('--only') ? new Set([...arg('--only').split(','), 'idle', 'ev_give']) : null;
+const ONLY = arg('--only') ? new Set([...arg('--only').split(','), 'idle']) : null;
 if (ONLY && dp === path.resolve(here, '..')) throw new Error('--only needs --datapack <scratch dir> (it writes a partial rig)');
 // the cinematic tracks (H2c; hr_design.md §4.3 / §5.3): per cinematic clip tick her points in the rig frame, turned into the stage
 // frame with scarlet_cine.mjs rootAt (the root track the clips are choreographed to)
@@ -965,7 +965,7 @@ for (const c of CLIPS) {
   fn(`start/${c.name}`, [`# Start clip ${c.name} now (tick 0 applied immediately). @s = rig anchor.`, ...glq, `scoreboard players set @s ${OBJ}C ${c.id}`,
     `scoreboard players set @s ${OBJ}T 0`, `function ${NS}/c/${c.name}/k/0`]);
   anchorTable[c.name] = Object.fromEntries(ANCHORS.map(a => [a, [...F, ...F.slice(1, lead + 1), F[lead || c.len]].map(fr => fmtA(fr.o._anchors[a]))]));
-  if (c.name === 'idle' || c.name === 'ev_give') KEEP_F[c.name] = F.map(fr => ({o: fr.o, p: fr.p, q: fr.q, d: fr.d}));
+  if (c.name === 'idle') KEEP_F[c.name] = F.map(fr => ({o: fr.o, p: fr.p, q: fr.q, d: fr.d}));
   clipInfo[c.name] = {id: c.id, len: c.len, loop: lp ? [...lp] : null, ...(lead ? {lead} : {}), ...(way ? {glide_in: way.n, glide_from: glideFrom(c.name)} : {}), ...(ways.length > 1 ? {chain_in: CHAIN_IN[c.name]} : {}), events: c.events, owner: c.owner, key_files: ticks.length, keys,
     keys_per_tick: +(keys / (c.len + 1)).toFixed(1), source: c.src || '', note: c.note || '', authored: !!byName[c.name] && !byName[c.name].placeholder, ...(byName[c.name]?.placeholder ? {placeholder: true} : {})};
   if (debugDp && (debugClips.includes('all') || debugClips.includes(c.name))) {
@@ -1090,18 +1090,13 @@ const DIMS = (() => {
   const headTop = add(F0.head.t, rot(F0.head.q, [0, .5, 0]))[1];      // the head's base box, its top face centre
   let hullTop = 0;
   for (const fr of KEEP_F.idle) for (const n of PART_NAMES) { const v = fr.o[n]; if (!v || v.s[0] < 1e-4) continue; for (const P of worldOf(n, fr)) hullTop = Math.max(hullTop, P[1]); }
-  // the thrown sword's summon offset from the right hand at the toss (seq.py S23): the item's centre in her yaw frame, measured
-  // at ev_give 29 (the last tick the scabbard is in her hand; the clip keys it gone at the toss, 30)
-  const g = KEEP_F.ev_give[29].o, yaw = q([0, KEEP_F.ev_give[29].p.rot[1], 0]);
-  const ctr = add(g.scabbard.t, rot(g.scabbard.q, [0, -ITEM_SWORD.shift, 0])), rel = rot([-yaw[0], -yaw[1], -yaw[2], yaw[3]], sub(ctr, g._anchors.hand_r));
   return {height_idle: +headTop.toFixed(4), hat_top: +F0._anchors.hat_crown[1].toFixed(4), hull_top: +hullTop.toFixed(4),
     hat: {R: HAT.R, crownR: HAT.crownR, crownH: HAT.crownH, crown_y0: +(HAT.gap * 3 + .002).toFixed(4), brim: SK.brim, tilt: SK.brimTilt, hand: SK.hatHand, back: SK.hatBack},
     strings: {...STRINGS, painted: stringPoints()}, sash: SASH.tails,
     sword: {len: +(SWORD.tip - SWORD.pommel).toFixed(4), tip: SWORD.tip, blade_lo: SWORD.bladeLo, guard: SWORD.guard, pommel: SWORD.pommel, grip_lo: SWORD.gripLo, grip_hi: SWORD.gripHi,
       display_scale: PART_SCALE.sword},
     scabbard: {L: SCAB.L, display_scale: PART_SCALE.scabbard},
-    item_sword: {len: ITEM_SWORD.len, scale: MODEL_SCALE.item_sword, units: +(ITEM_SWORD.len * 16 / MODEL_SCALE.item_sword).toFixed(2),
-      toss_offset: [+rel[0].toFixed(2), +rel[1].toFixed(2), +(-rel[2]).toFixed(2)]},
+    item_sword: {len: ITEM_SWORD.len, scale: MODEL_SCALE.item_sword, units: +(ITEM_SWORD.len * 16 / MODEL_SCALE.item_sword).toFixed(2)},
     seat_top: SUPPORTS.stone.T, stone: SUPPORTS.stone, seat_items: {bottle: SUPPORTS.stone.bottle, cup: SUPPORTS.stone.cup},
     hat_rest: Object.fromEntries(Object.entries(HAT_REST).map(([k, v]) => [k, v.t])), hat_face: HAT_FACE, shadow_r: STUB.shadow.radius,
     contacts: {grip: SK.fore, brim_hold: SK.brimHold, hilt: SK.hilt, throat: SK.throat, lip_mouth: SK.lipMouth, cup_hand: CUP.hand, cup_centre: CUP.centre,
@@ -1225,7 +1220,7 @@ LOOKS.hat.forEach((v, i) => fn(`look/hat/${v}`, [`# Hat ${v} (stored ${OBJ}Hat =
   ...['hat', 'hat_strings'].map(n => tf(n, REST_STATE.hat[v].d[n]))]));
 LOOKS.sword.forEach((v, i) => fn(`look/sword/${v}`, [`# Sword ${v} (stored ${OBJ}Sw = ${i}): ${v === 'hand' ? 'the drawn sword shown' : v === 'sheathed' ? 'the blade hidden, the hilt seated at the scabbard\'s mouth' : 'sword and hilt hidden'} (rest-pose transforms until the clip keys them). @s = the boss.`,
   `scoreboard players set @s ${OBJ}Sw ${i}`, ...['sword', 'sword_glow', 'hilt_sheathed'].map(n => tf(n, REST_STATE.sword[v].d[n]))]));
-LOOKS.scabbard.forEach((v, i) => fn(`look/scabbard/${v}`, [`# Scabbard ${v} (stored ${OBJ}Sc = ${i})${v === 'gone' ? ': the scabbard and the sheathed hilt hidden (§7\'s sword toss)' : ''} (rest-pose transforms until the clip keys them). @s = the boss.`,
+LOOKS.scabbard.forEach((v, i) => fn(`look/scabbard/${v}`, [`# Scabbard ${v} (stored ${OBJ}Sc = ${i})${v === 'gone' ? ': the scabbard and the sheathed hilt hidden' : ''} (rest-pose transforms until the clip keys them). @s = the boss.`,
   `scoreboard players set @s ${OBJ}Sc ${i}`, ...['scabbard', 'hilt_sheathed'].map(n => tf(n, REST_STATE.scabbard[v].d[n]))]));
 fn('look/props/none', ['# Props none: the intro cup and bottle hidden (the intro clip keys them). @s = the boss.', `scoreboard players set @s ${OBJ}Pr 0`,
   `scoreboard players set @s ${OBJ}Cu 0`, `scoreboard players set @s ${OBJ}Bo 0`,
@@ -1272,7 +1267,7 @@ const manifest = {
     regions: SKIN_REGIONS, px: SKIN.px, body_px: SKIN.bodyPx, head0: SKIN.head0, inflate_px: {head: SKIN.inflHead, body: SKIN.infl}, inflate_ends: 'all',
     specs: BODY_SPECS, map: SKIN_MAP, hidden: HIDDEN, face_overlays: FACE_FX,
     _doc: 'map: model -> [region, row start, row end] (the base box shows the region\'s base layer, the second box its outer layer, inflated on all six sides). specs: the avatar\'s box specs (from / to in model units about the pivot [8, 8, 8]; the forearms and shins 0.02 px wider on each side, the thighs as much narrower: no two side planes in one at a joint, uv / over = [u, v, w, h, d], rows start..end). hidden: parts the skin already shows (model empty, scale 0). face_overlays: [col, row, cols, rows] of the 8 x 8 face painted by face_fx.'},
-  item_sword: {model: itemId('item_sword'), length: ITEM_SWORD.len, display_scale: MODEL_SCALE.item_sword, display: ITEM_DISPLAY, toss_offset: DIMS.item_sword.toss_offset,
+  item_sword: {model: itemId('item_sword'), length: ITEM_SWORD.len, display_scale: MODEL_SCALE.item_sword, display: ITEM_DISPLAY,
     icon: {model: itemId('item_sword_icon'), contexts: ICON_CONTEXTS, display: ICON_DISPLAY, dims: ICON,
       _doc: 'F-I (HR-03): items/item_sword.json selects on display_context: these contexts show the icon model (drawn in GUI px), every other one (the hands, item_display none) the rig model'}},
   skeleton: {hip_y: HIP_Y, hipJ: SK.hipJ, waist: SK.waist, neckB: SK.neckB, shoulder: SK.shoulder, armU: SK.armU, fore: SK.fore, thigh: SK.thigh, shin: SK.shin,

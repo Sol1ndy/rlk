@@ -387,7 +387,7 @@ The effects `rlk:clash*`, `air_*`, `tilt_*`, `talk_*` and `fade_star` of this sc
 
 ### 3.5 The ending (`seq/ending`, H = 1372 t; video 296.5-373.1 = 1532 t, 0.90 ×)
 Trigger: the repel's lethal kick → `death_start` (`#mbSt 2`, bars off, `ev/roll`) → `seq/ending`. The lock, the cameras and
-the actor continue from the repel (the actor is not respawned: `char/cine/play {clip:"ending"}`); its tick 0 is a new picture under
+the actor continue from the repel (the same actor: `char/cine/spawn` moves it to the new stage, then `char/cine/play {clip:"ending"}`); its tick 0 is a new picture under
 the white. The **stage is always the same spot of the field**, whatever the fight left the two at: origin (875, 201, 10), yaw −78
 (`seq.END_P0`, `END_YAW`). Every camera of the fight stands at r > 0 and looks past the two to the moon side, the actor left, she right.
 From 378 on the stage is **ST2**: same origin, forward = the bearing to `MOON_POS`; the actor changes to it at that cut, at once.
@@ -749,8 +749,7 @@ written; where these lines differ, they are the targets the balance pass measure
 5. **Airborne spans** (타키's lesson, README 0-6): `nb` (44 t) and each half of `q_air` (38 t) are the ceiling; no clip
    may hold her out of reach longer, and none hovers idle.
 6. **The sky mark** stays a line (the light line and the 2-b line at the feet): never an area on the floor.
-7. Commit trailer for every lane from now on:
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` / `Claude-Session: https://claude.ai/code/session_019wi9c7roqDDkFi2TvFWw6G`.
+7. Commit trailer for every lane from now on: the one given by the lead.
 
 ## 8.8 Review H-A fixes (lane HFA, 11-11; `review/rulings_HA.md` on `origin/wip/combat`) — binding where they differ from the above
 - **HA-01**: `core/pat_end` starts `ult` after the forced `rings` only `unless #fl` (as `mx`'s repeat): a floor reached during the

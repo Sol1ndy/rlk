@@ -29,7 +29,7 @@ execute if score #pt hr matches 20 run function rlk:boss/scarlet/p/a3s/k/20
 execute if score #pt hr matches 21 run function rlk:boss/scarlet/p/a3s/k/21
 execute if score #pt hr matches 22 run function rlk:boss/scarlet/p/a3s/k/22
 execute if score #pt hr matches 23 run function rlk:boss/scarlet/p/a3s/k/23
-execute if score #pt hr matches 24 run function rlk:boss/scarlet/p/a3s/k/24
+execute if score #pt hr matches 24 as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3sb4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.8671f,1.4031f,-0.6065f],left_rotation:[-0.8265f,0.2936f,-0.2046f,0.4346f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 25 run function rlk:boss/scarlet/p/a3s/k/25
 execute if score #pt hr matches 26 run function rlk:boss/scarlet/p/a3s/k/26
 execute if score #pt hr matches 27 run function rlk:boss/scarlet/p/a3s/k/27

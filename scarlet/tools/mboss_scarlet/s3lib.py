@@ -166,7 +166,7 @@ def fx_lines(name, fallback=(), **a):
 
 
 # the effects of a heavy blow on the floor and what it does to the reeds there (rlk:field/reeds/*: tools/build_field.py)
-REEDS = {'dive_impact': 'cut_2', 'burst_radial': 'cut_2', 'sky_pillar': 'cut_2', 'ult_burst': 'cut_9'}
+REEDS = {'dive_impact': 'cut_2', 'sky_pillar': 'cut_2', 'ult_burst': 'cut_9', 'lunge_hit': 'cut_2'}
 
 
 def reeds(name, pos=None):

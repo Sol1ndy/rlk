@@ -32,10 +32,10 @@ execute if score #pt hr matches 21 run function rlk:boss/scarlet/p/d4/k/21
 execute if score #pt hr matches 22 run function rlk:boss/scarlet/p/d4/k/22
 execute if score #pt hr matches 23 run function rlk:boss/scarlet/p/d4/k/23
 execute if score #pt hr matches 24 run function rlk:boss/scarlet/p/d4/k/24
-execute if score #pt hr matches 25 run function rlk:boss/scarlet/p/d4/k/25
-execute if score #pt hr matches 26 run function rlk:boss/scarlet/p/d4/k/26
+execute if score #pt hr matches 25 as @e[type=minecraft:item_display,tag=rlk_hr_tr_d4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.2978f,0.9821f,0.4088f],left_rotation:[-0.4677f,-0.2018f,0.8543f,-0.1037f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+execute if score #pt hr matches 26 as @e[type=minecraft:item_display,tag=rlk_hr_tr_d4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.3535f,0.9727f,0.3937f],left_rotation:[-0.4967f,-0.1938f,0.8382f,-0.1149f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 27 run function rlk:boss/scarlet/p/d4/k/27
-execute if score #pt hr matches 28 run function rlk:boss/scarlet/p/d4/k/28
+execute if score #pt hr matches 28 as @e[type=minecraft:item_display,tag=rlk_hr_tr_d4b4] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.4361f,0.9396f,0.3786f],left_rotation:[-0.5232f,-0.1946f,0.8204f,-0.1241f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
 execute if score #pt hr matches 29 run function rlk:boss/scarlet/p/d4/k/29
 execute if score #pt hr matches 30 run function rlk:boss/scarlet/p/d4/k/30
 execute if score #pt hr matches 31 run function rlk:boss/scarlet/p/d4/k/31

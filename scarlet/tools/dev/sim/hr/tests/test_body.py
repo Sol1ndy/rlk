@@ -26,7 +26,7 @@ collide_run.py / g1fail_run.py made a gate (<S>/cb/collide/, 11-16):
           not on a beat's held tick (mboss/main does not run) nor while a camera holds the player; a W-holding avatar at the
           rule keeps it through the tick's physics (its Motion clamped: core/sep_motion and view/body_rule).
   moves   the player's own moves toward her: the twist, the lunge-step and the back-step (player/dodge/body),
-          아를레키노's E (char/arlecchino/skill_dash on her), 클로린드's lunge (player/nudge -> player/step_move_tick) end at the
+          아를레키노's E (char/arlecchino/skill_dash on her) ends at the
           rule (her body) / 1.6 b (a boss body), and a move away from her is never stopped.
   cam     core/cam_ok at the three seat heights: a floor point 1.0 / 1.5 b off the avatar fails (its body clause); 2.0 b with
           no camera line passes.
@@ -372,19 +372,6 @@ def moves():
     b.tags.discard('rlk_artg')
     tick(s, pl, False)
     ck(f'moves: 아를레키노\'s E on her arrives {hsep(pl, b):.3f} b off her (>= 1.6 before her own separation)', hsep(pl, b) >= 1.6 - 0.02)
-    # 클로린드's lunge (player/nudge: 0.5 b a tick for 4 t along the view) from 2.5 b
-    s, pl = idle_world(2.5)
-    b = H.body_of(s)
-    pl.rot = T.aim_at(pl, b)
-    s.setsc('#nSpd', 'tmp', s.sc('#clStepSpd', 'tmp') or 5)
-    s.setsc('#nT', 'tmp', s.sc('#clStepT', 'tmp') or 4)
-    s.call('rlk:player/nudge', Ctx(pl, tuple(pl.pos), tuple(pl.rot)))
-    stepl = next(l for l in fn_lines('player/tick') if 'step_move_tick' in l)
-    mins = []
-    for _ in range(6):
-        s.cmd(split(stepl), Ctx(pl, tuple(pl.pos), tuple(pl.rot)))
-        mins.append(hsep(pl, b))
-    ck(f'moves: 클로린드\'s lunge at her from 2.5 b stops {min(mins):.3f} b off her (>= 1.6)', min(mins) >= 1.6 - 0.02, [round(x, 2) for x in mins])
 
 
 # ============================================================================================================ cam

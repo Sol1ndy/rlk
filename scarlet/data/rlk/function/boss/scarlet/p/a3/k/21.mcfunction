@@ -3,11 +3,6 @@ execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3b4] run data merge ent
 kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_13]
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_14,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p7"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_14,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p7"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_15,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_15,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p7"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_16,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_16,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_17] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_2"}}
-item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_19] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_tip_1"}}
-tag @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_20] remove rlk_hr_trr
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a3_21,tag=rlk_hr_tr_i0] run data merge entity @s {start_interpolation:0,transformation:{translation:[0.6683f,1.2123f,-0.1648f],left_rotation:[0.1765f,0.8382f,0.3917f,0.336f],scale:[0.5816f,0.5f,1.9762f],right_rotation:[0f,-0.0157f,0f,0.9999f]}}
+kill @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_13]
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_14,tag=rlk_hr_trkfr] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p7"}}
+item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a3i0_14,tag=rlk_hr_trkfrh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanr_p7"}}

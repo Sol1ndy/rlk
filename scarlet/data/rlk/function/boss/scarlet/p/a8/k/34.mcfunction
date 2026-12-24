@@ -1,6 +1,5 @@
 # A8 pattern tick 34.
 function rlk:boss/scarlet/g/cut/aim {s:45}
-execute at @e[tag=rlk_body,limit=1] rotated as @a[tag=player,limit=1] rotated ~-60 0 positioned ^ ^ ^3.6 positioned ~ 201 ~ run function rlk:boss/scarlet/g/bolt
 execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a8b18] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.5072f,0.7122f,0.0355f],left_rotation:[-0.2246f,-0.5226f,-0.1788f,-0.8028f],scale:[0.44f,0.44f,2.2868f],right_rotation:[0f,0f,0f,1f]}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_29,tag=rlk_hr_trkfu] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}
 item modify entity @e[type=minecraft:item_display,tag=rlk_hr_tr_a8_29,tag=rlk_hr_trkfuh] contents {type:"minecraft:set_components",components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_p5"}}

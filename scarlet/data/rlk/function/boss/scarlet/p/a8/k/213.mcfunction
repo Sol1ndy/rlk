@@ -1,2 +1,10 @@
 # A8 pattern tick 213.
-execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a8b203] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.1946f,1.9889f,0.0836f],left_rotation:[-0.528f,0.3201f,0.2241f,0.754f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+function rlk:mboss/mv/turn {max:10}
+execute if score #gau hr matches ..0 run function rlk:boss/scarlet/fx/follow_on
+execute if score #gau hr matches ..0 at @s rotated as @s rotated ~ 0 positioned ^0.769 ^2.327 ^0.797 run function rlk:boss/scarlet/fx/p/glint {c:2}
+execute if score #gau hr matches ..0 run function rlk:boss/scarlet/fx/follow_off
+execute if score #gau hr matches ..0 at @s run function rlk:boss/scarlet/fx/snd/parry_cue
+execute as @e[type=minecraft:item_display,tag=rlk_hr_tr_a8b203] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.4487f,0.6633f,-0.354f],left_rotation:[0.1072f,-0.8923f,-0.2947f,-0.3247f],scale:[0.44f,0.44f,1.6f],right_rotation:[0f,0f,0f,1f]}}
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a8","rlk_hr_trr","rlk_hr_tro","rlk_hr_trf","rlk_hr_trsu","rlk_hr_trkfuh","rlk_hr_tr_a8_215","rlk_hr_tr_i0"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.5068f,0.7184f,-0.3395f],left_rotation:[0.1102f,0.8866f,0.3393f,0.2942f],scale:[0f,0.5f,1.5639f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanhu_v1"}}}
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_hr_tr","rlk_mb_part","rlk_room","rlk_mb_aux","rlk_hr_p","rlk_hr_p_a8","rlk_hr_trr","rlk_hr_tro","rlk_hr_trf","rlk_hr_trsu","rlk_hr_trkfu","rlk_hr_tr_a8_215","rlk_hr_tr_i1"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:1,transformation:{translation:[0.3442f,0.5706f,-0.1782f],left_rotation:[0.0522f,0.8919f,0.3194f,0.3157f],scale:[0f,0.5f,1.8364f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss/hr_kit/sw_fanu_v1"}}}
+scoreboard players set #sw_o hr 1
