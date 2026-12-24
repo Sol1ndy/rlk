@@ -56,6 +56,34 @@ def png_size(path):
     return struct.unpack('>II', head[16:24])
 
 
+# post effects: the client drops an effect whose shader, included file or picture is missing, or whose picture has another size
+for pe in sorted(glob.glob(os.path.join(rp, 'assets', '*', 'post_effect', '**', '*.json'), recursive=True)):
+    prel = os.path.relpath(pe, os.path.join(rp, 'assets'))
+    try:
+        passes = json.load(open(pe, encoding='utf-8'))['passes']
+    except Exception as e:  # noqa: BLE001
+        problems.append(f'post effect {prel}: {e}')
+        continue
+    todo = [(s[k], ext) for s in passes for k, ext in (('vertex_shader', '.vsh'), ('fragment_shader', '.fsh'))]
+    for sid, ext in todo:
+        ns, _, p = sid.rpartition(':')
+        path = os.path.join(rp, 'assets', ns or 'minecraft', 'shaders', p + ext)
+        if ns in ('', 'minecraft'):
+            continue
+        if not os.path.exists(path):
+            problems.append(f'post effect {prel}: no shader {sid}{ext}')
+            continue
+        for ns2, inc in re.findall(r'^\s*#include <([^:>]+):([^>]+)>', open(path, encoding='utf-8').read(), re.M):
+            if ns2 != 'minecraft' and not os.path.exists(os.path.join(rp, 'assets', ns2, 'shaders', 'include', inc)):
+                problems.append(f'post effect {prel}: {sid}{ext} includes a missing file {ns2}:{inc}')
+    for i in [i for s in passes for i in s.get('inputs', []) if 'location' in i]:
+        ns, _, p = i['location'].rpartition(':')
+        png = os.path.join(rp, 'assets', ns or 'minecraft', 'textures', 'effect', p + '.png')
+        size = png_size(png) if os.path.exists(png) else None
+        if size != (i['width'], i['height']):
+            problems.append(f'post effect {prel}: picture {i["location"]} is {size}, the effect says {i["width"]} x {i["height"]}')
+
+
 for font in sorted(glob.glob(os.path.join(rp, 'assets', '*', 'font', '**', '*.json'), recursive=True)):
     frel = os.path.relpath(font, os.path.join(rp, 'assets'))
     try:

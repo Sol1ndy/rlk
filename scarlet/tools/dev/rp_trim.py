@@ -12,7 +12,8 @@
   매크로  id 의 일부를 매크로가 채우면(`rlk:player_motion/$(k)/head`) 그 함수를 부르는 곳을 거슬러 올라가 값을 모은다(Calls). 값을 다 알 수
           없으면 그 폴더를 통째로 남긴다. id 전체가 매크로인 것(`$(model)`)은 넘기는 쪽에 온전한 id 가 적혀 있으므로 위의 「이름」이 잡는다.
   바닐라  assets/minecraft 의 파일은 아래의 표대로 한다: VANILLA(남긴다) · VANILLA_DROP(지운다). 표에 없는 것이 있으면 멈춘다.
-  딸린 것  아이템 정의 → 모델 → 부모 모델 → 그림(.mcmeta 도), 글꼴 → 글자 그림 · 다른 글꼴.
+  딸린 것  아이템 정의 → 모델 → 부모 모델 → 그림(.mcmeta 도), 글꼴 → 글자 그림 · 다른 글꼴, 블록 상태(바닐라 덮어쓰기) → 모델,
+          화면 효과(post_effect) → 셰이더 → #include 한 파일, 셰이더가 읽는 그림(textures/effect/).
 나머지는 지우고, 그림 목록(assets/minecraft/atlases/*.json)에서 남는 모델이 쓰지 않는 항목을 뺀다(순서와 서식은 그대로).
 
 멈추는 때(아무것도 바꾸지 않는다): 데이터팩이 부르는 것이나 남는 파일이 가리키는 것이 팩에 없다, 표에 없는 바닐라 덮어쓰기가 있다, 이 도구가
@@ -43,7 +44,7 @@ VANILLA_DROP = [
     ('textures/entity/zombie/husk_baby.png', '새끼 허스크는 나오지 않는다(소환이 모두 IsBaby:0b)'),
 ]
 PLAIN = ('textures/', 'lang/', 'shaders/')          # 다른 파일을 가리키지 않는 종류
-KINDS = {'items': '.json', 'models': '.json', 'font': '.json', 'textures': '.png'}        # id 하나가 파일 하나인 종류
+KINDS = {'items': '.json', 'models': '.json', 'font': '.json', 'textures': '.png', 'post_effect': '.json'}        # id 하나가 파일 하나인 종류
 # id 앞에 오는 말 → 종류. 여기에 적힌 id 는 팩에 꼭 있어야 한다
 CONTEXT = {'item_model': 'items', 'font': 'font', 'texture': 'textures', 'cape': 'textures', 'elytra': 'textures', 'sprite': 'textures',
            'sound': 'sounds', 'playsound': 'sounds'}
@@ -288,9 +289,33 @@ class Pack:
                 t = t['sprite'] if isinstance(t, dict) else t
                 if t[0] != '#':
                     self.sprite(full(t), rel)
+        elif kind == 'post_effect':
+            for step in node['passes']:
+                self.shader(step['vertex_shader'], '.vsh', rel)
+                self.shader(step['fragment_shader'], '.fsh', rel)
+                for i in step.get('inputs', []):
+                    if 'location' in i:
+                        ns2, q = full(i['location']).split(':')
+                        self.need('textures', f'{ns2}:effect/{q}', rel)
         else:
             for p in node['providers']:
                 self.provider(p, rel)
+
+    def shader(self, sid, ext, why):
+        """셰이더 하나와 그것이 #include 하는 파일"""
+        ns, p = full(sid).split(':')
+        self.source(f'{ns}/shaders/{p}{ext}', why)
+
+    def source(self, rel, why):
+        if self.add(rel, why):
+            for ns, p in re.findall(r'^\s*#include <([a-z0-9_.-]+):([^>]+)>', self.text(rel), re.M):
+                self.source(f'{ns}/shaders/include/{p}', rel)
+
+    def blockstate(self, rel):
+        """바닐라의 블록 상태를 덮어쓴 파일: 가리키는 모델을 모두 남긴다"""
+        self.keep.add(rel)
+        for m in re.findall(r'"model"\s*:\s*"([^"]+)"', self.text(rel)):
+            self.need('models', m, rel)
 
     def sprite(self, sid, why):
         """모델의 그림: 목록의 항목이거나, 바닐라의 목록이 통째로 읽는 폴더의 그림"""
@@ -451,6 +476,8 @@ def vanilla(pack):
             kind = p.split('/')[0]
             if kind in ('items', 'models', 'font') and p.endswith('.json'):
                 pack.need(kind, 'minecraft:' + p[len(kind) + 1:-5], '바닐라 덮어쓰기')
+            elif kind == 'blockstates':
+                pack.blockstate(rel)
             elif p.startswith(PLAIN) or kind == 'atlases':
                 pack.keep.add(rel)
             else:

@@ -2,8 +2,10 @@
 # Remove every kit card (all pools) and moonbeam. Safe to call any time (pause, death_start, cleanup).
 # Props (the module's displays and the seat rock's items) are not cards: they stay. F2 (HR-17): kept cards
 # (rlk_hr_fx_keep, fx/keep_on) stay and finish their life (the module's cleanup and fx/uninstall remove them).
+# The post effects (/posteffect, tools/build_post_fx.py) of the pattern or scene that was cut short go with them.
 kill @e[type=minecraft:item_display,tag=rlk_hr_fx,tag=!rlk_hr_fx_keep]
 kill @e[type=minecraft:marker,tag=rlk_hr_fx_bm]
+execute as @a[tag=player] run function rlk:view/post/clear
 execute unless data storage rlk:hr fx{init:5b} run function rlk:boss/scarlet/fx/e/init
 scoreboard players set #n hrFx 0
 scoreboard players set #na hrFx 0

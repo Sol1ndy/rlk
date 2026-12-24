@@ -2503,7 +2503,8 @@ def engine(W):
     W.w('clear', ['# Remove every kit card (all pools) and moonbeam. Safe to call any time (pause, death_start, cleanup).',
                   '# Props (the module\'s displays and the seat rock\'s items) are not cards: they stay. F2 (HR-17): kept cards',
                   f'# ({KEEP}, fx/keep_on) stay and finish their life (the module\'s cleanup and fx/uninstall remove them).',
-                  f'kill {SEL},tag=!{KEEP}]', f'kill @e[type=minecraft:marker,tag={BEAM}]', INIT,
+                  '# The post effects (/posteffect, tools/build_post_fx.py) of the pattern or scene that was cut short go with them.',
+                  f'kill {SEL},tag=!{KEEP}]', f'kill @e[type=minecraft:marker,tag={BEAM}]', 'execute as @a[tag=player] run function rlk:view/post/clear', INIT,
                   f'scoreboard players set #n {OBJ} 0', f'scoreboard players set #na {OBJ} 0', f'scoreboard players set #ni {OBJ} 0',
                   f'scoreboard players set #keep {OBJ} 0', f'scoreboard players set #fol {OBJ} 0'])
     W.w('keep_on', ['# F2 (HR-17): the cards made from now until fx/keep_off carry ' + KEEP + ' and survive fx/clear (the pause /',
@@ -2734,7 +2735,9 @@ def hud_funcs(W):
         warn_funcs(W)
     if sk:
         skip_funcs(W)
-    W.w('hud/clear', ['# An overlay still up off, and with it the line, the warning and the skip prompt while they have a text (cleanup, uninstall).', INIT,
+    W.w('hud/clear', ['# An overlay still up off, and with it the line, the warning and the skip prompt while they have a text (a skip, a cancel,',
+                      '# cleanup, uninstall), and every post effect (/posteffect, tools/build_post_fx.py).', INIT,
+                      'execute as @a[tag=player] run function rlk:view/post/clear',
                       *(['function rlk:view/talk/off'] if ln else []), f'function {H}e/ov_off',
                       *([f'function {H}e/warn_off'] if wn else []),
                       *([f'execute if data storage {STO} fx.hud{{skip:1b}} run function {H}e/skip_off'] if sk else [])])

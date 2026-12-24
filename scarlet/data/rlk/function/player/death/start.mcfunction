@@ -27,4 +27,6 @@ execute at @e[tag=rlk_body,limit=1] run function rlk:player/death/pose_on
 execute at @s run playsound minecraft:block.beacon.deactivate master @s ~ ~ ~ 0.3 0.55
 # 제목 줄은 지금부터 연출의 것: 조준점 · 큰 제목 · 화면 덮개를 지운다(vBig 을 세워 두면 조준점을 보내는 쪽이 쉰다: view/ride_tick · sel_xhair)
 title @s clear
+# 걸려 있던 화면 효과(패링 · 필살기 · 연출)도 사망 연출의 화면 아래에 남지 않게
+function rlk:view/post/clear
 scoreboard players set @s vBig 3

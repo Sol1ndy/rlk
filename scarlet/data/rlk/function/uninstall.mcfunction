@@ -34,6 +34,7 @@ kill @e[tag=rlk_hb_bg]
 kill @e[tag=rlk_hb_fg]
 kill @e[tag=rlk_hb_num]
 function rlk:player/death/uninstall
+execute as @a[tag=player] run function rlk:view/post/clear
 execute as @a[tag=player] if entity @e[tag=rlk_view,limit=1] run function rlk:view/teardown
 kill @e[tag=rlk_view]
 tag @a remove rlk_body

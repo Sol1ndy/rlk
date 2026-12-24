@@ -10,6 +10,8 @@ function rlk:player/dodge/cut
 attribute @s minecraft:movement_speed modifier remove rlk:beat_fov
 scoreboard players set @s pbTint 0
 scoreboard players set @s pbGlow 0
+# 나갈 때 걸려 있던 화면 효과는 플레이어 데이터에 남아 다시 걸린 채로 들어온다
+function rlk:view/post/clear
 # 흐름 훅 on_join 은 홍련 전투 밖에서만 (#spOn / #mbLive 가 1 이면 안 부른다: 전투 중 재접속은 보스 쪽 pause / resume 이 맡는다)
 execute unless score #mbLive mb matches 1 unless score #spOn mb matches 1 if entity @s[tag=player] at @s run function rlk:flow/on_join
 # 홍련전 · 공터 싸움 중에 다시 들어오면(월드를 저장하고 나갔다가 다시 엶): 클라이언트가 아직 읽는 중이고 1인칭으로 시작하므로 3초 쉬게 하고
