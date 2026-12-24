@@ -72,7 +72,7 @@ def ck(name, ok, info=''):
 
 C0 = H.C0
 TR = SEQ.tracks()
-LOCKED = ('intro', 'cs1', 'repel', 'ending', 'event')
+LOCKED = ('intro', 'cs1', 'repel', 'ending')
 
 
 def want(n):
@@ -86,19 +86,16 @@ def want(n):
 CUTS = {
     'intro': [(0, 1), (76, 2), (110, 1), (250, 2), (320, 1), (404, 2), (460, 1), (536, 2), (652, 1), (690, 2), (750, 1), (821, 2),
               (872, 1), (984, 2), (1040, 1), (1226, 2), (1290, 1)],
-    # (round W) cs1: S2 from 9 (S1 holds the lunge), S5 from above 180 + S5b the waiting actor 198, S9b the drink 446
-    'cs1': [(0, 1), (9, 2), (34, 1), (84, 2), (110, 1), (180, 2), (198, 1), (220, 2), (276, 1), (340, 2), (380, 1), (446, 2), (500, 1),
-            (640, 2)],
-    'repel': [(0, 1), (42, 2), (52, 1), (68, 2), (78, 1), (102, 2), (118, 1), (132, 2)],      # (round W: R8 from 118)
-    # (round W: E1 holds the lunge to 54; the exchange on the ground 212-312 in close shots; E7 the landing from 312)
-    # (round Y: E4 the standoff 150, her coil 166, the burst 178; the cut on the impact 190)
-    'ending': [(0, 1), (54, 2), (94, 1), (118, 2), (150, 1), (166, 2), (178, 1), (190, 2), (212, 1), (222, 2), (234, 1), (250, 2), (270, 1), (280, 2), (292, 1),
-               (312, 2), (338, 1), (378, 2),
-               (420, 1), (470, 2), (556, 1), (616, 2), (700, 1), (846, 2), (882, 1), (910, 2), (1038, 1), (1072, 2), (1212, 1)],
-    'event': [(4, 2), (30, 1), (52, 2)],
+    # (12-24b, after the user's film) cs1: S9 and the drink in one take 380-499, the shot under the brim 500-639, the sweep and the red wave from 640
+    'cs1': [(0, 1), (9, 2), (84, 1), (110, 2), (180, 1), (220, 2), (276, 1), (340, 2), (380, 1), (500, 2), (640, 1)],
+    # (12-24b) repel: the lock 0-65, back to back and the throw in one take 66-101, the landing 102, the kick 132
+    'repel': [(0, 1), (66, 2), (102, 1), (132, 2)],
+    # (12-24b) the ending: the run-in 166, the clash 190, the exchange in short shots 206-305, the landing 306
+    'ending': [(0, 1), (54, 2), (94, 1), (166, 2), (190, 1), (206, 2), (222, 1), (240, 2), (256, 1), (274, 2), (292, 1), (306, 2), (378, 1),
+               (420, 2), (470, 1), (556, 2), (616, 1), (700, 2), (846, 1), (882, 2), (910, 1), (1072, 2), (1212, 1)],
 }
-LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 140, 'lead5': 116, 'lead_re': 60, 'ending': 1372, 'event': 120}
-LOCK = {'intro': (0, 1440), 'cs1': (0, 720), 'repel': (0, 140), 'ending': (0, 1373), 'event': (0, 118)}
+LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 140, 'lead5': 116, 'lead_re': 60, 'ending': 1372}
+LOCK = {'intro': (0, 1440), 'cs1': (0, 720), 'repel': (0, 140), 'ending': (0, 1388)}      # the ending: the core ends it at 1372, its lock runs on under the black
 LINE_T = {'intro': {1: 258, 2: 340, 3: 462, 4: 540, 5: 690, 6: 872, 7: 938, 8: 986, 9: 1044, 10: 1140, 11: 1294},
           'cs1': {13: 110, 14: 232, 15: 586, 16: 634},
           'ending': {17: 420, 18: 486, 19: 628, 20: 716, 21: 910, 22: 1082, 23: 1230}}
@@ -115,9 +112,9 @@ OVL = {'intro': [(0, 'black', 0, 34, 8), (1435, 'black', 3, 5, 5)], 'cs1': [(0, 
                                                                           (716, 'black', 2, 4, 3)],
        'repel': [(0, GOLD, 0, 4, 3), (135, 'black', 3, 5, 5)],
        'ending': [(0, 'white', 0, 2, 1), (70, GOLD, 0, 1, 2), (190, GOLD, 0, 6, 6), (228, GOLD, 0, 1, 2), (262, GOLD, 0, 1, 2), (286, GOLD, 0, 3, 6)],
-       'event': [(110, 'black', 6, 16, 0)], 'lead60': [], 'lead5': [], 'lead_re': []}
+       'lead60': [], 'lead5': [], 'lead_re': []}
 SIGS = {'repel': [(49, 1), (101, 2), (129, 3)], 'lead5': [(60, 4)], 'lead_re': [(10, 4)], 'lead60': [], 'intro': [], 'cs1': [],
-        'ending': [], 'event': []}
+        'ending': []}
 # her mark on the stage axis at a tick (f, tolerance) and the distance her <-> the actor the design names
 HER_F = {'intro': [(0, 20.73), (1040, 20.73), (1148, 13.5), (1222, 13.5), (1262, 6.5), (1440, 6.5)],
          'cs1': [(0, 9.0), (10, 2.25), (30, 2.25), (50, 9.0), (720, 9.0)],
@@ -189,8 +186,9 @@ def static():
        all(sum('mboss/cam/spawn_at {id:1}' in ln for ln in ls) == 1 and sum('mboss/cam/spawn_at {id:2}' in ln for ln in ls) == 1
            and not any(ln.endswith('rlk:mboss/cam/spawn') for ln in ls) for ls in sp.values()), str({n: [ln for ln in ls if 'cam/' in ln] for n, ls in sp.items()}))
     reveal()
-    ck('S2 every stage of a dynamic sequence clamps its eyes into the walk disc; CS0 (fixed, checked in `frames`) does not',
-       all(s.clamp for n in ('cs1', 'repel', 'ending', 'event') for s in TR[n].shots) and not any(s.clamp for s in TR['intro'].shots))
+    # (12-24b) the ending's lenses are laid out for every stage by hand (the close shots stand nearer than the walk disc's edge): not clamped
+    ck('S2 cs1 and repel clamp their eyes into the walk disc; the intro (fixed) and the ending do not',
+       all(s.clamp for n in ('cs1', 'repel') for s in TR[n].shots) and not any(s.clamp for n in ('intro', 'ending') for s in TR[n].shots))
     # rules over the generated files
     files = all_seq_files()
     snd_ids = set((HERE.parent.parent / 'rd/tests/sound_ids.txt').read_text(encoding='utf-8').split()) \
@@ -301,8 +299,9 @@ def static():
     # music, the title, the look request, the rig looks at their ticks
     def has(n, t, frag):
         return any(frag in ln for ln in tick_files(n).get(t, []))
-    ck('S5 music 1 at intro 1420, music 2 at cs1 676, music 3 at ending 420',
-       has('intro', 1420, 'music/set {ph:1}') and has('cs1', 676, 'music/set {ph:2}') and has('ending', 420, 'music/set {ph:3}'))
+    ck('S5 music 1 at intro 1420, music 2 at cs1 706 (silence from 10), music 3 at ending 616 (silence from 334)',
+       has('intro', 1420, 'music/set {ph:1}') and has('cs1', 10, 'music/set {ph:0}') and has('cs1', 706, 'music/set {ph:2}')
+       and has('ending', 334, 'music/set {ph:0}') and has('ending', 616, 'music/set {ph:3}'))
     if api.NAME or api.SUB:
         ck('S5 the title (the registry\'s name / sub) at the draw (intro 1356)', has('intro', 1356, f'mboss/title {{title:"{api.NAME}",sub:"{api.SUB}"'))
     else:
@@ -448,7 +447,7 @@ def run():
         s, pl = world(key if key == 'intro' else name)
         if name.startswith('lead'):
             s.setsc('#warn', 'hr', 1)
-        then = ('event', None) if key == 'ending' else None
+        then = None
         stop_at = (lambda s: False)
         if key == 'repel5':
             stop_at = (lambda s: (s.sc('#sq', 'hr') or 0) >= 129)      # the core kills her at the kick
@@ -838,7 +837,7 @@ def life():
     for key, mid in mids.items():
         name = seq_of(key)
         end = LEN[name]
-        chain = ('event', None) if key == 'ending' else None      # the core starts the coda at the ending's #sqdone
+        chain = None      # the core starts the coda at the ending's #sqdone
         names = (name, 'event') if chain else (name,)
 
         def start(gm='adventure', upto=mid):
@@ -1082,7 +1081,7 @@ def _actor(root):
         assert Q.fight(s)
         stage(s, key)
         t_start = s.t + 1
-        rec = Q.play(s, name, args=ARGS_OF.get(key), then=('event', None) if key == 'ending' else None)
+        rec = Q.play(s, name, args=ARGS_OF.get(key), then=None)
         log = s.actor_log
         sp = [x for x in log if x[1] == 'spawn']
         st0 = rec[0]['stage']
@@ -1108,7 +1107,7 @@ def _actor(root):
         s, pl = Q.setup(root)
         assert Q.fight(s)
         stage(s, key)
-        Q.play(s, name, args=ARGS_OF.get(key), then=('event', None) if key == 'ending' else None, until=lambda s: (s.sc('#sq', 'hr') or 0) >= 40)
+        Q.play(s, name, args=ARGS_OF.get(key), then=None, until=lambda s: (s.sc('#sq', 'hr') or 0) >= 40)
         s.setsc(('e', pl.id), 'rnDie', 5)
         CS.world(s)
         s.setsc(('e', pl.id), 'rnDie', 0)
