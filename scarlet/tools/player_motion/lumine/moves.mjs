@@ -61,7 +61,7 @@ export const READY = {
   aL: [24, 0, 20, 52], ...hold([.47, .90, .18], [.52, .10, .85], [.4, -1, .1]), pR: [.7, -.3, -.7],
 };
 // the sword on the back: standing easy
-const EASY = {
+export const EASY = {
   ...REST, fL: [-.125, 0, .05], fR: [.135, 0, -.04], hip: [.012, -.004, 0], rot: [0, 5, 0], tor: [-1, 0, 0], head: [1, -5, 0],
   aR: [5, 0, -9, 15], aL: [3, 0, 9, 12],
 };

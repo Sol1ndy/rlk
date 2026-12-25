@@ -1,6 +1,8 @@
-# 연출 카메라에 잡히는 틱 (@s = 플레이어; mboss/cam/hold_in): 싸움의 화면 효과만 이름으로 뺀다(그 틱에 연출이 건 제 효과는 남는다). 낮은 체력이면 카메라가
+# 연출 카메라에 잡히는 틱 (@s = 플레이어; mboss/cam/hold_in): 플레이 화면의 색과 싸움의 화면 효과만 이름으로 뺀다(그 틱에 연출이 건 제 효과는 남는다). 낮은 체력이면 카메라가
 # 풀린 뒤 HUD 가 HP 를 다시 그리면서 다시 건다(view/post/clear 가 #hHp sk 를 비운다)
+function rlk:view/post/grade_off
 function rlk:view/post/parry_off
+function rlk:view/post/pdodge_off
 function rlk:view/post/hit_off
 function rlk:view/post/low_off
 function rlk:view/post/ult_off

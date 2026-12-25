@@ -8,4 +8,4 @@ execute as @e[type=minecraft:husk,tag=rlk_mb_body] run attribute @s minecraft:sc
 execute as @e[type=minecraft:mannequin,tag=rlk_av] run attribute @s minecraft:scale modifier add rlk:mb_cam -0.9375 add_multiplied_total
 execute as @e[type=minecraft:husk,tag=rlk_mb_body] run data merge entity @s {Glowing:0b}
 execute as @e[type=minecraft:mannequin,tag=rlk_av] run data merge entity @s {Glowing:0b}
-kill @e[tag=rlk_cb_fx,type=!minecraft:mannequin]
+kill @e[tag=rlk_cb_fx]

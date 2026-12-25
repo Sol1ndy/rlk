@@ -22,6 +22,9 @@ viewpoint ("eye"); the entity is always eye + 4 * forward.
   the displacement and the turn over the segment, added to her place at the first tick (`lead`). track() cuts a span into
   such segments (a walk, a turn); chase() is for the two shots whose subject crosses the frame fast (a leap, the arc
   back): a placement every tick at the client's 3-tick interpolation, which smooths the grid steps.
+- The way back into play (12-24f; no black): the last move of a scene that hands back is Track.home(t0, t1): it ends in the
+  picture the player has right after the release (the F5 seat's lens over the avatar, who stands where the actor stands and as the
+  actor stands: mboss/cam/home, still, ready), at rest for the last ticks of the lock. seq.write adds the lines of the hand-over.
 - A new camera reaches the client with the pose of its summon: Track.spawn() makes each one where its first shot puts it
   (mboss/cam/spawn_at: the rotation in the summon NBT).
 
@@ -49,8 +52,13 @@ GRID = L.CAM_GRID
 LOW = 1.05                    # an eye lower than this over the stage floor can sit inside dry grass (1 b tall)
 FRAMES = ('ST', 'ST2', 'HR', 'W')
 CLAMP = 'function rlk:mboss/ar/clampw'
+_HP = math.radians(L.CAM_HOME_PITCH)
+HOME_EYE = (0.0, L.CAM_HOME_UP + L.RIDE_D * math.sin(_HP), -L.RIDE_D * math.cos(_HP))        # the play lens over the actor's feet: r, u, f
+HOME_LOOK = (0.0, HOME_EYE[1] - 10 * math.sin(_HP), HOME_EYE[2] + 10 * math.cos(_HP))        # a point 10 b along its view
+# After the release the client lifts the lens by the seated player's own eye (0.101 b), half of what is left in every tick. The scene ends with a lens that
+# is already rising by about the first step of it (blocks per tick): at rest until then, the picture would give a small jerk in the tick play begins.
+HOME_RISE = 0.045
 FIX = L.cam('fix')
-TEXT = L.cam('text')
 
 
 def ST(r, u, f):
@@ -102,6 +110,15 @@ def ease(kind, u):
     return u * u * (3 - 2 * u)
 
 
+_ease = ease                  # (a move's own parameter is called ease)
+
+
+def _over(a, v, b, m):
+    """The curve from a to b that goes over v at the part m: part (0..1) -> point (a parabola in each coordinate)."""
+    q = [(v[i] - (1 - m) ** 2 * a[i] - m * m * b[i]) / (2 * m * (1 - m)) for i in (1, 2, 3)]
+    return lambda s: (a[0],) + tuple((1 - s) ** 2 * a[i] + 2 * s * (1 - s) * q[i - 1] + s * s * b[i] for i in (1, 2, 3))
+
+
 def quant(deg):
     """A rotation on the grid the client gets (the nearest step, as mboss/cam/grid does it)."""
     return math.floor((deg + GRID / 2) / GRID) * GRID
@@ -109,10 +126,11 @@ def quant(deg):
 
 class Key:
     """One placement: at tick `t` the camera is sent to (eye, look) as they will be at tick `at` (the segment's end);
-    dur = the interpolation length that move uses (0 = a snap: the first keyframe of a shot)."""
+    dur = the interpolation length that move uses (0 = a snap: the first keyframe of a shot). home: the frame at whose
+    origin mboss/cam/home places it (the play view), instead of (eye, look)."""
 
-    def __init__(self, t, at, eye, look, dur, keep=False):
-        self.t, self.at, self.eye, self.look, self.dur, self.keep = t, at, eye, look, dur, keep
+    def __init__(self, t, at, eye, look, dur, keep=False, home=None):
+        self.t, self.at, self.eye, self.look, self.dur, self.keep, self.home = t, at, eye, look, dur, keep, home
 
 
 class Shot:
@@ -122,7 +140,7 @@ class Shot:
         # (round W) a shot of BOTH figures ('her' and 'actor' in sub) keeps both heads inside the picture on every tick at a
         # field of view of 70, 90 and 110, clear of the dialogue box (test_seq F5); `full`: head to foot (a wide shot)
         self.full = bool(full)
-        self.moves = []           # (t0, t1, eye0, eye1, look0, look1, ease, kind): kind 'move' | 'track' | 'chase'
+        self.moves = []           # (t0, t1, eye0, eye1, look0, look1, ease, kind): kind 'move' | 'track' | 'chase' | 'home'
         self.keys = []            # the placements after the first keyframe (Key), in tick order
         self.end = None           # the first tick this shot is no longer live
 
@@ -148,17 +166,16 @@ class Shot:
 class Track:
     """The camera track of one sequence. anchors: {'ST': selector, 'ST2': selector, 'HR': selector}; t_end: the first tick
     without the lock; her: tick -> (frame 'ST' | 'ST2', r, u, f, yaw) = her body on the stage as the sequence moves it (the
-    lead of a segment whose points are in her frame), None: she is taken where she is. text: a line or a hint of the sequence
-    may be up at a cut (it goes over to the camera that goes live); False: the sequence never writes on a camera."""
+    lead of a segment whose points are in her frame), None: she is taken where she is."""
 
-    def __init__(self, seq, anchors, t_end, clamp=True, lift=None, over=None, her=None, inside=None, text=True):
+    def __init__(self, seq, anchors, t_end, clamp=True, lift=None, over=None, her=None, inside=None):
         self.seq, self.anchors, self.t_end, self.clamp, self.lift = seq, dict(anchors), t_end, clamp, lift
         self.over = over            # a function run as the camera after the clamp of a stage eye (the lens off the actor)
         self.inside = inside or CLAMP   # a clamped track: run as the camera ENTITY after mboss/cam/fix (into the disc, off the floor)
         self.her = her
-        self.text = text
         self.shots = []
         self.next = None
+        self.back = None            # home(): (t1, frame, 1 when the sword is on the actor's back)
 
     # ---- the table --------------------------------------------------------------------------------------------------
     def cut(self, t, cam, eye, look, name='', sub=(), clamp=None, full=False):
@@ -227,6 +244,36 @@ class Track:
         s.moves.append((t0, t1, e0, e0, l0, l0, 'l', 'chase'))
         for t in range(t0, t1):
             s.keys.append(Key(t, t + 1, e0, l0, CHASE_DUR))
+        return s
+
+    def home(self, t0, t1, frame='ST', back=False, ease='io', via=None):
+        """The last move of the scene: over t0..t1 the live shot goes into the player's own view of play (HOME_EYE / HOME_LOOK at the
+        origin of `frame`, where the actor stands facing along it), cut into pieces of three ticks. It comes in from a little below: from
+        t1 on it only rises, HOME_RISE a tick, and is there in the tick of the release. back: the actor has the sword on its back by
+        then. via: (eye, look, u), points of the stage frame the lens and its aim go over at the part u of the way (a smooth curve). The
+        move's own points are taken in the stage frame, her place by the table."""
+        s, end = self._span(t0, t1), self.t_end
+        assert self.back is None and s is self.shots[-1] and end - 4 <= t1 <= end - 2, (self.seq, t0, t1, end)
+        e0, l0 = (self.nominal(p, t0) for p in s.at(t0))
+        assert e0 and l0 and e0[0] == l0[0] == frame, f'{self.seq} {t0}: the way home starts from points of the stage {frame}: {e0} {l0}'
+        e1, l1 = (frame, *HOME_EYE), (frame, *HOME_LOOK)
+        if via:
+            assert via[0][0] == via[1][0] == frame and 0 < via[2] < 1, (self.seq, via)
+        way = [_over(a, v, b, via[2]) if via else lambda u, a=a, b=b: lerp_pt(a, b, u) for a, v, b in zip((e0, l0), via or (None, None), (e1, l1))]
+        k = math.ceil((t1 - t0) / 3)
+        cuts = [t0 + round((t1 - t0) * i / k) for i in range(k + 1)]
+        pts = []
+        for t in cuts:                                          # the lens and its aim sink together: the direction of the view is that of the way
+            u = _ease(ease, (t - t0) / (t1 - t0))
+            low = HOME_RISE * (end - t) * _ease('io', (t - t0) / (t1 - t0))
+            pts.append(tuple((p[0], p[1], p[2] - low, p[3]) for p in (w(u) for w in way)))
+        cuts, pts = cuts + [end], pts + [(e1, l1)]
+        for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+            (ea, la), (eb, lb) = pts[i], pts[i + 1]
+            assert self.turn(ea, la, a, eb, lb, b) <= TURN_MAX, f'{self.seq} {a}: the way home turns too fast'
+            s.moves.append((a, b, ea, eb, la, lb, 'l', 'home'))
+            s.keys.append(Key(a, b, eb, lb, b - a, home=frame if b == end else None))
+        self.back = (t1, frame, int(bool(back)))
         return s
 
     def hand(self, t, eye, look):
@@ -344,6 +391,27 @@ class Track:
                     *([f'execute as {self._sel(cam)} run {self.inside}'] if s.clamp else [])]
         return out
 
+    def land(self, t, helper, summon):
+        """The lines that stand both cameras at once as they are at tick t at the end of the sequence, its last shot live (a skip lands there; they are made
+        anew, so her body and the anchors must stand at their places by then). A sequence that hands the cameras on (hand) shows the next one's
+        first picture already: its own last one would only flash by. One that goes back to play (home) stands HOME_RISE a tick under the player's
+        own view and rises to it up to the release (landed, the tick after this one)."""
+        s = self.shots[-1]
+        first, live = {i: Shot(t, s.cam, *s.at(t), s.name, s.clamp) for i in (1, 2)}, s.cam
+        if self.back:
+            low = HOME_RISE * (self.t_end - t - 1)
+            eye, look = ((self.back[1], p[0], p[1] - low, p[2]) for p in (HOME_EYE, HOME_LOOK))
+            first = {i: Shot(t, s.cam, eye, look, s.name, s.clamp) for i in (1, 2)}
+            return [*self.spawn(helper, summon, first=first), f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {live}', L.cam_dur(live, self.t_end - t - 1)]
+        if self.next:
+            _t, live, eye, look = self.next
+            first[live] = Shot(t, live, eye, look, 'the next sequence', self.clamp)
+        return [*self.spawn(helper, summon, first=first), f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {live}']
+
+    def landed(self):
+        """The line of the tick after a landing (land) of a sequence that goes back to play: the lens goes home."""
+        return f'execute as {self._sel(self.shots[-1].cam)} at {self.anchors[self.back[1]]} run {L.cam("home")}'
+
     def lines(self):
         """{tick: [lines]}: before each cut the idle camera's preparation, at the cut the live id, per segment its duration a
         tick ahead and its placement. Tick 0's shot has no preparation: its camera is made at its place in the sequence's
@@ -357,15 +425,15 @@ class Track:
                 assert s.t - PRE >= (self.shots[i - 1].t if i else 0), (self.seq, s.t)
                 add(s.t - 3, L.cam('spawn'), L.cam_dur(s.cam, 0))      # a camera that was killed is back for this cut (idempotent)
                 add(s.t - 2, *self.put(s.cam, s.eye, s.look, s.clamp))
-            # the cut: the other camera live, and the line / the hint with it (round W: only the live camera carries a text)
-            add(s.t, f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {s.cam}', TEXT if self.text else '')
+            add(s.t, f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {s.cam}')      # the cut: the other camera live
             dur = 0
             for k in s.keys:
                 if k.dur != dur:
                     assert k.t - 1 >= max(s.t - 1, 0), (self.seq, s.name, k.t)
                     add(k.t - 1, L.cam_dur(s.cam, k.dur))
                     dur = k.dur
-                add(k.t, *self.put(s.cam, k.eye, k.look, s.clamp, lead=self.lead(k.t, k.at), keep=k.keep))
+                add(k.t, *([f'execute as {self._sel(s.cam)} at {self.anchors[k.home]} run {L.cam("home")}'] if k.home else
+                           self.put(s.cam, k.eye, k.look, s.clamp, lead=self.lead(k.t, k.at), keep=k.keep)))
         if self.next:
             t, cam, eye, look = self.next
             add(t - 3, L.cam('spawn'), L.cam_dur(cam, 0))

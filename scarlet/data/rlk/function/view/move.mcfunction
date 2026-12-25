@@ -13,6 +13,7 @@ scoreboard players set #lk view 0
 execute if score @s vAimT matches 1.. run scoreboard players set #lk view 1
 execute if score @s pmMoveLock matches 1 run return run function rlk:view/stop_h
 execute unless score #vDg view matches 1 if score @s dashMoveT matches 1.. run return run function rlk:view/move_dash
+execute unless score #vDg view matches 1 if score #dgDr cb matches 1.. run return run function rlk:view/move_dash
 # 짧은 피격 이동 중에는 걷기 속도로 넉백을 덮어쓰지 않는다.
 execute if entity @e[tag=rlk_plkb,limit=1] run return run function rlk:view/stop_h
 # 부활 직후의 입력 상태는 죽기 전의 것일 수 있다 → 키를 하나라도 누르거나 떼서 상태가 달라질 때까지 무시

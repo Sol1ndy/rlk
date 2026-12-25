@@ -5,9 +5,10 @@ effect glyphs.
     python3 tools/build_combat_fx.py [--resourcepack <unpacked RP>]
 
 Writes (this generator owns both; it empties its datapack folder first, so nothing stale survives):
-  datapack  data/rlk/function/player/def/fx/g/**   the glyph commands (the code points live only here)
+  datapack  data/rlk/function/player/def/fx/g/**   the glyph commands (the code points live only here), and g/pd: the debris of a perfect dodge
+            (its shapes, colours and ways: combat_fx_debris.py)
   RP        assets/rlk/font/cb.json + assets/rlk/textures/font/cb/*.png   (only with --resourcepack; vanilla sounds only,
-            no atlas: font bitmaps are their own textures)
+            no atlas: font bitmaps are their own textures); assets/rlk/{items,models/item,textures}/dodge/** and one entry of the item atlas for the debris
 
 Every bitmap cell is <= 256 x 256 px: the client's glyph atlas page is 256 x 256 and a larger source cell silently becomes
 the missing-glyph box (review/v/client_facts.md 7; the 11-11b streak was 512 x 288 = the user's "네모 박스"). Wide things are
@@ -15,13 +16,10 @@ cut into several glyphs laid side by side with a -1 space between them (a bitmap
 tools/dev/rplint.py checks the rule for every font of the pack.
 
 Font rlk:cb, U+EE00-EE1F (lane B's balance row is rlk:bal at U+ED00; the other fonts in the RP README 2):
-  vig          the perfect dodge's overlay: a dark vignette on the top and the edges (#333843-like, reads on the crimson
-               phase-2 field as well as on grass) with a faint red-pink wash toward the middle, 256 x 144, title overlay
   spark        the normal guard's small yellow spark (tiers 2 / 1), 64 x 64, in-world, 0.4 b at scale 1
-  burst        the perfect dodge's radial pink-red streak burst, 256 x 256, in-world, 1.4 b at scale 1
   glint_l/r    the unparriable-attack warning (video_notes 1.6 yellow): a gold sphere-ring with a long horizontal flare,
                two 160 x 64 halves (the 11-11b cell was 320 x 64: over the limit too), in-world, 1.4 b tall, 7 b wide
-  neg1         a space of -1 (between the pieces of a cut glyph, and the overlay root's trailing glyph as the boss kits do)
+  neg1         a space of -1 (between the pieces of a cut glyph)
   U+EE20-EE5F  the large light pictures (LIGHTS below, painted by combat_fx_paint.py): the perfect parry's bar, star, sparks and lightning, the
                tells round 홍련 in gold, violet and blue; in-world cards of 2.4 b (a square) at scale 1 with ages of their own (see "light cards")
 Rules (README 0-6): every component names its font, the root text is empty and unstyled, lowercase ids, no sounds here.
@@ -35,22 +33,24 @@ import sys
 import zlib
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import combat_fx_debris as debris
+
 ROOT = Path(__file__).resolve().parents[1]
 DP_OUT = ROOT / 'data/rlk/function/player/def/fx/g'
 FONT = 'rlk:cb'
-NAMES = ['vig', 'spark', 'burst', 'glint_l', 'glint_r']
-CP = {'vig': 0xEE05, 'spark': 0xEE07, 'burst': 0xEE0B, 'glint_l': 0xEE0C, 'glint_r': 0xEE0D}
+NAMES = ['spark', 'glint_l', 'glint_r']
+CP = {'spark': 0xEE07, 'glint_l': 0xEE0C, 'glint_r': 0xEE0D}
 SP_NEG1 = 0xEE1E
 CELL_MAX = 256                    # the client's glyph atlas page (FontTexture.SIZE): a larger cell = the missing glyph
-OVL_H, OVL_ASC = 144, 69          # full-screen title overlay (the boss kits' value: centred on the screen, 16:9)
-SPARK_H, BURST_H, GLINT_H = 16, 56, 56                          # in-world glyphs (a text_display draws 40 units per block)
+SPARK_H, GLINT_H = 16, 56         # in-world glyphs (a text_display draws 40 units per block)
 
 # the large light pictures: name -> (width, height) in px; the painters: combat_fx_paint.PICTURES
 SQUARE, WIDE = (256, 256), (256, 64)
 LIGHTS = {'p_bar': WIDE, 'p_star_0': SQUARE, 'p_star_1': SQUARE, **{f'p_sparks_{k}': SQUARE for k in range(4)}, **{f'p_arc_{k}': SQUARE for k in range(5)},
           **{f'p_crawl_{k}': SQUARE for k in range(3)}, **{f'y_ring_{k}': SQUARE for k in range(3)}, **{f'y_wave_{k}': WIDE for k in range(3)},
           'y_star': SQUARE, 'v_star': SQUARE, 'v_ring_0': SQUARE, 'v_ring_1': SQUARE, **{f'v_mist_{k}': SQUARE for k in range(3)},
-          **{f'b_ring_{k}': SQUARE for k in range(3)}, 'b_disc': SQUARE, 'b_wave': WIDE, 'r_mist': SQUARE}
+          **{f'b_ring_{k}': SQUARE for k in range(3)}, 'b_disc': SQUARE, 'b_wave': WIDE}
 LIGHT_U, LIGHT_B = 96, 2.4        # a light picture is 96 font units = 2.4 blocks wide at scale 1
 CP.update({n: 0xEE20 + i for i, n in enumerate(LIGHTS)})
 assert max(CP.values()) <= 0xEE5F
@@ -104,36 +104,6 @@ CORE = hexc('#FFF6DC')
 KEEP = (1.0, 1.0, 1.0, 1 / 255)   # an invisible texel that keeps a glyph's measured width (the advance) at the full cell
 
 
-def lcg(seed):
-    """deterministic pseudo-random floats in [0, 1) (no random module: the output must not depend on the Python build)"""
-    state = [seed & 0x7fffffff or 1]
-
-    def nxt():
-        state[0] = (state[0] * 1103515245 + 12345) & 0x7fffffff
-        return state[0] / 0x80000000
-    return nxt
-
-
-def grain_edge(a, x, y):
-    """the text shader drops what is under alpha 0.1: a soft edge ends in grains instead of a line"""
-    if a >= 0.13:
-        return a
-    return 0.13 if a > max(0.012, 0.13 * abs(math.modf(math.sin(x * 12.9898 + y * 78.233) * 43758.5453)[0])) else 0.0
-
-
-def vig_px(w, h):
-    dark = hexc('#0B0D16')
-
-    def px(x, y):
-        u, v = (x + 0.5) / w * 2 - 1, (y + 0.5) / h * 2 - 1
-        e = math.hypot(u * 0.92, v * 1.04)
-        top = smooth(0.15, 1.0, -v) * 0.30               # the sky side goes darker (ref: #989EA9 -> #333843)
-        a = clamp01(0.80 * smooth(0.52, 1.28, e) + top * smooth(0.25, 1.0, e))
-        a = grain_edge(a, x, y)
-        return dark + (a,) if a > 0.004 else KEEP
-    return px
-
-
 def spark_px(n):
     """the normal guard's small spark: four thin rays and four stubs, pale yellow-white (no orange: not the perfect star)"""
     c = (n - 1) / 2
@@ -157,35 +127,6 @@ def spark_px(n):
         if al < 0.004:
             return CLEAR
         return mix(core_c, ray_c, smooth(0.1, 0.7, r)) + (al,)
-    return px
-
-
-def burst_px(n, count=34):
-    """the perfect dodge's trigger burst: short pink-red streaks spraying outwards, a pale pink centre"""
-    c = (n - 1) / 2
-    rnd = lcg(31)
-    rays = [(rnd() * 2 * math.pi, 0.22 + 0.3 * rnd(), 0.62 + 0.36 * rnd(), 0.012 + 0.014 * rnd()) for _ in range(count)]
-    hot, red = hexc('#FFE3EA'), hexc('#FF3F62')
-
-    def px(x, y):
-        dx, dy = x - c, y - c
-        r = math.hypot(dx, dy) / c
-        ang = math.atan2(dy, dx)
-        a = 0.0
-        for th, r0, r1, wd in rays:
-            if r < r0 or r > r1:
-                continue
-            da = math.atan2(math.sin(ang - th), math.cos(ang - th))
-            if math.cos(da) <= 0:
-                continue
-            off = abs(math.sin(da)) * r
-            t = (r - r0) / (r1 - r0)
-            a = max(a, (1 - smooth(wd * 0.4, wd, off)) * smooth(0.0, 0.15, t) * (1 - smooth(0.55, 1.0, t)))
-        glow = math.exp(-(r / 0.17) ** 2) * 0.70
-        al = max(a, grain_edge(glow, x, y))
-        if al < 0.004:
-            return CLEAR
-        return mix(hot, red, smooth(0.15, 0.85, r) * (0.4 + 0.6 * (1 - a))) + (al,)
     return px
 
 
@@ -214,9 +155,7 @@ def glint_half_px(side, w=320, h=64):
 
 TEXTURES = {
     # name: (w, h, painter, font height, ascent)
-    'vig': (256, 144, vig_px(256, 144), OVL_H, OVL_ASC),
     'spark': (64, 64, spark_px(64), SPARK_H, SPARK_H // 2 + 4),
-    'burst': (256, 256, burst_px(256), BURST_H, BURST_H // 2 + 4),
     'glint_l': (160, 64, glint_half_px(0), GLINT_H, GLINT_H // 2 + 4),
     'glint_r': (160, 64, glint_half_px(1), GLINT_H, GLINT_H // 2 + 4),
 }
@@ -236,7 +175,6 @@ def write_rp(rp):
         (tex / f'{name}.png').write_bytes(png(w, h, painter))
         providers.append({'type': 'bitmap', 'file': f'rlk:font/cb/{name}.png', 'ascent': asc, 'height': fh,
                           'chars': [chr(CP[name])]})
-    sys.path.insert(0, str(ROOT / 'tools'))
     import combat_fx_paint
     from PIL import Image
     assert {n: v[:2] for n, v in combat_fx_paint.PICTURES.items()} == LIGHTS
@@ -249,7 +187,7 @@ def write_rp(rp):
     font = rp / 'assets/rlk/font/cb.json'
     font.parent.mkdir(parents=True, exist_ok=True)
     font.write_text(json.dumps({'providers': providers}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    print(f'build_combat_fx: RP font rlk:cb ({len(TEXTURES) + len(LIGHTS)} glyphs) -> {font}')
+    print(f'build_combat_fx: RP font rlk:cb ({len(TEXTURES) + len(LIGHTS)} glyphs) -> {font}, {debris.write_resources(rp)} models of the debris of a dodge')
 
 
 # ------------------------------------------------------------------------------------------------- datapack
@@ -261,16 +199,6 @@ def gl(name):
 
 
 NEG1 = chr(SP_NEG1)
-# title overlays: the glyph run of each (the pieces overlap through the negative spaces; every run advances 256 = the screen)
-TITLES = {
-    'vig': gl('vig') + NEG1,
-}
-
-
-def title_comp(run):
-    return f'{{text:"",extra:[{{text:"{run}",font:"{FONT}",color:"white",shadow_color:0}}]}}'
-
-
 def glyph_comp(run, color='white'):
     return f'{{text:"",extra:[{{text:"{run}",font:"{FONT}",color:"{color}"}}]}}'
 
@@ -322,8 +250,6 @@ LIVES = {
     'star': [ev(1, 2.9, dur=1), ev(2, 2.6, pic='p_star_1', roll=24), ev(3, 2.45, dur=1, roll=20), ev(4, 2.2, pic='p_star_0', roll=-37), ev(5, 0.7, dur=1, roll=-30)],
     'sparks': [ev(1, 3.5, dur=1), ev(2, 4.0, pic='p_sparks_1', dur=2), ev(4, 4.5, pic='p_sparks_2', dur=2), ev(6, 5.0, pic='p_sparks_3', dur=3)],
     'still': [ev(1, alpha=-90)],                  # lightning: each shape full for a tick, weaker for the next (it crackles)
-    # the perfect dodge: red mist behind the one who missed (real ticks)
-    'mist': [ev(1, 3.0, dur=3, roll=14), ev(-3, 3.6, dur=3, roll=26, alpha=-128)],
     # her tells
     'y_ring': [ev(1, RING, dur=3, roll=24), ev(4, RING * 1.05, pic='y_ring_1', dur=3, roll=38, left=4),
                ev(-3, RING * 1.17, pic='y_ring_2', dur=3, roll=54, alpha=-128)],
@@ -366,8 +292,9 @@ def born(life):
     return [f'scoreboard players set {SEL_NEW} cb -1', f'scoreboard players set {SEL_NEW} cbE {life}', f'tag {SEL_NEW} remove rlk_cb_new']
 
 
-def merge(e, sx, sy):
-    """the data merge of a change"""
+def merge(e, sx, sy, world=False):
+    """the data merge of a change. A motion of two ticks and more of a tell also says at which age it is there (1000 = at the card's end cbE): PortalCooldown, a
+    field a display neither counts down nor sends to the client; the slow motion of a perfect dodge stretches what is left of it (player/def/beat/st/left)"""
     p = []
     if e['pic']:
         p.append(f'text:{glyph_comp(gl(e["pic"]))}')
@@ -379,6 +306,9 @@ def merge(e, sx, sy):
         t.append(f'left_rotation:{roll_q(e["roll"])}')
     if t:
         p.append('transformation:{' + ','.join(t) + '}')
+    if world and e['dur'] >= 2:
+        assert e['when'] >= 0 or e['when'] + e['dur'] == 0, e
+        p.append(f'PortalCooldown:{e["when"] + e["dur"] if e["when"] >= 0 else 1000}')
     return 'data merge entity @s {' + ','.join(p) + '}'
 
 
@@ -407,7 +337,7 @@ def light_files():
                                         f'execute store result storage rlk:cb k.x float {sx / 1000:.7f} run scoreboard players get @s cbS',
                                         f'execute store result storage rlk:cb k.y float {sy / 1000:.7f} run scoreboard players get @s cbS',
                                         f'function {FX}/x/{kind}_{i}m with storage rlk:cb k']
-                out[f'x/{kind}_{i}m'] = ['# Internal (macro).', '$' + merge(e, '$(x)', '$(y)')]
+                out[f'x/{kind}_{i}m'] = ['# Internal (macro).', '$' + merge(e, '$(x)', '$(y)', True)]
             else:
                 body.append(f'execute if {sc} run return run {merge(e, num(sx), num(sy))}')
         out[f'x/{kind}'] = body
@@ -450,8 +380,6 @@ def light_files():
         out[f'arc_{k}'] = ['# {s}: lightning in the air here, two ticks (2.4 b wide at 1).', *macro_scale(light(f'p_arc_{k}', 'still', 2, LIGHT_B, tag='rlk_cb_air'))]
     for k in range(3):
         out[f'crawl_{k}'] = ['# {s}: lightning over the ground here, two ticks (2.4 b wide at 1).', *macro_scale(light(f'p_crawl_{k}', 'still', 2, LIGHT_B, flat=True))]
-    out['foe_mist'] = ['# A perfect dodge: red mist a little behind the one whose blow missed, as the camera sees it (here = the middle of the body), ten real ticks.',
-                       *light('r_mist', 'mist', 10, 1.6, z=-0.8)]
     # ---- her tells; @s = her body, here = her feet
     up = [f'execute if score #s cb matches ..1100 positioned ~ ~1.35 ~ run function {FX}/%s', f'execute if score #s cb matches 1101..1400 positioned ~ ~1.6 ~ run function {FX}/%s',
           f'execute if score #s cb matches 1401.. positioned ~ ~1.85 ~ run function {FX}/%s']
@@ -491,33 +419,19 @@ def write_dp():
     if DP_OUT.exists():
         shutil.rmtree(DP_OUT)
     DP_OUT.mkdir(parents=True)
-    files = {
-        'title': [
-            '# {g,in,hold,out,t}: a full-screen overlay of the font rlk:cb on the title line (g = vig: the perfect dodge\'s dark',
-            '# vignette) for every player; vBig = t (= in + hold + out) rests',
-            '# the F5 crosshair title meanwhile. The caller checks that no other big title or bottom line (vBig / ttlT) is up',
-            '# (player/def/fx/ovl).',
-            '$title @a[tag=player] times $(in) $(hold) $(out)',
-            '$function rlk:player/def/fx/g/t_$(g)',
-            '$scoreboard players set @a[tag=player] vBig $(t)'],
-    }
-    for g, run in TITLES.items():
-        files[f't_{g}'] = [f'# Internal: the {g} overlay.', f'title @a[tag=player] title {title_comp(run)}']
+    files = {}
     files['spark'] = [
         '# {s, c}: the normal guard\'s spark (rlk:cb spark, 0.4 b at scale 1; tiers 2 and 1, the perfect parry\'s contact) in the',
         '# text colour c (round W: a colour per tier - the glyph is pale yellow-white, the colour multiplies it), tags rlk_cb_fx',
         '# rlk_cb_spark: cb 4 = shown 1 t, gone in 2 t.',
         *card(gl('spark'), 'rlk_cb_spark', 4, color='$(c)')]
-    files['burst'] = [
-        '# {s}: the perfect dodge\'s radial pink-red burst (rlk:cb burst, 1.4 b at scale 1), tags rlk_cb_fx rlk_cb_burst:',
-        '# cb 4 = it grows for 2 t and is gone on the third.',
-        *card(gl('burst'), 'rlk_cb_burst', 4, dy='-0.4f')]
     files['glint'] = [
         '# The unparriable warning glint (rlk:cb glint_l + glint_r: a gold sphere-ring with a long horizontal flare, 1.4 b x 7 b)',
         '# as a billboard text_display here (tags rlk_cb_fx rlk_cb_glint; aged by player/def/fx/tick, the first time in the tick',
         '# it is made: cb 6 = bright 2 t, fading 4 t).',
         *card(gl('glint_l') + NEG1 + gl('glint_r') + NEG1, 'rlk_cb_glint', 6, scale=1)]
     files.update(light_files())
+    files.update(debris.functions(FX))
     for name, lines in files.items():
         (DP_OUT / f'{name}.mcfunction').parent.mkdir(parents=True, exist_ok=True)
         (DP_OUT / f'{name}.mcfunction').write_text('\n'.join([HEAD] + lines) + '\n', encoding='utf-8')

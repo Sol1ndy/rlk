@@ -6,7 +6,7 @@ cam.py). The locked runs in the framework's world (the lock, the cameras, the ha
 are hr/tests/test_seq.py; this suite needs no world for most of it and pins the generated text.
 
   build    SERVICES = one api.Service per api.SEQS (clips api.SEQ_CLIPS, args api.SEQ_ARGS); a dummy Writer: every file under
-           seq/<its own name>/ (+ the shared seq/lib/), the entry points start / tick / cancel (+ api.SEQ_EXTRA's skips, lock /
+           seq/<its own name>/ (+ the shared seq/lib/), the entry points start / tick / cancel (+ api.SEQ_EXTRA's skip, lock /
            again / fin / cam of the locked ones, lead_re/g/<g>), the macro starts take exactly their api.SEQ_ARGS; the kit /
            theme / reward off -> no fx / look / ev line and no empty line; deterministic; CONTRACT = 2 on a line of its own
   refs     every function a sequence calls: its own seq/** files, rig/** (api.RIG_CALLS, play / start of api.CLIPS), the kit
@@ -24,8 +24,6 @@ are hr/tests/test_seq.py; this suite needs no world for most of it and pins the 
            leaves nothing
   cancel   every sequence cancelled at its cut and signal ticks (twice, no executor) leaves no stage, stand, prop or helper
   seam     the ending's tick 0 opens with the hard cut seq.SEAM_CUT (in 0, hold >= 2), no other effect in its first ticks
-  skip     seq/intro/skip: the black, the rock and props gone, her 6.5 b from the avatar facing it; the next tick (#sq 1290)
-           plays intro_end, line 11 at 1294. seq/cs1/skip: on her mark 9 b ahead, the clip at 565, the looks of 566
   ending   an unmoving avatar (the framework's real movers): she lands 9 b away toward the moon, faces the moon after the
            turn, the avatar again after the pivot, ends 4.5 b away
 """
@@ -116,7 +114,7 @@ check('build: each service writes only under seq/<its name>/ (and the shared seq
       all(all(r.startswith((f'seq/{n}/', 'seq/lib/')) for r in rs) for n, rs in OWNER.items()), {n: [r for r in rs if not r.startswith((f'seq/{n}/', 'seq/lib/'))][:2] for n, rs in OWNER.items()})
 need = [f'seq/{n}/{p}' for n in api.SEQS for p in ('start', 'tick', 'cancel')] + [f'seq/{n}/{x}' for n, xs in api.SEQ_EXTRA.items() for x in xs] + \
     [f'seq/{n}/{p}' for n in LOCKED for p in ('lock', 'again', 'fin', 'cam') if (n, p) != ('last', 'fin')] + [f'seq/lead_re/g/{g}' for g in api.SEQ_ARGS['lead_re']['g']]
-check('build: entry points start / tick / cancel of the 8, intro/skip + cs1/skip, lock / again / fin / cam of the locked five, lead_re/g/<g>',
+check('build: entry points start / tick / cancel of the 8, skip / lock / again / fin / cam of the locked five, lead_re/g/<g>',
       all(r in F and r in FOFF for r in need), [r for r in need if r not in F or r not in FOFF])
 macro_args = {n: sorted(set(re.findall(r'\$\((\w+)\)', '\n'.join(F[f'seq/{n}/start'])))) for n in api.SEQS}
 check('build: the macro starts take exactly api.SEQ_ARGS (repel at, lead_re g; the others none)',
@@ -179,24 +177,20 @@ for r, L in F.items():
 check('static: every summoned display is rotated right after its summon (summon ignores the execute rotation) or is a billboard',
       not unrot, unrot)
 BLANK = getattr(seq, 'HUD_BLANK', None)
-# round V: the skip prompt's action bar when no camera holds the player (seq/<name>/skipin, skipoff) is the one other title
-txt = [l for l in ALL.split('\n') if re.search(r'^(?:execute .* run )?(tellraw|title @|say )', l) and l != BLANK
-       and not (f'unless entity @a[tag=player,tag={seq.HOLD_TAG}] run title @a[tag=player] actionbar ' in l)]
-check('static: no raw on-screen text (overlays, the banner only through the kit; the empty actionbar and the unheld skip prompt aside)', not txt, txt[:2])
+txt = [l for l in ALL.split('\n') if re.search(r'^(?:execute .* run )?(tellraw|title @|say )', l) and l != BLANK]
+check('static: no raw on-screen text (overlays, the banner only through the kit; the empty actionbar aside)', not txt, txt[:2])
 blank_bad = {n: len([l for l in F.get(f'seq/{n}/start', []) if l == BLANK]) for n in seq.HUD_OFF}
 blank_more = sorted(r for r, L in F.items() if not re.match(r'seq/(%s)/start$' % '|'.join(seq.HUD_OFF), r) and any(l == BLANK for l in L))
 check(f'static: the HUD-off sequences {seq.HUD_OFF} blank the actionbar once at their start, nowhere else',
       all(v == 1 for v in blank_bad.values()) and not blank_more, (blank_bad, blank_more[:3]))
 korean = sorted({x for l in ALL.split('\n') for x in re.findall(r'"([^"\n]*[가-힣][^"\n]*)"', l)})
-# round V: her lines are typed on the camera's text: every literal is a prefix of a page of api.LINES (verbatim), or the
-# skip prompt (api.SKIP_TEXT verbatim + the words around the jump key, api.SKIP_KEY); an empty one is not in the text at all
+# round V: her lines are typed on the camera's text: every literal is a prefix of a page of api.LINES (verbatim)
 SAID = [i for i, v in api.LINES.items() if v]
 pages = [pg for i in SAID for pg in (api.LINE_PAGES.get(i) or (api.LINES[i],))]
 typed = {x for x in korean if any(pg.startswith(x) for pg in pages)}
 rest = set(korean) - typed
-check(f'static: the only literal on-screen words are the title / sub, her lines (prefixes of api.LINES pages, {len(typed)}) and the skip prompt',
-      rest <= {api.NAME, api.SUB, api.SKIP_TEXT, *api.SKIP_KEY} and all(any(pg in typed for pg in (api.LINE_PAGES.get(i) or (api.LINES[i],)))
-                                                                        for i in SAID if i != 12), sorted(rest))
+check(f'static: the only literal on-screen words are the title / sub, her lines (prefixes of api.LINES pages, {len(typed)})',
+      rest <= {api.NAME, api.SUB} and all(any(pg in typed for pg in (api.LINE_PAGES.get(i) or (api.LINES[i],))) for i in SAID if i != 12), sorted(rest))
 cam = [l for l in ALL.split('\n') if re.search(r'(^| run )(spectate|gamemode)\b|inputPermission|attribute .*movement_speed', l)]
 check('static: the control lock is only the framework\'s (no spectate, game mode or input command in a sequence)', not cam, cam[:2])
 req = sorted(r for r, L in F.items() if any('#mbCam mb 1' in l for l in L if not l.startswith('#')))
@@ -269,7 +263,7 @@ stage_at = {n: any('rlk_hr_stage' in l and 'summon' in l for l in F[f'seq/{n}/st
 check('ticks: the stage marker (rlk_hr_stage) is made by the start of every locked sequence (the coda: when it starts alone)',
       all(stage_at.values()) and all(f'function {api.NS}seq/{n}/m/stage' in F[f'seq/{n}/start'] for n in ('cs1', 'repel', 'ending')), stage_at)
 clk = {'intro': 'intro', 'intro_end': 'intro', 'cs1': 'cs1', 'ending': 'ending', 'event': 'event'}
-off = {'intro': 0, 'intro_end': api.SKIP_T, 'cs1': 0, 'ending': 0, 'event': 0}
+off = {'intro': 0, 'intro_end': api.INTRO_END_T, 'cs1': 0, 'ending': 0, 'event': 0}
 placed, wrong = {}, []
 for n in api.SEQS:
     for t, L in T[n].items():
@@ -285,11 +279,11 @@ for i, (where, t0, _hold) in api.LINE_AT.items():
 check('lines: each with a text (but 12, A6 is the core\'s) exactly once at api.LINE_AT (11 = intro_end 4 = #sq 1294; 24 / 25 the coda at E4)',
       not wrong and set(placed) <= set(SAID) - {12}, wrong)
 mus = sorted((n, t, int(m)) for n in api.SEQS for t, L in T[n].items() for l in L for m in re.findall(r'mboss/music/set \{ph:(\d)\}', l))
-want_mus = sorted((('intro' if c == 'intro_end' else c), (api.SKIP_T if c == 'intro_end' else 0) + api.ev(c, e), ph) for ph, (c, e) in api.MUSIC_AT.items())
+want_mus = sorted((('intro' if c == 'intro_end' else c), (api.INTRO_END_T if c == 'intro_end' else 0) + api.ev(c, e), ph) for ph, (c, e) in api.MUSIC_AT.items())
 check(f'music: api.music(ph) at api.MUSIC_AT ({mus})', mus == want_mus, want_mus)
 title = [(n, t) for n in api.SEQS for t, L in T[n].items() for l in L if 'mboss/title' in l]
 check('title: mboss_lib.title(*api.TITLE) once at intro_end draw (none without a name in the registry)',
-      title == ([('intro', api.SKIP_T + api.ev('intro_end', 'draw'))] if api.L.title(*api.TITLE) else []) and api.L.title(*api.TITLE) in ALL, title)
+      title == ([('intro', api.INTRO_END_T + api.ev('intro_end', 'draw'))] if api.L.title(*api.TITLE) else []) and api.L.title(*api.TITLE) in ALL, title)
 looks = sorted((n, t, l.split()[-1]) for n in api.SEQS for t, L in T[n].items() for l in L if '#hrLook' in l)
 check(f'looks: the crimson look request at cs1 recolour, no other ({looks})', looks == [('cs1', api.ev('cs1', 'recolour'), str(api.LOOK_ID['crimson']))])
 phase = [(n, t) for n in api.SEQS for t, L in T[n].items() for l in L if 'look/phase/' in l]
@@ -391,8 +385,7 @@ class Sim(mcsim.Sim):
 
     def execute(self, t, ctx):
         """`facing <x> <y> <z>` (absolute; mcsim knows `facing entity`): rewritten in place to `facing entity` of a fixed marker
-        at that point, so the subcommands keep their order. `if | unless predicate rlk:in_<key>` (round V: the skip input of
-        seq/<name>/skipin reads the jump key): no key is down in this suite."""
+        at that point, so the subcommands keep their order. `if | unless predicate rlk:in_<key>`: no key is down in this suite."""
         t = list(t)
         i = 0
         while i < len(t) and t[i] not in ('run', 'as'):
@@ -695,52 +688,6 @@ for name in ('intro', 'cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'last', 'end
     check(f'cancel: {name} cancelled (twice) at its cut / signal ticks leaves no sequence entity, no request, no leash flag', not bad_c, bad_c[:2])
 
 
-# ================================================================ the skips
-def cs0_world():
-    st = api.ARENA_SPEC['start']
-    s, body, pl = world(F, api.SEAT_POS, 0.0, (st['x'], api.CY, st['z']), 180.0)
-    rock = mcsim.Ent('item_display', list(api.deco()['seat_rock']), (0.0, 0.0), ['rlk_room', 'rlk_mb_aux', api.TAGS['deco'], 'rlk_hr_deco_seat_rock'])
-    s.ents.append(rock)
-    return s, body, pl, rock
-
-
-s, body, pl, rock = cs0_world()
-run_seq(s, body, 'intro', 100)
-d0 = math.dist(body.pos, pl.pos)
-s.t = 101
-s.call(f'{api.NS}seq/intro/skip', bctx(body))
-d1 = math.dist(body.pos, pl.pos)
-ovl = [m for t, m in kitcalls(s, 'hud/ovl') if t == 101]
-faced = abs(((math.degrees(math.atan2(-(pl.pos[0] - body.pos[0]), pl.pos[2] - body.pos[2])) - body.rot[0]) + 540) % 360 - 180) < 1
-props = [f for t, f, _ in s.log if t == 101 and f.endswith('rig/look/props/none')]
-check(f'skip: CS0 from {d0:.1f} b: she stands {d1:.2f} b (= {api.CS0_END_F if hasattr(api, "CS0_END_F") else 6.5}) from the avatar, facing it; the black (0 / 20 / 6); the rock and props gone',
-      abs(d1 - 6.5) < 0.05 and faced and ovl == [{'g': 'black', 'in': 0, 'hold': 20, 'out': 6}] and not rock.alive and props, (d1, ovl, rock.alive, props))
-s.t = 102
-s.setsc('#sq', 'hr', api.SKIP['intro']['to'])
-s.call(f'{api.NS}seq/intro/tick', bctx(body))
-nxt = [f for t, f, m in s.log if t == 102 and f.endswith('play/intro_end')]
-for k in range(1, 5):
-    s.t = 102 + k
-    s.setsc('#sq', 'hr', api.SKIP['intro']['to'] + k)
-    s.call(f'{api.NS}seq/intro/tick', bctx(body))
-l11 = [(t, m) for t, m in kitcalls(s, 'hud/line')]
-check(f'skip: the next tick (#sq {api.SKIP["intro"]["to"]}) plays intro_end; line 11 four ticks later', nxt == [f'{api.NS}rig/play/intro_end']
-      and l11[-1:] == [(106, {'id': 11})], (nxt, l11[-2:]))
-s, body, pl = world(F, (C0[0], api.CY, C0[2] - 6), 0.0, (C0[0], api.CY, C0[2] + 6), 180.0)
-run_seq(s, body, 'cs1', 100)
-s.t = 101
-s.call(f'{api.NS}seq/cs1/skip', bctx(body))
-d1 = math.hypot(body.pos[0] - pl.pos[0], body.pos[2] - pl.pos[2])
-faced = abs(((math.degrees(math.atan2(-(pl.pos[0] - body.pos[0]), pl.pos[2] - body.pos[2])) - body.rot[0]) + 540) % 360 - 180) < 1
-lk = {f.rsplit('rig/look/', 1)[1] for t, f, _ in s.log if t == 101 and '/rig/look/' in f}
-check(f'skip: CS1 at 100: the black (0 / 20 / 6); she stands on her mark {d1:.2f} b (9.0) before the avatar, facing it; her clip at 565; the looks of 566',
-      abs(d1 - 9.0) < 0.05 and faced and [m for t, m in kitcalls(s, 'hud/ovl') if t == 101] == [{'g': 'black', 'in': 0, 'hold': 20, 'out': 6}]
-      and s.sc(('e', body.id), 'hrRigT') == api.SKIP['cs1']['to'] - 1 and {'sword/sheathed', 'hat/worn', 'scabbard/hip', 'props/none', 'face/calm'} <= lk,
-      (d1, s.sc(('e', body.id), 'hrRigT'), sorted(lk)))
-check('skip: the skip windows and targets of hr_design §3 (CS0 20-1270 -> 1290, CS1 40-560 -> 566)',
-      api.SKIP == {'intro': {'window': (20, 1270), 'to': 1290}, 'cs1': {'window': (40, 560), 'to': 566}})
-
-
 # ================================================================ the halo's bright looks in a run
 def halo_world(record, body_at=api.SEAT_POS, pl_at=(api.ARENA_SPEC['start']['x'], api.CY, api.ARENA_SPEC['start']['z'])):
     """world() + the decor halo (an item_display tagged rlk_hr_deco_moon_halo at api.deco()) + the arena's look record."""
@@ -765,13 +712,13 @@ want_runs = {'moon': [(H0, 'p1b'), (H1, 'p1')], 'crimson': [(H0, 'p2b'), (H1, 'p
 check(f'halo run: the intro brightens the halo at {H0} and puts it back at {H1} (moon p1b -> p1, crimson p2b -> p2, dark untouched)',
       runs == want_runs, runs)
 ends = {}
-for how in ('skip', 'cancel'):
+for how in ('cancel',):
     s, body, pl = halo_world('moon')
     run_seq(s, body, 'intro', H0 + 8)
     s.t = H0 + 9
-    s.call(f'{api.NS}seq/intro/{how}', bctx(body) if how == 'skip' else mcsim.Ctx(None, C0, (0.0, 0.0)))
+    s.call(f'{api.NS}seq/intro/{how}', mcsim.Ctx(None, C0, (0.0, 0.0)))
     ends[how] = halo_calls(s)
-check(f'halo run: the skip and the intro cancel inside the bright window put it back (p1 at {H0 + 9})',
+check(f'halo run: the intro cancel inside the bright window puts it back (p1 at {H0 + 9})',
       all(v == [(H0, 'p1b'), (H0 + 9, 'p1')] for v in ends.values()), ends)
 
 # ================================================================ the ending: an unmoving avatar, the landing, the turns, the distances

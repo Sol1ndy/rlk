@@ -85,11 +85,15 @@ class CmSim(A.AzSim):
 
     def path_set(self, obj, path, val):
         parts = _path_parts(path)
+        there = lambda p: isinstance(obj, list) and -len(obj) <= int(p[1:-1]) < len(obj)       # (an index that is not there: the command fails)
         for p in parts[:-1]:
+            if p.startswith('[') and not there(p):
+                return
             obj = obj[int(p[1:-1])] if p.startswith('[') else obj.setdefault(_key(p), {})
         last = parts[-1]
         if last.startswith('['):
-            obj[int(last[1:-1])] = val
+            if there(last):
+                obj[int(last[1:-1])] = val
         else:
             obj[_key(last)] = val
 

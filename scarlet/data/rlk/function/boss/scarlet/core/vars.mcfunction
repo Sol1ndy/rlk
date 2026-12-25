@@ -22,7 +22,6 @@ scoreboard players set #hits hr 0
 scoreboard players set #a6cd hr 0
 scoreboard players set #gres hr 0
 scoreboard players set #gk hr 0
-scoreboard players set #skip hr 0
 scoreboard players set #warn hr 0
 scoreboard players set #inv hr 0
 scoreboard players set #hrLook hr 0
@@ -48,6 +47,7 @@ scoreboard players set #h4 hr 0
 scoreboard players set #pipoff hr 0
 scoreboard players set #lk hr 0
 scoreboard players set #skp hr 0
+scoreboard players set #sq_skd hr 0
 scoreboard players set #rp hr 0
 scoreboard players set #hp0 hr 0
 scoreboard players set #pp hr 0
@@ -148,6 +148,5 @@ scoreboard players set #bx_mx hr 0
 scoreboard players set #bx_mz hr 0
 scoreboard players set #bx_in hr 0
 scoreboard players set #bx_al hr 0
-scoreboard players set #skip hr 0
 scoreboard players set #hud hr 1
 scoreboard players set #mx_rep hr 0

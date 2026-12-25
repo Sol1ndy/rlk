@@ -349,16 +349,11 @@ class Set:
         return [actor_light(actor) for _k, _her, actor, _hat in [x for x in self.lights if x[0] <= t][-1:] if actor]
 
     def at_skip(self, t):
-        """the lines that bring the set to tick t from anywhere (the effects and the lights were cleared before)"""
-        out = [STRIKE]
-        stack = self.stack()
-        out += [stack.add(r, '@a[tag=player]') for r in stack.at(t)]
+        """the lights and the cards of tick t on a set that was struck (a skip; the effects and the moon: `stack`, `view_again`)"""
+        out = []
         for _k, her, actor, hat in [x for x in self.lights if x[0] <= t][-1:]:
             out += ([her_light(her)] if her else []) + ([hat_light(hat)] if hat else []) + ([actor_light(actor)] if actor else [])
-        out += self.summons([c for c in self.cards if c.t0 < t < c.t1], t)
-        m = [x for x in self.moons if x[0] <= t]
-        out += moon_lines(*(m[-1][1:] if m else (MOON_HOME, 1.0, None)))
-        return out
+        return out + self.summons([c for c in self.cards if c.t0 < t < c.t1], t)
 
 
 MOON_HOME, MOON_D = (889.0, 218.0, -34.0), 18.0            # view/moon/home; the disc at scale 1 (tools/field_cards.py: 18 b)
@@ -439,9 +434,10 @@ def dress(S):
     # the client builds an effect's programs when it first shows it)
     S.fx(0, 'cs0_close')
     S.fx(12, 'cs0')
-    # (it changes at a cut only; the two differ in the light on the figure, not in what is sharp)
+    # (it changes at a cut only; the two differ in the light on the figure, not in what is sharp. The last one stays to the end: the tick in which the player is
+    # let go puts the same night on the play, view/post/grade)
     for t, n in ((110, 'cs0_close'), (460, 'cs0'), (536, 'cs0_close'), (652, 'cs0'), (690, 'cs0_close'), (821, 'cs0'), (872, 'cs0_close'),
-                 (984, 'cs0'), (1290, 'cs0_close'), (1387, 'cs0'), (1438, None)):
+                 (984, 'cs0'), (1290, 'cs0_close'), (1387, 'cs0')):
         S.fx(t, n)
     # ---- the moon: where it hangs and how wide the disc is
     S.moon(0, ST(0, 27, 58), 27, at=66)
@@ -596,9 +592,10 @@ def dress(S):
     sm = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1.0, max(0.0, u)))      # noqa: E731
     low = lambda t: BRIM[0][1] if t <= BRIM[0][0] else next((a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]) for a, b in zip(BRIM, BRIM[1:]) if t <= b[0]), BRIM[-1][1])      # noqa: E731
     S.fly('brim', 1290, 1348, lambda t: (.5, low(t) - .312 - .85 * sm((t - 1331) / 15), .16, .327, 1.45, -3 - 9 * sm((t - 1331) / 15)), every=2, pre=1)
-    # (the lanterns, the blossom and the trunks round the way to the slabs stand there up to the last picture)
+    # (the lanterns, the blossom and the trunks round the way to the slabs: colour in the blur behind her face. They go with the haze: the last picture of the
+    # scene is the first one of play, so nothing stands in it that is not in the arena itself)
     for g, x, d, h in (('cherry_tree', .375, 27, 8.6), ('cherry_tree', .635, 28, 9.0), ('bamboo_dark', .325, 24, 9.6), ('bamboo_dark', .685, 24, 9.6), ('lantern', .425, 22, 2.8), ('lantern', .575, 22, 2.8)):
-        put(g, 1290, 1437, S.foot(1428, x, d), h)
+        put(g, 1290, 1352, S.foot(1428, x, d), h).to(1328, 22, op=26)
     put('fog', 1290, 1352, pic(1312, .56, .50, 7.4), 8.6, w=1.7, op=250).to(1328, 22, op=26)
     for g, x, y, d, h, op in (('glow', .74, .46, 7.2, 7.5, 200), ('glow', .27, .46, 7.2, 6.0, 170), ('leaves_r', .93, .46, 6.8, 3.0, 254), ('bokeh_pink', .15, .50, 6.6, 7.0, 254), ('bokeh_green', .80, .50, 6.6, 6.4, 200)):
         put(g, 1290, 1352, pic(1312, x, y, d), h, op=op).to(1328, 22, op=26)
@@ -612,7 +609,7 @@ def dress(S):
         x, y, d = S.seen(t, ST(*(m + (n - m) * k for m, n in zip(hilt, tip))))
         return x, y, d - .06, h, 1.0, -8 + 10 * q
     S.fly('flare', 1362, 1376, glint, every=2)
-    # ---- I20: the ears of the reeds the lens flies back over, some left and right of the player
+    # ---- I20: the ears of the reeds the lens flies back over, some left and right of the player; gone while it is still flying (1414 on)
     for r, f, h, w in ((-1.35, 2.9, 1.30, 1.0), (.25, 2.2, 1.12, 1.0), (-1.5, 1.2, 1.38, 1.0), (.55, .3, 1.20, 1.0), (-1.45, -.5, 1.36, 1.0), (.75, -1.1, 1.30, 1.0), (-1.75, -1.9, 1.45, 1.0), (1.35, -2.2, 1.40, 1.0)):
-        put('reed_near', 1400, 1439, stand(ST(r, 0, f), 1436), h, w=w).sway(3.0, phase=.13 * f)
+        put('reed_near', 1400, 1428, stand(ST(r, 0, f), 1436), h, w=w).sway(3.0, phase=.13 * f, t1=1414).to(1414, 12, op=26)
     return S

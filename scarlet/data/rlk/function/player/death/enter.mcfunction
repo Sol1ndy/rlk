@@ -22,6 +22,8 @@ function rlk:char/motion/death/kneel
 execute in minecraft:overworld run tp @e[tag=rlk_aim] 120.5 196.0 7.8
 function rlk:player/death/ui_draw
 function rlk:player/death/seat
+# 시선을 포인터의 한가운데로 돌려놓는다(화면이 다 검은 이 틱에). 포인터는 화면이 걷히기 시작하는 틱에 나온다(player/death/p2)
+function rlk:player/ptr/on
 scoreboard players set @s hudHold 3
 scoreboard players set @s dthP 2
 scoreboard players add @s dthT 1

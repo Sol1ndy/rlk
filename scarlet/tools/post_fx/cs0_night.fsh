@@ -36,5 +36,7 @@ void main() {
         }
         n = rlk_screen(n, vec3(0.553, 0.702, 0.890) * 0.40 * min(1.0, e * 0.42) * smoothstep(26.0, 16.0, z) * smoothstep(0.45, 0.9, z));
     }
+    // a yellow as pure as the ring and the swords of her yellow attacks keeps its colour: the play has this night too, and the signal must not turn pale
+    n = mix(n, c, 0.85 * smoothstep(0.60, 0.80, c.r) * smoothstep(0.30, 0.48, min(c.r, c.g) - c.b));
     fragColor = vec4(n, 1.0);
 }

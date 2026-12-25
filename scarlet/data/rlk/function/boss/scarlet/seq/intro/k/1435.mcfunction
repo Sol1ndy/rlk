@@ -1,2 +1,2 @@
 # intro: the timeline at #sq 1435 (@s = the body).
-function rlk:boss/scarlet/fx/hud/ovl {g:"black",in:3,hold:5,out:5}
+execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run function rlk:mboss/cam/still {s:0}

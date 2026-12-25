@@ -32,8 +32,8 @@ from pathlib import Path
 # 바닐라의 그림 · 글 · 셰이더를 덮어쓰는 파일(assets/minecraft/ 아래의 경로, 왜 남기나). 새로 덮어쓰면 여기에 까닭과 함께 적는다
 VANILLA = [
     ('atlases/items.json', '아이템 그림의 목록(남는 모델이 쓰는 그림만 남긴다)'),
-    ('shaders/core/text.[vf]sh', 'HUD 를 화면 구석으로 옮기고 관전자 메뉴의 글자를 지운다. 사망 화면을 고정하고 그 포인터를 그린다'),
-    ('shaders/core/item.[vf]sh', '홍련의 빛나는 몸: 램프의 그늘을 받지 않고, 흩어질 때 알갱이로 부서진다. 사망 화면을 고정한다'),
+    ('shaders/core/text.[vf]sh', 'HUD 를 화면 구석으로 옮기고 관전자 메뉴의 글자를 지운다. 사망 화면을 고정하고 가상 마우스 포인터를 그린다'),
+    ('shaders/core/item.[vf]sh', '홍련의 빛나는 몸: 램프의 그늘을 받지 않고, 흩어질 때 알갱이로 부서진다. 퍼펙트 닷지의 진홍. 사망 화면을 고정한다'),
     ('shaders/core/position_tex_color.fsh', '사망 화면에서만 화면 구석의 어두운 테두리를 뺀다(가상 마우스 포인터가 구석에서 어두워지지 않게)'),
     ('lang/*.json', '비운 글: 탈것 안내(플레이어는 늘 좌석에 앉아 있다) · 관전자 메뉴(컷신의 카메라)'),
     ('textures/gui/sprites/hud/*', '투명한 바닐라 HUD: 이 게임의 HUD 가 대신한다(heart/vehicle_* 는 타고 있는 좌석의 체력)'),
@@ -45,6 +45,7 @@ VANILLA = [
     ('textures/entity/zombie/husk.png', '투명한 허스크: 홍련의 몸과 도우미. 투명 효과만으로는 컷신의 관전자에게 반투명하게 보인다'),
     ('shaders/core/terrain.vsh', '억새가 바람에 흔들리고 눈앞에서 가라앉는다. 억새가 아닌 블록은 바닐라와 같다. (하늘의 카드 = 달 · 안개를 밤에 어두워지지 않게 하는 것은 text.vsh 의 갈래다)'),
     ('shaders/core/particle.fsh', '렌즈 바로 앞을 지나는 입자(꽃잎 · 재)가 점점이 사라진다. 나머지는 바닐라와 같다'),
+    ('shaders/include/oit.glsl', '모드 소듐의 지형 셰이더가 읽는 바닐라 파일: 소듐에서도 눈앞의 억새가 사라지고 연못이 어둡게. 소듐이 없으면 바닐라와 같다'),
     ('blockstates/pink_petals.json', '분홍 꽃잎 블록 = 전장의 억새(은빛 · 붉은빛, 키 넷). 이 맵에 분홍 꽃잎은 없다'),
     ('blockstates/waxed_*_copper_grate.json', '구리 격자 둘 = 부딪히는 억새(경기장 방벽 고리의 맨 아랫단). 이 맵에 구리 격자는 없다'),
     ('blockstates/cherry_leaves.json', 'distance=6 · 7 만 전장의 벚꽃(연보라 · 진홍)이고 나머지는 바닐라와 같다'),

@@ -18,11 +18,10 @@ the tick-advancement reward, rlk:tick's FN-cam lines after mboss/main); the figh
           stops -> released in that tick
   veil    (round Y, YC 1) a spectator's picture holds nothing of the fight: both living bodies (the boss body's husk, the
           avatar's mannequin) at the smallest scale and unlit from the first held tick whatever the pack's textures are,
-          the dodge's ghost and the effect cards gone, the shield shell / the marks / the gauge out of view; all of it
-          back at the hand-back
+          the effect cards gone, the avatar's rig (rlk_pm) out of view; all of it back at the hand-back
   lock    (VC 4, 9) while held: the player's entity and block interaction ranges are 0 (the base and other modifiers
-          untouched), the sidebar is off, the F5 seat (an armour stand) is gone; at the release: the modifiers gone, the
-          sidebar back, the seat made again without the chat hint, an empty action bar after the mount
+          untouched), the F5 seat (an armour stand) is gone; at the release: the modifiers gone, the seat made again
+          without the chat hint, an empty action bar after the mount. This pack shows no sidebar and tells nothing
   grid    (VC 1, 2) mboss/cam/fix: any rotation ends on the 360 / 256 grid (the nearest step, idempotent, the bytes the
           client gets are exact), the entity 4 blocks before the viewpoint along that rotation; OnGround flips on every
           other placement; spawn_at: the same pose in the summon NBT
@@ -188,11 +187,17 @@ def static():
        and po[3] == 'execute if score #mbCamRe mb matches 1.. run spectate' and po[-1].startswith('spectate @e[type=minecraft:item_display,tag=rlk_mb_cam1'),
        str(po))
     r = cmds('mboss/cam/release')
+    un = r.index('execute if entity @s[gamemode=spectator] run spectate')
+    gm = [j for j, l in enumerate(r) if ' run gamemode ' in l]
     ck('S6 cam/release: a no-op without the hold tag; un-spectate before the game mode; the tags and the return point go',
-       r[0] == 'execute unless entity @s[tag=rlk_mb_camh] run return 0' and r[1] == 'tag @s remove rlk_mb_camh'
-       and r[2] == 'execute if entity @s[gamemode=spectator] run spectate'
-       and r.index(r[2]) < next(j for j, l in enumerate(r) if ' run gamemode ' in l)
+       r[0] == 'execute unless entity @s[tag=rlk_mb_camh] run return 0' and r[1] == 'tag @s remove rlk_mb_camh' and un < gm[0]
        and 'data remove storage rlk:mboss camret' in r and 'tag @s remove rlk_mb_cgS' in r and 'tag @s remove rlk_mb_cgC' in r)
+    # 12-24f: a scene that ended at the play view (marker rlk_mb_camp, mboss/cam/home): the packets leave in the commands' order, so no frame may show anything but the play view
+    at = lambda frag: next(j for j, l in enumerate(r) if frag in l)  # noqa: E731
+    ck('S6 (12-24f) cam/release, a scene that ended at the play view: the seat is placed before the spectate ends, the player sits on it right after the '
+       'game mode, only then the cameras and the actor go; mboss/cam/back is left out',
+       at('function rlk:mboss/cam/play_seat') < un and gm[-1] < at('function rlk:mboss/cam/play_in') < at('function rlk:mboss/cam/kill') < at('function rlk:char/cine/stop')
+       and 'unless score #mbCamGo mb matches 1' in r[at('function rlk:mboss/cam/back')])
     cine = (F / 'char/cine/stop.mcfunction').exists()
     ck('S6 cam/release calls char/cine/stop exactly when lane H3\'s actor exists', ('function rlk:char/cine/stop' in r) == cine,
        f'char/cine/stop exists: {cine}')
@@ -479,7 +484,7 @@ def stand():
 def lock():
     s, pl = CS.setup(DP)
     CS.fight(s, SID)
-    ck('L0 before the lock: the seat (an armour stand) exists, the sidebar is the pack\'s', s.seat() is not None and s.sidebar == 'stacks')
+    ck('L0 before the lock: the seat (an armour stand) exists', s.seat() is not None)
     stands_at(s)
     s.cam_req = 1
     CS.world(s)
@@ -490,7 +495,7 @@ def lock():
        ms['minecraft:entity_interaction_range'] == {'rlk:mb_cam': (-1.0, 'add_multiplied_total')}
        and ms['minecraft:block_interaction_range'] == {'rlk:mb_cam': (-1.0, 'add_multiplied_total')}
        and not any(' base ' in a and 'interaction_range' in a for _t, a in s.attr_log), str(ms))
-    ck('L2 (VC 9) held: the sidebar is off', s.sidebar is None)
+    ck('L2 this pack shows no sidebar: F:mboss/cam/** never touches it', not [p.stem for p in (F / 'mboss/cam').glob('*.mcfunction') if 'setdisplay' in p.read_text(encoding='utf-8')])
     living = [e.etype for e in s.ents if e.alive and e.etype == 'armor_stand']
     ck('L2 (VC 7) held: no armour stand is left in the world (the F5 seat is removed: a spectator would see its ghost)', not living, str(living))
     ck('L3 (VC 5) the player\'s own third-person view = the shot\'s viewpoint 0.2 b higher (scale 0.125 x camera distance 32 = 4 b back)',
@@ -498,30 +503,22 @@ def lock():
        and all(abs(a - b - (0.2025 if i == 1 else 0)) < 1e-6 for i, (a, b) in enumerate(zip(CS.own_view(s)[0], CS.client_view(s)[0]))),
        f'{CS.own_view(s)} {CS.client_view(s)}')
     CS.run(s, 6)
-    ck('L4 ... all of it for the whole hold', s.attr(pl, 'minecraft:entity_interaction_range') == 0 and s.sidebar is None and s.seat() is None)
+    ck('L4 ... all of it for the whole hold', s.attr(pl, 'minecraft:entity_interaction_range') == 0 and s.seat() is None)
     n_ab = len(s.abar)
     s.cam_req = None
     CS.world(s)
-    ck_clean('L5 the release: nothing left (the modifiers gone, the sidebar back, the client on its own view)', s, stands=True)
+    ck_clean('L5 the release: nothing left (the modifiers gone, the client on its own view)', s, stands=True)
     ck('L5 ... the ranges are the base again', s.attr(pl, 'minecraft:entity_interaction_range') == 3.0 and s.attr(pl, 'minecraft:scale') == 0.0625)
     ck('L5 ... seated on a new seat in the same tick, an empty action bar sent after the mount (no "Press Shift to Dismount")',
        CS.seated(s) and len(s.abar) > n_ab and s.abar[-1][1] == '""', str(s.abar[n_ab:]))
     ck('L5 ... no chat line', not s.tells, str(s.tells))
-    # loot lines held back during the lock (the pack's sapphire line) are told at the release
-    s, pl = held_world()
-    s.setsc('#mbCamSap', 'mb', 3)
-    s.cam_req = None
-    CS.world(s)
-    ck('L6 a sapphire gain counted during the lock is told once at the release', len(s.tells) == 1 and '사파이어' in s.tells[0][1]
-       and (s.sc('#mbCamSap', 'mb') or 0) == 0, str(s.tells))
-
 
 # ============================================================================================================ veil
 def veil():
     """(round Y, lane YC: y_brief "YC" 1) nothing of the fight stands in a held picture. A spectator sees every invisible
     living entity as a 15 % ghost in its texture; the hold shrinks the two that exist (the boss body, the avatar) to the
-    smallest scale whatever the pack's textures are, unlights them, sends the dodge's ghost and the effect cards away and
-    takes the shield shell / what rides a body out of view; the hand-back gives all of it back."""
+    smallest scale whatever the pack's textures are, unlights them, sends the effect cards away and takes the displays of the
+    avatar's rig (rlk_pm) out of view; the hand-back gives all of it back."""
     import math
     sys.path.insert(0, str(DP / 'tools'))
     import mboss_lib as L
@@ -552,43 +549,34 @@ def veil():
             e.data.update(data)
             s.ents.append(e)
             made.setdefault(kind, []).append(e)
-    put('shield', 'text_display', ['rlk_shfx'], 6)                      # view/shield_build: the panels, the marks, the rim
-    put('shield', 'block_display', ['rlk_shfx'], 3)
-    put('shield', 'item_display', ['rlk_shfx', 'rlk_shorb'], 2)
-    put('mark', 'block_display', ['rlk_armk'], 4)                       # char/arlecchino/mk_spawn: riding her body
-    put('gauge', 'block_display', ['rlk_hb_er'], 2)                     # element/void/er_gauge_new
+    put('rig', 'item_display', ['rlk_pm'], 12)                          # char/motion: the avatar's parts, her sword
     put('spark', 'text_display', ['rlk_cb_fx', 'rlk_cb_spark'], 5)      # player/def/fx/g/*: the parry / dodge cards
-    put('ghost', 'mannequin', ['rlk_cb_fx', 'rlk_cb_ghost', 'rlk_pet'], 1, glow=True)   # player/def/fx/pd_ghost
-    s.setsc(('e', made['ghost'][0].id), 'cb', 9)
+    put('spark', 'item_display', ['rlk_cb_fx', 'rlk_cb_pd'], 3)         # player/def/fx/g/pd: the debris of a perfect dodge
     stands_at(s)
     s.cam_req = 1
     bad = []
     for k in range(12):
         if k == 6:
-            put('shield2', 'text_display', ['rlk_shfx'], 2)             # a shell made during the hold (a shield gained in it)
+            put('rig2', 'item_display', ['rlk_pm'], 2)                  # parts made during the hold (a rig made anew after a /reload)
         CS.world(s)
         liv = [(e.etype, round(s.scale_of(e), 4), bool(e.data.get('glow'))) for e in s.ents
                if e.alive and e.etype in ('husk', 'mannequin', 'armor_stand') and math.dist(e.pos, at) < 64]
         seen = [(kind, e.etype) for kind, es in made.items() for e in es
                 if e.alive and math.dist(e.pos, at) < 64 and (e.etype == 'mannequin' or e.data.get('vr', 1.0) > 0)
-                and not (kind == 'shield2' and k == 6)]
+                and not (kind == 'rig2' and k == 6)]
         if sorted(liv) != [('husk', L.CAM_GHOST_SCALE, False), ('mannequin', L.CAM_GHOST_SCALE, False)] or seen:
             bad.append((k, liv, seen[:4]))
-    ck(f'V1 held, from the first held tick on, with a shield shell, 아를레키노\'s marks, an element gauge, effect cards and the dodge\'s glowing ghost '
+    ck(f'V1 held, from the first held tick on, with the avatar\'s rig, effect cards and the debris of a dodge '
        f'in the world: the only living entities near the stage are the boss body and the avatar, both at scale {L.CAM_GHOST_SCALE} and not glowing; '
-       'none of the furniture is in view (a shell made during the hold: from the next tick)', not bad, str(bad[:3]))
-    ck('V1 ... the effect cards are gone, the ghost is sent away as its own end does (player/def/fx/ghost_out: no death animation)',
-       not any(e.alive for e in made['spark']) and 'rlk_cb_ghost' not in made['ghost'][0].tags and math.dist(made['ghost'][0].pos, at) > 1000,
-       str(made['ghost'][0].pos))
+       'nothing of the rig is in view (parts made during the hold: from the next tick)', not bad, str(bad[:3]))
+    ck('V1 ... the effect cards and the debris are gone', not any(e.alive for e in made['spark']))
     ck('V1 ... the base of neither scale was written', not any(' base ' in a and 'scale' in a and '@s' in a for _t, a in s.attr_log[-60:] if 'mb_cam' in a))
     s.cam_req = None
     CS.world(s)
-    left = [(kind, e.etype) for kind in ('shield', 'shield2') for e in made[kind] if e.alive]
-    back = [(kind, e.etype, e.data.get('vr')) for kind in ('mark', 'gauge') for e in made[kind] if not e.alive or e.data.get('vr') != 1.0 or L.CAM_VEIL_TAG in e.tags]
-    ck('V2 the hand-back: both bodies at their own size again (no modifier left), the shield shell gone (its owner view/shield_fx makes it anew), '
-       'the marks and the gauge back in view, no veil tag left',
+    back = [(kind, e.etype, e.data.get('vr')) for kind in ('rig', 'rig2') for e in made[kind] if not e.alive or e.data.get('vr') != 1.0 or L.CAM_VEIL_TAG in e.tags]
+    ck('V2 the hand-back: both bodies at their own size again (no modifier left), the rig back in view, no veil tag left',
        s.scale_of(body) == 1.0 and s.scale_of(av) == 1.0 and not s.mods(body).get('minecraft:scale') and not s.mods(av).get('minecraft:scale')
-       and not left and not back and not any(e.alive and L.CAM_VEIL_TAG in e.tags for e in s.ents), (s.scale_of(body), s.scale_of(av), left, back))
+       and not back and not any(e.alive and L.CAM_VEIL_TAG in e.tags for e in s.ents), (s.scale_of(body), s.scale_of(av), back))
     ck_clean('V2 ... and the hand-back is whole (the player on the seat at the avatar, nothing of the lock left)', s, stands=True)
     # a hold whose body dies in it (the ending), and a second hold: idempotent
     s.cam_req = 1
@@ -909,14 +897,14 @@ def cost():
     ck('C1 mboss/main pays one command for the request', sum(l.startswith('scoreboard') and 'mbCam' in l for l in m) == 1)
     ck('C1 rlk:tick pays two commands in a tick without a lock', len(CS.tick_cam_lines(DP)) == 2 and set(free) == {2}, str(set(free)))
     # (round V: the tick advancement armed, the movement-key check, mboss/cam/post in the player's own tick)
-    # (round Y: + mboss/cam/veil, 6 commands a held tick with nothing to hide; veil_in 5 at the first, unveil 8 at the release)
-    # (round Z: + one veil line for the kit icons that ride the avatar, rlk_krd)
+    # (round Y: + mboss/cam/veil, 1 command a held tick with nothing to hide; veil_in 5 at the first, unveil 4 at the release)
     # (12-24e: + the check of the avatar and of the game mode, 2 in every held tick; the release also takes the scene's screen effects off and puts the moon back)
     ck('C2 a held tick costs at most 33 commands (post and the veil included)', max(heldc) <= 33, str(max(heldc)))
     actor_stop = (F / 'char/cine/stop.mcfunction').exists()        # lane H3's actor: the release ends it (its own commands)
     # 이 검사의 장면에는 카메라가 없어 첫 틱에 둘 다 새로 만든다(mboss/cam/anew): 실제 장면은 시작할 때 세워 두므로 이보다 적다
-    ck(f'C2 the first held tick at most 75, the release tick at most {78 if actor_stop else 58}'
-       f'{" (with char/cine/stop, the actor\'s own end)" if actor_stop else ""}', first <= 75 and rel <= (78 if actor_stop else 58), f'{first} {rel}')
+    # (12-24f: the first held tick takes the play grade and the fight's screen effects off by name (view/post/scene_in); the release looks for the place of the play view and the skip prompt)
+    ck(f'C2 the first held tick at most 105, the release tick at most {105 if actor_stop else 85}'
+       f'{" (with char/cine/stop, the actor\'s own end)" if actor_stop else ""}', first <= 105 and rel <= (105 if actor_stop else 85), f'{first} {rel}')
 
 
 # ============================================================================================================ ident

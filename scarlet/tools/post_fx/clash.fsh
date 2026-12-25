@@ -177,7 +177,7 @@ void main() {
     l += mix(mix(vec3(1.0, 0.95, 0.84), vec3(1.0, 0.62, 0.30), smoothstep(0.12, 0.42, r)), vec3(0.96, 0.36, 0.24), smoothstep(4.0, 9.0, t)) * 2.8 * (1.0 - smoothstep(5.0, 10.0, t)) * step(1.0, t)
        * (rays(p, 41.0, 1.0, 0.10 + 0.22 * o, 0.18 + 0.42 * o, 0.0040) + rays(p, 23.0, 4.0, 0.14 + 0.30 * o, 0.24 + 0.55 * o, 0.0055));
     l += band(p, 0.012, smoothstep(2.0, 5.0, t)) * (1.0 - smoothstep(3.0, 7.0, t));
-    l += sparks(p, t - 1.0, 31.0, 11.0, 0.050, 0.020, 0.0021, 18.0, 0.3) + sparks(p, t - 2.0, 23.0, 17.0, 0.028, 0.013, 0.0018, 20.0, 0.5);
+    l += sparks(p, t - 1.0, 31.0, 11.0, 0.050, 0.020, 0.0021, 17.0, 0.3) + sparks(p, t - 2.0, 23.0, 17.0, 0.028, 0.013, 0.0018, 16.0, 0.5);      // (out by tick 18: the scene ends 19 ticks after the kick)
     c *= 1.0 - 0.35 * (1.0 - smoothstep(0.7, 1.6, abs(r - R * 1.45) / 0.05)) * smoothstep(1.5, 3.0, t) * (1.0 - smoothstep(4.0, 9.0, t));
 #elif KIND == 4
     float a = atan(p.y, p.x), j = (line(a * 7.0 / TAU * 6.0 + 60.0, floor(t * 0.7)) - 0.5) * 0.034 + (line(a * 19.0 / TAU * 6.0 + 90.0, floor(t * 0.7) + 5.0) - 0.5) * 0.014;

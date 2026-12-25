@@ -3,8 +3,8 @@
 execute if score #ga hrFx matches 1 run data merge entity @s {start_interpolation:0,interpolation_duration:1,text_opacity:98b,transformation:{translation:[0.018f,0f,0f],scale:[1.4375f,1.4375f,1f]}}
 execute if score #ga hrFx matches 2 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:-86b,transformation:{translation:[0.0195f,0f,0f],scale:[1.5625f,1.5625f,1f]}}
 execute if score #ga hrFx matches 3 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:-14b,transformation:{translation:[0.0211f,0f,0f],scale:[1.6875f,1.6875f,1f]}}
-execute if score #ga hrFx matches 5 run data merge entity @s {start_interpolation:0,interpolation_duration:4,text_opacity:-39b,transformation:{translation:[0.0246f,0f,0f],scale:[1.9687f,1.9687f,1f]}}
-execute if score #ga hrFx matches 9 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#E3B4DC"}]},text_opacity:-116b,transformation:{translation:[0.0254f,0f,0f],scale:[2.0312f,2.0312f,1f]}}
+execute if score #ga hrFx matches 5 run data merge entity @s {start_interpolation:0,interpolation_duration:4,text_opacity:-39b,transformation:{translation:[0.0246f,0f,0f],scale:[1.9687f,1.9687f,1f]},PortalCooldown:9}
+execute if score #ga hrFx matches 9 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#E3B4DC"}]},text_opacity:-116b,transformation:{translation:[0.0254f,0f,0f],scale:[2.0312f,2.0312f,1f]},PortalCooldown:11}
 execute if score #ga hrFx matches 11 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:102b,transformation:{translation:[0.0258f,0f,0f],scale:[2.0625f,2.0625f,1f]}}
 execute if score #ga hrFx matches 13 run data merge entity @s {start_interpolation:0,interpolation_duration:1,text_opacity:26b,transformation:{translation:[0.0266f,0f,0f],scale:[2.125f,2.125f,1f]}}
 execute if score #ga hrFx matches 13.. run kill @s

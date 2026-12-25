@@ -1,7 +1,9 @@
 # last: the timeline at #sq 53 (@s = the body).
 posteffect remove @a[tag=player,limit=1] rlk:lens_wide
+posteffect remove @a[tag=player,limit=1] rlk:air_red
 posteffect remove @a[tag=player,limit=1] rlk:last_bloom
 posteffect add @a[tag=player,limit=1] rlk:lens_full
+posteffect add @a[tag=player,limit=1] rlk:air_red
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0.2 ^0 ^5.8 run function rlk:mboss/mv/glide {t:1}
 kill @e[type=minecraft:item_display,tag=rlk_hr_sh]
 kill @e[type=minecraft:item_display,tag=rlk_hr_lt]

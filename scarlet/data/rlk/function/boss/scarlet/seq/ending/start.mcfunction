@@ -1,4 +1,4 @@
-# The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat tip; H at its end, held, then the black and the hand-back (api.END_TAIL; no coda in scarlet/).
+# The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat tip; H at its end, held, while she goes with the petals and the lens comes home (api.END_TAIL; no coda in scarlet/).
 # Start (@s = the body, at it; #sq hr = 0).
 function rlk:boss/scarlet/seq/ending/m/stage
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^4.6 run function rlk:field/reeds/mow
@@ -22,6 +22,7 @@ function rlk:boss/scarlet/rig/play/ending
 scoreboard players set #sqdone hr 0
 scoreboard players set #sq_h hr 0
 scoreboard players set #mbCamN mb 0
+scoreboard players set #sq_skd hr 0
 scoreboard players set @a[tag=player] hudHold 2
 title @a[tag=player] actionbar ""
 function rlk:boss/scarlet/seq/ending/lock

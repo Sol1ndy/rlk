@@ -14,6 +14,9 @@ execute unless score @s init matches 1 run function rlk:player/init
 execute unless entity @s[x=700,y=-64,z=-200,dx=360,dy=448,dz=483] run effect give @s minecraft:night_vision infinite 0 true
 execute if entity @s[x=700,y=-64,z=-200,dx=360,dy=448,dz=483] run effect clear @s minecraft:night_vision
 
+# 경기장에서는 컷신과 같은 색으로 싸운다
+function rlk:view/post/grade
+
 function rlk:player/apply_attributes
 function rlk:player/health_tick
 function rlk:player/hunger
@@ -30,6 +33,7 @@ execute if score @s cboIdle > #cboT tmp run scoreboard players set @s comboStep 
 # 닷지: 재사용 대기(박자가 세계를 멈춘 틱 #btHold cb 에는 흐르지 않는다: 적의 시계와 같이 감) / 이동. 무적(dashInvT)은 닷지가 아닌 것(추락 뒤)만 쓴다
 execute if score @s dashCool matches 1.. unless score #btHold cb matches 1 run scoreboard players remove @s dashCool 1
 execute if score @s dashInvT matches 1.. run scoreboard players remove @s dashInvT 1
+execute if score #dgDr cb matches 1.. unless score @s dashMoveT matches 1.. at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/dodge/drift
 execute if score @s dashMoveT matches 1.. at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/dash_move_tick
 # 살짝 전진(찌르기 등). 닷지가 시작되면 멈춘다
 execute if score @s dashMoveT matches 1.. run scoreboard players set @s stepT 0

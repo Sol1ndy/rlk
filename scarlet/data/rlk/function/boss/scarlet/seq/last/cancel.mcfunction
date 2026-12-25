@@ -1,6 +1,5 @@
 # last, the counter at 5 % (hr_design §3.4b): the shadow, the eight, the lotus; he has her scabbard, her thrust ends in it, the one cut, he throws her the sword; the bar empty at 97; locked 0-140, the bars on; the ending follows on the same stage.
 # Cancel (no executor; idempotent): what this sequence made.
-execute unless score #sq_keep hr matches 1 run function rlk:field/reeds/grow
 kill @e[type=minecraft:marker,tag=rlk_hr_stage]
 kill @e[type=minecraft:marker,tag=rlk_hr_stage2]
 kill @e[type=minecraft:marker,tag=rlk_hr_sqh]
@@ -11,6 +10,10 @@ scoreboard players set #sq_h hr 0
 scoreboard players set #mbCam mb 0
 function rlk:boss/scarlet/fx/hud/clear
 scoreboard players set @a[tag=player] hudHold 0
+execute if score #sq_skd hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_part] run data merge entity @s {teleport_duration:1}
+execute if score #sq_skd hr matches 1 as @e[type=minecraft:item_display,tag=rlk_cine_part] run data merge entity @s {teleport_duration:1}
+function rlk:view/skip/off
+scoreboard players set #sq_skd hr 0
 scoreboard players set #mbNoLeash mb 0
 kill @e[type=minecraft:item_display,tag=rlk_hr_sqp]
 kill @e[type=minecraft:item_display,tag=rlk_hr_sh]

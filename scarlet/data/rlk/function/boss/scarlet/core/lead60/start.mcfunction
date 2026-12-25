@@ -9,7 +9,6 @@ scoreboard players set #ph hr 3
 scoreboard players set #inv hr 1
 tag @s add rlk_mb_inv
 scoreboard players set #mbBalOff mb 1
-function rlk:boss/scarlet/core/skip_clear
 scoreboard players set #gk hr 1
 function rlk:boss/scarlet/core/looks
 function rlk:boss/scarlet/core/seq/lead60

@@ -13,6 +13,7 @@ execute in minecraft:overworld run forceload remove 176 -16 223 31
 function rlk:mboss/arena/abort
 schedule clear rlk:mboss/arena/job_tick
 function rlk:mboss/music/stop
+stopsound @a[tag=player] record
 execute in minecraft:overworld run function rlk:mboss/ar/hr_field/fl_off
 data remove storage rlk:mboss reg
 data remove storage rlk:mboss byid

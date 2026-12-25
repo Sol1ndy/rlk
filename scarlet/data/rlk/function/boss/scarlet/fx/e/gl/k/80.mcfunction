@@ -5,8 +5,8 @@ execute if score #ga hrFx matches 2 run data merge entity @s {start_interpolatio
 execute if score #ga hrFx matches 3 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]},transformation:{translation:[-0.0266f,-0.0522f,0f],scale:[4.6875f,0.2012f,1f]}}
 execute if score #ga hrFx matches 4 run data merge entity @s {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.0266f,-0.0522f,0f],scale:[4.6875f,0.0406f,1f]}}
 execute if score #ga hrFx matches 5 run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]}}
-execute if score #ga hrFx matches 6 run data merge entity @s {start_interpolation:0,interpolation_duration:2,transformation:{translation:[-0.0266f,-0.0522f,0f],scale:[4.6875f,0.0562f,1f]}}
-execute if score #ga hrFx matches 8 run data merge entity @s {start_interpolation:0,interpolation_duration:2,transformation:{translation:[-0.0266f,-0.0522f,0f],scale:[4.6875f,0.0219f,1f]}}
-execute if score #ga hrFx matches 10 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text_opacity:-107b,transformation:{translation:[-0.0266f,-0.0522f,0f],scale:[4.6875f,0.0135f,1f]}}
+execute if score #ga hrFx matches 6 run data merge entity @s {start_interpolation:0,interpolation_duration:2,transformation:{translation:[-0.0266f,-0.0522f,0f],scale:[4.6875f,0.0562f,1f]},PortalCooldown:8}
+execute if score #ga hrFx matches 8 run data merge entity @s {start_interpolation:0,interpolation_duration:2,transformation:{translation:[-0.0266f,-0.0522f,0f],scale:[4.6875f,0.0219f,1f]},PortalCooldown:10}
+execute if score #ga hrFx matches 10 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text_opacity:-107b,transformation:{translation:[-0.0266f,-0.0522f,0f],scale:[4.6875f,0.0135f,1f]},PortalCooldown:12}
 execute if score #ga hrFx matches 12 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:102b,transformation:{translation:[-0.0266f,-0.0522f,0f],scale:[4.6875f,0.0094f,1f]}}
 execute if score #ga hrFx matches 12.. run kill @s

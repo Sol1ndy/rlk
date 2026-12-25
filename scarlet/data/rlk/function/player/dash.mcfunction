@@ -6,7 +6,8 @@ execute if score @s pmMoveLock matches 1 run return 0
 #   일반 닷지   방향키 없이: 제자리에서 몸을 비트는 회피(시선 쪽으로 0.4칸 / 3틱, #dgMv cb 1). 방향키를 누른 채: 그 방향으로 낮게
 #               내딛는 한 걸음(1.6칸 / 5틱, #dgMv cb 3; player/dash_dir). 그 닷지가 공격을 피하면(퍼펙트 · 넓은 닷지) 그 순간 공격한
 #               적에게서 똑바로 물러서는 백스텝으로 바뀐다(2.7칸 / 4틱, #dgMv cb 4; player/dodge/away)
-#   퍼펙트 닷지 어느 동작이든 누른 지 #dgPW 틱 안에 맞을 공격을 피함(player/def/judge → 박자 player/def/beat/start_d)
+#   퍼펙트 닷지 어느 동작이든 누른 지 #dgPW 틱 안에 맞을 공격을 피함(player/def/judge → 박자 player/def/beat/start_d: 느린 화면 속에서 같은 2.7칸을
+#               13틱에 걸쳐 뒤로 넘는다, #dgMv cb 5)
 # 충전 없이 재사용 대기 #dashCoolT 틱(아무것도 피하지 못한 닷지 18틱; 공격을 피하면 player/def/dg_refund 가 #dashCoolHitT 12틱이 되게
 # 돌려줌; 질주 2개면 14 / 10). 재사용 대기 중의 누름은 닷지가 되지 않는다(도장 · 창 · 이동 없음; player/dash_fail 의 둔탁한 소리뿐. round Y, 사용자 11-30 「더블 닷지는 없애」:
 # round W 의 두 번째 누름 — 공중 옆돌기 — 은 없다).

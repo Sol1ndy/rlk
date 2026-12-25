@@ -80,6 +80,8 @@ execute if score #mbCam mb matches 1 as @a[tag=player,limit=1] run function rlk:
 execute unless score #mbCam mb matches 1 as @a[tag=rlk_mb_camh] run function rlk:mboss/cam/release
 # 홍련의 대사(tools/build_dialogue.py): 떠 있는 동안만. 컷신이 이번 틱에 켜는 hudHold 와 카메라를 푸는 줄(액션바를 비움)보다 뒤에
 execute if score #tkA sk matches 1 as @a[tag=player] at @s run function rlk:view/talk/tick
+# 컷신의 건너뛰기 표시(tools/build_skip.py): 떠 있는 동안만. 장면이 이번 틱에 view/skip/tick 을 부르지 않았으면 흐려져 없어진다
+execute if score #spS sk matches 1.. run function rlk:view/skip/watch
 # 전투 개편 C: 퍼펙트 닷지 창 동안 보스의 위험 지대를 닷지를 시작한 자리에서 한 번 더 판정(mboss/near_all; 몸이 이미 빠져나간 퍼펙트 닷지)
 execute if score #dgOpen cb matches 1 if score #mbLive mb matches 1 unless score #mbPause mb matches 1 unless score #btHold cb matches 1 run function rlk:mboss/near_all
 execute if score #mbBar mb matches 1 unless score #mbLive mb matches 1 run function rlk:mboss/bars_hide

@@ -216,8 +216,10 @@ export function cullOverhang(P, cull) {
 //   cfg.fixed       names that follow in every list at the anchor itself and never sink (the shadow helper)
 //   cfg.sink        [dy_1, dy_2, ...] blocks (k = 1..n, usually negative): follow offsets, so a straight descent costs
 //                   no part keys (rigtech.md §2.8, §4.1); <obj>Fy = k picks one (0 / unset: none)
-//   cfg.staticSkip  true: follow returns after 5 commands while the anchor's x, y, z and yaw (x100 as ints, so |x|, |z|
-//                   < 21 M blocks) equal those of the last follow that ran (the boss stands still in most attacks)
+//   cfg.staticSkip  true: follow returns after 6 commands while the anchor's x, y, z and yaw (x100 as ints, so |x|, |z|
+//                   < 21 M blocks) equal those of the last follow that ran (the boss stands still in most attacks).
+//                   #mv <obj>Q = 1 when it moved the parts, and then #px #py #pz #pw <obj>Q = the place before (for a slow
+//                   motion that has to show this step over several ticks: player/def/beat/st/lead)
 //   cfg.comment     the header line of the follow function
 // With one list, no sink and no static skip, write() writes the classic follow (comment + one tp per part), the same
 // file the existing rigs write. Otherwise:
@@ -260,10 +262,11 @@ export function createRigFollow({ns, obj, fn, uuidOf, lists, fixed = [], sink = 
   function write() {
     if (classic) { fn('follow', [comment, ...tps(names[0])]); return; }
     const head = [comment];
-    if (staticSkip) head.push(
+    if (staticSkip) head.push(`scoreboard players set #mv ${Q} 0`,
       ...['x', 'y', 'z'].map((a, i) => `execute store result score #${a} ${Q} run data get entity @s Pos[${i}] 100`),
       `execute store result score #w ${Q} run data get entity @s Rotation[0] 100`,
       `execute if score #x ${Q} = @s ${Q}x if score #y ${Q} = @s ${Q}y if score #z ${Q} = @s ${Q}z if score #w ${Q} = @s ${Q}w run return 0`,
+      `scoreboard players set #mv ${Q} 1`, ...['x', 'y', 'z', 'w'].map(a => `scoreboard players operation #p${a} ${Q} = @s ${Q}${a}`),
       ...['x', 'y', 'z', 'w'].map(a => `scoreboard players operation @s ${Q}${a} = #${a} ${Q}`));
     if (sink.length) head.push(`execute if score @s ${obj}Fy matches 1.. run return run function ${ns}/follow/sink`);
     fn('follow', [...head, ...byList('')]);

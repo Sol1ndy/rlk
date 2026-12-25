@@ -4,7 +4,6 @@ execute if entity @s[tag=rlk_skb0] run return run function rlk:player/sk/fx/t/b0
 execute if entity @s[tag=rlk_skb1] run return run function rlk:player/sk/fx/t/b1
 execute if entity @s[tag=rlk_skb2] run return run function rlk:player/sk/fx/t/b2
 execute if entity @s[tag=rlk_skb3] run return run function rlk:player/sk/fx/t/b3
-execute if entity @s[tag=rlk_skb4] run return run function rlk:player/sk/fx/t/b4
 execute if entity @s[tag=rlk_skg0] run return run function rlk:player/sk/fx/t/g0
 execute if entity @s[tag=rlk_skg1] run return run function rlk:player/sk/fx/t/g1
 execute if entity @s[tag=rlk_skg2] run return run function rlk:player/sk/fx/t/g2

@@ -1,3 +1,3 @@
-# 퍼펙트 닷지 효과 (@s = 플레이어): 박자를 시작한다(player/def/beat/start_d). 화면의 어두운 테두리(g/title vig: 붉은 2페이즈 꽃밭에서도 읽힘),
-# 시작한 자리의 잔상과 붉은 분홍 터짐(pd_at), 몸의 불티(pd_ember), 느린 화면 ×1/2, 그 틱에 바로 뒤로 넘는 동작과 붉은 기운(char/motion/beat/*)
+# 퍼펙트 닷지 효과 (@s = 플레이어; player/def/pd_go): 박자를 시작한다. 느린 세계와 동작은 player/def/beat/start_d · beat/d/clock,
+# 모습(잿빛 화면 · 진홍의 몸 · 조각 · 소리)은 그 시계가 실제 틱마다 부르는 fx/pd_tick
 function rlk:player/def/beat/start_d

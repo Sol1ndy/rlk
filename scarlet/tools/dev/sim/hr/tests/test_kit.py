@@ -23,11 +23,10 @@ functions run. Sections:
            bossbar, schedules, tags)
   sounds   every recipe = api.KIT_SOUND_RECIPES, vanilla ids only (tools/dev/sim/rd/tests/sound_ids.txt), the
            mboss_lib.sound min-volume line
-  hud      the lines with a text verbatim (api.LINES; an empty one, warning or prompt: no function, no call), revealed in
+  hud      the lines with a text verbatim (api.LINES; an empty one or warning: no function, no call), revealed in
            prefixes two syllables per 2 t with one hat each, held for
            api.LINE_AT[id][2] t; a line during an overlay keeps the overlay glyph on the title, ttl_blank once it ended;
-           ovl vBig = in + hold + out; the warn bossbar lifecycle; the skip prompt (text verbatim + hint, hudHold 2, s:5
-           clears it); clear
+           ovl vBig = in + hold + out; the warn bossbar lifecycle; clear
   static   no negative add / remove literals, $( only in macro lines, lowercase ids, the glyph root rule (a kit-font
            component is never a root and never inherits: every component names its font), on-screen text only api
            strings
@@ -247,7 +246,7 @@ def card_lowest(s, e):
 for sub, table in (('p', api.KIT_PRESETS), ('hud', api.KIT_HUD), ('prop', {k: list(v) for k, v in api.KIT_PROPS.items()})):
     for name, args in table.items():
         p = FX / f'{sub}/{name}.mcfunction'
-        if sub == 'hud' and not api.HUD_TEXT.get(name, True):      # line / warn / skip: built only while api.py has a text for them
+        if sub == 'hud' and not api.HUD_TEXT.get(name, True):      # line / warn: built only while api.py has a text for them
             check(not p.exists() and api.K.hud(name, **{a: 1 for a in args}) == '', f'names: {sub}/{name} has no text: no function, no call')
             continue
         check(p.exists(), f'names: {sub}/{name} missing')
@@ -278,8 +277,8 @@ for name in api.KIT_FIXED:
     check(api.K.fixed(name) == f'function {NSF}{name}', f'names: api.K.fixed {name}')
 check(set(MAN['presets']) == set(api.KIT_PRESETS) and set(MAN['props']) == set(api.KIT_PROPS)
       and set(MAN['sounds']) == set(api.KIT_SOUNDS) and set(MAN['hud']) == set(api.KIT_HUD), 'names: manifest lists')
-check(len(api.KIT_PRESETS) == 30 + len(HR_PRESETS) and len(api.KIT_PROPS) == 4 and len(api.KIT_HUD) == 5,
-      f'names: {30 + len(HR_PRESETS)} presets, 4 props, 5 hud')
+check(len(api.KIT_PRESETS) == 30 + len(HR_PRESETS) and len(api.KIT_PROPS) == 4 and len(api.KIT_HUD) == 4,
+      f'names: {30 + len(HR_PRESETS)} presets, 4 props, 4 hud')
 for name in api.KIT_PRESETS:
     check((FX / f'test/{name}.mcfunction').exists(), f'names: demo test/{name}')
 for name in api.KIT_PROPS:
@@ -473,6 +472,8 @@ HEIGHT.update({'slam': (0.0,), 'sky_bolt': (0.0,), 'ring_in': (1.15,), 'silk_das
 # the scene before the ending (mboss_scarlet/seq.py, build_last)
 HEIGHT.update({'last_apart': (1.2,), 'last_rise': (0.05,), 'last_cue': (2.2,), 'last_ring': (1.3,), 'last_blue': (0.0,), 'last_twirl': (1.0,), 'last_catch': (1.0,), 'last_hold': (1.37,),
                'last_draw': (0.99,), 'last_squeeze': (1.0,), 'last_cres': (1.75,), 'last_gust': (0.05,)})
+# the end of the ending: she goes with the petals (at her feet)
+HEIGHT.update({'petals_gone': (0.0,)})
 assert set(HEIGHT) == set(api.KIT_PRESETS), set(HEIGHT) ^ set(api.KIT_PRESETS)
 PICS = {chr(c) for c in G.G.CP.values()}            # the pictures of the glyph cards
 GLYPH_ONLY = ('light', 'halo', 'ghost_in')         # made of glyph cards alone (tools/mboss_hr_fx_glyph.py: text_displays, their own block "glyph:")
@@ -1782,7 +1783,6 @@ seat = [e for e in s.ents if e.etype == 'item_display' and 'rlk_hr_seat' in e.ta
 s.run(api.K.prop('seat_rock', look='set'), ex=seat)
 hud_on(s, 'warn', on=1)
 hud_on(s, 'line', id=3)
-hud_on(s, 'skip', s=2)
 s.run(f'function {NSF}test/hud')
 s.run(f'function {NSF}uninstall')
 check(not s.cards() and not s.cards(G.FOLLOW) and not s.cards(G.FOLLOW_STAY) and not [e for e in s.ents if G.DEMO in e.tags],
@@ -1870,30 +1870,10 @@ if api.WARN_TEXT:
 else:
     check(not [p for p in FX.rglob('*.mcfunction') if re.search(rf'bossbar (add|set) {G.WARN_BAR}', p.read_text(encoding='utf-8'))],
           'hud: the warning has no text: no function makes its bossbar')
-# the skip prompt
-s = fresh()
-for k in range(5 if api.SKIP_TEXT else 0):
-    s.run(G.hud('skip', s=k))
-    t = [t for _g, t in s.titles if t.startswith('actionbar')][-1]
-    parts = re.findall(r'text:"([^"]*)",color:"(#[0-9A-F]{6})"', t)
-    # (12-22: the hint names the player's own jump key by a keybind component between the two words of api.SKIP_KEY)
-    hint = api.skip_hint_c(api.SKIP_COLOR, 'minecraft:default')
-    read = ''.join(re.findall(r'text:"([^"]*)"', hint.replace('{keybind:"key.jump"}', '{text:"<jump>"}')))
-    check(parts and parts[0][0] == api.SKIP_TEXT and t.count(hint) == 1
-          and read == ('<jump>'.join(api.SKIP_KEY) if any(api.SKIP_KEY) else ''), f'hud: skip text verbatim {parts}')
-    check(parts[0][1] == G.SKIP_COLS[k] and all(c == api.SKIP_COLOR for _x, c in parts[1:]), f'hud: skip step {k} colours {parts}')
-    check(s.sc(('e', s.player.id), 'hudHold') == 2, 'hud: skip sets hudHold 2')
-if api.SKIP_TEXT:
-    s.run(G.hud('skip', s=5))
-    # F2 (HR-29): the prompt goes, hudHold runs out by itself (the intro holds the HUD every tick until its end)
-    check(s.titles[-1][1] == 'actionbar ""' and s.storage['rlk:hr']['fx']['hud']['skip'] in (0, '0b', False),
-          'hud: skip s 5 clears it')
-check(G.SKIP_COLS[0] == api.SKIP_COLOR, 'hud: skip starts grey #A8A8B0')
 # clear
 s = fresh()
 hud_on(s, 'warn', on=1)
 hud_on(s, 'line', id=(SAID or [6])[0])
-hud_on(s, 'skip', s=1)
 s.run(G.hud('ovl', g='white', **{'in': 0, 'hold': 40, 'out': 5}))
 s.tick(3)
 s.run(G.hud('clear'))
@@ -1901,17 +1881,12 @@ s.tick(20)
 check(not s.bossbars.get(G.WARN_BAR, {}).get('visible'), 'hud: clear: warn off')
 check(not [k for k in s.sched if 'hud/e' in k] and not talk(s)[0], 'hud: clear: the line stops')
 check(any(t == 'clear' for g, t in s.titles[-6:]), 'hud: clear: the overlay cleared')
-if api.SKIP_TEXT:
-    check(any(t == 'actionbar ""' for g, t in s.titles[-6:]), 'hud: clear: the skip prompt off')
 s = fresh()
 s.run(G.hud('clear'))
 check(not any(t.startswith('actionbar') for g, t in s.titles), 'hud: clear without a line: the action bar is not touched')
 
 # ============================================================== static
-STR_OK = set(api.LINES.values()) | {'', api.SKIP_TEXT, *api.SKIP_KEY, api.WARN_HL[0], '홍련 sounds: ', '$(t)', '$(cur)',
-                                    '$(ch)', '$(cs)'} | {chr(v) for v in api.OVERLAYS.values()} | {chr(api.VIG), chr(G.SP_NEG1)}
-SKIP_C = api.skip_hint_c(api.SKIP_COLOR, 'minecraft:default')      # (the hint: its children take their font from the parent component)
-STR_OK |= set(re.findall(r'text:"([^"]*)"', SKIP_C))
+STR_OK = set(api.LINES.values()) | {'', api.WARN_HL[0], '홍련 sounds: ', '$(t)', '$(cur)', '$(ch)', '$(cs)'} | {chr(v) for v in api.OVERLAYS.values()} | {chr(api.VIG), chr(G.SP_NEG1)}
 for p in FX.rglob('*.mcfunction'):
     rel = p.relative_to(FX).as_posix()
     txt = p.read_text(encoding='utf-8')
@@ -1925,7 +1900,7 @@ for p in FX.rglob('*.mcfunction'):
         for rid in re.findall(r'"(rlk:[^"]+)"', s_):
             check(rid == rid.lower(), f'static: {rel}:{i} uppercase id {rid}')
         # every text component names its font; a kit-font component is never a root (always inside extra:[...])
-        for m in re.finditer(r'\{text:"([^"]*)"([^{}]*)\}', s_.replace(SKIP_C, '{text:""}')):
+        for m in re.finditer(r'\{text:"([^"]*)"([^{}]*)\}', s_):
             if m.group(1) == '' and s_[m.end():m.end() + 0] == '' and 'extra' in s_[m.start():m.start() + 30]:
                 continue
             if m.group(1) == '' and not m.group(2):

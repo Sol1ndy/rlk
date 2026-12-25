@@ -50,6 +50,6 @@ data modify storage rlk:hr fx.sin set value [I;0,17,35,52,70,87,105,122,139,156,
 data modify storage rlk:hr fx.gl set value {black:"",pinkwhite:"",magenta:"",white:"",gold:"",vig:""}
 data remove storage rlk:hr fx.gs
 data remove storage rlk:hr fx.ln
-data modify storage rlk:hr fx.hud set value {warn:0b,skip:0b}
+data modify storage rlk:hr fx.hud set value {warn:0b}
 bossbar remove rlk:hr_warn
 data modify storage rlk:hr fx.init set value 5b

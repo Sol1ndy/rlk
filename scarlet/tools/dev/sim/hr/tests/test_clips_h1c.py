@@ -90,7 +90,7 @@ def elev(d):
 
 NUM = re.compile(r'-?[\d.]+(?:e-?\d+)?')
 UUID = {p['name']: p['uuid'] for p in MAN['parts']}
-KEY = re.compile(r'data merge entity (\S+) \{start_interpolation:0,interpolation_duration:(\d+),transformation:(.*)\}$')
+KEY = re.compile(r'data merge entity (\S+) \{start_interpolation:0,interpolation_duration:(\d+),transformation:(.*?)(?:,PortalCooldown:\d+)?\}$')
 
 
 def pelvis_track(clip):

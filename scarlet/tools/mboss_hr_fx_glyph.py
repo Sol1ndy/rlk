@@ -128,6 +128,8 @@ def card(keys, life, pos="~ ~ ~", rot="~ 0", bb=None, flat=False, by=False, roll
                 d['transformation'] = f'{{translation:{fl(a)},scale:{fl(b)}}}'
             if len(d) > ('text' in d):                 # (the first motion starts a tick after the card is there: the client has to know where it stood)
                 d = {'start_interpolation': '0', 'interpolation_duration': '0' if t1 in steps else str(t1 - t), **d}
+                if t1 - t >= 2 and t1 not in steps:    # (the age at which it is there, for the slow motion of a perfect dodge: player/def/beat/st/left)
+                    d['PortalCooldown'] = str(t1 + 1)
         if d:
             ev.append((t + 1, '{' + ','.join(f'{k}:{v}' for k, v in d.items()) + '}'))
     size = tuple(x / 10 for x in sc[:1 if by == 'w' else 2]) if by else None

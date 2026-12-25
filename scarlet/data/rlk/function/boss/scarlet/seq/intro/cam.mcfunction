@@ -7,4 +7,4 @@ execute if score #sq hr matches 474..818 run return run function rlk:boss/scarle
 execute if score #sq hr matches 819..1041 run return run function rlk:boss/scarlet/seq/intro/cb/819_1041
 execute if score #sq hr matches 1051..1229 run return run function rlk:boss/scarlet/seq/intro/cb/1051_1229
 execute if score #sq hr matches 1232..1347 run return run function rlk:boss/scarlet/seq/intro/cb/1232_1347
-execute if score #sq hr matches 1348..1432 run return run function rlk:boss/scarlet/seq/intro/cb/1348_1432
+execute if score #sq hr matches 1348..1437 run return run function rlk:boss/scarlet/seq/intro/cb/1348_1437

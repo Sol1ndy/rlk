@@ -35,7 +35,6 @@ GOLD_HOT = ramp((0, '#A8780E'), (0.25, '#E0AE1C'), (0.5, '#FFD93E'), (0.75, '#FF
 VIOLET = ramp((0, '#4A2191'), (0.25, '#8A46DA'), (0.5, '#D08CFF'), (0.75, '#FBD0FF'), (1, '#FFFFFF'))       # the violet tell
 MIST = ramp((0, '#34184F'), (0.4, '#5B2F8D'), (0.75, '#8A4FC8'), (1, '#D9A8F6'))
 AZURE = ramp((0, '#083E9C'), (0.25, '#0F74E0'), (0.5, '#1F92F4'), (0.75, '#3AA8FF'), (1, '#86D0FF'))        # the blue tell: a full azure, pale only in its thickest strokes
-ROSE = ramp((0, '#3A0716'), (0.4, '#9C2340'), (0.75, '#EC5C80'), (1, '#FFC4D2'))                               # the one who missed a perfect dodge
 DEEP = ramp((0, '#07306E'), (0.4, '#0F4C9C'), (0.75, '#1C74C8'), (1, '#6FCBF6'))
 
 
@@ -414,7 +413,6 @@ PICTURES = {
     'b_ring_2': (256, 256, brush_ring(AZURE, 157, layers=4, wd=0.066, veil=0.40)),
     'b_disc': (256, 256, disc(DEEP, 161)),
     'b_wave': (256, 64, wave(AZURE, 171, 0.6, strands=4, amp=0.55, thin=0.9)),
-    'r_mist': (256, 256, mist(ROSE, 181, r0=0.46, wd=0.36, torn=0.20, amax=0.66, fill=0.35)),
 }
 
 

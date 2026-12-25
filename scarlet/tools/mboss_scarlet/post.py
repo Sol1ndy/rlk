@@ -12,11 +12,12 @@ LENS = {
               (1226, 'wide'), (1253, 'full'), (1259, 'half'), (1262, 'near'),        # I16: she leaps up and comes down before the lens
               (1405, 'full'), (1410, 'out'), (1438, None)),                          # I18: back from her face to behind the player; the blur goes, the fight begins
     'cs1': ((0, 'full'), (9, 'near'), (28, 'full'), (35, 'wide'),                    # (S2: from the locked blades back to the wide picture)
-            (84, 'half'), (110, 'near'), (180, 'full'), (276, 'near'), (500, None), (640, 'wide')),
-    'repel': ((0, 'half'), (102, 'near'), (132, 'wide')),
-    'ending': ((0, 'full'), (54, 'half'), (94, 'wide'), (132, 'near'), (158, 'half'), (169, 'full'), (190, 'near'), (206, None), (306, 'full'), (378, 'near'), (882, 'full'), (910, 'near')),
+            (84, 'half'), (110, 'near'), (180, 'full'), (276, 'near'), (500, None), (640, 'wide'), (694, 'out'), (719, None)),
+    'repel': ((0, 'half'), (102, 'near'), (132, None)),           # (from 132 on: the way into the player's own view, where nothing is out of focus)
+    'ending': ((0, 'full'), (54, 'half'), (94, 'wide'), (132, 'near'), (158, 'half'), (169, 'full'), (190, 'near'), (206, None), (306, 'full'), (378, 'near'), (882, 'full'), (910, 'near'), (1348, 'out'), (1373, None)),
     # (30-53 is seen from straight above: nothing lies behind the figures)
-    'last': ((0, 'half'), (10, 'full'), (13, 'wide'), (53, 'full'), (64, 'half'), (85, 'near'), (94, 'half'), (103, 'full'), (125, 'half')),
+    'last': ((0, 'half'), (10, 'full'), (13, 'wide'), (53, 'full'), (64, 'half'), (85, 'near'), (94, 'half'), (103, 'full'), (125, 'half'),
+             (140, None)),                                                       # (the ending lays its own lens in this tick: never two at once)
 }
 OWN = ('cs1_under', 'air_sky', 'air_sky2', 'air_moon')      # cs1_under has the same lens in it (it enlarges the picture); air_*: the painted sky of the fight in the air
 LAYERS = ('lens', 'air', 'roll', 'light')    # the lens; the colours and the air of the scene; the picture's tilt; what flashes
@@ -48,6 +49,10 @@ class Stack:
     def add(self, row, who):
         line = f'posteffect add {who} rlk:{row[3]}'
         return row[4](line) if row[4] else line
+
+    def standing(self, t, who):
+        """the lines that lay on a bare picture what stands on it at tick t: not the lights, they would flash once more (an effect's clock starts when it is laid on)"""
+        return [self.add(r, who) for r in self.at(t) if r[2] < LAYERS.index('light')]
 
     def lines(self, who):
         """{tick: [commands]}"""

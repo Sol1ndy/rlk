@@ -7,7 +7,7 @@ who answers her: a perfect parry (F at h - 1) for every parry cue, nothing else 
   CS0 (locked 1440 t) -> P1 (patterns, the gauge, landed hits on her, a groggy) -> the 60 % floor -> CS1 (locked 720 t) ->
   lead60 -> G1 cleared by five perfect parries -> repel (locked 140 t, three 15 ‰ steps) -> P2 (+3 balance) ->
   the 5 % floor -> lead5 -> G2 failed (no parry: the instant death) -> Ronova's revive -> the stance -> lead_re -> G2 cleared
-  -> `last` (locked 140 t, the kill at its last tick) -> the ending (1372 t) and its tail under the black (16 t) -> the end of the fight
+  -> `last` (locked 140 t, the kill at its last tick) -> the ending (1372 t) and its tail (16 t: the lens on its way home) -> the end of the fight
 
 and two branches taken from copies of that run: G1 failed (50 % hit, P2 at T + 240) and the lock's exit paths inside CS1
 (player death, Ronova's revive, /reload, a relog, the framework's abort, uninstall): the player is released at the avatar in

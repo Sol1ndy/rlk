@@ -6,7 +6,7 @@ execute if score #ga hrFx matches 4 run data merge entity @s {start_interpolatio
 execute if score #ga hrFx matches 5 run data merge entity @s {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.0058f,-0.0662f,0f],scale:[5.3125f,0.0406f,1f]}}
 execute if score #ga hrFx matches 6 run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]}}
 execute if score #ga hrFx matches 7 run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.0058f,-0.0662f,0f],scale:[5.3125f,0.0562f,1f]}}
-execute if score #ga hrFx matches 8 run data merge entity @s {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0.0058f,-0.0662f,0f],scale:[5.3125f,0.0219f,1f]}}
-execute if score #ga hrFx matches 10 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text_opacity:-107b,transformation:{translation:[0.0058f,-0.0662f,0f],scale:[5.3125f,0.0135f,1f]}}
+execute if score #ga hrFx matches 8 run data merge entity @s {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0.0058f,-0.0662f,0f],scale:[5.3125f,0.0219f,1f]},PortalCooldown:10}
+execute if score #ga hrFx matches 10 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text_opacity:-107b,transformation:{translation:[0.0058f,-0.0662f,0f],scale:[5.3125f,0.0135f,1f]},PortalCooldown:12}
 execute if score #ga hrFx matches 12 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:102b,transformation:{translation:[0.0058f,-0.0662f,0f],scale:[5.3125f,0.0094f,1f]}}
 execute if score #ga hrFx matches 12.. run kill @s

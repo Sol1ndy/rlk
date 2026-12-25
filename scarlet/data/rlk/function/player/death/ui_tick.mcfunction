@@ -1,4 +1,4 @@
-# 포인터와 버튼 (@s = 플레이어; 사망 공간에서 #dthBtn 틱부터 매 틱, player/death/ptr 다음). #ptOn tmp = 포인터의 끝이 「돌아가기」의 판 위에 있다
+# 포인터와 버튼 (@s = 플레이어; 사망 공간에서 #dthBtn 틱부터 매 틱, player/ptr/tick 다음). #ptOn tmp = 포인터의 끝이 「돌아가기」의 판 위에 있다
 # 판의 자리(포인터와 같은 단위): 보통 크기, 켜져서 커진 크기(ui_draw · hl_on 의 자리와 크기에서 셈한다: 벽까지 6.42칸)
 scoreboard players set #ptOn tmp 0
 execute if score #dthHov tmp matches 0 if score #ptX tmp matches -1038..1090 if score #ptY tmp matches 2609..3128 run scoreboard players set #ptOn tmp 1

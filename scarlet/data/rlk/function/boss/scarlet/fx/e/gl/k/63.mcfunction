@@ -3,10 +3,10 @@
 execute if score #ga hrFx matches 1 run data merge entity @s {start_interpolation:0,interpolation_duration:1,text_opacity:98b}
 execute if score #ga hrFx matches 2 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:-86b}
 execute if score #ga hrFx matches 3 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:-14b}
-execute if score #ga hrFx matches 5 run data merge entity @s {start_interpolation:0,interpolation_duration:5,transformation:{translation:[-0.0137f,1.45f,-0.3f],scale:[1.0938f,1.6875f,1f]}}
-execute if score #ga hrFx matches 10 run data merge entity @s {start_interpolation:0,interpolation_duration:7,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#D6A2F2"}]},transformation:{translation:[-0.0137f,1.7f,-0.3f],scale:[1.0938f,1.6875f,1f]}}
-execute if score #ga hrFx matches 17 run data merge entity @s {start_interpolation:0,interpolation_duration:9,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#C48CE8"}]},transformation:{translation:[-0.0137f,2f,-0.3f],scale:[1.0938f,1.6875f,1f]}}
-execute if score #ga hrFx matches 26 run data merge entity @s {start_interpolation:0,interpolation_duration:6,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#B07AD8"}]},text_opacity:-116b}
+execute if score #ga hrFx matches 5 run data merge entity @s {start_interpolation:0,interpolation_duration:5,transformation:{translation:[-0.0137f,1.45f,-0.3f],scale:[1.0938f,1.6875f,1f]},PortalCooldown:10}
+execute if score #ga hrFx matches 10 run data merge entity @s {start_interpolation:0,interpolation_duration:7,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#D6A2F2"}]},transformation:{translation:[-0.0137f,1.7f,-0.3f],scale:[1.0938f,1.6875f,1f]},PortalCooldown:17}
+execute if score #ga hrFx matches 17 run data merge entity @s {start_interpolation:0,interpolation_duration:9,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#C48CE8"}]},transformation:{translation:[-0.0137f,2f,-0.3f],scale:[1.0938f,1.6875f,1f]},PortalCooldown:26}
+execute if score #ga hrFx matches 26 run data merge entity @s {start_interpolation:0,interpolation_duration:6,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#B07AD8"}]},text_opacity:-116b,PortalCooldown:32}
 execute if score #ga hrFx matches 32 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:123b}
 execute if score #ga hrFx matches 34 run data merge entity @s {start_interpolation:0,interpolation_duration:1,text_opacity:89b}
 execute if score #ga hrFx matches 34.. run kill @s

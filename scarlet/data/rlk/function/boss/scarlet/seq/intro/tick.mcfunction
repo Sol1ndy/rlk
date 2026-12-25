@@ -3,13 +3,13 @@
 execute if score #sq hr matches 1440.. run scoreboard players set #sqdone hr 1
 scoreboard players set @a[tag=player] hudHold 2
 execute if score #sq hr matches ..1439 run function rlk:boss/scarlet/seq/intro/lock
-function rlk:boss/scarlet/seq/intro/skipin
-execute if score #sq_skn hr matches 1 run return run scoreboard players set #sq_skn hr 0
-execute if score #sq hr matches 1..153 run return run function rlk:boss/scarlet/seq/intro/kb/1_153
-execute if score #sq hr matches 156..332 run return run function rlk:boss/scarlet/seq/intro/kb/156_332
-execute if score #sq hr matches 340..652 run return run function rlk:boss/scarlet/seq/intro/kb/340_652
-execute if score #sq hr matches 658..928 run return run function rlk:boss/scarlet/seq/intro/kb/658_928
-execute if score #sq hr matches 938..1124 run return run function rlk:boss/scarlet/seq/intro/kb/938_1124
-execute if score #sq hr matches 1130..1259 run return run function rlk:boss/scarlet/seq/intro/kb/1130_1259
-execute if score #sq hr matches 1261..1333 run return run function rlk:boss/scarlet/seq/intro/kb/1261_1333
-execute if score #sq hr matches 1335..1440 run return run function rlk:boss/scarlet/seq/intro/kb/1335_1440
+execute if score #sq_skd hr matches 1 run return run function rlk:boss/scarlet/seq/intro/skip
+execute if score #sq_skd hr matches 0 if score #sq hr matches ..1434 if function rlk:boss/scarlet/seq/lib/skipin run return run function rlk:boss/scarlet/seq/lib/skipgo
+execute if score #sq hr matches 1..156 run return run function rlk:boss/scarlet/seq/intro/kb/1_156
+execute if score #sq hr matches 158..344 run return run function rlk:boss/scarlet/seq/intro/kb/158_344
+execute if score #sq hr matches 356..665 run return run function rlk:boss/scarlet/seq/intro/kb/356_665
+execute if score #sq hr matches 672..970 run return run function rlk:boss/scarlet/seq/intro/kb/672_970
+execute if score #sq hr matches 983..1150 run return run function rlk:boss/scarlet/seq/intro/kb/983_1150
+execute if score #sq hr matches 1160..1267 run return run function rlk:boss/scarlet/seq/intro/kb/1160_1267
+execute if score #sq hr matches 1268..1348 run return run function rlk:boss/scarlet/seq/intro/kb/1268_1348
+execute if score #sq hr matches 1352..1440 run return run function rlk:boss/scarlet/seq/intro/kb/1352_1440

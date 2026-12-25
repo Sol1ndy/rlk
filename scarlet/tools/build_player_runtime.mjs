@@ -43,7 +43,7 @@ export const CLIPS = [
   {id: 5, name: 'guard', out: 11, split: true, weapon: 'draw', blend: 1}, {id: 6, name: 'guard_hit', out: 7, split: true, weapon: 'draw', blend: 1},
   {id: 7, name: 'flinch', out: 4, split: true, weapon: 'keep', blend: 2},
   {id: 8, name: 'dash', out: 4, weapon: 'keep', blend: 1}, {id: 9, name: 'dash_l', out: 6, weapon: 'keep', blend: 1}, {id: 10, name: 'dash_b', out: 6, weapon: 'keep', blend: 1},
-  {id: 11, name: 'pparry', out: 7, weapon: 'draw', blend: 1}, {id: 12, name: 'pdodge', out: 9, weapon: 'draw', blend: 1},
+  {id: 11, name: 'pparry', out: 7, weapon: 'draw', blend: 1}, {id: 12, name: 'pdodge', out: 14, weapon: 'draw', blend: 1},
   {id: 13, name: 'sheathe', out: 1, weapon: 'sheathe', blend: 3},
   // the beta skills (player/sk) and the knockdown (player/kd): tools/dev/plan/split/skills.md §4. They root the body (char/motion/control/lock,
   // set by their own functions). hold = the last pose stays until another clip; loop = from the last pose on to pose 1
@@ -230,15 +230,20 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     `kill ${RIG}`, `kill ${uid('arc')}`].join('\n'));
   fn('cleanup', [gen, '# Any lifecycle change (another character, the view torn down, a death without the death scene): the rig goes if it stands.',
     'execute unless score @s pmVisible matches 1 run return 0', `function ${M}/stop`].join('\n'));
+  fn('stand', [gen, '# From mboss/cam/still_in (@s = the held player), a few ticks before a cutscene hands back: the hidden rig stands in the first pose of the stance, which is the last',
+    '# pose of the scene\'s figure (tools/player_motion/cine/clips.mjs). pmSheath has been set: 0 the sword is in the hand, 1 on the back.',
+    `function ${M}/release`, `function ${M}/turn/off`, ...['pmTrn', 'pmWant', 'pmLoc', 'pmIdle', 'pmBlend', 'pmBlL', 'pmLegY', 'pmStall', 'pmAirN', 'pmAirT'].map(o => `${ONE} ${o} 0`),
+    `${ONE} pmShown 3`, `${ONE} pmShT ${DRAWN}`, `function ${M}/loco/show`, `function ${M}/yaw`].join('\n'));
   const rest = onBack(L.idle_s.frames[0].pose);
   fn('spawn', [gen, '# The 11 displays on the avatar; the pose of this moment is written right after.',
     `kill ${RIG}`, '# (the stand-in rig of a pack before 12-22d, saved with the world: it would ride the new avatar)', 'kill @e[tag=rlk_pl]', 'kill @e[tag=rlk_pl_basis]',
     '# a new player: the sword is on the back from the start', `execute unless score @s pmSheath matches 0.. run ${ONE} pmSheath 1`,
     `execute at ${AV} run function ${M}/spawn_at`,
     `${ONE} pmVisible 1`, `${ONE} pmShown -1`, `${ONE} pmLoc -1`, `${ONE} pmWAt -1`, `${ONE} pmLegY 0`, `${ONE} pmTrn 0`, `${ONE} pmHurtT 0`, `${ONE} pmRed 0`, `function ${M}/turn/off`, `function ${M}/ride/on`].join('\n'));
-  // the light on her body: the sky's and a little of a lamp's, so that she stays readable in the night of the arena (by day it changes nothing). The same value
+  // the light on her body: the sky's and a lamp's, so that she stays readable in the night of the arena (by day it changes nothing). It is the light of the figure in the
+  // cutscenes (tools/build_player_cine.mjs): the one takes the other's place without a cut. The same value
   // is given back after a glow: tint/sword, tint/show here, beat/untint and beat/wglow_off in tools/build_player_beat.mjs
-  const LIT = '{sky:15,block:9}';
+  const LIT = '{sky:15,block:13}';
   fn('spawn_at', [gen, ...parts.map((n, i) => `summon minecraft:item_display ~ ~${RIDE_Y} ~ {UUID:${uid.ints(n)},Tags:["rlk_view","rlk_pet","rlk_pm","${RIDER}","${LEGS.includes(n) ? 'rlk_pm_lo' : 'rlk_pm_up'}","rlk_pm_${n}"],` +
     `NoGravity:1b,Invulnerable:1b,billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:1.5f,width:0f,height:0f,shadow_radius:0f,brightness:${LIT},transformation:${nbt(rest[n])},` +
     `item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:player_motion/${n === W ? 'weapons/sword' : 'lumine/' + n}"}}}`)].join('\n'));
@@ -531,12 +536,13 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
   // (a write that is not a pose carries a changed shadow_strength: without a changed render property the client would replay the last interpolation)
   fn('hurt/on', [gen, `${ONE} pmHurtT 3`, flash(16747660, .98)].join('\n'));
   fn('hurt/tick', [gen, 'scoreboard players remove @s pmHurtT 1', 'execute if score @s pmHurtT matches 1.. run return 0',
-    '# (a perfect dodge\'s glow has the colour now: char/motion/beat/tint_off gives it back)', 'execute if score @s pbTint matches 1 run return 0', `function ${M}/tint/show`].join('\n'));
+    '# (a perfect dodge\'s crimson has the colour now: char/motion/beat/tint_off gives it back)', 'execute if score @s pbTint matches 1 run return 0', `function ${M}/tint/show`].join('\n'));
   // ---- the red of the burst skills (player/sk/b1 .. b3): pmRed 2 = red, 1 = half, 0 = none ----
   // red: she glows like a coal: every part and the sword at full brightness, coral, a red line round all of it (the colours multiply the texture: her blond hair takes a
   // rose one to come out as red as the rest). half: the light of a red-hot sword on her: the colour alone, strong on the arms that hold it, weak at the head and the feet.
-  // A hit's flash and a beat's glow have the body's colour first and give it back (tint/show); the sword has only the red one of these and takes it at once.
-  // Each state has a shadow_strength of its own (see hurt/on): body 1 none, .99 beat, .98 hit, .97 red, .96 half; sword 1 none, .99 beat, .97 red, .96 after it.
+  // A hit's flash has the body's colour first, a perfect dodge's crimson that of the body and the sword; they give it back (tint/show; beat/tint_off).
+  // Each state has a shadow_strength of its own (see hurt/on): body 1 none, .98 hit, .97 red, .96 half, .95 crimson, .94 leaving; sword 1 none, .99 beat, .97 red,
+  // .96 after it, .95 crimson, .94 leaving.
   const BODY = RIG.replace(']', ',tag=!rlk_pm_weapon]'), look = (c, sh, line) => `{${line ? `Glowing:1b,glow_color_override:${line},brightness:{sky:15,block:15}` : 'Glowing:0b'},shadow_strength:${sh}f,item:{components:{"minecraft:custom_model_data":{colors:[${c}]}}}}`;
   const rgb = (r, g, b) => r * 65536 + g * 256 + b, WHITE = 16777215, LINE = rgb(255, 68, 68);
   const over = (head, body, right, left, thigh, shin) => ({head, body, right_arm: right, right_forearm: right, left_arm: left, left_forearm: left, right_leg: thigh, right_shin: shin, left_leg: thigh, left_shin: shin});
@@ -544,11 +550,13 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
   const HALF = over(rgb(255, 212, 198), rgb(255, 168, 150), rgb(255, 130, 110), rgb(255, 152, 134), rgb(255, 172, 155), rgb(255, 206, 194));
   for (const [n, k] of [['red', 2], ['half', 1], ['off', 0]])
     fn(`tint/${n}`, [gen, k ? `execute if score @s pmRed matches ${k} run return 0` : 'execute unless score @s pmRed matches 1.. run return 0',
-      ...(k === 2 ? [`data merge entity ${uid(W)} ${look(REDW, .97, LINE)}`] : [`execute if score @s pmRed matches 2 run function ${M}/tint/sword`]),
+      ...(k === 2 ? [`function ${M}/tint/blade`] : [`execute if score @s pmRed matches 2 run function ${M}/tint/sword`]),
       `${ONE} pmRed ${k}`, 'execute if score @s pmHurtT matches 1.. run return 0', 'execute if score @s pbTint matches 1 run return 0', `function ${M}/tint/show`].join('\n'));
-  fn('tint/sword', [gen, '# the sword is not red any more (a perfect parry\'s glow keeps its brightness)', `data merge entity ${uid(W)} ${look(WHITE, .96)}`,
+  const CRIMSON = '# (a perfect dodge\'s crimson has it now: char/motion/beat/tint_off asks again)', FREE = 'execute if score @s pbTint matches 1 run return 0';
+  fn('tint/blade', [gen, '# the sword glows red', CRIMSON, FREE, `data merge entity ${uid(W)} ${look(REDW, .97, LINE)}`].join('\n'));
+  fn('tint/sword', [gen, '# the sword is not red any more (a perfect parry\'s glow keeps its brightness)', CRIMSON, FREE, `data merge entity ${uid(W)} ${look(WHITE, .96)}`,
     `execute unless score @s pbGlow matches 1 run data modify entity ${uid(W)} brightness set value ${LIT}`].join('\n'));
-  fn('tint/show', [gen, '# The body\'s colour by pmRed: after tint/red, half and off, after a hit\'s flash (hurt/tick) and a beat\'s glow (beat/tint_off).',
+  fn('tint/show', [gen, '# The body\'s colour by pmRed: after tint/red, half and off, after a hit\'s flash (hurt/tick) and a perfect dodge\'s crimson (beat/tint_off).',
     `execute if score @s pmRed matches 2 run return run function ${M}/tint/hot`,
     `execute if score @s pmRed matches 1 run function ${M}/tint/warm`, `execute unless score @s pmRed matches 1 as ${BODY} run data merge entity @s ${look(WHITE, 1)}`,
     `execute as ${BODY} run data modify entity @s brightness set value ${LIT}`].join('\n'));

@@ -1,7 +1,7 @@
-"""Sequences of 홍련 (Scarlet) on the new combat: CS0 `intro` (+ the skip), CS1 `cs1` (+ the skip), the lead-ins `lead60` /
+"""Sequences of 홍련 (Scarlet) on the new combat: CS0 `intro`, CS1 `cs1`, the lead-ins `lead60` /
 `lead5` / `lead_re {g}`, the counter at 60 % `repel`, the last one at 5 % `last` and the `ending` with its tail
 (tools/dev/plan/combat/hr_design.md §3, §8; owner lane H2). scarlet/ pack: the reward coda `event` (화무십일홍 / 월하대작) is cut (hr_split.md: the flow's clear
-screen takes its place): the ending holds its last frame, goes black and hands the player back (api.END_TAIL). The camera tables live here too (tools/mboss_scarlet/cam.py builds their lines).
+screen takes its place): at its end she goes with the petals while the lens comes home, and the player is handed back (api.END_TAIL). The camera tables live here too (tools/mboss_scarlet/cam.py builds their lines).
 
 CONTRACT = 2 below is the marker tools/build_mboss_scarlet.py looks for (api.SEQ_CONTRACT): this file implements api.SEQS.
 
@@ -15,8 +15,8 @@ shows tick e when #sq = e. A sequence sets #sqdone hr 1 at its length (api.SEQ_L
 and removes only what the sequence made.
 
 Division of work (unchanged): the core owns invulnerability, cine, the bars, the gauge, floors, the phase switch, the HP
-steps, the kill, the death finish and the skip input; a sequence signals it through #sq_sig hr = api.SIG in the beat's tick
-(repel hp1 / hp2 / hp3 at api.COUNTER_EV, lead5 / lead_re refill, last empty) and never calls core functions. A sequence owns its
+steps, the kill and the death finish; a sequence signals it through #sq_sig hr = api.SIG in the beat's tick
+(repel hp1 / hp2 / hp3 at api.COUNTER_EV, rest when it is skipped, lead5 / lead_re refill, last empty) and never calls core functions. A sequence owns its
 clips, rig looks / anchors / her yaw, the kit's effects, props, sounds, lines, overlays, the look requests, the music line
 of its music event, the title, her body moves, and (new) the stage, the camera and the lock request, the actor calls.
 
@@ -50,14 +50,16 @@ Round V (lane VC, tools/dev/plan/combat/v_brief.md §3 "VC"; the facts in review
 - the camera: empty item_displays seen from 4 blocks behind (F5), keyframes the client interpolates, every rotation on the
   360 / 256 grid, cuts between settled cameras (cam.py);
 - her lines are the kit's fx/hud/line {id} (the block with her name: tools/build_dialogue.py), in a locked sequence as in the
-  fight (say()); a line without a text (api.LINES) draws nothing; the camera's own texts carry only the skip prompt, and while
-  that has no text the sequences never touch them;
-- the skip is the jump key held SKIP_HOLD ticks (seq/<name>/skipin; Shift ends a spectate inside the game and stays
-  free), its prompt (api.SKIP_TEXT, none while empty) the camera's hint text; the core's own Shift input (core/skip) rests
-  while #skip hr is -1;
+  fight (say()); a line without a text (api.LINES) draws nothing;
 - an instant move of her body is followed by RIG_NOW: the rig's follow runs in the tick's stale execution position, so
   without it her model stays where the body was until the body moves again (the 11-11 test: the CS0 skip showed an empty
   mark and she popped in when the fight began).
+
+건너뛰기(12-24): 잠그는 장면은 모두(api.SKIPS) 점프 키를 1초 누르고 있으면 건너뛴다(Shift 는 게임이 관전을 끝내는 키라 쓰지 않는다). 키를 세고 오른쪽 위의 표시를
+그리는 것은 rlk:view/skip/** 이고, 장면은 끝나기 api.SKIP_LAST 틱 전까지 틱마다 rlk:view/skip/tick 을 부른다. 다 찬 틱(seq/lib/skipgo, #sq_skd hr 1)에는 두 사람의
+조각이 미끄러지지 않게 해 두기만 하고, 다음 틱에 seq/<name>/skip 이 장면의 끝 가까운 틱의 모습을 한 번에 세운다(land_tick: 플레이로 돌아가는 장면은 숨은 아바타가 배우의 자리에 서는
+틱, 곧 놓아주기 5틱 앞이고, 엔딩으로 이어지는 `last` 는 끝나기 한 틱 앞이다; #sq_skd hr 99). 그 뒤로는 여느 때의 끝과 같은 줄이 돌므로, 건너뛴 뒤와 다 본 뒤가 같다. 세울 모습은 장면의 표와 클립에서 읽는다(landing): 마지막 컷이 끝나는 자리의 카메라, 그녀와 배우의 마지막 자세, 그때 걸려 있는 효과와
+덮개, 달, 억새. 그래서 마지막 컷이나 덮개를 고치면 건너뛴 화면도 따라간다. 장면마다 따로 적는 것은 write 의 land 뿐이다.
 """
 import json
 import math
@@ -90,6 +92,7 @@ HELP = f'@e[type=minecraft:marker,tag={HELP_T},limit=1]'
 OK = 'function rlk:mboss/mv/ok'                                      # the safe disc (22.5 b) with free feet and head
 OKW = f'function {SEQ}/lib/ok'                                       # the arena floor inside the barrier ring, free feet and head
 OKW_R = 26.5
+STAGE_R = 20.5                                                      # the stage of a scene is not farther from the axis (m/stage)
 LIFT = f'function {SEQ}/lib/lift'                                    # a low camera eye out of the field's plants (cam.Track lift)
 PLANTS = ('minecraft:short_dry_grass', 'minecraft:tall_dry_grass', 'minecraft:crimson_roots')
 # (the reeds, minecraft:pink_petals, are not among them: they are no block of a full cell's height and the resource pack's terrain
@@ -109,8 +112,8 @@ CAM = {1: L.cam_sel(1), 2: L.cam_sel(2)}
 # her model after an instant move of the body (tp): the rig's parts are put at the body NOW (rig/follow_now resets the
 # follow's cache; rig/tick's own follow later in the tick runs in the stale execution position of the hook)
 RIG_NOW = f'execute at @s rotated as @s rotated ~ 0 run {api.rig("follow_now")}'
-SKIP_FP, SKIP_STEP_FP, SKIP_DONE_FP, SKIP_NOW_FP = '#sq_sk', '#sq_sks', '#sq_skd', '#sq_skn'   # the skip input (skipin)
-SKIP_COLS = ('#A8A8B0', '#BEBEC5', '#D3D3D9', '#E9E9EC', '#FFFFFF')   # the prompt brightening in api.SKIP_STEPS steps
+SKIP_FP = '#sq_skd'                                                  # a skip of a locked sequence: 1 = the next tick lands it, 99 = it was skipped, else 0
+SKIP_OFF = 'function rlk:view/skip/off'                              # its prompt in the corner of the picture gone
 HELD_FP = '#sq_h'                                                    # 1: this run of a locked sequence has seen the player held
 KEEP_FP = '#sq_keep'                                                 # 1: the actor and the cameras of `last` are handed to the ending (its last tick kills her)
 SEAM_FP = '#sq_seam'                                                 # 1: the ending found them where it wants them: it opens with a plain cut (0: it makes its own, under a white)
@@ -119,8 +122,8 @@ RIG_T = f'{api.RIG_OBJ_PREFIX}T'                                     # the rig's
 A, B = 1, 2                                                          # camera A = rlk_mb_cam1, B = rlk_mb_cam2
 ST, ST2, HR, WP, ENT = C.ST, C.ST2, C.HR, C.W, C.ENT
 MOON = WP(*api.MOON_POS)
-# lock spans [t0, t1) on the sequence clock (hr_design §3.0): the request runs on t0 .. t1 - 1; the ending's black
-# (api.END_BLACK at H + END_TAIL['black']) is opaque before its hand-back at H + END_TAIL['release'] (HF-B, HB-05)
+# lock spans [t0, t1) on the sequence clock (hr_design §3.0): the request runs on t0 .. t1 - 1. A scene that hands the player back stands in the
+# player's own view by then (cam.Track.home): nothing falls over the picture at a hand-back (12-24f)
 # (`last` holds the player to its end and over it: the ending takes the lock over in the same tick)
 LOCK = {'intro': (0, api.SEQ_LEN['intro']), 'cs1': (0, api.SEQ_LEN['cs1']), 'repel': (0, api.SEQ_LEN['repel']),
         'ending': (0, api.SEQ_LEN['ending'] + api.END_TAIL['release']), 'last': (0, api.SEQ_LEN['last'] + 1)}
@@ -309,9 +312,7 @@ def her_of(name):
 
 
 # ---- her lines: the kit's typed line (api.LINES; the block with her name at the bottom of the picture, an action bar text: a
-# full-screen overlay, a title, covers it, so nothing is ever typed over the black of a skip). fx/hud/clear takes it off at once.
-HINT_OFF = L.cam_hint(None) if api.CAM_TEXT else []                 # the skip prompt on the camera's text cleared: only while it can be up
-
+# full-screen overlay, a title, covers it). fx/hud/clear takes it off at once.
 
 def say(s, t, lid, cond=''):
     """Line `lid` from tick t of timeline s (cond: an execute condition)."""
@@ -370,69 +371,71 @@ KILL_FIGHT_FX = 'kill @e[type=minecraft:item_display,tag=rlk_hr_sw]'   # (round 
 FIGHT_CLEAN = [KILL_FIGHT_FX, 'kill @e[type=minecraft:item_display,tag=rlk_hr_tr]',
                f'execute if score @s {api.RIG_OBJ_PREFIX}Form matches 1.. run {api.rig("look/form/normal")}',
                f'tag @s remove {api.TAGS["ghost"]}']
-# (round W, T3-HAND-1: the hand-backs jumped 50 / 165 px over 4-6 frames as the player's own view settled, unmasked) a short
-# black over every hand-back to the fight: in 3, held 5 (the release tick inside it), out 5; it starts HB_PRE ticks before
-HB_MASK, HB_PRE = ('black', 3, 5, 5), 5
 
 
-def stands(tr, first=None):
-    """A locked sequence's start (and a skip's landing): the old cameras gone, both made where their first shots put them
+def stands(tr):
+    """A locked sequence's start: the old cameras gone, both made where their first shots put them
     (cam.Track.spawn: a one-tick helper at the stage placed and aimed as the shot, mboss/cam/spawn_at: the rotation on the
     grid in the summon NBT, the entity 4 blocks before the viewpoint). The first frame anyone sees is tick 2 or later: every
-    locked sequence opens on a full mask (CS0 black, CS1 and the ending white, the repel gold). `first`: {cam: shot}."""
-    return [L.cam('kill'), *FIGHT_CLEAN, *tr.spawn(HELP, HELP_SUMMON, first=first)]
+    locked sequence opens on a full mask (CS0 black, CS1 and the ending white, the repel gold)."""
+    return [L.cam('kill'), *FIGHT_CLEAN, *tr.spawn(HELP, HELP_SUMMON)]
 
 
-def skip_cams(tr, shot):
-    """A skip's cameras (under its black): both made anew on `shot` (new entities: nothing still glides), `shot`'s live at
-    once."""
-    return [*stands(tr, first={A: shot, B: shot}), f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {shot.cam}']
+# ---- 건너뛰기: 장면의 끝(land_tick)의 모습을 어느 틱에서든 한 번에 세우는 줄
+def rig_pose(clip, t):
+    """그녀의 모형이 클립의 틱 t 에 취하고 있는 자세 (@s = 보스의 몸): 조각마다 t 까지의 마지막 키를 보간 없이, 클립이 그때까지 정한 손 · 얼굴 · 소품과 함께. 리그가 써 둔 키
+    (rig/c/<클립>/k)에서 읽는다. 클립의 시계는 이번 틱의 rig/tick 에 돌 키가 없는 자리에 둔다: 키가 돌면 그 조각만 앞의 자세에서 미끄러져 온다."""
+    if not api.rig_real():
+        return [api.play(clip)]
+    keys = {int(p.stem): p.read_text(encoding='utf-8').splitlines() for p in (L.FN / api.ROOT / 'rig/c' / clip / 'k').glob('*.mcfunction')}
+    last = {}
+    for k in sorted(k for k in keys if k <= t):
+        for c in keys[k]:
+            m = re.match(r'data merge entity (\S+) |scoreboard players set @s (\w+) |function \S+/rig/(m/\w+)/', c)
+            if m:
+                last[m[m.lastindex]] = c
+    assert sum(c.startswith('data ') for c in last.values()) == len(api.rig_manifest()['parts']), (clip, t, 'a part without a key')
+    free = next(k for k in range(t, t + 99) if k not in keys)
+    return [api.play(clip), f'scoreboard players set @s {RIG_T} {free - 1}',
+            *(re.sub(r'interpolation_duration:\d+', 'interpolation_duration:0', c) for c in last.values())]
 
 
-def skip_files(W, name, tr):
-    """seq/<name>/skipin (+ skipgo, skipoff): the skip input of a locked sequence, every tick of it (@s = the body): the jump
-    key held api.SKIP_HOLD ticks inside api.SKIP[name]['window'] (Shift ends a spectate inside the game: it is no input
-    here); while api.SKIP_TEXT is set, the prompt on the camera's hint text, brightening in api.SKIP_STEPS steps (on the
-    action bar when no camera holds the player). The core's own Shift input rests (#skip hr -1: core/skip returns at once);
-    its test hook #skp hr (the skip at that tick) is honoured here."""
-    base = f'{SEQ}/{name}'
-    (lo, hi), to = api.SKIP[name]['window'], api.SKIP[name]['to']
-    held = f'entity @a[tag=player,tag={HOLD_TAG}]'
-    comp = lambda k: (f'{{text:"",extra:[{{text:"{api.SKIP_TEXT}",color:"{SKIP_COLS[k]}"}},'      # noqa: E731
-                      f'{api.skip_hint_c(SKIP_COLS[0])}]}}')
-    rows = []
-    for k in range(api.SKIP_STEPS + 1 if api.SKIP_TEXT else 0):
-        a, b = (0, 0) if k == 0 else ((k - 1) * 5 + 1, k * 5 if k < api.SKIP_STEPS else api.SKIP_HOLD - 1)
-        rng = f'{a}..{b}' if a != b else str(a)
-        rows += [*gate(f'if score {SKIP_FP} {OBJ} matches {rng} unless score {SKIP_STEP_FP} {OBJ} matches {k}', L.cam_hint(comp(k))),
-                 f'execute if score {SKIP_FP} {OBJ} matches {rng} unless {held} run title @a[tag=player] actionbar {comp(k)}',
-                 f'execute if score {SKIP_FP} {OBJ} matches {rng} run {sset(SKIP_STEP_FP, k)}']
-    if rows:
-        rows.append(HUD_HOLD)
-    W.w(f'seq/{name}/skipin', [
-        f'# The {name} skip input (@s = the body, every tick of the sequence; v_brief VC 5): from {lo} to {hi} the jump key',
-        f'# (rlk:in_jump) counts while it is held, a release resets the count; {api.SKIP_HOLD} t held -> the skip (skipgo:',
-        f'# seq/{name}/skip, then #sq = {to - 1}: the next tick is {to}).'
-        + (f' The prompt brightens in {api.SKIP_STEPS} steps of 5 t.' if rows else ' Nothing on the screen says so (api.SKIP_TEXT is empty).'),
-        '# The core\'s Shift input (core/skip) rests while #skip is -1.',
-        sset('#skip', -1),
-        f'execute if score {SKIP_DONE_FP} {OBJ} matches 1 run return 0',
-        f'execute if score #skp {OBJ} matches 1.. if score #sq {OBJ} = #skp {OBJ} run return run function {base}/skipgo',
-        f'execute if score #sq {OBJ} matches {hi + 1}.. run return run function {base}/skipoff',
-        f'execute unless score #sq {OBJ} matches {lo}..{hi} run return 0',
-        f'execute as {PL} if predicate rlk:in_jump run scoreboard players add {SKIP_FP} {OBJ} 1',
-        f'execute as {PL} unless predicate rlk:in_jump run {sset(SKIP_FP, 0)}',
-        f'execute if score {SKIP_FP} {OBJ} matches {api.SKIP_HOLD}.. run return run function {base}/skipgo',
-        *rows])
-    W.w(f'seq/{name}/skipoff', [f'# The {name} skip input off for good (the window ended, the skip)' + (', its prompt gone.' if rows else '.'),
-                                sset(SKIP_DONE_FP, 1),
-                                *([*HINT_OFF, f'execute unless {held} run title @a[tag=player] actionbar ""'] if rows else [])])
-    W.w(f'seq/{name}/skipgo', [
-        f'# The {name} skip (@s = the body): the input off, the sequence\'s skip (the black, its state at tick {to}), then the',
-        f'# clock jumps: the next tick is {to}. {SKIP_NOW_FP}: the rest of this tick\'s timeline is not played.',
-        f'function {base}/skipoff', sset('#skp', 0), f'function {base}/skip', sset('#sq', to - 1), sset(SKIP_NOW_FP, 1)])
-    return [f'function {base}/skipin',
-            f'execute if score {SKIP_NOW_FP} {OBJ} matches 1 run return run {sset(SKIP_NOW_FP, 0)}']
+def cover_left(s, t):
+    """틱 t 에 화면을 덮고 있는 것(fx/hud/ovl)의 남은 시간만큼: 건너뛴 화면은 곧바로 바뀌므로 서서히 덮지 않는다."""
+    for k in range(t, -1, -1):
+        for c in reversed(s.t.get(k, [])):
+            m = re.search(r'fx/hud/ovl \{g:"(\w+)",in:(\d+),hold:(\d+),out:(\d+)\}', c)
+            if m:
+                left = int(m[2]) + int(m[3]) - (t - k)
+                return [K.ovl(m[1], 0, left, int(m[4]))] if left > 0 else []
+    return []
+
+
+def reeds_left(s, t):
+    """틱 t 까지 타임라인이 벤 억새: 들판이 다시 다 자란 마지막 줄부터."""
+    out = []
+    for k in sorted(k for k in s.t if k <= t):
+        for c in s.t[k]:
+            if 'rlk:field/reeds/' in c:
+                out = [c] if c.endswith('/grow') else out + [c]
+    return out
+
+
+def land_tick(name):
+    """건너뛴 장면이 서는 틱. 플레이로 돌아가는 장면은 숨은 아바타가 배우의 자리에 서는 틱이다: 아바타가 클라이언트에서 그 자리에 다 온 뒤에 보여야 한다."""
+    return LOCK[name][1] - (2 if name == 'last' else L.CAM_HOME_T['still'])
+
+
+def landing(name, s, tr, length, t, kill, actor, view, fx, land, land_end, cover):
+    """seq/<name>/skip 의 줄. 순서: 떠 있던 것을 치우고(lib/landed, 취소할 때의 줄 `kill`), 장면마다 다른 것 `land`(그녀의 자리도), 그녀의 자세, 배우, 카메라, 효과와 달, 덮개,
+    억새, 그 틱의 줄(소리는 빼고), `land_end`. 플레이로 돌아가는 장면이 걷어 가는 흐림(lens_out)은 다시 걸지 않는다: 거는 틱부터 24틱을 걷히는 효과라, 놓아주는 틱에 끊긴다. `cover` = 끝나는 화면을 덮는 것이 장면에 없을 때의 짧은 덮개. 두 사람의 조각은 앞 틱(lib/skipgo)부터 미끄러지지 않으므로 새 자리에 바로 선다."""
+    clip = api.SEQ_CLIPS[name][-1]
+    moon = [] if tr.next else [c for c in (*view_state(s, length)[t], *(view(t) if view else ())) if 'posteffect' not in c]        # (`last`: land_end lays the ending's moon)
+    return [f'function {SEQ}/lib/landed', sset('#sq', t), *kill, *land, RIG_NOW, *rig_pose(clip, t - (api.INTRO_END_T if name == 'intro' else 0)),
+            *(actor(t) if actor else ()), *([f'scoreboard players set {" ".join(api.ACTOR_CLOCK)} {api.SEQ_LEN[name]}'] if api.actor_ready() else []),
+            *[f'execute as {PL} run {x}' for x in actor_lines('tick')],
+            *tr.land(t, HELP, HELP_SUMMON), *(c for c in (fx(t) if fx else ()) if not (tr.back and c.endswith(' rlk:lens_out'))), *moon, *(cover_left(s, t) or cover), *reeds_left(s, t - 1),
+            *[c for c in s.t.get(t, []) if not re.search(r'\bplaysound\b|/fx/snd/|/fx/hud/ovl\b', c)], *land_end, *snap_parts(False)]
 
 
 def actor_lines(call, **macro):
@@ -495,22 +498,23 @@ def view_state(s, t1):
     return out
 
 
-def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track=None, chain=False, fin=True, keep=False, skip=False, cancel_first=(),
-          actor=None, view=None):
+def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track=None, chain=False, fin=True, keep=False, cancel_first=(),
+          actor=None, view=None, land=(), land_fx=None, land_end=(), land_cover=()):
     """seq/<name>/{start,tick,cancel} + k/<t> + kb/<a>_<b>; for a locked sequence (LOCK) also lock / again / actor / recam / fin / cam +
-    c/<t> + cb/<a>_<b> (+ r/, rb/, p/, pb/: the branches of again and actor). start = its head lines, #sqdone 0, the lock of tick 0, then the
+    c/<t> + cb/<a>_<b> (+ r/, rb/, p/, pb/: the branches of again and actor) and skip (landing). start = its head lines, #sqdone 0, the lock of tick 0, then the
     tick-0 lines. `actor`: tick -> the lines that stand the scene's actor up as it is at that tick; `view`: tick -> what the scene lays
     over the held view besides its own timeline lines (view_state reads those): both for a hold that was lost. `chain`: the lock is
     inherited from the sequence before (roguelike/'s coda after the ending; unused in scarlet/): HELD_FP is not reset. `fin`: the stands,
     the actor and the stage go at the first tick without the lock (False: the next sequence takes them over). `keep`: a
     cancel while KEEP_FP is 1 leaves the actor and the two cameras standing for the sequence the core starts in the same tick (the end of
     `last` -> death_start -> core/stop_all -> the ending); if none follows, the framework's release stops the actor, and the
-    cameras go with the fight (rlk_mb_aux)."""
+    cameras go with the fight (rlk_mb_aux). `land`, `land_fx` (tick -> lines), `land_end`: what is this scene's own when it is skipped: its state and her place, the
+    effects that stand at its end, what comes last; `land_cover`: a cover for a landing the client needs some frames for (landing)."""
     base = f'{SEQ}/{name}'
     hold = [HUD_HOLD] if name in HUD_OFF else []
     blank = [HUD_BLANK] if name in HUD_OFF else []
     lock = LOCK.get(name)
-    lock0, lockn = [], []
+    lock0, lockn, skip = [], [], []
     leash_off = ['scoreboard players set #mbNoLeash mb 0'] if name in NO_LEASH else []
     if lock:
         t0, t1 = lock
@@ -525,17 +529,18 @@ def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track
         W.w(f'seq/{name}/lock', [
             f'# {head}',
             f'# 이번 틱의 잠금 (@s = 보스의 몸, #sq {t0}..{t1 - 1} 의 모든 틱): 프레임워크가 플레이어를 잡아 두게 하는 요청(#mbCam mb 1; mboss/main 이 틱마다 지운다),',
-            '# 장면의 시계로 도는 배우, 카메라 줄.',
+            f'# 장면의 시계로 도는 배우, 카메라 줄(건너뛴 뒤에는 seq/{name}/skip 이 세운 그대로 둔다).',
             f'# {HELD_FP} = 이 장면에서 플레이어가 잡힌 적이 있다. 그런데 지금 풀려 있으면 풀릴 때 걷힌 것을 되돌리고(again) 이번 틱에 다시 잡는다. 한 번 풀렸다고 남은',
             '# 장면을 풀린 채로 두지 않는다. 배우가 없으면 이 틱의 모습으로 다시 세운다(actor). 개발자 모드(플레이어가 몸)에서는 잡지 않는다.',
             f'execute if entity @a[tag=player,tag={HOLD_TAG}] run scoreboard players set {HELD_FP} {OBJ} 1',
             f'execute if score {HELD_FP} {OBJ} matches 1 unless entity @a[tag=player,tag={HOLD_TAG}] {body} run function {base}/again',
             *([req] if isinstance(req, str) and req else list(req or [])),
             *([f'execute unless entity {ACTOR_ROOT} {body} run function {base}/actor'] if up else []),
-            *[x for x in (api.actor_clock(),) if x],
+            *gate(f'unless score {SKIP_FP} {OBJ} matches 99', api.actor_clock()),
             *[f'execute as {PL} run {x}' for x in actor_lines('tick')],
             f'execute if score {" ".join(L.CAM_NEW)} matches 1 run function {base}/recam',
-            f'function {base}/cam'])
+            *gate(f'unless score {SKIP_FP} {OBJ} matches 99', f'function {base}/cam'),
+            *([f'execute if score {SKIP_FP} {OBJ} matches 99 if score #sq {OBJ} matches {land_tick(name) + 1} run {track.landed()}'.replace('run execute ', '', 1)] if track.back else [])])
         W.w(f'seq/{name}/recam', [
             f'# {head}',
             '# 없어진 카메라가 새로 만들어진 틱 (@s = 보스의 몸; mboss/cam/anew): 지난 두 틱의 카메라 줄을 다시 돌린다. 컷의 카메라는 컷보다 두 틱 먼저 놓이므로, 놓인 뒤에',
@@ -559,34 +564,50 @@ def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track
                 *_tree(W, name, 'p', sorted(up), lambda t: up[t], '배우 다시 세우기')])
         lock0 = [f'function {base}/lock']
         lockn = [f'execute if score #sq {OBJ} matches ..{t1 - 1} run function {base}/lock']
+        # 12-24f: the scene ends in the player's own view (cam.Track.home): the hidden avatar takes the actor's place and looks, and stands there
+        # before the actor goes. Nothing falls over the picture
+        assert not fin or track.back, f'{name}: a scene that hands the player back ends on Track.home'
+        if track.back:
+            _t, frame, on_back = track.back
+            for call, arg in (('still', {'s': on_back}), ('ready', {})):
+                s.at(t1 - L.CAM_HOME_T[call], f'execute at {track.anchors[frame]} run {L.cam(call, **arg)}')
         if fin:
             W.w(f'seq/{name}/fin', [
                 f'# {head}',
-                '# The first tick without the lock (the framework releases the player in this tick): the stands, the actor and the',
-                '# stage go.', L.cam('kill'), *actor_lines('stop'), f'kill @e[type=minecraft:marker,tag={STAGE_T}]',
-                f'kill @e[type=minecraft:marker,tag={STAGE2_T}]', sset(HELD_FP, 0), *leash_off])
+                '# 잠금이 없는 첫 틱 (이 틱의 뒤쪽에서 mboss/cam/release 가 플레이어를 놓아준다): 무대가 사라진다. 카메라와 배우는 여기서 치우지 않는다: 플레이어가 그 화면',
+                '# 그대로 자기 시점에 앉은 뒤에 mboss/cam/release 가 치운다. 잡혀 있지 않으면(개발자 모드) 여기서 치운다.',
+                f'kill @e[type=minecraft:marker,tag={STAGE_T}]', f'kill @e[type=minecraft:marker,tag={STAGE2_T}]', sset(HELD_FP, 0), SKIP_OFF, sset(SKIP_FP, 0), *leash_off,
+                f'execute if entity @a[tag=player,tag={HOLD_TAG}] if entity {L.CAM_HOME} run return 0',
+                L.cam('kill'), *actor_lines('stop')])
             s.at(t1, f'function {base}/fin')
+        assert name in api.SKIPS and land, (name, 'a locked sequence can be skipped')
+        to = land_tick(name)
+        assert length - api.SKIP_LAST < to < length, (name, to, length)
+        W.w(f'seq/{name}/skip', [
+            f'# {head}',
+            f'# 건너뛴 장면이 서는 틱 (@s = 보스의 몸): #sq {to} 의 모습을 한 번에 세운다. 그 뒤는 여느 때의 끝과 같다.',
+            *[x for x in landing(name, s, track, length, to, cancel, actor, view, land_fx, land, land_end, land_cover) if x]])
+        skip = [f'execute if score {SKIP_FP} {OBJ} matches 1 run return run function {base}/skip',
+                f'execute if score {SKIP_FP} {OBJ} matches 0 if score #sq {OBJ} matches ..{length - api.SKIP_LAST} if function {SEQ}/lib/skipin run return run function {SEQ}/lib/skipgo']
     # a cancel releases everything at once (the core cancels on a pause / reload and goes to the end state itself): the lock
     # request of this tick taken back (the framework then releases the player in this tick), the kit's line / overlay off,
-    # the HUD hold ended
-    release = [x for x in (f'scoreboard players set {L.CAM_REQ[0]} {L.CAM_REQ[1]} 0', K.hud('clear'), *HINT_OFF,
-                           HUD_FREE) if x]
-    skipin = skip_files(W, name, track) if skip else []
-    skip0 = [sset(SKIP_FP, 0), *([sset(SKIP_STEP_FP, -1)] if api.SKIP_TEXT else []), sset(SKIP_DONE_FP, 0), sset(SKIP_NOW_FP, 0),
-             sset('#skip', -1)] if skip else []
+    # the HUD hold ended, a skip that had not landed yet undone
+    release = [x for x in (f'scoreboard players set {L.CAM_REQ[0]} {L.CAM_REQ[1]} 0', K.hud('clear'), HUD_FREE,
+                           *gate(f'if score {SKIP_FP} {OBJ} matches 1', snap_parts(False)), SKIP_OFF, sset(SKIP_FP, 0)) if x]
     stop_lines = [L.cam('kill'), *actor_lines('stop')]
     if keep:
         stop_lines = [f'execute unless score {KEEP_FP} {OBJ} matches 1 run {x}' for x in stop_lines] + [sset(KEEP_FP, 0)]
     W.w(f'seq/{name}/start', [f'# {head}', f'# Start (@s = the body, at it; #sq {OBJ} = 0){" — macro" if macro else ""}.',
                               *[c for c in start_head if c], sset('#sqdone', 0),
-                              *([sset(HELD_FP, 0), f'scoreboard players set {" ".join(L.CAM_NEW)} 0'] if lock and not chain else []), *skip0, *hold, *blank, *lock0,
+                              *([sset(HELD_FP, 0), f'scoreboard players set {" ".join(L.CAM_NEW)} 0'] if lock and not chain else []),
+                              *([sset(SKIP_FP, 0)] if lock else []), *hold, *blank, *lock0,
                               *s.t.get(0, [])])
     ticks = sorted(t for t in s.t if t > 0)
     assert all(t <= length for t in ticks), (name, max(ticks), length)
     root = _tree(W, name, 'k', ticks, lambda t: s.t[t], 'the timeline')
     W.w(f'seq/{name}/tick', [f'# {head}',
                              f'# Tick (@s = the body; #sq {OBJ} 1.. = the clip tick shown this game tick); #sqdone at {length}.',
-                             f'{sq(f"{length}..")} run scoreboard players set #sqdone {OBJ} 1', *hold, *lockn, *skipin, *root])
+                             f'{sq(f"{length}..")} run scoreboard players set #sqdone {OBJ} 1', *hold, *lockn, *skip, *root])
     W.w(f'seq/{name}/cancel', [f'# {head}', '# Cancel (no executor; idempotent): what this sequence made.', *cancel_first,
                                f'kill @e[type=minecraft:marker,tag={STAGE_T}]', f'kill @e[type=minecraft:marker,tag={STAGE2_T}]',
                                f'kill @e[type=minecraft:marker,tag={HELP_T}]',
@@ -626,13 +647,25 @@ def lib(W):
         f'# origin = the actor\'s place goes {num(OVER_TO)} b over the floor: over its head (the caller aims it afterwards).',
         *[f'execute at @s positioned ~ {CY} ~ if entity @e[type=minecraft:marker,tag={tg},distance=..{num(OVER_R)}] run return run '
           f'tp @s ~ {num(CY + OVER_TO)} ~' for tg in (STAGE_T, STAGE2_T)]])
+    W.w('seq/lib/skipin', [
+        '# 이번 틱에 장면을 건너뛰면 1: 점프 키를 다 누르고 있었거나(view/skip/tick), 시험이 정한 틱(#skp hr)이다.',
+        f'execute if score #skp {OBJ} matches 1.. if score #skp {OBJ} = #sq {OBJ} run return 1',
+        'return run function rlk:view/skip/tick'])
+    W.w('seq/lib/skipgo', [
+        '# 건너뛰기로 한 틱: 두 사람의 조각이 다음 틱(seq/<이름>/skip)에 새 자리로 미끄러지지 않고 바로 서게 한다. 클라이언트는 이미 받아 둔 시간으로 움직이므로 한 틱 먼저 보낸다.',
+        sset('#skp', 0), sset(SKIP_FP, 1), *snap_parts(True)])
+    W.w('seq/lib/landed', [
+        '# 건너뛴 장면이 서는 틱의 앞부분 (@s = 보스의 몸): 장면이 띄워 둔 자막 · 덮개 · 화면 효과 · 빛 · 소리가 모두 그치고, 카메라가 없어지고, 달이 제자리로 간다.',
+        '# 건너뛴 그 스페이스바로 뛰지도 않는다: 뗄 때까지 무시한다(#kdJ; view/move).',
+        *[x for x in (sset(SKIP_FP, 99), K.hud('clear'), f'execute as {PL} run function rlk:view/post/clear', K.fixed('clear'), 'stopsound @a[tag=player] hostile', STOP, *FIGHT_CLEAN, L.cam('kill'), MOON_HOME,
+                          'scoreboard players set #kdJ sk 1') if x]])
 
 
 class Moves:
     """Helper functions seq/<name>/m/<key> (@s = the body): candidate destinations tried in order (return at the first)."""
 
     def __init__(self, name):
-        self.name, self.files, self.done = name, {}, set()
+        self.name, self.files = name, {}
 
     def add(self, key, lines, head):
         assert key not in self.files, (self.name, key)
@@ -643,18 +676,18 @@ class Moves:
         return f'function {SEQ}/{self.name}/m/{key}'
 
     def write(self, W):
-        """Write the helpers added since the last call (a sequence with a skip adds more after its timeline is written)."""
         for k, v in self.files.items():
-            if k not in self.done:
-                W.w(f'seq/{self.name}/m/{k}', v)
-                self.done.add(k)
+            W.w(f'seq/{self.name}/m/{k}', v)
 
     def stage(self, fmax):
         """m/stage: the stage marker at the avatar's feet on the floor, forward toward her (the avatar's own facing when she
-        is nearer than 0.6 b), toward the arena centre when ST(0, 0, fmax) fails mv/ok; her yaw toward the actor."""
+        is nearer than 0.6 b), toward the arena centre when ST(0, 0, fmax) fails mv/ok; her yaw toward the actor. With its
+        back at the wall the avatar is taken in to STAGE_R b from the axis: the scene ends in its play view, whose lens is 3.5 b
+        behind it (cam.Track.home), and that lens has to be inside the walk disc too."""
         return self.add('stage', [
             f'kill @e[type=minecraft:marker,tag={STAGE_T}]', f'kill @e[type=minecraft:marker,tag={STAGE2_T}]',
             f'execute at {PLB} positioned ~ {CY} ~ run summon minecraft:marker ~ ~ ~ {{Tags:{tags(STAGE_T)}}}',
+            f'execute as {STAGE} at {ARENA} unless entity @s[distance=..{num(STAGE_R)}] facing entity @s feet rotated ~ 0 positioned ^ ^ ^{num(STAGE_R)} run tp @s ~ {CY} ~',
             f'execute as {STAGE} at @s facing entity {BODY} feet rotated ~ 0 run tp @s ~ ~ ~ ~ 0', DIST,
             f'execute if score #mbDist mb matches ..6 as {STAGE} at @s rotated as {PLB} rotated ~ 0 run tp @s ~ ~ ~ ~ 0',
             f'execute as {STAGE} at @s positioned ^ ^ ^{num(fmax)} unless {OK} at @s facing entity {ARENA} feet rotated ~ 0 '
@@ -700,7 +733,7 @@ TP = 'tp @s ~ ~ ~'                                   # an instant placement (her
 STOP = 'function rlk:mboss/mv/stop'
 FACE_ACTOR = f'execute rotated as {STAGE} run rotate @s ~180 0'      # her yaw = the stage yaw + 180 (hr_design §3.0 Facing)
 FACE_ACTOR2 = f'execute rotated as {STAGE2} run rotate @s ~180 0'
-FACE_PLB = f'execute facing entity {PLB} feet run rotate @s ~ 0'      # toward the avatar (lead-ins, the skip)
+FACE_PLB = f'execute facing entity {PLB} feet run rotate @s ~ 0'      # toward the avatar (lead-ins)
 
 
 def near(d, side=0):
@@ -730,9 +763,23 @@ def rock_kill():
     return f'execute positioned {api.xyz(p, 3)} run kill @e[type=minecraft:item_display,tag={api.TAGS["deco"]},distance=..1]'
 
 
+HALO_FULL, HALO_OWN = (0xfb, 0xff, 0xff), (0xfb, 0xd7, 0xff)       # tools/field_cards.py BRIGHT, NORMAL (the green byte is the brightness)
+
+
 def halo(bright):
     """The moon card and its halo (tools/field_cards.py) at full brightness, or back."""
     return [f'function rlk:field/cards/moon_{"bright" if bright else "normal"}']
+
+
+HALO_OFF = range(1406, 1438, 2)       # the ticks over which the moon of the intro comes back to its own brightness
+
+
+def halo_at(u):
+    """The moon card and its halo between full brightness (0) and their own (1); the end is halo(False)."""
+    if u >= 1:
+        return halo(False)
+    c = '#%02x%02x%02x' % tuple(round(a + (b - a) * u) for a, b in zip(HALO_FULL, HALO_OWN))
+    return [f'execute as @e[type=minecraft:text_display,tag={t}] run data modify entity @s text.color set value "{c}"' for t in ('rlk_fc_moon', 'rlk_fc_halo')]
 
 
 def line(i):
@@ -809,7 +856,7 @@ KILL_PROPS = f'kill @e[type=minecraft:item_display,tag={PROP_T}]'
 
 
 # =============================================================================================================================
-# CS0 — intro (hr_design §3.1; clip intro 1290 + intro_end 150 = 1440) and its skip. The stage is fixed: origin api.CS0_P0
+# CS0 — intro (hr_design §3.1; clip intro 1290 + intro_end 150 = 1440). The stage is fixed: origin api.CS0_P0
 # (start + 6 b toward her seat), forward to the seat 20.73 b ahead; her, the seat and the moon are on its axis.
 P0 = api.CS0_P0
 SEAT_F = round(math.dist(P0[::2], api.SEAT_POS[::2]), 2)             # 20.73
@@ -863,10 +910,10 @@ def arc(tr, t0, t1, via, eye, look, n):
 def build_intro(W):
     s, mv = Seq('intro'), Moves('intro')
     e = lambda k, d=0: ev('intro', k, d)                              # noqa: E731
-    x = lambda k, d=0: api.SKIP_T + ev('intro_end', k, d)             # noqa: E731  intro_end events on the intro clock
+    x = lambda k, d=0: api.INTRO_END_T + ev('intro_end', k, d)        # noqa: E731  intro_end events on the intro clock
     # ---- the camera: 17 shots (the stage is fixed and every eye is checked offline: no clamp). The places are for a field of view of
     # 90 (figures, faces and the moon have the footage's share of the picture there; inside it at 70 and 110)
-    tr = C.Track('intro', {'ST': STAGE, 'HR': BODY}, LOCK['intro'][1], clamp=False, her=her_of('intro'), text=api.CAM_TEXT)
+    tr = C.Track('intro', {'ST': STAGE, 'HR': BODY}, LOCK['intro'][1], clamp=False, her=her_of('intro'))
     # (the design's start f -9.0 is in the barrier ring, 26.6 b from the axis: f -7.4 is the walk disc's edge)
     # round V: the black of the arrival covers ticks 0-41 (CS0_MASK); the client's 4-b line from the viewpoint must clear the barrier
     # ring by its 0.1-b corner rays: f -7.0. I1 is a crane: it rises behind the walking guest and lifts its head, the moon comes down
@@ -945,7 +992,7 @@ def build_intro(W):
     tr.move(1370, 1390, HE(0.34, 1.36, 1.86), HE(0, 1.30, 0), ease='io')
     tr.move(1390, 1405, HE(0.50, 1.26, 2.40), HE(0, 1.22, 0))
     tr.move(1406, 1414, ST(-0.95, 1.35, -1.5), ST(0, 1.35, 6.5))     # back over the ears of the reeds, past the player ...
-    tr.move(1414, 1436, ST(0, 2.6, -3.4), ST(0, 1.5, 6.5), ease='io')   # ... to the F5 camera's place
+    tr.home(1414, 1437)                                              # ... into the player's own view
     TRACKS['intro'] = tr
     STAGED['intro'] = [(0, 'ST', SEAT_F, 'seated'), (1148, 'ST', WALK_F, 'the walk ends'), (1262, 'ST', END_F, 'the landing'),
                        (1440, 'ST', END_F, 'control')]
@@ -957,7 +1004,9 @@ def build_intro(W):
     for t, ls in S.lines(BODY).items():
         s.at(t, mv.add(f'set_{t}', ls, f'The set at tick {t}'))
     # the moon is at full brightness for the whole scene (back to normal under the last black)
-    s.at(0, halo(True)).at(LOCK['intro'][1] - 2, halo(False))
+    s.at(0, halo(True))
+    for k, t in enumerate(HALO_OFF):                                 # (step by step: the player sees it now)
+        s.at(t, halo_at((k + 1) / len(HALO_OFF)))
     # ---- I1-I2: the ambient, the wind (2 s), the actor's steps (its clip's footfalls). scarlet/ pack: no rift closing behind
     # the actor any more (the dungeon rift is gone; the player walks in from the valley)
     # (HF-B, HB-03) the opening mask: the arrival blindness is the player's own effect and does not reach a stand's view; a
@@ -1017,7 +1066,7 @@ def build_intro(W):
     # ---- I18-I20 on the intro_end clip: line 11, the draw (her names on the bar while the registry has them, the glint at the
     # blade tip, the white-lilac crescent), music 1
     assert api.LINE_AT[11] == ('intro_end', ev('intro_end', 'l11'), api.LINE_AT[11][2])
-    s.at(api.SKIP_T, api.play('intro_end'), FACE_ACTOR)
+    s.at(api.INTRO_END_T, api.play('intro_end'), FACE_ACTOR)
     say(s, x('l11'), 11)
     s.at(x('draw', -4), snd('draw_spin'))
     s.at(x('draw'), L.title(*api.TITLE), snd('draw'))
@@ -1031,7 +1080,7 @@ def build_intro(W):
         s.me(x('stance', 7), f'function {api.NS}fx/cardx {{kind:"qi_arcf_{i}",pos:"^ ^ ^",rot:"~180 ~",bb:"fixed",roll:-24,spin:0,s0:"1.44f,1.44f,1.44f",s1:"1.6f,1.6f,1.6f",'
                              f'off:"{o}",move:"{o}",{life},col:16777215,dly:{i},dur:2,pl:0,tg:"rlk_hr_fx_c"}}')
     s.at(1406, raw('entity.phantom.swoop', 0.6, 0.8))
-    s.at(x('music'), api.music(1)).at(LOCK['intro'][1] - HB_PRE, K.ovl(*HB_MASK))
+    s.at(x('music'), api.music(1))
     mv.write(W)
     head = ('CS0 intro (hr_design §3.1): 17 shots, lines 1-11; seated with the cup and the bottle, the walk, the leap; intro_end: '
             'line 11, the draw, the stance.')
@@ -1041,30 +1090,17 @@ def build_intro(W):
               '# the one avatar teleport: the player (and with them the avatar) to the stage origin, under the',
               '# arrival blindness',
               f'execute as {PL} at {STAGE} run tp @s ~ ~ ~ ~ 0', f'execute as {PL} run function rlk:view/sync']
-    write(W, 'intro', s, head, api.SEQ_LEN['intro'], track=tr, skip=True,
+    write(W, 'intro', s, head, api.SEQ_LEN['intro'], track=tr,
           start_head=stage0 + [*stands(tr), L.cam_resend(CS0_RESEND), *actor_spawn('cs0'), api.play('intro')],
           cancel=[stop_wind, KILL_PROPS, *struck, *halo(False)],
-          actor=lambda t: actor_spawn('cs0') + S.actor_again(t), view=S.view_again)
-    # ---- the skip (the core calls it after api.SKIP_HOLD t of sneak, then sets #sq to SKIP_T - 1: the next tick is I18)
-    b18 = tr.shot_at(api.SKIP_T)
-    assert b18.t == api.SKIP_T and b18.name.startswith('I18'), b18.name
-    W.w('seq/intro/skip', [
-        '# The intro skip (@s = the body; hr_design §3.1, v_brief VC 8): the black falls; under it the intro is cleared (a line on',
-        '# screen, the wind, the rock and the props, a move in progress, the petal), she stands at f 6.5 facing the actor (the',
-        '# landing\'s place) and her model with her (RIG_NOW: the rig\'s own follow runs in the tick\'s stale position, so without',
-        '# it she stayed on the rock until the fight began), both cameras are made anew on I18; seq/intro/skipgo then sets #sq to',
-        '# 1289 and the next tick plays intro_end from its tick 0. The actor shows its tick 1290 by itself (#cavT cine follows',
-        '# #sq). Line 11 (while it has a text) is typed under the black until that has faded.',
-        *[c for c in (K.hud('clear'), K.ovl('black', 0, 20, 6), stop_wind) if c], HUD_HOLD, KILL_PROPS,
-        *struck, 'execute as @a[tag=player] run function rlk:view/post/clear', mv.add('set_skip', S.at_skip(api.SKIP_T), 'The set as I18 has it'),
-        STOP, rock_kill(), api.rig('look/props/none'),
-        f'execute {floor_pt(END_F)} run {TP}', FACE_ACTOR, RIG_NOW,
-        *skip_cams(tr, b18)])
-    mv.write(W)
+          actor=lambda t: actor_spawn('cs0') + S.actor_again(t), view=S.view_again,
+          # (the rock and what stood on it gone, she on the landing's place, the music of the first phase)
+          land=[rock_kill(), api.rig('look/props/none'), f'execute {floor_pt(END_F)} run {TP}', FACE_ACTOR, *S.at_skip(land_tick('intro')), api.music_to(1)],
+          land_fx=lambda t: S.stack().standing(t, PL))
 
 
 # =============================================================================================================================
-# CS1 — the 60 % cutscene (hr_design §3.2; clip cs1 720) and its skip (-> #sq 566)
+# CS1 — the 60 % cutscene (hr_design §3.2; clip cs1 720)
 HER_F = 9.0                                                          # her mark: 9 b ahead of the actor
 # The change to the second phase, 604-720 (cs1_change). A petal comes down before the lens on her, opens and fills the picture (the screen effect
 # rlk:cs1_petal, tools/post_fx/cs1_petal.fsh); behind it the field turns red (626) and the camera goes over to the field shot (640). At 650 the picture is
@@ -1114,7 +1150,7 @@ def by_her(f):
 S7_MOON, MOON_HOME = 'function rlk:view/moon/set {x:916.0d,y:225.7d,z:-21.9d,s:1.4}', 'function rlk:view/moon/home'
 S7_FACE = ((276, 99.1, 8.6), (380, 90.5, 8.0), (400, 86.5, 6.0), (406, 82.5, 3.8), (412, 78.5, 2.0), (418, 75.0, 0.2), (424, 71.5, -1.8))
 
-CS1_FIRST = ('cs1_clash', 'cs1_under', 'lens_near', 'lens_half', 'lens_wide')      # effects of the scene the client builds under the white of its first ticks
+CS1_FIRST = ('cs0_close', 'cs1_clash', 'cs1_under', 'lens_near', 'lens_half', 'lens_wide')      # effects of the scene the client builds under the white of its first ticks
 
 
 def fx_on(name):
@@ -1148,6 +1184,7 @@ def cs1_change_cam(tr):
     tr.cut(t, other(tr), ST(*eye), ST(*look), 'S11 the field', ('her', 'actor?'))
     for t0, t1, eye, look in way:
         tr.move(t0, t1, eye=ST(*eye), look=ST(*look))
+    tr.home(way[-1][1], 718)                                   # and on into the player's own view
 
 
 def card(tag, pos, text='', scale=1.0, up=0.0, more=''):
@@ -1164,7 +1201,7 @@ def glyphs(*rows):
 
 
 def cs1_change(s, e, fx):
-    """604-720: the screen effects, the red field behind them, the petals round her, the sounds, the music, the short black at the end."""
+    """604-720: the screen effects, the red field behind them, the petals round her, the sounds, the music."""
     s.at(0, fx_on('cs1_petal'), fx_on('cs1_cut')).at(2, fx_off('cs1_petal'), fx_off('cs1_cut'))   # their first use makes the client build them: under the white of 0-2
     fx.add(PETAL_T, 'cs1_petal', e('slash'))
     fx.add(e('slash'), 'cs1_cut', CUT_END)
@@ -1188,14 +1225,13 @@ def cs1_change(s, e, fx):
                                 (667, 'entity.generic.explode', 0.25, 0.5), (667, 'item.elytra.flying', 0.25, 0.5)):
         s.st(t, near_, raw(name, vol, pitch))
     s.st(648, near_, snd('iai_slash')).at(684, f'stopsound {PL} * minecraft:item.elytra.flying')
-    s.at(e('music'), api.music(2)).at(716, K.ovl('black', 2, 4, 3))
+    s.at(e('music'), api.music(2))
 
 
 def build_cs1(W):
     s, mv = Seq('cs1'), Moves('cs1')
     e = lambda k, d=0: ev('cs1', k, d)                                # noqa: E731
-    tr = C.Track('cs1', {'ST': STAGE, 'HR': BODY}, LOCK['cs1'][1], lift=LIFT, over=OVER, her=her_of('cs1'), inside=CAMIN,
-                 text=api.CAM_TEXT)
+    tr = C.Track('cs1', {'ST': STAGE, 'HR': BODY}, LOCK['cs1'][1], lift=LIFT, over=OVER, her=her_of('cs1'), inside=CAMIN)
     # S1 holds through her lunge 6-9, both figures whole in the frame over the reeds; S2 opens on the blades meeting (the contact K1 in the
     # middle of the picture), pushes in on the hands and flies back with the shove into the wide shot under the moon: one take 8-83
     tr.cut(0, A, ST(6.6, 1.25, 4.2), ST(0, 1.35, 4.5), 'S1 apart', ('her', 'actor'), full=True)
@@ -1250,10 +1286,11 @@ def build_cs1(W):
     s.at(e('lock'), snd('blade_lock'))
     fx.add(e('lock'), 'cs1_clash', e('leap'))
     s.at(e('lock'), api.music(0))                                    # the fight's music ends on the blow
-    # the colours of the scene up to S9; S10 is seen through a longer lens, which has its own
-    fx.look(0, 'cs1_close')
-    fx.look(500, 'cs1_under')
-    fx.look(FIELD_T)
+    # up to S9 the night of the entrance scene, which the play before this scene has too (view/post/grade): cs0_close where she or the actor stands right
+    # before the lens; it changes at a cut only. S10 is seen through a longer lens, which has its own
+    for t, n in ((0, 'cs0'), (110, 'cs0_close'), (180, 'cs0'), (220, 'cs0_close'), (500, 'cs1_under')):
+        fx.look(t, n)
+    fx.look(FIELD_T, 'air_red')                        # the red field as it is played on (post_fx/play.py)
     # (round Y) the impact of a 1.7 b/t lunge: sparks from the contact tick, the heavy clash under the lock's ring
     s.st(e('lock'), K1, K.p('clash_spark'))
     for c in CLASH_HEAVY:
@@ -1289,28 +1326,15 @@ def build_cs1(W):
     cs1_change(s, e, fx)
     fx.lay()
     head = ('CS1 (hr_design §3.2): the clash, pushed apart, the hat and the bottle, the petal, the cut, the red field; '
-            'locked 0-720, skippable 40-560 -> 566.')
-    write(W, 'cs1', s, head, api.SEQ_LEN['cs1'], track=tr, skip=True,
+            'locked 0-720.')
+    write(W, 'cs1', s, head, api.SEQ_LEN['cs1'], track=tr,
           start_head=[*CS1_STAGE, 'scoreboard players set #mbNoLeash mb 1', STOP, mark, FACE_ACTOR, RIG_NOW, *stands(tr),
                       *actor_spawn('cs1'), api.play('cs1')],
-          cancel=[KILL_PROPS, KILL_CARDS], actor=lambda t: actor_spawn('cs1'))
-    # ---- the skip (the core counts the hold, calls this, then sets #sq to 565: the next tick is 566, inside S10)
-    to = api.SKIP['cs1']['to']
-    s10 = tr.shot_at(to)
-    assert s10.name.startswith('S10') and all(m[0] > to + C.PRE for m in s10.moves), s10.name
-    # (the pose of `to` is given here and once more at `to`: the next key glides, and a client that reads two ticks at once would glide from the old pose)
-    seek = [f'function {api.NS}rig/c/cs1/k/{to}', f'scoreboard players set @s {RIG_T} {to - 1}'] if api.rig_real() else []
-    W.w('seq/cs1/skip', [
-        '# The CS1 skip (@s = the body; hr_design §3.2): the black falls; under it a line on screen and the petals go, she stands on her',
-        f'# mark facing the actor with the sword sheathed, the hat on and the bottle gone (the state of tick {to}), her clip is',
-        f'# moved to tick {to - 1} (the rig shows {to} at the next rig/tick: the clip keys every part there), her model put at the',
-        f'# mark now (RIG_NOW), both cameras made anew on S10; seq/cs1/skipgo then sets #sq to {to - 1}. Line 15, line 16 and the',
-        '# slash follow.',
-        *[c for c in (K.hud('clear'), K.ovl('black', 0, 20, 6)) if c], HUD_HOLD, KILL_PROPS, STOP, mark, FACE_ACTOR,
-        RIG_NOW, f'execute as {PL} run function rlk:view/post/clear', *[fx.stack.add(r, PL) for r in fx.stack.at(to)], MOON_HOME,
-        api.rig('look/sword/sheathed'), api.rig('look/hat/worn'), api.rig('look/scabbard/hip'), api.rig('look/props/none'),
-        api.rig('look/face/smile'), *seek,
-        *skip_cams(tr, s10)])
+          cancel=[KILL_PROPS, KILL_CARDS], actor=lambda t: actor_spawn('cs1'),
+          # (she on her mark in the look of the second phase, the bottle gone, the field red, its music)
+          land=[mark, FACE_ACTOR, api.rig('look/props/none'), api.rig('look/phase/p2'), api.arena_look('crimson'), api.music_to(2)],
+          land_fx=lambda t: fx.stack.standing(t, PL),
+          land_cover=[K.ovl('black', 0, 2, 2)])            # (the client draws all the reeds anew in their new colour: some frames)
     mv.write(W)
 
 
@@ -1487,8 +1511,7 @@ def build_repel(W):
     s, mv = Seq('repel'), Moves('repel')
     e = lambda k, d=0: ev('repel', k, d)                              # noqa: E731
     assert [e(k) for k in api.COUNTER_EV] == [49, 101, 129]
-    tr = C.Track('repel', {'ST': STAGE, 'HR': BODY}, LOCK['repel'][1], lift=LIFT, over=OVER, her=her_of('repel'), inside=CAMIN,
-                 text=api.CAM_TEXT)
+    tr = C.Track('repel', {'ST': STAGE, 'HR': BODY}, LOCK['repel'][1], lift=LIFT, over=OVER, her=her_of('repel'), inside=CAMIN)
     # R0-R5 one shot from the actor's left, he near at the right, she at the left: as close to the crossed blades as the two heads allow;
     # out and round with the grab (24-36); in on the hat for the hilt (42-48: KH over the middle of the picture, where the light of the hit is:
     # CEN of clash_hilt.fsh)
@@ -1509,10 +1532,12 @@ def build_repel(W):
     tr.cut(102, A, ST(1.45, 0.95, 1.95), ST(0, 1.1, 1.95), 'R7 she hangs in the air, R8 the kick', ('actor',))
     tr.move(104, 118, eye=ST(1.28, 0.92, 1.95), look=ST(0, 1.1, 1.97), ease='io')
     tr.move(118, 128, eye=ST(1.2, 0.92, 1.95), look=ST(0, 1.1, 1.98))
-    tr.cut(132, B, ST(-2.9, 1.9, -2.4), ST(0, 1.0, 4.0), 'R9 apart', ('her', 'actor'))
+    # R9: from behind the actor's left shoulder, he coming down, she getting up far off; on into the player's own view
+    tr.cut(132, B, ST(-1.5, 2.2, -2.9), ST(0.1, 1.2, 5.0), 'R9 apart', ('her', 'actor'))
+    tr.home(134, 145)
     TRACKS['repel'] = tr
     STAGED['repel'] = [(6, 'ST', REPEL_F, 'the lock'), (36, 'ST', 1.1, 'the grab'), (68, 'ST', 1.2, 'back to back'),
-                       (101, 'ST', 3.0, 'on her back'), (135, 'ST', 8.0, 'kicked away'), (140, 'ST', HER_F, 'the hand-back')]
+                       (101, 'ST', 3.0, 'on her back'), (135, 'ST', 8.0, 'kicked away'), (140, 'ST', HER_F, 'on her feet')]
     fx = Post(s)
     # ---- R0: her lunge has met the raised blade: at f REPEL_F from tick 0; under a white of two ticks, then the light of the clash; the picture is
     # tilted, the other way from the grab on
@@ -1553,32 +1578,35 @@ def build_repel(W):
     # back to f 8.0 by 135
     s.st(112, KR, raw('block.beacon.ambient', 0.6, 1.7)).st(e('float'), KR, raw('block.amethyst_block.resonate', 0.6, 0.7))
     leg_light(s, 112, e('kick', -2), e('kick', 3))
-    fx.add(e('kick'), 'clash_kick')
+    fx.add(e('kick'), 'clash_kick', LOCK['repel'][1] - 1)
     slide = mv.add('slide', [cand(floor_pt(d), glide(6)) for d in (8.0, 7.0, 6.0)], 'R8 kicked away: she flies to f 8.0 by 135')
     s.at(e('kick'), snd('kick'), slide, sig('hp3'))
     # ---- R9: she comes down on her feet and stands at f 9.0 (135-140), the actor lands 139
     up = mv.add('up', [cand(floor_pt(d), glide(5), ok) for d, ok in ((HER_F, OK), (HER_F, OKW), (8.0, OKW))],
                 'R9 to her feet at f 9.0 (135-140)')
     s.at(135, up).st(139, ST(0, 0, 0), snd('land_grass')).at(e('end'), FACE_ACTOR)     # (HI) the kit's landing, was raw
-    s.at(LOCK['repel'][1] - HB_PRE, K.ovl(*HB_MASK))                    # (round W) the hand-back under a short black
-    s.at(LOCK['repel'][1], *roots(False))                               # (under it; before fin, which kills the stage marker)
+    # (the reeds mown for the scene stay down: they grow again by themselves, a tuft here and there, field/reeds/heal)
+    fx.look(132, 'air_red')                                   # the red field as it is played on (post_fx/play.py)
     mv.stage(api.STAGE_FMAX['repel'])
+    # (where `slide` and `up` leave her on this stage, at once)
+    ends = mv.add('end', [cand(floor_pt(d), TP, ok) for d, ok in ((HER_F, OK), (HER_F, OKW), (8.0, OKW), (7.0, OKW), (6.0, OKW))], 'A skip: her place at the end')
     mv.write(W)
     head = ('repel, the counter at 60 % (hr_design §3.4): the deflect, the blade lock, the grab, the hilt on her hat, two cuts, back to back, '
-            'the throw, the kick; HP steps at 49 / 101 / 129; locked 0-140, the bars on.')
+            f'the throw, the kick; HP steps at 49 / 101 / 129; locked 0-{LOCK["repel"][1]}, the bars on.')
     fx.lay()
     write(W, 'repel', s, head, api.SEQ_LEN['repel'], track=tr,
           start_head=[mv.ref('stage'), *roots(True), 'scoreboard players set #mbNoLeash mb 1', STOP,
                       drop, FACE_ACTOR, RIG_NOW, land, *stands(tr), *actor_spawn('repel'), api.play('repel')],
-          cancel=[KILL_PROPS, *KILL_LOOSE, *LEG_OFF], cancel_first=roots(False), actor=lambda t: actor_spawn('repel'))
+          cancel=[KILL_PROPS, *KILL_LOOSE, *LEG_OFF], cancel_first=roots(False), actor=lambda t: actor_spawn('repel'),
+          land=[ends, FACE_ACTOR, sig('rest')], land_fx=lambda t: fx.stack.standing(t, PL))
 
 
 # =============================================================================================================================
-# The ending (hr_design §3.5; clip ending 1372 = H) and its tail (scarlet/: no coda): the H pose held, the black at
-# H + END_TAIL['black'], the hand-back under it at H + END_TAIL['release'], #sqdone at H + END_TAIL['len']; the framework's
-# death finish follows under the black
+# The ending (hr_design §3.5; clip ending 1372 = H) and its tail (scarlet/: no coda): the H pose held, the lens on its way into the player's view
+# (CRANE), the hand-back at H + END_TAIL['release'], #sqdone at H + END_TAIL['len']; the framework's death finish follows
 SEAM_CUT = ('white', 0, 2, 1)      # the cover of the opening when the scene begins by itself (ovl g, in, hold, out): fully white over ticks 0-1, out at 2
 E1 = ST(-1.3, 1.2, -0.35), ST(0.8, 1.0, 2.45)      # its first eye and look: `last` leaves camera A there
+E1_MOON, E1_AIR, E1_TILT = (0.24, 0.20, 0.15), 'talk_wide', 'tilt_open'      # ... and what lies over that picture (a skipped `last` ends on it)
 # The stage of the ending: always this spot of the field (x, z, yaw of its forward), whatever the fight left the two at (the cut is under
 # the white). Every camera of the fight stands at r > 0 and looks past the two to the moon side; the actor left, she right
 # (its marker is summoned with api.xyz: the game moves a whole x / z by half a block, and what stands at world coordinates - the shadows, the
@@ -1587,6 +1615,9 @@ END_P0, END_YAW = (875.5, 10.5), -78.0
 LAND_F = 9.0                       # her place in the talk: 9 b from the stage origin toward the moon (ST2)
 END_NEAR = 4.5                     # E16: she walks in to 4.5 b
 KE2, KE5 = ST(*api.CONTACT['KE2'][2]), ST(*api.CONTACT['KE5'][2])
+CRANE = (1348, 1385)               # after the hat tip: the lens goes back over the actor's head into the player's own view ...
+GONE = (1357, 1361, 1365, 1369)    # ... and she goes with the petals: her body in three steps of falling apart, and gone
+SWORD_BACK = 1216                  # the actor's sword, gone since 578, is on its back again (out of the picture, right after the cut 1212)
 E16_D = 1.75                                       # (HF-B) E16: the lens before her face, b
 
 
@@ -1612,7 +1643,12 @@ def moon_face(p, yaw, pitch):
 def moon_view(tr, t, x, y, width, dist=40.0):
     """The moon where the shot of tick t shows it at (x, y) of the picture (0 0 = its upper left), `width` of the picture wide, at a field of
     view of 90 (the angles stay at another one). Its cards stand parallel to the picture, so the disc is round away from the middle too."""
-    eye, look = (end_xyz(*tr.nominal(q, t)[1:], frame=tr.nominal(q, t)[0]) for q in tr.shot_at(t).at(t))
+    return moon_in(*(tr.nominal(q, t) for q in tr.shot_at(t).at(t)), x, y, width, dist)
+
+
+def moon_in(eye, look, x, y, width, dist=40.0):
+    """... where a lens at the stage point `eye` that looks at `look` shows it so."""
+    eye, look = (end_xyz(*q[1:], frame=q[0]) for q in (eye, look))
     d = [b - a for a, b in zip(eye, look)]
     n = math.sqrt(sum(v * v for v in d))
     f = [v / n for v in d]
@@ -1662,7 +1698,7 @@ def vanish(lo, hi):
 def talk_looks(fx):
     """The air of the talk, per shot: the violet field with its lanterns (what is out of focus is the lens's, post.LENS)."""
     for t, look in ((378, 'talk_soft1'), (420, 'talk_soft2'), (470, 'talk_soft3'), (556, 'talk_soft4'), (616, 'talk_soft1'), (700, 'talk_soft2'), (846, 'talk_soft4'),
-                    (882, 'talk_wide'), (910, None), (1072, 'talk_soft3'), (1212, 'talk_soft5')):
+                    (882, 'talk_wide'), (910, None), (1072, 'talk_soft3'), (1212, 'talk_soft5'), (CRANE[0], 'talk_out')):
         fx.look(t, look)
 
 
@@ -1932,7 +1968,7 @@ def build_last(W):
     burst, coil, top, rush, lotus, real, fly, take, whirl, lunge, mouth, slide, click, turn, cut, fling, throw, catch, draw = (e(k) for k in (
         'burst', 'coil', 'top', 'rush', 'lotus', 'real', 'scatter', 'take', 'whirl', 'lunge', 'mouth', 'slide', 'click', 'turn', 'cut', 'fling', 'throw', 'catch', 'draw'))
     out, near, back, end = fly + 3, take + 2, catch + 3, api.SEQ_LEN['last']      # the cuts of the picture that are no event: she slides up to the lens; close on him; her, from the front
-    tr = C.Track('last', {'ST': STAGE, 'HR': BODY}, LOCK['last'][1], her=her_of('last'), clamp=False, text=api.CAM_TEXT)
+    tr = C.Track('last', {'ST': STAGE, 'HR': BODY}, LOCK['last'][1], her=her_of('last'), clamp=False)
     # L1: over the actor's left shoulder, close; the burst throws the lens back and up, 0.9 b a tick, to a hard stop: from there one sees the whole ring
     e0, l0 = (-0.9, 1.74, 8.57), (-0.05, 1.45, 11.6)
     e1, l1 = (1.2, 2.9, 2.4), (0.0, 0.8, 10.0)
@@ -1971,6 +2007,7 @@ def build_last(W):
     STAGED['last'] = [(0, 'ST', 11.95, 'the parried blow'), (35, 'ST', 8.05, 'one of the eight'), (e('halt'), 'ST', 4.7, 'thrown out of the flower'),
                       (mouth, 'ST', 2.54, 'the thrust in the scabbard'), (click, 'ST', 2.04, 'the guard on the mouth'), (e('knee'), 'ST', 4.7, 'on her knee: the ending')]
     sh, fx = Shades(s), Post(s)
+    fx.look(0, 'air_red')                                           # the red field as it is played on (post_fx/play.py): the fight comes from there
     look = lambda rgb, edge, gone=0: (api.glow_tint(rgb, gone), api.glow_tint(edge, gone))                     # noqa: E731
 
     def ear(t, *cmds):
@@ -2177,16 +2214,19 @@ def build_last(W):
           start_head=[sset(KEEP_FP, 0), mv.ref('stage'), reeds(LC, 0, 'cut_2'), 'scoreboard players set #mbNoLeash mb 1', STOP, lay0, FACE_ACTOR, RIG_NOW,
                       *stands(tr), *actor_spawn('last'), api.play('last')],
           # (the ending goes on in the field as the blow left it, and lets it grow at a cut whose picture does not show it)
-          cancel_first=[f'execute unless score {KEEP_FP} {OBJ} matches 1 run function rlk:field/reeds/grow'],
           cancel=[KILL_PROPS, KILL_SHADES, KILL_LS, *KILL_LOT, f'execute as {BODY} if score @s {api.RIG_OBJ_PREFIX}Form matches 1.. run {api.rig("look/form/normal")}'],
-          actor=lambda t: actor_spawn('last') + ([seen(False)] if lotus < t <= take or back < t <= end else []))         # (37-61 and 125-139 he is not in the picture)
+          actor=lambda t: actor_spawn('last') + ([seen(False)] if lotus < t <= take or back < t <= end else []),         # (37-61 and 125-139 he is not in the picture)
+          # (the bar empty, silence; the tick before the ending shows the ending's first picture already: tr.hand)
+          land=[*DARK, f'execute {floor_pt(way(end)[3])} run {TP}', FACE_ACTOR, sig('empty'), api.music(0)],
+          land_fx=lambda t: PF.Stack('ending').put(0, 1, 'air', E1_AIR).put(0, 1, 'roll', E1_TILT).standing(0, PL),
+          land_end=[seen(True), *moon_in(*E1, *E1_MOON)])
 
 
 def build_ending(W):
     s, mv = Seq('ending'), Moves('ending')
     e = lambda k, d=0: ev('ending', k, d)                             # noqa: E731
     # (the stage is always the same spot of the field: the eyes stand where the table says, no clamp)
-    tr = C.Track('ending', {'ST': STAGE, 'ST2': STAGE2, 'HR': BODY}, LOCK['ending'][1], her=her_of('ending'), clamp=False, text=api.CAM_TEXT)
+    tr = C.Track('ending', {'ST': STAGE, 'ST2': STAGE2, 'HR': BODY}, LOCK['ending'][1], her=her_of('ending'), clamp=False)
     # E1: past the actor's left shoulder: she crouches before him; as he slips under her cut (12-22) the lens goes round behind him to his
     # right side; the slow beat 28-48 past his right shoulder
     tr.cut(0, A, *E1, 'E1 she crouches, the low cut, the slow beat', ('her', 'actor'))
@@ -2271,6 +2311,7 @@ def build_ending(W):
     tr.cut(1212, A, HR(0.32, 1.45, 1.1), HR(0.05, 1.63, 0), 'E17 the hat tip', ('her',))
     # (the lens a little above her eyes: the brim comes over them 1310-1345 and gives them free again at the end)
     tr.move(1290, 1348, eye=HR(0.28, 1.525, 1.05), look=HR(0.05, 1.56, 0))
+    tr.home(*CRANE, 'ST2', back=True, via=(ST2(-0.25, 2.8, 0.3), ST2(0, 1.6, 5.2), 0.5))
     TRACKS['ending'] = tr
     STAGED['ending'] = [(0, 'ST', 4.7, 'crouched'), (19, 'ST', 2.9, 'the low cut'), (32, 'ST', 4.1, 'back'), (54, 'ST', 3.5, 'the lunge'),
                         (90, 'ST', 7.2, 'shoved back'), (174, 'ST', 11.0, 'out of reach'), (E4_STOP, 'ST', EX_F, 'the burst'),
@@ -2284,9 +2325,9 @@ def build_ending(W):
     # After `last` its picture is cut straight to this one: the same two in the same places, the cameras stand (SEAM_FP), the moon hangs in the direction it had there. The
     # damage number of the kill stays out of the picture. The first look goes away from the slabs: the moon stands in it for that time and is back between them when the lens
     # whips round (22)
-    s.at(0, 'kill @e[type=minecraft:text_display,tag=dmgText]', gate(f'if score {SEAM_FP} {OBJ} matches 0', K.ovl(*SEAM_CUT)), *moon_view(tr, 0, 0.24, 0.20, 0.15)).at(22, MOON_HOME)
-    fx.look(0, 'talk_wide')
-    fx.tilt(0, 'tilt_open', 30)
+    s.at(0, 'kill @e[type=minecraft:text_display,tag=dmgText]', gate(f'if score {SEAM_FP} {OBJ} matches 0', K.ovl(*SEAM_CUT)), *moon_view(tr, 0, *E1_MOON)).at(22, MOON_HOME)
+    fx.look(0, E1_AIR)
+    fx.tilt(0, E1_TILT, 30)
     s.at(12, mv.add('in', [cand(floor_pt(d), glide(7)) for d in (2.9, 3.4)], 'E1 the low cut in to f 2.9'), snd('leap'))
     her_cut(s, 'ec1', 'ending', 12, 18, ST(-0.7, 1.2, -0.7))
     s.st(15, ST(0, 1.2, 1.6), snd('air_slash')).st(18, ST(0, 0.1, 2.9), K.p('dust_ring', r=10)).st(24, ST(0, 0.1, 1.3), K.p('dust_ring', r=8))
@@ -2426,10 +2467,20 @@ def build_ending(W):
         s.at(t, snd('grass_step'))
     s.me(e('pull', 10), K.p('petals_wind'))
     talk_looks(fx)
-    # ---- the tail (scarlet/: the reward coda is cut): the rig and the actor hold their H pose (a clip past its length shows
-    # its last frame), the black at H + END_TAIL['black'] (opaque before the hand-back), the fin under it
-    s.at(api.SEQ_LEN['ending'] + api.END_TAIL['black'], K.ovl(*api.END_BLACK))
-    s.at(api.SEQ_LEN['ending'] + api.END_TAIL['release'] - 1, *roots(False, ROOTS_END))     # (while the stage marker stands)
+    # ---- the tail (scarlet/: the reward coda is cut): the rig and the actor hold their H pose (a clip past its length shows its last frame). A gust;
+    # the lens goes back over the actor's head, she turns to light and comes apart, and the wind carries the petals that are left of her off to the
+    # moon. When the player can move the field is empty and the last petals go out; the music plays to its end (the framework stops what it knows of).
+    # The reeds mown for the scene stay down, also at a cancel (the end of the fight cancels every scene, two ticks after the player is let go): they grow again
+    # by themselves, a tuft here and there (field/reeds/heal), and all stand when a fight starts (core/deco)
+    c0, c1 = CRANE
+    s.at(SWORD_BACK, 'execute as @e[type=minecraft:item_display,tag=rlk_cine_weapon] run data merge entity @s {view_range:2f}')
+    s.me(c0 - 10, K.p('petals_wind')).st(c0 - 10, ST2(0, 1.5, 2.5), raw('entity.breeze.wind_burst', 0.4, 0.6))
+    s.me(c0 + 4, K.p('petals_gone'), y=0).st(c0 + 5, ST2(0, 1.5, 2.5), raw('block.cherry_leaves.break', 0.7, 0.8))
+    for t, form in zip(GONE, ('fade1', 'fade2', 'fade3', 'gone')):
+        s.at(t, api.rig(f'look/form/{form}'))
+    s.st(GONE[0], ST2(0, 1.5, 2.5), raw('block.amethyst_block.resonate', 0.5, 0.7)).st(GONE[-1], ST2(0, 1.5, 2.5), raw('block.cherry_leaves.fall', 0.6, 0.8))
+    s.st(c1 - 13, ST2(0, 1.6, 1.5), f'execute rotated ~180 0 run {K.p("petals_wind")}')     # (the same way as the two before it, which blow across her)
+    s.at(LOCK['ending'][1], 'scoreboard players set #mbMusPh mb 0', 'data remove storage rlk:mboss mus')
     mv.add('stage', [
         f'kill @e[type=minecraft:marker,tag={STAGE_T}]', f'kill @e[type=minecraft:marker,tag={STAGE2_T}]',
         f'summon minecraft:marker {api.xyz((END_P0[0], CY, END_P0[1]))} {{Tags:{tags(STAGE_T)}}}',
@@ -2437,23 +2488,27 @@ def build_ending(W):
     cams = mv.add('cams', [L.cam('kill'), *tr.spawn(HELP, HELP_SUMMON)], 'Its own two cameras (it did not follow `last`, whose cameras stand where it wants them)')
     mv.write(W)
     head = ('The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat '
-            'tip; H at its end, held, then the black and the hand-back (api.END_TAIL; no coda in scarlet/).')
+            'tip; H at its end, held, while she goes with the petals and the lens comes home (api.END_TAIL; no coda in scarlet/).')
     fx.lay()
     write(W, 'ending', s, head, api.SEQ_LEN['ending'] + api.END_TAIL['len'], track=tr,
           start_head=[mv.ref('stage'), *roots(True, ROOTS_END), STOP, lie, FACE_ACTOR, RIG_NOW, *FIGHT_CLEAN,
                       sset(SEAM_FP, 1), *[f'execute unless entity {L.cam_sel(c)} run {sset(SEAM_FP, 0)}' for c in (A, B)],
                       f'execute if score {SEAM_FP} {OBJ} matches 0 run {cams}', *actor_spawn('ending'), api.play('ending')],
-          cancel=[KILL_PROPS, KILL_LOOSE[0]], cancel_first=['function rlk:field/reeds/grow'],
-          # (from the cut at 378 the actor stands on ST2; its sword is gone from 578 on)
-          actor=lambda t: actor_spawn('ending', at=STAGE2 if t > 378 else STAGE) + (list(SWORD_GONE) if t > 578 else []))
+          cancel=[KILL_PROPS, KILL_LOOSE[0]],
+          # (from the cut at 378 the actor stands on ST2; its sword is gone from 578 on, until it is on its back again)
+          actor=lambda t: actor_spawn('ending', at=STAGE2 if t > 378 else STAGE) + (list(SWORD_GONE) if 578 < t < SWORD_BACK else []),
+          # (she before him in the reeds under the moon; the framework's clock of her death goes with the scene's)
+          # (her light has gone out by then: nothing of her stands there; the red field at once, not the talk's air that clears up to it; the ending's music)
+          land=[mk2, api.rig('look/blade/off'), f'execute {floor_pt(END_NEAR, frame="ST2")} run {TP}', FACE_ACTOR2, f'scoreboard players operation #mbT mb = #sq {OBJ}', api.music_to(3)],
+          land_fx=lambda t: [c.replace('rlk:talk_out', 'rlk:air_red') for c in fx.stack.standing(t, PL)], land_end=[api.rig('look/form/gone')])
 
 
 # ---- services -----------------------------------------------------------------------------------------------------------------
 def _events(name):
-    """The clip events of a sequence on its own clock (intro: intro_end's shifted by api.SKIP_T, prefixed end_)."""
+    """The clip events of a sequence on its own clock (intro: intro_end's shifted by api.INTRO_END_T, prefixed end_)."""
     out = dict(api.CLIPS[api.SEQ_CLIPS[name][0]][2])
     if name == 'intro':
-        out.update({f'end_{k}': api.SKIP_T + v for k, v in api.CLIPS['intro_end'][2].items()})
+        out.update({f'end_{k}': api.INTRO_END_T + v for k, v in api.CLIPS['intro_end'][2].items()})
     return out
 
 

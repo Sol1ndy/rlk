@@ -254,7 +254,7 @@ for b in L.enabled_bosses(REG):
         problems.append(f'register: {b["id"]} record winWord does not match the registry ({ww!r})')
     if ('poof:0b' in rec) != (b.get('poof') is False):
         problems.append(f'register: {b["id"]} record poof:0b does not match the registry (poof {b.get("poof")!r})')
-# no message of the framework in play (the module's texts: tools/mboss_scarlet/api.py LINES / SKIP_TEXT / WARN_TEXT)
+# no message of the framework in play (the module's texts: tools/mboss_scarlet/api.py LINES / WARN_TEXT)
 for p in sorted((FN / 'mboss').rglob('*.mcfunction')):
     rel = p.relative_to(FN).with_suffix('').as_posix()
     if rel.startswith('mboss/test/') or rel == 'mboss/d/test_help':

@@ -39,6 +39,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import build_dialogue as talk  # noqa: E402  (the shader parts of the spoken lines; this file owns text.vsh / text.fsh)
+import build_skip as skip  # noqa: E402  (those of the cutscenes' skip prompt)
 TEX, SS = 4, 4                  # texels per GUI px, samples per texel (each way)
 LEFT, RIGHT = 254, 253          # the red byte of the mark
 PALETTE = {'white': 0, 'burst': 1, 'ice': 2, 'amber': 3, 'trail': 4}
@@ -542,10 +543,11 @@ VSH = '''#version 330
 #extension GL_ARB_separate_shader_objects : require
 
 // core/text of the client with additions (rlk, tools/build_player_hud.py): GUI text whose colour carries the HUD's mark
-// (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle; the spoken
+// (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle; the skip
+// prompt of a cutscene (red byte 249: tools/build_skip.py) goes to the upper right corner and is painted by text.fsh; the spoken
 // lines (red byte 252: tools/build_dialogue.py); and the key numbers of the spectator's menu are not drawn. Text in the world whose
-// red byte is 251 is a card of the arena's sky (tools/field_cards.py). Text in the death room stands still in the picture, and the
-// one whose red byte is 250 is the pointer there (room.glsl: tools/build_fade.py).
+// red byte is 251 is a card of the arena's sky (tools/field_cards.py). Text in the death room stands still in the picture, and
+// see-through text there whose red byte is 250 is its pointer (room.glsl, pointer.glsl: tools/build_fade.py).
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 #include <minecraft:fog.glsl>
@@ -558,6 +560,9 @@ VSH = '''#version 330
 #include <minecraft:globals.glsl>
 #else
 #include <rlk:room.glsl>
+#endif
+#ifdef IS_SEE_THROUGH
+#include <rlk:pointer.glsl>
 #endif
 
 layout(location = 0) in vec3 Position;
@@ -578,6 +583,10 @@ layout(location = 3) out vec2 texCoord0;
 #ifdef IS_GUI
 layout(location = 4) out float rlkHud;
 //TALK_DECL//
+#endif
+#ifdef IS_SEE_THROUGH
+layout(location = 4) out vec4 rlkAt;
+layout(location = 5) out vec4 rlkWay;
 #endif
 
 void main() {
@@ -627,15 +636,14 @@ void main() {
     vec3 camera = rlk_room_camera();
     if (rlk_in_room(camera)) {
         gl_Position = rlk_still(pos + camera);
-#ifndef IS_SEE_THROUGH
-        if (floor(Color.r * 255.0 + 0.5) == 250.0) {
-            // the corner from the place on the font's own page: the glyph is large and near the page's upper left corner
-            gl_Position = rlk_pointer(pos + camera, step(vec2(48.0, 72.0) / 256.0, uv), floor(Color.a * 255.0 + 0.5));
-            vertexColor = vec4(1.0);
-            sphericalVertexDistance = -2.0;                   // no fog, and the mark for text.fsh: smoothed
-            cylindricalVertexDistance = 0.0;
-        }
+    }
 #endif
+#ifdef IS_SEE_THROUGH
+    rlkAt = vec4(0.0);
+    rlkWay = vec4(0.0);
+    if (rlk_is_pointer(pos + camera, Color)) {
+        gl_Position = rlk_pointer(pos + camera, Color, uv, texCoord0, rlkAt, rlkWay);
+        vertexColor = vec4(1.0);
     }
 #endif
 }
@@ -644,10 +652,11 @@ void main() {
 FSH = '''#version 330
 #extension GL_ARB_separate_shader_objects : require
 
-// core/text of the client with additions (rlk, tools/build_player_hud.py): a HUD glyph (rlkHud, set by text.vsh) is
+// core/text of the client with additions (rlk, tools/build_player_hud.py): the skip prompt of a cutscene (rlkHud, set by text.vsh, is
+// 20: tools/build_skip.py) is painted here from the place in it; a HUD glyph (rlkHud 1) is
 // averaged over the screen pixel (4 x 4 taps: its picture has 4 texels per GUI px) and is never cut at alpha 0.1; nor are the
-// cards of the arena's sky (their vertex distance is -1); the pointer of the death room (-2) is averaged in the same way, with its
-// colours; and the spoken lines (tools/build_dialogue.py).
+// cards of the arena's sky (their vertex distance is -1); the pointer of the death room (rlkAt.w = 1: pointer_paint.glsl, tools/build_fade.py);
+// and the spoken lines (tools/build_dialogue.py).
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 #include <minecraft:fog.glsl>
@@ -657,6 +666,10 @@ FSH = '''#version 330
 #include <minecraft:oit.glsl>
 
 uniform sampler2D Sampler0;
+
+#ifdef IS_SEE_THROUGH
+#include <rlk:pointer_paint.glsl>
+#endif
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 layout(location = 0) in float sphericalVertexDistance;
@@ -668,6 +681,10 @@ layout(location = 3) in vec2 texCoord0;
 #ifdef IS_GUI
 layout(location = 4) in float rlkHud;
 //TALK_DECL//
+#endif
+#ifdef IS_SEE_THROUGH
+layout(location = 4) in vec4 rlkAt;
+layout(location = 5) in vec4 rlkWay;
 #endif
 
 #ifndef OIT_ALPHA_ONLY
@@ -713,18 +730,9 @@ void main() {
         }
         texColor = vec4(1.0, 1.0, 1.0, a / 16.0);
     }
-    #elif !defined(IS_SEE_THROUGH)
-    if (sphericalVertexDistance < -1.5) {
-        vec2 dx = dFdx(texCoord0);
-        vec2 dy = dFdy(texCoord0);
-        vec4 sum = vec4(0.0);
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 4; j++) {
-                vec4 t = texture(Sampler0, texCoord0 + dx * (float(i) * 0.25 - 0.375) + dy * (float(j) * 0.25 - 0.375));
-                sum += vec4(t.rgb * t.a, t.a);
-            }
-        }
-        texColor = vec4(sum.rgb / max(sum.a, 0.001), sum.a / 16.0);
+    #elif defined(IS_SEE_THROUGH)
+    if (rlkAt.w > 0.5) {
+        texColor = rlk_pointer_paint(Sampler0, texCoord0, rlkAt, rlkWay);
     }
     #endif
 
@@ -735,11 +743,11 @@ void main() {
         discard;
     }
     #elif !defined(IS_SEE_THROUGH)
-    if (color.a < (abs(sphericalVertexDistance + 1.0) < 0.5 ? 0.006 : 0.1)) {
+    if (color.a < (sphericalVertexDistance < -0.5 ? 0.006 : 0.1)) {
         discard;
     }
     #else
-    if (color.a < 0.1) {
+    if (color.a < (rlkAt.w > 0.5 ? 0.004 : 0.1)) {
         discard;
     }
     #endif
@@ -767,7 +775,7 @@ MUTE = ['spectatorMenu.' + k for k in ('close', 'next_page', 'previous_page', 'r
 
 
 def spliced(text, decl, main):
-    """the shader with the parts of the spoken lines (tools/build_dialogue.py) at their two marks"""
+    """the shader with the parts of the spoken lines and of the skip prompt (build_dialogue.py, build_skip.py) at their two marks"""
     for mark_, part in (('//TALK_DECL//\n', decl), ('//TALK_MAIN//\n', main)):
         assert text.count(mark_) == 1, mark_
         text = text.replace(mark_, part)
@@ -796,8 +804,8 @@ def resourcepack(rp):
             n += 1
     n += write(rp / 'assets/rlk/font/sk.json', json.dumps({'providers': providers}, ensure_ascii=True, indent=1) + '\n')
     tint = ''.join(f'        if (rlk.b == {i}.0) tint = vec3({r:.2f}, {g:.2f}, {b:.2f});\n' for i, (r, g, b) in RGB.items() if i)
-    n += write(rp / 'assets/minecraft/shaders/core/text.vsh', spliced(VSH % tint, talk.VSH_DECL, talk.VSH_MAIN))
-    n += write(rp / 'assets/minecraft/shaders/core/text.fsh', spliced(FSH, talk.FSH_DECL, talk.FSH_MAIN))
+    n += write(rp / 'assets/minecraft/shaders/core/text.vsh', spliced(VSH % tint, talk.VSH_DECL, talk.VSH_MAIN + skip.VSH_MAIN))
+    n += write(rp / 'assets/minecraft/shaders/core/text.fsh', spliced(FSH, talk.FSH_DECL + skip.FSH_DECL, skip.FSH_MAIN + talk.FSH_MAIN))
     for k, (w, h) in BLANK.items():
         n += write(rp / f'assets/minecraft/textures/gui/sprites/hud/{k}.png', blank(w, h))
     for k in BLANK_SPEC:

@@ -4,7 +4,7 @@ hr), the phase machine intro (CS0) -> P1 -> CS1 -> lead60 -> G1 (a8) -> (gauge 0
 death -> (revive) lead_re -> G2 again; the floors, the invulnerable windows, the repel's HP steps (#sq_sig), the 5-segment
 gauge (charge, the forced rings -> ult, the under bar), the balance adapter (bal_ok / bal_on / bal_tick / bal_off: the groggy
 = grog_in -> down -> kipup; #mbBalOff through the lead-ins and the gauntlets), the perfect-parry flinch, the decor props,
-the skip prompt + input of CS0 and CS1, pause / resume / reload / cleanup (hr_design §1.5, §3.6), the kit wiring, the tests;
+pause / resume / reload / cleanup (hr_design §1.5, §3.6), the kit wiring, the tests (a cutscene is skipped by its own sequence, seq.py);
 the stand-ins while another lane's files are missing: rig_stub/**, the sequences core/sq/** (lane H2) and the gauntlets
 core/gs/**.
 
@@ -137,11 +137,6 @@ def grs_go(reload=False):
     return out
 
 
-def music_to(ph):
-    """api.music(ph) unless that phase already plays (a replay of the same phase would restart the track)."""
-    return f'execute unless score #mbMusPh mb matches {ph} run {api.music(ph)}'
-
-
 def build(W, ctx):
     w = W.w
     present = ctx.present
@@ -151,7 +146,7 @@ def build(W, ctx):
       + [sset(f'#c{c}', c) for c in S.CONSTS] + [sset('#cn1', -1), sset('#cn1000', -1000)])
     consts = {f'#c{c}' for c in S.CONSTS} | {'#cn1', '#cn1000'}
     w('core/vars', ['# Every core fake player to its fight-start value (spawn).']
-      + [sset(k, 0) for k in S.FP if k not in consts] + [sset('#skip', 0), sset('#hud', 1), sset('#mx_rep', 0)])
+      + [sset(k, 0) for k in S.FP if k not in consts] + [sset('#hud', 1), sset('#mx_rep', 0)])
     # ---------------------------------------------------------------------------------------------- spawn / setup
     seat = api.SEAT_POS
     yaw_moon = yaw_to(seat, api.MOON_POS)
@@ -185,36 +180,34 @@ def build(W, ctx):
     deco(W)
     # ---------------------------------------------------------------------------------------------- the intro
     w('intro_tick', [
-        f'# Hook intro_tick (@s = body, #mbT 1..; rlk_mb_inv): the intro (seq/intro or the stand-in, {INTRO_LEN} t) on #sq, the skip',
-        '# input, the look requests; the fight at its end (#sqdone) or at the framework cap.',
+        f'# Hook intro_tick (@s = body, #mbT 1..; rlk_mb_inv): the intro (seq/intro or the stand-in, {INTRO_LEN} t) on #sq,',
+        '# the look requests; the fight at its end (#sqdone) or at the framework cap.',
         f'execute if score #mbT mb matches 1 run {fn("core/intro/begin")}',
         f'execute unless score #mbT mb matches 1 run scoreboard players add #sq {OBJ} 1',
         S.gate('unless score #mbT mb matches 1', seq(ctx, 'intro', 'tick')),
         f'execute if score #sq_sig {OBJ} matches 1.. run {sset("#sq_sig", 0)}',
-        fn('core/skip'),
         f'execute if score #sqdone {OBJ} matches 1 run {fn("core/intro/done")}',
         f'execute if score #sq {OBJ} matches {INTRO_LEN + 2}.. run {fn("core/intro/done")}',
         fn('core/look'), api.rig('tick')])
     w('core/intro/begin', ['# Intro tick 0 (@s = body). F2 (HR-29): the boss bars off for CS0 (the original shows no HUD until control;',
                            '# core/intro/done brings them back).', sset('#ph', PH['intro']), sset('#sq', 0), sset('#sqdone', 0),
-                           sset('#sq_sig', 0), sset('#sqn', S.SEQ_ID['intro']), sset('#skip', 0), sset('#inv', 1), api.bars(0),
+                           sset('#sq_sig', 0), sset('#sqn', S.SEQ_ID['intro']), sset('#inv', 1), api.bars(0),
                            seq(ctx, 'intro', 'start')])
     w('core/intro/done', [
         '# The intro is over (its end, the framework cap, a reload or a test; @s = body): the fight state, P1 with the 60 % floor,',
-        '# music 1 (the end state of the full intro), the skip input off, the boss bars back (F2, HR-29: they fill over the',
-        '# first 1.5 s of the fight, the bars hook).',
+        '# music 1 (the end state of the full intro), the boss bars back (F2, HR-29: they fill over the first 1.5 s of the',
+        '# fight, the bars hook).',
         'function rlk:mboss/intro_end',
         f'execute unless score #ph {OBJ} matches {PH["intro"]} run return 0',
-        fn('core/skip_clear'), api.bars(1),
+        api.bars(1),
         sset('#ph', PH['p1']), sset('#sqn', 0), sset('#sq', 0), sset('#sqdone', 0), sset('#pat', 0), sset('#inv', 0),
-        sset('#rp', 0), *her_title(), music_to(1), fn('core/floors'),
+        sset('#rp', 0), *her_title(), api.music_to(1), fn('core/floors'),
         f'scoreboard players operation #mbFloor mb = #fl60 {OBJ}',
         *seat_gone(),
         fn('core/ev0'), fn('ai/phase'), fn('core/looks'), fn('ai/rec_start'), sset('#rec', 20)])
     w('core/intro/reload', ['# /reload during the intro: straight to the end of E12 (standing, the sword drawn, the rock gone,',
                             '# music 1).',
                             seq(ctx, 'intro', 'cancel'), fn('core/intro/done')])
-    skip_files(W, ctx)
     gauge_files(W)
     # ---------------------------------------------------------------------------------------------- the fight tick
     w('tick', ['# Hook tick (@s = body, at it, fight state #mbSt 1): the phase machine, then the rig tick (the shown clip tick ==',
@@ -376,50 +369,6 @@ def deco(W):
         + kill + [S.gate(f'if score #ph {OBJ} matches ..{PH["p1"]}', x) for x in lotus]
         + [S.gate(f'if score #ph {OBJ} matches {PH["cs1"]}..', x) for x in bloom])
     W.w('core/deco_seat', ['# The seat rock again (the intro replay).'] + seat_gone() + seat_l)
-
-
-# ================================================================================================== the skip
-def skip_files(W, ctx):
-    """The skip prompt + input of CS0 (core/skip, every intro tick) and CS1 (core/skip_cs1, every CS1 tick): api.SKIP."""
-    w = W.w
-    prompt = []
-    for s in range(api.SKIP_STEPS + 1 if api.SKIP_TEXT else 0):
-        k = K.hud('skip', s=s)
-        if k:
-            prompt.append((s, [k]))
-        else:
-            # the actionbar stand-in while the kit is missing: the prompt + the control hint, the HUD held
-            grey = ['#A8A8B0', '#BDBDC4', '#D0D0D6', '#E4E4E8', '#FFFFFF'][s]
-            prompt.append((s, [f'title @a[tag=player] actionbar ["",{{text:"{api.SKIP_TEXT}",color:"{grey}"}},'
-                               f'{api.skip_hint_c(grey)}]',
-                               'scoreboard players set @a[tag=player] hudHold 2']))
-    clear = [K.hud('skip', s=5) or 'title @a[tag=player] actionbar ""'] if prompt else []
-    rows = []
-    for s, lines in prompt:
-        a, b = (0, 0) if s == 0 else ((s - 1) * 5 + 1, s * 5 if s < api.SKIP_STEPS else api.SKIP_HOLD - 1)
-        rows += [S.gate(f'if score #skip {OBJ} matches {a}..{b}', x) for x in lines]
-    for name, rel in (('intro', 'core/skip'), ('cs1', 'core/skip_cs1')):
-        (lo, hi), to = api.SKIP[name]['window'], api.SKIP[name]['to']
-        go = f'{rel}_go'
-        w(rel, [
-            f'# The {name} skip input (@s = body, every tick of the sequence; hr_design §3.0): from {lo} to {hi} the jump key',
-            '# (rlk:in_jump; round V: Shift is no input) counts while it is held, a release resets the count;',
-            f'# {api.SKIP_HOLD} t held -> the skip (seq/{name}/skip, then #sq = {to - 1}: the next tick is {to}).'
-            + (f' The prompt (hudHold) brightens in {api.SKIP_STEPS} steps of 5 t.' if rows else ''),
-            f'# Parked while a sequence of seq.py runs (seq/{name}/skipin holds #skip at -1 and reads the key itself): this input',
-            '# only serves a stand-in sequence.',
-            f'execute if score #skip {OBJ} matches ..-1 run return 0',
-            f'execute if score #skp {OBJ} matches 1.. if score #sq {OBJ} = #skp {OBJ} run return run {fn(go)}',
-            f'execute if score #sq {OBJ} matches {hi + 1}.. run return run {fn("core/skip_clear")}',
-            f'execute unless score #sq {OBJ} matches {lo}..{hi} run return 0',
-            f'execute as {S.PL} if predicate rlk:in_jump run scoreboard players add #skip {OBJ} 1',
-            f'execute as {S.PL} unless predicate rlk:in_jump run {sset("#skip", 0)}',
-            f'execute if score #skip {OBJ} matches {api.SKIP_HOLD}.. run return run {fn(go)}'] + rows)
-        w(go, [f'# The {name} skip (@s = body): the input off, the sequence\'s skip (the black, its state at tick {to}), then the',
-               f'# clock jumps: the next tick is {to}.',
-               *clear, sset('#skip', -1), sset('#skp', 0), seq(ctx, name, 'skip'), sset('#sq', to - 1)])
-    w('core/skip_clear', ['# The skip input off for good (the window ended, the skip, the sequence\'s end)' + (', its prompt gone.' if clear else '.'),
-                          f'execute if score #skip {OBJ} matches ..-1 run return 0', *clear, sset('#skip', -1)])
 
 
 # ================================================================================================== patterns
@@ -725,9 +674,9 @@ def phase_files(W, ctx):
     w('core/cs1/start', [
         '# CS1 (the next decision after the 60 % floor hit; @s = body): invulnerable until the end of the repel / the G1 fail,',
         f'# cine (every boss hit on the player refused) 0-{api.SEQ_LEN["cs1"]}, the P1 hazards cancelled, the boss bars off (the bars hook',
-        '# draws nothing while #hud 0), the floor -> 5 %; a pending break is dropped (bal 3); the sequence cs1 (skippable).',
+        '# draws nothing while #hud 0), the floor -> 5 %; a pending break is dropped (bal 3); the sequence cs1.',
         fn('core/cancel_d'), f'kill @e[tag={api.TAGS["pat"]}]', sset('#pat', 0), sset('#fl', 0), sset('#ph', PH['cs1']),
-        sset('#inv', 1), 'tag @s add rlk_mb_inv', L.cine(True), api.bars(0), sset('#hud', 0), pend, sset('#skip', 0),
+        sset('#inv', 1), 'tag @s add rlk_mb_inv', L.cine(True), api.bars(0), sset('#hud', 0), pend,
         f'scoreboard players operation #mbFloor mb = #fl5 {OBJ}', fn('core/stop_move'), fn('core/ground'),
         fn('core/seq/cs1')])
     w('core/lead60/start', [
@@ -735,7 +684,7 @@ def phase_files(W, ctx):
         '# 5/5 under them (the refill of its tick 0), no balance damage until P2 (#mbBalOff), the G1 chain (#gk 1; its fail is',
         '# lethal only with ULT60_LETHAL).',
         L.cine(False), api.bars(1), sset('#hud', 1), fn('shield/arm'), sset('#ph', PH['lead60']), sset('#inv', 1),
-        'tag @s add rlk_mb_inv', BOFF(1), fn('core/skip_clear'),
+        'tag @s add rlk_mb_inv', BOFF(1),
         sset('#gk', S.GK['a8']), *warn_flag(api.ULT60_LETHAL), fn('core/looks'), fn('core/seq/lead60')])
     # the gauntlets
     for g in GAUNT:
@@ -865,11 +814,11 @@ def seq_runner(W, ctx):
     for g in GAUNT:
         w(f'core/seq/lead_re_{g}', start('lead_re', {'g': f'"{g}"'}))
     tk = ['# A sequence tick of the fight state (@s = body): #sq + 1, seq/<name>/tick, its signal (#sq_sig, read right after the',
-          '# tick), its end (#sqdone).', f'scoreboard players add #sq {OBJ} 1']
+          '# tick), its end (#sqdone). The tick a skipped one lands in shows the field in the look it asked for at once.', f'scoreboard players add #sq {OBJ} 1']
     for name in SEQ_FIGHT:
         tk.append(f'execute if score #sqn {OBJ} matches {S.SEQ_ID[name]} run {seq(ctx, name, "tick")}')
-    tk += [f'execute if score #sqn {OBJ} matches {S.SEQ_ID["cs1"]} run {fn("core/skip_cs1")}',
-           f'execute if score #sq_sig {OBJ} matches 1.. run {fn("core/sig")}',
+    tk += [f'execute if score #sq_sig {OBJ} matches 1.. run {fn("core/sig")}',
+           f'execute if score #sq_skd {OBJ} matches 99 run {fn("core/look/now")}',
            'execute unless score #mbSt mb matches 1 run return 0',
            f'execute if score #sqdone {OBJ} matches 1 run {fn("core/seq/end")}']
     w('core/seq/tick', tk)
@@ -882,12 +831,13 @@ def seq_runner(W, ctx):
                        f'execute if score #gk {OBJ} matches {S.GK["a8"]} run return run {fn("core/g/start/a8")}',
                        fn('core/g/start/a13')])
     sig = ['# The sequence signal (@s = body, right after the tick that set it; api.SIG): repel hp1..hp3 -> its HP steps (api.COUNTER_PM',
-           '# per mille of mhpM, true damage), refill -> shield/arm (the gauge 5/5), empty (last) -> her HP bar at 0 from now on (#hp0: the',
-           '# bars hook). Reset to 0.',
+           '# per mille of mhpM, true damage), rest (a skipped repel) -> the steps left, refill -> shield/arm (the gauge 5/5), empty (last) ->',
+           '# her HP bar at 0 from now on (#hp0: the bars hook). Reset to 0.',
            f'scoreboard players operation #t {OBJ} = #sq_sig {OBJ}', sset('#sq_sig', 0),
            f'execute if score #t {OBJ} matches {api.SIG["refill"]} run return run {fn("shield/arm")}',
            f'execute if score #t {OBJ} matches {api.SIG["empty"]} run return run {sset("#hp0", 1)}',
            f'execute unless score #sqn {OBJ} matches {S.SEQ_ID["repel"]} run return 0',
+           f'execute if score #t {OBJ} matches {api.SIG["rest"]} run return run {fn("core/hp/rest")}',
            f'scoreboard players add #sqh {OBJ} 1']
     for i, v in enumerate(api.COUNTER_PM):
         sig.append(f'execute if score #t {OBJ} matches {api.SIG[f"hp{i + 1}"]} run return run {fn(f"core/hp/pm{v}")}')
@@ -896,6 +846,9 @@ def seq_runner(W, ctx):
         w(f'core/hp/pm{v}', [f'# A scripted HP step (@s = body): true damage of {v} per mille of her max HP (physical number).']
           + S.pm_of('#mbTrue', '@s', 'mhpM', v, dst_obj='mb') + [f'scoreboard players set #mbTrueEl mb {api.HIT_EL}',
                                                                   'function rlk:mboss/true_hit'])
+    w('core/hp/rest', ['# 반격 장면이 아직 넣지 않은 피해를 한 번에 (@s = 보스의 몸; 건너뛰기 · /reload · 일시정지): #sqh = 이미 들어간 번수. 맞는 모습을 보지 못했으므로 숫자는 띄우지 않는다.',
+                       *[f'execute if score #sqh {OBJ} matches ..{i} run {fn(f"core/hp/pm{v}")}' for i, v in enumerate(api.COUNTER_PM)],
+                       'kill @e[type=minecraft:text_display,tag=dmgText]', sset('#sqh', len(api.COUNTER_PM))])
 
 
 # ================================================================================================== look requests
@@ -923,6 +876,9 @@ def look_files(W):
     w('core/look', ['# The look request (PLAN §6.6): started at the first tick with no arena job (#mbArBuild 0), so a pause or a',
                     '# reload inside a running job can no longer leave the arena in the wrong look.',
                     f'execute if score #hrLook {OBJ} matches 1.. unless score #mbArBuild mb matches 1.. run {fn("core/look/go")}'])
+    job = 'execute if score #mbArBuild mb matches 1.. run function rlk:mboss/arena/job_tick'
+    w('core/look/now', ['# 부탁한 모습(#hrLook)으로 이 틱에 다 바꾼다: 건너뛴 장면이 서는 첫 화면부터 들판이 제 빛깔이어야 한다. 모습을 바꾸는 일은 두 조각이고, 도는 일이 있으면 그것부터',
+                        '# 마친다. 예약돼 있던 틱은 할 일이 없으면 그냥 돌아온다.', job, job, fn('core/look'), job, job])
 
 
 # ================================================================================================== helpers
@@ -1091,8 +1047,8 @@ def hooks(W, ctx):
         fn('core/stop_move'), fn('core/ground'), fn('core/seq/ending')])
     w('death_tick', [
         f'# Hook death_tick (@s = body, #mbT 1.. until cur.death = H + {api.END_TAIL["len"] + 2}): the ending on #sq with its tail',
-        f'# (the held H pose, the black, the hand-back at H + {api.END_TAIL["release"]}); the framework\'s death finish follows under',
-        '# the black (scarlet/: no coda).',
+        f'# (the held H pose, the way into the player\'s own view, the hand-back at H + {api.END_TAIL["release"]}); the framework\'s death',
+        '# finish follows (scarlet/: no coda).',
         f'scoreboard players add #sq {OBJ} 1',
         f'execute if score #sqn {OBJ} matches {S.SEQ_ID["ending"]} run {seq(ctx, "ending", "tick")}',
         f'execute if score #sq_sig {OBJ} matches 1.. run {sset("#sq_sig", 0)}',
@@ -1145,7 +1101,7 @@ def hooks(W, ctx):
     w('core/re/look', ['# After a reload from CS1 on: the crimson look requested again (a job cut by the reload is redone).']
       + look_req('crimson'))
     w('core/re/cs1', ['# /reload or a pause in CS1: its end state (crimson, phase p2, music 2, the bars shown) = lead60 from tick 0.',
-                      seq(ctx, 'cs1', 'cancel'), sset('#sqn', 0), api.rig('look/phase/p2'), *look_req('crimson'), music_to(2),
+                      seq(ctx, 'cs1', 'cancel'), sset('#sqn', 0), api.rig('look/phase/p2'), *look_req('crimson'), api.music_to(2),
                       fn('core/lead60/start'), sset('#sq', -1)])
     w('core/re/g', ['# /reload in a gauntlet: as a pause (cancelled, the darkness lifted), then at once its restart (F1: or P2 after',
                     '# the judged A8 fail; a pending lethal fail lands now when the player is back and alive, else at the resume).',
@@ -1160,10 +1116,7 @@ def hooks(W, ctx):
             f'execute if score #ph {OBJ} matches {PH["cs3"]} run {seq(ctx, "last", "cancel")}',
             f'execute if score #ph {OBJ} matches {PH["cs3"]} run {sset("#sqn", 0)}',
             f'execute if score #ph {OBJ} matches {PH["cs3"]} run return run {fn("core/last/end")}',
-            seq(ctx, 'repel', 'cancel'), sset('#sqn', 0), L.cine(False)]
-    for i, v in enumerate(api.COUNTER_PM):
-        rest.append(f'execute if score #sqh {OBJ} matches ..{i} run {fn(f"core/hp/pm{v}")}')
-    rest += [fn('core/bal/repel'), fn('core/p2/from_repel')]
+            seq(ctx, 'repel', 'cancel'), sset('#sqn', 0), L.cine(False), fn('core/hp/rest'), fn('core/bal/repel'), fn('core/p2/from_repel')]
     w('core/re/repel', rest)
     w('core/re/lead', ['# /reload or a pause in a lead-in / the revive stance: the lead-in again from 0, its clock held one tick.',
                        fn('core/re/lead_go'), sset('#sq', -1)])
@@ -1189,11 +1142,11 @@ def hooks(W, ctx):
                             f'tp @s {api.xyz(api.SEAT_POS)} {L.num(yaw_to(api.SEAT_POS, api.MOON_POS))} 0',
                             *([S.RIG_NOW] if S.RIG_NOW else []),
                             sset('#rp', 1), sset('#inv', 1), sset('#sqn', S.SEQ_ID['intro']), sset('#sq', 0), sset('#sqdone', 0),
-                            sset('#skip', 0), api.bars(0), api.rig('look/blade/off'), seq(ctx, 'intro', 'start')])      # (the fight's bright edge is not on the blade in a cutscene)
-    w('core/replay/tick', [f'scoreboard players add #sq {OBJ} 1', seq(ctx, 'intro', 'tick'), sset('#sq_sig', 0), fn('core/skip'),
+                            api.bars(0), api.rig('look/blade/off'), seq(ctx, 'intro', 'start')])      # (the fight's bright edge is not on the blade in a cutscene)
+    w('core/replay/tick', [f'scoreboard players add #sq {OBJ} 1', seq(ctx, 'intro', 'tick'), sset('#sq_sig', 0),
                            f'execute if score #sqdone {OBJ} matches 1 run return run {fn("core/replay/end")}',
                            f'execute if score #sq {OBJ} matches {INTRO_LEN + 2}.. run {fn("core/replay/end")}'])
-    w('core/replay/end', [seq(ctx, 'intro', 'cancel'), fn('core/skip_clear'), sset('#rp', 0), sset('#sqn', 0), sset('#sq', 0),
+    w('core/replay/end', [seq(ctx, 'intro', 'cancel'), sset('#rp', 0), sset('#sqn', 0), sset('#sq', 0),
                           sset('#sqdone', 0), sset('#skp', 0), api.bars(1), *seat_gone(),
                           f'execute if score #ph {OBJ} matches {PH["p1"]} run {sset("#inv", 0)}',
                           f'execute if score #ph {OBJ} matches {PH["p2"]} run {sset("#inv", 0)}',
@@ -1228,7 +1181,7 @@ def tests(W, ctx):
     table = {19: 'test/groggy', 20: 'test/cs1', 21: 'test/a8', 22: 'test/a8_0', 23: 'test/a8_fail', 24: 'test/repel', 26: 'test/lead',
              27: 'test/a13', 28: 'test/a13_0', 29: 'test/a13_fail', 30: 'test/intro', 32: 'test/look_crimson',
              33: 'test/p2', 34: 'test/hp5', 35: 'test/skip100', 36: 'test/cs1_skip', 37: 'test/gauge', 38: 'test/bal1',
-             39: 'test/kd', 40: 'test/skc', 41: 'test/kd2',
+             39: 'test/kd', 40: 'test/skc', 41: 'test/kd2', 42: 'test/repel_skip', 43: 'test/last_skip', 44: 'test/ending_skip',
              80: 'test/floor', 99: 'test/hold'}
     assert set(table) | {TID[k] for k in api.P1 + api.P2 if k not in GAUNT} == set(api.TEST_IDS), sorted(set(api.TEST_IDS) ^ (set(table) | {TID[k] for k in api.P1 + api.P2 if k not in GAUNT}))
     for tid, rel in table.items():
@@ -1244,7 +1197,7 @@ def tests(W, ctx):
         f'execute if score #ph {OBJ} matches {PH["p2"]} run {sset("#inv", 0)}', 'return 1'])
     prep = ['# The chain context from P2 on (tests; @s = body): the 5 % floor, the bars and the module HUD on, phase p2 looks,',
             '# music 2, the crimson look.', f'scoreboard players operation #mbFloor mb = #fl5 {OBJ}', api.bars(1), sset('#hud', 1),
-            sset('#fl', 0), sset('#ph', PH['p2']), fn('core/looks'), music_to(2)] + look_req('crimson')
+            sset('#fl', 0), sset('#ph', PH['p2']), fn('core/looks'), api.music_to(2)] + look_req('crimson')
     w('test/prep', prep)
     w('test/groggy', ['# Test 19: the balance groggy now (her 12 pips taken at once; pending when bal_ok refuses).',
                       'function rlk:bal/hit {n:12}'])
@@ -1261,6 +1214,13 @@ def tests(W, ctx):
           + [sset('#pipoff', off), sset('#gk', S.GK[g]), fn(f'core/g/start/{g}')])
     w('test/repel', ['# Test 24: the repel now (then P2).', f'execute unless function {NS}core/force run return 0',
                      fn('test/prep'), sset('#gk', S.GK['a8']), fn('core/repel/start')])
+    # (#skp: seq/lib/skipin; core/stop_all, which the kill runs before the ending, leaves it alone)
+    w('test/repel_skip', ['# Test 42: the repel now, skipped at its tick 60.', f'execute unless function {NS}core/force run return 0',
+                          fn('test/prep'), sset('#gk', S.GK['a8']), fn('core/repel/start'), sset('#skp', 60)])
+    w('test/last_skip', ['# Test 43: the last counter scene now, skipped at its tick 60, then the ending.', f'execute unless function {NS}core/force run return 0',
+                         fn('test/prep'), sset('#gk', S.GK['a13']), fn('core/repel/start'), sset('#skp', 60)])
+    w('test/ending_skip', ['# Test 44: the ending now (the kill), skipped at its tick 100.', f'execute unless function {NS}core/force run return 0',
+                           fn('test/prep'), sset('#gk', S.GK['a13']), sset('#skp', 100), fn('core/last/end')])
     w('test/lead', ['# Test 26: lead5 -> G2.', f'execute unless function {NS}core/force run return 0', fn('test/prep'),
                     sset('#pipoff', 0), fn('core/lead/a13')])
     # the replay hands the fight back to P1 / P2 only, so it refuses elsewhere
@@ -1307,7 +1267,7 @@ def tests(W, ctx):
 
 # ================================================================================================== stand-ins: sequences
 def stand_in_seqs(W, ctx):
-    """core/sq/<name>/{start,tick,cancel} (+ intro skip) for every sequence S2b's seq.SERVICES does not provide yet: the
+    """core/sq/<name>/{start,tick,cancel} for every sequence S2b's seq.SERVICES does not provide yet: the
     clip(s), the length, the title / music at their events, the look requests, the signals (#sq_sig), the banner where
     the gauntlet's fail is lethal (#warn)."""
     w = W.w
@@ -1324,13 +1284,13 @@ def stand_in_seqs(W, ctx):
             n0 = api.CLIPS['intro'][0]
             d[n0] = [api.play('intro_end')] + S.line(11)
             d[n0 + E('intro_end', 'draw')] = her_title()
-            d[n0 + E('intro_end', 'music')] = [music_to(1), 'kill @e[tag=rlk_hr_deco_seat_rock]']
+            d[n0 + E('intro_end', 'music')] = [api.music_to(1), 'kill @e[tag=rlk_hr_deco_seat_rock]']
             d[E('intro', 'turn')] = ['function rlk:mboss/mv/face']
             for t in range(E('intro', 'l6'), E('intro', 'l10') + 1, 12):
                 d.setdefault(t, []).append(fn('core/sq/intro/walk'))
         elif name == 'cs1':
             d[E('cs1', 'recolour')] = [api.rig('look/phase/p2')] + look_req('crimson')
-            d[E('cs1', 'music')] = [music_to(2)]
+            d[E('cs1', 'music')] = [api.music_to(2)]
         elif name == 'lead60':
             d[1] = refill_fx() + (warn(1) if api.ULT60_LETHAL else [])
         elif name == 'repel':
@@ -1374,25 +1334,14 @@ def stand_in_seqs(W, ctx):
         tick.append(f'execute if score #sq {OBJ} matches {ln}.. run {sset("#sqdone", 1)}')
         w(f'core/sq/{name}/tick', tick)
         w(f'core/sq/{name}/cancel', [f'# Stand-in {name} cancel (idempotent).'])
-        if name == 'cs1':
-            w('core/sq/cs1/skip', ['# Stand-in CS1 skip (the core counted the hold): the black; the core then jumps the clock.',
-                                   *[x for x in (K.ovl('black', 0, 20, 6),) if x]])
+        if name in api.SKIPS:
+            w(f'core/sq/{name}/skip', [f'# Stand-in {name} skip: to the tick before its end.', sset('#sq', ln - 1)])
         if name == 'intro':
             w('core/sq/intro/walk', [
                 '# Stand-in intro (E6-E9): a 12-t glide leg of 1.8 b toward the player while farther than 7 b (mv/ok-checked).',
                 f'execute at @s if entity {S.PLAYER[:-1]},distance=..7] run return 0',
                 f'execute at @s facing entity {S.PLAYER} feet rotated ~ 0 positioned ^ ^ ^1.8 positioned ~ {CY} ~ if function '
                 f'rlk:mboss/mv/ok run function rlk:mboss/mv/glide {{t:12}}'])
-            w('core/sq/intro/skip', [
-                '# Stand-in skip (the core counted the hold): the black, the rock gone, her E10 end pose <= 7 b from the player',
-                '# (on her line to the player, mv/ok), facing them; the core then jumps the clock.',
-                *[x for x in (K.ovl('black', 0, 20, 6),) if x], 'kill @e[tag=rlk_hr_deco_seat_rock]', fn('core/stop_move'),
-                'kill @e[type=minecraft:marker,tag=rlk_hr_near]',
-                f'execute at {S.PLAYER} facing entity @s feet rotated ~ 0 positioned ^ ^ ^6.5 positioned ~ {CY} ~ run summon '
-                f'minecraft:marker ~ ~ ~ {{Tags:{S.tags_nbt("rlk_hr_near")}}}',
-                sset('#t4', 0), f'execute as @e[type=minecraft:marker,tag=rlk_hr_near,limit=1] at @s run {fn("core/clamp")}',
-                f'execute at @s unless entity {S.PLAYER[:-1]},distance=..7] positioned as @e[type=minecraft:marker,tag=rlk_hr_near,limit=1] run tp @s ~ ~ ~',
-                'kill @e[type=minecraft:marker,tag=rlk_hr_near]', 'function rlk:mboss/mv/face'])
 
 
 # ================================================================================================== stand-ins: gauntlets

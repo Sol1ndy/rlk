@@ -27,10 +27,12 @@ function rlk:boss/scarlet/rig/play/last
 scoreboard players set #sqdone hr 0
 scoreboard players set #sq_h hr 0
 scoreboard players set #mbCamN mb 0
+scoreboard players set #sq_skd hr 0
 scoreboard players set @a[tag=player] hudHold 2
 title @a[tag=player] actionbar ""
 function rlk:boss/scarlet/seq/last/lock
 posteffect add @a[tag=player,limit=1] rlk:lens_half
+posteffect add @a[tag=player,limit=1] rlk:air_red
 function rlk:boss/scarlet/fx/hud/ovl {g:"white",in:0,hold:1,out:2}
 function rlk:view/moon/set {x:933.86d,y:214.98d,z:5.78d,s:1.343}
 execute positioned 933.86 214.98 5.78 rotated 118.19 -5.31 as @e[type=minecraft:text_display,tag=rlk_fc_moon,distance=..1] run tp @s ~ ~ ~ ~ ~

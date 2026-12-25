@@ -1,6 +1,6 @@
 # Hook death_tick (@s = body, #mbT 1.. until cur.death = H + 18): the ending on #sq with its tail
-# (the held H pose, the black, the hand-back at H + 16); the framework's death finish follows under
-# the black (scarlet/: no coda).
+# (the held H pose, the way into the player's own view, the hand-back at H + 16); the framework's death
+# finish follows (scarlet/: no coda).
 scoreboard players add #sq hr 1
 execute if score #sqn hr matches 7 run function rlk:boss/scarlet/seq/ending/tick
 execute if score #sq_sig hr matches 1.. run scoreboard players set #sq_sig hr 0

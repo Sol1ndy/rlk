@@ -13,17 +13,21 @@
 - `sk/`(3-3)의 스위트와 정적 검사기(3-1)는 이 꾸러미의 자리에서 바로 돌린다. 홍련 스위트(3-2) 가운데 `test_kit` · `test_cine` · `test_blade` · `test_clips_h1c` · `test_contact` 도
   이 꾸러미만으로 돈다: `cd tools/dev/sim/hr/tests && python3 test_kit.py <이 꾸러미의 절대 경로>`.
 - 나머지 홍련 스위트는 챕터 보스 틀의 방 · 상태 파일까지 읽으므로 `roguelike/` 가 있어야 한다. 데이터팩 밖에 `roguelike/` 를 복사하고, 이 꾸러미의 `boss/scarlet` 과 그것이 부르는 폴더(대사 · 화면 효과 ·
-  달 · 억새 · 전투의 빛 카드), `tools` 를 그 위에 넣은 폴더에서 돌린다.
+  달 · 억새 · 전투의 빛 카드 · 퍼펙트 패링과 닷지의 박자 · 컷신 카메라), `tools` 를 그 위에 넣은 폴더에서 돌린다.
 
   ```bash
   cp -a /home/user/rlk/roguelike <작업>/roguelike && R=<작업>/roguelike F=data/rlk/function
-  for x in boss/scarlet view/talk view/post view/moon field/reeds field/cards player/def/fx; do
+  for x in boss/scarlet view/talk view/post view/moon view/skip field/reeds field/cards player/def/fx player/def/beat mboss/cam char/cine/c player/dash{,_move_tick}.mcfunction view/new.mcfunction; do
     rm -rf $R/$F/$x; mkdir -p $R/$F/$(dirname $x); cp -a $F/$x $R/$F/$x; done
+  cp -a $F/player/dodge/. $R/$F/player/dodge/      # 지우지 않고 덮는다: 그쪽 마네킹 캐릭터의 crouch · stand 를 test_wi 가 부른다
+  sed -i 's#^scoreboard players \(remove @s dashMoveT 1\|set @s dashMoveT 0\)$#&\nexecute if score @s dashMoveT matches 0 if score \#dgCr cb matches 1 run function rlk:player/dodge/stand#' $R/$F/player/{dash_move_tick,dodge/cut}.mcfunction
+  echo '# (이 꾸러미의 아바타 리그는 그쪽에 없다)' > $R/$F/char/motion/stand.mcfunction
+  sed -i 's#^scoreboard players set \#mbP mb 0$#execute as @a[tag=player,tag=rlk_mb_camh,limit=1] unless score @s dead matches 1 run function rlk:mboss/cam/av\n&#' $R/$F/mboss/world.mcfunction
   cp -a tools/. $R/tools/
   cd $R/tools/dev/sim/hr/tests && python3 pat_p1.py $R
   ```
 
-  이때 도는 엔진(`mboss/**` · `combat/**`)은 `roguelike/` 의 것이다. 이 꾸러미의 엔진으로 싸움을 보는 것은 `sk/full.py` 와 실서버다.
+  이때 도는 엔진(`mboss/cam` 밖의 `mboss/**` · `combat/**`)은 `roguelike/` 의 것이다. 이 꾸러미의 엔진으로 싸움을 보는 것은 `sk/full.py` 와 실서버다.
 - 옛 스크래치패드 경로가 박힌 코드는 둘이다: `hr/tests/test_rig.py` 의 기본값(`--dp` / `--rp` 로 준다)과 `az/understand/rigtech_render.py` 의 `S`(`preview/raiden_preview.py` 를 거기서 읽는다).
   뒤의 것을 쓰는 그림 도구(`hr/cine/{shots,built_shots}.py`)는 `tools/dev/sim` 의 사본에서 그 줄을 사본의 경로로 바꾸고 돌린다.
 
@@ -72,8 +76,8 @@
 | 파일 | 실행 | 무엇 |
 |---|---|---|
 | `test_rig.py` | `--dp <dp> --rp <rp> [--rebuild]` | 리그 계약(29부위 · 56클립 · 호출 · 앵커) · 소환 · 모델(유령 쌍둥이 · 갓 테) · `item_sword` · 모든 클립의 키(바닥 · 120도 · 컬링 · 소품 방향) · mcsim 실행 · 색 거리 · 영상 클립의 이벤트 상태 52곳 · 넘겨 주는 자세; S2c · S2d(I2, 매니페스트에 S2d 항목이 있을 때): 스킨 · 몸(아바타 모델과 같은 상자 · UV, 슬림 팔) · 뼈대 · 계약 값 = 빌드가 잰 값 · 접촉 · 공중 · 칼날 매 틱 · 든 소품 · 갓 · 섞여 들어오기 · 등장의 바위 · 각도 보존(`scarlet_retarget.mjs --dump`) · 리타깃 표 · 결합; `--rebuild` 는 리그 생성기를 두 번 실제로 돌려 바이트 비교(I2: 152); F-I: 아이템 정의의 `display_context` 고르기와 슬롯 아이콘 `item_sword_icon`(GUI × 2 에서 양 끝 모서리 줄 말고 줄마다 2 px 이상 · 100 px 이상 · 한 덩어리, 슬롯 안, 긴 부분 2 GUI px 이상, 바닥 변환), 코등이 카드 자리(HR-03), CS3(5 %) → CS4 이음매(몸은 맞물리고 머리 ≤ 0.25칸, 갓은 0틱 하드 컷 밑에서만, HR-31) |
-| `ev_dry.py` | `--dp <dp> [-v]` | 시퀀스 8개의 가짜 Writer 빌드(효과 도구 켜고 / 끄고, 두 번 같음) · 참조 · 정적 규칙 · 틱 · 대사 · 음악 · 모습 · 경고 띠 · 신호 · mcsim 시운전(이벤트 두 갈래, 매 틱 `cancel`, 건너뛰기, CS4 거리); F-I: CS4 0틱의 하드 컷(`seq.SEAM_CUT`, HR-31) |
-| `test_scarlet.py` | `<dp> [절 …]` | 코어: 훅(앉는 돌 자리는 명령마다 소수점까지 그대로: `hooks` K3b — 게임은 소수점 없는 x · z 를 블록 가운데로 옮기고 모의기는 쓴 그대로 읽음) · 단계 순서 · 바닥 · 무적 · 실드 · 판정 · 쓰러짐 · lead-in · 건너뛰기(`skip`: 끝 상태가 전체 등장과 같음, 거리 포함) · AI · 멈춤 / `/reload`(시계 `#sq -1`) · 정리 · 배경 효과의 박자(`phases` P14 · P15: P1 10틱 · P2 쪽 6틱, 장면 중 없음) · 모습 작업마다 장식 소품(`look` L5) · CS4 거리(`cs4`) · 틱 비용(`cost`: 효과 도구도 진짜로 돌려(`kit_on`) 단계별 평균 · 최대 · 효과 도구 몫, 조각 틱 따로); F-I: `cleanup` C3(이긴 · 멈춘 · 정리 뒤 목표 hr 에는 이벤트 점수만, 저장소 `seq` 없음 — F3 요청 r5); V2(HR-50): `cost` 가 쓰러짐(타이머 · 5 % 바닥 → lead_down), A8 · A13 실패 갈래(되살아남 → lead_stand → A13), 멈춤 · `/reload`(A8 판정 직후 · P2 · 쓰러짐)까지 재고(Z5: 모두 닿음), Z4(HR-51: 이미 그 모습인 경기장에 모습 작업 없음) · Z6(HR-52: CS0 동안 킷의 틱마다 소품 사슬이 안 돎); `look` L6(HR-51: 도장이 요청한 모습이면 작업 없이 장식만) |
+| `ev_dry.py` | `--dp <dp> [-v]` | 시퀀스 8개의 가짜 Writer 빌드(효과 도구 켜고 / 끄고, 두 번 같음) · 참조 · 정적 규칙 · 틱 · 대사 · 음악 · 모습 · 경고 띠 · 신호 · mcsim 시운전(이벤트 두 갈래, 매 틱 `cancel`, CS4 거리); F-I: CS4 0틱의 하드 컷(`seq.SEAM_CUT`, HR-31) |
+| `test_scarlet.py` | `<dp> [절 …]` | 코어: 훅(앉는 돌 자리는 명령마다 소수점까지 그대로: `hooks` K3b — 게임은 소수점 없는 x · z 를 블록 가운데로 옮기고 모의기는 쓴 그대로 읽음) · 단계 순서 · 바닥 · 무적 · 실드 · 판정 · 쓰러짐 · lead-in · 건너뛰기(시험 35 · 36 · 42 와 점프 키: 장면의 끝(`seq.land_tick`)에 서고 그 뒤는 여느 끝과 같다; 상태의 비교는 `test_seq` 의 `skip`) · AI · 멈춤 / `/reload`(시계 `#sq -1`) · 정리 · 배경 효과의 박자(`phases` P14 · P15: P1 10틱 · P2 쪽 6틱, 장면 중 없음) · 모습 작업마다 장식 소품(`look` L5) · CS4 거리(`cs4`) · 틱 비용(`cost`: 효과 도구도 진짜로 돌려(`kit_on`) 단계별 평균 · 최대 · 효과 도구 몫, 조각 틱 따로); F-I: `cleanup` C3(이긴 · 멈춘 · 정리 뒤 목표 hr 에는 이벤트 점수만, 저장소 `seq` 없음 — F3 요청 r5); V2(HR-50): `cost` 가 쓰러짐(타이머 · 5 % 바닥 → lead_down), A8 · A13 실패 갈래(되살아남 → lead_stand → A13), 멈춤 · `/reload`(A8 판정 직후 · P2 · 쓰러짐)까지 재고(Z5: 모두 닿음), Z4(HR-51: 이미 그 모습인 경기장에 모습 작업 없음) · Z6(HR-52: CS0 동안 킷의 틱마다 소품 사슬이 안 돎); `look` L6(HR-51: 도장이 요청한 모습이면 작업 없이 장식만) |
 | `pat_p1.py` · `pat_ghost.py` | `<dp> [key …]` | 1 · 2페이즈 패턴과 연참: 타격 틱 = 클립 이벤트, 모양 · 등급 · 넉백, 예고 ≥ 12 / 20틱, 겨눔 고정, 끝점(`mv/ok`), 유령 창, 원반(틱당 1.75칸), 베기 9번 · 대시 에이전트 · 실드 · 판정 · 스위치, 매 틱 취소 |
 | `test_skill_target.py` | `<dp> <scarlet> [절 …]` | 플레이어의 베타 · 버스트 스킬을 맞는 홍련(계획 `tools/dev/plan/split/skills.md` 6 · 10.5절): 모든 패턴의 모든 틱에서 끊기(`cut1` · `cut2`: 남는 것 없음 · 늦은 타격 없음 · 5틱 안에 바닥 · 무적 틱의 거절 · 필살기 게이지) · 비틀거림과 쉼(`flow`) · 넉다운(`kd`: 클립의 틱 · 피해 · 240틱의 거절, `kdx`: 바닥 · 균형 · `/reload` · 죽음 · 정리와 겹칠 때) · 실드 · 점수가 아직 없는 옛 저장 · 시험 39 · 40 · 41 · 연참 실패(`misc`) · 플레이어를 넘어뜨리는 타격의 목록(`strong`) · 강제 넉다운(`force`: 거절하는 틱 · 넘어지는 중 · 누운 중 · 일어나는 중) · 균형 2칸 + 강제 넉다운(`bal2`, 모든 패턴의 모든 틱에서 `balx`) · 플레이어의 무적(`inv`) · 몸이 5칸 위에 있을 때의 이동 · 판정 · 선택(`air`) · 템페스트의 연타(`train`: 무적인 패턴 · 체력 바닥 · 죽음 · 균형이 끼어도) · 작은 적(`mob`). `<dp>` = 이 꾸러미의 `boss/scarlet` 과 `tools` 를 넣은 `roguelike/` 사본, `<scarlet>` = 이 꾸러미. 모두 돌리면 약 18분: 긴 절(`air` 4분 · `cut1` · `cut2` · `strong` · `balx` 저마다 2분쯤)은 따로 돌리는 것이 빠르다 |
 | `test_kit.py` | `<dp> [<rp>]` | 효과 도구: 계약의 이름 · 인자, 모듈이 부르는 모든 킷 호출, 카드 엔진 · 풀, 프리셋 높이(I2: 플레이어 크기 몸의 부르는 높이, S2d 요청 s2d-3) · 수명 · 색, 소품(앉는 돌 위의 병 · 잔 0.19칸 위 이상), `leaves_dark` 의 음수 `n`(뒤쪽 잎: `{n:20}` + `{n:-20}` = 40장), 정리 · 제거, 바닐라 소리, HUD, RP 를 주면 그림 · 아틀라스 · 글꼴; F-I: 보기(`view`) 카메라는 S2d 몸의 가슴(모듈 기본 효과 높이 1.0칸)을 봄, A1 부채의 F5 바닥값 165 px(S2d 의 작은 부채), 롤 90 쐐기 변형의 길이 × 0.78; V2(HR-48): A1 의 효과(부채 · 초승달)는 7틱 중 3틱 이상에서 두 시점 모두 1 500 px(부채의 F5 는 250 px), 다른 효과는 최댓값; (HR-52) 앉는 돌의 병 · 잔은 틱마다 도는 `e/anim` 밖(10틱마다 `e/stay_t`), `bare` 로 바로 사라짐 |
@@ -95,11 +99,16 @@
 `python3 tools/dev/sim/sk/test_talk.py . [<풀어 둔 리소스팩>]`(몇 초): 대사 23줄마다 액션바에 보낸 글을 클라이언트처럼 풀어, 틱마다 보이는 글자 · 이름 · 진하기 · 자리 · 너비를 본다. 이어지는 두 줄, 건너뛰기, 사망,
 컷신의 시작과 끝, `/reload` 도 본다. 리소스팩을 주면 글꼴과 셰이더가 생성기의 것인지도 본다.
 
+`python3 tools/dev/sim/sk/test_skip.py . [<풀어 둔 리소스팩>]`(몇 초): 컷신의 건너뛰기 표시. 장면처럼 `view/skip/tick` 을 틱마다 부르며 점프 키를 누르고 놓아, 돌려준 값과 클라이언트가 받는 보스바(이름의 색 · 보이는지 · 차례)를 본다.
+
 버스트 스킬은 `test_burst.py`, 입력은 `test_input.py`, 게이지와 스킬 안내는 `test_hud.py`(무엇을 보는지: `skills.md` 9절 · README 7절 8).
 
 `python3 tools/dev/sim/sk/test_skill.py .`(이 꾸러미의 자리에서 바로 돌린다; 1분 남짓). 플레이어의 입력 · `player/tick` · 홍련전을 `rlk:tick` 의 순서로 한 틱에 함께 돌리는 모의기 `full.py`
 (`tick.mcfunction` 의 줄 가운데 박자 시계 ~ `player/def/box_end`, `player/tick`, `mboss/main`, `mboss/near_all`, `combat/atkblock_manage` 만; `rlk:load` · `view/tick` · `flow/tick` · `player/death/tick` 은 돌지 않으므로 그쪽은 실서버로 본다)
 위에서 에너지 · 입력 · 네 스킬의 타격 틱과 범위 · 추가타 · 홀드 · 슈퍼아머 · 넉다운 · 정리 · 작은 적을 본다. `own.py` 는 모의기에 없던 명령과 플레이어의 입력(든 칸 · 우클릭 · 점프)이다.
+
+`python3 tools/dev/sim/sk/test_beat.py . [clock judge keys move exits mobs many]`: 퍼펙트 닷지의 느린 화면(README 3.3절)을 같은 모의기에서 본다. 시간표(멈춘 틱 · 맞지 않는 틱 · 시야 · 끝), 판정과 보상이 한 번인 것, 도중의 누름,
+물러나는 거리, 어느 틱에 끊겨도(사망 · 연출 · 카메라 · 나감 · `/reload`) 남는 것이 없음, 몹의 정지, 닷지 200번. 디스플레이가 화면에서 고르게 움직이는지는 실서버의 패킷과 클라이언트로 본다.
 
 ### 3-4. 패링 · 닷지 (`cb/tests/`)와 균형치 (`bal/tests/`)
 `python3 test_cb.py <dp> [절 …]`: 이 꾸러미에서는 `judge`(무적 · 닷지 · 패링 · 맞음의 순서)와 `boss`(보스 틀의 타격이 판정에 닿는 길) 절만 통과한다. 다른 절과 `bossloop_cb.py` · `beatloop_cb.py` ·

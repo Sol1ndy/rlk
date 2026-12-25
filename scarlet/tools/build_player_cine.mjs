@@ -39,12 +39,16 @@
 // together with the snap (two server ticks read in one client tick; both in one server tick after a test command) replaced
 // the snap: the parts then drifted from their OLD pose for the whole segment (the sword through her face for the 25 ticks of
 // the blade lock; up to 99 ticks after the skip of the intro).
+// `handback` of a clip: from its first tick on the actor stands in the first pose of the play rig's stance (tools/player_motion/lumine/moves.mjs), checked
+// here: the play rig takes its place in the picture without a cut (mboss/cam/still, mboss/cam/ready). `back`: the tick from which on the sword hangs on its
+// back as it does in play (the manifest's hilt, tip and pommel are the hand's all the same).
 // `cuts` of a clip (ticks at which the picture cuts and the actor stands somewhere else): every part snaps to the pose of the
 // cut tick (interpolation_duration 0) and its next segment starts two ticks later, for the same reason.
 import fs from 'node:fs';
 import path from 'node:path';
 import {Tracks, solve, frames, points, lowest, bladeInBody, SWORD, HIP_Y} from './player_motion/cine/lib.mjs';
 import {CLIPS, IDLE_CHANNELS, CONTACT, LIMIT, MUTUAL, herTrack} from './player_motion/cine/clips.mjs';
+import {build as playMoves, BACK} from './player_motion/lumine/moves.mjs';
 import {len, sub, slerp, lerp} from './mboss_rig_math.mjs';
 // the angle between two rotations in degrees (the written quaternions are rounded: normalised here)
 const qAngle = (a, b) => { const d = Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]) / (Math.hypot(...a) * Math.hypot(...b)); return 2 * Math.acos(Math.min(1, d)) * 180 / Math.PI; };
@@ -104,9 +108,9 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   for (const c of CINE_CHARS) if (!c.rig) bodyModels(c.key, c.skin);
   put(path.join(assets, 'items/player_motion/weapons/cine_sword.json'), JSON.stringify({model: {type: 'minecraft:model', model: 'rlk:item/player_motion/weapons/sword'}}, null, 2));
 
-  // ---- the display transform of a pose (the player rig's transform(): hand attach, the sword at scale 1) -------------------
-  const display = pose => {
-    const d = transform({...pose, weapon_attach: 'hand', weapon_scale: [1, 1, 1]});
+  // ---- the display transform of a pose (the player rig's transform(): the sword in the hand at scale 1, or on the back) -----
+  const display = (pose, back = false) => {
+    const d = transform({...pose, ...(back ? {weapon_attach: 'back', sheath: BACK} : {weapon_attach: 'hand'}), weapon_scale: [1, 1, 1]});
     return Object.fromEntries(PARTS.map(n => [n, {t: d[n].t, q: d[n].q, s: d[n].s || [1, 1, 1]}]));
   };
   // the skeleton has one definition: lib.frames() (the checks, the manifest) == transform() before its display mirror
@@ -120,7 +124,8 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   }
   const idlePose = solve(IDLE_CHANNELS, 0).pose;
   const roundPose = p => Object.fromEntries(FIELDS.map(k => [k, p[k].map(k === 'shift' ? r5 : r3)]));
-  const IDLE_D = display(roundPose(idlePose));
+  // the first pose of play's stance: the sword in the hand, on the back
+  const {idle, idle_s} = playMoves().locomotion, PLAY_D = {hand: display(idle.frames[0].pose), back: display(idle_s.frames[0].pose, true)};
 
   // ---- clips -----------------------------------------------------------------------------------------------------------------
   const manifest = {
@@ -180,7 +185,8 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       const a = keys[i], b = keys[i + 1];
       for (let t = a; t <= b; t++) { const u = (t - a) / (b - a); pose[t] = Object.fromEntries(FIELDS.map(k => [k, solved[a][k].map((x, j) => x + (solved[b][k][j] - x) * u)])); pose[t].weapon_shift = [0, 0, 0]; }
     }
-    const disp = pose.map(p => { const d = display(p); for (const n of PARTS) d[n] = written(d[n]); return d; });
+    const onBack = t => t >= (clip.back ?? Infinity);
+    const disp = pose.map((p, t) => { const d = display(p, onBack(t)); for (const n of PARTS) d[n] = written(d[n]); return d; });
     const pts = pose.map(points);
     const rootAt = Array.from({length: L + 1}, (_, t) => tr.val('root', t).map(r3));
     // 3. checks
@@ -188,12 +194,12 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     for (let t = 0; t <= L; t++) {
       const low = lowest(pose[t]);
       if (low.body < -.006) floor.push(`t${t} ${low.part} ${low.body.toFixed(3)}`);
-      if (low.sword < -.006) floor.push(`t${t} sword ${low.sword.toFixed(3)}`);
+      if (low.sword < -.006 && !onBack(t)) floor.push(`t${t} sword ${low.sword.toFixed(3)}`);
       const [r, u, f] = rootAt[t], cs0 = name === 'cs0';
       if (f > (name === 'ending' ? LIMIT.ending_fwd : name === 'last' ? LIMIT.last_fwd : LIMIT.fwd) + 1e-6 || f < -(cs0 ? LIMIT.cs0_back : name === 'ending' ? LIMIT.ending_back : LIMIT.back) - 1e-6 || Math.abs(r) > LIMIT.side + 1e-6 || u < -1e-6 || u > (name === 'ending' ? LIMIT.air : 0) + 1e-6) lim.push(`t${t} [${rootAt[t]}]`);
-      if (t && !cuts.includes(t)) for (const n of PARTS) { const ang = qAngle(disp[t - 1][n].q, disp[t][n].q); if (ang > MAX_STEP) steps.push(`t${t - 1}->${t} ${n} ${ang.toFixed(0)}`); }
+      if (t && !cuts.includes(t)) for (const n of PARTS) { if (n === 'weapon' && t === clip.back) continue; const ang = qAngle(disp[t - 1][n].q, disp[t][n].q); if (ang > MAX_STEP) steps.push(`t${t - 1}->${t} ${n} ${ang.toFixed(0)}`); }
       const bi = bladeInBody(pose[t]);
-      if (bi > .03) blade.push(`t${t} ${bi.toFixed(2)}`);
+      if (bi > .03 && !onBack(t)) blade.push(`t${t} ${bi.toFixed(2)}`);
       // a sole on the floor at both ticks does not travel, outside the clip's declared slides
       if (t && !cuts.includes(t) && !(clip.slides || []).some(([a, b]) => t > a && t <= b)) for (const s of ['foot_r', 'foot_l']) {
         const p0 = pts[t - 1][s], p1 = pts[t][s];
@@ -207,8 +213,9 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       if (!same(rootAt[t], [0, 0, 0])) fail(`${name}: shift at the hand-back tick ${t}`, [`[${rootAt[t]}]`]);
       // (the sword may be rolled half round its blade: the same picture)
       const roll = Q => [-Q[2], Q[3], Q[0], -Q[1]];           // Q * (a half turn about the blade, model Y)
-      const off = PARTS.filter(n => dist(disp[t][n].t, IDLE_D[n].t) > 2e-4 || (qAngle(disp[t][n].q, IDLE_D[n].q) > .02 && !(n === 'weapon' && qAngle(roll(disp[t][n].q), IDLE_D[n].q) < .02)));
-      if (off.length) fail(`${name}: tick ${t} is not the avatar's idle`, off);
+      const D = PLAY_D[onBack(t) ? 'back' : 'hand'];
+      const off = PARTS.filter(n => dist(disp[t][n].t, D[n].t) > 2e-4 || (qAngle(disp[t][n].q, D[n].q) > .02 && !(n === 'weapon' && qAngle(roll(disp[t][n].q), D[n].q) < .02)));
+      if (off.length) fail(`${name}: tick ${t} is not the stance of play`, off);
     }
     for (const [a, b] of clip.grounded || []) for (let t = a; t <= b; t++) if (!same(rootAt[t], [0, 0, 0])) { fail(`${name}: shift in ${a}-${b}`, [`t${t} [${rootAt[t]}]`]); break; }
     const two = [];
@@ -325,7 +332,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       if (worst > m.tol) fail(`${name}: mutual ${m.id}`, [`${worst.toFixed(3)} > ${m.tol} at t${at}`]);
     }
     const col = k => pts.map(P => P[k].map(r3));
-    manifest.clips[name] = {id, len: L, grip: clip.grip, beats: clip.beats, steps: clip.steps || [], handback: clip.handback, slides: clip.slides || [], two_hands: clip.two || [], her: clip.her || [],
+    manifest.clips[name] = {id, len: L, grip: clip.grip, beats: clip.beats, steps: clip.steps || [], handback: clip.handback, ...(clip.back ? {back: clip.back} : {}), slides: clip.slides || [], two_hands: clip.two || [], her: clip.her || [],
       sync, keys: keyCount, key_files: keyTicks.length, json_frames: keys.length, contact, mutual, ...(clip.props ? {props: clip.props} : {}),
       tick: {shift: rootAt, hilt: col('hilt'), tip: col('tip'), hand_r: col('hand_r'), hand_l: col('hand_l'), pommel: col('pommel'), foot_r: col('foot_r'), foot_l: col('foot_l'), head: col('head'), shoulder_r: col('shoulder_r'), chest: col('chest'), waist: col('waist')}};
   });

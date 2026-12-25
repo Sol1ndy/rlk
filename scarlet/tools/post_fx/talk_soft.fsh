@@ -1,7 +1,14 @@
 // The air of the talk after the fight: what lies behind the two is dark violet, lanterns and fireflies glow there, petals drift, and the moon's light runs
-// along the edge of hair and cloth. SOFT 0 = the wide picture: only the colours. (What is out of focus: the lens under it, lens.py.)
+// along the edge of hair and cloth. SOFT 0 = the wide picture: only the colours. LIGHTS 0 = without the lanterns, the fireflies and the petals, which lie on
+// the glass: the colours the red field is played in (play.py). (What is out of focus: the lens under it, lens.py.)
 #ifndef SOFT
 #define SOFT 1.0
+#endif
+#ifndef LIGHTS
+#define LIGHTS 1.0
+#endif
+#ifndef NOW
+#define NOW rlk_t()
 #endif
 #ifndef SHOT
 #define SHOT 0.0                     // moves the lights with the cuts
@@ -12,7 +19,7 @@
 float far_(vec2 uv) { return 0.05 / max(texture(DepthSampler, uv).r, 1e-5); }
 float disc(vec2 d, float r, float s) { return 1.0 - smoothstep(r * (1.0 - s), r, length(d)); }
 void main() {
-    float t = rlk_t(), asp = OutSize.x / OutSize.y, z = far_(texCoord);
+    float t = NOW, soft = SOFT, lights = LIGHTS, asp = OutSize.x / OutSize.y, z = far_(texCoord);
     vec3 c = texture(InSampler, texCoord).rgb;
     vec2 q = vec2(texCoord.x * asp, texCoord.y);
     float back = smoothstep(4.0, 7.0, z);
@@ -24,11 +31,12 @@ void main() {
     g = mix(g * vec3(0.92, 0.80, 0.94), air, 0.05 + 0.43 * smoothstep(7.0, 34.0, z));
     c = mix(c, g, back * (1.0 - keep));
     // the two stand in the moon's rose light
-    c *= mix(vec3(1.0), vec3(1.03, 0.90, 0.95), (1.0 - back) * SOFT);
-    c = mix(c, c * vec3(1.02, 0.60, 0.70), ROSE * smoothstep(80.0, 98.0, t) * (1.0 - back) * smoothstep(0.40, 0.75, l) * smoothstep(0.32, 0.46, texCoord.y));
+    c *= mix(vec3(1.0), vec3(1.03, 0.90, 0.95), (1.0 - back) * soft);
+    c = mix(c, c * vec3(1.02, 0.60, 0.70), ROSE * lights * smoothstep(80.0, 98.0, t) * (1.0 - back) * smoothstep(0.40, 0.75, l) * smoothstep(0.32, 0.46, texCoord.y));
     // lanterns far behind and fireflies, both only behind the bodies
     vec3 o = vec3(0.0);
-    for (float i = 0.0; i < 2.0 * step(0.5, SOFT); i++) {
+    if (lights > 0.0) {
+    for (float i = 0.0; i < 2.0 && soft > 0.0; i++) {
         float h = rlk_hash(vec2(i + 1.0, SHOT)), k = rlk_hash(vec2(i + 5.0, SHOT)); vec2 d = q - vec2((i < 1.0 ? 0.05 + 0.17 * h : 0.80 + 0.14 * h) * asp + t * 0.00012, 0.40 + 0.22 * k);
         float e = length(max(abs(d) - vec2(0.008, 0.011), 0.0));      // a window of paper out of focus and its glow
         o += (vec3(1.0, 0.86, 0.62) * (1.0 - smoothstep(0.0, 0.013, e)) * 0.90 + vec3(0.98, 0.42, 0.20) * 0.42 * exp(-e / 0.030) + vec3(0.70, 0.16, 0.24) * 0.16 * exp(-e / 0.09)) * (0.90 + 0.10 * sin(t * 0.23 + i * 2.0));
@@ -39,18 +47,19 @@ void main() {
         float s = 0.0030 + 0.0040 * rlk_hash(vec2(i, 41.0));
         o += vec3(1.0, 0.80, 0.62) * (disc(d, s, 0.7) + 0.25 * exp(-length(d) / (s * 2.2))) * (0.35 + 0.65 * smoothstep(-0.4, 0.6, sin(t * (0.05 + 0.05 * h) + i * 4.0)));
     }
-    c = 1.0 - (1.0 - clamp(c, 0.0, 1.0)) * (1.0 - clamp(o * back, 0.0, 1.0));
+    c = 1.0 - (1.0 - clamp(c, 0.0, 1.0)) * (1.0 - clamp(o * back * lights, 0.0, 1.0));
+    }
     // the moon behind her: a rose edge on what stands before the far background
     float e = 0.0; vec2 px = vec2(1.0 / asp, 1.0) * 0.0052;
-    for (int i = 0; i < 6; i++) { float a = float(i) * 0.63; e += step(5.0, far_(texCoord + px * vec2(cos(a), sin(a)))); }
-    c += (1.0 - back) * vec3(0.95, 0.40, 0.52) * (e / 6.0) * 0.60 * SOFT * (0.35 + rlk_luma(c));
+    if (soft > 0.0) for (int i = 0; i < 6; i++) { float a = float(i) * 0.63; e += step(5.0, far_(texCoord + px * vec2(cos(a), sin(a)))); }
+    c += (1.0 - back) * vec3(0.95, 0.40, 0.52) * (e / 6.0) * 0.60 * soft * (0.35 + rlk_luma(c));
     // petals: small ones behind, two large soft ones before the lens
-    for (float i = 0.0; i < 7.0; i++) {
+    if (lights > 0.0) for (float i = 0.0; i < 7.0; i++) {
         float h = rlk_hash(vec2(i, 51.0)), k = rlk_hash(vec2(i, 52.0)), big = i < 1.0 ? 0.021 : 0.0052 + 0.0055 * k, v = 0.0021 + 0.0022 * h;
         vec2 at = vec2(fract(h + t * v) * (asp + 0.3) - 0.15, fract(k + 0.3 - t * v * (0.35 + 0.3 * k)) * 1.2 - 0.1) + vec2(0.0, 0.02 * sin(t * 0.06 + i)), d = q - at;
         float a = t * (0.03 + 0.04 * h) + i; d = vec2(d.x * cos(a) + d.y * sin(a), (-d.x * sin(a) + d.y * cos(a)) / max(0.3, abs(cos(t * 0.05 + i * 2.0))));
         float m = disc(d * vec2(1.0, 1.5), big, i < 1.0 ? 0.65 : 0.3) * (i < 1.0 ? 0.55 : 0.85) * (i < 3.0 ? 1.0 : back);
-        c = mix(c, vec3(0.95, 0.36, 0.52), m);
+        c = mix(c, vec3(0.95, 0.36, 0.52), m * lights);
     }
     fragColor = vec4(c, 1.0);
 }

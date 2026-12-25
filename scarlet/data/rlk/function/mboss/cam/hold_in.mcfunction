@@ -4,6 +4,7 @@
 # title is up: vBig), then spectator mode (which dismounts the player from the F5 seat) and the seat removed (an armour
 # stand: a spectator would see its ghost; mboss/cam/back makes it again).
 tag @s add rlk_mb_camh
+kill @e[type=minecraft:marker,tag=rlk_mb_camp]
 tag @s remove rlk_mb_cgS
 tag @s remove rlk_mb_cgC
 execute if entity @s[gamemode=survival] run tag @s add rlk_mb_cgS

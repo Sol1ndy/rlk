@@ -929,7 +929,7 @@ const hookPose = (t, H = t === 68 ? HOOK.H68 : HOOK.H) => { const [pos, pitch, t
 // E15 the moon gaze: head up 990-1060 (gaze 990); E16 the pivot 1072-1094 (pivot 1072; the feet step), the walk in 1094-1154 (walk
 //    1094; line 22 at 1082), stops (stop 1154), the open-palm "let me see" 1160-1196 (gesture 1160);
 // E17 the left hand to the brim 1216-1232 (brim 1216; line 23 at 1230), one blink 1284, the body, the head and the hat go down together
-//    1290-1310 (pull 1290) until the brim covers her eyes, held; the black from 1366.
+//    1290-1310 (pull 1290) until the brim covers her eyes, held; from 1357 on she turns to light and petals.
 const KE5_G = {190: [.1, 1.2, -.55], 197: [.1, 1.2, -.55], 204: [.1, 1.21, -.54]};
 const KE5_POS = {190: [0, -.1, .06], 197: [0, -.1, .05], 204: [0, -.09, .04]};
 // her crouch in the ending's first picture (E1), the blade drawn back low at her left; `last` ends in it
@@ -1121,7 +1121,7 @@ const ke5Lock = (t, G = KE5_G[t]) => xLock('ending', t, 'KE5', G, KE5_POS[t], {t
   k.k(1160, {}).k(1170, {hL: 'open', aL: [70, 6, .7], frL: 90, pL: [.6, -.4, .5], head: [-2, -4, 3]}, 'io').k(1190, {aL: [74, 4, .72]})
     .k(1200, {aL: [6, 10, .97], frL: 0, head: [-4, 0, 0]}, 'io').k(1206, {face: 'smile'}).k(1216, {});
   // E17: the hat tip: the left hand to the brim 1216-1232, one blink 1284; the body, the head and the hat go down together 1290-1310 until the
-  // brim covers her eyes, held 1310-1338, a little up again to the end; black from 1366. The bow is the head's: the hat itself turns only 8 deg and
+  // brim covers her eyes, held 1310-1338, a little up again to the end. The bow is the head's: the hat itself turns only 8 deg and
   // sits .06 higher, so that the hair of her crown stays under the brim (at 19 deg its front corner stands .15 above it)
   k.k(1232, {hL: 'brim', bwL: 1, bzL: 50, aL: [120, 30, .9], pL: [.9, -.5, .2], frL: 0, head: [-4, 0, 0]}, 'o').k(1257, {head: [-5.4, 0, 0], tor: [.6, 0, .6]}).k(1276, {head: [-3.4, 0, 0], tor: [-2.8, 0, 0]}).k(1283, {})
     .k(1284, {face: 'closed'}, 'l').k(1288, {face: 'smile'}, 'l').k(1290, {head: [-4, 0, 0], tor: [-2, 0, 0]})

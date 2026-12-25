@@ -646,9 +646,10 @@ def design():
         # 판을 앞쪽 축으로 굴린다: roll > 0 = 왼쪽이 높다(\). 빗금은 z칸 앞: 둘째가 첫째의 남은 가닥보다 조금 가깝다(같은 자리면 서로 깜빡인다)
         head, tail = swing([(-20, T(0, 'arc_head zap_0', 1, 'arc_tail_r zap_1', 2, 'arc_brk zap_2', 3, 'zap_4', 5)),
                             (-110, T(0, 'arc_tail', 2, 'zap_3', 4))], (0, 1.2, 0.2), 2.6, rot(FWD, -roll))
-        # 온 화면을 가로지르는 빗금. 번개 가닥은 다음 휘두름이 올 때까지 남아 가늘어진다. 호의 앞쪽은 빗금보다 멀고 뒤쪽은 가깝다: 그 차례로 그린다
-        slash = facing(T(0, 'slit_0', 1, 'slit_1', 2, 'slit_2', 4, 'slit_3', 9), (math.copysign(0.7, -roll), 2.05, z), 8.2, -roll * 0.76,
-                       thin=(4, 5, 0.35))
+        # 손 앞의 큰 빗금: 떠나보낸 검기와 같은 기울기다. 번개 가닥은 가늘어지며 남고, 첫째의 것은 둘째 휘두름(8틱 뒤)이 오기 전에 사라진다: 함께
+        # 보이면 둘째가 X 로 보인다. 호의 앞쪽은 빗금보다 멀고 뒤쪽은 가깝다: 그 차례로 그린다
+        slash = facing(T(0, 'slit_0', 1, 'slit_1', 2, 'slit_2', 4, 'slit_3', 7 if roll < 0 else 9), (math.copysign(0.5, -roll), 2.2, z), 7.0, -roll,
+                       thin=(4, 3 if roll < 0 else 5, 0.35))
         flakes = spark(T(0, '', 1, 'flake_0', 4, 'flake_1', 10), (0, 1.4, 1.3), 3.6, roll, grow=(4, 6, 0.95))
         return by_mark([head, flakes, slash, tail])
 
@@ -672,15 +673,13 @@ def design():
         for c in cards:
             c.fly = f'rlk_skw_c{n}'
         fx(name, notes, cards + near, sounds=sounds, before=[f'tag @s add rlk_skw_{n}'])
-    wv('wv_1', 1, '첫 검기(＼)가 생긴 틱: 날아갈 빗금, 그리고 그것을 떠나보낸 손 앞의 호와 큰 빗금(제자리에 남는다).',
-       [facing(fly('slit_0', 'slit_1'), (0, 0.25, 0), 4.8, 34, swell=(1.25, 2.4, 0.35))], cut(-38, 0.75),
+    # 두 검기는 서로 수직이다(사용자 12-24: 「2차 발사에는 1차로 발사한 검기와 수직이 되는 검기 하나만」): 45도와 -45도. 아래쪽 끝이 바닥에 잘리지
+    # 않게 표식보다 조금 높다
+    wv('wv_1', 1, '첫 검기(＼)가 생긴 틱: 날아갈 빗금 하나, 그리고 그것을 떠나보낸 손 앞의 호와 큰 빗금(제자리에 남는다).',
+       [facing(fly('slit_0', 'slit_1'), (0, 0.55, 0), 4.6, SLANT, swell=(1.25, 2.4, 0.45))], cut(-SLANT, 0.75),
        [snd('entity.breeze.shoot', 0.4, 1.2)])
-    wv('wv_2', 2, 'X 검기가 생긴 틱: 두 빗금이 한데 난다. 손 앞의 호와 큰 빗금은 제자리에 남는다.',
-       # 아래쪽 끝이 바닥에 잘리지 않게 표식보다 조금 높다. 첫 두 틱은 두 획이 손 앞의 빗금과 같은 그림이다: 같은 그림끼리는 띄운 차례대로
-       # 그려져 먼 획이 가까운 빗금보다 먼저 그려진다. 그 뒤로는 한 획이 번개일 때 다른 획은 날이다(X 가 한꺼번에 깜빡이지 않게)
-       [facing(fly('slit_0', 'slit_1'), (0, 0.45, 0), 5.4, 36, swell=(1.12, 2.3, 0.25)),
-        facing(fly('slit_0', *('slit_0', 'slit_1') * 3, 'slit_0'), (0, 0.45, -0.02), 5.4, -36, swell=(1.12, 2.3, 0.25)),
-        facing(fly('star_1'), (0, 0.45, -0.03), 1.8, swell=(1.6, 1.6, 0.25))], cut(38, 0.71),
+    wv('wv_2', 2, '둘째 검기(／)가 생긴 틱: 첫째와 수직인 빗금 하나가 난다. 손 앞의 호와 큰 빗금은 제자리에 남는다.',
+       [facing(fly('slit_0', 'slit_1'), (0, 0.6, 0), 4.8, -SLANT, swell=(1.25, 2.4, 0.45))], cut(SLANT, 0.71),
        [snd('entity.breeze.shoot', 0.5, 1), snd('entity.lightning_bolt.impact', 0.2, 1.8)])
     wv('wv_3', 3, '크로스 웨이브의 세로 검기가 생긴 틱: 곧게 선 4.7칸의 날이 난다. 쓸어 올린 호와 화면 위로 뻗는 곧은 빛줄기는 제자리에 남는다.',
        [floor(T(0, 'floor', 16), (0, 0.06 - MARK[1], 0), 2.6, tint=ICE),
@@ -739,22 +738,19 @@ def design():
         m.design(sys.modules[__name__])
 
 
+SLANT = 45                          # the slant of the first wave of 쇼크 웨이브 in degrees (＼); the second one flies at -SLANT: square to it
+
+
 def ends():
-    """what stays for a moment where a wave has struck: name of the function -> (what it is, cards). x = the second wave when it strikes
-    in the tick it is made (an enemy right in front): the big slash of wv_2 stands there already as one arm of the X, a second one
-    beside it would look doubled. It stands a hand's breadth nearer than that slash: what is drawn later has to be nearer"""
+    """what stays for a moment where a wave has struck: name of the function -> (what it is, cards)"""
     def mark(length, roll, up=0.0, last=7, thick=1.5):
         # as thick as the wave has grown to on its way (facing: swell). The same pictures at the same ages as the big slash in front of the
-        # hands (cut): the two arms of the X stay alike, and both are drawn before the flash that lies over them
+        # hands (cut)
         return facing(T(0, 'slit_0', 1, 'slit_1', 2, 'slit_2', 4, 'slit_3', last), (0, up, -0.13), length, roll, thick=thick,
                       thin=(4, last - 4, 0.4))
-
-    def flash(up):
-        return spark(T(0, 'star_0', 1, 'star_1', 3), (0, up, -0.16), 3.2, 12)
-    return {'1': ('첫 검기(＼)', [mark(5.2, 34, 0.35, last=6)]),
-            '2': ('둘째 검기(X)', [mark(5.8, 36, 0.6), mark(5.8, -36, 0.6), flash(0.6)]),
-            '3': ('세로 검기', [mark(5.0, 90, 1.25), mark(4.4, 84, 1.1, last=6)]),
-            'x': ('떠난 틱에 끝난 둘째 검기', [mark(6.0, 36, 0.6, thick=1.0), flash(0.6)])}
+    return {'1': ('첫 검기(＼)', [mark(5.0, SLANT, 0.6, last=6)]),
+            '2': ('둘째 검기(／)', [mark(5.2, -SLANT, 0.65)]),
+            '3': ('세로 검기', [mark(5.0, 90, 1.25), mark(4.4, 84, 1.1, last=6)])}
 
 
 # the aura: three looks taken in turn, picked by #sa skF. (left, up, forward, picture, height, the age at which it flashes)
@@ -826,8 +822,7 @@ def write_dp():
     # a card has no age yet in the tick it is made
     def flown(n):
         return TD % f'rlk_skw_c{n},scores={{skF=1..}}'
-    files['wv_end'][2:2] = ['# 떠난 틱에 끝난 검기(바로 앞의 적)는 손 앞의 큰 빗금이 곧 자국이다: 겹쳐 두지 않고, X 의 나머지 한 획만 보탠다.',
-                            f'execute if entity @s[tag=rlk_skw_2] unless entity {flown(2)} run function {FN}/g/we_x',
+    files['wv_end'][2:2] = ['# 떠난 틱에 끝난 검기(바로 앞의 적)는 손 앞의 큰 빗금이 곧 자국이다: 겹쳐 두지 않는다.',
                             *[ln for n in (1, 2, 3) for ln in (
                                 f'execute if entity @s[tag=rlk_skw_{n}] if entity {flown(n)} run function {FN}/g/we_{n}',
                                 f'execute if entity @s[tag=rlk_skw_{n}] run kill {TD % f"rlk_skw_c{n}"}')]]

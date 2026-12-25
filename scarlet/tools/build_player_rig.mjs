@@ -95,8 +95,8 @@ const nbtAt=(v,dy)=>`{translation:${arr([v.t[0],v.t[1]-dy,v.t[2]])},left_rotatio
 // nbt: a riding display (feet origin - RIDE_Y); nbtFeet: a display standing at the feet (the beat's debug frames).
 const nbt=v=>nbtAt(v,RIDE_Y),nbtFeet=v=>nbtAt(v,0);
 function skinFaces(u,v,w,h,d,start=0,end=h){
- // tintindex 0: the perfect dodge's red-pink body glow (char/motion/beat/tint_on) tints the skin through the item's
- // custom_model_data colour; white (the default) leaves it as painted.
+ // tintindex 0: the item's custom_model_data colour tints the skin (the red of the burst skills, a hit) or marks it for the item shader
+ // (the perfect dodge's crimson: char/motion/beat/tint_on); white (the default) leaves it as painted.
  const face=(a,b,c,e)=>({uv:[a/4,b/4,c/4,e/4],texture:'#skin',tintindex:0});
  return{east:face(u,v+d+start,u+d,v+d+end),north:face(u+d,v+d+start,u+d+w,v+d+end),west:face(u+d+w,v+d+start,u+2*d+w,v+d+end),south:face(u+2*d+w,v+d+start,u+2*d+2*w,v+d+end),up:face(u+d,v,u+d+w,v+d),down:face(u+d+w,v+d,u+d+2*w,v)};
 }

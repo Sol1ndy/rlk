@@ -19,9 +19,9 @@ decides gameplay (hits, hazards, projectiles, timings stay in the module). Parts
   3. The HUD: font rlk:mboss_hr (U+EC00-ECFF): the six full-screen overlay glyphs U+EC10-EC15 (api.OVERLAYS, 144 x 81,
      sized as Apep's) and `vig` U+EC16 (api.VIG, the edge vignette SR's item code titles); fx/hud/line {id} (api.LINES:
      calls rlk:view/talk/l/<id>, tools/build_dialogue.py), fx/hud/ovl {g,in,hold,out}, fx/hud/warn {on}
-     (bossbar rlk:hr_warn = api.WARN_TEXT), fx/hud/skip {s} (the intro's actionbar prompt), fx/hud/clear. Glyph roots
-     are empty and unstyled, every text component names its font, the font ends with a reference to minecraft:default.
-     line, warn and skip are written only while api.py holds a text for them (api.HUD_TEXT).
+     (bossbar rlk:hr_warn = api.WARN_TEXT), fx/hud/clear. Glyph roots are empty and unstyled, every text component names
+     its font, the font ends with a reference to minecraft:default. line and warn are written only while api.py holds a
+     text for them (api.HUD_TEXT).
   4. In-game demos fx/test/<preset>, fx/test/prop/<name> on a vanilla stand-in (an armour stand with an iron sword),
      fx/test/{stage,stop,sounds,hud,kinds}.
 
@@ -574,8 +574,6 @@ if 'gold' in api.OVERLAYS:
 assert {k: v[0] for k, v in GLYPHS.items() if k != 'vig'} == api.OVERLAYS and GLYPHS['vig'][0] == api.VIG
 assert all(api.FONT_RANGE[0] <= v[0] <= api.FONT_RANGE[1] for v in GLYPHS.values())
 assert len({v[0] for v in GLYPHS.values()}) == len(GLYPHS)
-SKIP_COLS = ('#A8A8B0', '#BEBEC5', '#D3D3D9', '#E9E9EC', '#FFFFFF')     # the prompt brightening in api.SKIP_STEPS steps
-assert len(SKIP_COLS) == api.SKIP_STEPS + 1 and SKIP_COLS[0] == api.SKIP_COLOR
 WARN_SPLIT = api.WARN_TEXT.index(api.WARN_HL[0])
 
 
@@ -602,13 +600,6 @@ def warn_component():
     return (f'{{text:"",extra:[{{text:"{_jstr(a)}",color:"white",font:"minecraft:default"}},'
             f'{{text:"{_jstr(hl)}",color:"{col}",bold:true,font:"minecraft:default"}},'
             f'{{text:"{_jstr(b)}",color:"white",font:"minecraft:default"}}]}}')
-
-
-def skip_component(s):
-    """the intro's actionbar prompt at brightness step s: api.SKIP_TEXT brightening, the hint with the jump key
-    (api.skip_hint_c) grey"""
-    return (f'{{text:"",extra:[{{text:"{_jstr(api.SKIP_TEXT)}",color:"{SKIP_COLS[s]}",font:"minecraft:default"}},'
-            f'{api.skip_hint_c(api.SKIP_COLOR, "minecraft:default")}]}}')
 
 
 def paint_glyph(fn, w, h, ss=3):
@@ -1295,6 +1286,30 @@ def _p_cut_petals():
                         move=(round(d * math.cos(a), 2), round(0.75 * d * math.sin(a) - 0.25, 2), 0), roll=int(rnd.uniform(0, 360)), spin=rnd.choice((-160, -110, 120, 165)),
                         life=15 + i % 3 * 2, fade=5, dur=9, col=CARD))   # lit by the cut itself: no lamp darkens them
     return out
+
+
+def turned(d, yaw, pitch):
+    """A way d (to the executor's left, up, ahead) in the own axes of a card that is turned by yaw / pitch against the executor."""
+    y, p = math.radians(yaw), math.radians(pitch)
+    left = d[0] * math.cos(y) + d[2] * math.sin(y)
+    ahead = d[2] * math.cos(y) - d[0] * math.sin(y)
+    return tuple(round(v, 2) for v in (left, d[1] * math.cos(p) + ahead * math.sin(p), ahead * math.cos(p) - d[1] * math.sin(p)))
+
+
+@preset('petals_gone', 'The end of the ending (at her feet, rotated as her): she goes with the petals. They come loose from her one after the other within 16 t, from the feet up '
+        'to the brim of the hat, and the wind carries them up and away behind her, to the moon; the last go out after 40 t.')
+def _p_petals_gone():
+    rnd, out, n = RND(1348), [], 40
+    for k in range(n):
+        u = k / (n - 1)
+        h = 0.15 + 1.95 * u
+        wide = 0.62 if h > 1.8 else 0.3
+        d = rnd.uniform(-4.5, 1.6), rnd.uniform(1.4, 4.2), rnd.uniform(-9.5, -3.5)
+        yaw, pitch, late = rnd.randint(-55, 55), rnd.randint(-40, 40), round(16 * u)
+        out.append(card(f'petal_{k % 4}', f'^{num(rnd.uniform(-wide, wide), 2)} ^{num(h, 2)} ^{num(rnd.uniform(-0.2, 0.28), 2)}', f'~{yaw} {pitch}', spin=rnd.choice((-165, -120, 130, 170)),
+                        s0=round(rnd.uniform(0.16, 0.3), 2), s1=round(rnd.uniform(0.2, 0.34), 2), move=turned(d, yaw, pitch), life=rnd.randint(19, 24), fade=6, dly=late,
+                        roll=rnd.randint(0, 359), col=CARD if k % 3 else PINKW))
+    return out + [part('cherry_leaves', '~ ~1.2 ~', (0.3, 0.6, 0.3), 0.02, 16)]
 
 
 AI_CLAMP = [f'function {FN}e/hgt', 'scoreboard players set #m hrFx -120', 'scoreboard players operation #a hrFx = #h hrFx',
@@ -2754,7 +2769,7 @@ def engine(W):
                    '# the full-screen glyphs of fx/hud/ovl (font rlk:mboss_hr); what an older kit kept for a line on the subtitle goes',
                    f'data modify storage {STO} fx.gl set value {{{gl}}}',
                    f'data remove storage {STO} fx.gs', f'data remove storage {STO} fx.ln',
-                   f'data modify storage {STO} fx.hud set value {{warn:0b,skip:0b}}', f'bossbar remove {WARN_BAR}',
+                   f'data modify storage {STO} fx.hud set value {{warn:0b}}', f'bossbar remove {WARN_BAR}',
                    f'data modify storage {STO} fx.init set value {INIT_V}b'])
     W.w('e/hgt', ['# #h = the executor\'s height over the floor in hundredths (storage fx.fl = the floor y x 100), #pt = its',
                   '# pitch (degrees, + down).',
@@ -2964,9 +2979,10 @@ def engine(W):
     W.w('e/anim', [
         '# The prop chain (scheduled every tick while a kit-animated prop or a follower exists; no hook in rlk:tick):',
         '# followers stay on their lead and go with it, the discs turn a quarter every 3 t (30 deg / t) swapping their two',
-        '# frames, the big petals rock slowly. (The seat stone\'s staying items: e/stay_t.)',
+        '# frames, the big petals rock slowly. (The seat stone\'s staying items: e/stay_t.) They stand still with the world (#btHold cb).',
         f'execute unless entity @e[type=minecraft:item_display,tag={ANIM},limit=1] unless entity @e[type=minecraft:item_display,'
         f'tag={FOLLOW},limit=1] run return 0',
+        f'execute if score #btHold cb matches 1 run return run schedule function {E}anim 1t replace',
         f'scoreboard players add #at {OBJ} 1',
         f'execute as @e[type=minecraft:item_display,tag={FOLLOW}] run function {E}follow',
         f'function {E}anim_d',
@@ -3109,7 +3125,7 @@ def sounds(W):
 # ----------------------------------------------------------------------------- HUD
 def hud_funcs(W):
     H = FN + 'hud/'
-    ln, wn, sk = (api.HUD_TEXT[k] for k in ('line', 'warn', 'skip'))
+    ln, wn = (api.HUD_TEXT[k] for k in ('line', 'warn'))
     if ln:
         W.w('hud/line', [f'# {{id}}: her line api.LINES[id] (ids {min(api.LINES)}..{max(api.LINES)}): the block with her name, typed (rlk:view/talk/**,',
                          '# tools/build_dialogue.py), held api.LINE_AT[id][2] t; a new line replaces a running one. It is an action bar text:',
@@ -3141,14 +3157,11 @@ def hud_funcs(W):
                          'scoreboard players set @a[tag=player] vBig 0', 'title @a[tag=player] clear'])
     if wn:
         warn_funcs(W)
-    if sk:
-        skip_funcs(W)
-    W.w('hud/clear', ['# An overlay still up off, and with it the line, the warning and the skip prompt while they have a text (a skip, a cancel,',
-                      '# cleanup, uninstall), and every post effect (/posteffect, tools/build_post_fx.py).', INIT,
+    W.w('hud/clear', ['# An overlay still up off, and with it the line and the warning while they have a text (a skip, a cancel, cleanup,',
+                      '# uninstall), and every post effect (/posteffect, tools/build_post_fx.py).', INIT,
                       'execute as @a[tag=player] run function rlk:view/post/clear',
                       *(['function rlk:view/talk/off'] if ln else []), f'function {H}e/ov_off',
-                      *([f'function {H}e/warn_off'] if wn else []),
-                      *([f'execute if data storage {STO} fx.hud{{skip:1b}} run function {H}e/skip_off'] if sk else [])])
+                      *([f'function {H}e/warn_off'] if wn else [])])
 
 
 def warn_funcs(W):
@@ -3167,23 +3180,6 @@ def warn_funcs(W):
                            f'execute unless data storage {STO} fx.hud{{warn:1b}} run return 0',
                            f'bossbar set {WARN_BAR} visible false', f'bossbar set {WARN_BAR} players',
                            f'data modify storage {STO} fx.hud.warn set value 0b'])
-
-
-def skip_funcs(W):
-    H = FN + 'hud/'
-    skip = ['# {s}: the intro\'s skip prompt on the actionbar (PLAN §3.1): api.SKIP_TEXT at',
-            f'# brightness step s 0..{api.SKIP_STEPS} (grey {api.SKIP_COLOR} -> white while the jump key is held) and the hint with the jump key',
-            '# (grey); hudHold 2 (the caller sends it every tick, so the regular actionbar HUD rests); s 5 clears it.', INIT,
-            f'$scoreboard players set #sk {OBJ} $(s)',
-            f'execute if score #sk {OBJ} matches 5.. run return run function {H}e/skip_off']
-    for k in range(api.SKIP_STEPS + 1):
-        rng = '..0' if k == 0 else str(k)
-        skip.append(f'execute if score #sk {OBJ} matches {rng} run title @a[tag=player] actionbar {skip_component(k)}')
-    skip += ['scoreboard players set @a[tag=player] hudHold 2', f'data modify storage {STO} fx.hud.skip set value 1b']
-    W.w('hud/skip', skip)
-    W.w('hud/e/skip_off', ['# Internal: the skip prompt off (F2, HR-29: hudHold is left to run out: the intro holds the HUD itself every',
-                           '# tick until its end, and no tick of the actionbar HUD shows between the prompt and that hold).',
-                           'title @a[tag=player] actionbar ""', f'data modify storage {STO} fx.hud.skip set value 0b'])
 
 
 WAR_BAR_DOC = api.WARN_BOSSBAR
@@ -3348,6 +3344,7 @@ def _demos():
     D['petal_burst'] = _ev(5, 'chest', f('petal_burst', r=20), snd('petal_break'))
     D['petals_drift'] = _ev(5, 'chest', f('petals_drift'), snd('cs0_petals'))
     D['petals_wind'] = _ev(5, 'waist', f('petals_wind'))
+    D['petals_gone'] = _ev(5, 'body', f('petals_gone'), snd('petal_break'))
     D['leaves_dark'] = _ev(5, 'high', f('leaves_dark', n=24), snd('cs0_wind'))
     D['ambient_p1'] = sum([_ev(t, 'body', f('ambient_p1')) for t in range(0, 80, 10)], [])
     D['ambient_p2'] = sum([_ev(t, 'body', f('ambient_p2')) for t in range(0, 80, 6)], [])
@@ -3499,11 +3496,11 @@ def tests(W):
                         ''.join(f',{{"text":"[{n}] ","color":"#E8C2F6","font":"minecraft:default","click_event":{{"action":"run_command",'
                                 f'"command":"/execute at @s run function {FN}snd/{n}"}}}}' for n in SOUNDS) + ']'])
     said = [i for i, v in api.LINES.items() if v]
-    W.w('test/hud', ['# The HUD: her first line, the black overlay (over her last line), the warning, the skip prompt - of these what has a text -;',
-                     '# all off after 6 s.',
+    W.w('test/hud', ['# The HUD: her first line, the black overlay (over her last line), the warning - of these what has a text -; all off',
+                     '# after 6 s.',
                      *([hud('line', id=said[0])] if said else []), f'schedule function {T}e/hud2 60t replace'])
     W.w('test/e/hud2', [hud('ovl', g='black', **{'in': 0, 'hold': 10, 'out': 3}), *([hud('line', id=said[-1])] if said else []),
-                        *([hud('warn', on=1)] if api.HUD_TEXT['warn'] else []), *([hud('skip', s=2)] if api.HUD_TEXT['skip'] else []),
+                        *([hud('warn', on=1)] if api.HUD_TEXT['warn'] else []),
                         f'schedule function {T}e/hud3 60t replace'])
     W.w('test/e/hud3', [hud('clear')])
     kinds = ['# Every fx kind in rows in front of the executor (3 s each):',
@@ -3578,7 +3575,6 @@ def manifest():
         'glyphs': {k: {'cp': f'U+{v[0]:04X}', 'px': list(v[2]), 'height': v[3], 'ascent': v[4]} for k, v in GLYPHS.items()},
         'space': f'U+{SP_NEG1:04X} (-1)',
         'warn': {'bossbar': WARN_BAR, 'text': api.WARN_TEXT, 'component': warn_component()},
-        'skip': {'text': api.SKIP_TEXT, 'hint': list(api.SKIP_KEY), 'steps': list(SKIP_COLS)},
         'gate_icon': api.GATE_ICON_MODEL,
         'demos': demo_lens(),
     }

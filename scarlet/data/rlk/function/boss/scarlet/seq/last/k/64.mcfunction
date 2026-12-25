@@ -1,6 +1,8 @@
 # last: the timeline at #sq 64 (@s = the body).
 posteffect remove @a[tag=player,limit=1] rlk:lens_full
+posteffect remove @a[tag=player,limit=1] rlk:air_red
 posteffect add @a[tag=player,limit=1] rlk:lens_half
+posteffect add @a[tag=player,limit=1] rlk:air_red
 kill @e[type=minecraft:item_display,tag=rlk_hr_lt_by]
 function rlk:view/moon/set {x:846.89d,y:213.38d,z:1.96d,s:3.492}
 execute positioned 846.89 213.38 1.96 rotated -66.06 10.66 as @e[type=minecraft:text_display,tag=rlk_fc_moon,distance=..1] run tp @s ~ ~ ~ ~ ~

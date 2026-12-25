@@ -484,11 +484,22 @@ CAM_EYE = 0.0                                                          # a displ
 CAM_BACK = 4.0                                                         # the F5 pull-back of a non-living camera entity (b)
 CAM_GRID = 360.0 / 256.0                                               # the rotation step that reaches the client (1.40625)
 CAM_SEG_MAX = 59                                                       # teleport_duration is clamped to 0..59
-CAM_FNS = ('spawn', 'spawn_at', 'fix', 'hold', 'release', 'kill', 'text')
+CAM_FNS = ('spawn', 'spawn_at', 'fix', 'home', 'still', 'ready', 'hold', 'release', 'kill', 'text')
 CAM_NEW = ('#mbCamN', 'mb')                                            # 1: 없어진 카메라를 다시 만들었다 (mboss/cam/anew); 모듈이 보고 0 으로
 CAM_RESEND = ('#mbCamRe', 'mb')                                        # ticks left in which the camera is re-sent for real
 CAM_RESEND_HOLD = 3                                                    # ... at the start of every hold
 CAM_MOD = 'rlk:mb_cam'                                                 # the id of the hold's attribute modifiers
+# The return to play (12-24f): the last move of a scene ends in the very picture the player has in play right after it (cam('home')): their eye on
+# the F5 seat (view/ride_*: the seat rides the avatar SEAT_UP over its feet, the player sits 0.9875 x the seat's size - 0.6 x their own size over the
+# seat) and the lens RIDE_D behind that eye, looking CAM_HOME_PITCH down. RIDE_S / RIDE_D = rlk:view ride of load.mcfunction.
+CAM_HOME_TAG = 'rlk_mb_camp'                                           # the marker of that place: the avatar's feet, turned as the picture
+CAM_HOME = f'@e[type=minecraft:marker,tag={CAM_HOME_TAG},limit=1]'
+CAM_HOME_PITCH = 4 * CAM_GRID                                          # 5.625 degrees, on the grid
+SEAT_UP, RIDE_S, RIDE_D, OWN_S = 1.8, 0.5, 3.5, 0.0625
+CAM_HOME_UP = SEAT_UP + 0.9875 * RIDE_S - 0.6 * OWN_S                  # 2.25625: the seated player over the avatar's feet. Their eye (1.62 x OWN_S
+#                                                                        higher) is eased in by the client once it looks out of the player again
+CAM_HOME_FWD = CAM_BACK - RIDE_D                                       # the camera entity stands this far before that eye
+CAM_HOME_T = {'still': 5, 'ready': 1}                                  # ticks before the release: the hidden avatar takes the actor's place / shows
 CAM_ADV = 'rlk:mboss/cam_post'                                         # the tick advancement whose reward is mboss/cam/post
 CAM_IN_PRED = 'rlk:mboss_cam_in'                                       # any movement key down (a free client could fly)
 # Round Y (lane YC; y_brief §2 "YC" 1): what a spectator must not see during a hold. A spectator sees every INVISIBLE living
@@ -499,23 +510,23 @@ CAM_IN_PRED = 'rlk:mboss_cam_in'                                       # any mov
 # not rely on the pack: both bodies are shrunk to the smallest scale (CAM_GHOST_SCALE: 12 cm at their feet, inside her shins
 # / on the floor at the stage origin, and not drawn at all beyond ~4-10 b: Entity.shouldRenderAtSqrDistance) by a scale
 # modifier that the hand-back removes, their glow is turned off, and the fight's furniture that would stand in a shot is
-# taken out of view: the dodge's ghost (a glowing invisible mannequin) and the parry / dodge effect cards go, the avatar's
-# rig (CAM_VEIL_TAGS: char/motion/**) gets view_range 0 until the hand-back.
+# taken out of view: the parry / dodge effect cards go, the avatar's rig (CAM_VEIL_TAGS: char/motion/**) gets view_range 0
+# until the hand-back.
 CAM_GHOST_SCALE = 0.0625                                               # the smallest value of the scale attribute
 CAM_VEIL_TAG = 'rlk_mb_veil'                                           # a display the hold took out of view
 CAM_VEIL_TAGS = ('rlk_pm',)                                            # displays hidden for the length of a hold (rlk_pm = the avatar's rig, char/motion)
-CAM_FX_TAG, CAM_FX_GHOST = 'rlk_cb_fx', 'rlk_cb_ghost'                 # the combat effect entities (player/def/fx/**), the dodge's ghost
+CAM_FX_TAG = 'rlk_cb_fx'                                               # the combat effect entities (player/def/fx/**)
 CAM_GHOSTS = ('@e[type=minecraft:husk,tag=rlk_mb_body]', '@e[type=minecraft:mannequin,tag=rlk_av]')   # the living entities of a hold
 # The texts. On the screen (a 16 : 9 picture; a text is 0.3 b before the eye in the world, so the vertical field of view
 # scales its size and its distance from the picture's middle together: x tan(45) / tan(fov / 2) of the numbers below).
 # Round W: the numbers are for a field of view of 90 (the user's), 70 and 110 are the bounds they are checked at:
 #   the line: its middle 60 % below the centre (70: 86 %, 110: 42 %), glyphs 36 px at 1080p (70: 51, 110: 25);
-#   the hint (the skip prompt): top right, its middle 62 % up and 98 % of the half HEIGHT to the right (70: 89 % / 140 %,
+#   the hint: top right, its middle 62 % up and 98 % of the half HEIGHT to the right (70: 89 % / 140 %,
 #   the picture's half width being 178 %), glyphs 20 px (70: 29, 110: 14) - out of the line's way at every field of view.
 # Only the LIVE camera carries the texts (round W: the idle camera stands somewhere in the world - prepared for the next
 # cut, or left at the last shot's place - and a billboard text riding it showed "small and far away" in the picture):
 # cam_line / cam_hint write the component to storage rlk:mboss camtx, mboss/cam/text puts it on the live camera's texts
-# and blanks the others'; cam.py calls it again at every cut.
+# and blanks the others'. No scene of this pack shows one: her lines are the dialogue's (view/talk), the skip prompt is rlk:view/skip's.
 CAM_TEXT_D = 0.3                 # blocks before the eye (nothing of a shot comes nearer to the lens)
 CAM_FOV_REF = 90.0
 CAM_FOVS = (70.0, 90.0, 110.0)   # the fields of view every text and every two-figure shot is checked at
@@ -540,13 +551,17 @@ def cam_req(live=None):
 
 
 def cam(call, **macro):
-    """function rlk:mboss/cam/<spawn | spawn_at {id} | fix | kill | release> (hold is rlk:tick's; release: @s = a player,
+    """function rlk:mboss/cam/<spawn | spawn_at {id} | fix | home | still {s} | ready | kill | release> (hold is rlk:tick's; release: @s = a player,
     idempotent; spawn_at {id:1|2}: camera id for the viewpoint at the execution position looking along the execution
-    rotation; fix: @s = a camera placed AT a viewpoint and aimed: the rotation onto the grid, then CAM_BACK forward)."""
+    rotation; fix: @s = a camera placed AT a viewpoint and aimed: the rotation onto the grid, then CAM_BACK forward; home, still, ready: the
+    scene's way back into play, at the actor's feet, turned as the actor (home: @s = the live camera; still {s}: 1 = the sword on the back))."""
     assert call in CAM_FNS and call != 'hold', call
     if call == 'spawn_at':
         assert set(macro) == {'id'} and int(macro['id']) in CAM_TAGS, macro
         return f'function rlk:mboss/cam/spawn_at {{id:{int(macro["id"])}}}'
+    if call == 'still':
+        assert set(macro) == {'s'} and macro['s'] in (0, 1), macro
+        return f'function rlk:mboss/cam/still {{s:{macro["s"]}}}'
     assert not macro, macro
     return f'function rlk:mboss/cam/{call}'
 
@@ -616,7 +631,7 @@ def cam_line(component=None):
 
 
 def cam_hint(component=None):
-    """The same for the small hint in the picture's top right (the skip prompt)."""
+    """The same for the small hint in the picture's top right."""
     return _cam_text('hint', CAM_HINT, component)
 
 

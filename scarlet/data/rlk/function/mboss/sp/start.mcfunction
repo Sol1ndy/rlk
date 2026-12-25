@@ -14,6 +14,8 @@ data remove storage rlk:mboss cur
 $data modify storage rlk:mboss cur set from storage rlk:mboss sbyid.$(id)
 scoreboard players set #spOn mb 1
 scoreboard players set #spOk mb 1
+# the last piece of a won fight may still play (its scene leaves it to end by itself): a new fight begins in silence
+stopsound @a[tag=player] record
 scoreboard players set #spWaitN mb 0
 scoreboard players set #mbFail mb 0
 scoreboard players set #mbLd mb 0

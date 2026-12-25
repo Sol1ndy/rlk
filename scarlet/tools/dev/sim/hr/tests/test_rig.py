@@ -645,7 +645,7 @@ def parse_tf(s):
 
 UUID2PART = {p['uuid']: p['name'] for p in MAN['parts']}
 PART = {p['name']: p for p in MAN['parts']}
-KEY = re.compile(r'data merge entity (\S+) \{start_interpolation:0,interpolation_duration:(\d+),transformation:(.*)\}$')
+KEY = re.compile(r'data merge entity (\S+) \{start_interpolation:0,interpolation_duration:(\d+),transformation:(.*?)(?:,PortalCooldown:\d+)?\}$')
 SWAP = re.compile(r'function ' + re.escape(NS) + r'/m/(forearm_l|forearm_r|face)/(\w+)$')
 HAT_IDX = re.compile(r'scoreboard players set @s hrRigHat (\d)$')
 

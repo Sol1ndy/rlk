@@ -108,7 +108,7 @@ def main():
     ap.add_argument('--w', type=int, default=640)
     ap.add_argument('--fov', type=float, default=70.0)
     ap.add_argument('--text', action='store_true', help='(round V) draw the dialogue line\'s box where the camera text shows it '
-                    '(mboss_lib.CAM_LINE, the widest page) on the panels of line ticks, and the hint\'s box on all')
+                    '(mboss_lib.CAM_LINE, the widest page) on the panels of line ticks')
     ap.add_argument('-o', '--out', required=True)
     a = ap.parse_args()
     dp = Path(a.dp).resolve()
@@ -119,7 +119,7 @@ def main():
     recs = run_records(dp, a.seq, a.stage, a.rec)[seq]
     tr = SEQ.tracks()[seq]
     lines = {i: (s, t0, n) for i, (s, t0, n) in api.LINE_AT.items() if s == seq or (seq == 'intro' and s == 'intro_end')}
-    lines = {i: ((t0 + api.SKIP_T) if s == 'intro_end' else t0, n) for i, (s, t0, n) in lines.items()}
+    lines = {i: ((t0 + api.INTRO_END_T) if s == 'intro_end' else t0, n) for i, (s, t0, n) in lines.items()}
 
     def line_at(t):
         return [i for i, (t0, n) in lines.items() if t0 <= t < t0 + n]
@@ -227,7 +227,6 @@ def main():
                     d.rectangle(((0.5 + x0 / ar / 2) * pw, (0.5 - y1 / 2) * ph, (0.5 + x1 / ar / 2) * pw, (0.5 - y0 / 2) * ph), outline=col, width=1)
                 if ls:
                     box(ML.CAM_LINE, 192, (255, 170, 220))
-                box(ML.CAM_HINT, 96, (150, 150, 160))
             d.rectangle((0, 0, pw, 14), fill=(0, 0, 0))
             d.text((3, 1), txt, fill=(255, 235, 120))
             panels.append(im)

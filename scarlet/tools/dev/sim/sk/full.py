@@ -55,7 +55,7 @@ SLOT = [0]; _slots = PZ.slot_names
 PZ.slot_names = lambda spec: [f'hotbar.{SLOT[0]}'] if spec in ('weapon', 'weapon.mainhand') else _slots(spec)      # the selected slot
 TICK = [l for l in (DP / 'data/rlk/function/tick.mcfunction').read_text(encoding='utf-8').split('\n') if l.strip() and not l.startswith('#')]
 def L(a, b=None): i = next(i for i, l in enumerate(TICK) if a in l); return TICK[i:(next(j for j, l in enumerate(TICK) if b in l) if b else i) + 1]
-PRE, PT, MAIN, NEAR, MAN = L('#now cb run time query', 'player/def/box_end'), L('function rlk:player/tick'), L('function rlk:mboss/main'), L('mboss/near_all'), L('atkblock_manage')
+PRE, PT, MAIN, NEAR, POST, MAN = L('#now cb run time query', 'player/def/box_end'), L('function rlk:player/tick'), L('function rlk:mboss/main'), L('mboss/near_all'), L('function rlk:player/def/fx/world') + L('player/def/beat/post'), L('atkblock_manage')
 def drop(s):
     """the game's drop key = the dodge key (left Shift): the stack leaves the selected slot, is counted (minecraft.drop) and lies on the ground. An empty hand counts nothing: one event a tick"""
     pl = s.pl_; me = ('e', pl.id); it = pl.data.setdefault('inv', {}).pop(f'hotbar.{SLOT[0]}', None)
@@ -75,7 +75,7 @@ def tick(s, keys='', f=False, rc=False, lc=False, slot=None, q=False):          
     for l in PRE + PT: s.cmd(split(l), C0)
     b = H.body_of(s)
     if b is not None and (s.sc(('e', b.id), 'balT') or 0) >= 1: s.call('rlk:bal/tick', Ctx(b, tuple(b.pos), tuple(b.rot)))
-    for l in MAIN + NEAR + MAN: s.cmd(split(l), C0)
+    for l in MAIN + NEAR + POST + MAN: s.cmd(split(l), C0)
     s.run_sched()
 def begin():
     s, pl = setup(cls=Full); s.pl_ = pl

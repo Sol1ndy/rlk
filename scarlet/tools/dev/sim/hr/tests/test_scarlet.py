@@ -2,7 +2,7 @@
 """test_scarlet.py: the core of the rebuilt 홍련 fight (hr_design §1.1, §1.5, §3.6, §5.1, §6.1; lane H1): the phase
 machine intro -> P1 -> CS1 -> lead60 -> G1 -> repel -> P2 -> lead5 -> G2 -> last -> the kill -> the ending
 (no down window: #ph 6 never occurs), the floors and the invulnerable windows, the fails (G1 -> P2, G2 -> the instant death
--> the revive stance -> lead_re -> G2), the skips of CS0 and CS1, pause / reload of the locked sequences, the new test ids,
+-> the revive stance -> lead_re -> G2), the skips of the five locked scenes, pause / reload of the locked sequences, the new test ids,
 the framework flags (#mbNpOwn for the whole fight; cleanup resets #gau, #mbNpOwn, #mbBalOff), the tick cost.
 The sequences are the core stand-ins until lane H2's seq.py lands (the lengths and signals are the contract's either way).
     python3 test_scarlet.py <roguelike>      (from a copy of tools/dev/sim outside the datapack)
@@ -127,7 +127,7 @@ ck(f'`last`: her bar reads empty from the one cut ({CUT}) on, her real HP stays 
 t1 = s.t
 END = L['ending'] + api.END_TAIL['len']
 ok = to(s, lambda s: (H.hr(s, '#sqdone') or 0) == 1, END + 5)
-ck(f'the ending lasts {L["ending"]} t, and {api.END_TAIL["len"]} t under the black', ok and s.t - t1 in (END, END - 1), s.t - t1)
+ck(f'the ending lasts {L["ending"]} t, and its tail {api.END_TAIL["len"]} t', ok and s.t - t1 in (END, END - 1), s.t - t1)
 ck('the down window is gone: #ph 6 never occurred', PH['down'] not in seen, sorted(x for x in seen if x is not None))
 
 # ---------------------------------------------------------------------------------------------- the fails
@@ -148,30 +148,28 @@ ok = to(s, lambda s: ph(s) == PH['a13'], L['lead_re'] + 5)
 ck('... then G2 again with 5/5', ok and H.hr(s, '#gau') == api.GAUGE['max'], H.hr(s, '#gau'))
 
 # ---------------------------------------------------------------------------------------------- the skips
-s = fresh()
-H.test_id(s, 36)
-H.run_h1(s, 101)
-ck(f'test 36: CS1 skipped at its tick 100 -> the clock jumps to {api.SKIP["cs1"]["to"]}', H.hr(s, '#sq') in
-   (api.SKIP['cs1']['to'], api.SKIP['cs1']['to'] - 1), H.hr(s, '#sq'))
-ok = to(s, lambda s: ph(s) == PH['lead60'], L['cs1'] - api.SKIP['cs1']['to'] + 5)
-ck('... and CS1 ends into lead60', ok)
-s = fresh()
-H.test_id(s, 35)
-H.run_h1(s, 101)
-ck(f'test 35: the intro replay skipped at its tick 100 -> {api.SKIP_T}', H.hr(s, '#sq') in (api.SKIP_T, api.SKIP_T - 1), H.hr(s, '#sq'))
+# 12-24f: every locked scene, up to its last ticks. A skip shows the scene as it is 5 ticks before it hands the player back, the rest is the scene's own end (the tests set #skp hr = the tick to skip at)
+BACK = 5
+NEXT = {'intro': lambda s: ph(s) == PH['p1'], 'cs1': lambda s: ph(s) == PH['lead60'], 'repel': lambda s: ph(s) == PH['p2']}
+for tid, name, at in ((36, 'cs1', 100), (35, 'intro', 100), (42, 'repel', 60)):
+    s = fresh()
+    H.test_id(s, tid)
+    ok = to(s, lambda s: H.hr(s, '#sq_skd') == 99, 400)
+    ck(f'test {tid}: {name} skipped at its tick {at} -> #sq {L[name] - BACK}', ok and H.hr(s, '#sqn') == S.SEQ_ID[name] and H.hr(s, '#sq') == L[name] - BACK, (H.hr(s, '#sqn'), H.hr(s, '#sq')))
+    H.run_h1(s, BACK)
+    ck(f'... and {BACK} ticks later is its end', NEXT[name](s) or H.hr(s, '#sqn') == 0, (ph(s), H.hr(s, '#sqn'), H.hr(s, '#sq')))
 s = fresh(intro=True)
 pl = s.player()
 H.run_h1(s, 30)
-# (round V, lane VC: the skip is the jump key held SKIP_HOLD ticks - seq/intro/skipin; Shift ends a spectate and is no input)
 pl.data['sneak'] = 1
-H.run_h1(s, api.SKIP_HOLD + 2)
-ck('CS0: sneak held 20 t skips nothing (round V)', (H.hr(s, '#sq') or 0) < api.SKIP_T, H.hr(s, '#sq'))
+H.run_h1(s, 24)
+ck('CS0: sneak held 24 t skips nothing', H.hr(s, '#sqn') == S.SEQ_ID["intro"] and (H.hr(s, '#sq') or 0) < 100, H.hr(s, '#sq'))
 pl.data['sneak'] = 0
 pl.data['jump'] = 1
-H.run_h1(s, api.SKIP_HOLD + 2)
-ck('CS0: the jump key held 20 t inside the window skips to its last shots', (H.hr(s, '#sq') or 0) >= api.SKIP_T, H.hr(s, '#sq'))
+H.run_h1(s, 21)
+ck(f'CS0: the jump key held 20 t skips to its end', H.hr(s, '#sq') == L['intro'] - BACK, H.hr(s, '#sq'))
 pl.data['jump'] = 0
-ok = H.until_h1(s, lambda s: ph(s) == PH['p1'] and (H.mb(s, '#mbSt') or 0) == 1, L['intro'] - api.SKIP_T + 20)
+ok = H.until_h1(s, lambda s: ph(s) == PH['p1'] and (H.mb(s, '#mbSt') or 0) == 1, BACK + 4)
 ck('... and control comes at its end', ok)
 
 # ---------------------------------------------------------------------------------------------- pause / reload (§3.6)

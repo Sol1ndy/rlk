@@ -29,10 +29,14 @@ scoreboard objectives add cboIdle dummy
 scoreboard objectives add swHold dummy
 scoreboard objectives add swJump minecraft.custom:minecraft.jump
 scoreboard objectives add swungAt dummy
-# 12-24c 부터 쓰지 않는 목표(예전 판으로 만든 월드에서 지운다). spkP 는 12-24d 까지
+# 12-24c 부터 쓰지 않는 목표(예전 판으로 만든 월드에서 지운다). spkP 는 12-24d 까지, btD · btD0 과 저장소 rlk:bt 의 d · n 은 12-24e 까지
 scoreboard objectives remove swT
 scoreboard objectives remove swPrev
 scoreboard objectives remove spkP
+scoreboard objectives remove btD
+scoreboard objectives remove btD0
+data remove storage rlk:bt d
+data remove storage rlk:bt n
 # 평타: atkStep 이번 타(0..3) · atkHit 판정까지 남은 틱 · atkBuf 선입력한 좌클릭이 살아 있는 틱 / dgBuf 선입력한 닷지
 scoreboard objectives add atkStep dummy
 scoreboard objectives add atkHit dummy
@@ -72,7 +76,7 @@ execute unless score #dkD cb matches 4..25 run scoreboard players set #dkD cb 10
 scoreboard players add #dkG cb 0
 scoreboard players add #dkS cb 0
 scoreboard players set #dkW cb 0
-# round W: #dgMv 지금 닷지 동작(1 제자리 비틀기 · 3 내딛는 걸음 · 4 백스텝; round Y: 2 = 더블 닷지의 옆돌기는 없앰)
+# round W: #dgMv 지금 닷지 동작(1 제자리 비틀기 · 3 내딛는 걸음 · 4 백스텝 · 5 퍼펙트 닷지; round Y: 2 = 더블 닷지의 옆돌기는 없앰). #dgDr = 퍼펙트 닷지의 밀림이 남은 틱
 scoreboard players add #dgMv cb 0
 # 피해 문맥(한 번 쓰고 지움, player/def/judge): 비어 있는 값으로
 scoreboard players set #hcK tmp 0
@@ -224,8 +228,6 @@ scoreboard players set #parKeep1 tmp 50
 # round V: 퍼펙트 패링 · 퍼펙트 닷지의 박자(1 = 세계를 멈추고 / 늦춘다, 0 = 효과만; player/def/beat/*). 지금까지 멈춘 틱 수 #btLag cb 는
 # 전투 시계의 일부라 지우지 않는다. /reload 가 박자 중이었어도 아무것도 멈춘 채 남지 않는다(beat/reset)
 scoreboard players set #btOn tmp 1
-scoreboard objectives add btD dummy
-scoreboard objectives add btD0 dummy
 scoreboard objectives add btTp dummy
 scoreboard objectives add pbGlow dummy
 scoreboard objectives add pbTint dummy
@@ -295,6 +297,8 @@ function rlk:char/setup
 function rlk:player/sk/load
 # 홍련의 대사 표시(tools/build_dialogue.py)
 function rlk:view/talk/load
+# 컷신의 건너뛰기 표시(tools/build_skip.py)
+function rlk:view/skip/load
 function rlk:player/hud/setup
 # 서버 시작·/reload 뒤 첫 틱에 시점 엔티티를 새로 만든다(view/fresh)
 scoreboard players set #vFresh view 1
@@ -310,6 +314,9 @@ data remove storage rlk:view opt
 data remove storage rlk:view optv
 data remove storage rlk:view st
 data remove storage rlk:view pr
+# 12-24e 의 사망 화면 포인터가 월드에 남긴 저장값(지금 것은 rlk:ptr)
+data remove storage rlk:death ptr
+data remove storage rlk:death ptr0
 team add rlk_cam
 team modify rlk_cam seeFriendlyInvisibles false
 # 경직용 팀: 몸(1인칭의 플레이어 / 숄더뷰의 아바타)이 들어 있고, 경직 중인 몹이 잠깐 들어온다
@@ -335,14 +342,10 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-24e 영상 맞춤"
-# 퍼펙트 닷지 잔상 등을 치우는 먼 고정 청크(player/def/fx/ghost_out)
-forceload add 1000000 1000000
-# 퍼펙트 닷지의 잔상(빛나는 테두리 색, player/def/fx/pd_ghost): 어두운 청록 — 붉은 꽃밭에서도 보이고, 그 순간 붉게 물드는 홍련의 윤곽선과 갈린다
-team add rlk_cbred
-team modify rlk_cbred color dark_aqua
-team modify rlk_cbred collisionRule never
-team modify rlk_cbred seeFriendlyInvisibles false
+data modify storage rlk:config build set value "12-24f 영상 맞춤"
+# 12-24f 부터 쓰지 않는 퍼펙트 닷지 잔상의 팀과 먼 고정 청크(예전 판으로 만든 월드에서 지운다)
+team remove rlk_cbred
+execute in minecraft:overworld run forceload remove 1000000 1000000
 # 상수
 scoreboard players set #4 tmp 4
 

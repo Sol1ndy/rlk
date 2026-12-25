@@ -4,6 +4,8 @@ scoreboard players set @s dthP 3
 scoreboard players set @s dthT 1
 execute as @e[type=minecraft:text_display,tag=rlk_dth_hl] run function rlk:player/death/hl_off
 scoreboard players set #dthHov tmp 0
+scoreboard players set #ptOn tmp 0
+function rlk:player/ptr/show
 execute unless score #k347 snd matches 1 run function rlk:snd/f412
 function rlk:player/death/fade_out
 scoreboard players set @s vBig 3

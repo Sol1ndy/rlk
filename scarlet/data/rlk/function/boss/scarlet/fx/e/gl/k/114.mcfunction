@@ -2,7 +2,7 @@
 # Internal: the life of glyph card 114 (@s, its age #ga).
 execute if score #ga hrFx matches 1 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:-122b,transformation:{translation:[-0.0056f,-0.0153f,0f],scale:[1.2988f,1.2988f,1f]}}
 execute if score #ga hrFx matches 2 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:-39b,transformation:{translation:[-0.0057f,-0.0157f,0f],scale:[1.3398f,1.3398f,1f]}}
-execute if score #ga hrFx matches 4 run data merge entity @s {start_interpolation:0,interpolation_duration:3,text_opacity:-65b,transformation:{translation:[-0.006f,-0.0165f,0f],scale:[1.4082f,1.4082f,1f]}}
+execute if score #ga hrFx matches 4 run data merge entity @s {start_interpolation:0,interpolation_duration:3,text_opacity:-65b,transformation:{translation:[-0.006f,-0.0165f,0f],scale:[1.4082f,1.4082f,1f]},PortalCooldown:7}
 execute if score #ga hrFx matches 7 run data merge entity @s {start_interpolation:0,interpolation_duration:1,text_opacity:-118b,transformation:{translation:[-0.0061f,-0.0168f,0f],scale:[1.431f,1.431f,1f]}}
 execute if score #ga hrFx matches 8 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:84b,transformation:{translation:[-0.0062f,-0.0171f,0f],scale:[1.4538f,1.4538f,1f]}}
 execute if score #ga hrFx matches 9 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:31b,transformation:{translation:[-0.0063f,-0.0173f,0f],scale:[1.4766f,1.4766f,1f]}}

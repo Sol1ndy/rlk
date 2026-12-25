@@ -4,8 +4,9 @@
 scoreboard players set #flPl fl 1
 function rlk:flow/reset
 function rlk:player/reset_one
-# 다시 시작할 때: 떠 있던 큰 제목 · 아랫줄을 지우고 조준점을 바로 되돌린다
+# 다시 시작할 때: 떠 있던 큰 제목 · 아랫줄을 지우고 조준점을 바로 되돌린다. 이긴 뒤 이어지던 음악도 끝낸다
 title @s clear
+stopsound @s record
 scoreboard players set @s vBig 0
 scoreboard players set @s ttlT 0
 scoreboard players set #xh view 9

@@ -6,5 +6,5 @@ execute in minecraft:overworld if loaded 120 195 3 run fill 113 188 0 127 202 10
 data remove storage rlk:death ret
 data remove storage rlk:death pin
 data remove storage rlk:death f
-data remove storage rlk:death ptr
-data remove storage rlk:death ptr0
+data remove storage rlk:ptr now
+data remove storage rlk:ptr was

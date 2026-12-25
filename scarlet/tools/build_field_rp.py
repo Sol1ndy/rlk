@@ -15,8 +15,16 @@ numpy 와 Pillow 가 있어야 한다. 그림은 모두 여기서 그린다. 난
   models/block/reed/* · textures/block/*   위의 것들이 쓰는 모델과 그림
   font/field.json · textures/font/field/*  하늘의 카드(tools/field_cards.py 의 GLYPHS): 달 · 달무리 · 비석의 무늬 · 안개 · 구름 · 폐허 · 등불 빛
   shaders/core/terrain.vsh        바닐라의 지형 셰이더에 억새의 바람을 더한 것. 억새 모델은 정점의 높이에 표식을 지닌다: 모델 한 칸(1/16블록)의 소수부가
-                                    0.2032 면 이삭 끝(바람에 흔들린다), 0.1016 이면 뿌리와 잎(흔들리지 않는다). 둘 다 눈앞에서는 땅으로 가라앉아 화면을 막지 않는다
+                                    0.2032 면 이삭 끝(바람에 흔들린다), 0.1016 이면 이삭의 뿌리, 0.1116 이면 긴 잎의 위(둘은 흔들리지 않는다). 셋 다 눈앞에서는 땅으로 가라앉아 화면을 막지 않는다
   shaders/core/particle.fsh       바닐라의 입자 셰이더에, 렌즈 바로 앞을 지나는 입자가 점점이 사라지는 것을 더한 것(꽃잎 한 장이 화면의 5분의 1을 덮는 분홍 조각으로 보였다)
+  shaders/include/oit.glsl        바닐라의 파일에 모드 소듐을 위한 함수를 더한 것. 소듐이 없으면 바닐라와 같다
+  pack.mcmeta 의 sodium 칸        소듐이 켤 때마다 띄우는 비호환 알림을 없앤다
+
+모드 소듐(Sodium)은 블록을 제 셰이더로 그려서 core/terrain.vsh 를 읽지 않는다. 소듐의 셰이더를 고쳐 넣으면 소듐이 판을 올릴 때 지형이 깨지므로, 소듐의 이름을 하나도 쓰지 않고 셋으로 같은 그림을 낸다.
+  바람          이삭의 그림이 스스로 휜다(textures/block/reed_wind_*, 열세 장). 바닐라에서는 terrain.vsh 가 같은 그림의 위쪽에 있는 멈춘 이삭으로 되돌리고 정점을 흔든다
+  눈앞의 억새   소듐의 프래그먼트 셰이더도 읽는 바닐라의 include/oit.glsl 에서 textureGrad · textureLod 를 감싼다. 억새의 텍셀은 색에 표식(MARK)이 있어 알아보고, 1.3칸 안에서 잎과 어두운 털부터 성겨져 0.7칸에서 다 사라진다
+  연못          같은 자리에서 물의 그림(회색에 알파 180)을 어둡게 한다. 셰이더가 자리를 모르므로 전장 밖의 물도 그렇다(이 맵의 물은 연못뿐이다)
+소듐이 그 파일을 더 읽지 않게 되면 눈앞의 억새가 남고 연못이 밝아질 뿐이다. 26.3 용 소듐 0.9.2 ~ 0.9.4 의 열두 판에서 컴파일해 보았다.
 
 글자 셰이더(core/text)에서 하늘의 카드를 안개와 밤의 어둠에서 빼는 부분은 tools/build_player_hud.py 에 있다.
 """
@@ -24,6 +32,7 @@ import argparse
 import io
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -84,17 +93,32 @@ RED = [(0, '#38100f'), (.35, '#781f1c'), (.6, '#b5362f'), (.85, '#e44f42'), (1, 
 LEAF = [(0, '#31322a'), (.5, '#6a6548'), (1, '#9c946c')]
 LEAF_RED = [(0, '#3c1612'), (.5, '#6b352b'), (1, '#a05a45')]
 D = 4                            # 모델 한 칸에 그림 몇 px
-ROOT, TIP = 0.1016, 0.2032       # 정점 높이의 표식(terrain.vsh)
+ROOT, TIP, BLADE = 0.1016, 0.2032, 0.1116       # 정점 높이의 표식(terrain.vsh): 이삭의 뿌리 · 이삭의 끝 · 긴 잎의 위
+NEAR = 0.0005                    # 표식으로 읽는 폭. 억새의 귀퉁이는 0.0001 안에 있고, 바닐라 블록의 꼭짓점과 흐르는 물의 귀퉁이는 모두 이 폭 밖에 있다
+# 고인 물의 윗면은 n/9 - 0.001블록이다(근원은 8). 표식에 걸리면 셰이더가 물을 이삭으로 알고 아틀라스의 다른 그림을 읽는다
+assert all(abs((n / 9 - .001) * 16 % 1 - m) > 3 * NEAR for n in range(1, 9) for m in (ROOT, TIP, BLADE)), '물의 윗면이 억새의 표식에 걸린다'
+POND = (0.80, 0.46, 0.30)        # 연못의 밤빛: 물의 색에 곱한다(terrain.vsh 와 oit.glsl 이 함께 쓴다)
+MARK = (101, 256, 179, 271, 110)  # 억새의 텍셀이 색에 지니는 표식(oit.glsl): (101 R + 256 G + 179 B) % 271 == 110. 비치는 곳이 있는 다른 블록 그림에는 이런 색이 없다
 SHAPES = 4
+BENT, BENT_H, LOOP = 56, 96, 76  # 흔들리는 이삭의 그림(reed_wind_*): 휘는 줄이 멈춘 줄보다 몇 px 아래인가 · 한 장의 높이 · 한 바퀴(틱)
+BENDS = 13                       # 휜 모습의 수
 HEIGHTS = ('tall', 'mid', 'low', 'stub')        # flower_amount 1 .. 4
 
 
-def plume(L, W, seed):
-    """이삭 하나(L × W px)의 밝기(0..1)와 자리: 줄기에서 차례로 갈라져 끝으로 쏠리는 가는 털"""
+def plume(L, W, seed, g=None):
+    """이삭 하나(L × W px)의 밝기(0..1)와 자리: 줄기에서 차례로 갈라져 끝으로 쏠리는 가는 털. g(-1 ~ 1) = 바람에 휜 모습: 끝이 들리고 짧아졌다가 눕고 길어진다"""
     r = np.random.default_rng(seed)
     v, a = np.zeros((W, L)), np.zeros((W, L), bool)
     c = (W - 1) * .56
     n = int(L * W / 15)
+
+    def bent(x, y):
+        if g is None:
+            return x, y
+        u, b, d = x / L, 3 + 7 * g, y - c
+        d = d * (1.1 if d < 0 else 1 - .05 * u * max(0, b)) + b * u ** 2    # 누울수록 아래쪽 털이 모인다. 넓이는 멈춘 모습과 비슷하게 남는다(들판이 성겨 보이지 않게)
+        lim = c - .4 if d < 0 else W - 1.4 - c                              # 칸의 가장자리에서 잘리지 않게
+        return x * (.97 + .03 * g), c + d / (1 + (abs(d) / lim) ** 6) ** (1 / 6)
     for _k in sorted(range(n), key=lambda _k: r.random()):
         s = r.random() ** .9 * .62
         side = r.choice((-1, 1), p=(.58, .42))
@@ -107,15 +131,36 @@ def plume(L, W, seed):
             t = q / m
             x = x0 + t * ln
             y = c + side * reach * (1 - (1 - t) ** 2) - .10 * W * math.sin(math.pi * min(1, x / L)) + .16 * W * max(0, x / L - .6) / .4
+            x, y = bent(x, y)
             i, j = int(round(x)), int(round(y))
             if 0 <= i < L and 0 <= j < W:
                 a[j, i] = True
                 v[j, i] = lit * (.72 + .30 * t) - (.10 if side > 0 else 0)
     for i in range(int(L * .80)):                       # 줄기
-        j = int(round(c - .10 * W * math.sin(math.pi * i / L)))
+        i, j = (int(round(q)) for q in bent(i, c - .10 * W * math.sin(math.pi * i / L)))
         a[j, i] = True
         v[j, i] = .34
     return v, a
+
+
+def marked(im, keep=()):
+    """불투명한 텍셀의 색을 표식(MARK)을 지닌 가장 가까운 색으로. 한 채널이 4 넘게 바뀌지 않는다. keep = 그대로 둘 네모 (x0, y0, x1, y1)"""
+    e = np.stack(np.meshgrid(*[np.arange(-4, 5)] * 3, indexing='ij'), -1).reshape(-1, 3)
+    e = e[np.argsort((e ** 2) @ (.30, .50, .20), kind='stable')]
+    a = np.asarray(im).astype(int)
+    m = a[..., 3] > 0
+    for x0, y0, x1, y1 in keep:
+        m[y0:y1, x0:x1] = False
+    near = {}
+    for y, x in zip(*np.nonzero(m)):
+        c = tuple(a[y, x, :3])
+        if c not in near:
+            q = e + c
+            ok = ((q @ MARK[:3]) % MARK[3] == MARK[4]) & ((q >= 0) & (q <= 255)).all(1)
+            near[c] = q[np.argmax(ok)]
+            assert ok.any(), c
+        a[y, x, :3] = near[c]
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
 def reed_sheet(red):
@@ -155,6 +200,36 @@ def reed_sheet(red):
     return Image.fromarray(im, 'RGBA')
 
 
+def reed_wind(red):
+    """이삭이 바람에 휘는 그림: 세로로 BENDS 장, 한 장 = 위의 48줄은 reed_sheet 그대로, BENT 줄부터 휜 이삭 둘. 정점을 흔드는 terrain.vsh 를 쓰지 않는 모드(소듐)에서는 이것이
+    바람이고, 바닐라에서는 셰이더가 BENT 줄 위의 멈춘 이삭으로 되돌린다"""
+    still = np.asarray(reed_sheet(red))[:48]
+    im = np.zeros((BENDS * BENT_H, 16 * D, 4), np.uint8)
+    w, h = int(10.5 * D), int(4.5 * D)
+    for i in range(BENDS):
+        o = im[i * BENT_H:(i + 1) * BENT_H]
+        o[:48] = still
+        for y, seed in ((BENT, 1), (BENT + h, 5)):
+            v, a = plume(w, h, seed, 2 * i / (BENDS - 1) - 1)
+            o[y:y + h, :w][a] = np.concatenate([ramp(RED if red else SILVER, v)[a], np.full((a.sum(), 1), 255)], 1).astype(np.uint8)
+    return marked(Image.fromarray(im, 'RGBA'), [(0, i * BENT_H, 16 * D, i * BENT_H + 48) for i in range(BENDS)])
+
+
+def wind_order(k):
+    """reed_wind 의 차례(.mcmeta): 한 바퀴 LOOP 틱 = 1.9초 물결 둘 + 1.27초 물결 셋. k = 억새의 모양: 모양마다 1.9초 물결의 4분의 1씩 늦다(함께 흔들리면 들판이 한 박자로 끄덕인다)"""
+    q = np.arange(LOOP) / LOOP - .125 * k
+    g = np.sin(4 * np.pi * q) + .45 * np.sin(6 * np.pi * q + .7 * k)
+    at = ((g - g.min()) / (g.max() - g.min()) * (BENDS - 1)).round().astype(int).tolist()
+    assert set(at) == set(range(BENDS)), k                    # 쓰지 않는 장이 있으면 게임이 기록에 경고를 남긴다
+    order = []
+    for i in at:
+        if order and order[-1]['index'] == i:
+            order[-1]['time'] += 1
+        else:
+            order.append({'index': i, 'time': 1})
+    return {'animation': {'width': 16 * D, 'height': BENT_H, 'frames': order}}
+
+
 def element(fr, to, faces, rot=None, up=True):
     e = {'from': [round(float(x), 4) for x in fr], 'to': [round(float(x), 4) for x in to], 'faces': faces}
     if rot:
@@ -164,8 +239,8 @@ def element(fr, to, faces, rot=None, up=True):
     return e
 
 
-def reed_model(cls, k, tex):
-    """억새 한 칸. +x 가 바람이 가는 쪽(동), y 가 위. 이삭 하나 = 엇갈린 판 둘"""
+def reed_model(cls, k, tex, wind):
+    """억새 한 칸. +x 가 바람이 가는 쪽(동), y 가 위. 이삭 하나 = 엇갈린 판 둘. tex = 잎과 짚의 그림, wind = 이삭의 그림"""
     r = np.random.default_rng(1000 * HEIGHTS.index(cls) + k)
     out = []
     #        이삭 수, 뿌리 높이, 길이, 끝이 뿌리보다 얼마나 높나
@@ -182,17 +257,17 @@ def reed_model(cls, k, tex):
         # 표식: 뿌리는 정수 + 0.1016, 끝은 거기서 정수 + 0.1016 더 위 = 정수 + 0.2032. 폭의 절반이 높이로 2칸이 되게 폭을 정하므로 네 귀퉁이가 모두 표식을 지닌다
         th = math.degrees(math.asin((int(r.choice(js)) + ROOT) / ln))
         w = 4 / math.cos(math.radians(th))
-        v0 = 0 if r.random() < .5 else 4.5
-        uv = [0, v0, 10.5, v0 + 4.5]
+        v0 = BENT + (0 if r.random() < .5 else 4.5 * D)
+        uv = [0, round(v0 * 16 / BENT_H, 5), 10.5, round((v0 + 4.5 * D) * 16 / BENT_H, 5)]
         # 기울기를 먼저, 그다음 좌우로 돌린다(Ry · Rz). 게임의 차례(Rz · Ry · Rx)로 옮긴 세 각
         q, p = math.radians(yaw), math.radians(th)
         ax = math.atan2(math.sin(q) * math.sin(p), math.cos(q))
         ay = math.asin(math.sin(q) * math.cos(p))
         az = math.atan2(math.sin(p), math.cos(q) * math.cos(p))
         rot = {'origin': [round(x, 4), round(y, 4), round(z, 4)], 'x': round(math.degrees(ax), 4), 'y': round(math.degrees(ay), 4), 'z': round(math.degrees(az), 4)}
-        out.append(element((x, y - w / 2, z), (x + ln, y + w / 2, z), {'north': {'uv': [uv[2], uv[1], uv[0], uv[3]], 'texture': '#t'}, 'south': {'uv': uv, 'texture': '#t'}}, rot))
-        out.append(element((x, y, z - w / 2), (x + ln, y, z + w / 2), {'up': {'uv': uv, 'texture': '#t'}, 'down': {'uv': [uv[0], uv[3], uv[2], uv[1]], 'texture': '#t'}}, dict(rot)))
-    h = {'tall': 11, 'mid': 7, 'low': 5, 'stub': 5}[cls] + ROOT
+        out.append(element((x, y - w / 2, z), (x + ln, y + w / 2, z), {'north': {'uv': [uv[2], uv[1], uv[0], uv[3]], 'texture': '#p'}, 'south': {'uv': uv, 'texture': '#p'}}, rot))
+        out.append(element((x, y, z - w / 2), (x + ln, y, z + w / 2), {'up': {'uv': uv, 'texture': '#p'}, 'down': {'uv': [uv[0], uv[3], uv[2], uv[1]], 'texture': '#p'}}, dict(rot)))
+    h = {'tall': 11, 'mid': 7, 'low': 5, 'stub': 5}[cls] + BLADE
     u = 8 if cls in ('stub', 'low') else 0
 
     def pair(a, b):
@@ -203,7 +278,7 @@ def reed_model(cls, k, tex):
     q = [q[2], q[1], q[0], q[3]] if k & 1 else q
     q = [q[0], q[3], q[2], q[1]] if k & 2 else q
     out.append(element((0, .25, 0), (16, .25, 16), {'up': {'uv': q, 'texture': '#t'}}))
-    return {'ambientocclusion': False, 'textures': {'t': tex, 'particle': tex}, 'elements': out}
+    return {'ambientocclusion': False, 'textures': {'t': tex, **({'p': wind} if n else {}), 'particle': tex}, 'elements': out}
 
 
 # ------------------------------------------------------------------ 벚꽃 · 장대 · 댓잎
@@ -538,7 +613,15 @@ void main() {
 '''
 
 # ------------------------------------------------------------------ 셰이더: 바닐라 26.3 의 core/terrain.vsh + 억새의 바람
-TERRAIN_VSH = '''#version 330
+NUMBERS = {'ROOT': ROOT, 'TIP': TIP, 'BLADE': BLADE, 'NEAR': NEAR, 'BENT': BENT, 'POND': 'vec3(%.2f, %.2f, %.2f)' % POND, **dict(zip('ABCMK', MARK))}
+
+
+def fill(text):
+    """셰이더의 글에서 @이름@ 을 위의 수로"""
+    return re.sub(r'@(\w+)@', lambda m: str(NUMBERS[m[1]]), text)
+
+
+TERRAIN_VSH = fill('''#version 330
 #extension GL_ARB_separate_shader_objects : require
 
 #include <minecraft:fog.glsl>
@@ -575,15 +658,18 @@ void main() {
     vec3 rlkAt = Position + vec3(ChunkPosition);
     vec3 rlkTint = vec3(1.0);
     if (Color.b > Color.r * 3.0 && Color.b > Color.g * 1.6 && rlkAt.x > 831.0 && rlkAt.x < 930.0 && rlkAt.z > -42.0 && rlkAt.z < 58.0) {
-        rlkTint = vec3(0.80, 0.46, 0.30);
+        rlkTint = @POND@;
     }
     // rlk: the reeds (minecraft:pink_petals, models rlk:block/reed/*, tools/build_field_rp.py). Their vertices carry a mark in the height: fraction of a
-    // model pixel 0.2032 = the free end of a plume (it sways), 0.1016 = its root and the top of the leaves; both sink into the
-    // ground near the lens. 632 and 923 whole waves in the 24000 ticks of GameTime: 1.90 s and 1.30 s, no jump at the wrap.
+    // model pixel @TIP@ = the free end of a plume (it sways), @ROOT@ = its root, @BLADE@ = the top of the leaves; all three sink into the
+    // ground near the lens. No other block comes closer to a mark than 0.001 (the top of still water: 0.003).
+    // 632 and 923 whole waves in the 24000 ticks of GameTime: 1.90 s and 1.30 s, no jump at the wrap.
     float rlkMark = fract(Position.y * 16.0);
     float rlkLit = 1.0;
-    bool rlkTip = abs(rlkMark - 0.2032) < 0.004;
-    if (rlkTip || abs(rlkMark - 0.1016) < 0.004) {
+    float rlkRow = 0.0;
+    bool rlkTip = abs(rlkMark - @TIP@) < @NEAR@;
+    bool rlkPlume = rlkTip || abs(rlkMark - @ROOT@) < @NEAR@;
+    if (rlkPlume || abs(rlkMark - @BLADE@) < @NEAR@) {
         pos.y -= 0.62 * (1.0 - smoothstep(0.8, 2.2, length(pos)));
         if (rlkTip) {
             vec3 at = rlkAt;
@@ -593,6 +679,10 @@ void main() {
             pos.x += 0.10 + 0.17 * g;
             pos.y -= 0.05 + 0.07 * g;
             rlkLit += 0.18 * g;
+        }
+        // the model shows the plumes that bend in the picture itself (the wind of a mod that leaves this file aside): back to the still ones, @BENT@ px above
+        if (rlkPlume) {
+            rlkRow = @BENT@.0 / float(TextureSize.y);
         }
     }
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
@@ -605,13 +695,87 @@ void main() {
     vertexColor = Color;
     #endif
     vertexColor.rgb *= rlkLit * rlkTint;
-    texCoord0 = UV0;
+    texCoord0 = UV0 - vec2(0.0, rlkRow);
 
     const float chunkFullyVisibleRange = 16.0;
     float dist = length(pos);
     chunkVisibility = mix(1.0, ChunkVisibility, clamp((dist - chunkFullyVisibleRange) / chunkFullyVisibleRange, 0.0, 1.0));
 }
-'''
+''')
+
+# ------------------------------------------------------------------ 셰이더: 바닐라 26.3 의 include/oit.glsl + 소듐의 지형 셰이더에 거는 갈고리
+OIT_GLSL = fill('''#ifndef MINECRAFT_OIT_GLSL
+#define MINECRAFT_OIT_GLSL
+
+#ifdef OIT
+    #include <minecraft:oit_common.glsl>
+
+    #if defined(OIT_TRANSMITTANCE) || defined(OIT_ACCUMULATE)
+        #include <minecraft:oit_depth_sample.glsl>
+    #endif
+
+    #if defined(OIT_DEPTH_BOUNDS)
+        #include <minecraft:oit_depth_bounds.glsl>
+    #elif defined(OIT_TRANSMITTANCE)
+        #include <minecraft:oit_add_transmittance.glsl>
+    #else
+        #include <minecraft:oit_sample.glsl>
+    #endif
+#endif
+
+void executeAlphaOnlyPhase(float deviceDepth, float alpha) {
+    #ifdef OIT_DEPTH_BOUNDS
+    if (alpha < 0.01) {
+        discard;
+    }
+    calculateDepthBounds(deviceDepth, alpha);
+    #elif defined(OIT_ADDITIVE)
+    // Additive surfaces do not occlude, so they contribute nothing to the transmittance function. Discard to avoid writing to those targets.
+    discard;
+    #elif defined(OIT_TRANSMITTANCE)
+    addTransmittance(1.0 - alpha);
+    #endif
+}
+
+// rlk: the mod Sodium draws the blocks with its own shaders and leaves core/terrain.vsh aside, but its fragment shader includes this file and then samples
+// the block atlas with textureGrad and textureLod. There the two calls go through the functions below. No shader of the game samples like that behind this
+// file (terrain.fsh does it in texture_sampling.glsl, which it includes earlier), so in the game itself nothing changes. No name of Sodium is used here.
+#ifdef ALPHA_CUTOUT
+// the pond: water is the only block texture that is grey with an alpha of 180. The same tint as in core/terrain.vsh
+vec4 rlkWater(vec4 c) {
+    if (ALPHA_CUTOUT < 0.1 && abs(c.a - 0.70588) < 0.002 && max(abs(c.r - c.g), abs(c.g - c.b)) < 0.002) {
+        c.rgb *= @POND@;
+    }
+    return c;
+}
+// the reeds right before the lens (their texels carry a mark in the colour: MARK in tools/build_field_rp.py) thin out hair by hair, the leaves and the dark
+// hairs first: whole at 1.3 blocks, gone at 0.7
+vec4 rlkGrad(sampler2D s, vec2 uv, vec2 dx, vec2 dy) {
+    float depth = 1.0 / gl_FragCoord.w;
+    if (ALPHA_CUTOUT > 0.1 && depth < 1.4) {
+        ivec3 t = ivec3(texelFetch(s, ivec2(uv * vec2(textureSize(s, 0))), 0).rgb * 255.0 + 0.5);
+        float dots = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        if ((@A@ * t.r + @B@ * t.g + @C@ * t.b) % @M@ == @K@ && 0.86 - 0.75 * float(max(t.r, max(t.g, t.b))) / 255.0 + 0.05 * dots >= smoothstep(0.6, 1.4, depth)) {
+            discard;
+        }
+    }
+    return rlkWater(textureGrad(s, uv, dx, dy));
+}
+vec4 rlkLod(sampler2D s, vec2 uv, float lod) {
+    return rlkWater(textureLod(s, uv, lod));
+}
+vec4 rlkGrad(sampler2DArray s, vec3 uv, vec2 dx, vec2 dy) {
+    return textureGrad(s, uv, dx, dy);
+}
+vec4 rlkLod(sampler2DArray s, vec3 uv, float lod) {
+    return textureLod(s, uv, lod);
+}
+#define textureGrad rlkGrad
+#define textureLod rlkLod
+#endif
+
+#endif
+''')
 
 
 def files():
@@ -624,10 +788,14 @@ def files():
     states = {}
     for red, facings in ((False, ('north', 'west')), (True, ('south', 'east'))):
         c = 'r' if red else 's'
-        out[f'{rlk}textures/block/reed_{c}.png'] = reed_sheet(red)
+        out[f'{rlk}textures/block/reed_{c}.png'] = marked(reed_sheet(red), [(42, 0, 64, 22)])
+        wind = reed_wind(red)
+        for k in range(SHAPES):
+            out[f'{rlk}textures/block/reed_wind_{k}_{c}.png'] = wind
+            js(f'{rlk}textures/block/reed_wind_{k}_{c}.png.mcmeta', wind_order(k))
         for a, cls in enumerate(HEIGHTS, 1):
             for k in range(SHAPES):
-                js(f'{rlk}models/block/reed/{cls}_{k}_{c}.json', reed_model(cls, k, f'rlk:block/reed_{c}'))
+                js(f'{rlk}models/block/reed/{cls}_{k}_{c}.json', reed_model(cls, k, f'rlk:block/reed_{c}', f'rlk:block/reed_wind_{k}_{c}'))
             for f in facings:
                 states[f'facing={f},flower_amount={a}'] = [{'model': f'rlk:block/reed/{cls}_{k}_{c}'} for k in range(SHAPES)]
         name = 'cherry_red' if red else 'cherry_moon'
@@ -662,6 +830,7 @@ def files():
         'snowy=true': [{'model': f'rlk:block/reed/earth_{k}', **({'y': y} if y else {})} for k in range(EARTHS) for y in (0, 90, 180, 270)]}})
     out[f'{mc}shaders/core/terrain.vsh'] = TERRAIN_VSH
     out[f'{mc}shaders/core/particle.fsh'] = PARTICLE_FSH
+    out[f'{mc}shaders/include/oit.glsl'] = OIT_GLSL
     providers = []
     for red in (False, True):
         for name, (_code, _blocks, size) in F.GLYPHS.items():
@@ -702,6 +871,17 @@ def main():
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(b)
             changed += 1
+    # 표식은 억새에만 있어야 한다: 비치는 곳이 있는 다른 블록 그림이 같은 색을 지니면 소듐에서 그 점이 눈앞에서 사라진다
+    for p in sorted(root.glob('*/textures/block/**/*.png')):
+        t = np.asarray(Image.open(p).convert('RGBA')).reshape(-1, 4).astype(int)
+        assert p.name.startswith('reed_') or (t[:, 3] == 255).all() or not ((t[t[:, 3] > 0][:, :3] @ MARK[:3]) % MARK[3] == MARK[4]).any(), f'억새의 표식과 같은 색: {p}'
+    # 소듐은 자기가 쓰지 않는 셰이더(terrain.vsh)가 든 리소스팩을 켤 때마다 붉은 알림을 띄운다. pack.mcmeta 의 이 칸에 적은 파일은 알림에서 빠진다
+    p = a.resourcepack / 'pack.mcmeta'
+    old = json.loads(p.read_text(encoding='utf-8'))
+    d = {**old, 'sodium': {'ignored_shaders': ['terrain.vsh']}}
+    if d != old:
+        p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+        changed += 1
     print(f'build_field_rp: {len(new)} files ({changed} changed)')
 
 

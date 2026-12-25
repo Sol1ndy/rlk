@@ -1,2 +1,0 @@
-execute if score #cavP cine matches ..344 run return run function rlk:char/cine/c/ending/b/332_344
-function rlk:char/cine/c/ending/b/345_468

@@ -19,9 +19,9 @@ two comment-only stubs. A trial merge of the two branches is clean and was teste
 | 0 – 24 | lane DM's kneel (their clock; knees 12, head 22, end pose 26) | `pose_on` |
 | 20 – 50 | the screen darkens: `title times 30 60 0` + the black glyph. Start = `#dmHead − #dthFadeBf` when lane DM's `#dmHead tmp` is in `load` (22 − 2 = 20), else `#dthFade` | `p1`, `fade_dark` |
 | 50, 52 | full black re-armed (`times 0 26 0` + the glyph) so that the move can never show | `fade_hold` |
-| 52 | under black: the death spot is remembered (`rlk:death ret`), the player is taken off the seat and moved to the room, the avatar is put in the middle (no gravity, no `rlk_body` tag), the room's UI is drawn. `dthP 2` | `enter` |
+| 52 | under black: the death spot is remembered (`rlk:death ret`), the player is taken off the seat and moved to the room, the avatar is put in the middle (no gravity, no `rlk_body` tag), the room's UI is drawn. (12-24f) The view turns to the pointer's middle here, 6 ticks before the pointer is seen: a look the client sent before that comes in late and must not count. `dthP 2` | `enter`, `player/ptr/on` |
 | 58 – 70 | the black lifts: `title times 0 0 12` only (on a showing title this restarts its fade-out from full) | `fade_lift` |
-| 58 – | (12-24e) the view turns to the front, the pointer appears in the middle and moves as the view turns; the picture itself stands still. No crosshair | `ptr_on`, `ptr` |
+| 58 – | (12-24e) the pointer appears in the middle and moves as the view turns; the picture itself stands still. No crosshair | `player/ptr/tick`, `show` |
 | 70 – | the button reacts (12-24e: from the last tick of the lift; before: 80): hover (scale 1.6 → 1.85 over 2 ticks, brighter plate, a tick sound), click | `ui_tick`, `click` |
 | press | 각성: deny sound + the actionbar line `아직 준비 중입니다`; nothing else changes | `awaken` |
 | press | 돌아가기: `dthP 3`, a soft sound, `times 10 40 0` + the glyph (black in 10 ticks) | `back` |
@@ -304,5 +304,5 @@ RLK_DEV=<dev> bash tools/dev/loadcheck.sh . <tag>
   `#dthOutH` · `#dthIn`(`load`); 「돌아가기」 = `player/on_respawn` → `player/hook_respawn`(나루카미 테스트 → 보스 테스트 → 런 → 로비).
   진짜 바닐라 사망(/kill · 공허)은 예전 길 그대로. 사망 공간: 113 188 0 … 127 202 10(로비 forceload 안), 엔티티 태그 `rlk_dth`.
 - the tunables table: the ten `#dth*` constants (section 1).
-- the font table: `rlk:fade` U+E110 (검은 화면 글리프; 셀 8 px, height 2048, ascent 1021); `rlk:death` U+E111 (12-24e: 가상 마우스 포인터).
+- the font table: `rlk:fade` U+E110 (검은 화면 글리프; 셀 8 px, height 2048, ascent 1021); `rlk:death` U+E111 (12-24e: 가상 마우스 포인터; 12-24f: 셀 250 px, height 10, ascent 8, 그림은 셰이더가 고른다).
 - the 각성 hook: `player/death/awaken` (지금은 거절음 + `아직 준비 중입니다`).

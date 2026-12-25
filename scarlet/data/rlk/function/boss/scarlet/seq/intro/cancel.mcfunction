@@ -9,6 +9,10 @@ scoreboard players set #sq_h hr 0
 scoreboard players set #mbCam mb 0
 function rlk:boss/scarlet/fx/hud/clear
 scoreboard players set @a[tag=player] hudHold 0
+execute if score #sq_skd hr matches 1 as @e[type=minecraft:item_display,tag=rlk_hr_part] run data merge entity @s {teleport_duration:1}
+execute if score #sq_skd hr matches 1 as @e[type=minecraft:item_display,tag=rlk_cine_part] run data merge entity @s {teleport_duration:1}
+function rlk:view/skip/off
+scoreboard players set #sq_skd hr 0
 stopsound @a[tag=player] * minecraft:item.elytra.flying
 kill @e[type=minecraft:item_display,tag=rlk_hr_sqp]
 kill @e[type=minecraft:text_display,tag=rlk_hr_in]

@@ -20,7 +20,8 @@ core contract says, the core parked; the F5 view and the lock of hr/h2/camsim.py
   stages  cs1 / repel on a stage at the centre and at radius 24 on four bearings (there the stage's forward is the arena
           centre), the intro and the ending on their own spot: every lens inside the walk disc, 0.2 b or more over the
           floor, in an air cell of the real arena; her feet and head in free cells inside the arena floor at every tick
-  skip    CS0 from five ticks of its window -> 1290, CS1 -> 566: the state after the jump = the uninterrupted run's
+  skip    (12-24f) 잠그는 장면 모두: 점프 키를 20틱 누르고 있으면 그다음 틱에 장면의 끝(seq.land_tick)에 서고, 끝난 뒤는 다 본 실행과 같다. 누른 채로 들어온 키,
+          중간에 놓은 키, Shift 는 아무 일도 하지 않는다
   life    every exit path of every locked sequence: the end, cancel at any tick, pause and resume (death, Ronova's revive),
           /reload, relog, the live and the idle stand killed, the framework's cleanup, uninstall: the player released,
           no stand, stage, prop or flag left; 멈춤이 끝나 장면이 이어지면 바로 다시 잡히고, 신호는 제 틱에 온다; the developer mode (never locked);
@@ -102,9 +103,11 @@ CUTS = {
     'ending': [(0, 1), (54, 2), (94, 1), (122, 2), (132, 1), (145, 2), (158, 1), (169, 2), (190, 1), (206, 2), (222, 1), (240, 2), (256, 1), (274, 2), (292, 1), (306, 2), (378, 1),
                (420, 2), (470, 1), (556, 2), (616, 1), (700, 2), (846, 1), (882, 2), (910, 1), (1072, 2), (1212, 1)],
 }
-LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 140, 'lead5': 116, 'lead_re': 60, 'ending': 1372, 'last': 140}
-LOCK = {'intro': (0, 1440), 'cs1': (0, 720), 'repel': (0, 140), 'last': (0, 141), 'ending': (0, 1388)}      # the ending: the core ends it at 1372, its lock runs on under the black
+LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 148, 'lead5': 116, 'lead_re': 60, 'ending': 1372, 'last': 140}
+LOCK = {'intro': (0, 1440), 'cs1': (0, 720), 'repel': (0, 148), 'last': (0, 141), 'ending': (0, 1388)}      # the ending: the core ends it at 1372, its lock runs on while the lens goes home
 LOCK['last'] = (0, 141)                                         # its last tick (140) is the ending's first: held in it too
+END = {n: LOCK[n][1] for n in ('intro', 'cs1', 'repel', 'ending')} | {'last': 140}      # the tick a scene ends in
+HOLD = 20                                                       # ticks the jump key is held for a skip (rlk:view/skip/tick)
 LINE_T = {'intro': {1: 258, 2: 340, 3: 462, 4: 540, 5: 690, 6: 872, 7: 938, 8: 986, 9: 1044, 10: 1140, 11: 1294},
           'cs1': {13: 110, 14: 232, 15: 586, 16: 634},
           'ending': {17: 420, 18: 486, 19: 628, 20: 716, 21: 910, 22: 1082, 23: 1230}}
@@ -119,10 +122,10 @@ COMES = {'intro': range(652, 668)}                              # I10: the guest
 COMES70 = {'ending': (169, 170, 171)}                           # the charge, both the second time: at 70 the two run in from the edges (171: his feet only); at 90 and 110 whole on every tick
 WIDE = {'cs1': range(640, 670)}                                 # line 16 (634-669) runs on over the petal and the field
 SOFT = set()                                                    # (scene, shot): one of its figures stands out of focus on purpose (F6)
-# (round W, T3-HAND-1: every hand-back to the fight under a short black: 1435 / 715 / 135)
-OVL = {'intro': [(0, 'black', 0, 34, 8), (1435, 'black', 3, 5, 5)], 'cs1': [(0, 'white', 0, 2, 2), (716, 'black', 2, 4, 3)],
-       'repel': [(0, 'white', 0, 1, 2), (135, 'black', 3, 5, 5)],
-       'ending': [(0, 'white', 0, 2, 1), (1366, 'black', 22, 24, 0)],
+# (12-24f, the user: no fade where a scene hands back: the lens goes home into the player's own view, test_home)
+OVL = {'intro': [(0, 'black', 0, 34, 8)], 'cs1': [(0, 'white', 0, 2, 2)],
+       'repel': [(0, 'white', 0, 1, 2)],
+       'ending': [(0, 'white', 0, 2, 1)],
        'lead60': [], 'lead5': [], 'lead_re': []}
 OVL['last'] = [(0, 'white', 0, 1, 2), (37, 'white', 0, 2, 0)]
 SIGS = {'last': [(97, 5)], 'repel': [(49, 1), (101, 2), (129, 3)], 'lead5': [(60, 4)], 'lead_re': [(10, 4)], 'lead60': [], 'intro': [], 'cs1': [],
@@ -189,7 +192,7 @@ def static():
         got = [(t, c) for t, c, _nm in TR[n].cuts()]
         ck(f'S2 {n}: the cut ticks and cameras of the design ({len(cuts)} shots)', got == cuts, str([x for x in got if x not in cuts]))
         ck(f'S2 {n}: consecutive shots alternate A / B', all(a[1] != b[1] for a, b in zip(got, got[1:])))
-    ck('S2 CS0 has 17 shots, I18 (the skip target) at 1290 on camera A',
+    ck('S2 CS0 has 17 shots, I18 at 1290 on camera A',
        len(CUTS['intro']) == 17 and TR['intro'].shot_at(1290).t == 1290 and TR['intro'].shot_at(1290).cam == 1)
     # (HF-B, HB-03) every locked start makes its stands at their first shots (mboss/cam/spawn_at, the rotation in the NBT),
     # never with the plain spawn at the stage marker
@@ -243,9 +246,7 @@ def static():
            not v, str(v[:4]))
     ck('S3 the sound list of the vanilla jar was there to check against', snd_ids is not None)
     titles = [(p.relative_to(SQ).as_posix(), ln) for p in files for ln in fn_lines(p) if re.search(r'(^| run )title ', ln)]
-    ck('S3 the only title commands of seq/**: the blank actionbar at a start; the skip prompt\'s action bar only when no camera '
-       'holds the player', all('actionbar ""' in ln or ('/skip' in r_ and 'unless entity @a[tag=player,tag=rlk_mb_camh]' in ln)
-                               for r_, ln in titles), str([x for x in titles if 'actionbar ""' not in x[1]][:3]))
+    ck('S3 the only title command of seq/** is the blank actionbar at a start', all('actionbar ""' in ln for _r, ln in titles), str([x for x in titles if 'actionbar ""' not in x[1]][:3]))
     ck('S3 the hudHold of every locked sequence, each tick', all(SEQ.HUD_HOLD in fn_lines(SQ / n / 'tick.mcfunction') for n in LOCKED)
        and not any(SEQ.HUD_HOLD in fn_lines(SQ / n / 'tick.mcfunction') for n in ('lead60', 'lead5', 'lead_re')))
     # lines: at their ticks, once: the kit's fx/hud/line {id} (the block with her name, tools/build_dialogue.py: what it shows and for
@@ -259,9 +260,8 @@ def static():
             why.append((n, allc))
     ck('S4 each line id with a text at its tick, once (1-11 intro, 13-16 cs1, 17-23 ending), by the kit\'s fx/hud/line; one without a '
        'text is not sent at all', not why, str(why[:2]))
-    if not api.CAM_TEXT:
-        cam = [(p.relative_to(SQ).as_posix(), ln) for p in files for ln in fn_lines(p) if 'camtx' in ln or 'mboss/cam/text' in ln]
-        ck('S4 the prompt has no text: seq/** never writes or draws the camera\'s text', not cam, str(cam[:3]))
+    cam = [(p.relative_to(SQ).as_posix(), ln) for p in files for ln in fn_lines(p) if 'camtx' in ln or 'mboss/cam/text' in ln]
+    ck('S4 seq/** never writes or draws a text of the camera', not cam, str(cam[:3]))
     ck('S4 the lines are api.LINES verbatim, their spans the design\'s',
        all(api.LINE_AT[i][2] == sp for i, sp in LINE_SPAN.items()) and set(api.LINES) >= set(LINE_SPAN)
        and all(kit['lines'][str(i)]['text'] == api.LINES[i] and kit['lines'][str(i)]['on_screen'] == sp for i, sp in LINE_SPAN.items())
@@ -285,30 +285,44 @@ def static():
                     if not any(f'rlk_mb_cam{sh.cam},limit=1] {{teleport_duration:{kf.dur}}}' in x for x in cl.get(kf.t - 1, [])):
                         dur_err.append((sh.name, kf.t, kf.dur))
                     cur = kf.dur
-                if sum('mboss/cam/fix' in x and f'rlk_mb_cam{sh.cam}' in x for x in cl.get(kf.t, [])) < 1:
+                if sum(f'mboss/cam/{"home" if kf.home else "fix"}' in x and f'rlk_mb_cam{sh.cam}' in x for x in cl.get(kf.t, [])) < 1:
                     dur_err.append((sh.name, kf.t, 'no placement'))
         ck(f'S6 {n}: each cut prepared (duration 0 three ticks ahead, the placement two ticks ahead), each segment\'s duration set '
            'the tick before its placement', not dur_err, str(dur_err[:4]))
-        chase = {t for sh in tr.shots for t0, t1, *_r, kind in sh.moves if kind == 'chase' for t in range(t0, t1)}
+        chase = {t for sh in tr.shots for t0, t1, *_r, kind in sh.moves if kind in ('chase', 'home') for t in range(t0, t1)}
         placed = sorted(t for t, ls in cl.items() if any('mboss/cam/fix' in x for x in ls))
         runs = [t for t in placed if t not in chase and t - 1 in placed and t + 1 in placed and (t - 1) not in chase]
-        ck(f'S6 {n}: no placement on three ticks running outside a chase ({len(placed)} placement ticks, {len(chase)} of a chase)',
+        ck(f'S6 {n}: no placement on three ticks running outside a chase and the way home ({len(placed)} placement ticks, {len(chase)} of a chase)',
            not runs, str(runs[:6]))
-    for n in ('intro', 'cs1'):
-        si = fn_lines(SQ / n / 'skipin.mcfunction')
-        shown = [x for x in si if 'camtx' in x or 'actionbar' in x or 'fx/hud/skip' in x]
-        ck(f'S7 {n}: the skip input is the jump key (never Shift), the core\'s Shift input rests (#skip hr -1), the prompt is api.SKIP_TEXT '
-           'with the player\'s own jump key (without a text: no prompt)',
-           any('predicate rlk:in_jump' in x for x in si) and not any('in_sneak' in x for x in si) and si[0] == 'scoreboard players set #skip hr -1'
-           and (any(api.SKIP_TEXT in x and ('key.jump' in x or not any(api.SKIP_KEY)) for x in shown) if api.SKIP_TEXT else not shown)
-           and not any('Shift' in x for x in si), str((si[:2], shown[:2])))
-        tk = fn_lines(SQ / n / 'tick.mcfunction')
-        ck(f'S7 {n}: tick calls skipin before its timeline and stops the tick of a skip there',
-           f'function rlk:boss/scarlet/seq/{n}/skipin' in tk and tk.index(f'function rlk:boss/scarlet/seq/{n}/skipin') < next(i for i, x in enumerate(tk) if '/k/' in x or '/kb/' in x))
+    # 건너뛰기 (12-24f): 장면은 키를 보지 않는다. 끝나기 전까지 틱마다 rlk:view/skip/tick 을 부르고, 1 이 온 다음 틱에 장면의 끝(seq.land_tick)에 선다
+    lib = {f: fn_lines(SQ / f'lib/{f}.mcfunction') for f in ('skipin', 'skipgo', 'landed')}
+    ck('S7 lib/skipin: rlk:view/skip/tick decides, or the tick a test has set (#skp hr)', lib['skipin'][-1] == 'return run function rlk:view/skip/tick' and len(lib['skipin']) == 2 and '#skp hr = #sq hr run return 1' in lib['skipin'][0],
+       str(lib['skipin']))
+    ck('S7 lib/skipgo: a tick ahead of the landing the parts of both models stop sliding', sum('{teleport_duration:0}' in x for x in lib['skipgo']) == 2 and 'scoreboard players set #sq_skd hr 1' in lib['skipgo'], str(lib['skipgo']))
+    for n in LOCKED:
+        tk, end, to = fn_lines(SQ / n / 'tick.mcfunction'), END[n], SEQ.land_tick(n)
+        ck(f'S7 {n}: it lands {end - to} ticks before its end', end - to == (1 if n == 'last' else 5))
+        go = [f'execute if score #sq_skd hr matches 1 run return run function {SEQ.SEQ}/{n}/skip',
+              f'execute if score #sq_skd hr matches 0 if score #sq hr matches ..{end - 6} if function {SEQ.SEQ}/lib/skipin run return run function {SEQ.SEQ}/lib/skipgo']
+        ck(f'S7 {n}: the tick asks up to {end - 6}, behind the lock and before the timeline, and a tick that skips plays nothing of the timeline',
+           all(x in tk for x in go) and tk.index(go[1]) == tk.index(go[0]) + 1 > next(i for i, x in enumerate(tk) if x.endswith(f'{n}/lock')) and tk.index(go[1]) < next(i for i, x in enumerate(tk) if '/k/' in x or '/kb/' in x), str(tk[:6]))
+        ls, off = fn_lines(SQ / n / 'skip.mcfunction'), 'function rlk:view/skip/off'
+        ck(f'S7 {n}: the landing sets #sq {to}, lets the parts slide again and leaves the prompt alone', f'scoreboard players set #sq hr {to}' in ls and sum('{teleport_duration:1}' in x for x in ls[-2:]) == 2 and off not in ls)
+        ck(f'S7 {n}: the prompt goes off at the end and at a cancel, and #sq_skd with it',
+           all(off in fn_lines(SQ / n / f'{f}.mcfunction') and 'scoreboard players set #sq_skd hr 0' in fn_lines(SQ / n / f'{f}.mcfunction') for f in (('cancel',) if n == 'last' else ('fin', 'cancel'))))
+        if n != 'last':
+            ck(f'S7 {n}: the landing lays no lens on the picture (it would be cut off at the release)', not any('rlk:lens_' in x for x in ls))
+            home = [x for x in fn_lines(SQ / n / 'lock.mcfunction') if x.endswith('run function rlk:mboss/cam/home')]
+            ck(f'S7 {n}: the tick after the landing takes the lens home, up to the release', len(home) == 1 and home[0].startswith(f'execute if score #sq_skd hr matches 99 if score #sq hr matches {to + 1} as ')
+               and any(x.startswith('data merge entity ') and x.endswith(f'{{teleport_duration:{end - to - 1}}}') for x in ls), str(home))
+        part = [x for x in ls if x.startswith('data merge entity ') and 'transformation' in x]
+        ck(f'S7 {n}: the landing sets every part of her model once, at once', len(part) == len({x.split()[3] for x in part}) == len(api.rig_manifest()['parts']) and all('interpolation_duration:0' in x for x in part), str(len(part)))
+    ck('S7 the lead-ins cannot be skipped', not any('skip' in ln for n in api.SEQS if n not in LOCKED for f in ('start', 'tick', 'cancel') for ln in fn_lines(SQ / n / f'{f}.mcfunction')))
+    ck('S7 seq/** reads no key itself', not [ln for p in files for ln in fn_lines(p) if 'predicate rlk:in_' in ln])
     now = 'execute at @s rotated as @s rotated ~ 0 run function rlk:boss/scarlet/rig/follow_now'
-    for rel in ('intro/skip', 'cs1/skip', 'cs1/start', 'repel/start', 'last/start', 'ending/start'):
+    for rel in ('intro/skip', 'cs1/skip', 'repel/skip', 'last/skip', 'ending/skip', 'cs1/start', 'repel/start', 'last/start', 'ending/start'):
         ls = fn_lines(SQ / f'{rel}.mcfunction')
-        tp_i = [i for i, x in enumerate(ls) if re.search(r'(seq/[a-z0-9]+/m/(mark|drop|lie|lay)$)|( run tp @s ~ ~ ~$)', x)]
+        tp_i = [i for i, x in enumerate(ls) if re.search(r'(seq/[a-z0-9]+/m/(mark|drop|lie|lay|end)$)|( run tp @s ~ ~ ~$)', x)]
         ck(f'S8 {rel}: her model follows an instant move of her body in the same tick (rig/follow_now at the body after it and '
            'after her turn)', tp_i and now in ls and ls.index(now) > tp_i[-1]
            and not any('rotate @s' in x for x in ls[ls.index(now):ls.index(now) + 1]), str(tp_i))
@@ -326,10 +340,23 @@ def static():
                     elif e and e[1] == 'add' and e[2] not in on:
                         on.append(e[2])
             want_ = [x for t0, x in PF.LENS[n] if t0 <= t][-1]
-            over = n == 'intro' and t >= PF.LENS[n][-1][0]
-            if t > 1 and not over and ([x for x in on if x.startswith('lens_') or x in PF.OWN] != on[:1] or (want_ and on[:1] != [f'lens_{want_}'])):
+            own, home = [x for x in on if x.startswith('lens_') or x in PF.OWN], not want_ and t >= PF.LENS[n][-1][0]      # (home: at the end nothing is out of focus, as in play)
+            if t > 1 and (own != ([] if home else on[:1]) or (want_ and on[:1] != [f'lens_{want_}'])):
                 bad.append((t, list(on)))
         ck(f'S9 {n}: one lens on every tick, the one of post.LENS, under every other effect', not bad, str(bad[:4]))
+        # S12 (12-24f, the user: no fade between a scene and play): the scene ends in the player's own view, in the colours of play
+        end = LOCK[n][1]
+        if n != 'last':                                             # (`last` ends in the ending)
+            t1, frame, back = SEQ.TRACKS[n].back
+            at = {k: [t for t, ls in sorted((SEQ.TRACKS[n].lines() if k == 'home' else tick_files(n)).items()) if any(f'mboss/cam/{k}' in x for x in ls)] for k in ('home', 'still', 'ready')}
+            K = SEQ.TRACKS[n].shots[-1].keys
+            ck(f'S12 {n}: the lens goes home before the release (its last step from {at["home"]}, the end {end}), the hidden avatar takes the place '
+               f'{at["still"]}, the rig shows a tick before', at['home'] == [t1] and t1 <= end - 2 and at['still'] == [end - 5] and at['ready'] == [end - 1]
+               and K[-1].home == frame and K[-1].at == end, str(at))
+            # its last step only rises, as fast as the client's own rise after the release begins (cam.HOME_RISE)
+            d = [b - a for a, b in zip(K[-2].eye[1:], K[-1].eye[1:])]; v = d[1] / (end - t1)
+            ck(f'S12 {n}: the last step of the lens is a rise of {v:.3f} b a tick and nothing else', max(abs(d[0]), abs(d[2])) < 1e-6 and .03 <= v <= .0507, str(d))
+            ck(f'S12 {n}: the colours of play lie on the picture in its last tick, no lens and no tilt', on == [{'intro': 'cs0', 'ending': 'talk_out'}.get(n, 'air_red')], str(on))
     # S10: the cards of the intro's set that are made a tick before their shot are unseen until its cut
     ks, bad = {}, []
     for t, lines in tick_files('intro').items():                # (the set's lines of a tick stand in m/set_<t>)
@@ -357,7 +384,7 @@ def static():
         ttl = [(p.relative_to(SQ).as_posix(), ln) for p in files for ln in fn_lines(p) if 'mboss/title' in ln]
         ck('S5 she has no name in the registry: no title is shown', not ttl, str(ttl[:3]))
     ck('S5 the crimson look request and the rig\'s P2 accents at cs1 626', has('cs1', 626, '#hrLook hr 2') and has('cs1', 626, 'rig/look/phase/p2'))
-    ck('S5 intro_end starts at 1290 (the skip target); the rock and the props go at 1052',
+    ck('S5 intro_end starts at 1290; the rock and the props go at 1052',
        has('intro', 1290, 'rig/play/intro_end') and has('intro', 1052, 'rig/look/props/none'))
 
 
@@ -381,8 +408,8 @@ def reveal():
     tr = TR['intro']
     band = [x for x in SEQ.SETS['intro'].cards if x.g == 'brim']
     eyes, mouth, near_b = {}, {}, []
-    for t in range(api.SKIP_T, 1350):
-        ct = t - api.SKIP_T
+    for t in range(api.INTRO_END_T, 1350):
+        ct = t - api.INTRO_END_T
         root, head, (ctr, n) = c['root'][ct], c['head'][ct], c['brim'][ct]
         eye_pt = tr.shot_at(t).at(t)[0]
         a = math.radians(root[3])
@@ -425,9 +452,9 @@ def reveal():
         w = v(lambda x, y: x - y, L, ctr)
         hh = dot(w, up)
         near_b.append(math.hypot(hh, max(0.0, math.dist(w, [u * hh for u in up]) - BR)))
-    lift0, lift1 = api.SKIP_T + api.ev('intro_end', 'brim'), api.SKIP_T + api.ev('intro_end', 'brim') + 16
-    ck(f'F3 I18 (HB-07): her eyes behind her brim from {api.SKIP_T} until the brim lifts ({lift0})',
-       all(eyes[t][0] for t in range(api.SKIP_T, lift0)), str([t for t in range(api.SKIP_T, lift0) if not eyes[t][0]][:6]))
+    lift0, lift1 = api.INTRO_END_T + api.ev('intro_end', 'brim'), api.INTRO_END_T + api.ev('intro_end', 'brim') + 16
+    ck(f'F3 I18 (HB-07): her eyes behind her brim from {api.INTRO_END_T} until the brim lifts ({lift0})',
+       all(eyes[t][0] for t in range(api.INTRO_END_T, lift0)), str([t for t in range(api.INTRO_END_T, lift0) if not eyes[t][0]][:6]))
     ck(f'F3 ... and seen once it has lifted ({lift1}-1349)', not any(eyes[t][1] for t in range(lift1, 1350)), str([t for t in range(lift1, 1350) if eyes[t][1]]))
     ck('F3 ... her mouth under the brim edge while she speaks before the lift (>= 20 ticks of 1294-1329)',
        sum(not mouth[t] for t in range(1294, lift0)) >= 20, str(sum(not mouth[t] for t in range(1294, lift0))))
@@ -440,6 +467,7 @@ def world(name, stage='c'):
     import sheets
     s, pl = Q.setup(DP)
     assert Q.fight(s), 'the fight did not start'
+    s.call('rlk:view/skip/off', C0)            # (the fight is parked in the entrance scene without its cancel: the prompt goes with it)
     if name == 'intro':
         b = H.body_of(s)
         b.pos = list(api.SEAT_POS)
@@ -558,7 +586,7 @@ def run():
             ck(f'R4 {tag}: the signals {SIGS[sn]}', sg == SIGS[sn], str(sg))
             ls = [(t, int(a['id'])) for t in sorted(by) for c, a in by[t]['kit'] if c == 'hud/line']
             ck(f'R4 {tag}: the lines at their ticks', sorted(ls) == sorted((t, i) for i, t in LINE_T.get(sn, {}).items() if api.LINES[i]), str(ls))
-            ck(f'R4 {tag}: no text of the camera but the skip prompt', not any(by[t]['text'] for t in by))
+            ck(f'R4 {tag}: no text of the camera', not any(by[t]['text'] or by[t]['hint'] for t in by))
             # her marks and the distances
             miss = [(t, f, round(stage_f(by[t])[1], 2)) for t, f in HER_F.get(sn, []) if t in by and by[t]['stage']
                     and (abs(stage_f(by[t])[1] - f) > 0.06 or abs(stage_f(by[t])[0]) > (0.21 if sn == 'last' else 0.06))]      # (`last`: a step beside the axis, her clip's ROOTS)
@@ -631,6 +659,8 @@ def run():
                 big = sorted({(t, x) for t in by if first_h is not None and first_h <= t <= last and by[t]['held']
                               for x in by[t].get('ghosts', []) if x[2] > L.CAM_GHOST_SCALE + 1e-9 or x[3]
                               or x[:2] not in (('husk', ('rlk_mb_body',)), ('mannequin', ('rlk_av',)))})
+                # (12-24f: in the last held tick the avatar has its own size again, mboss/cam/ready: the player sits down on it in the tick after)
+                big = [b_ for b_ in big if not (b_[0] == LOCK[sn][1] - 1 and b_[1] == ('mannequin', ('rlk_av',), 1.0, False))]
                 furn = sorted({x for t in by if first_h is not None and first_h <= t <= last and by[t]['held'] for x in by[t].get('furniture', [])})
                 ck(f'R15 {tag} (YC 1): on every held tick the living entities are the boss body and the avatar only, both at scale '
                    f'{L.CAM_GHOST_SCALE} and not glowing (whatever the client\'s textures are: 12 cm at their feet); no display of the fight in view',
@@ -678,8 +708,8 @@ def run():
                     if d > 1.06 * lens_reach(lens):
                         soft.append((r['sq'], r['shot'], lens, round(d, 1)))
             ck(f'F6 {key}: the figures a shot is about stand inside the reach of its lens (post.LENS)', not soft, str(soft[:6]))
-            # (round W, WC 7) on every held tick every text display that shows something (the skip prompt) rides the LIVE camera (the
-            # idle one stands somewhere in the world, its billboard text in the live picture)
+            # (round W, WC 7) on every held tick every text display that shows something rides the LIVE camera (the idle one stands
+            # somewhere in the world, its billboard text in the live picture)
             stray = []
             for sn_, by_ in parts.items():
                 stray += [(sn_, t, by_[t]['live'], by_[t].get('texts')) for t in sorted(by_) if by_[t]['held']
@@ -761,120 +791,110 @@ def stages():
 # ============================================================================================================ skip
 def state(s):
     """What a skip must reproduce (v_brief VC 8): her place and yaw, where her MODEL stands (the rig's follow), the live camera
-    and the picture the client has through it, the texts, the props and the seat rock, the stage, the actor's clock, the lock.
-    (The idle camera is prepared again before the next cut.)"""
+    and the picture the client has through it, the props and the seat rock, the stage, the lock."""
     b = H.body_of(s)
     live = s.sc('#mbCamId', 'mb')
     v = CS.client_view(s)
-    cam = next((e for e in s.ents if e.alive and f'rlk_mb_cam{live}' in e.tags), None)
-    tx = [next((x.data.get('text') for x in s.ents if x.alive and t in x.tags and cam is not None and x.data.get('riding') == cam.id), None)
-          for t in (CS.LINE_TAG, CS.HINT_TAG)]
     return dict(body=[round(v_, 2) for v_ in b.pos], yaw=round(b.rot[0] % 360, 1), live=live,
                 rig=None if s.rig_pos is None else [round(v_, 2) for v_ in s.rig_pos],
                 view=None if v is None else ([round(x, 2) for x in v[0]], [round(x, 2) for x in v[1]]),
-                on=CS.client_on(s) is not None and f'rlk_mb_cam{live}' in CS.client_on(s),
-                text=tx[0], hint=tx[1], cav=s.sc('#cavT', 'cine'), sq=s.sc('#sq', 'hr'),
-                stage=[(sorted(e.tags)[0], [round(x, 2) for x in e.pos], round(e.rot[0], 1)) for e in s.ents
-                       if e.alive and e.etype == 'marker' and ('rlk_hr_stage' in e.tags or 'rlk_hr_stage2' in e.tags)],
+                on=CS.client_on(s) is not None and f'rlk_mb_cam{live}' in CS.client_on(s), sq=s.sc('#sq', 'hr'),
+                stage=sorted((sorted(e.tags)[0], [round(x, 2) for x in e.pos], round(e.rot[0], 1)) for e in s.ents
+                             if e.alive and e.etype == 'marker' and ('rlk_hr_stage' in e.tags or 'rlk_hr_stage2' in e.tags)),
                 props=sorted(sorted(e.tags) for e in s.ents if e.alive and ('rlk_hr_sqp' in e.tags or 'rlk_hr_deco_seat_rock' in e.tags)),
                 held=CS.held(s))
 
 
-def lines_from(rec, name, t0):
-    """[(tick, line id)] of the lines started from t0 on."""
-    return [(r['sq'], int(a['id'])) for r in rec if r['seq'] == name and r['sq'] >= t0 for c, a in r['kit'] if c == 'hud/line']
-
-
 def skip():
-    for name in ('intro', 'cs1'):
-        to = api.SKIP[name]['to']
-        lo, hi = api.SKIP[name]['window']
-        ck(f'K0 {name}: the window {lo}..{hi} and the target {to} of hr_design §3',
-           (name, lo, hi, to) in (('intro', 20, 1270, 1290), ('cs1', 40, 560, 566)))
-        s, pl = world(name)
-        k0 = len(s.rec)
-        Q.play(s, name, until=lambda s: (s.sc('#sq', 'hr') or 0) >= to + 4)
-        ref = state(s)
-        ck(f'K0 {name}: in the full run at {to + 4} her model stands at her body and the client is on the live camera',
-           ref['rig'] == ref['body'] and ref['on'] and ref['view'] is not None, str(ref))
-        while s.drive is not None:                      # the reference run goes on to its end
+    def hold(s, pl, n):
+        """점프 키를 n 틱 누르고 있는다(장면이 그 전에 건너뛰면 그 틱에 그친다)."""
+        pl.data['keys'] = {'jump'}
+        for k in range(1, n + 1):
             CS.world(s)
+            if s.sc('#sq_skd', 'hr') == 1:
+                break
+        pl.data['keys'] = set()
+        return k
+
+    def close(a, b, eps=0.012):
+        """자리는 1/100칸까지 같으면 된다(그녀의 걸음은 1/1000칸으로 센다)."""
+        if isinstance(a, (list, tuple)):
+            return len(a) == len(b) and all(close(x, y, eps) for x, y in zip(a, b))
+        return abs(a - b) <= eps if isinstance(a, float) else a == b
+
+    def differ(a, b, but=()):
+        return [(k, a[k], b[k]) for k in a if k not in but and not close(a[k], b[k])]
+
+    for name in LOCKED:
+        end, to = END[name], SEQ.land_tick(name)
+        s, pl = world(name)
+        Q.play(s, name, until=lambda s: s.sc('#sq', 'hr') == to)
+        ref = state(s)
+        Q.go(s, end - to)
         ref_end = state(s)
-        ref_tail = lines_from(s.rec[k0:], name, to)
-        said = [i for i, t in LINE_T[name].items() if t >= to and api.LINES[i]]
-        ck(f'K0 {name}: the full run shows the lines after {to} that have a text ({said}), else nothing', [x for _t, x in ref_tail] == said, str(ref_tail))
-        hint0 = [r['hint'] for r in s.rec[k0:] if r['seq'] == name]
-        if api.SKIP_TEXT:
-            ck(f'K5 {name}: the prompt (api.SKIP_TEXT) on the live camera\'s hint text through the window {lo}..{hi}, nothing before '
-               'or after it; never the word Shift',
-               all(((api.SKIP_TEXT in (h or '')) == (lo <= t <= hi)) and 'Shift' not in (h or '') for t, h in enumerate(hint0)),
-               str([(t, h) for t, h in enumerate(hint0) if ((api.SKIP_TEXT in (h or '')) != (lo <= t <= hi))][:4]))
-        else:
-            ck(f'K5 {name}: no prompt is shown on any tick (api.SKIP_TEXT is empty)', not any(hint0), str([(t, h) for t, h in enumerate(hint0) if h][:4]))
-        for at in sorted({lo, lo + 37, (lo + hi) // 2, hi - 51, hi - api.SKIP_HOLD}):
+        ck(f'K0 {name}: played out it ends at {LEN[name]}', (name, end if name == 'last' else LEN[name]) in s.done or name == 'ending', str(s.done))
+        # (the lens of a skipped scene rises straight to the play lens, see cam.Track.land: near the one of the run played out; `last`: the camera of the ending is live already)
+        but = ('live', 'view') if name == 'last' else ('view',)
+        talk = [t + 12 for i, t in LINE_T.get(name, {}).items() if api.LINES[i]]
+        ats = sorted({1, 13, (end - 6) // 2, end - 6 - HOLD, *(x for x in talk[::3] if x < end - 6 - HOLD)})
+        for at in ats:
             s, pl = world(name)
             Q.play(s, name, until=lambda s: (s.sc('#sq', 'hr') or 0) >= at)
-            n0 = len(s.rec)
-            if at + 80 < hi:
-                # Shift is not the skip any more (it only makes the game drop the camera, which post gives back): nothing happens
-                pl.data['sneak'] = True
-                Q.go(s, 30)
-                pl.data['sneak'] = False
-                ck(f'K6 {name} at {at}: Shift held 30 ticks skips nothing; the client stays on the live camera',
-                   s.sc('#sq', 'hr') == at + 30 and all(r['con'] == r['live'] for r in s.rec[n0:]) and not any(c == 'hud/ovl' and a.get('g') == 'black' for r in s.rec[n0:] for c, a in r['kit']),
-                   f"{s.sc('#sq', 'hr')}")
-                pl.data['keys'] = {'jump'}
-                Q.go(s, api.SKIP_HOLD - 6)
-                pl.data['keys'] = set()
-                Q.go(s, 2)
-                ck(f'K6 {name} at {at}: the jump key released before {api.SKIP_HOLD} ticks: no skip, the count starts again',
-                   s.sc('#sq', 'hr') == at + 30 + api.SKIP_HOLD - 4 and (s.sc('#sq_sk', 'hr') or 0) == 0)
-            t_press = s.sc('#sq', 'hr')
-            pl.data['keys'] = {'jump'}
-            m0 = len(s.rec)
-            for _ in range(api.SKIP_HOLD + 3):
-                CS.world(s)
-                if (s.sc('#sq', 'hr') or 0) == to - 1:
-                    break
-            pl.data['keys'] = set()
-            held_t = len(s.rec) - m0
-            ov = [(a['g'], int(a['in']), int(a['hold']), int(a['out'])) for r in s.rec[m0:] for c, a in r['kit'] if c == 'hud/ovl'][-1:]
-            ck(f'K1 {name} at {t_press}: the jump key held {api.SKIP_HOLD} ticks skips (#sq = {to - 1}), under the black 0 / 20 / 6',
-               s.sc('#sq', 'hr') == to - 1 and held_t == api.SKIP_HOLD and ov == [('black', 0, 20, 6)], f"{s.sc('#sq', 'hr')} {held_t} {ov}")
-            sk = state(s)
-            ck(f'K1 {name} at {t_press}: in the tick of the skip her model stands at her body (no empty mark), the prompt and the line are gone, '
-               'the client is on the new live camera', sk['rig'] == sk['body'] and sk['hint'] in ('', None) and sk['text'] in ('', None) and sk['on'],
-               str(sk))
-            while s.drive is not None and (s.sc('#sq', 'hr') or 0) < to + 4:
-                CS.world(s)
+            t0, m0 = s.sc('#sq', 'hr'), len(s.rec)
+            n = hold(s, pl, HOLD + 5)
+            ck(f'K1 {name} at {t0}: the jump key held {HOLD} ticks is a skip', n == HOLD and (s.sc('#sq', 'hr'), s.sc('#sq_skd', 'hr')) == (t0 + HOLD, 1), f"{n} {s.sc('#sq', 'hr')} {s.sc('#sq_skd', 'hr')}")
+            CS.world(s)
             got = state(s)
-            ck(f'K1 {name} skipped at {t_press}: the state at {to + 4} = the uninterrupted run\'s (her place, yaw and model, the live camera '
-               f'and the client\'s picture, the texts, the props, the stage, the actor\'s clock, still locked)', got == ref,
-               f'{[(k, got[k], ref[k]) for k in got if got[k] != ref[k]]}')
-            kit_lines = [(r['sq'], a) for r in s.rec[m0 + held_t:] for c, a in r['kit'] if c in ('hud/line', 'hud/clear')]
-            ck(f'K1 {name} skipped at {t_press}: the skip takes the line off; the next line is one of the end part', not any(c and int(c.get('id', 0)) not in said for _t, c in kit_lines), str(kit_lines[:2]))
-            while s.drive is not None:
-                CS.world(s)
-            ck(f'K2 {name} skipped at {t_press}: it ends as the uninterrupted run (#sqdone at {LEN[name]}, the same end state)',
-               (name, LEN[name]) in s.done and state(s) == ref_end, str([(k, state(s)[k], ref_end[k]) for k in ref_end if state(s)[k] != ref_end[k]]))
-            tail = lines_from(s.rec[m0:], name, to)
-            ck(f'K2 {name} skipped at {t_press}: the lines from {to} on come as in the full run', tail == ref_tail, f'{tail[:3]} {ref_tail[:3]}')
-            rg = [r['sq'] for r in s.rec[n0:] if r['seq'] == name and r.get('rig') and r.get('body1') and math.dist(r['rig'], r['body1'][0]) > 1e-6]
-            ck(f'K2 {name} skipped at {t_press}: her model is at her body on every tick from the skip to the end (no pop)', not rg, str(rg[:6]))
+            ck(f'K1 {name} at {t0}: the next tick is {to}, as in the run that was played out (her place, yaw and model, the client\'s picture, the props, the stage, still locked)',
+               s.sc('#sq_skd', 'hr') == 99 and got['rig'] == got['body'] and got['on'] and not differ(ref, got, but), str(differ(ref, got, but)))
+            if name == 'last':
+                eye = CAM.to_world(SEQ.E1[0], {'ST': s.marker('rlk_hr_stage')})
+                ck(f'K1 last at {t0}: the picture is the ending\'s first one already', got['live'] == 1 and close(list(got['view'][0]), list(eye), 0.03), f"{got['view']} {eye}")
+            else:
+                ck(f'K1 {name} at {t0}: the lens stands near the one of the run that was played out', math.dist(got['view'][0], ref['view'][0]) < .3 and close(list(got['view'][1]), list(ref['view'][1]), 1.5), f"{got['view']} {ref['view']}")
+            kit_ = [(c, int(a.get('id', 0))) for r in s.rec[m0 + HOLD:] for c, a in r['kit'] if c in ('hud/line', 'hud/clear')]
+            ck(f'K1 {name} at {t0}: her line is gone and none follows', kit_[:1] == [('hud/clear', 0)] and not any(c == 'hud/line' for c, _i in kit_), str(kit_[:3]))
+            Q.go(s, end - to)
+            got = state(s)
+            ck(f'K2 {name} at {t0}: it ends {end - to} ticks after, as the run that was played out', s.sc('#sq', 'hr') == end and not differ(ref_end, got, ('live', 'view') if name == 'last' else ()), str(differ(ref_end, got)))
+            end_last(s, name)
             Q.go(s, 2)
             bad = [k for k, v in CS.clean(s).items() if not v]
-            ck(f'K3 {name} skipped at {t_press}: released, nothing left', not bad and not Q.leftovers(s), f'{bad} {Q.leftovers(s)}')
-        # the core's test hook (#skp hr = the tick to skip at) is honoured by the sequence's own input
+            ck(f'K3 {name} at {t0}: released, nothing left', not bad and not Q.leftovers(s), f'{bad} {Q.leftovers(s)}')
+        # 누른 채로 들어온 키 · 놓은 키 · Shift
         s, pl = world(name)
-        s.setsc('#skp', 'hr', lo + 60)
-        Q.play(s, name, until=lambda s: (s.sc('#sq', 'hr') or 0) >= to + 4, limit=lo + 80)
-        ck(f'K7 {name}: #skp hr {lo + 60} (the test commands) skips at that tick', s.sc('#sq', 'hr') == to + 4 and len(s.rec) < lo + 80,
-           f"{s.sc('#sq', 'hr')} {len(s.rec)}")
-    if api.rig_real():
-        ln = fn_lines(SQ / 'cs1/skip.mcfunction')
-        ck('K4 the CS1 skip moves her clip to tick 565 (the rig shows 566 next) and sets the discrete looks of 566',
-           'scoreboard players set @s hrRigT 565' in ln and all(any(f'rig/look/{x}' in l for l in ln) for x in
-                                                                ('sword/sheathed', 'hat/worn', 'scabbard/hip', 'props/none', 'face/smile')))
+        pl.data['keys'] = {'jump'}
+        Q.play(s, name, until=lambda s: (s.sc('#sq', 'hr') or 0) >= 40)
+        ck(f'K4 {name}: the key held down since before the scene does nothing', s.sc('#sq', 'hr') == 40 and s.sc('#sq_skd', 'hr') == 0)
+        pl.data['keys'] = set()
+        CS.world(s)
+        hold(s, pl, HOLD - 1)
+        CS.world(s)
+        pl.data['sneak'] = True
+        Q.go(s, HOLD + 4)
+        pl.data['sneak'] = False
+        ck(f'K4 {name}: neither does a key let go after {HOLD - 1} ticks, nor Shift', s.sc('#sq', 'hr') == 65 + HOLD and s.sc('#sq_skd', 'hr') == 0, f"{s.sc('#sq', 'hr')}")
+        n = hold(s, pl, HOLD)
+        ck(f'K4 {name}: ... and the next hold counts from its start', n == HOLD and s.sc('#sq_skd', 'hr') == 1)
+        # 끝나기 직전
+        s, pl = world(name)
+        Q.play(s, name, until=lambda s: s.sc('#sq', 'hr') == end - 5 - HOLD)
+        hold(s, pl, HOLD)
+        ck(f'K5 {name}: a hold that would be full at {end - 5} comes too late, the scene ends by itself', s.sc('#sq', 'hr') == end - 5 and s.sc('#sq_skd', 'hr') == 0)
+        # the test hook of the core (tests 35, 36, 42-44)
+        s, pl = world(name)
+        s.setsc('#skp', 'hr', 33)
+        Q.play(s, name, until=lambda s: s.sc('#sq_skd', 'hr') == 99, limit=60)
+        ck(f'K7 {name}: #skp hr 33 skips at that tick', s.sc('#sq', 'hr') == to and len(s.rec) and s.sc('#skp', 'hr') == 0, f"{s.sc('#sq', 'hr')}")
+    # 마지막 장면에서 누르고 있던 키로 엔딩까지 건너뛰지는 않는다
+    s, pl = world('last')
+    Q.play(s, 'last', then=('ending', None), until=lambda s: s.sc('#sq', 'hr') == 30)
+    pl.data['keys'] = {'jump'}
+    Q.go(s, HOLD + 60)
+    ck('K6 the key held on from `last` into the ending does not skip the ending', s.drive is not None and s.drive['name'] == 'ending' and s.sc('#sq_skd', 'hr') == 0 and 30 < s.sc('#sq', 'hr') < 70, f"{s.sc('#sq', 'hr')}")
+    pl.data['keys'] = set()
+    CS.world(s)
+    ck('K6 ... let go and held again it does', hold(s, pl, HOLD) == HOLD and s.sc('#sq_skd', 'hr') == 1)
 
 
 # ============================================================================================================ life
@@ -1019,7 +1039,7 @@ def life():
         Q.stop(s)
         s.call('rlk:mboss/uninstall', C0)
         clean_now(f'L9 {key} uninstall at {mid}: released, nothing left', s)
-        # sneaking through a stretch (the skip input): held all along
+        # sneaking through a stretch (Shift ends a spectate inside the game): held all along
         s, pl = start()
         pl.data['sneak'] = True
         k0 = len(s.rec)
@@ -1086,7 +1106,7 @@ def life():
         CS.world(s)
         t += 1
         held.append(CS.held(s))
-    ck('L13 the real core: the kill -> the ending runs under one lock (1372 t and on under the black), then the fight is over',
+    ck('L13 the real core: the kill -> the ending runs under one lock (1372 t and its tail), then the fight is over',
        (H.mb(s, '#mbLive') or 0) == 0 and 1383 <= sum(held) <= 1392 and all(held[:1370]), f'{sum(held)} of {t}')
     Q.go(s, 3)
     clean_now('L13 ... afterwards the player is released and nothing is left', s)
@@ -1209,11 +1229,10 @@ def _actor(root):
     man = SEQ.actor_man()
     if man:
         ck('A0 lane H3\'s manifest: the four clips with the sequences\' lengths; every call of the wiring exists as a function',
-           {c: man['clips'][c]['len'] for c in man['clips']} == {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372, 'last': 140}
+           {c: man['clips'][c]['len'] for c in man['clips']} == {'cs0': 1440, 'cs1': 720, 'repel': 148, 'ending': 1372, 'last': 140}
            and all((FR / f'char/cine/{c}.mcfunction').exists() for c in ('spawn', 'play', 'tick', 'face', 'stop')))
-        ck('A0 the skip targets and every clip end are sync ticks of the actor (a #cavT jump is exact there)',
-           1290 in man['clips']['cs0']['sync'] and 566 in man['clips']['cs1']['sync']
-           and all(man['clips'][c]['len'] in man['clips'][c]['sync'] and 0 in man['clips'][c]['sync'] for c in man['clips']))
+        ck('A0 the first and the last tick of every clip are sync ticks of the actor (a #cavT jump is exact there: a skip lands on the last one)',
+           all(man['clips'][c]['len'] in man['clips'][c]['sync'] and 0 in man['clips'][c]['sync'] for c in man['clips']))
         st = [t for t, ls in tick_files('intro').items() if any('grass_step' in ln and 'rlk_hr_stage' in ln for ln in ls)]
         ck('A0 CS0: the actor\'s step sounds on the manifest\'s footfalls', sorted(st) == sorted(man['clips']['cs0']['steps']), str(sorted(st)))
     clip_of = {'intro': 'cs0', 'cs1': 'cs1', 'repel': 'repel', 'last': 'last', 'ending': 'ending'}

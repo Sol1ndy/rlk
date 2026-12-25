@@ -12,4 +12,9 @@ execute if score @s pmTick matches 9 run return run function rlk:char/motion/c/p
 execute if score @s pmTick matches 10 run return run function rlk:char/motion/c/pdodge/f/10
 execute if score @s pmTick matches 11 run return run function rlk:char/motion/c/pdodge/f/11
 execute if score @s pmTick matches 12 run return run function rlk:char/motion/c/pdodge/f/12
-execute if score @s pmTick matches 13.. run return run function rlk:char/motion/c/pdodge/f/13
+execute if score @s pmTick matches 13 run return run function rlk:char/motion/c/pdodge/f/13
+execute if score @s pmTick matches 14 run return run function rlk:char/motion/c/pdodge/f/14
+execute if score @s pmTick matches 15 run return run function rlk:char/motion/c/pdodge/f/15
+execute if score @s pmTick matches 16 run return run function rlk:char/motion/c/pdodge/f/16
+execute if score @s pmTick matches 17 run return run function rlk:char/motion/c/pdodge/f/17
+execute if score @s pmTick matches 18.. run return run function rlk:char/motion/c/pdodge/f/18

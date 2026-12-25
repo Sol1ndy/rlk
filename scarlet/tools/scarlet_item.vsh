@@ -38,10 +38,13 @@ layout(location = 6) out vec2 texCoordGlint;
 
 // rlk: the glowing body of 홍련 (tools/build_scarlet_rig.mjs writes this file; api.glow_tint). Her glowing forms are told by the low three bits
 // of the tint: green 5, blue 3; red says how far she has fallen apart (0 whole .. 7 almost gone). Green 5, blue 4 is a card of her blade's light
-// (build_mboss_hr_fx.CARD: rlkGone 10). Every other item stays as the game draws it; in the death room all of them stand still in the picture
-// (room.glsl: tools/build_fade.py).
+// (build_mboss_hr_fx.CARD: rlkGone 10). A perfect dodge (tools/build_player_beat.mjs, tools/build_combat_fx.py) is told by two whole bytes, green 45 and:
+// blue 69 = the avatar in crimson (rlkGone 20), 61 = her blade, the brighter of the two (21); 77 + 8 k (the blade: 133) = the crimson leaves this part, from
+// the tick in red (game time mod 240) on, plus k / 2; 37 = a shred, a spark or a thread in the air about her (rlkGone 30).
+// Every other item stays as the game draws it; in the death room all of them stand still in the picture (room.glsl: tools/build_fade.py).
 layout(location = 7) out float rlkGone;
 layout(location = 8) out vec3 rlkPos;
+layout(location = 9) out vec4 rlkWine;      // the light on the avatar in crimson, its rim, how high in the part (0 .. 1), the ticks since it began to leave
 
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
@@ -83,6 +86,20 @@ void main() {
         lightMapColor = vec4(1.0);
         #endif
         rlkGone = 10.0;
+    }
+
+    rlkWine = vec4(0.0);
+    ivec3 tint = ivec3(Color.rgb * 255.0 + 0.5);
+    bool blade = tint.b == 61 || tint.b == 133, leaves = tint.b == 133 || (tint.b >= 77 && tint.b <= 125 && (tint.b - 77) % 8 == 0);
+    if (tint.g == 45 && (tint.b == 69 || tint.b == 37 || blade || leaves)) {
+        // a light of her own: from above, a little from the camera's left; a face seen from the side is brighter. It tells the shape at every time of day
+        vec3 n = normalize(Normal), eye = normalize(-Position), left = normalize(vec3(-eye.z, 0.0, eye.x) + 1.0e-5);
+        rlkWine.x = 0.50 + 0.36 * n.y + 0.13 * dot(n, left) + 0.07 * dot(n, eye) + (blade ? 0.16 : 0.0);
+        rlkWine.y = 1.0 - abs(dot(n, eye));
+        rlkWine.z = gl_VertexIndex % 4 == 0 || gl_VertexIndex % 4 == 3 ? 1.0 : 0.0;
+        rlkWine.w = leaves ? mod(GameTime * 24000.0 - float(tint.r) + 40.0, 240.0) - 40.0 - (blade ? 1.5 : 0.5 * float((tint.b - 77) / 8)) : -100.0;
+        vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, Normal, vec4(1.0, 1.0, 1.0, Color.a));
+        rlkGone = tint.b == 37 ? 30.0 : blade ? 21.0 : 20.0;
     }
 
     texCoord0 = UV0;

@@ -1,3 +1,5 @@
+# 박자(퍼펙트 패링 · 닷지)부터: 세워 둔 몹 · 기울인 부품 · 늘인 보간을 되돌린다(점수판과 표식이 남아 있을 때)
+function rlk:player/def/beat/end
 # 흐름(flow/uninstall): 자리 표시 몹 · 점수 · 저장소 · 청크 고정, 맵의 하늘 · 짓기 고리 멈춤(맵의 블록은 남음)
 function rlk:flow/uninstall
 # 중간보스: 전투 정리 · 보스바 · 점수 · 경기장 청크 고정 해제
@@ -22,6 +24,11 @@ data remove storage rlk:skill q
 data remove storage rlk:talk def
 data remove storage rlk:talk d
 data remove storage rlk:talk l
+# 컷신의 건너뛰기 표시(tools/build_skip.py)
+bossbar remove rlk:skip
+data remove storage rlk:skip hex
+data remove storage rlk:skip n
+data remove storage rlk:skip c
 kill @e[tag=rlk_plkb]
 kill @e[tag=rlk_plkb_source]
 scoreboard objectives remove pkbT
@@ -35,6 +42,7 @@ kill @e[tag=rlk_hb_fg]
 kill @e[tag=rlk_hb_num]
 function rlk:player/death/uninstall
 execute as @a[tag=player] run function rlk:view/post/clear
+execute as @a[tag=player] run function rlk:view/post/grade_off
 execute as @a[tag=player] if entity @e[tag=rlk_view,limit=1] run function rlk:view/teardown
 kill @e[tag=rlk_view]
 tag @a remove rlk_body
@@ -95,14 +103,9 @@ scoreboard objectives remove cbS
 scoreboard objectives remove cbX
 scoreboard objectives remove cbY
 scoreboard objectives remove cbZ
-team remove rlk_cbred
 kill @e[tag=rlk_cb_fx]
 kill @e[tag=rlk_dgo]
-# round V (lane VP): 박자 — 세워 둔 몹 · 기울인 부품 · 늘인 보간을 되돌리고(beat/end) 그 점수판 · 표식을 지운다
-function rlk:player/def/beat/end
-kill @e[type=minecraft:marker,tag=rlk_bt_pt]
-scoreboard objectives remove btD
-scoreboard objectives remove btD0
+# 박자의 나머지 점수판
 scoreboard objectives remove btTp
 scoreboard objectives remove dead
 scoreboard objectives remove def
@@ -153,7 +156,6 @@ scoreboard objectives remove hbW
 scoreboard objectives remove hbH
 scoreboard objectives remove hbM
 scoreboard objectives remove rlkLeave
-execute in minecraft:overworld run forceload remove 1000000 1000000
 # 아바타 리그(생성: tools/build_player_rig.mjs): 디스플레이 · 예약 · 점수(예전 판의 것까지)
 function rlk:char/motion/uninstall
 data modify storage rlk:config installed set value 0b

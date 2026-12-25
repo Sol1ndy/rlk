@@ -4,7 +4,7 @@
 //   beatClips()   dense clips of the avatar rig with the sword: pparry and pdodge (played by the runtime like any other clip:
 //                 build_player_runtime.mjs) and death (played by char/motion/death/run)
 //   buildBeat()   char/motion/beat/**: what player/def/beat/* calls - parry, dodge, wglow_on / _off (the sword glows yellow-white),
-//                 tint_on / _off (the red-pink body glow of the perfect dodge), off
+//                 tint_on / _out / _off (the crimson of the perfect dodge: tools/scarlet_item.vsh), off
 //                 char/motion/death/**: on / off (called by player/death/pose_on | pose_off) and a driver of its own, death/run,
 //                 scheduled every tick while the pose is on: the runtime (char/motion/tick) is off while the player is dead, and the
 //                 pose must also survive a rebuilt avatar and a /reload. dmOn 1 = the death has the rig: every entry of the runtime
@@ -245,31 +245,45 @@ export function buildBeat({fn, dpRoot, parts, uid, poseLine, nbtFeet, transform,
     '# the key keeps the rig (clips 1..4); the sword glows either way.',
     NOT_DEAD, `execute if score @s pmClip matches 1..4 run return run function ${M}/beat/wglow_on`,
     ...AIM_OFF, LOOK, `function ${M}/go/pparry`, `function ${M}/beat/wglow_on`].join('\n'));
-  fn('beat/dodge', [`${GEN}. @s = player, on the trigger tick of a perfect dodge (player/def/beat/start_d): the back handspring - launch, 360`,
-    '# degrees backward in 6 ticks, landed facing the attacker on tick 7 (clip pdodge) - and the red-pink body glow. Only over the dodge\'s own',
-    '# clips (8..10) or none: it is presentation and never cuts another action. The glow starts either way.',
+  fn('beat/dodge', [`${GEN}. @s = player, on the trigger tick of a perfect dodge (player/def/beat/start_d): the back flip (clip pdodge) - off the`,
+    '# ground in ticks 0-2, hanging in the slow world until 9, whipped round 10-13, landed facing the attacker on tick 14 - and the crimson.',
+    '# Only over the dodge\'s own clips (8..10) or none: it is presentation and never cuts another action. The crimson starts either way.',
     NOT_DEAD, 'scoreboard players set #pmK tmp 0', 'execute if score @s pmMoveLock matches 1 run scoreboard players set #pmK tmp 1',
     'execute if score @s pmClip matches 1.. unless score @s pmClip matches 8..10 run scoreboard players set #pmK tmp 1',
     `execute if score #pmK tmp matches 1 run return run function ${M}/beat/tint_on`,
     ...AIM_OFF, LOOK, `function ${M}/go/pdodge`, `function ${M}/beat/tint_on`].join('\n'));
   // Every write to a display that is not a pose carries a changed shadow_strength: a bare NBT write would replay its last interpolation
   // (Display.readAdditionalSaveData always re-sends start_interpolation; with a changed render property the client blends from what it shows).
-  const LIT = '{sky:15,block:9}';                      // the body's own light (tools/build_player_runtime.mjs: spawn_at)
+  const LIT = '{sky:15,block:13}';                     // the body's own light (tools/build_player_runtime.mjs: spawn_at)
   fn('beat/wglow_on', [`${GEN}. @s = player. The sword itself glows yellow-white (until beat/wglow_off).`, NOT_DEAD, 'scoreboard players set @s pbGlow 1',
     `data merge entity ${sword} {${GLOW},item:{components:{"minecraft:enchantment_glint_override":true}}}`].join('\n'));
   fn('beat/wglow_off', [`${GEN}. @s = player. The sword goes back to its own light.`,
     'execute unless score @s pbGlow matches 1 run return 0', 'scoreboard players set @s pbGlow 0',
     `data merge entity ${sword} {shadow_strength:1f,item:{components:{"minecraft:enchantment_glint_override":false}}}`,
     '# (it still glows red: char/motion/tint/red)', `execute unless score @s pmRed matches 2 run data modify entity ${sword} brightness set value ${LIT}`].join('\n'));
-  const TINT = 'Glowing:1b,glow_color_override:16747660,brightness:{sky:15,block:15},shadow_strength:0.99f,item:{components:{"minecraft:custom_model_data":{colors:[16755376]}}}';
+  // The crimson of a perfect dodge: not a tint that is multiplied in, but a mark. The item shader (tools/scarlet_item.vsh, "the avatar in crimson") knows the part by
+  // the green and blue byte of its colour and paints it anew from the brightness of its own picture; without that shader the part is simply red.
+  //   whole     (200, 45, 69), the sword (200, 45, 61): brighter
+  //   leaving   (game time mod 240, 45, 77 + 8 k): from that tick + k / 2 on the crimson leaves the part, from its lower end to its upper; the sword 133
+  // No outline: the ones of a burst skill (tint/hot) go as well and come back with tint_off.
+  const LEAVE = {right_shin: 0, left_shin: 0, right_leg: 2, left_leg: 2, right_forearm: 3, left_forearm: 3, weapon: 7, body: 4, right_arm: 5, left_arm: 5, head: 6};
+  const byte = n => ((n + 0.5) / 255).toFixed(6) + 'f';   // the client floors a colour given in floats
+  const mark = (c, sh) => `{Glowing:0b,shadow_strength:${sh}f,item:{components:{"minecraft:custom_model_data":{colors:[${c}]}}}}`;
   const UNTINT = 'Glowing:0b,shadow_strength:1f,item:{components:{"minecraft:custom_model_data":{colors:[16777215]}}}';
-  fn('beat/tint_on', [`${GEN}. @s = player. The perfect dodge\'s red-pink glow: every body part tinted, at full brightness and outlined in pink.`,
-    NOT_DEAD, 'scoreboard players set @s pbTint 1', `execute as ${SKIN} run data merge entity @s {${TINT}}`].join('\n'));
-  fn('beat/tint_off', [`${GEN}. @s = player. The red-pink glow goes (the landing, or the beat ended early).`,
+  fn('beat/tint_on', [`${GEN}. @s = player. The perfect dodge\'s crimson: the body and the sword, in this very tick.`,
+    NOT_DEAD, 'scoreboard players set @s pbTint 1', `execute as ${SKIN} run data merge entity @s ${mark(200 * 65536 + 45 * 256 + 69, 0.95)}`,
+    `data merge entity ${sword} ${mark(200 * 65536 + 45 * 256 + 61, 0.95)}`].join('\n'));
+  fn('beat/tint_out', [`${GEN}. @s = player. The crimson leaves her from the feet upwards (4.5 ticks; then beat/tint_off). A burst skill\'s`,
+    '# red under it is given back at once instead.', 'execute unless score @s pbTint matches 1 run return 0', `execute if score @s pmRed matches 1.. run return run function ${M}/beat/tint_off`,
+    'execute store result score #pmK tmp run time query gametime', 'scoreboard players set #a tmp 240', 'scoreboard players operation #pmK tmp %= #a tmp',
+    'execute store result storage rlk:pm wine.r float 0.003925 run scoreboard players get #pmK tmp', `function ${M}/beat/tint_out_m with storage rlk:pm wine`].join('\n'));
+  fn('beat/tint_out_m', ['# Internal (macro r = the red byte / 255).', ...parts.map(n => `$data merge entity ${uid(n)} ${mark(`[$(r)f,${byte(45)},${byte(77 + 8 * LEAVE[n])}]`, 0.94)}`)].join('\n'));
+  fn('beat/tint_off', [`${GEN}. @s = player. The body and the sword have their own colours again (the end of tint_out, or the beat ended early).`,
     'execute unless score @s pbTint matches 1 run return 0', 'scoreboard players set @s pbTint 0', `execute as ${SKIN} run function ${M}/beat/untint`,
-    '# (the red of a burst skill that is still on)', `execute if score @s pmRed matches 1.. run function ${M}/tint/show`].join('\n'));
+    '# (the red of a burst skill that is still on)', `execute if score @s pmRed matches 1.. run function ${M}/tint/show`,
+    `execute if score @s pmRed matches 2 run return run function ${M}/tint/blade`, `function ${M}/tint/sword`].join('\n'));
   fn('beat/untint', [`data merge entity @s {${UNTINT}}`, `data modify entity @s brightness set value ${LIT}`].join('\n'));
-  fn('beat/off', [`${GEN}. @s = player (player/def/beat/end): the sword's glow and the body's glow go.`, `function ${M}/beat/wglow_off`, `function ${M}/beat/tint_off`].join('\n'));
+  fn('beat/off', [`${GEN}. @s = player (player/def/beat/end): the sword's glow and the crimson go.`, `function ${M}/beat/wglow_off`, `function ${M}/beat/tint_off`].join('\n'));
 
   // ---- the death motion (char/motion/death/**) ----
   const death = beat.death, DL = death.length, marks = death.marks;

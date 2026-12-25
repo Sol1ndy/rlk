@@ -1,5 +1,5 @@
 # 사망 공간에서 플레이어를 한자리에 붙든다 (@s = 플레이어; player/death/enter 와 p2 · p3 의 매 틱). 보이지 않는 받침(rlk_dth_seat)에 앉아 있으면
-# 이동 · 점프 키가 클라이언트에서부터 듣지 않는다. 시선은 그대로 돌아간다(포인터를 움직인다: player/death/ptr). 이동 속도 0 으로 막지 않는다: 바닐라가 시야각까지
+# 이동 · 점프 키가 클라이언트에서부터 듣지 않는다. 시선은 그대로 돌아간다(포인터를 움직인다: player/ptr/tick). 이동 속도 0 으로 막지 않는다: 바닐라가 시야각까지
 # 좁혀 글과 버튼이 화면 밖으로 나간다.
 # 받침 y 196.55625 = 눈높이 196.62 - 0.06375 (크기 1/16 일 때 받침에서 눈까지: 1.62/16 - 0.6/16)
 execute unless entity @e[type=minecraft:item_display,tag=rlk_dth_seat,limit=1] in minecraft:overworld run summon minecraft:item_display 120.5 196.55625 3.5 {Tags:["rlk_dth","rlk_dth_seat"]}

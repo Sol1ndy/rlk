@@ -34,7 +34,7 @@ bash tools/dev/prof/srv.sh stop
   also prints the titles, subtitles and chat lines it receives.
 - `tick query` reports the last 100 server ticks: wait at least 110 ticks in a section before asking; when ticks are longer
   than 50 ms the window reaches back further in wall time.
-- scarlet/ pack scripts (gate 6, `scarlet/README.md` 7절): `s_scarlet.txt` (join, the 홍련 test fight with CS0 skipped, a timed
+- scarlet/ pack scripts (gate 6, `scarlet/README.md` 7절): `s_scarlet.txt` (join, the 홍련 test fight with CS0 skipped by the jump key, a timed
   fight section, `boss/test/kill` through the ending to `flow/on_clear`, then a second start and a vanilla death in it) and
   `s_scarlet_death.txt` (a death in the fight, the death room, 「돌아가기」, `/reload`). Pack copy: `bash tools/dev/prof/flow_copy.sh . <copy> 2680`
   (the flow markers and ten times the HP: the bot never parries or dodges). Fresh or built world: both scripts first wait for the map

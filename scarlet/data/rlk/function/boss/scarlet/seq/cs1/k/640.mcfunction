@@ -2,4 +2,5 @@
 posteffect remove @a[tag=player,limit=1] rlk:cs1_under
 posteffect remove @a[tag=player,limit=1] rlk:cs1_petal
 posteffect add @a[tag=player,limit=1] rlk:lens_wide
+posteffect add @a[tag=player,limit=1] rlk:air_red
 posteffect add @a[tag=player,limit=1] rlk:cs1_petal

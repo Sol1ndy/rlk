@@ -103,7 +103,7 @@ def lines_of(api, seq):
         if s == seq:
             out[i] = (t0, n)
         elif seq == 'intro' and s == 'intro_end':
-            out[i] = (t0 + api.SKIP_T, n)
+            out[i] = (t0 + api.INTRO_END_T, n)
     return out
 
 

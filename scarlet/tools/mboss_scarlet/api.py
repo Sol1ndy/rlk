@@ -10,10 +10,10 @@ Units: Python helpers take blocks / ticks / degrees; the framework boundary is t
 (atk 12 x dmgMul 135: raw = floor(0.162 x pct)).
 HR rebuild on the new combat (11-11; design tools/dev/plan/combat/hr_design.md, §5.1 = this file, owner lane H1; §8 wins).
 The H1 interface commit landed additively (the 11-06 module kept building):
-  final at once   the new names (GAUGE, BAL, PP_FLINCH, CUE_*, FLASH, PURPLE_LEAD, NP_OWN, BAL_OFF, STAGE_FMAX, CS0_*, SKIP,
+  final at once   the new names (GAUGE, BAL, PP_FLINCH, CUE_*, FLASH, PURPLE_LEAD, NP_OWN, BAL_OFF, STAGE_FMAX, CS0_*,
                   CONTACT, ACTOR_*, actor / actor_ready / cam_req, the kit names of lanes H1c / H2c), the 12 new fight clips
                   (CLIP_OWNER 'H1') and the whole sequence / cinematic contract of lane H2 / H2c: SEQS, SEQ_LEN, SEQ_ARGS,
-                  SEQ_CLIPS, SEQ_EXTRA, LINE_AT, MUSIC_AT, SKIP_T / SKIP_WINDOW, END_H, COUNTER_EV, the 8 cinematic rows of
+                  SEQ_CLIPS, SEQ_EXTRA, LINE_AT, MUSIC_AT, INTRO_END_T, SKIPS, END_H, COUNTER_EV, the 8 cinematic rows of
                   CLIPS_PLAN (CLIP_OWNER 'H2'), the registry numbers intro 1450 / death 1494, WARN_TEXT.
   H1's build      the pattern side (HITS with the P / N column, WEIGHTS, COOLDOWN, MID_MAX / MID_MIN, FAR_RULE, PAT_END, the
                   gauntlet scripts G1 / G2, CUT_IDS, BOLTS, JUDGE_T = REPEL_T, FAIL*_T, P1 / P2, TEST_IDS, PIP_RULE) and the
@@ -453,36 +453,21 @@ REVIVE = {'dist': 8.0, 'wait': 60}                # after the instant death: she
 # Switches (PLAN §0.1 questions 5-7; each one value here, the default the build proceeds with)
 ULT60_LETHAL = False      # A8 fail = the 500 per-mille hit (True: the instant death + the banner)
 ULT5_LETHAL = True        # A13 fail = the instant death (ult/fatal) + the banner
-# The shown texts of the module are LINES, SKIP_TEXT / SKIP_KEY, WARN_TEXT here and the names of the registry. An empty one is not
+# The shown texts of the module are LINES, WARN_TEXT here and the names of the registry. An empty one is not
 # drawn at all: no function, no call, no sound of its typing; a text put in here comes back with the next regeneration.
 WARN_TEXT = ''                # the instant-death warning (hr_design §2.4): bossbar rlk:hr_warn while a lethal gauntlet runs (lead5 + a13)
 WARN_HL = ('', '#FF3A55')     # white text, this word of it crimson ('' = none)
 END_PROFILE = 'std'       # CS4 profile (question 7); only std is built: short (~600 t) / full (~1500 t) = a request
 END_H = {'std': 1372}     # the ending's length H (= clip `ending`, hr_design §3.5); registry death = H + END_TAIL['len'] + 2
 # scarlet/ pack: the reward coda (화무십일홍 / 월하대작) is cut (hr_split.md: it becomes the flow's clear screen). The ending
-# holds its last frame (H_POSE: the rig and the actor hold a clip's last pose), the black comes in at H + black (in 6), the
-# lock is handed back under it at H + release, #sqdone at H + len; the framework's death finish (registry death) follows
-# under the black, then mboss/sp/won_kill: the clear title and F:flow/on_clear.
-END_TAIL = {'black': -6, 'release': 16, 'len': 16}
-END_BLACK = ('black', 22, 24, 0)  # K.ovl at H + END_TAIL['black']: a slow fade, opaque from H + 16 until the module cleanup clears it
-INTRO_SKIP = True         # hold the jump key (round V: Space; Shift ends a spectate) SKIP_HOLD t at any tick in SKIP_WINDOW -> black -> jump to SKIP_T (intro_end)
-SKIP_HOLD, SKIP_T, SKIP_WINDOW = 20, 1290, (20, 1270)
-# hr_design §3.0 / §3.2: CS0 and CS1 may be skipped (the jump key held SKIP_HOLD t inside the window -> ovl black, the jump to `to`)
-SKIP = {'intro': {'window': (20, 1270), 'to': 1290}, 'cs1': {'window': (40, 560), 'to': 566}}
-assert SKIP['intro'] == {'window': SKIP_WINDOW, 'to': SKIP_T}
-SKIP_TEXT = ''            # the skip prompt of CS0 / CS1, shown inside the window (top right of the picture); '' = no prompt, the skip works
-SKIP_KEY = ('', '')       # the control hint after it: the words before and after the player's own jump key (a keybind component)
-
-
-def skip_hint_c(col, font=''):
-    """the control hint (SKIP_KEY) as a text component: the player's own jump key, not the word Space; an empty one without words"""
-    f = f',font:"{font}"' if font else ''
-    if not any(SKIP_KEY):
-        return f'{{text:""{f}}}'
-    return f'{{text:"{SKIP_KEY[0]}",color:"{col}"{f},extra:[{{keybind:"key.jump"}},{{text:"{SKIP_KEY[1]}"}}]}}'
-
-
-SKIP_COLOR, SKIP_STEPS = '#A8A8B0', 4    # grey; brightens in four 5-t steps while held (fx/hud/skip {s:0..4}, s 5 clears)
+# holds its last frame (H_POSE: the rig and the actor hold a clip's last pose) while the lens goes over the actor's head into the player's view and she
+# goes with the petals (seq.py CRANE, GONE), the lock is handed back at H + release, #sqdone at H + len; the framework's death finish (registry
+# death) follows, then mboss/sp/won_kill: the clear title and F:flow/on_clear. Nothing falls over the picture (12-24f).
+END_TAIL = {'release': 16, 'len': 16}
+INTRO_END_T = 1290        # the intro's clock: its second clip (intro_end) starts here, right where the clip `intro` ends
+# 건너뛰기(12-24): 잠그는 장면 다섯(SKIPS)은 점프 키를 1초 누르고 있으면 장면의 끝으로 간다(seq.py `land_tick`, `landing`; 누른 시간과 오른쪽 위의 표시는
+# rlk:view/skip/**). 끝나기 SKIP_LAST 틱 전까지 채워야 한다.
+SKIPS, SKIP_LAST = ('intro', 'cs1', 'repel', 'last', 'ending'), 6
 P2_KIT = 'footage'        # question 5: the P1 kit with P2 recoveries + R1-R3 (all footage moves)
 # triggers (PLAN §4.3 A6, §4.7)
 # F1 (HR-38, lead decision 11-05): A6's P2 cooldown 340 -> 400 = PLAN §4.8's hard cap (at most one back-blink per 20 s);
@@ -556,13 +541,15 @@ SEQ_CONTRACT = 2          # seq.py declares `CONTRACT = 2` once it implements th
 SEQ_CLIPS = {'intro': ('intro', 'intro_end'), 'cs1': ('cs1',), 'lead60': ('lead60',), 'repel': ('repel',),
              'lead5': ('lead5',), 'lead_re': ('lead_re',), 'ending': ('ending',), 'last': ('last',)}
 SEQ_ARGS = {'lead_re': {'g': ('a8', 'a13')}}   # macro args of seq/<name>/start
-SEQ_EXTRA = {'intro': ('skip',), 'cs1': ('skip',)}   # seq/<name>/skip: the core calls it after SKIP_HOLD t of sneak (SKIP)
+SEQ_EXTRA = {n: ('skip',) for n in SKIPS}   # seq/<name>/skip: the state at the scene's end (seq.land_tick), at once
 # A sequence never calls core functions: it signals the core through the score SEQ_SIGNAL (objective OBJ, S2b's #sq_
 # prefix) = a SIG value in the tick of the beat; the core reads it right after seq/<name>/tick, applies it (an HP step:
-# COUNTER_PM[i - 1] via mboss/true_hit; refill: shield/arm; empty: the HP bar at 0 until she dies) and resets it to 0.
+# COUNTER_PM[i - 1] via mboss/true_hit; rest: the steps a skipped repel has not given yet; refill: shield/arm; empty: the HP bar at 0
+# until she dies) and resets it to 0.
 SEQ_SIGNAL = '#sq_sig'
-SIG = {'hp1': 1, 'hp2': 2, 'hp3': 3, 'refill': 4, 'empty': 5}   # repel: hp1-hp3 at COUNTER_EV; lead60 (tick 0) / lead5 / lead_re: refill; last: empty
-SEQ_LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 140, 'lead5': 116, 'lead_re': 60, 'ending': 1372, 'last': 140}
+SIG = {'hp1': 1, 'hp2': 2, 'hp3': 3, 'refill': 4, 'empty': 5, 'rest': 6}   # repel: hp1-hp3 at COUNTER_EV, rest at a skip; lead60 (tick 0) / lead5 / lead_re: refill; last: empty
+SEQ_HOLD = {'repel': 8}   # ticks a sequence goes on after her clip, which holds its last pose (= the idle's): the lens is on its way to the player's view
+SEQ_LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 148, 'lead5': 116, 'lead_re': 60, 'ending': 1372, 'last': 140}
 # hr_design §3.0-3.5 (lane H2): the stage, CS0's fixed stage, the contacts (stage frame ST(r, u, f), blocks), the actor
 STAGE_FMAX = {'cs1': 10, 'repel': 10, 'ending': 12}    # the stage's forward must pass mv/ok this far, else it faces C
 CS0_P0 = (881.28, 201.0, 25.55)                         # CS0 stage origin: start + CS0_WALK_BACK b toward SEAT_POS
@@ -638,7 +625,7 @@ CINE_WALKS = (('intro', 0, 110, 'I1 the actor walks into the arena'), ('intro', 
               ('ending', 10, 34, 'E1 her low cut in, the actor under it, she springs back'),
               ('ending', 92, 176, 'E3 / E4 the charge at each other from far off, set anew between its shots (her 110 / 150, the actor 122 / 142 / 161), then the coil'),
               ('ending', 1090, 1156, 'E16 she walks in for the greeting'))
-ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 140, 'ending': 1372, 'last': 140}   # H3: tools/player_motion/cine/<id>.json
+ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 148, 'ending': 1372, 'last': 140}   # H3: tools/player_motion/cine/<id>.json
 CINE_CUTS = (('cs1', 83, 84, 'S4 her mark is set nearer to him at the cut'), ('cs1', 219, 220, 'S6 the same'))   # a jump of the gap on a camera cut: no approach
 ACTOR_LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'ending_back': 6.0, 'ending_fwd': 6.6, 'last_fwd': 10.2, 'air': 7.0}   # the actor's displacement from the stage origin
 ACTOR_MANIFEST = _TOOLS / 'player_motion/cine/manifest.json'                      # H3 writes it
@@ -659,7 +646,8 @@ TEST_IDS = {1: 'a1', 2: 'a2', 3: 'a3', 4: 'a4', 5: 'a6', 6: 'a9', 7: 'a10', 8: '
             28: 'a13 with the gauge at 0 (last -> kill -> ending)', 29: 'a13 fail (instant death; test/defeat)',
             30: 'intro replay', 32: 'look crimson', 33: 'p2 now (skip cs1 / a8)', 34: 'HP = 5 % floor + 1',
             35: 'intro skip at tick 100', 36: 'cs1 skip at tick 100', 37: 'gauge = 50', 38: 'balance = 1',
-            39: 'knockdown', 40: 'skill cancel', 41: 'forced knockdown',
+            39: 'knockdown', 40: 'skill cancel', 41: 'forced knockdown', 42: 'repel skip at tick 60', 43: 'last skip at tick 60',
+            44: 'ending skip at tick 100',
             80: 'HP = next floor + 1', 99: 'hold'}
 TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월', 4: '월하 낙참 + 공중 원륜', 5: '후방 섬보',
                    6: '황광 원참', 7: '황광 낙참', 8: '쌍월참', 9: '원월 사연', 10: '돌진 삼월참', 11: '회전 월륜',
@@ -670,7 +658,8 @@ TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월'
                    27: '필살 · 자영 연참', 28: '필살 (실드 0칸 → 엔딩)', 29: '필살 실패 (즉사)', 30: '등장 다시',
                    32: '붉은 들판', 33: '2페이즈로', 34: '체력 = 5% + 1', 35: '등장 건너뛰기 (100틱)',
                    36: '60% 컷신 건너뛰기 (100틱)', 37: '게이지 가득', 38: '균형치 1칸',
-                   39: '넉다운', 40: '스킬로 끊기', 41: '강제 넉다운',
+                   39: '넉다운', 40: '스킬로 끊기', 41: '강제 넉다운', 42: '반격 장면 건너뛰기 (60틱)', 43: '마지막 반격 건너뛰기 (60틱)',
+                   44: '엔딩 건너뛰기 (100틱)',
                    80: '체력 = 다음 바닥 + 1', 99: '멈춤'}
 LOCK_IDS = tuple(i for i in sorted(TEST_IDS) if 1 <= i <= 18)
 # Her lines: the one table of what she says, word for word as in the original scenes ('' = no subtitle, no typing sound; the line keeps
@@ -688,11 +677,11 @@ LINES = {1: '꽃 속에 술 한 병 놓고,',  # CS0 the arrival: seated on the 
          8: '아름다운 곳이지 않나?',  # CS0: the field, no figure in the picture
          9: '신세진 것도 있겠다, 이 달 아래서...',  # CS0: she rises and walks up, the hat tipped
          10: '한 수 가르침을 청하고 싶네만.',  # CS0: the end of the walk, before the leap
-         11: '낭자 생각은 어떤가?',  # CS0: landed before the player, her eyes under the brim; the draw follows (a skip lands here)
+         11: '낭자 생각은 어떤가?',  # CS0: landed before the player, her eyes under the brim; the draw follows
          12: '거기가 아닐세.',  # the fight, pattern a6: right after her blink behind the player who cut at her
          13: '낭자, 대단하구만.',  # CS1 (60 % of her HP): thrown back, she stands and looks up
          14: '진심으로 가겠네.',  # CS1: she gets serious, the hand at the hat
-         15: '천지만물을 벤다는 건...',  # CS1: before the slash that turns the field crimson (a skip lands before it)
+         15: '천지만물을 벤다는 건...',  # CS1: before the slash that turns the field crimson
          16: '이런 것일세.',  # CS1: the slash itself
          17: '낭자, 여기까지 하세.',  # the ending: the duel is over, she sheathes the sword
          18: '대단하네, 좋은 수련이 되었어.',  # the ending: her face, right after 17
@@ -715,8 +704,6 @@ LINE_AT = {1: ('intro', 258, 54), 2: ('intro', 340, 60), 3: ('intro', 462, 60), 
 # verbatim (LINES stays whole). As the footage shows its long line as two subtitles (15 / 16).
 LINE_PAGES = {5: ('그리고 이제 친구가 와 주었으니', '월하독작이 아니라, 대작이 되겠구만.'),   # {id: (page, page, ...)}
               22: ('어디 보자,', '낭자네에선 이렇게 인사한다고 들었는데...')}
-# a text in the world, on the live camera (mboss_lib.cam_hint: the skip prompt): the sequences fill and clear it only then
-CAM_TEXT = bool(SKIP_TEXT)
 MUSIC_AT = {1: ('intro_end', 'music'), 2: ('cs1', 'music'), 3: ('ending', 'music')}   # api.music(ph) at these events
 
 # =============================================================================================
@@ -726,14 +713,15 @@ MUSIC_AT = {1: ('intro_end', 'music'), 2: ('cs1', 'music'), 3: ('ending', 'music
 OBJ = 'hr'
 CORE_FP = ('#ph', '#pat', '#pt', '#done', '#clk', '#rigc', '#rigt', '#sq', '#sqdone', '#hud', '#fl', '#tst', '#lock',
            '#last', '#last2', '#rear', '#far', '#dec', '#rec', '#hits', '#a6cd', '#gres', '#gk',
-           '#skip', '#warn', '#inv', LOOK_REQ)
+           '#warn', '#inv', LOOK_REQ)
 # I1 (request s3-5): S3's own fake players, folded in from s3lib.FP_EXTRA in the same order (s3lib.FP = CORE_FP; cleanup resets
 # exactly these, the build refuses any other '#name hr' of S3's files): temporaries, the constants #c<n> (CORE_CONSTS), the
-# floor / sequence / shield / kipup / revive / skip state, the AI's #ai_* and its per-pattern weights / cooldowns.
+# floor / sequence / shield / kipup / revive state, a test's skip (#skp), a skipped scene (#sq_skd: seq.SKIP_FP),
+# the AI's #ai_* and its per-pattern weights / cooldowns.
 CORE_CONSTS = (2, 3, 5, 6, 10, 64, 100, 577, 1000, 36000)
 CORE_FP += (('#t', '#t2', '#t3', '#t4', '#t5', '#cn1', '#cn1000') + tuple(f'#c{c}' for c in CORE_CONSTS)
             + ('#fl60', '#fl5', '#sqn', '#sqh', '#shb', '#grs', '#rvw', '#a6q', '#ctr', '#flq', '#h1', '#h2',
-               '#h3', '#h4', '#pipoff', '#lk', '#skp', '#rp', '#hp0')
+               '#h3', '#h4', '#pipoff', '#lk', '#skp', '#sq_skd', '#rp', '#hp0')
             # hr_design §1.2-1.5 (H1's build): #pp a perfect parry seen this tick, #ppf the PP flinch's ticks left, #ultq ult
             # follows the running rings, #hpp the player hits read this tick, #c30 / #c50 constants' helpers
             + ('#pp', '#ppf', '#ultq', '#hpp', '#grc')
@@ -1054,6 +1042,7 @@ KIT_PRESETS_HR = {
     'dash_petals': ['len'],   # 12-22f: the petals a dash stirs up along its way (len tenths)
     'light': ['r', 'c'],      # a pool of light on the ground (r tenths of a block; c 1 a cut, 2 a great one, 3 phase 2, 4 a parry): glow.py
     'cut_petals': [],         # the petals a cut throws up
+    'petals_gone': [],        # 12-24f: the end of the ending: she goes with the petals, from her feet up, carried off to the moon
     'halo': [],               # the glow behind her while the ghost cuts
     'ghost_in': [],           # the ghost gathers out of a ball of threads
     # the great attack
@@ -1252,12 +1241,11 @@ KIT_SOUND_RECIPES = {
 }
 KIT_SOUNDS = tuple(KIT_SOUND_RECIPES)
 # fx/hud/<name>: line {id} (LINES: rlk:view/talk/l/<id>, tools/build_dialogue.py), ovl {g,in,hold,out} (a full-screen title glyph;
-# vBig = in + hold + out), warn {on} (bossbar WARN_BOSSBAR: WARN_TEXT, WARN_HL), skip {s} (the intro prompt SKIP_TEXT +
-# skip_hint_c at brightness step s 0-4, hudHold 2; s 5 clears it), clear. Font FONT: glyph roots empty and unstyled,
-# every component names its font, the font ends with a minecraft:default reference. line, warn and skip are built only while
+# vBig = in + hold + out), warn {on} (bossbar WARN_BOSSBAR: WARN_TEXT, WARN_HL), clear. Font FONT: glyph roots empty and unstyled,
+# every component names its font, the font ends with a minecraft:default reference. line and warn are built only while
 # they have a text (HUD_TEXT): api.K gives '' for a call without one, so nothing calls a function that is not there.
-KIT_HUD = {'line': ['id'], 'ovl': ['g', 'in', 'hold', 'out'], 'warn': ['on'], 'skip': ['s'], 'clear': []}
-HUD_TEXT = {'line': any(LINES.values()), 'warn': bool(WARN_TEXT), 'skip': bool(SKIP_TEXT)}
+KIT_HUD = {'line': ['id'], 'ovl': ['g', 'in', 'hold', 'out'], 'warn': ['on'], 'clear': []}
+HUD_TEXT = {'line': any(LINES.values()), 'warn': bool(WARN_TEXT)}
 OVERLAYS = {'black': 0xEC10, 'pinkwhite': 0xEC12, 'magenta': 0xEC14,
             'white': 0xEC15}     # ~144 x 81 glyphs sized as Apep's
 VIG = 0xEC16                     # §7.4.5: the edge-only vignette glyph (centre clear) SR's hand-written item code titles
@@ -1386,8 +1374,6 @@ class _Kit:
             assert a.get('g') in OVERLAYS_PLAN, a
             if a['g'] in OVERLAYS_HR and not self.has('glyphs', a['g']):
                 return ''
-        if name == 'skip':
-            assert 0 <= int(a.get('s', -1)) <= 5, a
         if not HUD_TEXT.get(name, True):
             return ''
         return self._call('hud/', KIT_HUD, name, a)
@@ -1465,11 +1451,11 @@ class Pattern:
 class Service:
     """A sequence body (S2b's seq.py, written by S3's generator with Writer('S2b', OWN['S2b'])):
     seq/<name>/{start,tick,cancel} on clock #sq hr (0 at start, +1 before tick); sets #sqdone hr 1 at its end; cancel is
-    idempotent. start takes SEQ_ARGS[name] as macro args (lead_re {g:"a8"|"a13"}); intro and cs1 also have
-    seq/<name>/skip (SEQ_EXTRA, SKIP). The core owns invulnerability, cine, the phase switch, floors, the death finish, when a
-    sequence starts, the HP steps (the sequence marks COUNTER_EV, the core applies them) and the intro skip input; a
+    idempotent. start takes SEQ_ARGS[name] as macro args (lead_re {g:"a8"|"a13"}); the scenes of SKIPS also have
+    seq/<name>/skip (SEQ_EXTRA). The core owns invulnerability, cine, the phase switch, floors, the death finish, when a
+    sequence starts and the HP steps (the sequence marks COUNTER_EV, the core applies them); a
     sequence owns its clips, sounds, kit effects / props, lines (K.hud('line')), titles, overlays, push rings, the look
-    requests (arena_look), the body moves (mboss/mv/* + mv/ok) and the music line of its music event (music(ph)). The
+    requests (arena_look), the body moves (mboss/mv/* + mv/ok), the music line of its music event (music(ph)) and its skip. The
     reward coda (`event`) is cut in the scarlet/ pack."""
     name: str
     clip: tuple
@@ -1692,6 +1678,11 @@ def music(ph):
     return L.music(int(ph))
 
 
+def music_to(ph):
+    """music(ph) unless that phase already plays (a replay of the same phase would restart the track)."""
+    return f'execute unless score #mbMusPh mb matches {ph} run {music(ph)}'
+
+
 # FN-a / FN-c (S1, PLAN §7.1.3-7.1.5): the registry fields S1 adds (with their validation). scarlet/ pack: no FN-b reward
 # hook (rwHook false): the reward coda is cut, mboss/sp/won_kill shows the clear title (only with a winWord) and calls F:flow/on_clear.
 WIN_WORD = BOSS['winWord']
@@ -1759,7 +1750,7 @@ def _check_contract():
     for fp in (1, 2):
         assert all(k in WEIGHTS or k in TRIGGER_ONLY for k in FAR_RULE[fp]) and FAR_RULE['fallback'][1] in P1
     assert sorted(LINES) == list(range(1, 24)) and all(isinstance(x, str) and x == x.strip() for x in LINES.values())
-    assert all(isinstance(x, str) for x in (SKIP_TEXT, *SKIP_KEY, WARN_TEXT, *WARN_HL)) and WARN_HL[0] in WARN_TEXT
+    assert all(isinstance(x, str) for x in (WARN_TEXT, *WARN_HL)) and WARN_HL[0] in WARN_TEXT
     assert sorted(LINE_AT) == sorted(LINES), 'every line has a place'
     assert all(i in LINES and len(p) >= 2 and ' '.join(p) == LINES[i] for i, p in LINE_PAGES.items()), 'LINE_PAGES verbatim'
     for i, (where, t, hold) in LINE_AT.items():
@@ -1779,16 +1770,15 @@ def _check_contract():
     assert set(TEST_HELP_NAMES) == set(TEST_IDS)
     assert set(WEIGHTS) | set(TRIGGER_ONLY) <= keys and set(COOLDOWN) <= keys and set(WEIGHTS) & set(TRIGGER_ONLY) == set()
     assert set(SEQ_CLIPS) == set(SEQS) == set(SEQ_LEN) and all(c in CLIPS for cs in SEQ_CLIPS.values() for c in cs)
-    assert SEQ_LEN['intro'] == CLIPS['intro'][0] + CLIPS['intro_end'][0] <= BOSS['intro'] and SKIP_T == CLIPS['intro'][0]
+    assert SEQ_LEN['intro'] == CLIPS['intro'][0] + CLIPS['intro_end'][0] <= BOSS['intro'] and INTRO_END_T == CLIPS['intro'][0]
     assert SEQ_LEN['ending'] == CLIPS['ending'][0] == END_H['std'] and BOSS['death'] == END_H[END_PROFILE] + END_TAIL['len'] + 2
-    assert 0 < END_TAIL['black'] + END_BLACK[1] <= END_TAIL['release'] <= END_TAIL['len'], 'the hand-back under the opaque black'
+    assert 0 < END_TAIL['release'] <= END_TAIL['len']
     for s in ('cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'last'):
-        assert SEQ_LEN[s] == CLIPS[s][0], s
+        assert SEQ_LEN[s] == CLIPS[s][0] + SEQ_HOLD.get(s, 0), s
     assert len(CINE_CLIPS) == 9 and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 36
     assert sum(o == 'H1' for o in CLIP_OWNER.values()) == 12 and sum(o == 'H2' for o in CLIP_OWNER.values()) == 9
-    # hr_design §3: the skips, the counter events, the contacts and the actor clips against the sequence table
-    for name, sk in SKIP.items():
-        assert name in SEQ_EXTRA and 'skip' in SEQ_EXTRA[name] and 0 < sk['window'][0] < sk['window'][1] < sk['to'] < SEQ_LEN[name]
+    # hr_design §3: the counter events, the contacts and the actor clips against the sequence table
+    assert set(SKIPS) <= set(SEQS)
     assert [ev('repel', e) for e in COUNTER_EV] == [49, 101, 129]
     assert SEQ_LEN['intro'] + 10 == BOSS['intro'] and set(STAGE_FMAX) <= set(SEQS)
     for cid, (sq, (t0, t1), pt, _what) in CONTACT.items():

@@ -10,8 +10,8 @@ execute if score #ga hrFx matches 11 run data merge entity @s {start_interpolati
 execute if score #ga hrFx matches 12 run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]}}
 execute if score #ga hrFx matches 13 run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]}}
 execute if score #ga hrFx matches 15 run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]}}
-execute if score #ga hrFx matches 17 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]},text_opacity:-39b,transformation:{translation:[-0.0202f,0f,0f],scale:[1.6125f,1.6125f,1f]}}
-execute if score #ga hrFx matches 19 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]},text_opacity:-116b,transformation:{translation:[-0.022f,0f,0f],scale:[1.7625f,1.7625f,1f]}}
+execute if score #ga hrFx matches 17 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]},text_opacity:-39b,transformation:{translation:[-0.0202f,0f,0f],scale:[1.6125f,1.6125f,1f]},PortalCooldown:19}
+execute if score #ga hrFx matches 19 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]},text_opacity:-116b,transformation:{translation:[-0.022f,0f,0f],scale:[1.7625f,1.7625f,1f]},PortalCooldown:21}
 execute if score #ga hrFx matches 21 run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]}}
 execute if score #ga hrFx matches 23 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text:{text:"",extra:[{text:"",font:"rlk:mboss_hr",color:"#FFFFFF"}]},text_opacity:26b,transformation:{translation:[-0.0239f,0f,0f],scale:[1.9125f,1.9125f,1f]}}
 execute if score #ga hrFx matches 23.. run kill @s

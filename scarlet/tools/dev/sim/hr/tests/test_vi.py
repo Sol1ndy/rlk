@@ -30,9 +30,9 @@ skip on Space, the actor). Each lane's own suite proves its part alone; this one
             end of every tick exactly one body is visible (the avatar or its stand-in rig or its own rig before the lock; the
             actor alone during it; the avatar / its rig after it), the hidden avatar is blank, and after the hand-back the
             avatar is back as it was (skin, hand, no glow left, no stand-in part left).
-  skip      the Space skip of CS0 and CS1 while a beat runs and while other inputs are held (F, Shift, a movement key, Space
-            held since before the window): the skip fires on the same sequence tick and lands in the same state as the plain
-            skip (test_seq's K1 state), the beat is over one tick after it started, the client stays on the live camera.
+  skip      the Space skip of the locked scenes while a beat runs and while other inputs are held (F, Shift, a movement key): the skip
+            fires on the same sequence tick and lands in the same state as the plain skip (test_seq's K1 state), the beat is over one
+            tick after it started, the client stays on the live camera.
 Prints one line per check; exit 1 on any failure.
 """
 import math
@@ -88,14 +88,16 @@ MAINL = next(l for l in TICK if 'function rlk:mboss/main' in l)
 STUB_FX = ('rlk:player/def/guard', 'rlk:items/hook/on_parry_press', 'rlk:items/hook/on_parry', 'rlk:items/hook/on_pdodge',
            'rlk:items/hook/on_dash', 'rlk:char/motion/dash', 'rlk:char/motion/finish', 'rlk:player/dash_dir',
            'rlk:player/def/fx/p1', 'rlk:player/def/fx/p2', 'rlk:player/def/fx/p3_at', 'rlk:player/def/fx/p3_star',
-           'rlk:player/def/fx/p3_shatter', 'rlk:player/def/fx/p3_bolt', 'rlk:player/def/fx/pd_at', 'rlk:player/def/fx/pd_body',
-           'rlk:player/def/fx/pd_ember', 'rlk:player/def/fx/pd_chime', 'rlk:player/def/fx/ovl', 'rlk:player/def/beat/act',
-           'rlk:player/def/beat/rock_on', 'rlk:player/def/beat/rock_off', 'rlk:player/def/beat/st/pass',
-           'rlk:player/def/beat/st/off', 'rlk:player/def/beat/st/tp_on', 'rlk:player/def/beat/st/tp_off')
+           'rlk:player/def/fx/p3_shatter', 'rlk:player/def/fx/p3_bolt', 'rlk:player/def/fx/pd_tick', 'rlk:player/def/fx/pd_off',
+           'rlk:player/def/beat/act', 'rlk:player/def/beat/rock_on', 'rlk:player/def/beat/rock_off', 'rlk:player/def/beat/st/late',
+           'rlk:player/def/beat/st/off', 'rlk:player/def/beat/st/lead', 'rlk:player/def/beat/st/lead_go',
+           'rlk:player/def/beat/st/lead_end', 'rlk:player/def/beat/st/nudge',
+           # (these are gone from the pack; the beat of the old game's folder, which the suites may run on, still calls them)
+           'rlk:player/def/fx/pd_at', 'rlk:player/def/fx/pd_body', 'rlk:player/def/fx/pd_ember', 'rlk:player/def/fx/pd_chime', 'rlk:player/def/fx/ovl')
 STUB_AV = ('rlk:char/motion/beat/parry', 'rlk:char/motion/beat/dodge0', 'rlk:char/motion/beat/dodge', 'rlk:char/motion/beat/off',
            'rlk:char/motion/beat/wglow_off', 'rlk:char/motion/beat/tint_off', 'rlk:char/motion/lite/tick')
 SKIP_SC = {'#plG', '#pxG', '#mbPlG'}      # raw game-time caches of the framework (same-tick tests only)
-BEAT_TAGS = ('rlk_bt_noai', 'rlk_bt_tp', 'rlk_bt_st', 'rlk_bt_rk', 'rlk_bt_atk', 'rlk_bt_pt')
+BEAT_TAGS = ('rlk_bt_noai', 'rlk_bt_ld', 'rlk_bt_pf', 'rlk_bt_st', 'rlk_bt_rk', 'rlk_bt_atk', 'rlk_bt_pt')
 
 
 class BeatClock:
@@ -138,7 +140,7 @@ def bt(s, k):
 
 def beat_left(s):
     """What a beat may leave behind: {} when nothing is held."""
-    out = {k: bt(s, k) for k in ('#btK', '#btHold', '#btInv', '#btHeld', '#btRk', '#btSt', '#btTp') if bt(s, k)}
+    out = {k: bt(s, k) for k in ('#btK', '#btHold', '#btInv', '#btHeld', '#btRk', '#btSt', '#btLd', '#dgDr') if bt(s, k)}
     tg = sorted({t for e in s.ents if e.alive for t in e.tags if t in BEAT_TAGS})
     if tg:
         out['tags'] = tg
@@ -295,9 +297,9 @@ def beatpat():
                f'{len(s1["kitl"])} kit calls, {len(s1["rigl"])} rig calls)',
                all(s0[k] == s1[k] for k in ('judged', 'hz', 'kitl', 'rigl')),
                [k for k in ('judged', 'hz', 'kitl', 'rigl') if s0[k] != s1[k]])
-            ck(f'{lab}: held {s1["held"]} real ticks = 5 x {par} + 4 x {pd} = #btLag (+{s1["lag"]}); on a held tick no sweep card, '
+            ck(f'{lab}: held {s1["held"]} real ticks = 5 x {par} + 8 x {pd} = #btLag (+{s1["lag"]}); on a held tick no sweep card, '
                f'no kit card, no rig call, no kit call, not her body, not #pt changes; nothing held at the end',
-               s1['held'] == 5 * par + 4 * pd == s1['lag'] and s0['held'] == 0 and not s1['froze'] and not s1['left']
+               s1['held'] == 5 * par + 8 * pd == s1['lag'] and s0['held'] == 0 and not s1['froze'] and not s1['left']
                and s1['real'] == len(r1) + s1['held'], (s1['held'], par, pd, s1['lag'], s1['froze'][:3], s1['left']))
             if api.HITS.get(key):
                 ck(f'{lab}: the blade\'s trail is there ({s1["nsw"]} cards at most) and moves with her pattern clock (above: the same on '
@@ -322,12 +324,13 @@ def beatpat():
     sw = [l for p in (FN / 'boss/scarlet/p').rglob('*.mcfunction') for l in p.read_text(encoding='utf-8').split('\n') if '"rlk_hr_tr"' in l and 'summon minecraft:item_display' in l]
     ride = [l for l in sw if '"rlk_hr_trr"' in l]
     ck(f'beatpat: every trail card ({len(sw)} summon lines) is an item_display with teleport_duration 0 or 1 and no shadow; the ones that '
-       f'ride her model and open with her blade ({len(ride)}: the band, the pieces) carry rlk_mb_part, so the slow motion\'s stretch '
-       f'passes (beat/st/tp_on, beat/st/pass) and the rocked-back tilt take them as they take her rig\'s parts',
+       f'ride her model and open with her blade ({len(ride)}: the band, the pieces) carry rlk_mb_part, so the slow motion\'s '
+       f'passes (beat/st/pass, beat/st/lead_m) and the rocked-back tilt take them as they take her rig\'s parts',
        len(sw) > 200 and all('minecraft:item_display' in l and 'shadow_radius:0f' in l and re.search(r'teleport_duration:[01],', l) for l in sw)
        and ride and all('"rlk_mb_part"' in l and 'interpolation_duration:1' in l for l in ride)
-       and any('tag=rlk_mb_part,' in l and 'beat/st/tp1' in l for l in fn_lines('player/def/beat/st/tp_on'))
-       and any('tag=rlk_mb_part,' in l and 'beat/st/one' in l for l in fn_lines('player/def/beat/st/pass')))
+       and all('"rlk_mb_aux"' in l for l in sw)
+       and any('tag=rlk_mb_aux,' in l and 'beat/st/one' in l for l in fn_lines('player/def/beat/st/pass'))
+       and any('tag=rlk_hr_trr]' in l and ' run tp ' in l for l in fn_lines('player/def/beat/st/lead_m')))
 
 
 # ============================================================================================================ follow
@@ -386,8 +389,7 @@ def follow():
        and all('core/ground_to' in l for l in fn_lines('boss/scarlet/g/ground')[-2:]))
     bad = [str(p.relative_to(FN)) for p in (FN / 'boss/scarlet').rglob('*.mcfunction')
            if 'in_sneak' in p.read_text(encoding='utf-8').split('\n', 1)[-1] or any('in_sneak' in l for l in fn_lines(str(p.relative_to(FN))[:-11]))]
-    ck('follow: no function of her module reads rlk:in_sneak (the parked core skip reads the jump key as the sequences do)',
-       not bad and any('predicate rlk:in_jump' in l for l in fn_lines('boss/scarlet/core/skip')), bad[:5])
+    ck('follow: no function of her module reads rlk:in_sneak', not bad, bad[:5])
 
 
 # ============================================================================================================ swap
@@ -602,7 +604,7 @@ def swap():
     tot = 0
     for ch, name in sorted((MAN_CH | RIG_CH).items()):
         own = 'rig' if ch in RIG_CH else 'avatar'
-        for kind, last in (('parry', 17), ('dodge', 14)):     # round W: the dodge beat is 14 ticks (27 before)
+        for kind, last in (('parry', 17), ('dodge', 24)):     # the slow motion of a perfect dodge (12-24): 24 ticks
             bad, after, glows = [], [], []
             # no lock: the beat alone
             for age in [None] + list(range(0, last + 1)):
@@ -640,7 +642,7 @@ def swap():
                f'invisible and blank), nothing of the beat left one tick into the lock', not bad, bad[:6])
             ck(f'swap {name}, a perfect {kind}: after the hand-back (and without a lock) the {own} is back as it was (skin, hand), no stand-in part, no '
                f'actor part, no glow, no tint, no beat left', not after and not glows, (after[:3], glows[:3]))
-    ck(f'swap: {tot} ticks looked at (7 characters x 2 beats x every lock age; round W: the dodge beat is 14 ticks, 27 before)', tot > 25000, tot)
+    ck(f'swap: {tot} ticks looked at (7 characters x 2 beats x every lock age; the dodge beat is 24 ticks)', tot > 25000, tot)
 
 
 # ============================================================================================================ beatseq
@@ -763,11 +765,11 @@ def seq_variants(snap, name, started, ended, cases):
         st = vstate(s)
         clean = [x for x, v in CS.clean(s).items() if not v] if held0 else []
         what = {'p': 'a perfect parry', 'd': 'a perfect dodge'}[kind]
-        slow = ' (inside the slow motion)' if kind == 'd' and age in (2, 4, 6) else ''      # round W: x1/2 on 1-8 (x1/3 on 6-14 before)
+        slow = ' (inside the slow motion)' if kind == 'd' and age in (4, 8, 10) else ''      # 12-24f: the world runs on 0, 4, 8 (x1/4), 10, 12 (x1/2)
         if not held0:
             # a lead-in of the fight (no camera lock, no #mbCine): the beat is not cut: it runs its own length, and the
             # lead-in still ends on the same world tick in the same state
-            n = 5 if kind == 'p' else 4                  # round W: the dodge beat holds 4 real ticks (7 before)
+            n = 5 if kind == 'p' else 8                  # 12-24f: the dodge beat holds 8 real ticks (1 2 3 5 6 7 9 11; 4 before)
             ck(f'beatseq {name} (not a locked sequence): {what} judged {k} world tick(s) before it: the beat runs its course (the world '
                f'held {s.held - snap.held} real ticks), the lead-in starts and ends on the same world ticks and the fight goes on from '
                f'the same state; nothing held at the end', same and done and w1b == w1 and st == st_ref and s.held - snap.held == n
@@ -884,14 +886,11 @@ def sq_state(s):
     b = H.body_of(s)
     live = s.sc('#mbCamId', 'mb')
     v = CS.client_view(s)
-    cam = next((e for e in s.ents if e.alive and f'rlk_mb_cam{live}' in e.tags), None)
-    tx = [next((x.data.get('text') for x in s.ents if x.alive and t in x.tags and cam is not None and x.data.get('riding') == cam.id), None)
-          for t in (CS.LINE_TAG, CS.HINT_TAG)]
     return dict(body=[round(v_, 2) for v_ in b.pos], yaw=round(b.rot[0] % 360, 1), live=live,
                 rig=None if s.rig_pos is None else [round(v_, 2) for v_ in s.rig_pos],
                 view=None if v is None else ([round(x, 2) for x in v[0]], [round(x, 2) for x in v[1]]),
                 on=CS.client_on(s) is not None and f'rlk_mb_cam{live}' in CS.client_on(s),
-                text=tx[0], hint=tx[1], cav=s.sc('#cavT', 'cine'), sq=s.sc('#sq', 'hr'),
+                sq=s.sc('#sq', 'hr'),
                 stage=[(sorted(e.tags)[0], [round(x, 2) for x in e.pos], round(e.rot[0], 1)) for e in s.ents
                        if e.alive and e.etype == 'marker' and ('rlk_hr_stage' in e.tags or 'rlk_hr_stage2' in e.tags)],
                 props=sorted(sorted(e.tags) for e in s.ents if e.alive and ('rlk_hr_sqp' in e.tags or 'rlk_hr_deco_seat_rock' in e.tags)),
@@ -917,79 +916,69 @@ def skip_world(name):
     return s, pl
 
 
-def skip_run(name, at, keys=('jump',), sneak=False, beat=None, beat_dt=0, early=0):
-    """The sequence to tick `at` (`early`: Space already held that many ticks before), then the keys held until the skip; a
-    beat started by the judge beat_dt ticks after `at`. Returns what happened."""
-    to = api.SKIP[name]['to']
+def skip_run(name, at, keys=('jump',), sneak=False, beat=None, beat_dt=0):
+    """The sequence to tick `at`, then the keys held until the skip; a beat started by the judge beat_dt ticks after `at`. Returns
+    what happened up to the landing."""
     s, pl = skip_world(name)
     sq = lambda: s.sc('#sq', 'hr') or 0  # noqa: E731
     n = 0
-    while sq() < at - early and n < 3000:
+    while sq() < at and n < 3000:
         sworld(s)
         n += 1
     out = dict(held=0, on=True, fired=None, left=None, beat_held=0)
     pl.data['keys'] = set(keys)
     pl.data['sneak'] = sneak
-    k = 0
-    for k in range(api.SKIP_HOLD + early + 40):
+    for k in range(HOLD + 40):
         inj = beat if (beat and sq() == at + beat_dt - 1) else None
-        t_before = sq()
-        h = sworld(s, inject=inj)
-        out['beat_held'] += h
+        out['beat_held'] += sworld(s, inject=inj)
         out['held'] += 1
         if beat and out['left'] is None and bt(s, '#btK') == 0 and k > 0:
             out['left'] = beat_left(s)
         live = s.sc('#mbCamId', 'mb')
         on = CS.client_on(s)
         out['on'] = out['on'] and on is not None and f'rlk_mb_cam{live}' in on
-        if sq() == to - 1:
-            out['fired'] = t_before + 1
+        if s.sc('#sq_skd', 'hr') == 1:
+            out['fired'] = sq()
             break
     pl.data['keys'] = set()
     pl.data['sneak'] = False
-    while s.drive is not None and sq() < to + 4:
-        sworld(s)
-        live = s.sc('#mbCamId', 'mb')
-        on = CS.client_on(s)
-        out['on'] = out['on'] and on is not None and f'rlk_mb_cam{live}' in on
+    sworld(s)
+    live = s.sc('#mbCamId', 'mb')
+    on = CS.client_on(s)
+    out['on'] = out['on'] and on is not None and f'rlk_mb_cam{live}' in on
     out['state'] = sq_state(s)
     out['end_left'] = beat_left(s)
     out['K'] = bt(s, '#btK')
     return out
 
 
+HOLD = 20                   # ticks the jump key is held (rlk:view/skip/tick)
+SK_LAND = {'intro': 1435, 'cs1': 715, 'repel': 143, 'last': 139, 'ending': 1383}     # the tick a skipped scene lands in (seq.land_tick; test_seq S7 checks them)
+
+
 def skip():
-    for name in ('intro', 'cs1'):
-        lo, hi = api.SKIP[name]['window']
-        to = api.SKIP[name]['to']
-        at = lo + 37
+    for name, land in SK_LAND.items():
+        at = 57
         ref = skip_run(name, at)
-        ck(f'skip {name}: the plain skip on the beat\'s clock: Space held from tick {at} fires after {api.SKIP_HOLD} ticks (at {ref["fired"]}), the '
-           f'client on the live camera throughout, her model at her body at {to + 4}',
-           ref['fired'] == at + api.SKIP_HOLD and ref['held'] == api.SKIP_HOLD and ref['on'] and ref['state']['rig'] == ref['state']['body']
-           and ref['state']['held'], (ref['fired'], ref['held'], ref['on']))
+        ck(f'skip {name}: the plain skip on the beat\'s clock: Space held from tick {at} is full after {HOLD} ticks (at {ref["fired"]}), the next tick is '
+           f'{land}, the client on the live camera throughout, her model at her body',
+           ref['fired'] == at + HOLD and ref['held'] == HOLD and ref['state']['sq'] == land and ref['on'] and ref['state']['rig'] == ref['state']['body']
+           and ref['state']['held'], (ref['fired'], ref['held'], ref['state']['sq'], ref['on']))
         cases = [('a perfect parry beat started the tick Space goes down', dict(beat='p')),
                  ('a perfect dodge beat started the tick Space goes down', dict(beat='d')),
-                 ('a perfect parry beat started 10 ticks into the hold', dict(beat='p', beat_dt=10)),
                  ('a perfect dodge beat started 10 ticks into the hold', dict(beat='d', beat_dt=10)),
-                 ('a perfect dodge beat started on the tick of the skip itself', dict(beat='d', beat_dt=api.SKIP_HOLD)),
+                 ('a perfect dodge beat started on the tick the hold is full', dict(beat='d', beat_dt=HOLD)),
                  ('W, A and sprint held with Space', dict(keys=('jump', 'f', 'l', 'sprint'))),
-                 ('S and D held with Space', dict(keys=('jump', 'b', 'r'))),
-                 ('Shift held with Space', dict(sneak=True)),
+                 ('Shift, S and D held with Space', dict(sneak=True, keys=('jump', 'b', 'r'))),
                  ('Shift, W and a dodge beat with Space', dict(sneak=True, keys=('jump', 'f'), beat='d', beat_dt=3))]
         for what, kw in cases:
             r = skip_run(name, at, **kw)
             diff = [(k, r['state'][k], ref['state'][k]) for k in ref['state'] if r['state'][k] != ref['state'][k]]
-            ck(f'skip {name}: {what}: the skip fires on the same tick ({r["fired"]}), lands in the plain skip\'s state at {to + 4}, the client is '
+            ck(f'skip {name}: {what}: the hold is full on the same tick ({r["fired"]}), lands in the plain skip\'s state, the client is '
                f'on the live camera on every tick' + ('; the beat is over one tick after it started and never holds a tick' if kw.get('beat') else ''),
                r['fired'] == ref['fired'] and not diff and r['on'] and r['beat_held'] == 0 and not r['end_left'] and r['K'] == 0
-               and (not kw.get('beat') or r['left'] == {} or kw.get('beat_dt') == api.SKIP_HOLD),
+               and (not kw.get('beat') or r['left'] == {} or kw.get('beat_dt') == HOLD),
                dict(fired=(r['fired'], ref['fired']), diff=diff[:4], on=r['on'], beat_held=r['beat_held'], left=r['left'], end=r['end_left']))
-        r = skip_run(name, lo, early=min(lo - 2, 15))
-        diff = [(k, r['state'][k], ref['state'][k]) for k in ref['state'] if r['state'][k] != ref['state'][k]]
-        ck(f'skip {name}: Space already held before the window opens ({min(lo - 2, 15)} ticks early): nothing is counted before tick {lo}; the '
-           f'skip fires on the window\'s {api.SKIP_HOLD}th tick (at {r["fired"]}) and lands in the same state',
-           r['fired'] == lo + api.SKIP_HOLD - 1 and not diff and r['on'], (r['fired'], lo + api.SKIP_HOLD - 1, diff[:3]))
 
 
 SECTIONS = [('beatpat', beatpat), ('follow', follow), ('swap', swap), ('beatseq', beatseq), ('skip', skip)]

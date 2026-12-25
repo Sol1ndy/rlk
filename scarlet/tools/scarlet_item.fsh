@@ -30,6 +30,7 @@ layout(location = 6) in vec2 texCoordGlint;
 
 layout(location = 7) in float rlkGone;     // rlk: see item.vsh
 layout(location = 8) in vec3 rlkPos;
+layout(location = 9) in vec4 rlkWine;
 
 #ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
@@ -57,6 +58,35 @@ vec4 calculateFinalColor(vec4 color) {
 }
 #endif
 
+#ifndef OIT_ALPHA_ONLY
+// rlk: the avatar in crimson: a print of her in one ink. The light tells the shape, the brightness of her own picture (whatever its colours are) how deep the
+// ink is: from a dark wine over crimson to a pale rose that only the brightest places reach. (The screen effect puts the same ink back by its brightness,
+// should another effect have changed its hue: ink() in tools/post_fx/pdodge.fsh)
+float rlk_luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+
+float rlk_hash(ivec2 p) { return fract(sin(dot(vec2(p), vec2(127.1, 311.7))) * 43758.5453); }
+
+vec3 rlk_wine(vec3 own, ivec2 p) {
+    float y = rlk_luma(own), g = clamp((rlkWine.x - 0.28) / 0.64, 0.0, 1.0), r = rlkWine.y;
+    // what is one flat colour in her own picture (her hair) would be a blank square in one ink: every texel stands out from its neighbours, with a little grain,
+    // and each part of her is deeper at its lower end
+    float near = 0.0;
+    for (int i = 0; i < 4; i++) {
+        vec4 c = texelFetch(Sampler0, p + ivec2(i < 2 ? 2 * i - 1 : 0, i < 2 ? 0 : 2 * i - 5), 0);
+        near += 0.25 * (c.a > 0.5 ? rlk_luma(c.rgb) : y);
+    }
+    if (rlkGone < 20.5) {
+        y = clamp(y + 0.55 * (y - near) + 0.12 * (rlk_hash(p) - 0.5), 0.0, 1.0);
+        g *= mix(0.80, 1.05, rlkWine.z);
+    }
+    float v = (0.32 + 0.46 * pow(y, 1.4)) * (0.34 + 0.80 * g) + 0.14 * smoothstep(0.86, 1.0, y) * smoothstep(0.65, 1.0, g) + 0.20 * r * r * r * (0.4 + 0.6 * g);
+    vec3 c = mix(vec3(0.105, 0.028, 0.046), vec3(0.300, 0.070, 0.112), smoothstep(0.00, 0.25, v));
+    c = mix(c, vec3(0.590, 0.185, 0.255), smoothstep(0.25, 0.55, v));
+    c = mix(c, vec3(0.805, 0.405, 0.450), smoothstep(0.55, 0.80, v));
+    return mix(c, vec3(0.955, 0.765, 0.750), smoothstep(0.80, 1.00, v));
+}
+#endif
+
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
     #ifdef ALPHA_CUTOUT
@@ -67,18 +97,34 @@ void main() {
 
     // rlk: a card of light has no picture from its edge: all it would leave there is a dotted line, and that would cut a dark gap into the light
     // behind it (a card hides what is drawn after it)
-    if (rlkGone > 9.5) {
+    if (rlkGone > 9.5 && rlkGone < 19.5) {
         float edge = abs(dot(normalize(cross(dFdx(rlkPos), dFdy(rlkPos))), normalize(rlkPos)));
         float seen = smoothstep(0.015, 0.06, edge);
         if (seen < 0.35) discard;
         color.a *= seen;
     }
     // rlk: the glowing body falls apart into grains that stream upward
-    else if (rlkGone > 0.5) {
+    else if (rlkGone > 0.5 && rlkGone < 9.5) {
         if (rlkGone > 6.5) discard;      // nothing is left of it
         vec3 cell = floor(vec3(rlkPos.x, rlkPos.y - 0.09 * rlkGone, rlkPos.z) / vec3(0.045, 0.07, 0.045));
         if (fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453) < rlkGone * 0.13) discard;
     }
+
+    #ifndef OIT_ALPHA_ONLY
+    // rlk: a perfect dodge. The alpha is the mark by which its screen effect (tools/post_fx/pdodge.fsh) knows her, 26, and what flies about her, 13: nothing is
+    // blended here, so it stays in the picture. The crimson leaves texel by texel from the part's lower end upwards, with a paler edge; what it has left has no mark
+    if (rlkGone > 29.5) {
+        fragColor = vec4(color.rgb * clamp(0.62 + 0.55 * rlkWine.x, 0.0, 1.0), 13.0 / 255.0);
+        return;
+    }
+    if (rlkGone > 19.5) {
+        ivec2 cell = ivec2(texCoord0 * vec2(textureSize(Sampler0, 0)));
+        float left = rlkWine.w > -1.0 ? clamp((rlkWine.w - 0.9 * rlkWine.z - 0.45 * rlk_hash(cell)) / 0.5, 0.0, 1.0) : 0.0;
+        if (left >= 1.0) fragColor = calculateFinalColor(vec4(color.rgb * vertexColor.rgb, 1.0));
+        else fragColor = vec4(mix(rlk_wine(color.rgb, cell), vec3(0.880, 0.560, 0.545), 0.8 * smoothstep(0.0, 0.8, left)), 26.0 / 255.0);
+        return;
+    }
+    #endif
 
     color *= vertexColor * ColorModulator;
 

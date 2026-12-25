@@ -292,6 +292,7 @@ execute in minecraft:overworld run forceload remove 176 -16 223 31
 function rlk:mboss/arena/abort
 schedule clear rlk:mboss/arena/job_tick
 function rlk:mboss/music/stop
+stopsound @a[tag=player] record
 ''' + ''.join(f'execute in minecraft:overworld run function rlk:mboss/ar/{aid}/fl_off\n' for aid, _ in ARENAS) + '''data remove storage rlk:mboss reg
 data remove storage rlk:mboss byid
 data remove storage rlk:mboss met
@@ -824,6 +825,9 @@ bossbar set rlk:mboss_sub players @a[tag=player]
 bossbar set rlk:mboss visible true
 bossbar set rlk:mboss_state visible true
 bossbar set rlk:mboss_sub visible true
+# 컷신의 건너뛰기 표시(view/skip/**)가 떠 있으면 다시 맨 아랫줄로: 위의 세 줄을 밀지 않는다
+execute if score #spS sk matches 1.. run bossbar set rlk:skip visible false
+execute if score #spS sk matches 1.. run bossbar set rlk:skip visible true
 scoreboard players set #mbBar mb 1
 ''')
 w('bars_hide', '''
@@ -1743,6 +1747,46 @@ w('cam/fix', [
     'execute if entity @s[tag=rlk_mb_camg] run return run tag @s remove rlk_mb_camg',
     'tag @s add rlk_mb_camg',
     'data merge entity @s {OnGround:0b}'])
+# ---- 컷신에서 플레이로 (12-24f): 검은 화면 없이 이어진다. 장면의 마지막 움직임이 플레이 시점의 바로 그 자리에서 끝나고(home), 숨어 있던 아바타가 배우의 자리에서 배우와 같은
+# 모습으로 서고(still · ready), 풀리는 틱에는 플레이어가 그 화면 그대로 받침에 앉는다(release 의 play_*). 화면에서 바뀌는 것은 조작을 받는다는 것뿐이다.
+HOME = L.CAM_HOME
+AV1 = '@e[type=minecraft:mannequin,tag=rlk_av,limit=1]'
+HELD1 = f'@a[tag=player,tag={L.CAM_HOLD_TAG},limit=1]'
+w('cam/home', [
+    '# FN-cam (12-24f): @s = 장면의 마지막 움직임을 하는 카메라, 실행 자리와 방향 = 배우의 발밑(무대 표식). 컷신이 끝난 바로 다음에 플레이어가 보게 되는 화면의 자리에',
+    f'# 놓는다: 받침에 앉은 눈(발밑에서 {L.num(L.CAM_HOME_UP, 5)}칸 위)에서 {L.num(L.RIDE_D)}칸 뒤, {L.num(L.CAM_HOME_PITCH, 5)}도 아래를 본다. 방향은 격자에 맞춘 것이고(mboss/cam/fix) 자리도 그 방향으로',
+    '# 구한다: 무대의 방향 그대로 구하면 격자와 어긋난 만큼 화면이 튄다. 표식 하나가 그 자리(발밑)와 방향을 풀릴 때까지 지닌다.',
+    f'tp @s ~ ~ ~ ~ {L.num(L.CAM_HOME_PITCH, 5)}',
+    'function rlk:mboss/cam/fix',
+    f'execute positioned ~ ~{L.num(L.CAM_HOME_UP, 5)} ~ rotated as @s run tp @s ^ ^ ^{L.num(L.CAM_HOME_FWD)}',
+    f'kill @e[type=minecraft:marker,tag={L.CAM_HOME_TAG}]',
+    f'summon minecraft:marker ~ ~ ~ {{Tags:["rlk_room","rlk_mb_aux","{L.CAM_HOME_TAG}"]}}',
+    f'execute rotated as @s run tp {HOME} ~ ~ ~ ~ ~'])
+w('cam/still', [
+    f'# FN-cam (12-24f): 풀리기 {L.CAM_HOME_T["still"]}틱 전 (실행 자리와 방향 = 배우의 발밑; {{s}}: 0 = 칼을 든 채, 1 = 칼을 등에 멘 채): 숨어 있는 아바타가 배우의 자리로 간다.',
+    f'$execute as {HELD1} run function rlk:mboss/cam/still_in {{s:$(s)}}'])
+w('cam/still_in', [
+    '# FN-cam: mboss/cam/still 의 안쪽 (@s = 잡혀 있는 플레이어). 아바타의 리그는 배우의 마지막 자세 = 서기 동작의 첫 자세로 선다(char/motion/stand).',
+    f'execute as {AV1} run tp @s ~ ~ ~ ~ 0',
+    f'data modify entity {AV1} Motion set value [0.0d,0.0d,0.0d]',
+    '# 줄여 둔 아바타의 크기도 여기서 되돌린다. 리그는 제 크기의 아바타에 다시 타는데(char/motion/ride/late), 클라이언트는 타는 틱에는 아직 줄어 있던 키로 자리를 잡고 다음 틱에야',
+    '# 제 높이로 올린다: 리그가 보이기(mboss/cam/ready) 전에 끝나 있어야 땅에 박힌 몸이 한순간이라도 보이지 않는다.',
+    f'execute as {AV1} run attribute @s minecraft:scale modifier remove {L.CAM_MOD}',
+    '# (장면 동안 view/move 는 쉰다: 장면이 시작될 때 눌려 있던 키의 값이 남아 있으므로 지운다)',
+    *[f'scoreboard players set #{k} view 0' for k in ('vWk', 'inAct', 'lk', 'vJmp')],
+    '$scoreboard players set @s pmSheath $(s)',
+    'function rlk:char/motion/stand'])
+w('cam/ready', [
+    f'# FN-cam (12-24f): 풀리기 {L.CAM_HOME_T["ready"]}틱 전: 아바타의 리그가 배우와 겹쳐서 미리 보인다(자세 · 자리 · 밝기가 같아 그림은 그대로다). 다음 틱에 배우가 사라지는 순간과 리그가 나타나는',
+    '# 순간이 어긋나 한 프레임이라도 몸이 비는 일이 없게.',
+    f'execute if entity {HOME} as {HELD1} run function rlk:mboss/cam/ready_in'])
+w('cam/ready_in', [
+    '# FN-cam: mboss/cam/ready 의 안쪽 (@s = 잡혀 있는 플레이어). 플레이어의 크기도 이 틱에 되돌린다: 크기가 앉는 높이에 쓰이려면 한 틱이 지나야 한다.',
+    '# 아바타의 크기는 still 에서 이미 돌아왔다: 그 뒤에 다시 만들어진 아바타(mboss/cam/av)를 위해 한 번 더 한다.',
+    '# (디스플레이는 NBT 를 다시 받으면 마지막 움직임을 처음부터 되풀이한다: 길이 0 을 함께 주어 선 자세 그대로 보이게)',
+    f'attribute @s minecraft:scale modifier remove {L.CAM_MOD}',
+    f'execute as {AV1} run attribute @s minecraft:scale modifier remove {L.CAM_MOD}',
+    'execute as @e[type=minecraft:item_display,tag=rlk_pm] run data merge entity @s {interpolation_duration:0,view_range:1.5f}'])
 # A camera made where its first shot wants it: a new entity reaches the client with the pose of its summon (the spawn
 # packet goes out at the summon) and `summon` ignores the execute rotation, so the rotation (on the grid, exact as a float:
 # a multiple of 45 / 32) goes into the summon NBT. spawn_at {id} at the VIEWPOINT, rotated as the aim.
@@ -1871,12 +1915,10 @@ w('cam/veil_in', [
     '# their feet, not drawn beyond a few blocks) and do not glow; the combat effect cards go.',
     *[f'execute as {g} run attribute @s minecraft:scale modifier add {L.CAM_MOD} {_VEIL_SHRINK} add_multiplied_total' for g in L.CAM_GHOSTS],
     *[f'execute as {g} run data merge entity @s {{Glowing:0b}}' for g in L.CAM_GHOSTS],
-    f'kill @e[tag={L.CAM_FX_TAG},type=!minecraft:mannequin]'])
+    f'kill @e[tag={L.CAM_FX_TAG}]'])
 w('cam/veil', [
-    '# FN-cam, every held tick (round Y): the dodge\'s ghost (a glowing invisible mannequin: player/def/fx/pd_ghost) is taken',
-    f'# away as its own end does (fx/ghost_out: no death animation); the avatar\'s rig ({", ".join(L.CAM_VEIL_TAGS)}) is taken out of view',
-    '# until the hand-back (view/tick rests in a hold: it would stand frozen at the avatar\'s place for the whole sequence).',
-    f'execute as @e[type=minecraft:mannequin,tag={L.CAM_FX_GHOST}] run function rlk:player/def/fx/ghost_out',
+    f'# FN-cam, every held tick (round Y): the avatar\'s rig ({", ".join(L.CAM_VEIL_TAGS)}) is taken out of view until the hand-back',
+    '# (view/tick rests in a hold: it would stand frozen at the avatar\'s place for the whole sequence).',
     *[f'execute as @e[tag={t},tag=!{L.CAM_VEIL_TAG}] run function rlk:mboss/cam/veil_one' for t in L.CAM_VEIL_TAGS]])
 w('cam/veil_one', [
     '# FN-cam: @s = a display of the fight that would stand in a shot: out of view until the hand-back (mboss/cam/unveil).',
@@ -1910,6 +1952,7 @@ w('cam/hold_in', f"""
 # title is up: vBig), then spectator mode (which dismounts the player from the F5 seat) and the seat removed (an armour
 # stand: a spectator would see its ghost; mboss/cam/back makes it again).
 tag @s add @CAMH@
+kill @e[type=minecraft:marker,tag={L.CAM_HOME_TAG}]
 tag @s remove {L.CAM_GM_TAGS['survival']}
 tag @s remove {L.CAM_GM_TAGS['creative']}
 execute if entity @s[gamemode=survival] run tag @s add {L.CAM_GM_TAGS['survival']}
@@ -1947,12 +1990,18 @@ w('cam/release', f"""
 # (tools/mboss_scarlet/seq.py 의 lock · again). Un-spectate, the stored game mode and the hold's attribute modifiers
 # back, back to the avatar's place facing the boss, on the F5 seat again; the cinematic actor goes and the avatar shows
 # (char/cine/stop, when lane H3's exists). This pack shows no sidebar.
+# 12-24f: 장면이 플레이 시점의 자리에서 끝났으면(표식 {L.CAM_HOME_TAG}: mboss/cam/home) 그 화면 그대로 이어진다(#mbCamGo mb 1): 받침을 먼저 놓고(play_seat), 관전을 풀자마자 앉히고
+# (play_in), 카메라와 배우는 그 뒤에 치운다. 꾸러미가 명령의 차례대로 나가므로 그사이 어느 프레임이 그려져도 화면이 튀지 않는다.
 execute unless entity @s[tag=@CAMH@] run return 0
 tag @s remove @CAMH@
+scoreboard players set #mbCamGo mb 0
+execute unless score @s dead matches 1 if entity {AV1} if entity {HOME} run scoreboard players set #mbCamGo mb 1
+execute if score #mbCamGo mb matches 1 at {HOME} run function rlk:mboss/cam/play_seat
 execute if entity @s[gamemode=spectator] run spectate
 execute if entity @s[tag={L.CAM_GM_TAGS['survival']}] run gamemode survival @s
 execute if entity @s[tag={L.CAM_GM_TAGS['creative']}] run gamemode creative @s
 execute unless entity @s[tag={L.CAM_GM_TAGS['survival']}] unless entity @s[tag={L.CAM_GM_TAGS['creative']}] run gamemode adventure @s
+execute if score #mbCamGo mb matches 1 at {HOME} run function rlk:mboss/cam/play_in
 tag @s remove {L.CAM_GM_TAGS['survival']}
 tag @s remove {L.CAM_GM_TAGS['creative']}
 attribute @s minecraft:entity_interaction_range modifier remove {L.CAM_MOD}
@@ -1962,12 +2011,16 @@ attribute @s minecraft:camera_distance modifier remove {L.CAM_MOD}
 scoreboard players set {L.CAM_RESEND[0]} {L.CAM_RESEND[1]} 0
 function rlk:mboss/cam/unveil
 # dead / in the selection space: those own the player's place (as view/teardown)
-execute unless score @s dead matches 1 run function rlk:mboss/cam/back
+execute unless score @s dead matches 1 unless score #mbCamGo mb matches 1 run function rlk:mboss/cam/back
 data remove storage rlk:mboss camret
+execute if entity {HOME} run function rlk:mboss/cam/kill
+kill @e[type=minecraft:marker,tag={L.CAM_HOME_TAG}]
 # a post effect of the scene still on (a sequence takes its own off by name at its end: this is the net)
 function rlk:view/post/clear
 # the moon of the field back to its place (a scene may have moved and scaled it)
 function rlk:view/moon/home
+# the skip prompt still up (a scene takes it off itself at its end)
+execute if score #spS sk matches 1.. run function rlk:view/skip/off
 """ + ('function rlk:char/cine/stop\n' if CINE_STOP else '') + """""")
 SEAT_NEW = [l for l in (L.FN / 'view/seat_new.mcfunction').read_text(encoding='utf-8').split('\n')
             if l.strip() and not l.startswith('#') and not l.startswith('tellraw ')]
@@ -1975,6 +2028,25 @@ assert len(SEAT_NEW) == 3 and SEAT_NEW[0].startswith('summon minecraft:armor_sta
 w('cam/seat', ['# FN-cam: the F5 seat again at the avatar (the execution position), as view/seat_new makes it (its lines, read at',
                '# build time) without the "press F5" chat hint: the hold removed the seat, the hand-back needs it in the same tick.',
                *SEAT_NEW])
+_seat = SEAT_NEW[0].replace('summon minecraft:armor_stand ~ ~ ~ {', f'summon minecraft:armor_stand ~ ~{L.num(L.SEAT_UP)} ~ {{')
+assert _seat != SEAT_NEW[0] and _seat.endswith('}'), _seat
+w('cam/play_seat', [
+    '# FN-cam (12-24f): 화면 그대로 풀리는 길 1 (@s = 플레이어, 아직 관전 중; 실행 자리 = 아바타의 발밑): 받침을 처음부터 앉을 자리에, 크기와 카메라 거리를 지닌 채로 만든다. 예전처럼 발밑에',
+    '# 만들어 태우면 첫 틱의 시점이 1.8칸 낮다.',
+    'kill @e[tag=rlk_vseat]',
+    f'tp {AV1} ~ ~ ~',
+    'function rlk:view/ride_apply',
+    'function rlk:mboss/cam/play_sit with storage rlk:view rv',
+    f'ride @e[tag=rlk_vseat,limit=1] mount {AV1}'])
+w('cam/play_sit', [
+    '# FN-cam: {s, d} = rlk:view rv (view/ride_apply 가 구한 받침의 크기와 카메라 거리).',
+    '$' + _seat[:-1] + ',attributes:[{id:"minecraft:scale",base:$(s)},{id:"minecraft:camera_distance",base:$(d)}]}'])
+w('cam/play_in', [
+    '# FN-cam (12-24f): 화면 그대로 풀리는 길 2 (@s = 플레이어, 방금 관전이 풀림; 실행 자리 = 아바타의 발밑, 실행 방향 = 장면의 마지막 화면의 방향): 그 방향을 보며 받침에 앉는다.',
+    '# 웅크리고 있으면 바닐라가 내려 버리므로 앉히지 않는다(view/ride_tick 이 이어서 처리). 탑승 안내 글은 빈 액션바로 지운다.',
+    f'tp @s ~ ~{L.num(L.CAM_HOME_UP, 5)} ~ ~ ~',
+    'execute unless predicate rlk:in_sneak run function rlk:view/ride_mount',
+    'title @s actionbar ""'])
 w('cam/back', """
 # FN-cam: @s = the released player. To the avatar's place (no avatar: a /reload or a relog removed it -> the place stored
 # at the hold; view/tick then makes the new avatar there), turned to the boss as seen from the F5 seat (2.4 b up), the
@@ -2342,6 +2414,8 @@ data remove storage rlk:mboss cur
 $data modify storage rlk:mboss cur set from storage rlk:mboss sbyid.$(id)
 scoreboard players set #spOn mb 1
 scoreboard players set #spOk mb 1
+# the last piece of a won fight may still play (its scene leaves it to end by itself): a new fight begins in silence
+stopsound @a[tag=player] record
 scoreboard players set #spWaitN mb 0
 scoreboard players set #mbFail mb 0
 scoreboard players set #mbLd mb 0

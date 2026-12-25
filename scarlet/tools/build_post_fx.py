@@ -28,11 +28,14 @@
          pre 에는 common=True 를 적어 셰이더 하나를 여러 효과가 함께 쓴다(그 효과들은 depth · clock 이 같아야 한다)
   src    .fsh 의 이름이 효과의 이름과 다를 때. define 과 함께 쓰면 글 하나로 상수만 다른 효과를 여럿 만든다(장면의 렌즈 lens_*)
 
+본 패스가 쓰는 알파는 버리고 지금 화면의 알파를 그대로 남긴다(생성기가 main() 을 감싼다): 알파는 퍼펙트 닷지가 플레이어의 몸을 알아보는 표시라서
+(tools/scarlet_item.fsh, tools/post_fx/pdodge.fsh) 앞서 그려진 효과가 지우면 안 된다.
+
 변형: .fsh 에 `#define` 몇 줄과 `//@use <다른 .fsh 의 이름>` 한 줄만 적으면 그 자리에 그 파일의 글이 들어간다(부딪힘 빛 clash 의 여러 크기).
 
 .fsh 에는 상수 · 함수 · void main() 만 적는다. 머리(버전, #include, 샘플러와 그 크기, texCoord, fragColor, rlk_t)는 이 생성기가 붙인다: 크기 묶음
 (SamplerInfo)의 차례가 입력의 차례와 어긋나면 값이 조용히 뒤섞이기 때문이다. 쓸 수 있는 것: InSampler(지금 화면) · <샘플러>Sampler · OutSize · InSize ·
-<샘플러>Size · texCoord(왼쪽 아래 0,0) · GameTime · ScreenSize, 그리고 tools/post_fx/fx.glsl 의 rlk_hash · rlk_noise · rlk_luma · rlk_screen.
+<샘플러>Size · texCoord(왼쪽 아래 0,0) · GameTime · ScreenSize · CameraBlockPos(카메라가 있는 블록), 그리고 tools/post_fx/fx.glsl 의 rlk_hash · rlk_noise · rlk_luma · rlk_screen.
 처음 거는 순간에 셰이더를 만들어 잠깐 끊기므로, 때가 중요한 효과는 화면이 가려져 있는 동안 한 번 걸었다 뺀다.
 """
 import argparse
@@ -79,8 +82,8 @@ def inputs_of(e, more):
     return out + [(s, {'target': t, 'bilinear': True}) for s, t in more.items()]
 
 
-def shader(name, inputs, head=''):
-    """셰이더 하나의 글: 머리 + head + tools/post_fx/<이름>.fsh"""
+def shader(name, inputs, head='', last=False):
+    """셰이더 하나의 글: 머리 + head + tools/post_fx/<이름>.fsh. last = 화면에 쓰는 본 패스: 화면의 알파를 그대로 남긴다"""
     s = [f'uniform sampler2D {k}Sampler;' for k, _ in inputs]
     s += ['', 'layout(std140) uniform SamplerInfo {', '    vec2 OutSize;', *[f'    vec2 {k}Size;' for k, _ in inputs], '};', '',
           'layout(location = 0) in vec2 texCoord;', '', 'layout(location = 0) out vec4 fragColor;', '']
@@ -89,6 +92,9 @@ def shader(name, inputs, head=''):
     body = (SRC / f'{name}.fsh').read_text(encoding='utf-8')
     body = re.sub(r'^//@use (\w+)$', lambda m: (SRC / f'{m[1]}.fsh').read_text(encoding='utf-8'), body, flags=re.M)      # 같은 효과의 변형: 앞의 #define 만 다르다
     assert '#version' not in body and '#include' not in body and 'SamplerInfo' not in body, f'{name}.fsh: 머리는 생성기가 붙인다'
+    if last:
+        head += '#define main rlk_main\n'
+        body = body.rstrip('\n') + '\n\n#undef main\nvoid main() { rlk_main(); fragColor.a = texelFetch(InSampler, ivec2(gl_FragCoord.xy), 0).a; }'
     return '\n'.join([*HEAD, *s]) + head + body.rstrip('\n') + '\n'
 
 
@@ -115,7 +121,7 @@ def chain(name, e, sizes):
         assert NAME.fullmatch(frag) and set(more.values()) <= set(targets), (name, frag, more)
         targets.setdefault(out, dict(zip(('width', 'height'), size)) if size else {})
         inp = inputs_of(e, more)
-        shaders[frag] = shader(src, inp, top)
+        shaders[frag] = shader(src, inp, top, out == 'swap')
         passes.append({'vertex_shader': VERTEX, 'fragment_shader': f'rlk:post/{frag}', 'output': out, 'inputs': [
             {'sampler_name': k, **v, **(dict(zip(('width', 'height'), sizes[v['location'][4:]])) if 'location' in v else {})} for k, v in inp]})
         if keep:

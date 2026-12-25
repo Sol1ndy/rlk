@@ -1,4 +1,4 @@
-# CS1 (hr_design §3.2): the clash, pushed apart, the hat and the bottle, the petal, the cut, the red field; locked 0-720, skippable 40-560 -> 566.
+# CS1 (hr_design §3.2): the clash, pushed apart, the hat and the bottle, the petal, the cut, the red field; locked 0-720.
 # Start (@s = the body, at it; #sq hr = 0).
 kill @e[type=minecraft:marker,tag=rlk_hr_stage]
 kill @e[type=minecraft:marker,tag=rlk_hr_stage2]
@@ -37,17 +37,15 @@ function rlk:boss/scarlet/rig/play/cs1
 scoreboard players set #sqdone hr 0
 scoreboard players set #sq_h hr 0
 scoreboard players set #mbCamN mb 0
-scoreboard players set #sq_sk hr 0
 scoreboard players set #sq_skd hr 0
-scoreboard players set #sq_skn hr 0
-scoreboard players set #skip hr -1
 scoreboard players set @a[tag=player] hudHold 2
 title @a[tag=player] actionbar ""
 function rlk:boss/scarlet/seq/cs1/lock
 posteffect add @a[tag=player,limit=1] rlk:lens_full
-posteffect add @a[tag=player,limit=1] rlk:cs1_close
+posteffect add @a[tag=player,limit=1] rlk:cs0
 function rlk:boss/scarlet/fx/hud/ovl {g:"white",in:0,hold:2,out:2}
 playsound minecraft:entity.generic.explode hostile @a[tag=player] ~ ~ ~ 0.3 1.4 0.1
+posteffect add @a[tag=player,limit=1] rlk:cs0_close
 posteffect add @a[tag=player,limit=1] rlk:cs1_clash
 posteffect add @a[tag=player,limit=1] rlk:cs1_under
 posteffect add @a[tag=player,limit=1] rlk:lens_near

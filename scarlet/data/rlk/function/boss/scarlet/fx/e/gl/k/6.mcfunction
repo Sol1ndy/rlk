@@ -2,5 +2,5 @@
 # Internal: the life of glyph card 6 (@s, its age #ga).
 execute if score #ga hrFx matches 4 run data merge entity @s {start_interpolation:0,interpolation_duration:1,text_opacity:-124b}
 execute if score #ga hrFx matches 5 run data merge entity @s {start_interpolation:0,interpolation_duration:0,text_opacity:105b}
-execute if score #ga hrFx matches 7 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text_opacity:26b}
+execute if score #ga hrFx matches 7 run data merge entity @s {start_interpolation:0,interpolation_duration:2,text_opacity:26b,PortalCooldown:9}
 execute if score #ga hrFx matches 8.. run kill @s

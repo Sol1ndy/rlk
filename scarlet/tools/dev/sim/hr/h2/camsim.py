@@ -419,6 +419,8 @@ class CamSim(H.ScSim):
             self.run_cam_lines()
             return r
         if self.view_on:
+            if fid == 'rlk:view/ride_apply':                         # (the seat's size and camera distance: mboss/cam/play_seat makes the seat with them)
+                self.storage.setdefault('rlk:view', {})['rv'] = {'s': 0.5, 'd': 7.0}
             if fid in VIEW_EMPTY:
                 return 1
             if fid in ('rlk:view/moon/set', 'rlk:view/moon/home'):

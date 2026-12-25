@@ -3,6 +3,8 @@
 execute if score #sq hr matches 140.. run scoreboard players set #sqdone hr 1
 scoreboard players set @a[tag=player] hudHold 2
 execute if score #sq hr matches ..140 run function rlk:boss/scarlet/seq/last/lock
+execute if score #sq_skd hr matches 1 run return run function rlk:boss/scarlet/seq/last/skip
+execute if score #sq_skd hr matches 0 if score #sq hr matches ..134 if function rlk:boss/scarlet/seq/lib/skipin run return run function rlk:boss/scarlet/seq/lib/skipgo
 execute if score #sq hr matches 2..18 run return run function rlk:boss/scarlet/seq/last/kb/2_18
 execute if score #sq hr matches 19..35 run return run function rlk:boss/scarlet/seq/last/kb/19_35
 execute if score #sq hr matches 36..56 run return run function rlk:boss/scarlet/seq/last/kb/36_56

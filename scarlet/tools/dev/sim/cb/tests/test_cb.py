@@ -388,9 +388,9 @@ def t_static():
     ck('static: ... and no command names its constants / holders (#dgChW, #dgSide, #dgN, #dgPrev, #rcRep), the move 2 or the clip',
        not bad, bad[:8])
     stale = [k for k in fns if re.fullmatch(r'char/motion/clips/\w+/dash/pose/(\d+)', k) and int(k.rsplit('/', 1)[1]) > 6
-             or re.fullmatch(r'char/motion/clips/\w+/pdodge(_i)?/pose/(\d+)', k) and int(k.rsplit('/', 1)[1]) > 13
+             or re.fullmatch(r'char/motion/clips/\w+/pdodge(_i)?/pose/(\d+)', k) and int(k.rsplit('/', 1)[1]) > 18
              or re.fullmatch(r'char/motion/lite/d/(\d+)', k) and int(k.rsplit('/', 1)[1]) > 13]
-    ck('static: ... no pose file past a dodge / beat clip\'s length (dash 6, pdodge 13; round W left the longer clips\' files)',
+    ck('static: ... no pose file past a dodge / beat clip\'s length (dash 6, pdodge 18 since 12-24f; round W left the longer clips\' files)',
        not stale, stale[:8])
     lt = [k for k, v in fns.items() for l in code(v) if 'char/motion/lite/tick' in l]
     ck('static: ... the stand-in rig ticks only inside a beat (player/def/beat/post; rlk:tick\'s beat-less line is gone)',
@@ -1279,12 +1279,12 @@ def t_moves():
     x0, z0 = pl.pos[0], pl.pos[2]
     _, lost = tick(hit=True)
     mv = G(s, '#dgMv', 'cb')
-    for _ in range(5):
+    for _ in range(14):
         tick()
     dx, dz = pl.pos[0] - x0, pl.pos[2] - z0
     d = round(math.hypot(dx, dz), 3)
     ck(f'moves: a perfect dodge of a strike from +x turns the move into a back-step away from it: {d} b (2.7; the direction\'s '
-       f'octagonal norm costs ~5 %) along -x ({round(dx, 2)}) in 4 ticks', lost == 0 and mv == 4 and 2.5 <= d <= 2.8 and dx < -2.4,
+       f'octagonal norm costs ~5 %) along -x ({round(dx, 2)}) in 13 real ticks (12-24f)', lost == 0 and mv == 5 and 2.5 <= d <= 2.8 and dx < -2.4,
        (lost, mv, dx, dz, pl.pos))
     # round Y (the user, 11-30: 「더블 닷지는 없애」): a second press inside the cooldown starts nothing
     cd = G(s, '#dashCoolT')
@@ -2041,10 +2041,10 @@ def prepass2(s, f=False, rc=False):
 
 
 def t_beat():
-    # ---- the schedule: which real ticks hold the world, which are untouchable, the clock's lag (N = 5 / 4; round W: the
-    # perfect dodge is a x1/2 slow motion of 4 world ticks, untouchable 1-11 = the same 7 world ticks as before, over on 14)
+    # ---- the schedule: which real ticks hold the world, which are untouchable, the clock's lag (N = 5 / 8; 12-24f: the
+    # perfect dodge is a x1/4 and x1/2 slow motion, untouchable 1-15 = the same 7 world ticks as before, over on 24)
     for kind, name, holds, inv, endA in ((1, 'perfect parry', [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], 17),
-                                         (2, 'perfect dodge', [1, 3, 5, 7], list(range(1, 12)), 14)):
+                                         (2, 'perfect dodge', [1, 2, 3, 5, 6, 7, 9, 11], list(range(1, 16)), 24)):
         s, pl = world(beat=1)
         e = brain(s)
         fresh(s)
@@ -2108,8 +2108,8 @@ def t_beat():
         ck(f'beat: {name}: the beat on and off give the same events on the beat\'s clock ({len(ev1)} events, {par} perfect parries, '
            f'{pdg} perfect dodges)', ev0 == ev1 and len(ev1) >= 4 and (n_par is None or par == n_par) and (n_dg is None or pdg == n_dg),
            [(a, b) for a, b in zip(ev0, ev1) if a != b][:3] or (len(ev0), len(ev1), par, pdg))
-        ck(f'beat: ... and takes exactly 5 real ticks more per perfect parry and 4 per perfect dodge ({real1} = {real0} + 5 x {par} '
-           f'+ 4 x {pdg})', real1 == real0 + 5 * par + 4 * pdg, (real0, real1, par, pdg))
+        ck(f'beat: ... and takes exactly 5 real ticks more per perfect parry and 8 per perfect dodge ({real1} = {real0} + 5 x {par} '
+           f'+ 8 x {pdg})', real1 == real0 + 5 * par + 8 * pdg, (real0, real1, par, pdg))
     # ---- (c): untouchable for the beat
     s, pl = world(beat=1)
     e = brain(s)

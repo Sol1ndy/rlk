@@ -11,6 +11,9 @@ execute if score #flCf fl matches 1 in minecraft:overworld run forceload remove 
 execute if score #flFc fl matches 1 run function rlk:flow/fc_off
 schedule clear rlk:field/sky/tick
 schedule clear rlk:field/build/tick
+# 하늘은 멈춘 때의 모습(경기장의 붉은 하늘 · 사망 공간의 검은 하늘)으로 남지 않게 계곡의 낮으로 돌려놓는다
+scoreboard players set #fieldSkyT field 100500
+function rlk:field/sky/apply
 scoreboard objectives remove fl
 scoreboard objectives remove flTk
 scoreboard objectives remove flGn

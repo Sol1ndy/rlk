@@ -1,10 +1,10 @@
-# The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat tip; H at its end, held, then the black and the hand-back (api.END_TAIL; no coda in scarlet/).
+# The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat tip; H at its end, held, while she goes with the petals and the lens comes home (api.END_TAIL; no coda in scarlet/).
 # The camera lines of this tick (@s = the body; from lock, only while the lock holds).
-execute if score #sq hr matches 0..87 run return run function rlk:boss/scarlet/seq/ending/cb/0_87
-execute if score #sq hr matches 91..169 run return run function rlk:boss/scarlet/seq/ending/cb/91_169
-execute if score #sq hr matches 175..242 run return run function rlk:boss/scarlet/seq/ending/cb/175_242
-execute if score #sq hr matches 253..321 run return run function rlk:boss/scarlet/seq/ending/cb/253_321
-execute if score #sq hr matches 324..468 run return run function rlk:boss/scarlet/seq/ending/cb/324_468
-execute if score #sq hr matches 470..666 run return run function rlk:boss/scarlet/seq/ending/cb/470_666
-execute if score #sq hr matches 671..907 run return run function rlk:boss/scarlet/seq/ending/cb/671_907
-execute if score #sq hr matches 908..1290 run return run function rlk:boss/scarlet/seq/ending/cb/908_1290
+execute if score #sq hr matches 0..92 run return run function rlk:boss/scarlet/seq/ending/cb/0_92
+execute if score #sq hr matches 94..182 run return run function rlk:boss/scarlet/seq/ending/cb/94_182
+execute if score #sq hr matches 185..271 run return run function rlk:boss/scarlet/seq/ending/cb/185_271
+execute if score #sq hr matches 272..381 run return run function rlk:boss/scarlet/seq/ending/cb/272_381
+execute if score #sq hr matches 382..613 run return run function rlk:boss/scarlet/seq/ending/cb/382_613
+execute if score #sq hr matches 614..749 run return run function rlk:boss/scarlet/seq/ending/cb/614_749
+execute if score #sq hr matches 792..1155 run return run function rlk:boss/scarlet/seq/ending/cb/792_1155
+execute if score #sq hr matches 1156..1385 run return run function rlk:boss/scarlet/seq/ending/cb/1156_1385

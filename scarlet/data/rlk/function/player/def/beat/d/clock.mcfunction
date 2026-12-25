@@ -1,15 +1,19 @@
-# 퍼펙트 닷지의 박자, 실제 틱 #btA (beat/clock). 멈춘 틱 1 · 3 · 5 · 7(느린 화면 ×1/2), 맞지 않는 틱 1~11
+# 퍼펙트 닷지의 박자, 실제 틱 #btA (beat/clock). 세계가 도는 틱 = 0 · 4 · 8(느린 화면 ×1/4) · 10 · 12(×1/2) · 그 뒤 매 틱, 멈춘 틱 = 1 2 3 5 6 7 9 11(여덟).
+# 맞지 않는 틱 1~15 = 그 사이의 세계 틱 일곱(4 8 10 12 13 14 15)
 scoreboard players set #btHold cb 0
-execute if score #btOn tmp matches 1 if score #btA cb matches 1 run scoreboard players set #btHold cb 1
-execute if score #btOn tmp matches 1 if score #btA cb matches 3 run scoreboard players set #btHold cb 1
-execute if score #btOn tmp matches 1 if score #btA cb matches 5 run scoreboard players set #btHold cb 1
-execute if score #btOn tmp matches 1 if score #btA cb matches 7 run scoreboard players set #btHold cb 1
+execute if score #btOn tmp matches 1 if score #btA cb matches 1..3 run scoreboard players set #btHold cb 1
+execute if score #btOn tmp matches 1 if score #btA cb matches 5..7 run scoreboard players set #btHold cb 1
+execute if score #btOn tmp matches 1 if score #btA cb matches 9 run scoreboard players set #btHold cb 1
+execute if score #btOn tmp matches 1 if score #btA cb matches 11 run scoreboard players set #btHold cb 1
 scoreboard players set #btInv cb 0
-execute if score #btOn tmp matches 1 if score #btA cb matches 1..11 run scoreboard players set #btInv cb 1
+execute if score #btOn tmp matches 1 if score #btA cb matches 1..15 run scoreboard players set #btInv cb 1
 function rlk:player/def/beat/apply
-execute if score #btA cb matches 1..10 at @e[tag=rlk_body,limit=1] run function rlk:player/def/fx/pd_ember
-execute if score #btA cb matches 1 as @a[tag=player,limit=1] unless score @s devMode matches 1 run attribute @s minecraft:movement_speed modifier add rlk:beat_fov -0.06 add_multiplied_total
-execute if score #btA cb matches 2 at @e[tag=rlk_body,limit=1] run function rlk:player/def/fx/pd_chime
-execute if score #btA cb matches 7 run function rlk:player/def/beat/d/land
-execute if score #btA cb matches 8 run function rlk:player/def/beat/d/a8
-execute if score #btA cb matches 14.. run function rlk:player/def/beat/end
+# 시야: 천천히 당겨지고(1 · 3 · 5틱) 세계가 풀릴 때 빠르게 돌아온다(10 · 12틱)
+execute if score #btA cb matches 1 run function rlk:player/def/beat/d/fov {v:-0.04}
+execute if score #btA cb matches 3 run function rlk:player/def/beat/d/fov {v:-0.07}
+execute if score #btA cb matches 5 run function rlk:player/def/beat/d/fov {v:-0.1}
+execute if score #btA cb matches 10 run function rlk:player/def/beat/d/fov {v:-0.04}
+execute if score #btA cb matches 12 run function rlk:player/def/beat/d/a12
+execute if score #btA cb matches 24.. run return run function rlk:player/def/beat/end
+# 모습(화면 · 조각 · 소리)의 이번 틱
+function rlk:player/def/fx/pd_tick

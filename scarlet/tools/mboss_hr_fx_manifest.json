@@ -8402,6 +8402,14 @@
    "ambient": false,
    "particles_only": false
   },
+  "petals_gone": {
+   "args": [],
+   "doc": "The end of the ending (at her feet, rotated as her): she goes with the petals. They come loose from her one after the other within 16 t, from the feet up to the brim of the hat, and the wind carries them up and away behind her, to the moon; the last go out after 40 t.",
+   "cards": 40,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
   "halo": {
    "args": [],
    "doc": "The glow behind her while the ghost cuts (behind the body, chest high).",
@@ -9860,9 +9868,6 @@
   "warn": [
    "on"
   ],
-  "skip": [
-   "s"
-  ],
   "clear": []
  },
  "lines": {
@@ -10021,20 +10026,6 @@
   "text": "",
   "component": "{text:\"\",extra:[{text:\"\",color:\"white\",font:\"minecraft:default\"},{text:\"\",color:\"#FF3A55\",bold:true,font:\"minecraft:default\"},{text:\"\",color:\"white\",font:\"minecraft:default\"}]}"
  },
- "skip": {
-  "text": "",
-  "hint": [
-   "",
-   ""
-  ],
-  "steps": [
-   "#A8A8B0",
-   "#BEBEC5",
-   "#D3D3D9",
-   "#E9E9EC",
-   "#FFFFFF"
-  ]
- },
  "gate_icon": "rlk:mboss/hr_kit/gate_icon",
  "demos": {
   "moon_ring": 106,
@@ -10073,6 +10064,7 @@
   "petal_burst": 50,
   "petals_drift": 50,
   "petals_wind": 50,
+  "petals_gone": 50,
   "leaves_dark": 50,
   "ambient_p1": 115,
   "ambient_p2": 123,

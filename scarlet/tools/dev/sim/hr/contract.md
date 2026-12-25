@@ -12,7 +12,7 @@ integration (I1) and logs them in §7.
 User decisions at D0: none beyond the plan; the eight questions of PLAN §0.1 are open and the build proceeds with their
 defaults (each one switch in `api.py`: `EVENT['buff_scope']` `'run'`, registry `picks 1`, `EVENT['item_pm']` 500, registry
 `w` 10 / `minCh` 1, `P2_KIT` `'footage'`, `PIP_RULE` / `ULT60_LETHAL` false / `ULT5_LETHAL` true / `WARN_TEXT`,
-`INTRO_SKIP` true / `END_PROFILE` `'std'`). **Question 8, the Minecraft EULA consent: given by the user on 2026-11-05 and
+`END_PROFILE` `'std'`). **Question 8, the Minecraft EULA consent: given by the user on 2026-11-05 and
 recorded in README 0-2 2 ② / 0-8 (commit 0d65e87).** Stages launched before that (S1, S2a, S3, S4, SR, S2b, S1K) were told
 not to start the local test server and report "loadcheck pending"; the lead runs `tools/dev/loadcheck.sh` on each stage
 branch as it reports, and at I1 / V / the release (§5 gate 1).
@@ -125,7 +125,7 @@ edits `R:README.md` and the RP README (I1 / V).
   `api.LINE_NAME` over the line. `api.LINE_PAGES` {5, 22: two pages each} — a line too wide for one row is typed as its pages
   in order inside the same hold; the pages joined with one space == `api.LINES[id]` (`build_dialogue.pages` asserts it).
 - **On-screen text** (rule 10-21): the name and sub, the 25 lines, the warning banner `api.WARN_TEXT` (A13 only by
-  default), the intro's skip prompt `api.SKIP_TEXT` + `api.SKIP_HINT`, 「도전 성공」 (`api.WIN_WORD`), §7's item / buff names,
+  default), 「도전 성공」 (`api.WIN_WORD`), §7's item / buff names,
   numbers and notices (`api.EV_TEXT`), system notices. No pattern names, no tips.
 
 ## 3. Interfaces
@@ -155,7 +155,7 @@ edits `R:README.md` and the RP README (I1 / V).
   `fight_vars` has just zeroed the flag, so nothing changes there; `check_mboss_pack` FN-f pins that one line); the
   module's `bars` hook first runs `mboss/bars_ramp` while `#mbSt 1` and `#mbT ..29` (the HP bar fills at control).
   Sequences `intro` / `cs1` / `ending` / `event` set `hudHold 2` on the player at start and every tick and blank the
-  actionbar at start; `fx/hud/skip {s:5}` no longer zeroes `hudHold` (it runs out by itself).
+  actionbar at start.
 - 타키 / spproto module outputs and records stay byte-identical; every other boss unchanged.
 
 ### 3.2 Rig (S2a / S2b → S3 / S4 / S2b)
@@ -257,8 +257,12 @@ edits `R:README.md` and the RP README (I1 / V).
   `api.COUNTER_EV` flash 24 / land 75 / kick 102; `refill` at the lead-ins' `refill` event); the core reads it right after
   `seq/<name>/tick`, applies it and resets it to 0 (HP steps `api.COUNTER_PM` = {60: (15, 15, 15), 5: (15, 15, 'kill')} ‰
   of `mhpM` through `mboss/true_hit`, `'kill'` = `true_pct 100`; refill = `shield/arm`). `repel {at:60|5}`,
-  `lead_stand {g:"a8"|"a13"}` (`api.SEQ_ARGS`); the core calls `seq/intro/skip` after `api.SKIP_HOLD` t of sneak
-  (`rlk:in_sneak`) inside `api.SKIP_WINDOW`, showing the prompt with `K.hud('skip', s=…)`.
+  `lead_stand {g:"a8"|"a13"}` (`api.SEQ_ARGS`).
+- **Skip** (12-24f): `seq/<name>/tick` of the five locked scenes (`api.SKIPS`) calls `rlk:view/skip/tick` every tick up to
+  `api.SKIP_LAST` t before its end; 1 = the jump key was held 20 t (or `#skp hr` = `#sq`, the tests). The next tick is
+  `seq/<name>/skip`: `#sq` = the tick `seq.land_tick` (5 t before the release, `last` 1 t before its end) and everything as it stands there (`seq.landing`), `#sq_skd hr` 99, on which the core gives
+  the field the look asked for in this tick (`core/look/now`); the ticks after it are the scene's own end. `sig('rest')` (6) applies
+  the HP steps of `repel` that had not come yet.
 - The core starts every sequence and owns: invulnerability (also `rlk_mb_inv` while the body carries `rlk_hr_ghost`, which
   S4's ghost moves set and clear), `cine`, the phase switch, floors, the bars (`api.bars(0)` at CS1 0, `api.bars(1)` +
   `shield/arm` at SQ1 0), the under bar (`#buSub` = pips, `api.BU_SHIELD`; the down timer, `api.BU_DOWN`), the death finish,

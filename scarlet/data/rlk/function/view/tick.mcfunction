@@ -12,7 +12,7 @@ execute if score #vFresh view matches 1 run function rlk:view/fresh
 execute if score @s vBig matches 1 run scoreboard players set #xh view 9
 execute if score @s vBig matches 1.. run scoreboard players remove @s vBig 1
 # 아랫줄 글(홍련의 대사 · 안내)의 남은 틱 ttlT 도 여기서 틱마다 준다: 0 이 되는 틱에 ride_tick 이 아랫줄을 지운다. (팩을 나눌 때 이 셈이
-# 레벨 업 레인과 함께 빠져, 12-22e 까지는 홍련의 대사가 사라지지 않고 그 뒤로 퍼펙트 패링 · 닷지의 화면 덮개(player/def/fx/ovl)도 뜨지 않았다.)
+# 레벨 업 레인과 함께 빠져, 12-22e 까지는 홍련의 대사가 사라지지 않았다.)
 # 흐름 글은 flow/text_tick 이 자기 셈(#flTx fl)으로 다시 적는다
 execute if score @s ttlT matches 1.. run scoreboard players remove @s ttlT 1
 # 연출 카메라 잠금(FN-cam, mboss/cam/hold: 태그 rlk_mb_camh, 관전 모드로 카메라 거치대를 보는 중): 아바타 이동 · 조준 · 받침 다시 태우기를

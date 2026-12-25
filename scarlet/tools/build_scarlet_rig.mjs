@@ -914,12 +914,15 @@ for (const c of CLIPS) {
   const lead = c.loop && c.loop[0] === 0 && c.loop[1] === c.len && PART_NAMES.some(n => !HIDDEN.includes(n) && keyLists[n].keyList[0].to < f0) ? f0 : 0;
   // (ways[i]: used at #gl i + 1: 1 = after the glide)
   const ways = GLIDE_IN[c.name] ? [['glide', 4], ...(CHAIN_IN[c.name] || []).map(x => [x.from, x.at])].map(([a, t]) => wayIn(c, F, compiledD, keyLists, f0, a, t)) : [], way = ways[0] || null;
-  for (const [i, w] of ways.entries()) for (const [t, n, dur, v] of w.keys) { add_(t, `execute if score #gl ${OBJ}T matches ${i + 1} run data merge entity ${uuidOf(n)} {start_interpolation:0,interpolation_duration:${dur},transformation:${nbt(v)}}`); keys++; }
+  // a key of two ticks and more also says when it is there, as a tick of the clip (hrRigT): PortalCooldown, a field a display neither counts
+  // down nor sends to the client. The slow motion of a perfect dodge stretches what is left of a key from it (player/def/beat/st/left)
+  const end = (t, dur) => (dur >= 2 ? `,PortalCooldown:${t + dur}` : '');
+  for (const [i, w] of ways.entries()) for (const [t, n, dur, v] of w.keys) { add_(t, `execute if score #gl ${OBJ}T matches ${i + 1} run data merge entity ${uuidOf(n)} {start_interpolation:0,interpolation_duration:${dur},transformation:${nbt(v)}${end(t, dur)}}`); keys++; }
   const addC = (t, l) => { if (!lead) add_(t, l); else if (t < c.len) { add_(t, l); if (t < lead) add_(c.len + t, l); } };      // (a line of clip tick t, in every cycle)
   for (const n of PART_NAMES) {
     const {keyList, seq, partMotion} = keyLists[n];
     motionErrors.push(...partMotion);
-    const put_ = (t, dur, to, pre = '', pose = null) => { add_(t, `${pre}data merge entity ${uuidOf(n)} {start_interpolation:0,interpolation_duration:${dur},transformation:${nbt(pose || seq[to])}}`); keys++; };
+    const put_ = (t, dur, to, pre = '', pose = null) => { add_(t, `${pre}data merge entity ${uuidOf(n)} {start_interpolation:0,interpolation_duration:${dur},transformation:${nbt(pose || seq[to])}${end(t, dur)}}`); keys++; };
     if (lead) put_(0, ...(HIDDEN.includes(n) ? [0, 0] : [lead, lead]));
     const own = way && SWORD_ARM.includes(n) && !HIDDEN.includes(n) ? `execute unless score #gl ${OBJ}T matches 1${ways.length > 1 ? '..' + ways.length : ''} run ` : '';
     for (const k of keyList) if (!lead || !HIDDEN.includes(n)) put_(k.at < lead ? c.len + k.at : k.at, k.dur, k.to, way && k.at < way.n ? own : '', k.pose);
