@@ -1,6 +1,6 @@
 #!/bin/bash
 # rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-23> <한 줄 설명> <나올 zip> — 이전 리소스팩의 사본에 이 팩의 생성기(build_player_rig.mjs · build_scarlet_rig.mjs · raiden/build_raiden.mjs · build_mboss_hr_fx.py · build_field_rp.py · build_combat_fx.py ·
-# build_fade.py · build_skin_room.py · build_player_hud.py · build_skill_fx.py · build_dialogue.py · build_skip.py · build_post_fx.py · build_intro_cards.py)가 만드는 모델 · 텍스처 · 글꼴 · 셰이더를 덮어쓰고, pack.mcmeta 의 설명(도장)과 README.md(tools/dev/rp_README.md + 버전 기록)를 새로 써 zip 으로 묶는다. 이전 폴더는 그대로 둔다. 바뀐 파일 목록을 찍는다.
+# build_fade.py · build_skin_room.py · build_player_hud.py · build_bossbar.py · build_balance.py · build_skill_fx.py · build_dialogue.py · build_skip.py · build_post_fx.py · build_intro_cards.py)가 만드는 모델 · 텍스처 · 글꼴 · 셰이더를 덮어쓰고, pack.mcmeta 의 설명(도장)과 README.md(tools/dev/rp_README.md + 버전 기록)를 새로 써 zip 으로 묶는다. 이전 폴더는 그대로 둔다. 바뀐 파일 목록을 찍는다.
 set -eo pipefail; [ $# = 4 ] || { sed -n 2,3p "$0"; exit 1; }
 H=$(cd "$(dirname "$0")/../.." && pwd); W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; Z=$(realpath -m "$4"); O=$(realpath "$1")
 cp -r "$O" "$W/rp"; node "$H/tools/build_player_rig.mjs" --datapack "$H" --resourcepack "$W/rp"
@@ -20,6 +20,9 @@ python3 "$H/tools/build_fade.py" --resourcepack "$W/rp"
 # (스킨을 고르는 흰 방: 안감과 그 그림, 그것을 그리는 셰이더 조각. numpy 와 Pillow 가 있어야 한다)
 python3 "$H/tools/build_skin_room.py" --datapack "$H" --resourcepack "$W/rp"
 python3 "$H/tools/build_player_hud.py" --datapack "$H" --resourcepack "$W/rp"
+# (보스의 체력바와 게이지: 글꼴 rlk:bossbar, 투명한 흰 보스바. 그 아래의 균형치와 몹의 균형치: 글꼴 rlk:bal. 색과 부드러운 가장자리는 위의 build_player_hud.py 의 셰이더)
+python3 "$H/tools/build_bossbar.py" --datapack "$H" --resourcepack "$W/rp"
+python3 "$H/tools/build_balance.py" --resourcepack "$W/rp"
 # (베타 스킬 이펙트의 글꼴 rlk:skfx 와 그 그림: numpy 가 있어야 한다)
 python3 "$H/tools/build_skill_fx.py" --resourcepack "$W/rp"
 # (홍련의 대사: 글꼴 rlk:talk · rlk:talk_n, 연꽃, 글꼴의 라이선스. 셰이더는 위의 build_player_hud.py 가 쓴다)

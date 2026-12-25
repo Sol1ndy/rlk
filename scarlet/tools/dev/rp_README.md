@@ -67,7 +67,7 @@
 | `rlk:skip` | 컷신의 건너뛰기 표시. 글자는 하나(SPACE 라는 말의 그림)이고 보스바의 이름으로 온다. `core/text` 가 그 글자(빨강 249)를 화면 오른쪽 위로 옮겨 막대와 원을 함께 그린다: 초록 = 움직임이 시작한 틱, 파랑 = 상태(값의 표는 `build_skip.py` 의 맨 위) | `build_skip.py`(셰이더의 몫도 그 안에 있고 `build_player_hud.py` 가 끼워 넣는다) |
 | `rlk:skfx` | 베타 · 버스트 스킬 · 슈퍼아머 · 넉다운의 이펙트 | `build_skill_fx.py` |
 | `rlk:cb` | 패링의 이펙트, 막을 수 없는 공격의 예고(U+EE20 부터) | `build_combat_fx.py`(그림은 `combat_fx_paint.py`) |
-| `rlk:bossbar` · `rlk:bal` | 홍련의 체력바와 궁극기 게이지 · 균형치 마름모 | `build_bossbar.py` · `build_balance.py` |
+| `rlk:bossbar` · `rlk:bal` | 보스의 체력바와 그 아래의 게이지 · 균형치 마름모(플레이어의 HUD 와 같은 네모, 같은 색 표) | `build_bossbar.py` · `build_balance.py` |
 | `rlk:mboss_hr` | 홍련의 화면 덮개(검정 · 흰빛 · 금빛 …)와 이펙트의 큰 그림. U+EC40 부터 함께 쓰는 것(바닥 빛 · 섬광 · 빛실 · 가루), 그 뒤로 공격의 묶음마다 32자리: U+EC60 공간 참, U+EC80 황광 원참 · 황광 낙참 · 청광 돌파, U+ECA0 황광 섬월 · 황광 난참, U+ECC0 회전 월륜 · 돌진 삼월참 · 자광 십자참 · 낙월 사선, U+ECE0 분신의 연참 · 자영 포박 | `build_mboss_hr_fx.py`(큰 그림은 `mboss_hr_fx_glyph.py` 와 묶음의 차례대로 `mboss_hr_fx_glyph_{ult,yellow,cut,moon,ghost}.py`) |
 | `rlk:field` | 전장의 하늘 카드: 달 · 달무리 · 비석의 무늬 · 안개 · 구름 · 폐허 · 빛무리(붉은 그림은 +0x10) | `build_field_rp.py`(표는 `field_cards.py`) |
 | `rlk:phase` | 2페이즈 전환 컷신의 그림 | `build_post_fx.py`(그림은 `post_fx/phase.py`) |

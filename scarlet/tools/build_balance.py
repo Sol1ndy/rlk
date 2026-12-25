@@ -18,6 +18,9 @@ Internal: balC tier (1 normal, 2 elite = a mob tagged rlk_elite, 3 boss), balF f
 rlk_bal_grog (groggy), rlk_bal_noai (NoAI before the groggy), rlk_bal_pend (boss depleted, waiting for its module's
 bal_ok); storage rlk:bal (row tables, the boss row `brow`).
 
+The boss row is the last line of the boss bar (tools/build_bossbar.py: its place, its width, the marks of the player's HUD): an amber
+diamond per pip, a dim square where one is gone, white for a moment where one has just been lost, all orange while groggy.
+
 Numbers (tunables written by bal/load; README "조절 지점"):
   tier     pips  groggy  damage taken  regen delay  regen step
   normal   4     60 t    +50 %         200 t        60 t / pip
@@ -33,10 +36,14 @@ import argparse
 import json
 import shutil
 import struct
+import sys
 import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import build_bossbar as bossbar  # noqa: E402
+from build_player_hud import Cell, mark, png as soft_png  # noqa: E402
 OUT = ROOT / 'data/rlk/function/bal'
 ap = argparse.ArgumentParser()
 ap.add_argument('--resourcepack')
@@ -51,16 +58,17 @@ FLASH = 6                       # ticks the pip just lost shows white
 # ---------------------------------------------------------------- glyphs (font rlk:bal, PUA U+ED00..)
 FONT = 'rlk:bal'
 G = {'hf': 0xED00, 'he': 0xED01, 'hx': 0xED02, 'hg': 0xED03,      # head row: 7x7 filled / empty / flash / groggy
-     'bf': 0xED10, 'be': 0xED11, 'bx': 0xED12, 'bg': 0xED13,      # boss row: 5x5, rows 14-18 of the bossui line
-     'sp': 0xED20, 'bpad': 0xED21, 'bneg': 0xED22}
+     'bp': 0xED10, 'bs': 0xED11,                                  # boss row: a pip, the square where one was (coloured by their marks)
+     'sp': 0xED20, 'bpad': 0xED21, 'bneg': 0xED22, 'back': 0xED23}
 C = {k: chr(v) for k, v in G.items()}
-HEAD_PX, BOSS_PX = 7, 5
+HEAD_PX, BOSS_PX = 7, 6
 GAP = 2                         # the space after each pip: pitch = glyph + bitmap advance 1 + GAP (video: 7 px at 10.5 px)
 HEAD_PITCH = HEAD_PX + 1 + GAP
-BOSS_PITCH = BOSS_PX + 1 + GAP
-BAR = 200                       # bossui bar width (tools/build_bossbar.py BAR)
+BOSS_PITCH = BOSS_PX            # a cell of 6 px, advance 7, then 1 px back
+BAR = bossbar.BAR
 BOSS_W = TIERS[3]['pips'] * BOSS_PITCH
 BOSS_PAD = BAR - BOSS_W         # the boss row: back BAR px (bneg), the pips, the pad -> it adds no width to the bossui line
+BOSS_COL = {'pip': mark('c', 255, 'amber'), 'lost': mark('c', 255), 'gone': mark('c', bossbar.DIM_SUB), 'groggy': mark('c', 255, 'orange')}
 HEAD_SCALE = 0.5                # text_display scale; 1 font px = 0.025 b at scale 1
 HEAD_Y = 0.02                   # under the shield / erosion band (0.15..0.25) and the HP bar (0.25..0.38)
 YELLOW, GREY, WHITE, GROG = (0xFF, 0xD2, 0x3F), (0x5E, 0x5E, 0x5E), (0xFF, 0xFF, 0xFF), (0xFF, 0x6A, 0x3C)
@@ -87,18 +95,27 @@ def tier_set(dst, key, src='@s'):
 
 def row(n, maxp, flash, groggy, kind):
     """A row component: n filled, then (flash) one white pip, then empty pips (kind 'h' head / 'b' boss)."""
+    if kind == 'b':
+        return boss_row(n, maxp, flash, groggy)
     if groggy:
-        s = (C[kind + 'g'] + C['sp']) * maxp
+        s = (C['hg'] + C['sp']) * maxp
     else:
-        s = (C[kind + 'f'] + C['sp']) * n
+        s = (C['hf'] + C['sp']) * n
         k = n
         if flash and n < maxp:
-            s += C[kind + 'x'] + C['sp']
+            s += C['hx'] + C['sp']
             k += 1
-        s += (C[kind + 'e'] + C['sp']) * (maxp - k)
-    if kind == 'b':
-        s = C['bneg'] + s + C['bpad']
+        s += (C['he'] + C['sp']) * (maxp - k)
     return {'text': '', 'extra': [{'text': s, 'font': FONT, 'color': 'white'}]}
+
+
+def boss_row(n, maxp, flash, groggy):
+    """the same in runs of one colour: the line of the boss bar takes its colours from the marks of the player's HUD"""
+    runs = [('groggy', 'bp', maxp)] if groggy else [('pip', 'bp', n), ('lost', 'bp', int(flash)), ('gone', 'bs', maxp - n - int(flash))]
+    parts = [{'text': (C[g] + C['back']) * k, 'color': BOSS_COL[c]} for c, g, k in runs if k]
+    parts[0]['text'] = C['bneg'] + parts[0]['text']
+    parts[-1]['text'] += C['bpad']
+    return {'text': '', 'font': FONT, 'shadow_color': 0, 'extra': parts}
 
 
 def table(maxp, kind):
@@ -428,11 +445,21 @@ def diamond(n, fill, rim, inner=None):
     return px
 
 
+def boss_glyphs():
+    """the boss row's two glyphs, 4 texels a px, white (the mark colours them): a diamond, a square of the bar's size"""
+    c, m = Cell(BOSS_PX, BOSS_PX), BOSS_PX / 2
+    h = bossbar.SQ / 2
+    out = {'bp': c.alpha(abs(c.x - m) + abs(c.y - m) <= 2.5), 'bs': c.alpha(c.rect(m - h, m - h, m + h, m + h))}
+    for k, a in out.items():
+        a = (a * 255 + .5).astype('uint8')
+        a[0, -1] = max(1, a[0, -1])             # the cell keeps its full width
+        out[k] = soft_png(a)
+    return out
+
+
 # solid diamonds (a darker rim turns a 5-7 px diamond into a star at GUI scale)
 GLYPHS = {'hf': (diamond(7, YELLOW, None), 7, 7), 'he': (diamond(7, None, None, (1, GREY)), 7, 7),
-          'hx': (diamond(7, WHITE, None), 7, 7), 'hg': (diamond(7, GROG, None), 7, 7),
-          'bf': (diamond(5, YELLOW, None), 5, -7), 'be': (diamond(5, None, None, (1, GREY)), 5, -7),
-          'bx': (diamond(5, WHITE, None), 5, -7), 'bg': (diamond(5, GROG, None), 5, -7)}
+          'hx': (diamond(7, WHITE, None), 7, 7), 'hg': (diamond(7, GROG, None), 7, 7)}
 if RP:
     tex = RP / 'assets/rlk/textures/font/bal'
     if tex.exists():
@@ -442,10 +469,13 @@ if RP:
     for k, (px, n, asc) in GLYPHS.items():
         (tex / f'{k}.png').write_bytes(png(px, n, n))
         providers.append({'type': 'bitmap', 'file': f'rlk:font/bal/{k}.png', 'ascent': asc, 'height': n, 'chars': [C[k]]})
-    providers.append({'type': 'space', 'advances': {C['sp']: GAP, C['bpad']: BOSS_PAD, C['bneg']: -BAR}})
+    for k, data in boss_glyphs().items():
+        (tex / f'{k}.png').write_bytes(data)
+        providers.append({'type': 'bitmap', 'file': f'rlk:font/bal/{k}.png', 'ascent': bossbar.LINE - bossbar.TOP['bal'], 'height': BOSS_PX, 'chars': [C[k]]})
+    providers.append({'type': 'space', 'advances': {C['sp']: GAP, C['bpad']: BOSS_PAD, C['bneg']: -BAR, C['back']: -1}})
     providers.append({'type': 'reference', 'id': 'minecraft:default'})
     font = RP / 'assets/rlk/font/bal.json'
     font.parent.mkdir(parents=True, exist_ok=True)
     font.write_text(json.dumps({'providers': providers}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 print(f'Balance gauge: {len(files)} functions in {OUT.relative_to(ROOT)}'
-      + (f'; font {FONT} ({len(GLYPHS)} glyphs) in {RP}' if RP else ' (no --resourcepack: font not written)'))
+      + (f'; font {FONT} ({len(GLYPHS) + 2} glyphs) in {RP}' if RP else ' (no --resourcepack: font not written)'))

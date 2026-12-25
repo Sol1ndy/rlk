@@ -109,6 +109,4 @@ def build(W):
     w('hud/bar_shield', [f'# The under bar = the 5-segment gauge (bars hook): #gau / {G["seg"]} of {api.PIPS}, electro.',
                          f'scoreboard players operation #buSub bu = {GAU} {OBJ}',
                          f'scoreboard players operation #buSub bu /= #c10 {OBJ}',
-                         f'scoreboard players set #buSubMax bu {api.PIPS}', f'scoreboard players set #buSubCol bu {api.BU_SHIELD}',
-                         # round V (v_brief §3 VB 5): the under bar cut into its 5 segments (bossui: dividers)
-                         f'scoreboard players set #buSubSeg bu {api.PIPS}'])
+                         f'scoreboard players set #buSubMax bu {api.PIPS}', f'scoreboard players set #buSubCol bu {api.BU_SHIELD}'])

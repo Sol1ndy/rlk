@@ -1,5 +1,5 @@
-# @s = body. Line 1: name + rlk:mboss extra[]. Line 2: bossui HP bar
-# with the under-bar the module fills in its bars hook (#buSub #buSubMax #buSubCol). Line 3: rlk:mboss sub[].
+# @s = body. Line 1: name + rlk:mboss extra[]. Line 2: the HP and, under it, the gauge the module gives in its bars hook
+# (#buSub #buSubMax #buSubCol), drawn by bossui/draw (tools/build_bossbar.py). Line 3: rlk:mboss sub[].
 execute unless score #mbBar mb matches 1 run function rlk:mboss/bars_show
 # A relogged player keeps the bars (player lists refresh every tick, order unchanged).
 bossbar set rlk:mboss players @a[tag=player]

@@ -34,7 +34,7 @@
 | `boss/scarlet/` | 홍련 모듈(패턴 · AI · 보호막 · 궁극기 · 컷신 · 엔딩) / `rig/` 리그 / `fx/` 효과 킷. 동작 · 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md` | `build_mboss_scarlet.py` / `build_scarlet_rig.mjs` / `build_mboss_hr_fx.py` |
 | `boss/test/` | 시험 별칭 `special` · `pattern` · `lock` · `kill` · `abort` · `stop` | `build_mboss_core.py` |
 | `raiden/` | 새 보스 라이덴의 모델만 세우고 치우기(11.11절). 싸움은 아직 없다 | `tools/raiden/build_raiden.mjs` |
-| `bossui/` | 리소스팩 보스바 | `build_bossbar.py`(`--resourcepack`, `regen_all.sh` 밖: 6절) |
+| `bossui/` | 보스의 체력바와 그 아래의 게이지: 플레이어의 HUD 와 같은 네모, 숫자는 없다 | `build_bossbar.py` |
 | `bal/` | 균형치 · 그로기 | `build_balance.py` |
 | `player/def/` | 패링(「다른 손과 아이템 맞바꾸기」 키: 기본 F) · 닷지(「선택한 아이템 떨어뜨리기」 키: 권장 왼쪽 Shift) · 박자(퍼펙트 패링의 멈춤, 퍼펙트 닷지의 느린 화면: 3.3절) / `fx/g/` 패링 · 공격의 예고(3.2절)를 그리는 글리프 명령과 퍼펙트 닷지의 조각(`g/pd`) | 손 / `build_combat_fx.py` |
 | `player/sk/`, `player/en/`, `player/kd/` | 베타 · 버스트 스킬(입력 `input` · `in/` · 단계 `s1` ~ `s4` · 버스트 `b1` ~ `b4` · 오버 드라이브의 버프 `od/` · 판정 `hit/` · 검기 `wave/`) · 에너지 · 플레이어의 넉다운. 설계와 값은 `tools/dev/plan/split/skills.md` / `sk/fx/` 스킬의 이펙트 | 손 / `build_skill_fx.py` |
@@ -276,7 +276,7 @@
 | 3 | `tools/build_field.py` | `field/**` · `structure/field/*.nbt` · 평지 오버월드(`data/minecraft/dimension/overworld.json`) · 경기장 하늘 타임라인(`timeline/arena_sky.json`) · 빈 `flow/on_field_built`(없을 때만) | `tools/build_field_rp.py`(아래) |
 | 4 | `tools/build_mboss_hr_fx.py --skip-rp` | `boss/scarlet/fx/**` · `tools/mboss_hr_fx_manifest.json` | 홍련 효과 그림 · 글꼴 `rlk:mboss_hr`(화면 덮개와 큰 그림: `tools/mboss_hr_fx_glyph.py` 와 공격의 묶음마다 하나인 `tools/mboss_hr_fx_glyph_{ult,yellow,cut,moon,ghost}.py`. 큰 그림은 아이템 그림이 아니라 여기에 더한다) |
 | 5 | `tools/build_mboss_scarlet.py` | `boss/scarlet/**`(rig · fx 제외) | — |
-| 6 | `tools/build_balance.py` | `bal/**` | 글꼴 `rlk:bal` |
+| 6 | `tools/build_bossbar.py` · `tools/build_balance.py` | `bossui/**` · `bal/**` | 글꼴 `rlk:bossbar`(보스의 체력 · 게이지)와 투명한 흰 보스바 · 글꼴 `rlk:bal`(균형치). 보스의 것은 `build_player_hud.py` 의 색과 셰이더를 함께 쓴다 |
 | 7 | `tools/build_combat_fx.py` | `player/def/fx/g/**` | 글꼴 `rlk:cb`(그림은 `tools/combat_fx_paint.py`), 퍼펙트 닷지의 조각 `{items,models/item,textures}/dodge/`(모양과 움직임은 `tools/combat_fx_debris.py`) |
 | 8 | `tools/build_player_hud.py` | `player/hud/def` | 글꼴 `rlk:sk` · 셰이더 `core/text` · 투명한 바닐라 HUD 그림 · 관전자 메뉴(그림과 말) 지움 |
 | 9 | `tools/build_skill_fx.py` | `player/sk/fx/**` | 글꼴 `rlk:skfx` |
@@ -288,7 +288,6 @@
 | — | `node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>` | `boss/scarlet/rig/**` · `tools/scarlet_rig_manifest.json` | 홍련 리그 모델 · 텍스처, 빛나는 몸과 진홍으로 물든 아바타를 그리는 `core/item`(원본 `tools/scarlet_item.{vsh,fsh}`) |
 | — | `node tools/raiden/build_raiden.mjs --datapack . --resourcepack <RP>` | `raiden/**` | 라이덴의 모델 · 텍스처 `raiden/p2` · `raiden/p3`, `core/item` 이 끼워 읽는 갑주의 셰이더 조각 `shaders/include/raiden.glsl`(원본 `tools/raiden/raiden.glsl`) |
 | — | `node tools/build_player_rig.mjs --datapack . --resourcepack <RP>` | `char/motion/**` · `char/cine/**` | 스킨마다의 부품과 통째의 모습 `figure`(흰 방) · 칼 · 배우 모델 |
-| — | `build_bossbar.py --resourcepack <RP>` | `bossui/**` | 보스바 글꼴 · 텍스처 |
 | — | `build_fade.py --resourcepack <RP>` · `build_blank_tex.py` | — | 화면 페이드(검은 것과 흰 것) · 사망 공간의 검은 안감과 그 화면을 고정하는 셰이더 조각 `shaders/include/room.glsl`(`core/text` 와 `core/item` 이 읽는다) · 가상 마우스 포인터의 그림(글꼴 `rlk:death`; 그리는 코드는 `pointer_paint.py`: numpy 가 있어야 한다)과 셰이더 조각 `pointer.glsl` · `pointer_paint.glsl`(`core/text` 가 읽는다) · 그 방에서 화면 구석이 어두워지지 않게 하는 `core/position_tex_color` · 그 방에서 채팅 줄의 어두운 띠를 빼는 `core/gui.vsh` · 투명 텍스처 |
 | — | `tools/build_skin_room.py [--resourcepack <RP>]` | `settings/room/slide/**` · `settings/room/figs` | 스킨을 고르는 흰 방: 안감과 그 그림(이름의 글자) · 스킨 아래의 그림자 · 그것을 그리는 셰이더 조각 `shaders/include/studio.glsl`(원본 `tools/skin_studio.glsl`; `core/item` 이 읽는다) · 비운 소리 하나. 손으로 쓴 쪽과 같아야 하는 수도 견준다 |
 
@@ -302,7 +301,6 @@
 - `tools/scarlet_clips.mjs`(홍련의 전투 동작) · `tools/scarlet_cine.mjs`(컷신 동작): 쓰는 법과 규칙, 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md`
 - `tools/raiden/`: 라이덴의 모델(부품마다의 모듈 · 뼈대 · 칠하는 도구 · 게임 없이 보는 화면). 쓰는 법은 그 폴더의 `README.md`, 설계는 `tools/dev/plan/raiden/design.md`
 
-`build_bossbar.py` 는 데이터팩 `bossui/**` 도 쓰지만 리소스팩이 있어야 돌아서 `regen_all.sh` 밖이다. `bossui/` 를 손으로 고치지 말고 이것을 돌린다.
 리그 생성기(`build_player_rig.mjs`)는 `regen_all.sh` 밖이다. `tools/player_motion/**` · `tools/player_sword.mjs`(아바타의 칼)나 리그 생성기를 고쳤을 때만 돌린다(약 30초).
 리소스팩에도 쓰므로 `<RP>` 에는 풀어 둔 리소스팩의 사본을 준다. 동작만 고쳤으면 리소스팩의 내용은 그대로다.
 
@@ -349,7 +347,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 8. 스킬 · 에너지 · 넉다운(시뮬레이터, 저마다 1 ~ 2분): `PYTHONDONTWRITEBYTECODE=1 python3 tools/dev/sim/sk/test_skill.py .`(베타) · `… test_burst.py .`(버스트) · `… test_input.py .`(입력) · `… test_diff.py .`(난이도 넷의 모든 수) 가 `FAIL` 없이 끝난다. 부분의 이름을 붙이면
    그 부분만 돌아 한꺼번에 돌릴 수 있다(`skills.md` 9절).
    홍련 쪽의 반응(끊기 · 넉다운 · 게이지 · 타격의 세기)은 `tools/dev/sim/hr/tests/test_skill_target.py`(`tools/dev/sim/README.md`).
-   게이지와 스킬 안내는 `… tools/dev/sim/sk/test_hud.py . [<풀어 둔 리소스팩>]`(20초), 대사 표시는 `… tools/dev/sim/sk/test_talk.py . [<풀어 둔 리소스팩>]`(몇 초): 줄마다 무엇이 어디에 얼마나 진하게 보이는지를 틱마다 본다.
+   게이지와 스킬 안내는 `… tools/dev/sim/sk/test_hud.py . [<풀어 둔 리소스팩>]`(20초), 보스의 체력바 · 게이지 · 균형치 줄은 `… tools/dev/sim/sk/test_bar.py . [<풀어 둔 리소스팩>]`(몇 초), 대사 표시는 `… tools/dev/sim/sk/test_talk.py . [<풀어 둔 리소스팩>]`(몇 초): 줄마다 무엇이 어디에 얼마나 진하게 보이는지를 틱마다 본다.
    설정과 스킨을 고르는 흰 방은 `… tools/dev/sim/sk/test_room.py . [<풀어 둔 리소스팩>]`(몇 초): 누르고 있기 · 돌리기 · 넘기기 · 나가는 모든 길, 스킨마다의 리그와 배우.
    퍼펙트 닷지의 느린 화면은 `… tools/dev/sim/sk/test_beat.py .`, 가는 쪽과 거리 · 대미지 숫자가 뜨지 않는 것 · 패링 소리의 크기는 `… tools/dev/sim/sk/test_dodge.py .`(1분 안팎)이 본다.
    컷신의 건너뛰기 표시는 `… tools/dev/sim/sk/test_skip.py . [<풀어 둔 리소스팩>]`(몇 초): 누르기 · 놓기 · 장면의 끝 · `/reload` 마다 클라이언트가 받는 보스바의 색과 차례를 틱마다 본다.
@@ -676,7 +674,7 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 이 팩은 오버월드를 평지로 바꾸므로(`data/minecraft/dimension/overworld.json`) **월드를 만들 때** 넣어야 한다. 이미 있는 월드에 넣지 않는다: 접속하자마자
 **인벤토리와 입은 장비가 지워지고**(`player/reset_one` 의 `clear`), 세계 규칙 · 게임 모드가 바뀌고, 골짜기가 옛 지형 위 공중에 지어진다.
 
-1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1225.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
+1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1225c.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
    꼭 있어야 한다: 게이지와 스킬 안내를 화면 구석으로 보내는 것이 리소스팩의 셰이더다.
 2. 새 월드 만들기 → 「데이터 팩」 → `scarlet.zip` 을 창에 끌어다 놓고 선택됨 쪽으로 옮긴다. `roguelike` 데이터팩은 함께 넣지 않는다. 월드 종류는
    무엇이든 된다(팩의 차원 정의가 쓰인다). 처음부터 다시 하기(11.9)와 시험 명령(11.7)을 쓰려면 치트를 켜고 만든다.
@@ -688,6 +686,7 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 
 ### 12.3 판 기록 (최신이 위)
 
+- **12-25c** 보스의 체력바가 플레이어의 체력바와 같은 모양이 되고, 숫자가 없어졌다(사용자 12-25: 「보스 체력바랑 플레이어 체력바 디자인 좀 맞춰봐. 숫자 표기는 없어도됨」). 작은 흰 네모 세 줄이고, 잃은 만큼은 잠깐 붉게 남았다가 사라진다. 그 아래의 궁극기 게이지(보랏빛 다섯 묶음)와 균형치(노란 마름모)도 같은 모양으로 맞췄다. **새 리소스팩 12-25c**: 데이터팩과 함께 바꾼다. 월드와 키 설정은 그대로 쓴다.
 - **12-25b** 라이덴의 팔꿈치와 무릎을 굽힌 자리의 바깥쪽에 벌어지던 틈을 메우고, 두 팔을 몸에서 조금 떼고, 3페이즈의 발을 바닥에 맞췄다. 데이터팩만 바뀌었다(리소스팩은 12-25 그대로).
 - **12-25** 엔딩 컷신이 끝나면 화면이 분명히 어두워졌다가 돌아온다. 새 보스 라이덴의 2 · 3페이즈 모델이 들어갔다(싸움은 아직 없고, 명령으로 모델만 세워서 본다). **새 리소스팩 12-25**: 데이터팩과 함께 바꾼다. 월드와 키 설정은 그대로 쓴다.
   - 엔딩 뒤의 암전(사용자 12-25: 「엔딩 컷신 끝나고 암전 있어야해」): 암전은 있었지만 완전히 검은 때가 1초도 안 되어 눈에 잘 띄지 않았다. 이제 마지막 대사 뒤에 화면이 완전히 검어져 2.5초 동안 머물고, 그동안 카메라가 돌아온 뒤 천천히 밝아진다. 엔딩을 건너뛰어도 같다.

@@ -829,6 +829,8 @@ bossbar set rlk:mboss_sub visible true
 execute if score #spS sk matches 1.. run bossbar set rlk:skip visible false
 execute if score #spS sk matches 1.. run bossbar set rlk:skip visible true
 scoreboard players set #mbBar mb 1
+# 균형치 줄이 저장돼 있으면 다시 쓴다: 싸우던 세계를 새 판으로 열어도 예전 글자가 남지 않는다
+execute if data storage rlk:bal brow as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] if score @s balC matches 3 run function rlk:bal/ui/draw
 ''')
 w('bars_hide', '''
 bossbar set rlk:mboss visible false
@@ -851,8 +853,8 @@ scoreboard players set #mbBarOff mb 0
 function rlk:mboss/bars_show
 ''')
 w('bars', '''
-# @s = body. Line 1: name + rlk:mboss extra[]. Line 2: bossui HP bar
-# with the under-bar the module fills in its bars hook (#buSub #buSubMax #buSubCol). Line 3: rlk:mboss sub[].
+# @s = body. Line 1: name + rlk:mboss extra[]. Line 2: the HP and, under it, the gauge the module gives in its bars hook
+# (#buSub #buSubMax #buSubCol), drawn by bossui/draw (tools/build_bossbar.py). Line 3: rlk:mboss sub[].
 execute unless score #mbBar mb matches 1 run function rlk:mboss/bars_show
 # A relogged player keeps the bars (player lists refresh every tick, order unchanged).
 bossbar set rlk:mboss players @a[tag=player]

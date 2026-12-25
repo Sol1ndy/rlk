@@ -1,16 +1,8 @@
-# Thin bar under the HP bar: #buSub / #buSubMax in colour #buSubCol.
-scoreboard players set #len bu 200
-function rlk:bossui/space_neg
-execute if score #buSub bu matches ..-1 run scoreboard players set #buSub bu 0
-execute if score #buSub bu > #buSubMax bu run scoreboard players operation #buSub bu = #buSubMax bu
-scoreboard players operation #sf bu = #buSub bu
-scoreboard players operation #sf bu *= #bar bu
-scoreboard players operation #sf bu /= #buSubMax bu
-execute if score #buSub bu matches 1.. if score #sf bu matches ..0 run scoreboard players set #sf bu 1
-scoreboard players operation #se bu = #bar bu
-scoreboard players operation #se bu -= #sf bu
-scoreboard players operation #len bu = #sf bu
-execute if score #buSubCol bu matches 1 run function rlk:bossui/run_sub {col:"#C58BFF"}
-scoreboard players operation #len bu = #se bu
-function rlk:bossui/run_sub {col:"#1E1E22"}
-execute if score #buSubSeg bu matches 5 run data modify storage rlk:bu line append value {text:"",font:"rlk:bossbar",color:"white"}
+# 자동 생성(tools/build_bossbar.py): 고치지 말고 생성기를 고칠 것
+# 게이지가 바뀜(#s, -1 = 없음)
+scoreboard players operation #hS bu = #s bu
+execute if score #s bu matches -1 run data modify storage rlk:bu line[0].extra[4].text set value ""
+execute if score #s bu matches -1 run return run data modify storage rlk:bu line[0].extra[5].text set value ""
+data modify storage rlk:bu line[0].extra[4].text set from storage rlk:bu def.sub[65]
+execute store result storage rlk:bu a.n int 1 run scoreboard players get #s bu
+function rlk:bossui/sub_set with storage rlk:bu a

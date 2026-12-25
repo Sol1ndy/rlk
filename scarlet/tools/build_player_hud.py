@@ -23,7 +23,9 @@ How a line of the action bar gets into the corners
   exactly at guiWidth / 2; a glyph T px above the lower screen edge has ascent T - 65. The x part needs the shader: core/text
   gets, for GUI text only, a mark in the vertex colour: red byte 254 = "x counts from the left edge", 253 = "from the right
   edge"; the green byte is the brightness, the blue byte (0 .. 15) the colour of PALETTE. guiWidth comes from the projection
-  (ortho: ProjMat[0][0] = 2 / width), so it holds at every GUI scale and window size. Any other text keeps its place.
+  (ortho: ProjMat[0][0] = 2 / width), so it holds at every GUI scale and window size. Red byte 248 = the same drawing (colour,
+  soft edges) where the line puts it: the boss bar (tools/build_bossbar.py) and its balance row (tools/build_balance.py). Any other
+  text keeps its place.
 Glyph rules: a cell <= 256 px; TEX texels per GUI px; the cell's last column carries a pixel of alpha 1 / 255 (not drawn:
 text.fsh drops it), so the advance is always width + 1.
 """
@@ -41,13 +43,15 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import build_dialogue as talk  # noqa: E402  (the shader parts of the spoken lines; this file owns text.vsh / text.fsh)
 import build_skip as skip  # noqa: E402  (those of the cutscenes' skip prompt)
 TEX, SS = 4, 4                  # texels per GUI px, samples per texel (each way)
-LEFT, RIGHT = 254, 253          # the red byte of the mark
-PALETTE = {'white': 0, 'burst': 1, 'ice': 2, 'amber': 3, 'trail': 4}
-RGB = {0: (1.0, 1.0, 1.0), 1: (1.0, 0.36, 0.30), 2: (0.66, 0.88, 1.0), 3: (1.0, 0.76, 0.36), 4: (0.86, 0.20, 0.17)}
+LEFT, RIGHT, STAY = 254, 253, 248          # the red byte of the mark
+PALETTE = {'white': 0, 'burst': 1, 'ice': 2, 'amber': 3, 'trail': 4, 'violet': 5, 'orange': 6}
+RGB = {0: (1.0, 1.0, 1.0), 1: (1.0, 0.36, 0.30), 2: (0.66, 0.88, 1.0), 3: (1.0, 0.76, 0.36), 4: (0.86, 0.20, 0.17), 5: (0.77, 0.55, 1.0),
+       6: (1.0, 0.42, 0.24)}
 
 
 def mark(side, bright, pal='white'):
-    return f'#{LEFT if side == "l" else RIGHT:02X}{bright:02X}{PALETTE[pal]:02X}'
+    """side: 'l' from the left edge, 'r' from the right edge, 'c' where the line puts it"""
+    return f'#{ {"l": LEFT, "r": RIGHT, "c": STAY}[side]:02X}{bright:02X}{PALETTE[pal]:02X}'
 
 
 # ------------------------------------------------------------------ shapes (GUI px, y down; boolean masks, sampled)
@@ -543,7 +547,8 @@ VSH = '''#version 330
 #extension GL_ARB_separate_shader_objects : require
 
 // core/text of the client with additions (rlk, tools/build_player_hud.py): GUI text whose colour carries the HUD's mark
-// (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle; the skip
+// (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle (248 = the same
+// drawing in its place: the boss bar, tools/build_bossbar.py); the skip
 // prompt of a cutscene (red byte 249: tools/build_skip.py) goes to the upper right corner and is painted by text.fsh; the spoken
 // lines (red byte 252: tools/build_dialogue.py); the key numbers of the spectator's menu are not drawn, nor, in the white room of the skins,
 // the lines of the settings the chat still shows. Text in the world whose
@@ -607,10 +612,10 @@ void main() {
     rlkHud = 0.0;
     rlkTalk = vec4(0.0);
     vec3 rlk = floor(Color.rgb * 255.0 + 0.5);
-    if ((rlk.r == 254.0 || rlk.r == 253.0) && rlk.b < 16.0) {
+    if ((rlk.r == 254.0 || rlk.r == 253.0 || rlk.r == 248.0) && rlk.b < 16.0) {
         float w = 2.0 / abs(ProjMat[0][0]);
         float mid = floor(ceil(w - 0.01) * 0.5);
-        pos.x += rlk.r == 254.0 ? -mid : floor(w + 0.01) - mid;
+        pos.x += rlk.r == 254.0 ? -mid : rlk.r == 253.0 ? floor(w + 0.01) - mid : 0.0;          // 248: the boss bar, in its place
         rlkHud = 1.0;
         vec3 tint = vec3(1.0);
 %s        vertexColor = vec4(tint * (rlk.g / 255.0), Color.a);

@@ -68,17 +68,22 @@ def row_text(s, e):
 
 
 def glyphs(t):
-    return ''.join({'': 'F', '': 'e', '': 'x', '': 'G', '': 'F', '': 'e', '': 'x',
-                    '': 'G'}.get(c, '') for c in t)
+    return ''.join({'\ued00': 'F', '\ued01': 'e', '\ued02': 'x', '\ued03': 'G'}.get(c, '') for c in t)
+
+
+def boss_row(s):
+    """the boss row (rlk:bal brow): one glyph for every pip, its colour says what it is"""
+    kind = {'#F8FF03': 'F', '#F8FF00': 'x', '#F8FF06': 'G', '#F83E00': 'e'}
+    return ''.join(kind[p['color']] for p in s.storage['rlk:bal']['brow']['extra'] for c in p['text'] if c in '\ued10\ued11')
 
 
 # ======================================================================= G generator
 def t_gen():
     tmp = HERE / 'tmp/gen'
     shutil.rmtree(tmp, ignore_errors=True)
-    (tmp / 'tools').mkdir(parents=True)
+    # with build_bossbar.py and build_player_hud.py (the width and the colours of the boss row) and what these import
+    shutil.copytree(DP / 'tools', tmp / 'tools', ignore=shutil.ignore_patterns('dev', 'raiden', '__pycache__'))
     (tmp / 'data/rlk/function').mkdir(parents=True)
-    shutil.copy(DP / 'tools/build_balance.py', tmp / 'tools/build_balance.py')
     for k in range(2):
         subprocess.run([sys.executable, '-I', str(tmp / 'tools/build_balance.py')], check=True, capture_output=True)
 
@@ -93,12 +98,12 @@ def t_gen():
     import json
     font = json.loads((rp / 'assets/rlk/font/bal.json').read_text(encoding='utf-8'))
     ids = [p.get('file', '') for p in font['providers']]
-    ck(R, 'G2 font rlk:bal: 8 bitmap glyphs + space + default reference, lowercase ids',
-       len([i for i in ids if i]) == 8 and font['providers'][-1] == {'type': 'reference', 'id': 'minecraft:default'}
+    ck(R, 'G2 font rlk:bal: 6 bitmap glyphs + space + default reference, lowercase ids',
+       len([i for i in ids if i]) == 6 and font['providers'][-1] == {'type': 'reference', 'id': 'minecraft:default'}
        and all(i == i.lower() for i in ids), ids)
     sp = [p for p in font['providers'] if p['type'] == 'space'][0]['advances']
-    ck(R, 'G3 the boss row adds no width: back 200, 12 x (5 + 1 + 2), pad to 200', 12 * 8 + sp[chr(0xED21)] == 200
-       and sp[chr(0xED20)] == 2 and sp[chr(0xED22)] == -200, sp)
+    ck(R, 'G3 the boss row adds no width: back 206, 12 x (6 + 1 - 1), pad to 206', 12 * 6 + sp[chr(0xED21)] == 206
+       and sp[chr(0xED20)] == 2 and sp[chr(0xED22)] == -206 and sp[chr(0xED23)] == -1, sp)
     shutil.rmtree(HERE / 'tmp', ignore_errors=True)
 
 
@@ -472,7 +477,7 @@ def t_boss():
        'rlk_bal_pend' not in rd.tags and s.s(rd, 'grgT') == 100 and s.s(rd, 'rdPat') == 98 and s.s(rd, 'rdSgStun') == 4
        and bool(s.stub_calls(r'raiden/hazard/finish$')))
     s.storage.setdefault('rlk:bal', {})
-    ck(R, 'B6 the boss row shows the groggy look', glyphs(s.storage['rlk:bal']['brow']['extra'][0]['text']) == 'G' * 12)
+    ck(R, 'B6 the boss row shows the groggy look', boss_row(s) == 'G' * 12)
     for k in range(99):
         s.set(rd, 'rdTime', k + 1)
         s.run('boss/raiden/sg/stun_tick', rd)
@@ -482,7 +487,7 @@ def t_boss():
     s.run('bal/boss/tick', rd)
     ck(R, 'B8 the gauge clock ends it: stun_end (finish), full gauge',
        s.s(rd, 'grgT') == 0 and s.s(rd, 'rdSgStun') == 0 and bool(s.stub_calls(r'raiden/finish$')) and s.s(rd, 'bal') == 12
-       and glyphs(s.storage['rlk:bal']['brow']['extra'][0]['text']) == 'F' * 12)
+       and boss_row(s) == 'F' * 12)
     for k, v in dict(rdNext=7).items():
         s.set(rd, k, v)
     s.set(rd, 'rdPat', 0)

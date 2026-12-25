@@ -3,15 +3,14 @@
 # pack checker. Afterwards `git status` must list only the files your change owns, and a second run must change nothing
 # (gate "regenerate twice -> identical").
 # Order: mboss core (registry: scarlet only) -> arena (hr_field) -> 홍련 FX kit (--skip-rp) -> 홍련 module ->
-#   balance gauge -> parry / dodge glyph commands -> the HUD's strings -> beta skill effects -> 홍련's spoken lines -> the skip prompt -> check_mboss_pack; the wild valley map (field/**,
+#   the boss bar -> balance gauge -> parry / dodge glyph commands -> the HUD's strings -> beta skill effects -> 홍련's spoken lines -> the skip prompt -> check_mboss_pack; the wild valley map (field/**,
 #   structure/field, the overworld dimension, the arena sky timeline) runs beside them from the start.
 # The resource-pack side is NOT run here (README.md 「생성기와 빌드 순서」): the node builders
 #   node tools/build_player_rig.mjs --datapack . --resourcepack <RP>   (also writes char/motion/**, char/cine/**: run it
 #                                                                       after editing tools/player_motion/** or the rig builders)
 #   node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>
 #   node tools/raiden/build_raiden.mjs --datapack . --resourcepack <RP>   (the models of 라이덴 and raiden/**: rlk:raiden/show, rlk:raiden/hide)
-# and the RP halves of build_mboss_hr_fx.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py / build_dialogue.py / build_skip.py / build_post_fx.py / build_skin_room.py (--resourcepack <RP>),
-# build_bossbar.py (needs --resourcepack; it ALSO writes the datapack's bossui/**: run it instead of editing bossui/ by hand),
+# and the RP halves of build_mboss_hr_fx.py / build_bossbar.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py / build_dialogue.py / build_skip.py / build_post_fx.py / build_skin_room.py (--resourcepack <RP>),
 # build_fade.py (paints the pointer with pointer_paint.py: numpy), build_blank_tex.py.
 # Each generator's output goes to one log file, shown only on failure. Log dir: $RLK_REGEN_LOGDIR (default: mktemp in $TMPDIR).
 DP=$(cd "$(dirname "$0")/../.." && pwd)
@@ -29,6 +28,8 @@ run tools/build_mboss_core.py
 run tools/build_mboss_arena.py
 run tools/build_mboss_hr_fx.py --skip-rp
 run tools/build_mboss_scarlet.py
+# the boss bar (HP squares, gauge): bossui/** (datapack only here; the font and the blank bar with --resourcepack)
+run tools/build_bossbar.py
 # balance gauge (combat overhaul lane B): rlk:bal/** (datapack only here; the font with --resourcepack)
 run tools/build_balance.py
 # parry / dodge effect glyph commands: player/def/fx/g/** (datapack only here; the font with --resourcepack)

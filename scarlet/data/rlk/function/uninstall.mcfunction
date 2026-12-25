@@ -21,6 +21,9 @@ scoreboard objectives remove kdT
 # 설정에서 고른 것(난이도)
 scoreboard objectives remove opt
 data remove storage rlk:hud v
+data remove storage rlk:bu def
+data remove storage rlk:bu line
+data remove storage rlk:bu a
 data remove storage rlk:skill b2
 data remove storage rlk:skill p
 data remove storage rlk:skill q
