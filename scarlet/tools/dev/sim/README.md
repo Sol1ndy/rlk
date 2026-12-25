@@ -17,7 +17,7 @@
 
   ```bash
   cp -a /home/user/rlk/roguelike <작업>/roguelike && R=<작업>/roguelike F=data/rlk/function
-  for x in boss/scarlet view/talk view/post view/moon view/skip field/reeds field/cards player/def/fx player/def/beat mboss/cam char/cine/c player/dash{,_move_tick}.mcfunction view/new.mcfunction; do
+  for x in boss/scarlet view/talk view/post view/moon view/skip field/reeds field/cards player/def/fx player/def/beat player/def/{pd,loose}.mcfunction mboss/cam char/cine/c player/dash{,_move_tick}.mcfunction view/new.mcfunction; do
     rm -rf $R/$F/$x; mkdir -p $R/$F/$(dirname $x); cp -a $F/$x $R/$F/$x; done
   cp -a $F/player/dodge/. $R/$F/player/dodge/      # 지우지 않고 덮는다: 그쪽 마네킹 캐릭터의 crouch · stand 를 test_wi 가 부른다
   sed -i 's#^scoreboard players \(remove @s dashMoveT 1\|set @s dashMoveT 0\)$#&\nexecute if score @s dashMoveT matches 0 if score \#dgCr cb matches 1 run function rlk:player/dodge/stand#' $R/$F/player/{dash_move_tick,dodge/cut}.mcfunction

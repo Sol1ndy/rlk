@@ -80,6 +80,7 @@ RIDER_EYE, HER_EYE = 1.62 * 0.0625, 1.74
 IN_R, IN_H = 0.6, 2.1           # her body as the camera sees it: the near plane inside this cylinder fills the picture
 LINE_R = 1.3                    # lane WB's camera-line clearance (core/cam_ok)
 SEP_MIN = 1.4 - 1e-3            # her body and the player's never closer (feet to feet, horizontal; round X: the body rule, was 0.6)
+SEP_PASS = 1.25                 # the two gauntlets: she may pass this close on her way (12-24g: the perfect dodge goes 1.62 b, not 2.7 b)
 DC_STUB = tuple(f for f in V.STUB_FX if f != 'rlk:player/dash_dir') + V.STUB_AV + (
     'rlk:char/motion/dash_b', 'rlk:char/motion/dash_l', 'rlk:items/hook/on_dash_move',
     'rlk:player/dodge/snd_step', 'rlk:player/dash_fail', 'rlk:player/dodge/crouch',
@@ -253,7 +254,8 @@ def dc_run(key, ph, policy, view, dist=3.0):
             if math.dist(p0, pl.pos) > 0.01 and not dodging:
                 st['kb_on'].append((s.t - t0, round(sep, 2)))      # the player knocked back by her hit across her way
             elif hb0 is not None and math.dist(hb0, b.pos) > 0.01:
-                st['her_on'].append((s.t - t0, round(sep, 2)))     # she moved onto the player this tick
+                if key not in api.GAUNTLETS or sep < SEP_PASS:
+                    st['her_on'].append((s.t - t0, round(sep, 2)))     # she moved onto the player this tick
             else:
                 st['own_on'] += 1                                   # the player's own move (a forward twist)
         travel += math.dist(prev, pl.pos)
