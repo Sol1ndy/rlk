@@ -13,8 +13,8 @@ The H1 interface commit landed additively (the 11-06 module kept building):
   final at once   the new names (GAUGE, BAL, PP_FLINCH, CUE_*, FLASH, PURPLE_LEAD, NP_OWN, BAL_OFF, STAGE_FMAX, CS0_*,
                   CONTACT, ACTOR_*, actor / actor_ready / cam_req, the kit names of lanes H1c / H2c), the 12 new fight clips
                   (CLIP_OWNER 'H1') and the whole sequence / cinematic contract of lane H2 / H2c: SEQS, SEQ_LEN, SEQ_ARGS,
-                  SEQ_CLIPS, SEQ_EXTRA, LINE_AT, MUSIC_AT, INTRO_END_T, SKIPS, END_H, COUNTER_EV, the 8 cinematic rows of
-                  CLIPS_PLAN (CLIP_OWNER 'H2'), the registry numbers intro 1450 / death 1494, WARN_TEXT.
+                  SEQ_CLIPS, SEQ_EXTRA, LINE_AT, MUSIC_AT, INTRO_END_T, SKIP_TO, END_H, COUNTER_EV, the 8 cinematic rows of
+                  CLIPS_PLAN (CLIP_OWNER 'H2'), the registry numbers intro / death, WARN_TEXT.
   H1's build      the pattern side (HITS with the P / N column, WEIGHTS, COOLDOWN, MID_MAX / MID_MIN, FAR_RULE, PAT_END, the
                   gauntlet scripts G1 / G2, CUT_IDS, BOLTS, JUDGE_T = REPEL_T, FAIL*_T, P1 / P2, TEST_IDS, PIP_RULE) and the
                   removals of §5.1 (the down window, R1-R3, the moon discs, the dark look requests, the dash-timed pips).
@@ -58,7 +58,7 @@ BOSS = dict(next(b for b in REG['boss'] if b['id'] == ID))
 assert BOSS['kind'] == 'special' and BOSS['n'] == N and ROOT == 'boss/scarlet', BOSS
 # scarlet/ pack (the split): no elements (every hit is physical: HIT_EL), no resistance, no level / item / xp reward fields
 assert BOSS['phases'] == [100] and 'el' not in BOSS and 'res' not in BOSS, 'one pool, no element, no resistance'
-assert (BOSS['intro'], BOSS['death']) == (1450, 1390), 'hr_design §3.6 (scarlet/: the ending + its tail, no coda)'
+assert (BOSS['intro'], BOSS['death']) == (1940, 1436), 'hr_design §3.6 (scarlet/: the ending + its tail, no coda)'
 assert (BOSS['scale'], BOSS['hit']) == (1.0, {'w': 1.2, 'h': 2.42}) and not BOSS.get('px'), 'PLAN §2.1: no hit proxies (S2d: player size)'
 NAME, SUB, COLOR = BOSS['name'], BOSS['sub'], BOSS['color']      # her shown names (both empty: the bar's name line stays blank) / #E8466A
 TITLE = (NAME, SUB, COLOR)        # mboss_lib.title(*TITLE) at the draw: clip intro_end 'draw' (CS0 610, PLAN §3.1); '' without names
@@ -465,7 +465,7 @@ ULT5_LETHAL = True        # A13 fail = the instant death (ult/fatal) + the banne
 WARN_TEXT = ''                # the instant-death warning (hr_design §2.4): bossbar rlk:hr_warn while a lethal gauntlet runs (lead5 + a13)
 WARN_HL = ('', '#FF3A55')     # white text, this word of it crimson ('' = none)
 END_PROFILE = 'std'       # CS4 profile (question 7); only std is built: short (~600 t) / full (~1500 t) = a request
-END_H = {'std': 1372}     # the ending's length H (= clip `ending`, hr_design §3.5); registry death = H + END_TAIL['len'] + 2
+END_H = {'std': 1418}     # the ending's length H (= clip `ending`, hr_design §3.5); registry death = H + END_TAIL['len'] + 2
 # scarlet/ pack: the reward coda (화무십일홍 / 월하대작) is cut (hr_split.md: it becomes the flow's clear screen). The ending
 # holds its last frame (H_POSE: the rig and the actor hold a clip's last pose) and closes in black (12-24g; the user: the black at the very end of the
 # ending need not go): END_BLACK from H + black on. Under it the lens is cut into the player's own view and the field stands whole again (seq.py
@@ -474,10 +474,15 @@ END_H = {'std': 1372}     # the ending's length H (= clip `ending`, hr_design §
 END_TAIL = {'black': -6, 'release': 16, 'len': 16}
 END_BLACK = ('black', 18, 16, 24)     # K.ovl g, in, hold, out: opaque from H + 12 to H + 28, gone at H + 52
 OVL_KEEP = '#ovK hrFx'                # 1: the overlay on the screen outlives the clean-up of the fight (fx/hud/e/ov_off); a new one sets it back
-INTRO_END_T = 1290        # the intro's clock: its second clip (intro_end) starts here, right where the clip `intro` ends
-# 건너뛰기(12-24): 잠그는 장면 다섯(SKIPS)은 점프 키를 1초 누르고 있으면 장면의 끝으로 간다(seq.py `land_tick`, `landing`; 누른 시간과 오른쪽 위의 표시는
-# rlk:view/skip/**). 끝나기 SKIP_LAST 틱 전까지 채워야 한다.
-SKIPS, SKIP_LAST = ('intro', 'cs1', 'repel', 'last', 'ending'), 6
+INTRO_END_T = 1758        # the intro's clock: its second clip (intro_end) starts here, right where the clip `intro` ends
+# The picture cuts of the intro on its clock, one table for the camera (seq.build_intro), the set (intro_set.dress) and the lens (post.LENS). 12-24h: the lengths of
+# the shots and the gaps between the lines are the footage's (0-101.5 s); only the crane before line 1 and the walk after line 10 are shorter.
+CS0_CUTS = {'I1': 0, 'I2': 150, 'I3': 240, 'I5': 449, 'I6': 527, 'I8': 705, 'I9': 786, 'I10': 944, 'I10b': 994, 'I11': 1060, 'I12': 1134, 'I13': 1181,
+            'I14': 1355, 'I15': 1462, 'I16': 1694, 'I18': INTRO_END_T}
+# 건너뛰기: 여기 적힌 장면만 건너뛸 수 있다. 점프 키를 1초 누르고 있으면 장면의 마지막 부분으로 가서 거기서부터 이어진다(seq.py `landing`; 누른 시간과 오른쪽 위의
+# 표시는 rlk:view/skip/**). 값 = 마지막 부분의 첫 틱: 등장은 뛰어내린 뒤의 열한째 대사부터, cs1 은 열다섯째 대사의 1초 앞부터, 엔딩은 갓 인사와 마지막 대사부터다.
+# 그 SKIP_LAST 틱 앞까지 채워야 한다. 패링 패턴을 끝내는 두 장면(repel, last)은 건너뛰지 못한다(사용자 결정 12-24h).
+SKIP_TO, SKIP_LAST = {'intro': INTRO_END_T, 'cs1': 601, 'ending': 1258}, 20
 P2_KIT = 'footage'        # question 5: the P1 kit with P2 recoveries + R1-R3 (all footage moves)
 # triggers (PLAN §4.3 A6, §4.7)
 # F1 (HR-38, lead decision 11-05): A6's P2 cooldown 340 -> 400 = PLAN §4.8's hard cap (at most one back-blink per 20 s);
@@ -551,15 +556,15 @@ SEQ_CONTRACT = 2          # seq.py declares `CONTRACT = 2` once it implements th
 SEQ_CLIPS = {'intro': ('intro', 'intro_end'), 'cs1': ('cs1',), 'lead60': ('lead60',), 'repel': ('repel',),
              'lead5': ('lead5',), 'lead_re': ('lead_re',), 'ending': ('ending',), 'last': ('last',)}
 SEQ_ARGS = {'lead_re': {'g': ('a8', 'a13')}}   # macro args of seq/<name>/start
-SEQ_EXTRA = {n: ('skip',) for n in SKIPS}   # seq/<name>/skip: the state at the scene's end (seq.land_tick), at once
+SEQ_EXTRA = {n: ('skip',) for n in SKIP_TO}   # seq/<name>/skip: the state of the tick before the scene's last part (seq.landing), at once
 # A sequence never calls core functions: it signals the core through the score SEQ_SIGNAL (objective OBJ, S2b's #sq_
 # prefix) = a SIG value in the tick of the beat; the core reads it right after seq/<name>/tick, applies it (an HP step:
-# COUNTER_PM[i - 1] via mboss/true_hit; rest: the steps a skipped repel has not given yet; refill: shield/arm; empty: the HP bar at 0
+# COUNTER_PM[i - 1] via mboss/true_hit; refill: shield/arm; empty: the HP bar at 0
 # until she dies) and resets it to 0.
 SEQ_SIGNAL = '#sq_sig'
-SIG = {'hp1': 1, 'hp2': 2, 'hp3': 3, 'refill': 4, 'empty': 5, 'rest': 6}   # repel: hp1-hp3 at COUNTER_EV, rest at a skip; lead60 (tick 0) / lead5 / lead_re: refill; last: empty
+SIG = {'hp1': 1, 'hp2': 2, 'hp3': 3, 'refill': 4, 'empty': 5}   # repel: hp1-hp3 at COUNTER_EV; lead60 (tick 0) / lead5 / lead_re: refill; last: empty
 SEQ_HOLD = {'repel': 8}   # ticks a sequence goes on after her clip, which holds its last pose (= the idle's): the lens is on its way to the player's view
-SEQ_LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 148, 'lead5': 116, 'lead_re': 60, 'ending': 1372, 'last': 140}
+SEQ_LEN = {'intro': 1930, 'cs1': 755, 'lead60': 56, 'repel': 148, 'lead5': 116, 'lead_re': 60, 'ending': 1418, 'last': 140}
 # hr_design §3.0-3.5 (lane H2): the stage, CS0's fixed stage, the contacts (stage frame ST(r, u, f), blocks), the actor
 STAGE_FMAX = {'cs1': 10, 'repel': 10, 'ending': 12}    # the stage's forward must pass mv/ok this far, else it faces C
 CS0_P0 = (881.28, 201.0, 25.55)                         # CS0 stage origin: start + CS0_WALK_BACK b toward SEAT_POS
@@ -629,14 +634,14 @@ CINE_APPROACH = (
     ('ending', 'E4 the standoff, both burst, cut meets cut at KE5 (round Y: was a run of 38 t at a peak of 0.28 b/t)', 174, 181, 187, 190),
 )
 CINE_APPROACH_RULE = {'coil': 4, 'hold': 0.3, 'sink': 0.03, 'wind': 0.25, 'burst': 8, 'closed': 2.0, 'peak': 0.8, 'stop': 0.12, 'freeze': 0.03}
-CINE_WALKS = (('intro', 0, 110, 'I1 the actor walks into the arena'), ('intro', 652, 676, 'I10 the actor steps into the picture'),
-              ('intro', 1040, 1150, 'I15 she steps off the rock and walks in'),
-              ('intro', 1218, 1264, 'I16 her leap to the fight mark'),
+CINE_WALKS = (('intro', 0, 250, 'I1 / I2 the actor walks into the arena (set back once, at the cut)'), ('intro', 944, 980, 'I10 the actor steps into the picture'),
+              ('intro', 1466, 1600, 'I15 she steps off the rock and walks in'),
+              ('intro', 1686, 1732, 'I16 her leap to the fight mark'),
               ('ending', 10, 34, 'E1 her low cut in, the actor under it, she springs back'),
               ('ending', 92, 176, 'E3 / E4 the charge at each other from far off, set anew between its shots (her 110 / 150, the actor 122 / 142 / 161), then the coil'),
-              ('ending', 1090, 1156, 'E16 she walks in for the greeting'))
-ACTOR_CLIPS = {'cs0': 1440, 'cs1': 720, 'repel': 148, 'ending': 1372, 'last': 140}   # H3: tools/player_motion/cine/<id>.json
-CINE_CUTS = (('cs1', 83, 84, 'S4 her mark is set nearer to him at the cut'), ('cs1', 219, 220, 'S6 the same'))   # a jump of the gap on a camera cut: no approach
+              ('ending', 1136, 1202, 'E16 she walks in for the greeting'))
+ACTOR_CLIPS = {'cs0': 1930, 'cs1': 755, 'repel': 148, 'ending': 1418, 'last': 140}   # H3: tools/player_motion/cine/<id>.json
+CINE_CUTS = (('cs1', 83, 84, 'S4 her mark is set nearer to him at the cut'), ('cs1', 254, 255, 'S6 the same'))   # a jump of the gap on a camera cut: no approach
 ACTOR_LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'ending_back': 6.0, 'ending_fwd': 6.6, 'last_fwd': 10.2, 'air': 7.0}   # the actor's displacement from the stage origin
 ACTOR_MANIFEST = _TOOLS / 'player_motion/cine/manifest.json'                      # H3 writes it
 ACTOR_CALLS = {'spawn': [], 'play': ['clip'], 'tick': [], 'face': ['yaw'], 'stop': []}   # function rlk:char/cine/<call>
@@ -656,8 +661,7 @@ TEST_IDS = {1: 'a1', 2: 'a2', 3: 'a3', 4: 'a4', 5: 'a6', 6: 'a9', 7: 'a10', 8: '
             28: 'a13 with the gauge at 0 (last -> kill -> ending)', 29: 'a13 fail (instant death; test/defeat)',
             30: 'intro replay', 32: 'look crimson', 33: 'p2 now (skip cs1 / a8)', 34: 'HP = 5 % floor + 1',
             35: 'intro skip at tick 100', 36: 'cs1 skip at tick 100', 37: 'gauge = 50', 38: 'balance = 1',
-            39: 'knockdown', 40: 'skill cancel', 41: 'forced knockdown', 42: 'repel skip at tick 60', 43: 'last skip at tick 60',
-            44: 'ending skip at tick 100',
+            39: 'knockdown', 40: 'skill cancel', 41: 'forced knockdown', 44: 'ending skip at tick 100',
             80: 'HP = next floor + 1', 99: 'hold'}
 TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월', 4: '월하 낙참 + 공중 원륜', 5: '후방 섬보',
                    6: '황광 원참', 7: '황광 낙참', 8: '쌍월참', 9: '원월 사연', 10: '돌진 삼월참', 11: '회전 월륜',
@@ -668,8 +672,7 @@ TEST_HELP_NAMES = {1: '회전 반월참', 2: '역습 일섬', 3: '오연 반월'
                    27: '필살 · 자영 연참', 28: '필살 (실드 0칸 → 엔딩)', 29: '필살 실패 (즉사)', 30: '등장 다시',
                    32: '붉은 들판', 33: '2페이즈로', 34: '체력 = 5% + 1', 35: '등장 건너뛰기 (100틱)',
                    36: '60% 컷신 건너뛰기 (100틱)', 37: '게이지 가득', 38: '균형치 1칸',
-                   39: '넉다운', 40: '스킬로 끊기', 41: '강제 넉다운', 42: '반격 장면 건너뛰기 (60틱)', 43: '마지막 반격 건너뛰기 (60틱)',
-                   44: '엔딩 건너뛰기 (100틱)',
+                   39: '넉다운', 40: '스킬로 끊기', 41: '강제 넉다운', 44: '엔딩 건너뛰기 (100틱)',
                    80: '체력 = 다음 바닥 + 1', 99: '멈춤'}
 LOCK_IDS = tuple(i for i in sorted(TEST_IDS) if 1 <= i <= 18)
 # Her lines: the one table of what she says, word for word as in the original scenes ('' = no subtitle, no typing sound; the line keeps
@@ -703,12 +706,12 @@ LINES = {1: '꽃 속에 술 한 병 놓고,',  # CS0 the arrival: seated on the 
 LINE_NAME = '홍련'                    # who speaks: the name over every line (사용자 12-23)
 # LINE_AT[id] = (where, tick, ticks on screen): where = a clip (its played tick; the sequence / pattern playing it calls
 # the line at that tick); the clip event l<id> sits at the same tick.
-LINE_AT = {1: ('intro', 258, 54), 2: ('intro', 340, 60), 3: ('intro', 462, 60), 4: ('intro', 540, 84),
-           5: ('intro', 690, 130), 6: ('intro', 872, 64), 7: ('intro', 938, 44), 8: ('intro', 986, 44),
-           9: ('intro', 1044, 90), 10: ('intro', 1140, 70), 11: ('intro_end', 4, 62), 12: ('a6', 12, 63),
-           13: ('cs1', 110, 52), 14: ('cs1', 232, 40), 15: ('cs1', 586, 36), 16: ('cs1', 634, 36),
-           17: ('ending', 420, 58), 18: ('ending', 486, 66), 19: ('ending', 628, 42), 20: ('ending', 716, 118),
-           21: ('ending', 910, 128), 22: ('ending', 1082, 128), 23: ('ending', 1230, 88)}    # hr_design §3
+LINE_AT = {1: ('intro', 460, 56), 2: ('intro', 553, 67), 3: ('intro', 690, 65), 4: ('intro', 786, 92),
+           5: ('intro', 995, 138), 6: ('intro', 1182, 73), 7: ('intro', 1265, 45), 8: ('intro', 1365, 40),
+           9: ('intro', 1466, 98), 10: ('intro', 1567, 72), 11: ('intro_end', 6, 67), 12: ('a6', 12, 63),
+           13: ('cs1', 110, 52), 14: ('cs1', 267, 40), 15: ('cs1', 621, 36), 16: ('cs1', 669, 36),
+           17: ('ending', 420, 58), 18: ('ending', 494, 66), 19: ('ending', 643, 42), 20: ('ending', 731, 118),
+           21: ('ending', 936, 128), 22: ('ending', 1128, 128), 23: ('ending', 1276, 88)}    # hr_design §3
 # F2 (HR-16): a line too wide for one row (build_dialogue.WIDEST) is shown as consecutive pages split at its natural pause, typed one
 # after the other inside its LINE_AT hold (the hold split by the pages' widths); the pages joined with one space are the line
 # verbatim (LINES stays whole). As the footage shows its long line as two subtitles (15 / 16).
@@ -889,23 +892,23 @@ CLIPS_PLAN = {
     'lead60': (56, None, {'rise': 0, 'stand': 20, 'brim': 40, 'end': 56}),
     'lead5': (116, None, {'stagger': 0, 'back': 8, 'refill': 60, 'glow': 84, 'brim': 100, 'end': 116}),
     'lead_re': (60, None, {'refill': 10, 'brim': 44, 'end': 60}),
-    'intro': (1290, None, {'l1': 258, 'take_bottle': 326, 'pour': 352, 'l2': 340, 'bottle_down': 414, 'l3': 462, 'raise': 470,
-                           'l4': 540, 'drink': 600, 'l5': 690, 'cup_down': 700, 'grip': 756, 'glint': 764, 'stand': 792,
-                           'l6': 872, 'turn': 830, 'l7': 938, 'smile': 944, 'l8': 986, 'off_rock': 1040, 'l9': 1044,
-                           'walk': 1052, 'l10': 1140, 'stop': 1148, 'tip': 1190, 'crouch': 1211, 'leap': 1222, 'land': 1262,
-                           'end': 1290}),
-    'intro_end': (150, None, {'l11': 4, 'brim': 40, 'smile': 60, 'draw': 66, 'stance': 90, 'music': 130, 'end': 150}),
-    'cs1': (720, None, {'lunge': 6, 'lock': 10, 'push': 30, 'leap': 34, 'land': 50, 'l13': 110, 'sheathe': 200, 'bottle': 216,
-                        'l14': 232, 'smile': 280, 'raise': 300, 'offer': 404, 'drink': 458,
-                        'props_off': 500, 'wipe': 506, 'l15': 586, 'recolour': 626, 'l16': 634, 'slash': 650, 'music': 706,
-                        'end': 720}),
-    'ending': (1372, None, {'cut_in': 12, 'up': 24, 'raise': 28, 'lunge': 50, 'lock': 56, 'burst': 70, 'shove': 80, 'wheel': 94,
+    'intro': (1758, None, {'l1': 460, 'take_bottle': 537, 'l2': 553, 'pour': 567, 'bottle_down': 645, 'l3': 690, 'raise': 709,
+                           'l4': 786, 'drink': 881, 'l5': 995, 'cup_down': 1005, 'grip': 1066, 'glint': 1074, 'stand': 1108,
+                           'turn': 1138, 'l6': 1182, 'l7': 1265, 'smile': 1271, 'l8': 1365, 'off_rock': 1466, 'l9': 1466,
+                           'walk': 1478, 'l10': 1567, 'stop': 1598, 'tip': 1640, 'crouch': 1679, 'leap': 1690, 'land': 1730,
+                           'end': 1758}),
+    'intro_end': (172, None, {'l11': 6, 'brim': 44, 'smile': 62, 'draw': 68, 'stance': 92, 'music': 132, 'end': 172}),
+    'cs1': (755, None, {'lunge': 6, 'lock': 10, 'push': 30, 'leap': 34, 'land': 50, 'l13': 110, 'sheathe': 235, 'bottle': 251,
+                        'l14': 267, 'smile': 315, 'raise': 335, 'offer': 439, 'drink': 493,
+                        'props_off': 535, 'wipe': 541, 'l15': 621, 'recolour': 661, 'l16': 669, 'slash': 685, 'music': 741,
+                        'end': 755}),
+    'ending': (1418, None, {'cut_in': 12, 'up': 24, 'raise': 28, 'lunge': 50, 'lock': 56, 'burst': 70, 'shove': 80, 'wheel': 94,
                             'run': 150, 'clash': 190, 'rise': 206, 'a1': 228, 'a2': 262, 'a3': 286, 'a4': 298,
                             'off': 306, 'land': 334, 'scab_up': 388, 'swing': 398, 'l17': 420,
-                            'sheathe': 426, 'sheathed': 452, 'l18': 486, 'music': 616, 'l19': 628, 'head_down': 640, 'turn': 650,
-                            'l20': 716, 'look_back': 760, 'hand': 800, 'l21': 910, 'gaze': 990, 'pivot': 1072, 'l22': 1082,
-                            'walk': 1094, 'stop': 1154, 'gesture': 1160, 'brim': 1216, 'l23': 1230, 'eyes': 1240,
-                            'pull': 1290, 'open': 1360, 'end': 1372}),
+                            'sheathe': 426, 'sheathed': 452, 'l18': 494, 'music': 631, 'l19': 643, 'head_down': 655, 'turn': 665,
+                            'l20': 731, 'look_back': 775, 'hand': 815, 'l21': 936, 'gaze': 1016, 'pivot': 1118, 'l22': 1128,
+                            'walk': 1140, 'stop': 1200, 'gesture': 1206, 'brim': 1262, 'l23': 1276, 'eyes': 1286,
+                            'pull': 1336, 'open': 1406, 'end': 1418}),
     'last': (140, None, {'burst': 7, 'coil': 24, 'top': 30, 'rush': 33, 'lotus': 37, 'real': 46, 'scatter': 50, 'halt': 58, 'take': 62, 'knock': 68, 'whirl': 72, 'bow': 76, 'lunge': 78, 'mouth': 80, 'slide': 84,
                          'click': 88, 'turn': 94, 'cut': 97, 'fling': 103, 'knee': 110, 'throw': 116, 'catch': 122, 'hip': 127, 'draw': 128, 'low': 132, 'end': 140}),
     # the thrown knockdown (core/kd/throw): off = off the floor, land = the upper back touches, drop = the hips come down, still = she lies as `down` does at SKILL['down_in']
@@ -1467,7 +1470,7 @@ class Pattern:
 class Service:
     """A sequence body (S2b's seq.py, written by S3's generator with Writer('S2b', OWN['S2b'])):
     seq/<name>/{start,tick,cancel} on clock #sq hr (0 at start, +1 before tick); sets #sqdone hr 1 at its end; cancel is
-    idempotent. start takes SEQ_ARGS[name] as macro args (lead_re {g:"a8"|"a13"}); the scenes of SKIPS also have
+    idempotent. start takes SEQ_ARGS[name] as macro args (lead_re {g:"a8"|"a13"}); the scenes of SKIP_TO also have
     seq/<name>/skip (SEQ_EXTRA). The core owns invulnerability, cine, the phase switch, floors, the death finish, when a
     sequence starts and the HP steps (the sequence marks COUNTER_EV, the core applies them); a
     sequence owns its clips, sounds, kit effects / props, lines (K.hud('line')), titles, overlays, push rings, the look
@@ -1796,7 +1799,7 @@ def _check_contract():
     assert len(CINE_CLIPS) == 9 and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 36
     assert sum(o == 'H1' for o in CLIP_OWNER.values()) == 13 and sum(o == 'H2' for o in CLIP_OWNER.values()) == 9
     # hr_design §3: the counter events, the contacts and the actor clips against the sequence table
-    assert set(SKIPS) <= set(SEQS)
+    assert all(3 * SKIP_LAST < t < SEQ_LEN[n] for n, t in SKIP_TO.items())
     assert [ev('repel', e) for e in COUNTER_EV] == [49, 101, 129]
     assert SEQ_LEN['intro'] + 10 == BOSS['intro'] and set(STAGE_FMAX) <= set(SEQS)
     for cid, (sq, (t0, t1), pt, _what) in CONTACT.items():

@@ -3,5 +3,5 @@ data modify storage rlk:talk l set value {t:"그리고 이제 친구가 와 주�
 data modify storage rlk:talk d.extra[5].text set value ""
 data modify storage rlk:talk d.extra[10].text set value ""
 data modify storage rlk:talk d.extra[15].text set value ""
-scoreboard players set #tkN sk 60
+scoreboard players set #tkN sk 64
 scoreboard players set #tkI sk 6

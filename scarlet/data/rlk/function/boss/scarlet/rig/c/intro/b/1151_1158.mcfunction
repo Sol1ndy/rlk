@@ -1,8 +1,0 @@
-execute if score @s hrRigT matches 1151 run return run function rlk:boss/scarlet/rig/c/intro/k/1151
-execute if score @s hrRigT matches 1152 run return run function rlk:boss/scarlet/rig/c/intro/k/1152
-execute if score @s hrRigT matches 1153 run return run function rlk:boss/scarlet/rig/c/intro/k/1153
-execute if score @s hrRigT matches 1154 run return run function rlk:boss/scarlet/rig/c/intro/k/1154
-execute if score @s hrRigT matches 1155 run return run function rlk:boss/scarlet/rig/c/intro/k/1155
-execute if score @s hrRigT matches 1156 run return run function rlk:boss/scarlet/rig/c/intro/k/1156
-execute if score @s hrRigT matches 1157 run return run function rlk:boss/scarlet/rig/c/intro/k/1157
-execute if score @s hrRigT matches 1158 run return run function rlk:boss/scarlet/rig/c/intro/k/1158

@@ -1,2 +1,2 @@
 # intro: the timeline at #sq 1365 (@s = the body).
-function rlk:boss/scarlet/seq/intro/m/set_1365
+function rlk:boss/scarlet/fx/hud/line {id:8}

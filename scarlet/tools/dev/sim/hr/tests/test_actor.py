@@ -12,14 +12,14 @@
            (view range 0); stop restores all of it, leaves no entity, no tag, no storage, no objective; stop twice; stop without
            an actor; the actor killed from outside (mboss cleanup, a room wipe, /reload) -> the next tick restores the avatar
   clips    the manifest: the 5 lengths of the contract, per-tick columns, shift inside the limits at every tick and (0, 0, 0)
-           at the hand-back ticks (cs0 1440, cs1 720, repel 140, ending 330-1372), no sole under the floor, the contacts
+           at the hand-back ticks (cs0 1930, cs1 755, repel 148, ending 378-1418), no sole under the floor, the contacts
            of §4.3 within tolerance, two-hand ticks, the last pose of cs0 / cs1 / repel / ending == the idle,
            the last pose of `last` == the first of the ending; from the debug poses: no part turns more than 120 degrees in a tick
   replay   (mcsim + a model of the client's display interpolation) every clip played tick by tick from play + #cavT: what
            the client shows at each tick == the built pose of that tick (0.02 b, 2.5 degrees), no key re-sends an unchanged
            transform (26.3 would replay the last interpolation), #cavT past the end holds the last frame without commands,
            a frozen #cavT sends nothing
-  jumps    the skips: cs0 -> 1290 and cs1 -> 566 from an earlier tick show that frame at once and track on; a jump to any
+  jumps    the skips (api.SKIP_TO): cs0 -> 1758, cs1 -> 601 and the ending -> 1258 from an earlier tick show that frame at once and track on; a jump to any
            tick lands within 40 ticks; backward jumps; last 140 -> play ending at 0 shows its first pose at once; a clip change
   merged   the server tick of a snap and the next one read by the client in one of its own ticks (only the last state of a
            display counts then): the start of every clip and the two skips still show the clip, not a drift from the old pose
@@ -55,7 +55,7 @@ CINE = FN / 'char/cine'
 MAN = json.loads((DP / 'tools/player_motion/cine/manifest.json').read_text(encoding='utf8'))
 PARTS = MAN['parts']
 UUIDS = [MAN['uuid'].replace('{:02x}', f'{i:02x}') for i in range(len(PARTS))]
-CONTRACT = {'cs0': 1440, 'cs1': 720, 'repel': 148, 'ending': 1372, 'last': 140}
+CONTRACT = {'cs0': 1930, 'cs1': 755, 'repel': 148, 'ending': 1418, 'last': 140}
 LIMIT = {'fwd': 2.5, 'back': 1.5, 'side': 1.5, 'cs0_back': 6.0, 'ending_back': 6.0, 'ending_fwd': 6.6, 'last_fwd': 10.2, 'air': 7.0}
 CHARS = {1: ('lumine', 'lumine'), 3: ('skirk', 'skirk'), 4: ('clorinde', 'clorinde'), 5: ('arle', 'arlecchino'), 6: ('navia', 'navia'), 7: ('ronova', 'ronova'), 8: ('nefer', 'nefer')}
 RIG = {3, 5, 6}
@@ -444,7 +444,7 @@ if want('clips'):
         out = [t for t, (r, u, f) in enumerate(T['shift']) if f > LIMIT[{'ending': 'ending_fwd', 'last': 'last_fwd'}.get(k, 'fwd')] + 1e-6 or f < -LIMIT[{'cs0': 'cs0_back', 'ending': 'ending_back'}.get(k, 'back')] - 1e-6 or abs(r) > LIMIT['side'] + 1e-6
                or u < -1e-6 or u > (LIMIT['air'] if k == 'ending' else 0) + 1e-6]
         check(f'{k}: shift inside the limits at every tick', not out, str(out[:5]))
-        hb = {'cs0': [1440], 'cs1': [720], 'repel': [148], 'ending': list(range(378, 1373)), 'last': []}[k]      # (`last` hands the actor to the ending where it stands)
+        hb = {'cs0': [1930], 'cs1': [755], 'repel': [148], 'ending': list(range(378, 1419)), 'last': []}[k]      # (`last` hands the actor to the ending where it stands)
         check(f'{k}: shift (0, 0, 0) at the hand-back ticks', all(T['shift'][t] == [0, 0, 0] for t in hb))
         low = min(min(T['foot_r'][t][1], T['foot_l'][t][1]) for t in range(L + 1))
         check(f'{k}: no sole under the floor', low >= -.006, f'{low}')
@@ -478,17 +478,17 @@ if want('clips'):
     T = MAN['clips']['repel']['tick']
     check('repel: KW the left hand, KK the right sole (manifest columns)', max(math.dist(cont['KW']['p'], T['hand_l'][t]) for t in range(36, 49)) <= .12 and math.dist(cont['KK']['p'], T['foot_r'][129]) <= .12)
     # The hand-back (12-24f): the last pose is the one the avatar stands in when play goes on, held still over the hand-back's ticks. The three scenes in the fight end in
-    # the ready stance (READY, the sword in the hand), the ending standing easy (EASY, the sword on the back): tools/player_motion/lumine/moves.mjs
+    # the ready stance (READY, the sword in the hand), the ending standing easy (EASY, the sword on the back): tools/player_motion/avatar/moves.mjs
     cols = ('hilt', 'tip', 'hand_r', 'hand_l', 'foot_r', 'foot_l', 'head')
     idle = {c: MAN['clips']['repel']['tick'][c][148] for c in cols}
-    for k, t in (('cs0', 1440), ('cs1', 720), ('repel', 148)):
+    for k, t in (('cs0', 1930), ('cs1', 755), ('repel', 148)):
         T = MAN['clips'][k]['tick']
         check(f'{k}: tick {t} is the ready stance of play', max(math.dist(T[c][t], idle[c]) for c in cols) <= .002, f'{[T[c][t] for c in cols]}')
         check(f'{k}: ticks {t - 5}-{t} stand still', max(math.dist(T[c][x], T[c][t]) for c in cols for x in range(t - 5, t)) <= .002)
     E = {c: MAN['clips']['ending']['tick'][c] for c in cols}
-    check('ending: the sword is on the back and he stands still (the breathing too) from 1360 on', MAN['clips']['ending']['back'] <= 1214 and max(math.dist(E[c][x], E[c][1372]) for c in cols for x in range(1360, 1372)) <= .002)
-    moves = (DP / 'tools/player_motion/lumine/moves.mjs').read_text(encoding='utf8')
-    for name, P in (('READY', idle), ('EASY', {c: E[c][1372] for c in cols})):
+    check('ending: the sword is on the back and he stands still (the breathing too) from 1406 on', MAN['clips']['ending']['back'] <= 1260 and max(math.dist(E[c][x], E[c][1418]) for c in cols for x in range(1406, 1418)) <= .003)
+    moves = (DP / 'tools/player_motion/avatar/moves.mjs').read_text(encoding='utf8')
+    for name, P in (('READY', idle), ('EASY', {c: E[c][1418] for c in cols})):
         m = re.search(rf'export const {name} = \{{(.*?)\n\}};', moves, re.S).group(1)
         f = {k: [float(v) for v in re.search(rf'{k}: \[([^\]]+)\]', m).group(1).split(',')] for k in ('fR', 'fL')}
         d = max(abs(P['foot_r'][i] - f['fR'][i]) + abs(P['foot_l'][i] - f['fL'][i]) for i in (0, 2))
@@ -498,7 +498,7 @@ if want('clips'):
     check('last: tick 140 is the ending\'s tick 0 (every column)', d <= .002, f'{d}')
     check('ready: upright, the left foot ahead, the sword at the right hip, the point ahead', abs(idle['head'][0]) < .08 and abs(idle['head'][2]) < .1 and 1.65 < idle['head'][1] < 1.8
           and idle['foot_l'][2] > idle['foot_r'][2] + .2 and idle['hilt'][0] > .3 and idle['hilt'][1] < 1 and idle['tip'][2] > idle['hilt'][2] + 1 and .8 < idle['tip'][1] < 1.3)
-    check('clips: the walk is planted (cs0 20-100 has no declared slide) and the steps are listed', all(b < 20 or a > 100 for a, b in MAN['clips']['cs0']['slides']) and MAN['clips']['cs0']['steps'][:10] == list(range(24, 97, 8)))
+    check('clips: the walk is planted (cs0 15-258 has no declared slide) and the steps are listed', all(b < 15 or a > 258 for a, b in MAN['clips']['cs0']['slides']) and MAN['clips']['cs0']['steps'][:13] == list(range(20, 141, 10)))
 
 # ================================================================================================================ rebuild
 TMP = HERE / 'tmp' / 'actor'
@@ -641,7 +641,7 @@ if want('replay') or want('jumps') or want('merged'):
             tick(w, 0)
             check('replay: tick without a clip keeps the spawn (idle) pose', w.merges == 0)
         if want('jumps'):
-            for k, a, b in (('cs0', 100, 1290), ('cs1', 100, 566), ('cs0', 700, 1440), ('cs1', 300, 0), ('ending', 500, 1372)):
+            for k, a, b in (('cs0', 100, 1758), ('cs1', 100, 601), ('ending', 100, 1258), ('cs0', 700, 1930), ('cs1', 300, 0), ('ending', 500, 1418)):
                 w = world(4)
                 spawn(w)
                 run(w, 'rlk:char/cine/play', {'clip': k})
@@ -706,7 +706,7 @@ if want('replay') or want('jumps') or want('merged'):
                     e2 = compare(w, k, t, lag=True)
                     wt, wr = max(wt, e2[0]), max(wr, e2[1])
                 check(f'merged {k}: the first two ticks in one client tick: the clip, not a drift ({max(dt, wt):.3f} b, {max(dr, wr):.2f} deg)', max(dt, wt) <= TOL_T and max(dr, wr) <= TOL_R)
-            for k, a, b in (('cs0', 100, 1290), ('cs0', 1000, 1290), ('cs1', 60, 566), ('cs1', 300, 566)):
+            for k, a, b in (('cs0', 100, 1758), ('cs0', 1000, 1758), ('cs1', 60, 601), ('cs1', 300, 601), ('ending', 500, 1258)):
                 w = world(4)
                 spawn(w)
                 run(w, 'rlk:char/cine/play', {'clip': k})

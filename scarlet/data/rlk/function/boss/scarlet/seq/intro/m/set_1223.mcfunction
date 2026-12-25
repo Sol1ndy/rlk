@@ -1,9 +1,4 @@
 # The set at tick 1223 (@s = the body).
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_162,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{left_rotation:[0f,0f,0.90631f,0.42262f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_162,limit=1] run tp @s 881.853 202.233 12.976 5.62 5.62
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_163,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{left_rotation:[0f,0f,0.5f,0.86603f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_163,limit=1] run tp @s 882.563 202.621 13.084 5.62 5.62
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_164,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{left_rotation:[0f,0f,0.98481f,0.17365f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_164,limit=1] run tp @s 883.426 202.504 13.158 5.62 5.62
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_165,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:1,transformation:{left_rotation:[0f,0f,0.25882f,0.96593f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_165,limit=1] run tp @s 884.212 202.116 13.197 5.62 5.62
+execute as @e[type=minecraft:text_display,tag=rlk_hr_in_139,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:14,transformation:{left_rotation:[0f,0f,0f,1f]}}
+execute as @e[type=minecraft:text_display,tag=rlk_hr_in_140,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:14,transformation:{left_rotation:[0f,0f,-0.00718f,0.99997f]}}
+execute as @e[type=minecraft:text_display,tag=rlk_hr_in_141,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:14,transformation:{left_rotation:[0f,0f,0.01162f,0.99993f]}}

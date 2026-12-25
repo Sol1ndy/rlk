@@ -1,2 +1,2 @@
-function rlk:boss/scarlet/rig/m/forearm_l/grip
-scoreboard players set @s hrRigBo 1
+data merge entity 524c4b4d-4852-4400-8000-00000000000a {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.33093f,1.34266f,0.08351f],left_rotation:[0.18426f,-0.32526f,0.12572f,0.91894f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000000b {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.41866f,1.11754f,0.0193f],left_rotation:[-0.06641f,-0.34697f,0.03482f,0.93487f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}

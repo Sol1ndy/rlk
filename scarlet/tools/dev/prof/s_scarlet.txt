@@ -22,11 +22,12 @@ con scoreboard players get #mbOn mb
 wait 200
 con scoreboard players get #mbOn mb
 con execute as Bot run data get entity @s Pos
-# CS0: hold jump 25 ticks
+# CS0: hold jump 25 ticks; the skip goes to the last part of the scene (172 ticks), the fight begins after it
 input j
 wait 25
 input -
-wait 60
+until 400 if score #ph hr matches 1
+wait 20
 mark fight
 look 180 5
 attack 300 6
@@ -79,7 +80,8 @@ con scoreboard players get #mbOn mb
 input j
 wait 25
 input -
-wait 60
+until 400 if score #ph hr matches 1
+wait 20
 # a vanilla death (/kill): the bot respawns at once (gamerule immediate_respawn); player/health_tick counts it (deathCount) ->
 # player/on_respawn -> hook_respawn folds the fight -> flow/on_death
 con kill Bot

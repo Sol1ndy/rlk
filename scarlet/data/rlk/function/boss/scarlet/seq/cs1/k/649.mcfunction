@@ -1,2 +1,0 @@
-# cs1: the timeline at #sq 649 (@s = the body).
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^-0.864 ^2.61 ^-0.458 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_hr_sqp","rlk_hr_sqp_card","rlk_hr_sqp_card_w"],billboard:"center",background:0,shadow:0b,line_width:4000,view_range:3f,brightness:{sky:15,block:15},text:"        ",transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[12f,12f,12f],right_rotation:[0f,0f,0f,1f]},background:-1}

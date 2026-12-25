@@ -19,14 +19,15 @@ Any other red byte: a normal text (the fog and the light of the world).
 
 Tags: every card and prop carries rlk_fc, the version tag TAG_VER and the tag of its kind; rlk_fc_moon, rlk_fc_halo, rlk_fc_sign and
 rlk_fc_mist are used by scenes (function rlk:view/moon/set {x,y,z,s}, rlk:view/moon/home; the bright moments of the moon:
-rlk:field/cards/moon_bright, moon_normal). Scenes never change which picture is shown: that is the look's (rlk:field/cards/look/*).
+rlk:field/cards/moon_bright, moon_normal). rlk_fc_moon2, rlk_fc_halo2 = a second pair that waits unseen (view_range 0): a scene places and
+sizes it ahead (rlk:view/moon/ready) and lets the two pairs change places at a cut (rlk:view/moon/swap). Scenes never change which picture is shown: that is the look's (rlk:field/cards/look/*).
 """
 import math
 
 FONT = 'rlk:field'
 RED = 0x10                       # the code point of a picture in the look `crimson` = that of `moon` + RED
 PX = 0.025                       # blocks per font px of a text_display at scale 1
-VER = 1                          # raise it when CARDS, PROPS or GLYPHS change: rlk:field/cards/ensure spawns them anew
+VER = 2                          # raise it when CARDS, PROPS or GLYPHS change: rlk:field/cards/ensure spawns them anew
 TAG = 'rlk_fc'
 TAG_VER = f'rlk_fc_v{VER}'
 CX, CZ = 880.0, 8.0              # the middle of the field
@@ -52,7 +53,8 @@ MOON = (889.0, 218.0, -34.0)     # = MOON_POS of tools/mboss_scarlet/api.py and 
 HALO_BACK = 0.2                  # the halo hangs this far behind the moon
 # A text of opacity 255 is drawn among the solid things and hides what is drawn after it behind its faintest dots; one of 254 (-2b) is
 # drawn after them. So the cards with soft edges have 254. The moon and what hangs behind it (clouds, ruins) are drawn first.
-SOFT = ('halo', 'sign', 'mist', 'glow', 'mote')
+SOFT = ('halo', 'halo2', 'sign', 'mist', 'glow', 'mote')
+WAIT = ('halo2', 'moon2')        # unseen until a scene shows them
 NORMAL, BRIGHT = '#fbd7ff', '#fbffff'        # the moon and its halo: normal, and in a bright moment (green byte = brightness)
 
 
@@ -65,6 +67,7 @@ def _in(bearing, r, y):
 def cards():
     out = [('halo', 'halo', MOON[0], MOON[1], MOON[2] - HALO_BACK, 0.0, NORMAL, 1.0, 0.0),
            ('moon', 'moon', *MOON, 0.0, NORMAL, 1.0, 0.0)]
+    out += [(kind + '2', *row) for kind, *row in out]
     # the marks on the slabs: a card just before each slab's south face, leaning in with it
     for name, x, lean in (('sign_w', 883.5, 5.4), ('sign_e', 892.9, -5.4)):
         out.append(('sign', name, x, 211.6, -27.85, 0.0, BRIGHT, 1.0, lean))
@@ -181,7 +184,7 @@ def functions(note, leaf):
             way = 'billboard:"center",' if yaw is None else 'billboard:"fixed",'
             soft = 'text_opacity:-2b,' if kind in SOFT else ''
             rows.append(f'summon minecraft:text_display {_num(x)} {_num(y)} {_num(z)} {{Tags:["{TAG}","{TAG_VER}","{TAG}_{kind}","{TAG}_g_{g}"],{way}{soft}'
-                        f'background:0,shadow:0b,line_width:4000,view_range:3f,Rotation:[{yaw or 0.0}f,0f],text:{_text(g, red, col)}{tr}}}')
+                        f'background:0,shadow:0b,line_width:4000,view_range:{0 if kind in WAIT else 3}f,Rotation:[{yaw or 0.0}f,0f],text:{_text(g, red, col)}{tr}}}')
         for kind, block, x, y, z, yaw, (w, h, d), lean, pitch in PROPS:
             q = _mul(_quat(x=-pitch), _quat(z=-lean))
             name, _, st = block.rstrip(']').partition('[')
@@ -209,8 +212,8 @@ def functions(note, leaf):
         'function rlk:field/approach/reeds_red')
     for nm, col, what in (('moon_bright', BRIGHT, '달과 달무리를 환하게(큰 기술의 순간). 그림은 그대로 두고 밝기만 바꾼다'), ('moon_normal', NORMAL, '달과 달무리를 평소의 밝기로')):
         put(f'field/cards/{nm}', f'# {what}',
-            f'execute as {sel.format("moon")} run data modify entity @s text.color set value "{col}"',
-            f'execute as {sel.format("halo")} run data modify entity @s text.color set value "{col}"')
+            f'execute as {sel.format("g_moon")} run data modify entity @s text.color set value "{col}"',
+            f'execute as {sel.format("g_halo")} run data modify entity @s text.color set value "{col}"')
     put('field/cards/ensure',
         '# 카드가 모자라거나 겹쳤거나 옛 판의 것이면 다시 세운다. rlk:field/sky/tick 이 플레이어가 경기장 쪽에 있을 때 1초에 한 번 부른다(실행자 없음).',
         '# 경기장 상자의 네 귀퉁이가 두 번 이어서 읽혀 있을 때만 센다: 청크의 엔티티는 블록보다 조금 늦게 읽힌다',

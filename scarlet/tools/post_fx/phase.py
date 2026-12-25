@@ -1,4 +1,4 @@
-"""The phase change (cs1) from tick 604 on: the effects cs1_petal and cs1_cut, the petal's picture, and the petals that burst where she stands (glyphs of
+"""The phase change (cs1) from tick 639 on: the effects cs1_petal and cs1_cut, the petal's picture, and the petals that burst where she stands (glyphs of
 the font rlk:phase, on a text display). Everything is painted here with numpy and Pillow; the same numbers give the same pictures every time.
 
 The petal takes half a minute to paint, so its picture lies beside this file: `python3 tools/post_fx/phase.py [folder]` paints it anew (into the folder)."""
@@ -409,9 +409,9 @@ def phase_font():
 
 BACK = dict(size=(480, 270))
 EFFECTS = {
-    'cs1_petal': dict(clock=40, catch=40, tex={'Petal': 'petal'}, more={'Back': 'back'}, note='cs1 604 .. 650: the petal before the picture', pre=[
+    'cs1_petal': dict(clock=40, catch=40, tex={'Petal': 'petal'}, more={'Back': 'back'}, note='cs1 639 .. 685: the petal before the picture', pre=[
         dict(frag='cs1_back_a', out='half', **BACK), dict(frag='cs1_back_b', out='back', keep='back_old', more={'Half': 'half', 'Old': 'back_old'}, **BACK)]),
-    'cs1_cut': dict(depth=True, clock=40, catch=40, tex={'Petal': 'petal'}, note='cs1 650 .. 702: the cut, the two halves, the red wave'),
+    'cs1_cut': dict(depth=True, clock=40, catch=40, tex={'Petal': 'petal'}, note='cs1 685 .. 737: the cut, the two halves, the red wave'),
 }
 TEXTURES = {'petal': 'petal.png'}                                                # painted by petal() above: run this file after a change
 FILES = {'font/phase.json': phase_font, 'textures/font/phase/burst.png': burst, 'textures/font/phase/ring.png': ring}

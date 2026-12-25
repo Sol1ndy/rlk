@@ -5,8 +5,12 @@ import sys, math, re, json, copy
 from pathlib import Path
 sys.dont_write_bytecode = True
 A = [a for a in sys.argv[1:] if a != '-v']; PACK = Path(A[0] if A else '.').resolve(); RP = Path(A[1]).resolve() if len(A) > 1 else None
-sys.path.insert(0, str(PACK / 'tools/dev/sim/hr/tests/lib'))
+sys.path[:0] = [str(PACK / 'tools/dev/sim/hr/tests/lib'), str(PACK / 'tools')]
 from mcsim import Sim, Ent, Ctx, split, Return
+import build_fade as fade
+# one degree of gaze: how far the pointer goes (units: 540 = half the picture's height), how far she turns while she is held (degrees)
+UNITS = fade.PTR_PER_DEG / fade.UNIT
+TURN = int(re.search(r'#wdK tmp (\d+)', (PACK / 'data/rlk/function/settings/room/enter.mcfunction').read_text(encoding='utf-8'))[1]) / 10
 C0 = Ctx(None, (0, 0, 0), (0, 0))
 SKIP = ('rlk:player/death/room_build', 'rlk:player/dodge/cut', 'rlk:view/post/clear', 'rlk:view/stop_h', 'rlk:view/input_stale', 'rlk:view/new', 'rlk:flow/fc_set', 'rlk:diff/set', 'rlk:char/select', 'rlk:view/ride_tick', 'rlk:char/motion/turn/off', 'rlk:char/motion/ride/on', 'rlk:char/cine/hide')
 class Room(Sim):
@@ -91,8 +95,8 @@ class Room(Sim):
         return e[0].data['item']['components']['minecraft:item_model'].split('/')[1], tuple(round(v, 3) for v in tr['translation'][:2]), tr['scale'][0], round(math.degrees(tr['right_rotation']['angle']), 2), round(math.degrees(tr['left_rotation']['angle']), 2)
     def saw(s): v = s.T('#wdSay'); r, g = v >> 16, v >> 8 & 255; return dict(name=r & 3, plate=r >> 2 & 3, worn=r >> 4 & 1, word=r >> 5, x=g & 3, left=g >> 2 & 3, right=g >> 4 & 3)
     def to(s, X, Y):
-        """the pointer to X Y (1/100 degree of gaze) in one tick"""
-        s.tick((X - s.T('#ptX')) / 100, (Y - s.T('#ptY')) / 100)
+        """the pointer to X Y (units from the middle of the picture: right, down) in one tick"""
+        s.tick(X / UNITS - s.T('#ptX') / 100, Y / UNITS - s.T('#ptY') / 100)
 def enter(**k):
     s = Room(**k); s.call('rlk:settings', C0); s.setsc(s.me, 'rlkSet', 10); s.tick(); assert s.P('dthP') == 5, s.P('dthP')
     n = 0
@@ -126,51 +130,51 @@ if __name__ == '__main__':
     # in and out
     s = enter(); ck('entered', s.P('dthP') == 6 and s.P('dead') == 1 and s.n_enter in (12, 13), 'white ticks', s.n_enter, 'at', s.pl.pos, 'gaze', s.pl.rot); 
     ck('three figures', (s.fig('c')[0], s.fig('r')[0], s.fig('l')[0]) == ('rapi', '2b', 'eve')); ck('return place kept', s.storage['rlk:skin']['ret'] == {'x': 900.5, 'y': 202.0, 'z': 20.5, 'yaw': 33.0, 'pitch': 21.0}, s.storage['rlk:skin']['ret'])
-    # grab and turn, no gaps: 100 degrees of gaze = 360
-    def drag(s, per, n, gaps=(), dy=0., let=8, first=True):
-        """hold and move per degrees a tick for n ticks; gaps = the ticks without a START"""
+    # grab and turn, no gaps: once round
+    def drag(s, per, n, gaps=()):
+        """hold and turn her per degrees a tick for n ticks; gaps = the ticks without a START"""
         y = []
         s.tick(0, 0, True)
-        for i in range(n): s.tick(per, dy, i not in gaps); y.append(s.T('#wdYaw'))
+        for i in range(n): s.tick(per / TURN, 0, i not in gaps); y.append(s.T('#wdYaw'))
         return y
-    s = enter(); a = s.T('#wdYaw'); y = drag(s, 5., 20); tot = sum((b - c + 18000) % 36000 - 18000 for b, c in zip(y, [a] + y)); ck('100 degrees of gaze turn 360', abs(tot - 36000) <= 40, tot, 'tick by tick', y[:5]); ck('lit while held', s.T('#ptLit') == 2)
+    s = enter(); a = s.T('#wdYaw'); y = drag(s, 18., 20); tot = sum((b - c + 18000) % 36000 - 18000 for b, c in zip(y, [a] + y)); ck('once round', abs(tot - 36000) <= 40, tot, 'tick by tick', y[:5]); ck('lit while held', s.T('#ptLit') == 2)
     v = s.T('#wdVy'); q = []
     for i in range(30): s.tick(); q.append(s.T('#wdYaw'))
     d = [(b - c + 18000) % 36000 - 18000 for b, c in zip(q, [y[-1]] + q)]; ck('let go: runs out', d[-1] == 0 and s.T('#wdG') == 0, 'speed', v, 'per tick', d, 'sum', sum(d) / 100)
     # a stop before letting go: no inertia
-    s = enter(); drag(s, 4., 10); [s.tick(0, 0, True) for _ in range(6)]; z = s.T('#wdYaw'); [s.tick() for _ in range(20)]; ck('stopped, then let go: it stays', abs(s.T('#wdYaw') - z) <= 60, s.T('#wdYaw') - z)
+    s = enter(); drag(s, 14.4, 10); [s.tick(0, 0, True) for _ in range(6)]; z = s.T('#wdYaw'); [s.tick() for _ in range(20)]; ck('stopped, then let go: it stays', abs(s.T('#wdYaw') - z) <= 60, s.T('#wdYaw') - z)
     # gaps while holding
     for gaps in ((3,), (3, 7, 11), (3, 4, 9, 10), (2, 5, 8, 11, 14, 17)):
-        s = enter(); a = s.T('#wdYaw'); y = drag(s, 3., 20, gaps); tot = sum((b - c + 18000) % 36000 - 18000 for b, c in zip(y, [a] + y)); s.tick(0, 0, True); tot += (s.T('#wdYaw') - y[-1] + 18000) % 36000 - 18000; ck('gaps %s: still held, nothing lost' % (gaps,), s.T('#wdG') == 1 and abs(tot - 21600) <= 40, tot, 'per tick', [(b - c + 18000) % 36000 - 18000 for b, c in zip(y, [a] + y)])
+        s = enter(); a = s.T('#wdYaw'); y = drag(s, 10.8, 20, gaps); tot = sum((b - c + 18000) % 36000 - 18000 for b, c in zip(y, [a] + y)); s.tick(0, 0, True); tot += (s.T('#wdYaw') - y[-1] + 18000) % 36000 - 18000; ck('gaps %s: still held, nothing lost' % (gaps,), s.T('#wdG') == 1 and abs(tot - 21600) <= 40, tot, 'per tick', [(b - c + 18000) % 36000 - 18000 for b, c in zip(y, [a] + y)])
     # let go in the middle of a flick, the hand goes on to a button
-    s = enter(); y = drag(s, 6., 8); s.tick(20, 10); s.tick(20, 10); s.tick(20, 10); z = s.T('#wdYaw'); ck('let go in a flick: the hand after it does not turn her', s.T('#wdG') == 2, 'speed', s.T('#wdVy'), 'moved in the three ticks', (z - y[-1] + 18000) % 36000 - 18000)
+    s = enter(); y = drag(s, 21.6, 8); [s.tick(72 / TURN, 36 / TURN) for _ in range(3)]; z = s.T('#wdYaw'); ck('let go in a flick: the hand after it does not turn her', s.T('#wdG') == 2, 'speed', s.T('#wdVy'), 'moved in the three ticks', (z - y[-1] + 18000) % 36000 - 18000)
     # up and down
-    s = enter(); [s.tick(0, 0, True) for _ in range(2)]; [s.tick(0, 3., True) for _ in range(12)]; ck('from above: 85 at most', s.fig('c')[4] == 85.0, s.fig('c')); [s.tick(0, -4., True) for _ in range(20)]; ck('from below: -85', s.fig('c')[4] == -85.0, s.fig('c'))
+    s = enter(); [s.tick(0, 0, True) for _ in range(2)]; [s.tick(0, 10.8 / TURN, True) for _ in range(12)]; ck('from above: 85 at most', s.fig('c')[4] == 85.0, s.fig('c')); [s.tick(0, -14.4 / TURN, True) for _ in range(20)]; ck('from below: -85', s.fig('c')[4] == -85.0, s.fig('c'))
     # the wrap of the gaze
-    s = enter(); y = drag(s, 40., 30); ck('fast and far: no jump', all(abs((b - c + 18000) % 36000 - 18000) <= 15000 for b, c in zip(y, y[1:])), y[:6])
-    s = enter(); s.to(2500, 0); s.tick(); s.tick(3, 0, True); [s.tick(12, 0, True) for _ in range(5)]; ck('grabbed at her edge and flung outwards: a turn, not a slide', s.T('#wdG') == 1 and s.T('#wdSl') == 0 and s.T('#wdYaw') == (12 * 5 * 360 + 18000) % 36000 - 18000, s.T('#wdYaw'))
-    s = enter(); s.tick(0, 0, True); s.tick(45, 0, True); [s.tick() for _ in range(3)]; ck('a slow client: the click comes before the gaze lands on the arrow: a slide', s.T('#wdSl') >= 1 and s.T('#wdDir') == 1, s.T('#wdSl'))
+    s = enter(); y = drag(s, 144., 30); ck('fast and far: no jump', all(abs((b - c + 18000) % 36000 - 18000) <= 15000 for b, c in zip(y, y[1:])), y[:6])
+    s = enter(); s.to(233, 0); s.tick(); s.tick(10.8 / TURN, 0, True); [s.tick(43.2 / TURN, 0, True) for _ in range(5)]; ck('grabbed at her edge and flung outwards: a turn, not a slide', s.T('#wdG') == 1 and s.T('#wdSl') == 0 and abs(s.T('#wdYaw') + 14400) <= 40, s.T('#wdYaw'))
+    s = enter(); s.tick(0, 0, True); s.tick(420 / UNITS, 0, True); [s.tick() for _ in range(3)]; ck('a slow client: the click comes before the gaze lands on the arrow: a slide', s.T('#wdSl') >= 1 and s.T('#wdDir') == 1, s.T('#wdSl'))
     s = enter(); s.tick(0, 0, True); s.tick(0, 0, True); [s.tick() for _ in range(6)]; ck('a mere click on her does nothing', s.T('#wdSl') == 0 and s.P('dthP') == 6 and s.T('#wdYaw') == 0)
     # slides
-    for d, X in ((1, 5000), (-1, -5000)):
+    for d, X in ((1, 467), (-1, -467)):
         s = enter(); s.to(X, 0); s.tick(); s.tick(0, 0, True); k = [(s.fig('c')[0], s.fig('c')[1], s.saw()['name'], s.saw()['word'])]
         while s.T('#wdSl'): s.tick(); k.append((s.fig('c')[0], s.fig('c')[1], s.saw()['name'], s.saw()['word']))
         ck('slide %+d' % d, s.fig('c')[0] == ('2b' if d == 1 else 'eve') and s.fig('c')[1:] == ((0, 0), 2.2, -24.0, 6.0) and len(k) == 8, len(k), s.fig('c'), s.fig('r'), s.fig('l'), s.saw())
-    s = enter(); s.to(5000, 0); s.tick(); s.tick(0, 0, True); s.tick(); s.tick(); s.tick(); s.tick(); s.tick(0, 0, True); [s.tick() for _ in range(16)]; ck('a second click while it slides: one more', s.fig('c')[0] == 'eve', s.fig('c'))
-    s = enter(); y = drag(s, 5., 9); [s.tick() for _ in range(20)]; s.to(5000, 0); s.tick(); s.tick(0, 0, True); [s.tick() for _ in range(7)]; ck('turned, then slid away: at rest', s.fig('l')[3:] == (-34.0, 6.0), s.fig('l'))
+    s = enter(); s.to(467, 0); s.tick(); s.tick(0, 0, True); s.tick(); s.tick(); s.tick(); s.tick(); s.tick(0, 0, True); [s.tick() for _ in range(16)]; ck('a second click while it slides: one more', s.fig('c')[0] == 'eve', s.fig('c'))
+    s = enter(); y = drag(s, 18., 9); [s.tick() for _ in range(20)]; s.to(467, 0); s.tick(); s.tick(0, 0, True); [s.tick() for _ in range(7)]; ck('turned, then slid away: at rest', s.fig('l')[3:] == (-34.0, 6.0), s.fig('l'))
     # pick
-    s = enter(); s.to(5000, 0); s.tick(); s.tick(0, 0, True); [s.tick() for _ in range(9)]; s.to(0, 4600); s.tick(); s.tick(); s.tick(); ck('the plate is lit', s.saw()['plate'] == 3 and s.saw()['worn'] == 0 and s.saw()['name'] == 1, s.saw()); s.tick(0, 0, True); ck('picked 2B, leaving', s.sc('#skin', 'opt') == 2 and s.P('dthP') == 7)
+    s = enter(); s.to(467, 0); s.tick(); s.tick(0, 0, True); [s.tick() for _ in range(9)]; s.to(0, 429); s.tick(); s.tick(); s.tick(); ck('the plate is lit', s.saw()['plate'] == 3 and s.saw()['worn'] == 0 and s.saw()['name'] == 1, s.saw()); s.tick(0, 0, True); ck('picked 2B, leaving', s.sc('#skin', 'opt') == 2 and s.P('dthP') == 7)
     n = 0
     while s.P('dthP'): s.tick(); n += 1; assert n < 90
     ck('back where I was', s.pl.pos == [900.5, 202.0, 20.5] and s.pl.rot == [33.0, 21.0] and s.P('dead') == 0 and s.T('#wdOn') == 0 and not [e for e in s.ents if e.tags & {'rlk_wd', 'rlk_dth'}] and 'rlk_body' in s.av.tags, 'after', n, 'health', s.P('curHealth'), s.pl.pos, s.pl.rot)
     # the cross; the click before its gaze
-    s = enter(); s.tick(0, 0, True); s.to(9400, -5000); [s.tick() for _ in range(3)]; ck('clicked, the gaze comes a tick later: leaves', s.P('dthP') == 7 and s.sc('#skin', 'opt') == 1)
+    s = enter(); s.tick(0, 0, True); s.to(877, -467); [s.tick() for _ in range(3)]; ck('clicked, the gaze comes a tick later: leaves', s.P('dthP') == 7 and s.sc('#skin', 'opt') == 1)
     # held from outside
     s = Room(); s.setsc(s.me, 'rlkSet', 10); [s.tick(0, 0, True) for _ in range(40)]; ck('held since before the room: nothing is pressed', s.P('dthP') == 6 and s.T('#wdG') == 0)
     # fallback
     s = enter(hold=False); ck('fallback: an interaction', any('rlk_wd_int' in e.tags for e in s.ents))
     def click(s): next(e for e in s.ents if 'rlk_wd_int' in e.tags).data['attack'] = 1
-    click(s); s.tick(); [s.tick(3.) for _ in range(10)]; ck('fallback: one click takes her, she turns', s.T('#wdG') == 1 and s.T('#wdYaw') == 10800, s.T('#wdYaw')); click(s); s.tick(0.); z = s.T('#wdYaw'); [s.tick(3.) for _ in range(30)]; ck('fallback: another click lets go', s.T('#wdG') == 0 and s.T('#wdVy') == 0, (s.T('#wdYaw') - z) / 100); s.to(5000, 0); s.tick(); click(s); s.tick(); [s.tick() for _ in range(9)]; ck('fallback: the arrow', s.fig('c')[0] == '2b', s.fig('c'))
+    click(s); s.tick(); [s.tick(10.8 / TURN) for _ in range(10)]; ck('fallback: one click takes her, she turns', s.T('#wdG') == 1 and abs(s.T('#wdYaw') - 10800) <= 40, s.T('#wdYaw')); click(s); s.tick(0.); z = s.T('#wdYaw'); [s.tick(10.8 / TURN) for _ in range(30)]; ck('fallback: another click lets go', s.T('#wdG') == 0 and s.T('#wdVy') == 0, (s.T('#wdYaw') - z) / 100); s.to(467, 0); s.tick(); click(s); s.tick(); [s.tick() for _ in range(9)]; ck('fallback: the arrow', s.fig('c')[0] == '2b', s.fig('c'))
     # the ways out
     for nm, f in (('reload', lambda s: s.setsc('#wdOn', 'tmp', 2)), ('reconnect', lambda s: s.setsc(s.me, 'rlkLeave', 1)), ('rlk:fix', lambda s: s.setsc(s.me, 'dead', 0)), ('/tp away', lambda s: setattr(s.pl, 'pos', [10., 70., 10.]))):
         for gm in ('adventure', 'creative'):

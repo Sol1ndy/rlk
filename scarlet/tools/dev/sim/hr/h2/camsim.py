@@ -98,6 +98,7 @@ class CamSim(H.ScSim):
         self.sidebar = 'stacks'
         self.abar = []
         self.moon = None              # the last view/moon/set (its macro), None = home
+        self.moon2 = None             # the pair that waits unseen: view/moon/ready; view/moon/swap changes the two
         self.all_sent, self.all_segs = [], []   # every rotation sent for a camera (tick, rot); every interpolation the client ran (tick, length)
 
     # ------------------------------------------------------------------ player state
@@ -425,6 +426,10 @@ class CamSim(H.ScSim):
                 return 1
             if fid in ('rlk:view/moon/set', 'rlk:view/moon/home'):
                 self.moon = dict(macro) if macro else None
+            elif fid == 'rlk:view/moon/ready':                       # (the pair that waits unseen)
+                self.moon2 = dict(macro)
+            elif fid == 'rlk:view/moon/swap':
+                self.moon, self.moon2 = self.moon2, self.moon
             hook = {'rlk:view/spawn': self.v_spawn, 'rlk:view/ride_tick': self.v_ride_tick, 'rlk:view/hold': self.v_hold,
                     'rlk:view/fps_tick': self.v_fps, 'rlk:view/fresh': self.v_fresh}.get(fid)
             if hook:

@@ -69,9 +69,10 @@ def render_xyz(st):
     return (-st[0], st[1], st[2])
 
 
-def her_clip(seq, t):
+def her_clip(seq, t, cut):
+    """(her clip, its tick) at a tick of the scene; cut = api.INTRO_END_T"""
     if seq == 'intro':
-        return ('intro', t) if t < 1290 else ('intro_end', t - 1290)
+        return ('intro', t) if t < cut else ('intro_end', t - cut)
     return (seq, t)
 
 
@@ -142,7 +143,7 @@ def main():
         for i, t in enumerate(ticks):
             r = recs[str(t)]
             fr = frame_of(seq, r)
-            clip, ct = her_clip(seq, t)
+            clip, ct = her_clip(seq, t, api.INTRO_END_T)
             bpos, byaw = r['body']
             hb = to_frame(bpos, fr)
             hyaw = byaw - fr[1]
@@ -150,7 +151,7 @@ def main():
             ln = [f'tp @e[tag=rlk_hr_part] {hw[0]:.3f} {hw[1]:.3f} {hw[2]:.3f} {hyaw:.2f} 0']
             if not a.no_actor and (dbg / f'data/rlk/function/cine_dbg/{ACLIP[seq]}/{t}.mcfunction').exists():
                 ln += [f'function rlk:cine_dbg/spawn_{a.actor}', f'function rlk:cine_dbg/{ACLIP[seq]}/{t}']
-            if seq == 'intro' and t < 1052:
+            if seq == 'intro' and t < api.CLIPS['intro'][2]['walk']:
                 sp = to_frame(api.SEAT_POS, fr)
                 sw = render_xyz(sp)
                 ln += [x.replace('~ ~ ~', f'{sw[0]:.3f} {sw[1]:.3f} {sw[2]:.3f}') for x in seat if 'tuff' in x]

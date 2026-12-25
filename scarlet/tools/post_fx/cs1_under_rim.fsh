@@ -1,7 +1,7 @@
 // Before rlk:cs1_under: where the brim of her hat is in the enlarged picture (1 = brim), spread sideways; cs1_under_rim2 spreads it up and down. The middle
 // between the two is a smooth line along the brim's edge, whose own picture ends in steps.
 // The brim is a flat disc close to the lens: 0.05 / z grows evenly down the picture, from 0.9 to 1.5 times its value near the top; the sleeve before
-// her mouth (tick 500-545) has the same colour in places and lies farther away. The spread is wider to the sides: the edge lies almost level.
+// her mouth (tick 535-580) has the same colour in places and lies farther away. The spread is wider to the sides: the edge lies almost level.
 const float ZOOM = 2.2, SIGMA = 0.048;      // of the picture's height
 const int N = 12;
 

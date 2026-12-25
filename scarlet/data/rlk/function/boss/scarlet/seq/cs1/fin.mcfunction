@@ -1,4 +1,4 @@
-# CS1 (hr_design §3.2): the clash, pushed apart, the hat and the bottle, the petal, the cut, the red field; locked 0-720.
+# CS1 (hr_design §3.2): the clash, pushed apart, the hat and the bottle, the petal, the cut, the red field; locked 0-755.
 # 잠금이 없는 첫 틱 (이 틱의 뒤쪽에서 mboss/cam/release 가 플레이어를 놓아준다): 무대가 사라진다. 카메라와 배우는 여기서 치우지 않는다: 플레이어가 그 화면
 # 그대로 자기 시점에 앉은 뒤에 mboss/cam/release 가 치운다. 잡혀 있지 않으면(개발자 모드) 여기서 치운다.
 kill @e[type=minecraft:marker,tag=rlk_hr_stage]

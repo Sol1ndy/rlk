@@ -9,10 +9,10 @@
 // Root motion is never in a clip: the sequences (H2's tools/mboss_scarlet/seq.py) move and turn the body (mboss/mv/glide|leap, rig
 // face/*); the clips pose her about the anchor, time their motion to the contract events and key the hat / sword / scabbard / face /
 // hands / cup / bottle states at their own ticks. Walks are walks in place whose planted foot travels back at the body's glide
-// speed. Hand-overs (§4.1): intro 1290 = intro_end 0 (crouched from the landing, hat low); intro_end 150 = idle; cs1 720 = lead60 0
+// speed. Hand-overs (§4.1): intro 1758 = intro_end 0 (crouched from the landing, hat low); intro_end 172 = idle; cs1 755 = lead60 0
 // (rising from the post-slash crouch); lead60 / lead5 / lead_re end in g_brim's hold (g_tell starts from it); repel 0 = g_dive's
 // last pose (head down, blade down); repel 129 and ending 0 are two pictures (the kick's flash, then a cut under the seam's white);
-// repel 140 = idle2; last 0-4 = repel 0 (a finger's breadth over), last 134-140 = ending 0, exact but for the smile; ending 1372 = the bow of
+// repel 140 = idle2; last 0-4 = repel 0 (a finger's breadth over), last 134-140 = ending 0, exact but for the smile; ending 1418 = the bow of
 // the hat tip, held under the fade to black.
 //
 // Native keys: the clips of this rig are authored on S2a's 2.55-b skeleton and retargeted per sample (scarlet_retarget.mjs). The
@@ -34,21 +34,21 @@ const FULL = p => ({...BASE, ...p});               // a key that resets every ch
 
 // ---- the contract (hr_design.md §4.1; 'end' = the length) ----------------------------------------------------------------------
 export const CONTRACT = {
-  intro: {len: 1290, events: {l1: 258, take_bottle: 326, pour: 352, l2: 340, bottle_down: 414, l3: 462, raise: 470, l4: 540, drink: 600, l5: 690,
-    cup_down: 700, grip: 756, glint: 764, stand: 792, l6: 872, turn: 830, l7: 938, smile: 944, l8: 986, off_rock: 1040, l9: 1044, walk: 1052, l10: 1140,
-    stop: 1148, tip: 1190, crouch: 1211, leap: 1222, land: 1262}},
-  intro_end: {len: 150, events: {l11: 4, brim: 40, smile: 60, draw: 66, stance: 90, music: 130}},
-  cs1: {len: 720, events: {lunge: 6, lock: 10, push: 30, leap: 34, land: 50, l13: 110, sheathe: 200, bottle: 216, l14: 232,
-    smile: 280, raise: 300, offer: 404, drink: 458, props_off: 500, wipe: 506, l15: 586, recolour: 626, l16: 634, slash: 650, music: 706}},
+  intro: {len: 1758, events: {l1: 460, take_bottle: 537, l2: 553, pour: 567, bottle_down: 645, l3: 690, raise: 709, l4: 786, drink: 881, l5: 995,
+    cup_down: 1005, grip: 1066, glint: 1074, stand: 1108, turn: 1138, l6: 1182, l7: 1265, smile: 1271, l8: 1365, off_rock: 1466, l9: 1466, walk: 1478, l10: 1567,
+    stop: 1598, tip: 1640, crouch: 1679, leap: 1690, land: 1730}},
+  intro_end: {len: 172, events: {l11: 6, brim: 44, smile: 62, draw: 68, stance: 92, music: 132}},
+  cs1: {len: 755, events: {lunge: 6, lock: 10, push: 30, leap: 34, land: 50, l13: 110, sheathe: 235, bottle: 251, l14: 267,
+    smile: 315, raise: 335, offer: 439, drink: 493, props_off: 535, wipe: 541, l15: 621, recolour: 661, l16: 669, slash: 685, music: 741}},
   lead60: {len: 56, events: {rise: 0, stand: 20, brim: 40}},
   lead5: {len: 116, events: {stagger: 0, back: 8, refill: 60, glow: 84, brim: 100}},
   lead_re: {len: 60, events: {refill: 10, brim: 44}},
   repel: {len: 140, events: {lock: 0, heave: 22, wide: 26, grab: 36, strike: 49, cut1: 56, cut2: 62, hook: 70, throw: 78, over: 88, land: 101,
     float: 118, kick: 129, feet: 137}},
-  ending: {len: 1372, events: {cut_in: 12, up: 24, raise: 28, lunge: 50, lock: 56, burst: 70, shove: 80, wheel: 94, run: 150, clash: 190, rise: 206,
-    a1: 228, a2: 262, a3: 286, a4: 298, off: 306, land: 334, scab_up: 388, swing: 398, l17: 420, sheathe: 426, sheathed: 452, l18: 486, music: 616,
-    l19: 628, head_down: 640, turn: 650, l20: 716, look_back: 760, hand: 800, l21: 910, gaze: 990, pivot: 1072, l22: 1082, walk: 1094, stop: 1154,
-    gesture: 1160, brim: 1216, l23: 1230, eyes: 1240, pull: 1290, open: 1360}},
+  ending: {len: 1418, events: {cut_in: 12, up: 24, raise: 28, lunge: 50, lock: 56, burst: 70, shove: 80, wheel: 94, run: 150, clash: 190, rise: 206,
+    a1: 228, a2: 262, a3: 286, a4: 298, off: 306, land: 334, scab_up: 388, swing: 398, l17: 420, sheathe: 426, sheathed: 452, l18: 494, music: 631,
+    l19: 643, head_down: 655, turn: 665, l20: 731, look_back: 775, hand: 815, l21: 936, gaze: 1016, pivot: 1118, l22: 1128, walk: 1140, stop: 1200,
+    gesture: 1206, brim: 1262, l23: 1276, eyes: 1286, pull: 1336, open: 1406}},
   last: {len: 140, events: {burst: 7, coil: 24, top: 30, rush: 33, lotus: 37, real: 46, scatter: 50, halt: 58, take: 62, knock: 68, whirl: 72, bow: 76, lunge: 78, mouth: 80, slide: 84,
     click: 88, turn: 94, cut: 97, fling: 103, knee: 110, throw: 116, catch: 122, hip: 127, draw: 128, low: 132}},
 };
@@ -76,12 +76,12 @@ export const THROW_H = 0;
 // tools/mboss_scarlet/seq.py (E4_COIL / E4_DASH / E4_STOP) and tools/player_motion/cine/clips.mjs (E4T).
 export const E4 = {coil: 174, dash: 181, stop: 187};
 export const ROOTS = {
-  // CS0 (§3.1): seated at f 20.73 facing the moon; turned to the actor 830-870; walks 1052-1148 to f 13.5; the leap 1222-1262 to 6.5
-  intro: [R(0, 830, [0, 0, 20.73], undefined, 0, 0), R(830, 870, [0, 0, 20.73], undefined, 0, 0, 180), R(870, 1052, [0, 0, 20.73]),
-    R(1052, 1148, [0, 0, 20.73], [0, 0, 13.5]), R(1222, 1262, [0, 0, 13.5], [0, 0, 6.5], 10), R(1262, 1440, [0, 0, 6.5])],
-  // CS1 (§3.2): f 9.0; the lunge 6-10 to 1.5; the leap back 34-50 (apex 1.2) to 9.0; her mark changes under the cuts 84, 180, 220, 276 (seq.py CS1_MARKS)
+  // CS0 (§3.1): seated at f 20.73 facing the moon; turned to the actor 1138-1178; walks 1478-1598 to f 13.5; the leap 1690-1730 to 6.5
+  intro: [R(0, 1138, [0, 0, 20.73], undefined, 0, 0), R(1138, 1178, [0, 0, 20.73], undefined, 0, 0, 180), R(1178, 1478, [0, 0, 20.73]),
+    R(1478, 1598, [0, 0, 20.73], [0, 0, 13.5]), R(1690, 1730, [0, 0, 13.5], [0, 0, 6.5], 10), R(1730, 1930, [0, 0, 6.5])],
+  // CS1 (§3.2): f 9.0; the lunge 6-10 to 1.5; the leap back 34-50 (apex 1.2) to 9.0; her mark changes under the cuts 84, 180, 255, 311 (seq.py CS1_MARKS)
   cs1: [R(0, 6, [0, 0, 9]), R(6, 10, [0, 0, 9], [0, 0, 2.25]), R(34, 50, [0, 0, 2.25], [0, 0, 9], 1.2), R(50, 84, [0, 0, 9]), R(84, 180, [0, 0, 2.8]),
-    R(180, 220, [0, 0, 9]), R(220, 276, [0, 0, 6.5]), R(276, 720, [0, 0, 9])],
+    R(180, 255, [0, 0, 9]), R(255, 311, [0, 0, 6.5]), R(311, 755, [0, 0, 9])],
   // the repel (§3.4): on the floor at f 1.95, where the lunge of g_dive ends; yanked in to 1.1 (30-36); staggers to 1.2 (56-64); thrown 78-101 over
   // the actor's shoulder (apex THROW_H; her pelvis rides its own path over the shoulder) to 3.0; kicked 129:
   // slides to 8.0 by 135, on to 9.0 by 140 (at 5 % the sequence ends at 129: the ending)
@@ -92,12 +92,12 @@ export const ROOTS = {
   // shoved to 6.6 (80-86); springs back to 11 (116-136, apex 1.2); round Y: stands off at 11 (150-180), then covers the 6.25 b to
   // 4.75 in one burst (E4.dash-E4.stop = 181-187, 1.04 b/t; was a run of 38 t at 0.16 b/t); round W: the exchange on the ground
   // (the aerial duel is gone): a step in to 4.35 for the overhead (254-262) and back (266-274); pushed off to 5.3 (304-310); a low
-  // spring back 314-334 (apex 1.0) to the mark 9.0; turned away 650-700, back to the actor 1072-1094; walks in 1094-1154 to 4.5
+  // spring back 314-334 (apex 1.0) to the mark 9.0; turned away 665-715, back to the actor 1118-1140; walks in 1140-1200 to 4.5
   ending: [R(0, 12, [0, 0, 4.7]), R(12, 19, [0, 0, 4.7], [0, 0, 2.9]), R(24, 32, [0, 0, 2.9], [0, 0, 4.1], .4), R(50, 54, [0, 0, 4.1], [0, 0, 3.5]), R(80, 90, [0, 0, 3.5], [0, 0, 7.2], .5),
     R(110, 122, [0, 0, 23]), R(122, 146, [0, 0, 23], [0, 0, 13.4]), R(150, 174, [0, 0, 20.6], [0, 0, 11]), R(E4.dash, E4.stop, [0, 0, 11], [0, 0, 4.75]),
-    R(206, 306, [0, 6.5, 4.75]), R(306, 334, [0, 5.5, 4.75], [0, 0, 10.5], 2.4), R(378, 650, [0, 0, 9]),
-    R(650, 700, [0, 0, 9], undefined, 0, 180, 360), R(700, 882, [0, 0, 9], undefined, 0, 0), R(882, 910, [2.2, 0, 3], [2.2, 0, 4.9], 0, 0), R(1072, 1094, [0, 0, 9], undefined, 0, 0, 180),
-    R(1094, 1154, [0, 0, 9], [0, 0, 4.5]), R(1154, 1372, [0, 0, 4.5])],
+    R(206, 306, [0, 6.5, 4.75]), R(306, 334, [0, 5.5, 4.75], [0, 0, 10.5], 2.4), R(378, 665, [0, 0, 9]),
+    R(665, 715, [0, 0, 9], undefined, 0, 180, 360), R(715, 908, [0, 0, 9], undefined, 0, 0), R(908, 936, [2.2, 0, 3], [2.2, 0, 4.9], 0, 0), R(1118, 1140, [0, 0, 9], undefined, 0, 0, 180),
+    R(1140, 1200, [0, 0, 9], [0, 0, 4.5]), R(1200, 1418, [0, 0, 4.5])],
   // the last one before the ending (`last`; ST = the ending's): her cut on his guard at 11.95 (he stands at 10, the heart of the flower); away 7-50; thrown
   // out of the flower 50-53 and, over the picture cut at 53, on to a dead stop at 58 (4.7); whirls round 72-76; the thrust 77-80 into her own scabbard, the
   // last half block 84-88; her sword torn away 94-96; struck 97 (snapped to 2.2 at 98), hurled back on her feet 102-108 to 4.7 = her place in the ending's first picture
@@ -110,7 +110,7 @@ export const ROOTS = {
     R(106, 107, [-.03, 0, 4.45], [-.01, 0, 4.62]), R(107, 108, [-.01, 0, 4.62], [0, 0, 4.7]), R(108, 140, [0, 0, 4.7])],
 };
 // the sequence and the #sq tick of each clip's tick 0 (the lead-ins are not staged: the fight is open there)
-export const SEQ_OF = {intro: {seq: 'intro', t0: 0}, intro_end: {seq: 'intro', t0: 1290}, cs1: {seq: 'cs1', t0: 0}, repel: {seq: 'repel', t0: 0},
+export const SEQ_OF = {intro: {seq: 'intro', t0: 0}, intro_end: {seq: 'intro', t0: 1758}, cs1: {seq: 'cs1', t0: 0}, repel: {seq: 'repel', t0: 0},
   ending: {seq: 'ending', t0: 0}, last: {seq: 'last', t0: 0}};
 export function rootAt(clip, t) {
   const s = SEQ_OF[clip]; if (!s) return null;
@@ -272,7 +272,7 @@ const C = (name, keys, extra = {}) => clips.push({name, keys: keys.done(CONTRACT
 
 // =================================================================================================================================
 // The post-slash poses of 홍련일섬 (CS1 S13): SLASHED (the twisted crouch at the slash, the blade swept out low to her left; shared
-// pieces) and SLASH_UP, the half-risen pose cs1 ends in at 720 (= lead60 0: she is still coming up from it)
+// pieces) and SLASH_UP, the half-risen pose cs1 ends in at 755 (= lead60 0: she is still coming up from it)
 const SLASH_UP = {...SLASHED, pos: [0, -.26, 0], tor: [-14, -26, 0], head: [-4, 18, 0], fL: [.28, .1, -.3], fR: [-.26, .1, .3], gB: -96, gE: -34, gD: .86, cB: -80,
   th: -18, aR: [28, 34, .92], hat: 'worn'};      // (the grip 0.86 out, the blade forward of her left: clear of her body without a guard)
 
@@ -388,27 +388,27 @@ const SLASH_UP = {...SLASHED, pos: [0, -.26, 0], tor: [-14, -26, 0], head: [-4, 
 }
 
 // =================================================================================================================================
-// intro (1290 t = CS0 #sq 0-1290; §3.1 I1-I17; v 0-94.8: ref/cs_intro.jpg). Her root: ROOTS.intro (seated at f 20.73 with her back to
-// the actor, facing the moon; turned to the actor 830-870; walks 1052-1148; the leap 1222-1262 to f 6.5).
-// I1-I5 0-320 seated on the kit's seat_rock, the cup in her right hand resting on her knee, the sheathed sword at her right hip
-//    (the petal on her hand 190-216 is the sequence's); line 1 (258): a slow breath, the head a little up;
-// I6 the left hand takes the bottle from the rock (take_bottle 326), lifts it 334-353, pours into the cup 360-388 (its sound from 359),
-//    lowers it 388-409; line 2 (340);
-// I7 sets the bottle down 414-424 (bottle_down 414: the kit's rock shows it again at 424), turns the cup in her fingers 430-456;
-// I8 raises the cup toward the moon 470-500 (raise 470; line 3 at 462), holds;
-// I9 the arm out with the cup 536-590 (line 4 at 540), brings it back 592-600, drinks 600-650 (drink 600: head back), lowers 650-664;
-// I10 sets the cup down 700-712 (cup_down 700; line 5 at 690);
-// I11 both hands on the sheathed sword at her right hip: the right grips the throat (grip 756), the left thumb slides the blade a
-//    hand's width out and back 764-786 (glint 764);
-// I12 stands up on the rock 792-820 (stand 792), the hat brim low; turned to the actor 830-870 (turn 830: the sequence turns the
-//    body; the feet step on the stone's top): her outline before the moon; line 6 (872);
-// I13 line 7 (938), the smile (smile 944), a small head tilt 956-976; I14 line 8 (986);
-// I15 steps down off the rock 1040-1052 (off_rock 1040; line 9 at 1044), walks 1052-1148 with her right hand on the brim (walk 1052:
-//    a 16-t cycle at the sequence's 0.075 b/t; line 10 at 1140), stops (stop 1148), goes once round 1150-1194 with the hand on the
-//    brim (her back to the lens 1166-1178), tips the hat back 1190-1202 (tip 1190: her face, the smile);
-// I16 pulls the brim down into the crouch (crouch 1211: the crown of the hat before her), the leap 1222-1262 (leap 1222: straight up,
-//    a tucked somersault 1242-1252, then down feet first);
-// I17 lands crouched under the hat (land 1262), the left hand on the ground, holds, rises a little 1278-1290 (= intro_end 0).
+// intro (1758 t = CS0 #sq 0-1758; §3.1 I1-I17; v 0-94.8: ref/cs_intro.jpg). Her root: ROOTS.intro (seated at f 20.73 with her back to
+// the actor, facing the moon; turned to the actor 1138-1178; walks 1478-1598; the leap 1690-1730 to f 6.5).
+// I1-I5 0-527 seated on the kit's seat_rock, the cup in her right hand resting on her knee, the sheathed sword at her right hip
+//    (the petal at her cup, about 400, is the sequence's); line 1 (460): a slow breath, the head a little up;
+// I6 the left hand takes the bottle from the rock (take_bottle 537), lifts it 545-567, pours into the cup 575-607 (its sound from 574),
+//    lowers it 607-631; line 2 (553);
+//    sets the bottle down 645-655 (bottle_down 645: the kit's rock shows it again at 655), turns the cup in her fingers 662-692;
+// I8 raises the cup toward the moon 709-746 (raise 709; line 3 at 690), holds;
+// I9 the arm out with the cup 786-866 (line 4 at 786), brings it back 868-881, drinks 881-934 (drink 881: head back), lowers 934-950;
+// I10 sets the cup down 1005-1017 (cup_down 1005; line 5 at 995);
+// I11 both hands on the sheathed sword at her right hip: the right grips the throat (grip 1066), the left thumb slides the blade a
+//    hand's width out and back 1074-1099 (glint 1074);
+// I11 stands up on the rock 1108-1136 (stand 1108), the hat brim low; I12 turns to the actor 1138-1178 (turn 1138: the sequence turns the
+//    body; the feet step on the stone's top): her outline before the moon; line 6 (1182);
+// I13 line 7 (1265), the smile (smile 1271), a small head tilt 1283-1305; I14 line 8 (1365);
+// I15 steps down off the rock 1466-1478 (off_rock 1466; line 9 with it), walks 1478-1598 with her right hand on the brim (walk 1478:
+//    a 20-t cycle at the sequence's 0.06 b/t; line 10 at 1567), stops (stop 1598), goes once round 1600-1644 with the hand on the
+//    brim (her back to the lens 1616-1628), tips the hat back 1640-1652 (tip 1640: her face, the smile);
+// I16 pulls the brim down into the crouch (crouch 1679: the crown of the hat before her), the leap 1690-1730 (leap 1690: straight up,
+//    a tucked somersault 1710-1720, then down feet first);
+// I17 lands crouched under the hat (land 1730), the left hand on the ground, holds, rises a little 1746-1758 (= intro_end 0).
 // the pelvis offset that stands her on the stone's top (0.24 b)
 const ROCK_T = .24;
 const LANDED = {...ST, ...LOW, pos: [0, -.5, 0], tor: [-30, 6, 0], head: [-18, -4, 0], fL: [.26, .1, -.28], fR: [-.26, .1, .3], ...SHEATHED, hL: 'open', hR: 'brim', bwR: 1, bzR: 30,
@@ -421,148 +421,149 @@ const INTRO_END0 = {...LANDED, pos: [0, -.4, 0], tor: [-24, 6, 0], head: [-20, -
     pR: [.55, -.35, .75], cup: 'hand', bottle: 'none', cupT: 0, botT: 0, skG: .6, plwL: 0, plwR: 0, hsR: 0, hiL: 0, hat: 'worn', face: 'calm', gN: 0};
   const k = Keys().k(0, FULL(SEAT));
   // (the seated breath: the chest opens, the cup rises with it, the head stays level)
-  for (let t = 36; t <= 180; t += 72) k.k(t, {tor: [-2.8, 0, .8], head: [-7.8, 0, 0]}).k(t + 36, {tor: [-6.4, 0, 0], head: [-5.6, 0, 0]});
-  k.k(238, {tor: [-3.4, 0, .6], head: [-7.4, 0, 0]}).k(258, {tor: [-6, 0, 0], head: [-6, 0, 0]}).k(272, {head: [-2, 4, 0], tor: [-5, 2, 0]}, 'io').k(300, {head: [-6, 0, 0], tor: [-6, 0, 0]}, 'io').k(318, {plL: [.5, .84, .04], plwL: 0});
-  // I6: the bottle (on the rock at her left): reach 320-326, lift 334-353, pour 360-388, lowered 388-409
-  // (12-22g: the hand is at the bottle's neck from 323 on; it used to jump there in the one tick of the grab)
+  for (let t = 36; t <= 396; t += 72) k.k(t, {tor: [-2.8, 0, .8], head: [-7.8, 0, 0]}).k(t + 36, {tor: [-6.4, 0, 0], head: [-5.6, 0, 0]});
+  k.k(446, {tor: [-3.4, 0, .6], head: [-7.4, 0, 0]}).k(460, {tor: [-6, 0, 0], head: [-6, 0, 0]}).k(476, {head: [-2, 4, 0], tor: [-5, 2, 0]}, 'io').k(508, {head: [-6, 0, 0], tor: [-6, 0, 0]}, 'io').k(525, {plL: [.5, .84, .04], plwL: 0});
+  // I6: the bottle (on the rock at her left): reach 527-537, lift 545-567, pour 575-607, lowered 607-631
+  // (12-22g: the hand is at the bottle's neck two ticks before; it used to jump there in the one tick of the grab)
   // (12-23: the bottle in the hand stands upright like the one on the rock at the grab and at the set-down, botT -24: it tipped 13 degrees in one tick)
-  k.k(325, {aL: [24, 34, .8], plwL: 1, tor: [-11, -14, -6], head: [-12, -16, 0], botT: -24}, 'io')
-    .k(326, {hL: 'grip', bottle: 'hand'}).k(334, {botT: -24})
-    .k(341, {plwL: .5, aL: [60, -20, .7], tor: [-9, -14, -3], head: [-13, -10, 0], botT: -8, aR: [78, -26, .68]}, 'i')
-    .k(345, {plwL: .15, aL: [66, -34, .78], tor: [-8, -16, -1], head: [-14, -6, 0], botT: -14, aR: [70, -63, .74]}, 'l')
-    .k(348, {plwL: .04, aL: [69, -40, .82], tor: [-8, -16, 0], head: [-14, -5, 0], botT: -17, aR: [58, -66, .8]}, 'l')
-    .k(353, {plwL: 0, aL: [70, -44, .84], tor: [-8, -15, 0], head: [-14, -4, 0], botT: -20, botH: 137, aR: [44.3, -53.1, .92], pR: [.36, -.17, .92]}, 'o')   // (the elbow up: the forearm over the hilt on her lap, not through it)
-    .k(360, {aL: [52.6, -75.1, .96], botW: 1, tor: [-8, -13, 0], pL: [-.02, -.3, -.06]}, 'io').k(384, {botH: 151, head: [-16, -2, 0]})
-    .k(388, {}).k(393, {botT: -14, botW: .55, aL: [60, -54, .9], tor: [-8, -13, 0], pL: [.24, -.28, .2], aR: [52, -58, .87], pR: [.4, -.2, .9], head: [-14, -3, 0]}, 'i')
-    .k(396, {botT: -10, botW: .3, aL: [62, -38, .8], tor: [-8, -12, 0], pL: [.38, -.3, .4], aR: [60, -66, .8], pR: [.45, -.25, .85], head: [-13, -4, 0]}, 'l')
-    .k(399, {botT: -8, botW: .14, aL: [61, -26, .73], tor: [-8, -10, 0], pL: [.47, -.32, .6], aR: [70, -60, .74], pR: [.5, -.3, .8], head: [-12, -5, 0]}, 'l')
-    .k(403, {botT: -6, botW: .02, aL: [58, -15, .66], tor: [-8, -7, 0], pL: [.53, -.34, .72], aR: [80, -20, .66], pR: [.55, -.35, .75], head: [-11, -6, 0]}, 'l')
-    .k(409, {botW: 0, aL: [56, -10, .62], tor: [-8, -4, 0], pL: [.55, -.35, .75], aR: [70, 12, .55], head: [-10, -6, 0]}, 'o');
-  // I7: the bottle set down 414-424; the cup turned in her right hand 430-456
-  k.k(414, {}).k(423, {plwL: 1, plL: [.5, .84, .04], tor: [-11, -14, -6], head: [-12, -16, 0], botT: -24}, 'i')
-    .k(424, {bottle: 'none', hL: 'open', botT: -24}).k(430, {plwL: 0, aL: [35, 8, .62], tor: [-6, 0, 0], head: [-10, 8, 0], botT: 0}, 'io')
-    .k(438, {cupT: 14, aR: [74, 8, .55]}).k(446, {cupT: -10, aR: [72, 16, .55]}).k(456, {cupT: 0, aR: [70, 12, .55], head: [-6, 0, 0]});
-  // I8: the cup raised to the moon 470-504 (12-22g: the arm out toward the moon, elevation 119, was 150: the cup stood beside her nose), the
+  k.k(536, {aL: [24, 34, .8], plwL: 1, tor: [-11, -14, -6], head: [-12, -16, 0], botT: -24}, 'io')
+    .k(537, {hL: 'grip', bottle: 'hand'}).k(545, {botT: -24})
+    .k(553, {plwL: .5, aL: [60, -20, .7], tor: [-9, -14, -3], head: [-13, -10, 0], botT: -8, aR: [78, -26, .68]}, 'i')
+    .k(557, {plwL: .15, aL: [66, -34, .78], tor: [-8, -16, -1], head: [-14, -6, 0], botT: -14, aR: [70, -63, .74]}, 'l')
+    .k(561, {plwL: .04, aL: [69, -40, .82], tor: [-8, -16, 0], head: [-14, -5, 0], botT: -17, aR: [58, -66, .8]}, 'l')
+    .k(567, {plwL: 0, aL: [70, -44, .84], tor: [-8, -15, 0], head: [-14, -4, 0], botT: -20, botH: 137, aR: [44.3, -53.1, .92], pR: [.36, -.17, .92]}, 'o')   // (the elbow up: the forearm over the hilt on her lap, not through it)
+    .k(575, {aL: [52.6, -75.1, .96], botW: 1, tor: [-8, -13, 0], pL: [-.02, -.3, -.06]}, 'io').k(602, {botH: 151, head: [-16, -2, 0]})
+    .k(607, {}).k(613, {botT: -14, botW: .55, aL: [60, -54, .9], tor: [-8, -13, 0], pL: [.24, -.28, .2], aR: [52, -58, .87], pR: [.4, -.2, .9], head: [-14, -3, 0]}, 'i')
+    .k(616, {botT: -10, botW: .3, aL: [62, -38, .8], tor: [-8, -12, 0], pL: [.38, -.3, .4], aR: [60, -66, .8], pR: [.45, -.25, .85], head: [-13, -4, 0]}, 'l')
+    .k(619, {botT: -8, botW: .14, aL: [61, -26, .73], tor: [-8, -10, 0], pL: [.47, -.32, .6], aR: [70, -60, .74], pR: [.5, -.3, .8], head: [-12, -5, 0]}, 'l')
+    .k(624, {botT: -6, botW: .02, aL: [58, -15, .66], tor: [-8, -7, 0], pL: [.53, -.34, .72], aR: [80, -20, .66], pR: [.55, -.35, .75], head: [-11, -6, 0]}, 'l')
+    .k(631, {botW: 0, aL: [56, -10, .62], tor: [-8, -4, 0], pL: [.55, -.35, .75], aR: [70, 12, .55], head: [-10, -6, 0]}, 'o');
+  // (the same take) the bottle set down 645-655; the cup turned in her right hand 662-692
+  k.k(645, {}).k(654, {plwL: 1, plL: [.5, .84, .04], tor: [-11, -14, -6], head: [-12, -16, 0], botT: -24}, 'i')
+    .k(655, {bottle: 'none', hL: 'open', botT: -24}).k(662, {plwL: 0, aL: [35, 8, .62], tor: [-6, 0, 0], head: [-10, 8, 0], botT: 0}, 'io')
+    .k(670, {cupT: 14, aR: [74, 8, .55]}).k(680, {cupT: -10, aR: [72, 16, .55]}).k(692, {cupT: 0, aR: [70, 12, .55], head: [-6, 0, 0]});
+  // I8: the cup raised to the moon 709-746 (12-22g: the arm out toward the moon, elevation 119, was 150: the cup stood beside her nose), the
   // right shoulder going with it, the elbow low: seen with her eyes the forearm comes up from below, the cup to the lower edge of the disc; held, breathing
-  k.k(470, {}).k(488, {aR: [96, 14, .84], head: [12, 4, 0], tor: [-2, -4, 0], cupT: 4}, 'io').k(504, {aR: [121, 18, .94], pR: [.1, -1, .1], head: [16, 6, 0], tor: [3, -14, 0], cupT: 7}, 'io')
-    .k(520, {aR: [122.5, 19, .94], head: [17, 5, 0], tor: [4, -14, 1], cupT: 3}).k(536, {aR: [121, 19, .94], head: [17, 4, 0], tor: [3, -13, 0], cupT: 5});
-  // I9: the arm out with the cup 536-590; the drink (round W: the cup comes to her lips LEVEL 590-602, then the cup and the head
-  // tip back together 602-615, held with a second sip 624, both come level again 636-644, lowered 644-664; the rim at her mouth
-  // 602-644: the SIP patch of scarlet_retarget.mjs, test_cine D2)
-  k.k(560, {aR: [118, 30, .97], pR: [.55, -.35, .75], head: [10, 8, 0], tor: [2, 8, 0], cupT: 0}, 'io').k(590, {aR: [116, 34, .97], head: [8, 10, 0]})
-    .k(600, {aR: [116, -36, .44], cupT: 0, head: [2, 2, 0], tor: [-4, 0, 0]}, 'io').k(603, {})
-    .k(615, {aR: [120, -36, .43], cupT: 52, head: [12, 2, 0], tor: [1, 0, 0]}, 'io').k(624, {cupT: 58, head: [13, 2, 0], tor: [2, 0, 0]}, 'io')
-    .k(636, {cupT: 54, head: [12, 2, 0], tor: [1, 0, 0]}, 'io').k(644, {cupT: 0, head: [3, 2, 0], tor: [-4, 0, 0]}, 'io')
-    .k(664, {aR: [70, 12, .55], cupT: 0, head: [-6, 0, 0], tor: [-6, 0, 0]}, 'io');
-  // I10: the cup set down at her right 700-712
-  k.k(700, {}).k(706, {aR: [40, 30, .8], tor: [-8, 8, 2]}, 'io').k(711, {plR: [-.5, .84, .06], plwR: 1, tor: [-10, 14, 6], head: [-10, 16, 0]}, 'i')
-    .k(712, {cup: 'none', hR: 'open'}).k(722, {plwR: 0, aR: [24, 12, .7], tor: [-8, 2, 0], head: [-8, 2, 0]}, 'io');
-  // I11: the right hand to the scabbard's throat 750-756, the left to the hilt 756-764; the blade a hand's width out and back 764-786
-  k.k(750, {}).k(756, {hR: 'grip', hsR: 1, tor: [-10, 10, 0], head: [-16, 14, 0]}, 'io').k(763, {hL: 'grip', hiL: 1, tor: [-20, 16, 0], head: [-8, 14, 0]}, 'io')
-    .k(764, {sword: 'hand', hold: 1, shW: 1, sh: 1}).k(772, {sh: .86}, 'io').k(780, {sh: .86}).k(786, {sh: 1}, 'io').k(787, {sword: 'sheathed', hold: 0, shW: 0, sh: 0})
-    .k(791, {hiL: 0, hsR: 0, hL: 'open', hR: 'open', aL: [30, 8, .7], aR: [30, 8, .7]}, 'io');
-  // I12: stands up on the rock 792-820 (the feet drawn up onto its top), the brim low
-  k.k(792, {}).k(800, {pos: [0, -.3, .06], tor: [-22, 0, 0], head: [-2, 0, 0], aL: [40, 6, .62], aR: [40, 6, .62], skG: .3}, 'io')
-    .k(808, {pos: [...nP(0, ROCK_T - .3, .02)], tor: [-20, 0, 0], fL: nF('L', .13, ROCK_T, .02), fR: nF('R', -.13, ROCK_T * .5, -.2), kL: [.12, 0, -1], kR: [-.12, 0, -1]}, 'io')
-    .k(814, {pos: [...nP(0, ROCK_T - .14, 0)], tor: [-12, 0, 0], fR: nF('R', -.13, ROCK_T, -.04), aL: [10, 8, .9], aR: [10, 10, .9], skG: 0}, 'io')
-    .k(820, {pos: [...nP(0, ROCK_T - .03, 0)], tor: [-4, 0, 0], head: [-14, 0, 0], aL: [0, 8, .97], aR: [6, 10, .96]}, 'io').k(829, {head: [-12, 0, 0]});
-  // the turn 830-870 (the sequence turns the root at an even 4.5 deg/t; the clip's own yaw gives it a soft start and lets it run out
-  // at 876): the head looks round first, the chest follows it, the arms trail and swing past; four small steps on the stone's top,
+  k.k(709, {}).k(728, {aR: [96, 14, .84], head: [12, 4, 0], tor: [-2, -4, 0], cupT: 4}, 'io').k(746, {aR: [121, 18, .94], pR: [.1, -1, .1], head: [16, 6, 0], tor: [3, -14, 0], cupT: 7}, 'io')
+    .k(766, {aR: [122.5, 19, .94], head: [17, 5, 0], tor: [4, -14, 1], cupT: 3}).k(786, {aR: [121, 19, .94], head: [17, 4, 0], tor: [3, -13, 0], cupT: 5});
+  // I9: the arm out with the cup 786-866; the drink (round W: the cup comes to her lips LEVEL 866-883, then the cup and the head
+  // tip back together 884-897, held with a second sip 907, both come level again 920-928, lowered 928-950; the rim at her mouth
+  // 883-928: the SIP patch of scarlet_retarget.mjs, test_cine D2)
+  k.k(812, {aR: [118, 30, .97], pR: [.55, -.35, .75], head: [10, 8, 0], tor: [2, 8, 0], cupT: 0}, 'io').k(840, {aR: [116.6, 33, .97], head: [9.4, 9, 0], tor: [3.4, 8, .5]}).k(866, {aR: [116, 34, .97], head: [8, 10, 0], tor: [2, 8, 0]})
+    .k(881, {aR: [116, -36, .44], cupT: 0, head: [2, 2, 0], tor: [-4, 0, 0]}, 'io').k(884, {})
+    .k(897, {aR: [120, -36, .43], cupT: 52, head: [12, 2, 0], tor: [1, 0, 0]}, 'io').k(907, {cupT: 58, head: [13, 2, 0], tor: [2, 0, 0]}, 'io')
+    .k(920, {cupT: 54, head: [12, 2, 0], tor: [1, 0, 0]}, 'io').k(928, {cupT: 0, head: [3, 2, 0], tor: [-4, 0, 0]}, 'io')
+    .k(950, {aR: [70, 12, .55], cupT: 0, head: [-6, 0, 0], tor: [-6, 0, 0]}, 'io')
+    .k(970, {tor: [-3.2, 0, .6], head: [-7.6, 0, 0]}).k(990, {tor: [-6, 0, 0], head: [-6, 0, 0]});
+  // I10: the cup set down at her right 1005-1017
+  k.k(1005, {}).k(1011, {aR: [40, 30, .8], tor: [-8, 8, 2]}, 'io').k(1016, {plR: [-.5, .84, .06], plwR: 1, tor: [-10, 14, 6], head: [-10, 16, 0]}, 'i')
+    .k(1017, {cup: 'none', hR: 'open'}).k(1028, {plwR: 0, aR: [24, 12, .7], tor: [-8, 2, 0], head: [-8, 2, 0]}, 'io');
+  // I11: the right hand to the scabbard's throat 1060-1066, the left to the hilt 1066-1074; the blade a hand's width out and back 1074-1099
+  k.k(1060, {}).k(1066, {hR: 'grip', hsR: 1, tor: [-10, 10, 0], head: [-16, 14, 0]}, 'io').k(1073, {hL: 'grip', hiL: 1, tor: [-20, 16, 0], head: [-8, 14, 0]}, 'io')
+    .k(1074, {sword: 'hand', hold: 1, shW: 1, sh: 1}).k(1083, {sh: .86}, 'io').k(1092, {sh: .86}).k(1099, {sh: 1}, 'io').k(1100, {sword: 'sheathed', hold: 0, shW: 0, sh: 0})
+    .k(1104, {hiL: 0, hsR: 0, hL: 'open', hR: 'open', aL: [30, 8, .7], aR: [30, 8, .7]}, 'io');
+  // I11: stands up on the rock 1108-1136 (the feet drawn up onto its top), the brim low
+  k.k(1108, {}).k(1116, {pos: [0, -.3, .06], tor: [-22, 0, 0], head: [-2, 0, 0], aL: [40, 6, .62], aR: [40, 6, .62], skG: .3}, 'io')
+    .k(1124, {pos: [...nP(0, ROCK_T - .3, .02)], tor: [-20, 0, 0], fL: nF('L', .13, ROCK_T, .02), fR: nF('R', -.13, ROCK_T * .5, -.2), kL: [.12, 0, -1], kR: [-.12, 0, -1]}, 'io')
+    .k(1130, {pos: [...nP(0, ROCK_T - .14, 0)], tor: [-12, 0, 0], fR: nF('R', -.13, ROCK_T, -.04), aL: [10, 8, .9], aR: [10, 10, .9], skG: 0}, 'io')
+    .k(1136, {pos: [...nP(0, ROCK_T - .03, 0)], tor: [-4, 0, 0], head: [-14, 0, 0], aL: [0, 8, .97], aR: [6, 10, .96]}, 'io').k(1137, {head: [-12, 0, 0]});
+  // the turn 1138-1178 (the sequence turns the root at an even 4.5 deg/t; the clip's own yaw gives it a soft start and lets it run out
+  // at 1184): the head looks round first, the chest follows it, the arms trail and swing past; four small steps on the stone's top,
   // the chest over the standing foot; then a breath
   const hump = (t, a, b, c, d) => sm((t - a) / (b - a)) * (1 - sm((t - c) / (d - c)));
-  for (let t = 830; t <= 892; t += 2) {
-    const yaw = 180 * (sm((t - 830) / 46) - Math.min(1, (t - 830) / 40)), i = Math.floor((t - 832) / 10), v = t - 832 - i * 10;
+  for (let t = 1138; t <= 1200; t += 2) {
+    const yaw = 180 * (sm((t - 1138) / 46) - Math.min(1, (t - 1138) / 40)), i = Math.floor((t - 1140) / 10), v = t - 1140 - i * 10;
     const up = i >= 0 && i < 4 && v < 7 ? Math.sin(Math.PI * v / 7) : 0, L = i % 2 ? 0 : up, Rt = i % 2 ? up : 0;
-    const go = hump(t, 830, 844, 856, 876), past = hump(t, 868, 877, 878, 892), eye = hump(t, 828, 840, 850, 870);
+    const go = hump(t, 1138, 1152, 1164, 1184), past = hump(t, 1176, 1185, 1186, 1200), eye = hump(t, 1136, 1148, 1158, 1178);
     k.k(t, {rot: [0, +yaw.toFixed(2), 0], pos: [...nP(0, ROCK_T - .03 + go * (.018 * up - .008), 0)], fL: nF('L', .13, ROCK_T + .08 * L, .02), fR: nF('R', -.13, ROCK_T + .08 * Rt, -.04),
       tor: [+(-4 - 1.5 * go + 2.6 * past).toFixed(2), +(9 * go + 3 * past).toFixed(2), +(1.8 * (L - Rt)).toFixed(2)],
-      head: [+(-12 + 2 * sm((t - 840) / 30) - 1.4 * past).toFixed(2), +(20 * eye - 3 * past).toFixed(2), +(1.1 * (Rt - L) + 3 * eye).toFixed(2)],
+      head: [+(-12 + 2 * sm((t - 1148) / 30) - 1.4 * past).toFixed(2), +(20 * eye - 3 * past).toFixed(2), +(1.1 * (Rt - L) + 3 * eye).toFixed(2)],
       aL: [+(-11 * go + 6 * past).toFixed(2), +(8 + 4 * go).toFixed(2), .97], aR: [+(6 + 8 * go - 5 * past).toFixed(2), +(10 + 4 * go).toFixed(2), .96]}, 'l');
   }
-  // I13: her eyes come up under the brim with line 6, a breath, the smile on line 7, a small head tilt 956-976
-  k.k(906, {head: [-5, -6, 2], tor: [-2.4, 2, 0]}, 'io').k(926, {head: [-7, -5, 2], tor: [-4.2, 1, 0]}, 'io')
-    .k(944, {face: 'smile', head: [-6, -4, 4], tor: [-3, 0, 0]}, 'io').k(956, {}).k(966, {head: [-4, -8, 10]}, 'io').k(977, {head: [-6, -4, 4], tor: [-4.4, 0, 0]}, 'io')
-    .k(996, {head: [-8.5, -2, 2], tor: [-1.4, 0, .7]}).k(1016, {head: [-6.5, -1, 1], tor: [-4.6, 0, 0]})
-    .k(1030, {face: 'calm', head: [-8, 0, 0], tor: [-3, 0, .3]});
-  // I15: down off the rock 1040-1052 (the left foot down before it, the right after it), the right hand to the brim
+  // I13: her eyes come up under the brim with line 6, a breath, the smile on line 7, a small head tilt 1283-1305, slow breaths to the end of the shot
+  k.k(1214, {head: [-5, -6, 2], tor: [-2.4, 2, 0]}, 'io').k(1236, {head: [-7, -5, 2], tor: [-4.2, 1, 0]}, 'io').k(1256, {head: [-5.6, -5, 2.6], tor: [-2.6, .6, .4]}, 'io')
+    .k(1271, {face: 'smile', head: [-6, -4, 4], tor: [-3, 0, 0]}, 'io').k(1283, {}).k(1293, {head: [-4, -8, 10]}, 'io').k(1305, {head: [-6, -4, 4], tor: [-4.4, 0, 0]}, 'io').k(1328, {head: [-7.6, -4, 4], tor: [-1.8, 0, .5]}).k(1352, {head: [-6.4, -3, 3], tor: [-4.4, 0, 0]})
+    .k(1376, {head: [-8.5, -2, 2], tor: [-1.4, 0, .7]}).k(1400, {head: [-6.5, -1, 1], tor: [-4.6, 0, 0]})
+    .k(1424, {face: 'calm', head: [-8, 0, 0], tor: [-1.6, 0, .5]}).k(1446, {head: [-6.8, 0, 0], tor: [-4.4, 0, 0]});
+  // I15: down off the rock 1466-1478 (the left foot down before it, the right after it), the right hand to the brim
   // (the sole targets are relative to the floor point under the pelvis: REL turns a rig-frame foot into that)
   const REL = (side, A, P) => nF(side, A[0] - P[0], A[1], A[2] - P[2]);
   const STEP = (t, P, L, Rf, x = {}, e = 'io') => k.k(t, {pos: [...nP(...P)], fL: REL('L', L, P), fR: REL('R', Rf, P), ...x}, e);
-  k.k(1040, {});
-  // (the right hand rises to the brim over the whole step down: 1040-1052, no whip)
-  STEP(1044, [0, ROCK_T - .06, -.1], [.13, ROCK_T + .1, -.3], [-.13, ROCK_T, -.04], {tor: [-8, 0, 0], aR: [38, 20, .86], pR: [.7, -.25, .5]});
-  STEP(1048, [0, -.06, -.36], [.13, 0, -.62], [-.13, ROCK_T, -.04], {tor: [-12, 0, 0], aR: [92, 32, .82], pR: [.8, -.2, .3]}, 'i');
-  STEP(1050, [0, -.06, -.46], [.13, 0, -.62], [-.13, ROCK_T * .6, -.3], {aR: [112, 32, .86], bwR: .35, bzR: 30}, 'l');
-  STEP(1052, [0, -.04, -.52], [.13, 0, -.62], [-.14, 0, -.44], {tor: [-5, 0, 0], head: [-12, 0, 0], hR: 'brim', bwR: 1, bzR: 30, aR: [120, 30, .9]}, 'i');
-  // walks 1052-1148 (16-t cycle; the planted foot travels back at the glide speed), the hand on the brim; the first steps bring the
+  k.k(1466, {});
+  // (the right hand rises to the brim over the whole step down: 1466-1478, no whip)
+  STEP(1470, [0, ROCK_T - .06, -.1], [.13, ROCK_T + .1, -.3], [-.13, ROCK_T, -.04], {tor: [-8, 0, 0], aR: [38, 20, .86], pR: [.7, -.25, .5]});
+  STEP(1474, [0, -.06, -.36], [.13, 0, -.62], [-.13, ROCK_T, -.04], {tor: [-12, 0, 0], aR: [92, 32, .82], pR: [.8, -.2, .3]}, 'i');
+  STEP(1476, [0, -.06, -.46], [.13, 0, -.62], [-.13, ROCK_T * .6, -.3], {aR: [112, 32, .86], bwR: .35, bzR: 30}, 'l');
+  STEP(1478, [0, -.04, -.52], [.13, 0, -.62], [-.14, 0, -.44], {tor: [-5, 0, 0], head: [-12, 0, 0], hR: 'brim', bwR: 1, bzR: 30, aR: [120, 30, .9]}, 'i');
+  // walks 1478-1598 (20-t cycle; the planted foot travels back at the glide speed), the hand on the brim; the first steps bring the
   // pelvis back over the root
-  k.all(walk(1052, 1148, {P: 16, s: .5, lean: -5}));
-  k.k(1056, {pos: [...nP(0, -.04, -.39)]}, 'l').k(1060, {pos: [...nP(0, -.06, -.26)]}, 'l').k(1064, {pos: [...nP(0, -.03, -.13)]}, 'l');
-  k.k(1150, {...F_ST, pos: [0, -.04, 0], rot: [0, 0, 0], tor: [-4, 0, 0], aL: [2, 8, .97], head: [-12, 0, 0]}, 'io');
-  // once round on the spot over her right, 1150-1194 (the clip's own yaw: the lens rides on the body): the chest leads and the head comes
-  // after it, her back is to the lens 1166-1178 while the turn runs slow, the free arm swings out; six small steps on the balls of her feet
-  const round = t => (t < 1166 ? 160 * sm((t - 1149) / 17.5) : t < 1178 ? 160 + 40 * (t - 1166) / 12 : 200 + 160 * sm((t - 1177.5) / 17.5));
-  for (let t = 1150; t <= 1200; t += 2) {
-    const y = t >= 1195 ? 360 : t <= 1150 ? 0 : round(t), i = Math.floor((t - 1150) / 7.5), v = (t - 1150) / 7.5 - i, w = (round(Math.min(1195, t + 1)) - round(Math.max(1149, t - 1))) / 24;
+  k.all(walk(1478, 1598, {P: 20, s: .5, lean: -5}));
+  k.k(1483, {pos: [...nP(0, -.04, -.39)]}, 'l').k(1488, {pos: [...nP(0, -.06, -.26)]}, 'l').k(1493, {pos: [...nP(0, -.03, -.13)]}, 'l');
+  k.k(1600, {...F_ST, pos: [0, -.04, 0], rot: [0, 0, 0], tor: [-4, 0, 0], aL: [2, 8, .97], head: [-12, 0, 0]}, 'io');
+  // once round on the spot over her right, 1600-1644 (the clip's own yaw: the lens rides on the body): the chest leads and the head comes
+  // after it, her back is to the lens 1616-1628 while the turn runs slow, the free arm swings out; six small steps on the balls of her feet
+  const round = t => (t < 1616 ? 160 * sm((t - 1599) / 17.5) : t < 1628 ? 160 + 40 * (t - 1616) / 12 : 200 + 160 * sm((t - 1627.5) / 17.5));
+  for (let t = 1600; t <= 1650; t += 2) {
+    const y = t >= 1645 ? 360 : t <= 1600 ? 0 : round(t), i = Math.floor((t - 1600) / 7.5), v = (t - 1600) / 7.5 - i, w = (round(Math.min(1645, t + 1)) - round(Math.max(1599, t - 1))) / 24;
     const up = i < 6 ? Math.sin(Math.PI * Math.min(1, v * 1.15)) : 0, L = i % 2 ? up : 0, Rt = i % 2 ? 0 : up;
     k.k(t, {rot: [0, +y.toFixed(1), 0], pos: [0, +(-.05 - .03 * up).toFixed(3), 0], fL: [.13, +(.1 + .1 * L).toFixed(3), -.1], fR: [-.14, +(.1 + .1 * Rt).toFixed(3), .06],
       tor: [+(-4 + 1.5 * w).toFixed(1), +(9 * w).toFixed(1), +(1.6 * (L - Rt)).toFixed(1)], head: [+(-12 - 2 * w).toFixed(1), +(-15 * w).toFixed(1), +(2.5 * w).toFixed(1)],
       aL: [+(2 + 5 * w).toFixed(1), +(8 + 24 * w).toFixed(1), .96]}, 'l');
   }
-  // the hat tipped back 1190-1202 (her face, smiling); pulled down again 1206-1212
-  k.k(1194, {bzR: 32}, 'l').k(1202, {head: [9, -3, 3], bzR: 46, aR: [128, 26, .9], face: 'smile', tor: [-1, 0, 0]}, 'io').k(1207, {head: [8, -2, 2], tor: [-2, 0, 0]}, 'io');
-  // I16: the crouch 1211-1220 under the hat, the leap 1222-1262 (10 b high): stretched after the push, the knees drawn in at the top, once
-  // over forward 1242-1252 (about her middle), the legs down for the ground; I17 the landing 1262, the left hand on the ground
-  k.k(1212, {...F_WIDE, pos: [0, -.2, 0], rot: [0, 360, 0], tor: [-20, 0, 0], head: [-14, 0, 0], bzR: 30, aR: [120, 30, .9], aL: [-6, 16, .92], face: 'calm'}, 'io')
-    .k(1218, {pos: [0, -.46, 0], tor: [-46, 0, 0], head: [-20, 0, 0], aL: [-34, 22, .9]}, 'io').k(1221, {pos: [0, -.5, 0], tor: [-50, 0, 0], head: [-20, 0, 0], aL: [-40, 24, .9]}, 'o')
-    .k(1222, {pos: [0, -.3, 0], tor: [-36, 0, 0], head: [-14, 0, 0], lf: 0}, 'l')
-    .k(1224, {...AIR, pos: [0, .06, 0], rot: [-4, 360, 0], tor: [4, 0, 0], head: [6, 0, 0], fL: [.11, .1, .08], fR: [-.12, .16, .2], lf: 1, aL: [-24, 16, .97], hR: 'brim', bwR: 1, bzR: 30,
+  // the hat tipped back 1640-1652 (her face, smiling), held a breath long; pulled down again 1674-1680
+  k.k(1644, {bzR: 32}, 'l').k(1652, {head: [9, -3, 3], bzR: 46, aR: [128, 26, .9], face: 'smile', tor: [-1, 0, 0]}, 'io').k(1660, {head: [8, -2, 2], tor: [-2, 0, 0]}, 'io').k(1674, {head: [7, -2, 2], tor: [-3.2, 0, .4]}, 'io');
+  // I16: the crouch 1679-1688 under the hat, the leap 1690-1730 (10 b high): stretched after the push, the knees drawn in at the top, once
+  // over forward 1710-1720 (about her middle), the legs down for the ground; I17 the landing 1730, the left hand on the ground
+  k.k(1680, {...F_WIDE, pos: [0, -.2, 0], rot: [0, 360, 0], tor: [-20, 0, 0], head: [-14, 0, 0], bzR: 30, aR: [120, 30, .9], aL: [-6, 16, .92], face: 'calm'}, 'io')
+    .k(1686, {pos: [0, -.46, 0], tor: [-46, 0, 0], head: [-20, 0, 0], aL: [-34, 22, .9]}, 'io').k(1689, {pos: [0, -.5, 0], tor: [-50, 0, 0], head: [-20, 0, 0], aL: [-40, 24, .9]}, 'o')
+    .k(1690, {pos: [0, -.3, 0], tor: [-36, 0, 0], head: [-14, 0, 0], lf: 0}, 'l')
+    .k(1692, {...AIR, pos: [0, .06, 0], rot: [-4, 360, 0], tor: [4, 0, 0], head: [6, 0, 0], fL: [.11, .1, .08], fR: [-.12, .16, .2], lf: 1, aL: [-24, 16, .97], hR: 'brim', bwR: 1, bzR: 30,
       aR: [120, 30, .9], pR: [.8, -.2, .3], skW: .6}, 'l')
-    .k(1232, {rot: [4, 360, 0], fL: [.12, .3, -.08], fR: [-.13, .16, .14], aL: [-10, 34, .96], tor: [7, 0, 0], head: [2, 0, 0], skW: .3}, 'io')
-    .k(1241, {rot: [6, 360, 0], fL: [.13, .56, -.3], fR: [-.13, .5, -.12], aL: [58, 46, .9], tor: [-10, 0, 0], head: [-12, 0, 0], skW: -.1}, 'io');
-  for (let t = 1242; t <= 1252; t++) {
-    const u = (t - 1241) / 11, pt = 6 - 366 * (.55 * u + .45 * sm(u)), tuck = Math.sin(Math.PI * Math.min(1, u * 1.05));
+    .k(1700, {rot: [4, 360, 0], fL: [.12, .3, -.08], fR: [-.13, .16, .14], aL: [-10, 34, .96], tor: [7, 0, 0], head: [2, 0, 0], skW: .3}, 'io')
+    .k(1709, {rot: [6, 360, 0], fL: [.13, .56, -.3], fR: [-.13, .5, -.12], aL: [58, 46, .9], tor: [-10, 0, 0], head: [-12, 0, 0], skW: -.1}, 'io');
+  for (let t = 1710; t <= 1720; t++) {
+    const u = (t - 1709) / 11, pt = 6 - 366 * (.55 * u + .45 * sm(u)), tuck = Math.sin(Math.PI * Math.min(1, u * 1.05));
     k.k(t, {rot: [+pt.toFixed(1), 360, 0], pos: flipPos(pt, .42, .06), fL: [.13, +(.56 + .12 * tuck).toFixed(3), +(-.3 - .06 * tuck).toFixed(3)], fR: [-.13, +(.5 + .14 * tuck).toFixed(3), +(-.12 - .14 * tuck).toFixed(3)],
       tor: [+(-10 - 26 * tuck).toFixed(1), 0, 0], head: [+(-12 - 16 * tuck).toFixed(1), 0, 0], aL: [+(58 + 30 * tuck).toFixed(1), +(46 - 20 * tuck).toFixed(1), .85], skW: -.4}, 'l');
   }
-  k.k(1257, {rot: [-352, 360, 0], pos: [0, .04, 0], fL: [.14, .22, -.2], fR: [-.14, .3, .06], aL: [84, 56, .95], tor: [-8, 0, 0], head: [-16, 0, 0], skW: .5}, 'io')
-    .k(1261, {rot: [-354, 360, 0], pos: [0, -.1, 0], fL: [.2, .12, -.28], fR: [-.2, .14, .22], aL: [70, 40, .95], tor: [-26, 4, 0], head: [-18, -2, 0], skW: .7}, 'i')
-    .k(1262, {...FULL(LANDED), plL: [.48, .16, -.72], plwL: 1, tor: [-44, 10, 0], pos: [0, -.66, 0], skW: .5}, 'l')
-    .k(1264, {tor: [-52, 10, 0], pos: [0, -.86, 0], skW: -.3}, 'o').k(1268, {tor: [-48, 10, 0], pos: [0, -.82, 0], skW: 0}, 'io')   /* the deep landing crouch: the left palm on the ground 1262-1278 */
-    .k(1278, {pos: [0, -.82, 0], plwL: 1}).k(1290, {...FULL(INTRO_END0)}, 'io');
-  C('intro', k, {cuts: [326, 424, 712, 764, 787], src: 'v 0-94.8 (ref/cs_intro.jpg; hr_design §3.1 I1-I17): seated with the cup, the bottle poured, the cup to the moon, the drink, the thumb on the guard, up on the rock, the walk with a hand on the brim, the hat tipped, the leap and the landing'});
+  k.k(1725, {rot: [-352, 360, 0], pos: [0, .04, 0], fL: [.14, .22, -.2], fR: [-.14, .3, .06], aL: [84, 56, .95], tor: [-8, 0, 0], head: [-16, 0, 0], skW: .5}, 'io')
+    .k(1729, {rot: [-354, 360, 0], pos: [0, -.1, 0], fL: [.2, .12, -.28], fR: [-.2, .14, .22], aL: [70, 40, .95], tor: [-26, 4, 0], head: [-18, -2, 0], skW: .7}, 'i')
+    .k(1730, {...FULL(LANDED), plL: [.48, .16, -.72], plwL: 1, tor: [-44, 10, 0], pos: [0, -.66, 0], skW: .5}, 'l')
+    .k(1732, {tor: [-52, 10, 0], pos: [0, -.86, 0], skW: -.3}, 'o').k(1736, {tor: [-48, 10, 0], pos: [0, -.82, 0], skW: 0}, 'io')   /* the deep landing crouch: the left palm on the ground 1730-1746 */
+    .k(1746, {pos: [0, -.82, 0], plwL: 1}).k(1758, {...FULL(INTRO_END0)}, 'io');
+  C('intro', k, {cuts: [537, 655, 1017, 1074, 1100], src: 'v 0-94.8 (ref/cs_intro.jpg; hr_design §3.1 I1-I17): seated with the cup, the bottle poured, the cup to the moon, the drink, the thumb on the guard, up on the rock, the walk with a hand on the brim, the hat tipped, the leap and the landing'});
 }
 
 // =================================================================================================================================
-// intro_end (150 t = CS0 #sq 1290-1440, the skip's target; §3.1 I18-I20; v 94.8-101.5). From the landing crouch (hat low) she rises
-// 0-12 with her right hand still on the brim, speaks under it (l11 4; the smile's mouth, her eyes are behind the brim), lifts the brim
-// 40-56 (brim 40: her eyes), the smile (smile 60); the left hand crosses to the hilt at her right hip 58-65, the right steadies the scabbard's throat; the cross-draw at 66
-// (draw 66; every tick 66-72), the blade raised before her face 72-88: it stands nearly upright, 20 degrees forward (clear of the
-// brim) and a little to her left, her eyes beside it; the brim dips and she goes once round over her left 90-100 (stance 90), the
-// blade sweeping down and out with her; low on the wide feet at 101, the scabbard hand let go; settles 110-150 into the fight stance
-// (music 130; 150 = idle).
+// intro_end (172 t = CS0 #sq 1758-1930, where a skip lands; §3.1 I18-I20; v 94.8-101.5). From the landing crouch (hat low) she rises
+// 0-12 with her right hand still on the brim, speaks under it (l11 6; the smile's mouth, her eyes are behind the brim), lifts the brim
+// 44-58 (brim 44: her eyes), the smile (smile 62); the left hand crosses to the hilt at her right hip 60-67, the right steadies the scabbard's throat; the cross-draw at 68
+// (draw 68; every tick 68-74), the blade raised before her face 74-90: it stands nearly upright, 20 degrees forward (clear of the
+// brim) and a little to her left, her eyes beside it; the brim dips and she goes once round over her left 92-102 (stance 92), the
+// blade sweeping down and out with her; low on the wide feet at 103, the scabbard hand let go; settles 113-160 into the fight stance
+// (music 132; 172 = idle).
 {
   const UP = {...ST, pos: [0, -.06, 0], tor: [-6, 4, 0], head: [-38, -2, 0], ...F_ST, ...SHEATHED, hR: 'brim', bwR: 1, bzR: 30, aR: [120, 30, .9], pR: [.8, -.2, .3], aL: [4, 10, .96], hat: 'worn'};
-  const k = Keys().k(0, {...FULL(INTRO_END0), face: 'smile'}).k(12, {...UP, face: 'smile'}, 'io').k(26, {head: [-41, -1, 0], tor: [-2.8, 4, .6], pos: [0, -.04, 0]}).k(40, {head: [-38, 0, 0], tor: [-5.5, 4, 0], pos: [0, -.06, 0], face: 'calm'})
-    .k(56, {head: [-2, 0, 0], bzR: 46, aR: [128, 26, .9], tor: [-3, 2, 0]}, 'io').k(58, {})
-    .k(60, {face: 'smile', aL: [40, 34, .8], aR: [108, 38, .86], bwR: .6}, 'i').k(65, {hR: 'grip', bwR: 0, hsR: 1, aR: [20, 10, .8], hL: 'grip', hiL: 1, tor: [-10, -18, 0], head: [-8, 12, 0], pos: [0, -.14, 0]}, 'io');
-  // the draw 66-72: the blade out of the hip scabbard up to her right, then round to upright before her (every tick)
-  k.k(66, {sword: 'hand', hold: 1, hiL: 0, shW: 1, sh: 1, gF: 0, gB: 40, gE: -24, gD: .5, cB: 150, cR: 0, th: -10, ed: -1, rh: 0, hsR: 1}, 'l');
-  // (12-22g: held to 67: the sword is cut to the scabbard at 66 and leaves at 67; the fist left a tick before it)
-  k.k(67, {}, 'l').all(every(67, 72, u => ({shW: +lerp(.7, 0, Math.min(1, u * 1.5)).toFixed(2), sh: +lerp(.5, 0, Math.min(1, u * 2)).toFixed(2), gB: +lerp(30, -26, u).toFixed(1), gE: +lerp(-20, -22, u).toFixed(1),
+  const k = Keys().k(0, {...FULL(INTRO_END0), face: 'smile'}).k(12, {...UP, face: 'smile'}, 'io').k(28, {head: [-41, -1, 0], tor: [-2.8, 4, .6], pos: [0, -.04, 0]}).k(44, {head: [-38, 0, 0], tor: [-5.5, 4, 0], pos: [0, -.06, 0], face: 'calm'})
+    .k(58, {head: [-2, 0, 0], bzR: 46, aR: [128, 26, .9], tor: [-3, 2, 0]}, 'io').k(60, {})
+    .k(62, {face: 'smile', aL: [40, 34, .8], aR: [108, 38, .86], bwR: .6}, 'i').k(67, {hR: 'grip', bwR: 0, hsR: 1, aR: [20, 10, .8], hL: 'grip', hiL: 1, tor: [-10, -18, 0], head: [-8, 12, 0], pos: [0, -.14, 0]}, 'io');
+  // the draw 68-74: the blade out of the hip scabbard up to her right, then round to upright before her (every tick)
+  k.k(68, {sword: 'hand', hold: 1, hiL: 0, shW: 1, sh: 1, gF: 0, gB: 40, gE: -24, gD: .5, cB: 150, cR: 0, th: -10, ed: -1, rh: 0, hsR: 1}, 'l');
+  // (12-22g: held to 69: the sword is cut to the scabbard at 68 and leaves at 69; the fist left a tick before it)
+  k.k(69, {}, 'l').all(every(69, 74, u => ({shW: +lerp(.7, 0, Math.min(1, u * 1.5)).toFixed(2), sh: +lerp(.5, 0, Math.min(1, u * 2)).toFixed(2), gB: +lerp(30, -26, u).toFixed(1), gE: +lerp(-20, -22, u).toFixed(1),
     gD: +lerp(.52, .78, u).toFixed(2), cB: +lerp(120, 6, u).toFixed(1), th: +lerp(4, 54, u ** 1.7).toFixed(1), tor: [+lerp(-10, -4, u).toFixed(1), +lerp(-18, 0, u).toFixed(1), 0],
     head: [-6, +lerp(12, 0, u).toFixed(1), 0], pos: [0, +lerp(-.14, -.06, u).toFixed(3), 0]})).slice(1));
-  k.k(76, {gB: -28, gE: -24, gD: .8, cB: 0, cR: 0, th: 57, hsR: 1, head: [-3, 2, 3]}, 'io').k(84, {gE: -26, th: 58, head: [-2, -2, 4], tor: [-3, 2, 0]}, 'io').k(88, {gE: -27, th: 57, head: [-3, 0, 2], pos: [0, -.08, 0], tor: [-3, 4, 0]}, 'io');
-  // once round over her left 90-100 (every tick), the brim tipped toward the lens, the left foot drawn up; the blade falls from upright to
+  k.k(78, {gB: -28, gE: -24, gD: .8, cB: 0, cR: 0, th: 57, hsR: 1, head: [-3, 2, 3]}, 'io').k(86, {gE: -26, th: 58, head: [-2, -2, 4], tor: [-3, 2, 0]}, 'io').k(90, {gE: -27, th: 57, head: [-3, 0, 2], pos: [0, -.08, 0], tor: [-3, 4, 0]}, 'io');
+  // once round over her left 92-102 (every tick), the brim tipped toward the lens, the left foot drawn up; the blade falls from upright to
   // level and out to her left with the turn
-  k.all(every(90, 100, u => { const s = sm(u), a = Math.sin(u * Math.PI); return {rot: [0, +(-360 * s).toFixed(1), 0], gB: +lerp(-28, -40, s).toFixed(1), gE: +lerp(-27, -34, s).toFixed(1), gD: +lerp(.8, .72, s).toFixed(2),
+  k.all(every(92, 102, u => { const s = sm(u), a = Math.sin(u * Math.PI); return {rot: [0, +(-360 * s).toFixed(1), 0], gB: +lerp(-28, -40, s).toFixed(1), gE: +lerp(-27, -34, s).toFixed(1), gD: +lerp(.8, .72, s).toFixed(2),
     cB: +lerp(0, -20, s).toFixed(1), cR: 0, th: +lerp(57, -26, s).toFixed(1), tor: [+(-3 - 3 * u - 9 * a).toFixed(1), +lerp(4, 8, u).toFixed(1), +(5 * a).toFixed(1)], head: [+(-3 - 5 * u - 16 * a).toFixed(1), +(12 * a).toFixed(1), +(4 * a).toFixed(1)],
     fL: [.13, +(.1 + .22 * a).toFixed(3), +(-.12 + .16 * a).toFixed(3)], fR: [-.1, .1, +(.1 - .06 * a).toFixed(3)], hsR: +(1 - Math.min(1, u * 3)).toFixed(2), hR: u > .3 ? 'open' : 'grip', aR: [+(20 + 14 * a).toFixed(1), +lerp(14, 44, sm(u * 1.6)).toFixed(1), .94],
     pos: [0, +(-.08 - .02 * u + .04 * a).toFixed(3), 0]}; }));
-  k.k(101, {rot: [0, 0, 0]}, 'l').k(104, {...F_WIDE, pos: [0, -.3, 0], tor: [-17, 8, 0], head: [-10, -6, 0], gB: -46, gE: -38, cB: 26, th: -34, gD: .72, hR: 'open', hsR: 0, aR: [16, 40, .94], face: 'calm'}, 'o')
-    .k(110, {pos: [0, -.27, 0], tor: [-15, 8, 0]}, 'io').k(122, {...ST, ...F_WIDE, pos: [0, -.14, 0], tor: [-9, 7, 0], head: [-4, -4, 0], hat: 'worn', hiL: 0, hsR: 0, shW: 0, sh: 0}, 'io')
-    .k(132, {fL: [ST.fL[0], .16, ST.fL[2]], pos: [0, -.06, 0]}, 'io').k(136, {...F_ST, pos: [0, -.03, 0], tor: [-1.5, 6, .7], head: [-6, -4, 0]}).k(150, {...FULL(ST)});
-  C('intro_end', k, {cuts: [66], src: 'v 94.8-101.5 (ref/cs_intro.jpg I18-I20; hr_design §3.1): under the brim, the brim lifted, the cross-draw, the blade upright, the stance'});
+  k.k(103, {rot: [0, 0, 0]}, 'l').k(106, {...F_WIDE, pos: [0, -.3, 0], tor: [-17, 8, 0], head: [-10, -6, 0], gB: -46, gE: -38, cB: 26, th: -34, gD: .72, hR: 'open', hsR: 0, aR: [16, 40, .94], face: 'calm'}, 'o')
+    .k(113, {pos: [0, -.27, 0], tor: [-15, 8, 0]}, 'io').k(127, {...ST, ...F_WIDE, pos: [0, -.14, 0], tor: [-9, 7, 0], head: [-4, -4, 0], hat: 'worn', hiL: 0, hsR: 0, shW: 0, sh: 0}, 'io')
+    .k(140, {fL: [ST.fL[0], .16, ST.fL[2]], pos: [0, -.06, 0]}, 'io').k(147, {...F_ST, pos: [0, -.03, 0], tor: [-1.5, 6, .7], head: [-6, -4, 0]}).k(172, {...FULL(ST)});
+  C('intro_end', k, {cuts: [68], src: 'v 94.8-101.5 (ref/cs_intro.jpg I18-I20; hr_design §3.1): under the brim, the brim lifted, the cross-draw, the blade upright, the stance'});
 }
 
 // =================================================================================================================================
@@ -598,24 +599,24 @@ function layers(k, t0, t1, tracks, dt = 2) {
 }
 
 // =================================================================================================================================
-// cs1 (720 t; §3.2 S1-S13; v 160.5-203.0: ref/cs1_60pct.jpg). Her root: ROOTS.cs1 (f 9.0; the lunge 6-10 to 1.5; the leap back 34-50).
+// cs1 (755 t; §3.2 S1-S13; v 160.5-203.0: ref/cs1_60pct.jpg). Her root: ROOTS.cs1 (f 9.0; the lunge 6-10 to 1.5; the leap back 34-50).
 // S1 0-6 the low ready stance; S2 the lunge 6-10 (lunge 6: the sequence glides her 7.5 b; the blade swung round from behind her,
 //    every tick), stopped on the actor's blade at K1 at 10 (lock 10), the X lock 10-30 (leaning in; pushes 24-30: push 30);
 // S3 shoved off 30-34, the leap back 34-50 (leap 34: airborne, legs tucked), lands low (land 50), the blade low to her left;
 // S4 (cut 84) on her feet, the right hand at the brim: she sets the hat right 84-104, looks up from under it and lets the hand down 122-150,
 //    breathing; line 13 (110). The hat stays on her head through the whole scene;
-// S5 180-220 (off screen: the grass from above): sheathes (sheathe 200: the sword to the hip scabbard, a cut tick), the white
-//    bottle into her left hand (bottle 216);
-// S6 220-276 (from behind her): line 14 (232); 238-256 she turns 110 degrees to her right, bowing: the brim's top sweeps past the lens and stays;
-// S7 (cut 276, from the front) the smile (smile 280), the face comes up from under the brim 283-298, the bottle held out to the lens 299-316
-//    (raise 300);
-// S9 (cut 380) the eyes closed to 393, still holding it out; draws it back 398-410 (offer 404) and turns away to her right, looks down at it
-//    424-444, lifts it to her lips by 457 and drinks, head back, to the cut at 500 (drink 458);
-// S10 (cut 500) the brim down over her eyes, the bottle gone (props_off 500); the right forearm wiped across her mouth 503-552 (wipe 506),
-//    lowered by 584, the head
-//    lowered under the brim; line 15 (586), held to 639; (recolour 626; line 16 634);
-// S11 640 (off screen, behind the petal): the twisted post-slash crouch, the blade swept out low to her left, held still; 홍련일섬
-//    (slash 650: the cut through the picture); (music 706); rises half way 700-720 (= lead60 0).
+// S5 180-255 (off screen: the grass from above): sheathes (sheathe 235: the sword to the hip scabbard, a cut tick), the white
+//    bottle into her left hand (bottle 251);
+// S6 255-311 (from behind her): line 14 (267); 273-291 she turns 110 degrees to her right, bowing: the brim's top sweeps past the lens and stays;
+// S7 (cut 311, from the front) the smile (smile 315), the face comes up from under the brim 318-333, the bottle held out to the lens 334-351
+//    (raise 335);
+// S9 (cut 415) the eyes closed to 428, still holding it out; draws it back 433-445 (offer 439) and turns away to her right, looks down at it
+//    459-479, lifts it to her lips by 492 and drinks, head back, to the cut at 535 (drink 493);
+// S10 (cut 535) the brim down over her eyes, the bottle gone (props_off 535); the right forearm wiped across her mouth 538-587 (wipe 541),
+//    lowered by 619, the head
+//    lowered under the brim; line 15 (621), held to 674; (recolour 661; line 16 669);
+// S11 675 (off screen, behind the petal): the twisted post-slash crouch, the blade swept out low to her left, held still; 홍련일섬
+//    (slash 685: the cut through the picture); (music 741); rises half way 735-755 (= lead60 0).
 const K1_G = {10: [.1, .99, -.55], 16: [.1, .99, -.55], 24: [.1, 1.0, -.56], 30: [.1, 1.01, -.57]};
 const K1_POS = {10: [0, -.1, .06], 16: [0, -.1, .05], 24: [0, -.1, .03], 30: [0, -.09, .01]};
 const cs1Lock = (t, G = K1_G[t]) => xLock('cs1', t, 'K1', G, K1_POS[t], {tor: [t >= 24 ? -9 : -6, 14, 0], head: [-2, -40, 0]});
@@ -654,70 +655,70 @@ const cs1Lock = (t, G = K1_G[t]) => xLock('cs1', t, 'K1', G, K1_POS[t], {tor: [t
     pR: [[84, [.8, -.2, .3]], [128, [.8, -.2, .3]], [150, [.55, -.35, .75]]],
   });
   k.k(130, {hR: 'open'});
-  // S5 (off screen): the sword to the hip scabbard at 200 (cut), the bottle into the left hand at 216; stands easy
+  // S5 (off screen): the sword to the hip scabbard at 235 (cut), the bottle into the left hand at 251; stands easy
   const EASY = {...ST, pos: [0, -.04, 0], tor: [-4, 4, 0], head: [-6, -2, 0], ...F_ST, ...SHEATHED, aL: [6, 10, .96], aR: [6, 10, .96], hat: 'worn', gN: 0};
   const HAND_B = {bottle: 'hand', hL: 'grip', botT: 0, botS: 1.5};
-  k.k(199, {}).k(200, {...EASY}).k(215, {aL: [30, 6, .7]}).k(216, {...HAND_B, aL: [24, 8, .8]}).k(219, {});
-  // S6 (from behind her right shoulder; the hat stays on): she looks over the field to her left, line 14 (232); at 238 the head comes round to her
+  k.k(199, {}).k(235, {...EASY}).k(250, {aL: [30, 6, .7]}).k(251, {...HAND_B, aL: [24, 8, .8]}).k(254, {});
+  // S6 (from behind her right shoulder; the hat stays on): she looks over the field to her left, line 14 (267); at 273 the head comes round to her
   // right, the chest and the hips after it, 110 degrees, bowing: the brim's top sweeps past the lens and stays before it, swaying a little
-  k.k(220, {...EASY, ...HAND_B, aL: [14, 10, .9]}, 'l');
-  layers(k, 220, 275, {
-    rot: [[220, [0, 0, 0]], [237, [0, -3, 0]], [246, [0, 66, 0]], [254, [0, 113, 0]], [262, [0, 110, 0]], [275, [0, 112, 0]]],
-    tor: [[220, [-3, 2, 0]], [236, [-4, -4, 0]], [243, [-6, 14, 2]], [252, [-14, -5, 3]], [260, [-15, 0, 0]], [268, [-12.5, 0, 0]], [275, [-13.5, 0, 0]]],
-    head: [[220, [-5, -14, 0]], [230, [-7, -20, 0]], [236, [-9, -12, 0]], [242, [-17, 26, -3]], [250, [-26, 8, 3]], [258, [-24, 0, 1]], [267, [-21, -2, -2]], [275, [-23, -1, -1]]],
-    pos: [[220, [0, -.04, 0]], [230, [0, -.035, 0]], [246, [.01, -.09, 0]], [256, [0, -.11, 0]], [266, [0, -.09, 0]], [275, [0, -.095, 0]]],
-    aL: [[220, [14, 10, .9]], [238, [12, 12, .92]], [246, [2, 26, .94]], [254, [20, 16, .9]], [262, [13, 12, .92]]],
-    aR: [[220, [6, 10, .96]], [238, [4, 12, .96]], [246, [22, 4, .92]], [254, [-4, 20, .95]], [263, [7, 11, .96]]],
-    skW: [[220, 0], [240, 0], [248, .5], [256, -.2], [264, 0]], hairS: [[220, 0], [240, 0], [248, .5], [256, -.2], [264, 0]],
+  k.k(255, {...EASY, ...HAND_B, aL: [14, 10, .9]}, 'l');
+  layers(k, 255, 310, {
+    rot: [[255, [0, 0, 0]], [272, [0, -3, 0]], [281, [0, 66, 0]], [289, [0, 113, 0]], [297, [0, 110, 0]], [310, [0, 112, 0]]],
+    tor: [[255, [-3, 2, 0]], [271, [-4, -4, 0]], [278, [-6, 14, 2]], [287, [-14, -5, 3]], [295, [-15, 0, 0]], [303, [-12.5, 0, 0]], [310, [-13.5, 0, 0]]],
+    head: [[255, [-5, -14, 0]], [265, [-7, -20, 0]], [271, [-9, -12, 0]], [277, [-17, 26, -3]], [285, [-26, 8, 3]], [293, [-24, 0, 1]], [302, [-21, -2, -2]], [310, [-23, -1, -1]]],
+    pos: [[255, [0, -.04, 0]], [265, [0, -.035, 0]], [281, [.01, -.09, 0]], [291, [0, -.11, 0]], [301, [0, -.09, 0]], [310, [0, -.095, 0]]],
+    aL: [[255, [14, 10, .9]], [273, [12, 12, .92]], [281, [2, 26, .94]], [289, [20, 16, .9]], [297, [13, 12, .92]]],
+    aR: [[255, [6, 10, .96]], [273, [4, 12, .96]], [281, [22, 4, .92]], [289, [-4, 20, .95]], [298, [7, 11, .96]]],
+    skW: [[255, 0], [275, 0], [283, .5], [291, -.2], [299, 0]], hairS: [[255, 0], [275, 0], [283, .5], [291, -.2], [299, 0]],
   });
-  // S7 (276, from the front): from under the brim the head comes up 283-298, she smiles (280); the bottle at arm's length to the lens 299-316,
+  // S7 (311, from the front): from under the brim the head comes up 318-333, she smiles (315); the bottle at arm's length to the lens 334-351,
   // set swinging a little by the stop; S8 is the actor's
   const FACE0 = {...EASY, ...HAND_B, rot: [0, 0, 0], skW: 0, hairS: 0, aL: [14, 10, .9]};
-  k.k(276, {...FACE0, pos: [0, -.07, 0], tor: [-14, 5, 0], head: [-26.5, 6, -2], botW: 1}, 'l').k(280, {face: 'smile'});
-  layers(k, 276, 380, {
-    head: [[276, [-26.5, 6, -2]], [283, [-25.5, 5, -2]], [292, [-10, -3, 3]], [299, [-2, -7, 5]], [310, [-3, 3, 3]], [320, [-1, 6, 2]], [331, [-2.5, 5, 5]], [342, [-1, 5, 5]], [360, [-2.5, 5, 6]], [380, [-1, 3, 7]]],
-    tor: [[276, [-14, 5, 0]], [284, [-13, 4, 0]], [298, [-4, -2, 0]], [308, [-6, -13, 0]], [317, [-8, -18, 1]], [328, [-6, -15, 0]], [340, [-7.5, -15, .5]], [358, [-6, -15, 0]], [380, [-7.5, -14, 0]]],
-    pos: [[276, [0, -.07, 0]], [286, [0, -.065, 0]], [300, [0, -.03, 0]], [316, [.015, -.05, -.03]], [330, [.01, -.04, -.02]], [350, [.01, -.05, -.02]], [380, [.01, -.04, -.02]]],
-    aL: [[276, [14, 10, .9]], [296, [16, 10, .88]], [306, [70, 10, .74]], [316, [121, -2, .97]], [321, [117, -3, .985]], [330, [120, -2, .97]], [345, [118, -2, .98]], [380, [120, -2, .97]]],
-    pL: [[276, [.55, -.35, .75]], [298, [.55, -.35, .75]], [308, [.3, -.8, .4]]],
-    botH: [[276, 0], [304, 0], [311, -16], [319, 9], [327, -4], [335, 0]],
+  k.k(311, {...FACE0, pos: [0, -.07, 0], tor: [-14, 5, 0], head: [-26.5, 6, -2], botW: 1}, 'l').k(315, {face: 'smile'});
+  layers(k, 311, 415, {
+    head: [[311, [-26.5, 6, -2]], [318, [-25.5, 5, -2]], [327, [-10, -3, 3]], [334, [-2, -7, 5]], [345, [-3, 3, 3]], [355, [-1, 6, 2]], [366, [-2.5, 5, 5]], [377, [-1, 5, 5]], [395, [-2.5, 5, 6]], [415, [-1, 3, 7]]],
+    tor: [[311, [-14, 5, 0]], [319, [-13, 4, 0]], [333, [-4, -2, 0]], [343, [-6, -13, 0]], [352, [-8, -18, 1]], [363, [-6, -15, 0]], [375, [-7.5, -15, .5]], [393, [-6, -15, 0]], [415, [-7.5, -14, 0]]],
+    pos: [[311, [0, -.07, 0]], [321, [0, -.065, 0]], [335, [0, -.03, 0]], [351, [.015, -.05, -.03]], [365, [.01, -.04, -.02]], [385, [.01, -.05, -.02]], [415, [.01, -.04, -.02]]],
+    aL: [[311, [14, 10, .9]], [331, [16, 10, .88]], [341, [70, 10, .74]], [351, [121, -2, .97]], [356, [117, -3, .985]], [365, [120, -2, .97]], [380, [118, -2, .98]], [415, [120, -2, .97]]],
+    pL: [[311, [.55, -.35, .75]], [333, [.55, -.35, .75]], [343, [.3, -.8, .4]]],
+    botH: [[311, 0], [339, 0], [346, -16], [354, 9], [362, -4], [370, 0]],
   });
-  // S9 (380): eyes closed, the head tipped, still holding it out; opens them (393) and smiles; draws the bottle back 398-410 and turns away to her
-  // right (the head first, then the chest, the hips); looks down at it 424-444, lifts it upright to her lips 444-457 (lipL: the fist with the rim
-  // a finger above it comes to her mouth; botW 1: the bottle stands in her head's frame) and from the drink event 458 the bottle and the head tip
-  // back together (botH: the base swings forward and up about the rim), two swallows (464, 478), held to the cut. The rim stays within 0.06 b
-  // of her mouth point 457-490 (test_cine D1)
-  k.k(380, {face: 'closed'}).k(393, {face: 'smile'}).k(414, {face: 'calm'});
-  layers(k, 380, 499, {
-    rot: [[380, [0, 0, 0]], [402, [0, 0, 0]], [414, [0, 34, 0]], [428, [0, 74, 0]], [440, [0, 78, 0]], [499, [0, 78, 0]]],
-    head: [[380, [-3, 4, 9]], [388, [-5, 4, 11]], [396, [0, 2, 6]], [404, [-4, 8, 3]], [413, [-14, 14, 0]], [426, [-20, 2, 0]], [440, [-22, 0, 0]], [448, [-14, 0, 0]], [457, [-1, 0, 0]], [466, [25, 0, 0]], [472, [22.5, 0, 0]],
-      [478, [27, 0, 0]], [488, [25.5, 0, 0]], [499, [26.5, 0, 0]]],
-    tor: [[380, [-7, -14, 0]], [396, [-6, -13, 0]], [406, [-4, -4, 0]], [416, [-6, 8, 0]], [430, [-8, 0, 0]], [444, [-7, 0, 0]], [457, [-2, 0, 0]], [467, [5, 0, 0]], [499, [5.5, 0, 0]]],
-    pos: [[380, [.01, -.04, -.02]], [408, [0, -.03, 0]], [428, [0, -.05, 0]], [457, [0, -.04, 0]], [499, [0, -.04, 0]]],
-    aL: [[380, [120, -2, .97]], [397, [117, 0, .97]], [409, [94, 5, .78]], [424, [95, -4, .86]], [444, [97, -9, .76]], [457, [100, -20, .6]]],
-    pL: [[380, [.3, -.8, .4]], [400, [.3, -.8, .4]], [414, [.15, -1, .25]], [457, [.25, -1, .1]], [499, [.35, -1, .1]]],
-    aR: [[380, [6, 10, .96]], [406, [5, 11, .96]], [418, [15, 6, .93]], [430, [2, 13, .96]], [440, [6, 10, .96]]],
-    lipL: [[380, 0], [444, 0], [457, 1]],
-    botH: [[380, 0], [398, 0], [407, 10], [416, -4], [426, 14], [444, 12], [457, 0], [458, 0], [466, 98], [472, 92], [478, 102], [488, 98], [499, 99]],
-    skW: [[380, 0], [404, 0], [416, .4], [430, -.12], [438, 0]], hairS: [[380, 0], [404, 0], [416, .4], [430, -.12], [438, 0]], hatT: [[380, [0, 0, 0]], [499, [0, 0, 0]]],
+  // S9 (415): eyes closed, the head tipped, still holding it out; opens them (428) and smiles; draws the bottle back 433-445 and turns away to her
+  // right (the head first, then the chest, the hips); looks down at it 459-479, lifts it upright to her lips 479-492 (lipL: the fist with the rim
+  // a finger above it comes to her mouth; botW 1: the bottle stands in her head's frame) and from the drink event 493 the bottle and the head tip
+  // back together (botH: the base swings forward and up about the rim), two swallows (499, 513), held to the cut. The rim stays within 0.06 b
+  // of her mouth point 492-525 (test_cine D1)
+  k.k(415, {face: 'closed'}).k(428, {face: 'smile'}).k(449, {face: 'calm'});
+  layers(k, 415, 534, {
+    rot: [[415, [0, 0, 0]], [437, [0, 0, 0]], [449, [0, 34, 0]], [463, [0, 74, 0]], [475, [0, 78, 0]], [534, [0, 78, 0]]],
+    head: [[415, [-3, 4, 9]], [423, [-5, 4, 11]], [431, [0, 2, 6]], [439, [-4, 8, 3]], [448, [-14, 14, 0]], [461, [-20, 2, 0]], [475, [-22, 0, 0]], [483, [-14, 0, 0]], [492, [-1, 0, 0]], [501, [25, 0, 0]], [507, [22.5, 0, 0]],
+      [513, [27, 0, 0]], [523, [25.5, 0, 0]], [534, [26.5, 0, 0]]],
+    tor: [[415, [-7, -14, 0]], [431, [-6, -13, 0]], [441, [-4, -4, 0]], [451, [-6, 8, 0]], [465, [-8, 0, 0]], [479, [-7, 0, 0]], [492, [-2, 0, 0]], [502, [5, 0, 0]], [534, [5.5, 0, 0]]],
+    pos: [[415, [.01, -.04, -.02]], [443, [0, -.03, 0]], [463, [0, -.05, 0]], [492, [0, -.04, 0]], [534, [0, -.04, 0]]],
+    aL: [[415, [120, -2, .97]], [432, [117, 0, .97]], [444, [94, 5, .78]], [459, [95, -4, .86]], [479, [97, -9, .76]], [492, [100, -20, .6]]],
+    pL: [[415, [.3, -.8, .4]], [435, [.3, -.8, .4]], [449, [.15, -1, .25]], [492, [.25, -1, .1]], [534, [.35, -1, .1]]],
+    aR: [[415, [6, 10, .96]], [441, [5, 11, .96]], [453, [15, 6, .93]], [465, [2, 13, .96]], [475, [6, 10, .96]]],
+    lipL: [[415, 0], [479, 0], [492, 1]],
+    botH: [[415, 0], [433, 0], [442, 10], [451, -4], [461, 14], [479, 12], [492, 0], [493, 0], [501, 98], [507, 92], [513, 102], [523, 98], [534, 99]],
+    skW: [[415, 0], [439, 0], [451, .4], [465, -.12], [473, 0]], hairS: [[415, 0], [439, 0], [451, .4], [465, -.12], [473, 0]], hatT: [[415, [0, 0, 0]], [534, [0, 0, 0]]],
   });
-  // S10 (500): near her, the hat pulled down over her eyes (hatT: the face under it stays turned to the lens); the back of the right forearm is drawn
-  // across the mouth 503-552 (the chest and the head turn against it), the hand goes down 556-584; she holds that pose, breathing, to the end of the
+  // S10 (535): near her, the hat pulled down over her eyes (hatT: the face under it stays turned to the lens); the back of the right forearm is drawn
+  // across the mouth 538-587 (the chest and the head turn against it), the hand goes down 591-619; she holds that pose, breathing, to the end of the
   // shot; line 15 (the face with the mouth: it is all of her that shows under the brim). The brim's edge stands a quarter of a block before the
   // lens: small angles only
-  k.k(500, {...EASY, bottle: 'none', hL: 'open', face: 'smile', botT: 0, botW: 0, botH: 0, botS: 1, lipL: 0, aL: [8, 10, .96], pL: [.55, -.35, .75], rot: [0, 0, 0], skW: 0, hairS: 0, hatT: [-20, 10, -.04]}, 'l');
-  layers(k, 500, 639, {
-    head: [[500, [-15, 10, -6]], [510, [-14, 14, -7]], [522, [-15, 13, -6]], [540, [-15.2, -2, -5]], [552, [-14.4, -5, -4]], [570, [-15, -1, -4.6]], [588, [-14.4, 0, -4]], [606, [-15, 0, -4.4]], [624, [-14.4, 0, -4]], [639, [-15, 0, -4.4]]],
-    tor: [[500, [-10, -10, 0]], [512, [-9.5, -15, 0]], [524, [-10, -13, 0]], [542, [-10, -3, 0]], [556, [-9.3, -1, 0]], [576, [-10, 0, 0]], [592, [-9.3, 0, .3]], [608, [-10, 0, 0]], [624, [-9.3, 0, .3]], [639, [-10, 0, 0]]],
-    pos: [[500, [0, -.04, 0]], [592, [0, -.037, 0]], [608, [0, -.041, 0]], [624, [0, -.037, 0]], [639, [0, -.041, 0]]],
-    aR: [[500, [116, 58, .78]], [512, [120, 61, .79]], [524, [119, 61, .80]], [541, [117, 63, .83]], [553, [96, 54, .77]], [566, [46, 24, .78]], [582, [8, 11, .95]], [590, [6, 10, .96]]],
-    pR: [[500, [.7, -.9, -.1]], [546, [.7, -.9, -.1]], [566, [.7, -.6, .3]], [582, [.55, -.35, .75]]],
+  k.k(535, {...EASY, bottle: 'none', hL: 'open', face: 'smile', botT: 0, botW: 0, botH: 0, botS: 1, lipL: 0, aL: [8, 10, .96], pL: [.55, -.35, .75], rot: [0, 0, 0], skW: 0, hairS: 0, hatT: [-20, 10, -.04]}, 'l');
+  layers(k, 535, 674, {
+    head: [[535, [-15, 10, -6]], [545, [-14, 14, -7]], [557, [-15, 13, -6]], [575, [-15.2, -2, -5]], [587, [-14.4, -5, -4]], [605, [-15, -1, -4.6]], [623, [-14.4, 0, -4]], [641, [-15, 0, -4.4]], [659, [-14.4, 0, -4]], [674, [-15, 0, -4.4]]],
+    tor: [[535, [-10, -10, 0]], [547, [-9.5, -15, 0]], [559, [-10, -13, 0]], [577, [-10, -3, 0]], [591, [-9.3, -1, 0]], [611, [-10, 0, 0]], [627, [-9.3, 0, .3]], [643, [-10, 0, 0]], [659, [-9.3, 0, .3]], [674, [-10, 0, 0]]],
+    pos: [[535, [0, -.04, 0]], [627, [0, -.037, 0]], [643, [0, -.041, 0]], [659, [0, -.037, 0]], [674, [0, -.041, 0]]],
+    aR: [[535, [116, 58, .78]], [547, [120, 61, .79]], [559, [119, 61, .80]], [576, [117, 63, .83]], [588, [96, 54, .77]], [601, [46, 24, .78]], [617, [8, 11, .95]], [625, [6, 10, .96]]],
+    pR: [[535, [.7, -.9, -.1]], [581, [.7, -.9, -.1]], [601, [.7, -.6, .3]], [617, [.55, -.35, .75]]],
   });
-  // the petal fills the picture from 624 on; behind it, at 640, she is in the crouch after the cut already (S11, the field: the slash 650 is the cut
-  // through the picture), held still, small and far; rises half way 700-720 (= lead60 0)
-  k.k(639, {}).k(640, {...SLASHED, sword: 'hand', hat: 'worn', face: 'calm', hatT: [0, 0, 0], shW: 0, sh: 0, gN: 0})
-    .k(642, {tor: [-23.2, -42.6, 0]}).k(646, {tor: [-24, -44, 0]}).k(700, {}).k(720, FULL(SLASH_UP), 'io');   // (the small turn at 642: the hand sends its place again after the snap)
-  C('cs1', k, {cuts: [84, 200, 220, 276, 380, 500, 501, 566, 567, 640], fresh: [276, 500], src: 'v 160.5-203.0 (ref/cs1_60pct.jpg; hr_design §3.2): the lunge and the blade lock, shoved apart, the turn under the hat, the bottle offered and drunk, the mouth wiped, 홍련일섬'});
+  // the petal fills the picture from 659 on; behind it, at 675, she is in the crouch after the cut already (S11, the field: the slash 685 is the cut
+  // through the picture), held still, small and far; rises half way 735-755 (= lead60 0)
+  k.k(674, {}).k(675, {...SLASHED, sword: 'hand', hat: 'worn', face: 'calm', hatT: [0, 0, 0], shW: 0, sh: 0, gN: 0})
+    .k(677, {tor: [-23.2, -42.6, 0]}).k(681, {tor: [-24, -44, 0]}).k(735, {}).k(755, FULL(SLASH_UP), 'io');   // (the small turn at 677: the hand sends its place again after the snap)
+  C('cs1', k, {cuts: [84, 235, 255, 311, 415, 535, 536, 601, 602, 675], fresh: [311, 535], src: 'v 160.5-203.0 (ref/cs1_60pct.jpg; hr_design §3.2): the lunge and the blade lock, shoved apart, the turn under the hat, the bottle offered and drunk, the mouth wiped, 홍련일섬'});
 }
 
 // =================================================================================================================================
@@ -908,7 +909,7 @@ const hookPose = (t, H = t === 68 ? HOOK.H68 : HOOK.H) => { const [pos, pitch, t
 }
 
 // =================================================================================================================================
-// ending (1372 t = H; §3.5 E1-E17; v 296.5-373.1: ref/cs_ending.jpg, hr_duel_2_5fps.jpg). Her root: ROOTS.ending.
+// ending (1418 t = H; §3.5 E1-E17; v 296.5-373.1: ref/cs_ending.jpg, hr_duel_2_5fps.jpg). Her root: ROOTS.ending.
 // The hat stays on her head all the time. In the parts where the player's figure is on the stage too, both clips are written on one clock
 // (tools/player_motion/cine/clips.mjs `ending`); contacts: KP / CONTACTS (KE2-KL5, KE5, KA1-KA5).
 // E1 0-54: crouched, the blade drawn back low; 12-22 in under the player's guard with a low spinning cut (cut_in 12), 24-32 back out of
@@ -923,13 +924,13 @@ const hookPose = (t, H = t === 68 ? HOOK.H68 : HOOK.H) => { const [pos, pitch, t
 // E8 / E9 378-: rises, the scabbard from the hip into the right hand (scab_up 388), raised upright 388-398, swung down to her right while
 //    the left hand lifts the blade across to its mouth 398-418 (swing 398; every tick), the blade on its axis 418-426, slid in 426-450
 //    (sheathe 426), seated (sheathed 452: the click); line 17 (420); the sheathed sword carried in the right hand from here on;
-// E10 the smile 476-556 (line 18 at 486); E12 the head lowered (head_down 640; line 19 at 628), turned away 650-700 (turn 650: the
-//    sequence turns the body; the feet step, the hat swaying), her back 700-760 (line 20 at 716), her face over her left shoulder
-//    (look_back 760), one open hand chest-high 800-820 (hand 800), the smile 820-846; E14 half turned (line 21 at 910);
-// E15 the moon gaze: head up 990-1060 (gaze 990); E16 the pivot 1072-1094 (pivot 1072; the feet step), the walk in 1094-1154 (walk
-//    1094; line 22 at 1082), stops (stop 1154), the open-palm "let me see" 1160-1196 (gesture 1160);
-// E17 the left hand to the brim 1216-1232 (brim 1216; line 23 at 1230), one blink 1284, the body, the head and the hat go down together
-//    1290-1310 (pull 1290) until the brim covers her eyes, held; from 1357 on she turns to light and petals.
+// E10 the smile 476-571 (line 18 at 494); E12 the head lowered (head_down 655; line 19 at 643), turned away 665-715 (turn 665: the
+//    sequence turns the body; the feet step, the hat swaying), her back 715-775 (line 20 at 731), her face over her left shoulder
+//    (look_back 775), one open hand chest-high 815-835 (hand 815), the smile 835-872; E14 half turned (line 21 at 936);
+// E15 the moon gaze: head up 1016-1106 (gaze 1016); E16 the pivot 1118-1140 (pivot 1118; the feet step), the walk in 1140-1200 (walk
+//    1140; line 22 at 1128), stops (stop 1200), the open-palm "let me see" 1206-1242 (gesture 1206);
+// E17 the left hand to the brim 1262-1278 (brim 1262; line 23 at 1276), one blink 1330, the body, the head and the hat go down together
+//    1336-1356 (pull 1336) until the brim covers her eyes, held; from 1403 on she turns to light and petals.
 const KE5_G = {190: [.1, 1.2, -.55], 197: [.1, 1.2, -.55], 204: [.1, 1.21, -.54]};
 const KE5_POS = {190: [0, -.1, .06], 197: [0, -.1, .05], 204: [0, -.09, .04]};
 // her crouch in the ending's first picture (E1), the blade drawn back low at her left; `last` ends in it
@@ -1078,56 +1079,56 @@ const ke5Lock = (t, G = KE5_G[t]) => xLock('ending', t, 'KE5', G, KE5_POS[t], {t
   k.k(426, {shW: 1, sh: .22}, 'io').k(450, {sh: .97, aR: [40, 5, .9], pL: [.8, 0, .5]}, 'io').k(452, {sword: 'sheathed', sh: 1}).k(453, {hold: 0, hL: 'open', aL: [34, -70, 1]}, 'l')
     .k(467, {aL: [4, 10, .97], pL: [.55, -.35, .75], shW: 0, sh: 0, tor: [-3, 0, 0], head: [-6, 0, 0]}, 'io')
     .k(468, {...F_TOG, pos: [0, -.02, 0]}).k(469, {}).k(470, {aR: [20, 14, .92], scB: 8, scE: -22, scOff: .2});
-  // E10 the smile (head a little tilted) 476-560; as she speaks the head turns a little aside at 490, back at 512, aside again at 536
+  // E10 the smile (head a little tilted) 476-575; as she speaks the head turns a little aside at 498, back at 520, aside again at 544
   // (from here to the hat tip every still pose breathes: the chest opens and sinks over about two seconds, the head stays level)
-  k.k(476, {face: 'smile', head: [-4, -4, 6]}).k(488, {head: [-5, -4, 6.3], tor: [-1.4, 0, .4]}).k(496, {head: [-5.4, -10, 7], tor: [-.4, 0, .7]}).k(511, {head: [-3, -10, 7.4], tor: [-3.6, 0, 0]})
-    .k(519, {head: [-2.6, 0, 5], tor: [-3.8, 0, 0]}).k(534, {head: [-5.2, 0, 5], tor: [-.4, 0, .7]}).k(543, {head: [-5, -7, 7], tor: [-1.2, 0, .5]}).k(556, {head: [-4, -4, 6], tor: [-3, 0, 0]}).k(566, {face: 'calm', head: [-6, 0, 2]})
-    .k(588, {head: [-7.4, 0, 2], tor: [-.6, 0, .6]}).k(608, {head: [-5.4, 0, 2], tor: [-3.8, 0, 0]});
-  // E12: the head lowered 632-640; the turn away 650-700 (the sequence turns the body; the feet step, the hat swaying); her face
-  // over her left shoulder 760-774, one open hand chest-high 800-820, the smile 820-846
-  k.k(628, {head: [-7, 0, 1.5], tor: [-1, 0, .5]}).k(640, {head: [-22, 0, 0], tor: [-6, 0, 0]}, 'io').k(650, {});
-  // (the root turns at an even 3.6 deg/t: the clip's own yaw gives it a soft start and lets it run out at 706; the head looks round first,
+  k.k(476, {face: 'smile', head: [-4, -4, 6]}).k(490, {head: [-5, -4, 6.3], tor: [-1.4, 0, .4]}).k(504, {head: [-5.4, -10, 7], tor: [-.4, 0, .7]}).k(519, {head: [-3, -10, 7.4], tor: [-3.6, 0, 0]})
+    .k(527, {head: [-2.6, 0, 5], tor: [-3.8, 0, 0]}).k(542, {head: [-5.2, 0, 5], tor: [-.4, 0, .7]}).k(551, {head: [-5, -7, 7], tor: [-1.2, 0, .5]}).k(571, {head: [-4, -4, 6], tor: [-3, 0, 0]}).k(581, {face: 'calm', head: [-6, 0, 2]})
+    .k(603, {head: [-7.4, 0, 2], tor: [-.6, 0, .6]}).k(623, {head: [-5.4, 0, 2], tor: [-3.8, 0, 0]});
+  // E12: the head lowered 647-655; the turn away 665-715 (the sequence turns the body; the feet step, the hat swaying); her face
+  // over her left shoulder 775-789, one open hand chest-high 815-835, the smile 835-872
+  k.k(643, {head: [-7, 0, 1.5], tor: [-1, 0, .5]}).k(655, {head: [-22, 0, 0], tor: [-6, 0, 0]}, 'io').k(665, {});
+  // (the root turns at an even 3.6 deg/t: the clip's own yaw gives it a soft start and lets it run out at 721; the head looks round first,
   // the chest follows it, the arms trail and swing past; five steps, the chest over the standing foot)
   const hump = (t, a, b, c, d) => sm((t - a) / (b - a)) * (1 - sm((t - c) / (d - c)));
-  for (let t = 650; t <= 720; t += 2) {
-    const yaw = 180 * (sm((t - 650) / 56) - Math.min(1, (t - 650) / 50)), i = Math.floor((t - 652) / 10), v = t - 652 - i * 10;
-    const up = i >= 0 && i < 5 && v < 7 ? Math.sin(Math.PI * v / 7) : 0, L = i % 2 ? 0 : up, Rt = i % 2 ? up : 0, wL = hump(t, 652, 659, 692, 699), wR = hump(t, 662, 669, 682, 689);
-    const go = hump(t, 650, 666, 682, 706), past = hump(t, 698, 707, 708, 720), eye = hump(t, 648, 662, 676, 698), up2 = sm((t - 664) / 38);
+  for (let t = 665; t <= 735; t += 2) {
+    const yaw = 180 * (sm((t - 665) / 56) - Math.min(1, (t - 665) / 50)), i = Math.floor((t - 667) / 10), v = t - 667 - i * 10;
+    const up = i >= 0 && i < 5 && v < 7 ? Math.sin(Math.PI * v / 7) : 0, L = i % 2 ? 0 : up, Rt = i % 2 ? up : 0, wL = hump(t, 667, 674, 707, 714), wR = hump(t, 677, 684, 697, 704);
+    const go = hump(t, 665, 681, 697, 721), past = hump(t, 713, 722, 723, 735), eye = hump(t, 663, 677, 691, 713), up2 = sm((t - 679) / 38);
     k.k(t, {rot: [0, +yaw.toFixed(2), 0], pos: [0, +(-.02 + go * (.02 * up - .012)).toFixed(4), 0],
       fL: [+(.1 + .03 * wL).toFixed(4), +(.1 + .14 * L).toFixed(4), +(-.03 - .03 * wL - .04 * L).toFixed(4)], fR: [+(-.1 - .03 * wR).toFixed(4), +(.1 + .14 * Rt).toFixed(4), +(.04 + .04 * Rt).toFixed(4)],
       tor: [+(-6 + 2 * up2 - go + 1.5 * past).toFixed(2), +(8 * go + 3 * past).toFixed(2), +(2 * (L - Rt)).toFixed(2)],
       head: [+(-22 + 12 * up2 - past).toFixed(2), +(18 * eye - 3 * past).toFixed(2), +(2 * (Rt - L) + 3 * eye).toFixed(2)],
       aL: [+(4 - 11 * go + 6 * past).toFixed(2), +(10 + 4 * go).toFixed(2), .97], aR: [+(20 + 5 * go - 3 * past).toFixed(2), +(14 + 3 * go).toFixed(2), .92]}, 'l');
   }
-  k.k(731, {head: [-9.4, 0, 0], tor: [-1, 0, .7]}).k(742, {head: [-5, 0, 0], tor: [-4.6, 0, 0]}).k(760, {head: [-7, 0, 0], tor: [-1.6, 0, .5]})
-    .k(774, {head: [-4, -70, 0], tor: [-3, -20, 0]}, 'io').k(787, {head: [-5.4, -70, 0], tor: [-.8, -20, .6]}).k(800, {head: [-4, -70, 0], tor: [-3, -20, 0]}).k(812, {hL: 'open', aL: [42, -6, .70], frL: 60, pL: [.6, -.4, .5]}, 'io')
-    .k(820, {face: 'smile'}).k(833, {head: [-5.4, -69, 0], tor: [-.8, -20, .6]}).k(846, {head: [-4, -70, 0], tor: [-3, -20, 0]})
-    .k(858, {face: 'calm', aL: [4, 10, .97], frL: 0, pL: [.55, -.35, .75], head: [-4, -30, 0], tor: [-3, -10, 0]}, 'io').k(881, {head: [0, 0, 0], tor: [-2, 0, 0]}, 'io');
-  // E14: she walks on toward the moon 882-910 (the sequence carries her), seen from behind with the actor; E15 (910-1072) the back of her
-  // head before the moon: the head comes up to it 940-966
-  k.k(882, {}).all(walk(882, 910, {P: 16, s: .5, lean: -3}));
-  k.k(912, {...F_TOG, pos: [0, -.02, 0], rot: [0, 0, 0], tor: [-2, 0, 0], aL: [4, 10, .97], head: [-2, 3, 0]}, 'io').k(926, {head: [-3.4, 4, 0], tor: [-.6, 0, .6]}).k(940, {head: [-2, 4, 0], tor: [-2.6, 0, 0]})
-    .k(966, {head: [15, 1, 0], tor: [0, 0, 0]}, 'io').k(988, {head: [13.6, 1.6, 0], tor: [1.4, 0, .7]}).k(1012, {head: [16.4, 2, 0], tor: [-2.4, 0, 0]}).k(1036, {head: [14.4, 1, 0], tor: [1, 0, .6]}).k(1060, {head: [16, 2, 0], tor: [-1.6, 0, .3]}).k(1071, {});
-  // E16: the pivot 1072-1094 (the sequence turns the body): the feet step, the sheathed sword stays at her side (12-22g: it swept flat
-  // behind her legs, its hilt through her belly, and flipped back at 1154-1158)
-  k.k(1072, {head: [4, 2, 0], tor: [-1, 0, 0]}, 'l').k(1076, {fL: [.13, .24, -.08], head: [1, 16, 2], tor: [-1.4, 5, .5]}).k(1080, {fL: [.13, .1, -.04], aR: [10, 20, .94], head: [-1, 25, 3], tor: [-1.8, 8, 0]});
-  k.all(every(1081, 1089, u => ({aR: [+lerp(10, -20, u).toFixed(1), +lerp(20, 24, u).toFixed(1), .94],
+  k.k(746, {head: [-9.4, 0, 0], tor: [-1, 0, .7]}).k(757, {head: [-5, 0, 0], tor: [-4.6, 0, 0]}).k(775, {head: [-7, 0, 0], tor: [-1.6, 0, .5]})
+    .k(789, {head: [-4, -70, 0], tor: [-3, -20, 0]}, 'io').k(802, {head: [-5.4, -70, 0], tor: [-.8, -20, .6]}).k(815, {head: [-4, -70, 0], tor: [-3, -20, 0]}).k(827, {hL: 'open', aL: [42, -6, .70], frL: 60, pL: [.6, -.4, .5]}, 'io')
+    .k(835, {face: 'smile'}).k(848, {head: [-5.4, -69, 0], tor: [-.8, -20, .6]}).k(872, {head: [-4, -70, 0], tor: [-3, -20, 0]})
+    .k(884, {face: 'calm', aL: [4, 10, .97], frL: 0, pL: [.55, -.35, .75], head: [-4, -30, 0], tor: [-3, -10, 0]}, 'io').k(907, {head: [0, 0, 0], tor: [-2, 0, 0]}, 'io');
+  // E14: she walks on toward the moon 908-936 (the sequence carries her), seen from behind with the actor; E15 (936-1118) the back of her
+  // head before the moon: the head comes up to it 966-992
+  k.k(908, {}).all(walk(908, 936, {P: 16, s: .5, lean: -3}));
+  k.k(938, {...F_TOG, pos: [0, -.02, 0], rot: [0, 0, 0], tor: [-2, 0, 0], aL: [4, 10, .97], head: [-2, 3, 0]}, 'io').k(952, {head: [-3.4, 4, 0], tor: [-.6, 0, .6]}).k(966, {head: [-2, 4, 0], tor: [-2.6, 0, 0]})
+    .k(992, {head: [15, 1, 0], tor: [0, 0, 0]}, 'io').k(1014, {head: [13.6, 1.6, 0], tor: [1.4, 0, .7]}).k(1038, {head: [16.4, 2, 0], tor: [-2.4, 0, 0]}).k(1062, {head: [14.4, 1, 0], tor: [1, 0, .6]}).k(1106, {head: [16, 2, 0], tor: [-1.6, 0, .3]}).k(1117, {});
+  // E16: the pivot 1118-1140 (the sequence turns the body): the feet step, the sheathed sword stays at her side (12-22g: it swept flat
+  // behind her legs, its hilt through her belly, and flipped back at 1200-1204)
+  k.k(1118, {head: [4, 2, 0], tor: [-1, 0, 0]}, 'l').k(1122, {fL: [.13, .24, -.08], head: [1, 16, 2], tor: [-1.4, 5, .5]}).k(1126, {fL: [.13, .1, -.04], aR: [10, 20, .94], head: [-1, 25, 3], tor: [-1.8, 8, 0]});
+  k.all(every(1127, 1135, u => ({aR: [+lerp(10, -20, u).toFixed(1), +lerp(20, 24, u).toFixed(1), .94],
     head: [+lerp(-1.2, -3.6, u).toFixed(1), +lerp(25, 7, sm(u)).toFixed(1), +lerp(3, 1, u).toFixed(1)], tor: [-2, +lerp(8, 4, sm(u)).toFixed(1), 0]})));
-  k.k(1090, {fR: [-.13, .24, .06], head: [-3.8, 5, .8], tor: [-2, 3.4, 0]}).k(1094, {...F_ST, fR: [-.14, .1, .1], head: [-4, 0, 0], tor: [-2, 0, 0], pos: [0, -.04, 0], aR: [14, 16, .95]});
-  // the walk in 1094-1154 (16-t cycle at 0.075 b/t), the sheathed sword carried at her side; stops
-  k.all(walk(1094, 1154, {P: 16, s: .5, lean: -4}));
-  k.k(1158, {...F_TOG, pos: [0, -.02, 0], rot: [0, 0, 0], tor: [-2, 0, 0], aL: [4, 10, .97], scB: 8, scE: -22, aR: [14, 14, .94]}, 'io');
-  // the open-palm "let me see" 1160-1196, the closed-lip smile after
-  k.k(1160, {}).k(1170, {hL: 'open', aL: [70, 6, .7], frL: 90, pL: [.6, -.4, .5], head: [-2, -4, 3]}, 'io').k(1190, {aL: [74, 4, .72]})
-    .k(1200, {aL: [6, 10, .97], frL: 0, head: [-4, 0, 0]}, 'io').k(1206, {face: 'smile'}).k(1216, {});
-  // E17: the hat tip: the left hand to the brim 1216-1232, one blink 1284; the body, the head and the hat go down together 1290-1310 until the
-  // brim covers her eyes, held 1310-1338, a little up again to the end. The bow is the head's: the hat itself turns only 8 deg and
+  k.k(1136, {fR: [-.13, .24, .06], head: [-3.8, 5, .8], tor: [-2, 3.4, 0]}).k(1140, {...F_ST, fR: [-.14, .1, .1], head: [-4, 0, 0], tor: [-2, 0, 0], pos: [0, -.04, 0], aR: [14, 16, .95]});
+  // the walk in 1140-1200 (16-t cycle at 0.075 b/t), the sheathed sword carried at her side; stops
+  k.all(walk(1140, 1200, {P: 16, s: .5, lean: -4}));
+  k.k(1204, {...F_TOG, pos: [0, -.02, 0], rot: [0, 0, 0], tor: [-2, 0, 0], aL: [4, 10, .97], scB: 8, scE: -22, aR: [14, 14, .94]}, 'io');
+  // the open-palm "let me see" 1206-1242, the closed-lip smile after
+  k.k(1206, {}).k(1216, {hL: 'open', aL: [70, 6, .7], frL: 90, pL: [.6, -.4, .5], head: [-2, -4, 3]}, 'io').k(1236, {aL: [74, 4, .72]})
+    .k(1246, {aL: [6, 10, .97], frL: 0, head: [-4, 0, 0]}, 'io').k(1252, {face: 'smile'}).k(1262, {});
+  // E17: the hat tip: the left hand to the brim 1262-1278, one blink 1330; the body, the head and the hat go down together 1336-1356 until the
+  // brim covers her eyes, held 1356-1384, a little up again to the end. The bow is the head's: the hat itself turns only 8 deg and
   // sits .06 higher, so that the hair of her crown stays under the brim (at 19 deg its front corner stands .15 above it)
-  k.k(1232, {hL: 'brim', bwL: 1, bzL: 50, aL: [120, 30, .9], pL: [.9, -.5, .2], frL: 0, head: [-4, 0, 0]}, 'o').k(1257, {head: [-5.4, 0, 0], tor: [.6, 0, .6]}).k(1276, {head: [-3.4, 0, 0], tor: [-2.8, 0, 0]}).k(1283, {})
-    .k(1284, {face: 'closed'}, 'l').k(1288, {face: 'smile'}, 'l').k(1290, {head: [-4, 0, 0], tor: [-2, 0, 0]})
-    .k(1310, {tor: [-11, 0, 0], head: [-27, 2, -4], hatT: [-8, 8, .06], pos: [0, -.06, 0]}, 'io').k(1324, {tor: [-10.4, 0, .3], head: [-27.6, 2, -4]}).k(1338, {tor: [-11, 0, 0], head: [-27, 2, -4]})
-    .k(1366, {tor: [-9.6, 0, 0], head: [-25, 2, -4], hatT: [-8, 8, .06]}, 'io').k(1372, {});
-  C('ending', k, {cuts: [206, 222, 240, 256, 274, 292, 306, 378, 452, 470, 882, 1072], fresh: [378], src: 'v 296.5-373.1 (ref/cs_ending.jpg, hr_duel_2_5fps.jpg; hr_design §3.5): the low cut in, five clashes, the run and the clash, the fight in the air, the fall, the sheathing, the turn away, the moon, the greeting and the hat tip'});
+  k.k(1278, {hL: 'brim', bwL: 1, bzL: 50, aL: [120, 30, .9], pL: [.9, -.5, .2], frL: 0, head: [-4, 0, 0]}, 'o').k(1303, {head: [-5.4, 0, 0], tor: [.6, 0, .6]}).k(1322, {head: [-3.4, 0, 0], tor: [-2.8, 0, 0]}).k(1329, {})
+    .k(1330, {face: 'closed'}, 'l').k(1334, {face: 'smile'}, 'l').k(1336, {head: [-4, 0, 0], tor: [-2, 0, 0]})
+    .k(1356, {tor: [-11, 0, 0], head: [-27, 2, -4], hatT: [-8, 8, .06], pos: [0, -.06, 0]}, 'io').k(1370, {tor: [-10.4, 0, .3], head: [-27.6, 2, -4]}).k(1384, {tor: [-11, 0, 0], head: [-27, 2, -4]})
+    .k(1412, {tor: [-9.6, 0, 0], head: [-25, 2, -4], hatT: [-8, 8, .06]}, 'io').k(1418, {});
+  C('ending', k, {cuts: [206, 222, 240, 256, 274, 292, 306, 378, 452, 470, 908, 1118], fresh: [378], src: 'v 296.5-373.1 (ref/cs_ending.jpg, hr_duel_2_5fps.jpg; hr_design §3.5): the low cut in, five clashes, the run and the clash, the fight in the air, the fall, the sheathing, the turn away, the moon, the greeting and the hat tip'});
 }
 
 // =================================================================================================================================

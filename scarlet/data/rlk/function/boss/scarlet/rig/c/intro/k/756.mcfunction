@@ -1,5 +1,0 @@
-data merge entity 524c4b4d-4852-4400-8000-000000000001 {start_interpolation:0,interpolation_duration:3,transformation:{translation:[0f,0.5721f,-0.06488f],left_rotation:[0.12061f,-0.10687f,0.01306f,0.98684f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:759}
-data merge entity 524c4b4d-4852-4400-8000-000000000008 {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.35834f,0.99672f,-0.03555f],left_rotation:[0.34281f,0.18709f,-0.04718f,0.91938f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:759}
-data merge entity 524c4b4d-4852-4400-8000-00000000000a {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.3238f,1.0022f,0.0756f],left_rotation:[0.29838f,-0.27763f,0.24835f,0.87876f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4852-4400-8000-00000000000b {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.47434f,0.82755f,-0.02102f],left_rotation:[-0.51267f,-0.36629f,-0.06772f,0.77357f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-function rlk:boss/scarlet/rig/m/forearm_r/grip

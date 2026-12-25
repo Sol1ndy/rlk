@@ -254,15 +254,15 @@ edits `R:README.md` and the RP README (I1 / V).
   fits the band (`ai/tail_keep`). A flinch replays the move clip (`ai/play_move`, the far fallback's approach glide
   included).
 - Sequences never call core functions: they signal through **`#sq_sig hr`** = `api.SIG` (`hp1` `hp2` `hp3` at `repel`'s
-  `api.COUNTER_EV` flash 24 / land 75 / kick 102; `refill` at the lead-ins' `refill` event); the core reads it right after
+  `api.COUNTER_EV` strike 49 / land 101 / kick 129; `refill` at the lead-ins' `refill` event); the core reads it right after
   `seq/<name>/tick`, applies it and resets it to 0 (HP steps `api.COUNTER_PM` = {60: (15, 15, 15), 5: (15, 15, 'kill')} ‰
   of `mhpM` through `mboss/true_hit`, `'kill'` = `true_pct 100`; refill = `shield/arm`). `repel {at:60|5}`,
   `lead_stand {g:"a8"|"a13"}` (`api.SEQ_ARGS`).
-- **Skip** (12-24f): `seq/<name>/tick` of the five locked scenes (`api.SKIPS`) calls `rlk:view/skip/tick` every tick up to
-  `api.SKIP_LAST` t before its end; 1 = the jump key was held 20 t (or `#skp hr` = `#sq`, the tests). The next tick is
-  `seq/<name>/skip`: `#sq` = the tick `seq.land_tick` (5 t before the release, `last` 1 t before its end) and everything as it stands there (`seq.landing`), `#sq_skd hr` 99, on which the core gives
-  the field the look asked for in this tick (`core/look/now`); the ticks after it are the scene's own end. `sig('rest')` (6) applies
-  the HP steps of `repel` that had not come yet.
+- **Skip** (12-24h): the scenes of `api.SKIP_TO` (`intro` 1758, `cs1` 601, `ending` 1258) can be skipped to their last part, the two counters
+  (`repel`, `last`) cannot. Their `seq/<name>/tick` calls `rlk:view/skip/tick` (through `seq/lib/skipin`) every tick up to `api.SKIP_LAST` t before that part; 1 = the jump key was
+  held 20 t (or `#skp hr` = `#sq`, the tests). In that tick `seq/lib/skipgo` sets `#sq_skd hr` 1; the next tick is `seq/<name>/skip`: `#sq` = the tick before the part and everything as it
+  stands at its end (`seq.landing`), `#sq_skd` 2; the tick after it `seq/lib/landed` sets her clip to the scene's clock and `#sq_skd` 99, which stays until the scene ends. From there on
+  the scene's own timeline runs.
 - The core starts every sequence and owns: invulnerability (also `rlk_mb_inv` while the body carries `rlk_hr_ghost`, which
   S4's ghost moves set and clear), `cine`, the phase switch, floors, the bars (`api.bars(0)` at CS1 0, `api.bars(1)` +
   `shield/arm` at SQ1 0), the under bar (`#buSub` = pips, `api.BU_SHIELD`; the down timer, `api.BU_DOWN`), the death finish,

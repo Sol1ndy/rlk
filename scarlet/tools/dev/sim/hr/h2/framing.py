@@ -50,7 +50,8 @@ def to_frame(p, frame):
 
 def her_clip(seq, t):
     if seq == 'intro':
-        return ('intro', t) if t < 1290 else ('intro_end', t - 1290)
+        from mboss_scarlet import api               # (the tested tree's)
+        return ('intro', t) if t < api.INTRO_END_T else ('intro_end', t - api.INTRO_END_T)
     return (seq, t)
 
 

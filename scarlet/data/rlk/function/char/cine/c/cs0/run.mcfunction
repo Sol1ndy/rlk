@@ -1,7 +1,7 @@
-# cs0 (1440 t; clip 1): show tick #cavT, held at 0 and at 1440. From char/cine/tick.
+# cs0 (1930 t; clip 1): show tick #cavT, held at 0 and at 1930. From char/cine/tick.
 scoreboard players operation #t cine = #cavT cine
 execute unless score #t cine matches 0.. run scoreboard players set #t cine 0
-execute if score #t cine matches 1441.. run scoreboard players set #t cine 1440
+execute if score #t cine matches 1931.. run scoreboard players set #t cine 1930
 execute if score #cavW cine matches 1 run return run scoreboard players set #cavW cine 0
 execute if score #cavR cine matches 0.. run function rlk:char/cine/c/cs0/rearm
 scoreboard players set #cavR cine -1

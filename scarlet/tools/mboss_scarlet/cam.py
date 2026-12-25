@@ -22,6 +22,11 @@ viewpoint ("eye"); the entity is always eye + 4 * forward.
   the displacement and the turn over the segment, added to her place at the first tick (`lead`). track() cuts a span into
   such segments (a walk, a turn); chase() is for the two shots whose subject crosses the frame fast (a leap, the arc
   back): a placement every tick at the client's 3-tick interpolation, which smooths the grid steps.
+- A shot on a WAY (12-24h; the intro): take() gives the lens one path through the whole shot, a point and an angle for every tick (Way:
+  the keys joined, then smoothed, so that nothing starts or stops with a jerk), and the camera is placed on it anew every tick (the rail files of
+  seq.write: `rails`): at tick t where the way is FLOW_DUR ticks later, with that interpolation length, so the picture is on the way at every
+  tick. mboss/cam/float makes the server send each of these placements with the full rotation instead of the byte grid: a slow turn has no
+  steps. It is already moving when the picture cuts to it and still moving when it cuts away.
 - The way back into play (12-24f; no black): the last move of a scene that hands back is Track.home(t0, t1): it ends in the
   picture the player has right after the release (the F5 seat's lens over the avatar, who stands where the actor stands and as the
   actor stands: mboss/cam/home, still, ready), at rest for the last ticks of the lock. seq.write adds the lines of the hand-over.
@@ -48,6 +53,8 @@ SEG_MAX = L.CAM_SEG_MAX       # the longest segment (teleport_duration is clampe
 TURN_MAX = 12.0               # degrees a segment may turn (the entity swings on a 4-block arm: the eye's path stays
 #                               within 4 (1 - cos 6) = 0.02 b of the straight line)
 CHASE_DUR = 3                 # chase(): the interpolation length of the per-tick placements
+FLOW_DUR = 3                  # the same for a shot on a Way
+RAIL_MAX = 60                 # ticks one rail file holds at most
 BACK = L.CAM_BACK
 GRID = L.CAM_GRID
 LOW = 1.05                    # an eye lower than this over the stage floor can sit inside dry grass (1 b tall)
@@ -59,7 +66,7 @@ HOME_LOOK = (0.0, HOME_EYE[1] - 10 * math.sin(_HP), HOME_EYE[2] + 10 * math.cos(
 # After the release the client lifts the lens by the seated player's own eye (0.101 b), half of what is left in every tick. The scene ends with a lens that
 # is already rising by about the first step of it (blocks per tick): at rest until then, the picture would give a small jerk in the tick play begins.
 HOME_RISE = 0.045
-FIX = L.cam('fix')
+FIX, FLOAT = L.cam('fix'), L.cam('float')
 
 
 def ST(r, u, f):
@@ -125,6 +132,52 @@ def quant(deg):
     return math.floor((deg + GRID / 2) / GRID) * GRID
 
 
+def smooth(u):
+    """0..1 with a soft start and a soft end"""
+    u = max(0.0, min(1.0, u))
+    return u * u * (3 - 2 * u)
+
+
+class Way:
+    """The lens through one whole shot (take), in the world: at(t) -> (eye, yaw, pitch) for every tick from a little before its first to a little after its
+    last. `keys`: [(tick, eye, look), ...] (points in the frames ST / HR / W), an even speed from key to key and on beyond the first and the last one:
+    the lens moves already when the picture cuts to it and has not stopped when it cuts away. Or a function of the tick -> (eye, look).
+    soft: the corners between the keys are rounded over this many ticks to either side (three running means one after the other: no jerk, no
+    overshoot). jolt: [(tick, lift, tilt)], what the ground does to the lens, laid on top of it unsmoothed (the lens so much higher, its pitch so much more, + =
+    down; straight between its ticks)."""
+
+    def __init__(self, t0, t1, keys, frames, soft=0, jolt=()):
+        point = keys if callable(keys) else lambda t: self.between(keys, t)
+        rows, a, b = [], t0 - soft - 1, t1 + soft + FLOW_DUR + 1
+        for t in range(a, b + 1):
+            f = frames(t)
+            eye, look = (to_world(p, f) for p in point(t))
+            y, p = yaw_pitch(eye, look)
+            if rows:                                              # (a turn goes on over the seam of +-180)
+                y = rows[-1][3] + (y - rows[-1][3] + 180.0) % 360.0 - 180.0
+            rows.append((*eye, y, p))
+        third = soft // 3
+        for w in (third, third, soft - 2 * third):
+            if w:
+                rows = [tuple(sum(r[i] for r in rows[n - w:n + w + 1]) / (2 * w + 1) for i in range(5)) for n in range(w, len(rows) - w)]
+        self.t, self.rows, self.jolt = a + soft, rows, tuple(jolt)
+
+    @staticmethod
+    def between(keys, t):
+        assert len(keys) >= 2 and all(a[0] < b[0] and a[1][0] == b[1][0] and a[2][0] == b[2][0] for a, b in zip(keys, keys[1:])), keys
+        a, b = next(((a, b) for a, b in zip(keys, keys[1:]) if t <= b[0]), keys[-2:])
+        u = (t - a[0]) / (b[0] - a[0])
+        return lerp_pt(a[1], b[1], u), lerp_pt(a[2], b[2], u)
+
+    def at(self, t):
+        x, y, z, yaw, pitch = self.rows[max(0, min(len(self.rows) - 1, t - self.t))]
+        for (a, u0, p0), (b, u1, p1) in zip(self.jolt, self.jolt[1:]):
+            if a <= t < b:
+                k = (t - a) / (b - a)
+                y, pitch = y + u0 + (u1 - u0) * k, pitch + p0 + (p1 - p0) * k
+        return (x, y, z), yaw, pitch
+
+
 class Key:
     """One placement: at tick `t` the camera is sent to (eye, look) as they will be at tick `at` (the segment's end);
     dur = the interpolation length that move uses (0 = a snap: the first keyframe of a shot). home: the frame at whose
@@ -144,9 +197,13 @@ class Shot:
         self.moves = []           # (t0, t1, eye0, eye1, look0, look1, ease, kind): kind 'move' | 'track' | 'chase' | 'home'
         self.keys = []            # the placements after the first keyframe (Key), in tick order
         self.end = None           # the first tick this shot is no longer live
+        self.way = None           # a shot on a Way (Track.take): `moves` and `keys` stay empty
 
     def at(self, t):
         """(eye, look) points at tick t of the shot (the last move reached stays)."""
+        if self.way:
+            e, y, p = self.way.at(t)
+            return ('W', *e), ('W', *(a + BACK * b for a, b in zip(e, forward(y, p))))
         eye, look = self.eye, self.look
         for t0, t1, e0, e1, l0, l1, k, _kind in self.moves:
             if t < t0:
@@ -157,7 +214,7 @@ class Shot:
         return eye, look
 
     def moving(self, t):
-        return any(t0 <= t <= t1 for t0, t1, *_r in self.moves)
+        return bool(self.way) or any(t0 <= t <= t1 for t0, t1, *_r in self.moves)
 
     def last_motion(self):
         """The last tick the client still moves this shot's camera (the end of its last segment)."""
@@ -169,12 +226,13 @@ class Track:
     without the lock; her: tick -> (frame 'ST' | 'ST2', r, u, f, yaw) = her body on the stage as the sequence moves it (the
     lead of a segment whose points are in her frame), None: she is taken where she is."""
 
-    def __init__(self, seq, anchors, t_end, clamp=True, lift=None, over=None, her=None, inside=None):
+    def __init__(self, seq, anchors, t_end, clamp=True, lift=None, over=None, her=None, inside=None, frames=None):
         self.seq, self.anchors, self.t_end, self.clamp, self.lift = seq, dict(anchors), t_end, clamp, lift
         self.over = over            # a function run as the camera after the clamp of a stage eye (the lens off the actor)
         self.inside = inside or CLAMP   # a clamped track: run as the camera ENTITY after mboss/cam/fix (into the disc, off the floor)
         self.her = her
-        self.shots = []
+        self.frames = frames        # tick -> {'ST' | 'HR': ((x, y, z), yaw)}: a sequence on a fixed stage: where take() works its ways out
+        self.shots, self.taken = [], []
         self.next = None
         self.back = None            # home(): (t1, frame, 1 when the sword is on the actor's back)
 
@@ -197,6 +255,36 @@ class Track:
         s.end = self.t_end
         self.shots.append(s)
         return s
+
+    def take(self, t, cam, keys, name='', sub=(), soft=0, jolt=(), full=False, home=None):
+        """A cut to a shot on a Way (keys, soft, jolt: its). lay() works them out when the last one is given. home: (frame, 1 when the sword is on the
+        actor's back): the scene's last shot; its way ends in the player's own view (`homeward`)."""
+        assert self.frames and not self.clamp, self.seq
+        s = self.cut(t, cam, W(0, 0, 0), W(0, 0, 1), name, sub, full=full)
+        self.taken.append((s, keys, soft, tuple(jolt)))
+        if home:
+            self.back = (self.t_end - FLOW_DUR, home[0], int(bool(home[1])))
+        return s
+
+    def homeward(self, t, frame='ST'):
+        """(eye, look) in the world on the last ticks of a way home: the place mboss/cam/home puts the lens at (its direction is the grid's), HOME_RISE a tick
+        lower the longer it is to the release."""
+        (x, y, z), yaw = self.frames(t)[frame]
+        f = forward(quant(yaw), L.CAM_HOME_PITCH)
+        e = (x - L.RIDE_D * f[0], y + L.CAM_HOME_UP - L.RIDE_D * f[1] - HOME_RISE * (self.t_end - t), z - L.RIDE_D * f[2])
+        return ('W', *e), ('W', *(a + 10 * b for a, b in zip(e, f)))
+
+    def lay(self):
+        """After the last take: the way of every one of them, from its cut to the next (or to the end of the lock)."""
+        for s, keys, soft, jolt in self.taken:
+            s.way = Way(s.t, s.end, keys, self.frames, soft, jolt)
+            s.eye, s.look = s.at(s.t)
+        if self.back and self.shots[-1].way:
+            t, frame, _b = self.back
+            e, y, p = self.shots[-1].way.at(self.t_end)
+            w = self.homeward(self.t_end, frame)
+            assert math.dist(e, w[0][1:]) < 1e-6 and abs((y - quant(self.frames(t)[frame][1]) + 180) % 360 - 180) < 1e-6, (self.seq, 'the way does not end at home')
+        return self
 
     def _span(self, t0, t1):
         s = self.shots[-1]
@@ -392,6 +480,31 @@ class Track:
         return [*self.place_aim(cam, eye, look, clamp, lead=lead, keep=keep), f'execute as {sel} run {FIX}',
                 *([f'execute as {sel} run {self.inside}'] if clamp else [])]
 
+    def onto(self, s, t):
+        """The placement of a shot's camera where its Way is at tick t."""
+        e, y, p = s.way.at(t)
+        x = ' '.join(v if '.' in v else v + '.0' for v in (L.num(a + BACK * b, 4) for a, b in zip(e, forward(y, p))))
+        return f'{x} {L.num((y + 180.0) % 360.0 - 180.0, 3)} {L.num(p, 3)}'
+
+    def exact(self, s, t):
+        """The same as lines (the camera stands there at once, or glides there, as its teleport_duration says)."""
+        return [f'tp {self._sel(s.cam)} {self.onto(s, t)}', f'execute as {self._sel(s.cam)} run {FLOAT}']
+
+    def rails(self, clock):
+        """[(camera, first tick, last tick, lines)] of the shots on a Way: files run as the camera on every tick of their span. The one of tick t sends it to
+        where its way is at t + FLOW_DUR. clock: the score that counts the scene's ticks."""
+        out = []
+        for i, s in enumerate(self.shots):
+            if not s.way:
+                continue
+            a = s.t or 2                                              # (the scene's first shot: its duration is set in tick 1)
+            b = (self.back[0] if self.back and i == len(self.shots) - 1 else s.end) - 1
+            n = math.ceil((b - a + 1) / RAIL_MAX)
+            for c in range(n):
+                t0, t1 = a + (b - a + 1) * c // n, a + (b - a + 1) * (c + 1) // n - 1
+                out.append((s.cam, t0, t1, [f'execute if score {clock} matches {t} run tp @s {self.onto(s, t + FLOW_DUR)}' for t in range(t0, t1 + 1)] + [FLOAT]))
+        return out
+
     def spawn(self, helper, summon, cams=(1, 2), first=None):
         """The lines that make the cameras where their first shots put them: per camera a one-tick helper (`summon` makes
         it, `helper` selects it) is placed and aimed as that shot's viewpoint (clamp, over, lift as the shot has them), the
@@ -408,25 +521,14 @@ class Track:
         return out
 
     def land(self, t, helper, summon):
-        """The lines that stand both cameras at once as they are at tick t at the end of the sequence, its last shot live (a skip lands there; they are made
-        anew, so her body and the anchors must stand at their places by then). A sequence that hands the cameras on (hand) shows the next one's
-        first picture already: its own last one would only flash by. One that goes back to play (home) stands HOME_RISE a tick under the player's
-        own view and rises to it up to the release (landed, the tick after this one)."""
-        s = self.shots[-1]
-        first, live = {i: Shot(t, s.cam, *s.at(t), s.name, s.clamp) for i in (1, 2)}, s.cam
-        if self.back:
-            low = HOME_RISE * (self.t_end - t - 1)
-            eye, look = ((self.back[1], p[0], p[1] - low, p[2]) for p in (HOME_EYE, HOME_LOOK))
-            first = {i: Shot(t, s.cam, eye, look, s.name, s.clamp) for i in (1, 2)}
-            return [*self.spawn(helper, summon, first=first), f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {live}', L.cam_dur(live, self.t_end - t - 1)]
-        if self.next:
-            _t, live, eye, look = self.next
-            first[live] = Shot(t, live, eye, look, 'the next sequence', self.clamp)
-        return [*self.spawn(helper, summon, first=first), f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {live}']
-
-    def landed(self):
-        """The line of the tick after a landing (land) of a sequence that goes back to play: the lens goes home."""
-        return f'execute as {self._sel(self.shots[-1].cam)} at {self.anchors[self.back[1]]} run {L.cam("home")}'
+        """The lines that stand both cameras at once in the picture of tick t, its camera live and ready for the lines of that tick (a skip lands in the tick
+        before it). They are made anew, so her body and the anchors must stand at their places by then. No move may be under way at t."""
+        s = self.shot_at(t)
+        assert s.way or not any(k.t < t < k.t + k.dur for k in s.keys), (self.seq, t, 'a skip cannot land in the middle of a move')
+        here = Shot(t, s.cam, *s.at(t), s.name, s.clamp)
+        dur = FLOW_DUR if s.way else next((k.dur for k in reversed(s.keys) if k.t <= t), 0)
+        return [*self.spawn(helper, summon, first={1: here, 2: here}), *(self.exact(s, t) if s.way else []), *([L.cam_dur(s.cam, dur)] if dur else []),
+                f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {s.cam}']
 
     def lines(self):
         """{tick: [lines]}: before each cut the idle camera's preparation, at the cut the live id, per segment its duration a
@@ -440,7 +542,11 @@ class Track:
             if s.t > 0:
                 assert s.t - PRE >= (self.shots[i - 1].t if i else 0), (self.seq, s.t)
                 add(s.t - 3, L.cam('spawn'), L.cam_dur(s.cam, 0))      # a camera that was killed is back for this cut (idempotent)
-                add(s.t - 2, *self.put(s.cam, s.eye, s.look, s.clamp))
+                add(s.t - 2, *(self.exact(s, s.t) if s.way else self.put(s.cam, s.eye, s.look, s.clamp)))
+            if s.way:
+                add(max(1, s.t - 1), L.cam_dur(s.cam, FLOW_DUR))
+                if self.back and i == len(self.shots) - 1:
+                    add(self.back[0], f'execute as {self._sel(s.cam)} at {self.anchors[self.back[1]]} run {L.cam("home")}')
             add(s.t, f'scoreboard players set {L.CAM_ID[0]} {L.CAM_ID[1]} {s.cam}')      # the cut: the other camera live
             dur = 0
             for k in s.keys:

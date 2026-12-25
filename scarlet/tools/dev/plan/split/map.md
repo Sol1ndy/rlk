@@ -338,7 +338,8 @@ z 42.5 와 경기장 18000(moon 114000), look `crimson` → 306000, `dark` → 4
   자리에 딸린 낮은 억새. 부딪히지 않고 `rlk:dash_pass` · `rlk:view_pass` 에 있어서 움직임 · 판정 · 카메라는 예전과 같다. 바람과 렌즈 앞에서 가라앉는 것은 `core/terrain.vsh` 가 그린다.
 - **비석 · 계단 · 달**: 비석 두 장은 블록 디스플레이라 비스듬한 변이 매끈하다. 사이의 돌계단은 블록이다. 달과 달무리 · 비석의 무늬 · 낮은 안개 · 구름 · 먼 폐허 · 등불의 빛무리는 글자 디스플레이 카드다(`tools/field_cards.py` 의 표,
   글꼴 `rlk:field`). 카드는 짓기가 끝날 때 세우고(`field/cards/spawn`) 없어졌거나 표의 번호 `VER` 가 바뀌면 다시 선다(`cards/ensure`).
-  연출이 달을 옮기고 키울 때는 `rlk:view/moon/set {x,y,z,s}`, 되돌릴 때는 `view/moon/home`.
+  연출이 달을 옮기고 키울 때는 `rlk:view/moon/set {x,y,z,s}`, 되돌릴 때는 `view/moon/home`. 달과 달무리는 한 벌이 더 있고 보이지 않게(`view_range` 0) 기다린다: 컷과 함께 달의 크기가
+  바뀔 때는 두 틱 전에 `view/moon/ready {x,y,z,s}` 로 세워 두고 컷의 틱에 `view/moon/swap` 으로 두 벌이 자리를 바꾼다(크기는 클라이언트의 다음 틱에야 바뀌어 한 틱 번쩍인다).
 - **둘레**: 검은 장대숲(`bamboo[stage=1]`), 벚나무(`cherry_leaves[distance=6]` 연보라 · `[distance=7]` 진홍; 상자 밖으로 나간 갓까지 함께 바뀐다), 종이 등불(`verdant_froglight` 를 등불로 그린 것), 반쯤 묻힌 판석 길.
   달과 비석 앞(x 879 ~ 898, z < −10)에는 장대를 세우지 않는다.
 - **빛**: 숨은 `light` 블록을 쓰지 않는다. 밤의 밝기는 시간표 `rlk:arena_sky` 의 하늘빛이고(`build_field.py` 의 `NIGHT` · `FOG` · `LAMP_TINT` · `AIR`), 등불은 진짜 빛이다. 야간투시는 상자 x 700 ~ 1060, z −200 ~ 283 밖(낮의 골짜기)에서만

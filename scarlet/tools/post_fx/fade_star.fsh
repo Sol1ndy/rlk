@@ -1,4 +1,4 @@
-// The actor's sword goes out (the ending, 578): a cold star where it was, a thin line of light along it, splinters of light that rise and go out.
+// The actor's sword goes out (the ending, 593): a cold star where it was, a thin line of light along it, splinters of light that rise and go out.
 void main() {
     float t = rlk_t(), asp = OutSize.x / OutSize.y;
     vec3 c = texture(InSampler, texCoord).rgb, l = vec3(0.0);

@@ -37,7 +37,6 @@ function rlk:boss/scarlet/rig/play/repel
 scoreboard players set #sqdone hr 0
 scoreboard players set #sq_h hr 0
 scoreboard players set #mbCamN mb 0
-scoreboard players set #sq_skd hr 0
 scoreboard players set @a[tag=player] hudHold 2
 title @a[tag=player] actionbar ""
 function rlk:boss/scarlet/seq/repel/lock

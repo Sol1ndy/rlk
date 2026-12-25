@@ -21,5 +21,5 @@ if __name__ == '__main__':
         time.sleep(.5); far = max(abs(a - b) for a, b in zip(pos(), p0)); px = int((abs(pic(f) - a0) > 60).sum()); time.sleep(.3)
         for k in ks: up(k)
         time.sleep(.4); print(f'{n:<10} 자리 {far:.3f}칸 · 화면 {px}화소'); bad += far > (.04 if len(ks) == 2 and ks[0] == 'Control_L' else 0) or (px > 0 and ks[0] != 'Control_L')
-    look(0, 64.7); time.sleep(.6); click(1); time.sleep(3.5)      # 시선이 돈 만큼 포인터가 움직인다(한가운데 = 36도 숙인 시선): 이만큼 숙이면 「돌아가기」 위
+    look(0, 57.6); time.sleep(.6); click(1); time.sleep(3.5)      # 시선이 돈 만큼 포인터가 움직인다(한가운데 = 42도 숙인 시선): 이만큼 숙이면 「돌아가기」 위
     d = score('Bot', 'dthP'), score('Bot', 'dead'); print('「돌아가기」 뒤 dthP · dead', d); sys.exit(bool(bad) or d != (0, 0))

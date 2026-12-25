@@ -1,7 +1,0 @@
-# The set at tick 1140 (@s = the body).
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_146,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:[0f,0f,0.00309f,1f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_147,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:[0f,0f,-0.00267f,1f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_148,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:[0f,0f,-0.00376f,0.99999f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_149,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:[0f,0f,0.00173f,1f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_150,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:[0f,0f,0.00419f,0.99999f]}}
-execute as @e[type=minecraft:text_display,tag=rlk_hr_in_151,limit=1] run data merge entity @s {start_interpolation:0,interpolation_duration:10,transformation:{left_rotation:[0f,0f,-0.00068f,1f]}}

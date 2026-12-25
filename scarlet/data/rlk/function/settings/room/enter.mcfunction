@@ -29,7 +29,7 @@ tag @e[tag=rlk_av] remove rlk_body
 execute in minecraft:overworld run tp @e[tag=rlk_aim] 120.5 196.0 7.8
 # 방의 값: 가운데 = 지금 입은 스킨(나머지는 settings/room/ui_draw). #wdK = 시선 1도에 스킨이 도는 각도 × 10, #wdGap = 마지막 누르기 신호에서 지난 틱
 scoreboard players operation #wdN tmp = #skin opt
-scoreboard players set #wdK tmp 36
+scoreboard players set #wdK tmp 66
 scoreboard players set #wdSt tmp 0
 scoreboard players set #wdGap tmp 9
 scoreboard players set #wdCk tmp 0

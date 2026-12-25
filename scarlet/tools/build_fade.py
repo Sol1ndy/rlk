@@ -36,9 +36,8 @@ this file makes what the eye sees:
   - The pointer moves with every frame, not with every tick. Its display carries what the commands know (see PTR_*), and the shader
     adds how far the client's own camera has turned since then: no delay, no steps. The camera of F5 that looks back at the player is known by
     that turn alone (half a circle, the pitch mirrored), and in doubt it is the usual view: from behind and in the first person every turn of up to
-    130 degrees since the last word of the commands is right (180 while the view stays 8 degrees or more below the level); from the front, a turn
-    of more than 50 degrees within a tenth of a second (fewer near the level, which is 333 units above the middle) puts the pointer at a wrong
-    place for a few frames.
+    180 degrees since the last word of the commands is right (the whole picture lies 8 degrees or more below the level: PTR_PITCH); from the front,
+    a turn of more than 50 degrees within a tenth of a second (850 units; fewer near the upper edge) puts it at a wrong place for a few frames.
   - Its look (12-24f; the user: "마우스 포인터 좀 밋밋해. 홍련 보스전의 분위기에 맞게 새롭게 디자인해줘"): the broken-off front of a katana. While it lies on
     something to press, the steel brightens and the light on its edge swings open like a petal, over a tenth of a second (the display's opacity,
     which the client moves smoothly).
@@ -122,7 +121,7 @@ PTR_PAINT_FILE = 'assets/rlk/shaders/include/pointer_paint.glsl'
 CORNER_FILE = 'assets/minecraft/shaders/core/position_tex_color.fsh'
 BAND_FILE = 'assets/minecraft/shaders/core/gui.vsh'
 UNIT = TAN / 540                                        # the pointer is drawn in units: pixels of a picture 1080 lines high (tools/pointer_paint.py)
-PTR_PER_DEG = 0.012                                     # one degree of turning (9.3 units: about 1.4 for one count of the mouse at the normal sensitivity)
+PTR_PER_DEG = 0.022                                     # one degree of turning (17 units: about 2.5 for one count of the mouse at the normal sensitivity)
 PTR_HIGH, PTR_ASCENT = 10, 8                            # its cell in font units
 # its display (scale 1) stands PTR_FAR blocks before the room's eye; what its data say (player/ptr/show): translation x, y = the pointer's place,
 # PTR_B blocks for a degree of turning; z = how far the view's yaw is ahead of it (stopped at an edge), PTR_YAW_B for a degree. The glyph comes
@@ -130,7 +129,7 @@ PTR_HIGH, PTR_ASCENT = 10, 8                            # its cell in font units
 # more numbers: how far the pitch is ahead (green, PTR_MID = 0, degrees) and how far the yaw turns on until the next word (blue, PTR_MID = 0,
 # PTR_LEAD degrees each). text_opacity: usual .. lit
 PTR_FAR, PTR_B, PTR_YAW_B, PTR_MARK, PTR_SELF, PTR_MID, PTR_LEAD, PTR_LIT = 6.2, 0.01, 0.001, 250, 249, 128, 4, (130, 250)
-PTR_PITCH = 36                                          # the pitch of the view while the pointer is in the middle (player/ptr/on); the lower edge has to stay above 90
+PTR_PITCH = 42                                          # the pitch of the view while the pointer is in the middle (player/ptr/on): the picture spans 10 .. 70, below the level and above 90
 # the button's plate in font units (12-24e: 「 돌아가기 」 is 40 wide): left, right, height above its display's own place
 BTN_PLATE = (-20, 21, 10)
 

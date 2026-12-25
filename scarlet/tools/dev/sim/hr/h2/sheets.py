@@ -49,10 +49,10 @@ def lerp_keys(keys, t):
 
 # the actor's displacement from the stage origin (r, u, f), hr_design §4.2
 ACTOR_SHIFT = {
-    'intro': [(0, (0, 0, -6.0)), (20, (0, 0, -6.0)), (100, (0, 0, 0)), (1250, (0, 0, 0)), (1258, (0, 0, -0.3)), (1390, (0, 0, -0.3)),
-              (1400, (0, 0, 0))],
-    'cs1': [(0, (0, 0, 0)), (34, (0, 0, 0)), (44, (0, 0, -1.2)), (60, (0, 0, -1.2)), (80, (0, 0, 0)), (652, (0, 0, 0)),
-            (664, (0, 0, -0.5)), (694, (0, 0, -0.5)), (716, (0, 0, 0))],
+    'intro': [(0, (0, 0, -6.0)), (20, (0, 0, -6.0)), (149, (0, 0, 1.4)), (150, (0, 0, -4.9)), (240, (0, 0, 0)), (943, (0, 0, 0)),
+              (944, (0, 0, -1.6)), (973, (0, 0, 0)), (1722, (0, 0, 0)), (1730, (0, 0, -0.3)), (1862, (0, 0, -0.3)), (1872, (0, 0, 0))],
+    'cs1': [(0, (0, 0, 0)), (34, (0, 0, 0)), (44, (0, 0, -1.2)), (60, (0, 0, -1.2)), (80, (0, 0, 0)), (687, (0, 0, 0)),
+            (699, (0, 0, -0.5)), (729, (0, 0, -0.5)), (751, (0, 0, 0))],
     'repel': [(0, (0, 0, 0)), (30, (0, 0, 0)), (36, (0, 0, 0.5)), (62, (0, 0, 0.5)), (68, (0, 0, 1.8)), (132, (0, 0, 1.8)),
               (139, (0, 0, 0))],
     'last': [(0, (0, 0, 0))],
@@ -61,17 +61,17 @@ ACTOR_SHIFT = {
                (150, (0, 0, 1.0)), (188, (0, 0, 2.5)), (304, (0, 0, 2.5)), (310, (0, 0, 1.9)), (315, (0, 0, 1.45)),
                (328, (0, 0, 0))],          # (round W: the exchange on the ground at 2.5, pushed off to 1.9, backs off home by 328)
 }
-ACTOR_POSE = {'cs1': [(664, 694, 'kneel')], 'ending': [(104, 116, 'crouch')]}
+ACTOR_POSE = {'cs1': [(699, 729, 'kneel')], 'ending': [(104, 116, 'crouch')]}
 # her posture per beat (her body position is the sequence's own; the clip gives the pose)
 HER_POSE = {
-    'intro': [(0, 800, 'sit'), (1230, 1234, 'crouch'), (1258, 1290, 'crouch')],
+    'intro': [(0, 1108, 'sit'), (1698, 1702, 'crouch'), (1726, 1758, 'crouch')],
     'cs1': [],
     'repel': [(101, 133, 'lie')],
     'ending': [(0, 10, 'lie'), (334, 340, 'crouch')],
     'last': [],
 }
 HEAD = {'stand': 1.73, 'sit': 1.37, 'crouch': 1.05, 'kneel': 1.0}   # the rig's head anchor: standing 1.73, seated 1.37
-ROCK_UNTIL = 1052           # CS0: the seat rock is there until she steps off it
+ROCK_UNTIL = 1478           # CS0: the seat rock is there until she steps off it
 
 
 def pose_of(table, name, t):
@@ -165,7 +165,7 @@ def head_of(pos, yaw, posture):
 VIS_MIN = 0.5               # a subject's stand-in must show at least half of what it would with nothing before it
 NEAR_MIN = 0.3              # the lens is never nearer than this to a figure
 CLOSE = ('I8', 'I9', 'I13')     # ... but in these on purpose: with her eyes, over her shoulder, her face alone
-HANDS = ('I7',)             # her hands: her head is out of the picture on purpose
+HANDS = ()                  # shots of her hands alone: her head is out of the picture on purpose
 FIELD_PLANTS = ('minecraft:short_dry_grass', 'minecraft:tall_dry_grass', 'minecraft:crimson_roots')
 PLANT_NEAR = 0.5            # a plant of the field nearer than this to the lens always counts as hiding
 

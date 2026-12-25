@@ -6,7 +6,7 @@
 
 <debug dp>   the rig builder's --debug-dp folder (hr_dbg/<clip>/<t>, hr_dbg/avatar)
 <roots.json> her root per sequence tick: `node tools/dev/sim/hr/cine/roots.mjs > roots.json` (scarlet_cine.mjs rootAt)
-The shot tables below are hr_design.md §3 (eye -> look per shot; frames ST = the stage, HR = her body, W = a stage point given
+The shot tables below are the first plan of hr_design.md §3, on its clock (what is built: built_shots.py) (eye -> look per shot; frames ST = the stage, HR = her body, W = a stage point given
 directly). World of the render: the stage origin at 0 0 0, f = +Z, r = -X, u = +Y. The actor is a stand-in: the debug avatar
 (Skirk's idle pose) at the stage origin + the shift of hr_design.md §4.2, facing +f; it does not play H3's clips. Contact points
 (§4.3) are drawn as markers with --markers. Renderer: az/understand/rigtech_render.py (this copy of tools/dev/sim).
@@ -108,7 +108,7 @@ CONTACTS = {
  'ending': [(52, 52, 'KG', (0, 2.05, 2.35)), (56, 80, 'KE2', (0, 1.5, 2.1)), (190, 204, 'KE5', (0, 1.5, 3.25)), (228, 228, 'KA1', (0, 6.9, 2.55)),
             (262, 262, 'KA2', (0, 7.3, 2.6)), (286, 286, 'KA3', (0, 6.8, 2.5)), (298, 304, 'KA4', (0, 6.9, 2.6))],
 }
-CLIP_OF = {'intro': lambda t: ('intro', t) if t < 1290 else ('intro_end', t - 1290), 'cs1': lambda t: ('cs1', t), 'repel': lambda t: ('repel', t),
+CLIP_OF = {'intro': lambda t: ('intro', t) if t < 1758 else ('intro_end', t - 1758), 'cs1': lambda t: ('cs1', t), 'repel': lambda t: ('repel', t),
            'ending': lambda t: ('ending', t)}
 
 
@@ -201,7 +201,7 @@ def main():
             elif not a.no_actor:
                 sh = actor_shift(a.seq, t); w = world(sh)
                 lines += [l.replace('~1.4 ~ ~', f'{w[0]:.3f} {w[1]:.3f} {w[2]:.3f}') for l in av]
-            if a.seq == 'intro' and t < 1052:
+            if a.seq == 'intro' and t < 1478:
                 sw = world((0, 0, 20.73))
                 # the seat stone stands where she sat (its long side across the stage axis); drawn turned as she sat (yaw 0)
                 lines += [l.replace('~ ~ ~', f'{sw[0]:.3f} {sw[1]:.3f} {sw[2]:.3f}') for l in seat if 'tuff' in l]

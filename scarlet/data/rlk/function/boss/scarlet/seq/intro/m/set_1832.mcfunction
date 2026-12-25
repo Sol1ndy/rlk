@@ -1,0 +1,2 @@
+# The set at tick 1832 (@s = the body).
+summon minecraft:text_display 882.157 202.636 20.073 {Tags:["rlk_room","rlk_mb_aux","rlk_hr_in","rlk_hr_in_g1846","rlk_hr_in_213"],Rotation:[17.11f,6.49f],teleport_duration:2,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,view_range:3f,brightness:{sky:15,block:15},text:{text:"\ue214",font:"rlk:intro",color:"white",shadow_color:0},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,-0.06976f,0.99756f],scale:[0.06f,0.06f,1f],right_rotation:[0f,0f,0f,1f]}}

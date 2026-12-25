@@ -484,7 +484,7 @@ CAM_EYE = 0.0                                                          # a displ
 CAM_BACK = 4.0                                                         # the F5 pull-back of a non-living camera entity (b)
 CAM_GRID = 360.0 / 256.0                                               # the rotation step that reaches the client (1.40625)
 CAM_SEG_MAX = 59                                                       # teleport_duration is clamped to 0..59
-CAM_FNS = ('spawn', 'spawn_at', 'fix', 'home', 'still', 'ready', 'hold', 'release', 'kill', 'text')
+CAM_FNS = ('spawn', 'spawn_at', 'fix', 'float', 'home', 'still', 'ready', 'hold', 'release', 'kill', 'text')
 CAM_NEW = ('#mbCamN', 'mb')                                            # 1: 없어진 카메라를 다시 만들었다 (mboss/cam/anew); 모듈이 보고 0 으로
 CAM_RESEND = ('#mbCamRe', 'mb')                                        # ticks left in which the camera is re-sent for real
 CAM_RESEND_HOLD = 3                                                    # ... at the start of every hold
@@ -551,9 +551,10 @@ def cam_req(live=None):
 
 
 def cam(call, **macro):
-    """function rlk:mboss/cam/<spawn | spawn_at {id} | fix | home | still {s} | ready | kill | release> (hold is rlk:tick's; release: @s = a player,
+    """function rlk:mboss/cam/<spawn | spawn_at {id} | fix | float | home | still {s} | ready | kill | release> (hold is rlk:tick's; release: @s = a player,
     idempotent; spawn_at {id:1|2}: camera id for the viewpoint at the execution position looking along the execution
-    rotation; fix: @s = a camera placed AT a viewpoint and aimed: the rotation onto the grid, then CAM_BACK forward; home, still, ready: the
+    rotation; fix: @s = a camera placed AT a viewpoint and aimed: the rotation onto the grid, then CAM_BACK forward; float: @s = a camera just
+    teleported to its own place: its rotation reaches the client as it is, not on the grid; home, still, ready: the
     scene's way back into play, at the actor's feet, turned as the actor (home: @s = the live camera; still {s}: 1 = the sword on the back))."""
     assert call in CAM_FNS and call != 'hold', call
     if call == 'spawn_at':

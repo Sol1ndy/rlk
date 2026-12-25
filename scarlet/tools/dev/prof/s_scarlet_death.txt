@@ -15,7 +15,8 @@ con scoreboard players get #mbOn mb
 input j
 wait 25
 input -
-wait 100
+until 400 if score #ph hr matches 1
+wait 40
 mark die
 con execute as Bot run function rlk:player/die
 wait 150

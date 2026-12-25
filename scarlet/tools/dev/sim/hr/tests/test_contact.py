@@ -186,7 +186,7 @@ sys.path.insert(0, str(DP / 'tools'))
 from mboss_scarlet import api as HA  # noqa: E402
 GAP = HA.CINE_GAP
 GAP_MIN = GAP['min']
-PAIRS = [('intro', 'cs0', 0), ('intro_end', 'cs0', 1290), ('cs1', 'cs1', 0), ('repel', 'repel', 0), ('last', 'last', 0), ('ending', 'ending', 0)]
+PAIRS = [('intro', 'cs0', 0), ('intro_end', 'cs0', 1758), ('cs1', 'cs1', 0), ('repel', 'repel', 0), ('last', 'last', 0), ('ending', 'ending', 0)]
 
 
 def _segd(a0, a1, b0, b1, n=12):

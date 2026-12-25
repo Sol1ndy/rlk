@@ -27,7 +27,6 @@ function rlk:boss/scarlet/rig/play/last
 scoreboard players set #sqdone hr 0
 scoreboard players set #sq_h hr 0
 scoreboard players set #mbCamN mb 0
-scoreboard players set #sq_skd hr 0
 scoreboard players set @a[tag=player] hudHold 2
 title @a[tag=player] actionbar ""
 function rlk:boss/scarlet/seq/last/lock

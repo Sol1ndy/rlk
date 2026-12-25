@@ -953,7 +953,7 @@ def skip_run(name, at, keys=('jump',), sneak=False, beat=None, beat_dt=0):
 
 
 HOLD = 20                   # ticks the jump key is held (rlk:view/skip/tick)
-SK_LAND = {'intro': 1435, 'cs1': 715, 'repel': 143, 'last': 139, 'ending': 1383}     # the tick a skipped scene lands in (seq.land_tick; test_seq S7 checks them)
+SK_LAND = {'intro': 1757, 'cs1': 600, 'ending': 1257}     # the tick a skipped scene lands in: the one before its last part (api.SKIP_TO; test_seq S7 checks them)
 
 
 def skip():

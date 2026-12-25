@@ -1,5 +1,5 @@
-// The phase change (cs1), 604 .. 649: a petal comes in from the upper left, tumbles past the lens, opens and grows before the picture, which goes out of
-// focus behind it; a line of light grows along its fold. u = ticks before the cut (0 = tick 650, cs1_cut takes over there). p = picture heights from the
+// The phase change (cs1), 639 .. 684: a petal comes in from the upper left, tumbles past the lens, opens and grows before the picture, which goes out of
+// focus behind it; a line of light grows along its fold. u = ticks before the cut (0 = tick 685, cs1_cut takes over there). p = picture heights from the
 // middle of the picture, y up. The curves are piecewise tables over u. The petal's picture: phase.py (alpha = distance to the outline).
 //   -46 .. -42  out of focus, close to the lens, from the upper left     -42 .. -28  tumbling, seen from its edge     -28 .. -23  it opens
 //   -33 .. -26  the picture behind goes out of focus and turns a cold blue (cs1_back_a, _b; frozen from -26 on)     -9 .. 0  the line of light

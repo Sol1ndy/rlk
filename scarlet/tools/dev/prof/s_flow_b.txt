@@ -29,7 +29,8 @@ input j
 wait 40
 input -
 con scoreboard players get #sq hr
-wait 60
+until 400 if score #ph hr matches 1
+wait 20
 con scoreboard players get #sq hr
 con scoreboard players get #mbLive mb
 con scoreboard players get #spOn mb
@@ -59,7 +60,8 @@ input j
 wait 40
 input -
 con scoreboard players get #sq hr
-wait 60
+until 400 if score #ph hr matches 1
+wait 20
 mark kill
 con execute as Bot run function rlk:dev/refill_one
 con function rlk:boss/test/kill

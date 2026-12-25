@@ -1,5 +1,5 @@
 # CS1 (the next decision after the 60 % floor hit; @s = body): invulnerable until the end of the repel / the G1 fail,
-# cine (every boss hit on the player refused) 0-720, the P1 hazards cancelled, the boss bars off (the bars hook
+# cine (every boss hit on the player refused) 0-755, the P1 hazards cancelled, the boss bars off (the bars hook
 # draws nothing while #hud 0), the floor -> 5 %; a pending break is dropped (bal 3); the sequence cs1.
 function rlk:boss/scarlet/core/cancel_d
 kill @e[tag=rlk_hr_p]

@@ -4,8 +4,6 @@
 kill @e[type=minecraft:marker,tag=rlk_hr_stage]
 kill @e[type=minecraft:marker,tag=rlk_hr_stage2]
 scoreboard players set #sq_h hr 0
-function rlk:view/skip/off
-scoreboard players set #sq_skd hr 0
 scoreboard players set #mbNoLeash mb 0
 execute if entity @a[tag=player,tag=rlk_mb_camh] if entity @e[type=minecraft:marker,tag=rlk_mb_camp,limit=1] run return 0
 function rlk:mboss/cam/kill

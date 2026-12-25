@@ -148,16 +148,19 @@ ok = to(s, lambda s: ph(s) == PH['a13'], L['lead_re'] + 5)
 ck('... then G2 again with 5/5', ok and H.hr(s, '#gau') == api.GAUGE['max'], H.hr(s, '#gau'))
 
 # ---------------------------------------------------------------------------------------------- the skips
-# 12-24f: every locked scene, up to its last ticks. A skip shows the scene as it is 5 ticks before it hands the player back, the rest is the scene's own end (the tests set #skp hr = the tick to skip at)
-BACK = 5
-NEXT = {'intro': lambda s: ph(s) == PH['p1'], 'cs1': lambda s: ph(s) == PH['lead60'], 'repel': lambda s: ph(s) == PH['p2']}
-for tid, name, at in ((36, 'cs1', 100), (35, 'intro', 100), (42, 'repel', 60)):
+# 12-24h: the scenes of api.SKIP_TO go to their last part and play on from there (the tests set #skp hr = the tick to skip at); the counters after the gauntlets cannot be skipped
+NEXT = {'intro': lambda s: ph(s) == PH['p1'] and not H.hr(s, '#sqn'), 'cs1': lambda s: ph(s) == PH['lead60'], 'ending': lambda s: (H.hr(s, '#sqdone') or 0) == 1}
+for tid, name in ((36, 'cs1'), (35, 'intro'), (44, 'ending')):
     s = fresh()
     H.test_id(s, tid)
-    ok = to(s, lambda s: H.hr(s, '#sq_skd') == 99, 400)
-    ck(f'test {tid}: {name} skipped at its tick {at} -> #sq {L[name] - BACK}', ok and H.hr(s, '#sqn') == S.SEQ_ID[name] and H.hr(s, '#sq') == L[name] - BACK, (H.hr(s, '#sqn'), H.hr(s, '#sq')))
-    H.run_h1(s, BACK)
-    ck(f'... and {BACK} ticks later is its end', NEXT[name](s) or H.hr(s, '#sqn') == 0, (ph(s), H.hr(s, '#sqn'), H.hr(s, '#sq')))
+    part, end = api.SKIP_TO[name], L[name] + (api.END_TAIL['len'] if name == 'ending' else 0)
+    ok = to(s, lambda s: H.hr(s, '#sq_skd') == 2, 400)
+    ck(f'test {tid}: {name} skipped at its tick 100 -> #sq {part - 1}', ok and H.hr(s, '#sqn') == S.SEQ_ID[name] and H.hr(s, '#sq') == part - 1, (H.hr(s, '#sqn'), H.hr(s, '#sq'), H.hr(s, '#sq_skd')))
+    H.run_h1(s, 1)
+    ck(f'... its last part begins ({part})', H.hr(s, '#sqn') == S.SEQ_ID[name] and (H.hr(s, '#sq'), H.hr(s, '#sq_skd')) == (part, 99) and not NEXT[name](s), (H.hr(s, '#sq'), H.hr(s, '#sq_skd')))
+    t1 = s.t
+    ok = to(s, NEXT[name], end - part + 5)
+    ck(f'... and plays to its end ({end - part} t)', ok and abs(s.t - t1 - (end - part)) <= 1, (s.t - t1, ph(s), H.hr(s, '#sqn'), H.hr(s, '#sq')))
 s = fresh(intro=True)
 pl = s.player()
 H.run_h1(s, 30)
@@ -167,9 +170,9 @@ ck('CS0: sneak held 24 t skips nothing', H.hr(s, '#sqn') == S.SEQ_ID["intro"] an
 pl.data['sneak'] = 0
 pl.data['jump'] = 1
 H.run_h1(s, 21)
-ck(f'CS0: the jump key held 20 t skips to its end', H.hr(s, '#sq') == L['intro'] - BACK, H.hr(s, '#sq'))
+ck(f'CS0: the jump key held 20 t skips to its last part', H.hr(s, '#sq') == api.SKIP_TO['intro'] - 1, H.hr(s, '#sq'))
 pl.data['jump'] = 0
-ok = H.until_h1(s, lambda s: ph(s) == PH['p1'] and (H.mb(s, '#mbSt') or 0) == 1, BACK + 4)
+ok = H.until_h1(s, lambda s: ph(s) == PH['p1'] and (H.mb(s, '#mbSt') or 0) == 1, L['intro'] - api.SKIP_TO['intro'] + 5)
 ck('... and control comes at its end', ok)
 
 # ---------------------------------------------------------------------------------------------- pause / reload (§3.6)
@@ -188,6 +191,17 @@ pause(s)
 ck('a pause in CS1: at resume its end state = lead60 from 0 (crimson asked, bars on, gauge 5/5)',
    (ph(s), H.hr(s, '#sqn'), s.sc('#mbBarOff', 'mb'), H.hr(s, '#gau')) == (PH['lead60'], S.SEQ_ID['lead60'], 0, api.GAUGE['max'])
    and (H.hr(s, '#sq') or 0) <= 2, (ph(s), H.hr(s, '#sqn'), H.hr(s, '#sq')))
+s = fresh()
+H.test_id(s, 36)
+H.run_h1(s, 50)
+pause(s)
+ck('a pause in test 36 before its skip: the skip tick goes with CS1 (the ending later is not skipped by it)', (ph(s), H.hr(s, '#skp')) == (PH['lead60'], 0), (ph(s), H.hr(s, '#skp')))
+s = fresh()
+H.test_id(s, 35)
+H.run_h1(s, 50)
+pause(s)
+ck('a pause in the replayed entrance (test 35): the replay ends, the fight goes on', (ph(s), *(H.hr(s, k) for k in ('#rp', '#sqn', '#skp', '#inv'))) == (PH['p1'], 0, 0, 0, 0),
+   (ph(s), *(H.hr(s, k) for k in ('#rp', '#sqn', '#skp', '#inv'))))
 s = fresh()
 H.test_id(s, 24)
 c0, m = hp(s)

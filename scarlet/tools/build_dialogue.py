@@ -52,7 +52,7 @@ WIDEST = 340.0                                      # a page wider than this nee
 RED = 252                                           # the mark
 PART = {'ground': 0, 'line': 1, 'line_shadow': 2, 'name': 3, 'lotus': 4, 'rule': 5, 'name_shadow': 6}
 STEPS = 4                                           # ticks (and opacity steps) of the fade in and of the fade out
-KEEP_GAP = 10                                       # the next line starts within so many ticks after this one's time: this one stays until then
+KEEP_GAP = 8                                        # the next line starts within so many ticks after this one's time: this one stays until then (9 and 10; at half a second, 6 and 7, the footage shows the picture without a line)
 SND = 'playsound minecraft:block.note_block.hat voice @s ~ ~ ~ 0.3 1 0'      # every second letter
 
 GLSL = {

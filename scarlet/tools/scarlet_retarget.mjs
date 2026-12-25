@@ -88,7 +88,7 @@ const same = (a, b) => a && b && Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] -
 export const hatSpotOf = hwP => (HAT_SOURCE.find(([v]) => same(v, hwP)) || [])[1] || null;
 
 // ---- the channel retarget ------------------------------------------------------------------------------------------------------
-const SEAT_CLIP = 'intro', SEAT_END = [792, 806];      // H2c 11-11: the 1290-t intro (she stands up on the rock 792-820)
+const SEAT_CLIP = 'intro', SEAT_END = [1108, 1122];    // she stands up on the rock 1108-1136
 export function retarget(p, clip, t) {
   const o = {...p};
   const lf = clamp01(p.lf || 0);
@@ -203,8 +203,8 @@ function asideFeet(o, t) {
 export const PATCHES = [
   {id: 'KNEEL-K', clip: 'kipup', in: [6, 8], out: [10, 12], set: KNEEL, why: 'the floor pickup of the hat on the right knee'},
   {id: 'KNEEL-K-B', clip: 'kipup', in: [3, 8], out: [10, 16], set: KNEEL_BLADE, why: 'the sword out at her left through the kneel (5- / 6-tick ramps: no whip)'},
-  {id: 'SIP', clip: 'intro', in: [596, 602], out: [644, 660], set: {wLip: 1}, why: 'the cup at her lips (H2c 11-11: the 1290-t intro)'},
-  {id: 'IAI-E', clip: 'intro_end', in: [58, 62], out: [66, 69], add: {tor: [0, IAI_DELTA, 0], head: [0, -IAI_DELTA, 0]},
+  {id: 'SIP', clip: 'intro', in: [877, 883], out: [928, 944], set: {wLip: 1}, why: 'the cup at her lips'},
+  {id: 'IAI-E', clip: 'intro_end', in: [60, 64], out: [68, 71], add: {tor: [0, IAI_DELTA, 0], head: [0, -IAI_DELTA, 0]},
     why: 'the cross-draw reach to the hip hilt (H2c 11-11: intro_end draws from the hip)'},
   {id: 'SH0', clip: SHEATHE.clip, in: [SHEATHE.t0 + 1, SHEATHE.t0 + 1], out: [SHEATHE.out, SHEATHE.out], sh0: true, why: 'the sheathe entry on the new scabbard axis (SH0\')'},
   {id: 'A10-HIGH', clip: 'a10', in: [4, 8], out: [19, 20], set: A10_HIGH,

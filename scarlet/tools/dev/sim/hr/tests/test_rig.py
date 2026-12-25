@@ -72,7 +72,7 @@ datapack; S2b takes it over with the manifest, api.HANDOVER).
              non-cut switch; strings: idle t0 >= 0.005 outside the head's outer layer
   angles     node tools/scarlet_retarget.mjs --dump all: every angle channel == the source outside the declared patches
   retarget   every correction within its bound, IK stretch <= 1.0005, contact shortfalls per kind (the per-clip table printed)
-  couplings  cs1 has no petal cards from 560 on (the petal is a screen effect); seq.S0 / SWORD_R == api / manifest
+  couplings  cs1 has no petal cards from 595 on (the petal is a screen effect); seq.S0 / SWORD_R == api / manifest
   cine       (HI: hr_design §4.1, test_cine.py's versions on this replay) the 8 clips authored from tools/scarlet_cine.mjs, no
              placeholder, the hat / sword / scabbard / prop states at the §4.1 ticks, the §4.1 hand-overs (last 140 -> ending 0,
              repel 140 -> idle2, the lead-ins -> g_brim), the lethal kick's seam under the ending's
@@ -831,7 +831,7 @@ check('hats: kipup goes world -> hand (crouch) -> worn', seq_h[0] == HATS.index(
 # (HI, hi_todo 11) the small items lane H2c reported in its own clips, not cheap to fix (the rig compiler's 1-tick reappearance key,
 # a fast hat flight / the put-on snap, two contacts on one hand): each is accepted at its clip and ticks up to the bound measured
 # at HI, printed as reported; anything else, or more than the bound, still fails
-KNOWN = {'hilt_pivot': {('intro', 787): .025, ('intro', 788): .025},           # the sheathed hilt 1-2 cm off the scabbard pivot
+KNOWN = {'hilt_pivot': {('intro', 1097): .025, ('intro', 1098): .025},           # the sheathed hilt 1-2 cm off the scabbard pivot
          'jump': {('repel', 84): .38, ('repel', 139): .20},                    # the hat thrown off in the throw / set back on
          # (HF-B, HB-01: the throw is now head first over the actor's shoulder, turning her 10 degrees a tick at 82-86; the worn hat
          # already moves 0.27-0.41 b a tick at 79-83, and on its first flying tick the hatPush guard lifts it 0.37 b clear of her
@@ -884,17 +884,17 @@ ST_ = {c: states(c) for c in CINE + ['idle', 'idle2']}
 # the hat / sword / scabbard / prop states the clips key at the contract's ticks (hr_design §4.1; test_cine.py `states`)
 SC_ = ST_
 st_rows = [
-    ('cs1 sheathed 200-639, in her hand from 640', span_of(SC_['cs1'], 'Sw', 'sheathed') == (200, 639) and SC_['cs1'][640].get('Sw') == 'hand'),
-    ('cs1 the bottle in hand 216-499', span_of(SC_['cs1'], 'Bo', 'hand') == (216, 499)),
+    ('cs1 sheathed 235-674, in her hand from 675', span_of(SC_['cs1'], 'Sw', 'sheathed') == (235, 674) and SC_['cs1'][675].get('Sw') == 'hand'),
+    ('cs1 the bottle in hand 251-534', span_of(SC_['cs1'], 'Bo', 'hand') == (251, 534)),
     ('cs1 the hat off 240, on 258', span_of(SC_['cs1'], 'Hat', 'hand') == (240, 257) and SC_['cs1'][258].get('Hat') == 'worn'),
     ('the scabbard at the hip outside the ending', all(s_.get('Sc') == 'hip' for c in ('intro', 'intro_end', 'cs1', 'repel', 'lead60', 'lead5', 'lead_re')
                                                        for s_ in SC_[c])),
     ('repel hat off 84, taken up 131, on 139', span_of(SC_['repel'], 'Hat', 'world') == (84, 130) and span_of(SC_['repel'], 'Hat', 'hand') == (131, 138)
      and SC_['repel'][139].get('Hat') == 'worn'),
-    ('intro the bottle 326-423, the cup to 711', span_of(SC_['intro'], 'Bo', 'hand') == (326, 423) and span_of(SC_['intro'], 'Cu', 'hand') == (0, 711)),
-    ('the sword sheathed through the intro (a hand\'s width out 764-786), drawn at intro_end 66',
-     all(s_.get('Sw') == 'sheathed' for i, s_ in enumerate(SC_['intro']) if not 764 <= i <= 786) and SC_['intro_end'][66].get('Sw') == 'hand'
-     and SC_['intro_end'][65].get('Sw') == 'sheathed'),
+    ('intro the bottle 537-654, the cup to 1016', span_of(SC_['intro'], 'Bo', 'hand') == (537, 654) and span_of(SC_['intro'], 'Cu', 'hand') == (0, 1016)),
+    ('the sword sheathed through the intro (a hand\'s width out 1074-1099), drawn at intro_end 68',
+     all(s_.get('Sw') == 'sheathed' for i, s_ in enumerate(SC_['intro']) if not 1074 <= i <= 1099) and SC_['intro_end'][68].get('Sw') == 'hand'
+     and SC_['intro_end'][67].get('Sw') == 'sheathed'),
     ('ending hat on at 20', SC_['ending'][0].get('Hat') == 'world' and SC_['ending'][19].get('Hat') == 'hand' and SC_['ending'][20].get('Hat') == 'worn'),
     ('ending sheathed at 452, the scabbard in hand from 388', SC_['ending'][451].get('Sw') == 'hand' and SC_['ending'][452].get('Sw') == 'sheathed'
      and span_of(SC_['ending'], 'Sc', 'hand') == (388, MAN['clips']['ending']['len'])),
@@ -1993,10 +1993,10 @@ if RET and DIMS:
     import importlib
     from mboss_scarlet import seq as _sq
     _sq = importlib.reload(_sq)
-    # the petal of the phase change is a screen effect (tools/post_fx/cs1_petal.fsh): no petal card is carried from 560 on
+    # the petal of the phase change is a screen effect (tools/post_fx/cs1_petal.fsh): no petal card is carried from 595 on
     k_ = lambda t: (DP / f'data/rlk/function/boss/scarlet/seq/cs1/k/{t}.mcfunction')     # noqa: E731
-    cards = [t for t in range(560, 721) if k_(t).exists() and any(tag in k_(t).read_text() for tag in _sq.PETAL)]
-    check('couplings: no petal card in cs1 from 560 on', not cards, str(cards[:6]))
+    cards = [t for t in range(595, 756) if k_(t).exists() and any(tag in k_(t).read_text() for tag in _sq.PETAL)]
+    check('couplings: no petal card in cs1 from 595 on', not cards, str(cards[:6]))
     if hasattr(_sq, 'S0'):                 # (the sword thrown to the player: the reward event, which the 홍련-only pack does not have)
         check(f'couplings: seq.S0 {_sq.S0} == api.ITEM_SWORD_SCALE == the manifest item_sword display scale',
               _sq.S0 == api.ITEM_SWORD_SCALE == MAN['item_sword']['display_scale'])

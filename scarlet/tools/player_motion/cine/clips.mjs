@@ -248,67 +248,68 @@ function toFK(tr, t, aR, sw, n = 2) { tr.hold(t - 1, 'aR', 'sw'); tr.at(t, {aR, 
 const stance = (root, R, L, {drop = .06, yaw = 0} = {}) => { const c = {root, ...feet(root, R, L), rot: [0, yaw, 0]}; return {...c, hip: flatHip({...REST, ...c}, drop)}; };
 
 // ============================================================================================================================
-// cs0: 1440 t (§3.1). Stands at f -6.0 under the arrival blindness 0-20; walks in 20-100 (0.075 b/t; a 16-tick cycle: the 24
-// of the design cannot plant a sole at this speed with these legs); stops, looks ahead 100-110; idle to 639; once more from f -1.6
-// to the mark 652-674 (I10: past the lens into the picture), lifts the head toward her 677-692, the weight forward 690-700; idle to
-// 1218; the head follows her leap 1223-1262, a guarded half step back 1254-1263 (f -0.3); raises the sword into a middle guard 1266-1286; steps forward to the mark 1390-1400; lowers into the
-// idle 1430-1440.
-const CS0_PLANTS = Array.from({length: 10}, (_, k) => 24 + 8 * k);
+// cs0: 1930 t (§3.1). Stands at f -6.0 under the arrival blindness; walks from 15 on (0.055 b/t; a 20-tick cycle) and is set back once, in step, at the
+// picture cut 150 (from f 1.4 to -4.95: behind the lens of I1 the way is longer than the arena's); at the mark 240, stands still by 258; idle to 929; once
+// more from f -1.6 to the mark 944-973 (I10: past the lens into the picture), lifts the head toward her 978-990, the weight forward 984-994; idle to
+// 1686; the head follows her leap 1691-1730, a guarded half step back 1722-1731 (f -0.3); raises the sword into a middle guard 1734-1754; steps forward to the
+// mark 1862-1872 (behind the lens); into the ready stance of play 1906-1922.
+const CS0_V = .055, CS0_CUT = 150, CS0_END = 240;
+const CS0_ROOT = t => (t < CS0_CUT ? -6 + CS0_V * (Math.max(15, t) - 15) : -CS0_V * Math.max(0, CS0_END - t));
+const CS0_PLANTS = Array.from({length: 23}, (_, k) => 20 + 10 * k).map(t => (t === CS0_CUT ? t - 1 : t));       // the foot of the cut is down a tick before it
 function cs0(tr) {
-  const v = .075, f0 = -6, rootAt = t => [0, 0, f0 + v * (t - 20)];
-  pose(tr, 0, {...standAt([0, 0, f0]), head: [-4, 0, 0], br: 1});
-  tr.hold(20, 'root'); tr.at(100, {root: O}, 'l');
-  step(tr, 'L', 20, 24, [-.11, rootAt(24)[2] + .3], .07);
-  CS0_PLANTS.slice(1).forEach((T, i) => { const side = i % 2 === 0 ? 'R' : 'L'; step(tr, side, T - 8, T, [side === 'R' ? (T === 96 ? .125 : .11) : -.11, rootAt(T)[2] + .3], .11); });
-  step(tr, 'L', 96, 102, [-.125, 0], .07);
-  tr.hold(20, 'hip', 'tor', 'aL', 'aR', 'head');
-  for (let t = 22; t <= 100; t += 2) {
-    const w = Math.min(1, (t - 20) / 4, (104 - t) / 8), a = 2 * Math.PI * (t - 24) / 16;
-    tr.at(t, {hip: [-.025 * Math.sin(a) * w, -(.0675 + .0175 * Math.cos(2 * a)) * w, 0], tor: [-3 * w, -5 * Math.cos(a) * w, 0],
-      aL: [3 - 16 * Math.cos(a) * w, 0, 7, 9 + 8 * w], aR: [8 + 5 * Math.cos(a) * w, 0, -7, 14], head: [-4 + 3 * w, 5 * Math.cos(a) * w, 0]}, 'l');
-  }
-  tr.at(106, {hip: [0, 0, 0], tor: [0, 0, 0], aL: ARM.lowL, aR: ARM.lowR, head: [1, 0, 0]}, 'o');
-  tr.at(110, {head: [-3, 0, 0]}, 'io');
-  // 640-674 (nobody sees the guest from 536 on) back to f -1.6, and from 652 on the last steps into the picture of I10, past the lens
-  const f1 = -1.6, w1 = t => [0, 0, f1 - f1 * Math.max(0, Math.min(1, (t - 652) / 22))];
-  tr.hold(639, 'root', 'fL', 'fR', 'hip', 'tor', 'aL', 'aR', 'head'); tr.at(640, {root: [0, 0, f1], fL: [-.125, 0, f1], fR: [.125, 0, f1]}, 'l');
-  tr.hold(652, 'root', 'hip', 'tor', 'aL', 'aR', 'head'); tr.at(674, {root: O}, 'l');
-  step(tr, 'L', 652, 658, [-.11, w1(658)[2] + .28], .09); step(tr, 'R', 657, 665, [.11, w1(665)[2] + .28], .1); step(tr, 'L', 664, 672, [-.12, .05], .1); step(tr, 'R', 671, 678, [.125, 0], .07);
-  for (let t = 654; t <= 676; t += 2) {
-    const w = Math.min(1, (t - 652) / 4, (678 - t) / 8), a = 2 * Math.PI * (t - 658) / 14;
-    tr.at(t, {hip: [-.025 * Math.sin(a) * w, -(.06 + .0175 * Math.cos(2 * a)) * w, 0], tor: [-3 * w, -5 * Math.cos(a) * w, 0], aL: [3 - 16 * Math.cos(a) * w, 0, 7, 9 + 8 * w], aR: [8 + 5 * Math.cos(a) * w, 0, -7, 14],
-      head: [-3 + 3 * w, 5 * Math.cos(a) * w, 0]}, 'l');
-  }
-  tr.at(680, {hip: O, tor: O, aL: ARM.lowL, aR: ARM.lowR}, 'o');
-  // 676-700 the guest looks up at her; the weight comes forward with a half step
-  tr.mv(677, 692, {head: [4, 0, 0]}, 'io');
-  step(tr, 'L', 690, 698, [-.125, .14], .05);
-  tr.mv(690, 700, {hip: [0, -.012, .06], tor: [-3, 0, 0]}, 'io');
-  // 1220-1262 the head follows her leap (10 b high); 1254-1263 a guarded half step back
-  tr.mv(1218, 1223, {wl: 1, look: [0, 1.7, 13.5]}, 'io');
-  tr.at(1230, {look: [0, 7.5, 12.2]}, 'o'); tr.at(1242, {look: [0, 11.0, 10.0]}, 'io'); tr.at(1262, {look: [0, 1.0, 6.5]}, 'i'); tr.at(1286, {look: [0, 1.6, 6.5]}, 'io');
+  const half = 5 * CS0_V, foot = (side, f) => ({['f' + side]: [side === 'R' ? .11 : -.11, 0, f]});
+  pose(tr, 0, {...standAt([0, 0, -6]), head: [-4, 0, 0], br: 1});
+  tr.hold(15, 'root'); tr.at(CS0_CUT - 1, {root: [0, 0, CS0_ROOT(CS0_CUT - 1)]}, 'l');
+  tr.at(CS0_CUT, {root: [0, 0, CS0_ROOT(CS0_CUT)]}, 'l').at(CS0_END, {root: O}, 'l');
+  const before = CS0_ROOT(CS0_CUT - 1) + CS0_V;                                                            // where the cut finds him
+  CS0_PLANTS.forEach((T, i) => {
+    const side = i % 2 ? 'R' : 'L', last = T === CS0_END, t0 = i ? T - (T === CS0_CUT - 1 ? 9 : 10) : 15;
+    step(tr, side, t0, T, last ? [-.125, 0] : [side === 'R' ? .11 : -.11, (T === CS0_CUT - 1 ? before : CS0_ROOT(T)) + half], i ? .1 : .07);
+    if (T === CS0_CUT - 1) { tr.hold(T, 'fL', 'fR'); tr.at(CS0_CUT, {...foot('R', CS0_ROOT(CS0_CUT) + half), ...foot('L', CS0_ROOT(CS0_CUT) - half)}, 'l'); }
+  });
+  step(tr, 'R', CS0_END - 1, CS0_END + 7, [.125, 0], .07);
+  tr.hold(15, 'hip', 'tor', 'aL', 'aR', 'head');
+  const walk = (t, w, a, x0) => tr.at(t, {hip: [-.025 * Math.sin(a) * w, -(.0625 + .0175 * Math.cos(2 * a)) * w, 0], tor: [-3 * w, -5 * Math.cos(a) * w, 0],
+    aL: [3 - 15 * Math.cos(a) * w, 0, 7, 9 + 8 * w], aR: [8 + 5 * Math.cos(a) * w, 0, -7, 14], head: [x0 + 3 * w, 5 * Math.cos(a) * w, 0]}, 'l');
+  for (let t = 16; t <= CS0_END + 4; t += 2) walk(t, Math.min(1, (t - 15) / 5, (CS0_END + 6 - t) / 8), 2 * Math.PI * (t - 20) / 20, -4);
+  tr.at(252, {hip: [0, 0, 0], tor: [0, 0, 0], aL: ARM.lowL, aR: ARM.lowR, head: [1, 0, 0]}, 'o');
+  tr.at(258, {head: [-3, 0, 0]}, 'io');
+  // 930-973 (nobody sees the guest from 786 on) back to f -1.6, and from 944 on the last steps into the picture of I10, past the lens
+  const f1 = -1.6, w1 = t => [0, 0, f1 - f1 * Math.max(0, Math.min(1, (t - 944) / 29))];
+  tr.hold(929, 'root', 'fL', 'fR', 'hip', 'tor', 'aL', 'aR', 'head'); tr.at(930, {root: [0, 0, f1], fL: [-.125, 0, f1], fR: [.125, 0, f1]}, 'l');
+  tr.hold(944, 'root', 'hip', 'tor', 'aL', 'aR', 'head'); tr.at(973, {root: O}, 'l');
+  step(tr, 'L', 944, 951, [-.11, w1(951)[2] + .27], .08); step(tr, 'R', 950, 961, [.11, w1(961)[2] + .27], .1); step(tr, 'L', 960, 971, [-.12, .05], .1); step(tr, 'R', 970, 979, [.125, 0], .07);
+  for (let t = 946; t <= 978; t += 2) walk(t, Math.min(1, (t - 944) / 4, (980 - t) / 8), 2 * Math.PI * (t - 951) / 20, -3);
+  tr.at(982, {hip: O, tor: O, aL: ARM.lowL, aR: ARM.lowR}, 'o');
+  // 978-994 the guest looks up at her; the weight comes forward with a half step
+  tr.hold(978, 'head'); tr.at(990, {head: [4, 0, 0]}, 'io');
+  step(tr, 'L', 984, 992, [-.125, .14], .05);
+  tr.mv(984, 994, {hip: [0, -.012, .06], tor: [-3, 0, 0]}, 'io');
+  // 1688-1730 the head follows her leap (10 b high); 1722-1731 a guarded half step back
+  tr.mv(1686, 1691, {wl: 1, look: [0, 1.7, 13.5]}, 'io');
+  tr.at(1698, {look: [0, 7.5, 12.2]}, 'o'); tr.at(1710, {look: [0, 11.0, 10.0]}, 'io'); tr.at(1730, {look: [0, 1.0, 6.5]}, 'i'); tr.at(1754, {look: [0, 1.6, 6.5]}, 'io');
   const R1 = [0, 0, -.3], g = readyAt(R1, {drop: .05, yaw: -10});
-  tr.mv(1254, 1262, {root: R1}, 'io');
-  step(tr, 'L', 1254, 1259, [g.fL[0], g.fL[2]], .06);
-  step(tr, 'R', 1259, 1263, [g.fR[0], g.fR[2]], .04);
-  tr.mv(1254, 1263, {hip: g.hip, rot: g.rot, tor: [-4, 4, 0], kR: g.kR, kL: g.kL}, 'io');
-  // 1266-1286 the sword comes up into a middle guard
-  toIK(tr, 1266, 2);
-  tr.mv(1268, 1286, {hR: g.hR, bd: g.bd, bn: g.bn, pR: g.pR, aL: ARM.balL, tor: g.tor, br: .4}, 'io');
-  // 1390-1400 steps forward to the mark, the guard held
+  tr.mv(1722, 1730, {root: R1}, 'io');
+  step(tr, 'L', 1722, 1727, [g.fL[0], g.fL[2]], .06);
+  step(tr, 'R', 1727, 1731, [g.fR[0], g.fR[2]], .04);
+  tr.mv(1722, 1731, {hip: g.hip, rot: g.rot, tor: [-4, 4, 0], kR: g.kR, kL: g.kL}, 'io');
+  // 1734-1754 the sword comes up into a middle guard
+  toIK(tr, 1734, 2);
+  tr.mv(1736, 1754, {hR: g.hR, bd: g.bd, bn: g.bn, pR: g.pR, aL: ARM.balL, tor: g.tor, br: .4}, 'io');
+  // 1862-1872 steps forward to the mark, the guard held
   const g0 = readyAt(O, {drop: .05, yaw: -10});
-  tr.mv(1390, 1400, {root: O, hR: g0.hR}, 'io');
-  step(tr, 'R', 1390, 1395, [g0.fR[0], g0.fR[2]], .08);
-  step(tr, 'L', 1395, 1400, [g0.fL[0], g0.fL[2]], .08);
-  // 1416-1432 into the ready stance of play, still from there on
-  toPlay(tr, 1416, 1432);
+  tr.mv(1862, 1872, {root: O, hR: g0.hR}, 'io');
+  step(tr, 'R', 1862, 1867, [g0.fR[0], g0.fR[2]], .08);
+  step(tr, 'L', 1867, 1872, [g0.fL[0], g0.fL[2]], .08);
+  // 1906-1922 into the ready stance of play, still from there on
+  toPlay(tr, 1906, 1922);
 }
 
 // ============================================================================================================================
-// cs1: 720 t (§3.2). ready 0-6; guard up 6-10; the cut on the blade at K1 at 10 (two hands, the knees and elbows give 10-14);
+// cs1: 755 t (§3.2). ready 0-6; guard up 6-10; the cut on the blade at K1 at 10 (two hands, the knees and elbows give 10-14);
 // lock 10-30, pushing 24-30; the shove 30-34; slides back 34-44 (f -1.2), the feet dragging; recovers, steps forward 60-82;
-// into a crouch, rises 86-114, stands to 340; the flick that refuses the offer 344-384; at 641, off screen, stands with the feet apart and the
-// sword low (the field shot), held to 702; two short steps into the idle, at 720.
+// into a crouch, rises 86-114, stands to 375; the flick that refuses the offer 379-419; at 676, off screen, stands with the feet apart and the
+// sword low (the field shot), held to 737; two short steps into the idle, at 755.
 function cs1(tr) {
   const rdy = readyAt(O);
   pose(tr, 0, rdy);
@@ -346,24 +347,24 @@ function cs1(tr) {
   step(tr, 'L', 96, 104, [-.125, 0], .05); step(tr, 'R', 105, 112, [.125, 0], .05);
   toIdleArms(tr, 88, 116, O);
   tr.at(122, {br: 1}, 'l');
-  // 342-384 the offer refused: a breath in, the shoulder drops back (342-350, the blade drawn level across the body), one flick up past the
-  // face (351-358, the point from her side over to the other), the arm runs on (361) and comes down easily, the chin up
-  tr.mv(340, 349, {tor: [-3, 13, 0], head: [4, -12, 0]}, 'io');
-  toIK(tr, 342, 2);
+  // 377-419 the offer refused: a breath in, the shoulder drops back (377-385, the blade drawn level across the body), one flick up past the
+  // face (386-393, the point from her side over to the other), the arm runs on (396) and comes down easily, the chin up
+  tr.mv(375, 384, {tor: [-3, 13, 0], head: [4, -12, 0]}, 'io');
+  toIK(tr, 377, 2);
   const f0 = {hR: [.30, .99, .37], bd: norm([-.92, -.24, .30]), bn: norm([0, 1, 0])}, f1 = {hR: [.37, 1.10, .33], bd: norm([.62, .77, -.14])};
-  tr.mv(344, 351, {...f0, pR: [.8, -.6, -.2]}, 'io');
-  sweep(tr, 351, 358, f0, f1, {ease: 'io', via: norm([-.18, .98, .10]), n: norm([0, .1, 1]), hvia: [.33, 1.15, .45]});
-  tr.mv(351, 358, {tor: [0, -13, 0], head: [2, 11, 0]}, 'io');
-  tr.at(362, {hR: [.42, 1.0, .24], bd: norm([.74, .62, -.26]), tor: [-1, -16, 0], head: [3, 13, 0]}, 'o');
-  toIdleArms(tr, 364, 384, O);
-  tr.mv(364, 382, {tor: [0, 0, 0], head: [2, 0, 0]}, 'io'); tr.at(396, {head: [0, 0, 0]}, 'io');
-  // 641 (off screen, behind the petal): stands with the feet apart, the back straight, the sword low; the cut at 650 goes past. 698-713 the sword comes up
+  tr.mv(379, 386, {...f0, pR: [.8, -.6, -.2]}, 'io');
+  sweep(tr, 386, 393, f0, f1, {ease: 'io', via: norm([-.18, .98, .10]), n: norm([0, .1, 1]), hvia: [.33, 1.15, .45]});
+  tr.mv(386, 393, {tor: [0, -13, 0], head: [2, 11, 0]}, 'io');
+  tr.at(397, {hR: [.42, 1.0, .24], bd: norm([.74, .62, -.26]), tor: [-1, -16, 0], head: [3, 13, 0]}, 'o');
+  toIdleArms(tr, 399, 419, O);
+  tr.mv(399, 417, {tor: [0, 0, 0], head: [2, 0, 0]}, 'io'); tr.at(431, {head: [0, 0, 0]}, 'io');
+  // 676 (off screen, behind the petal): stands with the feet apart, the back straight, the sword low; the cut at 685 goes past. 733-748 the sword comes up
   // and he steps into the ready stance of play, in which the fight goes on
-  tr.hold(638, ...Object.keys(REST));
-  tr.at(641, {fR: [.19, 0, .05], fL: [-.19, 0, -.05], tor: [-3, 0, 0], head: [-2, 0, 0], aR: [10, 0, -15, 16], aL: [6, 0, 16, 14], sw: SW_LOW}, 'l');
-  tr.hold(696, ...Object.keys(REST));
-  toIK(tr, 698, 3);
-  toPlay(tr, 701, 714);
+  tr.hold(673, ...Object.keys(REST));
+  tr.at(676, {fR: [.19, 0, .05], fL: [-.19, 0, -.05], tor: [-3, 0, 0], head: [-2, 0, 0], aR: [10, 0, -15, 16], aL: [6, 0, 16, 14], sw: SW_LOW}, 'l');
+  tr.hold(731, ...Object.keys(REST));
+  toIK(tr, 733, 3);
+  toPlay(tr, 736, 749);
 }
 
 // ============================================================================================================================
@@ -551,15 +552,15 @@ function sprint(tr, t0, t1, f0, from = t0) {
 }
 
 // ============================================================================================================================
-// ending: 1372 t. Opens under a full white with a place of its own (the ready stance at f 0.3). 12-24 she comes in with a low spinning cut:
+// ending: 1418 t. Opens under a full white with a place of its own (the ready stance at f 0.3). 12-24 she comes in with a low spinning cut:
 // the actor drops under it and slips forward to f 1.3, the sword stretched back; 28-48 (very slow) up, the sword goes back over the right
 // shoulder; 50-54 into her lunge; the five clashes KE2 56, KL2 62, KL3 70, KL4 74, KL5 77, pressed to 80; knocked away 80-93.
 // 94 (picture cut) a backward cartwheel f 0 -> -4.9, 108-120 the slide on to -6.0, low, the blade high behind, 119-121 up into the run; 122-174 the charge: the low run at
 // her (0.4 b/t), from 124 (picture cut 122) at f 1.4, set back out of the picture at 142 and 161; 174-180 the coil, 181-187 the burst (1.04 b/t with hers), the cut into the clash KE5 at 190;
 // 206-306 the fight in the air, every shot a cut with a place of its own: thrown over backward 206-222, KA1 228 the block, KA5 248, KA2 262
 // the guard over the head, 274-284 a turn, KA3 286 cut on cut, KA4 298-304 the upright lock; 306-338 thrown apart, down to f -1.5; crouched
-// among the reeds to 378; 378 (cut) standing at the stage origin; 566-588 the sword held up overhead (it goes out at 578), the arm down by
-// 604; 856-864 a nod; stands to 1372.
+// among the reeds to 378; 378 (cut) standing at the stage origin; 581-603 the sword held up overhead (it goes out at 593), the arm down by
+// 619; 882-890 a nod; stands to 1418.
 function ending(tr) {
   const O3 = [0, 0, .3], E1 = [0, 0, 1.3], key = k => K[k];
   // E1: the guard; the duck and the slip under the blade 14-24
@@ -700,17 +701,17 @@ function ending(tr) {
     tr.at(350, {hip: ld.hip, tor: [-28, 6, 0], head: [22, -4, 0]}, 'io'); tr.at(364, {tor: [-29, 6, 0], head: [24, -4, 0]}, 'io'); tr.at(377, {tor: [-28, 6, 0], head: [22, -4, 0]}, 'io'); }
   // 378 (cut) he stands at the stage origin as the avatar stands
   snap(tr, 378, {...IDLE_CHANNELS, br: 1});
-  // 562-576 the right hand lifts the sword up overhead; it goes out at 578 (the sequence hides it and lights the place); 588-604 the arm comes
-  // down, both hands empty from here on; 856-864 a nod
-  tr.hold(562, 'aR', 'sw', 'aL', 'head', 'tor');
-  tr.at(569, {aR: [96, 0, -16, 30], sw: [-104, 0, 0]}, 'io');
-  tr.at(576, {aR: [168, 0, -10, 8], sw: [-150, 0, 0], head: [16, -8, 0], tor: [2, 0, 0], aL: [-4, 0, 9, 12]}, 'io');
-  tr.hold(588, 'aR', 'head', 'tor', 'aL', 'sw');
-  tr.at(604, {aR: ARM.lowR, sw: SW_LOW, head: [0, 0, 0], tor: [0, 0, 0], aL: ARM.lowL}, 'io');
-  tr.mv(856, 860, {head: [-9, 0, 0]}, 'io'); tr.at(865, {head: [0, 0, 0]}, 'io');
-  // from 1212 on the picture is hers: he comes to stand as the avatar stands with the sword on the back (SWORD_BACK), in which play goes on
-  tr.mv(1216, 1236, {...PLAY_EASY, br: 1}, 'io');
-  tr.mv(1340, 1372, {br: 0}, 'l');
+  // 577-591 the right hand lifts the sword up overhead; it goes out at 593 (the sequence hides it and lights the place); 603-619 the arm comes
+  // down, both hands empty from here on; 882-890 a nod
+  tr.hold(577, 'aR', 'sw', 'aL', 'head', 'tor');
+  tr.at(584, {aR: [96, 0, -16, 30], sw: [-104, 0, 0]}, 'io');
+  tr.at(591, {aR: [168, 0, -10, 8], sw: [-150, 0, 0], head: [16, -8, 0], tor: [2, 0, 0], aL: [-4, 0, 9, 12]}, 'io');
+  tr.hold(603, 'aR', 'head', 'tor', 'aL', 'sw');
+  tr.at(619, {aR: ARM.lowR, sw: SW_LOW, head: [0, 0, 0], tor: [0, 0, 0], aL: ARM.lowL}, 'io');
+  tr.mv(882, 886, {head: [-9, 0, 0]}, 'io'); tr.at(891, {head: [0, 0, 0]}, 'io');
+  // from 1258 on the picture is hers: he comes to stand as the avatar stands with the sword on the back (SWORD_BACK), in which play goes on
+  tr.mv(1262, 1282, {...PLAY_EASY, br: 1}, 'io');
+  tr.mv(1386, 1418, {br: 0}, 'l');
   reachR(tr, 14, 305);
 }
 
@@ -863,22 +864,22 @@ function scabbardLine() {
   return out;
 }
 
-const SWORD_BACK = 1214;                               // ending: from this tick on the sword is on his back (not to be seen: it is gone from the picture since 578, and the avatar has it on its back under the black)
+const SWORD_BACK = 1260;                               // ending: from this tick on the sword is on his back (not to be seen: it is gone from the picture since 593, and the avatar has it on its back under the black)
 const mk = (id, len, build, extra = {}) => ({id, len, build, handback: [len - 5, len], ...extra});
 export const CLIPS = [
-  mk('cs0', 1440, cs0, {grip: 'right hand, the point down until 1266', sync: [1290], slow: ['root 20-100', 'root 652-674'], slides: [[639, 641]], steps: [...CS0_PLANTS, 102, 658, 665, 672, 678, 1259, 1263, 1395, 1400, 1424, 1431],
-    beats: 'stands at f -6.0 0-20; walks in 20-100 (16-t cycle, 0.075 b/t); stops 100-110; idle; unseen back to f -1.6 at 640, the last steps to the mark 652-674; head up toward her 677-692, weight forward 690-700; idle; head follows her leap 1223-1262, half step back 1254-1263 (f -0.3); middle guard 1266-1286; steps forward to 0 1390-1400; into the ready stance of play 1416-1432, still to 1440',
-    her: [[0, [0, 0, 20.73]], [1052, [0, 0, 20.7]], [1148, [0, 0, 13.5]], [1222, [0, 0, 13.5]], [1242, [0, 10, 10]], [1262, [0, 0, 6.5]]]}),
-  mk('cs1', 720, cs1, {grip: 'right hand; two hands 6-34', two: [[10, 30]], slides: [[30, 44]], sync: [566], steps: [68, 76, 82, 104, 112, 708, 713],
-    beats: 'ready 0-6; guard up 6-10; the cut on the blade at K1 at 10; lock 10-30, pushing 24-30; the shove 30-34; slides back 34-44; recovers, low steps forward 60-82 into a crouch; rises 86-114; the offer refused with a flick of the sword 344-362, the arm down by 384; stands with the feet apart 641-698; the sword up and into the ready stance of play 698-714, still to 720',
+  mk('cs0', 1930, cs0, {grip: 'right hand, the point down until 1734', sync: [1758], cuts: [CS0_CUT], slow: ['root 15-149', 'root 150-240'], slides: [[929, 931]], steps: [...CS0_PLANTS, 247, 951, 961, 971, 979, 1727, 1731, 1867, 1872, 1914, 1921],
+    beats: 'stands at f -6.0; walks in from 15 on (20-t cycle, 0.055 b/t), set back in step at the picture cut 150, at the mark 240, still by 258; idle; unseen back to f -1.6 at 930, the last steps to the mark 944-973; head up toward her 978-990, weight forward 984-994; idle; head follows her leap 1691-1730, half step back 1722-1731 (f -0.3); middle guard 1734-1754; steps forward to 0 1862-1872; into the ready stance of play 1906-1922, still to 1930',
+    her: [[0, [0, 0, 20.73]], [1478, [0, 0, 20.7]], [1598, [0, 0, 13.5]], [1690, [0, 0, 13.5]], [1710, [0, 10, 10]], [1730, [0, 0, 6.5]]]}),
+  mk('cs1', 755, cs1, {grip: 'right hand; two hands 6-34', two: [[10, 30]], slides: [[30, 44]], sync: [601], steps: [68, 76, 82, 104, 112, 743, 748],
+    beats: 'ready 0-6; guard up 6-10; the cut on the blade at K1 at 10; lock 10-30, pushing 24-30; the shove 30-34; slides back 34-44; recovers, low steps forward 60-82 into a crouch; rises 86-114; the offer refused with a flick of the sword 379-397, the arm down by 419; stands with the feet apart 676-733; the sword up and into the ready stance of play 733-749, still to 755',
     her: [[0, [0, 0, 9]], [6, [0, 0, 9]], [10, [0, 0, 2.25]], [34, [0, 0, 2.25]], [50, [0, 0, 9]]]}),
   mk('repel', 148, repel, {grip: 'two hands 0-30; left hand free 30-140 (on her wrist 36-48; the throw: the right fist with the sword hooked over her sword forearm 78-96, the left hand round her wrist 86-91)', two: [[0, 26]], slides: [[61, 68], [129, 139]], steps: [34, 38, 52, 68, 72, 102, 106, 128, 132, 138],
     beats: 'high guard at KR 0-4; holds 4-22; heaves 22-26; beats her blade aside 26-30; steps in 30-36; left hand on her wrist at KW 36-48; hilt strike at KH 49; lands and hops back to f -0.7 50-52 (round X); rising cut 56; level cut 62, round her right side 62-67 (r -1.0); behind her 68; hooks her arm over the right shoulder 70-76; the throw 78-96: the right fist over her sword forearm 78-96, the left hand round her wrist 86-91 (reaching 79-85, letting go 92-97), the hips back under her, the back bent, the head ducked left: she goes over the right shoulder, low (her pelvis 0.35 b over it at 88); lets go 96, straightens and steps back to f .95 96-108; the right knee up 108-118, waiting there to 127; kick at KK 129; back-flip 132-138; up into the ready stance of play by 143, still to 148',
     her: [[0, [0, 0, 1.95]], [6, [0, 0, 1.95]], [52, [0, 0, 1.1]], [68, [0, 0, 1.2]], [78, [0, 0, 1.2]], [88, [0.28, 1.4, 2.0]], [101, [0, 0, 3.0]], [108, [0, 1.76, 2.75]], [118, [0, 0.89, 2.52]], [129, [0, 0.8, 2.47]], [135, [0, 0, 8]], [140, [0, 0, 9]]]}),
-  mk('ending', 1372, ending, {back: SWORD_BACK, handback: [1372], cuts: [94, 122, 142, 161, 206, 222, 240, 256, 274, 292, 306, 378], grounded: [[378, 1372]],
-    grip: 'right hand; two hands 56-58, 77-80, 190-204, 298-304; none from 578 on (the sword has gone)', two: [[56, 57], [77, 80], [190, 204], [298, 304]],
+  mk('ending', 1418, ending, {back: SWORD_BACK, handback: [1418], sync: [1258], cuts: [94, 122, 142, 161, 206, 222, 240, 256, 274, 292, 306, 378], grounded: [[378, 1418]],
+    grip: 'right hand; two hands 56-58, 77-80, 190-204, 298-304; none from 593 on (the sword has gone)', two: [[56, 57], [77, 80], [190, 204], [298, 304]],
     slides: [[13, 30], [49, 56], [80, 94], [108, 121], [172, 175], [187, 189], [338, 341]], steps: [18, 24, 30, 54, 124, 128, 132, 144, 148, 152, 156, 164, 168, 172, 187, 189, 338],
-    beats: 'the ready stance 0; ducks under her cut and slips in 13-24; up, the sword over the shoulder 28-49; the clashes at KE2 56, KL2 62, KL3 70, KL4 74, KL5 77-80; knocked away 80-93; a turn over the hand 94-108, the slide to 120; the charge at her 122-174 (0.4 b/t; set anew at 122, 142 and 161), coil, burst 181-187, the clash at KE5 190; in the air 206-305 (KA1 228, KA5 248, KA2 262, KA3 286, KA4 298-304); thrown apart, down at 338; crouched to 377; stands from 378; the sword up overhead 562-576, gone at 578, the arm down 588-604; nod 860; out of the picture from 1212, the sword on the back again from 1214, stands as in play to 1372',
+    beats: 'the ready stance 0; ducks under her cut and slips in 13-24; up, the sword over the shoulder 28-49; the clashes at KE2 56, KL2 62, KL3 70, KL4 74, KL5 77-80; knocked away 80-93; a turn over the hand 94-108, the slide to 120; the charge at her 122-174 (0.4 b/t; set anew at 122, 142 and 161), coil, burst 181-187, the clash at KE5 190; in the air 206-305 (KA1 228, KA5 248, KA2 262, KA3 286, KA4 298-304); thrown apart, down at 338; crouched to 377; stands from 378; the sword up overhead 577-591, gone at 593, the arm down 603-619; nod 886; out of the picture from 1258, the sword on the back again from 1260, stands as in play to 1418',
     her: [[0, [0, 0, 4.7]], [12, [0, 0, 4.7]], [19, [0, 0, 2.9]], [24, [0, 0, 2.9]], [32, [0, 0, 4.1]], [50, [0, 0, 4.1]], [54, [0, 0, 3.5]], [80, [0, 0, 3.5]], [90, [0, 0, 7.2]], [181, [0, 0, 11]], [187, [0, 0, 4.75]], [206, [0, 6.5, 4.75]], [306, [0, 5.5, 4.75]], [334, [0, 0, 10.5]], [378, [0, 0, 9]]]}),
   mk('last', 140, last, {cuts: [62, 98, 103, 126], handback: [], grip: 'right hand; two hands 0-6; her scabbard in the left 62-116', two: [[0, 6]],
     steps: [9, 19, 79, 97],

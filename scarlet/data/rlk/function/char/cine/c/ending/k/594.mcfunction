@@ -1,2 +1,0 @@
-data merge entity 524c4b4d-4349-4e45-8000-000000000000 {start_interpolation:0,interpolation_duration:7,transformation:{translation:[0f,1.51562f,-0.00313f],left_rotation:[-0.01463f,0.00644f,0.00007f,0.99987f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4349-4e45-8000-00000000000a {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.31395f,1.59392f,0.54501f],left_rotation:[0.23511f,-0.01924f,-0.07409f,0.96895f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}

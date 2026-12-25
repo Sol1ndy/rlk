@@ -52,7 +52,7 @@ def arena():
     con('tick rate 20'); t = time.monotonic()
     while (score('Bot', 'dthP') or 0) >= 1 and time.monotonic() - t < 25:
         if score('Bot', 'dthP') == 2 and (score('Bot', 'dthT') or 0) > 85:
-            look(0, 64.7); time.sleep(.4); click(1); time.sleep(3)      # 시선이 돈 만큼 포인터가 움직인다(한가운데 = 36도 숙인 시선): 이만큼 숙이면 「돌아가기」 위
+            look(0, 57.6); time.sleep(.4); click(1); time.sleep(3)      # 시선이 돈 만큼 포인터가 움직인다(한가운데 = 42도 숙인 시선): 이만큼 숙이면 「돌아가기」 위
         time.sleep(.3)
     con('scoreboard players set Bot curHealth 268', 'function rlk:flow/test/arena'); time.sleep(3.2); look(180, 4); time.sleep(.6); key('w', 4); t = time.monotonic()
     while score('#ph', 'hr') != 1:

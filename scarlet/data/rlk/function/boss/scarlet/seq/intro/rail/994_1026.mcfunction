@@ -1,0 +1,35 @@
+# intro: the way of the lens, #sq 994..1026 (@s = its camera): where it is 3 ticks later, reached in 3 ticks.
+execute if score #sq hr matches 994 run tp @s 884.6551 202.6692 7.7682 -13.54 -6.147
+execute if score #sq hr matches 995 run tp @s 884.6565 202.6695 7.7707 -13.554 -6.147
+execute if score #sq hr matches 996 run tp @s 884.6578 202.6698 7.7733 -13.568 -6.147
+execute if score #sq hr matches 997 run tp @s 884.6592 202.6701 7.7759 -13.583 -6.147
+execute if score #sq hr matches 998 run tp @s 884.6606 202.6704 7.7784 -13.597 -6.147
+execute if score #sq hr matches 999 run tp @s 884.6619 202.6707 7.781 -13.612 -6.147
+execute if score #sq hr matches 1000 run tp @s 884.6633 202.671 7.7836 -13.626 -6.147
+execute if score #sq hr matches 1001 run tp @s 884.6647 202.6713 7.7861 -13.641 -6.147
+execute if score #sq hr matches 1002 run tp @s 884.6661 202.6716 7.7887 -13.656 -6.147
+execute if score #sq hr matches 1003 run tp @s 884.6675 202.6719 7.7913 -13.671 -6.147
+execute if score #sq hr matches 1004 run tp @s 884.6689 202.6723 7.7938 -13.686 -6.147
+execute if score #sq hr matches 1005 run tp @s 884.6703 202.6726 7.7964 -13.701 -6.147
+execute if score #sq hr matches 1006 run tp @s 884.6717 202.6729 7.7989 -13.716 -6.147
+execute if score #sq hr matches 1007 run tp @s 884.6731 202.6732 7.8015 -13.731 -6.147
+execute if score #sq hr matches 1008 run tp @s 884.6745 202.6735 7.804 -13.746 -6.147
+execute if score #sq hr matches 1009 run tp @s 884.6759 202.6738 7.8066 -13.761 -6.147
+execute if score #sq hr matches 1010 run tp @s 884.6774 202.6741 7.8091 -13.777 -6.147
+execute if score #sq hr matches 1011 run tp @s 884.6788 202.6744 7.8117 -13.792 -6.147
+execute if score #sq hr matches 1012 run tp @s 884.6803 202.6747 7.8142 -13.808 -6.147
+execute if score #sq hr matches 1013 run tp @s 884.6817 202.675 7.8168 -13.823 -6.147
+execute if score #sq hr matches 1014 run tp @s 884.6832 202.6753 7.8193 -13.839 -6.147
+execute if score #sq hr matches 1015 run tp @s 884.6846 202.6756 7.8219 -13.855 -6.147
+execute if score #sq hr matches 1016 run tp @s 884.6861 202.6759 7.8244 -13.871 -6.147
+execute if score #sq hr matches 1017 run tp @s 884.6875 202.6762 7.8269 -13.887 -6.147
+execute if score #sq hr matches 1018 run tp @s 884.689 202.6765 7.8295 -13.903 -6.147
+execute if score #sq hr matches 1019 run tp @s 884.6905 202.6768 7.832 -13.919 -6.147
+execute if score #sq hr matches 1020 run tp @s 884.692 202.6771 7.8345 -13.935 -6.147
+execute if score #sq hr matches 1021 run tp @s 884.6935 202.6774 7.8371 -13.952 -6.147
+execute if score #sq hr matches 1022 run tp @s 884.695 202.6777 7.8396 -13.968 -6.147
+execute if score #sq hr matches 1023 run tp @s 884.6965 202.678 7.8421 -13.985 -6.147
+execute if score #sq hr matches 1024 run tp @s 884.698 202.6783 7.8446 -14.001 -6.147
+execute if score #sq hr matches 1025 run tp @s 884.6995 202.6786 7.8472 -14.018 -6.147
+execute if score #sq hr matches 1026 run tp @s 884.701 202.6789 7.8497 -14.035 -6.147
+function rlk:mboss/cam/float

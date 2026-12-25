@@ -1708,7 +1708,8 @@ def _cam_text_nbt(tag, spec):
 
 
 # %s x 3: the camera's own tag, then its texts' tag (twice: the line, the hint): cam_nbt(camera tag, texts' tag)
-CAM_NBT = ('{Tags:["rlk_room","rlk_mb_aux","rlk_pet","%s","%s","%%s"],teleport_duration:0,Passengers:[%s,%s]}'
+# (rlk_mb_camg from the start: mboss/cam/float)
+CAM_NBT = ('{Tags:["rlk_room","rlk_mb_aux","rlk_pet","rlk_mb_camg","%s","%s","%%s"],teleport_duration:0,Passengers:[%s,%s]}'
            % (L.CAM_PART_TAG, L.CAM_TAG, _cam_text_nbt(L.CAM_LINE_TAG, L.CAM_LINE), _cam_text_nbt(L.CAM_HINT_TAG, L.CAM_HINT)))
 
 
@@ -1740,10 +1741,14 @@ w('cam/grid', [
     f'execute store result entity @s Rotation[1] float {L.num(L.CAM_GRID, 5)} run scoreboard players get #mbCamP mb',
     f'execute at @s run tp @s ^ ^ ^{L.num(L.CAM_BACK)}'])
 w('cam/fix', [
-    '# FN-cam (@s = a camera a module has just placed AT a viewpoint and aimed): mboss/cam/grid, and on every other placement',
-    '# OnGround false (a teleport sets it true): the flag then differs from the one last sent, which makes the server send the',
-    '# float position-sync packet instead of the byte move packet. Nothing depends on it: the rotation is on the byte grid.',
+    '# FN-cam (@s = a camera a module has just placed AT a viewpoint and aimed): mboss/cam/grid, then mboss/cam/float.',
     'function rlk:mboss/cam/grid',
+    'function rlk:mboss/cam/float'])
+w('cam/float', [
+    '# FN-cam (@s = a camera teleported in this tick): on every other placement OnGround false (a teleport sets it true): the flag then differs from the one',
+    '# last sent, which makes the server send the position-sync packet (the rotation as it is) instead of the move packet (the rotation as bytes, in steps of',
+    f'# {L.num(L.CAM_GRID, 5)} degrees). A lens that is placed anew every tick (a shot on a way) turns without steps only so. rlk_mb_camg: the next placement stays true;',
+    '# a new camera has it: its flag was sent as false with its summon.',
     'execute if entity @s[tag=rlk_mb_camg] run return run tag @s remove rlk_mb_camg',
     'tag @s add rlk_mb_camg',
     'data merge entity @s {OnGround:0b}'])

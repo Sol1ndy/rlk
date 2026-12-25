@@ -548,6 +548,12 @@ if want(8):
     side = [angdiff(bearing_of(x, T.F.SLAB['front']), br) for x, _lean in feet]
     check('8c two slabs, left and right of the bearing of the moon, their tops leaning together', len(feet) == 2 and side[0] < 0 < side[1]
           and feet[0][1] > 0 > feet[1][1], (feet, side))
+    own = {c[0]: c[1:] for c in T.F.CARDS}
+    for f in ('spawn_moon', 'spawn_red'):
+        rows = (DP / f'data/rlk/function/field/cards/{f}.mcfunction').read_text(encoding='utf-8').split('\n')
+        far = {k: [r.split('view_range:')[1].split('f')[0] for r in rows if f'"rlk_fc_{k}"' in r] for k in ('moon', 'halo', 'moon2', 'halo2')}
+        check(f'8d {f}: a second moon and halo wait unseen in the same place (rlk:view/moon/ready, swap)', own['moon2'] == own['moon'] and own['halo2'] == own['halo']
+              and far == {'moon': ['3'], 'halo': ['3'], 'moon2': ['0'], 'halo2': ['0']}, far)
     words = ('sign', 'banner', 'lectern', 'text', 'glyph', 'item_frame', 'map')
     texty = sorted({bid(b) for lk in LOOKS for b in LAY[lk].values() if any(w in bid(b) for w in words)})
     check('8e no sign / banner / text block', not texty, texty)

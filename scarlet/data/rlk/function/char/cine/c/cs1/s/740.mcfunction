@@ -1,0 +1,15 @@
+# cs1: the pose of tick 740, no interpolation (a jump of #cavT lands here); two ticks later the running segments are re-armed.
+data merge entity 524c4b4d-4349-4e45-8000-000000000000 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.00575f,1.50674f,0.05191f],left_rotation:[0.04083f,-0.00391f,0.00372f,0.99915f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-000000000001 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.00575f,1.50674f,0.05191f],left_rotation:[0.03479f,-0.0551f,0.00192f,0.99787f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-000000000002 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.34645f,1.38204f,0.00541f],left_rotation:[0.02497f,0.35712f,-0.23681f,0.9032f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-000000000003 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.45786f,1.1604f,0.03642f],left_rotation:[-0.2074f,0.40589f,-0.13735f,0.87942f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-000000000004 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.33687f,1.38204f,0.0811f],left_rotation:[-0.05501f,-0.07164f,0.14315f,0.98557f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-000000000005 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.40544f,1.1438f,0.11334f],left_rotation:[-0.24689f,-0.09828f,0.12635f,0.95573f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-000000000006 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.12444f,0.75856f,-0.0118f],left_rotation:[-0.20556f,-0.10795f,-0.06993f,0.97016f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-000000000007 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.19196f,0.41892f,0.13211f],left_rotation:[0.26653f,-0.12805f,-0.01206f,0.95521f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-000000000008 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.12444f,0.75856f,0.0118f],left_rotation:[-0.19884f,-0.00612f,0.05008f,0.97873f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-000000000009 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.16029f,0.41509f,0.15799f],left_rotation:[0.2892f,0.01837f,0.04699f,0.95594f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000a {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.48303f,0.85919f,0.20014f],left_rotation:[-0.76166f,0.22455f,0.14677f,-0.58983f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+scoreboard players set #cavP cine 740
+scoreboard players set #cavR cine 740
+scoreboard players set #cavW cine 1

@@ -33,7 +33,8 @@ con scoreboard players get #mbOn mb
 input j
 wait 25
 input -
-wait 60
+until 400 if score #ph hr matches 1
+wait 20
 con scoreboard players get #flSt fl
 con scoreboard players get #mbLive mb
 con kill Bot

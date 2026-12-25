@@ -159,7 +159,7 @@ def static():
         nbt = l.split('~ ~ ~ ', 1)[1]
         head = nbt.split('Passengers:')[0]
         ok &= 'item:' not in head and 'teleport_duration:0' in head and not any(x in nbt for x in living)
-        ok &= re.search(r'Tags:\[([^\]]*)\]', head).group(1) == f'"rlk_room","rlk_mb_aux","rlk_pet","rlk_mb_camx","rlk_mb_cam","rlk_mb_cam{n_}"'
+        ok &= re.search(r'Tags:\[([^\]]*)\]', head).group(1) == f'"rlk_room","rlk_mb_aux","rlk_pet","rlk_mb_camg","rlk_mb_camx","rlk_mb_cam","rlk_mb_cam{n_}"'      # (camg: mboss/cam/float leaves a new camera's first placement as it is)
         ps = re.findall(r'\{id:"minecraft:text_display",Tags:\[([^\]]*)\]', nbt)
         ok &= len(ps) == 2 and '"rlk_mb_camt"' in ps[0] and '"rlk_mb_camk"' in ps[1] and all('"rlk_mb_camx"' in x and '"rlk_mb_aux"' in x for x in ps)
         ok &= all(f'"rlk_mb_camx{n_}"' in x and f'"rlk_mb_camx{3 - n_}"' not in x for x in ps)      # (round W) whose texts they are
@@ -616,8 +616,8 @@ def grid():
             bad.append((yaw, pitch, r, cam.pos, v))
     ck('G1 (VC 1, 2) cam/fix, 400 poses: the rotation on the 360 / 256 grid (the nearest step; the byte the client gets is exact), '
        'the entity 4 b before the viewpoint along it', not bad, str(bad[:3]))
-    ck('G1 ... OnGround false on every other placement (the float sync packet), true on the others',
-       flips[:6] == [False, True, False, True, False, True] and set(flips[0::2]) == {False} and set(flips[1::2]) == {True}, str(flips[:8]))
+    ck("G1 ... OnGround true on a new camera's first placement, then false on every other one (the float sync packet)",
+       flips[:6] == [True, False, True, False, True, False] and set(flips[0::2]) == {True} and set(flips[1::2]) == {False}, str(flips[:8]))
     cam.pos, cam.rot = [by[0], by[1] + 2, by[2]], [1.40625 * 40, 1.40625 * 5]
     p0 = list(cam.pos)
     s.call('rlk:mboss/cam/grid', Ctx(cam, tuple(cam.pos), tuple(cam.rot)))

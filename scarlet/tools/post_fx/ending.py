@@ -11,7 +11,7 @@ EFFECTS |= {n: dict(depth=True, clock=6, note='공중 교전의 하늘 (엔딩 2
 EFFECTS |= {n: dict(clock=6, note='기운 화면') for n in ('tilt_lock', 'tilt_open', 'tilt_back', 'tilt_l', 'tilt_r')}
 EFFECTS |= {n: dict(depth=True, clock=6, note='싸움과 대화의 공기: 자줏빛 안개 · 반딧불 · 꽃잎, 대화의 가까운 화면은 등불도')
             for n in ('talk_soft1', 'talk_soft2', 'talk_soft3', 'talk_soft4', 'talk_soft5', 'talk_wide')}
-EFFECTS['fade_star'] = dict(clock=3, note='플레이어의 칼이 빛으로 사라진다 (엔딩 578)')
+EFFECTS['fade_star'] = dict(clock=3, note='플레이어의 칼이 빛으로 사라진다 (엔딩 593)')
 # 엔딩 바로 앞의 장면(last). 장면의 틱에 맞춰 가므로 시계의 한도(catch)를 크게 준다: 화면이 멎었다 풀려도 카메라와 어긋나지 않는다
 _glow = lambda n: [dict(frag=f'{n}_a', out='half', size=(320, 180)), dict(frag=f'{n}_b', out='glow', size=(320, 180), more={'Half': 'half'})]
 EFFECTS |= {

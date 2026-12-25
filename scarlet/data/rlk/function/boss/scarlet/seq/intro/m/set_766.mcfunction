@@ -1,2 +1,0 @@
-# The set at tick 766 (@s = the body).
-summon minecraft:text_display 884.293 201.667 4.766 {Tags:["rlk_room","rlk_mb_aux","rlk_hr_in","rlk_hr_in_g797","rlk_hr_in_113"],Rotation:[226.41f,-7.03f],teleport_duration:0,background:0,text_opacity:26b,shadow:0b,see_through:0b,line_width:1000,view_range:3f,brightness:{sky:15,block:15},text:{text:"\ue214",font:"rlk:intro",color:"white",shadow_color:0},transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.12f,0.12f,1f],right_rotation:[0f,0f,0f,1f]}}

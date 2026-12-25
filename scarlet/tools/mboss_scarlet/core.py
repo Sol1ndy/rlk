@@ -205,8 +205,9 @@ def build(W, ctx):
         f'scoreboard players operation #mbFloor mb = #fl60 {OBJ}',
         *seat_gone(),
         fn('core/ev0'), fn('ai/phase'), fn('core/looks'), fn('ai/rec_start'), sset('#rec', 20)])
-    w('core/intro/reload', ['# /reload during the intro: straight to the end of E12 (standing, the sword drawn, the rock gone,',
-                            '# music 1).',
+    w('core/intro/reload', ['# /reload, a pause or a relog during the intro: straight to the end of E12 (standing, the sword drawn, the rock gone,',
+                            '# music 1). In its replay (tests 30 / 35): the replay ends, the fight goes on.',
+                            f'execute if score #rp {OBJ} matches 1 run return run {fn("core/replay/end")}',
                             seq(ctx, 'intro', 'cancel'), fn('core/intro/done')])
     gauge_files(W)
     # ---------------------------------------------------------------------------------------------- the fight tick
@@ -866,11 +867,10 @@ def seq_runner(W, ctx):
     for g in GAUNT:
         w(f'core/seq/lead_re_{g}', start('lead_re', {'g': f'"{g}"'}))
     tk = ['# A sequence tick of the fight state (@s = body): #sq + 1, seq/<name>/tick, its signal (#sq_sig, read right after the',
-          '# tick), its end (#sqdone). The tick a skipped one lands in shows the field in the look it asked for at once.', f'scoreboard players add #sq {OBJ} 1']
+          '# tick), its end (#sqdone).', f'scoreboard players add #sq {OBJ} 1']
     for name in SEQ_FIGHT:
         tk.append(f'execute if score #sqn {OBJ} matches {S.SEQ_ID[name]} run {seq(ctx, name, "tick")}')
     tk += [f'execute if score #sq_sig {OBJ} matches 1.. run {fn("core/sig")}',
-           f'execute if score #sq_skd {OBJ} matches 99 run {fn("core/look/now")}',
            'execute unless score #mbSt mb matches 1 run return 0',
            f'execute if score #sqdone {OBJ} matches 1 run {fn("core/seq/end")}']
     w('core/seq/tick', tk)
@@ -883,13 +883,12 @@ def seq_runner(W, ctx):
                        f'execute if score #gk {OBJ} matches {S.GK["a8"]} run return run {fn("core/g/start/a8")}',
                        fn('core/g/start/a13')])
     sig = ['# The sequence signal (@s = body, right after the tick that set it; api.SIG): repel hp1..hp3 -> its HP steps (api.COUNTER_PM',
-           '# per mille of mhpM, true damage), rest (a skipped repel) -> the steps left, refill -> shield/arm (the gauge 5/5), empty (last) ->',
+           '# per mille of mhpM, true damage), refill -> shield/arm (the gauge 5/5), empty (last) ->',
            '# her HP bar at 0 from now on (#hp0: the bars hook). Reset to 0.',
            f'scoreboard players operation #t {OBJ} = #sq_sig {OBJ}', sset('#sq_sig', 0),
            f'execute if score #t {OBJ} matches {api.SIG["refill"]} run return run {fn("shield/arm")}',
            f'execute if score #t {OBJ} matches {api.SIG["empty"]} run return run {sset("#hp0", 1)}',
            f'execute unless score #sqn {OBJ} matches {S.SEQ_ID["repel"]} run return 0',
-           f'execute if score #t {OBJ} matches {api.SIG["rest"]} run return run {fn("core/hp/rest")}',
            f'scoreboard players add #sqh {OBJ} 1']
     for i, v in enumerate(api.COUNTER_PM):
         sig.append(f'execute if score #t {OBJ} matches {api.SIG[f"hp{i + 1}"]} run return run {fn(f"core/hp/pm{v}")}')
@@ -898,7 +897,7 @@ def seq_runner(W, ctx):
         w(f'core/hp/pm{v}', [f'# A scripted HP step (@s = body): true damage of {v} per mille of her max HP (physical number).']
           + S.pm_of('#mbTrue', '@s', 'mhpM', v, dst_obj='mb') + [f'scoreboard players set #mbTrueEl mb {api.HIT_EL}',
                                                                   'function rlk:mboss/true_hit'])
-    w('core/hp/rest', ['# 반격 장면이 아직 넣지 않은 피해를 한 번에 (@s = 보스의 몸; 건너뛰기 · /reload · 일시정지): #sqh = 이미 들어간 번수.',
+    w('core/hp/rest', ['# 반격 장면이 아직 넣지 않은 피해를 한 번에 (@s = 보스의 몸; /reload · 일시정지): #sqh = 이미 들어간 번수.',
                        *[f'execute if score #sqh {OBJ} matches ..{i} run {fn(f"core/hp/pm{v}")}' for i, v in enumerate(api.COUNTER_PM)],
                        sset('#sqh', len(api.COUNTER_PM))])
 
@@ -928,9 +927,6 @@ def look_files(W):
     w('core/look', ['# The look request (PLAN §6.6): started at the first tick with no arena job (#mbArBuild 0), so a pause or a',
                     '# reload inside a running job can no longer leave the arena in the wrong look.',
                     f'execute if score #hrLook {OBJ} matches 1.. unless score #mbArBuild mb matches 1.. run {fn("core/look/go")}'])
-    job = 'execute if score #mbArBuild mb matches 1.. run function rlk:mboss/arena/job_tick'
-    w('core/look/now', ['# 부탁한 모습(#hrLook)으로 이 틱에 다 바꾼다: 건너뛴 장면이 서는 첫 화면부터 들판이 제 빛깔이어야 한다. 모습을 바꾸는 일은 두 조각이고, 도는 일이 있으면 그것부터',
-                        '# 마친다. 예약돼 있던 틱은 할 일이 없으면 그냥 돌아온다.', job, job, fn('core/look'), job, job])
 
 
 # ================================================================================================== helpers
@@ -1153,7 +1149,7 @@ def hooks(W, ctx):
     w('core/re/look', ['# After a reload from CS1 on: the crimson look requested again (a job cut by the reload is redone).']
       + look_req('crimson'))
     w('core/re/cs1', ['# /reload or a pause in CS1: its end state (crimson, phase p2, music 2, the bars shown) = lead60 from tick 0.',
-                      seq(ctx, 'cs1', 'cancel'), sset('#sqn', 0), api.rig('look/phase/p2'), *look_req('crimson'), api.music_to(2),
+                      seq(ctx, 'cs1', 'cancel'), sset('#sqn', 0), sset('#skp', 0), api.rig('look/phase/p2'), *look_req('crimson'), api.music_to(2),
                       fn('core/lead60/start'), sset('#sq', -1)])
     w('core/re/g', ['# /reload in a gauntlet: as a pause (cancelled, the darkness lifted), then at once its restart (F1: or P2 after',
                     '# the judged A8 fail; a pending lethal fail lands now when the player is back and alive, else at the resume).',
@@ -1233,7 +1229,7 @@ def tests(W, ctx):
     table = {19: 'test/groggy', 20: 'test/cs1', 21: 'test/a8', 22: 'test/a8_0', 23: 'test/a8_fail', 24: 'test/repel', 26: 'test/lead',
              27: 'test/a13', 28: 'test/a13_0', 29: 'test/a13_fail', 30: 'test/intro', 32: 'test/look_crimson',
              33: 'test/p2', 34: 'test/hp5', 35: 'test/skip100', 36: 'test/cs1_skip', 37: 'test/gauge', 38: 'test/bal1',
-             39: 'test/kd', 40: 'test/skc', 41: 'test/kd2', 42: 'test/repel_skip', 43: 'test/last_skip', 44: 'test/ending_skip',
+             39: 'test/kd', 40: 'test/skc', 41: 'test/kd2', 44: 'test/ending_skip',
              80: 'test/floor', 99: 'test/hold'}
     assert set(table) | {TID[k] for k in api.P1 + api.P2 if k not in GAUNT} == set(api.TEST_IDS), sorted(set(api.TEST_IDS) ^ (set(table) | {TID[k] for k in api.P1 + api.P2 if k not in GAUNT}))
     for tid, rel in table.items():
@@ -1267,10 +1263,6 @@ def tests(W, ctx):
     w('test/repel', ['# Test 24: the repel now (then P2).', f'execute unless function {NS}core/force run return 0',
                      fn('test/prep'), sset('#gk', S.GK['a8']), fn('core/repel/start')])
     # (#skp: seq/lib/skipin; core/stop_all, which the kill runs before the ending, leaves it alone)
-    w('test/repel_skip', ['# Test 42: the repel now, skipped at its tick 60.', f'execute unless function {NS}core/force run return 0',
-                          fn('test/prep'), sset('#gk', S.GK['a8']), fn('core/repel/start'), sset('#skp', 60)])
-    w('test/last_skip', ['# Test 43: the last counter scene now, skipped at its tick 60, then the ending.', f'execute unless function {NS}core/force run return 0',
-                         fn('test/prep'), sset('#gk', S.GK['a13']), fn('core/repel/start'), sset('#skp', 60)])
     w('test/ending_skip', ['# Test 44: the ending now (the kill), skipped at its tick 100.', f'execute unless function {NS}core/force run return 0',
                            fn('test/prep'), sset('#gk', S.GK['a13']), sset('#skp', 100), fn('core/last/end')])
     w('test/lead', ['# Test 26: lead5 -> G2.', f'execute unless function {NS}core/force run return 0', fn('test/prep'),
@@ -1386,8 +1378,8 @@ def stand_in_seqs(W, ctx):
         tick.append(f'execute if score #sq {OBJ} matches {ln}.. run {sset("#sqdone", 1)}')
         w(f'core/sq/{name}/tick', tick)
         w(f'core/sq/{name}/cancel', [f'# Stand-in {name} cancel (idempotent).'])
-        if name in api.SKIPS:
-            w(f'core/sq/{name}/skip', [f'# Stand-in {name} skip: to the tick before its end.', sset('#sq', ln - 1)])
+        if name in api.SKIP_TO:
+            w(f'core/sq/{name}/skip', [f'# Stand-in {name} skip: to the tick before its last part.', sset('#sq', api.SKIP_TO[name] - 1)])
         if name == 'intro':
             w('core/sq/intro/walk', [
                 '# Stand-in intro (E6-E9): a 12-t glide leg of 1.8 b toward the player while farther than 7 b (mv/ok-checked).',

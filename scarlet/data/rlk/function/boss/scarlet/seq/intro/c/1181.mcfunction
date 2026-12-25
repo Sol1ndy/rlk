@@ -1,0 +1,2 @@
+# intro: the camera at #sq 1181 (@s = the body).
+scoreboard players set #mbCamId mb 1

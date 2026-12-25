@@ -11,6 +11,6 @@ scoreboard players set #fcLd field 3
 # (상자 밖으로 나간 벚나무 갓이 아직 골짜기의 빛깔이다)
 execute in minecraft:overworld if block 820 222 7 minecraft:cherry_leaves[distance=1] run function rlk:field/approach/crowns
 execute store result score #fcN field if entity @e[tag=rlk_fc]
-execute store result score #fcV field if entity @e[tag=rlk_fc_v1]
-execute if score #fcN field matches 84 if score #fcV field matches 84 run return 0
+execute store result score #fcV field if entity @e[tag=rlk_fc_v2]
+execute if score #fcN field matches 86 if score #fcV field matches 86 run return 0
 function rlk:field/cards/spawn

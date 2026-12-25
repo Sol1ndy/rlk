@@ -26,7 +26,7 @@
       "id": "scarlet", "n": 21, "bal": true, "fn": "boss/scarlet", "kind": "special", "enabled": true,
       "name": "", "sub": "", "color": "#E8466A",
       "hp": 5049, "atk": 12, "atkMul": 145, "dmgMul": 135,
-      "scale": 1.0, "hit": {"w": 1.2, "h": 2.42}, "intro": 1450, "death": 1390, "deathSnd": false,
+      "scale": 1.0, "hit": {"w": 1.2, "h": 2.42}, "intro": 1940, "death": 1436, "deathSnd": false,
       "winWord": "", "rwHook": false, "poof": false,
       "arena": "hr_field", "theme": "hr_field", "phases": [100],
       "music": {"1": {"ev": "minecraft:music.overworld.cherry_grove", "len": 7604},

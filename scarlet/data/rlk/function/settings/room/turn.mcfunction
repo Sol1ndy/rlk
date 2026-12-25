@@ -1,5 +1,5 @@
 # 가운데 스킨을 돌린다 (settings/room/act; 넘기는 동안은 쉰다). #wdYaw · #wdPch tmp = 쉬는 자세에서 돌아간 각도(1/100도; 좌우는 -18000 ~ 18000 으로 접는다),
-# #wdVy · #wdVp = 한 틱에 도는 빠르기. 시선 1도 = 3.6도(시선 100도 = 한 바퀴)
+# #wdVy · #wdVp = 한 틱에 도는 빠르기. 시선 1도 = 6.6도(시선 55도 = 한 바퀴)
 execute if score #wdG tmp matches 1 if score #wdLen tmp matches 1.. run function rlk:settings/room/drag
 # 놓은 뒤: 저절로 조금 더 돌다 멈춘다(틱마다 3/4, 0.2도 아래면 멈춤 — 나눗셈이 아래로 버려서 그대로 두면 -1 에서 끝나지 않는다)
 execute unless score #wdG tmp matches 1 run function rlk:settings/room/coast

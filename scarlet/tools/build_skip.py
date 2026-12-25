@@ -201,8 +201,6 @@ def functions():
         '# 컷신이 건너뛸 수 있는 동안 틱마다 한 번 부른다(누가 불러도 된다). 표시를 켜고 점프 키(스페이스바)를 본다.',
         f'# {HOLD}틱을 누르고 있어 원이 다 찬 틱에만 1, 그 밖에는 0 을 돌려준다. 표시가 켜진 뒤 키가 한 번 떨어진 것을 보고 나서야 센다',
         f'{s}#spL sk 1', 'scoreboard players add #spT sk 1',
-        '# 다 찬 뒤의 번쩍임은 끝까지 둔다(마지막 결투를 건너뛰면 바로 엔딩이 이어서 부른다)',
-        f'{state}5 if score #spT sk matches ..{FULL - 1} run return 0',
         f'execute unless score #spS sk matches 1..4 run function {NS}on',
         f'{s}#spK sk 0', f'execute as @a[tag=player,limit=1] if predicate rlk:in_jump run {s}#spK sk 1',
         f'execute if score #spK sk matches 0 run {s}#spA sk 1',

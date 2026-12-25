@@ -1,5 +1,2 @@
-data merge entity 524c4b4d-4852-4400-8000-00000000000d {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.14305f,0.38682f,-0.22221f],left_rotation:[0.22223f,-0.78626f,0.3045f,0.48958f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4852-4400-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.28161f,0.41642f,0.07292f],left_rotation:[0.13743f,-0.75302f,0.17592f,0.61898f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4852-4400-8000-000000000016 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.38603f,1.75642f,-0.18881f],left_rotation:[0.07285f,-0.78362f,0.1834f,0.58906f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4852-4400-8000-000000000019 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.09093f,0.88663f,-0.29362f],left_rotation:[-0.65247f,-0.34083f,-0.53288f,0.41732f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4852-4400-8000-00000000001a {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.09093f,0.88663f,-0.29362f],left_rotation:[-0.65247f,-0.34083f,-0.53288f,0.41732f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}
+function rlk:boss/scarlet/rig/m/forearm_l/grip
+scoreboard players set @s hrRigBo 1

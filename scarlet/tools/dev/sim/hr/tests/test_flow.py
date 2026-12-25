@@ -4,10 +4,10 @@ their lock (hr/h2/camsim.py: the F5 view, FN-cam, spectate), the actor's calls (
 F:char/cine/**) and the real kit, with a player
 who answers her: a perfect parry (F at h - 1) for every parry cue, nothing else (no dodge). Every phase in order:
 
-  CS0 (locked 1440 t) -> P1 (patterns, the gauge, landed hits on her, a groggy) -> the 60 % floor -> CS1 (locked 720 t) ->
+  CS0 (locked 1930 t) -> P1 (patterns, the gauge, landed hits on her, a groggy) -> the 60 % floor -> CS1 (locked 755 t) ->
   lead60 -> G1 cleared by five perfect parries -> repel (locked 140 t, three 15 ‰ steps) -> P2 (+3 balance) ->
   the 5 % floor -> lead5 -> G2 failed (no parry: the instant death) -> Ronova's revive -> the stance -> lead_re -> G2 cleared
-  -> `last` (locked 140 t, the kill at its last tick) -> the ending (1372 t) and its tail (16 t: the lens on its way home) -> the end of the fight
+  -> `last` (locked 140 t, the kill at its last tick) -> the ending (1418 t) and its tail (16 t: the lens on its way home) -> the end of the fight
 
 and two branches taken from copies of that run: G1 failed (50 % hit, P2 at T + 240) and the lock's exit paths inside CS1
 (player death, Ronova's revive, /reload, a relog, the framework's abort, uninstall): the player is released at the avatar in
@@ -334,7 +334,7 @@ world(s)
 ck('exits: the live camera stand killed inside CS1 -> made again, still held in the next tick (12-24e)', CS.held(s) and CS.gm(s) == 'spectator'
    and any(e.alive and f'rlk_mb_cam{live}' in e.tags for e in s.ents), (CS.held(s), CS.gm(s)))
 ok, held = run_until(s, lambda s: ph(s) == PH['a8'], 900, each=heal)
-ck(f'exits: ... held to the end of the scene ({held} t) and the chain goes on into G1', ok and held >= 720 - 262, (PHN.get(ph(s)), held))
+ck(f'exits: ... held to the end of the scene ({held} t) and the chain goes on into G1', ok and held >= 755 - 262, (PHN.get(ph(s)), held))
 
 s = at_cs1(300)
 for e in s.ents:
