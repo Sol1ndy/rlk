@@ -1,11 +1,11 @@
 // clip_dump.mjs <out.json> <clip> [module]     the poses of one clip of the avatar as display transforms, and per tick the numbers the
 // builder gates on (tools/build_player_runtime.mjs). Reads only; no build needed. Pictures: clip_sheet.py.
-// module: a file that exports build() -> {clips: {name: {length, frames: [{tick, pose}]}}}; default: lumine/moves.mjs, for sk*, kd_* and bu* lumine/skills.mjs
+// module: a file that exports build() -> {clips: {name: {length, frames: [{tick, pose}]}}}; default: avatar/moves.mjs, for sk*, kd_* and bu* avatar/skills.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const T=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..')+'/';
-const [,,out,name,mod=T+`player_motion/lumine/${/^(sk|kd|bu)/.test(name)?'skills':'moves'}.mjs`]=process.argv;
+const [,,out,name,mod=T+`player_motion/avatar/${/^(sk|kd|bu)/.test(name)?'skills':'moves'}.mjs`]=process.argv;
 const L=await import(T+'player_motion/cine/lib.mjs'), M=await import(mod), src=await M.build(), clip=src.clips[name];
 if(!clip) throw new Error('clips: '+Object.keys(src.clips).join(' '));
 // transform() of build_player_rig.mjs (the file runs a build when imported, so its text is cut out)
@@ -13,7 +13,7 @@ const text=fs.readFileSync(T+'build_player_rig.mjs','utf8'), cut=(a,b)=>text.sli
 const transform=new Function(cut('const attachIds=','const f=x=>')+cut('function transform(pose){','const nbtAt=')+';return transform;')();
 const rows=[]; let prev=null; const turnOf=(a,b)=>2*Math.acos(Math.min(1,Math.abs(a.reduce((s,x,i)=>s+x*b[i],0))))*180/Math.PI;
 for(const {tick,pose} of clip.frames){
-  if(clip.gone&&tick>=clip.gone[0]&&tick<=clip.gone[1]){ // nothing of her is to be seen (lumine/skills.mjs: gone)
+  if(clip.gone&&tick>=clip.gone[0]&&tick<=clip.gone[1]){ // nothing of her is to be seen (avatar/skills.mjs: gone)
     prev=null; rows.push({x:0,d:[0,1],dur:1,label:`${name} t${tick}`,parts:{}}); console.log(`t${String(tick).padStart(2)} not to be seen`); continue;
   }
   const v=transform({...pose,weapon_attach:'hand'}), lo=L.lowest(pose), body=L.bladeInBody(pose), parts={};

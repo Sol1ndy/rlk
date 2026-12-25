@@ -1,4 +1,4 @@
-# 피격 대상에 데미지 표시 + 타격 이펙트 후 체력 차감 (@s = 몹, at @s)
+# 피격 대상에 타격 이펙트 후 체력 차감 (@s = 몹, at @s)
 # 입력: #dmg = 데미지, #crit = 치명타(0/1), #stunHit = 경직 여부(0/1), #skillDmg = 스킬 데미지 여부(0/1), #trueDmg = 진짜 피해(0/1)
 #       ※ 호출 전에 combat/clear_atkflags 로 초기화한 뒤 필요한 값만 설정할 것
 # 출력: #hitLanded, #mobKilled(처치 수 누적), #killBoss(boss 태그 처치)
@@ -13,18 +13,9 @@ scoreboard players set #hitLanded tmp 1
 execute if entity @s[tag=rlk_mb_body] unless score #trueDmg tmp matches 1 run function rlk:mboss/d/on_hit
 # 피해 보정(균형치 · 보스별 받는 피해). 진짜 피해는 건너뜀
 execute unless score #trueDmg tmp matches 1 run function rlk:combat/apply_mods
-# 대미지 숫자 색(물리)
-function rlk:combat/color
-execute store result storage rlk:combat dmg int 1 run scoreboard players get #dmg tmp
-# 겹침 방지용 랜덤 스폰 오프셋
-execute store result storage rlk:combat ox float 0.1 run random value -8..8
-execute store result storage rlk:combat oz float 0.1 run random value -8..8
-execute store result storage rlk:combat oy float 0.1 run random value 16..26
-execute unless entity @s[tag=rlk_mb_scarlet] if score #crit tmp matches 1 run function rlk:combat/text_crit_macro with storage rlk:combat
-execute unless entity @s[tag=rlk_mb_scarlet] if score #crit tmp matches 0 run function rlk:combat/text_normal_macro with storage rlk:combat
-# round W (통합, 리뷰 T3-09): 홍련의 몸체에 뜨는 숫자는 작게, 그녀 옆에서(combat/text_normal_side) — 예비 동작 · 칼의 궤적을 가리지 않게
-execute if entity @s[tag=rlk_mb_scarlet] run function rlk:combat/text_normal_side
-
+# 치명타의 두 소리(수련 검객 · 허수아비. 홍련에게는 나지 않는다)
+execute if score #crit tmp matches 1 unless entity @s[tag=rlk_mb_scarlet] unless score #k31 snd matches 1 run function rlk:snd/f33
+execute if score #crit tmp matches 1 unless entity @s[tag=rlk_mb_scarlet] unless score #k32 snd matches 1 run function rlk:snd/f34
 # 타격 임팩트 (진짜 피해는 컷신의 체력 단계다 — 칼자루 · 메치기 · 발차기에 칼을 휘두른 호가 뜨지 않게 한다)
 # (엔딩 직전 장면의 마지막 틱이 하는 처치는 칼이 닿는 순간이 아니라 화면이 바뀌는 순간이다: 불꽃을 내지 않는다. #sq_keep hr 1 = 그 틱)
 execute unless score #sq_keep hr matches 1 run particle minecraft:crit ~ ~1 ~ 0.25 0.35 0.25 0.12 12

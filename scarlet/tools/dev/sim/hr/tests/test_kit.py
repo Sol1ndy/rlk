@@ -268,7 +268,7 @@ for name in api.KIT_SOUNDS:
     check((FX / f'snd/{name}.mcfunction').exists(), f'names: snd/{name}')
     check(api.K.snd(name) == f'function {NSF}snd/{name}', f'names: api.K.snd {name}')
 # HR rebuild (hr_design §5.1): the first kit (30 presets, 95 sounds, four overlays) + the H-lane names the kit declares
-HR_SOUNDS = ('parry_cue', 'flash_blue', 'ult_cut1', 'ult_cut2', 'sky_pillar', 'kcut_go')   # (kcut_go: lane H1's build 2, counted once its api declares it)
+HR_SOUNDS = ('parry_cue', 'flash_blue', 'ult_cut1', 'ult_cut2', 'sky_pillar', 'kcut_go', 'kd_land', 'kd_slide')   # (kcut_go: lane H1's build 2, counted once its api declares it)
 HR_PRESETS = [k for k in getattr(api, 'KIT_PRESETS_HR', {}) if k in api.KIT_PRESETS]
 N_SOUNDS = 95 + sum(k in api.KIT_SOUNDS for k in HR_SOUNDS)
 check(tuple(G.SOUNDS) == tuple(api.KIT_SOUNDS) and len(api.KIT_SOUNDS) == N_SOUNDS, f'names: {N_SOUNDS} sound recipes = api.KIT_SOUNDS')
@@ -454,7 +454,7 @@ HEIGHT = {'qi_arc': (1.0, 0.3), 'qi_band': (0.3, 1.1),
 HEIGHT.update({k: v for k, v in {'flash_blue': (1.2,), 'ult_web': (0.0, 1.2), 'ult_burst': (0.0, 1.2), 'sky_mark': (0.0,),
                                  'sky_pillar': (0.0,), 'qi_beam': (6.3, 2.5, 1.2, 0.4)}.items() if k in api.KIT_PRESETS})
 # 12-22f: the cut across the player's body (core/hit_fx: the chest) and the dust under her feet (s3lib.kick: on the floor), the petals of a dash (s3lib.dash)
-HEIGHT.update({'hit_cut': (1.1,), 'kick_dust': (0.0,), 'dash_petals': (0.0,)})
+HEIGHT.update({'hit_cut': (1.1,), 'kick_dust': (0.0,), 'dash_petals': (0.0,), 'skid': (0.0,)})
 # the light on the ground (glow.py: LIGHT_H over the floor), the petals of a cut and the glow behind the ghost (her chest), the ball of threads (her body)
 HEIGHT.update({'light': (0.62,), 'cut_petals': (1.1,), 'halo': (1.1,), 'ghost_in': (0.95,)})
 # the great attack
@@ -472,8 +472,6 @@ HEIGHT.update({'slam': (0.0,), 'sky_bolt': (0.0,), 'ring_in': (1.15,), 'silk_das
 # the scene before the ending (mboss_scarlet/seq.py, build_last)
 HEIGHT.update({'last_apart': (1.2,), 'last_rise': (0.05,), 'last_cue': (2.2,), 'last_ring': (1.3,), 'last_blue': (0.0,), 'last_twirl': (1.0,), 'last_catch': (1.0,), 'last_hold': (1.37,),
                'last_draw': (0.99,), 'last_squeeze': (1.0,), 'last_cres': (1.75,), 'last_gust': (0.05,)})
-# the end of the ending: she goes with the petals (at her feet)
-HEIGHT.update({'petals_gone': (0.0,)})
 assert set(HEIGHT) == set(api.KIT_PRESETS), set(HEIGHT) ^ set(api.KIT_PRESETS)
 PICS = {chr(c) for c in G.G.CP.values()}            # the pictures of the glyph cards
 GLYPH_ONLY = ('light', 'halo', 'ghost_in')         # made of glyph cards alone (tools/mboss_hr_fx_glyph.py: text_displays, their own block "glyph:")
@@ -499,7 +497,7 @@ VARIANTS = {'qi_arc': [{}, {'pitch': -40, 'roll': 90}, {'pitch': 35, 'roll': -35
             'scarlet_line': [{}, {'roll': -13}, {'yaw': 0}, {'len': 600, 'yaw': 90, 'roll': 13}, {'len': 600, 'yaw': 90, 'roll': -13},
                              {'len': 600, 'yaw': 0, 'roll': 13}], 'leaves_dark': [{'n': 40}, {'n': -20}],
             'hit_cut': [{'roll': r} for r in (52, -52, 22, -22)], 'kick_dust': [{'r': 9}, {'r': 20}],
-            'dash_petals': [{'len': 40}, {'len': 120}],
+            'dash_petals': [{'len': 40}, {'len': 120}], 'skid': [{'r': 10}, {'r': 3}],
             'yellow_tell': [{}, {'t': 106}], 'flash_blue': [{'t': 15}, {'t': 4}], 'ult_web': [{'t': 20}, {'t': 2}],
             'sky_pillar': [{'r': 24}, {'r': 40}], 'qi_beam': [{'len': 140}, {'len': 160}, {'len': 30}]}
 TELLS = ('yellow_tell', 'star4', 'flash_blue')     # light cards of the player's font (tools/build_combat_fx.py)
@@ -1540,7 +1538,8 @@ if HR_PRESETS:
 # ============================================================== 12-22f: light, dust, what hangs in the air
 # the puffs of ground dust travel through the world: out along the floor, never into it, wherever the camera looks
 for name, args, h0, want in (('kick_dust', {'r': 9}, 0.0, (0.9,)), ('kick_dust', {'r': 20}, 0.0, (2.0,)), ('dive_impact', {'r': 30}, 0.1, (2.4, 1.5)),
-                             ('dive_impact', {'r': 26}, 0.1, (2.08, 1.3)), ('dust_ring', {'r': 15}, 0.1, (1.5,))):
+                             ('dive_impact', {'r': 26}, 0.1, (2.08, 1.3)), ('dust_ring', {'r': 15}, 0.1, (1.5,)),
+                             ('skid', {'r': 10}, 0.0, (1.0,)), ('skid', {'r': 3}, 0.0, (0.3,))):
     s = fresh()
     s.run(G.fx(name, **args), pos=(X0, FLOOR + h0, Z0), rot=(40.0, 25.0))
     puffs = [e for e in s.cards() if kind(s, e) == 'puff_0']

@@ -1,10 +1,10 @@
 // The player avatar's rig: models and atlas entries (resource pack), the pose -> display transform, the mount on the avatar; and the
 // entry point of everything built on it:
-//   build_player_runtime.mjs  char/motion/**: the runtime and its frames (Lumine's motions: tools/player_motion/lumine/moves.mjs)
+//   build_player_runtime.mjs  char/motion/**: the runtime and its frames (the avatar's motions: tools/player_motion/avatar/moves.mjs)
 //   build_player_beat.mjs     char/motion/{beat,death}/**: the perfect parry / dodge and the death (tools/player_motion/beat/clips.json)
 //   build_player_cine.mjs     char/cine/**: the cutscene actor (tools/player_motion/cine/**)
 // How it works and why: tools/dev/plan/split/avatar.md. Existing skin PNGs are reused; all geometry and keyframes are local sources.
-// Another skin: its texture as rlk:skin/<name>, bodyModels() for it and the model path in the two summon lists (runtime, cine).
+// Another skin: its picture and a line in tools/player_motion/cine/skin/skins.json, a line in char/load_cur and in settings/room/ui_draw (tools/build_skin_room.py checks them).
 // node tools/build_player_rig.mjs --datapack <pack> --resourcepack <unpacked pack>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -101,7 +101,7 @@ function skinFaces(u,v,w,h,d,start=0,end=h){
  return{east:face(u,v+d+start,u+d,v+d+end),north:face(u+d,v+d+start,u+d+w,v+d+end),west:face(u+d+w,v+d+start,u+2*d+w,v+d+end),south:face(u+2*d+w,v+d+start,u+2*d+2*w,v+d+end),up:face(u+d,v,u+d+w,v+d),down:face(u+d+w,v+d,u+d+2*w,v)};
 }
 const skinBox=(from,to,uv,start,end,inflate=0)=>({from:from.map(x=>x-inflate),to:to.map(x=>x+inflate),faces:skinFaces(...uv,start,end)});
-function bodyModels(char,skin){
+function bodyModels(char){
  const specs={
   head:{from:[4,8,4],to:[12,16,12],uv:[0,0,8,8,8],over:[32,0,8,8,8],start:0,end:8,inflate:.5},
   body:{from:[4,-4,6],to:[12,8,10],uv:[16,16,8,12,4],over:[16,32,8,12,4],start:0,end:12,inflate:.25},
@@ -115,9 +115,23 @@ function bodyModels(char,skin){
   left_shin:{from:[6,2,6],to:[10,8,10],uv:[16,48,4,12,4],over:[0,48,4,12,4],start:6,end:12,inflate:.25}
  };
  for(const[name,s]of Object.entries(specs)){
-  json(path.join(assets,'models/item/player_motion',char,name+'.json'),{ambientocclusion:false,textures:{skin:'rlk:skin/'+skin,particle:'rlk:skin/'+skin},elements:[skinBox(s.from,s.to,s.uv,s.start,s.end),skinBox(s.from,s.to,s.over,s.start,s.end,s.inflate)]});
+  json(path.join(assets,'models/item/player_motion',char,name+'.json'),{ambientocclusion:false,textures:{skin:'rlk:skin/'+char,particle:'rlk:skin/'+char},elements:[skinBox(s.from,s.to,s.uv,s.start,s.end),skinBox(s.from,s.to,s.over,s.start,s.end,s.inflate)]});
   json(path.join(assets,'items/player_motion',char,name+'.json'),{model:{type:'minecraft:model',model:`rlk:item/player_motion/${char}/${name}`,tints:[{type:'minecraft:custom_model_data',index:0,default:16777215}]}});
  }
+ figure(char);
+}
+// The whole figure as one item (the white room of the skins: settings/room/figs): the ten parts in a quiet pose and the ground under it (tools/build_skin_room.py).
+// transform() gives a part the way a display takes it (a display turns its model half round); inside one model that turn is taken out again. The model's middle lies one
+// block over the soles: it turns about its waist.
+function figure(char){
+ const pose=transform({right_arm:[0,0,-7],left_arm:[0,0,7],right_elbow:[6,0,0],left_elbow:[6,0,0],right_leg:[0,0,-1.5],left_leg:[0,0,1.5]});
+ const r6=x=>Math.abs(x)<5e-7?0:+x.toFixed(6);
+ const models=parts.filter(n=>n!=='weapon').map(n=>{
+  const{t,q:[x,y,z,w]}=pose[n],q=[-x,y,-z,w],half=rot(q,[.5,.5,.5]);
+  return{type:'minecraft:model',model:`rlk:item/player_motion/${char}/${n}`,transformation:{translation:[.5-t[0]-half[0],t[1]-.5-half[1],.5-t[2]-half[2]].map(r6),left_rotation:q.map(r6),scale:[1,1,1],right_rotation:[0,0,0,1]}};
+ });
+ models.push({type:'minecraft:model',model:'rlk:item/skin/shadow',tints:[{type:'minecraft:constant',value:0}]});
+ json(path.join(assets,'items/player_motion',char,'figure.json'),{model:{type:'minecraft:composite',models}});
 }
 const weaponSpan={}; // model px along +Y (butt..tip) per weapon model, for the sheath sparkle lines
 function weaponModels(){
@@ -162,7 +176,7 @@ for(const l of ['en_us','ko_kr']){
 }
 const atlasPath=path.join(rpRoot,'assets/minecraft/atlases/items.json');
 const atlas=fs.existsSync(atlasPath)?JSON.parse(fs.readFileSync(atlasPath,'utf8')):{sources:[]};
-// The cutscene actor's skin (build_player_cine.mjs).
+// The skins (build_player_cine.mjs).
 cineAtlas(atlas);
 // Round Z (lane ZV): the rig rides the avatar (see RIDE_Y at the top). ${RIDER} = every display that rides it (the 11 parts rlk_pm
 // and the slash trail).

@@ -3,6 +3,6 @@ execute if score @s skF matches 1 run return run data merge entity @s {text:{tex
 execute if score @s skF matches 2 run return run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]}}
 execute if score @s skF matches 4 run return run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]}}
 execute if score @s skF matches 8 run return run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]}}
-execute if score @s skF matches 12 run return run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]},start_interpolation:0,interpolation_duration:5,transformation:{translation:[4.6752f,0.7667f,-2.7149f],scale:[1.0816f,0.5556f,1.0816f]}}
+execute if score @s skF matches 12 run return run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]},start_interpolation:0,interpolation_duration:5,transformation:{translation:[-4.6752f,0.7667f,2.7149f],scale:[1.0816f,0.5556f,1.0816f]}}
 execute if score @s skF matches 17 run return run data merge entity @s {text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]}}
-execute if score @s skF matches 21.. run kill @s
+execute if score @s skF matches 19.. run kill @s

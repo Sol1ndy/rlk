@@ -3,6 +3,7 @@
 # white; font rlk:mboss_hr, an empty unstyled root, no text shadow): fade-in in, hold, fade-out out ticks; vBig =
 # in + hold + out rests the F5 crosshair title meanwhile; an older subtitle is blanked first.
 execute unless data storage rlk:hr fx{init:5b} run function rlk:boss/scarlet/fx/e/init
+scoreboard players set #ovK hrFx 0
 $data modify storage rlk:hr fx.ov set value {g:"$(g)"}
 $data modify storage rlk:hr fx.ov.ch set from storage rlk:hr fx.gl.$(g)
 $scoreboard players set #oi hrFx $(in)

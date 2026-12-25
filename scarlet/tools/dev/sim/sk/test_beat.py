@@ -7,7 +7,7 @@ T0 = time.process_time(); OK = []; FN = DP / 'data/rlk/function'; PARTS = sys.ar
 def ck(n, ok, i=''): OK.append(bool(ok)); print('ok  ' if ok else 'FAIL', n, i if not ok else '', flush=True)
 def code(f): return [l for l in (FN / (f + '.mcfunction')).read_text(encoding='utf-8').split('\n') if l.strip() and l[0] != '#']
 HELD, INV, END = [1, 2, 3, 5, 6, 7, 9, 11], list(range(1, 16)), 24          # 실제 틱(0 = 맞았을 틱): 세계가 멈춘 틱 · 맞지 않는 틱 · 박자의 끝
-PATH = [.4, .7, .5] + [.072] * 7 + [.26, .2, .136]                          # 물러서는 거리(칸), 합 2.7
+PATH = [.24, .42, .3] + [.044] * 7 + [.152, .112, .088]                       # 가는 거리(칸), 합 1.62
 s, pl = begin(); me = ('e', pl.id)
 def ctx(e=None): e = e or pl; return Ctx(e, tuple(e.pos), tuple(e.rot))
 def P(o, v=None): return (s.sc(me, o) or 0) if v is None else s.setsc(me, o, v)
@@ -103,7 +103,7 @@ if 'judge' in PARTS:
     b0, e0 = H.bal(s), sk('#bu'); d, o, h = dodge(24, hit={4: 60, 8: 60, 12: 60, 15: 60}); L_ = lambda f: sum(q == f for x in o for q in x['log'])
     ck('한 번의 닷지로 다섯 타격을 피한다: 피해 없음, 보상 · 효과 · 재사용 대기의 되돌림은 한 번', d == 0 and not any(h.values()) and [L_(f) for f in ('player/en/pd', 'player/def/dg_refund', 'player/def/pd_go', 'player/def/beat/start_d')] == [1, 1, 1, 1], (d, h, [L_(f) for f in ('player/en/pd', 'player/def/dg_refund', 'player/def/pd_go', 'player/def/beat/start_d')]))
     ck('버스트 에너지 3칸, 홍련의 체력 · 그로기는 그대로', sk('#bu') == min(e0 + 3, 32) and H.bal(s) == b0, (e0, sk('#bu'), b0, H.bal(s)))
-    r = [dodge(26, lead=k)[0] for k in (1, 2, 3, 4)]; ck('창은 그대로: 닷지 뒤 1 · 2틱의 타격은 퍼펙트, 그 뒤는 아니다', [x == 0 for x in r][:2] == [True, True] and r[3] > 0, r)
+    r = [dodge(26, lead=k)[0] for k in (1, 2, 3, 4)]; ck('창(난이도 보통): 닷지 뒤 1 ~ 3틱의 타격은 퍼펙트, 4틱은 아니다', [x == 0 for x in r] == [True, True, True, False], r)
     d, o, _ = dodge(26, where='<rlk:player/tick'); ck('바닐라 몹의 타격(player/tick 보다 먼저 온다): 같은 시간표', d == 0 and [x['a'] for x in o if x['h']] == HELD and [x['a'] for x in o if x['i']] == INV, (d, [x['a'] for x in o if x['h']]))
 
 # ---------------------------------------------------------------- 그 사이에 누른 키
@@ -148,9 +148,9 @@ if 'move' in PARTS:
             tick(s, **f(r)); z.append(pl.pos[2]); o.append(row())
         return [round(q - p, 3) for p, q in zip(z, z[1:])], o
     z, o = back(); print('     ', z[:14], round(sum(z), 3))
-    ck('0~2틱 1.6칸, 3~9틱 0.5칸(한 틱 0.07), 10~12틱 0.6칸, 그 뒤 0', all(abs(a - b) < .003 for a, b in zip(z, PATH)) and not any(z[13:]) and all(abs(x['x'] - 880.5) < .01 for x in o), z)
+    ck('0~2틱 0.96칸, 3~9틱 0.31칸(한 틱 0.044), 10~12틱 0.35칸, 그 뒤 0', all(abs(a - b) < .003 for a, b in zip(z, PATH)) and not any(z[13:]) and all(abs(x['x'] - 880.5) < .01 for x in o), z)
     for p in (3, 6, 9): z, o = back(f=lambda r: dict(lc=r == p)); go = next((r for r, x in enumerate(o) if x['clip'] not in (0, 12)), None); ck(f'{p}틱의 평타: 밀림이 거기서 끝난다', go in (p, p + 1) and not any(z[go + 1:13]), (go, z))
-    r = {d: round(sum(back(dist=d)[0]), 2) for d in (1.5, 2.6, 5, 9)}; ck('어느 거리에서나 적의 반대쪽으로 2.7칸', all(abs(v - 2.7) < .01 for v in r.values()), r)
+    r = {d: round(sum(back(dist=d)[0]), 2) for d in (1.5, 2.6, 5, 9)}; ck('어느 거리에서나 적의 반대쪽으로 1.62칸(누른 키가 없을 때)', all(abs(v - 1.62) < .01 for v in r.values()), r)
     s.block_test = lambda pos, pred: pos[2] < 12.4; z, o = back(); del s.block_test          # 뒤가 벽
     ck('뒤가 벽: 벽 앞에서 멈추고 밀림도 끝난다', 12 < o[-1]['z'] <= 12.4 - .29 and not clean(), ([round(x['z'], 2) for x in o][:14], clean()))
 

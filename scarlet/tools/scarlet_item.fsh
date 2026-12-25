@@ -87,11 +87,38 @@ vec3 rlk_wine(vec3 own, ivec2 p) {
 }
 #endif
 
+#ifndef OIT_ALPHA_ONLY
+#ifndef GLINT
+#include <minecraft:globals.glsl>
+#endif
+#include <rlk:studio.glsl>
+#endif
+
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
     #ifdef ALPHA_CUTOUT
     if (color.a < ALPHA_CUTOUT) {
         discard;
+    }
+    #endif
+
+    #ifndef OIT_ALPHA_ONLY
+    // rlk: the white room (studio.glsl). Its picture tells every texel's own column (green) and row (blue): so the shader knows where it lies in the atlas
+    if (rlkGone > 39.5) {
+        vec2 at = rlkPos.xy / rlkPos.z;
+        vec3 wall = rlk_studio(at), c = mix(color.rgb * rlkWine.x, wall, rlk_mist(at));
+        if (rlkGone > 40.5) {
+            vec2 place = texCoord0 * vec2(textureSize(Sampler0, 0));
+            ivec2 texel = ivec2(floor(place)), from = texel - ivec2(texelFetch(Sampler0, texel, 0).gb * 255.0 + 0.5);
+            if (rlkGone > 41.5) {
+                float dark = rlk_floor_shadow(((place - vec2(from)) / 128.0 - 1.0) * 0.72, at);
+                if (dark < 0.004) discard;
+                c = wall * (1.0 - dark);
+            } else c = rlk_signs(wall, at, ivec3(rlkWine.rgb * 255.0 + 0.5), Sampler0, from);
+        }
+        // (so slow a run of light shows its steps: a grain of half a step hides them)
+        fragColor = vec4(c + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0, 1.0);
+        return;
     }
     #endif
 

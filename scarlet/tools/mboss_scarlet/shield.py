@@ -19,7 +19,7 @@ The gauge is api.GAUGE_FP (#gau hr, 0-50 = tenths of a segment). Outside the gau
   #mbDotLethal 0 (never kills), the impact effects (kit lunge_hit + cut_petals) and the fail_impact sound;
   ult/fail60_push (position = HER landing point; round X): the push ring mboss_lib.push_ring(*api.FAIL60_PUSH) there in the
   same tick (the gauntlet's fail calls both: the player goes straight away from where she lands).
-- ult/fatal (@s = the player): player/hurt_do with all current HP (physical), curHealth 0, player/die: it bypasses
+- ult/fatal (@s = the player): curHealth 0, player/die: it bypasses
   mboss/hurt, so i-frames and parries are ignored; the death ends in player/hook_respawn.
 - the player's invulnerable skill (#inv sk 1; tools/dev/plan/split/skills.md 10.5) voids both fails: ult/fail60 takes nothing
   (mboss/pl_dot2 asks), its push ring and the knockdown stay out (mboss/pull/start asks; #mbDotDmg 0), ult/fatal does nothing:
@@ -79,7 +79,9 @@ def build(W):
         '# of the player\'s max HP through mboss/pl_dot (no dodge, no parry, no position check: the failed judge is the hit;',
         '# #mbDotLethal 0: it never kills), the impact effects and sound. The push (pl_dot has no knockback) is ult/fail60_push, at her',
         '# landing point (round X).']
-      + L.pl_dot(api.FAIL60_PM, api.HIT_EL, 0)
+      + (lambda a: a[:1] + ['# 받는 피해의 난이도(diff/apply: 보통 = 100 %)'] +
+         [f'execute if score #lvIn opt matches 1.. run scoreboard players operation #mbDotPct mb {o}' for o in ('*= #lvIn opt', '/= #c100 mb')] + a[1:])(
+          L.pl_dot(api.FAIL60_PM, api.HIT_EL, 0))
       # the blow is level (the lunge): its cut stands across the picture behind the player, nothing of it comes from above
       + S.fx('lunge_hit', [part(S.DUST['lilac'], 1.2, 0.1, 1.2, 0, 30)], pos=f'positioned ~ ~{api.MARK_H} ~')
       + S.fx('cut_petals', pos='positioned ~ ~1.1 ~')
@@ -98,13 +100,10 @@ def build(W):
         f'execute if score #mbDotDmg mb matches 1.. as {S.PL[:-1]},scores={{dead=0}}] at @s run function rlk:player/kd/force',
         'kill @e[type=minecraft:marker,tag=rlk_plkb_source]'])
     w('ult/fatal', [
-        '# The 5 % instant death (ULT5_LETHAL true; @s = the player): all current HP as the hit (the number, physical), curHealth',
-        '# 0, player/die. It bypasses mboss/hurt (i-frames and parries are ignored); the death ends in player/hook_respawn.',
+        '# The 5 % instant death (ULT5_LETHAL true; @s = the player): curHealth 0 and',
+        '# player/die. It bypasses mboss/hurt (i-frames and parries are ignored); the death ends in player/hook_respawn.',
         '# 플레이어의 무적 스킬(#inv sk 1) 동안에는 아무 일도 없다: 살아남은 것이므로 core/g/end 가 연참을 다시 건다(core/revive).',
         'execute if score #inv sk matches 1 run return 0',
-        'scoreboard players operation #hurtDmg tmp = @s curHealth',
-        f'scoreboard players set #elem tmp {api.HIT_EL}',
-        'function rlk:player/hurt_do',
         'scoreboard players set @s curHealth 0',
         'function rlk:player/die'])
     w('hud/bar_shield', [f'# The under bar = the 5-segment gauge (bars hook): #gau / {G["seg"]} of {api.PIPS}, electro.',

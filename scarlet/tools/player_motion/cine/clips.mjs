@@ -8,13 +8,13 @@
 //
 // Everything a sequence or her clip relies on is data here: LIMIT (api.ACTOR_LIMIT), CONTACT (§4.3, the actor's side of each
 // row), and per clip len / grip / beats / handback (the ticks at which he stands as the avatar stands in play: the first pose of the play rig's
-// stance, which takes his place without a cut; READY with the sword in the hand, EASY with the sword on the back: tools/player_motion/lumine/
+// stance, which takes his place without a cut; READY with the sword in the hand, EASY with the sword on the back: tools/player_motion/avatar/
 // moves.mjs) / back (from which tick on the sword is on his back) / two (two-hand spans) / slides (spans where the soles may drag) / steps
 // (footfall ticks, for the step sounds) / her (where the shot table puts her feet: the sheets' stand-in post, nothing else).
 import fs from 'node:fs';
 import {REST, SWORD, SK, HIP_Y, Tracks, solve, frames, points, shoulders, groundHip, A, rot} from './lib.mjs';
 import {q as quat, mul as qmul} from '../../mboss_rig_math.mjs';
-import {READY as PLAY_READY, EASY as PLAY_EASY} from '../lumine/moves.mjs';
+import {READY as PLAY_READY, EASY as PLAY_EASY} from '../avatar/moves.mjs';
 
 export const LIMIT = {fwd: 2.5, back: 1.5, side: 1.5, cs0_back: 6.0, ending_back: 6.0, ending_fwd: 6.6, last_fwd: 10.2, air: 7.0};
 // (round Y) the ending's approach E4 (E4T = tools/scarlet_cine.mjs E4, tools/mboss_scarlet/seq.py E4_*): the coil, the burst, the stop
@@ -863,7 +863,7 @@ function scabbardLine() {
   return out;
 }
 
-const SWORD_BACK = 1214;                               // ending: from this tick on the sword is on his back (out of the picture until the lens goes back over him)
+const SWORD_BACK = 1214;                               // ending: from this tick on the sword is on his back (not to be seen: it is gone from the picture since 578, and the avatar has it on its back under the black)
 const mk = (id, len, build, extra = {}) => ({id, len, build, handback: [len - 5, len], ...extra});
 export const CLIPS = [
   mk('cs0', 1440, cs0, {grip: 'right hand, the point down until 1266', sync: [1290], slow: ['root 20-100', 'root 652-674'], slides: [[639, 641]], steps: [...CS0_PLANTS, 102, 658, 665, 672, 678, 1259, 1263, 1395, 1400, 1424, 1431],

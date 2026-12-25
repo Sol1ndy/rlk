@@ -1,4 +1,4 @@
-# The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat tip; H at its end, held, while she goes with the petals and the lens comes home (api.END_TAIL; no coda in scarlet/).
+# The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat tip; H at its end, held, and the black over it; the hand-back under the black (api.END_TAIL; no coda in scarlet/).
 # Start (@s = the body, at it; #sq hr = 0).
 function rlk:boss/scarlet/seq/ending/m/stage
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^4.6 run function rlk:field/reeds/mow
@@ -29,7 +29,6 @@ function rlk:boss/scarlet/seq/ending/lock
 posteffect add @a[tag=player,limit=1] rlk:lens_full
 posteffect add @a[tag=player,limit=1] rlk:talk_wide
 posteffect add @a[tag=player,limit=1] rlk:tilt_open
-kill @e[type=minecraft:text_display,tag=dmgText]
 execute if score #sq_seam hr matches 0 run function rlk:boss/scarlet/fx/hud/ovl {g:"white",in:0,hold:2,out:1}
 function rlk:view/moon/set {x:930.45d,y:223.88d,z:15.94d,s:1.185}
 execute positioned 930.45 223.88 15.94 rotated 138.87 -3.27 as @e[type=minecraft:text_display,tag=rlk_fc_moon,distance=..1] run tp @s ~ ~ ~ ~ ~

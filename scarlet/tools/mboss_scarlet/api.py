@@ -304,13 +304,19 @@ BAL = {'after_repel': 3, 'floor_min': 3, 'grog_in': 12, 'kip': 20}   # balance p
 #   string   템페스트(#id sk = string_id)의 타가 비틀거리기 시작한 지 이 틱 안에 오면 flinch 를 처음부터 다시 틀지 않는다(core/skc/more): 3틱 연타에
 #            젖힌 자세로 굳어 있지 않게. 다른 스킬은 타마다 처음부터 튼다(트리플렛의 「탁 탁 탁」에 한 번씩 젖혀진다)
 #   rec      끊긴 뒤 다음 행동을 고를 때까지(보통은 RECOVER 의 12 ~ 20)
-#   down     넉다운: grog_in 12틱에 등으로 넘어지고 down 으로 누워 있다가 맞은 지 3초(60틱)에 kipup 20틱으로 일어난다. 클립은 그로기의 것
+#   fly      넉다운: 아바타 반대쪽으로 날아가 등으로 떨어지고 바닥에 쓸리다가 이 틱에 멈춘다(클립 kd_fly 의 길이, 길은 KD_PATH)
+#   down     그 뒤 down 으로 48틱 누워 있다가 74틱에 kipup 20틱으로 일어나 이 틱에 선다. 뒤의 두 클립은 그로기의 것
 #   down_in  down(40틱 되풀이)에 들어가는 틱. 20 이면 48틱 뒤에 28 에서 나온다: kipup 은 down 의 28틱 자세에서 시작하는 클립이다
 #   fall     공중에서 끊겼을 때 바닥까지 내려오는 틱
 #   refuse   일어난 뒤 다시 넘어지지 않는 틱. 넉다운으로 번 에너지로 또 넉다운하는 되풀이를 막는다(그동안에는 끊기고 비틀거리기만 한다). 버스트 스킬의
 #            강제 넉다운은 이것을 보지 않는다: 버스트 에너지는 퍼펙트 닷지로만 차므로 넉다운한 동안에는 벌 수 없다
 #   again    누워 있는 동안 강제 넉다운에 맞으면 누운 시간을 처음부터 센다. 한 넉다운에 이 횟수까지(가득 찬 버스트 에너지로 쓸 수 있는 스킬이 둘이다)
-SKILL = {'stagger': 14, 'string': 4, 'string_id': 8, 'rec': 24, 'down': 80, 'down_in': 20, 'fall': 4, 'refuse': 240, 'again': 2}
+SKILL = {'stagger': 14, 'string': 4, 'string_id': 8, 'rec': 24, 'fly': 26, 'down': 94, 'down_in': 20, 'fall': 4, 'refuse': 240, 'again': 2}
+# 넉다운으로 날아가는 길(core/kd/throw 가 재고 core/kd/path 가 움직인다). KD_STEPS = 길이(반 칸씩; 경기장의 가장자리에서 짧아진다). KD_PATH[k] = 맞은 지 k틱에
+# 와 있는 자리(길의 천분율): 1 ~ 10 난다(고른 빠르기), 11 등이 닿는다, 11 ~ 14 튄다(빠르기가 거의 반으로), 15 허리가 닿는다, 15 ~ 24 쓸린다(고르게 느려진다).
+# KD_FALL = 공중에서 맞았을 때 바닥까지 떨어지는 틱(그 뒤로는 바닥)
+KD_STEPS, KD_FALL = 12, 10
+KD_PATH = (0, 66, 132, 198, 264, 330, 396, 462, 528, 594, 660, 697, 733, 770, 806, 843, 876, 905, 930, 952, 969, 983, 992, 998, 1000)
 PP_FLINCH = 6             # a perfect parry on a pattern's last / single hit: clip flinch, the pattern ends this many t later
 CUE_LEAD = 7              # the parry cue: exactly this many t before every parryable hit (= LOCK_LEAD, the aim-lock tick)
 CUE_KIT = ('glint', {'c': 2})          # the white-gold star of the parry cue at rig anchor blade_mid
@@ -440,8 +446,9 @@ P2_RECOVER, GROGGY_RECOVER = 20, 12   # P2's first decision after the repel; the
 # 'empty': core/sig -> #hp0, the bars hook); the lethal true hit (all the HP she has left) comes on its last tick and starts the ending.
 COUNTER_PM = (15, 15, 15)
 COUNTER_EV = ('strike', 'land', 'kick')           # repel 49 / 101 / 129 (hr_design §3.4)
-FAIL60_PM = 750           # A8 fail (ULT60_LETHAL false): pl_dot 750 per mille, #mbDotLethal 0 (cannot kill) + a push; 500 before 12-23d (the
-#                           user: every damage taken x 1.5; a share of the max HP does not pass player/take_damage, where the rest is scaled)
+FAIL60_PM = 900           # A8 fail (ULT60_LETHAL false): pl_dot 900 per mille on 'normal' (ult/fail60 multiplies it by the difficulty, #lvIn
+#                           opt), #mbDotLethal 0 (cannot kill) + a push; 500 before 12-23d, 750 before 12-24g (the user: every damage taken x 1.5,
+#                           x 1.2; a share of the max HP does not pass player/take_damage, where the rest is scaled)
 # round X (x_brief ruling 1, cause 6): the push ring is centred on HER landing point (g/spot/land, 2 b from the player), not on the
 # player's spot (that one sent them 3 b toward the arena start - through her when they faced it): whoever is within 4 b of it
 # goes straight away from it to 5 b (~3 b), in 3 t, the same tick (ult/fail60_push)
@@ -460,10 +467,13 @@ WARN_HL = ('', '#FF3A55')     # white text, this word of it crimson ('' = none)
 END_PROFILE = 'std'       # CS4 profile (question 7); only std is built: short (~600 t) / full (~1500 t) = a request
 END_H = {'std': 1372}     # the ending's length H (= clip `ending`, hr_design §3.5); registry death = H + END_TAIL['len'] + 2
 # scarlet/ pack: the reward coda (화무십일홍 / 월하대작) is cut (hr_split.md: it becomes the flow's clear screen). The ending
-# holds its last frame (H_POSE: the rig and the actor hold a clip's last pose) while the lens goes over the actor's head into the player's view and she
-# goes with the petals (seq.py CRANE, GONE), the lock is handed back at H + release, #sqdone at H + len; the framework's death finish (registry
-# death) follows, then mboss/sp/won_kill: the clear title and F:flow/on_clear. Nothing falls over the picture (12-24f).
-END_TAIL = {'release': 16, 'len': 16}
+# holds its last frame (H_POSE: the rig and the actor hold a clip's last pose) and closes in black (12-24g; the user: the black at the very end of the
+# ending need not go): END_BLACK from H + black on. Under it the lens is cut into the player's own view and the field stands whole again (seq.py
+# HOME_CUT), the lock is handed back at H + release, #sqdone at H + len, and the framework's death finish (registry death) follows, then
+# mboss/sp/won_kill: the clear title and F:flow/on_clear. The black stays over the end of the fight (OVL_KEEP) and goes out over the play.
+END_TAIL = {'black': -6, 'release': 16, 'len': 16}
+END_BLACK = ('black', 18, 16, 24)     # K.ovl g, in, hold, out: opaque from H + 12 to H + 28, gone at H + 52
+OVL_KEEP = '#ovK hrFx'                # 1: the overlay on the screen outlives the clean-up of the fight (fx/hud/e/ov_off); a new one sets it back
 INTRO_END_T = 1290        # the intro's clock: its second clip (intro_end) starts here, right where the clip `intro` ends
 # 건너뛰기(12-24): 잠그는 장면 다섯(SKIPS)은 점프 키를 1초 누르고 있으면 장면의 끝으로 간다(seq.py `land_tick`, `landing`; 누른 시간과 오른쪽 위의 표시는
 # rlk:view/skip/**). 끝나기 SKIP_LAST 틱 전까지 채워야 한다.
@@ -728,6 +738,8 @@ CORE_FP += (('#t', '#t2', '#t3', '#t4', '#t5', '#cn1', '#cn1000') + tuple(f'#c{c
             # 플레이어의 베타 스킬에 대한 반응: 이 틱에 스킬에 맞음(#skc) · 그 타가 넉다운(#skd) · 깎을 실드 칸(#sks) · 끊겨서 내려오는 중(#skf) ·
             # 넉다운의 남은 틱(#kd) · 다시 넘어지지 않는 남은 틱(#kdRe) · 이 넉다운에서 누운 시간을 다시 센 횟수(#kda)
             + ('#skc', '#skd', '#sks', '#skf', '#kd', '#kdRe', '#kda')
+            # 날아가는 길(core/kd/path): 시계(0 = 없음), 길이(반 칸), 맞은 자리와 멈출 자리(칸 x 1000)
+            + ('#kdm', '#kds', '#kdx0', '#kdy0', '#kdz0', '#kdx1', '#kdz1')
             + ('#ai_d2', '#ai_mv', '#ai_pht', '#ai_sum', '#ai_r', '#ai_rc', '#ai_ff', '#ai_nx', '#ai_rcd', '#ai_fl', '#ai_lf',
                '#ai_ls', '#ai_nn', '#ai_bs',        # F1 (HR-13): an empty pick in a row, the backstep's mid pick pending
                '#ai_tmc',                           # F1 round 1 (HR-14): the module clock of a kept tail's last move tick
@@ -896,6 +908,8 @@ CLIPS_PLAN = {
                             'pull': 1290, 'open': 1360, 'end': 1372}),
     'last': (140, None, {'burst': 7, 'coil': 24, 'top': 30, 'rush': 33, 'lotus': 37, 'real': 46, 'scatter': 50, 'halt': 58, 'take': 62, 'knock': 68, 'whirl': 72, 'bow': 76, 'lunge': 78, 'mouth': 80, 'slide': 84,
                          'click': 88, 'turn': 94, 'cut': 97, 'fling': 103, 'knee': 110, 'throw': 116, 'catch': 122, 'hip': 127, 'draw': 128, 'low': 132, 'end': 140}),
+    # the thrown knockdown (core/kd/throw): off = off the floor, land = the upper back touches, drop = the hips come down, still = she lies as `down` does at SKILL['down_in']
+    'kd_fly': (26, None, {'hit': 0, 'off': 2, 'hat_off': 6, 'land': 11, 'drop': 15, 'still': 25, 'end': 26}),
 }
 for _k, (_ln, _lp, _ev) in CLIPS_PLAN.items():
     assert _ev.get('end', _ln) == _ln, f'clip {_k}: end {_ev.get("end")} != len {_ln}'
@@ -904,9 +918,9 @@ for _k, (_ln, _lp, _ev) in CLIPS_PLAN.items():
 # order) = the index in CLIP_ORDER.
 CLIPS = {k: (ln, lp, {e: t for e, t in ev_.items() if e != 'end'}) for k, (ln, lp, ev_) in CLIPS_PLAN.items()}
 CLIP_ORDER = tuple(CLIPS)
-assert len(CLIPS) == 57                 # 9 of the cutscenes, 12 fight clips of the HR rebuild, 36 of S2a
+assert len(CLIPS) == 58                 # 9 of the cutscenes, 13 fight clips of the HR rebuild, 36 of S2a
 CINE_CLIPS = ('intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending', 'last')   # H2 / H2c (scarlet_cine.mjs)
-NEW_FIGHT_CLIPS = ('grog_in', 'd4', 'tri', 'rings', 'ult', 'hcut', 'blue', 'kcut', 'mx', 'nb', 'q_grab', 'q_air')   # H1 / H1c
+NEW_FIGHT_CLIPS = ('grog_in', 'd4', 'tri', 'rings', 'ult', 'hcut', 'blue', 'kcut', 'mx', 'nb', 'q_grab', 'q_air', 'kd_fly')   # H1 / H1c
 UNUSED_CLIPS = ('a7_tell', 'a7_throw', 'g_deflect')     # kept in the rig, never played from H1's build on (hr_design §2.3)
 # the rig generator takes owners 'S2b' / 'H2' from scarlet_cine.mjs and 'S2a' / 'H1' from scarlet_clips.mjs
 CLIP_OWNER = {k: ('H2' if k in CINE_CLIPS else 'H1' if k in NEW_FIGHT_CLIPS else 'S2a') for k in CLIPS}
@@ -1040,9 +1054,9 @@ KIT_PRESETS_HR = {
     'hit_cut': ['roll'],      # 12-22f: her blade has cut the player: a short crimson-white slash across the avatar (core/hit_fx)
     'kick_dust': ['r'],       # 12-22f: dust at her feet: a take-off, a dash's first step, a landing (r tenths)
     'dash_petals': ['len'],   # 12-22f: the petals a dash stirs up along its way (len tenths)
+    'skid': ['r'],            # 12-24g: she slides on her back: dust pushed aside and ahead, torn straw and petals (r tenths; rotated the way she slides)
     'light': ['r', 'c'],      # a pool of light on the ground (r tenths of a block; c 1 a cut, 2 a great one, 3 phase 2, 4 a parry): glow.py
     'cut_petals': [],         # the petals a cut throws up
-    'petals_gone': [],        # 12-24f: the end of the ending: she goes with the petals, from her feet up, carried off to the moon
     'halo': [],               # the glow behind her while the ghost cuts
     'ghost_in': [],           # the ghost gathers out of a ball of threads
     # the great attack
@@ -1238,6 +1252,8 @@ KIT_SOUND_RECIPES = {
     'ult_cut2': (('entity.generic.explode', 0.4, 1.6), ('block.glass.break', 0.8, 0.5)),     # U 46
     'sky_pillar': (('item.trident.thunder', 0.5, 1.9),),                  # q pillar 74
     'kcut_go': (('item.trident.riptide_3', 0.6, 1.4),),                   # kcut's dash-through 20
+    'kd_land': (('entity.generic.big_fall', 0.9, 0.7), ('entity.ravager.step', 0.5, 0.6), ('block.grass.break', 0.8, 0.7)),   # the thrown knockdown: her back on the floor
+    'kd_slide': (('item.shovel.flatten', 0.35, 0.6), ('block.grass.break', 0.35, 0.6)),   # ... and every second tick of the slide
 }
 KIT_SOUNDS = tuple(KIT_SOUND_RECIPES)
 # fx/hud/<name>: line {id} (LINES: rlk:view/talk/l/<id>, tools/build_dialogue.py), ovl {g,in,hold,out} (a full-screen title glyph;
@@ -1773,10 +1789,12 @@ def _check_contract():
     assert SEQ_LEN['intro'] == CLIPS['intro'][0] + CLIPS['intro_end'][0] <= BOSS['intro'] and INTRO_END_T == CLIPS['intro'][0]
     assert SEQ_LEN['ending'] == CLIPS['ending'][0] == END_H['std'] and BOSS['death'] == END_H[END_PROFILE] + END_TAIL['len'] + 2
     assert 0 < END_TAIL['release'] <= END_TAIL['len']
+    dark = END_TAIL['black'] + END_BLACK[1]             # opaque from here on, over the hand-back and the framework's death finish (the body is gone two ticks after len)
+    assert dark + 2 <= END_TAIL['release'] - 2 and dark + END_BLACK[2] >= END_TAIL['len'] + 6, 'the hand-back and the end of the fight under the opaque black'
     for s in ('cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'last'):
         assert SEQ_LEN[s] == CLIPS[s][0] + SEQ_HOLD.get(s, 0), s
     assert len(CINE_CLIPS) == 9 and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 36
-    assert sum(o == 'H1' for o in CLIP_OWNER.values()) == 12 and sum(o == 'H2' for o in CLIP_OWNER.values()) == 9
+    assert sum(o == 'H1' for o in CLIP_OWNER.values()) == 13 and sum(o == 'H2' for o in CLIP_OWNER.values()) == 9
     # hr_design §3: the counter events, the contacts and the actor clips against the sequence table
     assert set(SKIPS) <= set(SEQS)
     assert [ev('repel', e) for e in COUNTER_EV] == [49, 101, 129]
@@ -1791,8 +1809,12 @@ def _check_contract():
         for i, h in enumerate(HITS[k]):
             assert rows.get(i, 0) == max(rows.get(j, 0) for j, g in enumerate(HITS[k]) if g[:2] == h[:2]), (k, i)
     # 넉다운: down 에서 나오는 틱이 kipup 의 첫 자세(28)여야 이어진다. 비틀거림은 클립보다 길고 회복보다 길지 않다
-    lie = SKILL['down'] - BAL['kip'] - BAL['grog_in']
+    lie = SKILL['down'] - BAL['kip'] - SKILL['fly']
     assert (SKILL['down_in'] + lie) % CLIPS['down'][0] == 28 and CLIPS['grog_in'][0] == BAL['grog_in'] and CLIPS['kipup'][0] == BAL['kip']
+    # 날아가는 길: 클립이 멈추기 전에 끝나고, 뒤로 가지 않고, 등이 닿은 뒤로는 빨라지지 않는다
+    _st = [b - a for a, b in zip(KD_PATH, KD_PATH[1:])]
+    assert CLIPS['kd_fly'][0] == SKILL['fly'] and KD_PATH[0] == 0 and KD_PATH[-1] == 1000 and len(KD_PATH) - 1 <= ev('kd_fly', 'still')
+    assert all(x > 0 for x in _st) and all(b <= a + 1 for a, b in zip(_st[10:], _st[11:])) and KD_FALL < ev('kd_fly', 'land')
     assert CLIPS['flinch'][0] < SKILL['stagger'] <= SKILL['rec']
     # the new-combat constants (hr_design §1.2, §2.1)
     assert GAUGE['max'] == PIPS * GAUGE['seg'] and FLASH_SND.keys() == FLASH.keys()

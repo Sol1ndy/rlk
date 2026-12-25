@@ -27,6 +27,7 @@
 | `minecraft/shaders/core/item.{vsh,fsh}` | 홍련의 빛나는 몸을 한 색으로 칠하고 칼빛을 온 밝기로 그린다. 퍼펙트 닷지의 아바타와 칼은 스킨의 밝기를 그대로 진홍의 농담으로 그리고, 발부터 제 색으로 돌려놓는다(화면 효과 `pdodge` 가 알아보도록 알파에 표식을 남긴다). 사망 공간의 아이템(검은 안감 · 쓰러진 아바타)은 시선을 돌려도 화면에 멈춰 있다(`room.glsl`). 다른 아이템은 바닐라와 똑같다 | `build_scarlet_rig.mjs`(원본 `scarlet_item.{vsh,fsh}`) |
 | `rlk/shaders/include/room.glsl` | 사망 공간의 화면을 고정하는 눈: 위의 두 셰이더가 읽는다. 숫자는 데이터팩의 `player/death/**` 와 짝이다(생성기가 견준다) | `build_fade.py` |
 | `rlk/shaders/include/{pointer,pointer_paint}.glsl` | 가상 마우스 포인터: 자리(지금 이 화면의 시선에서) / 그림(켜진 모습으로 넘어가기 · 꽃잎 · 움직일 때의 빛줄기). `core/text` 가 읽는다. 숫자는 `player/ptr/**` · `player/death/ui_draw` 와 짝이다(생성기가 견준다) | `build_fade.py` |
+| `minecraft/shaders/core/gui.vsh` | 흰 방(과 사망 공간)에서만 채팅에 남은 줄의 어두운 띠를 그리지 않는다. 다른 곳은 바닐라와 같다. 그 방에서 설정 두 줄의 글을 빼는 것은 `core/text.vsh` 다 | `build_fade.py` |
 | `minecraft/shaders/core/position_tex_color.fsh` | 사망 공간에서만 바닐라의 어두운 화면 구석을 뺀다(포인터가 어두워지지 않게). 다른 곳은 바닐라와 같다 | `build_fade.py` |
 | `minecraft/shaders/core/particle.fsh` | 렌즈 바로 앞을 지나는 입자(꽃잎 · 재)가 점점이 사라진다. 나머지는 바닐라와 같다 | `build_field_rp.py` |
 | `minecraft/shaders/core/terrain.vsh` | 억새의 바람, 렌즈 앞에서 가라앉는 억새, 연못의 물빛 | `build_field_rp.py` |
@@ -47,8 +48,10 @@
 | `rlk/{items,models/item,textures}/mboss/hr_kit/**` | 홍련의 이펙트 | `build_mboss_hr_fx.py` |
 | `rlk/{items,models/item,textures}/mboss/bf_kit/cres_cyan.*` | 플레이어 평타의 칼빛 | 없음(이전 팩에서 온다) |
 | `rlk/items/empty.json` · `rlk/items/h/iron_sword.json` | 손에 든 아이템: 보이지 않는 채움 무기, 3인칭과 핫바와 바닥에서 보이지 않는 무기 | 없음(이전 팩에서 온다) |
-| `rlk/textures/skin/{lumine,blank}.png` | 아바타와 컷신 배우의 스킨, 보이지 않는 마네킹의 스킨 | `build_player_rig.mjs` · `build_blank_tex.py` |
+| `rlk/textures/skin/{rapi,2b,eve,blank}.png` | 아바타와 컷신 배우의 스킨, 보이지 않는 마네킹의 스킨 | `build_player_rig.mjs` · `build_blank_tex.py` |
 | `rlk/items/fade/room.json` 과 그 모델 · 그림 | 사망 공간의 검은 안감 | `build_fade.py` |
+| `rlk/items/skin/room.json` · `rlk/models/item/skin/*` · `rlk/textures/item/skin/room.png` | 스킨을 고르는 흰 방의 안감(이름의 그림이 들어 있다)과 스킨 아래의 그림자 | `build_skin_room.py` |
+| `minecraft/sounds.json` | 비운 소리 하나(`block.stone.hit`): 흰 방에서 스킨을 잡고 있는 동안 클라이언트가 내는 소리 | `build_skin_room.py` |
 
 ## 3. 글꼴 (`rlk/font/*.json`)
 

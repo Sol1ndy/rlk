@@ -28,6 +28,7 @@ scoreboard players set #skf hr 0
 scoreboard players set #kd hr 0
 scoreboard players set #kdRe hr 0
 scoreboard players set #kda hr 0
+scoreboard players set #kdm hr 0
 kill @e[tag=rlk_hr_p]
 kill @e[tag=rlk_hr_cut]
 kill @e[type=minecraft:marker,tag=rlk_hr_lock]

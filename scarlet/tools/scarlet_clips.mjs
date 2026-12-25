@@ -1079,6 +1079,61 @@ const cut = (t0, n, cB, cR, th0, th1, ed, gl, x = () => ({})) => Array.from({len
     blend: 2, src: 'no footage (video_notes §1.7: the video never reaches a balance break); the fall = repel 68-75 (v2f_c_throw) from her feet'});
 }
 {
+  // kd_fly (the thrown knockdown): the root is moved by core/kd/path (PERM, thousandths of the way behind her at the end of tick 1, 2 ..), the height is in here
+  const DEG_ = Math.PI / 180, HIP = .765625, r3 = v => +v.toFixed(3);
+  // the hip line's height (b) in the air: off the floor at 1, highest at 5, the back on the floor at 11 (0.063 b / t2)
+  const air = t => .72 + .2585 * (t - 1) - .03155 * (t - 1) ** 2;
+  // a leg by the angle at the hip (deg in front of the straight body) and how far it is stretched (1 = straight); source units
+  const leg = (x, a, c) => [x, r3(1.28 - 1.18 * c * Math.cos(a * DEG_)), r3(-1.18 * c * Math.sin(a * DEG_))];
+  // the sword hand by its place from the hip line [left, up, back] (b), the blade by its bearing and its angle over the horizontal
+  const arm = ([x, y, z], cB, th, tw) => { const Y = y - .55, h = Math.hypot(x, z);
+    return {gB: r3(Math.atan2(-x, -z) / DEG_), gE: r3(Math.atan2(Y, h) / DEG_), gD: r3(Math.hypot(h, Y) / .724), cB, th, tw}; };
+  const P = (t, z, x = 0) => ({pos: [x, r3(air(t) - HIP), z]});
+  const LYING = {...FELL, rot: [84.8, 0, 0], tor: [-18.2, -3.2, .1], head: [-14.7, -8.8, -2.7], fL: [.174, .216, -.055], fR: [-.16, .535, -.047], kR: [-.22, 0, -1],
+    cB: -37.4, th: -2.9, aR: [-20.1, 63.8, .984]};      // (= `down` at its tick 20, where the core goes on)
+  // the hat over the ground: it leaves her head at 6 with her speed, the air brakes it to a glide at once, it rises a little, falls swinging and lies beside her right leg at
+  // 23, as she comes to rest (rig frame [left, up, back]: the root's way is taken off). Only the bulge over the straight line A -> B counts (scarlet_retarget.mjs, K_ARC)
+  const PERM = [0, 66, 132, 198, 264, 330, 396, 462, 528, 594, 660, 697, 733, 770, 806, 843, 876, 905, 930, 952, 969, 983, 992, 998, 1000], WAY = 6;
+  const HA = [-.358, 2.008, 1.185], HB = [-1, .02, -.4], K = 2.00 / 2.42, NL = 17;            // (HA: the worn hat at 5 as solved; NL: the ticks it flies)
+  const VY = [.17, .12, .07, .02, -.03, -.08, -.12, -.155, -.18, -.195, -.205, -.21, -.215, -.215, -.215, -.21, -.2], VS = VY.reduce((a, b) => a + b, 0);
+  const HATY = t => { const n = Math.min(NL, t - 6); return HA[1] + VY.slice(0, n).reduce((a, b) => a + b, 0) + (HB[1] - HA[1] - VS) * (n / NL) ** 2; };
+  const HATW = t => {
+    const n = Math.min(NL, t - 6), root = WAY * PERM[t - 1] / 1000, h0 = WAY * PERM[5] / 1000 + HA[2], T = 2.5, e = 1 - Math.exp(-NL / T), g = (WAY + HB[2] - h0 - .396 * T * e) / (NL - T * e);
+    const u = n / NL, x = HA[0] + (HB[0] - HA[0]) * u * u * (3 - 2 * u) + .13 * Math.sin(n * .66) * u * (1 - u) * 4;
+    return [x, HATY(t), h0 + g * n + (.396 - g) * T * (1 - Math.exp(-n / T)) - root];
+  };
+  const SA = [0, 2.4, .4], SB = DOWN.hwP;
+  const HATS = t => { const u = (t - 6) / 19, W = HATW(t); return W.map((w, i) => r3(SA[i] + (SB[i] - SA[i]) * u + (w - (HA[i] + (HB[i] - HA[i]) * u)) / K)); };
+  // (its rim stays off the floor: 0.66 b to the edge)
+  const HATR = t => { const n = t - 6, k = Math.max(0, Math.min(1, (HATY(t) - .05) / .45)); return [r3((-30 * Math.exp(-n / 3) + 13 * Math.sin(n * .62)) * k), 0, r3(12 * Math.sin(n * .62 + 1.9) * k)]; };
+  F('kd_fly', 26, {
+    hips: [KF(1, {pos: [0, -.07, .19], rot: [7, -5, 2]}), KF(2, {pos: [0, r3((air(2) - HIP) / .963), .23], rot: [20, -9, 4]}),
+      KF(3, {...P(3, .24), rot: [35, -11, 6]}), KF(4, {...P(4, .23), rot: [49, -12, 7]}), KF(5, {...P(5, .21), rot: [61, -13, 8]}), KF(6, {...P(6, .19), rot: [71, -13, 9]}),
+      KF(7, {...P(7, .17), rot: [79, -13, 10]}), KF(8, {...P(8, .14), rot: [86, -13, 11]}), KF(9, {...P(9, .12), rot: [93, -13, 12]}), KF(10, {...P(10, .1), rot: [99, -13, 12]}),
+      KF(11, {pos: [0, -1.04, .1], rot: [103, -13, 11]}), KF(12, {pos: [0, -.49, .1], rot: [100, -13, 7]}), KF(13, {pos: [0, -.45, .1], rot: [95, -12, 3]}), KF(14, {pos: [0, -.49, .1], rot: [90, -11, -1]}),
+      KF(15, {pos: [0, -1.04, .1], rot: [86.5, -10, -3]}), KF(17, {rot: [87.5, -7.4, -1.5]}), KF(19.5, {rot: [86.5, -4, 1]}), KF(22, {rot: [85.6, -1.6, .3]}), KF(25, {pos: LYING.pos, rot: LYING.rot})],
+    legs: [KF(1, {fL: [.13, .1, -.24], fR: [-.14, .1, -.02], lf: 0}), KF(2, {fL: leg(.12, 27, .97), fR: leg(-.14, 17, .94), lf: .8}), KF(3, {fL: leg(.12, 34, .97), fR: leg(-.14, 22, .92), lf: 1}),
+      KF(4, {fL: leg(.12, 32, .975), fR: leg(-.14, 19, .91)}), KF(5, {fL: leg(.12, 26, .98), fR: leg(-.15, 13, .9)}), KF(6, {fL: leg(.13, 20, .98), fR: leg(-.15, 7, .89)}), KF(7, {fL: leg(.13, 16, .98), fR: leg(-.15, 4, .88)}),
+      KF(8, {fL: leg(.14, 15, .98), fR: leg(-.16, 5, .87)}), KF(9, {fL: leg(.14, 19, .975), fR: leg(-.16, 9, .86)}), KF(10, {fL: leg(.15, 29, .97), fR: leg(-.16, 18, .86)}), KF(11, {fL: leg(.15, 45, .955), fR: leg(-.16, 33, .86)}),
+      KF(12, {fL: leg(.16, 60, .94), fR: leg(-.17, 48, .86)}), KF(13, {fL: leg(.16, 64, .93), fR: leg(-.17, 54, .85)}), KF(14, {fL: leg(.17, 52, .94), fR: leg(-.17, 51, .82)}), KF(15, {fL: leg(.17, 34, .95), fR: leg(-.17, 45, .77)}),
+      KF(16, {fL: leg(.17, 16, .97), fR: leg(-.17, 37, .72)}), KF(17, {fL: leg(.17, 4, .97), fR: leg(-.17, 30, .68)}), KF(18, {fL: leg(.17, 8, .955), fR: leg(-.17, 26, .66)}), KF(19, {fL: leg(.17, 5.5, .94), fR: leg(-.167, 21, .65)}),
+      KF(21, {fL: leg(.173, 3.5, .915), fR: leg(-.163, 13, .64)}), KF(25, {fL: LYING.fL, fR: LYING.fR, kL: LYING.kL, kR: LYING.kR})],
+    chest: [KF(1, {tor: [-26, -4, 1]}), KF(2, {tor: [-36, -2, 2]}), KF(3, {tor: [-31, 0, 3]}), KF(4, {tor: [-21, 0, 3]}), KF(5, {tor: [-12, 0, 3]}), KF(6, {tor: [-6, 1, 3]}), KF(7.5, {tor: [-3, 1, 2]}), KF(9, {tor: [-9, 2, 2]}), KF(10, {tor: [-16, 2, 1]}), KF(11, {tor: [-21, 1, 0]}),
+      KF(12, {tor: [-18, 0, 0]}), KF(13.5, {tor: [-10, -2, 0]}), KF(15, {tor: [-13, -4, 1]}), KF(16, {tor: [-19, -5, 1]}), KF(18, {tor: [-15, -5, 2]}), KF(21, {tor: [-18.5, -4, 1]}), KF(25, {tor: LYING.tor})],
+    head: [KF(1, {head: [-18, 2, 0]}), KF(2, {head: [-31, 4, 0]}), KF(3, {head: [-24, 5, -1]}), KF(4, {head: [-8, 6, -2]}), KF(5, {head: [6, 6, -3]}), KF(6.5, {head: [15, 6, -3]}), KF(8, {head: [6, 5, -1]}), KF(9, {head: [-9, 5, 0]}), KF(10.5, {head: [-29, 4, 2]}), KF(11.5, {head: [-28, 3, 2]}),
+      KF(13, {head: [-6, 0, 0]}), KF(15, {head: [-8, -4, -1]}), KF(16, {head: [-21, -8, -2]}), KF(17.5, {head: [-13, -13, -4]}), KF(20.5, {head: [-16, -11, -3]}), KF(25, {head: LYING.head})],
+    blade: [KF(1, {gB: -30, gE: -32, gD: .72, cB: 26, th: -26, tw: 0}), KF(2, arm([.42, .48, -.62], 4, -4, 8)), KF(3, arm([.44, .66, -.56], -8, 6, 16)), KF(4, arm([.47, .8, -.34], -16, 15, 26)), KF(5, arm([.5, .87, -.12], -22, 24, 38)),
+      KF(6, arm([.53, .9, .12], -28, 33, 50)), KF(7, arm([.56, .84, .34], -33, 41, 61)), KF(8, arm([.61, .72, .5], -38, 46, 71)), KF(9, arm([.68, .56, .6], -43, 44, 79)), KF(10, arm([.76, .38, .63], -48, 36, 85)),
+      KF(11, arm([.84, .22, .62], -53, 24, 88)), KF(12, arm([.89, .08, .6], -57, 10, 90)), KF(13, arm([.9, .04, .59], -59, 1, 90)), KF(14, arm([.91, .06, .57], -58, 2, 90)), KF(15, arm([.93, .06, .54], -56, -1, 90)),
+      KF(17, arm([.95, .06, .49], -51, -1.5, 90)), KF(19, arm([.97, .07, .44], -46, -2, 90)), KF(21, arm([.985, .07, .4], -42, -2.5, 90)), KF(25, {gB: LYING.gB, gE: LYING.gE, gD: LYING.gD, cB: LYING.cB, th: LYING.th, tw: 90})],
+    arm: [KF(1, {aR: [50, 18, .93]}), KF(2, {aR: [82, 22, .95]}), KF(3.5, {aR: [89, 28, .96]}), KF(5.5, {aR: [86, 38, .96]}), KF(7.5, {aR: [86, 50, .96]}), KF(9, {aR: [78, 62, .96]}), KF(10, {aR: [62, 71, .96]}), KF(11, {aR: [36, 79, .96]}), KF(12, {aR: [6, 83, .96]}),
+      KF(13, {aR: [-4, 85, .96]}), KF(14, {aR: [4, 86, .95]}), KF(15, {aR: [-14, 86, .97]}), KF(17, {aR: [-17, 81, .97]}), KF(20, {aR: [-19, 72, .98]}), KF(25, {aR: LYING.aR})],
+    hat: [KF(5, {hwP: SA, hwE: HATR(6)}), ...Array.from({length: 20}, (_, i) => KF(6 + i, {hwP: i === 0 ? SA : i === 19 ? DOWN.hwP : HATS(6 + i), hwE: i === 19 ? DOWN.hwE : HATR(6 + i)}, 'l')), KF(26, {hwP: DOWN.hwP, hwE: DOWN.hwE})],
+    look: [KF(6, {hat: 'world', hR: 'open'}), KF(11, {face: 'closed'})],
+    cloth: [KF(2, {hairS: .3}), KF(3, {scHip: [-14, 0]}), KF(8, {scHip: [-56, 0]}), KF(11, {scHip: [-70, 0], hairS: 0}), KF(12, {hairF: 1, skG: .5, skIB: .08})],
+  }, {from: ST, to: LYING, blend: 2, src: 'no footage; the thrown body of repel 98-101 / 129-137, low and flat'});
+}
+{
   // d4 (P-d, v 112.40-114.8), 12-22f: four cuts in one phrase. The coil 1-8: the blade flat out to her right, the right foot steps
   // back, she sinks (cue 7). The ring 8-17 (h1 14): she pivots on the left foot, the hips lead, the right foot sweeps round, the head
   // finds the player first. The rising cut 18-36 (h2 34): the blade falls to her low right (cue 27), the left foot steps in, the legs

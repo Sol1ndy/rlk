@@ -5,8 +5,8 @@
 
 Writes (resource pack only; nothing in the datapack is generated - player/death/** and player/ptr/** are hand-written and name the glyphs; the
 numbers they share with this file are compared on every run, see check_pack):
-  assets/rlk/font/fade.json                 font rlk:fade, one bitmap provider, U+E110
-  assets/rlk/textures/font/fade/black.png   8 x 8, opaque black
+  assets/rlk/font/fade.json                 font rlk:fade, two bitmap providers: U+E110 black, U+E112 white (settings/room/white)
+  assets/rlk/textures/font/fade/{black,white}.png   8 x 8, opaque
   assets/rlk/textures/item/fade/black.png   16 x 16, opaque black (a sprite of the items atlas through vanilla's `item/` directory source)
   assets/rlk/models/item/fade/room.json     the death room's black lining: six thin slabs just inside the faces of a 16-unit cube
   assets/rlk/items/fade/room.json           item model rlk:fade/room (an item_display scaled to the room: player/death/ui_draw)
@@ -16,6 +16,7 @@ numbers they share with this file are compared on every run, see check_pack):
   assets/rlk/shaders/include/pointer.glsl   the pointer's place, for core/text.vsh
   assets/rlk/shaders/include/pointer_paint.glsl   the pointer's picture out of the three pieces, and the light behind its tip, for core/text.fsh
   assets/minecraft/shaders/core/position_tex_color.fsh   the game's own dark corners (textures/misc/vignette.png) leave that room alone
+  assets/minecraft/shaders/core/gui.vsh     the dark bands behind the lines of the chat are not drawn in that room
 
 The lining (12-13c; the user: "night vision 때문에 검은 화면이라는 느낌이 안나고 콘크리트의 텍스쳐가 보여"): the pack keeps night
 vision on the player (player/tick), and night vision lifts every light level to full, so the room's black concrete shows its
@@ -47,6 +48,9 @@ this file makes what the eye sees:
   - Its display is see-through text: the client draws that after all the rest of the world, whatever stands before it, and blends its soft edges.
   - The game darkens the corners of the screen where the world is dark, over everything the world draws: the pointer turned grey out there. In that
     room the corners stay as they are (position_tex_color.fsh; nothing else of the game's own screens changes).
+  - The chat's last lines stay up for ten seconds over everything else, each on a dark band: over the white room of the skins, which is entered by a click
+    in the chat, they looked like a fault. In that room the bands are not drawn (gui.vsh), nor are the two lines of the settings (core/text.vsh knows
+    them by their colours: tools/build_player_hud.py). The line the player types into stays.
   - Nothing here knows the death screen but the room's eye: another room with a fixed eye that looks south can use the same display and player/ptr/**.
   - Without these shaders (a shader mod that replaces core/text) there is neither the still picture nor the pointer; the button still answers to the view.
 Facts of the 26.3 client the shaders rest on (read with javap): the corners are pipeline/vignette, the 256 x 256 picture (210 in its corners, 0 in the
@@ -87,11 +91,13 @@ import pointer_paint as paint
 
 FONT = 'rlk:fade'
 CP = 0xE110
+CP_WHITE = 0xE112        # the same square in white: the way into and out of the white room of the skins (settings/room/white)
 CELL = 8                 # px; must stay <= 256 (the client's glyph atlas page)
 HEIGHT = 2048            # font units the cell is scaled to
 ASCENT = 1021            # -10 (title text y) + 7 - ASCENT = -HEIGHT / 2: centred on the screen's middle
 FONT_FILE = 'assets/rlk/font/fade.json'
 TEX_FILE = 'assets/rlk/textures/font/fade/black.png'
+WHITE_FILE = 'assets/rlk/textures/font/fade/white.png'
 ROOM_TEX_FILE = 'assets/rlk/textures/item/fade/black.png'
 ROOM_MODEL_FILE = 'assets/rlk/models/item/fade/room.json'
 ROOM_ITEM_FILE = 'assets/rlk/items/fade/room.json'
@@ -114,6 +120,7 @@ GLSL_FILE = 'assets/rlk/shaders/include/room.glsl'
 PTR_GLSL_FILE = 'assets/rlk/shaders/include/pointer.glsl'
 PTR_PAINT_FILE = 'assets/rlk/shaders/include/pointer_paint.glsl'
 CORNER_FILE = 'assets/minecraft/shaders/core/position_tex_color.fsh'
+BAND_FILE = 'assets/minecraft/shaders/core/gui.vsh'
 UNIT = TAN / 540                                        # the pointer is drawn in units: pixels of a picture 1080 lines high (tools/pointer_paint.py)
 PTR_PER_DEG = 0.012                                     # one degree of turning (9.3 units: about 1.4 for one count of the mouse at the normal sensitivity)
 PTR_HIGH, PTR_ASCENT = 10, 8                            # its cell in font units
@@ -128,19 +135,19 @@ PTR_PITCH = 36                                          # the pitch of the view 
 BTN_PLATE = (-20, 21, 10)
 
 
-def black_png(w=CELL, h=CELL):
-    """An RGBA PNG of w x h opaque black pixels (fixed bytes)."""
+def black_png(w=CELL, h=CELL, pixel=b'\x00\x00\x00\xff'):
+    """An RGBA PNG of w x h pixels of one colour, opaque black (fixed bytes)."""
     def chunk(tag, data):
         return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xFFFFFFFF)
-    raw = b''.join(b'\x00' + b'\x00\x00\x00\xff' * w for _ in range(h))
+    raw = b''.join(b'\x00' + pixel * w for _ in range(h))
     return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0))
             + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 
 def font_json():
     assert CELL <= 256 and ASCENT <= HEIGHT and -10 + 7 - ASCENT == -HEIGHT // 2
-    prov = {'type': 'bitmap', 'file': 'rlk:font/fade/black.png', 'ascent': ASCENT, 'height': HEIGHT, 'chars': [chr(CP)]}
-    return json.dumps({'providers': [prov]}, ensure_ascii=False, indent=1) + '\n'
+    prov = [{'type': 'bitmap', 'file': f'rlk:font/fade/{n}.png', 'ascent': ASCENT, 'height': HEIGHT, 'chars': [chr(c)]} for n, c in (('black', CP), ('white', CP_WHITE))]
+    return json.dumps({'providers': prov}, ensure_ascii=False, indent=1) + '\n'
 
 
 def room_model():
@@ -199,6 +206,7 @@ def vec(*a):
 def glsl():
     block = [math.floor(x) for x in EYE]
     lo, hi = ([round(a - e, 4) for a, e in zip(r, EYE)] for r in (ROOM_MIN, ROOM_MAX))
+    first, last = (', '.join(map(str, p)) for p in (ROOM_MIN, [x - 1 for x in ROOM_MAX]))
     return f"""// The still picture of the death room (rlk, tools/build_fade.py writes this file; the commands: player/death/**).
 // While the camera is inside the room, everything drawn there stands still: it is projected as seen from one eye that looks south, {FOV} degrees
 // high, whatever the player's own view does. The player's view moves the pointer instead (pointer.glsl).
@@ -217,6 +225,11 @@ vec3 rlk_room_camera() {{
 // Inside the room's walls? (The items of the player's screens are drawn with an orthographic projection: not those.)
 bool rlk_in_room(vec3 camera) {{
     return ProjMat[3][3] == 0.0 && all(greaterThan(camera, {vec(*lo)})) && all(lessThan(camera, {vec(*hi)}));
+}}
+
+// The same for what is drawn on the screen, over the world's picture: is the game's camera in the room?
+bool rlk_screen_in_room() {{
+    return all(greaterThanEqual(CameraBlockPos, ivec3({first}))) && all(lessThanEqual(CameraBlockPos, ivec3({last})));
 }}
 
 // p: a place seen from that eye, in the world's axes. Its depth goes into the nearer half (1 = near): the picture stands before the room's blocks.
@@ -426,6 +439,59 @@ void main() {{
 """
 
 
+def bands():
+    """the game's core/gui.vsh (26.3) and the lines marked rlk"""
+    first, last = (', '.join(map(str, p)) for p in (ROOM_MIN, [x - 1 for x in ROOM_MAX]))
+    return f"""#version 330
+#extension GL_ARB_separate_shader_objects : require
+
+// Can't moj_import in things used during startup, when resource packs don't exist.
+// This is a copy of dynamicimports.glsl and projection.glsl
+layout(std140) uniform DynamicTransforms {{
+    mat4 ModelViewMat;
+    mat4 TextureMat;
+    vec4 ColorModulator;
+    vec3 ModelOffset;
+}};
+layout(std140) uniform Projection {{
+    mat4 ProjMat;
+}};
+// rlk: and of globals.glsl
+layout(std140) uniform Globals {{
+    ivec3 CameraBlockPos;
+    float GlintAlpha;
+    vec3 CameraOffset;
+    float GameTime;
+    vec2 ScreenSize;
+    int MenuBlurRadius;
+    int UseRgss;
+}};
+
+layout(location = 0) in vec3 Position;
+layout(location = 1) in vec4 Color;
+
+layout(location = 0) out vec4 vertexColor;
+
+// rlk (tools/build_fade.py): the black band behind a line of the chat and the light mark before it, while the camera is in the room of the death screen and
+// of the skins (ChatComponent: from the screen's left edge, 332 px wide at most, above the lowest 40 px, where the line the player types into lies)
+bool rlk_chat_band() {{
+    bool band = Color.rgb == vec3(0.0) && Position.x < 340.0;
+    bool mark = all(lessThan(abs(Color.rgb * 255.0 - 208.0), vec3(0.5))) && Position.x < 2.5;
+    return (band || mark) && Position.y < 2.0 / abs(ProjMat[1][1]) - 39.0
+        && all(greaterThanEqual(CameraBlockPos, ivec3({first}))) && all(lessThanEqual(CameraBlockPos, ivec3({last})));
+}}
+
+void main() {{
+    gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+
+    vertexColor = Color;
+    if (rlk_chat_band()) {{
+        vertexColor.a = 0.0;                                  // core/gui.fsh leaves it out
+    }}
+}}
+"""
+
+
 def check_pack(dp):
     """the numbers the commands share with this file"""
     fn = dp / 'data/rlk/function/player'
@@ -473,6 +539,7 @@ def main():
         sys.exit(f'not an unpacked resource pack: {rp}')
     (rp / TEX_FILE).parent.mkdir(parents=True, exist_ok=True)
     (rp / TEX_FILE).write_bytes(black_png())
+    (rp / WHITE_FILE).write_bytes(black_png(pixel=b'\xff' * 4))
     (rp / FONT_FILE).parent.mkdir(parents=True, exist_ok=True)
     (rp / FONT_FILE).write_text(font_json(), encoding='utf-8')
     for f, text in ((ROOM_MODEL_FILE, room_model()), (ROOM_ITEM_FILE, room_item())):
@@ -484,12 +551,12 @@ def main():
     pic = paint.cell()
     paint.check(pic)
     for f, data in ((PTR_TEX_FILE, pointer_png(pic)), (PTR_FONT_FILE, pointer_font().encode()), (GLSL_FILE, glsl().encode()),
-                    (PTR_GLSL_FILE, pointer_glsl(pic).encode()), (PTR_PAINT_FILE, pointer_paint_glsl().encode()), (CORNER_FILE, corners().encode())):
+                    (PTR_GLSL_FILE, pointer_glsl(pic).encode()), (PTR_PAINT_FILE, pointer_paint_glsl().encode()), (CORNER_FILE, corners().encode()), (BAND_FILE, bands().encode())):
         (rp / f).parent.mkdir(parents=True, exist_ok=True)
         (rp / f).write_bytes(data)
     print(f'build_fade: {FONT} U+{CP:04X} ({CELL} px cell at height {HEIGHT}, ascent {ASCENT}) -> {FONT_FILE}, {TEX_FILE}; '
           f'the room lining rlk:fade/room ({ROOM_SIZE[0]} x {ROOM_SIZE[1]} x {ROOM_SIZE[2]} b) -> {ROOM_ITEM_FILE}, {ROOM_MODEL_FILE}, {ROOM_TEX_FILE}; '
-          f'the pointer {PTR_FONT} U+{PTR_CP:04X} -> {PTR_FONT_FILE}, {PTR_TEX_FILE}, {GLSL_FILE}, {PTR_GLSL_FILE}, {PTR_PAINT_FILE}, {CORNER_FILE}')
+          f'the pointer {PTR_FONT} U+{PTR_CP:04X} -> {PTR_FONT_FILE}, {PTR_TEX_FILE}, {GLSL_FILE}, {PTR_GLSL_FILE}, {PTR_PAINT_FILE}, {CORNER_FILE}, {BAND_FILE}')
 
 
 if __name__ == '__main__':

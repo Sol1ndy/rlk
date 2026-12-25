@@ -11,7 +11,7 @@ ap.add_argument('--w', type=int, default=200); ap.add_argument('--h', type=int, 
 ap.add_argument('--rp', required=True); ap.add_argument('--up', type=float, default=1.1)
 A = ap.parse_args(); rows = json.load(open(A.rows)); a, b, s = map(int, A.ticks.split(':'))
 def job(r):
-    e = [R.PV.Entity('item_display', (0, 0, 0), 0, 0, {'Tags': [], 'billboard': 'fixed', 'item': {'id': 'minecraft:paper', 'count': 1, 'components': {'minecraft:item_model': 'rlk:player_motion/' + ('weapons/sword' if n == 'weapon' else 'lumine/' + n)}},
+    e = [R.PV.Entity('item_display', (0, 0, 0), 0, 0, {'Tags': [], 'billboard': 'fixed', 'item': {'id': 'minecraft:paper', 'count': 1, 'components': {'minecraft:item_model': 'rlk:player_motion/' + ('weapons/sword' if n == 'weapon' else 'rapi/' + n)}},
          'transformation': {'translation': v['t'], 'left_rotation': v['q'], 'scale': v['s'], 'right_rotation': [0, 0, 0, 1]}}, 0) for n, v in r['parts'].items()]
     im = R.render(e, R.floor_lines((0, 0, 0), [], 0.), A.view, A.w, A.h, A.rp, centre=(0, A.up, 0), extent=A.extent); R.ImageDraw.Draw(im).text((4, 3), r['label'], fill=(255, 224, 130), font=R.font(13)); return im
 pick = rows[a:b + 1:s]

@@ -5,10 +5,12 @@ skill_files · on_hit · 균형 어댑터, shield.py shield/break)과, 플레이
 까지는 burst() 가 대신한다.
 
   cut1 / cut2  1 / 2페이즈의 모든 패턴의 모든 틱에서 스킬을 맞힌다(진짜 이펙트 키트로). 다음 틱: #pat 0, 비틀거리는 클립과 평소의 모습, 그녀의 판정 · 표식 ·
-               칼빛 · 예고 카드 · 화면 덮개가 없고 배경의 꽃잎은 그대로, player/sk/fx/cancel 한 번, 쓴 필살기의 게이지 0. 그 뒤 타격이 없고 5틱 안에
-               바닥에 선다(공중의 틱은 플레이어가 바로 아래에 있을 때, 3틱 뒤에 또 맞을 때, 넉다운일 때도). 무적인 틱(a6 0-4, q 의 유령)에서는 아무 일도 없다
+               칼빛 · 예고 카드 · 화면 덮개가 없고 배경의 꽃잎은 그대로, player/sk/fx/cancel 한 번, 쓴 필살기의 게이지 0. 그 뒤 타격이 없고 5틱(넉다운으로 날아가면 10틱) 안에
+               바닥에 있다(공중의 틱은 플레이어가 바로 아래에 있을 때, 3틱 뒤에 또 맞을 때, 넉다운일 때도). 무적인 틱(a6 0-4, q 의 유령)에서는 아무 일도 없다
   flow         쉬는 중의 비틀거림과 클립의 차례, 끊긴 뒤 24틱의 쉼, 빠른 스킬 세 번이 반격을 부르지 않음(같은 평타는 부른다), 남의 엔티티는 그대로
-  kd           넉다운: 클립의 차례와 틱(60틱에 일어나기 시작, 80틱에 섬), 평소와 같은 피해, 240틱의 거절, 바닥 예약 · 그로기 중의 거절
+  kd           넉다운: 클립의 차례와 틱(74틱에 일어나기 시작, 94틱에 섬), 평소와 같은 피해, 240틱의 거절, 바닥 예약 · 그로기 중의 거절
+  fly          넉다운의 날아가는 길: 틱마다의 자리(api.KD_PATH) · 방향(아바타 반대쪽) · 도는 틱, 경기장의 가장자리에서 짧아지는 길, 공중에서 맞았을 때의 높이,
+               그로기가 이어받을 때 · /reload · 정리. flyx 는 1 · 2페이즈의 모든 패턴에서 다섯 틱마다
   kdx          넉다운 도중의 체력 바닥 · 균형이 깨짐 · /reload · 죽음 · 정리 · 장면 시작
   misc         실드 게이지 깎기, 이 점수들이 아직 없는 옛 저장, 시험 39 · 40 · 41, 연참 실패의 넘어뜨리기
   strong       강한 타격 · 강력한 타격의 목록(판정마다, 그리고 player/hit_in 이 불릴 때의 #hitStr sk)
@@ -40,9 +42,11 @@ A, SK, PH = H.A, api.SKILL, api.PH
 KEY = {v: k for k, v in S.TID.items()}
 CANCEL, DOWN, FORCE = 'rlk:player/sk/fx/cancel', 'rlk:player/sk/fx/down', 'rlk:player/kd/force'
 HIT_FX = 'rlk:boss/scarlet/core/hit_fx'                     # 그녀의 타격이 들어간 자리의 칼자국(예고가 아니다)
+KD_FX = ('rlk:boss/scarlet/core/kd/throw', 'rlk:boss/scarlet/core/kd/path')      # 날아가며 이는 먼지(패턴의 것이 아니다. 길을 재는 표식은 남으면 안 된다)
 DIST = {'a4': 9.0, 'a9': 4.0, 'a10': 6.0, 'd4': 2.6, 'tri': 8.0, 'rings': 2.4, 'ult': 2.4, 'hcut': 14.0, 'blue': 5.0, 'kcut': 5.0,
         'mx': 8.0, 'nb': 9.0, 'q': 10.0}
 KIP, GIN, LOOP = api.BAL['kip'], api.BAL['grog_in'], api.CLIPS['down'][0]
+FLY, LIE = SK['fly'], SK['down'] - SK['fly']                                 # 날아가 떨어지는 틱, 다 떨어진 때의 #kd
 
 
 def fresh(ph=1, seed=6, kit=False, lock=True, dist=3.0):
@@ -52,11 +56,11 @@ def fresh(ph=1, seed=6, kit=False, lock=True, dist=3.0):
     s.scars, inner = set(), s.call
 
     def call(fid, ctx, macro=None):
-        if fid != HIT_FX:
+        if fid != HIT_FX and fid not in KD_FX:
             return inner(fid, ctx, macro)
         had = {e.id for e in s.ents}
         r = inner(fid, ctx, macro)
-        s.scars |= {e.id for e in s.ents} - had
+        s.scars |= {e.id for e in s.ents if fid == HIT_FX or 'rlk_hr_p' not in e.tags} - had
         return r
     s.call = call
     assert H.fight_sc(s)
@@ -199,14 +203,14 @@ def cut_run(s, base, look, n, amb=(), down=0, again=0, below=False):
                 bad.append(('fx', len(fx), len(s.watch[DOWN]) - d0))
             if any(abs(w[3][1] - api.CY) > 0.01 for w in s.watch[DOWN][d0:]):          # 바닥의 고리와 먼지: 공중에서 넘어져도 바닥에
                 bad.append('fx/down in the air')
-            if (clip(s), esc(s, 'hrRigT')) != (('grog_in', 0) if fell else ('flinch', 0)) or (H.hr(s, '#kd') or 0) != SK['down'] * fell:
+            if (clip(s), esc(s, 'hrRigT')) != (('kd_fly', 0) if fell else ('flinch', 0)) or (H.hr(s, '#kd') or 0) != SK['down'] * fell:
                 bad.append(('clip', clip(s), esc(s, 'hrRigT'), H.hr(s, '#kd')))
             if looks(s) != look:
                 bad.append(('look', looks(s), look))
             # 직전 틱에 들어간 타격은 끊겨도 게이지를 채운다
             if H.hr(s, '#gau') != (0 if spent else 20) + api.GAUGE['hit'] * (H.hr(s, '#hpp') or 0):
                 bad.append(('gauge', spent, H.hr(s, '#gau')))
-        if i == 5 and (abs(b.pos[1] - api.CY) > 0.05 or 'rlk_mb_mv' in b.tags or H.hr(s, '#skf')):
+        if i == (api.KD_FALL + 1 if fell else 5) and (abs(b.pos[1] - api.CY) > 0.05 or (not fell and 'rlk_mb_mv' in b.tags) or H.hr(s, '#skf')):
             bad.append(('floor', round(b.pos[1] - api.CY, 2)))
     if n >= 5 and abs(b.pos[1] - api.CY) > 0.05:
         bad.append('air at the end')
@@ -248,9 +252,9 @@ def sweep(ph, key):
         air += up
         runs = [dict(n=45 if n % 8 == 0 else 6)]
         if up:
-            runs += [dict(n=9, below=True, again=4), dict(n=6, down=1 + n % 2)]
+            runs += [dict(n=9, below=True, again=4), dict(n=api.KD_FALL + 2, down=1 + n % 2)]
         elif n % 4 == 0:
-            runs += [dict(n=6, down=1 + n // 4 % 2)]
+            runs += [dict(n=api.KD_FALL + 2, down=1 + n // 4 % 2)]
         here = save(s)
         go = n >= 4 and (not resumed or n == 18)
         for i, r in enumerate(runs):
@@ -366,13 +370,13 @@ def sec_kd():
             if i % 7 == 0 and i < SK['down']:
                 hits += A.strike(s, H.body_of(s), 5)[0]
         seq = [(t - t0 - 1, c) for t, c in plays(s, n0)]
-        lie, up = GIN, SK['down'] - KIP
-        ck(f'P{ph}: the knockdown: grog_in at the hit, down at {lie} (from its tick {SK["down_in"]}), kipup at {up} (3 s), on her feet at {SK["down"]} (4 s)',
-           [x for x in seq if x[1] in ('grog_in', 'down', 'kipup')] == [(0, 'grog_in'), (lie, 'down'), (up, 'kipup')]
-           and log[0] == (SK['down'], 'grog_in', 0) and log[lie] == (SK['down'] - GIN, 'down', SK['down_in'])
+        lie, up = FLY, SK['down'] - KIP
+        ck(f'P{ph}: the knockdown: kd_fly at the hit, down at {lie} (from its tick {SK["down_in"]}), kipup at {up}, on her feet at {SK["down"]}',
+           [x for x in seq if x[1] in ('kd_fly', 'grog_in', 'down', 'kipup')] == [(0, 'kd_fly'), (lie, 'down'), (up, 'kipup')]
+           and log[0] == (SK['down'], 'kd_fly', 0) and log[lie] == (LIE, 'down', SK['down_in'])
            and log[up - 1][1:] == ('down', (SK['down_in'] + up - lie - 1) % LOOP) and log[up] == (KIP, 'kipup', 0) and log[SK['down'] - 1][:2] == (1, 'kipup')
            and log[SK['down']][0] == 0 and log[SK['down']][1] not in ('kipup', 'down'), (seq, log[0], log[lie], log[up - 1], log[up], log[SK['down']]))
-        ck(f'P{ph}: she can be hit all along; no hit queues a reaction', hits == 11 and not any(H.hr(s, x) for x in ('#hits', '#ctr', '#flq', '#skc')), hits)
+        ck(f'P{ph}: she can be hit all along; no hit queues a reaction', hits == (SK['down'] - 1) // 7 and not any(H.hr(s, x) for x in ('#hits', '#ctr', '#flq', '#skc')), hits)
         ck(f'P{ph}: fx/down once, as her body', len(s.watch[DOWN]) == 1 and 'rlk_mb_body' in s.watch[DOWN][0][2] and not s.watch[CANCEL], s.watch[DOWN])
     # 피해는 평소와 같고 그로기가 아니다
     s = fresh(1)
@@ -402,7 +406,7 @@ def sec_kd():
         got[after + 1] = (clip(s), len(s.watch[CANCEL]) - c0, len(s.watch[DOWN]) - d0)
         load(s, here)
     ck(f'a knockdown hit in that time only cuts and staggers; {SK["refuse"]} t after she stood up she falls again',
-       got == {2: ('flinch', 1, 0), SK['refuse'] - 1: ('flinch', 1, 0), SK['refuse']: ('grog_in', 1, 1)}, got)
+       got == {2: ('flinch', 1, 0), SK['refuse'] - 1: ('flinch', 1, 0), SK['refuse']: ('kd_fly', 1, 1)}, got)
     # 바닥이 예약됐을 때 · 그로기 중
     s = fresh(1)
     H.start_pattern(s, S.TID['a3'])
@@ -433,9 +437,182 @@ def sec_kd():
            and not any(H.hr(s, x) for x in ('#kd', '#skc', '#sks')), (hit, r))
 
 
+def where(s):
+    b = H.body_of(s)
+    return b.pos[0], b.pos[1], b.pos[2], (b.rot[0] + 180) % 360 - 180
+
+
+def throw_log(s, n=None, tail=1):
+    """n + 1 ticks from the blow on: (place, clip, its tick) after each; [k] = k ticks after the blow."""
+    out = []
+    for _ in range((FLY if n is None else n) + 1):
+        tick(s)
+        out.append((where(s), clip(s), esc(s, 'hrRigT')))
+    return out
+
+
+def off_path(log, p0, way, d, fall=None):
+    """The ticks of a flight that are not on api.KD_PATH: p0 = where she was hit, way = (x, z) unit vector, d = blocks."""
+    bad = []
+    for k, (p, _c, _t) in enumerate(log):
+        f = api.KD_PATH[min(k, len(api.KD_PATH) - 1)] / 1000 * d
+        y = api.CY + (max(0, (p0[1] - api.CY) * (1 - (k / api.KD_FALL) ** 2)) if k < api.KD_FALL else 0)
+        if abs(p[0] - p0[0] - way[0] * f) > .004 or abs(p[2] - p0[2] - way[1] * f) > .004 or abs(p[1] - (p0[1] if k == 0 else y)) > .004:
+            bad.append((k, [round(v, 3) for v in p[:3]], round(p0[0] + way[0] * f, 3), round(y, 3), round(p0[2] + way[1] * f, 3)))
+    return bad
+
+
+def sec_fly():
+    PRESS, D = 'rlk:field/reeds/press', api.KD_STEPS / 2
+    for ph in (1, 2):
+        s = fresh(ph)
+        s.cache[PRESS], s.watch[PRESS] = [], []
+        n0, k0 = len(s.rigl), len(s.kitl)
+        p0 = where(s)
+        skill(s, down=1)
+        t0, log = s.t, throw_log(s)
+        ck(f'P{ph}: thrown {D:g} b away from the avatar, tick by tick on api.KD_PATH, on the floor all the way, still from tick {len(api.KD_PATH) - 1} on, always facing him',
+           not off_path(log, p0, (0, -1), D) and all(abs(p[3]) < .5 for p, _c, _t in log), (off_path(log, p0, (0, -1), D)[:4], [round(p[3], 1) for p, _c, _t in log][:6]))
+        ck(f'P{ph}: the clip runs with it: kd_fly tick k at k, down (its tick {SK["down_in"]}) at {FLY}', [x[1:] for x in log] == [('kd_fly', k) for k in range(FLY)] + [('down', SK['down_in'])],
+           [x[1:] for x in log][-3:])
+        kit = [(t - t0 - 1, c) for t, c, _a in s.kitl[k0:] if c in ('p/kick_dust', 'p/dust_ring', 'p/skid', 'snd/thrown', 'snd/kd_land', 'snd/kd_slide', 'snd/land_grass')]
+        L_, Q_ = api.ev('kd_fly', 'land'), api.ev('kd_fly', 'drop')
+        want = sorted([(0, 'p/kick_dust'), (0, 'snd/thrown'), (L_, 'p/dust_ring'), (L_, 'snd/kd_land'), (Q_, 'p/kick_dust'), (Q_, 'snd/land_grass')]
+                      + [(L_ + d, 'p/skid') for d in (1, 3, 5, 7, 9)] + [(L_ + d, 'snd/kd_slide') for d in (1, 4, 7)])
+        ck(f'P{ph}: dust and sounds: at the blow, when her back touches ({L_}), when her hips touch ({Q_}), along the slide', sorted(kit) == want, sorted(kit))
+        ck(f'P{ph}: the reeds under her are pressed from the first touch to the end of the slide', len(s.watch[PRESS]) == 10, len(s.watch[PRESS]))
+    # 어느 쪽에서 맞아도 아바타 반대쪽으로, 아바타를 보며
+    for ang in (45, 90, 150, 180, 250):
+        s = fresh(1)
+        b, a = H.body_of(s), H.math.radians(ang)
+        way = (H.math.sin(a), -H.math.cos(a))                                  # 아바타 -> 그녀의 반대가 아니라 그녀가 갈 쪽
+        H.place_player(s, b.pos[0] - 3 * way[0], b.pos[2] - 3 * way[1])
+        p0 = where(s)
+        want = H.math.degrees(H.math.atan2(way[0], -way[1]))                      # 아바타를 보는 방향(yaw)
+        skill(s, down=2)
+        log = throw_log(s)
+        dif = lambda x, y: abs((x - y + 180) % 360 - 180)      # noqa: E731
+        turn = [dif(log[k][0][3], log[k - 1][0][3] if k else p0[3]) for k in range(len(log))]
+        ck(f'the avatar {ang} deg round her: thrown away from him; she has turned to him within 4 t (at most 45 deg a tick), then keeps it',
+           not off_path(log, p0, way, D) and dif(log[3][0][3], want) < 1 and max(turn) <= 45.1 and max(turn[4:]) < .5, (off_path(log, p0, way, D)[:3], [round(x, 1) for x in turn[:6]], want, log[3][0][3]))
+    # 경기장의 가장자리: 남은 만큼만
+    got = {}
+    for free in (0, .4, 1.1, 2.6, 4.9, 5.9, 6.2):
+        s = fresh(1)
+        H.place_body(s, H.CX, H.CZ - (api.MOVE_R - free))
+        H.place_player(s, H.CX, H.CZ - (api.MOVE_R - free) + 3)
+        k0, p0 = len(s.kitl), where(s)
+        skill(s, down=1)
+        log = throw_log(s)
+        d = min(D, H.math.floor(free * 2 + 1e-6) / 2)
+        got[free] = (off_path(log, p0, (0, -1), d)[:2], [x[1] for x in log].count('kd_fly'), [c for _t, c, _a in s.kitl[k0:]].count('p/skid'), 0 if d < 2 else 5)
+    ck('near the edge of the arena the way is shorter (half blocks), the ticks are the same, no slide under 2 b', all(not b and n == FLY and k == w for b, n, k, w in got.values()), got)
+    # 공중에서 맞았다
+    s = fresh(1, dist=9.0)
+    H.start_pattern(s, S.TID['a4'])
+    H.until_h1(s, lambda s: H.body_of(s).pos[1] > api.CY + 1.5, 60, each=H.heal)
+    skill(s, down=1)
+    log = throw_log(s)
+    p0 = log[0][0]                                                            # 이 틱의 걸음(도약)까지 간 자리에서 떠난다
+    dx, dz = p0[0] - s.player().pos[0], p0[2] - s.player().pos[2]
+    n = H.math.hypot(dx, dz)
+    ck(f'hit in the air ({p0[1] - api.CY:.1f} b up): she falls along the same way, on the floor at tick {api.KD_FALL}', not off_path(log, p0, (dx / n, dz / n), D) and
+       not H.hr(s, '#skf'), off_path(log, p0, (dx / n, dz / n), D)[:4])
+    # 그로기가 이어받아도, /reload 가 끼어도 같은 길이다
+    got = {}
+    for how in ('broken by the blow', 'broken 5 t later', '/reload 5 t later'):
+        s = fresh(1)
+        p0 = where(s)
+        if how == 'broken by the blow':
+            pips(s, 2)
+            burst(s)
+            log = throw_log(s)
+        else:
+            skill(s, down=1)
+            log = throw_log(s, 5)
+            brk(s) if how[0] == 'b' else H.call_sc(s, 'reload')
+            log += throw_log(s, FLY - 6)
+        got[how] = (off_path(log, p0, (0, -1), D)[:3], log[FLY][1], H.bal(s, 'grgT') or 0)
+    ck('the balance broken by the blow or on the way, a /reload on the way: the same way', all(not v[0] for v in got.values()) and
+       {k: v[1] for k, v in got.items()} == {k: 'down' if k[0] == '/' else 'kd_fly' for k in got}, got)
+    ck(f'... the groggy then lies as long as always ({100 - GIN} t from the end of the fall)', 100 - GIN - 2 <= got['broken by the blow'][2] <= 100 - GIN and
+       100 - GIN - 2 <= got['broken 5 t later'][2] <= 100 - GIN + 1 and got['/reload 5 t later'][2] == 0, got)
+    s = fresh(1)
+    pips(s, 2)
+    burst(s)
+    log = [x[1:] for x in throw_log(s, 100 - GIN + FLY)]                      # [k] = (클립, 그 틱), 맞은 지 k틱
+    i0, i1 = ([k for k, x in enumerate(log) if x[0] == c] for c in ('down', 'kipup'))
+    ck('... she lies as she fell until the loop can go on from that very pose (no jump), and kicks up out of its tick 28',
+       bool(i0 and i1) and i0[0] in (FLY + 19, FLY + 20) and all(x[0] == 'kd_fly' for x in log[:i0[0]]) and log[i0[0]] == ('down', SK['down_in']) and
+       i1[0] - i0[0] == LIE - KIP and log[i1[0] - 1] == ('down', (SK['down_in'] + LIE - KIP - 1) % LOOP), (i0[:1], i1[:1], log[FLY - 1:FLY + 23]))
+    # 그로기로 이어진 채 날아가는 사이에 체력이 바닥에 닿았다: 다 떨어진 뒤에 일어난다
+    s = fresh(1)
+    pips(s, 2)
+    H.hold(s, False)
+    s.setsc('#mbFloor', 'mb', (esc(s, 'mhpC') or 0) - 1)
+    n0, t0 = len(s.rigl), s.t
+    burst(s, dmg=500)
+    ok = H.until_h1(s, lambda s: H.hr(s, '#ph') == PH['cs1'], 200, each=H.heal)
+    up = [t - t0 - 1 for t, c in plays(s, n0) if c == 'kipup']
+    ck('... and an HP floor reached with that blow waits until she lies, then she gets up at once and CS1 starts', ok and up and FLY - 1 <= up[0] <= FLY + 2, (ok, up))
+    # 정리
+    s, _ = fall(1)
+    tick(s, 5)
+    H.call_sc(s, 'core/stop_all')
+    p = where(s)
+    tick(s, 3)
+    ck('every state stopped on the way: she stays where she is', where(s)[:3] == p[:3] and not H.hr(s, '#kdm'), (p, where(s)))
+
+
+def sec_flyx():
+    """모든 패턴에서 다섯 틱마다 한 번 강제 넉다운: 그 틱의 걸음이 끝난 자리에서 아바타 반대쪽으로, 설 수 있는 데까지, 같은 틱에 날아가 눕는다."""
+    r = lambda x, z: H.math.hypot(x - H.CX, z - H.CZ)      # noqa: E731
+    for ph in (1, 2):
+        bad, n, shut, short, up = [], 0, 0, 0, 0
+        for j, key in enumerate(keys_of(ph)):
+            s = fresh(ph, dist=DIST.get(key, 3.0))
+            tick(s, 2)
+            tids = {S.TID[key]} | ({S.TID['rings']} if key == 'ult' else set())
+            H.start_pattern(s, S.TID[key])
+            m = j                                                             # 패턴마다 다른 틱에서 시작한다
+            while (H.hr(s, '#pat') or 0) in tids and m < 300 + j:
+                m += 1
+                if m % 5:
+                    tick(s)
+                    continue
+                at = (KEY[H.hr(s, '#pat')], H.hr(s, '#pt') or 0)
+                here = save(s)
+                tick(s)
+                after = save(s)
+                load(s, here)
+                if 'rlk_mb_inv' in H.body_of(s).tags:
+                    shut += 1
+                else:
+                    n += 1
+                    skill(s, down=2)
+                    log = throw_log(s, 0)
+                    p0, a, kds = log[0][0], s.player().pos, H.hr(s, '#kds') or 0
+                    dx, dz = p0[0] - a[0], p0[2] - a[2]
+                    l_ = H.math.hypot(dx, dz)
+                    way = (dx / l_, dz / l_) if l_ > .05 else (0, 0)
+                    free = next((i for i in range(1, api.KD_STEPS + 1) if r(p0[0] + way[0] * i / 2, p0[2] + way[1] * i / 2) > api.MOVE_R), api.KD_STEPS + 1) - 1
+                    log += throw_log(s, FLY - 1)
+                    want = H.math.degrees(H.math.atan2(way[0], -way[1]))
+                    miss = off_path(log, p0, way, kds / 2)
+                    if l_ > .05 and (miss or abs(kds - free) > 1 or (kds != free and abs(r(p0[0] + way[0] * max(kds, free) / 2, p0[2] + way[1] * max(kds, free) / 2) - api.MOVE_R) > .02)
+                                     or abs((log[4][0][3] - want + 180) % 360 - 180) > 2 or [x[1:] for x in log] != [('kd_fly', k) for k in range(FLY)] + [('down', SK['down_in'])]
+                                     or H.hr(s, '#kd') != LIE or any(H.hr(s, x) for x in ('#pat', '#kdm', '#skf', '#skd'))):
+                        bad.append((*at, kds, free, [round(v, 2) for v in p0], miss[:2], [x[1:] for x in log][-2:], round(want), round(log[4][0][3])))
+                    short += free < api.KD_STEPS
+                    up += p0[1] > api.CY + .1
+                load(s, after)
+        ck(f'P{ph}: thrown out of any pattern ({n} ticks tried, {up} of them in the air, {short} near the edge; {shut} refused, she is invulnerable there): the same way from where that tick left her',
+           n > 60 and up > 3 and not bad, bad[:4])
+
+
 def sec_kdx():
     # 누운 사이에 체력이 바닥에 닿는다
-    for at in (4, 30, 70):
+    for at in (4, 40, 84):
         s, n0 = fall(1)
         tick(s, at)
         H.hold(s, False)
@@ -446,7 +623,7 @@ def sec_kdx():
         up = [t for t, c in plays(s, n0) if c == 'kipup']
         ck(f'the floor reached {at} t into the knockdown: she gets up at once and CS1 starts', ok and len(up) == 1 and
            (H.hr(s, '#kd') or 0) == 0 and s.t - t1 <= (up[0] - t1 if up else 0) + KIP + api.GROGGY_RECOVER + 1
-           and (at == 70 or up[0] - t1 == (1 if at > GIN else GIN - at + 1)), (ok, up, t1, s.t))
+           and (at == 84 or up[0] - t1 == (1 if at > FLY else FLY - at + 1)), (ok, up, t1, s.t))
     # 균형이 깨진다: 자세가 이어진다
     ref = {}
     s = fresh(1)
@@ -467,14 +644,15 @@ def sec_kdx():
             if not g:
                 break
             log.append((g, clip(s), esc(s, 'hrRigT')))
-        want = kd + (100 - SK['down'] if kd > SK['down'] - GIN else LOOP if kd > LOOP else 2 * LOOP)
+        want = kd + (100 - GIN - LIE if kd > LIE else LOOP if kd > LOOP else 2 * LOOP)
         nxt = (shown[0], (shown[1] + 1) % (LOOP if shown[0] == 'down' else 99))
-        same = all((c, t) == ref[g] for g, c, t in log if g <= 100 - GIN)
+        fell = {g: ('kd_fly', min(FLY + 100 - GIN - g, FLY + 1)) for g in range(LIE + 1, 100 - GIN + 1)} if kd > LIE else {}      # 떨어진 자세 그대로
+        same = all((c, t) == fell.get(g, ref[g]) for g, c, t in log if g <= 100 - GIN)
         ck(f'the balance breaks {at} t into the knockdown: the groggy ({want} t) goes on from the same pose, its end as always',
-           g0 == want and log[0][1:] == nxt and same and [c for _t, c in plays(s, n0)].count('grog_in') == 1 and (H.hr(s, '#kd') or 0) == 0,
+           g0 == want and log[0][1:] == nxt and same and [c for _t, c in plays(s, n0) if c in ('kd_fly', 'grog_in')] == ['kd_fly'] and (H.hr(s, '#kd') or 0) == 0,
            (kd, g0, want, log[:2], nxt, [x for x in log if x[0] <= 100 - GIN and x[1:] != ref[x[0]]][:3]))
     s, n0 = fall(1)
-    tick(s, 65)
+    tick(s, 79)
     brk(s)
     g0, pend = H.bal(s, 'grgT') or 0, 'rlk_bal_pend' in H.body_of(s).tags
     H.until_h1(s, lambda s: (H.bal(s, 'grgT') or 0) > 0, 60, each=H.heal)
@@ -488,7 +666,7 @@ def sec_kdx():
     brk(s)
     c = (H.bal(s, 'grgT'), H.hr(s, '#pat') or 0, len(s.watch[CANCEL]))
     tick(s)
-    ck('a knockdown hit that also breaks her balance: the pattern is cut, the groggy (no knockdown under it)', c == (100, 0, 1) and clip(s) == 'grog_in'
+    ck('a knockdown hit that also breaks her balance: the pattern is cut, the groggy starts with the throw (no knockdown under it)', c == (100 - GIN + FLY, 0, 1) and clip(s) == 'kd_fly'
        and not any(H.hr(s, x) for x in ('#kd', '#skc', '#skd', '#sks')) and not s.watch[DOWN], (c, clip(s), H.hr(s, '#kd')))
     # 공중에서 끊기며 깨진 균형: 내려온 뒤에
     s = fresh(1, dist=9.0)
@@ -508,7 +686,7 @@ def sec_kdx():
     for _ in range(SK['down']):
         tick(s)
         ref[H.hr(s, '#kd')] = (clip(s), esc(s, 'hrRigT'))
-    for at in (5, 25, 50, 66):
+    for at in (5, 25, 50, 80):
         s, _ = fall(1)
         tick(s, at)
         H.call_sc(s, 'reload')
@@ -528,7 +706,7 @@ def sec_kdx():
     tick(s, 5)
     ck('/reload while she glides down: on the floor', abs(H.body_of(s).pos[1] - api.CY) < 0.05 and not H.hr(s, '#skf'), H.body_of(s).pos[1])
     # 죽음 · 정리 · 장면 시작 · 시험
-    keys = ('#kd', '#kda', '#skc', '#skd', '#sks', '#skf', '#kdRe')
+    keys = ('#kd', '#kda', '#skc', '#skd', '#sks', '#skf', '#kdRe', '#kdm')
     s, _ = fall(1)
     tick(s, 30)
     H.kill(s, s.player())
@@ -581,12 +759,12 @@ def sec_misc():
         H.start_pattern(s, S.TID['a3'])
         tick(s, 10)
         s.setsc('#gau', 'hr', 30)
-        for k in ('#skc', '#skd', '#sks', '#skf', '#kd', '#kda', '#kdRe'):
+        for k in ('#skc', '#skd', '#sks', '#skf', '#kd', '#kda', '#kdRe', '#kdm', '#kds'):
             s.scores.pop((k, 'hr'), None)
         skill(s, **kw)
         tick(s)
         got[how] = (H.hr(s, '#pat') or 0, clip(s), H.hr(s, '#gau'))
-    ck('a fight whose scores do not exist yet: the same reactions', got == {'cut': (0, 'flinch', 30), 'knockdown': (0, 'grog_in', 30), 'forced': (0, 'grog_in', 30),
+    ck('a fight whose scores do not exist yet: the same reactions', got == {'cut': (0, 'flinch', 30), 'knockdown': (0, 'kd_fly', 30), 'forced': (0, 'kd_fly', 30),
                                                                             'shield': (0, 'flinch', 20)}, got)
     # 시험 39 · 40 · 41
     s = fresh(1)
@@ -624,7 +802,7 @@ def sec_misc():
     H.test_id(s, 41)
     tick(s)
     ck('test 41: the forced knockdown (the refusal is left as it is; 39 does nothing while she lies, 41 starts the lying time again)',
-       one == (100, SK['down'], 0, 1, 1) and two == SK['down'] - 31 and H.hr(s, '#kd') == SK['down'] - GIN and clip(s) == 'down', (one, two, H.hr(s, '#kd'), clip(s)))
+       one == (100, SK['down'], 0, 1, 1) and two == SK['down'] - 31 and H.hr(s, '#kd') == LIE and clip(s) == 'down', (one, two, H.hr(s, '#kd'), clip(s)))
     s = fresh(2)
     H.start_pattern(s, S.TID['q'])
     tick(s, 8)
@@ -758,7 +936,7 @@ def sec_force():
             for _ in range(SK['down'] + 20):
                 tick(s)
                 logs[down].append((*pose(s), H.hr(s, '#rec'), H.hr(s, '#kdRe')))
-        ck(f'P{ph}: from a stand the forced knockdown is the normal one, tick for tick', logs[1] == logs[2] and logs[2][0][:3] == (SK['down'], 'grog_in', 0),
+        ck(f'P{ph}: from a stand the forced knockdown is the normal one, tick for tick', logs[1] == logs[2] and logs[2][0][:3] == (SK['down'], 'kd_fly', 0),
            [(i, a, b) for i, (a, b) in enumerate(zip(logs[1], logs[2])) if a != b][:3])
         # 일어선 뒤의 240틱: 보통은 끊기만, 강제는 넘어진다. 그 뒤의 거절은 평소처럼 다시 센다
         s, _ = fall(ph)
@@ -782,7 +960,7 @@ def sec_force():
                     end[after + 1] += (clip(s),)
                 load(s, here)
         ck(f'P{ph}: while a normal knockdown is refused ({SK["refuse"]} t after she stood up) it only cuts, the forced one throws her down and cuts',
-           all(v == ((True, SK['down'], 'grog_in', 0, 1, 1) if d == 2 else (True, 0, 'flinch', 0, 1, 0)) for (_a, d), v in got.items()), got)
+           all(v == ((True, SK['down'], 'kd_fly', 0, 1, 1) if d == 2 else (True, 0, 'flinch', 0, 1, 0)) for (_a, d), v in got.items()), got)
         ck(f'P{ph}: ... and the refusal starts again when she stands up from it (a normal knockdown hit then only cuts)',
            set(end.values()) == {(0, SK['refuse'], api.GROGGY_RECOVER, 'flinch')}, end)
     # 넉다운 중의 강제 넉다운. ref[i] = 넘어진 뒤 i + 1 틱의 모습
@@ -804,18 +982,18 @@ def sec_force():
                 break
             log.append(pose(s))
         return log, len(s.watch[DOWN]), hit
-    ats = (1, 5, 11, 12)
+    ats = (1, 5, 12, FLY - 1, FLY)
     got = {at: second(at) for at in ats}
     ck('a second forced hit while she is falling: damage only', all(log == ref[at:] and n == 1 and h[0] and h[1] > 0 for at, (log, n, h) in got.items()),
        {at: (log[:2], n, h) for at, (log, n, h) in got.items() if log != ref[at:]})
-    ats = (13, 30, 59, 60, 61, 65)                                              # 마지막 둘 = 일어나는 클립의 0 · 4틱: 등이 아직 바닥에 있다
+    ats = (FLY + 1, 44, 73, 74, 75, 79)                                              # 마지막 둘 = 일어나는 클립의 0 · 4틱: 등이 아직 바닥에 있다
     got = {at: second(at) for at in ats}
-    ck(f'... while she lies (to the kip-up\'s tick 4): the lying time starts again ({SK["down"] - GIN - KIP} t more), no second fall',
-       all(log == ref[GIN:] and n == 1 and h[0] and h[1] > 0 for log, n, h in got.values()), {at: (log[:2], n, h) for at, (log, n, h) in got.items() if log != ref[GIN:]})
-    ats = (66, 72, 80)
+    ck(f'... while she lies (to the kip-up\'s tick 4): the lying time starts again ({SK["down"] - FLY - KIP} t more), no second fall',
+       all(log == ref[FLY:] and n == 1 and h[0] and h[1] > 0 for log, n, h in got.values()), {at: (log[:2], n, h) for at, (log, n, h) in got.items() if log != ref[FLY:]})
+    ats = (80, 86, 94)
     got = {at: second(at) for at in ats}
     ck('... while she kips up: she falls again', all(log == ref and n == 2 and h[0] for log, n, h in got.values()), {at: (log[:2], n) for at, (log, n, h) in got.items() if log != ref})
-    got = {(at, cut): second(at, down) for at in (5, 30, 62, 72) for cut, down in (('normal', 1), ('cut', 0))}
+    got = {(at, cut): second(at, down) for at in (5, 30, 76, 86) for cut, down in (('normal', 1), ('cut', 0))}
     ck('a normal knockdown hit or a cutting hit during the knockdown: damage only, at any tick', all(log == ref[at:] and n == 1 and h[0] and h[1] > 0 for (at, _c), (log, n, h) in got.items()),
        {k: (log[:2], n, h) for k, (log, n, h) in got.items() if log != ref[k[0]:]})
     # 누운 시간은 끝없이 늘지 않는다
@@ -829,9 +1007,9 @@ def sec_force():
             tick(s)
             n += 1
         got[how] = (n - 1, land)
-    most = GIN + (SK['down'] - GIN - KIP) * (1 + SK['again'])
+    most = FLY + (SK['down'] - FLY - KIP) * (1 + SK['again'])
     ck(f'forced hits on a lying boss lengthen it at most {SK["again"]} times: she kips up after {most} t at the latest, every hit still does its damage',
-       got['the last tick'] == (most, 1 + SK['again']) and got['every tick'][0] == SK['down'] - KIP + SK['again'] and got['every tick'][1] == got['every tick'][0] - GIN, (got, most))
+       got['the last tick'] == (most, 1 + SK['again']) and got['every tick'][0] == SK['down'] - KIP + SK['again'] and got['every tick'][1] == got['every tick'][0] - FLY, (got, most))
     # 한 틱에 둘: 센 쪽이 남는다
     got = {}
     for pair in ((2, 1), (1, 2), (2, 0), (0, 2), (1, 0), (0, 1)):
@@ -841,7 +1019,7 @@ def sec_force():
             skill(s, down=d)
         tick(s)
         got[pair] = pose(s)[:2]
-    ck('two hits in one tick: the stronger request counts', got == {p: ((SK['down'], 'grog_in') if 2 in p else (0, 'flinch')) for p in got}, got)
+    ck('two hits in one tick: the stronger request counts', got == {p: ((SK['down'], 'kd_fly') if 2 in p else (0, 'flinch')) for p in got}, got)
     # 그 밖의 거절은 그대로: 바닥 예약 · 누운 사이의 바닥 · 그로기 · 장면
     for ph in (1, 2):
         s = fresh(ph)
@@ -861,7 +1039,7 @@ def sec_force():
         g = (hit[0], H.bal(s, 'grgT') - g0, clip(s), H.hr(s, '#kd') or 0, H.hr(s, '#skd') or 0)
         H.until_h1(s, lambda s: not H.bal(s, 'grgT'), 100, each=H.heal)
         tick(s)
-        ck(f'P{ph}, while groggy: damage only, and no late knockdown after it', g == (True, -1, 'down', 0, 0) and clip(s) not in ('flinch', 'grog_in') and not s.watch[DOWN], (g, clip(s)))
+        ck(f'P{ph}, while groggy: damage only, and no late knockdown after it', g == (True, -1, 'down', 0, 0) and clip(s) not in ('flinch', 'grog_in', 'kd_fly') and not s.watch[DOWN], (g, clip(s)))
     s, _ = fall(1)
     tick(s, 30)
     H.hold(s, False)
@@ -916,13 +1094,13 @@ def after_burst(s, n0, d0, c0, g0):
             bad.append((i, 'no groggy'))
             break
         cur = (clip(s), esc(s, 'hrRigT'))
-        if last and cur[0] == last[0] and cur[1] != last[1] + 1 and cur[0] != 'down':
+        if last and cur[0] == last[0] and cur[1] != last[1] + 1 and cur[0] != 'down' and cur != ('kd_fly', FLY + 1):      # (그 틱부터는 마지막 자세로 멈춰 있다)
             bad.append((i, 'jump', last, cur))
         last = cur
     left = [x for x in ('#kd', '#skc', '#skd', '#skf') if H.hr(s, x)]
     if left or 'rlk_bal_pend' in H.body_of(s).tags or abs(H.body_of(s).pos[1] - api.CY) > 0.05:
         bad.append(('left', left, H.body_of(s).pos[1] - api.CY))
-    seq = [c for _t, c in plays(s, n0) if c in ('grog_in', 'down', 'kipup', 'flinch')]
+    seq = [c for _t, c in plays(s, n0) if c in ('kd_fly', 'grog_in', 'down', 'kipup', 'flinch')]
     return bad, lag, s.t - t0, seq, len(s.watch[DOWN]) - d0, len(s.watch[CANCEL]) - c0
 
 
@@ -945,9 +1123,11 @@ def sec_bal2():
                 else:
                     got[have, first] = (hit[0], g0, *after_burst(s, n0, d0, c0, g0)[0:5])
         ck(f'P{ph}: 2 pips and a forced knockdown in one blow, 3 pips before it: 1 left, she is knocked down (either order within the tick)',
-           all(got[3, f] == (True, 1, 0, (SK['down'], 'grog_in', 0), 0, 1, 1, False) for f in ('apply', 'bal')), {k: v for k, v in got.items() if k[0] == 3})
-        ck(f'P{ph}: 2 or 1 before it: the balance breaks, the groggy of 100 t runs as always, the knockdown is dropped (either order)',
-           all(v == (True, 100, [], 0, 100, ['grog_in', 'down', 'kipup'], 0) for k, v in got.items() if k[0] != 3), {k: v for k, v in got.items() if k[0] != 3})
+           all(got[3, f] == (True, 1, 0, (SK['down'], 'kd_fly', 0), 0, 1, 1, False) for f in ('apply', 'bal')), {k: v for k, v in got.items() if k[0] == 3})
+        thrown = (True, 100 - GIN + FLY, [], 0, 100 - GIN + FLY, ['kd_fly', 'down', 'kipup'], 0)       # 무너뜨린 타가 먼저 들어갔을 때: 그 타에 날아간다
+        there = (True, 100, [], 0, 100, ['grog_in', 'down', 'kipup'], 0)                               # 균형이 먼저 깨졌으면(게임에는 없는 순서) 그 자리에서
+        ck(f'P{ph}: 2 or 1 before it: the balance breaks, the groggy lies as long as always, the knockdown is dropped (the blow first: she is thrown)',
+           all(v == (thrown if k[1] == 'apply' else there) for k, v in got.items() if k[0] != 3), {k: v for k, v in got.items() if k[0] != 3})
     # 그 틱에는 그로기를 시작할 수 없을 때: 그 타로 넘어지고, 되는 첫 틱에 같은 자세에서 그로기가 이어받는다
     def air(s):
         H.start_pattern(s, S.TID['a4'])
@@ -964,7 +1144,7 @@ def sec_bal2():
             tick(s, at)
         return f
     for name, setup, dist, want, kip in (('in the air', air, 9.0, (1, 1), 0), ('while she glides down after a cut', gliding, 9.0, (1, 0), 0),
-                                         ('while she kips up', rising(72), 3.0, (1, 0), 0), ('in the first ticks of the kip-up', rising(62), 3.0, (0, 0), 1)):
+                                         ('while she kips up', rising(86), 3.0, (1, 0), 0), ('in the first ticks of the kip-up', rising(76), 3.0, (0, 0), 1)):
         got = {}
         for ph in (1, 2):
             for first in ('apply', 'bal'):
@@ -975,8 +1155,8 @@ def sec_bal2():
                 burst(s, first=first)
                 pend = 'rlk_bal_pend' in H.body_of(s).tags
                 bad, lag, n, seq, down, cut = after_burst(s, n0, d0, c0, 0)
-                got[ph, first] = (pend, bad, lag is not None and 1 <= lag <= SK['fall'] + 2, 100 <= n <= 110, seq, (down, cut))
-        seq = ['down', 'kipup'] if kip else ['grog_in', 'down', 'kipup']
+                got[ph, first] = (pend, bad, lag is not None and 1 <= lag <= SK['fall'] + 2, 100 <= n <= 117, seq, (down, cut))
+        seq = ['down', 'kipup'] if kip else ['kd_fly', 'down', 'kipup']
         seqs = (seq, ['down', *seq]) if kip else (seq,)
         ck(f'... a break {name}: she goes down with the blow, the groggy takes over from that pose within {SK["fall"] + 2} t (one fall, about 100 t in all)',
            all(v[0] and not v[1] and v[2] and v[3] and v[4] in seqs and v[5] == want for v in got.values()), got)
@@ -984,13 +1164,13 @@ def sec_bal2():
     got = {}
     for first in ('apply', 'bal'):
         s, n0 = fall(1)
-        tick(s, 30)
+        tick(s, 40)
         kd = H.hr(s, '#kd')
         pips(s, 2)
         burst(s, first=first)
         g0 = H.bal(s, 'grgT')
-        got[first] = (g0 == kd + LOOP * (1 if kd > LOOP else 2), *after_burst(s, n0, 1, 0, g0)[:2], [c for _t, c in plays(s, n0)].count('grog_in'))
-    ck('... while she lies: the groggy at once, from the same pose; the lying time does not start again', set(map(str, got.values())) == {str((True, [], 0, 1))}, got)
+        got[first] = (g0 == kd + LOOP * (1 if kd > LOOP else 2), *after_burst(s, n0, 1, 0, g0)[:2], [c for _t, c in plays(s, n0) if c in ('kd_fly', 'grog_in')])
+    ck('... while she lies: the groggy at once, from the same pose; the lying time does not start again', set(map(str, got.values())) == {str((True, [], 0, ['kd_fly']))}, got)
     # 이미 기다리는 균형(rlk_bal_pend)이 있을 때의 버스트
     s = fresh(1, dist=9.0)
     air(s)
@@ -1002,7 +1182,7 @@ def sec_bal2():
     burst(s)
     bad, lag, n, seq, down, cut = after_burst(s, n0, d0, 0, 0)
     ck('a break already pending, then the forced knockdown a tick later: she falls, then the groggy', r == (0, 'flinch') and not bad and lag <= SK['fall'] + 2 and seq ==
-       ['flinch', 'grog_in', 'down', 'kipup'] and down == 1, (r, bad, lag, seq, down))
+       ['flinch', 'kd_fly', 'down', 'kipup'] and down == 1, (r, bad, lag, seq, down))
     # 그 타가 체력 바닥에도 닿는다
     for ph, nxt in ((1, 'cs1'), (2, 'lead')):
         got = {}
@@ -1024,15 +1204,15 @@ def sec_bal2():
                     tick(s)
                     kds.add(H.hr(s, '#kd') or 0)
                 tick(s, 3)
-                got[have, up] = (H.hr(s, '#ph') == PH[nxt], g0, kds == {0}, [c for t, c in plays(s, n0) if c in ('grog_in', 'down', 'kipup', 'flinch')], len(s.watch[DOWN]) - d0,
+                got[have, up] = (H.hr(s, '#ph') == PH[nxt], g0, kds == {0}, [c for t, c in plays(s, n0) if c in ('kd_fly', 'grog_in', 'down', 'kipup', 'flinch')], len(s.watch[DOWN]) - d0,
                                  s.t - t0 - 3, H.bal(s), H.bal(s, 'grgT') or 0, 'rlk_bal_pend' in H.body_of(s).tags,
                                  [x for x in ('#kd', '#skc', '#skd', '#fl') if H.hr(s, x)])
         stag = (True, 0, True, ['flinch'], 0)
-        brk_ = (True, 100, True, ['grog_in', 'kipup'], 0)
+        brk_ = (True, 100 - GIN + FLY, True, ['kd_fly', 'kipup'], 0)
         ck(f'P{ph}: the blow also reaches the HP floor: no knockdown; the {nxt} scene follows the stagger (within {SK["rec"] + 1} t), or the fall and the kip-up of the groggy '
-           f'(within {GIN + KIP + api.GROGGY_RECOVER + 2} t)',
+           f'(within {FLY + KIP + api.GROGGY_RECOVER + 2} t)',
            all(got[k][:5] == stag and got[k][5] <= SK['rec'] + 1 for k in ((3, False), (3, True), (2, True))) and got[2, False][:5] == brk_
-           and got[2, False][5] <= GIN + KIP + api.GROGGY_RECOVER + 2 and all(v[7:] == (0, False, []) for v in got.values()), got)
+           and got[2, False][5] <= FLY + KIP + api.GROGGY_RECOVER + 2 and all(v[7:] == (0, False, []) for v in got.values()), got)
 
 
 def sec_balx():
@@ -1067,9 +1247,10 @@ def sec_balx():
                         tick(s)
                         if H.bal(s, 'grgT'):
                             break
-                    seq = [c for _t, c in plays(s, n0) if c in ('grog_in', 'down', 'kipup', 'flinch')]
-                    if not H.bal(s, 'grgT') or H.hr(s, '#kd') or H.hr(s, '#skd') or H.hr(s, '#pat') or seq != ['grog_in'] or len(s.watch[DOWN]) - d0 != (0 if g0 else 1) \
-                            or not 95 <= H.bal(s, 'grgT') <= 100:
+                    seq = [c for _t, c in plays(s, n0) if c in ('kd_fly', 'grog_in', 'down', 'kipup', 'flinch')]
+                    thrown = not g0 or m % 2 == 0
+                    if not H.bal(s, 'grgT') or H.hr(s, '#kd') or H.hr(s, '#skd') or H.hr(s, '#pat') or seq != ['kd_fly' if thrown else 'grog_in'] or len(s.watch[DOWN]) - d0 != (0 if g0 else 1) \
+                            or not (109 if thrown else 95) <= H.bal(s, 'grgT') <= (114 if thrown else 100):
                         bad.append((*at, g0, H.bal(s, 'grgT'), H.hr(s, '#kd'), seq, len(s.watch[DOWN]) - d0))
                 load(s, after)
         ck(f'P{ph}: on each of the {n} ticks of her patterns ({pend} of them cannot start a groggy at once: {", ".join(sorted(late))}) the break wins', n > 300 and not bad, bad[:5])
@@ -1279,7 +1460,7 @@ def storm_bad(s, log, want_hits=11):
             bad.append((i, c))
     if sum(1 for x in log if x[0]) != want_hits:
         bad.append(('hits', sum(1 for x in log if x[0])))
-    if log[-1][3:5] != ('grog_in', 0) or H.hr(s, '#kd') != SK['down']:
+    if log[-1][3:5] != ('kd_fly', 0) or H.hr(s, '#kd') != SK['down']:
         bad.append(('no knockdown', log[-1], H.hr(s, '#kd')))
     return bad
 
@@ -1349,7 +1530,7 @@ def sec_train():
         ok = all(log[i][0] is False for i in STORM if i < first) and all(log[i][1:3] == ref[i][1:] for i in range(first)) and first > 0
         rest = [x for x in log[first:]]
         ck(f'P{ph}, over {key} from its first invulnerable tick: {STORM.index(first)} hits do nothing and the pattern goes on, the next one cuts it, the last throws her down',
-           ok and not any(x[1] or x[5] for x in rest) and all(x[0] is not False for x in rest) and log[-1][3:] == ('grog_in', 0, 0) and H.hr(s, '#kd') == SK['down'],
+           ok and not any(x[1] or x[5] for x in rest) and all(x[0] is not False for x in rest) and log[-1][3:] == ('kd_fly', 0, 0) and H.hr(s, '#kd') == SK['down'],
            (first, log[:first + 1], ref[:first + 1], log[-1]))
     for tid, name in ((20, 'CS1'), (21, 'G1'), (24, 'the repel'), (27, 'G2')):
         logs = []
@@ -1389,7 +1570,7 @@ def sec_train():
             wait.append(s.t - t0)
             tick(s, 2)
             left = [x for x in ('#kd', '#kda', '#skc', '#skd', '#sks', '#skf', '#pat', '#fl') if H.hr(s, x)]
-            if left or clip(s) in ('flinch', 'grog_in'):
+            if left or clip(s) in ('flinch', 'grog_in', 'kd_fly'):
                 r.append(('left', left, clip(s)))
             if r:
                 bad[k] = r
@@ -1413,7 +1594,7 @@ def sec_train():
             after = [x[0] for i, x in enumerate(log) if i >= dead[0] and x[0] is not None]
             left = [x for x in ('#kd', '#skc', '#skd', '#sks', '#skf') if H.hr(s, x)]
             r = []
-            if any(after) or left or H.hr(s, '#ph') != PH['death'] or len(s.watch[DOWN]) or clip(s) in ('flinch', 'grog_in', 'down'):
+            if any(after) or left or H.hr(s, '#ph') != PH['death'] or len(s.watch[DOWN]) or clip(s) in ('flinch', 'grog_in', 'kd_fly', 'down'):
                 r.append((after, left, H.hr(s, '#ph'), clip(s)))
             if k == 7 and not H.until_h1(s, lambda s: H.body_of(s) is None, 1500):
                 r.append('the ending does not end')
@@ -1455,7 +1636,7 @@ def sec_mob():
 
 
 if __name__ == '__main__':
-    for name, f in (('cut1', lambda: sec_cut(1)), ('cut2', lambda: sec_cut(2)), ('flow', sec_flow), ('kd', sec_kd), ('kdx', sec_kdx), ('misc', sec_misc),
+    for name, f in (('cut1', lambda: sec_cut(1)), ('cut2', lambda: sec_cut(2)), ('flow', sec_flow), ('kd', sec_kd), ('fly', sec_fly), ('flyx', sec_flyx), ('kdx', sec_kdx), ('misc', sec_misc),
                     ('strong', sec_strong), ('force', sec_force), ('bal2', sec_bal2), ('balx', sec_balx), ('inv', sec_inv), ('air', sec_air),
                     ('train', sec_train), ('mob', sec_mob)):
         if not ONLY or name in ONLY:

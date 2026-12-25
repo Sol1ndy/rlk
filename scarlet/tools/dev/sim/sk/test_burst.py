@@ -60,7 +60,7 @@ ATK = P('atk')
 
 # ---------------------------------------------------------------- 네 스킬: 소모 · 타격 틱 · 피해 · 풀림
 if 'skills' in PARTS:
-    CO = {1: [900], 2: [1200], 3: [250 * 135 // 100], 4: [110] * 10 + [1300]}; DN = {1: [2], 2: [2], 3: [0], 4: [0] * 10 + [2]}
+    CO = {1: [900], 2: [1200], 3: [250 * 135 // 100], 4: [78] * 10 + [910]}; DN = {1: [2], 2: [2], 3: [0], 4: [0] * 10 + [2]}
     for n in COST:
         ready(); b0 = H.bal(s); fire(n); t0 = s.t - 1; x0 = dict(bu=sk('#bu'), sa=sk('#sa'), inv=sk('#inv'), lock=P('pmMoveLock')); b = []; o = run(110, lambda k: b.append(H.bal(s)) or {}); b.append(H.bal(s)); end = next(k for k, x in enumerate(o) if x['id'] == 0) + 2
         ck(f'burst {n}: takes {COST[n]} squares, ' + ('invincible, no armour' if n == 4 else 'armoured') + ', locked', x0 == dict(bu=32 - COST[n], sa=int(n != 4), inv=int(n == 4), lock=1) and o[-1]['be'] == 32, x0)
@@ -78,15 +78,15 @@ if 'skills' in PARTS:
     ck('the hits reach as far as their pictures, each target once', not far, far)
     ready(30); a, b, c = zombie(0, 3), zombie(3, -2), zombie(-4, 1); fire(1); run(40); ck('퍼니싱 엣지: everyone around', sorted(x['on'] for x in HITS) == sorted(e.id for e in (a, b, c)), [x['on'] for x in HITS]); gone(a, b, c)
 
-    ready(); P('curHealth', 100); fire(4); o = run(100); g = [y['hp'] - x['hp'] for x, y in zip(o, o[1:])]; w = [268 * k // 1000 for k in [9 * (j + 1) for j in range(10)] + [105]]; ck('템페스트: health back at every cut that lands, 10.5 % in all', [x for x in g if x] == [b - a for a, b in zip([0] + w, w)], [x for x in g if x])
+    ready(); P('curHealth', 100); fire(4); o = run(100); g = [y['hp'] - x['hp'] for x, y in zip(o, o[1:])]; w = [268 * k // 10000 for k in [135 * (j + 1) for j in range(10)] + [1575]]; ck('템페스트: health back at every cut that lands, 15.75 % in all', [x for x in g if x] == [b - a for a, b in zip([0] + w, w)], [x for x in g if x])
     ready(30); P('curHealth', 100); fire(4); o = run(100); ck('템페스트 into the air: no hit, no health', not HITS and o[-1]['hp'] == 100, (len(HITS), o[-1]['hp']))
-    ready(30); e = [zombie(1.5 * k, 3) for k in range(4)]; P('curHealth', 100); fire(4); o = run(28); ck('템페스트 on four: the health of one cut, not of four', len(HITS) == 4 and o[-1]['hp'] == 100 + 268 * 9 // 1000, (len(HITS), o[-1]['hp'])); run(80); gone(*e)
+    ready(30); e = [zombie(1.5 * k, 3) for k in range(4)]; P('curHealth', 100); fire(4); o = run(28); ck('템페스트 on four: the health of one cut, not of four', len(HITS) == 4 and o[-1]['hp'] == 100 + 268 * 135 // 10000, (len(HITS), o[-1]['hp'])); run(80); gone(*e)
     ready(); P('curHealth', 265); fire(4); o = run(100); ck('the health stops at its maximum', o[-1]['hp'] == 268, o[-1]['hp'])
 
 # ---------------------------------------------------------------- 맞을 때
 if 'hurt' in PARTS:
     s.look = ('rlk:player/knockback/start', 'rlk:player/kd/start', 'rlk:player/sk/fx/sa_break', 'rlk:player/hit_fx', 'rlk:player/def/pd', 'rlk:player/def/pp', 'rlk:player/sk/armour', 'rlk:player/def/dg_refund')
-    ready(); full_, r = hit(); ck('a plain hit', full_ == 60 * 160 // 198 * 190 // 100 and 'knockback/start' in r, (full_, r))
+    ready(); full_, r = hit(); ck('a plain hit', full_ == 60 * 160 // 198 * 228 // 100 and 'knockback/start' in r, (full_, r))
     for n in (1, 2, 3):
         ready(); fire(n); run(6 if n != 3 else 2); a, r = hit(st=1); ck(f'burst {n}: a strong hit: half the damage, no push, no fall, the skill goes on', a == full_ // 2 and 'kd/start' not in r and 'knockback/start' not in r and sk('#id') == n + 4, (a, r))
         a, r = hit(st=2); ck(f'burst {n}: strength 2 breaks the armour', a == full_ and 'kd/start' in r and (sk('#kd'), sk('#id'), sk('#sa')) == (1, 0, 0), (a, r))

@@ -446,13 +446,14 @@ From 378 on the stage is **ST2**: same origin, forward = the bearing to `MOON_PO
 | E14 the two | 882-909 | B: `ST2(1.15, 1.7, −2.1)`, look `ST2(1.45, 1.6, 6.6)`: the backs of the two before the moon | walks on toward the moon, f 3.0 → 4.9 at r 2.2 | back to the lens | `rlk:talk_wide` |
 | E15 her and the moon | 910-1071 | A: close behind her, `HR(0.45, 1.5, −1.1)`, look `HR(1.0, 1.96, 0.8)`: the back of her head and the great moon behind the poles of the grove (`moon_view`, `MOON_POLES`) | looks up to it 940-966 | — | **21** at 910 (128 t); `petals_wind` 1020 |
 | E16 the greeting | 1072-1211 | B: 1.75 b before her place, `ST2(0.75, 1.72, 7.25)`, look `ST2(0, 1.6, 9.0)`; walks back with her 1094-1153; the moon right over her hat | back at f 9.0; pivots to the actor 1072-1094; walks in f 9.0 → 4.5 (1094-1154, 0.075 b/t); the open-hand "let me see" gesture 1160-1196 | stands | **22** at 1082 (128 t, two pages) |
-| E17 the hat tip | 1212-1372 | A: `HR(0.32, 1.45, 1.1)`, look `HR(0.05, 1.63, 0)`; 1290-1348 to `HR(0.28, 1.525, 1.05)`, look `HR(0.05, 1.56, 0)` | left hand to the brim 1216-1232; one blink 1284; the body, the head and the hat go down together 1290-1310 until the brim covers her eyes, held, a little up again to the end = `H_POSE` | stands | **23** at 1230 (88 t); `petals_wind` 1300; ovl `black` 22 / 24 / 0 from 1366 |
-H = 1372: `H_POSE` is held. 1348-1385 the lens goes back over the actor's head into the view of play; a gust (1338, 1372); from 1352 on petals leave her from the feet
-up (`petals_gone`), 1357-1369 her body turns to light and is gone (the forms `fade1` · `fade2` · `fade3` · `gone`), the petals fly off to the moon; the music plays to its end. The
-hand-back and `#sqdone` at H + 16 (`api.END_TAIL`), then the framework's death finish. This pack has no coda.
+| E17 the hat tip | 1212-1372 | A: `HR(0.32, 1.45, 1.1)`, look `HR(0.05, 1.63, 0)`; 1290-1348 to `HR(0.28, 1.525, 1.05)`, look `HR(0.05, 1.56, 0)` | left hand to the brim 1216-1232; one blink 1284; the body, the head and the hat go down together 1290-1310 until the brim covers her eyes, held, a little up again to the end = `H_POSE` | stands | **23** at 1230 (88 t); `petals_wind` 1300; ovl `black` 18 / 16 / 24 from 1366 |
+H = 1372: `H_POSE` is held and the picture closes in black (1366-1384, `api.END_BLACK`; 12-24g, the user: "the black at the very end of the ending need not go"). Under the black, all at 1386:
+the lens is cut into the view of play (`Track.home_cut`), the mown reeds stand again (`field/reeds/grow`), the colours of play lie on the picture. The hand-back and `#sqdone` at H + 16
+(`api.END_TAIL`), then the framework's death finish, still under the black: it is opaque up to 1400 and goes out over the play in 24 t. The clean-up of the fight leaves this one overlay
+alone (`#ovK hrFx`, `fx/hud/e/ov_off`). The music plays to its end. This pack has no coda.
 
 **The end of every scene** (12-24f, the user: "no fade-in / fade-out when a cutscene goes back to play, the view should simply go on, and I want to be able to play at once"; "I
-would like to play in the colours of the cutscenes"): no overlay. The last shot ends with `Track.home` (`tools/mboss_scarlet/cam.py`): its lens goes to the place of the player's own
+would like to play in the colours of the cutscenes"): no overlay (the ending alone closes in black, above). The last shot ends with `Track.home` (`tools/mboss_scarlet/cam.py`): its lens goes to the place of the player's own
 view, 3.5 b behind the eye of the seat over the actor's feet, 5.625 degrees down (`mboss/cam/home`). The last two to four ticks only rise, 0.045 b a tick, to that place in the tick of the release: the client goes on
 raising its eye by 0.1 b over the first ticks of play, and both rises read as one. Five ticks before the end the hidden avatar stands on the
 actor's spot in the actor's last pose (`cam/still`), one tick before it shows, one with the actor (`cam/ready`); in the last tick the player sits on the seat turned as the lens was and the
@@ -970,8 +971,6 @@ As built: `wi_progress.md`, `tools/dev/sim/hr/tests/test_wi.py` (beside `test_vi
 - **A dodge in flight when a locked sequence starts** ends one tick into the lock (`player/tick` -> `player/dodge/cut` while the
   player carries `rlk_mb_camh`): no travel of the hidden avatar, the crouch and the cartwheel's stand-in rig gone. `rlk:tick` runs
   the stand-in rig's tick when no beat runs (a mannequin character's plain cartwheel froze it before).
-- **Her damage numbers** (review w T3-09): numbers on her body are 2/3 size, beside her as the player sees her (1.1-1.5 b off the
-  line to the player, 1.9-2.4 b up; `combat/text_normal_side`); every other target keeps the old numbers.
 - **The trail at a sequence start** (`test_wi trailcut`): CS1 (`core/cs1/start`: `kill @e[tag=rlk_hr_p]`), the ending
   (`death_start` -> `core/stop_all`) and the repel (`core/g/end`) leave no trail entity one tick later, with a beat running or not;
   lane WC's `seq.KILL_FIGHT_FX` (round V's `rlk_hr_sw` cards) needs no change.

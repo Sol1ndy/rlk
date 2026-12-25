@@ -109,6 +109,16 @@ if 'chain' in PARTS:
         ready(d); press(n); o = run(110, lambda k: dict(rc=k in (0, 34), slot={33: 2}.get(k))); ck(f'skill {n}, another number inside the grace: that skill', first(o, id=3) == 34 and first(o, st=1) is None and o[-1]['be'] == 16, (first(o, id=3), o[-1]['be'])); tick(s, slot=0)
     ready(); press(1); b0 = H.bal(s); run(110, second(1, 12)); ck('쿼드러플렛 takes one notch of the balance', H.bal(s) == b0 - 1, (b0, H.bal(s)))
     ready(); press(1); z0 = pl.pos[2]; o = run(110, second(1, 12)); ck('트리플렛 and 쿼드러플렛 stop before her body', 1.2 < abs(pl.pos[2] - 8.5) <= z0 - 8.5 + .01, pl.pos[2])
+    def leap(d):
+        """쿼드러플렛 after a 트리플렛 begun d blocks from her: the body's way to her on each tick of the skill's own clock, and how far from her it ends"""
+        ready(d); press(1); f = second(1, 12); way = {}
+        for k in range(70):
+            z = pl.pos[2]; tick(s, **f(k))
+            if sk('#id') == 1 and sk('#st') == 1: way[sk('#t')] = round(z - pl.pos[2], 3)
+        return {t: v for t, v in way.items() if v}, pl.pos[2] - 8.5
+    w = leap(6.0); ck('쿼드러플렛: .12 a tick from the push-off to the hit and one more, then .08 and .04', w[0] == {**{t: .12 for t in range(5, 15)}, 15: .08, 16: .04}, w)
+    ck('쿼드러플렛 hits once, on 13', [h['k'] for h in HITS if h['st'] == 1] == [13], [(h['st'], h['k']) for h in HITS])
+    w = leap(2.6); ck('쿼드러플렛 right in front of her: back while she crouches, forward with the thrust, 1.8 blocks or more from her middle', w[0] == {2: -.2, 3: -.2, 10: .12, 11: .12, 12: .12, 13: .12} and w[1] >= 1.8, w)
 
 # ---------------------------------------------------------------- 실드 브레이커 · 듀얼 브레이커
 if 'chain' in PARTS:
@@ -147,14 +157,14 @@ def judged(dmg=60, st=1):          # a hit through the judge of dodge and parry
     s.call('rlk:player/hit_in', ctx()); src_.alive = False; s.ents = [e for e in s.ents if e.alive]; return h0 - P('curHealth'), [x[1] for x in s.log]
 if 'hurt' in PARTS:
     s.look = ('rlk:player/knockback/start', 'rlk:player/kd/start', 'rlk:player/sk/fx/sa_break', 'rlk:player/hit_fx')
-    ready(); a, r = hit(); ck('a plain hit: damage and push', a == 60 * 160 // 198 * 190 // 100 and 'player/knockback/start' in r and sk('#kd') == 0, (a, r))
+    ready(); a, r = hit(); ck('a plain hit: damage and push', a == 60 * 160 // 198 * 228 // 100 and 'player/knockback/start' in r and sk('#kd') == 0, (a, r))
     ready(); press(1); run(6, lambda k: dict(rc=k == 0)); b, r = hit(st=1); ck('super armour against a strong hit: half the damage, no push, no fall, the skill goes on', b == a // 2 and r == ['player/hit_fx'] and sk('#id') == 1 and sk('#kd') == 0 and sk('#hitStr') == 0, (a, b, r))
     b, r = hit(st=2); ck('a hit of strength 2 breaks it: full damage, she falls', b == a and 'player/sk/fx/sa_break' in r and 'player/kd/start' in r and (sk('#kd'), sk('#id'), sk('#sa'), P('pmMoveLock')) == (1, 0, 0, 1), (b, r))
     o = run(170); ck('knockdown: 14 falling, 100 lying, 34 getting up slowly', kd(o) == [(13, 2), (113, 3), (147, 0)], kd(o)); ck('locked until she stands', all(x['lock'] == 1 for x in o[:147]) and o[147]['lock'] == 0)
     for st, n in ((0, 0), (1, 1), (2, 1)): ready(); hit(st=st); ck(f'strength {st} without armour: ' + ('falls' if n else 'stays up'), sk('#kd') == n); run(3)
     ready(); z0 = tuple(pl.pos); hit(st=1); run(12); d = sum((a - b) ** 2 for a, b in zip(z0, pl.pos)) ** .5; ck('slides back about 2.2 blocks', 1.6 < d < 2.5, d)
     ready(); hit(st=1); o = run(80, lambda k: dict(keys='j' if 40 <= k < 60 else '')); ck('Space while lying: up in 13 ticks', kd(o) == [(13, 2), (40, 4), (53, 0)], kd(o)); ck('the same Space does not jump', (s.sc('#jBuf', 'view') or 0) == 0)
-    ready(); hit(st=1); o = run(80, lambda k: dict(keys='j' if k == 9 else '')); ck('Space during the fall: up as soon as she is down', kd(o) == [(13, 4), (26, 0)], kd(o))
+    ready(); hit(st=1); o = run(80, lambda k: dict(keys='j' if k == 9 else '')); ck('Space during the fall: up 2 ticks after she is down', kd(o) == [(13, 2), (15, 4), (28, 0)], kd(o))
     ready(); hit(st=1); run(30); b, r = hit(st=1); ck('hit while lying: damage only', b == a and r == ['player/hit_fx'] and sk('#kd') == 2, (b, r)); P('curHealth', 268); b, r = hit(st=2); ck('also by the strongest hit', b == a and sk('#kd') == 2)
     s.look = ('rlk:player/dash_go', 'rlk:combat/request', 'rlk:player/sk/begin', 'rlk:char/motion/go/guard'); ready(); hit(st=1); run(60, lambda k: dict(lc=k == 20, f=k == 25, rc=k == 30, q=k == 35)); ck('lying: no attack, parry, skill or dodge', not s.log and sk('#kd') == 2, s.log)
     ready(); P('curHealth', 5); s.log.clear(); hit(st=1); ck('a strong hit that kills: no knockdown, death takes over', sk('#kd') == 0 and P('curHealth') == 0); P('curHealth', 268)

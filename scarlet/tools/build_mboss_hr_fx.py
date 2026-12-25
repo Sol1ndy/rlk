@@ -1288,30 +1288,6 @@ def _p_cut_petals():
     return out
 
 
-def turned(d, yaw, pitch):
-    """A way d (to the executor's left, up, ahead) in the own axes of a card that is turned by yaw / pitch against the executor."""
-    y, p = math.radians(yaw), math.radians(pitch)
-    left = d[0] * math.cos(y) + d[2] * math.sin(y)
-    ahead = d[2] * math.cos(y) - d[0] * math.sin(y)
-    return tuple(round(v, 2) for v in (left, d[1] * math.cos(p) + ahead * math.sin(p), ahead * math.cos(p) - d[1] * math.sin(p)))
-
-
-@preset('petals_gone', 'The end of the ending (at her feet, rotated as her): she goes with the petals. They come loose from her one after the other within 16 t, from the feet up '
-        'to the brim of the hat, and the wind carries them up and away behind her, to the moon; the last go out after 40 t.')
-def _p_petals_gone():
-    rnd, out, n = RND(1348), [], 40
-    for k in range(n):
-        u = k / (n - 1)
-        h = 0.15 + 1.95 * u
-        wide = 0.62 if h > 1.8 else 0.3
-        d = rnd.uniform(-4.5, 1.6), rnd.uniform(1.4, 4.2), rnd.uniform(-9.5, -3.5)
-        yaw, pitch, late = rnd.randint(-55, 55), rnd.randint(-40, 40), round(16 * u)
-        out.append(card(f'petal_{k % 4}', f'^{num(rnd.uniform(-wide, wide), 2)} ^{num(h, 2)} ^{num(rnd.uniform(-0.2, 0.28), 2)}', f'~{yaw} {pitch}', spin=rnd.choice((-165, -120, 130, 170)),
-                        s0=round(rnd.uniform(0.16, 0.3), 2), s1=round(rnd.uniform(0.2, 0.34), 2), move=turned(d, yaw, pitch), life=rnd.randint(19, 24), fade=6, dly=late,
-                        roll=rnd.randint(0, 359), col=CARD if k % 3 else PINKW))
-    return out + [part('cherry_leaves', '~ ~1.2 ~', (0.3, 0.6, 0.3), 0.02, 16)]
-
-
 AI_CLAMP = [f'function {FN}e/hgt', 'scoreboard players set #m hrFx -120', 'scoreboard players operation #a hrFx = #h hrFx',
             'scoreboard players operation #a hrFx *= #cm1 hrFx', 'scoreboard players operation #m hrFx > #a hrFx',
             'scoreboard players operation #s hrFx = #m hrFx', 'scoreboard players add #s hrFx 120']
@@ -1580,6 +1556,15 @@ def _p_kick_dust():
 def _p_dash_petals():
     return [mac(part('cherry_leaves', f'^ ^0.35 ^$(p{k})', (0.35, 0.25, 0.35), 0.03, 3)) for k in range(5)] + \
         [mac(blockp('pink_petals', f'^ ^0.4 ^$(p{k})', (0.25, 0.2, 0.25), 0.1, 3)) for k in (1, 3)]
+
+
+@preset('skid', '12-24g: a body slides over the field on its back (on the floor where it rubs, rotated the way it slides): two low puffs of pale dust pushed '
+        'out {r} (tenths) ahead to its left and right, torn straw and a few petals thrown ahead; gone after 10 t.', conv=(('r', 'r', None),))
+def _p_skid():
+    rnd = RND(73)
+    return outward([drift(yaw, 7, h=0.4, s0=0.4, s1=round(rnd.uniform(0.75, 0.95), 2), life=10, fade=6, dur=4, col=DUST_GROUND, roll=rnd.randint(-12, 12))
+                    for yaw in (-38, 38)], '$(r)') + \
+        [blockp('pink_petals', '^ ^0.3 ^0.5', (0.35, 0.12, 0.3), 0.14, 7), part('cherry_leaves', '^ ^0.3 ^0.4', (0.4, 0.15, 0.4), 0.03, 2)]
 
 
 def _web_lines():
@@ -3118,8 +3103,10 @@ def props(W):
 
 def sounds(W):
     for name, layers in SOUNDS.items():
-        W.w(f'snd/{name}', ['# Layers: event volume pitch minVolume (mboss_lib.sound rule; api.KIT_SOUND_RECIPES).'] +
-            [sound_line(*l) for l in layers])
+        doc, on = ['# Layers: event volume pitch minVolume (mboss_lib.sound rule; api.KIT_SOUND_RECIPES).'], ''
+        if name == api.CUE_SND:          # the parry helper: the callers stay as they are, the difficulty decides here
+            doc, on = doc + ['# 패링 도우미 소리: 난이도가 쉬움일 때만 난다(#cue opt 1: diff/apply). 금빛 별은 어디에나 있다'], 'execute if score #cue opt matches 1 run '
+        W.w(f'snd/{name}', doc + [on + sound_line(*l) for l in layers])
 
 
 # ----------------------------------------------------------------------------- HUD
@@ -3135,6 +3122,7 @@ def hud_funcs(W):
         '# {g,in,hold,out}: a full-screen overlay glyph on the title (g = black / pinkwhite / magenta /',
         '# white; font rlk:mboss_hr, an empty unstyled root, no text shadow): fade-in in, hold, fade-out out ticks; vBig =',
         '# in + hold + out rests the F5 crosshair title meanwhile; an older subtitle is blanked first.', INIT,
+        f'scoreboard players set {api.OVL_KEEP} 0',
         f'$data modify storage {STO} fx.ov set value {{g:"$(g)"}}',
         f'$data modify storage {STO} fx.ov.ch set from storage {STO} fx.gl.$(g)',
         f'$scoreboard players set #oi {OBJ} $(in)', f'$scoreboard players set #oh {OBJ} $(hold)',
@@ -3150,9 +3138,11 @@ def hud_funcs(W):
         '$title @a[tag=player] times $(in) $(hold) $(out)',
         f'function {H}e/ov_t with storage {STO} fx.ov'])
     W.w('hud/e/ov_t', ['# Internal (macro: ch the glyph).', f'$title @a[tag=player] title {glyph_title("$(ch)")}'])
-    W.w('hud/e/ov_off', ['# Internal: an overlay still up goes at once (cleanup).',
+    W.w('hud/e/ov_off', ['# Internal: an overlay still up goes at once (cleanup). Only the black at the end of the ending stays (#ovK 1: seq/ending): it goes out by itself,',
+                         '# over the play.',
                          f'execute store result score #now2 {OBJ} run time query gametime',
                          f'execute unless score #ovE {OBJ} > #now2 {OBJ} run return run scoreboard players set #ovE {OBJ} 0',
+                         f'execute if score {api.OVL_KEEP} matches 1 run return 0',
                          f'scoreboard players set #ovE {OBJ} 0', f'scoreboard players set #ovH {OBJ} 0', f'scoreboard players set #ovI {OBJ} 0',
                          'scoreboard players set @a[tag=player] vBig 0', 'title @a[tag=player] clear'])
     if wn:
@@ -3344,7 +3334,6 @@ def _demos():
     D['petal_burst'] = _ev(5, 'chest', f('petal_burst', r=20), snd('petal_break'))
     D['petals_drift'] = _ev(5, 'chest', f('petals_drift'), snd('cs0_petals'))
     D['petals_wind'] = _ev(5, 'waist', f('petals_wind'))
-    D['petals_gone'] = _ev(5, 'body', f('petals_gone'), snd('petal_break'))
     D['leaves_dark'] = _ev(5, 'high', f('leaves_dark', n=24), snd('cs0_wind'))
     D['ambient_p1'] = sum([_ev(t, 'body', f('ambient_p1')) for t in range(0, 80, 10)], [])
     D['ambient_p2'] = sum([_ev(t, 'body', f('ambient_p2')) for t in range(0, 80, 6)], [])
@@ -3353,6 +3342,8 @@ def _demos():
     D['hit_cut'] = sum([_ev(5 + 10 * i, 'chest', f('hit_cut', roll=r)) for i, r in enumerate((52, -52, 22, -22))], [])
     D['kick_dust'] = _ev(5, 'low', f('kick_dust', r=12), snd('lunge'))
     D['dash_petals'] = _ev(5, 'low', f('dash_petals', len=90), snd('g_dash'))
+    D['skid'] = _ev(5, 'low', f('dust_ring', r=13), snd('kd_land')) + sum([_ev(6 + 2 * i, 'low', f('skid', r=r)) for i, r in enumerate((10, 9, 7, 5, 3))], []) + \
+        sum([_ev(6 + 3 * i, 'low', snd('kd_slide')) for i in range(3)], [])
     # the golden dashes
     D['cut_ball'] = _ev(5, 'chest', f('cut_ball')) + _ev(12, 'chest', f('cut_ballhit'))
     D['cut_ballhit'] = _ev(5, 'chest', f('cut_ballhit'))

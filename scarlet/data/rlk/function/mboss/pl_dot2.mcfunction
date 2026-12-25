@@ -18,6 +18,4 @@ execute if score #mbDotLethal mb matches 0 run scoreboard players operation #dmg
 execute if score #dmgIn tmp matches 1.. run scoreboard players operation @s curHealth -= #dmgIn tmp
 execute if score @s curHealth matches ..0 run scoreboard players set @s curHealth 0
 execute if score #dmgIn tmp matches 1.. run scoreboard players operation #mbDotDmg mb = #dmgIn tmp
-scoreboard players operation #hurtDmg tmp = #mbDotDmg mb
-execute if score #hurtDmg tmp matches 1.. at @e[tag=rlk_body,limit=1] positioned ~ ~1.62 ~ run function rlk:player/hurt_do
 scoreboard players operation @s dashInvT = #mbDI mb

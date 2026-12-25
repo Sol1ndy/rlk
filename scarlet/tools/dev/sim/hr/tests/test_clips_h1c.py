@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test_clips_h1c.py: the 12 new fight clips of the 홍련 rebuild (lane H1c; hr_design.md §2.2-§2.3, §8.2, §8.5) as shipped.
+"""test_clips_h1c.py: the 13 new fight clips of the 홍련 rebuild (lane H1c; hr_design.md §2.2-§2.3, §8.2, §8.5) as shipped.
 
     python3 test_clips_h1c.py <roguelike dir> [-v]          (run from a copy outside the datapack, tools/dev/sim/README.md §1)
 
@@ -12,9 +12,10 @@ floor, a turn above 120 deg per tick, the blade in her body at an event, a fist 
   contract  names / lengths / events = api.CLIPS, owner H1, authored (no placeholder), a footage source, the sword held in
             her left hand all through, every correction guard inside its bound, two-hand contacts <= 0.12 b
   joins     tick 0 and the last tick = the stance (idle; idle2 for the P2 clips) within the anchor tolerances of test_rig;
-            q_air 0 = q_grab 20 = q_grab 21 (the grab hands over; the module branches at 21), grog_in 12 = `down` 0 (the hat on DOWN's spot)
+            q_air 0 = q_grab 20 = q_grab 21 (the grab hands over; the module branches at 21), grog_in 12 = `down` 0 (the hat on DOWN's spot),
+            kd_fly 26 = `down` api.SKILL['down_in'], where the core goes on
   root      no root motion: the pelvis stays within 0.16 b of the anchor's axis at every tick
-  air       airborne spans: nb one span <= 44 t, q_air two spans <= 38 t each (§8.5), none in the ground clips
+  air       airborne spans: nb one span <= 44 t, q_air two spans <= 38 t each (§8.5), kd_fly the throw and the small bounce, none in the ground clips
   hits      per hazard of §2.2 the blade does what the hazard's shape needs at its hit tick: a forward cut crosses her
             front between hit - 1 and hit + 1 (or points along it) with its tip >= 1.2 b out, a ring / dome cut is flat
             (|elevation| <= 30 deg), out at chest height and she is turning, a band / dive cut comes down through the tick,
@@ -36,7 +37,7 @@ from mboss_scarlet import api  # noqa: E402
 
 MAN = json.loads((WT / 'tools/scarlet_rig_manifest.json').read_text(encoding='utf-8'))
 RIG = WT / 'data/rlk/function/boss/scarlet/rig'
-NEW = ('grog_in', 'd4', 'tri', 'rings', 'ult', 'hcut', 'blue', 'kcut', 'mx', 'nb', 'q_grab', 'q_air')
+NEW = ('grog_in', 'd4', 'tri', 'rings', 'ult', 'hcut', 'blue', 'kcut', 'mx', 'nb', 'q_grab', 'q_air', 'kd_fly')
 P2 = ('mx', 'nb', 'q_grab', 'q_air')            # P2-only clips: they start and end in the P2 stance (idle2)
 FAILS, NCHK = [], [0]
 
@@ -165,7 +166,7 @@ for c in NEW:
         for tg in (api.ev('q_grab', 'grab'), getattr(api, 'Q_AIR_T0', 21)):      # (the module takes the branch at Q_AIR_T0)
             bad = meets(c, 0, 'q_grab', tg)
             check(not bad, f'joins: q_air 0 = q_grab {tg} (the grab hands over to the throw)', str(bad))
-    elif c != 'grog_in':            # (grog_in starts from any pose: blend 2)
+    elif c not in ('grog_in', 'kd_fly'):            # (these two start from any pose: blend 2)
         bad = meets(c, 0, st, 0)
         check(not bad, f'joins: {c} 0 = {st} 0', str(bad))
     if c == 'grog_in':
@@ -177,6 +178,17 @@ for c in NEW:
         check(dist(h10, h12) < .02 and h12[1] < .5 and dist(h6, h10) > 1.0, 'joins: grog_in: the hat flies 6-10 and lies still from land 10',
               f'{h6} {h10} {h12}')
         check(an(c, 'head', ln)[1] < .6 and an(c, 'head', ln)[2] < -.8, 'joins: grog_in ends on her back, the head behind her feet', str(an(c, 'head', ln)))
+    elif c == 'kd_fly':
+        t0 = api.SKILL['down_in']
+        bad = meets(c, ln, 'down', t0)
+        check(not bad, f'joins: kd_fly {ln} = down {t0} (lying, the hat beside her leg)', str(bad))
+        hs = hat_states(c)
+        off, still = api.ev(c, 'hat_off'), api.ev(c, 'still')
+        check(hs[off - 1] == 'worn' and hs[off] == 'world' and hs[ln] == 'world', f'joins: kd_fly: the hat leaves her head at hat_off {off}', f'{hs[off - 1]} {hs[off]}')
+        ys = [an(c, 'hat_crown', t)[1] for t in range(ln + 1)]
+        check(max(ys) == max(ys[off:off + 6]) and all(b < a for a, b in zip(ys[off + 6:still - 3], ys[off + 7:still - 2])) and dist(an(c, 'hat_crown', still), an(c, 'hat_crown', ln)) < .02,
+              'joins: kd_fly: the hat rises a little, floats down and lies still when she does', str([round(y, 2) for y in ys[off:]]))
+        check(an(c, 'head', ln)[1] < .6 and an(c, 'head', ln)[2] < -.8, 'joins: kd_fly ends on her back, the head behind her feet', str(an(c, 'head', ln)))
     else:
         bad = meets(c, ln, st, 0)
         check(not bad, f'joins: {c} {ln} = {st} 0', str(bad))
@@ -185,11 +197,12 @@ for c in NEW:
 for c in NEW:
     tr = [p for p in pelvis_track(c) if p]
     far = max(math.hypot(p[0], p[2]) for p in tr)
-    lim = 0.3 if c == 'grog_in' else 0.16       # (she topples backward where she stands: the hips slide back a little)
+    lim = 0.3 if c in ('grog_in', 'kd_fly') else 0.16       # (she topples backward: the hips slide back a little; the way of the throw is the core's: api.KD_PATH)
     check(far <= lim, f'root: {c}: the pelvis stays over the anchor ({far:.3f} b <= {lim})')
 
 # ============================================================== air (§8.5: no clip holds her out of reach longer)
-AIR = {'nb': [(44, 'leap 2 .. land 46')], 'q_air': [(38, 'rise 2 .. land 40'), (38, 'leap 46 .. land2 84')]}
+AIR = {'nb': [(44, 'leap 2 .. land 46')], 'q_air': [(38, 'rise 2 .. land 40'), (38, 'leap 46 .. land2 84')],
+       'kd_fly': [(9, 'off 2 .. land 11'), (3, 'the bounce 12 .. drop 15')]}
 for c in NEW:
     spans = MAN['support'][c]['air']
     want = AIR.get(c, [])

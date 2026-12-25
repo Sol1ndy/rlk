@@ -2361,6 +2361,28 @@
    "source": "no footage: the scene is our own (the last one before the ending)",
    "note": "",
    "authored": true
+  },
+  "kd_fly": {
+   "id": 57,
+   "len": 26,
+   "loop": null,
+   "glide_in": 4,
+   "glide_from": 2,
+   "events": {
+    "hit": 0,
+    "off": 2,
+    "hat_off": 6,
+    "land": 11,
+    "drop": 15,
+    "still": 25
+   },
+   "owner": "H1",
+   "key_files": 25,
+   "keys": 373,
+   "keys_per_tick": 13.8,
+   "source": "no footage; the thrown body of repel 98-101 / 129-137, low and flat",
+   "note": "",
+   "authored": true
   }
  },
  "cine_source": "tools/scarlet_cine.mjs",
@@ -2639,7 +2661,7 @@
  "view_range": 2,
  "storage": {
   "anchors": "rlk:hr rig.an",
-  "version": 246920801
+  "version": 169763933
  },
  "ghost_texture": "rlk:mboss/scarlet/ghost",
  "shadows": {
@@ -24971,6 +24993,123 @@
      -1
     ]
    ]
+  },
+  "kd_fly": {
+   "low_ref": [
+    0.004,
+    0.004,
+    0.359,
+    0.859,
+    1.153,
+    1.307,
+    1.364,
+    1.374,
+    1.371,
+    1.116,
+    0.846,
+    0.097,
+    0.666,
+    0.723,
+    0.717,
+    0.181,
+    0.174,
+    0.169,
+    0.176,
+    0.178,
+    0.148,
+    0.123,
+    0.109,
+    0.097,
+    0.088,
+    0.084,
+    0.084
+   ],
+   "seat": [],
+   "lie": [
+    [
+     11,
+     11
+    ],
+    [
+     15,
+     26
+    ]
+   ],
+   "kneel": [],
+   "feet_l": [
+    [
+     0,
+     1
+    ]
+   ],
+   "feet_r": [
+    [
+     0,
+     1
+    ]
+   ],
+   "touch": [
+    [
+     0,
+     1
+    ]
+   ],
+   "air": [
+    [
+     2,
+     10
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "w_root": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "ghost": [],
+   "held": [
+    [
+     0,
+     26
+    ]
+   ],
+   "free_r": [
+    [
+     0,
+     26
+    ]
+   ],
+   "cuts": [],
+   "lift": {},
+   "hat_push": {},
+   "contacts": []
   }
  },
  "retarget": {
@@ -25163,6 +25302,17 @@
    "grog_in": {
     "t0": 6,
     "t1": 10,
+    "from": {
+     "state": "worn",
+     "t": 5
+    },
+    "to": {
+     "spot": "leg"
+    }
+   },
+   "kd_fly": {
+    "t0": 6,
+    "t1": 25,
     "from": {
      "state": "worn",
      "t": 5
@@ -26639,6 +26789,33 @@
      "hilt.head": -0.02,
      "hilt.torso": -0.02
     }
+   },
+   "kd_fly": {
+    "passes": 2,
+    "corrections": {
+     "armUp": 100,
+     "hatPush": 11.66,
+     "rock+": 6,
+     "rock-": 2,
+     "sash": 23.25,
+     "scab": 53.63,
+     "scabArm": 10
+    },
+    "contacts": {},
+    "stretch": 1,
+    "blade_residue": 0,
+    "support_dy": 0.101,
+    "lift": 0,
+    "clear": {
+     "guard.head": -0.326,
+     "guard.torso": -0.445,
+     "hand_l.head": -0.203,
+     "hand_l.torso": -0.259,
+     "hand_r.head": -0.213,
+     "hand_r.torso": -0.276,
+     "hilt.head": -0.2,
+     "hilt.torso": -0.173
+    }
    }
   },
   "_doc": "per sample: retarget (angles kept; pos x k(lf); soles about the hip joint x S_LEG; grip distances x S_ARM + the lock rule; planted hands x S_LEG; scOff x S_SCAB; world-hat spots) -> overlay (PATCHES, the hat hand-overs, the flights) -> solve. clips: per clip the solver passes, the largest value of every correction guard (degrees, or cm for drop / bPush / close / hatBackZ / hatPush / hatClear / gripClear / handClearL / handClearR / scabFwd, percent for armUp; +/- = the two senses), the largest contact distance per kind, the largest IK stretch, the blade residue inside the body (b), the largest support move and lift; clear (V1, HR-47): the deepest fist / hilt / guard sample in the head / torso base box as shipped (b; < 0 outside; the build fails at >= 0.01)"
@@ -26665,10 +26842,10 @@
   "elements_budget": 6500,
   "parts": 29,
   "models": 64,
-  "key_files": 3772,
-  "keys": 36779,
-  "rig_functions": 4596,
-  "rig_bytes": 11283548,
+  "key_files": 3797,
+  "keys": 37152,
+  "rig_functions": 4628,
+  "rig_bytes": 11392440,
   "cull_overhang_ticks": 0
  },
  "sprites": {

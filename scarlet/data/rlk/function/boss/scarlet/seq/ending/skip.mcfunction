@@ -1,4 +1,4 @@
-# The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat tip; H at its end, held, while she goes with the petals and the lens comes home (api.END_TAIL; no coda in scarlet/).
+# The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat tip; H at its end, held, and the black over it; the hand-back under the black (api.END_TAIL; no coda in scarlet/).
 # 건너뛴 장면이 서는 틱 (@s = 보스의 몸): #sq 1383 의 모습을 한 번에 세운다. 그 뒤는 여느 때의 끝과 같다.
 function rlk:boss/scarlet/seq/lib/landed
 scoreboard players set #sq hr 1383
@@ -52,6 +52,7 @@ scoreboard players set @s hrRigCu 0
 scoreboard players set @s hrRigBo 0
 execute as @a[tag=player,limit=1] unless entity @s[tag=rlk_body] at @e[type=minecraft:marker,tag=rlk_hr_stage2,limit=1] run function rlk:char/cine/spawn
 function rlk:char/cine/play {clip:"ending"}
+execute as @e[type=minecraft:item_display,tag=rlk_cine_weapon] run data merge entity @s {view_range:0f}
 scoreboard players set #cavT cine 1372
 execute as @a[tag=player,limit=1] run function rlk:char/cine/tick
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","rlk_hr_sqh"]}
@@ -62,14 +63,10 @@ execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] run summon minecra
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage2,limit=1] run tp @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] ^0 ^2.419 ^-3.483 facing ^0 ^1.439 ^6.469
 execute at @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1] run function rlk:mboss/cam/spawn_at {id:2}
 kill @e[type=minecraft:marker,tag=rlk_hr_sqh,limit=1]
-scoreboard players set #mbCamId mb 1
-data merge entity @e[type=minecraft:item_display,tag=rlk_mb_cam1,limit=1] {teleport_duration:4}
+scoreboard players set #mbCamId mb 2
+data merge entity @e[type=minecraft:item_display,tag=rlk_mb_cam2,limit=1] {teleport_duration:4}
 posteffect add @a[tag=player,limit=1] rlk:air_red
-function rlk:field/reeds/grow
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^4.6 run function rlk:field/reeds/mow
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^1.6 run function rlk:field/reeds/mow
-execute at @e[type=minecraft:marker,tag=rlk_hr_stage,limit=1] positioned ^0 ^0 ^-1.5 run function rlk:field/reeds/mow
+function rlk:boss/scarlet/fx/hud/ovl {g:"black",in:0,hold:17,out:24}
 execute at @e[type=minecraft:marker,tag=rlk_hr_stage2,limit=1] run function rlk:mboss/cam/still {s:1}
-function rlk:boss/scarlet/rig/look/form/gone
 execute as @e[type=minecraft:item_display,tag=rlk_hr_part] run data merge entity @s {teleport_duration:1}
 execute as @e[type=minecraft:item_display,tag=rlk_cine_part] run data merge entity @s {teleport_duration:1}

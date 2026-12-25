@@ -7,6 +7,7 @@
 #include <minecraft:projection.glsl>
 #include <minecraft:sample_lightmap.glsl>
 #include <rlk:room.glsl>
+#include <rlk:studio.glsl>
 
 layout(location = 0) in vec3 Position;
 layout(location = 1) in vec4 Color;
@@ -49,10 +50,17 @@ layout(location = 9) out vec4 rlkWine;      // the light on the avatar in crimso
 void main() {
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
     vec3 camera = rlk_room_camera();
+    float studio = 0.0;
     if (rlk_in_room(camera)) {
         // (nearer than two blocks: the sword in the player's own hand, seen in the first person. It would cover the picture: thrown out)
         vec3 seen = Position + camera;
         gl_Position = dot(seen, seen) < 4.0 ? vec4(0.0, 0.0, 2.0, 1.0) : rlk_still(seen);
+        // the white room (studio.glsl; settings/room/ui_draw): told by the light its displays are given. 11 5 = a figure, black = the shadow under it; 12 5 = the lining
+        if (UV2 == ivec2(80, 176)) {
+            gl_Position = rlk_lens(seen);
+            studio = Color.g < 0.5 ? 42.0 : 40.0;
+        }
+        if (UV2 == ivec2(80, 192)) studio = 41.0;
     }
 
     #ifndef OIT_ALPHA_ONLY
@@ -100,6 +108,13 @@ void main() {
         rlkWine.w = leaves ? mod(GameTime * 24000.0 - float(tint.r) + 40.0, 240.0) - 40.0 - (blade ? 1.5 : 0.5 * float((tint.b - 77) / 8)) : -100.0;
         vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, Normal, vec4(1.0, 1.0, 1.0, Color.a));
         rlkGone = tint.b == 37 ? 30.0 : blade ? 21.0 : 20.0;
+    }
+
+    if (studio > 0.0) {
+        rlkGone = studio;
+        rlkPos = vec3(gl_Position.x * ScreenSize.x / ScreenSize.y, gl_Position.yw);
+        // the light of the studio: from above, a little from the left and from the viewer
+        rlkWine = vec4(studio > 40.5 ? Color.rgb : vec3(min(1.0, 0.78 + 0.28 * dot(normalize(Normal), normalize(vec3(0.45, 0.62, -0.64))))), 0.0);
     }
 
     texCoord0 = UV0;

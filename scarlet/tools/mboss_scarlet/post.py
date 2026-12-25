@@ -14,7 +14,7 @@ LENS = {
     'cs1': ((0, 'full'), (9, 'near'), (28, 'full'), (35, 'wide'),                    # (S2: from the locked blades back to the wide picture)
             (84, 'half'), (110, 'near'), (180, 'full'), (276, 'near'), (500, None), (640, 'wide'), (694, 'out'), (719, None)),
     'repel': ((0, 'half'), (102, 'near'), (132, None)),           # (from 132 on: the way into the player's own view, where nothing is out of focus)
-    'ending': ((0, 'full'), (54, 'half'), (94, 'wide'), (132, 'near'), (158, 'half'), (169, 'full'), (190, 'near'), (206, None), (306, 'full'), (378, 'near'), (882, 'full'), (910, 'near'), (1348, 'out'), (1373, None)),
+    'ending': ((0, 'full'), (54, 'half'), (94, 'wide'), (132, 'near'), (158, 'half'), (169, 'full'), (190, 'near'), (206, None), (306, 'full'), (378, 'near'), (882, 'full'), (910, 'near'), (1386, None)),       # (1386: under the black, home)
     # (30-53 is seen from straight above: nothing lies behind the figures)
     'last': ((0, 'half'), (10, 'full'), (13, 'wide'), (53, 'full'), (64, 'half'), (85, 'near'), (94, 'half'), (103, 'full'), (125, 'half'),
              (140, None)),                                                       # (the ending lays its own lens in this tick: never two at once)

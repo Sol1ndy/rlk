@@ -5,5 +5,5 @@ scoreboard players operation #t cb = #dashCoolT tmp
 scoreboard players operation #t cb -= #dashCoolHitT tmp
 scoreboard players operation @s dashCool -= #t cb
 execute if score @s dashCool matches ..-1 run scoreboard players set @s dashCool 0
-# round W: 피한 닷지는 공격한 적에게서 물러서는 백스텝이 된다(원작의 닷지; player/dodge/away)
+# 피한 닷지는 누르고 있는 쪽으로(키가 없으면 공격한 적에게서 뒤로) 빠지는 걸음이 된다(쪽은 player/dodge/way 가 이미 정했다)
 function rlk:player/dodge/away

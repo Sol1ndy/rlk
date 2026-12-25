@@ -6,6 +6,8 @@ execute unless score @s vhp matches 1024 run scoreboard players set @s hpOk 0
 execute unless score @s vhp matches 1024 run return run function rlk:player/vhp_fix
 # round D (레인 DS): 사망 연출 중(dthP 1~: dead 1 인데 바닐라 체력은 가득 — 죽이지 않았다)은 아래의 '죽어 있음 → 부활' 판정으로 가지 않는다.
 # 체력은 0 에 두고 바닐라 피해는 버리며, 진짜 바닐라 사망(/kill · 공허)만 예전 길로 넘긴다(player/death/hp_hold)
+# 흰 방(settings/room/**, dthP 5 ~ 7): 체력은 그대로 두고 바닐라 피해만 버린다
+execute if score @s dthP matches 5.. run return run function rlk:settings/room/hp
 execute if score @s dthP matches 1.. run return run function rlk:player/death/hp_hold
 # round Z (레인 ZE): 바닐라 체력(플레이어 NBT 전체 읽기)은 필요한 틱에만 읽는다. 지난번에 읽었을 때 가득(hpOk 1)이었고, 그 뒤로 바닐라 피해를
 # 받지 않았고(hpDmg: 통계 damage_taken — 게임이 피해를 준 그 순간에 올린다), 죽지 않았고(hpDth: deathCount — /kill 처럼 통계가 오르지 않는

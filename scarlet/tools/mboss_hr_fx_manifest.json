@@ -8378,6 +8378,16 @@
    "ambient": false,
    "particles_only": true
   },
+  "skid": {
+   "args": [
+    "r"
+   ],
+   "doc": "12-24g: a body slides over the field on its back (on the floor where it rubs, rotated the way it slides): two low puffs of pale dust pushed out {r} (tenths) ahead to its left and right, torn straw and a few petals thrown ahead; gone after 10 t.",
+   "cards": 2,
+   "c_split": [],
+   "ambient": false,
+   "particles_only": false
+  },
   "light": {
    "args": [
     "r",
@@ -8398,14 +8408,6 @@
    "args": [],
    "doc": "The petals a cut throws up (chest high): seven, bright, scattered to all sides, falling as they turn.",
    "cards": 7,
-   "c_split": [],
-   "ambient": false,
-   "particles_only": false
-  },
-  "petals_gone": {
-   "args": [],
-   "doc": "The end of the ending (at her feet, rotated as her): she goes with the petals. They come loose from her one after the other within 16 t, from the feet up to the brim of the hat, and the wind carries them up and away behind her, to the moon; the last go out after 40 t.",
-   "cards": 40,
    "c_split": [],
    "ambient": false,
    "particles_only": false
@@ -9853,6 +9855,35 @@
     0.6,
     1.4
    ]
+  ],
+  "kd_land": [
+   [
+    "entity.generic.big_fall",
+    0.9,
+    0.7
+   ],
+   [
+    "entity.ravager.step",
+    0.5,
+    0.6
+   ],
+   [
+    "block.grass.break",
+    0.8,
+    0.7
+   ]
+  ],
+  "kd_slide": [
+   [
+    "item.shovel.flatten",
+    0.35,
+    0.6
+   ],
+   [
+    "block.grass.break",
+    0.35,
+    0.6
+   ]
   ]
  },
  "hud": {
@@ -10064,13 +10095,13 @@
   "petal_burst": 50,
   "petals_drift": 50,
   "petals_wind": 50,
-  "petals_gone": 50,
   "leaves_dark": 50,
   "ambient_p1": 115,
   "ambient_p2": 123,
   "hit_cut": 80,
   "kick_dust": 50,
   "dash_petals": 50,
+  "skid": 59,
   "cut_ball": 57,
   "cut_ballhit": 50,
   "cut_dash": 50,

@@ -6,6 +6,8 @@ execute unless data storage rlk:config {installed:1b} run return 0
 # 맵이 아직 없으면(짓는 중 · 짓기 실패): 대기 칸에서 기다린다. 다 지어지면 저절로 처음부터 시작한다(flow/hold/end → flow/intro)
 execute unless score #fieldBuilt field matches 1 as @a[tag=player,limit=1] at @s run function rlk:flow/hold/start
 execute unless score #fieldBuilt field matches 1 run return 0
+# 흰 방(설정)에 있으면 먼저 돌아온다
+execute as @a[tag=player] if score @s dthP matches 5.. at @s run function rlk:settings/room/finish
 # 하던 것을 접는다: 홍련전(보상 · 훅 없음; 연출 카메라도 풀린다), 퍼펙트 패링 · 닷지의 박자, 밀려나던 몸
 execute if score #spOn mb matches 1 run function rlk:mboss/cleanup
 execute if score #mbLive mb matches 1 run function rlk:mboss/cleanup

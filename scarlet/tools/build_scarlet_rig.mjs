@@ -503,10 +503,10 @@ const bladeF0 = {}, bladeGl = {}, bladeSw = {};
 // where that pose is at her right side). n = when the wind-up stands, at most 10 t before the first hit. CHAIN_IN: the same for a clip that
 // follows another one's follow-through: the finisher starts api.ULT_AFTER t after the last ring cut (P1 the 4th, P2 the 5th: at = the
 // last tick shown of rings, when = the ticks of hrRigT that mean it)
-const GLIDE_IN = {a1: 4, a2: 4, a3: 4, a4: 4, a6: 4, a9: 6, a10: 5, d4: 4, tri: 4, ult: 7, hcut: 5, blue: 5, kcut: 5, mx: 5, nb: 7, rings: 4, q_grab: 5, backstep: 6, grog_in: 4};
+const GLIDE_IN = {a1: 4, a2: 4, a3: 4, a4: 4, a6: 4, a9: 6, a10: 5, d4: 4, tri: 4, ult: 7, hcut: 5, blue: 5, kcut: 5, mx: 5, nb: 7, rings: 4, q_grab: 5, backstep: 6, grog_in: 4, kd_fly: 4};
 // a glide just begun (its tick 0 .. 2) has not taken the blade back yet: the guard's own first keys are the shorter way then, for the clips
 // that wind up on her left up to its tick 1 (the sword's largest turn in one tick, both ways measured from every tick of the glide)
-const glideFrom = n => ['a2', 'a3', 'hcut', 'blue', 'kcut', 'mx', 'grog_in'].includes(n) ? 2 : 3;
+const glideFrom = n => ['a2', 'a3', 'hcut', 'blue', 'kcut', 'mx', 'grog_in', 'kd_fly'].includes(n) ? 2 : 3;
 const SWORD_ARM = ['arm_l', 'forearm_l', 'sword', 'sword_glow'];
 const CHAIN_IN = {ult: [{from: 'rings', at: 49, when: '..54'}, {from: 'rings', at: 59, when: '55..'}]};
 const BLADE_CH = ['cB', 'cR', 'th', 'gF', 'gB', 'gE', 'gD'], rollOf = q_ => q_.tw + 90 * (1 - q_.ed);

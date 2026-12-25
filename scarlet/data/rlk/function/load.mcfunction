@@ -16,10 +16,11 @@ scoreboard objectives add hpMaxPrev dummy
 scoreboard objectives add tmp dummy
 scoreboard objectives add lcSeen dummy
 scoreboard objectives add pkbT dummy
-scoreboard objectives add life dummy
 scoreboard objectives add devMode dummy
 # hudHold: 홍련 연출이 액션바 HUD 를 잠시 비우는 남은 틱(boss/scarlet/seq/*)
 scoreboard objectives add hudHold dummy
+# opt: 설정에서 고른 것. #lv 난이도(0 쉬움 · 1 보통 · 2 어려움 · 3 극한)와 거기서 나온 값(diff/apply). /reload · rlk:reset 에도 남는다
+scoreboard objectives add opt dummy
 
 # 전투/조작
 scoreboard objectives add atkCD dummy
@@ -33,6 +34,8 @@ scoreboard objectives add swungAt dummy
 scoreboard objectives remove swT
 scoreboard objectives remove swPrev
 scoreboard objectives remove spkP
+# 12-24f 까지의 대미지 숫자의 수명
+scoreboard objectives remove life
 scoreboard objectives remove btD
 scoreboard objectives remove btD0
 data remove storage rlk:bt d
@@ -76,7 +79,7 @@ execute unless score #dkD cb matches 4..25 run scoreboard players set #dkD cb 10
 scoreboard players add #dkG cb 0
 scoreboard players add #dkS cb 0
 scoreboard players set #dkW cb 0
-# round W: #dgMv 지금 닷지 동작(1 제자리 비틀기 · 3 내딛는 걸음 · 4 백스텝 · 5 퍼펙트 닷지; round Y: 2 = 더블 닷지의 옆돌기는 없앰). #dgDr = 퍼펙트 닷지의 밀림이 남은 틱
+# round W: #dgMv 지금 닷지 동작(1 제자리 비틀기 · 3 내딛는 걸음 · 4 피한 걸음 · 5 퍼펙트 닷지; round Y: 2 = 더블 닷지의 옆돌기는 없앰). #dgDr = 퍼펙트 닷지의 밀림이 남은 틱
 scoreboard players add #dgMv cb 0
 # 피해 문맥(한 번 쓰고 지움, player/def/judge): 비어 있는 값으로
 scoreboard players set #hcK tmp 0
@@ -114,6 +117,11 @@ scoreboard objectives add dead dummy
 # round D (레인 DS): 사망 연출(player/death/*) — dthP 단계(1 쓰러지는 중 · 2 사망 공간 · 3 돌아가는 중) · dthT 그 단계의 틱
 scoreboard objectives add dthP dummy
 scoreboard objectives add dthT dummy
+# 설정(rlk:settings): 채팅의 글을 누르면 오는 트리거. /trigger 의 바닐라 답에 이름이 보이므로 비워 둔다(flow/init 의 flRetry 와 같다)
+scoreboard objectives add rlkSet trigger
+scoreboard objectives modify rlkSet displayname {text:"",font:"minecraft:default"}
+# 입은 스킨 #skin opt: 1 라피 · 2 2B · 3 이브(settings/skin/set). 아직 없으면 라피
+execute unless score #skin opt matches 1..3 run scoreboard players set #skin opt 1
 
 # 바닐라 체력 고정값 적용 여부
 scoreboard objectives add vhp dummy
@@ -193,6 +201,8 @@ scoreboard players set #dthOutH tmp 2
 scoreboard players set #dthIn tmp 15
 # /reload 가 연출 중에 왔으면 이어 가지 않고 '돌아가기'의 결과로 마무리한다(player/death/tick 이 다음 틱에)
 execute if score #dthOn tmp matches 1 run scoreboard players set #dthOn tmp 2
+# 흰 방에 있었으면 그것도 이어 가지 않고 돌려보낸다(settings/room/tick 이 다음 틱에)
+execute if score #wdOn tmp matches 1 run scoreboard players set #wdOn tmp 2
 # 숄더뷰: 걷던 중에 방향이 바뀔 때 속도가 한 틱에 바뀌는 크기(칸/틱 × 10000; 걷는 속도의 절반: view/steer. 몸이 도는 빠르기는 tools/build_player_runtime.mjs 의
 # EASE · 되돌아서는 동작은 moves.mjs 의 TURN) · 가드가 조준선 쪽을 보는 시간(틱: view/face_lock)
 scoreboard players set #viewAcc tmp 1080
@@ -207,14 +217,8 @@ scoreboard players set #kbFin tmp 320
 # #dashCoolHitT 가 되게 차이만큼 돌려준다(닷지 한 번에 한 번, player/def/dg_refund). 이 팩은 각인이 없어 두 값이 고정이다
 scoreboard players set #dashCoolT tmp 18
 scoreboard players set #dashCoolHitT tmp 12
-# 닷지 창(누른 틱 = 0): #dgPW 틱 미만에 맞을 공격 = 퍼펙트 닷지(모든 적), #dgLW 틱 미만 = 일반 몹(#dgLooseC: 0 일반만, 1 정예까지)만 회피
-scoreboard players set #dgPW tmp 3
-scoreboard players set #dgLW tmp 7
+# 패링 창(#parW3 · #parW2 · #parW1)과 닷지 창(#dgPW · #dgLW)은 난이도에서 나온다: diff/apply. 넓은 닷지(#dgLW)가 통하는 적: 0 일반만, 1 정예까지
 scoreboard players set #dgLooseC tmp 1
-# 패링 창(F 를 받은 틱 = 0): #parW3 틱 미만 = 3단계(퍼펙트), #parW2 미만 = 2단계, #parW1 미만 = 1단계, 그 뒤 = 실패
-scoreboard players set #parW3 tmp 3
-scoreboard players set #parW2 tmp 6
-scoreboard players set #parW1 tmp 10
 # 받은 F 뒤 다시 받지 않는 시간(틱) = #parGap(언제나 같은 값; 막으면 #parChain). round W(w_brief §6): 헛누름 연속으로 잠금이 길어지던
 # 사다리(#parWs · #parWsMax · #parWsT · #parWsClr)는 사용자 결정으로 없앴다
 scoreboard players set #parGap tmp 12
@@ -238,8 +242,8 @@ function rlk:player/def/beat/reset
 # 패링 불가 공격의 섬광: 같은 공격자에게 다시 띄우지 않는 간격(틱)
 scoreboard players set #npGap tmp 10
 # ===== 기본 공격(4타 콤보: combat/request) =====
-# #atkH1..4 누른 틱부터 판정까지(틱) · #atkG1..4 다음 타를 받기까지(틱). 동작의 타격 틱 · 이음 틱(tools/player_motion/lumine/moves.mjs 의
-# hit_ticks · chain_tick)과 같아야 한다: 다르면 node tools/build_player_rig.mjs 가 멈춘다. 계수는 char/lumine/def 의 na1..na4
+# #atkH1..4 누른 틱부터 판정까지(틱) · #atkG1..4 다음 타를 받기까지(틱). 동작의 타격 틱 · 이음 틱(tools/player_motion/avatar/moves.mjs 의
+# hit_ticks · chain_tick)과 같아야 한다: 다르면 node tools/build_player_rig.mjs 가 멈춘다. 계수는 char/load_cur 의 na1..na4
 scoreboard players set #atkH1 tmp 2
 scoreboard players set #atkH2 tmp 2
 scoreboard players set #atkH3 tmp 3
@@ -263,17 +267,17 @@ scoreboard players set #mobDmgMul tmp 5
 scoreboard players set #defK tmp 160
 # ===== 고정 스탯(조절 지점) =====
 # roguelike/ 의 레벨 · 아이템 · 각인 대신 쓰는 플레이어 스탯(player/stats 가 매 접속 · 리로드 · init 에 적용). 기준: 홍련을 만나는 16레벨
-#   루미네의 무난한 빌드(hr_split.md). 체력 #stHp · 공격력 #stAtk · 방어력 #stDef · 치명타 확률(%) #stCrC · 치명타 피해(%) #stCrD ·
-#   받는 피해(%) #stIn(방어 뒤에 곱한다: player/take_damage)
+#   무난한 빌드(hr_split.md). 체력 #stHp · 공격력 #stAtk · 방어력 #stDef · 치명타 확률(%) #stCrC · 치명타 피해(%) #stCrD
+#   받는 피해(%) #stIn · 주는 피해(%) #stOut 은 난이도에서 나온다: diff/apply
 #   12-23d(사용자 「주는 피해와 받는 피해 모두 늘려. 50%정도」): 공격력 18 → 27, 받는 피해 100 → 150
 #   12-24e(사용자 「받는 대미지를 좀 키우고, 주는 대미지는 좀 낮춰」): 공격력 27 → 22, 받는 피해 150 → 190
-#   이동 속도 · 공격 속도는 100% 고정(player/stats). 평타 계수는 char/lumine/def 의 na1..na4(100 · 100 · 110 · 140 %)
+#   12-24g(사용자 「받는 피해 +20%」, 보통 난이도): 받는 피해 190 → 228(공격력은 22 그대로. 「대미지 -30%」는 템페스트에만: player/sk/load)
+#   이동 속도 · 공격 속도는 100% 고정(player/stats). 평타 계수는 char/load_cur 의 na1..na4(100 · 100 · 110 · 140 %)
 scoreboard players set #stHp tmp 268
 scoreboard players set #stAtk tmp 22
 scoreboard players set #stDef tmp 38
 scoreboard players set #stCrC tmp 10
 scoreboard players set #stCrD tmp 150
-scoreboard players set #stIn tmp 190
 
 # 시점 시스템(숄더뷰): 걷는 속도(칸/틱 × 10000, 이동 속도 100% 기준). 달리기는 없다(「달리기」 키 = 버스트 키: player/def/input)
 scoreboard players set #viewWalk tmp 2159
@@ -293,6 +297,8 @@ scoreboard players set #st4 tmp 4
 scoreboard players set #st10 tmp 10
 
 function rlk:char/setup
+# 난이도에서 나오는 값: 받는 피해 · 주는 피해 · 패링과 닷지의 창 · 패링 도우미 소리 · 평타 2타의 에너지
+function rlk:diff/apply
 # 베타 스킬 · 에너지 · 넉다운(점수판 sk 와 조절 값), HUD
 function rlk:player/sk/load
 # 홍련의 대사 표시(tools/build_dialogue.py)
@@ -342,7 +348,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-24f 영상 맞춤"
+data modify storage rlk:config build set value "12-24g 영상 맞춤"
 # 12-24f 부터 쓰지 않는 퍼펙트 닷지 잔상의 팀과 먼 고정 청크(예전 판으로 만든 월드에서 지운다)
 team remove rlk_cbred
 execute in minecraft:overworld run forceload remove 1000000 1000000

@@ -1,5 +1,7 @@
 # 박자(퍼펙트 패링 · 닷지)부터: 세워 둔 몹 · 기울인 부품 · 늘인 보간을 되돌린다(점수판과 표식이 남아 있을 때)
 function rlk:player/def/beat/end
+# 설정: 흰 방에서 돌려보내고 트리거와 저장소를 치운다(맨 먼저: 아래 줄들이 플레이어의 자리와 점수를 지운다)
+function rlk:settings/uninstall
 # 흐름(flow/uninstall): 자리 표시 몹 · 점수 · 저장소 · 청크 고정, 맵의 하늘 · 짓기 고리 멈춤(맵의 블록은 남음)
 function rlk:flow/uninstall
 # 중간보스: 전투 정리 · 보스바 · 점수 · 경기장 청크 고정 해제
@@ -16,6 +18,8 @@ function rlk:player/sk/fx/uninstall
 scoreboard objectives remove sk
 scoreboard objectives remove skL
 scoreboard objectives remove kdT
+# 설정에서 고른 것(난이도)
+scoreboard objectives remove opt
 data remove storage rlk:hud v
 data remove storage rlk:skill b2
 data remove storage rlk:skill p

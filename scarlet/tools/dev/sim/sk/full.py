@@ -1,6 +1,6 @@
 """full.py: scarlet's own pack, the player's REAL input + player/tick and 홍련's REAL fight in one simulated tick (rlk:tick order)."""
 from own import *
-import psim as PZ, re
+import psim as PZ, re, math
 from mcsim import split, Return
 KEY = dict(in_f='f', in_b='b', in_l='l', in_r='r', in_jump='j', in_sneak='s', in_sprint='p')
 class Full(H.H1Sim):
@@ -10,6 +10,12 @@ class Full(H.H1Sim):
     def changed(self, where): pass
     def execute(self, t, ctx):
         t = list(t)                                   # `if items|predicate|loaded` and `on` inside a chain: the subcommands before it run first
+        for j in range(len(t)):                       # `facing ~x ~y ~z`: a direction relative to the place (the base class knows an entity and absolute numbers)
+            if t[j] == 'run': break
+            if t[j] == 'facing' and t[j + 1][0] == '~':
+                if j: return self.execute(t[:j] + ['run', 'execute'] + t[j:], ctx)
+                d = [float(v[1:] or 0) for v in t[1:4]]; c = ctx.copy(rot=(math.degrees(math.atan2(-d[0], d[2])), math.degrees(-math.atan2(d[1], math.hypot(d[0], d[2]) or 1e-9))))
+                return self.cmd(t[5:], c) if t[4] == 'run' else self.execute(t[4:], c)
         for j in range(len(t)):
             if t[j] == 'run': break
             if j and ((t[j] in ('if', 'unless') and t[j + 1] in ('items', 'predicate', 'loaded')) or (t[j] == 'on' and t[j + 1] in ('attacker', 'target', 'origin', 'vehicle', 'passengers'))):
@@ -31,6 +37,9 @@ class Full(H.H1Sim):
                 e = (self.select(t[1], ctx) or [None])[0]; v = self.select(t[3], ctx) if t[2] == 'mount' else [None]
                 if e is None or not v: return 0
                 e.data['veh'] = v[0]; return 1
+            if t[:3] == ['data', 'modify', 'entity'] and t[4:] == ['Pos', 'set', 'from', 'entity', '@s', 'Pos']:          # player/shift/put: the avatar goes to a marker's place
+                for e in self.select(t[3], ctx): e.pos = tuple(ctx.ex.pos)
+                return 1
             if t[:3] == ['data', 'modify', 'storage'] and t[6:8] == ['from', 'entity'] and t[9:] == ['Pos']:          # an entity's place, read into a storage
                 e = (self.select(t[8], ctx) if t[8] != '@s' else [ctx.ex])[0]; self.path_set(self.storage.setdefault(t[3], {}), t[4], [float(v) for v in e.pos]); return 1
             if t[0] in ('item', 'clear', 'give'): return {'item': self.c_item, 'clear': self.c_clear, 'give': self.c_give}[t[0]](t, ctx)
@@ -82,7 +91,7 @@ def begin():
     s.setsc('#10', 'tmp', 10)
     for l in (DP / 'data/rlk/function/load.mcfunction').read_text(encoding='utf-8').split('\n'):          # the start values of the dodge key's filter
         if '#dk' in l and not l.startswith('#'): s.cmd(split(l), C0)
-    for k in ('rlk:player/die', 'rlk:combat/input/poll_attack', 'rlk:combat/input/poll_right', 'rlk:player/knockback/start', 'rlk:player/hurt_do'): s.cache.pop(k, None)
+    for k in ('rlk:player/die', 'rlk:combat/input/poll_attack', 'rlk:combat/input/poll_right', 'rlk:player/knockback/start'): s.cache.pop(k, None)
     assert fight(s); s.setsc(('e', pl.id), 'pid', 1); s.setsc(('e', pl.id), 'init', 1); s.call('rlk:char/setup', C0); s.call('rlk:player/reset_one', Ctx(pl, tuple(pl.pos), tuple(pl.rot)))
     return s, pl
 def hurt(s, dmg, np=0, nd=0, attacker=None):

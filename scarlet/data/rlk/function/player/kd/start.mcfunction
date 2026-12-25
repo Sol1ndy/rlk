@@ -30,6 +30,6 @@ scoreboard players set #spN sk 8
 function rlk:player/sk/step
 scoreboard players set #kd sk 1
 scoreboard players set #kdT sk 0
-# 넘어지는 동안은 다시 맞지 않는다
-scoreboard players set @s dashInvT 15
+# 넘어지는 동안과 스페이스바로 일어날 수 있는 첫 틱(16)까지는 다시 맞지 않는다: 누르고 있으면 누운 채로 맞는 틱이 없다
+scoreboard players set @s dashInvT 17
 execute at @e[tag=rlk_body,limit=1] rotated ~ 0 run function rlk:player/sk/fx/kd_hit

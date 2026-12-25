@@ -1,8 +1,11 @@
-# The 60 % fail hit (ULT60_LETHAL false; position = the impact point, the dive on the player): 750 per mille
+# The 60 % fail hit (ULT60_LETHAL false; position = the impact point, the dive on the player): 900 per mille
 # of the player's max HP through mboss/pl_dot (no dodge, no parry, no position check: the failed judge is the hit;
 # #mbDotLethal 0: it never kills), the impact effects and sound. The push (pl_dot has no knockback) is ult/fail60_push, at her
 # landing point (round X).
-scoreboard players set #mbDotPct mb 750
+scoreboard players set #mbDotPct mb 900
+# 받는 피해의 난이도(diff/apply: 보통 = 100 %)
+execute if score #lvIn opt matches 1.. run scoreboard players operation #mbDotPct mb *= #lvIn opt
+execute if score #lvIn opt matches 1.. run scoreboard players operation #mbDotPct mb /= #c100 mb
 scoreboard players set #mbDotEl mb 0
 scoreboard players set #mbDotLethal mb 0
 function rlk:mboss/pl_dot

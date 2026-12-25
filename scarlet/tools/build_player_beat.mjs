@@ -2,7 +2,8 @@
 // 12-22d). Invoked by build_player_rig.mjs. From tools/player_motion/beat/clips.json (sparse keys of one body track, a blade
 // direction per key) it makes
 //   beatClips()   dense clips of the avatar rig with the sword: pparry and pdodge (played by the runtime like any other clip:
-//                 build_player_runtime.mjs) and death (played by char/motion/death/run)
+//                 build_player_runtime.mjs), pdodge's three other ways (WAYS: forward, left, right - the same clock) and death (played by
+//                 char/motion/death/run)
 //   buildBeat()   char/motion/beat/**: what player/def/beat/* calls - parry, dodge, wglow_on / _off (the sword glows yellow-white),
 //                 tint_on / _out / _off (the crimson of the perfect dodge: tools/scarlet_item.vsh), off
 //                 char/motion/death/**: on / off (called by player/death/pose_on | pose_off) and a driver of its own, death/run,
@@ -22,6 +23,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {png} from './weapon_paint.mjs';
+import {SKINS} from './build_player_cine.mjs';
 
 const rad = d => d * Math.PI / 180;
 const mul = (a, b) => { const [x, y, z, w] = a, [X, Y, Z, W] = b; return [w * X + x * W + y * Z - z * Y, w * Y - x * Z + y * W + z * X, w * Z + x * Y - y * X + z * W, w * W - x * X - y * Y - z * Z]; };
@@ -78,14 +80,8 @@ function dense(clip) {
   }
   return out;
 }
-// height of the lower foot above the floor (hips at 0.75 + shift Y; thigh and shin 0.375 each; the root turns about the hips)
-function footY(p) {
-  const root = quat(p.root), ys = ['right', 'left'].map(side => {
-    const leg = quat(p[side + '_leg']), shin = mul(leg, quat(p[side + '_knee']));
-    return 0.75 + p.shift[1] + rot(root, [0, -0.375, 0].map((v, i) => rot(leg, [0, -0.375, 0])[i] + rot(shin, [0, -0.375, 0])[i]))[1];
-  });
-  return Math.min(...ys);
-}
+// height of the lower foot above the floor (the ends of the shins' centre lines; a root that leans to a side has one hip lower than the other)
+const footY = p => Math.min(...legChain(p).map(l => l.ankle[1]));
 // Round D: the leg chain in the authoring frame (as build_player_rig.mjs transform(), before its Z flip): thigh and shin of
 // both legs as {t, q}, and the ankle (the end of the shin's centre line).
 const LEG_BOX = [[-.14, -.39, -.14], [.14, .01, .14]];      // a leg part's model box about its joint (the overlay layer included)
@@ -168,9 +164,12 @@ const elPoints = elements => elements.flatMap(el => [el.from[0], el.to[0]].flatM
 const rigGeo = (elements, scale) => ({axis: [0, 1, 0], pts: elPoints(elements).map(p => p.map(x => x * scale))});
 
 // {pparry, pdodge, death: {length, marks, keys: the dense body frames, frames: [{tick, pose}] with the sword solved into the hand}}
+// The ways of the perfect dodge other than backwards (#dgVr cb: player/dodge/way): they play under pdodge's id, so they must keep its clock.
+export const WAYS = {1: 'pdodge_f', 2: 'pdodge_l', 3: 'pdodge_r'};
 export function beatClips(here, swordElements) {
-  const src = loadBeat(here), geo = rigGeo(swordElements, 1);
-  return Object.fromEntries(['pparry', 'pdodge', 'death'].map(name => {
+  const src = loadBeat(here), geo = rigGeo(swordElements, 1), floor = c => JSON.stringify(c.ground || []);
+  for (const n of Object.values(WAYS)) if (src[n].length !== src.pdodge.length || floor(src[n]) !== floor(src.pdodge)) throw new Error(`beat ${n}: its length and its ticks on the ground must be pdodge's (player_motion/beat/ways.py)`);
+  return Object.fromEntries(['pparry', 'pdodge', ...Object.values(WAYS), 'death'].map(name => {
     const keys = dense(src[name]);
     return [name, {length: src[name].length, marks: src[name].marks || {}, geo, keys,
       frames: keys.map((f, tick) => ({tick, pose: solve(f, [0, 1, 0], [0, 0, 0], 1, name === 'death' ? geo : undefined)}))}];
@@ -233,7 +232,7 @@ export function buildBeat({fn, dpRoot, parts, uid, poseLine, nbtFeet, transform,
   // ---- the frames: checked, and the debug functions ----
   const vals = Object.fromEntries(Object.entries(beat).map(([name, c]) => [name, c.frames.map(f => transform({...f.pose, weapon_attach: 'hand'}))]));
   for (const [name, list] of Object.entries(vals)) list.forEach((v, t) => { check(`${name} t${t}`, v, weaponSpan.sword); dbg(`beat_dbg/${name}/${t}`, dbgPose(v)); });
-  dbg('beat_dbg/spawn', parts.map(n => dbgSummon(n, `rlk:player_motion/${n === 'weapon' ? 'weapons/sword' : 'lumine/' + n}`, vals.pparry[0][n])));
+  dbg('beat_dbg/spawn', parts.map(n => dbgSummon(n, `rlk:player_motion/${n === 'weapon' ? 'weapons/sword' : SKINS[0].k + '/' + n}`, vals.pparry[0][n])));
 
   // ---- char/motion/beat: the entry points ----
   const LOOK = `execute if entity @e[tag=rlk_bt_atk,limit=1] as ${AV} at @s facing entity @e[tag=rlk_bt_atk,limit=1] feet run rotate @s ~ 0`;
@@ -245,13 +244,14 @@ export function buildBeat({fn, dpRoot, parts, uid, poseLine, nbtFeet, transform,
     '# the key keeps the rig (clips 1..4); the sword glows either way.',
     NOT_DEAD, `execute if score @s pmClip matches 1..4 run return run function ${M}/beat/wglow_on`,
     ...AIM_OFF, LOOK, `function ${M}/go/pparry`, `function ${M}/beat/wglow_on`].join('\n'));
-  fn('beat/dodge', [`${GEN}. @s = player, on the trigger tick of a perfect dodge (player/def/beat/start_d): the back flip (clip pdodge) - off the`,
+  fn('beat/dodge', [`${GEN}. @s = player, on the trigger tick of a perfect dodge (player/def/beat/start_d): the flip (clip pdodge) - off the`,
     '# ground in ticks 0-2, hanging in the slow world until 9, whipped round 10-13, landed facing the attacker on tick 14 - and the crimson.',
     '# Only over the dodge\'s own clips (8..10) or none: it is presentation and never cuts another action. The crimson starts either way.',
+    '# The way (player/dodge/way): #dgVr cb picks the motion (pdodge = back, or one of its three other ways), rlk:pm face is where the body looks.',
     NOT_DEAD, 'scoreboard players set #pmK tmp 0', 'execute if score @s pmMoveLock matches 1 run scoreboard players set #pmK tmp 1',
     'execute if score @s pmClip matches 1.. unless score @s pmClip matches 8..10 run scoreboard players set #pmK tmp 1',
     `execute if score #pmK tmp matches 1 run return run function ${M}/beat/tint_on`,
-    ...AIM_OFF, LOOK, `function ${M}/go/pdodge`, `function ${M}/beat/tint_on`].join('\n'));
+    ...AIM_OFF, `function ${M}/face with storage rlk:pm face`, `function ${M}/go/pdodge`, `function ${M}/beat/tint_on`].join('\n'));
   // Every write to a display that is not a pose carries a changed shadow_strength: a bare NBT write would replay its last interpolation
   // (Display.readAdditionalSaveData always re-sends start_interpolation; with a changed render property the client blends from what it shows).
   const LIT = '{sky:15,block:13}';                     // the body's own light (tools/build_player_runtime.mjs: spawn_at)

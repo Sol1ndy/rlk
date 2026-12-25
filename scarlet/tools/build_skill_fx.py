@@ -387,7 +387,7 @@ CAM = (0.0, 0.33, -0.944)            # from the body to the camera: behind and a
 
 def on_blade(tl, guard, tip, roll=0.0, thick=1.0, **kw):
     """a card along the blade while a pose is held: guard and tip in blocks from the feet (left, up, forward), as the clips of
-    tools/player_motion/lumine/skills*.mjs have them; roll 0 = the face looks at the camera"""
+    tools/player_motion/avatar/skills*.mjs have them; roll 0 = the face looks at the camera"""
     n = next(f for _, f in tl if f).split()[0]
     w = GLYPHS[n][0] / GLYPHS[n][1] * GLYPHS[n][2]
     v = tuple(b - a for a, b in zip(guard, tip))
@@ -488,11 +488,11 @@ def design():
 
     # 찌르기: 등 뒤에서는 곧은 선이 몸에 가린다. 선은 칼을 쥔 오른손에서 나와 머리 옆을 지나 앞의 한가운데로 모이고, 닿는 곳의
     # 별빛과 사방으로 튀는 불티, 바닥의 빛이 몸 양옆으로 보인다
-    def beams(f1, thick, u, last):
+    def beams(f1, thick, u, last, pitch=0.0):
         # last = 번개까지 사라지는 나이. 두 장을 엇갈리게 세워 어느 쪽에서 봐도 선이 보인다
         l0, f0 = -0.58, 0.35
         yaw = math.degrees(math.atan2(-l0, f1 - f0))
-        return [thrust(T(0, 'lance', 2, 'slit_2', last), l0, u, f0, f1, r, thick * k, yaw) for r, k in ((0, 1.0), (-62, 0.85))]
+        return [thrust(T(0, 'lance', 2, 'slit_2', last), l0, u, f0, f1, r, thick * k, yaw, pitch) for r, k in ((0, 1.0), (-62, 0.85))]
 
     def small_thrust(u, roll):
         # 빛줄기는 다음 찌르기가 나오는 틱(3틱 뒤)에 사라진다: 남아 있으면 같은 자리의 새 빛줄기에 구멍을 낸다
@@ -517,15 +517,28 @@ def design():
        sounds=[snd('entity.player.attack.strong', 1.4, 0.85), snd('entity.ravager.step', 0.5, 0.9), snd('item.trident.thunder', 0.45, 1.7),
                snd('entity.generic.explode', 0.25, 1.8), snd('item.trident.riptide_2', 0.35, 1.6)])
 
-    low, high = ((0.08, 0.88, -0.82), (-1.21, 0.93, -0.90)), ((0.15, 0.91, -0.91), (-1.11, 1.17, -1.07))
-    fx('s1b_w', '쿼드러플렛의 시작(1): 등 뒤로 깊이 당긴 칼자루의 별빛과 길게 누운 빛줄기, 칼을 타는 번개. 찌르러 나가는 틱(10)에 없어진다.',
-       [floor(T(0, 'floor', 6), (-0.2, G, -0.3), 2.6, tint=ICE),
-        on_blade(T(0, '', 1, 'crack_0', 3, 'crack_1', 5), *low, 0, 1.7),
-        on_blade(T(0, '', 1, 'crack_1', 3, 'crack_0', 5), *low, -70, 1.5),
-        on_blade(T(0, '', 5, 'crack_0', 7, 'crack_1', 9), *high, 0, 1.7),
-        on_blade(T(0, '', 5, 'crack_1', 7, 'crack_0', 9), *high, -70, 1.5),
-        spark(T(0, '', 1, 'flare', 8), low[0], 0.55, grow=(1, 3, 1.5))],
+    # 칼을 타는 번개: 웅크린 두 틱(2 · 3)은 제자리에, 뛰어오른 뒤(4 ~ 10)에는 칼을 따라 한 틱씩 옮긴다(leap = 그 틱들의 칼 가운데). 몸이 물러났다 나아가므로 아바타에 태운다
+    low, high = ((-0.18, 0.60, -0.70), (-1.49, 0.67, -0.82)), ((0.15, 1.92, -0.83), (-1.07, 2.38, -1.0))
+    leap = [(-0.68, 1.03, -0.90), (-0.55, 1.39, -0.93), (-0.48, 1.72, -0.94), (-0.45, 1.96, -0.94), (-0.44, 2.12, -0.92), (-0.48, 2.19, -0.90), (-0.66, 2.08, -0.80)]
+    follow = [(1 if i == 0 else 3 + i, 1, None, at) for i, at in enumerate(leap)]
+    fx('s1b_w', '쿼드러플렛의 시작(1): 등 뒤로 당긴 칼자루의 별빛, 뛰어오르는 칼을 타는 번개. 칼이 앞으로 나가는 틱(11)에 없어진다.',
+       [floor(T(0, 'floor', 5), (-0.1, G, -0.3), 2.6, tint=ICE),
+        on_blade(T(0, '', 1, 'crack_0', 3), *low, 0, 1.7, ride=True),
+        on_blade(T(0, '', 1, 'crack_1', 3), *low, -70, 1.5, ride=True),
+        on_blade(T(0, '', 3, 'crack_1', 5, 'crack_0', 7, 'crack_1', 9, 'crack_0', 10), *high, 0, 1.7, ride=True, grow=follow),
+        on_blade(T(0, '', 3, 'crack_0', 5, 'crack_1', 7, 'crack_0', 9, 'crack_1', 10), *high, -70, 1.5, ride=True, grow=follow),
+        # 별빛은 칼자루보다 카메라 쪽으로 0.2칸: 앞을 가리는 팔 앞에 선다. 발을 떼는 틱(4)에 손을 따라 올라가 꺼진다
+        spark(T(0, '', 1, 'flare', 3), (-0.18, 0.75, -0.88), 0.4, ride=True, grow=(1, 2, 1.5)),
+        spark(T(0, '', 3, 'flare', 4), (-0.04, 1.07, -0.97), 0.8, ride=True)],
        sounds=[snd('block.respawn_anchor.charge', 0.4, 1.8), snd('entity.lightning_bolt.impact', 0.15, 1.9)])
+    fx('s1b_j', '쿼드러플렛이 뛰어오르는 틱(4): 왼발이 바닥을 차는 낮은 고리와 먼지.',
+       [floor(T(0, 'shock', 4), (0.13, G, -0.08), 0.9, grow=(1, 3, 0.55), tint=PALE),
+        spark(T(0, 'dust', 4), (0.13, 0.32, -0.2), 0.45, grow=(1, 3, 0.6))],
+       sounds=[snd('entity.breeze.jump', 0.4, 1.3), snd('entity.player.attack.sweep', 0.3, 1.6), snd('item.armor.equip_leather', 0.4, 1.1)])
+    fx('s1b_l', '쿼드러플렛의 착지(14): 앞발과 끌리는 뒷발이 미끄러지며 일으키는 먼지.',
+       [spark(T(0, 'dust', 4), (-0.16, 0.30, 0.85), 0.45, grow=(1, 3, 0.65)),
+        spark(T(0, '', 1, 'dust', 5), (0.14, 0.28, -0.25), 0.4, grow=(2, 3, 0.5))],
+       sounds=[snd('entity.breeze.slide', 0.35, 1.2), snd('block.grass.step', 0.5, 0.7)])
     fx('s1b_h', '쿼드러플렛(13): 크게 터지는 흰 빛, 넓은 바닥 빛, 몸과 상대에서 기어 나오는 번개.',
        [floor(T(0, 'floor', 6), (0, G, 2.4), 10.5),
         floor(T(0, '', 1, 'tend_0', 3, 'tend_1', 6, 'tend_2', 11), (0, G + 0.02, 3.2), 6.8, 0),
@@ -537,7 +550,7 @@ def design():
         # 폭발에서 뛰쳐나오는 굵은 번개 두 가닥
         spark(T(0, '', 1, 'slit_2', 3, 'slit_3', 6), (0, 1.4, 2.6), 1.9, 27),
         spark(T(0, '', 2, 'slit_3', 4, 'slit_2', 7), (0, 1.5, 2.5), 1.6, -52),
-        *beams(6.7, 2.6, 1.3, 5)],
+        *beams(6.7, 2.6, 1.45, 5, -2.7)],
        sounds=[snd('entity.player.attack.strong', 1.6, 0.7), snd('entity.ravager.step', 0.75, 0.7), snd('item.trident.thunder', 0.7, 1.35),
                snd('entity.generic.explode', 0.5, 1.3), snd('block.anvil.land', 0.45, 0.8), snd('entity.lightning_bolt.impact', 0.45, 1.5)])
 

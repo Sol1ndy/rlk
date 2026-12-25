@@ -1,5 +1,5 @@
 # A8 fail (#gres 2 at T + 220; not lethal: ULT60_LETHAL False; @s = the body): the lunge strikes the
-# player: ult/fail60 at the player's floor spot (750 per mille, never kills); round X (x_brief cause 6): her
+# player: ult/fail60 at the player's floor spot (900 per mille, never kills); round X (x_brief cause 6): her
 # landing point first (g/spot/land, 2 b from the player), the push ring centred THERE (ult/fail60_push: straight away
 # from her to 5 b; it was centred on the player and sent them toward the arena start, through her when
 # they faced it); she settles there in 2 t, g_reform.

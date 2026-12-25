@@ -1,7 +1,7 @@
 """Sequences of 홍련 (Scarlet) on the new combat: CS0 `intro`, CS1 `cs1`, the lead-ins `lead60` /
 `lead5` / `lead_re {g}`, the counter at 60 % `repel`, the last one at 5 % `last` and the `ending` with its tail
 (tools/dev/plan/combat/hr_design.md §3, §8; owner lane H2). scarlet/ pack: the reward coda `event` (화무십일홍 / 월하대작) is cut (hr_split.md: the flow's clear
-screen takes its place): at its end she goes with the petals while the lens comes home, and the player is handed back (api.END_TAIL). The camera tables live here too (tools/mboss_scarlet/cam.py builds their lines).
+screen takes its place): it closes in black, and under the black the player is handed back (api.END_TAIL, END_BLACK). The camera tables live here too (tools/mboss_scarlet/cam.py builds their lines).
 
 CONTRACT = 2 below is the marker tools/build_mboss_scarlet.py looks for (api.SEQ_CONTRACT): this file implements api.SEQS.
 
@@ -123,7 +123,7 @@ A, B = 1, 2                                                          # camera A 
 ST, ST2, HR, WP, ENT = C.ST, C.ST2, C.HR, C.W, C.ENT
 MOON = WP(*api.MOON_POS)
 # lock spans [t0, t1) on the sequence clock (hr_design §3.0): the request runs on t0 .. t1 - 1. A scene that hands the player back stands in the
-# player's own view by then (cam.Track.home): nothing falls over the picture at a hand-back (12-24f)
+# player's own view by then (cam.Track.home): nothing falls over the picture at a hand-back (12-24f). Only the ending closes in black, and goes home under it
 # (`last` holds the player to its end and over it: the ending takes the lock over in the same tick)
 LOCK = {'intro': (0, api.SEQ_LEN['intro']), 'cs1': (0, api.SEQ_LEN['cs1']), 'repel': (0, api.SEQ_LEN['repel']),
         'ending': (0, api.SEQ_LEN['ending'] + api.END_TAIL['release']), 'last': (0, api.SEQ_LEN['last'] + 1)}
@@ -412,8 +412,10 @@ def cover_left(s, t):
 
 
 def reeds_left(s, t):
-    """틱 t 까지 타임라인이 벤 억새: 들판이 다시 다 자란 마지막 줄부터."""
+    """틱 t 까지 타임라인이 벤 억새: 들판이 다시 다 자란 마지막 줄부터. 남은 틱에 들판이 다 자라면 벨 것이 없다."""
     out = []
+    if any(c.endswith('rlk:field/reeds/grow') for k, ls in s.t.items() if k > t for c in ls):
+        return out
     for k in sorted(k for k in s.t if k <= t):
         for c in s.t[k]:
             if 'rlk:field/reeds/' in c:
@@ -565,8 +567,8 @@ def write(W, name, s, head, length, start_head=(), cancel=(), macro=False, track
         lock0 = [f'function {base}/lock']
         lockn = [f'execute if score #sq {OBJ} matches ..{t1 - 1} run function {base}/lock']
         # 12-24f: the scene ends in the player's own view (cam.Track.home): the hidden avatar takes the actor's place and looks, and stands there
-        # before the actor goes. Nothing falls over the picture
-        assert not fin or track.back, f'{name}: a scene that hands the player back ends on Track.home'
+        # before the actor goes. Nothing falls over the picture (the ending does it under its black: Track.home_cut)
+        assert not fin or track.back, f'{name}: a scene that hands the player back ends on Track.home or home_cut'
         if track.back:
             _t, frame, on_back = track.back
             for call, arg in (('still', {'s': on_back}), ('ready', {})):
@@ -1602,8 +1604,8 @@ def build_repel(W):
 
 
 # =============================================================================================================================
-# The ending (hr_design §3.5; clip ending 1372 = H) and its tail (scarlet/: no coda): the H pose held, the lens on its way into the player's view
-# (CRANE), the hand-back at H + END_TAIL['release'], #sqdone at H + END_TAIL['len']; the framework's death finish follows
+# The ending (hr_design §3.5; clip ending 1372 = H) and its tail (scarlet/: no coda): the H pose held, the black over it (api.END_BLACK), under the black
+# the player's own view (HOME_CUT) and the hand-back at H + END_TAIL['release'], #sqdone at H + END_TAIL['len']; the framework's death finish follows
 SEAM_CUT = ('white', 0, 2, 1)      # the cover of the opening when the scene begins by itself (ovl g, in, hold, out): fully white over ticks 0-1, out at 2
 E1 = ST(-1.3, 1.2, -0.35), ST(0.8, 1.0, 2.45)      # its first eye and look: `last` leaves camera A there
 E1_MOON, E1_AIR, E1_TILT = (0.24, 0.20, 0.15), 'talk_wide', 'tilt_open'      # ... and what lies over that picture (a skipped `last` ends on it)
@@ -1615,9 +1617,7 @@ END_P0, END_YAW = (875.5, 10.5), -78.0
 LAND_F = 9.0                       # her place in the talk: 9 b from the stage origin toward the moon (ST2)
 END_NEAR = 4.5                     # E16: she walks in to 4.5 b
 KE2, KE5 = ST(*api.CONTACT['KE2'][2]), ST(*api.CONTACT['KE5'][2])
-CRANE = (1348, 1385)               # after the hat tip: the lens goes back over the actor's head into the player's own view ...
-GONE = (1357, 1361, 1365, 1369)    # ... and she goes with the petals: her body in three steps of falling apart, and gone
-SWORD_BACK = 1216                  # the actor's sword, gone since 578, is on its back again (out of the picture, right after the cut 1212)
+HOME_CUT = 1386                    # two ticks after the black is opaque, two before the hand-back: the lens in the player's own view, the field whole, the colours of play
 E16_D = 1.75                                       # (HF-B) E16: the lens before her face, b
 
 
@@ -1698,7 +1698,7 @@ def vanish(lo, hi):
 def talk_looks(fx):
     """The air of the talk, per shot: the violet field with its lanterns (what is out of focus is the lens's, post.LENS)."""
     for t, look in ((378, 'talk_soft1'), (420, 'talk_soft2'), (470, 'talk_soft3'), (556, 'talk_soft4'), (616, 'talk_soft1'), (700, 'talk_soft2'), (846, 'talk_soft4'),
-                    (882, 'talk_wide'), (910, None), (1072, 'talk_soft3'), (1212, 'talk_soft5'), (CRANE[0], 'talk_out')):
+                    (882, 'talk_wide'), (910, None), (1072, 'talk_soft3'), (1212, 'talk_soft5'), (HOME_CUT, 'air_red')):
         fx.look(t, look)
 
 
@@ -2311,7 +2311,7 @@ def build_ending(W):
     tr.cut(1212, A, HR(0.32, 1.45, 1.1), HR(0.05, 1.63, 0), 'E17 the hat tip', ('her',))
     # (the lens a little above her eyes: the brim comes over them 1310-1345 and gives them free again at the end)
     tr.move(1290, 1348, eye=HR(0.28, 1.525, 1.05), look=HR(0.05, 1.56, 0))
-    tr.home(*CRANE, 'ST2', back=True, via=(ST2(-0.25, 2.8, 0.3), ST2(0, 1.6, 5.2), 0.5))
+    tr.home_cut(HOME_CUT, B, 'ST2', back=True, name='E18 the view of play, under the black')
     TRACKS['ending'] = tr
     STAGED['ending'] = [(0, 'ST', 4.7, 'crouched'), (19, 'ST', 2.9, 'the low cut'), (32, 'ST', 4.1, 'back'), (54, 'ST', 3.5, 'the lunge'),
                         (90, 'ST', 7.2, 'shoved back'), (174, 'ST', 11.0, 'out of reach'), (E4_STOP, 'ST', EX_F, 'the burst'),
@@ -2322,10 +2322,9 @@ def build_ending(W):
     # cut 12-22: a magenta crescent through the whole picture, the actor under it; she springs back; the slow beat 28-48 has the hum of
     # the blade only, its point glowing
     lie = mv.add('lie', [cand(floor_pt(d), TP) for d in (4.7, 4.0, 3.2)], 'E1 her place at tick 0: crouched at f 4.7')
-    # After `last` its picture is cut straight to this one: the same two in the same places, the cameras stand (SEAM_FP), the moon hangs in the direction it had there. The
-    # damage number of the kill stays out of the picture. The first look goes away from the slabs: the moon stands in it for that time and is back between them when the lens
+    # After `last` its picture is cut straight to this one: the same two in the same places, the cameras stand (SEAM_FP), the moon hangs in the direction it had there. The first look goes away from the slabs: the moon stands in it for that time and is back between them when the lens
     # whips round (22)
-    s.at(0, 'kill @e[type=minecraft:text_display,tag=dmgText]', gate(f'if score {SEAM_FP} {OBJ} matches 0', K.ovl(*SEAM_CUT)), *moon_view(tr, 0, *E1_MOON)).at(22, MOON_HOME)
+    s.at(0, gate(f'if score {SEAM_FP} {OBJ} matches 0', K.ovl(*SEAM_CUT)), *moon_view(tr, 0, *E1_MOON)).at(22, MOON_HOME)
     fx.look(0, E1_AIR)
     fx.tilt(0, E1_TILT, 30)
     s.at(12, mv.add('in', [cand(floor_pt(d), glide(7)) for d in (2.9, 3.4)], 'E1 the low cut in to f 2.9'), snd('leap'))
@@ -2467,20 +2466,15 @@ def build_ending(W):
         s.at(t, snd('grass_step'))
     s.me(e('pull', 10), K.p('petals_wind'))
     talk_looks(fx)
-    # ---- the tail (scarlet/: the reward coda is cut): the rig and the actor hold their H pose (a clip past its length shows its last frame). A gust;
-    # the lens goes back over the actor's head, she turns to light and comes apart, and the wind carries the petals that are left of her off to the
-    # moon. When the player can move the field is empty and the last petals go out; the music plays to its end (the framework stops what it knows of).
-    # The reeds mown for the scene stay down, also at a cancel (the end of the fight cancels every scene, two ticks after the player is let go): they grow again
-    # by themselves, a tuft here and there (field/reeds/heal), and all stand when a fight starts (core/deco)
-    c0, c1 = CRANE
-    s.at(SWORD_BACK, 'execute as @e[type=minecraft:item_display,tag=rlk_cine_weapon] run data merge entity @s {view_range:2f}')
-    s.me(c0 - 10, K.p('petals_wind')).st(c0 - 10, ST2(0, 1.5, 2.5), raw('entity.breeze.wind_burst', 0.4, 0.6))
-    s.me(c0 + 4, K.p('petals_gone'), y=0).st(c0 + 5, ST2(0, 1.5, 2.5), raw('block.cherry_leaves.break', 0.7, 0.8))
-    for t, form in zip(GONE, ('fade1', 'fade2', 'fade3', 'gone')):
-        s.at(t, api.rig(f'look/form/{form}'))
-    s.st(GONE[0], ST2(0, 1.5, 2.5), raw('block.amethyst_block.resonate', 0.5, 0.7)).st(GONE[-1], ST2(0, 1.5, 2.5), raw('block.cherry_leaves.fall', 0.6, 0.8))
-    s.st(c1 - 13, ST2(0, 1.6, 1.5), f'execute rotated ~180 0 run {K.p("petals_wind")}')     # (the same way as the two before it, which blow across her)
-    s.at(LOCK['ending'][1], 'scoreboard players set #mbMusPh mb 0', 'data remove storage rlk:mboss mus')
+    # ---- the tail (scarlet/: the reward coda is cut): the rig and the actor hold their H pose (a clip past its length shows its last frame) and the black closes
+    # over it. Two ticks after it is opaque the lens stands in the player's own view (tr.home_cut), the mown reeds stand again and the colours of play lie on the
+    # picture (talk_looks); the hand-back, her death and the end of the fight follow under the black, which outlives them (api.OVL_KEEP) and goes out over the play.
+    # The music plays to its end (the framework stops what it knows of).
+    s.at(api.SEQ_LEN['ending'] + api.END_TAIL['black'], K.ovl(*api.END_BLACK))
+    s.at(HOME_CUT, 'function rlk:field/reeds/grow')
+    # (vBig: the crosshair waits two ticks more. The client's clock of the fade runs that much behind, and the crosshair is a title too: it would cut the
+    # last of the black off)
+    s.at(LOCK['ending'][1], f'scoreboard players set {api.OVL_KEEP} 1', 'scoreboard players add @a[tag=player] vBig 2', 'scoreboard players set #mbMusPh mb 0', 'data remove storage rlk:mboss mus')
     mv.add('stage', [
         f'kill @e[type=minecraft:marker,tag={STAGE_T}]', f'kill @e[type=minecraft:marker,tag={STAGE2_T}]',
         f'summon minecraft:marker {api.xyz((END_P0[0], CY, END_P0[1]))} {{Tags:{tags(STAGE_T)}}}',
@@ -2488,19 +2482,19 @@ def build_ending(W):
     cams = mv.add('cams', [L.cam('kill'), *tr.spawn(HELP, HELP_SUMMON)], 'Its own two cameras (it did not follow `last`, whose cameras stand where it wants them)')
     mv.write(W)
     head = ('The ending (hr_design §3.5): the low cut, the clashes, the run, the fight in the air, the landing, the sheathe, lines 17-23, the hat '
-            'tip; H at its end, held, while she goes with the petals and the lens comes home (api.END_TAIL; no coda in scarlet/).')
+            'tip; H at its end, held, and the black over it; the hand-back under the black (api.END_TAIL; no coda in scarlet/).')
     fx.lay()
     write(W, 'ending', s, head, api.SEQ_LEN['ending'] + api.END_TAIL['len'], track=tr,
           start_head=[mv.ref('stage'), *roots(True, ROOTS_END), STOP, lie, FACE_ACTOR, RIG_NOW, *FIGHT_CLEAN,
                       sset(SEAM_FP, 1), *[f'execute unless entity {L.cam_sel(c)} run {sset(SEAM_FP, 0)}' for c in (A, B)],
                       f'execute if score {SEAM_FP} {OBJ} matches 0 run {cams}', *actor_spawn('ending'), api.play('ending')],
           cancel=[KILL_PROPS, KILL_LOOSE[0]],
-          # (from the cut at 378 the actor stands on ST2; its sword is gone from 578 on, until it is on its back again)
-          actor=lambda t: actor_spawn('ending', at=STAGE2 if t > 378 else STAGE) + (list(SWORD_GONE) if 578 < t < SWORD_BACK else []),
-          # (she before him in the reeds under the moon; the framework's clock of her death goes with the scene's)
-          # (her light has gone out by then: nothing of her stands there; the red field at once, not the talk's air that clears up to it; the ending's music)
+          # (from the cut at 378 the actor stands on ST2; its sword is gone from 578 on)
+          actor=lambda t: actor_spawn('ending', at=STAGE2 if t > 378 else STAGE) + (list(SWORD_GONE) if t > 578 else []),
+          # (she before him in the reeds under the moon, all of it under the black; the framework's clock of her death goes with the scene's; the ending's music)
           land=[mk2, api.rig('look/blade/off'), f'execute {floor_pt(END_NEAR, frame="ST2")} run {TP}', FACE_ACTOR2, f'scoreboard players operation #mbT mb = #sq {OBJ}', api.music_to(3)],
-          land_fx=lambda t: [c.replace('rlk:talk_out', 'rlk:air_red') for c in fx.stack.standing(t, PL)], land_end=[api.rig('look/form/gone')])
+          # (black from the landing on: what lies on the picture is that of the view of play at once)
+          land_fx=lambda t: fx.stack.standing(HOME_CUT, PL))
 
 
 # ---- services -----------------------------------------------------------------------------------------------------------------

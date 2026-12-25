@@ -6,6 +6,10 @@ execute if score @s pmClip matches 2 if score @s pmLg matches 2 if score @s pmTi
 execute if score @s pmClip matches 2 if score @s pmLg matches 3 if score @s pmTick matches ..6 run return run function rlk:char/motion/c/physical_2/l
 execute if score @s pmClip matches 3 if score @s pmLg matches 2 if score @s pmTick matches ..7 run return run function rlk:char/motion/c/physical_3/m
 execute if score @s pmClip matches 3 if score @s pmLg matches 3 if score @s pmTick matches ..7 run return run function rlk:char/motion/c/physical_3/l
+# the perfect dodge: the way it goes (player/dodge/way)
+execute if score @s pmClip matches 12 if score #dgVr cb matches 1 run return run function rlk:char/motion/c/pdodge_f/f
+execute if score @s pmClip matches 12 if score #dgVr cb matches 2 run return run function rlk:char/motion/c/pdodge_l/f
+execute if score @s pmClip matches 12 if score #dgVr cb matches 3 run return run function rlk:char/motion/c/pdodge_r/f
 execute if score @s pmClip matches 1 run return run function rlk:char/motion/c/physical_1/f
 execute if score @s pmClip matches 2 run return run function rlk:char/motion/c/physical_2/f
 execute if score @s pmClip matches 3 run return run function rlk:char/motion/c/physical_3/f

@@ -494,7 +494,7 @@ HEAL, HEAL_STEP = 2, 267                                       # the regrowing r
 def reed_functions(out):
     """rlk:field/reeds/*: the reeds fall where a heavy blow lands and stand again later. Run at a point of the floor (y 201 ..).
     cut_<r>: a disc of r blocks: stubs, a third of them pressed flat instead, a few plumes left; mow / rise: the 3 x 3 blocks of a
-    place a camera looks at (all stubs / all standing); grow: the whole field; heal: a little of it every tick, so that a long fight
+    place a camera looks at (all stubs / all standing); press: the 3 x 3 blocks a body slides over (what stands is pressed flat); grow: the whole field; heal: a little of it every tick, so that a long fight
     does not end on bare ground. Both looks are answered (a fill that finds nothing costs nothing); the look job stands them up too
     (tools/mboss_arena_hr_field.py look_lines)"""
     faces = [REED_FACING[k][0] for k in ('moon', 'crimson')]
@@ -525,6 +525,8 @@ def reed_functions(out):
     out.fn('field/reeds/mow', [note + 'the 3 x 3 blocks round here become stubs (the places a scene lies close to).']
            + swap((-1, -1, 1, 1), 2, 4) + swap((-1, -1, 1, 1), 3, 4))
     out.fn('field/reeds/rise', [note + 'the 3 x 3 blocks round here stand again (after rlk:field/reeds/mow).'] + swap((-1, -1, 1, 1), 4, 2))
+    out.fn('field/reeds/press', [note + 'what stands on the 3 x 3 blocks round here is pressed flat (a body slides over it; field/reeds/heal raises it).']
+           + swap((-1, -1, 1, 1), 2, 3))
     x0, z0, x1, z1 = int(F.CX) - 26, int(F.CZ) - 26, int(F.CX) + 25, int(F.CZ) + 25
     out.fn('field/reeds/grow', [note + 'every reed of the field stands again (the start of a fight; no executor).']
            + [f'execute in minecraft:overworld run fill {x0} 201 {z0} {x1} 201 {z1} {state(f, 2)} replace {state(f, n)} strict' for f in faces for n in (3, 4)])
@@ -564,8 +566,8 @@ def sky_functions(out):
         'execute as @a[limit=1,sort=arbitrary] store result score #fz field run data get entity @s Pos[2]',
         f'execute if score #fz field matches ..{T.SKY_ARENA_Z} run function rlk:field/sky/arena',
         f'execute if score #fz field matches {T.SKY_ARENA_Z + 1}.. run function rlk:field/sky/valley',
-        '# the black room after a death (player/death, dthP 2 ..): a black sky and nothing in the air, whatever the arena looks like',
-        f'execute if entity @a[scores={{dthP=2..}}] run scoreboard players set #fieldSkyT field {T.ARENA_CLOCK["dark"]}',
+        '# the black room after a death (player/death, dthP 2 and 3): a black sky and nothing in the air, whatever the arena looks like. (5 .. 7 = the white room of the skins: settings/room)',
+        f'execute if entity @a[scores={{dthP=2..3}}] run scoreboard players set #fieldSkyT field {T.ARENA_CLOCK["dark"]}',
         '# once a second, near the arena: the cards of its sky stand (rlk:field/cards/ensure)',
         'scoreboard players add #fcT field 1',
         f'execute if score #fcT field matches 20.. if score #fz field matches ..{CARDS_Z} run function rlk:field/cards/ensure',

@@ -9,6 +9,8 @@ execute if score @s atkCD matches 1.. run scoreboard players set #swHold tmp 1
 scoreboard players operation #swE tmp = @s pmTick
 execute unless score @s pmHs matches 1.. run scoreboard players add #swE tmp 1
 execute if score @s pmClip matches 1..4 if score #swE tmp < @s pmOut run scoreboard players set #swHold tmp 1
+# 퍼펙트 닷지의 동작(클립 12)도 같다: 옮기는 것은 닷지의 걸음(player/dodge/speed5 · drift)뿐이고, 동작이 이동 키에 길을 내주는 틱부터 걷는다
+execute if score @s pmClip matches 12 unless entity @s[tag=rlk_body] if score #swE tmp < @s pmOut run scoreboard players set #swHold tmp 1
 # 쉬는 상태(사망 · 지도 화면 · 선택 공간 · 보스 연출 카메라)에서는 풀린다
 execute if score @s dead matches 1 run scoreboard players set #swHold tmp 0
 scoreboard players operation @s swHold = #swHold tmp

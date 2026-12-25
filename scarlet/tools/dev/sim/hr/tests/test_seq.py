@@ -101,10 +101,10 @@ CUTS = {
     # (12-24b) the ending: the run-in 169, the clash 190, the exchange in short shots 206-305, the landing 306
     # the charge: both 122, her 132, the actor 145, she comes at the lens 158, both 169
     'ending': [(0, 1), (54, 2), (94, 1), (122, 2), (132, 1), (145, 2), (158, 1), (169, 2), (190, 1), (206, 2), (222, 1), (240, 2), (256, 1), (274, 2), (292, 1), (306, 2), (378, 1),
-               (420, 2), (470, 1), (556, 2), (616, 1), (700, 2), (846, 1), (882, 2), (910, 1), (1072, 2), (1212, 1)],
+               (420, 2), (470, 1), (556, 2), (616, 1), (700, 2), (846, 1), (882, 2), (910, 1), (1072, 2), (1212, 1), (1386, 2)],
 }
 LEN = {'intro': 1440, 'cs1': 720, 'lead60': 56, 'repel': 148, 'lead5': 116, 'lead_re': 60, 'ending': 1372, 'last': 140}
-LOCK = {'intro': (0, 1440), 'cs1': (0, 720), 'repel': (0, 148), 'last': (0, 141), 'ending': (0, 1388)}      # the ending: the core ends it at 1372, its lock runs on while the lens goes home
+LOCK = {'intro': (0, 1440), 'cs1': (0, 720), 'repel': (0, 148), 'last': (0, 141), 'ending': (0, 1388)}      # the ending: the core ends it at 1372, its lock runs on until the black is over the picture
 LOCK['last'] = (0, 141)                                         # its last tick (140) is the ending's first: held in it too
 END = {n: LOCK[n][1] for n in ('intro', 'cs1', 'repel', 'ending')} | {'last': 140}      # the tick a scene ends in
 HOLD = 20                                                       # ticks the jump key is held for a skip (rlk:view/skip/tick)
@@ -122,10 +122,10 @@ COMES = {'intro': range(652, 668)}                              # I10: the guest
 COMES70 = {'ending': (169, 170, 171)}                           # the charge, both the second time: at 70 the two run in from the edges (171: his feet only); at 90 and 110 whole on every tick
 WIDE = {'cs1': range(640, 670)}                                 # line 16 (634-669) runs on over the petal and the field
 SOFT = set()                                                    # (scene, shot): one of its figures stands out of focus on purpose (F6)
-# (12-24f, the user: no fade where a scene hands back: the lens goes home into the player's own view, test_home)
+# (12-24f, the user: no fade where a scene hands back: the lens goes home into the player's own view, S12. 12-24g, the user: only the ending closes in black)
 OVL = {'intro': [(0, 'black', 0, 34, 8)], 'cs1': [(0, 'white', 0, 2, 2)],
        'repel': [(0, 'white', 0, 1, 2)],
-       'ending': [(0, 'white', 0, 2, 1)],
+       'ending': [(0, 'white', 0, 2, 1), (1366, 'black', 18, 16, 24)],
        'lead60': [], 'lead5': [], 'lead_re': []}
 OVL['last'] = [(0, 'white', 0, 1, 2), (37, 'white', 0, 2, 0)]
 SIGS = {'last': [(97, 5)], 'repel': [(49, 1), (101, 2), (129, 3)], 'lead5': [(60, 4)], 'lead_re': [(10, 4)], 'lead60': [], 'intro': [], 'cs1': [],
@@ -354,9 +354,17 @@ def static():
                f'{at["still"]}, the rig shows a tick before', at['home'] == [t1] and t1 <= end - 2 and at['still'] == [end - 5] and at['ready'] == [end - 1]
                and K[-1].home == frame and K[-1].at == end, str(at))
             # its last step only rises, as fast as the client's own rise after the release begins (cam.HOME_RISE)
-            d = [b - a for a, b in zip(K[-2].eye[1:], K[-1].eye[1:])]; v = d[1] / (end - t1)
+            d = [b - a for a, b in zip((K[-2] if len(K) > 1 else SEQ.TRACKS[n].shots[-1]).eye[1:], K[-1].eye[1:])]; v = d[1] / (end - t1)
             ck(f'S12 {n}: the last step of the lens is a rise of {v:.3f} b a tick and nothing else', max(abs(d[0]), abs(d[2])) < 1e-6 and .03 <= v <= .0507, str(d))
-            ck(f'S12 {n}: the colours of play lie on the picture in its last tick, no lens and no tilt', on == [{'intro': 'cs0', 'ending': 'talk_out'}.get(n, 'air_red')], str(on))
+            ck(f'S12 {n}: the colours of play lie on the picture in its last tick, no lens and no tilt', on == [{'intro': 'cs0'}.get(n, 'air_red')], str(on))
+            ov = [(t, *(int(v) for v in m)) for t, ls in sorted(tick_files(n).items()) if t for x in ls for m in re.findall(r'fx/hud/ovl \{g:"black",in:(\d+),hold:(\d+),out:(\d+)\}', x)]
+            keep = [t for t, ls in sorted(tick_files(n).items()) if api.OVL_KEEP.join(('scoreboard players set ', ' 1')) in ls]
+            if n == 'ending':                                       # (the user, 12-25: the black at the very end of the ending may stay)
+                t0, i_, h_, _o = ov[-1]
+                ck(f'S12 {n}: it closes in black: opaque from {t0 + i_} to {t0 + i_ + h_}, over the cut home {t1}, the release {end} and the end of the fight, which it outlives',
+                   len(ov) == 1 and t0 + i_ + 2 <= t1 and t0 + i_ + h_ >= end + 6 and keep == [end] and len(K) == 1 and SEQ.TRACKS[n].shots[-1].t == t1, f'{ov} {keep}')
+            else:
+                ck(f'S12 {n}: nothing falls over the picture where it hands back', not [x for x in ov if x[0] > 40] and not keep, f'{ov} {keep}')
     # S10: the cards of the intro's set that are made a tick before their shot are unseen until its cut
     ks, bad = {}, []
     for t, lines in tick_files('intro').items():                # (the set's lines of a tick stand in m/set_<t>)
@@ -833,8 +841,9 @@ def skip():
         Q.go(s, end - to)
         ref_end = state(s)
         ck(f'K0 {name}: played out it ends at {LEN[name]}', (name, end if name == 'last' else LEN[name]) in s.done or name == 'ending', str(s.done))
-        # (the lens of a skipped scene rises straight to the play lens, see cam.Track.land: near the one of the run played out; `last`: the camera of the ending is live already)
-        but = ('live', 'view') if name == 'last' else ('view',)
+        # (the lens of a skipped scene rises straight to the play lens, see cam.Track.land: near the one of the run played out; `last`: the camera of the ending is live already;
+        # the ending: the lens stands in the view of play already, the run played out is cut there three ticks later: black over both)
+        but = ('live', 'view') if name in ('last', 'ending') else ('view',)
         talk = [t + 12 for i, t in LINE_T.get(name, {}).items() if api.LINES[i]]
         ats = sorted({1, 13, (end - 6) // 2, end - 6 - HOLD, *(x for x in talk[::3] if x < end - 6 - HOLD)})
         for at in ats:
@@ -850,6 +859,12 @@ def skip():
             if name == 'last':
                 eye = CAM.to_world(SEQ.E1[0], {'ST': s.marker('rlk_hr_stage')})
                 ck(f'K1 last at {t0}: the picture is the ending\'s first one already', got['live'] == 1 and close(list(got['view'][0]), list(eye), 0.03), f"{got['view']} {eye}")
+            elif name == 'ending':
+                ov = [(int(a['in']), int(a['hold']), int(a['out'])) for r in s.rec[m0 + HOLD:] for c, a in r['kit'] if c == 'hud/ovl' and a.get('g') == 'black']
+                t_, i_, h_, o_ = next(x for x in OVL[name] if x[1] == 'black')[0], *next(x for x in OVL[name] if x[1] == 'black')[2:]
+                eye = CAM.to_world(('ST2', *CAM.HOME_EYE), {'ST2': s.marker('rlk_hr_stage2')})
+                ck(f'K1 ending at {t0}: the lens stands in the view of play already, under the black: at once, and for as long as in the run that was played out',
+                   math.dist(got['view'][0], eye) < .3 and abs(got['view'][1][1] - 5.625) < .05 and ov == [(0, t_ + i_ + h_ - to, o_)], f"{got['view']} {eye} {ov}")
             else:
                 ck(f'K1 {name} at {t0}: the lens stands near the one of the run that was played out', math.dist(got['view'][0], ref['view'][0]) < .3 and close(list(got['view'][1]), list(ref['view'][1]), 1.5), f"{got['view']} {ref['view']}")
             kit_ = [(c, int(a.get('id', 0))) for r in s.rec[m0 + HOLD:] for c, a in r['kit'] if c in ('hud/line', 'hud/clear')]

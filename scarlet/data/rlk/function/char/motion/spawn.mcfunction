@@ -6,7 +6,7 @@ kill @e[tag=rlk_pl]
 kill @e[tag=rlk_pl_basis]
 # a new player: the sword is on the back from the start
 execute unless score @s pmSheath matches 0.. run scoreboard players set @s pmSheath 1
-execute at @e[type=minecraft:mannequin,tag=rlk_av,limit=1] run function rlk:char/motion/spawn_at
+execute at @e[type=minecraft:mannequin,tag=rlk_av,limit=1] run function rlk:char/motion/spawn_at with storage rlk:chars cur
 scoreboard players set @s pmVisible 1
 scoreboard players set @s pmShown -1
 scoreboard players set @s pmLoc -1

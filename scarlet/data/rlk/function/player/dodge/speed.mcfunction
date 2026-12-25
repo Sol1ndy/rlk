@@ -2,8 +2,8 @@
 # dodge.mp4 에서 잰 것은 tools/dev/plan/combat/wp_progress.md):
 #   1 제자리 비틀기(방향키 없음)   3틱 = 0.2 + 0.12 + 0.08 = 0.4칸(원작: 0.3 몸 높이 미만, 12프레임)
 #   3 내딛는 걸음(방향키)          5틱 = 0.5 + 0.4 + 0.35 + 0.2 + 0.15 = 1.6칸(원작: 낮은 한 걸음 1.4 몸 높이, 20~25프레임)
-#   4 백스텝(공격을 피함)          4틱 = 0.9 + 0.8 + 0.6 + 0.4 = 2.7칸(원작: 적에게서 똑바로 1.9~2.2 몸 높이, 5~12프레임)
-#   5 퍼펙트 닷지의 뒤로 넘기      3틱 = 0.4 + 0.7 + 0.5 = 1.6칸, 이어서 느린 화면 속의 밀림 10틱 1.1칸(player/dodge/drift): 합해 2.7칸
+#   4 피한 걸음(누른 쪽 · 뒤로)    4틱 = 0.54 + 0.48 + 0.36 + 0.24 = 1.62칸(사용자 12-24: 「이동 거리 -40%」; 전에는 2.7칸)
+#   5 퍼펙트 닷지의 넘기           3틱 = 0.24 + 0.42 + 0.3 = 0.96칸, 이어서 느린 화면 속의 밀림 10틱 0.66칸(player/dodge/drift): 합해 1.62칸
 # 예전 대쉬는 3틱 내내 1칸(3칸)이었다
 execute if score #dgMv cb matches 3 run return run function rlk:player/dodge/speed3
 execute if score #dgMv cb matches 4 run return run function rlk:player/dodge/speed4

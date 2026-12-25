@@ -9,7 +9,7 @@
 #   node tools/build_player_rig.mjs --datapack . --resourcepack <RP>   (also writes char/motion/**, char/cine/**: run it
 #                                                                       after editing tools/player_motion/** or the rig builders)
 #   node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>
-# and the RP halves of build_mboss_hr_fx.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py / build_dialogue.py / build_skip.py / build_post_fx.py (--resourcepack <RP>),
+# and the RP halves of build_mboss_hr_fx.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py / build_dialogue.py / build_skip.py / build_post_fx.py / build_skin_room.py (--resourcepack <RP>),
 # build_bossbar.py (needs --resourcepack; it ALSO writes the datapack's bossui/**: run it instead of editing bossui/ by hand),
 # build_fade.py (paints the pointer with pointer_paint.py: numpy), build_blank_tex.py.
 # Each generator's output goes to one log file, shown only on failure. Log dir: $RLK_REGEN_LOGDIR (default: mktemp in $TMPDIR).
@@ -40,6 +40,8 @@ run tools/build_skill_fx.py
 run tools/build_dialogue.py
 # the skip prompt of the cutscenes: view/skip/** (datapack only here; its font with --resourcepack, the shader with build_player_hud.py)
 run tools/build_skip.py
+# the white room of the skins: settings/room/slide/**, figs, and the check of the numbers it shares with the hand-written commands (the resource-pack half with --resourcepack)
+run tools/build_skin_room.py
 # the post effects the datapack puts on (/posteffect add ... rlk:<name>): every one is in the registry (the resource-pack half with --resourcepack)
 run tools/build_post_fx.py --check
 if ! wait $FPID; then echo "FAILED: tools/build_field.py"; tail -20 "$FLOG"; fail=1; fi; rm -f "$FLOG"

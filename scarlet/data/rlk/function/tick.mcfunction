@@ -9,6 +9,8 @@ execute store result score #pcount tmp if entity @a[tag=player]
 execute if score #pcount tmp matches 2.. as @a[tag=player] run function rlk:player/swing/release
 # 연출 카메라에 잡혀 있던 플레이어(mboss/cam/hold, 태그 rlk_mb_camh)도 이 길에서는 아래 줄이 돌지 않으므로 여기서 풀어 준다
 execute if score #pcount tmp matches 2.. as @a[tag=rlk_mb_camh] run function rlk:mboss/cam/release
+# 흰 방(settings/room/**)에 있던 플레이어도: 아래 줄들이 돌지 않으므로 여기서 돌려보낸다
+execute if score #pcount tmp matches 2.. as @a[tag=player] if score @s dthP matches 5.. at @s run function rlk:settings/room/finish
 execute if score #pcount tmp matches 2.. run tag @a[tag=player] remove player
 execute if score #pcount tmp matches 2.. run return 0
 # 전투 개편 C: 입력 앞 단계. 이번 틱의 모든 피격(아바타의 바닐라 피격 · 보스)보다 먼저 패링 키 · 닷지 키와
@@ -38,7 +40,10 @@ execute unless entity @a[tag=player,limit=1] if entity @e[tag=rlk_view,limit=1] 
 execute as @a[tag=player] run function rlk:player/tick
 # round D (레인 DS): 사망 연출(player/death/*) — 누군가 연출 중일 때만(#dthOn tmp 1~: player/death/start 가 켜고 cleanup 이 끈다)
 execute if score #dthOn tmp matches 1.. as @a[tag=player] at @s run function rlk:player/death/tick
-function rlk:combat/text_tick
+# 설정(rlk:settings): 채팅에서 누른 글 · 60초 뒤 명령의 답 되돌리기 · 흰 방
+execute as @a[tag=player,scores={rlkSet=1..}] at @s run function rlk:settings/click
+execute if score #setQ tmp matches 1.. run function rlk:settings/quiet
+execute if score #wdOn tmp matches 1.. as @a[tag=player] at @s run function rlk:settings/room/tick
 
 # 흐름(flow/tick): 맵 짓기 대기 · 처음 자리 · 공터(관문 · 자리 표시 몹 · 안내 글) · 수련 검객의 타격 · 경기장 입구 · 홍련전 감시 · 클리어.
 # 몹 처리보다 먼저: 이번 틱에 소환한 자리 표시 몹이 바로 아래 줄에서 팩의 몹이 된다(mob/setup)
@@ -56,6 +61,8 @@ scoreboard players add #aggT tmp 1
 execute if score #aggT tmp matches 10.. run scoreboard players set #aggT tmp 0
 execute if score #aggT tmp matches 0 as @e[tag=rlk_mob,tag=!rlk_pet] unless entity @s[x=-192,dx=1280,y=120,dy=400,z=-192,dz=960] run function rlk:mob/outside
 execute if score #aggT tmp matches 0 as @e[tag=rlk_mob] run function rlk:mob/aggro_keep
+# 12-24g 부터 대미지 숫자를 쓰지 않는다: 숫자가 떠 있을 때 저장된 예전 월드에 남은 것을 지운다
+execute if score #aggT tmp matches 0 run kill @e[type=minecraft:text_display,tag=dmgText]
 # 퍼펙트 패링의 멈춤(5틱) 중에 월드가 닫히면 세워 둔 몹이 NoAI 인 채로 저장된다: 다시 읽힌 뒤 0.5초 안에 푼다
 execute if score #aggT tmp matches 0 unless score #btHeld cb matches 1 as @e[tag=rlk_bt_noai] run function rlk:player/def/beat/mob_free
 # 체력바 정리: 몹 또는 체력바가 존재할 때만

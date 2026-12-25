@@ -3,8 +3,5 @@
 # The aim lets go of the body: it looks where it goes.
 scoreboard players set @s vAimT 0
 scoreboard players set #lk view 0
-execute unless score #dgMv cb matches 3 run return run function rlk:char/motion/go/dash
-execute store result storage rlk:pm face.dx double 0.01 run scoreboard players get @s dashUX
-execute store result storage rlk:pm face.dz double 0.01 run scoreboard players get @s dashUZ
-function rlk:char/motion/face with storage rlk:pm face
-function rlk:char/motion/go/dash_l
+execute if score #dgMv cb matches 3 run return run function rlk:char/motion/dash_w
+function rlk:char/motion/go/dash

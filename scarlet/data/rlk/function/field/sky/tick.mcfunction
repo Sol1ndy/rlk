@@ -7,8 +7,8 @@ execute unless entity @a run return 0
 execute as @a[limit=1,sort=arbitrary] store result score #fz field run data get entity @s Pos[2]
 execute if score #fz field matches ..62 run function rlk:field/sky/arena
 execute if score #fz field matches 63.. run function rlk:field/sky/valley
-# the black room after a death (player/death, dthP 2 ..): a black sky and nothing in the air, whatever the arena looks like
-execute if entity @a[scores={dthP=2..}] run scoreboard players set #fieldSkyT field 498000
+# the black room after a death (player/death, dthP 2 and 3): a black sky and nothing in the air, whatever the arena looks like. (5 .. 7 = the white room of the skins: settings/room)
+execute if entity @a[scores={dthP=2..3}] run scoreboard players set #fieldSkyT field 498000
 # once a second, near the arena: the cards of its sky stand (rlk:field/cards/ensure)
 scoreboard players add #fcT field 1
 execute if score #fcT field matches 20.. if score #fz field matches ..150 run function rlk:field/cards/ensure

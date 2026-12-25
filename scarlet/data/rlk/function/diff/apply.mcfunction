@@ -1,0 +1,41 @@
+# 난이도에서 나오는 수를 모두 만드는 한 곳 (실행자 없음; load · diff/set). 난이도 #lv opt: 0 쉬움 · 1 보통 · 2 어려움 · 3 극한. 월드에 남고, 아직 없으면 보통
+execute unless score #lv opt matches 0..3 run scoreboard players set #lv opt 1
+
+# ===== 보통의 값(조절 지점) =====
+# 받는 피해(%): 방어 뒤에 곱한다(player/take_damage) · 주는 피해(%): 그로기 보너스 뒤에 곱한다(combat/apply_mods)
+scoreboard players set #stIn tmp 228
+scoreboard players set #stOut tmp 100
+# 패링 창(F 를 받은 틱 = 0): #parW3 틱 미만 = 3단계(퍼펙트), #parW2 미만 = 2단계, #parW1 미만 = 1단계, 그 뒤 = 실패
+scoreboard players set #parW3 tmp 4
+scoreboard players set #parW2 tmp 7
+scoreboard players set #parW1 tmp 11
+# 닷지 창(누른 틱 = 0): #dgPW 틱 미만에 맞을 공격 = 퍼펙트 닷지(모든 적), #dgLW 틱 미만 = 일반 몹 · 정예(#dgLooseC: load)만 회피
+scoreboard players set #dgPW tmp 4
+scoreboard players set #dgLW tmp 8
+
+# ===== 난이도의 차이(보통 = 100 %) =====
+# 받는 피해: 160 · 228 · 274 · 296 % / 주는 피해: 130 · 100 · 100 · 100 % (반올림)
+scoreboard players set #lvIn opt 100
+execute if score #lv opt matches 0 run scoreboard players set #lvIn opt 70
+execute if score #lv opt matches 2 run scoreboard players set #lvIn opt 120
+execute if score #lv opt matches 3 run scoreboard players set #lvIn opt 130
+scoreboard players operation #stIn tmp *= #lvIn opt
+scoreboard players add #stIn tmp 50
+scoreboard players operation #stIn tmp /= #100 tmp
+scoreboard players set #lvOut opt 100
+execute if score #lv opt matches 0 run scoreboard players set #lvOut opt 130
+scoreboard players operation #stOut tmp *= #lvOut opt
+scoreboard players add #stOut tmp 50
+scoreboard players operation #stOut tmp /= #100 tmp
+# 어려움 · 극한: 창이 모두 1틱씩 좁다
+execute if score #lv opt matches 2.. run scoreboard players remove #parW3 tmp 1
+execute if score #lv opt matches 2.. run scoreboard players remove #parW2 tmp 1
+execute if score #lv opt matches 2.. run scoreboard players remove #parW1 tmp 1
+execute if score #lv opt matches 2.. run scoreboard players remove #dgPW tmp 1
+execute if score #lv opt matches 2.. run scoreboard players remove #dgLW tmp 1
+# 쉬움에만: 패링할 수 있는 타격 7틱 전의 소리(boss/scarlet/fx/snd/parry_cue). 금빛 별은 어디에나 있다
+scoreboard players set #cue opt 0
+execute if score #lv opt matches 0 run scoreboard players set #cue opt 1
+# 극한: 평타 2타는 베타 에너지를 주지 않는다(4타와 퍼펙트 패링만: combat/landed)
+scoreboard players set #en2 opt 1
+execute if score #lv opt matches 3 run scoreboard players set #en2 opt 0

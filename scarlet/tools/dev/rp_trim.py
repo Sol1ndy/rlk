@@ -34,8 +34,10 @@ VANILLA = [
     ('atlases/items.json', '아이템 그림의 목록(남는 모델이 쓰는 그림만 남긴다)'),
     ('shaders/core/text.[vf]sh', 'HUD 를 화면 구석으로 옮기고 관전자 메뉴의 글자를 지운다. 사망 화면을 고정하고 가상 마우스 포인터를 그린다'),
     ('shaders/core/item.[vf]sh', '홍련의 빛나는 몸: 램프의 그늘을 받지 않고, 흩어질 때 알갱이로 부서진다. 퍼펙트 닷지의 진홍. 사망 화면을 고정한다'),
+    ('shaders/core/gui.vsh', '스킨을 고르는 흰 방에서만 채팅에 남은 줄의 어두운 띠를 그리지 않는다'),
     ('shaders/core/position_tex_color.fsh', '사망 화면에서만 화면 구석의 어두운 테두리를 뺀다(가상 마우스 포인터가 구석에서 어두워지지 않게)'),
     ('lang/*.json', '비운 글: 탈것 안내(플레이어는 늘 좌석에 앉아 있다) · 관전자 메뉴(컷신의 카메라)'),
+    ('sounds.json', '비운 소리 하나(block.stone.hit): 흰 방에서 누르고 있는 동안 클라이언트가 방벽을 두드리는 소리를 낸다(tools/build_skin_room.py)'),
     ('textures/gui/sprites/hud/*', '투명한 바닐라 HUD: 이 게임의 HUD 가 대신한다(heart/vehicle_* 는 타고 있는 좌석의 체력)'),
     ('textures/gui/sprites/spectator/*', '투명한 관전자 메뉴의 그림(컷신 중에 숫자 키를 누르면 뜬다)'),
     ('textures/environment/celestial/moon/new_moon.png', '투명한 그믐달: 전장의 하늘은 늘 그믐이고 달은 글리프 카드다(바닐라 그믐달은 하늘 꼭대기에 네모난 자국으로 보인다)'),
@@ -494,7 +496,7 @@ def vanilla(pack):
                 pack.blockstate(rel)
             elif kind == 'shaders':
                 pack.source(rel, '바닐라 덮어쓰기')
-            elif p.startswith(PLAIN) or kind == 'atlases':
+            elif p.startswith(PLAIN) or kind in ('atlases', 'sounds.json'):
                 pack.keep.add(rel)
             else:
                 unknown.append(rel)

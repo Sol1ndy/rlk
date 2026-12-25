@@ -7,6 +7,8 @@ execute as @e[tag=atkStrike] if score @s intOwner = #mypid tmp run function rlk:
 function rlk:combat/buffer
 scoreboard players set #want tmp 1
 execute if score @s devMode matches 1 run scoreboard players set #want tmp 0
+# 흰 방에서는 치운다: 누르고 있기를 방벽으로 읽는다(settings/room/hold)
+execute if score @s dthP matches 6.. run scoreboard players set #want tmp 0
 execute if score #want tmp matches 0 as @e[tag=atkBlock] if score @s intOwner = #mypid tmp run kill @s
 execute if score #want tmp matches 0 as @e[tag=atkStrike] if score @s intOwner = #mypid tmp run kill @s
 execute if score #want tmp matches 0 run return 0

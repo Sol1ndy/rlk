@@ -14,10 +14,10 @@
 //
 // Writes (owned, rebuilt from scratch on every run)
 //   DP  data/rlk/function/char/cine/**            spawn, play {clip}, tick, face {yaw}, stop + the compiled clips
-//   RP  assets/rlk/textures/skin/lumine.png      copied from tools/player_motion/cine/skin/lumine.png (her profile texture)
-//       assets/rlk/{models/item,items}/player_motion/lumine/<part>.json   (bodyModels())
+//   RP  assets/rlk/textures/skin/<k>.png         the skins of tools/player_motion/cine/skin/skins.json (k = rapi, 2b, eve), copied from beside it
+//       assets/rlk/{models/item,items}/player_motion/<k>/<part>.json   and items/player_motion/<k>/figure.json (bodyModels())
 //       assets/rlk/items/player_motion/weapons/cine_sword.json   (the `sword` model: 0 new atlas px)
-//       items-atlas entry rlk:skin/lumine (added once)
+//       items-atlas entries rlk:skin/<k> (added once; those of a skin that is no longer in the list are taken out)
 //   tools/player_motion/cine/<clip>.json          the solved clips in the player_motion format (generated: edit clips.mjs)
 //   tools/player_motion/cine/manifest.json        per clip the length and, per tick, the root shift, the blade's hilt and
 //                                                 tip and both hands in the stage frame (+ calls, tags, contacts, checks);
@@ -39,7 +39,7 @@
 // together with the snap (two server ticks read in one client tick; both in one server tick after a test command) replaced
 // the snap: the parts then drifted from their OLD pose for the whole segment (the sword through her face for the 25 ticks of
 // the blade lock; up to 99 ticks after the skip of the intro).
-// `handback` of a clip: from its first tick on the actor stands in the first pose of the play rig's stance (tools/player_motion/lumine/moves.mjs), checked
+// `handback` of a clip: from its first tick on the actor stands in the first pose of the play rig's stance (tools/player_motion/avatar/moves.mjs), checked
 // here: the play rig takes its place in the picture without a cut (mboss/cam/still, mboss/cam/ready). `back`: the tick from which on the sword hangs on its
 // back as it does in play (the manifest's hilt, tip and pommel are the hand's all the same).
 // `cuts` of a clip (ticks at which the picture cuts and the actor stands somewhere else): every part snaps to the pose of the
@@ -48,18 +48,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {Tracks, solve, frames, points, lowest, bladeInBody, SWORD, HIP_Y} from './player_motion/cine/lib.mjs';
 import {CLIPS, IDLE_CHANNELS, CONTACT, LIMIT, MUTUAL, herTrack} from './player_motion/cine/clips.mjs';
-import {build as playMoves, BACK} from './player_motion/lumine/moves.mjs';
+import {build as playMoves, BACK} from './player_motion/avatar/moves.mjs';
 import {len, sub, slerp, lerp} from './mboss_rig_math.mjs';
 // the angle between two rotations in degrees (the written quaternions are rounded: normalised here)
 const qAngle = (a, b) => { const d = Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]) / (Math.hypot(...a) * Math.hypot(...b)); return 2 * Math.acos(Math.min(1, d)) * 180 / Math.PI; };
 
-// Lumine is the only character (#charN 1).
-export const CINE_CHARS = [                      // #charN -> the part models' folder and the skin
-  {n: 1, id: 'lumine', key: 'lumine', skin: 'lumine', rig: false},
-];
-const NEW_SKINS = CINE_CHARS.filter(c => !c.rig).map(c => 'rlk:skin/' + c.skin);
-// The skins the item atlas does not have yet (added once: the entry order is the same on every run).
+// The skins one can choose (settings/skin/set): n = #skin opt = #charN tmp, k = the folder of the part models and the skin's picture. The same table is read by
+// tools/build_skin_room.py; char/load_cur says the same (checked there).
+export const SKINS = JSON.parse(fs.readFileSync(new URL('./player_motion/cine/skin/skins.json', import.meta.url), 'utf8'));
+const NEW_SKINS = SKINS.map(s => 'rlk:skin/' + s.k);
+// The skins the item atlas does not have yet (added once: the entry order is the same on every run); a skin that is gone leaves it.
 export function cineAtlas(atlas) {
+  atlas.sources = atlas.sources.filter(s => !(s.type === 'minecraft:single' && s.resource.startsWith('rlk:skin/') && !NEW_SKINS.includes(s.resource)));
   for (const resource of NEW_SKINS) if (!atlas.sources.some(s => s.type === 'minecraft:single' && s.resource === resource && !s.sprite)) atlas.sources.push({type: 'minecraft:single', resource});
 }
 
@@ -101,11 +101,13 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   const errors = [], warns = [];
   const fail = (what, list) => { if (list.length) (allow ? warns : errors).push(`${what} (${list.length}): ${list.slice(0, 8).join('; ')}${list.length > 8 ? '; ...' : ''}`); };
 
-  // ---- resource pack: Lumine's skin, her part models, the one sword --------------------------------------------------------
+  // ---- resource pack: the skins, their part models, the one sword (own output only: what was written for a skin that is gone goes) ---------
   const assets = path.join(rpRoot, 'assets/rlk');
   fs.mkdirSync(path.join(assets, 'textures/skin'), {recursive: true});
-  fs.copyFileSync(path.join(cineDir, 'skin/lumine.png'), path.join(assets, 'textures/skin/lumine.png'));
-  for (const c of CINE_CHARS) if (!c.rig) bodyModels(c.key, c.skin);
+  const old = (dir, keep) => { for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (!keep.includes(f)) fs.rmSync(path.join(dir, f), {recursive: true}); };
+  old(path.join(assets, 'textures/skin'), ['blank.png', ...SKINS.map(s => s.k + '.png')]);
+  for (const kind of ['models/item', 'items']) old(path.join(assets, kind, 'player_motion'), ['weapons', ...SKINS.map(s => s.k)]);
+  for (const s of SKINS) { fs.copyFileSync(path.join(cineDir, `skin/${s.k}.png`), path.join(assets, `textures/skin/${s.k}.png`)); bodyModels(s.k); }
   put(path.join(assets, 'items/player_motion/weapons/cine_sword.json'), JSON.stringify({model: {type: 'minecraft:model', model: 'rlk:item/player_motion/weapons/sword'}}, null, 2));
 
   // ---- the display transform of a pose (the player rig's transform(): the sword in the hand at scale 1, or on the back) -----
@@ -135,7 +137,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     objective: OBJ, fake_players: {tick: '#cavT', clip: '#cavC', shown: '#cavP', rearm: '#cavR', wait: '#cavW', face: '#cavF', face_yaw: '#cavFy', char: '#cavCh'},
     storage: 'rlk:cine',
     calls: {spawn: `${NS}/spawn`, play: `${NS}/play {clip:"<id>"}`, tick: `${NS}/tick`, face: `${NS}/face {yaw:<deg>}`, stop: `${NS}/stop`},
-    characters: CINE_CHARS.map(c => ({n: c.n, id: c.id, models: `rlk:player_motion/${c.key}/<part>`, skin: 'rlk:skin/' + c.skin, rig: c.rig})),
+    characters: SKINS.map(s => ({n: s.n, id: s.k, models: `rlk:player_motion/${s.k}/<part>`, skin: 'rlk:skin/' + s.k, rig: false})),
     sword: {model: 'rlk:player_motion/weapons/cine_sword', of: 'rlk:item/player_motion/weapons/sword', scale: 1, hilt_to_tip: +SWORD.tip.toFixed(4), hilt_to_pommel: +(-SWORD.pommel).toFixed(4), blade_root: SWORD.root, left_hand: SWORD.left},
     hip_y: HIP_Y, height: 2, sync_grid: GRID, limit: LIMIT, contact: CONTACT, mutual: MUTUAL, clips: {}, checks: {},
   };
@@ -343,19 +345,17 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   const partTags = n => JSON.stringify(['rlk_room', 'rlk_mb_aux', TAG.part, 'rlk_cine_' + n]);
   const summon = (n, i, item) => `summon minecraft:item_display ~ ~ ~ {UUID:${UUID_INTS(i)},Tags:${partTags(n)},billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:2f,shadow_radius:0f,brightness:{block:13,sky:15},transformation:${nbt(written(rest[n]))},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"${item}"}}}`;
   fn('spawn', ['# The cutscene actor. @s = the player, at the stage marker, rotated as the stage (hr_design.md §5.3). The root and the 11',
-    '# displays in the avatar\'s idle pose with the current character\'s skin and the one sword; the avatar\'s rig hidden. Called again it',
+    '# displays in the avatar\'s idle pose with the skin she wears (rlk:chars cur.k: char/load_cur) and the one sword; the avatar\'s rig hidden. Called again it',
     '# only moves the actor to the new stage.',
     `scoreboard objectives add ${OBJ} dummy`,
     `execute ${PARTS.map((n, i) => `if entity ${UUID(i)}`).join(' ')} if entity ${ROOT} if score #cavCh ${OBJ} = #charN tmp run return run function ${NS}/place`,
     `function ${NS}/clear`,
     `summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","${TAG.root}"]}`,
-    `data modify storage rlk:cine sp set value {k:"${CINE_CHARS[0].key}"}`,
-    ...CINE_CHARS.slice(1).map(c => `execute if score #charN tmp matches ${c.n} run data modify storage rlk:cine sp.k set value "${c.key}"`),
-    `function ${NS}/parts with storage rlk:cine sp`,
+    `function ${NS}/parts with storage rlk:chars cur`,
     `scoreboard players operation #cavCh ${OBJ} = #charN tmp`,
     `scoreboard players set #cavP ${OBJ} -99`, `scoreboard players set #cavR ${OBJ} -1`, `scoreboard players set #cavW ${OBJ} 0`, `scoreboard players set #cavF ${OBJ} 0`,
     `function ${NS}/place`]);
-  fn('parts', ['# Internal (macro k = the character\'s part folder): the 11 displays at the execution position.',
+  fn('parts', ['# Internal (macro k = the skin\'s part folder): the 11 displays at the execution position.',
     ...PARTS.map((n, i) => (n === 'weapon' ? summon(n, i, 'rlk:player_motion/weapons/cine_sword') : '$' + summon(n, i, `rlk:player_motion/$(k)/${n}`)))]);
   fn('place', ['# Internal: the root and the parts to the execution position and yaw; the avatar hidden.',
     `execute rotated ~ 0 run tp ${ROOT} ~ ~ ~ ~ 0`, `execute rotated ~ 0 run tp ${PARTSEL} ~ ~ ~ ~ 0`,
@@ -396,10 +396,10 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     `execute as @e[type=minecraft:item_display,tag=rlk_pm,tag=${TAG.hidden}] run data merge entity @s {view_range:1.5f}`,
     `execute if entity @e[tag=rlk_av,tag=${TAG.hidden},limit=1] run effect clear ${AV} minecraft:invisibility`,
     `tag @e[tag=${TAG.hidden}] remove ${TAG.hidden}`,
-    'data remove storage rlk:cine sp', 'data remove storage rlk:cine face',
+    'data remove storage rlk:cine face',
     `scoreboard objectives remove ${OBJ}`]);
   if (debugDp) {
-    for (const c of CINE_CHARS) dbgPut(`cine_dbg/spawn_${c.id}`, PARTS.map((n, i) => summon(n, i, n === 'weapon' ? 'rlk:player_motion/weapons/cine_sword' : `rlk:player_motion/${c.key}/${n}`)));
+    for (const s of SKINS) dbgPut(`cine_dbg/spawn_${s.k}`, PARTS.map((n, i) => summon(n, i, n === 'weapon' ? 'rlk:player_motion/weapons/cine_sword' : `rlk:player_motion/${s.k}/${n}`)));
     if (!fs.existsSync(path.join(debugDp, 'pack.mcmeta'))) fs.copyFileSync(path.join(dpRoot, 'pack.mcmeta'), path.join(debugDp, 'pack.mcmeta'));
   }
   manifest.checks.warnings = warns;

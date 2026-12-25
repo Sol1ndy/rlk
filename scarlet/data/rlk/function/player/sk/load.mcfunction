@@ -28,23 +28,24 @@ scoreboard players set #c32 sk 240
 scoreboard players set #c41 sk 150
 scoreboard players set #c42 sk 150
 scoreboard players set #c43 sk 240
-# 버스트: 퍼니싱 엣지 / 라이징 브레이크 / 오버 드라이브의 한 바퀴 / 템페스트의 검광 하나(열 번) · 마지막 타
+# 버스트: 퍼니싱 엣지 / 라이징 브레이크 / 오버 드라이브의 한 바퀴 / 템페스트의 검광 하나(열 번) · 마지막 타(12-24g 에 -30 %, 사용자: 110 · 1300 에서. 다 맞으면 526 → 370)
 scoreboard players set #c51 sk 900
 scoreboard players set #c52 sk 1200
 scoreboard players set #c53 sk 250
-scoreboard players set #c54 sk 110
-scoreboard players set #c55 sk 1300
+scoreboard players set #c54 sk 78
+scoreboard players set #c55 sk 910
 # 오버 드라이브: 도는 틱(20초) · 근접 피해(%) · 평타가 더 빨라지는 몫(%)
 scoreboard players set #odL sk 400
 scoreboard players set #odD sk 135
 scoreboard players set #odS sk 35
-# 템페스트의 회복(최대 체력의 천분율): 검광 하나(열 번) · 마지막 타. 다 맞으면 10.5 %(12-24e 에 0.3배: 그 전은 30 · 50)
-scoreboard players set #hl1 sk 9
-scoreboard players set #hl2 sk 15
+# 템페스트의 회복(최대 체력의 만분율): 검광 하나(열 번) · 마지막 타. 다 맞으면 15.75 %(12-24g 에 1.5배. 12-24e 는 10.5 %, 그 전은 35 %)
+scoreboard players set #hl1 sk 135
+scoreboard players set #hl2 sk 225
 # 슈퍼아머 동안 받는 피해(%)
 scoreboard players set #saDmg sk 50
-# 누워 있는 시간(틱): 지나면 천천히 일어난다. 스페이스바는 그 전에 언제든 / 작은 적이 누워 있는 시간
+# 누워 있는 시간(틱): 지나면 천천히 일어난다. 스페이스바는 누운 지 #kdUp 틱부터 언제든(맞은 지 14 + #kdUp 틱) / 작은 적이 누워 있는 시간
 scoreboard players set #kdLie sk 100
+scoreboard players set #kdUp sk 2
 scoreboard players set #kdMob sk 60
 # 입력(틱): 우클릭과 숫자가 이 안에 함께 눌리면 그 스킬(#inAf; 순서는 상관없다) · 지금 나갈 수 없는 요청을 기억하는 틱(#inBf)
 scoreboard players set #inAf sk 10

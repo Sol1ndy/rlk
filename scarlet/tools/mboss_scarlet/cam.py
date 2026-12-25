@@ -25,6 +25,7 @@ viewpoint ("eye"); the entity is always eye + 4 * forward.
 - The way back into play (12-24f; no black): the last move of a scene that hands back is Track.home(t0, t1): it ends in the
   picture the player has right after the release (the F5 seat's lens over the avatar, who stands where the actor stands and as the
   actor stands: mboss/cam/home, still, ready), at rest for the last ticks of the lock. seq.write adds the lines of the hand-over.
+  A scene that closes in black (the ending) is cut there under the black instead: Track.home_cut(t).
 - A new camera reaches the client with the pose of its summon: Track.spawn() makes each one where its first shot puts it
   (mboss/cam/spawn_at: the rotation in the summon NBT).
 
@@ -274,6 +275,21 @@ class Track:
             s.moves.append((a, b, ea, eb, la, lb, 'l', 'home'))
             s.keys.append(Key(a, b, eb, lb, b - a, home=frame if b == end else None))
         self.back = (t1, frame, int(bool(back)))
+        return s
+
+    def home_cut(self, t, cam, frame='ST', back=False, name='home'):
+        """The way home of a scene that ends under a cover: at t, while nothing of the picture is to be seen, the lens is cut into the player's own view
+        (HOME_EYE / HOME_LOOK at the origin of `frame`). It ends like home(): HOME_RISE a tick up to the release. back: the actor has the sword on
+        its back by then."""
+        end = self.t_end
+        assert self.back is None and end - 4 <= t <= end - 2, (self.seq, t, end)
+        low = HOME_RISE * (end - t)
+        eye, look = ((frame, p[0], p[1] - low, p[2]) for p in (HOME_EYE, HOME_LOOK))
+        e1, l1 = (frame, *HOME_EYE), (frame, *HOME_LOOK)
+        s = self.cut(t, cam, eye, look, name, clamp=False)
+        s.moves.append((t, end, eye, e1, look, l1, 'l', 'home'))
+        s.keys.append(Key(t, end, e1, l1, end - t, home=frame))
+        self.back = (t, frame, int(bool(back)))
         return s
 
     def hand(self, t, eye, look):

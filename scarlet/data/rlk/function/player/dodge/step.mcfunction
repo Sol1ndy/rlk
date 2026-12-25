@@ -5,10 +5,12 @@ execute if entity @e[tag=rlk_bodyr,limit=1] unless score #dgSp tmp matches 0 at 
 execute if entity @e[tag=rlk_bodyr,tag=rlk_mb_mv,limit=1] unless score #dgSp tmp matches 0 at @e[tag=rlk_body,limit=1] unless entity @e[tag=rlk_bodyr,distance=..3] if entity @e[tag=rlk_bodyr,distance=..12] run function rlk:player/dodge/body
 scoreboard players operation #subx tmp = @s dashDX
 scoreboard players operation #subx tmp *= #dgSp tmp
+scoreboard players add #subx tmp 2000
 scoreboard players operation #subx tmp /= #1000 tmp
 scoreboard players operation #subx tmp /= #st4 tmp
 scoreboard players operation #subz tmp = @s dashDZ
 scoreboard players operation #subz tmp *= #dgSp tmp
+scoreboard players add #subz tmp 2000
 scoreboard players operation #subz tmp /= #1000 tmp
 scoreboard players operation #subz tmp /= #st4 tmp
 execute store result storage rlk:dm dx double 0.001 run scoreboard players get #subx tmp

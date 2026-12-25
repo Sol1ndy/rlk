@@ -62,6 +62,13 @@ scoreboard players set #skf hr 0
 scoreboard players set #kd hr 0
 scoreboard players set #kdRe hr 0
 scoreboard players set #kda hr 0
+scoreboard players set #kdm hr 0
+scoreboard players set #kds hr 0
+scoreboard players set #kdx0 hr 0
+scoreboard players set #kdy0 hr 0
+scoreboard players set #kdz0 hr 0
+scoreboard players set #kdx1 hr 0
+scoreboard players set #kdz1 hr 0
 scoreboard players set #ai_d2 hr 0
 scoreboard players set #ai_mv hr 0
 scoreboard players set #ai_pht hr 0

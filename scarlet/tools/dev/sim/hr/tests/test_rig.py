@@ -2,7 +2,7 @@
 """test_rig.py [--dp ROGUELIKE] [--rp RP] [--rebuild] [-v] — the S2a suite of the 홍련 (Scarlet) rig (run from HR/tests, outside the
 datapack; S2b takes it over with the manifest, api.HANDOVER).
 
-  manifest   api.check_manifest (29 parts in order, the 56 clips with identical len / loop / events / ids, anchors, looks, calls),
+  manifest   api.check_manifest (29 parts in order, the 58 clips with identical len / loop / events / ids, anchors, looks, calls),
              parents / re-parent table == api, the fight clips authored (S2a / lane H1c) and the 8 cine clips (lane H2c), UUIDs, every
              api.RIG_CALLS + play / start per clip + face/set exist, function references, objectives hrRig* only, no negative
              add / remove literals, lowercase ids, budgets (atlas <= 0.15 M px, elements at rest <= 6 500)
@@ -157,7 +157,7 @@ try:
     check('manifest: api.check_manifest (parts, 47 clips len / loop / events / ids, anchors, looks, calls)', True)
 except AssertionError as e:
     check('manifest: api.check_manifest', False, str(e))
-NCLIPS = 56          # the rebuilt contract (hr_design §8.2): 8 of the cutscenes, 12 fight clips of lane H1c, 36 of S2a
+NCLIPS = 58          # the rebuilt contract (hr_design §8.2): 9 of the cutscenes, 13 fight clips of lane H1c, 36 of S2a
 check(f'manifest: {NCLIPS} clips ({len(MAN["clips"])})', len(MAN['clips']) == NCLIPS == len(api.CLIPS))
 check('manifest: parents == api.PARENTS', {p['name']: p['parent'] for p in MAN['parts']} == dict(api.PARENTS))
 check('manifest: the re-parent table == api.REPARENT', {(r['part'], r['look']): r['parent'] for r in MAN['reparent']} == dict(api.REPARENT))
@@ -1705,7 +1705,7 @@ if SUPT and DIMS and SKEL:
         # when it is played
         def glide_in():
             first = {k_: re.findall(r'rig/play/(\w+)', (RIG.parent / 'p' / k_ / 'start.mcfunction').read_text())[0] for k_ in api.P1 + api.P2 if k_ not in ('a8', 'a13')}
-            GL = {*first.values(), 'backstep', 'grog_in'}
+            GL = {*first.values(), 'backstep', 'grog_in', 'kd_fly'}
             gi = {c_: v['glide_in'] for c_, v in MAN['clips'].items() if v.get('glide_in')}
             check(f'glide in: the clips that can follow the glide have a way in from it ({", ".join(f"{c_} {n_}" for c_, n_ in gi.items())} t)',
                   set(gi) == set(GL), str(sorted(set(gi) ^ set(GL))))
