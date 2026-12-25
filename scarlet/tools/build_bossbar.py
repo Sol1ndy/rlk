@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The boss bar at the top of the screen, drawn like the player's corner HUD (사용자 12-25: 「보스 체력바랑 플레이어 체력바 디자인 좀 맞춰봐. 숫자
-표기는 없어도됨」): the HP is three rows of small white squares, dim where it is gone, red for a moment where it has just been lost; under
+표기는 없어도됨」, 「보스 체력바 위에 보스 이름 있어야할듯」): over it, in the middle, the boss's name between two marks of four squares, as in the game
+this fight comes from; the HP is three rows of small white squares, dim where it is gone, red for a moment where it has just been lost; under
 it the gauge (홍련's 궁극기 게이지: five groups of violet squares); under that the balance row, which tools/build_balance.py makes with the
-same squares and marks. No numbers, no name.
+same squares and marks. No numbers.
 
     python3 tools/build_bossbar.py [--datapack <pack root>] [--resourcepack <unpacked resource pack>]
 
@@ -13,6 +14,8 @@ tools/build_player_hud.py: brightness and colour from its PALETTE, soft edges, i
 How the line lies: the client centres a bar's text by its width and draws the second bar's (rlk:mboss_state) at 22 GUI px, so a glyph
 whose top is to be T px under the screen's upper edge has the ascent LINE - T. Every part of the line ends where it began; the last one
 moves on by BAR, the width the client centres. The balance row comes after it, goes back by BAR and ends where it began.
+  name    `name` of the boss in tools/mboss_registry.json (none = nothing over the bar): one picture, NAME_W x NAME_H px, the letters of the subtitles
+          (tools/talk/talk.ttf; needs Pillow)
   HP      a square of SQ px every PITCH px, ROWS high, COLS wide; a column fills from below, the columns from the left (as the player's)
   gauge   SEGS groups of SEG_COLS columns, one column free between them, two rows
 Whole columns come as pieces of 16, 8, 4, 2 and 1 columns: a piece of w columns is 3 w - 1 px wide and its advance is 3 w, so the pieces
@@ -23,7 +26,8 @@ Datapack: data/rlk/function/bossui/**. A boss calls every tick, as itself, with
   #buSub #buSubMax #buSubCol bu the gauge (#buSubCol 0 = none)
   function rlk:bossui/draw
 and shows storage rlk:bu line: bossbar set <id> name {nbt:"line[]",storage:"rlk:bu",interpret:true,separator:""}
-The line is one component whose parts are PARTS; only the part that changed is written (#hN #hT #hS bu = what was drawn last). The red
+The line is one component whose parts are PARTS; only the part that changed is written (#hN #hT #hS bu = what was drawn last, #hW bu = whose name:
+#mbId mb, the number of the boss). The red
 squares are kept on the boss (buTrail = their end, buLast, buT), so a new boss starts without them.
 """
 import argparse
@@ -46,17 +50,19 @@ SEGS, SEG_COLS, SUB_ROWS = 5, 13, 2
 assert SEGS * SEG_COLS + SEGS - 1 == COLS
 SUB_N = SEGS * SEG_COLS
 HP_H, SUB_H = ROWS * PITCH - 1, SUB_ROWS * PITCH - 1
-TOP = {'hp': 17}                            # the rows' upper edges under the screen's upper edge
+TOP = {'hp': 17, 'name': 2}                 # the rows' upper edges under the screen's upper edge
 TOP['sub'] = TOP['hp'] + HP_H + GAP
 TOP['bal'] = TOP['sub'] + SUB_H + GAP       # the balance row (tools/build_balance.py)
-PLATE = (254, 50, 13, .5)                   # the soft dark ground: width, height, px above the HP's row, darkness; even behind the whole cluster, soft only outside of it
+PLATE = (254, 62, 25, 13, .5)               # the soft dark ground: width, height, px above the HP's row, px of its soft edge above and below, darkness; even behind the whole cluster
+NAME_W, NAME_H = 64, 13                     # the cell of the name
+NAME_SIZE, NAME_TRACK, NAME_GAP = 10.5, 2.5, 7      # the letters' size, the room between them, from the letters to the marks (px)
 HOLD, STEP = 12, 3                          # what has been lost stays red for HOLD ticks, then goes by STEP squares a tick (player/hud/tick)
 DIM, DIM_SUB = 62, 92                       # the brightness of an empty square of the HP and of a gauge (as in the player's HUD)
 PIECES = (16, 8, 4, 2, 1)
 SPACES = (256, 128, 64, 32, 16, 8, 4, 2, 1)
 BASE = 0xE400
 FONT = 'rlk:bossbar'
-PARTS = ('plate', 'hp_e', 'hp_t', 'hp_f', 'sub_e', 'sub_f', 'width')
+PARTS = ('plate', 'name', 'hp_e', 'hp_t', 'hp_f', 'sub_e', 'sub_f', 'width')
 
 G, CPS, SP = {}, {}, {}                     # glyph: (cell w, h, top, alpha), its character; the characters that only move
 
@@ -75,6 +81,41 @@ def glyph(name, w, h, top, alpha):
     CPS[name] = chr(BASE + len(CPS))
 
 
+def names():
+    """number of the boss -> (its id, the name over its bar)"""
+    return {b['n']: (b['id'], b['name']) for b in json.loads((ROOT / 'tools/mboss_registry.json').read_text(encoding='utf-8'))['boss'] if b.get('name')}
+
+
+def name_alpha(text, ss=8):
+    """the name in the middle of its cell, a mark of 2 x 2 squares on both sides; the squares lie on whole px, as those of the bar"""
+    c = Cell(NAME_W, NAME_H)
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:                     # the datapack needs only the size of the cell; resourcepack() asks for the picture
+        return np.zeros((NAME_H * TEX, NAME_W * TEX))
+    k = TEX * ss
+    f, x, im = ImageFont.truetype(str(ROOT / 'tools/talk/talk.ttf'), NAME_SIZE * k), 0, Image.new('L', (NAME_W * k * 2, NAME_H * k * 2))
+    for ch in text:
+        ImageDraw.Draw(im).text((x, 0), ch, font=f, fill=255)
+        x += f.getlength(ch) + NAME_TRACK * k
+    im = im.crop(im.getbbox())
+    half = (im.width / k + 2 * NAME_GAP) / 2 + 2 * PITCH - 1
+    assert half * 2 <= NAME_W and im.height <= NAME_H * k, (text, im.size)
+    out = Image.new('L', (NAME_W * k, NAME_H * k))
+    out.paste(im, ((out.width - im.width) // 2, (out.height - im.height) // 2))
+    a = np.asarray(out, dtype=float).reshape(NAME_H * TEX, ss, NAME_W * TEX, ss).mean((1, 3)) / 255
+    lo, y0 = round(NAME_W / 2 - half), (NAME_H - 2 * PITCH + 1) // 2
+    for x0 in (lo, NAME_W - lo - 2 * PITCH + 1):
+        dx, dy = c.x - x0, c.y - y0
+        a = np.maximum(a, c.alpha((dx >= 0) & (dx < 2 * PITCH) & (dx % PITCH < SQ) & (dy >= 0) & (dy < 2 * PITCH) & (dy % PITCH < SQ)))
+    return a
+
+
+def name(who):
+    x = (BAR - NAME_W) // 2
+    return move(x) + CPS[f'name_{who}'] + move(-x - NAME_W - 1)
+
+
 def glyphs():
     for kind, rows, top in (('hp', ROWS, TOP['hp']), ('sub', SUB_ROWS, TOP['sub'])):
         h = rows * PITCH - 1
@@ -86,13 +127,16 @@ def glyphs():
     for k in range(1, ROWS):                # a column of the HP with its lowest k squares
         c = Cell(SQ, HP_H)
         glyph(f'part_{k}', SQ, HP_H, TOP['hp'], c.alpha((c.y % PITCH < SQ) & (c.y >= (ROWS - k) * PITCH)))
-    w, h, up, dark = PLATE
+    w, h, up, fade, dark = PLATE
     ys, xs = np.mgrid[0:h, 0:w]
     soft = lambda t, edge: (lambda u: u * u * (3 - 2 * u))(np.clip(np.minimum(t, 1 - t) / edge, 0, 1))
-    glyph('plate', w, h, TOP['hp'] - up, soft((xs + .5) / w, (w - BAR) / 2 / w) * soft((ys + .5) / h, up / h) * dark)
+    glyph('plate', w, h, TOP['hp'] - up, soft((xs + .5) / w, (w - BAR) / 2 / w) * soft((ys + .5) / h, fade / h) * dark)
     for sign in (1, -1):
         for w in SPACES:
             SP[sign * w] = chr(BASE + 0x20 + len(SP))
+    for who, text in names().values():      # (after the moves: the characters of the 12-25c pack keep their places)
+        glyph(f'name_{who}', NAME_W, NAME_H, TOP['name'], name_alpha(text))
+        CPS[f'name_{who}'] = chr(BASE + 0x40 + sum(k.startswith('name_') for k in CPS) - 1)
 
 
 def move(n):
@@ -135,7 +179,7 @@ def strings():
     """storage rlk:bu def (the HP and the gauge by number of squares / columns) and the line before anything is drawn"""
     x = (BAR - PLATE[0]) // 2
     text = {'plate': move(x) + CPS['plate'] + move(-x - PLATE[0] - 1), 'hp_e': hp(N), 'width': move(BAR)}
-    col = {'plate': mark('c', 0), 'hp_e': mark('c', DIM), 'hp_t': mark('c', 255, 'trail'), 'hp_f': mark('c', 255), 'sub_e': mark('c', DIM_SUB),
+    col = {'plate': mark('c', 0), 'name': mark('c', 255), 'hp_e': mark('c', DIM), 'hp_t': mark('c', 255, 'trail'), 'hp_f': mark('c', 255), 'sub_e': mark('c', DIM_SUB),
            'sub_f': mark('c', 255, 'violet'), 'width': mark('c', 255)}
     line = [{'text': '', 'font': FONT, 'shadow_color': 0, 'extra': [{'text': text.get(p, ''), 'color': col[p]} for p in PARTS]}]
     return {'hp': [hp(n) for n in range(N + 1)], 'sub': [sub(n) for n in range(SUB_N + 1)]}, line
@@ -155,12 +199,13 @@ def functions(d, line):
         '# 예전 판(12-25b 까지)의 점수는 체력이었다: 지금은 네모 수',
         'scoreboard players reset * buTrail', 'scoreboard players reset * buLast',
         '# 마지막에 그린 값을 비운다: 다음 draw 가 모두 다시 그린다',
-        *[f'scoreboard players set {o} bu -2' for o in ('#hN', '#hT', '#hS')],
+        *[f'scoreboard players set {o} bu -2' for o in ('#hN', '#hT', '#hS', '#hW')],
         'data modify storage rlk:bu def set value ' + snbt(d),
         'data modify storage rlk:bu line set value ' + snbt(line)]
     f['draw'] = [
         '# (@s = 보스, 매 틱) #buHp #buMax = 체력, #buSub #buSubMax #buSubCol = 그 아래의 게이지(#buSubCol 0 = 없음): 저장소 rlk:bu line 에서 바뀐 곳만 다시 쓴다.',
-        '# 모양은 플레이어의 HUD 와 같다(player/hud/tick): 흰 네모, 잃은 만큼은 잠깐 붉게 남는다. 숫자는 없다(사용자 12-25)',
+        '# 모양은 플레이어의 HUD 와 같다(player/hud/tick): 흰 네모, 잃은 만큼은 잠깐 붉게 남는다. 숫자는 없고, 위에 보스의 이름이 있다(사용자 12-25)',
+        'execute unless score #hW bu = #mbId mb run function rlk:bossui/name',
         'execute if score #buMax bu matches ..0 run scoreboard players set #buMax bu 1',
         'execute if score #buHp bu matches ..-1 run scoreboard players set #buHp bu 0',
         f'# #n = 네모 수(0 .. {N}): 올림이라 살아 있으면 하나는 남는다', *up('#n', '#buHp', '#buMax', N),
@@ -171,6 +216,11 @@ def functions(d, line):
         'scoreboard players set #s bu -1',
         'execute if score #buSubCol bu matches 1.. if score #buSubMax bu matches 1.. run function rlk:bossui/sub_n',
         'execute unless score #s bu = #hS bu run function rlk:bossui/sub']
+    f['name'] = [
+        '# 보스가 바뀜(#mbId mb = 등록부의 번호): 막대 위의 이름. 이름이 없는 보스는 빈 글',
+        'scoreboard players operation #hW bu = #mbId mb',
+        f'data modify {part("name")} set value ""',
+        *[f'execute if score #mbId mb matches {n} run data modify {part("name")} set value ' + snbt(name(who)) for n, (who, _) in names().items()]]
     f['trail'] = [
         f'# (@s = 보스) 잃은 체력의 끝(@s buTrail, 네모 수): 맞은 뒤 {HOLD}틱 동안 그대로 있다가 틱마다 {STEP}개씩 줄어든다(플레이어의 HUD 와 같다). #t = 지금의 끝',
         'execute unless score @s buTrail matches 0.. run scoreboard players operation @s buTrail = #n bu',
@@ -217,6 +267,8 @@ def sweep(folder, keep, pattern):
 
 def resourcepack(rp):
     n = 0
+    if any(G[f'name_{who}'][3].max() < 2 for who, _ in names().values()):
+        sys.exit('the pictures of the names need Pillow')
     providers = [{'type': 'space', 'advances': {ch: w for w, ch in SP.items()}}]
     for name, (w, h, top, a) in G.items():
         n += write(rp / f'assets/rlk/textures/font/bossbar/{name}.png', png(a))

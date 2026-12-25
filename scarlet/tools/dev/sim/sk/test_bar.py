@@ -30,10 +30,18 @@ ck(f'HP: string n lights n squares, columns from the left, each from below, and 
 want = lambda n: {(g * (B.SEG_COLS + 1) + i, r) for g in range(B.SEGS) for i in range(B.SEG_COLS) if g * B.SEG_COLS + i < n for r in range(B.SUB_ROWS)}
 bad = [n for n in range(B.SUB_N + 1) if squares(D['sub'][n], B.SUB_ROWS, B.TOP['sub']) != (want(n), 0, 0)]
 ck(f'gauge: string n lights n columns in {B.SEGS} groups, one column free between them (0 .. {B.SUB_N})', not bad, bad[:5])
-e = LINE[0]['extra']; ck('the line: every part ends where it began, the last one moves on by the bar', [width(p['text']) for p in e] == [0] * 6 + [B.BAR] and B.BAR == B.COLS * B.PITCH - 1, [width(p['text']) for p in e])
+e = LINE[0]['extra']; ck('the line: every part ends where it began, the last one moves on by the bar', [width(p['text']) for p in e] == [0] * 7 + [B.BAR] and B.BAR == B.COLS * B.PITCH - 1, [width(p['text']) for p in e])
 ck('one component, no shadow, every colour a mark of the HUD that keeps its place (red byte F8, blue below 10)', len(LINE) == 1 and LINE[0]['shadow_color'] == 0 and all(re.fullmatch(r'#F8[0-9A-F]{2}0[0-6]', p['color']) for p in e))
 ck('no numbers: the strings hold only squares, the plate and moves', {c for t in D['hp'] + D['sub'] + [p['text'] for p in e] for c in t} <= set(ADV))
 y = [(B.TOP['hp'], B.HP_H), (B.TOP['sub'], B.SUB_H), (B.TOP['bal'], 6)]; ck('the rows lie under each other, 3 px between them, not lower than the old bar (41 px)', all(b[0] - a[0] - a[1] == 3 for a, b in zip(y, y[1:])) and sum(y[-1]) <= 42, y)
+
+
+# ---------------------------------------------------------------- 이름
+who, text = B.names()[21]; nm = B.name(who); w, h, top, a = B.G[f'name_{who}']; k = a.shape[1] // w; x0 = sum(ADV[c] for c in nm[:nm.index(B.CPS[f'name_{who}'])]); on = a > 127; rows, cols = on.any(1).nonzero()[0], on.any(0).nonzero()[0]
+ck(f'the name 「{text}」: one picture, ends where it began, in the middle of the bar', text == '홍련' and width(nm) == 0 and abs(x0 + (cols[0] + cols[-1] + 1) / 2 / k - B.BAR / 2) <= .5, (x0, cols[0], cols[-1]))
+ck('it lies on the screen, over the HP with 2 to 5 px between them', top >= 0 and 2 <= B.TOP['hp'] - (top + (rows[-1] + 1) / k) <= 5, (top, rows[-1] / k))
+mark = lambda x: [[bool(on[int((yy + .5) * k), int((x + xx + .5) * k)]) for xx in range(5)] for yy in range(int(rows[0] / k), h) if on[int((yy + .5) * k), int(x * k):int((x + 5) * k)].any()]; q = [[1, 1, 0, 1, 1]] * 2
+m = [mark(cols[0] // k), mark((cols[-1] + 1) // k - 5)]; ck('on both sides of it four squares of 2 px, on whole px', all([[*map(int, r)] for r in v] == q + q for v in m), m)
 
 # ---------------------------------------------------------------- 균형치 줄 (팩의 bal/load 가 저장하는 표를 읽는다: 생성기는 부르면 바로 파일을 쓴다)
 PIP, SLOT, PAD, NEG, BACK = (chr(0xED00 + k) for k in (0x10, 0x11, 0x21, 0x22, 0x23)); PX = 6; BA = {PIP: PX + 1, SLOT: PX + 1, PAD: B.BAR - 12 * PX, NEG: -B.BAR, BACK: -1}
@@ -67,6 +75,8 @@ def draw(hp, mx=5049, sub=None, who=None, smax=5):
     """one tick: the texts of the parts, how many of them were written"""
     who = who or boss; s.t += 1; W[0] = 0; bu('#buHp', hp); bu('#buMax', mx); bu('#buSub', sub or 0); bu('#buSubMax', smax); bu('#buSubCol', int(sub is not None))
     s.call('rlk:bossui/draw', Ctx(who, tuple(who.pos), tuple(who.rot))); return {p: s.storage['rlk:bu']['line'][0]['extra'][i]['text'] for p, i in IX.items()}, W[0]
+s.setsc('#mbId', 'mb', 21); a, b = draw(5049)[0]['name'], draw(5049)[1]; s.setsc('#mbId', 'mb', 99); c = draw(5049)[0]['name']; s.setsc('#mbId', 'mb', 21); d = draw(5049)[0]['name']
+ck('the name of the boss that fights, written once; a boss without one: nothing over its bar', (a, b, c, d) == (nm, 0, '', nm), (a, b, c, d))
 sq = lambda hp, mx: min(B.N, -(-hp * B.N // mx)); bad = {}
 for mx in (5049, 3700, 207, 100, 1):
     for hp in sorted({0, 1, 2, mx // 207, mx // 3, mx // 2, mx - 1, mx} | {R * mx // 97 for R in range(98)}):
@@ -93,7 +103,7 @@ for smax in (5, 500, 65):
         if l['sub_f'] != D['sub'][-(-v * B.SUB_N // smax)] or l['sub_e'] != D['sub'][B.SUB_N]: bad[smax, v] = l['sub_f']
 ck('gauge: whole groups with 5 of 5, single columns with a finer scale', not bad and draw(5049, sub=3)[0]['sub_f'] == D['sub'][39], list(bad)[:5])
 l, _ = draw(5049); ck('no gauge: neither the squares nor the dim ones', l['sub_f'] == l['sub_e'] == ''); [draw(5049, sub=2) for _ in range(40)]; ck('nothing changes: nothing is written', not any(draw(5049, sub=2)[1] for _ in range(40)))
-s.call('rlk:bossui/init', C0); l, _ = draw(5049, sub=2); ck('/reload in a fight: the whole line again', l['hp_f'] == D['hp'][B.N] and l['sub_f'] == D['sub'][26] and l['hp_t'] == '')
+s.call('rlk:bossui/init', C0); l, _ = draw(5049, sub=2); ck('/reload in a fight: the whole line again', l['name'] == nm and l['hp_f'] == D['hp'][B.N] and l['sub_f'] == D['sub'][26] and l['hp_t'] == '')
 
 # ---------------------------------------------------------------- 무작위
 R = random.Random(5); bad = []; hp, sub, end, hold, last = 5049, 0, B.N, 0, B.N; draw(5049, sub=0)

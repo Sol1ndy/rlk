@@ -1,11 +1,11 @@
-# @s = body. Line 1: name + rlk:mboss extra[]. Line 2: the HP and, under it, the gauge the module gives in its bars hook
+# @s = body. Line 1: rlk:mboss extra[]. Line 2: the boss's name, the HP and, under it, the gauge the module gives in its bars hook
 # (#buSub #buSubMax #buSubCol), drawn by bossui/draw (tools/build_bossbar.py). Line 3: rlk:mboss sub[].
 execute unless score #mbBar mb matches 1 run function rlk:mboss/bars_show
 # A relogged player keeps the bars (player lists refresh every tick, order unchanged).
 bossbar set rlk:mboss players @a[tag=player]
 bossbar set rlk:mboss_state players @a[tag=player]
 bossbar set rlk:mboss_sub players @a[tag=player]
-bossbar set rlk:mboss name [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{nbt:"extra[]",storage:"rlk:mboss",interpret:true,separator:""}]
+bossbar set rlk:mboss name {nbt:"extra[]",storage:"rlk:mboss",interpret:true,separator:""}
 scoreboard players operation #buHp bu = @s mhpC
 scoreboard players operation #buMax bu = @s mhpM
 execute if score #mbSt mb matches 0 if score #mbT mb matches ..29 run function rlk:mboss/bars_ramp

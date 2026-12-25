@@ -11,6 +11,7 @@ scoreboard players set #sqdone hr 0
 scoreboard players set #pat hr 0
 scoreboard players set #inv hr 0
 scoreboard players set #rp hr 0
+function rlk:mboss/title {title:"홍련",sub:"",color:"#E8466A"}
 execute unless score #mbMusPh mb matches 1 run function rlk:mboss/music/set {ph:1}
 function rlk:boss/scarlet/core/floors
 scoreboard players operation #mbFloor mb = #fl60 hr

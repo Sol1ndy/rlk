@@ -60,8 +60,8 @@ assert BOSS['kind'] == 'special' and BOSS['n'] == N and ROOT == 'boss/scarlet', 
 assert BOSS['phases'] == [100] and 'el' not in BOSS and 'res' not in BOSS, 'one pool, no element, no resistance'
 assert (BOSS['intro'], BOSS['death']) == (1940, 1454), 'hr_design §3.6 (scarlet/: the ending + its tail, no coda)'
 assert (BOSS['scale'], BOSS['hit']) == (1.0, {'w': 1.2, 'h': 2.42}) and not BOSS.get('px'), 'PLAN §2.1: no hit proxies (S2d: player size)'
-NAME, SUB, COLOR = BOSS['name'], BOSS['sub'], BOSS['color']      # her shown names (both empty: the bar's name line stays blank) / #E8466A
-TITLE = (NAME, SUB, COLOR)        # mboss_lib.title(*TITLE) at the draw: clip intro_end 'draw' (CS0 610, PLAN §3.1); '' without names
+NAME, SUB, COLOR = BOSS['name'], BOSS['sub'], BOSS['color']      # her name (over the bar: tools/build_bossbar.py), the second name (none) / #E8466A
+TITLE = (NAME, SUB, COLOR)        # mboss_lib.title(*TITLE) at the draw: clip intro_end 'draw' (CS0 610, PLAN §3.1); '' without a name
 HIT_EL = 0                        # #elem of every hit: physical (roguelike/ had 3 = Electro, 1U each; this pack has no elements)
 MUSIC_PH = {1: 'P1 (cherry grove pool, from intro_end music)', 2: 'P2 (crimson forest, from cs1 music)',
             3: 'CS4 ending (cherry grove once, from ending music)'}

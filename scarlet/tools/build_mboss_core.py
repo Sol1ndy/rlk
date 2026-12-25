@@ -853,14 +853,14 @@ scoreboard players set #mbBarOff mb 0
 function rlk:mboss/bars_show
 ''')
 w('bars', '''
-# @s = body. Line 1: name + rlk:mboss extra[]. Line 2: the HP and, under it, the gauge the module gives in its bars hook
+# @s = body. Line 1: rlk:mboss extra[]. Line 2: the boss's name, the HP and, under it, the gauge the module gives in its bars hook
 # (#buSub #buSubMax #buSubCol), drawn by bossui/draw (tools/build_bossbar.py). Line 3: rlk:mboss sub[].
 execute unless score #mbBar mb matches 1 run function rlk:mboss/bars_show
 # A relogged player keeps the bars (player lists refresh every tick, order unchanged).
 bossbar set rlk:mboss players @a[tag=player]
 bossbar set rlk:mboss_state players @a[tag=player]
 bossbar set rlk:mboss_sub players @a[tag=player]
-bossbar set rlk:mboss name [{nbt:"cur.title",storage:"rlk:mboss",interpret:true},{nbt:"extra[]",storage:"rlk:mboss",interpret:true,separator:""}]
+bossbar set rlk:mboss name {nbt:"extra[]",storage:"rlk:mboss",interpret:true,separator:""}
 scoreboard players operation #buHp bu = @s mhpC
 scoreboard players operation #buMax bu = @s mhpM
 execute if score #mbSt mb matches 0 if score #mbT mb matches ..29 run function rlk:mboss/bars_ramp
@@ -1668,7 +1668,7 @@ execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run scoreboard player
 scoreboard players set #mbRamp mb 30
 ''')
 w('title', '''
-# {title,sub,color}: the fight's title (boss bar name line) and sub (gate subtitle); the bars pick it up next tick.
+# {title,sub,color}: the fight's title (sp/win_title) and sub. The name over the bar is a picture of the registry's name (tools/build_bossbar.py).
 $data modify storage rlk:mboss cur.title set value {text:"$(title)",color:"$(color)",bold:true}
 $data modify storage rlk:mboss cur.sub set value "$(sub)"
 ''')

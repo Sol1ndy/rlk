@@ -643,7 +643,7 @@ def repool(pct):
 
 
 def title(text, sub, color):
-    """Rename the fight title (boss bar name, gate texts read cur.title / cur.sub); '' while there is no name to show."""
+    """Rename the fight title (sp/win_title reads cur.title); '' while there is no name to show."""
     for t in (text, sub, color):
         assert '"' not in t and '\\' not in t
     if not (text or sub):

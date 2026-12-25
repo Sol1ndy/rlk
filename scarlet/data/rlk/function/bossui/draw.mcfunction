@@ -1,6 +1,7 @@
 # 자동 생성(tools/build_bossbar.py): 고치지 말고 생성기를 고칠 것
 # (@s = 보스, 매 틱) #buHp #buMax = 체력, #buSub #buSubMax #buSubCol = 그 아래의 게이지(#buSubCol 0 = 없음): 저장소 rlk:bu line 에서 바뀐 곳만 다시 쓴다.
-# 모양은 플레이어의 HUD 와 같다(player/hud/tick): 흰 네모, 잃은 만큼은 잠깐 붉게 남는다. 숫자는 없다(사용자 12-25)
+# 모양은 플레이어의 HUD 와 같다(player/hud/tick): 흰 네모, 잃은 만큼은 잠깐 붉게 남는다. 숫자는 없고, 위에 보스의 이름이 있다(사용자 12-25)
+execute unless score #hW bu = #mbId mb run function rlk:bossui/name
 execute if score #buMax bu matches ..0 run scoreboard players set #buMax bu 1
 execute if score #buHp bu matches ..-1 run scoreboard players set #buHp bu 0
 # #n = 네모 수(0 .. 207): 올림이라 살아 있으면 하나는 남는다
