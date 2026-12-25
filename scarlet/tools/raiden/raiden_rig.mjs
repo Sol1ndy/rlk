@@ -3,6 +3,8 @@
 import {add, sub, mul, unit, len, cross, dot, qa, qm, qr, qe, qAim, D} from './raiden_kit.mjs';
 export const SK = {hip: .75, seam: .1875, neck: .5625, shY: .4375, shX: .34375, armU: .25, legX: .125, thigh: .375, shin: .375};
 const S1 = [1, 1, 1], sin = (f, k = 0) => Math.sin((f + k) * 2 * Math.PI);
+// an elbow turns about the back edge of the arm, a knee about the front edge of the leg (z): the outside of the bend stays closed
+const hinge = (at, q, q2, z) => add(at, sub(qr(q, [0, 0, z]), qr(q2, [0, 0, z])));
 // the figure. angles in degrees: limbs [pitch (+ forward), twist (+ inward), roll (+ outward)], elbow / knee + bends the natural way
 export function figure(p) {
   const o = {}, Q0 = qe(p.rot || [0, 0, 0]), H = add(p.pos, qr(Q0, [0, SK.hip, 0])), qP = qm(Q0, qe(p.pel || [0, 0, 0])), tor = p.tor || [0, 0, 0],
@@ -10,9 +12,9 @@ export function figure(p) {
     nk = add(seam, qr(qT, [0, SK.neck, 0]));
   o.pelvis = {t: H, q: qP, s: S1}; o.torso = {t: seam, q: qT, s: S1}; o.head = {t: nk, q: qm(qT, qe(p.head || [0, 0, 0])), s: S1};
   for (const [n, sg] of [['l', 1], ['r', -1]]) {
-    const A = p['arm_' + n], q = qm(qT, qa('z', sg * A[2]), qa('x', -A[0]), qa('y', -sg * A[1])), sh = add(seam, qr(qT, [sg * SK.shX, SK.shY, 0])), el = add(sh, qr(q, [0, -SK.armU, 0])), qf = qm(q, qa('x', -(p['elb_' + n] || 0)));
+    const A = p['arm_' + n], q = qm(qT, qa('z', sg * A[2]), qa('x', -A[0]), qa('y', -sg * A[1])), sh = add(seam, qr(qT, [sg * SK.shX, SK.shY, 0])), qf = qm(q, qa('x', -(p['elb_' + n] || 0))), el = hinge(add(sh, qr(q, [0, -SK.armU, 0])), q, qf, -.125);
     o['arm_' + n] = {t: sh, q, s: S1}; o['fore_' + n] = {t: el, q: qf, s: S1}; o['_hand_' + n] = {t: add(el, qr(qf, [0, -.33, 0])), q: qf, s: S1};
-    const L = p['leg_' + n], ql = qm(qP, qa('z', sg * L[2]), qa('x', -L[0]), qa('y', -sg * L[1])), hj = add(H, qr(qP, [sg * SK.legX, 0, 0])), kn = add(hj, qr(ql, [0, -SK.thigh, 0])), qs = qm(ql, qa('x', p['knee_' + n] || 0));
+    const L = p['leg_' + n], ql = qm(qP, qa('z', sg * L[2]), qa('x', -L[0]), qa('y', -sg * L[1])), hj = add(H, qr(qP, [sg * SK.legX, 0, 0])), qs = qm(ql, qa('x', p['knee_' + n] || 0)), kn = hinge(add(hj, qr(ql, [0, -SK.thigh, 0])), ql, qs, .125);
     o['thigh_' + n] = {t: hj, q: ql, s: S1}; o['shin_' + n] = {t: kn, q: qs, s: S1};
   }
   return o;
@@ -35,7 +37,7 @@ export const P2 = {
 P2.gE = bend(P2.gS, P2.gH, P2.gP, ...P2.gL);                                                                              // where the elbow lies at rest
 export function pose2(f) {
   const b = sin(f), c = sin(f, -.12), d = sin(f, -.25);
-  return {f, pos: [0, P2.pos[1] + .05 * b, 0], rot: [0, 0, 0], pel: [2, 0, 0], tor: [-3 + .8 * c, 0, 0], head: [5 - .8 * c, 0, 0], arm_l: [2 + 1.5 * c, 4, 14 + 1.2 * d], arm_r: [5 + 1.5 * c, 4, 13 + 1.2 * d], elb_l: 24, elb_r: 30,
+  return {f, pos: [0, P2.pos[1] + .05 * b, 0], rot: [0, 0, 0], pel: [2, 0, 0], tor: [-3 + .8 * c, 0, 0], head: [5 - .8 * c, 0, 0], arm_l: [2 + 1.5 * c, 4, 15 + 1.2 * d], arm_r: [5 + 1.5 * c, 4, 16 + 1.2 * d], elb_l: 18, elb_r: 22,
     leg_l: [c, 0, 3], leg_r: [-7 + c, 0, 3], knee_l: 13 + 2 * d, knee_r: 20 + 2 * d, b, c, d};
 }
 export function solve2(p) {
@@ -60,7 +62,7 @@ export const P3 = {k: 1.12, disc: [0, 2.30, -.74], sock: .53, up: 1.2, fo: 1.12,
 export function bend(S, H, pole, a, b) { const v = sub(H, S), L = Math.min(len(v), a + b - 1e-4), u = unit(v), d = (a * a - b * b + L * L) / (2 * L), h = Math.sqrt(Math.max(0, a * a - d * d)), p = unit(sub(pole, mul(u, dot(pole, u)))); return add(S, add(mul(u, d), mul(p, h))); }
 export function pose3(f) {
   const b = sin(f), c = sin(f, -.12), d = sin(f, -.25);
-  return {f, pos: [0, .041 - .004 * (1 - b), 0], rot: [0, 0, 0], pel: [1, 0, 0], tor: [1.5 + .7 * b, 0, 0], head: [3 - .7 * b, 0, 0], arm_l: [3 + 1.2 * b, 4, 12 + .6 * d], arm_r: [6 + 1.2 * b, 4, 11 + .6 * d], elb_l: 20 + d, elb_r: 26 + d, leg_l: [5, -6, 3.5], leg_r: [-2, -6, 4], knee_l: 6, knee_r: 2, b, c, d};
+  return {f, pos: [0, .027, 0], rot: [0, 0, 0], pel: [1, 0, 0], tor: [1.5 + .7 * b, 0, 0], head: [3 - .7 * b, 0, 0], arm_l: [3 + 1.2 * b, 4, 14 + .6 * d], arm_r: [6 + 1.2 * b, 4, 15 + .6 * d], elb_l: 15 + d, elb_r: 19 + d, leg_l: [4, -6, 3.5], leg_r: [-2, -6, 4], knee_l: 4, knee_r: 2, b, c, d};
 }
 export function solve3(p) {
   const o = figure(p), P = P3, {b, c, d} = p, C = add(P.disc, [0, .012 * c, 0]), at = (r, a, z) => { const [x, y] = pol(r, a); return add(C, [x, y, z]); };
