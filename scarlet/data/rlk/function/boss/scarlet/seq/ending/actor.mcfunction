@@ -3,4 +3,4 @@
 # char/cine/tick 이 이번 틱의 자세로 맞춘다.
 execute if score #sq hr matches 1..378 run return run function rlk:boss/scarlet/seq/ending/p/1_378
 execute if score #sq hr matches 379..593 run return run function rlk:boss/scarlet/seq/ending/p/379_593
-execute if score #sq hr matches 594..1433 run return run function rlk:boss/scarlet/seq/ending/p/594_1433
+execute if score #sq hr matches 594..1451 run return run function rlk:boss/scarlet/seq/ending/p/594_1451

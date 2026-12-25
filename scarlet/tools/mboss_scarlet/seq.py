@@ -1616,7 +1616,7 @@ END_P0, END_YAW = (875.5, 10.5), -78.0
 LAND_F = 9.0                       # her place in the talk: 9 b from the stage origin toward the moon (ST2)
 END_NEAR = 4.5                     # E16: she walks in to 4.5 b
 KE2, KE5 = ST(*api.CONTACT['KE2'][2]), ST(*api.CONTACT['KE5'][2])
-HOME_CUT = api.SEQ_LEN['ending'] + 14   # two ticks after the black is opaque, two before the hand-back: the lens in the player's own view, the field whole, the colours of play
+HOME_CUT = api.SEQ_LEN['ending'] + api.END_HOME   # under the opaque black, two ticks before the hand-back: the lens in the player's own view, the field whole, the colours of play
 E16_D = 1.75                                       # (HF-B) E16: the lens before her face, b
 
 
@@ -2462,7 +2462,7 @@ def build_ending(W):
     s.me(e('pull', 10), K.p('petals_wind'))
     talk_looks(fx)
     # ---- the tail (scarlet/: the reward coda is cut): the rig and the actor hold their H pose (a clip past its length shows its last frame) and the black closes
-    # over it. Two ticks after it is opaque the lens stands in the player's own view (tr.home_cut), the mown reeds stand again and the colours of play lie on the
+    # over it. Ten ticks after it is opaque the lens stands in the player's own view (tr.home_cut), the mown reeds stand again and the colours of play lie on the
     # picture (talk_looks); the hand-back, her death and the end of the fight follow under the black, which outlives them (api.OVL_KEEP) and goes out over the play.
     # The music plays to its end (the framework stops what it knows of).
     s.at(api.SEQ_LEN['ending'] + api.END_TAIL['black'], K.ovl(*api.END_BLACK))

@@ -24,8 +24,9 @@
 | 경로 | 내용 | 만드는 것(`scarlet/tools/`) |
 |---|---|---|
 | `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 홍련의 대사(빨강 252)를 제자리로 옮겨 그림자 · 금빛 이름 · 가는 줄 · 어두운 바탕과 함께 그린다. 컷신 중 관전자 메뉴의 글자를 지운다. 전장의 하늘 카드(빨강 251)는 안개와 세계의 빛을 받지 않게 그린다. 사망 공간의 글은 시선을 돌려도 화면에 멈춰 있고(`room.glsl`), 벽 너머로도 보이는 글(see_through) 가운데 그림자의 빨강이 250 인 것은 가상 마우스 포인터다(`pointer.glsl` · `pointer_paint.glsl`) | `build_player_hud.py`(대사의 몫은 `build_dialogue.py` 안에 있다) |
-| `minecraft/shaders/core/item.{vsh,fsh}` | 홍련의 빛나는 몸을 한 색으로 칠하고 칼빛을 온 밝기로 그린다. 퍼펙트 닷지의 아바타와 칼은 스킨의 밝기를 그대로 진홍의 농담으로 그리고, 발부터 제 색으로 돌려놓는다(화면 효과 `pdodge` 가 알아보도록 알파에 표식을 남긴다). 사망 공간의 아이템(검은 안감 · 쓰러진 아바타)은 시선을 돌려도 화면에 멈춰 있다(`room.glsl`). 다른 아이템은 바닐라와 똑같다 | `build_scarlet_rig.mjs`(원본 `scarlet_item.{vsh,fsh}`) |
+| `minecraft/shaders/core/item.{vsh,fsh}` | 홍련의 빛나는 몸을 한 색으로 칠하고 칼빛을 온 밝기로 그린다. 퍼펙트 닷지의 아바타와 칼은 스킨의 밝기를 그대로 진홍의 농담으로 그리고, 발부터 제 색으로 돌려놓는다(화면 효과 `pdodge` 가 알아보도록 알파에 표식을 남긴다). 사망 공간의 아이템(검은 안감 · 쓰러진 아바타)은 시선을 돌려도 화면에 멈춰 있다(`room.glsl`). 라이덴의 갑주는 텍셀에 적힌 재질과 기울기를 읽어 옻과 금의 윤을 그린다(`raiden.glsl`). 다른 아이템은 바닐라와 똑같다 | `build_scarlet_rig.mjs`(원본 `scarlet_item.{vsh,fsh}`) |
 | `rlk/shaders/include/room.glsl` | 사망 공간의 화면을 고정하는 눈: 위의 두 셰이더가 읽는다. 숫자는 데이터팩의 `player/death/**` 와 짝이다(생성기가 견준다) | `build_fade.py` |
+| `rlk/shaders/include/raiden.glsl` | 라이덴의 갑주의 윤: `core/item` 이 읽는다. 갑주는 틴트의 초록 253 · 파랑 254 로 알아본다 | `raiden/build_raiden.mjs`(원본 `raiden/raiden.glsl`) |
 | `rlk/shaders/include/{pointer,pointer_paint}.glsl` | 가상 마우스 포인터: 자리(지금 이 화면의 시선에서) / 그림(켜진 모습으로 넘어가기 · 꽃잎 · 움직일 때의 빛줄기). `core/text` 가 읽는다. 숫자는 `player/ptr/**` · `player/death/ui_draw` 와 짝이다(생성기가 견준다) | `build_fade.py` |
 | `minecraft/shaders/core/gui.vsh` | 흰 방(과 사망 공간)에서만 채팅에 남은 줄의 어두운 띠를 그리지 않는다. 다른 곳은 바닐라와 같다. 그 방에서 설정 두 줄의 글을 빼는 것은 `core/text.vsh` 다 | `build_fade.py` |
 | `minecraft/shaders/core/position_tex_color.fsh` | 사망 공간에서만 바닐라의 어두운 화면 구석을 뺀다(포인터가 어두워지지 않게). 다른 곳은 바닐라와 같다 | `build_fade.py` |
@@ -46,6 +47,7 @@
 | `rlk/{items,models/item,textures}/dodge/**` | 퍼펙트 닷지 때 몸에서 터져 떠 있는 줄기 · 찢긴 조각 · 실 · 불티 | `build_combat_fx.py`(`combat_fx_debris.py`) |
 | `rlk/{items,models/item,textures}/mboss/scarlet/**` | 홍련의 몸 · 모자 · 칼 · 소품 | `build_scarlet_rig.mjs` |
 | `rlk/{items,models/item,textures}/mboss/hr_kit/**` | 홍련의 이펙트 | `build_mboss_hr_fx.py` |
+| `rlk/{items,models/item,textures}/raiden/**` | 라이덴의 모델: 2페이즈(`p2`)와 3페이즈(`p3`)의 부품, 페이즈마다 그림 한 장 | `raiden/build_raiden.mjs` |
 | `rlk/{items,models/item,textures}/mboss/bf_kit/cres_cyan.*` | 플레이어 평타의 칼빛 | 없음(이전 팩에서 온다) |
 | `rlk/items/empty.json` · `rlk/items/h/iron_sword.json` | 손에 든 아이템: 보이지 않는 채움 무기, 3인칭과 핫바와 바닥에서 보이지 않는 무기 | 없음(이전 팩에서 온다) |
 | `rlk/textures/skin/{rapi,2b,eve,blank}.png` | 아바타와 컷신 배우의 스킨, 보이지 않는 마네킹의 스킨 | `build_player_rig.mjs` · `build_blank_tex.py` |

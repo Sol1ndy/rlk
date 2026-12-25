@@ -160,6 +160,8 @@ scoreboard objectives remove hbW
 scoreboard objectives remove hbH
 scoreboard objectives remove hbM
 scoreboard objectives remove rlkLeave
+# 라이덴의 모델(생성: tools/raiden/build_raiden.mjs)
+function rlk:raiden/hide
 # 아바타 리그(생성: tools/build_player_rig.mjs): 디스플레이 · 예약 · 점수(예전 판의 것까지)
 function rlk:char/motion/uninstall
 data modify storage rlk:config installed set value 0b

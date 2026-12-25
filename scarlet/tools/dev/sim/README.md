@@ -22,7 +22,7 @@
   cp -a $F/player/dodge/. $R/$F/player/dodge/      # 지우지 않고 덮는다: 그쪽 마네킹 캐릭터의 crouch · stand 를 test_wi 가 부른다
   sed -i 's#^scoreboard players \(remove @s dashMoveT 1\|set @s dashMoveT 0\)$#&\nexecute if score @s dashMoveT matches 0 if score \#dgCr cb matches 1 run function rlk:player/dodge/stand#' $R/$F/player/{dash_move_tick,dodge/cut}.mcfunction
   echo '# (이 꾸러미의 아바타 리그는 그쪽에 없다)' > $R/$F/char/motion/stand.mcfunction
-  sed -i 's/intro:1450,death:1494/intro:1940,death:1436/' $R/$F/mboss/register.mcfunction      # 등장과 엔딩의 길이(tools/mboss_registry.json): 그쪽 등록은 옛 길이에서 끊는다
+  sed -i 's/intro:1450,death:1494/intro:1940,death:1454/' $R/$F/mboss/register.mcfunction      # 등장과 엔딩의 길이(tools/mboss_registry.json): 그쪽 등록은 옛 길이에서 끊는다
   sed -i 's#^scoreboard players set \#mbP mb 0$#execute as @a[tag=player,tag=rlk_mb_camh,limit=1] unless score @s dead matches 1 run function rlk:mboss/cam/av\n&#' $R/$F/mboss/world.mcfunction
   cp -a tools/. $R/tools/
   cd $R/tools/dev/sim/hr/tests && python3 pat_p1.py $R

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>라이덴 모델 뷰어</title>
+<meta name="claude:search" content="3D 모델 뷰어. 마인크래프트 보스 라이덴의 갑주 두 벌(2페이즈, 3페이즈)을 돌리고 확대해서 본다. 끌어서 회전, 휠이나 두 손가락으로 확대, 움직임과 배경과 크기 비교를 켜고 끈다. 화면 가득 모델 하나가 서 있는 턴테이블.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--ground:#c9c6c1;--ink:#1c1726;--bar:#1c1726;--on:#e9e3d6;--dim:#a79fb8;--gold:#d9b56c}
+:root[data-ground=dark]{--ground:#211d29;--ink:#e9e3d6;--bar:#0f0c15}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:500 15px/1.4 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
+canvas.held{cursor:grabbing}
+header{position:absolute;left:clamp(16px,3vw,36px);top:clamp(14px,3vw,30px);pointer-events:none}
+h1{margin:0;font:700 clamp(30px,5vw,44px)/1.05 "Gowun Batang","Nanum Myeongjo",AppleMyungjo,Batang,serif}
+header p{margin:8px 0 0;font-size:16px}
+#hint{position:absolute;right:clamp(16px,3vw,36px);top:clamp(16px,3vw,34px);margin:0;text-align:right;font-size:14px;line-height:1.75;pointer-events:none;transition:opacity .5s}
+#hint.gone{opacity:0}
+nav{position:absolute;left:50%;bottom:clamp(14px,3vw,26px);transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:var(--bar);border-radius:6px;max-width:calc(100vw - 20px)}
+button{font:inherit;min-height:44px;padding:0 15px;border:0;border-radius:3px;background:none;color:var(--dim);cursor:pointer;white-space:nowrap}
+button:hover{color:var(--on)}
+button[aria-pressed=true]{color:var(--on)}
+#phases{display:flex;gap:4px;padding-right:5px;margin-right:1px;border-right:1px solid #ffffff26}
+#phases button[aria-pressed=true]{background:var(--on);color:#1c1726}
+#tools button{position:relative}
+#tools{display:flex}
+#tools button[aria-pressed=true]::after{content:"";position:absolute;left:15px;right:15px;bottom:8px;height:2px;background:var(--gold)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#fail{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center}
+@media(max-width:600px){nav{flex-direction:column;width:min(400px,calc(100vw - 20px))}#phases{padding:0 0 5px;margin:0;border-right:0;border-bottom:1px solid #ffffff26}#phases button,#tools button{flex:1 1 auto;padding:0 6px}#tools button[aria-pressed=true]::after{left:22%;right:22%}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="라이덴의 3D 모델. 끌거나 화살표 키로 돌린다"></canvas>
+<header><h1>라이덴</h1><p id="name"></p></header>
+<p id="hint">끌기: 돌리기<br>휠 · 두 손가락: 확대<br>오른쪽 끌기: 옮기기<br>두 번 누르기: 처음으로</p>
+<nav>
+  <div id="phases"></div>
+  <div id="tools">
+    <button id="move" type="button" aria-pressed="true">움직임</button>
+    <button id="spin" type="button" aria-pressed="true">회전</button>
+    <button id="size" type="button" aria-pressed="false">크기 비교</button>
+    <button id="ground" type="button" aria-pressed="false">어둡게</button>
+  </div>
+</nav>
+<p id="fail">이 브라우저에서는 WebGL2가 꺼져 있어 모델을 그릴 수 없습니다.</p>
+<script>
+const DATA = /*DATA*/null;
+const SHADE = /*SHADE*/'';
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), canvas = $('view'), root = document.documentElement;
+const gl = canvas.getContext('webgl2', {antialias: true, alpha: false, powerPreference: 'high-performance'});
+if (!gl) $('fail').style.display = 'grid'; else start();
+
+function bytes(s) { const r = atob(s), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u.buffer; }
+
+async function start() {
+  // ---- small matrix help (column major)
+  const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+  const persp = (fov, asp, n, f) => { const t = 1 / Math.tan(fov * Math.PI / 360), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+  const look = (e, c) => { const f = unit([c[0] - e[0], c[1] - e[1], c[2] - e[2]]), s = unit(cross(f, [0, 1, 0])), v = cross(s, f); return new Float32Array([s[0], v[0], -f[0], 0, s[1], v[1], -f[1], 0, s[2], v[2], -f[2], 0, -dot(s, e), -dot(v, e), dot(f, e), 1]); };
+  const trs = (a, i) => { const [x, y, z, w] = [a[i + 3], a[i + 4], a[i + 5], a[i + 6]], k = [a[i + 7], a[i + 8], a[i + 9]], o = new Float32Array(16), R = [1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)]; for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o[c * 4 + r] = R[c * 3 + r] * k[c]; o[12] = a[i]; o[13] = a[i + 1]; o[14] = a[i + 2]; o[15] = 1; return o; };
+  const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, '#version 300 es\nprecision highp float; precision highp int;\n' + s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); const u = {}; return {p, u: n => u[n] ??= gl.getUniformLocation(p, n)}; };
+
+  // ---- the armour: the very shader of the game (raiden.glsl)
+  const body = program(`layout(location=0) in vec3 aP; layout(location=1) in vec2 aU; uniform mat4 uVP, uM; uniform vec3 uEye; centroid out vec2 vU; centroid out vec3 vW; out vec2 vA; out vec3 vP;
+    void main(){ vec4 w = uM * vec4(aP / 8192.0 * 1.0, 1.0); gl_Position = uVP * w; vP = vW = w.xyz - uEye; vA = vU = aU; }`,
+    `centroid in vec2 vU; centroid in vec3 vW; in vec2 vA; in vec3 vP; uniform sampler2D uA; uniform float uClock; uniform vec3 uFill; out vec4 o;\n${SHADE}
+    void main(){ vec4 c = rlk_raiden_at(uA, vU, vW, dFdx(vA), dFdy(vA), dFdx(vP), dFdy(vP), vec3(1.0), 1.0, uClock); if (c.a < 0.5) discard; o = vec4(c.rgb, 1.0); }`);
+  // its shadow: seen from above into a small picture, softened on the floor
+  const flat_ = program(`layout(location=0) in vec3 aP; layout(location=1) in vec2 aU; uniform mat4 uM; centroid out vec2 vU; out float vY;
+    void main(){ vec4 w = uM * vec4(aP / 8192.0, 1.0); gl_Position = vec4(w.x / 6.0, w.z / 6.0, 0.0, 1.0); vU = aU; vY = w.y; }`,
+    `centroid in vec2 vU; in float vY; uniform sampler2D uA; out vec4 o; void main(){ if (texelFetch(uA, ivec2(floor(vU)), 0).a < 0.5) discard; o = vec4(clamp(1.0 - vY / 7.0, 0.25, 1.0)); }`);
+  const floor_ = program(`layout(location=0) in vec2 aP; uniform mat4 uVP; out vec2 vP; void main(){ vP = aP * 6.0; gl_Position = uVP * vec4(vP.x, 0.0, vP.y, 1.0); }`,
+    `in vec2 vP; uniform sampler2D uS; uniform vec3 uG; uniform float uD; out vec4 o; void main(){ vec2 c = vP / 12.0 + 0.5; float s = 0.0, n = 0.0;
+      for (int i = 0; i < 24; i++) { float a = float(i) * 2.39996, r = 0.012 + 0.052 * sqrt(float(i) / 24.0); s += texture(uS, c + r * vec2(cos(a), sin(a))).r; n += 1.0; }
+      float k = smoothstep(6.0, 3.6, length(vP)); vec3 g = uG * (1.0 - uD * k * (s / n)); o = vec4(mix(uG, g, k), 1.0); }`);
+  // the figure for the size: a plain player, 1.8 high
+  const plain = program(`layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; uniform mat4 uVP; uniform vec3 uAt; out vec3 vN; void main(){ vN = aN; gl_Position = uVP * vec4(aP + uAt, 1.0); }`,
+    `in vec3 vN; uniform vec3 uC; out vec4 o; void main(){ float l = min(1.0, (max(0.0, dot(vN, vec3(.162, .808, -.566))) + max(0.0, dot(vN, vec3(-.162, .808, .566)))) * 0.6 + 0.42); o = vec4(uC * l, 1.0); }`);
+
+  // ---- data
+  const raw = bytes(DATA.bin), blob = await (await fetch('data:image/png;base64,' + DATA.png).catch(() => null))?.blob().catch(() => null) || new Blob([bytes(DATA.png)], {type: 'image/png'});
+  const image = await createImageBitmap(blob, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
+  const atlas = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+  const most = Math.max(...DATA.models.flatMap(m => m.parts.map(p => p.n))), index = gl.createBuffer(), I = new Uint32Array(most * 6); for (let i = 0; i < most; i++) I.set([0, 1, 2, 0, 2, 3].map(k => k + i * 4), i * 6);
+  const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(raw, 0, DATA.verts), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW);
+  for (const m of DATA.models) { m.key = new Float32Array(raw, m.keys, m.steps * m.parts.length * 10); for (const p of m.parts) { p.vao = gl.createVertexArray(); gl.bindVertexArray(p.vao); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, false, 12, p.off); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.UNSIGNED_SHORT, false, 12, p.off + 8); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index); } }
+  const S = 384, shTex = gl.createTexture(), fbo = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, shTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, shTex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const quad = gl.createVertexArray(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, -1, -1, 1, 1, 1, -1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const man = gl.createVertexArray(), V = []; { const q = 1.8 / 32, B = [[-4, 24, -4, 4, 32, 4], [-4, 12, -2, 4, 24, 2], [-8, 12, -2, -4.1, 24, 2], [4.1, 12, -2, 8, 24, 2], [-4, 0, -2, -.05, 12, 2], [.05, 0, -2, 4, 12, 2]];
+    for (const [a, b, c, d, e, f] of B) for (const [n, P] of [[[0, 0, 1], [[a, e, f], [a, b, f], [d, b, f], [d, e, f]]], [[0, 0, -1], [[d, e, c], [d, b, c], [a, b, c], [a, e, c]]], [[1, 0, 0], [[d, e, f], [d, b, f], [d, b, c], [d, e, c]]], [[-1, 0, 0], [[a, e, c], [a, b, c], [a, b, f], [a, e, f]]], [[0, 1, 0], [[a, e, c], [a, e, f], [d, e, f], [d, e, c]]], [[0, -1, 0], [[a, b, f], [a, b, c], [d, b, c], [d, b, f]]]]) for (const k of [0, 1, 2, 0, 2, 3]) V.push(...P[k].map(x => x * q), ...n); }
+  gl.bindVertexArray(man); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+
+  // ---- state, controls
+  const on = {move: true, spin: !matchMedia('(prefers-reduced-motion: reduce)').matches, size: false, ground: false}; let now = DATA.models[0], cam = {}, goal = {}, clock = 0, last = 0, asleep = false;
+  const press = (b, v) => b.setAttribute('aria-pressed', v);
+  const home = () => { goal = {yaw: 24, pitch: 6, dist: now.dist, at: [...now.at]}; };
+  function choose(id, jump) { now = DATA.models.find(m => m.id === id) || DATA.models[0]; $('name').textContent = now.title; for (const b of $('phases').children) press(b, b.dataset.id === now.id); const y = goal.yaw; home(); if (y !== undefined && !jump) goal.yaw = y; if (jump) cam = {...goal, at: [...goal.at]}; wake(); }
+  $('phases').innerHTML = DATA.models.map(m => `<button type="button" id="b-${m.id}" data-id="${m.id}">${m.label}</button>`).join('');
+  $('phases').onclick = e => { const b = e.target.closest('button'); if (b) { choose(b.dataset.id); history.replaceState?.(null, '', '#' + b.dataset.id); } };
+  for (const k of ['move', 'spin', 'size', 'ground']) { press($(k), on[k]); $(k).onclick = () => { on[k] = !on[k]; press($(k), on[k]); if (k === 'ground') root.dataset.ground = on[k] ? 'dark' : 'light'; wake(); }; }
+  const hint = () => $('hint').classList.add('gone'), hold = new Map(); let gap = 0;
+  const stop = () => { if (on.spin) { on.spin = false; press($('spin'), false); } };
+  const pan = (dx, dy) => { const k = cam.dist * Math.tan(FOV * Math.PI / 360) * 2 / canvas.clientHeight, y = cam.yaw * Math.PI / 180, p = cam.pitch * Math.PI / 180, R = [Math.cos(y), 0, -Math.sin(y)], U = [-Math.sin(p) * Math.sin(y), Math.cos(p), -Math.sin(p) * Math.cos(y)]; for (let i = 0; i < 3; i++) goal.at[i] += (-dx * R[i] + dy * U[i]) * k; };
+  const zoom = f => { goal.dist = Math.min(26, Math.max(1.2, goal.dist * f)); };
+  canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); hold.set(e.pointerId, [e.clientX, e.clientY, e.button]); gap = 0; canvas.classList.add('held'); hint(); stop(); wake(); };
+  canvas.onpointermove = e => { const h = hold.get(e.pointerId); if (!h) return; const dx = e.clientX - h[0], dy = e.clientY - h[1]; h[0] = e.clientX; h[1] = e.clientY;
+    if (hold.size === 2) { const [a, b] = [...hold.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; pan(dx / 2, dy / 2); }
+    else if (h[2] === 2 || h[2] === 1 || e.shiftKey) pan(dx, dy); else { goal.yaw -= dx * .4; goal.pitch = Math.min(89, Math.max(-60, goal.pitch + dy * .3)); } wake(); };
+  canvas.onpointerup = canvas.onpointercancel = e => { hold.delete(e.pointerId); gap = 0; if (!hold.size) canvas.classList.remove('held'); };
+  canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode ? 20 : 1))) * .0022)); hint(); wake(); }, {passive: false});
+  canvas.oncontextmenu = e => e.preventDefault(); canvas.ondblclick = () => { home(); wake(); };
+  canvas.onkeydown = e => { const k = {ArrowLeft: () => goal.yaw += 10, ArrowRight: () => goal.yaw -= 10, ArrowUp: () => goal.pitch = Math.min(89, goal.pitch + 8), ArrowDown: () => goal.pitch = Math.max(-60, goal.pitch - 8), '+': () => zoom(.88), '=': () => zoom(.88), '-': () => zoom(1.13)}[e.key]; if (k) { k(); stop(); hint(); wake(); e.preventDefault(); } };
+
+  // ---- drawing
+  const FOV = 34, poses = [];
+  function pose() { const m = now, f = (clock / m.loop % 1 + 1) % 1 * m.steps, a = Math.floor(f) % m.steps, b = (a + 1) % m.steps, t = f - Math.floor(f), n = m.parts.length, o = new Float32Array(10); poses.length = 0;
+    for (let i = 0; i < n; i++) { const p = (a * n + i) * 10, q = (b * n + i) * 10; let d = 0; for (let k = 3; k < 7; k++) d += m.key[p + k] * m.key[q + k]; const s = d < 0 ? -1 : 1; for (let k = 0; k < 10; k++) { const w = k > 2 && k < 7 ? s : 1; o[k] = m.key[p + k] * (1 - t) + m.key[q + k] * w * t; } const l = Math.hypot(o[3], o[4], o[5], o[6]); for (let k = 3; k < 7; k++) o[k] /= l; poses.push(trs(o, 0)); } }
+  function parts(P) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(P.u('uA'), 0); now.parts.forEach((p, i) => { gl.uniformMatrix4fv(P.u('uM'), false, poses[i]); gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.n * 6, gl.UNSIGNED_INT, 0); }); }
+  let ground = [.788, .776, .757];
+  function frame(ms) {
+    const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms;
+    const r = Math.min(2, devicePixelRatio || 1), W = Math.round(canvas.clientWidth * r), H = Math.round(canvas.clientHeight * r); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    if (on.move) clock += dt; if (on.spin) goal.yaw -= dt * 14;
+    const e = 1 - Math.exp(-dt * 11); let still = !on.move && !on.spin; for (const k of ['yaw', 'pitch', 'dist']) { const d = goal[k] - cam[k]; if (Math.abs(d) > 1e-3) still = false; cam[k] += d * e; } for (let i = 0; i < 3; i++) { const d = goal.at[i] - cam.at[i]; if (Math.abs(d) > 1e-4) still = false; cam.at[i] += d * e; }
+    const G = on.ground ? [.129, .114, .161] : [.788, .776, .757]; ground = ground.map((g, i) => { const d = G[i] - g; if (Math.abs(d) > .002) still = false; return g + d * (1 - Math.exp(-dt * 8)); });
+    pose();
+    // the shadow
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, S, S); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(flat_.p); parts(flat_);
+    gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    // the picture
+    const asp = W / H, y = cam.yaw * Math.PI / 180, q = cam.pitch * Math.PI / 180, d = cam.dist * Math.max(1, 1.12 / asp), eye = [cam.at[0] + d * Math.cos(q) * Math.sin(y), cam.at[1] + d * Math.sin(q), cam.at[2] + d * Math.cos(q) * Math.cos(y)], VP = mul(persp(FOV, asp, .1, 90), look(eye, cam.at));
+    gl.viewport(0, 0, W, H); gl.clearColor(...ground, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+    if (eye[1] > 0) { gl.useProgram(floor_.p); gl.depthMask(false); gl.uniformMatrix4fv(floor_.u('uVP'), false, VP); gl.uniform3fv(floor_.u('uG'), ground); gl.uniform1f(floor_.u('uD'), on.ground ? .75 : .5); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shTex); gl.uniform1i(floor_.u('uS'), 0); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true); }
+    gl.enable(gl.CULL_FACE); gl.useProgram(body.p); gl.uniformMatrix4fv(body.u('uVP'), false, VP); gl.uniform3fv(body.u('uEye'), eye); gl.uniform1f(body.u('uClock'), clock); parts(body);
+    if (on.size) { gl.useProgram(plain.p); gl.uniformMatrix4fv(plain.u('uVP'), false, VP); gl.uniform3fv(plain.u('uAt'), now.man); gl.uniform3fv(plain.u('uC'), on.ground ? [.62, .60, .66] : [.45, .43, .48]); gl.bindVertexArray(man); gl.drawArrays(gl.TRIANGLES, 0, V.length / 6); }
+    gl.bindVertexArray(null);
+    if (still && !hold.size) { asleep = true; return; } requestAnimationFrame(frame);
+  }
+  function wake() { if (asleep) { asleep = false; last = performance.now(); requestAnimationFrame(frame); } }
+  addEventListener('resize', wake); addEventListener('hashchange', () => choose(location.hash.slice(1)));
+  root.dataset.ground = 'light'; choose(location.hash.slice(1), true); window.viewer = {goal: g => { Object.assign(goal, g); cam = {...goal, at: [...goal.at]}; stop(); wake(); }, on, wake, set clock(v) { clock = v; }};
+  requestAnimationFrame(t => { last = t; frame(t); });
+}
+}
+</script>
+</body>
+</html>

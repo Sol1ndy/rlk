@@ -15,6 +15,8 @@ execute if score #btK cb matches 1.. run function rlk:player/def/beat/end
 kill @e[tag=rlk_plkb]
 execute as @a[tag=player] run function rlk:view/post/clear
 execute as @a[tag=player] run function rlk:view/post/grade_off
+# 세워 둔 라이덴의 모델
+function rlk:raiden/hide
 # 경기장이 2페이즈의 진홍 · 검정이면 달밤으로
 function rlk:flow/arena/look_home
 # 아직 자리에 서지 않은 것으로 한다: 플레이어가 없거나 쓰러져 있어도 들어올 때 · 되살아날 때 flow/intro 가 돈다(flow/on_join · flow/on_death)

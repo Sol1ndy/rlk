@@ -9,6 +9,7 @@
 #   node tools/build_player_rig.mjs --datapack . --resourcepack <RP>   (also writes char/motion/**, char/cine/**: run it
 #                                                                       after editing tools/player_motion/** or the rig builders)
 #   node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>
+#   node tools/raiden/build_raiden.mjs --datapack . --resourcepack <RP>   (the models of 라이덴 and raiden/**: rlk:raiden/show, rlk:raiden/hide)
 # and the RP halves of build_mboss_hr_fx.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py / build_dialogue.py / build_skip.py / build_post_fx.py / build_skin_room.py (--resourcepack <RP>),
 # build_bossbar.py (needs --resourcepack; it ALSO writes the datapack's bossui/**: run it instead of editing bossui/ by hand),
 # build_fade.py (paints the pointer with pointer_paint.py: numpy), build_blank_tex.py.

@@ -15,7 +15,7 @@
 - 진행: 방 · 런 · 노드 · 균열 · 미니맵 · 로비 · 도감
 - 다른 보스 · 중간보스 전부, 1~3챕터 커스텀 몹(`cm/`)
 - 홍련 보상 이벤트(화무십일홍 · 월하대작)와 그 후일담(`seq/event`, `ev/*`, 대사 24 · 25, 시험 90~92): **지웠다**. 엔딩은 마지막 자세(H)에서
-  검게 닫히고, 그 아래에서 플레이어의 시점으로 돌아간 뒤 검은 화면이 걷힌다(`api.END_TAIL` · `END_BLACK`: H-6 부터 어두워져 H+12 에 다 덮이고, H+16 해제, H+52 에 다 걷힘. 레지스트리 `death` 1436).
+  검게 닫히고, 그 아래에서 플레이어의 시점으로 돌아간 뒤 검은 화면이 걷힌다(`api.END_TAIL` · `END_BLACK`: H-8 부터 1.5초에 걸쳐 어두워져 H+22 에 다 덮이고, 2.5초 동안 완전히 검다가, H+72 부터 1.8초에 걸쳐 걷힘. 해제는 그 아래 H+34. 레지스트리 `death` 1454).
   그다음 흐름 훅 `rlk:flow/on_clear`. 보상 훅(`rwHook`)은 없다. 그 장면만 쓰던 홍련과 배우의 동작, 효과 킷의 프리셋과 소리도 없다.
 - 던전 균열의 흔적: CS0 첫 장면의 「닫히는 균열」은 지웠다(효과 킷의 `arrive_rift` 와 그 그림도). 사망 공간의 「각성」 버튼(사파이어
   부활 자리)과 연출 카메라 해제 때의 「사파이어 +」 줄은 지웠다
@@ -33,6 +33,7 @@
 | `mboss/arena/`, `mboss/ar/` | 경기장 `hr_field`(n 5): 짓기 · 확인 · 겉모습(달밤 · 붉은 밤 · 어둠) · 청크 고정. 은빛 억새밭 · 비석 · 장대숲의 설계는 `tools/mboss_arena_hr_field.py` 와 `tools/dev/plan/split/map.md` 14절 | `build_mboss_arena.py` (`ar/` 는 core) |
 | `boss/scarlet/` | 홍련 모듈(패턴 · AI · 보호막 · 궁극기 · 컷신 · 엔딩) / `rig/` 리그 / `fx/` 효과 킷. 동작 · 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md` | `build_mboss_scarlet.py` / `build_scarlet_rig.mjs` / `build_mboss_hr_fx.py` |
 | `boss/test/` | 시험 별칭 `special` · `pattern` · `lock` · `kill` · `abort` · `stop` | `build_mboss_core.py` |
+| `raiden/` | 새 보스 라이덴의 모델만 세우고 치우기(11.11절). 싸움은 아직 없다 | `tools/raiden/build_raiden.mjs` |
 | `bossui/` | 리소스팩 보스바 | `build_bossbar.py`(`--resourcepack`, `regen_all.sh` 밖: 6절) |
 | `bal/` | 균형치 · 그로기 | `build_balance.py` |
 | `player/def/` | 패링(「다른 손과 아이템 맞바꾸기」 키: 기본 F) · 닷지(「선택한 아이템 떨어뜨리기」 키: 권장 왼쪽 Shift) · 박자(퍼펙트 패링의 멈춤, 퍼펙트 닷지의 느린 화면: 3.3절) / `fx/g/` 패링 · 공격의 예고(3.2절)를 그리는 글리프 명령과 퍼펙트 닷지의 조각(`g/pd`) | 손 / `build_combat_fx.py` |
@@ -160,7 +161,7 @@
   눈높이를 맞추며 올라가는 움직임이 그대로 이어받아 걸리는 데가 없다. 풀리기 5틱 전에 숨어 있던
   아바타가 배우의 자리와 자세로 서고, 1틱 전에 겹쳐서 보이고, 풀리는 틱에 배우가 사라진다(`mboss/cam/home` · `still` · `ready` · `release`; 카메라의 길은 `tools/mboss_scarlet/cam.py` 의 `Track.home`, 배우의
   마지막 자세는 `tools/player_motion/cine/clips.mjs`). 새 장면을 만들면 마지막 컷을 `Track.home` 으로 끝낸다.
-  엔딩은 모자 인사 위로 검은 화면이 덮이고(18틱), 다 덮인 두 틱 뒤에 카메라를 플레이어의 시점으로 끊어 옮기고(`Track.home_cut`) 벤 억새를 되돌린다. 조작이 돌아오고 싸움이 정리되는 것도 그 아래에서 끝나고, 검은 화면은 플레이 위에서 24틱에 걸쳐 걷힌다. 싸움의
+  엔딩은 모자 인사 위로 검은 화면이 덮이고(30틱), 다 덮인 열 틱 뒤에 카메라를 플레이어의 시점으로 끊어 옮기고(`Track.home_cut`) 벤 억새를 되돌린다. 조작이 돌아오고 싸움이 정리되는 것도 그 아래에서 끝나고, 검은 화면은 플레이 위에서 36틱에 걸쳐 걷힌다. 싸움의
   정리(`boss/scarlet/fx/hud/e/ov_off`)는 이 덮개만 남겨 둔다(`#ovK hrFx`). 장면이 그 자리에서 끝나지 않으면(취소 · 전투의 정리) 예전처럼 플레이어가 홍련을 보고 선다.
 - 퍼펙트 닷지의 모습은 셋이 함께 만든다(틱마다의 일은 `player/def/fx/pd_tick`). 아바타와 칼은 아이템의 물들임 값이 표식이라, `core/item`(원본 `tools/scarlet_item.fsh`)이 스킨의 밝기를 그대로 진홍의 농담으로 그리고 화면의 알파에도 표식을 남긴다.
   화면 효과는 그 알파로 몸을 알아본다. 그래서 그 아래에서 도는 다른 화면 효과는 알파를 그대로 넘겨야 한다(`build_post_fx.py` 가 마지막 패스에서 지킨다). 흩어지는 줄기 · 찢긴 조각 · 실 · 불티는 작은 모델이다(`tools/combat_fx_debris.py`).
@@ -234,7 +235,7 @@
   - 그 뒤 플레이어를 경기장 시작 자리 **880.5 201 31.5 (yaw 180)** 로 옮기고 CS0 부터 시작한다. CS0 은 점프를 20틱 누르고 있으면 마지막 부분(착지한 뒤)으로 간다.
 - 시험 별칭:
   - `/function rlk:boss/test/special {id:"scarlet"}`: 위와 같고, 받으면 `#mbTest mb 1`. 거절하면 이유를 채팅에 적는다(`mboss/test/refused`).
-  - `boss/test/kill`: 남은 체력만큼 진짜 타격. 엔딩(1418틱 + 꼬리 16틱, 사망 연출 1436틱)을 거쳐 `flow/on_clear` 까지 간다.
+  - `boss/test/kill`: 남은 체력만큼 진짜 타격. 엔딩(1418틱 + 꼬리 34틱, 사망 연출 1454틱)을 거쳐 `flow/on_clear` 까지 간다.
   - `boss/test/pattern {id:…}`(39 넉다운(아바타 반대쪽으로 날아간다) · 40 스킬 캔슬 · 41 강제 넉다운 · 35 · 36 · 44 등장 · 2페이즈 전환 · 엔딩을 도중에 건너뛰기, 번호 목록은 `{id:"help"}`) · `lock` · `abort` · `stop`(정리만).
 - 정리(보상 · 훅 없음): `function rlk:mboss/cleanup`. `rlk:reset` 과 사망 뒤 `player/hook_respawn` 이 쓴다.
 - 처치: 몸이 사라지면 `mboss/sp/won` → `sp/won_kill` 순서로 간다.
@@ -285,6 +286,7 @@
 | — | `tools/build_intro_cards.py --resourcepack <RP>` | — | 등장 컷신의 카드 그림과 글꼴 `rlk:intro`(억새 · 대나무 · 바위 · 벚가지 · 안개 …: 표는 `tools/mboss_scarlet/intro_set.py`) |
 | — | `tools/build_field_rp.py --datapack . --resourcepack <RP>` | — | 전장: 억새 · 장대 · 등불 · 벚잎의 모델과 그림, 글꼴 `rlk:field`(달 · 비석의 무늬 · 안개: 표는 `tools/field_cards.py`), 바람이 부는 `core/terrain.vsh`, 소듐의 몫인 `include/oit.glsl` 과 `pack.mcmeta` 의 `sodium` 칸 |
 | — | `node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>` | `boss/scarlet/rig/**` · `tools/scarlet_rig_manifest.json` | 홍련 리그 모델 · 텍스처, 빛나는 몸과 진홍으로 물든 아바타를 그리는 `core/item`(원본 `tools/scarlet_item.{vsh,fsh}`) |
+| — | `node tools/raiden/build_raiden.mjs --datapack . --resourcepack <RP>` | `raiden/**` | 라이덴의 모델 · 텍스처 `raiden/p2` · `raiden/p3`, `core/item` 이 끼워 읽는 갑주의 셰이더 조각 `shaders/include/raiden.glsl`(원본 `tools/raiden/raiden.glsl`) |
 | — | `node tools/build_player_rig.mjs --datapack . --resourcepack <RP>` | `char/motion/**` · `char/cine/**` | 스킨마다의 부품과 통째의 모습 `figure`(흰 방) · 칼 · 배우 모델 |
 | — | `build_bossbar.py --resourcepack <RP>` | `bossui/**` | 보스바 글꼴 · 텍스처 |
 | — | `build_fade.py --resourcepack <RP>` · `build_blank_tex.py` | — | 화면 페이드(검은 것과 흰 것) · 사망 공간의 검은 안감과 그 화면을 고정하는 셰이더 조각 `shaders/include/room.glsl`(`core/text` 와 `core/item` 이 읽는다) · 가상 마우스 포인터의 그림(글꼴 `rlk:death`; 그리는 코드는 `pointer_paint.py`: numpy 가 있어야 한다)과 셰이더 조각 `pointer.glsl` · `pointer_paint.glsl`(`core/text` 가 읽는다) · 그 방에서 화면 구석이 어두워지지 않게 하는 `core/position_tex_color` · 그 방에서 채팅 줄의 어두운 띠를 빼는 `core/gui.vsh` · 투명 텍스처 |
@@ -298,6 +300,7 @@
 - `tools/post_fx/`: 화면 전체의 효과(효과마다 `.fsh`, 표 `*.py`, 함께 쓰는 식 `fx.glsl` · `clock.glsl` · 공간 참의 셋이 쓰는 `ult.glsl`). 표의 `inputs` 의 차례는 셰이더의 `SamplerInfo` 에 적은 vec2 의 차례와 같아야 한다. 게임 없이 보기: `tools/dev/postfx_sheet.py`
 - `tools/talk/`: 대사의 글꼴(Noto Sans KR SemiBold 에서 쓰는 글자만 남긴 `talk.ttf`, 글자의 너비 `advance.json`, 라이선스 `OFL.txt`). 만든 도구는 `make_font.py`(손으로, 글자가 모자랄 때만)
 - `tools/scarlet_clips.mjs`(홍련의 전투 동작) · `tools/scarlet_cine.mjs`(컷신 동작): 쓰는 법과 규칙, 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md`
+- `tools/raiden/`: 라이덴의 모델(부품마다의 모듈 · 뼈대 · 칠하는 도구 · 게임 없이 보는 화면). 쓰는 법은 그 폴더의 `README.md`, 설계는 `tools/dev/plan/raiden/design.md`
 
 `build_bossbar.py` 는 데이터팩 `bossui/**` 도 쓰지만 리소스팩이 있어야 돌아서 `regen_all.sh` 밖이다. `bossui/` 를 손으로 고치지 말고 이것을 돌린다.
 리그 생성기(`build_player_rig.mjs`)는 `regen_all.sh` 밖이다. `tools/player_motion/**` · `tools/player_sword.mjs`(아바타의 칼)나 리그 생성기를 고쳤을 때만 돌린다(약 30초).
@@ -319,11 +322,12 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 1. `bash tools/dev/regen_all.sh` 가 `failures: 0` 을 낸다. 커밋 뒤 한 번 더 돌리면 `git status --short` 가 비어 있다.
 2. `python3 tools/check_mboss_pack.py` 가 `0 problem(s)` 를 낸다.
-3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 7줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
+3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 9줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
    - `char/cine/c/`
    - `view/talk/l/`(홍련의 대사) · `settings/room/slide/`(흰 방의 스킨 넘기기)
    - `player/sk/fx/wv_`(베타 스킬의 검기) · `boss/scarlet/fx/e/gl/k/`(홍련 이펙트의 글리프 카드)
    - `field/build/{s,fl}/`(맵 레인)
+   - `raiden/p`(라이덴의 모델 세우기: `raiden/show` 의 두 줄)
 4. grep 검사: 지운 폴더로 가는 호출이 없다. `tick` · `load` 에서 닿는 원소 · 원신의 에너지(입자) · 골드 · 경험치 · 아이템 보상 로직이 없다.
 5. `RLK_DEV=<개발 폴더> bash tools/dev/loadcheck.sh . <tag>` 가 `0 function load failure(s)` 를 낸다. 로그에 `Couldn't load tag` 가 없다.
    서버 준비는 `roguelike/README.md` 0-8 을 본다.
@@ -534,6 +538,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 | `/trigger flRetry set 1` · `2` | 클리어한 뒤 다시 하기: 1 경기장 입구로 · 2 처음부터. 시험이 아니라 놀이의 일부다(치트 없이 된다) |
 | `/scoreboard players get #flSt fl` | 지금 단계 |
 | `/function rlk:settings/skin/set {n:2}` | 스킨을 바로 바꾼다(1 라피 · 2 2B · 3 이브) |
+| `/function rlk:raiden/show {phase:2}` · `{phase:3}` · `/function rlk:raiden/hide` | 라이덴의 모델만 세우고 치운다(11.11) |
 
 시험 명령은 진행 중인 홍련전을 먼저 접는다(보상 · 훅 없음). `zone` · `arena` · `boss` 는 맵이 지어지고 자리에 선 뒤에만 된다. 사망 화면에서는 거절한다(돌아가기 판을 먼저 누른다; `rlk:reset` 은 된다).
 
@@ -637,6 +642,21 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 - 어떻게 끊겨도 `settings/room/finish` 한 곳을 지난다: `/reload` · 다시 접속 · `rlk:fix` · `rlk:reset` · `rlk:uninstall` · 밖으로 옮김 · 둘째 플레이어. `/kill` 만 바닐라의 사망으로 간다(`settings/room/vanilla`).
 - 글을 누르면 바닐라가 답(「… 값을 설정함」)을 띄우므로 설정을 띄운 뒤 60초 동안 `send_command_feedback` 을 끈다(`settings/hush` · `quiet`). 맨 처음 친 `/function rlk:settings` 의 답 한 줄은 뜬다.
 
+### 11.11 라이덴의 모델만 보기: `/function rlk:raiden/show {phase:2}` (사용자 12-25)
+
+새 보스 라이덴은 지금 2 · 3페이즈의 모델과 서 있는 자세만 있다(설계: `tools/dev/plan/raiden/design.md`). 싸움 없이 모델만 세워서 본다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `/function rlk:raiden/show {phase:2}` | 2페이즈(번개 갑주)를 아바타의 7칸 앞, 조금 왼쪽에 이쪽을 보게 세운다. 다시 부르면 새 자리로 옮긴다 |
+| `/function rlk:raiden/show {phase:3}` | 3페이즈(일심)를 같은 식으로 조금 오른쪽에 세운다. 둘을 함께 세워도 겹치지 않는다 |
+| `/function rlk:raiden/hide` | 모두 치운다. `rlk:reset` · `rlk:uninstall` 도 치운다. 멀리 떨어져 청크가 내려간 모델은 그 근처로 돌아가면 그때 치워진다(부른 뒤 30분까지) |
+
+- 본체는 홍련처럼 마인크래프트 스킨을 입힌 몸에 관절을 넣은 것이고(사용자 12-25), 그 위에 장식만 달았다. 스킨은 전 맵의 라이덴 스킨 그대로다(「전 맵 스킨 그대로」, `tools/raiden/skin.png`). 다른 스킨을 쓰려면 이 파일을 바꾸고 생성기를 다시 돌린다.
+- 부품마다 아이템 디스플레이 하나다. 숨 쉬는 동작은 한 바퀴에 120틱이고(2페이즈의 원판은 그 세 바퀴에 한 번 돈다), 밝기는 가장 밝은 값으로 고정했다(밤이나 그늘에서도 모델을 볼 수 있게).
+- 판정과 체력이 없다. 때릴 수 없고 몸이 그대로 지나간다.
+- 게임을 켜지 않고 돌려 보는 화면을 만드는 법은 `tools/raiden/README.md` 에 있다.
+
 ## 12. 묶기 · 설치 · 판 기록
 
 ### 12.1 묶기
@@ -656,7 +676,7 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 이 팩은 오버월드를 평지로 바꾸므로(`data/minecraft/dimension/overworld.json`) **월드를 만들 때** 넣어야 한다. 이미 있는 월드에 넣지 않는다: 접속하자마자
 **인벤토리와 입은 장비가 지워지고**(`player/reset_one` 의 `clear`), 세계 규칙 · 게임 모드가 바뀌고, 골짜기가 옛 지형 위 공중에 지어진다.
 
-1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1224h.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
+1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1225.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
    꼭 있어야 한다: 게이지와 스킬 안내를 화면 구석으로 보내는 것이 리소스팩의 셰이더다.
 2. 새 월드 만들기 → 「데이터 팩」 → `scarlet.zip` 을 창에 끌어다 놓고 선택됨 쪽으로 옮긴다. `roguelike` 데이터팩은 함께 넣지 않는다. 월드 종류는
    무엇이든 된다(팩의 차원 정의가 쓰인다). 처음부터 다시 하기(11.9)와 시험 명령(11.7)을 쓰려면 치트를 켜고 만든다.
@@ -668,6 +688,9 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 
 ### 12.3 판 기록 (최신이 위)
 
+- **12-25** 엔딩 컷신이 끝나면 화면이 분명히 어두워졌다가 돌아온다. 새 보스 라이덴의 2 · 3페이즈 모델이 들어갔다(싸움은 아직 없고, 명령으로 모델만 세워서 본다). **새 리소스팩 12-25**: 데이터팩과 함께 바꾼다. 월드와 키 설정은 그대로 쓴다.
+  - 엔딩 뒤의 암전(사용자 12-25: 「엔딩 컷신 끝나고 암전 있어야해」): 암전은 있었지만 완전히 검은 때가 1초도 안 되어 눈에 잘 띄지 않았다. 이제 마지막 대사 뒤에 화면이 완전히 검어져 2.5초 동안 머물고, 그동안 카메라가 돌아온 뒤 천천히 밝아진다. 엔딩을 건너뛰어도 같다.
+  - 라이덴의 모델(「라이덴 본체가 1페이즈, 번개 갑주를 착용한 상태가 2페이즈, 거기에서 좀 더 강화된 3페이즈도 만들면 좋겠어. 2페와 3페의 모델링을 해보자」): 2페이즈는 전 맵의 번개 갑주를 바탕으로 새로 만들었고, 3페이즈는 「일심 · 다섯 손, 한 자루」다(「3페 계속 만들어」). 본체는 홍련처럼 스킨을 입힌 몸에 관절을 넣고 장식만 달았다(「그냥 홍련처럼 마인크래프트 스킨에 관절만 만들어서 넣은 다음 장식만 다는게 좋을듯」). 스킨은 전 맵의 것 그대로다(「전 맵 스킨 그대로」). `/function rlk:raiden/show {phase:2}` · `{phase:3}` 으로 세우고 `/function rlk:raiden/hide` 로 치운다(11.11절). 설계와 앞으로의 구상은 `tools/dev/plan/raiden/design.md`.
 - **12-24h** 등장 컷신의 카메라를 새로 짜고, 대사 사이의 간격을 원본 영상에 맞췄다. 컷신을 건너뛰면 마지막 부분으로 가서 거기서부터 이어진다. 화면의 마우스 포인터가 빨라졌다. **새 리소스팩 12-24h**: 데이터팩과 함께 바꾼다. 월드와 키 설정은 그대로 쓴다.
   - 등장 컷신의 카메라(사용자 12-25: 「초반 컷신에서 카메라가 시네마틱 움직임 없이 좀 경박하게 움직인다 해야하나? 좀 컷신답지 않아」): 샷을 모두 다시 짰다(17 → 16개: 술병을 드는 샷과 잔을 돌리는 샷이 하나가 되었다). 샷마다 카메라가 한 길을 고르게 움직이고, 샷 안에서 멈칫하거나 갑자기 빨라지지 않는다. 샷의 길이도 원본에 맞춰 늘려 급한 컷이 없다.
     느린 회전이 1.4도씩 끊기던 것도 없앴다(전에는 서버가 카메라의 방향을 그 눈금으로 줄여 보냈다). 홍련이 말하는 동안은 늘 얼굴 가까이다. 길이는 72 → 96.5초(원본 101.5초)다.

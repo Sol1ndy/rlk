@@ -58,7 +58,7 @@ BOSS = dict(next(b for b in REG['boss'] if b['id'] == ID))
 assert BOSS['kind'] == 'special' and BOSS['n'] == N and ROOT == 'boss/scarlet', BOSS
 # scarlet/ pack (the split): no elements (every hit is physical: HIT_EL), no resistance, no level / item / xp reward fields
 assert BOSS['phases'] == [100] and 'el' not in BOSS and 'res' not in BOSS, 'one pool, no element, no resistance'
-assert (BOSS['intro'], BOSS['death']) == (1940, 1436), 'hr_design §3.6 (scarlet/: the ending + its tail, no coda)'
+assert (BOSS['intro'], BOSS['death']) == (1940, 1454), 'hr_design §3.6 (scarlet/: the ending + its tail, no coda)'
 assert (BOSS['scale'], BOSS['hit']) == (1.0, {'w': 1.2, 'h': 2.42}) and not BOSS.get('px'), 'PLAN §2.1: no hit proxies (S2d: player size)'
 NAME, SUB, COLOR = BOSS['name'], BOSS['sub'], BOSS['color']      # her shown names (both empty: the bar's name line stays blank) / #E8466A
 TITLE = (NAME, SUB, COLOR)        # mboss_lib.title(*TITLE) at the draw: clip intro_end 'draw' (CS0 610, PLAN §3.1); '' without names
@@ -467,12 +467,14 @@ WARN_HL = ('', '#FF3A55')     # white text, this word of it crimson ('' = none)
 END_PROFILE = 'std'       # CS4 profile (question 7); only std is built: short (~600 t) / full (~1500 t) = a request
 END_H = {'std': 1418}     # the ending's length H (= clip `ending`, hr_design §3.5); registry death = H + END_TAIL['len'] + 2
 # scarlet/ pack: the reward coda (화무십일홍 / 월하대작) is cut (hr_split.md: it becomes the flow's clear screen). The ending
-# holds its last frame (H_POSE: the rig and the actor hold a clip's last pose) and closes in black (12-24g; the user: the black at the very end of the
-# ending need not go): END_BLACK from H + black on. Under it the lens is cut into the player's own view and the field stands whole again (seq.py
+# holds its last frame (H_POSE: the rig and the actor hold a clip's last pose) and closes in black (the user: there must be a blackout after the ending
+# cutscene; 12-25: 2.5 s fully black, before 0.8 s): END_BLACK from H + black on. Under it the lens is cut into the player's own view and the field stands whole again (seq.py
 # HOME_CUT), the lock is handed back at H + release, #sqdone at H + len, and the framework's death finish (registry death) follows, then
 # mboss/sp/won_kill: the clear title and F:flow/on_clear. The black stays over the end of the fight (OVL_KEEP) and goes out over the play.
-END_TAIL = {'black': -6, 'release': 16, 'len': 16}
-END_BLACK = ('black', 18, 16, 24)     # K.ovl g, in, hold, out: opaque from H + 12 to H + 28, gone at H + 52
+END_TAIL = {'black': -8, 'release': 34, 'len': 34}
+END_BLACK = ('black', 30, 50, 36)     # K.ovl g, in, hold, out: opaque from H + 22 to H + 72, gone at H + 108
+END_DARK = END_TAIL['black'] + END_BLACK[1]     # opaque from H + END_DARK on
+END_HOME = END_TAIL['release'] - 2    # the lens in the player's own view (seq.HOME_CUT, post.LENS): two ticks before the hand-back (cam.Track.home_cut)
 OVL_KEEP = '#ovK hrFx'                # 1: the overlay on the screen outlives the clean-up of the fight (fx/hud/e/ov_off); a new one sets it back
 INTRO_END_T = 1758        # the intro's clock: its second clip (intro_end) starts here, right where the clip `intro` ends
 # The picture cuts of the intro on its clock, one table for the camera (seq.build_intro), the set (intro_set.dress) and the lens (post.LENS). 12-24h: the lengths of
@@ -1792,8 +1794,9 @@ def _check_contract():
     assert SEQ_LEN['intro'] == CLIPS['intro'][0] + CLIPS['intro_end'][0] <= BOSS['intro'] and INTRO_END_T == CLIPS['intro'][0]
     assert SEQ_LEN['ending'] == CLIPS['ending'][0] == END_H['std'] and BOSS['death'] == END_H[END_PROFILE] + END_TAIL['len'] + 2
     assert 0 < END_TAIL['release'] <= END_TAIL['len']
-    dark = END_TAIL['black'] + END_BLACK[1]             # opaque from here on, over the hand-back and the framework's death finish (the body is gone two ticks after len)
-    assert dark + 2 <= END_TAIL['release'] - 2 and dark + END_BLACK[2] >= END_TAIL['len'] + 6, 'the hand-back and the end of the fight under the opaque black'
+    # opaque over the hand-back and the framework's death finish (the body is gone two ticks after len), with a second and more to spare: the client counts the
+    # black in its own ticks, a server that lags behind hands back later than that
+    assert END_DARK + 2 <= END_HOME and END_DARK + END_BLACK[2] >= END_TAIL['len'] + 26, 'the hand-back and the end of the fight under the opaque black'
     for s in ('cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'last'):
         assert SEQ_LEN[s] == CLIPS[s][0] + SEQ_HOLD.get(s, 0), s
     assert len(CINE_CLIPS) == 9 and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 36

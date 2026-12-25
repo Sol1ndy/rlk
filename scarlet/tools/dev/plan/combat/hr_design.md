@@ -64,7 +64,7 @@ Conventions
 | `lead` 8 | `lead_stand` 70 / `lead_down` 82 | **change** | `lead5` 116 t at the floor; `lead_re {g}` 60 t for restarts (pause, revive); `lead_down` removed |
 | `a13` 9 | 9 cuts + 3 discs, judge 258 | **change** | G2: 11 parry cuts, no discs, no yellow, judge 242 |
 | `cs3` 10 | repel, kill at the kick | **change** | `last` 140 t (§3.4b): the bar empty at the one cut (97), the kill at its last tick; the lock continues into the ending |
-| `death` 11 | ending 1042 + coda 120 | **change** | ending 1418, locked, actor; no coda in this pack; registry `death` 1164 → **1436** |
+| `death` 11 | ending 1042 + coda 120 | **change** | ending 1418, locked, actor; no coda in this pack; registry `death` 1164 → **1454** |
 | groggy (lane B `grgT`) | temp adapter: `down` + `kipup` | **change** | §1.4: `grog_in` 12 → `down` loop → `kipup` at 20 left |
 
 Floors: `FLOOR_P1` 600 ‰ and `FLOOR_ULT` 50 ‰ unchanged (the hit reaching a floor stops there; the step starts at the next
@@ -301,7 +301,7 @@ Unparriable: `ult` 2, `a9`, `a10`, `hcut`, `blue`, `kcut`, `mx` X, `q` pillar. H
   | CS1 `cs1` | 0-755 | off | the avatar where it stood, facing her 9.0 b ahead; `lead60` runs unlocked |
   | `lead60` / `lead5` / `lead_re`, G1 / G2 | — (never locked) | on | — |
   | `repel` | 0-148 (starts in the judge tick) | on | she stands 9.0 b ahead, P2 after 20 t |
-  | `last` → `ending` | 0-140 (starts in the judge tick), then 0-1434 without a break | on, then off | the empty red field, the moon ahead; the death finish two ticks later |
+  | `last` → `ending` | 0-140 (starts in the judge tick), then 0-1452 without a break | on, then off | the empty red field, the moon ahead; the death finish two ticks later |
 
 **The lens** (12-24e: "the blur of the cutscenes is uneven, sometimes there, sometimes not"). Every shot of every scene is seen through one and the same
 lens, `rlk:lens_*` (`tools/post_fx/lens.py`): the figures the shot is about are sharp, what stands behind them is out of focus by the law 1 − FOCUS /
@@ -455,10 +455,10 @@ From 378 on the stage is **ST2**: same origin, forward = the bearing to `MOON_PO
 | E14 the two | 908-935 | B: `ST2(1.15, 1.7, −2.1)`, look `ST2(1.45, 1.6, 6.6)`: the backs of the two before the moon | walks on toward the moon, f 3.0 → 4.9 at r 2.2 | back to the lens | `rlk:talk_wide` |
 | E15 her and the moon | 936-1117 | A: close behind her, `HR(0.45, 1.5, −1.1)`, look `HR(1.0, 1.96, 0.8)`: the back of her head and the great moon behind the poles of the grove (`moon_view`, `MOON_POLES`) | looks up to it 966-992 | — | **21** at 936 (128 t); `petals_wind` 1046 |
 | E16 the greeting | 1118-1257 | B: 1.75 b before her place, `ST2(0.75, 1.72, 7.25)`, look `ST2(0, 1.6, 9.0)`; walks back with her 1140-1199; the moon right over her hat | back at f 9.0; pivots to the actor 1118-1140; walks in f 9.0 → 4.5 (1140-1200, 0.075 b/t); the open-hand "let me see" gesture 1206-1242 | stands | **22** at 1128 (128 t, two pages) |
-| E17 the hat tip | 1258-1418 | A: `HR(0.32, 1.45, 1.1)`, look `HR(0.05, 1.63, 0)`; 1336-1394 to `HR(0.28, 1.525, 1.05)`, look `HR(0.05, 1.56, 0)` | left hand to the brim 1262-1278; one blink 1330; the body, the head and the hat go down together 1336-1356 until the brim covers her eyes, held, a little up again to the end = `H_POSE` | stands | **23** at 1276 (88 t); `petals_wind` 1346; ovl `black` 18 / 16 / 24 from 1412 |
-H = 1418: `H_POSE` is held and the picture closes in black (1412-1430, `api.END_BLACK`; 12-24g, the user: "the black at the very end of the ending need not go"). Under the black, all at 1432:
-the lens is cut into the view of play (`Track.home_cut`), the mown reeds stand again (`field/reeds/grow`), the colours of play lie on the picture. The hand-back and `#sqdone` at H + 16
-(`api.END_TAIL`), then the framework's death finish, still under the black: it is opaque up to 1446 and goes out over the play in 24 t. The clean-up of the fight leaves this one overlay
+| E17 the hat tip | 1258-1418 | A: `HR(0.32, 1.45, 1.1)`, look `HR(0.05, 1.63, 0)`; 1336-1394 to `HR(0.28, 1.525, 1.05)`, look `HR(0.05, 1.56, 0)` | left hand to the brim 1262-1278; one blink 1330; the body, the head and the hat go down together 1336-1356 until the brim covers her eyes, held, a little up again to the end = `H_POSE` | stands | **23** at 1276 (88 t); `petals_wind` 1346; ovl `black` 30 / 50 / 36 from 1410 |
+H = 1418: `H_POSE` is held and the picture closes in black (1410-1440, `api.END_BLACK`; the user, 12-24g: "the black at the very end of the ending need not go", 12-25: "there must be a blackout after the ending cutscene": it stays fully black for 2.5 s, before 0.8 s). Under the black, all at 1450:
+the lens is cut into the view of play (`Track.home_cut`), the mown reeds stand again (`field/reeds/grow`), the colours of play lie on the picture. The hand-back and `#sqdone` at H + 34
+(`api.END_TAIL`), then the framework's death finish, still under the black: it is opaque up to 1490 and goes out over the play in 36 t (the client counts the black in its own ticks: the 38 ticks between are for a server that lags behind). The clean-up of the fight leaves this one overlay
 alone (`#ovK hrFx`, `fx/hud/e/ov_off`). The music plays to its end. This pack has no coda.
 
 **The end of every scene** (12-24f, the user: "no fade-in / fade-out when a cutscene goes back to play, the view should simply go on, and I want to be able to play at once"; "I
@@ -484,7 +484,7 @@ Distances: 4.4 (E1) → 1.6-2.2 (the clashes) → 22 → 11 (the charge) → 2.2
 그 다음 틱에 다시 잡고, 풀릴 때 걷힌 것(화면 효과 · 달 · HUD · 배우)을 그 틱의 상태로 되돌린다(`seq/<장면>/again` · `actor`): LOCK 구간에서
 플레이어가 걸어 다니는 때가 없다. 전에는 한 번 놓치면 장면의 나머지가 잠기지 않은 채 흘렀다. 표의 "release" 뒤에 등장 · 2페이즈 전환 · 반격 · `last` 는 지금도
 중간에서 잇지 않고 끝 상태로 간다. 엔딩은 쓰러진 뒤의 장면이라 끝 상태로 보낼 싸움이 없다: 서버에 다시 들어오면 그 틱부터 다시 잡혀
-끝까지 간다. `/reload` 뒤에는 표대로다(싱글플레이에서 월드를 나갔다가 다시 여는 것도 같다). Registry: `intro` 1940 (CS0 1930 + 10), `death` 1436 (1418 + 16 + 2).
+끝까지 간다. `/reload` 뒤에는 표대로다(싱글플레이에서 월드를 나갔다가 다시 여는 것도 같다). Registry: `intro` 1940 (CS0 1930 + 10), `death` 1454 (1418 + 34 + 2).
 
 ---------------------------------------------------------------------------------------------------------------------
 
@@ -615,7 +615,7 @@ at f 3.0 (101).
   ult (gauge full), 13 hcut, 14 blue, 15 kcut, 16 mx, 17 nb, 18 q, 19 groggy now, 20 cs1 → lead60 → G1, 21 G1 now, 22 G1
   with the gauge at 0 (repel → P2), 23 G1 fail, 24 repel only, 26 lead5 + G2, 27 G2 now, 28 G2 with the gauge at
   0 (`last` → kill → ending), 29 G2 fail, 30 intro replay, 32 look crimson, 33 P2 now, 34 HP = 5 % + 1, 35 intro
-  skip at 100, 36 cs1 skip at 100, 37 gauge = 50, 38 balance = 1, 44 the ending's skip at 100, 80, 99 as now; registry `intro` 1940, `death` 1436.
+  skip at 100, 36 cs1 skip at 100, 37 gauge = 50, 38 balance = 1, 44 the ending's skip at 100, 80, 99 as now; registry `intro` 1940, `death` 1454.
 - **New**: `GAUGE = {'max': 50, 'seg': 10, 'pat': 3, 'hit': 5}`, fake player `#gau`; `BAL = {'after_repel': 3, 'floor_min': 3,
   'grog_in': 12, 'kip': 20}`; `PP_FLINCH = 6`; `CUE_LEAD = 7`, `CUE_KIT = ('glint', {'c': 2})`, `CUE_SND = 'parry_cue'`;
   `FLASH = {'yellow': ('yellow_tell', {'t': 6}), 'purple': ('star4', {}), 'blue': ('flash_blue', {'t': 15})}`,

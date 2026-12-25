@@ -42,6 +42,7 @@ layout(location = 6) out vec2 texCoordGlint;
 // (build_mboss_hr_fx.CARD: rlkGone 10). A perfect dodge (tools/build_player_beat.mjs, tools/build_combat_fx.py) is told by two whole bytes, green 45 and:
 // blue 69 = the avatar in crimson (rlkGone 20), 61 = her blade, the brighter of the two (21); 77 + 8 k (the blade: 133) = the crimson leaves this part, from
 // the tick in red (game time mod 240) on, plus k / 2; 37 = a shred, a spark or a thread in the air about her (rlkGone 30).
+// Green 253 and blue 254 = the armour of 라이덴 (tools/raiden/build_raiden.mjs: rlkGone 50): its texels carry their material and relief, raiden.glsl lights them.
 // Every other item stays as the game draws it; in the death room all of them stand still in the picture (room.glsl: tools/build_fade.py).
 layout(location = 7) out float rlkGone;
 layout(location = 8) out vec3 rlkPos;
@@ -108,6 +109,12 @@ void main() {
         rlkWine.w = leaves ? mod(GameTime * 24000.0 - float(tint.r) + 40.0, 240.0) - 40.0 - (blade ? 1.5 : 0.5 * float((tint.b - 77) / 8)) : -100.0;
         vertexColor = minecraft_mix_light(Light0_Direction, Light1_Direction, Normal, vec4(1.0, 1.0, 1.0, Color.a));
         rlkGone = tint.b == 37 ? 30.0 : blade ? 21.0 : 20.0;
+    }
+
+    if (tint.g == 253 && tint.b == 254) {
+        vertexColor = vec4(1.0, 1.0, 1.0, Color.a);
+        rlkWine = vec4(float(tint.r) / 248.0, 0.0, 0.0, 0.0);      // how strong the lightning is
+        rlkGone = 50.0;
     }
 
     if (studio > 0.0) {

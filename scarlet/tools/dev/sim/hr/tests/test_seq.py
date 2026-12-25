@@ -110,10 +110,10 @@ CUTS = {
     # (12-24b) the ending: the run-in 169, the clash 190, the exchange in short shots 206-305, the landing 306
     # the charge: both 122, her 132, the actor 145, she comes at the lens 158, both 169
     'ending': [(0, 1), (54, 2), (94, 1), (122, 2), (132, 1), (145, 2), (158, 1), (169, 2), (190, 1), (206, 2), (222, 1), (240, 2), (256, 1), (274, 2), (292, 1), (306, 2), (378, 1),
-               (420, 2), (470, 1), (571, 2), (631, 1), (715, 2), (872, 1), (908, 2), (936, 1), (1118, 2), (1258, 1), (1432, 2)],
+               (420, 2), (470, 1), (571, 2), (631, 1), (715, 2), (872, 1), (908, 2), (936, 1), (1118, 2), (1258, 1), (1450, 2)],
 }
 LEN = {'intro': 1930, 'cs1': 755, 'lead60': 56, 'repel': 148, 'lead5': 116, 'lead_re': 60, 'ending': 1418, 'last': 140}
-LOCK = {'intro': (0, 1930), 'cs1': (0, 755), 'repel': (0, 148), 'ending': (0, 1434)}      # the ending: the core ends it at 1418, its lock runs on until the black is over the picture
+LOCK = {'intro': (0, 1930), 'cs1': (0, 755), 'repel': (0, 148), 'ending': (0, 1452)}      # the ending: the core ends it at 1418, its lock runs on until the black is over the picture
 LOCK['last'] = (0, 141)                                         # its last tick (140) is the ending's first: held in it too
 END = {n: LOCK[n][1] for n in ('intro', 'cs1', 'repel', 'ending')} | {'last': 140}      # the tick a scene ends in
 HOLD = 20                                                       # ticks the jump key is held for a skip (rlk:view/skip/tick)
@@ -139,7 +139,7 @@ SOFT = set()                                                    # (scene, shot):
 # (12-24f, the user: no fade where a scene hands back: the lens goes home into the player's own view, S12. 12-24g, the user: only the ending closes in black)
 OVL = {'intro': [(0, 'black', 0, 34, 8)], 'cs1': [(0, 'white', 0, 2, 2)],
        'repel': [(0, 'white', 0, 1, 2)],
-       'ending': [(0, 'white', 0, 2, 1), (1412, 'black', 18, 16, 24)],
+       'ending': [(0, 'white', 0, 2, 1), (1410, 'black', 30, 50, 36)],
        'lead60': [], 'lead5': [], 'lead_re': []}
 OVL['last'] = [(0, 'white', 0, 1, 2), (37, 'white', 0, 2, 0)]
 SIGS = {'last': [(97, 5)], 'repel': [(49, 1), (101, 2), (129, 3)], 'lead5': [(60, 4)], 'lead_re': [(10, 4)], 'lead60': [], 'intro': [], 'cs1': [],

@@ -92,10 +92,17 @@ vec3 rlk_wine(vec3 own, ivec2 p) {
 #include <minecraft:globals.glsl>
 #endif
 #include <rlk:studio.glsl>
+#include <rlk:raiden.glsl>
 #endif
 
 void main() {
     vec4 color = texture(Sampler0, texCoord0);
+    #ifndef OIT_ALPHA_ONLY
+    // rlk: how the place on the sheet and in the world change from pixel to pixel (the armour of 라이덴 needs it). Taken here, before anything is discarded: behind a
+    // discard the pixels beside the ones thrown out have no sure dFdx and dFdy
+    vec2 rlkAt = texCoord0 * vec2(textureSize(Sampler0, 0)), rlkUx = dFdx(rlkAt), rlkUy = dFdy(rlkAt);
+    vec3 rlkPx = dFdx(rlkPos), rlkPy = dFdy(rlkPos);
+    #endif
     #ifdef ALPHA_CUTOUT
     if (color.a < ALPHA_CUTOUT) {
         discard;
@@ -103,6 +110,13 @@ void main() {
     #endif
 
     #ifndef OIT_ALPHA_ONLY
+    // rlk: the armour of 라이덴 (raiden.glsl). The marks lie in the lowest bits of the texel: it is read as it is, without any filter
+    if (rlkGone > 49.5) {
+        vec4 c = rlk_raiden_at(Sampler0, rlkAt, rlkPos, rlkUx, rlkUy, rlkPx, rlkPy, lightMapColor.rgb, rlkWine.x, GameTime * 1200.0);
+        if (c.a < 0.5) discard;
+        fragColor = apply_fog(vec4(mix(overlayColor.rgb, c.rgb, overlayColor.a), 1.0), sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+        return;
+    }
     // rlk: the white room (studio.glsl). Its picture tells every texel's own column (green) and row (blue): so the shader knows where it lies in the atlas
     if (rlkGone > 39.5) {
         vec2 at = rlkPos.xy / rlkPos.z;
