@@ -659,8 +659,8 @@ def run():
                 big = sorted({(t, x) for t in by if first_h is not None and first_h <= t <= last and by[t]['held']
                               for x in by[t].get('ghosts', []) if x[2] > L.CAM_GHOST_SCALE + 1e-9 or x[3]
                               or x[:2] not in (('husk', ('rlk_mb_body',)), ('mannequin', ('rlk_av',)))})
-                # (12-24f: in the last held tick the avatar has its own size again, mboss/cam/ready: the player sits down on it in the tick after)
-                big = [b_ for b_ in big if not (b_[0] == LOCK[sn][1] - 1 and b_[1] == ('mannequin', ('rlk_av',), 1.0, False))]
+                # (12-24f: from the tick the last camera stands still, mboss/cam/still, the avatar has its own size again: a client learns a size up to a tick after a passenger, and the rig sits on it four ticks later)
+                big = [b_ for b_ in big if not (b_[0] >= LOCK[sn][1] - L.CAM_HOME_T['still'] and b_[1] == ('mannequin', ('rlk_av',), 1.0, False))]
                 furn = sorted({x for t in by if first_h is not None and first_h <= t <= last and by[t]['held'] for x in by[t].get('furniture', [])})
                 ck(f'R15 {tag} (YC 1): on every held tick the living entities are the boss body and the avatar only, both at scale '
                    f'{L.CAM_GHOST_SCALE} and not glowing (whatever the client\'s textures are: 12 cm at their feet); no display of the fight in view',
