@@ -951,7 +951,7 @@ check(f'cine: ending {L_("ending")} in the H pose\'s states (hat worn, sword she
 # big swings keyed every tick (README 0-6: the short-way interpolation turns a sparse swing into a stab): the spans lane H2c
 # authors "every tick" in tools/scarlet_cine.mjs - the draws, the hat swing, the slash, the beaten blade, the throw, the kip-ups,
 # the aerial duel, the scabbard swing
-SWING = {'intro_end': [(66, 72), (90, 100)], 'cs1': [(6, 9), (240, 252)], 'repel': [(26, 30), (78, 101), (133, 137)],
+SWING = {'intro_end': [(68, 74), (92, 102)], 'cs1': [(6, 9), (275, 287)], 'repel': [(26, 30), (78, 101), (133, 137)],
          'ending': [(6, 16), (225, 229), (259, 263), (283, 287), (398, 418)]}      # (round W: the exchange's cuts; the aerial duel is gone)
 sw_bad = [(c, t) for c, spans in SWING.items() for a, b in spans for t in range(a, b + 1) if not (RIG / 'c' / c / 'k' / f'{t}.mcfunction').exists()]
 check(f'cine: big swings keyed every tick ({sum(b - a + 1 for v in SWING.values() for a, b in v)} ticks in {sum(len(v) for v in SWING.values())} spans)', not sw_bad, str(sw_bad[:6]))
