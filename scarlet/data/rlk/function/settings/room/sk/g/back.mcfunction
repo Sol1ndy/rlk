@@ -49,6 +49,8 @@ execute if score #clip.sk rlkKeep matches -2147483648.. run scoreboard players o
 execute unless score #clip.sk rlkKeep matches -2147483648.. run scoreboard players reset #clip sk
 execute if score #co.sk rlkKeep matches -2147483648.. run scoreboard players operation #co sk = #co.sk rlkKeep
 execute unless score #co.sk rlkKeep matches -2147483648.. run scoreboard players reset #co sk
+execute if score #cs.sk rlkKeep matches -2147483648.. run scoreboard players operation #cs sk = #cs.sk rlkKeep
+execute unless score #cs.sk rlkKeep matches -2147483648.. run scoreboard players reset #cs sk
 execute if score #dn.sk rlkKeep matches -2147483648.. run scoreboard players operation #dn sk = #dn.sk rlkKeep
 execute unless score #dn.sk rlkKeep matches -2147483648.. run scoreboard players reset #dn sk
 execute if score #fall.sk rlkKeep matches -2147483648.. run scoreboard players operation #fall sk = #fall.sk rlkKeep

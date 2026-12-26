@@ -184,7 +184,7 @@ def miss():
 # ===================================================================================================== 누르는 때
 def tiers():
     for lv in LV:
-        w = World(lv=lv); k = 1 if lv >= 2 else 0          # 어려움부터 창이 1틱씩 좁다
+        w = World(lv=lv); k = {2: 1, 3: 1, 4: -1}.get(lv, 0)          # 어려움 · 극한은 창이 1틱씩 좁고, 간고등어는 1틱씩 넓다
         want = [3] * (4 - k) + [2] * 3 + [1] * (4 - k * 0) + [0] * 3; want = want[:13]
         for key, i in (('tri', 0), ('drop', 0)):
             if ONLY and key not in ONLY: continue

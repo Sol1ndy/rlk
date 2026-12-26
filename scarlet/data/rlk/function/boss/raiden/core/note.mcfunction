@@ -10,3 +10,5 @@ execute if score #nt rdm matches 5 at @e[tag=rlk_body,limit=1] run function rlk:
 execute if score #nt rdm matches 6 at @e[tag=rlk_body,limit=1] run function rlk:boss/raiden/fx/snd/note/6
 execute if score #nt rdm matches 7 at @e[tag=rlk_body,limit=1] run function rlk:boss/raiden/fx/snd/note/7
 execute if score #nt rdm matches 8 at @e[tag=rlk_body,limit=1] run function rlk:boss/raiden/fx/snd/note/8
+# 2페이즈: 북의 마디가 아닌 패턴의 퍼펙트는 지금 북을 조금 깎는다(p2/tick 이 이 틱에 센다)
+execute if score #ph rdm matches 4 unless score #pat rdm matches 11..15 run scoreboard players add #chip rdm 50

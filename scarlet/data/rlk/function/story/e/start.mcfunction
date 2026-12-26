@@ -54,8 +54,10 @@ execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rl
 tp @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] 282.4 201 465.5 180 0
 tp @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] 280.5 201 440.5 0 0
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig/follow_now
+execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run scoreboard players set @s rdRigS 1
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig/play/op_e
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig/tick
+execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run scoreboard players set @s rdRigS 0
 execute as @a[tag=player,limit=1] at @s run playsound minecraft:block.beacon.ambient hostile @s ~ ~ ~ 0.7 0.5
 posteffect add @a[tag=player,limit=1] rlk:lens_far
 posteffect add @a[tag=player,limit=1] rlk:op_air

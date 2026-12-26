@@ -501,7 +501,7 @@ class Sim:
                     ctx = ctx.copy(pos=tuple(e.pos))
                     i += 3
                 else:
-                    ctx = ctx.copy(pos=self.coords(t[i + 1:i + 4], ctx))
+                    ctx = ctx.copy(pos=self.coords(t[i + 1:i + 4], ctx), anc=False)     # a written position measures from the feet again, as in game
                     i += 4
             elif k == 'rotated':
                 if t[i + 1] == 'as':

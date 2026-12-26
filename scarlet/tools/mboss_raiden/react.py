@@ -3,8 +3,8 @@
 타격은 타격의 게임 틱에 판정되고(mboss/hz/all 은 모듈의 틱 뒤에 돈다) 그 결과는 다음 틱의 처음에 읽는다. 플레이어의 칼은 모듈보다 먼저 돌므로
 on_hit 은 점수만 세우고, 할 일은 같은 틱의 core/fight 가 한다.
 """
-from . import api
-from .lib import OBJ, CY, CM, AVATAR, REST_NEW, PH, sset, add, sop, fn, iff, ret, gate, fx, snd, spot, blade_at, have_track, contacts, landings, num, volt_ticks
+from . import api, api2
+from .lib import OBJ, CY, CM, AVATAR, CID, CLIPS, REST_NEW, PH, sset, add, sop, fn, iff, ret, gate, fx, snd, spot, blade_at, have_track, contacts, landings, num, volt_ticks
 
 STAGGER = api.CLIPS['stagger'][0]
 FLY, RISE = api.CLIPS['kd_fly'][0], api.CLIPS['rise'][0]
@@ -23,17 +23,18 @@ DODGED = 13                                 # 타격 이만큼 앞의 닷지까�
 BURST, BURST_LOW = 9, 0.5                   # 튕겨 나간 날에서 갈라지는 번개의 반지름(10분의 1칸)과 가장 낮은 자리(칸): 바닥에 박힌 날에서는 물 위로 올라온다
 FLUNG = {p.open for p in api.PATTERNS if p.open and p.win != 'dodge'}      # 막혀서 창이 튕겨 나가는 빈틈의 클립
 STUCK = 0.25                                # 날의 끝이 한 틱에 이보다 빨리 내려와 바닥에 닿으면 박힌다. 느리면 끌린다
+DRUM_TIDS = f'{api2.PAT2[api2.DRUMS[0]].tid}..{api2.PAT2[api2.DRUMS[-1]].tid}'      # 북의 마디의 번호
 PROBE = 'rlk_rd_pr'
 PROBE_M = f'@e[type=minecraft:marker,tag={PROBE},limit=1]'
 
 
 def cid(clip):
-    return api.clip_id(clip)
+    return CID[clip]
 
 
 def tail(clip):
-    """방금 튼 클립을 끝까지 본다: 걷지 않는 틱(#stg), 그동안의 소리와 물(core/opn/on)이 읽는 클립과 그 틱."""
-    return [sset('#stg', api.CLIPS[clip][0]), sset('#ok', cid(clip)), sset('#ot', 0)]
+    """방금 튼 클립을 끝까지 본다: 걷지 않는 틱(#stg), 그동안의 소리와 물(core/opn/on, 2페이즈는 p2/opn/on)이 읽는 클립과 그 틱."""
+    return [sset('#stg', CLIPS[clip][0]), sset('#ok', cid(clip)), sset('#ot', 0)]
 
 
 def build(W):
@@ -71,7 +72,9 @@ def results(W):
     w('core/note', [
         f'# 퍼펙트로 막았다: 한 패턴 안에서 이어질 때마다 다음 음을 낸다 ({len(api.NOTES)}음까지)',
         add('#pf'), add('#nt'), iff('#nt', f'{len(api.NOTES) + 1}..', sset('#nt', len(api.NOTES))),
-        *[iff('#nt', i, gate(f'at {AVATAR}', api.snd(f'note/{i}'))) for i in range(1, len(api.NOTES) + 1)]])
+        *[iff('#nt', i, gate(f'at {AVATAR}', api.snd(f'note/{i}'))) for i in range(1, len(api.NOTES) + 1)],
+        '# 2페이즈: 북의 마디가 아닌 패턴의 퍼펙트는 지금 북을 조금 깎는다(p2/tick 이 이 틱에 센다)',
+        iff('#ph', api2.PH2['p2'], f'execute unless score #pat {OBJ} matches {DRUM_TIDS} run {add("#chip", api2.CHIP["perfect"])}')])
     w('core/flinch', [
         '# 셋을 다 막아야 하는 패턴에서 마지막 타만 퍼펙트로 막혔다(@s = 몸): 움찔하고 쉰다', fn('core/pat/off'), fn('ai/rest_new'),
         *tail('flinch'), api.play('flinch')])
@@ -104,12 +107,12 @@ def palms(clip):
     return [(t, p[t]) for p in ys.values() for t in range(1, len(p)) if p[t][1] <= PALM < p[t - 1][1]][:2]
 
 
-def floor_ticks(clip, end):
-    """창의 끝(tip 날 · butt 자루)이 바닥에 닿고 떨어지는 때의 물과 소리. 처음부터 닿아 있던 것이면 떨어지는 때만, 날이 두 번째로 닿을 때는 스치기만 한다."""
+def floor_ticks(clip, end, low=0.0, least=0.0):
+    """창의 끝(tip 날 · butt 자루)이 바닥에 닿고 떨어지는 때의 물과 소리. 처음부터 닿아 있던 것이면 떨어지는 때만, 날이 두 번째로 닿을 때는 스치기만 한다. low = 자리 표보다 가라앉아 있는 높이, least = 이보다 느리게 닿으면(칸/틱) 넘긴다."""
     out = []
-    for i, (t, v, off) in enumerate(contacts(clip, end)):
+    for i, (t, v, off) in enumerate(contacts(clip, end, low)):
         hard = 'stamp' if end == 'butt' else 'stuck' if v >= STUCK and not i else ''
-        if t > 2:
+        if t > 2 and v >= least:
             p = spot(clip, t, end)
             out += [(t, fx(hard, p)), (t, snd(hard, p))] if hard else [(t, fx('foot', p, r=5)), (t, snd('scrape', p))]
         if off and end == 'tip':

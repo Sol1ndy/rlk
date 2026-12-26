@@ -55,6 +55,7 @@
 //   parts: [{feet, keys}, {from: {channels}, feet, keys}, …]    a clip in which she vanishes (events b1/a1, b2/a2, …): one part more than there are pairs. Every part is written like a clip of its own, with the ticks and events of the
 //                whole clip; `from` = the pose in which she comes back ({channels}, foot_l / foot_r: [x, z, yaw]). From b+1 to a-1 nobody sees her; the pose jumps two ticks before a, so she is already in motion when she is seen again:
 //                let the keys of a part begin at 'a1-2'. A part that is not the last one holds the pose of its last keys to its end (it does not go back to the guard).
+//   draft: t -> [x, y, z]     a wind on the plait and the tails (frame of the clip, blocks a tick²; their weight is .045): with a push upwards they rise behind her; {braid, tl_l, tl_r}: one for each. Nothing else feels it
 //   raw: true    the grip stays exactly where it is written. Otherwise it is moved aside, as little and as smoothly as will do, where the shaft would run through her between two keys. The check says by how much: more than .25 = better keys are wanted. A pinned spear is never moved aside.
 //
 // HELPERS (they give keys and steps; the last arguments change channels and options)   MOVE[kind] has the poses {wind, hit, end}; kinds: over_r over_l top flat_r flat_l low_r low_l thrust full
@@ -179,7 +180,7 @@ function make(name, def) {
     if (any) { const T = X.map((_, i) => i / K), f = numbers(T, X, [], per); ease = f; eased = X; }
   }
   // the plait and the tails: swung through the whole clip once, a quarter of a tick at a time
-  const Q = 4; let H = null, swingEnd = null; const ropes = () => { if (H) return H; H = []; const st = {}, one = i => swing(solveFull(pose(i / Q)).parts, st, 1 / Q);
+  const Q = 4; let H = null, swingEnd = null; const ropes = () => { if (H) return H; H = []; const st = {}, one = i => swing(solveFull(pose(i / Q)).parts, st, 1 / Q, def.draft?.(i / Q));
     if (Array.isArray(def.from)) { const [n, e] = def.from, m = made.get(n); Object.assign(st, m.ropeState(tickOf(n, e))); }
     else { const o = solveFull(pose(0)).parts; for (let i = 0; i < 160; i++) swing(o, st, 1 / Q); }
     if (per) for (let k = 0; k < 40; k++) { const was = HANG.map(n => st[n].p); for (let i = 0; i < N * Q; i++) one(i); if (k > 1 && HANG.every((n, j) => len(sub(st[n].p, was[j])) < 2e-4)) break; }
@@ -247,7 +248,7 @@ export const guard = (t, ch = {}, o = {}) => { const {foot_l, foot_r, eyes, edge
 export const KIT = {GUARD, MOVE, wind, cut, lunge, back, guard, way, angles, stride, add, sub, mul, lerp, smooth, EYES};
 
 // ---- all clips ------------------------------------------------------------------------------------------------------------------------------------------------------
-const FILES = ['base', 'arrive', 'tri', 'duo', 'stab', 'flash', 'pass', 'drop', 'cast', 'wave', 'ankle', 'turn', 'react', 'down', 'op_a', 'op_e'], defs = {};
+const FILES = ['base', 'arrive', 'tri', 'duo', 'stab', 'flash', 'pass', 'drop', 'cast', 'wave', 'ankle', 'turn', 'react', 'down', 'op_a', 'op_e', 'op_c1', 'op_c2'], defs = {};
 for (const f of FILES) { const p = path.join(HERE, 'clips', f + '.mjs'); if (!existsSync(p)) continue; const m = await import(pathToFileURL(p).href); for (const [n, d] of Object.entries(m.default(KIT))) { if (!API.clips[n]) throw new Error(`clips/${f}.mjs: the contract has no clip "${n}"`); defs[n] = d; } }
 if (process.env.RAIDEN_DRAFT) Object.assign(defs, (await import(pathToFileURL(path.resolve(process.env.RAIDEN_DRAFT)).href)).default(KIT));         // trying a clip out without touching the files: RAIDEN_DRAFT=/tmp/x.mjs
 const breath = N => { const n = Math.max(1, Math.round(N / 40)), k = []; for (let i = 0; i < n * 2; i++) k.push([(i + 1) * N / (n * 2 + 1), i % 2 ? {low: .06, chest: GUARD.chest} : {low: .07, chest: add(GUARD.chest, [0, 1.5, 0])}]); return k; };

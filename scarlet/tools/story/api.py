@@ -19,7 +19,9 @@ BOSS = '@e[type=minecraft:husk,tag=rlk_mb_body,limit=1]'      # 라이덴's body
 TAGS = '"rlk_room","rlk_pet"'                                 # on every entity of a scene, beside its own rlk_st_ tag; never rlk_mb_aux, rlk_mb_body, rlk_hr_deco, rlk_mob
 
 # scene: (length in ticks, the tick a skip lands on). None: a skip of a goes on to scene b's landing; g, the few steps into the vortex, has no skip
-SCENES = {'a': (832, None), 'b': (1930, 1870), 'd': (290, 200), 'g': (50, None), 'e': (260, 140)}
+SCENES = {'a': (832, None), 'b': (1930, 1870), 'd': (290, 200), 'g': (50, None), 'e': (260, 140), 'c': (670, 590)}
+IN_FIGHT = ('e', 'c')                                         # the scenes with the boss herself: her fight stands behind them (boss/raiden waits while #stOn st is 1)
+SPLIT_C, ARMOR_C, LAND_C = 200, 500, SCENES['c'][1]           # scene c is written by four files on one clock: scene_c1 the fight (from 0), scene_c2 the change (from 200), scene_c3 the armour (from 500), scene_c4 into play (from 590, where a skip lands)
 SPLIT_B = 900                                                 # scene b is written by two files (scene_b1: 0 .. 899, scene_b2: 900 .. 1929) on one clock
 SKIP_LAST = 20                                                # the prompt goes this many ticks before the landing
 
@@ -32,6 +34,7 @@ B_AV = ((901.5, 201.0, 602.5), 176.5)                         # the clearing whe
 B_AV_END = ((901.0, 201.0, 593.0), 177.0)                     # where play begins
 D_AV, D_HR = ((889.7, 201.0, 112.5), 177.0), ((892.2, 201.0, 111.8), 177.0)      # before the gate
 E_AV = ((280.5, 201.0, 463.5), 180.0)                         # the arrival spot of the fight
+C_AV, C_HR = ((280.5, 201.0, 449.5), 180.0), ((282.4, 201.0, 449.7), 180.0)      # scene c from the stand-off on: 9 b before 라이덴, who is at PLANE_C with yaw 0; there the second phase begins
 GATE = (890.5, 201.0, 102.5)                                  # the gate's middle on the floor; the vortex stands in its opening, z 102.5
 
 

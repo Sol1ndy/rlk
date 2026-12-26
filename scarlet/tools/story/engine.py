@@ -23,9 +23,15 @@ For a scene file (def build(sc)):
         .move(t0, t1, path, yaw=None)    홍련 only: her body goes along path = [(tick, x, y, z), ...] (straight from key to key) or t -> (x, y, z); yaw: a number,
                                          [(tick, yaw), ...], t -> yaw, or None = where she goes. The clips of the other two carry their own ways
         .gone(t)                         out of the picture
+        .blink(t, (pos, yaw), out, into, back=t+5)     라이덴 in the fight only (scene c): in tick t she stands at her old place for the last time and her outline drifts apart there, from t + 1 on nobody sees her, she is at the
+                                         new place from back - 2 on and is seen again in tick back. out, into: the pose of the outline (guard low dash air). The clip runs on meanwhile and may jump (a new key `cuts`, or `parts`).
+                                         The outline is the fight's own (boss/raiden/ghost): pv.py does not draw it. The streak between the two places and the bolt where she comes out are the scene's own (sc.fx)
+        .volt(t, 'off' | 'low' | 'high')     라이덴: the lightning on her blade from tick t on (the rig's own part; pv.py does not draw it)
+        라이덴's clips p2_* (tools/raiden/clips2) are those of the armour: with the first of them she puts it on and is the second rig from there on, rlk:boss/raiden/rig2 (its calls: tools/mboss_raiden/api2.py, RIG2_CALLS).
+                                         In that tick: rig2/armor (it takes over the parts of her body from the first rig and sets up those of the armour), then rig2/play/<clip>. A skip that lands later: rig2/spawn, everything at once
         .where(t) -> (pos, yaw) of the body; .state(t) -> (seen, pos, yaw, clip, tick of the clip)
         .joint(t, name) -> (x, y, z)     where a joint is in the world in tick t (a part of a tick is fine): head eye neck chest pelvis hand_l hand_r foot_l foot_r; 홍련 also guard and tip
-                                         of her sword, 라이덴 tip and butt of the spear, the player pin (the hairpin). For a shot: W(*sc.hr.joint(t, 'eye')), for an effect or a sound as it is
+                                         of her sword, 라이덴 tip and butt of the spear (in the armour of the glaive, and fist, elbow, palm_l … : poses.mjs), the player pin (the hairpin). For a shot: W(*sc.hr.joint(t, 'eye')), for an effect or a sound as it is
         .dir(t, name='look') -> (x, y, z)     the way the face looks, a unit vector; with (name, other): from that joint to the other one
     The joints are in tools/story/poses.json: `node tools/story/poses.mjs hr op_x` after a clip has changed (what it knows and its units: at its head). A clip it does not
     have yet stands still. Ask for them in a shot given as t -> (eye, look), never for the tick of a cut before the figure is put there.
@@ -63,7 +69,7 @@ STANDS = {'head': (0, 1.75, .04), 'eye': (0, 1.63, .28), 'look': (0, 0, 1), 'nec
 HELD = '@a[tag=player,tag=rlk_mb_camh]'                       # the player, while a scene has the camera
 CP = '@e[type=minecraft:marker,tag=rlk_cp,limit=1]'           # 홍련's body when she walks along (flow/cp/**)
 SHADE = '@e[type=minecraft:item_display,tag=rlk_hr_shadow,limit=1]'      # what casts her shadow
-CUT_IN = ('d', 'g')                                           # the scenes cut out of play, not out of the black
+CUT_IN = ('d', 'g', 'c')                                      # the scenes cut out of play, not out of the black
 HR_PELVIS, RD_PELVIS = '524c4b4d-4852-4400-8000-000000000000', '524c4b4d-5242-4100-8000-000000000000'
 AHEAD = 3                                                     # an actor is made this many ticks before it is seen
 
@@ -317,13 +323,34 @@ class Her(Body):
 
 
 class Shogun(Body):
+    """라이덴. The boss's own rig is ticked by the fight's module; the second one, from the tick `armed` on, by the scene, up to its last tick (`fin` too). The module ticks neither of them then:
+    rig/tick and rig2/tick share the scoreboard, and a clip would run twice as fast."""
     who, sel, tag, rig, pelvis, part = 'rd', RD_SEL, 'rlk_st_rd', 'rlk:boss/raiden/rig', RD_PELVIS, 'rlk_rd_part'
+    rig2, armed = 'rlk:boss/raiden/rig2', None                       # armed: the tick in which she puts the armour on
 
     def __init__(self, sc):
         super().__init__(sc)
-        self.boss = sc.name == 'e'                            # the boss stands there already and ticks herself (boss/raiden/intro_tick)
+        self.boss, self.away = sc.name in api.IN_FIGHT, []           # the boss stands there already and ticks herself (boss/raiden/intro_tick); away: (first tick, tick after the last one) in which nobody sees her
         if self.boss:
             self.sel = api.BOSS
+
+    def state(self, t):
+        on, *rest = super().state(t)
+        return (on and not any(a <= t < b for a, b in self.away), *rest)
+
+    def blink(self, t, place, out='low', into='guard', back=None):
+        """she vanishes as in the fight (tools/mboss_raiden/api.py: BLINK, GHOST)"""
+        back = t + 5 if back is None else back
+        assert back >= t + 5, f'{self.sc.name} {t}: she needs 5 ticks'
+        self.away.append((t + 1, back))
+        self.sc.at(t, *self._on(f'function rlk:boss/raiden/ghost/out/{out}'))
+        self.sc.at(t + 1, *self._on(f'function {self.rig}/hide'))
+        self.put(back - 2, place)
+        self.sc.at(back - 2, *self._on(f'function rlk:boss/raiden/ghost/in/{into}'))
+        self.sc.at(back, *self._on(f'function {self.rig}/unhide'))
+
+    def volt(self, t, level):
+        self.sc.at(t, *self._on(f'function {self.rig}/volt/{level}'))
 
     def _new(self):
         return [f'function {self.rig}/spawn', f'function {self.rig}/hide']
@@ -335,15 +362,35 @@ class Shogun(Body):
             super()._make(t, pos, yaw)
 
     def _play(self, t, clip):
-        # (the boss's rig had its tick before the scene: the clip's own first one comes here, or it would begin a tick late)
-        return self._on(f'function {self.rig}/play/{clip}', f'function {self.rig}/{"tick" if self.boss else "unhide"}')
+        if clip.startswith('p2_'):
+            first, self.rig = self.armed is None, self.rig2
+            self.armed = t if first else self.armed
+            return self._on(*([f'function {self.rig}/armor'] if first else []), f'function {self.rig}/play/{clip}')          # (its tick comes with ticks(), in the same tick)
+        play = f'function {self.rig}/play/{clip}'
+        if not self.boss:
+            return self._on(play, f'function {self.rig}/unhide')
+        # the boss's rig had its tick before the scene: the clip's own first one comes here, or it would begin a tick late. Her clips begin with a cut: rdRigS (nobody sees her) puts every part into the
+        # first pose at once; out of a pose of the fight the spear would go over one in between for a tick
+        return self._on('scoreboard players set @s rdRigS 1', play, f'function {self.rig}/tick', 'scoreboard players set @s rdRigS 0')
+
+    def landed(self, t, pos, yaw):
+        """the boss as she stands when a skip lands in tick t: in the armour it is there at once, whichever rig stood there before and however far it was with it"""
+        if self.armed is None or t < self.armed:
+            return self._put(pos, yaw)
+        return [f'tp {self.sel} {xyz(pos)} {num(yaw)} 0', *self._on(f'function {self.rig2}/spawn')]
 
     def _gone(self):
         assert not self.boss, 'the boss stays'
         return self._on(f'function {self.rig}/kill') + [f'kill {self.sel}']
 
-    def ticks(self):
-        return [] if self.boss else super().ticks()
+    def again(self):
+        """at the start of the scene: begun again while she wore the armour (the player was away), she is the first rig once more (only that one has a spear)"""
+        return [] if self.armed is None else [f'execute as {self.sel} at @s unless entity @e[type=minecraft:item_display,tag=rlk_rd_spear,limit=1] run function {Shogun.rig}/spawn']
+
+    def ticks(self, last=False):
+        if self.armed is None:
+            return [] if self.boss else super().ticks()
+        return [f'execute {"" if last else f"if score {CLK} matches {self.armed}.. "}as {self.sel} at @s run function {self.rig2}/tick']
 
 
 class Track(C.Track):
@@ -433,7 +480,7 @@ class Scene:
         glides = self._at_once()
         first = self.k.pop(0, [])
         self._start(w, n, first)
-        fight = [f'execute unless score #mbLive mb matches 1 run return run function {NS}/stop'] if n == 'e' else []           # (the fight was folded up)
+        fight = [f'execute unless score #mbLive mb matches 1 run return run function {NS}/stop'] if n in api.IN_FIGHT else []           # (the fight was folded up)
         skips = [f'execute if score {CLK} matches 1..{(self.skip or N) - api.SKIP_LAST} if function rlk:view/skip/tick run return run '
                  f'function {NS}/{n}/{"land" if self.skip else "skipgo"}'] if self.skip or n == 'a' else []
         w(f'{n}/tick', *fight, f'execute if score {CLK} matches {N}.. run return run function {NS}/{n}/fin', *skips,
@@ -480,7 +527,7 @@ class Scene:
             if not a.ways:
                 continue
             shown, plays, nbt = {t for t, on in a.seen if on}, sorted({t for t, _c in a.clips}), {}
-            want = {self.len: 1} if a.state(self.len - 1)[0] and self.name in 'bde' else {}               # tick: the step into it glides (at the end: for whoever moves her next)
+            want = {self.len: 1} if a.state(self.len - 1)[0] and self.name in 'bdec' else {}               # tick: the step into it glides (at the end: for whoever moves her next)
             for t in range(self.len):                         # (a step is sent a tick ahead, a jump in its own tick: Body.sent)
                 if t and a.state(t)[0] and a.state(t - 1)[0] and not a.glides(t) and (a.step(t)[0] > 1e-3 or a.step(t)[1] > .1):
                     want[t] = 0
@@ -527,7 +574,7 @@ class Scene:
         far, wait = f'run return run function {NS}/{n}/far', 'scoreboard players set #stT st -1'
         w(f'{n}/start', f'# scene {n}, tick 0 (story/run): the stage, the player there, both cameras, the lines of this tick, the lock',
           *([f'execute unless score #mbLive mb matches 1 run return run function {NS}/stop',
-             f'execute if score #mbPause mb matches 1 {far}'] if n == 'e' else []),
+             f'execute if score #mbPause mb matches 1 {far}'] if n in api.IN_FIGHT else []),
           f'execute unless loaded {here} {far}', *[f'execute unless score #stW {OBJ} matches 200.. unless loaded {p} {far}' for p in ground],
           *([f'# (to a landing from far away: a second more, the client gets the ground as well)', f'execute if score #stLand {OBJ} matches 1 if score #stW {OBJ} matches 1..119 {far}'] if self.skip else []),
           *([f'execute unless score #stPre {OBJ} matches 3.. run return run function {NS}/{n}/pre'] if n in CUT_IN else [f'function {NS}/cast_off']),
@@ -537,7 +584,7 @@ class Scene:
           *[f'scoreboard players set {k} {OBJ} 0' for k in ('#stW', '#stPre', '#stH', '#stAv')], *self._there(),
           L.cam('kill'), *self.track.spawn(HELP, HELP_SUMMON), *self.track.exact(self.track.shots[0], 0), L.cam_resend(44), 'scoreboard players set #mbCamN mb 0',
           'scoreboard players set @a[tag=player] hudHold 2', 'title @a[tag=player] actionbar ""',
-          *([self.av.parts('view_range:2f')] if n in CUT_IN else []), *first, *self._ticks(), f'function {NS}/{n}/lock',
+          *([self.av.parts('view_range:2f')] if n in CUT_IN else []), *self.rd.again(), *first, *self._ticks(), f'function {NS}/{n}/lock',
           *([f'execute if score #stLand {OBJ} matches 1 run function {NS}/{n}/land'] if self.skip else []))
         w(f'{n}/far', '# its ground is not read yet (or the fight rests: joined again): the player waits in the black, at the stage as soon as that is there, so that the rest is read round him',
           'scoreboard players set #stT st -1', 'scoreboard players set @a[tag=player] hudHold 2', f'scoreboard players add #stW {OBJ} 1',
@@ -557,7 +604,7 @@ class Scene:
               'kill @e[type=minecraft:marker,tag=rlk_st_stage]', *self.av._new((x, y, z), yaw), 'tag @e[tag=rlk_cine_hid] remove rlk_cine_hid',
               'effect clear @e[tag=rlk_av,limit=1] minecraft:invisibility', self.av.parts('teleport_duration:0,view_range:0f'),
               f'function rlk:char/cine/play {{clip:"{clip}"}}', 'scoreboard players set #cavT cine 0', f'execute as {PL} run function rlk:char/cine/c/{clip}/run')
-            w(f'{n}/new_hr', '# nobody walks along: 홍련 anew', *self.new_hr)
+            if self.new_hr: w(f'{n}/new_hr', '# nobody walks along: 홍련 anew', *self.new_hr)
 
     def _there(self):
         """the stage, and the player on it: also the place the camera gives him back to if his avatar is lost"""
@@ -572,6 +619,7 @@ class Scene:
               'function rlk:view/skip/off', 'function rlk:view/talk/off', f'function {NS}/quiet', f'scoreboard players set #stLand {OBJ} 1', f'function {NS}/go {{s:"b"}}')
             return
         w(f'{n}/fin', '# the first tick without the lock: the requests end, the lines of rlk:tick after this one give the picture back to the player as it stands',
+          *(self.rd.ticks(last=True) if self.rd.armed is not None else []),                      # (the fight's module has had its turn in this tick already)
           f'scoreboard players set #stOn {OBJ} 0', f'scoreboard players set #stH {OBJ} 0', 'scoreboard players set #stCam mb 0', 'scoreboard players set #mbCam mb 0',
           f'kill {STAGE}', 'scoreboard players set @a[tag=player] hudHold 0', f'function {NS}/fx/clear',
           *([] if self._home else [f'execute as {HELD} run function rlk:mboss/cam/release']),
@@ -593,7 +641,7 @@ class Scene:
             if a is self.av:
                 ls += [*a._new(pos, yaw), a.parts('teleport_duration:0')]
             elif a is self.rd and a.boss:
-                ls += a._put(pos, yaw)
+                ls += a.landed(t, pos, yaw)
             else:
                 ls += [*a._body(pos, yaw), *([a.parts('teleport_duration:0')] if a is self.hr and not glides(t) else [])]
         w(f'{n}/land', *ls, *stack.standing(t, PL), L.cam('kill'), *self.track.land(t, HELP, HELP_SUMMON), *self._ask(), *self.landing)

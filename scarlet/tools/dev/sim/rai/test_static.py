@@ -7,6 +7,7 @@ code   부르는 함수 · 점수판 · 저장소가 모두 있다, 아무도 �
 text   화면에 글이 없다, 소리는 바닐라의 것            names  홍련 · 모델 보기의 이름이 섞이지 않았다
 명령의 문법은 보지 않는다(gram.sh 가 진짜 게임의 문법으로 본다)."""
 from lib import *  # noqa: F401,F403
+from mboss_raiden import api2 as API2
 
 NAMES = ('table', 'clips', 'code', 'ways', 'text', 'names')
 PARTS, _ONLY = parts(NAMES)
@@ -118,9 +119,9 @@ def code():
         if f in reach or f not in FILES: continue
         reach.add(f)
         for c in CALLS.get(f, ()): todo += [g for g in FILES if g.startswith(c.split('$(')[0])] if '$(' in c else [c]
-    dead = sorted(f for f in FILES if f not in reach and not f.startswith(('boss/raiden/rig/', 'boss/raiden/fx/', 'boss/raiden/ghost/'))); ck('아무도 부르지 않는 함수가 없다(rig · fx · ghost 는 뺀다)', not dead, show(dead))
+    dead = sorted(f for f in FILES if f not in reach and not re.match('boss/raiden/(rig2?|fx|ghost2?)/', f)); ck('아무도 부르지 않는 함수가 없다(rig · fx · ghost 는 뺀다)', not dead, show(dead))
     idle = sorted(f[12:] for f in FILES if f not in reach and re.match(r'boss/raiden/(fx/p/\w+|fx/snd/\w+|ghost/(out|in)/\w+|rig/volt/\w+|rig/play/\w+)$', f)); note(f'만들어 두고 부르지 않는 효과 · 소리 · 허물 · 클립 {len(idle)}: {" ".join(idle)}')
-    ps = {f.split('/')[3] for f in FILES if f.startswith('boss/raiden/p/')}; st = {f.split('/')[4] for f in FILES if f.startswith('boss/raiden/core/start/')}; ck('패턴의 폴더는 약속표의 것뿐이다(옛 패턴이 남지 않았다)', ps <= set(KEYS) and st == set(KEYS), (sorted(ps - set(KEYS)), sorted(st ^ set(KEYS))))
+    ps = {f.split('/')[3] for f in FILES if f.startswith('boss/raiden/p/')}; st = {f.split('/')[4] for f in FILES if f.startswith('boss/raiden/core/start/')}; ck('패턴의 폴더는 약속표의 것뿐이다(옛 패턴이 남지 않았다)', ps <= {*KEYS, *API2.PAT2} and st - set(API2.PAT2) == set(KEYS), (sorted(ps - {*KEYS, *API2.PAT2}), sorted((st - set(API2.PAT2)) ^ set(KEYS))))
     old = [f for f in FILES if re.search(r'raiden/(core|ai)/(.*/)?(hop|run|drag|block|wheel|answer|come|repick)\w*$', f)]; ck('옛 싸움의 함수(뛰어 물러남 · 달려오기 · 막고 한 번씩 · 물레)가 없다', not old, old)
     adds = {o for ls in al.values() for l in ls for o in re.findall(r'scoreboard objectives add (\w+)', l)}; used = set(); own = {o for ls in FILES.values() for l in ls for o in re.findall(r'scoreboard objectives add (\w+)', l)}
     for ls in FILES.values():
@@ -135,7 +136,7 @@ def code():
     b = grep(r'players (add|remove) \S+ \S+ -\d'); ck('players add / remove 에 음수가 없다', not b, show(b)); b = [f'{f}: {l[:100]}' for f, ls in FILES.items() for l in ls if ('$(' in l) != l.startswith('$')]; ck('매크로 줄에만 $( 가 있다', not b, show(b))
     b = [f for f, ls in FILES.items() if any(l.startswith('$') for l in ls) and any(re.search(rf'function rlk:{f}(\s*$)', l) for g in al.values() for l in g)]; ck('매크로 함수는 값을 주어 부른다', not b, show(b))
     b = grep(r'(positioned|tp @\S+|summon \S+) -?\d+ ') + grep(r'(positioned|tp @\S+|summon \S+) [-\d.~^]+ [-\d.~^]+ -?\d+( |$)'); ck('절대 자리에 소수점이 있다(없으면 반 칸 밀린다)', not b, show(b)); b = grep(r'@e(?!\[)|@e\[(?![^]]*(tag=|type=))'); ck('@e 는 태그나 종류로만 찾는다', not b, show(b))
-    if API.fx_real(): want = [f'fx/p/{n}' for n in API.FX] + [f'fx/snd/{n}' for n in API.SOUNDS] + [f'fx/snd/note/{i}' for i in range(1, 9)] + ['fx/clear'] + [f'ghost/{a}/{p}' for a in ('out', 'in') for p in API.GHOST_POSES] + ['ghost/clear']; miss = [x for x in want if f'boss/raiden/{x}' not in FILES]; ck('약속한 효과 · 소리 · 음 · 허물이 모두 함수로 있다', not miss, miss)
+    if API.fx_real(): want = [f'fx/p/{n}' for n in API.FX] + [f'fx/snd/{n}' for n in API.SOUNDS] + [f'fx/snd/note/{i}' for i in range(1, 9)] + ['fx/clear'] + [f'ghost/{a}/{p}' for a in ('out', 'in') for p in API.GHOST_POSES if (a, p) != ('out', 'air')] + ['ghost/clear']; miss = [x for x in want if f'boss/raiden/{x}' not in FILES]; ck('약속한 효과 · 소리 · 음 · 허물이 모두 함수로 있다', not miss, miss)
     tick = {f: len(ls) for f, ls in FILES.items() if re.match(r'boss/raiden/(p/\w+/|core/fight|core/state|core/blink/tick|proj/tick|ai/)', f)}; top = sorted(tick.items(), key=lambda x: -x[1])[:5]; note('한 함수의 줄 수가 가장 많은 것(패턴 · 틀): ' + ' · '.join(f'{f[12:]} {n}' for f, n in top)); note(f'모듈의 함수 {sum(not f.startswith(("boss/raiden/rig", "boss/raiden/fx", "boss/raiden/ghost")) for f in FILES)}, 줄 {sum(len(l) for f, l in FILES.items() if not f.startswith(("boss/raiden/rig", "boss/raiden/fx", "boss/raiden/ghost")))}')
     if RP:
         it = {x for ls in FILES.values() for l in ls for x in re.findall(r'(?:item_model|minecraft:item_model|id)"?[:=]"?(rlk:raiden/[\w/]+)', l)} | {x for ls in FILES.values() for l in ls for x in re.findall(r'item_model"?:"(rlk:[\w/]+)"', l)}; miss = sorted(x for x in it if not (RP / 'assets/rlk/items' / (x[4:] + '.json')).exists()); ck(f'쓰는 아이템 모델 {len(it)}개가 리소스팩에 있다', not miss, miss[:6])
@@ -149,7 +150,7 @@ def ways():
         if f'boss/raiden/{h}' not in FILES: ck(f'{h}: 있다', False); continue
         c = closure(h); miss = [n for n, f in need.items() if not f(c)]; ck(f'{h}: 순간이동 · 날아가는 것 · 스위치 · 날의 번개를 끝낸다', not miss or h in ('uninstall', 'cleanup') and miss in (['순간이동을 끝낸다'], ['날의 번개를 끈다']), miss)
     f = FILES.get('boss/raiden/core/fight', []); at = lambda n: next((i for i, l in enumerate(f) if f'rlk:boss/raiden/{n}' in l), None); seq = {n: at(n) for n in ('core/yield/start', 'core/blink/tick', 'core/state', 'proj/tick', 'core/body')}; v = list(seq.values())          # noqa: E731
-    ck('싸움의 한 틱의 차례: 바닥 → 순간이동 → 상태(패턴) → 날아가는 것 → 몸의 규칙', None not in v and v == sorted(v), seq); tl = [l for l in FILES.get('boss/raiden/tick', []) if '#mbQk mb' not in l]; ck('한 틱의 끝에 리그가 돈다(그 뒤에는 빠르기를 청하는 줄뿐)', [i for i, l in enumerate(tl) if 'rig/tick' in l][-1:] == [len(tl) - 1], FILES.get('boss/raiden/tick'))
+    ck('싸움의 한 틱의 차례: 바닥 → 순간이동 → 상태(패턴) → 날아가는 것 → 몸의 규칙', None not in v and v == sorted(v), seq); tl = [l for l in FILES.get('boss/raiden/tick', []) if '#mbQk mb' not in l]; ck('한 틱의 끝에 리그가 돈다(그 뒤에는 빠르기를 청하는 줄뿐)', [i for i, l in enumerate(tl) if re.search('rig2?/tick', l)][-1:] == [len(tl) - 1], FILES.get('boss/raiden/tick'))
     # 판정은 core/hz 로 이름표를 단다: 지우는 태그(rlk_rd_p)가 모든 판정에 붙는다
     hz = [g for g, ls in FILES.items() if any('function rlk:mboss/hz/' in l and 'hz/opt' not in l for l in ls)]; tagged = [g for g in hz if any(re.search(r'core/hz/|proj/hz/', l) for l in FILES[g])]; ck(f'판정을 놓는 함수 {len(hz)}개가 모두 라이덴의 태그를 단다', hz and len(hz) == len(tagged), sorted(set(hz) - set(tagged))[:5])
     b = [f'{g}: {l[:90]}' for g, ls in FILES.items() if g.startswith('boss/raiden/p/') for l in ls if 'schedule function' in l and 'schedule function rlk:boss/raiden/fx/' not in l]; ck('패턴은 예약을 쓰지 않는다(효과의 시계만)', not b, show(b))
@@ -172,9 +173,9 @@ def text():
 
 # ===================================================================================================== 이름
 def names():
-    star = ('rlk:boss/scarlet/fx/p/glint', 'rlk:boss/scarlet/fx/snd/parry_cue'); share = {'hrRigQ', 'hrRigQx', 'hrRigQy', 'hrRigQz', 'hrRigQw'}; b = [f'{f}: {x}' for f, ls in FILES.items() for l in ls for x in re.findall(r'rlk:boss/scarlet/[\w/]+', l) if x not in star]; ck('홍련의 함수는 별과 그 소리만 부른다', not b, show(b))
+    star = ('rlk:boss/scarlet/fx/p/glint', 'rlk:boss/scarlet/fx/snd/parry_cue'); share = {'hrRigQ', 'hrRigQx', 'hrRigQy', 'hrRigQz', 'hrRigQw'}; b = [f'{f}: {x}' for f, ls in FILES.items() for l in ls for x in re.findall(r'rlk:boss/scarlet/[\w/]+', l) if x not in star and not (x == 'rlk:boss/scarlet/fx/hud/ovl' and f in ('boss/raiden/p2/scene', 'boss/raiden/out/bare'))]; ck('홍련의 함수는 별과 그 소리만 부른다(화면을 한 번 덮는 ovl 은 장면 c 의 첫 틱과 갑주가 떠나는 틱에만)', not b, show(b))
     b = [f'{f}: {l[:110]}' for f, ls in FILES.items() for l in ls if re.search(r'rlk_hr_|rlk_mb_scarlet|storage rlk:hr\b', l)]; ck('홍련의 태그 · 저장소를 쓰지 않는다', not b, show(b))
-    b = [f'{f}: {x}' for f, ls in FILES.items() for l in ls for x in re.findall(r'(?:\S+) (hr\w*)\b', l) if (x == 'hr' or re.match(r'hr[A-Z]', x)) and not (f.startswith('boss/raiden/rig/') and x in share)]; ck('홍련의 점수판을 쓰지 않는다(리그가 나누는 hrRigQ 다섯은 뺀다)', not b, show(b))
+    b = [f'{f}: {x}' for f, ls in FILES.items() for l in ls for x in re.findall(r'(?:\S+) (hr\w*)\b', l) if (x == 'hr' or re.match(r'hr[A-Z]', x)) and not (re.match('boss/raiden/rig2?/', f) and x in share)]; ck('홍련의 점수판을 쓰지 않는다(리그가 나누는 hrRigQ 다섯은 뺀다)', not b, show(b))
     b = [f'{f}: {l[:110]}' for f, ls in FILES.items() for l in ls if re.search(r'(?:scoreboard|score) .*?(?:@\S+|#\w+) rd(?:\s|$)|objectives (?:add|remove) rd(?:\s|$)|rlk_raiden\b', l)]; ck('모델 보기의 점수판 rd · 태그 rlk_raiden 을 쓰지 않는다', not b, show(b))
     tags = {t for ls in FILES.values() for l in ls for t in re.findall(r'\brlk_\w+', l)}; okt = ('rlk_rd_', 'rlk_mb_', 'rlk_body', 'rlk_room', 'rlk_av', 'rlk_view', 'rlk_fl_', 'rlk_cb_', 'rlk_fk', 'rlk_bal_', 'rlk_dgo'); b = sorted(t for t in tags if not t.startswith(okt)); ck('태그는 rlk_rd_ 와 틀의 것뿐이다', not b, b)
     b = [f for f, ls in everything().items() if not f.startswith('boss/raiden') and not f.startswith(('player/def/beat/', 'story/')) and any('524c4b4d-5242-4100' in l for l in ls)]; ck('부품의 번호는 홍련 · 모델 보기의 것과 겹치지 않는다', not b, b)

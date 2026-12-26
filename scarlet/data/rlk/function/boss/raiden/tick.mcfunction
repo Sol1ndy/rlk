@@ -1,7 +1,7 @@
 # 싸움의 한 틱(@s = 몸): 모듈이 먼저, 리그가 뒤에 돈다
 execute if score #ph rdm matches 0 run function rlk:boss/raiden/core/intro/done
 execute if score #ph rdm matches 1 run function rlk:boss/raiden/core/fight
-execute if score #ph rdm matches 2 run function rlk:boss/raiden/core/yield/tick
+execute if score #ph rdm matches 3..5 run return run function rlk:boss/raiden/p2/hook
 function rlk:boss/raiden/rig/tick
 execute if score #pat rdm matches 1.. run scoreboard players set #mbQk mb 1
 execute if score #bk rdm matches 1.. if score #mbQk mb matches 1 run scoreboard players set #mbQk mb 2

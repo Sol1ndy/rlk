@@ -19,7 +19,7 @@ tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
 execute as @e[type=minecraft:text_display,tag=rlk_skf_l] at @s unless entity @s[x=880,y=201,z=8,distance=..36] run tp @s ~ ~-0.58 ~
 tag @e[type=minecraft:text_display,tag=rlk_skf_l] remove rlk_skf_l
-particle minecraft:dust{color:[0.89f,0.965f,1f],scale:0.7f} ^ ^1.4 ^ 3 1.4 3 0 22 force @a[tag=player]
+execute unless score #spk tmp matches 0 run particle minecraft:dust{color:[0.89f,0.965f,1f],scale:0.7f} ^ ^1.4 ^ 3 1.4 3 0 22 force @a[tag=player]
 playsound minecraft:entity.player.attack.sweep player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 1 0.5
 playsound minecraft:entity.player.attack.strong player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 1.6 0.6
 playsound minecraft:item.mace.smash_ground_heavy player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.6 1.2

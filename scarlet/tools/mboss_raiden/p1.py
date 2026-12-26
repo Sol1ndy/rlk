@@ -146,9 +146,9 @@ def stride(pb, a, b, go):
 
 
 # --------------------------------------------------------------------------------------------------------------- 타격
-def lay(key, h, tell=1, at=(0.0, 0.0, 0.0)):
-    """타격 h 의 판정을 몸에서 본 바닥의 자리 at 에 놓는다: tell 틱 뒤에 친다."""
-    return [*L.hz_opts(kb=h.kb, el=0, noparry=1 if h.mode == 'S' else 0, strong=h.strong or None), f'execute {here(at, True)} run {SHAPE[h.shape](*h.dims, tell, h.dmg)}',
+def lay(key, h, tell=1, at=(0.0, 0.0, 0.0), where=''):
+    """타격 h 의 판정을 몸에서 본 바닥의 자리 at(where 를 주면 그 자리말의 자리)에 놓는다: tell 틱 뒤에 친다."""
+    return [*L.hz_opts(kb=h.kb, el=0, noparry=1 if h.mode == 'S' else 0, strong=h.strong or None), f'execute {where or here(at, True)} run {SHAPE[h.shape](*h.dims, tell, h.dmg)}',
             f'execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run {fn(f"core/hz/{key}")}']
 
 
@@ -165,9 +165,14 @@ def shaft(clip, t, k):
 
 def passing(pb, h, t):
     """t 틱에 치는 것이 플레이어를 지나는 자리: 날에서 플레이어의 축에 가장 가까운 점(쇠 마개로 치면 마개)이 다음 자세로 가는 길에서, 축을 BESIDE 칸 벗어난 곳(그 틱의 반 안에서)."""
-    clip, ahead = pb.clip, api.DASH['stop'] + 0.1 if pb.key == 'pass' else api.LUNGE_STOP
-    if api.BY.get(clip, {}).get(h.event) == 'butt':
-        a, b = (spot(clip, k, 'butt', BLADE) for k in (t, t + 1))
+    butt = api.BY.get(pb.clip, {}).get(h.event) == 'butt'
+    return crossing(pb.clip, t, api.DASH['stop'] + 0.1 if pb.key == 'pass' else api.LUNGE_STOP, 'butt' if butt else '')
+
+
+def crossing(clip, t, ahead, end=''):
+    """t 틱에 창의 날(end 를 주면 그 점)이 몸 앞 ahead 칸에 선 플레이어를 지나는 자리."""
+    if end:
+        a, b = (spot(clip, k, end, BLADE) for k in (t, t + 1))
     else:
         (x, _, z), (u, _, w) = shaft(clip, t, 0.0), shaft(clip, t, 1.0)
         n = (u - x) ** 2 + (w - z) ** 2
@@ -215,11 +220,16 @@ def strike(pb, W, i, h, t):
         met(pb, W, i, min(1.6, max(0.6, at[1])), last)
 
 
-def met(pb, W, i, y, last):
-    """막힌 타(다음 틱): 쇠가 부딪친 자리, 곧 아바타의 바로 앞에서 쇳소리와 불티와 번개."""
-    at = f'at {AVATAR} facing entity @s feet rotated ~ 0 positioned ^ ^{num(y, 2)} ^{num(MET)} rotated as @s rotated ~ 0'
+def clash(y):
+    """쇠가 부딪치는 자리의 말(@s = 몸): 아바타의 바로 앞, 높이 y. 방향은 아바타에서 몸 쪽."""
+    return f'at {AVATAR} facing entity @s feet rotated ~ 0 positioned ^ ^{num(y, 2)} ^{num(MET)}'
+
+
+def met(pb, W, i, y, last, strike=''):
+    """막힌 타(다음 틱): 쇠가 부딪친 자리에서 쇳소리(strike, 안 주면 창의 것)와 불티와 번개."""
+    at = f'{clash(y)} rotated as @s rotated ~ 0'
     W.w(f'p/{pb.key}/met/{i}', [f'# {pb.p.name}: {i}째 타가 막혔다(@s = 몸, 타격 다음 틱)',
-                                *[gate(at, c) for c in (api.snd('strike'), api.fx('sparks', n=SPARKS_LAST if last else SPARKS), api.fx('burst', r=BURST_LAST if last else BURST))]])
+                                *[gate(at, c) for c in (strike or api.snd('strike'), api.fx('sparks', n=SPARKS_LAST if last else SPARKS), api.fx('burst', r=BURST_LAST if last else BURST))]])
 
 
 def sign(pb, t):

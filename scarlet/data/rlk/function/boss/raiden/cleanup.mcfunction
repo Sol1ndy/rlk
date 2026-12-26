@@ -1,15 +1,22 @@
 # 싸움이 끝났다(부른 쪽이 누구든, 여러 번 불러도 같다): 라이덴의 것을 하나도 남기지 않는다
 scoreboard players set #btRun tmp 0
+function rlk:boss/raiden/p2/still
 schedule clear rlk:boss/raiden/core/over
 scoreboard players set #mbNpOwn mb 0
 scoreboard players set #mbBalOff mb 0
 kill @e[type=minecraft:marker,tag=rlk_mb_hz]
 function rlk:boss/raiden/proj/clear
 function rlk:boss/raiden/ghost/clear
+function rlk:boss/raiden/ghost2/clear
 function rlk:boss/raiden/fx/clear
+schedule clear rlk:boss/raiden/fx/e/p2/burst_snd
+schedule clear rlk:boss/raiden/fx/e/p2/home_hum
+schedule clear rlk:boss/raiden/fx/e/p2/ring
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig/kill
+execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig2/kill
 kill @e[tag=rlk_rd_bk]
 kill @e[tag=rlk_rd_bx]
+kill @e[tag=rlk_rd_dr]
 kill @e[tag=rlk_rd_fx]
 kill @e[tag=rlk_rd_lc]
 kill @e[tag=rlk_rd_lock]

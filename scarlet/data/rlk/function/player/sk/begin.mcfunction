@@ -13,6 +13,8 @@ scoreboard players set #dgEnd cb -1000000
 # 밀려나던 몸도 선다(슈퍼아머)
 kill @e[type=minecraft:marker,tag=rlk_plkb]
 function rlk:player/def/beat/act
+# 몇째로 쓴 스킬인가: 여러 번 맞는 스킬도 한 번으로 세는 쪽(라이덴의 북: boss/raiden/drum/hit)이 본다
+scoreboard players add #cs sk 1
 scoreboard players set #t sk 0
 scoreboard players set #gr sk 0
 scoreboard players set #n0 sk 0

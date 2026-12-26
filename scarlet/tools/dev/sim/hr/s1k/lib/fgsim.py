@@ -222,7 +222,7 @@ class FSim(Sim):
 
     def run_sched(self):
         for fid, at in sorted(self.sched.items(), key=lambda x: x[1]):
-            if at <= self.t:
+            if at <= self.t and self.sched.get(fid) == at:          # one that ran before it in this tick may have cleared or moved it
                 del self.sched[fid]
                 self.call(fid, C0)
 

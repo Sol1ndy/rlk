@@ -853,6 +853,32 @@
    "vias": 6,
    "hand": 0.008,
    "chord": 0
+  },
+  "op_c1": {
+   "id": 38,
+   "len": 200,
+   "loop": null,
+   "events": {},
+   "f0": 1,
+   "keys": 2097,
+   "avg": 10.4,
+   "max": 16,
+   "vias": 6,
+   "hand": 0.025,
+   "chord": 0.308
+  },
+  "op_c2": {
+   "id": 39,
+   "len": 300,
+   "loop": null,
+   "events": {},
+   "f0": 1,
+   "keys": 848,
+   "avg": 2.8,
+   "max": 16,
+   "vias": 6,
+   "hand": 0.015,
+   "chord": 0.014
   }
  }
 }

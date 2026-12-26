@@ -17,3 +17,6 @@ execute if score #cavC cine matches 11 run return run function rlk:char/cine/c/o
 execute if score #cavC cine matches 12 run return run function rlk:char/cine/c/op_g/run
 execute if score #cavC cine matches 13 run return run function rlk:char/cine/c/op_e/run
 execute if score #cavC cine matches 14 run return run function rlk:char/cine/c/op_e2/run
+execute if score #cavC cine matches 15 run return run function rlk:char/cine/c/op_c1/run
+execute if score #cavC cine matches 16 run return run function rlk:char/cine/c/op_c2/run
+execute if score #cavC cine matches 17 run return run function rlk:char/cine/c/op_c4/run

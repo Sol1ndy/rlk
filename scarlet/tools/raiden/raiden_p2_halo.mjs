@@ -205,12 +205,61 @@ function mirrorDisc(m) {
 }
 
 // ==== the drums =================================================================================================================================================
-const DRUMS = [-68, -34, 0, 34, 68], DR = 1.36 / T, DZ = -5;                                              // the middle of the arc they hang on (texels); it lies a little behind the ring, so the thin arms pass before it
+// Slot k lies at 34 k degrees from the top, + = her left. Slot 0 is a part of its own (`drum`: it trembles, tears and bursts), everything else is `drums`: in the fight the clip turns both by one slot
+// about +Z, puts the turn back to 0 and changes the models in the same tick. So every whole drum is the same mesh, every burst one is the same, and the bars and end links belong to `drums` at every slot.
+const SLOT = 34, DR = 1.36 / T, DZ = -11;                                                              // the middle of the arc (texels). It lies behind the ring, so far that the slots 2 .. 4 pass behind the horns
+const slot = k => chain(turn('z', -SLOT * k), move(polar(SLOT * k, 0, DR, DZ)));
 // a small barrel: worn hide with one thin ring, drawn over the edge and nailed with one row of tacks; a gold hoop, a black body
 function drum(m) {
   const n = 12, hide = c => L(c, c.Y === 4 ? 1.6 : c.Y < 2 ? 2.5 : c.Y < 4 ? 3 : 3.4, {amp: 0}), lap = rev => ({cw: 6, ch: 4, p: c => { const y = rev ? 3 - c.Y : c.Y, x = c.X; return y === 0 ? L(c, 2, {amp: 0}) : y === 3 ? G(c, 4, {amp: 0}) : y === 1 && (x === 1 || x === 4) ? I(c, 2, {amp: 0}) : L(c, 1.4, {amp: 0}); }});
   hoop(m, [[9.2, -6.4], [11.4, -3.6], [11.4, 3.6], [9.2, 6.4], [0, 6.5]], n, [lap(true), {ch: 7, p: c => U(c, 2, {amp: 0})}, lap(false), {cw: 5, ch: 9, p: hide}]);
   sheet(m, ngon(6, n), 5.9, c => L(c, 3.4, {amp: 0})); return sheet(m, ngon(9.3, n), 6.25, c => L(c, 2.5, {amp: 0}), {f: p => [-p[0], p[1], -p[2]], n: 78});
+}
+// ---- the torn ones ---------------------------------------------------------------------------------------------------------------------------------------------
+// A tear is a long rip along a bent line [x, y] (texels from the middle of the hide), w wide in its belly; it opens a little further with every blow after it. The hide is one sheet with the rips cut
+// out of it (three cells to a texel); the edges of a rip stand up as lips, behind them lies the empty barrel. GONE: what flies out with the last blow.
+// The first runs aslant across the whole hide, the second comes from the rim and meets it, the third opens the lower side, the fourth takes out what still hung between them.
+const HR = 9, HZ = 6.5, RIPS = [
+  {at: 1, w: 1.6, P: [[-6.9, 5.0], [-3.7, 3.2], [-.8, 1.0], [2.3, -1.8], [5.1, -6.4]]},
+  {at: 2, w: 1.3, P: [[5.0, 6.6], [3.9, 4.4], [2.3, 2.5], [.4, .9]]},
+  {at: 3, w: 1.5, P: [[-7.9, -1.0], [-5.0, -2.1], [-2.6, -4.2], [-1.0, -7.9]]},
+];
+const GONE = {at: 4, poly: [[-6.0, 4.0], [-4.1, 5.5], [-1.4, 5.8], [1.2, 6.5], [4.2, 5.8], [6.0, 3.6], [6.8, .8], [6.2, -2.4], [5.3, -5.1], [2.8, -5.4], [.6, -6.6], [-1.6, -6.2], [-3.5, -4.8], [-5.8, -2.6], [-6.9, -.5], [-6.1, 1.7]]};
+const within = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+// the outline of a rip, counter-clockwise from the front: down its left side and up its right one
+function rip({P, w}, open) {
+  const seed = Math.round(P[0][0] * 10), at = spline(P.map(([x, y]) => [x * T, y * T, 0]), [P[1][0] - P[0][0], P[1][1] - P[0][1], 0], [P.at(-1)[0] - P.at(-2)[0], P.at(-1)[1] - P.at(-2)[1], 0]), n = 8, L = [], R = [];
+  for (let i = 0; i <= n; i++) { const k = i / n, o = at(k), t = unit(sub(at(Math.min(1, k + .01)), at(Math.max(0, k - .01)))), h = q => w * open * Math.pow(Math.sin(Math.PI * Math.pow(.03 + .94 * k, .85)), .7) * (.86 + .28 * rand(i, q, seed)); L.push([o[0] / T + t[1] * h(1), o[1] / T - t[0] * h(1)]); R.push([o[0] / T - t[1] * h(2), o[1] / T + t[0] * h(2)]); }
+  const a = [...L, ...R.reverse()], area = a.reduce((s, p, i) => { const q = a[(i + 1) % a.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0); return area > 0 ? a : a.reverse();
+}
+const facetR = (x, y) => { let r = 0; for (let i = 0; i < 12; i++) r = Math.max(r, x * Math.cos(i * 30 * D) + y * Math.sin(i * 30 * D)); return r; };
+const hideTone = r => { const y = Math.floor((9.2 - r) / 9.2 * 9); return y === 4 ? 1.6 : y < 2 ? 2.5 : y < 4 ? 3 : 3.4; };       // the same hide as the whole one: worn at the edge, one thin ring
+const inner = c => ({c: c.Y < 1 ? H('#4a3340') : c.Y < 3 ? H('#2a1c26') : H('#1b1219'), m: M.cloth, w: 3});
+// the edge of a hole stands up: every side of the outline P is a small flap, pale where it is torn, dark on its inner side. skip(x, y): there is no hide at this place
+function lips(m, P, skip, {wide = 1.25, lift = 1.05} = {}) {
+  const n = P.length, N = P.map((p, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n], d = unit([b[0] - a[0], b[1] - a[1], 0]); return [d[1], -d[0]]; });
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, a = P[i], b = P[j], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < .7 || skip(x + (N[i][0] + N[j][0]) * .4, y + (N[i][1] + N[j][1]) * .4) || facetR(x, y) > 8.6) continue;
+    const e = p => [p[0] * T, p[1] * T, p[2] * T], q = (p, v) => [e([p[0] - v[0] * .2, p[1] - v[1] * .2, HZ + lift]), e([p[0] + v[0] * wide, p[1] + v[1] * wide, HZ - .1])], [A, B] = q(a, N[i]), [E, C1] = q(b, N[j]);
+    Q(m, [A, B, C1, E], c => L(c, c.Y === 0 ? 4 : 3.2, {amp: 0}), {along: 't', ch: 2}); Q(m, [E, C1, B, A], c => L(c, c.Y === 1 ? 1.6 : .4, {amp: 0}), {along: 't', ch: 2});
+  }
+  return m;
+}
+// a scrap of the hide that is left on the rim: a tongue of leather from the row of tacks inward, bent out of the plane; a = where (degrees from the top), w = half its breadth, l = its length, r = how far out it begins
+function scrap(m, a, w, l, z0, bend, f = p => p, r = 9.3) {
+  const v = (x, r, z) => f(polar(a, x, r, z)), R = [[-w, w, r, z0], [-w * .8, w * .9, r - l * .5, z0 + bend * .4], [w * .1, w * .55, r - l, z0 + bend * 1.4]];
+  for (let i = 0; i < 2; i++) { const [[a0, a1, r0, y0], [b0, b1, r1, y1]] = [R[i], R[i + 1]], P = [v(a0, r0, y0), v(b0, r1, y1), v(b1, r1, y1), v(a1, r0, y0)]; Q(m, P, c => L(c, i && c.Y > c.Ht - 3 ? 4 : i ? 3.2 : 2.5, {amp: 0}), {ppb: 2 * TX}); Q(m, [P[3], P[2], P[1], P[0]], c => L(c, 1, {amp: 0}), {ppb: 2 * TX}); }
+  return m;
+}
+// state 1 .. 4: so many blows have torn it; 'rim': the hide is gone in front and behind, one looks through the hoop
+function burst(m, s) {
+  const n = 12, rim = s === 'rim', HOLES = rim ? [] : [...RIPS.filter(r => r.at <= s).map(r => rip(r, 1 + .14 * (s - r.at))), ...(s >= GONE.at ? [GONE.poly] : [])], cells = 56;
+  const lap = rev => ({cw: 6, ch: 4, p: c => { const y = rev ? 3 - c.Y : c.Y, x = c.X; return y === 0 ? L(c, 2, {amp: 0}) : y === 3 ? G(c, 4, {amp: 0}) : y === 1 && (x === 1 || x === 4) ? I(c, 2, {amp: 0}) : L(c, 1.4, {amp: 0}); }});
+  hoop(m, [[9.2, -6.4], [11.4, -3.6], [11.4, 3.6], [9.2, 6.4], [8.8, 6.2], [8.8, -6.2]], n, [lap(true), {ch: 7, p: c => U(c, 2, {amp: 0})}, lap(false), rim ? {ch: 1, p: c => L(c, 1, {amp: 0})} : null, {cw: 5, ch: 12, p: inner}]); if (!rim) hoop(m, [[9.25, 6.36], [8, 6.45]], n, [{cw: 5, ch: 1, p: c => L(c, 2.5, {amp: 0})}]);
+  if (rim) { hoop(m, [[8.8, -6.2], [9.2, -6.4]], n, [{ch: 1, p: c => L(c, 1, {amp: 0})}]); const back = p => [-p[0], p[1], -p[2]]; for (const [a, w, l, b] of [[-34, 2.4, 7, 1], [74, 1.8, 4.2, 1.6], [163, 2.7, 5.4, .8], [-112, 1.5, 3.2, 1.4]]) scrap(m, a, w, l, 6.3, b); scrap(m, 30, 2.2, 4, 6.2, .8, back); scrap(m, -140, 1.8, 3, 6.2, 1, back); return m; }
+  sheet(m, ngon(HR, n), HZ, c => (HOLES.some(P => within(P, c.x, c.y)) ? {a: false} : L(c, hideTone(facetR(c.x, c.y)), {amp: 0})), {n: cells, out: 0});
+  HOLES.forEach((P, i) => lips(m, P, (x, y) => HOLES.some((O, k) => k !== i && within(O, x, y)))); if (s >= GONE.at) scrap(m, -56, 2, 6.4, HZ, 1.5, undefined, 7.2);
+  sheet(m, ngon(8.85, n), -5.6, () => ({c: H('#171018'), m: M.cloth, w: 3}), {n: 8}); return sheet(m, ngon(9.3, n), 6.25, c => L(c, 2.5, {amp: 0}), {f: p => [-p[0], p[1], -p[2]], n: 78});
 }
 // what holds it: a forged fork of black iron that rises from the ring, its two prongs reach round the barrel to its middle; gold pins there
 function fork(m, dr) {
@@ -221,12 +270,26 @@ function fork(m, dr) {
   }
   return m;
 }
-function drums(m) {
-  const one = mesh(TX); drum(one); fork(one); for (const a of DRUMS) m.add(one.map(chain(turn('z', -a), move(polar(a, 0, DR, DZ)))));
-  for (const s of [1, -1]) { const g = chain(turn('z', -68 * s), move(polar(68 * s, 0, DR, DZ))), P = [[12, 2.4], [12, -2.4], [14.6, -2.4], [14.6, 2.4]].map(([r, z]) => g([Math.sin(96 * s * D) * r * T, -Math.cos(96 * D) * r * T, z * T])); Q(m, s > 0 ? P.reverse() : P, c => G(c, 3, {amp: 0})); }   // the two free ends
+// the foot of the fork: a short iron block that reaches forward to the back of the ring and slides along it. The band of the ring hides it from the front
+function foot(m) {
+  const w = 3, r0 = 47.2 - DR, r1 = 51.6 - DR, z0 = -2, z1 = -4.8 - DZ, v = (x, y, z) => [x * T, y * T, z * T], p = k => c => I(c, c.Y === 0 ? k + 1 : k, {amp: 0});
+  Q(m, [v(-w, r1, z1), v(-w, r0, z1), v(w, r0, z1), v(w, r1, z1)], p(2)); Q(m, [v(w, r1, z0), v(w, r0, z0), v(-w, r0, z0), v(-w, r1, z0)], p(2)); Q(m, [v(w, r1, z1), v(w, r0, z1), v(w, r0, z0), v(w, r1, z0)], p(1.6)); Q(m, [v(-w, r1, z0), v(-w, r0, z0), v(-w, r0, z1), v(-w, r1, z1)], p(1.6));
+  Q(m, [v(-w, r1, z0), v(-w, r1, z1), v(w, r1, z1), v(w, r1, z0)], p(2.4)); return Q(m, [v(-w, r0, z1), v(-w, r0, z0), v(w, r0, z0), v(w, r0, z1)], p(1));
+}
+// everything but slot 0. S: slot -> 'whole' | 'rim'
+function drums(S, W) {
+  const m = mesh(TX), K = [0, ...Object.keys(S).map(Number)], lo = Math.min(...K), hi = Math.max(...K); for (const k of K) if (k) m.add(W[S[k]].map(slot(k)));
+  // the two free ends
+  for (const [s, k] of [[1, hi], [-1, lo]]) { const g = slot(k), P = [[12, 2.4], [12, -2.4], [14.6, -2.4], [14.6, 2.4]].map(([r, z]) => g([Math.sin(96 * s * D) * r * T, -Math.cos(96 * D) * r * T, z * T])); Q(m, s > 0 ? P.reverse() : P, c => G(c, 3, {amp: 0})); }
   // the arc between them: short bars from pin to pin
-  for (let k = 0; k < 4; k++) { const e = 13.4 / DR / D, a0 = DRUMS[k] + e, a1 = DRUMS[k + 1] - e, at = Object.assign(t => polar(lerp(a0, a1, t), 0, DR, DZ), {len: (a1 - a0) * D * DR * T}); sweep(m, frames(at, [0, 1]), () => [[-1.6, 1.5], [1.6, 1.5], [1.6, -1.5], [-1.6, -1.5], [-1.6, 1.5]], [3.5, 1.5, 3, 4.5].map(q => c => G(c, Math.min(c.Y, c.Ht - 1 - c.Y) < 2 ? q : q - 1, {amp: 0}))); }
+  for (let k = lo; k < hi; k++) { const e = 13.4 / DR / D, a0 = SLOT * k + e, a1 = SLOT * (k + 1) - e, at = Object.assign(t => polar(lerp(a0, a1, t), 0, DR, DZ), {len: (a1 - a0) * D * DR * T}); sweep(m, frames(at, [0, 1]), () => [[-1.6, 1.5], [1.6, 1.5], [1.6, -1.5], [-1.6, -1.5], [-1.6, 1.5]], [3.5, 1.5, 3, 4.5].map(q => c => G(c, Math.min(c.Y, c.Ht - 1 - c.Y) < 2 ? q : q - 1, {amp: 0}))); }
   return m;
+}
+function drumStates() {
+  const held = s => foot(fork(s ? burst(mesh(TX), s) : drum(mesh(TX)))), W = {whole: held(0), rim: held('rim')}, up = slot(0), o = {drum_s0: W.whole.map(up), drum_rim: W.rim.map(up), drums_sym: drums({[-2]: 'whole', [-1]: 'whole', 1: 'whole', 2: 'whole'}, W)};
+  for (const i of [1, 2, 3, 4]) o['drum_s' + i] = held(i).map(up);
+  for (let n = 0; n < 5; n++) { const S = {}; for (let k = 1; k <= n; k++) S[-k] = 'rim'; for (let k = 1; k <= 4 - n; k++) S[k] = 'whole'; o['drums_n' + n] = drums(S, W); }
+  return o;
 }
 
 // ==== the straw rope: the seal of this armour ===================================================================================================================
@@ -286,5 +349,5 @@ function rope(m) { twist(m, LINE, () => ropeR, {per: 4.6, step: 5.4, up: [0, 0, 
 
 export function models() {
   const halo = mesh(TX), h = mesh(TX); ring(halo); horn(h); cradle(h); halo.add(h, mirror(h)); boss(halo); yoke(halo); rope(halo);
-  return {parts: {halo, disc: mirrorDisc(mesh(TX)), drums: drums(mesh(TX))}};
+  const states = drumStates(); return {parts: {halo, disc: mirrorDisc(mesh(TX)), drums: mesh(TX).add(states.drums_sym, states.drum_s0)}, states, scale: {drum: 1.5, drums: 1.5}};
 }

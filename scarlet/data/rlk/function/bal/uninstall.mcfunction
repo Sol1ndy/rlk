@@ -11,5 +11,6 @@ scoreboard objectives remove balF
 data remove storage rlk:bal h4
 data remove storage rlk:bal h7
 data remove storage rlk:bal b12
+data remove storage rlk:bal b20
 data remove storage rlk:bal brow
 data remove storage rlk:bal a

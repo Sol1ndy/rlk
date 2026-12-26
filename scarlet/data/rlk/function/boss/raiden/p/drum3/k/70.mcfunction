@@ -1,0 +1,14 @@
+# 패턴 13 북 3: 70틱
+execute at @s rotated as @s rotated ~ 0 positioned ^3.63 ^3.61 ^2.26 run function rlk:boss/raiden/fx/snd/p2/swing_g
+execute unless score #dk rdm matches 1..4 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t71] ~ ~ ~ ~ ~
+execute if score #dk rdm matches 1 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t71] ~ ~-0.1 ~ ~ ~
+execute if score #dk rdm matches 2 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t71] ~ ~-0.2 ~ ~ ~
+execute if score #dk rdm matches 3 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t71] ~ ~-0.3 ~ ~ ~
+execute if score #dk rdm matches 4 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t71] ~ ~-0.4 ~ ~ ~
+scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t71] rdm 6
+execute as @e[type=minecraft:text_display,tag=rlk_rd_t70] run data modify entity @s {} merge from entity @s data.a
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t72","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:103b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[2.2075f,2.5214f,4.043f],left_rotation:[-0.2663f,0.5447f,0.7914f,0.0775f],scale:[0.6293f,0.3598f,1f],right_rotation:[0f,0f,0.6009f,0.7993f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:76}}}
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t72","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:114b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[1.2947f,2.0804f,4.4752f],left_rotation:[-0.3159f,0.5393f,0.7629f,0.1655f],scale:[0.6304f,0.4097f,1f],right_rotation:[0f,0f,0.6f,0.8f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:76}}}
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t72","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:123b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[0.2904f,1.7157f,4.765f],left_rotation:[-0.3904f,0.5081f,0.7071f,0.2991f],scale:[0.6417f,0.3864f,1f],right_rotation:[0f,0f,0.6509f,0.7592f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:76}}}
+function rlk:boss/raiden/fx/e/tr
+function rlk:boss/raiden/rig2/volt/v_r/low

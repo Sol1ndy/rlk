@@ -17,11 +17,24 @@ WATER = ((0.0, (0x4E, 0x8E, 0xAE)), (0.4, (0x9C, 0xCC, 0xDE)), (0.75, (0xDC, 0xF
 GRAIN = 0.34
 PICS = {}
 CP0 = 0xE000
+AT = [None]                                                   # the next free character of a file of its own (block)
+
+
+def block(first):
+    """the pictures of the file that says this get the characters from `first` on (they are drawn after the table below is made)"""
+    AT[0] = first
+
+
+def keep(name, *p):
+    PICS[name] = p
+    if AT[0]:
+        C.CP[name], C.CELLS[name] = chr(AT[0]), p[:2]
+        AT[0] += 1
 
 
 def pic(name, w, h=None):
     def deco(f):
-        PICS[name] = (w, h or w, f)
+        keep(name, w, h or w, f)
         return f
     return deco
 
@@ -30,7 +43,7 @@ def many(stem, n, w, h=None):
     """n pictures <stem>_0 ...: painter(k, w, h)"""
     def deco(f):
         for k in range(n):
-            PICS[f'{stem}_{k}'] = (w, h or w, lambda w, h, k=k: f(k, w, h))
+            keep(f'{stem}_{k}', w, h or w, lambda w, h, k=k: f(k, w, h))
         return f
     return deco
 
@@ -39,8 +52,8 @@ def sides(stem, n, w, h=None):
     """n pictures for the right (<stem>r_0 ...) and the same mirrored for the left (<stem>l_0 ...)"""
     def deco(f):
         for k in range(n):
-            PICS[f'{stem}r_{k}'] = (w, h or w, lambda w, h, k=k: f(k, w, h))
-            PICS[f'{stem}l_{k}'] = (w, h or w, lambda w, h, k=k: f(k, w, h)[:, ::-1].copy())
+            keep(f'{stem}r_{k}', w, h or w, lambda w, h, k=k: f(k, w, h))
+            keep(f'{stem}l_{k}', w, h or w, lambda w, h, k=k: f(k, w, h)[:, ::-1].copy())
         return f
     return deco
 

@@ -247,10 +247,10 @@ def sheet(name):
     w, h, n, W, H = grid(name)
     a = np.zeros((H, W, 4), np.uint8)
     for v in range(kinds):
-        strands = make(P.Rng(SEED[name] * 101 + v), v)
+        strands = isinstance(looks[0], str) and make(P.Rng(SEED[name] * 101 + v), v)      # 모습의 이름이 없는 것은 번개가 아니라 물건이다(p2): 짓는 함수가 나이마다 그림을 바로 준다
         for i, k in enumerate(looks):
             y, x = divmod(v * len(looks) + i, n)
-            a[y * h:(y + 1) * h, x * w:(x + 1) * w] = P.draw(strands, w, h, SEED[name] * 7 + 13 * v + i * (looks[i] in looks[:i]), **P.LOOK[k])
+            a[y * h:(y + 1) * h, x * w:(x + 1) * w] = P.draw(strands, w, h, SEED[name] * 7 + 13 * v + i * (looks[i] in looks[:i]), **P.LOOK[k]) if strands else make(P.Rng(SEED[name] * 101 + v), v, k)
     return W, H, a.tobytes()
 
 
@@ -353,6 +353,8 @@ MODELS = {
 FIT = {n: m[0] for n, m in MODELS.items()}
 BY_MODEL = ('burst', 'burst_l')                                 # 크기가 매크로 값 그대로인 것: fit 을 명령에서 곱할 수 없어 모델의 display.fixed 가 되돌린다
 BEAT = {'lance': 3}                                             # 한 바퀴에 가지들이 몇 번 도는가: 많을수록 자주 튄다(없으면 1)
+AGES = {}                                                       # 나이마다 처음 개수(없으면 1, 2, 3 …)
+PLAIN = set()                                                   # 스스로 빛나지 않는 물건
 
 
 def model(name, v, f):
@@ -361,13 +363,15 @@ def model(name, v, f):
     fit, _k, _n, make = MODELS[name]
     faces, pics = make(v, f), []
     out = []
-    for o, x, y, pic, row, col, flip in faces:
+    if not faces:                                               # 아직 아무것도 없는 나이
+        return {'textures': {'particle': f'{NS}{next(iter(PICS))}'}, 'elements': []}
+    for o, x, y, pic, row, col, flip, *front in faces:         # front: 앞에서만 보인다
         w, h, n, W, H = grid(pic)
         row, col = divmod(row * len(PICS[pic][3]) + col, n)
         u0, u1 = col * w / W, (col + 1) * w / W
         if pic not in pics:
             pics.append(pic)
-        el = element(face(o, x, y, (u1, row * h / H, u0, (row + 1) * h / H) if flip else (u0, row * h / H, u1, (row + 1) * h / H)), fit)
+        el = element(face(o, x, y, (u1, row * h / H, u0, (row + 1) * h / H) if flip else (u0, row * h / H, u1, (row + 1) * h / H), not front), fit)
         for side in el['faces'].values():
             side['texture'] = f'#{pics.index(pic)}'
         out.append(el)
@@ -380,15 +384,15 @@ def item(name):
     """아이템 정의: 바깥은 가지(엔티티마다 다르고 스스로 튄다), 안쪽은 나이(아이템의 개수. 1부터 센다)"""
     _fit, kinds, ages, _m = MODELS[name]
 
-    def by(prop, make, n, first, many=1):
+    def by(prop, make, n, at):
         if n == 1:
             return make(0)
-        return {'type': 'minecraft:range_dispatch', **prop, 'entries': [{'threshold': first + i, 'model': make(i % n)} for i in range(n * many)], 'fallback': make(0)}
+        return {'type': 'minecraft:range_dispatch', **prop, 'entries': [{'threshold': t, 'model': make(i % n)} for i, t in enumerate(at)], 'fallback': make(0)}
 
     def leaf(v, f):
-        return {'type': 'minecraft:model', 'model': f'rlk:item/mboss_rd/{name}/{v}_{f}', 'tints': [{'type': 'minecraft:constant', 'value': TINT}]}
-    many = BEAT.get(name, 1)
-    return {'model': by({'property': 'minecraft:compass', 'target': 'none', 'wobble': True, 'scale': kinds * many}, lambda v: by({'property': 'minecraft:count', 'normalize': False}, lambda f: leaf(v, f), ages, 1), kinds, 0, many)}
+        return {'type': 'minecraft:model', 'model': f'rlk:item/mboss_rd/{name}/{v}_{f}', **({} if name in PLAIN else {'tints': [{'type': 'minecraft:constant', 'value': TINT}]})}
+    many = kinds * BEAT.get(name, 1)
+    return {'model': by({'property': 'minecraft:compass', 'target': 'none', 'wobble': True, 'scale': many}, lambda v: by({'property': 'minecraft:count', 'normalize': False}, lambda f: leaf(v, f), ages, AGES.get(name, range(1, ages + 1))), kinds, range(many))}
 
 
 def resources():
@@ -443,6 +447,11 @@ def card(name, life, scale, tags=(), bb='fixed', at=(0, 0, 0), rot=(0, 0, 0, 1),
             f'transformation:{{translation:{_v(at)},left_rotation:{turn_},scale:{_v(size)},right_rotation:[0f,0f,0f,1f]}},item:{{id:"minecraft:paper",count:1,components:{{"minecraft:item_model":"{NS}{name}"}}}},data:{{w:{life[0]},n:{{{chain}}}}}}}')
 
 
+def growing(size):
+    """불씨에서 다섯 틱에 size 까지 자라는 번개 창의 걸음(card 의 steps). 두 번째 틱부터는 옮긴 자리로 미끄러진다"""
+    return [f'transformation:{{scale:{_v((round(k * size, 3),) * 3)}}},start_interpolation:0{e}' for k, e in ((0.2, ''), (0.42, ',interpolation_duration:1,teleport_duration:1'), (0.66, ''), (0.86, ''), (1.0, ''))]
+
+
 def _T(k):
     from mboss_raiden import api
     return api.TAGS[k]
@@ -488,8 +497,7 @@ def effects(clock, inner, water):
     out['slash'] = ('지나가며 벤 자리: 날이 간 길을 따라 달린 밝은 가닥과 바깥으로 튀는 갈래. 벤 곳(플레이어의 가슴 높이)에서, 라이덴이 지나간 쪽을 보고 부른다. {a} = 날이 간 쪽(도, 정수. cut 과 같다). 5틱', [deg, f'function {fn}slash with storage {BOX}'])
     inner['slash'] = ['$' + card('slash', (2, 1, 1, 1), 1.0, blade, rot=roll), face, clock]
     out['run'] = ('바닥을 달리는 번개의 한 마디(길이 1.1칸, 높이 1.2칸). 매 틱 머리의 자리(바닥)에서, 가는 쪽을 보고 부른다. 두 틱은 높이 서고, 두 틱은 낮아지고, 세 틱은 바닥에 가늘게 남는다. 플레이어를 지난 마디는 카메라의 코앞이라 높이와 굵기가 반이다. 7틱', [card('run', (2, 2, 3), 1.0, tags=(LOW,)), level, clock])
-    grow = [f'transformation:{{scale:{_v((round(k * SPEAR, 3),) * 3)}}},start_interpolation:0{e}' for k, e in ((0.2, ''), (0.42, ',interpolation_duration:1,teleport_duration:1'), (0.66, ''), (0.86, ''), (1.0, ''))]
     out['lance'] = (f'번개 창 하나(길이 {2.4 * SPEAR:.1f}칸, 가운데가 부른 자리). 부른 쪽을 가리킨다. {{i}} = 몇 번째(0 ~ 2). 불씨에서 다섯 틱에 자라고, 그 뒤로는 스스로 일렁인다. 옮기고 돌리는 일은 모듈이 tp 로 한다(한 틱에 한 번, 두 번째 틱부터 미끄러진다). kill 하면 없어진다. 80틱 뒤에는 스스로 사라진다', [
-        '$' + card('lance', (1, 1, 1, 1, 76), 0.2 * SPEAR, tags=(api.LANCE_TAG, f'{api.LANCE_TAG}$(i)'), steps=grow), face, clock])
+        '$' + card('lance', (1, 1, 1, 1, 76), 0.2 * SPEAR, tags=(api.LANCE_TAG, f'{api.LANCE_TAG}$(i)'), steps=growing(SPEAR)), face, clock])
     out['lance_hit'] = ('번개 창이 부딪쳐 일곱 조각쯤으로 흩어진다. 부딪친 자리에서 부른다. 방향은 쓰지 않는다. 5틱', [card('lance_hit', (1, 2, 2), 1.15, bb='center', extra=()), clock])
     return out

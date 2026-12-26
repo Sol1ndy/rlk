@@ -1,5 +1,5 @@
 """test_bar.py [<pack>] [<resource pack>]: 보스의 체력바(bossui/**, 저장소 rlk:bu line)와 그 아래의 균형치 줄(rlk:bal brow)을 생성기(tools/build_bossbar.py · build_balance.py)의
-글자열과 견주고, 글자열이 그리는 네모의 자리는 글리프의 픽셀에서 따로 다시 센다. 체력 · 붉은 네모의 시간 · 게이지 · 새 보스 · 바뀐 것이 없으면 쓰지 않는 것. 팩은 읽기만 한다."""
+글자열과 견주고, 글자열이 그리는 네모의 자리는 글리프의 픽셀에서 따로 다시 센다. 체력 · 붉은 네모의 시간 · 게이지 · 북 다섯(체력은 잿빛) · 새 보스 · 바뀐 것이 없으면 쓰지 않는 것. 팩은 읽기만 한다."""
 import json, random, re
 from full import *
 from mcsim import Sim
@@ -30,6 +30,9 @@ ck(f'HP: string n lights n squares, columns from the left, each from below, and 
 want = lambda n: {(g * (B.SEG_COLS + 1) + i, r) for g in range(B.SEGS) for i in range(B.SEG_COLS) if g * B.SEG_COLS + i < n for r in range(B.SUB_ROWS)}
 bad = [n for n in range(B.SUB_N + 1) if squares(D['sub'][n], B.SUB_ROWS, B.TOP['sub']) != (want(n), 0, 0)]
 ck(f'gauge: string n lights n columns in {B.SEGS} groups, one column free between them (0 .. {B.SUB_N})', not bad, bad[:5])
+EAT = [(g * (B.SEG_COLS + 1) + i, r) for g in range(B.SEGS) for i in range(B.SEG_COLS) for r in reversed(range(B.SUB_ROWS))]; DR = B.SUB_N + 1          # the drums are eaten in this order; their strings lie behind those of the gauge
+bad = [n for n in range(B.DRUM_N + 1) if squares(D['sub'][DR + n], B.SUB_ROWS, B.TOP['sub']) != (set(EAT[B.DRUM_N - n:]), 0, 0)]
+ck(f'drums: string n lights the last n squares of the same {B.SEGS} groups, eaten from the left, a column from its upper square (0 .. {B.DRUM_N})', not bad and len(D['sub']) == DR + B.DRUM_N + 1, bad[:5])
 e = LINE[0]['extra']; ck('the line: every part ends where it began, the last one moves on by the bar', [width(p['text']) for p in e] == [0] * 7 + [B.BAR] and B.BAR == B.COLS * B.PITCH - 1, [width(p['text']) for p in e])
 ck('one component, no shadow, every colour a mark of the HUD that keeps its place (red byte F8, blue below 10)', len(LINE) == 1 and LINE[0]['shadow_color'] == 0 and all(re.fullmatch(r'#F8[0-9A-F]{2}0[0-6]', p['color']) for p in e))
 ck('no numbers: the strings hold only squares, the plate and moves', {c for t in D['hp'] + D['sub'] + [p['text'] for p in e] for c in t} <= set(ADV))
@@ -44,18 +47,18 @@ mark = lambda x: [[bool(on[int((yy + .5) * k), int((x + xx + .5) * k)]) for xx i
 m = [mark(cols[0] // k), mark((cols[-1] + 1) // k - 5)]; ck('on both sides of it four squares of 2 px, on whole px', all([[*map(int, r)] for r in v] == q + q for v in m), m)
 
 # ---------------------------------------------------------------- 균형치 줄 (팩의 bal/load 가 저장하는 표를 읽는다: 생성기는 부르면 바로 파일을 쓴다)
-PIP, SLOT, PAD, NEG, BACK = (chr(0xED00 + k) for k in (0x10, 0x11, 0x21, 0x22, 0x23)); PX = 6; BA = {PIP: PX + 1, SLOT: PX + 1, PAD: B.BAR - 12 * PX, NEG: -B.BAR, BACK: -1}
-bal = (DP / 'data/rlk/function/bal/load.mcfunction').read_text(encoding='utf-8'); ROWS = Sim.snbt(re.search(r'storage rlk:bal b12 set value (.*)', bal)[1])
+PIP, SLOT, PAD, NEG, BACK, PAD20 = (chr(0xED00 + k) for k in (0x10, 0x11, 0x21, 0x22, 0x23, 0x24)); PX = 6; BA = {PIP: PX + 1, SLOT: PX + 1, PAD: B.BAR - 12 * PX, NEG: -B.BAR, BACK: -1, PAD20: B.BAR - 20 * PX}
+bal = (DP / 'data/rlk/function/bal/load.mcfunction').read_text(encoding='utf-8'); ROWS, ROWS20 = (Sim.snbt(re.search(rf'storage rlk:bal b{m} set value (.*)', bal)[1]) for m in (12, 20))
 KIND = {M.mark('c', 255, 'amber'): 'pip', M.mark('c', 255): 'lost', M.mark('c', B.DIM_SUB): 'gone', M.mark('c', 255, 'orange'): 'groggy'}; bad = {}
-for i, r in enumerate(ROWS):                                       # 0 .. 12 plain, 13 + n = n left and one just lost, 25 groggy
-    n, flash, grog = (12, 0, 1) if i == 25 else (i - 13, 1, 0) if i > 12 else (i, 0, 0); x, got = B.BAR, []
+for m, i, r in [(m, i, r) for m, t in ((12, ROWS), (20, ROWS20)) for i, r in enumerate(t)]:         # 0 .. m plain, m + 1 + n = n left and one just lost, 2 m + 1 groggy
+    n, flash, grog = (m, 0, 1) if i == 2 * m + 1 else (i - m - 1, 1, 0) if i > m else (i, 0, 0); x, got = B.BAR, []
     for p in r['extra']:
         for c in p['text']:
             if c in (PIP, SLOT): got.append((x, c == PIP, KIND[p['color']]))
             x += BA[c]
-    exp = [(PX * k, True, 'groggy') if grog else (PX * k, True, 'pip') if k < n else (PX * k, True, 'lost') if flash and k == n else (PX * k, False, 'gone') for k in range(12)]
-    if got != exp or x != B.BAR or r['font'] != 'rlk:bal' or r['shadow_color']: bad[i] = (got, x)
-ck('balance: 12 pips every 6 px from the left end of the bar: amber, just lost white, gone a dim square, groggy orange; the row adds no width', not bad and len(ROWS) == 26, bad)
+    exp = [(PX * k, True, 'groggy') if grog else (PX * k, True, 'pip') if k < n else (PX * k, True, 'lost') if flash and k == n else (PX * k, False, 'gone') for k in range(m)]
+    if got != exp or x != B.BAR or r['font'] != 'rlk:bal' or r['shadow_color']: bad[m, i] = (got, x)
+ck('balance: 12 pips (and the longer row of 20) every 6 px from the left end of the bar: amber, just lost white, gone a dim square, groggy orange; the row adds no width', not bad and (len(ROWS), len(ROWS20)) == (26, 42), bad)
 bars = (DP / 'data/rlk/function/mboss/bars.mcfunction').read_text(encoding='utf-8')
 ck('mboss/bars shows the line and the row in one bar', 'bossbar set rlk:mboss_state name [{nbt:"line[]",storage:"rlk:bu",interpret:true,separator:""},{nbt:"brow",storage:"rlk:bal",interpret:true}]' in bars)
 if (RP := next((a for a in sys.argv[2:] if (Path(a) / 'assets').is_dir()), '')):
@@ -71,9 +74,9 @@ def bu(h, v=None): return s.sc(h, 'bu') if v is None else s.setsc(h, 'bu', v)
 s.call('rlk:bossui/init', C0); W = [0]; _cmd = s.cmd
 def cmd(t, c): W[0] += t[:3] == ['data', 'modify', 'storage'] and t[3] == 'rlk:bu' and t[4].startswith('line'); return _cmd(t, c)
 s.cmd = cmd
-def draw(hp, mx=5049, sub=None, who=None, smax=5):
+def draw(hp, mx=5049, sub=None, who=None, smax=5, col=1):
     """one tick: the texts of the parts, how many of them were written"""
-    who = who or boss; s.t += 1; W[0] = 0; bu('#buHp', hp); bu('#buMax', mx); bu('#buSub', sub or 0); bu('#buSubMax', smax); bu('#buSubCol', int(sub is not None))
+    who = who or boss; s.t += 1; W[0] = 0; bu('#buHp', hp); bu('#buMax', mx); bu('#buSub', sub or 0); bu('#buSubMax', smax); bu('#buSubCol', col if sub is not None else 0)
     s.call('rlk:bossui/draw', Ctx(who, tuple(who.pos), tuple(who.rot))); return {p: s.storage['rlk:bu']['line'][0]['extra'][i]['text'] for p, i in IX.items()}, W[0]
 s.setsc('#mbId', 'mb', 21); a, b = draw(5049)[0]['name'], draw(5049)[1]; s.setsc('#mbId', 'mb', 99); c = draw(5049)[0]['name']; s.setsc('#mbId', 'mb', 21); d = draw(5049)[0]['name']
 ck('the name of the boss that fights, written once; a boss without one: nothing over its bar', (a, b, c, d) == (nm, 0, '', nm), (a, b, c, d))
@@ -104,6 +107,23 @@ for smax in (5, 500, 65):
 ck('gauge: whole groups with 5 of 5, single columns with a finer scale', not bad and draw(5049, sub=3)[0]['sub_f'] == D['sub'][39], list(bad)[:5])
 l, _ = draw(5049); ck('no gauge: neither the squares nor the dim ones', l['sub_f'] == l['sub_e'] == ''); [draw(5049, sub=2) for _ in range(40)]; ck('nothing changes: nothing is written', not any(draw(5049, sub=2)[1] for _ in range(40)))
 s.call('rlk:bossui/init', C0); l, _ = draw(5049, sub=2); ck('/reload in a fight: the whole line again', l['name'] == nm and l['hp_f'] == D['hp'][B.N] and l['sub_f'] == D['sub'][26] and l['hp_t'] == '')
+
+# ---------------------------------------------------------------- 북 다섯: 체력은 멎어 잿빛이고, 고리의 맨 위에 온 북이 가장 왼쪽의 찬 칸이다
+WHITE, STILL = M.mark('c', 255), M.mark('c', B.STILL); tint = lambda: s.storage['rlk:bu']['line'][0]['extra'][IX['hp_f']]['color']; HP2, MAX2 = 2220, 3700
+drum = lambda dk, dp: draw(HP2, MAX2, 1000 * (5 - dk) - dp, smax=5000, col=2)[0]; lit = lambda t: squares(t, B.SUB_ROWS, B.TOP['sub'])[0]; cell = lambda t: [sum(c // (B.SEG_COLS + 1) == g for c, _ in lit(t)) for g in range(B.SEGS)]
+[draw(HP2, MAX2) for _ in range(60)]; a = tint(); o = [drum(0, 0) for _ in range(3)]; ck('the shield begins: five full cells, the dim ones under them, the HP keeps its squares and turns from white to grey in the same tick', (a, tint(), cell(o[0]['sub_f'])) == (WHITE, STILL, [26] * 5) and o[0]['sub_e'] == D['sub'][B.SUB_N] and o[0]['hp_f'] == D['hp'][sq(HP2, MAX2)] and not o[0]['hp_t'])
+ck('it stands still: nothing is written', not any(draw(HP2, MAX2, 5000, smax=5000, col=2)[1] for _ in range(40)))
+bad = {(dk, dp): c for dk in range(5) for dp in range(0, 1000, 10) if (c := cell(drum(dk, dp)['sub_f'])) != [0] * dk + [-(-(1000 - dp) * 26 // 1000)] + [26] * (4 - dk) or tint() != STILL}
+ck('drum #dk + 1 is the leftmost cell with squares: it empties with #dp, one square stays until it is torn; the torn ones are empty, the others full', not bad, list(bad.items())[:3])
+l = drum(5, 0); ck('all five torn: five dim cells, the HP still grey', l['sub_f'] == D['sub'][0] == '' and l['sub_e'] == D['sub'][B.SUB_N] and tint() == STILL)
+s.call('rlk:bossui/init', C0); drum(2, 300); a = tint(); l = draw(HP2, MAX2)[0]; ck('/reload: grey again; the shield is over: white, no gauge', (a, tint(), l['sub_e'], l['sub_f']) == (STILL, WHITE, '', ''))
+drum(1, 0); draw(5049, sub=5, who=b2); a = tint(); drum(1, 0); draw(5049, who=b2); ck('left in the middle of it: the next boss is white, with a gauge or without', (a, tint()) == (WHITE, WHITE))
+b3 = Ent('husk', (0., 0., 0.)); b3.tags |= {'rlk_mb_body'}; s.ents.append(b3); C3 = Ctx(b3, tuple(b3.pos), tuple(b3.rot)); s.call('rlk:bal/load', C0); s.setsc('#mbSt', 'mb', 1); row = lambda: s.storage.get('rlk:bal', {}).get('brow')
+me3 = ('e', b3.id)
+def bal(**k): [s.setsc(me3, o, v) for o, v in k.items()]
+bal(balC=3, balMax=12, bal=12, balT=0, balF=0); s.call('rlk:bal/ui/draw', C3); a = row(); bal(balMax=0, bal=0, balT=0, balF=0); s.cmd('data remove storage rlk:bal brow'.split(), C3); s.call('rlk:bal/hit', C3, {'n': 1}); s.call('rlk:bal/refill', C3); b = row()
+ck('the balance row away (balMax 0, brow removed): neither a parry nor a refill brings it back', (a, b, s.sc(me3, 'bal')) == (ROWS[12], None, 0), (a == ROWS[12], b))
+bal(balMax=20, bal=20); s.call('rlk:bal/ui/draw', C3); a = row(); s.call('rlk:bal/hit', C3, {'n': 1}); ck('balMax 20: the row of 20, a pip lost is white', a == ROWS20[20] and row() == ROWS20[21 + 19] and s.sc(me3, 'bal') == 19, s.sc(me3, 'bal'))
 
 # ---------------------------------------------------------------- 무작위
 R = random.Random(5); bad = []; hp, sub, end, hold, last = 5049, 0, B.N, 0, B.N; draw(5049, sub=0)

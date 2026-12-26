@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build_story.py: the scenes of the story (tools/story/**) -> data/rlk/function/story/** (all of it but story/fx/** and story/surf/**, which tools/build_story_fx.py and build_story_surf.py own).
 
-    python3 tools/build_story.py [--only a,b,d,g,e] [--strict]        --strict: a scene file that does not load stops the build (else its stand-in is written)
+    python3 tools/build_story.py [--only a,b,d,g,e,c] [--strict]        --strict: a scene file that does not load stops the build (else its stand-in is written)
 
 The rigs of the figures come first (tools/build_scarlet_rig.mjs, build_raiden_rig.mjs): it looks at the first pose of their clips.
 """
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from story import api, engine  # noqa: E402
 
-PARTS = {'a': ('scene_a',), 'b': ('scene_b1', 'scene_b2'), 'd': ('scene_d',), 'g': ('scene_g',), 'e': ('scene_e',)}
+PARTS = {'a': ('scene_a',), 'b': ('scene_b1', 'scene_b2'), 'd': ('scene_d',), 'g': ('scene_g',), 'e': ('scene_e',), 'c': ('scene_c1', 'scene_c2', 'scene_c3', 'scene_c4')}
 
 
 def scene(name, strict=False):
@@ -42,19 +42,23 @@ def scene(name, strict=False):
         return sc
 
 
+GOES_ON = ('p2_idle',)                                       # begins in the pose in which `p2_armor` ends and in which the second rig is set up (a skip lands there): there is nothing to blend
+
+
 def first_poses(sc):
     """A clip of 홍련 or 라이덴 that begins under a cut: the first thing it sends has to be the pose one tick on (`blend: 1` in its clip file), or she stands still for the ticks of
     its blending in (engine.py: Under a cut). -> what is not so, and the clips the rig does not have yet"""
     cuts, out = {s.t for s in sc.track.shots}, []
     for a, rig in ((sc.hr, 'scarlet'), (sc.rd, 'raiden')):
         for t, clip in a.clips:
-            p = ROOT / f'data/rlk/function/boss/{rig}/rig/c/{clip}/k/0.mcfunction'
+            two = '2' if clip.startswith('p2_') else ''                                     # 라이덴 in her armour is a rig of its own
+            p = ROOT / f'data/rlk/function/boss/{rig}/rig{two}/c/{clip}/k/0.mcfunction'
             if not p.exists():
-                out.append(f'scene {sc.name}, tick {t}: the rig of {a.who} does not have the clip {clip}: tools/build_{rig}_rig.mjs first')
+                out.append(f'scene {sc.name}, tick {t}: the rig of {a.who} does not have the clip {clip}: tools/build_{rig}_rig{two}.mjs first')
             elif t in cuts or (t, True) in a.seen:
                 n = max(map(int, re.findall(r'interpolation_duration:(\d+)', p.read_text(encoding='utf-8'))), default=0)
-                if n > 1:
-                    out.append(f'scene {sc.name}, tick {t}: {clip} of {a.who} begins under a cut and stands still for {n} ticks: blend 1 in its clip file, then tools/build_{rig}_rig.mjs')
+                if n > 1 and clip not in GOES_ON:
+                    out.append(f'scene {sc.name}, tick {t}: {clip} of {a.who} begins under a cut and stands still for {n} ticks: blend 1 in its clip file, then tools/build_{rig}_rig{two}.mjs')
     return out
 
 

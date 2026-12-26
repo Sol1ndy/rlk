@@ -75,10 +75,10 @@ const plate = c => {
 const RAMP = [[16, 16, 24], [24, 24, 40], [32, 24, 48], [40, 32, 64], [48, 40, 72], [56, 48, 88], [64, 56, 96], [72, 64, 112]], dark = (k, w = 2) => ({c: RAMP[clamp(Math.round(k), 0, 7)], m: M.lacquer, w});
 // the lower end of a plate: its thickness, one texel wide, laid along every edge of it (S: the section from the +x edge round the back; N: the way the end looks; the middle: c); behind it the dark
 const TH = 1.1 / PPB;
-function lipEnd(m, S, N, up) {
+function lipEnd(m, S, N, up, was = n => n) {
   const n = S.length, side = S.slice(1).map((p, i) => unit(cross(N, sub(p, S[i])))), c = mul(S.reduce((s, p) => add(s, p), [0, 0, 0]), 1 / n), sg = dot(side[1], sub(c, S[1])) > 0 ? 1 : -1, I = S.map((p, i) => {
     const a = mul(side[Math.max(0, i - 1)], sg), b = mul(side[Math.min(n - 2, i)], sg); return add(p, mul(add(a, b), TH / (1 + dot(a, b)))); });
-  for (let i = 0; i + 1 < n; i++) facet(m, [I[i + 1], S[i + 1], S[i], I[i]], c => lac(LIP, c.nn), {base: 'b', i});
+  for (let i = 0; i + 1 < n; i++) facet(m, [I[i + 1], S[i + 1], S[i], I[i]], c => lac(LIP, was(c.nn)), {base: 'b', i});
   return sheet(m, S.map((p, i) => add(lerp3(p, I[i], .5), mul(N, -.004))), N, () => INK, {up, fine: 2});
 }
 
@@ -86,11 +86,13 @@ function lipEnd(m, S, N, up) {
 // the section of a plate, half breadth = 1, half height = 1: from its edge on the +x side round the back to the edge on the -x side; of the dark core from -x over the palm's side to +x
 const SEC = [[1, .16], [1, -.38], [.56, -1], [-.56, -1], [-1, -.38], [-1, .16]], CORE = [[-.965, -.02], [-.56, .86], [.56, .86], [.965, -.02]];
 // root: the first joint, dir: where the first phalanx points, palm: where its inner side looks; seg: for every phalanx {a, b half breadth and height, l length, bend: how far it turns to the palm}
-function digit({root, dir, palm, seg}, {ball = false} = {}) {
+// as: the same finger in the open hand. Its plates are painted for the way they look there, so that a plate keeps its texels when the hand changes its shape
+function digit({root, dir, palm, seg}, {ball = false, as} = {}) {
   const m = mesh(PPB); let o = root, Z = unit(dir), Y = unit(sub(palm, mul(Z, dot(palm, Z)))); const X = cross(Y, Z), n = seg.length;
   const tilt = (Y, Z, a) => { const c = Math.cos(a * D), s = Math.sin(a * D); return [sub(mul(Y, c), mul(Z, s)), add(mul(Z, c), mul(Y, s))]; };       // turned by a to the palm
+  let y0, z0, x0; if (as) { z0 = unit(as.dir); y0 = unit(sub(as.palm, mul(z0, dot(as.palm, z0)))); x0 = cross(y0, z0); }
   seg.forEach((g, k) => {
-    [Y, Z] = tilt(Y, Z, g.bend); const O = o, Yk = Y, Zk = Z, last = k === n - 1, nx = seg[k + 1], at = (x, y, z) => add(O, add(mul(X, x), add(mul(Yk, y), mul(Zk, z)))), row = (S, z, w = 1, h = w, up = 0) => S.map(([x, y]) => at(x * g.a * w, y * g.b * h + up, z));
+    [Y, Z] = tilt(Y, Z, g.bend); if (as) [y0, z0] = tilt(y0, z0, as.seg[k].bend); const wY = y0, wZ = z0, was = as ? n => add(mul(x0, dot(n, X)), add(mul(wY, dot(n, Yk)), mul(wZ, dot(n, Zk)))) : n => n; const O = o, Yk = Y, Zk = Z, last = k === n - 1, nx = seg[k + 1], at = (x, y, z) => add(O, add(mul(X, x), add(mul(Yk, y), mul(Zk, z)))), row = (S, z, w = 1, h = w, up = 0) => S.map(([x, y]) => at(x * g.a * w, y * g.b * h + up, z));
     const lap = last ? 0 : .22 * g.b, L = g.l, end = L + lap;
     // the dark: a floor inside the plate, so that no slit is open
     m.quad([at(-g.a * .99, .05 * g.b, -.02), at(-g.a * .99, .05 * g.b, last ? L * .6 : end - .004), at(g.a * .99, .05 * g.b, last ? L * .6 : end - .004), at(g.a * .99, .05 * g.b, -.02)], () => INK);
@@ -100,12 +102,12 @@ function digit({root, dir, palm, seg}, {ball = false} = {}) {
     skin(m, rows, c => { const f = c.i === 1 ? 5 : 3, a = (k ? c.j === 0 : false) || (c.last && !last); return a && (c.j === 0 && k ? c.dn : c.dd) < .8 ? dark(0, 3) : dark(f - (a ? 1 : 0)); }, {lean: (i, j) => (k && j === 0 ? 'lbr'[i] : !last && j === rows.length - 2 ? 'ltr'[i] : 'llr'[i])});
     // the plate over its back
     if (last) {
-      skin(m, [row(SEC, -.02), row(SEC, L * .64), row(SEC, L, .60, .62)], c => (c.j === 1 ? pale(c, .5) : plate({...c, last: false})), {lean: i => 'lbbbr'[i], n: 5, sides: true, shade: lapOf(seg, k)});
-      const S = row(SEC, L, .60, .62), K = row(CORE, L, .58, .60); sheet(m, [...S, K[1], K[2]], Zk, c => (c.e(5) + c.e(7) > 0 && Yside(c) ? dark(5) : pale({nn: Zk}, .6)), {up: Yk});
+      skin(m, [row(SEC, -.02), row(SEC, L * .64), row(SEC, L, .60, .62)], c => (c.j === 1 ? pale({nn: was(c.nn)}, .5) : plate({...c, nn: was(c.nn), last: false})), {lean: i => 'lbbbr'[i], n: 5, sides: true, shade: lapOf(seg, k)});
+      const S = row(SEC, L, .60, .62), K = row(CORE, L, .58, .60); sheet(m, [...S, K[1], K[2]], Zk, c => (c.e(5) + c.e(7) > 0 && Yside(c) ? dark(5) : pale({nn: was(Zk)}, .6)), {up: Yk});
       function Yside(c) { return c.v * (.86 * .60 + .62) < .86 * .60 - .16 * .62; }
     } else {
-      skin(m, [row(SEC, -.02), row(SEC, end)], plate, {lean: i => 'lbbbr'[i], n: 5, sides: true, shade: k || ball ? lapOf(seg, k) : 0});
-      lipEnd(m, row(SEC, end), Zk, Yk);
+      skin(m, [row(SEC, -.02), row(SEC, end)], c => plate({...c, nn: was(c.nn)}), {lean: i => 'lbbbr'[i], n: 5, sides: true, shade: k || ball ? lapOf(seg, k) : 0});
+      lipEnd(m, row(SEC, end), Zk, Yk, was);
     }
     o = at(0, 0, L);
   });
@@ -125,6 +127,18 @@ export const FINGERS = [                                                        
   {root: [-.338, AX + .006, arcZ(-.338) - .03], dir: deg(-12), palm: [-.05, 1, 0], seg: phal(.094, .090, [.215, .150, .145], [12, 19, 14])},
 ];
 export const THUMB = {root: [.158, .020, -.350], dir: deg(42, 9), palm: [-.42, .9, 0], seg: [{a: .150, b: .148, l: .365, bend: 0}, {a: .128, b: .116, l: .265, bend: 6}, {a: .116, b: .104, l: .235, bend: 14}]};
+// ---- the four shapes -----------------------------------------------------------------------------------------------------------------------------------------
+// the same hand, only fingers and thumb are bent differently. bent(i, yaw, pitch, bend): the finger i pointed another way
+// and, for the hand's edge, its root moved along the knuckles
+const bent = (i, yaw, pitch, bend, x) => ({...FINGERS[i], ...(x === undefined ? {} : {root: [x, AX - .003, arcZ(x) - .03]}), dir: deg(yaw, pitch), seg: FINGERS[i].seg.map((g, k) => ({...g, bend: bend[k]}))}), thumbs = (yaw, pitch, palm, bend, root = THUMB.root) => ({...THUMB, root, dir: deg(yaw, pitch), palm, seg: THUMB.seg.map((g, k) => ({...g, bend: bend[k]}))});
+export const SHAPES = {
+  open: {fingers: FINGERS, thumb: THUMB},
+  mid: {fingers: [bent(0, 2, 0, [18, 28, 22], .336), bent(1, 0, 0, [20, 30, 23], .106), bent(2, -1, 0, [21, 31, 24], -.124), bent(3, -3, 0, [22, 31, 24], -.342)], thumb: thumbs(37, 17, [-.8, .35, 0], [0, 14, 13])},
+  knife: {fingers: [bent(0, -2.3, 0, [1, 2, 2], .306), bent(1, -1.4, 0, [1, 2, 2], .083), bent(2, -.2, 0, [1, 2, 2], -.140), bent(3, 1, 0, [1, 2, 2], -.347)], thumb: thumbs(33, 27, [-.85, -.5, 0], [0, 26, 10], [.166, .042, -.345])},
+  plant: {fingers: [bent(0, 16, -14.77, [0, 32, 30]), bent(1, 4, -15.31, [0, 32, 30]), bent(2, -9, -14.66, [0, 32, 30]), bent(3, -24, -11.86, [0, 32, 30])], thumb: thumbs(58, -4.71, [-.42, .9, 0], [0, 14, 16])},
+};
+// the ground under the hand `plant`: the plane y = h + k z of the hand's frame (as drawn), the hand lies on the side of smaller y. The rim of the cuff, the heel, the finger tips and the thumb touch it
+export const PLANT = {h: .1887, k: -.0478};
 // the section of the back of the hand, from the edge on the thumb's side round the back to the edge on the other side
 const BACK = [[.487, .05], [.487, -.055], [.405, -.135], [.130, -.162], [-.130, -.162], [-.385, -.130], [-.470, -.045], [-.470, .05]];
 // the same section at the wrist: every side keeps its slope and only gets shorter, so the facets between the two are flat
@@ -191,7 +205,9 @@ function cuff() {
   return m;
 }
 
+// the pieces of the left hand in one of its shapes
+export const pieces = n => { const {fingers, thumb} = SHAPES[n], as = (f, o) => (f === o ? null : o); return {hand: hand(), cuff: cuff(), ...Object.fromEntries(fingers.map((f, i) => ['f' + i, digit(f, {as: as(f, FINGERS[i])})])), thumb: digit(thumb, {ball: true, as: as(thumb, THUMB)})}; };
 export function models() {
-  const l = mesh(PPB).add(hand(), cuff(), ...FINGERS.map(f => digit(f)), digit(THUMB, {ball: true}));
-  return {parts: {gh_l: l, gh_r: mirrored(l)}};
+  const states = {}; for (const n of Object.keys(SHAPES)) { const l = mesh(PPB).add(...Object.values(pieces(n))); states['gh_l_' + n] = l; states['gh_r_' + n] = mirrored(l); }
+  return {parts: {gh_l: states.gh_l_open, gh_r: states.gh_r_open}, states};
 }

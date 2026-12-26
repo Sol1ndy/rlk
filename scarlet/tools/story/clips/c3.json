@@ -1,0 +1,6 @@
+{
+ "rd": {
+  "p2_armor": [90, null, {"ring": 8, "drums": 17, "arm1": 24, "arm2": 26, "arm3": 28, "sode": 33, "fore": 35, "fist": 37, "left": 43, "right": 45, "reach": 50, "bolt": 60, "blow": 71}],
+  "p2_idle": [64, [0, 64], {}]
+ }
+}

@@ -43,7 +43,7 @@ ARENA = 'rd_plane'                # 일심정토: 가운데 280 · 201 · 440, �
 CX, CY, CZ, WALK = 280, 201, 440, 25.0
 HP = 5300                         # 최대 체력
 FLOOR_P1 = 600                    # 1페이즈의 바닥(최대 체력의 천분율)
-PH = {'intro': 0, 'p1': 1, 'yield': 2, 'death': 11}         # `#ph rdm`. 3 ~ 10 은 2 · 3페이즈가 쓴다
+PH = {'intro': 0, 'p1': 1, 'death': 11}                     # `#ph rdm`. 3 ~ 10 은 2 · 3페이즈가 쓴다(api2.PH2)
 HEIGHT = 2.0                      # 몸의 키(칸)
 SPEAR = {'len': 3.2, 'blade': 1.0}                          # 창: 전체 길이, 그 가운데 날. 원점은 자루의 가운데
 
@@ -121,10 +121,10 @@ CLIPS = {
     'grog_in': (12, None, {}),                                  # 균형이 무너진다: 한쪽 무릎을 꿇고 창에 매달린다
     'grog': (40, (0, 40), {}),
     'grog_out': (20, None, {}),
-    'yield': (70, None, {'fly': 4, 'knee': 22, 'look': 40}),    # 60 %: 창이 하늘로 튕기고 떨어지지 않는다. 무릎을 짚고 올려다본다
+    'yield': (70, None, {'fly': 4, 'knee': 22, 'look': 40}),    # 싸움의 끝(out.py): 창이 하늘로 튕기고 떨어지지 않는다. 무릎을 짚고 올려다본다
 }
 # 이야기의 장면(tools/story)에서만 쓰는 클립: 길이와 사건의 틱은 tools/story/clips/*.json, 동작은 tools/raiden/clips/op_*.mjs
-for _f in ('a', 'de'):
+for _f in ('a', 'de', 'c1', 'c2'):
     _p = _TOOLS / 'story/clips' / f'{_f}.json'
     for _k, (_ln, _lp, _ev) in (json.loads(_p.read_text(encoding='utf-8')).get('rd', {}) if _p.exists() else {}).items():
         CLIPS[_k] = (_ln, tuple(_lp) if _lp else None, _ev)
@@ -260,7 +260,7 @@ FP = {
     '#gr': '흘려내기가 다시 나올 수 있을 때까지의 틱', '#sq': '첫 차례에서 다음 것(0 ~ 8, 9 = 끝)', '#last': '바로 앞 패턴의 번호',
     '#an': '발목 쓸기를 쓴 수', '#kd': '넉다운의 틱', '#skc': '스킬이 끊는다', '#skd': '스킬이 넘어뜨린다',
     # 순간이동(blink.py). 바깥에서는 읽기만 한다
-    '#bk': '순간이동의 시계(0 = 아님, 1 = 부른 틱)', '#bs': '도착할 자리의 종류(SPOTS 의 차례 1 ~)', '#bx': '도착할 자리 x(칸 x 1000)', '#bz': '도착할 자리 z', '#gone': '1 = 몸이 감춰져 있다(맞지 않는다)',
+    '#bk': '순간이동의 시계(0 = 아님, 1 = 부른 틱)', '#bs': '도착할 자리의 종류(SPOTS 의 차례 1 ~)', '#gone': '1 = 몸이 감춰져 있다(맞지 않는다)',
 }
 EXTRA_FP = ()
 
@@ -339,14 +339,14 @@ FX = {
     'streak': ('l',),             # 부른 자리에서 보는 쪽으로 l 만큼 이어진 가로 번개(몸이 지나간 길, 높이 1.1칸). 6틱에 흐려진다
     'slash': ('a',),              # 지나가며 벤 자리: 가는 초승달과 갈래, 굴림 a 도. 5틱
     'run': (),                    # 바닥을 달리는 번개의 한 마디(진행 방향으로 1.1칸, 높이 1.2칸). 7틱. 매 틱 머리의 자리에서 부른다
-    'lance': ('i',),              # 번개 창 하나(길이 2.4칸)를 부른 자리와 방향에 세운다: 5틱에 자라고 스스로 일렁인다. 태그 rlk_rd_lc 와 rlk_rd_lc<i>. 모듈이 tp 로 옮기고 kill 하면 없어진다
+    'lance': ('i',),              # 번개 창 하나(길이 3.5칸)를 부른 자리와 방향에 세운다: 5틱에 자라고 스스로 일렁인다. 태그 rlk_rd_lc 와 rlk_rd_lc<i>. 모듈이 tp 로 옮기고 kill 하면 없어진다
     'lance_hit': (),              # 창이 부딪쳐 흩어진다. 5틱
 }
 FX_FIXED = ('clear',)             # fx/clear: 라이덴의 효과를 모두 지운다
 LANCE_TAG = 'rlk_rd_lc'
 # 순간이동의 허물: boss/raiden/ghost/** 는 tools/build_raiden_ghost.mjs 가 쓴다. 부른 자리(두 발 사이의 바닥)와 방향에 나온다. p = 자세의 이름
 GHOST = {'out': ('p',), 'in': ('p',), 'clear': ()}                         # out: 7틱에 걸쳐 가로로 갈라져 흩어진다. in: 거꾸로 4틱에 모여 몸이 된다. clear: 모두 지운다
-GHOST_POSES = ('guard', 'low', 'dash', 'air')                                # 선 자세, 벤 뒤의 낮은 자세, 앞으로 뻗어 달리는 자세, 공중에서 창을 아래로 겨눈 자세
+GHOST_POSES = ('guard', 'low', 'dash', 'air')                                # 선 자세, 벤 뒤의 낮은 자세, 앞으로 뻗어 달리는 자세, 공중에서 창을 아래로 겨눈 자세(이것은 모일 때만 있다: 공중에서 사라지는 때가 없다)
 STAR = 'function rlk:boss/scarlet/fx/p/glint {c:2}'            # 금빛 별(막을 수 있음)과 그 도우미 소리(간고등어 · 쉬움에서만): 모든 보스가 같은 신호를 쓴다
 STAR_SND = 'function rlk:boss/scarlet/fx/snd/parry_cue'
 # 창의 날에 붙은 번개(리그의 부품 volt. 창과 똑같이 움직인다): rig/volt/<세기>. 표는 클립마다 (처음 틱, 끝 틱, 세기)이고 그 밖의 틱은 off.

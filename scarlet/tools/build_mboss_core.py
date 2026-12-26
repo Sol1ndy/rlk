@@ -548,6 +548,7 @@ scoreboard players set #mbFloorHit mb 0
 scoreboard players set #mbCine mb 0
 scoreboard players set #mbPoolPct mb 100
 scoreboard players set #mbRamp mb 0
+scoreboard players set #mbQk mb 0
 scoreboard players set #mbHitEv mb 0
 scoreboard players set #mbDodgeEv mb 0
 scoreboard players set #mbDodgeOk mb 0

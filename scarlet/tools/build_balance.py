@@ -54,20 +54,21 @@ TIERS = {1: dict(name='normal', pips=3, grg=80, amp=150, rd=200, rs=60),
          2: dict(name='elite', pips=7, grg=80, amp=140, rd=240, rs=80),
          3: dict(name='boss', pips=12, grg=100, amp=130, rd=300, rs=100)}
 OBJS = ('bal', 'balMax', 'balT', 'grgT', 'balC', 'balF')
+BOSS_ROWS = (12, 20)            # the lengths the boss row is drawn in: a boss that is to have the longer one sets its balMax (nobody does yet: 라이덴's third phase)
 FLASH = 6                       # ticks the pip just lost shows white
 # ---------------------------------------------------------------- glyphs (font rlk:bal, PUA U+ED00..)
 FONT = 'rlk:bal'
 G = {'hf': 0xED00, 'he': 0xED01, 'hx': 0xED02, 'hg': 0xED03,      # head row: 7x7 filled / empty / flash / groggy
      'bp': 0xED10, 'bs': 0xED11,                                  # boss row: a pip, the square where one was (coloured by their marks)
-     'sp': 0xED20, 'bpad': 0xED21, 'bneg': 0xED22, 'back': 0xED23}
+     'sp': 0xED20, 'bpad12': 0xED21, 'bneg': 0xED22, 'back': 0xED23, 'bpad20': 0xED24}
 C = {k: chr(v) for k, v in G.items()}
 HEAD_PX, BOSS_PX = 7, 6
 GAP = 2                         # the space after each pip: pitch = glyph + bitmap advance 1 + GAP (video: 7 px at 10.5 px)
 HEAD_PITCH = HEAD_PX + 1 + GAP
 BOSS_PITCH = BOSS_PX            # a cell of 6 px, advance 7, then 1 px back
 BAR = bossbar.BAR
-BOSS_W = TIERS[3]['pips'] * BOSS_PITCH
-BOSS_PAD = BAR - BOSS_W         # the boss row: back BAR px (bneg), the pips, the pad -> it adds no width to the bossui line
+assert TIERS[3]['pips'] in BOSS_ROWS
+BOSS_PAD = {C[f'bpad{n}']: BAR - n * BOSS_PITCH for n in BOSS_ROWS}      # the boss row: back BAR px (bneg), the pips, the pad -> it adds no width to the bossui line
 BOSS_COL = {'pip': mark('c', 255, 'amber'), 'lost': mark('c', 255), 'gone': mark('c', bossbar.DIM_SUB), 'groggy': mark('c', 255, 'orange')}
 HEAD_SCALE = 0.5                # text_display scale; 1 font px = 0.025 b at scale 1
 HEAD_Y = 0.02                   # under the shield / erosion band (0.15..0.25) and the HP bar (0.25..0.38)
@@ -114,7 +115,7 @@ def boss_row(n, maxp, flash, groggy):
     runs = [('groggy', 'bp', maxp)] if groggy else [('pip', 'bp', n), ('lost', 'bp', int(flash)), ('gone', 'bs', maxp - n - int(flash))]
     parts = [{'text': (C[g] + C['back']) * k, 'color': BOSS_COL[c]} for c, g, k in runs if k]
     parts[0]['text'] = C['bneg'] + parts[0]['text']
-    parts[-1]['text'] += C['bpad']
+    parts[-1]['text'] += C[f'bpad{maxp}']
     return {'text': '', 'font': FONT, 'shadow_color': 0, 'extra': parts}
 
 
@@ -147,7 +148,8 @@ load += [f'scoreboard players set #flash bal {FLASH}',
          'scoreboard players set #100 bal 100']
 for m in sorted({TIERS[1]['pips'], TIERS[2]['pips']}):
     load.append(f'data modify storage rlk:bal h{m} set value {snbt(table(m, "h"))}')
-load.append(f'data modify storage rlk:bal b{TIERS[3]["pips"]} set value {snbt(table(TIERS[3]["pips"], "b"))}')
+for m in BOSS_ROWS:
+    load.append(f'data modify storage rlk:bal b{m} set value {snbt(table(m, "b"))}')
 load += ['# mobs that existed before this layer (a /reload into an older world) get their gauge now',
          'execute as @e[tag=rlk_mob] unless score @s balMax matches 0.. at @s run function rlk:bal/init']
 f('load', *load)
@@ -406,7 +408,7 @@ f('uninstall',
   *[f'scoreboard objectives remove {o}' for o in OBJS],
   'data remove storage rlk:bal h4',
   'data remove storage rlk:bal h7',
-  'data remove storage rlk:bal b12',
+  *[f'data remove storage rlk:bal b{n}' for n in BOSS_ROWS],
   'data remove storage rlk:bal brow',
   'data remove storage rlk:bal a')
 
@@ -473,7 +475,7 @@ if RP:
     for k, data in boss_glyphs().items():
         (tex / f'{k}.png').write_bytes(data)
         providers.append({'type': 'bitmap', 'file': f'rlk:font/bal/{k}.png', 'ascent': bossbar.LINE - bossbar.TOP['bal'], 'height': BOSS_PX, 'chars': [C[k]]})
-    providers.append({'type': 'space', 'advances': {C['sp']: GAP, C['bpad']: BOSS_PAD, C['bneg']: -BAR, C['back']: -1}})
+    providers.append({'type': 'space', 'advances': dict(sorted({C['sp']: GAP, C['bneg']: -BAR, C['back']: -1, **BOSS_PAD}.items()))})
     providers.append({'type': 'reference', 'id': 'minecraft:default'})
     font = RP / 'assets/rlk/font/bal.json'
     font.parent.mkdir(parents=True, exist_ok=True)

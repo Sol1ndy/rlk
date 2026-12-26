@@ -1,11 +1,17 @@
-# 체력이 60%에 닿았다(@s = 몸): 1페이즈가 여기서 끝난다. 모든 것을 거두고, 더는 다치지 않고, 무릎을 꿇는다. 2페이즈는 나중에 이 자리에서 시작한다
+# 체력이 60%에 닿았다(@s = 몸): 1페이즈가 여기서 끝난다. 모든 것을 거두고, 음악이 멎고, 이야기의 장면 c 가 시작된다. 장면의 끝이 flow/op/done_c 로 2페이즈(p2/begin)를 부른다
 scoreboard players set #mbFloorHit mb 0
 function rlk:boss/raiden/core/pat/cut
 kill @e[type=minecraft:marker,tag=rlk_mb_hz]
 tag @s add rlk_mb_inv
 tag @s remove rlk_bal_pend
+# 퍼펙트 닷지의 느린 화면도 여기서 끝난다: 세계가 선 틱에는 이 모듈이 돌지 않아(mboss/main) 장면의 첫 틱을 놓칠 수 있다
+function rlk:player/def/beat/end
+# 체력바는 이 타격까지 그린 채로 장면의 첫 틱까지 남는다(p2/scene 이 감춘다): 마지막 타격과 컷 사이에 화면에서 아무것도 먼저 사라지지 않는다
+function rlk:mboss/bars
+scoreboard players set #mbBarOff mb 1
 scoreboard players set #mbBalOff mb 1
-scoreboard players set #ph rdm 2
+scoreboard players set #ph rdm 3
+scoreboard players set #sct rdm -1
 scoreboard players set #opn rdm 0
 scoreboard players set #rec rdm 0
 scoreboard players set #stg rdm 0
@@ -14,4 +20,5 @@ scoreboard players set #kd rdm 0
 scoreboard players set #kdm rdm 0
 scoreboard players set #skc rdm 0
 scoreboard players set #skd rdm 0
-function rlk:boss/raiden/core/yield/show
+function rlk:mboss/music/stop
+function rlk:story/go {s:"c"}

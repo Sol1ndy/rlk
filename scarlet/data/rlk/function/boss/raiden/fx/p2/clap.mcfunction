@@ -1,0 +1,6 @@
+# tools/build_raiden_fx.py 가 만든다: 고칠 때는 생성기를 고친다.
+# 두 손바닥이 만나 튀는 번개와 물보라. 두 손바닥의 가운데(높이 그대로)에서, 몸이 보는 쪽을 보고 부른다
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_fv","rlk_room","rlk_mb_aux"],billboard:"center",item_display:"fixed",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/burst_l"}},data:{w:1,n:{item:{count:2},data:{w:2,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_fv","rlk_room","rlk_mb_aux"],billboard:"center",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.96f,0.96f,0.96f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/pop"}},data:{w:1,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{data:{w:0}}}}}}}}
+execute positioned ~ 201 ~ rotated ~ 0 run function rlk:boss/raiden/fx/e/p2/clap
+schedule function rlk:boss/raiden/fx/e/world 1t replace

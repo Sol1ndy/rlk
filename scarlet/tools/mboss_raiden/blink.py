@@ -14,22 +14,27 @@
 자리는 조금 멀리)에서 찾고, 끝내 없으면 제자리로 돌아온다. 아바타는 경기장의 가운데에서 25칸 남짓까지 나가지만 라이덴은 22.5칸까지다: 끝에 선 아바타가 바깥을 보고 있으면 화면 안에는 설 곳이 없다.
 
 끊기는 길은 모두 core/pat/cut 을 지나 core/blink/off 로 온다: 몸이 감춰지거나 맞지 않는 채로 남지 않는다.
+2페이즈도 이것으로 갑주째 옮긴다: 자리는 api2.SPOTS2, 허물의 자세는 ARMOR, 감추고 보이는 리그는 그때 서 있는 것(lib.rigs).
 """
-from . import api
-from .lib import OBJ, NS, PH, CY, ARENA_M, AVATAR, BESIDE, BODY, PLAYER, PROTECT, BAL_HID, NEW_DIST, sset, add, sop, fn, iff, gate, put, snd, num
+from . import api, api2
+from .lib import OBJ, NS, PH, CY, ARENA_M, AVATAR, BESIDE, BODY, PLAYER, PROTECT, BAL_HID, NEW_DIST, TORN, sset, add, sop, fn, iff, gate, put, snd, num, rigs
 
 POSES = api.GHOST_POSES
-SPOT = {k: i for i, k in enumerate(api.SPOTS, 1)}           # `#bs rdm`
+ARMOR = 'armor'                                             # 갑주의 허물(ghost2)과, 떠 있는 높이의 그녀의 허물
+LIFT = api2.FLOAT - TORN * api2.SINK                        # 그 높이(칸)
+SPOTS = {**api.SPOTS, **api2.SPOTS2}
+SPOT = {k: i for i, k in enumerate(SPOTS, 1)}               # `#bs rdm`
 SHOW = api.BLINK['show']
 BOLT, MOVE = (SHOW - api.BLINK[k] for k in ('bolt', 'move'))                     # 다시 보이기 이만큼 앞
 SEEN, STEP = 94, 15                                         # 화면의 가장자리(도. 각도를 정수로 버리므로 95에서 하나 뺐다), 넓혀 가는 걸음(도)
-ELSE = {**{k: (7.0, 4.5) for k in ('mid', 'far', 'lane')}, **{k: (3.3, 4.2) for k in ('front', 'side')}, 'above': (4.0,)}    # 그 거리에 설 곳이 없으면 이 거리에서
-LEAST = {'front': BESIDE, 'above': 44, 'stop': 22, 'mid': 18, 'far': 17}                                   # 화면의 정면에서 적어도 이만큼 비켜서는 자리(도). 정면(±3도)에 있었으면 어느 쪽인지는 그때그때 다르다
+ELSE = {**{k: (7.0, 4.5) for k in ('mid', 'far', 'lane')}, **{k: (3.3, 4.2) for k in ('front', 'side')}, 'above': (4.0,),    # 그 거리에 설 곳이 없으면 이 거리에서
+        'front2': (3.6, 5.0), 'side_r': (3.8, 5.0), 'side_l': (3.8, 5.0), 'far2': (8.5, 6.5, 4.5), 'kneel': (4.2,)}
+LEAST = {'front': BESIDE, 'above': 44, 'stop': 22, 'mid': 18, 'far': 17, 'front2': 14, 'far2': 16}                                   # 화면의 정면에서 적어도 이만큼 비켜서는 자리(도). 정면(±3도)에 있었으면 어느 쪽인지는 그때그때 다르다
 TAG = 'rlk_rd_bk'
 MARK = f'@e[type=minecraft:marker,tag={TAG},limit=1]'
 STO = f'{api.STORE} bk'
 SCORES = {
-    '#bkL': '순간이동: 다시 보일 때까지 남은 틱', '#bkI': '순간이동: 자리의 각도 가운데 먼저 볼 것(go 의 i)', '#bkP': '순간이동: 모이는 허물의 자세(GHOST_POSES 의 차례)',
+    '#bkL': '순간이동: 다시 보일 때까지 남은 틱', '#bkI': '순간이동: 자리의 각도 가운데 먼저 볼 것(go 의 i)', '#bkP': '순간이동: 모이는 허물의 자세(GHOST_POSES 의 차례, -1 = 갑주)',
     '#bkE': '순간이동: 1 = 위로 치솟아 사라진다', '#bkA': '순간이동: 갈 자리의 각도(화면에서, + 오른쪽)', '#bkC': '순간이동: 경기장의 가운데가 있는 쪽의 각도(화면에서)', '#bkD': '순간이동: 가로지르는 길이',
     '#inv': '순간이동이 끝난 뒤에도 맞지 않는 남은 틱(go 의 inv)',
 }
@@ -38,11 +43,16 @@ SCORES = {
 def go(spot, i=0, out='low', into='guard', show=SHOW, leave='streak', inv=0):
     """순간이동을 시작하는 틱의 줄(@s = 몸).
     spot: 갈 자리(api.SPOTS).  i: 각도가 여럿인 자리에서 먼저 볼 것(0 ~ 2). 'side' 는 언제나 지금 있는 쪽의 반대편부터다. 'front' 에서는 0 = 지금 있는 쪽으로, 1 = 화면의 오른쪽으로 비켜서고, 2 = 카메라의 줄에 선다
-    out · into: 흩어지는 · 모이는 허물의 자세.  show: 몸이 다시 보이는 틱.  leave: 'streak' 새 자리로 가로지른다 · 'rise' 위로 치솟는다.  inv: 보이고 나서도 이만큼의 틱은 맞지 않는다"""
-    assert spot in SPOT and out in POSES and into in POSES and 0 <= i < 3 and inv >= 0, (spot, i, out, into, inv)
+    out · into: 흩어지는 · 모이는 허물의 자세(2페이즈는 둘 다 ARMOR).  show: 몸이 다시 보이는 틱.  leave: 'streak' 새 자리로 가로지른다 · 'rise' 위로 치솟는다.  inv: 보이고 나서도 이만큼의 틱은 맞지 않는다"""
+    assert spot in SPOT and {out, into} <= {ARMOR, *POSES} and 0 <= i < 3 and inv >= 0, (spot, i, out, into, inv)
     assert leave == 'rise' and show >= SHOW or leave == 'streak' and show == SHOW, '자리를 늦게 고르면 1틱에 가로지를 곳을 모른다'
-    return [sset('#bs', SPOT[spot]), sset('#bkI', i), sset('#bkP', POSES.index(into)), sset('#bkE', leave == 'rise'), sset('#bkL', show), sset('#inv', inv),
-            put((0, 0, 0), api.ghost('out', p=out), True), fn('core/blink/go')]
+    return [sset('#bs', SPOT[spot]), sset('#bkI', i), sset('#bkP', -1 if into == ARMOR else POSES.index(into)), sset('#bkE', leave == 'rise'), sset('#bkL', show), sset('#inv', inv),
+            *shed('out', out), fn('core/blink/go')]
+
+
+def shed(way, p):
+    """허물 하나를 부르는 줄(way: out · in)."""
+    return [put((0, 0, 0), fn(f'ghost2/{way}'), True), put((0, LIFT, 0), api.ghost(way, p='guard'))] if p == ARMOR else [put((0, 0, 0), api.ghost(way, p=p), True)]
 
 
 def build(W):
@@ -59,7 +69,7 @@ def clock(W):
         iff('#bk', 1 + api.BLINK['hide'], fn('core/blink/hide')), pick, iff('#bkL', BOLT, fn('core/blink/bolt')), iff('#bkL', MOVE, fn('core/blink/move')),
         iff('#bkL', '..0', fn('core/blink/show'))])
     w('core/blink/hide', [
-        '# 몸이 없어진다(@s = 몸): 맞지 않고, 아바타가 비켜 갈 것도 없다. 이 사이에 닿은 번개 창을 퍼펙트 패링하면 균형치는 깎인다', api.rig('hide'), f'tag @s add {PROTECT}', f'tag @s add {BAL_HID}', f'tag @s remove {api.BODY_TAG}', sset('#gone', 1),
+        '# 몸이 없어진다(@s = 몸): 맞지 않고, 아바타가 비켜 갈 것도 없다. 이 사이에 닿은 번개 창을 퍼펙트 패링하면 균형치는 깎인다', *rigs('hide'), f'tag @s add {PROTECT}', f'tag @s add {BAL_HID}', f'tag @s remove {api.BODY_TAG}', sset('#gone', 1),
         iff('#bkE', 0, fn('core/blink/streak')), iff('#bkE', 1, put((0, 0, 0), api.fx('rise'), True)), iff('#bkE', 1, snd('rise'))])
     line = api.fx('streak', l=0).split(' {')[0]
     apart = lambda k, i: [f'execute store result score {k} {OBJ} run data get entity @s Pos[{i}] 100',      # noqa: E731
@@ -73,44 +83,44 @@ def clock(W):
     w('core/blink/bolt', ['# 갈 자리에 번개가 꽂힌다: 어디로 가는지 여기서 보인다', gate(f'at {MARK}', api.fx('bolt')), gate(f'at {MARK}', api.snd('blink_in'))])
     w('core/blink/move', [
         '# 몸이 새 자리로 가 아바타를 본다(@s = 몸). 거리는 처음부터 다시 잰다', f'execute at {MARK} facing entity {AVATAR} feet rotated ~ 0 run tp @s ~ ~ ~ ~ ~', f'kill @e[type=minecraft:marker,tag={TAG}]',
-        NEW_DIST, gate('at @s', api.rig('follow_now')), *[iff('#bkP', k, put((0, 0, 0), api.ghost('in', p=p), True)) for k, p in enumerate(POSES)]])
+        NEW_DIST, *[gate('at @s', x) for x in rigs('follow_now')], *[iff('#bkP', k, x) for k, p in ((-1, ARMOR), *enumerate(POSES)) for x in shed('in', p)]])
     clear = [sset('#gone', 0), sset('#bk', 0), sset('#bkL', 0)]
     w('core/blink/show', [
-        '# 몸이 다시 보인다(@s = 몸): 이 틱부터 맞는다. #inv 가 남았으면 그 뒤부터 맞고, 몸의 규칙이 쉬는 동안(#free)이면 아바타는 그 뒤부터 비켜 간다', api.rig('unhide'), f'tag @s remove {BAL_HID}', *clear,
+        '# 몸이 다시 보인다(@s = 몸): 이 틱부터 맞는다. #inv 가 남았으면 그 뒤부터 맞고, 몸의 규칙이 쉬는 동안(#free)이면 아바타는 그 뒤부터 비켜 간다', *rigs('unhide'), f'tag @s remove {BAL_HID}', *clear,
+        '# 감춰진 동안 모인 빠르기는 한 걸음만 남긴다. 두 걸음이면 보이자마자 다 쓰여 그 뒤의 타가 앞당겨진다', 'execute if score #mbQkN mb matches 101.. run scoreboard players set #mbQkN mb 100',
         iff('#inv', '..0', f'tag @s remove {PROTECT}'), iff('#free', '..0', f'tag @s add {api.BODY_TAG}')])
     w('core/blink/inv', ['# 보이지만 아직 맞지 않는 한 틱(@s = 몸, #inv = 남은 틱)', add('#inv', -1), iff('#inv', '..0', f'tag @s remove {PROTECT}')])
     w('core/blink/off', [
-        '# 순간이동을 그 자리에서 끝낸다(@s = 몸): 보이고, 맞고, 허물은 치운다. 돌고 있지 않아도 된다. 맞지 않는 꼬리표는 싸우는 동안(1페이즈)에만 거둔다: 등장과 쓰러짐의 것은 틀의 것이다',
-        iff('#gone', 1, api.rig('unhide')), f'tag @s remove {BAL_HID}', *clear, sset('#inv', 0), sset('#free', 0), f'tag @s add {api.BODY_TAG}', iff('#ph', PH['p1'], f'tag @s remove {PROTECT}'),
-        f'kill @e[type=minecraft:marker,tag={TAG}]', api.ghost('clear')])
+        '# 순간이동을 그 자리에서 끝낸다(@s = 몸): 보이고, 맞고, 허물은 치운다. 돌고 있지 않아도 된다. 맞지 않는 꼬리표는 싸우는 동안(1 · 2페이즈)에만 거둔다: 등장과 쓰러짐의 것은 틀의 것이다',
+        *[iff('#gone', 1, x) for x in rigs('unhide')], f'tag @s remove {BAL_HID}', *clear, sset('#inv', 0), sset('#free', 0), f'tag @s add {api.BODY_TAG}', *[iff('#ph', n, f'tag @s remove {PROTECT}') for n in (PH['p1'], api2.PH2['p2'])],
+        f'kill @e[type=minecraft:marker,tag={TAG}]', api.ghost('clear'), iff('#ph', api2.PH2['p2'], fn('ghost2/clear'))])
 
 
 def places(W):
     """갈 자리. 표식 하나가 아바타의 자리에서 화면의 #bkA 쪽을 보고 서 있다가, 설 수 있는 첫 자리로 간다."""
     w = W.w
     w('core/blink/pick', [
-        '# 갈 자리를 고른다(@s = 몸, #bs = 자리의 종류): 표식이 거기 서고 #bx #bz 에 적힌다. 1 = 찾았다, 실패 = 설 곳이 없어 제자리',
+        '# 갈 자리를 고른다(@s = 몸, #bs = 자리의 종류): 표식이 거기 선다. 1 = 찾았다, 실패 = 설 곳이 없어 제자리',
         f'kill @e[type=minecraft:marker,tag={TAG}]', f'execute at {AVATAR} positioned ~ {CY} ~ run summon minecraft:marker ~ ~ ~ {{Tags:["{TAG}","rlk_room","rlk_mb_aux"]}}',
         '# #t = 카메라가 보는 쪽(도). 라이덴이 지금 있는 쪽(#bkA)과 경기장의 가운데가 있는 쪽(#bkC)을 화면에서 잰 각도',
         f'execute as {MARK} at @s rotated as {PLAYER} run tp @s ~ ~ ~ ~ 0', f'execute store result score #t {OBJ} run data get entity {MARK} Rotation[0]',
         *[c for k, who in (('#bkA', BODY), ('#bkC', ARENA_M)) for c in (
             f'execute as {MARK} at @s facing entity {who} feet run tp @s ~ ~ ~ ~ 0', f'execute store result score {k} {OBJ} run data get entity {MARK} Rotation[0]',
             sop(k, '-=', '#t'), add(k, 540), sop(k, '%=', '#c360'), add(k, -180))],
-        *[f'execute if score #bs {OBJ} matches {n} if function {NS}core/blink/to/{k} run return run {fn("core/blink/here")}' for k, n in SPOT.items()],
-        f'execute at @s run tp {MARK} ~ {CY} ~', fn('core/blink/here'), 'return fail'])
-    w('core/blink/here', ['# 표식이 선 자리를 적는다', *[f'execute store result score #b{a} {OBJ} run data get entity {MARK} Pos[{i}] 1000' for a, i in (('x', 0), ('z', 2))], 'return 1'])
+        *[f'execute if score #bs {OBJ} matches {n} if function {NS}core/blink/to/{k} run return 1' for k, n in SPOT.items()],
+        f'execute at @s run tp {MARK} ~ {CY} ~', 'return fail'])
     w('core/blink/take', ['# 이 자리로 한다', f'tp {MARK} ~ ~ ~', 'return 1'])
     w('core/blink/base', ['# 표식이 화면의 #bkA 쪽을 본다', sop('#t', '+=', '#bkA'), f'execute store result entity {MARK} Rotation[0] float 1 run scoreboard players get #t {OBJ}'])
     take = f'if function rlk:mboss/mv/ok run return run {fn("core/blink/take")}'
     ring = lambda d: f'core/blink/ring/{round(d * 10)}'      # noqa: E731
     best = {f'{-SEEN}..{SEEN}': f'facing entity {ARENA_M} feet rotated ~ 0', f'{SEEN + 1}..': f'rotated as {PLAYER} rotated ~{SEEN} 0', f'..{-SEEN - 1}': f'rotated as {PLAYER} rotated ~{-SEEN} 0'}
-    for d in sorted({x for k, (d, _) in api.SPOTS.items() for x in (d, *ELSE.get(k, ()))}):
+    for d in sorted({x for k, (d, _) in SPOTS.items() for x in (d, *ELSE.get(k, ()))}):
         out = lambda s, a: f'execute if score #bkA {OBJ} matches {f"..{SEEN - a}" if s > 0 else f"{a - SEEN}.."} rotated ~{s * a} 0 positioned ^ ^ ^{num(d)} {take}'      # noqa: E731,B023
         w(ring(d), [f'# 표식이 보는 쪽 {num(d)}칸 앞, 설 수 없으면 두 쪽으로 {STEP}도씩 넓혀 가며 화면의 ±{SEEN}도 안에서 설 수 있는 첫 자리', f'execute positioned ^ ^ ^{num(d)} {take}',
                     '# 화면 안에서 경기장의 가운데에 가장 가까워지는 쪽에도 설 수 없으면 이 거리에는 자리가 없다',
                     *[f'execute if score #bkC {OBJ} matches {r} {way} positioned ^ ^ ^{num(d)} unless function rlk:mboss/mv/ok run return fail' for r, way in best.items()],
                     *[out(s, a) for a in range(STEP, 2 * SEEN, STEP) for s in (1, -1)], 'return fail'])
-    for k, (d, angs) in api.SPOTS.items():
+    for k, (d, angs) in SPOTS.items():
         rings = [f'execute at {MARK} if function {NS}{ring(x)} run return 1' for x in (d, *ELSE.get(k, ()))]
         if angs[0] == 'her':
             lim, least = angs[1], LEAST.get(k, 0)

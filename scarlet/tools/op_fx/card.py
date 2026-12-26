@@ -83,6 +83,10 @@ class Card:
         if kind == 'glyph':
             for _t, s in self.states:
                 assert s['p'] is None or s['p'] in CP, s['p']
+            # a dark key is sized for the picture that comes next: the client gets a size only when a key changes it, so the picture would appear with that of a square
+            names = [s['p'] for _t, s in self.states]
+            for i, (_t, s) in enumerate(self.states):
+                s['of'] = s['p'] or next((n for n in names[i:] if n), None) or next((n for n in reversed(names[:i]) if n), None)
 
     def at(self, t):
         """the state at age t (None: nothing to see), as the client has it: one tick behind the keys. For pictures without the game"""
@@ -103,7 +107,7 @@ class Card:
         at = s['at']
         if self.kind == 'item':
             return at, s['q'], (x, y, z)
-        w, h = CELLS[s['p']] if s['p'] else (1, 1)
+        w, h = CELLS[s['of']] if s['of'] else (1, 1)
         u = UP / PPB                                          # blocks a picture is high at scale 1
         sx, sy = x / (u * w / h), y / u
         off = qrot(s['q'], (-0.5 / PPB * sx, 0, 0))          # the client centres the advance, one unit wider than the picture
@@ -125,7 +129,7 @@ class Card:
             if i + 1 < len(S):
                 t1, s1, jump = S[i + 1]
                 if any(s1[k] != s[k] for k in ('s', 'at', 'q', 'a')):
-                    at, q, sc = self._tf({**s1, 'p': s['p']})
+                    at, q, sc = self._tf({**s1, 'of': s.get('of')})
                     d += [f'start_interpolation:0,interpolation_duration:{0 if jump else t1 - t}', f'transformation:{{translation:{fl(at)},left_rotation:{fl(q)},scale:{fl(sc)}}}']
                     if self.kind == 'glyph' and s1['a'] != s['a']:
                         d.append(f'text_opacity:{opacity(s1["a"])}')

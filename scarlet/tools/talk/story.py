@@ -35,14 +35,20 @@ LINES = {
     144: ('hr', '... 마음 단단히 먹게.', 62),
     151: ('q', '기다리고 있었다.', 50),
     152: ('sg', '「라이덴 쇼군」의 이름으로...', 76),
-    153: ('sg', '「영원」의 적을 베겠다.', 64)}
+    153: ('sg', '「영원」의 적을 베겠다.', 64),
+    161: ('hr', '낭자... 분위기가 바뀌고 있네...!', 74),
+    162: ('sg', '...', 40),
+    163: ('sg', '번개는... 영원히 빛나리...!', 64),
+    164: ('hr', '낭자, 조심하게!', 46)}
 # {id: ((text, ticks), ...)}: the typing waits so long before that text (what was said until then stands still). Letters come one a tick, blanks do not count.
 PAUSE = {
     101: (('여긴', 56),),                             # 60 ticks after 「윽」 began
     102: (('어떻게', 12),),
     106: (('신상', 34),),                             # 38 ticks after 「널」 began
     111: (('낭자', 14),),
-    130: (('...', 18), ('신세', 14))}
+    130: (('...', 18), ('신세', 14)),
+    161: (('분위기', 10),),
+    163: (('영원히', 14),)}
 PAGES = {}                      # {id: (page, page, ...)} for a line wider than build_dialogue.WIDEST
 KEYS = {}                       # {id: 'space'}: the picture of a key under the line
 

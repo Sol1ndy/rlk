@@ -1,0 +1,6 @@
+# 패턴 15 북 5(@s = 몸): p2_drum5 을 튼다
+scoreboard players add #dtr rdm 1
+# 이어 치는 동안에는 퍼펙트 패링의 멈춤을 끈다. 마지막 타의 틱에 다시 켠다
+scoreboard players set #btRun tmp 1
+function rlk:boss/raiden/rig2/play/p2_drum5
+function rlk:boss/raiden/p/drum5/start

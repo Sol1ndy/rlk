@@ -918,7 +918,7 @@ CLIPS_PLAN = {
 }
 # the clips of the story scenes (tools/story): their lengths and event ticks stand in tools/story/clips/*.json, their motion in tools/scarlet_op_*.mjs
 STORY_CLIPS = {}
-for _f in ('a', 'b1', 'b2', 'de', 'walk'):
+for _f in ('a', 'b1', 'b2', 'de', 'walk', 'c2', 'c4'):
     for _k, (_ln, _lp, _ev) in json.loads((_TOOLS / 'story/clips' / f'{_f}.json').read_text(encoding='utf-8')).get('hr', {}).items():
         STORY_CLIPS[_k] = (_ln, tuple(_lp) if _lp else None, {**_ev, 'end': _ln})
 CLIPS_PLAN.update(STORY_CLIPS)

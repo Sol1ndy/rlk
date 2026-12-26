@@ -105,18 +105,20 @@ export const boxOf = n => BOX[n.split('_')[0]];
 // how far a point lies from a box of the body (negative = inside)
 export function gap(o, n, p, wide = 0) { const [c, h] = boxOf(n), v = qr(qc(o[n].q), sub(p, o[n].t)), a = [0, 1, 2].map(i => Math.abs(v[i] - c[i]) - h[i] - (i === 0 ? wide : 0)), m = Math.max(...a); return m > 0 ? Math.hypot(...a.map(x => Math.max(0, x))) : m; }
 // The way w (unit, frame of the clip) that a rope wants, turned back from her body until it lies clear of it: about the left-right axis of the part it hangs on, by the smallest angle that will do. (The first part of the plait may lie in the hair and the collar: when she looks over her shoulder its root is there.)
-function clear(o, n, w) {
-  const R = ROPE[n], q = o[R.of].q, A = root(o, n), v = qr(qc(q), w), sl = Math.atan2(v[2], Math.max(.05, -v[1])), sx = clamp(v[0], -.42, .42), L = n === 'braid' ? ['torso'] : ['pelvis', 'thigh_l', 'thigh_r', 'shin_l', 'shin_r'], far = n === 'braid' ? .035 : .028, i0 = n === 'braid' ? 3 : 1;
+// up 0 .. 1: how much a draft carries it (swing): then it may rise behind her until it points steeply upwards, and swing out further to a side.
+function clear(o, n, w, up = 0) {
+  const R = ROPE[n], q = o[R.of].q, A = root(o, n), v = qr(qc(q), w), s0 = Math.atan2(v[2], up ? -v[1] : Math.max(.05, -v[1])), sl = s0 > 100 * D ? s0 - 2 * Math.PI : s0, sx = clamp(v[0], -.42 - .44 * up, .42 + .44 * up), L = n === 'braid' ? ['torso'] : ['pelvis', 'thigh_l', 'thigh_r', 'shin_l', 'shin_r'], far = n === 'braid' ? .035 : .028, i0 = n === 'braid' ? 3 : 1;
   const at = a => { const k = Math.sqrt(1 - sx * sx); return qr(q, [sx, -Math.cos(a) * k, Math.sin(a) * k]); }, ok = a => { const x = at(a); for (let i = i0; i <= 7; i++) { const p = add(A, mul(x, R.L * i / 7)); for (const b of L) if (gap(o, b, p, n === 'braid' ? .2 : 0) < far) return false; } return true; };
-  let a = clamp(sl, -34 * D, 15 * D); if (ok(a)) return at(a); let lo = -100 * D, hi = a; if (!ok(lo)) return at(lo); for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; } return at(lo);
+  let a = clamp(sl, (-34 - 116 * up) * D, 15 * D); if (ok(a)) return at(a); let lo = -100 * D, hi = a; if (!ok(lo)) return at(lo); for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; } return at(lo);
 }
 const rest = o => Object.fromEntries(HANG.map(n => [n, lay(o, n, clear(o, n, n === 'braid' ? [0, -1, 0] : unit(add([0, -1, 0], qr(o.pelvis.q, [TL[n] * .20, 0, -.07])))))]));
 function hang(o, h) { for (const n of HANG) { const y = mul(h[n], -1), z = qr(o[ROPE[n].of].q, [0, 0, 1]), Z = unit(sub(z, mul(y, dot(z, y)))); o[n] = {t: root(o, n), q: qBasis(cross(y, Z), y, Z), s: S1}; } return o; }
 // One small step of the pendulums. st: {name: {p: where the weight is, v: its speed}} (blocks, ticks), o: the parts now. Damped, heavy enough not to flutter; the body pushes them away.
-export function swing(o, st, dt) {
-  const out = {}; for (const n of HANG) { const R = ROPE[n], A = root(o, n), lean = n === 'braid' ? [0, 0, 0] : mul(qr(o.pelvis.q, [TL[n] * .20, 0, -.07]), .045);
+// draft [x, y, z]: a wind that pushes them (blocks a tick², frame of the clip; their own weight is .045); {braid, tl_l, tl_r}: one for each; or nothing.
+export function swing(o, st, dt, draft = null) {
+  const out = {}; for (const n of HANG) { const R = ROPE[n], A = root(o, n), dr = draft && (Array.isArray(draft) ? draft : draft[n]), up = dr ? clamp(dr[1] / .06) : 0, lean = n === 'braid' ? [0, 0, 0] : mul(qr(o.pelvis.q, [TL[n] * .20, 0, -.07]), .045);
     if (!st[n]) { const w = rest(o)[n]; st[n] = {p: add(A, mul(w, R.m)), v: [0, 0, 0]}; out[n] = w; continue; }
-    const s = st[n], v = mul(add(s.v, mul(add([0, -.045, 0], lean), dt)), Math.pow(.74, dt)), q = add(s.p, mul(v, dt)), w = lay(o, n, clear(o, n, unit(sub(q, A)))), p = add(A, mul(w, R.m)); s.v = mul(sub(p, s.p), 1 / dt); const k = len(s.v); if (k > .45) s.v = mul(s.v, .45 / k); s.p = p; out[n] = w; }
+    const s = st[n], v = mul(add(s.v, mul(add(dr ? add([0, -.045, 0], dr) : [0, -.045, 0], lean), dt)), Math.pow(.74, dt)), q = add(s.p, mul(v, dt)), w = lay(o, n, clear(o, n, unit(sub(q, A)), up)), p = add(A, mul(w, R.m)); s.v = mul(sub(p, s.p), 1 / dt); const k = len(s.v); if (k > .45) s.v = mul(s.v, .45 / k); s.p = p; out[n] = w; }
   return out;
 }
 

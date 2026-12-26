@@ -77,20 +77,21 @@ def beside(deg, way):
     return f'at @s facing entity {AVATAR} feet rotated ~ 0 positioned ^ ^ ^10 rotated as {PLAYER} rotated ~{way * (deg + 90)} 0 positioned ^ ^ ^10 if entity @s[distance=..14.142]'
 
 
-def around(w):
-    """플레이어의 둘레를 도는 걸음. 바로 앞에 서면 아바타의 등에 가리므로, 도는 쪽은 언제나 카메라의 줄에서 벗어나는 쪽이다. 플레이어를 보고 선 그녀의 왼쪽(side_l)이 화면의 오른쪽이다."""
-    go = lambda i, *when: f'execute {" ".join(beside(*c) for c in when)} run return run {fn(f"ai/m/{i}")}'      # noqa: E731
-    w('ai/side', [f'# 돌기 시작한다(@s = 몸): 카메라의 줄에서 {WIDE}도 넘게 벌어졌으면 줄 쪽으로, 아니면 지금 있는 쪽으로 더 벗어난다. 바로 그 줄에 있으면 아무 쪽으로나',
-                  go(RIGHT, (WIDE, 1), (0, 1)), go(LEFT, (WIDE, -1)), go(LEFT, (1, 1)), go(RIGHT, (1, -1)),
-                  f'execute store result score #t {OBJ} run random value 0..1', iff('#t', 0, f'return run {fn(f"ai/m/{LEFT}")}'), fn(f'ai/m/{RIGHT}')])
-    w('ai/round', [
-        f'# 둘레에 있는 틱(@s = 몸): 돌거나, 서서 기다린다. 서 있다가 줄에서 {BESIDE}도 안으로 들어오거나(카메라가 따라왔다) {LOST}도 넘게 벌어지면 다시 돈다',
-        ret('#mv', LEFT, fn('ai/r/left')), ret('#mv', RIGHT, fn('ai/r/right')), go(RIGHT, (LOST, 1), (0, 1)), go(LEFT, (LOST, -1)),
-        f'execute {beside(-BESIDE, 1)} {beside(-BESIDE, -1)} run {fn("ai/side")}'])
+def around(w, root='ai', beside_=BESIDE, wide=WIDE, over=OVER, back_to=BACK_TO, lost=LOST):
+    """플레이어의 둘레를 도는 걸음. 바로 앞에 서면 아바타의 등에 가리므로, 도는 쪽은 언제나 카메라의 줄에서 벗어나는 쪽이다. 플레이어를 보고 선 그녀의 왼쪽(side_l)이 화면의 오른쪽이다.
+    <root>/m/<i>(걸음을 바꾼다)와 <root>/f/<i>(그 걸음의 한 틱)는 부르는 쪽이 만든다."""
+    go = lambda i, *when: f'execute {" ".join(beside(*c) for c in when)} run return run {fn(f"{root}/m/{i}")}'      # noqa: E731
+    w(f'{root}/side', [f'# 돌기 시작한다(@s = 몸): 카메라의 줄에서 {wide}도 넘게 벌어졌으면 줄 쪽으로, 아니면 지금 있는 쪽으로 더 벗어난다. 바로 그 줄에 있으면 아무 쪽으로나',
+                       go(RIGHT, (wide, 1), (0, 1)), go(LEFT, (wide, -1)), go(LEFT, (1, 1)), go(RIGHT, (1, -1)),
+                       f'execute store result score #t {OBJ} run random value 0..1', iff('#t', 0, f'return run {fn(f"{root}/m/{LEFT}")}'), fn(f'{root}/m/{RIGHT}')])
+    w(f'{root}/round', [
+        f'# 둘레에 있는 틱(@s = 몸): 돌거나, 서서 기다린다. 서 있다가 줄에서 {beside_}도 안으로 들어오거나(카메라가 따라왔다) {lost}도 넘게 벌어지면 다시 돈다',
+        ret('#mv', LEFT, fn(f'{root}/r/left')), ret('#mv', RIGHT, fn(f'{root}/r/right')), go(RIGHT, (lost, 1), (0, 1)), go(LEFT, (lost, -1)),
+        f'execute {beside(-beside_, 1)} {beside(-beside_, -1)} run {fn(f"{root}/side")}'])
     for name, i, back, way in (('left', LEFT, RIGHT, 1), ('right', RIGHT, LEFT, -1)):
         say = '오른쪽' if way > 0 else '왼쪽'
-        w(f'ai/r/{name}', [f'# 화면의 {say}으로 도는 틱(@s = 몸): {WIDE}도에서 선다', go(STILL, (WIDE, way), (0, way)), f'execute {beside(OVER, -way)} run return run {fn(f"ai/r/{name}_in")}', fn(f'ai/f/{i}')])
-        w(f'ai/r/{name}_in', [f'# 줄의 반대편에서 줄 쪽으로 도는 틱(@s = 몸): {BESIDE}도 안이면 되돌아 나가고, {BACK_TO}도까지 돌아왔으면 선다', go(back, (-BESIDE, way)), go(STILL, (-BACK_TO, way)), fn(f'ai/f/{i}')])
+        w(f'{root}/r/{name}', [f'# 화면의 {say}으로 도는 틱(@s = 몸): {wide}도에서 선다', go(STILL, (wide, way), (0, way)), f'execute {beside(over, -way)} run return run {fn(f"{root}/r/{name}_in")}', fn(f'{root}/f/{i}')])
+        w(f'{root}/r/{name}_in', [f'# 줄의 반대편에서 줄 쪽으로 도는 틱(@s = 몸): {beside_}도 안이면 되돌아 나가고, {back_to}도까지 돌아왔으면 선다', go(back, (-beside_, way)), go(STILL, (-back_to, way)), fn(f'{root}/f/{i}')])
 
 
 # ------------------------------------------------------------------------------------------------------------- 시작할 자리로

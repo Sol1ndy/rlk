@@ -130,12 +130,15 @@
 ### 3-5. 이야기(`story/`)와 라이덴(`rai/`)
 부분들은 서로 기대지 않으므로 이름을 붙여 나눠 돌린다. 통과하면 끝이 `0`, 하나라도 어긋나면 `1` 이다. 기대하는 결과는 README 7절 9 · 10.
 
-- `python3 -B story/test_story.py <dp> [static scenes skip slow breaks] [--only a,b,d,g,e]`: 이야기의 장면을 `rlk:tick` 전체 안에서. 장면마다의 시계 · 카메라 · 배우, 건너뛰기가 내리는 자리, 땅이 늦게 읽힐 때, 어느 틱에 끊겨도 남는 것이 없음.
+- `python3 -B story/test_story.py <dp> [static scenes skip slow breaks] [--only a,b,d,g,e,c]`: 이야기의 장면을 `rlk:tick` 전체 안에서. 장면마다의 시계 · 카메라 · 배우, 건너뛰기가 내리는 자리, 땅이 늦게 읽힐 때, 어느 틱에 끊겨도 남는 것이 없음.
 - `python3 -B story/test_way.py <dp> [new full road cp lessons gate breaks old jumps]`: 새 세계의 첫 틱부터 홍련의 경기장까지의 길 전체. `story/way.py` 가 그 세계다: 팩의 함수를 비우지 않고 첫 틱부터 그대로 부르고, 청크 · 탈것 · 관전 · 나감과 돌아옴을 흉내 낸다. `lessons` 는 홍련이 채팅으로 하는 말 아홉 줄(글자 · 색 · 차례 · 때)과, 늦게 막는 플레이어 · 보통 플레이어가 공터 넷을 지나는 시간과 남은 체력을 본다. `breaks` 가 가장 길다(10분 남짓).
 - `python3 -B rai/test_static.py <dp> [<rp>] [table clips code ways text names]`: 라이덴 1페이즈의 약속표 = 설계 = 리그. `rai/test_p1.py <dp> [still dist walk parry miss tiers dodge hits greed]`: 패턴 열하나의 타격 · 막기 · 피하기 · 걸음.
   `rai/test_blink.py <dp> [ticks place edge hurt away]`: 순간이동. `rai/test_proj.py <dp> [lance line gap clear]`: 날아오는 창과 바닥의 번개. `rai/test_choice.py <dp> [first near mid far out start rest]`: 고르기와 쉬는 동안의 걸음.
   `rai/test_cut.py <dp> [self skill down groggy floor knee leave death reload abort kill uninstall next]`: 패턴이 끊기는 모든 길. `rai/test_quick.py <dp> [normal extreme free]`: 난이도의 빠르기. `rai/test_evade.py <dp> [once only easy normal hard extreme fish]`: 모든 타격을 하나씩, 그리고 처음부터 끝까지 닷지로만 받기. `rai/test_bots.py <dp> [perfect good average weak walker greedy fighter easy hard extreme | table …]`: 흉내 낸 플레이어의 싸움(길이와 세기).
-  `rai/lib.py` 의 `World` 가 라이덴과 아바타와 카메라를 세운다. `World(…, pace=False)` 는 패턴을 표의 틱 그대로, `pace=True` 는 난이도의 빠르기로 돌린다(봇). `rai/fast.py` 의 지름길이 모의기를 세 배 빠르게 한다(`python3 -B rai/fast.py <dp>` 가 본디 모의기와 같은 싸움을 내는지 본다. `RAI_PLAIN=1` 이면 쓰지 않는다).
+- 라이덴 2페이즈(이름 끝에 `2`; 기대하는 값은 설계의 표를 손으로 옮긴 `rai/lib2.py` 의 `D2`): `python3 -B rai/test_static2.py <dp> [<rp>] [design table track rig res code text]`: 설계 = 손으로 적은 표 = 약속표 `api2.py` = 리그. `rai/test_p2.py <dp> [still parry held tiers dodge miss chips torn burst stars blinks spears rings clap walk turn dist whole order reel cost ends]`: 패턴 열과 북의 셈.
+  `rai/test_quick2.py <dp> [normal extreme beats free]`: 난이도의 빠르기, 들려준 마디 = 치는 마디. `rai/test_evade2.py <dp> [once only easy normal hard extreme fish]`: 닷지로만 받기. `rai/test_cut2.py <dp> [death leave abort kill reload uninstall skill scene next hp]`: 싸움과 장면 c 가 끊기는 모든 길. `rai/test_bots2.py <dp> [perfect average greedy fighter easy hard extreme | table …]`: 갑주를 입은 첫 틱부터 다섯째 북까지의 싸움.
+  부분이 많은 것(`test_p2` · `test_cut2` · `test_evade2`)은 부분을 나누어 함께 돌리고, `still:drum4,drum5` 처럼 패턴을 고를 수 있다.
+  `rai/lib.py` 의 `World` 가 라이덴과 아바타와 카메라를 세운다(2페이즈는 그 위의 `rai/lib2.py` 의 `World2`: 둘째 리그 · 북 · 장면 c). `World(…, pace=False)` 는 패턴을 표의 틱 그대로, `pace=True` 는 난이도의 빠르기로 돌린다(봇). `rai/fast.py` 의 지름길이 모의기를 세 배 빠르게 한다(`python3 -B rai/fast.py <dp>` 가 본디 모의기와 같은 싸움을 내는지 본다. `RAI_PLAIN=1` 이면 쓰지 않는다).
 
 ## 4. 균형 탐침 (`hr/review/bal/`)
 `hrfair2.py <roguelike> [--out <폴더>] [--jobs 4] [--quick] [--only p1,p2,g,kill]`: 아이템 없는 플레이어 대역이 홍련과 싸워 최대 체력의 몇 %를 잃는지, 얼마 만에 이기는지 잰다.

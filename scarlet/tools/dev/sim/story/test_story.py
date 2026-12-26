@@ -1,4 +1,4 @@
-"""test_story.py [<pack>] [static | scenes | skip | breaks | slow ...] [--only a,b,d,g,e]: the scenes of the story (tools/build_story.py -> rlk:story/**) in the whole rlk:tick.
+"""test_story.py [<pack>] [static | scenes | skip | breaks | slow ...] [--only a,b,d,g,e,c]: the scenes of the story (tools/build_story.py -> rlk:story/**) in the whole rlk:tick.
 The pack is only read. What is to be is taken from the scene files (tools/story/**); what is, from the simulated commands and from what a client is sent of the
 displays: a new place and a new pose are glided to over the lengths (teleport_duration, interpolation_duration) that it knows by then.
 
@@ -24,10 +24,10 @@ from story import api, engine
 
 _split = functools.lru_cache(maxsize=None)(lambda s, f=mcsim.split: tuple(f(s)))
 split = mcsim.split = lambda s: list(_split(s))              # (a line is read once)
-ONLY = ARGS[ARGS.index('--only') + 1].split(',') if '--only' in ARGS else [n for n in 'abdge' if n in api.SCENES]
+ONLY = ARGS[ARGS.index('--only') + 1].split(',') if '--only' in ARGS else [n for n in 'abdgec' if n in api.SCENES]
 PARTS = [a for a in ARGS if a in ('static', 'scenes', 'skip', 'slow', 'breaks')] or ['static', 'scenes', 'skip', 'slow', 'breaks']
 OK = []
-RIGS = {'av': ('rlk_cine_part', 11), 'hr': ('rlk_hr_part', 30), 'rd': ('rlk_rd_part', 17)}      # a figure's displays: their tag, how many (라이덴: the last one is the lightning on her weapon)
+RIGS = {'av': ('rlk_cine_part', 11), 'hr': ('rlk_hr_part', 30), 'rd': ('rlk_rd_part', 17), 'rd2': ('rlk_rd_part', 35)}      # a figure's displays: their tag, how many (라이덴: the last one is the lightning on her weapon; rd2: in the armour, with three lightnings and the shadow)
 MINE = ('rlk_st_', 'rlk_cine_', 'rlk_mb_cam')                # the tags of what a scene brings
 RIGGED = {'rlk_hr_part', 'rlk_rd_part', 'rlk_hr_anchor'}      # ... and of the two rigs, which the fights use as well
 
@@ -131,6 +131,10 @@ class Stage(full.Full):
         return super().cmd(t, ctx)
 
     def data_get(self, t, ctx):
+        if t[0] == 'entity' and t[2].startswith('transformation.'):          # (the second rig asks how its disc stands)
+            k, i = re.match(r'transformation\.(\w+)\[(\d)\]', t[2]).groups()
+            m = re.search(k + r':\[([^]]*)\]', (self.select(t[1], ctx) or [ctx.ex])[0].data.get('pose', ''))
+            return math.floor(float(m[1].split(',')[int(i)].rstrip('f')) * float(t[3])) if m else 0
         return (ctx.ex.data.get('PortalCooldown', 0) if t[1:3] == ['@s', 'PortalCooldown'] else super().data_get(t, ctx))
 
     def store(self, spec, v, ctx):
@@ -212,8 +216,8 @@ def save(s):
 
 
 def back(w, n, f):
-    """the world again as it was, for scene n (e: with its fight)"""
-    vars(S).update(copy.deepcopy(f if n == 'e' else w))
+    """the world again as it was, for scene n (e, c: with their fight)"""
+    vars(S).update(copy.deepcopy(f[n] if n in api.IN_FIGHT else w))
     return S
 
 
@@ -226,7 +230,7 @@ def world():
     s.cache['rlk:view/talk/name/read'] = ['data modify storage rlk:talk nm.raw set value "Bot"']
     s.cmd(split('scoreboard objectives add field dummy'), C0)
     s.setsc('#fieldBuilt', 'field', 1)
-    for f in ('tick', 'on_join', 'intro', 'init', 'clear', *(f'op/done_{n}' for n in 'bdge')):          # the way through the story is tried by test_way.py
+    for f in ('tick', 'on_join', 'intro', 'init', 'clear', *(f'op/done_{n}' for n in 'bdgec')):          # the way through the story is tried by test_way.py
         s.cache[f'rlk:flow/{f}'] = []
     s.cache['rlk:field/sky/tick'] = []
     s.storage['rlk:mboss'] = {'built_rd_plane': 'rd_plane@1:still'}
@@ -249,9 +253,22 @@ def fight(s):
     raise AssertionError('the fight does not begin')
 
 
+def floor(s):
+    """... and as she fights, before the blow that brings her to the floor of her first phase"""
+    b = s.tagged('rlk_mb_body')[0]
+    s.call('rlk:boss/raiden/core/intro/done', Ctx(b, tuple(b.pos), tuple(b.rot)))
+    b.pos, b.rot = [273.0, 201.0, 451.0], [100.0, 0.0]        # (not where the scene wants her)
+    for _ in range(12):
+        s.tick()
+    return s
+
+
 def go(s, n, land=False):
     if land:
         s.setsc('#stLand', 'st', 1)
+    if n == 'c':                                              # (her fight asks for it itself)
+        b = s.tagged('rlk_mb_body')[0]
+        return s.call('rlk:boss/raiden/core/yield/start', Ctx(b, tuple(b.pos), tuple(b.rot)))
     s.call('rlk:story/go', C0, {'s': n})
 
 
@@ -316,7 +333,8 @@ class Seen:
 
     def figure(self, t, a, land):
         s, sc, bad, who = self.s, self.sc, self.bad, {'av': 'the player', 'hr': '홍련', 'rd': '라이덴'}[a.who]
-        tag, n = RIGS[a.who]
+        armed = a.who == 'rd' and a.armed is not None and t >= a.armed
+        tag, n = RIGS['rd2' if armed else a.who]
         seen, pos, yaw, clip, k = a.state(t)
         parts = s.tagged(tag, 'display')
         there = [e for e in parts if e.data.get('view_range', 1) > 0 and 'scale:[0f' not in e.data.get('pose', '')]          # (some are never seen: the other sword, the other hand)
@@ -324,8 +342,9 @@ class Seen:
             bad[f'{who} is seen from show to gone'].append((t, seen, len(there), len(parts)))
         if not seen or t and land is not None and t < land:
             return
-        to, turned = (pos, yaw) if a.who == 'av' else a.sent(t)       # (a walk is sent a step ahead: its parts take a tick to get there)
-        if any(math.dist(e.pos, to) > .02 or abs((e.rot[0] - turned + 180) % 360 - 180) > .5 for e in parts):
+        # (a walk is sent a step ahead: its parts take a tick to get there. The boss's first rig has its tick from her fight, before the scene's)
+        to, turned = (pos, yaw) if a.who == 'av' or a.who == 'rd' and a.boss and not armed else a.sent(t)
+        if any(math.dist(e.pos, to) > .02 or abs((e.rot[0] - turned + 180) % 360 - 180) > .5 for e in parts if a.who != 'rd' or 'rlk_rd_shadow' not in e.tags):          # (her shadow goes with her hips)
             bad[f'{who} stands where the scene says'].append((t, to, turned, parts[0].pos, parts[0].rot[0]))
         clock = s.sc('#cavT', 'cine') if a.who == 'av' else s.sc(('e', (s.tagged('rlk_mb_body') if a.who == 'rd' and a.boss else s.tagged(a.tag))[0].id), a.who + 'RigT')
         ran = min(clock, api.CLIPS[a.who][clip][0]) if clock is not None and not api.CLIPS[a.who][clip][1] else k
@@ -337,6 +356,9 @@ class Seen:
         if walks and t in self.cuts and a.step(t)[0] > .8 or a.who != 'av' and not walks and t not in self.cuts and t and was[0] and a.step(t)[0] > .01:
             bad[f'{who} steps as in one walk'].append((t, a.step(t)))
         new, begins = not was[0], any(t0 == t for t0, _c in a.clips)
+        far = [e.step for e in parts if t == 0 and e.step and e.step[0] > .02 and e.step[2] > 0] if a.who == 'rd' and a.boss and sc.name in engine.CUT_IN else []
+        if far:                                               # (out of the fight: she stood where the last blow met her. e begins in the black: there nobody sees it)
+            bad[f'{who} does not glide over the first cut'].append((t, len(far), max(far)))
         jump = a.who == 'av' or t > 0 and not walks and was[0] and (a.step(t)[0] > .001 or a.step(t)[1] > .1)
         for e in parts:
             if e.step and not new and (e.step[0] > .001 or e.step[1] > .1):
@@ -360,8 +382,8 @@ class Seen:
 
 
 def over(s, n):
-    """what stands after the end of scene n and should not: b and d leave 홍련 to the way, e leaves 라이덴 to her fight; a last spark goes by itself"""
-    return [x for x in s.left() if x not in ('rlk_st_fx', 'rlk_st_c', *(('rlk_st_hr', 'rlk_hr_part', 'rlk_hr_anchor') if n in 'bd' else ('rlk_rd_part',) if n == 'e' else ()))]
+    """what stands after the end of scene n and should not: b and d leave 홍련 to the way, e and c leave 라이덴 to her fight; a last spark goes by itself"""
+    return [x for x in s.left() if x not in ('rlk_st_fx', 'rlk_st_c', *(('rlk_st_hr', 'rlk_hr_part', 'rlk_hr_anchor') if n in 'bd' else ('rlk_rd_part',) if n in api.IN_FIGHT else ()))]
 
 
 def ended(s, n, name):
@@ -400,8 +422,8 @@ def state(s):
 
 def begin(s, n, land=False):
     """scene n from go to its tick 0 (land: to where a skip lands), the player where the way through the story has him by then -> the ticks it took"""
-    put(s, (890.5, 201.0, 117.5) if n in engine.CUT_IN else scene(n).av.where(0)[0])
-    if n not in engine.CUT_IN:                                # (flow/op/black/on)
+    put(s, (890.5, 201.0, 117.5) if n in 'dg' else scene(n).av.where(0)[0])
+    if n not in engine.CUT_IN:                                # (flow/op/black/on; c cuts out of the fight)
         s.call('rlk:boss/scarlet/fx/hud/ovl', C0, {'g': 'black', 'in': 0, 'hold': 200, 'out': 0})
     s.tick()
     go(s, n, land)
@@ -550,7 +572,7 @@ def slow(w, f):
 
 def gone(s, name, on=None):
     """nothing of the scene is there, and the picture is the player's"""
-    left = [x for x in s.left() if x != 'rlk_rd_part' or not s.mb('#mbLive')]                           # (scene e: she belongs to the fight)
+    left = [x for x in s.left() if x != 'rlk_rd_part' or not s.mb('#mbLive')]                           # (she belongs to the fight)
     ck(f'{name}: nothing of the scene is left', not left and not s.lost and free(s) and not [x for x in s.post if not x.startswith(('rlk:play_', 'rlk:air_red'))] and 'rlk:skip' not in s.shown, (state(s), sorted(s.post), s.shown))
     if on is not None:
         ck(f'{name}: {"it waits" if on else "it is over"}', s.st('#stOn') == on, state(s))
@@ -582,7 +604,7 @@ def breaks(w, f):
         s.ents.remove(pl)
         for _ in range(30):
             s.tick()
-        left = [x for x in s.left() if x != 'rlk_rd_part' or n != 'e']                                  # (the fight rests, she stands)
+        left = [x for x in s.left() if x != 'rlk_rd_part' or n not in api.IN_FIGHT]                     # (the fight rests, she stands)
         ck(f'{n}, gone: nothing of the scene is left', not left, left)
         s.ents.append(pl)
         s.setsc(me, 'rlkLeave', 1)
@@ -602,7 +624,7 @@ def breaks(w, f):
             s.tick()
         gone(s, f'{n}, dead', 1)
         s.vh = 1024.0
-        if n != 'e':
+        if n not in api.IN_FIGHT:
             again(f'{n}, alive again')
 
         s, pl, me = at()
@@ -646,8 +668,8 @@ if __name__ == '__main__':
     S = world()
     ck('the world: no command fails, nothing is missing', not S.errors and not S.missing, (S.errors, S.missing))
     W = save(S)
-    F = save(fight(S)) if 'e' in ONLY and PARTS != ['static'] else None
-    ck('the fight of scene e begins', F is not None, S.errors) if 'e' in ONLY and PARTS != ['static'] else None
+    F = {'e': save(fight(S)), 'c': save(floor(S)) if 'c' in ONLY else None} if set(ONLY) & set(api.IN_FIGHT) and PARTS != ['static'] else {}
+    ck('the fight of the scenes e and c begins', S.mb('#mbLive') == 1 and not S.errors, S.errors) if F else None
     for part in PARTS:
         globals()[part](W, F)
     if S.missing:

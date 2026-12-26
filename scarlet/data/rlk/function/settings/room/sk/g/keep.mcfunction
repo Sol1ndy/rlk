@@ -25,6 +25,7 @@ execute if score #dgEnd cb matches -2147483648.. run scoreboard players operatio
 execute if score #bl sk matches -2147483648.. run scoreboard players operation #bl.sk rlkKeep = #bl sk
 execute if score #clip sk matches -2147483648.. run scoreboard players operation #clip.sk rlkKeep = #clip sk
 execute if score #co sk matches -2147483648.. run scoreboard players operation #co.sk rlkKeep = #co sk
+execute if score #cs sk matches -2147483648.. run scoreboard players operation #cs.sk rlkKeep = #cs sk
 execute if score #dn sk matches -2147483648.. run scoreboard players operation #dn.sk rlkKeep = #dn sk
 execute if score #fall sk matches -2147483648.. run scoreboard players operation #fall.sk rlkKeep = #fall sk
 execute if score #far sk matches -2147483648.. run scoreboard players operation #far.sk rlkKeep = #far sk

@@ -18,9 +18,12 @@ execute if score #crit tmp matches 1 unless entity @s[tag=rlk_mb_body] unless sc
 execute if score #crit tmp matches 1 unless entity @s[tag=rlk_mb_body] unless score #k32 snd matches 1 run function rlk:snd/f34
 # 타격 임팩트 (진짜 피해는 컷신의 체력 단계다 — 칼자루 · 메치기 · 발차기에 칼을 휘두른 호가 뜨지 않게 한다)
 # (엔딩 직전 장면의 마지막 틱이 하는 처치는 칼이 닿는 순간이 아니라 화면이 바뀌는 순간이다: 불꽃을 내지 않는다. #sq_keep hr 1 = 그 틱)
-execute unless score #sq_keep hr matches 1 run particle minecraft:crit ~ ~1 ~ 0.25 0.35 0.25 0.12 12
-execute unless score #trueDmg tmp matches 1 run particle minecraft:sweep_attack ~ ~1 ~ 0 0 0 0 1
-execute if score #crit tmp matches 1 run particle minecraft:enchanted_hit ~ ~1 ~ 0.4 0.5 0.4 0.25 20
+# 라이덴의 1페이즈를 끝내는 타격도 불꽃을 내지 않는다: 네 틱 뒤면 장면이고, 입자는 명령으로 지울 수 없어 그 첫 그림에 떠 있다. #spk tmp 0 = 그 타격(player/sk/fx/b2_h · b4_e 도 읽는다)
+scoreboard players set #spk tmp 1
+execute if score #ph rdm matches 1 if score #mbFloorHit mb matches 1 run scoreboard players set #spk tmp 0
+execute if score #spk tmp matches 1 unless score #sq_keep hr matches 1 run particle minecraft:crit ~ ~1 ~ 0.25 0.35 0.25 0.12 12
+execute if score #spk tmp matches 1 unless score #trueDmg tmp matches 1 run particle minecraft:sweep_attack ~ ~1 ~ 0 0 0 0 1
+execute if score #spk tmp matches 1 if score #crit tmp matches 1 run particle minecraft:enchanted_hit ~ ~1 ~ 0.4 0.5 0.4 0.25 20
 # 기본공격 경직
 execute if score #stunHit tmp matches 1 run function rlk:mob/stun
 # 기본 공격: 경직을 조금 길게 + 살짝 밀어냄

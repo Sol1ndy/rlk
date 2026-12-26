@@ -4,13 +4,15 @@
 
 self      담아 두고 되돌리는 것 자체: 되돌려 다시 돌리면 같은 싸움이 된다
 skill     베타 스킬 → 비틀거림            down     넉다운 스킬 → 날아가 눕고 일어난다            groggy   균형이 무너진다
-floor     60 % 에 닿는다 → 무릎            knee     그 장면: 그로기 · 넉다운 · 순간이동 중에 닿기, 스토리의 끝
+floor     60 % 에 닿는다 → 이야기의 장면 c     knee     그로기 · 넉다운 · 순간이동 중에 닿기, 시험과 스토리의 싸움
 leave     플레이어가 나갔다 돌아온다       death    플레이어가 죽는다(진짜 player/die 와 되살아남)
 reload    /reload                          abort    시험의 그만두기                               kill     시험의 죽이기(사망 연출 뒤)
 uninstall 지우기                           next     라이덴 다음의 홍련 · 홍련 다음의 라이덴
 
-끊은 다음 틱: 보이고, 맞을 수 있고(무릎 꿇는 장면은 아니다), `#btRun tmp` 0, 판정 · 창 · 바닥의 번개 · 허물 · 예약이 없다. 패턴마다 몇 틱은 45틱 더 돌려 효과까지 사라지고 맞지 않는지, 다시 싸우는지 본다."""
+끊은 다음 틱: 보이고, 맞을 수 있고(60 % 의 장면에서는 아니다), `#btRun tmp` 0, 판정 · 창 · 바닥의 번개 · 허물 · 예약이 없다. 패턴마다 몇 틱은 45틱 더 돌려 효과까지 사라지고 맞지 않는지, 다시 싸우는지 본다.
+60 % 뒤의 장면과 2페이즈는 test_p2.py(ends)와 test_cut2.py(scene)가 본다. 여기에는 이야기의 시계가 없어 장면은 불린 채로 멎어 있다."""
 from lib import *  # noqa: F401,F403
+from mboss_raiden import api2 as API2
 
 NAMES = ('self', 'skill', 'down', 'groggy', 'floor', 'knee', 'leave', 'death', 'reload', 'abort', 'kill', 'uninstall', 'next')
 PARTS, ONLY = parts(NAMES)
@@ -56,8 +58,21 @@ def go(w, name):
 
 def back_in(w, name):
     """끊긴 뒤 이어지게 한다(나간 사람이 돌아온다 · 되살아난다)"""
+    if name == '바닥(60 %)': w.run(20); cut_abort(w); w.fn('story/stop')          # 장면이 돌지 않으므로 그만두고 다음 싸움을 본다(장면은 싸움이 없으면 스스로 멎는다: 이야기의 시계가 하는 일)
     if name == '나감': w.pl.tags.add('player')
     if name == '사망': w.run(20); w.P('dead', 0); w.P('curHealth', HPMAX); w.fn('player/death/cleanup'); w.fn('player/on_respawn')
+
+
+def to_scene(w):
+    """60 % 뒤: 이야기의 장면 c 가 불렸다 -> 어긋난 것들"""
+    c, on, ph = w.s.storage.get('rlk:story', {}).get('sc'), w.sc('#stOn', 'st'), w.sc('#ph'); return [] if (c, on, ph, w.B('mhpC')) == ({'s': 'c'}, 1, API2.PH2['armor'], FLOOR) else [('장면', c, on, '페이즈', ph, '체력', w.B('mhpC'))]
+
+
+def watch(w):
+    """이 뒤로 불린 장면과 싸움의 끝 [(부른 틱, 이름)]"""
+    seen, c0 = [], w.s.call
+    def spy(fid, c, macro=None): seen.append((w.s.t, fid[4:])) if fid in ('rlk:story/go', 'rlk:flow/door/fade', 'rlk:flow/door/won', 'rlk:mboss/test/end', 'rlk:mboss/cleanup') else None; return c0(fid, c, macro)
+    w.s.call = spy; return seen
 
 
 def way_part(part):
@@ -68,13 +83,13 @@ def way_part(part):
         for i, (r, sn) in enumerate(fr):
             if name in hidden and (r['inv'] or r['gone']): skipped += 1; continue          # 감춰진 동안에는 스킬도 균형의 깎임도 닿지 않는다(test_blink hurt)
             w.back(sn); e0 = len(w.ev); tag = f'{key} {"빈틈" if r["opn"] else ("앞 " + str(r["bk"]) if r["pat"] == 0 else r["pt"])}{" 멈춤" if r["hold"] else ""}'; go(w, name); n += 1; q = [] if name in GONE and w.body is None else seen_why(w, name, r)
-            if name == '바닥(60 %)' and (w.sc('#ph') != API.PH['yield'] or w.B('mhpC') != FLOOR): q.append(('페이즈', w.sc('#ph'), '체력', w.B('mhpC')))
+            if name == '바닥(60 %)': q += to_scene(w)
             if name == '넉다운 스킬' and not (w.sc('#kd') or w.sc('#stg')): q.append('넘어지지 않는다')
             if name == '스킬' and not r['opn'] and 'stagger' not in [e['n'] for e in w.ev[e0:] if e['k'] == 'play']: q.append('비틀거리지 않는다')
             if name == '그로기' and not w.B('grgT'): q.append('그로기가 아니다')
             if q: bad[tag] = q
             if i in mid:          # 오래 돌려 본다
-                m += 1; e1 = len(w.ev); back_in(w, name); w.lock(True); k = {'kill': 105, '바닥(60 %)': 110, '사망': 30}.get(name, LAST if r['opn'] else 45); c = []
+                m += 1; e1 = len(w.ev); back_in(w, name); w.lock(True); k = {'kill': 105, '사망': 30}.get(name, LAST if r['opn'] else 45); c = []
                 for _ in range(k):
                     if w.body is not None: w.face(); w.lock(True)
                     w.tick()
@@ -146,13 +161,11 @@ def floor(): way_part('floor').errors()
 
 def knee():
     for name, make in (('그로기 동안', lambda w: (cut_groggy(w), w.run(30))), ('넘어져 있는 동안', lambda w: (strike(w, 40, skill=1, down=1), w.run(15))), ('순간이동 중', lambda w: (w.test(98), w.run(4)))):
-        w = World(); w.ready(); make(w); cut_floor(w); hp = w.B('mhpC'); n = next((i for i in range(260) if w.body is None or not (w.tick() and w.body)), None); ck(f'바닥: {name} 닿아도 넘친 피해는 버려지고 싸움이 끝난다', hp == FLOOR and n is not None, (hp, n))
-    w = World(); w.ready(); strike(w, 9999); n = len(w.ev); w.run(95); pl_ = [e['n'] for e in w.ev[n:] if e['k'] == 'play']; ck('바닥: 클립 yield 하나, 이긴 것으로 치지 않는다(단계 그대로)', pl_ == ['yield'] and w.sc('#flSt', 'fl') != 7, (pl_, w.sc('#flSt', 'fl')))
-    # 스토리의 싸움(#flBs fl 1, 시험의 시작이 아니다): 무릎 꿇은 채 70틱에 화면이 어두워지고, 90틱에 예약한 끝은 거두는 일까지 flow/door/won 의 것이다. 흐름은 이 세계에 없으므로 불린 것만 본다
-    w = World(); [w.s.cache.__setitem__(f'rlk:flow/door/{x}', []) for x in ('fade', 'won')]; w.ready(); w.sc('#flBs', 'fl', 1); w.sc('#mbTest', 'mb', 0); seen = []; c0 = w.s.call
-    def spy(fid, c, macro=None): seen.append((w.sc('#yt'), fid[4:])) if fid in ('rlk:flow/door/fade', 'rlk:flow/door/won', 'rlk:mboss/cleanup') else None; return c0(fid, c, macro)
-    w.s.call = spy; strike(w, 9999); w.run(100); ck('바닥: 스토리에서는 flow/door 의 fade(70틱)와 won(91틱)을 한 번씩 부르고 스스로 거두지 않는다', seen == [(70, 'flow/door/fade'), (91, 'flow/door/won')] and w.body is not None, seen)
-    w.fn('mboss/cleanup'); w.sc('#flBs', 'fl', 0); ck('바닥: 그 뒤에 거두면 남는 것이 없다', w.body is None and not w.left(), w.left()); w.errors()
+        w = World(); w.ready(); make(w); seen = watch(w); cut_floor(w); hp = w.B('mhpC'); w.run(20); q = to_scene(w) + seen_why(w, '바닥(60 %)'); ck(f'바닥: {name} 닿아도 넘친 피해는 버려지고 장면 c 가 한 번 불린다', hp == FLOOR and not q and [x for _, x in seen] == ['story/go'], (hp, q, seen))
+    # 스토리의 싸움(#flBs fl 1, 시험의 시작이 아니다)도 같은 장면으로 간다. 싸움의 끝은 이제 다섯째 북 뒤다(test_p2.py 의 ends)
+    for name, bs in (('시험의 싸움', 0), ('스토리의 싸움', 1)):
+        w = World(); w.ready(); w.sc('#flBs', 'fl', bs); w.sc('#mbTest', 'mb', 1 - bs); seen = watch(w); n = len(w.ev); strike(w, 9999); w.run(100); k = [e['n'] for e in w.ev[n:] if e['k'] == 'play']; ck(f'바닥: {name}은 여기서 끝나지 않고 라이덴의 클립은 장면이 맡는다', [x for _, x in seen] == ['story/go'] and w.body is not None and not k and w.sc('#flSt', 'fl') != 7, (seen, k, w.sc('#flSt', 'fl')))
+        w.fn('mboss/cleanup'); w.sc('#flBs', 'fl', 0); ck(f'바닥: {name}을 그 뒤에 거두면 남는 것이 없다', w.body is None and not w.left(), w.left()); w.errors()
 
 
 def uninstall():

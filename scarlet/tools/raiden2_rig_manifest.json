@@ -1,0 +1,798 @@
+{
+ "schema": 1,
+ "id": "raiden",
+ "ns": "rlk:boss/raiden/rig2",
+ "obj": "rdRig",
+ "storage": "rlk:rdrig2",
+ "objectives": [
+  "rdRigC",
+  "rdRigT",
+  "rdRigO",
+  "rdRigS",
+  "rdRigG",
+  "rdRigQ",
+  "rdRigQx",
+  "rdRigQy",
+  "rdRigQz",
+  "rdRigQw",
+  "rdRigY"
+ ],
+ "parts": [
+  {
+   "name": "pelvis",
+   "uuid": "524c4b4d-5242-4100-8000-000000000000",
+   "tag": "rlk_rd_pelvis",
+   "item": "rlk:raiden/p2/pelvis",
+   "scale": 1
+  },
+  {
+   "name": "torso",
+   "uuid": "524c4b4d-5242-4100-8000-000000000001",
+   "tag": "rlk_rd_torso",
+   "item": "rlk:raiden/p2/torso",
+   "scale": 1
+  },
+  {
+   "name": "head",
+   "uuid": "524c4b4d-5242-4100-8000-000000000002",
+   "tag": "rlk_rd_head",
+   "item": "rlk:raiden/p2/head",
+   "scale": 1
+  },
+  {
+   "name": "arm_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000003",
+   "tag": "rlk_rd_arm_r",
+   "item": "rlk:raiden/p2/arm_r",
+   "scale": 1
+  },
+  {
+   "name": "fore_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000004",
+   "tag": "rlk_rd_fore_r",
+   "item": "rlk:raiden/p2/fore_r",
+   "scale": 1
+  },
+  {
+   "name": "arm_l",
+   "uuid": "524c4b4d-5242-4100-8000-000000000005",
+   "tag": "rlk_rd_arm_l",
+   "item": "rlk:raiden/p2/arm_l",
+   "scale": 1
+  },
+  {
+   "name": "fore_l",
+   "uuid": "524c4b4d-5242-4100-8000-000000000006",
+   "tag": "rlk_rd_fore_l",
+   "item": "rlk:raiden/p2/fore_l",
+   "scale": 1
+  },
+  {
+   "name": "thigh_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000007",
+   "tag": "rlk_rd_thigh_r",
+   "item": "rlk:raiden/p2/thigh_r",
+   "scale": 1
+  },
+  {
+   "name": "shin_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000008",
+   "tag": "rlk_rd_shin_r",
+   "item": "rlk:raiden/p2/shin_r",
+   "scale": 1
+  },
+  {
+   "name": "thigh_l",
+   "uuid": "524c4b4d-5242-4100-8000-000000000009",
+   "tag": "rlk_rd_thigh_l",
+   "item": "rlk:raiden/p2/thigh_l",
+   "scale": 1
+  },
+  {
+   "name": "shin_l",
+   "uuid": "524c4b4d-5242-4100-8000-00000000000a",
+   "tag": "rlk_rd_shin_l",
+   "item": "rlk:raiden/p2/shin_l",
+   "scale": 1
+  },
+  {
+   "name": "braid",
+   "uuid": "524c4b4d-5242-4100-8000-00000000000b",
+   "tag": "rlk_rd_braid",
+   "item": "rlk:raiden/p2/braid",
+   "scale": 1
+  },
+  {
+   "name": "tl_l",
+   "uuid": "524c4b4d-5242-4100-8000-00000000000c",
+   "tag": "rlk_rd_tl_l",
+   "item": "rlk:raiden/p2/tl_l",
+   "scale": 1
+  },
+  {
+   "name": "tl_r",
+   "uuid": "524c4b4d-5242-4100-8000-00000000000d",
+   "tag": "rlk_rd_tl_r",
+   "item": "rlk:raiden/p2/tl_r",
+   "scale": 1
+  },
+  {
+   "name": "halo",
+   "uuid": "524c4b4d-5242-4100-8000-000000000010",
+   "tag": "rlk_rd_halo",
+   "item": "rlk:raiden/p2/halo",
+   "scale": 2
+  },
+  {
+   "name": "disc",
+   "uuid": "524c4b4d-5242-4100-8000-000000000011",
+   "tag": "rlk_rd_disc",
+   "item": "rlk:raiden/p2/disc",
+   "scale": 1
+  },
+  {
+   "name": "drums",
+   "uuid": "524c4b4d-5242-4100-8000-000000000012",
+   "tag": "rlk_rd_drums",
+   "item": "rlk:raiden/p2/drums_n0",
+   "scale": 1.5,
+   "states": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4"
+   ]
+  },
+  {
+   "name": "drum",
+   "uuid": "524c4b4d-5242-4100-8000-000000000013",
+   "tag": "rlk_rd_drum",
+   "item": "rlk:raiden/p2/drum_s0",
+   "scale": 1.5,
+   "states": [
+    "s0",
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "rim"
+   ]
+  },
+  {
+   "name": "g_sode",
+   "uuid": "524c4b4d-5242-4100-8000-000000000014",
+   "tag": "rlk_rd_g_sode",
+   "item": "rlk:raiden/p2/g_sode",
+   "scale": 2
+  },
+  {
+   "name": "g_upper",
+   "uuid": "524c4b4d-5242-4100-8000-000000000015",
+   "tag": "rlk_rd_g_upper",
+   "item": "rlk:raiden/p2/g_upper",
+   "scale": 2
+  },
+  {
+   "name": "g_fore",
+   "uuid": "524c4b4d-5242-4100-8000-000000000016",
+   "tag": "rlk_rd_g_fore",
+   "item": "rlk:raiden/p2/g_fore",
+   "scale": 1.5
+  },
+  {
+   "name": "g_hand",
+   "uuid": "524c4b4d-5242-4100-8000-000000000017",
+   "tag": "rlk_rd_g_hand",
+   "item": "rlk:raiden/p2/g_hand",
+   "scale": 1
+  },
+  {
+   "name": "glaive",
+   "uuid": "524c4b4d-5242-4100-8000-000000000018",
+   "tag": "rlk_rd_glaive",
+   "item": "rlk:raiden/p2/glaive",
+   "scale": 4
+  },
+  {
+   "name": "ra1_up",
+   "uuid": "524c4b4d-5242-4100-8000-000000000019",
+   "tag": "rlk_rd_ra1_up",
+   "item": "rlk:raiden/p2/ra1_up",
+   "scale": 1
+  },
+  {
+   "name": "ra1_fo",
+   "uuid": "524c4b4d-5242-4100-8000-00000000001a",
+   "tag": "rlk_rd_ra1_fo",
+   "item": "rlk:raiden/p2/ra1_fo",
+   "scale": 1.5
+  },
+  {
+   "name": "ra2_up",
+   "uuid": "524c4b4d-5242-4100-8000-00000000001b",
+   "tag": "rlk_rd_ra2_up",
+   "item": "rlk:raiden/p2/ra2_up",
+   "scale": 1
+  },
+  {
+   "name": "ra2_fo",
+   "uuid": "524c4b4d-5242-4100-8000-00000000001c",
+   "tag": "rlk_rd_ra2_fo",
+   "item": "rlk:raiden/p2/ra2_fo",
+   "scale": 1.5
+  },
+  {
+   "name": "ra3_up",
+   "uuid": "524c4b4d-5242-4100-8000-00000000001d",
+   "tag": "rlk_rd_ra3_up",
+   "item": "rlk:raiden/p2/ra3_up",
+   "scale": 1
+  },
+  {
+   "name": "ra3_fo",
+   "uuid": "524c4b4d-5242-4100-8000-00000000001e",
+   "tag": "rlk_rd_ra3_fo",
+   "item": "rlk:raiden/p2/ra3_fo",
+   "scale": 1.5
+  },
+  {
+   "name": "gh_l",
+   "uuid": "524c4b4d-5242-4100-8000-00000000001f",
+   "tag": "rlk_rd_gh_l",
+   "item": "rlk:raiden/p2/gh_l_open",
+   "scale": 1,
+   "states": [
+    "open",
+    "mid",
+    "knife",
+    "plant"
+   ]
+  },
+  {
+   "name": "gh_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000020",
+   "tag": "rlk_rd_gh_r",
+   "item": "rlk:raiden/p2/gh_r_open",
+   "scale": 1,
+   "states": [
+    "open",
+    "mid",
+    "knife",
+    "plant"
+   ]
+  },
+  {
+   "name": "v_g",
+   "uuid": "524c4b4d-5242-4100-8000-000000000021",
+   "tag": "rlk_rd_v_g",
+   "item": "rlk:raiden/volt/off",
+   "scale": 4,
+   "rides": "glaive"
+  },
+  {
+   "name": "v_l",
+   "uuid": "524c4b4d-5242-4100-8000-000000000022",
+   "tag": "rlk_rd_v_l",
+   "item": "rlk:raiden/volt/off",
+   "scale": 1,
+   "rides": "gh_l"
+  },
+  {
+   "name": "v_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000023",
+   "tag": "rlk_rd_v_r",
+   "item": "rlk:raiden/volt/off",
+   "scale": 1,
+   "rides": "gh_r"
+  }
+ ],
+ "shadow": {
+  "uuid": "524c4b4d-5242-4100-8000-000000000040",
+  "tag": "rlk_rd_shadow"
+ },
+ "sink": [
+  0,
+  0.1,
+  0.2,
+  0.3,
+  0.4
+ ],
+ "calls": [
+  "armor",
+  "follow_now",
+  "hide",
+  "init",
+  "kill",
+  "lead",
+  "model/drum/rim",
+  "model/drum/s0",
+  "model/drum/s1",
+  "model/drum/s2",
+  "model/drum/s3",
+  "model/drum/s4",
+  "model/drums/n0",
+  "model/drums/n1",
+  "model/drums/n2",
+  "model/drums/n3",
+  "model/drums/n4",
+  "outline",
+  "outline_g",
+  "play/p2_armor",
+  "play/p2_back",
+  "play/p2_blinks",
+  "play/p2_burst",
+  "play/p2_clap",
+  "play/p2_cuts",
+  "play/p2_drum1",
+  "play/p2_drum2",
+  "play/p2_drum3",
+  "play/p2_drum4",
+  "play/p2_drum5",
+  "play/p2_fwd",
+  "play/p2_idle",
+  "play/p2_reel",
+  "play/p2_rings",
+  "play/p2_side_open",
+  "play/p2_spears",
+  "play/p2_top_open",
+  "sink/0",
+  "sink/1",
+  "sink/2",
+  "sink/3",
+  "sink/4",
+  "spawn",
+  "tick",
+  "unhide",
+  "uninstall",
+  "volt/v_g/high",
+  "volt/v_g/low",
+  "volt/v_g/off",
+  "volt/v_l/high",
+  "volt/v_l/low",
+  "volt/v_l/off",
+  "volt/v_r/high",
+  "volt/v_r/low",
+  "volt/v_r/off"
+ ],
+ "clips": {
+  "p2_idle": {
+   "id": 40,
+   "len": 64,
+   "loop": [
+    0,
+    64
+   ],
+   "events": {},
+   "f0": 5,
+   "lead": 5,
+   "keys": 172,
+   "avg": 2.7,
+   "max": 39,
+   "joint": 0.031,
+   "chord": 0,
+   "error": 0.038
+  },
+  "p2_fwd": {
+   "id": 41,
+   "len": 32,
+   "loop": [
+    0,
+    32
+   ],
+   "events": {},
+   "f0": 5,
+   "lead": 5,
+   "keys": 282,
+   "avg": 8.1,
+   "max": 39,
+   "joint": 0.023,
+   "chord": 0,
+   "error": 0.044
+  },
+  "p2_back": {
+   "id": 42,
+   "len": 32,
+   "loop": [
+    0,
+    32
+   ],
+   "events": {},
+   "f0": 5,
+   "lead": 5,
+   "keys": 256,
+   "avg": 7.4,
+   "max": 39,
+   "joint": 0.024,
+   "chord": 0,
+   "error": 0.047
+  },
+  "p2_armor": {
+   "id": 43,
+   "len": 90,
+   "loop": null,
+   "events": {
+    "ring": 8,
+    "drums": 17,
+    "arm1": 24,
+    "arm2": 26,
+    "arm3": 28,
+    "sode": 33,
+    "fore": 35,
+    "fist": 37,
+    "left": 43,
+    "right": 45,
+    "reach": 50,
+    "bolt": 60,
+    "blow": 71
+   },
+   "f0": 1,
+   "keys": 1793,
+   "avg": 20.7,
+   "max": 39,
+   "joint": 0.021,
+   "chord": 0.119,
+   "error": 0.049
+  },
+  "p2_drum1": {
+   "id": 44,
+   "len": 108,
+   "loop": null,
+   "events": {
+    "up": 4,
+    "d1": 8,
+    "d2": 20,
+    "d3": 32,
+    "s1": 49,
+    "s2": 61,
+    "s3": 73,
+    "h1": 56,
+    "h2": 68,
+    "h3": 80,
+    "end": 90
+   },
+   "f0": 3,
+   "keys": 2126,
+   "avg": 20.2,
+   "max": 39,
+   "joint": 0.029,
+   "chord": 0.202,
+   "error": 0.043
+  },
+  "p2_drum2": {
+   "id": 45,
+   "len": 106,
+   "loop": null,
+   "events": {
+    "up": 4,
+    "d1": 8,
+    "d2": 18,
+    "d3": 23,
+    "d4": 33,
+    "s1": 46,
+    "s2": 56,
+    "s4": 71,
+    "h1": 53,
+    "h2": 63,
+    "h3": 68,
+    "h4": 78,
+    "end": 88
+   },
+   "f0": 3,
+   "keys": 2262,
+   "avg": 21.9,
+   "max": 39,
+   "joint": 0.031,
+   "chord": 0.139,
+   "error": 0.048
+  },
+  "p2_drum3": {
+   "id": 46,
+   "len": 116,
+   "loop": null,
+   "events": {
+    "up": 4,
+    "d1": 8,
+    "d2": 16,
+    "d3": 24,
+    "d4": 32,
+    "d5": 40,
+    "s1": 49,
+    "s2": 57,
+    "s3": 65,
+    "s4": 73,
+    "s5": 81,
+    "h1": 56,
+    "h2": 64,
+    "h3": 72,
+    "h4": 80,
+    "h5": 88,
+    "end": 98
+   },
+   "f0": 3,
+   "keys": 2659,
+   "avg": 23.5,
+   "max": 39,
+   "joint": 0.029,
+   "chord": 0.139,
+   "error": 0.044
+  },
+  "p2_drum4": {
+   "id": 47,
+   "len": 136,
+   "loop": null,
+   "events": {
+    "up": 4,
+    "d1": 8,
+    "d2": 16,
+    "d3": 21,
+    "d4": 29,
+    "d5": 37,
+    "d6": 42,
+    "d7": 50,
+    "s1": 59,
+    "s2": 67,
+    "s4": 80,
+    "s5": 88,
+    "s7": 101,
+    "h1": 66,
+    "h2": 74,
+    "h3": 79,
+    "h4": 87,
+    "h5": 95,
+    "h6": 100,
+    "h7": 108,
+    "end": 118
+   },
+   "f0": 3,
+   "keys": 3121,
+   "avg": 23.6,
+   "max": 39,
+   "joint": 0.029,
+   "chord": 0.139,
+   "error": 0.047
+  },
+  "p2_drum5": {
+   "id": 48,
+   "len": 152,
+   "loop": null,
+   "events": {
+    "up": 4,
+    "d1": 8,
+    "d2": 18,
+    "d3": 27,
+    "d4": 35,
+    "d5": 42,
+    "d6": 48,
+    "d7": 53,
+    "d8": 58,
+    "s1": 67,
+    "s2": 77,
+    "s3": 86,
+    "s4": 94,
+    "h1": 74,
+    "h2": 84,
+    "h3": 93,
+    "h4": 101,
+    "h5": 108,
+    "h6": 114,
+    "h7": 119,
+    "h8": 124,
+    "end": 134
+   },
+   "f0": 3,
+   "keys": 3552,
+   "avg": 24,
+   "max": 39,
+   "joint": 0.032,
+   "chord": 0.139,
+   "error": 0.043
+  },
+  "p2_burst": {
+   "id": 49,
+   "len": 48,
+   "loop": null,
+   "events": {
+    "pop": 0,
+    "turn": 16,
+    "click": 28,
+    "back": 40
+   },
+   "f0": 3,
+   "keys": 1262,
+   "avg": 27.7,
+   "max": 39,
+   "joint": 0.023,
+   "chord": 0.196,
+   "error": 0.1
+  },
+  "p2_cuts": {
+   "id": 50,
+   "len": 65,
+   "loop": null,
+   "events": {
+    "s1": 9,
+    "s4": 32,
+    "h1": 16,
+    "h2": 23,
+    "h3": 30,
+    "h4": 39,
+    "end": 49
+   },
+   "f0": 3,
+   "keys": 1564,
+   "avg": 24.7,
+   "max": 39,
+   "joint": 0.028,
+   "chord": 0.416,
+   "error": 0.05
+  },
+  "p2_blinks": {
+   "id": 51,
+   "len": 88,
+   "loop": null,
+   "events": {
+    "b1": 3,
+    "a1": 8,
+    "s1": 13,
+    "h1": 20,
+    "b2": 23,
+    "a2": 28,
+    "s2": 33,
+    "h2": 40,
+    "b3": 43,
+    "a3": 48,
+    "s3": 53,
+    "h3": 60,
+    "end": 70
+   },
+   "f0": 3,
+   "hidden": [
+    [
+     4,
+     7
+    ],
+    [
+     24,
+     27
+    ],
+    [
+     44,
+     47
+    ]
+   ],
+   "keys": 1999,
+   "avg": 23.4,
+   "max": 39,
+   "joint": 0.027,
+   "chord": 0.132,
+   "error": 0.048
+  },
+  "p2_spears": {
+   "id": 52,
+   "len": 100,
+   "loop": null,
+   "events": {
+    "b1": 2,
+    "a1": 7,
+    "f1": 9,
+    "f2": 11,
+    "f3": 13,
+    "f4": 15,
+    "f5": 17,
+    "t1": 26,
+    "t2": 32,
+    "t3": 38,
+    "t4": 44,
+    "t5": 50,
+    "b2": 55,
+    "a2": 60,
+    "s1": 65,
+    "h1": 72,
+    "end": 84
+   },
+   "f0": 2,
+   "hidden": [
+    [
+     3,
+     6
+    ],
+    [
+     56,
+     59
+    ]
+   ],
+   "keys": 2445,
+   "avg": 25.3,
+   "max": 39,
+   "joint": 0.028,
+   "chord": 0.086,
+   "error": 0.042
+  },
+  "p2_clap": {
+   "id": 53,
+   "len": 68,
+   "loop": null,
+   "events": {
+    "v1": 12,
+    "h1": 24,
+    "s2": 33,
+    "h2": 40,
+    "end": 52
+   },
+   "f0": 3,
+   "keys": 1340,
+   "avg": 20.1,
+   "max": 39,
+   "joint": 0.028,
+   "chord": 0.143,
+   "error": 0.046
+  },
+  "p2_rings": {
+   "id": 54,
+   "len": 62,
+   "loop": null,
+   "events": {
+    "v1": 8,
+    "w1": 20,
+    "v2": 22,
+    "w2": 34,
+    "end": 44
+   },
+   "f0": 3,
+   "keys": 1399,
+   "avg": 23.1,
+   "max": 39,
+   "joint": 0.026,
+   "chord": 0.077,
+   "error": 0.059
+  },
+  "p2_top_open": {
+   "id": 55,
+   "len": 46,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "back": 36
+   },
+   "f0": 3,
+   "keys": 1128,
+   "avg": 24.9,
+   "max": 39,
+   "joint": 0.032,
+   "chord": 0.087,
+   "error": 0.044
+  },
+  "p2_side_open": {
+   "id": 56,
+   "len": 46,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "back": 36
+   },
+   "f0": 3,
+   "keys": 812,
+   "avg": 17.9,
+   "max": 39,
+   "joint": 0.03,
+   "chord": 0.086,
+   "error": 0.047
+  },
+  "p2_reel": {
+   "id": 57,
+   "len": 32,
+   "loop": null,
+   "events": {
+    "back": 24
+   },
+   "f0": 3,
+   "keys": 776,
+   "avg": 24.6,
+   "max": 39,
+   "joint": 0.03,
+   "chord": 0.021,
+   "error": 0.042
+  }
+ }
+}

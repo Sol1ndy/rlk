@@ -6,7 +6,8 @@ LINES = {'scene_a': ((40, 101), (165, 102), (300, 103), (338, 104), (402, 105), 
          'scene_b1': ((104, 111), (238, 112), (292, 113), (372, 114), (442, 115), (522, 116), (642, 117), (702, 118), (832, 119)),
          'scene_b2': ((902, 120), (992, 121), (1062, 122), (1152, 123), (1202, 124), (1262, 125), (1322, 126), (1540, 127), (1645, 128), (1692, 129), (1772, 130), (1872, 131)),
          'scene_d': ((40, 141), (80, 142), (150, 143), (202, 144)), 'scene_g': (),
-         'scene_e': ((30, 151), (78, 152), (146, 153))}
+         'scene_e': ((30, 151), (78, 152), (146, 153)),
+         'scene_c1': (), 'scene_c2': ((310, 161), (404, 162), (446, 163)), 'scene_c3': (), 'scene_c4': ((596, 164),)}
 
 
 def still(t0, t1, eye, look):
@@ -58,6 +59,30 @@ def build(sc, part):
         sc.shot(0, still(0, n, ST(.9, 1.7, -3.2), ST(.9, 1.6, 7.0)), 'into the vortex')
         sc.cover(36, 'black', 10, 200, 0)
         sc.lens((0, 'full'),)
+    elif part == 'scene_c1':
+        sc.av.show(0, api.C_AV, 'op_c1')
+        sc.rd.show(0, (api.PLANE_C, 0.0), 'op_c1')
+        sc.shot(0, still(0, api.SPLIT_C, ST(-6, 1.6, 4.5), ST(0, 1.0, 4.5)), 'the fight')
+        sc.lens((0, 'full'),)
+    elif part == 'scene_c2':
+        s = api.SPLIT_C
+        sc.av.put(s, api.C_AV)
+        sc.av.play(s, 'op_c2')
+        sc.hr.show(s + 24, api.C_HR, 'op_c2')
+        sc.rd.put(s, (api.PLANE_C, 0.0))
+        sc.rd.play(s, 'op_c2')
+        sc.shot(s, still(s, api.ARMOR_C, ST(-6, 1.6, 4.5), ST(0, 1.0, 4.5)), 'the change')
+    elif part == 'scene_c3':
+        s = api.ARMOR_C
+        sc.shot(s, still(s, api.LAND_C, ST(.9, 1.9, -3.2), RD(0, 2.2, 0)), 'the armour')
+    elif part == 'scene_c4':
+        s = api.LAND_C
+        sc.av.play(s, 'op_c4')
+        sc.hr.play(s, 'op_c4')
+        sc.rd.play(s, 'op_c2')
+        sc.shot(s, sc.homeward, 'home', home='hand')
+        sc.hr.gone(s + 44)
+        sc.lens((s, 'out'), (n - 1, None))
     else:
         sc.cover(0, 'black', 0, 20, 10)
         sc.av.show(0, api.E_AV, 'op_e')

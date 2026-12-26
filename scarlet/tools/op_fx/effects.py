@@ -29,7 +29,7 @@ BLADES = dict(colours=((0.36, 0.55, 0.20), (0.45, 0.64, 0.27), (0.30, 0.46, 0.17
 LEAVES = dict(colours=((0.96, 0.68, 0.78), (0.90, 0.52, 0.66), (0.99, 0.82, 0.88)), size=0.13, fall=0.0012, life=(60, 120))
 
 
-def splash_of(n, **kw):       # the pale drops of 라이덴's fight: the game's own splash is dark blue and stands out on this water
+def splash_of(n, **kw):       # the pale drops of 라이덴's fight: the game's own splash is dark blue and stands out on this water (not for the scene at 60 %: there the lens is near, and the game shades every drop: grey flakes)
     return Dust('dust{color:[0.82,0.95,1.0],scale:0.5}', n, **kw, **DROPS)
 
 
@@ -320,3 +320,10 @@ def leap_water():
     return dict(looks=[[glyph([(0, dict(p='ring_0', s=0.35, a=0.95, at=(0, 0.04, 0))), (5, dict(p='ring_1', s=1.15, a=0.85)), (16, dict(p='ring_2', s=2.1, a=0.1))], 16, flat=True),
                         glyph([(0, dict(p='foam_0', s=(0.45, 0.8), a=0.85, at=(0, 0.035, -0.3))), (3, dict(p='foam_1', s=(0.8, 1.6), a=0.8, at=(0, 0.035, -0.6))), (13, dict(s=(1.2, 2.3), a=0.1, at=(0, 0.035, -0.75)))], 13, flat=True),
                         glyph([(0, dict(p='wallr_0', **back(0.9, 0.34))), (1, dict(p='wallr_1', **back(1.3, 0.56))), (3, dict(p='wallr_2', a=0.9, **back(1.6, 0.6))), (5, dict(p='wallr_3', a=0.75, **back(1.85, 0.55))), (9, dict(a=0.1, **back(2.05, 0.36)))], 9, bb='vertical', view=3)]])
+
+
+# scene c has a file for each of its makers: tools/op_fx/effects_c1.py … effects_c3.py (`from .effects import *` and what they need of card, mesh, paint; pictures of their own with paint.pic / paint.many
+# in the same file, after paint.block(0xE200 | 0xE300 | 0xE400)). Every name there begins with c1_, c2_ or c3_.
+for _n in ('c1', 'c2', 'c3'):
+    if __import__('pathlib').Path(__file__).with_name(f'effects_{_n}.py').exists():
+        __import__(f'{__package__}.effects_{_n}')

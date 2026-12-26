@@ -92,8 +92,8 @@ REG = json.loads((DP / 'tools/mboss_registry.json').read_text(encoding='utf-8'))
 PCTI = {c: p for p, c in API.PCT.items()}                                       # 계수 -> 최대 체력의 %
 HPMAX, DEF = 268, 38                                                            # 시험의 플레이어(sk/own.py): 최대 체력, 방어
 PIPS, BOSS_HP, FLOOR = 12, API.HP, API.HP * API.FLOOR_P1 // 1000
-LV = {0: 'easy', 1: 'normal', 2: 'hard', 3: 'extreme'}                          # 난이도: rlk:diff/set {n}
-ST_IN = {0: 160, 1: 228, 2: 274, 3: 296}                                        # 받는 피해(%). sk/test_diff 가 이 값을 지킨다
+LV = {0: 'easy', 1: 'normal', 2: 'hard', 3: 'extreme', 4: 'fish'}               # 난이도: rlk:diff/set {n} (fish = 간고등어)
+ST_IN = {0: 160, 1: 228, 2: 274, 3: 296, 4: 114}                                # 받는 피해(%). sk/test_diff 가 이 값을 지킨다
 WALK = .215                                                                     # 플레이어가 걷는 빠르기(칸/틱)
 RIDE = 2.2                                                                       # 플레이어는 아바타의 머리 위에 앉아 있다(칸). 모듈이 플레이어의 자리를 아바타의 자리로 잘못 쓰면 여기서 드러난다
 MID, RING, SAFE = (API.CX + .5, API.CZ + .5), API.WALK, AREN['safe'] - .5       # 경기장의 가운데(그 블록의 한가운데), 걷는 반지름, 라이덴이 순간이동해 설 수 있는 반지름(mboss/mv/ok)
@@ -150,6 +150,7 @@ class World:
     def __init__(self, seed=11, boss='raiden', lock=True, kit=False, ready=True, lv=1, light=False, pace=False):
         full.SLOT[0] = 0          # 고른 칸은 모의기의 전역이다: 앞의 세계에서 스킬을 쓴 손이 남긴 칸이면 F 도 닷지 키도 들어가지 않는다
         s, pl = setup(seed=seed, hp=BOSS_HP, cls=full.Full); self.s, self.pl, self.me = s, pl, ('e', pl.id); s.pl_ = pl; s.setsc('#10', 'tmp', 10); s.kit_real = kit
+        for k, v in (('#kyP', 1 if full.LAYOUT in 'CD' else 0), ('#kyQ', 4), ('#kyD', 0)): s.setsc(k, 'opt', v)          # 팩은 버스트 키가 어느 입력인지 이미 안다(player/key/ask): 'p' 한 틱도 버스트 키다
         for l in (FN / 'load.mcfunction').read_text(encoding='utf-8').split('\n'):          # 닷지 키를 거르는 값과 박자의 스위치의 처음 값
             if ('#dk' in l or '#btOn' in l or '#btRun' in l) and not l.startswith('#'): s.cmd(split(l), C0)
         for k in ('rlk:player/die', 'rlk:combat/input/poll_attack', 'rlk:combat/input/poll_right', 'rlk:player/knockback/start', 'rlk:view/stop_h'): s.cache.pop(k, None)

@@ -636,7 +636,7 @@ def design(G):
           Before(T(0, '', 6, 'w_bolt_0', 8), (0, 2.4, 0), 5.4 / 6, (-0.3, 0, 0), over={0: True}),
           Before(T(0, '', 3, 'w_fly_0', 6, 'w_fly_1', 12), (0, 1.3, 0.6), 4.6 / 6, (0, 0, 0.2), grow=[(3, 3, 6.6 / 6), (6, 6, 8.4 / 6)], over={0: True}),
           Before(T(0, '', 1, 'w_veil', 4), (0, 1.8, 0), 9.5 / 8, (0, 0, 2.3), fade=[(3, 0, 160)], over={0: True})],
-         particles=[G.dust((0, 1.4, 0), (3.0, 1.4, 3.0), 0.7, 22)],
+         particles=G.flakes(G.dust((0, 1.4, 0), (3.0, 1.4, 3.0), 0.7, 22)),
          sounds=[snd('entity.player.attack.sweep', 1, 0.5), snd('entity.player.attack.strong', 1.6, 0.6), snd('item.mace.smash_ground_heavy', 0.6, 1.2),
                  snd('item.trident.thunder', 0.8, 1.25), snd('entity.warden.sonic_boom', 0.3, 1.8), snd('block.glass.break', 1, 0.6)])
     G.fx('b4_l', '남은 불티(72): 천천히 가라앉으며 옅어진다.',

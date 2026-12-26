@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import {KIT as CLIPKIT, IDLE_CHANNELS} from './clips.mjs';
 import * as LIB from './lib.mjs';
-export const FILES = ['a', 'b1', 'b2', 'de'];
+export const FILES = ['a', 'b1', 'b2', 'de', 'c1', 'c2', 'c4'];
 export const CONTRACT = {};
 for (const f of FILES) Object.assign(CONTRACT, JSON.parse(fs.readFileSync(new URL(`../../story/clips/${f}.json`, import.meta.url), 'utf8')).av || {});
 const LEN = Object.fromEntries(Object.entries(CONTRACT).map(([n, c]) => [n, c[0]]));

@@ -29,51 +29,16 @@ def build(W):
     w('core/free', [
         '# 몸의 규칙이 쉬는 한 틱(@s = 몸, #free = 이 틱을 넣어 남은 틱): 플레이어 쪽의 규칙도 함께 쉰다', add('#free', -1), f'tag @s remove {api.BODY_TAG}',
         f'execute if score #free {OBJ} matches ..0 if score #gone {OBJ} matches 0 run tag @s add {api.BODY_TAG}'])
+    root(w)
+    sep(w, 'core/sep', RULE, NEAR, PUSH)
+    walk(w)
+
+
+def root(w):
     lines = ['# #bx_r = #bx_n 의 제곱근 (400 ~ 3100000, 오차 1 안쪽): 1600 에서 시작하는 뉴턴의 방법', sset('#bx_r', 1600)]
     for _ in range(ROOT_STEPS):
         lines += [sop('#bx_k', '=', '#bx_n'), sop('#bx_k', '/=', '#bx_r'), sop('#bx_r', '+=', '#bx_k'), sop('#bx_r', '/=', '#c2')]
     w('core/sep/root', lines)
-    rule, near, push = int(round(RULE * 1000)) + MARGIN, int(round(NEAR * 1000)), int(round(PUSH * 1000))
-    w('core/sep/go', [
-        f'# @s = 몸, 아바타가 가까이 있다. {num(RULE)}칸보다 가까우면 아바타를 똑바로 밀어낸다(1/1000칸으로 셈한다)',
-        'execute unless entity @a[tag=player,scores={dead=0},limit=1] run return 0',
-        'execute if entity @a[tag=rlk_mb_camh] run return 0',
-        'scoreboard players set #mbPlG mb -1',
-        'execute unless function rlk:mboss/mv/plpos run return 0',
-        f'execute store result score #bx_px {OBJ} run data get entity @s Pos[0] 1000',
-        f'execute store result score #bx_pz {OBJ} run data get entity @s Pos[2] 1000',
-        sop('#bx_qx', '=', '#mbPX', 'mb'), sop('#bx_qx', '-=', '#bx_px'), sop('#bx_qz', '=', '#mbPZ', 'mb'), sop('#bx_qz', '-=', '#bx_pz'),
-        f'execute unless score #bx_qx {OBJ} matches -2500..2500 run return 0',
-        f'execute unless score #bx_qz {OBJ} matches -2500..2500 run return 0',
-        sop('#bx_n', '=', '#bx_qx'), sop('#bx_n', '*=', '#bx_qx'), sop('#bx_k', '=', '#bx_qz'), sop('#bx_k', '*=', '#bx_qz'), sop('#bx_n', '+=', '#bx_k'),
-        f'execute if score #bx_n {OBJ} matches {near * near}.. run return 0',
-        sset('#bx_r', 0),
-        f'execute if score #bx_n {OBJ} matches 400.. run {fn("core/sep/root")}',
-        sop('#bx_d', '=', '#bx_r'),
-        '# 한가운데에 겹쳤으면 그녀가 보는 쪽으로 민다',
-        f'execute if score #bx_d {OBJ} matches ..9 run return run {fn("core/sep/face")}',
-        sop('#bx_ux', '=', '#bx_qx'), sop('#bx_ux', '*=', '#c1000'), sop('#bx_ux', '/=', '#bx_d'),
-        sop('#bx_uz', '=', '#bx_qz'), sop('#bx_uz', '*=', '#c1000'), sop('#bx_uz', '/=', '#bx_d'),
-        fn('core/sep/push')])
-    w('core/sep/face', [
-        '# @s = 몸, 아바타가 거의 한가운데에 있다: 나가는 길은 그녀가 보는 쪽이다',
-        f'kill @e[type=minecraft:marker,tag={FRONT}]',
-        f'execute at @s rotated as @s rotated ~ 0 positioned ^ ^ ^1 run summon minecraft:marker ~ ~ ~ {{Tags:["{FRONT}","rlk_room","rlk_mb_aux"]}}',
-        f'execute store result score #bx_ux {OBJ} run data get entity {FRONT_M} Pos[0] 1000',
-        f'execute store result score #bx_uz {OBJ} run data get entity {FRONT_M} Pos[2] 1000',
-        f'kill {FRONT_M}', sop('#bx_ux', '-=', '#bx_px'), sop('#bx_uz', '-=', '#bx_pz'), fn('core/sep/push')])
-    w('core/sep/push', [
-        '# @s = 몸. #bx_d = 거리(1/1000칸), #bx_ux #bx_uz = 그녀에게서 아바타 쪽(천분율)',
-        sset('#bx_p', rule), sop('#bx_p', '-=', '#bx_d'),
-        f'execute if score #bx_p {OBJ} matches {push + 1}.. run {sset("#bx_p", push)}',
-        *[c for a in 'xz' for c in (
-            sop('#bx_k', '=', f'#bx_u{a}'), sop('#bx_k', '*=', '#c5'), sop('#bx_k', '/=', '#c100'),
-            f'execute store result storage {STO}.{a} double 0.001 run scoreboard players get #bx_k {OBJ}')],
-        f'execute if score #bx_p {OBJ} matches 1.. run function rlk:player/shift/on',
-        f'execute if entity {WALKER} run {fn("core/sep/step")} with storage {STO}',
-        f'execute if entity {WALKER} run function rlk:player/shift/off',
-        f'execute if entity {AV} run {fn("core/sep/motion")}',
-        'scoreboard players set #mbPlG mb -1'])
     w('core/sep/step', [
         '# {x,z} 아바타를 0.05칸 밀어낸다. 막혔거나 경기장 밖이면 여기서 끝난다',
         'scoreboard players set #pkbBlocked tmp 0',
@@ -83,7 +48,53 @@ def build(W):
         f'$execute at {WALKER} run tp {WALKER} ~$(x) ~ ~$(z)',
         f'scoreboard players add #bx_d {OBJ} 50', f'scoreboard players remove #bx_p {OBJ} 50',
         f'$execute if score #bx_p {OBJ} matches 1.. run {fn("core/sep/step")} {{x:$(x),z:$(z)}}'])
-    w('core/sep/motion', [
+
+
+def sep(w, to, rule_, near_, push_):
+    """규칙 하나: <to>/{go,face,push,motion}. 아바타가 near_ 칸 안에 있는 틱에 <to>/go 를 부른다(@s = 몸). 제곱근과 밀어내는 걸음은 core/sep/{root,step} 을 함께 쓴다."""
+    rule, near, push = int(round(rule_ * 1000)) + MARGIN, int(round(near_ * 1000)), int(round(push_ * 1000))
+    box = near + 750
+    w(f'{to}/go', [
+        f'# @s = 몸, 아바타가 가까이 있다. {num(rule_)}칸보다 가까우면 아바타를 똑바로 밀어낸다(1/1000칸으로 셈한다)',
+        'execute unless entity @a[tag=player,scores={dead=0},limit=1] run return 0',
+        'execute if entity @a[tag=rlk_mb_camh] run return 0',
+        'scoreboard players set #mbPlG mb -1',
+        'execute unless function rlk:mboss/mv/plpos run return 0',
+        f'execute store result score #bx_px {OBJ} run data get entity @s Pos[0] 1000',
+        f'execute store result score #bx_pz {OBJ} run data get entity @s Pos[2] 1000',
+        sop('#bx_qx', '=', '#mbPX', 'mb'), sop('#bx_qx', '-=', '#bx_px'), sop('#bx_qz', '=', '#mbPZ', 'mb'), sop('#bx_qz', '-=', '#bx_pz'),
+        f'execute unless score #bx_qx {OBJ} matches -{box}..{box} run return 0',
+        f'execute unless score #bx_qz {OBJ} matches -{box}..{box} run return 0',
+        sop('#bx_n', '=', '#bx_qx'), sop('#bx_n', '*=', '#bx_qx'), sop('#bx_k', '=', '#bx_qz'), sop('#bx_k', '*=', '#bx_qz'), sop('#bx_n', '+=', '#bx_k'),
+        f'execute if score #bx_n {OBJ} matches {near * near}.. run return 0',
+        sset('#bx_r', 0),
+        f'execute if score #bx_n {OBJ} matches 400.. run {fn("core/sep/root")}',
+        sop('#bx_d', '=', '#bx_r'),
+        '# 한가운데에 겹쳤으면 그녀가 보는 쪽으로 민다',
+        f'execute if score #bx_d {OBJ} matches ..9 run return run {fn(f"{to}/face")}',
+        sop('#bx_ux', '=', '#bx_qx'), sop('#bx_ux', '*=', '#c1000'), sop('#bx_ux', '/=', '#bx_d'),
+        sop('#bx_uz', '=', '#bx_qz'), sop('#bx_uz', '*=', '#c1000'), sop('#bx_uz', '/=', '#bx_d'),
+        fn(f'{to}/push')])
+    w(f'{to}/face', [
+        '# @s = 몸, 아바타가 거의 한가운데에 있다: 나가는 길은 그녀가 보는 쪽이다',
+        f'kill @e[type=minecraft:marker,tag={FRONT}]',
+        f'execute at @s rotated as @s rotated ~ 0 positioned ^ ^ ^1 run summon minecraft:marker ~ ~ ~ {{Tags:["{FRONT}","rlk_room","rlk_mb_aux"]}}',
+        f'execute store result score #bx_ux {OBJ} run data get entity {FRONT_M} Pos[0] 1000',
+        f'execute store result score #bx_uz {OBJ} run data get entity {FRONT_M} Pos[2] 1000',
+        f'kill {FRONT_M}', sop('#bx_ux', '-=', '#bx_px'), sop('#bx_uz', '-=', '#bx_pz'), fn(f'{to}/push')])
+    w(f'{to}/push', [
+        '# @s = 몸. #bx_d = 거리(1/1000칸), #bx_ux #bx_uz = 그녀에게서 아바타 쪽(천분율)',
+        sset('#bx_p', rule), sop('#bx_p', '-=', '#bx_d'),
+        f'execute if score #bx_p {OBJ} matches {push + 1}.. run {sset("#bx_p", push)}',
+        *[c for a in 'xz' for c in (
+            sop('#bx_k', '=', f'#bx_u{a}'), sop('#bx_k', '*=', '#c5'), sop('#bx_k', '/=', '#c100'),
+            f'execute store result storage {STO}.{a} double 0.001 run scoreboard players get #bx_k {OBJ}')],
+        f'execute if score #bx_p {OBJ} matches 1.. run function rlk:player/shift/on',
+        f'execute if entity {WALKER} run {fn("core/sep/step")} with storage {STO}',
+        f'execute if entity {WALKER} run function rlk:player/shift/off',
+        f'execute if entity {AV} run {fn(f"{to}/motion")}',
+        'scoreboard players set #mbPlG mb -1'])
+    w(f'{to}/motion', [
         '# @s = 몸. 아바타의 이동에서, 이 틱이 끝날 때 규칙보다 더 가까워질 몫만 뺀다 (칸/틱 x 10000)',
         f'execute store result score #bx_mx {OBJ} run data get entity {AV} Motion[0] 10000',
         f'execute store result score #bx_mz {OBJ} run data get entity {AV} Motion[2] 10000',
@@ -96,7 +107,6 @@ def build(W):
         *[c for a in 'xz' for c in (sop('#bx_k', '=', f'#bx_u{a}'), sop('#bx_k', '*=', '#bx_in'), sop('#bx_k', '/=', '#c1000'), sop(f'#bx_m{a}', '+=', '#bx_k'))],
         f'execute store result entity {AV} Motion[0] double 0.0001 run scoreboard players get #bx_mx {OBJ}',
         f'execute store result entity {AV} Motion[2] double 0.0001 run scoreboard players get #bx_mz {OBJ}'])
-    walk(w)
 
 
 def walk(w):
@@ -105,14 +115,14 @@ def walk(w):
     square = lambda k, i: [f'execute store result score {k} {OBJ} run data get entity {AVATAR} Pos[{i}] 100',      # noqa: E731
                            f'execute store result score #t {OBJ} run data get entity @s Pos[{i}] 100', sop(k, '-=', '#t'), sop(k, '*=', k)]
     w('core/dist', [
-        '# #d = 몸에서 아바타까지 바닥에서 잰 거리 (1/100칸; @s = 몸). 앞 틱의 거리에서 제 걸음을 뺀 것(#dp)에서 시작하므로 뉴턴의 방법 한 번이면 된다(걷고 달리는 아바타에게 0.02칸 안쪽)',
+        '# #d = 몸에서 아바타까지 바닥에서 잰 거리 (1/100칸; @s = 몸). 앞 틱의 거리에서 제 걸음을 뺀 것(#dpr)에서 시작하므로 뉴턴의 방법 한 번이면 된다(걷고 달리는 아바타에게 0.02칸 안쪽)',
         f'# #dv = 아바타가 앞 틱부터 멀어진 거리({num(DV / 100)}칸까지). 이어 재지 않았으면 0',
         f'execute if score #dc {OBJ} = #clk {OBJ} run return 0', *square('#dx', 0), *square('#dz', 2), sop('#dx', '+=', '#dz'),
-        add('#dc'), f'execute unless score #dc {OBJ} = #clk {OBJ} run {fn("core/dist0")}', iff('#dp', '..0', sset('#dp', 1)),
-        sop('#d', '=', '#dx'), sop('#d', '/=', '#dp'), sop('#d', '+=', '#dp'), sop('#d', '/=', '#c2'),
-        sop('#dv', '=', '#d'), sop('#dv', '-=', '#dp'), iff('#dv', f'{DV + 1}..', sset('#dv', DV)), sop('#dp', '=', '#d')])
-    w('core/dist0', ['# 앞 틱에 재지 않았다: 처음부터 셈한다 (#dx = 거리의 제곱, #dp = 그 제곱근)', sop('#dc', '=', '#clk'), sset('#dp', 1000),
-                     *[x for _ in range(6) for x in (sop('#t', '=', '#dx'), sop('#t', '/=', '#dp'), sop('#dp', '+=', '#t'), sop('#dp', '/=', '#c2'))]])
+        add('#dc'), f'execute unless score #dc {OBJ} = #clk {OBJ} run {fn("core/dist0")}', iff('#dpr', '..0', sset('#dpr', 1)),
+        sop('#d', '=', '#dx'), sop('#d', '/=', '#dpr'), sop('#d', '+=', '#dpr'), sop('#d', '/=', '#c2'),
+        sop('#dv', '=', '#d'), sop('#dv', '-=', '#dpr'), iff('#dv', f'{DV + 1}..', sset('#dv', DV)), sop('#dpr', '=', '#d')])
+    w('core/dist0', ['# 앞 틱에 재지 않았다: 처음부터 셈한다 (#dx = 거리의 제곱, #dpr = 그 제곱근)', sop('#dc', '=', '#clk'), sset('#dpr', 1000),
+                     *[x for _ in range(6) for x in (sop('#t', '=', '#dx'), sop('#t', '/=', '#dpr'), sop('#dpr', '+=', '#t'), sop('#dpr', '/=', '#c2'))]])
     top = (max(CM(x) for x in (api.STEP, api.BACK, api.LUNGE, api.WALK_SPEED)) - 1) // 10
     w('core/go/mv', [f'# 부른 쪽이 보는 방향으로 #v (1/100칸, {top + 1}0까지) 걷는다(@s = 몸, 몸의 방향은 그대로). 막혔거나 경기장의 끝이면 서 있는다',
                      *[iff('#v', f'{k}1..{k + 1}0', f'return run {fn(f"core/go/v/{k}")}') for k in range(1, top + 1)], fn('core/go/v/0')])
@@ -121,15 +131,15 @@ def walk(w):
             f'execute if score #v {OBJ} matches {v - 1}..{v} positioned ^ ^ ^{num(v / 100)} if function rlk:mboss/mv/ok run return run tp @s ~ ~ ~' for v in range(k * 10 + 2, k * 10 + 11, 2)]])
     toward, away, front = (gate(how, fn('core/go/mv')) for how in (f'at @s facing entity {AVATAR} feet rotated ~ 0', f'at @s facing entity {AVATAR} feet rotated ~180 0', AT))
     still = iff('#gone', 1, 'return 0')         # 감춰진 동안에는 걷지 않는다: 번개가 꽂히고 허물이 모이는 바로 그 자리에 나타난다
-    w('core/go/to', ['# 아바타 쪽으로 #v 만큼(@s = 몸). 몸이 감춰져 있으면 그 자리에 있는다', still, sop('#dp', '-=', '#v'), toward])
-    w('core/go/from', ['# 아바타 반대쪽으로 #v 만큼(@s = 몸). 몸이 감춰져 있으면 그 자리에 있는다', still, sop('#dp', '+=', '#v'), away])
+    w('core/go/to', ['# 아바타 쪽으로 #v 만큼(@s = 몸). 몸이 감춰져 있으면 그 자리에 있는다', still, sop('#dpr', '-=', '#v'), toward])
+    w('core/go/from', ['# 아바타 반대쪽으로 #v 만큼(@s = 몸). 몸이 감춰져 있으면 그 자리에 있는다', still, sop('#dpr', '+=', '#v'), away])
     pace = lambda to, cap: [sop('#v', '=', '#d'), to, sop('#v', '/=', '#left'), sop('#v', '+=', '#dv'), cap]      # noqa: E731
     w('core/go/pace', [
         '# #v = 발을 떼는 틱이 끝날 때 #to 에 닿을 빠르기: 남은 길을 남은 틱(#left)으로 나누고, 아바타가 멀어지는 빠르기(#dv)를 더한다. 0 이상, #cap 까지',
         *pace(sop('#v', '-=', '#to'), sop('#v', '<', '#cap')), iff('#v', '..-1', sset('#v', 0))])
     step = lambda top: [*pace(add('#v', -stop), iff('#v', f'{top + 1}..', sset('#v', top))), iff('#v', '..0', 'return 0')]      # noqa: E731
     w('core/go/in_go', [f'# {num(api.LUNGE_STOP)}칸까지 다가서는 걸음(@s = 몸): core/go/pace 와 같은 셈', *step(CM(api.STEP)), fn('core/go/to')])
-    w('core/go/lunge_go', [f'# {num(api.LUNGE_STOP)}칸까지 곧게 내딛는 걸음(@s = 몸): core/go/pace 와 같은 셈', *step(CM(api.LUNGE)), sop('#dp', '-=', '#v'), front])
+    w('core/go/lunge_go', [f'# {num(api.LUNGE_STOP)}칸까지 곧게 내딛는 걸음(@s = 몸): core/go/pace 와 같은 셈', *step(CM(api.LUNGE)), sop('#dpr', '-=', '#v'), front])
     w('core/go/back', [
         f'# 너무 가깝다(@s = 몸): {num(api.NEAR)}칸까지 물러선다', sset('#v', near), sop('#v', '-=', '#d'), iff('#v', f'{CM(api.BACK) + 1}..', sset('#v', CM(api.BACK))), add_left(), fn('core/go/from')])
     calm = lambda a, b: gate(f'at @s positioned ~ {CY} ~ if entity {within(a, b + 0.01)} if score #left {OBJ} matches 2..', 'return run ' + add('#left', -1))      # noqa: E731

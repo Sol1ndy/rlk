@@ -21,8 +21,8 @@ tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
 execute as @e[type=minecraft:text_display,tag=rlk_skf_l] at @s unless entity @s[x=880,y=201,z=8,distance=..36] run tp @s ~ ~-0.58 ~
 tag @e[type=minecraft:text_display,tag=rlk_skf_l] remove rlk_skf_l
-particle minecraft:dust{color:[1f,0.36f,0.2f],scale:1.3f} ^ ^0.4 ^1.9 1.6 0.4 1.6 0.2 40 force @a[tag=player]
-particle minecraft:block{block_state:"minecraft:pink_petals"} ^ ^0.3 ^1.9 1.2 0.3 1.2 0.35 60 force @a[tag=player]
+execute unless score #spk tmp matches 0 run particle minecraft:dust{color:[1f,0.36f,0.2f],scale:1.3f} ^ ^0.4 ^1.9 1.6 0.4 1.6 0.2 40 force @a[tag=player]
+execute unless score #spk tmp matches 0 run particle minecraft:block{block_state:"minecraft:pink_petals"} ^ ^0.3 ^1.9 1.2 0.3 1.2 0.35 60 force @a[tag=player]
 playsound minecraft:entity.generic.explode player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.6 0.8
 playsound minecraft:entity.ravager.step player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.9 0.6
 playsound minecraft:item.mace.smash_ground_heavy player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.7 0.8

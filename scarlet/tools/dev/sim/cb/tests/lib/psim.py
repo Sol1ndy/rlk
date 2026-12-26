@@ -728,7 +728,7 @@ class PSim(mcsim.Sim):
                 return ctx.copy(pos=tuple(ents[0].pos)), 3
             if t[i + 1] == 'over':
                 return ctx, 3
-            return ctx.copy(pos=self.coords(t[i + 1:i + 4], ctx)), 4
+            return ctx.copy(pos=self.coords(t[i + 1:i + 4], ctx), anc=False), 4          # a written position measures from the feet again, as in game
         if k == 'rotated':
             if t[i + 1] == 'as':
                 ents = self.select(t[i + 2], ctx)

@@ -1,4 +1,4 @@
-// 라이덴의 날에 도는 번개(부위 volt)의 모델과 텍스처. build_raiden_rig.mjs 가 --resourcepack 과 함께 부른다(buildVolt). 붓(Rng, jag, Canvas)과 판(card)은 build_raiden_ghost.mjs 도 쓴다.
+// 라이덴의 날에 도는 번개(부위 volt)의 모델과 텍스처. build_raiden_rig.mjs 가 --resourcepack 과 함께 부른다(buildVolt). 붓(Rng, jag, Canvas)과 판(card)은 build_raiden_ghost.mjs 도, 두 가지 그림(crawl, coil)은 2페이즈의 raiden2_volt.mjs 도 쓴다.
 //
 // 틀은 창의 것 그대로다: 원점 = 자루 한가운데, +Y = 창끝 쪽(날 뿌리 .56, 끝 1.6), +Z = 날이 선 쪽, +X = 넓적한 옆면, 단위 블록. 리그는 volt 에 창과 똑같은 변환을 보내고 배율만 SCALE 로 한다
 // (모델은 원점에서 1.5블록까지만 닿는데 lance 는 5.1 까지 나간다).
@@ -65,14 +65,15 @@ export function card(o, x, y, uv, scale, two = true) {
 
 // ---- 세 그림 ------------------------------------------------------------------------------------------------------------------------------------------------------
 // 단계마다 한 장의 시트. cells: {이름: [가로, 세로(텍셀)]} 를 한 줄로 놓는다. draw(붓판, 칸 -> 그 칸의 [x0, y0, x1, y1], k) 가 k 번째 그림을 그린다. cards(칸 -> uv) 가 판들을 준다. order: [[그림, 틱], …] 불규칙한 차례
-const PX = 64, PL = 60, TWIST = 38, bend = (j, h, y0) => (j === 0 ? 1 : j === 1 ? -1 : 0) * mid(y0 + h / PX) * PX;                                                                                              // 1블록의 텍셀 수: 날 둘레, lance
+const PX = 64, PL = 60, TWIST = 38;                                                                                              // 1블록의 텍셀 수: 날 둘레, lance
 const up = [0, 1, 0], at = (deg, r) => [Math.cos(deg * D) * r, 0, Math.sin(deg * D) * r];
 // 축을 지나는 판: 각도 deg 쪽으로 반 폭 hw, y0 ~ y1. off: 판의 앞쪽으로 이만큼 띄운다(날의 옆면 바로 앞)
 const upright = (deg, hw, y0, y1, uv, off = 0) => { const x = at(deg, hw), n = unit(cross(x, up)); return card(add([0, (y0 + y1) / 2, 0], mul(n, off)), x, [0, (y1 - y0) / 2, 0], uv, SCALE); };
 
 // 날의 가운데 줄(창의 틀에서 z)과 반 폭: raiden_spear.mjs 의 날은 가볍게 휘어서 자루의 축보다 날 쪽에 있다. 넓적한 면 앞의 판에서 줄기는 이 줄을 따라 날을 넘나든다
-const BEND = [[.3, 0], [.56, .010], [.7, .024], [.9, .040], [1.1, .049], [1.3, .035], [1.45, .004], [1.6, -.035], [1.9, -.12]], mid = y => { const i = Math.max(1, Math.min(BEND.length - 1, BEND.findIndex(b => b[0] >= y) < 0 ? BEND.length - 1 : BEND.findIndex(b => b[0] >= y))), [a, p] = BEND[i - 1], [b, q] = BEND[i]; return p + (q - p) * Math.max(0, Math.min(1, (y - a) / (b - a))); };
-const LOW = {y0: .30, y1: 1.80, hw: .1875}, HIGH = {y0: .25, y1: 2.0, hw: .5}, LY = 1.42;
+export const line = L => y => { const i = Math.max(1, Math.min(L.length - 1, L.findIndex(b => b[0] >= y) < 0 ? L.length - 1 : L.findIndex(b => b[0] >= y))), [a, p] = L[i - 1], [b, q] = L[i]; return p + (q - p) * Math.max(0, Math.min(1, (y - a) / (b - a))); };      // [[y, 값], …] 을 잇는 꺾은 줄
+const mid = line([[.3, 0], [.56, .010], [.7, .024], [.9, .040], [1.1, .049], [1.3, .035], [1.45, .004], [1.6, -.035], [1.9, -.12]]);
+const LY = 1.42;
 // 찌르기 앞의 번개. end · half: 줄기 셋이 끝나는 높이와 반 두께(뿌리, 끝. 텍셀)이고, 그림마다 셋이 판 셋을 돌아가며 맡는다. forks · last: 줄기마다의 곁가지 수와 가지가 나는 마지막 자리(길이의 몫). wild: 길 전체의 휨.
 // side: 벌어지는 가지의 굵기의 배수. pairs: 벌어지는 가지의 짝들, stars: 축에 가로놓인 판 [높이, 칸, 반 변]
 function thrust({y1, end, half, forks, last, wild, side: thick, pairs, stars = []}) {
@@ -94,30 +95,36 @@ function thrust({y1, end, half, forks, last, wild, side: thick, pairs, stars = [
       stars.forEach(([y, n, r], i) => { const w = (i & 1 ? -TWIST : TWIST) * D; out.push(card([0, y, 0], mul(at(35 * i, 1), r), mul(add(mul(at(35 * i + 90, 1), Math.cos(w)), mul(up, Math.sin(w))), r), uv(n), SCALE)); }); return out; },
   };
 }
+// 날을 타는 두 그림. o: px 1블록의 텍셀 수, y0 ~ y1 판이 덮는 높이, hw 판의 반 폭, lean 판마다의 줄기가 따르는 가운데 줄(높이 -> 옆으로 얼마), from · to 판마다 줄기의 두 끝, depth 꺾임의 잘기, cards(칸 -> uv) 판들
+const cellsOf = ({px, y0, y1, hw, lean}) => Object.fromEntries(lean.map((_, j) => ['abcd'[j], [Math.round(2 * hw * px), Math.round((y1 - y0) * px)]]));
+export const crawl = o => { const {px, y0, lean, from, to, depth = 4, cards} = o, bend = (j, h) => lean[j](y0 + h / px) * px; return {
+  n: 12, cells: cellsOf(o), order: [[0, 1], [1, 1], [2, 2], [3, 1], [6, 1], [7, 1], [5, 1], [4, 2], [8, 1], [9, 1], [10, 1], [11, 2], [2, 1], [3, 1], [7, 2], [1, 1], [9, 1], [5, 1]], cards,
+  // 한 줄기가 네 그림에 걸쳐 기어오른다: 길은 그대로이고 보이는 토막이 위로 간다
+  draw(cv, box, k) { lean.forEach((_, j) => {
+    const B = box('abcd'[j]), go = k + j * 2, run = Math.floor(go / 4) % 3, step = go % 4, rnd = Rng(4100 + run * 37 + j * 911), X = v => (B[0] + B[2]) / 2 + v * px, Y = v => B[3] - (v - y0) * px, P = jag([X(rnd(-.03, .03)), Y(from[j])], [X(rnd(-.02, .02)), Y(to[j])], .26, rnd, depth, .05).map(([x, y]) => [x + bend(j, B[3] - y), y]), N = P.length - 1, u0 = [-.05, .12, .34, .58][step], u1 = [.46, .68, .90, 1.05][step];
+    const f = P.map((_, i) => { const u = i / N; return u < u0 || u > u1 ? 0 : Math.min(1, (u - u0) / .16 + .1, (u1 - u) / .07 + .25); }), r2 = Rng(9000 + k * 131 + j * 17);
+    cv.stroke(P.map(([x, y]) => [x + r2(-.5, .5), y]), P.map((_, i) => .42 + .22 * f[i]), 1, 1, f, B);
+    // 앞 끝에서 갈라지는 아주 짧은 가지 하나
+    const i = Math.max(1, Math.min(N - 1, Math.round(Math.min(.97, u1 - .06) * N))), g = r2() < .5 ? -1 : 1, q = jag(P[i], [P[i][0] + g * r2(3, 5.5), P[i][1] - r2(2, 6)], .2, r2, 2); cv.stroke(q, taper(q.length, .45, .3), .95, .95, null, B); }); cv.flesh(); },
+}; };
+// leap: 튀는 가지가 나는 높이(y 에서 h 만큼), 옆으로 reach, 위로 rise, 가장 높은 곳 top
+export const coil = o => { const {px, y0, lean, from, to, depth = 4, leap, cards} = o, bend = (j, h) => lean[j](y0 + h / px) * px; return {
+  n: 12, cells: cellsOf(o), order: [[0, 1], [1, 1], [2, 1], [6, 2], [7, 1], [3, 1], [4, 1], [5, 2], [10, 1], [11, 1], [8, 1], [9, 1], [1, 1], [2, 2], [7, 1], [8, 1], [4, 1], [5, 1], [0, 2], [11, 1]], cards,
+  // 판마다 날을 감는 줄기 하나와 튀는 가지 하나. 가지는 두 그림을 산다: 처음에는 온전하고, 다음에는 바깥쪽부터 꺼져 뿌리 쪽만 이어진 줄로 남는다(점선으로 흩어지지 않는다)
+  draw(cv, box, k) { lean.forEach((_, j) => {
+    const B = box('abcd'[j]), X = v => (B[0] + B[2]) / 2 + v * px, Y = v => B[3] - (v - y0) * px, r = Rng(5200 + k * 101 + j * 7919), main = jag([X(r(-.05, .05)), Y(from[j])], [X(r(-.03, .03)), Y(to[j])], .26, r, depth, .055).map(([x, y]) => [x + bend(j, B[3] - y), y]);
+    for (const age of [1, 0]) {
+      const n = (k - age + 12) % 12, q = Rng(6100 + n * 389 + j * 53), y = leap.y + ((n * 5 + j * 3) % 8 + q(0, 1)) / 8 * leap.h, g = (n >> 1 ^ j) & 1 ? 1 : -1, reach = q(...leap.reach), rise = q(...leap.rise), x0 = bend(j, (y - y0) * px) / px, P = jag([X(x0 + g * .02), Y(y)], [X(x0 + g * (.03 + reach)), Y(Math.min(leap.top, y + rise))], .26, q, 3, .14), N = P.length - 1;
+      if (age) { const Q = P.slice(0, Math.max(3, Math.ceil(N * .6) + 1)); cv.stroke(Q, taper(Q.length, .52, .30, .3), 1, .95, null, B); continue; }
+      cv.stroke(P, taper(N + 1, .62, .36, .2), 1, 1, null, B); const i = Math.round(N * q(.35, .6)), z = jag(P[i], [P[i][0] + g * q(2, 6), P[i][1] + (rise > .14 ? 1 : -1) * q(7, 13)], .16, q, 2); cv.stroke(z, taper(z.length, .44, .26), .95, .95, null, B); }
+    cv.stroke(main, main.map((_, i) => .60 + .22 * Math.sin(i * .9 + k * 2 + j)), 1, 1, main.map((_, i) => Math.min(1, i / 3 + .2, (main.length - 1 - i) / 3 + .2)), B); }); cv.flesh(); },
+}; };
+const LOW = {y0: .30, y1: 1.80, hw: .1875}, HIGH = {y0: .25, y1: 2.0, hw: .5}, both = y => -mid(y), none = () => 0;
 const LEVEL = {
-  low: {
-    n: 12, cells: {a: [24, 96], b: [24, 96], c: [24, 96]}, order: [[0, 1], [1, 1], [2, 2], [3, 1], [6, 1], [7, 1], [5, 1], [4, 2], [8, 1], [9, 1], [10, 1], [11, 2], [2, 1], [3, 1], [7, 2], [1, 1], [9, 1], [5, 1]],
-    // 한 줄기가 네 그림에 걸쳐 기어오른다: 길은 그대로이고 보이는 토막이 위로 간다
-    draw(cv, box, k) { ['a', 'b', 'c'].forEach((n, j) => {
-      const B = box(n), go = k + j * 2, run = Math.floor(go / 4) % 3, step = go % 4, rnd = Rng(4100 + run * 37 + j * 911), X = v => (B[0] + B[2]) / 2 + v * PX, Y = v => B[3] - (v - LOW.y0) * PX, P = jag([X(rnd(-.03, .03)), Y(.36)], [X(rnd(-.02, .02)), Y(1.66)], .26, rnd, 4, .05).map(([x, y]) => [x + bend(j, B[3] - y, LOW.y0), y]), N = P.length - 1, u0 = [-.05, .12, .34, .58][step], u1 = [.46, .68, .90, 1.05][step];
-      const f = P.map((_, i) => { const u = i / N; return u < u0 || u > u1 ? 0 : Math.min(1, (u - u0) / .16 + .1, (u1 - u) / .07 + .25); }), r2 = Rng(9000 + k * 131 + j * 17);
-      cv.stroke(P.map(([x, y]) => [x + r2(-.5, .5), y]), P.map((_, i) => .42 + .22 * f[i]), 1, 1, f, B);
-      // 앞 끝에서 갈라지는 아주 짧은 가지 하나
-      const i = Math.max(1, Math.min(N - 1, Math.round(Math.min(.97, u1 - .06) * N))), g = r2() < .5 ? -1 : 1, q = jag(P[i], [P[i][0] + g * r2(3, 5.5), P[i][1] - r2(2, 6)], .2, r2, 2); cv.stroke(q, taper(q.length, .45, .3), .95, .95, null, B); }); cv.flesh(); },
-    cards: uv => [upright(90, LOW.hw, LOW.y0, LOW.y1, uv('a'), .036), upright(-90, LOW.hw, LOW.y0, LOW.y1, uv('b'), .036), upright(0, LOW.hw, LOW.y0, LOW.y1, uv('c'))],
-  },
-  high: {
-    n: 12, cells: {a: [64, 112], b: [64, 112], c: [64, 112], d: [64, 112]}, order: [[0, 1], [1, 1], [2, 1], [6, 2], [7, 1], [3, 1], [4, 1], [5, 2], [10, 1], [11, 1], [8, 1], [9, 1], [1, 1], [2, 2], [7, 1], [8, 1], [4, 1], [5, 1], [0, 2], [11, 1]],
-    // 판마다 날을 감는 줄기 하나와 튀는 가지 하나. 가지는 두 그림을 산다: 처음에는 온전하고, 다음에는 바깥쪽부터 꺼져 뿌리 쪽만 이어진 줄로 남는다(점선으로 흩어지지 않는다)
-    draw(cv, box, k) { ['a', 'b', 'c', 'd'].forEach((n, j) => {
-      const B = box(n), X = v => (B[0] + B[2]) / 2 + v * PX, Y = v => B[3] - (v - HIGH.y0) * PX, r = Rng(5200 + k * 101 + j * 7919), main = jag([X(r(-.05, .05)), Y(j < 2 ? .40 : .52)], [X(r(-.03, .03)), Y(1.68)], .26, r, 4, .055).map(([x, y]) => [x + bend(j, B[3] - y, HIGH.y0), y]);
-      for (const age of [1, 0]) {
-        const n = (k - age + 12) % 12, q = Rng(6100 + n * 389 + j * 53), y = .60 + ((n * 5 + j * 3) % 8 + q(0, 1)) / 8 * .95, g = (n >> 1 ^ j) & 1 ? 1 : -1, reach = q(.20, .38), rise = q(-.06, .34), x0 = bend(j, (y - HIGH.y0) * PX, HIGH.y0) / PX, P = jag([X(x0 + g * .02), Y(y)], [X(x0 + g * (.03 + reach)), Y(Math.min(1.95, y + rise))], .26, q, 3, .14), N = P.length - 1;
-        if (age) { const Q = P.slice(0, Math.max(3, Math.ceil(N * .6) + 1)); cv.stroke(Q, taper(Q.length, .52, .30, .3), 1, .95, null, B); continue; }
-        cv.stroke(P, taper(N + 1, .62, .36, .2), 1, 1, null, B); const i = Math.round(N * q(.35, .6)), z = jag(P[i], [P[i][0] + g * q(2, 6), P[i][1] + (rise > .14 ? 1 : -1) * q(7, 13)], .16, q, 2); cv.stroke(z, taper(z.length, .44, .26), .95, .95, null, B); }
-      cv.stroke(main, main.map((_, i) => .60 + .22 * Math.sin(i * .9 + k * 2 + j)), 1, 1, main.map((_, i) => Math.min(1, i / 3 + .2, (main.length - 1 - i) / 3 + .2)), B); }); cv.flesh(); },
-    cards: uv => [upright(90, HIGH.hw, HIGH.y0, HIGH.y1, uv('a'), .036), upright(-90, HIGH.hw, HIGH.y0, HIGH.y1, uv('b'), .036), upright(28, HIGH.hw, HIGH.y0, HIGH.y1, uv('c')), upright(-28, HIGH.hw, HIGH.y0, HIGH.y1, uv('d'))],
-  },
+  low: crawl({px: PX, ...LOW, lean: [mid, both, none], from: [.36, .36, .36], to: [1.66, 1.66, 1.66],
+    cards: uv => [upright(90, LOW.hw, LOW.y0, LOW.y1, uv('a'), .036), upright(-90, LOW.hw, LOW.y0, LOW.y1, uv('b'), .036), upright(0, LOW.hw, LOW.y0, LOW.y1, uv('c'))]}),
+  high: coil({px: PX, ...HIGH, lean: [mid, both, none, none], from: [.40, .40, .52, .52], to: [1.68, 1.68, 1.68, 1.68], leap: {y: .60, h: .95, reach: [.20, .38], rise: [-.06, .34], top: 1.95},
+    cards: uv => [upright(90, HIGH.hw, HIGH.y0, HIGH.y1, uv('a'), .036), upright(-90, HIGH.hw, HIGH.y0, HIGH.y1, uv('b'), .036), upright(28, HIGH.hw, HIGH.y0, HIGH.y1, uv('c')), upright(-28, HIGH.hw, HIGH.y0, HIGH.y1, uv('d'))]}),
   // 가지의 짝: [각도, 뿌리의 높이, 앞으로 1에 옆으로 얼마, 반 길이]
   lance: thrust({y1: 5.02, end: [4.94, 4.5, 3.8], half: [[1.75, .85], [1.3, .65], [1.05, .55]], forks: 4, last: .86, wild: .05, side: 1.2,
     pairs: [[20, 1.56, .55, .6], [140, 1.66, .50, .6], [262, 1.86, .46, .6], [75, 2.35, .66, .55], [200, 2.85, .72, .5], [320, 3.35, .72, .5]]}),
@@ -126,8 +133,8 @@ const LEVEL = {
 };
 
 // 시트 한 벌: {w, h, n, px(그림들을 아래로 이은 것), order, elements}
-export function level(name) {
-  const L = LEVEL[name], names = Object.keys(L.cells), x = {}, y = {}; let cx = 0, h = 0, w = 0;
+export function sheet(L) {
+  const names = Object.keys(L.cells), x = {}, y = {}; let cx = 0, h = 0, w = 0;
   // 높은 칸부터 한 줄로, 그 뒤의 낮은 칸들은 위아래로 포갠다
   for (const n of names) { const [a, b] = L.cells[n], top = Math.max(...names.map(q => L.cells[q][1])); if (b === top || !h) { x[n] = cx; y[n] = 0; cx += a; h = Math.max(h, b); w = cx; } else { let col = names.find(q => x[q] !== undefined && x[q] >= w - a && y[q] + L.cells[q][1] + b <= h && L.cells[q][1] !== top && !names.some(z => x[z] === x[q] && y[z] >= y[q] + L.cells[q][1])); if (col) { x[n] = x[col]; y[n] = y[col] + L.cells[col][1]; } else { x[n] = w; y[n] = 0; w += a; } } }
   const W = Math.ceil(w / 16) * 16, H = Math.ceil(h / 16) * 16, frames = Array.from({length: L.n}, (_, k) => { const cv = new Canvas(W, H); L.draw(cv, n => [x[n], y[n], x[n] + L.cells[n][0], y[n] + L.cells[n][1]], k);
@@ -141,13 +148,19 @@ export const itemFile = (model, tint = CARD) => ({model: {type: 'minecraft:model
 export function atlas(rp, ids, gone = []) { const f = path.join(rp, 'assets/minecraft/atlases/items.json'), a = JSON.parse(fs.readFileSync(f, 'utf8')), was = JSON.stringify(a); a.sources = a.sources.filter(s => !gone.includes(s.resource)); a.sources.push(...ids.filter(id => !a.sources.some(s => s.resource === id)).map(resource => ({type: 'minecraft:single', resource}))); if (JSON.stringify(a) !== was) fs.writeFileSync(f, JSON.stringify(a, null, 2) + '\n'); }
 export const save = (f, x) => { fs.mkdirSync(path.dirname(f), {recursive: true}); const b = Buffer.isBuffer(x) ? x : Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)); if (!fs.existsSync(f) || !fs.readFileSync(f).equals(b)) fs.writeFileSync(f, b); };
 
+// 시트 s 를 그림 · 모델 · 아이템으로 적는다: rlk:<dir>/<name>. models: {이름: 판들} 이면 한 그림을 나눠 쓰는 모델 여럿
+export function write(rp, dir, name, s, models = {[name]: s.elements}) {
+  const A = path.join(rp, 'assets/rlk'), id = `rlk:${dir}/${name}`, t = path.join(A, `textures/${dir}/${name}.png`);
+  save(t, png(s.w, s.h * s.n, s.px)); save(t + '.mcmeta', {animation: {frametime: 1, width: s.w, height: s.h, frames: s.order.map(([index, time]) => (time === 1 ? index : {index, time}))}});
+  for (const [m, elements] of Object.entries(models)) { save(path.join(A, `models/item/${dir}/${m}.json`), {textures: {0: id, particle: id}, elements}); save(path.join(A, `items/${dir}/${m}.json`), itemFile(`rlk:item/${dir}/${m}`)); }
+  return id;
+}
+
 export function buildVolt(rp) {
   const A = path.join(rp, 'assets/rlk'), ids = [], say = [];
   for (const l of [...LEVELS, 'lance_near']) {
     if (l === 'off') { save(path.join(A, 'items/raiden/volt/off.json'), {model: {type: 'minecraft:empty'}}); continue; }
-    const s = level(l), id = `rlk:raiden/volt/${l}`, t = path.join(A, `textures/raiden/volt/${l}.png`); ids.push(id);
-    save(t, png(s.w, s.h * s.n, s.px)); save(t + '.mcmeta', {animation: {frametime: 1, width: s.w, height: s.h, frames: s.order.map(([index, time]) => (time === 1 ? index : {index, time}))}});
-    save(path.join(A, `models/item/raiden/volt/${l}.json`), {textures: {0: id, particle: id}, elements: s.elements}); save(path.join(A, `items/raiden/volt/${l}.json`), itemFile(`rlk:item/raiden/volt/${l}`));
+    const s = sheet(LEVEL[l]); ids.push(write(rp, 'raiden/volt', l, s));
     say.push(`${l} ${s.elements.length} cards, ${s.w}x${s.h} x ${s.n}, a round of ${s.order.reduce((a, o) => a + o[1], 0)} ticks`);
   }
   atlas(rp, ids); console.log(`volt: ${say.join('; ')}`);

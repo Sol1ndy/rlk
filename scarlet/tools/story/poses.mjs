@@ -3,12 +3,15 @@
 //                                                        so does a clip whose file does not load just now. Run it again whenever a clip has changed.
 // The joints come out of the same code the rigs are built with. Every point is [r, u, f] in blocks from the figure's place: to its right, up, ahead of where the place looks (홍련's place is her body, which the scene moves).
 //   head (its middle)  eye (between the eyes)  look (the way the face looks: a unit vector)  neck  chest  pelvis  hand_l hand_r (where a hand grips)  foot_l foot_r (the sole)
-//   홍련: guard, tip of her sword, wherever it is (in the hand; in the scabbard; where the hand is when it has left her)      라이덴: tip (of the blade), butt of the spear      the player: pin (the hairpin's middle)
+//   홍련: guard, tip of her sword, wherever it is (in the hand; in the scabbard; where the hand is when it has left her)      라이덴: tip (of the blade), butt of the spear; in the armour (the clips p2_*) of the glaive (both in the
+//   fist as long as it is not there), and fist elbow shoulder sode of the giant arm (sode: the middle of its pauldron), palm_l palm_r of the great hands, stick1 stick2 palm3 of the thin arms (head of the stick, hand), halo crest top of the
+//   ring (its middle, its highest place, the middle of the uppermost drum)      the player: pin (the hairpin's middle), guard and tip of the sword (as if it were in the hand)
 // {figure: {clip: {len, todo (nobody has written it: it stands still), <joint>: [[r, u, f] of tick 0, 1, … len]}}}. The tool stays out of the pack's zip, as all of tools/.
 import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const OUT = fileURLToPath(new URL('./poses.json', import.meta.url));
 const FACE = .14, FRONT = .25, CHEST = .28;                 // the eyes of all five skins are painted so high over the chin, on the front of the head; the chest is taken so far below the neck
+const CREST = [0, 1.55, 0], SODE = [0, -.45, .1];           // places on her armour, each in the frame of its part: the ring between its horns, the middle of the pauldron
 const PIN = [0, .34, .32];                                  // the hairpin at the back of the head (over the neck, behind it): the middle between the three skins, which are .06 apart from it
 
 // one tick of a figure whose parts are {t, q} in a frame with y up: `st` turns a vector of that frame into [r, u, f], `ahead` = +1 / -1: which way of its z is ahead
@@ -28,7 +31,7 @@ const MAKE = {
       for (let t = 0; t <= c.len; t++) {
         const s = L.solve(tr.sample(t), t, (c.cuts || []).includes(t) ? null : hist), f = L.frames(s.pose), p = L.points(s.pose);
         hist = s.hist;
-        out.push({...body({head: f.head, chestQ: f.body.q, pelvis: L.A(p.hip), hand: {l: L.A(p.hand_l), r: L.A(p.hand_r)}, foot: {l: L.A(p.foot_l), r: L.A(p.foot_r)}}, kit), pin: L.A(L.add(f.head.t, L.rot(f.head.q, PIN)))});
+        out.push({...body({head: f.head, chestQ: f.body.q, pelvis: L.A(p.hip), hand: {l: L.A(p.hand_l), r: L.A(p.hand_r)}, foot: {l: L.A(p.foot_l), r: L.A(p.foot_r)}}, kit), pin: L.A(L.add(f.head.t, L.rot(f.head.q, PIN))), guard: p.guard, tip: p.tip});
       }
       return out;
     }}));
@@ -64,13 +67,21 @@ const MAKE = {
         return {...body({head: o.head, chestQ: o.torso.q, pelvis: o.pelvis.t, hand: {l: A.hand_l, r: A.hand_r}, foot: {l: sole('shin_l'), r: sole('shin_r')}}, kit), ...sword}; });
     }}));
   },
-  async rd() {
-    const {CLIPS, points} = await import('../raiden/raiden_clips.mjs'), {SK} = await import('../raiden/raiden_rig.mjs'), {add, qr} = await import('../raiden/raiden_kit.mjs');
-    const kit = {add, rot: qr, st: v => [-v[0], v[1], v[2]], ahead: 1};
-    return Object.keys(CLIPS).filter(n => n.startsWith('op_')).map(name => ({name, len: CLIPS[name].len, todo: CLIPS[name].todo, ticks: () => Array.from({length: CLIPS[name].len + 1}, (_, t) => {
-      const o = CLIPS[name].sample(t), p = points(o), sole = n => add(o[n].t, qr(o[n].q, [0, -SK.shin, 0]));
-      return {...body({head: o.head, chestQ: o.torso.q, pelvis: o.pelvis.t, hand: {l: p.hand_l, r: p.hand_r}, foot: {l: sole('shin_l'), r: sole('shin_r')}}, kit), tip: kit.st(p.tip), butt: kit.st(p.butt)};
+  async rd(only) {                                             // (each of her two rigs is loaded only if a clip of it is asked for: 7 s and 3 s)
+    const {SK} = await import('../raiden/raiden_rig.mjs'), {add, qr} = await import('../raiden/raiden_kit.mjs'), kit = {add, rot: qr, st: v => [-v[0], v[1], v[2]], ahead: 1}, st = kit.st;
+    const p2 = n => n.startsWith('p2_'), asked = f => !only.length || only.some(n => f(n)), known = f => Object.keys(read().rd || {}).filter(f).map(name => ({name}));
+    const list = (CLIPS, names, more) => names.map(name => ({name, len: CLIPS[name].len, todo: CLIPS[name].todo, ticks: () => Array.from({length: CLIPS[name].len + 1}, (_, t) => {
+      const o = CLIPS[name].sample(t), on = (n, v) => add(o[n].t, qr(o[n].q, v.map((x, i) => x * o[n].s[i])));
+      return {...body({head: o.head, chestQ: o.torso.q, pelvis: o.pelvis.t, hand: {l: on('fore_l', [0, -.33, 0]), r: on('fore_r', [0, -.33, 0])}, foot: {l: on('shin_l', [0, -SK.shin, 0]), r: on('shin_r', [0, -SK.shin, 0])}}, kit), ...more(o, on)};
     })}));
+    let one, two;
+    if (asked(n => !p2(n))) { const {CLIPS, points} = await import('../raiden/raiden_clips.mjs'); one = list(CLIPS, Object.keys(CLIPS).filter(n => n.startsWith('op_')), o => { const p = points(o); return {tip: st(p.tip), butt: st(p.butt)}; }); }
+    if (asked(p2)) {
+      const {CLIPS2, points2} = await import('../raiden/raiden2_clips.mjs'), D = new URL('./clips/', import.meta.url), names = fs.readdirSync(D).filter(f => f.endsWith('.json')).flatMap(f => Object.keys(JSON.parse(fs.readFileSync(new URL(f, D), 'utf8')).rd || {})).filter(p2);
+      two = list(CLIPS2, names, (o, on) => { const p = points2(o); return {tip: st(p.tip), butt: st(p.butt), fist: st(p.fist), palm_l: st(p.palm_l), palm_r: st(p.palm_r), stick1: st(p.stick1), stick2: st(p.stick2), palm3: st(p.palm3), top: st(p.top),
+        halo: st(o.halo.t), crest: st(on('halo', CREST)), sode: st(on('g_sode', SODE)), shoulder: st(o.g_upper.t), elbow: st(o.g_fore.t)}; });
+    }
+    return [...(one || known(n => !p2(n))), ...(two || known(p2))];
   },
 };
 
@@ -78,11 +89,11 @@ const args = process.argv.slice(2), figures = args.filter(a => a in MAKE), only 
 const read = () => (fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {});
 const made = {}, old = read();
 for (const who of figures.length ? figures : Object.keys(MAKE)) {
-  const all = await MAKE[who](), done = made[who] = {_all: all.map(c => c.name)};
+  const all = await MAKE[who](only), done = made[who] = {_all: all.map(c => c.name)};
   for (const c of all) {
     if (only.length && !only.includes(c.name)) continue;
     if (c.todo && old[who]?.[c.name] && !old[who][c.name].todo && old[who][c.name].len === c.len) { console.log(`${who} ${c.name}: its file does not load, the old poses stay`); continue; }
-    const rows = c.ticks();
+    const rows = await c.ticks();
     done[c.name] = {len: c.len, ...(c.todo ? {todo: 1} : {}), ...Object.fromEntries(Object.keys(rows[0]).map(k => [k, rows.map(o => o[k].map(r3))]))};
   }
 }

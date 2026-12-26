@@ -1175,8 +1175,8 @@ def design(G):
         spark(T(0, '', 3, 'r_chip_0', 7, 'r_chip_1', 13), (0, 1.4, 1.9), 5.2, to=[(4, 3, 6.4, 0.3), (7, 6, 7.4, 0.2)], near=0.6),
         spark(T(0, '', 3, 'r_ember_0', 9, 'r_ember_1', 18), (0.1, 1.5, 1.9), 4.8, to=[(4, 5, 5.4, 0.9), (9, 9, 6.0, 2.0)], near=0.7),
         spark(T(0, '', 4, 'r_ember_0', 11, 'r_ember_1', 19), (-0.3, 1.1, 0.7), 3.4, 180, to=[(5, 6, 3.8, 0.7), (11, 8, 4.2, 1.6)])],
-       particles=[ember((0, 0.4, 1.9), (1.6, 0.4, 1.6), 1.3, 40, 0.2),
-                  'particle minecraft:block{block_state:"minecraft:pink_petals"} ^ ^0.3 ^1.9 1.2 0.3 1.2 0.35 60 force @a[tag=player]'],
+       particles=G.flakes(ember((0, 0.4, 1.9), (1.6, 0.4, 1.6), 1.3, 40, 0.2),
+                          'particle minecraft:block{block_state:"minecraft:pink_petals"} ^ ^0.3 ^1.9 1.2 0.3 1.2 0.35 60 force @a[tag=player]'),
        sounds=[snd('entity.generic.explode', 0.6, 0.8), snd('entity.ravager.step', 0.9, 0.6), snd('item.mace.smash_ground_heavy', 0.7, 0.8),
                snd('item.trident.thunder', 0.8, 0.9), snd('block.anvil.land', 0.5, 0.6), snd('entity.player.attack.strong', 1.8, 0.5),
                snd('entity.lightning_bolt.impact', 0.5, 1.1), snd('entity.generic.big_fall', 0.8, 0.7)])

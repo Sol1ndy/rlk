@@ -1,8 +1,8 @@
 # 라이덴 · 홍련 전투 팩 (rlk · `scarlet/`)
 
 `roguelike/` 를 복사해 전투의 뼈대만 남기고, 이야기 하나로 이어지는 두 보스전을 넣은 데이터팩. 마인크래프트 26.3(포맷 121).
-오프닝 컷신 → 홍련과 함께 걷는 길 → 일심정토로 통하는 문 → **라이덴 1페이즈**(모듈 `boss/raiden`, 경기장 `rd_plane`) → 문 뒤로 열린 길 → **홍련**(모듈 `boss/scarlet`, 경기장 `hr_field`) → 클리어.
-라이덴의 싸움은 지금 1페이즈(체력 100 ~ 60 %)까지다. 2 · 3페이즈는 모델만 있고(11.11절) 싸움은 아직 없다.
+오프닝 컷신 → 홍련과 함께 걷는 길 → 일심정토로 통하는 문 → **라이덴 1 · 2페이즈**(모듈 `boss/raiden`, 경기장 `rd_plane`) → 문 뒤로 열린 길 → **홍련**(모듈 `boss/scarlet`, 경기장 `hr_field`) → 클리어.
+라이덴의 싸움은 지금 2페이즈까지다: 1페이즈(체력 100 ~ 60 %)와, 갑주를 입고 체력은 60 % 에 멈춘 채 북 다섯의 실드로 싸우는 2페이즈. 3페이즈는 모델만 있고(11.11절) 싸움은 아직 없다.
 네임스페이스는 그대로 `rlk` 다(두 팩을 한 월드에 함께 넣지 않는다). 사용자가 정한 처음의 범위(홍련 한 판)는 `roguelike/tools/dev/plan/split/hr_split.md`.
 이 팩은 `roguelike/` 에 기대지 않는다(생성기 · 시험 도구 포함). `roguelike/` 는 이 팩 때문에 바뀌지 않는다.
 새 월드에 넣으면 맵(야생 골짜기 + 홍련의 경기장 + 일심정토: `tools/dev/plan/split/map.md`)을 짓고, 흐름(`flow/`, 11절)이 설정 → 오프닝(11.12절) →
@@ -27,10 +27,13 @@
   - 균형치는 퍼펙트 패링과 베타 스킬 「쿼드러플렛」이 한 칸씩, 버스트 스킬 「라이징 브레이크」가 두 칸 깎는다(폭발 · 반응 몫 없음). `bal/hit` 은 그대로 부를 수 있다.
   - 퍼펙트 패링 보상(스킬 쿨 −1초)은 훅 `rlk:player/def/hook/pp_reward` 가 되었다. 지금은 베타 에너지를 준다(3.1절).
 
-그 위에 새로 만든 것은 이야기의 장면 다섯(`story/`, 11.12절)과 함께 걷는 홍련(`flow/cp/`), 일심정토(경기장 `rd_plane`)와 그리로 통하는 문(`field/door/`), 라이덴의 싸움이다. 라이덴의 싸움에서
+그 위에 새로 만든 것은 이야기의 장면 여섯(`story/`, 11.12절)과 함께 걷는 홍련(`flow/cp/`), 일심정토(경기장 `rd_plane`)와 그리로 통하는 문(`field/door/`), 라이덴의 싸움이다. 라이덴의 싸움에서
 
-- 있는 것: **1페이즈(체력 100 ~ 60 %)**. 본체가 창과 보랏빛 번개로 싸우는 패턴 열, 균형치 · 그로기 · 넉다운. 순간이동으로 거리를 벌리고 좁히며, 번개 창과 바닥을 달리는 번개로 멀리서도 친다. 체력이 60 % 에 닿으면 창이 하늘로 튕기고 라이덴이 한쪽 무릎을 꿇는다. 화면이 어두워지고 플레이어는 문 앞으로 돌아온다(4절 · 11.1절).
-- 아직 없는 것: 2페이즈(번개 갑주를 입고 북 다섯의 실드로 싸운다. 체력은 60 % 에 멈춘다)와 3페이즈(60 ~ 0 %)의 싸움, 페이즈를 잇는 장면. 구상은 `tools/dev/plan/raiden/design.md` 다.
+- 있는 것: **1페이즈(체력 100 ~ 60 %)**. 본체가 창과 보랏빛 번개로 싸우는 패턴 열, 균형치 · 그로기 · 넉다운. 순간이동으로 거리를 벌리고 좁히며, 번개 창과 바닥을 달리는 번개로 멀리서도 친다.
+- 있는 것: **번개 갑주를 입는 장면**(이야기의 장면 c, 11.12절). 체력이 60 % 에 닿은 틱에 이어지고, 끝나면 암전 없이 2페이즈가 시작된다.
+- 있는 것: **2페이즈(체력은 60 % 에 멈춘다)**. 물 위에 떠서 언월도와 큰 두 손으로 싸운다. 등 뒤의 북 다섯이 실드다: 라이덴이 북을 한 마디 치고, 같은 마디로 타격이 온다. 맞춰 막은 타의 번개가 북으로 튕겨 가 가죽을 찢는다. 때려서는 북 하나의 절반까지만 찢어진다. 북과 북 사이에 다른 패턴 다섯 가운데 하나가 온다.
+  다섯째 북이 터지면 갑주가 내려앉아 번개가 되어 하늘로 돌아가고, 라이덴은 맨몸으로 무릎을 꿇는다. 화면이 어두워지고 플레이어는 문 앞으로 돌아온다(4절 · 11.1절).
+- 아직 없는 것: 3페이즈(60 ~ 0 %)의 싸움과 그리로 넘어가는 장면. 구상은 `tools/dev/plan/raiden/design.md` 다.
 
 ## 2. 남은 시스템과 폴더 (`data/rlk/function/`)
 
@@ -39,10 +42,10 @@
 | `mboss/` | 보스 엔진: 레지스트리(홍련 n 21 · 라이덴 n 22) · 시작 · 정리 · 타격 · 위험 지대 · 연출 카메라 · 시험 명령 | `build_mboss_core.py` |
 | `mboss/arena/`, `mboss/ar/` | 경기장 둘: 짓기 · 확인 · 겉모습 · 청크 고정. `hr_field`(n 5: 달밤 · 붉은 밤 · 어둠)의 은빛 억새밭 · 비석 · 장대숲은 `tools/mboss_arena_hr_field.py` 와 `tools/dev/plan/split/map.md` 14절, 일심정토 `rd_plane`(n 6)은 `tools/mboss_arena_rd_plane.py` 와 `map.md` 15절 | `build_mboss_arena.py` (`ar/` 는 core) |
 | `boss/scarlet/` | 홍련 모듈(패턴 · AI · 보호막 · 궁극기 · 컷신 · 엔딩) / `rig/` 리그 / `fx/` 효과 킷. 동작 · 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md` | `build_mboss_scarlet.py` / `build_scarlet_rig.mjs` / `build_mboss_hr_fx.py` |
-| `boss/raiden/` | 라이덴 모듈(1페이즈): `core/` 시작 · 매 틱 · 피해 · 넉다운 · 60 % 의 끝(`core/yield/` → `core/over`) / `core/blink/` 순간이동 / `ai/` 걷기와 고르기 / `p/<패턴>/` 패턴 열(발목 쓸기는 둘 `ankle1` `ankle2`) / `proj/` 날아가는 번개 창과 바닥을 달리는 번개 / `test/` 시험 / `rig/` 리그(부품 15개 · 날의 번개 · 그림자) / `ghost/` 순간이동의 허물 / `fx/` 번개 · 물결 · 불티 · 소리. 박자 · 이름 · 숫자의 표는 `tools/mboss_raiden/api.py`, 설계와 동작은 `tools/dev/plan/raiden/` 의 `design.md` · `motion.md` | `build_mboss_raiden.py` / `build_raiden_rig.mjs` / `build_raiden_ghost.mjs` / `build_raiden_fx.py` |
+| `boss/raiden/` | 라이덴 모듈. 두 페이즈가 함께 쓰는 것: `core/` 시작 · 매 틱 · 피해 · 넉다운 · 60 % 에서 장면 c 로(`core/yield/`) · 싸움을 거두기(`core/over`) / `core/blink/` 순간이동 / `p/<패턴>/` 패턴(1페이즈 열: 발목 쓸기는 둘 `ankle1` `ankle2`. 2페이즈 열: 북의 마디 `drum1` ~ `drum5` · `cuts` `blinks` `spears` `clap` `rings`) / `proj/` 날아가는 번개 창 · 바닥을 달리는 번개 · 퍼지는 고리 / `test/` 시험 / `fx/` 번개 · 물결 · 불티 · 소리(2페이즈의 것은 그 아래의 `p2`)<br>1페이즈: `ai/` 걷기와 고르기 / `rig/` 리그(부품 15개 · 날의 번개 · 그림자) / `ghost/` 순간이동의 허물<br>2페이즈: `p2/` 시작 · 매 틱 · 미끄러지기 · 빈틈 / `drum/` 북의 셈과 터짐 / `ai2/` 고르기 / `out/` 다섯째 북 뒤의 끝 / `rig2/` 갑주를 입은 리그(부품 31개 · 번개 3 · 그림자) / `ghost2/` 갑주째 사라질 때의 허물<br>박자 · 이름 · 숫자의 표는 `tools/mboss_raiden/` 의 `api.py`(1페이즈) · `api2.py`(2페이즈), 설계와 동작은 `tools/dev/plan/raiden/` 의 `design.md` · `motion.md` · `motion2.md` | `build_mboss_raiden.py` / `build_raiden_rig.mjs` · `build_raiden_rig2.mjs` / `build_raiden_ghost.mjs` · `build_raiden_ghost2.mjs` / `build_raiden_fx.py` |
 | `boss/test/` | 시험 별칭 `special` · `pattern` · `lock` · `kill` · `abort` · `stop` | `build_mboss_core.py` |
 | `raiden/` | 라이덴의 세 페이즈의 모델만 세우고 치우기(11.11절). 싸움은 위의 `boss/raiden/` 이다 | `tools/raiden/build_raiden.mjs` |
-| `story/` | 이야기의 장면 다섯(11.12절): 함께 쓰는 `go` · `tick` · `stop` … 과 장면마다의 폴더 `a` `b` `d` `g` `e` / `fx/` 장면의 효과(균열 · 번개 · 검기 · 물결 …) / `surf/` 일심정토의 하늘과 거울 같은 물, 문의 소용돌이가 걷히는 모습 | `build_story.py` / `build_story_fx.py` / `build_story_surf.py` |
+| `story/` | 이야기의 장면 여섯(11.12절): 함께 쓰는 `go` · `tick` · `stop` … 과 장면마다의 폴더 `a` `b` `d` `g` `e` `c` / `fx/` 장면의 효과(균열 · 번개 · 검기 · 물결 …) / `surf/` 일심정토의 하늘과 거울 같은 물, 문의 소용돌이가 걷히는 모습 | `build_story.py` / `build_story_fx.py` / `build_story_surf.py` |
 | `bossui/` | 보스의 이름 · 체력바와 그 아래의 게이지: 플레이어의 HUD 와 같은 네모, 숫자는 없다 | `build_bossbar.py` |
 | `bal/` | 균형치 · 그로기 | `build_balance.py` |
 | `player/key/` | 키의 층(3.5절): `rlk:tick` 이 플레이어의 일 가운데 가장 먼저 부른다. F 와 SPACE 를 누른 틱 · 누르고 있음을 점수로 낸다. 두 키를 읽는 곳은 모두 이 점수를 쓴다 | 손 |
@@ -77,7 +80,7 @@
 | 주는 피해: 보통 100 % | `#stOut tmp`(`diff/apply`) | 평타 · 스킬 모두, 그로기 보너스 뒤에 곱하고 반올림한다(`combat/apply_mods`). 진짜 피해(컷신의 체력 단계)에는 붙지 않는다 |
 | 평타 계수 1 ~ 4타 100 · 100 · 110 · 140 % | `char/load_cur` 의 `na1` ~ `na4` | `combat/strike` |
 | 홍련 체력 5049 · 공격 12 · `dmgMul` 135 % · `atkMul` 145 % | `tools/mboss_registry.json` | 보스 원피해 = 12 × 패턴 계수 × 135 % × 145 % |
-| 라이덴 체력 5300(1페이즈에서 깎는 것은 60 % 까지, 곧 2120) · 공격 · `dmgMul` · `atkMul` 은 홍련과 같음 | 같은 파일. 패턴 계수는 `tools/mboss_raiden/api.py` 의 `PCT` · `HITS` | 같은 식. 계수는 보통 난이도에서 한 타가 최대 체력의 3 ~ 9 % 가 되게 골랐다 |
+| 라이덴 체력 5300(1페이즈에서 깎는 것은 60 % 까지, 곧 2120) · 공격 · `dmgMul` · `atkMul` 은 홍련과 같음 | 같은 파일. 패턴 계수는 `tools/mboss_raiden/api.py` 의 `PCT` · `HITS`, 2페이즈는 `api2.py` 의 `PCT2` · `HITS2` | 같은 식. 계수는 보통 난이도에서 한 타가 최대 체력의 3 ~ 10 % 가 되게 골랐다 |
 
 기준은 홍련을 만나는 16레벨 캐릭터다(옛 레벨 곡선의 값). 예: 보스의 100 % 타격은 12 × 1.35 = 16, × 1.45 = 23, 방어 뒤 18, × 2.28 = 41 이다(보통).
 12-23d 에서 주는 피해와 받는 피해를 모두 1.5배로 올렸다(사용자: 「주는 피해와 받는 피해 모두 늘려. 50%정도」): 공격력 18 → 27(평타 · 스킬 모두), 받는 피해 100 → 150 %,
@@ -93,6 +96,7 @@
 12-22d 의 새 평타(4타, 한 바퀴의 초당 피해는 옛 2타와 같음)와 이동으로 다시 쟀다: 보통 플레이어 18판 7승(39 %), 잘하는 플레이어 6판 6승, 이긴 싸움의 길이 132 ~ 140초.
 진 11판은 모두 연격 때문이다(G1 실패 10 · G2 실패 1). 그래서 `atkMul` 은 145 그대로다.
 `player/stats` 는 `player/init` · `player/join/rejoin`(다시 접속) · `load`(접속 중인 플레이어)가 부른다. `#stHp` 를 바꾸고 `/reload` 하면 현재 체력도 같은 비율로 맞춘다.
+라이덴의 2페이즈가 시작될 때 플레이어의 체력이 가득 찬다(`boss/raiden/p2/begin`: 갑주를 입는 장면이 끝나는 틱에 한 번, 어느 난이도에서나). 에너지는 그대로 이어진다.
 위의 승률은 모두 스킬이 없던 때의 것이다. 베타 · 버스트 스킬이 생긴 뒤로는 다시 재지 않았다(10절).
 
 ### 3.1 베타 스킬 · 버스트 스킬 · 에너지 · 넉다운 (사용자 12-23)
@@ -167,7 +171,7 @@
 | `rlk:clash*` · `air_*` · `tilt_*` · `talk_*` · `fade_star` | 반격 장면과 엔딩: 부딪힌 칼의 빛 15가지, 하늘만 보이는 공중의 화면, 기울어진 화면, 대화의 공기, 칼이 흩어지는 별빛 | 컷신의 틱(`tools/post_fx/ending.py`) |
 | `rlk:play_moon` · `rlk:play_red` | 경기장에서 싸우는 동안의 색: 1페이즈는 등장 컷신의 밤(`cs0`), 2페이즈는 반격 장면 · 엔딩의 붉은 들판(`talk_soft.fsh`). 흐림은 없다. 앞길에서는 60틱에 걸쳐 그 색이 되고(`play_moon_in`), 걸어 나가면 걷힌다(`play_moon_out`) | `player/tick` → `view/post/grade` |
 | `rlk:air_red` | 장면의 끝이 거는 플레이의 색: 붉은 들판(`play_red` 와 같은 그림) | 컷신의 틱 |
-| `rlk:play_rd` · `rlk:op_air` | 일심정토의 색(같은 그림): 거기서 싸우는 동안(`play_rd`)과 그곳의 장면 a · e(`op_air`) | `player/tick` → `view/post/grade`(상자 x 192 ~ 367, y 190 ~ 250, z 352 ~ 527) · 장면의 틱, 층 `air` |
+| `rlk:play_rd` · `rlk:op_air` | 일심정토의 색(같은 그림): 거기서 싸우는 동안(`play_rd`)과 그곳의 장면 a · e · c(`op_air`) | `player/tick` → `view/post/grade`(상자 x 192 ~ 367, y 190 ~ 250, z 352 ~ 527) · 장면의 틱, 층 `air` |
 | `rlk:op_lids` | 장면 a: 눈꺼풀이 두 번 열리며 흐림이 걷힌다(20 ~ 140틱) | 장면의 틱, 층 `roll` |
 | `rlk:op_static` · `rlk:op_tear` | 장면 a: 지직거리는 화면 10틱(33 · 100틱) · 컷(508)에 걸친 찢어진 잿빛 화면 3틱 | 장면의 틱, 층 `light` |
 | `rlk:op_bolt` · `rlk:op_crack` | 장면 a: 창에 번개가 선 동안 9칸 밖의 어둠과 처음 6틱의 가로 빛(487 ~ 508) · 검기가 떠나는 순간의 깨진 화면(574 ~ 598; 흰빛에서 청보라로 식는다) | 장면의 틱, 층 `light` |
@@ -246,7 +250,9 @@
 - 난이도로 바뀌지 않는 것: 2단계 · 1단계 패링과 막기로 받는 피해의 몫(3.5절), 5 % 의 연참을 놓치면 즉사, 공격의 순서 · 표의 틱 · 범위 · 예고와 금빛 별, 적의 체력, 균형치 · 실드 · 게이지의 칸, 템페스트의 회복, 넉다운의 틱.
 - 빠르기(사용자 12-26: 「극한 난이도는 보통 난이도보다 보스 패턴의 속도가 +10% 되도록 해줘」, 「보통 난이도의 패턴속도도 +10% 해. 극한은 보통 기준 +10% 그대로 두고」): 보스가 공격하는 동안 `mboss/quick` 이 틱마다 `#qk opt` 를 모으고, 100 이 될 때마다 보스의 한 틱을 더 돌린다(보통은 열 틱에 한 번).
   동작 · 이동 · 판정 · 날아가는 것이 함께 빨라진다. 쉬는 시간 · 그로기 · 넉다운 · 컷신 · 음악과 플레이어의 것은 그대로다. 표(`design.md`)와 생성기의 수는 모두 표의 틱이고, 게임의 틱은 그것을 1.1 (극한 1.21) 로 나눈 것이다.
-  닷지로만 피하는 두 타의 사이가 다시 닷지할 수 있게 되는 12틱보다 짧아지는 데서는 표의 빠르기로 간다: 라이덴의 두 번 쓰는 발목 쓸기, 극한의 바닥을 달리는 번개.
+  닷지로만 피하는 두 타의 사이가 다시 닷지할 수 있게 되는 12틱보다 짧아지는 데서는 표의 빠르기로 간다: 라이덴의 두 번 쓰는 발목 쓸기, 극한의 바닥을 달리는 번개와 퍼지는 번개 두 겹.
+  라이덴이 순간이동으로 감춰진 동안에는 한 틱에 한 걸음만 가고, 그동안 모인 몫은 다시 보일 때 한 걸음까지만 남는다: 보이고 나서 칠 때까지의 시간이 그만큼 더 짧아지지 않는다.
+  라이덴의 북은 들려준 마디와 치는 마디의 간격이 어느 난이도에서나 똑같고, 고른 박은 고르게 온다: 박마다 모은 몫(`#mbQkN mb`)을 같은 값으로 되돌리므로 표의 같은 간격은 언제나 같은 틱 수가 된다(셋째 북의 박은 보통 7틱, 극한 6틱).
 
 ### 3.5 패링과 막기 (사용자 12-26)
 
@@ -282,12 +288,14 @@
   - 홍련: 플레이어를 경기장 시작 자리 **880.5 201 31.5 (yaw 180)** 로 옮기고 CS0 부터 시작한다. CS0 은 스페이스를 20틱 누르고 있으면 마지막 부분(착지한 뒤)으로 간다.
   - 라이덴: 시작 자리는 **280.5 201 463.5 (yaw 180)** 이고 라이덴은 일심정토의 가운데 280.5 201 440.5 에 선다. 창을 바로 잡는 20틱 뒤에 싸운다. 장면 e 가 도는 동안에는(`#stOn st` 1) 그 20틱이 시작되지 않는다.
   - 옮길 때는 화면이 잠깐 가려지고 소리가 난다. 이미 검은 화면 아래라면 먼저 `#tpQ mb` 를 1 로 두면 둘 다 없다(한 번 쓰이고 지워진다: `mboss/tp_quiet`).
-- 라이덴전의 끝: 체력은 최대의 60 % 아래로 내려가지 않는다(`boss/raiden/core/floor`; 넘치는 피해는 버린다). 닿은 틱에 `core/yield/start`: 하던 것을 모두 거두고 더는 다치지 않는다. 4틱에 창이 하늘로 튕기고 22틱에 무릎이 땅에 닿는다.
-  이야기 속이면(`#flBs fl` 1) 70틱에 `flow/door/fade` 가 화면을 어둡게 한다. 90틱에 `core/over`: 시험이면 `mboss/test/end`, 이야기 속이면 `flow/door/won`, 그 밖에는 `mboss/cleanup`. 처치로 치지 않으므로 `flow/on_clear` 는 불리지 않는다.
+- 라이덴전의 60 %: 체력은 최대의 60 % 아래로 내려가지 않는다(`boss/raiden/core/floor`; 넘치는 피해는 버린다). 닿은 틱에 `core/yield/start`: 하던 것을 모두 거두고, 음악이 멎고, 이야기의 장면 c 가 시작된다(11.12절). 이 타격은 불꽃을 내지 않는다(`combat/apply` 의 `#spk tmp` 0): 입자는 명령으로 지울 수 없어 장면의 첫 그림에 남는다. 장면이 끝나면 `flow/op/done_c` 가 `boss/raiden/p2/begin` 으로 2페이즈를 연다.
+- 라이덴전의 끝: 2페이즈의 싸움은 북 다섯이 다 찢어져야 끝난다(북의 셈은 `tools/dev/plan/raiden/design.md` 4.4절). 앞의 넷은 다 찢어진 타에서 바로 터지고, 다섯째 북은 그 마디의 마지막 타에서 터진다(실드 브레이커로는 바로). 다섯째 북이 터지면(`boss/raiden/out/`, 틱은 `#at rdm`) 40틱 휘청하고, 52틱에 갑주가 물 위로 내려앉고, 62틱에 하얀 화면 아래에서 갑주가 번개가 되어 하늘로 돌아간다(체력 막대도 이때 걷힌다). 맨몸의 라이덴은 창을 놓치고 무릎을 꿇어 하늘을 올려다본다.
+  이야기 속이면(`#flBs fl` 1) 112틱에 `flow/door/fade` 가 화면을 어둡게 하고, 시험의 싸움이면 128틱에 라이덴이 번개로 떠난다. 141틱에 `core/over`: 시험이면 `mboss/test/end`, 이야기 속이면 `flow/door/won`, 그 밖에는 `mboss/cleanup`. 처치로 치지 않으므로 `flow/on_clear` 는 불리지 않는다.
 - 시험 별칭:
   - `/function rlk:boss/test/special {id:"scarlet"}` · `{id:"raiden"}`: 위와 같고, 받으면 `#mbTest mb 1`. 거절하면 이유를 채팅에 적는다(`mboss/test/refused`).
-  - `boss/test/kill`: 남은 체력만큼 진짜 타격. 홍련은 엔딩(1418틱 + 꼬리 34틱, 사망 연출 1454틱)을 거쳐 `flow/on_clear` 까지 간다. 라이덴은 60 % 에서 멎지 않고 뒤로 넘어진다(80틱). 60 % 의 끝을 보려면 시험 번호 60 이다.
+  - `boss/test/kill`: 남은 체력만큼 진짜 타격. 홍련은 엔딩(1418틱 + 꼬리 34틱, 사망 연출 1454틱)을 거쳐 `flow/on_clear` 까지 간다. 라이덴은 60 % 에서 멎지 않고 뒤로 넘어진다(80틱. 갑주를 입고 있으면 그대로 내려앉는다). 60 % 의 장면은 시험 번호 70, 2페이즈의 끝은 75 를 부르고 79 를 부르면 본다.
   - `boss/test/pattern {id:…}` · 라이덴: 1 빠르게 세 번 베기 · 2 두 번, 쉼, 두 번 · 3 연속 찌르기 · 4 파고들어 세 번, 옆에서 한 번 · 5 지나가며 베기 세 번 · 6 머리 위에서 내려꽂기 · 7 번개 창 세 자루 · 8 바닥을 달리는 번개 · 9 발목 쓸기(62 두 번) · 10 흘려내고 옆에서 · 19 그로기 · 39 넉다운 · 40 스킬로 끊기 · 60 체력 60 % · 98 순간이동만 · 99 다음 패턴을 멈춤 / 다시.
+    2페이즈: 11 ~ 15 북 1 ~ 5 의 마디 · 16 빠르게 네 번 베기 · 17 사라졌다가 옆에서 세 번 · 18 번개 창 다섯, 내려찍기 · 20 두 손으로 덮치기, 내려찍기 · 21 퍼지는 번개 두 겹 · 69 스킬에 맞음 · 70 갑주를 입는 장면부터(1페이즈에서) · 71 ~ 75 찢어진 북 0 ~ 4 에서 · 79 지금 북을 찢음. 1페이즈에서 부르면 장면 없이 2페이즈로 넘어간 뒤에 한다(70 말고).
     목록은 싸우는 중에 `{id:"help"}`.
   - `boss/test/pattern {id:…}` · 홍련(39 넉다운(아바타 반대쪽으로 날아간다) · 40 스킬 캔슬 · 41 강제 넉다운 · 35 · 36 · 44 등장 · 2페이즈 전환 · 엔딩을 도중에 건너뛰기, 번호 목록은 `{id:"help"}`) · `lock` · `abort` · `stop`(정리만).
 - 정리(보상 · 훅 없음): `function rlk:mboss/cleanup`. `rlk:reset` 과 사망 뒤 `player/hook_respawn` 이 쓴다.
@@ -296,7 +304,7 @@
 - 시험 깃발 `#mbTest` · `#mbLock mb` 은 전투가 끝나는 모든 길(처치 · 취소 · `mboss/cleanup`)의 `mboss/forget` 이 0 으로 한다.
   시험 전투가 사망이나 `rlk:reset` 으로 끝나도 다음의 진짜 시작에 남지 않는다.
 - 흐름 레인이 알아야 할 점수 · 태그:
-  - 엔진 점수: `#mbOn` · `#mbLive` · `#mbKilled` · `#spOn` · `#spWait` · `#spOk` · `#mbTest mb`, 홍련 단계 `#ph hr`, 라이덴 단계 `#ph rdm`(0 등장 · 1 1페이즈 · 2 무릎을 꿇음 · 11 쓰러짐)
+  - 엔진 점수: `#mbOn` · `#mbLive` · `#mbKilled` · `#spOn` · `#spWait` · `#spOk` · `#mbTest mb`, 홍련 단계 `#ph hr`, 라이덴 단계 `#ph rdm`(0 등장 · 1 1페이즈 · 3 갑주를 입는 장면 c · 4 2페이즈 · 5 다섯째 북 뒤 · 11 쓰러짐)
   - 보스 몸 `@e[tag=rlk_mb_body]`: 체력 `mhpC` / `mhpM`
   - 플레이어 태그 `player` · `rlk_seen`
   - 플레이어 점수 `curHealth` · `maxHealth` · `dead` · `dthP`(사망 연출 단계 1 · 2 · 3) · `rlkLeave`
@@ -321,9 +329,10 @@
 | `rlk:flow/op/begin` | `flow/intro` 의 끝(플레이어로) | 문의 소용돌이를 다시 세우고(`field/door/reset`), 아직 고르지 않은 설정이 있으면 묻고, 장면 a 로 |
 | `rlk:flow/op/done_b` · `done_d` | 장면 b · d 의 끝 | b: 조작이 시작되고, 장면이 남긴 홍련을 함께 걷는 홍련으로 이어받는다(`flow/cp/take`). d: 문 앞에서 SPACE 를 기다린다 |
 | `rlk:flow/op/done_g` · `done_e` | 장면 g · e 의 끝 | g: 검은 화면 아래에서 일심정토로 옮겨 싸움을 연다. e: 라이덴전이 시작된 것을 적어 둔다(쓰러진 뒤에는 장면 e 의 마지막 부분부터) |
+| `rlk:flow/op/done_c` | 장면 c 의 끝 | 라이덴의 2페이즈를 연다(`boss/raiden/p2/begin`, 보스의 몸으로). 이야기의 걸음은 그대로다 |
 | `rlk:flow/op/resume` | `flow/on_join` · `flow/on_death` · `flow/op/tick`: 장면 a · b · d 가 끊겼을 때 | 검은 화면을 지나 그 장면을 처음부터 |
 | `rlk:flow/door/enter` | `flow/door/wait`: 문 앞에서 SPACE 를 누름(플레이어로) | 처음이면 장면 g, 쓰러졌다가 다시면 바로 검은 화면 |
-| `rlk:flow/door/fade` | `boss/raiden/core/yield/tick`: 라이덴이 무릎을 꿇은 지 70틱 | 화면을 18틱에 걸쳐 검게 |
+| `rlk:flow/door/fade` | `boss/raiden/out/kneel`: 다섯째 북이 터진 지 112틱 | 화면을 18틱에 걸쳐 검게 |
 | `rlk:flow/door/won` | `boss/raiden/core/over` · 라이덴의 처치(`flow/on_clear` 에서 `#flBs fl` 1) | 싸움을 접고 검은 화면 아래에서 문 앞으로. 홍련은 이제 함께 있지 않다. 이어서 `flow/door/open` 이 소용돌이를 걷고(`field/door/open`) 길을 연다 |
 | `rlk:flow/door/back` | `flow/arena/back`(라이덴전에서 쓰러짐 · 취소됨) · `flow/door/fight`(시작을 받지 않음)(플레이어로) | 문 앞으로. 대화 없이 SPACE 부터 |
 
@@ -343,8 +352,8 @@
 | 3 | `tools/build_field.py` | `field/**` · `structure/field/*.nbt` · 평지 오버월드(`data/minecraft/dimension/overworld.json`) · 경기장 하늘 타임라인(`timeline/arena_sky.json`) · 빈 `flow/on_field_built`(없을 때만). 일심정토로 통하는 문과 그 둘레(`field/door/**` · `structure/field/door_*.nbt`)는 이것이 부르는 `tools/field_door.py` 의 것이다 | `tools/build_field_rp.py` · `tools/field_door_rp.py`(아래) |
 | 4 | `tools/build_mboss_hr_fx.py --skip-rp` | `boss/scarlet/fx/**` · `tools/mboss_hr_fx_manifest.json` | 홍련 효과 그림 · 글꼴 `rlk:mboss_hr`(화면 덮개와 큰 그림: `tools/mboss_hr_fx_glyph.py` 와 공격의 묶음마다 하나인 `tools/mboss_hr_fx_glyph_{ult,yellow,cut,moon,ghost}.py`. 큰 그림은 아이템 그림이 아니라 여기에 더한다) |
 | 5 | `tools/build_mboss_scarlet.py` | `boss/scarlet/**`(rig · fx 제외) | — |
-| 6 | `tools/build_raiden_fx.py --skip-rp` | `boss/raiden/fx/**` | 글꼴 `rlk:mboss_rd`(창의 궤적 · 물의 그림), 번개의 아이템 정의 · 모델 · 그림 `{items,models/item,textures}/mboss_rd/`(그리는 코드는 `tools/raiden_fx/`) |
-| 7 | `tools/build_mboss_raiden.py` | `boss/raiden/**`(rig · fx 제외) | — |
+| 6 | `tools/build_raiden_fx.py --skip-rp` | `boss/raiden/fx/**` | 글꼴 `rlk:mboss_rd`(창의 궤적 · 물의 그림) · `rlk:mboss_rd_p2`(언월도의 궤적), 번개의 아이템 정의 · 모델 · 그림 `{items,models/item,textures}/mboss_rd/`(그리는 코드는 `tools/raiden_fx/`) |
+| 7 | `tools/build_mboss_raiden.py` | `boss/raiden/**`(rig · rig2 · ghost · ghost2 · fx 제외) | — |
 | 8 | `tools/build_story_fx.py` | `story/fx/**` | 글꼴 `rlk:op` 와 그 그림, 모델 `rlk:op/fx/*`(번개 · 검기 · 물 · 흙먼지) |
 | 9 | `tools/build_story_surf.py` | `story/surf/**` | 일심정토에서 보이는 것: 하늘 · 별 · 소용돌이 · 물을 그리는 상자 `rlk:op/place`, 균열과 문의 카드 `rlk:op/rift` · `rlk:op/gate`, 물에 비친 몸 `rlk:op/mirror` · `rlk:op/mirror_leg`, `core/item` 이 읽는 셰이더 조각 `shaders/include/op_surf.glsl`(원본 `tools/op_surf.glsl`), 그 싸움터의 블록 `light_blue_stained_glass` 를 비운 모델, 몸 아래의 옅은 그림자 |
 | 10 | `tools/build_story.py --strict` | `story/**`(fx · surf 제외) | — |
@@ -363,6 +372,8 @@
 | — | `node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>` | `boss/scarlet/rig/**` · `tools/scarlet_rig_manifest.json` | 홍련 리그 모델 · 텍스처, 빛나는 몸과 진홍으로 물든 아바타를 그리는 `core/item`(원본 `tools/scarlet_item.{vsh,fsh}`) |
 | — | `node tools/build_raiden_rig.mjs --datapack . --resourcepack <RP>` | `boss/raiden/rig/**` · `tools/raiden_rig_manifest.json` · `tools/raiden_blade_track.json` | 싸우는 라이덴(1페이즈)의 모델 · 텍스처 `raiden/p1`(아래의 `build_raiden.mjs --phase 1` 을 부른다)과 날에 이는 번개 `raiden/volt` |
 | — | `node tools/build_raiden_ghost.mjs --datapack . --resourcepack <RP>` | `boss/raiden/ghost/**` | 라이덴이 순간이동할 때 남는 허물의 모델 · 텍스처 `raiden/ghost`. 라이덴의 동작에서 만든다: 동작을 고쳤으면 위의 리그 다음에 돌린다 |
+| — | `node tools/build_raiden_rig2.mjs --datapack . --resourcepack <RP>` | `boss/raiden/rig2/**` · `tools/raiden2_rig_manifest.json` · `tools/raiden2_track.json` | 갑주를 입고 싸우는 라이덴(2페이즈)의 모델 · 텍스처 `raiden/p2`(아래의 `build_raiden.mjs --phase 2` 를 부른다)와 언월도 · 큰 손에 이는 번개 `raiden/volt2`. 1페이즈의 리그와 함께 쓰는 것은 `tools/raiden_rig_lib.mjs` |
+| — | `node tools/build_raiden_ghost2.mjs --datapack . --resourcepack <RP>` | `boss/raiden/ghost2/**` | 갑주째 순간이동할 때 남는 허물의 모델 · 텍스처 `raiden/ghost2`. 위의 둘째 리그 다음에 돌린다. 1페이즈의 허물과 함께 쓰는 것은 `tools/raiden_ghost_lib.mjs` |
 | — | `node tools/story/poses.mjs` | — (`tools/story/poses.json`: 장면의 동작에서 손 · 눈 · 칼끝이 틱마다 있는 자리. 10 이 읽는다) | — |
 | — | `node tools/raiden/build_raiden.mjs --datapack . --resourcepack <RP>` | `raiden/**` | 라이덴의 모델 · 텍스처 `raiden/p1` · `raiden/p2` · `raiden/p3`, `core/item` 이 끼워 읽는 갑주의 셰이더 조각 `shaders/include/raiden.glsl`(원본 `tools/raiden/raiden.glsl`) |
 | — | `node tools/build_player_rig.mjs --datapack . --resourcepack <RP>` | `char/motion/**` · `char/cine/**` | 스킨마다의 부품(이브는 긴 포니테일과 비녀까지) · 통째의 모습 `figure`(흰 방) · 칼 · 배우 모델 |
@@ -372,23 +383,24 @@
 - `tools/mboss_registry.json`: 보스 2(`scarlet` 21 · `raiden` 22) · 경기장 2(`hr_field` 5 · `rd_plane` 6)
 - `tools/field_terrain.py` · `tools/build_field.py` · `tools/field_door.py`: 맵(골짜기 · 공터 · 관문 · 일심정토로 통하는 문 · 하늘 시계 · 맵 지점), 설계는 `tools/dev/plan/split/map.md`
 - `tools/mboss_scarlet/*`: 홍련 모듈
-- `tools/mboss_raiden/*`: 라이덴 모듈. 패턴의 틱 · 세기 · 빈틈 · 고르는 무게의 표는 `api.py`(`--table` 이 타격의 틱을 찍고 `--check` 가 표를 검사하고 리그의 목록과 견준다), 동작은 `tools/raiden/clips/*.mjs`(`node tools/raiden/raiden_clips.mjs --check`)
+- `tools/mboss_raiden/*`: 라이덴 모듈. 패턴의 틱 · 세기 · 빈틈 · 고르는 무게의 표는 `api.py`(1페이즈)와 `api2.py`(2페이즈: 북의 마디와 셈까지). `--table` 이 타격의 틱을 찍고 `--check` 가 표를 검사하고 리그의 목록과 견준다. 동작은 `tools/raiden/clips/*.mjs` · `tools/raiden/clips2/*.mjs`(`node tools/raiden/raiden_clips.mjs --check` · `raiden2_clips.mjs --check`)
 - `tools/story/`: 이야기의 장면(11.12절). `scene_*.py`(장면의 대본) · `engine.py`(대본의 말과 엔진) · `api.py`(자리 · 길이 · 태그의 약속) · `clips/*.json` 과 `a.json` · `b1.json` · `b2.json`(약속과 재어 둔 자리). 장면의 동작은 아바타 `tools/player_motion/cine/op_*.mjs`, 홍련 `tools/scarlet_op_*.mjs`, 라이덴 `tools/raiden/clips/op_*.mjs`
 - `tools/op_fx/`: 장면의 효과(그림 · 모양 · 움직임). 쓰는 법의 표는 `tools/build_story_fx.py` 의 머리에 있다
 - `tools/player_motion/avatar/moves.mjs`(아바타의 동작 · 궤적) · `skills_cut.mjs` · `skills_kick.mjs`(베타 스킬과 넉다운의 동작) · `skills_burst.mjs`(버스트 스킬의 동작) · `beat/`(퍼펙트 패링 · 닷지; `ways.py` 가 뒤로 넘는 `pdodge` 에서 앞 · 왼쪽 · 오른쪽을 만든다: `pdodge` 를 고치면 다시 돌린다) · `cine/`(컷신 배우) · `hair.mjs` · `avatar/hair_play.mjs`(이브의 포니테일의 뼈와 흔들림: 모든 동작에 저절로 붙는다) · `hair_look.mjs`(포니테일과 비녀의 생김새): 스킨 셋(`cine/skin/`: 그림과 표 `skins.json`)이 같은 동작을 쓴다. 아바타 설계는 `tools/dev/plan/split/avatar.md`
 - `tools/post_fx/`: 화면 전체의 효과(효과마다 `.fsh`, 표 `*.py`, 함께 쓰는 식 `fx.glsl` · `clock.glsl` · 공간 참의 셋이 쓰는 `ult.glsl`). 표의 `inputs` 의 차례는 셰이더의 `SamplerInfo` 에 적은 vec2 의 차례와 같아야 한다. 게임 없이 보기: `tools/dev/postfx_sheet.py`
 - `tools/talk/`: 대사의 글꼴(Noto Sans KR SemiBold 에서 쓰는 글자만 남긴 `talk.ttf`, 글자의 너비 `advance.json`, 라이선스 `OFL.txt`). 만든 도구는 `make_font.py`(손으로, 글자가 모자랄 때만). `story.py` 는 이야기의 대사와 말하는 사람의 표(11.4절)
 - `tools/scarlet_clips.mjs`(홍련의 전투 동작) · `tools/scarlet_cine.mjs`(컷신 동작): 쓰는 법과 규칙, 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md`
-- `tools/raiden/`: 라이덴의 모델과 동작(부품마다의 모듈 · 뼈대 · 칠하는 도구 · 게임 없이 보는 화면). 쓰는 법은 그 폴더의 `README.md`, 설계는 `tools/dev/plan/raiden/design.md`, 1페이즈의 몸과 동작은 `tools/dev/plan/raiden/motion.md`
+- `tools/raiden/`: 라이덴의 모델과 동작(부품마다의 모듈 · 뼈대 · 칠하는 도구 · 게임 없이 보는 화면). 쓰는 법은 그 폴더의 `README.md`, 설계는 `tools/dev/plan/raiden/design.md`, 몸과 동작은 1페이즈가 같은 폴더의 `motion.md`, 2페이즈가 `motion2.md`
 
-무엇을 고치면 무엇을 다시 만드나. 리그 생성기 셋과 라이덴의 허물은 `regen_all.sh` 밖이다. 리소스팩에도 쓰므로 `<RP>` 에는 풀어 둔 리소스팩의 사본을 준다. 동작만 고쳤으면 리소스팩의 내용은 그대로다.
+무엇을 고치면 무엇을 다시 만드나. 리그 생성기 넷(아바타 · 홍련 · 라이덴의 두 페이즈)과 라이덴의 허물 둘은 `regen_all.sh` 밖이다. 리소스팩에도 쓰므로 `<RP>` 에는 풀어 둔 리소스팩의 사본을 준다. 동작만 고쳤으면 리소스팩의 내용은 그대로다.
 
 | 고친 것 | 돌리는 차례 |
 |---|---|
 | 아바타 · 컷신 배우: `tools/player_motion/**` · `tools/player_sword.mjs` · `tools/build_player_*.mjs` | `build_player_rig.mjs`(약 40초) → 장면의 동작(`cine/op_*`)이면 `node tools/story/poses.mjs` → `regen_all.sh` |
 | 홍련: `tools/scarlet_{clips,cine,pose,retarget,geometry}.mjs` · `tools/scarlet_op*.mjs` | `build_scarlet_rig.mjs`(몇 분) → `build_player_rig.mjs` → `node tools/story/poses.mjs` → `regen_all.sh`. 이 순서를 지킨다: 컷신의 배우는 홍련 리그가 쓰는 `tools/dev/sim/hr/cine/her_tracks.json` 을 읽고, 칼 궤적과 신호의 자리는 `tools/scarlet_blade_track.json` 에서 나온다 |
 | 라이덴: `tools/raiden/clips/**` · `tools/raiden/raiden_{pose,clips,parts,p1_body,spear}.mjs` | `build_raiden_rig.mjs`(몇 분) → `build_raiden_ghost.mjs` → `node tools/story/poses.mjs` → `regen_all.sh`. 창의 궤적과 닿는 자리는 `tools/raiden_blade_track.json` 에서 나온다 |
-| 라이덴의 패턴의 수: `tools/mboss_raiden/api.py` | 동작의 길이나 타격의 틱이 바뀌면 `build_raiden_rig.mjs` 부터, 아니면 `build_mboss_raiden.py` 만 |
+| 갑주를 입은 라이덴: `tools/raiden/clips2/**` · `tools/raiden/raiden2_{pose,clips,volt}.mjs` | `build_raiden_rig2.mjs`(몇 분) → `build_raiden_ghost2.mjs` → 장면 c 의 클립(`p2_armor` · `p2_idle`)이면 `node tools/story/poses.mjs` → `regen_all.sh`. 날과 손과 북의 자리는 `tools/raiden2_track.json` 에서 나온다 |
+| 라이덴의 패턴의 수: `tools/mboss_raiden/api.py` · `api2.py` | 동작의 길이나 타격의 틱이 바뀌면 그 페이즈의 리그 `build_raiden_rig.mjs` · `build_raiden_rig2.mjs` 부터, 아니면 `build_mboss_raiden.py` 만 |
 | 장면의 대본: `tools/story/scene_*.py` · `engine.py` | `build_story.py --strict` 만(한 장면만은 `--only b`) |
 | 장면의 효과 `tools/op_fx/` · 일심정토의 하늘과 물 `tools/op_surf.glsl` | `build_story_fx.py` · `build_story_surf.py` 를 `--resourcepack <RP>` 와 함께 |
 | 맵과 문: `tools/field_terrain.py` · `tools/build_field.py` · `tools/field_door.py` | `build_field.py`(느리다) → 검사 `tools/field_check.py`. 억새와 등불의 모델은 `build_field_rp.py`, 문의 것은 `field_door_rp.py` 를 `--resourcepack <RP>` 와 함께 |
@@ -408,11 +420,11 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 1. `bash tools/dev/regen_all.sh` 가 `failures: 0` 을 낸다. 커밋 뒤 한 번 더 돌리면 `git status --short` 가 비어 있다.
 2. `python3 tools/check_mboss_pack.py` 가 `0 problem(s)` 를 낸다.
-3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 17줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
+3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 30줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
    - `char/cine/c/`
    - `view/talk/l/`(홍련전의 대사: `boss/scarlet/fx/hud/line`) · `settings/room/slide/`(흰 방의 스킨 넘기기)
    - `player/sk/fx/wv_`(베타 스킬의 검기) · `boss/scarlet/fx/e/gl/k/`(홍련 이펙트의 글리프 카드)
-   - `story/`(이야기의 장면: `story/run` 의 두 줄과 `flow/door/has`) · `story/fx/e/{arcs_,clash_,rage_,rage_out_,splash_}`(장면의 효과)
+   - `story/`(이야기의 장면: `story/run` 의 두 줄과 `flow/door/has`) · `story/fx/e/` 의 열여덟(장면의 효과: `arcs_` `clash_` `rage_` `rage_out_` `splash_`, 장면 c 의 `c1_{plunge,high,foot,break}_` · `c2_{drip,part,shin,front,spray,gather,rise}_` · `c3_{rain,near}_`)
    - `field/build/{s,fl}/`(맵 레인)
    - `raiden/p`(라이덴의 모델 세우기: `raiden/show` 의 두 줄)
 4. grep 검사: 지운 폴더로 가는 호출이 없다. `tick` · `load` 에서 닿는 원소 · 원신의 에너지(입자) · 골드 · 경험치 · 아이템 보상 로직이 없다.
@@ -443,11 +455,11 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
    퍼펙트 닷지의 느린 화면은 `… tools/dev/sim/sk/test_beat.py .`, 가는 쪽과 거리 · 대미지 숫자가 뜨지 않는 것 · 패링 소리의 크기는 `… tools/dev/sim/sk/test_dodge.py .`(1분 안팎)이 본다.
    컷신의 건너뛰기 표시는 `… tools/dev/sim/sk/test_skip.py . [<풀어 둔 리소스팩>]`(몇 초): 누르기 · 놓기 · 장면의 끝 · `/reload` 마다 클라이언트가 받는 보스바의 색과 차례를 틱마다 본다.
 9. 이야기(시뮬레이터; 마지막 줄이 `n/n` 이고 `FAIL` 이 없어야 한다. 부분의 이름을 붙이면 그 부분만 돈다):
-   - `… tools/dev/sim/story/test_story.py . [static scenes skip breaks slow] [--only a,b,d,g,e]`: 장면 다섯을 `rlk:tick` 통째로 돌린다(부분마다 1분 안쪽). 부르는 함수가 다 있고 팩의 파일이 생성기의 것과 같은지(`static`),
+   - `… tools/dev/sim/story/test_story.py . [static scenes skip breaks slow] [--only a,b,d,g,e,c]`: 장면 여섯을 `rlk:tick` 통째로 돌린다(부분마다 1분 안쪽). 부르는 함수가 다 있고 팩의 파일이 생성기의 것과 같은지(`static`),
      카메라 · 잠금 · 사람마다 몸 하나 · 장면이 바뀌는 틱에 미끄러지지 않는 것 · 틱마다의 명령 수 · 조작으로 돌아오는 길(`scenes`), 건너뛰기(`skip`), 장면 중의 `/reload` · 나갔다 옴 · 사망 · 둘째 플레이어 · `rlk:reset`(`breaks`), 땅이 늦게 읽히는 때(`slow`).
    - `… tools/dev/sim/story/test_way.py . [new full road cp lessons gate breaks old jumps]`: 팩 전체를 새 세계의 첫 틱부터 돌린다. 맵 짓기 · 흰 방 · 난이도 · 장면 a · b(`new` `full`), 공터 넷(`road`), 함께 걷는 홍련(`cp`), 홍련이 채팅으로 하는 말과 그 말에 맞춘 싸움(`lessons`: 뛰어서 앞질러 가기 · 쓰러짐 · `/reload` · 흉내 낸 두 플레이어까지),
      문 · 라이덴전 · 돌아오는 길 · 홍련의 경기장(`gate`), 모든 걸음에서의 모든 끊김(`breaks`), 이야기가 없던 세계(`old`), 시험 명령(`jumps`). 맵의 구조물을 읽으므로 numpy 가 있어야 한다(20초). `breaks` 하나가 10분을 넘으므로 나머지와 나누어 돌린다.
-10. 라이덴전(시뮬레이터; `n ok, 0 fail` 로 끝나야 한다. 부분마다 1분 안쪽이고, `still:tri,duo` 처럼 패턴을 고를 수 있다. 기대하는 값은 모두 약속표 `tools/mboss_raiden/api.py` 에서 셈한다. 패턴을 하나씩 보는 시험은 표의 빠르기 그대로, 봇은 난이도의 빠르기로 돈다: 3.4절):
+10. 라이덴전(시뮬레이터; `n ok, 0 fail` 로 끝나야 한다. 부분마다 1분 안쪽이고, `still:tri,duo` 처럼 패턴을 고를 수 있다. 1페이즈의 시험이 기대하는 값은 약속표 `tools/mboss_raiden/api.py` 에서 셈하고, 이름 끝에 `2` 가 붙은 2페이즈의 시험은 설계의 표를 손으로 옮긴 것(`rai/lib2.py` 의 `D2`)에 견준다. 패턴을 하나씩 보는 시험은 표의 빠르기 그대로, 봇은 난이도의 빠르기로 돈다: 3.4절):
    - `… tools/dev/sim/rai/test_static.py . [<풀어 둔 리소스팩>] [table clips code ways text names]`: 약속표 = 설계(`design.md` 4.3절), 리그의 클립과 목록 = 약속표, 부르는 이름, 끊는 길, 화면의 글과 소리.
    - `… tools/dev/sim/rai/test_p1.py . [still dist walk parry miss tiers dodge hits greed]`: 패턴을 하나씩. 타격의 틱 · 피해 · 별 · 옮기는 거리 · 서는 자리(`still`), 1.5 ~ 14칸에서(`dist`), 걷는 플레이어(`walk`), 다 막기와 한 타씩 놓치기(`parry` `miss`), 막는 때마다의 단계(`tiers`), 발목 쓸기의 닷지(`dodge`), 흘려내기(`greed`).
    - `… tools/dev/sim/rai/test_blink.py . [ticks place edge hurt away]`: 순간이동. 감춰지고 맞지 않는 틱, 나타나는 자리(화면 안 · 표의 거리 · 경기장의 끝), 번개에서 첫 타격까지, 감춰진 동안의 피해.
@@ -458,7 +470,13 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
    - `… tools/dev/sim/rai/test_evade.py . [once only easy normal hard extreme fish]`: 닷지로만 받기. 패턴의 타격 하나하나를 창 안의 모든 틱에 닷지해 언제나 퍼펙트이고 느려지고 넘는 동안 맞지 않는지(`once`), 닷지만으로 끝까지 맞지 않는지(`only`).
    - `… tools/dev/sim/rai/test_bots.py . [perfect good average weak walker greedy fighter easy hard extreme]`: 흉내 낸 플레이어가 60 % 까지 싸운다. `table 3 [손 …] [lv0 …]` 은 손 × 난이도의 표만 적는다.
    - `… tools/dev/sim/rai/fast.py .`: 시험을 세 배 빠르게 하는 지름길이 본디 모의기와 같은 싸움을 내는가. `RAI_PLAIN=1` 이면 어느 시험이든 지름길 없이 돈다.
-   동작 자체는 `node tools/raiden/raiden_clips.mjs --check`(팔의 길이 · 발 · 몸을 지나는 창).
+   - `… tools/dev/sim/rai/test_static2.py . [<풀어 둔 리소스팩>] [design table track rig res code text]`: 2페이즈의 손으로 적은 표 = 설계(`design.md` 4.4절) = 약속표 `api2.py`, 타격과 북소리의 틱에 날 · 손 · 북채가 제자리에 있는가(`track`), 부르는 이름과 쓰는 아이템, 끊는 길, 화면에 글이 없음.
+   - `… tools/dev/sim/rai/test_p2.py . [still parry held tiers dodge miss chips torn burst stars blinks spears rings clap walk turn dist whole order reel cost ends]`: 패턴 열과 북의 셈. 다 맞기 · 다 막기 · 누르고만 있기 · 누르는 때마다의 단계 · 닷지 · 한 타씩 놓치기, 때려서 깎는 양과 그 한도(`chips`), 한가운데에서 터진 북(`torn` `burst`), 싸움의 차례(`order`), 한 틱의 명령(`cost`), 60 % 에서 다섯째 북 뒤까지(`ends`).
+   - `… tools/dev/sim/rai/test_quick2.py . [normal extreme beats free]`: 난이도의 빠르기. `beats` 는 들려준 마디와 치는 마디의 세계 틱이 똑같은지를 난이도마다 본다(3.4절).
+   - `… tools/dev/sim/rai/test_evade2.py . [once only easy normal hard extreme fish]`: 닷지로만 받기(`test_evade.py` 와 같은 물음).
+   - `… tools/dev/sim/rai/test_bots2.py . [perfect average greedy fighter easy hard extreme]`: 흉내 낸 플레이어가 갑주를 입은 첫 틱부터 다섯째 북까지 싸운다. `table 3 [손 …] [lv0 …]` 은 표만 적는다.
+   - `… tools/dev/sim/rai/test_cut2.py . [death leave abort kill reload uninstall skill scene next hp]`: 싸움이 끊기는 모든 길을 북의 마디 · 사이의 패턴 · 감춰진 틱 · 빈틈 · 터진 뒤 · 다섯째 북 뒤와 장면 c 에서.
+   동작 자체는 `node tools/raiden/raiden_clips.mjs --check`(1페이즈: 팔의 길이 · 발 · 몸을 지나는 창)와 `node tools/raiden/raiden2_clips.mjs --check`(2페이즈: 날과 손이 지나는 자리 · 북채 · 화면 안).
 
 ## 8. 몹
 
@@ -494,8 +512,8 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 ## 10. 열린 항목
 
-- 라이덴전은 1페이즈(100 ~ 60 %)뿐이다. 60 % 에서 무릎을 꿇으면 끝나고 문 앞으로 돌아온다. 2 · 3페이즈와 페이즈가 바뀌는 연출은 설계(`tools/dev/plan/raiden/design.md`)와 서 있는 모델(11.11절)만 있고 싸움은 없다.
-- 라이덴전의 세기와 길이는 흉내 낸 플레이어로만 쟀다(`tools/dev/sim/rai/test_bots.py`). 보통 난이도에서 다 막고 피하면 약 45초, 사람 같은 손은 약 65초 뒤에 60 % 에 닿는다.
+- 라이덴전은 2페이즈까지다. 다섯째 북이 터지면 갑주가 벗겨지며 끝나고 문 앞으로 돌아온다. 3페이즈(60 ~ 0 %)와 그리로 넘어가는 장면은 설계(`tools/dev/plan/raiden/design.md`)와 서 있는 모델(11.11절)만 있고 싸움은 없다. 거는 자리는 `boss/raiden/out/end` 다.
+- 라이덴전의 세기와 길이는 흉내 낸 플레이어로만 쟀다(`tools/dev/sim/rai/` 의 `test_bots.py` · `test_bots2.py`). 보통 난이도에서 다 막고 피하면 약 45초, 사람 같은 손은 약 65초 뒤에 60 % 에 닿는다. 2페이즈는 다 막으면 약 55초, 사람 같은 손은 55 ~ 75초다.
 - 공터 넷의 세기와 길이는 흉내 낸 플레이어로만 쟀다(`test_way.py . lessons`: 11.3). 사람이 해 본 값은 아니다.
 - 이야기의 장면과 싸움은 시뮬레이터(7절 9 · 10)와 진짜 클라이언트로 찍은 화면으로 보았다. 실제 서버의 봇 스크립트(`tools/dev/prof/s_*.txt`)는 설정 · 오프닝 · 라이덴전을 시험 명령으로 지나가므로 그 부분은 보지 않는다(7절 6 · 7).
 - 흐름(11절):
@@ -556,7 +574,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
    - 몸이 문 앞의 길목(x 880 ~ 901, z 104 ~ 118)에 들어서면 장면 d(이야기 5: 문 앞의 대화).
    - 그 뒤(이야기 6)에는 문 가까이(x 882 ~ 899, z 98 ~ 114)에서 문 쪽을 보는 동안 SPACE 자판의 그림이 선다. 누르면 장면 g: 둘이 소용돌이로 걸어 들어가고 화면이 검어진다(`flow/door/enter`). 그림이 선 동안 스페이스는 뛰기가 아니고, 누르고 온 키는 세지 않는다.
 9. 라이덴전(단계 6, `#flBs fl` 1): 검은 화면 아래에서 일심정토로 옮겨 체력 가득, `mboss/sp/start {id:"raiden"}`(`flow/door/fight`). 싸움이 선 틱에 장면 e 가 이어받고, 그것이 끝나면 싸운다.
-   체력 60 % 에서 라이덴이 무릎을 꿇고 화면이 검어진다(4절). 엔진이 시작을 받지 않거나 싸움이 취소되면 문 앞으로 돌아간다(`flow/door/back`).
+   체력이 60 % 에 닿으면 장면 c(갑주를 입는다)를 지나 2페이즈가 이어지고, 다섯째 북이 터지면 갑주가 벗겨지고 화면이 검어진다(4절). 엔진이 시작을 받지 않거나 싸움이 취소되면 문 앞으로 돌아간다(`flow/door/back`).
 10. 돌아옴: 문 앞에 선다(이야기 8, 체력 가득). 홍련은 이제 함께 있지 않다. 화면이 걷히고(24틱) 1초 뒤 소용돌이가 사라지며(`flow/door/open` → `field/door/open`) 경기장 틈이 열리고 체크포인트 = 경기장 입구(맵 `arena.respawn` 880.5 201 42.5).
    여기부터(이야기 9)는 이야기가 없던 때와 같다. 접근로 Z5 는 걷기만 한다.
 11. 경기장 입장(`flow/arena/enter`): 몸이 틈을 지나 경기장 안(x 878 ~ 884, z < 33)에 들어서면 단계 6, 체력 가득, 경기장 시작 자리로 옮기고
@@ -629,7 +647,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 | 글 | 넣는 곳 | 넣은 뒤 |
 |---|---|---|
-| 이야기의 대사(들어 있다) | `tools/talk/story.py` 의 `LINES`: 번호 → (말하는 사람, 글, 떠 있는 틱). 장면 a 101 ~ 106 · b 111 ~ 131 · d 141 ~ 144 · e 151 ~ 153. 말 사이의 숨은 `PAUSE`, 한 줄에 들어가지 않는 글은 `PAGES`, 줄 아래의 자판 그림은 `KEYS`. 뜨는 때는 장면의 대본에 있다(`sc.line(틱, 번호)`: 11.12) | 생성기 15. 뒤의 줄과 겹치면 대본의 틱을 고치고 10 |
+| 이야기의 대사(들어 있다) | `tools/talk/story.py` 의 `LINES`: 번호 → (말하는 사람, 글, 떠 있는 틱). 장면 a 101 ~ 106 · b 111 ~ 131 · d 141 ~ 144 · e 151 ~ 153 · c 161 ~ 164. 말 사이의 숨은 `PAUSE`, 한 줄에 들어가지 않는 글은 `PAGES`, 줄 아래의 자판 그림은 `KEYS`. 뜨는 때는 장면의 대본에 있다(`sc.line(틱, 번호)`: 11.12) | 생성기 15. 뒤의 줄과 겹치면 대본의 틱을 고치고 10 |
 | 대사 위의 이름(들어 있다) | 같은 파일의 `WHO`: `hr` 홍련 · `q` ??? · `sg` 라이덴 쇼군 · `me` 플레이어의 이름(놀 때 읽는다: `view/talk/name/get`). 줄마다 첫 칸에 이 이름을 적는다 | 생성기 15 |
 | 길에서 홍련이 채팅으로 하는 조작법의 말(들어 있다) | `flow/ls/table`: 글 · 색 · 읽을 틱 · 공터마다 어느 줄을 언제부터 하는지. 이 절의 끝 | 다시 열기 |
 | 문 앞의 키 그림(들어 있다) | SPACE 자판 그림 하나: `view/talk/key/space`. 그림은 `tools/build_dialogue.py` 의 `key_picture` | 생성기 15(그림은 리소스팩도) |
@@ -714,12 +732,12 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 | `/function rlk:flow/test/zone {n:2}` | 공터 n(1 ~ 4)의 입구로. 앞 공터는 깬 것으로 한다(관문 1 ~ 4 열고 틈은 닫음, 문의 소용돌이는 다시 선다). 곧 그 공터의 싸움이 시작된다. 홍련이 함께 있고 그 공터의 말부터 한다 |
 | `/function rlk:flow/test/arena` | 공터와 라이덴전을 다 끝낸 것으로 하고(소용돌이가 걷힌다) 경기장 입구로. 틈으로 걸어 들어가면 홍련전 |
 | `/function rlk:flow/test/boss` | 흐름의 길로 홍련전을 바로 시작한다(입구를 넘은 것과 같음) |
-| `/function rlk:boss/test/special {id:"raiden"}` | 이야기 없이 라이덴의 1페이즈만(4절). 60 % 에서 저절로 끝난다 |
+| `/function rlk:boss/test/special {id:"raiden"}` | 이야기 없이 라이덴전만(4절). 1페이즈부터 다섯째 북까지 이어지고 저절로 끝난다 |
 | `/function rlk:boss/test/pattern {id:1}` | 싸우는 중에 그 패턴을 바로. 번호는 4절, 목록은 `{id:"help"}` |
 | `/function rlk:reset` | 맵을 처음부터(11.9). 언제든 된다 |
 | `/function rlk:flow/test/rebuild` | 맵을 처음부터 다시 짓는다(약 30 ~ 45초). 그동안 대기 칸, 다 지어지면 스폰 공터. `rlk:field/build/start` 를 바로 불러도 같다(11.1 의 2) |
 | `/kill @e[tag=rlk_fl_z2]` | 공터 2 의 몹을 모두 쓰러뜨린다. 곧 관문이 열린다 |
-| `/function rlk:boss/test/kill` | 홍련 처치: 엔딩 → 클리어. 라이덴전의 끝은 `/function rlk:boss/test/pattern {id:60}` 으로 본다 |
+| `/function rlk:boss/test/kill` | 홍련 처치: 엔딩 → 클리어. 라이덴전은 `/function rlk:boss/test/pattern {id:70}` 이면 갑주를 입는 장면부터, `{id:71}` 이면 바로 2페이즈부터 본다(4절) |
 | `/trigger flRetry set 1` · `2` | 클리어한 뒤 다시 하기: 1 경기장 입구로 · 2 처음부터. 시험이 아니라 놀이의 일부다(치트 없이 된다) |
 | `/scoreboard players get #flSt fl` · `#flSy fl` | 지금 단계 · 이야기의 걸음(11.5) |
 | `/function rlk:story/go {s:"b"}` · `/function rlk:story/stop` | 장면 하나만 돌리고 멈춘다(11.12). 이야기의 걸음은 맞춰 주지 않으므로 보통은 위의 `flow/test/story` 를 쓴다 |
@@ -763,7 +781,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 | 스킬 설명 | 채팅에 뜬 글의 「여기」를 누름, 또는 `/function rlk:skills` | 흰 방에서 스킬 여덟 개를 넘겨 본다(11.10) |
 | 사망 공간에서 돌아가기 | 마우스를 움직여 화면의 포인터를 「돌아가기」에 올리고 좌클릭 | 화면은 멈춰 있고 시선이 돈 만큼 포인터가 움직인다: `player/ptr/tick`(계산) → `player/death/ui_tick`(버튼 위인가) → `player/ptr/show`(표시에 적기). 누르면 `player/death/click`. 그리는 것은 리소스팩의 셰이더(`tools/build_fade.py`). 저절로 돌아가지는 않는다 |
 | 문으로 들어가기 | 문 앞에서 문을 보고, SPACE 그림이 서 있을 때 스페이스 | `flow/door/wait` → `flow/door/enter`. 그림이 선 동안에는 뛰지 않는다. 누르고 온 키는 세지 않는다: 놓았다가 다시 누른다 |
-| 컷신 건너뛰기 | 스페이스를 1초 누르고 있기 | 이야기의 장면 a · b · d · e(11.12), 홍련전의 등장 · 2페이즈 전환 · 엔딩. 장면의 마지막 부분으로 가서 거기서부터 이어진다. 패링 패턴이 끝날 때의 장면 둘은 건너뛰지 못한다. 앞 장면부터 누르고 있던 키는 세지 않는다: 놓았다가 다시 누른다. 마지막 부분의 1초 앞부터는 표시가 없다: `view/skip` |
+| 컷신 건너뛰기 | 스페이스를 1초 누르고 있기 | 이야기의 장면 a · b · d · e · c(11.12), 홍련전의 등장 · 2페이즈 전환 · 엔딩. 장면의 마지막 부분으로 가서 거기서부터 이어진다. 패링 패턴이 끝날 때의 장면 둘은 건너뛰지 못한다. 앞 장면부터 누르고 있던 키는 세지 않는다: 놓았다가 다시 누른다. 마지막 부분의 1초 앞부터는 표시가 없다: `view/skip` |
 
 - 우클릭에 단축 바 슬롯을 지정하는 까닭: **이미 고른 칸의 숫자를 다시 누른 것은 서버에 오지 않는다**(클라이언트가 보내지 않는다). 우클릭이 매번 다른 칸으로 옮겨 놓아야 같은 숫자를 다시 누른 것이
   보인다. 그래서 숫자보다 우클릭을 먼저(또는 같은 순간에) 누른다: 숫자를 살짝 먼저 누르면 곧바로 온 우클릭의 칸이 그것을 덮어 서버에 닿지 않는다. 지정하지 않으면 같은 스킬을 잇달아 쓰거나 추가타를 내지 못한다.
@@ -864,7 +882,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 ### 11.11 라이덴의 모델만 보기: `/function rlk:raiden/show {phase:2}` (사용자 12-25)
 
-라이덴의 싸움은 1페이즈까지다. 2 · 3페이즈는 모델과 서 있는 자세만 있다(설계: `tools/dev/plan/raiden/design.md`). 세 페이즈의 모델을 싸움 없이 세워서 본다.
+라이덴의 싸움은 2페이즈까지다. 3페이즈는 모델과 서 있는 자세만 있다(설계: `tools/dev/plan/raiden/design.md`). 세 페이즈의 모델을 싸움 없이 세워서 본다.
 
 | 명령 | 하는 일 |
 |---|---|
@@ -889,18 +907,19 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 | d | 문 앞 | 290틱(14.5초) | 200틱 | `flow/door/talk` | 문 앞의 대화. 끝나면 SPACE 를 기다린다 |
 | g | 문 앞 | 50틱(2.5초) | 건너뛸 수 없다 | `flow/door/enter` | 둘이 소용돌이로 걸어 들어간다. 라이덴전에 처음 들어갈 때만 |
 | e | 일심정토 | 260틱(13초) | 140틱 | `flow/door/e` | 라이덴 쇼군의 말. 홍련이 꽃잎이 되어 사라지고 싸움이 시작된다. 끝까지 본 뒤 다시 들어갈 때는 140틱부터 |
+| c | 일심정토 | 670틱(33.5초) | 590틱 | `boss/raiden/core/yield/start` | 라이덴의 체력이 60 % 에 닿은 틱부터. 10초 동안 둘이 맞붙고, 물러선 자리에 홍련이 다시 나타난다. 라이덴 쇼군이 번개에 싸여 떠올라 갑주를 입고, 홍련이 꽃잎이 되어 사라지며 2페이즈가 시작된다 |
 
 - 하나만 돌리기: `/function rlk:story/go {s:"b"}`. 그 앞에 `/scoreboard players set #stLand st 1` 을 부르면 건너뛰면 닿는 자리에서 시작한다. `/function rlk:story/stop` 은 어디서든 바로 멈추고, 장면이 세운 것(배우 · 효과 · 덮개 · 카메라 · 대사 · 소리)을 모두 거둔다.
-  플레이어는 장면의 자리로 옮겨지고, 그 자리의 땅이 아직 읽히지 않았으면 검은 화면에서 기다린다(`story/<장면>/far`). 이야기의 걸음(`#flSy fl`)과 함께 걷는 홍련은 맞춰 주지 않고, 장면 e 는 라이덴전이 서 있을 때만 돈다: 그래서 시험에는 `flow/test/story` 를 쓴다(11.7).
-- 끝: 엔진이 `flow/op/done_<장면>`(b · d · g · e)을 부른다. 장면 b · d · e 의 끝은 암전 없이 카메라가 플레이 시점으로 이어지고 바로 움직인다. b 와 d 는 홍련을 선 채로 남기고 흐름이 이어받는다(`flow/cp/take`).
+  플레이어는 장면의 자리로 옮겨지고, 그 자리의 땅이 아직 읽히지 않았으면 검은 화면에서 기다린다(`story/<장면>/far`). 이야기의 걸음(`#flSy fl`)과 함께 걷는 홍련은 맞춰 주지 않고, 장면 e 와 c 는 라이덴전이 서 있을 때만 돈다: 그래서 시험에는 `flow/test/story` 를, 장면 c 에는 `boss/test/pattern {id:70}` 을 쓴다(11.7).
+- 끝: 엔진이 `flow/op/done_<장면>`(b · d · g · e · c)을 부른다. 장면 b · d · e · c 의 끝은 암전 없이 카메라가 플레이 시점으로 이어지고 바로 움직인다. b 와 d 는 홍련을 선 채로 남기고 흐름이 이어받는다(`flow/cp/take`).
 - 건너뛰기: 11.8. 첫 틱부터 닿는 곳의 20틱 앞까지 된다(a 는 812틱까지). 앞의 장면부터 누르고 있던 키는 세지 않는다.
-- 도는 동안: 플레이어는 연출 카메라에 붙잡혀 있어(관전 모드: `mboss/cam/hold`) 움직이거나 치지 못하고, 화면의 칸은 모두 쉰다(`hudHold`). 흐름도 멈춰 있다(`flow/tick` 이 `#stOn st` 를 본다). 장면 e 에서는 라이덴의 몸이 이미 싸움의 그 몸이고, 싸움의 시계가 장면이 끝날 때까지 서 있다.
+- 도는 동안: 플레이어는 연출 카메라에 붙잡혀 있어(관전 모드: `mboss/cam/hold`) 움직이거나 치지 못하고, 화면의 칸은 모두 쉰다(`hudHold`). 흐름도 멈춰 있다(`flow/tick` 이 `#stOn st` 를 본다). 장면 e 와 c 에서는 라이덴의 몸이 이미 싸움의 그 몸이고, 싸움의 시계가 장면이 끝날 때까지 서 있다. 장면 c 는 500틱에 몸의 리그를 갑주를 입은 둘째 리그로 바꾼다(`boss/raiden/rig2/armor`).
 - 끊기면: 사망 · 나갔다 옴이면 장면이 세운 것을 거두고(`story/away`) 돌아왔을 때 그 장면을 처음부터 돌린다. a · b · d 는 검은 화면을 지나고(`flow/op/resume`), g 였으면 문 앞의 SPACE 부터다. `/reload` 도 그 장면의 처음부터다. 개발자 모드에서는 카메라 없이 시계만 흐른다.
 - 장면 a · b 앞에서 플레이어의 이름을 읽는다(`view/talk/name/get`): 대사 114 · 115 의 `{p}` 와 플레이어의 줄 위에 뜨는 이름이다.
 
 **장면을 고치는 차례.** 쓰는 말은 `tools/story/engine.py` 의 머리말에 모두 있다. 자리 · 길이 · 태그의 약속은 `tools/story/api.py` 에 있다.
 
-1. `tools/story/scene_a.py` · `scene_b1.py`(0 ~ 899틱) · `scene_b2.py`(900틱부터) · `scene_d.py` · `scene_g.py` · `scene_e.py` 의 `build(sc)` 를 고친다. 한 줄이 한 가지다:
+1. `tools/story/scene_a.py` · `scene_b1.py`(0 ~ 899틱) · `scene_b2.py`(900틱부터) · `scene_d.py` · `scene_g.py` · `scene_e.py` · `scene_c1.py`(0 ~ 199틱) · `scene_c2.py`(200 ~ 499) · `scene_c3.py`(500 ~ 589) · `scene_c4.py`(590부터) 의 `build(sc)` 를 고친다. 한 줄이 한 가지다:
 
    ```python
    sc.shot(444, 길, 'a name she seems to know')   # 444틱에 새 컷: 길 = [(틱, 눈, 보는 곳), …]
@@ -933,7 +952,7 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 이 팩은 오버월드를 평지로 바꾸므로(`data/minecraft/dimension/overworld.json`) **월드를 만들 때** 넣어야 한다. 이미 있는 월드에 넣지 않는다: 접속하자마자
 **인벤토리와 입은 장비가 지워지고**(`player/reset_one` 의 `clear`), 세계 규칙 · 게임 모드가 바뀌고, 골짜기가 옛 지형 위 공중에 지어진다.
 
-1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1226b.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
+1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1227.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
    꼭 있어야 한다: 게이지와 스킬 안내를 화면 구석으로 보내는 셰이더와, 라이덴 · 일심정토의 물과 하늘 · 장면의 효과가 리소스팩에 있다.
 2. 새 월드 만들기 → 「데이터 팩」 → `scarlet.zip` 을 창에 끌어다 놓고 선택됨 쪽으로 옮긴다. `roguelike` 데이터팩은 함께 넣지 않는다. 월드 종류는
    무엇이든 된다(팩의 차원 정의가 쓰인다). 처음부터 다시 하기(11.9)와 시험 명령(11.7)을 쓰려면 치트를 켜고 만든다.
@@ -946,6 +965,13 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 
 ### 12.3 판 기록 (최신이 위)
 
+- **12-27** 라이덴의 2페이즈가 들어갔다. 체력이 60 % 에 닿으면 라이덴이 번개 갑주를 입는 장면이 이어지고, 등 뒤의 북 다섯을 찢는 싸움이 시작된다. **새 리소스팩 12-27**: 데이터팩과 함께 바꾼다. 월드와 키 설정은 그대로 쓴다.
+  - 갑주를 입는 장면(사용자 12-26 의 대본. 대사 넷은 글자 그대로다; 「60% 상태일 때, 전투 씬 10초 정도 지속되다가 대사 시작」): 33.5초. 60 % 에 닿은 틱에 바로 이어지고, 끝나면 암전 없이 싸움으로 돌아온다. 스페이스를 1초 누르고 있으면 마지막 부분으로 간다(11.12절).
+  - 2페이즈(사용자 12-25: 「2페는 실드깨는걸로 해. 체력은 안 닳게」): 체력은 60 % 에 멈추고 북 다섯이 실드가 된다. 체력 막대 아래의 다섯 칸이 북이다. 라이덴이 북을 한 마디 치면 같은 마디로 타격이 온다. 맞춰 막은 타마다 번개가 북으로 튕겨 가 가죽을 찢고, 한 마디를 다 막으면 북 하나가 터진다. 미리 때려서 찢어 두면 마디의 가운데서도 터진다. 다섯째 북만은 점점 빨라지는 마디의 마지막 타에서 터진다. 북이 터지면 라이덴이 2초 휘청하고, 그동안 때린 것은 다음 북을 찢는다.
+    누르고만 있는 막기와 닷지는 다치지 않게 할 뿐 북을 찢지 않는다. 때려서는 북 하나의 절반까지만 찢어지고, 실드 브레이커와 듀얼 브레이커는 그 한도에 걸리지 않는다. 북과 북 사이에는 다른 패턴 다섯(네 번 베기 · 사라졌다가 옆에서 세 번 · 번개 창 다섯 · 두 손으로 덮치기 · 퍼지는 번개)이 하나씩 온다. 표와 답은 `tools/dev/plan/raiden/design.md` 4.4절.
+  - 2페이즈가 시작될 때 플레이어의 체력이 가득 찬다. 에너지는 그대로다.
+  - 다섯째 북이 터지면 갑주가 벗겨지고 문 앞으로 돌아온다. 1페이즈의 끝에 바로 문 앞으로 돌아오던 것은 없어졌다. 3페이즈의 싸움은 아직 없다.
+  - 1페이즈: 라이덴이 순간이동으로 다시 나타난 뒤 칠 때까지의 시간이 난이도의 빠르기보다 더 짧아지던 것을 고쳤다(극한에서 한 틱쯤; 3.4절).
 - **12-26c** 퍼펙트 닷지를 고치고, 뛸 때 화면이 끊기지 않게 하고, 난이도 「간고등어」를 넣었다. 데이터팩만 바뀌었다(리소스팩은 12-26b 그대로). **키 설정 둘을 서로 맞바꾼다**: 「달리기」를 스페이스, 「웅크리기」를 왼쪽 Alt 로. 둘 다 「홀드」이고, 「점프」 = F 는 그대로다(11.8절).
   - 사용자(12-26): 「일부 패턴이 닷지할 때 슬로우가 안 걸리고 닷지 모션중인데 때려」. 라이덴이 이어 치는 패턴 일곱(마지막 타를 뺀 모든 타)에서 그랬다: 퍼펙트 패링의 멈춤을 끄는 스위치가 퍼펙트 닷지의 느린 화면과 맞지 않는 틱까지 껐다. 이제 그 스위치(`#btRun tmp`)는 패링만 끈다.
   - 퍼펙트 닷지 뒤에는 넘는 동작이 끝날 때까지 맞지 않는다(실제 틱 1 ~ 19. 전에는 1 ~ 15): 두 보스와 몹 모두에서. 그다음 타부터는 다시 닷지할 수 있다(3.3절).

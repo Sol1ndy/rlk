@@ -6,7 +6,7 @@
 // A clip nobody has written, or whose file does not load, stands still with the sword at her hip and is marked as a placeholder.
 import fs from 'node:fs';
 import {KIT as CINE} from './scarlet_cine.mjs';
-export const FILES = ['a', 'b1', 'b2', 'de', 'walk'];
+export const FILES = ['a', 'b1', 'b2', 'de', 'walk', 'c2', 'c4'];
 export const CONTRACT = {};
 for (const f of FILES) Object.assign(CONTRACT, JSON.parse(fs.readFileSync(new URL(`./story/clips/${f}.json`, import.meta.url), 'utf8')).hr || {});
 const LEN = Object.fromEntries(Object.entries(CONTRACT).map(([n, c]) => [n, c[0]]));

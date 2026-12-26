@@ -458,6 +458,12 @@ def dust(at, spread, scale, count, speed=0, col=(0.89, 0.965, 1.0)):
             f'{" ".join(num(s) for s in spread)} {num(speed)} {count} force @a[tag=player]')
 
 
+def flakes(*p):
+    """particles of a blow that hang on for a second or more: not after the blow that ends 라이덴's first phase (a scene follows at once and no command takes a
+    particle away). #spk tmp = 0 says so: combat/apply, which the skill has run before this picture"""
+    return ['execute unless score #spk tmp matches 0 run ' + x for x in p]
+
+
 def design():
     G = 0.62                                          # height of the floor cards: on the reeds' tips (MARK_H of tools/mboss_scarlet/api.py)
     # ---- 준비 자세

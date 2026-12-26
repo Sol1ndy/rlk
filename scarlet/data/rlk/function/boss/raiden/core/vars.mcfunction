@@ -1,5 +1,6 @@
 # 싸움의 점수를 처음으로
 scoreboard players set #an rdm 0
+scoreboard players set #at rdm 0
 scoreboard players set #bk rdm 0
 scoreboard players set #bkA rdm 0
 scoreboard players set #bkC rdm 0
@@ -9,15 +10,26 @@ scoreboard players set #bkI rdm 0
 scoreboard players set #bkL rdm 0
 scoreboard players set #bkP rdm 0
 scoreboard players set #bs rdm 0
+scoreboard players set #chf rdm 0
+scoreboard players set #chip rdm 0
 scoreboard players set #clk rdm 0
+scoreboard players set #cst rdm 0
 scoreboard players set #dc rdm 0
+scoreboard players set #dch rdm 0
+scoreboard players set #dk rdm 0
 scoreboard players set #done rdm 0
 scoreboard players set #dp rdm 0
+scoreboard players set #dpr rdm 0
+scoreboard players set #dst rdm 0
+scoreboard players set #dtr rdm 0
 scoreboard players set #dv rdm 0
+scoreboard players set #fo rdm 0
 scoreboard players set #free rdm 0
 scoreboard players set #fs rdm 0
 scoreboard players set #gone rdm 0
 scoreboard players set #gr rdm 0
+scoreboard players set #gv rdm 0
+scoreboard players set #hitn rdm 0
 scoreboard players set #inv rdm 0
 scoreboard players set #kd rdm 0
 scoreboard players set #kdRe rdm 0
@@ -26,6 +38,7 @@ scoreboard players set #kdm rdm 0
 scoreboard players set #kds rdm 0
 scoreboard players set #last rdm 0
 scoreboard players set #left rdm 0
+scoreboard players set #lf rdm 0
 scoreboard players set #lock rdm 0
 scoreboard players set #n rdm 0
 scoreboard players set #nt rdm 0
@@ -43,6 +56,7 @@ scoreboard players set #pj rdm 0
 scoreboard players set #pr rdm 0
 scoreboard players set #pt rdm 0
 scoreboard players set #rec rdm 0
+scoreboard players set #sct rdm 0
 scoreboard players set #skc rdm 0
 scoreboard players set #skd rdm 0
 scoreboard players set #sq rdm 0
@@ -50,6 +64,7 @@ scoreboard players set #stg rdm 0
 scoreboard players set #t rdm 0
 scoreboard players set #tst rdm 0
 scoreboard players set #tu rdm 0
+scoreboard players set #wnd rdm 0
 scoreboard players set #yt rdm 0
 scoreboard players set #d rdm 100
 scoreboard players set #dc rdm -2
