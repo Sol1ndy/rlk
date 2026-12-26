@@ -5,13 +5,13 @@ execute if score #stT st matches 218..329 run function rlk:story/a/railb/218_329
 execute if score #stT st matches 330..434 run function rlk:story/a/railb/330_434
 execute if score #stT st matches 435..547 run function rlk:story/a/railb/435_547
 execute if score #stT st matches 548..648 run function rlk:story/a/railb/548_648
-execute if score #stT st matches 649..753 run function rlk:story/a/railb/649_753
-execute if score #stT st matches 754..831 run function rlk:story/a/railb/754_831
-execute if score #stT st matches 0..148 run return run function rlk:story/a/cb/0_148
-execute if score #stT st matches 149..399 run return run function rlk:story/a/cb/149_399
-execute if score #stT st matches 400..508 run return run function rlk:story/a/cb/400_508
-execute if score #stT st matches 550..595 run return run function rlk:story/a/cb/550_595
-execute if score #stT st matches 596..634 run return run function rlk:story/a/cb/596_634
-execute if score #stT st matches 635..664 run return run function rlk:story/a/cb/635_664
-execute if score #stT st matches 665..697 run return run function rlk:story/a/cb/665_697
-execute if score #stT st matches 698..772 run return run function rlk:story/a/cb/698_772
+execute if score #stT st matches 649..745 run function rlk:story/a/railb/649_745
+execute if score #stT st matches 746..831 run function rlk:story/a/railb/746_831
+execute if score #stT st matches 0..149 run return run function rlk:story/a/cb/0_149
+execute if score #stT st matches 150..467 run return run function rlk:story/a/cb/150_467
+execute if score #stT st matches 468..552 run return run function rlk:story/a/cb/468_552
+execute if score #stT st matches 553..609 run return run function rlk:story/a/cb/553_609
+execute if score #stT st matches 610..647 run return run function rlk:story/a/cb/610_647
+execute if score #stT st matches 648..684 run return run function rlk:story/a/cb/648_684
+execute if score #stT st matches 694..715 run return run function rlk:story/a/cb/694_715
+execute if score #stT st matches 716..772 run return run function rlk:story/a/cb/716_772

@@ -14,5 +14,6 @@ data merge entity 524c4b4d-5242-4100-8000-00000000000b {start_interpolation:0,in
 data merge entity 524c4b4d-5242-4100-8000-00000000000c {start_interpolation:0,interpolation_duration:61,transformation:{translation:[-0.00816f,0.81265f,0.17502f],left_rotation:[0.1076f,0.99337f,-0.03253f,-0.02393f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:62}
 data merge entity 524c4b4d-5242-4100-8000-00000000000d {start_interpolation:0,interpolation_duration:61,transformation:{translation:[0.04413f,0.81265f,0.18085f],left_rotation:[-0.08939f,0.99524f,-0.03483f,-0.0174f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:62}
 data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:8,transformation:{translation:[0.61675f,1.59991f,-0.13f],left_rotation:[-0.00449f,-0.85679f,-0.0027f,0.51564f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:9}
+data merge entity 524c4b4d-5242-4100-8000-00000000000f {start_interpolation:0,interpolation_duration:8,transformation:{translation:[0.61675f,1.59991f,-0.13f],left_rotation:[-0.00449f,-0.85679f,-0.0027f,0.51564f],scale:[4f,4f,4f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:9}
 execute if score @s rdRigG matches 3 run function rlk:boss/raiden/rig/c/op_e/go_b
 execute if score @s rdRigG matches 2 run function rlk:boss/raiden/rig/c/op_e/go_s

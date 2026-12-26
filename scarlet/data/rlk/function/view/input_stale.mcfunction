@@ -4,7 +4,8 @@ execute if predicate rlk:in_f run scoreboard players add #inM view 1
 execute if predicate rlk:in_b run scoreboard players add #inM view 2
 execute if predicate rlk:in_l run scoreboard players add #inM view 4
 execute if predicate rlk:in_r run scoreboard players add #inM view 8
-execute if predicate rlk:in_jump run scoreboard players add #inM view 16
+execute if score #kJ view matches 1 run scoreboard players add #inM view 16
+execute if score #kN view matches 1 run scoreboard players add #inM view 64
 execute if predicate rlk:in_sprint run scoreboard players add #inM view 32
 scoreboard players operation #inBase view = #inM view
 scoreboard players set #inStale view 0

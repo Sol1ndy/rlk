@@ -10,7 +10,9 @@ const L=await import(T+'player_motion/cine/lib.mjs'), M=await import(mod), src=a
 if(!clip) throw new Error('clips: '+Object.keys(src.clips).join(' '));
 // transform() of build_player_rig.mjs (the file runs a build when imported, so its text is cut out)
 const text=fs.readFileSync(T+'build_player_rig.mjs','utf8'), cut=(a,b)=>text.slice(text.indexOf(a),text.indexOf(b));
-const transform=new Function(cut('const attachIds=','const f=x=>')+cut('function transform(pose){','const nbtAt=')+';return transform;')();
+const hair=await import(T+'player_motion/hair.mjs'), transform=new Function('still','HAIR',cut('const attachIds=','const f=x=>')+cut('function transform(pose){','const nbtAt=')+';return transform;')(hair.still,['hair1','hair2','hair3']);
+// her ponytail (skin eve): it swings as in a clip that begins out of the stance (hair.mjs)
+hair.hang(clip.frames,{});
 const rows=[]; let prev=null; const turnOf=(a,b)=>2*Math.acos(Math.min(1,Math.abs(a.reduce((s,x,i)=>s+x*b[i],0))))*180/Math.PI;
 for(const {tick,pose} of clip.frames){
   if(clip.gone&&tick>=clip.gone[0]&&tick<=clip.gone[1]){ // nothing of her is to be seen (avatar/skills.mjs: gone)

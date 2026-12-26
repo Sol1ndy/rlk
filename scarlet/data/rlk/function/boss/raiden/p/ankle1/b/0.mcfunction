@@ -1,5 +1,7 @@
-# 패턴 6 발목 베기: 1 ~ 7틱
-execute if score #pt rdm matches 1 run scoreboard players set #left rdm 7
-function rlk:mboss/mv/turn {max:13}
-function rlk:boss/raiden/core/go/in
-execute if score #pt rdm matches 7 at @s rotated as @s rotated ~ 0 positioned ^-0.36 ^0 ^-0.18 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}
+# 패턴 9 발목 쓸기: 1 ~ 7틱
+execute if score #pt rdm matches 1 run scoreboard players set #left rdm 6
+function rlk:mboss/mv/turn {max:18}
+execute if score #pt rdm matches ..6 run function rlk:boss/raiden/core/rim/in
+execute at @s if score #pt rdm matches 2 run function rlk:boss/raiden/p/ankle1/k/2
+execute at @s if score #pt rdm matches 4 run function rlk:boss/raiden/p/ankle1/k/4
+execute if score #pt rdm matches 7 run function rlk:boss/raiden/core/dist

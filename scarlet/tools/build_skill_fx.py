@@ -446,7 +446,8 @@ def fx(name, notes, cards=(), particles=(), sounds=(), before=(), after=()):
 
 
 def snd(ev, vol, pitch):
-    return f'playsound minecraft:{ev} player @a[tag=player] ~ ~1 ~ {num(vol)} {num(pitch)}'
+    """heard in play; the skill screen (settings/room/sk/on: tag rlk_shw) shows the effects without a sound"""
+    return f'playsound minecraft:{ev} player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ {num(vol)} {num(pitch)}'
 
 
 def dust(at, spread, scale, count, speed=0, col=(0.89, 0.965, 1.0)):

@@ -130,7 +130,7 @@ def sounds(sc):
 def storm(sc):
     drop, cloth, swim, heart, torn = 'block.pointed_dripstone.drip_water_into_cauldron', 'item.armor.equip_leather', 'entity.player.swim', 'entity.warden.heartbeat', 'block.sculk_sensor.clicking'
     thunder, bolt, crack, rise, spark = 'entity.lightning_bolt.thunder', 'entity.lightning_bolt.impact', 'item.trident.thunder', 'entity.warden.sonic_charge', 'entity.bee.sting'
-    glass, shard, anchor, sweep, spray, wing = 'block.glass.break', 'block.amethyst_cluster.break', 'block.respawn_anchor.ambient', 'entity.player.attack.sweep', 'entity.player.splash.high_speed', 'entity.ender_dragon.flap'
+    glass, shard, anchor, sweep, spray, wing, thump = 'block.glass.break', 'block.amethyst_cluster.break', 'block.respawn_anchor.ambient', 'entity.player.attack.sweep', 'entity.player.splash.high_speed', 'entity.ender_dragon.flap', 'block.mud.fall'
     still = (SWING - 8, WHITE, RIDE, OPENS, 730)               # from one tick to the next there is nothing
     heard = [
         # the spear goes up, far thunder answers; the bolt; what is left of it
@@ -151,9 +151,10 @@ def storm(sc):
         # turned aside; the halves pass left and right; far behind them water, that is all
         (OPENS, sweep, 1, .6), (OPENS, 'item.trident.return', 1, .6), (SPLITS, 'item.mace.smash_air', 1, .7), (SPLITS, 'entity.breeze.wind_burst', 1, .7), (SPLITS, 'item.trident.hit_ground', 1, 1.1), (SPLITS + 13, 'entity.generic.splash', .6, .9), (SPLITS + 13, spray, .3, 1),
         *((t, 'block.lily_pad.place', v, p) for t, v, p in ((665, .3, 1.4), (667, .35, 1.1), (668, .2, 1.8), (670, .25, 1.5), (672, .3, 1), (676, .15, 1.7), (680, .12, 1.3))), *((t, drop, 1, p) for t, p in ((667, .9), (672, 1.1), (678, .8), (685, .8))), (669, cloth, .3, .8),          # what was thrown up falls back (673, swim, .12, 1.3), (679, swim, .12, 1.2), (682, 'item.armor.equip_iron', .35, 1.7),
-        # his hand; into the crack; it closes
-        (687, cloth, .45, 1.1), (688, heart, .35, .8), (699, anchor, .4, .8), *((t, swim, .18, p) for t, p in ((702, 1.3), (706, 1.1), (710, 1.4), (714, 1.2))), (706, cloth, .2, 1.2),
-        (722, 'block.glass.place', .9, .6), (722, 'block.respawn_anchor.charge', .7, 1.6), (725, shard, .4, 1.2),
+        # his hand, and up by it; the crack hums; two kicks off the ground: spray, a dull thump under it, cloth in the wind; right behind them it closes
+        (687, cloth, .45, 1.1), (688, heart, .35, .8), (690, cloth, .3, .9), (694, anchor, .4, .8), *((t, swim, v, p) for t, v, p in ((692, .15, 1.3), (696, .18, 1.1), (697, .15, 1.4), (702, .2, 1.2))),
+        *((t, n, v, p) for t, n, v, p in ((704, spray, .3, 1.4), (704, thump, .35, .7), (706, spray, .35, 1.2), (706, thump, .45, .6), (705, wing, .2, 1.5), (707, cloth, .35, .8))),
+        (716, 'block.glass.place', .9, .6), (716, 'block.respawn_anchor.charge', .7, 1.6), (719, shard, .4, 1.2),
         # she alone
         (738, 'block.beacon.ambient', .7, .5), (742, cloth, .3, .7), (752, cloth, .25, .8), (767, drop, 1, .6), (767, swim, .2, .6), (774, drop, .35, .6), (767, 'block.bell.resonate', .4, .7), (788, heart, .35, .7)]
     for t in still:
@@ -296,6 +297,11 @@ def wave(sc):
 
 # ---- the rescue ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 RIFT = (282.9, 202.95, 493.6)
+FAR_RIFT, FAR_YAW, FAR_SIZE, FAR_OPEN = (286.85, 203.68, 491.12), 234, (4.08, 4.56), (6.2, 5.25)                                # (234: the lens sees the other side of it, whose wide part is where they go in)
+# Beyond the crack the lens would see them again beside its far edge. So a part of 홍련 (hr) or of the player (cine) is taken away in the very pose in which it lies wholly beyond (first the parts that just go);
+# the second ones would by then already look out at an edge: they draw in to nothing on their way through, in the tick before
+THROUGH = ((710, 'hr', '', 'hat'), (711, 'hr', 'head face hat_strings torso arm_r arm_l forearm_l', 'sash_tails scabbard'),
+           (714, 'cine', 'right_arm', 'head'), (715, 'cine', 'body hair1', 'weapon'), (716, 'cine', '', 'left_shin hair3'))
 
 
 def rescue(sc):
@@ -313,14 +319,26 @@ def rescue(sc):
     for t, a, b in ((667, 279.0, 489.6), (672, 281.9, 488.7), (678, 278.6, 491.0)):          # what was thrown up falls back
         sc.fx(t, 'ripple', (a, 201.04, b))
     # his side and hers stay as they were; from here nothing lies between the lens and the hands (on the other side it is her scabbard)
-    sc.shot(684, [(684, W(282.42, 202.30, 492.0), W(281.0, 202.12, 492.48)), (698, W(282.30, 202.28, 492.05), W(281.0, 202.12, 492.48))], 'the hands')
-    sc.shot(698, [(698, W(283.2, 201.9, 489.8), W(282.4, 202.2, 493.0)), (730, W(282.7, 201.9, 489.95), W(282.5, 202.25, 493.1))], 'into the crack', soft=2)
-    for t, a, b in ((702, 281.45, 492.2), (710, 282.5, 493.2)):
+    # the lens gives way before her: he is dragged up off the knee towards it
+    sc.shot(684, [(684, W(282.42, 202.30, 492.0), W(281.0, 202.12, 492.48)), (689, W(282.42, 202.30, 492.0), W(281.0, 202.12, 492.48)), (694, W(283.16, 202.22, 492.14), W(281.3, 202.04, 492.36)), (697, W(283.86, 202.14, 492.32), W(281.65, 201.97, 492.22))], 'the hands')
+    # off the ground and into it: low over the water, across their way; the lens goes along a little and lets them pass. The crack waits a run-up further off: taken there while no lens looks that way
+    sc.at(686, f'tp @e[type=minecraft:item_display,tag=rlk_st_rift] {FAR_RIFT[0]} {FAR_RIFT[1]} {FAR_RIFT[2]} {FAR_YAW} 0', 'execute as @e[type=minecraft:item_display,tag=rlk_st_rift] run data merge entity @s {transformation:{scale:[%gf,%gf,1f]}}' % FAR_SIZE)
+    sc.shot(697, [(697, W(283.98, 201.34, 494.86), W(283.24, 202.2, 491.9)), (704, W(284.85, 201.34, 494.32), W(284.13, 202.28, 491.6)), (709, W(285.4, 201.34, 493.62), W(285.35, 202.42, 491.2)), (716, W(285.65, 201.34, 493.25), W(286.3, 202.7, 490.8)), (730, W(285.7, 201.34, 493.1), W(286.45, 202.75, 490.7))], 'into the crack', soft=2)
+    for t, a, b in ((692, 281.45, 491.62), (696, 282.34, 491.70), (697, 281.92, 492.86), (702, 283.50, 491.42)):
         sc.fx(t, 'step_water', (a, 201.0, b))
-    sc.hr.gone(715)                                            # each of them as soon as nothing is on this side any more
-    sc.av.gone(719)
-    sc.fx(722, 'rift_close', RIFT)
-    sc.lens((HELD, 'half'), (LOOKS, 'half'), (684, 'near'), (698, 'full'))
+    for t, a, b in ((704, 283.50, 491.42), (706, 283.05, 491.98)):                                                              # their feet leave the ground: hers, the player's
+        sc.fx(t, 'leap_water', (a, 201.0, b), 270)
+    sc.at(704, 'execute as @e[type=minecraft:item_display,tag=rlk_st_rift] run data merge entity @s {start_interpolation:0,interpolation_duration:5,transformation:{scale:[%gf,%gf,1f]}}' % FAR_OPEN)                    # it gapes as they come
+    for t, who, away, drawn in THROUGH:                        # (scale 0, given after the rigs have set the key of the tick: so it goes with the pose; view_range alone acts up to a tick before the pose does)
+        for p in (away + ' ' + drawn).split():
+            one = f'execute as @e[type=minecraft:item_display,tag=rlk_{who}_{p}] run data merge entity @s '
+            for k in (1, 0) if p in drawn.split() else (0,): sc.own(t - k, one + '{start_interpolation:0,interpolation_duration:%d,transformation:{scale:[0f,0f,0f]}}' % k)
+            sc.at(t + 1, one + '{view_range:0f}')
+    sc.hr.gone(714)                                            # each of them as soon as nothing is on this side any more
+    sc.av.gone(717)
+    sc.at(717, 'function rlk:char/cine/hide')                  # (the player's own avatar still stands at the stage: with the figure's end it would be in view again)
+    sc.fx(716, 'rift_close', FAR_RIFT)                         # right on his heels: his boots are through in this tick
+    sc.lens((HELD, 'half'), (LOOKS, 'half'), (684, 'near'), (697, 'full'))
 
 
 # ---- A8: she has not moved. The spear comes down until its butt stands on the water (768); her face; the dark ----------------------------------------------------------------------------

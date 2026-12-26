@@ -1,4 +1,6 @@
 # 흰 방을 접는다 (@s = 플레이어; settings/room/finish · vanilla · 둘째 플레이어). 여러 번 불러도 같다. 자리 · 화면 · dead 는 부른 쪽이 정한다
+# 스킬 설명: 하던 것을 치우고 들어올 때 적어 둔 점수를 되돌린다
+execute if entity @s[tag=rlk_shw] run function rlk:settings/room/sk/off
 kill @e[tag=rlk_wd]
 kill @e[tag=rlk_dth]
 execute if score @s dthP matches 6.. run attribute @s minecraft:scale base reset

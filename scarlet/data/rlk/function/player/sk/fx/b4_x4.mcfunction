@@ -16,7 +16,7 @@ summon minecraft:text_display ~ ~ ~ {Tags:["rlk_sk_fx","rlk_sk_b4","rlk_skf_t","
 summon minecraft:text_display ^ ^1.2 ^ {Tags:["rlk_sk_fx","rlk_sk_b4","rlk_skb3","rlk_skg34","rlk_skk278"],billboard:"center",teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,text:{text:""},transformation:{translation:[0.9589f,2.2749f,0.4f],left_rotation:[0f,0f,0.1908f,0.9816f],scale:[0.7f,0.7f,1f],right_rotation:[0f,0f,0f,1f]}}
 tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
-playsound minecraft:item.trident.return player @a[tag=player] ~ ~1 ~ 0.7 1.6
-playsound minecraft:entity.player.attack.sweep player @a[tag=player] ~ ~1 ~ 1 1.75
-playsound minecraft:item.trident.riptide_1 player @a[tag=player] ~ ~1 ~ 0.45 2
-playsound minecraft:item.trident.throw player @a[tag=player] ~ ~1 ~ 0.6 1.85
+playsound minecraft:item.trident.return player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.7 1.6
+playsound minecraft:entity.player.attack.sweep player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 1 1.75
+playsound minecraft:item.trident.riptide_1 player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.45 2
+playsound minecraft:item.trident.throw player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.6 1.85

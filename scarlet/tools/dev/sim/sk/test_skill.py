@@ -192,7 +192,7 @@ if 'mobs' in PARTS:
 
 # ---------------------------------------------------------------- 작은 적
 def zombie(x=0.0, z=2.4, **sc):
-    e = Ent('minecraft:zombie', (pl.pos[0] + x, 201.0, pl.pos[2] - z), (0.0, 0.0), ['rlk_mob', 'rlk_fl_placeholder', 'rlk_fl_tr']); s.ents.append(e); e.data.setdefault('NoAI', 0)
+    e = Ent('minecraft:zombie', (pl.pos[0] + x, 201.0, pl.pos[2] - z), (0.0, 0.0), ['rlk_mob', 'rlk_fl_placeholder', 'rlk_fl_ch']); s.ents.append(e); e.data.setdefault('NoAI', 0)
     for k, v in {**dict(mhpM=900, mhpC=900, flTk=0, stunT=-1), **sc}.items(): s.setsc(('e', e.id), k, v)
     return e
 def E(e, o): return s.sc(('e', e.id), o) or 0

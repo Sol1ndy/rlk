@@ -228,10 +228,14 @@ bool rlk_in_room(vec3 camera) {{
     return ProjMat[3][3] == 0.0 && all(greaterThan(camera, {vec(*lo)})) && all(lessThan(camera, {vec(*hi)}));
 }}
 
-// The same for what is drawn on the screen, over the world's picture: is the game's camera in the room, or in 일심정토, where the first scene of the
-// story begins? Both follow on a click on the chat's lines of the settings
+// The same for what is drawn on the screen, over the world's picture: is the game's camera in the room
+bool rlk_screen_in_room() {{
+    return all(greaterThanEqual(CameraBlockPos, ivec3({first}))) && all(lessThanEqual(CameraBlockPos, ivec3({last})));
+}}
+
+// ... or in 일심정토, where the first scene of the story begins? Both follow on a click on the chat's lines of the settings
 bool rlk_screen_after_settings() {{
-    return all(greaterThanEqual(CameraBlockPos, ivec3({first}))) && all(lessThanEqual(CameraBlockPos, ivec3({last})))
+    return rlk_screen_in_room()
         || all(greaterThanEqual(CameraBlockPos, ivec3({', '.join(map(str, PLANE_MIN))}))) && all(lessThan(CameraBlockPos, ivec3({', '.join(map(str, PLANE_MAX))})));
 }}
 

@@ -17,5 +17,7 @@ execute unless items entity @s hotbar.7 * run item replace entity @s hotbar.7 wi
 execute if items entity @s hotbar.8 *[minecraft:custom_data~{rlk_ui:{fill:1b}}] unless items entity @s hotbar.8 *[minecraft:custom_data~{rlk_ui:{n:9}}] run item replace entity @s hotbar.8 with air
 execute unless items entity @s hotbar.8 * run item replace entity @s hotbar.8 with minecraft:diamond_sword[minecraft:item_model="rlk:empty",minecraft:item_name={text:""},minecraft:tooltip_display={hide_tooltip:true},minecraft:attribute_modifiers=[],!minecraft:piercing_weapon,!minecraft:kinetic_weapon,!minecraft:minimum_attack_charge,minecraft:unbreakable={},minecraft:custom_data={rlk_ui:{role:"attack",fill:1b,n:9}}]
 # 왼손(비어 있을 때만): 보이지 않는 채움 아이템. F 와 닷지 키가 한 서버 틱에 오면 먼저 온 것이 손을 비우는데, 빈손을 바꾸거나 빈손에서 떨어뜨린 것은 서버에 아무 흔적이 없다. 왼손에 이것이 있으면 F 다음의 닷지 키는
-# 이것을 떨어뜨리고(통계 minecraft.drop 이 오른다), 닷지 키 다음의 F 는 이것을 핫바로 옮긴다(player/def/input): 둘 다 받는다. F 를 누르고 있는 채 닷지 키를 누르면 F 의 되풀이와 자주 한 틱에 온다
-execute unless items entity @s weapon.offhand * run item replace entity @s weapon.offhand with minecraft:iron_sword[minecraft:item_model="rlk:empty",minecraft:item_name={text:""},minecraft:tooltip_display={hide_tooltip:true},minecraft:attribute_modifiers=[],!minecraft:piercing_weapon,!minecraft:kinetic_weapon,!minecraft:minimum_attack_charge,minecraft:unbreakable={},minecraft:custom_data={rlk_off:1b}]
+# 이것을 떨어뜨리고(통계 minecraft.drop 이 오른다), 닷지 키 다음의 F 는 이것을 핫바로 옮긴다(player/key/off): 둘 다 받는다. F 를 누르고 있는 채 닷지 키를 누르면 F 의 되풀이와 자주 한 틱에 온다
+# SPACE(웅크리기)를 누르고 있어도 받침에서 내려지지 않게 하는 마법 부여 rlk:seat 도 여기에 붙는다(player/hotbar/off). 팩을 읽은 뒤 한 번은 새로 만든다(#stE view 없음): 예전 세계의 것에는 그것이 없다
+execute unless score #stE view matches 0..1 if items entity @s weapon.offhand *[minecraft:custom_data~{rlk_off:1b}] run item replace entity @s weapon.offhand with air
+execute unless items entity @s weapon.offhand * run function rlk:player/hotbar/off

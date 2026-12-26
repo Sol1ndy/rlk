@@ -314,3 +314,9 @@ def petals():
 @fx('step_water', 'the small splash of a step in shallow water')
 def step_water():
     return dict(looks=[[glyph([(0, dict(p='ring_0', s=0.25, a=0.95, at=(0, 0.04, 0))), (6, dict(p='ring_1', s=0.8, a=0.8)), (14, dict(p='ring_2', s=1.25, a=0.1))], 14, flat=True)]], dust=[splash_of(8, pos=(0, 0.08, 0), spread=(0.12, 0.02, 0.12), speed=0.1)])
+@fx('leap_water', 'water thrown back by a kick-off out of shallow water')
+def leap_water():
+    back = lambda w, h: dict(s=(w, h), at=(0.1 - w / 2, h / 2 - 0.04, 0))                                                       # low and lying back along their way; its low end under the foot
+    return dict(looks=[[glyph([(0, dict(p='ring_0', s=0.35, a=0.95, at=(0, 0.04, 0))), (5, dict(p='ring_1', s=1.15, a=0.85)), (16, dict(p='ring_2', s=2.1, a=0.1))], 16, flat=True),
+                        glyph([(0, dict(p='foam_0', s=(0.45, 0.8), a=0.85, at=(0, 0.035, -0.3))), (3, dict(p='foam_1', s=(0.8, 1.6), a=0.8, at=(0, 0.035, -0.6))), (13, dict(s=(1.2, 2.3), a=0.1, at=(0, 0.035, -0.75)))], 13, flat=True),
+                        glyph([(0, dict(p='wallr_0', **back(0.9, 0.34))), (1, dict(p='wallr_1', **back(1.3, 0.56))), (3, dict(p='wallr_2', a=0.9, **back(1.6, 0.6))), (5, dict(p='wallr_3', a=0.75, **back(1.85, 0.55))), (9, dict(a=0.1, **back(2.05, 0.36)))], 9, bb='vertical', view=3)]])

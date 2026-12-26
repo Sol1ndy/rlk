@@ -10,6 +10,6 @@ tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
 execute as @e[type=minecraft:text_display,tag=rlk_skf_l] at @s unless entity @s[x=880,y=201,z=8,distance=..36] run tp @s ~ ~-0.58 ~
 tag @e[type=minecraft:text_display,tag=rlk_skf_l] remove rlk_skf_l
-playsound minecraft:entity.player.attack.strong player @a[tag=player] ~ ~1 ~ 0.7 1.5
-playsound minecraft:item.trident.riptide_1 player @a[tag=player] ~ ~1 ~ 0.24 1.95
-playsound minecraft:entity.player.attack.sweep player @a[tag=player] ~ ~1 ~ 0.35 2
+playsound minecraft:entity.player.attack.strong player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.7 1.5
+playsound minecraft:item.trident.riptide_1 player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.24 1.95
+playsound minecraft:entity.player.attack.sweep player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.35 2

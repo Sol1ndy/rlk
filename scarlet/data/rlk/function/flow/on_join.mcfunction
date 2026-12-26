@@ -1,6 +1,8 @@
 # 흐름 훅: 플레이어가 들어옴 (@s = 'player' 태그의 플레이어, at @s). 부르는 곳(모두 홍련전 밖에서만):
 #   player/join/first · player/join/rejoin · player/join/claim(player/reset_one 뒤) · rlk:load(리로드; flow/init 이 #flRl fl 1)
 # 맵이 아직 없으면 스폰 위 대기 칸에서 기다리게 하고(flow/hold/*), 처음이면 스폰 공터에 세운다(flow/intro). 그 밖에는 자리를 옮기지 않는다.
+# 채팅에 남은 홍련의 「[ 여기 ]」(flow/ls/table)는 언제나 눌린다: 누른 뒤에는 settings/click 이 다시 연다
+scoreboard players enable @s rlkSet
 # 키 설정 안내(flow/text 에 있으면): 첫 공터를 깰 때까지 들어올 때마다(맵을 짓는 동안 바꿀 수 있게 맨 먼저. 채팅은 10초쯤 뒤 흐려지고, 나갔다 오면 없어진다)
 # 예전 판으로 만들어 더 나아간 월드에서는 한 번(#flKey)
 execute unless score #flRl fl matches 1 unless score #flSt fl matches 2.. run function rlk:flow/keys

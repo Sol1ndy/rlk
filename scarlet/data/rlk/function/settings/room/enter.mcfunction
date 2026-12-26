@@ -27,6 +27,8 @@ execute as @e[tag=rlk_av,limit=1] in minecraft:overworld run tp @s 120.5 196.0 1
 execute as @e[tag=rlk_av,limit=1] run data merge entity @s {NoGravity:1b,Invulnerable:1b,Motion:[0.0d,0.0d,0.0d]}
 tag @e[tag=rlk_av] remove rlk_body
 execute in minecraft:overworld run tp @e[tag=rlk_aim] 120.5 196.0 7.8
+# 스킬 설명: 아바타는 상자 뒤의 무대에 서서 몸으로 남고, 보이는 동안 바뀌는 점수를 적어 둔다
+execute if score #wdM tmp matches 2 run function rlk:settings/room/sk/on
 # 방의 값: 가운데 = 지금 입은 스킨(나머지는 settings/room/ui_draw). #wdK = 시선 1도에 스킨이 도는 각도 × 10, #wdGap = 마지막 누르기 신호에서 지난 틱
 scoreboard players operation #wdN tmp = #skin opt
 scoreboard players set #wdK tmp 66
@@ -42,7 +44,7 @@ scoreboard players set #wdHl tmp 0
 scoreboard players set #wdHr tmp 0
 function rlk:settings/room/arm
 function rlk:settings/room/ui_draw
-function rlk:player/death/seat
+function rlk:settings/room/seat
 function rlk:player/ptr/on
 scoreboard players set @s hudHold 3
 scoreboard players set @s vBig 3

@@ -1,20 +1,12 @@
-# 수련 검객 매 틱 (@s = 검객, at @s; flow/tick 이 박자 멈춤 밖에서, 살아 있는 플레이어가 있을 때만). 멈춰 선 추격 좀비도 이 시계로 벤다
-# (flow/tr/ch). 타격 시계 flTk:
-#   음수 = 쉼(올라감) · 0 = 기다림(몸이 3.5칸 안이면 시작) · 1 ~ 20 = 한 번의 타격:
-#   1 · 5 · 9 조용한 예고(갑옷 소리 · 칼 둘레 빛; 텔레그래프 규칙 12틱 이상), 8 노란 섬광(패링 불가 검객; 맞기 12틱 전),
-#   13 흰 · 금빛 패링 신호(패링 되는 검객; 맞기 7틱 전), 17 휘두르기, 20 타격(flow/tr/hit) → 쉼 30틱(우두머리 24틱).
-# 13틱까지는 몸 쪽으로 돈다. 그로기(rlk_bal_grog) 동안은 서 있기만, 끝난 뒤 20틱 쉼. 경직은 무시(맞아도 타격이 끊기지 않음).
-# 넘어져 있는 동안(mob/kd, 베타 스킬)은 아무것도 하지 않는다
-execute if score @s kdT matches 1.. run return 0
-execute if entity @s[tag=rlk_bal_grog] run return run scoreboard players set @s flTk -20
-execute if score @s flTk matches ..13 facing entity @e[tag=rlk_body,limit=1] feet run tp @s ~ ~ ~ ~ 0
-execute if score @s flTk matches ..-1 run return run scoreboard players add @s flTk 1
-execute if score @s flTk matches 0 unless entity @e[tag=rlk_body,distance=..3.5,limit=1] run return 0
+# 한 번의 타격 (@s = 베는 적, at @s; flow/tr/ch, 시계 flTk 2 ~ 20. 1 은 flow/tr/go): 2 ~ 9 고개를 젖히며 0.8칸 물러난다(5 · 9 오른어깨 위의 작은 빛) · 13 그 자리에서 흰 · 금빛 패링 신호(맞기 7틱 전) ·
+# 16 ~ 19 물러난 만큼 뛰어들며 17 휘두른다 · 20 닿는다(flow/tr/hit). 첫 움직임부터 닿기까지 18틱(텔레그래프 규칙 12틱 이상). 적은 아바타의 등 뒤에서 보이므로 알리는 것은 모두 아바타의 머리보다
+# 높거나 온몸이 움직이는 것이다. 13틱까지는 몸 쪽으로 돈다. 평타에 맞아도 끊기지 않는다(베타 · 버스트 스킬이 끊는다: mob/sk_cancel)
 scoreboard players add @s flTk 1
-execute if score @s flTk matches 1 run function rlk:flow/tr/tell
+execute if score @s flTk matches ..13 facing entity @e[tag=rlk_body,limit=1] feet run tp @s ~ ~ ~ ~ -25
+execute if score @s flTk matches 2..9 at @s rotated ~ 0 if block ^ ^0.1 ^-0.5 #rlk:dash_pass if block ^ ^1.6 ^-0.5 #rlk:dash_pass run tp @s ^ ^ ^-0.1
+execute if score @s flTk matches 16..19 unless entity @e[tag=rlk_body,distance=..1.9,limit=1] at @s rotated ~ 0 if block ^ ^0.1 ^0.6 #rlk:dash_pass if block ^ ^1.6 ^0.6 #rlk:dash_pass run tp @s ^ ^ ^0.2 ~ 15
 execute if score @s flTk matches 5 run function rlk:flow/tr/tell
 execute if score @s flTk matches 9 run function rlk:flow/tr/tell
-execute if score @s flTk matches 8 if entity @s[tag=rlk_fl_np] run function rlk:flow/tr/warn
-execute if score @s flTk matches 13 unless entity @s[tag=rlk_fl_np] run function rlk:flow/tr/cue
+execute if score @s flTk matches 13 run function rlk:flow/tr/cue
 execute if score @s flTk matches 17 run swing @s mainhand whack 6
 execute if score @s flTk matches 20.. run function rlk:flow/tr/hit

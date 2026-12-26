@@ -1,139 +1,148 @@
-"""test_bots.py <팩> [perfect average greedy far pick]: AI 를 풀어 놓고 90초(1,800틱)씩 싸우는 세 플레이어와, 멀리 있는 플레이어, 고르기의 규칙.
-perfect 표대로 막고 피하고 빈틈 · 쉬는 때 · 쉬는 박에 벤다 · average 사람 같은 손(누르는 때의 흩어짐 2.2틱, 열에 하나는 못 누름) · greedy 막지 않고 계속 벤다.
-바닥(60 %)에 닿는 때는 넣은 피해의 합 1,480 으로 재고, 싸움을 이어 보려고 라이덴의 체력은 되돌린다(바닥 자체는 test_cut 이 본다).
-스킬은 쓰지 않는다: 시간은 평타만으로 잰 값이다."""
-import random
+"""test_bots.py: 라이덴의 AI 를 풀어 놓고 60 % 까지 싸우는 플레이어들. fighter 말고는 평타만 쓴다.
+
+    python3 -B test_bots.py <팩> [부분 …]                부분 = 손의 이름(보통 난이도) · easy · hard · extreme(그 난이도에서 perfect 와 average)
+    python3 -B test_bots.py <팩> table [씨앗의 수] [손 …] [lv0 …]        손 × 난이도의 표만 적는다(검사 없음). 한 싸움에 셈 4초쯤
+
+perfect  표대로 누른다(늘 퍼펙트)          good     흩어짐 1.3틱, 4 % 는 못 누름          average  흩어짐 2.2틱, 10 %          weak  흩어짐 3.2틱, 28 %
+walker   average 의 손으로 쉬지 않고 옆으로 · 뒤로 걷는다          greedy  막지 않고 계속 벤다(욕심)
+fighter  good 의 손에 스킬까지: 에너지 0 에서 시작해, 차는 대로 베타 스킬과 버스트(템페스트)를 그녀가 닿는 데 있을 때 쓴다
+
+패턴은 난이도의 빠르기로 돈다(World(pace=True)). 손은 타격 2틱 앞을 노린다. 카메라는 라이덴을 늦게 따라 돈다. 체력은 진짜로 줄고, 0 이 된 때를 적은 뒤 다시 채워 싸움을 끝까지 본다."""
 from collections import Counter
 from lib import *  # noqa: F401,F403
-PARTS = parts(('perfect', 'average', 'greedy', 'far', 'pick'))
-TICKS = 1800; NEED = BOSS_HP - FLOOR
+
+TABLE = 'table' in ARGS
+if TABLE: SEEDS = int((ARGS + ['2'])[ARGS.index('table') + 1]) if len(ARGS) > ARGS.index('table') + 1 else 2; PARTS = []
+KINDS = {          # sd 누르는 때의 흩어짐 · miss 못 누름 · wrong 보라 별에 막기를 누름 · gap 다음 타까지 이만큼 남아야 벤다 · walk 도는 동안 걷는다
+    'perfect': dict(sd=0.0, miss=0.0, wrong=0.0, gap=12), 'good': dict(sd=1.3, miss=.04, wrong=.02, gap=14), 'average': dict(sd=2.2, miss=.10, wrong=.12, gap=18), 'weak': dict(sd=3.2, miss=.28, wrong=.25, gap=24),
+    'walker': dict(sd=2.2, miss=.10, wrong=.12, gap=18, walk=True), 'greedy': dict(sd=0.0, miss=1.0, wrong=0.0, gap=0, mash=True), 'fighter': dict(sd=1.3, miss=.04, wrong=.02, gap=14, skill=True)}
+LEVELS = {v: k for k, v in LV.items() if k != 1}
+if not TABLE: PARTS, _ = parts((*KINDS, *LEVELS))
+NEED = BOSS_HP - FLOOR
 
 
 class Bot:
-    def __init__(self, kind, seed=5):
-        self.w = World(seed=seed, lock=False); self.kind = kind; self.rng = random.Random(1000 + seed); self.plan = {}; self.pat = 0; self.down = 0; self.loss = 0; self.dealt = 0; self.floor = None; self.t0 = self.w.s.t; self.k = 0; self.dist = 2.5; self.grd = 0
+    def __init__(self, kind, seed=5, lv=1):
+        self.w = w = World(seed=seed, lock=False, lv=lv, light=True, pace=True); self.k = KINDS[kind]; self.kind = kind; self.rng = random.Random(1000 + seed); self.plan = {}; self.pat = 0; self.pt0 = -1; self.n = 0; self.t0 = w.s.t; self.hp = HPMAX; self.deaths = []; self.loss = 0; self.floor = None; self.side = 1; self.thrown = set(); self.r0 = len(w.rows); self.e0 = len(w.ev); self.press = Counter(); self.used = Counter(); self.keys = []; w.heal(); [w.sc(o, 'sk', 0) for o in ('#be', '#bu')]
+        if self.k.get('skill'): w.s.cache.pop('rlk:player/hotbar/fill', None)          # 칸을 옮겨 다니는 손에는 단축 바의 아이템이 있어야 한다
+
+    def lead(self): return 1 if self.k['sd'] == 0 else max(-3, min(11, round(self.rng.gauss(2.0, self.k['sd']))))
 
     def new_plan(self, key):
-        d = D[key]; p = {}
+        d, p, k = D[key], {}, self.k
         for h, kd in zip(d['hits'], d['kind']):
-            if self.kind == 'perfect': p[h - 1] = 'F' if kd == 'F' else 'S'
-            elif self.kind == 'average':
-                if self.rng.random() < .1: continue
-                e = round(self.rng.gauss(2.0, 2.2)); p[h - max(-1, e)] = 'F' if kd == 'F' or self.rng.random() < .15 else 'S'          # 2틱 앞을 노리고 흩어진다
+            if self.rng.random() < k['miss']: continue
+            p[h - self.lead()] = 'F' if kd == 'F' or self.rng.random() < k['wrong'] else 'S'
         return p
 
+    def past(self, pt, t): return self.pt0 < t <= pt          # 이번 틱에 이르렀다(한 틱에 두 걸음을 디디기도 한다)
+
+    def flying(self, pt, key):
+        """날아오는 것: 창이 떠난 틱에 닿을 때를 어림해 누를 틱을 정한다. 완벽한 손은 닿기 두 틱 앞이다(한 틱에 두 걸음을 디딜 때는 판정이 생긴 틱에 바로 닿아, 판정을 보고 누르면 늦는다)"""
+        d, w, k = D[key], self.w, self.k; lead = self.lead if k['sd'] else lambda: 2
+        if d['shots']:
+            for i in range(d['shots']['n']):
+                if self.past(pt, API.ev(API.PAT[key].clip, f't{i + 1}') + 1) and self.rng.random() >= k['miss']: r = w.rows[-1]; self.plan[pt + round((r['d'] - .6) / d['shots']['speed']) - lead()] = 'F'
+        if d['lines']:
+            for e, fan in d['lines']['fan'].items():
+                if self.past(pt, API.ev(API.PAT[key].clip, e) + 1) and 0 in fan and self.rng.random() >= k['miss']: r = w.rows[-1]; self.plan[pt + round((r['d'] - d['lines']['from']) / d['lines']['speed']) - lead()] = 'S'
+
+    def camera(self):
+        """사람의 카메라: 보이는 라이덴 쪽으로 늦게 돈다"""
+        w = self.w; b, p = w.body, w.av
+        if b is None: return
+        if w.vis: self.want = yaw_to((p.pos[0], p.pos[2]), (b.pos[0], b.pos[2]))
+        e = wrap(getattr(self, 'want', w.pl.rot[0]) - w.pl.rot[0]); w.pl.rot = [w.pl.rot[0] + max(-22, min(22, e * .45)), 0.0]; w.face(cam=False)
+
     def step(self):
-        w = self.w; s = w.s; tid, pt = w.sc('#pat'), w.sc('#pt') + 1; key = KEY_OF.get(tid)
-        if tid != self.pat or (tid and pt == 1): self.pat, self.plan = tid, self.new_plan(key) if key else {}; self.cuts = 0
-        r = w.rows[-1] if w.rows else w.state(); act = self.plan.pop(pt, None) if key else None
+        w, k = self.w, self.k; s = w.s; tid, pt = w.sc('#pat'), w.sc('#pt') + 1; key = KEY_OF.get(tid); r = w.rows[-1] if w.rows else w.state(); self.n += 1
+        if tid != self.pat or (tid and pt < self.pt0): self.pt0 = -1; self.pat = tid; self.plan = self.new_plan(key) if key else {}; self.side = self.rng.choice((-1, 1))
+        if key: self.flying(pt, key)
+        self.pt0 = pt; act = due(self.plan, pt) if key else None
+        if k['sd'] == 0 and not k.get('mash') and w.coming('proj'): act = 'F' if key != 'wave' and not (r['last'] == D['wave']['tid'] and not key) else 'S'
         if s.sc('#btHold', 'cb') == 1 and act: self.plan[pt] = act; act = None
-        free = tid == 0 and r['ph'] == 1; opened = r['opn'] > 0 or r['grg'] > 0; nxt = min([h - pt for h in D[key]['hits'] if h >= pt], default=99) if key else 99
-        self.k += 1; lc = False
-        if self.kind == 'greedy': lc = self.k % 3 == 0
-        elif opened or free: lc = self.k % 3 == 0
-        elif key and nxt >= (16 if self.kind == 'perfect' else 18) and pt > 3 and self.cuts < 2: lc = self.k % 7 == 0; self.cuts += lc          # 쉬는 박에 두 번까지
-        b, p = w.body, w.pl
-        if b is not None:
-            d = math.hypot(b.pos[0] - p.pos[0], b.pos[2] - p.pos[2])
-            if (free or opened or d > 4.5) and d > self.dist and s.sc('#kd', 'sk') != 1: w.walk(-WALK, keep=max(1.6, self.dist - .1))
-            else: w.face()
-        n0 = len(w.ev); r = w.tick(f=act == 'F', q=act == 'S', lc=lc)
+        opened = r['opn'] > 0 or r['grg'] > 0 or r['down'] > 0; free = tid == 0 and r['bk'] == 0; nxt = min([h - pt for h in D[key]['hits'] if h >= pt] + ([API.ev(API.PAT[key].clip, 't1') - pt] if D[key]['shots'] and pt < API.ev(API.PAT[key].clip, 't3') + 8 else []), default=99) if key else 99
+        lc = self.n % 3 == 0 and act is None and r['vis'] and (bool(k.get('mash')) or opened or free or nxt >= k['gap'])
+        if w.body is not None:
+            d = r['d'] or 9.0; busy = s.sc('#kd', 'sk') == 1
+            if busy: pass
+            elif k.get('walk') and key and not opened: (w.walk if self.n // 25 % 3 == 2 and off(w.av.pos[0], w.av.pos[2]) < RING - 3 else w.strafe)(WALK * (self.side if self.n // 25 % 3 != 2 else 1), cam=False)
+            elif r['vis'] and d > 2.4 and (free or opened or k.get('mash') or (d > 4.0 and key not in ('pass', 'wave'))): w.walk(-WALK, keep=2.3, cam=False)
+        self.camera(); n0 = len(w.ev); self.press[act] += 1; more = self.skill(r, nxt, opened or free) if k.get('skill') and act is None else {}; r = w.tick(f=act == 'F', q=act == 'S', lc=lc and not more, **more)
         for e in w.ev[n0:]:
-            if e['k'] == 'lose': self.loss += e['v']
-            if e['k'] == 'dealt': self.dealt += e['v']
-        if self.floor is None and self.dealt >= NEED: self.floor = (s.t - self.t0) / 20
-        if w.body is not None: w.B('mhpC', BOSS_HP) if w.B('mhpC') < BOSS_HP - 700 else None
-        if w.P('curHealth') < 90: self.down += 1; w.P('curHealth', HPMAX)
+            if e['k'] == 'lose' and e['v'] > 0: self.loss += e['v']; self.hp -= e['v']
+        if self.hp <= 0: self.deaths.append((s.t - self.t0) / 20); self.hp = HPMAX
+        if w.P('curHealth') < 110: w.P('curHealth', HPMAX)
 
-    def run(self, n=TICKS):
-        for _ in range(n): self.step()
-        return self
+    def skill(self, r, nxt, safe):
+        """스킬의 키: 버스트(왼쪽 Alt 를 누른 채 숫자 4)가 차면 그것을, 아니면 베타 스킬(우클릭 + 숫자)을 돌아가며"""
+        w = self.w
+        if self.keys: return self.keys.pop(0)
+        if w.sc('#id', 'sk') or w.sc('#rq', 'sk') or not r['vis'] or r['inv'] or not r['d'] or r['d'] > 3.0 or not (safe or nxt >= 20): return {}
+        if w.sc('#bu', 'sk') >= 16: self.used['burst'] += 1; self.keys = [dict(keys='p'), dict(keys='p', slot=3), dict(keys='p')]; return dict(keys='p', slot=0)
+        if w.sc('#be', 'sk') >= w.sc('#cost', 'sk'): n = self.used['beta'] % 4; self.used['beta'] += 1; return dict(rc=True, slot=n)
+        return {}
 
+    def run(self, limit=2600):
+        for _ in range(limit):
+            if self.w.sc('#ph') != API.PH['p1'] or self.w.body is None: self.floor = (self.w.s.t - self.t0) / 20; break
+            self.step()
+        self.rows = self.w.rows[self.r0:]; self.ev = self.w.ev[self.e0:]; return self
 
-def spans(w):
-    """돈 패턴들 [(이름, 처음 서버 틱, 끝난 서버 틱, 처음의 거리)]"""
-    out, cur = [], None
-    for r in w.rows:
-        if cur and (r['pat'] != cur[0] or r['pt'] < cur[4]): out.append((KEY_OF.get(cur[0], cur[0]), cur[1], cur[2], cur[3])); cur = None
-        if r['pat']:
-            if cur is None: cur = [r['pat'], r['t'], r['t'], r['d'], r['pt']]
-            cur[2], cur[4] = r['t'], r['pt']
-    if cur: out.append((KEY_OF.get(cur[0], cur[0]), cur[1], cur[2], cur[3]))
-    return out
-
-
-def rules(w, sp, name, first=True):
-    ks = [x[0] for x in sp]; fam = [FAM.get(k, k) for k in ks]
-    if first: base = [f for f in fam if f not in ('block', 'drag')][:6]; ck(f'{name}: 처음 여섯의 차례 1 → 2 → 6 → 3 → 4 → 5', base == ['step', 'back', 'ankle', 'long', 'wheel', 'fall'], base)
-    wh = [k for k in ks if FAM.get(k) == 'wheel']; an = [k for k in ks if FAM.get(k) == 'ankle']
-    if first: ck(f'{name}: 물레는 처음 a, 둘째 b', wh[:2] == ['wheel_a', 'wheel_b'][:len(wh[:2])], wh); ck(f'{name}: 발목 베기는 처음 한 번, 그 뒤 두 번', an[:1] == ['ankle1'][:len(an[:1])] and all(k == 'ankle2' for k in an[1:]), an)
-    ck(f'{name}: 방금 쓴 것을 또 쓰지 않는다', not [a for a, b in zip(fam, fam[1:]) if a == b and a != 'block'], fam)
-    run_, worst = 0, 0
-    for k in ks:
-        if k == 'block': continue          # 욕심으로 부르는 것은 고르기의 규칙 밖이다
-        run_ = run_ + 1 if k in RHYTHM else 0; worst = max(worst, run_)
-    ck(f'{name}: 박자 패턴은 잇달아 둘까지', worst <= 2, ks); far = [(k, round(d, 1)) for k, _, _, d in sp if k == 'drag' and not 7.5 <= d <= 12.6]; ck(f'{name}: 달려오기는 8 ~ 12칸에서만', not far, far)
-    gaps = [(sp[i + 1][1] - sp[i][2] - sum(r['hold'] for r in w.rows if sp[i][2] < r['t'] < sp[i + 1][1]), sp[i][0], sp[i + 1][0]) for i in range(len(sp) - 1)]
-    opened = [any(r['opn'] > 0 for r in w.rows if sp[i][2] < r['t'] < sp[i + 1][1]) for i in range(len(sp) - 1)]; grg = [any(r['grg'] > 0 for r in w.rows if sp[i][2] <= r['t'] < sp[i + 1][1]) for i in range(len(sp) - 1)]
-    plain = [g for g, o, q in zip(gaps, opened, grg) if not o and not q and g[2] != 'block']; rh = [g for g in plain if g[1] in RHYTHM]
-    ck(f'{name}: 이어 치는 패턴 뒤에 24 ~ 30틱을 쉰다(달려가 시작하면 40틱까지 더)', all(23 <= g[0] <= 72 for g in rh), rh); note(f'{name}: 패턴 사이의 틱(빈틈 없이): {[g[0] for g in plain]}; 빈틈을 보인 뒤(빈틈까지 더해) {[g[0] for g, o in zip(gaps, opened) if o]}')
-    b = [(e['t'], e['pat'], e['pt']) for e in w.ev if e['k'] == 'judge' and (lambda r: r and (r['opn'] > 0 or r['grg'] > 1))(next((r for r in w.rows if r['t'] == e['t'] - 1), None))]; ck(f'{name}: 빈틈 · 그로기 동안에는 아무것도 치지 않는다', not b, b[:5])
-    idle = 0; worst = 0
-    for r in w.rows: idle = 0 if r['pat'] or r['opn'] or r['grg'] else idle + 1; worst = max(worst, idle)
-    ck(f'{name}: 200틱 넘게 아무 일도 없는 때가 없다', worst <= 200, worst); late = [e for e in w.ev if e['k'] == 'judge' and (e['pat'] not in KEY_OF or e['pt'] not in D[KEY_OF[e['pat']]]['hits'])]; ck(f'{name}: 모든 타격이 표의 틱에 있다', not late, [(e['pat'], e['pt']) for e in late][:5])
-    m = max(off(*r['pos']) for r in w.rows if r['pos']); ck(f'{name}: 몸이 걷는 반지름 안에 있다', m <= RING, round(m, 1))
-    ck(f'{name}: 끝에 남은 것이 없다(패턴 밖에서)', w.sc('#pat') != 0 or not [x for x in w.left() if not any(k in x for k in ('_fx', '_f_', '_tr'))], w.left())          # 걸음의 물결은 쉬는 동안에도 인다
+    # ---------------------------------------------------------------- 셈
+    def sums(self):
+        rs = [r for r in self.rows if r['ph'] == API.PH['p1']]; n = max(1, len(rs)); sp = spans(self.w, self.rows); c = Counter(fam(x[0]) for x in sp); T = self.floor or n / 20
+        def runs(f): return sum(1 for a, b in zip([None] + rs, rs) if f(b) and not (a and f(a)))
+        share = lambda f: round(100 * sum(map(f, rs)) / n)          # noqa: E731
+        j = [e for e in self.ev if e['k'] == 'judge']
+        return dict(T=self.floor, loss=round(self.loss / HPMAX, 2), per=round(self.loss / HPMAX / T * 60, 2), dead=self.deaths[:1] and round(self.deaths[0], 1) or None, deaths=len(self.deaths), grg=runs(lambda r: r['grg'] > 0), grg_at=[round((b['t'] - self.t0) / 20) for a, b in zip(rs, rs[1:]) if b['grg'] and not a['grg']], opens=runs(lambda r: r['opn'] > 0), pats=len(sp), n=c, seq=[x[0] for x in sp], hits=len(j), perfect=sum(e['parT'] == 3 or e['pdg'] == 1 for e in j),
+                    hidden=share(lambda r: r['gone'] == 1), opened=share(lambda r: r['opn'] > 0), groggy=share(lambda r: r['grg'] > 0), rest=share(lambda r: r['pat'] == 0 and r['bk'] == 0 and r['opn'] == 0 and r['grg'] == 0 and r['down'] == 0), pat=share(lambda r: r['pat'] > 0), dealt=sum(e['v'] for e in self.ev if e['k'] == 'dealt'),
+                    dps_open=round(sum(e['v'] for e in self.ev if e['k'] == 'dealt' and (e['opn'] or e['grg'])) / max(1, NEED) * 100))
 
 
-def report(b, name, t):
-    w = b.w; sp = spans(w); note(f'{name}: {t} 틱 동안 패턴 {len(sp)}: {" ".join(x[0] for x in sp)}')
-    note(f'{name}: 잃은 체력 {b.loss} ({b.loss / HPMAX:.1f}번 몫, 쓰러질 뻔한 수 {b.down}), 넣은 피해 {b.dealt}, 60 % 까지 {b.floor} 초, 판정 {Counter((e["parT"], e["pdg"]) for e in w.ev if e["k"] == "judge").most_common()} (막은 단계, 퍼펙트 닷지)')
-    tl = [round(sum(e['v'] for e in w.ev if e['k'] == 'dealt' and e['t'] - b.t0 <= x * 20) / BOSS_HP * 100) for x in range(10, 91, 10)]; note(f'{name}: 10초마다 넣은 피해의 합(최대 체력의 %): {tl}; 빈틈 {sum(r["opn"] > 0 for r in w.rows)}틱, 그로기 {sum(r["grg"] > 0 for r in w.rows)}틱'); return sp
+def line_of(name, lv, q): return f'{name:8s} {LV[lv]:7s} 60 %까지 {q["T"] or "못 감":>5} 초 · 잃은 체력 {q["loss"]:.2f}번 몫(1분에 {q["per"]:.2f}) · 처음 쓰러지는 때 {q["dead"] or "-"} · 그로기 {q["grg"]} · 빈틈 {q["opens"]} · 패턴 {q["pats"]} · 감춰짐 {q["hidden"]} % · 빈틈 {q["opened"]} % · 그로기 {q["groggy"]} % · 쉼 {q["rest"]} % · 패턴 {q["pat"]} %'
 
 
-if 'perfect' in PARTS:
-    b = Bot('perfect').run(); w = b.w; sp = report(b, 'perfect', TICKS); rules(w, sp, 'perfect'); j = [e for e in w.ev if e['k'] == 'judge']
-    ck('perfect: 타격이 스무 번 넘게 왔고 하나도 맞지 않는다', len(j) >= 20 and b.loss == 0, (len(j), b.loss, [(KEY_OF.get(e['pat']), e['pt']) for e in w.ev if e['k'] == 'lose' and e['v']][:8]))
-    nx = [x[1] for x in sp[1:]]; full_ = [(x, n) for x, n in zip(sp, nx) if not any(x[1] <= r['t'] <= x[2] + 9 and r['grg'] > 0 for r in w.rows)]; got = [x[0] for x, n in full_ if any(r['opn'] > 0 and x[1] <= r['t'] < n for r in w.rows)]          # 그 타에서 균형이 0 이 된 것은 뺀다
-    ck('perfect: 끝까지 간 패턴마다 빈틈이 있다', full_ and len(got) == len(full_), ([x[0] for x, _ in full_], got)); ck('perfect: 처음 여섯이 40초쯤에 다 나온다(50초까지)', len(sp) >= 7 and (sp[5][2] - b.t0) / 20 <= 50, sp[5:6] and (sp[5][2] - b.t0) / 20)
-    ck('perfect: 1페이즈가 36 ~ 70초', b.floor is not None and 36 <= b.floor <= 70, b.floor); W_ = w; W_.errors('perfect')
-if 'average' in PARTS:
-    b = Bot('average', 7).run(); sp = report(b, 'average', TICKS); rules(b.w, sp, 'average'); ck('average: 몇 번은 막고 몇 번은 맞는다', b.loss > 0 and any(e['parT'] == 3 for e in b.w.ev if e['k'] == 'judge')); b.w.errors('average')
-if 'greedy' in PARTS:
-    b = Bot('greedy', 9).run(); w = b.w; sp = report(b, 'greedy', TICKS); rules(w, sp, 'greedy', first=True); n = sum(x[0] == 'block' for x in sp); ck('greedy: 욕심내면 「막고 한 번씩」 이 나온다', n >= 1, [x[0] for x in sp]); note(f'greedy: block {n}번')
-    # 패턴이 도는 동안 넷째 타가 두 번 들어간 패턴의 다음은 block 이다. 빈틈 · 그로기의 것과, 설계가 때려도 된다고 한 때의 것은 세지 않는다
-    want, bad = 0, []
-    for a, c in zip(sp, sp[1:]):
-        f4 = [e for e in w.ev if e['k'] == 'dealt' and e['basic'] and e['fin'] and a[1] <= e['t'] <= a[2] and not (a[0] == 'fall' and 36 <= e['pt'] <= 48)]          # 쓰러지는 창의 손을 놓은 동안은 때려도 되는 때다(설계 4.3 의 28 ~ 40틱)
-        if a[0] != 'block' and len({e['t'] for e in f4}) >= 2: want += 1; bad += [] if c[0] == 'block' else [(a[0], c[0], len(f4))]
-    note(f'greedy: 넷째 타가 두 번 넘게 든 패턴 {want}번'); ck('greedy: 그 다음은 늘 block', not bad, bad); w.errors('greedy')
-if 'far' in PARTS:
-    def away(w, v):          # 물러난다. 경기장의 가장자리(걷는 반지름의 3칸 안)에서는 둘레를 따라 돈다: 밖으로 놓으면 라이덴이 반지름에서 멈춰 서고, 경기장이 플레이어를 도로 밀어 넣는다(진짜 게임에서는 나갈 수 없다)
-        (w.walk if off(w.pl.pos[0], w.pl.pos[2]) < RING - 3 else w.strafe)(v)
-    # 쉴 때마다 뒤로 걸으며 다 막는 플레이어 · 패턴 동안에도 쉬지 않고 뒤로만 걷는(막지 않는) 플레이어
-    for name, always, n in (('far', False, 1200), ('뒤로만', True, 1200)):
-        b = Bot('perfect', 13); w = b.w
-        for i in range(n):
-            r = w.rows[-1] if w.rows else w.state(); k = KEY_OF.get(w.sc('#pat')); pt = w.sc('#pt') + 1; hit = bool(k) and not always and any(h - 1 == pt for h in D[k]['hits'])
-            if (always or r['pat'] == 0) and r['d'] and r['d'] < 10: away(w, WALK)
-            else: w.face()
-            w.tick(f=hit and k[:5] != 'ankle', q=hit and k[:5] == 'ankle')
-            if w.P('curHealth') < 90: w.P('curHealth', HPMAX)
-        sp = spans(w); note(f'{name}:', ' '.join(f'{x[0]}({x[3]:.1f})' for x in sp)); ck(f'{name}: 멀리 서 있어도 싸움이 이어진다', len(sp) >= 5, sp)
-        def hopped(t0): return any(e['k'] == 'play' and e['n'] == 'hop' and 0 < t0 - e['t'] <= 14 for e in w.ev)          # 1.7칸 안이라 물러 뛴 바로 뒤
-        bad = [(k, round(d, 1)) for k, a, _, d in sp if k != 'drag' and d > API.START_MAX + WALK + .05 and not (API.rig_real() and hopped(a))]; ck(f'{name}: 달려오기 말고는 3.6칸 안에서 시작한다(물러 뛴 바로 뒤는 뺀다)', not bad, bad)
-        got = {(x[0], x[1]): tuple(e['pt'] for e in w.ev if e['k'] == 'judge' and x[1] <= e['t'] <= x[2]) for x in sp[:-1]}; note(f'{name}: 닿은 타격 {sum(map(len, got.values()))} / {sum(len(D[k]["hits"]) for k, _ in got)}')
-        if not always: ck('far: 쉴 때만 물러나는 플레이어에게는 모든 타격이 온다(균형이 0 이 된 패턴은 뺀다)', not [q for q, h in got.items() if h != D[q[0]]['hits'] and not any(q[1] <= r['t'] <= q[1] + 130 and r['grg'] > 0 for r in w.rows)], got)
-        else:
-            miss = {q: h for q, h in got.items() if q[0] in RHYTHM - {'block'} and h != D[q[0]]['hits']}; ck('뒤로만: 뒤로 걷기만 해서는 박자 패턴에서 벗어나지 못한다(설계 4.2)', not miss and any(q[0] in RHYTHM for q in got), miss); ck('뒤로만: 8칸보다 멀어지면 끌고 달려오기가 끼어든다', any(x[0] == 'drag' for x in sp), [x[0] for x in sp])
-            bad = [(k, round(d, 1)) for k, _, _, d in sp if k == 'drag' and not 7 <= d <= 14.3]; ck('뒤로만: 달려오기는 8 ~ 12칸에서 시작한다(14칸까지는 그 자리에서)', not bad, bad)
-        w.errors(name)
-if 'pick' in PARTS:          # 씨앗을 바꿔 고르기만 본다: 처음 여섯을 지난 뒤로 놓고 패턴을 바로 끝낸다
-    seen, seq = Counter(), []; wheels = Counter()
-    w = World(seed=21, lock=False); ksum = 0; last = None
-    for n in range(2600):
-        w.walk(-WALK, keep=2.4); w.heal(); w.tick(f=False)
-        if w.sc('#pat') and w.sc('#pat') != last or (w.sc('#pat') and w.sc('#pt') == 0): last = w.sc('#pat')
-    sp = spans(w); ks = [x[0] for x in sp]; after = [FAM.get(k, k) for k in ks[6:]]; note('pick: ', ' '.join(ks)); wheels.update(k for k in ks if k.startswith('wheel')); rules(w, sp, 'pick')
-    ck('pick: 여섯 뒤에도 여러 가지가 나온다(넷 넘게)', len(set(after)) >= 4 or len(after) < 8, Counter(after)); w.errors('pick')
+def fight(name, seed, lv=1): b = Bot(name, seed, lv).run(); q = b.sums(); note(line_of(name, lv, q)); note('   ' + ' '.join(q['seq']) + '  | ' + ' '.join(f'{k} {v}' for k, v in q['n'].most_common())); return b, q
+
+
+def common(b, q, name):
+    w = b.w; legal(q['seq'], name, first=q['pats'] >= len(API.FIRST) + 1); log = blink_log(b.rows, b.ev); bad = [(x['spot'], y) for x in log for y in x['faults']]; ck(f'{name}: 순간이동 {len(log)}번이 약속대로 감춰지고 나타난다', not bad, (len(bad), bad[:4]))
+    r = {x['t']: x for x in b.rows}; hit = [e for e in b.ev if e['k'] == 'judge' and e['src'] == 'body']; late = [(KEY_OF.get(e['pat'], e['pat']), e['pt']) for e in hit if e['pat'] not in KEY_OF or e['pt'] not in D[KEY_OF[e['pat']]]['hits']]; ck(f'{name}: 모든 타격이 표의 틱에 있다', not late, late[:6])
+    q2 = [e['pt'] for e in b.ev if e['k'] == 'judge' and (lambda x: x and (x['opn'] > 0 or x['grg'] > 1))(r.get(e['t'] - 1)) and e['src'] == 'body']; ck(f'{name}: 빈틈 · 그로기 동안에는 치지 않는다', not q2, q2[:5])
+    idle, worst = 0, 0
+    for x in b.rows: idle = 0 if x['pat'] or x['opn'] or x['grg'] or x['down'] or x['bk'] else idle + 1; worst = max(worst, idle)
+    ck(f'{name}: 40틱 넘게 아무 일도 없는 때가 없다', worst <= 40, worst); m = max(off(*x['pos']) for x in b.rows if x['pos']); ck(f'{name}: 몸이 걷는 반지름 안에 있다', m <= RING, round(m, 1)); w.errors(name)
+
+
+def one(name):
+    qs = []
+    for seed in (5, 12):
+        b, q = fight(name, seed); qs.append(q); common(b, q, f'{name} {seed}')
+        if name == 'perfect': ck(f'perfect {seed}: 하나도 맞지 않는다', b.loss == 0, [(KEY_OF.get(e['pat']), e['pt'], e['v'], e['src']) for e in b.ev if e['k'] == 'lose' and e['v']][:8])
+    T = [q['T'] for q in qs]; ok = all(T); mean = sum(T) / len(T) if ok else None
+    if name == 'perfect': ck('perfect: 60 % 까지 45초쯤(38 ~ 54)', ok and 38 <= mean <= 54, T); ck('perfect: 그로기는 25초에 한 번까지', all(b - a >= 25 for q in qs for a, b in zip(q['grg_at'], q['grg_at'][1:])), [q['grg_at'] for q in qs])
+    if name == 'average': ck('average: 60 ~ 75초(55 ~ 82)', ok and 55 <= mean <= 82, T)
+    if name == 'weak': ck('weak: 보통 난이도에서 30초 넘게 버틴다', all(q['dead'] is None or q['dead'] >= 30 for q in qs), [q['dead'] for q in qs])
+    if name == 'greedy': n = sum(q['n']['turn'] for q in qs); ck('greedy: 욕심내면 흘려내기가 나온다', n >= 1, n)
+
+
+def level(part):
+    for name, seed in (('perfect', 5), ('average', 12)):
+        b, q = fight(name, seed, LEVELS[part]); common(b, q, f'{name} {part}')
+        if name == 'perfect': ck(f'perfect {part}: 하나도 맞지 않는다', b.loss == 0, [(KEY_OF.get(e['pat']), e['pt'], e['v'], e['src']) for e in b.ev if e['k'] == 'lose' and e['v']][:8])
+
+
+def table():
+    names = [a for a in ARGS if a in KINDS] or list(KINDS); lvs = [int(a[2:]) for a in ARGS if a.startswith('lv')] or list(LV)
+    for lv in lvs:
+        for name in names:
+            qs = []
+            for seed in range(SEEDS): q = Bot(name, 5 + 7 * seed, lv).run().sums(); qs.append(q); note(line_of(name, lv, q)); note('   ' + ' '.join(q['seq']))
+            avg = lambda k: sum(q[k] or 0 for q in qs) / len(qs); done_ = [q['T'] for q in qs if q['T']]; dead = [q['dead'] for q in qs if q['dead']]; c = sum((q['n'] for q in qs), Counter())          # noqa: E731
+            print(f'표 | {name} | {LV[lv]} | {sum(done_) / len(done_) if done_ else 0:.0f} 초 ({len(done_)}/{len(qs)}) | {avg("loss"):.2f} | {avg("per"):.2f} | {f"{sum(dead) / len(dead):.0f} 초 ({len(dead)}/{len(qs)})" if dead else "-"} | {avg("grg"):.1f} | {avg("opens"):.1f} | {avg("pats"):.1f} | {avg("hidden"):.0f} | {avg("opened"):.0f} | {avg("groggy"):.0f} | {avg("rest"):.0f} | {avg("pat"):.0f} | {avg("dps_open"):.0f} | ' + ' '.join(f'{k} {v / len(qs):.1f}' for k, v in c.most_common()), flush=True)
+
+
+if TABLE: table(); sys.exit(0)
+for part in PARTS: level(part) if part in LEVELS else one(part)
 done()

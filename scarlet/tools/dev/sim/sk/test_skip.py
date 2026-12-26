@@ -50,7 +50,7 @@ def run(keys, scene=None, other=None):
     """one tick for every sign of keys ('_' up, 'S' down). scene = the ticks in which the scene calls tick (default: all). Returns [(returned, look, gametime)]"""
     out = []
     for k, c in enumerate(keys):
-        s.t += 1; pl.data['jump'] = c == 'S'; s.keys = {'j'} if c == 'S' else set(); r = None
+        s.t += 1; pl.data['jump'] = c == 'S'; s.keys = {'j'} if c == 'S' else set(); s.setsc('#kS', 'view', int(c == 'S')); r = None          # (#kS view: player/key/tick)
         if scene is None or k in scene: s.setsc('#tR', 'tmp', -7); s.cmd(split('execute store result score #tR tmp run function rlk:view/skip/tick'), C0); r = s.sc('#tR', 'tmp')
         if other and k in other: other[k]()
         s.cmd(split(WATCH), C0); out.append((r, look(), s.t))

@@ -164,10 +164,10 @@ for tid, name in ((36, 'cs1'), (35, 'intro'), (44, 'ending')):
 s = fresh(intro=True)
 pl = s.player()
 H.run_h1(s, 30)
-pl.data['sneak'] = 1
+pl.data['keys'] = {'f'}
 H.run_h1(s, 24)
-ck('CS0: sneak held 24 t skips nothing', H.hr(s, '#sqn') == S.SEQ_ID["intro"] and (H.hr(s, '#sq') or 0) < 100, H.hr(s, '#sq'))
-pl.data['sneak'] = 0
+ck('CS0: a movement key held 24 t skips nothing', H.hr(s, '#sqn') == S.SEQ_ID["intro"] and (H.hr(s, '#sq') or 0) < 100, H.hr(s, '#sq'))
+pl.data['keys'] = set()
 pl.data['jump'] = 1
 H.run_h1(s, 21)
 ck(f'CS0: the jump key held 20 t skips to its last part', H.hr(s, '#sq') == api.SKIP_TO['intro'] - 1, H.hr(s, '#sq'))

@@ -14,7 +14,7 @@
 `rp_release.sh` 는 푼 폴더의 사본에 차례로 한다:
 1. 생성기를 돌려 모델 · 그림 · 글꼴 · 셰이더를 덮어쓴다.
 2. `rp_trim.py` 가 데이터팩이 쓰지 않는 파일을 지운다. 데이터팩에 적힌 이름에서 시작해 거기에 딸린 것(아이템 정의 → 모델 → 그림, 글꼴 → 글자 그림)만 남긴다. 데이터팩이 부르는 것이 팩에 없으면 멈춘다.
-3. `rplint.py` 로 검사한다(4절). 문제가 있으면 멈춘다.
+3. `rplint.py` 로 검사하고(4절), `atlas_px.py` 가 아이템 그림을 모두 까는 판이 4096 × 4096 에 드는지 본다. 문제가 있으면 멈춘다.
 4. 설명 줄의 날짜와 버전 기록을 쓰고 zip 으로 묶는다.
 
 지운 그림은 다음 판에 돌아오지 않는다. 만드는 도구가 없는 옛 그림이 다시 필요하면 12-23 이나 그 전의 zip 에서 꺼내 이전 팩에 넣고 시작한다(데이터팩이 그 이름을 불러야 남는다).
@@ -23,12 +23,13 @@
 
 | 경로 | 내용 | 만드는 것(`scarlet/tools/`) |
 |---|---|---|
-| `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 대사(빨강 252)를 제자리로 옮겨 그림자 · 금빛 이름 · 가는 줄 · 어두운 바탕과 함께 그린다. 컷신 중 관전자 메뉴의 글자를 지운다. 전장의 하늘 카드(빨강 251)는 안개와 세계의 빛을 받지 않게 그린다. 사망 공간의 글은 시선을 돌려도 화면에 멈춰 있고(`room.glsl`), 벽 너머로도 보이는 글(see_through) 가운데 그림자의 빨강이 250 인 것은 가상 마우스 포인터다(`pointer.glsl` · `pointer_paint.glsl`) | `build_player_hud.py`(대사의 몫은 `build_dialogue.py` 안에 있다) |
-| `minecraft/shaders/core/item.{vsh,fsh}` | 홍련의 빛나는 몸을 한 색으로 칠하고 칼빛을 온 밝기로 그린다. 퍼펙트 닷지의 아바타와 칼은 스킨의 밝기를 그대로 진홍의 농담으로 그리고, 발부터 제 색으로 돌려놓는다(화면 효과 `pdodge` 가 알아보도록 알파에 표식을 남긴다). 사망 공간의 아이템(검은 안감 · 쓰러진 아바타)은 시선을 돌려도 화면에 멈춰 있다(`room.glsl`). 라이덴의 창과 갑주는 텍셀에 적힌 재질과 기울기를 읽어 쇠와 옻과 금의 윤을 그린다(`raiden.glsl`). 흰 방(`studio.glsl`)과 일심정토(`op_surf.glsl`)도 여기서 그린다. 다른 아이템은 바닐라와 똑같다 | `build_scarlet_rig.mjs`(원본 `scarlet_item.{vsh,fsh}`) |
+| `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 대사(빨강 252)를 제자리로 옮겨 그림자 · 금빛 이름 · 가는 줄 · 어두운 바탕과 함께 그린다. 컷신 중 관전자 메뉴의 글자를 지운다. 전장의 하늘 카드(빨강 251)는 안개와 세계의 빛을 받지 않게 그린다. 사망 공간의 글은 시선을 돌려도 화면에 멈춰 있고(`room.glsl`), 벽 너머로도 보이는 글(see_through) 가운데 그림자의 빨강이 250 인 것은 가상 마우스 포인터다(`pointer.glsl` · `pointer_paint.glsl`). 스킬 설명에서는 세계의 다른 글이 모두 스킬의 이펙트라 무대의 렌즈로 옮겨 먹빛으로 그린다(`show.glsl` · `show_ink.glsl`) | `build_player_hud.py`(대사의 몫은 `build_dialogue.py` 안에 있다) |
+| `minecraft/shaders/core/item.{vsh,fsh}` | 홍련의 빛나는 몸을 한 색으로 칠하고 칼빛을 온 밝기로 그린다. 퍼펙트 닷지의 아바타와 칼은 스킨의 밝기를 그대로 진홍의 농담으로 그리고, 발부터 제 색으로 돌려놓는다(화면 효과 `pdodge` 가 알아보도록 알파에 표식을 남긴다). 사망 공간의 아이템(검은 안감 · 쓰러진 아바타)은 시선을 돌려도 화면에 멈춰 있다(`room.glsl`). 라이덴의 창과 갑주는 텍셀에 적힌 재질과 기울기를 읽어 쇠와 옻과 금의 윤을 그린다(`raiden.glsl`). 흰 방(`studio.glsl`)과 그 방의 스킬 설명(`show.glsl`), 일심정토(`op_surf.glsl`)도 여기서 그린다. 다른 아이템은 바닐라와 똑같다 | `build_scarlet_rig.mjs`(원본 `scarlet_item.{vsh,fsh}`) |
 | `rlk/shaders/include/room.glsl` | 사망 공간의 화면을 고정하는 눈: 위의 두 셰이더가 읽는다. 숫자는 데이터팩의 `player/death/**` 와 짝이다(생성기가 견준다) | `build_fade.py` |
 | `rlk/shaders/include/raiden.glsl` | 라이덴의 창과 갑주의 윤: `core/item` 이 읽는다. 틴트의 초록 253 · 파랑 254 로 알아본다 | `raiden/build_raiden.mjs`(원본 `raiden/raiden.glsl`) |
 | `rlk/shaders/include/op_surf.glsl` | 일심정토에서 보이는 것: 하늘 · 별 · 소용돌이 · 안개 띠 · 물과 거기 비친 몸, 문의 소용돌이, 공중의 균열. `core/item` 이 읽는다. 틴트의 초록 250 으로 알아보고 무엇인지는 파랑이 말한다(표는 `scarlet_item.vsh` 의 머리) | `build_story_surf.py`(원본 `op_surf.glsl`) |
 | `rlk/shaders/include/studio.glsl` | 스킨을 고르는 흰 방의 벽과 바닥: `core/item` 이 읽는다 | `build_skin_room.py`(원본 `skin_studio.glsl`) |
+| `rlk/shaders/include/{show,show_ink}.glsl` | 스킬 설명: 무대를 보는 긴 렌즈 · 그림자 · 글과 표지(글마다의 자리와 너비의 표) / 이펙트의 먹빛. `core/item` 과 `core/text` 가 읽는다. 숫자는 `settings/room/sk/**` 와 짝이다(생성기가 견준다) | `build_skill_room.py`(원본 `skill_show.glsl` · `skill_ink.glsl`) |
 | `rlk/shaders/include/{pointer,pointer_paint}.glsl` | 가상 마우스 포인터: 자리(지금 이 화면의 시선에서) / 그림(켜진 모습으로 넘어가기 · 꽃잎 · 움직일 때의 빛줄기). `core/text` 가 읽는다. 숫자는 `player/ptr/**` · `player/death/ui_draw` 와 짝이다(생성기가 견준다) | `build_fade.py` |
 | `minecraft/shaders/core/gui.vsh` | 흰 방(과 사망 공간)에서만 채팅에 남은 줄의 어두운 띠를 그리지 않는다. 다른 곳은 바닐라와 같다. 그 방에서 설정 두 줄의 글을 빼는 것은 `core/text.vsh` 다 | `build_fade.py` |
 | `minecraft/shaders/core/position_tex_color.fsh` | 사망 공간에서만 바닐라의 어두운 화면 구석을 뺀다(포인터가 어두워지지 않게). 다른 곳은 바닐라와 같다 | `build_fade.py` |
@@ -53,7 +54,9 @@
 | `rlk/{items,models/item,textures}/dodge/**` | 퍼펙트 닷지 때 몸에서 터져 떠 있는 줄기 · 찢긴 조각 · 실 · 불티 | `build_combat_fx.py`(`combat_fx_debris.py`) |
 | `rlk/{items,models/item,textures}/mboss/scarlet/**` | 홍련의 몸 · 모자 · 칼 · 소품 | `build_scarlet_rig.mjs` |
 | `rlk/{items,models/item,textures}/mboss/hr_kit/**` | 홍련의 이펙트 | `build_mboss_hr_fx.py` |
-| `rlk/{items,models/item,textures}/raiden/**` | 라이덴의 모델: 싸움과 장면의 1페이즈(`p1`: 몸 · 창 · 눈을 감은 얼굴), 모델만 볼 수 있는 2페이즈(`p2`)와 3페이즈(`p3`). 페이즈마다 그림 한 장 | `raiden/build_raiden.mjs` · `build_raiden_rig.mjs` |
+| `rlk/{items,models/item,textures}/raiden/**` | 라이덴의 모델: 싸움과 장면의 1페이즈(`p1`: 몸 · 창 · 눈을 감은 얼굴), 모델만 볼 수 있는 2페이즈(`p2`)와 3페이즈(`p3`). 페이즈마다 그림 한 장. 싸우는 동안 날에 기는 번개(`volt`) | `raiden/build_raiden.mjs` · `build_raiden_rig.mjs` |
+| `rlk/{items,models/item,textures}/raiden/ghost/**` | 라이덴이 순간이동할 때 남는 허물: 가로로 자른 몸의 조각(자세마다 하나)과 그 사이의 번개 `seam_*` | `build_raiden_ghost.mjs` |
+| `rlk/{items,models/item,textures}/mboss_rd/**` | 라이덴의 번개: 꽂히는 것 · 막은 자리에서 갈라지는 것 · 번개 창 · 바닥을 달리는 것 · 지나간 길의 가닥 … | `build_raiden_fx.py`(그림은 `raiden_fx/`) |
 | `rlk/{items,models/item,textures}/op/**` | 이야기의 장면: 일심정토를 그리는 상자 `place`, 카드 `gate`(문의 소용돌이) · `rift`(균열), 물에 비친 몸 `mirror` · `mirror_leg` / 검기 `fx/wave` · 갈라진 반쪽 `fx/half_l` `fx/half_r` · 창이 긋는 초승달 `fx/sweep` | `build_story_surf.py` / `build_story_fx.py`(`op_fx/`) |
 | `rlk/{items,models/item,textures}/door/**` | 일심정토로 통하는 문: 도리이 `torii` 와 물에 비친 것 `torii_m`, 물을 건너는 돌 `stones`, 바위 · 초 · 돌집 · 꽃 · 덤불 · 꽃잎, 뒤의 길의 판석 `road_a` `road_b`. 도리이 · 돌 · 바위는 그림이 여러 장이다: 소용돌이의 빛이 걷히는 차례 | `field_door_rp.py` |
 | `rlk/{items,models/item,textures}/mboss/bf_kit/cres_cyan.*` | 플레이어 평타의 칼빛 | 없음(이전 팩에서 온다) |
@@ -61,6 +64,7 @@
 | `rlk/textures/skin/{rapi,2b,eve,blank}.png` | 아바타와 컷신 배우의 스킨, 보이지 않는 마네킹의 스킨 | `build_player_rig.mjs` · `build_blank_tex.py` |
 | `rlk/items/fade/room.json` 과 그 모델 · 그림 | 사망 공간의 검은 안감 | `build_fade.py` |
 | `rlk/items/skin/room.json` · `rlk/models/item/skin/*` · `rlk/textures/item/skin/room.png` | 스킨을 고르는 흰 방의 안감(이름의 그림이 들어 있다)과 스킨 아래의 그림자 | `build_skin_room.py` |
+| `rlk/items/skill/{signs,shadow}.json` 과 그 모델 · `rlk/textures/item/skill/signs.png` | 스킬 설명의 글과 표지를 그릴 판(그림의 빨강 · 초록 · 파랑이 저마다 다른 글을 담는다), 바닥의 그림자 | `build_skill_room.py` |
 | `minecraft/sounds.json` | 비운 소리 하나(`block.stone.hit`): 흰 방에서 스킨을 잡고 있는 동안 클라이언트가 내는 소리 | `build_skin_room.py` |
 
 ## 3. 글꼴 (`rlk/font/*.json`)

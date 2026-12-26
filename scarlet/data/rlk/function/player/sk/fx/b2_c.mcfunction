@@ -9,8 +9,8 @@ summon minecraft:text_display ^-0.05 ^1.45 ^0.6 {Tags:["rlk_sk_fx","rlk_skb1","r
 summon minecraft:text_display ^-0.05 ^1.2 ^0.6 {Tags:["rlk_sk_fx","rlk_skb2","rlk_skg25","rlk_skk200"],billboard:"vertical",teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]},transformation:{translation:[-0.0104f,0f,0.3f],left_rotation:[0f,0f,0f,1f],scale:[0.8333f,0.8333f,0.8333f],right_rotation:[0f,0f,0f,1f]}}
 tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
-playsound minecraft:block.respawn_anchor.charge player @a[tag=player] ~ ~1 ~ 0.5 0.9
-playsound minecraft:block.beacon.power_select player @a[tag=player] ~ ~1 ~ 0.45 1.1
-playsound minecraft:item.trident.thunder player @a[tag=player] ~ ~1 ~ 0.3 1.8
-playsound minecraft:entity.lightning_bolt.impact player @a[tag=player] ~ ~1 ~ 0.2 1.6
-playsound minecraft:item.firecharge.use player @a[tag=player] ~ ~1 ~ 0.35 0.6
+playsound minecraft:block.respawn_anchor.charge player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.5 0.9
+playsound minecraft:block.beacon.power_select player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.45 1.1
+playsound minecraft:item.trident.thunder player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.3 1.8
+playsound minecraft:entity.lightning_bolt.impact player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.2 1.6
+playsound minecraft:item.firecharge.use player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.35 0.6

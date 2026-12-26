@@ -41,40 +41,39 @@ PART_UUID = '524c4b4d-5242-4100-8000-0000000000{:02x}'     # 리그의 부품. �
 SHADOW_NN = 0x40
 ARENA = 'rd_plane'                # 일심정토: 가운데 280 · 201 · 440, 걷는 반지름 25. 바닥은 발목 아래의 잔잔한 물
 CX, CY, CZ, WALK = 280, 201, 440, 25.0
-HP = 3700                         # 최대 체력
+HP = 5300                         # 최대 체력
 FLOOR_P1 = 600                    # 1페이즈의 바닥(최대 체력의 천분율)
 PH = {'intro': 0, 'p1': 1, 'yield': 2, 'death': 11}         # `#ph rdm`. 3 ~ 10 은 2 · 3페이즈가 쓴다
 HEIGHT = 2.0                      # 몸의 키(칸)
 SPEAR = {'len': 3.2, 'blade': 1.0}                          # 창: 전체 길이, 그 가운데 날. 원점은 자루의 가운데
 
 # =====================================================================================================================
-# 2. 박자
-BEAT = 14                         # 한 박
-EARLY = 2                         # 세는 움직임과 소리는 박보다 이만큼 먼저 온다. 들은 박자대로 누르면 퍼펙트의 창(타격 앞 0 ~ 3틱) 한가운데다
-LOCK = 7                          # 겨눔은 타격 이만큼 앞에서 잠근다 (타마다 다른 것은 Hit.lock)
+# 2. 빠르기와 거리
+GAP_MIN = 5                       # 이어 치는 타 사이의 가장 짧은 틱. F 는 막은 다음 틱부터 다시 눌린다(누른 것은 11틱 앞까지 막는다)
+GROUP = 8                         # 앞 타에서 이만큼 떨어진 타는 새 묶음의 처음이다: 금빛 별이 뜬다. 묶음 안의 타에는 별이 없다(칼이 곧 신호다)
+LOCK, LOCK_IN = 5, 3              # 겨눔을 잠그는 틱(타격 앞): 묶음의 첫 타, 묶음 안의 타 (타마다 다른 것은 Hit.lock)
 CUE = 7                           # 금빛 별은 타격 이만큼 앞에 소리 없이 뜬다
-CUE_V = 12                        # 보라 별(막을 수 없음)은 타격 이만큼 앞에 뜬다
-QUIET = 10                        # 타격 앞 이만큼에는 세는 소리를 넣지 않는다
-TELL_MIN, TELL_BIG = 12, 20       # 첫 움직임부터 타격까지: 보통 · 큰 것과 막을 수 없는 것
-REST = (24, 30)                   # 이어 치는 패턴 뒤에 쉬는 틱 (가장 짧게, 가장 길게)
-REST_OPEN = 12                    # 빈틈을 보인 뒤에 쉬는 틱
-RHYTHM_MAX = 2                    # 박자 패턴은 잇달아 이만큼까지
+CUE_V = 12                        # 보라 별(막을 수 없음)은 타격(땅의 번개는 떠나는 틱) 이만큼 앞에 뜬다
+TELL_MIN, TELL_BIG = 12, 20       # 첫 움직임이나 도착을 알리는 번개부터 타격까지: 보통, 넘어뜨리는 것
+SEEN_MIN = 10                     # 순간이동한 몸이 다시 보이고 나서 타격까지
+QUIET = 10                        # 타격 앞 이만큼에는 때를 알려 주는 소리를 넣지 않는다(도착의 번개 소리는 그보다 앞이다)
+REST = (8, 14)                    # 패턴이 끝난 뒤에 쉬는 틱 (가장 짧게, 가장 길게)
+REST_OPEN = 8                     # 빈틈을 보인 뒤에 쉬는 틱
+REST_OUT = (3, 6)                 # 순간이동으로 물러난 뒤 다음 패턴까지
 # 자리: 이어 치는 동안의 거리
-NEAR, FAR = 2.0, 2.5              # 이보다 가까우면 물러서고 멀면 다가선다
-STEP, BACK, LUNGE = 0.48, 0.15, 0.34     # 다가서는 · 물러서는 빠르기, 잠근 뒤 타격까지 내딛는 빠르기의 한도 (칸/틱). 모자란 거리만큼만 간다
-LUNGE_STOP = 2.2                  # 내딛다가 이 거리에서 멈춘다
-TURN = 13                         # 한 틱에 도는 각도: 2.2칸에서 옆으로 도는 플레이어를 물레의 타마다 따라잡는다
-START_MAX = 3.6                   # 이보다 멀면 먼저 달려가서(run) 시작한다
-START_WAIT = 120                  # 달려가는 틱의 한도: 플레이어보다 빨라서 여기까지 오지 않는다. 길이 막혀 넘으면 그 자리에서 시작한다
-HOP_NEAR = 1.7                    # 이보다 가까우면 물러 뛰고(hop) 시작한다
+NEAR, FAR = 2.2, 2.8              # 이보다 가까우면 물러서고 멀면 다가선다
+STEP, BACK, LUNGE = 0.55, 0.25, 0.45     # 다가서는 · 물러서는 빠르기, 잠근 뒤 타격까지 내딛는 빠르기의 한도 (칸/틱). 모자란 거리만큼만 간다
+LUNGE_STOP = 2.4                  # 내딛다가 이 거리에서 멈춘다
+TURN = 18                         # 한 틱에 도는 각도
 BODY = {'rule': 1.4, 'stop': 1.6, 'push': 0.25, 'near': 1.75}            # 몸과 아바타의 거리 (홍련의 규칙과 같다)
 BODY_TAG = 'rlk_bodyr'            # 몸에 다는 태그: 플레이어 쪽의 1.4칸 규칙이 듣는다
-WALK_SPEED, RUN_SPEED = 0.12, 0.42
+WALK_SPEED = 0.12                 # 쉬는 동안의 걸음. 멀리 옮길 때는 걷지 않고 순간이동한다
 
 # =====================================================================================================================
 # 3. 클립: 이름 -> (길이, (되풀이의 처음, 끝) 또는 None, {이벤트: 틱})
-# 이벤트의 뜻: c1 c2 … 세는 움직임이 바닥 · 끝에 닿는 틱(소리도 이 틱), h1 h2 … 타격의 틱, s1 s2 … 별이 뜨는 틱(그 틱에 날이 보이는 자리에 있어야 한다),
-# open 빈틈을 보이기 시작하는 틱, back 빈틈이 끝나는 틱.
+# 이벤트의 뜻: h1 h2 … 타격의 틱, s1 s2 … 금빛 별이 뜨는 틱(번호는 타격의 번호. 그 틱에 날이 보이는 자리에 있어야 한다), v1 v2 … 보라 별이 뜨는 틱,
+# b1 b2 … 사라지기 시작하는 틱(이 틱까지 옛 자리의 자세가 보인다), a1 a2 … 새 자리에서 다시 보이는 첫 틱(= b + BLINK['show']): 그 사이에는 몸이 보이지 않으므로 자세가 이어지지 않아도 된다.
+# t1 … 번개 창을 던지는 틱, f1 … 번개 창이 생기는 틱, w1 … 땅의 번개가 떠나는 틱, end 마지막 타에서 흐르던 몸이 돌아서기 시작하는 틱, open 빈틈을 보이기 시작하는 틱, back 빈틈이 끝나는 틱.
 CLIPS = {
     # 서 있기와 걷기
     'idle': (56, (0, 56), {}),
@@ -82,38 +81,39 @@ CLIPS = {
     'walk_b': (14, (0, 14), {'step1': 0, 'step2': 7}),          # 뒤로 0.10칸/틱
     'side_l': (14, (0, 14), {'step1': 0, 'step2': 7}),          # 라이덴의 왼쪽으로 0.10칸/틱
     'side_r': (14, (0, 14), {'step1': 0, 'step2': 7}),
-    'run': (10, (0, 10), {'step1': 0, 'step2': 5}),             # 앞으로 0.42칸/틱
-    'hop': (12, None, {'off': 2, 'land': 9}),                   # 2 ~ 8틱에 뒤로 0.2칸/틱
+    'arrive': (14, None, {}),                                   # 패턴 없이 순간이동해 온 자리에서 자세를 바로 잡는다
     'intro': (20, None, {}),                                    # 서 있던 라이덴이 창을 바로 잡는다
-    # 1 큰 걸음 베기
-    'step': (118, None, {'c1': 6, 'c2': 20, 's1': 29, 'h1': 36, 's2': 57, 'h2': 64, 's3': 85, 'h3': 92, 'end': 104}),
-    'step_open': (36, None, {'open': 2, 'back': 27}),
-    # 2 되돌려 베기
-    'back': (118, None, {'c1': 6, 'c2': 20, 's1': 29, 'h1': 36, 's2': 43, 'h2': 50, 's3': 71, 'h3': 78, 's4': 85, 'h4': 92, 'end': 104}),
-    'back_open': (42, None, {'open': 2, 'back': 32}),
-    # 3 길어지는 찌르기
-    'long': (122, None, {'c1': 8, 'c2': 22, 's1': 31, 'h1': 38, 's2': 45, 'h2': 52, 's3': 59, 'h3': 66, 'full': 84, 's4': 87, 'h4': 94, 'end': 108}),
-    'long_open': (48, None, {'open': 2, 'back': 37}),
-    # 4 물레: 반 바퀴가 한 박이다. tops = 다음에 내려올 끝이 꼭대기에 오는 틱(타격 7틱 앞)
-    'wheel_a': (120, None, {'c1': 8, 'c2': 22, 's1': 31, 'h1': 38, 'rest1': 52, 's2': 59, 'h2': 66, 's3': 73, 'h3': 80, 's4': 87, 'h4': 94, 'end': 106}),
-    'wheel_b': (120, None, {'c1': 8, 'c2': 22, 's1': 31, 'h1': 38, 's2': 45, 'h2': 52, 's3': 59, 'h3': 66, 's4': 73, 'h4': 80, 's5': 87, 'h5': 94, 'end': 106}),
-    'wheel_c': (120, None, {'c1': 8, 'c2': 22, 's1': 31, 'h1': 38, 's2': 45, 'h2': 52, 's3': 59, 'h3': 66, 'rest1': 80, 's4': 87, 'h4': 94, 'end': 106}),
-    'wheel_open': (42, None, {'open': 2, 'back': 32}),
-    # 5 쓰러지는 창
-    'fall': (94, None, {'c1': 8, 'c2': 22, 'let': 36, 'grab': 54, 's1': 59, 'h1': 66, 'end': 80}),
-    'fall_open': (54, None, {'open': 2, 'back': 42}),
-    # 6 발목 베기: 한 번 쓸기, 두 번 쓸기
-    'ankle1': (64, None, {'c1': 8, 'c2': 22, 'v1': 26, 'h1': 38, 'end': 50}),
-    'ankle2': (92, None, {'c1': 8, 'c2': 22, 'v1': 26, 'h1': 38, 'v2': 54, 'h2': 66, 'end': 78}),
-    'ankle_open': (44, None, {'open': 2, 'short': 22, 'back': 32}),
-    # 7 끌고 달려오기
-    'drag': (120, None, {'c1': 8, 'c2': 22, 'c3': 36, 'c4': 50, 's1': 59, 'h1': 66, 'top': 74, 's2': 87, 'h2': 94, 'end': 106}),
-    'drag_open': (44, None, {'open': 2, 'back': 32}),
-    # 8 막고 한 번씩: o1 ~ o1e, o2 ~ o2e = 가슴이 열려 있는 동안
-    'block': (120, None, {'c1': 8, 'c2': 22, 's1': 31, 'h1': 38, 'o1': 42, 'o1e': 56, 's2': 59, 'h2': 66, 'o2': 70, 'o2e': 84, 's3': 87, 'h3': 94, 'end': 106}),
-    'block_open': (36, None, {'open': 2, 'back': 27}),
+    # 1 빠르게 세 번 베기
+    'tri': (42, None, {'s1': 7, 'h1': 14, 'h2': 20, 's3': 21, 'h3': 28, 'end': 33}),
+    'tri_open': (36, None, {'open': 2, 'back': 26}),
+    # 2 두 번, 쉼, 두 번 (날 다음에 자루 끝)
+    'duo': (52, None, {'s1': 7, 'h1': 14, 'h2': 19, 's3': 26, 'h3': 33, 'h4': 38, 'end': 43}),
+    'duo_open': (36, None, {'open': 2, 'back': 26}),
+    # 3 연속 찌르기: 짧게 네 번, 다 뺐다가 깊게 한 번. full = 다 뺀 틱
+    'stab': (56, None, {'s1': 7, 'h1': 14, 'h2': 19, 'h3': 24, 'h4': 29, 'full': 36, 's5': 35, 'h5': 42, 'end': 47}),
+    'stab_open': (44, None, {'open': 2, 'back': 34}),
+    # 4 파고들어 세 번, 사라졌다가 옆에서 한 번
+    'flash': (56, None, {'s1': 7, 'h1': 14, 'h2': 19, 'h3': 24, 'b1': 27, 'a1': 32, 's4': 37, 'h4': 44, 'end': 49}),
+    'flash_open': (36, None, {'open': 2, 'back': 28}),
+    # 5 지나가며 베기 세 번
+    'pass': (68, None, {'s1': 9, 'h1': 16, 'b1': 17, 'a1': 22, 's2': 25, 'h2': 32, 'b2': 33, 'a2': 38, 's3': 41, 'h3': 48, 'b3': 49, 'a3': 54, 'end': 58}),
+    'pass_open': (46, None, {'open': 2, 'back': 36}),
+    # 6 머리 위에서 내려꽂기: 14틱에 공중에서 보이고 24틱까지 떠 있다. free = 박힌 날을 뽑는 틱
+    'drop': (56, None, {'b1': 4, 'a1': 14, 's1': 21, 'fall': 24, 'h1': 28, 'free': 40, 'end': 44}),
+    'drop_open': (52, None, {'open': 2, 'back': 42}),
+    # 7 번개 창 세 자루, 이어서 파고들기
+    'cast': (64, None, {'f1': 5, 'f2': 7, 'f3': 9, 't1': 17, 't2': 24, 't3': 31, 'b1': 35, 'a1': 40, 's1': 45, 'h1': 52, 'end': 57}),
+    # 8 바닥을 달리는 번개: 두 번 긁어 올린다
+    'wave': (48, None, {'v1': 4, 'w1': 16, 'v2': 18, 'w2': 30, 'end': 36}),
+    # 9 발목 쓸기: 한 번, 두 번
+    'ankle1': (34, None, {'v1': 4, 'h1': 16, 'end': 22}),
+    'ankle2': (48, None, {'v1': 4, 'h1': 16, 'v2': 17, 'h2': 29, 'end': 35}),
+    'ankle_open': (40, None, {'open': 2, 'short': 20, 'back': 30}),
+    # 10 흘려내고 옆으로: g = 칼을 받아 흘리는 틱
+    'turn': (40, None, {'g': 1, 'b1': 3, 'a1': 8, 's1': 13, 'h1': 20, 'h2': 25, 'end': 30}),
+    'turn_open': (36, None, {'open': 2, 'back': 26}),
     # 맞았을 때
-    'flinch': (10, None, {}),                                   # 마지막 타만 퍼펙트로 막혔을 때
+    'flinch': (10, None, {}),                                   # 셋 가운데 마지막만 퍼펙트로 막혔을 때 (지나가며 베기)
     'stagger': (14, None, {}),                                  # 스킬에 맞아 패턴이 끊겼을 때
     'kd_fly': (26, None, {'off': 2, 'land': 11, 'still': 25}),  # 넉다운: 뒤로 날아가 등으로 떨어진다(길은 모듈이 옮긴다)
     'down': (40, (0, 40), {}),                                  # 누워 있다
@@ -129,20 +129,20 @@ for _f in ('a', 'de'):
     for _k, (_ln, _lp, _ev) in (json.loads(_p.read_text(encoding='utf-8')).get('rd', {}) if _p.exists() else {}).items():
         CLIPS[_k] = (_ln, tuple(_lp) if _lp else None, _ev)
 CLIP_ORDER = tuple(CLIPS)
-# 몸이 자리를 옮길 수 있는 틱(처음, 끝): 클립은 이 동안 발을 떼어 걸음을 내딛고, 모듈은 이 동안에만 몸을 민다(그 밖에는 두 발이 땅에 박혀 있다).
-# 클립은 제자리에 선 플레이어를 두고 쓴다: 클립 안에서 몸은 쉬는 박에 반 걸음 물러섰다가 다음 타에 내딛어 제자리로 온다. 모듈의 이동은 거기에 더해진다.
+# 발을 옮기는 틱(처음, 끝): 클립은 이 동안 발을 떼어 걸음을 내딛고, 모듈은 이 동안에만 몸을 민다(그 밖에는 두 발이 땅에 박혀 있다).
+# 클립은 제자리에 선 플레이어를 두고 쓴다. 모듈의 이동은 거기에 더해진다. 지나가며 베기 · 내려꽂기의 몸은 모듈이 따로 옮긴다(DASH, DROP).
 MOVES = {
-    'step': ((0, 6), (10, 20), (26, 34), (44, 54), (56, 62), (72, 82), (84, 90)),
-    'back': ((0, 6), (10, 20), (27, 34), (40, 48), (55, 68), (69, 76), (82, 90)),
-    'long': ((0, 8), (12, 21), (30, 36), (43, 50), (57, 64), (70, 84), (87, 93)),
-    'wheel_a': ((0, 8), (12, 21), (28, 36), (42, 51), (55, 64), (70, 78), (84, 92)),
-    'wheel_b': ((0, 8), (12, 21), (28, 36), (42, 50), (56, 64), (70, 78), (84, 92)),
-    'wheel_c': ((0, 8), (12, 21), (28, 36), (42, 50), (56, 64), (70, 79), (84, 92)),
-    'fall': ((0, 7), (11, 20), (58, 64)),
-    'ankle1': ((0, 7), (11, 20)),
-    'ankle2': ((0, 7), (11, 20), (46, 53)),
-    'drag': ((0, 64), (70, 80), (86, 92)),
-    'block': ((0, 7), (15, 21), (30, 36), (58, 64), (86, 92)),
+    'tri': ((0, 6), (8, 13), (15, 19), (21, 27)),
+    'duo': ((0, 6), (8, 13), (15, 18), (21, 27), (28, 32), (34, 37)),
+    'stab': ((0, 6), (8, 13), (15, 18), (20, 23), (25, 28), (31, 36), (38, 41)),
+    'flash': ((0, 6), (8, 13), (15, 18), (20, 23), (33, 38), (39, 43)),
+    'pass': ((0, 7), (13, 15), (24, 28), (29, 31), (40, 44), (45, 47)),
+    'drop': ((0, 4), (6, 13), (14, 27)),
+    'cast': ((0, 5), (41, 46), (47, 51)),
+    'wave': ((0, 7), (9, 15), (18, 23), (25, 29)),
+    'ankle1': ((0, 6), (8, 14)),
+    'ankle2': ((0, 6), (8, 14), (18, 25)),
+    'turn': ((9, 13), (14, 19), (21, 24)),
 }
 MANIFEST = _TOOLS / 'raiden_rig_manifest.json'                  # 리그 생성기가 쓴다
 TRACK = _TOOLS / 'raiden_blade_track.json'                      # 리그 생성기가 쓴다: 창의 두 끝이 틱마다 있는 자리
@@ -153,110 +153,126 @@ def ev(clip, event):
     ln, _loop, evs = CLIPS[clip]
     return ln if event == 'len' else evs[event]
 
-
 # =====================================================================================================================
-# 4. 타격
+# 4. 타격, 던지는 창, 바닥을 달리는 번개
 # clip · event: 타격의 틱을 정하는 클립의 이벤트.  shape · dims: 판정의 모양(판정은 몸의 발밑에서 보는 쪽으로 놓는다)
 #   sector(반지름, 반각)  line(길이, 너비)  disc(반지름)
-# dmg: 틀의 계수(%). 설계의 「최대 체력의 몇 %」를 아래 PCT 로 옮긴 값.  kb: 밀어냄(이어지는 타 0, 마지막과 한 방 3)
+# dmg: 틀의 계수(%). 최대 체력의 몇 %인가를 아래 PCT 로 옮긴 값.  kb: 밀어냄(이어지는 타 0, 마지막과 한 방 3)
 # mode: F = 막는다, S = 막을 수 없고 피한다.  strong: 1 = 넘어뜨린다.  lock: 겨눔을 잠그는 틱(타격 앞).
-# tell: 이 타의 예비 동작이 시작하는 틱
-Hit = namedtuple('Hit', 'clip event shape dims dmg kb mode strong lock tell', defaults=('F', 0, LOCK, 0))
-PCT = {8: 56, 9: 62, 10: 68, 12: 81, 15: 99, 16: 105, 22: 142}              # 최대 체력의 % -> 계수 (보통 난이도, 등록부의 atk 12 · dmgMul 135 · atkMul 145)
+Hit = namedtuple('Hit', 'clip event shape dims dmg kb mode strong lock', defaults=('F', 0, LOCK))
+PCT = {2: 21, 3: 27, 4: 34, 5: 40, 7: 47, 8: 58, 9: 65, 10: 70}     # 최대 체력의 % -> 계수 (보통 난이도, 등록부의 atk 12 · dmgMul 135 · atkMul 145): 268에서 6 · 9 · 11 · 13 · 18 · 22 · 25 · 27
 CUT = ('sector', (3.6, 75))
-WIDE = ('sector', (3.6, 85))
+JAB = ('line', (4.1, 1.8))
+LANCE = ('line', (7.5, 1.8))                                                 # 깊은 찌르기: 날 끝에서 번개가 3.5칸 더 뻗는다
+SWEEP = ('sector', (3.9, 100))
 END = 3                                                                      # 마지막 타의 밀어냄
 
 
-def _wheel(clip, n):
-    return [Hit(clip, f'h{i}', 'sector', (3.2, 50), PCT[8], END if i == n else 0, tell=8) for i in range(1, n + 1)]
+def _h(clip, *rows):
+    """rows: (이벤트, 모양, %, 잠그는 틱[, 밀어냄])"""
+    return [Hit(clip, r[0], *r[1], PCT[r[2]], r[4] if len(r) > 4 else 0, 'F', 0, r[3]) for r in rows]
 
 
 HITS = {
-    'step': [Hit('step', 'h1', *CUT, PCT[10], 0, tell=0), Hit('step', 'h2', *CUT, PCT[10], 0, tell=40),
-             Hit('step', 'h3', *CUT, PCT[10], END, tell=68)],
-    'back': [Hit('back', 'h1', *WIDE, PCT[9], 0, tell=0), Hit('back', 'h2', *WIDE, PCT[9], 0, tell=38),
-             Hit('back', 'h3', *WIDE, PCT[9], 0, tell=54), Hit('back', 'h4', *WIDE, PCT[9], END, tell=80)],
-    'long': [Hit('long', 'h1', 'line', (3.9, 2.0), PCT[8], 0, lock=4, tell=0), Hit('long', 'h2', 'line', (3.9, 2.0), PCT[8], 0, lock=4, tell=40),
-             Hit('long', 'h3', 'line', (3.9, 2.0), PCT[8], 0, lock=4, tell=54), Hit('long', 'h4', 'line', (6.0, 2.0), PCT[16], END, lock=5, tell=68)],
-    'wheel_a': _wheel('wheel_a', 4),
-    'wheel_b': _wheel('wheel_b', 5),
-    'wheel_c': _wheel('wheel_c', 4),
-    'fall': [Hit('fall', 'h1', 'line', (4.2, 2.0), PCT[22], END, 'F', 1, 5, 36)],
-    'ankle1': [Hit('ankle1', 'h1', 'sector', (3.9, 100), PCT[15], END, 'S', 0, LOCK, 8)],
-    'ankle2': [Hit('ankle2', 'h1', 'sector', (3.9, 100), PCT[15], 0, 'S', 0, LOCK, 8),
-               Hit('ankle2', 'h2', 'sector', (3.9, 100), PCT[15], END, 'S', 0, LOCK, 42)],
-    'drag': [Hit('drag', 'h1', 'sector', (3.6, 70), PCT[12], 0, tell=0), Hit('drag', 'h2', 'line', (4.2, 2.0), PCT[15], END, tell=68)],
-    'block': [Hit('block', 'h1', *CUT, PCT[12], 0, tell=8), Hit('block', 'h2', *CUT, PCT[12], 0, tell=42),
-              Hit('block', 'h3', *CUT, PCT[12], END, tell=70)],
+    'tri': _h('tri', ('h1', CUT, 4, LOCK), ('h2', CUT, 4, LOCK_IN), ('h3', CUT, 7, 4, END)),
+    'duo': _h('duo', ('h1', CUT, 4, LOCK), ('h2', CUT, 3, LOCK_IN), ('h3', CUT, 4, LOCK), ('h4', CUT, 7, LOCK_IN, END)),
+    'stab': _h('stab', ('h1', JAB, 3, LOCK), ('h2', JAB, 3, 2), ('h3', JAB, 3, 2), ('h4', JAB, 3, 2), ('h5', LANCE, 8, LOCK, END)),
+    'flash': _h('flash', ('h1', CUT, 3, LOCK), ('h2', CUT, 3, LOCK_IN), ('h3', CUT, 4, LOCK_IN), ('h4', CUT, 7, LOCK, END)),
+    'pass': _h('pass', *[(f'h{i}', ('line', (9.0, 2.4)), 5, 4, END if i == 3 else 0) for i in (1, 2, 3)]),        # 판정은 길의 처음(DASH)에서 길을 따라 놓는다
+    'drop': [Hit('drop', 'h1', 'disc', (3.0,), PCT[9], END, 'F', 1, 6)],                                           # 판정은 떨어지는 자리에 놓는다
+    'cast': _h('cast', ('h1', CUT, 7, LOCK, END)),
+    'wave': [],
+    'ankle1': [Hit('ankle1', 'h1', *SWEEP, PCT[7], END, 'S')],
+    'ankle2': [Hit('ankle2', 'h1', *SWEEP, PCT[7], 0, 'S'), Hit('ankle2', 'h2', *SWEEP, PCT[7], END, 'S')],
+    'turn': _h('turn', ('h1', CUT, 5, LOCK), ('h2', CUT, 7, LOCK_IN, END)),
 }
-BLOCK_GREEDY = PCT[15]            # 막고 한 번씩: 열린 가슴을 두 번 이상 베면 다음 타의 계수가 이 값이다
-
+# 무엇으로 치는가 (적지 않은 타 = 날로 벤다): 'butt' 자루 끝의 쇠 마개, 'thrust' 날로 찌른다. 클립의 검사와 자취(trail)가 읽는다
+BY = {'duo': {'h2': 'butt', 'h4': 'butt'}, 'stab': {f'h{i}': 'thrust' for i in range(1, 6)}}
+# 던지는 번개 창. 생기는 틱 f<i>, 던지는 틱 t<i>. at: 떠 있는 자리(라이덴의 왼쪽, 위, 앞). 던지기 lock 틱 앞까지 창끝이 플레이어를 따라간다. 막을 수 있다: 금빛 별은 던지는 틱에 그 창에 뜬다
+SHOTS = {'cast': {'n': 3, 'at': ((1.15, 2.35, .1), (-1.15, 2.35, .1), (0.0, 2.95, -.1)), 'speed': 1.8, 'half': 0.9, 'y': 1.25, 'life': 14, 'dmg': PCT[4], 'kb': 0, 'mode': 'F', 'lock': 1, 'flare': 4}}
+# 바닥을 달리는 번개. 떠나는 틱 w<i> 마다 부채꼴의 각도들(라이덴이 보는 쪽에서). 막을 수 없다: 갈래 사이로 비키거나 닷지한다
+LINES = {'wave': {'fan': {'w1': (-20, 0, 20), 'w2': (-10, 10)}, 'speed': 1.1, 'half': 0.8, 'from': 1.6, 'len': 17.0, 'dmg': PCT[7], 'kb': END, 'mode': 'S', 'lock': 3}}
 
 # =====================================================================================================================
-# 5. 패턴
+# 5. 순간이동과 몸이 가는 길
+# 부른 틱을 0으로: 0 = 허물어지는 몸을 그 자리에 놓는다, hide = 몸을 감춘다, bolt = 도착할 자리에 번개가 꽂힌다, move = 몸의 자리를 옮긴다(도착하는 허물도 여기서 놓는다), show = 몸이 다시 보인다
+BLINK = {'hide': 1, 'bolt': 2, 'move': 3, 'show': 5}
+BLINK_LEAD = 2                    # 패턴 앞의 순간이동에서는 이 틱(= 번개가 꽂히는 틱)에 패턴의 0틱이 시작한다: 몸은 패턴의 3틱에 보인다
+# 도착할 자리: 플레이어에서의 거리와, 화면(플레이어가 보는 쪽)에서의 각도(+ 는 화면의 오른쪽). 'her' = 지금 라이덴이 있는 쪽을 그 범위 안으로 당긴 각도.
+# 설 수 없는 자리(rlk:mboss/mv/ok)면 각도를 넓혀 가며 다음 자리를 찾고, 끝내 없으면 제자리에서 다시 나타난다. 화면 밖(±95도 밖)으로는 가지 않는다
+SPOTS = {
+    'front': (2.6, ('her', 40)),  # 앞: 지금 있는 쪽, 화면의 ±40도 안
+    'side': (2.7, (80, -80)),     # 옆: 지금 있는 쪽의 반대편부터
+    'mid': (7.5, ('her', 28)),
+    'far': (10.5, ('her', 22)),
+    'lane': (7.5, (0, -42, 42)),  # 지나가며 베기의 처음 자리: 첫 번 · 둘째 · 셋째
+    'stop': (4.6, ('her', 40)),   # 셋째를 지나간 뒤에 멎는 자리
+    'above': (3.0, ('her', 50)),  # 내려꽂기: 떠 있는 자리의 발밑
+}
+BLINKS = {'flash': {'b1': 'side'}, 'pass': {'b1': 'lane', 'b2': 'lane', 'b3': 'stop'}, 'drop': {'b1': 'above'}, 'cast': {'b1': 'front'}, 'turn': {'b1': 'side'}}
+# 지나가며 베기: 타격 3틱 앞부터 타격 틱까지 길의 처음에서 플레이어의 바로 앞(stop 칸)까지 달린다. 길은 lock 틱 앞에 잠근다. 지나간 자리의 번개는 플레이어의 뒤로 past 칸 더 이어진다
+DASH = {'ticks': 3, 'stop': 1.5, 'past': 5.0}
+# 내려꽂기: 떠 있는 높이(클립의 air), 떨어지는 틱(fall ~ h1), 떨어지는 자리는 플레이어의 앞 land 칸. b1 다음 틱부터 h1 까지는 맞지 않는다
+DROP = {'air': 3.8, 'land': 1.9}
+
 # tid: `#pat rdm` 의 번호이자 시험 번호.  clip: 처음에 트는 클립.  win: 빈틈을 주는 조건
-#   'all' 모든 타를 퍼펙트로 막음 · 'last' 마지막 타를 퍼펙트로 막음 · 'dodge' 마지막 쓸기를 피함(퍼펙트 닷지면 길게)
-# open: 빈틈의 클립.  rhythm: 박자 패턴인가.  rng: 시작할 수 있는 거리(가까운 끝, 먼 끝).  tempo: 이어 치는 동안 퍼펙트 패링의 멈춤을 끄는가(`#btOn tmp 0`)
-# counts: 세는 소리 {틱: 소리 이름}
-Pat = namedtuple('Pat', 'key tid name clip win open rhythm rng tempo counts')
-
-
-def _counts(clip, **snd):
-    return {ev(clip, e): s for e, s in snd.items()}
-
-
+#   'last' 마지막 타를 퍼펙트로 막음 · 'all' 모든 타를 퍼펙트로 막음(마지막만이면 flinch) · 'dodge' 마지막 쓸기를 피함(퍼펙트 닷지면 길게) · None 없음
+# open: 빈틈의 클립.  rng: 시작할 수 있는 거리(가까운 끝, 먼 끝).  pre: 그 밖이면 먼저 순간이동할 자리(SPOTS).  always: 거리와 상관없이 순간이동으로 시작한다
+# tempo: 이어 치는 동안 퍼펙트 패링의 멈춤을 끄는가(`#btOn tmp 0`. 마지막 타의 틱에 다시 켠다)
+Pat = namedtuple('Pat', 'key tid name clip win open rng pre always tempo')
 PATTERNS = [
-    Pat('step', 1, '큰 걸음 베기', 'step', 'all', 'step_open', True, (0.0, 8.0), True, _counts('step', c1='foot', c2='foot')),
-    Pat('back', 2, '되돌려 베기', 'back', 'all', 'back_open', True, (0.0, 8.0), True, _counts('back', c1='draw', c2='draw')),
-    Pat('long', 3, '길어지는 찌르기', 'long', 'last', 'long_open', True, (0.0, 8.0), True, _counts('long', c1='tap', c2='tap')),
-    Pat('wheel_a', 4, '물레', 'wheel_a', 'all', 'wheel_open', True, (0.0, 8.0), True, _counts('wheel_a', c1='turn', c2='turn', rest1='turn')),
-    Pat('fall', 5, '쓰러지는 창', 'fall', 'last', 'fall_open', False, (0.0, 8.0), False, _counts('fall', c1='stamp', c2='stamp')),
-    Pat('ankle1', 6, '발목 베기', 'ankle1', 'dodge', 'ankle_open', False, (0.0, 4.5), False, _counts('ankle1', c1='tap', c2='lay')),
-    Pat('drag', 7, '끌고 달려오기', 'drag', 'last', 'drag_open', False, (8.0, 14.0), True, _counts('drag', c1='heavy', c2='heavy', c3='heavy', c4='heavy')),
-    Pat('block', 8, '막고 한 번씩', 'block', 'last', 'block_open', True, (0.0, 4.5), True, _counts('block', c1='guard', c2='shove')),
-    Pat('wheel_b', 42, '물레 (다섯 번)', 'wheel_b', 'all', 'wheel_open', True, (0.0, 8.0), True, _counts('wheel_b', c1='turn', c2='turn')),
-    Pat('wheel_c', 43, '물레 (셋째 뒤에 쉼)', 'wheel_c', 'all', 'wheel_open', True, (0.0, 8.0), True, _counts('wheel_c', c1='turn', c2='turn', rest1='turn')),
-    Pat('ankle2', 62, '발목 베기 (두 번)', 'ankle2', 'dodge', 'ankle_open', False, (0.0, 4.5), True, _counts('ankle2', c1='tap', c2='lay')),
+    Pat('tri', 1, '빠르게 세 번 베기', 'tri', 'last', 'tri_open', (0.0, 3.8), 'front', False, True),
+    Pat('duo', 2, '두 번, 쉼, 두 번', 'duo', 'last', 'duo_open', (0.0, 3.8), 'front', False, True),
+    Pat('stab', 3, '연속 찌르기', 'stab', 'last', 'stab_open', (0.0, 4.4), 'front', False, True),
+    Pat('flash', 4, '파고들어 세 번, 옆에서 한 번', 'flash', 'last', 'flash_open', (0.0, 60.0), 'front', True, True),
+    Pat('pass', 5, '지나가며 베기 세 번', 'pass', 'all', 'pass_open', (6.0, 9.0), 'mid', False, True),
+    Pat('drop', 6, '머리 위에서 내려꽂기', 'drop', 'last', 'drop_open', (0.0, 60.0), None, False, False),
+    Pat('cast', 7, '번개 창 세 자루, 파고들기', 'cast', 'last', 'flash_open', (8.5, 12.5), 'far', False, True),
+    Pat('wave', 8, '바닥을 달리는 번개', 'wave', None, None, (5.5, 10.0), 'mid', False, False),
+    Pat('ankle1', 9, '발목 쓸기', 'ankle1', 'dodge', 'ankle_open', (0.0, 3.8), 'front', False, False),
+    Pat('ankle2', 62, '발목 쓸기 (두 번)', 'ankle2', 'dodge', 'ankle_open', (0.0, 3.8), 'front', False, False),
+    Pat('turn', 10, '흘려내고 옆에서', 'turn', 'last', 'turn_open', (0.0, 60.0), None, False, True),
 ]
 PAT = {p.key: p for p in PATTERNS}
 KEYS = tuple(PAT)
 TID = {p.key: p.tid for p in PATTERNS}
-FAMILY = {'wheel': ('wheel_a', 'wheel_b', 'wheel_c'), 'ankle': ('ankle1', 'ankle2')}        # 고를 때는 하나로 센다. 첫 번 a · 1, 둘째 번 b · 2, 그 뒤는 물레만 셋 가운데 하나, 발목은 늘 두 번
-FIRST = ('step', 'back', 'ankle', 'long', 'wheel', 'fall')                                    # 처음 여섯의 차례
-# 그 뒤의 무게 (가까움 4.5칸까지, 중간 8칸까지, 멂). 방금 쓴 것은 0. 박자 패턴이 RHYTHM_MAX 번 이어졌으면 박자 패턴은 모두 0
-WEIGHTS = {'step': (3, 4, 0), 'back': (3, 2, 0), 'long': (3, 4, 0), 'wheel': (3, 3, 0), 'fall': (3, 2, 0), 'ankle': (3, 0, 0), 'drag': (0, 0, 1)}
-BANDS = (4.5, 8.0)
-DRAG = {'from': 8.0, 'to': 12.0, 'walk_from': 14.0, 'max': 0.40}     # 8 ~ 12칸이면 달려온다. 14칸보다 멀면 12칸까지 걸어온 뒤. 달리는 빠르기의 한도(칸/틱)
-OPEN_LEN = {'step': 25, 'back': 30, 'long': 35, 'wheel_a': 30, 'wheel_b': 30, 'wheel_c': 30, 'fall': 40, 'ankle1': (20, 30), 'ankle2': (20, 30), 'drag': 30, 'block': 25}   # 설계의 빈틈(틱)
-# 욕심: 콤보의 넷째 타가 두 번 잇달아 들어오면 다음은 `block`. 빈틈 · 그로기 · 넉다운 · `block` 이 열어 준 가슴에 넣은 것은 세지 않는다. 패턴이 끝날 때마다 0
-GREED = {'need': 2, 'wait': 4}                                        # wait: 욕심으로 부를 때 쉬는 틱
-BLOCK_PIP = 1                                                         # 열린 가슴을 한 번 베면 깎이는 균형(한 번 열릴 때 한 번)
-LONG_BACK = {'from': 70, 'to': 86, 'dist': 4.6, 'speed': 0.17}        # 길어지는 찌르기: 쉬는 박에 이 거리까지 물러선 뒤 마지막을 찌른다
-FALL_FREE = (36, 48)                                                  # 쓰러지는 창: 손을 놓은 동안. 때려도 패턴이 그대로다
+FAMILY = {'ankle': ('ankle1', 'ankle2')}                                      # 고를 때는 하나로 센다. 처음은 한 번, 그 뒤로는 둘 가운데 하나
+FIRST = ('tri', 'cast', 'duo', 'pass', 'ankle', 'stab', 'drop', 'flash', 'wave')              # 처음 아홉의 차례
+# 그 뒤의 무게 (가까움 4.5칸까지, 중간 9칸까지, 멂). 방금 쓴 것은 0. 멀리서 쏘는 둘(RANGED)은 잇달아 나오지 않는다
+WEIGHTS = {'tri': (4, 1, 0), 'duo': (4, 1, 0), 'stab': (3, 2, 1), 'flash': (2, 4, 4), 'pass': (1, 4, 3), 'drop': (2, 3, 2), 'cast': (2, 2, 4), 'wave': (1, 3, 3), 'ankle': (3, 0, 0)}
+BANDS = (4.5, 9.0)
+RANGED = ('cast', 'wave')
+# 패턴이 끝난 뒤 이 확률(%)로 순간이동해 물러난다(SPOTS['mid']). 잇달아 두 번은 물러나지 않는다. 물러난 뒤에는 REST_OUT 만 쉰다
+OUT = {'tri': 45, 'duo': 45, 'stab': 35, 'flash': 35, 'pass': 0, 'drop': 30, 'cast': 25, 'wave': 0, 'ankle': 35, 'turn': 60}
+OPEN_LEN = {'tri': 24, 'duo': 24, 'stab': 32, 'flash': 26, 'pass': 34, 'drop': 40, 'cast': 26, 'wave': None, 'ankle1': (18, 28), 'ankle2': (18, 28), 'turn': 24}      # 빈틈(틱)
+# 욕심: 콤보의 넷째 타가 들어오면(빈틈 · 그로기 · 넉다운 · 패턴이 도는 중에 넣은 것은 세지 않는다) 이 확률로 `turn` 이 바로 시작한다. 한 번 나오면 cool 틱 동안 다시 나오지 않는다
+GREED = {'chance': 60, 'cool': 200}
 
 # 이어지는 음: 한 패턴 안에서 퍼펙트로 막을 때마다 다음 음을 낸다(플레이어 갈래의 소리 블록)
 NOTES = (0.667, 0.749, 0.841, 1.0, 1.122, 1.335, 1.498, 1.682)
 
 # =====================================================================================================================
-# 6. 모듈의 가짜 이름(점수판 rdm). 여기에 없는 `#이름 rdm` 을 쓰면 생성기가 멈춘다. 만드는 사람이 EXTRA_FP 에 더해 쓴다
+# 6. 모듈의 가짜 이름(점수판 rdm). 여기에 없는 `#이름 rdm` 을 쓰면 생성기가 멈춘다. 만드는 사람이 lib.FP_EXTRA 에 더해 쓴다
 FP = {
     '#clk': '싸움의 틱', '#ph': '페이즈', '#pat': '도는 패턴의 번호(0 = 없음)', '#pt': '패턴의 틱(시작한 틱 0)', '#done': '패턴이 끝났다',
     '#rec': '쉬는 틱', '#opn': '빈틈의 남은 틱(0 = 아님)', '#lock': '1 = 다음 패턴을 고르지 않는다(시험)',
     '#n': '이 패턴에서 판정이 난 타의 수', '#pf': '이 패턴에서 퍼펙트로 막은 수', '#nt': '이어진 음의 차례', '#res': '방금 난 결과(0 맞음 · 1 · 2 · 3 막음 · 4 피함 · 5 퍼펙트 닷지)',
-    '#gr': '욕심의 셈', '#sq': '첫 차례에서 다음 것(0 ~ 5, 6 = 끝)', '#rh': '잇달아 쓴 박자 패턴의 수', '#last': '바로 앞 패턴의 번호',
-    '#wh': '물레를 쓴 수', '#an': '발목 베기를 쓴 수', '#kd': '넉다운의 틱', '#skc': '스킬이 끊는다', '#skd': '스킬이 넘어뜨린다',
+    '#gr': '흘려내기가 다시 나올 수 있을 때까지의 틱', '#sq': '첫 차례에서 다음 것(0 ~ 8, 9 = 끝)', '#last': '바로 앞 패턴의 번호',
+    '#an': '발목 쓸기를 쓴 수', '#kd': '넉다운의 틱', '#skc': '스킬이 끊는다', '#skd': '스킬이 넘어뜨린다',
+    # 순간이동(blink.py). 바깥에서는 읽기만 한다
+    '#bk': '순간이동의 시계(0 = 아님, 1 = 부른 틱)', '#bs': '도착할 자리의 종류(SPOTS 의 차례 1 ~)', '#bx': '도착할 자리 x(칸 x 1000)', '#bz': '도착할 자리 z', '#gone': '1 = 몸이 감춰져 있다(맞지 않는다)',
 }
 EXTRA_FP = ()
 
 # =====================================================================================================================
-# 7. 리그의 부르는 말 (모두 @s = 몸, 그 발밑). 몸 11 + 땋은 머리 + 매듭 두 끈 + 창 = 부품 15, 그림자 하나
-PARTS = ('pelvis', 'torso', 'head', 'arm_r', 'fore_r', 'arm_l', 'fore_l', 'thigh_r', 'shin_r', 'thigh_l', 'shin_l', 'braid', 'tl_l', 'tl_r', 'spear')
-RIG_CALLS = ('init', 'spawn', 'tick', 'follow_now', 'share', 'kill', 'uninstall', 'hide', 'unhide')
+# 7. 리그의 부르는 말 (모두 @s = 몸, 그 발밑). 몸 11 + 땋은 머리 + 매듭 두 끈 + 창 + 날의 번개 = 부품 16, 그림자 하나
+PARTS = ('pelvis', 'torso', 'head', 'arm_r', 'fore_r', 'arm_l', 'fore_l', 'thigh_r', 'shin_r', 'thigh_l', 'shin_l', 'braid', 'tl_l', 'tl_r', 'spear', 'volt')
+RIG_CALLS = ('init', 'spawn', 'tick', 'follow_now', 'share', 'kill', 'uninstall', 'hide', 'unhide', 'volt/off', 'volt/low', 'volt/high', 'volt/lance')
 #   init       점수판을 만든다            spawn       부품을 (다시) 세우고 idle 을 건다
 #   tick       한 틱: 없어진 부품 다시 세움, 몸 따라가기, 클립의 한 틱
 #   follow_now 몸이 훅 안에서 순간 이동한 틱에 부품을 그 자리로 옮긴다
 #   share      느린 화면(player/def/beat/st)이 읽는 이름으로 앞 자리와 지금 자리를 옮겨 적는다: #mv #px #py #pz #pw hrRigQ, @s hrRigQx hrRigQy hrRigQz hrRigQw
+#   volt/<세기>    창의 날에 붙은 번개(부품 volt: 창과 같은 자세로 움직이고, 세기에 따라 다른 모델의 그림이 바뀐다)
 #   hide · unhide  부품을 감춘다 · 다시 보인다           kill · uninstall  부품을 지운다 · 점수판까지
 RIG_MACRO = {'outline': ('c', 't')}                       # 몸의 윤곽선: 색(10진수), 틱. 막을 수 없는 공격의 보라 별과 함께 쓴다
 
@@ -301,9 +317,10 @@ TRACK_DOC = """tools/raiden_blade_track.json
 f0 = 앞 클립에서 이어지는 첫 키가 끝나는 틱: 그 앞의 자리는 믿지 않는다."""
 
 # =====================================================================================================================
-# 8. 효과와 소리 (tools/build_raiden_fx.py 가 쓴다). fx/p/<이름> 은 부르는 자리와 방향에 나온다. 매크로 값은 정수, 거리는 10분의 1칸
+# 8. 효과와 소리. fx/p/<이름> 은 부르는 자리와 방향에 나온다(tools/build_raiden_fx.py). 매크로 값은 정수, 거리는 10분의 1칸
 FX = {
     'star_v': (),                 # 보라 별: 막을 수 없는 타의 예고. 부른 자리에 그대로(p1.sign_at: 앞손 옆의 자루, 높이 1.3칸)
+    # 물
     'foot': ('r',),               # 발을 디딘 자리에서 번지는 물결. r = 넓이
     'stamp': (),                  # 창 자루로 바닥을 찍음: 자루 밑에서 튀는 물
     'sparks': ('n',),             # 쇠가 부딪친 불티. n = 개수
@@ -311,23 +328,51 @@ FX = {
     'stuck': (),                  # 날이 바닥에 박힘: 솟는 물줄기와 물결
     'thud': ('r',),               # 몸이나 창이 바닥에 떨어짐
     'wind': (),                   # 크게 휘두른 창이 일으킨 바람에 밀리는 물(바닥에만)
+    # 번개
+    'arc': ('r',),                # 부른 자리의 둘레(반지름 r)에 잠깐 튀는 가는 번개 한두 가닥. 3 ~ 4틱. 거듭 부른다
+    'burst': ('r',),              # 부른 자리에서 사방으로 갈라져 나가는 번개(반지름 r). 4 ~ 5틱. 타격이 닿았거나 막혔을 때
+    'cut': ('a',),                # 큰 타의 날에서 갈라져 나가는 번개: 부른 방향으로, 굴림 a 도(정수). 4틱
+    'bolt': (),                   # 하늘에서 바닥의 이 자리에 꽂히는 가는 번개. 도착할 자리를 알리고, 큰 타에 곁들인다. 5 ~ 6틱, 바닥에 짧은 금
+    'sky': (),                    # 하늘에서 꽂히는 굵은 번개와 바닥에서 튀는 갈래: 내려꽂기. 9 ~ 10틱
+    'rise': (),                   # 바닥에서 하늘로 치솟는 번개: 위로 사라질 때. 6틱
+    'crack': ('r',),              # 바닥에 유리 금처럼 갈라지는 번개(반지름 r). 8틱
+    'streak': ('l',),             # 부른 자리에서 보는 쪽으로 l 만큼 이어진 가로 번개(몸이 지나간 길, 높이 1.1칸). 6틱에 흐려진다
+    'slash': ('a',),              # 지나가며 벤 자리: 가는 초승달과 갈래, 굴림 a 도. 5틱
+    'run': (),                    # 바닥을 달리는 번개의 한 마디(진행 방향으로 1.1칸, 높이 1.2칸). 7틱. 매 틱 머리의 자리에서 부른다
+    'lance': ('i',),              # 번개 창 하나(길이 2.4칸)를 부른 자리와 방향에 세운다: 5틱에 자라고 스스로 일렁인다. 태그 rlk_rd_lc 와 rlk_rd_lc<i>. 모듈이 tp 로 옮기고 kill 하면 없어진다
+    'lance_hit': (),              # 창이 부딪쳐 흩어진다. 5틱
 }
 FX_FIXED = ('clear',)             # fx/clear: 라이덴의 효과를 모두 지운다
+LANCE_TAG = 'rlk_rd_lc'
+# 순간이동의 허물: boss/raiden/ghost/** 는 tools/build_raiden_ghost.mjs 가 쓴다. 부른 자리(두 발 사이의 바닥)와 방향에 나온다. p = 자세의 이름
+GHOST = {'out': ('p',), 'in': ('p',), 'clear': ()}                         # out: 7틱에 걸쳐 가로로 갈라져 흩어진다. in: 거꾸로 4틱에 모여 몸이 된다. clear: 모두 지운다
+GHOST_POSES = ('guard', 'low', 'dash', 'air')                                # 선 자세, 벤 뒤의 낮은 자세, 앞으로 뻗어 달리는 자세, 공중에서 창을 아래로 겨눈 자세
 STAR = 'function rlk:boss/scarlet/fx/p/glint {c:2}'            # 금빛 별(막을 수 있음)과 그 도우미 소리(쉬움에서만): 모든 보스가 같은 신호를 쓴다
 STAR_SND = 'function rlk:boss/scarlet/fx/snd/parry_cue'
+# 창의 날에 붙은 번개(리그의 부품 volt. 창과 똑같이 움직인다): rig/volt/<세기>. 표는 클립마다 (처음 틱, 끝 틱, 세기)이고 그 밖의 틱은 off.
+#   low 가는 번개 한두 가닥이 기어 다닌다 · high 날 전체에서 튄다(큰 타의 앞뒤) · lance 날 끝에서 앞으로 3.5칸 뻗는다(깊은 찌르기의 3틱)
+VOLTS = ('off', 'low', 'high', 'lance')
+VOLT = {
+    'arrive': ((0, 8, 'low'),),
+    'tri': ((2, 25, 'low'), (26, 31, 'high')),
+    'duo': ((2, 12, 'low'), (13, 20, 'high'), (21, 31, 'low'), (32, 41, 'high')),
+    'stab': ((2, 30, 'low'), (31, 40, 'high'), (41, 43, 'lance'), (44, 47, 'low')),
+    'flash': ((2, 12, 'low'), (13, 27, 'high'), (32, 41, 'low'), (42, 47, 'high')),
+    'pass': ((2, 12, 'low'), (13, 17, 'high'), (22, 28, 'low'), (29, 33, 'high'), (38, 44, 'low'), (45, 49, 'high'), (54, 62, 'low')),
+    'drop': ((0, 4, 'high'), (14, 22, 'low'), (23, 33, 'high'), (34, 42, 'low')),
+    'cast': ((2, 34, 'low'), (40, 49, 'low'), (50, 55, 'high')),
+    'wave': ((2, 13, 'low'), (14, 18, 'high'), (19, 27, 'low'), (28, 32, 'high')),
+    'ankle1': ((2, 13, 'low'), (14, 18, 'high')),
+    'ankle2': ((2, 13, 'low'), (14, 18, 'high'), (19, 26, 'low'), (27, 31, 'high')),
+    'turn': ((0, 3, 'high'), (8, 17, 'low'), (18, 27, 'high')),
+}
 SOUNDS = {                        # fx/snd/<이름>: ((소리, 크기, 높이), …). 모두 바닐라의 소리
     'foot': (('entity.iron_golem.step', 0.6, 0.8), ('entity.skeleton_horse.step_water', 0.45, 0.945)),
-    'heavy': (('entity.ravager.step', 0.7, 0.8), ('entity.skeleton_horse.step_water', 0.54, 0.81)),
-    'tap': (('item.trident.hit', 0.5, 1.2),),
     'draw': (('block.chain.hit', 0.5, 1.2), ('item.armor.equip_chain', 0.25, 1.4)),
-    'turn': (('item.spear.attack', 0.35, 1.25), ('block.chain.hit', 0.35, 1.5)),
     'stamp': (('item.trident.hit_ground', 0.7, 0.8), ('block.heavy_core.place', 0.7, 0.7), ('entity.skeleton_horse.gallop_water', 0.5, 0.9)),
-    'lay': (('item.trident.hit', 0.5, 0.9), ('entity.boat.paddle_water', 0.45, 1.28)),
-    'guard': (('item.spear_wood.hit', 0.7, 0.9), ('block.anvil.land', 0.2, 1.6)),
-    'shove': (('entity.iron_golem.attack', 0.5, 0.9), ('item.spear_wood.hit', 0.6, 0.7)),
-    'swing': (('item.spear.attack', 0.7, 0.9),),
-    'swing_big': (('item.spear.attack', 0.8, 0.7), ('entity.ender_dragon.flap', 0.35, 0.9)),
-    'thrust': (('item.spear.attack', 0.7, 1.15),),
+    'swing': (('item.spear.attack', 0.7, 1.15),),
+    'swing_big': (('item.spear.attack', 0.8, 0.85), ('entity.ender_dragon.flap', 0.3, 1.3)),
+    'thrust': (('item.spear.attack', 0.7, 1.35),),
     'strike': (('block.anvil.land', 0.3, 1.5),),
     'scrape': (('block.grindstone.use', 0.35, 0.8), ('entity.boat.paddle_water', 0.36, 1.12)),
     'stuck': (('item.trident.hit_ground', 0.8, 0.7), ('block.heavy_core.place', 0.8, 0.7), ('entity.player.splash', 0.35, 1.0)),
@@ -336,6 +381,19 @@ SOUNDS = {                        # fx/snd/<이름>: ((소리, 크기, 높이), 
     'creak': (('block.wood.step', 0.6, 0.6),),
     'catch': (('block.chain.hit', 0.6, 1.1),),
     'thud': (('entity.ravager.step', 0.7, 0.7), ('entity.player.splash', 0.36, 0.84)),
+    # 번개
+    'charge': (('block.amethyst_block.resonate', 0.6, 1.8), ('entity.bee.sting', 0.25, 2.0)),           # 날에 번개가 붙는다: 패턴의 처음
+    'zap': (('entity.lightning_bolt.impact', 0.16, 1.9),),                                               # 작은 번개: 묶음 안의 타
+    'zap_big': (('entity.lightning_bolt.impact', 0.35, 1.5), ('item.trident.thunder', 0.18, 1.6)),        # 큰 타
+    'blink_out': (('item.trident.throw', 0.6, 1.45), ('entity.lightning_bolt.impact', 0.14, 2.0)),
+    'blink_in': (('entity.ender_dragon.flap', 0.22, 1.75), ('entity.lightning_bolt.impact', 0.22, 1.7)),
+    'sky': (('entity.lightning_bolt.thunder', 0.5, 1.3), ('entity.lightning_bolt.impact', 0.7, 1.1), ('item.trident.thunder', 0.4, 1.0)),
+    'rise': (('item.trident.riptide_1', 0.5, 1.6), ('entity.lightning_bolt.impact', 0.25, 1.6)),
+    'lance_form': (('block.amethyst_block.resonate', 0.5, 1.4),),
+    'lance': (('item.trident.throw', 0.8, 1.2), ('entity.lightning_bolt.impact', 0.2, 1.8)),
+    'lance_hit': (('item.trident.hit', 0.7, 1.4), ('entity.lightning_bolt.impact', 0.3, 1.6)),
+    'run': (('entity.lightning_bolt.impact', 0.4, 0.9), ('item.trident.riptide_2', 0.4, 1.2)),
+    'turn': (('block.anvil.land', 0.35, 1.7), ('entity.lightning_bolt.impact', 0.35, 1.6)),
 }
 
 
@@ -347,62 +405,100 @@ def fx(name, **a):
     """효과를 부르는 한 줄(자리는 부르는 쪽이 정한다). 아직 만들지 않았으면 빈 글."""
     assert name in FX and tuple(sorted(a)) == tuple(sorted(FX[name])), (name, a)
     args = (' {' + ','.join(f'{k}:{int(v)}' for k, v in a.items()) + '}') if a else ''
-    return f'function {NS}fx/p/{name}{args}' if fx_real() else ''
+    return f'function {NS}fx/p/{name}{args}' if (L.FN / ROOT / 'fx/p' / f'{name}.mcfunction').exists() else ''
+
+
+def ghost(call, **a):
+    """순간이동의 허물을 부르는 한 줄(자리와 방향은 부르는 쪽이 정한다). 아직 만들지 않았으면 빈 글."""
+    assert call in GHOST and tuple(sorted(a)) == tuple(sorted(GHOST[call])) and a.get('p', 'guard') in GHOST_POSES, (call, a)
+    f = f'{call}/{a["p"]}' if a else call
+    return f'function {NS}ghost/{f}' if (L.FN / ROOT / 'ghost' / f'{f}.mcfunction').exists() else ''
+
+
+def volt(level):
+    """창의 날에 붙은 번개의 세기를 바꾸는 한 줄(@s = 몸)."""
+    assert level in VOLTS, level
+    return rig(f'volt/{level}')
 
 
 def snd(name):
     """소리를 내는 한 줄. 부른 자리에서 난다."""
     assert name in SOUNDS or name.startswith('note/'), name
-    return f'function {NS}fx/snd/{name}' if fx_real() else ''
-
+    return f'function {NS}fx/snd/{name}' if (L.FN / ROOT / 'fx/snd' / f'{name}.mcfunction').exists() else ''
 
 # =====================================================================================================================
 # 9. 시험 명령 (rlk:boss/test/pattern {id:N})
-TESTS = {**{p.tid: p.key for p in PATTERNS}, 19: 'groggy', 39: 'knockdown', 40: 'skill cancel', 60: 'floor (60 %)', 99: 'hold (toggle)'}
+TESTS = {**{p.tid: p.key for p in PATTERNS}, 19: 'groggy', 39: 'knockdown', 40: 'skill cancel', 60: 'floor (60 %)', 98: 'blink', 99: 'hold (toggle)'}
 
 
 # =====================================================================================================================
 # 10. 검사
-DESIGN = {                        # design.md 4.3 의 타격 틱. 패턴의 틱 = 앞에 자세를 잡는 틱(PRE) + EARLY + 이 값
-    'step': (34, 62, 90), 'back': (34, 48, 76, 90), 'long': (28, 42, 56, 84), 'wheel_a': (28, 56, 70, 84), 'wheel_b': (28, 42, 56, 70, 84),
-    'wheel_c': (28, 42, 56, 84), 'fall': (56,), 'ankle1': (28,), 'ankle2': (28, 56), 'drag': (56, 84), 'block': (28, 56, 84)}
-PRE = {'step': 0, 'back': 0, 'long': 8, 'wheel_a': 8, 'wheel_b': 8, 'wheel_c': 8, 'fall': 8, 'ankle1': 8, 'ankle2': 8, 'drag': 8, 'block': 8}
-
-
 def hit_ticks(key):
     return tuple(ev(h.clip, h.event) for h in HITS[key])
 
 
+DODGE_WAIT = 12                 # 피한 닷지의 재사용 대기(틱): load 의 #dashCoolHitT
+
+
+def tight(ts):
+    """닷지로만 피하는 것들이 닿는(떠나는) 틱 ts 가운데, 난이도의 빠르기(+q %)로는 피한 닷지의 재사용 대기보다 짧은 사이로 잇달아 오는 곳 [(앞의 틱, 뒤의 틱, 그렇게 되는 가장 작은 q)]"""
+    out = [(a, b, next((q for q in range(1, 31) if (b - a) * 100 // (100 + q) < DODGE_WAIT), None)) for a, b in zip(ts, ts[1:])]
+    return [x for x in out if x[2]]
+
+
+def close_dodges():
+    """그 사이에서는 빠르기가 쉰다 [(패턴, 앞의 틱, 뒤의 틱, 가장 작은 q)]: 발목 쓸기 둘, 바닥을 달리는 번개 둘"""
+    return [(p, *x) for p in PATTERNS for x in tight([t for t, h in zip(hit_ticks(p.key), HITS[p.key]) if h.mode == 'S'] + [ev(p.clip, e) for e in LINES.get(p.key, {'fan': {}})['fan']])]
+
+
+def star_tick(key, i):
+    """i 번째(1부터) 타의 별이 뜨는 틱. 묶음 안의 타면 None."""
+    h = HITS[key][i - 1]
+    return CLIPS[h.clip][2].get(f'{"s" if h.mode == "F" else "v"}{i}')
+
+
 def _check():
-    assert set(HITS) == set(KEYS) == set(DESIGN) == set(PRE) == set(OPEN_LEN)
+    assert set(HITS) == set(KEYS) == set(OPEN_LEN)
     assert len(set(TID.values())) == len(TID)
     for name, (ln, loop, evs) in CLIPS.items():
         assert all(0 <= t < ln for t in evs.values()), f'클립 {name}: 이벤트가 길이 밖'
         assert loop is None or loop == (0, ln), name
+        for e, t in evs.items():
+            if e[0] == 'b' and e[1:].isdigit():
+                assert evs[f'a{e[1:]}'] == t + BLINK['show'] or name == 'drop', f'{name} {e}: 다시 보이는 틱이 다르다'
+        assert all(0 <= a <= b < ln and v in VOLTS for a, b, v in VOLT.get(name, ())), f'{name}: 날의 번개'
+    assert set(VOLT) == {p.clip for p in PATTERNS} | {'arrive'}
+    assert {k for k, v in CLIPS.items() if 'b1' in v[2]} == set(BLINKS) and all(set(v) == {e for e in CLIPS[k][2] if e[0] == 'b' and e[1:].isdigit()} and set(v.values()) <= set(SPOTS) for k, v in BLINKS.items())
     for p in PATTERNS:
-        ts = hit_ticks(p.key)
-        assert ts == tuple(PRE[p.key] + EARLY + d for d in DESIGN[p.key]), f'{p.key}: 타격 {ts} 가 설계와 다르다'
-        assert all(b - a >= BEAT for a, b in zip(ts, ts[1:])), p.key
-        for t, s in p.counts.items():
-            assert s in SOUNDS, s
-            assert not any(h - QUIET < t < h for h in ts) or p.key == 'back', f'{p.key}: 세는 소리 {t} 가 타격 바로 앞'
-        assert len([t for t in p.counts if t < ts[0]]) >= 2, f'{p.key}: 첫 타 앞의 세는 움직임이 둘보다 적다'
-        evs = CLIPS[p.clip][2]
+        ts, evs = hit_ticks(p.key), CLIPS[p.clip][2]
+        seen = [(t + BLINK['bolt'], evs[f'a{e[1:]}']) for e, t in evs.items() if e[0] == 'b' and e[1:].isdigit()]          # 번개가 꽂히는 틱, 몸이 보이는 틱
         for i, (h, t) in enumerate(zip(HITS[p.key], ts), 1):
-            big = h.mode == 'S' or h.strong
-            assert t - h.tell >= (TELL_BIG if big else TELL_MIN), f'{p.key} {i}: 예비 동작이 짧다'
-            star = [e for e in evs if evs[e] == t - (CUE if h.mode == 'F' else CUE_V) and e[0] == ('s' if h.mode == 'F' else 'v')]
-            assert star, f'{p.key} {i}: 별의 이벤트가 없다'
-            assert h.dmg in PCT.values()
-        o = CLIPS[p.open][2]
+            gap = t - (ts[i - 2] if i > 1 else -99)
+            assert gap >= GAP_MIN, f'{p.key} {i}: 앞 타와 {gap}틱'
+            assert (star_tick(p.key, i) == t - (CUE if h.mode == 'F' else CUE_V)) if gap >= GROUP else star_tick(p.key, i) is None, f'{p.key} {i}: 별의 틱'
+            tell = t if i == 1 else gap
+            for bolt, a in seen:
+                if a < t and not any(a < x < t for x in ts):
+                    tell = t - bolt
+                    assert t - a >= SEEN_MIN, f'{p.key} {i}: 다시 보이고 {t - a}틱 만에 친다'
+            assert tell >= (TELL_BIG if h.strong else TELL_MIN) or gap < GROUP + 4, f'{p.key} {i}: 예비 동작 {tell}틱'
+            assert h.dmg in PCT.values() and 0 < h.lock < min(gap, t), f'{p.key} {i}'
+        for i, (e, fan) in enumerate(LINES.get(p.key, {'fan': {}})['fan'].items(), 1):
+            assert evs[f'v{i}'] == evs[e] - CUE_V, f'{p.key} {e}: 보라 별의 틱'
         want = OPEN_LEN[p.key]
-        got = (o['short'] - o['open'], o['back'] - o['open']) if isinstance(want, tuple) else o['back'] - o['open']
-        assert got == want, f'{p.key}: 빈틈 {got}, 설계 {want}'
+        assert (p.win is None) == (p.open is None) == (want is None), p.key
+        if p.open:
+            o = CLIPS[p.open][2]
+            got = (o['short'] - o['open'], o['back'] - o['open']) if isinstance(want, tuple) else o['back'] - o['open']
+            assert got == want, f'{p.key}: 빈틈 {got}, 표 {want}'
         mv = MOVES[p.clip]
         assert all(0 <= a < b <= CLIPS[p.clip][0] for a, b in mv) and all(b <= c for (_, b), (c, _) in zip(mv, mv[1:])), p.key
         assert not any(a < h <= b for a, b in mv for h in ts), f'{p.key}: 타격 틱에 몸이 움직인다'
+        assert p.pre is None or p.pre in SPOTS and p.rng[0] <= SPOTS[p.pre][0] <= p.rng[1], f'{p.key}: 순간이동한 자리가 시작할 거리 밖이다'
     assert set(MOVES) == {p.clip for p in PATTERNS}
-    assert set(FIRST) <= set(WEIGHTS) | set(FAMILY) and set(WEIGHTS) == set(FIRST) | {'drag'}
+    fams = {k for k in KEYS if not any(k in v for v in FAMILY.values())} | set(FAMILY)
+    assert set(WEIGHTS) == set(FIRST) == fams - {'turn'} and set(OUT) == fams and set(RANGED) <= fams
+    assert all(sum(w[b] for w in WEIGHTS.values()) >= 8 for b in range(3))
 
 
 _check()
@@ -425,11 +521,13 @@ if __name__ == '__main__':
     if '--clips' in sys.argv:
         print(json.dumps({'id': ID, 'ns': NS, 'root': ROOT, 'obj': RIG_OBJ, 'parts': PARTS, 'uuid': PART_UUID, 'shadow': SHADOW_NN, 'tag': TAG,
                           'moves': {k: [list(x) for x in v] for k, v in MOVES.items()}, 'calls': RIG_CALLS, 'macro_calls': {k: list(v) for k, v in RIG_MACRO.items()},
+                          'volts': VOLTS, 'ghosts': GHOST_POSES, 'dash': {'pass': DASH}, 'blink': BLINK, 'by': BY,
                           'clips': {k: {'id': i, 'len': v[0], 'loop': list(v[1]) if v[1] else None, 'events': v[2]} for i, (k, v) in enumerate(CLIPS.items())}},
                          ensure_ascii=False))
     elif '--table' in sys.argv:
         for p_ in PATTERNS:
-            print(f'{p_.tid:3d} {p_.key:8s} {p_.name}: 세는 틱 {sorted(p_.counts)} 타격 {hit_ticks(p_.key)} 빈틈 {OPEN_LEN[p_.key]}')
+            e_ = CLIPS[p_.clip][2]
+            print(f'{p_.tid:3d} {p_.key:7s} {p_.name}: 타격 {hit_ticks(p_.key)} 빈틈 {OPEN_LEN[p_.key]}' + ''.join(f' · {k} {t}' for k, t in e_.items() if k[0] in 'btw' and k[1:].isdigit()))
     elif '--check' in sys.argv:
         if rig_real():
             check_manifest(json.loads(MANIFEST.read_text(encoding='utf-8')))

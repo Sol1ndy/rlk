@@ -12,7 +12,7 @@ execute on vehicle if entity @s[tag=rlk_dth_seat] run scoreboard players set #dt
 execute if score #dthSt tmp matches 1 run return 0
 # 웅크리면 바닐라가 매 틱 내린다. 웅크린 동안은 눈높이가 같은 자리(196.62 - 웅크린 눈 1.27/16)에 매 틱 다시 둔다. 크기 1/16 · 중력 0 이라
 # 눈은 내려지는 순간에만 0.02칸쯤 움직이고, 화면은 그대로다(셰이더가 방의 정해진 눈에서 그린다)
-execute if predicate rlk:in_sneak in minecraft:overworld run return run tp @s 120.5 196.540625 3.5
+execute if score #kN view matches 1 in minecraft:overworld run return run tp @s 120.5 196.540625 3.5
 ride @s dismount
 ride @s mount @e[type=minecraft:item_display,tag=rlk_dth_seat,limit=1]
 scoreboard players set #dthAb tmp 2

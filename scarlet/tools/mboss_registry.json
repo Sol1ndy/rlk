@@ -40,7 +40,7 @@
     {
       "id": "raiden", "n": 22, "bal": true, "rock": 1, "fn": "boss/raiden", "kind": "special", "enabled": true,
       "name": "라이덴 쇼군", "sub": "", "color": "#A98BE8",
-      "hp": 3700, "atk": 12, "atkMul": 145, "dmgMul": 135,
+      "hp": 5300, "atk": 12, "atkMul": 145, "dmgMul": 135,
       "scale": 1.0, "hit": {"w": 1.2, "h": 2.1}, "intro": 20, "death": 80, "deathSnd": false,
       "winWord": "", "rwHook": false, "poof": false,
       "arena": "rd_plane", "theme": "rd_plane", "phases": [100],

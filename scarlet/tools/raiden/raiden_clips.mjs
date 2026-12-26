@@ -1,5 +1,5 @@
-// The motion of 라이덴 in the first phase: 36 clips out of keys. Names, lengths, loops, events and the windows of movement come from tools/mboss_raiden/api.py and are never typed a second time.
-//   export CLIPS = {name: {len, loop, events, todo?, cuts?, sample(t) -> {part: {t, q, s}}}} (t real, 0..len, loops wrap), points(parts) -> {tip, base, butt, edge, hand_r, hand_l, head, chest}
+// The motion of 라이덴 in the first phase: clips out of keys. Names, lengths, loops, events and the windows of movement come from tools/mboss_raiden/api.py and are never typed a second time.
+//   export CLIPS = {name: {len, loop, events, todo?, cuts?, hidden: [[first, last tick], …], sample(t) -> {part: {t, q, s}}}} (t real, 0..len, loops wrap), points(parts) -> {tip, base, butt, edge, hand_r, hand_l, head, chest}
 //   look at a clip:  node tools/raiden/viewer/clip.mjs <clip> <out.png> …      check it:  node tools/raiden/raiden_clips.mjs --check [--soft] [names]
 //   try one out without touching the files:  RAIDEN_DRAFT=/tmp/x.mjs before either of them (x.mjs is written like a file of clips/ and wins over it)
 //
@@ -52,6 +52,9 @@
 //   cuts: [t]    between t - 1 and t the pose jumps (no blending in the game)         dig: [[t0, t1, depth]]   there the blade may go into the floor so deep (the rig builder accepts it as well)
 //   free: ['h2'] this hit is not checked (nothing strikes there)                      far: true / long: true   her body may leave her place / the point may go further than 3.75
 //   blend: 1     so many ticks lead from what is on the screen into the clip (the rig builder's own number without it); 1 for a clip that begins under a cut
+//   parts: [{feet, keys}, {from: {channels}, feet, keys}, …]    a clip in which she vanishes (events b1/a1, b2/a2, …): one part more than there are pairs. Every part is written like a clip of its own, with the ticks and events of the
+//                whole clip; `from` = the pose in which she comes back ({channels}, foot_l / foot_r: [x, z, yaw]). From b+1 to a-1 nobody sees her; the pose jumps two ticks before a, so she is already in motion when she is seen again:
+//                let the keys of a part begin at 'a1-2'. A part that is not the last one holds the pose of its last keys to its end (it does not go back to the guard).
 //   raw: true    the grip stays exactly where it is written. Otherwise it is moved aside, as little and as smoothly as will do, where the shaft would run through her between two keys. The check says by how much: more than .25 = better keys are wanted. A pinned spear is never moved aside.
 //
 // HELPERS (they give keys and steps; the last arguments change channels and options)   MOVE[kind] has the poses {wind, hit, end}; kinds: over_r over_l top flat_r flat_l low_r low_l thrust full
@@ -60,9 +63,11 @@
 //   ...cut('h1', kind, {hit}, {end}, {options})     the hit, and where the blade runs to behind it (4 ticks). Then the body runs on by itself until h+7 (lower, chest and head further down) and the point springs up a little; the way back belongs into your next keys:
 //                                                   hips at h+6 at the earliest, chest h+7, hands and blade h+8. Your own keys always win over this; run: false = without it; a `nod` in {end} = the head is yours
 //   lunge('r', 'h1', to?, {…})   the step from 8 to 2 ticks before the hit          back('l', t0, t1, to?, {…})   the half step back in between          guard(tick)   every channel of the guard
+//   These helpers have the times of a heavy blow. Quick blows are written with plain keys (or a helper of your own in your file): the wound-up pose 5 to 7 ticks before the hit, `snap: 'dir'` at the hit, the run-out 2 to 3 ticks behind it.
 //   So a cut is three lines:  feet: [back('r', 44, 54), lunge('l', 'h2')],  keys: [wind(54, 'over_l', 'h2'), ...cut('h2', 'over_l')]
 //
-// The check goes by the rules of motion.md (tools/dev/plan/raiden). Ticks behind a fault: the worst one, and the run of ticks. --soft: also what one hardly sees.
+// The check goes by the rules of motion.md (tools/dev/plan/raiden). For every blow it prints its size and its tempo: the way of the tip since the blow before (against her body), when it starts, how many ticks the swing takes, how fast it is.
+// Ticks behind a fault: the worst one, and the run of ticks. --soft: also what one hardly sees.
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
@@ -183,6 +188,15 @@ function make(name, def) {
   const solved = t => { t = wrap(t); return solveFull({...pose(t), hang: rope(t)}); };
   return {len: N, loop: c.loop, events: c.events, ...(def.todo ? {todo: true} : {}), ...(def.blend === undefined ? {} : {blend: def.blend}), ...(def.cuts ? {cuts: def.cuts.map(at)} : {}), ...(digs.length ? {buried: digs.map(d => d.slice(0, 2))} : {}), sample: t => solved(t).parts, solved, state: t => state(wrap(t)), pose: t => pose(wrap(t)), ropeState: t => { ropes(); return structuredClone(swingEnd[Math.round(t * Q)]); }, steps, def, eased: () => eased, dir: C.dir};
 }
+// A clip in which she vanishes: every part is a clip of its own over the whole length; the pose jumps from one to the next two ticks before she is seen again.
+const pairs = c => Object.keys(c.events).filter(k => /^b\d$/.test(k)).sort().map(k => [c.events[k], c.events['a' + k.slice(1)]]);
+function joined(name, def) {
+  const c = API.clips[name], B = pairs(c), cut = B.map(([, a]) => a - 2), {parts, ...all} = def; if (parts.length !== B.length + 1) throw new Error(`${name}: ${B.length} times she vanishes, so ${B.length + 1} parts are wanted, there are ${parts.length}`);
+  const ends = d => { const o = {}; for (const [, ch] of d.keys || []) Object.assign(o, ch); if (!Array.isArray(o.edge) && !EDGE[o.edge]) delete o.edge; return o; };
+  const M = parts.map((d, i) => make(name, {...all, ...d, ...(i < B.length ? {to: {...(d.from && !Array.isArray(d.from) ? d.from : {}), ...ends(d), ...(d.to || {})}} : {})})), of = t => M[cut.filter(x => t >= x - 1e-6).length];
+  return {len: c.len, loop: null, events: c.events, ...(def.blend === undefined ? {} : {blend: def.blend}), cuts: [...cut, ...(all.cuts || []).map(x => tickOf(name, x))], buried: M.flatMap(m => m.buried || []), sample: t => of(t).sample(t), solved: t => of(t).solved(t), state: t => of(t).state(t), pose: t => of(t).pose(t),
+    ropeState: t => of(t).ropeState(t), steps: M.flatMap((m, i) => m.steps.filter(s => s.t0 < (cut[i] ?? 1e9) && s.t1 > (cut[i - 1] ?? -1))), eased: () => { const E = M.map(m => m.eased()); return [...Array(c.len * 2 + 1).keys()].map(i => E[M.indexOf(of(i / 2))]?.[i] || [0, 0, 0]); }, def: {...all, from: parts[0].from ?? all.from, dig: parts.flatMap(d => d.dig || [])}};
+}
 function stateAt(name, e) { const m = made.get(name); if (!m) throw new Error(`clip ${name} is not there yet`); const t = tickOf(name, e), s = m.state(t); return {...s, foot_l: [s.foot_l[0], s.foot_l[2], s.foot_l[3]], foot_r: [s.foot_r[0], s.foot_r[2], s.foot_r[3]]}; }
 
 // ---- helpers for the authors --------------------------------------------------------------------------------------------------------------------------------------
@@ -233,20 +247,20 @@ export const guard = (t, ch = {}, o = {}) => { const {foot_l, foot_r, eyes, edge
 export const KIT = {GUARD, MOVE, wind, cut, lunge, back, guard, way, angles, stride, add, sub, mul, lerp, smooth, EYES};
 
 // ---- all clips ------------------------------------------------------------------------------------------------------------------------------------------------------
-const FILES = ['base', 'step', 'back', 'long', 'fall', 'ankle', 'wheel', 'drag', 'block', 'react', 'down', 'op_a', 'op_e'], defs = {};
+const FILES = ['base', 'arrive', 'tri', 'duo', 'stab', 'flash', 'pass', 'drop', 'cast', 'wave', 'ankle', 'turn', 'react', 'down', 'op_a', 'op_e'], defs = {};
 for (const f of FILES) { const p = path.join(HERE, 'clips', f + '.mjs'); if (!existsSync(p)) continue; const m = await import(pathToFileURL(p).href); for (const [n, d] of Object.entries(m.default(KIT))) { if (!API.clips[n]) throw new Error(`clips/${f}.mjs: the contract has no clip "${n}"`); defs[n] = d; } }
 if (process.env.RAIDEN_DRAFT) Object.assign(defs, (await import(pathToFileURL(path.resolve(process.env.RAIDEN_DRAFT)).href)).default(KIT));         // trying a clip out without touching the files: RAIDEN_DRAFT=/tmp/x.mjs
 const breath = N => { const n = Math.max(1, Math.round(N / 40)), k = []; for (let i = 0; i < n * 2; i++) k.push([(i + 1) * N / (n * 2 + 1), i % 2 ? {low: .06, chest: GUARD.chest} : {low: .07, chest: add(GUARD.chest, [0, 1.5, 0])}]); return k; };
 export const CLIPS = {};
 { const order = [], seen = new Set(), visit = n => { if (seen.has(n)) return; seen.add(n); const f = defs[n]?.from; if (Array.isArray(f)) visit(f[0]); order.push(n); }; Object.keys(API.clips).forEach(visit);
-  for (const n of order) { const per = API.clips[n].loop; made.set(n, make(n, defs[n] || {todo: true, keys: per ? [[0, {low: .06, chest: GUARD.chest}], [API.clips[n].len / 2, {low: .07, chest: add(GUARD.chest, [0, 1.5, 0])}]] : breath(API.clips[n].len)})); }
+  for (const n of order) { const per = API.clips[n].loop; const c = defs[n]?.parts ? joined(n, defs[n]) : make(n, defs[n] || {todo: true, keys: per ? [[0, {low: .06, chest: GUARD.chest}], [API.clips[n].len / 2, {low: .07, chest: add(GUARD.chest, [0, 1.5, 0])}]] : breath(API.clips[n].len)}); c.hidden = pairs(API.clips[n]).map(([b, a]) => [b + 1, a - 1]); made.set(n, c); }
   for (const n of Object.keys(API.clips)) CLIPS[n] = made.get(n); }
 
 // ---- one pose by itself, and what is wrong with it --------------------------------------------------------------------------------------------------------------------
 // still({channels}): the guard with these channels changed (foot_l / foot_r as [x, z, yaw]); the edge as a name or a way
 export function still(ch) {
   const s = {...GUARD, ...ch}, d = full('dir', s.dir), e = s.edge, f = v => { const w = sub(v, mul(d, dot(v, d))); return len(w) < .05 ? null : unit(w); }, F = n => [s['foot_' + n][0], s.air, s['foot_' + n][1], s['foot_' + n][2]];
-  return solveFull({...s, dir: d, el_r: s.el_r || [0, 0, 0], el_l: s.el_l || [0, 0, 0], edge: f(Array.isArray(e) ? e : EDGE[e] || EDGE.fwd) || f([0, 1, 0]), foot_l: F('l'), foot_r: F('r'), high: .75 - s.low + s.air, pos: [lerp(s.foot_l[0], s.foot_r[0], s.w) + s.off[0], lerp(s.foot_l[1], s.foot_r[1], s.w) + s.off[1]]});
+  return solveFull({...s, dir: d, el_r: s.el_r || [0, 0, 0], el_l: s.el_l || [0, 0, 0], edge: f(Array.isArray(e) ? e : EDGE[e] || EDGE.fwd) || f([0, 1, 0]) || f(EDGE.fwd), foot_l: F('l'), foot_r: F('r'), high: .75 - s.low + s.air, pos: [lerp(s.foot_l[0], s.foot_r[0], s.w) + s.off[0], lerp(s.foot_l[1], s.foot_r[1], s.w) + s.off[1]]});
 }
 const along = (o, s) => add(o.spear.t, qr(o.spear.q, [0, s, 0]));
 // the faults of a single pose: [what, how bad (number), where]. dig: how deep the spear may go into the floor; soft: also what one hardly sees (the shaft along a forearm, in the side of an upper arm)
@@ -279,28 +293,36 @@ export function findGrip(ch, near) {
 // One line for a clip, one for every fault (the worst tick of a run of ticks, with a number to steer by). Exit 1 if a clip that somebody has written has a fault.
 const dist = (a, b) => len(sub(a, b)), f2 = x => (x < 0 ? '' : '+') + x.toFixed(2), BODY = PARTS.filter(n => n !== 'spear' && !HANG.includes(n));
 export function check(name, soft = false) {
-  const c = CLIPS[name], N = c.len, ev = c.events, hits = Object.entries(ev).filter(([k]) => /^h\d$/.test(k)), stars = Object.entries(ev).filter(([k]) => /^[sv]\d$/.test(k)), out = [], runs = new Map();
-  const say = (t, w, v, x = '') => { const k = w, L = runs.get(k) || runs.set(k, []).get(k), r = L[L.length - 1]; if (r && t - r.b <= 1.01) { r.b = t; if (Math.abs(v - r.ok) > Math.abs(r.v - r.ok)) { r.v = v; r.at = t; r.x = x; } } else L.push({a: t, b: t, at: t, v, x, ok: /in the|through|under|along/.test(w) ? .5 : 0}); };
+  const c = CLIPS[name], N = c.len, ev = c.events, gone = t => c.hidden.some(([a, b]) => t > a - 1 && t < b + 1), dash = API.dash?.[name], by = API.by?.[name] || {}, hits = Object.entries(ev).filter(([k]) => /^h\d$/.test(k)), stars = Object.entries(ev).filter(([k]) => /^[sv]\d$/.test(k)), out = [], runs = new Map();
+  const say = (t, w, v, x = '') => { if (gone(t)) return; const k = w, L = runs.get(k) || runs.set(k, []).get(k), r = L[L.length - 1]; if (r && t - r.b <= 1.01) { r.b = t; if (Math.abs(v - r.ok) > Math.abs(r.v - r.ok)) { r.v = v; r.at = t; r.x = x; } } else L.push({a: t, b: t, at: t, v, x, ok: /in the|through|under|along/.test(w) ? .5 : 0}); };
   const S = [], P = [], digs = (c.def.dig || []).map(([a, b, d = .3]) => [tickOf(name, a), tickOf(name, b), d]), H = i => S[i * 2]; for (let i = 0; i <= N * 2; i++) { const r = c.solved(i / 2); S.push(r); P.push(points(r.parts)); }
   const tip = t => points(c.sample(t)).tip, blade = (o, s) => along(o, s);
   for (let i = 0; i <= N * 2; i++) { const t = i / 2, dig = digs.reduce((m, [a, b, d]) => t >= a && t <= b ? Math.max(m, d) : m, 0); for (const [w, v, x] of inspect(S[i].parts, S[i].info, {dig, soft})) say(t, w, v, x); const st = c.state(t); if (Math.hypot(...st.pos) > .62 && !c.def.far) say(t, 'body away from its place', Math.hypot(...st.pos)); }
   // a foot on the floor keeps the edge it stands on
-  for (const n of ['l', 'r']) for (let i = 0; i < N * 2; i++) { const a = c.state(i / 2), b = c.state(i / 2 + .5); if (!a.down[n] || !b.down[n]) continue; const v = c.def.feet?.stride ? c.def.feet.v : [0, 0], A = S[i].info['leg_' + n].sole, B = S[i + 1].info['leg_' + n].sole, fa = a['foot_' + n], fb = b['foot_' + n], m = Math.hypot(fb[0] - fa[0] + v[0] / 2, fb[2] - fa[2] + v[1] / 2); if (m > .005) say(i / 2, `${n === 'l' ? 'left' : 'right'} foot slides`, m);
+  for (const n of ['l', 'r']) for (let i = 0; i < N * 2; i++) { const a = c.state(i / 2), b = c.state(i / 2 + .5); if (!a.down[n] || !b.down[n] || gone(i / 2) || gone(i / 2 + .5) || a.air > .03 || b.air > .03) continue; const v = c.def.feet?.stride ? c.def.feet.v : [0, 0], A = S[i].info['leg_' + n].sole, B = S[i + 1].info['leg_' + n].sole, fa = a['foot_' + n], fb = b['foot_' + n], m = Math.hypot(fb[0] - fa[0] + v[0] / 2, fb[2] - fa[2] + v[1] / 2); if (m > .005) say(i / 2, `${n === 'l' ? 'left' : 'right'} foot slides`, m);
     const low = Math.min(...soleCorners(S[i].parts, n).map(p => p[1])); if (low > .01 + a.air) say(i / 2, `${n === 'l' ? 'left' : 'right'} foot above the floor`, low); }
-  const mv = API.moves[name], end = hits.length ? hits[hits.length - 1][1] + 4 : 0; if (mv) for (const s of c.steps) if (s.t0 < end && !mv.some(([a, b]) => s.t0 >= a - .01 && s.t1 <= b + .01)) out.push(`step ${s.foot} ${s.t0}..${s.t1} outside MOVES`); if (mv) for (const [a, b] of mv) if (!c.def.feet?.stride && !c.steps.some(s => s.t0 >= a - .01 && s.t1 <= b + .01)) out.push(`no step in the move ${a}..${b}`);
-  for (let t = 0; t < N; t++) for (const n of [...BODY, 'spear']) { const a = qangle(H(t).parts[n].q, H(t + 1).parts[n].q); if (a > 60 && !(c.cuts || []).includes(t + 1)) say(t, `${n} turns`, a); }
+  const mv = API.moves[name], end = hits.length ? hits[hits.length - 1][1] + 4 : 0; if (mv) for (const s of c.steps) if (s.t0 < end && !mv.some(([a, b]) => s.t0 >= a - .01 && s.t1 <= b + .01)) out.push(`step ${s.foot} ${s.t0}..${s.t1} outside MOVES`); if (mv) for (const [a, b] of mv) if (!c.def.feet?.stride && !c.steps.some(s => s.t0 >= a - .01 && s.t1 <= b + .01) && ![...Array((b - a) * 2 + 1).keys()].every(i => gone(a + i / 2) || c.state(a + i / 2).air > .03 || i === 0 || i === (b - a) * 2)) out.push(`no step in the move ${a}..${b} (and her feet are not off the floor)`);
+  for (let t = 0; t < N; t++) for (const n of [...BODY, 'spear']) { const a = qangle(H(t).parts[n].q, H(t + 1).parts[n].q); if (a > 60 && !(c.cuts || []).includes(t + 1) && !gone(t + 1)) say(t, `${n} turns`, a); }
   // the ends
   const G = still({}).parts, off = (o, q) => Math.max(...[...BODY, 'spear'].map(n => dist(o[n].t, q[n].t) + qangle(o[n].q, q[n].q) * .01)); if (c.loop) { const e = off(H(0).parts, H(N).parts); if (e > .01) out.push(`the loop does not close: ${e.toFixed(3)}`); }
   else { const a = Array.isArray(c.def.from) ? CLIPS[c.def.from[0]].sample(tickOf(...c.def.from)) : c.def.from ? null : G, e = a ? off(H(0).parts, a) : 0, g = c.def.to ? 0 : off(H(N).parts, G); if (e > .02) out.push(`the first pose is off by ${e.toFixed(3)}`); if (g > .02) out.push(`the last pose is not the guard: ${g.toFixed(3)}`); }
-  // the hits, the stars
-  const [lo, hi] = name.startsWith('ankle') ? [.05, .5] : [.6, 1.6], info = [], v = []; for (let t = 1; t <= N; t++) v[t] = dist(P[t * 2].tip, P[t * 2 - 2].tip);
+  // the hits, the stars. `at`: where the player stands (blocks before her): the module carries her past them in a dash, and lets her fall just before them
+  const [lo, hi] = name.startsWith('ankle') ? [.05, .5] : [.6, 1.6], stand = dash ? dash.stop + .1 : 2.3, info = [], v = [], u = [], rel = t => { const [x, z] = c.state(t).pos; return sub(tip(t), [x, 0, z]); }, R = [...Array(N + 1).keys()].map(rel), w = []; for (let t = 1; t <= N; t++) { v[t] = dist(P[t * 2].tip, P[t * 2 - 2].tip); u[t] = dist(P[t * 2].butt, P[t * 2 - 2].butt); w[t] = dist(R[t], R[t - 1]); }
   hits.forEach(([k, h], i) => {
-    let best = h, m = 0; for (let t = h - 6; t <= h + 5 && t <= N; t++) if (v[t] > m) { m = v[t]; best = t; } let near = 9, at = null, atT = 0; for (let t = h - 1; t <= h + 1; t += .1) { const o = c.sample(t); for (let s = .55; s <= 1.6; s += .05) { const p = blade(o, s), d = Math.hypot(Math.max(0, Math.abs(p[0]) - .25), Math.max(0, lo - p[1], p[1] - hi), Math.max(0, Math.abs(p[2] - 2.3) - .15)); if (d < near) { near = d; at = p; atT = t; } } }
-    if (c.def.free?.includes(k)) return; const lead = i ? 6 : 10, rel = t => { const [x, z] = c.state(t).pos; return sub(tip(t), [x, 0, z]); }, w = rel(h - lead); let go = 0; for (let t = h - lead; t <= h - 5; t += .5) go = Math.max(go, dist(rel(t), w)); const tail = v[Math.min(N, h + 1)], q = P[h * 2].tip;
-    info.push(`${k} ${h}: fastest at ${best} (${m.toFixed(2)} a tick), behind it ${[1, 2, 3, 4].map(j => (v[h + j] || 0).toFixed(1)).join(' ')}, nearest to the player ${at ? at.map(f2).join(' ') : '-'} at ${atT.toFixed(1)}, wound up within ${go.toFixed(2)}`);
-    if (Math.abs(best - h) > 1) out.push(`${k}: the blade is fastest at ${best} (${m.toFixed(2)}), the hit is at ${h} (${v[h].toFixed(2)})`); if (near > .12) out.push(`${k}: the blade misses the player by ${near.toFixed(2)} (nearest ${at.map(f2).join(' ')} at ${atT.toFixed(1)})`); if (go > .6) out.push(`${k}: not wound up by ${lead} ticks before (against her hips the tip still goes ${go.toFixed(2)})`); if (tail < .12) out.push(`${k}: the blade stops dead`); });
+    // struck with the iron cap at the lower end (api.BY): its own speed and place count, not those of the point
+    const cap = by[k] === 'butt', V = cap ? u : v, S1 = cap ? [BUTT, -.9] : [.55, 1.6]; let best = h, m = 0; for (let t = Math.max(1, h - 6, (hits[i - 1]?.[1] ?? -9) + 3); t <= Math.min(N, h + 5, (hits[i + 1]?.[1] ?? 999) - 3); t++) if (V[t] > m && !gone(t) && !gone(t - 1)) { m = V[t]; best = t; } let near = 9, at = null, atT = 0; for (let t = h - 1; t <= h + 1; t += .1) { const o = c.sample(t); for (let s = S1[0]; s <= S1[1] + .001; s += .05) { const p = blade(o, s), d = Math.hypot(Math.max(0, Math.abs(p[0]) - .25), Math.max(0, lo - p[1], p[1] - hi), Math.max(0, Math.abs(p[2] - stand) - (cap ? .25 : .15))); if (d < near) { near = d; at = p; atT = t; } } }
+    if (c.def.free?.includes(k)) return;
+    // the size and the tempo: since the blow before, or since she is seen again
+    const back = Math.max(0, ...hits.slice(0, i).map(x => x[1]), ...c.hidden.map(x => x[1] + 1).filter(x => x < h)), gap = h - back, first = !hits.some(x => x[1] < h && h - x[1] < 8); let length = 0, go = -1, lull = 99, lullT = 0; for (let t = back + 1; t <= h; t++) { length += w[t]; if (go < 0 && dist(R[t], R[back]) > .25) go = t - back; }
+    for (let t = Math.max(back + 1, h - 9); t <= h - 2; t++) if (w[t] < lull) { lull = w[t]; lullT = t; } let on = h; while (on > back && w[on] > .3 * m) on--; const limit = Math.min(11, 6 + .35 * gap), tail = V[Math.min(N, h + 1)], least = by[k] === 'thrust' ? 1 : cap ? 1.3 : 1.7;
+    info.push(`${k} ${h}: ${gap} ticks, the tip goes ${length.toFixed(1)} b (at most ${limit.toFixed(1)}), off at +${go}, slowest ${lull.toFixed(2)} at ${lullT}, swing ${h - on} ticks, fastest at ${best} (${m.toFixed(2)} a tick), behind it ${[1, 2, 3, 4].map(j => (V[h + j] || 0).toFixed(1)).join(' ')}, nearest to the player ${at ? at.map(f2).join(' ') : '-'} at ${atT.toFixed(1)}`);
+    if (Math.abs(best - h) > 1) out.push(`${k}: the blade is fastest at ${best} (${m.toFixed(2)}), the hit is at ${h} (${V[h].toFixed(2)})`);
+    if (name === 'drop') { const q = P[h * 2].tip; if (q[1] > -.15 || q[2] < .3 || q[2] > 1.6) out.push(`${k}: the point is not in the floor before her (${q.map(f2).join(' ')})`); } else if (near > .12) out.push(`${k}: the blade misses the player by ${near.toFixed(2)} (nearest ${at.map(f2).join(' ')} at ${atT.toFixed(1)})`);
+    if (length > limit) out.push(`${k}: too big: the tip goes ${length.toFixed(1)} b since ${back} (at most ${limit.toFixed(1)})`); if (go > 3) out.push(`${k}: starts too late: the tip stands still for ${go - 1} ticks after ${back}`); if (m < least && name !== 'drop') out.push(`${k}: weak: ${m.toFixed(2)} a tick at its fastest (at least ${least})`);
+    if (first && gap >= 12 && lull > 1) out.push(`${k}: nothing is wound up: between ${Math.max(back + 1, h - 9)} and ${h - 2} the tip is never slower than ${lull.toFixed(2)} a tick`); if (tail < .12 && name !== 'drop' && !gone(h + 1)) out.push(`${k}: the blade stops dead`); });
+  for (const [k, t] of Object.entries(ev).filter(([k]) => /^[tw]\d$/.test(k))) { const g = i => dist(points(c.sample(i)).hand_l, points(c.sample(i - 1)).hand_l); info.push(`${k} ${t}: tip ${P[t * 2].tip.map(f2).join(' ')}, a tick ${[-2, -1, 0, 1].map(j => v[t + j].toFixed(2)).join(' ')}; left hand a tick ${[-2, -1, 0, 1].map(j => g(t + j).toFixed(2)).join(' ')}`); }
   for (const [k, t] of stars) { const o = c.sample(t), L = [.8, 1.1, 1.4, 1.6].map(s => blade(o, s)), ok = L.some(p => p[1] >= 2 || Math.abs(p[0]) >= .9); info.push(`${k} ${t}: tip ${L[3].map(f2).join(' ')}`); if (!ok) out.push(`${k}: the blade is hidden behind the player (${L[2].map(f2).join(' ')})`); }
-  if (!c.def.long) { let z = 0, at = 0; for (let i = 0; i <= N * 2; i++) if (P[i].tip[2] > z) { z = P[i].tip[2]; at = i / 2; } if (z > 3.75) out.push(`the tip goes ${z.toFixed(2)} forward at ${at}`); }
+  if (!c.def.long && name !== 'drop') { let z = 0, at = 0; for (let i = 0; i <= N * 2; i++) if (P[i].tip[2] > z && !gone(i / 2)) { z = P[i].tip[2]; at = i / 2; } if (z > 3.75) out.push(`the tip goes ${z.toFixed(2)} forward at ${at}`); }
   { const X = c.eased() || []; let m = 0, at = 0; X.forEach((x, i) => { if (len(x) > m) { m = len(x); at = i / 2; } }); if (m > .02) info.push(`grip moved aside by up to ${m.toFixed(2)} at ${at}`); }
   for (const [w, L] of runs) for (const r of L) out.push(`${w} ${r.v.toFixed(2)}${r.x ? ' ' + r.x : ''} at ${r.at}${r.b > r.a ? ` (${r.a}..${r.b})` : ''}`);
   return {out, info};

@@ -25,6 +25,7 @@ execute if score @s pmStall matches 4.. run scoreboard players set @s pmWant 0
 # locked on the aim (a guard): the body looks there and the legs turn toward the way they go; backward = the cycle reversed
 execute if score #lk view matches 1 run function rlk:char/motion/strafe
 # the phase: one frame a tick at walking speed (and on the first ticks, before the avatar moves), slower when it is slowed: 0.2 b a frame
+execute if score #gdV view matches ..60 run return run function rlk:char/motion/pace
 scoreboard players set #pmSt tmp 1
 execute if score #pmDX tmp matches 30..189 run function rlk:char/motion/run_slow
 execute if score #pmRev tmp matches 1 run scoreboard players operation #pmSt tmp *= #neg1 tmp

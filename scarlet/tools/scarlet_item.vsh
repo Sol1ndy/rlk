@@ -8,6 +8,7 @@
 #include <minecraft:sample_lightmap.glsl>
 #include <rlk:room.glsl>
 #include <rlk:studio.glsl>
+#include <rlk:show.glsl>
 
 layout(location = 0) in vec3 Position;
 layout(location = 1) in vec4 Color;
@@ -59,13 +60,20 @@ void main() {
     if (rlk_in_room(camera)) {
         // (nearer than two blocks: the sword in the player's own hand, seen in the first person. It would cover the picture: thrown out)
         vec3 seen = Position + camera;
-        gl_Position = dot(seen, seen) < 4.0 ? vec4(0.0, 0.0, 2.0, 1.0) : rlk_still(seen);
+        bool show = rlk_show(camera);
+        gl_Position = dot(show ? Position : seen, show ? Position : seen) < 4.0 ? vec4(0.0, 0.0, 2.0, 1.0) : rlk_still(seen);
         // the white room (studio.glsl; settings/room/ui_draw): told by the light its displays are given. 11 5 = a figure, black = the shadow under it; 12 5 = the lining
         if (UV2 == ivec2(80, 176)) {
             gl_Position = rlk_lens(seen);
             studio = Color.g < 0.5 ? 42.0 : 40.0;
         }
         if (UV2 == ivec2(80, 192)) studio = 41.0;
+        // the skill screen (show.glsl; settings/room/sk/draw): 12 6 = the wall, 11 6 = the sheet of the signs, before everything, 10 6 = the shadow; all else stands on the stage
+        if (show) {
+            studio = UV2 == ivec2(96, 192) ? 44.0 : UV2 == ivec2(96, 176) ? 45.0 : UV2 == ivec2(96, 160) ? 46.0 : 43.0;
+            if (studio == 45.0) gl_Position.z = 0.95 * gl_Position.w;
+            if (studio == 46.0 || studio == 43.0 && dot(Position, Position) > 4.0) gl_Position = rlk_show_lens(seen, camera);
+        }
     }
 
     #ifndef OIT_ALPHA_ONLY
@@ -153,6 +161,12 @@ void main() {
         rlkPos = vec3(gl_Position.x * ScreenSize.x / ScreenSize.y, gl_Position.yw);
         // the light of the studio: from above, a little from the left and from the viewer
         rlkWine = vec4(studio > 40.5 ? Color.rgb : vec3(min(1.0, 0.78 + 0.28 * dot(normalize(Normal), normalize(vec3(0.45, 0.62, -0.64))))), 0.0);
+        // on the stage the skills' own tint of her body stays in that light. Beside it: the veil; for the shadow, how high she is
+        if (studio > 42.5) {
+            if (studio == 43.0) rlkWine.rgb *= min(1.0, 0.78 + 0.28 * dot(normalize(Normal), normalize(vec3(0.45, 0.62, -0.64))));
+            if (studio == 46.0) rlkWine.x = rlk_show_rise(camera);
+            rlkWine.w = rlk_show_veil(camera);
+        }
     }
 
     texCoord0 = UV0;

@@ -22,7 +22,7 @@ def setup(dp=DP, seed=11, hp=8000, cls=None):
     s.call('rlk:mboss/init', C0)
     zone.alive = False; s.ents = [e for e in s.ents if e.alive]
     s.cache['rlk:mob/setup'] = ['tag @s add rlk_mob', 'scoreboard players set @s mhpM %d' % hp, 'scoreboard players set @s mhpC %d' % hp, 'function rlk:bal/init']
-    s.call('rlk:bal/load', C0); s.call('rlk:diff/apply', C0)          # the numbers of the difficulty (load calls it; load_constants reads only the plain lines of load)
+    s.call('rlk:bal/load', C0); s.call('rlk:diff/apply', C0); s.setsc('#qk', 'opt', 0)          # the numbers of the difficulty (load calls it; load_constants reads only the plain lines of load), the patterns at the ticks of their tables
     s.setsc('#fieldBuilt', 'field', 1); s.setsc(('e', pl.id), 'maxHealth', 268); s.setsc(('e', pl.id), 'curHealth', 268); s.setsc(('e', pl.id), 'pmMoveLock', 0)
     return s, pl
 def fight(s, limit=900):

@@ -8,7 +8,8 @@
 //   616-635  the wave comes: the left arm goes up before the face, the light pushes him back
 //   636      (unseen: 홍련 stands between him and the lens, and the picture changes at 637) down on the right knee, the arm still before the face
 //   656-684  it is over: the arm sinks, he sees her
-//   684-722  her right hand takes the left one, pulls him up and after her into the crack
+//   684-717  her right hand takes the left one (688) and does not stop: he is dragged up off the knee and round behind her, low on both feet (700), one step, off the left foot (706) and stretched out after
+//            her into the crack. His body goes along the table `him` in a.json (x, y, z, yaw, lean), the joined hands along `hold`
 import {A as T} from '../../scarlet_op_a.mjs';
 export default (KIT, LEN) => {
   const {REST, groundHip, q, mul, euler} = KIT;
@@ -35,14 +36,18 @@ export default (KIT, LEN) => {
     tr.hold(658, 'hL', 'tor', 'look', 'pL', 'aR'); tr.at(666, {look: HER}); tr.at(672, {tor: [-3, -14, 0], hL: spot(K, .12, .46, .88), pL: [-.7, -.7, -.2], aR: [-4, 0, -16, 24]});
     // his hand in hers
     tr.hold(682, 'hL', 'look', 'pL', 'tor'); tr.at(688, {hL: hold(688), look: at([280.95, 202.6, 492.0]), tor: [-9, -18, 0]});
-    for (let t = 690; t <= 722; t += 2) tr.at(t, {hL: hold(t)}, 'l');
-    // up, and after her: the arm goes first
-    tr.hold(697, 'root', 'rot', 'hip', 'tor', 'look', 'aR', 'lfR', 'lR', 'fL');
-    const F = [[697, 0, 0, K], [702, .02, -.06, -136], [706, -.20, -.14, -112], [710, -.62, -.12, -84], [714, -1.16, .10, -62], [718, -1.72, .62, -46], [722, -2.26, 1.16, -42]], go = t => { let i = 0; while (i < F.length - 2 && F[i + 1][0] <= t) i++; const u = Math.min(1, (t - F[i][0]) / (F[i + 1][0] - F[i][0])); return F[i].map((x, j) => x + (F[i + 1][j] - x) * u); };
-    for (const [t, r, f, yaw] of F.slice(1)) tr.at(t, {root: [r, 0, f], rot: [-7, yaw, 0]}, 'l');
-    tr.at(701, {hip: [0, -.20, 0], tor: [-18, -20, 0]}); tr.at(706, {hip: [0, -.05, 0], tor: [-10, -24, 0], look: at([282.6, 202.5, 493.2])}); tr.at(712, {hip: [0, -.03, 0], tor: [-8, -20, 0]}); tr.at(704, {aR: [20, 0, -14, 40]}); tr.at(712, {aR: [-20, 0, -12, 40]}); tr.at(720, {aR: [20, 0, -12, 40]});
-    const foot = (side, t0, t1, ref, lift = .1) => { const [, r, f, yaw] = go(ref), p = spot(yaw, side === 'L' ? .1 : -.1, 0); tr.hold(t0, 'f' + side); tr.at(t1, {['f' + side]: [p[0] + r, 0, p[2] + f]}, 'io', {['f' + side]: [0, lift, 0]}); };
-    tr.at(702, {lfR: 0}); foot('R', 699, 704, 706.5); foot('L', 703, 708, 710.5); foot('R', 707, 712, 714.5); foot('L', 711, 716, 717.4); foot('R', 715, 720, 721); foot('L', 718, 722, 722);
+    for (let t = 689; t <= 717; t++) tr.at(t, {hL: hold(t)}, 'l');
+    // up off the knee, dragged round and after her: his way in the table; the arm goes first, the chest after it, then the hips. Low on both feet (700), one step, off the left foot (706)
+    tr.hold(689, 'root', 'rot', 'hip', 'tor', 'look', 'aR', 'lfR', 'lR', 'fL', 'fR', 'pL');
+    for (const [t, x, y, z, yaw, lean] of T.him) if (t <= 717) tr.at(t, {root: at([x, y, z]), rot: [lean, yaw - 360, 0]}, 'l');
+    const foot = (side, t0, t1, [x, z], lift) => { tr.hold(t0, 'f' + side); tr.at(t1, {['f' + side]: at([x, 201, z])}, 'io', {['f' + side]: [0, lift, 0]}); };
+    tr.at(692, {tor: [-13, -6, 0]}); tr.at(696, {tor: [-20, 24, 0]}); tr.at(694.5, {hip: [0, -.2, 0]}); tr.at(700, {tor: [-24, 38, 0], hip: [0, -.31, 0]}); tr.at(704, {tor: [-18, 42, 0], hip: [0, -.14, 0]}); tr.at(706, {tor: [-12, 44, 0], hip: [0, -.05, 0]}); tr.at(712, {tor: [-12, 42, 0]});
+    tr.hold(693, 'look'); tr.at(696, {look: at([283.2, 202.5, 492.0])}); tr.at(701, {look: at([298, 202.8, 487.3])});
+    tr.hold(693, 'lfR'); tr.at(695, {lfR: 0}); foot('R', 694, 697.5, [281.92, 492.86], .16); foot('L', 700.6, 704.8, [283.05, 491.98], .16);
+    tr.at(700, {aR: [-40, 0, -16, 26]}); tr.at(703, {aR: [-14, 0, -18, 40]}); tr.at(705.6, {aR: [-44, 0, -18, 22]}); tr.at(708.4, {aR: [-10, 0, -2, 12]}); tr.at(711, {aR: [-4, 0, 2, 10]}); tr.at(716, {aR: [-4, 0, 0, 10]});
+    // the right leg folds past the left one, its knee goes up as the left foot kicks; then both trail behind him
+    tr.hold(703, 'lfR', 'lL'); tr.at(704.2, {lfR: 1}, 'l'); tr.hold(702, 'lR'); tr.at(703.4, {lR: [-8, 0, -4, 30]}); tr.at(704.8, {lR: [24, 0, -4, 88]}); tr.at(706.4, {lR: [74, 0, -4, 82]}); tr.at(710.2, {lR: [4, 0, -5, 34]}); tr.at(714, {lR: [-8, 0, -5, 22]});
+    tr.hold(706, 'lfL'); tr.at(707, {lfL: 1}, 'l'); tr.at(706.2, {lL: [2, 0, 3, 4]}); tr.at(708.5, {lL: [-12, 0, 4, 10]}); tr.at(714, {lL: [-6, 0, 4, 20]});
     tr.at(706, {kL: [-.06, 0, 1], kR: [.06, 0, 1]});
   };
   const op_a = {

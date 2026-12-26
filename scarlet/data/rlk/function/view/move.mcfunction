@@ -25,8 +25,8 @@ function rlk:view/keys
 scoreboard players set #vJmp view 0
 execute if score #jBuf view matches 1.. run scoreboard players remove #jBuf view 1
 # 빠르게 일어난 그 스페이스바로 뛰지 않게: 뗄 때까지 무시한다(player/kd/kip 의 #kdJ)
-execute if score #kdJ sk matches 1 unless predicate rlk:in_jump run scoreboard players set #kdJ sk 0
-execute if predicate rlk:in_jump unless score #kdJ sk matches 1 run scoreboard players set #jBuf view 3
+execute if score #kdJ sk matches 1 if score #kS view matches 0 run scoreboard players set #kdJ sk 0
+execute if score #kS view matches 1 unless score #kdJ sk matches 1 run scoreboard players set #jBuf view 3
 execute unless score @s swHold matches 1 if score #jBuf view matches 1.. as @e[tag=rlk_av,limit=1] if predicate rlk:on_ground run scoreboard players set #vJmp view 1
 execute unless score @s swHold matches 1 if score #jBuf view matches 1.. if score @s pmAirN matches 1..2 run scoreboard players set #vJmp view 1
 execute if score #vJmp view matches 1 run scoreboard players set #jBuf view 0
@@ -60,6 +60,9 @@ function rlk:view/unit
 scoreboard players operation #sp view = #viewWalk tmp
 scoreboard players operation #sp view *= @s moveSpeed
 scoreboard players operation #sp view /= #100 tmp
+# 막기(F 를 누르고 있는 동안)는 반 속도(#gdV %: player/def/hold). 닷지의 첫 걸음은 제 속도로 나간다
+execute if score #gdV view matches ..99 unless score #vDg view matches 1 run scoreboard players operation #sp view *= #gdV view
+execute if score #gdV view matches ..99 unless score #vDg view matches 1 run scoreboard players operation #sp view /= #100 tmp
 execute if score #vGo view matches 1 run function rlk:view/start_slow
 scoreboard players operation #mx view *= #sp view
 scoreboard players operation #mx view /= #1000 tmp

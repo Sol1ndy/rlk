@@ -8,6 +8,6 @@ tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
 execute as @e[type=minecraft:text_display,tag=rlk_skf_l] at @s unless entity @s[x=880,y=201,z=8,distance=..36] run tp @s ~ ~-0.58 ~
 tag @e[type=minecraft:text_display,tag=rlk_skf_l] remove rlk_skf_l
-execute if score #cancel skF matches ..1 run playsound minecraft:block.glass.break player @a[tag=player] ~ ~1 ~ 0.6 0.8
-execute if score #cancel skF matches ..1 run playsound minecraft:block.anvil.place player @a[tag=player] ~ ~1 ~ 0.3 1.6
-execute if score #cancel skF matches ..1 run playsound minecraft:block.respawn_anchor.deplete player @a[tag=player] ~ ~1 ~ 0.3 1.8
+execute if score #cancel skF matches ..1 run playsound minecraft:block.glass.break player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.6 0.8
+execute if score #cancel skF matches ..1 run playsound minecraft:block.anvil.place player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.3 1.6
+execute if score #cancel skF matches ..1 run playsound minecraft:block.respawn_anchor.deplete player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.3 1.8

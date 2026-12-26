@@ -336,6 +336,9 @@ def ck(name, ok, info=''):
     return C.check(name, ok, '' if ok else info)
 
 
+READS_KEYS = ('rlk:view/skip/tick', 'rlk:mboss/cam/hold', 'rlk:mboss/cam/back', 'rlk:mboss/cam/play_in')
+
+
 class ScSim(HrSim):
     def __init__(self, root):
         super().__init__(root)
@@ -501,6 +504,14 @@ class ScSim(HrSim):
         return super().cmd(t, ctx)
 
     def call(self, fid, ctx, macro=None):
+        # the key layer (player/key/tick) is the first thing of rlk:tick. A suite that runs the scenes' own functions gets here what it says in a scene of the keys the player holds
+        if fid == 'rlk:player/key/tick':
+            self.keys_run = True
+        elif fid in READS_KEYS and not getattr(self, 'keys_run', False) and self.player() is not None:
+            d = self.player().data
+            j, n = bool(d.get('jump') or 'jump' in d.get('keys', ())), bool(d.get('sneak'))
+            for k, v in (('#kJ', j), ('#kN', n), ('#kS', j or n)):
+                self.setsc(k, 'view', int(v))
         if fid.startswith(ROOT_SC + 'rig/') or fid.startswith(ROOT_SC + 'rig_stub/'):
             self.rigl.append((self.t, fid.split('/', 3)[3]))
         if fid.startswith(KIT_SC):

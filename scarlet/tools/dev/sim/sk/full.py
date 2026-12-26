@@ -89,8 +89,8 @@ def tick(s, keys='', f=False, rc=False, lc=False, slot=None, q=False):          
 def begin():
     s, pl = setup(cls=Full); s.pl_ = pl
     s.setsc('#10', 'tmp', 10)
-    for l in (DP / 'data/rlk/function/load.mcfunction').read_text(encoding='utf-8').split('\n'):          # the start values of the dodge key's filter
-        if '#dk' in l and not l.startswith('#'): s.cmd(split(l), C0)
+    for l in (DP / 'data/rlk/function/load.mcfunction').read_text(encoding='utf-8').split('\n'):          # the start values of the dodge key's filter, of the keys and of the held guard
+        if ('#dk' in l or re.search(r' #(k[A-Z]|gd)\w* view', l)) and not l.startswith('#'): s.cmd(split(l), C0)
     for k in ('rlk:player/die', 'rlk:combat/input/poll_attack', 'rlk:combat/input/poll_right', 'rlk:player/knockback/start'): s.cache.pop(k, None)
     assert fight(s); s.setsc(('e', pl.id), 'pid', 1); s.setsc(('e', pl.id), 'init', 1); s.call('rlk:char/setup', C0); s.call('rlk:player/reset_one', Ctx(pl, tuple(pl.pos), tuple(pl.rot)))
     return s, pl

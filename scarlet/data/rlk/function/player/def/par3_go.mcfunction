@@ -4,6 +4,8 @@ function rlk:player/def/hook/pp_reward
 # 균형치는 그 적의 자리에서 깎는다(마지막 칸이면 그로기가 거기서 시작: 취소할 공격 소품 · 섬광의 자리)
 execute as @e[tag=rlk_hc_atk,limit=1] at @s run function rlk:bal/hit {n:1}
 function rlk:player/def/fx/p3
+# 이어 치는 공격의 마지막 타 앞(#btSm cb 1: beat/start_p)에는 발밑의 빛이 없다
+execute if score #btSm cb matches 1 run return 0
 # 발밑의 주황빛(홍련의 이펙트 키트 light, c 4): 막아 낸 베기의 자홍빛이 있던 자리를 대신한다. 경기장에서는 억새 끝의 높이에, 억새가 없는
 # 골짜기에서는 바닥에 눕는다
 execute at @e[tag=rlk_body,x=880,y=201,z=8,distance=..36,limit=1] positioned ~ ~0.62 ~ run return run function rlk:boss/scarlet/fx/p/light {r:25,c:4}

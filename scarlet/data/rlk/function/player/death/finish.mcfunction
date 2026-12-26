@@ -15,4 +15,4 @@ title @s subtitle ""
 function rlk:player/death/fade_in
 scoreboard players set @s ttlT 0
 scoreboard players operation @s vBig = #dthIn tmp
-scoreboard players add @s vBig 4
+scoreboard players add @s vBig 16

@@ -1,5 +1,5 @@
 // 홍련 in scene a (tools/story/scene_a.py), in the scene's ticks: sword first out of the crack (631), her blade against the wave (636 .. 649: it pushes her back over the water), she turns it aside and up; the look over
-// her shoulder, his hand, both into the crack. Her body goes along the table in tools/story/a.json, the scene moves it; what touches something is a spot of the world here and is brought into her frame tick by tick.
+// her shoulder, his hand, and without a stop low into a run (689), off the ground (704) and stretched out into the crack, him behind her by the hand. Her body goes along the table in tools/story/a.json, the scene moves it; what touches something is a spot of the world here and is brought into her frame tick by tick.
 import fs from 'node:fs';
 import {q as quat, mul, rot} from './mboss_rig_math.mjs';
 import {Rows, gaze, along} from './scarlet_op_b1.mjs';
@@ -18,10 +18,10 @@ const within = (chest, neck, to, most = 64 * DEG) => {
 };
 
 export default ({SHEATHED, ST, FULL, Keys, clip, nP, nF, nH, kOf, blade}, LEN) => {
-  const HIM = [281.2, 202.25, 493.1], WAVE = [280.5, 202.35, 484], CRACK = [287, 202.4, 498], HAND = [281.08, 202.0, 492.6];
+  const HIM = [281.2, 202.25, 493.1], WAVE = [280.5, 202.35, 484], CRACK = [298, 202.8, 487.3], HAND = [281.08, 202.0, 492.6];
   const s = new Rows({hip: [0, 0, 0], rot: [-24, 0, 0], tor: [-8, -18, 0], head: [0, 0, 0], look: WAVE, wl: 1, lf: 1, L: beside(way(636), .17, .30), R: beside(way(636), -.18, -.44), legL: [34, .02, .84], legR: [-34, .02, .95],
     aL: [60, 10, .9], aR: [-40, 40, .92], pL: [.7, -.6, .3], pR: [.7, -.6, .3], kL: [.12, 0, -1], kR: [-.14, 0, -1], hR: beside(way(684), -.4, .1, 1), wR: 0, G: [.22, 1.16, -.46], B: [.16, .20, -.97], E: [0, -.6, -.8], gR: 0,
-    bwL: 0, hatT: [0, 0, 0], hairS: .7, skW: .8, br: 0});
+    bwL: 0, hatT: [0, 0, 0], hairS: .7, skW: .8, br: 0, scHip: [0, 0]});
   const put = {630: {face: 'calm', sword: 'hand', hold: 1, hL: 'grip', hR: 'open'}};
   const step = (side, t0, t1, spot, lift = .07) => s.mv(t0, t1, {[side]: spot}, 'c', lift);
 
@@ -51,12 +51,19 @@ export default ({SHEATHED, ST, FULL, Keys, clip, nP, nF, nH, kOf, blade}, LEN) =
   // ---- 682-698 (another picture) the sword is at her hip again; his hand
   put[681] = {hold: 1}; put[682] = {sword: 'sheathed', hold: 0, hL: 'open', hR: 'open'}; put[689] = {hR: 'grip'};
   s.at(681, {aL: [6, 10, .95]}).hold(676, 'aR', 'wR').at(682, {wR: 1}).at(676, {hR: beside(way(684), -.42, .02, .95)}).at(683, {hR: [281.02, 202.16, 492.40]});
-  for (const [t, ...p] of A.hold) if (t >= 688 && t <= 718) s.at(t, {hR: p});
-  s.at(698, {rot: [-4, 6, 0], tor: [-14, 24, 0], hip: [0, -.06, .06]}).hold(696, 'look');
-  // ---- 698-718 ahead of him into the crack, her hand on the hat
-  s.at(703, {look: CRACK, rot: [-6, 0, 0], tor: [-6, 24, 0], hip: [0, -.07, .02]}).at(712, {tor: [-6, 30, 0]}).hold(700, 'aL').at(706, {aL: [70, 44, .9], pL: [.9, -.5, .2]}).at(711, {aL: [128, 32, .9]}).hold(704, 'bwL').at(711, {bwL: 1});
-  put[708] = {hL: 'brim'};
-  step('L', 697, 702, beside(way(703.5), .11, 0), .08); step('R', 701, 706, beside(way(707.5), -.11, 0), .08); step('L', 705, 710, beside(way(711.5), .11, 0), .08); step('R', 709, 714, beside(way(715.5), -.11, 0), .08); step('L', 713, 718, beside(way(719.5), .11, 0), .08); step('R', 715, 720, beside(way(720), -.11, 0), .08);
+  for (const [t, x, y, z, up = 0] of A.hold) if (t >= 688 && t <= 714) s.at(t, {hR: [x, y - up, z]});          // (up: so much the solver lifts her body in the air)
+  // ---- 689-704 her weight goes to the crack, low, the arm with his hand stays behind: he is dragged up. Left, right, deep on both feet (699), and off the left foot (704.3)
+  s.hold(688, 'rot', 'tor', 'hip', 'aL', 'legL', 'legR', 'hairS', 'skW', 'hatT').at(692, {rot: [-8, 6, 0], tor: [-12, 30, 0], hip: [0, -.12, .02]}).at(695, {rot: [-14, 4, 0], tor: [-16, 42, 0], hip: [0, -.24, 0]}).hold(693, 'look').at(695, {look: [282.9, 202.5, 492.6]}).at(697, {look: [285, 202.55, 491.5]}).at(701, {look: CRACK});
+  s.at(699.5, {rot: [-19, 0, 0], tor: [-35, 44, 0], hip: [0, -.35, .02], aL: [-48, 20, .93]}).at(702.5, {rot: [-22, 0, 0], tor: [-23, 44, 0], hip: [0, -.19, 0], aL: [-8, 20, .9]});
+  step('L', 689, 692.5, [281.45, 201, 491.62], .07); step('R', 693.4, 696.5, [282.34, 201, 491.70], .10); step('L', 698.6, 702.4, [283.50, 201, 491.42], .16);
+  s.hold(697, 'kR').at(699.5, {kR: [-.8, 0, -.7]}).at(701, {kR: [-.8, 0, -.7]}).at(703, {kR: [-.14, 0, -1]});          // (at the lowest the right knee opens outward: else it meets the floor and the foot comes off it)
+  // the scabbard keeps out of his way: straight back while they are low, then its end swings over to her left and up (channel values that leave the solver's guards at rest)
+  s.hold(693, 'scHip').at(698, {scHip: [0, 22]}).at(701, {scHip: [0, 30]}).at(703, {scHip: [-5, 42]}, 'l').at(704, {scHip: [-15, 60]}, 'l').at(705, {scHip: [-24, 74]}, 'l').at(706, {scHip: [-30, 81]}, 'l');
+  // ---- 704-713 the leap: one long line from the hat to the feet, both legs stay stretched behind her; the free arm swings up and takes the hat
+  s.at(706, {pL: [.9, -.5, .2]}).at(704.5, {rot: [-28, 0, 0], tor: [-10, 46, 0], hip: [0, -.05, 0], legL: [-38, .02, 1], legR: [-60, .03, .97], aL: [34, 58, .92], hairS: .4, skW: .4}).hold(704, 'lf').at(705.2, {lf: 1}, 'l');
+  s.at(707, {rot: [-42, 0, 0], tor: [-14, 46, 0], legL: [-50, .02, .98], legR: [-63, .03, .97], aL: [36, 128, .9], hatT: [6, 0, .02], hairS: 1, skW: 1}).at(710, {rot: [-54, 0, 0], tor: [-14, 44, 0], legL: [-57, .02, .96], legR: [-60, .03, .96], hatT: [9, 0, .03]});
+  s.at(713, {rot: [-58, 0, 0], tor: [-12, 40, 0], legL: [-60, .02, .96], legR: [-58, .03, .96]}).hold(705.5, 'bwL').at(708, {bwL: 1});
+  put[707] = {hL: 'brim'}; put[711] = {sword: 'gone'};          // (the hilt is through the crack: from the side one would see its end beside the crack's edge)
 
   const pose = t => {
     const c = s.get(t), W = way(t), on = Math.max(0, Math.min(1, t - 635, 651 - t));
@@ -69,7 +76,7 @@ export default ({SHEATHED, ST, FULL, Keys, clip, nP, nF, nH, kOf, blade}, LEN) =
     const d = c.B.map(v => v / Math.hypot(...c.B)), hilt = c.G.map((x, i) => x - .17 * d[i]);                      // the right hand below the left one on the hilt
     const hR = c.gR > 0 ? own(hilt) : own(near(W, c.hR)), wR = Math.max(c.gR, c.wR);
     return {pos: c.lf > 0 ? hip.map(x => x / kOf(c.lf)) : nP(...hip), rot: c.rot, tor, head: gaze(C, neck, within(C, neck, near(W, c.look))).map((x, i) => x * c.wl + c.head[i]), lf: c.lf, fL: nF('L', ...sole(1, c.L, c.legL)), fR: nF('R', ...sole(-1, c.R, c.legR)),
-      aL: c.aL, aR: c.aR, pL: c.pL, pR: c.pR, kL: c.kL, kR: c.kR, plR: nH(...hR), plwR: wR, bwL: c.bwL, bzL: 50, hatT: c.hatT, hairS: c.hairS, skW: c.skW, ...(t < 682 ? blade(c.G, c.B, {pos: hip, yaw: c.rot[1], edge: c.E}) : {})};
+      aL: c.aL, aR: c.aR, pL: c.pL, pR: c.pR, kL: c.kL, kR: c.kR, plR: nH(...hR), plwR: wR, bwL: c.bwL, bzL: 50, hatT: c.hatT, hairS: c.hairS, skW: c.skW, scHip: c.scHip, ...(t < 682 ? blade(c.G, c.B, {pos: hip, yaw: c.rot[1], edge: c.E}) : {})};
   };
   const keys = Keys(), base = FULL({...ST, ...SHEATHED});
   for (let t = T0; t <= T0 + LEN.op_a; t++) keys.k(t - T0, {...(t === T0 ? base : {}), ...pose(t), ...put[t]}, 'l');

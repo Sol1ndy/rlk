@@ -1,0 +1,2 @@
+# (매크로 x y z zn) 검객: 철 검을 든 좀비. 하는 일은 맨손의 좀비와 같다. 검의 바닐라 공격력은 떼어 둔다(k/ch 와 같이 0)
+$summon minecraft:zombie $(x) $(y) $(z) {Tags:["rlk_fl_placeholder","rlk_fl_new","rlk_fl_ch","rlk_fl_z$(zn)"],equipment:{mainhand:{id:"minecraft:iron_sword",count:1,components:{"minecraft:attribute_modifiers":[]}}},drop_chances:{mainhand:0.0f},PersistenceRequired:1b,CanPickUpLoot:0b,DeathLootTable:"minecraft:empty",attributes:[{id:"minecraft:spawn_reinforcements",base:0.0d},{id:"minecraft:attack_damage",base:0.0d}]}

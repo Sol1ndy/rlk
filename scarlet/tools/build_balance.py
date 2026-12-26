@@ -23,7 +23,7 @@ diamond per pip, a dim square where one is gone, white for a moment where one ha
 
 Numbers (tunables written by bal/load; README "조절 지점"):
   tier     pips  groggy  damage taken  regen delay  regen step
-  normal   4     60 t    +50 %         200 t        60 t / pip
+  normal   3     80 t    +50 %         200 t        60 t / pip
   elite    7     80 t    +40 %         240 t        80 t / pip
   boss     12    100 t   +30 %         300 t        100 t / pip
   regen:   only after `delay` ticks without a balance loss, then +1 pip per `step` until full (Stellar Blade style);
@@ -50,7 +50,7 @@ ap.add_argument('--resourcepack')
 RP = Path(ap.parse_args().resourcepack) if ap.parse_args().resourcepack else None
 
 # ---------------------------------------------------------------- numbers
-TIERS = {1: dict(name='normal', pips=4, grg=60, amp=150, rd=200, rs=60),
+TIERS = {1: dict(name='normal', pips=3, grg=80, amp=150, rd=200, rs=60),
          2: dict(name='elite', pips=7, grg=80, amp=140, rd=240, rs=80),
          3: dict(name='boss', pips=12, grg=100, amp=130, rd=300, rs=100)}
 OBJS = ('bal', 'balMax', 'balT', 'grgT', 'balC', 'balF')
@@ -333,14 +333,15 @@ f('boss/pend_tick',
   'execute if function rlk:bal/boss/may if function rlk:bal/boss/ok run function rlk:bal/grog/start')
 f('boss/may',
   '# @s = boss: may it take balance damage now? Registry bosses: only in the fight state, outside cutscenes and hidden',
-  '# bars (scarlet cines), and only while the body is in play - not untargetable (rlk_mb_inv)',
+  '# bars (scarlet cines), and only while the body is in play - not untargetable (rlk_mb_inv). rlk_bal_hid, set by a module:',
+  '# hidden in the middle of an attack whose projectile still flies; the parry of it counts, the groggy waits (boss/ok, pend_on)',
   'execute if entity @s[tag=rlk_mb_body] unless score #mbSt mb matches 1 run return fail',
   'execute if entity @s[tag=rlk_mb_body] if score #mbCine mb matches 1 run return fail',
   'execute if entity @s[tag=rlk_mb_body] if score #mbBarOff mb matches 1 run return fail',
   # hr FN-bal (hr_design §1.3, mboss_scarlet api.BAL_OFF): a module holds #mbBalOff mb 1 while its bars are on but she takes no
   # balance damage (홍련: the lead-ins and the gauntlets); fight_vars / cleanup_fight zero it
   'execute if entity @s[tag=rlk_mb_body] if score #mbBalOff mb matches 1 run return fail',
-  'execute if entity @s[tag=rlk_mb_body,tag=rlk_mb_inv] run return fail',
+  'execute if entity @s[tag=rlk_mb_body,tag=rlk_mb_inv,tag=!rlk_bal_hid] run return fail',
   'execute if entity @s[tag=rlk_mb_dying] run return fail',
   'return 1')
 f('boss/ok',

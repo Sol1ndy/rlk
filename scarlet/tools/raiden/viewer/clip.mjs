@@ -2,6 +2,8 @@
 // node tools/raiden/viewer/clip.mjs <clip> <out.png> [--t 0:118:4 | --t 26,30,34 | --t h1-4:h1+4:1] [--cam fight|side|front|top|q|back, several with commas] [--cell 360x360] [--cols 8] [--shift 0] [--trail 6] [--zoom 1] [--clean 1]
 //   fight  what the player sees in play: the lens stands 2.7 over the floor, 3.5 behind the avatar, and looks 5.6 degrees down, field of view 70. The avatar (grey, with a sword) stands at z 2.3 and covers her up to a height of 1.3 there
 //   side   from her right (the player is on the right of the picture), front, back, top (the player at the bottom), q = three-quarter from her front right
+//   --play 1: she also moves as in the fight. The avatar stands still and looks ahead; where she vanishes and comes back, she stands at the place the module will give her (beside the avatar, far away, in the air), and dashes and falls carry her. Ticks on which nobody sees her
+//   are left empty and are marked `gone`. Without it every clip is shown in one place, 2.3 before the avatar.
 // --t: ticks (real numbers), events of the clip with + and -, from:to:step, or several of these with commas. --shift: added to every tick (.5 = between the ticks). --trail: how many ticks of the way of the tip are drawn. --zoom 2: twice as near. --clean: no floor, no writing.
 // Instead of a clip a file x.mjs may be given, `export default [{name, ...channels}, ...]`: every entry is drawn as one still pose (the guard with these channels changed; feet as foot_l / foot_r: [x, z, yaw]), and what is wrong with it is printed. `near: [x, y, z]` instead of `at`: the nearest place of the right hand that works is looked for and printed. For finding the keys of a clip.
 // The models are made once and kept in the temporary folder until one of their sources changes. In the corner of a frame: the tick, and the event at that tick.
@@ -13,7 +15,7 @@ import {createRequire} from 'node:module';
 import {mesh, box, bakeParts, png, M} from '../raiden_kit.mjs';
 import {bakeElements} from './bake.mjs';
 import {pack} from './pack.mjs';
-import {CLIPS, points, tickOf, still, inspect, findGrip} from '../raiden_clips.mjs';
+import {API, CLIPS, points, tickOf, still, inspect, findGrip} from '../raiden_clips.mjs';
 const A = process.argv.slice(2), O = {}, S = []; for (let i = 0; i < A.length; i++) if (A[i].startsWith('--')) O[A[i].slice(2)] = A[++i]; else S.push(A[i]);
 const [clip, out] = S, HERE = path.dirname(new URL(import.meta.url).pathname), SKETCH = clip?.endsWith('.mjs') ? (await import(path.resolve(clip))).default : null, C = SKETCH ? {len: 0, loop: null, events: {}} : CLIPS[clip]; if (!C || !out) { console.log(`clip.mjs <clip> <out.png> …; clips: ${Object.keys(CLIPS).join(' ')}`); process.exit(1); }
 const [cw, ch] = (O.cell || '360x360').split('x').map(Number), ss = +(O.ss || 2), trail = +(O.trail ?? 6), cams = (O.cam || 'fight').split(','), zoom = +(O.zoom || 1), shift = +(O.shift || 0);
@@ -33,11 +35,20 @@ if (!fs.existsSync(B + '.done')) {
 }
 const head = JSON.parse(fs.readFileSync(B + '.json')), names = head.models[0].parts.map(p => p.name), scale = Object.fromEntries(head.models[0].parts.map(p => [p.name, p.s[0]]));
 
+// ---- where she stands (--play) -----------------------------------------------------------------------------------------------------------------------------------------
+// place(t): [x, z, yaw] of her body in the picture, the avatar at [0, 2.3], looking to -z. A spot is a distance and an angle on the screen (+ to the right of the picture = +x here, as in SPOTS of the contract); she looks at the avatar.
+const play = +(O.play || 0), gone = t => (C.hidden || []).some(([a, b]) => t > a - 1 && t < b + 1), spot = (d, deg) => { const a = deg * Math.PI / 180; return [Math.sin(a) * d, 2.3 - Math.cos(a) * d, -deg]; }, E = C.events, base = {cast: spot(10.5, 0), wave: spot(7.5, 0), pass: spot(7.5, 0)}[clip] || spot(2.4, 0);
+const seen = {flash: [spot(2.7, 80)], cast: [spot(2.6, 0)], turn: [spot(2.7, 80)], pass: [spot(7.5, -42), spot(7.5, 42), spot(4.6, 0)], drop: [spot(3, 0)]}[clip] || [], D3 = API.dash?.[clip];
+const place = t => { const pairs = Object.entries(E).filter(([k]) => /^a\d$/.test(k)).map(([, a]) => a).sort((a, b) => a - b), n = pairs.filter(a => t >= a - 2).length; let q = n ? seen[n - 1] : base;
+  if (D3) { const h = Object.entries(E).filter(([k, x]) => /^h\d$/.test(k) && x >= (n ? pairs[n - 1] : 0)).map(([, x]) => x).sort((a, b) => a - b)[0]; if (h && t > h - D3.ticks) { const u = Math.min(1, (t - h + D3.ticks) / D3.ticks), e = spot(D3.stop, -q[2]); q = [q[0] + (e[0] - q[0]) * u, q[1] + (e[1] - q[1]) * u, q[2]]; } }
+  if (clip === 'drop' && t > E.fall) { const u = Math.min(1, (t - E.fall) / (E.h1 - E.fall)), e = spot(1.9, 0); q = [q[0] + (e[0] - q[0]) * u, q[1] + (e[1] - q[1]) * u, q[2]]; } return q; };
+const put = (p, t) => { if (!play) return p; const [x, z, yaw] = place(t), a = yaw * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [x + p[0] * c + p[2] * s, p[1], z - p[0] * s + p[2] * c]; }, turnBy = (q, t) => { const a = place(t)[2] * Math.PI / 360, s = Math.sin(a), c = Math.cos(a), [x, y, z, w] = q; return [c * x + s * z, c * y + s * w, c * z - s * x, c * w - s * y]; };
 // ---- the frames ------------------------------------------------------------------------------------------------------------------------------------------------
 const evs = Object.entries(C.events), dress = o => names.map(n => o[n] && {t: o[n].t, q: o[n].q, s: o[n].s.map(x => x * scale[n])}), frames = SKETCH ? SKETCH.map((ch, i) => {
   if (ch.near) { ch = {...ch, at: findGrip(ch, ch.near)}; console.log(`${ch.name || i}: at [${ch.at}]`); } const r = still(ch), P = points(r.parts), I = r.info, f = v => v.map(x => x.toFixed(2)).join(' '); console.log(`${ch.name || i}: tip ${f(P.tip)}, butt ${f(P.butt)}, hand r ${f(P.hand_r)}, l ${f(P.hand_l)}, elbows ${I.hand_r.bend | 0} ${I.hand_l.bend | 0}, pulled ${I.pull.toFixed(2)}, sunk ${I.sunk.toFixed(2)}, soles ${I.leg_l.tilt | 0} ${I.leg_r.tilt | 0}, neck ${I.neck | 0}`);
-  for (const [w, v, x] of inspect(r.parts, r.info)) console.log(`   !! ${w} ${v.toFixed(2)} ${x}`); return {t: i, poses: dress(r.parts), way: [], label: ch.name || String(i), ev: ''}; }) : T.map(t => { const o = C.sample(t), way = []; for (let k = trail * 4; k >= 0; k--) { const u = t - k / 4; if (C.loop || u >= 0) { const p = points(C.sample(u)); way.push(p.tip); } }
-  return {t, poses: dress(o), way, label: `${+t.toFixed(2)}`, ev: evs.filter(([, e]) => Math.abs(e - t) < .3).map(([n]) => n).join(' ')}; });
+  for (const [w, v, x] of inspect(r.parts, r.info)) console.log(`   !! ${w} ${v.toFixed(2)} ${x}`); return {t: i, poses: dress(r.parts), way: [], label: ch.name || String(i), ev: ''}; }) : T.map(t => { const o = C.sample(t), way = []; for (let k = trail * 4; k >= 0; k--) { const u = t - k / 4; if ((C.loop || u >= 0) && !gone(u) && !(C.hidden || []).some(([a, b]) => u < a && t > b)) { const p = points(C.sample(u)); way.push(put(p.tip, u)); } }
+  if (gone(t)) return {t, poses: names.map(() => null), way: [], label: `${+t.toFixed(2)} gone`, ev: ''};
+  return {t, poses: dress(play ? Object.fromEntries(Object.entries(o).map(([n, x]) => [n, {...x, t: put(x.t, t), q: turnBy(x.q, t)}])) : o), way, label: `${+t.toFixed(2)}`, ev: evs.filter(([, e]) => Math.abs(e - t) < .3).map(([n]) => n).join(' ')}; });
 // the player's own view (tools/mboss_lib.py CAM_HOME_*): they sit on a small seat over the head of the avatar, the lens 3.5 behind that eye, 5.6 degrees down
 const pitch = 5.625 * Math.PI / 180, eye = [0, 2.25625 + 1.62 * .0625, 2.3], CAM = {
   fight: {eye: [0, eye[1] + 3.5 * Math.sin(pitch), eye[2] + 3.5 * Math.cos(pitch)], at: eye, fov: 70 / zoom, man: true}, side: {eye: [-9 / zoom, 1.5, .55], at: [0, 1.3, .55], fov: 34, man: true}, front: {eye: [0, 1.6, 9 / zoom], at: [0, 1.35, 0], fov: 32}, back: {eye: [0, 1.6, -9 / zoom], at: [0, 1.35, 0], fov: 32, man: true},

@@ -1,159 +1,173 @@
-"""test_cut.py <팩> [skill down groggy floor death leave abort reload uninstall next kill all]: 패턴이 끊기는 모든 길. 패턴마다 세 틱(첫 타 앞의 별 뒤 · 첫 타 바로 앞 · 마지막 타 앞의 쉬는 때)에 끊는다.
-끊은 다음 틱에 판정이 없고, 40틱 뒤에 리그 말고는 rlk_rd_* 가 없고, 예약이 없고, 박자의 스위치(#btOn tmp)가 1 이고, 그 뒤로 60틱 동안 맞지 않고, 다음 싸움이 깨끗이 시작한다.
-부분들은 서로 기대지 않는다. `skill:step,back` 처럼 패턴을 고를 수 있다."""
-import json, lib
-_a = [a.split(':') for a in lib.ARGS]; ONLY = {k for a in _a if len(a) > 1 for k in a[1].split(',')}; lib.ARGS = [a[0] for a in _a]
+"""test_cut.py: 싸움이 끊기는 모든 길. 패턴마다(앞의 순간이동과 뒤의 빈틈까지) 틱마다 한 번씩 담아 두고, 담아 둔 때마다 끊어 본다.
+
+    python3 -B test_cut.py <팩> [부분[:패턴,…] …]
+
+self      담아 두고 되돌리는 것 자체: 되돌려 다시 돌리면 같은 싸움이 된다
+skill     베타 스킬 → 비틀거림            down     넉다운 스킬 → 날아가 눕고 일어난다            groggy   균형이 무너진다
+floor     60 % 에 닿는다 → 무릎            knee     그 장면: 그로기 · 넉다운 · 순간이동 중에 닿기, 스토리의 끝
+leave     플레이어가 나갔다 돌아온다       death    플레이어가 죽는다(진짜 player/die 와 되살아남)
+reload    /reload                          abort    시험의 그만두기                               kill     시험의 죽이기(사망 연출 뒤)
+uninstall 지우기                           next     라이덴 다음의 홍련 · 홍련 다음의 라이덴
+
+끊은 다음 틱: 보이고, 맞을 수 있고(무릎 꿇는 장면은 아니다), `#btOn tmp` 1, 판정 · 창 · 바닥의 번개 · 허물 · 예약이 없다. 패턴마다 몇 틱은 45틱 더 돌려 효과까지 사라지고 맞지 않는지, 다시 싸우는지 본다."""
 from lib import *  # noqa: F401,F403
-PARTS = lib.parts(('skill', 'down', 'groggy', 'floor', 'death', 'leave', 'abort', 'reload', 'uninstall', 'kill', 'next'))
-K = [k for k in KEYS if not ONLY or k in ONLY]
-def when(k): h = D[k]['hits']; return (h[0] - 9, h[0] - 1, h[-1] - 5 if len(h) > 1 else h[0] - 4)
+
+NAMES = ('self', 'skill', 'down', 'groggy', 'floor', 'knee', 'leave', 'death', 'reload', 'abort', 'kill', 'uninstall', 'next')
+PARTS, ONLY = parts(NAMES)
+KEYS_ = [k for k in KEYS if ONLY is None or k in ONLY]
+LAST = max(n for c, (n, *_) in API.CLIPS.items() if c.endswith('_open')) + 20          # 빈틈에서 맞은 스킬은 그 클립을 끊지 않는다: 클립의 끝에 딛는 발의 고리까지 사라지는 틱
+OF = dict(skill='스킬', down='넉다운 스킬', groggy='그로기', floor='바닥(60 %)', leave='나감', death='사망', reload='/reload', abort='abort', kill='kill'); WAY = {**STAY, **GONE}
 
 
-def strike(w, dmg=40, skill=0, down=0):
-    """플레이어의 타격 하나가 라이덴에게 닿는다(진짜 combat/apply → on_hit)"""
-    b = w.body; c = Ctx(b, tuple(b.pos), tuple(b.rot)); w.fn('combat/clear_atkflags', c)
-    for k, v in (('#dmg', dmg), ('#crit', 0), ('#basic', int(not skill)), ('#skillDmg', skill), ('#skDown', down), ('#trueDmg', 0)): w.sc(k, 'tmp', v)
-    w.fn('combat/apply', c)
-    for k in ('#skillDmg', '#skDown', '#basic'): w.sc(k, 'tmp', 0)
+def film(w, key, plan=None, far=False, shots=None):
+    """패턴 하나를 돌리며 틱마다 담는다 -> [(그 틱의 상태, 담은 것)]. far = 앞의 순간이동부터"""
+    p = API.PAT[key]; dist = START[key] if not far else next((x for x in (2.6, 14.0) if p.always or not p.rng[0] <= x <= p.rng[1]), START[key]); w.ready(dist, wait=2); w.choose(key); out = []; seen = False; plan = dict(plan or {})
+    for _ in range(260):
+        pt = w.sc('#pt') + 1 if w.sc('#pat') == p.tid else -1; a = plan.get(pt)
+        if shots and a is None and w.coming('proj'): a = shots
+        w.face(); w.P('curHealth', HPMAX); r = w.tick(f=a == 'F', q=a == 'S'); w.lock(True); seen = seen or r['pat'] == p.tid
+        if seen or r['bk']: out.append((r, w.snap()))
+        if seen and r['pat'] == 0 and r['opn'] == 0 and r['bk'] == 0: break
+    return out
 
 
-def to(w, key, pt, dist=None):
-    """key 를 걸고 패턴의 틱 pt 가 막 지난 때까지"""
-    w.ready(D[key]['d'] if dist is None else dist, wait=8); w.begin(key)
-    for _ in range(200):
-        if w.sc('#pat') == D[key]['tid'] and w.sc('#pt') >= pt: return True
-        w.face(); w.tick()
-    return False
+def frames(w, key):
+    """끊어 볼 때들: 가만히 맞는 패턴의 모든 틱(앞의 순간이동부터), 다 막은 패턴의 마지막 타부터 빈틈의 끝까지는 세 틱마다"""
+    out = film(w, key, far=True); win = API.PAT[key].win
+    if win:
+        plan = perfect(key); o = film(w, key, plan, shots='F' if D[key]['shots'] else None); last = D[key]['hits'][-1]; tail = [x for x in o if x[0]['opn'] or x[0]['hold'] or x[0]['pat'] == 0 or x[0]['pt'] >= last]; out += [x for i, x in enumerate(tail) if x[0]['hold'] or i % 3 == 0]
+    return out
 
 
-def clean(w, n0, bad, tag, wait=40, extra=60, gone=False):
-    """끊은 다음 틱 · wait 틱 뒤 · extra 틱 동안. gone = 싸움이 끝나 리그까지 없어야 한다"""
-    e = {}; w.face(); w.tick()
-    if any('rlk_mb_hz' in x.tags for x in w.s.ents if x.alive): e['판정'] = 1
-    if w.s.sc('#btOn', 'tmp') != 1: e['btOn'] = w.s.sc('#btOn', 'tmp')
-    if not gone and w.sc('#pat') != 0: e['pat'] = w.sc('#pat')
-    w.lock(True) if not gone else None
-    for _ in range(wait): w.tick()
-    if w.left(): e['남은 것'] = w.left()
-    if w.scheds(): e['예약'] = w.scheds()
-    if gone and [x for x in w.s.ents if x.alive and any(t.startswith('rlk_rd_') or t in ('rlk_mb_body', 'rlk_mb_part') for t in x.tags)]: e['몸 · 리그'] = len([x for x in w.s.ents if x.alive and any(t.startswith('rlk_rd_') for t in x.tags)])
-    for _ in range(max(0, extra - wait)): w.tick()
-    j = [(q['pat'], q['pt'], q['t'] - w.ev[n0 - 1]['t'] if n0 else 0) for q in w.ev[n0:] if q['k'] == 'judge']
-    if j: e['끊긴 뒤의 타격'] = j[:3]
-    if w.s.sc('#btOn', 'tmp') != 1: e['btOn 끝'] = w.s.sc('#btOn', 'tmp')
-    if e: bad[tag] = e
+def go(w, name):
+    """끊고 한 틱(멈춰 있으면 풀릴 때까지). 나감은 플레이어의 줄이 빠진 rlk:tick 이다: 박자의 시계와 mboss/main"""
+    WAY[name](w)
+    if name == '나감':
+        n = 0
+        while n < 3:
+            w.s.t += 1; [w.s.cmd(split(l), C0) for l in full.TICK if 'function rlk:player/def/beat/clock' in l or 'function rlk:mboss/main' in l]; n += w.sc('#btHold', 'cb') != 1
+        return
+    w.tick()
+    for _ in range(12):
+        if w.sc('#btHold', 'cb') == 0 or w.body is None: break
+        w.tick()
+    if name in ('그로기', '사망'): w.tick()          # 균형의 셈(bal/tick)과 사망의 알림은 한 틱 늦게 모듈에 닿는다
 
 
-def each(w, name, do, after=None, **kw):
-    bad = {}; n = 0
-    for k in K:
-        for pt in when(k):
-            if not to(w, k, pt): bad[k, pt] = '시작하지 않는다'; continue
-            e0 = len(w.ev); do(w); n += 1; clean(w, e0, bad, (k, pt), **kw)
-            if after: x = after(w); bad.update({(k, pt, 'after'): x} if x else {})
-    ck(f'{name}: 패턴 {len(K)} × 세 틱 ({n}번), 다음 틱에 판정이 없고 40틱 뒤에 아무것도 남지 않는다', n == 3 * len(K) and not bad, f'{len(bad)}곳: {dict(list(bad.items())[:5])}'); return bad
+def back_in(w, name):
+    """끊긴 뒤 이어지게 한다(나간 사람이 돌아온다 · 되살아난다)"""
+    if name == '나감': w.pl.tags.add('player')
+    if name == '사망': w.run(20); w.P('dead', 0); w.P('curHealth', HPMAX); w.fn('player/death/cleanup'); w.fn('player/on_respawn')
 
 
-def step_works(w, name):
-    r = w.play('step', perfect('step'), after=5); ck(f'{name}: 그 뒤의 큰 걸음 베기가 제대로 돈다', tuple(r.hits) == D['step']['hits'] and r.tiers == [3, 3, 3] and r.opening() is not None, (r.hits, r.tiers, r.opening()))
+def way_part(part):
+    name = OF[part]; w = World(); w.s.cache['rlk:flow/on_death'] = []; bad, late, n, m, skipped = {}, {}, 0, 0, 0; ends = name in GONE or name in ('바닥(60 %)', '사망'); hidden = {'스킬', '넉다운 스킬', '그로기'}
+    for key in KEYS_:
+        fr = frames(w, key); mid = {len(fr) // 2, (len(fr) * 4) // 5} | ({len(fr) // 5} if not ends else set())          # 싸움을 다시 시작해 보는 것은 비싸다: 두 곳(과 감춰진 틱 하나)만
+        gone = [i for i, (r, _) in enumerate(fr) if r['gone']]; mid |= {gone[1]} if len(gone) > 1 else set()
+        for i, (r, sn) in enumerate(fr):
+            if name in hidden and (r['inv'] or r['gone']): skipped += 1; continue          # 감춰진 동안에는 스킬도 균형의 깎임도 닿지 않는다(test_blink hurt)
+            w.back(sn); e0 = len(w.ev); tag = f'{key} {"빈틈" if r["opn"] else ("앞 " + str(r["bk"]) if r["pat"] == 0 else r["pt"])}{" 멈춤" if r["hold"] else ""}'; go(w, name); n += 1; q = [] if name in GONE and w.body is None else seen_why(w, name, r)
+            if name == '바닥(60 %)' and (w.sc('#ph') != API.PH['yield'] or w.B('mhpC') != FLOOR): q.append(('페이즈', w.sc('#ph'), '체력', w.B('mhpC')))
+            if name == '넉다운 스킬' and not (w.sc('#kd') or w.sc('#stg')): q.append('넘어지지 않는다')
+            if name == '스킬' and not r['opn'] and 'stagger' not in [e['n'] for e in w.ev[e0:] if e['k'] == 'play']: q.append('비틀거리지 않는다')
+            if name == '그로기' and not w.B('grgT'): q.append('그로기가 아니다')
+            if q: bad[tag] = q
+            if i in mid:          # 오래 돌려 본다
+                m += 1; e1 = len(w.ev); back_in(w, name); w.lock(True); k = {'kill': 105, '바닥(60 %)': 110, '사망': 30}.get(name, LAST if r['opn'] else 45); c = []
+                for _ in range(k):
+                    if w.body is not None: w.face(); w.lock(True)
+                    w.tick()
+                j = [e for e in w.ev[e1:] if e['k'] == 'judge']; x = w.left()
+                if j: c.append(f'끊긴 뒤에 타격 {len(j)}번')
+                if x: c.append(f'남은 것 {x[:4]}')
+                if w.scheds(): c.append(f'예약 {w.scheds()[:3]}')
+                if w.sc('#btOn', 'tmp') != 1: c.append('btOn 0')
+                if ends:
+                    if w.body is not None or w.sc('#mbOn', 'mb') or [e for e in w.s.ents if e.alive and any(t.startswith('rlk_rd_') for t in e.tags)]: c.append(f'싸움이 끝나지 않았다: #mbOn {w.sc("#mbOn", "mb")}')
+                    else:          # 다음 싸움이 깨끗하다
+                        w.P('dead', 0); w.P('curHealth', HPMAX); w.pl.tags.add('player'); w.put(MID[0], MID[1] + 22); w.start(); w.to_fight(); st = {v: w.sc(v) for v in ('#pat', '#opn', '#kd', '#gr', '#n', '#pf', '#sq', '#an', '#bk', '#gone', '#pj') if w.sc(v)}
+                        if st or not w.vis or 'rlk_mb_inv' in w.body.tags: c.append(('다음 싸움', st, w.vis))
+                else:
+                    for _ in range(140):
+                        if w.idle(): break
+                        w.face(); w.lock(True); w.tick()
+                    r_ = w.rows[-1]
+                    if not w.idle() or not r_['vis'] or r_['inv']: c.append(('다시 싸우지 않는다', {v: r_[v] for v in ('pat', 'opn', 'down', 'grg', 'bk', 'vis', 'inv')}))
+                if c: late[tag] = c
+    ck(f'{name}: 패턴 {len(KEYS_)}, {n}틱마다 끊어도 다음 틱에 보이고 · 맞을 수 있고 · 스위치 1 · 판정과 날아가던 것이 없다', not bad, f'{len(bad)}곳: {dict(list(bad.items())[:6])}')
+    ck(f'{name}: {m}곳에서 오래 돌려도 남는 것이 없고 ' + ('다음 싸움이 처음 값으로 시작한다' if ends else '다시 싸운다'), not late, f'{len(late)}곳: {dict(list(late.items())[:5])}')
+    if skipped: note(f'{name}: 맞지 않는 동안의 {skipped}틱은 뺐다')
+    return w
 
 
-# ---------------------------------------------------------------- 싸움이 이어지는 길
-if 'skill' in PARTS:
-    w = World(); each(w, '베타 스킬', lambda w: strike(w, 40, 1, 0), wait=40)
-    if API.rig_real(): to(w, 'step', 30); n = len(w.ev); strike(w, 40, 1, 0); w.run(4); ck('스킬에 끊기면 stagger', 'stagger' in [e['n'] for e in w.ev[n:] if e['k'] == 'play'], [e['n'] for e in w.ev[n:] if e['k'] == 'play'])
-    to(w, 'step', 30); n = len(w.ev); strike(w, 40, 0, 0); w.run(10); ck('평타에는 끊기지 않는다', w.sc('#pat') == 1 and any(e['k'] == 'judge' for e in w.ev[n:]), w.sc('#pat')); step_works(w, '스킬'); w.errors()
-if 'down' in PARTS:
-    w = World(); far, up = [], []
-    def fly(w):
-        p0 = tuple(w.body.pos); strike(w, 40, 1, 1); w._p0 = p0
-    def rose(w):
-        b = w.body; far.append(math.hypot(b.pos[0] - w._p0[0], b.pos[2] - w._p0[2])); m = off(b.pos[0], b.pos[2]); n = 60
-        while not w.idle() and n < 260: w.tick(); n += 1
-        up.append(n)
-        w.again = w.sc('#kdRe'); w.sc('#kdRe', 'rdm', 0)          # 다시 넘어지기까지의 틱은 기다리지 않고 지운다(그 규칙은 아래에서 본다)
-        return {'경기장 밖': m} if m > RING else None if n < 200 else {'일어나지 않는다': n}
-    each(w, '넉다운', fly, after=rose); note(f'넉다운으로 날아간 거리 {min(far):.1f} ~ {max(far):.1f}칸, 다시 움직이기까지 {min(up)} ~ {max(up)}틱'); ck('넉다운: 60틱 안에 끝나지 않고 120틱 안에 일어난다', 55 <= max(up) <= 130, sorted(set(up))); ck('넉다운: 뒤로 날아간다(3 ~ 7칸)', far and all(3 <= x <= 7.5 for x in far), fmt(far))
-    if API.rig_real(): to(w, 'step', 30); n = len(w.ev); strike(w, 40, 1, 1); w.run(110); pl_ = [e['n'] for e in w.ev[n:] if e['k'] == 'play']; ck('넉다운의 클립 kd_fly → down → rise', [p for p in pl_ if p in ('kd_fly', 'down', 'rise')] == ['kd_fly', 'down', 'rise'], pl_)
-    n = w.sc('#kdRe'); p0 = tuple(w.body.pos); w.run(20); strike(w, 40, 1, 1); w.run(12); ck('넉다운: 일어난 지 얼마 안 되면 다시 넘어지지 않고 비틀거린다', n > 100 and w.sc('#kd') == 0 and math.dist(p0, w.body.pos) < 1.5, (n, w.sc('#kd'), math.dist(p0, w.body.pos))); w.sc('#kdRe', 'rdm', 0)
-    w.ready(z=MID[1] - RING + 5); strike(w, 40, 1, 1); w.run(100); b = w.body; ck('넉다운: 경기장 끝에서는 밖으로 나가지 않는다', off(b.pos[0], b.pos[2]) <= RING, tuple(b.pos)); step_works(w, '넉다운'); w.errors()
-if 'groggy' in PARTS:
-    w = World(); each(w, '그로기', lambda w: (w.B('bal', 1), w.fn('bal/hit', Ctx(w.body, tuple(w.body.pos), tuple(w.body.rot)), {'n': 1})), wait=40); step_works(w, '그로기'); w.errors()
+def tri_works(w, name):
+    r = w.play('tri', perfect('tri'), after=5); ck(f'{name}: 그 뒤에도 패턴이 제대로 돈다', r.hits == list(D['tri']['hits']) and r.tiers == [3] * 3 and r.opening() is not None, (r.hits, r.tiers, r.opening()))
 
 
-# ---------------------------------------------------------------- 싸움이 끝나는 길: 끝난 뒤 새 싸움을 시작해 본다
-def ending(name, do, wait=40, extra=60, chk=None):
-    w = World(); w.s.cache['rlk:flow/on_death'] = []          # 흐름(스토리의 칸)은 이 세계에 없다
-    bad = {}; n = 0
-    for i, k in enumerate(K):
-        for pt in when(k):
-            if not to(w, k, pt): bad[k, pt] = '시작하지 않는다'; continue
-            e0 = len(w.ev); do(w); n += 1; clean(w, e0, bad, (k, pt), wait=wait, extra=extra, gone=True)
-            if chk: x = chk(w); bad.update({(k, pt, 'x'): x} if x else {})
-            if w.sc('#mbOn', 'mb') != 0 or w.sc('#mbLive', 'mb') != 0: bad[k, pt, '끝'] = ('싸움이 끝나지 않았다', w.sc('#mbOn', 'mb'), w.sc('#mbLive', 'mb')); w = World(); continue
-            w.P('dead', 0); w.P('curHealth', HPMAX); w.pl.tags.add('player'); w.start(); w.to_fight(); w.lock(True); st = {x: w.sc(x) for x in ('#pat', '#opn', '#kd', '#gr', '#n', '#pf', '#sq', '#rh', '#wh', '#an') if w.sc(x)}
-            if st: bad[k, pt, '새 싸움'] = st
-            if w.s.sc('#btOn', 'tmp') != 1: bad[k, pt, '새 싸움 btOn'] = w.s.sc('#btOn', 'tmp')
-    ck(f'{name}: 패턴 {len(K)} × 세 틱 ({n}번), 아무것도 남지 않고 새 싸움이 처음 값으로 시작한다', n == 3 * len(K) and not bad, f'{len(bad)}곳: {dict(list(bad.items())[:5])}'); step_works(w, name); w.errors(); return w
+# ===================================================================================================== 부분들
+def p_self():
+    w = World(); w.ready(); w.begin('tri'); w.run(4); sn = w.snap(); a = [w.tick(f=i == 6) for i in range(60)]; ev = [(e['t'], e['k'], e['n']) for e in w.ev[-80:]]; w.back(sn); b = [w.tick(f=i == 6) for i in range(60)]; ck('담아 두기: 되돌려 다시 돌리면 같은 싸움이 된다', a == b and ev == [(e['t'], e['k'], e['n']) for e in w.ev[-80:]], next(((x, y) for x, y in zip(a, b) if x != y), '')); w.errors()
 
 
-if 'abort' in PARTS: ending('abort', lambda w: w.fn('boss/test/abort'))
-if 'death' in PARTS:
-    def die(w):          # 진짜 죽음(player/die)과 되살아남(player/on_respawn). 사망 화면의 걸음(마우스 · 돌아가기)은 sk/test_room 의 것이다
-        me = lambda: Ctx(w.pl, tuple(w.pl.pos), tuple(w.pl.rot)); w.fn('player/die', me()); w.run(3); w.on_pause = w.s.sc('#btOn', 'tmp'); w.run(20); w.dead = w.P('dead'); w.P('dead', 0); w.P('curHealth', HPMAX); w.fn('player/death/cleanup', me()); w.fn('player/on_respawn', me())
-    ending('플레이어의 사망', die, chk=lambda w: {'쓰러져 있는 동안 (btOn, dead)': (w.on_pause, w.dead)} if (w.on_pause, w.dead) != (1, 1) else None)
-if 'kill' in PARTS:
-    def kill(w): w.fn('boss/test/kill'); w.run(100)
-    w = World(); to(w, 'step', 30); e0 = len(w.ev); kill(w); bad = {}; clean(w, e0, bad, 'kill', gone=True); ck('boss/test/kill: 사망 연출 80틱 뒤 아무것도 남지 않는다', not bad and w.sc('#mbOn', 'mb') == 0, bad); w.errors()
-if 'floor' in PARTS:
-    def low(w): w.fl = None; strike(w, 9999); w.hp = w.B('mhpC'); w.tick(); w.pat_ = w.sc('#pat'); w.ph_ = w.sc('#ph'); w.b1 = w.s.sc('#btOn', 'tmp'); strike(w, 500); w.hp2 = w.B('mhpC'); w.fl = next((i for i in range(200) if w.body is None or not (w.tick() and w.body)), None)
-    def chk(w):
-        e = {}
-        if (w.hp, w.hp2) != (FLOOR, FLOOR): e['체력'] = (w.hp, w.hp2)
-        if w.pat_ != 0 or w.ph_ != API.PH['yield'] or w.b1 != 1: e['상태'] = (w.pat_, w.ph_, w.b1)
-        if w.fl is None or not 80 <= w.fl <= 110: e['끝나기까지'] = w.fl
-        return e
-    w = ending('바닥(60 %)', low, chk=chk)
-    w.ready(); w.B('bal', 1); w.fn('bal/hit', Ctx(w.body, tuple(w.body.pos), tuple(w.body.rot)), {'n': 1}); w.run(30); strike(w, 9999); hp = w.B('mhpC'); n = next((i for i in range(260) if w.body is None or not (w.tick() and w.body)), None); ck('바닥: 그로기 동안 닿아도 넘친 피해는 버려지고 싸움이 끝난다', hp == FLOOR and n is not None, (hp, n))
-    w = World(); w.ready(); strike(w, 40, 1, 1); w.run(15); strike(w, 9999); hp = w.B('mhpC'); n = next((i for i in range(260) if w.body is None or not (w.tick() and w.body)), None); ck('바닥: 넘어져 있는 동안 닿아도 같다', hp == FLOOR and n is not None, (hp, n))
-    w = World(); w.ready(); strike(w, 9999); n = len(w.ev); w.run(95); pl_ = [e['n'] for e in w.ev[n:] if e['k'] == 'play']; ck('바닥: 클립 yield 하나, 이긴 것으로 치지 않는다(단계 그대로)', (pl_ == ['yield'] or not API.rig_real()) and w.sc('#flSt', 'fl') != 7, (pl_, w.sc('#flSt', 'fl')))
+def skill():
+    w = way_part('skill')
+    if 'tri' in KEYS_: w.ready(); w.begin('tri'); w.run(9); strike(w, 40); w.run(12); ck('평타에는 끊기지 않는다', w.sc('#pat') == D['tri']['tid'] and any(e['k'] == 'judge' for e in w.ev[-60:]), w.sc('#pat')); tri_works(w, '스킬')
+    w.errors()
+
+
+def down():
+    w = way_part('down'); far, up, clips = [], [], []
+    for key, pt in (('tri', 10), ('stab', 32), ('wave', 20), ('pass', 26), ('cast', 12)):
+        if key not in KEYS_: continue
+        w.ready(START[key], wait=2); w.begin(key)
+        while w.sc('#pt') < pt: w.face(); w.tick()
+        p0, n, e0 = tuple(w.body.pos), 0, len(w.ev); strike(w, 40, skill=1, down=1); w.sc('#kdRe', 'rdm', 0); w.tick()
+        while not w.idle() and n < 200: w.tick(); n += 1
+        far.append(math.hypot(w.body.pos[0] - p0[0], w.body.pos[2] - p0[2])); up.append(n); clips.append([c for c in (e['n'] for e in w.ev[e0:] if e['k'] == 'play') if c in ('kd_fly', 'down', 'rise')])
+    if far:
+        ck('넉다운: 3 ~ 7.5칸 뒤로 날아가고 55 ~ 130틱 안에 일어난다', all(3 <= x <= 7.5 for x in far) and all(55 <= x <= 130 for x in up), (fmt(far), up)); ck('넉다운의 클립 kd_fly → down → rise', all(c == ['kd_fly', 'down', 'rise'] for c in clips), clips)
+        n = w.sc('#kdRe'); p0 = tuple(w.body.pos); w.run(20); strike(w, 40, skill=1, down=1); w.run(12); ck('넉다운: 일어난 지 얼마 안 되면 다시 넘어지지 않고 비틀거린다', n > 100 and w.sc('#kd') == 0 and math.dist(p0, w.body.pos) < 1.5, (n, w.sc('#kd'), math.dist(p0, w.body.pos))); w.sc('#kdRe', 'rdm', 0)
+        w.ready(z=MID[1] - RING + 5); strike(w, 40, skill=1, down=1); w.run(100); ck('넉다운: 경기장 끝에서는 밖으로 나가지 않는다', off(w.body.pos[0], w.body.pos[2]) <= RING, tuple(w.body.pos)); tri_works(w, '넉다운')
+    w.errors()
+
+
+def groggy(): w = way_part('groggy'); tri_works(w, '그로기') if 'tri' in KEYS_ else None; w.errors()
+def leave(): w = way_part('leave'); tri_works(w, '돌아온 뒤') if 'tri' in KEYS_ else None; w.errors()
+def death(): way_part('death').errors()
+def abort(): way_part('abort').errors()
+def kill(): way_part('kill').errors()
+def reload():
+    w = way_part('reload'); w.ready(); cut_reload(w); w.run(5); n = sum(e.alive and API.TAGS['part'] in e.tags for e in w.s.ents); ck('/reload 뒤에 부품이 한 벌만 다시 선다', n in (len(API.PARTS), len(API.PARTS) + 1), n); tri_works(w, '/reload'); w.errors()
+
+
+def floor(): way_part('floor').errors()
+
+
+def knee():
+    for name, make in (('그로기 동안', lambda w: (cut_groggy(w), w.run(30))), ('넘어져 있는 동안', lambda w: (strike(w, 40, skill=1, down=1), w.run(15))), ('순간이동 중', lambda w: (w.test(98), w.run(4)))):
+        w = World(); w.ready(); make(w); cut_floor(w); hp = w.B('mhpC'); n = next((i for i in range(260) if w.body is None or not (w.tick() and w.body)), None); ck(f'바닥: {name} 닿아도 넘친 피해는 버려지고 싸움이 끝난다', hp == FLOOR and n is not None, (hp, n))
+    w = World(); w.ready(); strike(w, 9999); n = len(w.ev); w.run(95); pl_ = [e['n'] for e in w.ev[n:] if e['k'] == 'play']; ck('바닥: 클립 yield 하나, 이긴 것으로 치지 않는다(단계 그대로)', pl_ == ['yield'] and w.sc('#flSt', 'fl') != 7, (pl_, w.sc('#flSt', 'fl')))
     # 스토리의 싸움(#flBs fl 1, 시험의 시작이 아니다): 무릎 꿇은 채 70틱에 화면이 어두워지고, 90틱에 예약한 끝은 거두는 일까지 flow/door/won 의 것이다. 흐름은 이 세계에 없으므로 불린 것만 본다
     w = World(); [w.s.cache.__setitem__(f'rlk:flow/door/{x}', []) for x in ('fade', 'won')]; w.ready(); w.sc('#flBs', 'fl', 1); w.sc('#mbTest', 'mb', 0); seen = []; c0 = w.s.call
     def spy(fid, c, macro=None): seen.append((w.sc('#yt'), fid[4:])) if fid in ('rlk:flow/door/fade', 'rlk:flow/door/won', 'rlk:mboss/cleanup') else None; return c0(fid, c, macro)
     w.s.call = spy; strike(w, 9999); w.run(100); ck('바닥: 스토리에서는 flow/door 의 fade(70틱)와 won(91틱)을 한 번씩 부르고 스스로 거두지 않는다', seen == [(70, 'flow/door/fade'), (91, 'flow/door/won')] and w.body is not None, seen)
-    w.fn('mboss/cleanup'); w.sc('#flBs', 'fl', 0); ck('바닥: 그 뒤에 거두면 남는 것이 없다', w.body is None and not w.left(), w.left())
-if 'leave' in PARTS:          # 나갔다가 돌아온다: 멈춘 동안 아무것도 오지 않고, 돌아오면 싸움이 이어진다
-    w = World(); bad = {}
-    for k in K:
-        for pt in when(k):
-            if not to(w, k, pt): bad[k, pt] = '시작하지 않는다'; continue
-            e0 = len(w.ev); w.pl.tags.discard('player'); t = w.s.t; [w.s.cmd(split('function rlk:mboss/main'), C0) for _ in range(3)]; on = w.s.sc('#btOn', 'tmp'); left = [x for x in w.left() if 'rlk_mb_hz' in x]; w.pl.tags.add('player'); w.run(150); e = {}
-            if on != 1: e['btOn'] = on
-            if w.sc('#pat') and w.sc('#pat') == D[k]['tid'] and w.sc('#pt') == pt: e['멈춘 채'] = w.sc('#pt')
-            w.lock(True); n = next((i for i in range(200) if w.idle() or not w.tick()), None)
-            if n is None or w.left() or w.s.sc('#btOn', 'tmp') != 1: e['뒤'] = (n, w.left(), w.s.sc('#btOn', 'tmp'))
-            if e: bad[k, pt] = e
-    ck('나갔다 돌아옴: 멈춘 동안 스위치는 1, 돌아온 뒤 싸움이 이어지고 남는 것이 없다', not bad, dict(list(bad.items())[:5])); step_works(w, '돌아온 뒤'); w.errors()
-if 'reload' in PARTS:
-    def rel_(w):
-        s = w.s
-        for e in s.ents:
-            if e.alive and 'rlk_mb_aux' in e.tags: e.alive = False          # load 가 부르는 mboss/init 은 보조 엔티티를 지운다
-        s.ents = [e for e in s.ents if e.alive]; s.sched.clear(); b = w.body; w.fn('mboss/reload', Ctx(b, tuple(b.pos), tuple(b.rot)))
-    w = World(); each(w, '/reload', rel_, wait=40)
-    n = sum(e.alive and 'rlk_rd_part' in e.tags for e in w.s.ents); ck('/reload 뒤에 부품이 한 벌만 다시 선다', not API.rig_real() or n in (15, 16), n); step_works(w, '/reload'); w.errors()
-if 'uninstall' in PARTS:
-    bad = {}
-    for k in K if ONLY else ('step', 'fall', 'ankle2', 'drag'):
-        w = World(); to(w, k, when(k)[1]); w.fn('mboss/uninstall', C0); s = w.s; o = {x for _, x in s.scores if x.startswith('rd')}; tg = [t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_rd_') or t.startswith('rlk_mb_b')]
-        if o or tg or s.storage.get('rlk:rdm') or w.scheds() or s.sc('#btOn', 'tmp') != 1: bad[k] = (sorted(o), tg[:4], bool(s.storage.get('rlk:rdm')), w.scheds(), s.sc('#btOn', 'tmp'))
-    ck('uninstall: 점수판 · 태그 · 저장소 · 예약이 남지 않는다', not bad, bad)
+    w.fn('mboss/cleanup'); w.sc('#flBs', 'fl', 0); ck('바닥: 그 뒤에 거두면 남는 것이 없다', w.body is None and not w.left(), w.left()); w.errors()
+
+
+def uninstall():
+    bad = {}; w = World()
+    for key in KEYS_:
+        fr = film(w, key, far=True)
+        for r, sn in fr[2::9]:
+            w.back(sn); w.fn('mboss/uninstall', C0); s = w.s; o = {x for _, x in s.scores if x.startswith('rd') and x != 'rd'}; tg = [t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_rd_') or t.startswith('rlk_mb_b') or t == 'rlk_mb_inv']
+            if o or tg or s.storage.get('rlk:rdm') or w.scheds() or s.sc('#btOn', 'tmp') != 1: bad[key, r['pt']] = (sorted(o), tg[:4], bool(s.storage.get('rlk:rdm')), w.scheds(), s.sc('#btOn', 'tmp'))
+    ck('uninstall: 언제 지워도 점수판 · 태그 · 저장소 · 예약이 남지 않는다', not bad, (len(bad), dict(list(bad.items())[:4]))); w.errors()
     w = World(boss='scarlet', ready=False); w.fn('mboss/uninstall', C0); ck('라이덴이 한 번도 나오지 않은 월드의 uninstall 도 탈이 없다', not w.s.errors, w.s.errors)
 
 
-# ---------------------------------------------------------------- 라이덴 다음의 홍련 · 홍련 다음의 라이덴
-if 'next' in PARTS:
-    reg = json.loads((DP / 'tools/mboss_registry.json').read_text(encoding='utf-8')); hr = reg['arenas'][next(b['arena'] for b in reg['boss'] if b['id'] == 'scarlet')]          # 홍련은 제 경기장에 선다
+def next_():
+    hr = REG['arenas'][next(b['arena'] for b in REG['boss'] if b['id'] == 'scarlet')]          # 홍련은 제 경기장에 선다
     def hers(w, n=30):
         """홍련이 선 뒤 싸움으로 넘기고 n 틱: 그녀의 점수 · 몸 · 태그의 수"""
         s = w.s; w.start('scarlet')
@@ -165,12 +179,13 @@ if 'next' in PARTS:
         b = w.body; skip = {'#clk', '#rec', '#ai_mv', '#ai_t', '#ai_sd'}; sc = {k[0]: v for k, v in s.scores.items() if k[1] == 'hr' and isinstance(k[0], str) and v is not None and k[0] not in skip}
         mb = {k: w.sc(k, 'mb') for k in ('#mbId', '#mbSt', '#mbOn', '#mbLive', '#mbFloor', '#mbNpOwn', '#mbBalOff', '#mbBarOff', '#mbCine', '#mbNoLeash', '#mbPause')}
         return dict(hr=sc, mb=mb, on=s.sc('#btOn', 'tmp'), bal=w.B('bal'), body=sorted(t for t in b.tags), parts=sorted(t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_hr_') and not t.startswith('rlk_hr_fx')), rd=[t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_rd_')])
-    def fresh():
-        """라이덴이 나온 적 없는 세계의 홍련"""
-        w = World(boss='scarlet', ready=False); w.fn('mboss/cleanup', C0); w.run(5); return hers(w)
-    base = fresh(); w = World(); w.play('step', perfect('step'), after=5); to(w, 'back', 60); w.fn('boss/test/abort'); w.run(40); got = hers(w)
+    def fresh(): w = World(boss='scarlet', ready=False); w.fn('mboss/cleanup', C0); w.run(5); return hers(w)          # 라이덴이 나온 적 없는 세계의 홍련
+    base = fresh(); w = World(); w.play('tri', perfect('tri'), after=5); w.ready(START['pass'], wait=2); w.begin('pass'); w.run(19); w.fn('boss/test/abort'); w.run(40); got = hers(w)
     diff = {k: ({x: (base[k].get(x), got[k].get(x)) for x in set(base[k]) | set(got[k]) if base[k].get(x) != got[k].get(x)} if isinstance(base[k], dict) else (base[k], got[k])) for k in base if base[k] != got[k]}
     ck('라이덴 다음의 홍련전은 처음부터 홍련만 있던 세계와 같은 값으로 시작한다', not diff, str(diff)[:600]); ck('홍련전에 라이덴의 태그가 없다', not got['rd'], got['rd'][:5])
     s = w.s; H.heal(s); H.start_pattern(s, 1); n0 = len(w.ev); w.run(60); j = [e for e in w.ev[n0:] if e['k'] == 'judge']; ck('홍련의 첫 패턴(a1)이 돈다', len(j) >= 1, j)
-    w.fn('boss/test/abort'); w.run(40); w.start(); w.to_fight(); w.lock(True); step_works(w, '홍련 다음의 라이덴'); w.errors()
+    w.fn('boss/test/abort'); w.run(40); w.start(); w.to_fight(); w.lock(True); tri_works(w, '홍련 다음의 라이덴'); w.errors()
+
+
+for part in PARTS: {'self': p_self, 'next': next_}.get(part, globals().get(part))()
 done()

@@ -19,14 +19,15 @@ execute unless entity @s[gamemode=spectator] run gamemode spectator @s
 # advancement arms it for this tick: its reward mboss/cam/post spectates again in the same server tick.
 advancement revoke @s only rlk:mboss/cam_post
 # A movement key held (a client that is not on the camera could fly with it): the camera is re-sent for real on the
-# first tick and then every fourth tick of the press (mboss/cam/post). Shift needs nothing here: the game itself takes the
-# camera away and post gives it back, every tick.
+# first tick and then every fourth tick of the press (mboss/cam/post). F and SPACE are the jump and the sneak input
+# (player/key/tick: #kJ, #kN). While the sneak input is held the game itself takes the camera away and post gives it back, every tick.
 scoreboard players set #mbCamK mb 0
 execute if predicate rlk:in_f run scoreboard players set #mbCamK mb 1
 execute if predicate rlk:in_b run scoreboard players set #mbCamK mb 1
 execute if predicate rlk:in_l run scoreboard players set #mbCamK mb 1
 execute if predicate rlk:in_r run scoreboard players set #mbCamK mb 1
-execute if predicate rlk:in_jump run scoreboard players set #mbCamK mb 1
+execute if score #kJ view matches 1 run scoreboard players set #mbCamK mb 1
+execute if score #kN view matches 1 run scoreboard players set #mbCamK mb 1
 execute if score #mbCamK mb matches 0 run scoreboard players set #mbCamIn mb 0
 execute if score #mbCamK mb matches 1 run scoreboard players add #mbCamIn mb 1
 execute if score #mbCamIn mb matches 5.. run scoreboard players set #mbCamIn mb 1

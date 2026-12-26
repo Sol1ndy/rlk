@@ -15,5 +15,5 @@ execute as @e[type=minecraft:text_display,tag=rlk_skf_r] run rotate @s ~ 0
 execute as @e[type=minecraft:text_display,tag=rlk_skf_b] run ride @s mount @e[type=minecraft:mannequin,tag=rlk_av,limit=1]
 execute as @e[type=minecraft:text_display,tag=rlk_skf_r] run data merge entity @s {teleport_duration:1}
 tag @e[type=minecraft:text_display,tag=rlk_skf_r] remove rlk_skf_r
-playsound minecraft:block.respawn_anchor.charge player @a[tag=player] ~ ~1 ~ 0.4 1.8
-playsound minecraft:entity.lightning_bolt.impact player @a[tag=player] ~ ~1 ~ 0.15 1.9
+playsound minecraft:block.respawn_anchor.charge player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.4 1.8
+playsound minecraft:entity.lightning_bolt.impact player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.15 1.9

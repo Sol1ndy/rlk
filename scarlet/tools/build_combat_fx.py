@@ -249,6 +249,9 @@ LIVES = {
     'bar': [ev(1, 11.6, 0.40, dur=5), ev(6, 3.4, 0.30, dur=2)],
     'star': [ev(1, 2.9, dur=1), ev(2, 2.6, pic='p_star_1', roll=24), ev(3, 2.45, dur=1, roll=20), ev(4, 2.2, pic='p_star_0', roll=-37), ev(5, 0.7, dur=1, roll=-30)],
     'sparks': [ev(1, 3.5, dur=1), ev(2, 4.0, pic='p_sparks_1', dur=2), ev(4, 4.5, pic='p_sparks_2', dur=2), ev(6, 5.0, pic='p_sparks_3', dur=3)],
+    # the same inside a run of quick blows (player/def/beat/start_p: #btSm cb 1): small and short, the next blow is five ticks away
+    'starlet': [ev(1, 1.7, dur=1), ev(2, 1.5, pic='p_star_1', roll=24), ev(3, 0.5, dur=1, roll=20)],
+    'grains': [ev(1, 2.0, dur=1), ev(2, 2.4, pic='p_sparks_1', dur=1), ev(3, 2.8, pic='p_sparks_2', dur=2)],
     'still': [ev(1, alpha=-90)],                  # lightning: each shape full for a tick, weaker for the next (it crackles)
     # her tells
     'y_ring': [ev(1, RING, dur=3, roll=24), ev(4, RING * 1.05, pic='y_ring_1', dur=3, roll=38, left=4),
@@ -363,6 +366,8 @@ def light_files():
     out['p_light'] = ['# The light of a perfect parry at the point of contact, tick 0: the bar of light across the picture (over everything, as a lens draws it), the star,',
                       '# the grains that fly off.',
                       *light('p_bar', 'bar', 8, 8.0, 0.92, see=True), *light('p_star_0', 'star', 6, 2.3, z=0.1), *light('p_sparks_0', 'sparks', 9, 3.0, z=0.05, see=True)]     # see: a card that writes depth cuts dark holes into her light behind it
+    out['p_light_s'] = ['# The small light of a perfect parry inside a run of quick blows (#btSm cb 1): the star and the grains, small and short, no bar across the picture.',
+                        *light('p_star_0', 'starlet', 4, 1.3, z=0.1), *light('p_sparks_0', 'grains', 5, 1.6, z=0.05, see=True)]
     bolts = ['# The lightning after a perfect parry, a new shape every other tick of 6..14 (#btA cb): over the ground at the avatar\'s feet; through the point of contact',
              '# (here), then smaller and beside it, and small on the attacker. Once the star of the next blow stands (#btCue cb: rlk:boss/scarlet/fx/p/glint {c:2}',
              '# sets it and takes away what is in the air) the air stays clear: the star is as golden as the lightning.']

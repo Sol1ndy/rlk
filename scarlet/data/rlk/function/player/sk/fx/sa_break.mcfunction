@@ -5,6 +5,6 @@ summon minecraft:text_display ^ ^1.1 ^-0.02 {Tags:["rlk_sk_fx","rlk_skg0","rlk_s
 summon minecraft:text_display ~ ~ ~ {Tags:["rlk_sk_fx","rlk_skf_t","rlk_skg0","rlk_skk4"],billboard:"fixed",teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]},transformation:{translation:[0.0044f,0.9f,0f],left_rotation:[0f,0.7071f,0.7071f,0f],scale:[0.35f,0.35f,0.35f],right_rotation:[0f,0f,0f,1f]}}
 tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
-playsound minecraft:block.glass.break player @a[tag=player] ~ ~1 ~ 0.8 1.2
-playsound minecraft:item.shield.break player @a[tag=player] ~ ~1 ~ 0.5 1.4
-playsound minecraft:entity.player.attack.crit player @a[tag=player] ~ ~1 ~ 0.5 0.8
+playsound minecraft:block.glass.break player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.8 1.2
+playsound minecraft:item.shield.break player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.5 1.4
+playsound minecraft:entity.player.attack.crit player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.5 0.8

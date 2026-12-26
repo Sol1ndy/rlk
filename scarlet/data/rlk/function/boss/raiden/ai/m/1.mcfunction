@@ -1,3 +1,3 @@
-# 걸음을 바꾼다(@s = 몸): walk
+# 걸음을 바꾼다(@s = 몸): side_l
 scoreboard players set #mv rdm 1
-function rlk:boss/raiden/rig/play/walk
+function rlk:boss/raiden/rig/play/side_l

@@ -2,7 +2,8 @@
 # The last line of player/tick: the avatar has moved and the actions of this tick are known.
 # (the death motion has the rig: char/motion/death/run)
 execute if score @s dmOn matches 1 run return 0
-execute if score @s dead matches 1 run return run function rlk:char/motion/cleanup
+# (on the stage of the skill screen the player is dead for all the others, the avatar is not: settings/room/sk/on)
+execute if score @s dead matches 1 unless entity @s[tag=rlk_shw] run return run function rlk:char/motion/cleanup
 # no avatar: developer mode
 execute unless entity @e[type=minecraft:mannequin,tag=rlk_av,limit=1] run return run function rlk:char/motion/cleanup
 execute unless entity 524c4b50-4d52-4947-8000-000000000001 run function rlk:char/motion/spawn

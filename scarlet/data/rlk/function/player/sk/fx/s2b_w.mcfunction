@@ -5,5 +5,5 @@ summon minecraft:text_display ~ ~ ~ {Tags:["rlk_sk_fx","rlk_skf_t","rlk_skg5","r
 summon minecraft:text_display ^-0.61 ^0.9 ^-0.24 {Tags:["rlk_sk_fx","rlk_skg5","rlk_skk46"],billboard:"center",teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]},transformation:{translation:[-0.0094f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.75f,0.75f,0.75f],right_rotation:[0f,0f,0f,1f]}}
 tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
-playsound minecraft:item.armor.equip_chain player @a[tag=player] ~ ~1 ~ 0.35 1.5
-playsound minecraft:block.respawn_anchor.charge player @a[tag=player] ~ ~1 ~ 0.2 2
+playsound minecraft:item.armor.equip_chain player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.35 1.5
+playsound minecraft:block.respawn_anchor.charge player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.2 2

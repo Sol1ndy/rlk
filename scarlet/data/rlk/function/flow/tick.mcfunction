@@ -37,9 +37,11 @@ execute if score #flCl fl matches 1.. run function rlk:flow/clear/tick
 execute if score #flLk fl matches 1 run function rlk:flow/arena/look_done
 # 옛 판의 경기장을 새 판으로 다시 짓는 일이 끝나지 않았으면(청크를 기다리다 그만둔 때) 1초마다 다시
 execute if score #flRn fl matches 1 if score #flTk fl matches 13 run function rlk:flow/arena/renew
+# 길에서 홍련이 한 말(flow/ls)의 「[ 여기 ]」 는 채팅에 남아 언제든 눌린다: 말한 뒤로 싸움(단계 6) 밖에서는 누를 때 뜨는 바닐라의 답을 꺼 둔다. 끄는 것은 60초씩이므로(settings/quiet) 30초마다 다시
+execute if score #lsD fl matches 9 if score #flSt fl matches 4..5 unless score #setQ tmp matches 600.. run function rlk:settings/hush
 # 이야기: 검은 화면 아래에서 먼 자리로 옮기는 동안(먼 이동도 그 안에서 기다린다)
 execute if score #opP fl matches 1.. run return run function rlk:flow/op/black/tick
-# 먼 이동(flow/go)을 기다리는 동안은 공터 · 입구 · 수련 검객이 쉰다(플레이어가 아직 옛 자리에 있음)
+# 먼 이동(flow/go)을 기다리는 동안은 공터 · 입구 · 길의 적이 쉰다(플레이어가 아직 옛 자리에 있음)
 execute if score #flGo fl matches 1 run return run function rlk:flow/go_tick
 # 이야기: 오프닝(설정 · 장면 a · b). 장면이 도는 동안(rlk:story/**)은 공터 · 입구 · 동행이 쉰다
 execute if score #flSy fl matches 1..3 run return run function rlk:flow/op/tick
@@ -48,18 +50,16 @@ execute if score #stOn st matches 1 run return 0
 execute if score #flRp fl matches 1 if score #flTk fl matches 17 unless score #flRn fl matches 1 unless score #spOn mb matches 1 unless score #mbLive mb matches 1 run function rlk:flow/arena/plane
 # 함께 걷는 홍련(플레이어가 쓰러지는 동안에도 서 있다. 사망 공간 · 흰 방에 가 있는 동안은 쉰다: 그녀는 있던 데 있다)
 execute if score #flSy fl matches 4..6 unless score #flSt fl matches 6.. if entity @a[tag=player,limit=1] unless entity @a[tag=player,scores={dthP=2..},limit=1] run function rlk:flow/cp/tick
-# 여기부터 살아 있는 플레이어가 있을 때만(사망 연출 중이면 공터 · 입구 · 수련 검객이 쉰다)
+# 여기부터 살아 있는 플레이어가 있을 때만(사망 연출 중이면 공터 · 입구 · 길의 적이 쉰다)
 execute unless entity @a[tag=player,scores={dead=0},limit=1] run return 0
+# 길에서 홍련이 채팅으로 하는 조작법의 말. 공터보다 먼저다: 그 공터의 줄이 남은 동안 적이 기다린다(#lsH). 흰 방에 가 있는 동안은 쉰다
+execute if score #flSy fl matches 4 if score #flSt fl matches 1..4 as @a[tag=player,scores={dead=0},limit=1] unless score @s dthP matches 1.. at @s run function rlk:flow/ls/tick
 execute if score #flSt fl matches 1..4 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/zone/tick
 # 단계 5: 일심정토로 통하는 문이 서 있는 동안은 그 문 앞, 걷힌 뒤(이야기 9)는 홍련의 경기장 입구
 execute if score #flSt fl matches 5 if score #flSy fl matches 4..6 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/door/tick
 execute if score #flSt fl matches 5 if score #flSy fl matches 8 run function rlk:flow/door/after
 execute if score #flSt fl matches 5 if score #flSy fl matches 9 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/arena/tick
 execute if score #flSt fl matches 7 if score #flCl fl matches 0 run function rlk:flow/arena/after with storage rlk:field map.arena.respawn
-# 길에서 하나씩 뜨는 수업(표 flow/ls/table 에 줄이 있을 때만)
-execute if score #lsAny fl matches 1 if score #flSy fl matches 4 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/ls/tick
-# 수련 검객(움직이지 않고 정해진 박자로 벤다): 박자(퍼펙트 패링 · 닷지)가 세계를 멈춘 틱에는 쉰다(README 8절)
-execute unless score #btHold cb matches 1 as @e[tag=rlk_fl_tr] at @s run function rlk:flow/tr/tick
-# 추격 좀비: 쫓다가 가까이 오면 멈춰 같은 박자로 벤다(flow/tr/ch). 한 번에 하나씩: #flChT = 다음 좀비가 벨 수 있을 때까지의 틱
-execute if score #flChT fl matches 1.. unless score #btHold cb matches 1 run scoreboard players remove #flChT fl 1
+# 길의 적: 쫓아와 앞에 서고(flow/tr/ch), 차례가 온 하나가 정해진 박자로 벤다(flow/tr/turn). 박자(퍼펙트 패링 · 닷지)가 세계를 멈춘 틱에는 쉰다(README 8절)
 execute unless score #btHold cb matches 1 as @e[tag=rlk_fl_ch] at @s run function rlk:flow/tr/ch
+execute if score #flZs fl matches 1 unless score #btHold cb matches 1 run function rlk:flow/tr/turn

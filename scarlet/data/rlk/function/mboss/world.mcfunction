@@ -17,6 +17,8 @@ execute if score #mbRj mb matches 1.. unless score #mbSt mb matches 2 run scoreb
 execute if score #mbRj mb matches 1.. run scoreboard players remove #mbRj mb 1
 execute if score #mbP mb matches 1 run return run function rlk:mboss/pause_tick
 execute if score #mbPause mb matches 1 run function rlk:mboss/resume
+# a request of the module's tick, for this tick only: an attack runs (mboss/quick)
+scoreboard players set #mbQk mb 0
 # special fights (#mbMode 1): the arena's out of bounds (world_cm_pre); after the module tick the music clock (world_cm_post)
 execute if score #mbMode mb matches 1 run function rlk:mboss/world_cm_pre
 execute if score #mbMvOn mb matches 1 run function rlk:mboss/mv/all
@@ -24,5 +26,7 @@ execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rl
 execute if score #mbMode mb matches 1 run function rlk:mboss/world_cm_post
 execute if score #mbHzOn mb matches 1 run function rlk:mboss/hz/all
 execute if score #mbPlOn mb matches 1 run function rlk:mboss/pull/all
+# the attacks run so many percent faster than the tables of the modules (diff/apply)
+execute if score #qk opt matches 1.. run function rlk:mboss/quick
 # hr FN-f: while the module keeps the bars off (#mbBarOff 1: mboss/bars_off, until mboss/bars_on) they are not redrawn
 execute if score #mbSt mb matches 0..1 unless score #mbBarOff mb matches 1 as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run function rlk:mboss/bars

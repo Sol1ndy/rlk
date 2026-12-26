@@ -217,7 +217,10 @@ def build(W, ctx):
                fn('core/fight'), api.rig('tick'),
                # round W (lane WB): the blade's trail cards that ride her model, to it (blade.RIDE_CMD: the rig's root part); 12-22f:
                # the new ones glide with it from now on (blade.SEAT_CMD)
-               B.RIDE_CMD, B.SEAT_CMD])
+               B.RIDE_CMD, B.SEAT_CMD,
+               # 패턴의 빠르기(mboss/quick): 공격이 도는 틱마다 청한다. 리그가 감춰진 동안은 모으기만(2)
+               f'execute if score #pat {OBJ} matches 1.. run scoreboard players set #mbQk mb 1',
+               'execute if score #mbQk mb matches 1 if score @s hrRigS matches 1 run scoreboard players set #mbQk mb 2'])
     amb1, amb2 = K.p('ambient_p1'), K.p('ambient_p2')
     w('core/fight', [
         '# One fight tick (@s = body): the module clock, the look requests, the floor, the state of the phase, the arena ambience,',

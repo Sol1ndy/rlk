@@ -27,6 +27,8 @@ execute if score #btK cb matches 1.. run function rlk:player/def/beat/clock
 scoreboard players operation #now cb -= #btAdj cb
 # 베타 스킬의 이펙트: 나이와 그림 바꾸기(박자가 세계를 멈춘 틱에는 스스로 선다). 이 틱에 새로 생기는 이펙트보다 먼저
 execute if entity @e[type=minecraft:text_display,tag=rlk_sk_fx,limit=1] run function rlk:player/sk/fx/tick
+# 키의 층: F(패링 · 막기)와 SPACE 가 눌려 있는지 · 이 틱에 새로 눌렸는지. 입력을 읽는 모든 줄보다 먼저
+execute as @a[tag=player] at @s run function rlk:player/key/tick
 execute as @a[tag=player] at @s run function rlk:player/def/input
 execute store success score #dgOpen cb if score #now cb <= #dgEnd cb
 # 창이 끝난 다음 틱에 시작 자리 상자를 지운다(그 틱을 놓쳤어도 지울 때까지: player/def/box_end)
@@ -47,7 +49,7 @@ execute as @a[tag=player,scores={rlkSet=1..}] at @s run function rlk:settings/cl
 execute if score #setQ tmp matches 1.. run function rlk:settings/quiet
 execute if score #wdOn tmp matches 1.. as @a[tag=player] at @s run function rlk:settings/room/tick
 
-# 흐름(flow/tick): 맵 짓기 대기 · 처음 자리 · 공터(관문 · 자리 표시 몹 · 안내 글) · 수련 검객의 타격 · 경기장 입구 · 홍련전 감시 · 클리어.
+# 흐름(flow/tick): 맵 짓기 대기 · 처음 자리 · 공터(관문 · 자리 표시 몹 · 안내 글) · 길의 적의 타격 · 경기장 입구 · 홍련전 감시 · 클리어.
 # 몹 처리보다 먼저: 이번 틱에 소환한 자리 표시 몹이 바로 아래 줄에서 팩의 몹이 된다(mob/setup)
 function rlk:flow/tick
 

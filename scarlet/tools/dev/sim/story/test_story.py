@@ -27,7 +27,7 @@ split = mcsim.split = lambda s: list(_split(s))              # (a line is read o
 ONLY = ARGS[ARGS.index('--only') + 1].split(',') if '--only' in ARGS else [n for n in 'abdge' if n in api.SCENES]
 PARTS = [a for a in ARGS if a in ('static', 'scenes', 'skip', 'slow', 'breaks')] or ['static', 'scenes', 'skip', 'slow', 'breaks']
 OK = []
-RIGS = {'av': ('rlk_cine_part', 11), 'hr': ('rlk_hr_part', 30), 'rd': ('rlk_rd_part', 16)}      # a figure's displays: their tag, how many
+RIGS = {'av': ('rlk_cine_part', 11), 'hr': ('rlk_hr_part', 30), 'rd': ('rlk_rd_part', 17)}      # a figure's displays: their tag, how many (라이덴: the last one is the lightning on her weapon)
 MINE = ('rlk_st_', 'rlk_cine_', 'rlk_mb_cam')                # the tags of what a scene brings
 RIGGED = {'rlk_hr_part', 'rlk_rd_part', 'rlk_hr_anchor'}      # ... and of the two rigs, which the fights use as well
 

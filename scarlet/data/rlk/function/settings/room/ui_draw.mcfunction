@@ -1,6 +1,7 @@
 # 흰 방에 놓이는 것 (@s = 플레이어; settings/room/enter, 밖에서 지워졌으면 settings/room/p2). 벽 · 바닥 · 이름 · 화살표 · × 는 모두 안감 한 장의 그림이다(리소스팩의
 # 셰이더 studio.glsl, tools/build_skin_room.py; 상태는 settings/room/say). 스킨 셋은 디스플레이 하나씩: 모두 120.5 196.9421 7.5 에 있고 자리 · 크기 · 돌아간 각도는
 # transformation 으로만 정한다(옷걸이를 밀듯 넘길 때 틱 사이가 이어진다). brightness 의 두 수가 셰이더에게 무엇인지 알린다: 11 5 스킨, 12 5 안감
+execute if score #wdM tmp matches 2 run return run function rlk:settings/room/sk/draw
 kill @e[tag=rlk_wd]
 kill @e[tag=rlk_ptr]
 execute in minecraft:overworld run summon minecraft:item_display 120.5 195.5 5.5 {Tags:["rlk_wd","rlk_wd_bg"],item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:skin/room"}},item_display:"none",brightness:{sky:12,block:5},view_range:4f,transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[12.98f,12.98f,8.98f],right_rotation:[0f,0f,0f,1f]}}

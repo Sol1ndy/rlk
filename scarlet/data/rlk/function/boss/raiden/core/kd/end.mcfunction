@@ -3,7 +3,6 @@ scoreboard players set #kd rdm 0
 scoreboard players set #kdm rdm 0
 scoreboard players set #kdRe rdm 240
 function rlk:boss/raiden/core/ev0
-scoreboard players set #gr rdm 0
 scoreboard players set #rec rdm 12
 scoreboard players set #stg rdm 0
 scoreboard players set #mv rdm -1

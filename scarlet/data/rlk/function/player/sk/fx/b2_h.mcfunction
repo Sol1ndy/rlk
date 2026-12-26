@@ -23,11 +23,11 @@ execute as @e[type=minecraft:text_display,tag=rlk_skf_l] at @s unless entity @s[
 tag @e[type=minecraft:text_display,tag=rlk_skf_l] remove rlk_skf_l
 particle minecraft:dust{color:[1f,0.36f,0.2f],scale:1.3f} ^ ^0.4 ^1.9 1.6 0.4 1.6 0.2 40 force @a[tag=player]
 particle minecraft:block{block_state:"minecraft:pink_petals"} ^ ^0.3 ^1.9 1.2 0.3 1.2 0.35 60 force @a[tag=player]
-playsound minecraft:entity.generic.explode player @a[tag=player] ~ ~1 ~ 0.6 0.8
-playsound minecraft:entity.ravager.step player @a[tag=player] ~ ~1 ~ 0.9 0.6
-playsound minecraft:item.mace.smash_ground_heavy player @a[tag=player] ~ ~1 ~ 0.7 0.8
-playsound minecraft:item.trident.thunder player @a[tag=player] ~ ~1 ~ 0.8 0.9
-playsound minecraft:block.anvil.land player @a[tag=player] ~ ~1 ~ 0.5 0.6
-playsound minecraft:entity.player.attack.strong player @a[tag=player] ~ ~1 ~ 1.8 0.5
-playsound minecraft:entity.lightning_bolt.impact player @a[tag=player] ~ ~1 ~ 0.5 1.1
-playsound minecraft:entity.generic.big_fall player @a[tag=player] ~ ~1 ~ 0.8 0.7
+playsound minecraft:entity.generic.explode player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.6 0.8
+playsound minecraft:entity.ravager.step player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.9 0.6
+playsound minecraft:item.mace.smash_ground_heavy player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.7 0.8
+playsound minecraft:item.trident.thunder player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.8 0.9
+playsound minecraft:block.anvil.land player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.5 0.6
+playsound minecraft:entity.player.attack.strong player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 1.8 0.5
+playsound minecraft:entity.lightning_bolt.impact player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.5 1.1
+playsound minecraft:entity.generic.big_fall player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.8 0.7

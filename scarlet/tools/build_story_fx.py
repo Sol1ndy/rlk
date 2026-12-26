@@ -44,6 +44,8 @@ far_light_off   -                            -                  -       it is go
 petals          her feet                     where she looks    60      the white flash, the skein of light and the petals of her own fight, and a cloud of petals where her body stood.
                                                                         The body is the scene's: rig/look/form/fade1, fade2, fade3 at -1, 0, 1, gone at 2
 step_water      the foot on the water        any                14      1.2 across, drops
+leap_water      where the foot leaves it     where the runner   16      a ring 2.1 across, foam, a spray .6 high that lies back: made for a lens on the runner's right (it turns to the camera,
+                                             goes                       its crest is on the left of the picture)
 
 Vanilla sounds that go with them (event, pitch):
 bolt_sky entity.lightning_bolt.thunder 1.2, entity.lightning_bolt.impact 1.4, item.trident.thunder 1.3 / pillar block.beacon.activate .6, block.respawn_anchor.ambient .7 /
@@ -51,7 +53,7 @@ arcs, rage block.amethyst_block.resonate 1.8, entity.bee.sting 2, soft / ground 
 wave entity.breeze.wind_burst .5, entity.ender_dragon.flap .5, item.trident.riptide_3 .6 / wake entity.player.splash.high_speed .7 every 4 ticks / wave_split item.trident.return .5,
 then at 13 the sounds of splash twice: entity.generic.splash .6, entity.player.splash.high_speed .5 / clash item.trident.hit_ground 1.4, block.anvil.land 1.8 soft, block.grindstone.use 1.7 /
 rift_open block.glass.break .5, block.respawn_anchor.deplete .8 / rift_close block.glass.place .6, block.respawn_anchor.charge 1.6 / land entity.player.big_fall .8, block.grass.break .7 /
-kick entity.player.attack.knockback .7, block.gravel.break .8 / wrist block.amethyst_block.hit 2, entity.bee.sting 2, soft / blast entity.generic.explode 1.4, entity.lightning_bolt.impact 1.6 /
+leap_water entity.player.splash.high_speed 1.3, block.mud.fall .6, soft / kick entity.player.attack.knockback .7, block.gravel.break .8 / wrist block.amethyst_block.hit 2, entity.bee.sting 2, soft / blast entity.generic.explode 1.4, entity.lightning_bolt.impact 1.6 /
 smoke block.fire.extinguish .6, entity.zombie.death .7 / petals brings its own (boss/scarlet/fx/snd/petal_break)
 """
 import argparse

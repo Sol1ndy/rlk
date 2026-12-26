@@ -9,7 +9,7 @@ execute as @e[type=minecraft:text_display,tag=rlk_skf_r] run rotate @s ~ 0
 execute as @e[type=minecraft:text_display,tag=rlk_skf_b] run ride @s mount @e[type=minecraft:mannequin,tag=rlk_av,limit=1]
 execute as @e[type=minecraft:text_display,tag=rlk_skf_r] run data merge entity @s {teleport_duration:1}
 tag @e[type=minecraft:text_display,tag=rlk_skf_r] remove rlk_skf_r
-playsound minecraft:item.trident.riptide_3 player @a[tag=player] ~ ~1 ~ 0.6 1.4
-playsound minecraft:entity.player.attack.sweep player @a[tag=player] ~ ~1 ~ 0.7 0.5
-playsound minecraft:entity.breeze.shoot player @a[tag=player] ~ ~1 ~ 0.5 0.8
-playsound minecraft:item.firecharge.use player @a[tag=player] ~ ~1 ~ 0.4 0.5
+playsound minecraft:item.trident.riptide_3 player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.6 1.4
+playsound minecraft:entity.player.attack.sweep player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.7 0.5
+playsound minecraft:entity.breeze.shoot player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.5 0.8
+playsound minecraft:item.firecharge.use player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.4 0.5

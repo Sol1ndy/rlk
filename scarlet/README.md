@@ -6,7 +6,7 @@
 네임스페이스는 그대로 `rlk` 다(두 팩을 한 월드에 함께 넣지 않는다). 사용자가 정한 처음의 범위(홍련 한 판)는 `roguelike/tools/dev/plan/split/hr_split.md`.
 이 팩은 `roguelike/` 에 기대지 않는다(생성기 · 시험 도구 포함). `roguelike/` 는 이 팩 때문에 바뀌지 않는다.
 새 월드에 넣으면 맵(야생 골짜기 + 홍련의 경기장 + 일심정토: `tools/dev/plan/split/map.md`)을 짓고, 흐름(`flow/`, 11절)이 설정 → 오프닝(11.12절) →
-공터 Z1 ~ Z4 → 문 앞 → 라이덴전 → 경기장 입구 → 홍련전 → 클리어로 이어 준다. 게임 안의 글자는 대사(이름표 포함)와 사망 화면의 글이다. 그 밖에는 게이지의 BU · BE · HP, 보스의 이름, 몹의 체력, 문 앞의 SPACE, 설정의 글, 맵 짓기의 % 뿐이다: 글을 넣는 자리는 11.4절에 모아 두었다.
+공터 Z1 ~ Z4 → 문 앞 → 라이덴전 → 경기장 입구 → 홍련전 → 클리어로 이어 준다. 게임 안의 글자는 대사(이름표 포함), 길에서 홍련이 채팅으로 하는 조작법의 말, 스킬 화면의 이름과 설명, 사망 화면의 글이다. 그 밖에는 게이지의 BU · BE · HP, 보스의 이름, 몹의 체력, 문 앞의 SPACE, 설정의 글, 맵 짓기의 % 뿐이다: 글을 넣는 자리는 11.4절에 모아 두었다.
 플레이어의 기술(베타 스킬 네 개 · 버스트 스킬 네 개 · 에너지 · 넉다운)은 3.1절과 `tools/dev/plan/split/skills.md` 다.
 지금 판 · 묶기 · 새 월드에 넣는 법은 12절이다. 이 팩을 고칠 때도 `roguelike/README.md` 0장(사용자 규칙 0-6, 시험 도구 0-8)을 따른다.
 
@@ -29,7 +29,7 @@
 
 그 위에 새로 만든 것은 이야기의 장면 다섯(`story/`, 11.12절)과 함께 걷는 홍련(`flow/cp/`), 일심정토(경기장 `rd_plane`)와 그리로 통하는 문(`field/door/`), 라이덴의 싸움이다. 라이덴의 싸움에서
 
-- 있는 것: **1페이즈(체력 100 ~ 60 %)**. 본체가 창 하나로 싸우는 패턴 여덟, 균형치 · 그로기 · 넉다운. 체력이 60 % 에 닿으면 창이 하늘로 튕기고 라이덴이 한쪽 무릎을 꿇는다. 화면이 어두워지고 플레이어는 문 앞으로 돌아온다(4절 · 11.1절).
+- 있는 것: **1페이즈(체력 100 ~ 60 %)**. 본체가 창과 보랏빛 번개로 싸우는 패턴 열, 균형치 · 그로기 · 넉다운. 순간이동으로 거리를 벌리고 좁히며, 번개 창과 바닥을 달리는 번개로 멀리서도 친다. 체력이 60 % 에 닿으면 창이 하늘로 튕기고 라이덴이 한쪽 무릎을 꿇는다. 화면이 어두워지고 플레이어는 문 앞으로 돌아온다(4절 · 11.1절).
 - 아직 없는 것: 2페이즈(번개 갑주를 입고 북 다섯의 실드로 싸운다. 체력은 60 % 에 멈춘다)와 3페이즈(60 ~ 0 %)의 싸움, 페이즈를 잇는 장면. 구상은 `tools/dev/plan/raiden/design.md` 다.
 
 ## 2. 남은 시스템과 폴더 (`data/rlk/function/`)
@@ -39,25 +39,26 @@
 | `mboss/` | 보스 엔진: 레지스트리(홍련 n 21 · 라이덴 n 22) · 시작 · 정리 · 타격 · 위험 지대 · 연출 카메라 · 시험 명령 | `build_mboss_core.py` |
 | `mboss/arena/`, `mboss/ar/` | 경기장 둘: 짓기 · 확인 · 겉모습 · 청크 고정. `hr_field`(n 5: 달밤 · 붉은 밤 · 어둠)의 은빛 억새밭 · 비석 · 장대숲은 `tools/mboss_arena_hr_field.py` 와 `tools/dev/plan/split/map.md` 14절, 일심정토 `rd_plane`(n 6)은 `tools/mboss_arena_rd_plane.py` 와 `map.md` 15절 | `build_mboss_arena.py` (`ar/` 는 core) |
 | `boss/scarlet/` | 홍련 모듈(패턴 · AI · 보호막 · 궁극기 · 컷신 · 엔딩) / `rig/` 리그 / `fx/` 효과 킷. 동작 · 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md` | `build_mboss_scarlet.py` / `build_scarlet_rig.mjs` / `build_mboss_hr_fx.py` |
-| `boss/raiden/` | 라이덴 모듈(1페이즈): `core/` 시작 · 매 틱 · 피해 · 넉다운 · 60 % 의 끝(`core/yield/` → `core/over`) / `ai/` 걷기와 고르기 / `p/<패턴>/` 패턴 여덟(물레는 셋 `wheel_a` ~ `wheel_c`, 발목 베기는 둘 `ankle1` `ankle2`) / `test/` 시험 / `rig/` 리그(부품 15개와 그림자) / `fx/` 물결 · 불티 · 소리. 박자 · 이름 · 숫자의 표는 `tools/mboss_raiden/api.py`, 설계와 동작은 `tools/dev/plan/raiden/` 의 `design.md` · `motion.md` | `build_mboss_raiden.py` / `build_raiden_rig.mjs` / `build_raiden_fx.py` |
+| `boss/raiden/` | 라이덴 모듈(1페이즈): `core/` 시작 · 매 틱 · 피해 · 넉다운 · 60 % 의 끝(`core/yield/` → `core/over`) / `core/blink/` 순간이동 / `ai/` 걷기와 고르기 / `p/<패턴>/` 패턴 열(발목 쓸기는 둘 `ankle1` `ankle2`) / `proj/` 날아가는 번개 창과 바닥을 달리는 번개 / `test/` 시험 / `rig/` 리그(부품 15개 · 날의 번개 · 그림자) / `ghost/` 순간이동의 허물 / `fx/` 번개 · 물결 · 불티 · 소리. 박자 · 이름 · 숫자의 표는 `tools/mboss_raiden/api.py`, 설계와 동작은 `tools/dev/plan/raiden/` 의 `design.md` · `motion.md` | `build_mboss_raiden.py` / `build_raiden_rig.mjs` / `build_raiden_ghost.mjs` / `build_raiden_fx.py` |
 | `boss/test/` | 시험 별칭 `special` · `pattern` · `lock` · `kill` · `abort` · `stop` | `build_mboss_core.py` |
 | `raiden/` | 라이덴의 세 페이즈의 모델만 세우고 치우기(11.11절). 싸움은 위의 `boss/raiden/` 이다 | `tools/raiden/build_raiden.mjs` |
 | `story/` | 이야기의 장면 다섯(11.12절): 함께 쓰는 `go` · `tick` · `stop` … 과 장면마다의 폴더 `a` `b` `d` `g` `e` / `fx/` 장면의 효과(균열 · 번개 · 검기 · 물결 …) / `surf/` 일심정토의 하늘과 거울 같은 물, 문의 소용돌이가 걷히는 모습 | `build_story.py` / `build_story_fx.py` / `build_story_surf.py` |
 | `bossui/` | 보스의 이름 · 체력바와 그 아래의 게이지: 플레이어의 HUD 와 같은 네모, 숫자는 없다 | `build_bossbar.py` |
 | `bal/` | 균형치 · 그로기 | `build_balance.py` |
-| `player/def/` | 패링(「다른 손과 아이템 맞바꾸기」 키: 기본 F) · 닷지(「선택한 아이템 떨어뜨리기」 키: 권장 왼쪽 Shift) · 박자(퍼펙트 패링의 멈춤, 퍼펙트 닷지의 느린 화면: 3.3절) / `fx/g/` 패링 · 공격의 예고(3.2절)를 그리는 글리프 명령과 퍼펙트 닷지의 조각(`g/pd`) | 손 / `build_combat_fx.py` |
+| `player/key/` | 키의 층(3.5절): `rlk:tick` 이 플레이어의 일 가운데 가장 먼저 부른다. F 와 SPACE 를 누른 틱 · 누르고 있음을 점수로 낸다. 두 키를 읽는 곳은 모두 이 점수를 쓴다 | 손 |
+| `player/def/` | 패링(F) · 막기(F 를 누르고 있기: `hold*` · `block`, 3.5절) · 닷지(「선택한 아이템 떨어뜨리기」 키: 권장 왼쪽 Shift) · 박자(퍼펙트 패링의 멈춤, 퍼펙트 닷지의 느린 화면: 3.3절) / `fx/g/` 패링 · 공격의 예고(3.2절)를 그리는 글리프 명령과 퍼펙트 닷지의 조각(`g/pd`) | 손 / `build_combat_fx.py` |
 | `player/sk/`, `player/en/`, `player/kd/` | 베타 · 버스트 스킬(입력 `input` · `in/` · 단계 `s1` ~ `s4` · 버스트 `b1` ~ `b4` · 오버 드라이브의 버프 `od/` · 판정 `hit/` · 검기 `wave/`) · 에너지 · 플레이어의 넉다운. 설계와 값은 `tools/dev/plan/split/skills.md` / `sk/fx/` 스킬의 이펙트 | 손 / `build_skill_fx.py` |
 | `player/hud/` | 화면 구석의 게이지(BU · BE · HP, 오버 드라이브의 남은 시간)와 스킬 안내: 액션바 한 줄로 그린다. 화면 구석으로 보내는 것은 리소스팩의 셰이더 / `def` 글리프 문자열 | 손 / `build_player_hud.py` |
 | `player/` | 고정 스탯 · 체력 · 피격(`take_damage` · `hit_in`) · 넉백 · 공격 중 이동 규칙(`swing/`) · 사망 연출(`death/`) · 화면의 가상 마우스 포인터(`ptr/`: 지금은 사망 공간이 쓴다) · 접속(`join/`) | 손 |
 | `combat/` | 평타 입력 · 선입력(`buffer`) · 4타 콤보 · 나가는 쪽(`face`: 스킬도 쓴다) · 전진(`lunge` → `lunge_tick`) · 판정(`hit_tick` → `strike`) · 히트스톱(`landed`) · `combat/apply`(물리만, 원소 · 레벨 보정 없음) | 손 |
 | `char/` | 아바타: 입은 스킨과 무기 · 평타의 계수(`load_cur`: 한손검, 4타 100 · 100 · 110 · 140 % 물리. 스킨 셋은 그림만 다르다) | 손 |
-| `settings/` | 설정(`rlk:settings`: 채팅의 글) · 스킨을 고르는 흰 방 `room/`(11.10절) / `room/slide/` · `room/figs` 넘기는 틱마다의 표 | 손 / `build_skin_room.py` |
+| `settings/` | 설정(`rlk:settings`: 채팅의 글) · 스킨을 고르는 흰 방 `room/` · 그 방의 스킬 설명 `room/sk/`(`rlk:skills`; 11.10절) / `room/slide/` · `room/figs` 넘기는 틱마다의 표 · `room/sk/g/` 쪽마다 하는 스킬과 되돌릴 점수 | 손 / `build_skin_room.py` · `build_skill_room.py` |
 | `char/motion/`, `char/cine/` | 아바타 리그(디스플레이 11개, 포니테일이 있는 이브는 14개): 동작 · 층 · 궤적 · 칼 넣기 · 박자 · 사망 동작 / 컷신 배우. 설계와 값은 `tools/dev/plan/split/avatar.md` | `build_player_rig.mjs`(`build_player_runtime` · `beat` · `cine` 를 부른다) |
 | `view/` | F5 위쪽 시점 · 아바타의 이동(`move` · `lead*` · `idle`) · 조준 보정(`lock`) · 몸의 규칙 · `post/` 화면 전체의 효과를 걸고 빼는 곳(3.2절) · `moon/` 연출이 달을 옮기고 되돌리는 곳 / `talk/` 대사 표시(말하는 사람의 이름 · 가는 줄 · 한 글자씩: 컷신에서는 화면 아래, 그 밖에는 체력바 자리의 아래; 한 줄이 함수 하나 `l/<번호>`, 플레이어의 이름을 읽어 넣는 `name/`, 스페이스 키의 그림 `key/space`) · `skip/` 컷신의 건너뛰기 표시(화면 오른쪽 위의 SPACE 막대와 원) | 손 / `build_dialogue.py` · `build_skip.py` |
 | `diff/` | 난이도 넷(3.4절): `apply` = 난이도에서 나오는 수를 모두 만드는 한 곳 · `set` = 고르기(설정이 부른다) | 손 |
 | `mob/` | 몹 공통층(체력 · 체력바 · 경직 · 넉백 · 방패 · 베타 · 버스트 스킬의 끊기와 넉다운). 커스텀 몹은 없다(8절) | 손 |
 | `field/` | 맵: 골짜기 짓기(`build/*`) · 관문 닫기 · 열기(`gate/*`; `gate/ledge` 는 길 위로 나온 바위 턱의 배리어) · 하늘 고리(`sky/*`) · 전장의 억새 베기와 되살리기(`reeds/*`) · 하늘 카드와 비석(`cards/*`) · 접근로의 등불과 나무(`approach/*`) · 일심정토로 통하는 문과 그 둘레의 땅(`door/*`: `tools/field_door.py`) · 맵 지점(저장소 `rlk:field map`) | `build_field.py`(맵 레인) |
-| `flow/` | 게임 흐름: 접속 · 맵 짓기 대기(`hold/`) · 이야기의 걸음(`op/`: 처음의 설정 · 장면 · 검은 화면 아래의 먼 이동 `op/black/`) · 함께 걷는 홍련(`cp/`) · 길에서 조작을 배우는 줄(`ls/`) · 공터 Z0 ~ Z4(`zone/` · `tr/`) · 관문(`gate/`) · 문 앞과 라이덴전의 앞뒤(`door/`) · 경기장 입구(`arena/`) · 사망 · 클리어(`clear/`) · 시험 명령(`test/`) (5절 · 11절) | 손 |
+| `flow/` | 게임 흐름: 접속 · 맵 짓기 대기(`hold/`) · 이야기의 걸음(`op/`: 처음의 설정 · 장면 · 검은 화면 아래의 먼 이동 `op/black/`) · 함께 걷는 홍련(`cp/`) · 길에서 홍련이 채팅으로 하는 조작법의 말(`ls/`) · 공터 Z0 ~ Z4(`zone/` · `tr/`) · 관문(`gate/`) · 문 앞과 라이덴전의 앞뒤(`door/`) · 경기장 입구(`arena/`) · 사망 · 클리어(`clear/`) · 시험 명령(`test/`) (5절 · 11절) | 손 |
 | `snd/` `help/` `util/` `dev/` | 효과음 묶음 · 명령 도움말 · 도구 · 개발자 모드(`dev/toggle` · `dev/refill`) | 손 |
 
 몸의 규칙(보스와 겹치지 않음)은 `mboss/`(생성) 와 `view/` 에, 공격 중 이동 규칙은 `player/swing/` 에 있다. 몹 상자(`tick.mcfunction` 의
@@ -76,7 +77,7 @@
 | 주는 피해: 보통 100 % | `#stOut tmp`(`diff/apply`) | 평타 · 스킬 모두, 그로기 보너스 뒤에 곱하고 반올림한다(`combat/apply_mods`). 진짜 피해(컷신의 체력 단계)에는 붙지 않는다 |
 | 평타 계수 1 ~ 4타 100 · 100 · 110 · 140 % | `char/load_cur` 의 `na1` ~ `na4` | `combat/strike` |
 | 홍련 체력 5049 · 공격 12 · `dmgMul` 135 % · `atkMul` 145 % | `tools/mboss_registry.json` | 보스 원피해 = 12 × 패턴 계수 × 135 % × 145 % |
-| 라이덴 체력 3700(1페이즈에서 깎는 것은 60 % 까지, 곧 1480) · 공격 · `dmgMul` · `atkMul` 은 홍련과 같음 | 같은 파일. 패턴 계수는 `tools/mboss_raiden/api.py` 의 `PCT` · `HITS` | 같은 식. 계수는 보통 난이도에서 최대 체력의 8 ~ 22 % 가 되게 골랐다 |
+| 라이덴 체력 5300(1페이즈에서 깎는 것은 60 % 까지, 곧 2120) · 공격 · `dmgMul` · `atkMul` 은 홍련과 같음 | 같은 파일. 패턴 계수는 `tools/mboss_raiden/api.py` 의 `PCT` · `HITS` | 같은 식. 계수는 보통 난이도에서 한 타가 최대 체력의 3 ~ 9 % 가 되게 골랐다 |
 
 기준은 홍련을 만나는 16레벨 캐릭터다(옛 레벨 곡선의 값). 예: 보스의 100 % 타격은 12 × 1.35 = 16, × 1.45 = 23, 방어 뒤 18, × 2.28 = 41 이다(보통).
 12-23d 에서 주는 피해와 받는 피해를 모두 1.5배로 올렸다(사용자: 「주는 피해와 받는 피해 모두 늘려. 50%정도」): 공격력 18 → 27(평타 · 스킬 모두), 받는 피해 100 → 150 %,
@@ -100,7 +101,7 @@
 
 | 값 | 점수(목표 `sk`) | 지금 |
 |---|---|---|
-| 에너지의 가득 · 베타: 퍼펙트 패링 · 평타 2타와 4타 적중(극한에서는 4타만: 3.4절) · 버스트: 퍼펙트 닷지 (네모 수, 네모 넷 = 한 칸) | `#enMax` · `#gPP` · `#gHit` · `#gPD` | 32 · 2 · 1 · 3 (`#enMax` 는 아래) |
+| 에너지의 가득 · 베타: 퍼펙트 패링 · 평타 2타와 4타 적중 · 버스트: 퍼펙트 닷지 (네모 수, 네모 넷 = 한 칸) | `#enMax` · `#gPP` · `#gHit` · `#gPD` | 32 · 2 · 1 · 3 (`#enMax` 는 아래) |
 | 베타 스킬 하나의 소모량(네모) | `#cost` | 8 (두 칸; 아래) |
 | 1 트리플렛 세 타 · 쿼드러플렛 (공격력의 %) | `#c11` `#c12` `#c13` · `#c14` | 160 · 160 · 200 · 340 |
 | 2 슬래시 · 크레센트 슬래시 | `#c21` · `#c22` | 460 · 300 |
@@ -118,7 +119,7 @@
 `#cost` · `#cb1` ~ `#cb4` · `#enMax` 는 화면의 그림에도 들어 있다. 바꾸면 `tools/build_player_hud.py` 의 `COST`(스킬 칸의 숫자와 네모) · `CELLS`(게이지의 칸 수)와 `player/hud/tick` 의 밝아지는 조건(네모 8 · 12 · 16)도 같이 고쳐
 `--resourcepack` 으로 돌리고 새 리소스팩을 낸다. 나머지 값은 `/reload` 만으로 바뀐다.
 
-- 스킬 · 추가타의 이름은 화면에 뜨지 않는다. 나중에 만들 튜토리얼에서 쓰는 이름이다(사용자).
+- 스킬 · 추가타의 이름은 노는 동안 화면에 뜨지 않는다(사용자). 스킬 화면에만 뜬다(사용자 12-26: 11.10).
 - 버스트 스킬 1 ~ 3 은 베타처럼 슈퍼아머, 템페스트는 동작 내내 무적이다. 1 · 2 · 4 는 홍련이 방금 넘어졌다 일어났어도 다시 넘어뜨린다. 라이징 브레이크는 균형치도 두 칸 깎는다. 오버 드라이브의 버프는
   평타 · 근접 스킬 · 버스트 스킬의 피해와 평타의 속도에 붙고, 날아가는 검기에는 붙지 않는다.
 - 시험: `function rlk:player/en/full`(두 에너지 가득; 플레이어로 실행) · `function rlk:player/kd/test`(넘어뜨리기).
@@ -151,7 +152,7 @@
 
 | 효과 | 언제 | 거는 곳 · 빼는 곳 |
 |---|---|---|
-| `rlk:parry` | 퍼펙트 패링: 가장자리의 방사 흐림과 접점의 주황 빛(8틱). 그 앞에 빛의 줄 · 별빛 · 불티, 뒤에 금빛 번개 | `view/post/parry` · 박자의 8틱과 `player/def/beat/end` |
+| `rlk:parry` | 퍼펙트 패링: 가장자리의 방사 흐림과 접점의 주황 빛(8틱). 그 앞에 빛의 줄 · 별빛 · 불티, 뒤에 금빛 번개. 라이덴이 이어 치는 동안에는 마지막 타에만 나온다(그 앞은 `#btOn tmp` 0: 작은 별빛과 불티뿐) | `view/post/parry` · 박자의 8틱과 `player/def/beat/end` |
 | `rlk:pdodge` · `rlk:pdodge2` | 퍼펙트 닷지: 첫 프레임에 세계가 어두운 잿빛이 되어 9틱까지 그대로 있다가 10 ~ 14틱에 제 밝기로 돌아온다. 색이 남는 것은 진홍으로 물든 아바타, 몸에서 나와 뒤로 끌리는 붉은 안개와 찢긴 결, 발밑의 붉은 빛(17틱까지), 그리고 경기장에서는 막을 수 없는 공격의 예고 색이다(골짜기에는 그런 예고가 없고, 같은 노랑의 꽃이 있다). 둘은 같은 효과다: 걸려 있는 동안 또 피하면 다른 이름을 건다 | `player/def/fx/pd_tick` → `view/post/pdodge` · `player/def/beat/end`(`fx/pd_off`) |
 | `rlk:hit` · `rlk:hit_big` | 체력이 줄어든 타격: 붉은 가장자리(6틱 · 막을 수 없는 큰 공격 8틱) | `player/take_damage` → `view/post/hit` · 예약 `view/post/hit_off` |
 | `rlk:lowhp` | 체력이 4분의 1 아래: 네 모서리가 20틱에 한 번 붉게 뛴다 | `player/hud/hp` → `view/post/low` |
@@ -236,11 +237,36 @@
 | 패링의 창: 퍼펙트 · 2단계 · 1단계의 끝(누른 틱 = 0, 그 틱 미만) `#parW3` `#parW2` `#parW1` | 4 · 7 · 11 | 4 · 7 · 11 | 3 · 6 · 10 | 3 · 6 · 10 |
 | 닷지의 창: 퍼펙트 · 넓은 닷지(일반 몹 · 정예) `#dgPW` `#dgLW` | 4 · 8 | 4 · 8 | 3 · 7 | 3 · 7 |
 | 패링 도우미 소리(패링할 수 있는 타격 7틱 전) `#cue opt` | 난다 | 없다 | 없다 | 없다 |
-| 평타 2타의 베타 에너지(네모) `#en2 opt` | 1 | 1 | 1 | 0 |
+| 보스 공격 패턴의 빠르기: 표의 틱보다 몇 % 빠른가 `#qk opt` | 10 % | 10 % | 10 % | 21 % (보통보다 +10 %) |
 
 - 새 월드와 난이도가 없던 월드는 보통이다. 사망 · 클리어 · `rlk:reset` · `/reload` · 다시 접속에도 고른 것이 남는다. `rlk:uninstall` 은 지운다.
 - 싸우는 중에 바꾸면 그 순간부터 쓴다(모든 값은 맞고 때리는 순간에 읽힌다). 지금의 체력 · 에너지 · 홍련의 체력은 그대로다.
-- 난이도로 바뀌지 않는 것: 5 % 의 연참을 놓치면 즉사, 공격의 순서 · 틱 · 범위 · 예고와 금빛 별, 적의 체력, 균형치 · 실드 · 게이지의 칸, 템페스트의 회복, 넉다운의 틱.
+- 난이도로 바뀌지 않는 것: 2단계 · 1단계 패링과 막기로 받는 피해의 몫(3.5절), 5 % 의 연참을 놓치면 즉사, 공격의 순서 · 표의 틱 · 범위 · 예고와 금빛 별, 적의 체력, 균형치 · 실드 · 게이지의 칸, 템페스트의 회복, 넉다운의 틱.
+- 빠르기(사용자 12-26: 「극한 난이도는 보통 난이도보다 보스 패턴의 속도가 +10% 되도록 해줘」, 「보통 난이도의 패턴속도도 +10% 해. 극한은 보통 기준 +10% 그대로 두고」): 보스가 공격하는 동안 `mboss/quick` 이 틱마다 `#qk opt` 를 모으고, 100 이 될 때마다 보스의 한 틱을 더 돌린다(보통은 열 틱에 한 번).
+  동작 · 이동 · 판정 · 날아가는 것이 함께 빨라진다. 쉬는 시간 · 그로기 · 넉다운 · 컷신 · 음악과 플레이어의 것은 그대로다. 표(`design.md`)와 생성기의 수는 모두 표의 틱이고, 게임의 틱은 그것을 1.1 (극한 1.21) 로 나눈 것이다.
+  닷지로만 피하는 두 타의 사이가 다시 닷지할 수 있게 되는 12틱보다 짧아지는 데서는 표의 빠르기로 간다: 라이덴의 두 번 쓰는 발목 쓸기, 극한의 바닥을 달리는 번개.
+
+### 3.5 패링과 막기 (사용자 12-26)
+
+사용자: 「패링 키 꾹 누르고 있으면 막기 상태로 유지되도록 해줘. 이동속도 50% 감소 걸리게 하고」. F 를 누른 틱에 패링의 창이 열리고(3.4절의 표), 누르고 있으면 막기로 이어진다.
+
+| | 받는 피해 | 그 밖에 |
+|---|---|---|
+| 퍼펙트 패링(창의 처음) | 0 | 세계가 멈추는 박자 · 베타 에너지 · 균형치 한 칸 |
+| 2단계 `#parKeep2 tmp` | 20 % | |
+| 1단계 `#parKeep1 tmp` | 50 % | |
+| 막기(창이 지난 뒤, F 를 누르고 있음) `#parKeep1 tmp` | 50 % | 몇 번이든 막는다. 에너지도 균형치도 움직이지 않는다 |
+
+- 막기(`player/def/hold` · `hold_can` · `hold_up` · `hold_off`)가 서 있는 동안 몸은 조준선을 보고(퍼펙트 패링의 동작이 도는 동안은 공격한 적을 본다), 어느 쪽으로든 반 속도로 걷는다: `#gdV view` 가 누른 틱부터 83 · 66 · 50 %, 뗀 틱부터 67 · 84 · 100 % 이고 `view/move` 가 곱한다.
+  막은 공격(`player/def/judge2` → `block`)은 넘어뜨리지도 움찔하게 하지도 않고 화면도 붉어지지 않는다. 칼이 조금 밀렸다가 막는 자세로 돌아오고, 소리와 불꽃은 1단계 패링의 것이다.
+- 퍼펙트 패링은 새로 누를 때만 된다: 누르고 있는 키의 되풀이는 창을 다시 열지 않는다. 패링할 수 없는 공격(`#hcNP tmp` 1)은 막기가 없는 것처럼 맞는다.
+- 평타 · 닷지 · 스킬은 막는 중에도 언제든 나가고, 넉다운 · 컷신 · 사망은 막기를 내린다. 그것이 끝났을 때 F 가 아직 눌려 있으면 막기가 저절로 다시 선다(창 없이). 떼면 칼을 다섯 틱에 내리는데, 그동안에도 무엇이든 바로 할 수 있다.
+- 키의 층 `player/key/tick`: 서버가 「누르고 있음」을 아는 것은 이동 입력 일곱(앞 · 뒤 · 왼 · 오른 · 점프 · 웅크리기 · 달리기)뿐이다. 그래서 F 에 「점프」를, SPACE 에 「웅크리기」를 지정한다(11.8). 나가는 값(목표 `view`): `#kF` · `#kFn` F 를 누르고 있음 · 새로 누른 틱,
+  `#kH` F 를 누르고 있는 것이 확실함(막기와 느린 걸음은 이것), `#kS` · `#kSn` SPACE 의 같은 것. 이동 입력을 그대로 읽는 곳은 이 함수 하나이고, 바닐라가 하는 일에 맞서는 곳만 `#kJ` · `#kN`(점프 · 웅크리기 입력 그대로)을 읽는다.
+  어느 키 설정인지는 눌린 모양으로 스스로 안다: `#kyL opt` 1 = 점프가 F, 0 = 점프가 SPACE, 없음 = 아직 모름(컷신에서는 두 키 모두 SPACE 로 본다).
+- SPACE 가 웅크리기라서, 누르고 있는 동안 바닐라가 플레이어를 받침에서 매 틱 내린다. 왼손의 채움 아이템에 붙은 마법 부여 `rlk:seat`(`data/rlk/enchantment/seat.json`; `player/hotbar/off`)가 플레이어 자신의 틱에서 `view/seat_again` 을 불러
+  같은 틱에 다시 앉힌다: 화면은 흔들리지 않는다. 마법 부여는 레지스트리라 세계를 열 때만 읽힌다: 데이터팩만 갈고 `/reload` 한 세계에서는 SPACE 를 누르는 동안 화면이 흔들린다(세계를 다시 연다).
+- 시험: `tools/dev/sim/sk/test_keys.py`(키 설정 둘 · 배우기 · 누르고 있는 동안의 피해 · 끊김과 되돌아옴 · 걸음).
 
 ## 4. 전투 시작 · 정리 · 멈춤
 
@@ -249,7 +275,7 @@
     (`#fieldBuilt field` 가 1 이 아님: 처음 짓기 · 다시 짓기 — 그동안 흐름이 플레이어를 대기 칸에 두므로, 전투의 이동과 서로 당기지 않게).
     이때 `#spOk mb 0` 이고 화면에는 아무것도 뜨지 않는다(이유는 아래 시험 별칭으로 시작할 때만 채팅에 한 줄).
   - 받으면 `#spOk mb 1` · `#spOn mb 1`. 그 보스의 경기장 청크를 고정하고, 경기장이 지어질 때까지 기다린다.
-  - 홍련: 플레이어를 경기장 시작 자리 **880.5 201 31.5 (yaw 180)** 로 옮기고 CS0 부터 시작한다. CS0 은 점프를 20틱 누르고 있으면 마지막 부분(착지한 뒤)으로 간다.
+  - 홍련: 플레이어를 경기장 시작 자리 **880.5 201 31.5 (yaw 180)** 로 옮기고 CS0 부터 시작한다. CS0 은 스페이스를 20틱 누르고 있으면 마지막 부분(착지한 뒤)으로 간다.
   - 라이덴: 시작 자리는 **280.5 201 463.5 (yaw 180)** 이고 라이덴은 일심정토의 가운데 280.5 201 440.5 에 선다. 창을 바로 잡는 20틱 뒤에 싸운다. 장면 e 가 도는 동안에는(`#stOn st` 1) 그 20틱이 시작되지 않는다.
   - 옮길 때는 화면이 잠깐 가려지고 소리가 난다. 이미 검은 화면 아래라면 먼저 `#tpQ mb` 를 1 로 두면 둘 다 없다(한 번 쓰이고 지워진다: `mboss/tp_quiet`).
 - 라이덴전의 끝: 체력은 최대의 60 % 아래로 내려가지 않는다(`boss/raiden/core/floor`; 넘치는 피해는 버린다). 닿은 틱에 `core/yield/start`: 하던 것을 모두 거두고 더는 다치지 않는다. 4틱에 창이 하늘로 튕기고 22틱에 무릎이 땅에 닿는다.
@@ -257,7 +283,7 @@
 - 시험 별칭:
   - `/function rlk:boss/test/special {id:"scarlet"}` · `{id:"raiden"}`: 위와 같고, 받으면 `#mbTest mb 1`. 거절하면 이유를 채팅에 적는다(`mboss/test/refused`).
   - `boss/test/kill`: 남은 체력만큼 진짜 타격. 홍련은 엔딩(1418틱 + 꼬리 34틱, 사망 연출 1454틱)을 거쳐 `flow/on_clear` 까지 간다. 라이덴은 60 % 에서 멎지 않고 뒤로 넘어진다(80틱). 60 % 의 끝을 보려면 시험 번호 60 이다.
-  - `boss/test/pattern {id:…}` · 라이덴: 1 큰 걸음 베기 · 2 되돌려 베기 · 3 길어지는 찌르기 · 4 물레(42 다섯 번 · 43 셋째 뒤에 쉼) · 5 쓰러지는 창 · 6 발목 베기(62 두 번) · 7 끌고 달려오기 · 8 막고 한 번씩 · 19 그로기 · 39 넉다운 · 40 스킬로 끊기 · 60 체력 60 % · 99 다음 패턴을 멈춤 / 다시.
+  - `boss/test/pattern {id:…}` · 라이덴: 1 빠르게 세 번 베기 · 2 두 번, 쉼, 두 번 · 3 연속 찌르기 · 4 파고들어 세 번, 옆에서 한 번 · 5 지나가며 베기 세 번 · 6 머리 위에서 내려꽂기 · 7 번개 창 세 자루 · 8 바닥을 달리는 번개 · 9 발목 쓸기(62 두 번) · 10 흘려내고 옆에서 · 19 그로기 · 39 넉다운 · 40 스킬로 끊기 · 60 체력 60 % · 98 순간이동만 · 99 다음 패턴을 멈춤 / 다시.
     목록은 싸우는 중에 `{id:"help"}`.
   - `boss/test/pattern {id:…}` · 홍련(39 넉다운(아바타 반대쪽으로 날아간다) · 40 스킬 캔슬 · 41 강제 넉다운 · 35 · 36 · 44 등장 · 2페이즈 전환 · 엔딩을 도중에 건너뛰기, 번호 목록은 `{id:"help"}`) · `lock` · `abort` · `stop`(정리만).
 - 정리(보상 · 훅 없음): `function rlk:mboss/cleanup`. `rlk:reset` 과 사망 뒤 `player/hook_respawn` 이 쓴다.
@@ -303,7 +329,7 @@
 
 ## 6. 생성기와 빌드 순서
 
-데이터팩 쪽은 한 번에 돌린다: `bash tools/dev/regen_all.sh`. 아래 1~18 을 순서대로 돌리되(18 은 검사만) 느린 3(`build_field.py`)은 처음부터 옆에서 함께 돌리고, 끝에 `check_mboss_pack.py` 를 돌린다.
+데이터팩 쪽은 한 번에 돌린다: `bash tools/dev/regen_all.sh`. 아래 1~19 를 순서대로 돌리되(18 은 검사만) 느린 3(`build_field.py`)은 처음부터 옆에서 함께 돌리고, 끝에 `check_mboss_pack.py` 를 돌린다.
 이야기의 장면(10)과 두 보스의 모듈(5 · 7)은 리그 생성기가 만든 표를 읽는다: 리그를 고쳤으면 그쪽을 먼저 돌린다(아래 「무엇을 고치면 무엇을 다시 만드나」).
 
 | # | 생성기 | 데이터팩 출력 | 리소스팩(`--resourcepack <RP>`) |
@@ -313,7 +339,7 @@
 | 3 | `tools/build_field.py` | `field/**` · `structure/field/*.nbt` · 평지 오버월드(`data/minecraft/dimension/overworld.json`) · 경기장 하늘 타임라인(`timeline/arena_sky.json`) · 빈 `flow/on_field_built`(없을 때만). 일심정토로 통하는 문과 그 둘레(`field/door/**` · `structure/field/door_*.nbt`)는 이것이 부르는 `tools/field_door.py` 의 것이다 | `tools/build_field_rp.py` · `tools/field_door_rp.py`(아래) |
 | 4 | `tools/build_mboss_hr_fx.py --skip-rp` | `boss/scarlet/fx/**` · `tools/mboss_hr_fx_manifest.json` | 홍련 효과 그림 · 글꼴 `rlk:mboss_hr`(화면 덮개와 큰 그림: `tools/mboss_hr_fx_glyph.py` 와 공격의 묶음마다 하나인 `tools/mboss_hr_fx_glyph_{ult,yellow,cut,moon,ghost}.py`. 큰 그림은 아이템 그림이 아니라 여기에 더한다) |
 | 5 | `tools/build_mboss_scarlet.py` | `boss/scarlet/**`(rig · fx 제외) | — |
-| 6 | `tools/build_raiden_fx.py --skip-rp` | `boss/raiden/fx/**` | 글꼴 `rlk:mboss_rd`(창의 궤적 · 물의 그림) |
+| 6 | `tools/build_raiden_fx.py --skip-rp` | `boss/raiden/fx/**` | 글꼴 `rlk:mboss_rd`(창의 궤적 · 물의 그림), 번개의 아이템 정의 · 모델 · 그림 `{items,models/item,textures}/mboss_rd/`(그리는 코드는 `tools/raiden_fx/`) |
 | 7 | `tools/build_mboss_raiden.py` | `boss/raiden/**`(rig · fx 제외) | — |
 | 8 | `tools/build_story_fx.py` | `story/fx/**` | 글꼴 `rlk:op` 와 그 그림, 모델 `rlk:op/fx/*`(번개 · 검기 · 물 · 흙먼지) |
 | 9 | `tools/build_story_surf.py` | `story/surf/**` | 일심정토에서 보이는 것: 하늘 · 별 · 소용돌이 · 물을 그리는 상자 `rlk:op/place`, 균열과 문의 카드 `rlk:op/rift` · `rlk:op/gate`, 물에 비친 몸 `rlk:op/mirror` · `rlk:op/mirror_leg`, `core/item` 이 읽는 셰이더 조각 `shaders/include/op_surf.glsl`(원본 `tools/op_surf.glsl`), 그 싸움터의 블록 `light_blue_stained_glass` 를 비운 모델, 몸 아래의 옅은 그림자 |
@@ -326,11 +352,13 @@
 | 16 | `tools/build_skip.py` | `view/skip/**` | 글꼴 `rlk:skip`(글자 하나 = SPACE 라는 말의 그림). 막대와 원을 그리는 셰이더의 몫은 이 파일에 있고 13 이 `core/text` 에 끼워 넣는다 |
 | 17 | `tools/build_skin_room.py [--resourcepack <RP>]` | `settings/room/slide/**` · `settings/room/figs` | 스킨을 고르는 흰 방: 안감과 그 그림(이름의 글자) · 스킨 아래의 그림자 · 그것을 그리는 셰이더 조각 `shaders/include/studio.glsl`(원본 `tools/skin_studio.glsl`; `core/item` 이 읽는다) · 비운 소리 하나. 손으로 쓴 쪽과 같아야 하는 수도 견준다 |
 | 18 | `tools/build_post_fx.py` (`--check` 는 검사만) | — (데이터팩이 거는 이름과 `tools/post_fx/*.py` 의 표를 견준다) | 화면 전체의 효과: `post_effect/` · `shaders/post/` · `textures/effect/` |
+| 19 | `tools/build_skill_room.py [--resourcepack <RP>]` | `settings/room/sk/g/**` | 스킬 설명(11.10절)의 글 · 이름 · 글쇠 · 네모와 아바타가 하는 스킬의 표 `PAGES` 가 여기에 있다. 글의 그림 `textures/item/skill/signs.png` 와 그 판 · 그림자의 모델, 무대의 렌즈와 표지를 그리는 `shaders/include/show.glsl`(원본 `tools/skill_show.glsl`), 이펙트의 먹빛 `show_ink.glsl`(원본 `tools/skill_ink.glsl`). 되돌릴 점수는 스킬의 함수들을 읽어 찾으므로 14 와 `build_player_rig.mjs` 뒤에. 손으로 쓴 쪽과 같아야 하는 수도 견준다 |
 | — | `tools/build_intro_cards.py --resourcepack <RP>` | — | 등장 컷신의 카드 그림과 글꼴 `rlk:intro`(억새 · 대나무 · 바위 · 벚가지 · 안개 …: 표는 `tools/mboss_scarlet/intro_set.py`) |
 | — | `tools/build_field_rp.py --datapack . --resourcepack <RP>` | — | 전장: 억새 · 장대 · 등불 · 벚잎의 모델과 그림, 글꼴 `rlk:field`(달 · 비석의 무늬 · 안개: 표는 `tools/field_cards.py`), 바람이 부는 `core/terrain.vsh`, 소듐의 몫인 `include/oit.glsl` 과 `pack.mcmeta` 의 `sodium` 칸 |
 | — | `tools/field_door_rp.py --resourcepack <RP>` | — | 일심정토로 통하는 문: 도리이와 그 비침 · 돌 · 초 · 돌집 · 바위 · 꽃 · 뒤의 길의 모델과 그림 `{items,models/item,textures}/door/`, 글꼴 `rlk:door`(안개와 소용돌이의 빛), 문 앞의 물과 그 아래의 벽 · 밤빛 잎 · 꺼진 등불의 블록 상태. 소용돌이의 그림은 9 의 `rlk:op/gate` 다 |
 | — | `node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>` | `boss/scarlet/rig/**` · `tools/scarlet_rig_manifest.json` | 홍련 리그 모델 · 텍스처, 빛나는 몸과 진홍으로 물든 아바타를 그리는 `core/item`(원본 `tools/scarlet_item.{vsh,fsh}`) |
-| — | `node tools/build_raiden_rig.mjs --datapack . --resourcepack <RP>` | `boss/raiden/rig/**` · `tools/raiden_rig_manifest.json` · `tools/raiden_blade_track.json` | 싸우는 라이덴(1페이즈)의 모델 · 텍스처 `raiden/p1`(아래의 `build_raiden.mjs --phase 1` 을 부른다) |
+| — | `node tools/build_raiden_rig.mjs --datapack . --resourcepack <RP>` | `boss/raiden/rig/**` · `tools/raiden_rig_manifest.json` · `tools/raiden_blade_track.json` | 싸우는 라이덴(1페이즈)의 모델 · 텍스처 `raiden/p1`(아래의 `build_raiden.mjs --phase 1` 을 부른다)과 날에 이는 번개 `raiden/volt` |
+| — | `node tools/build_raiden_ghost.mjs --datapack . --resourcepack <RP>` | `boss/raiden/ghost/**` | 라이덴이 순간이동할 때 남는 허물의 모델 · 텍스처 `raiden/ghost`. 라이덴의 동작에서 만든다: 동작을 고쳤으면 위의 리그 다음에 돌린다 |
 | — | `node tools/story/poses.mjs` | — (`tools/story/poses.json`: 장면의 동작에서 손 · 눈 · 칼끝이 틱마다 있는 자리. 10 이 읽는다) | — |
 | — | `node tools/raiden/build_raiden.mjs --datapack . --resourcepack <RP>` | `raiden/**` | 라이덴의 모델 · 텍스처 `raiden/p1` · `raiden/p2` · `raiden/p3`, `core/item` 이 끼워 읽는 갑주의 셰이더 조각 `shaders/include/raiden.glsl`(원본 `tools/raiden/raiden.glsl`) |
 | — | `node tools/build_player_rig.mjs --datapack . --resourcepack <RP>` | `char/motion/**` · `char/cine/**` | 스킨마다의 부품(이브는 긴 포니테일과 비녀까지) · 통째의 모습 `figure`(흰 방) · 칼 · 배우 모델 |
@@ -349,13 +377,13 @@
 - `tools/scarlet_clips.mjs`(홍련의 전투 동작) · `tools/scarlet_cine.mjs`(컷신 동작): 쓰는 법과 규칙, 칼 궤적 · 이펙트의 설계는 `tools/dev/plan/split/scarlet_motion.md`
 - `tools/raiden/`: 라이덴의 모델과 동작(부품마다의 모듈 · 뼈대 · 칠하는 도구 · 게임 없이 보는 화면). 쓰는 법은 그 폴더의 `README.md`, 설계는 `tools/dev/plan/raiden/design.md`, 1페이즈의 몸과 동작은 `tools/dev/plan/raiden/motion.md`
 
-무엇을 고치면 무엇을 다시 만드나. 리그 생성기 셋은 `regen_all.sh` 밖이다. 리소스팩에도 쓰므로 `<RP>` 에는 풀어 둔 리소스팩의 사본을 준다. 동작만 고쳤으면 리소스팩의 내용은 그대로다.
+무엇을 고치면 무엇을 다시 만드나. 리그 생성기 셋과 라이덴의 허물은 `regen_all.sh` 밖이다. 리소스팩에도 쓰므로 `<RP>` 에는 풀어 둔 리소스팩의 사본을 준다. 동작만 고쳤으면 리소스팩의 내용은 그대로다.
 
 | 고친 것 | 돌리는 차례 |
 |---|---|
 | 아바타 · 컷신 배우: `tools/player_motion/**` · `tools/player_sword.mjs` · `tools/build_player_*.mjs` | `build_player_rig.mjs`(약 40초) → 장면의 동작(`cine/op_*`)이면 `node tools/story/poses.mjs` → `regen_all.sh` |
 | 홍련: `tools/scarlet_{clips,cine,pose,retarget,geometry}.mjs` · `tools/scarlet_op*.mjs` | `build_scarlet_rig.mjs`(몇 분) → `build_player_rig.mjs` → `node tools/story/poses.mjs` → `regen_all.sh`. 이 순서를 지킨다: 컷신의 배우는 홍련 리그가 쓰는 `tools/dev/sim/hr/cine/her_tracks.json` 을 읽고, 칼 궤적과 신호의 자리는 `tools/scarlet_blade_track.json` 에서 나온다 |
-| 라이덴: `tools/raiden/clips/**` · `tools/raiden/raiden_{pose,clips,parts,p1_body,spear}.mjs` | `build_raiden_rig.mjs`(몇 분) → `node tools/story/poses.mjs` → `regen_all.sh`. 창의 궤적과 닿는 자리는 `tools/raiden_blade_track.json` 에서 나온다 |
+| 라이덴: `tools/raiden/clips/**` · `tools/raiden/raiden_{pose,clips,parts,p1_body,spear}.mjs` | `build_raiden_rig.mjs`(몇 분) → `build_raiden_ghost.mjs` → `node tools/story/poses.mjs` → `regen_all.sh`. 창의 궤적과 닿는 자리는 `tools/raiden_blade_track.json` 에서 나온다 |
 | 라이덴의 패턴의 수: `tools/mboss_raiden/api.py` | 동작의 길이나 타격의 틱이 바뀌면 `build_raiden_rig.mjs` 부터, 아니면 `build_mboss_raiden.py` 만 |
 | 장면의 대본: `tools/story/scene_*.py` · `engine.py` | `build_story.py --strict` 만(한 장면만은 `--only b`) |
 | 장면의 효과 `tools/op_fx/` · 일심정토의 하늘과 물 `tools/op_surf.glsl` | `build_story_fx.py` · `build_story_surf.py` 를 `--resourcepack <RP>` 와 함께 |
@@ -369,16 +397,16 @@
 bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-23> '<한 줄 설명>' <나올 zip>
 ```
 
-생성기 다음에 `tools/dev/rp_trim.py` 가 데이터팩이 쓰지 않는 파일을 지우고, `tools/dev/rplint.py` 가 검사한다. 어느 쪽이든 문제를 찾으면 멈추고 zip 을 만들지 않는다.
+생성기 다음에 `tools/dev/rp_trim.py` 가 데이터팩이 쓰지 않는 파일을 지우고, `tools/dev/rplint.py` 가 검사하고, `tools/dev/atlas_px.py` 가 아이템 그림을 모두 까는 판(아이템 아틀라스)이 4096 × 4096 에 드는지 본다. 어느 쪽이든 문제를 찾으면 멈추고 zip 을 만들지 않는다.
 리소스팩은 저장소에 없다. 마지막으로 보낸 zip 이 정본이고 다음 판은 그것에서 만든다. 폴더와 글꼴의 표, 만드는 도구가 없는 그림, 규칙: `tools/dev/rp_README.md`(zip 안의 README 도 이것이다).
 
 ## 7. 게이트 (팩 루트 `scarlet/` 에서)
 
 1. `bash tools/dev/regen_all.sh` 가 `failures: 0` 을 낸다. 커밋 뒤 한 번 더 돌리면 `git status --short` 가 비어 있다.
 2. `python3 tools/check_mboss_pack.py` 가 `0 problem(s)` 를 낸다.
-3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 18줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
+3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 17줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
    - `char/cine/c/`
-   - `view/talk/l/`(대사: 홍련전의 `boss/scarlet/fx/hud/line` 과 길의 수업 `flow/ls/say`) · `settings/room/slide/`(흰 방의 스킨 넘기기)
+   - `view/talk/l/`(홍련전의 대사: `boss/scarlet/fx/hud/line`) · `settings/room/slide/`(흰 방의 스킨 넘기기)
    - `player/sk/fx/wv_`(베타 스킬의 검기) · `boss/scarlet/fx/e/gl/k/`(홍련 이펙트의 글리프 카드)
    - `story/`(이야기의 장면: `story/run` 의 두 줄과 `flow/door/has`) · `story/fx/e/{arcs_,clash_,rage_,rage_out_,splash_}`(장면의 효과)
    - `field/build/{s,fl}/`(맵 레인)
@@ -398,27 +426,33 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
    전투가 접힘(`#mbOn` · `#mbLive` · `#spOn` 0).
 7. 홍련전 앞의 흐름(이야기의 장면과 라이덴전은 시험 명령으로 지나간다): `tools/dev/prof/s_flow_a.txt` → `s_flow_b.txt` → `s_flow_c.txt` → `s_flow_d.txt`(팩 복사본은
    `tools/dev/prof/flow_copy.sh`, 체력은 그대로; 방법은 `tools/dev/prof/README.md`). 맵 짓기 대기(그동안 시험 시작 거절) → 스폰 →
-   공터 1 ~ 4(관문 · 몹 · 추격 좀비의 예고 타격 · 패링 · 닷지 · 공터 사망) → 경기장 입장 → 홍련전 사망 → 다시 입장 → `boss/test/kill` →
+   공터 1 ~ 4(관문 · 몹 · 적의 예고 타격 · 패링 · 닷지 · 공터 사망) → 경기장 입장 → 홍련전 사망 → 다시 입장 → `boss/test/kill` →
    클리어 → 다시 하기 트리거 둘 → 시험 명령 · 다시 짓기 · `/reload` → 공터 · 홍련전의 바닐라 사망(`/kill`) → 공터 · 홍련전 중의 맵 다시 짓기
    (`rlk:field/build/start` 바로). 로그에 오류 · `Serialization errors` 가 없어야 한다.
    네 스크립트는 이야기가 없던 흐름의 것이다: 새 월드의 흰 방 · 오프닝을 모르고, 공터 4 뒤에 바로 경기장 틈이 열린다고 본다(지금은 문과 라이덴전이 먼저다). 지금 흐름을 처음부터 끝까지 보는 것은 9 의 `test_way.py` 다.
-8. 스킬 · 에너지 · 넉다운(시뮬레이터, 저마다 1 ~ 2분): `PYTHONDONTWRITEBYTECODE=1 python3 tools/dev/sim/sk/test_skill.py .`(베타) · `… test_burst.py .`(버스트) · `… test_input.py .`(입력) · `… test_diff.py .`(난이도 넷의 모든 수) 가 `FAIL` 없이 끝난다. 부분의 이름을 붙이면
+8. 스킬 · 에너지 · 넉다운(시뮬레이터, 저마다 1 ~ 2분): `PYTHONDONTWRITEBYTECODE=1 python3 tools/dev/sim/sk/test_skill.py .`(베타) · `… test_burst.py .`(버스트) · `… test_input.py .`(입력) · `… test_keys.py .`(F 와 SPACE, 막기) · `… test_diff.py .`(난이도 넷의 모든 수) 가 `FAIL` 없이 끝난다. 부분의 이름을 붙이면
    그 부분만 돌아 한꺼번에 돌릴 수 있다(`skills.md` 9절).
    홍련 쪽의 반응(끊기 · 넉다운 · 게이지 · 타격의 세기)은 `tools/dev/sim/hr/tests/test_skill_target.py`(`tools/dev/sim/README.md`).
    게이지와 스킬 안내는 `… tools/dev/sim/sk/test_hud.py . [<풀어 둔 리소스팩>]`(20초), 보스의 체력바 · 게이지 · 균형치 줄은 `… tools/dev/sim/sk/test_bar.py . [<풀어 둔 리소스팩>]`(몇 초), 대사 표시는 `… tools/dev/sim/sk/test_talk.py . [<풀어 둔 리소스팩>]`(몇 초): 줄마다 무엇이 어디에 얼마나 진하게 보이는지를 틱마다 본다.
    설정과 스킨을 고르는 흰 방은 `… tools/dev/sim/sk/test_room.py . [<풀어 둔 리소스팩>]`(몇 초): 누르고 있기 · 돌리기 · 넘기기 · 나가는 모든 길, 스킨마다의 리그와 배우.
+   같은 방의 스킬 설명은 `… tools/dev/sim/sk/test_skroom.py . [in pages turn out state keys]`(모두 10분 안팎): `rlk:tick` 을 통째로 돌려 들어가기와 거절 · 여덟 쪽의 스킬과 글쇠와 명령 수 · 포인터와 쪽 넘기기 · 열네 순간에서의 모든 끊김 · 세 번 다녀온 뒤의 플레이어의 점수 · 방에서 누른 손의 키와 동작 도중에 열기.
    퍼펙트 닷지의 느린 화면은 `… tools/dev/sim/sk/test_beat.py .`, 가는 쪽과 거리 · 대미지 숫자가 뜨지 않는 것 · 패링 소리의 크기는 `… tools/dev/sim/sk/test_dodge.py .`(1분 안팎)이 본다.
    컷신의 건너뛰기 표시는 `… tools/dev/sim/sk/test_skip.py . [<풀어 둔 리소스팩>]`(몇 초): 누르기 · 놓기 · 장면의 끝 · `/reload` 마다 클라이언트가 받는 보스바의 색과 차례를 틱마다 본다.
 9. 이야기(시뮬레이터; 마지막 줄이 `n/n` 이고 `FAIL` 이 없어야 한다. 부분의 이름을 붙이면 그 부분만 돈다):
    - `… tools/dev/sim/story/test_story.py . [static scenes skip breaks slow] [--only a,b,d,g,e]`: 장면 다섯을 `rlk:tick` 통째로 돌린다(부분마다 1분 안쪽). 부르는 함수가 다 있고 팩의 파일이 생성기의 것과 같은지(`static`),
      카메라 · 잠금 · 사람마다 몸 하나 · 장면이 바뀌는 틱에 미끄러지지 않는 것 · 틱마다의 명령 수 · 조작으로 돌아오는 길(`scenes`), 건너뛰기(`skip`), 장면 중의 `/reload` · 나갔다 옴 · 사망 · 둘째 플레이어 · `rlk:reset`(`breaks`), 땅이 늦게 읽히는 때(`slow`).
-   - `… tools/dev/sim/story/test_way.py . [new full road cp lessons gate breaks old jumps]`: 팩 전체를 새 세계의 첫 틱부터 돌린다. 맵 짓기 · 흰 방 · 난이도 · 장면 a · b(`new` `full`), 공터 넷(`road`), 함께 걷는 홍련(`cp`), 길의 수업(`lessons`),
+   - `… tools/dev/sim/story/test_way.py . [new full road cp lessons gate breaks old jumps]`: 팩 전체를 새 세계의 첫 틱부터 돌린다. 맵 짓기 · 흰 방 · 난이도 · 장면 a · b(`new` `full`), 공터 넷(`road`), 함께 걷는 홍련(`cp`), 홍련이 채팅으로 하는 말과 그 말에 맞춘 싸움(`lessons`: 뛰어서 앞질러 가기 · 쓰러짐 · `/reload` · 흉내 낸 두 플레이어까지),
      문 · 라이덴전 · 돌아오는 길 · 홍련의 경기장(`gate`), 모든 걸음에서의 모든 끊김(`breaks`), 이야기가 없던 세계(`old`), 시험 명령(`jumps`). 맵의 구조물을 읽으므로 numpy 가 있어야 한다(20초). `breaks` 하나가 10분을 넘으므로 나머지와 나누어 돌린다.
-10. 라이덴전(시뮬레이터; `n ok, 0 fail` 로 끝나야 한다. 부분마다 1분 30초 안쪽이고, `still:step,back` 처럼 패턴을 고를 수 있다):
-   - `… tools/dev/sim/rai/test_static.py . [<풀어 둔 리소스팩>]`: 표 · 리그의 목록 · 부르는 이름 · 화면의 글.
-   - `… tools/dev/sim/rai/test_p1.py . [still parry miss tier dodge walk start block free floor cost]`: 패턴을 하나씩. 타격의 틱 · 별과 세는 소리 · 피해 · 막고 피한 결과 · 빈틈 · 명령 수. 기대하는 값은 설계(`design.md` 4.3절)를 보고 시험이 따로 적어 둔 표다.
-   - `… tools/dev/sim/rai/test_cut.py . [skill down groggy floor death leave abort reload uninstall next kill]`: 패턴이 끊기는 모든 길. 끊긴 뒤에 판정 · 이펙트 · 예약이 남지 않는다.
-   - `… tools/dev/sim/rai/test_bots.py . [perfect average greedy far pick]`: 흉내 낸 플레이어와 90초씩. 고르는 규칙과 60 % 까지 걸리는 때를 본다.
+10. 라이덴전(시뮬레이터; `n ok, 0 fail` 로 끝나야 한다. 부분마다 1분 안쪽이고, `still:tri,duo` 처럼 패턴을 고를 수 있다. 기대하는 값은 모두 약속표 `tools/mboss_raiden/api.py` 에서 셈한다. 패턴을 하나씩 보는 시험은 표의 빠르기 그대로, 봇은 난이도의 빠르기로 돈다: 3.4절):
+   - `… tools/dev/sim/rai/test_static.py . [<풀어 둔 리소스팩>] [table clips code ways text names]`: 약속표 = 설계(`design.md` 4.3절), 리그의 클립과 목록 = 약속표, 부르는 이름, 끊는 길, 화면의 글과 소리.
+   - `… tools/dev/sim/rai/test_p1.py . [still dist walk parry miss tiers dodge hits greed]`: 패턴을 하나씩. 타격의 틱 · 피해 · 별 · 옮기는 거리 · 서는 자리(`still`), 1.5 ~ 14칸에서(`dist`), 걷는 플레이어(`walk`), 다 막기와 한 타씩 놓치기(`parry` `miss`), 막는 때마다의 단계(`tiers`), 발목 쓸기의 닷지(`dodge`), 흘려내기(`greed`).
+   - `… tools/dev/sim/rai/test_blink.py . [ticks place edge hurt away]`: 순간이동. 감춰지고 맞지 않는 틱, 나타나는 자리(화면 안 · 표의 거리 · 경기장의 끝), 번개에서 첫 타격까지, 감춰진 동안의 피해.
+   - `… tools/dev/sim/rai/test_proj.py . [lance line gap clear]`: 날아오는 창과 바닥을 달리는 번개. 누가 언제 맞는가 · 막기 · 닷지, 줄 사이에 설 자리(`gap`), 끊으면 모두 사라지는 것.
+   - `… tools/dev/sim/rai/test_choice.py . [first near mid far out start rest]`: 패턴을 고르는 규칙과 무게, 멀어지기, 어느 거리에서나 시작하는 것, 쉬는 동안의 걸음.
+   - `… tools/dev/sim/rai/test_cut.py . [self skill down groggy floor knee leave death reload abort kill uninstall next]`: 패턴이 끊기는 모든 길을 모든 틱에서. 보이고 · 맞을 수 있고 · 판정 · 이펙트 · 예약이 남지 않는다.
+   - `… tools/dev/sim/rai/test_quick.py . [normal extreme free]`: 난이도의 빠르기(`mboss/quick`). 패턴의 틱마다 타격이 표의 틱에 한 번씩 나고, 두 틱을 가는 틱이 정한 수만큼이며, 쉬는 시간과 그로기는 그대로인 것.
+   - `… tools/dev/sim/rai/test_bots.py . [perfect good average weak walker greedy fighter easy hard extreme]`: 흉내 낸 플레이어가 60 % 까지 싸운다. `table 3 [손 …] [lv0 …]` 은 손 × 난이도의 표만 적는다.
+   - `… tools/dev/sim/rai/fast.py .`: 시험을 세 배 빠르게 하는 지름길이 본디 모의기와 같은 싸움을 내는가. `RAI_PLAIN=1` 이면 어느 시험이든 지름길 없이 돈다.
    동작 자체는 `node tools/raiden/raiden_clips.mjs --check`(팔의 길이 · 발 · 몸을 지나는 창).
 
 ## 8. 몹
@@ -435,8 +469,8 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
   - 넘어뜨리는 강한 타격이면 부르기 전에 `#hitStr sk` 를 1(슈퍼아머까지 깨면 2)로 둔다. `player/hit_in` 이 쓰고 0 으로 되돌린다.
 - 박자(퍼펙트 패링 · 닷지)가 세계를 멈춘 틱(`#btHold cb 1`)에는 몹 타이머를 멈춘다. 디스플레이로 만든 몹이라면 부품에 태그 `rlk_mb_aux` 를
   붙이고 끝나는 때의 도장을 적는다(3.3절): 퍼펙트 닷지의 느린 화면에서 함께 느려진다.
-- 조작법을 알려 주는 홍련의 말(지금은 표가 비어 있다: 11.4)은 길과 공터에서만 뜬다. 보스전 안은 팁 금지다.
-- 지금 공터의 몹은 흐름의 자리 표시 몹(바닐라 좀비 · 대본대로 베는 수련 검객)이다(11.3). 이 규칙대로 피해 문맥을 채워 때린다.
+- 조작법을 알려 주는 홍련의 말(11.4)은 길과 공터에서만, 채팅에 뜬다. 보스전 안은 팁 금지다.
+- 지금 공터의 몹은 흐름의 자리 표시 몹(맨손이거나 검을 든 바닐라 좀비)이다(11.3). 이 규칙대로 피해 문맥을 채워 때린다.
 
 ## 9. 사용자 규칙 (`roguelike/README.md` 0-6 중 이 팩에 닿는 것, 모두 지킨다)
 
@@ -445,23 +479,23 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 - `scoreboard players add/remove` 에 음수 리터럴을 쓰지 않는다(26.3 은 그 함수 전체를 읽지 않는다).
 - 리소스 id 는 소문자 `[a-z0-9_.-/]` 만 쓴다. 글꼴 비트맵 셀은 256 × 256 px 이하. 텍스트 컴포넌트마다 `font` 를 적는다.
 - `summon` 은 execute 의 회전을 물려받지 않는다(방향은 소환 뒤 tp/facing 으로 준다).
-- 글자를 지어 넣지 않는다(12-23): 화면 · 채팅 · 세계 · 아이템에 글이 뜨지 않는다. 남는 것은 이야기의 대사(사용자의 대본 그대로)와 그 위의 이름, 홍련전의 대사(원작의 글 그대로 23줄; 사용자: 「컷신 대사가 안나옴」)와 그 위의 이름 「홍련」(사용자: 「홍련이 말한다는 것도 좀 써놓고」), 보스의 이름, 문 앞의 SPACE 그림, 사망 화면의 제목과 버튼(사용자: 「사망 화면 글자도 살려」), 설정의 글과 스킨의 이름(사용자 12-24: 11.10), 숫자(몹의 체력 · 맵 짓기의 %),
+- 글자를 지어 넣지 않는다(12-23): 화면 · 채팅 · 세계 · 아이템에 글이 뜨지 않는다. 남는 것은 이야기의 대사(사용자의 대본 그대로)와 그 위의 이름, 홍련전의 대사(원작의 글 그대로 23줄; 사용자: 「컷신 대사가 안나옴」)와 그 위의 이름 「홍련」(사용자: 「홍련이 말한다는 것도 좀 써놓고」), 보스의 이름, 길에서 홍련이 채팅으로 하는 조작법의 말 아홉 줄(사용자 12-26 의 글 그대로: 11.4), 스킬 화면의 글쇠 · 이름 · 설명(사용자 12-26: 11.10), 문 앞의 SPACE 그림, 사망 화면의 제목과 버튼(사용자: 「사망 화면 글자도 살려」), 설정의 글과 스킨의 이름(사용자 12-24: 11.10), 난이도의 설명(사용자 12-26: 11.10), 숫자(몹의 체력 · 맵 짓기의 %),
   사용자가 달라고 한 HUD 의 이름표뿐이다. 글은 사용자가 정해 준 그대로만 11.4 의 자리에 넣는다. 손으로 치는 시험 · 도움말 · 개발자 명령의 출력은 예외다.
 - 팁 금지: 글을 넣게 되어도 보스전 화면의 글자는 이름 · 단계 제목 · 패턴 이름 · 대사 · 숫자 · 실제 게임 문구 · 즉사기 경고 · 시스템 안내만.
 - 텔레그래프 규칙, 바닥 아래로 내려가지 않기, 블록 속 텔레포트 금지, 디스플레이 NBT 는 자세를 주는 틱에 쓰기(0-6 원문).
-  공터의 자리 표시 몹도 지킨다: 모든 타격은 19틱 전부터 조용한 예고(11.3; 추격 좀비도 바닐라 근접이 아니라 멈춰 서서 같은 박자로 벤다).
+  공터의 자리 표시 몹도 지킨다: 모든 타격은 19틱 전부터 조용한 예고(11.3; 바닐라 근접은 쓰지 않는다).
 - 사용자에게 하는 말은 모두 한국어 존댓말로, 짧게 한다(12-22).
 - 모델 이름 · ID 는 커밋 · 코드 · 문서 어디에도 쓰지 않는다. `wip/*` 가지는 push 하지 않는다.
 
 ## 10. 열린 항목
 
 - 라이덴전은 1페이즈(100 ~ 60 %)뿐이다. 60 % 에서 무릎을 꿇으면 끝나고 문 앞으로 돌아온다. 2 · 3페이즈와 페이즈가 바뀌는 연출은 설계(`tools/dev/plan/raiden/design.md`)와 서 있는 모델(11.11절)만 있고 싸움은 없다.
-- 라이덴전의 세기와 길이는 흉내 낸 플레이어로만 쟀다(`tools/dev/sim/rai/test_bots.py`: 보통 난이도, 평타만). 다 막고 피하면 약 40초, 사람 같은 손은 약 57초에 60 % 에 닿는다. 스킬을 쓰는 싸움과 다른 난이도는 재지 않았다.
-- 길의 수업(`flow/ls/**`)은 움직이지만 표가 비어 있어 아무 말도 뜨지 않는다. 줄은 사용자가 준다(사용자 12-25: 「조작법 대사 직접 줄게. 다른 거 먼저 작업해」). 넣는 법은 11.4절.
+- 라이덴전의 세기와 길이는 흉내 낸 플레이어로만 쟀다(`tools/dev/sim/rai/test_bots.py`). 보통 난이도에서 다 막고 피하면 약 45초, 사람 같은 손은 약 65초 뒤에 60 % 에 닿는다.
+- 공터 넷의 세기와 길이는 흉내 낸 플레이어로만 쟀다(`test_way.py . lessons`: 11.3). 사람이 해 본 값은 아니다.
 - 이야기의 장면과 싸움은 시뮬레이터(7절 9 · 10)와 진짜 클라이언트로 찍은 화면으로 보았다. 실제 서버의 봇 스크립트(`tools/dev/prof/s_*.txt`)는 설정 · 오프닝 · 라이덴전을 시험 명령으로 지나가므로 그 부분은 보지 않는다(7절 6 · 7).
 - 흐름(11절):
-  - 공터의 몹은 자리 표시 몹이다(바닐라 좀비 · 대본대로 베는 수련 검객). 몹 생성기가 생기면 `flow/zone/k/*` 만 바꾼다. 추격 좀비는
-    가까이 오면 멈춰 서서(AI 끔) 한 번에 하나씩 벤다. 멈춘 몹에는 바닐라 밀치기가 없어 잠깐 겹쳐 설 수 있다(`flow/tr/ch_side` 가 옆으로 떼어 놓음).
+  - 공터의 몹은 자리 표시 몹이다(맨손이거나 검을 든 바닐라 좀비). 몹 생성기가 생기면 `flow/zone/k/*` 만 바꾼다. 멈춰 선 몹(AI 끔)에는 바닐라 밀치기가
+    없어 잠깐 겹쳐 설 수 있다(`flow/tr/ch_side` 가 옆으로 떼어 놓음).
   - 혼자 하는 팩: 흐름 · 하늘 고리는 `player` 태그 한 명만 본다. 진행은 월드에 하나라, 새 플레이어가 태그를 받아도 이어진다. 태그는 가진 이가 없고 접속한 이가 한 명뿐일 때 그에게 간다(`player/join/claim`).
     태그를 가진 이가 둘이 되면 둘 다 태그를 잃고, 걸려 있던 장면 · 검은 화면 · 사망 공간 · 시점이 풀린다(`player/join/two`). 한 명만 남으면 그가 이어 간다.
   - 마인크래프트의 난이도가 평화로움이면 흐름이 매 틱 보통으로 바꾼다(좀비와 홍련의 몸이 사라지지 않게). 쉬움 · 보통 · 어려움은 그대로 둔다. 이 게임의 난이도(3.4절)와는 다른 것이다.
@@ -470,7 +504,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
   - 흐름 밖에서 먼 곳으로 `/tp` 하면 시점 시스템이 아바타를 새로 만든다(11.6: 흐름의 이동은 `flow/go` 로 피한다). 옛 마네킹은 읽히지 않은
     청크에 남지만, 그 청크가 다시 읽히는 틱에 `view/tick` 맨 앞이 지운다(번호 `avId` 가 지금 것과 다름; 아바타는 늘 하나).
 - A6 훅 `#a6q` 은 아무것도 하지 않는다.
-- 베타 · 버스트 스킬이 생긴 뒤의 홍련전의 균형(체력 · 피해, 스킬의 계수, 템페스트의 회복)은 다시 맞추지 않았다. 12-24g 의 난이도 넷도 사용자가 정한 %대로 넣은 것이고, 이기는 비율과 싸움의 길이는 재지 않았다. `hrfair`(`tools/dev/sim/hr/review/bal/`)로 잰다.
+- 베타 · 버스트 스킬이 생긴 뒤의 홍련전의 균형(체력 · 피해, 스킬의 계수, 템페스트의 회복)은 다시 맞추지 않았다. 12-24g 의 난이도 넷도 사용자가 정한 %대로 넣은 것이고, 이기는 비율과 싸움의 길이는 재지 않았다. 홍련의 패턴이 빨라진 12-26b(3.4절)에서도 재지 않았다. `hrfair`(`tools/dev/sim/hr/review/bal/`)로 잰다.
 - 몹 생성기가 없다(8절). 튜토리얼 몹은 지금 흐름의 자리 표시 몹이다(11.3).
 - 스킨은 라피 · 2B · 이브 셋이다(고르기: 11.10절). 하나를 더하려면 `tools/player_motion/cine/skin/` 에 그림과 `skins.json` 의 한 줄, 비녀의 자리(`tools/player_motion/hair_look.mjs` 의 `LOCK`), `char/load_cur` 와 `settings/room/ui_draw` 의 한 줄(다르면 `build_skin_room.py` 가 멈춘다).
 - 리소스팩에는 12-23e 부터 이 게임이 쓰는 것만 있다(6절 `rp_trim.py`). 데이터팩이 이름을 부르면 남으므로, 흐름이 부르지 않는 시험 함수만 쓰는 킷의 그림도 들어 있다.
@@ -478,7 +512,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
   않았고, 몇 스위트는 `roguelike/` 의 파일이 있어야 돈다(`tools/dev/sim/README.md`).
 - `tools/mboss_scarlet/api.py` 의 단계별 파일 소유 표(`_OWN_FILES` · `FILES_9_1`)는 개발 기록이다. 지운 경로(`items/` · `player/hr_moon` …)를 그대로 적고 있다.
 - 시험 봇 `tools/dev/prof/bot.py` 의 `swapf`(F 키)는 이제 패링을 누른다(26.3 의 player_action 7). 다만 공격에 맞춰 패링 · 닷지하는 봇
-  스크립트는 아직 없어서, 실제 고정 스탯으로 끝까지 싸우는 균형 확인은 하지 않았다(공터의 수련 검객에는 `flow_copy.sh` 의 도우미가
+  스크립트는 아직 없어서, 실제 고정 스탯으로 끝까지 싸우는 균형 확인은 하지 않았다(공터의 적에는 `flow_copy.sh` 의 도우미가
   신호에 맞춰 패링 · 닷지를 부른다: 7절 7). 봇은 바닐라 사망에 바로 부활을 보낸다(`immediate_respawn` 의 클라이언트처럼).
 
 ## 11. 흐름 (`flow/`, 손)
@@ -487,7 +521,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 진행은 두 점수가 함께 적는다: 단계 `#flSt fl`(공터 · 경기장)과 이야기의 걸음 `#flSy fl`(오프닝 · 길 · 문 · 라이덴전). 값의 뜻은 11.5절, 장면은 11.12절이다.
 
-1. 로드(`flow/init`, 멱등): 목표 `fl` · `flTk` · `flGn` · 트리거 `flRetry`, 글 표(`flow/text`, 지금은 빈 표), 수업의 표(`flow/ls/table`, 지금은 빈 표), 맵(`field/init`), 세계 규칙.
+1. 로드(`flow/init`, 멱등): 목표 `fl` · `flTk` · `flGn` · 트리거 `flRetry`, 글 표(`flow/text`, 지금은 빈 표), 홍련이 채팅으로 하는 말의 표(`flow/ls/table`), 맵(`field/init`), 세계 규칙.
    맵이 없으면(처음 · 실패) 맵 짓기를 시작한다.
    - 세계 규칙(26.3 이름, 서버에서 확인): `fire_spread_radius_around_player 0` · `mob_griefing false` · `mob_drops false` ·
      `immediate_respawn true` · `show_death_messages false` · `respawn_radius 0` · `keep_inventory true`. 시간 · 날씨 · 자연 스폰은 맵 레인의 `field/init` 이 끈다.
@@ -509,10 +543,10 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 5. 오프닝(이야기 2 · 3): 장면 a(일심정토에서 눈을 뜬다)에 이어 장면 b(길의 처음). 일심정토로 옮기는 것은 검은 화면 아래에서 한다(11.6). 장면 b 가 끝나면 카메라가 플레이 시점으로 그대로 이어지고 바로 움직인다(901.01 201 593.01).
    장면이 끊기면(사망 · 나갔다 옴) 검은 화면을 지나 그 장면을 처음부터 다시 돌린다(`flow/op/resume`). `/reload` 는 엔진이 스스로 그 장면을 처음부터 돌린다.
 6. 길(이야기 4): 장면 b 에 섰던 홍련이 그대로 함께 걷는다(`flow/cp/**`). 두 칸 옆에서 나란히 걷고, 처지면 달리고, 카메라 앞을 막지 않는다. 옆이 벽에 막히면 반대쪽으로 건너가거나 조금 앞장서고, 플레이어가 벽에 막혀 제자리면 함께 선다. 맞지 않고 싸우지 않으며 길과 관문을 막지 않는다. 왼 손목에 보랏빛 번개가 1 ~ 3초마다 인다.
-   공터에서 싸우는 동안에는 입구 바깥에서 지켜보고, 먼 이동(`flow/go`) 뒤에는 플레이어의 곁에 바로 선다. 길과 공터의 자리마다 조작법의 수업이 있다(`flow/ls/**`; 표가 비어 있어 지금은 뜨지 않는다: 11.4).
+   공터에서 싸우는 동안에는 입구 바깥에서 지켜보고, 먼 이동(`flow/go`) 뒤에는 플레이어의 곁에 바로 선다. 공터 넷을 지나는 동안 채팅으로 조작법을 가르친다(`flow/ls/**`: 11.4). 말하는 동안에는 고개를 돌려 플레이어를 본다(`flow/cp/gaze`).
 7. 공터 Z1 ~ Z4: 몸이 공터 원(맵 `zones[n]` 의 중심 · 반지름) 안에 들어서고 그 공터의 청크가 다 읽혀 있으면 싸움이 시작된다(`flow/zone/start`):
    앞 관문 n · 뒤 관문 n − 1 을 닫고, 체크포인트 = 그 공터의 입구, 자리 표시 몹. 0.5초마다 몹을 세어 두 번 잇달아 없으면 공터를 깬다
-   (`flow/zone/clear`): 관문을 열고, 체력 가득, 다음 단계. 멀리 밀려난 추격 몹은 1초마다 공터 가운데로 되돌린다.
+   (`flow/zone/clear`): 관문을 열고, 체력 가득, 다음 단계. 멀리 밀려난 몹은 1초마다 공터 가운데로 되돌린다. 공터 4 는 홍련의 말이 다 끝나고 플레이어가 다시 걸을 때 시작한다(`flow/zone/moves`: 11.4. 그동안 출구는 닫혀 있다).
 8. 문(`flow/door/**`): Z4 를 깨면 단계 5, 체크포인트 = 일심정토로 통하는 문 앞(890.5 201 114.01). 문에는 보랏빛 소용돌이가 돌고, 그 뒤의 길과 경기장 틈(맵 `arena.gap`)은 닫혀 있다.
    - 몸이 문 앞의 길목(x 880 ~ 901, z 104 ~ 118)에 들어서면 장면 d(이야기 5: 문 앞의 대화).
    - 그 뒤(이야기 6)에는 문 가까이(x 882 ~ 899, z 98 ~ 114)에서 문 쪽을 보는 동안 SPACE 자판의 그림이 선다. 누르면 장면 g: 둘이 소용돌이로 걸어 들어가고 화면이 검어진다(`flow/door/enter`). 그림이 선 동안 스페이스는 뛰기가 아니고, 누르고 온 키는 세지 않는다.
@@ -521,7 +555,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 10. 돌아옴: 문 앞에 선다(이야기 8, 체력 가득). 홍련은 이제 함께 있지 않다. 화면이 걷히고(24틱) 1초 뒤 소용돌이가 사라지며(`flow/door/open` → `field/door/open`) 경기장 틈이 열리고 체크포인트 = 경기장 입구(맵 `arena.respawn` 880.5 201 42.5).
    여기부터(이야기 9)는 이야기가 없던 때와 같다. 접근로 Z5 는 걷기만 한다.
 11. 경기장 입장(`flow/arena/enter`): 몸이 틈을 지나 경기장 안(x 878 ~ 884, z < 33)에 들어서면 단계 6, 체력 가득, 경기장 시작 자리로 옮기고
-   틈을 닫은 뒤(뒤를 막음) `mboss/sp/start {id:"scarlet"}` — 경기장 확인 뒤 CS0(점프 길게 = 마지막 부분으로). 싸우는 동안은 다시 시작되지 않는다.
+   틈을 닫은 뒤(뒤를 막음) `mboss/sp/start {id:"scarlet"}` — 경기장 확인 뒤 CS0(스페이스 길게 = 마지막 부분으로). 싸우는 동안은 다시 시작되지 않는다.
    엔진이 전투 없이 끝나면(취소 · `rlk:mboss/cleanup` 등; `flow/arena/watch` 가 20틱 본다) 입구로 되돌린다.
    - 예전 판으로 지은 월드의 경기장은 새 판을 넣으면 저절로 새 모습으로 바뀐다(`flow/arena/renew`: 도장이 `hr_field@2` 가 아니면 경기장만 다시 짓는다. 약 45틱, 싸우는 중에도).
 12. 사망(`on_death`): 언제나 체력 가득.
@@ -540,13 +574,13 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 ### 11.2 공터 (지금 맵의 값; 흐름은 생성된 저장소 `rlk:field map` 에서 읽는다)
 
-| 공터 | 중심 (x, z) · 반지름 | 입구 = 체크포인트 | 자리 표시 몹 | 익히는 것 · 글을 넣을 키(`flow/text`) · 수업의 번호(`flow/ls/table`) | 닫는 관문 |
+| 공터 | 중심 (x, z) · 반지름 | 입구 = 체크포인트 | 자리 표시 몹(11.3) | 해 보는 것 · 홍련의 줄(11.4) · 안내의 키(`flow/text`) | 닫는 관문 |
 |---|---|---|---|---|---|
-| Z0 스폰 | (902, 606) · 15.5 | 스폰 901.5 201 602.5 | 허수아비 1(AI 없음, 체력 200, 1초마다 채움) | 이동 · 시점(F5) · 좌클릭 공격 · `z0` · 1(Z1 까지의 길에서) | — |
-| Z1 | (882.4, 514.3) · 18.5 | 885.1 201 530.9 | 추격 좀비 5(체력 60) | 콤보(연타 · 4타) · `z1` · 2 3 | 1 |
-| Z2 | (840.5, 403.6) · 17.5 | 840.6 201 419.6 | 수련 검객 3(철 검, 체력 240): 패링 됨 | 패링(「다른 손과 아이템 맞바꾸기」 키): 흰 · 금빛 반짝임 = 맞기 7틱 전(쉬움에서는 종소리도) · `z2` · 4 5 | 1 · 2 |
-| Z3 | (914, 304) · 17.5 | 909.3 201 319.2 | 수련 검객 3(도끼, 체력 240): 패링 불가 | 퍼펙트 닷지(「선택한 아이템 떨어뜨리기」 키): 노란 섬광 = 막을 수 없음 · `z3` · 6 7 | 2 · 3 |
-| Z4 | (859, 191.9) · 22.5 | 864.9 201 212.0 | 우두머리 1(`rlk_fl_el`: 균형치 4칸 · 그로기 60틱, 체력 900) + 추격 좀비 2 | 균형치 · 그로기 · `z4` · 8 9 | 3 · 4 |
+| Z0 스폰 | (902, 606) · 15.5 | 스폰 901.5 201 602.5 | 허수아비 1(AI 없음, 체력 200, 1초마다 채움) | 이동 · 시점(F5) · 좌클릭 공격 · `z0` | — |
+| Z1 | (882.4, 514.3) · 18.5 | 885.1 201 530.9 | 맨손의 좀비 3 | 닷지 · 막기 · 줄 1 2 · `z1` | 1 |
+| Z2 | (840.5, 403.6) · 17.5 | 840.6 201 419.6 | 검을 든 좀비 3 | 퍼펙트 닷지 · 퍼펙트 패링: 두 에너지가 차는 것 · 줄 3 4 · `z2` | 1 · 2 |
+| Z3 | (914, 304) · 17.5 | 909.3 201 319.2 | 검을 든 좀비 2 | 균형치 · 그로기 · 줄 5 6 · `z3` | 2 · 3 |
+| Z4 | (859, 191.9) · 22.5 | 864.9 201 212.0 | 우두머리 1 + 맨손의 좀비 4 | 베타 스킬 넷 · 버스트 스킬 넷 · 줄 7 8 9 · `z4` | 3 · 4 |
 | 문 | (890.5, 102.5) | 문 앞 890.5 201 114.01 | 없음(장면 d, SPACE, 장면 g) | 없음 | 소용돌이 · 틈 |
 | 일심정토 | (280.5, 440.5) · 걷는 반지름 25 | 시작 자리 280.5 201 463.5(체크포인트는 문 앞) | 라이덴 | 없음(팁 금지) | — |
 | 경기장 | 입구선 x 878 ~ 884, z 33 | 입구 880.5 201 42.5 | 홍련 | 없음(팁 금지) | 틈(문이 걷히면 열린다) |
@@ -559,23 +593,31 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
   좀비를 뺐다(`data/minecraft/tags/entity_type/`). **허스크는 쓰지 말 것**: 리소스팩이 허스크 텍스처를 비워 두었다(홍련의 몸이 리그 밑의 투명한 허스크라서).
   허스크로 부르면 든 무기 · 머리 장식만 공중에 떠 보인다. 예전 판이 부른 허스크는 `flow/zone/old_mob` 이 지우고 새로 부른다. 다음 틱에 몹 공통층(`mob/setup`)이 팩의
   몹으로 만든다(체력 `mhp0` · 체력바 · 균형치 · 아바타를 노림). 몹 생성기가 생기면 `flow/zone/k/*`(종류마다 함수 하나)만 바꾼다.
-- 추격 좀비(`flow/tr/ch`): 바닐라 AI 로 몸(아바타)을 쫓는다(약 2.3 블록/초). 몸이 2.6칸 안이고 땅에 서 있으면 멈춰 서서(AI 끔, 표식
-  `rlk_fl_hold`; 바닐라 근접이 닿는 약 2칸 안에 들기 전) 아래 수련 검객과 같은 타격 시계로 벤다(예고 · 패링 신호 · 휘두르기 · 타격; 원피해 20 →
-  방어 뒤 16, 패링 됨). 타격 뒤 쉼 30틱. **한 번에 하나씩**: 한 좀비가 베기 시작하면 26틱 동안 다른 좀비는 기다린다(`#flChT fl`; 차례는 벤 횟수 `flCt` 가 적은 순). 몸이 3칸 넘게 멀어지면(타격 중이 아닐 때) 다시 쫓는다. 바닐라 공격력은 0 이라 멈추기 전에 바닐라
-  근접이 닿아도 피해는 없다. 그로기 동안의 AI 는 균형치(`bal/fam/noai_*`)가 맡는다.
-- 수련 검객(AI 없음, 제자리): 몸이 3.5칸 안이면 20틱에 걸쳐 한 번 벤다.
-  - 1 · 5 · 9틱 조용한 예고(갑옷 소리 · 칼 둘레 빛; 텔레그래프 12틱 이상)
-  - 8틱 노란 섬광(패링 불가 검객, 맞기 12틱 전: 전투의 패링 불가 경고) · 13틱 흰 · 금빛 패링 신호(패링 되는 검객, 맞기 7틱 전: 홍련의 신호)
-  - 17틱 휘두르기, 20틱 타격(몸이 4칸 안; 닷지 창이 열렸으면 7칸 안) → 쉼 30틱(우두머리 24틱)
-  - 타격은 팩의 피해 길(`player/hit_in`: 근접, 등급 0 · 우두머리 1, 패링 불가 `#hcNP 1`)이라 패링 · 닷지 · 방어가 그대로 판정된다.
-    원피해 30 · 40(패링 불가) · 20(우두머리: 오래 버티므로 약하게) → 방어 뒤 24 · 32 · 16. 퍼펙트 패링은 그 검객의 균형치를 한 칸 깎는다(4번이면 그로기).
-  - 공터의 타격은 플레이어를 넘어뜨리지 않는다. 빠르게 일어나기의 수업(9번: 11.4)을 하는 동안만 우두머리의 타격이 넘어뜨린다(`flow/tr/land`).
-  - 박자 멈춤(`#btHold cb`) · 그로기 동안은 쉰다.
+- 공터마다의 수는 `flow/zone/z1` ~ `z4` 에 있다: 박자 `#flBt`, 하나씩 나서는가 `#flOne`, 그리고 적 하나에 한 줄(맵의 자리 · 종류 · 체력 · 타격의 원피해). 종류 셋(`flow/zone/k/{ch,sw,el}`: 맨손 · 철 검 · 다이아몬드 검과 철 투구의 우두머리)은 모습만 다르고 하는 일은 같다.
+
+| 공터 | 적(체력) | 박자 | 한 대: 원피해 → 보통 난이도에서 잃는 체력(268 가운데) |
+|---|---|---|---|
+| Z1 | 맨손 3(330) | 하나씩, 60틱 | 8 → 14 |
+| Z2 | 철 검 3(360) | 하나씩, 50틱 | 8 → 14 |
+| Z3 | 철 검 2(1000) | 하나씩, 40틱 | 9 → 16 |
+| Z4 | 우두머리 1(2600) + 맨손 4(200) | 한꺼번에 다가와 44틱 | 15 → 27, 맨손은 9 → 16 |
+
+- 잰 값(보통 난이도, 흉내 낸 두 사람: `test_way.py . lessons`; 공터마다 체력을 가득 채우고 들어간다). 늦게 막고 퍼펙트는 해내지 못하는 서툰 이는 공터 1 ~ 4 를 26 · 29 · 43 · 38초에 깨고, 체력은 가장 낮을 때 214 · 212 · 130 · 160 이다.
+  보통 사람은 23 · 24 · 34 · 34초, 242 · 242 · 223 · 194 이고, 공터 2 에서 두 에너지가 오르는 것을 보고, 공터 3 에서 퍼펙트 패링 다섯 번으로 그로기를 한 번 만들고, 공터 4 에서 스킬 여덟을 모두 써 본다.
+- 다가오기(`flow/tr/ch`): 바닐라 AI 로 몸(아바타)을 쫓는다(약 2.3 블록/초). 몸이 2.6칸 안이고 땅에 서 있으면 멈춰 서고(AI 끔, 표식 `rlk_fl_hold`; 바닐라 근접이 닿는 약 2칸 안에 들기 전), 몸이 3칸 넘게 멀어지면 다시 쫓는다.
+  바닐라 공격력은 0 이라 멈추기 전에 바닐라 근접이 닿아도 피해는 없다. 그로기 동안의 AI 는 균형치(`bal/fam/noai_*`)가 맡는다.
+- 하나씩 나서기(공터 1 ~ 3: `flow/tr/first` · `back`): 1초마다 몸에서 가장 가까운 하나가 나서고, 나머지는 6칸쯤 떨어져 지켜본다(4.5칸 안으로 다가가면 물러난다). 넓게 베는 평타가 여럿을 한꺼번에 쓰러뜨리지 않고, 마주 선 하나의 박자를 익힐 수 있다.
+- 베는 차례(`flow/tr/turn`): 언제나 한 번에 하나, 공터의 박자마다 하나다. 앞에 와 선 적 가운데 카메라가 보는 쪽에서 가장 가까운 하나가 베므로, 마주 보고 있는 적이 같은 박자로 이어 벤다. 그로기에 빠진 적이 있는 동안과 홍련이 그 공터의 말을 하는 동안에는 아무도 베지 않는다.
+- 한 번의 타격(`flow/tr/tick`, 시계 `flTk` 1 ~ 20): 1틱 낮은 갑옷 소리와 오른어깨 위의 작은 빛 → 2 ~ 9틱 고개를 젖히며 0.8칸 물러난다(5 · 9틱에 빛) → 13틱 흰 · 금빛 패링 신호(맞기 7틱 전. 홍련의 신호와 같고, 난이도 쉬움에서는 종소리도 난다) →
+  16 ~ 19틱 뛰어들며 17틱에 휘두른다 → 20틱 타격(몸이 4칸 안. 닷지 창이 열렸으면 7칸 안) → 쉼 20틱. 적은 아바타의 등 너머로 보이므로 신호는 아바타의 머리보다 높은 데서 난다.
+  - 타격은 팩의 피해 길(`player/hit_in`: 근접, 등급 0 · 우두머리 1)이라 닷지 · 막기 · 퍼펙트가 그대로 판정된다. 길에는 패링할 수 없는 타격도, 플레이어를 넘어뜨리는 타격도 없다.
+  - 퍼펙트 패링은 그 적의 균형치를 한 칸 깎는다. 세 칸을 다 깎으면 4초 동안 그로기이고 받는 피해가 1.5배다(균형치의 보통 등급: `tools/build_balance.py`).
+  - 평타에 맞아도 끊기지 않는다. 베타 · 버스트 스킬에 맞으면 끊긴다(`mob/sk_cancel`). 박자 멈춤(`#btHold cb`) · 그로기 · 넘어져 있는 동안은 쉰다.
 - 세대(`#flGen fl`, 몹의 `flGn`): 사망 · 다시 시작 · 시험 때 세대를 올리고 지운다. 읽히지 않은 청크에 남았던 옛 세대 몹은 다시 읽힐 때 지운다.
 
 ### 11.4 글자를 넣는 곳 · 하늘
 
-대사와 이름 · 사망 화면 · 설정의 글 말고는 지금 모두 비어 있고, 빈 글은 아무것도 띄우지 않는다(명령도 소리도 없다). 넣을 때 고치는 자리는 하나씩이고, 부르는 쪽은 고칠 것이 없다.
+대사와 이름 · 홍련이 채팅으로 하는 말 · 사망 화면 · 설정의 글 말고는 지금 모두 비어 있고, 빈 글은 아무것도 띄우지 않는다(명령도 소리도 없다). 넣을 때 고치는 자리는 하나씩이고, 부르는 쪽은 고칠 것이 없다.
 
 표의 「다시 열기」는 월드를 닫았다가 여는 것이다. `/reload` 도 같은 일을 하지만 팩의 함수가 3만 개를 넘어, 게임에 준 메모리가 4 GB 보다 적으면 오래 멈추거나 끝나지 않는다
 (서버로 잰 값: 1.6 GB 는 끝나지 않았고 2 GB 는 32초 멈춘 뒤 이어졌다).
@@ -584,7 +626,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 |---|---|---|
 | 이야기의 대사(들어 있다) | `tools/talk/story.py` 의 `LINES`: 번호 → (말하는 사람, 글, 떠 있는 틱). 장면 a 101 ~ 106 · b 111 ~ 131 · d 141 ~ 144 · e 151 ~ 153. 말 사이의 숨은 `PAUSE`, 한 줄에 들어가지 않는 글은 `PAGES`, 줄 아래의 자판 그림은 `KEYS`. 뜨는 때는 장면의 대본에 있다(`sc.line(틱, 번호)`: 11.12) | 생성기 15. 뒤의 줄과 겹치면 대본의 틱을 고치고 10 |
 | 대사 위의 이름(들어 있다) | 같은 파일의 `WHO`: `hr` 홍련 · `q` ??? · `sg` 라이덴 쇼군 · `me` 플레이어의 이름(놀 때 읽는다: `view/talk/name/get`). 줄마다 첫 칸에 이 이름을 적는다 | 생성기 15 |
-| 길에서 배우는 조작법(비어 있다) | 줄은 `tools/talk/story.py`, 어느 수업에 뜨는지는 `flow/ls/table`. 넣는 차례는 이 절의 끝 | 생성기 15 · 다시 열기 |
+| 길에서 홍련이 채팅으로 하는 조작법의 말(들어 있다) | `flow/ls/table`: 글 · 색 · 읽을 틱 · 공터마다 어느 줄을 언제부터 하는지. 이 절의 끝 | 다시 열기 |
 | 문 앞의 키 그림(들어 있다) | SPACE 자판 그림 하나: `view/talk/key/space`. 그림은 `tools/build_dialogue.py` 의 `key_picture` | 생성기 15(그림은 리소스팩도) |
 | 안내: 공터 · F5 · 키 설정 · 짓기 대기의 말 · 길이 열림 · 클리어(버튼은 `click_event` 를 단 채팅 줄) | `flow/text` 의 표(키마다 나오는 자리를 적어 두었다) | 다시 열기 |
 | 홍련의 대사(원작의 글 그대로 들어 있다. 12번만 전투 중, 나머지는 컷신) | `tools/mboss_scarlet/api.py` 의 `LINES`(번호마다 장면을 적어 두었다). 화면에 떠 있는 때와 길이는 `LINE_AT`, 한 줄에 들어가지 않으면 `LINE_PAGES`(생성기 15 가 알려 준다). 위에 뜨는 이름은 `LINE_NAME`. 모양과 자리는 `tools/build_dialogue.py` 의 맨 위 | 생성기 4 · 5 · 15 |
@@ -594,7 +636,8 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 | 화면 포인터의 감도(글이 아니다) | `tools/build_fade.py` 의 `PTR_PER_DEG`(시선 1도에 가는 거리). 고치면 이 생성기가 `player/ptr/**` · `player/death/ui_tick` 에, `tools/build_skin_room.py` 가 `settings/room/zone` 에 적을 숫자를 알려 준다. 스킨이 도는 빠르기(`settings/room/enter` 의 `#wdK`)는 같은 비율로 곱하고, 누른 것과 끈 것을 가르는 거리(`settings/room/let` 의 `#wdMv`)는 나눈다 | 두 생성기 · 다시 열기 |
 | 사망 공간의 제목(「사망했습니다!」가 들어 있다) | `player/death/ui_draw` 의 글 표시 `rlk_dth_ttl` | 다시 열기 |
 | 무기의 이름 · 설명 | `char/weapon_item`(`v` 를 `player/hotbar/place` 와 같이 올린다) | 다시 열기 |
-| 설정의 글(들어 있다) | `settings/open` · `settings/lv`. 스킨의 이름은 `tools/player_motion/cine/skin/skins.json`(그림의 글자: `tools/build_skin_room.py`) | 다시 열기 · 그 생성기 |
+| 스킬 설명의 글 · 스킬의 이름 · 글쇠 · 네모의 수(들어 있다) | `tools/build_skill_room.py` 의 `PAGES`(쪽마다 한 묶음; 글은 세 줄까지, 한 줄은 화면 높이의 거의 한 배까지. 넘치면 생성기가 알려 준다) | 생성기 19 를 `--resourcepack` 과 함께 · 새 리소스팩 |
+| 설정의 글(들어 있다) | `settings/open` · `settings/lv`. 난이도의 이름과 설명은 `settings/lv_say`(수는 `diff/apply` 와 같아야 한다). 스킨의 이름은 `tools/player_motion/cine/skin/skins.json`(그림의 글자: `tools/build_skin_room.py`) | 다시 열기 · 그 생성기 |
 
 - 생성기의 번호는 6절의 표다. 한꺼번에는 `bash tools/dev/regen_all.sh`.
 - `flow/text` 의 글은 {t 큰 제목, s 아랫줄, c 채팅} 가운데 있는 것만 뜬다. 키 이름은 keybind 컴포넌트로 쓴다: 플레이어가 바꾼 키가 그대로 보인다. 글은
@@ -607,37 +650,22 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
   경기장의 달은 하늘 카드(`field/cards`)라 진짜 달은 뜨지 않는다. 야간투시는 낮의 골짜기에서만 켜진다(`player/tick`): 경기장과 마지막 접근로는 밤이다.
   문의 소용돌이가 돌고 있는 동안 문 앞은 보랏빛 황혼이고, 걷히면 그 길이 경기장의 밤이 된다. 일심정토의 하늘과 물은 블록이 아니라 상자 하나에 그린 그림이다(`story/surf/ensure`: 플레이어가 그 안에 있는 동안만 선다).
 
-**길의 수업에 줄을 넣는 차례.** 수업은 아홉이고 자리마다 하나나 둘씩 차례로 온다. 줄이 있는 수업만 뜬다: 하나만 채워도 되고, 빈 수업은 없는 것과 같다.
+**길에서 홍련이 하는 말.** 조작법 아홉 줄이다(사용자 12-26: 「(일심정토로 통하는 문에 다다를 때까지, 잡몹을 잡는 동안 홍련이 조작법을 가르쳐준다. 튜토리얼 대체. 이 대사는 채팅창에 보인다. 다시 읽어야 하니까)」). 글은 사용자의 것 그대로이고, 한 판에 한 번씩, 언제나 이 차례로 뜬다.
 
-| 번호 | 수업 | 뜨는 자리 | 익힌 것으로 치는 때(`flow/ls/watch`) |
+| 줄 | 배우는 것 | 말하기 시작하는 때(`flow/ls/table` 의 `lz`) | 그 공터에서 바로 해 보는 것 |
 |---|---|---|---|
-| 1 | 걷기 | 오프닝이 끝난 길(Z1 에 들어가기 전) | 모두 20틱을 걸음 |
-| 2 | 평타 네 번 잇기 | Z1 | 4타가 나감 |
-| 3 | 베타 스킬 | Z1, 2 다음 | 베타 스킬 1 ~ 4 를 씀 |
-| 4 | 퍼펙트 패링 | Z2 | 퍼펙트 패링을 함 |
-| 5 | 베타 스킬의 추가타 | Z2, 4 다음 | 추가타가 나감 |
-| 6 | 퍼펙트 닷지 | Z3 | 퍼펙트 닷지를 함 |
-| 7 | 버스트 스킬 | Z3, 6 다음 | 버스트 스킬 1 ~ 4 를 씀 |
-| 8 | 그로기 | Z4 | 적이 그로기에 빠짐 |
-| 9 | 빠르게 일어나기 | Z4, 8 다음. 넘어진 동안에만 뜬다 | 넘어진 뒤 스페이스로 일어남 |
+| 1 · 2 | 닷지 · 막기 | 공터 1 로 가는 길, 가운데에서 58칸 앞 | 드문드문 하나씩 오는 느린 타격 |
+| 3 · 4 | 퍼펙트 닷지 · 퍼펙트 패링, 두 에너지, 균형치가 깎임 | 공터 2 로 가는 길, 62칸 앞 | 고른 박자의 타격: 성공할 때마다 에너지가 찬다 |
+| 5 · 6 | 노란 마름모(균형치) · 그로기 | 공터 3 의 싸움이 시작되고, 적이 9칸 안으로 다가와 머리 위가 보일 때(늦어도 2초 뒤) | 퍼펙트 패링 세 번으로 그로기 |
+| 7 · 8 · 9 | 두 에너지와 두 스킬, 스킬의 키, 「[ 여기 ]」 | 공터 4 로 가는 길, 90칸 앞 | 두 에너지가 가득 찬 채 시작하고 싸우는 동안 5틱에 네모 하나씩 다시 찬다(`flow/zone/feed`) |
 
-1. `tools/talk/story.py` 의 `LINES` 끝에 줄을 더한다. 번호는 이 파일과 `tools/mboss_scarlet/api.py` 의 `LINES` 에 없는 것이면 된다(지금 쓰는 것: 1 ~ 23, 101 ~ 153 사이). 보기:
-
-   ```python
-       201: ('hr', '여기에 글', 90),
-   ```
-
-   칸은 차례로 말하는 사람(`WHO` 의 이름), 글, 떠 있는 틱(20틱 = 1초)이다. 글은 한 틱에 한 글자씩 나타나고, 틱은 빈칸을 뺀 글자 수보다 10 이상 커야 한다. 글 속의 `{p}` 는 플레이어의 이름이 되고(16글자로 센다), 큰따옴표와 `\` 는 쓰지 못한다.
-   줄 아래에 SPACE 자판의 그림을 함께 세우려면 `KEYS` 에 `201: 'space'` 를 더한다. 너비를 넘는 글은 `PAGES` 에 `201: ('앞 쪽', '뒤 쪽')` 처럼 나누어 적는다(이어 붙이면 `LINES` 의 글과 같아야 한다).
-2. `python3 tools/build_dialogue.py` 를 돌린다. 함수 `view/talk/l/201` 이 생긴다. 글이 너비를 넘거나, 틱이 모자라거나, 글꼴에 없는 글자가 있으면 그 줄의 번호를 말하고 멈춘다. 리소스팩은 바뀌지 않는다.
-   (글꼴 `tools/talk/talk.ttf` 에는 완성형 한글 2350자와 영문 · 숫자 · 흔한 문장 부호가 있다. 없는 글자를 쓰려면 `tools/talk/make_font.py` 로 글꼴부터 다시 만들고 리소스팩을 낸다.)
-3. `data/rlk/function/flow/ls/table.mcfunction` 에서 그 수업의 `{}` 를 `{l:201}` 로 바꾼다. 맨 앞의 `{}` 는 0 번째이고 쓰지 않으므로, 1번 수업은 둘째 칸이다. 보기(1번과 4번만 채움): `[{},{l:201},{},{},{l:202},{},{},{},{},{}]`. 한 수업에 줄은 하나다.
-4. 월드를 닫았다가 연다. 보는 법: `/function rlk:flow/test/story {s:4}`(수업 1), `/function rlk:flow/test/zone {n:1}` ~ `{n:4}`(수업 2 ~ 9).
-5. `python3 tools/dev/sim/story/test_way.py . lessons` 로 아홉 수업의 차례와 넘어가는 때를 본다. 첫 검사 「the table is empty …」는 표가 비어 있을 때만 돈다.
-
-- 줄은 수업이 시작될 때 뜨고, 익히지 않으면 15초마다 다시 뜬다. 익히면 곧 흐려지고 같은 자리의 다음 수업으로 넘어간다. 자리를 벗어나면(공터를 깨거나 쓰러지면) 하던 수업은 버린다. 한 번 익힌 수업은 다시 오지 않는다(`#lsD fl`; `rlk:reset` 과 시험 명령은 처음으로 되돌린다).
-- 놀 때의 줄은 화면 위쪽(보스의 체력바가 서는 자리 아래)에, 장면의 줄은 아래쪽에 뜬다.
-- 수업 3 · 5 를 하는 동안에는 베타 에너지가, 7 을 하는 동안에는 버스트 에너지가 그 스킬을 쓸 만큼 채워진다. 9 를 하는 동안에만 Z4 우두머리의 타격이 넘어뜨린다.
+- 줄을 고치는 곳은 `flow/ls/table` 하나다. 글을 고치면 읽을 틱 `w` 도 고친다(띄어쓰기와 부호를 뺀 아홉 글자에 20틱, 적어도 70). 줄의 수나 차례를 바꾸면 `lz` 의 처음과 끝, 그리고 누르는 글이 든 줄의 번호(`flow/ls/say` · `flow/tick` 의 9)도 맞춘다. 넣은 뒤 월드를 닫았다가 연다.
+- 때와 차례는 `flow/ls/tick`: 앞 줄을 읽을 틱이 지나야 다음 줄이 뜬다. 앞질러 달려가도 겹치거나 빠지지 않는다. 공터 1 ~ 3 의 적은 가까이 와 서서 그 공터의 말이 끝나기를 기다리고(`#lsH fl`), 공터 4 는 마지막 줄 뒤에, 플레이어가 이동 키를 10틱 잇달아 누르거나 스킬을 쓸 때 시작한다(`flow/zone/moves`). 채팅을 연 동안에는 이동 키가 눌리지 않은 것으로 오므로, 서서 「[ 여기 ]」 를 누르고 스킬 화면에 다녀오는 동안에는 아무도 오지 않는다(싸우는 동안에는 스킬 화면을 열 수 없다).
+- 쓰러지거나 나갔다 오거나 `/reload` 해도 한 말은 다시 하지 않고, 하지 못한 줄부터 이어진다. `rlk:reset` 은 처음부터 다시 한다. 시험 명령으로 공터를 건너뛰면 그 앞 공터의 줄은 한 것으로 친다.
+- 줄이 뜰 때 책장을 넘기는 작은 소리가 한 번 나고, 홍련은 그 줄을 읽을 동안 플레이어를 본다. 서 있으면 몸도 돌아선다(`flow/cp/live` · `gaze` · `rest`).
+- 「[ 여기 ]」 는 `/trigger rlkSet set 20` 이고 `settings/click` 이 스킬 화면(`settings/room/start_sk`)을 연다. 트리거는 그 줄이 뜰 때, 접속할 때, 누른 뒤마다 다시 열리므로 채팅을 거슬러 올라가 눌러도 된다. 누를 때 뜨는 바닐라의 답은 그 줄부터 홍련을 이길 때까지 꺼 두고, 라이덴 · 홍련과 싸우는 동안에만 돌아온다(`flow/tick` 이 `settings/hush` 를 되풀이한다).
+- 색은 이름 `#E9B872`, 본문 `#EDEEF0`, 대괄호에 든 키 `#F7D488`, 누르는 글 `#9FD0F5`(밑줄)이다. 흰 방에서는 셰이더가 이 색의 글을 그리지 않으므로 다른 글에는 쓰지 않는다.
+- 보는 법: `/function rlk:flow/test/story {s:4}`(첫 줄부터), `/function rlk:flow/test/zone {n:1}` ~ `{n:4}`(그 공터의 줄부터). 검사는 `python3 tools/dev/sim/story/test_way.py . lessons`: 글자 · 색 · 차례 · 한 번씩인 것까지 본다.
 
 ### 11.5 점수 · 저장소 (목표 `fl`)
 
@@ -651,12 +679,15 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 | `#opF` · `#flRp` | 일심정토의 땅을 붙들고 있다 1 / 이야기가 없던 판의 월드에서 일심정토를 아직 짓지 않았다 1 |
 | `#gtN` | 문 앞의 SPACE 그림이 서 있다 1 |
 | `#cp…` | 함께 걷는 홍련(`flow/cp/**`): `#cpG` 세대 · `#cpSt` 상태 · `#cpP` 생각의 차례(−1 = 곁에 바로 선다) |
-| `#lsAny` · `#lsN` · `#lsD` · `#lsT` | 길의 수업: 표에 줄이 있다 · 지금 수업 · 익힌 마지막 수업 · 줄을 띄운 뒤의 틱 |
+| `#lsD` · `#lsT` · `#lsH` | 홍련이 채팅으로 하는 말(11.4): 말한 마지막 줄 · 그 줄을 읽을 틱의 나머지 · 적이 말이 끝나기를 기다린다 1 |
+| `#flMv` | 공터 4 가 시작되기를 기다리는 동안 이동 키를 잇달아 누른 틱(`flow/zone/moves`) |
+| `#lsA` · `#lsG` · `#lsC` | 지금 공터에서 하는 줄은 `#lsA` 다음부터 `#lsG` 까지 · 싸움이 시작된 뒤의 틱 |
+| `#flBt` · `#flOne` · `#flChT` | 지금 공터의 박자(틱) · 하나씩 나선다 1 · 다음 적이 벨 때까지의 틱(11.3). 적마다의 점수: `flTk` 타격 시계 · `flDm` 원피해 · `flSd` 번호 |
 | `#flZs` | 지금 공터: 0 기다림 · 1 싸움 |
 | `#flPl` · `#flHold` | 자리에 섬 · 맵 짓기 대기 |
 | `#flG1` ~ `#flG5` | 관문 1 ~ 4 · 경기장 틈(5)을 닫아 둠 1 / 열어 둠 0. `flow/gate/set {n,v}` 로 바꾸면 `flow/gate/tick` 이 맞춘다(청크가 없으면 그 청크를 고정하고 기다림, 1초마다 다시 씀) |
 | `#flPc` · `#flFa` | 짓기 대기의 진행 숫자(%) · 짓기가 실패로 끝난 뒤 센 틱(100 이면 처음부터 다시) |
-| `rlk:flow cp` · `zc` · `ls` | 체크포인트(부활 자리 · 사망 뒤 갈 곳) · 지금 공터 · 수업의 표 |
+| `rlk:flow cp` · `zc` · `ls` · `lz` | 체크포인트(부활 자리 · 사망 뒤 갈 곳) · 지금 공터 · 홍련이 하는 말의 표 · 공터마다 하는 줄 |
 | `rlk:talk who.me` | 플레이어의 이름(대사 위의 이름과 `{p}`) |
 
 ### 11.6 먼 이동 (`flow/go`)
@@ -675,7 +706,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 | 명령 | 하는 일 |
 |---|---|
 | `/function rlk:flow/test/story {s:4}` | 이야기의 그 걸음으로. 1 설정부터 · 2 장면 a · 3 장면 b · 4 길의 처음(오프닝이 끝난 자리) · 5 문 앞의 대화 · 6 문 앞의 SPACE · 7 라이덴전(장면 e 부터) · 8 라이덴전이 끝난 뒤의 문 앞 · 9 문이 걷힌 뒤(`flow/test/arena` 와 같다). 4 ~ 8 은 문의 소용돌이를 다시 세운다 |
-| `/function rlk:flow/test/zone {n:2}` | 공터 n(1 ~ 4)의 입구로. 앞 공터는 깬 것으로 한다(관문 1 ~ 4 열고 틈은 닫음, 문의 소용돌이는 다시 선다). 곧 그 공터의 싸움이 시작된다. 홍련이 함께 있고 그 공터의 수업도 온다 |
+| `/function rlk:flow/test/zone {n:2}` | 공터 n(1 ~ 4)의 입구로. 앞 공터는 깬 것으로 한다(관문 1 ~ 4 열고 틈은 닫음, 문의 소용돌이는 다시 선다). 곧 그 공터의 싸움이 시작된다. 홍련이 함께 있고 그 공터의 말부터 한다 |
 | `/function rlk:flow/test/arena` | 공터와 라이덴전을 다 끝낸 것으로 하고(소용돌이가 걷힌다) 경기장 입구로. 틈으로 걸어 들어가면 홍련전 |
 | `/function rlk:flow/test/boss` | 흐름의 길로 홍련전을 바로 시작한다(입구를 넘은 것과 같음) |
 | `/function rlk:boss/test/special {id:"raiden"}` | 이야기 없이 라이덴의 1페이즈만(4절). 60 % 에서 저절로 끝난다 |
@@ -692,28 +723,31 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 `flow/test/**` 는 진행 중인 보스전과 장면을 먼저 접는다(보상 · 훅 없음). `story` · `zone` · `arena` · `boss` 는 맵이 지어지고 자리에 선 뒤에만 된다. 사망 화면에서는 거절한다(돌아가기 판을 먼저 누른다; `rlk:reset` 은 된다).
 
-### 11.8 조작 (사용자 12-21 · 12-23 · 12-24)
+### 11.8 조작 (사용자 12-21 · 12-23 · 12-24 · 12-26)
 
-놀기 전에 키를 바꾼다: 설정 → 조작 → 키 지정. 이름은 26.3 클라이언트의 한국어 화면 그대로다. 게임 안에는 건너뛰기 표시와 문 앞의 SPACE 그림 말고는 안내가 없다.
+놀기 전에 키를 바꾼다: 설정 → 조작 → 키 지정. 이름은 26.3 클라이언트의 한국어 화면 그대로다. 게임 안의 안내는 길에서 홍련이 채팅으로 하는 말과 거기서 여는 스킬 화면(11.4 · 11.10), 건너뛰기 표시, 문 앞의 SPACE 그림뿐이다. 그 말에 나오는 키는 아래처럼 바꾼 뒤의 키다.
 
 | 키 지정의 이름 | 바꿀 키 | 쓰임 |
 |---|---|---|
 | 달리기 | 왼쪽 Alt | 버스트 키: 누르고 있는 동안의 숫자가 버스트 스킬이다. 조작 화면의 달리기는 「홀드」로 둔다. 이 팩에 달리기는 없다 |
 | 선택한 아이템 떨어뜨리기 | 왼쪽 Shift | 닷지. 무기는 떨어지지 않는다 |
-| 웅크리기 | 안 쓰는 키 | 웅크리면 받침에서 내려 카메라가 흔들린다 |
+| 점프 | F | 패링과 막기. 「다른 손과 아이템 맞바꾸기」도 F 그대로 둔다(키 하나에 둘을 지정한다). F 로 뛰지는 않는다 |
+| 웅크리기 | 스페이스 | 점프 · 빠르게 일어나기 · 문으로 들어가기 · 컷신 건너뛰기. 조작 화면의 웅크리기는 「홀드」로 둔다 |
 | 단축 바 슬롯 1 | 마우스 오른쪽 버튼 | 스킬의 우클릭. 「아이템 사용/블록 놓기」도 오른쪽 버튼 그대로 둔다(버튼 하나에 둘을 지정한다) |
 | 단축 바 슬롯 9 | 1 | 스킬 1 |
 | 단축 바 슬롯 2 | 왼쪽 Alt | 버스트 스킬(Alt + 숫자)용. 달리기와 같은 키에 둘을 지정한다 |
 | 단축 바 슬롯 8 | 2 | 스킬 2. 단축 바 슬롯 2 를 왼쪽 Alt 로 옮겼을 때만 |
 
-나머지는 기본 그대로다: 공격/파괴 = 왼쪽 버튼, 다른 손과 아이템 맞바꾸기 = F(패링), 단축 바 슬롯 3 · 4 = 3 · 4, 점프 = 스페이스. 왼쪽 버튼에는 단축 바 슬롯을 지정하지 않는다.
+나머지는 기본 그대로다: 공격/파괴 = 왼쪽 버튼, 다른 손과 아이템 맞바꾸기 = F, 단축 바 슬롯 3 · 4 = 3 · 4. 왼쪽 버튼에는 단축 바 슬롯을 지정하지 않는다.
 
 | 동작 | 누르는 것 | 읽는 것 |
 |---|---|---|
 | 기본 공격 | 좌클릭 | 발전과제 `rlk:attack` → `combat/on_attack`. 빨리 누른 클릭은 기억했다가 친다. 4타 콤보, 타마다 0.6칸 나아간다. 치는 동안에는 걷지 않는다(`avatar.md` 1.1 · 2절) |
 | 나가는 쪽 정하기 | 이동 키를 누른 채 좌클릭 · 스킬(좌클릭은 이동 키와 함께 눌러도 된다) | 그쪽으로 돌아 나간다(화면 기준 여덟 방향; 보기: 1타 뒤에 S 를 누른 채 좌클릭 = 뒤를 보며 2타). 타마다, 추가타마다 새로 정한다. 키를 누르지 않으면 조준선이 가리킨 가까운 적, 없으면 몸 앞이나 화면 앞의 가까운 적, 그것도 없으면 몸이 보던 쪽이다(`combat/face`) |
 | 닷지 | 왼쪽 Shift | 통계 `minecraft.drop`(점수 `dgKey`)이 오른 틱(`player/def/input` → `player/def/key_ev` → `key_dodge` → `player/dash`). 손에 든 칸을 가리지 않는다. 한 번 누르면 한 번이고, 누르고 있어도 한 번이다. 버스트 키를 누르고 있는 동안에도 된다 |
-| 패링 | F | `player/def/input` → `player/f_key` |
+| 패링 | F | 적의 공격이 닿기 직전에 누른다. `player/key/tick` → `player/def/input` → `player/f_key` |
+| 막기 | F 를 누르고 있기 | 누르고 있는 동안 조준선을 보며 반 속도로 걷고, 패링할 수 있는 공격은 절반만 맞는다. 떼면 끝난다. `player/def/hold` · `block`(3.5절) |
+| 점프 | 스페이스 | `view/move`. 누르고 있으면 땅에 닿을 때마다 다시 뛴다 |
 | 베타 스킬 1 ~ 4 | 우클릭 + 숫자 1 ~ 4 | `combat/rclick_do` · 고른 핫바 칸 → `player/sk/input`. 우클릭을 누른 채, 또는 누른 지 0.5초 안에 숫자. 둘을 같은 순간에 눌러도 되지만, 숫자를 우클릭보다 살짝(0.1초 안) 먼저 누르면 나가지 않을 수 있다 |
 | 추가타(1 · 2 · 4) | 우클릭 + 같은 숫자를 한 번 더 | 스킬이 도는 중이나 끝난 뒤 잠깐 동안. 누르고 있는 것만으로는 나가지 않는다 |
 | 듀얼 브레이커 | 우클릭 + 3 을 누른 채 0.5초 | 짧게 누르면 실드 브레이커 |
@@ -721,6 +755,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 | 버스트 스킬 안내 | 왼쪽 Alt 를 누르고 있는 동안 | 오른쪽 아래 칸이 버스트 쪽으로 바뀐다(`player/hud/tick`) |
 | 빠르게 일어나기 | 완전히 넘어진 뒤(맞은 지 16틱) 스페이스 | `player/kd/lie`. 넘어지는 동안에는 7틱부터 누른 것을 기억했다가 그 틱에 일어난다. 누르지 않으면 5초 뒤 천천히 일어난다 |
 | 설정 | 채팅에 `/function rlk:settings` | 글을 눌러 스킨과 난이도를 고른다(11.10) |
+| 스킬 설명 | 채팅에 뜬 글의 「여기」를 누름, 또는 `/function rlk:skills` | 흰 방에서 스킬 여덟 개를 넘겨 본다(11.10) |
 | 사망 공간에서 돌아가기 | 마우스를 움직여 화면의 포인터를 「돌아가기」에 올리고 좌클릭 | 화면은 멈춰 있고 시선이 돈 만큼 포인터가 움직인다: `player/ptr/tick`(계산) → `player/death/ui_tick`(버튼 위인가) → `player/ptr/show`(표시에 적기). 누르면 `player/death/click`. 그리는 것은 리소스팩의 셰이더(`tools/build_fade.py`). 저절로 돌아가지는 않는다 |
 | 문으로 들어가기 | 문 앞에서 문을 보고, SPACE 그림이 서 있을 때 스페이스 | `flow/door/wait` → `flow/door/enter`. 그림이 선 동안에는 뛰지 않는다. 누르고 온 키는 세지 않는다: 놓았다가 다시 누른다 |
 | 컷신 건너뛰기 | 스페이스를 1초 누르고 있기 | 이야기의 장면 a · b · d · e(11.12), 홍련전의 등장 · 2페이즈 전환 · 엔딩. 장면의 마지막 부분으로 가서 거기서부터 이어진다. 패링 패턴이 끝날 때의 장면 둘은 건너뛰지 못한다. 앞 장면부터 누르고 있던 키는 세지 않는다: 놓았다가 다시 누른다. 마지막 부분의 1초 앞부터는 표시가 없다: `view/skip` |
@@ -732,6 +767,8 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
   우클릭을 조금 먼저 눌러야 한다. 버스트 스킬도 같다: 이 설정에서는 Alt 를 숫자보다 먼저 누르고, 반 초 안에 숫자를 누른다(Alt 를 오래 누르고 있으면 키 반복이 숫자를 가린다. 위 표의 설정에는 이 제한이 없다). 팩은 어느 쪽인지 눌린 모양으로 알아낸다(`tools/dev/plan/split/skills.md` 3절). 키 설정을 바꾼 뒤 처음 두 번은 다른 스킬이 나가거나 나가지 않을 수 있다.
 - 버스트 스킬에도 단축 바 슬롯을 지정하는 까닭은 우클릭과 같다: Alt 가 다른 칸으로 옮겨 놓아야 앞에서 쓴 숫자를 다시 누른 것이 보인다. 같은 버스트 스킬을 다시 쓸 때는 Alt 부터 다시 누른다.
   우클릭과 Alt 를 둘 다 누르고 있으면 나중에 누른 쪽의 스킬이 나간다. 에너지가 모자라면 스킬은 나가지 않고 BU 게이지가 깜빡인다.
+- 「점프」를 F 로, 「웅크리기」를 스페이스로 두는 까닭: 「다른 손과 아이템 맞바꾸기」는 누른 순간만 서버에 온다. 점프 입력은 뗄 때까지 이어지므로 F 에 함께 지정하면 누르고 있는 동안을 안다(3.5절). 뛰는 것은 스페이스의 웅크리기 입력이 대신한다.
+  두 키를 바꾸지 않아도(점프 = 스페이스) 패링은 그대로 되고, 막기는 키 반복이 시작된 뒤(0.25 ~ 1초)부터 되며 다른 키를 누르면 끊긴다. 어느 쪽인지는 팩이 F 나 스페이스를 처음 누를 때 알아낸다. 바꾼 키 설정을 되돌리면 처음 한 번은 스페이스가 패링으로 들어간다.
 - 닷지가 「선택한 아이템 떨어뜨리기」인 까닭: 서버가 알 수 있는 키는 몇 개뿐이고, 닷지(왼쪽 Shift)와 버스트(왼쪽 Alt)가 서로 다른 키가 되면서 「달리기」 하나로는 모자란다. 누를 때마다 손의 무기가 하나
   떨어진 것으로 세어지고, 같은 틱에 그 칸으로 돌려놓고 바닥의 것은 지운다: 보이지도 들리지도 않는다. Ctrl 을 누른 채여도 같다. 개발자 모드에서는 들고 있던 블록이 정말로 떨어진다(닷지는 무기를 들었을 때만).
 - 누르고 있는 키는 운영체제가 되풀이해 보낸다. `player/def/key_ev` 가 그것을 거르고, 첫 되풀이까지의 시간(Windows 의 네 설정 0.25 · 0.5 · 0.75 · 1초)도 스스로 알아낸다(처음 값 0.5초). 꼭 그 시간 뒤(앞뒤 0.05초)에
@@ -741,9 +778,9 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 - 조작 화면의 「종료 단축키」는 끄는 것이 좋다. 켜져 있으면(기본) Alt + F4 가 게임을 끈다: 왼쪽 Alt 를 누른 채 숫자 4 를 누르려다 그 위의 F4 를 누르는 실수다.
 - Windows 에 입력 언어를 둘 이상 넣어 두었으면 왼쪽 Alt 와 왼쪽 Shift 를 함께 눌렀을 때 입력 언어가 바뀔 수 있다(Windows 의 「입력 언어 바로 가기 키」에서 끈다).
 - 서버는 키 설정을 읽거나 바꾸지 못한다. 게임 안의 키 안내(`flow/keys`)도 지금은 글이 없으므로(11.4) 이 표를 보고 미리 바꾼다.
-- 걷는 속도는 하나다(4.3 블록/초; `view/move`). 평타와 스킬이 도는 동안에는 걷지도 뛰지도 않고, 닷지와 패링은 평타를 언제든 끊는다. 방향키와 닷지 키를 한 틱에 같이 눌러도 지금 누른 방향으로 피한다(`key_dodge` 가 `view/move` 를 먼저 부른다).
+- 걷는 속도는 하나다(4.3 블록/초; `view/move`): 막기를 하는 동안만 그 절반이다. 평타와 스킬이 도는 동안에는 걷지도 뛰지도 않고, 닷지와 패링은 평타를 언제든 끊는다. 방향키와 닷지 키를 한 틱에 같이 눌러도 지금 누른 방향으로 피한다(`key_dodge` 가 `view/move` 를 먼저 부른다).
 - 걷는 방향을 바꾸면 보이는 몸이 자연스럽게 뒤따라 돌고, 속도는 네 틱 안에 새 방향으로 바뀐다. 닷지 · 평타 · 패링은 그것을 기다리지 않고 누른 틱에 시작한다(`avatar.md` 1.2).
-- 핫바의 둘째 ~ 아홉째 칸과 왼손은 보이지 않는 채움 무기다(`player/hotbar/fill`; 크리에이티브에서도): 어느 칸이 골라져 있어도 공격 · 패링 · 스킬이 그대로 되고, F 와 Shift 를 한꺼번에 눌러도 둘 다 받는다. 공격은 손에 든 것을 아예 보지 않는다. 아바타가 드는 것은 늘 첫째 칸이다.
+- 핫바의 둘째 ~ 아홉째 칸과 왼손은 보이지 않는 채움 무기다(`player/hotbar/fill`; 크리에이티브에서도): 어느 칸이 골라져 있어도 공격 · 패링 · 스킬이 그대로 되고, F 와 Shift 를 한꺼번에 눌러도 둘 다 받는다. 왼손의 것은 스페이스를 누르는 동안 받침에 다시 앉히는 일도 한다(`player/hotbar/off`; 3.5절). 공격은 손에 든 것을 아예 보지 않는다. 아바타가 드는 것은 늘 첫째 칸이다.
   핫바에 다른 아이템을 넣으면 지우지 않고 인벤토리의 빈칸으로 옮긴다(`player/hotbar/own`; 개발자 모드에서는 그대로 둔다). 칸의 번호는 아이템의 표식(`rlk_ui.sk` 1 ~ 4 · `rlk_ui.n` 8 · 9)으로 읽는다.
 
 ### 11.9 처음부터 다시: `/function rlk:reset` (사용자 12-22)
@@ -773,7 +810,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 | 글 | 누르면 |
 |---|---|
 | 스킨 설정 | 화면이 하얘지고 스킨을 고르는 흰 방으로 간다. 싸움 · 컷신 · 검은 화면 · 넉다운 · 스킬 · 사망 · 맵을 짓는 중에는 글이 어둡고 눌리지 않는다(`settings/may`). 채팅창은 누른 뒤에도 열려 있다: Esc 로 닫는다 |
-| 난이도 설정: 쉬움 · 보통 · 어려움 · 극한 | 그 자리에서 바뀐다(싸우는 중에도; `rlk:diff/set`). 지금의 난이도가 붉다 |
+| 난이도 설정: 쉬움 · 보통 · 어려움 · 극한 | 그 자리에서 바뀐다(싸우는 중에도; `rlk:diff/set`). 지금의 난이도가 붉다. 글 위에 마우스를 올리면 그 난이도의 설명이 뜬다(사용자 12-26) |
 
 흰 방(`settings/room/**`)에서는 마우스가 포인터다(사망 공간과 같은 것: `player/ptr/**`).
 
@@ -787,13 +824,37 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 - 방은 사망 공간의 그 상자(`player/death/room_build`)에 흰 안감을 댄 것이다. 벽 · 바닥 · 이름 · 화살표 · × 는 모두 그 안감 한 장에 셰이더가 그린다(`studio.glsl`; 지금의 모습은 `settings/room/say` 가 안감의 색 하나로 알린다). 스킨은
   부품을 하나로 묶은 아이템(`player_motion/<스킨>/figure`)의 디스플레이 셋이다.
 - 채팅에 남아 있는 설정 두 줄과 그 어두운 띠는 방 안에서 그리지 않는다: 셰이더가 카메라가 이 방에 있는지 보고, 글은 그 두 줄만 쓰는 네 가지 색으로 알아본다(`core/gui.vsh` · `core/text.vsh`). 색을 바꾸면 `settings/open` · `settings/lv` 와 `build_player_hud.py` 를 함께 고친다.
-  사망 화면은 같은 자리이므로, 흰 방에 갈 수 없을 때 띄우는 글은 눈으로는 같은 다른 네 색이다(`settings/lv`): 사망 화면에서도 난이도를 바꿀 수 있다. 방 안에서는 보이지 않는 글을 눌러도 듣지 않는다(`settings/click`).
+  사망 화면은 같은 자리이므로, 흰 방에 갈 수 없을 때 띄우는 글은 눈으로는 같은 다른 네 색이다(`settings/lv`): 사망 화면에서도 난이도를 바꿀 수 있다. 이야기의 처음(`#flSy` 1 · 2)에 난이도를 거듭 누르면 그 줄이 장면 a 위에 남으므로, 그때는 갈 수 없는 때라도 셰이더가 지우는 네 색으로 띄운다. 채팅창을 연 채로 두면 포인터가 그 글 위에 남아 난이도의 설명이 장면 위에 떠 있으므로, 검은 화면 아래에서 옮길 때(`flow/op/black/move`)와 그 뒤에 고를 때(`settings/click`)는 빈 줄 셋으로 글을 포인터에서 밀어 올린다. 방 안에서는 보이지 않는 글을 눌러도 듣지 않는다(`settings/click`).
 - 단계는 사망 연출의 점수를 같이 쓴다: `dthP` 5 들어가는 중 · 6 방 · 7 나가는 중. 진행 · 체력 · 에너지 · 관문은 손대지 않는다. 방에 있는 동안은 모험 모드이고 나갈 때 되돌린다.
 - 누르고 있기: 데이터팩은 클릭을 한 번씩만 본다. 눈을 감싼 방벽을 누르고 있는 동안 손의 아이템의 구성 요소를 틱마다 바꾸면 클라이언트가 누르기를 틱마다 새로 시작하고, 그때마다 마법 부여 `rlk:hold`(`minecraft:hit_block`)가
   `settings/room/hit` 를 부른다. 세 틱이 비면 놓은 것이다(`settings/room/hold`). 마법 부여는 월드를 열 때만 읽힌다: 데이터팩을 갈고 `/reload` 만 한 월드에서는 클릭만 된다(스킨은 한 번 누르면 잡고 또 누르면 놓는다). 월드를 다시 열면 된다.
-- 조작 설정의 「공격/파괴」가 「전환」이면 한 번 누르면 잡고 또 누르면 놓는 것이 된다.
+- 조작 설정의 「공격/파괴」가 「토글」이면 한 번 누르면 잡고 또 누르면 놓는 것이 된다.
 - 어떻게 끊겨도 `settings/room/finish` 한 곳을 지난다: `/reload` · 다시 접속 · `rlk:fix` · `rlk:reset` · `rlk:uninstall` · 밖으로 옮김 · 둘째 플레이어. `/kill` 만 바닐라의 사망으로 간다(`settings/room/vanilla`).
 - 글을 누르면 바닐라가 답(「… 값을 설정함」)을 띄우므로 설정을 띄운 뒤 60초 동안 `send_command_feedback` 을 끈다(`settings/hush` · `quiet`). 맨 처음 친 `/function rlk:settings` 의 답 한 줄은 뜬다.
+
+#### 스킬 설명: `/function rlk:skills` (사용자 12-26)
+
+같은 흰 방의 두 번째 쓰임이다(`#wdM tmp` 1 스킨 고르기 · 2 스킬 설명). 채팅의 글이 `/trigger rlkSet set 20` 을 보내거나 `rlk:skills` 를 부르면 `settings/room/start_sk` 가 연다. 스킨 설정에 갈 수 있는 때(`settings/may`)에만 열리고, 아니면 작고 둔한 소리 하나로만 답한다.
+가운데에서 지금 스킨의 아바타가 진짜 스킬을 이펙트까지 되풀이하고, 그 밑에 글쇠 · 이름 · 드는 에너지(네모 네 개 = 한 칸) · 설명이 있다. 여덟 쪽이다: 베타 1 ~ 4, 버스트 1 ~ 4.
+
+| 하는 것 | 일어나는 일 |
+|---|---|
+| 양옆의 화살표를 누름 | 앞 쪽 · 다음 쪽(여덟 쪽이 고리로 이어진다). 글과 표지는 네 틱에 걸쳐 바뀌고(앞 쪽의 글이 사라진 뒤에 새 글이 나온다: 겹치지 않는다), 아바타는 무대가 벽빛에 잠긴 사이에 가운데로 돌아와 0.85초 뒤 그 쪽의 스킬을 처음부터 한다 |
+| 위의 마름모를 누름 | 그 쪽으로. 채워진 것이 지금 쪽이다(어두운 넷 = 베타, 붉은 넷 = 버스트) |
+| 오른쪽 위의 × 를 누름 | 들어오던 자리로, 보던 쪽 그대로 돌아간다. 방 안에서 `rlk:skills` 나 `rlk:settings` 를 불러도 같다 |
+
+- 글 · 이름 · 글쇠 · 네모 · 아바타가 하는 것은 표 하나에 있다: `tools/build_skill_room.py` 의 `PAGES`. 한 번 하고 1.35초 쉬고 다시 한다. 1 · 2 · 4 쪽은 추가타까지, 3 쪽은 짧은 것과 누르고 있는 것을 번갈아, 7 쪽은 시전 뒤에 버프가 도는 모습 2초까지다.
+  스킬이 시작되는 틱과 추가타를 내는 틱에 글쇠가 네 틱 동안 눌리고, 누르고 있는 것은 갈라질 때까지 눌려 있다.
+- 보여 주기 = 플레이어의 태그 `rlk_shw` 하나(`settings/room/sk/on` 이 달고 `off` 가 뗀다). 입력의 차례에 `player/sk/input` 이 자기 대신 `settings/room/sk/hand` 를 부르고, 그것이 진짜 스킬을 시작한다(`player/sk/begin` · 추가타는 `in/chain`). 그 뒤는 놀 때와 같은
+  시계 · 클립 · 이펙트다: 스킬의 틱을 고치면 여기도 저절로 그렇게 보인다. 태그를 보는 곳은 `tools/dev/plan/split/skills.md` 11절.
+- 누르기는 눈을 감싼 인터랙션이 하나씩 받는다(`sk/click`). 스킨 방의 누르고 있기로 읽으면 빠르게 이어 누른 것이 하나로 붙는다: 여기서는 누를 때마다 한 쪽이 넘어가고, 누르고 있는 것은 한 번이다.
+- 다녀와도 플레이어는 그대로다. 에너지는 `in/try` 가 깎으므로 들지 않고, 스킬의 함수들이 쓰는 점수는 들어올 때 목표 `rlkKeep` 에 적어 두었다가 나갈 때 되돌린다(`sk/g/keep` · `back`: 생성기가 그 함수들을 읽어 목록을 만든다). 끊기는 길은 위와 같다.
+- 무대는 상자의 남쪽 벽 뒤에 있는 빈 자리다(x 113 ~ 126 · y 196 ~ 203 · z 11 ~ 14, 둘레와 바닥은 방벽). 평지의 땅속이라 열 때마다 파내고, 나갈 때 방벽만 걷는다. 아바타는 `121.5 196 14.6` 에 선다. 카메라와 같은 청크 구획이라 어디를 보든 그려진다.
+- 셰이더(`show.glsl`)가 무대에 있는 것을 모두 긴 렌즈 하나로 옮겨 그린다: 20칸 떨어진 곳에서 6.5도 내려다본다. 아바타가 앞으로 나아가면 반만 따라가고, 뛰어오르면 따라 오르며 물러난다(클립이 제자리에서 몸을 띄운 높이는 열에 일곱만큼). 템페스트에서는 몸이 사라져 있는 동안 그녀가 다시
+  나타날 높이까지 천천히 올라가 있는다. 글과 표지는 눈 앞의 판 한 장이라(`rlk:skill/signs`) 아바타와 이펙트가 가리지 못한다. 글쇠 아래로는 무대의 것이 벽으로 스러진다(`rlk_show_edge`): 공중제비에서 늘어지는 긴 머리와 뛰어오른 그녀의 그림자가 이름 뒤에 놓이지 않는다.
+- 흰 벽에서는 빛이 보이지 않으므로 이펙트의 카드를 먹으로 바꾸어 그린다(`show_ink.glsl`): 밝을수록 짙게, 베타는 푸른 쇳빛, 버스트는 짙은 붉은빛. 굵고 밝은 빛은 가운데를 맑게 남기고, 넓고 옅은 빛은 더 옅게 한다. 거의 보이지 않는 가장자리는 그리지 않는다: 카드는 거의 보이지 않는 데서도 뒤에 나중에 그려지는 카드를 가린다. 카메라를 보는 카드는 렌즈의 눈을 보게 돌려 붙박는다(`sk/card`).
+- 글의 그림은 976 × 896 이다: 팩의 다른 아이템 그림과 함께 깔아 아이템 아틀라스가 4096 × 4096 에 드는 모양이다. 너비가 다르면 두 배(8192 × 4096)가 되기도 한다(`tools/dev/atlas_px.py` 가 본다). 그보다 긴 줄은 다음 줄로 접어 두고 셰이더가 잇는다.
+- 이 방의 화면은 정해진 눈에서 그리므로 카메라의 진짜 자리는 보이지 않는다. 그래서 그 자리로 무대의 모습(베타인가 버스트인가 · 나아간 칸 · 떠오른 칸 · 장막)을 셰이더에 알린다(`sk/seat`): 클라이언트가 틱 사이를 이어 주어 부드럽다. 표지의 모습은 그 판의 색 하나로 알린다(`sk/say`).
 
 ### 11.11 라이덴의 모델만 보기: `/function rlk:raiden/show {phase:2}` (사용자 12-25)
 
@@ -817,7 +878,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 | 장면 | 곳 | 길이 | 건너뛰면 닿는 곳 | 시작하는 함수 | 내용 |
 |---|---|---|---|---|---|
-| a | 일심정토 | 832틱(41.6초) | 장면 b 의 1870틱 | `flow/op/black/done` | 플레이어가 눈을 뜬다. 라이덴 쇼군이 검기를 날리고, 균열에서 나온 홍련이 쳐내고 데리고 간다. 끝나면 검은 화면에서 스스로 b 로 이어진다 |
+| a | 일심정토 | 832틱(41.6초) | 장면 b 의 1870틱 | `flow/op/black/done` | 플레이어가 눈을 뜬다. 라이덴 쇼군이 검기를 날리고, 균열에서 나온 홍련이 쳐내고, 손을 잡아채 둘이 땅을 박차고 균열로 뛰어든다. 끝나면 검은 화면에서 스스로 b 로 이어진다 |
 | b | 길의 처음(스폰 공터) | 1930틱(96.5초) | 1870틱 | a 의 끝(끊겼으면 `flow/op/black/done`) | 둘이 떨어진다. 대화, 좀비 넷, 손목이 봉인된 홍련. 끝나면 길을 걷는다 |
 | d | 문 앞 | 290틱(14.5초) | 200틱 | `flow/door/talk` | 문 앞의 대화. 끝나면 SPACE 를 기다린다 |
 | g | 문 앞 | 50틱(2.5초) | 건너뛸 수 없다 | `flow/door/enter` | 둘이 소용돌이로 걸어 들어간다. 라이덴전에 처음 들어갈 때만 |
@@ -866,7 +927,7 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 이 팩은 오버월드를 평지로 바꾸므로(`data/minecraft/dimension/overworld.json`) **월드를 만들 때** 넣어야 한다. 이미 있는 월드에 넣지 않는다: 접속하자마자
 **인벤토리와 입은 장비가 지워지고**(`player/reset_one` 의 `clear`), 세계 규칙 · 게임 모드가 바뀌고, 골짜기가 옛 지형 위 공중에 지어진다.
 
-1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1226.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
+1. 리소스팩을 먼저 켠다: `rlk_hud_resourcepack_1226b.zip` 을 설정 → 리소스 팩 창에 넣어 「선택됨」 쪽으로 옮기고, 예전 `rlk_hud_resourcepack_….zip` 은 빼 둔다. 이 판은 새 리소스팩이
    꼭 있어야 한다: 게이지와 스킬 안내를 화면 구석으로 보내는 셰이더와, 라이덴 · 일심정토의 물과 하늘 · 장면의 효과가 리소스팩에 있다.
 2. 새 월드 만들기 → 「데이터 팩」 → `scarlet.zip` 을 창에 끌어다 놓고 선택됨 쪽으로 옮긴다. `roguelike` 데이터팩은 함께 넣지 않는다. 월드 종류는
    무엇이든 된다(팩의 차원 정의가 쓰인다). 처음부터 다시 하기(11.9)와 시험 명령(11.7)을 쓰려면 치트를 켜고 만든다.
@@ -875,10 +936,19 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 4. 첫 접속 때 맵을 짓는다(약 45초, 대기 칸). 화면에는 진행 숫자(「37%」)만 나온다. 그동안 11.8 의 표대로 키를 바꾸고(설정 화면을 연 동안은 게임과 짓기가 멈췄다가 이어진다) F5 로 3인칭을 켠다.
 5. 다 지어지면 스킨을 고르는 흰 방이 저절로 열리고, 나오면 채팅에 난이도의 줄이 뜬다. 채팅창을 열어(T) 글을 누르고 Esc 로 닫으면 오프닝이 시작된다(11.1 의 4).
 
-판을 올릴 때는 새 월드가 필요 없다: 월드 폴더 `datapacks/` 의 zip 을 새것으로 바꾸고(판 기록에 새 리소스팩이 적혀 있으면 그것도) 다시 연다(지어진 맵은 그대로 쓴다. 맵이 바뀐 판이면 `/function rlk:flow/test/rebuild`). 다시 열지 않고 `/reload` 만 하면 흰 방에서 스킨을 잡고 돌리는 것이 클릭으로만 되고(11.10), 게임에 준 메모리가 적으면 멈춘다(11.4).
+판을 올릴 때는 새 월드가 필요 없다: 월드 폴더 `datapacks/` 의 zip 을 새것으로 바꾸고(판 기록에 새 리소스팩이 적혀 있으면 그것도) 다시 연다(지어진 맵은 그대로 쓴다. 맵이 바뀐 판이면 `/function rlk:flow/test/rebuild`). 다시 열지 않고 `/reload` 만 하면 흰 방에서 스킨을 잡고 돌리는 것이 클릭으로만 되고(11.10), SPACE 를 누르는 동안 화면이 흔들리고(3.5), 게임에 준 메모리가 적으면 멈춘다(11.4).
 
 ### 12.3 판 기록 (최신이 위)
 
+- **12-26b** 라이덴의 1페이즈를 새로 만들었다. 그 밖에 막기를 누르고 있을 수 있고, 홍련이 조작법을 채팅창으로 가르치고, 스킬을 하나씩 보는 흰 방이 생기고, 보스의 패턴이 빨라졌다. **새 리소스팩 12-26b**: 데이터팩과 함께 바꾼다. **키 설정 둘을 바꾼다**: 「점프」를 F, 「웅크리기」를 스페이스로(11.8절).
+  - 라이덴의 1페이즈(사용자 12-26: 「라이덴 동작이 너무 크고 느려. 그리고 번개 이펙트가 있으면 좋겠어. 너무 능력 없이 단조롭게 싸우는 느낌이야. 전 맵처럼 보라색 이펙트로 순간이동해서 거리를 벌리거나 좁히고 빠른 속도로 공격하는 패턴이나 원거리 공격을 날리는 패턴도 있으면 좋을듯」):
+    패턴 열이 모두 새것이다. 첫 타는 0.65초, 이어지는 타는 0.23 ~ 0.36초 간격이고(보통 난이도), 한 타의 길은 전의 반이다. 날에서 보랏빛 번개가 기고, 부딪히는 자리에서 갈라진다. 멀리 옮길 때는 걷지 않고 사라졌다가 번개가 꽂힌 자리에 나타난다. 번개 창 세 자루를 던지고, 바닥을 타고 달리는 번개를 보낸다. 체력은 5300(전에는 3700)이고 한 타의 피해는 30 % 줄었다. 표와 답은 `tools/dev/plan/raiden/design.md` 4.3절.
+  - 막기(「패링 키 꾹 누르고 있으면 막기 상태로 유지되도록 해줘. 이동속도 50% 감소 걸리게 하고」): F 를 누르고 있는 동안 막는 자세가 이어지고 걷는 빠르기가 절반이 된다. 그동안 막은 공격은 피해가 절반이다. 퍼펙트 패링은 새로 누른 때에만 된다(3.5절).
+  - 조작법(사용자가 준 아홉 줄 그대로, 「이 대사는 채팅창에 보인다. 다시 읽어야 하니까」): 문까지 가는 길의 공터 넷에서 뜬다. 몹도 그 자리에서 배운 것을 써 볼 수 있게 맞췄다. 마지막 줄의 「여기」를 누르면 스킬 화면이 열린다(11.2 ~ 11.4절).
+  - 스킬 화면(「스킬 설명은 하얀색 공간에서 마우스 포인터로 넘기며 볼 수 있는 UI를 구상해 줘. 예를 들어 베타1을 보여준다면, 중앙에 화면에 꽉 차지는 않게 플레이어 아바타의 모션을 보여주고, 그 밑에 조작키(우클릭 + 1)와 그 밑에 스킬 설명도 있으면 될듯」): 흰 방에서 화살표를 눌러 베타 스킬 넷과 버스트 스킬 넷을 넘겨 본다. 지금 고른 스킨이 그 스킬을 되풀이한다. `/function rlk:skills` 로도 열린다(11.10절).
+  - 오프닝(「균열에 둘이 들어갈 때 그냥 뚜벅뚜벅 걸어가는 느낌이 강해. 땅을 박차고 뛰어서 들어가는 편이 좋을듯」): 홍련이 손을 잡아채고, 둘이 땅을 박차고 균열로 뛰어든다.
+  - 난이도(「난이도 설정의 각 난이도 위에 마우스를 올리면 난이도에 대한 설명이 나오게 하고, 극한 난이도는 보통 난이도보다 보스 패턴의 속도가 +10% 되도록 해줘」, 「극한에 2타 베타에너지 수급 불가는 없애고, 보통 난이도의 패턴속도도 +10% 해. 극한은 보통 기준 +10% 그대로 두고」): 두 보스의 패턴이 쉬움 · 보통 · 어려움에서 10 %, 극한에서 21 % 빨라졌다. 쉬는 시간 · 그로기 · 넉다운 · 컷신은 그대로다. 극한에서도 기본 공격 2타가 베타 에너지를 채운다(3.4절).
+  - 먼 자리로 옮긴 직후(일심정토와 골짜기 사이, 이어서 시작할 때) 드물게 아바타가 보이지 않고 움직이지도 않던 것을 고쳤다: 옮긴 틱에 받침과 몸을 새 자리에서 새로 만든다(`view/far`).
 - **12-26** 이야기가 들어갔다. 처음 시작하면 스킨과 난이도를 고르고, 오프닝을 지나 홍련과 함께 길을 걷고, 보랏빛 소용돌이의 문으로 들어가 새 보스 라이덴의 1페이즈와 싸운다. 60 % 까지 깎으면 문이 걷히고 홍련의 경기장으로 가는 길이 열린다. **새 리소스팩 12-26**: 데이터팩과 함께 바꾼다. 키 설정은 그대로 쓴다.
   하던 월드는 이야기가 끝난 것으로 치고 하던 데서 이어진다. 처음부터 보려면 `/function rlk:reset`.
   - 장면(사용자 12-25 의 대본. 대사는 글자 그대로다; 「내가 써놓지 않은 구도나 대사 간의 간격은 네가 판단해서 적절히 조절해」): 일심정토에서 눈을 뜨는 장면 41.6초, 길의 처음 96.5초, 문 앞의 대화 14.5초, 소용돌이로 들어가는 2.5초, 라이덴전의 입장 13초. 스페이스를 1초 누르고 있으면 마지막 부분으로 간다.

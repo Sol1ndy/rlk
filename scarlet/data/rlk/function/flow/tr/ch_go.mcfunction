@@ -1,3 +1,4 @@
-# 추격 좀비가 다시 쫓음 (@s = 멈춰 있던 추격 좀비 rlk_fl_hold; flow/tr/ch): AI 를 켠다
+# 서 있던 적이 다시 다가온다 (@s = 멈춰 있던 적; flow/tr/ch · back): AI 를 켠다
 tag @s remove rlk_fl_hold
+tag @s remove rlk_fl_back
 data merge entity @s {NoAI:0b}

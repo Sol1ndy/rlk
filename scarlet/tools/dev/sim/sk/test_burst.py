@@ -50,7 +50,7 @@ def hit(dmg=60, st=0, kb=5, cm=0):          # one enemy hit through the judge of
     for k, v in (('#hcK', 1), ('#hcC', cm), ('#hcNP', 0), ('#hcND', 0), ('#cmDmg', dmg), ('#cmKB', kb)): s.setsc(k, 'tmp', v)
     b.tags.add('rlk_hc_atk'); s.call('rlk:player/hit_in', ctx()); e.alive = False; s.ents = [x for x in s.ents if x.alive]; r = [x[1].split('/', 1)[1] for x in s.log]; s.log.clear(); return h0 - P('curHealth'), r
 def zombie(x=0.0, z=2.4, y=0.0, **sc):
-    e = Ent('minecraft:zombie', (pl.pos[0] + x, 201.0 + y, pl.pos[2] - z), (0.0, 0.0), ['rlk_mob', 'rlk_fl_placeholder', 'rlk_fl_tr']); s.ents.append(e); e.data.setdefault('NoAI', 0)
+    e = Ent('minecraft:zombie', (pl.pos[0] + x, 201.0 + y, pl.pos[2] - z), (0.0, 0.0), ['rlk_mob', 'rlk_fl_placeholder', 'rlk_fl_ch']); s.ents.append(e); e.data.setdefault('NoAI', 0)
     for k, v in {**dict(mhpM=9000, mhpC=9000, flTk=0, stunT=-1), **sc}.items(): s.setsc(('e', e.id), k, v)
     return e
 def gone(*es):

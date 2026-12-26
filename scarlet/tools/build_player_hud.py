@@ -553,7 +553,8 @@ VSH = '''#version 330
 // lines (red byte 252: tools/build_dialogue.py); the key numbers of the spectator's menu are not drawn, nor, in the white room of the skins
 // and in 일심정토, the lines of the settings the chat still shows. Text in the world whose
 // red byte is 251 is a card of the arena's sky (tools/field_cards.py). Text in the death room stands still in the picture, and
-// see-through text there whose red byte is 250 is its pointer (room.glsl, pointer.glsl: tools/build_fade.py).
+// see-through text there whose red byte is 250 is its pointer (room.glsl, pointer.glsl: tools/build_fade.py). On the skill screen all
+// other text of the world is a card of a skill's effect on the stage (show.glsl, show_ink.glsl: tools/build_skill_room.py).
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 #include <minecraft:fog.glsl>
@@ -563,6 +564,9 @@ VSH = '''#version 330
 #include <minecraft:dynamictransforms.glsl>
 #include <minecraft:projection.glsl>
 #include <rlk:room.glsl>
+#ifndef IS_GUI
+#include <rlk:show.glsl>
+#endif
 #ifdef IS_SEE_THROUGH
 #include <rlk:pointer.glsl>
 #endif
@@ -589,6 +593,9 @@ layout(location = 4) out float rlkHud;
 #ifdef IS_SEE_THROUGH
 layout(location = 4) out vec4 rlkAt;
 layout(location = 5) out vec4 rlkWay;
+#endif
+#ifndef IS_GUI
+layout(location = 6) out vec4 rlkCard;      // a card on the stage of the skill screen: its place in the picture; 1 .. 2 = 베타, 3 .. 4 = 버스트, the fraction = how much is there; 0 = any other text
 #endif
 
 void main() {
@@ -629,6 +636,11 @@ void main() {
         || rlk == vec3(85.0, 86.0, 88.0) || rlk == vec3(60.0) || rlk == vec3(56.0, 18.0, 15.0) || rlk == vec3(42.0, 42.0, 43.0) || rlk == vec3(21.0, 21.0, 22.0))) {
         pos.x = -10000.0;
     }
+    // The companion's lines on the way (four colours of theirs, and the shadows'): one of them opens the skill screen, and all of them would stay over the white room
+    else if (rlk_screen_in_room() && (rlk == vec3(233.0, 184.0, 114.0) || rlk == vec3(237.0, 238.0, 240.0) || rlk == vec3(247.0, 212.0, 136.0) || rlk == vec3(159.0, 208.0, 245.0)
+        || rlk == vec3(58.0, 46.0, 28.0) || rlk == vec3(59.0, 59.0, 60.0) || rlk == vec3(61.0, 53.0, 34.0) || rlk == vec3(39.0, 52.0, 61.0))) {
+        pos.x = -10000.0;
+    }
     // The spectator's menu (SpectatorGui.extractSlot: white text or its shadow whose line starts in the lowest 10 GUI px, over
     // the 182 px of the hot bar): off the screen. GameTime is 0 while no world is drawn: the title screen keeps its last line.
     else if (GameTime > 0.0 && (rlk == vec3(255.0) || rlk == vec3(63.0))) {
@@ -644,14 +656,24 @@ void main() {
     texCoord0 = uv;
 #ifndef IS_GUI
     vec3 camera = rlk_room_camera();
+    rlkCard = vec4(0.0);
     if (rlk_in_room(camera)) {
         gl_Position = rlk_still(pos + camera);
+        if (rlk_show(camera)) {
+            gl_Position = rlk_show_lens(pos + camera, camera);
+            rlkCard = vec4(gl_Position.x * ScreenSize.x / ScreenSize.y, gl_Position.yw, (rlk_show_red(camera) ? 4.0 : 2.0) - rlk_show_veil(camera));
+#ifndef IS_SEE_THROUGH
+            sphericalVertexDistance = -1.0;                   // no fog, soft to the last alpha
+            cylindricalVertexDistance = 0.0;
+#endif
+        }
     }
 #endif
 #ifdef IS_SEE_THROUGH
     rlkAt = vec4(0.0);
     rlkWay = vec4(0.0);
     if (rlk_is_pointer(pos + camera, Color)) {
+        rlkCard = vec4(0.0);
         gl_Position = rlk_pointer(pos + camera, Color, uv, texCoord0, rlkAt, rlkWay);
         vertexColor = vec4(1.0);
     }
@@ -680,6 +702,9 @@ uniform sampler2D Sampler0;
 #ifdef IS_SEE_THROUGH
 #include <rlk:pointer_paint.glsl>
 #endif
+#ifndef IS_GUI
+#include <rlk:show_ink.glsl>
+#endif
 
 #if !defined(IS_GUI) && !defined(IS_SEE_THROUGH)
 layout(location = 0) in float sphericalVertexDistance;
@@ -695,6 +720,9 @@ layout(location = 4) in float rlkHud;
 #ifdef IS_SEE_THROUGH
 layout(location = 4) in vec4 rlkAt;
 layout(location = 5) in vec4 rlkWay;
+#endif
+#ifndef IS_GUI
+layout(location = 6) in vec4 rlkCard;
 #endif
 
 #ifndef OIT_ALPHA_ONLY
@@ -748,16 +776,23 @@ void main() {
 
     vec4 color = texColor * vertexColor * ColorModulator;
 
+    // rlk: on the stage of the skill screen light is drawn as ink. The cards that nothing covers end higher above the words: they would lie on them
+    #ifdef IS_SEE_THROUGH
+    if (rlkCard.w > 0.5) color = rlk_ink(color, rlk_ink_core(Sampler0, texCoord0), rlkCard, -0.20);
+    #elif !defined(IS_GUI)
+    if (rlkCard.w > 0.5) color = rlk_ink(color, rlk_ink_core(Sampler0, texCoord0), rlkCard, -0.26);
+    #endif
+
     #ifdef IS_GUI
     if (color.a < (rlkHud > 0.5 ? 0.008 : 0.1)) {
         discard;
     }
     #elif !defined(IS_SEE_THROUGH)
-    if (color.a < (sphericalVertexDistance < -0.5 ? 0.006 : 0.1)) {
+    if (color.a < (rlkCard.w > 0.5 || sphericalVertexDistance < -0.5 ? 0.006 : 0.1)) {
         discard;
     }
     #else
-    if (color.a < (rlkAt.w > 0.5 ? 0.004 : 0.1)) {
+    if (color.a < (rlkAt.w > 0.5 || rlkCard.w > 0.5 ? 0.004 : 0.1)) {
         discard;
     }
     #endif

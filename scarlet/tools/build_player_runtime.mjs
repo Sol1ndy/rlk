@@ -14,9 +14,9 @@
 //   pmOut   from this tick a held movement key ends the clip     pmLayer 1 = the legs step / fly on their own while the clip plays
 //   pmLg    how far the cut goes: 0 it stays, 1 the short step (0 and 1: the standing cut), 2 the full step, 3 the long one (combat/lunge)
 //   pmTrn   ticks left in which the body turns into the cut or the skill (turn/cut)
-//   pmShown what the last pose was: 0 a whole clip, 1 clip over legs that run, 2 clip over the legs in the air, 3 the gait
+//   pmShown what the last pose was: 0 a whole clip, 1 clip over legs that run, 2 clip over the legs in the air, 3 the gait, 4 clip over the short steps of the held guard
 //   pmBlend the duration of the next pose (ticks)       pmBlL the same for the legs alone       pmHs  ticks the clip is held (hit stop)
-//   pmWant  the gait asked for: 0 stand, 1 run, 3 air    pmLoc the gait shown    pmRunT 0..11 the run's phase    pmAirT
+//   pmWant  the gait asked for: 0 stand, 1 run, 3 air    pmLoc the gait shown    pmRunT 0..11 the run's phase    pmAirT    pmPaceT 0..15 the phase of the held guard's steps (pace)
 //   pmIdle  0..39 the stance's phase; -24..-1 = she has just stopped, her hair comes to rest (l/idle_in)
 //   pmAirN  ticks off the ground     pmStall  ticks a movement key is held against a wall     pmLegY the legs' turn under the body
 //   pmYV 1 = the rig turns by itself (it walks; the avatar already looks the new way: view/turn), 0 = it looks where the avatar looks
@@ -26,7 +26,7 @@
 //   pmHurtT the red flash     pmRed the red of a burst skill (tint/*)     pmArcK / pmArcT the slash trail
 import fs from 'node:fs';
 import path from 'node:path';
-import {build, TRAILS, BACK, TURN} from './player_motion/avatar/moves.mjs';
+import {build, TRAILS, BACK, TURN, PACE, GUARD_IN} from './player_motion/avatar/moves.mjs';
 import {buildSkills} from './player_motion/avatar/skills.mjs';
 import {hairOfPlay, FALL, INTO} from './player_motion/avatar/hair_play.mjs';
 import {frames, rot, lowest, bladeInBody} from './player_motion/cine/lib.mjs';
@@ -50,7 +50,7 @@ export const CLIPS = [
   {id: 11, name: 'pparry', out: 7, weapon: 'draw', blend: 1}, {id: 12, name: 'pdodge', out: 14, weapon: 'draw', blend: 1},
   {id: 13, name: 'sheathe', out: 1, weapon: 'sheathe', blend: 3},
   // the beta skills (player/sk) and the knockdown (player/kd): tools/dev/plan/split/skills.md §4. They root the body (char/motion/control/lock,
-  // set by their own functions). hold = the last pose stays until another clip; loop = from the last pose on to pose 1
+  // set by their own functions). hold = the last pose stays until another clip; loop = from the last pose on to pose 1 (a number: to the pose after that tick)
   {id: 14, name: 'sk_ready', out: 14, split: true, weapon: 'draw', blend: 2},
   {id: 15, name: 'sk1', out: 26, weapon: 'draw', blend: 2}, {id: 16, name: 'sk1b', out: 24, weapon: 'draw', blend: 2},
   {id: 17, name: 'sk2', out: 25, weapon: 'draw', blend: 2}, {id: 18, name: 'sk2b', out: 26, weapon: 'draw', blend: 2},
@@ -60,7 +60,9 @@ export const CLIPS = [
   {id: 25, name: 'kd_up', out: 34, weapon: 'draw', blend: 1}, {id: 26, name: 'kd_kip', out: 13, weapon: 'draw', blend: 1},
   // the burst skills: skills.md §10.3
   {id: 27, name: 'bu1', out: 36, weapon: 'draw', blend: 2}, {id: 28, name: 'bu2', out: 48, weapon: 'draw', blend: 2},
-  {id: 29, name: 'bu3', out: 21, weapon: 'draw', blend: 1}, {id: 30, name: 'bu4', out: 84, weapon: 'draw', blend: 2}];
+  {id: 29, name: 'bu3', out: 21, weapon: 'draw', blend: 1}, {id: 30, name: 'bu4', out: 84, weapon: 'draw', blend: 2},
+  // the guard held and let go (player/def/hold_up, hold_off)
+  {id: 31, name: 'guard_hold', out: 999, split: true, weapon: 'draw', blend: 1, loop: GUARD_IN}, {id: 32, name: 'guard_down', out: 3, split: true, weapon: 'draw', blend: 1}];
 export const ATTACKS = ['physical_1', 'physical_2', 'physical_3', 'physical_4'];
 // the crescent card of the trails: a resource-pack model already in 12-13c (one quad, both faces: a half ring of radius .5 b at scale 1
 // round the model's centre, its apex to the model's -Z, its bright end to -X); drawn at full brightness
@@ -181,7 +183,8 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
   const seam = (what, p, r) => { if (roll(p, r) > 120) throw new Error(`avatar ${what}: the sword rolls ${roll(p, r).toFixed(0)} degrees in the hand between two motions`); };
   const stand = L.idle.frames[0].pose, run0 = L.walk.frames[0].pose;
   for (const c of FRAMES) if (c.weapon === 'draw' && !c.hold && !c.loop) seam(`${c.name} into the ready stance`, clips[c.name].frames.at(-1).pose, stand);
-  for (const c of CLIPS) if (c.loop) seam(`${c.name} round`, clips[c.name].frames.at(-1).pose, clips[c.name].frames[1].pose);
+  const again = c => (c.loop === true ? 0 : c.loop);                  // the tick after whose pose a loop goes on
+  for (const c of CLIPS) if (c.loop) seam(`${c.name} round`, clips[c.name].frames.at(-1).pose, clips[c.name].frames[again(c) + 1].pose);
   for (const c of CLIPS) for (const [to, a, b] of clips[c.name].into || [])
     clips[c.name].frames.filter(f => f.tick >= a && f.tick <= b).forEach(f => seam(`${c.name} t${f.tick} into ${to}`, f.pose, clips[to].frames[0].pose));
   for (const c of CLIPS) if (clips[c.name].jump) { const [a, to] = clips[c.name].jump, fr = clips[c.name].frames; fr.slice(a, to).forEach(f => seam(`${c.name} t${f.tick} on to its t${to}`, f.pose, fr[to].pose)); }
@@ -219,11 +222,18 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
   // the legs alone, under a guard or a flinch: running (flat hips at the height the upper poses stand on) and in the air
   L.legs.frames.slice(0, 12).forEach(f => fn(`l/legs/${f.tick}`, legs(f.pose)));
   fn('l/legs', [gen, ...byTick('pmRunT', [...Array(12).keys()], t => `${M}/l/legs/${t}`)].join('\n'));
+  // the steps of the held guard, half as fast: a foot that stands must reach the ground
+  L.pace.frames.slice(0, PACE.len).forEach(f => {
+    const lo = lowest(f.pose), short = Math.max(0, ...Object.values(f.short || {}));
+    if (lo.body < -.03 || short > .03) throw new Error(`avatar pace t${f.tick}: ${lo.part} is at ${lo.body.toFixed(3)} b, a leg is ${short.toFixed(3)} b short`);
+    fn(`l/pace/${f.tick}`, legs(f.pose));
+  });
+  fn('l/pace', [gen, ...byTick('pmPaceT', [...Array(PACE.len).keys()], t => `${M}/l/pace/${t}`)].join('\n'));
   L.air.frames.forEach(f => fn(`l/legs_air/${f.tick}`, legs({...f.pose, shift: clips.guard.upper[0].pose.shift, root: [0, 0, 0]})));
   fn('l/legs_air', [gen, ...byTick('pmAirT', L.air.frames.map(f => f.tick), t => `${M}/l/legs_air/${t}`)].join('\n'));
 
   // ================================================== life of the rig ==================================================
-  const OBJ = ['pmMoveLock', 'pmVisible', 'pmClip', 'pmTick', 'pmLen', 'pmOut', 'pmLayer', 'pmShown', 'pmBlend', 'pmBlL', 'pmHs', 'pmWant', 'pmLoc', 'pmRunT', 'pmRunC', 'pmIdle', 'pmAirT', 'pmAirN',
+  const OBJ = ['pmMoveLock', 'pmVisible', 'pmClip', 'pmTick', 'pmLen', 'pmOut', 'pmLayer', 'pmShown', 'pmBlend', 'pmBlL', 'pmHs', 'pmWant', 'pmLoc', 'pmRunT', 'pmRunC', 'pmPaceT', 'pmIdle', 'pmAirT', 'pmAirN',
     'pmStall', 'pmLegY', 'pmLg', 'pmTrn', 'pmPX', 'pmPZ', 'pmYV', 'pmYaw', 'pmYawT', 'pmYawS', 'pmYOk', 'pmTurn', 'pmTurnT', 'pmLean', 'pmSheath', 'pmWAt', 'pmShT', 'pmHurtT', 'pmRed', 'pmArcK', 'pmArcT'];
   // objectives and storage of the packs before 12-22d (the clip runtime of rig characters, the stand-in rig of the mannequin characters)
   const OLD = ['pmActive', 'pmAtkPending', 'pmAtkStep', 'pmAtkKind', 'pmStrike', 'pmSecond', 'pmThird', 'pmChain', 'pmLockUntil', 'pmChar', 'pmSpeed', 'pmAcc', 'pmStep', 'pmRigChar', 'pmLocMode', 'pmWantMode',
@@ -269,7 +279,8 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
   fn('tick', [gen, '# The last line of player/tick: the avatar has moved and the actions of this tick are known.',
     '# (the death motion has the rig: char/motion/death/run)',
     'execute if score @s dmOn matches 1 run return 0',
-    `execute if score @s dead matches 1 run return run function ${M}/cleanup`,
+    '# (on the stage of the skill screen the player is dead for all the others, the avatar is not: settings/room/sk/on)',
+    `execute if score @s dead matches 1 unless entity @s[tag=rlk_shw] run return run function ${M}/cleanup`,
     '# no avatar: developer mode',
     `execute unless entity ${AV} run return run function ${M}/cleanup`,
     `execute ${none} run function ${M}/spawn`,
@@ -313,6 +324,7 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     '# locked on the aim (a guard): the body looks there and the legs turn toward the way they go; backward = the cycle reversed',
     `execute if score #lk view matches 1 run function ${M}/strafe`,
     '# the phase: one frame a tick at walking speed (and on the first ticks, before the avatar moves), slower when it is slowed: 0.2 b a frame',
+    `execute if score #gdV view matches ..60 run return run function ${M}/pace`,
     'scoreboard players set #pmSt tmp 1',
     `execute if score #pmDX tmp matches 30..189 run function ${M}/run_slow`,
     'execute if score #pmRev tmp matches 1 run scoreboard players operation #pmSt tmp *= #neg1 tmp',
@@ -320,6 +332,14 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     'execute if score @s pmRunT matches 12.. run scoreboard players remove @s pmRunT 12', 'execute if score @s pmRunT matches ..-1 run scoreboard players add @s pmRunT 12'].join('\n'));
   fn('run_slow', [gen, 'scoreboard players set #pmSt tmp 0', 'scoreboard players operation @s pmRunC += #pmDX tmp',
     'execute if score @s pmRunC matches 200.. run scoreboard players set #pmSt tmp 1', 'execute if score @s pmRunC matches 200.. run scoreboard players remove @s pmRunC 200'].join('\n'));
+  fn('pace', [gen, `# F is held (#gdV view, the speed in %: player/def/hold): half the speed, steps of their own (l/pace, ${PACE.len} ticks a cycle), one frame a tick. The run's phase goes along, the same foot ahead, so that`,
+    '# each goes on from the other.',
+    'scoreboard players set #pmK tmp 12', `scoreboard players set #pmN tmp ${PACE.len}`,
+    'execute unless score @s pmShown matches 4 run scoreboard players operation @s pmPaceT = @s pmRunT', 'execute unless score @s pmShown matches 4 run scoreboard players operation @s pmPaceT *= #pmN tmp',
+    'execute unless score @s pmShown matches 4 run scoreboard players operation @s pmPaceT /= #pmK tmp',
+    'execute if score #pmRev tmp matches 0 run scoreboard players add @s pmPaceT 1', 'execute if score #pmRev tmp matches 1 run scoreboard players remove @s pmPaceT 1',
+    'scoreboard players operation @s pmPaceT %= #pmN tmp',
+    'scoreboard players operation @s pmRunT = @s pmPaceT', 'scoreboard players operation @s pmRunT *= #pmK tmp', 'scoreboard players operation @s pmRunT /= #pmN tmp'].join('\n'));
   fn('strafe', [gen, '# #f forward (1) / back (-1), #s left (1) / right (-1): the legs\' turn and whether they step backward.',
     ...[[1, 1, -45, 0], [0, 1, -60, 0], [-1, 1, 45, 1], [-1, 0, 0, 1], [-1, -1, -45, 1], [0, -1, 60, 0], [1, -1, 45, 0]].flatMap(([f, s, y, rev]) => {
       const cond = `execute if score #f view matches ${f} if score #s view matches ${s} run`;
@@ -466,16 +486,17 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     'execute if score #pmHold tmp matches 1 run scoreboard players remove @s pmHs 1',
     'execute if score #pmHold tmp matches 1 run return 0',
     ...CLIPS.filter(c => c.hold).map(c => `execute if score @s pmClip matches ${c.id} if score @s pmTick >= @s pmLen run return 0`),
-    ...CLIPS.filter(c => c.loop).map(c => `execute if score @s pmClip matches ${c.id} if score @s pmTick >= @s pmLen run ${ONE} pmTick 0`),
+    ...CLIPS.filter(c => c.loop).map(c => `execute if score @s pmClip matches ${c.id} if score @s pmTick >= @s pmLen run ${ONE} pmTick ${again(c)}`),
     'scoreboard players add @s pmTick 1',
     `execute if score @s pmTick > @s pmLen run return run function ${M}/finish`,
     '# the recovery gives way to a held movement key (or a jump)',
     `execute if score @s pmTick >= @s pmOut unless score @s pmWant matches 0 run return run function ${M}/finish`,
     `function ${M}/clip/show`].join('\n'));
-  fn('clip/show', [gen, '# The pose of this tick: the whole body, or the upper body over legs that run (1; not in a cut) or fly (2). A change between them blends over 2 ticks.',
+  fn('clip/show', [gen, '# The pose of this tick: the whole body, or the upper body over legs that run (1; not in a cut), fly (2) or go the short steps of the held guard (4). A change between them blends over 2 ticks.',
     'scoreboard players set #pmL tmp 0',
     'execute if score @s pmLayer matches 1 if score @s pmWant matches 1 unless score @s pmClip matches 1..4 run scoreboard players set #pmL tmp 1',
     'execute if score @s pmLayer matches 1 if score @s pmWant matches 3 run scoreboard players set #pmL tmp 2',
+    'execute if score #pmL tmp matches 1 if score #gdV view matches ..60 run scoreboard players set #pmL tmp 4',
     '# inside a cut the upper body is the same over both: only the legs blend, and the sword is at its pose on every tick',
     'execute unless score @s pmShown = #pmL tmp if score @s pmClip matches 1..4 if score @s pmTick matches 1.. run scoreboard players set @s pmBlL 2',
     'execute unless score @s pmShown = #pmL tmp if score @s pmClip matches 1..4 unless score @s pmTick matches 1.. if score @s pmBlend matches ..1 run scoreboard players set @s pmBlend 2',
@@ -490,7 +511,7 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
     '# a cut turns the hips: off the ground its legs go round with it (a)',
     `execute if score @s pmClip matches 1..4 if score #pmL tmp matches 1.. run function ${M}/clip/steps`,
     `execute unless score @s pmClip matches 1..4 if score #pmL tmp matches 1 run function ${M}/l/legs`,
-    `execute unless score @s pmClip matches 1..4 if score #pmL tmp matches 2 run function ${M}/l/legs_air`,
+    `execute unless score @s pmClip matches 1..4 if score #pmL tmp matches 2 run function ${M}/l/legs_air`, `execute if score #pmL tmp matches 4 run function ${M}/l/pace`,
     `function ${M}/after`].join('\n'));
   fn('clip/whole', [gen, '# a cut that goes the full step (m) or the long one (l): its first ticks',
     ...CLIPS.filter(c => clips[c.name].far).flatMap(c => ['m', 'l'].map((k, i) => `execute if score @s pmClip matches ${c.id} if score @s pmLg matches ${i + 2} if score @s pmTick matches ..${clips[c.name].step.feet - 1} run return run function ${M}/c/${c.name}/${k}`)),
@@ -547,10 +568,10 @@ export function buildRuntime({fn, dpRoot, parts, uid, poseLine, nbt, transform, 
 
   // ---- hurt ----
   const flash = (c, sh) => `execute as ${RIG.replace(']', ',tag=!rlk_pm_weapon]')} run data merge entity @s {shadow_strength:${sh}f,item:{components:{"minecraft:custom_model_data":{colors:[${c}]}}}}`;
-  fn('hurt', [gen, '# player/take_damage: a hit took health. A red breath over the body (3 ticks), and a flinch only when no action plays: a hit never takes the control away.',
+  fn('hurt', [gen, '# player/take_damage: a hit took health. A red breath over the body (3 ticks), and a flinch only when no action plays (a guard that is only held is none): a hit never takes the control away.',
     'execute if score @s dmOn matches 1 run return 0', 'execute unless score @s pmVisible matches 1 run return 0',
     `execute unless score @s pbTint matches 1 run function ${M}/hurt/on`,
-    `execute if score @s pmClip matches 0 run return run function ${M}/go/flinch`, `execute if score @s pmClip matches 13 run function ${M}/go/flinch`].join('\n'));
+    `execute if score @s pmClip matches 0 run return run function ${M}/go/flinch`, `execute if score @s pmClip matches 13 run return run function ${M}/go/flinch`, `execute if score @s pmClip matches 31..32 run function ${M}/go/flinch`].join('\n'));
   // (a write that is not a pose carries a changed shadow_strength: without a changed render property the client would replay the last interpolation)
   fn('hurt/on', [gen, `${ONE} pmHurtT 3`, flash(16747660, .98)].join('\n'));
   fn('hurt/tick', [gen, 'scoreboard players remove @s pmHurtT 1', 'execute if score @s pmHurtT matches 1.. run return 0',

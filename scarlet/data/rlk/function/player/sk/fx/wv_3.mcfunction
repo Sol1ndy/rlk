@@ -10,5 +10,5 @@ summon minecraft:text_display ~ ~ ~ {Tags:["rlk_sk_fx","rlk_skf_t","rlk_skg10","
 tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
 execute as @e[type=minecraft:text_display,tag=rlk_skw_c3] run data merge entity @s {teleport_duration:1}
-playsound minecraft:entity.breeze.shoot player @a[tag=player] ~ ~1 ~ 0.6 0.8
-playsound minecraft:item.trident.thunder player @a[tag=player] ~ ~1 ~ 0.3 1.5
+playsound minecraft:entity.breeze.shoot player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.6 0.8
+playsound minecraft:item.trident.thunder player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.3 1.5

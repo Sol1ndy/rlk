@@ -181,7 +181,7 @@ if 'exits' in PARTS:
 
 # ---------------------------------------------------------------- 스스로 걷는 몹
 if 'mobs' in PARTS:
-    def zombie(x, z, noai=0): e = Ent('minecraft:zombie', (880.5 + x, 201.0, 8.5 + z), (0.0, 0.0), ['rlk_mob', 'rlk_fl_placeholder', 'rlk_fl_tr']); s.ents.append(e); e.data['NoAI'] = noai; [s.setsc(('e', e.id), k, v) for k, v in dict(mhpM=900, mhpC=900, flTk=0, stunT=-1).items()]; return e
+    def zombie(x, z, noai=0): e = Ent('minecraft:zombie', (880.5 + x, 201.0, 8.5 + z), (0.0, 0.0), ['rlk_mob', 'rlk_fl_placeholder', 'rlk_fl_ch']); s.ents.append(e); e.data['NoAI'] = noai; [s.setsc(('e', e.id), k, v) for k, v in dict(mhpM=900, mhpC=900, flTk=0, stunT=-1).items()]; return e
     ready(); a, b = zombie(6, 0), zombie(-6, 0, 1); seen = []; tick(s, q=True); AT['rlk:mboss/main'] = judged
     for r in range(27): tick(s); seen.append((a.data['NoAI'], b.data['NoAI']))
     ck('스스로 걷는 몹은 멈춘 틱에만 선다(NoAI)', [r for r, x in enumerate(seen) if x[0]] == HELD, [x[0] for x in seen]); ck('원래 서 있던 몹은 그대로, 끝나면 표식이 없다', all(x[1] for x in seen) and not clean(), clean())

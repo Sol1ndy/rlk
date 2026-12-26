@@ -12,6 +12,8 @@ scoreboard players set #parW1 tmp 11
 # 닷지 창(누른 틱 = 0): #dgPW 틱 미만에 맞을 공격 = 퍼펙트 닷지(모든 적), #dgLW 틱 미만 = 일반 몹 · 정예(#dgLooseC: load)만 회피
 scoreboard players set #dgPW tmp 4
 scoreboard players set #dgLW tmp 8
+# 보스의 공격 패턴이 모듈의 표에 적힌 틱보다 이만큼(%) 빠르다(mboss/quick). 사용자 12-26: 「보통 난이도의 패턴속도도 +10% 해」
+scoreboard players set #qk opt 10
 
 # ===== 난이도의 차이(보통 = 100 %) =====
 # 받는 피해: 160 · 228 · 274 · 296 % / 주는 피해: 130 · 100 · 100 · 100 % (반올림)
@@ -36,6 +38,5 @@ execute if score #lv opt matches 2.. run scoreboard players remove #dgLW tmp 1
 # 쉬움에만: 패링할 수 있는 타격 7틱 전의 소리(boss/scarlet/fx/snd/parry_cue). 금빛 별은 어디에나 있다
 scoreboard players set #cue opt 0
 execute if score #lv opt matches 0 run scoreboard players set #cue opt 1
-# 극한: 평타 2타는 베타 에너지를 주지 않는다(4타와 퍼펙트 패링만: combat/landed)
-scoreboard players set #en2 opt 1
-execute if score #lv opt matches 3 run scoreboard players set #en2 opt 0
+# 극한: 보스의 공격 패턴이 보통보다 다시 10 % 빠르다(1.1 × 1.1 = 1.21; 사용자 12-26: 「극한은 보통 기준 +10%」)
+execute if score #lv opt matches 3 run scoreboard players set #qk opt 21

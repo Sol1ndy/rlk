@@ -5,5 +5,8 @@ kill @e[tag=rlk_wd]
 execute if score #setQ tmp matches 1.. if score #setWas tmp matches 1 run gamerule send_command_feedback true
 scoreboard players set #setQ tmp 0
 scoreboard objectives remove rlkSet
+scoreboard objectives remove rlkKeep
 data remove storage rlk:skin ret
 data remove storage rlk:skin v
+data remove storage rlk:skin lv
+data remove storage rlk:skin k

@@ -2,10 +2,6 @@
 // The loops are written as waves: c(x) is 1 at the place x of the loop (0..1) and -1 half a loop away, cc(x) the same twice in a loop. So every line says WHEN a part of her is furthest: the feet lead, the hips follow, then the chest, the blade is last.
 const loop = (N, f, n = 8) => [...Array(n).keys()].map(i => [i * N / n, f(x => Math.cos(2 * Math.PI * (i / n - x)), x => Math.cos(4 * Math.PI * (i / n - x))), {lead: 0}]);
 const twice = s => ({...s, make: (n, T) => s.make(n, T / 2)});                             // two short steps in the time of one loop
-// The feet of a sprint: `duty` of the loop on the floor (there they run back with exactly the speed of the body), then the heel is flung up behind, the knee goes through high, and the leg reaches out in front. Swing: [place in the swing, forward, height].
-const sprint = ({v, duty, l, r, swing}) => ({stride: true, v: [0, v], make: (n, T) => { const [x, z, yaw] = n === 'l' ? l : r, half = duty * T * v / 2, S = [[0, -half, 0], ...swing, [1, half, 0]], k = S.length, m = (i, c) => i === 0 || i === k - 1 ? (c === 1 ? -v * (1 - duty) * T * .45 : 0) : (S[i + 1][c] - S[i - 1][c]) / (S[i + 1][0] - S[i - 1][0]);
-  return t => { const f = (((t / T - (n === 'l' ? 0 : .5)) % 1) + 1) % 1; if (f < duty) return {p: [x, 0, z + half - v * f * T, yaw], down: true}; const u = (f - duty) / (1 - duty); let i = 0; while (i < k - 2 && u > S[i + 1][0]) i++; const h = S[i + 1][0] - S[i][0], w = (u - S[i][0]) / h, w2 = w * w, w3 = w2 * w;
-    const q = c => (2 * w3 - 3 * w2 + 1) * S[i][c] + (w3 - 2 * w2 + w) * h * m(i, c) + (3 * w2 - 2 * w3) * S[i + 1][c] + (w3 - w2) * h * m(i + 1, c); return {p: [x, Math.max(0, q(2)), z + q(1), yaw], down: false, u}; }; }});
 export default ({GUARD: G, add, stride}) => ({
   // the guard, breathing: the weight goes a little over the front foot and back, the chest rises, the blade follows late
   idle: {
@@ -46,25 +42,6 @@ export default ({GUARD: G, add, stride}) => ({
       low: .11 + .03 * cc(.06), off: [-.035 * cc(.42), 0], hip: [-32 - 4 * cc(.05), 2, -2 - 3 * cc(.45)], chest: [-9 + 5 * cc(.1), 3 + 1.5 * cc(.14), -2 + 4 * cc(.05)],
       at: [-.09, -.01 - .014 * cc(.16), .35], dir: [-114 - 2.5 * cc(.3), 60 - 3 * cc(.2)],
     })),
-  },
-  // A heavy sprint: two ticks on one foot, three with both off the floor. The trunk lies forward over the hips, the shoulders are turned away from the way she runs and the spear hangs behind them, its point a hand above the floor.
-  run: {
-    feet: sprint({v: .42, duty: .22, l: [.10, -.04, 2], r: [-.11, -.06, -10], swing: [[.2, -.55, .24], [.5, -.12, .30], [.8, .44, .15]]}),
-    keys: [...loop(10, (c, cc) => ({
-      low: .135 + .035 * cc(.12), off: [.03 * c(.12), .02 * cc(.4)], hip: [-20 - 13 * c(0), 20 + 3 * cc(.18), -3 * c(.12)], chest: [-40 + 16 * c(.04), 7 + 4 * cc(.24), -4 + 5 * c(.16)],
-      at: [-.425, -.42 - .02 * cc(.28), .275], dir: [-155 + 4 * c(.2), -19 + 2 * cc(.05)], r: -.6, l: -1.0,
-    }), 10), ...[[0, 0], [2.2, 0], [3, .06], [3.6, .075], [4.2, .06], [5, 0], [7.2, 0], [8, .06], [8.6, .075], [9.2, .06]].map(([t, air]) => [t, {air}])].sort((a, b) => a[0] - b[0]),
-  },
-  // Too close: she sinks into both knees, throws herself backwards off the floor (2 to 9) with her knees drawn up and her trunk over them, comes down on the rear foot first and lets the weight run out in it. The spear lags behind every turn of the way.
-  hop: {
-    feet: [['l', 2, 10, 'guard', {lift: .24, late: .8, via: [.09, .17]}], ['r', 2, 9, 'guard', {lift: .15, late: 1.1, via: [0, -.20]}]],
-    keys: [
-      [1.5, {low: .22, hip: [-30, 10, -1], chest: [-8, 12, -3], w: .40, at: [-.09, .03, .36], dir: [-111, 51]}, {lead: 0}],
-      [4, {low: .05, hip: [-24, 16, 1], chest: [-16, 12, -2], w: .5, at: [-.11, -.05, .38], dir: [-109, 42], r: -.34, l: -.86}, {lead: 0}],
-      ...[[2, 0], [3, .12], [4, .20], [5.5, .25], [7, .20], [8, .12], [9, 0]].map(([t, air]) => [t, {air}]),
-      [7, {low: .06, hip: [-34, 2, -3], chest: [-12, 3, -4], w: .6, at: [-.11, .05, .39], dir: [-114, 57], r: -.30, l: -.80}, {lead: 0}],
-      [9.7, {low: .25, hip: [-36, 7, -4], chest: [-10, 12, -6], w: .75, off: [0, .02], at: [-.11, -.04, .37], dir: [-111, 52]}, {lead: {low: 0, hip: 0, w: 0, off: 0, chest: -.4, at: -.6}}],
-    ],
   },
   // She has been standing with the spear upright on the floor beside her. She draws it up out of her knees, the left foot takes the ground, the blade falls to her right and the left hand catches the shaft; the right foot goes back under the weight.
   intro: {

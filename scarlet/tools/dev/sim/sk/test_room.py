@@ -112,7 +112,10 @@ if __name__ == '__main__':
     s = Room(); s.call('rlk:settings', C0); t = [x for x in s.log if x[0] == 'tellraw']; ck('menu: two lines, the first can be clicked', len(t) == 2 and 'rlkSet set 10' in t[0][2] and t[1][2].count('click_event') == 4, len(t))
     ck('the present level is the red one', re.search(r'text:"보통",color:"#E0483D"', t[1][2]) and t[1][2].count('#E0483D') == 1)
     # the shader leaves these lines out in the white room: it knows them by their colours, and by the colours the game makes for their shadows
-    cols = lambda: {c for x in s.log if x[0] == 'tellraw' for c in re.findall(r'color:"([^"]+)"', x[2])}; used = cols()
+    # (what a line shows under the pointer is a box of its own over the open chat: it is not one of them, and must not have their colours)
+    HOV = r'hover_event:\{action:"show_text",value:\{[^{}]*\}\}'
+    cols = lambda: {c for x in s.log if x[0] == 'tellraw' for c in re.findall(r'color:"([^"]+)"', re.sub(HOV, '', x[2]))}; used = cols()
+    hov = {c for x in s.log if x[0] == 'tellraw' for h in re.findall(HOV, x[2]) for c in re.findall(r'color:"([^"]+)"', h)}; ck('the text under the pointer has a colour the lines do not have', len(hov) == 1 and not hov & used, hov, used)
     glsl = (PACK / 'tools/build_player_hud.py').read_text(encoding='utf-8'); say = lambda v: 'vec3(%s)' % ', '.join('%d.0' % x for x in (v if len(set(v)) > 1 else v[:1]))
     rgb = [tuple(bytes.fromhex(c[1:])) for c in used]; ck('the white room: the shader knows the colours of the lines and of their shadows', len(rgb) == 4 and all('rlk == ' + say(v) in glsl and 'rlk == ' + say([x // 4 for x in v]) in glsl for v in rgb), used)
     s.setsc(s.me, 'dead', 1); s.log.clear(); s.call('rlk:settings', C0); t = [x for x in s.log if x[0] == 'tellraw']; ck('refused: grey and no click', '#55565C' in t[0][2] and 'click_event' not in t[0][2])

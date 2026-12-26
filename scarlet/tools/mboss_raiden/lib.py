@@ -4,6 +4,7 @@
 돌고 리그가 뒤에 돌므로 보이는 클립의 틱과 같다. 타격의 판정은 타격 한 틱 앞에 tell 1 로 만들어 타격의 게임 틱에 친다.
 """
 import math
+import re
 from collections import defaultdict
 
 from . import api
@@ -13,6 +14,9 @@ NS, OBJ, CY = api.NS, api.OBJ, api.CY
 PH = api.PH
 BODY = '@e[type=minecraft:husk,tag=rlk_mb_body,limit=1]'
 AVATAR = '@e[tag=rlk_body,limit=1]'                 # 플레이어의 몸(F5 화면의 아바타): 맞는 자리, 겨누는 자리
+PLAYER = '@a[tag=player,limit=1]'                   # 플레이어: 그 방향이 곧 카메라가 보는 쪽이다(자리는 아바타의 머리 위다)
+PROTECT = 'rlk_mb_inv'                              # 맞지 않는 몸의 꼬리표(틀의 것)
+BAL_HID = 'rlk_bal_hid'                             # 맞지 않아도 퍼펙트 패링의 균형치는 깎이는 몸의 꼬리표(bal/boss/may): 순간이동으로 감춰진 동안
 ARENA_M = '@e[type=minecraft:marker,tag=rlk_mb_arena,limit=1]'
 AT = 'at @s rotated as @s rotated ~ 0'              # 몸의 발밑, 보는 쪽으로 (^왼 ^위 ^앞)
 TURN = f'function rlk:mboss/mv/turn {{max:{api.TURN}}}'
@@ -20,18 +24,21 @@ BEAT_ON, BEAT_OFF = 'scoreboard players set #btOn tmp 1', 'scoreboard players se
 PURPLE = 0xE9A0FF                                   # 막을 수 없는 공격의 윤곽선 (홍련의 보라와 같은 색)
 CM = lambda b: int(round(b * 100))                  # noqa: E731  칸 -> 1/100칸 (거리의 점수 #d 의 단위)
 
-CONSTS = (2, 5, 10, 100, 1000)
+CONSTS = (2, 5, 10, 100, 360, 1000)
+BESIDE, WIDE = 25, 40                               # 카메라의 줄(아바타의 등 뒤)에서 이만큼은 비켜서야 아바타에 가리지 않는다. 이보다 더 비켜설 것은 없다(도)
 REST_NEW = -1                                       # `#mv rdm`: 다음에 쉴 때 걸음을 새로 고른다
-# 모듈의 가짜 이름 가운데 api.FP 에 없는 것
+NEW_DIST = f'scoreboard players set #dc {OBJ} -2'   # 몸이 훌쩍 옮겨졌다: core/dist 가 앞 틱에서 이어 셈하지 않고 처음부터 잰다
+# 모듈의 가짜 이름 가운데 api.FP 에 없는 것. blink · proj · p1 의 것은 그 파일의 SCORES 에 있고 생성기가 여기에 합친다
 FP_EXTRA = {
     **{f'#c{c}': '상수' for c in CONSTS}, '#cn1000': '상수 -1000', '#t': '셈', '#t2': '셈', '#t3': '셈', '#t5': '셈',
     '#floor': '1페이즈의 바닥(절대 체력)', '#tst': '시험 번호', '#yt': '무릎 꿇는 장면의 틱',
-    '#d': '아바타까지의 거리(1/100칸)', '#dx': '셈', '#dz': '셈', '#dp': '그때의 거리에서 제 걸음을 뺀 것', '#dv': '아바타가 한 틱에 멀어진 거리(1/100칸)', '#dc': '#d 를 잰 틱',
+    '#d': '아바타까지의 거리(1/100칸)', '#dx': '거리의 제곱', '#dz': '셈', '#dp': '그때의 거리에서 제 걸음을 뺀 것', '#dv': '아바타가 한 틱에 멀어진 거리(1/100칸)', '#dc': '#d 를 잰 틱(-2 = 처음부터 다시 잰다)',
     '#v': '이 틱의 빠르기(1/100칸)', '#cap': '빠르기의 한도', '#to': '가려는 거리', '#left': '움직일 수 있는 남은 틱',
-    '#mv': '쉬는 동안의 걸음(-1 아직 안 정함 · 0 섬 · 1 다가섬 · 2 왼쪽 · 3 오른쪽 · 4 달려감 · 5 물러 뜀 · 6 멀리서 걸어옴 · 7 물러섬)', '#mt': '물러 뛴 틱', '#wt': '달려가는 남은 틱',
-    '#stg': '움찔 · 비틀거림 · 빈틈의 끝자락의 남은 틱(그동안 걷지 않는다)', '#nx': '다음 패턴(번호, 104 물레 · 106 발목)', '#fs': '1 = #nx 는 첫 차례의 것',
-    '#sum': '무게의 합', '#r': '뽑은 수', '#ot': '끝까지 보는 클립(#ok)의 틱', '#ok': '끝까지 보는 클립의 번호(빈틈 · 움찔 · 비틀거림)',
-    '#bh': '막고 한 번씩: 이번에 가슴이 열린 동안 맞은 수', '#bp': '1 = 균형 한 칸을 깎는다', '#gd': '1 = 자루로 받았다', '#gq': '1 = 다음은 막고 한 번씩',
+    '#free': '몸의 규칙이 쉬는 남은 틱(달려들거나 공중에 있는 동안. 패턴이 세운다)', '#pj': '날아가는 것의 수(1 이상이면 proj/tick 이 돈다)',
+    '#mv': '쉬는 동안의 걸음(-1 아직 안 정함 · 0 섬 · 1 왼쪽 · 2 오른쪽 · 3 다가섬 · 4 물러섬)',
+    '#stg': '끝까지 보는 클립의 남은 틱(그동안 걷지 않는다)', '#ok': '끝까지 보는 클립의 번호(빈틈 · 움찔 · 비틀거림 · 내려앉음)', '#ot': '끝까지 보는 클립의 틱',
+    '#nx': '다음 패턴의 번호(0 = 아직)', '#fs': '1 = #nx 는 첫 차례의 것', '#sum': '무게의 합', '#r': '뽑은 수', '#ow': '1 = 바로 앞 패턴 뒤에 순간이동해 물러났다',
+    '#tu': '1 = 이 틱에 콤보의 넷째 타를 흘린다',
     '#kdRe': '다시 넘어지지 않는 틱', '#kda': '누워서 다시 맞은 수', '#kdm': '날아가는 길의 틱', '#kds': '날아가는 길이(반 칸)',
     '#kdx0': '길', '#kdz0': '길', '#kdx1': '길', '#kdz1': '길',
 }
@@ -88,33 +95,48 @@ def flat(lines):
 
 
 # --------------------------------------------------------------------------------------------------------------------- 쓰기
+OTHERS = ('rig', 'fx', 'ghost')       # 남의 생성기가 쓰는 폴더: 쓰지도 지우지도 않는다
+STORED = re.compile(rf'storage {api.STORE} ([a-z_]+)')
+CALL_OTHERS = re.compile(rf'function (?:rlk:)({api.ROOT}/(?:{"|".join(OTHERS)})/[a-z0-9_/]+)')
+
+
 class Writer:
-    """data/rlk/function/boss/raiden/** 를 쓴다. rig/ 와 fx/ 는 남의 것이라 쓰지도 지우지도 않는다."""
+    """data/rlk/function/boss/raiden/** 를 쓴다. OTHERS 의 함수 가운데 아직 없는 것을 부르는 줄은 빼고 self.miss 에 적어 둔다: 리그나 효과가 나중에 생기면 이것을 다시 돌린다."""
 
     def __init__(self):
         self.out = L.Out()
         self.root = L.FN / api.ROOT
+        self.miss = set()
 
     def w(self, rel, lines):
-        assert not rel.startswith(('rig/', 'fx/')), rel
-        lines = flat(lines)
+        assert rel.split('/')[0] not in OTHERS, rel
+        lines = [x for x in flat(lines) if not self.lost(x)]
         assert lines and lines[0].startswith('# '), f'{rel}: 첫 줄은 설명이어야 한다'
         p = (L.FN / f'{api.ROOT}/{rel}.mcfunction').resolve()
         assert p not in self.out.written, f'{rel} 를 두 번 쓴다'
         return self.out.write(f'{api.ROOT}/{rel}', lines)
 
+    def lost(self, line):
+        gone = [f for f in CALL_OTHERS.findall(line) if not (L.FN / f'{f}.mcfunction').exists()] if line[0] != '#' else []
+        self.miss |= {f[len(api.ROOT) + 1:] for f in gone}
+        return bool(gone)
+
     def has(self, rel):
         return (L.FN / f'{api.ROOT}/{rel}.mcfunction').resolve() in self.out.written
+
+    def stores(self):
+        """모듈의 저장소에 적히는 이름들: 여기서 쓴 함수와 OTHERS 의 함수에서 모은다"""
+        others = [p for d in OTHERS for p in (self.root / d).rglob('*.mcfunction')]
+        return sorted({k for p in [*self.out.written, *others] for k in STORED.findall(p.read_text(encoding='utf-8'))})
 
     def clean(self):
         n = 0
         for p in sorted(self.root.rglob('*.mcfunction')):
-            top = p.relative_to(self.root).parts[0]
-            if top not in ('rig', 'fx') and p.resolve() not in self.out.written:
+            if p.relative_to(self.root).parts[0] not in OTHERS and p.resolve() not in self.out.written:
                 p.unlink()
                 n += 1
         for p in sorted(self.root.rglob('*'), reverse=True):
-            if p.is_dir() and p.relative_to(self.root).parts[0] not in ('rig', 'fx') and not any(p.iterdir()):
+            if p.is_dir() and p.relative_to(self.root).parts[0] not in OTHERS and not any(p.iterdir()):
                 p.rmdir()
         return n
 
@@ -123,24 +145,20 @@ class Writer:
 _TRACK = api.track()
 
 
-def have_track():
-    return bool(_TRACK)
+def have_track(clip=None):
+    """창의 자리 표가 있는가. clip 을 주면 그 클립이 약속한 길이로 들어 있는가."""
+    return bool(_TRACK) if clip is None else bool(_TRACK) and _TRACK['clips'].get(clip, {}).get('len') == api.CLIPS[clip][0]
 
 
 def spot(clip, t, end='tip', back=(0.0, 0.0, 2.3)):
     """클립의 t 틱에 보이는 자리(^왼 ^위 ^앞): tip · base · butt · head · chest · hand_r · hand_l. 자리 표가 없으면 back."""
     c = _TRACK['clips'].get(clip) if _TRACK else None
-    return tuple(c[end][t]) if c else tuple(back)
+    return tuple(c[end][t]) if c and t < len(c[end]) else tuple(back)
 
 
 def blade_at(clip, t):
-    """별이 뜨는 자리: 그 틱에 위에 있는 끝(물레의 자루 끝 타에서는 자루 끝). 자리 표가 없으면 오른쪽 위."""
-    if not have_track():
-        return (-0.9, 2.4, 0.0)
-    tip, base, butt = (spot(clip, t, e) for e in ('tip', 'base', 'butt'))
-    if clip.startswith('wheel') and butt[1] > tip[1]:
-        return butt
-    return tuple(a * 0.65 + b * 0.35 for a, b in zip(tip, base))
+    """별이 뜨는 자리: 그 틱에 보이는 날의 가운데. 자리 표가 없으면 오른쪽 위."""
+    return tuple(a * 0.65 + b * 0.35 for a, b in zip(spot(clip, t, 'tip', (-0.9, 2.6, -0.2)), spot(clip, t, 'base', (-0.9, 2.0, 0.3))))
 
 
 SIGN_LOW = 1.3                    # 보라 별의 고리가 물에 잘리지 않는 높이(칸)
@@ -149,20 +167,24 @@ SIGN_LOW = 1.3                    # 보라 별의 고리가 물에 잘리지 않
 def sign_at(clip, t):
     """보라 별이 뜨는 자리: 날이 높이 있으면 날에, 바닥에 깔려 있으면 앞손 곁의 자루 위로 올린다(물에 반쯤 잠긴 고리는 별로 읽히지 않는다)."""
     p = blade_at(clip, t)
-    if p[1] >= SIGN_LOW or not have_track():
+    if p[1] >= SIGN_LOW or not have_track(clip):
         return p
     x, _y, z = (a * 0.7 + b * 0.3 for a, b in zip(spot(clip, t, 'hand_r'), spot(clip, t, 'base')))
     return (x, SIGN_LOW, z)
 
 
-GROUND = 0.09                     # 창의 끝이 이보다 낮으면 바닥에 닿은 것이다
+GROUND, BOUNCE = 0.09, 3          # 창의 끝이 이보다 낮으면(칸) 바닥에 닿은 것이고, 떨어졌다가 이 틱 안에 다시 닿으면 튄 것이다
 
 
-def touch(clip, t0, end='tip'):
-    """t0 틱부터 처음으로 창의 끝이 바닥에 닿는 때: (틱, 그때 내려오는 빠르기, 다시 떨어지는 틱). 클립의 끝까지 닿아 있으면 셋째가 None 이다. 닿지 않거나 자리 표가 없으면 None."""
-    y = [p[1] for p in _TRACK['clips'][clip][end]] if _TRACK else []
-    a = next((t for t in range(t0, len(y)) if y[t] <= GROUND), None)
-    return a and (a, (y[max(0, a - 2)] - y[a]) / 2, next((t for t in range(a, len(y)) if y[t] > GROUND), None))
+def contacts(clip, end='tip'):
+    """창의 끝이 바닥에 닿아 있는 때마다 (닿는 틱, 그때 내려오는 빠르기, 떨어지는 틱). 클립의 끝까지 닿아 있으면 셋째가 None 이다. 박혀 있던 창은 바닥을 지나 올라오는 틱에 떨어진다."""
+    y, runs = [p[1] for p in _TRACK['clips'][clip][end]] if have_track(clip) else [], []
+    for t in (t for t, h in enumerate(y) if h <= GROUND):
+        if runs and t - runs[-1][1] <= BOUNCE:
+            runs[-1][1] = t
+        else:
+            runs.append([t, t])
+    return [(a, (y[max(0, a - 2)] - y[a]) / 2, next((t for t in range(a, len(y)) if (y[t] > 0 if y[a] < -GROUND else t > z)), None)) for a, z in runs]
 
 
 def way(clip, t, end='tip'):
@@ -173,7 +195,7 @@ def way(clip, t, end='tip'):
 
 def landings(clip):
     """발이 바닥에 닿는 때마다 (틱, 자리, 물결의 넓이(10분의 1칸)): 높이 들었던 발일수록 넓다."""
-    return [(t, (x, 0.0, z), min(10, max(4, round(40 * high)))) for t, _foot, x, z, high in _TRACK['clips'][clip]['feet']] if _TRACK else []
+    return [(t, (x, 0.0, z), min(10, max(4, round(40 * high)))) for t, _foot, x, z, high in _TRACK['clips'][clip]['feet']] if have_track(clip) else []
 
 
 def here(p, floor=False):
@@ -202,6 +224,8 @@ def fx_clear():
 
 def trail_swing(clip, event):
     """창이 지나온 자리의 줄 {틱: [명령]}. 효과 쪽의 파일이나 자리 표가 없으면 {}."""
+    if not have_track(clip):
+        return {}
     try:
         from . import trail
     except ImportError:
@@ -225,9 +249,17 @@ def hazard(key, h, dmg=None, cond=None):
 SPAN = 8                          # 한 묶음의 틱
 
 
+def volt_ticks(clip):
+    """날의 번개(api.VOLT)가 바뀌는 틱마다 한 줄: {틱: 명령}. 표의 구간이 끝난 다음 틱에는 끈다."""
+    rows = api.VOLT.get(clip, ())
+    out = {b + 1: api.volt('off') for _, b, _ in rows}
+    out.update({a: api.volt(v) for a, _, v in rows})
+    return {t: c for t, c in sorted(out.items()) if c}
+
+
 class PB:
     """패턴 하나의 명령을 틱마다 모아 p/<키>/{start,tick,b/<묶음>,k/<틱>} 로 쓴다.
-    한 틱의 차례: 앞 타의 결과(first) → 돌기 · 걸음(rng) → 그 틱의 일(at: 걸음 뒤의 자리에서)."""
+    한 틱의 차례: 앞 타의 결과(first) → 돌기 · 걸음(rng) → 그 틱의 일(at: 걸음 뒤의 자리에서) → 날의 번개(api.VOLT 에서 write 가 넣는다)."""
 
     def __init__(self, key, W):
         self.key, self.W, self.p = key, W, api.PAT[key]
@@ -257,6 +289,8 @@ class PB:
     def write(self):
         key, w = self.key, self.W.w
         name = f'패턴 {self.p.tid} {self.p.name}'
+        for t, c in volt_ticks(self.clip).items():
+            self.at(t, c)
         w(f'p/{key}/start', [f'# {name}: 시작하는 틱(@s = 몸)', *self.ticks.get(0, [])])
         last = max(self.len, *self.ticks)
         tick, spans = [f'# {name}: 한 틱(@s = 몸, #pt rdm 1 ~ {last}). 여덟 틱씩 묶었다'], []

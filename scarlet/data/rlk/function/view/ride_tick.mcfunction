@@ -4,11 +4,11 @@ execute unless entity @e[tag=rlk_vseat,limit=1] at @e[tag=rlk_av,limit=1] run fu
 scoreboard players set #sr view 0
 execute as @e[tag=rlk_vseat,limit=1] on vehicle if entity @s[tag=rlk_av] run scoreboard players set #sr view 1
 execute if score #sr view matches 0 run ride @e[tag=rlk_vseat,limit=1] mount @e[tag=rlk_av,limit=1]
-# 플레이어는 받침에. 웅크리면 바닐라가 내려 버리므로, 웅크린 동안은 받침 자리로 직접 옮긴다
+# 플레이어는 받침에. 웅크리면 바닐라가 내려 버린다: 그 틱의 끝에 view/seat_again 이 다시 앉힌다. 그러지 못한 때(마법 부여 rlk:seat 를 모르는 세계)는 받침 자리로 직접 옮긴다
 scoreboard players set #pr view 0
 execute on vehicle if entity @s[tag=rlk_vseat] run scoreboard players set #pr view 1
-execute if score #pr view matches 0 if predicate rlk:in_sneak at @e[tag=rlk_vseat,limit=1] run tp @s ~ ~0.99 ~
-execute if score #pr view matches 0 unless predicate rlk:in_sneak run function rlk:view/ride_mount
+execute if score #pr view matches 0 if score #kN view matches 1 at @e[tag=rlk_vseat,limit=1] run tp @s ~ ~0.99 ~
+execute if score #pr view matches 0 unless score #kN view matches 1 run function rlk:view/ride_mount
 # 조준점 표시(화면 가운데). 큰 제목(vBig)이 떠 있는 동안은 쉰다(vBig 은 view/tick 이 모든 시점에서 틱마다 줄임)
 # 아랫줄 안내(ttlT)가 끝나는 순간 남은 글을 지움(조준점을 다시 보낼 때 예전 안내가 따라 나오지 않게)
 execute if score @s vTtp matches 1.. unless score @s ttlT matches 1.. run title @s subtitle ""

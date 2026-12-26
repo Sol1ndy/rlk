@@ -3,7 +3,7 @@
 # · #flPl 처음 자리에 섬 · #flHold 맵 짓기 대기 · #flG<n> 관문 n 을 닫아 둠(5 = 경기장 틈) · #flGen 자리 표시 몹 세대.
 # 이야기의 점수: #flSy fl 0 맵을 짓는 중 · 1 설정을 묻는 중 · 2 장면 a · 3 장면 b · 4 길 · 5 장면 d · 6 문 앞에서 SPACE 를 기다림 / 라이덴과의 싸움(단계 6, #flBs 1) ·
 # 8 싸움이 끝나고 문 앞 · 9 문이 걷힘(그 뒤는 이야기가 없던 때와 같다). #opSk · #opLv opt 이 세계에서 스킨 · 난이도를 이미 물었다
-# 엔티티 점수: flTk 수련 검객의 타격 시계 · flGn 그 몹의 세대 · flSd 추격 좀비의 번호(겹쳤을 때 비켜 서는 쪽) · flCt 벤 횟수(차례). 트리거 flRetry(다시 하기: flow/retry).
+# 엔티티 점수: flTk 길의 적의 타격 시계 · flDm 그 타격의 원피해 · flGn 그 몹의 세대 · flSd 그 몹의 번호(겹쳤을 때 비켜 서는 쪽) · flCt 함께 걷는 홍련이 따라오는 발자취의 번호. 트리거 flRetry(다시 하기: flow/retry).
 scoreboard objectives add fl dummy
 scoreboard objectives add flTk dummy
 scoreboard objectives add flGn dummy
@@ -11,6 +11,7 @@ scoreboard objectives add flRetry trigger
 # (/trigger 의 바닐라 답에 이름이 보인다: 비워 둔다. 예전 판이 월드에 적어 둔 이름도 지워진다)
 scoreboard objectives modify flRetry displayname {text:"",font:"minecraft:default"}
 scoreboard objectives add flSd dummy
+scoreboard objectives add flDm dummy
 scoreboard objectives add flCt dummy
 function rlk:flow/text
 # 맵(맵 레인 tools/build_field.py): 목표 field · 자연 스폰 · 시간 · 날씨 끄기 · 자리에 따른 하늘 고리(그믐 · 멈춘 시계) · 맵 지점(rlk:field map)
@@ -33,12 +34,16 @@ execute unless score #flSy fl matches 0.. run scoreboard players set #flSy fl 0
 execute unless score #flBs fl matches 0.. run scoreboard players set #flBs fl 0
 execute unless score #cpG fl matches 0.. run scoreboard players set #cpG fl 0
 function rlk:flow/ls/table
+execute unless score #lsD fl matches 0.. run scoreboard players set #lsD fl 0
 # 진행 점수의 기본값(처음 로드)
 execute unless score #flSt fl matches 0.. run scoreboard players set #flSt fl 0
 execute unless score #flZs fl matches 0.. run scoreboard players set #flZs fl 0
 execute unless score #flPl fl matches 0.. run scoreboard players set #flPl fl 0
 execute unless score #flHold fl matches 0.. run scoreboard players set #flHold fl 0
 execute unless score #flGen fl matches 0.. run scoreboard players set #flGen fl 0
+# 앞의 판에서 싸우다 만 공터(베는 박자 #flBt 가 없다: 공터가 시작될 때 정한다)는 처음 상태로. 그 몹은 세대가 달라 치워지고, 다음 틱에 다시 선다(flow/zone/start)
+execute if score #flZs fl matches 1 unless score #flBt fl matches 1.. run scoreboard players add #flGen fl 1
+execute if score #flZs fl matches 1 unless score #flBt fl matches 1.. run scoreboard players set #flZs fl 0
 scoreboard players set #flChT fl 0
 execute unless score #flDg fl matches 0.. run scoreboard players set #flDg fl 0
 execute unless score #flG1 fl matches 0.. run scoreboard players set #flG1 fl 0

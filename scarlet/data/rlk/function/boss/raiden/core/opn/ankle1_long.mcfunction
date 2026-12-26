@@ -1,8 +1,9 @@
-# 발목 베기의 빈틈 30틱(@s = 몸, 타격 다음 틱): 패턴을 놓고 ankle_open 을 튼다. #opn = 빈틈의 남은 틱
+# 발목 쓸기의 빈틈 28틱(@s = 몸, 타격 다음 틱): 패턴과 이미 친 판정을 놓고 ankle_open 을 튼다. #opn = 빈틈의 남은 틱
 function rlk:boss/raiden/core/pat/off
-scoreboard players set #opn rdm 32
-scoreboard players set #stg rdm 44
-scoreboard players set #ok rdm 22
+kill @e[type=minecraft:marker,tag=rlk_rd_p]
+scoreboard players set #opn rdm 30
+scoreboard players set #stg rdm 40
+scoreboard players set #ok rdm 23
 scoreboard players set #ot rdm 0
 scoreboard players set #mv rdm -1
 function rlk:boss/raiden/rig/play/ankle_open

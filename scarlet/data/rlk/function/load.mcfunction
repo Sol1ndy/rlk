@@ -132,6 +132,27 @@ scoreboard objectives add mhp0 dummy
 # 시점 시스템(숄더뷰): 설정·계산용(#이름) / 아바타 번호 / 몹의 지난 위치(어그로 다시 끌기 판단)
 scoreboard objectives add view dummy
 scoreboard objectives add avId dummy
+# 키의 층(player/key/tick): 앞 틱의 값은 /reload 에도 이어 간다(누르고 있던 키가 새로 누른 것이 되지 않게). 알아낸 키 설정(#kyL opt)도 남는다
+scoreboard players add #kJp view 0
+scoreboard players add #kNp view 0
+scoreboard players add #kNd view 0
+scoreboard players add #kF view 0
+scoreboard players add #kH view 0
+scoreboard players add #kS view 0
+scoreboard players add #kRn view 0
+scoreboard players add #kWj view 0
+scoreboard players set #kFn view 0
+scoreboard players set #kSn view 0
+execute unless score #kFt view matches 0.. run scoreboard players set #kFt view 99
+execute unless score #kWt view matches 0.. run scoreboard players set #kWt view 99
+scoreboard players set #kOn view 1
+# 왼손의 채움 아이템을 이 팩의 것으로 새로 만든다(player/hotbar/fill)
+scoreboard players reset #stE view
+# 막기(player/def/hold): 걷는 속도의 % 와 남은 일
+scoreboard players set #gdO view 0
+scoreboard players set #gdV view 100
+scoreboard players set #gdA view 1
+scoreboard players set #gdH view -1
 
 # 몹 체력(스코어): 현재 / 최대
 scoreboard objectives add mhpC dummy
@@ -350,7 +371,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-26 오프닝과 라이덴 1페이즈"
+data modify storage rlk:config build set value "12-26b 라이덴 1페이즈 새로 · 막기 · 조작법 · 스킬 화면"
 # 12-24f 부터 쓰지 않는 퍼펙트 닷지 잔상의 팀과 먼 고정 청크(예전 판으로 만든 월드에서 지운다)
 team remove rlk_cbred
 execute in minecraft:overworld run forceload remove 1000000 1000000

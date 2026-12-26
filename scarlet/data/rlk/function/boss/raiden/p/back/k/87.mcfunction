@@ -1,4 +1,0 @@
-# 패턴 2 되돌려 베기: 87틱
-execute at @s rotated as @s rotated ~ 0 positioned ^0.17 ^0 ^0.52 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:6}
-summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t89","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:30b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[2.0624f,2.4709f,-0.5373f],left_rotation:[0.1027f,-0.6139f,-0.6868f,0.3752f],scale:[0.3927f,0.1771f,1f],right_rotation:[0f,0f,0.6999f,0.7143f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd",color:"white"}]},start_interpolation:0,interpolation_duration:5,text_opacity:26b,PortalCooldown:94}}}
-function rlk:boss/raiden/fx/e/tr

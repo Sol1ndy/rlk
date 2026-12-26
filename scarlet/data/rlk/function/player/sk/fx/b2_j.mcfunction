@@ -14,9 +14,9 @@ tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
 execute as @e[type=minecraft:text_display,tag=rlk_skf_l] at @s unless entity @s[x=880,y=201,z=8,distance=..36] run tp @s ~ ~-0.58 ~
 tag @e[type=minecraft:text_display,tag=rlk_skf_l] remove rlk_skf_l
 particle minecraft:dust{color:[1f,0.36f,0.2f],scale:1f} ^ ^0.3 ^ 0.6 0.2 0.6 0.1 14 force @a[tag=player]
-playsound minecraft:entity.breeze.jump player @a[tag=player] ~ ~1 ~ 0.5 0.8
-playsound minecraft:entity.generic.explode player @a[tag=player] ~ ~1 ~ 0.4 1.2
-playsound minecraft:entity.ravager.step player @a[tag=player] ~ ~1 ~ 0.55 0.8
-playsound minecraft:item.firecharge.use player @a[tag=player] ~ ~1 ~ 0.5 0.6
-playsound minecraft:item.trident.riptide_2 player @a[tag=player] ~ ~1 ~ 0.45 1.2
-playsound minecraft:entity.player.attack.strong player @a[tag=player] ~ ~1 ~ 1 0.7
+playsound minecraft:entity.breeze.jump player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.5 0.8
+playsound minecraft:entity.generic.explode player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.4 1.2
+playsound minecraft:entity.ravager.step player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.55 0.8
+playsound minecraft:item.firecharge.use player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.5 0.6
+playsound minecraft:item.trident.riptide_2 player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.45 1.2
+playsound minecraft:entity.player.attack.strong player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 1 0.7

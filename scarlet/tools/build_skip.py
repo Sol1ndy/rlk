@@ -198,11 +198,11 @@ def functions():
         f'data modify storage rlk:skip hex set value [{",".join(chr(34) + f"{i:02X}" + chr(34) for i in range(MOD))}]',
         f'{s}#spM sk {MOD}', f'{s}#spC sk 0', f'function {NS}hide']
     out['tick'] = [
-        '# 컷신이 건너뛸 수 있는 동안 틱마다 한 번 부른다(누가 불러도 된다). 표시를 켜고 점프 키(스페이스바)를 본다.',
+        '# 컷신이 건너뛸 수 있는 동안 틱마다 한 번 부른다(누가 불러도 된다). 표시를 켜고 스페이스바(키의 층 player/key/tick 의 #kS)를 본다.',
         f'# {HOLD}틱을 누르고 있어 원이 다 찬 틱에만 1, 그 밖에는 0 을 돌려준다. 표시가 켜진 뒤 키가 한 번 떨어진 것을 보고 나서야 센다',
         f'{s}#spL sk 1', 'scoreboard players add #spT sk 1',
         f'execute unless score #spS sk matches 1..4 run function {NS}on',
-        f'{s}#spK sk 0', f'execute as @a[tag=player,limit=1] if predicate rlk:in_jump run {s}#spK sk 1',
+        f'{s}#spK sk 0', f'execute if entity @a[tag=player,limit=1] if score #kS view matches 1 run {s}#spK sk 1',
         f'execute if score #spK sk matches 0 run {s}#spA sk 1',
         '# 누른 채로 들어온 키는 떨어질 때까지 누르지 않은 것으로 본다',
         f'execute if score #spA sk matches 0 run {s}#spK sk 0',

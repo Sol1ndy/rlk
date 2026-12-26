@@ -121,6 +121,13 @@
    "tag": "rlk_rd_spear",
    "item": "rlk:raiden/p1/spear",
    "scale": 2
+  },
+  {
+   "name": "volt",
+   "uuid": "524c4b4d-5242-4100-8000-00000000000f",
+   "tag": "rlk_rd_volt",
+   "item": "rlk:raiden/volt/off",
+   "scale": 4
   }
  ],
  "shadow": {
@@ -136,7 +143,11 @@
   "kill",
   "uninstall",
   "hide",
-  "unhide"
+  "unhide",
+  "volt/off",
+  "volt/low",
+  "volt/high",
+  "volt/lance"
  ],
  "macro_calls": {
   "outline": [
@@ -155,11 +166,12 @@
    "events": {},
    "f0": 5,
    "lead": 5,
-   "keys": 57,
-   "avg": 0.9,
-   "max": 15,
+   "keys": 61,
+   "avg": 1,
+   "max": 16,
    "vias": 6,
-   "hand": 0.003
+   "hand": 0.003,
+   "chord": 0
   },
   "walk": {
    "id": 1,
@@ -174,11 +186,12 @@
    },
    "f0": 5,
    "lead": 5,
-   "keys": 177,
-   "avg": 9.3,
-   "max": 15,
+   "keys": 192,
+   "avg": 10.1,
+   "max": 16,
    "vias": 6,
-   "hand": 0.009
+   "hand": 0.009,
+   "chord": 0.007
   },
   "walk_b": {
    "id": 2,
@@ -193,11 +206,12 @@
    },
    "f0": 5,
    "lead": 5,
-   "keys": 164,
-   "avg": 8.6,
-   "max": 15,
+   "keys": 177,
+   "avg": 9.3,
+   "max": 16,
    "vias": 6,
-   "hand": 0.011
+   "hand": 0.011,
+   "chord": 0
   },
   "side_l": {
    "id": 3,
@@ -212,11 +226,12 @@
    },
    "f0": 5,
    "lead": 5,
-   "keys": 191,
-   "avg": 10.1,
-   "max": 15,
+   "keys": 204,
+   "avg": 10.7,
+   "max": 16,
    "vias": 6,
-   "hand": 0.012
+   "hand": 0.012,
+   "chord": 0.005
   },
   "side_r": {
    "id": 4,
@@ -231,459 +246,470 @@
    },
    "f0": 5,
    "lead": 5,
-   "keys": 195,
-   "avg": 10.3,
-   "max": 15,
-   "vias": 6,
-   "hand": 0.014
-  },
-  "run": {
-   "id": 5,
-   "len": 10,
-   "loop": [
-    0,
-    10
-   ],
-   "events": {
-    "step1": 0,
-    "step2": 5
-   },
-   "f0": 5,
-   "lead": 5,
-   "keys": 163,
+   "keys": 208,
    "avg": 10.9,
-   "max": 15,
+   "max": 16,
    "vias": 6,
-   "hand": 0
+   "hand": 0.014,
+   "chord": 0
   },
-  "hop": {
-   "id": 6,
-   "len": 12,
+  "arrive": {
+   "id": 5,
+   "len": 14,
    "loop": null,
-   "events": {
-    "off": 2,
-    "land": 9
-   },
+   "events": {},
    "f0": 3,
-   "keys": 149,
-   "avg": 11.5,
-   "max": 15,
+   "keys": 175,
+   "avg": 11.7,
+   "max": 16,
    "vias": 6,
-   "hand": 0
+   "hand": 0.004,
+   "chord": 0.041
   },
   "intro": {
-   "id": 7,
+   "id": 6,
    "len": 20,
    "loop": null,
    "events": {},
    "f0": 4,
-   "keys": 238,
-   "avg": 11.3,
-   "max": 15,
+   "keys": 255,
+   "avg": 12.1,
+   "max": 16,
    "vias": 6,
-   "hand": 0.004
+   "hand": 0.004,
+   "chord": 0.027
   },
-  "step": {
-   "id": 8,
-   "len": 118,
+  "tri": {
+   "id": 7,
+   "len": 42,
    "loop": null,
    "events": {
-    "c1": 6,
-    "c2": 20,
-    "s1": 29,
-    "h1": 36,
-    "s2": 57,
-    "h2": 64,
-    "s3": 85,
-    "h3": 92,
-    "end": 104
+    "s1": 7,
+    "h1": 14,
+    "h2": 20,
+    "s3": 21,
+    "h3": 28,
+    "end": 33
    },
-   "f0": 4,
-   "keys": 1354,
-   "avg": 11.4,
-   "max": 15,
+   "f0": 3,
+   "keys": 585,
+   "avg": 13.6,
+   "max": 16,
    "vias": 6,
-   "hand": 0.014
+   "hand": 0.005,
+   "chord": 0.188
   },
-  "step_open": {
-   "id": 9,
+  "tri_open": {
+   "id": 8,
    "len": 36,
    "loop": null,
    "events": {
     "open": 2,
-    "back": 27
+    "back": 26
    },
    "f0": 3,
-   "keys": 406,
-   "avg": 11,
-   "max": 15,
+   "keys": 416,
+   "avg": 11.2,
+   "max": 16,
    "vias": 6,
-   "hand": 0.011
+   "hand": 0.01,
+   "chord": 0.08
   },
-  "back": {
+  "duo": {
+   "id": 9,
+   "len": 52,
+   "loop": null,
+   "events": {
+    "s1": 7,
+    "h1": 14,
+    "h2": 19,
+    "s3": 26,
+    "h3": 33,
+    "h4": 38,
+    "end": 43
+   },
+   "f0": 3,
+   "keys": 758,
+   "avg": 14.3,
+   "max": 16,
+   "vias": 6,
+   "hand": 0.006,
+   "chord": 0.176
+  },
+  "duo_open": {
    "id": 10,
-   "len": 118,
+   "len": 36,
    "loop": null,
    "events": {
-    "c1": 6,
-    "c2": 20,
-    "s1": 29,
-    "h1": 36,
-    "s2": 43,
-    "h2": 50,
-    "s3": 71,
-    "h3": 78,
-    "s4": 85,
-    "h4": 92,
-    "end": 104
+    "open": 2,
+    "back": 26
    },
-   "f0": 4,
-   "keys": 1423,
-   "avg": 12,
-   "max": 15,
+   "f0": 3,
+   "keys": 414,
+   "avg": 11.2,
+   "max": 16,
    "vias": 6,
-   "hand": 0.012
+   "hand": 0.011,
+   "chord": 0.06
   },
-  "back_open": {
+  "stab": {
    "id": 11,
-   "len": 42,
+   "len": 56,
    "loop": null,
    "events": {
-    "open": 2,
-    "back": 32
+    "s1": 7,
+    "h1": 14,
+    "h2": 19,
+    "h3": 24,
+    "h4": 29,
+    "full": 36,
+    "s5": 35,
+    "h5": 42,
+    "end": 47
    },
    "f0": 3,
-   "keys": 520,
-   "avg": 12.1,
-   "max": 15,
+   "keys": 803,
+   "avg": 14.1,
+   "max": 16,
    "vias": 6,
-   "hand": 0.02
+   "hand": 0.015,
+   "chord": 0.08
   },
-  "long": {
+  "stab_open": {
    "id": 12,
-   "len": 122,
-   "loop": null,
-   "events": {
-    "c1": 8,
-    "c2": 22,
-    "s1": 31,
-    "h1": 38,
-    "s2": 45,
-    "h2": 52,
-    "s3": 59,
-    "h3": 66,
-    "full": 84,
-    "s4": 87,
-    "h4": 94,
-    "end": 108
-   },
-   "f0": 4,
-   "keys": 1401,
-   "avg": 11.4,
-   "max": 15,
-   "vias": 6,
-   "hand": 0.017
-  },
-  "long_open": {
-   "id": 13,
-   "len": 48,
+   "len": 44,
    "loop": null,
    "events": {
     "open": 2,
-    "back": 37
+    "back": 34
    },
    "f0": 3,
-   "keys": 629,
-   "avg": 12.8,
-   "max": 15,
-   "vias": 6,
-   "hand": 0.025
-  },
-  "wheel_a": {
-   "id": 14,
-   "len": 120,
-   "loop": null,
-   "events": {
-    "c1": 8,
-    "c2": 22,
-    "s1": 31,
-    "h1": 38,
-    "rest1": 52,
-    "s2": 59,
-    "h2": 66,
-    "s3": 73,
-    "h3": 80,
-    "s4": 87,
-    "h4": 94,
-    "end": 106
-   },
-   "f0": 4,
-   "keys": 1375,
-   "avg": 11.4,
-   "max": 15,
-   "vias": 6,
-   "hand": 0.019
-  },
-  "wheel_b": {
-   "id": 15,
-   "len": 120,
-   "loop": null,
-   "events": {
-    "c1": 8,
-    "c2": 22,
-    "s1": 31,
-    "h1": 38,
-    "s2": 45,
-    "h2": 52,
-    "s3": 59,
-    "h3": 66,
-    "s4": 73,
-    "h4": 80,
-    "s5": 87,
-    "h5": 94,
-    "end": 106
-   },
-   "f0": 4,
-   "keys": 1395,
-   "avg": 11.5,
-   "max": 15,
-   "vias": 6,
-   "hand": 0.019
-  },
-  "wheel_c": {
-   "id": 16,
-   "len": 120,
-   "loop": null,
-   "events": {
-    "c1": 8,
-    "c2": 22,
-    "s1": 31,
-    "h1": 38,
-    "s2": 45,
-    "h2": 52,
-    "s3": 59,
-    "h3": 66,
-    "rest1": 80,
-    "s4": 87,
-    "h4": 94,
-    "end": 106
-   },
-   "f0": 4,
-   "keys": 1377,
-   "avg": 11.4,
-   "max": 15,
-   "vias": 6,
-   "hand": 0.018
-  },
-  "wheel_open": {
-   "id": 17,
-   "len": 42,
-   "loop": null,
-   "events": {
-    "open": 2,
-    "back": 32
-   },
-   "f0": 3,
-   "keys": 454,
-   "avg": 10.6,
-   "max": 15,
-   "vias": 6,
-   "hand": 0.016
-  },
-  "fall": {
-   "id": 18,
-   "len": 94,
-   "loop": null,
-   "events": {
-    "c1": 8,
-    "c2": 22,
-    "let": 36,
-    "grab": 54,
-    "s1": 59,
-    "h1": 66,
-    "end": 80
-   },
-   "f0": 4,
-   "keys": 935,
+   "keys": 440,
    "avg": 9.8,
-   "max": 15,
+   "max": 16,
    "vias": 6,
-   "hand": 0.011
+   "hand": 0.015,
+   "chord": 0.03
   },
-  "fall_open": {
-   "id": 19,
-   "len": 54,
+  "flash": {
+   "id": 13,
+   "len": 56,
+   "loop": null,
+   "events": {
+    "s1": 7,
+    "h1": 14,
+    "h2": 19,
+    "h3": 24,
+    "b1": 27,
+    "a1": 32,
+    "s4": 37,
+    "h4": 44,
+    "end": 49
+   },
+   "f0": 3,
+   "hidden": [
+    [
+     28,
+     31
+    ]
+   ],
+   "keys": 724,
+   "avg": 12.7,
+   "max": 16,
+   "vias": 6,
+   "hand": 0.015,
+   "chord": 0.305
+  },
+  "flash_open": {
+   "id": 14,
+   "len": 36,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "back": 28
+   },
+   "f0": 3,
+   "keys": 466,
+   "avg": 12.6,
+   "max": 16,
+   "vias": 6,
+   "hand": 0.01,
+   "chord": 0.03
+  },
+  "pass": {
+   "id": 15,
+   "len": 68,
+   "loop": null,
+   "events": {
+    "s1": 9,
+    "h1": 16,
+    "b1": 17,
+    "a1": 22,
+    "s2": 25,
+    "h2": 32,
+    "b2": 33,
+    "a2": 38,
+    "s3": 41,
+    "h3": 48,
+    "b3": 49,
+    "a3": 54,
+    "end": 58
+   },
+   "f0": 3,
+   "hidden": [
+    [
+     18,
+     21
+    ],
+    [
+     34,
+     37
+    ],
+    [
+     50,
+     53
+    ]
+   ],
+   "keys": 779,
+   "avg": 11.3,
+   "max": 16,
+   "vias": 6,
+   "hand": 0.009,
+   "chord": 0.209
+  },
+  "pass_open": {
+   "id": 16,
+   "len": 46,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "back": 36
+   },
+   "f0": 3,
+   "keys": 450,
+   "avg": 9.6,
+   "max": 16,
+   "vias": 6,
+   "hand": 0.02,
+   "chord": 0.071
+  },
+  "drop": {
+   "id": 17,
+   "len": 56,
+   "loop": null,
+   "events": {
+    "b1": 4,
+    "a1": 14,
+    "s1": 21,
+    "fall": 24,
+    "h1": 28,
+    "free": 40,
+    "end": 44
+   },
+   "f0": 3,
+   "hidden": [
+    [
+     5,
+     13
+    ]
+   ],
+   "keys": 512,
+   "avg": 9,
+   "max": 16,
+   "vias": 6,
+   "hand": 0.015,
+   "chord": 0.061
+  },
+  "drop_open": {
+   "id": 18,
+   "len": 52,
    "loop": null,
    "events": {
     "open": 2,
     "back": 42
    },
    "f0": 3,
-   "keys": 693,
-   "avg": 12.6,
-   "max": 15,
+   "keys": 608,
+   "avg": 11.5,
+   "max": 16,
    "vias": 6,
-   "hand": 0.004
+   "hand": 0.021,
+   "chord": 0.022
   },
-  "ankle1": {
-   "id": 20,
+  "cast": {
+   "id": 19,
    "len": 64,
    "loop": null,
    "events": {
-    "c1": 8,
-    "c2": 22,
-    "v1": 26,
-    "h1": 38,
-    "end": 50
+    "f1": 5,
+    "f2": 7,
+    "f3": 9,
+    "t1": 17,
+    "t2": 24,
+    "t3": 31,
+    "b1": 35,
+    "a1": 40,
+    "s1": 45,
+    "h1": 52,
+    "end": 57
    },
-   "f0": 4,
-   "keys": 664,
+   "f0": 3,
+   "hidden": [
+    [
+     36,
+     39
+    ]
+   ],
+   "keys": 666,
    "avg": 10.2,
-   "max": 15,
+   "max": 16,
    "vias": 6,
-   "hand": 0.01
+   "hand": 0.01,
+   "chord": 0.177
+  },
+  "wave": {
+   "id": 20,
+   "len": 48,
+   "loop": null,
+   "events": {
+    "v1": 4,
+    "w1": 16,
+    "v2": 18,
+    "w2": 30,
+    "end": 36
+   },
+   "f0": 3,
+   "keys": 635,
+   "avg": 13,
+   "max": 16,
+   "vias": 6,
+   "hand": 0.02,
+   "chord": 0.208
+  },
+  "ankle1": {
+   "id": 21,
+   "len": 34,
+   "loop": null,
+   "events": {
+    "v1": 4,
+    "h1": 16,
+    "end": 22
+   },
+   "f0": 3,
+   "keys": 437,
+   "avg": 12.5,
+   "max": 16,
+   "vias": 6,
+   "hand": 0.01,
+   "chord": 0.148
   },
   "ankle2": {
-   "id": 21,
-   "len": 92,
+   "id": 22,
+   "len": 48,
    "loop": null,
    "events": {
-    "c1": 8,
-    "c2": 22,
-    "v1": 26,
-    "h1": 38,
-    "v2": 54,
-    "h2": 66,
-    "end": 78
+    "v1": 4,
+    "h1": 16,
+    "v2": 17,
+    "h2": 29,
+    "end": 35
    },
-   "f0": 4,
-   "keys": 947,
-   "avg": 10.2,
-   "max": 15,
+   "f0": 3,
+   "keys": 643,
+   "avg": 13.1,
+   "max": 16,
    "vias": 6,
-   "hand": 0.013
+   "hand": 0.015,
+   "chord": 0.147
   },
   "ankle_open": {
-   "id": 22,
-   "len": 44,
-   "loop": null,
-   "events": {
-    "open": 2,
-    "short": 22,
-    "back": 32
-   },
-   "f0": 3,
-   "keys": 499,
-   "avg": 11.1,
-   "max": 15,
-   "vias": 6,
-   "hand": 0.026
-  },
-  "drag": {
    "id": 23,
-   "len": 120,
-   "loop": null,
-   "events": {
-    "c1": 8,
-    "c2": 22,
-    "c3": 36,
-    "c4": 50,
-    "s1": 59,
-    "h1": 66,
-    "top": 74,
-    "s2": 87,
-    "h2": 94,
-    "end": 106
-   },
-   "f0": 4,
-   "keys": 1372,
-   "avg": 11.3,
-   "max": 15,
-   "vias": 6,
-   "hand": 0.017
-  },
-  "drag_open": {
-   "id": 24,
-   "len": 44,
+   "len": 40,
    "loop": null,
    "events": {
     "open": 2,
-    "back": 32
+    "short": 20,
+    "back": 30
    },
    "f0": 3,
-   "keys": 536,
-   "avg": 11.9,
-   "max": 15,
+   "keys": 384,
+   "avg": 9.4,
+   "max": 16,
    "vias": 6,
-   "hand": 0.021
+   "hand": 0,
+   "chord": 0.068
   },
-  "block": {
-   "id": 25,
-   "len": 120,
+  "turn": {
+   "id": 24,
+   "len": 40,
    "loop": null,
    "events": {
-    "c1": 8,
-    "c2": 22,
-    "s1": 31,
-    "h1": 38,
-    "o1": 42,
-    "o1e": 56,
-    "s2": 59,
-    "h2": 66,
-    "o2": 70,
-    "o2e": 84,
-    "s3": 87,
-    "h3": 94,
-    "end": 106
+    "g": 1,
+    "b1": 3,
+    "a1": 8,
+    "s1": 13,
+    "h1": 20,
+    "h2": 25,
+    "end": 30
    },
-   "f0": 4,
-   "keys": 1377,
-   "avg": 11.4,
-   "max": 15,
+   "f0": 3,
+   "hidden": [
+    [
+     4,
+     7
+    ]
+   ],
+   "keys": 506,
+   "avg": 12.3,
+   "max": 16,
    "vias": 6,
-   "hand": 0.013
+   "hand": 0.002,
+   "chord": 0.203
   },
-  "block_open": {
-   "id": 26,
+  "turn_open": {
+   "id": 25,
    "len": 36,
    "loop": null,
    "events": {
     "open": 2,
-    "back": 27
+    "back": 26
    },
    "f0": 3,
-   "keys": 393,
-   "avg": 10.6,
-   "max": 15,
+   "keys": 397,
+   "avg": 10.7,
+   "max": 16,
    "vias": 6,
-   "hand": 0.015
+   "hand": 0.014,
+   "chord": 0.063
   },
   "flinch": {
-   "id": 27,
+   "id": 26,
    "len": 10,
    "loop": null,
    "events": {},
    "f0": 3,
-   "keys": 114,
-   "avg": 10.4,
-   "max": 15,
+   "keys": 122,
+   "avg": 11.1,
+   "max": 16,
    "vias": 6,
-   "hand": 0.005
+   "hand": 0.005,
+   "chord": 0.031
   },
   "stagger": {
-   "id": 28,
+   "id": 27,
    "len": 14,
    "loop": null,
    "events": {},
    "f0": 4,
-   "keys": 156,
-   "avg": 10.4,
-   "max": 15,
+   "keys": 167,
+   "avg": 11.1,
+   "max": 16,
    "vias": 6,
-   "hand": 0.01
+   "hand": 0.01,
+   "chord": 0.028
   },
   "kd_fly": {
-   "id": 29,
+   "id": 28,
    "len": 26,
    "loop": null,
    "events": {
@@ -692,14 +718,15 @@
     "still": 25
    },
    "f0": 3,
-   "keys": 247,
-   "avg": 9.1,
-   "max": 15,
+   "keys": 265,
+   "avg": 9.8,
+   "max": 16,
    "vias": 6,
-   "hand": 0.01
+   "hand": 0.01,
+   "chord": 0.031
   },
   "down": {
-   "id": 30,
+   "id": 29,
    "len": 40,
    "loop": [
     0,
@@ -708,38 +735,41 @@
    "events": {},
    "f0": 5,
    "lead": 5,
-   "keys": 58,
-   "avg": 1.3,
-   "max": 15,
+   "keys": 62,
+   "avg": 1.4,
+   "max": 16,
    "vias": 6,
-   "hand": 0
+   "hand": 0,
+   "chord": 0
   },
   "rise": {
-   "id": 31,
+   "id": 30,
    "len": 20,
    "loop": null,
    "events": {},
    "f0": 4,
-   "keys": 234,
-   "avg": 11.1,
-   "max": 15,
+   "keys": 249,
+   "avg": 11.9,
+   "max": 16,
    "vias": 6,
-   "hand": 0.029
+   "hand": 0.029,
+   "chord": 0.08
   },
   "grog_in": {
-   "id": 32,
+   "id": 31,
    "len": 12,
    "loop": null,
    "events": {},
    "f0": 4,
-   "keys": 128,
-   "avg": 9.8,
-   "max": 15,
+   "keys": 136,
+   "avg": 10.5,
+   "max": 16,
    "vias": 6,
-   "hand": 0.021
+   "hand": 0.021,
+   "chord": 0.033
   },
   "grog": {
-   "id": 33,
+   "id": 32,
    "len": 40,
    "loop": [
     0,
@@ -748,26 +778,28 @@
    "events": {},
    "f0": 5,
    "lead": 5,
-   "keys": 167,
-   "avg": 3.7,
-   "max": 15,
+   "keys": 174,
+   "avg": 3.9,
+   "max": 16,
    "vias": 6,
-   "hand": 0.009
+   "hand": 0.009,
+   "chord": 0
   },
   "grog_out": {
-   "id": 34,
+   "id": 33,
    "len": 20,
    "loop": null,
    "events": {},
    "f0": 4,
-   "keys": 218,
-   "avg": 10.4,
-   "max": 15,
+   "keys": 230,
+   "avg": 11,
+   "max": 16,
    "vias": 6,
-   "hand": 0.013
+   "hand": 0.013,
+   "chord": 0.026
   },
   "yield": {
-   "id": 35,
+   "id": 34,
    "len": 70,
    "loop": null,
    "events": {
@@ -776,47 +808,51 @@
     "look": 40
    },
    "f0": 4,
-   "keys": 477,
-   "avg": 6.7,
-   "max": 15,
+   "keys": 505,
+   "avg": 7.1,
+   "max": 16,
    "vias": 6,
-   "hand": 0
+   "hand": 0,
+   "chord": 0.146
   },
   "op_a": {
-   "id": 36,
+   "id": 35,
    "len": 829,
    "loop": null,
    "events": {},
    "f0": 1,
-   "keys": 817,
-   "avg": 1,
-   "max": 15,
+   "keys": 891,
+   "avg": 1.1,
+   "max": 16,
    "vias": 6,
-   "hand": 0.013
+   "hand": 0.013,
+   "chord": 0.162
   },
   "op_e": {
-   "id": 37,
+   "id": 36,
    "len": 140,
    "loop": null,
    "events": {},
    "f0": 1,
-   "keys": 434,
-   "avg": 3.1,
-   "max": 15,
+   "keys": 474,
+   "avg": 3.4,
+   "max": 16,
    "vias": 6,
-   "hand": 0.015
+   "hand": 0.015,
+   "chord": 0.015
   },
   "op_e2": {
-   "id": 38,
+   "id": 37,
    "len": 120,
    "loop": null,
    "events": {},
    "f0": 1,
-   "keys": 82,
+   "keys": 90,
    "avg": 0.7,
-   "max": 15,
+   "max": 16,
    "vias": 6,
-   "hand": 0.008
+   "hand": 0.008,
+   "chord": 0
   }
  }
 }

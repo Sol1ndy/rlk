@@ -1,5 +1,6 @@
-# 쓰러진다(@s = 몸): 넉다운처럼 뒤로 넘어진다
+# 쓰러진다(@s = 몸): 넉다운처럼 뒤로 넘어진다. 틀이 단 꼬리표(맞지 않는다)는 끊는 길에서 떨어지므로 다시 단다
 function rlk:boss/raiden/core/pat/cut
+tag @s add rlk_mb_inv
 scoreboard players set #opn rdm 0
 scoreboard players set #rec rdm 0
 scoreboard players set #stg rdm 0

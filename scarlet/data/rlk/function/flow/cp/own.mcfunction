@@ -12,4 +12,5 @@ scoreboard players set #cpW fl 0
 scoreboard players set #cpV fl 6
 scoreboard players set #cpL fl 0
 scoreboard players set #cpU fl 0
+scoreboard players set #cpR fl 0
 function rlk:flow/cp/set/stand

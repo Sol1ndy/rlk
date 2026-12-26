@@ -4,7 +4,7 @@
 on_hit 은 점수만 세우고, 할 일은 같은 틱의 core/fight 가 한다.
 """
 from . import api
-from .lib import OBJ, CY, AVATAR, REST_NEW, PH, sset, add, sop, fn, iff, ret, gate, fx, snd, spot, touch, landings, num
+from .lib import OBJ, CY, CM, AVATAR, REST_NEW, PH, sset, add, sop, fn, iff, ret, gate, fx, snd, spot, blade_at, have_track, contacts, landings, num, volt_ticks
 
 STAGGER = api.CLIPS['stagger'][0]
 FLY, RISE = api.CLIPS['kd_fly'][0], api.CLIPS['rise'][0]
@@ -17,9 +17,12 @@ KD_PATH = (0, 66, 132, 198, 264, 330, 396, 462, 528, 594, 660, 697, 733, 770, 80
 LIE = KD - FLY                              # 다 떨어져 멈춘 때의 #kd
 GROG = 100                                  # 그로기의 길이(balance 의 표가 정한다: #grg3 bal). 여기서는 넉다운에 겹쳤을 때만 쓴다
 MULTI = 8                                   # 여러 번 맞히는 스킬의 번호(#id sk): 비틀거리는 클립을 타마다 다시 틀지 않는다
+CANCEL = 'execute at @s run function rlk:player/sk/fx/cancel'
 KNEE = 9                                    # 그로기의 첫 클립에서 무릎이 바닥에 닿는 틱
 DODGED = 13                                 # 타격 이만큼 앞의 닷지까지를 그 타를 피한 것으로 친다
-STUCK = 0.25                                # 날의 끝이 한 틱에 이보다 빨리 내려와 바닥에 닿으면 박힌다. 느리면 놓인다
+BURST, BURST_LOW = 9, 0.5                   # 튕겨 나간 날에서 갈라지는 번개의 반지름(10분의 1칸)과 가장 낮은 자리(칸): 바닥에 박힌 날에서는 물 위로 올라온다
+FLUNG = {p.open for p in api.PATTERNS if p.open and p.win != 'dodge'}      # 막혀서 창이 튕겨 나가는 빈틈의 클립
+STUCK = 0.25                                # 날의 끝이 한 틱에 이보다 빨리 내려와 바닥에 닿으면 박힌다. 느리면 끌린다
 PROBE = 'rlk_rd_pr'
 PROBE_M = f'@e[type=minecraft:marker,tag={PROBE},limit=1]'
 
@@ -70,47 +73,88 @@ def results(W):
         add('#pf'), add('#nt'), iff('#nt', f'{len(api.NOTES) + 1}..', sset('#nt', len(api.NOTES))),
         *[iff('#nt', i, gate(f'at {AVATAR}', api.snd(f'note/{i}'))) for i in range(1, len(api.NOTES) + 1)]])
     w('core/flinch', [
-        '# 마지막 타만 퍼펙트로 막혔다(@s = 몸): 움찔하고 쉰다', fn('core/pat/off'), fn('ai/rest_new'),
+        '# 셋을 다 막아야 하는 패턴에서 마지막 타만 퍼펙트로 막혔다(@s = 몸): 움찔하고 쉰다', fn('core/pat/off'), fn('ai/rest_new'),
         *tail('flinch'), api.play('flinch')])
 
 
 # --------------------------------------------------------------------------------------------------------------- 빈틈
-# 표에서 읽을 수 없는 소리 {클립: {틱: (이름, 나는 자리)}}: 박힌 날을 잡아당김, 놓친 자루를 잡음, 무릎이 바닥에 닿음
-OPEN_SND = {'long_open': {14: ('creak', 'tip'), 25: ('creak', 'tip')}, 'drag_open': {12: ('creak', 'tip'), 22: ('creak', 'tip')},
-            'wheel_open': {9: ('catch', 'hand_r')}, 'fall_open': {42: ('catch', 'hand_r')}, 'ankle_open': {14: ('thud', 'chest')}}
+FAR_HAND, NEAR_HAND = 0.3, 0.12             # 왼손이 자루에서 이만큼 떨어졌다가 이 안으로 돌아오면 다시 쥔 것이다(칸)
+PALM = 0.16                                 # 손이 이보다 낮으면 바닥을 짚은 것이다
+PUSHED = {'pass_open': (0.25, 0.2, 0.16, 0.13, 0.1, 0.06)}         # 막힌 자리에서 뒤로 밀리는 길(1틱부터, 칸/틱): 0.9칸
+CREAK = {'drop_open': (17, 39)}             # 박힌 창을 잡아당기는 틱: 처음에는 안 빠지고 두 번째에 빠진다
+
+
+def grabs(clip):
+    """왼손이 놓쳤던 자루를 다시 쥐는 틱들. 자리 표가 없으면 []."""
+    out, away = [], False
+    for t in range(api.CLIPS[clip][0]) if have_track(clip) else ():
+        a, b, p = (spot(clip, t, e) for e in ('butt', 'base', 'hand_l'))
+        ab, ap = [y - x for x, y in zip(a, b)], [y - x for x, y in zip(a, p)]
+        k = min(1.0, max(0.0, sum(x * y for x, y in zip(ab, ap)) / (sum(x * x for x in ab) or 1)))
+        off = sum((y - k * x) ** 2 for x, y in zip(ab, ap)) ** 0.5
+        if away and off <= NEAR_HAND:
+            out.append(t)
+        away = off > (NEAR_HAND if away else FAR_HAND)
+    return out
+
+
+def palms(clip):
+    """손으로 바닥을 짚는 틱과 자리 [(틱, 자리)]. 바닥에 붙어 시작하는 것은 세지 않는다."""
+    ys = {e: [spot(clip, t, e, (0, 1, 0)) for t in range(api.CLIPS[clip][0])] for e in ('hand_l', 'hand_r')}
+    return [(t, p[t]) for p in ys.values() for t in range(1, len(p)) if p[t][1] <= PALM < p[t - 1][1]][:2]
+
+
+def floor_ticks(clip, end):
+    """창의 끝(tip 날 · butt 자루)이 바닥에 닿고 떨어지는 때의 물과 소리. 처음부터 닿아 있던 것이면 떨어지는 때만, 날이 두 번째로 닿을 때는 스치기만 한다."""
+    out = []
+    for i, (t, v, off) in enumerate(contacts(clip, end)):
+        hard = 'stamp' if end == 'butt' else 'stuck' if v >= STUCK and not i else ''
+        if t > 2:
+            p = spot(clip, t, end)
+            out += [(t, fx(hard, p)), (t, snd(hard, p))] if hard else [(t, fx('foot', p, r=5)), (t, snd('scrape', p))]
+        if off and end == 'tip':
+            out += [(off, fx('foot', spot(clip, off, end), r=5)), (off, snd('pull', spot(clip, off, end)))]
+    return out
 
 
 def open_ticks(clip):
-    """빈틈(과 움찔 · 비틀거림) 클립의 틱마다 나는 소리와 물. 창이 바닥에 닿고 떨어지는 때와 발을 디디는 때는 자리 표에서 읽는다."""
-    end = 'butt' if clip == 'wheel_open' else 'tip'          # 물레는 자루 끝으로 짚고 선다
-    at = lambda t, e=end: spot(clip, t, e, (0.0, 0.0, 1.6))      # noqa: E731
-    out = [(t, fx('foot', p, r=r)) for t, p, r in landings(clip)] + [(t, snd(name, at(t, e))) for t, (name, e) in OPEN_SND.get(clip, {}).items()]
-    out += [(t, fx('thud', at(t, e), r=6)) for t, (name, e) in OPEN_SND.get(clip, {}).items() if name == 'thud']
-    if hit := touch(clip, 1, end):
-        t, v, off = hit
-        kind = 'stamp' if end == 'butt' else 'stuck' if v >= STUCK else 'lay'
-        out += [(t, fx('foot', at(t), r=5) if kind == 'lay' else fx(kind, at(t))), (t, snd(kind, at(t)))]
-        out += [(off, fx('foot', at(off), r=5)), (off, snd('pull', at(off)))] if off and end == 'tip' else []
-    return [iff('#ot', t, c) for t, c in sorted(out, key=lambda x: x[0])]
+    """끝까지 보는 클립(빈틈 · 움찔 · 비틀거림 · 내려앉음)의 틱마다 나는 소리와 물, 날의 번개. 발을 디디고, 창의 두 끝이 바닥에 닿고, 손이 자루를 다시 쥐는 때는 자리 표에서 읽는다."""
+    out = [(t, fx('foot', p, r=r)) for t, p, r in landings(clip)] + floor_ticks(clip, 'tip') + floor_ticks(clip, 'butt')
+    out += [(t, snd('catch', spot(clip, t, 'hand_l'))) for t in grabs(clip)] + [(t, c) for t, p in palms(clip) for c in (fx('foot', p, r=5), snd('foot', p))]
+    out += [(t, snd('creak', spot(clip, t, 'hand_r', (0.0, 1.0, 0.8)))) for t in CREAK.get(clip, ())] + [(t, c) for t, c in volt_ticks(clip).items() if t]
+    if clip in FLUNG:
+        t = api.ev(clip, 'open')
+        x, y, z = blade_at(clip, t)
+        out.append((t, fx('burst', (x, max(y, BURST_LOW), z), False, r=BURST)))
+    push = PUSHED.get(clip, ())
+    if push:
+        out += [(1, snd('scrape')), (4, snd('scrape'))] + [(t, fx('scrape')) for t in range(1, len(push), 2)]
+    return [*[iff('#ot', t, sset('#v', CM(v))) for t, v in enumerate(push, 1)], iff('#ot', f'1..{len(push)}', fn('core/go/from')) if push else '',
+            *[iff('#ot', t, c) for t, c in sorted(out, key=lambda x: x[0])]]
 
 
 def openings(W):
     w = W.w
     for key, p in api.PAT.items():
+        if not p.open:
+            continue
         want, first = api.OPEN_LEN[key], api.ev(p.open, 'open')
         for i, ln in enumerate(want if isinstance(want, tuple) else (want,)):
             w(f'core/opn/{key}{"_long" if i else ""}', [
-                f'# {p.name}의 빈틈 {ln}틱(@s = 몸, 타격 다음 틱): 패턴을 놓고 {p.open} 을 튼다. #opn = 빈틈의 남은 틱',
-                fn('core/pat/off'), sset('#opn', first + ln), *tail(p.open), sset('#mv', REST_NEW),
-                api.play(p.open), *([] if p.win == 'dodge' else [snd('ring', (0.0, 1.4, 1.2)), fx('sparks', (0.0, 1.4, 1.2), False, n=14)])])          # 피한 창은 쇠에 닿지 않았다
-    clips = [*dict.fromkeys(p.open for p in api.PATTERNS), 'flinch', 'stagger']
+                f'# {p.name}의 빈틈 {ln}틱(@s = 몸, 타격 다음 틱): 패턴과 이미 친 판정을 놓고 {p.open} 을 튼다. #opn = 빈틈의 남은 틱',
+                fn('core/pat/off'), f'kill @e[type=minecraft:marker,tag={api.TAGS["pat"]}]', sset('#opn', first + ln), *tail(p.open), sset('#mv', REST_NEW), api.play(p.open),
+                # 쇠가 부딪힌 자리의 불꽃과 번개는 패턴이 그린다. 날의 번개는 창이 튕겨 나간 틱에 거기서 갈라진다(open_ticks). 피한 창은 쇠에 닿지 않았다
+                snd('ring', (0.0, 1.4, 1.2)) if p.open in FLUNG else ''])
+    clips = [*dict.fromkeys(p.open for p in api.PATTERNS if p.open), 'flinch', 'stagger', 'arrive']
     for c in clips:
         w(f'core/opn/k/{c}', [f'# {c} 의 소리와 물(@s = 몸, #ot = 클립의 틱)', *open_ticks(c)])
     w('core/opn/on', ['# 끝까지 보는 클립(tail)의 이번 틱의 소리와 물(@s = 몸): 빈틈과, 그 뒤 클립의 나머지를 보는 쉼이 부른다', add('#ot'), *[iff('#ok', cid(c), fn(f'core/opn/k/{c}')) for c in clips]])
     w('core/opn/tick', [
-        '# 빈틈의 한 틱(@s = 몸): 라이덴은 아무것도 하지 않는다. 끝나면 짧게 쉰다',
+        '# 빈틈의 한 틱(@s = 몸): 라이덴은 아무것도 하지 않는다. 끝나면 짧게 쉬거나 번개로 물러난다',
         fn('core/opn/on'), add('#opn', -1), add('#stg', -1), iff('#opn', '..0', fn('core/opn/end'))])
-    w('core/opn/end', ['# 빈틈이 끝났다. 클립의 나머지(#stg)는 쉬면서 마저 본다', sset('#opn', 0), sset('#rec', api.REST_OPEN)])
+    w('core/opn/end', [
+        '# 빈틈이 끝났다(@s = 몸). 클립의 나머지(#stg)는 쉬면서 마저 본다. 발목 쓸기의 빈틈에서는 물러나지 않는다', sset('#opn', 0), sset('#rec', api.REST_OPEN),
+        *[iff('#last', api.TID[k], 'return 0') for k in api.FAMILY['ankle']], fn('ai/leave')])
 
 
 # --------------------------------------------------------------------------------------------------------------- 스킬
@@ -130,17 +174,16 @@ def skills(W):
         f'execute if score #t5 {OBJ} matches 1 unless score #kdRe {OBJ} matches 1.. run return run {fn("core/kd/start")}',
         iff('#opn', '1..', 'return 0'),
         f'execute if score #id sk matches {MULTI} if score #pat {OBJ} matches 0 if score #stg {OBJ} matches {STAGGER - 3}..{STAGGER} run return run {fn("core/skc/more")}',
-        iff('#pat', '1..', fn('core/skc/cut')),
+        '# 쉬던 중이라도 끊는다: 막 사라지려던 참이거나 앞 패턴의 번개가 아직 달리고 있으면 그것도 여기서 끝난다', iff('#pat', '1..', CANCEL), fn('core/pat/cut'),
         sset('#nx', 0), sset('#mv', REST_NEW), wait, *tail('stagger'), api.play('stagger')])
     w('core/skc/more', ['# 여러 번 맞히는 스킬의 다음 타(@s = 몸): 클립은 그대로 두고 시계만 다시 센다', wait, sset('#stg', STAGGER)])
-    w('core/skc/cut', ['# 스킬이 패턴을 끊었다(@s = 몸)', fn('core/pat/cut'), 'execute at @s run function rlk:player/sk/fx/cancel'])
 
 
 def knockdown(W):
     w = W.w
     w('core/kd/start', [
         f'# 넉다운(@s = 몸): 아바타 반대쪽으로 날아가 등으로 떨어진다. #kd = 다시 설 때까지 남은 틱({KD})',
-        iff('#pat', '1..', fn('core/skc/cut')), sset('#opn', 0), sset('#nx', 0), sset('#rec', 0), sset('#stg', 0), sset('#kda', 0), sset('#kd', KD + 1),
+        iff('#pat', '1..', CANCEL), fn('core/pat/cut'), sset('#opn', 0), sset('#nx', 0), sset('#rec', 0), sset('#stg', 0), sset('#kda', 0), sset('#kd', KD + 1),
         fn('core/kd/throw'), f'execute at @s positioned ~ {CY} ~ run function rlk:player/sk/fx/down'])
     w('core/kd/throw', [
         f'# 날아갈 길을 잰다(@s = 몸): 아바타와 몸을 잇는 선을 따라 아바타 반대쪽으로 {num(KD_STEPS / 2)}칸, 반 칸씩 재어 설 수 없는 자리의 앞에서 끝난다',
@@ -176,7 +219,7 @@ def knockdown(W):
         iff('#kd', '..0', fn('core/kd/end'))])
     w('core/kd/end', [
         '# 일어섰다(@s = 몸): 짧게 쉬고 다시 싸운다. 한동안은 넉다운에도 끊기기만 한다',
-        sset('#kd', 0), sset('#kdm', 0), sset('#kdRe', KD_REFUSE), fn('core/ev0'), sset('#gr', 0), sset('#rec', KD_REST), sset('#stg', 0), sset('#mv', REST_NEW)])
+        sset('#kd', 0), sset('#kdm', 0), sset('#kdRe', KD_REFUSE), fn('core/ev0'), sset('#rec', KD_REST), sset('#stg', 0), sset('#mv', REST_NEW)])
     w('core/kd/again', [
         f'# 넉다운 중에 또 강제 넉다운에 맞았다(@s = 몸). 넘어지는 중이면 그대로, 누워 있으면 누운 시간을 처음부터({KD_AGAIN}번까지), 일어나는 중이면 다시 넘어진다',
         f'execute unless score #t5 {OBJ} matches 2.. run return 0', iff('#kd', f'{LIE + 1}..', 'return 0'), ret('#kd', f'..{RISE - 5}', fn('core/kd/start')),
@@ -193,15 +236,14 @@ def balance(W):
         iff('#kd', f'1..{RISE}', 'return fail'), 'return 1'])
     w('bal_on', [
         '# 균형이 무너졌다(@s = 몸): 패턴도 빈틈도 끊고 무릎을 꿇는다. 넘어지는 중이면 누운 채로 이어 간다. 넉다운시키는 타가 무너뜨렸으면 넘어진다',
-        sop('#t5', '=', '#skd'), sset('#skc', 0), sset('#skd', 0), iff('#pat', '1..', fn('core/pat/cut')),
-        *[sset(k, 0) for k in ('#opn', '#stg', '#nx', '#rec', '#gr', '#gq')],
+        sop('#t5', '=', '#skd'), sset('#skc', 0), sset('#skd', 0), fn('core/pat/cut'), *[sset(k, 0) for k in ('#opn', '#stg', '#nx', '#rec')],
         f'execute if score #kd {OBJ} matches ..0 if score #t5 {OBJ} matches 1.. run {fn("core/kd/floor")}',
         f'execute if score #kd {OBJ} matches 1.. run return 0', api.play('grog_in')])
     w('core/kd/floor', ['# 넉다운시키는 타가 균형을 무너뜨렸다(@s = 몸): 날아가 누운 채로 그로기를 보낸다', sset('#kd', KD), fn('core/kd/throw'), f'scoreboard players set @s grgT {GROG + FLY - gin}'])
     lie, grog, rise, up = (api.play(c) for c in ('down', 'grog', 'rise', 'grog_out'))
-    ram, knee = touch('grog_in', 1, 'butt') or (KNEE,), spot('grog_in', KNEE, 'chest', (0.0, 0.0, 0.0))
-    stick = spot('grog_in', ram[0], 'butt', (0.0, 0.0, 0.5))
-    wet = [(GROG - t, c) for t, c in ((ram[0], fx('stamp', stick)), (ram[0], snd('stamp', stick)), (KNEE, fx('thud', knee, r=6)), (KNEE, snd('thud', knee)))]
+    ram, knee = next((t for t, _v, _off in contacts('grog_in', 'butt') if t), KNEE), spot('grog_in', KNEE, 'chest', (0.0, 0.0, 0.0))
+    stick = spot('grog_in', ram, 'butt', (0.0, 0.0, 0.5))
+    wet = [(GROG - t, c) for t, c in ((ram, fx('stamp', stick)), (ram, snd('stamp', stick)), (KNEE, fx('thud', knee, r=6)), (KNEE, snd('thud', knee)))]
     wet += [(n - t, fx('foot', p, r=r)) for n, c in ((GROG, 'grog_in'), (gout, 'grog_out')) for t, p, r in landings(c)]
     w('bal_tick', [
         '# 그로기의 한 틱(@s = 몸, grgT = 남은 틱)',
@@ -213,4 +255,4 @@ def balance(W):
         api.rig('tick')])
     w('bal_off', [
         '# 그로기가 끝났다(@s = 몸): 짧게 쉬고 다시 싸운다', fn('core/ev0'), iff('#kd', '1..', sset('#kdRe', KD_REFUSE)),
-        *[sset(k, 0) for k in ('#kd', '#kdm', '#skc', '#skd', '#stg', '#gr')], sset('#rec', KD_REST), sset('#mv', REST_NEW)])
+        *[sset(k, 0) for k in ('#kd', '#kdm', '#skc', '#skd', '#stg')], sset('#rec', KD_REST), sset('#mv', REST_NEW)])

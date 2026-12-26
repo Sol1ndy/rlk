@@ -13,7 +13,7 @@ scoreboard players set #hitLanded tmp 1
 execute if entity @s[tag=rlk_mb_body] unless score #trueDmg tmp matches 1 run function rlk:mboss/d/on_hit
 # 피해 보정(균형치 · 보스별 받는 피해). 진짜 피해는 건너뜀
 execute unless score #trueDmg tmp matches 1 run function rlk:combat/apply_mods
-# 치명타의 두 소리(수련 검객 · 허수아비. 보스에게는 나지 않는다)
+# 치명타의 두 소리(길의 적 · 허수아비. 보스에게는 나지 않는다)
 execute if score #crit tmp matches 1 unless entity @s[tag=rlk_mb_body] unless score #k31 snd matches 1 run function rlk:snd/f33
 execute if score #crit tmp matches 1 unless entity @s[tag=rlk_mb_body] unless score #k32 snd matches 1 run function rlk:snd/f34
 # 타격 임팩트 (진짜 피해는 컷신의 체력 단계다 — 칼자루 · 메치기 · 발차기에 칼을 휘두른 호가 뜨지 않게 한다)

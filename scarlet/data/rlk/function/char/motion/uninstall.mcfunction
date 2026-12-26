@@ -55,6 +55,7 @@ scoreboard objectives remove pmWant
 scoreboard objectives remove pmLoc
 scoreboard objectives remove pmRunT
 scoreboard objectives remove pmRunC
+scoreboard objectives remove pmPaceT
 scoreboard objectives remove pmIdle
 scoreboard objectives remove pmAirT
 scoreboard objectives remove pmAirN

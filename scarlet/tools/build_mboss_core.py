@@ -614,6 +614,8 @@ execute if score #mbRj mb matches 1.. unless score #mbSt mb matches 2 run scoreb
 execute if score #mbRj mb matches 1.. run scoreboard players remove #mbRj mb 1
 execute if score #mbP mb matches 1 run return run function rlk:mboss/pause_tick
 execute if score #mbPause mb matches 1 run function rlk:mboss/resume
+# a request of the module's tick, for this tick only: an attack runs (mboss/quick)
+scoreboard players set #mbQk mb 0
 # special fights (#mbMode 1): the arena's out of bounds (world_cm_pre); after the module tick the music clock (world_cm_post)
 execute if score #mbMode mb matches 1 run function rlk:mboss/world_cm_pre
 execute if score #mbMvOn mb matches 1 run function rlk:mboss/mv/all
@@ -621,8 +623,37 @@ execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rl
 execute if score #mbMode mb matches 1 run function rlk:mboss/world_cm_post
 execute if score #mbHzOn mb matches 1 run function rlk:mboss/hz/all
 execute if score #mbPlOn mb matches 1 run function rlk:mboss/pull/all
+# the attacks run so many percent faster than the tables of the modules (diff/apply)
+execute if score #qk opt matches 1.. run function rlk:mboss/quick
 # hr FN-f: while the module keeps the bars off (#mbBarOff 1: mboss/bars_off, until mboss/bars_on) they are not redrawn
 execute if score #mbSt mb matches 0..1 unless score #mbBarOff mb matches 1 as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run function rlk:mboss/bars
+''')
+w('quick', '''
+# From mboss/world while #qk opt is 1..: the attacks of a boss run so many percent faster than the ticks written in its tables (diff/apply;
+# the user, 12-26: 「보통 난이도의 패턴속도도 +10% 해. 극한은 보통 기준 +10%」). While an attack runs the left-over steps are saved up
+# (#mbQkN mb, percent), and when they make a whole one the fight goes one more step in this tick, in the order of mboss/world: glides,
+# the body's tick (pattern clock, then the rig), hazards, pulls. So eleven ticks of a pattern pass in ten (극한: 121 in 100), on the same
+# ticks every time: the count starts with the attack. The player, the music, the bars, the resting between attacks, groggy, knocked down
+# and every scene keep their pace.
+# #mbQk mb, set by the module's tick: 1 = an attack runs; 2 = it runs, but the body is hidden and on its way: save up only (a rig that is
+# moved and shown within one tick would be seen flying there).
+execute unless score #mbQk mb matches 1.. run return run scoreboard players set #mbQkN mb 0
+execute if score #mbCam mb matches 1 run return 0
+scoreboard players operation #mbQkN mb += #qk opt
+execute unless score #mbQkN mb matches 100.. run return 0
+execute unless score #mbQk mb matches 1 run return 0
+# a hazard that struck in this tick may be over after the next step: the second look of the perfect dodge (rlk:tick) comes first
+execute if score #dgOpen cb matches 1 run function rlk:mboss/near_all
+# not in the tick in which a perfect parry or dodge begins (its hold begins with the pose of the contact), not after the last blow
+# of the fight: the step stays saved for the next tick that runs
+execute if score #btK cb matches 1.. if score #btA cb matches 0 run return 0
+execute unless score #mbSt mb matches 1 run return 0
+execute if entity @a[tag=player,scores={dead=1}] run return 0
+scoreboard players remove #mbQkN mb 100
+execute if score #mbMvOn mb matches 1 run function rlk:mboss/mv/all
+execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:mboss/body_tick
+execute if score #mbHzOn mb matches 1 run function rlk:mboss/hz/all
+execute if score #mbPlOn mb matches 1 run function rlk:mboss/pull/all
 ''')
 w('mv/all', '''
 scoreboard players set #mbMvOn mb 0
@@ -1875,14 +1906,15 @@ execute unless entity @s[gamemode=spectator] run gamemode spectator @s
 # advancement arms it for this tick: its reward mboss/cam/post spectates again in the same server tick.
 advancement revoke @s only {L.CAM_ADV}
 # A movement key held (a client that is not on the camera could fly with it): the camera is re-sent for real on the
-# first tick and then every fourth tick of the press (mboss/cam/post). Shift needs nothing here: the game itself takes the
-# camera away and post gives it back, every tick.
+# first tick and then every fourth tick of the press (mboss/cam/post). F and SPACE are the jump and the sneak input
+# (player/key/tick: #kJ, #kN). While the sneak input is held the game itself takes the camera away and post gives it back, every tick.
 scoreboard players set #mbCamK mb 0
 execute if predicate rlk:in_f run scoreboard players set #mbCamK mb 1
 execute if predicate rlk:in_b run scoreboard players set #mbCamK mb 1
 execute if predicate rlk:in_l run scoreboard players set #mbCamK mb 1
 execute if predicate rlk:in_r run scoreboard players set #mbCamK mb 1
-execute if predicate rlk:in_jump run scoreboard players set #mbCamK mb 1
+execute if score #kJ view matches 1 run scoreboard players set #mbCamK mb 1
+execute if score #kN view matches 1 run scoreboard players set #mbCamK mb 1
 execute if score #mbCamK mb matches 0 run scoreboard players set #mbCamIn mb 0
 execute if score #mbCamK mb matches 1 run scoreboard players add #mbCamIn mb 1
 execute if score #mbCamIn mb matches 5.. run scoreboard players set #mbCamIn mb 1
@@ -2057,22 +2089,22 @@ w('cam/play_sit', [
     '$' + _seat[:-1] + ',attributes:[{id:"minecraft:scale",base:$(s)},{id:"minecraft:camera_distance",base:$(d)}]}'])
 w('cam/play_in', [
     '# FN-cam (12-24f): 화면 그대로 풀리는 길 2 (@s = 플레이어, 방금 관전이 풀림; 실행 자리 = 아바타의 발밑, 실행 방향 = 장면의 마지막 화면의 방향): 그 방향을 보며 받침에 앉는다.',
-    '# 웅크리고 있으면 바닐라가 내려 버리므로 앉히지 않는다(view/ride_tick 이 이어서 처리). 탑승 안내 글은 빈 액션바로 지운다.',
+    '# 스페이스(웅크리기)를 누르고 있으면 바닐라가 내려 버리므로 여기서는 앉히지 않는다: 그 틱의 끝에 view/seat_again 이 앉힌다. 탑승 안내 글은 빈 액션바로 지운다.',
     f'tp @s ~ ~{L.num(L.CAM_HOME_UP, 5)} ~ ~ ~',
-    'execute unless predicate rlk:in_sneak run function rlk:view/ride_mount',
+    'execute unless score #kN view matches 1 run function rlk:view/ride_mount',
     'title @s actionbar ""'])
 w('cam/back', """
 # FN-cam: @s = the released player. To the avatar's place (no avatar: a /reload or a relog removed it -> the place stored
 # at the hold; view/tick then makes the new avatar there), turned to the boss as seen from the F5 seat (2.4 b up), the
-# avatar turned to her too, the seat made again and the player seated at once unless they are sneaking (else
-# view/ride_tick seats them: its own sneak rule). The client answers a mount with "Press <key> to Dismount" on the action
+# avatar turned to her too, the seat made again and the player seated at once unless they are sneaking (then
+# view/seat_again seats them at the end of the tick). The client answers a mount with "Press <key> to Dismount" on the action
 # bar (the packet goes out inside `ride`): an empty action bar right after it replaces that line in the same tick.
 execute at @e[tag=rlk_av,limit=1] run tp @s ~ ~ ~
 execute unless entity @e[tag=rlk_av,limit=1] if data storage rlk:mboss camret.x run function rlk:mboss/cam/ret with storage rlk:mboss camret
 execute at @s positioned ~ ~2.4 ~ facing entity @BODY@ eyes run rotate @s ~ ~
 execute as @e[tag=rlk_av,limit=1] at @s facing entity @BODY@ feet run rotate @s ~ 0
 execute unless entity @e[tag=rlk_vseat,limit=1] at @e[tag=rlk_av,limit=1] run function rlk:mboss/cam/seat
-execute if entity @e[tag=rlk_vseat,limit=1] unless predicate rlk:in_sneak run function rlk:view/ride_mount
+execute if entity @e[tag=rlk_vseat,limit=1] unless score #kN view matches 1 run function rlk:view/ride_mount
 title @s actionbar ""
 """)
 w('cam/ret', '''

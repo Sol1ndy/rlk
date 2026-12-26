@@ -14,6 +14,7 @@ scoreboard objectives add pmWant dummy
 scoreboard objectives add pmLoc dummy
 scoreboard objectives add pmRunT dummy
 scoreboard objectives add pmRunC dummy
+scoreboard objectives add pmPaceT dummy
 scoreboard objectives add pmIdle dummy
 scoreboard objectives add pmAirT dummy
 scoreboard objectives add pmAirN dummy

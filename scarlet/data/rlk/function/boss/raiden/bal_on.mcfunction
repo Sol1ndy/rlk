@@ -2,13 +2,11 @@
 scoreboard players operation #t5 rdm = #skd rdm
 scoreboard players set #skc rdm 0
 scoreboard players set #skd rdm 0
-execute if score #pat rdm matches 1.. run function rlk:boss/raiden/core/pat/cut
+function rlk:boss/raiden/core/pat/cut
 scoreboard players set #opn rdm 0
 scoreboard players set #stg rdm 0
 scoreboard players set #nx rdm 0
 scoreboard players set #rec rdm 0
-scoreboard players set #gr rdm 0
-scoreboard players set #gq rdm 0
 execute if score #kd rdm matches ..0 if score #t5 rdm matches 1.. run function rlk:boss/raiden/core/kd/floor
 execute if score #kd rdm matches 1.. run return 0
 function rlk:boss/raiden/rig/play/grog_in

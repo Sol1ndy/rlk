@@ -8,6 +8,6 @@ summon minecraft:text_display ~ ~ ~ {Tags:["rlk_sk_fx","rlk_sk_b4","rlk_skf_t","
 tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
 stopsound @a[tag=player] player minecraft:entity.warden.sonic_charge
-playsound minecraft:entity.illusioner.mirror_move player @a[tag=player] ~ ~1 ~ 0.6 1.6
-playsound minecraft:item.trident.riptide_1 player @a[tag=player] ~ ~1 ~ 0.45 1.8
-playsound minecraft:entity.player.attack.sweep player @a[tag=player] ~ ~1 ~ 0.7 1.8
+playsound minecraft:entity.illusioner.mirror_move player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.6 1.6
+playsound minecraft:item.trident.riptide_1 player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.45 1.8
+playsound minecraft:entity.player.attack.sweep player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.7 1.8

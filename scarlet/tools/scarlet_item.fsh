@@ -92,6 +92,7 @@ vec3 rlk_wine(vec3 own, ivec2 p) {
 #include <minecraft:globals.glsl>
 #endif
 #include <rlk:studio.glsl>
+#include <rlk:show.glsl>
 #include <rlk:raiden.glsl>
 #include <rlk:op_surf.glsl>
 #endif
@@ -135,7 +136,20 @@ void main() {
     if (rlkGone > 39.5) {
         vec2 at = rlkPos.xy / rlkPos.z;
         vec3 wall = rlk_studio(at), c = mix(color.rgb * rlkWine.x, wall, rlk_mist(at));
-        if (rlkGone > 40.5) {
+        // the skill screen (show.glsl): 43 what stands on the stage, 44 the wall, 45 the sheet of the signs, 46 the shadow
+        if (rlkGone > 42.5) {
+            vec2 place = texCoord0 * vec2(textureSize(Sampler0, 0));
+            ivec2 texel = ivec2(floor(place)), from = texel - ivec2(texelFetch(Sampler0, texel, 0).gb * 255.0 + 0.5);
+            c = wall;
+            if (rlkGone < 43.5) c = mix(color.rgb * rlkWine.rgb, wall, max(rlkWine.w, rlk_show_edge(at)));
+            else if (rlkGone > 45.5) c = rlk_show_shadow(wall, ((place - vec2(from)) / 128.0 - 1.0) * vec2(-1.3, 1.3), rlkWine.x, max(rlkWine.w, rlk_show_edge(at)));
+            else if (rlkGone > 44.5) {
+                vec4 ink = rlk_show_signs(at, ivec3(rlkWine.rgb * 255.0 + 0.5), Sampler0, from);
+                if (ink.a < 0.004) discard;
+                c = wall * (1.0 - ink.a) + ink.rgb;
+            }
+        }
+        else if (rlkGone > 40.5) {
             vec2 place = texCoord0 * vec2(textureSize(Sampler0, 0));
             ivec2 texel = ivec2(floor(place)), from = texel - ivec2(texelFetch(Sampler0, texel, 0).gb * 255.0 + 0.5);
             if (rlkGone > 41.5) {

@@ -1,0 +1,15 @@
+# 패턴 2 두 번, 쉼, 두 번: 37틱
+execute at @s rotated as @s rotated ~ 0 positioned ^0.24 ^0 ^0.31 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}
+execute at @s rotated as @s rotated ~ 0 positioned ^1.86 ^0 ^0.28 positioned ~ 201 ~ rotated ~136 ~ run function rlk:boss/raiden/fx/p/scrape
+execute rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t38] ~ ~ ~ ~ ~
+scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t38] rdm 7
+execute as @e[type=minecraft:text_display,tag=rlk_rd_t37] run data modify entity @s {} merge from entity @s data.a
+execute if score #rdfS tmp matches 0 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t39","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:54b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[0.4318f,1.2364f,2.0269f],left_rotation:[0.6054f,-0.3012f,-0.0974f,0.7303f],scale:[0.2107f,0.1827f,1f],right_rotation:[0f,0f,-0.036f,0.9994f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd",color:"white"}]},start_interpolation:0,interpolation_duration:5,text_opacity:26b,PortalCooldown:44}}}
+execute if score #rdfS tmp matches 0 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t39","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:54b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[0.3906f,1.2937f,2.311f],left_rotation:[-0.1145f,0.0795f,0.9485f,0.2845f],scale:[0.2106f,0.0375f,1f],right_rotation:[0f,0f,0f,1f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd",color:"white"}]},start_interpolation:0,interpolation_duration:5,text_opacity:26b,PortalCooldown:44}}}
+execute if score #rdfS tmp matches 1 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t39","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:54b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[0.4361f,1.2337f,2.0283f],left_rotation:[0.0974f,0.7303f,0.6054f,0.3012f],scale:[0.2107f,0.1827f,1f],right_rotation:[0f,0f,0.036f,0.9994f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd",color:"white"}]},start_interpolation:0,interpolation_duration:5,text_opacity:26b,PortalCooldown:44}}}
+function rlk:boss/raiden/fx/e/tr
+scoreboard players set #hzEl mb 0
+scoreboard players set #hzKB mb 3
+scoreboard players set #hzNoParry mb 0
+execute at @s rotated as @s rotated ~ 0 positioned ^0 ^0 ^0 positioned ~ 201 ~ run function rlk:mboss/hz/sector {r:36,a:75,tell:1,dmg:47}
+execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run function rlk:boss/raiden/core/hz/duo

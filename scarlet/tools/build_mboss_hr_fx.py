@@ -1171,9 +1171,9 @@ def _p_glint(c):
         # 12-22f: light instead of ink (paint_cue: the crimson glow round it does what the black rim did), the second star
         # white-gold too (no pink glint inside any more), and no motes that outlive it: the end rods and the magenta dust of six cues stood over her head as white and pink squares for seconds;
         # electric sparks are gone with the star.
-        # (a star is lit as if it looked up along its upper ray: it turns through the upright, never further than 45 deg from it)
-        return [card('cue_0', '~ ~ ~', bb='center', roll=-30, spin=60, s0=1.9, s1=2.3, life=7, fade=2, col=WHITE),
-                card('cue_0', '~ ~ ~', bb='center', roll=45, spin=-40, s0=0.8, s1=1.2, off=NEAR, life=6, fade=2, col=WHITE)] + \
+        # (12-26b: a card of light. Before, the game's lamps lit it as if it looked up along its upper ray; Sodium does not know that and drew the star a quarter darker)
+        return [card('cue_0', '~ ~ ~', bb='center', roll=-30, spin=60, s0=1.9, s1=2.3, life=7, fade=2, col=CARD),
+                card('cue_0', '~ ~ ~', bb='center', roll=45, spin=-40, s0=0.8, s1=1.2, off=NEAR, life=6, fade=2, col=CARD)] + \
             [part('electric_spark', '~ ~ ~', (0.12, 0.12, 0.12), 0.5, 8),
              # in a chain of perfect parries the next star comes 4 ticks after the blow, while the golden lightning of the parry still runs over her
              # (4.8 b wide, the same colour): the lightning in the air gives way to the star (tools/build_combat_fx.py p_bolts)
@@ -2311,8 +2311,8 @@ def _p_last_rise():
 
 @preset('last_cue', 'L3 the eight strike in the same tick, 7 t from now (over each of them, seen from straight above): the star of a blow that can be parried, larger.')
 def _p_last_cue():
-    return [card('cue_0', '~ ~ ~', bb='center', roll=-30, spin=60, s0=2.7, s1=3.4, life=7, fade=3, col=WHITE),
-            card('cue_0', '~ ~ ~', bb='center', roll=45, spin=-40, s0=1.2, s1=1.8, off=NEAR, life=6, fade=3, col=WHITE)]
+    return [card('cue_0', '~ ~ ~', bb='center', roll=-30, spin=60, s0=2.7, s1=3.4, life=7, fade=3, col=CARD),
+            card('cue_0', '~ ~ ~', bb='center', roll=45, spin=-40, s0=1.2, s1=1.8, off=NEAR, life=6, fade=3, col=CARD)]
 
 
 @preset('last_ring', 'L3 the flower of light flies apart (its heart): a ring of light runs out over the reeds, great petals with it; seen from above, and three ticks later from the ground.')

@@ -4,6 +4,8 @@
 #   #ix 고른 칸(단축 바 슬롯 번호) · #sig 이 틱의 우클릭 신호 · #rcG 우클릭을 누르고 있다고 보는 남은 틱(2 이상 = 누르고 있음) · #prs 이 틱에 우클릭을 새로 누름 ·
 #   #new 이 틱에 누른 숫자(1 ~ 4) · #q 이 틱의 베타 명령(스킬 번호, 0 = 없음) · #qb 이 틱의 버스트 명령 · #md 마지막에 누른 보조 키(1 우클릭, 2 버스트 키) ·
 #   #sT 버스트 키(바닐라 「달리기」, 왼쪽 Alt)를 누른 뒤의 틱 · #rcS 닷지 키가 끊은 우클릭이 다시 이어지기를 기다리는 틱(player/def/key_ev)
+# 스킬 설명의 무대(settings/room/sk/on)에서는 손의 입력을 듣지 않는다: 보여 주기의 시계가 이 차례를 쓴다
+execute if entity @s[tag=rlk_shw] run return run function rlk:settings/room/sk/hand
 # 고른 칸. 패링 키를 누른 틱에는 손에 든 것이 왼손에 가 있어 오른손이 비어 있다: 앞의 값을 그대로 둔다
 scoreboard players operation #ixP sk = #ix sk
 execute if items entity @s weapon.mainhand *[minecraft:custom_data~{rlk_ui:{}}] run function rlk:player/sk/in/slot

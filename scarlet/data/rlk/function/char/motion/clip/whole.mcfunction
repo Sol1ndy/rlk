@@ -40,3 +40,5 @@ execute if score @s pmClip matches 27 run return run function rlk:char/motion/c/
 execute if score @s pmClip matches 28 run return run function rlk:char/motion/c/bu2/f
 execute if score @s pmClip matches 29 run return run function rlk:char/motion/c/bu3/f
 execute if score @s pmClip matches 30 run return run function rlk:char/motion/c/bu4/f
+execute if score @s pmClip matches 31 run return run function rlk:char/motion/c/guard_hold/f
+execute if score @s pmClip matches 32 run return run function rlk:char/motion/c/guard_down/f

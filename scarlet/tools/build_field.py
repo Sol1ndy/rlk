@@ -256,11 +256,12 @@ def zone_points():
         ex, ez, _w, _d = T.path_at(max(0.0, s - r + 2.0))
         mobs = []
         if zn:
-            # the far half of the clearing (toward the exit): a fan of points on the floor
-            n = {1: 5, 2: 3, 3: 3, 4: 3}[zn]
-            fx, fz, _w2, (fdx, fdz) = T.path_at(s + r * 0.35)
+            # a fan of points on the floor: in the far half of the clearing (toward the exit); in the third just before its middle, so that the
+            # diamonds over their heads are near when the line about them comes (flow/ls/table)
+            n, step, ahead = {1: (3, 0.55, 0.35), 2: (3, 0.7, 0.35), 3: (2, 0.7, -0.25), 4: (5, 0.6, 0.35)}[zn]
+            fx, fz, _w2, (fdx, fdz) = T.path_at(s + r * ahead)
             for i in range(n):
-                a = (i - (n - 1) / 2) * (0.55 if zn == 1 else 0.7)
+                a = (i - (n - 1) / 2) * step
                 ca, sa = math.cos(a), math.sin(a)
                 vx, vz = fdx * ca - fdz * sa, fdx * sa + fdz * ca
                 d = r * (0.25 if i == (n - 1) // 2 else 0.4)

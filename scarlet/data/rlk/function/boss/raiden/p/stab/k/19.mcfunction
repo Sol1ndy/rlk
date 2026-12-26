@@ -1,0 +1,9 @@
+# 패턴 3 연속 찌르기: 19틱
+function rlk:boss/raiden/core/dist
+execute as @e[type=minecraft:text_display,tag=rlk_rd_t19] run data modify entity @s {} merge from entity @s data.a
+execute if score #rdfS tmp matches 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_fv","rlk_rd_b19","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[0.7132f,1.6656f,2.0303f],left_rotation:[0.4661f,-0.589f,0.628f,0.2036f],scale:[0.7039f,0.7039f,0.7039f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/dart"}},data:{w:1,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute if score #rdfS tmp matches 1 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_fv","rlk_rd_b19","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[0.7132f,1.6656f,2.0303f],left_rotation:[-0.2591f,0.845f,-0.1651f,-0.4377f],scale:[0.7039f,0.7039f,0.7039f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/dart"}},data:{w:1,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b19] ~ ~ ~ ~ ~
+schedule function rlk:boss/raiden/fx/e/world 1t replace
+execute at @s rotated as @s rotated ~ 0 positioned ^0.25 ^1.38 ^2.35 run function rlk:boss/raiden/fx/snd/zap
+execute at @s rotated as @s rotated ~ 0 positioned ^0.25 ^0.95 ^2.35 run function rlk:boss/raiden/fx/p/arc {r:7}

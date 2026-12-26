@@ -1,0 +1,13 @@
+# 패턴 1 빠르게 세 번 베기: 14틱
+function rlk:boss/raiden/core/dist
+execute rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t15] ~ ~ ~ ~ ~
+scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t15] rdm 6
+execute as @e[type=minecraft:text_display,tag=rlk_rd_t14] run data modify entity @s {} merge from entity @s data.a
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t16","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:80b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[2.3514f,0.4862f,1.8924f],left_rotation:[-0.1236f,0.6144f,0.7427f,0.2361f],scale:[0.4896f,0.2975f,1f],right_rotation:[0f,0f,0.6259f,0.7799f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd",color:"white"}]},start_interpolation:0,interpolation_duration:3,text_opacity:26b,PortalCooldown:19}}}
+function rlk:boss/raiden/fx/e/tr
+execute if score #rdfS tmp matches 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_fv","rlk_rd_b14","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[-2.0512f,2.1098f,1.1742f],left_rotation:[0.7488f,-0.3232f,0.5027f,0.2865f],scale:[1.2776f,1.2776f,1.2776f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/edge"}},data:{w:1,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute if score #rdfS tmp matches 1 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_fv","rlk_rd_b14","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[-2.0245f,2.234f,1.192f],left_rotation:[0.2771f,-0.5912f,0.0875f,0.7524f],scale:[1.2776f,1.2776f,1.2776f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/edge"}},data:{w:1,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b14] ~ ~ ~ ~ ~
+schedule function rlk:boss/raiden/fx/e/world 1t replace
+execute at @s rotated as @s rotated ~ 0 positioned ^0.6 ^0.88 ^2.33 run function rlk:boss/raiden/fx/snd/zap
+execute at @s rotated as @s rotated ~ 0 positioned ^0.6 ^0.88 ^2.33 run function rlk:boss/raiden/fx/p/arc {r:7}

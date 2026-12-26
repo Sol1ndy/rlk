@@ -1,12 +1,11 @@
-# 콤보의 넷째 타가 들어왔다(on_hit, @s = 몸). 2번이면 다음은 막고 한 번씩이다
+# 콤보의 넷째 타가 들어왔다(on_hit, @s = 몸): 쉬거나 걷는 동안이면 창으로 흘리고 옆에서 되받는다. 같은 타의 incoming 이 피해를 0으로 하고, 같은 틱의 core/fight 가 시작한다
+execute if score #pat rdm matches 1.. run return 0
 execute if score #opn rdm matches 1.. run return 0
-execute if score #pat rdm matches 8 run return 0
-# 빈틈이 끝나고 그 클립의 나머지를 보는 동안에도 세지 않는다: 아직 주저앉아 있는 그녀를 벤 것이다
-execute if score #stg rdm matches 1.. if score #rec rdm matches ..12 run return 0
-# 막고 한 번씩을 막 끝낸 뒤의 쉼에서는 세지 않는다: 같은 패턴이 잇달아 나오지 않는다
-execute if score #pat rdm matches 0 if score #last rdm matches 8 run return 0
-# 막고 한 번씩을 하러 다가오는 중에도 세지 않는다
-execute if score #nx rdm matches 8 run return 0
-execute if score #pat rdm matches 5 if score #pt rdm matches 36..48 run return 0
-scoreboard players add #gr rdm 1
-execute if score #gr rdm matches 2.. run scoreboard players set #gq rdm 1
+execute if score #bk rdm matches 1.. run return 0
+execute if score #gr rdm matches 1.. run return 0
+execute if score #lock rdm matches 1.. run return 0
+# 비틀거리거나 움찔하는 동안에는 흘리지 못한다. 빈틈이 닫히고 자세를 되찾는 동안에는 흘린다: 욕심이란 빈틈이 닫힌 뒤까지 콤보를 이어 넣는 것이다
+execute if score #stg rdm matches 1.. if score #ok rdm matches 27 run return 0
+execute if score #stg rdm matches 1.. if score #ok rdm matches 26 run return 0
+execute store result score #r rdm run random value 1..100
+execute if score #r rdm matches ..60 run scoreboard players set #tu rdm 1

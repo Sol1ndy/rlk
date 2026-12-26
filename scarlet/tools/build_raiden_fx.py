@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """라이덴의 효과와 소리(모듈 boss/raiden 의 fx/**)를 만든다. 이름 · 매크로 값 · 소리는 `tools/mboss_raiden/api.py` 8장의 약속이다.
+번개는 `tools/raiden_fx/`(paint 가닥을 텍셀로 · bolts 번개마다의 그림과 모델과 명령 · sounds 계약의 표에서 바꾼 소리), 창이 지나온 자리를 놓는 일은 `tools/mboss_raiden/trail.py` 에 있다.
 
 쓰는 것 (여기의 것만 지우고 다시 쓴다)
   데이터팩    data/rlk/function/boss/raiden/fx/{p,snd,e}/** 와 fx/clear
-  리소스팩    assets/rlk/font/mboss_rd.json, assets/rlk/textures/font/mboss_rd/{trail,water}.png: 창이 지나온 자리의 그림(놓는 일은 `mboss_raiden/trail.py`), 물의 그림
+  리소스팩    assets/rlk/font/mboss_rd.json, assets/rlk/textures/font/mboss_rd/{trail,water}.png: 창이 지나온 자리의 그림, 물의 그림
+              assets/rlk/{items,models/item,textures}/mboss_rd/**: 번개의 아이템 정의 · 모델 · 그림. assets/minecraft/atlases/items.json 에는 제 그림의 줄만 넣고 뺀다
 
 - 싸움터(일심정토)의 바닥은 단단한 바닥에 얕게 깔린 물이다(바닥 위 .02칸). 딛고 찍고 긁고 떨어질 때 이는 것은 모두 물이다: 물 위에 눕는 가는 물결, 옆에서 본 튀는 물(둘은 글꼴의 그림),
   날아 떨어지는 물방울. 물결은 반듯한 원이 아니고 넓어지며 끊기고 옅어진다.
 - 물건으로 만든다: 물방울과 불티는 바닐라 블록을 아주 작게 줄인 item_display 하나씩이고, 포물선으로 날아 떨어진다. 스스로 빛나는 것은 불티뿐이다. 입자는 쓰지 않는다(어두운 하늘 아래에서 물보다 어둡다).
+- 번개는 아이템 하나가 한 장이다: 가지 모양은 엔티티마다 다르고 스스로 튀며(아이템 정의의 compass), 나이는 아이템의 개수로 넘긴다(한 번에 명령 하나).
 - 한 번에 큰 것은 막은 자리의 불티 8개까지, 모두 합쳐 60개쯤을 넘지 않는다.
 - 시계는 fx/e/world 하나다: 효과가 있는 동안만 1틱 schedule 로 저를 다시 부르고, 세계가 멈춘 틱(#btHold cb)에는 쉰다. 남은 틱은 엔티티의 점수(모듈의 점수판)로 세고, 각 조각이 갈 자리는 조각의 data 에 적혀 있다.
   두 틱 넘는 움직임은 끝나는 때를 PortalCooldown 에 적는다(퍼펙트 닷지의 느린 화면이 읽는다: player/def/beat/st/left).
@@ -18,6 +21,7 @@
 import argparse
 import json
 import math
+import re
 import shutil
 import struct
 import sys
@@ -29,6 +33,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import mboss_lib as L  # noqa: E402
 from mboss_raiden import api, trail as T  # noqa: E402
+from raiden_fx import bolts as V, sounds  # noqa: E402
 
 FN = f'{api.NS}fx/'
 O, FX, TR, NEW = api.OBJ, api.TAGS['fx'], api.TAGS['trail'], T.NEW
@@ -135,6 +140,7 @@ def jet(v, w, h):
 # =====================================================================================================================
 # 3. 효과. 이름 -> (설명, 줄)
 BORN = f'function {FN}e/born'
+CLOCK = f'schedule function {FN}e/world 1t replace'
 TURNS = ('', 'rotated ~117 ~ ', 'rotated ~-126 ~ ')      # 부를 때마다 돌려 놓는다: 같은 그림이 잇달아 보이지 않는다
 
 
@@ -178,6 +184,9 @@ def effects():
     inner.update(more)
     out['wind'] = ('크게 휘두른 창이 일으킨 바람: 앞의 물이 활처럼 밀려 간다. 발밑에서 부른다', [
         flat('push', 3.0, 1.3, 1.3, (0.62, 0.86), 0.6), BORN])
+    # sky 는 늘 stuck · thud 와 같은 틱에 불린다(내려꽂기): 거품과 알갱이는 그 둘의 것으로 넉넉하다. 여기서 더하면 한 틱에 살아 있는 조각이 60을 넘는다
+    out.update(V.effects(CLOCK, inner, [flat('ring', 3.4), jet(0, 1.3, 1.05), jet(1, 0.9, 0.6), BORN]))
+    assert set(out) == set(api.FX), set(out) ^ set(api.FX)
     return out, inner
 
 
@@ -186,17 +195,22 @@ def effects():
 def engine():
     of = lambda k: f"@e[type=minecraft:{'text' if k in CARDS else 'item'}_display,tag={CLASS[k]}"      # noqa: E731
     tx, any_ = f'@e[type=minecraft:text_display,tag={TR}', f'@e[tag={FX}'
+    volt = f'@e[type=minecraft:item_display,tag={V.CARD}'
     steps = sorted({(n, k) for _s, st in KINDS.values() for _t, n, k in st})
     out = {
         'born': ['# 방금 부른 조각(@s 없음, 부른 자리와 방향): 몸이 보는 쪽으로 돌리고(카메라 쪽으로 서는 그림은 두고) 수명을 적고 시계를 돌린다', f'execute rotated ~ 0 run tp {any_},tag={NEW},tag=!{CLASS["jet"]}] ~ ~ ~ ~ ~',
                  *[f'scoreboard players set {of(k)},tag={NEW}] {O} {s}' for k, (s, _st) in KINDS.items()], f'tag {any_},tag={NEW}] remove {NEW}', f'schedule function {FN}e/world 1t replace'],
         'tr': ['# 창이 지나온 자리의 새 조각(아직 글자가 없다): 나오기를 기다리는 점수', f'scoreboard players set {tx},tag={NEW}] {O} {T.SPARE}', f'tag {tx},tag={NEW}] remove {NEW}', f'schedule function {FN}e/world 1t replace'],
         'world': ['# 라이덴의 효과의 시계: 하나라도 있는 동안 틱의 끝에 한 번. 세계가 멈춘 틱에는 쉰다', f'execute unless entity {any_},limit=1] run return 0',
-                  '# 퍼펙트로 막힌 타의 궤적은 그 틱에 거두고, 이어 나올 조각도 일곱 틱 동안 펴지 않는다(다음 타의 첫 조각은 여덟 틱 뒤에나 불린다): 접점의 빛(화면 효과 parry)이 옅은 막을 단단한 것처럼 비추어 주황빛 종이 띠가 된다',
-                  f'execute if score #btK cb matches 1 if score #btA cb matches ..7 run kill {tx}]',
-                  f'execute if score #btHold cb matches 1 run return run schedule function {FN}e/world 1t replace',
-                  f'scoreboard players remove {any_}] {O} 1', f'kill {any_},scores={{{O}=..0}}]', '# 나오지 못한 궤적(그 사이에 패턴이 끊겼다)', f'kill {tx},scores={{{O}={T.LIFE + 5}..{T.SPARE - T.LEAD - 3}}}]',
-                  '# 조각의 걸음', f'execute if entity {any_},tag=!{TR},limit=1] run function {FN}e/fly', f'schedule function {FN}e/world 1t replace'],
+                  '# 퍼펙트로 막혀 세계가 멈춘 타의 궤적(막 · 테두리의 번개 · cut · slash)은 그 틱에 거둔다. 두 틱 안에 펴려고 불러 둔 조각도 함께: 접점의 빛(화면 효과 parry)이 옅은 막을 단단한 것처럼 비추어 주황빛 종이 띠가 된다',
+                  '# 세계가 다시 간 뒤에 부르는 조각은 그 빛이 꺼진 뒤에 펴진다: 그대로 둔다(이어 치는 다음 타의 것이다)',
+                  f'execute if score #btK cb matches 1 if score #btA cb matches ..5 run kill @e[tag={TR}]',
+                  f'# 바닥을 달리는 번개가 플레이어를 지났다(가는 쪽의 뒤로 50칸에서 잰다): 여기서부터 카메라까지는 3.5칸뿐이라 반으로 낮고 가늘게', f'execute as {volt},tag={V.LOW},tag={V.FRESH}] at @s positioned ^ ^ ^-50 if entity @e[tag=rlk_body,limit=1,distance=..50] run data modify entity @s transformation.scale set value [0.5f,0.5f,1f]',
+                  f'tag {volt},tag={V.FRESH}] remove {V.FRESH}', f'execute if score #btHold cb matches 1 run return run schedule function {FN}e/world 1t replace',
+                  f'scoreboard players remove {any_}] {O} 1', '# 번개: 이 모습의 틱이 다한 것을 다음 모습으로', f'execute as {volt},scores={{{O}=..0}}] run function {FN}e/next', f'kill {any_},scores={{{O}=..0}}]', '# 나오지 못한 궤적(그 사이에 패턴이 끊겼다)', f'kill {tx},scores={{{O}={T.LIFE + 5}..{T.SPARE - T.LEAD - 3}}}]',
+                  '# 조각의 걸음', f'execute if entity {any_},tag=!{TR},tag=!{V.CARD},limit=1] run function {FN}e/fly', f'schedule function {FN}e/world 1t replace'],
+        'next': ['# @s = 번개 한 장: 다음 모습을 덮어쓰고 그 틱을 적는다. 이번 틱에 부른 것은 점수가 −1 이다: 처음 모습의 틱만 적는다', f'execute unless score @s {O} matches -1 run data modify entity @s {{}} merge from entity @s data.n',
+                 f'execute store result score @s {O} run data get entity @s data.w'],
         'fly': ['# 물과 불티의 이번 걸음. #rdfC = 라이덴의 클립의 틱(끝나는 때의 도장)', 'scoreboard players set #rdfC tmp 0',
                 f'execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run scoreboard players operation #rdfC tmp = @s {api.RIG_OBJ}T',
                 *[f'execute as {of(k)},scores={{{O}={s}}}] run function {FN}e/{key}{n}' for k, (_s, st) in KINDS.items() for s, n, key in st]],
@@ -209,22 +223,35 @@ def engine():
 
 def functions():
     fx, inner = effects()
-    assert tuple(fx) == tuple(api.FX), set(fx) ^ set(api.FX)
+    assert {k for f in fx.values() for ln in f[1] for k in re.findall(r'\$\((\w+)\)', ln)} <= {k for v in api.FX.values() for k in v}
     out = {f'p/{n}': [HEAD, f'# {d}', *body] for n, (d, body) in fx.items()}
     out.update({f'e/{n}': [HEAD, *([] if b[0].startswith('#') else ['# 안에서만 부른다']), *b] for n, b in {**inner, **engine()}.items()})
-    for n, layers in api.SOUNDS.items():
+    for n, layers in sounds.table(api).items():
         out[f'snd/{n}'] = [HEAD, *[L.sound(*x) for x in layers]]
     for i, p in enumerate(api.NOTES, 1):
         out[f'snd/note/{i}'] = [HEAD, '# 이어 막은 음', L.sound('block.note_block.harp', 0.45, p, source='player')]
-    out['clear'] = [HEAD, '# 라이덴의 효과를 모두 지운다: 조각 · 궤적 · 예고의 별. 시계도 멈춘다(새 효과는 저마다 시계를 다시 돌린다)', f'kill @e[tag={FX}]', f'schedule clear {FN}e/world', 'function rlk:player/def/fx/g/clear_w']
+    out['clear'] = [HEAD, '# 라이덴의 효과를 모두 지운다: 조각 · 궤적 · 예고의 별. 시계도 멈춘다(새 효과는 저마다 시계를 다시 돌린다)', f'kill @e[tag={FX}]', f'kill @e[type=minecraft:item_display,tag={api.LANCE_TAG}]', f'schedule clear {FN}e/world', 'function rlk:player/def/fx/g/clear_w']
     assert set(api.FX_FIXED) == {'clear'}
     return out
 
 
 # =====================================================================================================================
 # 5. 그림. 창이 지나온 자리: 한 글자는 64×64 텍셀이고 위 가장자리가 끝이 간 길, 아래가 자루 쪽이다. 너비 방향이 지나간 방향이라 줄이 조각에서 조각으로 이어진다
-CELL, COLS = 64, 5
-RIM, FILM, FAR = (252, 249, 255), (224, 218, 250), (152, 146, 214)      # 날에 되비친 하늘: 테두리의 줄, 얇은 막, 막의 안쪽(그의 연보라)
+# 흐린 막이 아니라 줄이다: 끝이 간 길의 흰 테두리와 그것을 싼 진한 보라, 안으로 갈수록 드물고 옅은 보랏빛 줄들. 사이는 비었고 줄의 가장자리는 딱딱하다
+# 바닥의 물이 밝은 하늘빛이라 옅은 보라는 파랑으로, 흰빛은 물빛으로 보인다: 보라는 붉은 쪽으로 진하게 쓴다
+CELL, COLS = 64, 6
+RIM, PALE_V, LILAC, VIOLET, DUSK = (255, 248, 255), (234, 204, 255), (202, 136, 255), (166, 72, 246), (128, 44, 220)
+# 결: (바깥 가장자리에서의 깊이(텍셀) 처음, 끝, 빛깔, 막의 진하기, 테두리까지 겹친 진하기)
+GRAIN = ((0, 2.4, RIM, 0.50, 0.75), (2.4, 5.8, VIOLET, 0.50, 0.75), (5.8, 7.6, DUSK, 0.44, 0.60), (10.4, 12.0, PALE_V, 0.50, 0.60), (12.0, 14.6, VIOLET, 0.48, 0.64), (19.4, 20.8, LILAC, 0.46, 0.50), (20.8, 22.8, VIOLET, 0.44, 0.52),
+         (28.6, 30.8, VIOLET, 0.46, 0.46), (38.0, 39.8, VIOLET, 0.38, 0.38), (47.4, 49.0, DUSK, 0.32, 0.32), (56.6, 58.0, DUSK, 0.24, 0.24))
+GRAIN_BUTT = ((0, 3.4, PALE_V, 0.48, 0.66), (3.4, 9, VIOLET, 0.46, 0.62), (17, 21, VIOLET, 0.42, 0.46), (33, 36.4, DUSK, 0.34, 0.34), (48, 51, DUSK, 0.24, 0.24))
+# 선 띠: 막이 아니라 가닥이다(가득 채우면 카메라 앞에서 유리관이 된다). 길 = 처음 0 에서 끝 1 까지의 (자리, 가운데에서 벗어난 만큼): 두 끝은 0 이라 다음 조각과 이어진다. 위에 적은 것이 앞선다
+JAG = ((0, 0), (0.13, 0.045), (0.31, -0.040), (0.46, 0.055), (0.66, -0.050), (0.84, 0.030), (1, 0))
+SIDE = ((0, 0), (0.20, -0.035), (0.42, 0.040), (0.62, -0.020), (0.83, 0.035), (1, 0))
+WALLS = ((0.0, 0.062, JAG, RIM, 0.80, ((0, 1),)), (0.0, 0.125, JAG, VIOLET, 0.80, ((0, 1),)),      # (가운데에서 떨어진 곳, 반 두께, 길, 빛깔, 진하기, 이어진 곳)
+         (-0.345, 0.034, SIDE, LILAC, 0.66, ((0, 0.41), (0.53, 1))), (-0.345, 0.075, SIDE, VIOLET, 0.64, ((0, 0.41), (0.53, 1))),
+         (0.36, 0.050, SIDE, VIOLET, 0.62, ((0.10, 0.62), (0.76, 0.95))))
+AIR = ((0.030, 0.075, RIM, 0.70), (0.075, 0.120, VIOLET, 0.66), (0.225, 0.260, VIOLET, 0.55), (0.745, 0.780, VIOLET, 0.50), (0.885, 0.925, VIOLET, 0.62), (0.925, 0.965, PALE_V, 0.64))      # 찌르기의 바람 줄
 
 
 def smooth(a, b, x):
@@ -236,53 +263,46 @@ def mix(a, b, u):
     return tuple(x + (y - x) * u for x, y in zip(a, b))
 
 
-def grain(seed, n):
-    """0 ~ 1 의 부드러운 결: 너비를 n 마디로 나눈 값 사이를 잇는다"""
-    r = rolls(seed)
-    v = [next(r) for _ in range(n + 2)]
-
-    def at(w):
-        i, t = divmod(w * n, 1)
-        return mix((v[int(i)],), (v[int(i) + 1],), smooth(0, 1, t))[0]
-    return at
-
-
-GRAINS = grain(5, 13), grain(8, 31)
-
-
-def film(w, butt):
-    """지나간 면의 결. w = 0 끝이 간 길 .. 1 안쪽: (색, 막의 진하기, 테두리까지 겹친 진하기). 가는 밝은 줄 하나, 그 안으로 스러지는 빛, 안으로 갈수록 옅은 막"""
-    at, wide = (0.060, 0.040) if butt else (0.030, 0.022)
-    core, glow = math.exp(-((w - at) / wide) ** 2), 0.55 * math.exp(-max(0.0, w - at) / 0.075) if w > at - 0.02 else 0.0
-    body = 0.50 * (1 - w) ** 1.55 * (0.60 + 0.75 * (0.62 * GRAINS[0](w) + 0.38 * GRAINS[1](w))) if w > 0.03 else 0.0
-    a = min(1 - (1 - body) * (1 - 0.75 * glow) * (1 - 0.90 * core), 0.75)
-    col = mix(mix(FILM, FAR, min(1.0, 1.25 * w)), RIM, max(core, 0.7 * glow))
-    return (mix(col, FAR, 0.35), 0.72 * body, 0.72 * a) if butt else (col, body, a)
+def bend(way, u):
+    """꺾인 길 way 의 u 에서의 값"""
+    (a, p), (b, q) = next((k for k in zip(way, way[1:]) if u <= k[1][0]), way[-2:])
+    return p + (q - p) * (u - a) / (b - a)
 
 
 def paint(name):
     """한 글자의 텍셀: CELL 줄의 RGBA. 조각마다의 진하기와 옅어지는 일은 디스플레이의 불투명도가 맡는다. 불투명도가 반(FULL)까지뿐이므로 텍셀은 그 갑절로 적는다"""
     rim, name = name.startswith('rim_'), name.removeprefix('rim_')
-    butt, share, top = name.startswith('butt_'), int(name.rsplit('fan', 1)[1]) / 100 if 'fan' in name else 0.0, T.FULL / 255
+    butt, top = name.startswith('butt_'), T.FULL / 255
+    fan = re.fullmatch(r'fan(\d+)_(\d+)', name.removeprefix('butt_'))
+    share, half = (int(fan[1]) / 100, math.radians(int(fan[2]) / 2)) if fan else (0.0, 0.0)
+    twice = lambda a: 1 - math.sqrt(1 - a)                          # 두 번 겹치면 a 가 된다      # noqa: E731
+
+    def at(x, w):
+        """x = 가운데에서 -0.5 ~ 0.5, w = 위에서 0 ~ 1 -> (빛깔, 진하기)"""
+        if name == 'air':
+            return next(((c, twice(a)) for p, q, c, a in AIR if p <= w < q), None)
+        if name.endswith('wall'):
+            u = x + 0.5
+            return next(((c, twice(a * (0.8 if butt else 1))) for mid, half, bow, c, a, on in WALLS if any(p <= u <= q for p, q in on)
+                         and abs(w - 0.5 - mid - bend(bow, u)) < half), None)
+        if fan:                                                     # 도는 점에서 본 자리: 바깥 가장자리는 활처럼 굽었고 양옆은 도는 점으로 모인다
+            X, Y = x * 2 * math.sin(half), 1 - w * share
+            if abs(math.atan2(X, Y)) > half + 0.6 / CELL * 2 * half:
+                return None
+            w = (1 - math.hypot(X, Y)) / share
+        if not 0 <= w <= 1:
+            return None
+        hit = next((g for g in (GRAIN_BUTT if butt else GRAIN) if g[0] <= w * CELL < g[1]), None)
+        if not hit:
+            return None
+        _p, _q, col, a, both = hit
+        return col, 1 - (1 - both) / (1 - a) if rim else a
     rows = []
     for j in range(CELL):
-        w = (j + 0.5) / CELL                                        # 0 = 바깥 가장자리
-        half = 0.5 * (1 - share * w)                                # 부채꼴: 안쪽이 좁다
-        if name == 'air':                                           # 찌르기: 날의 양옆에 남는 가는 줄 넷
-            col, a = FILM, max(al * math.exp(-((w - at) / wide) ** 2) for at, wide, al in ((0.07, 0.022, 0.75), (0.21, 0.014, 0.45), (0.80, 0.014, 0.40), (0.93, 0.022, 0.70)))
-            a = 1 - math.sqrt(1 - a)                                # 두 번 겹치면 a 가 된다
-        elif name.endswith('wall'):                                 # 선 띠: 가운데의 밝은 줄과 그 둘레의 옅은 빛
-            c = abs(w - 0.5)
-            col, a = mix(FILM, RIM, math.exp(-(c / 0.13) ** 2)), (0.70 * math.exp(-(c / 0.11) ** 2) + 0.22 * math.exp(-(c / 0.26) ** 2)) * (0.72 if butt else 1)
-            a = 1 - math.sqrt(1 - min(a, 0.75))
-        else:
-            col, a, both = film(w, butt)
-            a = min(a, top)
-            a = 1 - (1 - both) / (1 - a) if rim else a
-        px = (*(round(v) for v in col), round(255 * min(a / top, 1.0)))
-        rows.append([px if a > 0.02 and abs((i + 0.5) / CELL - 0.5) <= half else (0, 0, 0, 0) for i in range(CELL)])
+        row = [at((i + 0.5) / CELL - 0.5, (j + 0.5) / CELL) for i in range(CELL)]
+        rows.append([(*(round(v) for v in p[0]), round(255 * min(p[1] / top, 1.0))) if p and p[1] > 0.02 else (0, 0, 0, 0) for p in row])
     if not any(row[-1][3] for row in rows):
-        rows[0][-1] = (*FAR, 1)                                    # 클라이언트는 마지막으로 그려진 칸까지를 글자의 너비로 잰다
+        rows[0][-1] = (*DUSK, 1)                                   # 클라이언트는 마지막으로 그려진 칸까지를 글자의 너비로 잰다
     return rows
 
 
@@ -424,17 +444,32 @@ def sheet(cps, cell, cols, draw):
 
 def write_resources(rp):
     a, name = Path(rp) / 'assets/rlk', api.FONT.split(':')[1]
-    d = a / 'textures/font' / name
-    d.mkdir(parents=True, exist_ok=True)
-    pics = {'trail': sheet(T.CP, CELL, COLS, paint), 'water': sheet(WCP, WCELL, WCOLS, paint_water)}
-    for old in d.iterdir():
-        if old.stem not in pics or old.suffix != '.png':
-            old.unlink()
-    for n, (data, _chars) in pics.items():
-        (d / f'{n}.png').write_bytes(data)
-    font = {'providers': [{'type': 'space', 'advances': {chr(T.GAP): T.BACKSTEP}}] + [{'type': 'bitmap', 'file': f'rlk:font/{name}/{n}.png', 'ascent': T.PX // 2 - 2, 'height': T.PX, 'chars': chars} for n, (_data, chars) in pics.items()]}
-    (a / 'font' / f'{name}.json').write_text(json.dumps(font, indent=1) + '\n', encoding='utf-8')
-    return len(T.CP) + len(WCP)
+    glyphs = {'trail': sheet(T.CP, CELL, COLS, paint), 'water': sheet(WCP, WCELL, WCOLS, paint_water)}
+    font = {'providers': [{'type': 'space', 'advances': {chr(T.GAP): T.BACKSTEP}}] + [{'type': 'bitmap', 'file': f'rlk:font/{name}/{n}.png', 'ascent': T.PX // 2 - 2, 'height': T.PX, 'chars': chars} for n, (_data, chars) in glyphs.items()]}
+    out = {a / f'textures/font/{name}/{n}.png': data for n, (data, _chars) in glyphs.items()} | {a / f'font/{name}.json': json.dumps(font, indent=1) + '\n'}
+    for f, v in V.resources().items():
+        out[a / f] = v if isinstance(v, str) else png(v[0], v[1], b''.join(b'\0' + v[2][i:i + 4 * v[0]] for i in range(0, len(v[2]), 4 * v[0])))
+    for d in (f'textures/font/{name}', f'textures/{name}', f'models/item/{name}', f'items/{name}'):
+        for p in sorted((a / d).rglob('*'), reverse=True):
+            if p.is_file() and p not in out:
+                p.unlink()
+            elif p.is_dir() and not any(p.iterdir()):
+                p.rmdir()
+    new = 0
+    for p, v in out.items():
+        v = v.encode() if isinstance(v, str) else v
+        if not p.is_file() or p.read_bytes() != v:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(v)
+            new += 1
+    atlas = Path(rp) / 'assets/minecraft/atlases/items.json'        # 아이템의 그림은 아틀라스에 적은 것만 실린다: 제 이름의 것만 고친다
+    j = json.loads(atlas.read_text(encoding='utf-8'))
+    mine, rest = [{'type': 'minecraft:single', 'resource': f'{V.NS}{n}'} for n in V.PICS], [s for s in j['sources'] if not str(s.get('resource', '')).startswith(V.NS)]
+    if [s for s in j['sources'] if s not in rest] != mine:
+        j['sources'] = rest + mine
+        atlas.write_text(json.dumps(j, indent=2), encoding='utf-8')
+        new += 1
+    return f'글자 {len(T.CP) + len(WCP)} ({api.FONT}), 번개 그림 {len(V.PICS)} · 모델 {sum(m[1] * m[2] for m in V.MODELS.values())} · 아이템 정의 {len(V.MODELS)} ({V.NS}*), 바뀐 파일 {new}'
 
 
 def write_functions(dp):
@@ -464,7 +499,7 @@ def main():
     n, old = write_functions(a.datapack)
     msg = f'라이덴의 효과: 함수 {n} (낡은 것 {old} 지움), 효과 {len(api.FX)}, 소리 {len(api.SOUNDS)} + 음 {len(api.NOTES)}'
     if not a.skip_rp:
-        msg += f', 글자 {write_resources(a.resourcepack)} ({api.FONT})'
+        msg += f'. 리소스팩: {write_resources(a.resourcepack)}'
     if not (T._SRC[0] or api.track()):
         msg += '. 창의 자리 표가 아직 없다: 궤적은 비어 있다'
     print(msg)

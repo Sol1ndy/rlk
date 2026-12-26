@@ -5,5 +5,5 @@ execute store result score #opY1 fl run data get entity @s Rotation[0] 100
 execute store result score #opX1 fl run data get entity @s Rotation[1] 100
 execute if score #opW fl matches 1 run scoreboard players operation #opY0 fl = #opY1 fl
 execute if score #opW fl matches 1 run scoreboard players operation #opX0 fl = #opX1 fl
-execute if score #opW fl matches ..99 if score #opY0 fl = #opY1 fl if score #opX0 fl = #opX1 fl unless predicate rlk:in_f unless predicate rlk:in_b unless predicate rlk:in_l unless predicate rlk:in_r unless predicate rlk:in_jump unless predicate rlk:in_sneak run return 0
+execute if score #opW fl matches ..99 if score #opY0 fl = #opY1 fl if score #opX0 fl = #opX1 fl unless predicate rlk:in_f unless predicate rlk:in_b unless predicate rlk:in_l unless predicate rlk:in_r if score #kJ view matches 0 if score #kN view matches 0 run return 0
 function rlk:flow/op/a

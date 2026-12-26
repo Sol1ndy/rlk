@@ -7,7 +7,7 @@ scoreboard players set #skd rdm 0
 execute if score #kdm rdm matches 1.. run function rlk:boss/raiden/core/kd/path
 execute if score #kd rdm matches 68 run function rlk:boss/raiden/rig/play/down
 execute if score #kd rdm matches 68.. run scoreboard players remove #kd rdm 1
-execute if score #kd rdm matches ..0 if score @s grgT matches 21..88 unless score @s rdRigC matches 33 run function rlk:boss/raiden/rig/play/grog
+execute if score #kd rdm matches ..0 if score @s grgT matches 21..88 unless score @s rdRigC matches 32 run function rlk:boss/raiden/rig/play/grog
 execute if score @s grgT matches 20 if score #kd rdm matches ..0 run function rlk:boss/raiden/rig/play/grog_out
 execute if score @s grgT matches 20 if score #kd rdm matches 1.. run function rlk:boss/raiden/rig/play/rise
 # 자루로 짚고 무릎이 꺾이고 다시 일어서는 물과 소리

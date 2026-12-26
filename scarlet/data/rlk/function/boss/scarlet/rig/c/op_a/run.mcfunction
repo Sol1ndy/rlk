@@ -7,8 +7,7 @@ execute if score @s hrRigT matches ..31 run return run function rlk:boss/scarlet
 execute if score @s hrRigT matches ..39 run return run function rlk:boss/scarlet/rig/c/op_a/b/32_39
 execute if score @s hrRigT matches ..47 run return run function rlk:boss/scarlet/rig/c/op_a/b/40_47
 execute if score @s hrRigT matches ..55 run return run function rlk:boss/scarlet/rig/c/op_a/b/48_55
-execute if score @s hrRigT matches ..67 run return run function rlk:boss/scarlet/rig/c/op_a/b/56_67
-execute if score @s hrRigT matches ..75 run return run function rlk:boss/scarlet/rig/c/op_a/b/68_75
-execute if score @s hrRigT matches ..83 run return run function rlk:boss/scarlet/rig/c/op_a/b/76_83
-execute if score @s hrRigT matches ..92 run return run function rlk:boss/scarlet/rig/c/op_a/b/84_92
-execute if score @s hrRigT matches ..99 run return run function rlk:boss/scarlet/rig/c/op_a/b/99_99
+execute if score @s hrRigT matches ..63 run return run function rlk:boss/scarlet/rig/c/op_a/b/56_63
+execute if score @s hrRigT matches ..71 run return run function rlk:boss/scarlet/rig/c/op_a/b/64_71
+execute if score @s hrRigT matches ..79 run return run function rlk:boss/scarlet/rig/c/op_a/b/72_79
+execute if score @s hrRigT matches ..88 run return run function rlk:boss/scarlet/rig/c/op_a/b/80_88

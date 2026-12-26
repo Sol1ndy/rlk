@@ -5,5 +5,5 @@ summon minecraft:text_display ~ ~ ~ {Tags:["rlk_sk_fx","rlk_skf_t","rlk_skg0","r
 summon minecraft:text_display ^-0.33 ^0.67 ^-0.37 {Tags:["rlk_sk_fx","rlk_skg0","rlk_skk0"],billboard:"center",teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]},transformation:{translation:[-0.0073f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.5833f,0.5833f,0.5833f],right_rotation:[0f,0f,0f,1f]}}
 tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
-playsound minecraft:entity.player.attack.sweep player @a[tag=player] ~ ~1 ~ 0.3 1.8
-playsound minecraft:entity.lightning_bolt.impact player @a[tag=player] ~ ~1 ~ 0.12 2
+playsound minecraft:entity.player.attack.sweep player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.3 1.8
+playsound minecraft:entity.lightning_bolt.impact player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.12 2

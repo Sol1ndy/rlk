@@ -3,3 +3,7 @@ execute if score #ph rdm matches 0 run function rlk:boss/raiden/core/intro/done
 execute if score #ph rdm matches 1 run function rlk:boss/raiden/core/fight
 execute if score #ph rdm matches 2 run function rlk:boss/raiden/core/yield/tick
 function rlk:boss/raiden/rig/tick
+execute if score #pat rdm matches 1.. run scoreboard players set #mbQk mb 1
+execute if score #bk rdm matches 1.. if score #mbQk mb matches 1 run scoreboard players set #mbQk mb 2
+execute if score #pat rdm matches 8 if score #pt rdm matches 16..29 if score #qk opt matches 17.. run scoreboard players set #mbQk mb 0
+execute if score #pat rdm matches 62 if score #pt rdm matches 16..28 if score #qk opt matches 9.. run scoreboard players set #mbQk mb 0

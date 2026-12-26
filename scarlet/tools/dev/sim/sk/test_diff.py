@@ -1,17 +1,18 @@
-"""test_diff.py [<pack>] [static] [derive] [taken] [fail] [windows] [dealt] [energy] [heal] [kd] [near]: 난이도 넷(diff/apply · diff/set)과 거기서 나오는 모든 수(README 3.4절 · 7절 게이트 8).
-받는 피해 · 주는 피해 · 연격 실패 · 패링과 닷지의 창 · 패링 도우미 소리 · 평타 2타의 에너지 · 템페스트의 회복 · 넉다운 뒤의 스페이스바. 팩은 읽기만 한다. 이름을 붙이면 그 부분만 돈다(서로 기대지 않는다).
+"""test_diff.py [<pack>] [static] [hover] [derive] [taken] [fail] [windows] [dealt] [energy] [heal] [kd] [quick] [near]: 난이도 넷(diff/apply · diff/set)과 거기서 나오는 모든 수(README 3.4절 · 7절 게이트 8).
+설정의 설명 글 · 받는 피해 · 주는 피해 · 연격 실패 · 패링과 닷지의 창 · 패링 도우미 소리 · 평타의 에너지 · 템페스트의 회복 · 넉다운 뒤의 스페이스바 · 보스 패턴의 빠르기.
+quick 말고는 모두 패턴을 표의 틱으로 돌린다(level 이 #qk opt 를 0으로 둔다). 팩은 읽기만 한다. 이름을 붙이면 그 부분만 돈다(서로 기대지 않는다).
 near = 홍련의 진짜 공격(a1)에 맞춘 닷지와 F 를 누른 틱마다: 몇 분 걸린다."""
 import re, time
 from full import *
-T0 = time.process_time(); OK = []; FN = DP / 'data/rlk/function'; PARTS = sys.argv[2:] or ['static', 'derive', 'taken', 'fail', 'windows', 'dealt', 'energy', 'heal', 'kd']
+T0 = time.process_time(); OK = []; FN = DP / 'data/rlk/function'; PARTS = sys.argv[2:] or ['static', 'hover', 'derive', 'taken', 'fail', 'windows', 'dealt', 'energy', 'heal', 'kd', 'quick']
 def ck(n, ok, i=''): OK.append(bool(ok)); print('ok  ' if ok else 'FAIL', n, i if not ok else '', flush=True)
 def src(f): return (FN / (f + '.mcfunction')).read_text(encoding='utf-8')
 def code(f): return [l for l in src(f).split('\n') if l.strip() and l[0] != '#']
 NAME = {0: 'easy', 1: 'normal', 2: 'hard', 3: 'extreme'}
-IN, OUT, FAIL, WIN = {0: 160, 1: 228, 2: 274, 3: 296}, {0: 130, 1: 100, 2: 100, 3: 100}, {0: 630, 1: 900, 2: 1080, 3: 1170}, {0: 4, 1: 4, 2: 3, 3: 3}          # taken % · dealt % · the failed gauntlet (per mille of the health) · the perfect window (ticks); tier 2 ends 3 later, tier 1 and the loose dodge 4 after that
+IN, OUT, FAIL, WIN = {0: 160, 1: 228, 2: 274, 3: 296}, {0: 130, 1: 100, 2: 100, 3: 100}, {0: 630, 1: 900, 2: 1080, 3: 1170}, {0: 4, 1: 4, 2: 3, 3: 3}; QK = {0: 10, 1: 10, 2: 10, 3: 21}          # QK: her patterns so many % faster than their tables; taken % · dealt % · the failed gauntlet (per mille of the health) · the perfect window (ticks); tier 2 ends 3 later, tier 1 and the loose dodge 4 after that
 
 if 'static' in PARTS:
-    own = {'#stIn tmp', '#stOut tmp', '#parW3 tmp', '#parW2 tmp', '#parW1 tmp', '#dgPW tmp', '#dgLW tmp', '#lvIn opt', '#lvOut opt', '#cue opt', '#en2 opt'}; bad = {}
+    own = {'#stIn tmp', '#stOut tmp', '#parW3 tmp', '#parW2 tmp', '#parW1 tmp', '#dgPW tmp', '#dgLW tmp', '#lvIn opt', '#lvOut opt', '#cue opt', '#qk opt'}; bad = {}
     for p in FN.rglob('*.mcfunction'):
         f = p.relative_to(FN).as_posix()[:-11]
         for m in re.finditer(r'^[^#\n]*scoreboard players (?:set|add|remove|reset|operation) (#\w+ \w+)', p.read_text(encoding='utf-8'), re.M):
@@ -21,6 +22,14 @@ if 'static' in PARTS:
     ck('load: the objective, the constant 100, diff/apply, then the skills', None not in i.values() and list(i.values()) == sorted(i.values()), i)
     bad = sorted(p.relative_to(FN).as_posix() for p in FN.rglob('*.mcfunction') if re.search(r'objectives remove opt$|players reset \*( opt)?$', p.read_text(encoding='utf-8'), re.M)); ck('only uninstall takes the objective away', bad == ['uninstall.mcfunction'], bad)
     cue = code('boss/scarlet/fx/snd/parry_cue'); ck('the helper sound: one line, on the easy level only', len(cue) == 1 and cue[0].startswith('execute if score #cue opt matches 1 run playsound '), cue)
+
+if 'hover' in PARTS:
+    l = code('settings/lv_say'); tip = {m[1]: (m[2], m[3].split('\\n')) for m in re.finditer(r'\{text:"([^"]+)",color:"\$\((n\d)\)",click_event:\{action:"run_command",command:"/trigger rlkSet set \d"\},hover_event:\{action:"show_text",value:\{text:"([^"]+)"', l[0])}
+    pct = lambda v: f'{v - 100:+d}%'; back = {n: round(IN[n] * 100 / IN[1]) for n in NAME}
+    want = {'쉬움': ('n0', [f'받는 피해 {pct(back[0])}', f'주는 피해 {pct(OUT[0])}', '패링 도우미 소리']), '보통': ('n1', ['기본 난이도']), '어려움': ('n2', [f'받는 피해 {pct(back[2])}', '패링 · 닷지 판정 1틱 더 빡빡함']),
+            '극한': ('n3', [f'받는 피해 {pct(back[3])}', '패링 · 닷지 판정 1틱 더 빡빡함', f'보스 패턴 속도 {pct(round((100 + QK[3]) * 100 / (100 + QK[1])))}'])}
+    ck('the settings line: one line, a description over each of the four names, with the numbers of diff/apply', len(l) == 1 and tip == want, tip)
+    red = [re.search(r'lv opt matches (\d) run data modify storage rlk:skin lv\.n(\d) set from storage rlk:skin lv\.r$', x) for x in code('settings/lv')]; ck('the present one is red', [m.groups() for m in red if m] == [(str(k), str(k)) for k in range(4)], code('settings/lv'))
 
 s, pl = begin(); me = ('e', pl.id)
 def ctx(e=None): e = e or pl; return Ctx(e, tuple(e.pos), tuple(e.rot))
@@ -35,7 +44,9 @@ def call(fid, c, macro=None):          # every hit of hers that lands: (damage b
     if fid != 'rlk:combat/apply' or c.ex is not H.body_of(s): return _call(fid, c, macro)
     h, d = B('mhpC'), T('#dmg'); r = _call(fid, c, macro); HITS.append((d, h - B('mhpC'))); return r
 s.call = call
-def level(n): s.call('rlk:diff/set', C0, {'n': n})
+def level(n, quick=False):
+    s.call('rlk:diff/set', C0, {'n': n})
+    if not quick: s.setsc('#qk', 'opt', 0)          # the ticks of the tables
 CR = [0]
 def ready(dist=2.6, be=32, bu=0, wait=45):
     s.call('rlk:player/sk/cut', ctx()); H.place_player(s, 880.5, 8.5 + dist); H.place_body(s, 880.5, 8.5); pl.rot = [180.0, 0.0]; P('curHealth', 268); P('dashInvT', 0); B('mhpC', B('mhpM'))
@@ -53,11 +64,11 @@ def quiet():
     for k in ('#btInv', '#btK'): s.setsc(k, 'cb', 0)
 
 if 'derive' in PARTS:
-    def got(): return [T(k) for k in ('#stIn', '#stOut', '#parW3', '#parW2', '#parW1', '#dgPW', '#dgLW')] + [s.sc(k, 'opt') for k in ('#lv', '#cue', '#en2')]
-    def want(n): w = WIN[n]; return [IN[n], OUT[n], w, w + 3, w + 7, w, w + 4, n, int(n == 0), int(n != 3)]
-    for n in NAME: level(n); ck(f'{NAME[n]}: the numbers', got() == want(n), (got(), want(n)))
+    def got(): return [T(k) for k in ('#stIn', '#stOut', '#parW3', '#parW2', '#parW1', '#dgPW', '#dgLW')] + [s.sc(k, 'opt') for k in ('#lv', '#cue', '#qk')]
+    def want(n): w = WIN[n]; return [IN[n], OUT[n], w, w + 3, w + 7, w, w + 4, n, int(n == 0), QK[n]]
+    for n in NAME: level(n, True); ck(f'{NAME[n]}: the numbers', got() == want(n), (got(), want(n)))
     for v in (-1, 4, 99): s.setsc('#lv', 'opt', v); s.call('rlk:diff/apply', C0); ck(f'a level that is none ({v}) becomes normal', got() == want(1), got())
-    for n in (3, 0, 2, 2, 1, 1): level(n)
+    for n in (3, 0, 2, 2, 1, 1): level(n, True)
     ck('back and forth, and the same one twice: the same numbers', got() == want(1), got())
     snd = []
     for n in NAME: level(n); s.sounds.clear(); [s.cmd(split(l), ctx()) for l in code('boss/scarlet/fx/snd/parry_cue')]; snd.append(len(s.sounds))
@@ -127,7 +138,7 @@ if 'dealt' in PARTS:
 if 'energy' in PARTS:
     r = []
     for n in NAME: level(n); ready(1.8, be=0); o = run(27, lambda k: dict(lc=True)); r.append((o[-1]['be'], len(HITS)))
-    ck('one combo of four: 2 beta squares, 1 on extreme (the 4th hit only)', r == [(2, 4)] * 3 + [(1, 4)], r)
+    ck('one combo of four: 2 beta squares everywhere (the 2nd and the 4th hit)', r == [(2, 4)] * 4, r)
     r = []
     for n in NAME: level(n); ready(be=0); s.call('rlk:player/en/pp', ctx()); r.append(sk('#be'))
     ck('a perfect parry: 2 beta squares everywhere', r == [2] * 4, r)
@@ -148,6 +159,40 @@ if 'kd' in PARTS:
         r[p] = (up, next((k + 1 for k, x in enumerate(o) if x['kd'] == 0), None), next((k + 1 for k, x in enumerate(o[:up or 200]) if x['inv'] == 0), None))
     ck('Space after a knockdown: from tick 16 on (14 before 12-24g), a press from tick 7 on is kept', {p: r[p][:2] for p in r if isinstance(p, int)} == {6: (None, None), **{p: (max(16, p), max(16, p) + 13) for p in (7, 10, 14, 15, 16, 17, 23)}}, r)
     ck('held: up at 16, not one tick without protection; never pressed: protected to 16, up slowly after 100 ticks', r['hold'] == (16, 29, None) and r[None] == (None, 148, 17), r)
+
+if 'quick' in PARTS:
+    PT = lambda: H.hr(s, '#pt') or 0; HZ = []; _c2 = s.call
+    def c2(fid, c, macro=None):
+        if fid == 'rlk:mboss/hurt' and (H.hr(s, '#pat') or 0): HZ.append((s.t, PT()))
+        return _c2(fid, c, macro)
+    s.call = c2
+    def play(n, q, pid, limit=260):          # one pattern of hers: (ticks to its end, [(tick, pattern tick)], [(tick, pattern tick) of each blow])
+        level(n, q); ready(2.6, wait=60); H.start_pattern(s, pid); HZ.clear(); t0 = s.t; rows = []
+        for _ in range(limit):
+            tick(s); P('curHealth', 268)
+            if (H.hr(s, '#pat') or 0) == 0: break
+            rows.append((s.t - t0, PT()))
+        return s.t - t0, rows, [(t - t0, k) for t, k in HZ]
+    for pid, nm in ((1, 'a1'), (3, 'a3'), (9, 'd4'), (10, 'tri'), (11, 'rings'), (18, 'q')):          # q: she is hidden for a while
+        slow, r0, h0 = play(1, False, pid); ck(f'{nm}: the ticks of its table: one step each', {b[1] - a[1] for a, b in zip(r0, r0[1:])} == {1} and h0, (slow, h0))
+        for n in (1, 3):
+            f = 1 + QK[n] / 100; fast, r, h = play(n, True, pid); d = [b[1] - a[1] for a, b in zip(r, r[1:])]
+            ck(f'{nm}, {NAME[n]}: {slow} ticks in {fast} (x {f:.2f}), never more than two steps in a tick', set(d) == {1, 2} and abs(fast - slow / f) <= 1.5 and abs(sum(x == 2 for x in d) - fast * QK[n] / 100) <= 1.5, (slow, fast, d))
+            ck(f'{nm}, {NAME[n]}: the same blows at the same ticks of the pattern, each earlier in the same ratio', [k for _, k in h] == [k for _, k in h0] and all(abs(b - a / f) <= 1.1 for (a, _), (b, _) in zip(h0, h)), (h0, h))
+    ready(wait=2); level(3, True); t = [s.sc('#clk', 'hr')]
+    for _ in range(40): tick(s); t.append(s.sc('#clk', 'hr'))
+    ck('resting: one step a tick', {b - a for a, b in zip(t, t[1:])} == {1}, t)
+    at = play(1, False, 1)[2][0][1]; out = []
+    for a in range(0, 4):          # F so many ticks before the blow: a perfect parry on extreme, then the world stands still in the pose of the contact
+        level(3, True); ready(2.6, wait=60); H.start_pattern(s, 1); seen = []; held = False
+        for _ in range(60):
+            f = PT() + 1 >= at - a and not held; held = held or f; tick(s, f=f); seen.append((PT(), s.sc('#btK', 'cb') or 0))
+            if seen[-1][1]: break
+        hold = []
+        for _ in range(4): tick(s); hold.append(PT())
+        out.append((seen[-1][0], sorted(set(hold)), seen[-1][1]))
+    ck('a perfect parry: no second step in its tick, the clock stands at the blow', sum(x[2] == 1 for x in out) >= 2 and all(x[:2] == (at, [at]) for x in out if x[2] == 1), out)
+    s.call = _c2; level(1)
 
 if 'near' in PARTS:
     for n in NAME:

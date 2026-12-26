@@ -2,5 +2,5 @@
 # 쿼드러플렛의 착지(14): 앞발과 끌리는 뒷발이 미끄러지며 일으키는 먼지.
 summon minecraft:text_display ^-0.16 ^0.3 ^0.85 {Tags:["rlk_sk_fx","rlk_skg3","rlk_skk27"],billboard:"center",teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,text:{text:"",extra:[{text:"",font:"rlk:skfx",color:"#FFFFFF"}]},transformation:{translation:[-0.0047f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.375f,0.375f,0.375f],right_rotation:[0f,0f,0f,1f]}}
 summon minecraft:text_display ^0.14 ^0.28 ^-0.25 {Tags:["rlk_sk_fx","rlk_skg3","rlk_skk28"],billboard:"center",teleport_duration:0,background:0,text_opacity:-2b,shadow:0b,see_through:0b,line_width:1000,brightness:{sky:15,block:15},view_range:2f,text:{text:""},transformation:{translation:[-0.0042f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.3333f,0.3333f,0.3333f],right_rotation:[0f,0f,0f,1f]}}
-playsound minecraft:entity.breeze.slide player @a[tag=player] ~ ~1 ~ 0.35 1.2
-playsound minecraft:block.grass.step player @a[tag=player] ~ ~1 ~ 0.5 0.7
+playsound minecraft:entity.breeze.slide player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.35 1.2
+playsound minecraft:block.grass.step player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.5 0.7

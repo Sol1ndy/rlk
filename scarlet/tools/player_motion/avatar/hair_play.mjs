@@ -2,7 +2,7 @@
 // world while the clip plays.
 import {BACK, RUN} from './moves.mjs';
 import {hang, hangLoop, chain} from '../hair.mjs';
-import {add, lerp} from '../../mboss_rig_math.mjs';
+import {add, lerp, slerp} from '../../mboss_rig_math.mjs';
 
 // What the game does with her body while a clip plays (player/sk/**, player/kd, player/dodge): [from tick, ticks, blocks forward, up, to her left]. Her poses stay over one spot. The four
 // cuts have a table of their own (moves.mjs STEP).
@@ -11,13 +11,19 @@ const WAYS = {
   sk1: [[5, 2, .3], [15, 3, 1.2]], sk1b: [[5, 9, 1.08], [14, 3, .24]], sk2: [[11, 2, .6]], sk2b: [[9, 2, .4]], sk3: [[9, 3, .8]], sk3c: [[15, 5, 2.4], [33, 3, .8]],
   kd_fall: [[0, 8, -2.2]], bu2: [[4, 9, 2.6, 5], [26, 8, 1.6, -5]]};
 // a clip that mostly follows another one: [clip, tick]; any other begins half way between standing and running
-const AFTER = {physical_2: ['physical_1', 6], physical_3: ['physical_2', 6], physical_4: ['physical_3', 7], guard_hit: ['guard', 4], pparry: ['guard', 2],
+const AFTER = {physical_2: ['physical_1', 6], physical_3: ['physical_2', 6], physical_4: ['physical_3', 7], guard_hit: ['guard', 4], pparry: ['guard', 2], guard_hold: ['guard', 9], guard_down: ['guard_hold', 30],
   sk1b: ['sk1', 21], sk2b: ['sk2', 19], sk3c: ['sk3', 7], sk4b: ['sk4', 18], kd_lie: ['kd_fall', 14], kd_up: ['kd_lie', 0], kd_kip: ['kd_lie', 0]};
 const LIVELY = [3, 1.5];                                 // she keeps her head so still in a run that the tail behind it would be a board: hangLoop
 export const FALL = 24, INTO = 5;                        // ticks in which the hair comes to rest when she stops (a multiple of 4), and those in which she goes over into the stance
 
 const path = way => t => ({way: way.reduce((p, [a, n, f = 0, u = 0, l = 0]) => { const k = Math.max(0, Math.min(1, (t - a + 1) / n)); return add(p, [l * k, u * k, -f * k]); }, [0, 0, 0])});
 
+// A clip that goes round from its tick `from` on: the hair of a round that closes, and the ticks before it go over into that.
+function round(list, from, speed) {
+  const ring = list.slice(from + 1);
+  hangLoop(ring, {speed, rounds: 4});
+  for (let t = 0; t <= from; t++) { const {pose} = list[t], u = t / from, k = u * u * (3 - 2 * u); pose.hair = chain(pose, pose.hair.map((l, j) => slerp(l.q, ring[ring.length - 1 - from + t].pose.hair[j].q, k))); }
+}
 // clips: {name: clip}; defs: their lines in the runtime's table; flying: the cuts off the ground; L, turns: moves.mjs locomotion and turns
 export function hairOfPlay({clips, defs, flying, L, turns}) {
   // ---- the gait ----
@@ -39,7 +45,7 @@ export function hairOfPlay({clips, defs, flying, L, turns}) {
   }
   // ---- the clips ----
   const kept = {};
-  for (const {name, blend, weapon, split} of defs) {
+  for (const {name, blend, weapon, split, loop} of defs) {
     const clip = clips[name], {step, gone} = clip, from = AFTER[name], start = from ? kept[from[0]][from[1]] : weapon === 'sheathe' ? S.stand : weapon === 'keep' ? S.half_s : S.half;
     const back = weapon === 'keep' ? BACK : weapon === 'sheathe' ? t => (t >= clip.attach ? BACK : null) : null, keep = Object.values(AFTER).filter(a => a[0] === name).map(a => a[1]);
     const sheet = (list, way) => hang(list, {start, blend, back, way, keep, cuts: gone ? [gone[1] + 1] : []});
@@ -47,5 +53,6 @@ export function hairOfPlay({clips, defs, flying, L, turns}) {
     // a cut changes between its sheets on any tick (it leaves the ground, its step is over): the same swing in all of them
     if (step) for (const list of [...(clip.far || []), flying[name].upper]) list.forEach(({pose}, t) => { pose.hair = chain(pose, clip.frames[t].pose.hair.map(l => l.q)); });
     else if (split) sheet(clip.upper, t => ({way: [0, 0, -RUN.speed / 2 * (t + 1)]}));
+    if (loop > 1) { round(clip.frames, loop, 0); round(clip.upper, loop, RUN.speed / 2); }
   }
 }

@@ -41,6 +41,6 @@ if not os.path.exists(G + '/options.txt') or len(sys.argv) > 2:
     dv = json.loads(zipfile.ZipFile(R + '/client.jar').read('version.json'))['world_version']  # 없으면 옛 형식으로 읽혀 설정이 버려진다
     open(G + '/options.txt', 'w').write('\n'.join([f'version:{dv}', 'lang:ko_kr', 'guiScale:2', 'renderDistance:12', 'maxFps:120', 'enableVsync:false', 'pauseOnLostFocus:false', 'tutorialStep:none',
         'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'onboardAccessibility:false', 'soundCategory_master:0.0', 'narrator:0', 'resourcePacks:' + json.dumps(packs),
-        'key_key.sprint:key.keyboard.left.alt', 'key_key.drop:key.keyboard.left.shift', 'key_key.swapOffhand:key.keyboard.f', 'key_key.sneak:key.keyboard.left.control', 'key_key.inventory:key.keyboard.unknown',
+        'key_key.sprint:key.keyboard.left.alt', 'key_key.drop:key.keyboard.left.shift', 'key_key.swapOffhand:key.keyboard.f', 'key_key.jump:key.keyboard.f', 'key_key.sneak:key.keyboard.space', 'key_key.inventory:key.keyboard.unknown',
         'key_key.hotbar.1:key.mouse.right', 'key_key.hotbar.2:key.keyboard.left.alt', 'key_key.hotbar.8:key.keyboard.2', 'key_key.hotbar.9:key.keyboard.1']) + '\n')
 print(V, 'libraries', len(libs), 'assets', len(obs), 'packs', packs)

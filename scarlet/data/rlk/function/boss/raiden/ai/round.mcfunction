@@ -1,0 +1,6 @@
+# 둘레에 있는 틱(@s = 몸): 돌거나, 서서 기다린다. 서 있다가 줄에서 25도 안으로 들어오거나(카메라가 따라왔다) 55도 넘게 벌어지면 다시 돈다
+execute if score #mv rdm matches 1 run return run function rlk:boss/raiden/ai/r/left
+execute if score #mv rdm matches 2 run return run function rlk:boss/raiden/ai/r/right
+execute at @s facing entity @e[tag=rlk_body,limit=1] feet rotated ~ 0 positioned ^ ^ ^10 rotated as @a[tag=player,limit=1] rotated ~145 0 positioned ^ ^ ^10 if entity @s[distance=..14.142] at @s facing entity @e[tag=rlk_body,limit=1] feet rotated ~ 0 positioned ^ ^ ^10 rotated as @a[tag=player,limit=1] rotated ~90 0 positioned ^ ^ ^10 if entity @s[distance=..14.142] run return run function rlk:boss/raiden/ai/m/2
+execute at @s facing entity @e[tag=rlk_body,limit=1] feet rotated ~ 0 positioned ^ ^ ^10 rotated as @a[tag=player,limit=1] rotated ~-145 0 positioned ^ ^ ^10 if entity @s[distance=..14.142] run return run function rlk:boss/raiden/ai/m/1
+execute at @s facing entity @e[tag=rlk_body,limit=1] feet rotated ~ 0 positioned ^ ^ ^10 rotated as @a[tag=player,limit=1] rotated ~65 0 positioned ^ ^ ^10 if entity @s[distance=..14.142] at @s facing entity @e[tag=rlk_body,limit=1] feet rotated ~ 0 positioned ^ ^ ^10 rotated as @a[tag=player,limit=1] rotated ~-65 0 positioned ^ ^ ^10 if entity @s[distance=..14.142] run function rlk:boss/raiden/ai/side

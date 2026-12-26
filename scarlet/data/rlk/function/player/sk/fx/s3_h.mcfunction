@@ -11,8 +11,8 @@ tp @e[type=minecraft:text_display,tag=rlk_skf_t] ~ ~ ~ ~ 0
 tag @e[type=minecraft:text_display,tag=rlk_skf_t] remove rlk_skf_t
 execute as @e[type=minecraft:text_display,tag=rlk_skf_l] at @s unless entity @s[x=880,y=201,z=8,distance=..36] run tp @s ~ ~-0.58 ~
 tag @e[type=minecraft:text_display,tag=rlk_skf_l] remove rlk_skf_l
-playsound minecraft:entity.player.attack.strong player @a[tag=player] ~ ~1 ~ 1.3 0.95
-playsound minecraft:entity.ravager.step player @a[tag=player] ~ ~1 ~ 0.45 1
-playsound minecraft:block.anvil.land player @a[tag=player] ~ ~1 ~ 0.5 1.2
-playsound minecraft:item.trident.riptide_2 player @a[tag=player] ~ ~1 ~ 0.35 1.8
-playsound minecraft:entity.lightning_bolt.impact player @a[tag=player] ~ ~1 ~ 0.2 1.9
+playsound minecraft:entity.player.attack.strong player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 1.3 0.95
+playsound minecraft:entity.ravager.step player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.45 1
+playsound minecraft:block.anvil.land player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.5 1.2
+playsound minecraft:item.trident.riptide_2 player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.35 1.8
+playsound minecraft:entity.lightning_bolt.impact player @a[tag=player,tag=!rlk_shw] ~ ~1 ~ 0.2 1.9

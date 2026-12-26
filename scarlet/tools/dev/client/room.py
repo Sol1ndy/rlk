@@ -16,10 +16,10 @@ if __name__ == '__main__':
         if time.monotonic() - t > 30: raise SystemExit('사망 공간에 가지 못함')
         time.sleep(.2)
     p0, a0 = pos(), pic(f); bad = 0
-    for n, ks in (('앞', 'w'), ('왼쪽', 'a'), ('뒤', 's'), ('오른쪽', 'd'), ('점프', ['space']), ('닷지', ['Shift_L', 'd']), ('웅크리기 + 앞', ['Control_L', 'w'])):
+    for n, ks in (('앞', 'w'), ('왼쪽', 'a'), ('뒤', 's'), ('오른쪽', 'd'), ('패링', ['f']), ('닷지', ['Shift_L', 'd']), ('점프(웅크리기) + 앞', ['space', 'w'])):
         for k in ks: down(k)
         time.sleep(.5); far = max(abs(a - b) for a, b in zip(pos(), p0)); px = int((abs(pic(f) - a0) > 60).sum()); time.sleep(.3)
         for k in ks: up(k)
-        time.sleep(.4); print(f'{n:<10} 자리 {far:.3f}칸 · 화면 {px}화소'); bad += far > (.04 if len(ks) == 2 and ks[0] == 'Control_L' else 0) or (px > 0 and ks[0] != 'Control_L')
+        time.sleep(.4); print(f'{n:<10} 자리 {far:.3f}칸 · 화면 {px}화소'); bad += far > (.04 if ks[0] == 'space' else 0) or (px > 0 and ks[0] != 'space')
     look(0, 57.6); time.sleep(.6); click(1); time.sleep(3.5)      # 시선이 돈 만큼 포인터가 움직인다(한가운데 = 42도 숙인 시선): 이만큼 숙이면 「돌아가기」 위
     d = score('Bot', 'dthP'), score('Bot', 'dead'); print('「돌아가기」 뒤 dthP · dead', d); sys.exit(bool(bad) or d != (0, 0))

@@ -10,10 +10,11 @@ execute if score #tst rdm matches 5 run return run function rlk:boss/raiden/test
 execute if score #tst rdm matches 6 run return run function rlk:boss/raiden/test/go
 execute if score #tst rdm matches 7 run return run function rlk:boss/raiden/test/go
 execute if score #tst rdm matches 8 run return run function rlk:boss/raiden/test/go
+execute if score #tst rdm matches 9 run return run function rlk:boss/raiden/test/go
+execute if score #tst rdm matches 10 run return run function rlk:boss/raiden/test/go
 execute if score #tst rdm matches 19 run return run function rlk:boss/raiden/test/groggy
 execute if score #tst rdm matches 39 run return run function rlk:boss/raiden/test/kd
 execute if score #tst rdm matches 40 run return run function rlk:boss/raiden/test/skc
-execute if score #tst rdm matches 42 run return run function rlk:boss/raiden/test/go
-execute if score #tst rdm matches 43 run return run function rlk:boss/raiden/test/go
 execute if score #tst rdm matches 60 run return run function rlk:boss/raiden/test/floor
 execute if score #tst rdm matches 62 run return run function rlk:boss/raiden/test/go
+execute if score #tst rdm matches 98 run return run function rlk:boss/raiden/test/blink

@@ -10,9 +10,10 @@
 #                                                                       after editing tools/player_motion/** or the rig builders)
 #   node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>
 #   node tools/build_raiden_rig.mjs --datapack . --resourcepack <RP>   (라이덴 of the fight: models, clips, boss/raiden/rig/**, her manifest and blade track)
+#   node tools/build_raiden_ghost.mjs --datapack . --resourcepack <RP>   (what she leaves behind when she teleports: boss/raiden/ghost/** and its models; reads the clips, after the rig)
 #   node tools/story/poses.mjs                                        (the joints of the scenes' clips, tools/story/poses.json: after the clip files or a rig builder changed)
 #   node tools/raiden/build_raiden.mjs --datapack . --resourcepack <RP>   (the models of 라이덴 and raiden/**: rlk:raiden/show, rlk:raiden/hide)
-# and the RP halves of build_mboss_hr_fx.py / build_bossbar.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py / build_dialogue.py / build_skip.py / build_post_fx.py / build_skin_room.py /
+# and the RP halves of build_mboss_hr_fx.py / build_bossbar.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py / build_dialogue.py / build_skip.py / build_post_fx.py / build_skin_room.py / build_skill_room.py /
 # build_raiden_fx.py / build_story_fx.py / build_story_surf.py (--resourcepack <RP>), build_field_rp.py and field_door_rp.py (the valley's blocks, the gate to 일심정토; --resourcepack <RP>),
 # build_fade.py (paints the pointer with pointer_paint.py: numpy), build_blank_tex.py.
 # Each generator's output goes to one log file, shown only on failure. Log dir: $RLK_REGEN_LOGDIR (default: mktemp in $TMPDIR).
@@ -31,7 +32,7 @@ run tools/build_mboss_core.py
 run tools/build_mboss_arena.py
 run tools/build_mboss_hr_fx.py --skip-rp
 run tools/build_mboss_scarlet.py
-# 라이덴 (tools/mboss_raiden): her effects, then her module (it reads which effects there are). Her rig: node tools/build_raiden_rig.mjs, before both
+# 라이덴 (tools/mboss_raiden): her effects, then her module (it reads which effects there are). Her rig: node tools/build_raiden_rig.mjs and build_raiden_ghost.mjs, before both
 run tools/build_raiden_fx.py --skip-rp
 run tools/build_mboss_raiden.py
 # the story (tools/story): story/fx/** and story/surf/** (datapack only here; fonts, models, pictures and the shader with --resourcepack), then the scenes (they read the rigs: after the node builders)
@@ -56,6 +57,9 @@ run tools/build_skip.py
 run tools/build_skin_room.py
 # the post effects the datapack puts on (/posteffect add ... rlk:<name>): every one is in the registry (the resource-pack half with --resourcepack)
 run tools/build_post_fx.py --check
+# the skill screen in the skins' white room: settings/room/sk/g/** (what the avatar does on each page; the player's scores that are kept: read out of the skills' functions, so after them) and the
+# check of its table and of the numbers it shares with the hand-written commands (the resource-pack half with --resourcepack; needs Pillow)
+run tools/build_skill_room.py
 if ! wait $FPID; then echo "FAILED: tools/build_field.py"; tail -20 "$FLOG"; fail=1; fi; rm -f "$FLOG"
 run tools/check_mboss_pack.py
 tail -1 "$LOG"; rm -f "$LOG"

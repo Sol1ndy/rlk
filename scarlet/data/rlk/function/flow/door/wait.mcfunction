@@ -11,7 +11,7 @@ scoreboard players set #gtN fl 1
 scoreboard players set #kdJ sk 1
 execute unless score #tkA sk matches 1 run function rlk:view/talk/key/space
 # 한 번 뗀 뒤의 누름만 듣는다(뛰면서 온 것 · 장면을 건너뛰려고 누르고 있던 것)
-execute unless predicate rlk:in_jump run return run scoreboard players set #gtA fl 1
+execute if score #kS view matches 0 run return run scoreboard players set #gtA fl 1
 execute unless score #gtA fl matches 1 run return 0
 # 스킬 · 넉다운 · 박자가 끝난 뒤에
 function rlk:settings/may
