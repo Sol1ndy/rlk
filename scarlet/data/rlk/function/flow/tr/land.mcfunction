@@ -17,5 +17,7 @@ execute if entity @s[tag=rlk_fl_ch] run scoreboard players set #cmDmg tmp 20
 scoreboard players set #cmKB tmp 0
 # 작은 적의 타격은 플레이어를 넘어뜨리지 않는다(player/hit_in 이 읽는 세기)
 scoreboard players set #hitStr sk 0
+# 빠르게 일어나기를 배우는 동안(flow/ls/**)만 우두머리의 타격이 넘어뜨린다
+execute if entity @s[tag=rlk_fl_el] if score #lsN fl matches 9 run scoreboard players set #hitStr sk 1
 execute as @a[tag=player,scores={dead=0},limit=1] run function rlk:player/hit_in
 tag @s remove rlk_hc_atk

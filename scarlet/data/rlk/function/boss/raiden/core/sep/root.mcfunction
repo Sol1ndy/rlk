@@ -1,0 +1,26 @@
+# #bx_r = #bx_n 의 제곱근 (400 ~ 3100000, 오차 1 안쪽): 1600 에서 시작하는 뉴턴의 방법
+scoreboard players set #bx_r rdm 1600
+scoreboard players operation #bx_k rdm = #bx_n rdm
+scoreboard players operation #bx_k rdm /= #bx_r rdm
+scoreboard players operation #bx_r rdm += #bx_k rdm
+scoreboard players operation #bx_r rdm /= #c2 rdm
+scoreboard players operation #bx_k rdm = #bx_n rdm
+scoreboard players operation #bx_k rdm /= #bx_r rdm
+scoreboard players operation #bx_r rdm += #bx_k rdm
+scoreboard players operation #bx_r rdm /= #c2 rdm
+scoreboard players operation #bx_k rdm = #bx_n rdm
+scoreboard players operation #bx_k rdm /= #bx_r rdm
+scoreboard players operation #bx_r rdm += #bx_k rdm
+scoreboard players operation #bx_r rdm /= #c2 rdm
+scoreboard players operation #bx_k rdm = #bx_n rdm
+scoreboard players operation #bx_k rdm /= #bx_r rdm
+scoreboard players operation #bx_r rdm += #bx_k rdm
+scoreboard players operation #bx_r rdm /= #c2 rdm
+scoreboard players operation #bx_k rdm = #bx_n rdm
+scoreboard players operation #bx_k rdm /= #bx_r rdm
+scoreboard players operation #bx_r rdm += #bx_k rdm
+scoreboard players operation #bx_r rdm /= #c2 rdm
+scoreboard players operation #bx_k rdm = #bx_n rdm
+scoreboard players operation #bx_k rdm /= #bx_r rdm
+scoreboard players operation #bx_r rdm += #bx_k rdm
+scoreboard players operation #bx_r rdm /= #c2 rdm

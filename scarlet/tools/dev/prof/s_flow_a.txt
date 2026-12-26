@@ -45,6 +45,9 @@ wait 300
 con scoreboard players get #fieldPhase field
 con scoreboard players get #fieldBuilt field
 wait 100
+# (a new world begins with the settings and the opening: past them, to the start of the road)
+con function rlk:flow/test/story {s:4}
+wait 100
 mark built
 con scoreboard players get #fieldBuilt field
 con scoreboard players get #flHold fl

@@ -49,7 +49,8 @@ this file makes what the eye sees:
     room the corners stay as they are (position_tex_color.fsh; nothing else of the game's own screens changes).
   - The chat's last lines stay up for ten seconds over everything else, each on a dark band: over the white room of the skins, which is entered by a click
     in the chat, they looked like a fault. In that room the bands are not drawn (gui.vsh), nor are the two lines of the settings (core/text.vsh knows
-    them by their colours: tools/build_player_hud.py). The line the player types into stays.
+    them by their colours: tools/build_player_hud.py). The line the player types into stays. The same in 일심정토: its first scene follows on a click
+    on one of those lines (flow/op/ask).
   - Nothing here knows the death screen but the room's eye: another room with a fixed eye that looks south can use the same display and player/ptr/**.
   - Without these shaders (a shader mod that replaces core/text) there is neither the still picture nor the pointer; the button still answers to the view.
 Facts of the 26.3 client the shaders rest on (read with javap): the corners are pipeline/vignette, the 256 x 256 picture (210 in its corners, 0 in the
@@ -106,6 +107,7 @@ ROOM_ITEM_FILE = 'assets/rlk/items/fade/room.json'
 ROOM_SIZE = (12.98, 12.98, 8.98)
 ROOM_SLAB = 0.03
 ROOM_MIN, ROOM_MAX = (114, 189, 1), (127, 202, 10)      # the room's inside (player/death/room_build)
+PLANE_MIN, PLANE_MAX = (192, 190, 352), (368, 251, 528) # 일심정토 (rlk:field/sky/tick: the player is in it while it is drawn)
 # The one eye of the room's picture: the player's own (the seat, player/death/seat), looking south, and how high it sees (degrees)
 EYE = (120.5, 196.62, 3.5)
 FOV = 70
@@ -226,9 +228,11 @@ bool rlk_in_room(vec3 camera) {{
     return ProjMat[3][3] == 0.0 && all(greaterThan(camera, {vec(*lo)})) && all(lessThan(camera, {vec(*hi)}));
 }}
 
-// The same for what is drawn on the screen, over the world's picture: is the game's camera in the room?
-bool rlk_screen_in_room() {{
-    return all(greaterThanEqual(CameraBlockPos, ivec3({first}))) && all(lessThanEqual(CameraBlockPos, ivec3({last})));
+// The same for what is drawn on the screen, over the world's picture: is the game's camera in the room, or in 일심정토, where the first scene of the
+// story begins? Both follow on a click on the chat's lines of the settings
+bool rlk_screen_after_settings() {{
+    return all(greaterThanEqual(CameraBlockPos, ivec3({first}))) && all(lessThanEqual(CameraBlockPos, ivec3({last})))
+        || all(greaterThanEqual(CameraBlockPos, ivec3({', '.join(map(str, PLANE_MIN))}))) && all(lessThan(CameraBlockPos, ivec3({', '.join(map(str, PLANE_MAX))})));
 }}
 
 // p: a place seen from that eye, in the world's axes. Its depth goes into the nearer half (1 = near): the picture stands before the room's blocks.
@@ -472,12 +476,14 @@ layout(location = 1) in vec4 Color;
 layout(location = 0) out vec4 vertexColor;
 
 // rlk (tools/build_fade.py): the black band behind a line of the chat and the light mark before it, while the camera is in the room of the death screen and
-// of the skins (ChatComponent: from the screen's left edge, 332 px wide at most, above the lowest 40 px, where the line the player types into lies)
+// of the skins or in 일심정토 (ChatComponent: from the screen's left edge, 332 px wide at most, above the lowest 40 px, where the line the player types
+// into lies)
 bool rlk_chat_band() {{
     bool band = Color.rgb == vec3(0.0) && Position.x < 340.0;
     bool mark = all(lessThan(abs(Color.rgb * 255.0 - 208.0), vec3(0.5))) && Position.x < 2.5;
     return (band || mark) && Position.y < 2.0 / abs(ProjMat[1][1]) - 39.0
-        && all(greaterThanEqual(CameraBlockPos, ivec3({first}))) && all(lessThanEqual(CameraBlockPos, ivec3({last})));
+        && (all(greaterThanEqual(CameraBlockPos, ivec3({first}))) && all(lessThanEqual(CameraBlockPos, ivec3({last})))
+            || all(greaterThanEqual(CameraBlockPos, ivec3({', '.join(map(str, PLANE_MIN))}))) && all(lessThan(CameraBlockPos, ivec3({', '.join(map(str, PLANE_MAX))}))));
 }}
 
 void main() {{

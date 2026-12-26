@@ -7,6 +7,9 @@ execute if score @s dthP matches 5.. run return 0
 function rlk:settings/hush
 execute if score #set tmp matches 10 run return run function rlk:settings/room/start
 execute unless score #set tmp matches 1..4 run return 0
+# 이 세계에서 난이도를 골랐다: 이야기의 처음(flow/op/ask)이 다시 묻지 않는다
+scoreboard players set #opLv opt 1
+scoreboard players set #opW fl 0
 execute if score #set tmp matches 1 run function rlk:diff/set {n:0}
 execute if score #set tmp matches 2 run function rlk:diff/set {n:1}
 execute if score #set tmp matches 3 run function rlk:diff/set {n:2}

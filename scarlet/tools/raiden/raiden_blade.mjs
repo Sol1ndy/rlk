@@ -22,18 +22,22 @@ export function through(P) {
 }
 
 // ---- the lines of the blade ---------------------------------------------------------------------------------------------------------------------------
-const LEAN = through([[0, 2], [.12, 5], [.30, 3], [.50, -5], [.70, -14], [.86, -22], [1, -29]]);            // the way of the back, degrees from upright (- = backwards)
-const WIDTH = through([[0, .300], [.10, .285], [.22, .271], [.38, .306], [.52, .384], [.62, .444], [.68, .460], [.75, .442], [.83, .360], [.90, .240], [.955, .114], [1, 0]]);
-const FINE = 1300, LINE = (() => {
-  const K = [[BL.z0, 0]], T = []; for (let i = 0; i <= FINE; i++) { const t = i / FINE, a = LEAN(t) * D; T.push([Math.cos(a), -Math.sin(a)]); if (i < FINE) { const b = LEAN((i + .5) / FINE) * D, d = BL.L / FINE; K.push([K[i][0] + Math.sin(b) * d, K[i][1] + Math.cos(b) * d]); } }
-  const off = f => K.map((k, i) => { const d = f(i / FINE); return [k[0] + T[i][0] * d, k[1] + T[i][1] * d]; }), E = off(WIDTH);
-  const inn = E.map((_, i) => { const a = E[Math.max(0, i - 8)], b = E[Math.min(FINE, i + 8)], u = unit([b[0] - a[0], b[1] - a[1], 0]); return [-u[1], u[0]]; });   // from the edge into the blade
-  return {K, F: off(() => BL.roof), G: off(() => BL.roof + 2 * TX), E, inn, R: E.map((e, i) => [e[0] + inn[i][0] * BL.bev, e[1] + inn[i][1] * BL.bev])};
-})();
-const on = (L, t) => L[Math.round(clamp(t) * FINE)], at3 = (p, x) => [x, p[1], p[0]];
-// where the ridge meets the roof of the back: [place on the edge line, place on the back line]
-const MEET = (() => { for (let i = FINE; i > 0; i--) { const r = LINE.R[i]; let j = 0, d = 1e9; for (let k = i - 260 > 0 ? i - 260 : 0; k <= FINE; k++) { const q = Math.hypot(LINE.K[k][0] - r[0], LINE.K[k][1] - r[1]); if (q < d) { d = q; j = k; } } const a = LEAN(j / FINE) * D, side = (r[0] - LINE.K[j][0]) * Math.cos(a) - (r[1] - LINE.K[j][1]) * Math.sin(a); if (side >= BL.roof) return [i / FINE, j / FINE]; } })();
-const HR = t => lerp(BL.hr, .022, smooth(MEET[0] - .25, MEET[0], t)), HF = t => lerp(BL.hb, .022, smooth(MEET[1] - .25, MEET[1], t));
+// a shape: L its length along the back; lean: the way of the back, degrees from upright (- = backwards); width; n: into how many facets the edge and the back are cut
+const GREAT = {L: BL.L, lean: [[0, 2], [.12, 5], [.30, 3], [.50, -5], [.70, -14], [.86, -22], [1, -29]], n: [19, 10],
+  width: [[0, .300], [.10, .285], [.22, .271], [.38, .306], [.52, .384], [.62, .444], [.68, .460], [.75, .442], [.83, .360], [.90, .240], [.955, .114], [1, 0]]};
+const FINE = 1300, on = (L, t) => L[Math.round(clamp(t) * FINE)], at3 = (p, x) => [x, p[1], p[0]];
+function lines(shape) {
+  const LEAN = through(shape.lean), WIDTH = through(shape.width), LINE = (() => {
+    const K = [[BL.z0, 0]], T = []; for (let i = 0; i <= FINE; i++) { const t = i / FINE, a = LEAN(t) * D; T.push([Math.cos(a), -Math.sin(a)]); if (i < FINE) { const b = LEAN((i + .5) / FINE) * D, d = shape.L / FINE; K.push([K[i][0] + Math.sin(b) * d, K[i][1] + Math.cos(b) * d]); } }
+    const off = f => K.map((k, i) => { const d = f(i / FINE); return [k[0] + T[i][0] * d, k[1] + T[i][1] * d]; }), E = off(WIDTH);
+    const inn = E.map((_, i) => { const a = E[Math.max(0, i - 8)], b = E[Math.min(FINE, i + 8)], u = unit([b[0] - a[0], b[1] - a[1], 0]); return [-u[1], u[0]]; });   // from the edge into the blade
+    return {K, F: off(() => BL.roof), G: off(() => BL.roof + 2 * TX), E, inn, R: E.map((e, i) => [e[0] + inn[i][0] * BL.bev, e[1] + inn[i][1] * BL.bev])};
+  })();
+  // where the ridge meets the roof of the back: [place on the edge line, place on the back line]
+  const MEET = (() => { for (let i = FINE; i > 0; i--) { const r = LINE.R[i]; let j = 0, d = 1e9; for (let k = i - 260 > 0 ? i - 260 : 0; k <= FINE; k++) { const q = Math.hypot(LINE.K[k][0] - r[0], LINE.K[k][1] - r[1]); if (q < d) { d = q; j = k; } } const a = LEAN(j / FINE) * D, side = (r[0] - LINE.K[j][0]) * Math.cos(a) - (r[1] - LINE.K[j][1]) * Math.sin(a); if (side >= BL.roof) return [i / FINE, j / FINE]; } })();
+  const HR = t => lerp(BL.hr, .022, smooth(MEET[0] - .25, MEET[0], t)), HF = t => lerp(BL.hb, .022, smooth(MEET[1] - .25, MEET[1], t));
+  return {LINE, MEET, HR, HF};
+}
 // stations on a line from 0 to `end` so that every piece turns by the same angle (and none gets too long)
 function stations(L, n, end, straight = 14) {
   const N = Math.round(end * FINE), c = [0]; for (let i = 1; i <= N; i++) { const p = L[Math.max(0, i - 6)], q = L[i - 1], r = L[i], s = L[Math.min(FINE, i + 5)], u = Math.atan2(q[0] - p[0], q[1] - p[1]), v = Math.atan2(s[0] - r[0], s[1] - r[1]); c.push(c.at(-1) + (i > 6 ? Math.abs(v - u) / D / 5 : 0) + straight * Math.hypot(r[0] - q[0], r[1] - q[1])); }
@@ -103,8 +107,8 @@ const steelRoof = c => ({c: dim(mixc(PAL.steel_dk, PAL.steel, c.k === 0 ? 1 : .8
 const steelLip = c => ({c: dim(mixc(PAL.steel_dk, PAL.steel, body(c.s, 0)), 1 + streak(c.s, 0, 23) * .6), m: M.steel, w: 1, h: 0});
 
 // the blade: its root at the origin (y 0, the middle of its width at z 0), the back 2.60 long. Everything below y .06 is meant to stand in a collar
-export function steel({bevel = steelBevel, flat = steelFlat, point = steelBevel, roof = steelRoof, lip = steelLip} = {}) {
-  const m = mesh(PPB), ts = stations(LINE.E, 19, MEET[0]), tk = [...stations(LINE.K, 10, MEET[1]), 1], tip = LINE.K[FINE], pairs = ts.map((t, i) => {
+export function steel({bevel = steelBevel, flat = steelFlat, point = steelBevel, roof = steelRoof, lip = steelLip, shape = GREAT} = {}) {
+  const {LINE, MEET, HR, HF} = lines(shape), m = mesh(PPB), ts = stations(LINE.E, shape.n[0], MEET[0]), tk = [...stations(LINE.K, shape.n[1], MEET[1]), 1], tip = LINE.K[FINE], pairs = ts.map((t, i) => {
     const e = on(LINE.E, t), r = on(LINE.R, t), n = LINE.inn[Math.round(t * FINE)]; if (i === ts.length - 1) return {e, r, f: r, t, tf: MEET[1]}; const c = across(r, n, LINE.F); return {e, r, f: c[0], t, tf: c[1]}; });
   for (const sx of [1, -1]) {
     const o = [sx, 0, 0], q = (p, x) => at3(p, sx * x), n = ts.length - 1; let s = 0, w = 0;

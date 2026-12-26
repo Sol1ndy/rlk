@@ -1,1 +1,4 @@
 # last: the segments running across tick 80, sent two ticks after the snap.
+data merge entity 524c4b4d-4349-4e45-8000-00000000000b {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.38876f,1.80741f,-0.27889f],left_rotation:[0.19748f,-0.16043f,0.20147f,0.94587f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000c {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.611f,1.387f,-0.43336f],left_rotation:[0.17883f,-0.14217f,0.21495f,0.94953f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000d {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.84053f,0.96518f,-0.5726f],left_rotation:[0.2163f,-0.09074f,0.15426f,0.95978f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}

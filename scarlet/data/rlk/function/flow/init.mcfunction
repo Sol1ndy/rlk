@@ -1,6 +1,8 @@
 # 흐름(flow/**) 초기화: rlk:load 가 flow/on_join 줄 바로 앞에서 부른다(멱등). 점수 · 글 표 · 이야기 맵의 세계 규칙 · 맵(처음 한 번 짓기).
 # 진행 점수(목표 fl): #flSt 단계(0 자리에 서기 전, 1 ~ 4 다음 공터, 5 경기장 입구 열림, 6 홍련전, 7 격파) · #flZs 지금 공터(0 기다림, 1 싸움)
 # · #flPl 처음 자리에 섬 · #flHold 맵 짓기 대기 · #flG<n> 관문 n 을 닫아 둠(5 = 경기장 틈) · #flGen 자리 표시 몹 세대.
+# 이야기의 점수: #flSy fl 0 맵을 짓는 중 · 1 설정을 묻는 중 · 2 장면 a · 3 장면 b · 4 길 · 5 장면 d · 6 문 앞에서 SPACE 를 기다림 / 라이덴과의 싸움(단계 6, #flBs 1) ·
+# 8 싸움이 끝나고 문 앞 · 9 문이 걷힘(그 뒤는 이야기가 없던 때와 같다). #opSk · #opLv opt 이 세계에서 스킨 · 난이도를 이미 물었다
 # 엔티티 점수: flTk 수련 검객의 타격 시계 · flGn 그 몹의 세대 · flSd 추격 좀비의 번호(겹쳤을 때 비켜 서는 쪽) · flCt 벤 횟수(차례). 트리거 flRetry(다시 하기: flow/retry).
 scoreboard objectives add fl dummy
 scoreboard objectives add flTk dummy
@@ -25,6 +27,12 @@ gamerule keep_inventory true
 # 평화로움이면 자리 표시 몹(좀비)이 바로 사라진다: 보통으로
 execute store result score #flDf fl run difficulty
 execute if score #flDf fl matches 0 run difficulty normal
+# 이야기가 없던 판에서 하던 세계는 이야기가 끝난 것으로(문은 걷혀 있다)
+execute unless score #flSy fl matches 0.. if score #flPl fl matches 1 run function rlk:flow/op/old
+execute unless score #flSy fl matches 0.. run scoreboard players set #flSy fl 0
+execute unless score #flBs fl matches 0.. run scoreboard players set #flBs fl 0
+execute unless score #cpG fl matches 0.. run scoreboard players set #cpG fl 0
+function rlk:flow/ls/table
 # 진행 점수의 기본값(처음 로드)
 execute unless score #flSt fl matches 0.. run scoreboard players set #flSt fl 0
 execute unless score #flZs fl matches 0.. run scoreboard players set #flZs fl 0
@@ -48,6 +56,8 @@ execute unless data storage rlk:flow cp run data modify storage rlk:flow cp set 
 execute unless score #fieldBuilt field matches 1 unless score #fieldPhase field matches 1..3 run function rlk:field/build/start
 # 이미 지은 맵의 경기장이 옛 판이면 새 판으로 다시 짓는다
 function rlk:flow/arena/renew
+# 일심정토가 아직 없는 세계(앞의 판에서 지었다): 뒤에서 한 번 짓는다(flow/tick)
+execute if score #fieldBuilt field matches 1 unless data storage rlk:mboss built_rd_plane run scoreboard players set #flRp fl 1
 # 지금 공터의 지점(맵 자료가 바뀌었을 수 있으니 다시 읽음) · 관문은 모두 다시 맞춤
 execute if score #flSt fl matches 1..4 run function rlk:flow/zone/load_cur
 function rlk:flow/gate/dirty_all

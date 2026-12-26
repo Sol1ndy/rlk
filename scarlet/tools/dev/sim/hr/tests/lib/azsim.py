@@ -87,9 +87,6 @@ LEAF = {
     'rlk:room/end_setup': [],
     'rlk:room/raiden/layout': ['scoreboard players add #RDLAYOUT azs 1'],
     'rlk:room/raiden/build': ['scoreboard players add #RDBUILD azs 1'],
-    'rlk:boss/raiden/spawn': ['scoreboard players add #RDSPAWN azs 1',
-                              'summon minecraft:marker ~ ~ ~ {Tags:["rlk_zmob","rlk_room","rlk_azs_raiden"]}'],
-    'rlk:boss/raiden/test/won': [],
     'rlk:room/zb_fn': ['scoreboard players add #ZBFN azs 1'],
     # objects: a marker with the object's oact / oarg (the real ones build text and item displays)
     'rlk:room/obj/make_item': ['summon minecraft:marker ~ ~ ~ {Tags:["rlk_obj","rlk_room","rlk_azs_new"]}',

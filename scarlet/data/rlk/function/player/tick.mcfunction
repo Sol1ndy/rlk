@@ -11,7 +11,9 @@ execute unless score @s init matches 1 run function rlk:player/init
 # 바꾸지 않고(MobEffectInstance.update 가 false: 패킷 없음) 없으면 예전과 같은 틱에 다시 준다
 # 경기장과 그 앞길(z 283 의 남쪽 낮 골짜기를 지난 뒤)에서는 끈다: 달밤과 붉은 밤의 빛(타임라인 rlk:arena_sky)이 그대로 보여야 한다. 그 경계는 해가 높은
 # 때라 켜고 꺼도 화면의 밝기가 튀지 않는다
-execute unless entity @s[x=700,y=-64,z=-200,dx=360,dy=448,dz=483] run effect give @s minecraft:night_vision infinite 0 true
+# 일심정토(경기장 rd_plane)에서도 끈다: 제 하늘의 빛이 있다
+execute unless entity @s[x=700,y=-64,z=-200,dx=360,dy=448,dz=483] unless entity @s[x=192,y=190,z=352,dx=175,dy=60,dz=175] run effect give @s minecraft:night_vision infinite 0 true
+execute if entity @s[x=192,y=190,z=352,dx=175,dy=60,dz=175] run effect clear @s minecraft:night_vision
 execute if entity @s[x=700,y=-64,z=-200,dx=360,dy=448,dz=483] run effect clear @s minecraft:night_vision
 
 # 경기장에서는 컷신과 같은 색으로 싸운다

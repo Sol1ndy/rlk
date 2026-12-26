@@ -93,6 +93,7 @@ vec3 rlk_wine(vec3 own, ivec2 p) {
 #endif
 #include <rlk:studio.glsl>
 #include <rlk:raiden.glsl>
+#include <rlk:op_surf.glsl>
 #endif
 
 void main() {
@@ -110,6 +111,19 @@ void main() {
     #endif
 
     #ifndef OIT_ALPHA_ONLY
+    // rlk: the vortex in the gate, a tear in the air (op_surf.glsl). They lie in the world: its fog falls on them
+    if (rlkGone > 60.5 && rlkGone < 63.5) {
+        vec4 c = op_card(Sampler0, rlkAt, rlkPos, rlkUx, rlkUy, rlkPx, rlkPy, rlkGone, rlkWine.y, GameTime * OP_DAY, rlkWine.x);
+        if (c.a < 0.5) discard;
+        fragColor = apply_fog(c, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+        return;
+    }
+    // rlk: the sky and the water of 일심정토 (op_surf.glsl), once more where somebody is mirrored in it (64 + who, rlkWine.yzw = the hip). They have their own mist: of the game's fogs only the one of a blinded player falls on them
+    if (rlkGone > 59.5) {
+        vec3 c = op_place(Sampler0, ivec2(floor(rlkAt)), normalize(rlkPos), op_eye(), GameTime * OP_DAY, rlkWine.x, rlkWine.yzw, rlkGone > 63.5 ? int(rlkGone - 63.5) : -1);
+        fragColor = vec4(mix(FogColor.rgb, c, smoothstep(8.0, 24.0, FogEnvironmentalEnd)), 1.0);
+        return;
+    }
     // rlk: the armour of 라이덴 (raiden.glsl). The marks lie in the lowest bits of the texel: it is read as it is, without any filter
     if (rlkGone > 49.5) {
         vec4 c = rlk_raiden_at(Sampler0, rlkAt, rlkPos, rlkUx, rlkUy, rlkPx, rlkPy, lightMapColor.rgb, rlkWine.x, GameTime * 1200.0);

@@ -25,6 +25,7 @@ scoreboard players set #mbMode mb 0
 execute if data storage rlk:mboss cur{kind:"special"} run scoreboard players set #mbMode mb 1
 execute store result score #mbAr mb run data get storage rlk:mboss cur.ar
 execute if score #mbAr mb matches 5 run scoreboard players set #mbArW10 mb 250
+execute if score #mbAr mb matches 6 run scoreboard players set #mbArW10 mb 250
 scoreboard players set #mbFloor mb 0
 scoreboard players set #mbFloorHit mb 0
 scoreboard players set #mbCine mb 0

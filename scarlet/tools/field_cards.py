@@ -230,5 +230,5 @@ def functions(note, leaf):
         f'execute store result score #fcV field if entity @e[tag={TAG_VER}]',
         f'execute if score #fcN field matches {COUNT} if score #fcV field matches {COUNT} run return 0',
         'function rlk:field/cards/spawn')
-    put('field/cards/kill', '# 카드를 모두 지운다(rlk:uninstall)', f'kill @e[tag={TAG}]')
+    put('field/cards/kill', '# 카드를 모두 지운다(rlk:uninstall). 일심정토로 통하는 문에 서 있는 것도', f'kill @e[tag={TAG}]', 'function rlk:field/door/kill')
     return out

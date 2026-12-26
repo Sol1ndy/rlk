@@ -1,0 +1,3 @@
+# 패턴 3 길어지는 찌르기: 89틱
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t91","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:34b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-0.6589f,1.3724f,2.1183f],left_rotation:[-0.2723f,-0.3366f,-0.322f,0.8419f],scale:[0.1331f,0.1188f,1f],right_rotation:[0f,0f,0f,1f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd",color:"white"}]},start_interpolation:0,interpolation_duration:5,text_opacity:26b,PortalCooldown:96}}}
+function rlk:boss/raiden/fx/e/tr

@@ -1,5 +1,6 @@
 # 흐름 제거(rlk:uninstall): 자리 표시 몹 · 점수 · 저장소 · 대기 칸의 청크 고정, 맵 레인의 고리(하늘 · 짓기) 멈춤. 맵의 블록과 점수 field 는
 # 남긴다(다시 설치하면 다시 짓지 않음). 관문 · 틈은 지금 모양 그대로다.
+function rlk:flow/op/cut
 kill @e[tag=rlk_fl_placeholder]
 function rlk:field/cards/kill
 execute if score #flGf1 fl matches 1 in minecraft:overworld run forceload remove 864 487 872 492
@@ -20,6 +21,8 @@ scoreboard objectives remove flGn
 scoreboard objectives remove flSd
 scoreboard objectives remove flCt
 scoreboard objectives remove flRetry
+data remove storage rlk:flow ls
+data remove storage rlk:flow lc
 data remove storage rlk:flow txt
 data remove storage rlk:flow zc
 data remove storage rlk:flow cp

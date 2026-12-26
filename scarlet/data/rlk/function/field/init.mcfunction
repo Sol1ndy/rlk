@@ -17,5 +17,8 @@ gamerule spawn_wardens false
 weather clear
 execute unless score #fieldSky field matches 0.. run scoreboard players set #fieldSky field 1
 scoreboard players reset #fieldSkyNow field
+# (what the gate to 일심정토 was doing: rlk:field/door/ensure takes it up from what stands there)
+scoreboard players reset #drS field
+scoreboard players reset #drT field
 schedule function rlk:field/sky/tick 1t replace
 function rlk:field/data

@@ -481,12 +481,19 @@ $data merge entity @e[tag=rlk_mshield_new,limit=1] {width:$(w)f,height:$(h)f}
 ''')
 
 w('tp_in', '''
-# @s = player. Into the arena: short blindness hides the jump; the avatar follows.
+# @s = player. Into the arena: short blindness hides the jump; the avatar follows. #tpQ mb 1 (once): without a sign of it, for a scene whose black picture covers it
+execute if score #tpQ mb matches 1 run return run function rlk:mboss/tp_quiet
 effect give @s minecraft:blindness 1 0 true
 function rlk:mboss/tp_start with storage rlk:mboss cur.start
 function rlk:view/sync
 execute at @s run playsound minecraft:entity.enderman.teleport hostile @s ~ ~ ~ 0.6 0.6
 execute at @s run playsound minecraft:block.beacon.activate hostile @s ~ ~ ~ 0.6 0.7
+''')
+w('tp_quiet', '''
+# @s = player. Into the arena under a black picture (mboss/tp_in, #tpQ mb 1): no blindness, no sound.
+scoreboard players reset #tpQ mb
+function rlk:mboss/tp_start with storage rlk:mboss cur.start
+function rlk:view/sync
 ''')
 w('tp_start', '$execute in minecraft:overworld run tp @s $(x) $(y) $(z) $(yaw) $(pitch)')
 
@@ -1849,9 +1856,9 @@ w('cam/text', [
 w('cam/hold', f"""
 # FN-cam, from rlk:tick right after mboss/main while #mbCam mb is 1 (@s = the tagged player): the player watches the
 # live camera (#mbCamId mb 1 = rlk_mb_cam1, 2 = rlk_mb_cam2) in spectator mode.
-# No fight any more (the request outlived it): the request is dropped and the player released.
-execute unless score #mbLive mb matches 1 run scoreboard players set #mbCam mb 0
-execute unless score #mbLive mb matches 1 run return run function rlk:mboss/cam/release
+# No fight any more (the request outlived it): the request is dropped and the player released. Not in a scene of the story (#stCam mb 1: rlk:story/**), which runs without a fight.
+execute unless score #mbLive mb matches 1 unless score #stCam mb matches 1 run scoreboard players set #mbCam mb 0
+execute unless score #mbLive mb matches 1 unless score #stCam mb matches 1 run return run function rlk:mboss/cam/release
 # 개발자 모드에서는 플레이어가 몸이다: 잡지 않고, 잡힌 채로 켰으면 푼다.
 execute if score @s devMode matches 1 run return run function rlk:mboss/cam/release
 # 12-24e: 그 밖에는 요청이 있는 동안 놓지 않는다. 예전에는 아바타나 비추던 카메라가 한 틱만 없어도 여기서 풀었고, 장면은 그 뒤로 다시 잡지 않았다.

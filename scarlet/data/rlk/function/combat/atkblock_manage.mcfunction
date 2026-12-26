@@ -18,10 +18,10 @@ scoreboard players set #has tmp 0
 execute as @e[tag=atkBlock] if score @s intOwner = #mypid tmp run scoreboard players set #has tmp 1
 execute as @e[tag=atkBlock] if score @s intOwner = #mypid tmp unless data entity @s {width:0.32f,height:0.32f} run data merge entity @s {width:0.32f,height:0.32f}
 execute if score #has tmp matches 1 at @s anchored eyes positioned ^ ^ ^0.30 positioned ~ ~-0.16 ~ as @e[tag=atkBlock] if score @s intOwner = #mypid tmp run function rlk:combat/atkblock_follow
-# (서 있는 청크의 엔티티가 읽혀 있을 때만: 먼 순간이동 직후에 만들면 주인을 못 받은 상자가 그 자리에 남는다)
-execute if score #has tmp matches 0 at @s if loaded ~ ~ ~ anchored eyes positioned ^ ^ ^0.30 positioned ~ ~-0.16 ~ run function rlk:combat/atkblock_spawn
+# (놓일 자리의 청크가 읽혀 있을 때만: 먼 순간이동 직후에 만들면 주인을 못 받은 상자가 그 자리에 남는다)
+execute if score #has tmp matches 0 at @s anchored eyes positioned ^ ^ ^0.30 positioned ~ ~-0.16 ~ if loaded ~ ~ ~ run function rlk:combat/atkblock_spawn
 # 예비 실드: 1.4 정육면체를 눈앞 1.60에 배치. 빠른 회전/이동 때 가까운 실드를 빗나가도 잡는다.
 scoreboard players set #hasS tmp 0
 execute as @e[tag=atkStrike] if score @s intOwner = #mypid tmp run scoreboard players set #hasS tmp 1
 execute if score #hasS tmp matches 1 at @s anchored eyes positioned ^ ^ ^1.60 positioned ~ ~-0.70 ~ as @e[tag=atkStrike] if score @s intOwner = #mypid tmp run tp @s ~ ~ ~
-execute if score #hasS tmp matches 0 at @s if loaded ~ ~ ~ anchored eyes positioned ^ ^ ^1.60 positioned ~ ~-0.70 ~ run function rlk:combat/atkstrike_spawn
+execute if score #hasS tmp matches 0 at @s anchored eyes positioned ^ ^ ^1.60 positioned ~ ~-0.70 ~ if loaded ~ ~ ~ run function rlk:combat/atkstrike_spawn

@@ -1155,7 +1155,7 @@ BAND_Y = 207                     # the barrier band reaches y 207 (the stand 201
 DAY_BASE = 96000                 # + time of day (0 sunrise, 6000 noon, 12000 sunset, 18000 midnight)
 SKY_Q = 20                       # the time is set in steps of this many ticks
 SKY_ARENA_Z = 62                 # z <= this: the arena's midnight (its look picks the clock: ARENA_CLOCK)
-ARENA_CLOCK = {'moon': 114000, 'crimson': 306000, 'dark': 498000}   # all new-moon midnight (day 18000, moon 114000)
+ARENA_CLOCK = {'moon': 114000, 'crimson': 306000, 'dark': 498000, 'plane': 690000}   # (plane: 라이덴's 일심정토, tools/mboss_arena_rd_plane.py); all new-moon midnight (day 18000, moon 114000)
 _SKY_TOD = {0: 4500, 1: 6000, 2: 8000, 3: 10000, 4: 11800}          # time of day inside each clearing
 _SKY_DUSK = (95, 13700)          # (z, tod) on the final approach: the sky is night-dark from here on (day timeline 13670)
 

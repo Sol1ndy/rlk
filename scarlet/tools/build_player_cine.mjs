@@ -6,7 +6,8 @@
 //                                   [--cine-debug-clips a,b | all] [--cine-debug-step N]]
 //
 // The avatar's skeleton (transform() of build_player_rig.mjs) at scale 1.0, 11 item displays (the rig's part list), the
-// character's skin and one sword (`cine_sword` = the player rig's `sword` model). The 5
+// character's skin and one sword (`cine_sword` = the player rig's `sword` model); three more for a skin with a ponytail, which
+// is hung on every clip here (tools/player_motion/hair.mjs): nobody who writes a clip has to think of it. The 5
 // clips (cs0, cs1, repel, ending, last) are written as channel tracks in tools/player_motion/cine/clips.mjs and solved by
 // tools/player_motion/cine/lib.mjs; they play on the sequence clock: the module writes its tick into `#cavT cine` and calls
 // char/cine/tick. The whole displacement of a clip (the manifest's `shift`) is inside the display transforms: the entities
@@ -14,7 +15,7 @@
 //
 // Writes (owned, rebuilt from scratch on every run)
 //   DP  data/rlk/function/char/cine/**            spawn, play {clip}, tick, face {yaw}, stop + the compiled clips
-//   RP  assets/rlk/textures/skin/<k>.png         the skins of tools/player_motion/cine/skin/skins.json (k = rapi, 2b, eve), copied from beside it
+//   RP  assets/rlk/textures/skin/<k>.png         the skins of tools/player_motion/cine/skin/skins.json (k = rapi, 2b, eve), from beside it, the hair and the hairpin painted in
 //       assets/rlk/{models/item,items}/player_motion/<k>/<part>.json   and items/player_motion/<k>/figure.json (bodyModels())
 //       assets/rlk/items/player_motion/weapons/cine_sword.json   (the `sword` model: 0 new atlas px)
 //       items-atlas entries rlk:skin/<k> (added once; those of a skin that is no longer in the list are taken out)
@@ -40,16 +41,21 @@
 // the snap: the parts then drifted from their OLD pose for the whole segment (the sword through her face for the 25 ticks of
 // the blade lock; up to 99 ticks after the skip of the intro).
 // `handback` of a clip: from its first tick on the actor stands in the first pose of the play rig's stance (tools/player_motion/avatar/moves.mjs), checked
-// here: the play rig takes its place in the picture without a cut (mboss/cam/still, mboss/cam/ready). `back`: the tick from which on the sword hangs on its
-// back as it does in play (the manifest's hilt, tip and pommel are the hand's all the same).
+// here: the play rig takes its place in the picture without a cut (mboss/cam/still, mboss/cam/ready). The ponytail comes to rest later: it hangs as in play
+// on the last tick. `back`: the tick from which on the sword hangs on its back as it does in play (the manifest's hilt, tip and pommel are the hand's all
+// the same).
 // `cuts` of a clip (ticks at which the picture cuts and the actor stands somewhere else): every part snaps to the pose of the
 // cut tick (interpolation_duration 0) and its next segment starts two ticks later, for the same reason.
 import fs from 'node:fs';
 import path from 'node:path';
 import {Tracks, solve, frames, points, lowest, bladeInBody, SWORD, HIP_Y} from './player_motion/cine/lib.mjs';
-import {CLIPS, IDLE_CHANNELS, CONTACT, LIMIT, MUTUAL, herTrack} from './player_motion/cine/clips.mjs';
+import {CLIPS as FIGHT_CLIPS, IDLE_CHANNELS, CONTACT, LIMIT, MUTUAL, herTrack} from './player_motion/cine/clips.mjs';
+import {OP} from './player_motion/cine/op.mjs';
+const CLIPS = [...FIGHT_CLIPS, ...OP];                 // (those of the story scenes come last: the numbers of the others stay)
 import {build as playMoves, BACK} from './player_motion/avatar/moves.mjs';
 import {len, sub, slerp, lerp} from './mboss_rig_math.mjs';
+import {hang, hangLoop, toward} from './player_motion/hair.mjs';
+import {paintSkin} from './player_motion/hair_look.mjs';
 // the angle between two rotations in degrees (the written quaternions are rounded: normalised here)
 const qAngle = (a, b) => { const d = Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]) / (Math.hypot(...a) * Math.hypot(...b)); return 2 * Math.acos(Math.min(1, d)) * 180 / Math.PI; };
 
@@ -63,13 +69,13 @@ export function cineAtlas(atlas) {
   for (const resource of NEW_SKINS) if (!atlas.sources.some(s => s.type === 'minecraft:single' && s.resource === resource && !s.sprite)) atlas.sources.push({type: 'minecraft:single', resource});
 }
 
-const PARTS = ['head', 'body', 'right_arm', 'right_forearm', 'left_arm', 'left_forearm', 'right_leg', 'right_shin', 'left_leg', 'left_shin', 'weapon'];
+const BODY = ['head', 'body', 'right_arm', 'right_forearm', 'left_arm', 'left_forearm', 'right_leg', 'right_shin', 'left_leg', 'left_shin', 'weapon'], HAIR = ['hair1', 'hair2', 'hair3'], PARTS = [...BODY, ...HAIR];
 const NS = 'rlk:char/cine', OBJ = 'cine';
 const TAG = {root: 'rlk_cine_root', part: 'rlk_cine_part', hidden: 'rlk_cine_hid'};
 const UUID = i => `524c4b4d-4349-4e45-8000-0000000000${i.toString(16).padStart(2, '0')}`;
 const UUID_INTS = i => `[I;1380731725,1128877637,-2147483648,${i}]`;
 const GRID = 20;                                 // a sync tick every GRID ticks
-const TOL = {t: .008, s: .015, r: {weapon: .4}, rDefault: 1};
+const TOL = {t: .008, s: .015, r: {weapon: .4, hair1: 1.5, hair2: 2, hair3: 2.5}, rDefault: 1};
 const MAX_STEP = 120;
 const FIELDS = ['shift', 'root', 'torso', 'head', 'right_arm', 'right_elbow', 'left_arm', 'left_elbow', 'right_leg', 'right_knee', 'left_leg', 'left_knee', 'weapon'];
 const r5 = x => (Math.abs(x) < 5e-7 ? 0 : +x.toFixed(5));
@@ -95,8 +101,8 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   const debugClips = (arg('--cine-debug-clips') || 'all').split(','), debugStep = +(arg('--cine-debug-step') || 1);
   const put = (p, s) => { fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, s.endsWith('\n') ? s : s + '\n', 'utf8'); };
   const fnDir = path.join(dpRoot, 'data/rlk/function/char/cine');
-  fs.rmSync(fnDir, {recursive: true, force: true});
-  const fn = (n, lines) => put(path.join(fnDir, n + '.mcfunction'), (Array.isArray(lines) ? lines : [lines]).join('\n'));
+  // (the functions are written when all checks have passed)
+  const files = new Map(), fn = (n, lines) => files.set(path.join(fnDir, n + '.mcfunction'), (Array.isArray(lines) ? lines : [lines]).join('\n'));
   const cineDir = path.join(here, 'player_motion/cine');
   const errors = [], warns = [];
   const fail = (what, list) => { if (list.length) (allow ? warns : errors).push(`${what} (${list.length}): ${list.slice(0, 8).join('; ')}${list.length > 8 ? '; ...' : ''}`); };
@@ -107,7 +113,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   const old = (dir, keep) => { for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (!keep.includes(f)) fs.rmSync(path.join(dir, f), {recursive: true}); };
   old(path.join(assets, 'textures/skin'), ['blank.png', ...SKINS.map(s => s.k + '.png')]);
   for (const kind of ['models/item', 'items']) old(path.join(assets, kind, 'player_motion'), ['weapons', ...SKINS.map(s => s.k)]);
-  for (const s of SKINS) { fs.copyFileSync(path.join(cineDir, `skin/${s.k}.png`), path.join(assets, `textures/skin/${s.k}.png`)); bodyModels(s.k); }
+  for (const s of SKINS) { fs.writeFileSync(path.join(assets, `textures/skin/${s.k}.png`), paintSkin(path.join(cineDir, `skin/${s.k}.png`), s)); bodyModels(s.k); }
   put(path.join(assets, 'items/player_motion/weapons/cine_sword.json'), JSON.stringify({model: {type: 'minecraft:model', model: 'rlk:item/player_motion/weapons/sword'}}, null, 2));
 
   // ---- the display transform of a pose (the player rig's transform(): the sword in the hand at scale 1, or on the back) -----
@@ -119,37 +125,38 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   {
     const probe = solve({...IDLE_CHANNELS, rot: [12, 35, -8], tor: [-20, 15, 6], head: [10, -30, 5], aR: [70, 10, -40, 60], aL: [-30, 5, 50, 20], lfR: 1, lR: [50, 5, -10, 70], hip: [.1, -.2, .05]}, 7).pose;
     const f = frames(probe), d = display(probe);
-    for (const n of PARTS) {
+    for (const n of BODY) {
       const t = [f[n].t[0], f[n].t[1], -f[n].t[2]], qd = [-f[n].q[0], -f[n].q[1], f[n].q[2], f[n].q[3]];
       if (dist(t, d[n].t) > 1e-9 || qAngle(qd, d[n].q) > 1e-4) throw new Error(`cine: lib.frames() differs from transform() at ${n}`);
     }
   }
   const idlePose = solve(IDLE_CHANNELS, 0).pose;
   const roundPose = p => Object.fromEntries(FIELDS.map(k => [k, p[k].map(k === 'shift' ? r5 : r3)]));
-  // the first pose of play's stance: the sword in the hand, on the back
-  const {idle, idle_s} = playMoves().locomotion, PLAY_D = {hand: display(idle.frames[0].pose), back: display(idle_s.frames[0].pose, true)};
+  // the first pose of play's stance: the sword in the hand, on the back; its hair as avatar/hair_play.mjs hangs it
+  const {idle, idle_s} = playMoves().locomotion; for (const [L, back] of [[idle, null], [idle_s, BACK]]) hangLoop(L.frames.slice(0, 40), {back, rounds: 3});
+  const PLAY_D = {hand: display(idle.frames[0].pose), back: display(idle_s.frames[0].pose, true)};
 
   // ---- clips -----------------------------------------------------------------------------------------------------------------
   const manifest = {
     schema: 1, id: 'cine', _doc: 'The cutscene actor (tools/build_player_cine.mjs; hr_design.md §4.2, §4.3, §5.3). Generated: do not edit. Points are in the stage frame ST(r, u, f): r to the actor\'s right, u up, f forward, the origin at the avatar\'s feet. Per tick: shift = the root\'s displacement, hilt = the grip point in the right hand, tip = the blade\'s point, hand_r / hand_l = the grip points of the hands (also pommel, foot_r, foot_l, head, shoulder_r; round W: chest, waist = the torso\'s axis for the gap check of test_contact.py). props of a clip: what it holds besides the sword, {name: {tick: {m, d, e}}}: m = the scabbard\'s mouth, d = the unit direction from the mouth to the tail, e = the unit direction of its edge, square to d.',
-    source: 'tools/player_motion/cine/clips.mjs', parts: PARTS, uuid: UUID(0).slice(0, -2) + '{:02x}',
+    source: 'tools/player_motion/cine/clips.mjs', parts: PARTS, hair: HAIR, uuid: UUID(0).slice(0, -2) + '{:02x}',
     tags: {root: TAG.root, part: TAG.part, per_part: 'rlk_cine_<part>', hidden: TAG.hidden, all: ['rlk_room', 'rlk_mb_aux']},
     objective: OBJ, fake_players: {tick: '#cavT', clip: '#cavC', shown: '#cavP', rearm: '#cavR', wait: '#cavW', face: '#cavF', face_yaw: '#cavFy', char: '#cavCh'},
     storage: 'rlk:cine',
     calls: {spawn: `${NS}/spawn`, play: `${NS}/play {clip:"<id>"}`, tick: `${NS}/tick`, face: `${NS}/face {yaw:<deg>}`, stop: `${NS}/stop`},
-    characters: SKINS.map(s => ({n: s.n, id: s.k, models: `rlk:player_motion/${s.k}/<part>`, skin: 'rlk:skin/' + s.k, rig: false})),
+    characters: SKINS.map(s => ({n: s.n, id: s.k, models: `rlk:player_motion/${s.k}/<part>`, skin: 'rlk:skin/' + s.k, rig: false, ...(s.hair && {hair: true})})),
     sword: {model: 'rlk:player_motion/weapons/cine_sword', of: 'rlk:item/player_motion/weapons/sword', scale: 1, hilt_to_tip: +SWORD.tip.toFixed(4), hilt_to_pommel: +(-SWORD.pommel).toFixed(4), blade_root: SWORD.root, left_hand: SWORD.left},
     hip_y: HIP_Y, height: 2, sync_grid: GRID, limit: LIMIT, contact: CONTACT, mutual: MUTUAL, clips: {}, checks: {},
   };
   const dbgPut = (n, lines) => put(path.join(debugDp, 'data/rlk/function', n + '.mcfunction'), lines.join('\n'));
   if (debugDp) fs.rmSync(path.join(debugDp, 'data/rlk/function/cine_dbg'), {recursive: true, force: true});
-  const ends = {}, hists = {};
+  const ends = {}, hists = {}, ropes = {};
   CLIPS.forEach((clip, ci) => {
     const id = ci + 1, L = clip.len, name = clip.id;
     // 1. solve the tracks, tick by tick (the limbs keep their bend side from the tick before)
     const tr = new Tracks(L, clip.start || IDLE_CHANNELS);
     clip.build(tr);
-    fail(`${name}: a channel drifts over a long gap (hold it first)`, tr.slow().filter(x => !(clip.slow || []).includes(x)));
+    fail(`${name}: a channel drifts over a long gap (hold it first)`, clip.slow === null ? [] : tr.slow().filter(x => !(clip.slow || []).includes(x)));
     const solved = [], shortAll = [], cuts = clip.cuts || [];
     // a clip that takes over from another without a respawn starts from that clip's solve (the limbs' bend sides carry on)
     let hist = clip.after ? hists[clip.after[0]][clip.after[1]] : null;
@@ -188,6 +195,10 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       for (let t = a; t <= b; t++) { const u = (t - a) / (b - a); pose[t] = Object.fromEntries(FIELDS.map(k => [k, solved[a][k].map((x, j) => x + (solved[b][k][j] - x) * u)])); pose[t].weapon_shift = [0, 0, 0]; }
     }
     const onBack = t => t >= (clip.back ?? Infinity);
+    // the ponytail swings through the finished poses; on the last tick of a hand-back it hangs as in play
+    const list = pose.map(p => ({pose: p})), stands = clip.handback.at(-1);
+    ropes[name] = hang(list, {start: clip.after && ropes[clip.after[0]][clip.after[1]], cuts, keep: clip.keep, back: t => (onBack(t) ? BACK : null), way: t => { const [r, u, f] = tr.val('root', t); return {root: [-r, u, -f]}; }});
+    if (stands !== undefined) toward(list, stands, (onBack(stands) ? idle_s : idle).frames[0].pose.hair, Math.min(7, stands - (cuts.findLast(c => c <= stands) ?? 0)));
     const disp = pose.map((p, t) => { const d = display(p, onBack(t)); for (const n of PARTS) d[n] = written(d[n]); return d; });
     const pts = pose.map(points);
     const rootAt = Array.from({length: L + 1}, (_, t) => tr.val('root', t).map(r3));
@@ -198,8 +209,8 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       if (low.body < -.006) floor.push(`t${t} ${low.part} ${low.body.toFixed(3)}`);
       if (low.sword < -.006 && !onBack(t)) floor.push(`t${t} sword ${low.sword.toFixed(3)}`);
       const [r, u, f] = rootAt[t], cs0 = name === 'cs0';
-      if (f > (name === 'ending' ? LIMIT.ending_fwd : name === 'last' ? LIMIT.last_fwd : LIMIT.fwd) + 1e-6 || f < -(cs0 ? LIMIT.cs0_back : name === 'ending' ? LIMIT.ending_back : LIMIT.back) - 1e-6 || Math.abs(r) > LIMIT.side + 1e-6 || u < -1e-6 || u > (name === 'ending' ? LIMIT.air : 0) + 1e-6) lim.push(`t${t} [${rootAt[t]}]`);
-      if (t && !cuts.includes(t)) for (const n of PARTS) { if (n === 'weapon' && t === clip.back) continue; const ang = qAngle(disp[t - 1][n].q, disp[t][n].q); if (ang > MAX_STEP) steps.push(`t${t - 1}->${t} ${n} ${ang.toFixed(0)}`); }
+      if (clip.far ? u < -1e-6 : f > (name === 'ending' ? LIMIT.ending_fwd : name === 'last' ? LIMIT.last_fwd : LIMIT.fwd) + 1e-6 || f < -(cs0 ? LIMIT.cs0_back : name === 'ending' ? LIMIT.ending_back : LIMIT.back) - 1e-6 || Math.abs(r) > LIMIT.side + 1e-6 || u < -1e-6 || u > (name === 'ending' ? LIMIT.air : 0) + 1e-6) lim.push(`t${t} [${rootAt[t]}]`);
+      if (t && !cuts.includes(t)) for (const n of BODY) { if (n === 'weapon' && t === clip.back) continue; const ang = qAngle(disp[t - 1][n].q, disp[t][n].q); if (ang > MAX_STEP) steps.push(`t${t - 1}->${t} ${n} ${ang.toFixed(0)}`); }
       const bi = bladeInBody(pose[t]);
       if (bi > .03 && !onBack(t)) blade.push(`t${t} ${bi.toFixed(2)}`);
       // a sole on the floor at both ticks does not travel, outside the clip's declared slides
@@ -216,7 +227,7 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
       // (the sword may be rolled half round its blade: the same picture)
       const roll = Q => [-Q[2], Q[3], Q[0], -Q[1]];           // Q * (a half turn about the blade, model Y)
       const D = PLAY_D[onBack(t) ? 'back' : 'hand'];
-      const off = PARTS.filter(n => dist(disp[t][n].t, D[n].t) > 2e-4 || (qAngle(disp[t][n].q, D[n].q) > .02 && !(n === 'weapon' && qAngle(roll(disp[t][n].q), D[n].q) < .02)));
+      const off = (t === stands ? PARTS : BODY).filter(n => dist(disp[t][n].t, D[n].t) > 2e-4 || (qAngle(disp[t][n].q, D[n].q) > .02 && !(n === 'weapon' && qAngle(roll(disp[t][n].q), D[n].q) < .02)));
       if (off.length) fail(`${name}: tick ${t} is not the stance of play`, off);
     }
     for (const [a, b] of clip.grounded || []) for (let t = a; t <= b; t++) if (!same(rootAt[t], [0, 0, 0])) { fail(`${name}: shift in ${a}-${b}`, [`t${t} [${rootAt[t]}]`]); break; }
@@ -344,19 +355,20 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
   const AV = '@e[tag=rlk_av,limit=1]', ROOT = `@e[type=minecraft:marker,tag=${TAG.root},limit=1]`, PARTSEL = `@e[type=minecraft:item_display,tag=${TAG.part}]`;
   const partTags = n => JSON.stringify(['rlk_room', 'rlk_mb_aux', TAG.part, 'rlk_cine_' + n]);
   const summon = (n, i, item) => `summon minecraft:item_display ~ ~ ~ {UUID:${UUID_INTS(i)},Tags:${partTags(n)},billboard:"fixed",item_display:"none",interpolation_duration:1,teleport_duration:1,view_range:2f,shadow_radius:0f,brightness:{block:13,sky:15},transformation:${nbt(written(rest[n]))},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"${item}"}}}`;
-  fn('spawn', ['# The cutscene actor. @s = the player, at the stage marker, rotated as the stage (hr_design.md §5.3). The root and the 11',
+  fn('spawn', ['# The cutscene actor. @s = the player, at the stage marker, rotated as the stage (hr_design.md §5.3). The root and the',
     '# displays in the avatar\'s idle pose with the skin she wears (rlk:chars cur.k: char/load_cur) and the one sword; the avatar\'s rig hidden. Called again it',
     '# only moves the actor to the new stage.',
     `scoreboard objectives add ${OBJ} dummy`,
-    `execute ${PARTS.map((n, i) => `if entity ${UUID(i)}`).join(' ')} if entity ${ROOT} if score #cavCh ${OBJ} = #charN tmp run return run function ${NS}/place`,
+    `execute ${BODY.map((n, i) => `if entity ${UUID(i)}`).join(' ')} if entity ${ROOT} if score #cavCh ${OBJ} = #charN tmp run return run function ${NS}/place`,
     `function ${NS}/clear`,
     `summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_mb_aux","${TAG.root}"]}`,
-    `function ${NS}/parts with storage rlk:chars cur`,
+    `function ${NS}/parts with storage rlk:chars cur`, ...SKINS.filter(s => s.hair).map(s => `execute if data storage rlk:chars cur{k:"${s.k}"} run function ${NS}/hair/${s.k}`),
     `scoreboard players operation #cavCh ${OBJ} = #charN tmp`,
     `scoreboard players set #cavP ${OBJ} -99`, `scoreboard players set #cavR ${OBJ} -1`, `scoreboard players set #cavW ${OBJ} 0`, `scoreboard players set #cavF ${OBJ} 0`,
     `function ${NS}/place`]);
   fn('parts', ['# Internal (macro k = the skin\'s part folder): the 11 displays at the execution position.',
-    ...PARTS.map((n, i) => (n === 'weapon' ? summon(n, i, 'rlk:player_motion/weapons/cine_sword') : '$' + summon(n, i, `rlk:player_motion/$(k)/${n}`)))]);
+    ...BODY.map((n, i) => (n === 'weapon' ? summon(n, i, 'rlk:player_motion/weapons/cine_sword') : '$' + summon(n, i, `rlk:player_motion/$(k)/${n}`)))]);
+  for (const {k} of SKINS.filter(s => s.hair)) fn(`hair/${k}`, ['# Internal: the ponytail of this skin, three more displays.', ...HAIR.map((n, i) => summon(n, BODY.length + i, `rlk:player_motion/${k}/${n}`))]);
   fn('place', ['# Internal: the root and the parts to the execution position and yaw; the avatar hidden.',
     `execute rotated ~ 0 run tp ${ROOT} ~ ~ ~ ~ 0`, `execute rotated ~ 0 run tp ${PARTSEL} ~ ~ ~ ~ 0`,
     '# a slash trail of the avatar does not reach into the scene', 'kill @e[type=minecraft:item_display,tag=rlk_pm_arc]', `function ${NS}/hide`]);
@@ -399,12 +411,14 @@ export function buildCine({dpRoot, rpRoot, here, transform, bodyModels, argv = p
     'data remove storage rlk:cine face',
     `scoreboard objectives remove ${OBJ}`]);
   if (debugDp) {
-    for (const s of SKINS) dbgPut(`cine_dbg/spawn_${s.k}`, PARTS.map((n, i) => summon(n, i, n === 'weapon' ? 'rlk:player_motion/weapons/cine_sword' : `rlk:player_motion/${s.k}/${n}`)));
+    for (const s of SKINS) dbgPut(`cine_dbg/spawn_${s.k}`, (s.hair ? PARTS : BODY).map((n, i) => summon(n, i, n === 'weapon' ? 'rlk:player_motion/weapons/cine_sword' : `rlk:player_motion/${s.k}/${n}`)));
     if (!fs.existsSync(path.join(debugDp, 'pack.mcmeta'))) fs.copyFileSync(path.join(dpRoot, 'pack.mcmeta'), path.join(debugDp, 'pack.mcmeta'));
   }
   manifest.checks.warnings = warns;
-  put(path.join(cineDir, 'manifest.json'), JSON.stringify(manifest, (k, v) => v, 0).replace(/("(?:shift|hilt|tip|hand_r|hand_l|pommel|foot_r|foot_l|head|shoulder_r|chest|waist)":)/g, '\n  $1').replace(/("(?:cs0|cs1|repel|ending|last)":\{"id")/g, '\n $1').replace(/("props":|"\d+":\{"m":)/g, '\n  $1'));
+  put(path.join(cineDir, 'manifest.json'), JSON.stringify(manifest, (k, v) => v, 0).replace(/("(?:shift|hilt|tip|hand_r|hand_l|pommel|foot_r|foot_l|head|shoulder_r|chest|waist)":)/g, '\n  $1').replace(/("(?:cs0|cs1|repel|ending|last|op_[a-z0-9]+)":\{"id")/g, '\n $1').replace(/("props":|"\d+":\{"m":)/g, '\n  $1'));
   for (const w of warns) console.log('cine warning: ' + w);
   if (errors.length) throw new Error('cine actor:\n  ' + errors.join('\n  '));
+  fs.rmSync(fnDir, {recursive: true, force: true});
+  for (const [p, s] of files) put(p, s);
   console.log(`Built the cutscene actor: ${CLIPS.length} clips, ${Object.values(manifest.clips).reduce((s, c) => s + c.keys, 0)} keys in ${Object.values(manifest.clips).reduce((s, c) => s + c.key_files, 0)} files.`);
 }

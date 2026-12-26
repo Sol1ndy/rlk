@@ -41,6 +41,7 @@ def join(pack=PACK, world=None, size=(1280, 720), agent=''):
         if time.monotonic() - t > 300: raise SystemExit('접속하지 못함: ' + C + '/run/client.log')
         time.sleep(.5)
     while score('#flPl', 'fl') != 1: time.sleep(1)  # 새 월드면 맵을 짓는 동안
+    if (score('#flSy', 'fl') or 9) < 4: con('function rlk:flow/test/story {s:4}')  # 새 월드의 설정과 오프닝을 지나 길의 처음에 선다
     time.sleep(6); key('F5'); time.sleep(1)
 
 

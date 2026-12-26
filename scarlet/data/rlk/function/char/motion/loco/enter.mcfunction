@@ -5,6 +5,8 @@ execute if score @s pmWant matches 3 unless score @s pmLoc matches 3 unless scor
 execute if score @s pmWant matches 3 run scoreboard players add @s pmAirT 1
 execute if score @s pmWant matches 3 if score @s pmAirT matches 13.. run scoreboard players set @s pmAirT 12
 execute if score @s pmWant matches 0 run scoreboard players set @s pmIdle 0
+# out of the gait: her hair still swings. (A clip ends in the stance, the hair at rest)
+execute if score @s pmWant matches 0 if score @s pmShown matches 3 run scoreboard players set @s pmIdle -24
 execute if score @s pmWant matches 0 if score @s pmBlend matches ..5 run scoreboard players set @s pmBlend 5
 execute if score @s pmWant matches 1 if score @s pmTurn matches 0 if score @s pmBlend matches ..3 run scoreboard players set @s pmBlend 3
 execute if score @s pmWant matches 3 if score @s pmBlend matches ..2 run scoreboard players set @s pmBlend 2

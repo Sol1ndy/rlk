@@ -43,6 +43,10 @@ layout(location = 6) out vec2 texCoordGlint;
 // blue 69 = the avatar in crimson (rlkGone 20), 61 = her blade, the brighter of the two (21); 77 + 8 k (the blade: 133) = the crimson leaves this part, from
 // the tick in red (game time mod 240) on, plus k / 2; 37 = a shred, a spark or a thread in the air about her (rlkGone 30).
 // Green 253 and blue 254 = the armour of 라이덴 (tools/raiden/build_raiden.mjs: rlkGone 50): its texels carry their material and relief, raiden.glsl lights them.
+// Green 250 and blue 250 = the box round 일심정토 (tools/build_story_surf.py: rlkGone 60): op_surf.glsl paints sky and water on it, by the direction one looks in.
+// Green 250 and blue 254 = the vortex in the gate (61), 242 = a tear in the air that opens (62), 238 = one that shuts (63): cards one looks into (op_card there).
+// Green 250 and blue 246 = the mirror image of somebody who stands on that water (64 + the low bits of red: 0 the player, 1 홍련, 2 라이덴; op_figure there).
+// The red of the cards is the tick they began in (game time mod 240); of the gate 0 = it turns and stays, 1 .. 240 = one more than the tick it began to go in; of a tear 255 = it stands open.
 // Every other item stays as the game draws it; in the death room all of them stand still in the picture (room.glsl: tools/build_fade.py).
 layout(location = 7) out float rlkGone;
 layout(location = 8) out vec3 rlkPos;
@@ -115,6 +119,33 @@ void main() {
         vertexColor = vec4(1.0, 1.0, 1.0, Color.a);
         rlkWine = vec4(float(tint.r) / 248.0, 0.0, 0.0, 0.0);      // how strong the lightning is
         rlkGone = 50.0;
+    }
+
+    if (tint.g == 250 && tint.b == 250) {
+        vertexColor = vec4(1.0);
+        rlkWine.x = 2.0 / (ProjMat[1][1] * ScreenSize.y);      // the width of a pixel
+        rlkGone = 60.0;
+    }
+    if (tint.g == 250 && (tint.b == 254 || tint.b == 242 || tint.b == 238)) {
+        bool gate = tint.b == 254, stands = tint.r == (gate ? 0 : 255);
+        vertexColor = vec4(1.0);
+        rlkWine.x = 2.0 / (ProjMat[1][1] * ScreenSize.y);
+        rlkWine.y = stands ? (gate ? -1.0 : 1000.0) : mod(GameTime * 24000.0 - float(gate ? tint.r - 1 : tint.r) + 40.0, 240.0) - 40.0;      // its age in ticks
+        rlkGone = gate ? 61.0 : tint.b == 242 ? 62.0 : 63.0;
+    }
+
+    if (tint.g == 250 && tint.b == 246) {
+        // two grains in somebody's hip (tools/build_story_surf.py), spread over the water of 일심정토 to where the mirror image of the body is seen, 2.2 high and 1.3 wide, its left half and
+        // its right one (red + 128): every corner of that image, hanging head down under the water, drawn towards the camera as far as the water. It is a hair higher along its middle:
+        // where two images lie one over the other, each shows what is nearer to its own middle. (A camera in the water sees none)
+        float eye = float(CameraBlockPos.y - 201) - CameraOffset.y + 0.002, hip = Position.y + eye, lift = max(hip - 0.85, 0.0);
+        float high = gl_VertexIndex % 4 == 0 || gl_VertexIndex % 4 == 3 ? lift - min(0.15, 0.5 * eye) : lift + 2.2 * clamp(hip / 0.70, 0.25, 1.0);
+        float x = (tint.r < 128 ? -0.65 : 0.0) + (gl_VertexIndex % 4 < 2 ? 0.0 : 0.65);
+        vec2 aside = normalize(vec2(-Position.z, Position.x)) * x;
+        rlkPos = vec3(Position.x + aside.x, -eye - high, Position.z + aside.y) * (eye / (eye + high) * (x == 0.0 ? 1.0 - 0.0012 / (1.0 + eye) : 1.0));
+        gl_Position = eye < 0.03 ? vec4(0.0, 0.0, 2.0, 1.0) : ProjMat * ModelViewMat * vec4(rlkPos, 1.0);
+        rlkWine = vec4(2.0 / (ProjMat[1][1] * ScreenSize.y), Position.x, hip, Position.z);
+        rlkGone = 64.0 + float(tint.r & 127);
     }
 
     if (studio > 0.0) {

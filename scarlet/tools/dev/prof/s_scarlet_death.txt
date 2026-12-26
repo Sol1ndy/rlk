@@ -6,6 +6,9 @@
 wait 40
 until 2400 if score #fieldBuilt field matches 1
 wait 60
+# (past the settings and the opening of a new world)
+con function rlk:flow/test/story {s:4}
+wait 60
 mark start
 con scoreboard players get #flPl fl
 con function rlk:boss/test/special {id:"scarlet"}

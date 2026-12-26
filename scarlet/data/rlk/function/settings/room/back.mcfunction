@@ -1,5 +1,7 @@
 # 흰 방에서 나간다 (@s = 플레이어; settings/room/press(×) · pick · settings/open(방 안에서 rlk:settings)): 화면이 하얘지고(10틱) 그 아래에서 돌아간다(settings/room/finish)
 execute unless score @s dthP matches 6 run return 0
+# 이 세계에서 스킨을 골랐다: 이야기의 처음(flow/op/ask)이 다시 묻지 않는다
+scoreboard players set #opSk opt 1
 scoreboard players set @s dthP 7
 scoreboard players set @s dthT 1
 scoreboard players set #wdCk tmp 0

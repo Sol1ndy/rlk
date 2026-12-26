@@ -5,6 +5,8 @@ scoreboard players set #btG cb 1
 execute if score #btLd cb matches 1.. run function rlk:player/def/beat/st/lead_end
 data modify storage rlk:bt w set value {shadow_strength:1f}
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run scoreboard players operation #btT cb = @s hrRigT
+# (라이덴의 클립의 틱)
+execute as @e[type=minecraft:husk,tag=rlk_mb_body,tag=rlk_mb_raiden,limit=1] run scoreboard players operation #btT cb = @s rdRigT
 execute as @e[type=#rlk:beat_disp,tag=rlk_bt_st] run function rlk:player/def/beat/st/one
 tag @e[type=#rlk:beat_disp,tag=rlk_bt_st] remove rlk_bt_st
 # (제 시간의 끝이면 날아가던 먼지는 13틱에 한 번 더 다시 보낸다: st/nudge)

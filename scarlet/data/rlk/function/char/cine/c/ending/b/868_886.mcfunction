@@ -1,2 +1,2 @@
-execute if score #cavP cine matches ..875 run return run function rlk:char/cine/c/ending/b/868_875
-function rlk:char/cine/c/ending/b/878_886
+execute if score #cavP cine matches ..872 run return run function rlk:char/cine/c/ending/b/868_872
+function rlk:char/cine/c/ending/b/875_886

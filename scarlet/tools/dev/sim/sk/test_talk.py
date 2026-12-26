@@ -32,6 +32,7 @@ if RP:
 
 # ---------------------------------------------------------------- 화면: 보낸 글을 클라이언트처럼 (바뀌지 않으면 60틱, 마지막 20틱은 흐려진다)
 s, pl = begin(); me = ('e', pl.id)
+s.cache['rlk:view/talk/name/read'] = ['data modify storage rlk:talk nm.raw set value "Bot"']          # the simulator has no text component of an entity: the name comes as the game gives it
 def ctx(): return Ctx(pl, tuple(pl.pos), tuple(pl.rot))
 def P(o, v=None): return s.sc(me, o) if v is None else s.setsc(me, o, v)
 class Titles(list):

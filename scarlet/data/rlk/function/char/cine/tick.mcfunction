@@ -8,3 +8,12 @@ execute if score #cavC cine matches 2 run return run function rlk:char/cine/c/cs
 execute if score #cavC cine matches 3 run return run function rlk:char/cine/c/repel/run
 execute if score #cavC cine matches 4 run return run function rlk:char/cine/c/ending/run
 execute if score #cavC cine matches 5 run return run function rlk:char/cine/c/last/run
+execute if score #cavC cine matches 6 run return run function rlk:char/cine/c/op_a/run
+execute if score #cavC cine matches 7 run return run function rlk:char/cine/c/op_b1/run
+execute if score #cavC cine matches 8 run return run function rlk:char/cine/c/op_b2/run
+execute if score #cavC cine matches 9 run return run function rlk:char/cine/c/op_b3/run
+execute if score #cavC cine matches 10 run return run function rlk:char/cine/c/op_d/run
+execute if score #cavC cine matches 11 run return run function rlk:char/cine/c/op_d2/run
+execute if score #cavC cine matches 12 run return run function rlk:char/cine/c/op_g/run
+execute if score #cavC cine matches 13 run return run function rlk:char/cine/c/op_e/run
+execute if score #cavC cine matches 14 run return run function rlk:char/cine/c/op_e2/run

@@ -7,12 +7,23 @@ execute unless entity @a run return 0
 execute as @a[limit=1,sort=arbitrary] store result score #fz field run data get entity @s Pos[2]
 execute if score #fz field matches ..62 run function rlk:field/sky/arena
 execute if score #fz field matches 63.. run function rlk:field/sky/valley
+# the gate to 일심정토 is open: before it and on the road behind it it is night, one round of the moon later on the same clock (field_door.hours); while it opens, the way there
+execute if score #dr field matches 1 if score #fz field matches 66..164 run scoreboard players add #fieldSkyT field 192000
+execute if score #drT field matches 0.. if score #fz field matches 66..164 run function rlk:field/door/hour
+# 라이덴's 일심정토 (the arena rd_plane) lies beside the valley, at a z of its day: its own hour, whatever the z says
+execute if entity @a[x=192,y=190,z=352,dx=175,dy=60,dz=175,limit=1] run scoreboard players set #fieldSkyT field 690000
+# its sky and its water (tools/build_story_surf.py) stand as long as somebody is there
+execute if score #fieldSkyT field matches 690000 run function rlk:story/surf/ensure
+execute if score #opSurf field matches 1 unless score #fieldSkyT field matches 690000 run function rlk:story/surf/clear
 # the black room after a death (player/death, dthP 2 and 3): a black sky and nothing in the air, whatever the arena looks like. (5 .. 7 = the white room of the skins: settings/room)
 execute if entity @a[scores={dthP=2..3}] run scoreboard players set #fieldSkyT field 498000
 # once a second, near the arena: the cards of its sky stand (rlk:field/cards/ensure)
 scoreboard players add #fcT field 1
 execute if score #fcT field matches 20.. if score #fz field matches ..150 run function rlk:field/cards/ensure
 execute if score #fcT field matches 20.. if score #fz field matches ..300 run function rlk:field/approach/ensure
+# the gate to 일심정토 and the ground round it (rlk:field/door, tools/field_door.py)
+execute if score #fcT field matches 20.. if score #fz field matches ..300 run function rlk:field/door/ensure
+execute if score #dr field matches 1 run function rlk:field/door/moon
 execute if score #fcT field matches 20.. run scoreboard players set #fcT field 0
 # the reeds the fight cut or pressed grow again
 execute if score #fz field matches ..150 run function rlk:field/reeds/heal

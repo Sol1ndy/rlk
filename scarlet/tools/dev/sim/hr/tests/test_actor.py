@@ -11,7 +11,7 @@
   hide     spawn and every tick hide the avatar (invisibility, empty hands), a rig character's displays and a floating catalyst
            (view range 0); stop restores all of it, leaves no entity, no tag, no storage, no objective; stop twice; stop without
            an actor; the actor killed from outside (mboss cleanup, a room wipe, /reload) -> the next tick restores the avatar
-  clips    the manifest: the 5 lengths of the contract, per-tick columns, shift inside the limits at every tick and (0, 0, 0)
+  clips    the manifest: the 5 clips of the fight (the story's op_* clips are the story's), their lengths of the contract, per-tick columns, shift inside the limits at every tick and (0, 0, 0)
            at the hand-back ticks (cs0 1930, cs1 755, repel 148, ending 378-1418), no sole under the floor, the contacts
            of §4.3 within tolerance, two-hand ticks, the last pose of cs0 / cs1 / repel / ending == the idle,
            the last pose of `last` == the first of the ending; from the debug poses: no part turns more than 120 degrees in a tick
@@ -435,10 +435,12 @@ if want('hide'):
 
 # ================================================================================================================ clips
 if want('clips'):
-    check('clips: the 5 clips and lengths of the contract', {k: c['len'] for k, c in MAN['clips'].items()} == CONTRACT, str({k: c['len'] for k, c in MAN['clips'].items()}))
+    FIGHT = {k: c for k, c in MAN['clips'].items() if not k.startswith('op_')}
+    check('clips: the 5 clips and lengths of the contract', {k: c['len'] for k, c in FIGHT.items()} == CONTRACT, str({k: c['len'] for k, c in FIGHT.items()}))
     check('clips: ids 1-5 in the order cs0 cs1 repel ending last', [MAN['clips'][k]['id'] for k in CONTRACT] == [1, 2, 3, 4, 5])
     check('clips: the limits are the contract\'s', MAN['limit'] == LIMIT)
-    for k, c in MAN['clips'].items():
+    check('clips: the 11 parts of the body, then the ponytail\'s three', len(PARTS) == 14 and PARTS[11:] == MAN['hair'] == ['hair1', 'hair2', 'hair3'])
+    for k, c in FIGHT.items():
         L, T = c['len'], c['tick']
         check(f'{k}: per-tick columns shift / hilt / tip / hand_r / hand_l, len + 1 rows', all(len(T[col]) == L + 1 for col in ('shift', 'hilt', 'tip', 'hand_r', 'hand_l', 'foot_r', 'foot_l')))
         out = [t for t, (r, u, f) in enumerate(T['shift']) if f > LIMIT[{'ending': 'ending_fwd', 'last': 'last_fwd'}.get(k, 'fwd')] + 1e-6 or f < -LIMIT[{'cs0': 'cs0_back', 'ending': 'ending_back'}.get(k, 'back')] - 1e-6 or abs(r) > LIMIT['side'] + 1e-6

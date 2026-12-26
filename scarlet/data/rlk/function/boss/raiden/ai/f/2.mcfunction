@@ -1,0 +1,5 @@
+# side_l: 발이 닿는 틱마다 이는 물결(@s = 몸)
+execute if score @s rdRigT matches 17 at @s rotated as @s rotated ~ 0 positioned ^-0.08 ^0 ^-0.23 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}
+execute if score @s rdRigT matches 6 at @s rotated as @s rotated ~ 0 positioned ^0.41 ^0 ^0.24 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}
+execute if score @s rdRigT matches 10 at @s rotated as @s rotated ~ 0 positioned ^-0.08 ^0 ^-0.23 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}
+execute if score @s rdRigT matches 13 at @s rotated as @s rotated ~ 0 positioned ^0.41 ^0 ^0.24 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}

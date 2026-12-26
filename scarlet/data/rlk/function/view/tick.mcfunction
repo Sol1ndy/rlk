@@ -33,10 +33,11 @@ execute unless entity @e[tag=rlk_aim,limit=1] at @e[tag=rlk_av,limit=1] if loade
 # 몸은 아바타다: 표식 rlk_body 가 빠져 있으면(사망 공간에서 시험 명령으로 옮겨 정리가 아바타를 못 본 때) 다시 붙인다
 tag @e[tag=rlk_av] add rlk_body
 tag @s remove rlk_body
-# 아바타 클릭 실드: 없으면 만들고, 아바타 자리로 옮기고, 이번 틱에도 주인이 있다고 표시(표시가 없으면 combat/mshield_tick 이 지움)
+# 아바타 클릭 실드: 없으면 만들고, 아바타 자리로 옮기고, 이번 틱에도 주인이 있다고 표시(표시가 없으면 combat/mshield_tick 이 지움). 표시는 옮긴 그 하나에만:
+# 먼 이동 때 안 읽힌 청크에 남은 옛것은 그 청크가 다시 읽히는 틱에 지워진다
 execute unless entity @e[tag=rlk_avsh,limit=1] at @e[tag=rlk_av,limit=1] run summon minecraft:interaction ~ ~ ~ {Tags:["rlk_view","rlk_mshield","rlk_avsh"],width:1.3f,height:2.2f,response:false}
 execute at @e[tag=rlk_av,limit=1] run tp @e[tag=rlk_avsh,limit=1] ~ ~-0.1 ~
-tag @e[tag=rlk_avsh] add rlk_msync
+tag @e[tag=rlk_avsh,limit=1] add rlk_msync
 # 지난 틱에 생긴 몹이 아바타를 노리게
 execute as @e[tag=rlk_agq] run function rlk:view/mob_aggro
 # 입력 → 아바타 이동 / 아바타가 맞았는지 / 조준점 / 카메라

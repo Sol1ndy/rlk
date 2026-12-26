@@ -11,11 +11,15 @@
     "music: {ph: {ev: minecraft:music.* sound event, len: ticks (0 = play once)}}, ph = \"1\"..\"9\" (F:mboss/music/set {ph}).",
     "phases: pool split in % of #mbTot (phases[0] applied at spawn when < 100; the module calls mboss/repool for the later ones).",
     "arenas{}: every arena {n (= #mbAr, unique, never reused, never 0: 0 = no fight yet), theme (T:mboss_arena_<theme>.py), ver, cx cy cz, r walk safe, start, box, looks (looks[0] = the default), oob {y0,y1} (default cy-3..cy+16)}.",
-    "Boss n 21 and arena n 5 (hr_field) are 홍련's (special, fn boss/scarlet). name: over its bar (tools/build_bossbar.py makes the picture; empty = nothing). sub: the second name (shown nowhere). winWord (special entries only, at most 12 chars: the clear title = the name and this word, F:mboss/sp/win_title; empty = no clear title), rwHook (true: F:mboss/sp/reward runs <fn>/reward as the player, mboss_lib.SPECIAL_OPT_HOOKS; 홍련 false: her reward coda is cut, F:flow/on_clear follows), poof (false: no poof particle at F:mboss/death_finish).",
+    "Boss n 21 and arena n 5 (hr_field) are 홍련's (special, fn boss/scarlet). Boss n 22 is 라이덴 (fn boss/raiden; tools/mboss_raiden): only her first phase so far, in an arena of her own (rd_plane, n 6); F:boss/test/special {id:\"raiden\"} starts her for a test. name: over its bar (tools/build_bossbar.py makes the picture; empty = nothing). sub: the second name (shown nowhere). winWord (special entries only, at most 12 chars: the clear title = the name and this word, F:mboss/sp/win_title; empty = no clear title), rwHook (true: F:mboss/sp/reward runs <fn>/reward as the player, mboss_lib.SPECIAL_OPT_HOOKS; 홍련 false: her reward coda is cut, F:flow/on_clear follows), poof (false: no poof particle at F:mboss/death_finish).",
     "glint: [up, forward] in blocks from the body anchor = where the unparriable-attack warning glint is drawn by F:mboss/np_glint (generated table F:mboss/d/np_at). Default (mboss_lib.glint_of): 3/4 of the husk height (1.95 b x scale).",
     "fn: the module's function root under F: (default mboss/<id>; a special boss may say boss/<id>). Only the function root moves: entity tags, scoreboards, storage and resource-pack paths keep their mboss names. boss/test is reserved (the test aliases rlk:boss/test/<cmd>)."
   ],
   "arenas": {
+    "rd_plane": {"n": 6, "theme": "rd_plane", "ver": 1, "cx": 280, "cy": 201, "cz": 440, "r": 28, "walk": 25, "safe": 23,
+      "start": {"x": 280.5, "y": 201.0, "z": 463.5, "yaw": 180.0, "pitch": 0.0},
+      "box": {"x0": 192, "y0": 198, "z0": 352, "x1": 367, "y1": 231, "z1": 527},
+      "looks": ["still"], "oob": {"y0": 198, "y1": 236}},
     "hr_field": {"n": 5, "theme": "hr_field", "ver": 2, "cx": 880, "cy": 201, "cz": 8, "r": 28, "walk": 25, "safe": 23,
                  "start": {"x": 880.5, "y": 201.0, "z": 31.5, "yaw": 180.0, "pitch": 0.0},
                  "box": {"x0": 832, "y0": 190, "z0": -40, "x1": 928, "y1": 250, "z1": 56},
@@ -32,6 +36,15 @@
       "music": {"1": {"ev": "minecraft:music.overworld.cherry_grove", "len": 7604},
                 "2": {"ev": "minecraft:music.nether.crimson_forest", "len": 6076},
                 "3": {"ev": "minecraft:music.overworld.cherry_grove", "len": 0}}
+    },
+    {
+      "id": "raiden", "n": 22, "bal": true, "rock": 1, "fn": "boss/raiden", "kind": "special", "enabled": true,
+      "name": "라이덴", "sub": "", "color": "#A98BE8",
+      "hp": 3700, "atk": 12, "atkMul": 145, "dmgMul": 135,
+      "scale": 1.0, "hit": {"w": 1.2, "h": 2.1}, "intro": 20, "death": 80, "deathSnd": false,
+      "winWord": "", "rwHook": false, "poof": false,
+      "arena": "rd_plane", "theme": "rd_plane", "phases": [100],
+      "music": {"1": {"ev": "minecraft:music.overworld.deep_dark", "len": 6870}}
     }
   ]
 }

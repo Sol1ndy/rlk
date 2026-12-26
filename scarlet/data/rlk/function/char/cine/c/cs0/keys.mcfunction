@@ -1,3 +1,3 @@
 # cs0: the keys of tick #cavP.
-execute if score #cavP cine matches ..635 run return run function rlk:char/cine/c/cs0/b/15_635
-function rlk:char/cine/c/cs0/b/638_1921
+execute if score #cavP cine matches ..834 run return run function rlk:char/cine/c/cs0/b/15_834
+function rlk:char/cine/c/cs0/b/837_1921

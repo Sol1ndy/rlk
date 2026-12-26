@@ -57,8 +57,8 @@ const json = (p, o) => put(p, JSON.stringify(o, null, 1));
 const t0 = Date.now();
 const NS = 'rlk:boss/scarlet/rig';
 const rigDir = path.join(dp, 'data/rlk/function/boss/scarlet/rig');
-fs.rmSync(rigDir, {recursive: true, force: true});
-const fn = (n, lines) => put(path.join(rigDir, n + '.mcfunction'), (Array.isArray(lines) ? lines : [lines]).join('\n'));
+// (the functions are written when all checks have passed: a build that fails leaves the rig as it was)
+const files = new Map(), fn = (n, lines) => files.set(path.join(rigDir, n + '.mcfunction'), (Array.isArray(lines) ? lines : [lines]).join('\n'));
 const OBJ = 'hrRig';
 
 // ---- contract (api.py itself: api.stub_manifest(), the stub file's generator) -------------------------------------------------
@@ -73,6 +73,9 @@ if (JSON.stringify(STUB.parts.map(p => p.name)) !== JSON.stringify(PART_NAMES)) 
 // another length or another event tick is an error here, not a silent placeholder
 const CINE_FILE = path.join(here, 'scarlet_cine.mjs');
 const cineMod = fs.existsSync(CINE_FILE) ? await import('./scarlet_cine.mjs') : null;
+// the clips of the story scenes (tools/scarlet_op.mjs): their lengths come from the contract itself, so they need no second table to check against
+const opMod = await import('./scarlet_op.mjs');
+const rootAt = (n, t) => (opMod.has(n) ? opMod.rootAt(n, t) : cineMod?.rootAt?.(n, t) ?? null);
 const FIGHT_OWNERS = ['S2a', 'H1'], CINE_OWNERS = ['S2b', 'H2'];
 const CONTRACT = STUB.clips;                    // {name: {id, len, loop, events, owner}}
 if (cineMod && cineMod.CONTRACT) {
@@ -190,7 +193,7 @@ for (const [f, n] of Object.entries(ELEMENTS)) if (n > EL_BUDGET) throw new Erro
 // is ignored; both are printed and the manifest marks every placeholder clip.
 const cineNames = Object.keys(CONTRACT).filter(n => CINE_OWNERS.includes(CONTRACT[n].owner));
 const lastKey = c => c.keys[c.keys.length - 1][0];
-const cineAuthored = (cineMod ? cineMod.CLIPS : []).filter(c => c);
+const cineAuthored = [...(cineMod ? cineMod.CLIPS : []), ...opMod.CLIPS].filter(c => c);
 const CINE_STALE = cineAuthored.filter(c => !cineNames.includes(c.name) || (!c.placeholder && lastKey(c) !== CONTRACT[c.name].len)).map(c => c.name);
 const cineOk = cineAuthored.filter(c => !CINE_STALE.includes(c.name));
 const CINE_FALLBACK = CINE_PLACEHOLDER.filter(c => cineNames.includes(c.name) && !cineOk.some(a => a.name === c.name));
@@ -891,7 +894,7 @@ for (const c of CLIPS) {
     }
   }
   // per-tick checks on what ships: floor (every shown model point; the blade / scabbard tips), culling, 1-tick turns
-  const rootU = t => cineMod?.rootAt?.(c.name, t)?.p[1] || 0;      // a scene that holds her root in the air: the floor is that far below it
+  const rootU = t => rootAt(c.name, t)?.p[1] || 0;      // a scene that holds her root in the air: the floor is that far below it
   for (let t = 0; t <= c.len; t++) {
     for (const n of PART_NAMES) {
       const v = compiledD[n][t];
@@ -1027,8 +1030,8 @@ if (cineMod && cineMod.rootAt) {
     brim_r: HAT.R, tol: cineMod.TOL || null, contacts: [], clips: {}};
   for (const n of cineNames) {
     const T = cineTracks[n]; if (!T) continue;
-    const info = cineMod.SEQ_OF[n];
-    const rows = T.map((P, t) => ({R: cineMod.rootAt(n, t), P}));
+    const info = cineMod.SEQ_OF[n] || {seq: 'story', t0: 0};
+    const rows = T.map((P, t) => ({R: rootAt(n, t), P}));
     if (!rows[0].R) { out.clips[n] = {len: CONTRACT[n].len, seq: info || null, staged: false}; continue; }
     const col = k => rows.map(({R, P}) => (P[k] ? r3(toStage(R, P[k])) : null));
     out.clips[n] = {len: CONTRACT[n].len, seq: info, cuts: [...(CLIPS.find(c => c.name === n)?.cuts || [])], staged: true, root: rows.map(({R}) => [...r3(R.p), +R.yaw.toFixed(2)]),
@@ -1270,6 +1273,8 @@ fn('anchor/r/get', ['# Internal: the anchor string of clip $(c) tick $(t) (the h
 fn('anchor/r/go', ['# Internal: the marker to the point (local to the boss, yaw only).', '$execute rotated as @s rotated ~ 0 run tp @e[type=marker,tag=rlk_hr_anchor,limit=1] $(p) ~ 0']);
 
 // ---- manifest ---------------------------------------------------------------------------------------------------------------------
+fs.rmSync(rigDir, {recursive: true, force: true});
+for (const [p, x] of files) put(p, x);
 const fnFiles = (() => { let n = 0, b = 0; const walk = d => { for (const f of fs.readdirSync(d, {withFileTypes: true})) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else { n++; b += fs.statSync(p).size; } } }; walk(rigDir); return {files: n, bytes: b}; })();
 const manifest = {
   schema: 1, id: 'scarlet', source: 'rig',

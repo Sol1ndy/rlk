@@ -3,17 +3,20 @@
 //   build_player_runtime.mjs  char/motion/**: the runtime and its frames (the avatar's motions: tools/player_motion/avatar/moves.mjs)
 //   build_player_beat.mjs     char/motion/{beat,death}/**: the perfect parry / dodge and the death (tools/player_motion/beat/clips.json)
 //   build_player_cine.mjs     char/cine/**: the cutscene actor (tools/player_motion/cine/**)
+//   player_motion/hair.mjs    the ponytail of the skins with "hair" in skins.json: three more displays, their motion worked out here; hair_look.mjs: how it and the hairpin look
 // How it works and why: tools/dev/plan/split/avatar.md. Existing skin PNGs are reused; all geometry and keyframes are local sources.
 // Another skin: its picture and a line in tools/player_motion/cine/skin/skins.json, a line in char/load_cur and in settings/room/ui_draw (tools/build_skin_room.py checks them).
-// node tools/build_player_rig.mjs --datapack <pack> --resourcepack <unpacked pack>
+// node tools/build_player_rig.mjs --datapack <pack> --resourcepack <unpacked pack> [--no-hair: a trial build, the hair hangs straight down]
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildRuntime} from './build_player_runtime.mjs';
-import {buildCine,cineAtlas} from './build_player_cine.mjs';
+import {buildCine,cineAtlas,SKINS} from './build_player_cine.mjs';
 import {beatClips,buildBeat,glint} from './build_player_beat.mjs';
 import {buildPlayerSword} from './player_sword.mjs';
 import {paintWeaponTextures,spriteId} from './weapon_paint.mjs';
+import {hang,settle,still} from './player_motion/hair.mjs';
+import {headBoxes,linkModels} from './player_motion/hair_look.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url));
 const arg=n=>{const i=process.argv.indexOf(n);return i<0?undefined:process.argv[i+1];};
 const dpRoot=path.resolve(arg('--datapack')||path.join(here,'..'));
@@ -22,9 +25,11 @@ const rpRoot=path.resolve(arg('--resourcepack'));
 const dst=path.join(dpRoot,'data/rlk/function/char/motion');
 const assets=path.join(rpRoot,'assets/rlk');
 const put=(p,s)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,s.endsWith('\n')?s:s+'\n','utf8');};
-const fn=(n,s)=>put(path.join(dst,n+'.mcfunction'),s);
+// the functions are written at the very end: a check that fails before leaves the pack as it was
+const files=new Map(),fn=(n,s)=>files.set(path.join(dst,n+'.mcfunction'),s);
 const json=(p,o)=>put(p,JSON.stringify(o,null,2));
-const parts=['head','body','right_arm','right_forearm','left_arm','left_forearm','right_leg','right_shin','left_leg','left_shin','weapon'];
+// (hair1 .. hair3: only for a skin with hair; for the others these displays are not there and their lines find nothing)
+const HAIR=['hair1','hair2','hair3'],parts=['head','body','right_arm','right_forearm','left_arm','left_forearm','right_leg','right_shin','left_leg','left_shin','weapon',...HAIR];
 // Round Z (lane ZV; tools/dev/plan/combat/zv_progress.md): the rig RIDES the avatar. A display that is teleported to the avatar
 // every tick is moved on the client by its own one-tick interpolation with no queue, while the camera (the player on the
 // seat on the mannequin) follows the mannequin's stepped interpolation, which buffers late packets: the body trailed the
@@ -89,6 +94,8 @@ function transform(pose){
   value.t=[value.t[0],value.t[1],-value.t[2]];
   value.q=[-value.q[0],-value.q[1],value.q[2],value.q[3]];
  }
+ // the ponytail (pose.hair: hair.mjs) hangs in the rig's frame, not in the hips'
+ (pose.hair||still(p)).forEach(({t,q},i)=>{out[HAIR[i]]={t:[t[0],t[1],-t[2]],q:[-q[0],-q[1],q[2],q[3]]};});
  return out;
 }
 const nbtAt=(v,dy)=>`{translation:${arr([v.t[0],v.t[1]-dy,v.t[2]])},left_rotation:${arr(v.q)},scale:${arr(v.s||[1,1,1])},right_rotation:[0f,0f,0f,1f]}`;
@@ -97,11 +104,16 @@ const nbt=v=>nbtAt(v,RIDE_Y),nbtFeet=v=>nbtAt(v,0);
 function skinFaces(u,v,w,h,d,start=0,end=h){
  // tintindex 0: the item's custom_model_data colour tints the skin (the red of the burst skills, a hit) or marks it for the item shader
  // (the perfect dodge's crimson: char/motion/beat/tint_on); white (the default) leaves it as painted.
+ // The top and the bottom: a skin's picture has her right side on the left and her back at the top there, the model her left and her front.
  const face=(a,b,c,e)=>({uv:[a/4,b/4,c/4,e/4],texture:'#skin',tintindex:0});
- return{east:face(u,v+d+start,u+d,v+d+end),north:face(u+d,v+d+start,u+d+w,v+d+end),west:face(u+d+w,v+d+start,u+2*d+w,v+d+end),south:face(u+2*d+w,v+d+start,u+2*d+2*w,v+d+end),up:face(u+d,v,u+d+w,v+d),down:face(u+d+w,v+d,u+d+2*w,v)};
+ return{east:face(u,v+d+start,u+d,v+d+end),north:face(u+d,v+d+start,u+d+w,v+d+end),west:face(u+d+w,v+d+start,u+2*d+w,v+d+end),south:face(u+2*d+w,v+d+start,u+2*d+2*w,v+d+end),up:face(u+d+w,v+d,u+d,v),down:face(u+d+2*w,v,u+d+w,v+d)};
 }
 const skinBox=(from,to,uv,start,end,inflate=0)=>({from:from.map(x=>x-inflate),to:to.map(x=>x+inflate),faces:skinFaces(...uv,start,end)});
 function bodyModels(char){
+ const part=(name,elements)=>{
+  json(path.join(assets,'models/item/player_motion',char,name+'.json'),{ambientocclusion:false,textures:{skin:'rlk:skin/'+char,particle:'rlk:skin/'+char},elements});
+  json(path.join(assets,'items/player_motion',char,name+'.json'),{model:{type:'minecraft:model',model:`rlk:item/player_motion/${char}/${name}`,tints:[{type:'minecraft:custom_model_data',index:0,default:16777215}]}});
+ };
  const specs={
   head:{from:[4,8,4],to:[12,16,12],uv:[0,0,8,8,8],over:[32,0,8,8,8],start:0,end:8,inflate:.5},
   body:{from:[4,-4,6],to:[12,8,10],uv:[16,16,8,12,4],over:[16,32,8,12,4],start:0,end:12,inflate:.25},
@@ -114,19 +126,18 @@ function bodyModels(char){
   left_leg:{from:[6,2,6],to:[10,8,10],uv:[16,48,4,12,4],over:[0,48,4,12,4],start:0,end:6,inflate:.25},
   left_shin:{from:[6,2,6],to:[10,8,10],uv:[16,48,4,12,4],over:[0,48,4,12,4],start:6,end:12,inflate:.25}
  };
- for(const[name,s]of Object.entries(specs)){
-  json(path.join(assets,'models/item/player_motion',char,name+'.json'),{ambientocclusion:false,textures:{skin:'rlk:skin/'+char,particle:'rlk:skin/'+char},elements:[skinBox(s.from,s.to,s.uv,s.start,s.end),skinBox(s.from,s.to,s.over,s.start,s.end,s.inflate)]});
-  json(path.join(assets,'items/player_motion',char,name+'.json'),{model:{type:'minecraft:model',model:`rlk:item/player_motion/${char}/${name}`,tints:[{type:'minecraft:custom_model_data',index:0,default:16777215}]}});
- }
- figure(char);
+ for(const[name,s]of Object.entries(specs))part(name,[skinBox(s.from,s.to,s.uv,s.start,s.end),skinBox(s.from,s.to,s.over,s.start,s.end,s.inflate),...(name==='head'?headBoxes(char):[])]);
+ const hair=SKINS.find(s=>s.k===char).hair;
+ if(hair)linkModels().forEach((elements,i)=>part(HAIR[i],elements));
+ figure(char,hair);
 }
-// The whole figure as one item (the white room of the skins: settings/room/figs): the ten parts in a quiet pose and the ground under it (tools/build_skin_room.py).
+// The whole figure as one item (the white room of the skins: settings/room/figs): the ten parts in a quiet pose, her hair at rest, and the ground under it (tools/build_skin_room.py).
 // transform() gives a part the way a display takes it (a display turns its model half round); inside one model that turn is taken out again. The model's middle lies one
 // block over the soles: it turns about its waist.
-function figure(char){
- const pose=transform({right_arm:[0,0,-7],left_arm:[0,0,7],right_elbow:[6,0,0],left_elbow:[6,0,0],right_leg:[0,0,-1.5],left_leg:[0,0,1.5]});
+function figure(char,hair){
+ const quiet={...neutral(),right_arm:[0,0,-7],left_arm:[0,0,7],right_elbow:[6,0,0],left_elbow:[6,0,0],right_leg:[0,0,-1.5],left_leg:[0,0,1.5]},pose=transform({...quiet,hair:settle(quiet).hair});
  const r6=x=>Math.abs(x)<5e-7?0:+x.toFixed(6);
- const models=parts.filter(n=>n!=='weapon').map(n=>{
+ const models=parts.filter(n=>n!=='weapon'&&(hair||!HAIR.includes(n))).map(n=>{
   const{t,q:[x,y,z,w]}=pose[n],q=[-x,y,-z,w],half=rot(q,[.5,.5,.5]);
   return{type:'minecraft:model',model:`rlk:item/player_motion/${char}/${n}`,transformation:{translation:[.5-t[0]-half[0],t[1]-.5-half[1],.5-t[2]-half[2]].map(r6),left_rotation:q.map(r6),scale:[1,1,1],right_rotation:[0,0,0,1]}};
  });
@@ -163,9 +174,6 @@ function backSpark(v,weapon){
  for(let i=0;i<=6;i++)points.push(add(v.t,rot(v.q,[0,v.s[1]*((lo+(hi-lo)*i/6)-8)/16,0])));
  return[...points.map(point=>`particle ${GOLD} ${local(point)} 0.04 0.05 0.04 0 2`),`particle minecraft:end_rod ${local(points[3])} 0.06 0.25 0.06 0.01 2`];
 }
-// own output only: what an older build wrote and this one does not would stay in the pack
-for(const old of ['beat','death','ride','arc','c','clip','clips','combat','events','go','hurt','l','legs','lite','loco','sheath','tint','turn'])fs.rmSync(path.join(dst,old),{recursive:true,force:true});
-for(const old of fs.existsSync(dst)?fs.readdirSync(dst):[])if(old.endsWith('.mcfunction'))fs.rmSync(path.join(dst,old));
 weaponModels();
 // The camera (and the death room) seats the player on an invisible entity. Each time the client shows its action bar hint 'press … to
 // dismount' for a tick or more. Nothing else in this pack is ridden: the hint is blank. (Merged: tools/build_player_hud.py has keys
@@ -178,7 +186,7 @@ const atlasPath=path.join(rpRoot,'assets/minecraft/atlases/items.json');
 const atlas=fs.existsSync(atlasPath)?JSON.parse(fs.readFileSync(atlasPath,'utf8')):{sources:[]};
 // The skins (build_player_cine.mjs).
 cineAtlas(atlas);
-// Round Z (lane ZV): the rig rides the avatar (see RIDE_Y at the top). ${RIDER} = every display that rides it (the 11 parts rlk_pm
+// Round Z (lane ZV): the rig rides the avatar (see RIDE_Y at the top). ${RIDER} = every display that rides it (the parts rlk_pm
 // and the slash trail).
 const RIDERS=`@e[type=minecraft:item_display,tag=${RIDER}]`,AV='@e[type=minecraft:mannequin,tag=rlk_av,limit=1]';
 fn('ride/on',['# Generated by build_player_rig.mjs (round Z, lane ZV). Any executor: every rig display mounts the avatar (a display that',
@@ -205,7 +213,12 @@ json(atlasPath,atlas);
 // The cutscene actor (hr_design.md §5.3): char/cine/**, the part models and tools/player_motion/cine/{<clip>,manifest}.json.
 buildCine({dpRoot,rpRoot,here,transform,bodyModels});
 const beat=beatClips(here,buildPlayerSword());
+hang(beat.death.frames,{blend:2});                       // (the perfect parry and dodge get their hair with the avatar's other clips: avatar/hair_play.mjs)
 const runtime=buildRuntime({fn,dpRoot,parts,uid,poseLine,nbt,transform,handSpark,backSpark,RIDE_Y,RIDER,beat});
 const beatReport=buildBeat({fn,dpRoot,parts,uid,poseLine,nbtFeet,transform,weaponSpan,arg,beat,lie:runtime.lie});
 for(const line of runtime.warn)console.log('avatar pose: '+line);
+// own output only: what an older build wrote and this one does not would stay in the pack
+for(const old of ['beat','death','ride','arc','c','clip','clips','combat','events','go','hair','hurt','l','legs','lite','loco','sheath','tint','turn'])fs.rmSync(path.join(dst,old),{recursive:true,force:true});
+for(const old of fs.existsSync(dst)?fs.readdirSync(dst):[])if(old.endsWith('.mcfunction'))fs.rmSync(path.join(dst,old));
+for(const[p,s]of files)put(p,s);
 console.log(`Built the player avatar: ${runtime.clips} clips (beat: ${beatReport.length} frames floor-checked).`);

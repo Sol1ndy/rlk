@@ -5,4 +5,5 @@ scoreboard players set #flCage fl 0
 execute if score #flCf fl matches 1 in minecraft:overworld run forceload remove 901 602
 scoreboard players set #flCf fl 0
 scoreboard players set @s hudHold 0
+function rlk:flow/arena/plane_done
 function rlk:flow/intro

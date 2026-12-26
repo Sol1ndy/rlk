@@ -1,0 +1,8 @@
+execute if score @s hrRigT matches 448 run return run function rlk:boss/scarlet/rig/c/op_b2/k/448
+execute if score @s hrRigT matches 449 run return run function rlk:boss/scarlet/rig/c/op_b2/k/449
+execute if score @s hrRigT matches 450 run return run function rlk:boss/scarlet/rig/c/op_b2/k/450
+execute if score @s hrRigT matches 451 run return run function rlk:boss/scarlet/rig/c/op_b2/k/451
+execute if score @s hrRigT matches 452 run return run function rlk:boss/scarlet/rig/c/op_b2/k/452
+execute if score @s hrRigT matches 453 run return run function rlk:boss/scarlet/rig/c/op_b2/k/453
+execute if score @s hrRigT matches 454 run return run function rlk:boss/scarlet/rig/c/op_b2/k/454
+execute if score @s hrRigT matches 455 run return run function rlk:boss/scarlet/rig/c/op_b2/k/455

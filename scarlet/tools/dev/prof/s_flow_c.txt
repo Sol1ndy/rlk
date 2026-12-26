@@ -55,6 +55,9 @@ con execute in minecraft:overworld if block 901 259 602 minecraft:air
 wait 100
 con forceload query
 con scoreboard players get #flFc fl
+# (rlk:reset and a new map begin the opening again: past it, as in s_flow_b.txt)
+con function rlk:flow/test/story {s:4}
+wait 60
 mark reload
 con reload
 wait 60

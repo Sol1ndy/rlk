@@ -2,6 +2,9 @@
 # -> a death in the fight -> back at the entrance -> walk in again (the fight restarts) -> boss/test/kill -> the ending -> flow/on_clear
 # -> the clear event (a sound; no text while flow/text has none) -> /trigger flRetry 1 (entrance) and 2 (from the start).
 wait 100
+# (behind the fourth clearing stands the gate to 라이덴: past her fight, to the arena's entrance)
+con function rlk:flow/test/arena
+wait 100
 mark rejoin
 con scoreboard players get #flSt fl
 con execute as @e[tag=rlk_av] run data get entity @s Pos

@@ -4,7 +4,8 @@ with a small red lotus in its middle, and under it the line, typed letter by let
 
     python3 tools/build_dialogue.py [--datapack <pack root>] [--resourcepack <unpacked resource pack>]
 
-What is said, when and by whom: tools/mboss_scarlet/api.py (LINES, LINE_AT, LINE_PAGES, LINE_NAME). Nothing is said without a text there.
+What is said, when and by whom: tools/mboss_scarlet/api.py (LINES, LINE_AT, LINE_PAGES, LINE_NAME: 홍련's fight) and tools/talk/story.py (WHO, LINES, PAGES, PAUSE, KEYS: the story).
+Nothing is said without a text there.
 Datapack (always): data/rlk/function/view/talk/** - all of it is written here:
   load           the empty picture (storage rlk:talk def); called by rlk:load
   l/<id>         line <id> starts (called through boss/scarlet/fx/hud/line {id}, in a cutscene and in the fight alike)
@@ -26,6 +27,7 @@ How it gets to its place
 """
 import argparse
 import json
+import os
 import struct
 import sys
 import zlib
@@ -34,6 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from mboss_scarlet import api  # noqa: E402
+from talk import story  # noqa: E402  (tools/talk/story.py: the lines of the opening)
 
 TALK = ROOT / 'tools/talk'
 # ------------------------------------------------------------------ the design (units: 1/270 of the picture's height)
@@ -207,12 +210,18 @@ FSH_MAIN = '''    #ifdef IS_GUI
 ADV = json.loads((TALK / 'advance.json').read_text(encoding='utf-8'))
 SYLLABLES = set(ADV['syllables'])
 LINE_PX, NAME_PX = round(LINE_SIZE * OVER), round(NAME_SIZE * OVER)      # the two sizes advance.json knows (make_font.py)
-CARRIER, LOTUS = '\ue001', '\ue002'
+CARRIER, LOTUS, GEM = '\ue001', '\ue002', '\ue003'
 BACK_CP, FORTH_CP, BITS = 0xE010, 0xE030, 13        # spaces of -/+ 2^i / OVER unit
 
 
+# the pictures of keys: name -> (glyph, cell w, cell h, ascent). 'under' a line (its upper edge KEY_UNDER units below the baseline) or inside one
+KEY_UNDER = 6
+KEYS = {'space': ('\ue050', 24, 9, -KEY_UNDER), 'in_space': ('\ue060', 24, 9, 7)}
+KEY_ADV = {g: (w + 1) * OVER for g, w, _h, _a in KEYS.values()}         # the last column carries a pixel: the advance is the cell + 1
+
+
 def width(text, px):
-    t = ADV[str(px)]
+    t = {**ADV[str(px)], **KEY_ADV}
     w = 0
     for ch in text:
         assert ch in SYLLABLES or (ch != '가' and ch in t), (text, ch, 'is not in tools/talk/talk.ttf (make_font.py)')
@@ -227,30 +236,41 @@ def space(n):
     return ''.join(chr(base + i) for i in range(BITS) if n >> i & 1)
 
 
+def told(lid):
+    """(who, text, pages, hold) of a line of the bosses' table or of the opening"""
+    if lid in api.LINES:
+        return 'hr', api.LINES[lid], api.LINE_PAGES.get(lid) or (api.LINES[lid],), api.LINE_AT[lid][2]
+    who, text, _ticks = story.LINES[lid]
+    assert not (lid in story.PAGES and lid in story.PAUSE), (lid, 'pauses in a line of several pages')
+    return who, text, story.PAGES.get(lid) or (text,), story.hold(lid)
+
+
 def pages(lid):
     """[(text, first tick)] of line lid: api.LINE_PAGES one after the other, the time split by their widths"""
-    parts = api.LINE_PAGES.get(lid) or (api.LINES[lid],)
-    assert ' '.join(parts) == api.LINES[lid] and all('"' not in p and '\\' not in p for p in parts), lid
-    ws = [width(p, LINE_PX) for p in parts]
+    _who, whole, parts, hold = told(lid)
+    assert ' '.join(parts) == whole and all('"' not in p and '\\' not in p for p in parts), lid
+    ws = [width(p.replace('{p}', 'W' * LONGEST), LINE_PX) for p in parts]
     out, acc = [], 0
     for p, w in zip(parts, ws):
-        assert w <= WIDEST * OVER, (lid, p, w / OVER, 'too wide: split it in api.LINE_PAGES')
-        out.append((p, round(api.LINE_AT[lid][2] * acc / sum(ws))))
+        assert w <= WIDEST * OVER, (lid, p, w / OVER, 'too wide: split it in api.LINE_PAGES (the fight) or story.PAGES (tools/talk/story.py)')
+        out.append((p, round(hold * acc / sum(ws))))
         acc += w
     return out
 
 
-def typing(text):
-    """the steps of a page, one a tick: how many of its characters stand at full (a), two thirds (b) and one third (c) opacity; s = the sound"""
+def typing(text, pauses=()):
+    """the steps of a page, one a tick: how many of its characters stand at full (a), two thirds (b) and one third (c) opacity; s = the sound.
+    pauses: ((text before which it waits, ticks), ...): nothing changes in those steps"""
     ends = [i + 1 for i, ch in enumerate(text) if ch != ' ']
-    at = [0] + ends
-    n = len(ends)
-    return [{'a': at[max(0, min(k - 2, n))], 'b': at[max(0, min(k - 1, n))], 'c': at[min(k, n)], **({'s': 1} if k <= n and k % 2 else {})}
-            for k in range(1, n + 3)]
+    begins = [n + sum(w for before, w in pauses if text.index(before) < i) for n, i in enumerate(ends, 1)]       # the step in which each letter comes
+    at = lambda k: ([0] + ends)[sum(b <= k for b in begins)]        # noqa: E731
+    return [{'a': at(k - 2), 'b': at(k - 1), 'c': at(k), **({'s': 1} if k in begins and begins.index(k) % 2 == 0 else {})} for k in range(1, begins[-1] + 3)]
 
 
 def ends(lid):
     """the tick (of its own clock) from which line lid fades out; a line soon followed by another of the same scene stays up until that one replaces it"""
+    if lid not in api.LINES:
+        return told(lid)[3]
     where, at, hold = api.LINE_AT[lid]
     nxt = [a for i, (w, a, _) in api.LINE_AT.items() if w == where and api.LINES[i] and a > at]
     gap = min(nxt) - at - hold if nxt else None
@@ -258,7 +278,8 @@ def ends(lid):
 
 
 # ------------------------------------------------------------------ the text component (storage rlk:talk d; the parts by number)
-I = {'ground': 0, 'rule': 1, 'lotus': 2, 'name_shadow': 3, 'name': 4, 'half': 5, 'shadow': 6, 'back': 10, 'line': 11, 'end': 15}
+I = {'ground': 0, 'rule': 1, 'lotus': 2, 'name_shadow': 3, 'name': 4, 'half': 5, 'shadow': 6, 'back': 10, 'line': 11, 'end': 15, 'key_shadow': 16, 'key': 17}
+LONGEST = 16                                        # letters of a player's name (ExtraCodecs.PLAYER_NAME)
 RUNS = (1.0, 2 / 3, 1 / 3, 0.0)                     # typed, the last two letters, not yet
 
 
@@ -272,19 +293,32 @@ def frame(top, k):
     out = [(I[p], colour(p, top, o)) for p in ('ground', 'rule', 'lotus', 'name_shadow', 'name')]
     for r, f in enumerate(RUNS):
         out += [(I['shadow'] + r, colour('line_shadow', top, o * f)), (I['line'] + r, colour('line', top, o * f))]
+    out += [(I['key_shadow'], colour('line_shadow', top, o)), (I['key'], colour('line', top, o))]
     return sorted(out)
 
 
-def picture():
-    name = api.LINE_NAME
+def spell(name):
     nw = width(name, NAME_PX) + NAME_TRACK * (len(name) - 1)
-    spelled = space(-(nw // 2)) + space(NAME_TRACK).join(name) + space(-(nw - nw // 2))
+    return space(-(nw // 2)) + space(NAME_TRACK).join(name) + space(-(nw - nw // 2))
+
+
+def emblem(who):
+    return space(-LOTUS_W * OVER // 2) + (LOTUS if who == 'hr' else GEM) + space(-(LOTUS_W * OVER // 2 + OVER))
+
+
+def keycap(name):
+    g, w, _h, _a = KEYS[name]
+    return space(-w * OVER // 2) + g + space(-(w * OVER // 2 + OVER))
+
+
+def picture():
+    spelled = spell(api.LINE_NAME)
     carrier = CARRIER + space(-5 * OVER)
-    lotus = space(-LOTUS_W * OVER // 2) + LOTUS + space(-(LOTUS_W * OVER // 2 + OVER))
+    lotus = emblem('hr')
     text = {I['ground']: carrier, I['rule']: carrier, I['lotus']: lotus, I['name_shadow']: spelled, I['name']: spelled}
     cols = dict(frame(False, 0))
     parts = []
-    for i in range(I['end'] + 1):
+    for i in range(max(I.values()) + 1):
         font = 'rlk:talk_n' if i in (I['name_shadow'], I['name']) else 'rlk:talk'
         parts.append(f'{{text:"{text.get(i, "")}",font:"{font}",color:"{cols.get(i, "#FFFFFF")}"}}')
     return '{text:"",font:"rlk:talk",shadow_color:0,extra:[' + ','.join(parts) + ']}'
@@ -296,15 +330,81 @@ HEAD = '# (tools/build_dialogue.py 가 만든다)'
 D = 'data modify storage rlk:talk d.extra'
 
 
+def written(q):
+    return ','.join('{' + ','.join(f'{k}:{v}' for k, v in s.items()) + '}' for s in q)
+
+
+def named(number, lid, j, text, start, stop):
+    """the functions of a page with the player's name in it: the text and its place from the name (view/talk/name/set), the typing by its number of letters"""
+    w = width(text.replace('{p}', ''), LINE_PX)
+    at = lambda n: typing(text.replace('{p}', 'W' * n), story.PAUSE.get(lid, ()))             # noqa: E731
+    assert start + len(at(LONGEST)) + 8 <= stop, (lid, text, 'too short on the screen')
+    return {f'p/{number}': [f'# 대사 {lid} 의 {j + 1}쪽: 「{text}」 ({{p}} = 플레이어의 이름; 그 밖의 너비 {w / OVER:g})', f'function {NS}p/{number}_t with storage rlk:talk nm',
+                            *[f'execute if score #tkL sk matches {n} run data modify storage rlk:talk l.q set value [{written(at(n))}]' for n in range(1, LONGEST + 1)],
+                            'scoreboard players set #tkN sk -1', f'scoreboard players set #tkI sk {number + 1}'],
+            f'p/{number}_t': ['# (매크로 n 이름, lh · lb · le 이름의 폭만큼의 빈칸)', f'$data modify storage rlk:talk l set value {{t:"{text.replace("{p}", "$(n)")}",q:[]}}',
+                              f'${D}[{I["half"]}].text set value "{space(-(w // 2))}$(lh)"', f'${D}[{I["back"]}].text set value "{space(-w)}$(lb)"',
+                              f'${D}[{I["end"]}].text set value "{space(-(w - w // 2))}$(le)"']}
+
+
 def functions():
     out = {}
-    lines = [i for i in sorted(api.LINES) if api.LINES[i]]
+    lines = [i for i in sorted(api.LINES) if api.LINES[i]] + sorted(story.LINES)
+    letters = [chr(c) for c in range(33, 127) if chr(c) not in '"\\']          # what a name can be made of (an account's: A-Z a-z 0-9 _)
     out['load'] = [f'# 대사 표시의 준비(rlk:load): 떠 있던 것을 지우고, 빈 그림을 저장소 rlk:talk def 에 둔다. d = 지금 그림, l = 지금 쪽(t 글, q 남은 단계) {HEAD}',
                    f'function {NS}off', 'data remove storage rlk:talk l', 'data remove storage rlk:talk d',
-                   f'data modify storage rlk:talk def set value {picture()}']
+                   f'data modify storage rlk:talk def set value {picture()}',
+                   '# 말하는 이: who.<이름표> = 가운데에 놓이는 글자열, em.<이름표> = 줄 가운데의 무늬. who.me 는 플레이어의 이름(name/get 이 적는다: 지우지 않는다)',
+                   *[f'data modify storage rlk:talk who.{k} set value "{spell(v)}"' for k, v in story.WHO.items() if v],
+                   *[f'data modify storage rlk:talk em.{k} set value "{emblem(k)}"' for k in story.WHO],
+                   '# 플레이어 이름의 재료: adv = 글자마다의 폭 [줄, 이름표], neg = 빈칸의 글자(h: 64 씩, l: 1 씩, 1/10 단위)',
+                   'data modify storage rlk:talk adv set value {' + ','.join(f'"{c}":[{width(c, LINE_PX)},{width(c, NAME_PX)}]' for c in letters) + '}',
+                   'data modify storage rlk:talk neg set value {h:[' + ','.join(f'"{space(-64 * i)}"' for i in range(48)) + '],l:[' + ','.join(f'"{space(-i)}"' for i in range(64)) + ']}',
+                   f'execute if entity @a[tag=player,limit=1] as @a[tag=player,limit=1] at @s run function {NS}name/get']
+    out['name/get'] = ['# (@s = 플레이어, at @s) 플레이어의 이름을 저장소로: 글 표시(text_display)가 선택자를 풀면 그 글의 insertion 이 이름이다(팀의 머리말과 상관없다)',
+                       f'execute summon minecraft:text_display run function {NS}name/read', f'execute if data storage rlk:talk nm.raw run function {NS}name/set']
+    out['name/read'] = ['data modify entity @s text set value {selector:"@a[tag=player,limit=1]"}', 'data modify storage rlk:talk nm.raw set from entity @s text.insertion', 'kill @s']
+    out['name/set'] = ['# nm.raw 에서: nm.n 이름 · #tkL 글자 수 · 줄에서의 폭의 빈칸 nm.lh(-반) nm.lb(-전부) nm.le(-나머지 반) · who.me 이름표의 글자열',
+                       'data modify storage rlk:talk nm.n set value ""', 'data modify storage rlk:talk nm.s set value ""',
+                       *[f'scoreboard players set {v} sk 0' for v in ('#tkL', '#tkW')], f'scoreboard players set #tkX sk {-NAME_TRACK}',
+                       'execute store result score #tkY sk run data get storage rlk:talk nm.raw']
+    for i in range(LONGEST):
+        out['name/set'] += [f'execute if score #tkY sk matches {i + 1}.. run data modify storage rlk:talk nm.c set string storage rlk:talk nm.raw {i} {i + 1}',
+                            f'execute if score #tkY sk matches {i + 1}.. run function {NS}name/add with storage rlk:talk nm']
+    out['name/set'] += ['scoreboard players set #tkC sk 64', 'scoreboard players set #tkD sk 2']
+    for key, src, how in (('lb', '#tkW', 'all'), ('lh', '#tkW', 'half'), ('le', '#tkW', 'rest'), ('sh', '#tkX', 'half'), ('se', '#tkX', 'rest')):
+        cmds = [f'scoreboard players operation #tkM sk = {src} sk']
+        if how != 'all':
+            cmds.append('scoreboard players operation #tkM sk /= #tkD sk')
+        if how == 'rest':
+            cmds += ['scoreboard players operation #tkM sk *= #tkMinus sk', f'scoreboard players operation #tkM sk += {src} sk']
+        if key == 'se':
+            cmds.append(f'scoreboard players add #tkM sk {NAME_TRACK}')
+        cmds += ['scoreboard players operation #tkH sk = #tkM sk', 'scoreboard players operation #tkH sk /= #tkC sk', 'scoreboard players operation #tkM sk %= #tkC sk',
+                 'execute store result storage rlk:talk nm.h int 1 run scoreboard players get #tkH sk', 'execute store result storage rlk:talk nm.l int 1 run scoreboard players get #tkM sk',
+                 f'data modify storage rlk:talk nm.k set value "{key}"', f'function {NS}name/gap with storage rlk:talk nm', f'function {NS}name/join with storage rlk:talk nm']
+        out['name/set'] += cmds
+    out['name/set'].insert(1, 'scoreboard players set #tkMinus sk -1')
+    out['name/set'].append(f'function {NS}name/tag with storage rlk:talk nm')
+    out['name/add'] = ['# (매크로 n, s, c) 글자 하나를 잇는다. 이름에 있을 수 없는 글자면(adv 에 없음) 건너뛴다',
+                       '$execute unless data storage rlk:talk adv."$(c)" run return 0',
+                       '$data modify storage rlk:talk nm.n set value "$(n)$(c)"', f'$data modify storage rlk:talk nm.s set value "$(s)$(c){space(NAME_TRACK)}"',
+                       '$execute store result score #tkZ sk run data get storage rlk:talk adv."$(c)"[0]', 'scoreboard players operation #tkW sk += #tkZ sk',
+                       '$execute store result score #tkZ sk run data get storage rlk:talk adv."$(c)"[1]', 'scoreboard players operation #tkX sk += #tkZ sk',
+                       f'scoreboard players add #tkX sk {NAME_TRACK}', 'scoreboard players add #tkL sk 1']
+    out['name/gap'] = ['$data modify storage rlk:talk nm.a set from storage rlk:talk neg.h[$(h)]', '$data modify storage rlk:talk nm.b set from storage rlk:talk neg.l[$(l)]']
+    out['name/join'] = ['$data modify storage rlk:talk nm.$(k) set value "$(a)$(b)"']
+    out['name/tag'] = ['$data modify storage rlk:talk who.me set value "$(sh)$(s)$(se)"']
+    out['end'] = ['# 떠 있는 줄을 지금부터 흐려지게 한다(키를 누른 뒤 등)', 'execute if score #tkA sk matches 1 if score #tkE sk > #tkT sk run scoreboard players operation #tkE sk = #tkT sk']
+    out['key/space'] = ['# 글 없이 스페이스 키의 그림만(누를 때까지). 없앨 때: view/talk/end(흐려짐) 또는 view/talk/off(바로)',
+                        'scoreboard players set #tkA sk 0', f'function {NS}on', 'data remove storage rlk:talk l',
+                        *[f'{D}[{i}].text set value ""' for i in range(5)],
+                        *[f'{D}[{I[k]}].text set value "{keycap("space")}"' for k in ('key_shadow', 'key')],
+                        'scoreboard players set #tkK sk 1', 'scoreboard players set #tkT sk 0', 'scoreboard players set #tkE sk 1000000', 'scoreboard players set #tkN sk -1']
     out['on'] = ['# 그림을 연다. 자리(#tkP sk): 컷신(hudHold 1~)에서는 0 = 화면 아래, 전투 중에는 1 = 홍련의 체력바 아래. 같은 자리에 이미 떠 있으면 그대로 이어 쓴다',
                  'scoreboard players set #tkQ sk 1',
                  'execute if entity @a[tag=player,scores={hudHold=1..}] run scoreboard players set #tkQ sk 0',
+                 '# (그림이 키뿐이던 것이면 새로 연다)', 'execute if score #tkK sk matches 1 run scoreboard players set #tkA sk 0', 'scoreboard players set #tkK sk 0',
                  'execute if score #tkA sk matches 1 if score #tkP sk = #tkQ sk run return 0',
                  'scoreboard players operation #tkP sk = #tkQ sk',
                  'data modify storage rlk:talk d set from storage rlk:talk def',
@@ -312,19 +412,25 @@ def functions():
     number, second = 0, []
     for lid in lines:
         ps = pages(lid)
-        where, at, hold = api.LINE_AT[lid]
+        who, whole, _parts, hold = told(lid)
+        where = '{} {}틱'.format(*api.LINE_AT[lid][:2]) if lid in api.LINES else story.WHO[who] or '플레이어'
         first = number + 1
-        out[f'l/{lid}'] = [f'# 대사 {lid} ({where} {at}틱, {hold}틱 동안): 「{api.LINES[lid]}」 {HEAD}',
-                           f'function {NS}on', 'scoreboard players set #tkT sk 0', f'scoreboard players set #tkE sk {ends(lid)}', f'function {NS}p/{first}']
+        out[f'l/{lid}'] = [f'# 대사 {lid} ({where}, {hold}틱 동안): 「{whole}」 {HEAD}',
+                           f'function {NS}on', *[f'{D}[{I[k]}].text set from storage rlk:talk {src}.{who}' for k, src in (('name_shadow', 'who'), ('name', 'who'), ('lotus', 'em'))],
+                           *[f'{D}[{I[k]}].text set value "{keycap(story.KEYS[lid]) if lid in story.KEYS else ""}"' for k in ('key_shadow', 'key')], 'scoreboard players set #tkT sk 0', f'scoreboard players set #tkE sk {ends(lid)}', f'function {NS}p/{first}']
         for j, (text, start) in enumerate(ps):
             number += 1
-            w = width(text, LINE_PX)
-            q = typing(text)
             stop = ps[j + 1][1] if j + 1 < len(ps) else hold
+            if '{p}' in text:
+                out |= named(number, lid, j, text, start, stop)
+                if j:
+                    second.append(number)
+                continue
+            w = width(text, LINE_PX)
+            q = typing(text, story.PAUSE.get(lid, ()))
             assert start + len(q) + 8 <= stop, (lid, text, 'too short on the screen')
-            steps = ','.join('{' + ','.join(f'{k}:{v}' for k, v in s.items()) + '}' for s in q)
             out[f'p/{number}'] = [f'# 대사 {lid} 의 {j + 1}쪽: 「{text}」 (너비 {w / OVER:g})',
-                                  f'data modify storage rlk:talk l set value {{t:"{text}",q:[{steps}]}}',
+                                  f'data modify storage rlk:talk l set value {{t:"{text}",q:[{written(q)}]}}',
                                   f'{D}[{I["half"]}].text set value "{space(-(w // 2))}"', f'{D}[{I["back"]}].text set value "{space(-w)}"',
                                   f'{D}[{I["end"]}].text set value "{space(-(w - w // 2))}"',
                                   f'scoreboard players set #tkN sk {ps[j + 1][1] if j + 1 < len(ps) else -1}', f'scoreboard players set #tkI sk {number + 1}']
@@ -423,13 +529,48 @@ def lotus_picture():
     return np.rint(out).astype(np.uint8).tobytes(), W, H
 
 
+def gem_picture():
+    """a small lozenge in the lotus' cell, for whoever is not 홍련 (RGBA bytes, w, h)"""
+    import numpy as np
+    W, H, ss = LOTUS_W * LOTUS_TEX, LOTUS_H * LOTUS_TEX, 4
+    ys, xs = np.mgrid[0:H * ss, 0:W * ss]
+    x, y = (xs + .5) / (LOTUS_TEX * ss) - LOTUS_W / 2, (ys + .5) / (LOTUS_TEX * ss) - LOTUS_UP          # LOTUS_UP: the rule's height in the cell
+    d = np.abs(x) / 2.3 + np.abs(y) / 2.3
+    a = (((d < 1) & (d > .72)) | (d < .42)).reshape(H, ss, W, ss).mean((1, 3)) * 255
+    a[-1, -1] = max(a[-1, -1], 1)
+    out = np.dstack([np.broadcast_to(np.array((246., 214, 142)), (H, W, 3)), a])
+    return np.rint(out).astype(np.uint8).tobytes(), W, H
+
+
+def key_picture():
+    """the space bar as a key cap: a hairline and the word of the skip prompt (build_skip.word), white; OVER texels a unit"""
+    import numpy as np
+
+    import build_skip
+    w, h = KEYS['space'][1] * OVER, KEYS['space'][2] * OVER
+    word = np.frombuffer(build_skip.word(), np.uint8).reshape(build_skip.TEX_H, build_skip.TEX_W, 4)[..., 3] / 255.0
+    tw, th = 160, 32                                            # the word in the cap: 16 x 3.2 units
+    sy, sx = (np.arange(th * 4) + .5) * build_skip.TEX_H / (th * 4), (np.arange(tw * 4) + .5) * build_skip.TEX_W / (tw * 4)
+    small = word[sy.astype(int)][:, sx.astype(int)].reshape(th, 4, tw, 4).mean((1, 3))
+    ys, xs = np.mgrid[0:h * 4, 0:w * 4]
+    x, y = np.abs((xs + .5) / 4 - w / 2), np.abs((ys + .5) / 4 - h / 2)
+    ring = lambda m, r: np.hypot(np.maximum(x - (w / 2 - m - r), 0), np.maximum(y - (h / 2 - m - r), 0)) <= r       # noqa: E731
+    a = (ring(4, 14) & ~ring(11, 8)).reshape(h, 4, w, 4).mean((1, 3))
+    a[(h - th) // 2:(h + th) // 2, (w - tw) // 2:(w + tw) // 2] = np.maximum(a[(h - th) // 2:(h + th) // 2, (w - tw) // 2:(w + tw) // 2], small)
+    a = np.rint(a * 255).astype(np.uint8)
+    a[-1, -1] = max(a[-1, -1], 1)
+    return np.dstack([np.full((h, w, 3), 255, np.uint8), a]).tobytes(), w, h
+
+
 def fonts():
     spaces = {'type': 'space', 'advances': {**{chr(BACK_CP + i): -(1 << i) / OVER for i in range(BITS)}, **{chr(FORTH_CP + i): (1 << i) / OVER for i in range(BITS)}}}
 
     def ttf(size):
         return {'type': 'ttf', 'file': 'rlk:talk.ttf', 'size': size, 'oversample': OVER, 'shift': [0.0, 0.0]}
     pictures = [{'type': 'bitmap', 'file': 'rlk:font/talk/carrier.png', 'height': 4, 'ascent': 4, 'chars': [CARRIER]},
-                {'type': 'bitmap', 'file': 'rlk:font/talk/lotus.png', 'height': LOTUS_H, 'ascent': LOTUS_H, 'chars': [LOTUS]}]
+                {'type': 'bitmap', 'file': 'rlk:font/talk/lotus.png', 'height': LOTUS_H, 'ascent': LOTUS_H, 'chars': [LOTUS]},
+                {'type': 'bitmap', 'file': 'rlk:font/talk/gem.png', 'height': LOTUS_H, 'ascent': LOTUS_H, 'chars': [GEM]},
+                *[{'type': 'bitmap', 'file': 'rlk:font/talk/key_space.png', 'height': h, 'ascent': a, 'chars': [g]} for g, _w, h, a in KEYS.values()]]
     return {'talk': {'providers': [spaces, *pictures, ttf(LINE_SIZE)]}, 'talk_n': {'providers': [spaces, ttf(NAME_SIZE)]}}
 
 
@@ -438,7 +579,9 @@ def put(path, data):
     if path.exists() and path.read_bytes() == data:
         return 0
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(data)
+    new = path.with_name(path.name + '.new')                  # (whoever reads it meanwhile gets the old one or the new one)
+    new.write_bytes(data)
+    os.replace(new, path)
     return 1
 
 
@@ -464,6 +607,8 @@ def main():
         n += put(rp / 'LICENSE_talk_font.txt', 'assets/rlk/font/talk.ttf = Noto Sans KR SemiBold, reduced to the characters this game can use.\n\n' + (TALK / 'OFL.txt').read_text(encoding='utf-8'))
         data, w, h = lotus_picture()
         n += put(rp / 'assets/rlk/textures/font/talk/lotus.png', png(w, h, data))
+        for file, (data, w, h) in (('gem', gem_picture()), ('key_space', key_picture())):
+            n += put(rp / f'assets/rlk/textures/font/talk/{file}.png', png(w, h, data))
         n += put(rp / 'assets/rlk/textures/font/talk/carrier.png', png(4, 4, bytes((255, 255, 255, 1)) * 16))
         print(f'resource pack: {n} files written (the shader: build_player_hud.py)')
 

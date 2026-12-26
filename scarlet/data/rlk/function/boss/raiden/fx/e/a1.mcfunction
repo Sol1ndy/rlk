@@ -1,0 +1,3 @@
+# tools/build_raiden_fx.py 가 만든다: 고칠 때는 생성기를 고친다.
+# @s = 조각: 1틱 동안 다음 모습으로
+data modify entity @s {} merge from entity @s data.a

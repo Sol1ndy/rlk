@@ -5,6 +5,7 @@ execute if score @s pmLoc matches 3 if score @s pmAirT matches 12.. run return 0
 execute if score @s pmLoc matches 3 run scoreboard players add @s pmAirT 1
 execute if score @s pmLoc matches 3 run return run function rlk:char/motion/loco/show
 scoreboard players add @s pmIdle 1
+execute if score @s pmIdle matches ..-1 run return run function rlk:char/motion/loco/show
 execute if score @s pmIdle matches 40.. run scoreboard players set @s pmIdle 0
 # standing: a pose every 4 ticks
 scoreboard players set #pmK tmp 4

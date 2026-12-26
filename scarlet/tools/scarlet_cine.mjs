@@ -1257,6 +1257,10 @@ const ke5Lock = (t, G = KE5_G[t]) => xLock('ending', t, 'KE5', G, KE5_POS[t], {t
 // (authoring: the native-key helpers for tools/dev/sim/hr/cine scratch scripts)
 export const _t = {nP, nF, nH, blade, bladeThru, rigOf, toRig, KP, r0Pose, lockPose, LOCK_G, hookPose, HOOK, cs1Lock, K1_G, xLock, ke5Lock, KE5_G};
 
+// the helpers of this file for the clips of the story scenes (tools/scarlet_op*.mjs)
+export const KIT = {K, B, SW, ST, ST2, CROUCH, LOW, AIR, LOCK, DOWN, H_POSE, DEFAULT_POSE, F_ST, F_WIDE, F_LUNGE, F_TOG, BASE, FULL, Keys, nP, nF, nH, kOf, blade, bladeThru, slerpDir, vsub, vadd, vmul, vlen, vunit,
+  SHEATHED, CARRY, UPRIGHT, HIP_DIR, BRIM_R, SLASHED, walk, side, every, lerp, lerp3, sm, flipPos, toRig};
+
 // ---- export ------------------------------------------------------------------------------------------------------------------
 const ORDER = ['intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending', 'last'];
 for (const n of ORDER) if (!clips.find(c => c.name === n)) clips.push({name: n, keys: [K(0, FULL(ST)), K(CONTRACT[n].len, {})], base: BASE, note: 'not authored yet'});

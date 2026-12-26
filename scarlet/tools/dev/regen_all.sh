@@ -1,16 +1,19 @@
 #!/bin/bash
-# regen_all.sh [<pack dir>]: run every datapack-side Python generator of the scarlet/ pack (홍련 only) in order, then the
+# regen_all.sh [<pack dir>]: run every datapack-side Python generator of the scarlet/ pack in order, then the
 # pack checker. Afterwards `git status` must list only the files your change owns, and a second run must change nothing
 # (gate "regenerate twice -> identical").
-# Order: mboss core (registry: scarlet only) -> arena (hr_field) -> 홍련 FX kit (--skip-rp) -> 홍련 module ->
-#   the boss bar -> balance gauge -> parry / dodge glyph commands -> the HUD's strings -> beta skill effects -> 홍련's spoken lines -> the skip prompt -> check_mboss_pack; the wild valley map (field/**,
+# Order: mboss core (registry: scarlet, raiden) -> arenas (hr_field, rd_plane) -> 홍련 FX kit (--skip-rp) -> 홍련 module -> 라이덴's effects and module ->
+#   the story: its effects, the place of 라이덴, the scenes -> the boss bar -> balance gauge -> parry / dodge glyph commands -> the HUD's strings -> beta skill effects -> 홍련's spoken lines -> the skip prompt -> check_mboss_pack; the wild valley map (field/**,
 #   structure/field, the overworld dimension, the arena sky timeline) runs beside them from the start.
 # The resource-pack side is NOT run here (README.md 「생성기와 빌드 순서」): the node builders
 #   node tools/build_player_rig.mjs --datapack . --resourcepack <RP>   (also writes char/motion/**, char/cine/**: run it
 #                                                                       after editing tools/player_motion/** or the rig builders)
 #   node tools/build_scarlet_rig.mjs --datapack . --resourcepack <RP>
+#   node tools/build_raiden_rig.mjs --datapack . --resourcepack <RP>   (라이덴 of the fight: models, clips, boss/raiden/rig/**, her manifest and blade track)
+#   node tools/story/poses.mjs                                        (the joints of the scenes' clips, tools/story/poses.json: after the clip files or a rig builder changed)
 #   node tools/raiden/build_raiden.mjs --datapack . --resourcepack <RP>   (the models of 라이덴 and raiden/**: rlk:raiden/show, rlk:raiden/hide)
-# and the RP halves of build_mboss_hr_fx.py / build_bossbar.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py / build_dialogue.py / build_skip.py / build_post_fx.py / build_skin_room.py (--resourcepack <RP>),
+# and the RP halves of build_mboss_hr_fx.py / build_bossbar.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py / build_dialogue.py / build_skip.py / build_post_fx.py / build_skin_room.py /
+# build_raiden_fx.py / build_story_fx.py / build_story_surf.py (--resourcepack <RP>), build_field_rp.py and field_door_rp.py (the valley's blocks, the gate to 일심정토; --resourcepack <RP>),
 # build_fade.py (paints the pointer with pointer_paint.py: numpy), build_blank_tex.py.
 # Each generator's output goes to one log file, shown only on failure. Log dir: $RLK_REGEN_LOGDIR (default: mktemp in $TMPDIR).
 DP=$(cd "$(dirname "$0")/../.." && pwd)
@@ -28,6 +31,13 @@ run tools/build_mboss_core.py
 run tools/build_mboss_arena.py
 run tools/build_mboss_hr_fx.py --skip-rp
 run tools/build_mboss_scarlet.py
+# 라이덴 (tools/mboss_raiden): her effects, then her module (it reads which effects there are). Her rig: node tools/build_raiden_rig.mjs, before both
+run tools/build_raiden_fx.py --skip-rp
+run tools/build_mboss_raiden.py
+# the story (tools/story): story/fx/** and story/surf/** (datapack only here; fonts, models, pictures and the shader with --resourcepack), then the scenes (they read the rigs: after the node builders)
+run tools/build_story_fx.py
+run tools/build_story_surf.py
+run tools/build_story.py --strict
 # the boss bar (HP squares, gauge): bossui/** (datapack only here; the font and the blank bar with --resourcepack)
 run tools/build_bossbar.py
 # balance gauge (combat overhaul lane B): rlk:bal/** (datapack only here; the font with --resourcepack)

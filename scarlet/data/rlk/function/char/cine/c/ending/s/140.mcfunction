@@ -10,6 +10,9 @@ data merge entity 524c4b4d-4349-4e45-8000-000000000007 {start_interpolation:0,in
 data merge entity 524c4b4d-4349-4e45-8000-000000000008 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.125f,0.63181f,5f],left_rotation:[-0.32769f,0.03489f,-0.00922f,0.9441f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000009 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.12705f,0.33741f,5.23227f],left_rotation:[0.47381f,0.01681f,-0.03194f,0.87988f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-00000000000a {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.41506f,0.78448f,4.9567f],left_rotation:[-0.44256f,-0.47479f,0.524f,0.5515f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000b {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.0012f,1.62297f,5.28152f],left_rotation:[0.20679f,0.012f,-0.00248f,0.97831f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000c {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.00611f,1.16574f,5.07924f],left_rotation:[0.26933f,0.01276f,-0.00407f,0.96296f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000d {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.01346f,0.73829f,4.81995f],left_rotation:[0.13267f,0.00954f,0.00442f,0.9911f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 scoreboard players set #cavP cine 140
 scoreboard players set #cavR cine 140
 scoreboard players set #cavW cine 1

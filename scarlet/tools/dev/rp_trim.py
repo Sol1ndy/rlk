@@ -43,6 +43,7 @@ VANILLA = [
     ('textures/environment/celestial/moon/new_moon.png', '투명한 그믐달: 전장의 하늘은 늘 그믐이고 달은 글리프 카드다(바닐라 그믐달은 하늘 꼭대기에 네모난 자국으로 보인다)'),
     ('textures/gui/sprites/boss_bar/white_*', '투명한 흰 보스바: 글자만 쓰고 막대는 글꼴 rlk:bossbar 가 그린다'),
     ('textures/misc/enchanted_glint_item.png*', '퍼펙트 패링 때 칼의 금빛 반짝임'),
+    ('textures/misc/shadow.png*', '몸 아래의 그림자: 바닐라의 딱딱한 원 대신 발밑에서 가장자리로 옅어진다(tools/build_story_surf.py). 일심정토의 밝은 물에서 눈에 띈다'),
     ('post_effect/entity_outline.json', '빛나는 몸의 윤곽선: 바깥이 검어지는 바닐라의 줄 대신 빛의 선(tools/build_post_fx.py)'),
     ('textures/entity/zombie/husk.png', '투명한 허스크: 홍련의 몸과 도우미. 투명 효과만으로는 컷신의 관전자에게 반투명하게 보인다'),
     ('shaders/core/terrain.vsh', '억새가 바람에 흔들리고 눈앞에서 가라앉는다. 억새가 아닌 블록은 바닐라와 같다. (하늘의 카드 = 달 · 안개를 밤에 어두워지지 않게 하는 것은 text.vsh 의 갈래다)'),
@@ -54,7 +55,13 @@ VANILLA = [
     ('blockstates/bamboo.json', 'stage=1 만 전장의 검은 장대와 그 잎(청록 · 검붉은빛)이고 나머지는 바닐라와 같다'),
     ('blockstates/podzol.json', 'snowy=true 만 전장의 밤 흙이고 나머지는 바닐라와 같다. 이 맵에 눈은 없다'),
     ('blockstates/purpur_pillar.json', '퍼퍼 기둥 = 전장의 비석 둘의 돌. 이 맵에 퍼퍼는 없다'),
+    ('blockstates/light_blue_stained_glass.json', '하늘색 색유리 = 일심정토의 보이지 않는 바닥과 벽(카메라가 막히지 않는다). 이 맵에 다른 하늘색 색유리는 없다'),
     ('blockstates/verdant_froglight.json', '초록 개구리불 = 전장의 종이 등불. 이 맵에 다른 개구리불은 없다'),
+    ('blockstates/blue_stained_glass.json', '파란 색유리 = 일심정토로 통하는 문 앞의 물(잔물결이 이는 얇은 막). 이 맵에 다른 파란 색유리는 없다 (아래 넷과 함께 tools/field_door_rp.py)'),
+    ('blockstates/dark_prismarine.json', '짙은 프리즈머린 = 그 물 아래 웅덩이의 벽(그늘이 지지 않는 파랑). 이 맵에 다른 짙은 프리즈머린은 없다'),
+    ('blockstates/prismarine_bricks.json', '프리즈머린 벽돌 = 물가의 바위가 물 아래로 이어지는 자리. 이 맵에 다른 프리즈머린 벽돌은 없다'),
+    ('blockstates/mangrove_leaves.json', 'distance=6 만 문 둘레의 밤빛 잎이고 나머지는 바닐라와 같다'),
+    ('blockstates/purpur_block.json', '퍼퍼 블록 = 문 뒤의 길에 선, 불이 꺼진 종이 등불. 이 맵에 퍼퍼는 없다'),
 ]
 VANILLA_DROP = [
     ('textures/entity/zombie/husk_baby.png', '새끼 허스크는 나오지 않는다(소환이 모두 IsBaby:0b)'),

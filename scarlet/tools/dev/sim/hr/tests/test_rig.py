@@ -157,7 +157,7 @@ try:
     check('manifest: api.check_manifest (parts, 47 clips len / loop / events / ids, anchors, looks, calls)', True)
 except AssertionError as e:
     check('manifest: api.check_manifest', False, str(e))
-NCLIPS = 58          # the rebuilt contract (hr_design §8.2): 9 of the cutscenes, 13 fight clips of lane H1c, 36 of S2a
+NCLIPS = 58 + len(api.STORY_CLIPS)          # the rebuilt contract (hr_design §8.2): 9 of the cutscenes, 13 fight clips of lane H1c, 36 of S2a, and the clips of the story scenes (tools/story/clips)
 check(f'manifest: {NCLIPS} clips ({len(MAN["clips"])})', len(MAN['clips']) == NCLIPS == len(api.CLIPS))
 check('manifest: parents == api.PARENTS', {p['name']: p['parent'] for p in MAN['parts']} == dict(api.PARENTS))
 check('manifest: the re-parent table == api.REPARENT', {(r['part'], r['look']): r['parent'] for r in MAN['reparent']} == dict(api.REPARENT))

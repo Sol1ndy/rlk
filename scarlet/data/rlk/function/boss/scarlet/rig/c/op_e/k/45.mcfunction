@@ -1,0 +1,2 @@
+data merge entity 524c4b4d-4852-4400-8000-000000000001 {start_interpolation:0,interpolation_duration:25,transformation:{translation:[0.04003f,0.92501f,-0.05619f],left_rotation:[0.02501f,0.03431f,-0.02269f,0.99884f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:70}
+data merge entity 524c4b4d-4852-4400-8000-00000000000b {start_interpolation:0,interpolation_duration:27,transformation:{translation:[0.42792f,1.10605f,-0.12348f],left_rotation:[-0.18377f,-0.114f,-0.00159f,0.97634f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:72}

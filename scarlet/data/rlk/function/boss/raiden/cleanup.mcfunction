@@ -1,0 +1,17 @@
+# 싸움이 끝났다(부른 쪽이 누구든, 여러 번 불러도 같다): 라이덴의 것을 하나도 남기지 않는다
+scoreboard players set #btOn tmp 1
+schedule clear rlk:boss/raiden/core/over
+scoreboard players set #mbNpOwn mb 0
+scoreboard players set #mbBalOff mb 0
+kill @e[type=minecraft:marker,tag=rlk_mb_hz]
+function rlk:boss/raiden/fx/clear
+execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig/kill
+kill @e[tag=rlk_rd_bx]
+kill @e[tag=rlk_rd_fx]
+kill @e[tag=rlk_rd_lock]
+kill @e[tag=rlk_rd_p]
+kill @e[tag=rlk_rd_part]
+kill @e[tag=rlk_rd_pr]
+kill @e[tag=rlk_rd_tr]
+scoreboard players reset * rdm
+data remove storage rlk:rdm bx

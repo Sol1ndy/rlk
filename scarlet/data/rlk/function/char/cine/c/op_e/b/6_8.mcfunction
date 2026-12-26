@@ -1,0 +1,3 @@
+execute if score #cavP cine matches 6 run return run function rlk:char/cine/c/op_e/k/6
+execute if score #cavP cine matches 7 run return run function rlk:char/cine/c/op_e/k/7
+execute if score #cavP cine matches 8 run return run function rlk:char/cine/c/op_e/k/8

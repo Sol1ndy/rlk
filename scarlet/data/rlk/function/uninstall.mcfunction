@@ -31,6 +31,16 @@ data remove storage rlk:skill q
 data remove storage rlk:talk def
 data remove storage rlk:talk d
 data remove storage rlk:talk l
+data remove storage rlk:talk who
+data remove storage rlk:talk em
+data remove storage rlk:talk adv
+data remove storage rlk:talk neg
+data remove storage rlk:talk nm
+# 이야기의 장면(tools/build_story.py)
+function rlk:story/stop
+scoreboard objectives remove st
+data remove storage rlk:story sc
+data remove storage rlk:story fx
 # 컷신의 건너뛰기 표시(tools/build_skip.py)
 bossbar remove rlk:skip
 data remove storage rlk:skip hex

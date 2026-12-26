@@ -8,7 +8,9 @@
   macro hooks are macro functions, the others are not
 - every generated dispatcher F:mboss/d/<hook> calls existing module functions
 - every literal "function rlk:..." reference in F:mboss/**, the module roots F:boss/<id>/** and the test aliases
-  F:boss/test/** resolves; a $(...) suffixed reference has its whole numeric family present
+  F:boss/test/** resolves; a $(...) suffixed reference has its whole numeric family present (the spoken lines F:view/talk/l/<n>:
+  exactly those of the two tables of lines). (F:flow/door/** comes with
+  the story: as long as that folder is not there, the calls into it, which only run while #flBs fl is 1, are no problem)
 - '$' lines carry $(...) and $(...) appears only in '$' lines
 - registry ids/numbers are unique (mboss_lib.load_registry)
 - every arenas{} entry has F:mboss/arena/<aid>/ensure with its stamp string ("<aid>@<ver>:<looks[0]>", or the stub
@@ -39,8 +41,13 @@ Exit code 1 on any problem.
 import re
 import sys
 import mboss_lib as L
+from mboss_scarlet.api import LINES
+from talk import story
 
 problems = []
+STORY = 'flow/door/'
+TALK = 'view/talk/l/'          # one function per spoken line: 홍련's (mboss_scarlet/api.py) and the story's (talk/story.py), whose numbers begin anew with every scene
+SAID = set(LINES) | set(story.LINES)
 REG = L.load_registry()
 FN = L.FN
 funcs = {p.relative_to(FN).with_suffix('').as_posix() for p in FN.rglob('*.mcfunction')}
@@ -99,9 +106,12 @@ for p in SCAN:
                     problems.append(f'{rel}:{i} no functions for dynamic reference {m.group(0)}')
                 else:
                     nums = sorted(int(f[len(ref):]) for f in fam)
-                    if nums != list(range(nums[0], nums[-1] + 1)):
+                    if ref == TALK:
+                        if set(nums) != SAID:
+                            problems.append(f'{rel}:{i} {ref}<n>: not the lines of the tables: {sorted(set(nums) ^ SAID)}')
+                    elif nums != list(range(nums[0], nums[-1] + 1)):
                         problems.append(f'{rel}:{i} gaps in {ref}<n>: {nums[0]}..{nums[-1]}')
-            elif ref not in funcs:
+            elif ref not in funcs and not (ref.startswith(STORY) and not (FN / STORY).is_dir()):
                 problems.append(f'{rel}:{i} missing function rlk:{ref}')
 # the registry lines and the arenas
 reg_txt = (FN / 'mboss/register.mcfunction').read_text(encoding='utf-8') if (FN / 'mboss/register.mcfunction').exists() else ''
@@ -156,7 +166,7 @@ if 'function rlk:mboss/sp/reward' not in _wk or 'function rlk:flow/on_clear' not
     problems.append('F:mboss/sp/won_kill: must run function rlk:mboss/sp/reward, then function rlk:flow/on_clear')
 # nothing generated may call into a system the split removed (scarlet/README.md "지운 것")
 REMOVED_NS = ('element', 'codex', 'lobby', 'cm', 'root', 'invd', 'items', 'shop', 'run', 'ench', 'minimap', 'engravings',
-              'lvup', 'ditem', 'room', 'fx/nv', 'boss/raiden', 'boss/apep', 'boss/azhdaha', 'boss/tachy', 'boss/arlecchino')
+              'lvup', 'ditem', 'room', 'fx/nv', 'boss/apep', 'boss/azhdaha', 'boss/tachy', 'boss/arlecchino')
 for p in SCAN:
     rel = p.relative_to(FN).with_suffix('').as_posix()
     for i, line in enumerate(p.read_text(encoding='utf-8').split('\n'), 1):

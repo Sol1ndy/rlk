@@ -1,0 +1,8 @@
+# 패턴 42 물레 (다섯 번): 94틱
+scoreboard players set #btOn tmp 1
+execute rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t95] ~ ~ ~ ~ ~
+scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t95] rdm 7
+execute as @e[type=minecraft:text_display,tag=rlk_rd_t94] run data modify entity @s {} merge from entity @s data.a
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t96","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:84b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[0.0706f,0.574f,2.5889f],left_rotation:[-0.0882f,0.6051f,0.1872f,-0.7688f],scale:[0.3057f,0.1059f,1f],right_rotation:[0f,0f,-0.7008f,0.7134f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd",color:"white"}]},start_interpolation:0,interpolation_duration:5,text_opacity:26b,PortalCooldown:101}}}
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t96","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:84b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[0.1673f,0.3814f,3.0279f],left_rotation:[0.203f,-0.0369f,0.6429f,0.7376f],scale:[0.106f,0.0469f,1f],right_rotation:[0f,0f,0f,1f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd",color:"white"}]},start_interpolation:0,interpolation_duration:5,text_opacity:26b,PortalCooldown:101}}}
+function rlk:boss/raiden/fx/e/tr

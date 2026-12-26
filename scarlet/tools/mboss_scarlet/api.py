@@ -916,6 +916,12 @@ CLIPS_PLAN = {
     # the thrown knockdown (core/kd/throw): off = off the floor, land = the upper back touches, drop = the hips come down, still = she lies as `down` does at SKILL['down_in']
     'kd_fly': (26, None, {'hit': 0, 'off': 2, 'hat_off': 6, 'land': 11, 'drop': 15, 'still': 25, 'end': 26}),
 }
+# the clips of the story scenes (tools/story): their lengths and event ticks stand in tools/story/clips/*.json, their motion in tools/scarlet_op_*.mjs
+STORY_CLIPS = {}
+for _f in ('a', 'b1', 'b2', 'de', 'walk'):
+    for _k, (_ln, _lp, _ev) in json.loads((_TOOLS / 'story/clips' / f'{_f}.json').read_text(encoding='utf-8')).get('hr', {}).items():
+        STORY_CLIPS[_k] = (_ln, tuple(_lp) if _lp else None, {**_ev, 'end': _ln})
+CLIPS_PLAN.update(STORY_CLIPS)
 for _k, (_ln, _lp, _ev) in CLIPS_PLAN.items():
     assert _ev.get('end', _ln) == _ln, f'clip {_k}: end {_ev.get("end")} != len {_ln}'
 # CLIPS[name] = (len, loop (from, to) or None, {event: tick}) with every event tick < len: the clip's end is its length
@@ -923,8 +929,8 @@ for _k, (_ln, _lp, _ev) in CLIPS_PLAN.items():
 # order) = the index in CLIP_ORDER.
 CLIPS = {k: (ln, lp, {e: t for e, t in ev_.items() if e != 'end'}) for k, (ln, lp, ev_) in CLIPS_PLAN.items()}
 CLIP_ORDER = tuple(CLIPS)
-assert len(CLIPS) == 58                 # 9 of the cutscenes, 13 fight clips of the HR rebuild, 36 of S2a
-CINE_CLIPS = ('intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending', 'last')   # H2 / H2c (scarlet_cine.mjs)
+assert len(CLIPS) == 58 + len(STORY_CLIPS)      # 9 of the cutscenes, 13 fight clips of the HR rebuild, 36 of S2a, the story's
+CINE_CLIPS = ('intro', 'intro_end', 'cs1', 'lead60', 'lead5', 'lead_re', 'repel', 'ending', 'last') + tuple(STORY_CLIPS)   # H2 / H2c (scarlet_cine.mjs)
 NEW_FIGHT_CLIPS = ('grog_in', 'd4', 'tri', 'rings', 'ult', 'hcut', 'blue', 'kcut', 'mx', 'nb', 'q_grab', 'q_air', 'kd_fly')   # H1 / H1c
 UNUSED_CLIPS = ('a7_tell', 'a7_throw', 'g_deflect')     # kept in the rig, never played from H1's build on (hr_design §2.3)
 # the rig generator takes owners 'S2b' / 'H2' from scarlet_cine.mjs and 'S2a' / 'H1' from scarlet_clips.mjs
@@ -1799,8 +1805,8 @@ def _check_contract():
     assert END_DARK + 2 <= END_HOME and END_DARK + END_BLACK[2] >= END_TAIL['len'] + 26, 'the hand-back and the end of the fight under the opaque black'
     for s in ('cs1', 'lead60', 'repel', 'lead5', 'lead_re', 'last'):
         assert SEQ_LEN[s] == CLIPS[s][0] + SEQ_HOLD.get(s, 0), s
-    assert len(CINE_CLIPS) == 9 and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 36
-    assert sum(o == 'H1' for o in CLIP_OWNER.values()) == 13 and sum(o == 'H2' for o in CLIP_OWNER.values()) == 9
+    assert len(CINE_CLIPS) == 9 + len(STORY_CLIPS) and sum(o == 'S2a' for o in CLIP_OWNER.values()) == 36
+    assert sum(o == 'H1' for o in CLIP_OWNER.values()) == 13 and sum(o == 'H2' for o in CLIP_OWNER.values()) == 9 + len(STORY_CLIPS)
     # hr_design §3: the counter events, the contacts and the actor clips against the sequence table
     assert all(3 * SKIP_LAST < t < SEQ_LEN[n] for n, t in SKIP_TO.items())
     assert [ev('repel', e) for e in COUNTER_EV] == [49, 101, 129]

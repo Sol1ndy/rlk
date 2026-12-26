@@ -38,6 +38,7 @@ sys.dont_write_bytecode = True
 import field_preview as P  # noqa: E402
 import field_terrain as T  # noqa: E402
 import build_field as BF  # noqa: E402
+import field_door as D  # noqa: E402
 
 FAILS = []
 
@@ -162,7 +163,7 @@ def _ev(state, rel, look):
     """run the generated function rel (the sky files' command forms) on the scoreboard dict state; returns True on return"""
     for ln in fn_lines(rel):
         t = ln.split()
-        if t[0] == 'schedule' or ln.startswith(('execute unless entity', 'execute if entity @a[scores={dthP=', 'execute as @a', 'execute store')):
+        if t[0] == 'schedule' or ln.startswith(('execute unless entity', 'execute if entity @a[', 'execute as @a', 'execute store')):
             continue
         conds_ok = True
         while t and t[0] == 'execute':
@@ -206,7 +207,7 @@ def _ev(state, rel, look):
 
 def _cmd(state, t, look):
     if t[0] == 'function':
-        if len(t) == 2 and not t[1].startswith(('rlk:field/cards/', 'rlk:field/reeds/')):       # neither moves the clock
+        if len(t) == 2 and not t[1].startswith(('rlk:field/cards/', 'rlk:field/reeds/', 'rlk:field/door/moon')):       # none of them moves the clock
             _ev(state, t[1].split(':')[1], look)
     elif t[:2] == ['scoreboard', 'players']:
         op, a = t[2], t[3]
@@ -263,6 +264,16 @@ def check_sky():
             if st.get('#fieldSkyT') != T.sky_clock(z, look):
                 bad.append((look, z, st.get('#fieldSkyT'), T.sky_clock(z, look)))
     check('d the generated sky functions give field_terrain.sky_clock (z -80..759, 3 looks)', not bad, bad[:4])
+    bad = []
+    for z in range(-80, 760):
+        night = D.NIGHT_Z[0] <= z <= D.NIGHT_Z[1]
+        for tick in (None, 0, 30, D.END):
+            st = {'#fz': z, '#fieldSky': 1, '#dr': 1, **({} if tick is None else {'#drT': tick})}
+            _ev(st, 'field/sky/tick', 'moon')
+            want = T.sky_clock(z) + (D.ROUND if night else 0) if tick is None or not night else min(D.OPENING[1], D.OPENING[0] + max(0, tick - 8))
+            if st['#fieldSkyT'] != want:
+                bad.append((z, tick, st['#fieldSkyT'], want))
+    check('d once the gate to 일심정토 is open: one round of the moon later before it and on its road, the way there while it opens', not bad, bad[:4])
     clocks = [T.sky_clock(math.floor(p[1])) for p in T.PATH]
     back = [i for i in range(1, len(clocks)) if clocks[i] < clocks[i - 1]]
     off = [c for c in clocks if not 96000 <= c < 120000]
@@ -290,6 +301,14 @@ def check_sky():
             want = BF.NIGHT[lk][field]
             if at != ['#ff' + want[1:] if isinstance(want, str) else {'value': want, 'alpha': 1}] or _step(alpha, arena[lk] + 400, per) != 1:
                 probs.append((lk, k, at))
+        # the gate's own looks: violet before it while it is shut, the arena's night while it is open; one runs into the other at both ends of its road
+        for c, lk in ((T.sky_clock(114), 'gate'), (T.sky_clock(D.NIGHT_Z[0]), 'moon'), (D.ROUND + T.sky_clock(114), 'moon'), (D.ROUND + T.sky_clock(D.NIGHT_Z[0]), 'moon'), (D.OPENING[0], 'gate'), (D.OPENING[1], 'moon')):
+            want = BF.NIGHT[lk][field]
+            got = _key_at(keys if isinstance(want, str) else [{'ticks': k0['ticks'], 'value': k0['value']['value']} for k0 in keys], c, per)
+            if got != ('#ff' + want[1:] if isinstance(want, str) else want) or _step(alpha, c, per) != 1:
+                probs.append((c, lk, k, got))
+        if _step(alpha, D.ROUND + T.sky_clock(D.NIGHT_Z[1] + 1), per) != 0:
+            probs.append(('the south end of the night', k))
     cl = tr['minecraft:visual/cloud_color']
     if cl['modifier'] != 'multiply' or any(not k['value'].startswith('#00') for k in cl['keyframes']):
         probs.append(('clouds', cl))

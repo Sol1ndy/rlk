@@ -1,0 +1,3 @@
+# 패턴 42 물레 (다섯 번): 8틱
+execute at @s rotated as @s rotated ~ 0 positioned ^-0.31 ^1.37 ^0.2 run function rlk:boss/raiden/fx/snd/turn
+execute at @s rotated as @s rotated ~ 0 positioned ^0.18 ^0 ^0.1 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:10}

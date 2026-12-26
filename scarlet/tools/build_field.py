@@ -41,7 +41,9 @@ sys.dont_write_bytecode = True
 import field_terrain as T  # noqa: E402
 import field_nbt as N  # noqa: E402
 import field_cards as F  # noqa: E402
+import field_door as D  # noqa: E402
 import mboss_arena_hr_field as A  # noqa: E402
+import mboss_arena_rd_plane as P  # noqa: E402
 from mboss_arena_hr_field import REED_FACING  # noqa: E402
 
 FN = ROOT / 'data/rlk/function'
@@ -51,6 +53,7 @@ STEP_BUDGET = 5000               # blocks placed per build tick (pieces are grou
 WINDOW = 3                       # steps whose chunks are forceloaded ahead of the running step
 AIR_TOP_PAD = 2                  # the air fill reaches this far over a piece's highest block (re-runs clear old leftovers)
 ARENA_STAMP = 'hr_field@2:moon'
+FIELD_STAMP = 'field@2'              # the valley as this pack builds it (raise it when its blocks have changed; 1 = without the gate to 일심정토, never written)
 APPROACH_Z = (57, 164)           # the last steps of the path, from the edge of the arena box to where the sun is down: lit by lanterns only
 REEDS_FROM, LEAD_X, LEAD_Y = 150, (850, 905), 209       # the arena's reeds begin beside the path: from here north, thicker towards the field
 POSTS = ((62, 1), (72, -1), (86, 1), (100, -1), (114, 1), (128, -1), (142, 1))     # the lanterns beside it: (z, side: -1 west, 1 east)
@@ -330,7 +333,10 @@ def arena_gap_cells():
 NIGHT = {'moon': {'sky': '#12305a', 'fog': '#2f5684', 'light': '#e6edff', 'strength': 0.40, 'ambient': '#0e1626', 'stars': 0.10},
          'crimson': {'sky': '#20123a', 'fog': '#401a3e', 'light': '#ffa199', 'strength': 0.90, 'ambient': '#1a0d14', 'stars': 0.0},
          'dark': {'sky': '#000000', 'fog': '#000000', 'light': '#ffffff', 'strength': 0.04, 'ambient': '#030305', 'stars': 0.0}}
-FOG = {'fog_start_distance': 20.0, 'fog_end_distance': 95.0, 'sky_fog_end_distance': 62.0}      # blocks, in every look
+NIGHT['plane'] = P.NIGHT                       # 라이덴's 일심정토 (its own place, west of the valley)
+FOG = {k: {'fog_start_distance': 20.0, 'fog_end_distance': 95.0, 'sky_fog_end_distance': 62.0} for k in NIGHT}      # blocks
+FOG['plane'] = P.FOG
+NIGHT['gate'], FOG['gate'] = D.LOOK, D.AIRY     # the gate to it, while the vortex turns: a violet dusk
 LAMP_TINT = '#ffb060'                           # the light of lanterns in the arena
 NIGHT_FROM = T.DAY_BASE + T.SKY_KNOTS[-3][1]    # the clock where the arena's night begins to come in: the sunset of z 219 .. 165
 SKY_PERIOD = 4 * 192000                         # 4 moon cycles: the clocks 114000 / 306000 / 498000 are apart in it
@@ -343,26 +349,28 @@ def _leaf(kind, probability, **kw):
 
 # what drifts in the air of the arena (the client makes it round the camera), and its wind
 AIR = {'moon': [_leaf('cherry_leaves', 0.0005), _leaf('white_ash', 0.0010)],
+       'gate': [_leaf('cherry_leaves', 0.0007)],         # (the red ones are larger and would fall right before the lens: tools/field_door.py lets them fall at the gate only)
        'crimson': [_leaf('cherry_leaves', 0.0008), _leaf('tinted_leaves', 0.0010, color=[1.0, 0.16, 0.30, 1.0]), _leaf('crimson_spore', 0.0030)],
-       'dark': []}
+       'dark': [], 'plane': P.AIR}
 
 
 def _wind(chance):
     return {'loop': 'minecraft:ambient.soul_sand_valley.loop', 'additions': {'sound': 'minecraft:block.dry_grass.ambient', 'tick_chance': chance}}
 
 
-WIND = {'moon': _wind(0.015), 'crimson': _wind(0.020), 'dark': _wind(0.015)}
+WIND = {'moon': _wind(0.015), 'gate': _wind(0.004), 'crimson': _wind(0.020), 'dark': _wind(0.015), 'plane': P.WIND}
 
 
 def arena_sky_timeline():
     """timeline rlk:arena_sky (tag minecraft:in_overworld appends it after the vanilla day, so it acts last): the arena's nights.
     The clock walks from the sunset before the approach (NIGHT_FROM) to 114000 = the look moon, so its values blend in on the way in; at
-    the clocks of crimson / dark (both a new-moon midnight like 114000) it stands on their plateaus. At every other clock it is clear
+    the clocks of crimson / dark (both a new-moon midnight like 114000) it stands on their plateaus. The dusk at the gate to 일심정토, the night
+    there once it is open and the change between them have their own keys (field_door.hours). At every other clock it is clear
     (alpha 0). The clouds are off at every clock: their layer (y 192 .. 196) lies under the map's ground (y 200), so the only place they
     ever showed was inside the black death room (y 189 .. 202), over its button"""
     clocks = T.ARENA_CLOCK
     come = NIGHT_FROM
-    assert come < clocks['moon'] and clocks['dark'] + 5 * SKY_EDGE < SKY_PERIOD
+    assert come < clocks['moon'] and max(clocks.values()) + 5 * SKY_EDGE < SKY_PERIOD
     for c in clocks.values():
         assert c % 24000 == 18000 and c % 192000 == 114000, c       # day: midnight; moon: new moon
 
@@ -370,22 +378,24 @@ def arena_sky_timeline():
         return {'value': v, 'alpha': alpha}
 
     def colour(v, alpha):
-        return ('#ff' if alpha else '#00') + v[1:]
+        return f'#{round(255 * alpha):02x}' + v[1:]
+    shut, opened, opening = D.hours()
+    assert shut[0][0] == come and opened[-1][0] < clocks['crimson'] - SKY_EDGE and opening[-1][0] < clocks['dark'] - SKY_EDGE
 
     def track(form, value):
         """value(look) -> the value; alpha 1 on the plateaus, 0 elsewhere"""
-        keys = [(0, form(value('moon'), 0))]
-        for look in ('moon', 'crimson', 'dark'):
-            c, v = clocks[look], value(look)
-            keys += [(come if look == 'moon' else c - SKY_EDGE, form(v, 0)), (c, form(v, 1)), (c + 4 * SKY_EDGE, form(v, 1)),
-                     (c + 5 * SKY_EDGE, form(v, 0))]
-        return {'modifier': 'alpha_blend', 'keyframes': [{'ticks': t, 'value': v} for t, v in keys]}
+        keys = [(0, 'gate', 0)]
+        for look, c in clocks.items():
+            keys += shut if look == 'moon' else [(c - SKY_EDGE, look, 0)]
+            keys += [(c, look, 1), (c + 4 * SKY_EDGE, look, 1), (c + 5 * SKY_EDGE, look, 0)] + {'moon': opened, 'crimson': opening}.get(look, [])
+        return {'modifier': 'alpha_blend', 'keyframes': [{'ticks': t, 'value': form(value(k), a)} for t, k, a in keys]}
 
     def switch(table, off):
         keys = [(0, off)]
-        for look in ('moon', 'crimson', 'dark'):
-            c = clocks[look]
-            keys += [(c - 10, off), (c, table[look]), (c + 4 * SKY_EDGE, table[look]), (c + 4 * SKY_EDGE + 10, off)]
+        for look, c in clocks.items():
+            keys += [(t, table[k]) for t, k, a in shut if a > .3] if look == 'moon' else [(c - 10, off)]
+            keys += [(c, table[look]), (c + 4 * SKY_EDGE, table[look]), (c + 4 * SKY_EDGE + 10, off)]
+            keys += [(t, table[k] if a > .3 else off) for t, k, a in {'moon': opened, 'crimson': opening}.get(look, [])]
         return {'modifier': 'override', 'keyframes': [{'ticks': t, 'value': v} for t, v in keys]}
     vis = 'minecraft:visual/'
     tracks = {vis + 'sky_color': track(colour, lambda k: NIGHT[k]['sky']),
@@ -396,10 +406,15 @@ def arena_sky_timeline():
               vis + 'star_brightness': track(number, lambda k: NIGHT[k]['stars']),
               vis + 'block_light_tint': track(colour, lambda k: LAMP_TINT),
               vis + 'cloud_color': {'modifier': 'multiply', 'keyframes': [{'ticks': 0, 'value': '#00ffffff'}]},
+              # the red of the sunset in the west: half of it at the gate, none in its night
+              vis + 'sunrise_sunset_color': {**track(lambda k, a: f'#{round(255 * (1 - a * (.5 if k == "gate" else 1))):02x}ffffff', lambda k: k), 'modifier': 'multiply'},
               vis + 'ambient_particles': switch(AIR, []),
               'minecraft:audio/ambient_sounds': switch(WIND, {})}
-    for name, v in FOG.items():
-        tracks[vis + name] = track(number, lambda k, v=v: v)
+    for name in FOG['moon']:
+        tracks[vis + name] = track(number, lambda k, name=name: FOG[k][name])
+    # where its light level is low (4 at a midnight), the game itself darkens the corners of the screen: not over the pale water of 일심정토
+    tracks['minecraft:gameplay/sky_light_level'] = {'modifier': 'alpha_blend', 'keyframes': [
+        {'ticks': clocks['plane'] + t, 'value': number(15.0, a)} for t, a in ((-SKY_EDGE, 0), (0, 1), (4 * SKY_EDGE, 1), (5 * SKY_EDGE, 0))]}
     return {'clock': 'minecraft:overworld', 'period_ticks': SKY_PERIOD, 'tracks': tracks}
 
 
@@ -566,12 +581,23 @@ def sky_functions(out):
         'execute as @a[limit=1,sort=arbitrary] store result score #fz field run data get entity @s Pos[2]',
         f'execute if score #fz field matches ..{T.SKY_ARENA_Z} run function rlk:field/sky/arena',
         f'execute if score #fz field matches {T.SKY_ARENA_Z + 1}.. run function rlk:field/sky/valley',
+        '# the gate to 일심정토 is open: before it and on the road behind it it is night, one round of the moon later on the same clock (field_door.hours); while it opens, the way there',
+        f'execute if score #dr field matches 1 if score #fz field matches {D.NIGHT_Z[0]}..{D.NIGHT_Z[1]} run scoreboard players add #fieldSkyT field {D.ROUND}',
+        f'execute if score #drT field matches 0.. if score #fz field matches {D.NIGHT_Z[0]}..{D.NIGHT_Z[1]} run function rlk:field/door/hour',
+        '# 라이덴\'s 일심정토 (the arena rd_plane) lies beside the valley, at a z of its day: its own hour, whatever the z says',
+        f'execute if entity @a[x={P.X0},y=190,z={P.Z0},dx={P.X1 - P.X0},dy=60,dz={P.Z1 - P.Z0},limit=1] run scoreboard players set #fieldSkyT field {T.ARENA_CLOCK["plane"]}',
+        '# its sky and its water (tools/build_story_surf.py) stand as long as somebody is there',
+        f'execute if score #fieldSkyT field matches {T.ARENA_CLOCK["plane"]} run function rlk:story/surf/ensure',
+        f'execute if score #opSurf field matches 1 unless score #fieldSkyT field matches {T.ARENA_CLOCK["plane"]} run function rlk:story/surf/clear',
         '# the black room after a death (player/death, dthP 2 and 3): a black sky and nothing in the air, whatever the arena looks like. (5 .. 7 = the white room of the skins: settings/room)',
         f'execute if entity @a[scores={{dthP=2..3}}] run scoreboard players set #fieldSkyT field {T.ARENA_CLOCK["dark"]}',
         '# once a second, near the arena: the cards of its sky stand (rlk:field/cards/ensure)',
         'scoreboard players add #fcT field 1',
         f'execute if score #fcT field matches 20.. if score #fz field matches ..{CARDS_Z} run function rlk:field/cards/ensure',
         f'execute if score #fcT field matches 20.. if score #fz field matches ..{CARDS_Z * 2} run function rlk:field/approach/ensure',
+        '# the gate to 일심정토 and the ground round it (rlk:field/door, tools/field_door.py)',
+        f'execute if score #fcT field matches 20.. if score #fz field matches ..{CARDS_Z * 2} run function rlk:field/door/ensure',
+        'execute if score #dr field matches 1 run function rlk:field/door/moon',
         'execute if score #fcT field matches 20.. run scoreboard players set #fcT field 0',
         '# the reeds the fight cut or pressed grow again',
         f'execute if score #fz field matches ..{CARDS_Z} run function rlk:field/reeds/heal',
@@ -684,6 +710,9 @@ def main():
         + ['weather clear',
            'execute unless score #fieldSky field matches 0.. run scoreboard players set #fieldSky field 1',
            'scoreboard players reset #fieldSkyNow field',
+           '# (what the gate to 일심정토 was doing: rlk:field/door/ensure takes it up from what stands there)',
+           'scoreboard players reset #drS field',
+           'scoreboard players reset #drT field',
            'schedule function rlk:field/sky/tick 1t replace',
            'function rlk:field/data'])
     out.fn('field/build/start', [
@@ -692,6 +721,7 @@ def main():
         '# Idempotent: every piece clears its own columns (y 201 up) before its template; the arena job clears its box.',
         'function rlk:field/init',
         'scoreboard players set #fieldBuilt field 0',
+        'data remove storage rlk:field built',
         'scoreboard players set #fieldPhase field 1',
         'scoreboard players set #fieldStep field 0',
         'scoreboard players set #fieldWait field 0',
@@ -741,9 +771,11 @@ def main():
         f'execute if score #fieldRetry field matches {ARENA_TRIES + 1}.. run return run scoreboard players set #fieldPhase field 4',
         'scoreboard players set #fieldArena field 0'])
     out.fn('field/build/done', [
-        '# GENERATED by tools/build_field.py. The map is built: #fieldBuilt field 1, the hook for the flow lane.',
+        '# GENERATED by tools/build_field.py. The map is built: #fieldBuilt field 1, its stamp (rlk:reset builds a valley with another one anew),',
+        '# the hook for the flow lane.',
         'scoreboard players set #fieldPhase field 3',
         'scoreboard players set #fieldBuilt field 1',
+        f'data modify storage rlk:field built set value "{FIELD_STAMP}"',
         'function rlk:flow/on_field_built'])
     out.fn('field/build/stop', [
         '# GENERATED by tools/build_field.py. Stop a running build (the map stays half built; #fieldBuilt 0).',
@@ -795,6 +827,7 @@ def main():
     sky_functions(out)
     reed_functions(out)
     approach_functions(out)
+    D.functions(out, DATA_VERSION)
     out.raw(ROOT / 'data/rlk/timeline/arena_sky.json', (json.dumps(arena_sky_timeline(), indent=2) + '\n').encode('utf-8'))
     out.raw(ROOT / 'data/minecraft/tags/timeline/in_overworld.json',
             (json.dumps({'values': ['rlk:arena_sky']}, indent=2) + '\n').encode('utf-8'))

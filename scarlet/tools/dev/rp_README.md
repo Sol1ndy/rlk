@@ -1,4 +1,4 @@
-# 홍련 단독 전투 리소스팩
+# 라이덴과 홍련의 리소스팩
 
 마인크래프트 Java **26.3** 클라이언트용이다(`pack.mcmeta`: `min_format` 97, `max_format` [97, 1]). 데이터팩 `scarlet`(네임스페이스 `rlk`, 저장소의 폴더 `scarlet/`)과 짝이다.
 게임은 이 글을 읽지 않는다. 원본은 저장소의 `scarlet/tools/dev/rp_README.md` 이고, `scarlet/tools/dev/rp_release.sh` 가 아래에 버전 기록을 이어 붙여 zip 에 넣는다.
@@ -23,10 +23,12 @@
 
 | 경로 | 내용 | 만드는 것(`scarlet/tools/`) |
 |---|---|---|
-| `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 홍련의 대사(빨강 252)를 제자리로 옮겨 그림자 · 금빛 이름 · 가는 줄 · 어두운 바탕과 함께 그린다. 컷신 중 관전자 메뉴의 글자를 지운다. 전장의 하늘 카드(빨강 251)는 안개와 세계의 빛을 받지 않게 그린다. 사망 공간의 글은 시선을 돌려도 화면에 멈춰 있고(`room.glsl`), 벽 너머로도 보이는 글(see_through) 가운데 그림자의 빨강이 250 인 것은 가상 마우스 포인터다(`pointer.glsl` · `pointer_paint.glsl`) | `build_player_hud.py`(대사의 몫은 `build_dialogue.py` 안에 있다) |
-| `minecraft/shaders/core/item.{vsh,fsh}` | 홍련의 빛나는 몸을 한 색으로 칠하고 칼빛을 온 밝기로 그린다. 퍼펙트 닷지의 아바타와 칼은 스킨의 밝기를 그대로 진홍의 농담으로 그리고, 발부터 제 색으로 돌려놓는다(화면 효과 `pdodge` 가 알아보도록 알파에 표식을 남긴다). 사망 공간의 아이템(검은 안감 · 쓰러진 아바타)은 시선을 돌려도 화면에 멈춰 있다(`room.glsl`). 라이덴의 갑주는 텍셀에 적힌 재질과 기울기를 읽어 옻과 금의 윤을 그린다(`raiden.glsl`). 다른 아이템은 바닐라와 똑같다 | `build_scarlet_rig.mjs`(원본 `scarlet_item.{vsh,fsh}`) |
+| `minecraft/shaders/core/text.{vsh,fsh}` | 화면 아래 구석의 HUD: 표시 색(빨강 254 · 253, 파랑 16 미만)을 단 글을 왼쪽 · 오른쪽 구석으로 옮기고 원래 색으로 그린다. 대사(빨강 252)를 제자리로 옮겨 그림자 · 금빛 이름 · 가는 줄 · 어두운 바탕과 함께 그린다. 컷신 중 관전자 메뉴의 글자를 지운다. 전장의 하늘 카드(빨강 251)는 안개와 세계의 빛을 받지 않게 그린다. 사망 공간의 글은 시선을 돌려도 화면에 멈춰 있고(`room.glsl`), 벽 너머로도 보이는 글(see_through) 가운데 그림자의 빨강이 250 인 것은 가상 마우스 포인터다(`pointer.glsl` · `pointer_paint.glsl`) | `build_player_hud.py`(대사의 몫은 `build_dialogue.py` 안에 있다) |
+| `minecraft/shaders/core/item.{vsh,fsh}` | 홍련의 빛나는 몸을 한 색으로 칠하고 칼빛을 온 밝기로 그린다. 퍼펙트 닷지의 아바타와 칼은 스킨의 밝기를 그대로 진홍의 농담으로 그리고, 발부터 제 색으로 돌려놓는다(화면 효과 `pdodge` 가 알아보도록 알파에 표식을 남긴다). 사망 공간의 아이템(검은 안감 · 쓰러진 아바타)은 시선을 돌려도 화면에 멈춰 있다(`room.glsl`). 라이덴의 창과 갑주는 텍셀에 적힌 재질과 기울기를 읽어 쇠와 옻과 금의 윤을 그린다(`raiden.glsl`). 흰 방(`studio.glsl`)과 일심정토(`op_surf.glsl`)도 여기서 그린다. 다른 아이템은 바닐라와 똑같다 | `build_scarlet_rig.mjs`(원본 `scarlet_item.{vsh,fsh}`) |
 | `rlk/shaders/include/room.glsl` | 사망 공간의 화면을 고정하는 눈: 위의 두 셰이더가 읽는다. 숫자는 데이터팩의 `player/death/**` 와 짝이다(생성기가 견준다) | `build_fade.py` |
-| `rlk/shaders/include/raiden.glsl` | 라이덴의 갑주의 윤: `core/item` 이 읽는다. 갑주는 틴트의 초록 253 · 파랑 254 로 알아본다 | `raiden/build_raiden.mjs`(원본 `raiden/raiden.glsl`) |
+| `rlk/shaders/include/raiden.glsl` | 라이덴의 창과 갑주의 윤: `core/item` 이 읽는다. 틴트의 초록 253 · 파랑 254 로 알아본다 | `raiden/build_raiden.mjs`(원본 `raiden/raiden.glsl`) |
+| `rlk/shaders/include/op_surf.glsl` | 일심정토에서 보이는 것: 하늘 · 별 · 소용돌이 · 안개 띠 · 물과 거기 비친 몸, 문의 소용돌이, 공중의 균열. `core/item` 이 읽는다. 틴트의 초록 250 으로 알아보고 무엇인지는 파랑이 말한다(표는 `scarlet_item.vsh` 의 머리) | `build_story_surf.py`(원본 `op_surf.glsl`) |
+| `rlk/shaders/include/studio.glsl` | 스킨을 고르는 흰 방의 벽과 바닥: `core/item` 이 읽는다 | `build_skin_room.py`(원본 `skin_studio.glsl`) |
 | `rlk/shaders/include/{pointer,pointer_paint}.glsl` | 가상 마우스 포인터: 자리(지금 이 화면의 시선에서) / 그림(켜진 모습으로 넘어가기 · 꽃잎 · 움직일 때의 빛줄기). `core/text` 가 읽는다. 숫자는 `player/ptr/**` · `player/death/ui_draw` 와 짝이다(생성기가 견준다) | `build_fade.py` |
 | `minecraft/shaders/core/gui.vsh` | 흰 방(과 사망 공간)에서만 채팅에 남은 줄의 어두운 띠를 그리지 않는다. 다른 곳은 바닐라와 같다. 그 방에서 설정 두 줄의 글을 빼는 것은 `core/text.vsh` 다 | `build_fade.py` |
 | `minecraft/shaders/core/position_tex_color.fsh` | 사망 공간에서만 바닐라의 어두운 화면 구석을 뺀다(포인터가 어두워지지 않게). 다른 곳은 바닐라와 같다 | `build_fade.py` |
@@ -35,19 +37,25 @@
 | `minecraft/shaders/include/oit.glsl` | 바닐라의 파일에 모드 소듐의 몫을 더한 것(소듐의 지형 셰이더도 이 파일을 읽는다): 렌즈 앞에서 성겨지는 억새, 연못의 물빛. 소듐이 없으면 바닐라와 같다 | `build_field_rp.py` |
 | `rlk/textures/block/reed_wind_*.png` · `.mcmeta` | 이삭이 바람에 휘는 그림. 소듐에서 보이는 바람이고, 바닐라에서는 `terrain.vsh` 가 같은 그림의 위쪽에 있는 멈춘 이삭을 읽는다 | `build_field_rp.py` |
 | `minecraft/blockstates/{pink_petals,bamboo,cherry_leaves,podzol,…}` · `rlk/models/block/reed/**` · `rlk/textures/block/**` | 전장의 블록: 은빛 · 붉은 억새(`pink_petals`), 검은 장대(`bamboo[stage=1]`), 두 색의 벚잎, 밤 흙, 비석, 종이 등불 | `build_field_rp.py` |
+| `minecraft/blockstates/{mangrove_leaves,purpur_block,blue_stained_glass,dark_prismarine,prismarine_bricks}.json` · `rlk/models/block/door/**` | 일심정토로 통하는 문의 블록: 밤빛 잎(`mangrove_leaves[distance=6]`), 꺼진 종이 등불(`purpur_block`), 딛고 걷는 얇은 물(`blue_stained_glass`), 물 아래의 벽(`dark_prismarine`)과 물가의 바위(`prismarine_bricks`). 맵의 다른 곳에는 없는 블록들이다 | `field_door_rp.py` |
 | `minecraft/post_effect/entity_outline.json` | 빛나는 몸의 윤곽선: 몸의 가장자리에 밝은 선, 바깥에 제 색의 번짐 | `build_post_fx.py` |
 | `rlk/post_effect/**` · `rlk/shaders/post/**` · `rlk/textures/effect/**` | 화면 전체의 효과: `parry` · `pdodge` · `pdodge2` · `hit` · `hit_big` · `lowhp`(전투), `ult_a` · `ult_b`(공간 참의 깨지는 유리. 그림 `ult_cell.png` 은 칸의 번호와 금 둘레의 빛, `ult_net.png` 은 칸마다의 점과 금의 굵기), `a9_burst` · `a9_far` · `a10_burst` · `cut_veil`(황광 원참 · 황광 낙참 · 황광 난참의 판정), `cs0*`(등장), `cs1_*`(2페이즈 전환), `clash*` · `air_*` · `tilt_*` · `talk_*` · `fade_star`(반격과 엔딩). 목록과 걸고 빼는 곳은 데이터팩 README 3.2절 | `build_post_fx.py`(원본 `post_fx/`) |
+| 위와 같은 폴더의 `lens_*` · `last_*` · `play_*` · `op_*` | 렌즈의 흐림, 엔딩 직전의 장면, 싸우는 동안의 색(`play_moon` · `play_red` 는 홍련전, `play_rd` 는 라이덴전)과 이야기의 장면(눈꺼풀 · 지지직 · 번개 · 찢어짐 · 금 · 느린 화면 · 일심정토의 색). 그림 `op_web.png` 은 갈라지는 화면의 금 | `build_post_fx.py`(원본 `post_fx/`) |
 | `minecraft/textures/environment/celestial/moon/new_moon.png` | 투명한 그믐달: 전장의 달은 글꼴 `rlk:field` 의 카드 하나뿐이다 | `build_intro_cards.py` |
 | `minecraft/textures/gui/sprites/{hud,spectator,boss_bar}/**` | 투명한 바닐라 HUD 그림(핫바 · 경험치 · 하트 · 허기 · 갑옷 · 공기 · 관전자 메뉴 · 흰 보스바) | `build_player_hud.py` · `build_bossbar.py` |
 | `minecraft/lang/{en_us,ko_kr}.json` | 비운 글: 탈것 안내, 관전자 메뉴 | `build_player_rig.mjs` · `build_player_hud.py` |
+| `minecraft/blockstates/light_blue_stained_glass.json` · `rlk/models/block/op/none.json` | 일심정토의 바닥과 벽: 그림이 없는 유리다(보이는 물과 하늘은 `rlk:op/place`) | `build_story_surf.py` |
+| `minecraft/textures/misc/shadow.png` · `.mcmeta` | 몸 아래의 그림자: 가장자리로 옅어지는 부드러운 것 | `build_story_surf.py` |
 | `minecraft/textures/misc/enchanted_glint_item.png` | 마법 부여 반짝임을 금빛으로: 퍼펙트 패링 때의 칼 | `build_player_rig.mjs`(`build_player_beat.mjs`) |
 | `minecraft/textures/entity/zombie/husk.png` | 투명한 허스크: 홍련의 몸(보이는 것은 리그다) | `build_blank_tex.py` |
 | `minecraft/atlases/items.json` | 아이템 그림의 목록. 생성기는 자기 항목을 넣고, 쓰지 않는 항목은 `rp_trim.py` 가 뺀다 | 모두 |
-| `rlk/{items,models/item,textures}/player_motion/**` | 플레이어 아바타와 컷신 배우의 몸, 칼 | `build_player_rig.mjs` |
+| `rlk/{items,models/item,textures}/player_motion/**` | 플레이어 아바타와 컷신 배우의 몸(머리에 검 모양 비녀, 이브는 포니테일 세 마디 `hair1` ~ `hair3`), 통째의 모습 `figure`(흰 방), 칼 | `build_player_rig.mjs` |
 | `rlk/{items,models/item,textures}/dodge/**` | 퍼펙트 닷지 때 몸에서 터져 떠 있는 줄기 · 찢긴 조각 · 실 · 불티 | `build_combat_fx.py`(`combat_fx_debris.py`) |
 | `rlk/{items,models/item,textures}/mboss/scarlet/**` | 홍련의 몸 · 모자 · 칼 · 소품 | `build_scarlet_rig.mjs` |
 | `rlk/{items,models/item,textures}/mboss/hr_kit/**` | 홍련의 이펙트 | `build_mboss_hr_fx.py` |
-| `rlk/{items,models/item,textures}/raiden/**` | 라이덴의 모델: 2페이즈(`p2`)와 3페이즈(`p3`)의 부품, 페이즈마다 그림 한 장 | `raiden/build_raiden.mjs` |
+| `rlk/{items,models/item,textures}/raiden/**` | 라이덴의 모델: 싸움과 장면의 1페이즈(`p1`: 몸 · 창 · 눈을 감은 얼굴), 모델만 볼 수 있는 2페이즈(`p2`)와 3페이즈(`p3`). 페이즈마다 그림 한 장 | `raiden/build_raiden.mjs` · `build_raiden_rig.mjs` |
+| `rlk/{items,models/item,textures}/op/**` | 이야기의 장면: 일심정토를 그리는 상자 `place`, 카드 `gate`(문의 소용돌이) · `rift`(균열), 물에 비친 몸 `mirror` · `mirror_leg` / 검기 `fx/wave` · 갈라진 반쪽 `fx/half_l` `fx/half_r` · 창이 긋는 초승달 `fx/sweep` | `build_story_surf.py` / `build_story_fx.py`(`op_fx/`) |
+| `rlk/{items,models/item,textures}/door/**` | 일심정토로 통하는 문: 도리이 `torii` 와 물에 비친 것 `torii_m`, 물을 건너는 돌 `stones`, 바위 · 초 · 돌집 · 꽃 · 덤불 · 꽃잎, 뒤의 길의 판석 `road_a` `road_b`. 도리이 · 돌 · 바위는 그림이 여러 장이다: 소용돌이의 빛이 걷히는 차례 | `field_door_rp.py` |
 | `rlk/{items,models/item,textures}/mboss/bf_kit/cres_cyan.*` | 플레이어 평타의 칼빛 | 없음(이전 팩에서 온다) |
 | `rlk/items/empty.json` · `rlk/items/h/iron_sword.json` | 손에 든 아이템: 보이지 않는 채움 무기, 3인칭과 핫바와 바닥에서 보이지 않는 무기 | 없음(이전 팩에서 온다) |
 | `rlk/textures/skin/{rapi,2b,eve,blank}.png` | 아바타와 컷신 배우의 스킨, 보이지 않는 마네킹의 스킨 | `build_player_rig.mjs` · `build_blank_tex.py` |
@@ -57,19 +65,22 @@
 
 ## 3. 글꼴 (`rlk/font/*.json`)
 
-글자는 게임의 기본 글꼴로 그린다(홍련의 대사만 제 글꼴이 있다). 아래는 그림을 글자처럼 띄우는 글꼴이고, 이 게임이 쓰는 것만 적었다.
+글자는 게임의 기본 글꼴로 그린다(대사만 제 글꼴이 있다). 아래는 그림을 글자처럼 띄우는 글꼴이고, 이 게임이 쓰는 것만 적었다.
 
 | 글꼴 | 쓰는 곳 | 만드는 것 |
 |---|---|---|
 | `rlk:hud` | 조준점 | 없음(이전 팩에서 온다) |
 | `rlk:sk` | 왼쪽 아래의 게이지(BU · BE · HP, 오버 드라이브의 남은 시간), 오른쪽 아래의 스킬 칸(베타 · 버스트) | `build_player_hud.py` |
-| `rlk:talk` · `rlk:talk_n` | 홍련의 대사 · 그 위의 이름. 글자는 `rlk/font/talk.ttf`(Noto Sans KR SemiBold 에서 쓰는 글자만; 라이선스는 팩 맨 위의 `LICENSE_talk_font.txt`: 지우지 않는다), 연꽃은 그림 | `build_dialogue.py` |
+| `rlk:talk` · `rlk:talk_n` | 대사(홍련전 · 이야기의 장면 · 길에서 가르치는 줄) · 그 위의 이름. 글자는 `rlk/font/talk.ttf`(Noto Sans KR SemiBold 에서 쓰는 글자만; 라이선스는 팩 맨 위의 `LICENSE_talk_font.txt`: 지우지 않는다), 이름 옆의 연꽃(홍련)과 마름모(그 밖의 사람) · 줄 아래의 SPACE 자판은 그림 | `build_dialogue.py` |
 | `rlk:skip` | 컷신의 건너뛰기 표시. 글자는 하나(SPACE 라는 말의 그림)이고 보스바의 이름으로 온다. `core/text` 가 그 글자(빨강 249)를 화면 오른쪽 위로 옮겨 막대와 원을 함께 그린다: 초록 = 움직임이 시작한 틱, 파랑 = 상태(값의 표는 `build_skip.py` 의 맨 위) | `build_skip.py`(셰이더의 몫도 그 안에 있고 `build_player_hud.py` 가 끼워 넣는다) |
 | `rlk:skfx` | 베타 · 버스트 스킬 · 슈퍼아머 · 넉다운의 이펙트 | `build_skill_fx.py` |
 | `rlk:cb` | 패링의 이펙트, 막을 수 없는 공격의 예고(U+EE20 부터) | `build_combat_fx.py`(그림은 `combat_fx_paint.py`) |
 | `rlk:bossbar` · `rlk:bal` | 보스의 체력바와 그 아래의 게이지 · 균형치 마름모(플레이어의 HUD 와 같은 네모, 같은 색 표) | `build_bossbar.py` · `build_balance.py` |
 | `rlk:mboss_hr` | 홍련의 화면 덮개(검정 · 흰빛 · 금빛 …)와 이펙트의 큰 그림. U+EC40 부터 함께 쓰는 것(바닥 빛 · 섬광 · 빛실 · 가루), 그 뒤로 공격의 묶음마다 32자리: U+EC60 공간 참, U+EC80 황광 원참 · 황광 낙참 · 청광 돌파, U+ECA0 황광 섬월 · 황광 난참, U+ECC0 회전 월륜 · 돌진 삼월참 · 자광 십자참 · 낙월 사선, U+ECE0 분신의 연참 · 자영 포박 | `build_mboss_hr_fx.py`(큰 그림은 `mboss_hr_fx_glyph.py` 와 묶음의 차례대로 `mboss_hr_fx_glyph_{ult,yellow,cut,moon,ghost}.py`) |
+| `rlk:mboss_rd` | 라이덴의 창이 지나간 자리 · 물결과 튀는 물 | `build_raiden_fx.py`(놓는 일은 `mboss_raiden/trail.py`) |
+| `rlk:op` | 이야기의 장면의 효과: 번개 · 물 · 흙먼지 · 연기 · 먼 산의 빛 … | `build_story_fx.py`(그림은 `op_fx/`) |
 | `rlk:field` | 전장의 하늘 카드: 달 · 달무리 · 비석의 무늬 · 안개 · 구름 · 폐허 · 빛무리(붉은 그림은 +0x10) | `build_field_rp.py`(표는 `field_cards.py`) |
+| `rlk:door` | 일심정토로 통하는 문 앞의 낮은 안개 둘과 소용돌이가 공중에 내는 빛(U+E920 부터 셋) | `field_door_rp.py` |
 | `rlk:phase` | 2페이즈 전환 컷신의 그림 | `build_post_fx.py`(그림은 `post_fx/phase.py`) |
 | `rlk:intro` | 등장 컷신의 카드: 억새 · 대나무 · 바위 · 벚가지 · 꽃잎 · 안개 · 빛 (U+E200 부터 26장, 가로세로 129 ~ 256 px: 글꼴의 한 쪽을 혼자 써야 부른 차례대로 그려진다) | `build_intro_cards.py`(표는 `mboss_scarlet/intro_set.py`) |
 | `rlk:fade` | 사망 연출의 암전 | `build_fade.py` |

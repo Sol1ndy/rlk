@@ -1,4 +1,4 @@
-# @s = 홍련의 몸: #sX #sY #sZ #sW cb = 이번 세계 틱 앞의 자리 − 지금 자리(칸 · 도 × 100). 앞 자리 #px #py #pz #pw 는 리그의 follow 가 적는다
+# @s = 보스의 몸: #sX #sY #sZ #sW cb = 이번 세계 틱 앞의 자리 − 지금 자리(칸 · 도 × 100). 앞 자리 #px #py #pz #pw 는 리그의 follow 가 적는다
 scoreboard players operation #sX cb = #px hrRigQ
 scoreboard players operation #sX cb -= @s hrRigQx
 scoreboard players operation #sY cb = #py hrRigQ

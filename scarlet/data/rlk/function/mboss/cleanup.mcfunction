@@ -6,3 +6,4 @@ function rlk:mboss/forget
 function rlk:mboss/sp/forget
 # fight arenas: their forceload goes (ar/<aid>/fl_off aborts a running job of that arena first; sp/start adds it again)
 execute in minecraft:overworld run function rlk:mboss/ar/hr_field/fl_off
+execute in minecraft:overworld run function rlk:mboss/ar/rd_plane/fl_off

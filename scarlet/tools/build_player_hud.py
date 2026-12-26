@@ -550,8 +550,8 @@ VSH = '''#version 330
 // (red byte 254 / 253, blue byte 0 .. 15) counts its x from the left / right screen edge instead of from the middle (248 = the same
 // drawing in its place: the boss bar, tools/build_bossbar.py); the skip
 // prompt of a cutscene (red byte 249: tools/build_skip.py) goes to the upper right corner and is painted by text.fsh; the spoken
-// lines (red byte 252: tools/build_dialogue.py); the key numbers of the spectator's menu are not drawn, nor, in the white room of the skins,
-// the lines of the settings the chat still shows. Text in the world whose
+// lines (red byte 252: tools/build_dialogue.py); the key numbers of the spectator's menu are not drawn, nor, in the white room of the skins
+// and in 일심정토, the lines of the settings the chat still shows. Text in the world whose
 // red byte is 251 is a card of the arena's sky (tools/field_cards.py). Text in the death room stands still in the picture, and
 // see-through text there whose red byte is 250 is its pointer (room.glsl, pointer.glsl: tools/build_fade.py).
 
@@ -622,9 +622,10 @@ void main() {
     }
 //TALK_MAIN//
     // The two lines of the settings (settings/open, settings/lv: four colours nothing else has, and their shadows', a quarter of them): the chat
-    // shows them for ten seconds, in the white room as well, which is entered by a click on one of them. Not there (their bands: core/gui.vsh).
+    // shows them for ten seconds, in the white room and in the story's first scene as well, which both follow on a click on one of them. Not there
+    // (their bands: core/gui.vsh).
     // The death screen is the same place: what is printed there has four other colours
-    else if (rlk_screen_in_room() && (rlk == vec3(240.0, 241.0, 243.0) || rlk == vec3(224.0, 72.0, 61.0) || rlk == vec3(170.0, 171.0, 173.0)
+    else if (rlk_screen_after_settings() && (rlk == vec3(240.0, 241.0, 243.0) || rlk == vec3(224.0, 72.0, 61.0) || rlk == vec3(170.0, 171.0, 173.0)
         || rlk == vec3(85.0, 86.0, 88.0) || rlk == vec3(60.0) || rlk == vec3(56.0, 18.0, 15.0) || rlk == vec3(42.0, 42.0, 43.0) || rlk == vec3(21.0, 21.0, 22.0))) {
         pos.x = -10000.0;
     }

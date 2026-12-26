@@ -3,6 +3,7 @@
 # Idempotent: every piece clears its own columns (y 201 up) before its template; the arena job clears its box.
 function rlk:field/init
 scoreboard players set #fieldBuilt field 0
+data remove storage rlk:field built
 scoreboard players set #fieldPhase field 1
 scoreboard players set #fieldStep field 0
 scoreboard players set #fieldWait field 0

@@ -15,6 +15,7 @@ schedule clear rlk:mboss/arena/job_tick
 function rlk:mboss/music/stop
 stopsound @a[tag=player] record
 execute in minecraft:overworld run function rlk:mboss/ar/hr_field/fl_off
+execute in minecraft:overworld run function rlk:mboss/ar/rd_plane/fl_off
 data remove storage rlk:mboss reg
 data remove storage rlk:mboss byid
 data remove storage rlk:mboss met
@@ -42,6 +43,8 @@ data remove storage rlk:mboss lv
 data remove storage rlk:mboss hzc
 data remove storage rlk:mboss built_hr_field
 data remove storage rlk:mboss look_hr_field
+data remove storage rlk:mboss built_rd_plane
+data remove storage rlk:mboss look_rd_plane
 scoreboard objectives remove mb
 scoreboard objectives remove mbHzK
 scoreboard objectives remove mbHzT

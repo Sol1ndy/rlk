@@ -886,5 +886,7 @@ export const CLIPS = [
     beats: 'the parry at KF1 0-4, pressed to 6; her figure bursts against him 7-9, guard 12; the blade sinks 13-21, still to 33; up over the head 34-37, held to 61; from 62 before the moon, her scabbard beside his head: it turns once round the hand 64-68, still to 77; opens like a door 78-79, the scabbard level (KF6), her point goes in; like stone to 94; the door shuts 94-97: her sheathed sword wrenched up out of her fingers at 95 and carried past his left side, the rising cut through KF5 at 97; the end of the cut held 98-102; from behind 103: the blade sinks to 109, looks at the sheathed sword 111, throws it at 116; the ending\'s tick 0 from 126',
     her: [[0, [0, 0, 11.95]], [6, [0, 0, 11.95]], [53, [-.2, 0, 6.3]], [58, [-.2, 0, 4.7]], [77, [-.2, 0, 4.7]], [80, [-.12, 0, 2.54]], [84, [-.12, 0, 2.54]], [88, [-.12, 0, 2.04]], [97, [-.1, 0, 2.0]], [98, [-.1, 0, 2.2]], [103, [0, 0, 3.0]], [108, [0, 0, 4.7]]]}),
 ];
+// the helpers of this file for the clips of the story scenes (op.mjs, op_*.mjs)
+export const KIT = {add, sub, mulv, norm, cross, dot, mix, slerpDir, feet, blade, thru, flatHip, fit, headAt, step, pose, move, standAt, readyAt, toPlay, sweep, toIK, toFK, toIdleArms, carry, stance, snap, airAt, reachR, sprint, ARM, PLAY_READY, PLAY_EASY};
 // what `last` holds besides the sword, tick by tick (here: its poses borrow from two clips of this list)
 CLIPS.find(c => c.id === 'last').props = {scabbard: scabbardLine()};

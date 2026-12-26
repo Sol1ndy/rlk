@@ -64,7 +64,7 @@
 `<dp>` = 시험할 데이터팩(1절의 폴더), `<rp>` = 풀어 둔 리소스팩. 폴더: `hr/tests/lib` = `hrsim.py` 와 모의기 사본, `hr/s1k/lib` = 효과 도구 · 경기장 모의기,
 `hr/s1k/vanilla/` = 경기장 시험이 읽는 26.3 바닐라 블록 태그 몇 개. 문서 안의 `HR/…` 는 `hr/…` 다.
 
-- 이 꾸러미만으로: `test_kit` · `test_cine` · `test_blade` · `test_clips_h1c` · `test_contact` · `test_actor` 의 `clips`(컷신 배우의 동작 표, 89가지: `python3 test_actor.py <dp> clips`).
+- 이 꾸러미만으로: `test_kit` · `test_cine` · `test_blade` · `test_clips_h1c` · `test_contact` · `test_actor` 의 `clips`(컷신 배우의 동작 표, 싸움의 컷신 다섯, 90가지: `python3 test_actor.py <dp> clips`).
   `test_actor` 의 나머지 절은 옛 게임의 캐릭터들을 보는 것이라 여기서는 돌지 않는다. 이 꾸러미의 스킨 셋으로 선 배우는 `sk/test_room.py` 가 본다.
 - `roguelike/` 사본에서(1절): `pat_p1` · `pat_p2` · `pat_ghost` · `test_gauge` · `test_step` · `test_cam` · `test_skill_target` · `test_bal_hr` · `test_input_hr` · `test_metro` · `test_wi` ·
   `test_scarlet` · `test_flow` · `test_seq`. `test_seq` 는 길어서 부분마다 돌릴 수 있다: `python3 test_seq.py $R static|run|stages|skip|life|lost|actor|frames`, 장면 하나만은 `run:intro` · `stages:cs1`(자리까지 고르면 `stages:cs1:ne`) · `skip:ending`처럼. 남아 있는 실패는 넷이다: `static` 의 F3 I18(등장의 1758 ~ 1802틱에
@@ -121,6 +121,14 @@
 `python3 test_cb.py <dp> [절 …]`: 이 꾸러미에서는 `judge`(무적 · 닷지 · 패링 · 맞음의 순서)와 `boss`(보스 틀의 타격이 판정에 닿는 길) 절만 통과한다. 다른 절과 `bossloop_cb.py` · `beatloop_cb.py` ·
 `beatloop_hr.py` · `chainparry.py`(`scarlet` 절)는 다른 캐릭터 · 보스 · 방의 파일을 읽는다. `python3 test_bal.py <dp>`(균형치와 그로기의 단위 시험)도 `roguelike/` 의 몹까지 보므로
 이 꾸러미에서는 일부만 통과한다. 고치기 전 트리의 결과와 비교해 쓴다.
+
+### 3-5. 이야기(`story/`)와 라이덴(`rai/`)
+부분들은 서로 기대지 않으므로 이름을 붙여 나눠 돌린다. 통과하면 끝이 `0`, 하나라도 어긋나면 `1` 이다. 기대하는 결과는 README 7절 9 · 10.
+
+- `python3 -B story/test_story.py <dp> [static scenes skip slow breaks] [--only a,b,d,g,e]`: 이야기의 장면을 `rlk:tick` 전체 안에서. 장면마다의 시계 · 카메라 · 배우, 건너뛰기가 내리는 자리, 땅이 늦게 읽힐 때, 어느 틱에 끊겨도 남는 것이 없음.
+- `python3 -B story/test_way.py <dp> [new full road cp lessons gate breaks old jumps]`: 새 세계의 첫 틱부터 홍련의 경기장까지의 길 전체. `story/way.py` 가 그 세계다: 팩의 함수를 비우지 않고 첫 틱부터 그대로 부르고, 청크 · 탈것 · 관전 · 나감과 돌아옴을 흉내 낸다. `breaks` 가 가장 길다(10분 남짓).
+- `python3 -B rai/test_static.py <dp> [table rig code text names]`: 라이덴 1페이즈의 표 = 설계 = 리그. `rai/test_p1.py <dp> [still parry miss tier dodge walk start block free floor cost]`: 패턴 열하나의 타격 · 막기 · 피하기 · 걸음.
+  `rai/test_cut.py <dp> [skill down groggy floor death leave abort reload uninstall kill next]`: 패턴이 끊기는 모든 길. `rai/test_bots.py <dp> [perfect average greedy far pick]`: 흉내 낸 플레이어의 90초(싸움의 길이와 세기).
 
 ## 4. 균형 탐침 (`hr/review/bal/`)
 `hrfair2.py <roguelike> [--out <폴더>] [--jobs 4] [--quick] [--only p1,p2,g,kill]`: 아이템 없는 플레이어 대역이 홍련과 싸워 최대 체력의 몇 %를 잃는지, 얼마 만에 이기는지 잰다.

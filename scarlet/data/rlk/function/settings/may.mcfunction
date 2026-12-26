@@ -8,6 +8,7 @@ execute if score #flZs fl matches 1 run return 0
 execute if score #flCl fl matches 1.. run return 0
 execute if score #flHold fl matches 1 run return 0
 execute if score #flGo fl matches 1 run return 0
+execute if score #opP fl matches 1.. run return 0
 execute unless score #fieldBuilt field matches 1 run return 0
 execute if score @s dead matches 1 run return 0
 execute if score @s devMode matches 1 run return 0

@@ -26,8 +26,12 @@ function limb(S, kind, a, b, top, wide = 0) {
   }
   return m;
 }
-export function skinBody(file) {
-  const S = skin(file), J = .02, o = {head: limb(S, 'head', 0, 8, 8, J), torso: limb(S, 'body', 0, 9, 9), pelvis: limb(S, 'body', 9, 12, 12, -J)};
+// Her eyes are part of the picture. The other faces are the same picture with the lids drawn over them, out of its own pixels: in the rows 4-6 of the front of the head the skin of the brow comes down over the eye and the lashes lie under it.
+// row: [the outer pixel of each eye (columns 1 and 6), the inner one (2 and 5)], each [column, row] of the open face. half = on the way between the two
+export const FACES = {closed: {4: [[3, 4], [3, 4]], 5: [[5, 3], [3, 4]], 6: [[6, 3], [0, 5]]}, half: {4: [[3, 4], [3, 4]], 5: [[0, 5], [1, 4]]}};
+const lids = (S, rows) => { const px = Uint8Array.from(S.px), at = (x, y) => ((8 + y) * 64 + 8 + x) * 4; for (const [y, q] of Object.entries(rows)) for (const x of [1, 2, 5, 6]) { const c = q[x === 2 || x === 5 ? 1 : 0]; px.set(S.px.subarray(at(...c), at(...c) + 4), at(x, +y)); } return {...S, px}; };
+export function skinBody(file, face = null) {
+  const S = skin(file), J = .02, o = {head: limb(face ? lids(S, FACES[face]) : S, 'head', 0, 8, 8, J), torso: limb(S, 'body', 0, 9, 9), pelvis: limb(S, 'body', 9, 12, 12, -J)};
   for (const s of ['l', 'r']) { o['arm_' + s] = limb(S, 'arm_' + s, 0, 6, 2); o['fore_' + s] = limb(S, 'arm_' + s, 6, 12, 6, J); o['thigh_' + s] = limb(S, 'leg_' + s, 0, 6, 0, -2 * J); o['shin_' + s] = limb(S, 'leg_' + s, 6, 12, 6, J); }
   return o;
 }

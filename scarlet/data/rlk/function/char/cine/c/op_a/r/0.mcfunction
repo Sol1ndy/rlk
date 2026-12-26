@@ -1,0 +1,5 @@
+# op_a: the segments running across tick 0, sent two ticks after the snap.
+data merge entity 524c4b4d-4349-4e45-8000-00000000000a {start_interpolation:0,interpolation_duration:27,transformation:{translation:[-0.33f,0.55375f,0.31546f],left_rotation:[0.34249f,0.61274f,-0.58629f,0.40437f],scale:[0.94f,0.94f,0.94f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000b {start_interpolation:0,interpolation_duration:37,transformation:{translation:[0f,0.73046f,1.12917f],left_rotation:[0.64837f,0.18677f,-0.20016f,0.7104f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000c {start_interpolation:0,interpolation_duration:34,transformation:{translation:[-0.26365f,0.68986f,0.70657f],left_rotation:[0.6006f,0.25711f,-0.26191f,0.71033f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000d {start_interpolation:0,interpolation_duration:30,transformation:{translation:[-0.60243f,0.61899f,0.34609f],left_rotation:[0.56174f,0.25078f,-0.21727f,0.75786f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}

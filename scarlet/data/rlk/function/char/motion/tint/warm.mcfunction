@@ -9,3 +9,6 @@ data merge entity 524c4b50-4d52-4947-8000-000000000006 {Glowing:0b,shadow_streng
 data merge entity 524c4b50-4d52-4947-8000-000000000007 {Glowing:0b,shadow_strength:0.96f,item:{components:{"minecraft:custom_model_data":{colors:[16764610]}}}}
 data merge entity 524c4b50-4d52-4947-8000-000000000008 {Glowing:0b,shadow_strength:0.96f,item:{components:{"minecraft:custom_model_data":{colors:[16755867]}}}}
 data merge entity 524c4b50-4d52-4947-8000-000000000009 {Glowing:0b,shadow_strength:0.96f,item:{components:{"minecraft:custom_model_data":{colors:[16764610]}}}}
+data merge entity 524c4b50-4d52-4947-8000-00000000000b {Glowing:0b,shadow_strength:0.96f,item:{components:{"minecraft:custom_model_data":{colors:[16766150]}}}}
+data merge entity 524c4b50-4d52-4947-8000-00000000000c {Glowing:0b,shadow_strength:0.96f,item:{components:{"minecraft:custom_model_data":{colors:[16766150]}}}}
+data merge entity 524c4b50-4d52-4947-8000-00000000000d {Glowing:0b,shadow_strength:0.96f,item:{components:{"minecraft:custom_model_data":{colors:[16766150]}}}}

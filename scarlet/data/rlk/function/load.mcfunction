@@ -237,6 +237,8 @@ scoreboard objectives add pbGlow dummy
 scoreboard objectives add pbTint dummy
 # round D (레인 DM): 사망 동작(char/motion/death/*, 생성기 tools/build_player_beat.mjs) — dmOn 자세가 켜짐(#on dmOn = 누군가 켜 둠) · dmT 보여 준 프레임
 scoreboard objectives add dmOn dummy
+# 이야기의 장면(rlk:story/**)
+scoreboard objectives add st dummy
 scoreboard objectives add dmT dummy
 function rlk:player/def/beat/reset
 # 패링 불가 공격의 섬광: 같은 공격자에게 다시 띄우지 않는 간격(틱)

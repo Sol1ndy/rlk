@@ -8,5 +8,5 @@ execute if score #spOn mb matches 1 run return 0
 execute if score #mbLive mb matches 1 run return 0
 execute if score #spWait mb matches 1 run return 0
 execute if score @s dead matches 1 run return 0
-execute if score #flR fl matches 1 if score #flSt fl matches 5..7 run return run function rlk:flow/arena/back
+execute if score #flR fl matches 1 if score #flSt fl matches 5..7 if score #flSy fl matches 9 run return run function rlk:flow/arena/back
 execute if score #flR fl matches 2 run function rlk:reset

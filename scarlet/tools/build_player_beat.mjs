@@ -232,7 +232,7 @@ export function buildBeat({fn, dpRoot, parts, uid, poseLine, nbtFeet, transform,
   // ---- the frames: checked, and the debug functions ----
   const vals = Object.fromEntries(Object.entries(beat).map(([name, c]) => [name, c.frames.map(f => transform({...f.pose, weapon_attach: 'hand'}))]));
   for (const [name, list] of Object.entries(vals)) list.forEach((v, t) => { check(`${name} t${t}`, v, weaponSpan.sword); dbg(`beat_dbg/${name}/${t}`, dbgPose(v)); });
-  dbg('beat_dbg/spawn', parts.map(n => dbgSummon(n, `rlk:player_motion/${n === 'weapon' ? 'weapons/sword' : SKINS[0].k + '/' + n}`, vals.pparry[0][n])));
+  dbg('beat_dbg/spawn', parts.filter(n => !n.startsWith('hair')).map(n => dbgSummon(n, `rlk:player_motion/${n === 'weapon' ? 'weapons/sword' : SKINS[0].k + '/' + n}`, vals.pparry[0][n])));
 
   // ---- char/motion/beat: the entry points ----
   const LOOK = `execute if entity @e[tag=rlk_bt_atk,limit=1] as ${AV} at @s facing entity @e[tag=rlk_bt_atk,limit=1] feet run rotate @s ~ 0`;
@@ -266,7 +266,7 @@ export function buildBeat({fn, dpRoot, parts, uid, poseLine, nbtFeet, transform,
   //   whole     (200, 45, 69), the sword (200, 45, 61): brighter
   //   leaving   (game time mod 240, 45, 77 + 8 k): from that tick + k / 2 on the crimson leaves the part, from its lower end to its upper; the sword 133
   // No outline: the ones of a burst skill (tint/hot) go as well and come back with tint_off.
-  const LEAVE = {right_shin: 0, left_shin: 0, right_leg: 2, left_leg: 2, right_forearm: 3, left_forearm: 3, weapon: 7, body: 4, right_arm: 5, left_arm: 5, head: 6};
+  const LEAVE = {right_shin: 0, left_shin: 0, right_leg: 2, left_leg: 2, right_forearm: 3, left_forearm: 3, weapon: 7, body: 4, right_arm: 5, left_arm: 5, head: 6, hair3: 3, hair2: 4, hair1: 5};
   const byte = n => ((n + 0.5) / 255).toFixed(6) + 'f';   // the client floors a colour given in floats
   const mark = (c, sh) => `{Glowing:0b,shadow_strength:${sh}f,item:{components:{"minecraft:custom_model_data":{colors:[${c}]}}}}`;
   const UNTINT = 'Glowing:0b,shadow_strength:1f,item:{components:{"minecraft:custom_model_data":{colors:[16777215]}}}';

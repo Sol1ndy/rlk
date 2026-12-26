@@ -7,11 +7,31 @@
       "keyframes": [
         {
           "ticks": 0,
-          "value": "#0012305a"
+          "value": "#002a1758"
         },
         {
           "ticks": 107800,
-          "value": "#0012305a"
+          "value": "#002a1758"
+        },
+        {
+          "ticks": 108200,
+          "value": "#592a1758"
+        },
+        {
+          "ticks": 108740,
+          "value": "#eb2a1758"
+        },
+        {
+          "ticks": 109020,
+          "value": "#ff2a1758"
+        },
+        {
+          "ticks": 109640,
+          "value": "#ff2a1758"
+        },
+        {
+          "ticks": 113460,
+          "value": "#ff12305a"
         },
         {
           "ticks": 114000,
@@ -23,6 +43,26 @@
         },
         {
           "ticks": 115000,
+          "value": "#0012305a"
+        },
+        {
+          "ticks": 299800,
+          "value": "#0012305a"
+        },
+        {
+          "ticks": 300200,
+          "value": "#6612305a"
+        },
+        {
+          "ticks": 300840,
+          "value": "#ff12305a"
+        },
+        {
+          "ticks": 305460,
+          "value": "#ff12305a"
+        },
+        {
+          "ticks": 305560,
           "value": "#0012305a"
         },
         {
@@ -42,6 +82,30 @@
           "value": "#0020123a"
         },
         {
+          "ticks": 493030,
+          "value": "#002a1758"
+        },
+        {
+          "ticks": 493130,
+          "value": "#ff2a1758"
+        },
+        {
+          "ticks": 493180,
+          "value": "#ff2a1758"
+        },
+        {
+          "ticks": 493240,
+          "value": "#ff12305a"
+        },
+        {
+          "ticks": 493290,
+          "value": "#ff12305a"
+        },
+        {
+          "ticks": 493390,
+          "value": "#0012305a"
+        },
+        {
           "ticks": 497800,
           "value": "#00000000"
         },
@@ -56,6 +120,22 @@
         {
           "ticks": 499000,
           "value": "#00000000"
+        },
+        {
+          "ticks": 689800,
+          "value": "#000d1d3a"
+        },
+        {
+          "ticks": 690000,
+          "value": "#ff0d1d3a"
+        },
+        {
+          "ticks": 690800,
+          "value": "#ff0d1d3a"
+        },
+        {
+          "ticks": 691000,
+          "value": "#000d1d3a"
         }
       ]
     },
@@ -64,11 +144,31 @@
       "keyframes": [
         {
           "ticks": 0,
-          "value": "#002f5684"
+          "value": "#00463096"
         },
         {
           "ticks": 107800,
-          "value": "#002f5684"
+          "value": "#00463096"
+        },
+        {
+          "ticks": 108200,
+          "value": "#59463096"
+        },
+        {
+          "ticks": 108740,
+          "value": "#eb463096"
+        },
+        {
+          "ticks": 109020,
+          "value": "#ff463096"
+        },
+        {
+          "ticks": 109640,
+          "value": "#ff463096"
+        },
+        {
+          "ticks": 113460,
+          "value": "#ff2f5684"
         },
         {
           "ticks": 114000,
@@ -80,6 +180,26 @@
         },
         {
           "ticks": 115000,
+          "value": "#002f5684"
+        },
+        {
+          "ticks": 299800,
+          "value": "#002f5684"
+        },
+        {
+          "ticks": 300200,
+          "value": "#662f5684"
+        },
+        {
+          "ticks": 300840,
+          "value": "#ff2f5684"
+        },
+        {
+          "ticks": 305460,
+          "value": "#ff2f5684"
+        },
+        {
+          "ticks": 305560,
           "value": "#002f5684"
         },
         {
@@ -99,6 +219,30 @@
           "value": "#00401a3e"
         },
         {
+          "ticks": 493030,
+          "value": "#00463096"
+        },
+        {
+          "ticks": 493130,
+          "value": "#ff463096"
+        },
+        {
+          "ticks": 493180,
+          "value": "#ff463096"
+        },
+        {
+          "ticks": 493240,
+          "value": "#ff2f5684"
+        },
+        {
+          "ticks": 493290,
+          "value": "#ff2f5684"
+        },
+        {
+          "ticks": 493390,
+          "value": "#002f5684"
+        },
+        {
           "ticks": 497800,
           "value": "#00000000"
         },
@@ -113,6 +257,22 @@
         {
           "ticks": 499000,
           "value": "#00000000"
+        },
+        {
+          "ticks": 689800,
+          "value": "#005fa6bd"
+        },
+        {
+          "ticks": 690000,
+          "value": "#ff5fa6bd"
+        },
+        {
+          "ticks": 690800,
+          "value": "#ff5fa6bd"
+        },
+        {
+          "ticks": 691000,
+          "value": "#005fa6bd"
         }
       ]
     },
@@ -121,11 +281,31 @@
       "keyframes": [
         {
           "ticks": 0,
-          "value": "#00e6edff"
+          "value": "#00c292ff"
         },
         {
           "ticks": 107800,
-          "value": "#00e6edff"
+          "value": "#00c292ff"
+        },
+        {
+          "ticks": 108200,
+          "value": "#59c292ff"
+        },
+        {
+          "ticks": 108740,
+          "value": "#ebc292ff"
+        },
+        {
+          "ticks": 109020,
+          "value": "#ffc292ff"
+        },
+        {
+          "ticks": 109640,
+          "value": "#ffc292ff"
+        },
+        {
+          "ticks": 113460,
+          "value": "#ffe6edff"
         },
         {
           "ticks": 114000,
@@ -137,6 +317,26 @@
         },
         {
           "ticks": 115000,
+          "value": "#00e6edff"
+        },
+        {
+          "ticks": 299800,
+          "value": "#00e6edff"
+        },
+        {
+          "ticks": 300200,
+          "value": "#66e6edff"
+        },
+        {
+          "ticks": 300840,
+          "value": "#ffe6edff"
+        },
+        {
+          "ticks": 305460,
+          "value": "#ffe6edff"
+        },
+        {
+          "ticks": 305560,
           "value": "#00e6edff"
         },
         {
@@ -156,6 +356,30 @@
           "value": "#00ffa199"
         },
         {
+          "ticks": 493030,
+          "value": "#00c292ff"
+        },
+        {
+          "ticks": 493130,
+          "value": "#ffc292ff"
+        },
+        {
+          "ticks": 493180,
+          "value": "#ffc292ff"
+        },
+        {
+          "ticks": 493240,
+          "value": "#ffe6edff"
+        },
+        {
+          "ticks": 493290,
+          "value": "#ffe6edff"
+        },
+        {
+          "ticks": 493390,
+          "value": "#00e6edff"
+        },
+        {
           "ticks": 497800,
           "value": "#00ffffff"
         },
@@ -170,6 +394,22 @@
         {
           "ticks": 499000,
           "value": "#00ffffff"
+        },
+        {
+          "ticks": 689800,
+          "value": "#00e8f5ff"
+        },
+        {
+          "ticks": 690000,
+          "value": "#ffe8f5ff"
+        },
+        {
+          "ticks": 690800,
+          "value": "#ffe8f5ff"
+        },
+        {
+          "ticks": 691000,
+          "value": "#00e8f5ff"
         }
       ]
     },
@@ -179,15 +419,50 @@
         {
           "ticks": 0,
           "value": {
-            "value": 0.4,
+            "value": 1.0,
             "alpha": 0
           }
         },
         {
           "ticks": 107800,
           "value": {
-            "value": 0.4,
+            "value": 1.0,
             "alpha": 0
+          }
+        },
+        {
+          "ticks": 108200,
+          "value": {
+            "value": 1.0,
+            "alpha": 0.35
+          }
+        },
+        {
+          "ticks": 108740,
+          "value": {
+            "value": 1.0,
+            "alpha": 0.92
+          }
+        },
+        {
+          "ticks": 109020,
+          "value": {
+            "value": 1.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 109640,
+          "value": {
+            "value": 1.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 113460,
+          "value": {
+            "value": 0.4,
+            "alpha": 1
           }
         },
         {
@@ -206,6 +481,41 @@
         },
         {
           "ticks": 115000,
+          "value": {
+            "value": 0.4,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 299800,
+          "value": {
+            "value": 0.4,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 300200,
+          "value": {
+            "value": 0.4,
+            "alpha": 0.4
+          }
+        },
+        {
+          "ticks": 300840,
+          "value": {
+            "value": 0.4,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 305460,
+          "value": {
+            "value": 0.4,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 305560,
           "value": {
             "value": 0.4,
             "alpha": 0
@@ -240,6 +550,48 @@
           }
         },
         {
+          "ticks": 493030,
+          "value": {
+            "value": 1.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 493130,
+          "value": {
+            "value": 1.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493180,
+          "value": {
+            "value": 1.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493240,
+          "value": {
+            "value": 0.4,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493290,
+          "value": {
+            "value": 0.4,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493390,
+          "value": {
+            "value": 0.4,
+            "alpha": 0
+          }
+        },
+        {
           "ticks": 497800,
           "value": {
             "value": 0.04,
@@ -264,6 +616,34 @@
           "ticks": 499000,
           "value": {
             "value": 0.04,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 689800,
+          "value": {
+            "value": 0.85,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 690000,
+          "value": {
+            "value": 0.85,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 690800,
+          "value": {
+            "value": 0.85,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 691000,
+          "value": {
+            "value": 0.85,
             "alpha": 0
           }
         }
@@ -274,11 +654,31 @@
       "keyframes": [
         {
           "ticks": 0,
-          "value": "#000e1626"
+          "value": "#002a2070"
         },
         {
           "ticks": 107800,
-          "value": "#000e1626"
+          "value": "#002a2070"
+        },
+        {
+          "ticks": 108200,
+          "value": "#592a2070"
+        },
+        {
+          "ticks": 108740,
+          "value": "#eb2a2070"
+        },
+        {
+          "ticks": 109020,
+          "value": "#ff2a2070"
+        },
+        {
+          "ticks": 109640,
+          "value": "#ff2a2070"
+        },
+        {
+          "ticks": 113460,
+          "value": "#ff0e1626"
         },
         {
           "ticks": 114000,
@@ -290,6 +690,26 @@
         },
         {
           "ticks": 115000,
+          "value": "#000e1626"
+        },
+        {
+          "ticks": 299800,
+          "value": "#000e1626"
+        },
+        {
+          "ticks": 300200,
+          "value": "#660e1626"
+        },
+        {
+          "ticks": 300840,
+          "value": "#ff0e1626"
+        },
+        {
+          "ticks": 305460,
+          "value": "#ff0e1626"
+        },
+        {
+          "ticks": 305560,
           "value": "#000e1626"
         },
         {
@@ -309,6 +729,30 @@
           "value": "#001a0d14"
         },
         {
+          "ticks": 493030,
+          "value": "#002a2070"
+        },
+        {
+          "ticks": 493130,
+          "value": "#ff2a2070"
+        },
+        {
+          "ticks": 493180,
+          "value": "#ff2a2070"
+        },
+        {
+          "ticks": 493240,
+          "value": "#ff0e1626"
+        },
+        {
+          "ticks": 493290,
+          "value": "#ff0e1626"
+        },
+        {
+          "ticks": 493390,
+          "value": "#000e1626"
+        },
+        {
           "ticks": 497800,
           "value": "#00030305"
         },
@@ -323,6 +767,22 @@
         {
           "ticks": 499000,
           "value": "#00030305"
+        },
+        {
+          "ticks": 689800,
+          "value": "#002a3c50"
+        },
+        {
+          "ticks": 690000,
+          "value": "#ff2a3c50"
+        },
+        {
+          "ticks": 690800,
+          "value": "#ff2a3c50"
+        },
+        {
+          "ticks": 691000,
+          "value": "#002a3c50"
         }
       ]
     },
@@ -332,15 +792,50 @@
         {
           "ticks": 0,
           "value": {
-            "value": 0.1,
+            "value": 0.25,
             "alpha": 0
           }
         },
         {
           "ticks": 107800,
           "value": {
-            "value": 0.1,
+            "value": 0.25,
             "alpha": 0
+          }
+        },
+        {
+          "ticks": 108200,
+          "value": {
+            "value": 0.25,
+            "alpha": 0.35
+          }
+        },
+        {
+          "ticks": 108740,
+          "value": {
+            "value": 0.25,
+            "alpha": 0.92
+          }
+        },
+        {
+          "ticks": 109020,
+          "value": {
+            "value": 0.25,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 109640,
+          "value": {
+            "value": 0.25,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 113460,
+          "value": {
+            "value": 0.1,
+            "alpha": 1
           }
         },
         {
@@ -359,6 +854,41 @@
         },
         {
           "ticks": 115000,
+          "value": {
+            "value": 0.1,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 299800,
+          "value": {
+            "value": 0.1,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 300200,
+          "value": {
+            "value": 0.1,
+            "alpha": 0.4
+          }
+        },
+        {
+          "ticks": 300840,
+          "value": {
+            "value": 0.1,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 305460,
+          "value": {
+            "value": 0.1,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 305560,
           "value": {
             "value": 0.1,
             "alpha": 0
@@ -393,6 +923,48 @@
           }
         },
         {
+          "ticks": 493030,
+          "value": {
+            "value": 0.25,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 493130,
+          "value": {
+            "value": 0.25,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493180,
+          "value": {
+            "value": 0.25,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493240,
+          "value": {
+            "value": 0.1,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493290,
+          "value": {
+            "value": 0.1,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493390,
+          "value": {
+            "value": 0.1,
+            "alpha": 0
+          }
+        },
+        {
           "ticks": 497800,
           "value": {
             "value": 0.0,
@@ -415,6 +987,34 @@
         },
         {
           "ticks": 499000,
+          "value": {
+            "value": 0.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 689800,
+          "value": {
+            "value": 0.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 690000,
+          "value": {
+            "value": 0.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 690800,
+          "value": {
+            "value": 0.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 691000,
           "value": {
             "value": 0.0,
             "alpha": 0
@@ -434,6 +1034,26 @@
           "value": "#00ffb060"
         },
         {
+          "ticks": 108200,
+          "value": "#59ffb060"
+        },
+        {
+          "ticks": 108740,
+          "value": "#ebffb060"
+        },
+        {
+          "ticks": 109020,
+          "value": "#ffffb060"
+        },
+        {
+          "ticks": 109640,
+          "value": "#ffffb060"
+        },
+        {
+          "ticks": 113460,
+          "value": "#ffffb060"
+        },
+        {
           "ticks": 114000,
           "value": "#ffffb060"
         },
@@ -443,6 +1063,26 @@
         },
         {
           "ticks": 115000,
+          "value": "#00ffb060"
+        },
+        {
+          "ticks": 299800,
+          "value": "#00ffb060"
+        },
+        {
+          "ticks": 300200,
+          "value": "#66ffb060"
+        },
+        {
+          "ticks": 300840,
+          "value": "#ffffb060"
+        },
+        {
+          "ticks": 305460,
+          "value": "#ffffb060"
+        },
+        {
+          "ticks": 305560,
           "value": "#00ffb060"
         },
         {
@@ -462,6 +1102,30 @@
           "value": "#00ffb060"
         },
         {
+          "ticks": 493030,
+          "value": "#00ffb060"
+        },
+        {
+          "ticks": 493130,
+          "value": "#ffffb060"
+        },
+        {
+          "ticks": 493180,
+          "value": "#ffffb060"
+        },
+        {
+          "ticks": 493240,
+          "value": "#ffffb060"
+        },
+        {
+          "ticks": 493290,
+          "value": "#ffffb060"
+        },
+        {
+          "ticks": 493390,
+          "value": "#00ffb060"
+        },
+        {
           "ticks": 497800,
           "value": "#00ffb060"
         },
@@ -475,6 +1139,22 @@
         },
         {
           "ticks": 499000,
+          "value": "#00ffb060"
+        },
+        {
+          "ticks": 689800,
+          "value": "#00ffb060"
+        },
+        {
+          "ticks": 690000,
+          "value": "#ffffb060"
+        },
+        {
+          "ticks": 690800,
+          "value": "#ffffb060"
+        },
+        {
+          "ticks": 691000,
           "value": "#00ffb060"
         }
       ]
@@ -488,6 +1168,143 @@
         }
       ]
     },
+    "minecraft:visual/sunrise_sunset_color": {
+      "modifier": "multiply",
+      "keyframes": [
+        {
+          "ticks": 0,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 107800,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 108200,
+          "value": "#d2ffffff"
+        },
+        {
+          "ticks": 108740,
+          "value": "#8affffff"
+        },
+        {
+          "ticks": 109020,
+          "value": "#80ffffff"
+        },
+        {
+          "ticks": 109640,
+          "value": "#80ffffff"
+        },
+        {
+          "ticks": 113460,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 114000,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 114800,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 115000,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 299800,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 300200,
+          "value": "#99ffffff"
+        },
+        {
+          "ticks": 300840,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 305460,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 305560,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 305800,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 306000,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 306800,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 307000,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 493030,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 493130,
+          "value": "#80ffffff"
+        },
+        {
+          "ticks": 493180,
+          "value": "#80ffffff"
+        },
+        {
+          "ticks": 493240,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 493290,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 493390,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 497800,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 498000,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 498800,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 499000,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 689800,
+          "value": "#ffffffff"
+        },
+        {
+          "ticks": 690000,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 690800,
+          "value": "#00ffffff"
+        },
+        {
+          "ticks": 691000,
+          "value": "#ffffffff"
+        }
+      ]
+    },
     "minecraft:visual/ambient_particles": {
       "modifier": "override",
       "keyframes": [
@@ -496,8 +1313,65 @@
           "value": []
         },
         {
-          "ticks": 113990,
-          "value": []
+          "ticks": 108200,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0007
+            }
+          ]
+        },
+        {
+          "ticks": 108740,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0007
+            }
+          ]
+        },
+        {
+          "ticks": 109020,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0007
+            }
+          ]
+        },
+        {
+          "ticks": 109640,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0007
+            }
+          ]
+        },
+        {
+          "ticks": 113460,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0005
+            },
+            {
+              "particle": {
+                "type": "minecraft:white_ash"
+              },
+              "probability": 0.001
+            }
+          ]
         },
         {
           "ticks": 114000,
@@ -535,6 +1409,65 @@
         },
         {
           "ticks": 114810,
+          "value": []
+        },
+        {
+          "ticks": 299800,
+          "value": []
+        },
+        {
+          "ticks": 300200,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0005
+            },
+            {
+              "particle": {
+                "type": "minecraft:white_ash"
+              },
+              "probability": 0.001
+            }
+          ]
+        },
+        {
+          "ticks": 300840,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0005
+            },
+            {
+              "particle": {
+                "type": "minecraft:white_ash"
+              },
+              "probability": 0.001
+            }
+          ]
+        },
+        {
+          "ticks": 305460,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0005
+            },
+            {
+              "particle": {
+                "type": "minecraft:white_ash"
+              },
+              "probability": 0.001
+            }
+          ]
+        },
+        {
+          "ticks": 305560,
           "value": []
         },
         {
@@ -604,6 +1537,70 @@
           "value": []
         },
         {
+          "ticks": 493030,
+          "value": []
+        },
+        {
+          "ticks": 493130,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0007
+            }
+          ]
+        },
+        {
+          "ticks": 493180,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0007
+            }
+          ]
+        },
+        {
+          "ticks": 493240,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0005
+            },
+            {
+              "particle": {
+                "type": "minecraft:white_ash"
+              },
+              "probability": 0.001
+            }
+          ]
+        },
+        {
+          "ticks": 493290,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 0.0005
+            },
+            {
+              "particle": {
+                "type": "minecraft:white_ash"
+              },
+              "probability": 0.001
+            }
+          ]
+        },
+        {
+          "ticks": 493390,
+          "value": []
+        },
+        {
           "ticks": 497990,
           "value": []
         },
@@ -617,6 +1614,36 @@
         },
         {
           "ticks": 498810,
+          "value": []
+        },
+        {
+          "ticks": 689990,
+          "value": []
+        },
+        {
+          "ticks": 690000,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 5e-05
+            }
+          ]
+        },
+        {
+          "ticks": 690800,
+          "value": [
+            {
+              "particle": {
+                "type": "minecraft:cherry_leaves"
+              },
+              "probability": 5e-05
+            }
+          ]
+        },
+        {
+          "ticks": 690810,
           "value": []
         }
       ]
@@ -629,8 +1656,54 @@
           "value": {}
         },
         {
-          "ticks": 113990,
-          "value": {}
+          "ticks": 108200,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.004
+            }
+          }
+        },
+        {
+          "ticks": 108740,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.004
+            }
+          }
+        },
+        {
+          "ticks": 109020,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.004
+            }
+          }
+        },
+        {
+          "ticks": 109640,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.004
+            }
+          }
+        },
+        {
+          "ticks": 113460,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.015
+            }
+          }
         },
         {
           "ticks": 114000,
@@ -654,6 +1727,44 @@
         },
         {
           "ticks": 114810,
+          "value": {}
+        },
+        {
+          "ticks": 299800,
+          "value": {}
+        },
+        {
+          "ticks": 300200,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.015
+            }
+          }
+        },
+        {
+          "ticks": 300840,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.015
+            }
+          }
+        },
+        {
+          "ticks": 305460,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.015
+            }
+          }
+        },
+        {
+          "ticks": 305560,
           "value": {}
         },
         {
@@ -685,6 +1796,54 @@
           "value": {}
         },
         {
+          "ticks": 493030,
+          "value": {}
+        },
+        {
+          "ticks": 493130,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.004
+            }
+          }
+        },
+        {
+          "ticks": 493180,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.004
+            }
+          }
+        },
+        {
+          "ticks": 493240,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.015
+            }
+          }
+        },
+        {
+          "ticks": 493290,
+          "value": {
+            "loop": "minecraft:ambient.soul_sand_valley.loop",
+            "additions": {
+              "sound": "minecraft:block.dry_grass.ambient",
+              "tick_chance": 0.015
+            }
+          }
+        },
+        {
+          "ticks": 493390,
+          "value": {}
+        },
+        {
           "ticks": 497990,
           "value": {}
         },
@@ -711,6 +1870,22 @@
         {
           "ticks": 498810,
           "value": {}
+        },
+        {
+          "ticks": 689990,
+          "value": {}
+        },
+        {
+          "ticks": 690000,
+          "value": {}
+        },
+        {
+          "ticks": 690800,
+          "value": {}
+        },
+        {
+          "ticks": 690810,
+          "value": {}
         }
       ]
     },
@@ -720,15 +1895,50 @@
         {
           "ticks": 0,
           "value": {
-            "value": 20.0,
+            "value": 6.0,
             "alpha": 0
           }
         },
         {
           "ticks": 107800,
           "value": {
-            "value": 20.0,
+            "value": 6.0,
             "alpha": 0
+          }
+        },
+        {
+          "ticks": 108200,
+          "value": {
+            "value": 6.0,
+            "alpha": 0.35
+          }
+        },
+        {
+          "ticks": 108740,
+          "value": {
+            "value": 6.0,
+            "alpha": 0.92
+          }
+        },
+        {
+          "ticks": 109020,
+          "value": {
+            "value": 6.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 109640,
+          "value": {
+            "value": 6.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 113460,
+          "value": {
+            "value": 20.0,
+            "alpha": 1
           }
         },
         {
@@ -747,6 +1957,41 @@
         },
         {
           "ticks": 115000,
+          "value": {
+            "value": 20.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 299800,
+          "value": {
+            "value": 20.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 300200,
+          "value": {
+            "value": 20.0,
+            "alpha": 0.4
+          }
+        },
+        {
+          "ticks": 300840,
+          "value": {
+            "value": 20.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 305460,
+          "value": {
+            "value": 20.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 305560,
           "value": {
             "value": 20.0,
             "alpha": 0
@@ -781,6 +2026,48 @@
           }
         },
         {
+          "ticks": 493030,
+          "value": {
+            "value": 6.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 493130,
+          "value": {
+            "value": 6.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493180,
+          "value": {
+            "value": 6.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493240,
+          "value": {
+            "value": 20.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493290,
+          "value": {
+            "value": 20.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493390,
+          "value": {
+            "value": 20.0,
+            "alpha": 0
+          }
+        },
+        {
           "ticks": 497800,
           "value": {
             "value": 20.0,
@@ -805,6 +2092,34 @@
           "ticks": 499000,
           "value": {
             "value": 20.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 689800,
+          "value": {
+            "value": 40.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 690000,
+          "value": {
+            "value": 40.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 690800,
+          "value": {
+            "value": 40.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 691000,
+          "value": {
+            "value": 40.0,
             "alpha": 0
           }
         }
@@ -816,15 +2131,50 @@
         {
           "ticks": 0,
           "value": {
-            "value": 95.0,
+            "value": 70.0,
             "alpha": 0
           }
         },
         {
           "ticks": 107800,
           "value": {
-            "value": 95.0,
+            "value": 70.0,
             "alpha": 0
+          }
+        },
+        {
+          "ticks": 108200,
+          "value": {
+            "value": 70.0,
+            "alpha": 0.35
+          }
+        },
+        {
+          "ticks": 108740,
+          "value": {
+            "value": 70.0,
+            "alpha": 0.92
+          }
+        },
+        {
+          "ticks": 109020,
+          "value": {
+            "value": 70.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 109640,
+          "value": {
+            "value": 70.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 113460,
+          "value": {
+            "value": 95.0,
+            "alpha": 1
           }
         },
         {
@@ -843,6 +2193,41 @@
         },
         {
           "ticks": 115000,
+          "value": {
+            "value": 95.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 299800,
+          "value": {
+            "value": 95.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 300200,
+          "value": {
+            "value": 95.0,
+            "alpha": 0.4
+          }
+        },
+        {
+          "ticks": 300840,
+          "value": {
+            "value": 95.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 305460,
+          "value": {
+            "value": 95.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 305560,
           "value": {
             "value": 95.0,
             "alpha": 0
@@ -877,6 +2262,48 @@
           }
         },
         {
+          "ticks": 493030,
+          "value": {
+            "value": 70.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 493130,
+          "value": {
+            "value": 70.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493180,
+          "value": {
+            "value": 70.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493240,
+          "value": {
+            "value": 95.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493290,
+          "value": {
+            "value": 95.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493390,
+          "value": {
+            "value": 95.0,
+            "alpha": 0
+          }
+        },
+        {
           "ticks": 497800,
           "value": {
             "value": 95.0,
@@ -901,6 +2328,34 @@
           "ticks": 499000,
           "value": {
             "value": 95.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 689800,
+          "value": {
+            "value": 160.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 690000,
+          "value": {
+            "value": 160.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 690800,
+          "value": {
+            "value": 160.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 691000,
+          "value": {
+            "value": 160.0,
             "alpha": 0
           }
         }
@@ -924,6 +2379,41 @@
           }
         },
         {
+          "ticks": 108200,
+          "value": {
+            "value": 62.0,
+            "alpha": 0.35
+          }
+        },
+        {
+          "ticks": 108740,
+          "value": {
+            "value": 62.0,
+            "alpha": 0.92
+          }
+        },
+        {
+          "ticks": 109020,
+          "value": {
+            "value": 62.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 109640,
+          "value": {
+            "value": 62.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 113460,
+          "value": {
+            "value": 62.0,
+            "alpha": 1
+          }
+        },
+        {
           "ticks": 114000,
           "value": {
             "value": 62.0,
@@ -939,6 +2429,41 @@
         },
         {
           "ticks": 115000,
+          "value": {
+            "value": 62.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 299800,
+          "value": {
+            "value": 62.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 300200,
+          "value": {
+            "value": 62.0,
+            "alpha": 0.4
+          }
+        },
+        {
+          "ticks": 300840,
+          "value": {
+            "value": 62.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 305460,
+          "value": {
+            "value": 62.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 305560,
           "value": {
             "value": 62.0,
             "alpha": 0
@@ -973,6 +2498,48 @@
           }
         },
         {
+          "ticks": 493030,
+          "value": {
+            "value": 62.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 493130,
+          "value": {
+            "value": 62.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493180,
+          "value": {
+            "value": 62.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493240,
+          "value": {
+            "value": 62.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493290,
+          "value": {
+            "value": 62.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 493390,
+          "value": {
+            "value": 62.0,
+            "alpha": 0
+          }
+        },
+        {
           "ticks": 497800,
           "value": {
             "value": 62.0,
@@ -997,6 +2564,67 @@
           "ticks": 499000,
           "value": {
             "value": 62.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 689800,
+          "value": {
+            "value": 160.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 690000,
+          "value": {
+            "value": 160.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 690800,
+          "value": {
+            "value": 160.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 691000,
+          "value": {
+            "value": 160.0,
+            "alpha": 0
+          }
+        }
+      ]
+    },
+    "minecraft:gameplay/sky_light_level": {
+      "modifier": "alpha_blend",
+      "keyframes": [
+        {
+          "ticks": 689800,
+          "value": {
+            "value": 15.0,
+            "alpha": 0
+          }
+        },
+        {
+          "ticks": 690000,
+          "value": {
+            "value": 15.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 690800,
+          "value": {
+            "value": 15.0,
+            "alpha": 1
+          }
+        },
+        {
+          "ticks": 691000,
+          "value": {
+            "value": 15.0,
             "alpha": 0
           }
         }

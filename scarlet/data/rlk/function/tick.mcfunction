@@ -11,6 +11,8 @@ execute if score #pcount tmp matches 2.. as @a[tag=player] run function rlk:play
 execute if score #pcount tmp matches 2.. as @a[tag=rlk_mb_camh] run function rlk:mboss/cam/release
 # 흰 방(settings/room/**)에 있던 플레이어도: 아래 줄들이 돌지 않으므로 여기서 돌려보낸다
 execute if score #pcount tmp matches 2.. as @a[tag=player] if score @s dthP matches 5.. at @s run function rlk:settings/room/finish
+# 그 밖에 화면과 몸에 걸려 있던 모든 것도(장면 · 검은 화면 · 사망 공간 · 시점)
+execute if score #pcount tmp matches 2.. run function rlk:player/join/two
 execute if score #pcount tmp matches 2.. run tag @a[tag=player] remove player
 execute if score #pcount tmp matches 2.. run return 0
 # 전투 개편 C: 입력 앞 단계. 이번 틱의 모든 피격(아바타의 바닐라 피격 · 보스)보다 먼저 패링 키 · 닷지 키와
@@ -79,6 +81,8 @@ execute if score #mbLive mb matches 1 run function rlk:mboss/main
 # 읽힌다). 0.5초마다. 장식(달무리)은 몸보다 늦게 읽히는 청크에 있어 따로 본다
 execute unless score #mbLive mb matches 1 if score #aggT tmp matches 0 if entity @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] run function rlk:mboss/cleanup_aux
 execute unless score #mbLive mb matches 1 if score #aggT tmp matches 0 if entity @e[type=minecraft:item_display,tag=rlk_hr_deco,limit=1] run function rlk:mboss/cleanup_aux
+# 이야기의 장면(tools/build_story.py, rlk:story/**): 도는 동안만. 전투(mboss/main)보다 뒤, 카메라(cam/hold)보다 앞이라야 한다
+execute if score #stOn st matches 1 run function rlk:story/tick
 # 연출 카메라 잠금(FN-cam, tools/build_mboss_core.py mboss/cam/*): 보스 모듈이 이번 전투 틱에 요청했으면(#mbCam 1; mboss/main 이 틱마다 지우고
 # 모듈의 틱이 다시 켬) 플레이어를 관전 모드로 카메라 거치대(#mbCamId 1 = rlk_mb_cam1, 2 = rlk_mb_cam2)에 붙여 두고(관전 중 Shift 는 관전을
 # 풀므로 틱마다 다시 spectate), 요청이 멈추면(연출 끝 · 취소 · 멈춤 · 사망 · /reload · 정리) 잡혀 있던 플레이어(태그 rlk_mb_camh)를 바로 푼다:

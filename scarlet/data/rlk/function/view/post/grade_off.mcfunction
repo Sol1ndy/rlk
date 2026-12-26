@@ -3,4 +3,5 @@ posteffect remove @s rlk:play_moon
 posteffect remove @s rlk:play_moon_in
 posteffect remove @s rlk:play_moon_out
 posteffect remove @s rlk:play_red
+posteffect remove @s rlk:play_rd
 scoreboard players set #pgS view 0

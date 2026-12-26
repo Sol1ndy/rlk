@@ -13,9 +13,9 @@ scoreboard players set #hitLanded tmp 1
 execute if entity @s[tag=rlk_mb_body] unless score #trueDmg tmp matches 1 run function rlk:mboss/d/on_hit
 # 피해 보정(균형치 · 보스별 받는 피해). 진짜 피해는 건너뜀
 execute unless score #trueDmg tmp matches 1 run function rlk:combat/apply_mods
-# 치명타의 두 소리(수련 검객 · 허수아비. 홍련에게는 나지 않는다)
-execute if score #crit tmp matches 1 unless entity @s[tag=rlk_mb_scarlet] unless score #k31 snd matches 1 run function rlk:snd/f33
-execute if score #crit tmp matches 1 unless entity @s[tag=rlk_mb_scarlet] unless score #k32 snd matches 1 run function rlk:snd/f34
+# 치명타의 두 소리(수련 검객 · 허수아비. 보스에게는 나지 않는다)
+execute if score #crit tmp matches 1 unless entity @s[tag=rlk_mb_body] unless score #k31 snd matches 1 run function rlk:snd/f33
+execute if score #crit tmp matches 1 unless entity @s[tag=rlk_mb_body] unless score #k32 snd matches 1 run function rlk:snd/f34
 # 타격 임팩트 (진짜 피해는 컷신의 체력 단계다 — 칼자루 · 메치기 · 발차기에 칼을 휘두른 호가 뜨지 않게 한다)
 # (엔딩 직전 장면의 마지막 틱이 하는 처치는 칼이 닿는 순간이 아니라 화면이 바뀌는 순간이다: 불꽃을 내지 않는다. #sq_keep hr 1 = 그 틱)
 execute unless score #sq_keep hr matches 1 run particle minecraft:crit ~ ~1 ~ 0.25 0.35 0.25 0.12 12

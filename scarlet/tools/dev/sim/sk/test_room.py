@@ -198,19 +198,21 @@ if __name__ == '__main__':
     ck('nothing is written while nothing moves', all(seen[20:]), seen)
     # the skins themselves: the avatar's rig, the actor of the scenes, the files
     SK = json.loads((PACK / 'tools/player_motion/cine/skin/skins.json').read_text(encoding='utf-8')); part = ['body', 'head', *(a + b for a in ('left_', 'right_') for b in ('arm', 'forearm', 'leg', 'shin'))]
+    parts = lambda x: part + (['hair1', 'hair2', 'hair3'] if x.get('hair') else [])                  # the ponytail
+    ck('the ponytail: 이브 alone', [x['name'] for x in SK if x.get('hair')] == ['이브'])
     ck('the skins: 1 라피 · 2 2B · 3 이브', [(x['n'], x['name']) for x in SK] == [(1, '라피'), (2, '2B'), (3, '이브')])
     def models(s, tag): return sorted(e.data['item']['components']['minecraft:item_model'] for e in s.ents if e.alive and tag in e.tags and e.etype == 'item_display')
     s = Room()
     for x in [*SK, SK[0]]:
-        s.setsc('#skin', 'opt', x['n']); s.call('rlk:char/load_cur', s.ctx()); want = [f'rlk:player_motion/{x["k"]}/{p}' for p in part]
-        s.call('rlk:char/motion/spawn', s.ctx()); m = models(s, 'rlk_pm'); ck(f'{x["name"]}: the rig of the avatar', [a for a in m if '/weapons/' not in a] == sorted(want) and len(m) == 11, m)
-        s.call('rlk:char/cine/spawn', s.ctx()); m = models(s, 'rlk_cine_part'); n = sorted(id(e) for e in s.ents if e.alive and 'rlk_cine_part' in e.tags); ck(f'{x["name"]}: the actor of the scenes', [a for a in m if '/weapons/' not in a] == sorted(want) and len(m) == 11, m)
+        s.setsc('#skin', 'opt', x['n']); s.call('rlk:char/load_cur', s.ctx()); want = [f'rlk:player_motion/{x["k"]}/{p}' for p in parts(x)]
+        s.call('rlk:char/motion/spawn', s.ctx()); m = models(s, 'rlk_pm'); ck(f'{x["name"]}: the rig of the avatar', [a for a in m if '/weapons/' not in a] == sorted(want) and len(m) == len(want) + 1, m)
+        s.call('rlk:char/cine/spawn', s.ctx()); m = models(s, 'rlk_cine_part'); n = sorted(id(e) for e in s.ents if e.alive and 'rlk_cine_part' in e.tags); ck(f'{x["name"]}: the actor of the scenes', [a for a in m if '/weapons/' not in a] == sorted(want) and len(m) == len(want) + 1, m)
         s.call('rlk:char/cine/spawn', s.ctx()); ck(f'{x["name"]}: called again it is the same actor', n == sorted(id(e) for e in s.ents if e.alive and 'rlk_cine_part' in e.tags))
     ck('nothing of the old skin in data/', not [f for f in (PACK / 'data').rglob('*') if f.is_file() and ('lumine' in f.name.lower() or re.search(rb'lumine|\xeb\xa3\xa8\xeb\xaf\xb8\xeb\x84\xa4', f.read_bytes(), re.I))])
     if RP:
         a = {x.get('resource') for x in json.loads((RP / 'assets/minecraft/atlases/items.json').read_text(encoding='utf-8'))['sources']}
         for x in SK:
-            k = x['k']; f = [RP / f'assets/rlk/{d}/player_motion/{k}/{p}.json' for d in ('items', 'models/item') for p in part] + [RP / f'assets/rlk/items/player_motion/{k}/figure.json', RP / f'assets/rlk/textures/skin/{k}.png']
+            k = x['k']; f = [RP / f'assets/rlk/{d}/player_motion/{k}/{p}.json' for d in ('items', 'models/item') for p in parts(x)] + [RP / f'assets/rlk/items/player_motion/{k}/figure.json', RP / f'assets/rlk/textures/skin/{k}.png']
             ck(f'{x["name"]}: its files', all(p.is_file() for p in f) and f'rlk:skin/{k}' in a, [str(p) for p in f if not p.is_file()])
         ck('nothing of the old skin in the resource pack', not [p for p in RP.rglob('*') if 'lumine' in str(p.relative_to(RP)).lower()] and not [p for p in RP.rglob('*.json') if b'lumine' in p.read_bytes()])
     ck('no command the engine does not know', not s.unknown, s.unknown); print(f'{ok}/{ok + bad}'); sys.exit(bool(bad))

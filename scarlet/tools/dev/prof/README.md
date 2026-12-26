@@ -50,7 +50,8 @@ bash tools/dev/prof/srv.sh stop
   dodge, a zone death), `s_flow_b.txt` (the arena entry, a death in the fight, re-entry, `boss/test/kill` to the clear event, the
   two retry triggers), `s_flow_c.txt` (the test commands, a rebuild, `/reload`), `s_flow_d.txt` (vanilla deaths in a zone and in the
   fight, the raw `rlk:field/build/start` in a zone fight and in the fight). Each fits in `PROF_MAX=360`. The log must show no error
-  and no `Serialization errors`. `s_flow_a.txt` touches no movement key until 100 ticks after the map is built and then walks: on
+  and no `Serialization errors`. A new world begins with the settings and the opening: the scripts go past them with `rlk:flow/test/story {s:4}`
+  (`s_flow_b.txt` past 라이덴's fight with `rlk:flow/test/arena`). `s_flow_a.txt` touches no movement key until 100 ticks after the map is built and then walks: on
   the first join of a fresh world the avatar once could not walk at all (12-22b; what an older note here called "the bot's
   walking is unreliable right after a teleport"). The zone steps go to each zone's entry with `rlk:flow/go` only to save time.
 - `swapf` (the F key) sends player_action 7 = SWAP_ITEM_WITH_OFFHAND: 26.3 added CHANGE_DESTROY_DIRECTION at 1, so the

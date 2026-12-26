@@ -1,0 +1,3 @@
+# (매크로 x y z yaw: 공터의 입구 zc.tp) 지켜볼 자리: 입구에서 2.5칸 바깥, 1.5칸 옆(막혔으면 반대 옆). 그 둘레에 적이나 플레이어가 있으면 목표를 그대로 둔다
+$execute positioned $(x) $(y) $(z) rotated $(yaw) 0 positioned ^-1.5 ^ ^-2.5 unless entity @e[tag=rlk_fl_placeholder,tag=!rlk_fl_dm,distance=..5,limit=1] unless entity @e[tag=rlk_body,distance=..4,limit=1] if function rlk:flow/cp/free run return run tp @e[type=minecraft:marker,tag=rlk_cp_to,limit=1] ~ ~ ~
+$execute positioned $(x) $(y) $(z) rotated $(yaw) 0 positioned ^1.5 ^ ^-2.5 unless entity @e[tag=rlk_fl_placeholder,tag=!rlk_fl_dm,distance=..5,limit=1] unless entity @e[tag=rlk_body,distance=..4,limit=1] if function rlk:flow/cp/free run tp @e[type=minecraft:marker,tag=rlk_cp_to,limit=1] ~ ~ ~
