@@ -38,7 +38,7 @@ execute unless entity @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] run functi
 tp @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] 891.6 201 110.1 180 0
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rlk:boss/scarlet/rig/follow_now
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rlk:boss/scarlet/rig/play/op_g
-tp @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] 891.6 201 110.1 180 0
+tp @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] 891.6 201 109.95 180 0
 playsound minecraft:block.stone.step hostile @a[tag=player,limit=1] 889.9 201 109.16 0.3 0.95
 playsound minecraft:block.portal.ambient hostile @a[tag=player,limit=1] 890.5 204.5 102.5 1.1 0.55
 posteffect add @a[tag=player,limit=1] rlk:lens_wide

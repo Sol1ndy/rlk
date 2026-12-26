@@ -68,7 +68,12 @@ def build(sc):
 def pictures(sc):
     def shot(t0, t1, a, b, name):
         sc.shot(t0, glide(t0, t1, a, b), name, soft=2)
-    sc.shot(0, fall, 'out of the sky', soft=2)
+    look = ((-.43, 1.41, -.16), (.1, 1.49, .66))
+    # under the black the lens looks twice: at the near slope of the first picture, then for as long as it can where 'her smile' does. The client gets the far ground last and builds what
+    # lies in a direction only when it looks there: else the trees at the end of the road come out of the haze after that cut
+    sc.shot(0, fall, 'not seen: the slope')
+    sc.shot(6, lambda _t: tuple(map(lambda p: ST(*p), look)), 'not seen: the road')
+    sc.shot(31, fall, 'out of the sky', soft=2)
     shot(100, 190, ((-1.8, 1.25, .95), (-.05, 1.27, .72)), ((-1.92, 1.08, .34), (0, .97, .25)), 'the hand held out')
     shot(190, 224, ((-.35, 1.3, .05), (.14, 1.08, -.55)), ((-.32, 1.3, 0), (.14, 1.08, -.55)), 'two nods')
     shot(224, 248, ((-.43, 1.41, -.16), (.1, 1.49, .66)), ((-.39, 1.42, -.08), (.1, 1.5, .66)), 'her smile')

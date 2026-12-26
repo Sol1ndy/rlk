@@ -33,12 +33,12 @@ scoreboard players operation #a rdRigG += #b rdRigG
 scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG
 execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0f,0f,-0.5f,0.86603f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
-execute store result score #a rdRigG run data get storage rlk:rdrig q[0] 683.0
-execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 683.0
-execute store result score #c rdRigG run data get storage rlk:rdrig q[2] 183.0
-execute store result score #d rdRigG run data get storage rlk:rdrig q[3] 183.0
+execute store result score #a rdRigG run data get storage rlk:rdrig q[0] -385.5
+execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 143.7
+execute store result score #c rdRigG run data get storage rlk:rdrig q[2] -318.4
+execute store result score #d rdRigG run data get storage rlk:rdrig q[3] 854.0
 scoreboard players operation #a rdRigG += #b rdRigG
 scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG
-execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0.68301f,0.68301f,0.18301f,0.18301f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[-0.35355f,0.35355f,0.61237f,0.61237f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
+execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[-0.38552f,0.14373f,-0.3184f,0.85402f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0f,0f,0.5f,0.86603f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}

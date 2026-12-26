@@ -1,7 +1,7 @@
 # 그녀가 어디 있나 (@s = 플레이어, at 몸의 바닥, 카메라가 보는 쪽; flow/cp/think · up) → #cpW 1 플레이어가 걷는 중, #cpD 몸에서의 거리(0 3.6칸 안 · 1 7칸 · 2 18칸 · 3 더 멀다), #cpH 1 카메라보다
 # 뒤, #cpS 선 쪽(축에서 반 칸 넘게 벗어났을 때 바뀐다. 카메라보다 뒤에서는 고른 쪽 그대로), #cpA 비켜야 하는 자리(1 카메라에 가깝다, 몸에 겹쳤다 · 2 몸의 바로 앞 · 3 휘두르는 칼이 닿는 데),
 # #cpU 칼이나 스킬을 쓴 뒤 2초쯤 1 이상
-scoreboard players operation #cpW fl = #vWk view
+scoreboard players operation #cpW fl = #cpM fl
 scoreboard players set #cpT fl 0
 scoreboard players set #cpD fl 3
 execute if entity @e[type=minecraft:marker,tag=rlk_cp,distance=..18,limit=1] run scoreboard players set #cpD fl 2

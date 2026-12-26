@@ -109,7 +109,7 @@ class Actor:
 
     def __init__(self, sc):
         self.sc, self.ways, self.clips, self.seen = sc, [], [], []       # ways: (t0, t -> (pos, yaw)); clips: (t0, name); seen: (t, bool)
-        self.walks = []                                       # (t0, t1): there its body goes from tick to tick
+        self.walks, self.steps = [], {}                       # (t0, t1): there its body goes from tick to tick; {tick: the line that sends it}
 
     # ---- the table
     def _way(self, t, fn):
@@ -164,11 +164,15 @@ class Actor:
         self.seen.append((t, True))
         self._way(t, lambda _t, p=tuple(pos), y=float(yaw): (p, y))
         self._make(t, pos, yaw)
-        self.play(t, clip)
+        self.play(t, clip, self._ready(t))
 
-    def play(self, t, clip):
+    def _ready(self, t):
+        """the tick in which the first clip of a figure that is seen from tick t on is started"""
+        return t
+
+    def play(self, t, clip, started=None):
         self.clips.append((t, clip))
-        self.sc.at(t, *self._play(t, clip))
+        self.sc.at(t if started is None else started, *self._play(t, clip))
 
     def put(self, t, place):
         pos, yaw = place
@@ -191,6 +195,10 @@ class Avatar(Actor):
         self.sc.own(early, self.parts('teleport_duration:0' + (',view_range:0f' if early < t else '')))
         if early < t:
             self.sc.k.setdefault(t, []).insert(0, self.parts('view_range:2f'))
+
+    def _ready(self, t):
+        """a tick ahead: view_range counts at once, a pose from the client's next tick on (else it stands on the stage in its first pose for that long). Until t the clip rests at its tick 0"""
+        return t - 1 if t > 1 else t
 
     def _new(self, pos, yaw):
         return [*self._stage(pos, yaw), f'execute as {PL} at {STAGE} rotated as {STAGE} run function rlk:char/cine/spawn']
@@ -226,7 +234,7 @@ class Body(Actor):
         return [f'tp {self.sel} {xyz(pos)} {num(yaw)} 0', *self._on(f'function {self.rig}/follow_now')]
 
     def move(self, t0, t1, path, yaw=None):
-        """the body goes: one placement a tick, the rig glides from tick to tick"""
+        """the body goes: one placement a tick, the rig glides from tick to tick (early() sends every step of it in time)"""
         at = path if callable(path) else lambda t: keyed(path, t)
         if yaw is None:
             def face(t):
@@ -244,7 +252,26 @@ class Body(Actor):
         self.walks.append((t0, t1))
         self._way(t0, lambda t: (tuple(at(t)), face(t)) if t <= t1 else end)
         for t in range(t0, t1 + 1):
-            self.sc.at(t, f'tp {self.sel} {xyz(at(t))} {num(face(t), 2)} 0')
+            self.steps[t] = self._go(at(t), face(t))
+            self.sc.at(t, self.steps[t])
+
+    def _go(self, pos, yaw):
+        return f'tp {self.sel} {xyz(pos)} {num(yaw, 2)} 0'
+
+    def sent(self, t):
+        """where the body is sent in tick t. Its parts are teleported after it and take a tick for that, while a pose is sent ahead and is there in time: on a walk the body goes a step
+        ahead too, or it would stand behind its own pose, the lens and the other figures by one step (a block and more in a run)"""
+        return self.where(t + 1 if t + 1 < self.sc.len and self.state(t + 1)[0] and self.glides(t + 1) else t)
+
+    def early(self):
+        """once every shot is known: the lines of the walks say sent()"""
+        steps, self.steps = self.steps, {}
+        for t, line in steps.items():
+            rows = self.sc.k[t]
+            rows[len(rows) - 1 - rows[::-1].index(line)] = self._go(*self.sent(t))      # (the last one: what puts her there in the first place may read the same)
+        for t0, _t1 in self.walks:                            # the first step of a walk that goes on from where she stood
+            if t0 and t0 - 1 not in steps and self.state(t0 - 1)[0] and self.sent(t0 - 1) != self.where(t0 - 1):
+                self.sc.at(t0 - 1, self._go(*self.sent(t0 - 1)))
 
     def step(self, t):
         """(blocks, degrees) it goes from tick t - 1 to t"""
@@ -390,6 +417,7 @@ class Scene:
     def write(self, w):
         """w(path below rlk:story, *lines)"""
         n, N, tr = f'{self.name}', self.len, self.track.lay()
+        self.early()
         PF.LENS[f'st_{n}'] = tuple(self._lens) or ((0, None),)
         stack = PF.Stack(f'st_{n}')
         for t0, t1, layer, name in self._post:
@@ -397,6 +425,8 @@ class Scene:
         for t, ls in stack.lines(PL).items():
             if t < N:
                 self.at(t, *ls)
+        if self.covers and self.covers[0][0] == 0:            # under the first black of a connection every effect is tried out once and taken off by its name, the lenses too (view/post/warm_scenes_off)
+            self.at(8, *[x for x in stack.standing(8, PL) if ' rlk:lens_' in x])
         if self._home:
             self.at(N - 5, f'execute at {STAGE} run ' + L.cam('still', s=int(self._home == 'back')))
             self.at(N - 1, f'execute at {STAGE} run ' + L.cam('ready'))
@@ -429,6 +459,10 @@ class Scene:
         if self.skip:
             self._land(w, n, stack, self.skip, glides)
 
+    def early(self):
+        for a in (self.hr, self.rd):
+            a.early()
+
     def _ticks(self):
         return [x for a in (self.hr, self.rd) if a.ways for x in a.ticks()]
 
@@ -447,9 +481,11 @@ class Scene:
                 continue
             shown, plays, nbt = {t for t, on in a.seen if on}, sorted({t for t, _c in a.clips}), {}
             want = {self.len: 1} if a.state(self.len - 1)[0] and self.name in 'bde' else {}               # tick: the step into it glides (at the end: for whoever moves her next)
-            for t in range(1, self.len):
-                if a.state(t)[0] and a.state(t - 1)[0] and (a.step(t)[0] > 1e-3 or a.step(t)[1] > .1):
-                    want[t] = int(a.glides(t))
+            for t in range(self.len):                         # (a step is sent a tick ahead, a jump in its own tick: Body.sent)
+                if t and a.state(t)[0] and a.state(t - 1)[0] and not a.glides(t) and (a.step(t)[0] > 1e-3 or a.step(t)[1] > .1):
+                    want[t] = 0
+                elif a.state(t)[0] and a.sent(t) != a.where(t):
+                    want[t] = 1
             if self.name in CUT_IN and 0 in shown:
                 want[0] = 0
             glide, last = 1, min(shown)
@@ -593,6 +629,7 @@ def shared(w):
       '# back again (away), or held and not any more (joined again, /reload): from the start of the scene. Not in developer mode (the player is the body)',
       f'execute if score #stH {OBJ} matches 2 run scoreboard players set {CLK} -1',
       f'execute if score #stH {OBJ} matches 1 unless entity {HELD} unless entity @a[tag=player,tag=rlk_body] run scoreboard players set {CLK} -1',
+      '# the game puts on music of its own at any time: a scene has only its own sounds', 'stopsound @a[tag=player] music',
       f'scoreboard players add {CLK} 1', f'function {NS}/run with storage rlk:story sc', f'function {NS}/fx/tick')
     w('run', f'$execute if score {CLK} matches 0 run return run function {NS}/$(s)/start', f'$function {NS}/$(s)/tick')
     w('away', '# nobody is here, or the player is dead: everything of the scene goes, once; it begins again when he is back',

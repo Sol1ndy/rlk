@@ -1,7 +1,7 @@
 """Scene e, the entrance into 라이덴's space (story.md 6): the two come in, she stands before the vortex with her back to them; 「기다리고 있었다.」; she turns round, whole, and takes her guard; 「「영원」의 적을 베겠다.」;
 홍련 nods to the player and goes away in petals, he draws, and the lens goes home into the view of play: the first phase.
 
-Her body is the boss herself (engine.py, Shogun): she stays, and op_e2 ends in the guard in which her fight begins. Her clip op_e is that of a body that looks north and turns round in it, op_e2 that of a body that looks south.
+Her body is the boss herself (engine.py, Shogun): she stays, and op_e2 ends in the guard in which her fight begins. It stands at yaw 0 from the first tick on: she turns round within the clip op_e.
 """
 from mboss_scarlet import cam as C
 
@@ -10,7 +10,8 @@ from .engine import ST, W, mix, turn
 from .scene_d import come, way
 
 TURN, FACE, LAST = 56, 140, 204                               # the cuts: her back, her face (a skip lands there), the last picture
-HR = ((282.4, 201.0, 464.2), 180.0)
+HR = ((282.4, 201.0, 463.6), 180.0)
+BYE = ((282.85, 201.0, 462.95), 146.0)                        # there she stands in E4: a step before him and half turned to him, so that her face is in the light and can be read (nobody sees her go there: E2, E3)
 IN, GONE = 6, 220                                             # the two walk in from here on (the clips); 홍련 is petals
 SPARKS = (190, 194, 198)                                      # on her blade (.68 .. 1 of the way from the butt to the point)
 
@@ -31,7 +32,7 @@ def they_come_in(sc):
     sc.av.show(0, api.E_AV, 'op_e')
     sc.hr.show(0, HR, 'op_e')
     sc.hr.move(0, IN + 26, lambda t: (x, y, z - come(max(0, t - IN))), yaw)
-    sc.rd.show(0, (api.PLANE_C, 180.0), 'op_e')
+    sc.rd.show(0, (api.PLANE_C, 0.0), 'op_e')
     sc.shot(0, way(0, TURN, (281.5, 201.7, 468.2), (281.2, 203.4, 440.5), (281.45, 201.95, 466.6), (281.0, 203.2, 440.5)), 'far off')
     sc.lens((0, 'far'))
     sc.line(28, 151)
@@ -49,8 +50,8 @@ def she_turns(sc):
 def her_face(sc):
     x, y, z = api.PLANE_C
     sc.av.play(FACE, 'op_e2')
+    sc.hr.put(FACE, BYE)
     sc.hr.play(FACE, 'op_e2')
-    sc.rd.put(FACE, (api.PLANE_C, 0.0))
     sc.rd.play(FACE, 'op_e2')
     sc.shot(FACE, way(FACE, LAST, (x + .62, y + 1.60, z + 1.40), (x + .04, y + 1.58, z + .1), (x + .46, y + 1.58, z + 1.10), (x + .03, y + 1.57, z + .14)), 'her face')
     sc.lens((FACE, 'near'))
@@ -61,11 +62,11 @@ def her_face(sc):
         sc.fx(t, 'arcs', mix(sc.rd.joint(t, 'butt'), sc.rd.joint(t, 'tip'), .72 + t % 3 * .09))
 
 
-# ---- E4: behind the player: 홍련 at his right nods and goes; he draws; the lens goes home -------------------------------------------------------------------------------------------
+# ---- E4: behind the player, 라이덴 far off at the left: 홍련 at his right nods to him and goes; he draws; the lens goes home -------------------------------------------------------------------------------------------
 def home(sc):
     soft = 6                                                  # (as in scene d)
     end = sc.len - 9 - soft
-    eye0, look0 = ST(-.9, 1.75, -2.0), ST(2.16, 1.62, .57)
+    eye0, look0 = ST(-.85, 1.72, -2.0), ST(1.0, 1.6, .7)
 
     def at(t):
         if t >= end:
@@ -82,7 +83,7 @@ def home(sc):
     look = 'function rlk:boss/scarlet/rig/look/form/'
     for t, form in ((GONE - 1, 'fade1'), (GONE, 'fade2'), (GONE + 1, 'fade3'), (GONE + 2, 'gone')):
         sc.at(t, *sc.hr._on(look + form))
-    sc.fx(GONE, 'petals', HR[0], HR[1])
+    sc.fx(GONE, 'petals', *BYE)
     sc.hr.gone(GONE + 4)
     sc.at(LAST + 3, 'function rlk:view/talk/end')              # her last line goes before 홍련 nods
 

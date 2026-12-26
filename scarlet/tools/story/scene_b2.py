@@ -65,8 +65,8 @@ def build(sc):
 
 # ---- the pictures: one slow move each, from (eye, look) to (eye, look), that runs already when the picture cuts to it and has not stopped when it cuts away ---------------------------
 SHOTS = (
-    (900, 'wide', 'to the front of the road', (898.9, 202.5, 602.05), (899.25, 202.4, 604.4), (900.75, 202.45, 596.8), (900.62, 202.3, 599.2)),
-    (1002, 'near', 'a misunderstanding', (901.68, 202.5, 597.98), (900.76, 202.52, 599.05), (901.56, 202.5, 598.12), (900.72, 202.55, 599.05)),
+    (900, 'wide', 'to the front of the road', (897.6, 202.5, 602.9), (900.8, 202.4, 603.6), (900.75, 202.45, 596.8), (900.8, 202.3, 599.2)),
+    (1002, 'near', 'a misunderstanding', (901.68, 202.5, 597.98), (900.79, 202.52, 599.08), (901.56, 202.5, 598.12), (900.75, 202.55, 599.08)),
     (1066, 'far', 'the end of the road', (901.35, 202.35, 601.75), (900.6, 202.9, 590.0), (901.2, 202.8, 601.0), (900.55, 204.3, 585.0)),
     (1150, 'half', 'he comes to her side', (901.75, 202.05, 595.9), (902.3, 202.1, 600.0), (901.5, 202.12, 596.6), (901.45, 202.15, 599.5)),
     (1204, 'near', 'a smile, and it goes', (901.4, 202.45, 597.55), (900.45, 202.55, 599.2), (901.25, 202.48, 597.75), (900.4, 202.62, 599.2)),
@@ -74,7 +74,7 @@ SHOTS = (
     (1322, 'half', 'the thumb on the guard', (900.45, 202.25, 597.3), (900.6, 202.24, 599.1), (900.5, 201.8, 597.35), (900.5, 201.9, 599.1)),
     (DASH, 'wide', 'gone', (900.55, 201.7, 601.9), (900.6, 201.8, 590.0), (900.5, 201.85, 601.1), (900.6, 201.85, 588.0)),
     (SLOW, 'half', 'a second that does not end', (897.9, 201.7, 588.05), (900.6, 202.05, 588.1), (898.15, 201.8, 587.6), (900.65, 202.05, 587.45)),
-    (HAND, 'near', 'her hand', (899.62, 202.34, 588.42), (900.12, 202.1, 587.74), (899.74, 202.26, 588.26), (900.12, 202.08, 587.77)),
+    (HAND, 'near', 'her hand', (899.55, 202.16, 588.02), (900.1, 202.06, 587.76), (899.6, 202.14, 587.92), (900.1, 202.05, 587.72)),
     (WIDE, 'wide', 'thrown back', (897.3, 202.3, 589.5), (901.0, 201.9, 588.2), (899.4, 201.95, 590.7), (902.4, 201.5, 591.2)),
     (1500, 'half', 'up again', (900.2, 201.95, 589.95), (902.35, 201.74, 591.5), (900.6, 202.08, 590.1), (902.15, 202.19, 591.25)),
     (1580, 'near', 'what holds her wrist', (901.1, 202.1, 591.42), (902.05, 202.28, 591.5), (901.28, 202.2, 591.32), (902.05, 202.29, 591.54)),
@@ -155,14 +155,15 @@ def in_the_way(sc):
 def lightning(sc):
     sc.fx(1062, 'far_light', (900.5, 209.0, 505.0))
     sc.fx(WIDE, 'far_light_off', (900.5, 209.0, 505.0))
-    eye = next(s for s in SHOTS if s[0] == HAND)[5]
-    for k, t in enumerate((1408, 1417, HAND, 1427, 1429, 1431, *range(1433, BLAST))):
-        p = sc.hr.joint(t, 'hand_l')
-        u = .2 / math.dist(eye, p) if t >= HAND else 0        # in the close picture it plays before her hand, not behind it
-        x, y, z = (a + (b - a) * u for a, b in zip(p, eye))
-        sc.fx(t, 'arcs', (x - .06, y + .05 * (t % 3 - 1), z + .04 * (t % 4 - 1.5)))
-        if t > 1430 and k % 2:                                # and runs down the blade
-            sc.fx(t, 'arcs', tuple(a + (b - a) * (.18, .42, .27, .55)[k // 2 % 4] for a, b in zip(sc.hr.joint(t, 'guard'), sc.hr.joint(t, 'tip'))))
+    eye0, eye1 = next((s[3], s[5]) for s in SHOTS if s[0] == HAND)
+    for t in (1408, 1417, HAND, 1426, 1428, 1429, 1431, *range(1432, BLAST)):
+        x, y, z = sc.hr.joint(t, 'hand_l')
+        if t < HAND:
+            sc.fx(t, 'arcs', (x - .06, y + .05 * (t % 3 - 1), z + .04 * (t % 4 - 1.5)))
+        else:                                                 # the close picture: out of her fist, a little nearer to the lens, so that it plays before the hand and not behind it
+            u, p = (t - HAND) / (BLAST - HAND), (x, y + .02 * (t % 3 - 1), z + .02 * (t % 4 - 1.5))
+            eye = tuple(a + (b - a) * u for a, b in zip(eye0, eye1))
+            sc.fx(t, 'rage' if t < 1437 else 'rage_out', tuple(a + (b - a) * .15 / math.dist(eye, p) for a, b in zip(p, eye)))
         loud = .12 + .5 * max(0, t - 1420) / 20
         sc.snd(t, 'minecraft:block.amethyst_block.resonate', loud, 1.8)
         sc.snd(t, 'minecraft:entity.bee.sting', loud * .6, 2)
@@ -244,7 +245,7 @@ def sounds(sc):
         s(t, 'block.grass.step', .24, (.95, 1.05, 1.0)[k % 3], body(t))
     for k, t in enumerate((1155, 1162, 1169, 1176, 1183, 1190, 1197)):
         s(t, 'block.grass.step', .24, (.85, .95, .9)[k % 3], (901.8, FLOOR, 602.4 - .42 * k))
-    for t, vol in ((908, .2), (1015, .14), (1052, .15), (1156, .14), (1236, .14), (1292, .22), (1330, .15), (1352, .2)):
+    for t, vol in ((908, .2), (1015, .14), (1052, .15), (1156, .14), (1214, .14), (1292, .22), (1330, .15), (1352, .2)):
         s(t, 'item.armor.equip_leather', vol, 1.1)
     s(1070, 'entity.lightning_bolt.thunder', .1, .5)          # far, far away
     s(1264, 'entity.zombie.ambient', .3, .75, (900.8, FLOOR + 1.5, 592))

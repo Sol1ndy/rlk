@@ -41,15 +41,19 @@ export default (KIT, LEN) => {
     [KF(153, {plL: WRIST.plL}, 'l'), KF(155, {plL: nH(.165, 1.13, -.30)}, 'l'), KF(156, {plL: nH(.146, 1.105, -.31)}, 'l'), KF(158, {plL: nH(.16, 1.125, -.305)}, 'l'), KF(160, {plL: WRIST.plL}, 'l'), KF(169, {plL: nH(.15, 1.06, -.30)}), KF(200, {plL: nH(.15, 1.05, -.30)})],
     [KF(155, {pR: EASY.pR}), KF(164, {pR: ARMS.pR})], over(156, 166, 0, 1), [KF(169, {plR: nH(.09, 1.11, -.31)}), KF(200, {plR: nH(.09, 1.10, -.31)})],
   ];
-  // ---- d2: from there; the hand goes back to the scabbard 0-14, 「... 마음 단단히 먹게」 6: the head to him 5-18, a nod 38-52, the gate again 60-76: op_stand's pose ----
+  // ---- d2: from there; the hand goes back to the scabbard 0-14; she turns to him, feet and all, 2-18: 「... 마음 단단히 먹게」 6, a nod 38-52, the gate again 58-76: op_stand's pose ----
   const HELD = {...EASY, rot: [0, -6, 2.5], tor: [-3, -1, -4], head: [4, -5, 1], plL: nH(.15, 1.05, -.30), plwL: 1, plR: nH(.09, 1.10, -.31), plwR: 1, hsR: 0, ...ARMS};
+  // where her feet stand when she faces him: as far before the hip joints as in op_stand, the toes round with the hips; the free foot first, then the one that has the weight
+  const TO = {fL: nF('L', .23, 0, .03), kL: [.42, 0, -.9], fR: nF('R', -.05, 0, -.215), kR: [-.1, 0, -1]}, lift = (a, b, h) => a.map((x, i) => r3((x + b[i]) / 2 + (i === 1 ? h : 0)));
   const d2 = [
     [KF(3, {pR: HELD.pR}), KF(12, {pR: EASY.pR})], over(2, 13, 1, 0, HELD.plR),
     [KF(3, {plwL: 1, pL: HELD.pL}), KF(18, {plwL: 0, aL: [16, 4, .92], pL: EASY.pL}), KF(34, {aL: EASY.aL})],
-    [KF(3, {rot: HELD.rot}), KF(19, {rot: [0, -16, 2.6]}), KF(58, {rot: [0, -15, 2.6]}), KF(76, {rot: EASY.rot})],
-    [KF(5, {tor: HELD.tor}), KF(22, {tor: [-3, -20, -4]}), KF(40, {tor: [-5, -20, -4]}), KF(60, {tor: [-3, -18, -4]}), KF(76, {tor: EASY.tor})],
-    [KF(5, {head: HELD.head}), KF(18, {head: [0, -50, 2]}), KF(38, {head: [1, -51, 2]}), KF(44, {head: [-9, -50, 2]}), KF(52, {head: [0, -50, 2]}), KF(60, {head: [1, -48, 2]}), KF(75, {head: EASY.head})],
-    [KF(20, {pos: nP(.05, -.012, .058)}), KF(50, {pos: nP(.04, -.01, .052)}), KF(76, {pos: EASY.pos})],
+    [KF(2, {rot: HELD.rot}), KF(17, {rot: [0, -34, 2.6]}), KF(57, {rot: [0, -33, 2.6]}), KF(75, {rot: EASY.rot})],
+    [KF(2, {fR: EASY.fR, kR: EASY.kR}), KF(6, {fR: lift(EASY.fR, TO.fR, .05)}), KF(10, {fR: TO.fR, kR: TO.kR}), KF(67, {fR: TO.fR, kR: TO.kR}), KF(71, {fR: lift(EASY.fR, TO.fR, .05)}), KF(75, {fR: EASY.fR, kR: EASY.kR})],
+    [KF(10, {fL: EASY.fL, kL: EASY.kL}), KF(14, {fL: lift(EASY.fL, TO.fL, .05)}), KF(18, {fL: TO.fL, kL: TO.kL}), KF(58, {fL: TO.fL, kL: TO.kL}), KF(62, {fL: lift(EASY.fL, TO.fL, .05)}), KF(66, {fL: EASY.fL, kL: EASY.kL})],
+    [KF(3, {tor: HELD.tor}), KF(20, {tor: [-3, -19, -4]}), KF(40, {tor: [-5, -19, -4]}), KF(60, {tor: [-3, -18, -4]}), KF(76, {tor: EASY.tor})],
+    [KF(4, {head: HELD.head}), KF(17, {head: [2, -50, 2]}), KF(38, {head: [3, -51, 2]}), KF(44, {head: [-8, -50, 2]}), KF(52, {head: [2, -50, 2]}), KF(60, {head: [2, -48, 2]}), KF(75, {head: EASY.head})],
+    [KF(18, {pos: nP(.055, .006, -.002)}), KF(38, {pos: nP(.045, -.002, .004)}), KF(57, {pos: nP(.055, .006, 0)}), KF(76, {pos: EASY.pos})],
   ];
   // ---- g: on into the vortex (0.15 b a tick: scene_g.py), under way already; her eyes come from him to what lies ahead ----
   const on = stride({T: 12, v: .15, stand: 4.6, reach: .34, wide: .09, air: [[.18, -.46, .11], [.44, -.17, .18], [.72, .22, .13], [.9, .37, .04]], hip: -.048, bob: .014, sway: .014, lean: -2, chest: -3, turn: 5, twist: 8, arm: [11, 8, 3, .94]});

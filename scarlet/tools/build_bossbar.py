@@ -14,8 +14,8 @@ tools/build_player_hud.py: brightness and colour from its PALETTE, soft edges, i
 How the line lies: the client centres a bar's text by its width and draws the second bar's (rlk:mboss_state) at 22 GUI px, so a glyph
 whose top is to be T px under the screen's upper edge has the ascent LINE - T. Every part of the line ends where it began; the last one
 moves on by BAR, the width the client centres. The balance row comes after it, goes back by BAR and ends where it began.
-  name    `name` of the boss in tools/mboss_registry.json (none = nothing over the bar): one picture, NAME_W x NAME_H px, the letters of the subtitles
-          (tools/talk/talk.ttf; needs Pillow)
+  name    `name` of the boss in tools/mboss_registry.json (none = nothing over the bar): a picture of NAME_W x NAME_H px, a long name in two or more of
+          them side by side, the letters of the subtitles (tools/talk/talk.ttf; needs Pillow)
   HP      a square of SQ px every PITCH px, ROWS high, COLS wide; a column fills from below, the columns from the left (as the player's)
   gauge   SEGS groups of SEG_COLS columns, one column free between them, two rows
 Whole columns come as pieces of 16, 8, 4, 2 and 1 columns: a piece of w columns is 3 w - 1 px wide and its advance is 3 w, so the pieces
@@ -54,7 +54,7 @@ TOP = {'hp': 17, 'name': 2}                 # the rows' upper edges under the sc
 TOP['sub'] = TOP['hp'] + HP_H + GAP
 TOP['bal'] = TOP['sub'] + SUB_H + GAP       # the balance row (tools/build_balance.py)
 PLATE = (254, 62, 25, 13, .5)               # the soft dark ground: width, height, px above the HP's row, px of its soft edge above and below, darkness; even behind the whole cluster
-NAME_W, NAME_H = 64, 13                     # the cell of the name
+NAME_W, NAME_H = 64, 13                     # one piece of the name: a picture is at most 256 texels wide, a longer name is cut (name_pieces)
 NAME_SIZE, NAME_TRACK, NAME_GAP = 10.5, 2.5, 7      # the letters' size, the room between them, from the letters to the marks (px)
 HOLD, STEP = 12, 3                          # what has been lost stays red for HOLD ticks, then goes by STEP squares a tick (player/hud/tick)
 DIM, DIM_SUB = 62, 92                       # the brightness of an empty square of the HP and of a gauge (as in the player's HUD)
@@ -86,34 +86,41 @@ def names():
     return {b['n']: (b['id'], b['name']) for b in json.loads((ROOT / 'tools/mboss_registry.json').read_text(encoding='utf-8'))['boss'] if b.get('name')}
 
 
+def name_pieces(text):
+    """how many pictures side by side the name needs (counted by letters, so that the datapack's side needs no font)"""
+    return -(-round(len(text) * (NAME_SIZE + NAME_TRACK) + 2 * NAME_GAP + 4 * PITCH) // NAME_W)
+
+
 def name_alpha(text, ss=8):
-    """the name in the middle of its cell, a mark of 2 x 2 squares on both sides; the squares lie on whole px, as those of the bar"""
-    c = Cell(NAME_W, NAME_H)
+    """the name in the middle of its pieces, a mark of 2 x 2 squares on both sides; the squares lie on whole px, as those of the bar"""
+    wide = NAME_W * name_pieces(text)
+    c = Cell(wide, NAME_H)
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:                     # the datapack needs only the size of the cell; resourcepack() asks for the picture
-        return np.zeros((NAME_H * TEX, NAME_W * TEX))
+        return np.zeros((NAME_H * TEX, wide * TEX))
     k = TEX * ss
-    f, x, im = ImageFont.truetype(str(ROOT / 'tools/talk/talk.ttf'), NAME_SIZE * k), 0, Image.new('L', (NAME_W * k * 2, NAME_H * k * 2))
+    f, x, im = ImageFont.truetype(str(ROOT / 'tools/talk/talk.ttf'), NAME_SIZE * k), 0, Image.new('L', (wide * k * 2, NAME_H * k * 2))
     for ch in text:
         ImageDraw.Draw(im).text((x, 0), ch, font=f, fill=255)
         x += f.getlength(ch) + NAME_TRACK * k
     im = im.crop(im.getbbox())
     half = (im.width / k + 2 * NAME_GAP) / 2 + 2 * PITCH - 1
-    assert half * 2 <= NAME_W and im.height <= NAME_H * k, (text, im.size)
-    out = Image.new('L', (NAME_W * k, NAME_H * k))
+    assert half * 2 <= wide and im.height <= NAME_H * k, (text, im.size)
+    out = Image.new('L', (wide * k, NAME_H * k))
     out.paste(im, ((out.width - im.width) // 2, (out.height - im.height) // 2))
-    a = np.asarray(out, dtype=float).reshape(NAME_H * TEX, ss, NAME_W * TEX, ss).mean((1, 3)) / 255
-    lo, y0 = round(NAME_W / 2 - half), (NAME_H - 2 * PITCH + 1) // 2
-    for x0 in (lo, NAME_W - lo - 2 * PITCH + 1):
+    a = np.asarray(out, dtype=float).reshape(NAME_H * TEX, ss, wide * TEX, ss).mean((1, 3)) / 255
+    lo, y0 = round(wide / 2 - half), (NAME_H - 2 * PITCH + 1) // 2
+    for x0 in (lo, wide - lo - 2 * PITCH + 1):
         dx, dy = c.x - x0, c.y - y0
         a = np.maximum(a, c.alpha((dx >= 0) & (dx < 2 * PITCH) & (dx % PITCH < SQ) & (dy >= 0) & (dy < 2 * PITCH) & (dy % PITCH < SQ)))
     return a
 
 
 def name(who):
-    x = (BAR - NAME_W) // 2
-    return move(x) + CPS[f'name_{who}'] + move(-x - NAME_W - 1)
+    ps = [ch for k, ch in CPS.items() if k == f'name_{who}' or k.startswith(f'name_{who}_')]
+    x = (BAR - len(ps) * NAME_W) // 2       # (every piece moves on by its width + 1)
+    return move(x) + move(-1).join(ps) + move(-x - len(ps) * NAME_W - 1)
 
 
 def glyphs():
@@ -135,8 +142,10 @@ def glyphs():
         for w in SPACES:
             SP[sign * w] = chr(BASE + 0x20 + len(SP))
     for who, text in names().values():      # (after the moves: the characters of the 12-25c pack keep their places)
-        glyph(f'name_{who}', NAME_W, NAME_H, TOP['name'], name_alpha(text))
-        CPS[f'name_{who}'] = chr(BASE + 0x40 + sum(k.startswith('name_') for k in CPS) - 1)
+        for i, a in enumerate(np.split(name_alpha(text), name_pieces(text), 1)):
+            k = f'name_{who}' + (f'_{i}' if i else '')
+            glyph(k, NAME_W, NAME_H, TOP['name'], a)
+            CPS[k] = chr(BASE + 0x40 + sum(q.startswith('name_') for q in CPS) - 1)
 
 
 def move(n):

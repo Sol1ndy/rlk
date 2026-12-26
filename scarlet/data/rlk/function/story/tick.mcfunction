@@ -5,6 +5,8 @@ execute if entity @a[tag=player,tag=rlk_mb_camh] run scoreboard players set #stH
 # back again (away), or held and not any more (joined again, /reload): from the start of the scene. Not in developer mode (the player is the body)
 execute if score #stH st matches 2 run scoreboard players set #stT st -1
 execute if score #stH st matches 1 unless entity @a[tag=player,tag=rlk_mb_camh] unless entity @a[tag=player,tag=rlk_body] run scoreboard players set #stT st -1
+# the game puts on music of its own at any time: a scene has only its own sounds
+stopsound @a[tag=player] music
 scoreboard players add #stT st 1
 function rlk:story/run with storage rlk:story sc
 function rlk:story/fx/tick

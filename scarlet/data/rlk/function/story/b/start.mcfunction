@@ -26,7 +26,7 @@ tp @e[type=minecraft:marker,tag=rlk_st_help,limit=1] 899.094 201.62 600.844 faci
 execute at @e[type=minecraft:marker,tag=rlk_st_help,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_st_help,limit=1] run function rlk:mboss/cam/spawn_at {id:1}
 kill @e[type=minecraft:marker,tag=rlk_st_help,limit=1]
 execute at @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_pet","rlk_st_help"]}
-tp @e[type=minecraft:marker,tag=rlk_st_help,limit=1] 899.645 202.25 601.662 facing 903.635 202.295 601.94
+tp @e[type=minecraft:marker,tag=rlk_st_help,limit=1] 901.081 202.41 602.686 facing 903.036 202.737 599.212
 execute at @e[type=minecraft:marker,tag=rlk_st_help,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_st_help,limit=1] run function rlk:mboss/cam/spawn_at {id:2}
 kill @e[type=minecraft:marker,tag=rlk_st_help,limit=1]
 tp @e[type=minecraft:item_display,tag=rlk_mb_cam1,limit=1] 901.9808 202.9314 603.2828 -49.802 -19.139

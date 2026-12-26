@@ -13,11 +13,12 @@ tp @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] 280.5 201 463.5 180 0
 execute as @a[tag=player,limit=1] at @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] run function rlk:char/cine/spawn
 execute as @e[type=minecraft:item_display,tag=rlk_cine_part] run data merge entity @s {teleport_duration:0}
 kill @e[type=minecraft:marker,tag=rlk_st_hr,limit=1]
-summon minecraft:marker 282.4 201 464.2 {Tags:["rlk_room","rlk_pet","rlk_st_hr"],Rotation:[180f,0f]}
+summon minecraft:marker 282.85 201 462.95 {Tags:["rlk_room","rlk_pet","rlk_st_hr"],Rotation:[146f,0f]}
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rlk:boss/scarlet/rig/spawn_hidden
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run tag @e[type=minecraft:item_display,tag=rlk_hr_part] remove rlk_mb_aux
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run tag @e[type=minecraft:item_display,tag=rlk_hr_part] remove rlk_mb_part
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rlk:boss/scarlet/rig/look/form/normal
+execute as @e[type=minecraft:item_display,tag=rlk_hr_part] run data merge entity @s {teleport_duration:0}
 tp @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] 280.5 201 440.5 0 0
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig/follow_now
 posteffect add @a[tag=player,limit=1] rlk:lens_near

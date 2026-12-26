@@ -324,8 +324,9 @@ class Seen:
             bad[f'{who} is seen from show to gone'].append((t, seen, len(there), len(parts)))
         if not seen or t and land is not None and t < land:
             return
-        if any(math.dist(e.pos, pos) > .02 or abs((e.rot[0] - yaw + 180) % 360 - 180) > .5 for e in parts):
-            bad[f'{who} stands where the scene says'].append((t, pos, yaw, parts[0].pos, parts[0].rot[0]))
+        to, turned = (pos, yaw) if a.who == 'av' else a.sent(t)       # (a walk is sent a step ahead: its parts take a tick to get there)
+        if any(math.dist(e.pos, to) > .02 or abs((e.rot[0] - turned + 180) % 360 - 180) > .5 for e in parts):
+            bad[f'{who} stands where the scene says'].append((t, to, turned, parts[0].pos, parts[0].rot[0]))
         clock = s.sc('#cavT', 'cine') if a.who == 'av' else s.sc(('e', (s.tagged('rlk_mb_body') if a.who == 'rd' and a.boss else s.tagged(a.tag))[0].id), a.who + 'RigT')
         ran = min(clock, api.CLIPS[a.who][clip][0]) if clock is not None and not api.CLIPS[a.who][clip][1] else k
         if ran != k:
@@ -336,14 +337,16 @@ class Seen:
         if walks and t in self.cuts and a.step(t)[0] > .8 or a.who != 'av' and not walks and t not in self.cuts and t and was[0] and a.step(t)[0] > .01:
             bad[f'{who} steps as in one walk'].append((t, a.step(t)))
         new, begins = not was[0], any(t0 == t for t0, _c in a.clips)
+        jump = a.who == 'av' or t > 0 and not walks and was[0] and (a.step(t)[0] > .001 or a.step(t)[1] > .1)
         for e in parts:
             if e.step and not new and (e.step[0] > .001 or e.step[1] > .1):
-                if walks and e.step[2] < 1 and 'shadow' not in ''.join(e.tags):
-                    bad[f'{who} glides as she walks'].append((t, e.step))
-                elif not walks and e.step[2] > 0 and e.step[0] < 64:
+                if jump and e.step[2] > 0 and e.step[0] < 64:
                     bad[f'{who} does not glide over a cut'].append((t, e.step))
+                elif not jump and e.step[2] < 1 and 'shadow' not in ''.join(e.tags):
+                    bad[f'{who} glides as she walks'].append((t, e.step))
         if begins and (new or t in self.cuts):
-            late = [(s.t - e.data.get('at', 0), e.data.get('interpolation_duration')) for e in parts if (e.data.get('at') != s.t or e.data.get('interpolation_duration', 0) > 0)
+            there = s.t - (a.who == 'av' and new and t > 1)                       # the player's figure takes its pose a tick before it is seen (engine.Avatar._ready)
+            late = [(s.t - e.data.get('at', 0), e.data.get('interpolation_duration')) for e in parts if (e.data.get('at') != there or e.data.get('interpolation_duration', 0) > 0)
                     and not e.tags & {'rlk_hr_shadow', 'rlk_rd_shadow'}]
             if late:
                 bad[f'{who} is in the first pose at once under a cut'].append((t, len(late), max(late)))

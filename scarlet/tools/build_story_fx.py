@@ -11,6 +11,8 @@ name            place                        direction          lives   what it 
 bolt_sky        the point it strikes         any                22      14 up; two branches run to the ground 3.4 below the point (so the point belongs 3.4 above it), up to 4.5 aside
 pillar          on the ground, her feet      any                60      24 up, 2.6 wide, its foot 4.5 wide; full after 6 ticks. Two ticks before bolt_sky; it stands behind the bolt and behind her
 arcs            a blade, a hand              any                3 .. 4  .5 round the point; again and again, every 2 .. 5 ticks, the point a little elsewhere
+rage            a fist .5 before the lens    any                2 .. 3  .3 round the point, its threads thin enough to be seen that near; every 1 .. 3 ticks, .15 nearer to the lens than the hand
+rage_out        the same                     any                2 .. 3  .5 round the point: the last ticks before blast
 ground          on the water, her feet       any                40      grows to 3.4 on every side, knee high
 ripple          on the water                 any                24      .2 -> 1.6 across
 wave            the middle of its edge,      where it flies     200     14 wide, 9 high, its body 5.6 deep behind the edge, the right end lower than the left; grown after 4 ticks. The water it
@@ -45,7 +47,7 @@ step_water      the foot on the water        any                14      1.2 acro
 
 Vanilla sounds that go with them (event, pitch):
 bolt_sky entity.lightning_bolt.thunder 1.2, entity.lightning_bolt.impact 1.4, item.trident.thunder 1.3 / pillar block.beacon.activate .6, block.respawn_anchor.ambient .7 /
-arcs block.amethyst_block.resonate 1.8, entity.bee.sting 2, soft / ground block.powder_snow.step .5 / ripple, step_water block.pointed_dripstone.drip_water, entity.player.swim 1.4 /
+arcs, rage block.amethyst_block.resonate 1.8, entity.bee.sting 2, soft / ground block.powder_snow.step .5 / ripple, step_water block.pointed_dripstone.drip_water, entity.player.swim 1.4 /
 wave entity.breeze.wind_burst .5, entity.ender_dragon.flap .5, item.trident.riptide_3 .6 / wake entity.player.splash.high_speed .7 every 4 ticks / wave_split item.trident.return .5,
 then at 13 the sounds of splash twice: entity.generic.splash .6, entity.player.splash.high_speed .5 / clash item.trident.hit_ground 1.4, block.anvil.land 1.8 soft, block.grindstone.use 1.7 /
 rift_open block.glass.break .5, block.respawn_anchor.deplete .8 / rift_close block.glass.place .6, block.respawn_anchor.charge 1.6 / land entity.player.big_fall .8, block.grass.break .7 /

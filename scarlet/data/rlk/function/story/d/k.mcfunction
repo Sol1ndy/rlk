@@ -4,6 +4,6 @@ execute if score #stT st matches 7..12 run return run function rlk:story/d/kb/7_
 execute if score #stT st matches 13..18 run return run function rlk:story/d/kb/13_18
 execute if score #stT st matches 19..24 run return run function rlk:story/d/kb/19_24
 execute if score #stT st matches 25..96 run return run function rlk:story/d/kb/25_96
-execute if score #stT st matches 150..163 run return run function rlk:story/d/kb/150_163
-execute if score #stT st matches 168..285 run return run function rlk:story/d/kb/168_285
-execute if score #stT st matches 289 run return run function rlk:story/d/kb/289_289
+execute if score #stT st matches 145..160 run return run function rlk:story/d/kb/145_160
+execute if score #stT st matches 163..206 run return run function rlk:story/d/kb/163_206
+execute if score #stT st matches 240..289 run return run function rlk:story/d/kb/240_289

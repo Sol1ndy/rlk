@@ -3,7 +3,7 @@ execute as @a[tag=player,limit=1] at @s run playsound minecraft:block.anvil.land
 execute as @a[tag=player,limit=1] at @s run playsound minecraft:item.mace.smash_ground hostile @s ~ ~ ~ 1 0.8
 execute as @a[tag=player,limit=1] at @s run playsound minecraft:item.shield.block hostile @s ~ ~ ~ 0.7 0.7
 execute as @a[tag=player,limit=1] at @s run playsound minecraft:item.trident.hit_ground hostile @s ~ ~ ~ 1 1.4
-tp @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] 280.52 201 490.32 178 0
+tp @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] 280.5 201 490.56 180 0
 tp @e[type=item_display,tag=rlk_st_wave,limit=1] 280.5 202.4 489.995 0 0
 execute positioned 280.217 202.477 489.983 rotated 107.21 0 run function rlk:story/fx/clash
 execute positioned 280.7 201 490.88 rotated 0 0 run function rlk:story/fx/step_water

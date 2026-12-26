@@ -21,14 +21,14 @@ execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rl
 posteffect add @a[tag=player,limit=1] rlk:lens_half
 function rlk:mboss/cam/kill
 execute at @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_pet","rlk_st_help"]}
-tp @e[type=minecraft:marker,tag=rlk_st_help,limit=1] 890.55 202.52 112.8 facing 893.75 202.474 110.4
+tp @e[type=minecraft:marker,tag=rlk_st_help,limit=1] 890.851 202.461 112.625 facing 893.727 202.41 109.845
 execute at @e[type=minecraft:marker,tag=rlk_st_help,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_st_help,limit=1] run function rlk:mboss/cam/spawn_at {id:1}
 kill @e[type=minecraft:marker,tag=rlk_st_help,limit=1]
 execute at @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_pet","rlk_st_help"]}
-tp @e[type=minecraft:marker,tag=rlk_st_help,limit=1] 890.55 202.52 112.8 facing 893.75 202.474 110.4
+tp @e[type=minecraft:marker,tag=rlk_st_help,limit=1] 890.851 202.461 112.625 facing 893.727 202.41 109.845
 execute at @e[type=minecraft:marker,tag=rlk_st_help,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_st_help,limit=1] run function rlk:mboss/cam/spawn_at {id:2}
 kill @e[type=minecraft:marker,tag=rlk_st_help,limit=1]
-tp @e[type=minecraft:item_display,tag=rlk_mb_cam2,limit=1] 893.7498 202.4743 110.4003 -126.874 0.655
+tp @e[type=minecraft:item_display,tag=rlk_mb_cam2,limit=1] 893.7267 202.4103 109.8451 -134.037 0.722
 execute as @e[type=minecraft:item_display,tag=rlk_mb_cam2,limit=1] run function rlk:mboss/cam/float
 data merge entity @e[type=minecraft:item_display,tag=rlk_mb_cam2,limit=1] {teleport_duration:3}
 scoreboard players set #mbCamId mb 2

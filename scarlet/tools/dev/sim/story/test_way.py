@@ -7,7 +7,7 @@
     cp       홍련만: 이리저리 움직이는 플레이어, 칼을 쓰는 플레이어, 먼 이동, 부품이 없어짐, 세계를 다시 엶
     lessons  길의 수업(flow/ls): 표가 빈 지금은 아무 일도 없다 · 줄을 넣으면 그 자리의 차례로 뜨고, 그 동작을 하면 다음으로
     gate     문 앞: 장면 d, SPACE, 싸움, 쓰러졌다 다시, 이김, 길이 열림, 홍련의 경기장
-    breaks   모든 걸음에서 모든 끊김: /reload, 나갔다 옴, 세계를 닫았다 엶, 사망, 둘째 플레이어, rlk:reset, rlk:uninstall
+    breaks   모든 걸음에서 모든 끊김: /reload, 나갔다 옴, 세계를 닫았다 엶, 사망, /kill, 둘째 플레이어, rlk:reset, rlk:uninstall. guest = 첫째가 나간 사이 둘째가 플레이어가 되었는데 첫째가 돌아온다
     old      이야기가 없던 판에서 하던 세계
     jumps    시험용 명령: flow/test/story 1 ~ 9, zone, arena, boss
 
@@ -90,6 +90,14 @@ class Run(Way):
         if len(s.near('rlk_cp')) != want: r.append(f'{len(s.near("rlk_cp"))} companions')
         if n != 30 * want: r.append(f'{n} parts')
         return r
+
+    def twice(s):
+        """보이지 않는 도구 가운데 하나보다 많이 서 있는 것(읽힌 청크에서). 조준점 표식과 클릭 받이는 view/slow 가 2초마다 하나로 줄인다"""
+        return [t for t in ('rlk_av', 'rlk_vseat', 'rlk_aim', 'rlk_avsh', 'atkBlock', 'atkStrike') if len(s.near(t)) > 1]
+
+    def bound(s, e):
+        """플레이어가 아닌 이 e 에게 남은 것: 관전 · 고정 · 작은 몸 · 사망 공간 · 덮인 화면"""
+        return [k for k, v in dict(spectator=e.data.get('gm') == 'spectator' or e.data.get('spec'), lock=s.sc(e, 'pmMoveLock'), dead=s.sc(e, 'dead'), room=s.sc(e, 'dthP'), small=s.attr.get((e.id, 'scale'), 1.) < 1, cover=s.cover()).items() if v]
 
     def free_(s):
         """지금 조작이 플레이어의 것인가: 관전 · 고정이 아니고, 아바타를 타고 있고, 앞 · 뒤로 걸어진다"""
@@ -311,7 +319,7 @@ def steps(W):
     r = {'the start': W}; s = back(W)
     def add(k, ok): ck(f'(on the way: {k})', ok, s.at()); r[k] = snap(s)
     add('the white room', s.until(lambda s: s.P('dthP') == 6, 80) and s.until(lambda s: s.P('dthT') > 5)); add('the difficulty', s.play(lambda s: s.fl('#opSk', 'opt') == 1 and s.P('dthP') == 0, 100)); s.set(s.pl, 'rlkSet', 2)
-    add('the black before a', s.play(lambda s: s.fl('#opP') == 3, 100)); add('scene a', s.until(lambda s: s.scene() == 'a' and s.fl('#stT', 'st') == 20, 100)); add('scene b', s.play(lambda s: s.scene() == 'b', 900) and s.until(lambda s: s.fl('#stT', 'st') >= 40, 60)); add('the road', s.play(lambda s: s.fl('#flSy') == 4, 2100) and (s.until_(40) or 1))
+    add('the black before a', s.play(lambda s: s.fl('#opP') == 3, 100)); add('scene a', s.until(lambda s: s.scene() == 'a' and s.fl('#stT', 'st') == 20, 100)); add('scene b', s.play(lambda s: s.scene() == 'b' and s.fl('#flSy') == 3, 900) and s.until(lambda s: s.fl('#stT', 'st') >= 40, 60)); add('the road', s.play(lambda s: s.fl('#flSy') == 4, 2100) and (s.until_(40) or 1))
     s.call('rlk:flow/test/zone', s.ctx(), dict(n=2)); add('a clearing', s.until(lambda s: s.fl('#flZs') == 1, 60) and (s.until_(30) or 1))
     s.call('rlk:flow/test/story', s.ctx(), dict(s=5)); add('scene d', s.until(lambda s: s.scene() == 'd' and s.fl('#stT', 'st') == 20, 200)); add('before the gate', s.play(lambda s: s.fl('#flSy') == 6, 400) and (s.until_(40) or 1)); s.tick(); s.tick('j')
     add('the black before the fight', s.until(lambda s: s.fl('#opP') == 3, 400) or s.scene() == 'g'); add('scene e', s.until(lambda s: s.scene() == 'e' and s.fl('#stT', 'st') == 20, 600)); add('the fight', s.until(lambda s: not s.scene(), 400) and (s.until_(20) or 1))
@@ -319,20 +327,23 @@ def steps(W):
 
 
 def breaks(W):
-    S = steps(W); two = lambda s: s.join('b', tuple(s.pl.pos))
+    S = steps(W); two = lambda s: s.join('b', tuple(s.pl.pos)); FEW = 'the black before a', 'scene b', 'the road', 'scene d', 'scene e', 'the fight'
+
+    def guest(s):
+        a = s.pl; b = two(s); s.until_(10); s.leave(a); s.until_(60); s.join('a'); s.until_(25); r = [(e.data['name'], x) for e in (a, b) if (x := s.bound(e))]; ck(f'{k} / guest: with nobody of them the player, nothing holds the two', not s.tag('player') and not r, r); s.leave(b)
     AFTER = dict(zip(S, (1, 1, 1, 2, 2, 3, 4, 4, 5, 6, 6, 6, 6, 8, 8, 9)))          # 이야기의 걸음은 남는다
     KIND = dict(reload=lambda s: s.reload(), rejoin=lambda s: (s.leave(), s.until_(20), s.join()), reopen=lambda s: s.reopen(), death=lambda s: s.set(s.pl, 'curHealth', 0), second=lambda s: (s.until_(5), s.leave(two(s) if not s.until_(1) else None)))
     for k, r in S.items():
-        for kind in ('reload', 'rejoin', 'reopen', 'death', 'second'):
+        for kind in ('reload', 'rejoin', 'reopen', 'death', 'second') + (('killed', 'guest') if k in FEW else ()):
             s = back(r); s.jumps.clear(); a = s.at()
             if kind == 'second': b = two(s); s.until_(12); mid = s.pl; s.leave(b)
-            else: KIND[kind](s)
+            else: {**KIND, 'killed': Run.killed, 'guest': guest}[kind](s)
             s.until_(2); f = s.fl('#flSy'); want = AFTER[k]
-            fight = k in ('scene e', 'the fight') and kind in ('rejoin', 'reopen', 'second')          # 싸움은 돌아온 이를 기다린다(전투의 일)
+            fight = k in ('scene e', 'the fight') and kind in ('rejoin', 'reopen', 'second', 'guest')          # 싸움은 돌아온 이를 기다린다(전투의 일)
             done = s.play(lambda s: (s.fl('#flSy') >= max(4, want) if want < 5 else s.fl('#flSy') == 9 if want > 6 else s.fl('#flSy') == 6) and not s.scene() and not s.fl('#opP') and s.P('dthP') == 0 and s.fl('#flSt') in ((6,) if fight and s.fl('#mbLive', 'mb') else (1, 2, 3, 4, 5)), 5000) and (s.until_(60) or 1)
-            ck(f'{k} / {kind}', want <= f <= max(want, 4 if want < 4 else want) and done and not s.left() and s.free_() and not s.bare(), (a, f, s.at(), s.left(), s.bare(), s.P('dthP')))
+            ck(f'{k} / {kind}', want <= f <= max(want, 4 if want < 4 else want) and done and not s.left() and not s.twice() and s.free_() and not s.bare(), (a, f, s.at(), s.left(), s.twice(), s.bare(), s.P('dthP')))
         s = back(r); s.jumps.clear(); s.call('rlk:reset', s.ctx()); g = s.fl('#opSk', 'opt'), s.fl('#opLv', 'opt'); f = s.play(lambda s: s.fl('#flSy') == 2 and s.scene() == 'a', 900); ck(f'{k} / rlk:reset: from the beginning, what was chosen is not asked', f and not s.bare() and not s.near('rlk_cp') and s.fl('#flBs') == 0 and s.fl('#opE') == 0, (g, s.at(), s.bare()))
-        s = back(r); s.call('rlk:uninstall', s.ctx()); m = [sorted(e.tags) for e in s.ents if e.etype != 'player' and any(t.startswith(('rlk_cp', 'rlk_hr', 'rlk_st', 'rlk_cine')) for t in e.tags)]; ck(f'{k} / rlk:uninstall: nothing is left', not m and s.pl.data.get('gm') != 'spectator' and not s.pl.data.get('spec'), (m[:4], s.pl.data.get('gm')))
+        s = back(r); s.call('rlk:uninstall', s.ctx()); m = [sorted(e.tags) for e in s.ents if e.etype != 'player' and any(t.startswith(('rlk_cp', 'rlk_hr', 'rlk_st', 'rlk_cine')) for t in e.tags)]; ck(f'{k} / rlk:uninstall: nothing is left', not m and s.obj == {'field'} and s.pl.data.get('gm') != 'spectator' and not s.pl.data.get('spec'), (m[:4], sorted(s.obj), s.pl.data.get('gm')))
         ck(f'{k}: no error', *s.clean()); note(f'{time.time() - T0:.0f} s')
 
 
@@ -357,7 +368,7 @@ def jumps(W):
     s = back(W); s.set('#opSk', 'opt', 0)
     for a in (4, 7, 2, 5, 9, 3, 6, 8, 1, 4):                   # 아무 걸음에서 아무 걸음으로
         s.call('rlk:flow/test/story', s.ctx(), dict(s=a)); ck(f'flow/test/story {a}', s.until(G[a], 500), (s.at(), s.left())); s.until_(12)
-    s.until_(40); s.call('rlk:flow/test/zone', s.ctx(), dict(n=3)); ck('flow/test/zone 3', s.until(lambda s: s.fl('#flZs') == 1, 80) and s.fl('#flSt') == 3 and s.fl('#flSy') == 4, s.at()); s.call('rlk:flow/test/arena', s.ctx()); ck('flow/test/arena', s.until(lambda s: d2(s.av.pos, (880.5, 0, 42.5)) < .1, 80) and s.fl('#flSy') == 9 and not s.left(), (s.at(), s.left()))
+    s.until_(40); ck('after all of them one of each unseen thing', not s.twice(), s.twice()); s.call('rlk:flow/test/zone', s.ctx(), dict(n=3)); ck('flow/test/zone 3', s.until(lambda s: s.fl('#flZs') == 1, 80) and s.fl('#flSt') == 3 and s.fl('#flSy') == 4, s.at()); s.call('rlk:flow/test/arena', s.ctx()); ck('flow/test/arena', s.until(lambda s: d2(s.av.pos, (880.5, 0, 42.5)) < .1, 80) and s.fl('#flSy') == 9 and not s.left(), (s.at(), s.left()))
     s.call('rlk:flow/test/boss', s.ctx()); ck('flow/test/boss', s.until(lambda s: s.fl('#mbLive', 'mb') == 1 or s.fl('#spOn', 'mb') == 1, 200) and s.fl('#flBs') == 0, s.at()); ck('jumps: no error', *s.clean())
 
 

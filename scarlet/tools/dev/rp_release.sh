@@ -47,7 +47,7 @@ python3 "$H/tools/dev/rplint.py" "$W/rp"
 python3 - "$W/rp" "$2" "$3" "$H/tools/dev/rp_README.md" <<'PY'
 import re, sys
 rp, stamp, note, doc = sys.argv[1:]
-p = rp + '/pack.mcmeta'; t = open(p, encoding='utf-8').read(); t, n = re.subn(r'("description": )"[^"\n]*"', lambda m: m[1] + '"홍련 단독 전투 · 빌드 ' + stamp + '"', t); assert n == 1, 'pack.mcmeta 에 설명이 없음'; open(p, 'w', encoding='utf-8').write(t)
+p = rp + '/pack.mcmeta'; t = open(p, encoding='utf-8').read(); t, n = re.subn(r'("description": )"[^"\n]*"', lambda m: m[1] + '"라이덴 · 홍련 전투 · 빌드 ' + stamp + '"', t); assert n == 1, 'pack.mcmeta 에 설명이 없음'; open(p, 'w', encoding='utf-8').write(t)
 # README.md = tools/dev/rp_README.md + 버전 기록(이전 팩의 README 에서 이어받고 맨 위에 이번 줄)
 p = rp + '/README.md'; t = open(p, encoding='utf-8').read(); m = re.search(r'^- \d+-\d+\w* · ', t, re.M); assert m, '이전 README.md 에 버전 기록이 없음'
 v = t[m.start():]; v = v if v.startswith(f'- {stamp} · ') else f'- {stamp} · {note}\n' + v

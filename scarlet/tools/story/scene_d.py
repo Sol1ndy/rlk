@@ -57,6 +57,7 @@ def his_question(sc):
     sc.shot(FACE, way(FACE, WRIST, (890.62, 202.42, 110.98), (889.62, 202.54, 112.5), (890.42, 202.50, 111.28), (889.70, 202.60, 112.5)), 'his question')
     sc.lens((FACE, 'near'))
     sc.line(70, 142)
+    sc.at(WRIST - 5, 'function rlk:view/talk/end')            # it fades for four ticks: gone when the picture cuts to 홍련
 
 
 # ---- D3: the lightning winds round her left wrist; the right hand closes over it; her eyes go back to the gate -------------------------------------------------------------------
@@ -69,24 +70,26 @@ def her_wrist(sc):
         sc.snd(t, 'minecraft:block.amethyst_block.hit', loud, 2)
         sc.snd(t, 'minecraft:entity.bee.sting', loud * .5, 2)
     sc.line(160, 143)
+    sc.at(LAST - 9, 'function rlk:view/talk/end')             # a silence before 「... 마음 단단히 먹게」
 
 
 # ---- D4: beside him: 홍련 before the vortex, she looks at it and then at him; the lens draws back and round behind him into the view of play -------------------------------------
 def home(sc):
     soft = 6                                                  # the lens goes over into the slow rise of the way home without a stop
     end = sc.len - 9 - soft
-    eye0, look0, round_ = (890.55, 202.52, 112.8), (891.95, 202.5, 111.75), (891.5, 202.8, 115.2)
+    eye0, look0, round_ = (890.85, 202.46, 112.62), (892.0, 202.44, 111.51), (891.5, 202.8, 115.2)
 
     def at(t):
         if t >= end:
             return sc.homeward(t)
         (_, *eye1), (_, *look1) = sc.homeward(end)
-        u = C.smooth(max(0, t - LAST) / (end - LAST)) ** 1.6
+        x = max(0, t - LAST) / (end - LAST)
+        u = .08 * x + .92 * C.smooth(x) ** 2.4                # hardly moving as long as she speaks
         a, b = C.yaw_pitch(eye0, look0), C.yaw_pitch(eye1, look1)
         eye = [(1 - u) ** 2 * p + 2 * u * (1 - u) * q + u * u * r for p, q, r in zip(eye0, round_, eye1)]
         return W(*eye), W(*(p + 4 * q for p, q in zip(eye, C.forward(turn(a[0], b[0], u), a[1] + (b[1] - a[1]) * u))))
     sc.av.play(LAST, 'op_d2')
     sc.hr.play(LAST, 'op_d2')
     sc.shot(LAST, at, 'home', soft=soft, home='back')
-    sc.lens((LAST, 'half'), (232, 'out'), (sc.len - 1, None))
+    sc.lens((LAST, 'half'), (240, 'out'), (sc.len - 1, None))
     sc.line(206, 144)

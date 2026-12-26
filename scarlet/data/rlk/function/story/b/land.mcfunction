@@ -18,7 +18,6 @@ execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rl
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run tag @e[type=minecraft:item_display,tag=rlk_hr_part] remove rlk_mb_aux
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run tag @e[type=minecraft:item_display,tag=rlk_hr_part] remove rlk_mb_part
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rlk:boss/scarlet/rig/look/form/normal
-execute as @e[type=minecraft:item_display,tag=rlk_hr_part] run data merge entity @s {teleport_duration:0}
 posteffect add @a[tag=player,limit=1] rlk:lens_near
 function rlk:mboss/cam/kill
 execute at @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] run summon minecraft:marker ~ ~ ~ {Tags:["rlk_room","rlk_pet","rlk_st_help"]}

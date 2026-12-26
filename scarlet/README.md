@@ -376,11 +376,11 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 1. `bash tools/dev/regen_all.sh` 가 `failures: 0` 을 낸다. 커밋 뒤 한 번 더 돌리면 `git status --short` 가 비어 있다.
 2. `python3 tools/check_mboss_pack.py` 가 `0 problem(s)` 를 낸다.
-3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 16줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
+3. `python3 tools/dev/sim/check_refs.py .` 에서 끊긴 호출이 0 이다. 남는 18줄은 모두 매크로가 만드는 id 의 앞부분이다(`function rlk:x/$(…)`):
    - `char/cine/c/`
    - `view/talk/l/`(대사: 홍련전의 `boss/scarlet/fx/hud/line` 과 길의 수업 `flow/ls/say`) · `settings/room/slide/`(흰 방의 스킨 넘기기)
    - `player/sk/fx/wv_`(베타 스킬의 검기) · `boss/scarlet/fx/e/gl/k/`(홍련 이펙트의 글리프 카드)
-   - `story/`(이야기의 장면: `story/run` 의 두 줄과 `flow/door/has`) · `story/fx/e/{arcs_,clash_,splash_}`(장면의 효과)
+   - `story/`(이야기의 장면: `story/run` 의 두 줄과 `flow/door/has`) · `story/fx/e/{arcs_,clash_,rage_,rage_out_,splash_}`(장면의 효과)
    - `field/build/{s,fl}/`(맵 레인)
    - `raiden/p`(라이덴의 모델 세우기: `raiden/show` 의 두 줄)
 4. grep 검사: 지운 폴더로 가는 호출이 없다. `tick` · `load` 에서 닿는 원소 · 원신의 에너지(입자) · 골드 · 경험치 · 아이템 보상 로직이 없다.
@@ -508,7 +508,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
    고른 뒤에는 채팅창을 닫은 것이 보이는 대로(보는 쪽이 바뀌거나 키가 눌림), 보이지 않으면 5초 뒤에 화면이 12틱에 걸쳐 검어진다. 이 세계에서 이미 물은 것(`#opSk` · `#opLv opt`)은 다시 묻지 않는다.
 5. 오프닝(이야기 2 · 3): 장면 a(일심정토에서 눈을 뜬다)에 이어 장면 b(길의 처음). 일심정토로 옮기는 것은 검은 화면 아래에서 한다(11.6). 장면 b 가 끝나면 카메라가 플레이 시점으로 그대로 이어지고 바로 움직인다(901.01 201 593.01).
    장면이 끊기면(사망 · 나갔다 옴) 검은 화면을 지나 그 장면을 처음부터 다시 돌린다(`flow/op/resume`). `/reload` 는 엔진이 스스로 그 장면을 처음부터 돌린다.
-6. 길(이야기 4): 장면 b 에 섰던 홍련이 그대로 함께 걷는다(`flow/cp/**`). 두 칸 옆에서 나란히 걷고, 처지면 달리고, 카메라 앞을 막지 않는다. 맞지 않고 싸우지 않으며 길과 관문을 막지 않는다. 왼 손목에 보랏빛 번개가 1 ~ 3초마다 인다.
+6. 길(이야기 4): 장면 b 에 섰던 홍련이 그대로 함께 걷는다(`flow/cp/**`). 두 칸 옆에서 나란히 걷고, 처지면 달리고, 카메라 앞을 막지 않는다. 옆이 벽에 막히면 반대쪽으로 건너가거나 조금 앞장서고, 플레이어가 벽에 막혀 제자리면 함께 선다. 맞지 않고 싸우지 않으며 길과 관문을 막지 않는다. 왼 손목에 보랏빛 번개가 1 ~ 3초마다 인다.
    공터에서 싸우는 동안에는 입구 바깥에서 지켜보고, 먼 이동(`flow/go`) 뒤에는 플레이어의 곁에 바로 선다. 길과 공터의 자리마다 조작법의 수업이 있다(`flow/ls/**`; 표가 비어 있어 지금은 뜨지 않는다: 11.4).
 7. 공터 Z1 ~ Z4: 몸이 공터 원(맵 `zones[n]` 의 중심 · 반지름) 안에 들어서고 그 공터의 청크가 다 읽혀 있으면 싸움이 시작된다(`flow/zone/start`):
    앞 관문 n · 뒤 관문 n − 1 을 닫고, 체크포인트 = 그 공터의 입구, 자리 표시 몹. 0.5초마다 몹을 세어 두 번 잇달아 없으면 공터를 깬다
@@ -577,21 +577,24 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 
 대사와 이름 · 사망 화면 · 설정의 글 말고는 지금 모두 비어 있고, 빈 글은 아무것도 띄우지 않는다(명령도 소리도 없다). 넣을 때 고치는 자리는 하나씩이고, 부르는 쪽은 고칠 것이 없다.
 
+표의 「다시 열기」는 월드를 닫았다가 여는 것이다. `/reload` 도 같은 일을 하지만 팩의 함수가 3만 개를 넘어, 게임에 준 메모리가 4 GB 보다 적으면 오래 멈추거나 끝나지 않는다
+(서버로 잰 값: 1.6 GB 는 끝나지 않았고 2 GB 는 32초 멈춘 뒤 이어졌다).
+
 | 글 | 넣는 곳 | 넣은 뒤 |
 |---|---|---|
 | 이야기의 대사(들어 있다) | `tools/talk/story.py` 의 `LINES`: 번호 → (말하는 사람, 글, 떠 있는 틱). 장면 a 101 ~ 106 · b 111 ~ 131 · d 141 ~ 144 · e 151 ~ 153. 말 사이의 숨은 `PAUSE`, 한 줄에 들어가지 않는 글은 `PAGES`, 줄 아래의 자판 그림은 `KEYS`. 뜨는 때는 장면의 대본에 있다(`sc.line(틱, 번호)`: 11.12) | 생성기 15. 뒤의 줄과 겹치면 대본의 틱을 고치고 10 |
 | 대사 위의 이름(들어 있다) | 같은 파일의 `WHO`: `hr` 홍련 · `q` ??? · `sg` 라이덴 쇼군 · `me` 플레이어의 이름(놀 때 읽는다: `view/talk/name/get`). 줄마다 첫 칸에 이 이름을 적는다 | 생성기 15 |
-| 길에서 배우는 조작법(비어 있다) | 줄은 `tools/talk/story.py`, 어느 수업에 뜨는지는 `flow/ls/table`. 넣는 차례는 이 절의 끝 | 생성기 15 · `/reload` |
+| 길에서 배우는 조작법(비어 있다) | 줄은 `tools/talk/story.py`, 어느 수업에 뜨는지는 `flow/ls/table`. 넣는 차례는 이 절의 끝 | 생성기 15 · 다시 열기 |
 | 문 앞의 키 그림(들어 있다) | SPACE 자판 그림 하나: `view/talk/key/space`. 그림은 `tools/build_dialogue.py` 의 `key_picture` | 생성기 15(그림은 리소스팩도) |
-| 안내: 공터 · F5 · 키 설정 · 짓기 대기의 말 · 길이 열림 · 클리어(버튼은 `click_event` 를 단 채팅 줄) | `flow/text` 의 표(키마다 나오는 자리를 적어 두었다) | `/reload` |
+| 안내: 공터 · F5 · 키 설정 · 짓기 대기의 말 · 길이 열림 · 클리어(버튼은 `click_event` 를 단 채팅 줄) | `flow/text` 의 표(키마다 나오는 자리를 적어 두었다) | 다시 열기 |
 | 홍련의 대사(원작의 글 그대로 들어 있다. 12번만 전투 중, 나머지는 컷신) | `tools/mboss_scarlet/api.py` 의 `LINES`(번호마다 장면을 적어 두었다). 화면에 떠 있는 때와 길이는 `LINE_AT`, 한 줄에 들어가지 않으면 `LINE_PAGES`(생성기 15 가 알려 준다). 위에 뜨는 이름은 `LINE_NAME`. 모양과 자리는 `tools/build_dialogue.py` 의 맨 위 | 생성기 4 · 5 · 15 |
 | 즉사기 경고 | 같은 파일의 `WARN_TEXT` · `WARN_HL`(붉게 칠할 말) | 생성기 4 · 5 |
 | 보스의 이름(체력바 위) · 처치 제목의 뒷말 | `tools/mboss_registry.json` 의 `name` · `winWord`(`sub` 는 어디에도 뜨지 않는다). 막대 위의 이름은 그림이라 리소스팩도 다시 만든다 | 생성기 1 · 5 · 7 · 11 |
-| 사망 공간의 버튼(「돌아가기」가 들어 있다) | `player/death/ui_draw` 의 글 표시 `rlk_dth_b2`(포인터가 올라가면 판이 붉어지고 커진다: `hl_on` · `hl_off`). 글의 너비가 바뀌면 `player/death/ui_tick` 의 판정 자리도 판에 맞춘다 | `/reload` |
-| 화면 포인터의 감도(글이 아니다) | `tools/build_fade.py` 의 `PTR_PER_DEG`(시선 1도에 가는 거리). 고치면 이 생성기가 `player/ptr/**` · `player/death/ui_tick` 에, `tools/build_skin_room.py` 가 `settings/room/zone` 에 적을 숫자를 알려 준다. 스킨이 도는 빠르기(`settings/room/enter` 의 `#wdK`)는 같은 비율로 곱하고, 누른 것과 끈 것을 가르는 거리(`settings/room/let` 의 `#wdMv`)는 나눈다 | 두 생성기 · `/reload` |
-| 사망 공간의 제목(「사망했습니다!」가 들어 있다) | `player/death/ui_draw` 의 글 표시 `rlk_dth_ttl` | `/reload` |
-| 무기의 이름 · 설명 | `char/weapon_item`(`v` 를 `player/hotbar/place` 와 같이 올린다) | `/reload` |
-| 설정의 글(들어 있다) | `settings/open` · `settings/lv`. 스킨의 이름은 `tools/player_motion/cine/skin/skins.json`(그림의 글자: `tools/build_skin_room.py`) | `/reload` · 그 생성기 |
+| 사망 공간의 버튼(「돌아가기」가 들어 있다) | `player/death/ui_draw` 의 글 표시 `rlk_dth_b2`(포인터가 올라가면 판이 붉어지고 커진다: `hl_on` · `hl_off`). 글의 너비가 바뀌면 `player/death/ui_tick` 의 판정 자리도 판에 맞춘다 | 다시 열기 |
+| 화면 포인터의 감도(글이 아니다) | `tools/build_fade.py` 의 `PTR_PER_DEG`(시선 1도에 가는 거리). 고치면 이 생성기가 `player/ptr/**` · `player/death/ui_tick` 에, `tools/build_skin_room.py` 가 `settings/room/zone` 에 적을 숫자를 알려 준다. 스킨이 도는 빠르기(`settings/room/enter` 의 `#wdK`)는 같은 비율로 곱하고, 누른 것과 끈 것을 가르는 거리(`settings/room/let` 의 `#wdMv`)는 나눈다 | 두 생성기 · 다시 열기 |
+| 사망 공간의 제목(「사망했습니다!」가 들어 있다) | `player/death/ui_draw` 의 글 표시 `rlk_dth_ttl` | 다시 열기 |
+| 무기의 이름 · 설명 | `char/weapon_item`(`v` 를 `player/hotbar/place` 와 같이 올린다) | 다시 열기 |
+| 설정의 글(들어 있다) | `settings/open` · `settings/lv`. 스킨의 이름은 `tools/player_motion/cine/skin/skins.json`(그림의 글자: `tools/build_skin_room.py`) | 다시 열기 · 그 생성기 |
 
 - 생성기의 번호는 6절의 표다. 한꺼번에는 `bash tools/dev/regen_all.sh`.
 - `flow/text` 의 글은 {t 큰 제목, s 아랫줄, c 채팅} 가운데 있는 것만 뜬다. 키 이름은 keybind 컴포넌트로 쓴다: 플레이어가 바꾼 키가 그대로 보인다. 글은
@@ -629,7 +632,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
 2. `python3 tools/build_dialogue.py` 를 돌린다. 함수 `view/talk/l/201` 이 생긴다. 글이 너비를 넘거나, 틱이 모자라거나, 글꼴에 없는 글자가 있으면 그 줄의 번호를 말하고 멈춘다. 리소스팩은 바뀌지 않는다.
    (글꼴 `tools/talk/talk.ttf` 에는 완성형 한글 2350자와 영문 · 숫자 · 흔한 문장 부호가 있다. 없는 글자를 쓰려면 `tools/talk/make_font.py` 로 글꼴부터 다시 만들고 리소스팩을 낸다.)
 3. `data/rlk/function/flow/ls/table.mcfunction` 에서 그 수업의 `{}` 를 `{l:201}` 로 바꾼다. 맨 앞의 `{}` 는 0 번째이고 쓰지 않으므로, 1번 수업은 둘째 칸이다. 보기(1번과 4번만 채움): `[{},{l:201},{},{},{l:202},{},{},{},{},{}]`. 한 수업에 줄은 하나다.
-4. 게임에서 `/reload`. 보는 법: `/function rlk:flow/test/story {s:4}`(수업 1), `/function rlk:flow/test/zone {n:1}` ~ `{n:4}`(수업 2 ~ 9).
+4. 월드를 닫았다가 연다. 보는 법: `/function rlk:flow/test/story {s:4}`(수업 1), `/function rlk:flow/test/zone {n:1}` ~ `{n:4}`(수업 2 ~ 9).
 5. `python3 tools/dev/sim/story/test_way.py . lessons` 로 아홉 수업의 차례와 넘어가는 때를 본다. 첫 검사 「the table is empty …」는 표가 비어 있을 때만 돈다.
 
 - 줄은 수업이 시작될 때 뜨고, 익히지 않으면 15초마다 다시 뜬다. 익히면 곧 흐려지고 같은 자리의 다음 수업으로 넘어간다. 자리를 벗어나면(공터를 깨거나 쓰러지면) 하던 수업은 버린다. 한 번 익힌 수업은 다시 오지 않는다(`#lsD fl`; `rlk:reset` 과 시험 명령은 처음으로 되돌린다).
@@ -841,7 +844,7 @@ bash tools/dev/rp_release.sh <풀어 둔 이전 리소스팩> <도장, 예: 12-2
    ```
 2. 클립(동작)을 고쳤으면 그 리그부터: 홍련 `tools/scarlet_op_*.mjs` → `tools/build_scarlet_rig.mjs`, 플레이어 `tools/player_motion/cine/op_*.mjs` → `tools/build_player_rig.mjs`, 라이덴 `tools/raiden/clips/op_*.mjs` → `tools/build_raiden_rig.mjs`. 이어서 `node tools/story/poses.mjs hr op_b2`(그 배우와 클립의 관절 자리).
    길이가 달라지면 `tools/story/clips/*.json` 의 숫자도 고친다.
-3. `python3 tools/build_story.py --only b`, 게임에서 `/reload`, `/function rlk:flow/test/story {s:3}`.
+3. `python3 tools/build_story.py --only b`, 월드를 닫았다가 열고 `/function rlk:flow/test/story {s:3}`.
 4. 시험은 `tools/dev/sim/story/` 다(7절).
 
 ## 12. 묶기 · 설치 · 판 기록
@@ -872,7 +875,7 @@ cd <저장소>/scarlet && rm -f $OUT/scarlet.zip && zip -qr $OUT/scarlet.zip pac
 4. 첫 접속 때 맵을 짓는다(약 45초, 대기 칸). 화면에는 진행 숫자(「37%」)만 나온다. 그동안 11.8 의 표대로 키를 바꾸고(설정 화면을 연 동안은 게임과 짓기가 멈췄다가 이어진다) F5 로 3인칭을 켠다.
 5. 다 지어지면 스킨을 고르는 흰 방이 저절로 열리고, 나오면 채팅에 난이도의 줄이 뜬다. 채팅창을 열어(T) 글을 누르고 Esc 로 닫으면 오프닝이 시작된다(11.1 의 4).
 
-판을 올릴 때는 새 월드가 필요 없다: 월드 폴더 `datapacks/` 의 zip 을 새것으로 바꾸고(판 기록에 새 리소스팩이 적혀 있으면 그것도) 다시 연다(지어진 맵은 그대로 쓴다. 맵이 바뀐 판이면 `/function rlk:flow/test/rebuild`). 다시 열지 않고 `/reload` 만 하면 흰 방에서 스킨을 잡고 돌리는 것이 클릭으로만 된다(11.10).
+판을 올릴 때는 새 월드가 필요 없다: 월드 폴더 `datapacks/` 의 zip 을 새것으로 바꾸고(판 기록에 새 리소스팩이 적혀 있으면 그것도) 다시 연다(지어진 맵은 그대로 쓴다. 맵이 바뀐 판이면 `/function rlk:flow/test/rebuild`). 다시 열지 않고 `/reload` 만 하면 흰 방에서 스킨을 잡고 돌리는 것이 클릭으로만 되고(11.10), 게임에 준 메모리가 적으면 멈춘다(11.4).
 
 ### 12.3 판 기록 (최신이 위)
 

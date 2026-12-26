@@ -2,7 +2,7 @@
 # 않는다): 보는 쪽과 목표 쪽을 3 : 1 로 섞은 쪽으로, 한 틱에 18도까지. #cpQ 1 잰걸음 · 2 느린 걸음
 function rlk:boss/scarlet/rig/c/op_walk/run
 execute unless score @s hrRigT matches 1..5 unless score @s hrRigT matches 7..11 unless score @s hrRigT matches 13.. run function rlk:flow/cp/foot
-execute unless score #vWk view matches 1 if function rlk:flow/cp/near run return 0
+execute unless score #cpM fl matches 1 if function rlk:flow/cp/near run return 0
 execute if score #cpQ fl matches 0 facing entity @e[type=minecraft:marker,tag=rlk_cp_to,limit=1] feet rotated ~ 0 positioned ^ ^ ^1 rotated as @s positioned ^ ^ ^3 facing entity @s feet facing ^ ^ ^-1 positioned as @s positioned ^ ^ ^0.2159 run return run function rlk:flow/cp/step
 execute if score #cpQ fl matches 1 facing entity @e[type=minecraft:marker,tag=rlk_cp_to,limit=1] feet rotated ~ 0 positioned ^ ^ ^1 rotated as @s positioned ^ ^ ^3 facing entity @s feet facing ^ ^ ^-1 positioned as @s positioned ^ ^ ^0.27 run return run function rlk:flow/cp/brisk
 execute facing entity @e[type=minecraft:marker,tag=rlk_cp_to,limit=1] feet rotated ~ 0 positioned ^ ^ ^1 rotated as @s positioned ^ ^ ^3 facing entity @s feet facing ^ ^ ^-1 positioned as @s positioned ^ ^ ^0.1619 run function rlk:flow/cp/slow

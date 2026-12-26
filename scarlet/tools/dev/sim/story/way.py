@@ -106,7 +106,7 @@ class Blocks:
 class Way:
     def __init__(s, blocks, seed=7):
         s.b, s.t, s.n = blocks, 0, 0; s.sco, s.ents, s.st, s.sched, s.force, s.since, s.on = {}, [], {}, {}, set(), {}, set()
-        s.errors, s.missing, s.said, s.stack, s.keys, s.slot, s.stub, s.watch, s.away, s.calls = {}, {}, [], [], set(), 0, {}, {}, [], {}; s.attr = {}; s.ck = None; random.seed(seed); s.look_at = None; s.bones = 0
+        s.errors, s.missing, s.said, s.stack, s.keys, s.slot, s.stub, s.watch, s.away, s.calls = {}, {}, [], [], set(), 0, {}, {}, [], {}; s.attr = {}; s.ck = None; random.seed(seed); s.look_at = None; s.bones = 0; s.obj = set()
 
     # ---------------------------------------------------------------- 점수
     @staticmethod
@@ -453,7 +453,8 @@ class Way:
     # ---------------------------------------------------------------- 명령
     def c_scoreboard(s, t, c):
         if t[1] == 'objectives':
-            if t[2] == 'remove': s.sco = {k: v for k, v in s.sco.items() if k[1] != t[3]}
+            if t[2] == 'add': s.obj.add(t[3])
+            if t[2] == 'remove': s.obj.discard(t[3]); s.sco = {k: v for k, v in s.sco.items() if k[1] != t[3]}
             return 1
         op = t[2]
         if op == 'get': return s.sco[(s.one(t[3], c), t[4])]
@@ -577,6 +578,7 @@ class Way:
         if e is None: return 0
         k = (e.id, t[2].split(':')[-1])
         if t[3:5] == ['base', 'set']: s.attr[k] = float(t[5])
+        if t[3:5] == ['base', 'reset']: s.attr.pop(k, None)
         if t[3] == 'get': return math.floor(s.attr.get(k, {'jump_strength': .42, 'scale': 1.}.get(k[1], 0.)) * float(t[4] if len(t) > 4 else 1))
         return 1
 
@@ -653,6 +655,10 @@ class Way:
         p = p or s.pl; g = [p]; v = p.data.get('veh')
         while v is not None: g.append(v); v = v.data.get('veh')
         p.data['spec'] = None; s.away.append(g); s.ents = [e for e in s.ents if not any(e is x for x in g)]; s.ck = None
+
+    def killed(s):
+        """/kill · 공허: 바닐라의 죽음(immediate_respawn: 같은 틱에 부활 자리에 선다). 타고 있던 것 · 보고 있던 카메라에서 떨어진다"""
+        p = s.pl; q = s.st['rlk:flow']['cp']; p.data.pop('veh', None); p.data['spec'] = None; s.set(p, 'hpDth', (s.sc(p, 'hpDth') or 0) + 1); p.pos = [float(q[k]) for k in 'xyz']; s.ck = None
 
     def reload(s): s.call('rlk:load')
     def reopen(s, name='a', wait=30):

@@ -12,4 +12,4 @@ execute if score @s rdRigT matches ..107 run return run function rlk:boss/raiden
 execute if score @s rdRigT matches ..115 run return run function rlk:boss/raiden/rig/c/op_e/b/108_115
 execute if score @s rdRigT matches ..123 run return run function rlk:boss/raiden/rig/c/op_e/b/116_123
 execute if score @s rdRigT matches ..132 run return run function rlk:boss/raiden/rig/c/op_e/b/124_132
-execute if score @s rdRigT matches ..139 run return run function rlk:boss/raiden/rig/c/op_e/b/133_139
+execute if score @s rdRigT matches ..140 run return run function rlk:boss/raiden/rig/c/op_e/b/133_140

@@ -3,4 +3,4 @@
 scoreboard players operation #hW bu = #mbId mb
 data modify storage rlk:bu line[0].extra[1].text set value ""
 execute if score #mbId mb matches 21 run data modify storage rlk:bu line[0].extra[1].text set value ""
-execute if score #mbId mb matches 22 run data modify storage rlk:bu line[0].extra[1].text set value ""
+execute if score #mbId mb matches 22 run data modify storage rlk:bu line[0].extra[1].text set value ""

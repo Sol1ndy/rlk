@@ -17,28 +17,28 @@ scoreboard players operation #a rdRigG += #b rdRigG
 scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG
 execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[0f,0f,0.25882f,0.96593f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:2}
-execute store result score #a rdRigG run data get storage rlk:rdrig q[0] -707.1
-execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 707.1
+execute store result score #a rdRigG run data get storage rlk:rdrig q[0] -965.9
+execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 258.8
+execute store result score #c rdRigG run data get storage rlk:rdrig q[2] 0.0
+execute store result score #d rdRigG run data get storage rlk:rdrig q[3] -0.0
+scoreboard players operation #a rdRigG += #b rdRigG
+scoreboard players operation #a rdRigG += #c rdRigG
+scoreboard players operation #a rdRigG += #d rdRigG
+execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.96593f,0.25882f,0f,0f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:2}
+execute store result score #a rdRigG run data get storage rlk:rdrig q[0] -258.8
+execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 965.9
 execute store result score #c rdRigG run data get storage rlk:rdrig q[2] 0.0
 execute store result score #d rdRigG run data get storage rlk:rdrig q[3] 0.0
 scoreboard players operation #a rdRigG += #b rdRigG
 scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG
-execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[-0.70711f,0.70711f,0f,0f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:2}
+execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.25882f,0.96593f,0f,0f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:2}
 execute store result score #a rdRigG run data get storage rlk:rdrig q[0] -836.5
-execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 224.1
+execute store result score #b rdRigG run data get storage rlk:rdrig q[1] -129.4
 execute store result score #c rdRigG run data get storage rlk:rdrig q[2] 483.0
-execute store result score #d rdRigG run data get storage rlk:rdrig q[3] 129.4
+execute store result score #d rdRigG run data get storage rlk:rdrig q[3] 224.1
 scoreboard players operation #a rdRigG += #b rdRigG
 scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG
-execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.83652f,0.22414f,0.48296f,0.12941f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:2}
-execute store result score #a rdRigG run data get storage rlk:rdrig q[0] -965.9
-execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 0.0
-execute store result score #c rdRigG run data get storage rlk:rdrig q[2] 0.0
-execute store result score #d rdRigG run data get storage rlk:rdrig q[3] 258.8
-scoreboard players operation #a rdRigG += #b rdRigG
-scoreboard players operation #a rdRigG += #c rdRigG
-scoreboard players operation #a rdRigG += #d rdRigG
-execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.96593f,0f,0f,0.25882f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:2}
-data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0f,1.65f,0.62f],left_rotation:[0f,0.86603f,0f,0.5f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:2}
+execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.83652f,-0.12941f,0.48296f,0.22414f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:2}
+data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.00833f,0.85163f,0.25868f,0.45578f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:2}

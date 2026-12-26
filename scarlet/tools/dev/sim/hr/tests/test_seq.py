@@ -1235,7 +1235,7 @@ def life():
         t += 1
         held.append(CS.held(s))
     ck('L13 the real core: the kill -> the ending runs under one lock (its length and the tail), then the fight is over',
-       (H.mb(s, '#mbLive') or 0) == 0 and LEN['ending'] + 11 <= sum(held) <= LEN['ending'] + 20 and all(held[:LEN['ending'] - 2]), f'{sum(held)} of {t}')
+       (H.mb(s, '#mbLive') or 0) == 0 and abs(sum(held) - LEN['ending'] - api.END_TAIL['release']) <= 3 and all(held[:LEN['ending'] - 2]), f'{sum(held)} of {t}')
     Q.go(s, 3)
     clean_now('L13 ... afterwards the player is released and nothing is left', s)
 
@@ -1356,8 +1356,8 @@ def _actor(root):
     FR = root / 'data/rlk/function'
     man = SEQ.actor_man()
     if man:
-        ck('A0 lane H3\'s manifest: the four clips with the sequences\' lengths; every call of the wiring exists as a function',
-           {c: man['clips'][c]['len'] for c in man['clips']} == {'cs0': LEN['intro'], **{n: LEN[n] for n in ('cs1', 'repel', 'ending', 'last')}}
+        ck('A0 lane H3\'s manifest: the four clips with the sequences\' lengths (op_*: the scenes of the story, tools/dev/sim/story); every call of the wiring exists as a function',
+           {c: man['clips'][c]['len'] for c in man['clips'] if not c.startswith('op_')} == {'cs0': LEN['intro'], **{n: LEN[n] for n in ('cs1', 'repel', 'ending', 'last')}}
            and all((FR / f'char/cine/{c}.mcfunction').exists() for c in ('spawn', 'play', 'tick', 'face', 'stop')))
         ck('A0 the first and the last tick of every clip are sync ticks of the actor, and those a skip goes on from (a #cavT jump is exact there)',
            all(man['clips'][c]['len'] in man['clips'][c]['sync'] and 0 in man['clips'][c]['sync'] for c in man['clips'])

@@ -4,6 +4,8 @@ function rlk:player/def/beat/end
 function rlk:settings/uninstall
 # 흐름(flow/uninstall): 자리 표시 몹 · 점수 · 저장소 · 청크 고정, 맵의 하늘 · 짓기 고리 멈춤(맵의 블록은 남음)
 function rlk:flow/uninstall
+# 이야기의 장면(tools/build_story.py). mboss/uninstall 보다 먼저: 덮개를 걷는 줄(boss/scarlet/fx/hud/clear)이 뒤에 오면 지운 점수판 hrFx 를 다시 만든다
+function rlk:story/stop
 # 중간보스: 전투 정리 · 보스바 · 점수 · 경기장 청크 고정 해제
 function rlk:mboss/uninstall
 # 균형치(tools/build_balance.py): 그로기 몹의 AI · 마름모 줄 · 점수
@@ -36,8 +38,7 @@ data remove storage rlk:talk em
 data remove storage rlk:talk adv
 data remove storage rlk:talk neg
 data remove storage rlk:talk nm
-# 이야기의 장면(tools/build_story.py)
-function rlk:story/stop
+# 이야기의 장면: 점수 · 저장소(장면은 위에서 이미 멈췄다)
 scoreboard objectives remove st
 data remove storage rlk:story sc
 data remove storage rlk:story fx

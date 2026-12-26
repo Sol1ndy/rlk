@@ -12,8 +12,8 @@ execute unless block 883 205 142 minecraft:verdant_froglight run return 0
 execute unless score #dr field matches 0..1 store success score #dr field if score #flSy fl matches 9
 execute unless score #flSy fl matches 9 run scoreboard players set #drL field 0
 execute if score #flSy fl matches 9 unless score #drL field matches 5.. run function rlk:field/door/over
-execute unless block 866 202 106 minecraft:note_block[note=13] run return run function rlk:field/door/build
-execute unless block 913 216 100 minecraft:note_block[note=12] run return run function rlk:field/door/build
+execute unless block 866 202 106 minecraft:note_block[note=9] run return run function rlk:field/door/build
+execute unless block 913 216 100 minecraft:note_block[note=10] run return run function rlk:field/door/build
 execute if score #dr field matches 0 unless block 890 203 101 minecraft:barrier run function rlk:field/door/shut
 execute if score #dr field matches 1 unless block 890 203 101 minecraft:air run function rlk:field/door/clear
 execute if score #dr field matches 1 unless block 877 204 62 minecraft:verdant_froglight run function rlk:field/door/clear

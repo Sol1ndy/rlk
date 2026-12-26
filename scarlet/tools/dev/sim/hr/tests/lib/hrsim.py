@@ -339,6 +339,8 @@ def ck(name, ok, info=''):
 class ScSim(HrSim):
     def __init__(self, root):
         super().__init__(root)
+        # the player's name is read out of a text component that the game resolves (view/talk/name/read); this simulator has none: the name as the game gives it
+        self.cache['rlk:view/talk/name/read'] = ['data modify storage rlk:talk nm.raw set value "Bot"']
         self.ncmd = 0
         self.cmd_hist = []
         self.rigl = []

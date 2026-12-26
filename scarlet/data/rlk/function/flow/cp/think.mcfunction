@@ -4,7 +4,7 @@ scoreboard players add #cpP fl 1
 execute if score #cpP fl matches 4.. run return run function rlk:flow/cp/wrist
 execute if score #flZs fl matches 1 if score #cpP fl matches 1.. run return run function rlk:flow/cp/aside
 # 나란히 걷는데 플레이어가 막 섰다: 네 틱 뒤에 스스로 보고 선다(flow/cp/down)
-execute if score #cpP fl matches 1 if score #cpW fl matches 1 if score #cpSt fl matches 1 unless score #vWk view matches 1 run return run scoreboard players set #cpP fl 0
+execute if score #cpP fl matches 1 if score #cpW fl matches 1 if score #cpSt fl matches 1 unless score #cpM fl matches 1 run return run scoreboard players set #cpP fl 0
 execute if score #cpP fl matches 3 run return run function rlk:flow/cp/choose
 # 몸의 바닥에서, 카메라가 보는 쪽으로
 execute if score #cpP fl matches 2 as @a[tag=player,limit=1] at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ rotated as @s rotated ~ 0 run return run function rlk:flow/cp/side

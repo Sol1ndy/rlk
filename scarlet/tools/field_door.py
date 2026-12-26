@@ -302,13 +302,13 @@ def blocks():
     for c, b in tree().items():
         if not solid(*c) and (b == LEAF or (c[0], c[2]) not in floor or c[1] > 208):
             g[c] = b
-    # leaves that hang down the walls of the pass
+    # leaves that hang down the walls of the pass; none in the west close behind the gate: there the moon stands beside the pillar when the vortex has gone
     for z in range(94, 101):
         for s in (-1, 1):
             for y in range(210, 208 - int(5 * T.mix(z, s, 1253)), -1):
                 x = next((x for x in range(math.floor(GX), math.floor(GX) + s * 9, s) if solid(x + s, y, z)), None)
                 if x is not None and not solid(x, y, z):
-                    g[x, y, z] = LEAF
+                    g[x, y, z] = None if s < 0 and z > 98 else LEAF
     # round the pool and beside the road the earth is dark like the field's; the green of the valley comes back a few blocks away
     way = [(x, z) for x, z in floor if z < 102]
     for (x, y, z), b in T.blocks_in(*BOX).items():
@@ -558,10 +558,10 @@ def functions(out, version):
     fn('hum', '소용돌이에서 새어 나오는 소리', 'scoreboard players set #drH field 0',
        f'playsound minecraft:block.portal.ambient ambient @a[x=890,y=203,z=102,distance=..40] {GX} 205.0 {GZ} 0.45 0.5')
     # building
-    fn('build', f'땅을 {len(lots)}틱에 나누어 새로 짓는다({len(g)}칸). 문 뒤나 바위가 들어설 자리에 서 있는 사람은 먼저 길 가운데로 옮긴다',
+    fn('build', f'땅을 {len(lots)}틱에 나누어 새로 짓는다({len(g)}칸). 문 뒤나 바위가 들어설 자리에 서 있으면 먼저 길 가운데로 옮긴다: 플레이어는 아바타의 자리에 타고 있으므로 몸(rlk_body)을 옮긴다',
        'scoreboard players set #drS field 0', 'scoreboard players set #drLd field 0', f'kill @e[tag={TAG}]',
-       f'execute if score #dr field matches 0 as @a[x={x0},y=190,z=66,dx={x1 - x0},dy=40,dz=53] run tp @s {GX} 201.1 112.5 180 0',
-       f'execute if score #dr field matches 1 as @a[x={x0},y=190,z=94,dx={x1 - x0},dy=40,dz=25] at @s run tp @s {GX} 201.1 ~',
+       f'execute if score #dr field matches 0 as @e[tag=rlk_body,x={x0},y=190,z=66,dx={x1 - x0},dy=40,dz=53] run tp @s {GX} 201.1 112.5 180 0',
+       f'execute if score #dr field matches 1 as @e[tag=rlk_body,x={x0},y=190,z=82,dx={x1 - x0},dy=40,dz=37] at @s run tp @s {GX} 201.1 ~',
        run + 'b/0')
     for k, p in enumerate(places):
         last = k == len(places) - 1

@@ -45,14 +45,14 @@ execute as @a[tag=player,limit=1] at @e[type=minecraft:marker,tag=rlk_st_stage,l
 function rlk:char/cine/play {clip:"op_e"}
 scoreboard players set #stAv st 0
 kill @e[type=minecraft:marker,tag=rlk_st_hr,limit=1]
-summon minecraft:marker 282.4 201 464.2 {Tags:["rlk_room","rlk_pet","rlk_st_hr"],Rotation:[180f,0f]}
+summon minecraft:marker 282.4 201 463.6 {Tags:["rlk_room","rlk_pet","rlk_st_hr"],Rotation:[180f,0f]}
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rlk:boss/scarlet/rig/spawn_hidden
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run tag @e[type=minecraft:item_display,tag=rlk_hr_part] remove rlk_mb_aux
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run tag @e[type=minecraft:item_display,tag=rlk_hr_part] remove rlk_mb_part
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rlk:boss/scarlet/rig/look/form/normal
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rlk:boss/scarlet/rig/play/op_e
-tp @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] 282.4 201 466.1 180 0
-tp @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] 280.5 201 440.5 180 0
+tp @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] 282.4 201 465.5 180 0
+tp @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] 280.5 201 440.5 0 0
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig/follow_now
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig/play/op_e
 execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig/tick
