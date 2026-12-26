@@ -27,7 +27,7 @@ execute if score #btK cb matches 1.. run function rlk:player/def/beat/clock
 scoreboard players operation #now cb -= #btAdj cb
 # 베타 스킬의 이펙트: 나이와 그림 바꾸기(박자가 세계를 멈춘 틱에는 스스로 선다). 이 틱에 새로 생기는 이펙트보다 먼저
 execute if entity @e[type=minecraft:text_display,tag=rlk_sk_fx,limit=1] run function rlk:player/sk/fx/tick
-# 키의 층: F(패링 · 막기)와 SPACE 가 눌려 있는지 · 이 틱에 새로 눌렸는지. 입력을 읽는 모든 줄보다 먼저
+# 키의 층: F(패링 · 막기) · SPACE · 버스트 키가 눌려 있는지 · 이 틱에 새로 눌렸는지. 입력을 읽는 모든 줄보다 먼저
 execute as @a[tag=player] at @s run function rlk:player/key/tick
 execute as @a[tag=player] at @s run function rlk:player/def/input
 execute store success score #dgOpen cb if score #now cb <= #dgEnd cb

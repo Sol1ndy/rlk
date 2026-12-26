@@ -1,5 +1,5 @@
 # 팩을 걷는다
-scoreboard players set #btOn tmp 1
+scoreboard players set #btRun tmp 0
 schedule clear rlk:boss/raiden/core/over
 scoreboard players set #mbNpOwn mb 0
 scoreboard players set #mbBalOff mb 0

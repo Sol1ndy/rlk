@@ -9,7 +9,7 @@ leave     플레이어가 나갔다 돌아온다       death    플레이어가 
 reload    /reload                          abort    시험의 그만두기                               kill     시험의 죽이기(사망 연출 뒤)
 uninstall 지우기                           next     라이덴 다음의 홍련 · 홍련 다음의 라이덴
 
-끊은 다음 틱: 보이고, 맞을 수 있고(무릎 꿇는 장면은 아니다), `#btOn tmp` 1, 판정 · 창 · 바닥의 번개 · 허물 · 예약이 없다. 패턴마다 몇 틱은 45틱 더 돌려 효과까지 사라지고 맞지 않는지, 다시 싸우는지 본다."""
+끊은 다음 틱: 보이고, 맞을 수 있고(무릎 꿇는 장면은 아니다), `#btRun tmp` 0, 판정 · 창 · 바닥의 번개 · 허물 · 예약이 없다. 패턴마다 몇 틱은 45틱 더 돌려 효과까지 사라지고 맞지 않는지, 다시 싸우는지 본다."""
 from lib import *  # noqa: F401,F403
 
 NAMES = ('self', 'skill', 'down', 'groggy', 'floor', 'knee', 'leave', 'death', 'reload', 'abort', 'kill', 'uninstall', 'next')
@@ -82,7 +82,7 @@ def way_part(part):
                 if j: c.append(f'끊긴 뒤에 타격 {len(j)}번')
                 if x: c.append(f'남은 것 {x[:4]}')
                 if w.scheds(): c.append(f'예약 {w.scheds()[:3]}')
-                if w.sc('#btOn', 'tmp') != 1: c.append('btOn 0')
+                if w.sc('#btRun', 'tmp') != 0: c.append('btRun 1')
                 if ends:
                     if w.body is not None or w.sc('#mbOn', 'mb') or [e for e in w.s.ents if e.alive and any(t.startswith('rlk_rd_') for t in e.tags)]: c.append(f'싸움이 끝나지 않았다: #mbOn {w.sc("#mbOn", "mb")}')
                     else:          # 다음 싸움이 깨끗하다
@@ -161,7 +161,7 @@ def uninstall():
         fr = film(w, key, far=True)
         for r, sn in fr[2::9]:
             w.back(sn); w.fn('mboss/uninstall', C0); s = w.s; o = {x for _, x in s.scores if x.startswith('rd') and x != 'rd'}; tg = [t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_rd_') or t.startswith('rlk_mb_b') or t == 'rlk_mb_inv']
-            if o or tg or s.storage.get('rlk:rdm') or w.scheds() or s.sc('#btOn', 'tmp') != 1: bad[key, r['pt']] = (sorted(o), tg[:4], bool(s.storage.get('rlk:rdm')), w.scheds(), s.sc('#btOn', 'tmp'))
+            if o or tg or s.storage.get('rlk:rdm') or w.scheds() or s.sc('#btRun', 'tmp') != 0: bad[key, r['pt']] = (sorted(o), tg[:4], bool(s.storage.get('rlk:rdm')), w.scheds(), s.sc('#btRun', 'tmp'))
     ck('uninstall: 언제 지워도 점수판 · 태그 · 저장소 · 예약이 남지 않는다', not bad, (len(bad), dict(list(bad.items())[:4]))); w.errors()
     w = World(boss='scarlet', ready=False); w.fn('mboss/uninstall', C0); ck('라이덴이 한 번도 나오지 않은 월드의 uninstall 도 탈이 없다', not w.s.errors, w.s.errors)
 
@@ -178,7 +178,7 @@ def next_():
         for _ in range(n): full.tick(s)
         b = w.body; skip = {'#clk', '#rec', '#ai_mv', '#ai_t', '#ai_sd'}; sc = {k[0]: v for k, v in s.scores.items() if k[1] == 'hr' and isinstance(k[0], str) and v is not None and k[0] not in skip}
         mb = {k: w.sc(k, 'mb') for k in ('#mbId', '#mbSt', '#mbOn', '#mbLive', '#mbFloor', '#mbNpOwn', '#mbBalOff', '#mbBarOff', '#mbCine', '#mbNoLeash', '#mbPause')}
-        return dict(hr=sc, mb=mb, on=s.sc('#btOn', 'tmp'), bal=w.B('bal'), body=sorted(t for t in b.tags), parts=sorted(t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_hr_') and not t.startswith('rlk_hr_fx')), rd=[t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_rd_')])
+        return dict(hr=sc, mb=mb, on=s.sc('#btRun', 'tmp'), bal=w.B('bal'), body=sorted(t for t in b.tags), parts=sorted(t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_hr_') and not t.startswith('rlk_hr_fx')), rd=[t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_rd_')])
     def fresh(): w = World(boss='scarlet', ready=False); w.fn('mboss/cleanup', C0); w.run(5); return hers(w)          # 라이덴이 나온 적 없는 세계의 홍련
     base = fresh(); w = World(); w.play('tri', perfect('tri'), after=5); w.ready(START['pass'], wait=2); w.begin('pass'); w.run(19); w.fn('boss/test/abort'); w.run(40); got = hers(w)
     diff = {k: ({x: (base[k].get(x), got[k].get(x)) for x in set(base[k]) | set(got[k]) if base[k].get(x) != got[k].get(x)} if isinstance(base[k], dict) else (base[k], got[k])) for k in base if base[k] != got[k]}

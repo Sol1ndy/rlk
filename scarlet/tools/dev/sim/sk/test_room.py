@@ -109,7 +109,8 @@ if __name__ == '__main__':
     def ck(name, c, *info):
         global ok, bad; ok += bool(c); bad += not c; print(('ok  ' if c else 'FAIL ') + name, *(info if not c or '-v' in sys.argv else ()))
     # the menu
-    s = Room(); s.call('rlk:settings', C0); t = [x for x in s.log if x[0] == 'tellraw']; ck('menu: two lines, the first can be clicked', len(t) == 2 and 'rlkSet set 10' in t[0][2] and t[1][2].count('click_event') == 4, len(t))
+    s = Room(); s.call('rlk:settings', C0); t = [x for x in s.log if x[0] == 'tellraw']; ck('menu: two lines, the first can be clicked', len(t) == 2 and 'rlkSet set 10' in t[0][2] and t[1][2].count('click_event') == 5, len(t))
+    ck('the levels from the easiest to the hardest', re.findall(r'text:"([^"]+)"', re.sub(r'hover_event:\{action:"show_text",value:\{[^{}]*\}\}', '', t[1][2]))[-9::2] == ['간고등어', '쉬움', '보통', '어려움', '극한'], t[1][2])
     ck('the present level is the red one', re.search(r'text:"보통",color:"#E0483D"', t[1][2]) and t[1][2].count('#E0483D') == 1)
     # the shader leaves these lines out in the white room: it knows them by their colours, and by the colours the game makes for their shadows
     # (what a line shows under the pointer is a box of its own over the open chat: it is not one of them, and must not have their colours)
@@ -122,7 +123,7 @@ if __name__ == '__main__':
     # the death screen is the same box: what is printed there must not have a colour the shader hides, nor a shadow of one
     hidden = lambda c: any('rlk == ' + say(v) in glsl for v in (tuple(bytes.fromhex(c[1:])), [x // 4 for x in bytes.fromhex(c[1:])]))
     for p in (1, 2, 3):
-        for lv in range(4):
+        for lv in range(5):
             s.setsc(s.me, 'dthP', p); s.log.clear(); s.setsc(s.me, 'rlkSet', 0); s.call('rlk:settings', C0); a = cols(); s.log.clear(); s.setsc(s.me, 'rlkSet', lv + 1); s.call('rlk:settings/click', s.ctx()); b = cols()
             ck(f'the death screen (step {p}): the lines, and the one after a click on level {lv}, are drawn', len(a) == 4 and len(b) == 4 and not any(map(hidden, a | b)) and ('rlk:diff/set', {'n': lv}) in s.log, a, b)
     s.setsc(s.me, 'dthP', 0); s.setsc('#lv', 'opt', 1)
@@ -187,7 +188,7 @@ if __name__ == '__main__':
     s = enter(); s.loadedret = False; s.call('rlk:settings/room/back', s.ctx()); n = 0
     while s.P('dthP'): s.tick(); n += 1; assert n < 200
     ck('the chunk does not come: 3.6 s at most', n <= 73, n)
-    for v in (1, 2, 3, 4, 10):
+    for v in (1, 2, 3, 4, 5, 10):
         s = enter(); s.log.clear(); lv = s.sc('#lv', 'opt'); s.setsc(s.me, 'rlkSet', v); s.tick(); ck(f'in the room a click on a line of the chat (which is not drawn) does nothing: {v}', s.P('dthP') == 6 and s.P('rlkSet') == 0 and s.sc('#lv', 'opt') == lv and not [x for x in s.log if x[0] == 'tellraw'])
     s = enter(); s.log.clear(); s.call('rlk:settings', C0); ck('rlk:settings in the room: leaves as the cross does', s.P('dthP') == 7 and s.sc('#skin', 'opt') == 1 and not [x for x in s.log if x[0] == 'tellraw'])
     s = Room(); s.setsc(s.me, 'rlkSet', 10); s.tick(); [s.tick() for _ in range(5)]; s.setsc('#flZs', 'fl', 1); [s.tick() for _ in range(12)]

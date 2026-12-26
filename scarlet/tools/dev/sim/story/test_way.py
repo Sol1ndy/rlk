@@ -1,4 +1,5 @@
 """test_way.py [<pack>] [new full road cp lessons gate breaks old jumps]: 이야기의 길 전체(tools/dev/sim/story/way.py 의 세계: 팩을 첫 틱부터 그대로). 부분을 안 적으면 모두.
+`breaks:1/4` 는 끊길 걸음을 넷으로 나눈 첫째 몫만(넷을 나란히 돌리면 네 배 빨리 끝난다).
 팩은 읽기만 한다. 골짜기의 블록은 생성기의 구조물이다(읽는 데 20초쯤).
 
     new      새 세계의 첫 틱 ~ 길의 처음: 짓는 %, 흰 방, 난이도의 줄, 검은 화면, 장면 a · b (건너뛰며)
@@ -20,7 +21,7 @@ import way  # noqa: E402
 from way import Blocks, Way, FN, look, wrap  # noqa: E402
 import field_terrain as T  # noqa: E402
 
-PARTS = 'new full road cp lessons gate breaks old jumps'.split(); ASK = [a for a in sys.argv[1:] if a in PARTS] or PARTS
+PARTS = 'new full road cp lessons gate breaks old jumps'.split(); SHARE = {a.split(':')[0]: tuple(map(int, a.split(':')[1].split('/'))) for a in sys.argv[1:] if ':' in a}; ASK = [a.split(':')[0] for a in sys.argv[1:] if a.split(':')[0] in PARTS] or PARTS
 OK, T0 = [], time.time(); LATE = {f for f in ('rlk:field/door/open', 'rlk:field/door/reset', 'rlk:story/g/start', 'rlk:boss/scarlet/rig/play/op_g') if not (FN / (f[4:] + '.mcfunction')).exists()}          # 다른 사람이 만드는 것
 
 
@@ -433,7 +434,8 @@ def breaks(W):
         a = s.pl; b = two(s); s.until_(10); s.leave(a); s.until_(60); s.join('a'); s.until_(25); r = [(e.data['name'], x) for e in (a, b) if (x := s.bound(e))]; ck(f'{k} / guest: with nobody of them the player, nothing holds the two', not s.tag('player') and not r, r); s.leave(b)
     AFTER = dict(zip(S, (1, 1, 1, 2, 2, 3, 4, 4, 5, 6, 6, 6, 6, 8, 8, 9)))          # 이야기의 걸음은 남는다
     KIND = dict(reload=lambda s: s.reload(), rejoin=lambda s: (s.leave(), s.until_(20), s.join()), reopen=lambda s: s.reopen(), death=lambda s: s.set(s.pl, 'curHealth', 0), second=lambda s: (s.until_(5), s.leave(two(s) if not s.until_(1) else None)))
-    for k, r in S.items():
+    i, n = SHARE.get('breaks', (1, 1))
+    for k, r in list(S.items())[i - 1::n]:
         for kind in ('reload', 'rejoin', 'reopen', 'death', 'second') + (('killed', 'guest') if k in FEW else ()):
             s = back(r); s.jumps.clear(); a = s.at()
             if kind == 'second': b = two(s); s.until_(12); mid = s.pl; s.leave(b)

@@ -1,4 +1,4 @@
-"""test_diff.py [<pack>] [static] [hover] [derive] [taken] [fail] [windows] [dealt] [energy] [heal] [kd] [quick] [near]: 난이도 넷(diff/apply · diff/set)과 거기서 나오는 모든 수(README 3.4절 · 7절 게이트 8).
+"""test_diff.py [<pack>] [static] [hover] [derive] [taken] [fail] [windows] [dealt] [energy] [heal] [kd] [quick] [near]: 난이도 다섯(diff/apply · diff/set)과 거기서 나오는 모든 수(README 3.4절 · 7절 게이트 8).
 설정의 설명 글 · 받는 피해 · 주는 피해 · 연격 실패 · 패링과 닷지의 창 · 패링 도우미 소리 · 평타의 에너지 · 템페스트의 회복 · 넉다운 뒤의 스페이스바 · 보스 패턴의 빠르기.
 quick 말고는 모두 패턴을 표의 틱으로 돌린다(level 이 #qk opt 를 0으로 둔다). 팩은 읽기만 한다. 이름을 붙이면 그 부분만 돈다(서로 기대지 않는다).
 near = 홍련의 진짜 공격(a1)에 맞춘 닷지와 F 를 누른 틱마다: 몇 분 걸린다."""
@@ -8,8 +8,8 @@ T0 = time.process_time(); OK = []; FN = DP / 'data/rlk/function'; PARTS = sys.ar
 def ck(n, ok, i=''): OK.append(bool(ok)); print('ok  ' if ok else 'FAIL', n, i if not ok else '', flush=True)
 def src(f): return (FN / (f + '.mcfunction')).read_text(encoding='utf-8')
 def code(f): return [l for l in src(f).split('\n') if l.strip() and l[0] != '#']
-NAME = {0: 'easy', 1: 'normal', 2: 'hard', 3: 'extreme'}
-IN, OUT, FAIL, WIN = {0: 160, 1: 228, 2: 274, 3: 296}, {0: 130, 1: 100, 2: 100, 3: 100}, {0: 630, 1: 900, 2: 1080, 3: 1170}, {0: 4, 1: 4, 2: 3, 3: 3}; QK = {0: 10, 1: 10, 2: 10, 3: 21}          # QK: her patterns so many % faster than their tables; taken % · dealt % · the failed gauntlet (per mille of the health) · the perfect window (ticks); tier 2 ends 3 later, tier 1 and the loose dodge 4 after that
+NAME = {0: 'easy', 1: 'normal', 2: 'hard', 3: 'extreme', 4: 'mackerel'}
+IN, OUT, FAIL, WIN = {0: 160, 1: 228, 2: 274, 3: 296, 4: 114}, {0: 130, 1: 100, 2: 100, 3: 100, 4: 150}, {0: 630, 1: 900, 2: 1080, 3: 1170, 4: 450}, {0: 4, 1: 4, 2: 3, 3: 3, 4: 5}; QK = {0: 10, 1: 10, 2: 10, 3: 21, 4: 10}          # QK: her patterns so many % faster than their tables; taken % · dealt % · the failed gauntlet (per mille of the health) · the perfect window (ticks); tier 2 ends 3 later, tier 1 and the loose dodge 4 after that
 
 if 'static' in PARTS:
     own = {'#stIn tmp', '#stOut tmp', '#parW3 tmp', '#parW2 tmp', '#parW1 tmp', '#dgPW tmp', '#dgLW tmp', '#lvIn opt', '#lvOut opt', '#cue opt', '#qk opt'}; bad = {}
@@ -21,15 +21,15 @@ if 'static' in PARTS:
     l = code('load'); i = {k: next((j for j, x in enumerate(l) if x == k), None) for k in ('scoreboard objectives add opt dummy', 'scoreboard players set #100 tmp 100', 'function rlk:diff/apply', 'function rlk:player/sk/load')}
     ck('load: the objective, the constant 100, diff/apply, then the skills', None not in i.values() and list(i.values()) == sorted(i.values()), i)
     bad = sorted(p.relative_to(FN).as_posix() for p in FN.rglob('*.mcfunction') if re.search(r'objectives remove opt$|players reset \*( opt)?$', p.read_text(encoding='utf-8'), re.M)); ck('only uninstall takes the objective away', bad == ['uninstall.mcfunction'], bad)
-    cue = code('boss/scarlet/fx/snd/parry_cue'); ck('the helper sound: one line, on the easy level only', len(cue) == 1 and cue[0].startswith('execute if score #cue opt matches 1 run playsound '), cue)
+    cue = code('boss/scarlet/fx/snd/parry_cue'); ck('the helper sound: one line, on the two easy levels only', len(cue) == 1 and cue[0].startswith('execute if score #cue opt matches 1 run playsound '), cue)
 
 if 'hover' in PARTS:
     l = code('settings/lv_say'); tip = {m[1]: (m[2], m[3].split('\\n')) for m in re.finditer(r'\{text:"([^"]+)",color:"\$\((n\d)\)",click_event:\{action:"run_command",command:"/trigger rlkSet set \d"\},hover_event:\{action:"show_text",value:\{text:"([^"]+)"', l[0])}
     pct = lambda v: f'{v - 100:+d}%'; back = {n: round(IN[n] * 100 / IN[1]) for n in NAME}
-    want = {'쉬움': ('n0', [f'받는 피해 {pct(back[0])}', f'주는 피해 {pct(OUT[0])}', '패링 도우미 소리']), '보통': ('n1', ['기본 난이도']), '어려움': ('n2', [f'받는 피해 {pct(back[2])}', '패링 · 닷지 판정 1틱 더 빡빡함']),
+    want = {'간고등어': ('n4', [f'받는 피해 {pct(back[4])}', f'주는 피해 {pct(OUT[4])}', '패링 · 닷지 판정 1틱 더 여유로움', '패링 도우미 소리']), '쉬움': ('n0', [f'받는 피해 {pct(back[0])}', f'주는 피해 {pct(OUT[0])}', '패링 도우미 소리']), '보통': ('n1', ['기본 난이도']), '어려움': ('n2', [f'받는 피해 {pct(back[2])}', '패링 · 닷지 판정 1틱 더 빡빡함']),
             '극한': ('n3', [f'받는 피해 {pct(back[3])}', '패링 · 닷지 판정 1틱 더 빡빡함', f'보스 패턴 속도 {pct(round((100 + QK[3]) * 100 / (100 + QK[1])))}'])}
-    ck('the settings line: one line, a description over each of the four names, with the numbers of diff/apply', len(l) == 1 and tip == want, tip)
-    red = [re.search(r'lv opt matches (\d) run data modify storage rlk:skin lv\.n(\d) set from storage rlk:skin lv\.r$', x) for x in code('settings/lv')]; ck('the present one is red', [m.groups() for m in red if m] == [(str(k), str(k)) for k in range(4)], code('settings/lv'))
+    ck('the settings line: one line, a description over each of the five names, with the numbers of diff/apply', len(l) == 1 and tip == want, tip)
+    red = [re.search(r'lv opt matches (\d) run data modify storage rlk:skin lv\.n(\d) set from storage rlk:skin lv\.r$', x) for x in code('settings/lv')]; ck('the present one is red', [m.groups() for m in red if m] == [(str(k), str(k)) for k in range(5)], code('settings/lv'))
 
 s, pl = begin(); me = ('e', pl.id)
 def ctx(e=None): e = e or pl; return Ctx(e, tuple(e.pos), tuple(e.rot))
@@ -65,14 +65,14 @@ def quiet():
 
 if 'derive' in PARTS:
     def got(): return [T(k) for k in ('#stIn', '#stOut', '#parW3', '#parW2', '#parW1', '#dgPW', '#dgLW')] + [s.sc(k, 'opt') for k in ('#lv', '#cue', '#qk')]
-    def want(n): w = WIN[n]; return [IN[n], OUT[n], w, w + 3, w + 7, w, w + 4, n, int(n == 0), QK[n]]
+    def want(n): w = WIN[n]; return [IN[n], OUT[n], w, w + 3, w + 7, w, w + 4, n, int(n in (0, 4)), QK[n]]
     for n in NAME: level(n, True); ck(f'{NAME[n]}: the numbers', got() == want(n), (got(), want(n)))
-    for v in (-1, 4, 99): s.setsc('#lv', 'opt', v); s.call('rlk:diff/apply', C0); ck(f'a level that is none ({v}) becomes normal', got() == want(1), got())
-    for n in (3, 0, 2, 2, 1, 1): level(n, True)
+    for v in (-1, 5, 99): s.setsc('#lv', 'opt', v); s.call('rlk:diff/apply', C0); ck(f'a level that is none ({v}) becomes normal', got() == want(1), got())
+    for n in (3, 0, 4, 2, 2, 4, 1, 1): level(n, True)
     ck('back and forth, and the same one twice: the same numbers', got() == want(1), got())
     snd = []
     for n in NAME: level(n); s.sounds.clear(); [s.cmd(split(l), ctx()) for l in code('boss/scarlet/fx/snd/parry_cue')]; snd.append(len(s.sounds))
-    ck('the helper sound: easy only', snd == [1, 0, 0, 0], snd)
+    ck('the helper sound: easy and mackerel only', snd == [1, 0, 0, 0, 1], snd)
 
 if 'taken' in PARTS:
     def boss(pct, par=0, sa=0):          # one hit of hers of pct %, F in the first tick of tier par
@@ -80,8 +80,8 @@ if 'taken' in PARTS:
         if par: P('parAt', now() - T('#parW3' if par == 2 else '#parW2'))
         for k, v in (('#mbHitPct', pct), ('#mbKB', 0), ('#mbKBDir', 0), ('#mbSrc', 0), ('#mbHitStr', 0), ('#mbNoDodge', 0), ('#mbNoParry', 0), ('#mbCine', 0)): s.setsc(k, 'mb', v)
         s.call('rlk:mboss/hurt', Ctx(b, tuple(b.pos), tuple(b.rot))); r = 268 - P('curHealth'); t = T('#parT'); quiet(); assert t == par, (pct, par, t); return r
-    TAB = {31: [8, 11, 13, 14], 37: [8, 11, 13, 14], 42: [9, 13, 16, 17], 54: [12, 18, 21, 23], 61: [16, 22, 27, 29], 100: [28, 41, 49, 53]}          # her tiers T1 TC T2 T3 T4, and 100 %
-    MOB = {20: [25, 36, 43, 47], 30: [38, 54, 65, 71], 40: [51, 72, 87, 94], 5: [6, 9, 10, 11]}                                                        # chaser and elite, the two swordsmen, half a heart of the game's own damage
+    TAB = {31: [8, 11, 13, 14, 5], 37: [8, 11, 13, 14, 5], 42: [9, 13, 16, 17, 6], 54: [12, 18, 21, 23, 9], 61: [16, 22, 27, 29, 11], 100: [28, 41, 49, 53, 20]}          # her tiers T1 TC T2 T3 T4, and 100 %
+    MOB = {20: [25, 36, 43, 47, 18], 30: [38, 54, 65, 71, 27], 40: [51, 72, 87, 94, 36], 5: [6, 9, 10, 11, 4]}                                                        # chaser and elite, the two swordsmen, half a heart of the game's own damage
     ready(); a, m, red = {k: [] for k in TAB}, {k: [] for k in MOB}, []
     for n in NAME:
         level(n)
@@ -89,7 +89,7 @@ if 'taken' in PARTS:
             f = boss(p); a[p].append(f); x = (boss(p, 2), boss(p, 1), boss(p, 0, 1))
             if x != (max(1, f // 5), max(1, f // 2), max(1, f // 2)): red.append((n, p, f, x))
         for r in MOB: quiet(); m[r].append(hurt(s, r)); quiet()
-    ck('one hit of hers at the four levels', a == TAB, a); ck('one hit of the field mobs', m == MOB, m); ck('tier 2 / tier 1 / armour: a fifth / half / half of it, at least 1', not red, red)
+    ck('one hit of hers at the five levels', a == TAB, a); ck('one hit of the field mobs', m == MOB, m); ck('tier 2 / tier 1 / armour: a fifth / half / half of it, at least 1', not red, red)
 
 if 'fail' in PARTS:
     ready(); b = H.body_of(s); r, w = [], []
@@ -127,7 +127,7 @@ if 'dealt' in PARTS:
             run(110, (lambda k: dict(rc=k < 12 and k % 4 == 0)) if w == 3 else again(w, 12))          # 3: the button held = the two kicks
         else: ready(bu=32); sk('#od', od); burst(int(w[1])); run(112)
         return list(HITS)
-    for n, cr, od in ((1, 0, 0), (0, 0, 0), (1, 100, 5000)):
+    for n, cr, od in ((1, 0, 0), (0, 0, 0), (4, 0, 0), (1, 100, 5000)):
         level(n); CR[0] = cr; bad = {}
         for w, (co, buff) in C1.items():
             d = [ATK * (c * 135 // 100 if buff == 2 or (od and buff) else c) // 100 for c in co]; d = [x * 150 // 100 for x in d] if cr else d; g = fight1(w, od)
@@ -138,15 +138,15 @@ if 'dealt' in PARTS:
 if 'energy' in PARTS:
     r = []
     for n in NAME: level(n); ready(1.8, be=0); o = run(27, lambda k: dict(lc=True)); r.append((o[-1]['be'], len(HITS)))
-    ck('one combo of four: 2 beta squares everywhere (the 2nd and the 4th hit)', r == [(2, 4)] * 4, r)
+    ck('one combo of four: 2 beta squares everywhere (the 2nd and the 4th hit)', r == [(2, 4)] * 5, r)
     r = []
     for n in NAME: level(n); ready(be=0); s.call('rlk:player/en/pp', ctx()); r.append(sk('#be'))
-    ck('a perfect parry: 2 beta squares everywhere', r == [2] * 4, r)
+    ck('a perfect parry: 2 beta squares everywhere', r == [2] * 5, r)
 
 if 'heal' in PARTS:
     r = []; w = [0] + [268 * k // 10000 for k in [135 * (j + 1) for j in range(10)] + [1575]]; w = [b - a for a, b in zip(w, w[1:])]
-    for n in (0, 3): level(n); ready(bu=32, wait=60); P('curHealth', 100); burst(4); o = run(112); hp = [100] + [x['hp'] for x in o]; r.append([b - a for a, b in zip(hp, hp[1:]) if b != a])
-    ck("템페스트: 15.75 % of the health in all, the same at every level", r == [w, w] and sum(w) == 42, (r, w))
+    for n in (0, 3, 4): level(n); ready(bu=32, wait=60); P('curHealth', 100); burst(4); o = run(112); hp = [100] + [x['hp'] for x in o]; r.append([b - a for a, b in zip(hp, hp[1:]) if b != a])
+    ck("템페스트: 15.75 % of the health in all, the same at every level", r == [w, w, w] and sum(w) == 42, (r, w))
 
 if 'kd' in PARTS:
     def fall():
@@ -197,13 +197,13 @@ if 'quick' in PARTS:
 if 'near' in PARTS:
     for n in NAME:
         level(n); s.look = ('rlk:player/def/pd', 'rlk:player/def/par1', 'rlk:player/def/par2', 'rlk:player/def/par3'); r = {}
-        for key, ages in (('q', range(-1, 6)), ('f', range(-1, 13))):
+        for key, ages in (('q', range(-1, 7)), ('f', range(-1, 14))):
             for a in ages:
                 ready(wait=60); H.start_pattern(s, 1); s.log.clear()
                 for _ in range(40):
                     tick(s, **{key: (H.hr(s, '#pt') or 0) + 1 == 14 - a})
                     if (H.hr(s, '#pt') or 0) >= 20: break
                 r[key, a] = next((x[1][-4:].lstrip('f/') for x in s.log if re.fullmatch(r'player/def/(pd|par\d)', x[1])), '')
-        k = WIN[n]; w = {('q', a): 'pd' if 0 <= a < k else '' for a in range(-1, 6)} | {('f', a): 'par3' if 0 <= a < k else 'par2' if k <= a < k + 3 else 'par1' if k + 3 <= a < k + 7 else '' for a in range(-1, 13)}
+        k = WIN[n]; w = {('q', a): 'pd' if 0 <= a < k else '' for a in range(-1, 7)} | {('f', a): 'par3' if 0 <= a < k else 'par2' if k <= a < k + 3 else 'par1' if k + 3 <= a < k + 7 else '' for a in range(-1, 14)}
         ck(f'{NAME[n]}: her cut a1 (tick 14), a dodge or F so many ticks before it', r == w, {x: (r[x], w[x]) for x in w if r[x] != w[x]})
 print('errors', dict(list(s.errors.items())[:6]) if s.errors else 'none'); print(f'{sum(OK)}/{len(OK)}  {time.process_time() - T0:.0f}s'); sys.exit(not all(OK))

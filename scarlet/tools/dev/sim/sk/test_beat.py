@@ -6,7 +6,7 @@ from full import *
 T0 = time.process_time(); OK = []; FN = DP / 'data/rlk/function'; PARTS = sys.argv[2:] or ['clock', 'judge', 'keys', 'move', 'exits', 'mobs', 'many']
 def ck(n, ok, i=''): OK.append(bool(ok)); print('ok  ' if ok else 'FAIL', n, i if not ok else '', flush=True)
 def code(f): return [l for l in (FN / (f + '.mcfunction')).read_text(encoding='utf-8').split('\n') if l.strip() and l[0] != '#']
-HELD, INV, END = [1, 2, 3, 5, 6, 7, 9, 11], list(range(1, 16)), 24          # 실제 틱(0 = 맞았을 틱): 세계가 멈춘 틱 · 맞지 않는 틱 · 박자의 끝
+HELD, INV, END = [1, 2, 3, 5, 6, 7, 9, 11], list(range(1, 20)), 24          # 실제 틱(0 = 맞았을 틱): 세계가 멈춘 틱 · 맞지 않는 틱 · 박자의 끝
 PATH = [.24, .42, .3] + [.044] * 7 + [.152, .112, .088]                       # 가는 거리(칸), 합 1.62
 s, pl = begin(); me = ('e', pl.id)
 def ctx(e=None): e = e or pl; return Ctx(e, tuple(e.pos), tuple(e.rot))
@@ -75,7 +75,7 @@ if 'clock' in PARTS:
     s.look = ('rlk:player/def/fx/pd_tick', 'rlk:player/def/fx/pd_off', 'rlk:player/def/beat/st/late', 'rlk:player/def/beat/st/pass', 'rlk:player/def/beat/st/off')
     l0 = cb('#btLag'); d, o, _ = dodge(30); on = [x for x in o if x['k'] == 2]
     ck('세계가 멈춘 틱 1 2 3 5 6 7 9 11', [x['a'] for x in on if x['h']] == HELD, [x['a'] for x in on if x['h']])
-    ck('맞지 않는 틱 1~15', [x['a'] for x in on if x['i']] == INV, [x['a'] for x in on if x['i']])
+    ck('맞지 않는 틱 1~19', [x['a'] for x in on if x['i']] == INV, [x['a'] for x in on if x['i']])
     ck('24틱에 끝나고 아무것도 남지 않는다', d == 0 and len(on) == END and [x['a'] for x in on] == list(range(END)) and not clean(), (d, len(on), clean()))
     ck('홍련의 클립은 세계 틱에만 간다: 0 · 4 · 8 · 10 · 12 · 그 뒤 매 틱', [r for r in range(1, 24) if o[r]['rt'] != o[r - 1]['rt']] == [r for r in range(1, 24) if r not in HELD], [x['rt'] for x in o])
     now = [x['now'] for x in o]; w = [r for r in range(24) if r not in HELD]
@@ -99,7 +99,7 @@ if 'clock' in PARTS:
 if 'judge' in PARTS:
     s.look = ('rlk:player/en/pd', 'rlk:player/def/dg_refund', 'rlk:player/def/pd_go', 'rlk:player/def/beat/start_d'); lost = {}
     for r in range(1, 25): d, o, h = dodge(r, hit={r: 60}, wait=24); lost[r] = h[r]
-    ck('뒤이은 타격: 1~15틱에는 피해가 없고 16틱부터는 맞는다', [r for r in lost if not lost[r]] == INV, lost)
+    ck('뒤이은 타격: 1~19틱에는 피해가 없고 20틱부터는 맞는다', [r for r in lost if not lost[r]] == INV, lost)
     b0, e0 = H.bal(s), sk('#bu'); d, o, h = dodge(24, hit={4: 60, 8: 60, 12: 60, 15: 60}); L_ = lambda f: sum(q == f for x in o for q in x['log'])
     ck('한 번의 닷지로 다섯 타격을 피한다: 피해 없음, 보상 · 효과 · 재사용 대기의 되돌림은 한 번', d == 0 and not any(h.values()) and [L_(f) for f in ('player/en/pd', 'player/def/dg_refund', 'player/def/pd_go', 'player/def/beat/start_d')] == [1, 1, 1, 1], (d, h, [L_(f) for f in ('player/en/pd', 'player/def/dg_refund', 'player/def/pd_go', 'player/def/beat/start_d')]))
     ck('버스트 에너지 3칸, 홍련의 체력 · 그로기는 그대로', sk('#bu') == min(e0 + 3, 32) and H.bal(s) == b0, (e0, sk('#bu'), b0, H.bal(s)))
@@ -118,8 +118,8 @@ if 'keys' in PARTS:
             tick(s, f=k == 0); got += [x[1] for x in s.log if x[0] == s.t and x[1].startswith('player/def/par')]
         plain[d] = next((int(x[-1]) for x in got if isinstance(x, str)), 0)
     w = [r for r in range(60) if r not in HELD]; W = lambda r: next(i for i, q in enumerate(w) if q >= r); bad = {}
-    for p in (5, 6, 7, 8, 9, 10, 11, 12, 13):
-        for r in (16, 18, 20):
+    for p in (5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17, 19):          # 1 ~ 19틱의 타격은 닿지 않는다(player/def/beat/d/clock)
+        for r in (20, 21, 22):
             _, o, _ = dodge(r, lambda q: dict(f=q == p), {r: 60}, wait=24); a = stage(o[1:]); b = plain.get(W(r) - W(p), 0)
             if a != b: bad[p, r] = (a, b)
     ck('F: 멈춘 틱에 누른 것은 다음 세계 틱에 누른 것과 같다(박자 뒤의 타격을 받아내는 단계)', plain[0] == 3 and not bad, (plain, bad))

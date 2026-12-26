@@ -19,7 +19,7 @@ scoreboard objectives add pkbT dummy
 scoreboard objectives add devMode dummy
 # hudHold: 홍련 연출이 액션바 HUD 를 잠시 비우는 남은 틱(boss/scarlet/seq/*)
 scoreboard objectives add hudHold dummy
-# opt: 설정에서 고른 것. #lv 난이도(0 쉬움 · 1 보통 · 2 어려움 · 3 극한)와 거기서 나온 값(diff/apply). /reload · rlk:reset 에도 남는다
+# opt: 설정에서 고른 것. #lv 난이도(0 쉬움 · 1 보통 · 2 어려움 · 3 극한 · 4 간고등어)와 거기서 나온 값(diff/apply). /reload · rlk:reset 에도 남는다
 scoreboard objectives add opt dummy
 
 # 전투/조작
@@ -132,19 +132,24 @@ scoreboard objectives add mhp0 dummy
 # 시점 시스템(숄더뷰): 설정·계산용(#이름) / 아바타 번호 / 몹의 지난 위치(어그로 다시 끌기 판단)
 scoreboard objectives add view dummy
 scoreboard objectives add avId dummy
-# 키의 층(player/key/tick): 앞 틱의 값은 /reload 에도 이어 간다(누르고 있던 키가 새로 누른 것이 되지 않게). 알아낸 키 설정(#kyL opt)도 남는다
+# 키의 층(player/key/tick): 앞 틱의 값은 /reload 에도 이어 간다(누르고 있던 키가 새로 누른 것이 되지 않게). 알아낸 키 설정(#kyL · #kyP opt)도 남는다
 scoreboard players add #kJp view 0
 scoreboard players add #kNp view 0
+scoreboard players add #kPp view 0
 scoreboard players add #kNd view 0
 scoreboard players add #kF view 0
 scoreboard players add #kH view 0
 scoreboard players add #kS view 0
+scoreboard players add #kB view 0
+scoreboard players add #kQ view 0
+scoreboard players set #kSl view 0
 scoreboard players add #kRn view 0
 scoreboard players add #kWj view 0
 scoreboard players set #kFn view 0
 scoreboard players set #kSn view 0
 execute unless score #kFt view matches 0.. run scoreboard players set #kFt view 99
 execute unless score #kWt view matches 0.. run scoreboard players set #kWt view 99
+execute unless score #kPt view matches 0.. run scoreboard players set #kPt view 99
 scoreboard players set #kOn view 1
 # 왼손의 채움 아이템을 이 팩의 것으로 새로 만든다(player/hotbar/fill)
 scoreboard players reset #stE view
@@ -253,6 +258,8 @@ scoreboard players set #parKeep1 tmp 50
 # round V: 퍼펙트 패링 · 퍼펙트 닷지의 박자(1 = 세계를 멈추고 / 늦춘다, 0 = 효과만; player/def/beat/*). 지금까지 멈춘 틱 수 #btLag cb 는
 # 전투 시계의 일부라 지우지 않는다. /reload 가 박자 중이었어도 아무것도 멈춘 채 남지 않는다(beat/reset)
 scoreboard players set #btOn tmp 1
+# 1 = 보스가 이어 치는 중(마지막 타 앞): 퍼펙트 패링이 세계를 멈추지 않고 작은 빛만 낸다. 퍼펙트 닷지의 느린 화면은 늘 있다(boss/raiden 이 패턴마다 켜고 끈다)
+scoreboard players set #btRun tmp 0
 scoreboard objectives add btTp dummy
 scoreboard objectives add pbGlow dummy
 scoreboard objectives add pbTint dummy
@@ -371,7 +378,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-26b 라이덴 1페이즈 새로 · 막기 · 조작법 · 스킬 화면"
+data modify storage rlk:config build set value "12-26c 닷지와 점프 고침 · 간고등어"
 # 12-24f 부터 쓰지 않는 퍼펙트 닷지 잔상의 팀과 먼 고정 청크(예전 판으로 만든 월드에서 지운다)
 team remove rlk_cbred
 execute in minecraft:overworld run forceload remove 1000000 1000000

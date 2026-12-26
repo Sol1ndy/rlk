@@ -3,7 +3,7 @@
 #   더 눌러야 나간다(사용자 12-23). 둘 다 누르고 있으면 나중에 누른 쪽이다
 #   #ix 고른 칸(단축 바 슬롯 번호) · #sig 이 틱의 우클릭 신호 · #rcG 우클릭을 누르고 있다고 보는 남은 틱(2 이상 = 누르고 있음) · #prs 이 틱에 우클릭을 새로 누름 ·
 #   #new 이 틱에 누른 숫자(1 ~ 4) · #q 이 틱의 베타 명령(스킬 번호, 0 = 없음) · #qb 이 틱의 버스트 명령 · #md 마지막에 누른 보조 키(1 우클릭, 2 버스트 키) ·
-#   #sT 버스트 키(바닐라 「달리기」, 왼쪽 Alt)를 누른 뒤의 틱 · #rcS 닷지 키가 끊은 우클릭이 다시 이어지기를 기다리는 틱(player/def/key_ev)
+#   #sT 버스트 키(왼쪽 Alt; 누르고 있음 = #kB view: player/key/tick)를 누른 뒤의 틱 · #rcS 닷지 키가 끊은 우클릭이 다시 이어지기를 기다리는 틱(player/def/key_ev)
 # 스킬 설명의 무대(settings/room/sk/on)에서는 손의 입력을 듣지 않는다: 보여 주기의 시계가 이 차례를 쓴다
 execute if entity @s[tag=rlk_shw] run return run function rlk:settings/room/sk/hand
 # 고른 칸. 패링 키를 누른 틱에는 손에 든 것이 왼손에 가 있어 오른손이 비어 있다: 앞의 값을 그대로 둔다
@@ -30,22 +30,22 @@ execute if score #sig sk matches 1 if score #sgT sk matches 7.. run scoreboard p
 execute if score #sig sk matches 1 run scoreboard players set #sgT sk 0
 # 버스트 키를 누르고 있는 동안의 어긋난 신호(앞 신호에서 7틱 안)는 새로 누른 것이 아니라 누르고 있던 우클릭이다: 새로 눌렀으면 그 틱에 우클릭의 칸((나) 1번 · (가) 9번)으로
 # 옮겨 왔을 것이다
-execute if score #prs sk matches 1 if score #sgN sk matches 0 if predicate rlk:in_sprint if score #ix sk = #ixP sk unless score #lay sk matches -1..1 run scoreboard players set #prs sk 0
-execute if score #prs sk matches 1 if score #sgN sk matches 0 if predicate rlk:in_sprint if score #lay sk matches 2.. unless score #ix sk matches 1 run scoreboard players set #prs sk 0
-execute if score #prs sk matches 1 if score #sgN sk matches 0 if predicate rlk:in_sprint if score #lay sk matches ..-2 unless score #ix sk matches 9 run scoreboard players set #prs sk 0
+execute if score #prs sk matches 1 if score #sgN sk matches 0 if score #kB view matches 1 if score #ix sk = #ixP sk unless score #lay sk matches -1..1 run scoreboard players set #prs sk 0
+execute if score #prs sk matches 1 if score #sgN sk matches 0 if score #kB view matches 1 if score #lay sk matches 2.. unless score #ix sk matches 1 run scoreboard players set #prs sk 0
+execute if score #prs sk matches 1 if score #sgN sk matches 0 if score #kB view matches 1 if score #lay sk matches ..-2 unless score #ix sk matches 9 run scoreboard players set #prs sk 0
 # 지난 틱: 숫자(#nT) · 우클릭(#pT)을 누른 뒤. 버스트 키를 누르고 있거나 방금 뗌(#shT 1 이상)
 scoreboard players add #nT sk 1
 scoreboard players add #pT sk 1
 execute if score #shT sk matches 1.. run scoreboard players remove #shT sk 1
 execute if score #sT sk matches ..98 run scoreboard players add #sT sk 1
-execute if predicate rlk:in_sprint unless score #shT sk matches 3 run function rlk:player/sk/in/key_b
-execute if predicate rlk:in_sprint run scoreboard players set #shT sk 4
+execute if score #kB view matches 1 unless score #shT sk matches 3 run function rlk:player/sk/in/key_b
+execute if score #kB view matches 1 run scoreboard players set #shT sk 4
 execute if score #prs sk matches 1 run scoreboard players set #md sk 1
 # 버스트 키를 누르고 있는데 우클릭의 신호가 #inAf 틱 넘게 없다: 우클릭은 뗀 것이다(렉으로 늦는 신호와 헷갈리지 않게 넉넉히 기다린다)
-execute if predicate rlk:in_sprint if score #md sk matches 1 if score #sgT sk > #inAf sk run scoreboard players set #md sk 2
+execute if score #kB view matches 1 if score #md sk matches 1 if score #sgT sk > #inAf sk run scoreboard players set #md sk 2
 # HUD 의 오른쪽 아래: 버스트 스킬의 판(player/hud/tick 이 읽는다)
 scoreboard players set #pnB sk 0
-execute if predicate rlk:in_sprint if score #md sk matches 2 run scoreboard players set #pnB sk 1
+execute if score #kB view matches 1 if score #md sk matches 2 run scoreboard players set #pnB sk 1
 # 쓸 수 없는 상태: 쓰러짐 · 연출 카메라
 execute if score #sC sk matches 1.. run scoreboard players remove #sC sk 1
 execute if entity @s[tag=rlk_mb_camh] run scoreboard players set #sC sk 10

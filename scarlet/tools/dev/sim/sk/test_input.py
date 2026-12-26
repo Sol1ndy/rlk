@@ -15,7 +15,7 @@ H.place_player(s, 880.5, 40.5); s.ents = [e for e in s.ents if e is pl or 'atkBl
 CM = [split(l) for l in PRE + ['execute as @a[tag=player] at @s run function rlk:player/sk/tick']]; SH = [e for e in s.ents if 'atkBlock' in e.tags]
 if not SH: SH = [Ent('interaction', tuple(pl.pos), (0.0, 0.0), ['atkBlock'])]; s.ents += SH
 def tk(rc=False, slot=None, keys='', lc=False, q=False):
-    s.t += 1; s.keys = set(keys)
+    s.t += 1; s.keys = {INPUT.get(k, k) for k in keys}          # (the key settings of full.py: RLK_KEYS)
     if slot is not None: s.slot = SLOT[0] = slot
     if q: drop(s)          # the dodge key
     if rc: SH[0].data['interaction'] = {'timestamp': s.t}
@@ -138,7 +138,7 @@ def burst(o): return [(k, o[k]['id'] - 4) for k in starts(o) if o[k]['id'] >= 5]
 def go(w, lay=None, slot=5, bu=32, be=32, layS=None, wait=40):          # nothing runs, no cooldown of a dodge
     ready(slot=slot, be=be, lay=LAY[w] if lay is None else lay); run(wait); sk('#bu', bu)
     if layS is not None: sk('#layS', layS)
-    s.log.clear()
+    s.setsc('#kyP', 'opt', 1 if LAYOUT in 'CD' else 0); s.setsc('#kyQ', 'opt', 4); s.log.clear()          # which input the burst key gives is known
 s.look = ('rlk:player/dash_go', 'rlk:player/hud/no'); LG = lambda: [x[1].split('/')[-1] for x in s.log]
 for w, name in [(w, n) for w, n in (('9', 'right button = slot 9, Alt = slot 8'), ('1', 'right button = slot 1, Alt = slot 2')) if 'burst' + w in PARTS]:
     bad = {}

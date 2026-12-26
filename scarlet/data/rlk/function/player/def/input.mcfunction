@@ -7,9 +7,9 @@ execute if score #kFn view matches 1 run function rlk:player/f_key
 # 누른 다음의 첫 틱에 안다. 누르고 있어 되풀이된 것은 key_ev 가 거르고, 되풀이인지 바로 가릴 수 없는 것은 두 틱 기다려 본다(#dkW cb)
 execute if score @s dgKey matches 1.. run function rlk:player/def/key_ev
 execute if score #dkW cb matches 1.. run function rlk:player/def/key_wait
-# 버스트 키 = 바닐라 「달리기」 키(사용자 12-24: 「버스트 키를 Left Alt로 바꾸고 싶음」; 키 설정에서 왼쪽 Alt 로 옮겨 쓴다). 입력 술어 rlk:in_sprint 는 키가 눌려 있는지다:
-# 받침에 탄 채로도 읽힌다. 누른 첫 틱(#shT 4 = 지난 틱에도 눌려 있었음)에는 바로 앞에 누른 숫자를 버스트 스킬로 낸다. 이 키만 누르면 아무 일도 없다
-execute if predicate rlk:in_sprint unless score #shT sk matches 4 run function rlk:player/sk/in/pre
+# 버스트 키 = 왼쪽 Alt(사용자 12-24: 「버스트 키를 Left Alt로 바꾸고 싶음」; 키 설정에서 바닐라 「웅크리기」를 옮겨 쓴다: README 11.8). #kB = 키가 눌려 있는지다(키의 층 player/key/tick).
+# 누른 첫 틱(#shT 4 = 지난 틱에도 눌려 있었음)에는 바로 앞에 누른 숫자를 버스트 스킬로 낸다. 이 키만 누르면 아무 일도 없다
+execute if score #kB view matches 1 unless score #shT sk matches 4 run function rlk:player/sk/in/pre
 # 재사용 대기가 끝나기 직전에 누른 닷지(선입력)
 execute if score @s dgBuf matches 1.. run function rlk:player/def/dodge_buf
 # 우클릭: 눈앞 입력 실드(atkBlock · atkStrike) · 몹 / 아바타 실드(rlk_mshield)에 남은 우클릭을 지금 소비(combat/rclick_do → 무기면

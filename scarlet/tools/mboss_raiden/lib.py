@@ -20,7 +20,7 @@ BAL_HID = 'rlk_bal_hid'                             # 맞지 않아도 퍼펙트
 ARENA_M = '@e[type=minecraft:marker,tag=rlk_mb_arena,limit=1]'
 AT = 'at @s rotated as @s rotated ~ 0'              # 몸의 발밑, 보는 쪽으로 (^왼 ^위 ^앞)
 TURN = f'function rlk:mboss/mv/turn {{max:{api.TURN}}}'
-BEAT_ON, BEAT_OFF = 'scoreboard players set #btOn tmp 1', 'scoreboard players set #btOn tmp 0'
+BEAT_ON, BEAT_OFF = 'scoreboard players set #btRun tmp 0', 'scoreboard players set #btRun tmp 1'          # 퍼펙트 패링의 멈춤(이어 치는 동안에는 없다). 퍼펙트 닷지의 느린 화면은 이것과 상관없다
 PURPLE = 0xE9A0FF                                   # 막을 수 없는 공격의 윤곽선 (홍련의 보라와 같은 색)
 CM = lambda b: int(round(b * 100))                  # noqa: E731  칸 -> 1/100칸 (거리의 점수 #d 의 단위)
 

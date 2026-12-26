@@ -7,4 +7,4 @@ scoreboard players set #kH view 0
 execute if score #kRn view matches 2.. if score #kWt view matches ..4 run scoreboard players set #kH view 1
 # 다음 틱에도 볼 것이 있는가
 scoreboard players set #kOn view 1
-execute if score #kSn view matches 0 if score #kFt view matches 12.. if score #kWt view matches 6.. run scoreboard players set #kOn view 0
+execute if score #kSn view matches 0 if score #kFt view matches 12.. if score #kWt view matches 6.. if score #kQ view matches 0 run scoreboard players set #kOn view 0

@@ -2042,9 +2042,9 @@ def prepass2(s, f=False, rc=False):
 
 def t_beat():
     # ---- the schedule: which real ticks hold the world, which are untouchable, the clock's lag (N = 5 / 8; 12-24f: the
-    # perfect dodge is a x1/4 and x1/2 slow motion, untouchable 1-15 = the same 7 world ticks as before, over on 24)
+    # perfect dodge is a x1/4 and x1/2 slow motion, untouchable 1-19 = eleven world ticks (12-26c), over on 24)
     for kind, name, holds, inv, endA in ((1, 'perfect parry', [1, 2, 3, 4, 5], [1, 2, 3, 4, 5], 17),
-                                         (2, 'perfect dodge', [1, 2, 3, 5, 6, 7, 9, 11], list(range(1, 16)), 24)):
+                                         (2, 'perfect dodge', [1, 2, 3, 5, 6, 7, 9, 11], list(range(1, 20)), 24)):
         s, pl = world(beat=1)
         e = brain(s)
         fresh(s)

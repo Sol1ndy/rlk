@@ -510,7 +510,7 @@ class ScSim(HrSim):
         elif fid in READS_KEYS and not getattr(self, 'keys_run', False) and self.player() is not None:
             d = self.player().data
             j, n = bool(d.get('jump') or 'jump' in d.get('keys', ())), bool(d.get('sneak'))
-            for k, v in (('#kJ', j), ('#kN', n), ('#kS', j or n)):
+            for k, v in (('#kJ', j), ('#kN', n), ('#kP', 0), ('#kB', 0), ('#kS', j or n)):
                 self.setsc(k, 'view', int(v))
         if fid.startswith(ROOT_SC + 'rig/') or fid.startswith(ROOT_SC + 'rig_stub/'):
             self.rigl.append((self.t, fid.split('/', 3)[3]))

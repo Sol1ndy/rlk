@@ -1,8 +1,11 @@
 """full.py: scarlet's own pack, the player's REAL input + player/tick and 홍련's REAL fight in one simulated tick (rlk:tick order)."""
 from own import *
-import psim as PZ, re, math
+import psim as PZ, re, math, os
 from mcsim import split, Return
 KEY = dict(in_f='f', in_b='b', in_l='l', in_r='r', in_jump='j', in_sneak='s', in_sprint='p')
+# The key settings of the player (README 11.8), by the environment variable RLK_KEYS: the suites press 'p' = the burst key and 'j' = SPACE, as in the oldest settings (A). C = today's (jump = F, sprint = SPACE,
+# sneak = the burst key), B = those of 12-26b (jump = F, sneak = SPACE, sprint = the burst key), D = jump = SPACE, sprint = F, sneak = the burst key
+LAYOUT = os.environ.get('RLK_KEYS', 'A'); INPUT = {'A': {}, 'B': {'j': 's'}, 'C': {'j': 'p', 'p': 's'}, 'D': {'p': 's'}}[LAYOUT]
 class Full(H.H1Sim):
     def __init__(self, root):
         super().__init__(root); self.keys = set(); self.slot = 0; self.errors = {}; self.log = []; self.look = (); self.pl_ = None
@@ -70,9 +73,10 @@ def drop(s):
     pl = s.pl_; me = ('e', pl.id); it = pl.data.setdefault('inv', {}).pop(f'hotbar.{SLOT[0]}', None)
     if it: e = Ent('item', tuple(pl.pos)); e.data['inv'] = {'contents': it}; s.ents.append(e); s.setsc(me, 'dgKey', (s.sc(me, 'dgKey') or 0) + 1)
 def tick(s, keys='', f=False, rc=False, lc=False, slot=None, q=False):          # keys 'p' = the sprint key = the burst key (left Alt), held; q = the drop key = the dodge
-    pl = s.pl_; s.t += 1; s.keys = set(keys); inv = pl.data.setdefault('inv', {})
+    pl = s.pl_; s.t += 1; s.keys = {INPUT.get(k, k) for k in keys}; inv = pl.data.setdefault('inv', {})
     if slot is not None: s.slot = SLOT[0] = slot
-    if f:                                                          # F: the client swaps the hands
+    if f:                                                          # F: the client swaps the hands, and sends the input that is on the same key
+        s.keys |= {'A': set(), 'B': {'j'}, 'C': {'j'}, 'D': {'p'}}[LAYOUT]
         h, o = f'hotbar.{SLOT[0]}', 'weapon.offhand'; a, b = inv.pop(h, None), inv.pop(o, None)
         if a: inv[o] = a
         if b: inv[h] = b
@@ -91,6 +95,7 @@ def begin():
     s.setsc('#10', 'tmp', 10)
     for l in (DP / 'data/rlk/function/load.mcfunction').read_text(encoding='utf-8').split('\n'):          # the start values of the dodge key's filter, of the keys and of the held guard
         if ('#dk' in l or re.search(r' #(k[A-Z]|gd)\w* view', l)) and not l.startswith('#'): s.cmd(split(l), C0)
+    for k, v in (('#kyP', 1 if LAYOUT in 'CD' else 0), ('#kyQ', 4), ('#kyD', 0)): s.setsc(k, 'opt', v)          # the pack already knows which input the burst key gives (player/key/ask)
     for k in ('rlk:player/die', 'rlk:combat/input/poll_attack', 'rlk:combat/input/poll_right', 'rlk:player/knockback/start'): s.cache.pop(k, None)
     assert fight(s); s.setsc(('e', pl.id), 'pid', 1); s.setsc(('e', pl.id), 'init', 1); s.call('rlk:char/setup', C0); s.call('rlk:player/reset_one', Ctx(pl, tuple(pl.pos), tuple(pl.rot)))
     return s, pl

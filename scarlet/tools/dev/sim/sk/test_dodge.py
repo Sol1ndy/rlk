@@ -135,7 +135,7 @@ if 'parry' in PARTS:
     ck('... still the fullest of the three tiers (the sum of the layers\' gains, and the loudest tick against tier 2)', a[0] < a[1] < a[2] and a[3] > a[1], [round(x, 2) for x in a])
     def light(on):
         """one perfect parry from the blow to the end of its beat: the functions of the light and the sound by tick, the cards made at tick 0, the ticks the world stood still"""
-        b = H.body_of(s); seen, held = {}, 0; _call('rlk:player/def/beat/end', C0); s.setsc('#btOn', 'tmp', on)
+        b = H.body_of(s); seen, held = {}, 0; _call('rlk:player/def/beat/end', C0); s.setsc('#btRun', 'tmp', 1 - on)
         for e in s.ents: e.tags.discard('rlk_hc_atk')
         b.tags.add('rlk_hc_atk'); b.pos = (AT[0], AT[1], AT[2] - 2.4); av.pos = pl.pos = AT; n0 = {x.id for x in s.ents}
         def spy(f, c, m=None):
@@ -144,10 +144,10 @@ if 'parry' in PARTS:
             return _call(f, c, m)
         s.call = spy; _call('rlk:player/def/par3_go', Ctx(pl, (AT[0], AT[1] + 1.6, AT[2]), tuple(pl.rot))); cards = sorted({t for x in s.ents if x.id not in n0 for t in x.tags if t.startswith('rlk_cb_k_')})
         while s.sc('#btK', 'cb'): s.t += 1; _call('rlk:player/def/beat/clock', C0); held += s.sc('#btHold', 'cb') or 0
-        s.call = _call; r = seen, cards, held, s.sc('#btK', 'cb'); _call('rlk:player/def/beat/end', C0); s.setsc('#btOn', 'tmp', 1); [setattr(x, 'alive', False) for x in s.ents if x.id not in n0]; s.ents[:] = [x for x in s.ents if x.id in n0]; return r
+        s.call = _call; r = seen, cards, held, s.sc('#btK', 'cb'); _call('rlk:player/def/beat/end', C0); s.setsc('#btRun', 'tmp', 0); [setattr(x, 'alive', False) for x in s.ents if x.id not in n0]; s.ents[:] = [x for x in s.ents if x.id in n0]; return r
     cam = s.sc('#mbCam', 'mb'); s.setsc('#mbCam', 'mb', 0); full, small = light(1), light(0); s.setsc('#mbCam', 'mb', cam)          # a beat ends at once under a cutscene's camera
     ck('a perfect parry: bar, star, sparks, picture effect and floor light, bell and rock at 2, burst at 6, lightning at 6..15, the world stands for five ticks', all(k in full[0] for k in ('p3_at', 'p_light', 'picture', 'light')) and full[0].get('p3_star') == [2] and full[0].get('rock_on') == [2]
        and full[0].get('p3_shatter') == [6] and full[0].get('p3_bolt') == [*range(6, 16)] and full[1] == ['rlk_cb_k_bar', 'rlk_cb_k_sparks', 'rlk_cb_k_star'] and full[2:] == (5, 0), full)
-    ck('... inside a run of quick blows (#btOn 0) only the small star, the grains and the clash; the world goes on', set(small[0]) == {'p3_at', 'p_light_s'} and small[1] == ['rlk_cb_k_grains', 'rlk_cb_k_starlet'] and small[2:] == (0, 0), small)
+    ck('... inside a run of quick blows (#btRun 1) only the small star, the grains and the clash; the world goes on', set(small[0]) == {'p3_at', 'p_light_s'} and small[1] == ['rlk_cb_k_grains', 'rlk_cb_k_starlet'] and small[2:] == (0, 0), small)
 bad = {k: v for k, v in s.errors.items() if k[0] not in ('rlk:view/lead', 'rlk:view/halt')}; ck('no command failed', not bad, bad)
 print(f'{sum(OK)}/{len(OK)} ok (a perfect dodge up to {s.sc("#dgPW", "tmp")} ticks after the press)'); sys.exit(0 if all(OK) else 1)

@@ -1,7 +1,7 @@
 # 퍼펙트 패링의 박자, 실제 틱 #btA (beat/clock). 1~5 세계 멈춤 · 맞지 않음
-# #btSm cb 1 = 작은 빛(beat/start_p): 붐 · 울림과 젖혀짐 · 풀림의 불꽃 · 번개가 없다
+# #btSm cb 1 = 작은 빛(beat/start_p): 멈춤 · 붐 · 울림과 젖혀짐 · 풀림의 불꽃 · 번개가 없다
 scoreboard players set #btHold cb 0
-execute if score #btOn tmp matches 1 if score #btA cb matches 1..5 run scoreboard players set #btHold cb 1
+execute unless score #btSm cb matches 1 if score #btOn tmp matches 1 if score #btA cb matches 1..5 run scoreboard players set #btHold cb 1
 scoreboard players operation #btInv cb = #btHold cb
 function rlk:player/def/beat/apply
 execute unless score #btSm cb matches 1 if score #btA cb matches 1 at @e[type=minecraft:marker,tag=rlk_bt_pt,limit=1] run function rlk:player/def/fx/p3_boom

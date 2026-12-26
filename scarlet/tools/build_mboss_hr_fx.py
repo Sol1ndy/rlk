@@ -3105,7 +3105,7 @@ def sounds(W):
     for name, layers in SOUNDS.items():
         doc, on = ['# Layers: event volume pitch minVolume (mboss_lib.sound rule; api.KIT_SOUND_RECIPES).'], ''
         if name == api.CUE_SND:          # the parry helper: the callers stay as they are, the difficulty decides here
-            doc, on = doc + ['# 패링 도우미 소리: 난이도가 쉬움일 때만 난다(#cue opt 1: diff/apply). 금빛 별은 어디에나 있다'], 'execute if score #cue opt matches 1 run '
+            doc, on = doc + ['# 패링 도우미 소리: 난이도가 쉬움이나 간고등어일 때만 난다(#cue opt 1: diff/apply). 금빛 별은 어디에나 있다'], 'execute if score #cue opt matches 1 run '
         W.w(f'snd/{name}', doc + [on + sound_line(*l) for l in layers])
 
 

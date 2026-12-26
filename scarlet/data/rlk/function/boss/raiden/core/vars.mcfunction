@@ -55,4 +55,4 @@ scoreboard players set #d rdm 100
 scoreboard players set #dc rdm -2
 scoreboard players set #res rdm -1
 scoreboard players set #mv rdm -1
-scoreboard players set #btOn tmp 1
+scoreboard players set #btRun tmp 0

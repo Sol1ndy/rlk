@@ -1,5 +1,5 @@
 # 패턴을 놓는다(제 끝이든 끊김이든): 퍼펙트의 멈춤이 다시 켜지고 날의 번개가 꺼진다
-scoreboard players set #btOn tmp 1
+scoreboard players set #btRun tmp 0
 scoreboard players set #pat rdm 0
 scoreboard players set #pt rdm 0
 scoreboard players set #left rdm 0

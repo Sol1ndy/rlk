@@ -151,7 +151,7 @@ class World:
         full.SLOT[0] = 0          # 고른 칸은 모의기의 전역이다: 앞의 세계에서 스킬을 쓴 손이 남긴 칸이면 F 도 닷지 키도 들어가지 않는다
         s, pl = setup(seed=seed, hp=BOSS_HP, cls=full.Full); self.s, self.pl, self.me = s, pl, ('e', pl.id); s.pl_ = pl; s.setsc('#10', 'tmp', 10); s.kit_real = kit
         for l in (FN / 'load.mcfunction').read_text(encoding='utf-8').split('\n'):          # 닷지 키를 거르는 값과 박자의 스위치의 처음 값
-            if ('#dk' in l or '#btOn' in l) and not l.startswith('#'): s.cmd(split(l), C0)
+            if ('#dk' in l or '#btOn' in l or '#btRun' in l) and not l.startswith('#'): s.cmd(split(l), C0)
         for k in ('rlk:player/die', 'rlk:combat/input/poll_attack', 'rlk:combat/input/poll_right', 'rlk:player/knockback/start', 'rlk:view/stop_h'): s.cache.pop(k, None)
         s.cache['rlk:player/def/beat/st/one'] = []          # 느린 화면이 디스플레이의 보간을 늘이는 것: 화면의 일이고 모의기는 엔티티의 NBT 전체를 읽지 못한다
         self.av = Ent('mannequin', tuple(pl.pos), (pl.rot[0], 0.0), ['rlk_view', 'rlk_av', 'rlk_body']); self.av.data.update(ground=True, Motion=[0.0] * 3); s.ents += [self.av, Ent('marker', tuple(pl.pos), (0.0, 0.0), ['rlk_view', 'rlk_aim'])]; pl.tags.discard('rlk_body')          # 아바타: 맞고 움직이는 몸. rlk_aim = 조준점의 표식
@@ -349,7 +349,7 @@ class World:
 
     def state(self):
         b, p = self.body, self.av; g = self.sc; xz = (p.pos[0], p.pos[2])
-        r = dict(t=self.s.t, pat=g('#pat'), pt=g('#pt'), hold=g('#btHold', 'cb'), on=self.s.sc('#btOn', 'tmp'), opn=g('#opn'), rec=g('#rec'), hp=self.P('curHealth'), kd=g('#kd', 'sk'), down=g('#kd'), ph=g('#ph'), at=xz, cam=self.pl.rot[0] % 360,
+        r = dict(t=self.s.t, pat=g('#pat'), pt=g('#pt'), hold=g('#btHold', 'cb'), on=int(self.s.sc('#btRun', 'tmp') != 1), opn=g('#opn'), rec=g('#rec'), hp=self.P('curHealth'), kd=g('#kd', 'sk'), down=g('#kd'), ph=g('#ph'), at=xz, cam=self.pl.rot[0] % 360,
                  bk=g('#bk'), bs=g('#bs'), gone=g('#gone'), pj=g('#pj'), vis=self.vis, last=g('#last'), sq=g('#sq'), hz=g('#mbHzOn', 'mb'), pos=None, yaw=None, d=None, ang=None, inv=None, rule=None, bal=0, grg=0, mhp=0, y=0)
         if b is not None:
             bx = (b.pos[0], b.pos[2]); r.update(pos=bx, y=b.pos[1], yaw=b.rot[0] % 360, d=math.dist(bx, xz), ang=wrap(yaw_to(xz, bx) - self.pl.rot[0]), inv='rlk_mb_inv' in b.tags, rule=API.BODY_TAG in b.tags, bal=self.B('bal'), grg=self.B('grgT'), mhp=self.B('mhpC'))
@@ -592,7 +592,7 @@ def seen_why(w, way, pre=None):
     if not r['vis']: out.append('감춰진 채다')
     if r['gone'] or r['bk']: out.append(f'#gone {r["gone"]} #bk {r["bk"]}')
     if r['inv'] and not hurtless: out.append('맞지 않는 태그가 남았다')
-    if r['on'] != 1: out.append(f'#btOn tmp {r["on"]}')
+    if r['on'] != 1: out.append('#btRun tmp 1')
     if r['pat'] and way != '나감': out.append(f'#pat {r["pat"]}')
     if r['pj']: out.append(f'#pj {r["pj"]}')
     hz = [e for e in w.s.ents if e.alive and 'rlk_mb_hz' in e.tags and (keep or not w.spent(e))]

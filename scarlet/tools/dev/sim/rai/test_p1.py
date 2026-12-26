@@ -97,7 +97,7 @@ def still_one(w, key, base):
     lv, cur, ve = {}, 'off', {e['pt']: e['n'] for e in r.of('volt') if e['pat'] == r.tid and e['n'] in API.VOLTS}
     for t in range(d['len']): cur = lv[t] = ve.get(t, cur)
     want = {t: next((v for a, b, v in API.VOLT[p.clip] if a <= t <= b), 'off') for t in lv}; ck(f'{key}: 날의 번개가 표(VOLT)대로 바뀐다', all(lv[t] == want[t] for t in lv if t not in gone), {t: (lv[t], want[t]) for t in lv if t not in gone and lv[t] != want[t]})
-    ck(f'{key}: 끝난 뒤에 남은 것이 없다', not w.left(fx=False) and w.sc('#btOn', 'tmp') == 1 and w.vis and not r.rows[-1]['inv'], (w.left(), w.sc('#btOn', 'tmp'), w.vis))
+    ck(f'{key}: 끝난 뒤에 남은 것이 없다', not w.left(fx=False) and w.sc('#btRun', 'tmp') == 0 and w.vis and not r.rows[-1]['inv'], (w.left(), w.sc('#btRun', 'tmp'), w.vis))
     ck(f'{key}: 한 틱의 명령(온 게임)이 평균 830, 한 번에 1,400까지', sum(r.cmds) / len(r.cmds) <= 830 and max(r.cmds) <= 1400, (round(sum(r.cmds) / len(r.cmds)), max(r.cmds)))
     ml = [(x['pt'], n) for x, n in zip(r.rows, r.mine) if x['pat'] == r.tid and x['pt'] > 1]; mean = sum(n for _, n in ml) / len(ml); top = max(ml, key=lambda x: x[1]); ck(f'{key}: 모듈 자신의 줄이 한 틱에 평균 90, 한 번에 140까지', mean <= 90 and top[1] <= 140, (round(mean), top))
     return [f'{key}: 타격 {r.hits}, 잃은 체력 {r.lost}; 서는 거리 {r.reach}, 옮긴 길 {sum(mv.values()):.2f}칸; 한 틱의 명령 가장 많이 {max(r.cmds)}, 보통 {sorted(r.cmds)[len(r.cmds) // 2]}(쉬는 틱 {base[0]}); 모듈의 줄 평균 {mean:.0f}, 가장 많이 {top[1]}({top[0]}틱; 쉬는 틱 {base[1]})']

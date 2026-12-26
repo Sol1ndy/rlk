@@ -218,7 +218,7 @@ DROP = {'air': 3.8, 'land': 1.9}
 # tid: `#pat rdm` 의 번호이자 시험 번호.  clip: 처음에 트는 클립.  win: 빈틈을 주는 조건
 #   'last' 마지막 타를 퍼펙트로 막음 · 'all' 모든 타를 퍼펙트로 막음(마지막만이면 flinch) · 'dodge' 마지막 쓸기를 피함(퍼펙트 닷지면 길게) · None 없음
 # open: 빈틈의 클립.  rng: 시작할 수 있는 거리(가까운 끝, 먼 끝).  pre: 그 밖이면 먼저 순간이동할 자리(SPOTS).  always: 거리와 상관없이 순간이동으로 시작한다
-# tempo: 이어 치는 동안 퍼펙트 패링의 멈춤을 끄는가(`#btOn tmp 0`. 마지막 타의 틱에 다시 켠다)
+# tempo: 이어 치는 동안 퍼펙트 패링의 멈춤을 끄는가(`#btRun tmp 1`. 마지막 타의 틱에 다시 켠다. 퍼펙트 닷지는 언제나 세계를 늦춘다)
 Pat = namedtuple('Pat', 'key tid name clip win open rng pre always tempo')
 PATTERNS = [
     Pat('tri', 1, '빠르게 세 번 베기', 'tri', 'last', 'tri_open', (0.0, 3.8), 'front', False, True),
@@ -347,7 +347,7 @@ LANCE_TAG = 'rlk_rd_lc'
 # 순간이동의 허물: boss/raiden/ghost/** 는 tools/build_raiden_ghost.mjs 가 쓴다. 부른 자리(두 발 사이의 바닥)와 방향에 나온다. p = 자세의 이름
 GHOST = {'out': ('p',), 'in': ('p',), 'clear': ()}                         # out: 7틱에 걸쳐 가로로 갈라져 흩어진다. in: 거꾸로 4틱에 모여 몸이 된다. clear: 모두 지운다
 GHOST_POSES = ('guard', 'low', 'dash', 'air')                                # 선 자세, 벤 뒤의 낮은 자세, 앞으로 뻗어 달리는 자세, 공중에서 창을 아래로 겨눈 자세
-STAR = 'function rlk:boss/scarlet/fx/p/glint {c:2}'            # 금빛 별(막을 수 있음)과 그 도우미 소리(쉬움에서만): 모든 보스가 같은 신호를 쓴다
+STAR = 'function rlk:boss/scarlet/fx/p/glint {c:2}'            # 금빛 별(막을 수 있음)과 그 도우미 소리(간고등어 · 쉬움에서만): 모든 보스가 같은 신호를 쓴다
 STAR_SND = 'function rlk:boss/scarlet/fx/snd/parry_cue'
 # 창의 날에 붙은 번개(리그의 부품 volt. 창과 똑같이 움직인다): rig/volt/<세기>. 표는 클립마다 (처음 틱, 끝 틱, 세기)이고 그 밖의 틱은 off.
 #   low 가는 번개 한두 가닥이 기어 다닌다 · high 날 전체에서 튄다(큰 타의 앞뒤) · lance 날 끝에서 앞으로 3.5칸 뻗는다(깊은 찌르기의 3틱)
