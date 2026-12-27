@@ -1,4 +1,4 @@
-# 스킬 설명에 있는 동안 바뀔 수 있는 플레이어의 점수를 모두 적어 둔다 (@s = 플레이어; settings/room/sk/on) (생성: tools/build_skill_room.py 가 보여 주기의 함수 2227개를 읽어 찾는다)
+# 스킬 설명에 있는 동안 바뀔 수 있는 플레이어의 점수를 모두 적어 둔다 (@s = 플레이어; settings/room/sk/on) (생성: tools/build_skill_room.py 가 보여 주기의 함수 2109개를 읽어 찾는다)
 scoreboard players reset * rlkKeep
 execute if score @s atkBuf matches -2147483648.. run scoreboard players operation #@.atkBuf rlkKeep = @s atkBuf
 execute if score @s atkCD matches -2147483648.. run scoreboard players operation #@.atkCD rlkKeep = @s atkCD

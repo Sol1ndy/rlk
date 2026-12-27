@@ -56,7 +56,7 @@ class World2(World):
     LOOSE = (*World.LOOSE, 'gale')          # gale: 바람 소리를 부른 때(끄면 None)
 
     def __init__(self, **k):
-        self.b2 = {}; self.wave = []; super().__init__(**k); self.sc('#kyL', 'opt', 1)          # 키 설정: F 를 누르고 있는 것이 점프 입력으로 온다(막기)
+        self.b2 = {}; self.wave = []; super().__init__(**k); self.sc('#kyL', 'opt', 1)          # 키 설정: F 를 누르고 있는 것이 점프 입력으로 온다
         self.s.storage.setdefault('rlk:view', {}).setdefault('ride', dict(d=3.5, s=.5))          # load 가 적는 카메라의 거리: 장면이 카메라를 놓을 때 읽는다
         store, self.s.gale = self.s.store, None
         def kept(spec, v, c): (c.ex.data.update(count=int(v or 0)) if spec[1] == 'entity' and spec[3] == 'item.count' else store(spec, v, c))

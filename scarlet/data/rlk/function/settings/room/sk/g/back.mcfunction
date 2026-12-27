@@ -1,4 +1,4 @@
-# 적어 둔 점수를 되돌린다 (@s = 플레이어; settings/room/sk/off). 없던 점수는 다시 없앤다 (생성: tools/build_skill_room.py 가 보여 주기의 함수 2227개를 읽어 찾는다)
+# 적어 둔 점수를 되돌린다 (@s = 플레이어; settings/room/sk/off). 없던 점수는 다시 없앤다 (생성: tools/build_skill_room.py 가 보여 주기의 함수 2109개를 읽어 찾는다)
 execute if score #@.atkBuf rlkKeep matches -2147483648.. run scoreboard players operation @s atkBuf = #@.atkBuf rlkKeep
 execute unless score #@.atkBuf rlkKeep matches -2147483648.. run scoreboard players reset @s atkBuf
 execute if score #@.atkCD rlkKeep matches -2147483648.. run scoreboard players operation @s atkCD = #@.atkCD rlkKeep

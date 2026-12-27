@@ -3,7 +3,7 @@
     python3 -B test_p3.py <팩> [부분[:패턴,…] …]
 
 still   가만히 서서 다 맞는다: 타격의 틱 · 판정의 모양 · 세기 · 밀어냄 · 별 · 번개 · 멈춤의 스위치 · 발을 떼는 틱과 도는 것 · 거리 · 남는 것
-parry   다 퍼펙트로 막는다(손바닥과 별은 닷지): 빈틈의 클립과 길이 · 균형 · 멈춤은 마지막 타에서만 · 셋째가 퍼펙트면 손바닥이 오지 않는다          held    F 를 누르고만 있다: 피해는 반, 빈틈도 없다
+parry   다 퍼펙트로 막는다(손바닥과 별은 닷지): 빈틈의 클립과 길이 · 균형 · 멈춤은 마지막 타에서만 · 셋째가 퍼펙트면 손바닥이 오지 않는다          held    F 를 꾹 누르고 있다: 막기는 한 번뿐이다 · 첫 타에 맞춰 눌렀으면 그 타만 막는다
 tiers   누르는 때마다: 피해와 빈틈, 난이도 다섯          dodge   타마다 한 번 닷지한다: 그 타는 맞지 않고 나머지는 제 틱에          miss    한 타씩 놓친다: 빈틈의 조건(마지막 · 네 번 다 · 셋째 · 별)
 blinks  순간이동: 감춰지는 틱 · 자리 · 화면 안 · 감춰진 동안 맞지 않음          throw   던진 칼: 닿는 틱 · 한 번만 · 튀어 오름 · 걸음          rift    소용돌이: 자리 · 화면 안 · 열리는 틱 · 팔 · 경기장의 끝
 five    오프닝의 검기: 쥐는 틱 · 고요 · 막기 셋 · 갈라짐 · 다시 오는 때 · 스킬          star    다섯 줄의 별: 줄마다 가운데를 지난다 · 한 번 터진다 · 남지 않는다          catch   칼 잡는 손: 욕심 · 참기 · 스킬 · 확률
@@ -111,14 +111,16 @@ def parry():
     w.errors()
 
 
-# ===================================================================================================== 누르고만 있는 막기
+# ===================================================================================================== 꾹 누르고 있는 F
 def held():
-    w = World3(light=True); half = lambda v: {v // 2, (v + 1) // 2}          # noqa: E731
+    """막기는 누를 때마다 한 번이다(사용자 12-27): 계속 누르고 있어도 창이 지난 뒤의 타는 그대로 맞는다"""
+    w = World3(light=True)
     for key in keys():
-        d = D3[key]; r = w.play(key, {max(1, d['hits'][0] - 14): 'H'}, after=6); want = [half(v) if k == 'F' else {v} for v, k in zip(lose3(key), d['kind'])]
-        ck(f'{key}: 누르고만 있으면 막을 수 있는 타는 피해가 반, 막을 수 없는 타는 그대로', r.hits == list(d['hits']) and len(r.lost) == len(want) and all(v in q for v, q in zip(r.lost, want)), (r.hits, r.lost, want)); ck(f'{key}: 막은 타의 단계는 1', all(e['parT'] == 1 for e in r.judged if not e['np']), [(e['pt'], e['parT'], e['np']) for e in r.judged])
+        d = D3[key]; r = w.play(key, {max(1, d['hits'][0] - 14): 'H'}, after=6); ck(f'{key}: 첫 타 14틱 앞부터 누르고만 있으면 모든 타를 그대로 맞는다', r.hits == list(d['hits']) and r.lost == lose3(key) and not any(r.tiers), (r.hits, r.lost, lose3(key), r.tiers))
         ck(f'{key}: 빈틈이 없고 균형도 그대로', r.opening() is None and r.rows[-1]['bal'] == PIPS3, (r.opening(), r.rows[-1]['bal']))
-        if key == 'five': ck('five: 막기만 해도 넘어지지는 않는다. 다시 온다', not r.of('struck') and not r.rows[-1]['fvo'], (len(r.of('struck')), r.rows[-1]['fvo']))
+        if key == 'five': ck('five: 그대로 맞고 넘어진다. 다시 온다', len(r.of('struck')) == 1 and not r.rows[-1]['fvo'], (len(r.of('struck')), r.rows[-1]['fvo'])); continue
+        n = len(d['hits']); r = w.play(key, {d['hits'][0] - 1: 'H'}, after=6)
+        if n > 1: ck(f'{key}: 첫 타에 맞춰 누른 채로 있으면 그 타만 퍼펙트이고 나머지는 그대로 맞는다', r.tiers == [3] + [0] * (n - 1) and r.lost == [0, *lose3(key)[1:]], (r.tiers, r.lost, lose3(key)))
     w.errors()
 
 
@@ -482,7 +484,7 @@ def floors():
 # ===================================================================================================== 싸움의 시작
 def ready():
     def begin3(): w.ready(wait=2); w.go(81); w.until(lambda: w.sc('#ph') == PH['p3'], 300, '3페이즈에 들어가지 않는다')
-    w = World3(ready=False); w.to_fight(); first = [(e['n'], e['a']) for e in w.ev if e['k'] == 'music' and e['n'] == 'set']; w.P('curHealth', 90); e0 = len(w.ev); w.go(81); w.until(lambda: w.sc('#ph') == PH['p3'], 300, '3페이즈에 들어가지 않는다'); w.tick(); w.run(2); ck('첫 틱에 플레이어의 체력이 다 찬다', w.P('curHealth') == HPMAX, w.P('curHealth')); z = w.rows[-1]; ck(f'체력 {HP60}, 균형 {PIPS3} / {PIPS3}', (z['mhp'], z['bal'], z['bmax']) == (HP60, PIPS3, PIPS3), (z['mhp'], z['bal'], z['bmax'])); bal = w.s.storage.get('rlk:bal', {}); ck('균형의 줄이 다시 화면에 있다', bool(bal.get('brow')) and bool(bal.get('b20')) and w.sc('#mbBalOff', 'mb') == 0, (sorted(bal), w.sc('#mbBalOff', 'mb')))
+    w = World3(ready=False); w.to_fight(); first = [(e['n'], e['a']) for e in w.ev if e['k'] == 'music' and e['n'] == 'set']; w.P('curHealth', 90); e0 = len(w.ev); w.go(81); w.until(lambda: w.sc('#ph') == PH['p3'], 300, '3페이즈에 들어가지 않는다'); w.tick(); w.run(2); ck('첫 틱에 플레이어의 체력은 남은 그대로다', w.P('curHealth') == 90, w.P('curHealth')); z = w.rows[-1]; ck(f'체력 {HP60}, 균형 {PIPS3} / {PIPS3}', (z['mhp'], z['bal'], z['bmax']) == (HP60, PIPS3, PIPS3), (z['mhp'], z['bal'], z['bmax'])); bal = w.s.storage.get('rlk:bal', {}); ck('균형의 줄이 다시 화면에 있다', bool(bal.get('brow')) and bool(bal.get('b20')) and w.sc('#mbBalOff', 'mb') == 0, (sorted(bal), w.sc('#mbBalOff', 'mb')))
     ck('체력 막대는 흰 것 하나다: 북의 다섯 칸이 없다', z['subc'] == 0, (z['subc'], z['sub'], z['subm'])); pl = list({e['t']: e['n'] for e in w.ev[e0:] if e['k'] == 'play' and e['n'].startswith('p3_')}.values()); ck('클립은 p3_ready 로 시작한다', pl[:1] == ['p3_ready'], pl)          # 한 틱에 둘을 틀면 뒤의 것만 보인다
     m = [(e['n'], e['a']) for e in w.ev[e0:] if e['k'] == 'music']; ck('음악은 1페이즈의 것을 처음부터', any(x[0] == 'set' and x in first for x in m) and w.sc('#mbMusPh', 'mb') > 0, (m, first)); n = parts_of(w); ck('리그는 셋째 것 한 벌', len(API3.PARTS3) <= n <= len(API3.PARTS3) + 6, n)
     # 38틱까지 가만히 서 있고, 받는 피해는 130 %

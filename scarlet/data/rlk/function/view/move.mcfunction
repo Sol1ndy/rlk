@@ -60,7 +60,7 @@ function rlk:view/unit
 scoreboard players operation #sp view = #viewWalk tmp
 scoreboard players operation #sp view *= @s moveSpeed
 scoreboard players operation #sp view /= #100 tmp
-# 막기(F 를 누르고 있는 동안)는 반 속도(#gdV %: player/def/hold). 닷지의 첫 걸음은 제 속도로 나간다
+# 막는 동안은 반 속도(#gdV %: player/def/slow). 닷지의 첫 걸음은 제 속도로 나간다
 execute if score #gdV view matches ..99 unless score #vDg view matches 1 run scoreboard players operation #sp view *= #gdV view
 execute if score #gdV view matches ..99 unless score #vDg view matches 1 run scoreboard players operation #sp view /= #100 tmp
 execute if score #vGo view matches 1 run function rlk:view/start_slow

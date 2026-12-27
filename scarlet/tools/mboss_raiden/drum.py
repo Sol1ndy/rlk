@@ -91,7 +91,7 @@ def result(W, key, i, t, y):
     last, full = i == len(api2.HITS2[key]), api2.DRUM
     held = [] if key not in api2.WHOLE else [iff('#dp', f'{full - 1}..', sset('#dp', full))] if last else [iff('#dp', f'{full}..', sset('#dp', full - 1))]
     w(f'p/{key}/r/{i}', [
-        f'# {name}: {i}째 타의 결과(@s = 몸, 타격 다음 틱). 맞춰 막았으면 북이 {api2.SHARE[key]} 찢어진다. 누르고만 있던 막기(1)는 번개를 돌려보내지 못한다. 표식은 이 틱에 북이 있는 자리에 서서 카메라 쪽으로 당겨진다(drum/fore). 터뜨린 번개는 끊기(core/pat/cut) 뒤에 그린다',
+        f'# {name}: {i}째 타의 결과(@s = 몸, 타격 다음 틱). 맞춰 막았으면 북이 {api2.SHARE[key]} 찢어진다. 너무 일찍 누른 막기(1)는 번개를 돌려보내지 못한다. 표식은 이 틱에 북이 있는 자리에 서서 카메라 쪽으로 당겨진다(drum/fore). 터뜨린 번개는 끊기(core/pat/cut) 뒤에 그린다',
         *([f'# 이 북은 마지막 타에서야 터진다: 그 앞에서 다 깎이면 {full - 1} 에서 기다리고, 마지막 타는 놓쳤어도 터뜨린다'] if held else []), fn('core/ev'), sop('#t5', '=', '#res'), iff('#t5', in_time, put(top, mark())), iff('#t5', in_time, fn('drum/fore')), iff('#t5', in_time, add('#dp', api2.SHARE[key])), *held, fn('drum/torn') if held and last else iff('#t5', in_time, fn('drum/torn')), iff('#t5', '1..3', fn(f'p/{key}/met/{i}')), iff('#t5', in_time, fn(f'p/{key}/home/{i}')),
         iff('#pat', 0, 'return 1'), 'return fail'])
     far = lambda d: math.dist(fore(top, d), (0.0, y, d - MET))      # noqa: E731   아바타가 d 칸에 있을 때 부딪친 자리에서 표식까지

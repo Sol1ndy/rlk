@@ -4,7 +4,7 @@
 
 still   가만히 서서 다 맞는다: 북소리 · 타격의 틱 · 판정의 모양 · 세기 · 밀어냄 · 별 · 번개 · 멈춤의 스위치 · 미끄러짐과 도는 것 · 체력과 균형은 그대로
 parry   다 퍼펙트로 막는다: 마디 하나에 북 하나, 번개가 북으로 간다 · 사이의 패턴은 빈틈 34틱과 퍼펙트마다 50
-held    F 를 누르고만 있다: 피해는 반, 북은 그대로 · 막을 수 없는 타는 그대로 맞는다
+held    F 를 꾹 누르고 있다: 막기는 한 번뿐이다 · 첫 타에 맞춰 눌렀으면 그 타만 막는다
 tiers   누르는 때마다: 2단계부터만 북을 찢는다, 난이도 넷
 dodge   난이도의 빠르기로 타마다 한 번 닷지한다: 퍼펙트 닷지 · 느린 화면 · 그동안 맞지 않음, 그리고 닷지만 하는 사람은 맞지 않는다
 miss    한 타씩 놓친다: 놓친 만큼 남고, 다시 온 마디에서는 남은 것이 다 찢어진 타에서 터진다
@@ -154,15 +154,15 @@ def parry():
     w.errors()
 
 
-# ===================================================================================================== 누르고만 있는 막기
+# ===================================================================================================== 꾹 누르고 있는 F
 def held():
+    """막기는 누를 때마다 한 번이다(사용자 12-27): 계속 누르고 있어도 창이 지난 뒤의 타는 그대로 맞고 북도 그대로다"""
     w = World2()
     for key in keys():
-        d = D2[key]; first = min([*d['hits'], *(t + 5 for t in d['throw']), *d['rings']]); r = w.play(key, {max(1, first - 14): 'H'}, after=6); half = lambda v: {v // 2, (v + 1) // 2}          # noqa: E731
-        lost = [(e['pt'], e['v']) for e in r.of('lose', src='body')]; want = [half(v) if k == 'F' else {v} for v, k in zip(lose2(key), d['kind'])]
-        ck(f'{key}: 누르고만 있으면 막을 수 있는 타는 피해가 반, 막을 수 없는 타는 그대로', len(lost) == len(want) and all(v in q for (_, v), q in zip(lost, want)), (lost, want)); z = r.last
-        ck(f'{key}: 북은 조금도 찢어지지 않는다, 빈틈도 없다', (z['dk'], z['dp'], z['dch']) == (nth(key), 0, 0) and r.opening() is None and not r.bursts and not r.of('fx2', 'home'), (z['dk'], z['dp'], z['dch'], r.opening()))
-        ck(f'{key}: 막은 타의 단계는 1', all(e['parT'] == 1 for e in r.of('judge') if not e['np']), [(e['pt'], e['parT'], e['np']) for e in r.of('judge')]); common(w, r, key)
+        d = D2[key]; first = min([*d['hits'], *(t + 5 for t in d['throw']), *d['rings']]); r = w.play(key, {max(1, first - 14): 'H'}, after=6); lost = [e['v'] for e in r.of('lose', src='body')]
+        ck(f'{key}: 첫 타 14틱 앞부터 누르고만 있으면 모든 타를 그대로 맞는다', lost == lose2(key) and all(e['parT'] == 0 for e in r.of('judge')), (lost, lose2(key), [(e['pt'], e['parT'], e['np']) for e in r.of('judge')])); z = r.last
+        ck(f'{key}: 북은 조금도 찢어지지 않는다, 빈틈도 없다', (z['dk'], z['dp'], z['dch']) == (nth(key), 0, 0) and r.opening() is None and not r.bursts and not r.of('fx2', 'home'), (z['dk'], z['dp'], z['dch'], r.opening())); common(w, r, key)
+        if d['kind'][:1] == 'F' and not d['throw']: r = w.play(key, {d['hits'][0] - 1: 'H'}, after=6); got = [e['parT'] for e in r.of('judge')]; ck(f'{key}: 첫 타에 맞춰 누른 채로 있으면 그 타만 퍼펙트이고 나머지는 그대로 맞는다', got == [3] + [0] * (len(d['hits']) - 1) and [e['v'] for e in r.of('lose', src='body')] == [0, *lose2(key)[1:]], (got, [e['v'] for e in r.of('lose', src='body')], lose2(key)))
     w.errors()
 
 

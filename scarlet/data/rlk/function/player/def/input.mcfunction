@@ -1,7 +1,7 @@
 # 입력 앞 단계 (@s = 플레이어, at @s; rlk:tick 맨 앞, #now cb = 이번 틱 gametime). 이번 틱의 모든 피격보다 먼저 받는다: F · 닷지 키와
 # interaction 에 남은 우클릭은 누른 틱 = 0. F5 의 아이템 사용 우클릭(rcU)만 한 틱 늦다(using_item 은 플레이어 자신의 틱, 곧 그 틱의
 # 함수들 뒤에 기록됨: 누른 다음 틱이 0 — 창의 길이는 그대로다).
-# F = 패링 · 막기: 이 틱에 새로 누른 것(#kFn; 키의 층 player/key/tick 이 바로 앞에서 적었다. 누르고 있어 되풀이되는 것은 아니다). 웅크리고 있어도 같다. 왼손에 온 무기는 player/hotbar/tick 이 되돌린다
+# F = 패링 · 막기: 이 틱에 새로 누른 것(#kFn; 키의 층 player/key/tick 이 바로 앞에서 적었다). 꾹 누르고 있어도 한 번이다. 웅크리고 있어도 같다. 왼손에 온 무기는 player/hotbar/tick 이 되돌린다
 execute if score #kFn view matches 1 run function rlk:player/f_key
 # 닷지 키 = 바닐라 「선택한 아이템 떨어뜨리기」 키(키 설정에서 왼쪽 Shift 로 옮겨 쓴다: README 11.8). 누를 때마다 손의 아이템이 하나 떨어지고 통계 minecraft.drop(dgKey)이 오른다:
 # 누른 다음의 첫 틱에 안다. 누르고 있어 되풀이된 것은 key_ev 가 거르고, 되풀이인지 바로 가릴 수 없는 것은 두 틱 기다려 본다(#dkW cb)
@@ -22,6 +22,5 @@ execute if score @s rcT matches 1.. unless score @s rcU matches 1.. run scoreboa
 execute if score @s rcU matches 1.. run function rlk:player/def/rc
 # 베타 스킬: 이 틱의 우클릭(#rcI sk)과 고른 핫바 칸으로(사용자 12-23: 「스킬 발동은 우클릭 + 숫자키(1234)」)
 function rlk:player/sk/input
-# 막기: F 를 누르고 있는 동안. 이 틱에 나간 닷지와 스킬이 끊은 것을 알도록 맨 뒤에서
-execute if score #kH view matches 1 run function rlk:player/def/hold
-execute if score #kH view matches 0 if score #gdA view matches 1 run function rlk:player/def/hold
+# 막는 동안의 느린 걸음. 이 틱에 나간 닷지와 스킬이 끊은 것을 알도록 맨 뒤에서
+execute if score #gdA view matches 1 run function rlk:player/def/slow

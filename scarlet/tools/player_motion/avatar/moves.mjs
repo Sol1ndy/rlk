@@ -5,7 +5,7 @@
 //
 // What the runtime does with a clip (tools/dev/plan/split/avatar.md):
 //   frames     the whole body, the feet planted: shown while no movement key is held
-//   upper      head, body, arms and weapon over the hip height LEGS_HIP: shown while the legs run (loco `legs`; `pace` while F is held), so a
+//   upper      head, body, arms and weapon over the hip height LEGS_HIP: shown while the legs run (loco `legs`; `pace` at half the speed: player/def/slow), so a
 //              guard or a flinch never makes a walking avatar slide on planted feet
 //   far        a cut that goes the full step or the long one: whole poses of its first ticks (STEP); fly: a cut off the ground
 // All have one pose per tick. hit_ticks / chain_tick: the blade reaches the front on the hit tick; the next hit may start from the
@@ -135,7 +135,7 @@ function run({drawn, flat = false, lean = 0}) {
 }
 
 // ====================================================== the steps of the guard ======================================================
-// F is held (player/def/hold): half the walking speed. The run played at half its pace would show every pose twice; these are steps of their own, calm, long and low, one frame a
+// While the guard stands she walks at half the speed (player/def/slow). The run played at half its pace would show every pose twice; these are steps of their own, calm, long and low, one frame a
 // tick, under the same hips as the legs of the run (flat). One foot always stands, and the edge of its sole that touches the ground (the heel, from tick 2 on the toes) stays where
 // it is: the shin has no ankle, it leans over the foot, so the middle of the sole is put `roll` further ahead.
 export const PACE = {len: 16, speed: RUN.speed / 2, stand: 8.4, reach: .43};
@@ -418,28 +418,6 @@ function guardHit() {
   return {L, tr: back(tr, L)};
 }
 
-// the guard held (player/def/hold): from the raised blade of the guard (its tick GUARD_TO) down into one that can be held. Seen from behind, the blade lies across the body and
-// shows beside the left shoulder, the pommel beside the right arm; the feet stay where the guard put them. From tick GUARD_IN on it goes round: she breathes, the point sways
-// by a finger's breadth.
-export const GUARD_TO = 9, GUARD_IN = 10;
-const HELD = {hip: [0, -.150, -.045], rot: [0, 16, 0], tor: [-3, 1, 0], head: [3, -15, 0], hR: [.40, 1.01, .38], dir: [-.86, .50, .07], hL: [.03, 1.225, .385]};
-const held = (k = 0, s = 0, s2 = 0) => ({
-  hip: add(HELD.hip, [.002 * s, -.014 * k, 0]), rot: HELD.rot, tor: add(HELD.tor, [-.8 * s, .3 * s, 0]), head: add(HELD.head, [.5 * s, -.3 * s, 0]),
-  ...hold(add(HELD.hR, [.002 * s, -.010 * k + .004 * s, 0]), add(HELD.dir, [.006 * s, .012 * s2, .008 * s]), [.3, .2, 1]), pR: [1, -.7, -.1], wL: 1, hL: add(HELD.hL, [.001 * s, -.010 * k + .005 * s + .004 * s2, 0]), pL: [-1, -.6, 0]});
-function guardHold() {
-  const L = GUARD_IN + 40, tr = new Tracks(L, guard().tr.sample(GUARD_TO));
-  tr.at(GUARD_IN, held(), 'io');
-  for (let t = 1; t <= 40; t++) { const a = 2 * Math.PI * t / 40; tr.at(GUARD_IN + t, held((1 - Math.cos(a)) / 2, Math.sin(a), Math.sin(a + .9) - Math.sin(.9)), 'l'); }
-  return {L, tr};
-}
-// F is let go: the blade comes round the front to the ready stance
-function guardDown() {
-  const L = 5, tr = new Tracks(L, {...READY, fL: [-.16, 0, .20], fR: [.18, 0, -.22], ...held()});
-  tr.at(2, {hip: [0, -.115, -.03], rot: [0, 19, 0], tor: [-4, 2, 0], head: [2, -19, 0], wL: .2, ...hold([.46, .99, .31], [.02, .36, .93], [1, -.4, 0]), pR: [.8, -.4, -.4]}, 'l');
-  tr.at(4, {wL: 0, ...hold([.48, .92, .20], [.47, .13, .87], [.7, -.8, 0])}, 'l');
-  return {L, tr: back(tr, L)};
-}
-
 // ============================================================= flinch =============================================================
 function flinch() {
   const L = 9, tr = new Tracks(L, {
@@ -530,8 +508,7 @@ export function build() {
     clip('physical_2', cut2, {hit_ticks: [2], chain_tick: 6}),
     clip('physical_3', cut3, {hit_ticks: [3], chain_tick: 7}),
     clip('physical_4', cut4, {hit_ticks: [5], chain_tick: 13}),
-    clip('guard', guard, {into: [['guard_hold', 0, GUARD_TO + 1]]}), clip('guard_hit', guardHit, {into: [['guard_hold', 3, 6]]}), clip('flinch', flinch, {}),
-    clip('guard_hold', guardHold, {into: [['guard_down', 0, GUARD_IN + 40], ['guard_hit', 0, GUARD_IN + 40]]}), clip('guard_down', guardDown, {}),
+    clip('guard', guard, {}), clip('guard_hit', guardHit, {}), clip('flinch', flinch, {}),
     clip('dash', twist, {}), clip('dash_l', lunge, {}), clip('dash_b', backstep, {}),
     clip('sheathe', sheathe, {weapon_state: 'sheathe', attach: 10}),
   ]);

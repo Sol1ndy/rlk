@@ -1,4 +1,4 @@
-# 북 4: 7째 타의 결과(@s = 몸, 타격 다음 틱). 맞춰 막았으면 북이 150 찢어진다. 누르고만 있던 막기(1)는 번개를 돌려보내지 못한다. 표식은 이 틱에 북이 있는 자리에 서서 카메라 쪽으로 당겨진다(drum/fore). 터뜨린 번개는 끊기(core/pat/cut) 뒤에 그린다
+# 북 4: 7째 타의 결과(@s = 몸, 타격 다음 틱). 맞춰 막았으면 북이 150 찢어진다. 너무 일찍 누른 막기(1)는 번개를 돌려보내지 못한다. 표식은 이 틱에 북이 있는 자리에 서서 카메라 쪽으로 당겨진다(drum/fore). 터뜨린 번개는 끊기(core/pat/cut) 뒤에 그린다
 function rlk:boss/raiden/core/ev
 scoreboard players operation #t5 rdm = #res rdm
 execute if score #t5 rdm matches 2..3 at @s rotated as @s rotated ~ 0 positioned ^0.05 ^4.04 ^-0.18 run summon minecraft:marker ~ ~ ~ {Tags:["rlk_rd_dr","rlk_room","rlk_mb_aux"]}

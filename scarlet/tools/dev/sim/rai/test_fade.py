@@ -3,7 +3,7 @@
     python3 -B test_fade.py <팩> [부분 …]
 
 rounds  다섯 판을 차례로 다 막고 벤다: 타격의 틱 · 별 · 손이 늘어지는 동안 · 떨어지는 손 · 체력 10 → 2 % · 다음 판은 88틱          miss    한 타라도 놓치면 손이 늘어지지 않고 같은 판이 다시 온다: 마지막 타를 막았으면 박자를 이어 63틱에, 맞았으면 88틱에
-held    누르고만 있으면 피해는 반이지만 판은 실패다          press   타격 몇 틱 앞에 누르면 막은 것인가          uncut   늘어진 손을 베지 않거나 다른 때에 베면 같은 판이 다시 온다. 무엇으로 베든 잘린다
+held    꾹 누르고 있어도 막기는 한 번이다: 판은 실패다          press   타격 몇 틱 앞에 누르면 막은 것인가          uncut   늘어진 손을 베지 않거나 다른 때에 베면 같은 판이 다시 온다. 무엇으로 베든 잘린다
 tries   열두 번을 놓쳐도 같은 판만 바로 이어 온다          empty   빈 박: 치지 않고 소리도 없다, 그때 누른 F 는 아무 값도 치르지 않는다(난이도마다)          inv     그동안 맞지도 끊기지도 않는다
 quiet   다섯째 판: 음악이 멎고 0 ~ 47틱에 소리도 그림도 없다          last    마지막 한 번: 퍼펙트 · 제때 · 누르고만 · 놓침, 칼이 날아가 꽂히고 원판이 갈라진다
 bare    빈손: 치지 않고 기다린다, 무엇에 맞든 싸움이 끝난다          end     끝나는 길: 시험의 싸움과 스토리의 싸움, 남는 것이 없다          tests   시험 번호 84 85 86 · 멀리 있을 때          cost    한 틱의 명령"""
@@ -70,8 +70,9 @@ def miss():
 
 
 def held():
-    w = World3(); half = lambda v: {v // 2, (v + 1) // 2}          # noqa: E731
-    for n in range(1, 6): k = f'fade{n}'; q = w.round(n, {4: 'H'}); b = again(w, q, n); ck(f'{k}: 누르고만 있으면 피해는 반, 판은 실패다', not b and not hung(q) and len(q.lost) == len(D3[k]['hits']) and all(v in half(x) for v, x in zip(q.lost, lose3(k))), (b, hung(q)[:3], q.lost, q.tiers))
+    w = World3()
+    for n in range(1, 6): k = f'fade{n}'; q = w.round(n, {4: 'H'}); b = again(w, q, n); ck(f'{k}: 판의 처음부터 누르고만 있으면 모든 타를 그대로 맞고 판은 실패다', not b and not hung(q) and q.lost == lose3(k) and not any(q.tiers), (b, hung(q)[:3], q.lost, q.tiers))
+    for n in range(1, 5): k = f'fade{n}'; q = w.round(n, {D3[k]['hits'][0] - 1: 'H'}); b = again(w, q, n); ck(f'{k}: 첫 타에 맞춰 누른 채로 있으면 그 타만 막고 판은 실패다', not b and not hung(q) and q.tiers == [3] + [0] * (len(D3[k]['hits']) - 1), (b, hung(q)[:3], q.lost, q.tiers))
     w.errors()
 
 

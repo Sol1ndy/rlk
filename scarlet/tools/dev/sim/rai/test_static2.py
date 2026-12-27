@@ -57,7 +57,7 @@ def design():
     ck('사이의 패턴 다섯이 다 있다', seen == set(FILL), sorted(seen ^ set(FILL)))
     names = {'베기': 'cuts', '고리': 'rings', '옆에서 세 번': 'blinks', '덮치기': 'clap', '창': 'spears', **{f'북 {i}': f'drum{i}' for i in range(1, 6)}}; m = re.search(r'처음의 차례: ([^.]+)\.', sec); ck('처음의 차례', m and tuple(names.get(x.strip()) for x in m[1].split('→')) == ORDER, m and m[1])
     t = {r[0]: r[1] for r in rows if len(r) == 2}; g = lambda a: next((v for k, v in t.items() if a in k), '')          # noqa: E731
-    ck('깎는 양: 막은 타 1000 ÷ 타의 수', ints(g('맞춰').split('(')[1]) == tuple(D2[k]['share'] for k in DRUM), g('맞춰')); ck('깎는 양: 누르고만 있는 막기 · 닷지 · 걸음은 0', g('누르고만').startswith('0'), g('누르고만'))
+    ck('깎는 양: 막은 타 1000 ÷ 타의 수', ints(g('맞춰').split('(')[1]) == tuple(D2[k]['share'] for k in DRUM), g('맞춰')); ck('깎는 양: 너무 일찍 누른 막기 · 닷지 · 걸음은 0', g('너무 일찍 누른').startswith('0'), g('너무 일찍 누른'))
     ck('깎는 양: 평타 · 퍼펙트, 베타 · 버스트, 실드 · 듀얼 브레이커', (ints(g('평타')), ints(g('버스트')), ints(g('실드 브레이커'))) == ((TEAR['basic'], TEAR['perfect']), (TEAR['beta'], TEAR['burst']), (TEAR['shield'], TEAR['dual'])), (g('평타'), g('버스트'), g('실드 브레이커')))
     ck('때려서는 북 하나에 500까지, 터진 뒤 40틱, 스킬에 24틱', f'북 하나에 {HALF}까지' in sec and f'{BURST}틱 휘청' in sec and f'{REEL}틱 휘청' in sec); ck('별은 셋째 북부터 첫 타에만', '셋째부터는 마디의 첫 타에만' in sec and all(D2[k]['stars'] == D2[k]['stars'][:1] for k in DRUM[2:]) and all(len(D2[k]['stars']) == 3 for k in DRUM[:2]))
 

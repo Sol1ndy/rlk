@@ -9,4 +9,6 @@ scoreboard players set @s comboStep 0
 scoreboard players set @s atkHit 0
 scoreboard players set @s atkBuf 0
 scoreboard players set @s atkCD 0
+# 막는 동안은 느리게 걷는다(player/def/slow)
+scoreboard players set #gdA view 1
 function rlk:player/def/guard
