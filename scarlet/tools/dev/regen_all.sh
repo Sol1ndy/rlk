@@ -13,6 +13,8 @@
 #   node tools/build_raiden_ghost.mjs --datapack . --resourcepack <RP>   (what she leaves behind when she teleports: boss/raiden/ghost/** and its models; reads the clips, after the rig)
 #   node tools/build_raiden_rig2.mjs --datapack . --resourcepack <RP>   (라이덴 in her armour, phase 2: boss/raiden/rig2/**, raiden2_rig_manifest.json and raiden2_track.json; after her first rig)
 #   node tools/build_raiden_ghost2.mjs --datapack . --resourcepack <RP>   (what the armour leaves behind when she teleports: boss/raiden/ghost2/** and its models; after the first ghosts)
+#   node tools/build_raiden_rig3.mjs --datapack . --resourcepack <RP>   (라이덴 with five hands, phase 3: boss/raiden/rig3/**, raiden3_rig_manifest.json and raiden3_track.json; after her second rig)
+#   node tools/build_raiden_ghost3.mjs --datapack . --resourcepack <RP>   (what she leaves behind in phase 3: boss/raiden/ghost3/** and its models; after the second ghosts)
 #   node tools/story/poses.mjs                                        (the joints of the scenes' clips, tools/story/poses.json: after the clip files or a rig builder changed)
 #   node tools/raiden/build_raiden.mjs --datapack . --resourcepack <RP>   (the models of 라이덴 and raiden/**: rlk:raiden/show, rlk:raiden/hide)
 # and the RP halves of build_mboss_hr_fx.py / build_bossbar.py / build_balance.py / build_combat_fx.py / build_player_hud.py / build_skill_fx.py / build_dialogue.py / build_skip.py / build_post_fx.py / build_skin_room.py / build_skill_room.py /
@@ -34,7 +36,7 @@ run tools/build_mboss_core.py
 run tools/build_mboss_arena.py
 run tools/build_mboss_hr_fx.py --skip-rp
 run tools/build_mboss_scarlet.py
-# 라이덴 (tools/mboss_raiden): her effects, then her module (it reads which effects there are). Her rigs: node tools/build_raiden_rig.mjs, build_raiden_ghost.mjs, build_raiden_rig2.mjs and build_raiden_ghost2.mjs, before both
+# 라이덴 (tools/mboss_raiden): her effects, then her module (it reads which effects there are). Her rigs: node tools/build_raiden_rig.mjs, build_raiden_ghost.mjs, build_raiden_rig2.mjs, build_raiden_ghost2.mjs, build_raiden_rig3.mjs and build_raiden_ghost3.mjs, before both
 run tools/build_raiden_fx.py --skip-rp
 run tools/build_mboss_raiden.py
 # the story (tools/story): story/fx/** and story/surf/** (datapack only here; fonts, models, pictures and the shader with --resourcepack), then the scenes (they read the rigs: after the node builders)

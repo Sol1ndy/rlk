@@ -1,0 +1,6 @@
+# 패턴 35 소용돌이의 손: 39틱
+scoreboard players set #hzEl mb 0
+scoreboard players set #hzKB mb 0
+scoreboard players set #hzNoParry mb 0
+execute at @e[type=minecraft:marker,tag=rlk_rd_rf_h3,limit=1] run function rlk:mboss/hz/disc {r:22,tell:1,dmg:40}
+execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run function rlk:boss/raiden/core/hz/p3_rift

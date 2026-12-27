@@ -9,4 +9,5 @@ scoreboard players set #nx rdm 0
 scoreboard players set #rec rdm 0
 execute if score #kd rdm matches ..0 if score #t5 rdm matches 1.. run function rlk:boss/raiden/core/kd/floor
 execute if score #kd rdm matches 1.. run return 0
-function rlk:boss/raiden/rig/play/grog_in
+execute unless score @s rdRigC matches 58.. run function rlk:boss/raiden/rig/play/grog_in
+execute if score @s rdRigC matches 58.. run function rlk:boss/raiden/rig3/play/p3_grog_in

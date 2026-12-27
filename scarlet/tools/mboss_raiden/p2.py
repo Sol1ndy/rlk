@@ -1,5 +1,5 @@
 """2페이즈(번개 갑주): 장면 c 에서 넘어오는 길, 싸움의 한 틱, 떠서 미끄러지는 걸음, 패턴 열(api2.PATTERNS2), 빈틈과 휘청임. 타격 · 별 · 북소리 · 거리 · 틱은 모두 api2 의 표에서 온다.
-북의 셈은 drum.py, 다음에 할 일은 ai2.py, 다섯째 북 뒤는 out.py. 1페이즈의 것(결과 읽기, 순간이동, 날아가는 것, 끊기)은 그대로 함께 쓴다.
+북의 셈은 drum.py, 다음에 할 일은 ai2.py, 다섯째 북 뒤는 strip.py. 1페이즈의 것(결과 읽기, 순간이동, 날아가는 것, 끊기)은 그대로 함께 쓴다.
 
 `#ph` 3 장면 c 가 도는 동안(그녀와 리그는 장면의 것이다) · 4 싸움 · 5 다섯째 북이 터진 뒤. 체력은 1페이즈의 바닥에 서 있고(틀의 #mbFloor) 맞으면 소리와 셈만 남는다.
 싸움의 한 틱(p2/tick)의 차례: 순간이동 → 할 일 하나(p2/state: 패턴, 빈틈, 쉼) → 날아가는 것 → 이 틱에 맞은 것과 퍼펙트의 셈(drum) → 몸의 규칙. 리그는 그 뒤에 돈다(p2/hook).
@@ -10,7 +10,7 @@
 from . import api, api2, blink, drum
 from .body import sep, within
 from .lib import (OBJ, CY, CM, AVATAR, ARENA_M, PROTECT, BAL_HID, BEAT_ON, REST_NEW, NEW_DIST, IN_ARMOR, PURPLE, TORN, CLIPS, L, PB, sset, add, sop, fn, iff, ret, gate, put, num, fx, snd, fx2, snd2,
-                  rig2, play2, hush, sunk, spot, quick)
+                  rig2, play2, hush, sunk, spot, quick, at_body)
 from .p1 import CUE_SWING, SIGNS, RIM, ARC, ARC_TOP, ARC_DROP, BLADE, crossing, hidden, lay, met, trail
 from .react import CANCEL, BURST, BURST_LOW, cid, tail, floor_ticks
 
@@ -47,7 +47,7 @@ def phase(W):
     w = W.w
     w('p2/hook', [
         '# 1페이즈 뒤의 한 틱(@s = 몸, 훅 tick): 모듈이 먼저, 리그가 뒤에 돈다. 장면이 도는 동안의 리그는 장면의 것이고, 다섯째 북 뒤의 것은 out/tick 이 돌린다', ret('#ph', ARMOR, fn('p2/scene')),
-        ret('#ph', OUT, fn('out/tick')), fn('p2/tick'), rig2('tick'), *quick([(api2.PAT2[k].tid, a, b, q) for k, a, b, q in api2.close_dodges2()])])
+        ret('#ph', OUT, fn('out/tick')), fn('p2/tick'), *at_body(rig2('tick')), *quick([(api2.PAT2[k].tid, a, b, q) for k, a, b, q in api2.close_dodges2()])])
     w('p2/scene', [
         '# 장면 c 가 도는 한 틱(@s = 몸): 갑주를 입기 전까지는 첫 리그를 돌리고, 입는 틱부터 이 페이즈의 음악을 건다. 장면이 시작되지 못했거나 멈췄으면 갑주를 바로 입고 싸운다',
         'execute unless score #stOn st matches 1 run return run ' + fn('p2/alone'),

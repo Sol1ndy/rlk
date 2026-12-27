@@ -5,13 +5,13 @@
 death leave abort kill reload uninstall          그 길로 끊는다            skill   스킬에 맞는 모든 틱: 마디는 이어지고 다른 패턴은 휘청하며 끊긴다
 scene   60 % 의 장면 c 를 끊는다(나감 · 사망 · 그만두기 · 죽이기 · /reload · 지우기)            next    2페이즈 다음의 홍련 · 그다음의 라이덴
 hp      2페이즈가 시작될 때 플레이어의 체력이 가득 찬다: 들어가는 길마다, 난이도마다
-때 = drums 북의 마디 다섯 · fill 사이의 패턴 · blink 갑주째 감춰진 틱 · open 빈틈 · burst 터진 뒤 · out 다섯째 북이 터진 뒤
+때 = drums 북의 마디 다섯 · fill 사이의 패턴 · blink 갑주째 감춰진 틱 · open 빈틈 · burst 터진 뒤 (다섯째 북이 터진 뒤는 test_cut3.py)
 
 끊은 다음 틱: 보이고(몸이 남는 길이면), 퍼펙트 패링의 멈춤이 켜져 있고, 판정 · 창 · 고리 · 허물 · 예약이 없다. 때마다 두 틱은 더 돌려 본다: 싸움이 남는 길이면 찢은 북이 그대로이고 음악이 돌아오고 다시 제대로 친다, 끝나는 길이면 다음 싸움이 처음 값으로 시작한다."""
 from collections import Counter
 from lib2 import *  # noqa: F401,F403
 
-WHEN = ('drums', 'fill', 'blink', 'open', 'burst', 'out'); WAYS = dict(death='사망', leave='나감', abort='abort', kill='kill', reload='/reload'); ENDS = ('사망', 'abort', 'kill'); DO = {**STAY, **GONE}
+WHEN = ('drums', 'fill', 'blink', 'open', 'burst'); WAYS = dict(death='사망', leave='나감', abort='abort', kill='kill', reload='/reload'); ENDS = ('사망', 'abort', 'kill'); DO = {**STAY, **GONE}
 PARTS, ONLY = parts((*WAYS, 'uninstall', 'skill', 'scene', 'next', 'hp'))
 def whens(all_=WHEN): return [k for k in all_ if ONLY is None or k in ONLY]
 
@@ -40,9 +40,8 @@ def frames(w):
         for k, d in (('blinks', DIST), ('spears', DIST), ('cuts', 12.0), ('drum3', 12.0)): add('blink', k, [x for x in film(w, k, dist=d) if x[0]['bk'] or x[0]['gone']], 1)
     if 'open' in want:
         for k in ('cuts', 'blinks', 'spears'): add('open', k, [x for x in film(w, k, perfect2(k), shots='F') if x[0]['opn'] and not x[0]['pat'] or x[0]['hold']], 7)
-    for when, ks, st in (('burst', ('drum1', 'drum4'), 4), ('out', ('drum5',), 5)):
-        if when in want:
-            for k in ks: fr = film(w, k, perfect2(k), more=12 if when == 'burst' else 0); last = D2[k]['hits'][-1]; add(when, k, [x for x in fr if not x[0]['pat'] or x[0]['pt'] >= last], st)
+    if 'burst' in want:
+        for k in ('drum1', 'drum4'): last = D2[k]['hits'][-1]; add('burst', k, [x for x in film(w, k, perfect2(k), more=12) if not x[0]['pat'] or x[0]['pt'] >= last], 4)
     return out
 
 
@@ -126,9 +125,8 @@ def way_part(part):
             if w.body is not None and w.sc('#pat') and name != '나감': q.append(f'#pat {w.sc("#pat")}')
             if q: bad[tag] = q
             if i not in mid: continue
-            e1 = len(w.ev); back_in(w, name); c = []; end = name in ENDS or when == 'out' and not (r['pat'] and w.sc('#ph') == PH['p2'])          # 마지막 타를 막고 멈춘 틱에 끊기면 그 타의 몫은 없어도 된다: 북이 남고 싸움이 이어진다
-            for _ in range({'kill': 110, '사망': 40, 'abort': 45}.get(name, 260 if when == 'out' and end else 45)):          # 다섯째 북이 터진 뒤에는 나갔다 와도 끝까지 간다
-                if when == 'out' and w.sc('#mbOn', 'mb') == 0 and name != '사망': break
+            e1 = len(w.ev); back_in(w, name); c = []; end = name in ENDS
+            for _ in range({'kill': 110, '사망': 40}.get(name, 45)):
                 if w.body is not None: w.face(); w.lock(True)
                 w.tick()
             j = [e['pt'] for e in w.ev[e1:] if e['k'] == 'judge']; c += [f'끊긴 뒤에 타격 {j[:4]}'] * bool(j)
@@ -138,7 +136,7 @@ def way_part(part):
             else:
                 dk = r['dk']; c += works(w, dk + (when == 'burst' and r['pat'] != 0 and w.sc('#dk') > dk)); m = w.sc('#mbMusPh', 'mb'); c += [('음악', m, '바람', w.gale, w.sc('#dk'))] * (bool(m) != (w.sc('#dk') < 4) or w.gale != (w.sc('#dk') == 4)); x = quiet(w); c += x if x and not w.sc('#opn') else []
             if c: late[tag] = c
-        ck(f'{name} · {when}: {len(fs)}틱마다 끊어도 다음 틱에 보이고 · 멈춤이 켜져 있고 · 남은 것이 없다', fs and not bad, f'{len(bad)}곳: {dict(list(bad.items())[:5])}'); ck(f'{name} · {when}: ' + ('싸움이 끝나고 다음 싸움이 처음 값으로 시작한다' if name in ENDS else '끝까지 가고 다음 싸움이 처음 값으로 시작한다' if when == 'out' else '찢은 북 그대로 다시 싸운다, 음악도 돌아온다'), fs and not late, dict(list(late.items())[:3]))
+        ck(f'{name} · {when}: {len(fs)}틱마다 끊어도 다음 틱에 보이고 · 멈춤이 켜져 있고 · 남은 것이 없다', fs and not bad, f'{len(bad)}곳: {dict(list(bad.items())[:5])}'); ck(f'{name} · {when}: ' + ('싸움이 끝나고 다음 싸움이 처음 값으로 시작한다' if name in ENDS else '찢은 북 그대로 다시 싸운다, 음악도 돌아온다'), fs and not late, dict(list(late.items())[:3]))
     w.errors(f'{name}: 모의기가 모르는 명령 · 없는 함수')
 
 

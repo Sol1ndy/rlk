@@ -28,5 +28,9 @@ execute if score #bs rdm matches 9 if function rlk:boss/raiden/core/blink/to/sid
 execute if score #bs rdm matches 10 if function rlk:boss/raiden/core/blink/to/side_l run return 1
 execute if score #bs rdm matches 11 if function rlk:boss/raiden/core/blink/to/far2 run return 1
 execute if score #bs rdm matches 12 if function rlk:boss/raiden/core/blink/to/kneel run return 1
+execute if score #bs rdm matches 13 if function rlk:boss/raiden/core/blink/to/away run return 1
+execute if score #bs rdm matches 14 if function rlk:boss/raiden/core/blink/to/edge run return 1
+execute if score #bs rdm matches 15 if function rlk:boss/raiden/core/blink/to/star run return 1
+execute if score #bs rdm matches 16 if function rlk:boss/raiden/core/blink/to/pulled run return 1
 execute at @s run tp @e[type=minecraft:marker,tag=rlk_rd_bk,limit=1] ~ 201 ~
 return fail

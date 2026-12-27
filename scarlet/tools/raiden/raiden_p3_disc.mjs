@@ -5,7 +5,8 @@
 // straight; flat fields are one sheet (sheet), whose rough edges lie under the mouldings and under the bright lips of the cut.
 import {mesh, add, sub, mul, dot, cross, unit, lerp, clamp, smooth, rand, turn, chain, move, D, M} from './raiden_kit.mjs';
 import {PAL, mixc, vnoise} from './mats.mjs';
-import {P3, armDirs} from './raiden_rig.mjs';
+import {P3} from './raiden_rig.mjs';
+import {torn} from './raiden_p3_arms.mjs';
 
 const TX = 48, T = 1 / TX;
 const H = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
@@ -69,7 +70,7 @@ const fret = {cw: 11, ch: 9, ends: 0, p: c => { const on = KEY[c.Y - 1]?.[c.X - 
 // what the stroke laid open, from the front to the back: leaf, black lacquer, hemp cloth, wood, lacquer
 const layers = (z0, z1) => c => { const z = lerp(z1, z0, (c.Y + .5) / c.Ht), d = z1 - z, e = z - z0; if (c.Y === 0) return G(c, 3, {amp: 0}); if (d < .021) return U(c, .5, {amp: 0}); if (d < .032) return {c: (c.X + c.Y) % 2 ? H('#c2ac84') : H('#9c8660'), m: M.cloth, w: 2, h: 0}; if (e < .010) return U(c, 1, {amp: 0}); return {c: mixc(H('#7a4a2c'), H('#96633d'), vnoise(c.X / 9, c.Y, 5)), m: M.cloth, w: 2, h: 0}; };
 
-function halfOf(a0, core) {
+function halfOf(a0, core, fall = false) {
   const m = mesh(TX), u = pol(1, a0), nn = [Math.sin(a0 * D), -Math.cos(a0 * D)], P = (x, s, z) => [u[0] * x - nn[0] * s, u[1] * x - nn[1] * s, z];                    // along the cut, inward from it, z
   // the moulding, three steps down from the rim to the fret, a bead round the field
   ring(m, [[1.400, -.034], [1.400, .024], [1.382, .046], [1.350, .046], [1.341, .033], [1.306, .019], [1.128, .019], [1.121, .031], [1.092, .031], [1.080, .0135]], a0, ST, N2, [
@@ -93,6 +94,10 @@ function halfOf(a0, core) {
   cut(-1.092, 1.092, -ZL, ZF + .0045); for (const s of [1, -1]) { const c2 = (a, b, ...z) => (s > 0 ? cut(a, b, ...z) : cut(-b, -a, z[0], z[1], z[3] || 0, z[2] || 0)); c2(1.346, 1.399, -.036, .045, 0, -.021); c2(1.304, 1.346, -.040, .031); c2(1.086, 1.304, -ZL, .0235); }
   Q(m, [P(-.262, .001, -ZL), P(-.262, .001, -.058), P(.262, .001, -.058), P(.262, .001, -ZL)], c => U(c, 1, {amp: 0}));
   if (core) Q(m, [P(-1.075, .04, 0), P(-1.075, -.04, 0), P(1.385, -.04, 0), P(1.385, .04, 0)], c => U(c, 0, {amp: 0}), {ppb: 8, ch: 1, two: true});                     // the dark core between the halves
+  // it is a tongue of the black core board that reached into the other half: when the halves come apart it stands out of the cut, so it has a back, ends and a torn edge
+  if (core && fall) { const x0 = -1.075, x1 = 1.385, s = -.04, z = -.022, k = c => U(c, 0, {amp: 0});
+    Q(m, [P(x1, .04, z), P(x1, s, z), P(x0, s, z), P(x0, .04, z)], k, {ppb: 8, ch: 1}); for (const x of [x0, x1]) { const q = [P(x, .04, 0), P(x, .04, z), P(x, s, z), P(x, s, 0)]; Q(m, x === x0 ? q : [q[3], q[2], q[1], q[0]], k, {ppb: 8, ch: 1}); }
+    Q(m, [P(x0, s, 0), P(x0, s, z), P(x1, s, z), P(x1, s, 0)], c => (c.Y === 0 ? U(c, .5, {amp: 0}) : {c: mixc(H('#4a2c1c'), H('#7a4a2c'), vnoise(c.X / 7, 2, 8)), m: M.cloth, w: 2, h: 0}), {ppb: 96, along: 'b', ch: 2}); }
 
   // ---- the back: the wheel of black lacquer that carried the mirror. Its own frame: seen from behind, x to the right
   const f = p => [-p[0], p[1], -p[2]], b0 = 180 - (a0 + 180);
@@ -124,46 +129,42 @@ function halfOf(a0, core) {
 }
 
 // ==== the yoke ====================================================================================================================================================
-// a boss = a forged shoulder cap of two pieces under one gold rivet: behind, half a dome of three lames, each lying over the lower one; in front the neck, a hood that
-// starts over the dome's middle and closes round the root of the arm (local -Y). Together they are the head of the comma
-const DOME = [[.300, .052], [.290, .172], [.226, .306], [.088, .386]];
-function boss({hz = .425, hl = .30, wide = .235} = {}) {
-  const m = mesh(TX), st = 22.5;                                                                   // the dome: half a turn in eight facets
-  ring(m, [[.342, ZF], [.335, .050], [.296, .058]], 0, st, 8, [{ch: 2, p: c => G(c, c.Y ? 3 : 1.2, {amp: .2})}, {ch: 2, p: c => G(c, c.Y ? 3.4 : 5.4, {amp: .2, w: 0})}]);
-  const lame = k => ({cw: 32, ch: 14, p: c => U(c, c.Y > 11 ? .2 : c.Y < 2 ? k + 1.8 : k, {amp: 0})}), under = {cw: 4, ch: 14, p: c => U(c, .5, {amp: 0})};             // the edge is lit, the end lies dark under the next lame
-  for (const [from, by, n] of [[0, st, 8], [-5, 5, 1], [180, 5, 1]]) [[DOME[0], [.286, .170]], [[.300, .160], [.224, .306]], [[.240, .298], [.088, .388]]].forEach((p, i) => ring(m, p, from, by, n, [n > 1 ? lame([1.4, 1.9, 2.5][i]) : under], {out: .6, fine: 4}));   // a narrow leaf more on each side goes under the neck
-  ring(m, [[.106, .376], [.074, .438], [0, .450]], 0, 45, 8, [{cw: 24, ch: 6, p: c => (c.Y < 2 ? U(c, 0, {amp: 0}) : G(c, c.Y < 4 ? 3 : 5.4, {amp: 0}))}, {cw: 24, ch: 8, p: c => G(c, c.Y < 2 ? 5 : c.Y < 5 ? 3 : 4.4, {amp: 0, w: 1})}], {fine: 2, fy: 4});
-  // the neck: its section narrows from the dome's own outline to the arm's root and keeps the direction of every side, so each side is a flat leaf
-  const g = .010, A0 = [[.306, .014], [.300, .176], [.234, .306 + g], [.090, .388 + g]], d1 = unit([-.066, .140, 0]), d2 = unit([-.144, .082, 0]), B = [wide, .19], dx = wide * .32 - B[0], dz = hz - B[1], det = d1[0] * d2[1] - d1[1] * d2[0], l1 = (dx * d2[1] - dz * d2[0]) / det;
-  const A3 = [[B[0] + .006 * (B[1] - .014) / .162, .014], B, [B[0] + d1[0] * l1, B[1] + d1[1] * l1], [wide * .32, hz]], whole = a => [...a.map(([x, z]) => [-x, z]), ...[...a].reverse()], E0 = whole(A0), E3 = whole(A3);
-  const at = (t, y) => E0.map(([x, z], i) => [lerp(x, E3[i][0], t), y, lerp(z, E3[i][1], t)]), S = [at(0, .012), at(.30, -hl * .37), at(.74, -hl * .70), at(1, -hl)], IN = E3.map(([x, z]) => [x * .80, -hl + .004, z < .1 ? z : .2 + (z - .2) * .80]);
-  for (let q = 0; q < 7; q++) {
-    const k = [1.2, 1.9, 2.6, 2.9, 2.6, 1.9, 1.2][q];
-    for (let i = 0; i < 3; i++) Q(m, [S[i][q], S[i + 1][q], S[i + 1][q + 1], S[i][q + 1]], c => {
-      const e = i === 2 ? c.Ht - 1 - c.Y : 99; if (e < 3) return G(c, 5.4, {amp: 0, w: 0}); if (e < 5) return U(c, .3, {amp: 0}); if (i === 0 && c.Y < 2) return U(c, 4.6, {amp: 0});   // the lit edge, the gold mouth
-      return (q === 0 && c.X < 8) || (q === 6 && c.X > c.Wt - 9) ? G(c, 4.2, {amp: 0}) : U(c, k, {amp: 0}); }, {cw: 32, ch: 12, along: 'b', ...(q % 6 ? {fine: 4} : {fine: 2, fy: 4})});              // and the gold foot, which goes on from the seat ring
-    Q(m, [S[3][q], IN[q], IN[q + 1], S[3][q + 1]], c => (c.Y < 2 ? G(c, 3, {amp: 0}) : U(c, 0, {amp: 0})), {cw: 24, ch: 6, along: 't'});
-  }
-  sheet(m, whole(A3).reverse().map(([x, z]) => [x * .97, z * .985]), -hl + .035, c => ({c: PAL.ink, m: M.lacquer, w: 3}), {f: ([x, z, y]) => [x, y, z], out: 0});          // a dark floor inside the mouth
+// The seat of an arm: a gold ring on the disc, in it a collar of black lacquer, in that a dark dish. The ball of the shoulder (raiden_p3_arms.mjs) belongs to the arm: it turns in the seat whichever way the arm points and always fills it.
+// Only when the arm has been cut off one looks into the dark, at the torn ends of the cords that held it. They end inside the ball, so nothing of them is seen as long as it is there. No gloss in there: a bright floor would not read as a hole
+function seat(fall = false) {
+  const m = mesh(TX), st = 22.5, ink = c => ({c: PAL.ink, m: M.cloth, w: 3}), round = (r, n = 16) => Array.from({length: n}, (_, i) => pol(r, i * 360 / n));
+  ring(m, [[.342, ZF], [.335, .050], [.300, .058]], 0, st, 16, [{ch: 2, p: c => G(c, c.Y ? 3 : 1.2, {amp: .2})}, {ch: 2, p: c => G(c, c.Y ? 3.4 : 5.4, {amp: .2, w: 0})}]);
+  ring(m, [[.306, .052], [.288, .146], [.262, .134], [.190, .032]], 0, st, 16, [{cw: 32, ch: 5, p: c => U(c, c.Y ? 1.4 : 3.2, {amp: 0})}, {cw: 32, ch: 1, p: c => U(c, 2.6, {amp: 0})}, {cw: 32, ch: 6, p: c => ({c: RAMP.urushi[c.Y < 2 ? 1 : 0], m: M.cloth, w: 3})}], {out: .6, fine: 4});
+  sheet(m, round(.200), .034, ink);
+  [[-.095, .040, -.120, .075, .150], [-.030, -.070, -.055, -.115, .190], [.015, .060, .030, .120, .215], [.080, -.030, .130, -.050, .165], [.020, -.010, .010, -.020, .120]].forEach(([x, y, u, v, z], i) => m.add(torn([[x, y, .030], [lerp(x, u, .4), lerp(y, v, .4), lerp(.030, z, .55)], [u, v, z]], {seed: i + 1})));
+  // its back, flat on the disc: seen only when the yoke comes off, or where a seat stands out over the edge of the cut
+  { const f = p => [-p[0], p[1], -p[2]]; sheet(m, round(.341), -ZF - .001, c => U({s: 0, t: 0}, .8, {amp: 0}), {f, out: 0, ppb: 144}); if (fall) m.f.at(-1).two = true; }
   return m;
 }
-const DIR = armDirs(), LOW = P3.disc[1] - 2.12, BACK = -.122 - P3.disc[2];                          // where each arm goes from its boss; how much higher the disc hangs than the beam was drawn for; how far before the disc her back is
-function yoke() {
+const LOW = P3.disc[1] - 2.12, BACK = -.122 - P3.disc[2];                                         // how much higher the disc hangs than the beam was drawn for; how far before the disc her back is
+// which: the seats it has. The whole yoke is one piece; when the disc falls apart its first seat goes with the upper half, the rest with the lower one (`fall`: also closed on the sides that nobody sees as long as it hangs)
+function yoke(which = [0, 1, 2], beam = true, fall = false) {
   const m = mesh(TX);
-  P3.roots.forEach((a, i) => m.add(boss(i === 2 ? {hz: .374, hl: .27, wide: .200} : {}).map(chain(turn('z', DIR[i] + 90), move(pol(P3.sock, a))))));
-  // the strap: flat on the disc from one lower boss to the other, just under the line of her crown, so that the field between her horns stays free
+  P3.roots.forEach((a, i) => which.includes(i) && m.add(seat(fall).map(chain(turn('z', 120 * i), move(pol(P3.sock, a))))));
+  if (!beam) return m;
+  // the strap: flat on the disc from one lower seat to the other, just under the line of her crown, so that the field between her horns stays free
   const Z = .046, edge = c => U(c, Math.min(c.Y, c.Ht - 1 - c.Y) === 0 ? 2.5 : 1.2, {amp: 0}), yb = -.38, w = .055, X = [-.10, .30];
   Q(m, [[X[0], yb + w, Z], [X[0], yb - w, Z], [X[1], yb - w, Z], [X[1], yb + w, Z]], edge); Q(m, [[X[0], yb + w, ZF], [X[0], yb + w, Z], [X[1], yb + w, Z], [X[1], yb + w, ZF]], c => U(c, 1, {amp: 0})); Q(m, [[X[0], yb - w, Z], [X[0], yb - w, ZF], [X[1], yb - w, ZF], [X[1], yb - w, Z]], c => U(c, .5, {amp: 0}));
+  Q(m, [[X[1], yb + w, ZF + .001], [X[1], yb - w, ZF + .001], [X[0], yb - w, ZF + .001], [X[0], yb + w, ZF + .001]], c => U(c, .5, {amp: 0}));
   // the beam: from the strap down past the braid on her right side, forward to the plate on her back
   const L = [[.040, -.345, .035], [-.010, -.470, .170], [-.105, -.72 - (LOW - .18) * .8, .345], [-.130, -.84 - LOW, BACK - .025]], hw = [.050, .055, .055, .060], hd = [.022, .035, .042, .035];
   const F = L.map((p, i) => { const t = unit(sub(L[Math.min(3, i + 1)], L[Math.max(0, i - 1)])), Y = unit(sub([0, 0, 1], mul(t, t[2]))), X = cross(Y, t), v = (x, y) => add(p, add(mul(X, x * hw[i]), mul(Y, y * hd[i]))); return [v(-1, 1), v(1, 1), v(1, -1), v(-1, -1), v(-1, 1)]; });
   for (let i = 0; i < 3; i++) for (let q = 0; q < 4; q++) Q(m, [F[i][q], F[i + 1][q], F[i + 1][q + 1], F[i][q + 1]], c => { const e = Math.min(c.X, c.Wt - 1 - c.X); return i === 2 && c.Y > c.Ht - 3 ? G(c, 4, {amp: .2}) : U(c, e === 0 ? 2.5 : [.8, .8, .5, .8][q], {amp: .2}); });
   { const x0 = -.215, x1 = .035, y0 = -.945 - LOW, y1 = -.775 - LOW, z0 = BACK - .028, z1 = BACK + .022, g = c => { const e = Math.min(c.X, c.Wt - 1 - c.X, c.Y, c.Ht - 1 - c.Y); return e === 0 ? G(c, 4, {amp: .2}) : U(c, 2, {amp: .2}); }, s = c => G(c, 3, {amp: .2});
-    Q(m, [[x1, y1, z0], [x1, y0, z0], [x0, y0, z0], [x0, y1, z0]], g); Q(m, [[x1, y1, z1], [x1, y0, z1], [x1, y0, z0], [x1, y1, z0]], s); Q(m, [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], s); Q(m, [[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], s); }
+    Q(m, [[x1, y1, z0], [x1, y0, z0], [x0, y0, z0], [x0, y1, z0]], g); Q(m, [[x1, y1, z1], [x1, y0, z1], [x1, y0, z0], [x1, y1, z0]], s); Q(m, [[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], s); Q(m, [[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], s);
+    Q(m, [[x0, y1, z1], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1]], c => U(c, 1, {amp: 0})); if (fall) Q(m, [[x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1]], s); }     // (the side that lies on her back; its underside)
   return m;
 }
 
 export function models(phase) {
   if (phase !== 3) return {parts: {}};
-  return {parts: {disc_a: halfOf(P3.cut, true), disc_b: halfOf(P3.cut + 180, false), yoke: yoke()}};
+  // disc_a_fall, disc_b_fall: the halves of the last scene with their part of the yoke on them. They take the places of disc_a and disc_b on the tick the disc parts, and the yoke goes away on the same tick. In the solver's stance the
+  // halves stand apart by P3.slip along the cut and the yoke in the middle, so each half carries its seats moved back by its own way
+  const a = halfOf(P3.cut, true), b = halfOf(P3.cut + 180, false), s = pol(P3.slip / 2, P3.cut);
+  return {parts: {disc_a: a, disc_b: b, yoke: yoke()}, more: {disc_a_fall: mesh(TX).add(halfOf(P3.cut, true, true), yoke([0], false, true).map(move(s))), disc_b_fall: mesh(TX).add(b, yoke([1, 2], true, true).map(move([-s[0], -s[1], .004])))}};
 }

@@ -5,6 +5,7 @@ function rlk:boss/raiden/core/blink/off
 kill @e[type=minecraft:marker,tag=rlk_rd_p]
 kill @e[tag=rlk_rd_tr]
 function rlk:boss/raiden/fx/clear
+execute if score #ph rdm matches 6..9 run function rlk:boss/raiden/p3/cut
 function rlk:player/def/fx/g/clear_w
 function rlk:boss/raiden/core/ev0
 scoreboard players set #res rdm -1

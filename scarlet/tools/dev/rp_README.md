@@ -54,10 +54,11 @@
 | `rlk/{items,models/item,textures}/dodge/**` | 퍼펙트 닷지 때 몸에서 터져 떠 있는 줄기 · 찢긴 조각 · 실 · 불티 | `build_combat_fx.py`(`combat_fx_debris.py`) |
 | `rlk/{items,models/item,textures}/mboss/scarlet/**` | 홍련의 몸 · 모자 · 칼 · 소품 | `build_scarlet_rig.mjs` |
 | `rlk/{items,models/item,textures}/mboss/hr_kit/**` | 홍련의 이펙트 | `build_mboss_hr_fx.py` |
-| `rlk/{items,models/item,textures}/raiden/**` | 라이덴의 모델: 1페이즈(`p1`: 몸 · 창 · 눈을 감은 얼굴), 갑주를 입은 2페이즈(`p2`: 갑주 · 언월도 · 큰 두 손 · 고리와 북), 모델만 볼 수 있는 3페이즈(`p3`). 페이즈마다 그림 한 장. 싸우는 동안 창(`volt`)과 언월도 · 큰 손(`volt2`)에 기는 번개 | `raiden/build_raiden.mjs` · `build_raiden_rig.mjs` · `build_raiden_rig2.mjs` |
+| `rlk/{items,models/item,textures}/raiden/**` | 라이덴의 모델: 1페이즈(`p1`: 몸 · 창 · 눈을 감은 얼굴), 갑주를 입은 2페이즈(`p2`: 갑주 · 언월도 · 큰 두 손 · 고리와 북, 그것이 벗겨질 때의 부러진 자루와 갈라진 조각), 3페이즈(`p3`: 몸 · 갈라진 원판 · 검은 세 팔과 손의 세 모양 · 큰 칼 · 잘린 팔). 페이즈마다 그림 한 장. 싸우는 동안 창(`volt`), 언월도 · 큰 손(`volt2`), 큰 칼 · 다음에 벨 손(`volt3`)에 기는 번개 | `raiden/build_raiden.mjs` · `build_raiden_rig.mjs` · `build_raiden_rig2.mjs` · `build_raiden_rig3.mjs` |
 | `rlk/{items,models/item,textures}/raiden/ghost/**` | 라이덴이 순간이동할 때 남는 허물: 가로로 자른 몸의 조각(자세마다 하나)과 그 사이의 번개 `seam_*` | `build_raiden_ghost.mjs` |
 | `rlk/{items,models/item,textures}/raiden/ghost2/**` | 갑주째 순간이동할 때 남는 허물: 갑주의 큰 조각 여덟과 그 안의 몸(자세마다 하나) | `build_raiden_ghost2.mjs` |
-| `rlk/{items,models/item,textures}/mboss_rd/**` | 라이덴의 번개: 꽂히는 것 · 막은 자리에서 갈라지는 것 · 번개 창 · 바닥을 달리는 것 · 지나간 길의 가닥 … / 2페이즈의 것: 북의 가죽 위로 튀는 것 · 칼에서 북으로 돌아가는 가닥 · 벼락에 앞선 실 · 퍼지는 고리 … | `build_raiden_fx.py`(그림은 `raiden_fx/`) |
+| `rlk/{items,models/item,textures}/raiden/ghost3/**` | 3페이즈의 순간이동에 남는 허물: 가로로 자른 몸의 조각과 큰 칼(자세마다 하나) | `build_raiden_ghost3.mjs` |
+| `rlk/{items,models/item,textures}/mboss_rd/**` | 라이덴의 번개: 꽂히는 것 · 막은 자리에서 갈라지는 것 · 번개 창 · 바닥을 달리는 것 · 지나간 길의 가닥 … / 2페이즈의 것: 북의 가죽 위로 튀는 것 · 칼에서 북으로 돌아가는 가닥 · 벼락에 앞선 실 · 퍼지는 고리 … / 3페이즈의 것: 던진 칼 `thrown` · 팔이 나오는 소용돌이 `vortex` · 물에 남는 줄 `slit` 과 거기서 솟는 물 `geyser` · 벗겨지는 갑주의 조각 … | `build_raiden_fx.py`(그림은 `raiden_fx/`) |
 | `rlk/{items,models/item,textures}/op/**` | 이야기의 장면: 일심정토를 그리는 상자 `place`, 카드 `gate`(문의 소용돌이) · `rift`(균열), 물에 비친 몸 `mirror` · `mirror_leg` / 검기 `fx/wave` · 갈라진 반쪽 `fx/half_l` `fx/half_r` · 창이 긋는 초승달 `fx/sweep` | `build_story_surf.py` / `build_story_fx.py`(`op_fx/`) |
 | `rlk/{items,models/item,textures}/door/**` | 일심정토로 통하는 문: 도리이 `torii` 와 물에 비친 것 `torii_m`, 물을 건너는 돌 `stones`, 바위 · 초 · 돌집 · 꽃 · 덤불 · 꽃잎, 뒤의 길의 판석 `road_a` `road_b`. 도리이 · 돌 · 바위는 그림이 여러 장이다: 소용돌이의 빛이 걷히는 차례 | `field_door_rp.py` |
 | `rlk/{items,models/item,textures}/mboss/bf_kit/cres_cyan.*` | 플레이어 평타의 칼빛 | 없음(이전 팩에서 온다) |
@@ -84,6 +85,7 @@
 | `rlk:mboss_hr` | 홍련의 화면 덮개(검정 · 흰빛 · 금빛 …)와 이펙트의 큰 그림. U+EC40 부터 함께 쓰는 것(바닥 빛 · 섬광 · 빛실 · 가루), 그 뒤로 공격의 묶음마다 32자리: U+EC60 공간 참, U+EC80 황광 원참 · 황광 낙참 · 청광 돌파, U+ECA0 황광 섬월 · 황광 난참, U+ECC0 회전 월륜 · 돌진 삼월참 · 자광 십자참 · 낙월 사선, U+ECE0 분신의 연참 · 자영 포박 | `build_mboss_hr_fx.py`(큰 그림은 `mboss_hr_fx_glyph.py` 와 묶음의 차례대로 `mboss_hr_fx_glyph_{ult,yellow,cut,moon,ghost}.py`) |
 | `rlk:mboss_rd` | 라이덴의 창이 지나간 자리 · 물결과 튀는 물 | `build_raiden_fx.py`(놓는 일은 `mboss_raiden/trail.py`) |
 | `rlk:mboss_rd_p2` | 언월도와 큰 손이 지나간 자리 | `build_raiden_fx.py`(그림은 `raiden_fx/p2.py`, 놓는 일은 `mboss_raiden/trail2.py`) |
+| `rlk:mboss_rd_p3` | 큰 칼과 빈 손바닥이 지나간 자리 | `build_raiden_fx.py`(그림은 `raiden_fx/p3.py`, 놓는 일은 `mboss_raiden/trail3.py`) |
 | `rlk:op` | 이야기의 장면의 효과: 번개 · 물 · 흙먼지 · 연기 · 먼 산의 빛 … | `build_story_fx.py`(그림은 `op_fx/`) |
 | `rlk:field` | 전장의 하늘 카드: 달 · 달무리 · 비석의 무늬 · 안개 · 구름 · 폐허 · 빛무리(붉은 그림은 +0x10) | `build_field_rp.py`(표는 `field_cards.py`) |
 | `rlk:door` | 일심정토로 통하는 문 앞의 낮은 안개 둘과 소용돌이가 공중에 내는 빛(U+E920 부터 셋) | `field_door_rp.py` |

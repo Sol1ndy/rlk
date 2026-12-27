@@ -2,7 +2,8 @@
 execute if score #ph rdm matches 3 run return run function rlk:boss/raiden/p2/scene
 execute if score #ph rdm matches 5 run return run function rlk:boss/raiden/out/tick
 function rlk:boss/raiden/p2/tick
-function rlk:boss/raiden/rig2/tick
+execute if score #bk rdm matches 1.. at @s run function rlk:boss/raiden/rig2/tick
+execute unless score #bk rdm matches 1.. run function rlk:boss/raiden/rig2/tick
 execute if score #pat rdm matches 1.. run scoreboard players set #mbQk mb 1
 execute if score #bk rdm matches 1.. if score #mbQk mb matches 1 run scoreboard players set #mbQk mb 2
 execute if score #pat rdm matches 21 if score #pt rdm matches 20..33 if score #qk opt matches 17.. run scoreboard players set #mbQk mb 0

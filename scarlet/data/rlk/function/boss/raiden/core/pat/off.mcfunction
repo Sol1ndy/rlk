@@ -5,3 +5,4 @@ scoreboard players set #pt rdm 0
 scoreboard players set #left rdm 0
 execute if score #ph rdm matches ..1 run function rlk:boss/raiden/rig/volt/off
 execute if score #ph rdm matches 3..5 run function rlk:boss/raiden/p2/volts_off
+execute if score #ph rdm matches 6..9 run function rlk:boss/raiden/p3/volts_off

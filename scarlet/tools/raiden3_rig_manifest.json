@@ -1,0 +1,1849 @@
+{
+ "schema": 1,
+ "id": "raiden",
+ "ns": "rlk:boss/raiden/rig3",
+ "obj": "rdRig",
+ "storage": "rlk:rdrig3",
+ "objectives": [
+  "rdRigC",
+  "rdRigT",
+  "rdRigO",
+  "rdRigS",
+  "rdRigG",
+  "rdRigQ",
+  "rdRigQx",
+  "rdRigQy",
+  "rdRigQz",
+  "rdRigQw",
+  "rdRigY"
+ ],
+ "cull": {
+  "width": 14,
+  "height": 9
+ },
+ "parts": [
+  {
+   "name": "pelvis",
+   "uuid": "524c4b4d-5242-4100-8000-000000000000",
+   "tag": "rlk_rd_pelvis",
+   "item": "rlk:raiden/p3/pelvis",
+   "scale": 1
+  },
+  {
+   "name": "torso",
+   "uuid": "524c4b4d-5242-4100-8000-000000000001",
+   "tag": "rlk_rd_torso",
+   "item": "rlk:raiden/p3/torso",
+   "scale": 1
+  },
+  {
+   "name": "head",
+   "uuid": "524c4b4d-5242-4100-8000-000000000002",
+   "tag": "rlk_rd_head",
+   "item": "rlk:raiden/p3/head",
+   "scale": 1
+  },
+  {
+   "name": "arm_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000003",
+   "tag": "rlk_rd_arm_r",
+   "item": "rlk:raiden/p3/arm_r",
+   "scale": 1
+  },
+  {
+   "name": "fore_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000004",
+   "tag": "rlk_rd_fore_r",
+   "item": "rlk:raiden/p3/fore_r",
+   "scale": 1
+  },
+  {
+   "name": "arm_l",
+   "uuid": "524c4b4d-5242-4100-8000-000000000005",
+   "tag": "rlk_rd_arm_l",
+   "item": "rlk:raiden/p3/arm_l",
+   "scale": 1
+  },
+  {
+   "name": "fore_l",
+   "uuid": "524c4b4d-5242-4100-8000-000000000006",
+   "tag": "rlk_rd_fore_l",
+   "item": "rlk:raiden/p3/fore_l",
+   "scale": 1
+  },
+  {
+   "name": "thigh_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000007",
+   "tag": "rlk_rd_thigh_r",
+   "item": "rlk:raiden/p3/thigh_r",
+   "scale": 1
+  },
+  {
+   "name": "shin_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000008",
+   "tag": "rlk_rd_shin_r",
+   "item": "rlk:raiden/p3/shin_r",
+   "scale": 1
+  },
+  {
+   "name": "thigh_l",
+   "uuid": "524c4b4d-5242-4100-8000-000000000009",
+   "tag": "rlk_rd_thigh_l",
+   "item": "rlk:raiden/p3/thigh_l",
+   "scale": 1
+  },
+  {
+   "name": "shin_l",
+   "uuid": "524c4b4d-5242-4100-8000-00000000000a",
+   "tag": "rlk_rd_shin_l",
+   "item": "rlk:raiden/p3/shin_l",
+   "scale": 1
+  },
+  {
+   "name": "braid",
+   "uuid": "524c4b4d-5242-4100-8000-00000000000b",
+   "tag": "rlk_rd_braid",
+   "item": "rlk:raiden/p3/braid",
+   "scale": 1
+  },
+  {
+   "name": "tl_l",
+   "uuid": "524c4b4d-5242-4100-8000-00000000000c",
+   "tag": "rlk_rd_tl_l",
+   "item": "rlk:raiden/p3/tl_l",
+   "scale": 1
+  },
+  {
+   "name": "tl_r",
+   "uuid": "524c4b4d-5242-4100-8000-00000000000d",
+   "tag": "rlk_rd_tl_r",
+   "item": "rlk:raiden/p3/tl_r",
+   "scale": 1
+  },
+  {
+   "name": "so_l",
+   "uuid": "524c4b4d-5242-4100-8000-000000000024",
+   "tag": "rlk_rd_so_l",
+   "item": "rlk:raiden/p3/so_l",
+   "scale": 1
+  },
+  {
+   "name": "so_r",
+   "uuid": "524c4b4d-5242-4100-8000-000000000025",
+   "tag": "rlk_rd_so_r",
+   "item": "rlk:raiden/p3/so_r",
+   "scale": 1
+  },
+  {
+   "name": "yoke",
+   "uuid": "524c4b4d-5242-4100-8000-000000000026",
+   "tag": "rlk_rd_yoke",
+   "item": "rlk:raiden/p3/yoke",
+   "scale": 1
+  },
+  {
+   "name": "disc_a",
+   "uuid": "524c4b4d-5242-4100-8000-000000000027",
+   "tag": "rlk_rd_disc_a",
+   "item": "rlk:raiden/p3/disc_a",
+   "scale": 1.5
+  },
+  {
+   "name": "disc_b",
+   "uuid": "524c4b4d-5242-4100-8000-000000000028",
+   "tag": "rlk_rd_disc_b",
+   "item": "rlk:raiden/p3/disc_b",
+   "scale": 1.5
+  },
+  {
+   "name": "pa1_up",
+   "uuid": "524c4b4d-5242-4100-8000-000000000029",
+   "tag": "rlk_rd_pa1_up",
+   "item": "rlk:raiden/p3/pa1_up",
+   "scale": 1
+  },
+  {
+   "name": "pa1_fo",
+   "uuid": "524c4b4d-5242-4100-8000-00000000002a",
+   "tag": "rlk_rd_pa1_fo",
+   "item": "rlk:raiden/p3/pa1_fo",
+   "scale": 1
+  },
+  {
+   "name": "pa1_ha",
+   "uuid": "524c4b4d-5242-4100-8000-00000000002b",
+   "tag": "rlk_rd_pa1_ha",
+   "item": "rlk:raiden/p3/pa1_ha_rest",
+   "scale": 1,
+   "states": [
+    "rest",
+    "grip",
+    "palm"
+   ]
+  },
+  {
+   "name": "pa2_up",
+   "uuid": "524c4b4d-5242-4100-8000-00000000002c",
+   "tag": "rlk_rd_pa2_up",
+   "item": "rlk:raiden/p3/pa2_up",
+   "scale": 1
+  },
+  {
+   "name": "pa2_fo",
+   "uuid": "524c4b4d-5242-4100-8000-00000000002d",
+   "tag": "rlk_rd_pa2_fo",
+   "item": "rlk:raiden/p3/pa2_fo",
+   "scale": 1
+  },
+  {
+   "name": "pa2_ha",
+   "uuid": "524c4b4d-5242-4100-8000-00000000002e",
+   "tag": "rlk_rd_pa2_ha",
+   "item": "rlk:raiden/p3/pa2_ha_rest",
+   "scale": 1,
+   "states": [
+    "rest",
+    "grip",
+    "palm"
+   ]
+  },
+  {
+   "name": "pa3_up",
+   "uuid": "524c4b4d-5242-4100-8000-00000000002f",
+   "tag": "rlk_rd_pa3_up",
+   "item": "rlk:raiden/p3/pa3_up",
+   "scale": 1
+  },
+  {
+   "name": "pa3_fo",
+   "uuid": "524c4b4d-5242-4100-8000-000000000030",
+   "tag": "rlk_rd_pa3_fo",
+   "item": "rlk:raiden/p3/pa3_fo",
+   "scale": 1
+  },
+  {
+   "name": "pa3_ha",
+   "uuid": "524c4b4d-5242-4100-8000-000000000031",
+   "tag": "rlk_rd_pa3_ha",
+   "item": "rlk:raiden/p3/pa3_ha_grip",
+   "scale": 1,
+   "states": [
+    "rest",
+    "grip",
+    "palm"
+   ]
+  },
+  {
+   "name": "blade",
+   "uuid": "524c4b4d-5242-4100-8000-000000000032",
+   "tag": "rlk_rd_blade",
+   "item": "rlk:raiden/p3/blade",
+   "scale": 3
+  },
+  {
+   "name": "v_h",
+   "uuid": "524c4b4d-5242-4100-8000-000000000033",
+   "tag": "rlk_rd_v_h",
+   "item": "rlk:raiden/volt/off",
+   "scale": 1
+  },
+  {
+   "name": "v_b",
+   "uuid": "524c4b4d-5242-4100-8000-000000000034",
+   "tag": "rlk_rd_v_b",
+   "item": "rlk:raiden/volt/off",
+   "scale": 4,
+   "rides": "blade"
+  }
+ ],
+ "shadow": {
+  "uuid": "524c4b4d-5242-4100-8000-000000000040",
+  "tag": "rlk_rd_shadow"
+ },
+ "calls": [
+  "arm/clear",
+  "arm/h1",
+  "arm/h2",
+  "arm/h3",
+  "arm/h4l",
+  "arm/h4r",
+  "follow_now",
+  "hand/a1/off",
+  "hand/a2/off",
+  "hand/a3/off",
+  "hand/l/off",
+  "hide",
+  "init",
+  "kill",
+  "lead",
+  "outline",
+  "play/hang_a1",
+  "play/hang_a2",
+  "play/hang_a3",
+  "play/hang_l",
+  "play/p3_arrive",
+  "play/p3_bare",
+  "play/p3_catch",
+  "play/p3_catch_open",
+  "play/p3_caught",
+  "play/p3_down",
+  "play/p3_empty",
+  "play/p3_empty_open",
+  "play/p3_fade1",
+  "play/p3_fade2",
+  "play/p3_fade3",
+  "play/p3_fade4",
+  "play/p3_fade5",
+  "play/p3_fade_in",
+  "play/p3_five",
+  "play/p3_five_open",
+  "play/p3_flinch",
+  "play/p3_grog",
+  "play/p3_grog_in",
+  "play/p3_grog_out",
+  "play/p3_hide2_a",
+  "play/p3_hide2_b",
+  "play/p3_hide2_c",
+  "play/p3_hide_a",
+  "play/p3_hide_b",
+  "play/p3_hide_c",
+  "play/p3_hide_open",
+  "play/p3_idle",
+  "play/p3_kd_fly",
+  "play/p3_last",
+  "play/p3_pass",
+  "play/p3_pass7",
+  "play/p3_pass_open",
+  "play/p3_ready",
+  "play/p3_rift",
+  "play/p3_rift_open",
+  "play/p3_rise",
+  "play/p3_side_l",
+  "play/p3_side_r",
+  "play/p3_stagger",
+  "play/p3_star",
+  "play/p3_star_open",
+  "play/p3_throw",
+  "play/p3_throw_open",
+  "play/p3_walk",
+  "play/p3_walk_b",
+  "spawn",
+  "strip",
+  "tick",
+  "unhide",
+  "uninstall",
+  "volt/v_b/high",
+  "volt/v_b/low",
+  "volt/v_b/off",
+  "volt/v_h/high",
+  "volt/v_h/off"
+ ],
+ "arms": {
+  "h1": {
+   "tag": "rlk_rd_arm_h1",
+   "parts": [
+    "fo",
+    "ha",
+    "blade",
+    "volt"
+   ],
+   "edge": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     [
+      -4.726,
+      0.212,
+      1.584
+     ],
+     [
+      -1.975,
+      -0.134,
+      1.192
+     ]
+    ],
+    [
+     [
+      -4.589,
+      0.334,
+      2.108
+     ],
+     [
+      -1.933,
+      -0.138,
+      1.36
+     ]
+    ],
+    [
+     [
+      -4.705,
+      0.243,
+      1.726
+     ],
+     [
+      -1.973,
+      -0.135,
+      1.243
+     ]
+    ],
+    [
+     [
+      -4.798,
+      0.122,
+      1.257
+     ],
+     [
+      -2.015,
+      -0.144,
+      1.093
+     ]
+    ],
+    [
+     [
+      -4.682,
+      0.186,
+      1.832
+     ],
+     [
+      -1.947,
+      -0.146,
+      1.333
+     ]
+    ],
+    [
+     [
+      -3.752,
+      0.262,
+      3.544
+     ],
+     [
+      -1.432,
+      -0.167,
+      2.036
+     ]
+    ],
+    [
+     [
+      -1.75,
+      0.242,
+      5.014
+     ],
+     [
+      -0.448,
+      -0.206,
+      2.576
+     ]
+    ],
+    [
+     [
+      -0.251,
+      0.114,
+      5.393
+     ],
+     [
+      0.037,
+      -0.34,
+      2.645
+     ]
+    ],
+    [
+     [
+      0.319,
+      0.11,
+      5.256
+     ],
+     [
+      0.126,
+      -0.347,
+      2.5
+     ]
+    ],
+    [
+     [
+      0.084,
+      0.355,
+      4.579
+     ],
+     [
+      -0.012,
+      -0.2,
+      1.836
+     ]
+    ],
+    [
+     [
+      -0.347,
+      0.674,
+      3.31
+     ],
+     [
+      -0.056,
+      0.029,
+      0.601
+     ]
+    ],
+    [
+     [
+      -0.563,
+      0.976,
+      1.724
+     ],
+     [
+      -0.186,
+      0.535,
+      0
+     ]
+    ],
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "h2": {
+   "tag": "rlk_rd_arm_h2",
+   "parts": [
+    "fo",
+    "ha",
+    "blade",
+    "volt"
+   ],
+   "edge": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    [
+     [
+      4.489,
+      -1.481,
+      1.68
+     ],
+     [
+      1.859,
+      -0.609,
+      1.275
+     ]
+    ],
+    [
+     [
+      4.275,
+      -1.225,
+      2.413
+     ],
+     [
+      1.722,
+      -0.534,
+      1.494
+     ]
+    ],
+    [
+     [
+      4.145,
+      -0.943,
+      2.858
+     ],
+     [
+      1.645,
+      -0.49,
+      1.681
+     ]
+    ],
+    [
+     [
+      3.54,
+      0.311,
+      3.762
+     ],
+     [
+      1.335,
+      -0.17,
+      2.105
+     ]
+    ],
+    [
+     [
+      1.802,
+      2.303,
+      4.17
+     ],
+     [
+      0.592,
+      0.514,
+      2.388
+     ]
+    ],
+    [
+     [
+      0.669,
+      3.281,
+      3.64
+     ],
+     [
+      0.187,
+      0.888,
+      2.268
+     ]
+    ],
+    [
+     [
+      0.282,
+      3.553,
+      3.186
+     ],
+     [
+      0.045,
+      1.011,
+      2.036
+     ]
+    ],
+    [
+     [
+      0.429,
+      3.43,
+      2.748
+     ],
+     [
+      0.14,
+      0.977,
+      1.428
+     ]
+    ],
+    [
+     [
+      0.616,
+      2.959,
+      2.142
+     ],
+     [
+      0.153,
+      0.847,
+      0.364
+     ]
+    ],
+    [
+     [
+      0.656,
+      2.464,
+      1.074
+     ],
+     [
+      0.355,
+      1.597,
+      0
+     ]
+    ],
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "h3": {
+   "tag": "rlk_rd_arm_h3",
+   "parts": [
+    "fo",
+    "ha",
+    "blade",
+    "point"
+   ],
+   "edge": [
+    null,
+    null,
+    null,
+    null,
+    [
+     [
+      -0.2,
+      0,
+      0.6
+     ],
+     [
+      -0.2,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      1.08
+     ],
+     [
+      -0.2,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      1.28
+     ],
+     [
+      -0.2,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      1.3
+     ],
+     [
+      -0.2,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      1.18
+     ],
+     [
+      -0.2,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      1
+     ],
+     [
+      -0.2,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      1.6
+     ],
+     [
+      -0.2,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      2.95
+     ],
+     [
+      -0.2,
+      0,
+      0.15
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      4.25
+     ],
+     [
+      -0.2,
+      0,
+      1.45
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      4.3
+     ],
+     [
+      -0.2,
+      0,
+      1.5
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      4.3
+     ],
+     [
+      -0.2,
+      0,
+      1.5
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      4.28
+     ],
+     [
+      -0.2,
+      0,
+      1.48
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      3.95
+     ],
+     [
+      -0.2,
+      0,
+      1.15
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      3.1
+     ],
+     [
+      -0.2,
+      0,
+      0.3
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      2.1
+     ],
+     [
+      -0.2,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      1.15
+     ],
+     [
+      -0.2,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      -0.2,
+      0,
+      0.45
+     ],
+     [
+      -0.2,
+      0,
+      0
+     ]
+    ],
+    null,
+    null
+   ]
+  },
+  "h4r": {
+   "tag": "rlk_rd_arm_h4r",
+   "parts": [
+    "fo",
+    "ha",
+    "volt"
+   ]
+  },
+  "h4l": {
+   "tag": "rlk_rd_arm_h4l",
+   "parts": [
+    "fo",
+    "ha",
+    "volt"
+   ]
+  }
+ },
+ "clips": {
+  "p3_idle": {
+   "id": 58,
+   "len": 56,
+   "loop": [
+    0,
+    56
+   ],
+   "events": {},
+   "f0": 5,
+   "lead": 5,
+   "keys": 147,
+   "avg": 2.4,
+   "max": 32,
+   "joint": 0.021,
+   "chord": 0,
+   "error": 0.037
+  },
+  "p3_walk": {
+   "id": 59,
+   "len": 14,
+   "loop": [
+    0,
+    14
+   ],
+   "events": {
+    "step1": 0,
+    "step2": 7
+   },
+   "f0": 5,
+   "lead": 5,
+   "keys": 251,
+   "avg": 13.3,
+   "max": 32,
+   "joint": 0.022,
+   "chord": 0,
+   "error": 0.04
+  },
+  "p3_walk_b": {
+   "id": 60,
+   "len": 14,
+   "loop": [
+    0,
+    14
+   ],
+   "events": {
+    "step1": 0,
+    "step2": 7
+   },
+   "f0": 5,
+   "lead": 5,
+   "keys": 238,
+   "avg": 12.6,
+   "max": 32,
+   "joint": 0.02,
+   "chord": 0,
+   "error": 0.031
+  },
+  "p3_side_l": {
+   "id": 61,
+   "len": 14,
+   "loop": [
+    0,
+    14
+   ],
+   "events": {
+    "step1": 0,
+    "step2": 7
+   },
+   "f0": 5,
+   "lead": 5,
+   "keys": 302,
+   "avg": 15.9,
+   "max": 32,
+   "joint": 0.024,
+   "chord": 0,
+   "error": 0.037
+  },
+  "p3_side_r": {
+   "id": 62,
+   "len": 14,
+   "loop": [
+    0,
+    14
+   ],
+   "events": {
+    "step1": 0,
+    "step2": 7
+   },
+   "f0": 5,
+   "lead": 5,
+   "keys": 304,
+   "avg": 16.1,
+   "max": 32,
+   "joint": 0.022,
+   "chord": 0,
+   "error": 0.026
+  },
+  "p3_arrive": {
+   "id": 63,
+   "len": 14,
+   "loop": null,
+   "events": {},
+   "f0": 3,
+   "keys": 248,
+   "avg": 16.6,
+   "max": 32,
+   "joint": 0.018,
+   "chord": 0,
+   "error": 0.033
+  },
+  "p3_ready": {
+   "id": 64,
+   "len": 40,
+   "loop": null,
+   "events": {
+    "let1": 10,
+    "let2": 16,
+    "let3": 22,
+    "let4": 28,
+    "go": 38
+   },
+   "f0": 3,
+   "keys": 449,
+   "avg": 11,
+   "max": 32,
+   "joint": 0.022,
+   "chord": 0.01,
+   "error": 0.032
+  },
+  "p3_pass": {
+   "id": 65,
+   "len": 70,
+   "loop": null,
+   "events": {
+    "s1": 11,
+    "h1": 18,
+    "s2": 21,
+    "h2": 28,
+    "s3": 30,
+    "h3": 37,
+    "s4": 38,
+    "h4": 45,
+    "h5": 52,
+    "end": 58
+   },
+   "f0": 3,
+   "keys": 1775,
+   "avg": 25.1,
+   "max": 33,
+   "joint": 0.025,
+   "chord": 0.728,
+   "error": 0.037
+  },
+  "p3_pass7": {
+   "id": 66,
+   "len": 78,
+   "loop": null,
+   "events": {
+    "s1": 11,
+    "h1": 18,
+    "s2": 20,
+    "h2": 27,
+    "s3": 28,
+    "h3": 35,
+    "h4": 42,
+    "h5": 48,
+    "h6": 54,
+    "h7": 60,
+    "end": 66
+   },
+   "f0": 3,
+   "keys": 2043,
+   "avg": 26,
+   "max": 33,
+   "joint": 0.023,
+   "chord": 0.801,
+   "error": 0.044
+  },
+  "p3_pass_open": {
+   "id": 67,
+   "len": 46,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "back": 36
+   },
+   "f0": 3,
+   "keys": 896,
+   "avg": 19.1,
+   "max": 32,
+   "joint": 0.031,
+   "chord": 0.08,
+   "error": 0.034
+  },
+  "p3_empty": {
+   "id": 68,
+   "len": 74,
+   "loop": null,
+   "events": {
+    "s1": 9,
+    "h1": 16,
+    "v2": 18,
+    "h2": 30,
+    "s3": 35,
+    "h3": 42,
+    "v4": 44,
+    "h4": 56,
+    "end": 62
+   },
+   "f0": 3,
+   "keys": 1721,
+   "avg": 23,
+   "max": 33,
+   "joint": 0.026,
+   "chord": 0.148,
+   "error": 0.035
+  },
+  "p3_empty_open": {
+   "id": 69,
+   "len": 46,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "back": 36
+   },
+   "f0": 3,
+   "keys": 771,
+   "avg": 16.4,
+   "max": 32,
+   "joint": 0.027,
+   "chord": 0.07,
+   "error": 0.041
+  },
+  "p3_throw": {
+   "id": 70,
+   "len": 80,
+   "loop": null,
+   "events": {
+    "s1": 11,
+    "h1": 18,
+    "s2": 25,
+    "h2": 32,
+    "s3": 43,
+    "h3": 50,
+    "s4": 55,
+    "h4": 62,
+    "end": 68,
+    "th1": 13,
+    "b1": 15,
+    "a1": 20,
+    "fall": 28,
+    "b2": 34,
+    "a2": 39,
+    "th2": 45,
+    "b3": 47,
+    "a3": 52
+   },
+   "f0": 3,
+   "hidden": [
+    [
+     16,
+     19
+    ],
+    [
+     35,
+     38
+    ],
+    [
+     48,
+     51
+    ]
+   ],
+   "keys": 1775,
+   "avg": 22,
+   "max": 33,
+   "joint": 0.021,
+   "chord": 0.179,
+   "error": 0.033
+  },
+  "p3_throw_open": {
+   "id": 71,
+   "len": 46,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "back": 36
+   },
+   "f0": 3,
+   "keys": 852,
+   "avg": 18.1,
+   "max": 32,
+   "joint": 0.027,
+   "chord": 0.077,
+   "error": 0.04
+  },
+  "p3_rift": {
+   "id": 72,
+   "len": 72,
+   "loop": null,
+   "events": {
+    "s1": 13,
+    "h1": 20,
+    "s2": 23,
+    "h2": 30,
+    "s3": 33,
+    "h3": 40,
+    "v4": 42,
+    "h4": 54,
+    "end": 60,
+    "o1": 8,
+    "o2": 18,
+    "o3": 28
+   },
+   "f0": 3,
+   "keys": 1054,
+   "avg": 14.5,
+   "max": 33,
+   "joint": 0.023,
+   "chord": 0.199,
+   "error": 0.037
+  },
+  "p3_rift_open": {
+   "id": 73,
+   "len": 60,
+   "loop": null,
+   "events": {
+    "drag": 3,
+    "out": 5,
+    "open": 10,
+    "back": 50
+   },
+   "f0": 3,
+   "keys": 796,
+   "avg": 13.1,
+   "max": 32,
+   "joint": 0.026,
+   "chord": 0.071,
+   "error": 0.031
+  },
+  "p3_hide_a": {
+   "id": 74,
+   "len": 59,
+   "loop": null,
+   "events": {
+    "s1": 7,
+    "h1": 14,
+    "s2": 15,
+    "h2": 22,
+    "s3": 34,
+    "h3": 41,
+    "end": 47,
+    "hide": 27,
+    "show": 33
+   },
+   "f0": 3,
+   "keys": 1476,
+   "avg": 24.7,
+   "max": 33,
+   "joint": 0.024,
+   "chord": 0.278,
+   "error": 0.038
+  },
+  "p3_hide_b": {
+   "id": 75,
+   "len": 68,
+   "loop": null,
+   "events": {
+    "s1": 7,
+    "h1": 14,
+    "s2": 15,
+    "h2": 22,
+    "s3": 43,
+    "h3": 50,
+    "end": 56,
+    "hide": 27,
+    "show": 42
+   },
+   "f0": 3,
+   "keys": 1563,
+   "avg": 22.7,
+   "max": 33,
+   "joint": 0.025,
+   "chord": 0.282,
+   "error": 0.034
+  },
+  "p3_hide_c": {
+   "id": 76,
+   "len": 76,
+   "loop": null,
+   "events": {
+    "s1": 7,
+    "h1": 14,
+    "s2": 15,
+    "h2": 22,
+    "s3": 51,
+    "h3": 58,
+    "end": 64,
+    "hide": 27,
+    "show": 50
+   },
+   "f0": 3,
+   "keys": 1747,
+   "avg": 22.7,
+   "max": 33,
+   "joint": 0.022,
+   "chord": 0.249,
+   "error": 0.034
+  },
+  "p3_hide2_a": {
+   "id": 77,
+   "len": 66,
+   "loop": null,
+   "events": {
+    "s1": 7,
+    "h1": 14,
+    "s2": 15,
+    "h2": 22,
+    "s3": 34,
+    "h3": 41,
+    "h4": 48,
+    "end": 54,
+    "hide": 27,
+    "show": 33
+   },
+   "f0": 3,
+   "keys": 1627,
+   "avg": 24.4,
+   "max": 33,
+   "joint": 0.022,
+   "chord": 0.331,
+   "error": 0.034
+  },
+  "p3_hide2_b": {
+   "id": 78,
+   "len": 75,
+   "loop": null,
+   "events": {
+    "s1": 7,
+    "h1": 14,
+    "s2": 15,
+    "h2": 22,
+    "s3": 43,
+    "h3": 50,
+    "h4": 57,
+    "end": 63,
+    "hide": 27,
+    "show": 42
+   },
+   "f0": 3,
+   "keys": 1807,
+   "avg": 23.8,
+   "max": 33,
+   "joint": 0.025,
+   "chord": 0.306,
+   "error": 0.039
+  },
+  "p3_hide2_c": {
+   "id": 79,
+   "len": 83,
+   "loop": null,
+   "events": {
+    "s1": 7,
+    "h1": 14,
+    "s2": 15,
+    "h2": 22,
+    "s3": 51,
+    "h3": 58,
+    "h4": 65,
+    "end": 71,
+    "hide": 27,
+    "show": 50
+   },
+   "f0": 3,
+   "keys": 1912,
+   "avg": 22.8,
+   "max": 33,
+   "joint": 0.023,
+   "chord": 0.249,
+   "error": 0.034
+  },
+  "p3_hide_open": {
+   "id": 80,
+   "len": 42,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "back": 32
+   },
+   "f0": 3,
+   "keys": 1025,
+   "avg": 23.9,
+   "max": 32,
+   "joint": 0.023,
+   "chord": 0.177,
+   "error": 0.032
+  },
+  "p3_catch": {
+   "id": 81,
+   "len": 56,
+   "loop": null,
+   "events": {
+    "s1": 31,
+    "h1": 38,
+    "end": 44,
+    "palm": 11,
+    "palme": 26
+   },
+   "f0": 3,
+   "keys": 927,
+   "avg": 16.3,
+   "max": 33,
+   "joint": 0.02,
+   "chord": 0.339,
+   "error": 0.033
+  },
+  "p3_caught": {
+   "id": 82,
+   "len": 36,
+   "loop": null,
+   "events": {
+    "s1": 9,
+    "h1": 16,
+    "end": 22,
+    "grab": 0,
+    "free": 18
+   },
+   "f0": 3,
+   "keys": 851,
+   "avg": 23.1,
+   "max": 33,
+   "joint": 0.023,
+   "chord": 0.186,
+   "error": 0.036
+  },
+  "p3_catch_open": {
+   "id": 83,
+   "len": 46,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "back": 36
+   },
+   "f0": 3,
+   "keys": 889,
+   "avg": 18.9,
+   "max": 32,
+   "joint": 0.023,
+   "chord": 0.018,
+   "error": 0.037
+  },
+  "p3_five": {
+   "id": 84,
+   "len": 98,
+   "loop": null,
+   "events": {
+    "s1": 69,
+    "h1": 76,
+    "end": 84,
+    "b1": 1,
+    "a1": 6,
+    "g1": 14,
+    "g2": 20,
+    "g3": 26,
+    "g4": 32,
+    "g5": 38,
+    "pillar": 39,
+    "still": 56,
+    "swing": 66
+   },
+   "f0": 1,
+   "hidden": [
+    [
+     2,
+     5
+    ]
+   ],
+   "keys": 1727,
+   "avg": 17.5,
+   "max": 32,
+   "joint": 0.025,
+   "chord": 0.391,
+   "error": 0.034
+  },
+  "p3_five_open": {
+   "id": 85,
+   "len": 72,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "down": 14,
+    "loop": 34,
+    "back": 62
+   },
+   "f0": 3,
+   "keys": 861,
+   "avg": 11.8,
+   "max": 32,
+   "joint": 0.026,
+   "chord": 0.065,
+   "error": 0.032
+  },
+  "p3_star": {
+   "id": 86,
+   "len": 98,
+   "loop": null,
+   "events": {
+    "s1": 9,
+    "h1": 16,
+    "s2": 23,
+    "h2": 30,
+    "s3": 36,
+    "h3": 43,
+    "s4": 48,
+    "h4": 55,
+    "s5": 59,
+    "h5": 66,
+    "v6": 68,
+    "h6": 80,
+    "end": 88,
+    "b1": 17,
+    "b2": 31,
+    "b3": 44,
+    "b4": 56,
+    "b5": 67,
+    "a1": 20,
+    "a2": 34,
+    "a3": 47,
+    "a4": 59,
+    "a5": 70,
+    "plant": 78
+   },
+   "f0": 3,
+   "hidden": [
+    [
+     18,
+     19
+    ],
+    [
+     32,
+     33
+    ],
+    [
+     45,
+     46
+    ],
+    [
+     57,
+     58
+    ],
+    [
+     68,
+     69
+    ]
+   ],
+   "keys": 2259,
+   "avg": 22.9,
+   "max": 33,
+   "joint": 0.021,
+   "chord": 0.222,
+   "error": 0.038
+  },
+  "p3_star_open": {
+   "id": 87,
+   "len": 46,
+   "loop": null,
+   "events": {
+    "open": 2,
+    "back": 36
+   },
+   "f0": 3,
+   "keys": 959,
+   "avg": 20.4,
+   "max": 32,
+   "joint": 0.028,
+   "chord": 0.106,
+   "error": 0.038
+  },
+  "p3_fade_in": {
+   "id": 88,
+   "len": 24,
+   "loop": null,
+   "events": {
+    "still": 14
+   },
+   "f0": 3,
+   "keys": 251,
+   "avg": 10.1,
+   "max": 32,
+   "joint": 0.017,
+   "chord": 0.014,
+   "error": 0.028
+  },
+  "p3_fade1": {
+   "id": 89,
+   "len": 88,
+   "loop": null,
+   "events": {
+    "s1": 13,
+    "s2": 22,
+    "s3": 31,
+    "s4": 40,
+    "s5": 49,
+    "h1": 20,
+    "h2": 29,
+    "h3": 38,
+    "h4": 47,
+    "h5": 56,
+    "drop": 60,
+    "back": 84
+   },
+   "f0": 3,
+   "hang": "play/hang_a1",
+   "keys": 2050,
+   "avg": 23.1,
+   "max": 34,
+   "joint": 0.024,
+   "chord": 0.672,
+   "error": 0.037
+  },
+  "p3_fade2": {
+   "id": 90,
+   "len": 88,
+   "loop": null,
+   "events": {
+    "s1": 13,
+    "s2": 22,
+    "s3": 31,
+    "s4": 49,
+    "h1": 20,
+    "h2": 29,
+    "h3": 38,
+    "h4": 56,
+    "drop": 60,
+    "back": 84
+   },
+   "f0": 3,
+   "hang": "play/hang_a2",
+   "keys": 1818,
+   "avg": 20.5,
+   "max": 34,
+   "joint": 0.022,
+   "chord": 0.33,
+   "error": 0.029
+  },
+  "p3_fade3": {
+   "id": 91,
+   "len": 88,
+   "loop": null,
+   "events": {
+    "s1": 13,
+    "s2": 31,
+    "s3": 49,
+    "h1": 20,
+    "h2": 38,
+    "h3": 56,
+    "drop": 60,
+    "back": 84
+   },
+   "f0": 3,
+   "hang": "play/hang_a3",
+   "keys": 1570,
+   "avg": 17.7,
+   "max": 34,
+   "joint": 0.025,
+   "chord": 0.31,
+   "error": 0.038
+  },
+  "p3_fade4": {
+   "id": 92,
+   "len": 88,
+   "loop": null,
+   "events": {
+    "s1": 13,
+    "s2": 49,
+    "h1": 20,
+    "h2": 56,
+    "drop": 60,
+    "back": 84
+   },
+   "f0": 3,
+   "hang": "play/hang_l",
+   "keys": 1294,
+   "avg": 14.6,
+   "max": 34,
+   "joint": 0.018,
+   "chord": 0.165,
+   "error": 0.036
+  },
+  "p3_fade5": {
+   "id": 93,
+   "len": 88,
+   "loop": null,
+   "events": {
+    "s1": 49,
+    "h1": 56,
+    "wind": 44,
+    "end": 62
+   },
+   "f0": 3,
+   "keys": 661,
+   "avg": 7.4,
+   "max": 33,
+   "joint": 0.013,
+   "chord": 0.284,
+   "error": 0.041
+  },
+  "p3_last": {
+   "id": 94,
+   "len": 40,
+   "loop": null,
+   "events": {
+    "fly": 0,
+    "stick": 10,
+    "split": 14,
+    "bare": 24
+   },
+   "f0": 3,
+   "keys": 453,
+   "avg": 11.1,
+   "max": 32,
+   "joint": 0,
+   "chord": 0.096,
+   "error": 0.031
+  },
+  "p3_bare": {
+   "id": 95,
+   "len": 56,
+   "loop": [
+    0,
+    56
+   ],
+   "events": {},
+   "f0": 5,
+   "lead": 5,
+   "keys": 89,
+   "avg": 1.5,
+   "max": 32,
+   "joint": 0,
+   "chord": 0,
+   "error": 0.031
+  },
+  "p3_flinch": {
+   "id": 96,
+   "len": 10,
+   "loop": null,
+   "events": {},
+   "f0": 3,
+   "keys": 236,
+   "avg": 21.5,
+   "max": 32,
+   "joint": 0.016,
+   "chord": 0.022,
+   "error": 0.028
+  },
+  "p3_stagger": {
+   "id": 97,
+   "len": 14,
+   "loop": null,
+   "events": {},
+   "f0": 3,
+   "keys": 325,
+   "avg": 21.7,
+   "max": 32,
+   "joint": 0.015,
+   "chord": 0.009,
+   "error": 0.027
+  },
+  "p3_kd_fly": {
+   "id": 98,
+   "len": 26,
+   "loop": null,
+   "events": {
+    "off": 2,
+    "land": 11,
+    "still": 25
+   },
+   "f0": 3,
+   "keys": 502,
+   "avg": 18.6,
+   "max": 32,
+   "joint": 0.019,
+   "chord": 0.033,
+   "error": 0.027
+  },
+  "p3_down": {
+   "id": 99,
+   "len": 40,
+   "loop": [
+    0,
+    40
+   ],
+   "events": {},
+   "f0": 5,
+   "lead": 5,
+   "keys": 154,
+   "avg": 3.4,
+   "max": 32,
+   "joint": 0.018,
+   "chord": 0,
+   "error": 0.031
+  },
+  "p3_rise": {
+   "id": 100,
+   "len": 20,
+   "loop": null,
+   "events": {},
+   "f0": 3,
+   "keys": 502,
+   "avg": 24,
+   "max": 32,
+   "joint": 0.015,
+   "chord": 0.009,
+   "error": 0.026
+  },
+  "p3_grog_in": {
+   "id": 101,
+   "len": 12,
+   "loop": null,
+   "events": {},
+   "f0": 3,
+   "keys": 277,
+   "avg": 21.4,
+   "max": 32,
+   "joint": 0.004,
+   "chord": 0.086,
+   "error": 0.027
+  },
+  "p3_grog": {
+   "id": 102,
+   "len": 40,
+   "loop": [
+    0,
+    40
+   ],
+   "events": {},
+   "f0": 5,
+   "lead": 5,
+   "keys": 297,
+   "avg": 6.6,
+   "max": 32,
+   "joint": 0.019,
+   "chord": 0,
+   "error": 0.033
+  },
+  "p3_grog_out": {
+   "id": 103,
+   "len": 20,
+   "loop": null,
+   "events": {},
+   "f0": 3,
+   "keys": 409,
+   "avg": 19.5,
+   "max": 32,
+   "joint": 0.021,
+   "chord": 0.038,
+   "error": 0.029
+  }
+ }
+}

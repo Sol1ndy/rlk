@@ -43,7 +43,7 @@ ARENA = 'rd_plane'                # 일심정토: 가운데 280 · 201 · 440, �
 CX, CY, CZ, WALK = 280, 201, 440, 25.0
 HP = 5300                         # 최대 체력
 FLOOR_P1 = 600                    # 1페이즈의 바닥(최대 체력의 천분율)
-PH = {'intro': 0, 'p1': 1, 'death': 11}                     # `#ph rdm`. 3 ~ 10 은 2 · 3페이즈가 쓴다(api2.PH2)
+PH = {'intro': 0, 'p1': 1, 'death': 11}                     # `#ph rdm`. 3 ~ 9 는 2 · 3페이즈가 쓴다(api2.PH2 · api3.PH3)
 HEIGHT = 2.0                      # 몸의 키(칸)
 SPEAR = {'len': 3.2, 'blade': 1.0}                          # 창: 전체 길이, 그 가운데 날. 원점은 자루의 가운데
 
@@ -121,7 +121,7 @@ CLIPS = {
     'grog_in': (12, None, {}),                                  # 균형이 무너진다: 한쪽 무릎을 꿇고 창에 매달린다
     'grog': (40, (0, 40), {}),
     'grog_out': (20, None, {}),
-    'yield': (70, None, {'fly': 4, 'knee': 22, 'look': 40}),    # 싸움의 끝(out.py): 창이 하늘로 튕기고 떨어지지 않는다. 무릎을 짚고 올려다본다
+    'yield': (70, None, {'fly': 4, 'knee': 22, 'look': 40}),    # 싸움의 끝(out.py): 무릎을 짚고 올려다본다. 창은 4틱에 하늘로 튕기지만 3페이즈 뒤의 라이덴은 빈손이라 모듈이 감춘다
 }
 # 이야기의 장면(tools/story)에서만 쓰는 클립: 길이와 사건의 틱은 tools/story/clips/*.json, 동작은 tools/raiden/clips/op_*.mjs
 for _f in ('a', 'de', 'c1', 'c2'):

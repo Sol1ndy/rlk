@@ -1,4 +1,4 @@
-// What the two rigs of 라이덴 have in common (build_raiden_rig.mjs: the first phase, build_raiden_rig2.mjs: the armour): how the way of a part becomes keys, what the screen shows with them, how functions get into the pack.
+// What the three rigs of 라이덴 have in common (build_raiden_rig.mjs: the first phase, build_raiden_rig2.mjs: the armour, build_raiden_rig3.mjs: the five hands): how the way of a part becomes keys, what the screen shows with them, how functions get into the pack.
 // The rules (1) to (6) are told at the head of build_raiden_rig.mjs. No clip and no part is named here.
 import fs from 'node:fs';
 import path from 'node:path';

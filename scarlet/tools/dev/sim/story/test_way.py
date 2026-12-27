@@ -69,7 +69,7 @@ class Run(Way):
     def until_(s, n, keys=''): return s.until(lambda s: False, n, keys)
 
     def play(s, goal, limit=4000, win=False):
-        """goal 까지 사람이 하듯: 흰 방에서 나오고, 채팅의 난이도를 누르고, 장면은 SPACE 를 눌러 건너뛰고, 문 앞에서 SPACE, 사망 화면의 버튼. win 이면 라이덴을 이긴다: 1페이즈는 체력을 바닥까지, 2페이즈는 쉴 때마다 북 하나를 찢는다(시험 번호 79)"""
+        """goal 까지 사람이 하듯: 흰 방에서 나오고, 채팅의 난이도를 누르고, 장면은 SPACE 를 눌러 건너뛰고, 문 앞에서 SPACE, 사망 화면의 버튼. win 이면 라이덴을 이긴다: 1페이즈는 체력을 바닥까지, 2페이즈는 쉴 때마다 북 하나를 찢고(시험 번호 79), 3페이즈는 빈손으로 만들어(86) 한 번 벤다"""
         for _ in range(limit):
             if goal(s): return True
             d, k = s.P('dthP'), ''
@@ -84,6 +84,8 @@ class Run(Way):
             if win and s.fl('#mbLive', 'mb') and not s.fl('#mbCam', 'mb') and s.fl('#ph', 'rdm') == 4:
                 s.set(s.pl, 'curHealth', s.P('maxHealth'))
                 if not s.fl('#pat', 'rdm') and not s.fl('#opn', 'rdm') and s.t % 10 == 0: s.call('rlk:boss/raiden/test', s.ctx(), dict(id=79))
+            if win and s.fl('#mbLive', 'mb') and s.fl('#ph', 'rdm') == 6 and not s.fl('#rdy', 'rdm'): s.call('rlk:boss/raiden/test', s.ctx(), dict(id=86))
+            if win and s.fl('#mbLive', 'mb') and s.fl('#ph', 'rdm') == 8: c = s.ctx(s.tag('rlk_mb_body')[0]); [s.set(k, 'tmp', v) for k, v in (('#dmg', 40), ('#crit', 0), ('#basic', 1), ('#skillDmg', 0), ('#skDown', 0), ('#trueDmg', 0))]; s.call('rlk:combat/apply', c)
             s.tick(k)
         return bool(goal(s))
 
@@ -406,7 +408,7 @@ def gate(W):
     t = s.t; ck('scene e ends in the fight', s.until(lambda s: not s.scene(), 400) and s.fl('#mbLive', 'mb') == 1 and s.fl('#opE') == 1, s.at()); e1 = s.t - t; ck('he fights: free, her body is not there', s.free_() and not s.near('rlk_hr_part'), s.left()); F = snap(s)
     s.set('#setQ', 'tmp', 3); s.until_(5); ck("in the fight vanilla's answer to a click is on again", s.fl('#setQ', 'tmp') == 0, s.fl('#setQ', 'tmp')); s.set(s.pl, 'curHealth', 0); ck('he falls: back before the gate, no talk again', s.play(lambda s: s.P('dthP') == 0 and s.fl('#flSt') == 5, 400) and s.fl('#flSy') == 6 and d2(s.av.pos, (890.5, 0, 114.01)) < .1, s.at()); s.until_(45); ck('she is there again', not s.left(), s.left()); ck("... and vanilla's answer is off again: the link stands in his chat", s.fl('#setQ', 'tmp') >= 599, s.fl('#setQ', 'tmp'))
     ck('the picture stands again', s.until(lambda s: s.fl('#gtN') == 1, 30)); s.tick(); s.tick('j'); ck('the second time straight into the black', s.fl('#opP') == 1 and not s.scene(), s.at()); s.play(lambda s: s.scene() == 'e', 300); t = s.t; s.until(lambda s: not s.scene(), 400); ck('of scene e only the end', s.t - t < e1 * .7 and s.fl('#mbLive', 'mb') == 1, (s.t - t, e1))
-    s = back(F); n = len(s.op); ck('the fifth drum is torn and she kneels: the screen goes dark, he stands before the gate, the vortex still turns', s.play(lambda s: s.fl('#flSy') == 8 and not s.fl('#opP'), 1600, win=True) and d2(s.av.pos, (890.5, 0, 114.01)) < .1 and s.fl('#mbOn', 'mb') == 0, (s.at(), s.av.pos)); t = s.t
+    s = back(F); n = len(s.op); ck('the fifth drum, the third phase, the last blow, she kneels: the screen goes dark, he stands before the gate, the vortex still turns', s.play(lambda s: s.fl('#flSy') == 8 and not s.fl('#opP'), 1600, win=True) and d2(s.av.pos, (890.5, 0, 114.01)) < .1 and s.fl('#mbOn', 'mb') == 0, (s.at(), s.av.pos)); t = s.t
     ck('about two seconds after the black the way opens', s.until(lambda s: s.fl('#flSy') == 9, 80) and 40 <= s.t - t <= 50 and s.until(lambda s: not wall(s, 5), 5), (s.t - t, s.at())); ck('she is not there any more, he is free', not s.left() and s.free_(), s.left()); c = s.st['rlk:flow']['cp']; ck('the checkpoint is the entrance of the last arena', (c['x'], c['z']) == (880.5, 42.5), c)
     ck('every far move was under a full cover', not s.bare(), s.bare()); s.call('rlk:flow/go', s.ctx(), dict(x=880.5, y=201, z=42.5, yaw=180, pitch=0)); s.until_(20); w = Walk(s); ck("the last arena takes him as before: 홍련's fight", (w.to(880.5, 26, 1., 200) or 1) and s.until(lambda s: s.fl('#spOn', 'mb') == 1 or s.fl('#mbLive', 'mb') == 1, 80) and s.fl('#flBs') == 0 and s.fl('#flSt') == 6, (s.at(), s.av.pos)); ck('gate: no error', *s.clean())
 

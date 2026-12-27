@@ -1,0 +1,8 @@
+# 패턴 52 사라지는 박자 2: 39틱
+function rlk:boss/raiden/core/dist
+execute rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t40] ~ ~ ~ ~ ~
+scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t40] rdm 6
+execute as @e[type=minecraft:text_display,tag=rlk_rd_t39] run data modify entity @s {} merge from entity @s data.a
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_sw","rlk_rd_f3","rlk_rd_new","rlk_rd_t41","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:79b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-2.8011f,1.3118f,1.6609f],left_rotation:[0.1184f,0.5105f,0.8442f,-0.1129f],scale:[0.4686f,0.1639f,1f],right_rotation:[0f,0f,-0.6507f,0.7593f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p3",color:"white"}]},start_interpolation:0,interpolation_duration:3,text_opacity:26b,PortalCooldown:44}}}
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_sw","rlk_rd_f3","rlk_rd_new","rlk_rd_t41","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:73b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-3.1085f,1.5086f,1.4132f],left_rotation:[0.1092f,0.4212f,0.8988f,-0.0534f],scale:[0.4535f,0.1349f,1f],right_rotation:[0f,0f,-0.6642f,0.7475f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p3",color:"white"}]},start_interpolation:0,interpolation_duration:3,text_opacity:26b,PortalCooldown:44}}}
+function rlk:boss/raiden/fx/e/p3/trail

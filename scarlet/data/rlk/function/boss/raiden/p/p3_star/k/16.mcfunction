@@ -1,0 +1,17 @@
+# 패턴 45 다섯 줄의 별: 16틱
+execute rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t17] ~ ~ ~ ~ ~
+scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t17] rdm 6
+execute as @e[type=minecraft:text_display,tag=rlk_rd_t16] run data modify entity @s {} merge from entity @s data.a
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_sw","rlk_rd_f3","rlk_rd_fv","rlk_rd_b16","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[-2.9419f,1.4687f,1.0971f],left_rotation:[0.7221f,-0.2696f,0.321f,0.5504f],scale:[0.9764f,0.9764f,0.9764f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/edge"}},data:{w:2,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_sw","rlk_rd_f3","rlk_rd_fv","rlk_rd_b16","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[-1.384f,1.3664f,2.3848f],left_rotation:[0.9078f,-0.1061f,0.2359f,0.3302f],scale:[0.8746f,0.8746f,0.8746f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/edge"}},data:{w:2,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_sw","rlk_rd_f3","rlk_rd_fv","rlk_rd_b16","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[0.4626f,1.3782f,3.1486f],left_rotation:[-0.3051f,-0.1556f,-0.0751f,0.9365f],scale:[0.9457f,0.9457f,0.9457f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/edge"}},data:{w:2,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b16] ~ ~ ~ ~ ~
+function rlk:boss/raiden/fx/e/p3/trail
+execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb at @s rotated as @s run function rlk:boss/raiden/fx/p/streak with storage rlk:rdm dash
+execute at @s rotated as @s rotated ~ 0 positioned ^0 ^0 ^1.6 at @e[tag=rlk_body,limit=1,distance=..1.2] positioned ~ ~1.15 ~ rotated as @s rotated ~ 0 run function rlk:boss/raiden/fx/p/slash {a:-4}
+execute at @s rotated as @s rotated ~ 0 positioned ^0 ^0 ^1.6 unless entity @e[tag=rlk_body,limit=1,distance=..1.2] positioned ~ ~1.15 ~ run function rlk:boss/raiden/fx/p/slash {a:-4}
+execute at @s rotated as @s rotated ~ 0 positioned ^0.52 ^1.26 ^1.38 run function rlk:boss/raiden/fx/snd/zap
+execute at @s rotated as @s rotated ~ 0 positioned ^0.52 ^0.95 ^1.38 run function rlk:boss/raiden/fx/p/arc {r:7}
+execute at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ rotated as @s rotated ~ 0 run function rlk:boss/raiden/fx/p3/trace {i:0}
+execute at @e[tag=rlk_body,limit=1] positioned ~ 201 ~ rotated as @s rotated ~ 0 run function rlk:boss/raiden/fx/snd/p3/trace
+function rlk:boss/raiden/rig3/volt/v_h/off

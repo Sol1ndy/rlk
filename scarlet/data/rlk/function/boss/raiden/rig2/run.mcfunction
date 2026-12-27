@@ -3,3 +3,4 @@
 execute if score @s rdRigC matches 40..45 run return run function rlk:boss/raiden/rig2/d/40_45
 execute if score @s rdRigC matches 46..51 run return run function rlk:boss/raiden/rig2/d/46_51
 execute if score @s rdRigC matches 52..57 run return run function rlk:boss/raiden/rig2/d/52_57
+execute if score @s rdRigC matches 104 run return run function rlk:boss/raiden/rig2/c/p2_out/run

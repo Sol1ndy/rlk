@@ -2,10 +2,11 @@
 """라이덴의 효과와 소리(모듈 boss/raiden 의 fx/**)를 만든다. 이름 · 매크로 값 · 소리는 `tools/mboss_raiden/api.py` 8장의 약속이다.
 번개는 `tools/raiden_fx/`(paint 가닥을 텍셀로 · bolts 번개마다의 그림과 모델과 명령 · sounds 계약의 표에서 바꾼 소리), 창이 지나온 자리를 놓는 일은 `tools/mboss_raiden/trail.py` 에 있다.
 2페이즈의 것(p2/**, snd/p2/**: 약속은 `api2.py` 9장)은 `tools/raiden_fx/p2.py`, 언월도와 큰 손이 지나온 자리는 `tools/mboss_raiden/trail2.py` 에 있다.
+3페이즈의 것(p3/**, snd/p3/**, 갑주가 벗겨지는 장면의 out/**, snd/out/**: 약속은 `api3.py` 의 FX3 · SOUNDS3 · FX_OUT · SOUNDS_OUT)은 `tools/raiden_fx/p3.py`, 큰 칼과 빈손이 지나온 자리는 `tools/mboss_raiden/trail3.py` 에 있다.
 
 쓰는 것 (여기의 것만 지우고 다시 쓴다)
-  데이터팩    data/rlk/function/boss/raiden/fx/{p,snd,e}/** 와 fx/clear
-  리소스팩    assets/rlk/font/{mboss_rd,mboss_rd_p2}.json, assets/rlk/textures/font/mboss_rd/{trail,water,trail2}.png: 창이 지나온 자리의 그림, 물의 그림, 언월도와 큰 손이 지나온 자리의 그림
+  데이터팩    data/rlk/function/boss/raiden/fx/{p,p2,p3,out,snd,e}/** 와 fx/clear
+  리소스팩    assets/rlk/font/{mboss_rd,mboss_rd_p2,mboss_rd_p3}.json, assets/rlk/textures/font/mboss_rd/{trail,water,trail2,trail3}.png: 창이 지나온 자리의 그림, 물의 그림, 언월도와 큰 손이, 큰 칼이 지나온 자리의 그림
               assets/rlk/{items,models/item,textures}/mboss_rd/**: 번개의 아이템 정의 · 모델 · 그림. assets/minecraft/atlases/items.json 에는 제 그림의 줄만 넣고 뺀다
 
 - 싸움터(일심정토)의 바닥은 단단한 바닥에 얕게 깔린 물이다(바닥 위 .02칸). 딛고 찍고 긁고 떨어질 때 이는 것은 모두 물이다: 물 위에 눕는 가는 물결, 옆에서 본 튀는 물(둘은 글꼴의 그림),
@@ -13,7 +14,7 @@
 - 물건으로 만든다: 물방울과 불티는 바닐라 블록을 아주 작게 줄인 item_display 하나씩이고, 포물선으로 날아 떨어진다. 스스로 빛나는 것은 불티뿐이다. 입자는 쓰지 않는다(어두운 하늘 아래에서 물보다 어둡다).
 - 번개는 아이템 하나가 한 장이다: 가지 모양은 엔티티마다 다르고 스스로 튀며(아이템 정의의 compass), 나이는 아이템의 개수로 넘긴다(한 번에 명령 하나).
 - 한 번에 큰 것은 막은 자리의 불티 8개까지, 모두 합쳐 60개쯤을 넘지 않는다.
-- 시계는 fx/e/world 하나다: 효과가 있는 동안만 1틱 schedule 로 저를 다시 부르고, 세계가 멈춘 틱(#btHold cb)에는 쉰다. 남은 틱은 엔티티의 점수(모듈의 점수판)로 세고, 각 조각이 갈 자리는 조각의 data 에 적혀 있다.
+- 시계는 fx/e/world 하나다(3페이즈가 오프닝에서 가져온 글꼴의 그림에만 fx/e/p3/clock 이 더 있다): 효과가 있는 동안만 1틱 schedule 로 저를 다시 부르고, 세계가 멈춘 틱(#btHold cb)에는 쉰다. 남은 틱은 엔티티의 점수(모듈의 점수판)로 세고, 각 조각이 갈 자리는 조각의 data 에 적혀 있다.
   두 틱 넘는 움직임은 끝나는 때를 PortalCooldown 에 적는다(퍼펙트 닷지의 느린 화면이 읽는다: player/def/beat/st/left).
 - 새 점수판은 만들지 않는다: 엔티티의 점수는 모듈의 것, 셈에 쓰는 이름은 #rdf… tmp 이다.
 
@@ -34,8 +35,8 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import mboss_lib as L  # noqa: E402
-from mboss_raiden import api, api2, trail as T, trail2 as T2  # noqa: E402
-from raiden_fx import bolts as V, p2 as P2, sounds  # noqa: E402
+from mboss_raiden import api, api2, api3, trail as T, trail2 as T2, trail3 as T3  # noqa: E402
+from raiden_fx import bolts as V, p2 as P2, p3 as P3, sounds  # noqa: E402
 
 FN = f'{api.NS}fx/'
 O, FX, TR, NEW = api.OBJ, api.TAGS['fx'], api.TAGS['trail'], T.NEW
@@ -227,16 +228,18 @@ def functions():
     fx, inner = effects()
     here = sys.modules[__name__]
     fx2, snd2 = P2.effects(here, inner), P2.sounds(here, inner)
-    for table, says in ((fx, api.FX), (fx2, api2.FX2)):
+    fx3, snd3, fxo, sndo = P3.effects(here, inner), P3.sounds(here, inner), P3.out_effects(here, inner), P3.out_sounds(here)
+    for table, says in ((fx, api.FX), (fx2, api2.FX2), (fx3, api3.FX3), (fxo, {k: re.findall(r'\{(\w+)\}', v) for k, v in api3.FX_OUT.items()})):
         assert {k for f in table.values() for ln in f[1] for k in re.findall(r'\$\((\w+)\)', ln)} <= {k for v in says.values() for k in v}
-    out = {f'{d}/{n}': [HEAD, f'# {says}', *body] for d, table in (('p', fx), ('p2', fx2)) for n, (says, body) in table.items()}
+    out = {f'{d}/{n}': [HEAD, f'# {says}', *body] for d, table in (('p', fx), ('p2', fx2), ('p3', fx3), ('out', fxo)) for n, (says, body) in table.items()}
     out.update({f'e/{n}': [HEAD, *([] if b[0].startswith('#') else ['# 안에서만 부른다']), *b] for n, b in {**inner, **engine()}.items()})
     for n, layers in sounds.table(api).items():
         out[f'snd/{n}'] = [HEAD, *[L.sound(*x) for x in layers]]
-    out.update({f'snd/p2/{n}': [HEAD, f'# {api2.SOUNDS2[n]}', *rows] for n, rows in snd2.items()})
+    for d, table, says in (('p2', snd2, api2.SOUNDS2), ('p3', snd3, api3.SOUNDS3), ('out', sndo, api3.SOUNDS_OUT)):
+        out.update({f'snd/{d}/{n}': [HEAD, f'# {says[n]}', *rows] for n, rows in table.items()})
     for i, p in enumerate(api.NOTES, 1):
         out[f'snd/note/{i}'] = [HEAD, '# 이어 막은 음', L.sound('block.note_block.harp', 0.45, p, source='player')]
-    out['clear'] = [HEAD, '# 라이덴의 효과를 모두 지운다: 조각 · 궤적 · 예고의 별. 시계도 멈춘다(새 효과는 저마다 시계를 다시 돌린다)', f'kill @e[tag={FX}]', f'kill @e[type=minecraft:item_display,tag={api.LANCE_TAG}]', f'schedule clear {FN}e/world', 'function rlk:player/def/fx/g/clear_w']
+    out['clear'] = [HEAD, '# 라이덴의 효과를 모두 지운다: 조각 · 궤적 · 예고의 별. 시계도 멈춘다(새 효과는 저마다 시계를 다시 돌린다)', f'kill @e[tag={FX}]', f'kill @e[type=minecraft:item_display,tag={api.LANCE_TAG}]', f'schedule clear {FN}e/world', 'function rlk:player/def/fx/g/clear_w', f'kill @e[tag={P3.LIVE}]', f'schedule clear {P3.FN}clock']
     assert set(api.FX_FIXED) == {'clear'}
     return out
 
@@ -453,10 +456,12 @@ def write_resources(rp):
     glyphs = {'trail': sheet(T.CP, CELL, COLS, paint), 'water': sheet(WCP, WCELL, WCOLS, paint_water)}
     font = {'providers': [{'type': 'space', 'advances': {chr(T.GAP): T.BACKSTEP}}] + [{'type': 'bitmap', 'file': f'rlk:font/{name}/{n}.png', 'ascent': T.PX // 2 - 2, 'height': T.PX, 'chars': chars} for n, (_data, chars) in glyphs.items()]}
     out = {a / f'textures/font/{name}/{n}.png': data for n, (data, _chars) in glyphs.items()} | {a / f'font/{name}.json': json.dumps(font, indent=1) + '\n'}
-    data, chars = sheet(T2.CP2, CELL, COLS, functools.partial(P2.letter, sys.modules[__name__]))      # 2페이즈의 궤적은 제 글꼴을 쓴다: 1페이즈의 글꼴은 그대로다
-    out[a / f'textures/font/{name}/trail2.png'] = data
-    out[a / f'font/{T2.FONT2.split(":")[1]}.json'] = json.dumps({'providers': [font['providers'][0], {**font['providers'][1], 'file': f'rlk:font/{name}/trail2.png', 'chars': chars}]}, indent=1) + '\n'
-    for f, v in V.resources().items():
+    for n, cps, own, letter in (('trail2', T2.CP2, T2.FONT2, P2.letter), ('trail3', T3.CP3, T3.FONT3, P3.letter)):      # 2 · 3페이즈의 궤적은 제 글꼴을 쓴다: 1페이즈의 글꼴은 그대로다
+        data, chars = sheet(cps, CELL, COLS, functools.partial(letter, sys.modules[__name__]))
+        out[a / f'textures/font/{name}/{n}.png'] = data
+        out[a / f'font/{own.split(":")[1]}.json'] = json.dumps({'providers': [font['providers'][0], {**font['providers'][1], 'file': f'rlk:font/{name}/{n}.png', 'chars': chars}]}, indent=1) + '\n'
+    P3.PAGE[0] = a / 'textures/op/place.png'
+    for f, v in {**V.resources(), **P3.resources()}.items():
         out[a / f] = v if isinstance(v, str) else png(v[0], v[1], b''.join(b'\0' + v[2][i:i + 4 * v[0]] for i in range(0, len(v[2]), 4 * v[0])))
     for d in (f'textures/font/{name}', f'textures/{name}', f'models/item/{name}', f'items/{name}'):
         for p in sorted((a / d).rglob('*'), reverse=True):
@@ -478,7 +483,7 @@ def write_resources(rp):
         j['sources'] = rest + mine
         atlas.write_text(json.dumps(j, indent=2), encoding='utf-8')
         new += 1
-    return f'글자 {len(T.CP) + len(WCP)} + {len(T2.CP2)} ({api.FONT}), 번개 그림 {len(V.PICS)} · 모델 {sum(m[1] * m[2] for m in V.MODELS.values())} · 아이템 정의 {len(V.MODELS)} ({V.NS}*), 바뀐 파일 {new}'
+    return f'글자 {len(T.CP) + len(WCP)} + {len(T2.CP2)} + {len(T3.CP3)} ({api.FONT}), 번개 그림 {len(V.PICS)} · 모델 {sum(m[1] * m[2] for m in V.MODELS.values())} · 아이템 정의 {len(V.MODELS)} ({V.NS}*), 바뀐 파일 {new}'
 
 
 def write_functions(dp):

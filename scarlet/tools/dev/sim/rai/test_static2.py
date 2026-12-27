@@ -163,7 +163,7 @@ def code():
         f = todo.pop()
         if f in reach or f not in ALL: continue
         reach.add(f); todo += [g for c in CALLS.get(f, ()) if c.startswith('boss/raiden/') or '$(' in c for g in ([g for g in MINE if g.startswith(c.split('$(')[0])] if '$(' in c else [c])]
-    dead = sorted(f[12:] for f in NEW if f not in reach and not f.startswith((R2, 'boss/raiden/ghost2/', 'boss/raiden/fx/'))); ck('아무도 부르지 않는 함수가 없다(리그 · 허물 · 효과는 뺀다)', not dead, show(dead))
+    dead = sorted(f[12:] for f in NEW if f not in reach and not f.startswith((R2, 'boss/raiden/ghost2/', 'boss/raiden/rig3/', 'boss/raiden/ghost3/', 'boss/raiden/fx/'))); ck('아무도 부르지 않는 함수가 없다(리그 · 허물 · 효과는 뺀다)', not dead, show(dead))
     idle = [x for x in [*(f'fx/p2/{n}' for n in API2.FX2), *(f'fx/snd/p2/{n}' for n in API2.SOUNDS2), *(f'ghost2/{n}' for n in API2.GHOST2), *(f'rig2/play/{c}' for c in API2.CLIPS2), 'rig2/outline', 'rig2/outline_g', 'rig2/follow_now', 'rig2/kill', *(f'rig2/sink/{i}' for i in range(1, 5)), *(f'rig2/model/drum/{s}' for s in API2.MODELS2['drum']), *(f'rig2/model/drums/{s}' for s in API2.MODELS2['drums'])] if f'boss/raiden/{x}' not in reach]; ck('약속한 효과 · 소리 · 허물 · 클립 · 모습이 모두 쓰인다', not idle, show(idle))
     r_, w_ = set(), set()
     for ls in MINE.values():

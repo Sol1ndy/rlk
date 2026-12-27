@@ -2,8 +2,10 @@
 function rlk:boss/raiden/init
 function rlk:boss/raiden/rig/init
 execute if score #ph rdm matches 3..5 run return run function rlk:boss/raiden/p2/reload
-# 갑주를 입은 채 쓰러지는 중이면 부품은 그대로 이어 간다
-execute if score #ph rdm matches 11 if score @s rdRigC matches 40.. run return run function rlk:boss/raiden/rig2/init
+execute if score #ph rdm matches 6..9 run return run function rlk:boss/raiden/p3/reload
+# 갑주를 입었거나 다섯 손인 채 쓰러지는 중이면 부품은 그대로 이어 간다
+execute if score #ph rdm matches 11 if score @s rdRigC matches 40..57 run return run function rlk:boss/raiden/rig2/init
+execute if score #ph rdm matches 11 if score @s rdRigC matches 58.. run return run function rlk:boss/raiden/rig3/init
 function rlk:boss/raiden/rig/spawn
 scoreboard players set #mbNpOwn mb 1
 scoreboard players set #lock rdm 0

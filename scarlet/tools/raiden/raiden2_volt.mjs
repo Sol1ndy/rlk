@@ -18,6 +18,10 @@ export const SCALE = {v_g: 4, v_l: 1, v_r: 1}, LEVELS = ['off', 'low', 'high'], 
 const D = Math.PI / 180, mid = line([[2.3, 0], [2.6, .006], [3, .036], [3.4, .06], [3.8, .075], [4, .063], [4.2, .035], [4.4, -.03], [4.6, -.13], [4.8, -.27], [4.95, -.45]]), back = y => -mid(y), none = () => 0;      // (the middle of the blade: z over y)
 const upright = (deg, {hw, y0, y1}, uv, off = 0) => { const c = Math.cos(deg * D), s = Math.sin(deg * D); return card([-s * off, (y0 + y1) / 2, c * off], [c * hw, 0, s * hw], [0, (y1 - y0) / 2, 0], uv, SCALE.v_g); };      // (as in phase 1: a card through the axis, or `off` in front of a flat)
 const GL = {px: 40, y0: 2.3, y1: 5.1, hw: .6}, GH = {px: 40, y0: 2.2, y1: 5.2, hw: .9}, FLAT = .05;
+// the two pictures of a long blade, for whatever cards wear them (the great sword of phase 3 does too: raiden_volt3.mjs). frame: the measures of the cards on the glaive
+export const LONG = {frame: {low: GL, high: GH},
+  low: cards => crawl({...GL, lean: [mid, back, none], from: [2.45, 2.6, 2.5], to: [4.86, 4.8, 4.3], depth: 5, cards}),
+  high: cards => coil({...GH, lean: [mid, back, none, none], from: [2.4, 2.4, 2.5, 2.6], to: [4.88, 4.88, 4.35, 4.3], depth: 5, leap: {y: 2.6, h: 2.1, reach: [.28, .55], rise: [-.1, .55], top: 5.1}, cards})};
 
 // ---- the hands: a card lies along the fingers, from [y, z] to [y, z] beside the hand; `out` = across the fingers -----------------------------------------------------------------------
 const laid = ({hw}, [x0, y0, z0], [x1, y1, z1], across, uv, side) => { const m = v => [side * v[0], v[1], v[2]], a = [x0, y0, z0], b = [x1, y1, z1]; return card(m(mul(add(a, b), .5)), m(mul(across, hw)), m(mul(add(b, mul(a, -1)), .5)), uv, SCALE.v_l); };
@@ -28,8 +32,8 @@ const ring = line([[0, -.2], [.5, -.14], [1.15, .02]]), fore = line([[.4, .16], 
 
 export function buildVolt2(rp) {
   const S = {
-    g_low: crawl({...GL, lean: [mid, back, none], from: [2.45, 2.6, 2.5], to: [4.86, 4.8, 4.3], depth: 5, cards: uv => [upright(90, GL, uv('a'), FLAT), upright(-90, GL, uv('b'), FLAT), upright(0, GL, uv('c'))]}),
-    g_high: coil({...GH, lean: [mid, back, none, none], from: [2.4, 2.4, 2.5, 2.6], to: [4.88, 4.88, 4.35, 4.3], depth: 5, leap: {y: 2.6, h: 2.1, reach: [.28, .55], rise: [-.1, .55], top: 5.1}, cards: uv => [upright(90, GH, uv('a'), FLAT), upright(-90, GH, uv('b'), FLAT), upright(28, GH, uv('c')), upright(-28, GH, uv('d'))]}),
+    g_low: LONG.low(uv => [upright(90, GL, uv('a'), FLAT), upright(-90, GL, uv('b'), FLAT), upright(0, GL, uv('c'))]),
+    g_high: LONG.high(uv => [upright(90, GH, uv('a'), FLAT), upright(-90, GH, uv('b'), FLAT), upright(28, GH, uv('c')), upright(-28, GH, uv('d'))]),
     hand_low: crawl({...HL, lean: [ring, fore, none], from: [0, .42, .02], to: [1.12, 1.16, .92], cards: cards(HL, 1)}),
     hand_high: coil({...HH, lean: [ring, fore, none, above], from: [-.02, .4, 0, .1], to: [1.14, 1.18, .94, 1.16], leap: {y: .2, h: .8, reach: [.14, .28], rise: [-.05, .24], top: 1.24}, cards: cards(HH, 1)}),
   }, ids = [], say = [];

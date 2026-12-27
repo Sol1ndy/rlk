@@ -1,6 +1,6 @@
 // The figure of 라이덴 in her armour: where every part stands (D-frame: +X her left, +Y up, +Z forward, blocks; the origin is the floor under her).
 // pose2(f) / pose3(f): the quiet stance of phase 2 / 3 at the place f of its loop (0..1 = one round of the breathing; the disc of phase 2 needs three for a whole turn). solve*(pose) -> {part: {t, q, s}} as an item display takes them.
-import {add, sub, mul, unit, len, cross, dot, qa, qm, qr, qe, qAim, D} from './raiden_kit.mjs';
+import {add, sub, mul, unit, len, cross, dot, qa, qm, qr, qe, qAim, qBasis, D} from './raiden_kit.mjs';
 export const SK = {hip: .75, seam: .1875, neck: .5625, shY: .4375, shX: .34375, armU: .25, legX: .125, thigh: .375, shin: .375};
 const S1 = [1, 1, 1], sin = (f, k = 0) => Math.sin((f + k) * 2 * Math.PI);
 // an elbow turns about the back edge of the arm, a knee about the front edge of the leg (z): the outside of the bend stays closed
@@ -58,6 +58,9 @@ export function solve2(p) {
 // ---- phase 3: she stands on the floor; behind her the gilt disc, cut in two, and on it three black arms that lie like the three commas of her crest ----
 const pol = (r, a) => [Math.cos(a * D) * r, Math.sin(a * D) * r];
 export const P3 = {k: 1.12, disc: [0, 2.30, -.74], sock: .53, up: 1.2, fo: 1.12, rim: 1.14, cut: 35, slip: .30, z: .20, blade: [-1.50, 1.52, .14], lean: [-.045, 1, .05], edge: [-.64, 0, .77], roots: [102, 222, -18], pole: [-.1, -1, -.37]};
+// A black hand has one frame for all its shapes: the origin in the wrist, the fingers to -Y, the back to +Z. So when it opens or closes only its item changes. A fist round a shaft is reckoned from the shaft: the origin in its middle, +Y along it to the side
+// of the thumb, +Z away from the forearm. wrist: where the wrist is in that frame; l, r: the turn from there to the frame of the hand, of a left one and of a right one
+export const FIST = {wrist: [0, -.163, -.383], l: qBasis([0, -1, 0], [0, 0, -1], [1, 0, 0]), r: qBasis([0, 1, 0], [0, 0, -1], [-1, 0, 0])};
 // two bones from S to H, the elbow on the side of `pole`
 export function bend(S, H, pole, a, b) { const v = sub(H, S), L = Math.min(len(v), a + b - 1e-4), u = unit(v), d = (a * a - b * b + L * L) / (2 * L), h = Math.sqrt(Math.max(0, a * a - d * d)), p = unit(sub(pole, mul(u, dot(pole, u)))); return add(S, add(mul(u, d), mul(p, h))); }
 export function pose3(f) {
@@ -75,7 +78,7 @@ export function solve3(p) {
   const S = at(r0, P.roots[2], P.z), W = add(G, add(mul(Y, .02), [.36, -.16, -.16])); arms.push([S, bend(S, W, P.pole, P.up, P.fo), W, null]);
   arms.forEach(([S, E, H, dir], i) => {
     const n = 'pa' + (i + 1), out = [0, 0, 1], [u, fo] = bones(S, E, H, out); o[n + '_up'] = u; o[n + '_fo'] = fo;
-    o[n + '_ha'] = dir ? {t: H, q: qAim(unit(dir), out), s: S1} : {t: G, q: qAim(Y, sub(G, H)), s: S1};
+    const f = qAim(Y, sub(G, H)); o[n + '_ha'] = dir ? {t: H, q: qAim(unit(dir), out), s: S1} : {t: add(G, qr(f, FIST.wrist)), q: qm(f, FIST.r), s: S1};
   });
   tails(o, p, 11, 4);
   for (const n of ['l', 'r']) o['so_' + n] = {...o['arm_' + n]};                                                               // the shoulder plates sit on her upper arms
@@ -84,5 +87,3 @@ export function solve3(p) {
   for (const v of Object.values(o)) { v.t = mul(v.t, P.k); v.s = v.s.map(x => x * P.k); }
   return o;
 }
-// where the three arms leave their bosses (degrees in the plane of the disc, seen from the front): the hoods of the yoke open that way
-export const armDirs = () => { const o = solve3(pose3(0)); return [1, 2, 3].map(i => { const d = sub(o['pa' + i + '_fo'].t, o['pa' + i + '_up'].t); return Math.atan2(d[1], d[0]) / D; }); };

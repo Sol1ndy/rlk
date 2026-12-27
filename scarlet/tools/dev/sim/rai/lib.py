@@ -474,6 +474,7 @@ class World:
         return Run(self, key, e0, r0, end, seen)
 
     # ---------------------------------------------------------------- 남은 것
+    SOFT = (API.TAGS['fx'], API.TAGS['trail'])          # 효과의 카드의 꼬리표: 제 시계가 거둔다
     def hers(self): return [e for e in self.s.ents if e.alive and any(t.startswith('rlk_rd_') for t in e.tags) and API.TAGS['part'] not in e.tags and e is not self.body]
     def shots(self): return [e for e in self.hers() if e.tags & {PROJ.PJ, PROJ.PIC, PROJ.HZ}]          # 날아가는 것의 표식 · 그림 · 판정
 
@@ -481,7 +482,7 @@ class World:
 
     def left(self, fx=True, spent=True):
         """라이덴의 것 가운데 남은 것: 리그의 부품을 뺀 rlk_rd_* 와 판정. fx = False 면 효과의 카드(스스로 사라진다)를, spent = False 면 이미 친 판정을 뺀다"""
-        soft = (API.TAGS['fx'], API.TAGS['trail'])
+        soft = self.SOFT
         return sorted({f'{e.etype}:{t}' for e in self.s.ents if e.alive and (spent or not self.spent(e)) for t in e.tags if t == 'rlk_mb_hz' or (t.startswith('rlk_rd_') and t != API.TAGS['part'] and API.TAGS['part'] not in e.tags and e is not self.body and (fx or not e.tags & set(soft)))})
 
     def scheds(self, fx=True): return sorted(f for f in self.s.sched if f.startswith(NS) and (fx or not f.startswith(NS + 'fx/')))          # fx = False: 효과의 시계는 뺀다(카드가 다 사라지면 스스로 멎는다)

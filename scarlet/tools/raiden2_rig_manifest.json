@@ -331,11 +331,13 @@
   "play/p2_drum5",
   "play/p2_fwd",
   "play/p2_idle",
+  "play/p2_out",
   "play/p2_reel",
   "play/p2_rings",
   "play/p2_side_open",
   "play/p2_spears",
   "play/p2_top_open",
+  "shed",
   "sink/0",
   "sink/1",
   "sink/2",
@@ -793,6 +795,72 @@
    "joint": 0.03,
    "chord": 0.021,
    "error": 0.042
+  }
+ },
+ "out": {
+  "clip": "p2_out",
+  "id": 104,
+  "len": 126,
+  "events": {
+   "pop": 0,
+   "snap": 16,
+   "blade": 26,
+   "rope1": 36,
+   "rope2": 44,
+   "feet": 52,
+   "reach": 58,
+   "shut": 78,
+   "strip": 90,
+   "cut": 108,
+   "slip": 114,
+   "bare": 126
+  },
+  "f0": 3,
+  "keys": 1797,
+  "avg": 15.1,
+  "max": 41,
+  "joint": 0.025,
+  "error": 0.297,
+  "parts": {
+   "g_blade": {
+    "uuid": "524c4b4d-5242-4100-8000-000000000035",
+    "item": "rlk:raiden/p2/g_blade",
+    "scale": 4,
+    "from": 16,
+    "until": 59
+   },
+   "gh_l2": {
+    "uuid": "524c4b4d-5242-4100-8000-000000000036",
+    "item": "rlk:raiden/p2/gh_l2",
+    "scale": 1,
+    "from": 108
+   },
+   "gh_r2": {
+    "uuid": "524c4b4d-5242-4100-8000-000000000037",
+    "item": "rlk:raiden/p2/gh_r2",
+    "scale": 1,
+    "from": 108
+   },
+   "halo2": {
+    "uuid": "524c4b4d-5242-4100-8000-000000000038",
+    "item": "rlk:raiden/p2/halo2",
+    "scale": 2,
+    "from": 108
+   },
+   "knot_r": {
+    "uuid": "524c4b4d-5242-4100-8000-000000000039",
+    "item": "rlk:raiden/p2/knot_r",
+    "scale": 2,
+    "from": 36,
+    "until": 51
+   },
+   "knot_l": {
+    "uuid": "524c4b4d-5242-4100-8000-00000000003a",
+    "item": "rlk:raiden/p2/knot_l",
+    "scale": 2,
+    "from": 44,
+    "until": 59
+   }
   }
  }
 }

@@ -1,4 +1,5 @@
 # 순간이동(@s = 몸): 가까이 있으면 물러나고, 멀리 있으면 앞으로 온다. 부를 때마다 번갈아 간다
+execute if score #ph rdm matches 6 run return run function rlk:boss/raiden/test/blink3
 execute if score @s grgT matches 1.. run return 0
 execute if score #kd rdm matches 1.. run return 0
 function rlk:boss/raiden/core/pat/cut

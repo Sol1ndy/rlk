@@ -30,7 +30,7 @@ HOW = {                                     # 패턴 안의 순간이동(api.BLI
     ('pass', 'b1'): dict(i=1, out='dash', into='low'), ('pass', 'b2'): dict(i=2, out='dash', into='low'), ('pass', 'b3'): dict(out='dash', into='low'),
     ('drop', 'b1'): dict(out='guard', into='air', leave='rise', show=api.ev('drop', 'a1') - api.ev('drop', 'b1'), inv=api.ev('drop', 'h1') - api.ev('drop', 'a1'))}
 OWN = ('pass', 'drop', 'wave')              # 발을 떼는 틱의 걸음을 스스로 정하는 패턴
-APART = {'cast': (0, 5)}                    # 다가서지 않고 거리를 맞추는 창(EXTRA 가 정한다)
+APART = {'cast': (0, 5), 'p3_throw': (5, 12), 'p3_star': (0, 7)}                    # 다가서지 않고 거리를 맞추는 창(EXTRA 가 정한다)
 CAST_AT, CAST_NEAR, CAST_FAR = 10.5, 9.5, 11.0        # 번개 창을 던지는 거리: 더 멀면 창이 닿기 앞에 걸어서 비키고, 더 가까우면 보고 막을 틈이 없다
 PASS_AT, PASS_FAR = 6.5, 7.6                # 달려들기 전에 서는 거리: 이보다 멀면 PASS_AT 까지 다가선다. 등을 보이고 달아나도 9칸의 길 안에 든다
 WAVE_AT, WAVE_NEAR, WAVE_FAR = 8.5, 8.0, 9.5          # 바닥의 번개를 보내는 거리: 가까우면 갈래 사이가 좁아 설 자리가 없다(±10도의 사이는 6.4칸부터)
@@ -92,7 +92,7 @@ def aim(pb, beats):
 def window(pb, a, b, *steps):
     """발을 떼는 창 (a, b) 에서 옮기는 틱은 a+1 ~ b. steps = (처음, 끝, 걸음). 한 틱 앞에 거리를 재어 두면 첫 걸음부터 플레이어의 빠르기를 안다. 앞 창이 GAP 틱 안에 끝났으면 그 사이에도 잰다: 처음부터 다시
     재는 것(core/dist0)이 이어 재는 것보다 비싸다."""
-    near = max((w[1] for w in api.MOVES[pb.clip] if w[1] < a), default=-GAP - 1)
+    near = max((w[1] for w in pb.moves if w[1] < a), default=-GAP - 1)
     for t in range(near + 1 if a - near <= GAP else a, a + 1):
         pb.at(t, fn('core/dist'))
     pb.before(a + 1, sset('#left', b - a))
@@ -102,8 +102,8 @@ def window(pb, a, b, *steps):
 
 def moves(pb, hits, ticks):
     """발을 떼는 틱(api.MOVES)에만 자리를 옮긴다: 겨눔을 잠그기 전에는 아바타 쪽으로, 잠근 뒤에는 보는 쪽으로."""
-    wins = [w for w in api.MOVES[pb.clip] if w != APART.get(pb.key)]
-    before_hit = {max((w for w in wins if w[1] < t), key=lambda w: w[1]) for t in ticks}
+    wins = [w for w in pb.moves if w != APART.get(pb.key)]
+    before_hit = {max((w for w in wins if w[1] < t), key=lambda w: w[1], default=None) for t in ticks}
     for w in wins:
         a, b = w
         lock = min((t - h.lock for h, t in zip(hits, ticks) if t > b), default=b)
@@ -146,9 +146,10 @@ def stride(pb, a, b, go):
 
 
 # --------------------------------------------------------------------------------------------------------------- 타격
-def lay(key, h, tell=1, at=(0.0, 0.0, 0.0), where=''):
-    """타격 h 의 판정을 몸에서 본 바닥의 자리 at(where 를 주면 그 자리말의 자리)에 놓는다: tell 틱 뒤에 친다."""
-    return [*L.hz_opts(kb=h.kb, el=0, noparry=1 if h.mode == 'S' else 0, strong=h.strong or None), f'execute {where or here(at, True)} run {SHAPE[h.shape](*h.dims, tell, h.dmg)}',
+def lay(key, h, tell=1, at=(0.0, 0.0, 0.0), where='', **more):
+    """타격 h 의 판정을 몸에서 본 바닥의 자리 at(where 를 주면 그 자리말의 자리. 여럿이면 조건이 맞는 하나)에 놓는다: tell 틱 뒤에 친다. more = L.hz_opts 의 나머지(kbdir)."""
+    wheres = [where or here(at, True)] if isinstance(where, str) else where
+    return [*L.hz_opts(kb=h.kb, el=0, noparry=1 if h.mode == 'S' else 0, strong=h.strong or None, **more), *[f'execute {x} run {SHAPE[h.shape](*h.dims, tell, h.dmg)}' for x in wheres],
             f'execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run {fn(f"core/hz/{key}")}']
 
 
@@ -225,9 +226,9 @@ def clash(y):
     return f'at {AVATAR} facing entity @s feet rotated ~ 0 positioned ^ ^{num(y, 2)} ^{num(MET)}'
 
 
-def met(pb, W, i, y, last, strike=''):
-    """막힌 타(다음 틱): 쇠가 부딪친 자리에서 쇳소리(strike, 안 주면 창의 것)와 불티와 번개."""
-    at = f'{clash(y)} rotated as @s rotated ~ 0'
+def met(pb, W, i, y, last, strike='', at=''):
+    """막힌 타(다음 틱): 쇠가 부딪친 자리(at, 안 주면 아바타와 몸의 사이)에서 쇳소리(strike, 안 주면 창의 것)와 불티와 번개."""
+    at = at or f'{clash(y)} rotated as @s rotated ~ 0'
     W.w(f'p/{pb.key}/met/{i}', [f'# {pb.p.name}: {i}째 타가 막혔다(@s = 몸, 타격 다음 틱)',
                                 *[gate(at, c) for c in (strike or api.snd('strike'), api.fx('sparks', n=SPARKS_LAST if last else SPARKS), api.fx('burst', r=BURST_LAST if last else BURST))]])
 
@@ -262,8 +263,8 @@ def scrape(p, yaw=0):
     return put(p, gate(f'rotated ~{yaw} ~', api.fx('scrape')) if yaw else api.fx('scrape'), True)
 
 
-def water(pb):
-    """창의 두 끝이 바닥의 물에 닿는 때. 바닥에 박히는 창(내려꽂기)은 EXTRA 의 것이다."""
+def water(pb, away=()):
+    """창의 두 끝이 바닥의 물에 닿는 때. 바닥에 박히는 창(내려꽂기)은 EXTRA 의 것이다. away = 창이 손에 없는 틱들 (처음, 끝)."""
     if not have_track(pb.clip) or pb.key == 'drop':
         return
     own = [pb.ev(e) for e in api.LINES.get(pb.key, {}).get('fan', ())]          # 긁어 올려 번개를 보내는 틱의 물은 x_wave 가 놓는다: 그 앞 세 틱에는 겹쳐 놓지 않는다(한꺼번에 떠 있는 디스플레이 60)
@@ -271,7 +272,7 @@ def water(pb):
         wet = fast = 0                      # 닿은 지, 빨리 지나가는 지 몇 틱째
         for t in range(4, pb.len):
             p, (v, yaw) = spot(pb.clip, t, end), way(pb.clip, t, end)
-            wet = wet + 1 if p[1] <= GROUND and not hidden(pb, t) else 0
+            wet = wet + 1 if p[1] <= GROUND and not hidden(pb, t) and not any(a <= t <= b for a, b in away) else 0
             fast = fast + 1 if wet and v >= SKIM else 0
             pb.at(t, scrape(p, yaw) if fast % 2 and not any(0 < o - t <= 3 for o in own) else fx('foot', p, r=5) if wet == 1 else '')
 

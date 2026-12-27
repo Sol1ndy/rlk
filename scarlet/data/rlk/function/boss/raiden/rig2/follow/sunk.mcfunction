@@ -5,6 +5,8 @@ tp 524c4b4d-5242-4100-8000-00000000001f ~ ~ ~ ~ ~
 tp 524c4b4d-5242-4100-8000-000000000020 ~ ~ ~ ~ ~
 tp 524c4b4d-5242-4100-8000-000000000022 ~ ~ ~ ~ ~
 tp 524c4b4d-5242-4100-8000-000000000023 ~ ~ ~ ~ ~
+execute if score @s rdRigC matches 104 run function rlk:boss/raiden/rig2/c/p2_out/bits
+execute if score #y rdRigY matches 25 run return run function rlk:boss/raiden/rig2/c/p2_out/high
 execute if score #y rdRigY matches 6 positioned ~ ~-0.1 ~ run return run function rlk:boss/raiden/rig2/follow/high
 execute if score #y rdRigY matches 12 positioned ~ ~-0.2 ~ run return run function rlk:boss/raiden/rig2/follow/high
 execute if score #y rdRigY matches 18 positioned ~ ~-0.3 ~ run return run function rlk:boss/raiden/rig2/follow/high

@@ -18,7 +18,7 @@ walk    걷는 플레이어: 닿는가, 2칸보다 가까워지지 않는가, �
 whole   갑주의 부품이 늘 한 덩어리로 몸을 따라간다: 걷는 동안 · 느린 화면 · 순간이동 · 터질 때
 order   풀어 놓은 싸움의 차례: 다 막을 때와 하나도 못 막을 때
 reel    스킬에 맞음: 북 사이의 패턴에서만 휘청한다          cost    한 틱의 명령
-ends    60 % 에서 장면을 지나 2페이즈로(다 보고 · 건너뛰고), 다섯째 북에서 싸움의 끝으로, 갑주가 떠난 뒤 맨몸이 서는 자리"""
+ends    60 % 에서 장면을 지나 2페이즈로(다 보고 · 건너뛰고), 다섯째 북에서 갑주가 벗겨지는 장면을 지나 3페이즈로"""
 from collections import Counter
 from lib2 import *  # noqa: F401,F403
 
@@ -298,7 +298,7 @@ def torn():
             t1 = hit[0]['t']; j = [(e['t'] - t1, e['src']) for e in r.of('judge') if e['t'] > t1 + 1]; s = [(e['t'] - t1, e['n']) for e in r.of('snd') if e['n'] in ('p2/don', 'p2/clack') and e['t'] > t1]; more = [n for e, n in ((e, e['n']) for e in r.of('play')) if e['t'] > t1 and n == API2.PAT2[key].clip]; b = r.burst()
             if j or s or more: bad.append((t, '터진 뒤에 이어진다', j[:3], s[:3], more))
             if t1 - next((x['t'] for x in r.rows if x['pat'] == r.tid and x['pt'] >= t), t1) > 2: bad.append((t, '늦게 터진다'))
-            if not b or abs(b[1] - BURST) > 1: bad.append((t, '휘청하는 동안', b))
+            if not b or key != 'drum5' and abs(b[1] - BURST) > 1: bad.append((t, '휘청하는 동안', b))          # 다섯째 북 뒤에는 맞지 않는다
             if quiet(w): bad.append((t, quiet(w)))
         ck(f'{key}: {ts} 틱에 터지면 패턴이 바로 끝나고 {BURST}틱 휘청한다', not bad, bad[:4])
     w.errors()
@@ -555,21 +555,6 @@ def cost():
 
 
 # ===================================================================================================== 들어가는 길 · 나가는 길
-def kneel(w):
-    """갑주가 떠나는 틱에 맨몸이 서는 자리: 가까이 있으면 화면에서 플레이어의 왼쪽 옆, 멀거나 설 곳이 없으면 그 자리. 언제나 그를 본다"""
-    d0, angs = API2.SPOTS2['kneel']; s = w.snap(); edge = (MID[0], MID[1] + 24.5)
-    def near(cam): return lambda: w.place(3.2, x=MID[0], z=MID[1], cam=cam)
-    def rim(): w.stand(edge[0], edge[1] - 3.2); w.put(*edge); w.face(); w.pl.rot = [0.0, 0.0]          # 경기장의 끝에서 바깥을 본다
-    for name, do, moved in (('바로 앞', near(0.0), True), ('화면의 오른쪽 끝', near(-60.0), True), ('등 뒤', near(170.0), True), ('경기장의 끝에서 바깥을 볼 때', rim, False), ('12칸 밖', lambda: w.place(12.0, x=MID[0], z=MID[1]), False)):
-        t = w.s.t; w.back(s, keep=True); w.shift(t + 200 - w.s.t); do(); old = w.body.pos[::2]; e0 = len(w.ev)
-        for _ in range(20):
-            w.tick()
-            if any(e['k'] == 'ghost2' and e['n'] == 'out' for e in w.ev[e0:]): break
-        r = w.rows[-1]; look = abs(wrap(yaw_to(r['pos'], r['at']) - r['yaw'])) < 2; away = math.dist(old, r['pos'])
-        ck(f'갑주가 떠난 자리: {name}: ' + (f'화면의 {angs[0]}도 {d0}칸에 서서' if moved else '그 자리에서') + ' 플레이어를 본다', look and abs(r['y'] - 201) < .01 and (abs(r['d'] - d0) < .1 and abs(r['ang'] - angs[0]) < 2 if moved else away < .1), (round(r['d'], 2), round(r['ang']), round(away, 2), look, r['y']))
-    t = w.s.t; w.back(s, keep=True); w.shift(t + 200 - w.s.t)
-
-
 def ends():
     PLANE, AV = (280.5, 440.5), (280.5, 449.5)
     for name, skip in (('다 본다', None), ('건너뛴다', 40)):
@@ -584,16 +569,10 @@ def ends():
                 if w.sc('#pat'): break
             ck(f'{name}: 곧 처음의 차례 cuts 로 이어진다', KEY2.get(w.sc('#pat')) == ORDER[0], (i, w.sc('#pat'))); w.run(60); ck(f'{name}: 그 패턴이 제대로 친다', [e['pt'] for e in w.ev if e['k'] == 'judge' and e['pat'] == D2['cuts']['tid']][:1] == [D2['cuts']['hits'][0]], w.rows[-1]['pt'])
         w.errors(f'{name}: 모의기가 모르는 명령 · 없는 함수')
-    for name, bs in (('시험의 싸움', 0), ('스토리의 싸움', 1)):
-        w = World2(); [w.s.cache.__setitem__(f'rlk:flow/door/{x}', []) for x in ('fade', 'won')]; r = w.play('drum5', perfect2('drum5'), after=0, limit=D2['drum5']['hits'][-1] + 4); w.sc('#flBs', 'fl', bs); e0 = len(w.ev); t = 0; ph = []
-        if bs: w.sc('#mbTest', 'mb', 0)
-        for t in range(260):
-            if w.body is None or any(e['n'] == 'flow/door/won' for e in w.ev[e0:]): break
-            w.tick(); ph.append(w.sc('#ph'))
-            if not bs and w.sc('#at') == 50: kneel(w)
-        st = [e['n'] for e in w.ev[e0:] if e['k'] == 'story']; ck(f'{name}: 다섯째 북이 터지면 #ph 5 를 지나 {t}틱에 끝난다', PH['out'] in ph and t < 259 and t >= BURST - 4, (t, sorted(set(ph)))); ck(f'{name}: 끝나는 길', ('flow/door/won' in st and st.count('flow/door/won') == 1 and w.body is not None) if bs else (w.body is None and 'flow/door/won' not in st), st); j = [e['pt'] for e in w.ev[e0:] if e['k'] == 'judge']; ck(f'{name}: 터진 뒤에는 치지 않는다', not j, j)
-        if bs: w.fn('mboss/cleanup'); w.sc('#flBs', 'fl', 0)
-        w.run(3); ck(f'{name}: 남는 것이 없다', w.body is None and not w.left() and not w.scheds() and not [e for e in w.s.ents if e.alive and any(x.startswith('rlk_rd_') for x in e.tags)] and w.state()['on'] == 1 and not w.gale, (w.left(), w.scheds(), w.state()['on'], w.gale)); w.errors(f'{name}: 모의기가 모르는 명령 · 없는 함수')
+    for name, bs in (('시험의 싸움', 0), ('스토리의 싸움', 1)):          # 갑주가 벗겨지는 장면과 그 뒤는 test_out.py 의 것이다
+        w = World2(); [w.s.cache.__setitem__(f'rlk:flow/door/{x}', []) for x in ('fade', 'won')]; w.play('drum5', perfect2('drum5'), after=0, limit=D2['drum5']['hits'][-1] + 4); w.sc('#flBs', 'fl', bs); e0 = len(w.ev); ph = []
+        while w.sc('#ph') in (PH['p2'], PH['out']) and len(ph) < 260: w.face(); w.tick(); ph.append(w.sc('#ph'))
+        st = [e['n'] for e in w.ev[e0:] if e['k'] == 'story']; j = [e['pt'] for e in w.ev[e0:] if e['k'] == 'judge']; ck(f'{name}: 다섯째 북이 터지면 #ph 5 의 장면을 지나 {len(ph)}틱 뒤에 3페이즈가 시작된다', PH['out'] in ph and ph[-1] == 6 and len(ph) <= 130, (len(ph), sorted(set(ph)))); ck(f'{name}: 싸움은 끝나지 않고, 터진 뒤에는 치지 않는다', w.body is not None and not st and not j, (st, j)); w.errors(f'{name}: 모의기가 모르는 명령 · 없는 함수')
 
 
 for part in PARTS: globals()[part]()

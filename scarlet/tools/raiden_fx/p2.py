@@ -359,11 +359,11 @@ def effects(K, inner):
 
 # =====================================================================================================================
 # 4. 소리(api2.SOUNDS2). 모두 바닐라다
-# 북과 찢어지는 소리는 플레이어의 자리에서 낸다(NEAR): 북은 듣는 자리(카메라)에서 8칸쯤이라 거기서 내면 반으로 줄고, 이 소리는 거리로 재는 것이 아니라 박자로 듣는 것이다. 갑주가 떠나는 소리(away)도 화면 전체가 하얘지는 때라 거기서 낸다
+# 북과 찢어지는 소리는 플레이어의 자리에서 낸다(NEAR): 북은 듣는 자리(카메라)에서 8칸쯤이라 거기서 내면 반으로 줄고, 이 소리는 거리로 재는 것이 아니라 박자로 듣는 것이다.
 PITCH = (0.68, 0.72, 0.77, 0.82, 0.88)                          # 다섯 북의 높이: 터질 때마다 다음 북이 반음쯤 높다
 KICK, STOMP, DOOR = 'block.note_block.basedrum', 'entity.ravager.step', 'entity.zombie.attack_wooden_door'
 CRACK, CLAP, TICK, HISS = 'entity.firework_rocket.blast', 'entity.firework_rocket.large_blast', 'entity.bee.sting', 'block.redstone_torch.burnout'      # 번개의 소리는 1페이즈의 것(sounds.py)
-NEAR = ('clack', 'tear', 'burst', 'hum', 'wind', 'away')
+NEAR = ('clack', 'tear', 'burst', 'hum', 'wind')
 HUM2, BOOM2 = 2, 1                                              # 북이 우는 것(home)은 부른 지 2틱 뒤, 번개가 북에 닿은 때 들린다. 터지는 것(burst)은 1틱 뒤: 타격 다음 틱에 부르므로 플레이어의 패링 소리의 첫 0.1초를 덮지 않는다
 
 
@@ -388,7 +388,6 @@ SOUNDS = {
     'clap': ((CLAP, 0.8, 0.9), ('block.heavy_core.place', 1.0, 0.6), (CRACK, 0.5, 1.5), (STOMP, 0.4, 0.7)),
     'notch': (('block.iron_door.close', 0.8, 0.6), ('block.heavy_core.place', 1.0, 0.7), ('block.chain.place', 0.6, 0.7)),
     'reel': (('entity.iron_golem.damage', 0.5, 0.6), ('block.chain.place', 0.7, 0.6), (STOMP, 0.6, 0.6)),
-    'away': (('entity.lightning_bolt.impact', 1.0, 0.8), ('entity.lightning_bolt.thunder', 0.8, 1.1), ('item.trident.thunder', 0.7, 0.9)),
     'hum': ((KICK, 0.3, 0.6), (STOMP, 0.12, 0.7)),
     'wind': (('item.elytra.flying', 0.7, 0.7),),                # 14.6초(292틱): 290틱마다 다시 부르면 이어진다
 }

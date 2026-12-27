@@ -3,8 +3,8 @@
 타격은 타격의 게임 틱에 판정되고(mboss/hz/all 은 모듈의 틱 뒤에 돈다) 그 결과는 다음 틱의 처음에 읽는다. 플레이어의 칼은 모듈보다 먼저 돌므로
 on_hit 은 점수만 세우고, 할 일은 같은 틱의 core/fight 가 한다.
 """
-from . import api, api2
-from .lib import OBJ, CY, CM, AVATAR, CID, CLIPS, REST_NEW, PH, sset, add, sop, fn, iff, ret, gate, fx, snd, spot, blade_at, have_track, contacts, landings, num, volt_ticks
+from . import api, api2, api3
+from .lib import OBJ, CY, CM, AVATAR, CID, CLIPS, IN_FIVE, REST_NEW, PH, rig3, either, sset, add, sop, fn, iff, ret, gate, fx, snd, spot, blade_at, have_track, contacts, landings, num, volt_ticks
 
 STAGGER = api.CLIPS['stagger'][0]
 FLY, RISE = api.CLIPS['kd_fly'][0], api.CLIPS['rise'][0]
@@ -197,7 +197,7 @@ def knockdown(W):
         f'execute at {AVATAR} facing entity @s feet rotated ~ 0 positioned as @s run tp {PROBE_M} ~ {CY} ~ ~ 0',
         sset('#kds', 0), f'execute as {PROBE_M} at @s run {fn("core/kd/probe")}',
         *[f'execute if entity {PROBE_M} store result score #kd{a}1 {OBJ} run data get entity {PROBE_M} Pos[{i}] 1000' for i, a in ((0, 'x'), (2, 'z'))],
-        f'kill @e[type=minecraft:marker,tag={PROBE}]', sset('#kdm', 1), api.play('kd_fly')])
+        f'kill @e[type=minecraft:marker,tag={PROBE}]', sset('#kdm', 1), *either('kd_fly')])
     w('core/kd/probe', [
         '# 길을 재는 표식이 반 칸 나간다(@s = 표식, 그 자리와 방향)',
         iff('#kds', f'{KD_STEPS}..', 'return 0'), 'execute positioned ^ ^ ^0.5 unless function rlk:mboss/mv/ok run return 0',
@@ -218,7 +218,7 @@ def knockdown(W):
     w('core/kd/tick', [
         f'# 넉다운의 한 틱(@s = 몸): 떨어짐 {FLY}틱, 누움, 남은 {RISE}틱에 일어남. 누워 있는 동안에도 맞는다',
         add('#kd', -1), iff('#kdm', '1..', fn('core/kd/path')),
-        iff('#kd', LIE, api.play('down')), iff('#kd', RISE, api.play('rise')), *[iff('#kd', RISE - t, fx('foot', p, r=r)) for t, p, r in landings('rise')],
+        *[iff('#kd', n, c) for n, clip in ((LIE, 'down'), (RISE, 'rise')) for c in either(clip)], *[iff('#kd', RISE - t, fx('foot', p, r=r)) for t, p, r in landings('rise')],
         iff('#kd', '..0', fn('core/kd/end'))])
     w('core/kd/end', [
         '# 일어섰다(@s = 몸): 짧게 쉬고 다시 싸운다. 한동안은 넉다운에도 끊기기만 한다',
@@ -234,28 +234,32 @@ def balance(W):
     w = W.w
     gin, gout = api.CLIPS['grog_in'][0], api.CLIPS['grog_out'][0]
     w('bal_ok', [
-        '# 지금 그로기가 시작되어도 되는가(@s = 몸): 1페이즈의 싸움에서만, 일어나는 중이 아닐 때',
-        f'execute unless score #ph {OBJ} matches {PH["p1"]} run return fail', 'execute if entity @s[tag=rlk_mb_inv] run return fail',
+        '# 지금 그로기가 시작되어도 되는가(@s = 몸): 1 · 3페이즈의 싸움에서만, 일어나는 중이 아닐 때. 3페이즈의 처음과 처음 쓰는 오프닝의 검기는 끊기지 않는다',
+        f'execute unless score #ph {OBJ} matches {PH["p1"]} unless score #ph {OBJ} matches {api3.PH3["p3"]} run return fail', iff('#rdy', '1..', 'return fail'),
+        iff('#pat', api3.PAT3['five'].tid, iff('#fvn', '..1', 'return fail')), 'execute if entity @s[tag=rlk_mb_inv] run return fail',
         iff('#kd', f'1..{RISE}', 'return fail'), 'return 1'])
     w('bal_on', [
         '# 균형이 무너졌다(@s = 몸): 패턴도 빈틈도 끊고 무릎을 꿇는다. 넘어지는 중이면 누운 채로 이어 간다. 넉다운시키는 타가 무너뜨렸으면 넘어진다',
         sop('#t5', '=', '#skd'), sset('#skc', 0), sset('#skd', 0), fn('core/pat/cut'), *[sset(k, 0) for k in ('#opn', '#stg', '#nx', '#rec')],
         f'execute if score #kd {OBJ} matches ..0 if score #t5 {OBJ} matches 1.. run {fn("core/kd/floor")}',
-        f'execute if score #kd {OBJ} matches 1.. run return 0', api.play('grog_in')])
+        f'execute if score #kd {OBJ} matches 1.. run return 0', *either('grog_in')])
     w('core/kd/floor', ['# 넉다운시키는 타가 균형을 무너뜨렸다(@s = 몸): 날아가 누운 채로 그로기를 보낸다', sset('#kd', KD), fn('core/kd/throw'), f'scoreboard players set @s grgT {GROG + FLY - gin}'])
-    lie, grog, rise, up = (api.play(c) for c in ('down', 'grog', 'rise', 'grog_out'))
+    now = lambda cond, clip: [gate(cond, c) for c in either(clip)]      # noqa: E731
     ram, knee = next((t for t, _v, _off in contacts('grog_in', 'butt') if t), KNEE), spot('grog_in', KNEE, 'chest', (0.0, 0.0, 0.0))
     stick = spot('grog_in', ram, 'butt', (0.0, 0.0, 0.5))
     wet = [(GROG - t, c) for t, c in ((ram, fx('stamp', stick)), (ram, snd('stamp', stick)), (KNEE, fx('thud', knee, r=6)), (KNEE, snd('thud', knee)))]
     wet += [(n - t, fx('foot', p, r=r)) for n, c in ((GROG, 'grog_in'), (gout, 'grog_out')) for t, p, r in landings(c)]
+    wet3 = [(GROG - t, c) for t, c in ((KNEE, fx('thud', (0.0, 0.0, 0.3), r=6)), (KNEE, snd('thud', (0.0, 0.0, 0.3))))] + [
+        (n - t, c) for n, clip in ((GROG, 'p3_grog_in'), (gout, 'p3_grog_out')) for end in ('tip', 'butt') for t, c in floor_ticks(clip, end)]
     w('bal_tick', [
         '# 그로기의 한 틱(@s = 몸, grgT = 남은 틱)',
-        add('#clk'), 'execute if score #mbFloorHit mb matches 1 run return run ' + fn('core/yield/grog'), fn('core/ev0'), sset('#skc', 0), sset('#skd', 0),
-        iff('#kdm', '1..', fn('core/kd/path')), iff('#kd', LIE, lie), iff('#kd', f'{LIE}..', add('#kd', -1)),
-        gate(f'if score #kd {OBJ} matches ..0 if score @s grgT matches {gout + 1}..{GROG - gin} unless score @s {api.RIG_OBJ}C matches {cid("grog")}', grog),
-        gate(f'if score @s grgT matches {gout} if score #kd {OBJ} matches ..0', up), gate(f'if score @s grgT matches {gout} if score #kd {OBJ} matches 1..', rise),
-        '# 자루로 짚고 무릎이 꺾이고 다시 일어서는 물과 소리', *[gate(f'if score @s grgT matches {n} if score #kd {OBJ} matches ..0', c) for n, c in wet],
-        api.rig('tick')])
+        add('#clk'), '# 1페이즈는 바닥에 닿으면 바로 끝난다. 3페이즈의 바닥은 그로기가 끝난 뒤에 본다(p3/tick)', iff('#ph', PH['p1'], 'execute if score #mbFloorHit mb matches 1 run return run ' + fn('core/yield/grog')), fn('core/ev0'), sset('#skc', 0), sset('#skd', 0),
+        iff('#kdm', '1..', fn('core/kd/path')), *now(f'if score #kd {OBJ} matches {LIE}', 'down'), iff('#kd', f'{LIE}..', add('#kd', -1)),
+        *now(f'if score #kd {OBJ} matches ..0 if score @s grgT matches {gout + 1}..{GROG - gin} unless score @s {api.RIG_OBJ}C matches {cid("grog")} unless score @s {api.RIG_OBJ}C matches {cid("p3_grog")}', 'grog'),
+        *now(f'if score @s grgT matches {gout} if score #kd {OBJ} matches ..0', 'grog_out'), *now(f'if score @s grgT matches {gout} if score #kd {OBJ} matches 1..', 'rise'),
+        '# 자루로 짚고 무릎이 꺾이고 다시 일어서는 물과 소리',
+        *[gate(f'if score @s grgT matches {n} if score #kd {OBJ} matches ..0 {on} {IN_FIVE}', c) for on, rows in (('unless', wet), ('if', wet3)) for n, c in rows],
+        gate(f'unless {IN_FIVE}', api.rig('tick')), gate(f'if {IN_FIVE}', rig3('tick'))])
     w('bal_off', [
         '# 그로기가 끝났다(@s = 몸): 짧게 쉬고 다시 싸운다', fn('core/ev0'), iff('#kd', '1..', sset('#kdRe', KD_REFUSE)),
         *[sset(k, 0) for k in ('#kd', '#kdm', '#skc', '#skd', '#stg')], sset('#rec', KD_REST), sset('#mv', REST_NEW)])

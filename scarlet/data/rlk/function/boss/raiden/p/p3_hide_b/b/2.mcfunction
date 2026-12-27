@@ -1,0 +1,16 @@
+# 패턴 41 엇박: 16 ~ 23틱
+execute if score #pt rdm matches 17 run scoreboard players set #left rdm 5
+execute if score #pt rdm matches 23 run function rlk:boss/raiden/core/ev
+execute if score #pt rdm matches 23 if score #res rdm matches 1..3 run function rlk:boss/raiden/p/p3_hide_b/met/2
+execute if score #pt rdm matches ..17 run function rlk:mboss/mv/turn {max:18}
+execute if score #pt rdm matches 23 run function rlk:mboss/mv/turn {max:18}
+execute if score #pt rdm matches 17 run function rlk:boss/raiden/core/rim/last
+execute if score #pt rdm matches 18..21 run function rlk:boss/raiden/core/rim/lunge
+execute at @s if score #pt rdm matches 16 run function rlk:boss/raiden/p/p3_hide_b/k/16
+execute at @s if score #pt rdm matches 17 run function rlk:boss/raiden/p/p3_hide_b/k/17
+execute at @s if score #pt rdm matches 18 run function rlk:boss/raiden/p/p3_hide_b/k/18
+execute at @s if score #pt rdm matches 19 run function rlk:boss/raiden/p/p3_hide_b/k/19
+execute at @s if score #pt rdm matches 20 run function rlk:boss/raiden/p/p3_hide_b/k/20
+execute at @s if score #pt rdm matches 21 run function rlk:boss/raiden/p/p3_hide_b/k/21
+execute at @s if score #pt rdm matches 22 run function rlk:boss/raiden/p/p3_hide_b/k/22
+execute at @s if score #pt rdm matches 23 run function rlk:boss/raiden/p/p3_hide_b/k/23

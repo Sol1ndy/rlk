@@ -1,5 +1,5 @@
-// 라이덴이 순간이동할 때 남는 허물의 두 빌더가 함께 쓰는 것: build_raiden_ghost.mjs(1페이즈의 몸)와 build_raiden_ghost2.mjs(2페이즈의 갑주와 그 안의 몸). 허물이 무엇이고 어떻게 걷는지는 앞의 파일 머리에 있다.
-//   cutter · sheetOf · elements · wear   자세를 가로 조각의 상자로 자르고, 몸의 색을 보랏빛으로 옮겨 입히고, 모델의 상자로 적고, 그 셋을 이어 아이템 하나로 만든다
+// 라이덴이 순간이동할 때 남는 허물의 세 빌더가 함께 쓰는 것: build_raiden_ghost.mjs(1페이즈의 몸), build_raiden_ghost2.mjs(2페이즈의 갑주와 그 안의 몸), build_raiden_ghost3.mjs(3페이즈의 몸과 큰 칼). 허물이 무엇이고 어떻게 걷는지는 앞의 파일 머리에 있다.
+//   cutter · sheetOf · elements · wear   자세를 가로 조각의 상자로 자르고, 몸의 색을 보랏빛으로 옮겨 입히고, 모델의 상자로 적고, 그 셋을 이어 아이템 하나로 만든다. share: 여러 자세의 그림을 한 장으로
 //   shard · spark · CALL · bodily · veil 디스플레이가 흩어지고 모이는 걸음: 부를 때의 줄
 //   choose · tree                        부른 이의 리그가 보이는 클립으로 자세를 고르는 물음, 그 물음의 함수
 //   workshop                             모델 · 아이템 · 텍스처 · 함수를 모아 적고 쓰지 않게 된 것을 지운다
@@ -11,7 +11,7 @@ import {shade, atlas, save} from './raiden/raiden_volt.mjs';
 
 export const TAG = 'rlk_rd_gh', NEW = 'rlk_rd_ghn', CLOCK = 'rlk:boss/raiden/ghost/tick', SEAM = 'rlk:raiden/ghost/seam_';   // SEAM: 조각 사이의 번개 셋(a b c). build_raiden_ghost.mjs 가 그린다
 export const glow = g => 0xF8FDFB + (g << 16);                                            // 빛나는 몸(초록의 아래 비트 5, 파랑의 아래 비트 3) + 흩어진 정도 g
-const CUT = .16, VIEW = 2;                                                         // 창을 자르는 길이(칸), 디스플레이가 보이는 거리의 배수
+const LONG = ['spear', 'blade'], CUT = .16, VIEW = 2;                                // 높이가 아니라 제 축을 따라 자르는 것(창, 다섯 손의 큰 칼)과 그 길이(칸), 디스플레이가 보이는 거리의 배수
 export const FAT = .02;                                                            // 조각은 몸보다 이만큼(칸) 두껍다: 진짜 몸과 겹치는 틱에 소매와 머리의 겉층까지 덮는다
 
 // ---- 몸을 자른다 ----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -33,12 +33,12 @@ export function cutter(meshes, N, BAND = .125) {
     const lumps = [...g.values()].filter(L => { let a = 0, n = 0; for (const {b} of L) { if (!b) { n += 8; continue; } for (let i = 3; i < b.px.length; i += 4) { n++; if (b.px[i] > 127) a++; } } const P = L.flatMap(f => f.P), s = [0, 1, 2].map(i => Math.max(...P.map(p => p[i])) - Math.min(...P.map(p => p[i]))).sort((x, y) => y - x); return a > n * .5 && s[0] * s[1] > .008; });
     body[name] = {lumps, faces: F.filter(f => f.b)};
   }
-  // 자세 -> {box: 조각들, faces: 색을 읽는 면들}. 조각 = {o 가운데, X Y Z 세 축, h 반 변 셋, k 디스플레이, lie: 창의 조각}
+  // 자세 -> {box: 조각들, faces: 색을 읽는 면들}. 조각 = {o 가운데, X Y Z 세 축, h 반 변 셋, k 디스플레이, lie: 긴 무기의 조각}
   function slice(pose) {
     const boxes = [], faces = [], put = n => { const {t, q, s} = pose[n]; return p => add(t, qr(q, [p[0] * s[0], p[1] * s[1], p[2] * s[2]])); };
     for (const [n, {lumps, faces: F}] of Object.entries(body)) { if (!pose[n] || pose[n].s[0] < .05) continue;
       const at = put(n), {q, s} = pose[n]; for (const {b} of F) faces.push({b, o: at(add(b.o, add(mul(b.R, b.cx), mul(b.Up, b.cy)))), R: qr(q, b.R), U: qr(q, b.Up), n: qr(q, b.n), w: b.w * s[0], h: b.h * s[0]});
-      if (n === 'spear') {
+      if (LONG.includes(n)) {
         const Y = qr(q, [0, 1, 0]), steep = Math.abs(Y[1]) > .5, all = lumps.flat().map(f => f.P), lo = Math.min(...all.flat().map(p => p[1])), hi = Math.max(...all.flat().map(p => p[1])), m = Math.round((hi - lo) / CUT);
         for (let i = 0; i < m; i++) { const y0 = lo + (hi - lo) * i / m, y1 = lo + (hi - lo) * (i + 1) / m, V = all.flatMap(P => band(P, 1, y0, y1)); if (V.length < 3) continue; const e = [0, 2].map(j => [Math.min(...V.map(p => p[j])), Math.max(...V.map(p => p[j]))]), o = at([(e[0][0] + e[0][1]) / 2, (y0 + y1) / 2, (e[1][0] + e[1][1]) / 2]);
           boxes.push({o, X: qr(q, [1, 0, 0]), Y, Z: qr(q, [0, 0, 1]), h: [Math.max(.02, (e[0][1] - e[0][0]) / 2), (y1 - y0) / 2, Math.max(.02, (e[1][1] - e[1][0]) / 2)], k: ((steep ? Math.floor(o[1] / BAND) : i * 3) % N + N) % N, lie: true}); }
@@ -81,6 +81,12 @@ export function pack(cells, W) {
   const order = cells.map((_, i) => i).sort((a, b) => cells[b].h - cells[a].h || cells[b].w - cells[a].w); let x = 0, y = 0, row = 0; for (const i of order) { const c = cells[i]; if (x + c.w + 2 > W) { x = 0; y += row; row = 0; } c.x = x + 1; c.y = y + 1; x += c.w + 2; row = Math.max(row, c.h + 2); }
   const H = Math.ceil((y + row) / 16) * 16, S = Buffer.alloc(W * H * 4); for (const c of cells) for (let j = -1; j <= c.h; j++) for (let i = -1; i <= c.w; i++) { const s = (clamp(j, 0, c.h - 1) * c.w + clamp(i, 0, c.w - 1)) * 4; c.px.copy(S, ((c.y + j) * W + c.x + i) * 4, s, s + 4); }
   return {w: W, h: H, px: S, cells};
+}
+// 여러 자세가 그림 한 장을 나눠 쓴다: 같은 칸은 한 번만 놓는다(칼의 조각은 어느 자세에서나 같다). cuts: slice() 가 자른 것들, W: 그림의 너비, name: 그 그림의 이름
+export function share(cuts, W, name) {
+  const cells = [], seen = new Map(), put = c => { const key = c.w + ':' + c.px.toString('latin1'); if (!seen.has(key)) { seen.set(key, cells.length); cells.push(c); } return seen.get(key); };
+  for (const cut of cuts) { const to = sheetOf(cut).cells.map(put); for (const b of cut.boxes) for (const side in b.f) b.f[side] = to[b.f[side]]; }
+  const sheet = {...pack(cells, W), name}; for (const cut of cuts) cut.sheet = sheet; return sheet;
 }
 // 조각의 상자 -> 모델의 상자. mid: 모델의 가운데 높이, S: 디스플레이의 배율. thin: 얇아진 조각(위 가장자리의 흰 줄과 그 아래 한 줄만 남는다)
 export const rd = n => v => { const x = Math.round(v * n) / n; return x === 0 ? 0 : x; }, r4 = rd(1e4), r3 = rd(1e3), r2 = rd(1e2);
@@ -152,7 +158,7 @@ export function workshop({dp, rp, dir, root, head}) {
   return {fns, out, ids, ns: `rlk:${root}/`, fn: (n, ...l) => (fns[n] = [head, ...l]),
     // 자세(조각) 하나의 아이템: 0 .. N-1 온전한 것들, N .. 2N-1 얇아진 것들. els(k, thin) 가 디스플레이 k 의 상자들. 돌려주는 것 = 온전한 것의 면의 수
     item(p, sh, N, els) {
-      const tex = `rlk:${dir}/${p}`, tints = [{type: 'minecraft:custom_model_data', index: 0, default: glow(0)}], entries = []; let quads = 0; ids.push(tex); out(`textures/${dir}/${p}.png`, png(sh.w, sh.h, sh.px));
+      const pic = sh.name || p, tex = `rlk:${dir}/${pic}`, tints = [{type: 'minecraft:custom_model_data', index: 0, default: glow(0)}], entries = []; let quads = 0; if (!ids.includes(tex)) { ids.push(tex); out(`textures/${dir}/${pic}.png`, png(sh.w, sh.h, sh.px)); }
       for (const t of ['', 't']) for (let k = 0; k < N; k++) { const e = els(k, !!t), m = `item/${dir}/${p}/${k}${t}`; if (!t) quads += e.reduce((a, x) => a + Object.keys(x.faces).length, 0); out(`models/${m}.json`, {textures: {0: tex, particle: tex}, elements: e}); entries.push({threshold: entries.length, model: {type: 'minecraft:model', model: `rlk:${m}`, tints}}); }
       out(`items/${dir}/${p}.json`, {model: {type: 'minecraft:range_dispatch', property: 'minecraft:custom_model_data', index: 0, entries, fallback: entries[0].model}}); return quads; },
     // 함수를 적고, 이 빌더의 폴더 안에서 이제 쓰지 않는 것을 지운다
@@ -160,5 +166,6 @@ export function workshop({dp, rp, dir, root, head}) {
       const walk = d => (fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes: true}).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])) : []), R = path.join(dp, 'data/rlk/function', root), want = new Set(Object.keys(fns).map(n => path.join(R, n + '.mcfunction'))); let gone = 0;
       for (const [n, l] of Object.entries(fns)) save(path.join(R, n + '.mcfunction'), l.join('\n') + '\n');
       for (const d of [R, ...['textures', 'items', 'models/item'].map(x => path.join(A, x, dir))]) for (const x of walk(d)) if (!want.has(x) && !files.has(x)) { fs.rmSync(x); gone++; }
-      atlas(rp, ids); const size = [...files].reduce((a, x) => a + fs.statSync(x).size, 0); return `함수 ${Object.keys(fns).length}, 리소스팩의 파일 ${files.size} (${Math.round(size / 1024)} kB), 지운 것 ${gone}`; }};
+      const listed = JSON.parse(fs.readFileSync(path.join(rp, 'assets/minecraft/atlases/items.json'), 'utf8')).sources.map(s => s.resource); atlas(rp, ids, listed.filter(r => r?.startsWith(`rlk:${dir}/`) && !ids.includes(r)));
+      const size = [...files].reduce((a, x) => a + fs.statSync(x).size, 0); return `함수 ${Object.keys(fns).length}, 리소스팩의 파일 ${files.size} (${Math.round(size / 1024)} kB), 지운 것 ${gone}`; }};
 }

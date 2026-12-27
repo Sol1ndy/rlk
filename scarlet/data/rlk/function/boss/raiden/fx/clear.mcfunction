@@ -4,3 +4,5 @@ kill @e[tag=rlk_rd_fx]
 kill @e[type=minecraft:item_display,tag=rlk_rd_lc]
 schedule clear rlk:boss/raiden/fx/e/world
 function rlk:player/def/fx/g/clear_w
+kill @e[tag=rlk_rd_f3]
+schedule clear rlk:boss/raiden/fx/e/p3/clock

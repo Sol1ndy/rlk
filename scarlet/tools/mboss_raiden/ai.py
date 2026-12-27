@@ -6,7 +6,7 @@
 """
 from . import api, blink
 from .body import within
-from .lib import OBJ, CY, AVATAR, PLAYER, BEAT_OFF, BESIDE, WIDE, REST_NEW, TURN, AT, CM, sset, add, sop, fn, iff, ret, gate, fx, landings, num, volt_ticks
+from .lib import OBJ, CY, CLIPS, AVATAR, PLAYER, BEAT_OFF, BESIDE, WIDE, REST_NEW, TURN, AT, CM, sset, add, sop, fn, iff, ret, gate, fx, landings, num, volt_ticks
 from .react import tail, cid
 
 TIDS = {k: [api.TID[x] for x in api.FAMILY.get(k, (k,))] for k in api.OUT}          # 고를 때 하나로 세는 것끼리
@@ -49,25 +49,27 @@ def resting(w):
                   *tail('arrive'), sset('#mv', REST_NEW), api.play('arrive'), volt_ticks('arrive').get(0)])
 
 
-def walking(w):
+def walking(w, root='ai', of='', play=api.play):
+    """쉬는 동안의 걸음: <root>/{walk,m,f,side,round,r}. of 는 그 페이즈의 클립의 앞말, play 는 그 리그를 트는 줄"""
     clips = {STILL: 'idle', WALK: 'walk', LEFT: 'side_l', RIGHT: 'side_r', OFF: 'walk_b'}
     side = lambda x: [f'execute {AT} positioned ^{num(x)} ^ ^ if function rlk:mboss/mv/ok run tp @s ~ ~ ~']      # noqa: E731
     step = {WALK: [sset('#v', CM(api.WALK_SPEED)), fn('core/go/to')], OFF: [sset('#v', CM(BACK_V)), fn('core/go/from')], LEFT: side(SIDE), RIGHT: side(-SIDE)}
     for i, c in clips.items():
-        w(f'ai/m/{i}', [f'# 걸음을 바꾼다(@s = 몸): {c}', sset('#mv', i), api.play(c)])
+        c = of + c
+        w(f'{root}/m/{i}', [f'# 걸음을 바꾼다(@s = 몸): {c}', sset('#mv', i), play(c)])
         if i != STILL:          # 리그는 모듈보다 뒤에 돈다: 몸의 시계는 이 틱에 보일 클립의 틱보다 하나 작다. 되풀이하는 클립은 5틱부터 돌고, 0 ~ 4틱은 한 바퀴 뒤의 끝에 붙어 있다
-            n = api.CLIPS[c][0]
-            w(f'ai/f/{i}', [f'# {c} 의 한 틱(@s = 몸): 걸음, 발이 닿는 틱마다 이는 물결', *step[i],
+            n = CLIPS[c][0]
+            w(f'{root}/f/{i}', [f'# {c} 의 한 틱(@s = 몸): 걸음, 발이 닿는 틱마다 이는 물결', *step[i],
                             *[gate(f'if score @s {api.RIG_OBJ}T matches {k}', fx('foot', p, r=r)) for t, p, r in landings(c) for k in [t - 1] * (t > 4) + [t + n - 1] * (t < 6)]])
-    w('ai/walk', [
+    w(f'{root}/walk', [
         f'# 쉬는 동안의 걸음(@s = 몸): {num(CLOSE)}칸보다 멀면 다가서고, {num(api.NEAR)}칸보다 가까우면 물러서고, 그 사이에서는 플레이어의 둘레를 천천히 돈다. 멀리 옮기는 것은 순간이동의 일이다',
-        TURN, f'execute if score #mv {OBJ} matches {STILL}..{RIGHT} at @s positioned ~ {CY} ~ if entity {within(api.NEAR, CLOSE)} run return run {fn("ai/round")}', fn('core/dist'),
-        f'execute if score #d {OBJ} matches {CM(CLOSE)}.. unless score #mv {OBJ} matches {WALK} run {fn(f"ai/m/{WALK}")}',
-        f'execute if score #d {OBJ} matches ..{CM(api.NEAR) - 1} unless score #mv {OBJ} matches {OFF} run {fn(f"ai/m/{OFF}")}',
-        f'execute if score #mv {OBJ} matches {WALK} if score #d {OBJ} matches ..{CM(CLOSE_TO)} run {fn("ai/side")}',
-        f'execute if score #mv {OBJ} matches {OFF} if score #d {OBJ} matches {CM(api.FAR)}.. run {fn("ai/side")}',
-        iff('#mv', REST_NEW, fn('ai/side')), ret('#mv', f'{STILL}..{RIGHT}', fn('ai/round')), ret('#mv', WALK, fn(f'ai/f/{WALK}')), fn(f'ai/f/{OFF}')])
-    around(w)
+        TURN, f'execute if score #mv {OBJ} matches {STILL}..{RIGHT} at @s positioned ~ {CY} ~ if entity {within(api.NEAR, CLOSE)} run return run {fn(f"{root}/round")}', fn('core/dist'),
+        f'execute if score #d {OBJ} matches {CM(CLOSE)}.. unless score #mv {OBJ} matches {WALK} run {fn(f"{root}/m/{WALK}")}',
+        f'execute if score #d {OBJ} matches ..{CM(api.NEAR) - 1} unless score #mv {OBJ} matches {OFF} run {fn(f"{root}/m/{OFF}")}',
+        f'execute if score #mv {OBJ} matches {WALK} if score #d {OBJ} matches ..{CM(CLOSE_TO)} run {fn(f"{root}/side")}',
+        f'execute if score #mv {OBJ} matches {OFF} if score #d {OBJ} matches {CM(api.FAR)}.. run {fn(f"{root}/side")}',
+        iff('#mv', REST_NEW, fn(f'{root}/side')), ret('#mv', f'{STILL}..{RIGHT}', fn(f'{root}/round')), ret('#mv', WALK, fn(f'{root}/f/{WALK}')), fn(f'{root}/f/{OFF}')])
+    around(w, root)
 
 
 def beside(deg, way):
