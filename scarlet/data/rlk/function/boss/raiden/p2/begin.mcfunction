@@ -1,8 +1,6 @@
 # 2페이즈의 싸움이 시작된다(@s = 몸, at 그 자리). 장면 c 의 끝(flow/op/done_c)과 시험이 부른다. #dk #fo 는 부르는 쪽이 정한다(1페이즈에서 오면 0)
 execute unless score #ph rdm matches 3 run return 0
 scoreboard players set #ph rdm 4
-# 플레이어의 체력은 가득 찬 채로 시작한다(에너지는 그대로). 장면이 화면의 막대를 감추고 있는 틱이라 차오르는 것은 보이지 않는다
-execute as @a[tag=player,scores={dead=0}] run scoreboard players operation @s curHealth = @s maxHealth
 # 균형은 이 페이즈에 없다: 그 줄도 걷는다
 scoreboard players set @s balMax 0
 scoreboard players set @s bal 0

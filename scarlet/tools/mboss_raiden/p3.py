@@ -93,7 +93,6 @@ def begin(W):
     w('p3/alone', ['# 장면 없이 3페이즈로(@s = 몸): 다섯 손의 리그를 세우고 바로 싸움으로', rig3('init'), f'execute at @s run {rig3("spawn")}', sset('#ph', OUT), fn('p3/begin'), f'execute at @s run {rig3("tick")}'])
     w('p3/begin', [
         '# 3페이즈의 싸움이 시작된다(@s = 몸). 갑주가 벗겨진 틱(out/bare)과 시험이 부른다: 다섯 손이 하나씩 자루에서 떨어진다', f'execute unless score #ph {OBJ} matches {OUT} run return 0', sset('#ph', FIGHT), *[sset(k, 0) for k in ZERO],
-        '# 플레이어의 체력은 가득 찬 채로 시작한다(에너지는 그대로)', 'execute as @a[tag=player,scores={dead=0}] run scoreboard players operation @s curHealth = @s maxHealth',
         '# 체력은 60 %, 균형의 줄이 돌아온다', fn('core/floor'), f'scoreboard players operation @s mhpC = #floor {OBJ}', *[f'scoreboard players set @s {k} {v}' for k, v in (('balMax', api3.PIPS3), ('bal', api3.PIPS3), ('balT', 0), ('balF', 0))],
         'scoreboard players set #mbBalOff mb 0', *[f'tag @s remove {t}' for t in (PROTECT, BAL_HID, 'rlk_bal_pend')], f'tag @s add {api.BODY_TAG}', 'function rlk:bal/ui/draw', fn('p3/floor'), 'scoreboard players set #mbFloorHit mb 0',
         '# 앞 페이즈를 끝낸 타격은 불꽃을 껐다(combat/apply 의 #spk): 여기서 다시 켠다', 'scoreboard players set #spk tmp 1', NEW_DIST, sset('#mv', REST_NEW), fn('core/ev0'), BEAT_ON,

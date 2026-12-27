@@ -4,7 +4,7 @@
 
 death leave abort kill reload uninstall          그 길로 끊는다            skill   스킬에 맞는 모든 틱: 마디는 이어지고 다른 패턴은 휘청하며 끊긴다
 scene   60 % 의 장면 c 를 끊는다(나감 · 사망 · 그만두기 · 죽이기 · /reload · 지우기)            next    2페이즈 다음의 홍련 · 그다음의 라이덴
-hp      2페이즈가 시작될 때 플레이어의 체력이 가득 찬다: 들어가는 길마다, 난이도마다
+hp      2페이즈로 갈 때 플레이어의 체력과 에너지가 그대로 이어진다: 들어가는 길마다, 난이도마다
 때 = drums 북의 마디 다섯 · fill 사이의 패턴 · blink 갑주째 감춰진 틱 · open 빈틈 · burst 터진 뒤 (다섯째 북이 터진 뒤는 test_cut3.py)
 
 끊은 다음 틱: 보이고(몸이 남는 길이면), 퍼펙트 패링의 멈춤이 켜져 있고, 판정 · 창 · 고리 · 허물 · 예약이 없다. 때마다 두 틱은 더 돌려 본다: 싸움이 남는 길이면 찢은 북이 그대로이고 음악이 돌아오고 다시 제대로 친다, 끝나는 길이면 다음 싸움이 처음 값으로 시작한다."""
@@ -222,20 +222,20 @@ def next_():
 
 # ===================================================================================================== 시작할 때의 체력
 def hp():
-    """체력만 가득 찬다(에너지는 그대로). 장면이 도는 동안에는 그대로이고, 싸움의 첫 틱에 막대(네모 120)는 이미 가득하다. 싸우는 동안에는 다시 차지 않고, 죽은 플레이어는 차지 않는다"""
-    LOW, BE, BU = 60, 7, 9; FULL = (HPMAX, BE, BU)
+    """체력도 에너지도 그대로 이어진다: 장면이 도는 동안에도, 싸움의 첫 틱에도, 그 뒤에도 저절로 차지 않는다. 막대(네모 120)는 싸움의 첫 틱에 이미 남은 체력의 길이다"""
+    LOW, BE, BU = 60, 7, 9; KEEP, BAR = (LOW, BE, BU), LOW * 120 / HPMAX
     def low(w): w.P('curHealth', LOW); w.sc('#be', 'sk', BE); w.sc('#bu', 'sk', BU)
     def now(w): return w.P('curHealth'), w.sc('#be', 'sk'), w.sc('#bu', 'sk')
     for lv in LV:
-        w = World2(lv=lv); low(w); w.to2(0); got = now(w); w.P('curHealth', LOW); w.lock(True); w.run(30); ck(f'{LV[lv]}, 장면 없이: 가득 찬 체력으로 시작하고 다시 차지 않는다', (got, w.P('curHealth')) == (FULL, LOW), (got, w.P('curHealth')))
-    w.P('dead', 1); w.P('curHealth', 0); w.sc('#ph', 'rdm', 3); w.fn('boss/raiden/p2/begin', w.bctx()); ck('죽은 플레이어의 체력은 차지 않는다', (w.sc('#ph'), w.P('curHealth')) == (PH['p2'], 0), (w.sc('#ph'), w.P('curHealth')))
+        w = World2(lv=lv); low(w); w.to2(0); got = now(w); w.lock(True); w.run(30); ck(f'{LV[lv]}, 장면 없이: 남은 체력으로 시작하고 그 뒤에도 차지 않는다', (got, w.P('curHealth')) == (KEEP, LOW), (got, w.P('curHealth')))
+    w.P('dead', 1); w.P('curHealth', 0); w.sc('#ph', 'rdm', 3); w.fn('boss/raiden/p2/begin', w.bctx()); ck('죽은 플레이어의 체력은 0 그대로다', (w.sc('#ph'), w.P('curHealth')) == (PH['p2'], 0), (w.sc('#ph'), w.P('curHealth')))
     for name, skip in (('끝까지 본 장면', None), ('건너뛴 장면', 30)):
         w = World2(); World.ready(w); seen = []
         def look(w):
             if not seen: low(w)
             seen.append((w.sc('#ph'), *now(w), w.sc('#hHp', 'sk')))
         w.scene(skip=skip, look=look); w.tick(); play = [x for x in seen if x[0] == PH['p2']]
-        ck(f'{name}: 도는 동안에는 그대로이고, 싸움이 시작된 틱에 가득하다', len(seen) > len(play) >= 1 and all(x[1:4] == (LOW, BE, BU) for x in seen if x[0] != PH['p2']) and all(x[1:4] == FULL for x in play) and now(w) == FULL, (len(seen), seen[:1], seen[-2:], now(w))); ck(f'{name}: 싸움의 첫 틱에 막대가 이미 가득하다', w.sc('#hHp', 'sk') == 120, (seen[-2:], w.sc('#hHp', 'sk'))); w.errors(name)
+        ck(f'{name}: 도는 동안에도 싸움이 시작된 틱에도 그대로다', len(seen) > len(play) >= 1 and all(x[1:4] == KEEP for x in seen) and now(w) == KEEP, (len(seen), seen[:1], seen[-2:], now(w))); ck(f'{name}: 싸움의 첫 틱에 막대가 이미 남은 체력의 길이다', abs(w.sc('#hHp', 'sk') - BAR) <= 1, (seen[-2:], w.sc('#hHp', 'sk'))); w.errors(name)
 
 
 for part in PARTS: way_part(part) if part in WAYS else {'next': next_}.get(part, globals().get(part))()

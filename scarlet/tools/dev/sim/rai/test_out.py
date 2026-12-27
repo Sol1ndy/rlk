@@ -3,7 +3,7 @@
     python3 -B test_out.py <팩> [부분 …]
 
 scene   사건마다의 틱: 그림 · 소리 · 리그, 그 밖에는 아무 소리도 없다. 다 막아 터뜨린 북에서도, 때려서 터뜨린 북에서도, 시험 번호 80 에서도 같다          calm    아무도 다치지 않는다: 판정도 창도 없고, 라이덴은 무엇에도 맞지 않는다
-free    플레이어는 걷고 본다: 카메라도 발도 붙들지 않는다          sink    조각은 24틱 뒤에 모두 사라지고 리그는 한 벌뿐이다. 몸의 부품 열넷은 같은 것을 이어 쓴다          start   3페이즈의 첫 틱: 체력 60 % · 가득 찬 플레이어 · 균형 20 · 음악은 처음부터
+free    플레이어는 걷고 본다: 카메라도 발도 붙들지 않는다          sink    조각은 24틱 뒤에 모두 사라지고 리그는 한 벌뿐이다. 몸의 부품 열넷은 같은 것을 이어 쓴다          start   3페이즈의 첫 틱: 체력 60 % · 플레이어의 체력과 에너지는 그대로 · 균형 20 · 음악은 처음부터
 hold    퍼펙트 닷지의 느린 동작 안에서 북이 터져도 멈춘 채로 남지 않는다          cost    한 틱의 명령"""
 from lib3 import *  # noqa: F401,F403
 
@@ -95,8 +95,8 @@ def sink():
 def start():
     w = World3(light=False); w.out(True); w.P('curHealth', 70); w.sc('#be', 'sk', 7); w.sc('#bu', 'sk', 9); w.sc('#btRun', 'tmp', 1); e0 = len(w.ev); mus = []
     while w.sc('#ph') == PH['out'] and len(mus) < 300: w.face(); w.tick(); mus.append((w.sc('#mbMusPh', 'mb'), w.P('curHealth')))
-    z = w.rows[-1]; w.tick(); y = w.rows[-1]; ck('장면 동안 음악은 멎어 있고 체력은 그대로다', all(m == (0, 70) for m in mus[:-2]), [m for m in mus[:-2] if m != (0, 70)][:4]); ck('첫 틱에 플레이어의 체력이 가득하고 에너지는 그대로다', y['hp'] == HPMAX and (w.sc('#be', 'sk'), w.sc('#bu', 'sk')) == (7, 9), (z['hp'], y['hp'], w.sc('#be', 'sk'), w.sc('#bu', 'sk'))); ck(f'체력 {HP60}, 균형 {PIPS3} / {PIPS3}, 막대는 흰 것', (y['mhp'], y['bal'], y['bmax'], y['subc'], y['ph']) == (HP60, PIPS3, PIPS3, 0, PH['p3']), (y['mhp'], y['bal'], y['bmax'], y['subc'], y['ph'])); ck('멈춤의 스위치가 켜져 있다', y['on'] == 1, y['on'])
-    w.run(3); m = [(e['n'], e['a']) for e in w.ev[e0:] if e['k'] == 'music']; ck('음악은 1페이즈의 것(ph 1)을 새로 튼다', any(n == 'set' and a.get('ph') in (1, '1') for n, a in m) and w.sc('#mbMusPh', 'mb') > 0, m); ck('그 뒤에 체력이 다시 차지 않는다', (w.P('curHealth', 100), w.run(12), w.P('curHealth'))[-1] == 100, w.P('curHealth')); w.lock(False); k = w.until(lambda: w.sc('#pat'), 160, '3페이즈의 첫 패턴이 오지 않는다'); ck(f'첫 패턴은 {FIRST3[0]}', KEY3.get(w.sc('#pat')) == FIRST3[0], KEY3.get(w.sc('#pat'))); note(f'장면이 끝나고 첫 패턴까지 {k + 16}틱'); w.errors()
+    z = w.rows[-1]; w.tick(); y = w.rows[-1]; ck('장면 동안 음악은 멎어 있고 체력은 그대로다', all(m == (0, 70) for m in mus[:-2]), [m for m in mus[:-2] if m != (0, 70)][:4]); ck('첫 틱에 플레이어의 체력도 에너지도 그대로다', y['hp'] == 70 and (w.sc('#be', 'sk'), w.sc('#bu', 'sk')) == (7, 9), (z['hp'], y['hp'], w.sc('#be', 'sk'), w.sc('#bu', 'sk'))); ck(f'체력 {HP60}, 균형 {PIPS3} / {PIPS3}, 막대는 흰 것', (y['mhp'], y['bal'], y['bmax'], y['subc'], y['ph']) == (HP60, PIPS3, PIPS3, 0, PH['p3']), (y['mhp'], y['bal'], y['bmax'], y['subc'], y['ph'])); ck('멈춤의 스위치가 켜져 있다', y['on'] == 1, y['on'])
+    w.run(3); m = [(e['n'], e['a']) for e in w.ev[e0:] if e['k'] == 'music']; ck('음악은 1페이즈의 것(ph 1)을 새로 튼다', any(n == 'set' and a.get('ph') in (1, '1') for n, a in m) and w.sc('#mbMusPh', 'mb') > 0, m); ck('그 뒤에도 체력이 차지 않는다', (w.P('curHealth', 100), w.run(12), w.P('curHealth'))[-1] == 100, w.P('curHealth')); w.lock(False); k = w.until(lambda: w.sc('#pat'), 160, '3페이즈의 첫 패턴이 오지 않는다'); ck(f'첫 패턴은 {FIRST3[0]}', KEY3.get(w.sc('#pat')) == FIRST3[0], KEY3.get(w.sc('#pat'))); note(f'장면이 끝나고 첫 패턴까지 {k + 16}틱'); w.errors()
 
 
 # ===================================================================================================== 느린 동작 안에서

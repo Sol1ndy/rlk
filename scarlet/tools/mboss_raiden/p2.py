@@ -62,7 +62,7 @@ def phase(W):
     w('p2/alone', ['# 장면 없이 갑주를 입는다(@s = 몸): 부품을 쉬는 자세로 세우고 바로 싸움으로', api.rig('kill'), rig2('init'), rig2('spawn'), fn('p2/begin'), rig2('tick')])
     w('p2/begin', [
         '# 2페이즈의 싸움이 시작된다(@s = 몸, at 그 자리). 장면 c 의 끝(flow/op/done_c)과 시험이 부른다. #dk #fo 는 부르는 쪽이 정한다(1페이즈에서 오면 0)', f'execute unless score #ph {OBJ} matches {ARMOR} run return 0',
-        sset('#ph', FIGHT), '# 플레이어의 체력은 가득 찬 채로 시작한다(에너지는 그대로). 장면이 화면의 막대를 감추고 있는 틱이라 차오르는 것은 보이지 않는다', 'execute as @a[tag=player,scores={dead=0}] run scoreboard players operation @s curHealth = @s maxHealth',
+        sset('#ph', FIGHT),
         '# 균형은 이 페이즈에 없다: 그 줄도 걷는다', *[f'scoreboard players set @s {k} 0' for k in ('balMax', 'bal', 'balT', 'balF')], 'data remove storage rlk:bal brow',
         'scoreboard players set #mbBalOff mb 1', *[f'tag @s remove {t}' for t in (PROTECT, BAL_HID, 'rlk_bal_pend')], f'tag @s add {api.BODY_TAG}',
         *[sset(k, 0) for k in ('#dp', '#dch', '#dtr', '#dst', '#lf', *FRESH)], fn('p2/still'), '# 앞서 쓴 스킬은 세지 않는다', f'scoreboard players operation #cst {OBJ} = {api2.CAST}',

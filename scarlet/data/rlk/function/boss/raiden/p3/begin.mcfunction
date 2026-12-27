@@ -36,8 +36,6 @@ scoreboard players set #kdRe rdm 0
 scoreboard players set #kda rdm 0
 scoreboard players set #due rdm 0
 scoreboard players set #fly rdm 0
-# 플레이어의 체력은 가득 찬 채로 시작한다(에너지는 그대로)
-execute as @a[tag=player,scores={dead=0}] run scoreboard players operation @s curHealth = @s maxHealth
 # 체력은 60 %, 균형의 줄이 돌아온다
 function rlk:boss/raiden/core/floor
 scoreboard players operation @s mhpC = #floor rdm
