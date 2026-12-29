@@ -1,4 +1,4 @@
-# 패턴 16 빠르게 네 번 베기: 한 틱(@s = 몸, #pt rdm 1 ~ 65). 여덟 틱씩 묶었다
+# 패턴 16 빠르게 네 번 베기: 한 틱(@s = 몸, #pt rdm 1 ~ 71). 여덟 틱씩 묶었다
 execute if score #pt rdm matches ..7 run return run function rlk:boss/raiden/p/cuts/b/0
 execute if score #pt rdm matches ..15 run return run function rlk:boss/raiden/p/cuts/b/1
 execute if score #pt rdm matches ..23 run return run function rlk:boss/raiden/p/cuts/b/2

@@ -9,6 +9,9 @@ scoreboard players set #stOut tmp 100
 scoreboard players set #parW3 tmp 4
 scoreboard players set #parW2 tmp 7
 scoreboard players set #parW1 tmp 11
+# 패링의 쿨타임(틱): 아무것도 막지 못한 F 뒤 이만큼은 다음 F 를 받지 않는다(player/def/press). 막으면 바로 다시 받는다. 사용자 12-29: 「몹의 공격사이 최소간격 >= 패링 쿨타임이 되도록」
+# 보스의 막을 수 있는 두 타는 어느 난이도에서나 이만큼은 떨어져 있다(tools/dev/sim/rai/test_gap.py 가 두 보스의 모든 패턴에서 잰다)
+scoreboard players set #parGap tmp 8
 # 닷지 창(누른 틱 = 0): #dgPW 틱 미만에 맞을 공격 = 퍼펙트 닷지(모든 적), #dgLW 틱 미만 = 일반 몹 · 정예(#dgLooseC: load)만 회피
 scoreboard players set #dgPW tmp 4
 scoreboard players set #dgLW tmp 8
@@ -49,3 +52,5 @@ execute if score #lv opt matches 0 run scoreboard players set #cue opt 1
 execute if score #lv opt matches 4 run scoreboard players set #cue opt 1
 # 극한: 보스의 공격 패턴이 보통보다 다시 10 % 빠르다(1.1 × 1.1 = 1.21; 사용자 12-26: 「극한은 보통 기준 +10%」)
 execute if score #lv opt matches 3 run scoreboard players set #qk opt 21
+# 그만큼 두 타의 사이도 짧다(가장 짧은 곳이 7틱): 패링의 쿨타임도 7틱이다
+execute if score #lv opt matches 3 run scoreboard players set #parGap tmp 7

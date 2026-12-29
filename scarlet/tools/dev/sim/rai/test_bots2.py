@@ -109,7 +109,7 @@ def one(name):
         b, q = fight(name, seed, limit=2000 if name == 'greedy' else 3000); qs.append(q); common(b, q, f'{name} {seed}')
         if name == 'perfect': ck(f'perfect {seed}: 하나도 맞지 않는다', b.loss == 0, [(KEY2.get(e['pat']), e['pt'], e['v'], e['src']) for e in b.ev if e['k'] == 'lose' and e['v']][:8]); ck(f'perfect {seed}: 처음의 차례대로 한 번씩', q['seq'] == list(ORDER)[:len(q['seq'])] or not [1 for k in DRUM if q['seq'].count(k) > 1], q['seq'])
     T = [q['T'] for q in qs]; ok = all(T); mean = sum(T) / len(T) if ok else None
-    if name == 'perfect': ck('perfect: 다섯 북까지 45초쯤(36 ~ 60)', ok and 36 <= mean <= 60, T)
+    if name == 'perfect': ck('perfect: 다섯 북까지 1분쯤(50 ~ 72)', ok and 50 <= mean <= 72, T)
     if name == 'average': ck('average: 65 ~ 100초(55 ~ 110)', ok and 55 <= mean <= 110, T)
     if name == 'greedy': ck(f'greedy: 때리기만 해서는 북이 터지지 않는다({HALF}에 멎는다)', all(q['stuck'] == (0, HALF, HALF) for q in qs), [q['stuck'] for q in qs])
 

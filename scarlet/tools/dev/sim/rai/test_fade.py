@@ -118,7 +118,7 @@ def empty():
 
 
 def tapping():
-    """전의 박자대로 빈 박에도 누르는 사람: 빈 박에 하나씩 헛누른 F 는 연타로 세지 않으므로(fade/free) 다음 박의 창이 좁아지지 않는다. 막은 것으로 치는 창(#parW2)의 처음 · 가운데 · 끝에서, 난이도마다 제 빠르기로"""
+    """전의 박자대로 빈 박에도 누르는 사람: 빈 박에 하나씩 헛누른 F 는 막은 F 와 같아서(fade/free) 다음 박의 F 를 받는다. 막은 것으로 치는 창(#parW2)의 처음 · 가운데 · 끝에서, 난이도마다 제 빠르기로"""
     for lv in (1, 3, 4):
         w = World3(lv=lv, pace=True); wide = w.sc('#parW2', 'tmp'); made = lambda q, n: hung(q) != [] if n < 5 else 'p3_last' in q.plays          # noqa: E731
         with group(f'난이도 {lv}: 빈 박에도 누른다'):
@@ -127,13 +127,13 @@ def tapping():
                 for lead in sorted({0, 1, wide // 2, wide - 1}):
                     q = w.round(n, {t - lead: 'F' for t in BEAT})
                     if q.hits != hs or not made(q, n): bad[lead] = (q.hits, q.tiers)
-                for early, late in ((0, 1), (2, 2), (min(wide - 1, 6), 0)):          # 손은 고르지 않다: 빈 박은 늦게(또는 일찍), 진짜 박은 창의 끝에서. 두 누름의 사이는 #parGap 의 두 틱보다 길다
+                for early, late in ((0, 1), (2, 2), (min(wide - 1, 5), 0)):          # 손은 고르지 않다: 빈 박은 늦게(또는 일찍), 진짜 박은 창의 끝에서. 빈 박의 세 틱 뒤부터 다음 박의 F 를 받는다
                     q = w.round(n, {**{g + late: 'F' for g in gap}, **{h - early: 'F' for h in hs}})
                     if q.hits != hs or not made(q, n): bad[f'빈 박 +{late}, 진짜 박 -{early}'] = (q.hits, q.tiers)
                 ck(f'{k}: 다섯 박을 모두 눌러도 판을 해낸다', not bad, bad)
-    w = World3(); real = {t: 'F' for t in D3['fade2']['hits'][:3]}; got = [hung(w.round(2, {**real, **{t: 'F' for t in more}, 54: 'F'})) != [] for more in ((46,), (43, 47), (40, 43, 46))]; ck('빈 박의 앞뒤로 한두 번 누른 F 는 다음 박에 아무 값도 치르지 않고, 세 번 누르면(연타) 그 박의 창이 좁다', got == [True, True, False], got); w.errors()
+    w = World3(); real = {t: 'F' for t in D3['fade2']['hits'][:3]}; got = [hung(w.round(2, {**real, **{t: 'F' for t in more}, 54: 'F'})) != [] for more in ((46,), (43, 47), (40, 43, 46))]; ck('빈 박의 앞뒤로 한 번에서 세 번 누른 F 는 다음 박에 아무 값도 치르지 않는다', got == [True, True, True], got); w.errors()
     w = World3(pace=True); mash = lambda n, step, first: w.round(n, {t: 'F' for t in range(first, 57, step)}); got = {(n, step): sum(made(mash(n, step, f), n) for f in range(8, 8 + step)) / step for n in (2, 4, 5) for step in (2, 3, 4, 5)}          # noqa: E731
-    ck('쉬지 않고 누르는 F(두 틱 ~ 다섯 틱마다)로 판을 늘 해내지는 못한다', not any(v == 1 for v in got.values()), got); note(f'(판, 누르는 간격): 해낸 비율 {got}'); w.errors()
+    ck('쉬지 않고 누르는 F(두 틱 ~ 다섯 틱마다)로는 넷째 판을 해내지 못하고, 다섯째 판은 넷에 하나, 둘째 판도 늘 해내지는 못한다', not any(v for (n, _), v in got.items() if n == 4) and all(v <= .25 for (n, _), v in got.items() if n == 5) and all(v < .7 for v in got.values()), got); note(f'(판, 누르는 간격): 해낸 비율 {got}'); w.errors()
 
 
 def inv():

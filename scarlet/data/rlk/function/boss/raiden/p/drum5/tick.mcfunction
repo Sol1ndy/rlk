@@ -1,4 +1,4 @@
-# 패턴 15 북 5: 한 틱(@s = 몸, #pt rdm 1 ~ 152). 여덟 틱씩 묶었다
+# 패턴 15 북 5: 한 틱(@s = 몸, #pt rdm 1 ~ 198). 여덟 틱씩 묶었다
 execute if score #pt rdm matches ..7 run return run function rlk:boss/raiden/p/drum5/b/0
 execute if score #pt rdm matches ..15 run return run function rlk:boss/raiden/p/drum5/b/1
 execute if score #pt rdm matches ..23 run return run function rlk:boss/raiden/p/drum5/b/2
@@ -18,4 +18,9 @@ execute if score #pt rdm matches ..127 run return run function rlk:boss/raiden/p
 execute if score #pt rdm matches ..135 run return run function rlk:boss/raiden/p/drum5/b/16
 execute if score #pt rdm matches ..143 run return run function rlk:boss/raiden/p/drum5/b/17
 execute if score #pt rdm matches ..151 run return run function rlk:boss/raiden/p/drum5/b/18
-return run function rlk:boss/raiden/p/drum5/b/19
+execute if score #pt rdm matches ..159 run return run function rlk:boss/raiden/p/drum5/b/19
+execute if score #pt rdm matches ..167 run return run function rlk:boss/raiden/p/drum5/b/20
+execute if score #pt rdm matches ..175 run return run function rlk:boss/raiden/p/drum5/b/21
+execute if score #pt rdm matches ..183 run return run function rlk:boss/raiden/p/drum5/b/22
+execute if score #pt rdm matches ..191 run return run function rlk:boss/raiden/p/drum5/b/23
+return run function rlk:boss/raiden/p/drum5/b/24

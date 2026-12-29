@@ -234,7 +234,7 @@ def ready(ky=1, wait=5, lv=1, kp=''):
     s.call('rlk:diff/set', C0, {'n': lv}); s.call('rlk:player/sk/cut', ctx()); s.call('rlk:player/def/reset', ctx()); fresh(ky, 3, kp); H.place_player(s, 880.5, 11.1); H.place_body(s, 880.5, 8.5); pl.rot = [180.0, 0.0]
     pl.tags.discard('rlk_mb_camh'); P('curHealth', 268); P('pmClip', 0); P('dead', 0); P('pmMoveLock', 0)
     for _ in range(wait): tick(s)
-    P('dashCool', 0); P('dashInvT', 0); P('parHit', -1000); P('parAt', -1000); s.setsc('#htAt', 'cb', -1000); s.setsc('#parN', 'cb', 0); s.setsc('#parC', 'cb', 0); P('parLk', -1000); s.setsc('#dkAt', 'cb', -1000); FX.clear(); s.log.clear()
+    P('dashCool', 0); P('dashInvT', 0); P('parHit', -1000); P('parAt', -1000); s.setsc('#htAt', 'cb', -1000); s.setsc('#parN', 'cb', 0); s.setsc('#parM', 'cb', 0); P('parLk', -1000); s.setsc('#dkAt', 'cb', -1000); FX.clear(); s.log.clear()
 def go(seq, hits={}, do={}):
     """seq 를 돌며 hits[k] 의 타격을 그 틱에 준다: [(피해, 패링 불가)]. -> 틱마다의 상태, 잃은 체력 {k: [..]}"""
     out, lost = [], {}
@@ -275,11 +275,13 @@ if 'once' in PARTS:
     bad = {}
     for first, hit in ((5, {}), (10, {}), (10, {2: [(100, 0)]}), (15, {}), (20, {}), (15, {2: [(100, 0)]})):
         ready(ky=0); o, _ = go(client(90, [(1, 85)], new=False, first=first), hit); p = presses(o)
-        if len(p) != 2 or p[0] != 1 or not 0 <= p[1] - 1 - first <= 2: bad[first, bool(hit)] = p
-    ck('A(점프 = SPACE)는 F 를 뗀 것을 모른다: 운영체제의 첫 되풀이에 한 번 더 막는다(새로 누른 것과 가릴 수 없다). 그 뒤로는 없다', not bad, bad)
+        if (p != [1]) if first < 8 else len(p) != 2 or p[0] != 1 or not 0 <= p[1] - 1 - first <= 2: bad[first, bool(hit)] = p          # 다섯 틱 뒤의 되풀이는 패링의 쿨타임 안이다
+    ck('A(점프 = SPACE)는 F 를 뗀 것을 모른다: 운영체제의 첫 되풀이에 한 번 더 막는다(새로 누른 것과 가릴 수 없다. 쿨타임 안의 되풀이는 받지 않는다). 그 뒤로는 없다', not bad, bad)
     ready(); be, bal = s.sc('#be', 'sk'), s.sc(('e', H.body_of(s).id), 'balC'); o, l = go(client(60, [(1, 55)]), {k: [(100, 0)] for k in (14, 25, 40)}); ck('창이 지난 뒤에 맞은 것은 막은 것이 아니다: 불꽃도 에너지도 균형치도 없다', s.sc('#be', 'sk') == be and s.sc(('e', H.body_of(s).id), 'balC') == bal and not any('fx/p' in f for x in o for f in x['fx']), (be, s.sc('#be', 'sk'), bal))
     ready(); o, l = go(client(46, [(1, 3), (8, 10), (15, 42)]), {2: [(100, 0)], 9: [(100, 0)], 16: [(100, 0)], 36: [(100, 0)]}); ck('막았으면 바로 다시 막을 수 있다', l == {2: [0], 9: [0], 16: [0], 36: [full_]} and presses(o) == [1, 8, 15], (l, presses(o)))
-    ready(); o, l = go(client(40, [(1, 2), (4, 5), (20, 36)]), {5: [(100, 0)], 21: [(100, 0)]}); ck('막지 못한 F 뒤로 세 틱이면 다음 F 를 받는다', presses(o) == [1, 4, 20] and l == {5: [0], 21: [0]}, (l, presses(o)))
+    for lv, cd in ((1, 8), (3, 7)):
+        ready(lv=lv); o, l = go(client(60, [(1, 2), (4, 5), (cd, cd + 1), (cd + 2, cd + 3), (30, 46)]), {31: [(100, 0)]}); ck(f'난이도 {lv}: 막지 못한 F 뒤로 {cd}틱 동안 누른 F 는 받지 않는다(받지 않은 F 는 쿨타임을 늘리지 않는다)', presses(o) == [1, cd + 2, 30] and l == {31: [0]}, (l, presses(o)))
+    ready()
     # 맞바꾸기는 왼손의 채움 아이템(player/hotbar/fill)을 핫바로 옮긴다
     ready(); go(client(400, [(4 + 9 * i, 6 + 9 * i) for i in range(34)] + [(320, 390)])); go(client(60, [(4 + 9 * i, 6 + 9 * i) for i in range(5)], shift=[(8 + 9 * i, 9 + 9 * i) for i in range(5)])); left = sorted(k for k, x in pl.data['inv'].items() if x and 'rlk_off' in x.get('c', {}).get('minecraft:custom_data', {}))
     go([{}] * 30); o, _ = go(client(12, shift=[(5, 6)])); ck('F 를 아무리 누르고 있어도, 닷지 키와 섞어 눌러도 채움 아이템은 왼손에 하나뿐이고, 그 뒤의 닷지 키는 닷지만 한다', left == ['weapon.offhand'] and not any('player/f_key' in x['fx'] for x in o), (left, [x['fx'] for x in o]))
@@ -299,56 +301,74 @@ if {'chain', 'mash'} & set(PARTS):          # 가벼운 세계: 틱마다 F 의 
     def share(ps, hits, lv=1):
         if lv not in FULL: FULL[lv] = light_def((), (3,), lv)[0][0]
         got, no = light_def(ps, hits); return [round(x / FULL[lv], 1) for x in got], no
-if 'chain' in PARTS:          # 사용자 12-27: 「이론상 모든 공격을 퍼펙트 패링할 수 있어야 한다」. 앞의 F 가 어찌 되었든, 다음 타에 맞춰 누른 F 는 늘 퍼펙트다
+CD, QK_ = {0: 8, 1: 8, 2: 8, 3: 7, 4: 8}, {0: 10, 1: 10, 2: 10, 3: 21, 4: 10}          # 패링의 쿨타임 · 보스의 빠르기(난이도마다)
+def levels(): return [(lv, name) for lv, name in DEFS if not {'lv0', 'lv1', 'lv2', 'lv3', 'lv4'} & set(PARTS) or f'lv{lv}' in PARTS]
+if 'chain' in PARTS:          # 사용자 12-29: 「이론상 전부 퍼펙트 패링할 수 있도록 몹의 공격사이 최소간격 >= 패링 쿨타임이 되도록」. 보스의 막을 수 있는 두 타는 쿨타임보다 가깝지 않다(rai/test_gap.py)
     n_ = 0
-    for lv, name in DEFS:
-        if {'lv0', 'lv1', 'lv2', 'lv3', 'lv4'} & set(PARTS) and f'lv{lv}' not in PARTS: continue
-        s.call('rlk:diff/set', C0, {'n': lv}); w3, bad = W3[lv], {}; share((), (3,), lv)
-        for g in range(4, 13):          # 타와 타의 사이(보스의 막을 수 있는 두 타는 실제 4틱보다 가깝지 않다)
+    for lv, name in levels():
+        s.call('rlk:diff/set', C0, {'n': lv}); w3, w1, cd, bad = W3[lv], W1_[lv], CD[lv], {}; share((), (3,), lv); ck(f'{name}: 쿨타임은 {cd}틱이다', s.sc('#parGap', 'tmp') == cd == w1 - w3 + 1 - (lv == 3), s.sc('#parGap', 'tmp'))
+        for g in range(cd, 14):          # 타와 타의 사이
             for lead in range(w3):
                 h = 20; nxt = h + g - lead
-                for what, p in [('늦게', h + k) for k in range(1, 6)] + [('헛', h - W1_[lv] - k) for k in range(3)] + [('막음', h - k) for k in range(W1_[lv])]:
+                for what, p in [('늦게', h + k) for k in range(1, 6)] + [('헛', h - w1 - k) for k in range(3)] + [('막음', h - k) for k in range(w1)]:
                     if nxt <= h or nxt - p < 2: continue          # 앞 타보다 먼저 누른 것은 앞 타를 막는다. 한 틱 만에 두 번 누를 수는 없다
                     got, no = share([p, nxt], [h, h + g], lv); n_ += 1
                     if got[1] != 0 or no: bad[g, lead, what, p - h] = (got, no)
-        ck(f'{name}: 4 ~ 12틱 사이의 두 타: 앞 타를 막았든, 너무 일찍 헛눌렀든, 맞고 나서 늦게 눌렀든, 다음 타에 맞춰(앞 {w3 - 1}틱 안) 누른 F 는 언제나 퍼펙트다', not bad, (len(bad), dict(list(bad.items())[:5])))
+        ck(f'{name}: {cd} ~ 13틱 사이의 두 타: 앞 타를 막았든, 너무 일찍 헛눌렀든, 맞고 나서 늦게 눌렀든, 다음 타에 맞춰(앞 {w3 - 1}틱 안) 누른 F 는 언제나 퍼펙트다', not bad, (len(bad), dict(list(bad.items())[:5])))
         bad = {}
-        for g in range(4, 11):          # 여덟 타가 이어지는 동안 하나를 놓치거나 늦어도 나머지는 모두 퍼펙트
+        for d in range(1, 26):          # 한 타의 d 틱 앞에 헛누르고, 다시 맞춰 누른다: 쿨타임이 지났으면 퍼펙트, 안 지났으면 앞의 F 가 아직 막아 준다
+            for lead in range(w3):
+                if d - lead < 2: continue
+                got, no = share([40 - d, 40 - lead], [40], lv); n_ += 1; free = d - lead >= cd
+                if (got != [0] or no) if free else (got[0] not in (0, .2, .5) or no != [40 - lead]): bad[d, lead] = (got, no)
+        ck(f'{name}: 헛누른 F 뒤에 맞춰 누른 F: 쿨타임({cd}틱)이 지났으면 퍼펙트고, 안 지났으면 받지 않는 대신 앞의 F 가 그 타를 막는다', not bad, (len(bad), dict(list(bad.items())[:5])))
+        bad = {}
+        for g in range(cd, 13):          # 여덟 타가 이어지는 동안 하나를 놓치거나 늦어도 나머지는 모두 퍼펙트
             hs = [20 + g * i for i in range(8)]
             for i in range(8):
                 for d in (None, 1, 2, 3):
                     ps = sorted({h - 1 for j, h in enumerate(hs) if j != i} | ({hs[i] + d} if d and (i == 7 or d < g - 2) else set())); got, no = share(ps, hs, lv); n_ += 1
                     if [x for j, x in enumerate(got) if j != i] != [0] * 7 or got[i] != 1 or no: bad[g, i, d] = (got, no)
-            for k in (2, 3, 5, 8, 11): got, no = share([19 - k] + [h - 1 for h in hs], hs, lv); n_ += 1; bad.update({(g, '첫 타 앞의 헛누름', k): (got, no)} if got != [0] * 8 or no else {})
-        ck(f'{name}: 여덟 타(4 ~ 10틱 간격) 가운데 하나를 놓치거나 1 ~ 3틱 늦어도 나머지 일곱은 모두 퍼펙트고, 첫 타의 3 ~ 12틱 앞에 한 번 헛눌러도 여덟 모두 퍼펙트다', not bad, (len(bad), dict(list(bad.items())[:5])))
+            for k in (2, 3, 5, 8, 11): got, no = share([19 - k] + [h - 1 for h in hs], hs, lv); n_ += 1; bad.update({(g, '첫 타 앞의 헛누름', k): (got, no)} if got[1:] != [0] * 7 or got[0] > .5 or (k >= cd and (got[0] or no)) else {})
+        ck(f'{name}: 여덟 타({cd} ~ 12틱 간격) 가운데 하나를 놓치거나 1 ~ 3틱 늦어도 나머지 일곱은 모두 퍼펙트고, 첫 타 앞에 한 번 헛눌러도 첫 타는 막고 나머지는 모두 퍼펙트다', not bad, (len(bad), dict(list(bad.items())[:5])))
     print('     ', n_, '번 겨뤄 봄')
-if 'mash' in PARTS:          # 연타는 맞춰 누르는 것보다 못하다
-    N = lambda: s.sc('#parN', 'cb'); s.call('rlk:diff/set', C0, {'n': 1}); share((), (3,)); full_rows = {}
-    light_def([2, 6, 10, 14, 18], [40]); a = N(); light_def([2, 6, 10, 14, 18, 32], [60]); b = N(); light_def([2, 6, 10, 14, 18, 31], [60]); c = N(); light_def([2, 6, 10, 14, 18], [19]); d = N(); light_def([2, 6, 10, 14, 18, 24, 30], [19, 25, 31]); e = N(); ck('네 틱마다 누른 F: 잇달아 헛누른 수는 셋까지 늘고, 열네 틱을 쉬었다 누르면 0 이다. 그 수를 늘린 F 가 막은 것으로는 줄지 않고, 막은 F 뒤에 누른 F 가 또 막으면 하나씩 준다', (a, b, c, d, e) == (3, 0, 3, 3, 1), (a, b, c, d, e))
-    for lv, name in DEFS:
-        s.call('rlk:diff/set', C0, {'n': lv}); share((), (3,), lv); w3, w1 = W3[lv], W1_[lv]; w2 = w3 + 3; row = lambda cut: [0 if d < w3 - cut else .2 if d < w2 and not cut else .5 if d < w1 else 1 for d in range(w1 + 1)]
-        got = {p: [share([2 + 4 * i for i in range(p + 1)], [2 + 4 * p + d], lv)[0][0] for d in range(w1 + 1)] for p in (0, 1, 2, 3, 5)}; want = {0: row(0), 1: row(0), 2: row(2), 3: row(99), 5: row(99)}
-        ck(f'{name}: 헛누른 F 뒤에 이어 누른 F 의 창: 하나까지는 그대로, 둘이면 퍼펙트가 {w3 - 2}틱이고 2단계가 없다. 셋부터는 퍼펙트도 없다. 1단계는 그대로다', got == want, {k: v for k, v in got.items() if v != want[k]})
-        tot, rnd = {}, random.Random(lv)
-        def shares(press):          # press(타격의 틱들) -> F 를 누른 틱들. 이어지는 여섯 타(4 ~ 9틱 간격)에서 (퍼펙트의 몫, 받은 피해의 몫)
+if 'mash' in PARTS:          # 사용자 12-29: 「F 연타한게 다 입력되면 안되지」
+    took = lambda ps, hits, lv: [p for p in ps if p not in light_def(ps, hits, lv)[1]]          # noqa: E731   받은 F 의 틱
+    for lv, name in levels():
+        s.call('rlk:diff/set', C0, {'n': lv}); share((), (3,), lv); w3, w1, cd, bad = W3[lv], W1_[lv], CD[lv], {}
+        for step in range(1, 13):
+            ps, want = list(range(2, 80, step)), []
+            for x in ps: want += [x] * (not want or x - want[-1] >= cd)
+            if (got := took(ps, [200], lv)) != want: bad[step] = (got, want)
+        ck(f'{name}: 1 ~ 12틱마다 두드린 F: 받은 F 뒤로 {cd}틱이 지난 첫 F 만 들어간다', not bad, bad); bad = {}
+        for step in (1, 2, 3):          # 맞은 뒤에 두드린다: 늦게 누른 것으로 치는 것은 첫 F 하나뿐
+            ps = list(range(41, 80, step)); got = took(ps, [40], lv)
+            if got[0] != 41 or got[1] != 41 + max(step, 1) or any(b - a < cd for a, b in zip(got[1:], got[2:])): bad[step] = got
+        ck(f'{name}: 맞고 나서 두드린 F: 첫 F 와 그다음 F 뒤로는 다시 {cd}틱에 하나다', not bad, bad)
+        rnd = random.Random(lv)
+        def shares(press):          # press(타격의 틱들) -> F 를 누른 틱들. 이어지는 여섯 타(쿨타임 ~ 12틱 간격)에서 (퍼펙트의 몫, 받은 피해의 몫)
             q = [0, 0, 0]
-            for g in range(4, 10):
+            for g in range(cd, 13):
                 hs = [40 + g * i for i in range(6)]
                 for ps in press(hs): v = share(ps, hs, lv)[0]; q[0] += len(v); q[1] += sum(x == 0 for x in v); q[2] += sum(v)
             return round(q[1] / q[0], 2), round(q[2] / q[0], 2)
-        for step in (2, 3, 4, 5, 6, 8, 10): tot[step] = shares(lambda hs: [range(first + 1, hs[-1] + 1, step) for first in range(step)])
+        def train(t, end, by=(2, 3, 4)):          # 2 ~ 4틱마다 고르지 않게
+            while t <= end: yield t; t += rnd.choice(by)
         hand = shares(lambda hs: [sorted({h - max(-3, min(6, round(rnd.gauss((W3[lv] - 1) / 2, 1.5)))) for h in hs}) for _ in range(6)])          # 맞춰 누르는 보통 손: 흔들림 1.5틱(0.075초)
-        ck(f'{name}: 눈 감고 고르게 누르는 F(2 ~ 10틱마다)는 맞춰 누르는 보통 손보다 퍼펙트가 적고 피해가 많다', all(x < hand[0] - .1 and y > hand[1] for x, y in tot.values()), (hand, tot)); print('     ', '(퍼펙트의 몫, 받은 피해의 몫): 맞춰 누르는 손', hand, '· 누르는 간격마다', tot)
-        early = {}          # 첫 타만 맞추고 그 뒤로는 눈 감고 두드린다: 첫 F 가 막아도 두드림은 두드림이다
-        for step in (2, 3, 4): early[step] = shares(lambda hs: [range(hs[0] - d, hs[-1] + 1, step) for d in range(3)])
-        def train(t, end):          # 2 ~ 4틱마다 고르지 않게
-            while t <= end: yield t; t += rnd.choice((2, 3, 4))
-        early['2 ~ 4'] = shares(lambda hs: [list(train(hs[0] - 1, hs[-1])) for _ in range(4)])
-        ck(f'{name}: 첫 타를 맞추고 그 뒤로 두드리는 F(2 ~ 4틱마다)도 맞춰 누르는 보통 손보다 퍼펙트가 적고, 손으로 두드리듯 고르지 않으면 피해도 많다', all(x < hand[0] - .05 for x, _ in early.values()) and early['2 ~ 4'][0] < hand[0] - .2 and early['2 ~ 4'][1] > hand[1], (hand, early)); print('     ', '첫 타를 맞추고 두드림', early)
-        best = {}          # 홍련의 연격(다섯을 퍼펙트로 받으면 해낸다): 잠기는 틱을 그대로 놓고, 어디서 시작하든
-        for g, hs in (('G1', (31, 45, 64, 88, 108, 138, 163, 181, 195)), ('G2', (28, 46, 66, 89, 112, 127, 151, 170, 189, 205, 219))):
-            for step in (2, 3, 4, 5, 6, 7, 8): best[g, step] = max(sum(x == 0 for x in share(range(first + 1, hs[-1] + 1, step), hs, lv)[0]) for first in range(step))
-        ck(f'{name}: 눈 감고 고르게 누르는 F(2 ~ 8틱마다)로는 홍련의 연격을 넘기지 못한다(퍼펙트 넷 이하)', max(best.values()) <= 4, best)
+        tot = {step: shares(lambda hs: [range(first + 1, hs[-1] + 1, step) for first in range(step)]) for step in (2, 3, 4, 5, 6, 8, 10)}; tot['2 ~ 4'] = shares(lambda hs: [list(train(rnd.randint(1, 8), hs[-1])) for _ in range(6)])
+        tot['첫 타만 맞추고 2 ~ 4'] = shares(lambda hs: [list(train(hs[0] - 1, hs[-1])) for _ in range(6)])
+        ck(f'{name}: 눈 감고 두드리는 F 는 맞춰 누르는 보통 손보다 퍼펙트가 적고 피해가 적지 않다', all(x < hand[0] - .1 and y >= hand[1] for x, y in tot.values()), (hand, tot)); print('     ', '(퍼펙트의 몫, 받은 피해의 몫): 맞춰 누르는 손', hand, '· 누르는 간격마다', tot)
+        # 홍련의 연격(다섯을 퍼펙트로 받으면 해낸다): 잠기는 틱을 난이도의 빠르기로
+        real = lambda t: next(r for r in range(t + 1) if r + r * QK_[lv] // 100 >= t); at = dict(on=s.sc('#mbOn', 'mb'), id=s.sc('#mbId', 'mb'), ph=s.sc('#ph', 'hr')); best, luck, good, fix = {}, {}, {}, {}          # noqa: E731
+        for g, ph, hs in (('G1', 4, (31, 45, 64, 88, 108, 138, 163, 181, 195)), ('G2', 9, (28, 46, 66, 89, 112, 127, 151, 170, 189, 205, 219))):
+            hs = [real(t) for t in hs]; won = lambda ps: sum(x == 0 for x in share(ps, hs, lv)[0]); s.setsc('#mbOn', 'mb', 1); s.setsc('#mbId', 'mb', 21); s.setsc('#ph', 'hr', ph)          # noqa: E731
+            for step in (2, 3, 4): best[g, step] = max(won(range(first + 1, hs[-1] + 1, step)) for first in range(step))
+            luck[g] = sum(won(list(train(rnd.randint(1, 8), hs[-1]))) >= 5 for _ in range(60)) / 60; tries = [sorted({max(1, h - round(rnd.gauss((w3 - 1) / 2, 1.5))) for h in hs}) for _ in range(20)]; good[g] = sum(won(ps) >= 5 for ps in tries) / 20
+            slip = [sorted({1 if h < 14 else h - 12 for h in hs[::3]} | {h - 1 for h in hs}) for _ in range(1)]; fix[g] = [won(ps) for ps in slip]          # 셋에 하나는 먼저 헛누르고 다시 맞춰 누른다
+            s.setsc('#ph', 'hr', 7); luck[g, '다른 국면'] = sum(won(list(train(rnd.randint(1, 8), hs[-1]))) >= 5 for _ in range(30)) / 30
+        ck(f'{name}: 홍련의 연격은 두드려서(2 ~ 4틱마다) 넘기지 못한다: 고르게 두드리면 어디서 시작하든 퍼펙트 넷 이하, 손으로 두드려도 열에 하나가 안 된다(간고등어는 다섯에 하나)', max(best.values()) <= 4 and max(luck['G1'], luck['G2']) < (.2 if lv == 4 else .1), (best, luck))
+        ck(f'{name}: 맞춰 누르는 보통 손은 연격을 넘긴다. 한 번 헛누른 뒤에 다시 맞춰 누른 F 도 퍼펙트다', min(good.values()) >= (.7 if lv in (2, 3) else .9) and fix == {'G1': [9], 'G2': [11]}, (good, fix)); print('     ', '연격을 넘긴 몫: 두드림', luck, '· 고르게 두드린 가장 좋은 때', best, '· 손', good)
+        for k, h, o in (('on', '#mbOn', 'mb'), ('id', '#mbId', 'mb'), ('ph', '#ph', 'hr')): s.setsc(h, o, at[k] or 0)
 if {'chain', 'mash'} & set(PARTS):          # 뺐던 함수를 되돌린다: 뒤의 부분은 온전한 세계에서 돈다
     for f, x in kept.items(): s.cache.pop(f) if x is None else s.cache.update({f: x})
     s.call('rlk:diff/set', C0, {'n': 1}); s.setsc('#btRun', 'tmp', 0)

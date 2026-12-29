@@ -1,7 +1,3 @@
 # 패턴 13 북 3: 61틱
-scoreboard players set #rdfS tmp 0
-execute facing entity @e[tag=rlk_body,limit=1] feet rotated ~ 0 positioned ^ ^ ^10 rotated as @a[tag=player,limit=1] rotated ~90 0 positioned ^ ^ ^10 if entity @s[distance=..14.142] run scoreboard players set #rdfS tmp 1
-execute if score #rdfS tmp matches 0 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t63","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:85b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[1.5684f,1.7692f,2.9987f],left_rotation:[0.1113f,0.4132f,0.8136f,-0.3937f],scale:[0.468f,0.3281f,1f],right_rotation:[0f,0f,0f,1f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:67}}}
-execute if score #rdfS tmp matches 1 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t63","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:85b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[1.5684f,1.7692f,2.9987f],left_rotation:[0.2149f,0.1743f,0.8957f,-0.3482f],scale:[0.468f,0.3281f,1f],right_rotation:[0f,0f,0f,1f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:67}}}
-function rlk:boss/raiden/fx/e/tr
-function rlk:boss/raiden/rig2/volt/v_l/high
+execute at @s rotated as @s rotated ~ 0 positioned ^-5.54 ^6.26 ^-1 run function rlk:boss/scarlet/fx/p/glint {c:2}
+execute at @s rotated as @s rotated ~ 0 positioned ^-5.54 ^6.26 ^-1 run function rlk:boss/scarlet/fx/snd/parry_cue

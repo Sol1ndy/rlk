@@ -68,10 +68,10 @@ def _seq(hits, dodge=(), after=6, tail=18, **more):
     return (hits[-1] + tail, None, e)
 
 
-PASS = (18, 28, 37, 45, 52)                 # 다섯 손으로 다섯 번: 10 · 9 · 8 · 7
-PASS7 = (18, 27, 35, 42, 48, 54, 60)        # 35 % 아래: 일곱 번
-HIDE = {'a': 41, 'b': 50, 'c': 58}          # 엇박의 셋째 타. 칼이 원판 뒤로 사라지고(HIDE_AT) 벨 손에 번개가 튈 때까지 6 · 15 · 23틱. 가장 이른 번개(33)까지 여섯 클립은 똑같은 그림이고, 거기서 `_b` 와 `_c` 는 칼을 아주 거둬들인다
-HIDE_AT = 27                                # 칼이 다 숨은 틱
+PASS = (18, 30, 41, 51, 60)                 # 다섯 손으로 다섯 번: 12 · 11 · 10 · 9
+PASS7 = (18, 29, 39, 48, 57, 66, 75)        # 35 % 아래: 일곱 번. 11 · 10 · 9 · 9 · 9 · 9
+HIDE = {'a': 43, 'b': 52, 'c': 60}          # 엇박의 셋째 타. 칼이 원판 뒤로 사라지고(HIDE_AT) 벨 손에 번개가 튈 때까지 6 · 15 · 23틱. 가장 이른 번개(35)까지 여섯 클립은 똑같은 그림이고, 거기서 `_b` 와 `_c` 는 칼을 아주 거둬들인다
+HIDE_AT = 29                                # 칼이 다 숨은 틱
 STAR = (16, 30, 43, 55, 66)                 # 다섯 줄의 별: 가로지르는 틱. 사이가 14 · 13 · 12 · 11
 STAR_BURST = 80                             # 별이 터지는 틱
 STAR_SHOW = 3                               # 별의 순간이동은 짧다: 사라지는 틱 b 에서 3틱 뒤에 보인다(b · 번개 +1 · 옮김 +2 · 보임 +3)
@@ -89,9 +89,8 @@ def _round(n):
     return (ROUND, None, e)
 
 
-def _hide(k, twice):
-    t = HIDE[k]
-    return _seq((14, 22, t) + ((t + 7,) if twice else ()), hide=HIDE_AT, show=t - SPARK)
+def _hide(t, twice, at=HIDE_AT, second=24, more=9):
+    return _seq((14, second, t) + ((t + more,) if twice else ()), hide=at, show=t - SPARK)
 
 
 CLIPS3 = {
@@ -119,8 +118,8 @@ CLIPS3 = {
     # 셋째를 퍼펙트로 막았다: 붙들린 팔에 끌려 라이덴이 제 소용돌이로 빨려 들어가고(0 ~ drag), 플레이어 앞의 소용돌이에서 떨어져 나와(out) 엎어진다
     'p3_rift_open': (60, None, {'drag': 3, 'out': 5, 'open': 10, 'back': 50}),
     # 엇박: 두 번 베고 칼을 원판 뒤로 숨긴다. hide 칼이 사라진다, show 벨 손에 번개가 튄다. 35 % 아래에서는 숨겼다가 두 번(hide2)
-    **{f'p3_hide_{k}': _hide(k, False) for k in HIDE},
-    **{f'p3_hide2_{k}': _hide(k, True) for k in HIDE},
+    **{f'p3_hide_{k}': _hide(t, False) for k, t in HIDE.items()},
+    **{f'p3_hide2_{k}': _hide(t, True) for k, t in HIDE.items()},
     'p3_hide_open': (42, None, {'open': 2, 'back': 32}),
     # 칼 잡는 손(욕심): palm ~ palme 검은 손바닥이 펴져 있다. 그동안 평타가 들어오면 p3_caught 로, 아니면 38에 찌른다
     'p3_catch': _seq((38,), palm=11, palme=26),
@@ -148,6 +147,12 @@ CLIPS3 = {
     'p3_grog_out': (20, None, {}),
 }
 FIRST_ID3 = api2.FIRST_ID2 + len(api2.CLIPS2)
+# 원본(raiden/clips3)의 열쇠가 적힌 틱: (길이, 이벤트, 발을 옮기는 틱). 자세 계산기는 이 틱으로 클립을 만들고, 게임에는 위의 표의 틱으로 늘여 튼다(api.WRITTEN 과 같은 뜻)
+WRITTEN3 = {
+    'p3_pass': (*_seq((18, 28, 37, 45, 52))[::2], ((0, 8), (11, 17), (21, 27), (30, 36), (39, 44), (47, 51))),
+    'p3_pass7': (*_seq((18, 27, 35, 42, 48, 54, 60))[::2], ((0, 8), (11, 17), (21, 26), (29, 34), (37, 41), (44, 47), (50, 53), (56, 59))),
+    **{f'p3_{"hide2" if two else "hide"}_{k}': (*_hide(t, two, 27, 22, 7)[::2], ((0, 6), (8, 13), (16, 21), (25, t - 9), (t - 7, t - 1), *(((t + 2, t + 6),) if two else ()))) for k, t in (('a', 41), ('b', 50), ('c', 58)) for two in (False, True)},
+}
 
 # 넘어오는 장면 (`#ph` 5, 싸움 안에서: 카메라가 끊기지 않고 글자도 없다. 체력은 60 % 그대로, 무적). 2페이즈의 리그가 클립 `p2_out` 으로 그리고, `bare` 틱에 이 페이즈의 리그가 p3_ready 의 0틱으로 이어받는다
 #   pop 다섯째 북이 터지고 모든 소리가 멎는다 · snap 언월도의 자루가 금 고리에서 부러진다 · blade 날이 물에 떨어진다 · rope1 rope2 밧줄이 끊어진다 · feet 발이 처음으로 물에 닿는다
@@ -166,12 +171,12 @@ SOUNDS_OUT = {'snap': '굵은 자루가 부러진다', 'blade': '날이 물에 �
 
 # 발을 옮기는 틱(1페이즈의 MOVES 와 같다): 이 동안에만 발을 떼고, 모듈은 이 동안에만 몸을 민다
 MOVES3 = {
-    'pass': ((0, 8), (11, 17), (21, 27), (30, 36), (39, 44), (47, 51)),
-    'pass7': ((0, 8), (11, 17), (21, 26), (29, 34), (37, 41), (44, 47), (50, 53), (56, 59)),
+    'pass': ((0, 8), (11, 17), (21, 29), (32, 40), (43, 50), (53, 59)),
+    'pass7': ((0, 8), (11, 17), (21, 28), (31, 38), (41, 47), (50, 56), (59, 65), (68, 74)),
     'empty': ((0, 7), (10, 15), (18, 28), (33, 41), (45, 54)),
     'throw': ((5, 12), (52, 61)),
     'rift': (),
-    **{f'{f}_{k}': ((0, 6), (8, 13), (16, 21), (25, HIDE[k] - 9), (HIDE[k] - 7, HIDE[k] - 1)) for f in ('hide', 'hide2') for k in HIDE},
+    **{f'{f}_{k}': ((0, 6), (8, 13), (16, 23), (27, HIDE[k] - 9), (HIDE[k] - 7, HIDE[k] - 1), *(((HIDE[k] + 2, HIDE[k] + 8),) if f == 'hide2' else ())) for f in ('hide', 'hide2') for k in HIDE},
     'catch': ((0, 7), (28, 37)),
     'star': ((0, 7),),
 }
@@ -388,7 +393,7 @@ def _check():
             if h.mode == 'S':
                 assert evs.get(f'v{i}') == t - CUE_V and t >= api.TELL_BIG, f'{p.key} {i}: 보라 별'
             else:
-                assert evs.get(f's{i}') == (t - CUE if i == 1 or t - ts[i - 2] >= GROUP else None), f'{p.key} {i}: 금빛 별'
+                assert evs.get(f's{i}') == (t - CUE if i == 1 or t - ts[i - 2] >= GROUP or p.key.startswith('fade') else None), f'{p.key} {i}: 금빛 별'
             assert h.dmg in PCT3.values() and h.by in HANDS and (not h.strong or t >= api.TELL_BIG)
         far = p.key in ('star',)
         for b, a in ((evs[k], evs['a' + k[1:]]) for k in BLINKS3.get(p.clip, {})):
@@ -428,7 +433,7 @@ _check()
 
 if __name__ == '__main__':
     if '--clips' in sys.argv:
-        print(json.dumps({'d': D3, 'far': FAR3, 'parts': PARTS3, 'body': BODY_PARTS, 'back': BACK_NN, 'volt': {n: [VOLT_NN3[n], c] for n, c in VOLT_PARTS3.items()}, 'models': MODELS3, 'first': FIRST_ID3, 'hold': HOLD, 'still': STILL3, 'moves': {PAT3[k].clip: v for k, v in MOVES3.items()},
+        print(json.dumps({'d': D3, 'far': FAR3, 'parts': PARTS3, 'body': BODY_PARTS, 'back': BACK_NN, 'volt': {n: [VOLT_NN3[n], c] for n, c in VOLT_PARTS3.items()}, 'models': MODELS3, 'first': FIRST_ID3, 'hold': HOLD, 'still': STILL3, 'moves': {PAT3[k].clip: v for k, v in MOVES3.items()}, 'written': api.written(CLIPS3, WRITTEN3),
                           'out': {'clip': OUT3[0], 'len': OUT3[1], 'events': OUT3[2], 'cut': OUT_CUT, 'models': OUT_MODELS, 'parts': OUT_NN}, 'arm': ARM3,
                           'gone': {c: [[b, 'a' + b[1:]] for b in row] for c, row in BLINKS3.items()},
                           'hits': {hs[0].clip: [[g.event, g.by, g.kind, g.mode] for g in hs] for hs in HITS3.values()},

@@ -7,5 +7,7 @@ execute if score @s rdRigT matches ..34 run return run function rlk:boss/raiden/
 execute if score @s rdRigT matches ..42 run return run function rlk:boss/raiden/rig3/c/p3_pass7/l/b/35_42
 execute if score @s rdRigT matches ..50 run return run function rlk:boss/raiden/rig3/c/p3_pass7/l/b/43_50
 execute if score @s rdRigT matches ..58 run return run function rlk:boss/raiden/rig3/c/p3_pass7/l/b/51_58
-execute if score @s rdRigT matches ..70 run return run function rlk:boss/raiden/rig3/c/p3_pass7/l/b/59_70
-execute if score @s rdRigT matches ..77 run return run function rlk:boss/raiden/rig3/c/p3_pass7/l/b/71_77
+execute if score @s rdRigT matches ..66 run return run function rlk:boss/raiden/rig3/c/p3_pass7/l/b/59_66
+execute if score @s rdRigT matches ..74 run return run function rlk:boss/raiden/rig3/c/p3_pass7/l/b/67_74
+execute if score @s rdRigT matches ..85 run return run function rlk:boss/raiden/rig3/c/p3_pass7/l/b/75_85
+execute if score @s rdRigT matches ..92 run return run function rlk:boss/raiden/rig3/c/p3_pass7/l/b/86_92

@@ -8,8 +8,8 @@ free              풀어 놓은 싸움(극한): 쉬는 틱에는 한 걸음, 북
 from lib2 import *  # noqa: F401,F403
 PARTS, ONLY = parts(('normal', 'extreme', 'beats', 'free'))
 QK = {0: 10, 1: 10, 2: 10, 3: 21, 4: 10}
-EVEN = {10: dict(drum1=(11, 11), drum2=(9, 5, 9), drum3=(7, 7, 7, 7), drum4=(7, 5, 7, 7, 5, 7), drum5=(9, 8, 7, 6, 5, 5, 5)), 21: dict(drum1=(10, 10), drum2=(8, 4, 8), drum3=(6, 6, 6, 6), drum4=(6, 4, 6, 6, 4, 6), drum5=(8, 7, 6, 6, 5, 4, 4))}          # 박과 박 사이의 세계 틱
-REST = {10: dict(drum1=23, drum2=19, drum3=15, drum4=15, drum5=15), 21: dict(drum1=21, drum2=17, drum3=13, drum4=13, drum5=13)}          # 마지막 북소리에서 첫 타까지: 두 박 + 1(박에 꼭 맞춰 누른 F 가 늦지 않게)
+EVEN = {10: dict(drum1=(11, 11), drum2=(11, 8, 11), drum3=(9, 9, 9, 9), drum4=(11, 8, 11, 11, 8, 11), drum5=(11, 10, 9, 8, 8, 8, 8)), 21: dict(drum1=(10, 10), drum2=(10, 7, 10), drum3=(8, 8, 8, 8), drum4=(10, 7, 10, 10, 7, 10), drum5=(10, 9, 8, 7, 7, 7, 7))}          # 박과 박 사이의 세계 틱
+REST = {10: dict(drum1=23, drum2=23, drum3=19, drum4=23, drum5=23), 21: dict(drum1=21, drum2=21, drum3=17, drum4=21, drum5=21)}          # 마지막 북소리에서 첫 타까지: 두 박 + 1(박에 꼭 맞춰 누른 F 가 늦지 않게)
 def keys(all_=K2): return [k for k in all_ if ONLY is None or k in ONLY]
 
 

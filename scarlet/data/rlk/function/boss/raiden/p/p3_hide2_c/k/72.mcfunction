@@ -1,3 +1,3 @@
 # 패턴 47 엇박 두 번 (늦게): 72틱
-execute at @s rotated as @s rotated ~ 0 positioned ^-1.04 ^1.22 ^0.08 run function rlk:boss/raiden/fx/p3/pass
-execute at @s rotated as @s rotated ~ 0 positioned ^-1.04 ^1.22 ^0.08 run function rlk:boss/raiden/fx/snd/p3/pass
+execute as @e[type=minecraft:text_display,tag=rlk_rd_t72] run data modify entity @s {} merge from entity @s data.a
+function rlk:boss/raiden/rig3/volt/v_b/low

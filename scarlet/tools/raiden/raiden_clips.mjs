@@ -75,10 +75,13 @@ import {existsSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {add, sub, mul, unit, len, cross, dot, qa, qr, D, clamp, lerp, smooth} from './raiden_kit.mjs';
 import {SK} from './raiden_rig.mjs';
+import {written, clocks, played, rows, seenAt} from './retime.mjs';
 import {PARTS, HANG, EYES, TIP, BASE, BUTT, way, angles, solveFull, solve1, points, swing, push, lowBlade, gap, corners, soleCorners, qangle, qc} from './raiden_pose.mjs';
 export {points, solve1};
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 export const API = JSON.parse(execFileSync('python3', [path.join(HERE, '../mboss_raiden/api.py'), '--clips'], {env: {...process.env, PYTHONDONTWRITEBYTECODE: '1'}, maxBuffer: 1 << 26}).toString());
+// The sources are made, and checked, in the ticks they were written for (SRC); CLIPS holds them in the ticks of the game (API): retime.mjs
+const SRC = written(API), CLK = clocks(API);
 
 // ---- the guard and the channels --------------------------------------------------------------------------------------------------------------------------
 export const GUARD = {
@@ -125,10 +128,12 @@ export function stride({v, duty = .6, lift = .13, l, r, lands = {l: 0, r: .5}, l
 
 // ---- a clip out of its keys ------------------------------------------------------------------------------------------------------------------------------------
 const full = (k, v) => k === 'dir' ? (v.length === 2 ? way(...v) : unit(v)) : k.startsWith('el_') && !v ? [0, 0, 0] : v;
-export function tickOf(name, x) { if (typeof x === 'number') return x; const c = API.clips[name], m = /^([a-z]+\d*e?)([+-][\d.]+)?$/.exec(x); if (!m || (m[1] !== 'len' && !(m[1] in c.events))) throw new Error(`${name}: no tick "${x}"`); return (m[1] === 'len' ? c.len : c.events[m[1]]) + +(m[2] || 0); }
+const tickOf = (name, x) => tickIn(SRC, name, x), tickPlayed = (name, x) => tickIn(API, name, x);              // for the sources; for all who ask for a clip of CLIPS
+export {tickPlayed as tickOf};
+function tickIn(A, name, x) { if (typeof x === 'number') return x; const c = A.clips[name], m = /^([a-z]+\d*e?)([+-][\d.]+)?$/.exec(x); if (!m || (m[1] !== 'len' && !(m[1] in c.events))) throw new Error(`${name}: no tick "${x}"`); return (m[1] === 'len' ? c.len : c.events[m[1]]) + +(m[2] || 0); }
 const made = new Map();
 function make(name, def) {
-  const c = API.clips[name], N = c.len, at = x => tickOf(name, x), per = !!c.loop, first = {...GUARD, ...(def.from ? Array.isArray(def.from) ? stateAt(...def.from) : def.from : {})}, last = per ? null : {...GUARD, ...(def.to || {})}, tr = {}, lead = {...LEAD, ...(def.lead || {})};
+  const c = SRC.clips[name], N = c.len, at = x => tickOf(name, x), per = !!c.loop, first = {...GUARD, ...(def.from ? Array.isArray(def.from) ? stateAt(...def.from) : def.from : {})}, last = per ? null : {...GUARD, ...(def.to || {})}, tr = {}, lead = {...LEAD, ...(def.lead || {})};
   if (last && def.turns) { last.hip = add(last.hip, [360 * def.turns, 0, 0]); }
   for (const k of KNOWN) if (!k.startsWith('foot')) tr[k] = {T: per ? [] : [0], V: per ? [] : [full(k, first[k])], F: [{}]};
   const put = (k, t, v, f = {}) => { t = Math.min(t, N - .5); const q = tr[k], n = q.T.length - 1; for (let j = n; j > 0 && q.F[j].soft && t < q.T[j] + q.F[j].soft; j--) { q.T.pop(); q.V.pop(); q.F.length = j; } const z = q.T.length ? q.T[q.T.length - 1] : -1; if (t <= z + 1e-6) t = z + .5; q.T.push(t); q.V.push(v); q.F[q.T.length - 1] = f; };     // (a soft key, like the end of an overshoot or of a hold, gives way to a key that comes too close behind it)
@@ -192,7 +197,7 @@ function make(name, def) {
 // A clip in which she vanishes: every part is a clip of its own over the whole length; the pose jumps from one to the next two ticks before she is seen again.
 const pairs = c => Object.keys(c.events).filter(k => /^b\d$/.test(k)).sort().map(k => [c.events[k], c.events['a' + k.slice(1)]]);
 function joined(name, def) {
-  const c = API.clips[name], B = pairs(c), cut = B.map(([, a]) => a - 2), {parts, ...all} = def; if (parts.length !== B.length + 1) throw new Error(`${name}: ${B.length} times she vanishes, so ${B.length + 1} parts are wanted, there are ${parts.length}`);
+  const c = SRC.clips[name], B = pairs(c), cut = B.map(([, a]) => a - 2), {parts, ...all} = def; if (parts.length !== B.length + 1) throw new Error(`${name}: ${B.length} times she vanishes, so ${B.length + 1} parts are wanted, there are ${parts.length}`);
   const ends = d => { const o = {}; for (const [, ch] of d.keys || []) Object.assign(o, ch); if (!Array.isArray(o.edge) && !EDGE[o.edge]) delete o.edge; return o; };
   const M = parts.map((d, i) => make(name, {...all, ...d, ...(i < B.length ? {to: {...(d.from && !Array.isArray(d.from) ? d.from : {}), ...ends(d), ...(d.to || {})}} : {})})), of = t => M[cut.filter(x => t >= x - 1e-6).length];
   return {len: c.len, loop: null, events: c.events, ...(def.blend === undefined ? {} : {blend: def.blend}), cuts: [...cut, ...(all.cuts || []).map(x => tickOf(name, x))], buried: M.flatMap(m => m.buried || []), sample: t => of(t).sample(t), solved: t => of(t).solved(t), state: t => of(t).state(t), pose: t => of(t).pose(t),
@@ -252,10 +257,11 @@ const FILES = ['base', 'arrive', 'tri', 'duo', 'stab', 'flash', 'pass', 'drop', 
 for (const f of FILES) { const p = path.join(HERE, 'clips', f + '.mjs'); if (!existsSync(p)) continue; const m = await import(pathToFileURL(p).href); for (const [n, d] of Object.entries(m.default(KIT))) { if (!API.clips[n]) throw new Error(`clips/${f}.mjs: the contract has no clip "${n}"`); defs[n] = d; } }
 if (process.env.RAIDEN_DRAFT) Object.assign(defs, (await import(pathToFileURL(path.resolve(process.env.RAIDEN_DRAFT)).href)).default(KIT));         // trying a clip out without touching the files: RAIDEN_DRAFT=/tmp/x.mjs
 const breath = N => { const n = Math.max(1, Math.round(N / 40)), k = []; for (let i = 0; i < n * 2; i++) k.push([(i + 1) * N / (n * 2 + 1), i % 2 ? {low: .06, chest: GUARD.chest} : {low: .07, chest: add(GUARD.chest, [0, 1.5, 0])}]); return k; };
+const unseen = (A, n) => pairs(A.clips[n]).map(([b, a]) => [b + 1, a - 1]);
 export const CLIPS = {};
 { const order = [], seen = new Set(), visit = n => { if (seen.has(n)) return; seen.add(n); const f = defs[n]?.from; if (Array.isArray(f)) visit(f[0]); order.push(n); }; Object.keys(API.clips).forEach(visit);
-  for (const n of order) { const per = API.clips[n].loop; const c = defs[n]?.parts ? joined(n, defs[n]) : make(n, defs[n] || {todo: true, keys: per ? [[0, {low: .06, chest: GUARD.chest}], [API.clips[n].len / 2, {low: .07, chest: add(GUARD.chest, [0, 1.5, 0])}]] : breath(API.clips[n].len)}); c.hidden = pairs(API.clips[n]).map(([b, a]) => [b + 1, a - 1]); made.set(n, c); }
-  for (const n of Object.keys(API.clips)) CLIPS[n] = made.get(n); }
+  for (const n of order) { const per = API.clips[n].loop; const c = defs[n]?.parts ? joined(n, defs[n]) : make(n, defs[n] || {todo: true, keys: per ? [[0, {low: .06, chest: GUARD.chest}], [SRC.clips[n].len / 2, {low: .07, chest: add(GUARD.chest, [0, 1.5, 0])}]] : breath(SRC.clips[n].len)}); c.hidden = unseen(SRC, n); made.set(n, c); }
+  for (const n of Object.keys(API.clips)) CLIPS[n] = CLK[n] ? {...played(made.get(n), CLK[n], API.clips[n]), hidden: unseen(API, n)} : made.get(n); }
 
 // ---- one pose by itself, and what is wrong with it --------------------------------------------------------------------------------------------------------------------
 // still({channels}): the guard with these channels changed (foot_l / foot_r as [x, z, yaw]); the edge as a name or a way
@@ -294,7 +300,7 @@ export function findGrip(ch, near) {
 // One line for a clip, one for every fault (the worst tick of a run of ticks, with a number to steer by). Exit 1 if a clip that somebody has written has a fault.
 const dist = (a, b) => len(sub(a, b)), f2 = x => (x < 0 ? '' : '+') + x.toFixed(2), BODY = PARTS.filter(n => n !== 'spear' && !HANG.includes(n));
 export function check(name, soft = false) {
-  const c = CLIPS[name], N = c.len, ev = c.events, gone = t => c.hidden.some(([a, b]) => t > a - 1 && t < b + 1), dash = API.dash?.[name], by = API.by?.[name] || {}, hits = Object.entries(ev).filter(([k]) => /^h\d$/.test(k)), stars = Object.entries(ev).filter(([k]) => /^[sv]\d$/.test(k)), out = [], runs = new Map();
+  const c = made.get(name), N = c.len, ev = seenAt(API, name, CLK[name]), gone = t => c.hidden.some(([a, b]) => t > a - 1 && t < b + 1), dash = API.dash?.[name], by = API.by?.[name] || {}, hits = Object.entries(ev).filter(([k]) => /^h\d$/.test(k)), stars = Object.entries(ev).filter(([k]) => /^[sv]\d$/.test(k)), out = [], runs = new Map();
   const say = (t, w, v, x = '') => { if (gone(t)) return; const k = w, L = runs.get(k) || runs.set(k, []).get(k), r = L[L.length - 1]; if (r && t - r.b <= 1.01) { r.b = t; if (Math.abs(v - r.ok) > Math.abs(r.v - r.ok)) { r.v = v; r.at = t; r.x = x; } } else L.push({a: t, b: t, at: t, v, x, ok: /in the|through|under|along/.test(w) ? .5 : 0}); };
   const S = [], P = [], digs = (c.def.dig || []).map(([a, b, d = .3]) => [tickOf(name, a), tickOf(name, b), d]), H = i => S[i * 2]; for (let i = 0; i <= N * 2; i++) { const r = c.solved(i / 2); S.push(r); P.push(points(r.parts)); }
   const tip = t => points(c.sample(t)).tip, blade = (o, s) => along(o, s);
@@ -302,11 +308,11 @@ export function check(name, soft = false) {
   // a foot on the floor keeps the edge it stands on
   for (const n of ['l', 'r']) for (let i = 0; i < N * 2; i++) { const a = c.state(i / 2), b = c.state(i / 2 + .5); if (!a.down[n] || !b.down[n] || gone(i / 2) || gone(i / 2 + .5) || a.air > .03 || b.air > .03) continue; const v = c.def.feet?.stride ? c.def.feet.v : [0, 0], A = S[i].info['leg_' + n].sole, B = S[i + 1].info['leg_' + n].sole, fa = a['foot_' + n], fb = b['foot_' + n], m = Math.hypot(fb[0] - fa[0] + v[0] / 2, fb[2] - fa[2] + v[1] / 2); if (m > .005) say(i / 2, `${n === 'l' ? 'left' : 'right'} foot slides`, m);
     const low = Math.min(...soleCorners(S[i].parts, n).map(p => p[1])); if (low > .01 + a.air) say(i / 2, `${n === 'l' ? 'left' : 'right'} foot above the floor`, low); }
-  const mv = API.moves[name], end = hits.length ? hits[hits.length - 1][1] + 4 : 0; if (mv) for (const s of c.steps) if (s.t0 < end && !mv.some(([a, b]) => s.t0 >= a - .01 && s.t1 <= b + .01)) out.push(`step ${s.foot} ${s.t0}..${s.t1} outside MOVES`); if (mv) for (const [a, b] of mv) if (!c.def.feet?.stride && !c.steps.some(s => s.t0 >= a - .01 && s.t1 <= b + .01) && ![...Array((b - a) * 2 + 1).keys()].every(i => gone(a + i / 2) || c.state(a + i / 2).air > .03 || i === 0 || i === (b - a) * 2)) out.push(`no step in the move ${a}..${b} (and her feet are not off the floor)`);
+  const mv = API.moves[name] && rows(API.moves[name], CLK[name]), end = hits.length ? hits[hits.length - 1][1] + 4 : 0; if (mv) for (const s of c.steps) if (s.t0 < end && !mv.some(([a, b]) => s.t0 >= a - .01 && s.t1 <= b + .01)) out.push(`step ${s.foot} ${s.t0}..${s.t1} outside MOVES`); if (mv) for (const [a, b] of mv) if (!c.def.feet?.stride && !c.steps.some(s => s.t0 >= a - .01 && s.t1 <= b + .01) && ![...Array(Math.round((b - a) * 2) + 1).keys()].every(i => gone(a + i / 2) || c.state(a + i / 2).air > .03 || i === 0 || i === Math.round((b - a) * 2))) out.push(`no step in the move ${a}..${b} (and her feet are not off the floor)`);
   for (let t = 0; t < N; t++) for (const n of [...BODY, 'spear']) { const a = qangle(H(t).parts[n].q, H(t + 1).parts[n].q); if (a > 60 && !(c.cuts || []).includes(t + 1) && !gone(t + 1)) say(t, `${n} turns`, a); }
   // the ends
   const G = still({}).parts, off = (o, q) => Math.max(...[...BODY, 'spear'].map(n => dist(o[n].t, q[n].t) + qangle(o[n].q, q[n].q) * .01)); if (c.loop) { const e = off(H(0).parts, H(N).parts); if (e > .01) out.push(`the loop does not close: ${e.toFixed(3)}`); }
-  else { const a = Array.isArray(c.def.from) ? CLIPS[c.def.from[0]].sample(tickOf(...c.def.from)) : c.def.from ? null : G, e = a ? off(H(0).parts, a) : 0, g = c.def.to ? 0 : off(H(N).parts, G); if (e > .02) out.push(`the first pose is off by ${e.toFixed(3)}`); if (g > .02) out.push(`the last pose is not the guard: ${g.toFixed(3)}`); }
+  else { const a = Array.isArray(c.def.from) ? made.get(c.def.from[0]).sample(tickOf(...c.def.from)) : c.def.from ? null : G, e = a ? off(H(0).parts, a) : 0, g = c.def.to ? 0 : off(H(N).parts, G); if (e > .02) out.push(`the first pose is off by ${e.toFixed(3)}`); if (g > .02) out.push(`the last pose is not the guard: ${g.toFixed(3)}`); }
   // the hits, the stars. `at`: where the player stands (blocks before her): the module carries her past them in a dash, and lets her fall just before them
   const [lo, hi] = name.startsWith('ankle') ? [.05, .5] : [.6, 1.6], stand = dash ? dash.stop + .1 : 2.3, info = [], v = [], u = [], rel = t => { const [x, z] = c.state(t).pos; return sub(tip(t), [x, 0, z]); }, R = [...Array(N + 1).keys()].map(rel), w = []; for (let t = 1; t <= N; t++) { v[t] = dist(P[t * 2].tip, P[t * 2 - 2].tip); u[t] = dist(P[t * 2].butt, P[t * 2 - 2].butt); w[t] = dist(R[t], R[t - 1]); }
   hits.forEach(([k, h], i) => {

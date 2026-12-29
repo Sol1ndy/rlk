@@ -49,9 +49,10 @@ SPEAR = {'len': 3.2, 'blade': 1.0}                          # 창: 전체 길이
 
 # =====================================================================================================================
 # 2. 빠르기와 거리
-GAP_MIN = 5                       # 이어 치는 타 사이의 가장 짧은 틱. F 는 막은 다음 틱부터 다시 눌린다(누른 것은 11틱 앞까지 막는다)
-GROUP = 8                         # 앞 타에서 이만큼 떨어진 타는 새 묶음의 처음이다: 금빛 별이 뜬다. 묶음 안의 타에는 별이 없다(칼이 곧 신호다)
+GAP_MIN = 9                       # 이어 치는 타 사이의 가장 짧은 틱: 진짜 틱으로 보통 8, 극한 7 이상이고, 헛누른 F 가 다시 눌리기까지의 틱(player/def/press 의 #parGap)보다 짧지 않다. 그래서 모든 타를 퍼펙트로 막을 수 있다
+GROUP = 10                        # 앞 타에서 이만큼 떨어진 타는 새 묶음의 처음이다: 금빛 별이 뜬다. 묶음 안의 타에는 별이 없다(칼이 곧 신호다)
 LOCK, LOCK_IN = 5, 3              # 겨눔을 잠그는 틱(타격 앞): 묶음의 첫 타, 묶음 안의 타 (타마다 다른 것은 Hit.lock)
+THROW_GAP = 10                    # 던지는 창과 창 사이의 가장 짧은 틱: 마주 걸어오는 사람에게는 뒤의 창이 짧게 날아 닿는 사이가 한 틱쯤 줄므로 GAP_MIN 보다 하나 길다
 CUE = 7                           # 금빛 별은 타격 이만큼 앞에 소리 없이 뜬다
 CUE_V = 12                        # 보라 별(막을 수 없음)은 타격(땅의 번개는 떠나는 틱) 이만큼 앞에 뜬다
 TELL_MIN, TELL_BIG = 12, 20       # 첫 움직임이나 도착을 알리는 번개부터 타격까지: 보통, 넘어뜨리는 것
@@ -84,16 +85,16 @@ CLIPS = {
     'arrive': (14, None, {}),                                   # 패턴 없이 순간이동해 온 자리에서 자세를 바로 잡는다
     'intro': (20, None, {}),                                    # 서 있던 라이덴이 창을 바로 잡는다
     # 1 빠르게 세 번 베기
-    'tri': (42, None, {'s1': 7, 'h1': 14, 'h2': 20, 's3': 21, 'h3': 28, 'end': 33}),
+    'tri': (49, None, {'s1': 7, 'h1': 14, 'h2': 23, 's3': 28, 'h3': 35, 'end': 40}),
     'tri_open': (36, None, {'open': 2, 'back': 26}),
     # 2 두 번, 쉼, 두 번 (날 다음에 자루 끝)
-    'duo': (52, None, {'s1': 7, 'h1': 14, 'h2': 19, 's3': 26, 'h3': 33, 'h4': 38, 'end': 43}),
+    'duo': (63, None, {'s1': 7, 'h1': 14, 'h2': 23, 's3': 33, 'h3': 40, 'h4': 49, 'end': 54}),
     'duo_open': (36, None, {'open': 2, 'back': 26}),
     # 3 연속 찌르기: 짧게 네 번, 다 뺐다가 깊게 한 번. full = 다 뺀 틱
-    'stab': (56, None, {'s1': 7, 'h1': 14, 'h2': 19, 'h3': 24, 'h4': 29, 'full': 36, 's5': 35, 'h5': 42, 'end': 47}),
+    'stab': (70, None, {'s1': 7, 'h1': 14, 'h2': 23, 'h3': 32, 'h4': 41, 'full': 50, 's5': 49, 'h5': 56, 'end': 61}),
     'stab_open': (44, None, {'open': 2, 'back': 34}),
     # 4 파고들어 세 번, 사라졌다가 옆에서 한 번
-    'flash': (56, None, {'s1': 7, 'h1': 14, 'h2': 19, 'h3': 24, 'b1': 27, 'a1': 32, 's4': 37, 'h4': 44, 'end': 49}),
+    'flash': (64, None, {'s1': 7, 'h1': 14, 'h2': 23, 'h3': 32, 'b1': 35, 'a1': 40, 's4': 45, 'h4': 52, 'end': 57}),
     'flash_open': (36, None, {'open': 2, 'back': 28}),
     # 5 지나가며 베기 세 번
     'pass': (68, None, {'s1': 9, 'h1': 16, 'b1': 17, 'a1': 22, 's2': 25, 'h2': 32, 'b2': 33, 'a2': 38, 's3': 41, 'h3': 48, 'b3': 49, 'a3': 54, 'end': 58}),
@@ -102,7 +103,7 @@ CLIPS = {
     'drop': (56, None, {'b1': 4, 'a1': 14, 's1': 21, 'fall': 24, 'h1': 28, 'free': 40, 'end': 44}),
     'drop_open': (52, None, {'open': 2, 'back': 42}),
     # 7 번개 창 세 자루, 이어서 파고들기
-    'cast': (64, None, {'f1': 5, 'f2': 7, 'f3': 9, 't1': 17, 't2': 24, 't3': 31, 'b1': 35, 'a1': 40, 's1': 45, 'h1': 52, 'end': 57}),
+    'cast': (73, None, {'f1': 5, 'f2': 7, 'f3': 9, 't1': 17, 't2': 27, 't3': 37, 'b1': 44, 'a1': 49, 's1': 54, 'h1': 61, 'end': 66}),
     # 8 바닥을 달리는 번개: 두 번 긁어 올린다
     'wave': (48, None, {'v1': 4, 'w1': 16, 'v2': 18, 'w2': 30, 'end': 36}),
     # 9 발목 쓸기: 한 번, 두 번
@@ -110,7 +111,7 @@ CLIPS = {
     'ankle2': (48, None, {'v1': 4, 'h1': 16, 'v2': 17, 'h2': 29, 'end': 35}),
     'ankle_open': (40, None, {'open': 2, 'short': 20, 'back': 30}),
     # 10 흘려내고 옆으로: g = 칼을 받아 흘리는 틱
-    'turn': (40, None, {'g': 1, 'b1': 3, 'a1': 8, 's1': 13, 'h1': 20, 'h2': 25, 'end': 30}),
+    'turn': (44, None, {'g': 1, 'b1': 3, 'a1': 8, 's1': 13, 'h1': 20, 'h2': 29, 'end': 34}),
     'turn_open': (36, None, {'open': 2, 'back': 26}),
     # 맞았을 때
     'flinch': (10, None, {}),                                   # 셋 가운데 마지막만 퍼펙트로 막혔을 때 (지나가며 베기)
@@ -129,20 +130,37 @@ for _f in ('a', 'de', 'c1', 'c2'):
     for _k, (_ln, _lp, _ev) in (json.loads(_p.read_text(encoding='utf-8')).get('rd', {}) if _p.exists() else {}).items():
         CLIPS[_k] = (_ln, tuple(_lp) if _lp else None, _ev)
 CLIP_ORDER = tuple(CLIPS)
+# 원본(raiden/clips)의 열쇠가 적힌 틱: (길이, 이벤트). 타와 타 사이를 GAP_MIN 까지 벌린 클립만 여기에 있다. 자세 계산기는 이 틱으로 클립을 만들고, 게임에는 위의 표의 틱으로 늘여 튼다(raiden/retime.mjs):
+# 베는 빠르기는 그린 그대로이고 두 타 사이의 겨누는 시간만 길어진다. 별은 적지 않는다(written)
+WRITTEN = {
+    'tri': (42, {'h1': 14, 'h2': 20, 'h3': 28, 'end': 33}),
+    'duo': (52, {'h1': 14, 'h2': 19, 'h3': 33, 'h4': 38, 'end': 43}),
+    'stab': (56, {'h1': 14, 'h2': 19, 'h3': 24, 'h4': 29, 'full': 36, 'h5': 42, 'end': 47}),
+    'flash': (56, {'h1': 14, 'h2': 19, 'h3': 24, 'b1': 27, 'a1': 32, 'h4': 44, 'end': 49}),
+    'turn': (40, {'g': 1, 'b1': 3, 'a1': 8, 'h1': 20, 'h2': 25, 'end': 30}),
+    'cast': (64, {'f1': 5, 'f2': 7, 'f3': 9, 't1': 17, 't2': 24, 't3': 31, 'b1': 35, 'a1': 40, 'h1': 52, 'end': 57}),
+}
+
+
+def written(clips, table):
+    """--clips 에 싣는 꼴: {이름: {len, events, (moves)}}. 이벤트의 이름은 클립과 같고, 별은 그 타의 CUE 틱 앞이다"""
+    return {n: {'len': ln, 'events': {e: evs[e] if e in evs else evs['h' + e[1:]] - CUE for e in clips[n][2]}, **({'moves': mv[0]} if mv else {})} for n, (ln, evs, *mv) in table.items()}
+
+
 # 발을 옮기는 틱(처음, 끝): 클립은 이 동안 발을 떼어 걸음을 내딛고, 모듈은 이 동안에만 몸을 민다(그 밖에는 두 발이 땅에 박혀 있다).
 # 클립은 제자리에 선 플레이어를 두고 쓴다. 모듈의 이동은 거기에 더해진다. 지나가며 베기 · 내려꽂기의 몸은 모듈이 따로 옮긴다(DASH, DROP).
 MOVES = {
-    'tri': ((0, 6), (8, 13), (15, 19), (21, 27)),
-    'duo': ((0, 6), (8, 13), (15, 18), (21, 27), (28, 32), (34, 37)),
-    'stab': ((0, 6), (8, 13), (15, 18), (20, 23), (25, 28), (31, 36), (38, 41)),
-    'flash': ((0, 6), (8, 13), (15, 18), (20, 23), (33, 38), (39, 43)),
+    'tri': ((0, 6), (8, 13), (15, 22), (24, 34)),
+    'duo': ((0, 6), (8, 13), (15, 22), (25, 33), (34, 39), (41, 48)),
+    'stab': ((0, 6), (8, 13), (15, 22), (24, 31), (33, 40), (43, 50), (52, 55)),
+    'flash': ((0, 6), (8, 13), (15, 22), (24, 31), (41, 46), (47, 51)),
     'pass': ((0, 7), (13, 15), (24, 28), (29, 31), (40, 44), (45, 47)),
     'drop': ((0, 4), (6, 13), (14, 27)),
-    'cast': ((0, 5), (41, 46), (47, 51)),
+    'cast': ((0, 5), (50, 55), (56, 60)),
     'wave': ((0, 7), (9, 15), (18, 23), (25, 29)),
     'ankle1': ((0, 6), (8, 14)),
     'ankle2': ((0, 6), (8, 14), (18, 25)),
-    'turn': ((9, 13), (14, 19), (21, 24)),
+    'turn': ((9, 13), (14, 19), (21, 28)),
 }
 MANIFEST = _TOOLS / 'raiden_rig_manifest.json'                  # 리그 생성기가 쓴다
 TRACK = _TOOLS / 'raiden_blade_track.json'                      # 리그 생성기가 쓴다: 창의 두 끝이 틱마다 있는 자리
@@ -357,17 +375,17 @@ STAR_SND = 'function rlk:boss/scarlet/fx/snd/parry_cue'
 VOLTS = ('off', 'low', 'high', 'lance')
 VOLT = {
     'arrive': ((0, 8, 'low'),),
-    'tri': ((2, 25, 'low'), (26, 31, 'high')),
-    'duo': ((2, 12, 'low'), (13, 20, 'high'), (21, 31, 'low'), (32, 41, 'high')),
-    'stab': ((2, 30, 'low'), (31, 40, 'high'), (41, 43, 'lance'), (44, 47, 'low')),
-    'flash': ((2, 12, 'low'), (13, 27, 'high'), (32, 41, 'low'), (42, 47, 'high')),
+    'tri': ((2, 32, 'low'), (33, 38, 'high')),
+    'duo': ((2, 12, 'low'), (13, 24, 'high'), (25, 38, 'low'), (39, 52, 'high')),
+    'stab': ((2, 42, 'low'), (43, 54, 'high'), (55, 57, 'lance'), (58, 61, 'low')),
+    'flash': ((2, 12, 'low'), (13, 35, 'high'), (40, 49, 'low'), (50, 55, 'high')),
     'pass': ((2, 12, 'low'), (13, 17, 'high'), (22, 28, 'low'), (29, 33, 'high'), (38, 44, 'low'), (45, 49, 'high'), (54, 62, 'low')),
     'drop': ((0, 4, 'high'), (14, 22, 'low'), (23, 33, 'high'), (34, 42, 'low')),
-    'cast': ((2, 34, 'low'), (40, 49, 'low'), (50, 55, 'high')),
+    'cast': ((2, 43, 'low'), (49, 58, 'low'), (59, 64, 'high')),
     'wave': ((2, 13, 'low'), (14, 18, 'high'), (19, 27, 'low'), (28, 32, 'high')),
     'ankle1': ((2, 13, 'low'), (14, 18, 'high')),
     'ankle2': ((2, 13, 'low'), (14, 18, 'high'), (19, 26, 'low'), (27, 31, 'high')),
-    'turn': ((0, 3, 'high'), (8, 17, 'low'), (18, 27, 'high')),
+    'turn': ((0, 3, 'high'), (8, 17, 'low'), (18, 31, 'high')),
 }
 SOUNDS = {                        # fx/snd/<이름>: ((소리, 크기, 높이), …). 모두 바닐라의 소리
     'foot': (('entity.iron_golem.step', 0.6, 0.8), ('entity.skeleton_horse.step_water', 0.45, 0.945)),
@@ -472,6 +490,9 @@ def _check():
         assert all(0 <= a <= b < ln and v in VOLTS for a, b, v in VOLT.get(name, ())), f'{name}: 날의 번개'
     assert set(VOLT) == {p.clip for p in PATTERNS} | {'arrive'}
     assert {k for k, v in CLIPS.items() if 'b1' in v[2]} == set(BLINKS) and all(set(v) == {e for e in CLIPS[k][2] if e[0] == 'b' and e[1:].isdigit()} and set(v.values()) <= set(SPOTS) for k, v in BLINKS.items())
+    for k, s in SHOTS.items():
+        assert all(ev(k, f't{i + 1}') - ev(k, f't{i}') >= THROW_GAP for i in range(1, s['n'])), f'{k}: 던지는 창의 사이가 너무 짧다'
+        assert hit_ticks(k)[0] - ev(k, f't{s["n"]}') - s['life'] - 1 >= GAP_MIN, f'{k}: 가장 늦게 닿는 창과 이어지는 타의 사이가 너무 짧다'          # 물러나는 사람에게는 창이 수명을 다해서야 닿는다
     for p in PATTERNS:
         ts, evs = hit_ticks(p.key), CLIPS[p.clip][2]
         seen = [(t + BLINK['bolt'], evs[f'a{e[1:]}']) for e, t in evs.items() if e[0] == 'b' and e[1:].isdigit()]          # 번개가 꽂히는 틱, 몸이 보이는 틱
@@ -524,7 +545,7 @@ if __name__ == '__main__':
     if '--clips' in sys.argv:
         print(json.dumps({'id': ID, 'ns': NS, 'root': ROOT, 'obj': RIG_OBJ, 'parts': PARTS, 'uuid': PART_UUID, 'shadow': SHADOW_NN, 'tag': TAG,
                           'moves': {k: [list(x) for x in v] for k, v in MOVES.items()}, 'calls': RIG_CALLS, 'macro_calls': {k: list(v) for k, v in RIG_MACRO.items()},
-                          'volts': VOLTS, 'ghosts': GHOST_POSES, 'dash': {'pass': DASH}, 'blink': BLINK, 'by': BY,
+                          'written': written(CLIPS, WRITTEN), 'volts': VOLTS, 'ghosts': GHOST_POSES, 'dash': {'pass': DASH}, 'blink': BLINK, 'by': BY,
                           'clips': {k: {'id': i, 'len': v[0], 'loop': list(v[1]) if v[1] else None, 'events': v[2]} for i, (k, v) in enumerate(CLIPS.items())}},
                          ensure_ascii=False))
     elif '--table' in sys.argv:

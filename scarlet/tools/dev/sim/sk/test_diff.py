@@ -12,7 +12,7 @@ NAME = {0: 'easy', 1: 'normal', 2: 'hard', 3: 'extreme', 4: 'mackerel'}
 IN, OUT, FAIL, WIN = {0: 160, 1: 228, 2: 274, 3: 296, 4: 114}, {0: 130, 1: 100, 2: 100, 3: 100, 4: 150}, {0: 630, 1: 900, 2: 1080, 3: 1170, 4: 450}, {0: 4, 1: 4, 2: 3, 3: 3, 4: 5}; QK = {0: 10, 1: 10, 2: 10, 3: 21, 4: 10}          # QK: her patterns so many % faster than their tables; taken % · dealt % · the failed gauntlet (per mille of the health) · the perfect window (ticks); tier 2 ends 3 later, tier 1 and the loose dodge 4 after that
 
 if 'static' in PARTS:
-    own = {'#stIn tmp', '#stOut tmp', '#parW3 tmp', '#parW2 tmp', '#parW1 tmp', '#dgPW tmp', '#dgLW tmp', '#lvIn opt', '#lvOut opt', '#cue opt', '#qk opt'}; bad = {}
+    own = {'#stIn tmp', '#stOut tmp', '#parW3 tmp', '#parW2 tmp', '#parW1 tmp', '#parGap tmp', '#dgPW tmp', '#dgLW tmp', '#lvIn opt', '#lvOut opt', '#cue opt', '#qk opt'}; bad = {}
     for p in FN.rglob('*.mcfunction'):
         f = p.relative_to(FN).as_posix()[:-11]
         for m in re.finditer(r'^[^#\n]*scoreboard players (?:set|add|remove|reset|operation) (#\w+ \w+)', p.read_text(encoding='utf-8'), re.M):
@@ -64,8 +64,8 @@ def quiet():
     for k in ('#btInv', '#btK'): s.setsc(k, 'cb', 0)
 
 if 'derive' in PARTS:
-    def got(): return [T(k) for k in ('#stIn', '#stOut', '#parW3', '#parW2', '#parW1', '#dgPW', '#dgLW')] + [s.sc(k, 'opt') for k in ('#lv', '#cue', '#qk')]
-    def want(n): w = WIN[n]; return [IN[n], OUT[n], w, w + 3, w + 7, w, w + 4, n, int(n in (0, 4)), QK[n]]
+    def got(): return [T(k) for k in ('#stIn', '#stOut', '#parW3', '#parW2', '#parW1', '#dgPW', '#dgLW', '#parGap')] + [s.sc(k, 'opt') for k in ('#lv', '#cue', '#qk')]
+    def want(n): w = WIN[n]; return [IN[n], OUT[n], w, w + 3, w + 7, w, w + 4, 7 if n == 3 else 8, n, int(n in (0, 4)), QK[n]]
     for n in NAME: level(n, True); ck(f'{NAME[n]}: the numbers', got() == want(n), (got(), want(n)))
     for v in (-1, 5, 99): s.setsc('#lv', 'opt', v); s.call('rlk:diff/apply', C0); ck(f'a level that is none ({v}) becomes normal', got() == want(1), got())
     for n in (3, 0, 4, 2, 2, 4, 1, 1): level(n, True)

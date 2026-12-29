@@ -1,7 +1,8 @@
 # 패턴 46 엇박 두 번: 53틱
-scoreboard players set #rdfS tmp 0
-execute facing entity @e[tag=rlk_body,limit=1] feet rotated ~ 0 positioned ^ ^ ^10 rotated as @a[tag=player,limit=1] rotated ~90 0 positioned ^ ^ ^10 if entity @s[distance=..14.142] run scoreboard players set #rdfS tmp 1
-summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_sw","rlk_rd_f3","rlk_rd_new","rlk_rd_t55","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:15b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-4.0039f,2.4135f,0.5359f],left_rotation:[-0.6128f,0.073f,-0.0989f,0.7807f],scale:[0.6064f,0.2154f,1f],right_rotation:[0f,0f,0.6511f,0.759f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p3",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:59}}}
-summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_sw","rlk_rd_f3","rlk_rd_new","rlk_rd_t55","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:35b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-4.2306f,2.3416f,1.0377f],left_rotation:[-0.6185f,0.1273f,-0.0413f,0.7743f],scale:[0.5742f,0.2143f,1f],right_rotation:[0f,0f,0.6849f,0.7287f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p3",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:59}}}
-function rlk:boss/raiden/fx/e/p3/trail
-function rlk:boss/raiden/rig3/volt/v_b/low
+function rlk:boss/raiden/core/dist
+execute rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t54] ~ ~ ~ ~ ~
+scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t54] rdm 4
+execute as @e[type=minecraft:text_display,tag=rlk_rd_t53] run data modify entity @s {} merge from entity @s data.a
+execute at @s rotated as @s rotated ~ 0 positioned ^0.92 ^1.63 ^0.68 run function rlk:boss/raiden/fx/p3/pass
+execute at @s rotated as @s rotated ~ 0 positioned ^0.92 ^1.63 ^0.68 run function rlk:boss/raiden/fx/snd/p3/pass
+function rlk:boss/raiden/rig3/volt/v_h/high

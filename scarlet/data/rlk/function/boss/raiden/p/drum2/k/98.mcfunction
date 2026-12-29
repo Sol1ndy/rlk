@@ -1,0 +1,22 @@
+# 패턴 12 북 2: 98틱
+scoreboard players set #btRun tmp 0
+execute unless score #dk rdm matches 1..4 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t99] ~ ~ ~ ~ ~
+execute if score #dk rdm matches 1 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t99] ~ ~-0.1 ~ ~ ~
+execute if score #dk rdm matches 2 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t99] ~ ~-0.2 ~ ~ ~
+execute if score #dk rdm matches 3 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t99] ~ ~-0.3 ~ ~ ~
+execute if score #dk rdm matches 4 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t99] ~ ~-0.4 ~ ~ ~
+scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t99] rdm 6
+execute as @e[type=minecraft:text_display,tag=rlk_rd_t98] run data modify entity @s {} merge from entity @s data.a
+execute if score #rdfS tmp matches 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_fv","rlk_rd_b98","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[-1.6045f,4.197f,4.9397f],left_rotation:[-0.0117f,-0.2538f,-0.5018f,0.8268f],scale:[0.9851f,0.9851f,0.9851f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/edge"}},data:{w:2,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute if score #rdfS tmp matches 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_fv","rlk_rd_b98","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[-0.8506f,2.335f,5.5117f],left_rotation:[0.8493f,-0.5109f,0.1161f,-0.0653f],scale:[0.9344f,0.9344f,0.9344f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/edge"}},data:{w:2,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute if score #rdfS tmp matches 1 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_fv","rlk_rd_b98","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[-1.6956f,4.1763f,4.9778f],left_rotation:[0.6273f,-0.5479f,-0.1266f,0.5388f],scale:[0.9851f,0.9851f,0.9851f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/edge"}},data:{w:2,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute if score #rdfS tmp matches 1 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_fv","rlk_rd_b98","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[-0.835f,2.3523f,5.5743f],left_rotation:[0.7517f,-0.4935f,-0.1761f,0.4005f],scale:[0.9344f,0.9344f,0.9344f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/edge"}},data:{w:2,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute unless score #dk rdm matches 1..4 rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b98] ~ ~ ~ ~ ~
+execute if score #dk rdm matches 1 rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b98] ~ ~-0.1 ~ ~ ~
+execute if score #dk rdm matches 2 rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b98] ~ ~-0.2 ~ ~ ~
+execute if score #dk rdm matches 3 rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b98] ~ ~-0.3 ~ ~ ~
+execute if score #dk rdm matches 4 rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b98] ~ ~-0.4 ~ ~ ~
+schedule function rlk:boss/raiden/fx/e/world 1t replace
+execute at @s rotated as @s rotated ~ 0 positioned ^0.09 ^1.34 ^4.14 run function rlk:boss/raiden/fx/snd/zap_big
+execute at @s rotated as @s rotated ~ 0 positioned ^0.09 ^0.95 ^4.14 run function rlk:boss/raiden/fx/p/arc {r:7}
+execute at @s rotated as @s rotated ~ 0 positioned ^0 ^0 ^0 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p2/gust

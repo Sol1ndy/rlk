@@ -3,9 +3,10 @@
 execute if score @s rdRigT matches ..10 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/0_10
 execute if score @s rdRigT matches ..18 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/11_18
 execute if score @s rdRigT matches ..26 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/19_26
-execute if score @s rdRigT matches ..37 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/27_37
-execute if score @s rdRigT matches ..54 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/40_54
-execute if score @s rdRigT matches ..62 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/55_62
-execute if score @s rdRigT matches ..70 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/63_70
-execute if score @s rdRigT matches ..80 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/71_80
-execute if score @s rdRigT matches ..82 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/81_82
+execute if score @s rdRigT matches ..36 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/27_36
+execute if score @s rdRigT matches ..49 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/38_49
+execute if score @s rdRigT matches ..60 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/50_60
+execute if score @s rdRigT matches ..68 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/61_68
+execute if score @s rdRigT matches ..76 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/69_76
+execute if score @s rdRigT matches ..85 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/78_85
+execute if score @s rdRigT matches ..86 run return run function rlk:boss/raiden/rig3/c/p3_hide2_c/l/b/86_86

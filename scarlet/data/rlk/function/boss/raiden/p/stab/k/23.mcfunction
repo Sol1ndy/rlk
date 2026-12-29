@@ -1,10 +1,9 @@
 # 패턴 3 연속 찌르기: 23틱
-execute at @s rotated as @s rotated ~ 0 positioned ^-0.21 ^0 ^0.08 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}
-execute rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t24] ~ ~ ~ ~ ~
-scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t24] rdm 7
+function rlk:boss/raiden/core/dist
 execute as @e[type=minecraft:text_display,tag=rlk_rd_t23] run data modify entity @s {} merge from entity @s data.a
-scoreboard players set #hzEl mb 0
-scoreboard players set #hzKB mb 0
-scoreboard players set #hzNoParry mb 0
-execute at @s rotated as @s rotated ~ 0 positioned ^0 ^0 ^0 positioned ~ 201 ~ run function rlk:mboss/hz/line {len:41,w:18,tell:1,dmg:27}
-execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run function rlk:boss/raiden/core/hz/stab
+execute if score #rdfS tmp matches 0 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_fv","rlk_rd_b23","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[0.5209f,1.5512f,2.0916f],left_rotation:[-0.2059f,-0.6874f,-0.4171f,0.5577f],scale:[0.5591f,0.5591f,0.5591f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/dart"}},data:{w:1,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute if score #rdfS tmp matches 1 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_fv","rlk_rd_b23","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[0.5209f,1.5512f,2.0916f],left_rotation:[0.2518f,-0.7799f,0.1955f,0.5386f],scale:[0.5591f,0.5591f,0.5591f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/dart"}},data:{w:1,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
+execute rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b23] ~ ~ ~ ~ ~
+schedule function rlk:boss/raiden/fx/e/world 1t replace
+execute at @s rotated as @s rotated ~ 0 positioned ^0.26 ^1.38 ^2.35 run function rlk:boss/raiden/fx/snd/zap
+execute at @s rotated as @s rotated ~ 0 positioned ^0.26 ^0.95 ^2.35 run function rlk:boss/raiden/fx/p/arc {r:7}

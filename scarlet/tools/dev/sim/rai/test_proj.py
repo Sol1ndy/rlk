@@ -50,7 +50,10 @@ def lance():
     e = [x for x in r.of('hz', src='proj')]; ck('판정은 창마다 하나, 막을 수 있고 밀지 않는다', len(e) == S['n'] and all((x['np'], x['kb'], x['tell'], x['st']) == (0, S['kb'], 1, 0) for x in e), [(x['np'], x['kb'], x['tell'], x['st']) for x in e])
     # 막기 · 피하기 · 걷기
     r = w.play('cast', shots='F', after=5, wait=2); j = r.flown; ck('창 셋을 퍼펙트로 막는다: 피해 0, 음 1 ~ 3, 창이 흩어진다', [q['parT'] for q in j] == [3] * S['n'] and not any(q['v'] for q in r.of('lose', src='proj')) and [e['n'] for e in r.of('snd') if e['n'].startswith('note/')] == [f'note/{i}' for i in range(1, S['n'] + 1)] and (not API.fx('lance_hit') or len(r.of('fx', 'lance_hit')) >= S['n']) and not any(lances(w).values()), ([q['parT'] for q in j], [e['n'] for e in r.of('snd') if e['n'].startswith('note/')], len(r.of('fx', 'lance_hit'))))
-    bl = [x['bal'] for x in r.rows]; ck('퍼펙트로 막은 창마다 균형치 한 칸: 몸이 감춰진 뒤에 닿는 셋째도', bl[0] - bl[-1] == S['n'] and any(x['gone'] and q['t'] == x['t'] for q in j for x in r.rows), (bl[0], bl[-1]))
+    bl = [x['bal'] for x in r.rows]; ck('퍼펙트로 막은 창마다 균형치 한 칸', bl[0] - bl[-1] == S['n'], (bl[0], bl[-1]))
+    # 물러나며 막으면 셋째는 순간이동으로 몸이 감춰진 뒤에 닿는다: 그 창도 막은 것으로 센다
+    r2 = w.play('cast', shots='F', after=5, wait=2, move=lambda w: w.walk(WALK)); j2 = r2.flown; b2 = [x['bal'] for x in r2.rows]
+    ck('물러나며 막아 몸이 감춰진 뒤에 닿은 창도 한 칸', len(j2) == S['n'] and all(q['parT'] == 3 for q in j2) and b2[0] - b2[-1] == S['n'] and any(x['gone'] and q['t'] == x['t'] for q in j2 for x in r2.rows), (b2[0], b2[-1], [(q['t'] - r2.t0, q['parT']) for q in j2], [x['t'] - r2.t0 for x in r2.rows if x['gone']][:3]))
     ck('창을 다 막아도 마지막 베기를 못 막으면 빈틈이 없다', r.opening() is None and r.lost == lose('cast'), (r.opening(), r.lost))
     r = w.play('cast', {D['cast']['hits'][0] - 1: 'F'}, after=5, wait=2); ck('창을 다 맞아도 마지막 베기를 퍼펙트로 막으면 빈틈', r.opening() is not None, r.opening())
     out = {}

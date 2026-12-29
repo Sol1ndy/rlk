@@ -29,7 +29,7 @@ SWORD, WAVE = (f'@e[type=minecraft:item_display,tag={t}]' for t in ('rlk_rd_tb',
 PAT_M = f'@e[type=minecraft:marker,tag={api.TAGS["pat"]}]'
 LOCK = f'@e[type=minecraft:marker,tag={api.TAGS["lock"]},limit=1]'       # 다섯 줄이 만나는 자리, 떨어질 자리
 FLY = f'{api.STORE} fly'
-STEPS = {f'{f}_{k}': ((0, 6), (8, 13), (16, 21), (25, 32), *cut) for f in ('hide', 'hide2') for k, cut in (('a', ((34, 40),)), ('b', ((32, 41), (43, 49))), ('c', ((32, 41), (41, 49), (51, 57))))}      # 엇박의 창을 잘라 셋의 걸음을 같게 한다: 한 창의 빠르기는 그 길이로 정해진다
+STEPS = {f'{f}_{k}': ((0, 6), (8, 13), (16, 23), (27, 34), *cut, *(((api3.HIDE[k] + 2, api3.HIDE[k] + 8),) if f == 'hide2' else ())) for f in ('hide', 'hide2') for k, cut in (('a', ((36, 42),)), ('b', ((34, 43), (45, 51))), ('c', ((34, 43), (43, 51), (53, 59))))}      # 엇박의 창을 잘라 셋의 걸음을 같게 한다: 한 창의 빠르기는 그 길이로 정해진다
 
 
 def build(W):

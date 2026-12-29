@@ -2,4 +2,5 @@
 # New parts, p3_hide_a running: the pose of the clip about now
 execute if score @s rdRigT matches ..19 run return run function rlk:boss/raiden/rig3/c/p3_hide_a/h/0
 execute if score @s rdRigT matches ..39 run return run function rlk:boss/raiden/rig3/c/p3_hide_a/h/20
-function rlk:boss/raiden/rig3/c/p3_hide_a/h/40
+execute if score @s rdRigT matches ..59 run return run function rlk:boss/raiden/rig3/c/p3_hide_a/h/40
+function rlk:boss/raiden/rig3/c/p3_hide_a/h/60

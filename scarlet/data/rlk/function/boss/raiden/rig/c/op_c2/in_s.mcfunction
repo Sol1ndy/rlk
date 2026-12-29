@@ -10,6 +10,15 @@ scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG
 execute unless score #a rdRigG matches -629..629 run data merge entity 524c4b4d-5242-4100-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0f,0f,0.5f,0.86603f],scale:[4f,4f,4f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:1}
 execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0f,0f,0.5f,0.86603f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
+execute store result score #a rdRigG run data get storage rlk:rdrig q[0] 433.0
+execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 250.0
+execute store result score #c rdRigG run data get storage rlk:rdrig q[2] 750.0
+execute store result score #d rdRigG run data get storage rlk:rdrig q[3] -433.0
+scoreboard players operation #a rdRigG += #b rdRigG
+scoreboard players operation #a rdRigG += #c rdRigG
+scoreboard players operation #a rdRigG += #d rdRigG
+execute unless score #a rdRigG matches -629..629 run data merge entity 524c4b4d-5242-4100-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0.43301f,0.25f,0.75f,-0.43301f],scale:[4f,4f,4f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:1}
+execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0.43301f,0.25f,0.75f,-0.43301f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
 execute store result score #a rdRigG run data get storage rlk:rdrig q[0] 0.0
 execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 0.0
 execute store result score #c rdRigG run data get storage rlk:rdrig q[2] -866.0
@@ -19,15 +28,15 @@ scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG
 execute unless score #a rdRigG matches -629..629 run data merge entity 524c4b4d-5242-4100-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0f,0f,-0.86603f,0.5f],scale:[4f,4f,4f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:1}
 execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0f,0f,-0.86603f,0.5f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
-execute store result score #a rdRigG run data get storage rlk:rdrig q[0] 500.0
-execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 683.0
-execute store result score #c rdRigG run data get storage rlk:rdrig q[2] 500.0
-execute store result score #d rdRigG run data get storage rlk:rdrig q[3] -183.0
+execute store result score #a rdRigG run data get storage rlk:rdrig q[0] -821.7
+execute store result score #b rdRigG run data get storage rlk:rdrig q[1] -258.7
+execute store result score #c rdRigG run data get storage rlk:rdrig q[2] -507.8
+execute store result score #d rdRigG run data get storage rlk:rdrig q[3] 7.8
 scoreboard players operation #a rdRigG += #b rdRigG
 scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG
-execute unless score #a rdRigG matches -629..629 run data merge entity 524c4b4d-5242-4100-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0.5f,0.68301f,0.5f,-0.18301f],scale:[4f,4f,4f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:1}
-execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0.5f,0.68301f,0.5f,-0.18301f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
+execute unless score #a rdRigG matches -629..629 run data merge entity 524c4b4d-5242-4100-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.82167f,-0.2587f,-0.50782f,0.00776f],scale:[4f,4f,4f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:1}
+execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.82167f,-0.2587f,-0.50782f,0.00776f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
 execute store result score #a rdRigG run data get storage rlk:rdrig q[0] 83.0
 execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 811.5
 execute store result score #c rdRigG run data get storage rlk:rdrig q[2] 493.1
@@ -37,14 +46,5 @@ scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG
 execute unless score #a rdRigG matches -629..629 run data merge entity 524c4b4d-5242-4100-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0.08298f,0.81146f,0.49307f,-0.30253f],scale:[4f,4f,4f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:1}
 execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.15f,0.62f],left_rotation:[0.08298f,0.81146f,0.49307f,-0.30253f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
-execute store result score #a rdRigG run data get storage rlk:rdrig q[0] -457.7
-execute store result score #b rdRigG run data get storage rlk:rdrig q[1] -220.2
-execute store result score #c rdRigG run data get storage rlk:rdrig q[2] 850.6
-execute store result score #d rdRigG run data get storage rlk:rdrig q[3] -136.1
-scoreboard players operation #a rdRigG += #b rdRigG
-scoreboard players operation #a rdRigG += #c rdRigG
-scoreboard players operation #a rdRigG += #d rdRigG
-execute unless score #a rdRigG matches -629..629 run data merge entity 524c4b4d-5242-4100-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.45767f,-0.22016f,0.85062f,-0.13607f],scale:[4f,4f,4f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:1}
-execute unless score #a rdRigG matches -629..629 run return run data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.45767f,-0.22016f,0.85062f,-0.13607f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-5242-4100-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.12941f,0.48296f,0.22414f,0.83652f],scale:[4f,4f,4f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:1}
-data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.12941f,0.48296f,0.22414f,0.83652f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-5242-4100-8000-00000000000f {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.45767f,-0.22016f,0.85062f,-0.13607f],scale:[4f,4f,4f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:1}
+data merge entity 524c4b4d-5242-4100-8000-00000000000e {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0f,1.43296f,0.62f],left_rotation:[-0.45767f,-0.22016f,0.85062f,-0.13607f],scale:[2f,2f,2f],right_rotation:[0f,0f,0f,1f]}}

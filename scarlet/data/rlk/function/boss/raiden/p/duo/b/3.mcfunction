@@ -1,11 +1,11 @@
 # 패턴 2 두 번, 쉼, 두 번: 24 ~ 31틱
-execute if score #pt rdm matches 29 run scoreboard players set #left rdm 4
-execute if score #pt rdm matches ..28 run function rlk:mboss/mv/turn {max:18}
-execute if score #pt rdm matches ..27 run function rlk:boss/raiden/core/rim/in
-execute if score #pt rdm matches 29.. run function rlk:boss/raiden/core/rim/lunge
-execute if score #pt rdm matches 24 at @s rotated as @s rotated ~ 0 positioned ^-0.45 ^0 ^-0.11 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}
+execute if score #pt rdm matches 24 run function rlk:boss/raiden/core/ev
+execute if score #pt rdm matches 24 if score #res rdm matches 1..3 run function rlk:boss/raiden/p/duo/met/2
+execute if score #pt rdm matches 26 run scoreboard players set #left rdm 8
+function rlk:mboss/mv/turn {max:18}
+execute if score #pt rdm matches 26.. run function rlk:boss/raiden/core/rim/in
+execute at @s if score #pt rdm matches 24 run function rlk:boss/raiden/p/duo/k/24
+execute at @s if score #pt rdm matches 25 run function rlk:boss/raiden/p/duo/k/25
 execute at @s if score #pt rdm matches 26 run function rlk:boss/raiden/p/duo/k/26
-execute if score #pt rdm matches 27 at @s rotated as @s rotated ~ 0 positioned ^-0.05 ^0 ^0.2 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}
-execute if score #pt rdm matches 28 run function rlk:boss/raiden/core/dist
-execute at @s if score #pt rdm matches 30 run function rlk:boss/raiden/p/duo/k/30
-execute at @s if score #pt rdm matches 31 run function rlk:boss/raiden/p/duo/k/31
+execute if score #pt rdm matches 27 as @e[type=minecraft:text_display,tag=rlk_rd_t27] run data modify entity @s {} merge from entity @s data.a
+execute if score #pt rdm matches 29 at @s rotated as @s rotated ~ 0 positioned ^-0.45 ^0 ^-0.11 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}

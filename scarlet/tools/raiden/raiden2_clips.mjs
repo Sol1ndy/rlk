@@ -79,6 +79,7 @@ import {existsSync, readdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {add, sub, mul, unit, len, cross, dot, qa, qm, qr, qBasis, D, clamp, lerp, lerp3, smooth} from './raiden_kit.mjs';
 import {SK, P2, solve2, pose2} from './raiden_rig.mjs';
+import {written, clocks, played, seenAt} from './retime.mjs';
 import {TIP, BUTT, EYES, PLAYER, REST_G, GH0, HANG, RA, breath, rooted, shrug, giant, roofOf, giveWay, pushOn, stepSode, reachThin, pinOf, sideAt, arc as arcOf, herArm, armRest, palmQ, solve, swingRopes, ropeRoot, flesh, points, way, angles, qangle, qc, qslerp, rotvec, fromvec, tilt, gap} from './raiden2_pose.mjs';
 export {way, angles};
 export const points2 = points;
@@ -88,6 +89,8 @@ export const API2 = JSON.parse(execFileSync('python3', [path.join(HERE, '../mbos
 // The scene in which the armour falls stands in the contract of the third phase: its clip, its models, the four parts that only it has. It is no clip of the fight: whoever goes through API2.clips or CLIPS2 does not meet it, by its name it is there
 export const OUT = JSON.parse(execFileSync('python3', [path.join(HERE, '../mboss_raiden/api3.py'), '--clips'], {env: {...process.env, PYTHONDONTWRITEBYTECODE: '1'}, maxBuffer: 1 << 26}).toString()).out;
 Object.defineProperty(API2.clips, OUT.clip, {value: {len: OUT.len, loop: null, events: OUT.events}});
+// The sources are made, and checked, in the ticks they were written for (SRC); CLIPS2 holds them in the ticks of the game (API2): retime.mjs
+const SRC = written(API2), CLK = clocks(API2);
 
 // ---- the quiet stance ----------------------------------------------------------------------------------------------------------------------------------------
 const GS0 = 4.12, SIDES = ['l', 'r'], C0 = P2.gS;                                          // GS0: so far the glaive has slid up in the fist that its tip is .45 above the floor
@@ -166,7 +169,9 @@ function elbowTrack(n, at, per, first) {
 }
 
 // ---- a clip out of its keys ------------------------------------------------------------------------------------------------------------------------------------
-export function tickOf(name, x) { if (typeof x === 'number') return x; const c = API2.clips[name], m = /^([a-z]+\d*)([+-][\d.]+)?$/.exec(x); if (!m || (m[1] !== 'len' && !(m[1] in c.events))) throw new Error(`${name}: no tick "${x}"`); return (m[1] === 'len' ? c.len : c.events[m[1]]) + +(m[2] || 0); }
+const tickOf = (name, x) => tickIn(SRC, name, x), tickPlayed = (name, x) => tickIn(API2, name, x);              // for the sources; for all who ask for a clip of CLIPS2
+export {tickPlayed as tickOf};
+function tickIn(A, name, x) { if (typeof x === 'number') return x; const c = A.clips[name], m = /^([a-z]+\d*)([+-][\d.]+)?$/.exec(x); if (!m || (m[1] !== 'len' && !(m[1] in c.events))) throw new Error(`${name}: no tick "${x}"`); return (m[1] === 'len' ? c.len : c.events[m[1]]) + +(m[2] || 0); }
 const Q = 4, asWay = v => v.length === 2 ? way(...v) : unit(v), num = v => typeof v === 'number' ? [v] : v;
 // a channel as an author writes it -> the rows it is kept in
 function rowsOf(k, v) {
@@ -176,7 +181,7 @@ function rowsOf(k, v) {
 }
 const subs = k => k === 'g_at' ? ['g_at#w', 'g_at#r'] : k === 'g_el' || k[0] === 'h' && k.startsWith('her_') ? [k + '#v', k + '#k'] : /^ra\d$/.test(k) ? [k + '#u', k + '#w', k + '#r'] : [k];
 function make(name, def) {
-  const c = API2.clips[name], N = c.len, per = !!c.loop, at = x => tickOf(name, x), src = def.from ? {m: CLIPS2[def.from[0]], t: tickOf(def.from[0], def.from[1])} : null, hits = API2.hits[name] || [];
+  const c = SRC.clips[name], N = c.len, per = !!c.loop, at = x => tickOf(name, x), src = def.from ? {m: get(def.from[0]), t: tickOf(def.from[0], def.from[1])} : null, hits = API2.hits[name] || [];
   // the keys in the order of time; helpers may be functions of the clip
   const ctx = {name, N, at, events: c.events, hits: hits.map(([e, by, kind]) => ({e, by, kind, t: c.events[e]}))}, list = []; for (const k of def.keys || []) list.push(...(typeof k === 'function' ? k(ctx) : [k]));
   const ops = new Map(), steps = [], edges = [], rides = [], leads = {...LEAD, ...(def.lead || {})}; let nr = 0;
@@ -511,7 +516,7 @@ if (process.env.RAIDEN_DRAFT) Object.assign(defs, (await import(pathToFileURL(pa
 // a clip is made when somebody asks for it: whoever wants one does not wait for the others
 export const CLIPS2 = {};
 const get = n => { if (!made.has(n)) { const f = defs[n]?.from; if (f) get(f[0]); made.set(n, make(n, defs[n] || {todo: true})); } return made.get(n); };
-for (const n of Object.keys(API2.clips)) Object.defineProperty(CLIPS2, n, {enumerable: true, get: () => get(n)});
+const shown = {}; for (const n of Object.keys(API2.clips)) Object.defineProperty(CLIPS2, n, {enumerable: true, get: () => shown[n] ??= played(get(n), CLK[n], API2.clips[n])});
 Object.defineProperty(CLIPS2, OUT.clip, {get: () => get(OUT.clip)});
 // one pose by itself: the quiet stance with these channels changed
 export function still(ch) { const {name, ...c} = ch, m = make('p2_reel', {start: c, to: c}), r = m.solved(0); return {...r, items: m.items(0)}; }
@@ -570,7 +575,7 @@ export const onScreen = p => { const v = sub(p, LENS.eye), c = Math.cos(LENS.pit
 export const flatSeen = (o, p) => Math.abs(dot(qr(o.glaive.q, [1, 0, 0]), unit(sub(p, LENS.eye))));
 const f2 = x => (x < 0 ? '' : '+') + x.toFixed(2), show = p => p.map(f2).join(' '), dist = (a, b) => len(sub(a, b));
 export function check(name) {
-  const c = CLIPS2[name], N = c.len, d = c.def, ev = c.events, out = [], info = [], runs = new Map(), F = 2, S = [], P = [], IT = [], digs = (d.dig || []).map(([a, b, y]) => [tickOf(name, a), tickOf(name, b), y]);
+  const c = get(name), N = c.len, d = c.def, ev = seenAt(API2, name, CLK[name]), out = [], info = [], runs = new Map(), F = 2, S = [], P = [], IT = [], digs = (d.dig || []).map(([a, b, y]) => [tickOf(name, a), tickOf(name, b), y]);
   // while she is gone (between two places) nobody sees how she gets into the next pose
   const gone = (API2.gone?.[name] || []).map(([a, b]) => [ev[a] + 1, ev[b]]), away = t => gone.some(([a, b]) => t > a && t < b), hidden = (a, b) => gone.some(([x, y]) => b > x && a < y);
   const say = (t, w, v, x = '') => { if (away(t)) return; const L = runs.get(w) || runs.set(w, []).get(w), r = L[L.length - 1], bad = /low|folded|in /.test(w) ? -v : Math.abs(v); if (r && t - r.b <= 1.01) { r.b = t; if (bad > r.bad) Object.assign(r, {bad, v, at: t, x}); } else L.push({a: t, b: t, at: t, v, x, bad}); };
@@ -583,9 +588,9 @@ export function check(name) {
   for (let t = 0; t < N; t++) { if (hidden(t, t + 1)) continue; const A = S[t * F].parts, B = S[(t + 1) * F].parts, cut = c.cuts.includes(t + 1); for (const n of [...API2.parts, ...(d.parts || [])]) { if (A[n].s[0] < .02 || (cut && /^(drum|drums|disc)$/.test(n))) continue; let a = qangle(A[n].q, B[n].q); if (n === 'disc') a = Math.min(a, 120 - a); const quick = c.hits.some(([x, by]) => by === 'g' && t > ev[x] - 9 && t < ev[x] + 5 && c.hits.some(([y, b]) => b === 'g' && y !== x && Math.abs(ev[y] - ev[x]) < 20)) ? 1.45 : 1; if (a > quick * (n === 'glaive' || n === 'g_hand' ? 46 : /^ra\d_fo/.test(n) ? 46 : /^g_/.test(n) ? 32 : 31)) say(t + 1, `${n} turns`, a); const m = dist(A[n].t, B[n].t); if (m > (c.extras.includes('move.' + n) ? 2.6 : /^gh_/.test(n) ? 1.6 : /^(glaive|g_hand|g_fore|ra\d_fo)/.test(n) ? 1.3 : .7) && B[n].s[0] > .02) say(t + 1, `${n} jumps`, m); }
     for (const k of SIDES.map(s => 'gh_' + s)) { if (IT[t * F][k] !== IT[(t + 1) * F][k] && dist(A[k].t, B[k].t) < .10 && !(A[k].s[0] < .02)) say(t + 1, `${k} changes its shape while it is slow`, dist(A[k].t, B[k].t)); if (pinned(k, t) && pinned(k, t + 1) && dist(A[k].t, B[k].t) + qangle(A[k].q, B[k].q) > .002) say(t, `${k} moves though it is planted`, dist(A[k].t, B[k].t)); } }
   // the ends
-  const off = (a, b) => { let m = 0, w = ''; for (const n of API2.parts) if (n !== 'disc') { const x = dist(a[n].t, b[n].t) + qangle(a[n].q, b[n].q) * .01; if (x > m) { m = x; w = n; } } return [m, w]; }, idle = CLIPS2.p2_idle.sample(0), first = S[0].parts, last = S[N * F].parts, flesh0 = d.flesh ? c.sample(0) : null;
+  const off = (a, b) => { let m = 0, w = ''; for (const n of API2.parts) if (n !== 'disc') { const x = dist(a[n].t, b[n].t) + qangle(a[n].q, b[n].q) * .01; if (x > m) { m = x; w = n; } } return [m, w]; }, idle = get('p2_idle').sample(0), first = S[0].parts, last = S[N * F].parts, flesh0 = d.flesh ? c.sample(0) : null;
   if (c.loop) { const [m, w] = off(first, last); if (m > .012) out.push(`the loop does not close: ${m.toFixed(3)} (${w})`); if (name === 'p2_idle') { const [k, x] = off(first, STAND); if (k > .02) out.push(`not the approved stance at 0: ${k.toFixed(3)} (${x})`); } }
-  else { if (!flesh0 && !d.start) { const [m, w] = off(first, d.from ? CLIPS2[d.from[0]].sample(tickOf(...d.from)) : idle); if (m > .02) out.push(`the first pose is off by ${m.toFixed(3)} (${w})`); const want = API2.open_of[name] || (name === 'p2_burst' ? 'p2_drum1' : null); if (want && !d.from && !d.todo) out.push(`starts in the quiet stance, not in ${want}`); } if (!d.to) { const [m, w] = off(last, idle); if (m > .02) out.push(`the last pose is not the quiet stance: ${m.toFixed(3)} (${w})`); } }
+  else { if (!flesh0 && !d.start) { const [m, w] = off(first, d.from ? get(d.from[0]).sample(tickOf(...d.from)) : idle); if (m > .02) out.push(`the first pose is off by ${m.toFixed(3)} (${w})`); const want = API2.open_of[name] || (name === 'p2_burst' ? 'p2_drum1' : null); if (want && !d.from && !d.todo) out.push(`starts in the quiet stance, not in ${want}`); } if (!d.to) { const [m, w] = off(last, idle); if (m > .02) out.push(`the last pose is not the quiet stance: ${m.toFixed(3)} (${w})`); } }
   // the hits: what strikes is at the player's place, and fastest there
   const BY = {g: p => p.blade, l: p => p.knife_l, r: p => p.knife_r, s1: p => p.stick1, s2: p => p.stick2}, hit = c.hits.filter(([, by]) => BY[by]);          // (a hit of both hands together, the clap, has no single point that could be measured)
   hit.forEach(([e, by, kind]) => { if (d.free?.includes(e)) return; const h = ev[e], v = t => dist(BY[by](P[Math.min(N, t + .5) * F]), BY[by](P[Math.max(0, t - .5) * F])), zs = by[0] === 's' ? [2.2, 4.7] : [3.7, 4.7]; let best = h, m = 0; for (let t = h - 7; t <= Math.min(N - 1, h + 6); t += .5) if (v(t) > m + 1e-6) { m = v(t); best = t; }

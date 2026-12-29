@@ -60,13 +60,15 @@ MODELS2 = {
 FIRST_D = 8                                 # 첫 북소리의 틱: 그 앞은 북채를 드는 동안
 RHYTHM = {
     'drum1': ((0, 12, 24), 48),                                     # 쿵 · 쿵 · 쿵
-    'drum2': ((0, 10, 15, 25), 45),                                 # 쿵 · 쿵쿵 · 쿵
-    'drum3': ((0, 8, 16, 24, 32), 48),                              # 쿵쿵쿵쿵쿵
-    'drum4': ((0, 8, 13, 21, 29, 34, 42), 58),                      # 쿵 쿵딱 쿵 쿵딱 쿵
-    'drum5': ((0, 10, 19, 27, 34, 40, 45, 50), 66),                 # 쿵 · 쿵 · 쿵 쿵 딱 쿵쿵쿵 (점점 빨라진다)
+    'drum2': ((0, 12, 21, 33), 57),                                 # 쿵 · 쿵쿵 · 쿵
+    'drum3': ((0, 10, 20, 30, 40), 60),                             # 쿵쿵쿵쿵쿵
+    'drum4': ((0, 12, 21, 33, 45, 54, 66), 90),                     # 쿵 쿵딱 쿵 쿵딱 쿵
+    'drum5': ((0, 12, 23, 33, 42, 51, 60, 69), 93),                 # 쿵 · 쿵 · 쿵 쿵 딱 쿵쿵쿵 (점점 빨라진다)
 }
+# 원본(raiden/clips2)의 열쇠가 적힌 마디: 자세 계산기는 이 틱으로 클립을 만들고, 게임에는 위의 마디로 늘여 튼다(api.WRITTEN 과 같은 뜻)
+DRAWN = {'drum2': ((0, 10, 15, 25), 45), 'drum3': ((0, 8, 16, 24, 32), 48), 'drum4': ((0, 8, 13, 21, 29, 34, 42), 58), 'drum5': ((0, 10, 19, 27, 34, 40, 45, 50), 66)}
 # 무엇이 치는가: g 언월도 (right 오른쪽 위에서 왼쪽 아래로 · left 왼쪽에서 오른쪽으로 되돌아 · top 머리 위에서 곧게) · l r 왼 · 오른 큰 손의 손날 · b 하늘에서 떨어지는 벼락.
-# 언월도의 타와 타 사이는 10틱 이상(좌우로 되돌아 베기만 하는 네 번 베기는 7틱 이상), 같은 손의 타와 타 사이는 18틱 이상이다. 벼락의 박에는 북을 치지 않고 두 북채를 맞부딪친다(딱): 듣고 어느 박이 벼락인지 안다
+# 언월도의 타와 타 사이는 10틱 이상(좌우로 되돌아 베기만 하는 네 번 베기는 9틱 이상), 같은 손의 타와 타 사이는 18틱 이상이다. 벼락의 박에는 북을 치지 않고 두 북채를 맞부딪친다(딱): 듣고 어느 박이 벼락인지 안다
 G_R, G_L, G_T, H_L, H_R, SKY = ('g', 'right'), ('g', 'left'), ('g', 'top'), ('l', 'chop'), ('r', 'chop'), ('b', 'sky')
 WHO = {
     'drum1': (G_R, G_L, G_T),
@@ -85,8 +87,8 @@ def _stars(hits):
     return {f's{i}': t - CUE for i, t in enumerate(hits, 1) if i == 1 or t - hits[i - 2] >= GROUP}
 
 
-def _drum(key):
-    ticks, gap = RHYTHM[key]
+def _drum(row):
+    ticks, gap = row
     ds = [FIRST_D + t for t in ticks]
     hs = [d + gap for d in ds]
     return (hs[-1] + 28, None, {'up': 4, **{f'd{i}': t for i, t in enumerate(ds, 1)}, **_stars(hs), **{f'h{i}': t for i, t in enumerate(hs, 1)}, 'end': hs[-1] + 10})
@@ -99,14 +101,14 @@ CLIPS2 = {
     # 갑주를 입는다(이야기의 장면 c, 500 ~ 590; 같은 표가 tools/story/clips/c3.json 에 있다): 번개 기둥이 그녀를 때리고(0), 그 뒤로 번개 한 줄에 한 조각씩. ring 고리와 원반 · drums 북 · arm1 ~ 3 가는 팔 ·
     # sode fore fist 큰 팔이 어깨에서 손으로 · left right 큰 손. reach 부터 큰 팔이 하늘로 뻗고, bolt 에 주먹으로 떨어진 번개가 언월도가 되고, blow 에 내려친 날이 물 위에서 멈춘다
     'p2_armor': (90, None, {'ring': 8, 'drums': 17, 'arm1': 24, 'arm2': 26, 'arm3': 28, 'sode': 33, 'fore': 35, 'fist': 37, 'left': 43, 'right': 45, 'reach': 50, 'bolt': 60, 'blow': 71}),
-    **{f'p2_{k}': _drum(k) for k in RHYTHM},
+    **{f'p2_{k}': _drum(v) for k, v in RHYTHM.items()},
     'p2_burst': (48, None, {'pop': 0, 'turn': 16, 'click': 28, 'back': 40}),      # 북이 터진다: 40틱 휘청하고 고리가 한 칸 돈다
     # 빠르게 네 번 베기
-    'p2_cuts': (65, None, {**_stars((16, 23, 30, 39)), 'h1': 16, 'h2': 23, 'h3': 30, 'h4': 39, 'end': 49}),
+    'p2_cuts': (71, None, {**_stars((16, 25, 34, 45)), 'h1': 16, 'h2': 25, 'h3': 34, 'h4': 45, 'end': 55}),
     # 갑주째 사라졌다가 옆에서 나타나 크게 베기, 세 번
     'p2_blinks': (88, None, {'b1': 3, 'a1': 8, 's1': 13, 'h1': 20, 'b2': 23, 'a2': 28, 's2': 33, 'h2': 40, 'b3': 43, 'a3': 48, 's3': 53, 'h3': 60, 'end': 70}),
     # 물러나 번개 창 다섯 자루, 파고들어 내려찍기
-    'p2_spears': (100, None, {'b1': 2, 'a1': 7, 'f1': 9, 'f2': 11, 'f3': 13, 'f4': 15, 'f5': 17, 't1': 26, 't2': 32, 't3': 38, 't4': 44, 't5': 50, 'b2': 55, 'a2': 60, 's1': 65, 'h1': 72, 'end': 84}),
+    'p2_spears': (118, None, {'b1': 2, 'a1': 7, 'f1': 9, 'f2': 11, 'f3': 13, 'f4': 15, 'f5': 17, 't1': 26, 't2': 36, 't3': 46, 't4': 56, 't5': 66, 'b2': 73, 'a2': 78, 's1': 83, 'h1': 90, 'end': 102}),
     # 큰 두 손이 양옆에서 덮치기(막을 수 없다), 이어서 내려찍기
     'p2_clap': (68, None, {'v1': 12, 'h1': 24, 's2': 33, 'h2': 40, 'end': 52}),
     # 물 위로 둥글게 퍼지는 번개 두 겹(막을 수 없다)
@@ -119,6 +121,7 @@ CLIPS2 = {
 FIRST_ID2 = len(api.CLIPS)                  # 리그의 클립 번호는 1페이즈에 이어진다
 PINS2 = {}                                  # 큰 손이 땅에 박혀 세상에 멈춰 서 있는 틱: {클립: ((부품, 처음, 끝), …)}
 # 몸이 자리를 옮기지 않는 틱
+WRITTEN2 = {'p2_cuts': (65, {'h1': 16, 'h2': 23, 'h3': 30, 'h4': 39, 'end': 49}), 'p2_spears': (100, {'b1': 2, 'a1': 7, 'f1': 9, 'f2': 11, 'f3': 13, 'f4': 15, 'f5': 17, 't1': 26, 't2': 32, 't3': 38, 't4': 44, 't5': 50, 'b2': 55, 'a2': 60, 'h1': 72, 'end': 84}), **{f'p2_{k}': _drum(v)[::2] for k, v in DRAWN.items()}}      # 원본의 길이와 이벤트(api.WRITTEN)
 STILL2 = {'p2_burst': ((0, 40),), 'p2_top_open': ((0, 36),), 'p2_side_open': ((0, 36),), 'p2_rings': ((12, 40),), 'p2_reel': ((8, 24),), 'p2_armor': ((0, 90),)}
 
 
@@ -177,7 +180,7 @@ def tear(done):
 
 
 STARS = {'drum1': 'all', 'drum2': 'all', 'drum3': 'first', 'drum4': 'first', 'drum5': 'first'}  # 별: 셋째 북부터는 마디의 첫 타에만. 같은 북이 세 번째 올 때는 다시 타마다(이벤트 s<i> 가 있는 타). 다른 패턴은 타마다
-HANG = {('cuts', 4): 34}                    # 별이 뜨는 틱에 날이 아직 올라가고 있는 타: 별은 날이 이 틱에 머무는 자리에 뜬다. 뒤따라온 날이 거기서 멎는다
+HANG = {('cuts', 4): 39}                    # 별이 뜨는 틱에 날이 아직 올라가고 있는 타: 별은 날이 이 틱에 머무는 자리에 뜬다. 뒤따라온 날이 거기서 멎는다
 
 # =====================================================================================================================
 # 7. 패턴. tid 는 시험 번호이기도 하다. win: 빈틈을 주는 조건(api.py 와 같은 말). 'tear' = 그 북이 다 찢어짐
@@ -211,7 +214,7 @@ SPOTS2 = {
 BLINKS2 = {'p2_blinks': {'b1': 'side_r', 'b2': 'side_l', 'b3': 'side_r'}, 'p2_spears': {'b1': 'far2', 'b2': 'front2'}}
 # 패턴의 틱마다 거리를 지키는 방식. keep: NEAR ~ FAR 를 지킨다(멀면 D 까지 다가서고 가까우면 D 까지 물러난다) · come: 멀면 다가서기만 하고 물러나지 않는다 · hold: 서 있는다. 적지 않은 틱은 keep
 # 북을 듣는 동안에는 물러나지 않는다: 때려도 좋은 시간이다
-MOVE2 = {**{k: ((0, FIRST_D + RHYTHM[k][0][-1] + 2, 'come'),) for k in DRUMS}, 'spears': ((0, 56, 'hold'),)}
+MOVE2 = {**{k: ((0, FIRST_D + RHYTHM[k][0][-1] + 2, 'come'),) for k in DRUMS}, 'spears': ((0, 74, 'hold'),)}
 
 # =====================================================================================================================
 # 9. 부르는 이름
@@ -322,7 +325,7 @@ def _check():
         assert all(b - a >= api.GAP_MIN for a, b in zip(ts, ts[1:])), f'{p.key}: 타 사이가 너무 짧다'
         assert not ts or ts[0] >= api.TELL_MIN, p.key
         g = [t for t, h in zip(ts, hs) if h.by == 'g']
-        assert all(b - a >= (7 if p.key == 'cuts' else 10) for a, b in zip(g, g[1:])), f'{p.key}: 언월도가 너무 자주 친다'
+        assert all(b - a >= (9 if p.key == 'cuts' else 10) for a, b in zip(g, g[1:])), f'{p.key}: 언월도가 너무 자주 친다'
         for side in 'lr':
             q = [t for t, h in zip(ts, hs) if h.by == side]
             assert all(b - a >= 18 for a, b in zip(q, q[1:])), f'{p.key}: 같은 손이 너무 자주 친다'
@@ -348,6 +351,8 @@ def _check():
         assert all(abs(flow(b - a, q, v) - (EVEN - v) / 100 - (b - a) / (1 + q / 100)) < .8 for q in (10, 21) for (a, v), (b, _) in zip(pulses(k), pulses(k)[1:])), f'{k}: 난이도의 빠르기로 도는 박'
     s, evs = SHOTS2['spears'], CLIPS2['p2_spears'][2]
     assert len(s['at']) == s['n'] and all(evs[f't{i}'] - evs[f'f{i}'] >= 14 for i in range(1, s['n'] + 1))
+    assert all(evs[f't{i + 1}'] - evs[f't{i}'] >= api.THROW_GAP for i in range(1, s['n'])), '던지는 창의 사이가 너무 짧다'
+    assert evs['h1'] - evs[f't{s["n"]}'] - s['life'] - 1 >= api.GAP_MIN, '가장 늦게 닿는 창과 내려찍기의 사이가 너무 짧다'
     for w, v in zip(RINGS2['rings']['on'], ('v1', 'v2')):
         assert CLIPS2['p2_rings'][2][w] - CLIPS2['p2_rings'][2][v] == CUE_V
     assert set(ORDER2) == set(PAT2) and [k for k in ORDER2 if k in DRUMS] == list(DRUMS) and set(WEIGHTS2) == set(PAT2) - set(DRUMS)
@@ -369,7 +374,7 @@ _check()
 if __name__ == '__main__':
     if '--clips' in sys.argv:
         print(json.dumps({'d': D, 'float': FLOAT, 'slot': SLOT, 'parts': PARTS2, 'body': BODY_PARTS, 'armor': ARMOR_NN, 'volt': {n: [VOLT_NN[n], c] for n, c in VOLT_PARTS.items()}, 'models': MODELS2, 'first': FIRST_ID2,
-                          'pins': PINS2, 'still': STILL2,
+                          'pins': PINS2, 'still': STILL2, 'written': api.written(CLIPS2, WRITTEN2),
                           'hits': {h.clip: [[g.event, g.by, g.kind, g.mode] for g in hs if g.by in 'glr'] for hs in HITS2.values() for h in hs[:1]},      # 무기와 손의 타만. 벼락과 두 손의 덮치기는 bolts · claps 에
                           'bolts': {h.clip: [g.event for g in hs if g.by == 'b'] for hs in HITS2.values() for h in hs[:1]}, 'claps': {'p2_clap': ['h1']}, 'gone': {c: [[b, 'a' + b[1:]] for b in row] for c, row in BLINKS2.items()},
                           'open_of': {p.open: p.clip for p in reversed(PATTERNS2) if p.key in OPEN_LEN2},

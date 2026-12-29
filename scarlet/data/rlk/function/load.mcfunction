@@ -61,7 +61,7 @@ scoreboard objectives add parHit dummy
 scoreboard objectives add dgAt dummy
 scoreboard objectives add dgRw dummy
 # 전투 개편 C 의 전역 값(#now 이번 틱 gametime, #dgOpen 퍼펙트 닷지 창이 열림, #dgEnd · #dgKill · #dgBox 시작 자리 상자, 섬광 간격,
-# #htAt 막지도 피하지도 못한 타격의 틱, #parN 헛누른 F 가 잇달은 수, #parB 1 = 이번 F 가 그 수를 늘렸다, #parC 이번 F 의 퍼펙트 창이 좁아진 틱(99 = 창이 없다; player/def/press), #dgRf 재사용 대기를 돌려준 닷지, #dgTry 마지막 닷지 시도, #dk… 닷지 키의 되풀이 거르기: player/def/key_ev)
+# #htAt 막지도 피하지도 못한 타격의 틱, #parL 그 타격에서 지난 틱, #parN 헛누른 F 가 잇달은 수, #parX 쿨타임 안에 누른 F 의 수, #parM 1 = 이번 F 는 1단계로만 막는다(player/def/strict), #dgRf 재사용 대기를 돌려준 닷지, #dgTry 마지막 닷지 시도, #dk… 닷지 키의 되풀이 거르기: player/def/key_ev)
 scoreboard objectives add cb dummy
 # 빛의 카드(player/def/fx/g/x): 끝나는 나이 · 크기(1000분의 1) · 홍련의 몸 옆의 자리(100분의 1칸)
 scoreboard objectives add cbE dummy
@@ -71,8 +71,6 @@ scoreboard objectives add cbY dummy
 scoreboard objectives add cbZ dummy
 scoreboard players add #dgBox cb 0
 execute unless score #htAt cb matches -2147483648.. run scoreboard players set #htAt cb -1000000
-scoreboard players add #parN cb 0
-scoreboard players add #parC cb 0
 execute unless score #dgRf cb matches -2147483648.. run scoreboard players set #dgRf cb -1000000
 execute unless score #dgTry cb matches -2147483648.. run scoreboard players set #dgTry cb -1000000
 # 닷지 키를 누르고 있으면 되풀이가 시작되기까지의 틱 #dkD: 알아낸 값은 /reload 에도 남고, 모르면 Windows 의 기본값(0.5초)
@@ -249,13 +247,10 @@ scoreboard players set #dashCoolT tmp 10
 scoreboard players set #dashCoolHitT tmp 6
 # 패링 창(#parW3 · #parW2 · #parW1)과 닷지 창(#dgPW · #dgLW)은 난이도에서 나온다: diff/apply. 넓은 닷지(#dgLW)가 통하는 적: 0 일반만, 1 정예까지
 scoreboard players set #dgLooseC tmp 1
-# 받은 F 뒤 다시 받지 않는 시간(틱; player/def/press). 12-29(사용자: 「이론상 모든 공격을 퍼펙트 패링할 수 있어야 한다」): 12 였다. 보스의 막을 수 있는 두 타는
-# 가장 가까울 때 실제 4틱 사이이고 사람이 다시 누르는 데는 두 틱이 걸리므로, 앞의 F 가 헛누름이었어도 다음 타에 맞춰 누른 F 는 늘 받는다
-scoreboard players set #parGap tmp 2
-# 막은 뒤, 또는 늦게 누른 F(막지도 피하지도 못한 타격에서 #parLate 틱 안) 뒤: 다음 틱부터 받는다
+# 받은 F 뒤 다시 받지 않는 시간(패링의 쿨타임 #parGap; player/def/press)도 난이도에서 나온다: diff/apply. 막은 뒤, 또는 늦게 누른 F(막지도 피하지도 못한 타격에서 #parLate 틱 안의 첫 F) 뒤에는 다음 틱부터 받는다
 scoreboard players set #parChain tmp 1
 scoreboard players set #parLate tmp 5
-# 연타: 헛누른 F 뒤 이 틱 안에 또 누르면 잇달아 헛누른 것으로 센다(#parN cb). 둘이면 퍼펙트의 창이 2틱 좁고 셋부터는 퍼펙트가 없다. 기다리는 시간은 길어지지 않는다
+# 헛누른 F 뒤 이 틱 안에 또 누르면 잇달아 헛누른 것이다(#parN cb: player/def/press; player/def/strict 에서만 쓴다)
 scoreboard players set #parNear tmp 14
 # 2단계 · 1단계가 남기는 피해(%)
 scoreboard players set #parKeep2 tmp 20
@@ -383,7 +378,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-29 F 와 닷지의 대기를 줄이고 보스의 공격력을 올린다"
+data modify storage rlk:config build set value "12-30 F 를 연타해도 쿨타임마다 한 번만 들어가고 막을 수 있는 공격의 사이는 그 쿨타임 이상이다"
 # 12-24f 부터 쓰지 않는 퍼펙트 닷지 잔상의 팀과 먼 고정 청크(예전 판으로 만든 월드에서 지운다)
 team remove rlk_cbred
 execute in minecraft:overworld run forceload remove 1000000 1000000

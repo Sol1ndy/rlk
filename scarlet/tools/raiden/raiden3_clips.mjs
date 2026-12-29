@@ -131,10 +131,13 @@ import {existsSync, readdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {add, sub, mul, unit, len, cross, dot, qa, qm, qr, qBasis, D, clamp, lerp, lerp3, smooth} from './raiden_kit.mjs';
 import * as F3 from './raiden3_pose.mjs';
+import {written, clocks, played, rows, seenAt} from './retime.mjs';
 const {K, BLACK, OWN, HANDS, TIP, BUTT, BASE, MID, STEP, EYES3, LU, LF, REACH, placeOf, mids, shoulder, ARMS, herBody, discAt, discQ, discParts, onDisc, rootOf, comma, fist, opened, openQ, chain, armParts, wrist, swordQ, square, ofSword, lowest, REST_SW, REST_POLE, REST_W, points3, way, angles, qc, qangle, rods, nearest, rodsOf, sg, FLESH, NAME, PALM, STEEL, DISC0, P3} = F3;
 export {points3};
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 export const API3 = JSON.parse(execFileSync('python3', [path.join(HERE, '../mboss_raiden/api3.py'), '--clips'], {env: {...process.env, PYTHONDONTWRITEBYTECODE: '1'}, maxBuffer: 1 << 26}).toString());
+// The sources are made, and checked, in the ticks they were written for (SRC); CLIPS3 holds them in the ticks of the game (API3): retime.mjs
+const SRC = written(API3), CLK = clocks(API3);
 
 // ---- the quiet stance and the channels --------------------------------------------------------------------------------------------------------------------------
 export const REST = {
@@ -183,7 +186,9 @@ export function stride({v: v0, duty = .6, lift = .13, l, r, lands = {l: 0, r: .5
 }
 
 // ---- a clip out of its keys ------------------------------------------------------------------------------------------------------------------------------------
-export function tickOf(name, x) { if (typeof x === 'number') return x; const c = API3.clips[name], m = /^([a-z]+\d*e?)([+-][\d.]+)?$/.exec(x); if (!m || (m[1] !== 'len' && !(m[1] in c.events))) throw new Error(`${name}: no tick "${x}"`); return (m[1] === 'len' ? c.len : c.events[m[1]]) + +(m[2] || 0); }
+const tickOf = (name, x) => tickIn(SRC, name, x), tickPlayed = (name, x) => tickIn(API3, name, x);              // for the sources; for all who ask for a clip of CLIPS3
+export {tickPlayed as tickOf};
+function tickIn(A, name, x) { if (typeof x === 'number') return x; const c = A.clips[name], m = /^([a-z]+\d*e?)([+-][\d.]+)?$/.exec(x); if (!m || (m[1] !== 'len' && !(m[1] in c.events))) throw new Error(`${name}: no tick "${x}"`); return (m[1] === 'len' ? c.len : c.events[m[1]]) + +(m[2] || 0); }
 const asWay = v => v.length === 2 ? way(...v) : unit(v), num = v => typeof v === 'number' ? [v] : v, made = new Map();
 // A state of a black arm -> what its rows hold, in the frame of the disc: u the way to the wrist, d how far, p the side of the elbow, f the way of the fingers, b the way the back of the hand looks; m = [it is the comma, it hangs loose, the hand is stretched open, its turn is written]
 const freeze = (i, W, pole, F, Bk, m) => { const S = rootOf(i - 1), v = sub(W, S), d = len(v), u = unit(v), p = square(u, pole) || square(u, [0, 0, 1]); return {u, d: [d], p, f: unit(F), b: square(unit(F), Bk) || square(unit(F), [0, 1, 0]), m}; };
@@ -201,7 +206,7 @@ const SUB = ['u', 'd', 'p', 'f', 'b', 'm'];
 const sph = (S, a, b, w) => { if (w <= 0) return a; if (w >= 1) return b; const x = sub(a, S), y = sub(b, S), p = len(x), q = len(y); return add(S, mul(slerp(mul(x, 1 / p), mul(y, 1 / q), w), lerp(p, q, w))); };      // from one place of a hand to another: round the shoulder, never through it
 
 function make(name, def) {
-  const c = API3.clips[name] || ALONE, N = c.len, per = !!c.loop, at = x => tickOf(name, x), src = def.from && Array.isArray(def.from) ? (t => ({m: (m => m.of ? m.of(t) : m)(get(def.from[0])), t}))(tickOf(def.from[0], def.from[1])) : null, hits = (API3.hits[name] || []).map(([e, by, kind, mode]) => ({e, by, kind, mode, t: c.events[e]}));
+  const c = SRC.clips[name] || ALONE, N = c.len, per = !!c.loop, at = x => tickOf(name, x), src = def.from && Array.isArray(def.from) ? (t => ({m: (m => m.of ? m.of(t) : m)(get(def.from[0])), t}))(tickOf(def.from[0], def.from[1])) : null, hits = (API3.hits[name] || []).map(([e, by, kind, mode]) => ({e, by, kind, mode, t: c.events[e]}));
   // she is not seen after b<i> and before a<i>; a clip with such ticks is made of parts (joined), each with its own span
   const [t0_, t1_] = def.span || [0, N], stays = t1_ < N, AWAY = awayOf(name);
   // the keys in the order of time; helpers may be functions of the clip
@@ -440,14 +445,14 @@ function make(name, def) {
   if (def.hang) { const {hand, keys, from = 'drop', to = 'back'} = def.hang; let m = null; self.hang = {hand, from: at(from), to: at(to), parts: isBlack(hand) ? ['up', 'fo', 'ha'].map(x => `p${hand}_${x}`) : ['arm_' + hand, 'fore_' + hand, 'so_' + hand], get clip() { return m ||= make(name, {...def, hang: undefined, keys: [...def.keys, ...keys]}); }, sample(t) { const o = this.clip.sample(t); return Object.fromEntries(this.parts.map(n => [n, o[n]])); }}; }
   return self;
 }
-const awayOf = n => (API3.gone?.[n] || []).map(p => p.map(e => API3.clips[n].events[e]));
+const awayOf = n => (API3.gone?.[n] || []).map(p => p.map(e => SRC.clips[n].events[e]));
 // how far from her he stands (FAR3 of the contract); in p3_throw she is right before him from the first and from the third appearance on
 export const distOf = (n, t) => { const e = API3.clips[n]?.events || {}; return n === 'p3_throw' && (t >= e.a1 && t <= e.b2 || t >= e.a3) ? API3.d : API3.far[n] ?? API3.d; };
 // and so how far the point may go: 1.5 behind his breast (his lens stands 3.5 behind it), 4 before her where he is far away. p3_star runs past him: there it stays with the first
 const reachOf = (n, t) => n === 'p3_star' ? 3.86 : Math.min(6.35, distOf(n, t) + 1.46);
 // A clip in which she vanishes: every part is a clip of its own over the whole length (its own keys, feet, `from`, `in`); the pose jumps from one to the next two ticks before she is seen again, so that she is in motion when she comes
 function joined(name, def) {
-  const c = API3.clips[name], cut = awayOf(name).map(([, a]) => a - 2), {parts, ...all} = def; if (parts.length !== cut.length + 1) throw new Error(`${name}: she vanishes ${cut.length} times, so ${cut.length + 1} parts are wanted, there are ${parts.length}`);
+  const c = SRC.clips[name], cut = awayOf(name).map(([, a]) => a - 2), {parts, ...all} = def; if (parts.length !== cut.length + 1) throw new Error(`${name}: she vanishes ${cut.length} times, so ${cut.length + 1} parts are wanted, there are ${parts.length}`);
   const M = parts.map((d, i) => make(name, {...all, ...d, span: [i ? cut[i - 1] : 0, cut[i] ?? c.len]})), nr = t => cut.filter(x => t >= x - 1e-6).length, of = t => M[nr(t)], all_ = k => [...Array(c.len * Q + 1).keys()].map(i => of(i / Q)[k][i]);
   return {...M[0], of, digs: M.flatMap(m => m.digs), cuts: [...cut, ...(all.cuts || []).map(x => tickOf(name, x))], def: {...all, ...Object.fromEntries(['ok', 'free'].map(k => [k, [...(all[k] || []), ...parts.flatMap(d => d[k] || [])]]))}, partOf: t => parts[nr(t)], steps: M.flatMap((m, i) => m.steps.filter(s => s.t0 >= (cut[i - 1] ?? -1) && s.t0 < (cut[i] ?? 1e9))), ASIDE: all_('ASIDE'), YIELD: all_('YIELD'),
     ...Object.fromEntries(['sample', 'items', 'solved', 'state', 'sword', 'disc', 'ropeState', 'rope'].map(k => [k, t => of(t)[k](t)])), holding: (h, t) => of(t).holding(h, t)};
@@ -596,7 +601,7 @@ export const home = (tick, n = 12, o = {}) => ctx => { const t = ctx.at(tick), e
   const low = {low: true, lead: 0}, round = left_(ctx, t) === 1, across = left_(ctx, t) === 2, late = round && Object.values(ctx.blows).find(b => b.by === 'a3' && b.t < t && t - b.t < 14);      // late: a3 has only just let go and gets the sword back before it has lain down
   return [...(late ? [...LOW3(late.t + 5.5, e - 2), [a - 1, {l: [.50, -.30, .20]}, low]] : []), ...(round ? [[t + n * .15, isOwn(z.by) ? {at: [-.62, 1.40, .42], dir: [-26, 2]} : {at: [-.60, 1.80, .62], dir: [-36, -4]}, low], [t + n * .34, {at: [-1.20, 1.60, .32], dir: [-48, 44]}, low]] : across ? [...LOW3(a - 9, e - 2), [t + n * .20, {at: [-.52, 1.60, .84], dir: [62, 38]}, low], [t + n * .41, {at: [-.95, 1.52, .56], dir: [0, 78]}, low]] : [...LOW3(a - 9, e - 2), [a + .5, {at: [-1.18, 1.42, .26], dir: [-95, 38]}, low]]), ...(z && isOwn(z.by) ? [[a - 5, {in: [[z.by, -.55, undefined, {slide: [a - 5.5, a - .5]}]]}]] : []), ...(z && isBlack(z.by) && z.by !== 'a3' ? [[a - 2, {r: [-.72, -.10, .10]}, low], [a, {in: [['a3', -.34, undefined, {lead: 7}]]}, {off: 1}], [a + 4, {in: [['a3', 0]]}]] : [[a, {in: [['a3', 0, undefined, {lead: 6.5}]]}, {off: 1}]]), [m, {at: [-1.44, 1.53, .27], dir: [-60, 72], hip: [-6, 2, 0], chest: [-6, 2, -1], low: .03, w: .5, off: [0, 0], nod: [0, 0, 0], r: [-.44, -.46, .16], l: [.48, -.50, .10]}, {lead: 0, low: true}], [m, {edge: REST_SW.Z}, {low: true}], ...(e < ctx.N ? rest(e)(ctx) : [])]; };
 // step(event of the hit, foot, [x, z, yaw], {on, long, lift}): a step for this blow. It takes the window of api3.MOVES3 that ends just before the hit (on: ticks before the hit it lands, long: ticks in the air, where another time is wanted)
-export const step = (ev, foot, to, o = {}) => ctx => { const h = ctx.at(ev), w = (API3.moves[ctx.name] || []).filter(([, b]) => b < h && b >= h - 4).pop() || [h - 7, h - 1], b = o.on === undefined ? w[1] : h - o.on, a = o.long === undefined ? Math.max(w[0], b - 6) : b - o.long; return [[foot, a, b, to, {lift: o.lift ?? .10, ...o}]]; };
+export const step = (ev, foot, to, o = {}) => ctx => { const h = ctx.at(ev), w = (SRC.moves[ctx.name] || []).filter(([, b]) => b < h && b >= h - 4).pop() || [h - 7, h - 1], b = o.on === undefined ? w[1] : h - o.on, a = o.long === undefined ? Math.max(w[0], b - 6) : b - o.long; return [[foot, a, b, to, {lift: o.lift ?? .10, ...o}]]; };
 
 // ---- all clips ------------------------------------------------------------------------------------------------------------------------------------------------------
 export const KIT3 = {cut, wind, palm, dive, give, UNDER, OVER, WAIT, VORTEX, home, rest, step, stride, mirror, tickOf, way, angles, REST, STEP, add, sub, mul, unit, lerp3, lerp, clamp, smooth};
@@ -605,7 +610,7 @@ if (existsSync(DIR3)) for (const f of readdirSync(DIR3).filter(f => f.endsWith('
 if (process.env.RAIDEN_DRAFT3) Object.assign(defs, (await import(pathToFileURL(path.resolve(process.env.RAIDEN_DRAFT3)).href)).default(KIT3));
 function get(n) { if (!API3.clips[n]) throw new Error(`the contract has no clip "${n}"`); if (!made.has(n)) made.set(n, (defs[n]?.parts ? joined : make)(n, defs[n] || {todo: true})); return made.get(n); }
 export const CLIPS3 = {};
-for (const n of Object.keys(API3.clips)) Object.defineProperty(CLIPS3, n, {enumerable: true, get: () => get(n)});
+const shown = {}; for (const n of Object.keys(API3.clips)) Object.defineProperty(CLIPS3, n, {enumerable: true, get: () => shown[n] ??= played(get(n), CLK[n], API3.clips[n])});
 
 // ---- one still pose: the quiet stance with these channels changed --------------------------------------------------------------------------------------------------
 export function still(ch) { const {name, in: held, edge, ...o} = ch, c = make('still', {start: {...o, ...(edge ? {edge} : {})}, in: (held === undefined ? REST_IN : typeof held === 'string' ? [held] : held).map(h => typeof h === 'string' ? [h] : h)}); return {...c.solved(0), items: c.items(0), clip: c, t: 0}; }
@@ -647,7 +652,7 @@ const BRIEF = [[/^sword in a\d/, .15], [/^sword in /, .10], [/^a\d in /, .15], [
 // how far a part may turn in a tick, in degrees, before the eye takes it for a jump. d: ticks to the next hit, or since the last one; row: in the middle of a row, where between two blows no time is left to be slow; mine: it is the arm that strikes
 const TURNS = (n, d, row, mine, air) => air && /^(thigh|shin)/.test(n) ? 55 : n === 'blade' ? d <= 2 ? 66 : row ? 56 : 45 : /_ha$/.test(n) ? mine && d <= 2 ? 66 : row || d <= 3 ? 62 : 55 : /^(arm|fore)/.test(n) ? d <= 2 ? 66 : row ? 58 : 45 : /^pa/.test(n) ? mine && d <= 3 ? 58 : row ? 50 : 40 : row ? 40 : 36;
 export function check(name) {
-  const c = CLIPS3[name], N = c.len, def = c.def, out = [], info = [], runs = new Map(), stars = Object.entries(c.events).filter(([k]) => /^[sv]\d$/.test(k)), mv = API3.moves[name], from = API3.open_of[name] || (name === 'p3_caught' ? 'p3_catch' : null), okay = (def.ok || []).map(([a, b, ...w]) => [tickOf(name, a), tickOf(name, b), w]);
+  const c = get(name), N = c.len, def = c.def, out = [], info = [], runs = new Map(), stars = Object.entries(seenAt(API3, name, CLK[name])).filter(([k]) => /^[sv]\d$/.test(k)), mv = API3.moves[name] && rows(API3.moves[name], CLK[name]), from = API3.open_of[name] || (name === 'p3_caught' ? 'p3_catch' : null), okay = (def.ok || []).map(([a, b, ...w]) => [tickOf(name, a), tickOf(name, b), w]);
   const say = (t, w, v, x = '') => { if (okay.some(([a, b, L]) => t >= a && t <= b && L.some(k => w.includes(k)))) return; const L = runs.get(w) || runs.set(w, []).get(w), r = L[L.length - 1]; if (r && t - r.b <= 1.01) { r.b = t; if (v > r.v) Object.assign(r, {v, at: t, x}); } else L.push({a: t, b: t, at: t, v, x}); };
   // what the blade or a hand of this clip strikes. The hits of the vortices, waves, bursts and thrown swords are made by the rig: nothing of them is seen here. While she is gone (away) nothing is
   const blows = c.hits.filter(h => !/^(fly|wave|burst|clap)$/.test(h.kind) && !name.startsWith('p3_rift') && !def.free?.includes(h.e)), before = h => { const p = c.hits[c.hits.indexOf(h) - 1]; return p && h.t - p.t <= 20 && ![...Array(h.t - p.t)].some((_, i) => c.away(p.t + i + .5)) ? p : null; }, {hide: hid0 = 1e9, show: hid1 = -99} = c.events, hidden = t => t >= hid0 && t < hid1, inRow = t => t > hid0 - 6 && t < hid0 + 1 || t > hid1 - 1 && t < hid1 + 9 || blows.some(h => { const p = before(h); return p && h.t - p.t <= 14 && t > p.t - 1 && t < h.t + 3; });
@@ -666,8 +671,8 @@ export function check(name) {
       if (e > TURNS(n, d, row, k && q.by === 'a' + k[1] || q.by === n.slice(-1), Math.max(c.state(t).air, c.state(t + 1).air) > .01)) say(t + 1, `${n} turns`, e); if (m > (n === 'blade' ? row || d <= 2 ? 1.3 : 1.1 : /^pa/.test(n) ? q.kind === 'palm' && d < 3 ? 1.6 : row ? 1.3 : 1.12 : .46)) say(t + 1, `${n} jumps`, m); } }
   for (const k of ['pa1_ha', 'pa2_ha', 'pa3_ha']) for (let t = 0; t < N; t++) { const a = c.items(t)[k], b = c.items(t + 1)[k]; if (a !== b && H.has(t) && H.has(t + 1) && seen(H.get(t).parts[k]) && len(sub(H.get(t).parts[k].t, H.get(t + 1).parts[k].t)) < .095) say(t + 1, `${k} changes its shape while it is slow`, len(sub(H.get(t).parts[k].t, H.get(t + 1).parts[k].t))); }
   // the ends
-  const G = CLIPS3.p3_idle.sample(0), off = (o, q) => API3.parts.reduce((m, n) => { const k = 'a' + /^pa(\d)|$/.exec(n)[1], d = c.gone[k] !== undefined || c.falls[k] !== undefined ? 0 : Math.abs(o[n].s[0] - q[n].s[0]) > .5 ? 9 : len(sub(o[n].t, q[n].t)) + qangle(o[n].q, q[n].q) * .01; return d > m[0] ? [d, n] : m; }, [0, '']), ends = (w, [e, n], m = .02) => { if (e > m) out.push(`${w}: ${n} is off by ${f2(e)}`); };
-  if (c.loop) ends('the loop does not close', off(H.get(0).parts, H.get(N).parts), .01); else { const own = {...(Array.isArray(def.from) ? {} : def.from), ...def.start}; if (!Object.values(own).some(v => v !== 'off')) ends('the first pose', Array.isArray(def.from) ? off(H.get(0).parts, CLIPS3[def.from[0]].sample(tickOf(...def.from))) : off(H.get(0).parts, G)); if (from && !Array.isArray(def.from)) out.push(`it does not begin in a pose of ${from} (from: ['${from}', tick])`); if (!def.last && !(def.to && Object.values(def.to).some(v => v !== 'off'))) ends('the last pose', off(H.get(N).parts, G)); }
+  const G = get('p3_idle').sample(0), off = (o, q) => API3.parts.reduce((m, n) => { const k = 'a' + /^pa(\d)|$/.exec(n)[1], d = c.gone[k] !== undefined || c.falls[k] !== undefined ? 0 : Math.abs(o[n].s[0] - q[n].s[0]) > .5 ? 9 : len(sub(o[n].t, q[n].t)) + qangle(o[n].q, q[n].q) * .01; return d > m[0] ? [d, n] : m; }, [0, '']), ends = (w, [e, n], m = .02) => { if (e > m) out.push(`${w}: ${n} is off by ${f2(e)}`); };
+  if (c.loop) ends('the loop does not close', off(H.get(0).parts, H.get(N).parts), .01); else { const own = {...(Array.isArray(def.from) ? {} : def.from), ...def.start}; if (!Object.values(own).some(v => v !== 'off')) ends('the first pose', Array.isArray(def.from) ? off(H.get(0).parts, get(def.from[0]).sample(tickOf(...def.from))) : off(H.get(0).parts, G)); if (from && !Array.isArray(def.from)) out.push(`it does not begin in a pose of ${from} (from: ['${from}', tick])`); if (!def.last && !(def.to && Object.values(def.to).some(v => v !== 'off'))) ends('the last pose', off(H.get(N).parts, G)); }
   // the blows
   const P = t => points3(c.sample(t), c.items(t)), palmOf = by => 'palm_' + by; blows.forEach(h => { const pt = t => h.kind === 'palm' ? P(t)[palmOf(h.by)] : P(t).blade, v = (t, f = pt) => len(sub(f(Math.min(N, t + .5)), f(Math.max(0, t - .5)))), prev = before(h), next = c.hits[c.hits.indexOf(h) + 1], G = prev ? h.t - prev.t : 99, seenFrom = Math.max(0, ...(API3.gone?.[name] || []).map(([, a]) => c.events[a]).filter(a => a <= h.t)), pz = h.kind === 'dash' ? 1.5 : 2.4;
     if (h.kind !== 'palm' && !c.holding(h.by, h.t)) out.push(`${h.e}: the sword is not in ${h.by}`);

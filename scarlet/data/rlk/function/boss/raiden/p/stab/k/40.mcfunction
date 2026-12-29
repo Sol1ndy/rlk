@@ -1,8 +1,9 @@
 # 패턴 3 연속 찌르기: 40틱
-execute at @s rotated as @s rotated ~ 0 positioned ^-0.68 ^1.74 ^1.4 run function rlk:boss/raiden/fx/snd/thrust
+execute at @s rotated as @s rotated ~ 0 positioned ^0.13 ^0 ^-0.43 positioned ~ 201 ~ run function rlk:boss/raiden/fx/p/foot {r:4}
 execute rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t41] ~ ~ ~ ~ ~
 scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t41] rdm 7
-execute as @e[type=minecraft:text_display,tag=rlk_rd_t40] run data modify entity @s {} merge from entity @s data.a
-execute if score #rdfS tmp matches 0 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t42","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:117b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-0.3573f,1.5048f,2.9842f],left_rotation:[-0.2164f,-0.6161f,-0.2666f,0.7089f],scale:[0.383f,0.1187f,1f],right_rotation:[0f,0f,0f,1f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd",color:"white"}]},start_interpolation:0,interpolation_duration:5,text_opacity:26b,PortalCooldown:47}}}
-execute if score #rdfS tmp matches 1 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t42","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:117b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-0.3573f,1.5048f,2.9842f],left_rotation:[0.6903f,0.173f,0.6486f,-0.2699f],scale:[0.383f,0.1187f,1f],right_rotation:[0f,0f,0f,1f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd",color:"white"}]},start_interpolation:0,interpolation_duration:5,text_opacity:26b,PortalCooldown:47}}}
-function rlk:boss/raiden/fx/e/tr
+scoreboard players set #hzEl mb 0
+scoreboard players set #hzKB mb 0
+scoreboard players set #hzNoParry mb 0
+execute at @s rotated as @s rotated ~ 0 positioned ^0 ^0 ^0 positioned ~ 201 ~ run function rlk:mboss/hz/line {len:41,w:18,tell:1,dmg:27}
+execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run function rlk:boss/raiden/core/hz/stab

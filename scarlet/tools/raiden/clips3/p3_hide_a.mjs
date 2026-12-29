@@ -53,7 +53,8 @@ export const hiding = ({cut, give, step, rest, unit, lerp3}) => {
   const change = (h, {take = 7, late = 0} = {}) => [...el('a3', [[h - 2, 'auto'], [h - 1, [.6, -1, -.25]], [h + 15, [.6, -1, -.25]], [h + 16, 'auto']]), [h + 5, {r: [-.72, -.10, .10]}], [h + take, {in: [['a3', -.34, undefined, {lead: 6}]]}, {off: 1}], [h + 11, {in: [['a3', 0]]}],
     [h + 7.5 + late, {at: [-.52, 1.60, 1.10], dir: [62, 38]}, by], [h + 10.2 + late, {at: [-.95, 1.52, .56], dir: [0, 78]}, by], [h + 13 + late, {at: [-1.44, 1.53, .27], dir: [-60, 72], ...CALM}, by], rest('len-1')];
   // the whole clip: last = its last blow, out = one of OUT, keys = what comes behind it
-  const clip = (last, out, keys) => ({feet: [...FEET, ...out.feet, ['l', last + '+6', last + '+12', 'rest'], ['r', last + '+10', last + '+16', 'rest']], keys: [...start, ...out.keys, ...keys]});
+  // `on`: the steps for the blows behind the one she came out with
+  const clip = (last, out, keys, on = []) => ({feet: [...FEET, ...out.feet, ...on, ['l', last + '+6', last + '+12', 'rest'], ['r', last + '+10', last + '+16', 'rest']], keys: [...start, ...out.keys, ...keys]});
   return {clip, OUT, WIND, STAND, carry, change, el, firm, road};
 };
 export default KIT => { const {clip, OUT, WIND, STAND} = hiding(KIT), {cut, home} = KIT; return {
