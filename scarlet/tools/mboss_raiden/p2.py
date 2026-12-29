@@ -20,6 +20,7 @@ WEAPON = {'g': 'blade', 'l': 'knife_l', 'r': 'knife_r', 'lr': 'palm_l'}        #
 SCENE_ARMOR = 500                           # 장면 c 의 이 틱에 번개 기둥이 그녀를 때린다: 둘째 리그는 여기서부터고(장면의 것) 음악도 여기서부터다
 WIND = 290                                  # 넷째 북 뒤의 바람(소리 하나가 292틱)을 다시 부르는 사이
 AGAIN = 3                                   # 같은 북의 마디가 세 번째 올 때부터 별이 다시 타마다 뜬다
+TAPPED = 10                                 # 첫 타의 이만큼 앞(마지막 북소리에서 6틱 이상 뒤)에 들은 마디를 따라 누른 F 를 잊는다(drum/free)
 FIRST_REST = 20                             # 장면이 끝나고 첫 패턴까지 쉬는 틱
 METAL = (0.0, 1.5, 1.0)                     # 갑주를 때린 자리: 플레이어 쪽으로 한 칸 앞
 SLACK = 10                                  # D 에서 이만큼 안이면(1/100칸) 다 왔다
@@ -200,6 +201,7 @@ def beats(pb):
         t = pb.ev(f'd{j}')
         p = sunk(spot(pb.clip, t, 'stick1' if who == api2.SKY else 'top', drum.TOP), n)
         pb.at(t, *((snd2('clack', p), fx('burst', p, False, r=CLACK)) if who == api2.SKY else (snd2('don', p, p=n + 1), fx2('beat', p, False))))
+    pb.at(api2.hit_ticks(pb.key)[0] - TAPPED, fn('drum/free'))
     for t, left in api2.pulses(pb.key):
         pb.at(t, f'scoreboard players set #mbQkN mb {left}', *[f'{c}scoreboard players operation #mbQkN mb += #qk opt' for c in ('', 'execute if score #mbQk mb matches 1 run ')])
 

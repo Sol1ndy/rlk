@@ -347,7 +347,7 @@ SHAPE = {'sector': L.hz_sector, 'disc': L.hz_disc, 'line': L.hz_line, 'band': L.
 
 def quick(rows):
     """패턴의 빠르기(mboss/quick): 공격이 도는 틱마다 청한다. 순간이동의 틱들은 모으기만(2: 허물과 몸이 한 틱씩 맞물린다). 닷지로만 피하는 것이 잇달아 오는 사이는 표의 틱 그대로
-    돈다(0): 피한 닷지의 재사용 대기 12틱(load 의 #dashCoolHitT)보다 짧아지면 둘째를 피할 수 없다. rows = [(패턴의 번호, 앞의 틱, 뒤의 틱, 이 % 부터)]"""
+    돈다(0): 둘째가 퍼펙트 닷지 뒤로 맞지 않는 열한 틱(api.DODGE_WAIT) 안에 오면 피할 것도 없이 지나간다. rows = [(패턴의 번호, 앞의 틱, 뒤의 틱, 이 % 부터)]"""
     return [iff('#pat', '1..', 'scoreboard players set #mbQk mb 1'), iff('#bk', '1..', 'execute if score #mbQk mb matches 1 run scoreboard players set #mbQk mb 2'),
             *[iff('#pat', tid, iff('#pt', f'{a}..{b - 1}', f'execute if score #qk opt matches {q}.. run scoreboard players set #mbQk mb 0')) for tid, a, b, q in rows]]
 

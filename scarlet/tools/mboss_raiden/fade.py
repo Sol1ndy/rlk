@@ -2,7 +2,7 @@
 
 다섯 손이 다섯 박을 하나씩 맡는다. 한 판의 타를 모두 막으면(타격 앞 7틱 안에 새로 눌렀으면 막은 것이다: 틀의 #res 2 · 3) 그 판의 손이 플레이어 앞으로 늘어지고, 그 손을 한 번 베면 손이 떨어지고 그 박이 빈다. 놓친 판은 될 때까지 다시 온다.
 라이덴은 손이 늘어져 있는 동안만 맞고, 그때도 피해는 들어가지 않는다: 체력은 손을 벨 때만 준다(fade/level). 다섯째 판의 한 번을 막으면 마지막 칼이 원판에 꽂히고(p3_last) 빈손이 된다. 다음 한 칼이 싸움을 끝낸다(p3/hits → end/start).
-빈 박에 누른 F 는 아무 값도 치르지 않는다: 박은 9틱마다이고 헛누른 F 의 잠금은 12틱이므로, 그 박이 지나면 잠금을 푼다(fade/free). 그러지 않으면 전의 박자대로 누르는 사람은 빈 박의 다음 타를 막지 못한다.
+빈 박에 누른 F 는 아무 값도 치르지 않는다: 헛누른 F 뒤로는 2틱만 기다리면 되고, 그 박이 지나면 그 F 를 연타의 셈에서 뺀다(fade/free). 그러지 않으면 빈 박이 이어지는 판에서 전의 박자대로 누르는 사람의 창이 좁아진다.
 #hnd = 떨어진 손의 수 = 이번 판의 번호 - 1, #rok = 이 판에서 막은 타의 수, #hng 1 = 손이 늘어져 있다.
 """
 from . import api, api2, api3, p1, p3
@@ -12,7 +12,7 @@ from .react import cid, tail
 
 STEPS = ((5, 19), (22, 28), (31, 37), (40, 46), (49, 55))          # 발을 떼는 틱: 박과 박의 사이에 하나씩, 걷는 플레이어를 놓치지 않는다
 STAND = 44                                   # 마지막 판에서 칼이 움직이기 시작하는 틱(클립의 wind): 그때까지는 서서 천천히 돌기만 한다
-FREE = (1, 3)                                # 빈 박의 뒤 이 틱들에 잠금을 푼다: 늦게 누른 것까지. 그 뒤에 누른 F 는 다음 박을 막는다
+FREE = (1, 3)                                # 빈 박의 뒤 이 틱들에 빈 박의 F 를 잊는다(fade/free): 늦게 누른 것까지. 그 뒤에 누른 F 는 다음 박을 막는다
 MADE = '2..3'                                # 막은 것으로 치는 결과: 7틱 안에 누른 막기와 퍼펙트. 더 일찍 누른 막기는 피해만 줄인다
 CUT_AT = 70                                  # 잘리는 소리가 나는 자리를 읽는 틱: 손이 다 늘어졌을 때
 
@@ -66,8 +66,8 @@ def between(w):
     w('fade/in', ['# 다섯 손이 다시 칼을 잡는다(@s = 몸)', *tail('p3_fade_in'), play3('p3_fade_in'), volt_ticks('p3_fade_in').get(0)])
     w('fade/state', [
         '# 판이 돌고 있지 않은 틱(@s = 몸): 순간이동, 빈손, 클립의 나머지, 다음 판', ret('#bk', '1..', fn('ai3/blink')), iff('#stg', '1..', add('#stg', -1)), ret('#ph', BARE, fn('fade/bare')), ret('#stg', '1..', fn('fade/tail')), fn('fade/round')])
-    w('fade/free', ['# 빈 박이 지났다(@s = 몸): 아무것도 막지 않은 F 의 잠금을 푼다. 누른 틱(parAt)은 그대로다. 그 F 뒤로 또 눌렀으면(#parMl: 연타) 풀지 않는다',
-                    'execute as @a[tag=player,limit=1] if score @s parHit < @s parAt if score #parMl cb <= @s parAt if score @s parLk > #now cb run scoreboard players operation @s parLk = #now cb'])
+    w('fade/free', ['# 빈 박이 지났다(@s = 몸): 전의 박자대로 빈 박에도 누른 F 는 연타로 세지 않는다(#parN cb: player/def/press). 한 박에 두 번 넘게 누른 것은 그대로 센다',
+                    'execute if score #parN cb matches 1 run scoreboard players set #parN cb 0'])
     w('fade/tail', ['# 클립의 나머지(@s = 몸). 떨어질 조각이 자리를 지키도록 마지막 칼 뒤로는 돌지 않는다', f'execute unless score #ok {OBJ} matches {cid("p3_last")} run {TURN6}', fn('p3/opn/on')])
     w('fade/round', ['# 다음 판(@s = 몸): 떨어진 손의 수가 판을 정한다. 너무 멀면 앞으로 순간이동해서 시작한다', *[sset(k, 0) for k in ('#hng', '#rok', '#fs')], f'tag @s add {PROTECT}', sset('#nx', TID['fade1']), sop('#nx', '+=', '#hnd'), fn('ai3/go')])
     w('fade/next', ['# 한 판이 끝났다(@s = 몸): 같은 틱에 다음 판이 시작된다. 놓쳤으면 같은 판이다', fn('core/pat/off'), fn('fade/round')])

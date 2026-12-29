@@ -61,7 +61,7 @@ scoreboard objectives add parHit dummy
 scoreboard objectives add dgAt dummy
 scoreboard objectives add dgRw dummy
 # 전투 개편 C 의 전역 값(#now 이번 틱 gametime, #dgOpen 퍼펙트 닷지 창이 열림, #dgEnd · #dgKill · #dgBox 시작 자리 상자, 섬광 간격,
-# #parMl 무시한 F 뒤 받지 않는 끝, #dgRf 재사용 대기를 돌려준 닷지, #dgTry 마지막 닷지 시도, #dk… 닷지 키의 되풀이 거르기: player/def/key_ev)
+# #htAt 막지도 피하지도 못한 타격의 틱, #parN 헛누른 F 가 잇달은 수, #parB 1 = 이번 F 가 그 수를 늘렸다, #parC 이번 F 의 퍼펙트 창이 좁아진 틱(99 = 창이 없다; player/def/press), #dgRf 재사용 대기를 돌려준 닷지, #dgTry 마지막 닷지 시도, #dk… 닷지 키의 되풀이 거르기: player/def/key_ev)
 scoreboard objectives add cb dummy
 # 빛의 카드(player/def/fx/g/x): 끝나는 나이 · 크기(1000분의 1) · 홍련의 몸 옆의 자리(100분의 1칸)
 scoreboard objectives add cbE dummy
@@ -70,7 +70,9 @@ scoreboard objectives add cbX dummy
 scoreboard objectives add cbY dummy
 scoreboard objectives add cbZ dummy
 scoreboard players add #dgBox cb 0
-execute unless score #parMl cb matches -2147483648.. run scoreboard players set #parMl cb -1000000
+execute unless score #htAt cb matches -2147483648.. run scoreboard players set #htAt cb -1000000
+scoreboard players add #parN cb 0
+scoreboard players add #parC cb 0
 execute unless score #dgRf cb matches -2147483648.. run scoreboard players set #dgRf cb -1000000
 execute unless score #dgTry cb matches -2147483648.. run scoreboard players set #dgTry cb -1000000
 # 닷지 키를 누르고 있으면 되풀이가 시작되기까지의 틱 #dkD: 알아낸 값은 /reload 에도 남고, 모르면 Windows 의 기본값(0.5초)
@@ -79,6 +81,7 @@ execute unless score #dkD cb matches 4..25 run scoreboard players set #dkD cb 10
 scoreboard players add #dkG cb 0
 scoreboard players add #dkS cb 0
 scoreboard players set #dkW cb 0
+scoreboard players set #dkL cb 0
 # round W: #dgMv 지금 닷지 동작(1 제자리 비틀기 · 3 내딛는 걸음 · 4 피한 걸음 · 5 퍼펙트 닷지; round Y: 2 = 더블 닷지의 옆돌기는 없앰). #dgDr = 퍼펙트 닷지의 밀림이 남은 틱
 scoreboard players add #dgMv cb 0
 # 피해 문맥(한 번 쓰고 지움, player/def/judge): 비어 있는 값으로
@@ -144,6 +147,8 @@ scoreboard players add #kB view 0
 scoreboard players add #kQ view 0
 scoreboard players set #kSl view 0
 scoreboard players add #kRn view 0
+scoreboard players add #kFe view 0
+scoreboard players add #kFl view 0
 scoreboard players add #kWj view 0
 scoreboard players set #kFn view 0
 scoreboard players set #kSn view 0
@@ -239,17 +244,19 @@ scoreboard players set #stunFin tmp 8
 scoreboard players set #kbFin tmp 320
 # 닷지(player/dash): 재사용 대기(틱) — 누르면 #dashCoolT(아무것도 피하지 못한 닷지), 그 닷지가 공격을 피하면(퍼펙트 · 넓은 닷지)
 # #dashCoolHitT 가 되게 차이만큼 돌려준다(닷지 한 번에 한 번, player/def/dg_refund). 이 팩은 각인이 없어 두 값이 고정이다
-scoreboard players set #dashCoolT tmp 18
-scoreboard players set #dashCoolHitT tmp 12
+# 12-29(사용자: 「닷지의 쿨타임이 너무 길어」): 18 · 12 였다. 10 = 닷지 동작의 길이, 6 = 퍼펙트 닷지의 느린 화면이 끝나고 발이 땅에 닿는 틱
+scoreboard players set #dashCoolT tmp 10
+scoreboard players set #dashCoolHitT tmp 6
 # 패링 창(#parW3 · #parW2 · #parW1)과 닷지 창(#dgPW · #dgLW)은 난이도에서 나온다: diff/apply. 넓은 닷지(#dgLW)가 통하는 적: 0 일반만, 1 정예까지
 scoreboard players set #dgLooseC tmp 1
-# 받은 F 뒤 다시 받지 않는 시간(틱) = #parGap(언제나 같은 값; 막으면 #parChain). round W(w_brief §6): 헛누름 연속으로 잠금이 길어지던
-# 사다리(#parWs · #parWsMax · #parWsT · #parWsClr)는 사용자 결정으로 없앴다
-scoreboard players set #parGap tmp 12
-# 받지 않은 F(연타 · 키를 누르고 있어 생기는 반복 입력) 뒤 이 틱 수 동안은 어떤 F 도 받지 않는다(#parMl cb; 패링이 되어도 풀리지 않음:
-# 3틱보다 빠른 연타는 처음 한 번만 받는다) / 패링이 된 뒤 다음 F 를 받기까지(틱; 연속 공격을 3틱 간격으로도 이어 막게)
-scoreboard players set #parRe tmp 3
+# 받은 F 뒤 다시 받지 않는 시간(틱; player/def/press). 12-29(사용자: 「이론상 모든 공격을 퍼펙트 패링할 수 있어야 한다」): 12 였다. 보스의 막을 수 있는 두 타는
+# 가장 가까울 때 실제 4틱 사이이고 사람이 다시 누르는 데는 두 틱이 걸리므로, 앞의 F 가 헛누름이었어도 다음 타에 맞춰 누른 F 는 늘 받는다
+scoreboard players set #parGap tmp 2
+# 막은 뒤, 또는 늦게 누른 F(막지도 피하지도 못한 타격에서 #parLate 틱 안) 뒤: 다음 틱부터 받는다
 scoreboard players set #parChain tmp 1
+scoreboard players set #parLate tmp 5
+# 연타: 헛누른 F 뒤 이 틱 안에 또 누르면 잇달아 헛누른 것으로 센다(#parN cb). 둘이면 퍼펙트의 창이 2틱 좁고 셋부터는 퍼펙트가 없다. 기다리는 시간은 길어지지 않는다
+scoreboard players set #parNear tmp 14
 # 2단계 · 1단계가 남기는 피해(%)
 scoreboard players set #parKeep2 tmp 20
 scoreboard players set #parKeep1 tmp 50
@@ -376,7 +383,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-27d F 는 꾹 눌러도 한 번만 막는다"
+data modify storage rlk:config build set value "12-29 F 와 닷지의 대기를 줄이고 보스의 공격력을 올린다"
 # 12-24f 부터 쓰지 않는 퍼펙트 닷지 잔상의 팀과 먼 고정 청크(예전 판으로 만든 월드에서 지운다)
 team remove rlk_cbred
 execute in minecraft:overworld run forceload remove 1000000 1000000

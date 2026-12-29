@@ -75,6 +75,7 @@ def build(W):
         '# 북이 터졌다(@s = 몸): 하던 것은 여기서 끝난다. 넘친 몫은 버리고, 휘청이는 동안 고리가 한 칸 돈다', fn('core/pat/cut'), *[sset(k, 0) for k in ('#dp', '#dch', '#dtr', '#nx', '#gv')],
         *[at_top(fn(f), spot('p2_burst', 0, 'top', TOP)) for f in ('fx/p2/burst', 'fx/snd/p2/burst')], fn('drum/crack'), add('#dk'), sset('#dst', 5), sop('#fo', '=', '#dk'), sop('#fo', '+=', '#dk'), sset('#opn', api2.BURST_LEN), *tail('p2_burst'), play2('p2_burst'), rig2('model/drum/rim'),
         *[iff('#dk', k, rig2(f'sink/{k}')) for k in range(1, n)], iff('#dk', n - 1, fn('p2/calm')), iff('#dk', n, fn('out/start'))])
+    w('drum/free', ['# 들려준 마디가 끝났다(@s = 몸): 북소리를 따라 누른 F 는 연타로 세지 않는다(#parN cb: player/def/press)', 'scoreboard players set #parN cb 0'])
     w('drum/due', ['# 끊겼다(@s = 몸, p2/pause · reload): 친 타의 결과를 아직 읽지 않았으면 지금 센다. 결과는 타격 다음 틱에 읽는데 퍼펙트의 멈춤 동안 끊기면 그 틱이 오지 않는다',
                    *[ret('#pat', api2.PAT2[k].tid, fn(f'drum/due/{k}')) for k in api2.DRUMS]])
     for k in api2.DRUMS:

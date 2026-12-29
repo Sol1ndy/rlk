@@ -63,7 +63,8 @@ def table():
     ck('design.md 의 패턴 = 약속표의 패턴', seen == set(KEYS), sorted(set(KEYS) ^ seen)); m = re.search(r'처음 아홉의 차례: ([\d → ]+)', sec); ck('처음 아홉의 차례', m and tuple(num_of[x] for x in ints(m[1])) == API.FIRST, m and m[1])
     b = {int(a): t for a, t in re.findall(r'^\| (\d) \| ([^|]*)\|', sec[sec.index('순간이동의 차례'):], re.M)}; ck('순간이동의 차례의 표 = BLINK', set(b) == {0, *API.BLINK.values()}, (sorted(b), API.BLINK)); ck('쉬는 틱', f'{API.REST[0]} ~ {API.REST[1]}틱이다' in sec and f'{API.REST_OUT[0]} ~ {API.REST_OUT[1]}틱만 쉰다' in sec, (API.REST, API.REST_OUT))
     ck('등록부: 번호 22, 체력, 균형치, 경기장', (BOSS['n'], BOSS['hp'], BOSS['bal'], BOSS['arena'], BOSS['fn'], BOSS['enabled']) == (API.N, API.HP, True, API.ARENA, API.ROOT, True), BOSS); ck('등록부의 경기장 = 약속표', (AREN['cx'], AREN['cy'], AREN['cz'], AREN['walk']) == (API.CX, API.CY, API.CZ, API.WALK), AREN)
-    real = {p: round(hp_of(c) / HPMAX * 100, 1) for p, c in API.PCT.items()}; note(f'보통에서 진짜로 잃는 % (약속 → 셈): {real}'); ck('세기의 계수가 약속한 %에서 1.2 안에 있다(보통)', all(abs(a - b) <= 1.2 for a, b in real.items()), real)
+    real = {p: round(hp_of(c) / HPMAX * 100, 1) for p, c in API.PCT.items()}; note(f'보통에서 진짜로 잃는 % (약속 → 셈): {real}'); ck('세기의 계수가 약속한 %의 1.2배(POWER)에서 1.2 안에 있다(보통)', API.POWER == 120 and all(abs(a * API.POWER / 100 - b) <= 1.2 for a, b in real.items()), real); raised(ck, {p: API.PCT[p] for p in (3, 4, 5, 7, 8, 9)})
+    hr = next(b for b in REG['boss'] if b['id'] == 'scarlet'); q = {c: (hp_of(c, boss=hr), o) for c, o in {31: 11, 37: 11, 42: 13, 54: 18, 61: 22}.items()}; ck('홍련의 한 타도 12-27까지의 1.1 ~ 1.27배다(보통)', all(1.1 <= a / b <= 1.27 for a, b in q.values()), q)
     ck('이어 치는 타의 사이는 막은 다음 다시 누를 수 있는 틱보다 길다', all(b - a >= API.GAP_MIN for k in KEYS for a, b in zip(D[k]['hits'], D[k]['hits'][1:])))
 
 

@@ -345,6 +345,9 @@ BU_SHIELD = 1             # the under-bar colour (#buSubCol): electro for the 5-
 # the gauntlet's start), or the step's tick when clip is None; cut = (made, lock, strike, tier, kb) of the cut hazard made
 # at that step (api.cut), else None. A move's contact = t + ev(clip, 'hit') = the strike of the cut made one step earlier.
 _TC = ('TC', KB_CUT)      # F1 (HR-19): the counting cuts of the gauntlets (DMG['TC'])
+# (How the two rows of strikes were chosen, under the F rules of the old map. Since 12-29 a missed F refuses the next one for 2 t only and
+# player/def/press_re is gone; the taps that must not clear a gauntlet are checked with today's rules, periods 2 - 8 t: sk/test_keys.py `mash`.
+# A slow steady F, 9 t and more, is near the pace of the strikes and can reach 5 - 7 perfect parries, as it could before.)
 # HA-03 (review H-A, lead ruling): the strikes are re-timed so that no blind F metronome clears a gauntlet: for every period
 # 8-30 t and every start (fresh F state, any tick from 120 t before T0 on) the shipped F rules (player/f_key, press,
 # press_re, par_use, the judge) give at most 3 perfect parries in G1 (5 are needed; tests/test_metro.py drives the real
@@ -416,7 +419,7 @@ A13_SCRIPT = _g2_rows(G2_STRIKES, G2_JUDGE)
 SCRIPTS = {'a8': A8_SCRIPT, 'a13': A13_SCRIPT}
 GAUNTLETS = ('a8', 'a13')
 CUT_IDS = {'a8': tuple(str(i) for i in range(1, 10)), 'a13': tuple(str(i) for i in range(1, 12))}
-CUT_GAP_MIN = 14          # every strike gap: a missed F (12 t refusal) never blocks the next cut
+CUT_GAP_MIN = 14          # every strike gap (chosen when a missed F refused the next one for 12 t; 2 t since 12-29)
 EXTRA_VANISH = {'a13': (min(G2_STRIKES[3] - 3 + 12, G2_STRIKES[4] - 14 - 2),)}   # g_ring does not end vanished: the vanish
 #                                                   before D2's reappearance (its clip's end, at the latest 2 t before D2)
 # HA-03: G1's 102 -> 99 and G2's 205 -> 198 (the re-timed cuts would put them on a lock / one tick before a strike)

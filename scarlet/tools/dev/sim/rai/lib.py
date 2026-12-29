@@ -97,7 +97,11 @@ ST_IN = {0: 160, 1: 228, 2: 274, 3: 296, 4: 114}                                
 WALK = .215                                                                     # 플레이어가 걷는 빠르기(칸/틱)
 RIDE = 2.2                                                                       # 플레이어는 아바타의 머리 위에 앉아 있다(칸). 모듈이 플레이어의 자리를 아바타의 자리로 잘못 쓰면 여기서 드러난다
 MID, RING, SAFE = (API.CX + .5, API.CZ + .5), API.WALK, AREN['safe'] - .5       # 경기장의 가운데(그 블록의 한가운데), 걷는 반지름, 라이덴이 순간이동해 설 수 있는 반지름(mboss/mv/ok)
-def hp_of(c, lv=1): x = BOSS['atk'] * c * BOSS['dmgMul'] // 10000 * BOSS['atkMul'] // 100; return x * 160 // (160 + DEF) * ST_IN[lv] // 100
+def hp_of(c, lv=1, boss=None): b = boss or BOSS; x = b['atk'] * c * b['dmgMul'] // 10000 * b['atkMul'] // 100; return x * 160 // (160 + DEF) * ST_IN[lv] // 100
+HP27 = {3: 9, 4: 11, 5: 13, 6: 18, 7: 18, 8: 22, 9: 25, 10: 27, 13: 36, 18: 47, 20: 54}      # 12-27까지 한 타가 깎은 HP(보통)
+def raised(ck, coef):
+    """coef {약속한 %: 계수}: 12-29(사용자: 「보스 공격력 좀 올려」)에 한 타마다 1.1 ~ 1.27배로 올랐고, 센 타가 여전히 더 세다"""
+    q = {p: (hp_of(c), HP27[p]) for p, c in sorted(coef.items())}; ck('한 타의 HP 가 12-27까지의 1.1 ~ 1.27배다', all(1.1 <= a / b <= 1.27 for a, b in q.values()), q); v = [a for a, _ in q.values()]; ck('약속한 %가 큰 타가 더 세다', v == sorted(v), q)
 def want_of(p):
     hs = API.HITS[p.key]; ts = API.hit_ticks(p.key); evs = API.CLIPS[p.clip][2]
     return dict(tid=p.tid, hits=ts, kind=''.join(h.mode for h in hs), pct=tuple(PCTI[h.dmg] for h in hs), win=p.win, clip=p.open, op=API.OPEN_LEN[p.key], tempo=p.tempo, len=API.CLIPS[p.clip][0],

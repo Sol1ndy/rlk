@@ -260,13 +260,13 @@ if 'dodge' in PARTS:
     s.call('rlk:player/def/key_ev', ctx()); REAL = s.cache['rlk:player/def/key_ev']; HAND = lambda: (pl.data['inv'].get(f'hotbar.{s.slot}') or {}).get('c', {}).get('minecraft:custom_data', {}).get('rlk_ui', {})
     s.look = ('rlk:player/dash_go', 'rlk:snd/f228', 'rlk:player/hud/no')
     def keys(ev, n=0, D=None, hit=False, plain=False, new=True, **kw):
-        """the dodge key arrives in the ticks ev -> (the ticks in which a dodge starts, those of the dull sound). D = the repeat delay known so far, hit = every dodge avoids an attack (cooldown 12, not 18)"""
+        """the dodge key arrives in the ticks ev -> (the ticks in which a dodge starts, those of the dull sound). D = the repeat delay known so far, hit = every dodge avoids an attack (cooldown 6, not 10)"""
         if new: go('1', layS=3, wait=6, **kw); cb('#dkS', 0); cb('#dkW', 0)          # the run before it ended 30 ticks after its last key: no cooldown is left
         if D: cb('#dkD', D)
         s.cache['rlk:player/def/key_ev'] = PLAIN if plain else REAL; a, b = [], []
         for k in range(n or max(ev) + 30):
             s.log.clear(); s.setsc('#k198', 'snd', 0); tk(q=k in ev); x = LG(); a += [k] * x.count('dash_go'); b += [k] * x.count('f228')
-            if hit and 'dash_go' in x: P('dashCool', P('dashCool') - 6)
+            if hit and 'dash_go' in x: P('dashCool', P('dashCool') - 4)
         s.cache['rlk:player/def/key_ev'] = REAL; return a, b
     r = {}
     for sl in range(9): go('1', slot=sl, layS=3); h0 = HAND(); ix = sk('#ix'); tk(q=True); r[sl] = (LG(), HAND() == h0 and h0 != {}, sk('#ix') == ix, any(e.etype == 'item' for e in s.ents if e.alive), P('dgKey')); o = run(30); r[sl] += (starts(o),)
@@ -291,23 +291,24 @@ if 'dodge' in PARTS:
         return a, b, json.dumps(inv, sort_keys=True, default=str) == h0, not any(e.etype == 'item' for e in s.ents if e.alive)
     fh, qh = [{4: c, **{k: c for k in range(14, 26)}} for c in 'fq']
     r = [both(x) for x in ({4: 'fq'}, {4: 'qf'}, {4: 'qfq'}, {4: 'fqf'}, {4: 'f', 5: 'q'}, {4: 'q', 5: 'f'}, {**fh, 26: 'fq'}, {**fh, 26: 'ffq'}, {**fh, 26: 'q'}, {**qh, 26: 'fq'}, {**qh, 26: 'qf'}, {**qh, 26: 'qfq'})]
-    ck('F and the dodge key in one server tick, in either order, also while the other key is held and repeats: a parry and a dodge; the weapons and the left hand are as before, nothing lies on the ground', [x[:2] for x in r] == [([4], [4])] * 4 + [([5], [4]), ([4], [5])] + [([26], [4])] * 3 + [([4], [26])] * 3 and all(x[2] and x[3] for x in r), r)
+    ck('F and the dodge key in one server tick, in either order, also while the other key is held and repeats: a parry and a dodge (the first repeat of a held F, here without a move input on that key, parries once more); the weapons and the left hand are as before, nothing lies on the ground', [x[:2] for x in r] == [([4], [4])] * 4 + [([5], [4]), ([4], [5])] + [([26], [4, 14])] * 3 + [([4], [26])] * 3 and all(x[2] and x[3] for x in r), r)
     P('devMode', 1); inv = pl.data['inv']; a = 'weapon.offhand' in inv; s.call('rlk:player/hotbar/tick', ctx()); b = 'weapon.offhand' in inv; P('devMode', 0); s.call('rlk:player/hotbar/tick', ctx()); ck('the filler of the left hand: not in developer mode', (a, b, 'weapon.offhand' in inv) == (True, False, True), (a, b))
     go('1', layS=3); bad = {}; PL = {(hit, g): keys([2, 2 + g], hit=hit, plain=True) for hit in (False, True) for g in range(2, 33)}
+    ck('a second press within four ticks of a dodge is neither a dodge nor remembered, also when the first one avoided an attack', all(PL[h, g] == ([2], []) for h in (False, True) for g in (2, 3, 4)) and PL[True, 5][0] == [2, 8], {k: v for k, v in PL.items() if k[1] < 7})
     for D in (5, 10, 15, 20):
         for hit in (False, True):
             for g in range(2, 33):
-                x, y = keys([2, 2 + g], D=D, hit=hit), PL[hit, g]; near = abs(g - D) <= 1
+                x, y = keys([2, 2 + g], D=D, hit=hit), PL[hit, g]; near = abs(g - D) <= (1 if D < 12 else 2)
                 if not ((x[0] == y[0] or near and len(x[0]) == len(y[0]) and all(0 <= p - q_ <= 2 for p, q_ in zip(x[0], y[0]))) and x[1] == ([] if near else [q_ + 2 * (g > 3) for q_ in y[1]])): bad[D, hit, g] = (x, y)
-    ck('two presses 2 .. 32 ticks apart: the dodges start when they do without the filter (one that comes when the first repeat is due, +- 1, up to two ticks later), the sound of a refused one comes two ticks later', not bad, (len(bad), list(bad.items())[:6]))
+    ck('two presses 2 .. 32 ticks apart: the dodges start when they do without the filter (one that comes when the first repeat is due, +- 1, with a delay of 12 ticks or more +- 2, up to two ticks later), the sound of a refused one comes two ticks later', not bad, (len(bad), list(bad.items())[:6]))
     bad = {}
     for D in (5, 10, 15, 20, 7, 13):          # one hold after another, first with the delay not known (10), then known
         for st_ in (1, 2):
             for hit in (False, True):
                 cb('#dkD', 10); r = []
                 for i in range(3): r.append(keys([2] + list(range(2 + D, 75, st_)), n=120, hit=hit))
-                if any(x != ([2], []) for x in r[1:]) or r[0][1] or len(r[0][0]) > (2 if D >= (12 if hit else 17) else 1) or abs(cb('#dkD') - D) > 1: bad[D, st_, hit] = (r, cb('#dkD'))
-    ck('a held key: one dodge, no second one, no dull sound; the delay is learned (while it is not known, a delay longer than the cooldown gives one more dodge, once)', not bad, bad)
+                if any(x != ([2], []) for x in r[1:]) or r[0][1] or len(r[0][0]) > (3 if hit and D < 7 else 2 if D >= (7 if hit else 12) else 1) or abs(cb('#dkD') - D) > 1: bad[D, st_, hit] = (r, cb('#dkD'))
+    ck('a held key: one dodge, no second one, no dull sound; the delay is learned (while it is not known, a first repeat that comes when the cooldown is over gives one more dodge, with 5 ticks two more, once)', not bad, bad)
     R_ = random.Random(5); bad = []; tot = [0, 0, 0, 0]          # presses at the usual repeat rates; presses at a slow one, or while the game stands still now and then; those of them with one more dodge; first holds with one more
     def world(evs, n, hitch=0):
         """key events at the times evs (ms) -> the server ticks that see them: read once a client tick, handled in the next server tick; both clocks shake, and now and then one of them stands still for a while"""
@@ -324,9 +325,9 @@ if 'dodge' in PARTS:
                     dur = R_.choice((R_.uniform(delay + 150, 2600), R_.uniform(50, 160))); ev.append([t_] + [t_ + delay + j * rate for j in range(100) if delay + j * rate < dur]); t_ += max(dur, 100) + R_.uniform(900, 1500)
                 n = int(t_ / 50) + 20; W_ = world([x for e in ev for x in e], n, hitch); a, b = keys(W_, n=n); bins = [e[0] / 50 - 3 for e in ev] + [n]; long = [i for i, e in enumerate(ev) if len(e) > 1]
                 c = [sum(bins[i] <= x < bins[i + 1] for x in a) for i in range(6)]; late = [min(x for x in a if x >= bins[i]) - bins[i] - 3 if c[i] else 99 for i in range(6)]          # a late server tick has a lower number than its time: 3 ticks of room
-                more = [i for i in range(6) if c[i] > 1 and not (i in long[:1] and c[i] == 2 and delay > 850)]; tot[hard] += 6; tot[2] += len(more); tot[3] += sum(x > 1 for x in c) - len(more)
+                more = [i for i in range(6) if c[i] > 1 and not (i in long[:1] and c[i] == 2 and delay > 550)]; tot[hard] += 6; tot[2] += len(more); tot[3] += sum(x > 1 for x in c) - len(more)
                 if min(c) == 0 or len(more) > 2 * hard or len(b) > 2 * hard or max(late) > (8 if hitch else 4): bad.append((delay, rate, hitch, c, [round(x, 1) for x in late], b, cb('#dkD')))
-    ck(f'{tot[0]} presses, held or tapped, at keyboard delays 250 .. 1000 ms with shaking clocks: one dodge each, in the next tick or two (one more in {tot[3]} first holds of a keyboard that starts after a second); {tot[1]} at a slow repeat rate or while the game stands still now and then: none is lost, one more in {tot[2]}', not bad and tot[2] <= tot[1] * .08, (tot, len(bad), bad[:4]))
+    ck(f'{tot[0]} presses, held or tapped, at keyboard delays 250 .. 1000 ms with shaking clocks: one dodge each, in the next tick or two (one more in {tot[3]} first holds of a keyboard whose repeats start later than the usual half second); {tot[1]} at a slow repeat rate or while the game stands still now and then: none is lost, one more in {tot[2]}', not bad and tot[2] <= tot[1] * .08, (tot, len(bad), bad[:4]))
     bad = []; n_ = late_ = more = 0
     for _ in range(24):          # a player who taps in any rhythm, never twice within 0.15 seconds
         D = R_.choice((5, 10, 15, 20)); hit = R_.random() < .5; ev = [2]

@@ -15,5 +15,5 @@ function rlk:boss/raiden/fx/e/p3/trail
 scoreboard players set #hzEl mb 0
 scoreboard players set #hzKB mb 0
 scoreboard players set #hzNoParry mb 0
-execute at @s rotated as @s rotated ~ 0 positioned ^0 ^0 ^0 positioned ~ 201 ~ run function rlk:mboss/hz/sector {r:37,a:75,tell:1,dmg:40}
+execute at @s rotated as @s rotated ~ 0 positioned ^0 ^0 ^0 positioned ~ 201 ~ run function rlk:mboss/hz/sector {r:37,a:75,tell:1,dmg:38}
 execute as @e[type=minecraft:marker,tag=rlk_mb_hz] if score @s mbHzI = #hzLast mb run function rlk:boss/raiden/core/hz/p3_fade4

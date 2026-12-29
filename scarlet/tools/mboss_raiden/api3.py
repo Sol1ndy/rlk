@@ -187,7 +187,7 @@ def ev(clip, event):
 # 4. 타격. by: 칼(또는 빈 손바닥)을 든 손. kind: 어떻게
 #   칼: high 위에서 비스듬히 · side 옆에서 가로로 · low 아래에서 올려 · top 머리 위에서 곧게 · thrust 찌르기 · fly 던진 칼 · dash 지나가며 · wave 날린 검기.  빈손: palm 옆에서 안으로 후려친다 · clap 두 손바닥이 양옆에서 · burst 물 위의 별
 Hit3 = namedtuple('Hit3', 'clip event by kind shape dims dmg kb mode strong lock', defaults=('F', 0, api.LOCK))
-PCT3 = {**api2.PCT2, 18: 112, 20: 130}      # 최대 체력의 % -> 계수
+PCT3 = {**api2.PCT2, 18: 112, 20: 130}      # 처음 정한 최대 체력의 % -> 계수(지금은 그 약 1.2배를 잃는다: api.POWER)
 CUT, WIDE, LINE, PALM = ('sector', (3.7, 75)), ('sector', (4.0, 90)), ('line', (4.6, 2.0)), ('sector', (3.4, 70))
 END = api.END
 # 칼이 흐르는 차례: 한 타가 끝난 곳에서 다음 손이 받는다. r 오른쪽 위에서 왼쪽 아래로 → a3 왼쪽에서 받아 오른쪽으로 → a2 오른쪽 아래에서 받아 왼쪽 위로 → l 왼쪽 위에서 오른쪽 아래로 → a1 이 뒤로 한 바퀴 돌아 온 칼을 머리 위에서 곧게

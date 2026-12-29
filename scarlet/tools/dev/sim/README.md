@@ -145,7 +145,7 @@
 
 ## 4. 균형 탐침 (`hr/review/bal/`)
 `hrfair2.py <roguelike> [--out <폴더>] [--jobs 4] [--quick] [--only p1,p2,g,kill]`: 아이템 없는 플레이어 대역이 홍련과 싸워 최대 체력의 몇 %를 잃는지, 얼마 만에 이기는지 잰다.
-결과 로그(`*.log`)와 쓰는 법은 그 폴더의 `README.md`. `hr/review/metro/` 는 연참(G1 · G2)을 일정한 박자로 눌러서는 넘길 수 없음을 센 것이다.
+결과 로그(`*.log`)와 쓰는 법은 그 폴더의 `README.md`. `hr/review/metro/` 는 연참(G1 · G2)을 일정한 박자로 눌러서는 넘길 수 없음을 센 것이다(12-27d 까지의 F 규칙으로. 지금의 규칙으로는 2 ~ 8틱 간격만 `sk/test_keys.py` 의 `mash` 가 본다).
 
 ## 5. 그림 도구
 - `preview/raiden_preview.py`(numpy z-버퍼 래스터라이저: summon / data merge / tp / function 을 해석하고 RP 의 아이템 정의 · 모델을 읽어 PNG) + `az/understand/rigtech_render.py`(UUID 선택자

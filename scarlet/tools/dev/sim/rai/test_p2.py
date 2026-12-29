@@ -5,7 +5,7 @@
 still   가만히 서서 다 맞는다: 북소리 · 타격의 틱 · 판정의 모양 · 세기 · 밀어냄 · 별 · 번개 · 멈춤의 스위치 · 미끄러짐과 도는 것 · 체력과 균형은 그대로
 parry   다 퍼펙트로 막는다: 마디 하나에 북 하나, 번개가 북으로 간다 · 사이의 패턴은 빈틈 34틱과 퍼펙트마다 50
 held    F 를 꾹 누르고 있다: 막기는 한 번뿐이다 · 첫 타에 맞춰 눌렀으면 그 타만 막는다
-tiers   누르는 때마다: 2단계부터만 북을 찢는다, 난이도 넷
+tiers   누르는 때마다: 2단계부터만 북을 찢는다, 난이도 넷          taps    들려준 마디를 따라 F 를 누른 사람도 타마다 퍼펙트다(그 F 는 연타로 세지 않는다: drum/free)
 dodge   난이도의 빠르기로 타마다 한 번 닷지한다: 퍼펙트 닷지 · 느린 화면 · 그동안 맞지 않음, 그리고 닷지만 하는 사람은 맞지 않는다
 miss    한 타씩 놓친다: 놓친 만큼 남고, 다시 온 마디에서는 남은 것이 다 찢어진 타에서 터진다
 chips   때려서 깎는 양: 평타 · 스킬(진짜 키로 하나씩) · 한도 500 · 한도에 걸리지 않는 둘 · 넘치지 않음 · 고리가 도는 동안 맞은 것은 올라오는 북의 몫
@@ -22,7 +22,7 @@ ends    60 % 에서 장면을 지나 2페이즈로(다 보고 · 건너뛰고), 
 from collections import Counter
 from lib2 import *  # noqa: F401,F403
 
-NAMES = ('still', 'parry', 'held', 'tiers', 'dodge', 'miss', 'chips', 'torn', 'burst', 'stars', 'blinks', 'spears', 'rings', 'clap', 'walk', 'turn', 'dist', 'whole', 'order', 'reel', 'cost', 'ends')
+NAMES = ('still', 'parry', 'held', 'tiers', 'taps', 'dodge', 'miss', 'chips', 'torn', 'burst', 'stars', 'blinks', 'spears', 'rings', 'clap', 'walk', 'turn', 'dist', 'whole', 'order', 'reel', 'cost', 'ends')
 PARTS, ONLY = parts(NAMES)
 EPS = .012
 TR = json.loads((DP / API2.TRACK2).read_text(encoding='utf-8'))['clips']          # 클립의 틱마다 날 · 손 · 북의 자리(몸의 좌표)
@@ -183,6 +183,19 @@ def tiers():
                     w.face(); pt = w.sc('#pt') + 1; was = w.sc('#dp') if pt <= h else was; w.tick(f=pt == h - lead)
                 j = [e for e in w.ev[n:] if e['k'] == 'judge' and e['pt'] == h]; l = [e['v'] for e in w.ev[n:] if e['k'] == 'lose' and e['pt'] == h]; got.append(j[0]['parT'] if j else None); dp.append(w.sc('#dp') - was); lost.append(l[0] if l else None)
             ck(f'{key} · {LV[lv]}: 0 ~ 12틱 앞에 누르면 단계 {"".join(map(str, got))}: 2단계부터만 {d["share"]} 찢는다', None not in got and 3 in got and 2 in got and (1 in got or i and h - d['hits'][i - 1] <= sum(t >= 2 for t in got)) and dp == [d['share'] * (t >= 2) for t in got], (got, dp)); full_ = lose2(key, lv)[i]; cut = {3: 0, 2: full_ // 5, 1: full_ // 2, 0: full_}; ck(f'{key} · {LV[lv]}: 단계마다의 피해', all(b is not None and abs(b - cut[a]) <= 1 for a, b in zip(got, lost) if a is not None), (lost, cut))
+        w.errors(f'{LV[lv]}: 모의기가 모르는 명령 · 없는 함수')
+
+
+def taps():
+    """북소리와 딱 소리마다 1 ~ 3틱 늦게 따라 누르고, 이어지는 타는 타마다 한 틱 앞에 누른다(난이도의 빠르기로)"""
+    for lv in (1, 3):
+        w = World2(lv=lv, pace=True, light=True)
+        for key in (k for k in keys() if k in DRUM):
+            d = D2[key]; bad = {}
+            for late in (1, 2, 3):
+                r = w.play(key, {**{t + late: 'F' for t in (*d['don'], *d['clack'])}, **perfect2(key)}, after=1, own=True); got = [e['parT'] for e in r.of('judge')]
+                if got != [3] * len(d['hits']) or any(e['v'] for e in r.of('lose')): bad[late] = (got, [e['v'] for e in r.of('lose')])
+            ck(f'{LV[lv]} {key}: 들려준 마디를 1 ~ 3틱 늦게 따라 누른 F 는 연타로 세지 않는다: 이어지는 {len(d["hits"])}타가 다 퍼펙트다', not bad, bad)
         w.errors(f'{LV[lv]}: 모의기가 모르는 명령 · 없는 함수')
 
 

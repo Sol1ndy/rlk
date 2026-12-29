@@ -5,7 +5,7 @@
     "enabled: false keeps an entry out of the game (no runtime registry line, no dispatch) until its module F:<fn root>/ exists (fn below).",
     "kind: \"special\" only: sbyid.<id> = the full record; a fight starts with F:mboss/sp/start {id} (F:boss/test/special {id} for tests) in its own arena.",
     "hp: the body's FINAL max HP (no level system any more: 5049 = 홍련's old hp 225 x the level curve of her old level 16, 2244 %). atk: base hit (raw damage before the hit coefficient).",
-    "dmgMul: % applied to every hit on the player (raw = atk x coef % x dmgMul % floored). atkMul: then x atkMul % (floored) = the fixed boss strength that replaced the old level curve of the hit (323 = (100 + 14 x 15 + 6 x 15^2 / 100) % at level 16); the player's defence (load: #defK / player def) comes after. 12-22c: 145, because nothing heals in this pack's fight: at 323 an average player (80 % of the cues, sigma 1.5 t) never won (0 of 10 runs), at 145 about 2 of 3; the hit tiers stay apart (5 / 6 / 8 / 10 HP). 323 is the old strength.",
+    "dmgMul: % applied to every hit on the player (raw = atk x coef % x dmgMul % floored). atkMul: then x atkMul % (floored) = the fixed boss strength that replaced the old level curve of the hit (323 = (100 + 14 x 15 + 6 x 15^2 / 100) % at level 16); the player's defence (load: #defK / player def) comes after. 12-22c: 145, because nothing heals in this pack's fight: at 323 an average player (80 % of the cues, sigma 1.5 t) never won (0 of 10 runs), at 145 about 2 of 3; the hit tiers stay apart (5 / 6 / 8 / 10 HP). 323 is the old strength. 12-29 (the user: 「보스 공격력 좀 올려」): every hit costs about 1.2 x as much: scarlet 135 x 145 -> 135 x 165, raiden 135 x 145 -> 196 x 120. The two products are floored one after the other, so one factor raises each hit by a different amount; these pairs raise every hit in use by 1.11 - 1.26 (tools/dev/sim/rai/test_static.py, test_static2.py and test_static3.py compare them with the HP of 12-27).",
     "scale: hitbox husk scale attribute. hit: click-shield size {w,h} in blocks. intro/death: maximum intro / death-sequence ticks.",
     "arena: the arena id, a key of arenas{}. theme on a boss entry is informational only (the arena's own theme rules).",
     "music: {ph: {ev: minecraft:music.* sound event, len: ticks (0 = play once)}}, ph = \"1\"..\"9\" (F:mboss/music/set {ph}).",
@@ -29,7 +29,7 @@
     {
       "id": "scarlet", "n": 21, "bal": true, "fn": "boss/scarlet", "kind": "special", "enabled": true,
       "name": "홍련", "sub": "", "color": "#E8466A",
-      "hp": 5049, "atk": 12, "atkMul": 145, "dmgMul": 135,
+      "hp": 5049, "atk": 12, "atkMul": 165, "dmgMul": 135,
       "scale": 1.0, "hit": {"w": 1.2, "h": 2.42}, "intro": 1940, "death": 1454, "deathSnd": false,
       "winWord": "", "rwHook": false, "poof": false,
       "arena": "hr_field", "theme": "hr_field", "phases": [100],
@@ -40,7 +40,7 @@
     {
       "id": "raiden", "n": 22, "bal": true, "rock": 1, "fn": "boss/raiden", "kind": "special", "enabled": true,
       "name": "라이덴 쇼군", "sub": "", "color": "#A98BE8",
-      "hp": 5300, "atk": 12, "atkMul": 145, "dmgMul": 135,
+      "hp": 5300, "atk": 12, "atkMul": 120, "dmgMul": 196,
       "scale": 1.0, "hit": {"w": 1.2, "h": 2.1}, "intro": 20, "death": 80, "deathSnd": false,
       "winWord": "", "rwHook": false, "poof": false,
       "arena": "rd_plane", "theme": "rd_plane", "phases": [100],

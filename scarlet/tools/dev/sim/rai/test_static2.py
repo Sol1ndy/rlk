@@ -81,9 +81,8 @@ def table():
     ck('가죽: 250 마다 한 줄, 1000 에서 빈 테', [A.tear(x) for x in (0, 1, 250, 251, 500, 501, 750, 751, 999, 1000, 1200)] == ['s0', 's1', 's1', 's2', 's2', 's3', 's3', 's4', 's4', 'rim', 'rim'])
     ck('창 다섯(4 %), 고리(6 %, 막을 수 없다)', (A.SHOTS2['spears']['n'], inv[A.SHOTS2['spears']['dmg']], A.SHOTS2['spears']['mode'], inv[A.RINGS2['rings']['dmg']], A.RINGS2['rings']['mode'], A.RINGS2['rings']['speed']) == (5, SPEAR, 'F', WAVE, 'S', .8)); ck('미끄러짐 0.6칸까지, 6.5칸보다 멀면 순간이동', (A.GLIDE_F, A.START_MAX) == (.6, 6.5))
     ck('덮치기의 두께 2칸, 벼락의 반지름 1.4칸', A.HITS2['clap'][0].dims[1] == 2.0 and A.BOLT == ('disc', (1.4,)), (A.HITS2['clap'][0].dims, A.BOLT)); ck('순간이동은 오른쪽 · 왼쪽 · 오른쪽', tuple(A.BLINKS2['p2_blinks'].values()) == ('side_r', 'side_l', 'side_r') and A.SPOTS2['side_r'][1][0] > 0 > A.SPOTS2['side_l'][1][0])
-    ck('점수의 이름이 1페이즈와 겹치지 않는다', not set(A.FP2) & set(API.FP)); real = {p: round(hp_of(c) / HPMAX * 100, 1) for p, c in A.PCT2.items()}; note(f'보통에서 진짜로 잃는 % (약속 → 셈): {real}'); used = {p for d in D2.values() for p in d['pct']} | {SPEAR, WAVE}; ck('세기의 계수가 약속한 %에서 1.2 안에 있다(보통)', all(abs(real[p] - p) <= 1.2 for p in used), {p: real[p] for p in used})
-    far = {p: (hp_of(A.PCT2[p]), round(HPMAX * p / 100, 1)) for p in used if abs(hp_of(A.PCT2[p]) - HPMAX * p / 100) > (2 if p == 6 else 1.05)}
-    ck(f'한 타의 HP 가 {HPMAX} 의 몫에서 1 안에 있다(6 % 는 2: 정수 나눗셈이라 13 다음이 18 이다)', not far, far)
+    ck('점수의 이름이 1페이즈와 겹치지 않는다', not set(A.FP2) & set(API.FP)); real = {p: round(hp_of(c) / HPMAX * 100, 1) for p, c in A.PCT2.items()}; note(f'보통에서 진짜로 잃는 % (약속 → 셈): {real}'); used = {p for d in D2.values() for p in d['pct']} | {SPEAR, WAVE}; ck('세기의 계수가 약속한 %의 1.2배(POWER)에서 1.2 안에 있다(보통)', all(abs(real[p] - p * API.POWER / 100) <= 1.2 for p in used), {p: real[p] for p in used})
+    raised(ck, {p: A.PCT2[p] for p in used})
 
 
 # ===================================================================================================== 자리 표

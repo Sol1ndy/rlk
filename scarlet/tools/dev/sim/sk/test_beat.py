@@ -124,8 +124,13 @@ if 'keys' in PARTS:
             if a != b: bad[p, r] = (a, b)
     ck('F: 멈춘 틱에 누른 것은 다음 세계 틱에 누른 것과 같다(박자 뒤의 타격을 받아내는 단계)', plain[0] == 3 and not bad, (plain, bad))
     again = {}
-    for p in range(2, 26): _, o, _ = dodge(34, lambda q: dict(q=q == p), wait=24); again[p] = next((r for r, x in enumerate(o) if r and 'player/dash_go' in x['log']), None)
-    a = [W(r) for r in again.values() if r]; ck('다시 닷지: 재사용 대기는 세계 틱으로 센다(피한 닷지 12틱)', None not in list(again.values())[-8:] and min(a) == 11, again); print('     ', {p: (r, r and W(r)) for p, r in again.items()})
+    for lead in (1, 2, 3):          # 닿기 몇 틱 전에 눌렀는가(셋 다 퍼펙트 닷지): 재사용 대기가 몸을 넘기는 동안에 끝나는 것도 있다
+        for p in range(1, 26): _, o, _ = dodge(34, lambda q: dict(q=q == p), lead=lead, wait=24); again[lead, p] = next((r for r, x in enumerate(o) if r and 'player/dash_go' in x['log']), None)
+    a = [W(r) for r in again.values() if r]; ck('다시 닷지: 재사용 대기는 세계 틱으로 센다(피한 닷지 6틱). 몸을 넘기는 동안(12틱까지) 누른 것은 닷지가 되지도, 기억되지도 않고, 13틱부터는 누른 틱에 나간다', all([p for (q_, p), r in again.items() if q_ == k and r is None] == list(range(1, 13)) for k in (1, 2, 3)) and all(r == p for (_, p), r in again.items() if r) and min(a) == 5, again);
+    r = {}
+    for lead in (1, 2, 3):
+        for p in range(1, 13): b_ = 26 if p == 12 else 23; _, o, h = dodge(40, lambda q: dict(q=q in (p, b_)), {b_ + 1: 60}, lead=lead, wait=24); r[lead, p] = ([k - b_ for k, x in enumerate(o) if k and 'player/dash_go' in x['log']], h.get(b_ + 1))          # (12틱의 것은 23틱까지 꼭 열한 틱이라 키의 되풀이로도 보인다: player/def/key_ev)
+    ck('느린 화면 속에서 한 번 더 두드려도 다음 공격에 맞춰 누른 닷지는 그 틱에 나가고 피한다', all(x == ([0], 0) for x in r.values()), r); print('     ', {p: (r, r and W(r)) for p, r in again.items()})
     r = {}
     for p in range(1, 16): _, o, _ = dodge(24, lambda q: dict(lc=q == p), wait=24); r[p] = (next((q for q, x in enumerate(o) if 'combat/request' in x['log']), None), [x['a'] for x in o if x['h']] == HELD, len([x for x in o if x['k'] == 2]))
     ck('평타: 도약(0~2틱)이 끝나면 곧바로 나간다; 느린 세계와 박자는 끝까지 간다', all(x[1:] == (True, END) for x in r.values()) and all(r[p][0] in (p, p + 1) for p in range(3, 16)), r)
@@ -174,7 +179,7 @@ if 'exits' in PARTS:
     ck('사망 · 연출 · 카메라 · 나감 · /reload: 어느 틱에 끊어도 그 자리에서 다 풀리고, 시계는 멈춘 만큼만 늦다', not bad and not more, (bad, more))
     ck('나갔다 돌아온 플레이어의 시야도 풀린다(player/join/rejoin)', 'attribute @s minecraft:movement_speed modifier remove rlk:beat_fov' in code('player/join/rejoin'))
     s.look = ('rlk:player/def/beat/start_d', 'rlk:player/def/beat/start_p', 'rlk:player/def/beat/end'); r = {}
-    for p in (20, 21, 23):          # 다음 퍼펙트 닷지(재사용 대기는 19틱에 끝난다)가 박자 안에서: 처음부터 다시
+    for p in (20, 21, 23):          # 다음 퍼펙트 닷지(재사용 대기는 13틱에 끝난다)가 박자 안에서: 처음부터 다시
         l0 = cb('#btLag'); d, o, h = dodge(p + 28, lambda q: dict(q=q == p - 1), {p: 60}); r[p] = [x['a'] for x in o[p:p + 28] if x['h']], [x['a'] for x in o[p:p + 28] if x['i']], h.get(p), 'player/def/beat/start_d' in o[p]['log']
     ck('박자 안에서 또 퍼펙트 닷지: 처음부터 다시', all(x == (HELD, INV, 0, True) for x in r.values()), r)
     d, o, h = dodge(40, lambda q: dict(f=q == 17), {18: 60}); ck('박자 안에서 퍼펙트 패링: 패링의 박자가 이어받고(멈춤 1~5), 끝나면 아무것도 남지 않는다', h[18] == 0 and 'player/def/beat/start_p' in o[18]['log'] and [x['a'] for x in o[18:] if x['h']] == [1, 2, 3, 4, 5] and not clean(), (h, [x['a'] for x in o[18:] if x['h']], clean()))

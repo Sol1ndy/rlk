@@ -80,7 +80,7 @@ if 'taken' in PARTS:
         if par: P('parAt', now() - T('#parW3' if par == 2 else '#parW2'))
         for k, v in (('#mbHitPct', pct), ('#mbKB', 0), ('#mbKBDir', 0), ('#mbSrc', 0), ('#mbHitStr', 0), ('#mbNoDodge', 0), ('#mbNoParry', 0), ('#mbCine', 0)): s.setsc(k, 'mb', v)
         s.call('rlk:mboss/hurt', Ctx(b, tuple(b.pos), tuple(b.rot))); r = 268 - P('curHealth'); t = T('#parT'); quiet(); assert t == par, (pct, par, t); return r
-    TAB = {31: [8, 11, 13, 14, 5], 37: [8, 11, 13, 14, 5], 42: [9, 13, 16, 17, 6], 54: [12, 18, 21, 23, 9], 61: [16, 22, 27, 29, 11], 100: [28, 41, 49, 53, 20]}          # her tiers T1 TC T2 T3 T4, and 100 %
+    TAB = {31: [9, 13, 16, 17, 6], 37: [9, 13, 16, 17, 6], 42: [11, 15, 19, 20, 7], 54: [16, 22, 27, 29, 11], 61: [17, 25, 30, 32, 12], 100: [33, 47, 57, 62, 23]}          # her tiers T1 TC T2 T3 T4, and 100 % (12-29: atkMul 165)
     MOB = {20: [25, 36, 43, 47, 18], 30: [38, 54, 65, 71, 27], 40: [51, 72, 87, 94, 36], 5: [6, 9, 10, 11, 4]}                                                        # chaser and elite, the two swordsmen, half a heart of the game's own damage
     ready(); a, m, red = {k: [] for k in TAB}, {k: [] for k in MOB}, []
     for n in NAME:

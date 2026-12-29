@@ -8,5 +8,7 @@ scoreboard players set @s dgAt -1000000
 scoreboard players set @s dgRw -1000000
 scoreboard players set #dgEnd cb -1000000
 scoreboard players set #dgKill cb -1000000
-scoreboard players set #parMl cb -1000000
+scoreboard players set #htAt cb -1000000
+scoreboard players set #parN cb 0
+scoreboard players set #parC cb 0
 scoreboard players set #dgRf cb -1000000

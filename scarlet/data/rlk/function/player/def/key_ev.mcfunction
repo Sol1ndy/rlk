@@ -26,11 +26,12 @@ execute if score #dkG cb matches 3 if score #dkS cb matches 2 run return run fun
 execute if score #dkO cb matches 3.. run return run function rlk:player/def/key_re
 # 기다리는 것에서 두 틱 만에 온 것: 느린 되풀이인지 빠르게 두드린 것인지 아직 모른다. 두 틱 더 기다린다
 execute if score #dkG cb matches 2 if score #dkW cb matches 1.. run return run scoreboard players set #dkW cb 3
-# 되풀이일 수도 있는 것은 두 틱 기다려 본다: 처음 되풀이가 올 때에 온 것(앞뒤 한 틱) · 되풀이가 잠깐 끊겼다 온 것 · 연출 카메라가 풀린 지 반 초 안의 것(#sC sk; 누르고 있던 키의 되풀이가 그때부터 온다)
+# 되풀이일 수도 있는 것은 두 틱 기다려 본다: 처음 되풀이가 올 때에 온 것(앞뒤 한 틱; 그때가 12틱보다 늦은 키보드는 더 흔들리므로 앞뒤 두 틱) · 되풀이가 잠깐 끊겼다 온 것 · 연출 카메라가 풀린 지 반 초 안의 것(#sC sk; 누르고 있던 키의 되풀이가 그때부터 온다)
 scoreboard players set #dkQ cb 0
 scoreboard players operation #t cb = #dkG cb
 scoreboard players operation #t cb -= #dkD cb
 execute if score #dkS cb matches 0 if score #t cb matches -1..1 run scoreboard players set #dkQ cb 1
+execute if score #dkS cb matches 0 if score #dkD cb matches 12.. if score #t cb matches -2..2 run scoreboard players set #dkQ cb 1
 execute if score #dkS cb matches 1.. if score #dkG cb matches ..6 run scoreboard players set #dkQ cb 1
 execute if score #sC sk matches 1.. run scoreboard players set #dkQ cb 1
 execute if score #dkQ cb matches 1 run return run scoreboard players set #dkW cb 3
