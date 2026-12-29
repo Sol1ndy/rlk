@@ -1,13 +1,14 @@
 # 패턴 12 북 2: 77틱
-scoreboard players set #mbQkN mb 35
-scoreboard players operation #mbQkN mb += #qk opt
-execute if score #mbQk mb matches 1 run scoreboard players operation #mbQkN mb += #qk opt
+execute at @s rotated as @s rotated ~ 0 positioned ^-5.51 ^3.49 ^2.54 run function rlk:boss/raiden/fx/snd/p2/swing_g
 execute unless score #dk rdm matches 1..4 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t78] ~ ~ ~ ~ ~
 execute if score #dk rdm matches 1 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t78] ~ ~-0.1 ~ ~ ~
 execute if score #dk rdm matches 2 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t78] ~ ~-0.2 ~ ~ ~
 execute if score #dk rdm matches 3 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t78] ~ ~-0.3 ~ ~ ~
 execute if score #dk rdm matches 4 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t78] ~ ~-0.4 ~ ~ ~
-scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t78] rdm 5
+scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t78] rdm 6
 execute as @e[type=minecraft:text_display,tag=rlk_rd_t77] run data modify entity @s {} merge from entity @s data.a
-execute at @s rotated as @s rotated ~ 0 positioned ^-0.53 ^0.64 ^3.84 run function rlk:boss/raiden/fx/snd/zap
-execute at @s rotated as @s rotated ~ 0 positioned ^-0.53 ^0.64 ^3.84 run function rlk:boss/raiden/fx/p/arc {r:7}
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t79","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:105b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-3.9061f,2.0731f,4.3819f],left_rotation:[0.3007f,0.5393f,0.7667f,-0.1761f],scale:[0.5998f,0.2837f,1f],right_rotation:[0f,0f,-0.6377f,0.7703f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:83}}}
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t79","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:111b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-3.144f,1.8198f,4.6614f],left_rotation:[0.3313f,0.5468f,0.7266f,-0.2517f],scale:[0.5918f,0.3185f,1f],right_rotation:[0f,0f,-0.6296f,0.7769f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:83}}}
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t79","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:118b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-2.2703f,1.6239f,4.8186f],left_rotation:[0.3827f,0.5223f,0.6818f,-0.3404f],scale:[0.608f,0.3285f,1f],right_rotation:[0f,0f,-0.6501f,0.7598f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:83}}}
+summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t79","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:124b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-1.4248f,1.4797f,4.8583f],left_rotation:[0.437f,0.4811f,0.6329f,-0.4208f],scale:[0.6409f,0.2965f,1f],right_rotation:[0f,0f,-0.6808f,0.7325f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:83}}}
+function rlk:boss/raiden/fx/e/tr

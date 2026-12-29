@@ -85,9 +85,9 @@ scoreboard players set #t rdm 0
 scoreboard players set #tst rdm 0
 scoreboard players set #tu rdm 0
 scoreboard players set #wnd rdm 0
+scoreboard players set #wt rdm 0
 scoreboard players set #yt rdm 0
 scoreboard players set #d rdm 100
 scoreboard players set #dc rdm -2
 scoreboard players set #res rdm -1
 scoreboard players set #mv rdm -1
-scoreboard players set #btRun tmp 0

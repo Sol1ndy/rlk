@@ -1,8 +1,3 @@
 # 패턴 13 북 3: 90틱
-execute unless score #dk rdm matches 1..4 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t91] ~ ~ ~ ~ ~
-execute if score #dk rdm matches 1 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t91] ~ ~-0.1 ~ ~ ~
-execute if score #dk rdm matches 2 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t91] ~ ~-0.2 ~ ~ ~
-execute if score #dk rdm matches 3 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t91] ~ ~-0.3 ~ ~ ~
-execute if score #dk rdm matches 4 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t91] ~ ~-0.4 ~ ~ ~
-scoreboard players set @e[type=minecraft:text_display,tag=rlk_rd_t91] rdm 6
-execute as @e[type=minecraft:text_display,tag=rlk_rd_t90] run data modify entity @s {} merge from entity @s data.a
+execute at @s rotated as @s rotated ~ 0 positioned ^2.89 ^3.19 ^1.8 run function rlk:boss/raiden/fx/snd/p2/swing_h
+function rlk:boss/raiden/rig2/volt/v_g/off

@@ -9,4 +9,5 @@ execute if score @s rdRigT matches ..119 run return run function rlk:boss/raiden
 execute if score @s rdRigT matches ..139 run return run function rlk:boss/raiden/rig2/c/p2_drum5/h/120
 execute if score @s rdRigT matches ..159 run return run function rlk:boss/raiden/rig2/c/p2_drum5/h/140
 execute if score @s rdRigT matches ..179 run return run function rlk:boss/raiden/rig2/c/p2_drum5/h/160
-function rlk:boss/raiden/rig2/c/p2_drum5/h/180
+execute if score @s rdRigT matches ..199 run return run function rlk:boss/raiden/rig2/c/p2_drum5/h/180
+function rlk:boss/raiden/rig2/c/p2_drum5/h/200

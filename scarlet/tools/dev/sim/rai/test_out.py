@@ -93,9 +93,9 @@ def sink():
 
 # ===================================================================================================== 3페이즈의 첫 틱
 def start():
-    w = World3(light=False); w.out(True); w.P('curHealth', 70); w.sc('#be', 'sk', 7); w.sc('#bu', 'sk', 9); w.sc('#btRun', 'tmp', 1); e0 = len(w.ev); mus = []
+    w = World3(light=False); w.out(True); w.P('curHealth', 70); w.sc('#be', 'sk', 7); w.sc('#bu', 'sk', 9); e0 = len(w.ev); mus = []
     while w.sc('#ph') == PH['out'] and len(mus) < 300: w.face(); w.tick(); mus.append((w.sc('#mbMusPh', 'mb'), w.P('curHealth')))
-    z = w.rows[-1]; w.tick(); y = w.rows[-1]; ck('장면 동안 음악은 멎어 있고 체력은 그대로다', all(m == (0, 70) for m in mus[:-2]), [m for m in mus[:-2] if m != (0, 70)][:4]); ck('첫 틱에 플레이어의 체력도 에너지도 그대로다', y['hp'] == 70 and (w.sc('#be', 'sk'), w.sc('#bu', 'sk')) == (7, 9), (z['hp'], y['hp'], w.sc('#be', 'sk'), w.sc('#bu', 'sk'))); ck(f'체력 {HP60}, 균형 {PIPS3} / {PIPS3}, 막대는 흰 것', (y['mhp'], y['bal'], y['bmax'], y['subc'], y['ph']) == (HP60, PIPS3, PIPS3, 0, PH['p3']), (y['mhp'], y['bal'], y['bmax'], y['subc'], y['ph'])); ck('멈춤의 스위치가 켜져 있다', y['on'] == 1, y['on'])
+    z = w.rows[-1]; w.tick(); y = w.rows[-1]; ck('장면 동안 음악은 멎어 있고 체력은 그대로다', all(m == (0, 70) for m in mus[:-2]), [m for m in mus[:-2] if m != (0, 70)][:4]); ck('첫 틱에 플레이어의 체력도 에너지도 그대로다', y['hp'] == 70 and (w.sc('#be', 'sk'), w.sc('#bu', 'sk')) == (7, 9), (z['hp'], y['hp'], w.sc('#be', 'sk'), w.sc('#bu', 'sk'))); ck(f'체력 {HP60}, 균형 {PIPS3} / {PIPS3}, 막대는 흰 것', (y['mhp'], y['bal'], y['bmax'], y['subc'], y['ph']) == (HP60, PIPS3, PIPS3, 0, PH['p3']), (y['mhp'], y['bal'], y['bmax'], y['subc'], y['ph'])); ck('박자가 멎어 있지 않다', not y['wt'], y['wt'])
     w.run(3); m = [(e['n'], e['a']) for e in w.ev[e0:] if e['k'] == 'music']; ck('음악은 1페이즈의 것(ph 1)을 새로 튼다', any(n == 'set' and a.get('ph') in (1, '1') for n, a in m) and w.sc('#mbMusPh', 'mb') > 0, m); ck('그 뒤에도 체력이 차지 않는다', (w.P('curHealth', 100), w.run(12), w.P('curHealth'))[-1] == 100, w.P('curHealth')); w.lock(False); k = w.until(lambda: w.sc('#pat'), 160, '3페이즈의 첫 패턴이 오지 않는다'); ck(f'첫 패턴은 {FIRST3[0]}', KEY3.get(w.sc('#pat')) == FIRST3[0], KEY3.get(w.sc('#pat'))); note(f'장면이 끝나고 첫 패턴까지 {k + 16}틱'); w.errors()
 
 

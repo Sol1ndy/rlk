@@ -1,4 +1,5 @@
 # 패턴 53 사라지는 박자 3: 24 ~ 31틱
+execute if score #pt rdm matches 30 run scoreboard players set #wt rdm 6
 function rlk:mboss/mv/turn {max:18}
 execute if score #pt rdm matches ..28 run function rlk:boss/raiden/core/rim/in
 execute at @s if score #pt rdm matches 29 run function rlk:boss/raiden/p/p3_fade3/k/29

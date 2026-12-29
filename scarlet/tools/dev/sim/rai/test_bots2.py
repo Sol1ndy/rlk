@@ -53,7 +53,7 @@ class Bot:
         if tid != self.pat or (tid and pt < self.pt0): self.pt0 = -1; self.pat = tid; self.plan = self.new_plan(key) if key else {}; self.wave = {}
         if key: self.flying(pt, key)
         self.pt0 = pt; act = due(self.plan, pt) if key else None
-        if s.sc('#btHold', 'cb') == 1 and act: self.plan[pt] = act; act = None
+        if act and (s.sc('#btHold', 'cb') == 1 or w.standing()): self.plan[pt] = act; act = None
         opened = r['opn'] > 0; free = tid == 0 and r['bk'] == 0; d2 = D2.get(key, {}); nxt = min([h - pt for h in (*d2.get('hits', ()), *(t + 4 for t in d2.get('throw', ())), *(t + 3 for t in d2.get('rings', ()))) if h >= pt], default=99) if key else 99
         lc = self.n % 3 == 0 and act is None and r['vis'] and (bool(k.get('mash')) or opened or free or nxt >= k['gap'])
         if w.body is not None and w.sc('#kd', 'sk') != 1 and r['vis'] and (r['d'] or 9) > 2.6 and (free or opened or k.get('mash') or nxt >= k['gap'] or r['d'] > 5.0) and key not in ('spears',): w.walk(-WALK, keep=2.4, cam=False)

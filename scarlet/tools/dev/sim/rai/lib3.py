@@ -14,8 +14,8 @@ LOW, PIPS3 = 1800, 20          # 35 % 아래의 패턴을 볼 때의 체력 · �
 
 def _t(tid, hits, by, pct, stars, ln, **k):
     """hits 타격의 틱 · by 벨 손(a1 a2 a3 검은 세 팔, l r 그녀의 두 손) · pct 최대 체력의 % · kind F 막는다, S 닷지로만 · stars 금빛 별의 틱 · signs 보라 별의 틱 · ln 클립의 길이 · gone 순간이동(사라짐, 보임) ·
-    strong 넘어뜨리는 타 · op 빈틈 · win 빈틈을 주는 것 · at 순간이동 없이 시작하는 거리 · tempo 안쪽의 타에 멈춤이 없다"""
-    return {**dict(tid=tid, hits=hits, by=tuple(by.split()), pct=pct, kind='F' * len(hits), stars=stars, signs=(), ln=ln, gone=(), strong=(), op=34, win='last', at=2.6, tempo=True), **k}
+    strong 넘어뜨리는 타 · op 빈틈 · win 빈틈을 주는 것 · at 순간이동 없이 시작하는 거리"""
+    return {**dict(tid=tid, hits=hits, by=tuple(by.split()), pct=pct, kind='F' * len(hits), stars=stars, signs=(), ln=ln, gone=(), strong=(), op=34, win='last', at=2.6), **k}
 
 
 D3 = {
@@ -30,9 +30,9 @@ D3 = {
     'hide2_a': _t(43, (14, 24, 43, 52), 'r a3 a2 a3', (4, 4, 7, 7), (7, 17, 36), 70, op=30),
     'hide2_b': _t(46, (14, 24, 52, 61), 'r a3 a3 a2', (4, 4, 7, 7), (7, 17, 45), 79, op=30),
     'hide2_c': _t(47, (14, 24, 60, 69), 'r a3 a1 r', (4, 4, 7, 7), (7, 17, 53), 87, op=30),
-    'catch': _t(37, (38,), 'r', (10,), (31,), 56, win='skill', tempo=False),
-    'caught': _t(38, (16,), 'a1', (10,), (9,), 36, win=None, op=0, tempo=False),
-    'five': _t(44, (76,), 'r', (20,), (69,), 98, strong=(76,), op=60, gone=((1, 6),), tempo=False),
+    'catch': _t(37, (38,), 'r', (10,), (31,), 56, win='skill'),
+    'caught': _t(38, (16,), 'a1', (10,), (9,), 36, win=None, op=0),
+    'five': _t(44, (76,), 'r', (20,), (69,), 98, strong=(76,), op=60, gone=((1, 6),)),
     'star': _t(45, (16, 30, 43, 55, 66, 80), 'r a3 a2 l a1 r', (5, 5, 5, 5, 5, 8), (9, 23, 36, 48, 59), 98, kind='FFFFFS', signs=(68,), win='burst', at=7.5, gone=((17, 20), (31, 34), (44, 47), (56, 59), (67, 70))),
     'fade1': _t(51, (20, 29, 38, 47, 56), 'l a2 a3 a1 r', (5, 5, 5, 5, 8), (13, 22, 31, 40, 49), 88, win='round', op=0),
     'fade2': _t(52, (20, 29, 38, 56), 'l a2 a3 r', (5, 5, 5, 8), (13,), 88, win='round', op=0),
@@ -170,8 +170,8 @@ class World3(World2):
         d = D3[key]; tid = d['tid']; ours = (tid, D3['caught']['tid']) if key == 'catch' else (tid,); self.ready(d['at'] if dist is None else dist, wait=wait, n=n or home(key), **k); self.set(**(have or {})); plan, at = dict(plan or {}), dict(at or {})
         e0, r0 = (len(self.ev), len(self.rows)) if own else self.begin(key); end = None; seen = self.sc('#pat') == tid
         if own: self.choose(key)
-        for _ in range(limit):
-            pt = self.sc('#pt') + 1 if self.sc('#pat') == tid else -1; kw = self.hand(plan, pt)
+        for _ in self.span(limit):
+            pt = self.sc('#pt') + 1 if self.sc('#pat') == tid else -1; kw = self.hand(plan, -1 if self.standing() else pt)
             if act: kw.update(act(pt) or {})
             if pt in at: at.pop(pt)(self)
             if move: move(self)
@@ -197,8 +197,8 @@ class World3(World2):
         """n 번째 판 하나를 그 처음부터: plan 대로 막고 cut 틱에 늘어진 손을 벤다(None = 베지 않는다, blow(w) = 베는 것). 다음 판이나 다른 일이 시작된 틱에서(after 틱 더 돌고) 멎는다: Run3.next = 그때의 (페이즈, 패턴)"""
         if fresh: self.fade(n)
         key = f'fade{n}'; tid = D3[key]['tid']; plan, at = dict(plan or {}), dict(at or {}); e0, r0, last, end = len(self.ev), len(self.rows), self.sc('#pt'), None
-        for _ in range(limit):
-            on = self.sc('#pat') == tid and end is None; pt = self.sc('#pt') + 1 if on else -1; kw = self.hand(plan, pt)
+        for _ in self.span(limit):
+            on = self.sc('#pat') == tid and end is None; pt = self.sc('#pt') + 1 if on else -1; kw = self.hand(plan, -1 if self.standing() else pt)
             if act: kw.update(act(pt) or {})
             if pt in at: at.pop(pt)(self)
             if on and cut is not None and pt >= cut and self.sc('#btHold', 'cb') != 1: (blow or strike)(self); cut = None

@@ -8,7 +8,7 @@ import math
 
 from . import api, blink
 from .body import add_left
-from .lib import (OBJ, CY, ARENA_M, AVATAR, PLAYER, L, BEAT_ON, PURPLE, TURN, PB, CM, GROUND, SHAPE, sset, add, sop, fn, iff, gate, here, fx, snd, put, num, spot, blade_at, sign_at, have_track,
+from .lib import (OBJ, CY, ARENA_M, AVATAR, PLAYER, L, PURPLE, TURN, PB, CM, GROUND, SHAPE, sset, add, sop, fn, iff, gate, here, fx, snd, put, num, spot, blade_at, sign_at, have_track,
                   trail_swing, way, landings, NEW_DIST)
 
 SCORES = {}                                 # 제 점수는 없다(셈은 #t). 생성기는 있는 것으로 안다
@@ -207,8 +207,6 @@ def strike(pb, W, i, h, t):
     by, at = api.BY.get(clip, {}).get(h.event), passing(pb, h, t)
     pb.at(t - CUE_SWING, snd('thrust' if by == 'thrust' else 'swing_big' if last or alone else 'swing', striker(clip, h, t - CUE_SWING)))
     trail(pb, h.event)
-    if last and pb.p.tempo:
-        pb.at(t, BEAT_ON)
     if key not in ('pass', 'drop'):                   # 달려 지나가기와 내려꽂기의 판정은 제 길과 제 자리에 놓는다(EXTRA)
         pb.at(t - 1, lay(key, h))
     if key != 'drop':                                 # 내려꽂는 타의 번개는 하늘에서 온다

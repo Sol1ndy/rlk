@@ -15,8 +15,8 @@ Conventions
 - New-combat facts this design is built on (lane C / B, as built):
   - **F = parry**. F received p ticks before the hit: p 0-2 = tier 3 (perfect, **PP**): no damage, E-skill cooldown −20 t,
     `bal/hit {n:1}` on her; p 3-5 = tier 2: damage × 0.2; p 6-9 = tier 1: damage × 0.5; tiers 1-2 take no knockback and
-    count as landed hits. After a press that blocked nothing F is refused for 8 t (`#parGap`, 7 at extreme: the parry
-    cooldown), after one that blocked something for 1 t (`#parChain`); a refused press costs nothing and does not lengthen the wait (12-30). One press blocks one tick's hits.
+    count as landed hits. After a press that blocked nothing F is refused for 10 t (`#parGap`: the parry
+    cooldown), after one that blocked something for 1 t (`#parChain`); a refused press costs nothing and does not lengthen the wait (12-30b). One press blocks one tick's hits.
   - **Dodge** (right click, 3 b in 3 t, cooldown 12 t): against bosses only the perfect dodge (**PD**, input 0-2 t before
     the hit) avoids a hit that finds the player; PD gives +10 energy and no balance damage. Leaving a locked area on
     foot or by the dodge's own travel is always allowed (it is geometry, not a judge).

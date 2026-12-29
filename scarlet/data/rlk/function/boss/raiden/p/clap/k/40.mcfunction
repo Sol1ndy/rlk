@@ -1,5 +1,4 @@
 # 패턴 20 두 손으로 덮치기, 내려찍기: 40틱
-scoreboard players set #btRun tmp 0
 execute unless score #dk rdm matches 1..4 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t41] ~ ~ ~ ~ ~
 execute if score #dk rdm matches 1 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t41] ~ ~-0.1 ~ ~ ~
 execute if score #dk rdm matches 2 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t41] ~ ~-0.2 ~ ~ ~

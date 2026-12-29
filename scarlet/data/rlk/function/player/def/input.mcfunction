@@ -3,6 +3,8 @@
 # 함수들 뒤에 기록됨: 누른 다음 틱이 0 — 창의 길이는 그대로다).
 # F = 패링 · 막기: 이 틱에 새로 누른 것(#kFn; 키의 층 player/key/tick 이 바로 앞에서 적었다). 꾹 누르고 있어도 한 번이다. 웅크리고 있어도 같다. 왼손에 온 무기는 player/hotbar/tick 이 되돌린다
 execute if score #kFn view matches 1 run function rlk:player/f_key
+# 쿨타임이 끝나기 바로 앞에 누른 F(선입력)
+execute if score #parB cb matches 1 run function rlk:player/def/early_go
 # 닷지 키 = 바닐라 「선택한 아이템 떨어뜨리기」 키(키 설정에서 왼쪽 Shift 로 옮겨 쓴다: README 11.8). 누를 때마다 손의 아이템이 하나 떨어지고 통계 minecraft.drop(dgKey)이 오른다:
 # 누른 다음의 첫 틱에 안다. 누르고 있어 되풀이된 것은 key_ev 가 거르고, 되풀이인지 바로 가릴 수 없는 것은 두 틱 기다려 본다(#dkW cb)
 execute if score @s dgKey matches 1.. run function rlk:player/def/key_ev

@@ -104,7 +104,7 @@ def raised(ck, coef):
     q = {p: (hp_of(c), HP27[p]) for p, c in sorted(coef.items())}; ck('한 타의 HP 가 12-27까지의 1.1 ~ 1.27배다', all(1.1 <= a / b <= 1.27 for a, b in q.values()), q); v = [a for a, _ in q.values()]; ck('약속한 %가 큰 타가 더 세다', v == sorted(v), q)
 def want_of(p):
     hs = API.HITS[p.key]; ts = API.hit_ticks(p.key); evs = API.CLIPS[p.clip][2]
-    return dict(tid=p.tid, hits=ts, kind=''.join(h.mode for h in hs), pct=tuple(PCTI[h.dmg] for h in hs), win=p.win, clip=p.open, op=API.OPEN_LEN[p.key], tempo=p.tempo, len=API.CLIPS[p.clip][0],
+    return dict(tid=p.tid, hits=ts, kind=''.join(h.mode for h in hs), pct=tuple(PCTI[h.dmg] for h in hs), win=p.win, clip=p.open, op=API.OPEN_LEN[p.key], len=API.CLIPS[p.clip][0],
                 stars={API.star_tick(p.key, i): i for i, h in enumerate(hs, 1) if h.mode == 'F' and API.star_tick(p.key, i) is not None}, signs={API.star_tick(p.key, i): i for i, h in enumerate(hs, 1) if h.mode == 'S' and API.star_tick(p.key, i) is not None},
                 blinks={e: evs[e] for e in API.BLINKS.get(p.clip, {})}, shots=API.SHOTS.get(p.key), lines=API.LINES.get(p.key))
 D = {p.key: want_of(p) for p in API.PATTERNS}
@@ -156,7 +156,7 @@ class World:
         s, pl = setup(seed=seed, hp=BOSS_HP, cls=full.Full); self.s, self.pl, self.me = s, pl, ('e', pl.id); s.pl_ = pl; s.setsc('#10', 'tmp', 10); s.kit_real = kit
         for k, v in (('#kyP', 1 if full.LAYOUT in 'CD' else 0), ('#kyQ', 4), ('#kyD', 0)): s.setsc(k, 'opt', v)          # 팩은 버스트 키가 어느 입력인지 이미 안다(player/key/ask): 'p' 한 틱도 버스트 키다
         for l in (FN / 'load.mcfunction').read_text(encoding='utf-8').split('\n'):          # 닷지 키를 거르는 값과 박자의 스위치의 처음 값
-            if ('#dk' in l or '#btOn' in l or '#btRun' in l) and not l.startswith('#'): s.cmd(split(l), C0)
+            if ('#dk' in l or '#btOn' in l) and not l.startswith('#'): s.cmd(split(l), C0)
         for k in ('rlk:player/die', 'rlk:combat/input/poll_attack', 'rlk:combat/input/poll_right', 'rlk:player/knockback/start', 'rlk:view/stop_h'): s.cache.pop(k, None)
         s.cache['rlk:player/def/beat/st/one'] = []          # 느린 화면이 디스플레이의 보간을 늘이는 것: 화면의 일이고 모의기는 엔티티의 NBT 전체를 읽지 못한다
         self.av = Ent('mannequin', tuple(pl.pos), (pl.rot[0], 0.0), ['rlk_view', 'rlk_av', 'rlk_body']); self.av.data.update(ground=True, Motion=[0.0] * 3); s.ents += [self.av, Ent('marker', tuple(pl.pos), (0.0, 0.0), ['rlk_view', 'rlk_aim'])]; pl.tags.discard('rlk_body')          # 아바타: 맞고 움직이는 몸. rlk_aim = 조준점의 표식
@@ -354,7 +354,7 @@ class World:
 
     def state(self):
         b, p = self.body, self.av; g = self.sc; xz = (p.pos[0], p.pos[2])
-        r = dict(t=self.s.t, pat=g('#pat'), pt=g('#pt'), hold=g('#btHold', 'cb'), on=int(self.s.sc('#btRun', 'tmp') != 1), opn=g('#opn'), rec=g('#rec'), hp=self.P('curHealth'), kd=g('#kd', 'sk'), down=g('#kd'), ph=g('#ph'), at=xz, cam=self.pl.rot[0] % 360,
+        r = dict(t=self.s.t, pat=g('#pat'), pt=g('#pt'), hold=g('#btHold', 'cb'), wt=g('#wt'), opn=g('#opn'), rec=g('#rec'), hp=self.P('curHealth'), kd=g('#kd', 'sk'), down=g('#kd'), ph=g('#ph'), at=xz, cam=self.pl.rot[0] % 360,
                  bk=g('#bk'), bs=g('#bs'), gone=g('#gone'), pj=g('#pj'), vis=self.vis, last=g('#last'), sq=g('#sq'), hz=g('#mbHzOn', 'mb'), pos=None, yaw=None, d=None, ang=None, inv=None, rule=None, bal=0, grg=0, mhp=0, y=0)
         if b is not None:
             bx = (b.pos[0], b.pos[2]); r.update(pos=bx, y=b.pos[1], yaw=b.rot[0] % 360, d=math.dist(bx, xz), ang=wrap(yaw_to(xz, bx) - self.pl.rot[0]), inv='rlk_mb_inv' in b.tags, rule=API.BODY_TAG in b.tags, bal=self.B('bal'), grg=self.B('grgT'), mhp=self.B('mhpC'))
@@ -460,11 +460,16 @@ class World:
                 if g('mbHzT') == g('mbHzW') - 1 and not g('mbHzHit') and (src is None or self.made.get(g('mbHzI')) == src): return True
         return False
 
+    def span(self, limit):
+        """limit 틱. 세계나 갑주가 멎어 있는 틱(퍼펙트의 멈춤 #btHold, 북의 박자의 멈춤 #wt)은 세지 않는다"""
+        n = 0
+        while n < limit: yield n; r = self.rows[-1]; n += not (r['hold'] or 1 <= r.get('wt', 0) <= 5)
+
     def play(self, key, plan=None, dist=None, move=None, act=None, after=40, limit=420, at=None, shots=None, cam=True, wait=12, **k):
         """패턴 하나를 처음부터 끝까지, 빈틈까지, 그 뒤 after 틱 더. plan {패턴의 틱: 'F' 막기 · 'S' 닷지 · 'L' 베기}, move(w) 는 틱마다 아바타를 옮긴다, act(pt) -> tick 의 키, at {틱: 할 일},
         shots 'F' · 'S' = 날아오는 것(창 · 바닥의 번개)이 닿기 직전에 막는다 · 피한다"""
         self.ready(START[key] if dist is None else dist, wait=wait, **k); plan = dict(plan or {}); at = dict(at or {}); e0, r0 = self.begin(key); tid = D[key]['tid']; end = None; seen = self.sc('#pat') == tid
-        for i in range(limit):
+        for _ in self.span(limit):
             pt = self.sc('#pt') + 1 if self.sc('#pat') == tid else -1; a = due(plan, pt)
             if shots and a is None and self.coming('proj'): a = shots
             kw = dict(f=a == 'F', q=a == 'S', lc=a == 'L')
@@ -592,13 +597,13 @@ GONE = {'abort': cut_abort, 'kill': cut_kill}          # 싸움이 끝나는 길
 
 
 def seen_why(w, way, pre=None):
-    """끊은 틱의 끝: 보이고, 맞을 수 있고, 멈춤의 스위치가 1 이고, 판정도 날아가던 것도 허물도 없다 -> 어긋난 것들. pre = 끊기 바로 앞의 틱: 빈틈이었으면 끊을 패턴이 없으므로 마지막 타의 이미 친 판정은 남아 있어도 좋다"""
+    """끊은 틱의 끝: 보이고, 맞을 수 있고, 박자가 멎어 있지 않고, 판정도 날아가던 것도 허물도 없다 -> 어긋난 것들. pre = 끊기 바로 앞의 틱: 빈틈이었으면 끊을 패턴이 없으므로 마지막 타의 이미 친 판정은 남아 있어도 좋다"""
     r = w.state(); out = []; keep = not (pre and pre['opn']); hurtless = way in ('바닥(60 %)', 'kill')          # 무릎 꿇는 장면과 쓰러지는 동안은 맞지 않는 것이 맞다
     if r['pos'] is None: return ['몸이 없다']
     if not r['vis']: out.append('감춰진 채다')
     if r['gone'] or r['bk']: out.append(f'#gone {r["gone"]} #bk {r["bk"]}')
     if r['inv'] and not hurtless: out.append('맞지 않는 태그가 남았다')
-    if r['on'] != 1: out.append('#btRun tmp 1')
+    if r['wt']: out.append(f'#wt {r["wt"]}')
     if r['pat'] and way != '나감': out.append(f'#pat {r["pat"]}')
     if r['pj']: out.append(f'#pj {r["pj"]}')
     hz = [e for e in w.s.ents if e.alive and 'rlk_mb_hz' in e.tags and (keep or not w.spent(e))]

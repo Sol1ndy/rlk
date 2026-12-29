@@ -258,24 +258,24 @@ DROP3 = {'air': 1.2, 'land': api.DROP['land']}      # p3_throw 의 내려찍기:
 # =====================================================================================================================
 # 5. 패턴. tid 는 시험 번호이기도 하다. win: 빈틈을 주는 조건. 'last' 마지막 타를 퍼펙트로 · 'all' 네 번을 다 맞춤(칼은 퍼펙트 패링, 손바닥은 퍼펙트 닷지) · 'third' 셋째를 퍼펙트로 · 'burst' 별을 퍼펙트 닷지 · 'skill' 베타 스킬로 끊음 · 'round' 한 판을 다 막음
 # pre: 시작하기 전에 순간이동할 자리(api.SPOTS 와 아래 SPOTS3). always: 거리와 상관없이 순간이동으로 시작한다
-Pat3 = namedtuple('Pat3', 'key tid name clip win open rng pre always tempo')
+Pat3 = namedtuple('Pat3', 'key tid name clip win open rng pre always')
 PATTERNS3 = [
-    Pat3('pass', 31, '다섯 손으로 다섯 번', 'p3_pass', 'last', 'p3_pass_open', (0.0, 3.8), 'front', False, True),
-    Pat3('pass7', 32, '다섯 손으로 일곱 번', 'p3_pass7', 'last', 'p3_pass_open', (0.0, 3.8), 'front', False, True),
-    Pat3('empty', 33, '칼과 빈손', 'p3_empty', 'all', 'p3_empty_open', (0.0, 3.8), 'front', False, True),
-    Pat3('throw', 34, '던지고 따라가기', 'p3_throw', 'last', 'p3_throw_open', (6.0, 9.0), 'mid', False, True),
-    Pat3('rift', 35, '소용돌이의 손', 'p3_rift', 'third', 'p3_rift_open', (5.5, 7.5), 'away', False, True),
-    Pat3('hide_a', 36, '엇박 (이르게)', 'p3_hide_a', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False, True),
-    Pat3('hide_b', 41, '엇박', 'p3_hide_b', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False, True),
-    Pat3('hide_c', 42, '엇박 (늦게)', 'p3_hide_c', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False, True),
-    Pat3('hide2_a', 43, '엇박 두 번 (이르게)', 'p3_hide2_a', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False, True),
-    Pat3('hide2_b', 46, '엇박 두 번', 'p3_hide2_b', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False, True),
-    Pat3('hide2_c', 47, '엇박 두 번 (늦게)', 'p3_hide2_c', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False, True),
-    Pat3('catch', 37, '칼 잡는 손', 'p3_catch', 'skill', 'p3_catch_open', (0.0, 4.5), None, False, False),
-    Pat3('caught', 38, '붙잡힌 칼', 'p3_caught', None, None, (0.0, 4.5), None, False, False),
-    Pat3('five', 44, '오프닝의 검기', 'p3_five', 'last', 'p3_five_open', (0.0, 60.0), None, False, False),
-    Pat3('star', 45, '다섯 줄의 별', 'p3_star', 'burst', 'p3_star_open', (6.0, 9.0), 'mid', False, True),
-    *[Pat3(f'fade{n}', 50 + n, f'사라지는 박자 {n}', f'p3_fade{n}', 'round', None, (0.0, 3.8), 'front', False, True) for n in (1, 2, 3, 4, 5)],
+    Pat3('pass', 31, '다섯 손으로 다섯 번', 'p3_pass', 'last', 'p3_pass_open', (0.0, 3.8), 'front', False),
+    Pat3('pass7', 32, '다섯 손으로 일곱 번', 'p3_pass7', 'last', 'p3_pass_open', (0.0, 3.8), 'front', False),
+    Pat3('empty', 33, '칼과 빈손', 'p3_empty', 'all', 'p3_empty_open', (0.0, 3.8), 'front', False),
+    Pat3('throw', 34, '던지고 따라가기', 'p3_throw', 'last', 'p3_throw_open', (6.0, 9.0), 'mid', False),
+    Pat3('rift', 35, '소용돌이의 손', 'p3_rift', 'third', 'p3_rift_open', (5.5, 7.5), 'away', False),
+    Pat3('hide_a', 36, '엇박 (이르게)', 'p3_hide_a', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False),
+    Pat3('hide_b', 41, '엇박', 'p3_hide_b', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False),
+    Pat3('hide_c', 42, '엇박 (늦게)', 'p3_hide_c', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False),
+    Pat3('hide2_a', 43, '엇박 두 번 (이르게)', 'p3_hide2_a', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False),
+    Pat3('hide2_b', 46, '엇박 두 번', 'p3_hide2_b', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False),
+    Pat3('hide2_c', 47, '엇박 두 번 (늦게)', 'p3_hide2_c', 'last', 'p3_hide_open', (0.0, 3.8), 'front', False),
+    Pat3('catch', 37, '칼 잡는 손', 'p3_catch', 'skill', 'p3_catch_open', (0.0, 4.5), None, False),
+    Pat3('caught', 38, '붙잡힌 칼', 'p3_caught', None, None, (0.0, 4.5), None, False),
+    Pat3('five', 44, '오프닝의 검기', 'p3_five', 'last', 'p3_five_open', (0.0, 60.0), None, False),
+    Pat3('star', 45, '다섯 줄의 별', 'p3_star', 'burst', 'p3_star_open', (6.0, 9.0), 'mid', False),
+    *[Pat3(f'fade{n}', 50 + n, f'사라지는 박자 {n}', f'p3_fade{n}', 'round', None, (0.0, 3.8), 'front', False) for n in (1, 2, 3, 4, 5)],
 ]
 PAT3 = {p.key: p for p in PATTERNS3}
 FAMILY3 = {'pass': ('pass', 'pass7'), 'hide': ('hide_a', 'hide_b', 'hide_c'), 'hide2': ('hide2_a', 'hide2_b', 'hide2_c')}

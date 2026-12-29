@@ -77,7 +77,9 @@ def w(name, text):
 #                            = the generic one: the rig parts (rlk_mb_part) tilt back about the feet and step back a little,
 #                            for the bosses of mboss/d/beat_rock (upright, man-sized bodies)
 #   <fn root>/beat_release   as the body, at it, on the release tick (before the fight's tick): undo it
-BEAT_HOLD = ('# VP beat: a held tick of the perfect parry / dodge beat (player/def/beat/clock) - nothing below runs, the request stays\n'
+BEAT_HOLD = ('# VP beat: a held tick of the perfect parry / dodge beat (player/def/beat/clock) - nothing below runs, the request stays.\n'
+             '# Only the clock of the music goes on: the sound does not stop, and the track would begin again too late\n'
+             'execute if score #btHold cb matches 1 if score #mbMusPh mb matches 1.. run function rlk:mboss/music/tick\n'
              'execute if score #btHold cb matches 1 run return 0')
 BEAT_NOW_NP = '# VP beat: on the beat\'s clock\nscoreboard players operation #npNow mb -= #btAdj cb'
 BEAT_INV = '\n# VP beat: untouchable for the beat\nexecute if score #btInv cb matches 1 run return 0'
@@ -637,8 +639,10 @@ w('quick', '''
 # ticks every time: the count starts with the attack. The player, the music, the bars, the resting between attacks, groggy, knocked down
 # and every scene keep their pace.
 # #mbQk mb, set by the module's tick: 1 = an attack runs; 2 = it runs, but the body is hidden and on its way: save up only (a rig that is
-# moved and shown within one tick would be seen flying there).
+# moved and shown within one tick would be seen flying there); 3 = the attack stands still in this tick (a beat of 라이덴's drums that was
+# not met perfectly): nothing is saved up, nothing is lost.
 execute unless score #mbQk mb matches 1.. run return run scoreboard players set #mbQkN mb 0
+execute if score #mbQk mb matches 3 run return 0
 execute if score #mbCam mb matches 1 run return 0
 scoreboard players operation #mbQkN mb += #qk opt
 execute unless score #mbQkN mb matches 100.. run return 0

@@ -49,7 +49,9 @@ SPEAR = {'len': 3.2, 'blade': 1.0}                          # 창: 전체 길이
 
 # =====================================================================================================================
 # 2. 빠르기와 거리
-GAP_MIN = 9                       # 이어 치는 타 사이의 가장 짧은 틱: 진짜 틱으로 보통 8, 극한 7 이상이고, 헛누른 F 가 다시 눌리기까지의 틱(player/def/press 의 #parGap)보다 짧지 않다. 그래서 모든 타를 퍼펙트로 막을 수 있다
+HOLD = 5                          # 퍼펙트 패링이 세계를 멈추는 틱(player/def/beat/p/clock)
+PAR_GAP = 10                      # F 의 쿨타임(diff/apply 의 #parGap): 헛누른 F 가 다시 눌리기까지의 틱. 막은 F 는 바로 다시 눌린다
+GAP_MIN = 9                       # 이어 치는 타 사이의 가장 짧은 틱: 진짜 틱으로 보통 8, 극한 7 이상이고, 퍼펙트 패링의 멈춤을 더하면 F 의 쿨타임보다 짧지 않다. 그래서 모든 타를 퍼펙트로 막을 수 있다
 GROUP = 10                        # 앞 타에서 이만큼 떨어진 타는 새 묶음의 처음이다: 금빛 별이 뜬다. 묶음 안의 타에는 별이 없다(칼이 곧 신호다)
 LOCK, LOCK_IN = 5, 3              # 겨눔을 잠그는 틱(타격 앞): 묶음의 첫 타, 묶음 안의 타 (타마다 다른 것은 Hit.lock)
 THROW_GAP = 10                    # 던지는 창과 창 사이의 가장 짧은 틱: 마주 걸어오는 사람에게는 뒤의 창이 짧게 날아 닿는 사이가 한 틱쯤 줄므로 GAP_MIN 보다 하나 길다
@@ -239,20 +241,19 @@ DROP = {'air': 3.8, 'land': 1.9}
 # tid: `#pat rdm` 의 번호이자 시험 번호.  clip: 처음에 트는 클립.  win: 빈틈을 주는 조건
 #   'last' 마지막 타를 퍼펙트로 막음 · 'all' 모든 타를 퍼펙트로 막음(마지막만이면 flinch) · 'dodge' 마지막 쓸기를 피함(퍼펙트 닷지면 길게) · None 없음
 # open: 빈틈의 클립.  rng: 시작할 수 있는 거리(가까운 끝, 먼 끝).  pre: 그 밖이면 먼저 순간이동할 자리(SPOTS).  always: 거리와 상관없이 순간이동으로 시작한다
-# tempo: 이어 치는 동안 퍼펙트 패링의 멈춤을 끄는가(`#btRun tmp 1`. 마지막 타의 틱에 다시 켠다. 퍼펙트 닷지는 언제나 세계를 늦춘다)
-Pat = namedtuple('Pat', 'key tid name clip win open rng pre always tempo')
+Pat = namedtuple('Pat', 'key tid name clip win open rng pre always')
 PATTERNS = [
-    Pat('tri', 1, '빠르게 세 번 베기', 'tri', 'last', 'tri_open', (0.0, 3.8), 'front', False, True),
-    Pat('duo', 2, '두 번, 쉼, 두 번', 'duo', 'last', 'duo_open', (0.0, 3.8), 'front', False, True),
-    Pat('stab', 3, '연속 찌르기', 'stab', 'last', 'stab_open', (0.0, 4.4), 'front', False, True),
-    Pat('flash', 4, '파고들어 세 번, 옆에서 한 번', 'flash', 'last', 'flash_open', (0.0, 60.0), 'front', True, True),
-    Pat('pass', 5, '지나가며 베기 세 번', 'pass', 'all', 'pass_open', (6.0, 9.0), 'mid', False, True),
-    Pat('drop', 6, '머리 위에서 내려꽂기', 'drop', 'last', 'drop_open', (0.0, 60.0), None, False, False),
-    Pat('cast', 7, '번개 창 세 자루, 파고들기', 'cast', 'last', 'flash_open', (8.5, 12.5), 'far', False, True),
-    Pat('wave', 8, '바닥을 달리는 번개', 'wave', None, None, (5.5, 10.0), 'mid', False, False),
-    Pat('ankle1', 9, '발목 쓸기', 'ankle1', 'dodge', 'ankle_open', (0.0, 3.8), 'front', False, False),
-    Pat('ankle2', 62, '발목 쓸기 (두 번)', 'ankle2', 'dodge', 'ankle_open', (0.0, 3.8), 'front', False, False),
-    Pat('turn', 10, '흘려내고 옆에서', 'turn', 'last', 'turn_open', (0.0, 60.0), None, False, True),
+    Pat('tri', 1, '빠르게 세 번 베기', 'tri', 'last', 'tri_open', (0.0, 3.8), 'front', False),
+    Pat('duo', 2, '두 번, 쉼, 두 번', 'duo', 'last', 'duo_open', (0.0, 3.8), 'front', False),
+    Pat('stab', 3, '연속 찌르기', 'stab', 'last', 'stab_open', (0.0, 4.4), 'front', False),
+    Pat('flash', 4, '파고들어 세 번, 옆에서 한 번', 'flash', 'last', 'flash_open', (0.0, 60.0), 'front', True),
+    Pat('pass', 5, '지나가며 베기 세 번', 'pass', 'all', 'pass_open', (6.0, 9.0), 'mid', False),
+    Pat('drop', 6, '머리 위에서 내려꽂기', 'drop', 'last', 'drop_open', (0.0, 60.0), None, False),
+    Pat('cast', 7, '번개 창 세 자루, 파고들기', 'cast', 'last', 'flash_open', (8.5, 12.5), 'far', False),
+    Pat('wave', 8, '바닥을 달리는 번개', 'wave', None, None, (5.5, 10.0), 'mid', False),
+    Pat('ankle1', 9, '발목 쓸기', 'ankle1', 'dodge', 'ankle_open', (0.0, 3.8), 'front', False),
+    Pat('ankle2', 62, '발목 쓸기 (두 번)', 'ankle2', 'dodge', 'ankle_open', (0.0, 3.8), 'front', False),
+    Pat('turn', 10, '흘려내고 옆에서', 'turn', 'last', 'turn_open', (0.0, 60.0), None, False),
 ]
 PAT = {p.key: p for p in PATTERNS}
 KEYS = tuple(PAT)
@@ -498,7 +499,7 @@ def _check():
         seen = [(t + BLINK['bolt'], evs[f'a{e[1:]}']) for e, t in evs.items() if e[0] == 'b' and e[1:].isdigit()]          # 번개가 꽂히는 틱, 몸이 보이는 틱
         for i, (h, t) in enumerate(zip(HITS[p.key], ts), 1):
             gap = t - (ts[i - 2] if i > 1 else -99)
-            assert gap >= GAP_MIN, f'{p.key} {i}: 앞 타와 {gap}틱'
+            assert gap >= GAP_MIN and GAP_MIN * 100 // 121 + HOLD >= PAR_GAP, f'{p.key} {i}: 앞 타와 {gap}틱'
             assert (star_tick(p.key, i) == t - (CUE if h.mode == 'F' else CUE_V)) if gap >= GROUP else star_tick(p.key, i) is None, f'{p.key} {i}: 별의 틱'
             tell = t if i == 1 else gap
             for bolt, a in seen:

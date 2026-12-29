@@ -56,7 +56,7 @@ class Bot:
         if tid != self.pat or (tid and pt < self.pt0): self.pt0 = -1; self.pat = tid; self.plan = self.new_plan(d) if d else {}; self.palm = self.rng.random() < k['palm']
         self.pt0 = pt; act = due(self.plan, pt) if d else None
         if self.whole and act is None and ph < 3 and (w.shots() or key == 'rings'): act = self.flying()
-        if s.sc('#btHold', 'cb') == 1 and act: self.plan[pt] = act; act = None
+        if act and (s.sc('#btHold', 'cb') == 1 or w.standing()): self.plan[pt] = act; act = None
         opened = r['opn'] > 0 or r['grg'] > 0 or r['down'] > 0 or r['hng'] > 0 or r['ph'] == PH['bare']; free = tid == 0 and r['bk'] == 0; nxt = min([h - pt for h in d['hits'] if h >= pt] + [t + 4 - pt for t in d.get('throw', ()) if ph == 2 and t + 4 >= pt], default=99) if d else 99
         still = key == 'catch' and pt <= PALM[1] + 2 and not self.palm or w.sc('#kd', 'sk') == 1          # 손바닥이 펴져 있으면 참는다
         lc = self.n % 3 == 0 and act is None and r['vis'] and not still and (bool(k.get('mash')) or opened or free or nxt >= k['gap'])
@@ -110,7 +110,7 @@ def common(b, name, free=True, low=False):
     near = [x['t'] for x in xs if not x['gone'] and not x['hold'] and (x['pat'], x['pt']) not in run and x['d'] < API.BODY['rule'] - .1]; most = max((len([t for t in near if s <= t < s + 12]) for s in near), default=0)          # 아무 키나 누르는 손은 달려드는 그녀에게 마주 뛰어들기도 한다: 스치는 몇 틱 뒤에 밀려난다
     ck(f'{name}: {API.BODY["rule"]}칸보다 가까워지지 않는다' + ('' if free else '(마주 뛰어든 때의 다섯 틱까지, .9칸까지만)'), not near if free else low >= .9 and most <= 5, (round(low, 2), near[:8]))
     hp = [x['mhp'] for x in rs]; up = [(a, b_) for a, b_ in zip(hp, hp[1:]) if b_ > a]; ck(f'{name}: 라이덴의 체력은 줄기만 한다', not up, up[:4]); five_ = next((x['t'] for x in rs if x['pat'] == D3['five']['tid']), 1e9); a = [x['mhp'] for x in rs if x['t'] < five_]; b2 = [x['mhp'] for x in rs if x['ph'] == PH['p3']]; ck(f'{name}: 검기가 오기 전에는 35 %, 사라지는 박자 전에는 10 % 아래로 내려가지 않는다', (low or min(a, default=HP60) >= HP35) and min(b2) >= HP10, (min(a, default=None), min(b2))); fd = {(x['hnd'], x['mhp']) for x in rs if x['ph'] == PH['fade']}; ck(f'{name}: 사라지는 박자의 체력은 떨어진 손의 수만큼만 준다', all(h == HP10 - HP2 * n for n, h in fd), sorted(fd)); n = sum(e.alive and 'rlk_mb_body' in e.tags for e in w.s.ents); ck(f'{name}: 라이덴의 몸은 하나다', n == (w.body is not None), n)
-    stuck = max((len(list(g)) for _, g in groupby((x['pat'], x['pt']) for x in rs if x['pat'] and not x['hold'])), default=0); ck(f'{name}: 패턴의 시계가 멎지 않는다', stuck <= 3, stuck)
+    stuck = max((len(list(g)) for _, g in groupby((x['pat'], x['pt']) for x in rs if x['pat'] and not x['hold'] and not 1 <= x['wt'] <= 5)), default=0); ck(f'{name}: 패턴의 시계가 멎지 않는다', stuck <= 3, stuck)
     if free:
         sq = [fam3(k) for k, _, h in seq3(rs) if k not in FADES and k not in ('caught',)]; run = [k for k in sq if k not in ('catch', 'five')]; low or ck(f'{name}: 차례 - 처음은 {" ".join(FIRST3)}', tuple(run[:5]) == FIRST3[:len(run[:5])] or 'five' in sq[:6], sq[:8]); ck(f'{name}: 같은 것도, 멀리서 하는 둘도 잇달아 나오지 않는다', not [1 for i, (a, c) in enumerate(zip(sq, sq[1:])) if a == c or a in FAR3 and c in FAR3 and (a, c, sq.index(c)) != ('throw', 'rift', i + 1)], sq)          # 처음의 차례에는 던지기 다음에 소용돌이가 온다
     w.errors(name)

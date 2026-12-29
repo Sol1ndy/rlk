@@ -1,4 +1,4 @@
-# 패턴 14 북 4: 한 틱(@s = 몸, #pt rdm 1 ~ 192). 여덟 틱씩 묶었다
+# 패턴 14 북 4: 한 틱(@s = 몸, #pt rdm 1 ~ 198). 여덟 틱씩 묶었다
 execute if score #pt rdm matches ..7 run return run function rlk:boss/raiden/p/drum4/b/0
 execute if score #pt rdm matches ..15 run return run function rlk:boss/raiden/p/drum4/b/1
 execute if score #pt rdm matches ..23 run return run function rlk:boss/raiden/p/drum4/b/2

@@ -5,8 +5,10 @@
 # ticks every time: the count starts with the attack. The player, the music, the bars, the resting between attacks, groggy, knocked down
 # and every scene keep their pace.
 # #mbQk mb, set by the module's tick: 1 = an attack runs; 2 = it runs, but the body is hidden and on its way: save up only (a rig that is
-# moved and shown within one tick would be seen flying there).
+# moved and shown within one tick would be seen flying there); 3 = the attack stands still in this tick (a beat of 라이덴's drums that was
+# not met perfectly): nothing is saved up, nothing is lost.
 execute unless score #mbQk mb matches 1.. run return run scoreboard players set #mbQkN mb 0
+execute if score #mbQk mb matches 3 run return 0
 execute if score #mbCam mb matches 1 run return 0
 scoreboard players operation #mbQkN mb += #qk opt
 execute unless score #mbQkN mb matches 100.. run return 0

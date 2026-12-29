@@ -22,7 +22,6 @@ BAL_HID = 'rlk_bal_hid'                             # 맞지 않아도 퍼펙트
 ARENA_M = '@e[type=minecraft:marker,tag=rlk_mb_arena,limit=1]'
 AT = 'at @s rotated as @s rotated ~ 0'              # 몸의 발밑, 보는 쪽으로 (^왼 ^위 ^앞)
 TURN = f'function rlk:mboss/mv/turn {{max:{api.TURN}}}'
-BEAT_ON, BEAT_OFF = 'scoreboard players set #btRun tmp 0', 'scoreboard players set #btRun tmp 1'          # 퍼펙트 패링의 멈춤(이어 치는 동안에는 없다). 퍼펙트 닷지의 느린 화면은 이것과 상관없다
 PURPLE = 0xE9A0FF                                   # 막을 수 없는 공격의 윤곽선 (홍련의 보라와 같은 색)
 CM = lambda b: int(round(b * 100))                  # noqa: E731  칸 -> 1/100칸 (거리의 점수 #d 의 단위)
 
@@ -343,6 +342,22 @@ def snd3(name, at=None):
 
 # --------------------------------------------------------------------------------------------------------------------- 타격
 SHAPE = {'sector': L.hz_sector, 'disc': L.hz_disc, 'line': L.hz_line, 'band': L.hz_line, **{k: L.hz_disc for k in ('fly', 'rift', 'wave')}}          # 던진 칼 · 소용돌이의 팔 · 검기는 플레이어의 자리에 놓는 원이다
+
+
+HELD = f'1..{api.HOLD}'            # 박자가 멎어 있는 틱의 #wt(훅이 틱의 처음에 하나 줄인다)
+WAIT = iff('#wt', '1..', add('#wt', -1))
+
+
+def stand(res=None):
+    """북의 마디와 사라지는 박자에서 박의 다음 틱에: 이 틱 뒤로 api.HOLD 틱 동안 패턴과 리그가 멎는다. 퍼펙트 패링은 세계가 그만큼 멎으므로(player/def/beat/p/clock) 막든 맞든 비었든 박과 박 사이의 진짜 틱이 같다.
+    res = 그 타의 결과가 든 점수: 퍼펙트 패링(3)과 퍼펙트 닷지(5)는 세계가 이미 멎었다"""
+    go = sset('#wt', api.HOLD + 1)
+    return gate(f'unless score {res} {OBJ} matches 3 unless score {res} {OBJ} matches 5', go) if res else go
+
+
+def held(*rig):
+    """훅의 뒤쪽: 멎어 있는 틱에는 리그가 돌지 않고 난이도의 빠르기도 모으지 않는다(3). 멎기 바로 앞의 틱은 모으기만 한다(2): 두 번째 걸음이 멎은 동안을 먹지 않는다"""
+    return ['# 박자가 멎어 있는 틱에는 리그도 선다', iff('#wt', HELD, 'return run scoreboard players set #mbQk mb 3'), *rig, iff('#wt', api.HOLD + 1, 'scoreboard players set #mbQk mb 2')]
 
 
 def quick(rows):

@@ -5,7 +5,7 @@
 """
 from . import api, api2, api3, blink, drum
 from . import body as B
-from .lib import (OBJ, NS, PH, THIRD, BODY, L, BEAT_ON, CONSTS, IN_ARMOR, IN_FIVE, NEW_DIST, PROTECT, REST_NEW, CM, sset, add, sop, fn, iff, ret, gate, snd, fx_clear, fx_clocks, quick, rig2, rig3, either, at_body)
+from .lib import (OBJ, NS, PH, THIRD, BODY, L, CONSTS, IN_ARMOR, IN_FIVE, NEW_DIST, PROTECT, REST_NEW, CM, sset, add, sop, fn, iff, ret, gate, snd, fx_clear, fx_clocks, quick, rig2, rig3, either, at_body)
 from .out import STORY
 import help_lib as H
 
@@ -37,7 +37,7 @@ def hooks(W):
         'function rlk:mboss/body', f'execute as {BODY} at @s run {fn("core/setup")}', 'function rlk:mboss/bars_off'])
     w('core/setup', [
         '# 새 몸(@s, at 그 자리)', 'scoreboard players set #mbNpOwn mb 1', f'tag @s add {api.BODY_TAG}', fn('init'), fn('core/vars'), api.rig('init'), api.rig('spawn')])
-    w('core/vars', ['# 싸움의 점수를 처음으로', *[sset(k, 0) for k in zero()], sset('#d', 100), NEW_DIST, sset('#res', -1), sset('#mv', REST_NEW), BEAT_ON])
+    w('core/vars', ['# 싸움의 점수를 처음으로', *[sset(k, 0) for k in zero()], sset('#d', 100), NEW_DIST, sset('#res', -1), sset('#mv', REST_NEW)])
     w('intro_tick', [
         '# 등장: 창을 바로 잡는 20틱(@s = 몸, #mbT = 1 부터)', '# 입장 장면(rlk:story/e)이 도는 동안에는 등장이 시작되지 않는다: 몸과 시각은 장면이 갖는다', 'execute if score #stOn st matches 1 run scoreboard players set #mbT mb 0',
         'execute if score #stOn st matches 1 run return run ' + api.rig('tick'), 'execute if score #mbT mb matches 1 run ' + fn('core/intro/begin'),
@@ -76,7 +76,7 @@ def leave(W):
     """싸움이 끝날 때와 팩을 걷을 때. 저장소에 적은 이름을 모두 지우므로 다른 함수를 다 쓴 뒤에 부른다."""
     w = W.w
     kills = [f'kill @e[tag={t}]' for t in ALL_TAGS]
-    clear = [BEAT_ON, fn('p2/still'), f'schedule clear {NS}core/over', 'scoreboard players set #mbNpOwn mb 0', 'scoreboard players set #mbBalOff mb 0', 'kill @e[type=minecraft:marker,tag=rlk_mb_hz]', fn('proj/clear'), api.ghost('clear'), fn('ghost2/clear'), fn('ghost3/clear'), rig3('arm/clear'), fx_clear(), *fx_clocks()]
+    clear = [fn('p2/still'), f'schedule clear {NS}core/over', 'scoreboard players set #mbNpOwn mb 0', 'scoreboard players set #mbBalOff mb 0', 'kill @e[type=minecraft:marker,tag=rlk_mb_hz]', fn('proj/clear'), api.ghost('clear'), fn('ghost2/clear'), fn('ghost3/clear'), rig3('arm/clear'), fx_clear(), *fx_clocks()]
     drop = [f'data remove storage {api.STORE} {k}' for k in W.stores()]
     body = lambda c: f'execute as {BODY} at @s run {c}' if c else ''      # noqa: E731
     w('cleanup', ['# 싸움이 끝났다(부른 쪽이 누구든, 여러 번 불러도 같다): 라이덴의 것을 하나도 남기지 않는다', *clear, *[body(r('kill')) for r in (api.rig, rig2, rig3)], *kills,
@@ -99,7 +99,7 @@ def fight(W):
         ret('#opn', '1..', fn('core/opn/tick')), fn('ai/rest')])
     w('core/pat/tick', ['# 도는 패턴의 한 틱(@s = 몸): #pt = 이 틱에 보일 클립의 틱', add('#pt'),
                         *[ret('#pat', p.tid, fn(f'p/{p.key}/tick')) for p in api.PATTERNS], fn('core/pat/off')])
-    w('core/pat/off', ['# 패턴을 놓는다(제 끝이든 끊김이든): 퍼펙트의 멈춤이 다시 켜지고 날의 번개가 꺼진다', BEAT_ON, *[sset(k, 0) for k in ('#pat', '#pt', '#left')], iff('#ph', f'..{PH["p1"]}', api.volt('off')), iff('#ph', SECOND, fn('p2/volts_off')), iff('#ph', THIRD, fn('p3/volts_off'))])
+    w('core/pat/off', ['# 패턴을 놓는다(제 끝이든 끊김이든): 날의 번개가 꺼진다', *[sset(k, 0) for k in ('#pat', '#pt', '#left', '#wt')], iff('#ph', f'..{PH["p1"]}', api.volt('off')), iff('#ph', SECOND, fn('p2/volts_off')), iff('#ph', THIRD, fn('p3/volts_off'))])
     w('core/pat/end', ['# 패턴이 끝까지 갔다(@s = 몸): 쉬거나 번개로 물러난다', fn('core/pat/off'), fn('ai/rest_new'), fn('ai/leave')])
     w('core/pat/cut', [
         '# 하던 것을 이 자리에서 끊는다(@s = 몸). 끊기는 길은 모두 여기를 지난다: 오지 않을 타격의 판정과 표식, 날아가던 것, 순간이동, 효과를 이 틱에 치운다. 하던 것이 없어도 된다',

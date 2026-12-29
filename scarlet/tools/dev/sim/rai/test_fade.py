@@ -19,8 +19,8 @@ def hung(q): return sorted({x['pt'] for x in q.pat if x['hng']})
 def cuts(q): return [e['n'] for e in q.of('hand')]
 def last_of(q): return q.rows[-1]
 def length(q):
-    """판의 처음부터 다음 판의 처음까지의 틱(멈춘 틱을 뺀다)"""
-    return q.rows[(q.past or 1) - 1]['t'] - q.t0 - sum(x['hold'] > 0 for x in q.rows[:q.past or 0])
+    """판의 처음부터 다음 판의 처음까지의 틱(세계가 멈춘 틱과 그녀가 스스로 멎은 틱을 뺀다)"""
+    return q.rows[(q.past or 1) - 1]['t'] - q.t0 - sum(x['hold'] > 0 or 1 <= x['wt'] <= 5 for x in q.rows[:q.past or 0])
 
 
 # ===================================================================================================== 다섯 판
@@ -30,7 +30,7 @@ def rounds():
         k = f'fade{n}'; d = D3[k]; q = w.round(n, perfect3(k)); hs = list(d['hits'])
         with group(f'{n}번째 판을 다 막는다'):
             ck(f'{k}: 타격 {hs}, 모두 퍼펙트', q.hits == hs and q.tiers == [3] * len(hs) and not any(q.lost), (q.hits, q.tiers, q.lost)); ck(f'{k}: 별은 {d["stars"]} 틱에만', tuple(q.ticks('star')) == d['stars'], q.ticks('star')); ck(f'{k}: 체력은 {LEFT[n]} 로 시작한다', q.rows[0]['mhp'] == LEFT[n], q.rows[0]['mhp']); ck(f'{k}: 빈틈도 순간이동도 없다', not any(x['opn'] or x['gone'] for x in q.pat), [x['pt'] for x in q.pat if x['opn'] or x['gone']])
-            v = volts3(q, k); ck(f'{k}: 벨 손의 번개가 8틱 앞에 튄다(VOLT3)', not [x for x in v if x[0] == 'v_h' and v[x][1] == 'high'], dict(list(v.items())[:6])); lk = {t for h, x in zip(hs, API3.HITS3[k]) for t in range(h - x.lock + 1, h + 1)}; tn = {t for t in q.turned() if t in lk}; ck(f'{k}: 겨눔을 잠근 뒤에는 돌지 않는다', not tn, tn); on = {x['pt']: x['on'] for x in q.pat if not x['hold']}; ck(f'{k}: 멈춤의 스위치는 마지막 타까지 0', not [t for t, v_ in on.items() if 1 < t < hs[-1] - 1 and v_] and all(v_ for t, v_ in on.items() if t > hs[-1]), {t: v_ for t, v_ in on.items() if (1 < t < hs[-1] - 1) == bool(v_)})
+            v = volts3(q, k); ck(f'{k}: 벨 손의 번개가 8틱 앞에 튄다(VOLT3)', not [x for x in v if x[0] == 'v_h' and v[x][1] == 'high'], dict(list(v.items())[:6])); lk = {t for h, x in zip(hs, API3.HITS3[k]) for t in range(h - x.lock + 1, h + 1)}; tn = {t for t in q.turned() if t in lk}; ck(f'{k}: 겨눔을 잠근 뒤에는 돌지 않는다', not tn, tn); stand = Counter(x['pt'] for x in q.pat if 1 <= x['wt'] <= 5); ck(f'{k}: 빈 박 뒤에는 막은 박만큼 멎는다', stand == {h + 1: 5 for h in API3.BEATS[:-1] if h not in hs}, stand)
             if n < 5:
                 h = hung(q); ck(f'{k}: 손은 {DROOP[0]}틱부터 늘어져 있다가 베인 틱에 떨어진다', h and h[0] in (DROOP[0], DROOP[0] + 1) and h[-1] <= 67, h); ck(f'{k}: 떨어지는 손은 {FELL[n - 1]}, 한 번', cuts(q) == [f'{FELL[n - 1]}/off'], cuts(q)); ck(f'{k}: 잘리는 그림과 소리가 하나씩', len(q.of('fx3', 'cut')) == len(q.of('snd', 'p3/cut')) == 1, (len(q.of('fx3', 'cut')), len(q.of('snd', 'p3/cut')))); z = last_of(q); ck(f'{k}: 떨어진 손의 수 {n}, 체력 {LEFT[n] - HP2}', (z['hnd'], z['mhp']) == (n, LEFT[n] - HP2), (z['hnd'], z['mhp']))
                 ln = length(q); ck(f'{k}: 다음 판은 {NEXT}틱부터, {n + 1}번째 판', q.next == (PH['fade'], f'fade{n + 1}') and abs(ln - NEXT) <= 1, (q.next, ln))
@@ -41,7 +41,7 @@ def rounds():
         k = KEY3.get(w.sc('#pat')); pt = w.sc('#pt') + 1; w.face(); f = k in FADES and pt + 1 in D3[k]['hits']
         if w.sc('#hng') == 1 and w.sc('#btHold', 'cb') != 1: strike(w)
         if w.tick(f=f)['ph'] == PH['bare']: done_ = w.s.t; break
-    hold = sum(x['hold'] > 0 for x in w.rows[r0:]); ck('다섯 판을 이어서 다 막으면 22초쯤에 빈손이 된다', done_ and 20 <= (done_ - t0 - hold) / 20 <= 25 and seqf(w.rows[r0:]) == list(FADES), (done_ and (done_ - t0) / 20, hold, seqf(w.rows[r0:]))); note(f'사라지는 박자를 한 번에 다 하면 {((done_ or t0) - t0) / 20:.1f}초(멈춘 틱 {hold})'); w.errors()
+    hold = sum(x['hold'] > 0 or 1 <= x['wt'] <= 5 for x in w.rows[r0:]); ck('다섯 판을 이어서 다 막으면 22초쯤에 빈손이 된다', done_ and 20 <= (done_ - t0 - hold) / 20 <= 25 and seqf(w.rows[r0:]) == list(FADES), (done_ and (done_ - t0) / 20, hold, seqf(w.rows[r0:]))); note(f'사라지는 박자를 한 번에 다 하면 {((done_ or t0) - t0) / 20:.1f}초(멎은 틱 {hold})'); w.errors()
 
 
 # ===================================================================================================== 놓친 판
@@ -104,7 +104,7 @@ def tries():
     w = World3(light=True)
     for n in range(1, 6):
         w.fade(n); w.lock(False); r0 = len(w.rows); say = f'{n}번째 판을 열두 번 놓쳐도'
-        for _ in range(NEXT * 12): w.face(); w.P('curHealth', HPMAX); w.sc('#kd', 'sk') and w.fn('player/kd/up'); w.tick()
+        for _ in range((NEXT + 4 * STOP) * 12): w.face(); w.P('curHealth', HPMAX); w.sc('#kd', 'sk') and w.fn('player/kd/up'); w.tick()
         rs = w.rows[r0:]; sq = seqf(rs); ck(f'{say} 같은 판만 다시 온다', set(sq) == {f'fade{n}'} and 11 <= len(sq) <= 13, sq); idle = max((len(list(g)) for z, g in itertools.groupby(x['pat'] == 0 for x in rs) if z), default=0); ck(f'{say} 판과 판이 {NEXT}틱마다 바로 이어진다', idle <= 1, idle); ck(f'{say} 체력도 떨어진 손도 그대로', {(x['mhp'], x['hnd'], x['ph']) for x in rs} == {(LEFT[n], n - 1, PH['fade'])}, sorted({(x['mhp'], x['hnd'], x['ph']) for x in rs}))
         if n < 5: w.until(lambda: w.sc('#pat') == D3[f'fade{n}']['tid'] and w.sc('#pt') <= 2, 120, '판이 다시 오지 않는다'); q = w.round(n, perfect3(f'fade{n}'), fresh=False); ck(f'{say} 다음에 해내면 다음 판으로 간다', q.next == (PH['fade'], f'fade{n + 1}') and last_of(q)['hnd'] == n, (q.next, last_of(q)['hnd']))
     w.errors()
@@ -131,9 +131,9 @@ def tapping():
                     q = w.round(n, {**{g + late: 'F' for g in gap}, **{h - early: 'F' for h in hs}})
                     if q.hits != hs or not made(q, n): bad[f'빈 박 +{late}, 진짜 박 -{early}'] = (q.hits, q.tiers)
                 ck(f'{k}: 다섯 박을 모두 눌러도 판을 해낸다', not bad, bad)
-    w = World3(); real = {t: 'F' for t in D3['fade2']['hits'][:3]}; got = [hung(w.round(2, {**real, **{t: 'F' for t in more}, 54: 'F'})) != [] for more in ((46,), (43, 47), (40, 43, 46))]; ck('빈 박의 앞뒤로 한 번에서 세 번 누른 F 는 다음 박에 아무 값도 치르지 않는다', got == [True, True, True], got); w.errors()
-    w = World3(pace=True); mash = lambda n, step, first: w.round(n, {t: 'F' for t in range(first, 57, step)}); got = {(n, step): sum(made(mash(n, step, f), n) for f in range(8, 8 + step)) / step for n in (2, 4, 5) for step in (2, 3, 4, 5)}          # noqa: E731
-    ck('쉬지 않고 누르는 F(두 틱 ~ 다섯 틱마다)로는 넷째 판을 해내지 못하고, 다섯째 판은 넷에 하나, 둘째 판도 늘 해내지는 못한다', not any(v for (n, _), v in got.items() if n == 4) and all(v <= .25 for (n, _), v in got.items() if n == 5) and all(v < .7 for v in got.values()), got); note(f'(판, 누르는 간격): 해낸 비율 {got}'); w.errors()
+    w = World3(); real = {t: 'F' for t in D3['fade2']['hits'][:3]}; got = [hung(w.round(2, {**real, **{t: 'F' for t in more}, 54: 'F'})) != [] for more in ((46,), (43, 47), (40, 43, 46))]; ck('빈 박의 앞뒤로 한 번이나 두 번 누른 F 는 다음 박에 아무 값도 치르지 않고, 세 번 잇달아 두드리면(기억한 F 까지 헛누름이 둘이다) 다음 박의 F 가 약하게만 막는다', got == [True, True, False], got); w.errors()
+    w = World3(pace=True); mash = lambda n, step, first: w.round(n, {}, act=lambda pt: {'f': w.s.t % step == first}); got = {(n, step): sum(made(mash(n, step, f), n) for f in range(step)) / step for n in (2, 4, 5) for step in (2, 3, 4, 5)}          # noqa: E731
+    ck('쉬지 않고 누르는 F(세계의 두 틱 ~ 다섯 틱마다)로는 넷째 판을 해내지 못하고, 다섯째 판은 넷에 하나, 둘째 판도 늘 해내지는 못한다', not any(v for (n, _), v in got.items() if n == 4) and all(v <= .25 for (n, _), v in got.items() if n == 5) and all(v < .7 for v in got.values()), got); note(f'(판, 누르는 간격): 해낸 비율 {got}'); w.errors()
 
 
 def inv():
@@ -175,7 +175,7 @@ def bare():
         for _ in range(400):
             if w.body is None: break
             w.face(); w.tick()
-        ck(f'{name}: 끝까지 가서 아무것도 남지 않는다', w.body is None and not w.left() and not w.scheds() and not loose(w) and w.state()['on'] == 1, (w.body is not None, w.left(), w.scheds()[:3]))
+        ck(f'{name}: 끝까지 가서 아무것도 남지 않는다', w.body is None and not w.left() and not w.scheds() and not loose(w) and not w.state()['wt'], (w.body is not None, w.left(), w.scheds()[:3]))
     w.back(sn); w.shift(0); e0 = len(w.ev); w.cast(4, burst=True, ticks=90); ev = w.ev[e0:]; hits = [e['t'] for e in ev if e['k'] == 'dealt' and e['skill']]; over = next((x['t'] for x in w.rows if x['ph'] == PH['over'] and x['t'] >= ev[0]['t']), None)
     ck('템페스트로 끝내면 첫 검광이 아니라 마지막 큰 베기가 끝낸다', len(hits) > 3 and over and hits[-1] <= over <= hits[-1] + 1 and hits[-1] - hits[0] > 25, (hits, over))
     w.errors()
@@ -205,7 +205,7 @@ def end():
         ev, rs = w.ev[e0:], [x for x in w.rows[r0:] if x['pos'] is not None]; st = [e['n'] for e in ev if e['k'] == 'story']; pl = [e['n'] for e in ev if e['k'] == 'play']; ck(f'{name}: 마지막 한 칼 뒤 {t}틱에 끝난다', 60 <= t < 400, (t, pl)); ck(f'{name}: 끝나는 길', ('flow/door/won' in st and st.count('flow/door/won') == 1) if bs else (w.body is None and 'flow/door/won' not in st), st); j = [e['pt'] for e in ev if e['k'] == 'judge']; ck(f'{name}: 끝난 뒤에는 치지 않는다, 플레이어의 체력도 그대로', not j and w.P('curHealth') == hit, (j, hit, w.P('curHealth')))
         inv_ = [x['inv'] for x in rs[3:]]; ck(f'{name}: 끝나는 동안 라이덴은 더 맞지 않는다', all(inv_), (len(inv_), inv_.count(False))); z = next((x for x in rs[len(rs) // 2:] if x['vis']), rs[-1]); ck(f'{name}: 플레이어를 보고 있고 화면 안이다', abs(wrap(yaw_to(z['pos'], z['at']) - z['yaw'])) < 25 and not seen_at((z['pos'][0], 201.8, z['pos'][1]), z['at'], z['cam']), (round(wrap(yaw_to(z['pos'], z['at']) - z['yaw'])), seen_at((z['pos'][0], 201.8, z['pos'][1]), z['at'], z['cam']))); note(f'{name}: 마지막 한 칼 뒤 {t}틱; 클립 {pl}; 이야기 {st}')
         if bs: w.fn('mboss/cleanup'); w.sc('#flBs', 'fl', 0)
-        w.run(3); ck(f'{name}: 남는 것이 없다', w.body is None and not w.left() and not w.scheds() and not [e for e in w.s.ents if e.alive and any(x.startswith('rlk_rd_') for x in e.tags)] and w.state()['on'] == 1, (w.left(), w.scheds()[:3], w.state()['on'])); w.errors(f'{name}: 모의기가 모르는 명령 · 없는 함수')
+        w.run(3); ck(f'{name}: 남는 것이 없다', w.body is None and not w.left() and not w.scheds() and not [e for e in w.s.ents if e.alive and any(x.startswith('rlk_rd_') for x in e.tags)] and not w.state()['wt'], (w.left(), w.scheds()[:3], w.state()['wt'])); w.errors(f'{name}: 모의기가 모르는 명령 · 없는 함수')
     for at in (20, 55):          # 무릎을 꿇는 동안과, 화면이 벌써 어두워지는 동안의 /reload: 검은 화면은 한 번만 덮이고 한 번만 끝난다
         w = World3(); [w.s.cache.__setitem__(f'rlk:flow/door/{x}', []) for x in ('fade', 'won')]; w.round(5, perfect3('fade5'), after=40); w.sc('#flBs', 'fl', 1); w.sc('#mbTest', 'mb', 0); e0 = len(w.ev); BASIC(w)
         w.until(lambda: w.sc('#at') >= at and w.sc('#ph') == PH['over'], 200); cut_reload(w)

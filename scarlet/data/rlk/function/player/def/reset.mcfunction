@@ -6,6 +6,8 @@ scoreboard players set @s parLk -1000000
 scoreboard players set #parN cb 0
 scoreboard players set #parM cb 0
 scoreboard players set #parX cb 0
+scoreboard players set #parF cb 0
+scoreboard players set #parB cb 0
 scoreboard players set @s parHit -1000000
 scoreboard players set @s dgAt -1000000
 scoreboard players set @s dgRw -1000000

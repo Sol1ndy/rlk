@@ -6,7 +6,7 @@
 """
 from . import api, blink
 from .body import within
-from .lib import OBJ, CY, CLIPS, AVATAR, PLAYER, BEAT_OFF, BESIDE, WIDE, REST_NEW, TURN, AT, CM, sset, add, sop, fn, iff, ret, gate, fx, landings, num, volt_ticks
+from .lib import OBJ, CY, CLIPS, AVATAR, PLAYER, BESIDE, WIDE, REST_NEW, TURN, AT, CM, sset, add, sop, fn, iff, ret, gate, fx, landings, num, volt_ticks
 from .react import tail, cid
 
 TIDS = {k: [api.TID[x] for x in api.FAMILY.get(k, (k,))] for k in api.OUT}          # 고를 때 하나로 세는 것끼리
@@ -146,8 +146,7 @@ def starting(w):
     for p in api.PATTERNS:
         w(f'core/start/{p.key}', [
             f'# 패턴 {p.tid} {p.name}(@s = 몸): {p.clip} 을 튼다', add('#an') if p.key in api.FAMILY['ankle'] else None,
-            '# 이어 치는 동안에는 퍼펙트 패링의 멈춤을 끈다. 마지막 타의 틱에 다시 켠다' if p.tempo else None,
-            BEAT_OFF if p.tempo else None, api.play(p.clip), fn(f'p/{p.key}/start')])
+            api.play(p.clip), fn(f'p/{p.key}/start')])
 
 
 # ------------------------------------------------------------------------------------------------------------- 물러나기

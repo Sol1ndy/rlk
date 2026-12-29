@@ -7,7 +7,7 @@
 import math
 
 from . import api, api3, p1, p3
-from .lib import CY, ARENA_M, AVATAR, PLAYER, BEAT_ON, CLIPS, PB, PURPLE, TURN, fn, iff, gate, num, here, rig3
+from .lib import CY, ARENA_M, AVATAR, PLAYER, CLIPS, PB, PURPLE, TURN, fn, iff, gate, num, here, rig3
 
 R, SHOW = api3.RIFT3, api3.RIFT3['open'] + api3.RIFT3['shut']
 ROOT = {'a1': (-0.12, 3.15, -0.6), 'a2': (-0.44, 2.17, -0.6), 'a3': (0.56, 2.38, -0.6)}          # 검은 팔이 원판에서 나오는 자리: 여기서 제 소용돌이로 곧게 들어간다
@@ -74,7 +74,6 @@ def blow(pb, W, evs, i, h, t):
         W.w(f'p/{pb.key}/along', ['# 두 손바닥 가운데 하나라도 경기장 밖에서 나오게 되면(@s = 몸) 둘 다 경기장의 끝을 따라 양옆에서 나온다',
                                   *[f'execute as {x.mark} at @s facing entity {ARENA_M} feet rotated ~{a} 0 run tp @s ~ ~ ~ ~ ~' for x, a in zip(holes, (90, -90))]])
         pb.at(evs[f'v{i}'], [gate(x.at, api.fx('star_v')) for x in holes], rig3('outline', c=PURPLE, t=p1.SIGNS))
-        pb.at(t, BEAT_ON)
         pb.before(t + 1, iff('#res', '0..2', gate(p1.clash(1.3), fn('fx/snd/p3/strike_palm'))))
         return
     hand = R['by'][h.event]
@@ -82,7 +81,5 @@ def blow(pb, W, evs, i, h, t):
     pb.at(o, f'execute {here(R["own"][hand])} rotated ~{-round(math.degrees(math.atan2(x, z)))} {-round(math.degrees(math.atan2(y, math.hypot(x, z))))} run {fn("fx/p3/vortex")} {{t:{BACK[hand]}}}')
     pb.at(evs[f's{i}'], [gate(one.at, c) for c in (api.STAR, api.STAR_SND)])
     p1.trail(pb, h.event)
-    if h.event == R['pull']:
-        pb.at(t, BEAT_ON)          # 퍼펙트로 막으면 이 타가 마지막이다: 큰 금빛과 멈춤 뒤에 끌려 나온다
     pb.before(t + 1, iff('#res', '1..3', fn(f'p/{pb.key}/met/{i}')))
     p1.met(pb, W, i, 0, i == 3, p3.STRUCK, f'at {AVATAR} rotated as {one.mark} rotated ~ 0 positioned ^ ^1.3 ^{num(p1.MET)}')

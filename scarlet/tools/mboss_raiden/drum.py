@@ -8,11 +8,11 @@ import math
 
 from . import api, api2
 from .body import within
-from .lib import OBJ, CY, PLAYER, sset, add, sop, fn, iff, ret, gate, put, call, num, snd2, rig2, play2, sunk, spot
+from .lib import OBJ, CY, PLAYER, sset, add, sop, fn, iff, ret, gate, put, call, num, snd2, rig2, play2, sunk, spot, stand
 from .p1 import MET, clash
 from .react import tail
 
-SCORES = {'#chf': '이 틱에 깎은 양 가운데 한도에 걸리지 않는 것(실드 브레이커 · 듀얼 브레이커)'}
+SCORES = {'#chf': '이 틱에 깎은 양 가운데 한도에 걸리지 않는 것(실드 브레이커 · 듀얼 브레이커)', '#wt': '박자가 멎어 있을 남은 틱(lib.stand): 북의 마디에서 퍼펙트가 아닌 타 뒤, 사라지는 박자의 빈 박 뒤'}
 TIDS = f'{api2.PAT2[api2.DRUMS[0]].tid}..{api2.PAT2[api2.DRUMS[-1]].tid}'          # 북의 마디의 번호
 TOP = spot('p2_idle', 0, 'top', (0.0, 4.3, -0.9))        # 맨 위의 북(몸에서 본 자리)
 TAG = f'{api.TAG}dr'                                     # 번개가 돌아갈 북의 자리에 서는 표식(p/<키>/r 이 만들고 p/<키>/home 이 지운다)
@@ -93,7 +93,7 @@ def result(W, key, i, t, y):
     w(f'p/{key}/r/{i}', [
         f'# {name}: {i}째 타의 결과(@s = 몸, 타격 다음 틱). 맞춰 막았으면 북이 {api2.SHARE[key]} 찢어진다. 너무 일찍 누른 막기(1)는 번개를 돌려보내지 못한다. 표식은 이 틱에 북이 있는 자리에 서서 카메라 쪽으로 당겨진다(drum/fore). 터뜨린 번개는 끊기(core/pat/cut) 뒤에 그린다',
         *([f'# 이 북은 마지막 타에서야 터진다: 그 앞에서 다 깎이면 {full - 1} 에서 기다리고, 마지막 타는 놓쳤어도 터뜨린다'] if held else []), fn('core/ev'), sop('#t5', '=', '#res'), iff('#t5', in_time, put(top, mark())), iff('#t5', in_time, fn('drum/fore')), iff('#t5', in_time, add('#dp', api2.SHARE[key])), *held, fn('drum/torn') if held and last else iff('#t5', in_time, fn('drum/torn')), iff('#t5', '1..3', fn(f'p/{key}/met/{i}')), iff('#t5', in_time, fn(f'p/{key}/home/{i}')),
-        iff('#pat', 0, 'return 1'), 'return fail'])
+        iff('#pat', 0, 'return 1'), *(() if last else ('# 퍼펙트가 아니면 갑주가 스스로 그만큼 멎는다: 다음 타는 막든 맞든 들은 박에 온다', stand('#t5'))), 'return fail'])
     far = lambda d: math.dist(fore(top, d), (0.0, y, d - MET))      # noqa: E731   아바타가 d 칸에 있을 때 부딪친 자리에서 표식까지
     lines = []
     for a, b in zip((0, *BANDS), (*BANDS, None)):

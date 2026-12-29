@@ -10,7 +10,6 @@ execute if score #rdfS tmp matches 1 run summon minecraft:item_display ~ ~ ~ {Ta
 execute if score #rdfS tmp matches 1 run summon minecraft:item_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_sw","rlk_rd_f3","rlk_rd_fv","rlk_rd_b75","rlk_room","rlk_mb_aux"],billboard:"fixed",item_display:"none",brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,transformation:{translation:[-0.3992f,1.8728f,3.9009f],left_rotation:[-0.5727f,0.672f,0.3939f,-0.2554f],scale:[0.7132f,0.7132f,0.7132f],right_rotation:[0f,0f,0f,1f]},item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"rlk:mboss_rd/edge"}},data:{w:2,n:{item:{count:2},data:{w:1,n:{item:{count:3},data:{w:1,n:{item:{count:4},data:{w:1,n:{data:{w:0}}}}}}}}}}
 execute rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b75] ~ ~ ~ ~ ~
 function rlk:boss/raiden/fx/e/p3/trail
-scoreboard players set #btRun tmp 0
 execute at @s rotated as @s rotated ~ 0 positioned ^-0.54 ^1.21 ^2.24 run function rlk:boss/raiden/fx/snd/zap_big
 execute at @s rotated as @s rotated ~ 0 positioned ^-0.54 ^0.95 ^2.24 run function rlk:boss/raiden/fx/p/arc {r:7}
 execute at @s rotated as @s rotated ~ 0 positioned ^-0.54 ^1.21 ^2.24 run function rlk:boss/raiden/fx/p/cut {a:-104}

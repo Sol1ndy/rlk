@@ -17,7 +17,7 @@ def move(w, back): w.walk(WALK) if back and w.body and w.sc('#kd', 'sk') != 1 an
 def film(w, key, back):
     """아무것도 막지 않고 패턴 하나를 지난다 -> (틱마다 담은 것 {서버 틱: 그 틱을 돌기 앞의 세계}, 타격이 판정되는 서버 틱들)"""
     w.ready(n=nth(key)); w.begin(key); n0 = len(w.ev); shots = {}
-    for i in range(190):
+    for i in w.span(190):          # 북의 박자의 멈춤은 세지 않는다
         w.P('curHealth', HPMAX); shots[w.s.t + 1] = w.snap(); move(w, back); w.tick()
         if w.sc('#pat') != D2[key]['tid'] and i > 20 and not w.shots(): break
     return shots, [e['t'] for e in w.ev[n0:] if e['k'] == 'judge']

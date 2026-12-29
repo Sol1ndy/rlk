@@ -10,4 +10,6 @@ execute if score #t5 rdm matches 2..3 run function rlk:boss/raiden/drum/torn
 execute if score #t5 rdm matches 1..3 run function rlk:boss/raiden/p/drum5/met/4
 execute if score #t5 rdm matches 2..3 run function rlk:boss/raiden/p/drum5/home/4
 execute if score #pat rdm matches 0 run return 1
+# 퍼펙트가 아니면 갑주가 스스로 그만큼 멎는다: 다음 타는 막든 맞든 들은 박에 온다
+execute unless score #t5 rdm matches 3 unless score #t5 rdm matches 5 run scoreboard players set #wt rdm 6
 return fail

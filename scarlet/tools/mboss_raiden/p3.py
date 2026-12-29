@@ -7,7 +7,7 @@
 import math
 
 from . import api, api3, blink, p1
-from .lib import (OBJ, CY, L, AVATAR, PROTECT, BAL_HID, BEAT_ON, CLIPS, CM, NEW_DIST, PB, PURPLE, REST_NEW, SIGN_LOW, sset, add, sop, fn, iff, ret, gate, here, num, put, fx, snd, fx3, snd3, rig3, play3, quick, blade_at, have_track,
+from .lib import (OBJ, CY, L, AVATAR, PROTECT, BAL_HID, CLIPS, CM, NEW_DIST, PB, PURPLE, REST_NEW, SIGN_LOW, sset, add, sop, fn, iff, ret, gate, here, num, put, fx, snd, fx3, snd3, rig3, play3, quick, WAIT, HELD, held, blade_at, have_track,
                   spot, volt_ticks, at_body)
 from .out import OVER
 from .react import BURST, BURST_LOW, CANCEL, MULTI, STAGGER, cid, floor_ticks, tail
@@ -53,9 +53,9 @@ def close_dodges3():
 # --------------------------------------------------------------------------------------------------------------- 한 틱
 def frame(W):
     w = W.w
-    w('p3/hook', ['# 3페이즈의 한 틱(@s = 몸, tick)', ret('#ph', OVER, fn('end/tick')), fn('p3/tick'), '# 빈손에 닿은 마지막 한 칼: 이 틱에 첫 리그로 바뀌었다', ret('#ph', OVER, api.rig('tick')),
+    w('p3/hook', ['# 3페이즈의 한 틱(@s = 몸, tick)', ret('#ph', OVER, fn('end/tick')), WAIT, fn('p3/tick'), '# 빈손에 닿은 마지막 한 칼: 이 틱에 첫 리그로 바뀌었다', ret('#ph', OVER, api.rig('tick')),
                    '# 순간이동하는 동안에는 몸이 지금 있는 자리에서: 부른 자리는 옮기기 전의 것이라, 옮긴 틱에 조금이라도 돌면 리그만 옛 자리로 돌아가 거기 남는다',
-                   *at_body(rig3('tick')), *quick(close_dodges3())])
+                   *held(*at_body(rig3('tick')), *quick(close_dodges3()))])
     w('p3/tick', [
         '# 싸움의 한 틱(@s = 몸)', add('#clk'), f'execute if score #mbFloorHit mb matches 1 run {fn("p3/floor_hit")}', iff('#skc', 1, fn('p3/skc')), iff('#hitn', 1, fn('p3/hits')), iff('#ph', OVER, 'return 0'),
         *[iff(k, '1..', add(k, -1)) for k in ('#rdy', '#kdRe', '#gr3', '#fvw')], iff('#bk', '1..', fn('p3/blink')), fn('p3/state'),
@@ -66,7 +66,7 @@ def frame(W):
         '# 할 일 하나(@s = 몸): 욕심의 대답, 붙잡은 칼, 넉다운, 패턴, 빈틈, 판과 판의 사이, 쉼', ret('#tu', 2, fn('ai3/turn')), ret('#cgt', 1, fn('p3/caught')), ret('#kd', '1..', fn('core/kd/tick')), ret('#pat', '1..', fn('p3/pat')),
         ret('#opn', '1..', fn('p3/opn/tick')), ret('#ph', f'{FADE}..', fn('fade/state')), fn('ai3/rest')])
     tens = sorted({t // 10 for t in TID.values()})
-    w('p3/pat', ['# 도는 패턴의 한 틱(@s = 몸): #pt = 이 틱에 보일 클립의 틱', add('#pt'), *[ret('#pat', f'{n}0..{n}9', fn(f'p3/pat/{n}')) for n in tens], fn('core/pat/off')])
+    w('p3/pat', ['# 도는 패턴의 한 틱(@s = 몸): #pt = 이 틱에 보일 클립의 틱. 사라지는 박자가 멎어 있는 틱에는 그대로 선다(lib.stand)', iff('#wt', HELD, 'return 0'), add('#pt'), *[ret('#pat', f'{n}0..{n}9', fn(f'p3/pat/{n}')) for n in tens], fn('core/pat/off')])
     for n in tens:
         w(f'p3/pat/{n}', [f'# {n}0번대의 패턴(@s = 몸)', *[ret('#pat', t, fn(f'p/p3_{k}/tick')) for k, t in TID.items() if t // 10 == n], fn('core/pat/off')])
     w('p3/end', ['# 패턴이 빈틈 없이 끝까지 갔다(@s = 몸): 쉬거나 번개로 물러난다', fn('core/pat/off'), fn('ai3/rest_new'), fn('ai3/leave')])
@@ -95,7 +95,7 @@ def begin(W):
         '# 3페이즈의 싸움이 시작된다(@s = 몸). 갑주가 벗겨진 틱(out/bare)과 시험이 부른다: 다섯 손이 하나씩 자루에서 떨어진다', f'execute unless score #ph {OBJ} matches {OUT} run return 0', sset('#ph', FIGHT), *[sset(k, 0) for k in ZERO],
         '# 체력은 60 %, 균형의 줄이 돌아온다', fn('core/floor'), f'scoreboard players operation @s mhpC = #floor {OBJ}', *[f'scoreboard players set @s {k} {v}' for k, v in (('balMax', api3.PIPS3), ('bal', api3.PIPS3), ('balT', 0), ('balF', 0))],
         'scoreboard players set #mbBalOff mb 0', *[f'tag @s remove {t}' for t in (PROTECT, BAL_HID, 'rlk_bal_pend')], f'tag @s add {api.BODY_TAG}', 'function rlk:bal/ui/draw', fn('p3/floor'), 'scoreboard players set #mbFloorHit mb 0',
-        '# 앞 페이즈를 끝낸 타격은 불꽃을 껐다(combat/apply 의 #spk): 여기서 다시 켠다', 'scoreboard players set #spk tmp 1', NEW_DIST, sset('#mv', REST_NEW), fn('core/ev0'), BEAT_ON,
+        '# 앞 페이즈를 끝낸 타격은 불꽃을 껐다(combat/apply 의 #spk): 여기서 다시 켠다', 'scoreboard players set #spk tmp 1', NEW_DIST, sset('#mv', REST_NEW), fn('core/ev0'),
         sset('#rdy', LET), sset('#rec', LET), *tail('p3_ready'), play3('p3_ready'), volt_ticks('p3_ready').get(0), 'function rlk:mboss/music/stop', L.music(1), 'scoreboard players set #mbBarOff mb 0'])
     w('p3/level', ['# #t2 = 최대 체력의 #t 천분율(@s = 몸)', sop('#t2', '=', '@s', 'mhpM'), sop('#t2', '*=', '#t'), sop('#t2', '/=', '#c1000')])
     five, fade = (api3.MARK[k] for k in ('five', 'fade'))
@@ -285,8 +285,6 @@ def strike(pb, W, i, h, t, d=AHEAD, a=ASIDE):
         purple(pb, evs[f'v{i}'], spot(clip, evs[f'v{i}'], palm, (1.9, 2.4, 0.6)))
     pb.at(t - p1.CUE_SWING, snd3('palm' if palm else 'swing_big' if big else 'swing', spot(clip, t - p1.CUE_SWING, palm) if palm else p1.shaft(clip, t - p1.CUE_SWING, 0.3)))
     p1.trail(pb, h.event)
-    if last and pb.p.tempo:
-        pb.at(t, BEAT_ON)
     pb.at(t - 1, p1.lay(pb.key, h))
     x, y, z = at = p1.crossing(clip, t, d - 0.1, palm)
     pb.at(t, snd('zap_big' if big else 'zap', at), fx('arc', (x, max(min(y, p1.ARC_TOP), y - p1.ARC_DROP), z), False, r=p1.ARC))
@@ -488,7 +486,7 @@ def burst(pb, W, e, h, t):
     x, _y, z = spot(pb.clip, plant, 'tip', (0.0, 0.0, 0.6))
     pb.at(plant, fx('stuck', (x, 0.0, z)), snd('stuck', (x, 0.0, z)), fx('thud', (x, 0.0, z), r=9))
     pb.at(t - 1, *p1.lay(pb.key, h, where=f'at {LOCK} rotated as @s rotated ~ 0', kbdir=2))
-    pb.at(t, BEAT_ON, f'execute at {LOCK} run {fn("fx/p3/star")}', f'execute at {LOCK} run {fn("fx/snd/p3/star")}')
+    pb.at(t, f'execute at {LOCK} run {fn("fx/p3/star")}', f'execute at {LOCK} run {fn("fx/snd/p3/star")}')
     pb.before(t + 1, fn('core/ev'))
     outcome(pb, t + 1)
     pb.at(t + 2, f'kill {LOCK}')

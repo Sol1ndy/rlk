@@ -6,7 +6,7 @@
 """
 from . import api, api3, blink, p2, p3
 from .ai import OUT_FROM, STILL, walking
-from .lib import OBJ, BEAT_OFF, CM, NEW_DIST, REST_NEW, TURN, sset, add, sop, fn, iff, ret, play3, volt_ticks
+from .lib import OBJ, CM, NEW_DIST, REST_NEW, TURN, sset, add, sop, fn, iff, ret, play3, volt_ticks
 from .p3 import FIGHT, TID, TURN6
 from .react import cid, tail
 
@@ -87,7 +87,7 @@ def starting(w):
     for p in api3.PATTERNS3:
         w(f'core/start/p3_{p.key}', [
             f'# 패턴 {p.tid} {p.name}(@s = 몸): {p.clip} 을 튼다', sset('#lf', p.tid) if p.tid in weighed else '', [add('#hdn'), sset('#hdl', turn[p.key])] if p.key in turn else '', 'function rlk:mboss/music/stop' if api3.MUSIC3.get(p.key) == 'stop' else '',
-            '# 이어 치는 동안에는 퍼펙트 패링의 멈춤을 끈다. 마지막 타의 틱에 다시 켠다' if p.tempo else '', BEAT_OFF if p.tempo else '', play3(p.clip), fn(f'p/p3_{p.key}/start')])
+            play3(p.clip), fn(f'p/p3_{p.key}/start')])
 
 
 # ------------------------------------------------------------------------------------------------------------- 물러나기

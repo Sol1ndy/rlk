@@ -1,5 +1,4 @@
 # 싸움이 끝났다(부른 쪽이 누구든, 여러 번 불러도 같다): 라이덴의 것을 하나도 남기지 않는다
-scoreboard players set #btRun tmp 0
 function rlk:boss/raiden/p2/still
 schedule clear rlk:boss/raiden/core/over
 scoreboard players set #mbNpOwn mb 0

@@ -1,5 +1,4 @@
 # 패턴 17 사라졌다가 옆에서 세 번: 60틱
-scoreboard players set #btRun tmp 0
 execute unless score #dk rdm matches 1..4 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t61] ~ ~ ~ ~ ~
 execute if score #dk rdm matches 1 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t61] ~ ~-0.1 ~ ~ ~
 execute if score #dk rdm matches 2 rotated ~ 0 run tp @e[type=minecraft:text_display,tag=rlk_rd_t61] ~ ~-0.2 ~ ~ ~

@@ -1,6 +1,7 @@
 # 패턴 14 북 4: 152틱
-scoreboard players set #mbQkN mb 35
-scoreboard players operation #mbQkN mb += #qk opt
-execute if score #mbQk mb matches 1 run scoreboard players operation #mbQkN mb += #qk opt
-execute at @e[type=minecraft:marker,tag=rlk_rd_p_drum4,scores={mbHzT=..1},limit=1] run function rlk:boss/raiden/fx/p/bolt
-execute at @e[type=minecraft:marker,tag=rlk_rd_p_drum4,scores={mbHzT=..1},limit=1] run function rlk:boss/raiden/fx/snd/zap_big
+scoreboard players set #rdfS tmp 0
+execute facing entity @e[tag=rlk_body,limit=1] feet rotated ~ 0 positioned ^ ^ ^10 rotated as @a[tag=player,limit=1] rotated ~90 0 positioned ^ ^ ^10 if entity @s[distance=..14.142] run scoreboard players set #rdfS tmp 1
+execute if score #rdfS tmp matches 0 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t154","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:74b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-1.7991f,1.7428f,3.4939f],left_rotation:[-0.1556f,-0.0862f,-0.3076f,0.9348f],scale:[0.4373f,0.3281f,1f],right_rotation:[0f,0f,0f,1f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:158}}}
+execute if score #rdfS tmp matches 1 run summon minecraft:text_display ~ ~ ~ {Tags:["rlk_rd_fx","rlk_rd_tr","rlk_rd_new","rlk_rd_t154","rlk_room","rlk_mb_aux"],billboard:"fixed",background:0,shadow:0b,see_through:0b,line_width:1000,text_opacity:74b,brightness:{sky:15,block:15},view_range:2f,shadow_radius:0f,teleport_duration:0,interpolation_duration:0,text:"",transformation:{translation:[-1.7991f,1.7428f,3.4939f],left_rotation:[-0.3573f,-0.0164f,-0.319f,0.8777f],scale:[0.4373f,0.3281f,1f],right_rotation:[0f,0f,0f,1f]},data:{a:{text:{text:"",extra:[{text:"",font:"rlk:mboss_rd_p2",color:"white"}]},start_interpolation:0,interpolation_duration:4,text_opacity:26b,PortalCooldown:158}}}
+function rlk:boss/raiden/fx/e/tr
+function rlk:boss/raiden/rig2/volt/v_r/high

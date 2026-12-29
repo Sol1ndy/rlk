@@ -3,12 +3,13 @@
     python3 -B test_quick3.py <팩> [normal] [extreme] [beats] [free]          normal:pass,star 처럼 패턴을 고를 수 있다
 
 normal · extreme  패턴마다 표의 틱으로 한 번, 그 난이도의 빠르기로 한 번 막고 피한다: 같은 패턴의 틱에 같은 타, 걸린 틱의 비, 한 틱에 두 걸음까지, 감춰진 동안에는 한 걸음이고 그동안 모이는 것도 한 걸음까지, 같은 빈틈, 다치지 않음
-beats             사라지는 박자의 다섯 판: 박 하나는 언제나 같은 틱 수로 흐른다. 비어 있는 박도 셈에 들어, 하나를 건너뛰면 꼭 두 배, 셋을 건너뛰면 꼭 네 배다(다 막을 때와 하나도 안 막을 때, 난이도마다)
+beats             사라지는 박자의 다섯 판: 박 하나는 언제나 같은 틱 수로 흐른다. 비어 있는 박도 셈에 들어, 하나를 건너뛰면 꼭 두 배, 셋을 건너뛰면 꼭 네 배다(다 막을 때와 하나도 안 막을 때, 난이도마다). 막은 타 뒤에는 세계가, 놓친 타와 빈 박 뒤에는 그녀가 다섯 틱 멎는다
 free              풀어 놓은 싸움(극한): 쉬는 틱에는 한 걸음, 감춰진 채로는 두 걸음을 딛지 않는다"""
+from collections import Counter
 from lib3 import *  # noqa: F401,F403
 PARTS, ONLY = parts(('normal', 'extreme', 'beats', 'free'))
 QK = {0: 10, 1: 10, 2: 10, 3: 21, 4: 10}
-PULSE = {10: 8, 21: 7}          # 표의 아홉 틱 = 박 하나의 세계 틱: 9 / 1.1 = 8.2, 9 / 1.21 = 7.4
+PULSE = {10: 13, 21: 12}          # 표의 아홉 틱 = 박 하나의 세계 틱: 9 / 1.1 = 8.2, 9 / 1.21 = 7.4 에 멎는 다섯 틱을 더한 것
 TWO_S = 12          # 닷지로만 피하는 것 둘의 사이가 표의 틱으로 이만큼이면 난이도의 빠르기로 돌아도 닷지가 다시 된다: 3페이즈에는 더 가까운 것이 없다
 KEYS = [k for k in RUN3 if k != 'caught']
 def keys(all_=KEYS): return [k for k in all_ if ONLY is None or k in ONLY]
@@ -65,8 +66,8 @@ def beats():
             if ONLY and f'fade{n}' not in ONLY: continue
             key = f'fade{n}'; d = D3[key]; want = [(b - a) // 9 * q for a, b in zip(d['hits'], d['hits'][1:])]
             for name, guard in (('다 막는다', True), ('하나도 안 막는다', False)):
-                w.fade(n); t0 = w.s.t - w.sc('#pt'); r = w.round(n, act=hand(w, key, guard), cut=66 if guard else None, fresh=False); hold = sorted(x['t'] for x in r.rows if x['hold']); real = lambda t: t - sum(h <= t for h in hold)          # noqa: E731
-                blow = [real(e['t']) for e in r.judged]; gap = [b - a for a, b in zip(blow, blow[1:])]; ck(f'{LV[lv]} {key}, {name}: 타와 타 사이 {want}틱(박 하나에 {q}틱)', r.hits == list(d['hits']) and gap == want, (r.hits, gap)); ck(f'{LV[lv]} {key}, {name}: 안쪽의 타에 멈춤이 없다', bool(r.judged) and not [h for h in hold if h < r.judged[-1]['t']], hold[:4]); two = [b['pt'] for a, b in zip(r.pat, r.pat[1:]) if b['pt'] - a['pt'] > 2]; ck(f'{LV[lv]} {key}, {name}: 한 틱에 두 걸음까지', not two, two)
+                w.fade(n); t0 = w.s.t - w.sc('#pt'); r = w.round(n, act=hand(w, key, guard), cut=66 if guard else None, fresh=False)
+                blow = [e['t'] for e in r.judged]; gap = [b - a for a, b in zip(blow, blow[1:])]; ck(f'{LV[lv]} {key}, {name}: 타와 타 사이 {want}틱(박 하나에 {q}틱)', r.hits == list(d['hits']) and gap == want, (r.hits, gap)); stand = Counter(x['pt'] for x in r.pat if 1 <= x['wt'] <= 5); held = Counter(x['pt'] for x in r.pat if x['hold']); ck(f'{LV[lv]} {key}, {name}: 마지막 박 앞의 박마다 다섯 틱 멎는다', stand == {h + 1: 5 for h in API3.BEATS[:-1] if not guard or h not in d['hits']} and held == ({h: 5 for h in d['hits']} if guard else {}), (stand, held)); two = [b['pt'] for a, b in zip(r.pat, r.pat[1:]) if b['pt'] - a['pt'] > 2]; ck(f'{LV[lv]} {key}, {name}: 한 틱에 두 걸음까지', not two, two)
                 if guard: ck(f'{LV[lv]} {key}: 다 막으면 {"다음 판" if n < 5 else "p3_last"}으로 간다', r.next == (PH['fade'], f'fade{n + 1}') if n < 5 else 'p3_last' in r.plays, (r.next, r.tiers, r.plays))
             said.append(f'{key} 첫 타까지 {blow[0] - t0 if blow else "-"}, 사이 {gap}')
         note(f'{LV[lv]}: ' + ' · '.join(said)); w.errors(f'{LV[lv]}: 모의기가 모르는 명령 · 없는 함수')

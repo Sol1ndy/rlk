@@ -1,5 +1,5 @@
 """test_dodge.py [<pack>] [way keys walls loose walk table numbers parry]: 퍼펙트 닷지가 가는 쪽 · 거리 · 동작(player/dodge/way · away · speed4 · speed5 · drift, char/motion/beat/dodge). 팩은 읽기만 한다.
-numbers = 대미지 숫자가 어디에도 없다 / parry = 퍼펙트 패링 소리의 크기(12-24f 의 0.7배), 이어 치는 공격 안에서의 작은 빛.
+numbers = 대미지 숫자가 어디에도 없다 / parry = 퍼펙트 패링 소리의 크기(12-24f 의 0.7배), 빛과 멈춤의 차례, 던진 것을 막았을 때.
 아바타가 있는 세계다: 카메라(플레이어)와 몸(rlk_av)이 따로 있고, 아바타의 Motion 과 땅의 마찰(0.6 x 0.91)은 여기서 센다."""
 import sys, math, itertools
 from full import *
@@ -133,21 +133,21 @@ if 'parry' in PARTS:
     ck('the 18 layers of a perfect parry: each 0.7 of the volume of 12-24f, nothing above it', all(len(got[n]) == len(V[n]) and all(e.endswith(k) and abs(v - w) < 1e-9 for (e, v), (k, w) in zip(got[n], V[n])) for n in V), got)
     FILE = {'block.anvil.land': .5, 'item.trident.hit_ground': .9, 'entity.iron_golem.damage': .8, 'block.chain.break': .5}; g = lambda *ns: sum(min(1, v * FILE.get(e.split(':')[-1], 1)) for n in ns for e, v in lay(n)); a = (g('p1_at'), g('p2_at'), g(*V), g('p3_star'))
     ck('... still the fullest of the three tiers (the sum of the layers\' gains, and the loudest tick against tier 2)', a[0] < a[1] < a[2] and a[3] > a[1], [round(x, 2) for x in a])
-    def light(on):
-        """one perfect parry from the blow to the end of its beat: the functions of the light and the sound by tick, the cards made at tick 0, the ticks the world stood still"""
-        b = H.body_of(s); seen, held = {}, 0; _call('rlk:player/def/beat/end', C0); s.setsc('#btRun', 'tmp', 1 - on)
+    def light(dist=2.4):
+        """one perfect parry of a blow by a body so far away from the blow to the end of its beat: the functions of the light and the sound by tick, the cards made at tick 0, the ticks the world stood still"""
+        b = H.body_of(s); seen, held = {}, 0; _call('rlk:player/def/beat/end', C0)
         for e in s.ents: e.tags.discard('rlk_hc_atk')
-        b.tags.add('rlk_hc_atk'); b.pos = (AT[0], AT[1], AT[2] - 2.4); av.pos = pl.pos = AT; n0 = {x.id for x in s.ents}
+        b.tags.add('rlk_hc_atk'); b.pos = (AT[0], AT[1], AT[2] - dist); av.pos = pl.pos = AT; n0 = {x.id for x in s.ents}
         def spy(f, c, m=None):
             n = 'picture' if f == 'rlk:view/post/parry' else f.split('/')[-1]
-            if n in ('p3_at', 'p3_boom', 'p3_star', 'p3_shatter', 'p3_bolt', 'p_light', 'p_light_s', 'picture', 'light', 'rock_on'): seen.setdefault(n, []).append(s.sc('#btA', 'cb'))
+            if n in ('p3_at', 'p3_boom', 'p3_star', 'p3_shatter', 'p3_bolt', 'p_light', 'picture', 'light', 'rock_on'): seen.setdefault(n, []).append(s.sc('#btA', 'cb'))
             return _call(f, c, m)
         s.call = spy; _call('rlk:player/def/par3_go', Ctx(pl, (AT[0], AT[1] + 1.6, AT[2]), tuple(pl.rot))); cards = sorted({t for x in s.ents if x.id not in n0 for t in x.tags if t.startswith('rlk_cb_k_')})
         while s.sc('#btK', 'cb'): s.t += 1; _call('rlk:player/def/beat/clock', C0); held += s.sc('#btHold', 'cb') or 0
-        s.call = _call; r = seen, cards, held, s.sc('#btK', 'cb'); _call('rlk:player/def/beat/end', C0); s.setsc('#btRun', 'tmp', 0); [setattr(x, 'alive', False) for x in s.ents if x.id not in n0]; s.ents[:] = [x for x in s.ents if x.id in n0]; return r
-    cam = s.sc('#mbCam', 'mb'); s.setsc('#mbCam', 'mb', 0); full, small = light(1), light(0); s.setsc('#mbCam', 'mb', cam)          # a beat ends at once under a cutscene's camera
+        s.call = _call; r = seen, cards, held, s.sc('#btK', 'cb'); _call('rlk:player/def/beat/end', C0); [setattr(x, 'alive', False) for x in s.ents if x.id not in n0]; s.ents[:] = [x for x in s.ents if x.id in n0]; return r
+    cam = s.sc('#mbCam', 'mb'); s.setsc('#mbCam', 'mb', 0); full, far = light(), light(12); s.setsc('#mbCam', 'mb', cam)          # a beat ends at once under a cutscene's camera
     ck('a perfect parry: bar, star, sparks, picture effect and floor light, bell and rock at 2, burst at 6, lightning at 6..15, the world stands for five ticks', all(k in full[0] for k in ('p3_at', 'p_light', 'picture', 'light')) and full[0].get('p3_star') == [2] and full[0].get('rock_on') == [2]
        and full[0].get('p3_shatter') == [6] and full[0].get('p3_bolt') == [*range(6, 16)] and full[1] == ['rlk_cb_k_bar', 'rlk_cb_k_sparks', 'rlk_cb_k_star'] and full[2:] == (5, 0), full)
-    ck('... inside a run of quick blows (#btRun 1) only the small star, the grains and the clash; the world goes on', set(small[0]) == {'p3_at', 'p_light_s'} and small[1] == ['rlk_cb_k_grains', 'rlk_cb_k_starlet'] and small[2:] == (0, 0), small)
+    ck('... of a thrown lance (her body 12 blocks away): the same light, sound and hold, only she does not rock back', far == ({k: v for k, v in full[0].items() if k != 'rock_on'}, *full[1:]), far)
 bad = {k: v for k, v in s.errors.items() if k[0] not in ('rlk:view/lead', 'rlk:view/halt')}; ck('no command failed', not bad, bad)
 print(f'{sum(OK)}/{len(OK)} ok (a perfect dodge up to {s.sc("#dgPW", "tmp")} ticks after the press)'); sys.exit(0 if all(OK) else 1)

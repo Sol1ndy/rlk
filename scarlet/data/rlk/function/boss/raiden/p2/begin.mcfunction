@@ -35,7 +35,6 @@ scoreboard players set #rec rdm 20
 scoreboard players set #mv rdm -1
 scoreboard players set #dc rdm -2
 function rlk:boss/raiden/core/ev0
-scoreboard players set #btRun tmp 0
 # 체력바는 다음 틱의 mboss/bars 가 띄운다: 여기서 바로 띄우면 한 틱 동안 1페이즈의 그림(균형 줄)이 보인다
 scoreboard players set #mbBarOff mb 0
 function rlk:boss/raiden/p2/look

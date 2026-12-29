@@ -2,6 +2,8 @@
 execute if score #pt rdm matches 21 run function rlk:boss/raiden/core/ev
 execute if score #pt rdm matches 21 if score #res rdm matches 1..3 run function rlk:boss/raiden/p/p3_fade2/met/1
 execute if score #pt rdm matches 21 if score #res rdm matches 2..3 run scoreboard players add #rok rdm 1
+execute if score #pt rdm matches 21 unless score #res rdm matches 3 unless score #res rdm matches 5 run scoreboard players set #wt rdm 6
+execute if score #pt rdm matches 21 run scoreboard players set #parF cb 0
 execute if score #pt rdm matches 23 run scoreboard players set #left rdm 6
 execute if score #pt rdm matches 21.. run function rlk:mboss/mv/turn {max:18}
 execute if score #pt rdm matches ..19 run function rlk:boss/raiden/core/rim/lunge

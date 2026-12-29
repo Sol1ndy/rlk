@@ -1,4 +1,5 @@
 # 도는 패턴의 한 틱(@s = 몸): #pt = 이 틱에 보일 클립의 틱
+execute if score #wt rdm matches 1..5 run return run function rlk:boss/raiden/p2/stand
 scoreboard players add #pt rdm 1
 execute if score #pat rdm matches 11 run return run function rlk:boss/raiden/p/drum1/tick
 execute if score #pat rdm matches 12 run return run function rlk:boss/raiden/p/drum2/tick

@@ -56,7 +56,6 @@ scoreboard players set #spk tmp 1
 scoreboard players set #dc rdm -2
 scoreboard players set #mv rdm -1
 function rlk:boss/raiden/core/ev0
-scoreboard players set #btRun tmp 0
 scoreboard players set #rdy rdm 38
 scoreboard players set #rec rdm 38
 scoreboard players set #stg rdm 40

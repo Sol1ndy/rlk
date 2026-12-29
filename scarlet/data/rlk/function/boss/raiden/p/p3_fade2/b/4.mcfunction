@@ -3,6 +3,8 @@ execute if score #pt rdm matches 32 run scoreboard players set #left rdm 6
 execute if score #pt rdm matches 39 run function rlk:boss/raiden/core/ev
 execute if score #pt rdm matches 39 if score #res rdm matches 1..3 run function rlk:boss/raiden/p/p3_fade2/met/3
 execute if score #pt rdm matches 39 if score #res rdm matches 2..3 run scoreboard players add #rok rdm 1
+execute if score #pt rdm matches 39 unless score #res rdm matches 3 unless score #res rdm matches 5 run scoreboard players set #wt rdm 6
+execute if score #pt rdm matches 39 run scoreboard players set #parF cb 0
 execute if score #pt rdm matches ..33 run function rlk:mboss/mv/turn {max:18}
 execute if score #pt rdm matches 39 run function rlk:mboss/mv/turn {max:18}
 execute if score #pt rdm matches ..33 run function rlk:boss/raiden/core/rim/last

@@ -1,4 +1,6 @@
-# VP beat: a held tick of the perfect parry / dodge beat (player/def/beat/clock) - nothing below runs, the request stays
+# VP beat: a held tick of the perfect parry / dodge beat (player/def/beat/clock) - nothing below runs, the request stays.
+# Only the clock of the music goes on: the sound does not stop, and the track would begin again too late
+execute if score #btHold cb matches 1 if score #mbMusPh mb matches 1.. run function rlk:mboss/music/tick
 execute if score #btHold cb matches 1 run return 0
 # From rlk:tick, only while #mbLive mb is 1 (set by start_go and mboss/reload, cleared by cleanup_fight and
 # here), so outside a fight the server never scans for boss entities. No body any more (killed: death_finish, /kill,

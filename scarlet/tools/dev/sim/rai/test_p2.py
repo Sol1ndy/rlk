@@ -2,7 +2,7 @@
 
     python3 -B test_p2.py <팩> [부분[:패턴,…] …]
 
-still   가만히 서서 다 맞는다: 북소리 · 타격의 틱 · 판정의 모양 · 세기 · 밀어냄 · 별 · 번개 · 멈춤의 스위치 · 미끄러짐과 도는 것 · 체력과 균형은 그대로
+still   가만히 서서 다 맞는다: 북소리 · 타격의 틱 · 판정의 모양 · 세기 · 밀어냄 · 별 · 번개 · 북의 마디에서 서 있는 틱 · 미끄러짐과 도는 것 · 체력과 균형은 그대로
 parry   다 퍼펙트로 막는다: 마디 하나에 북 하나, 번개가 북으로 간다 · 사이의 패턴은 빈틈 34틱과 퍼펙트마다 50
 held    F 를 꾹 누르고 있다: 막기는 한 번뿐이다 · 첫 타에 맞춰 눌렀으면 그 타만 막는다
 tiers   누르는 때마다: 2단계부터만 북을 찢는다, 난이도 넷          taps    들려준 마디를 따라 F 를 누른 사람도 타마다 퍼펙트다(그 F 는 연타로 세지 않는다: drum/free)
@@ -73,8 +73,7 @@ def glide(r, key, d):
     lock = {t for h, x in zip(d['hits'], hs) for t in range(h - x.lock + 1, h + 1)}; ck(f'{key}: 겨눔을 잠근 뒤 타격까지 돌지 않는다', not [t for t in tn if t in lock], {t: a for t, a in tn.items() if t in lock}); q = {t: (f[t - 1], f[t]) for t in f if t in lock and t - 1 in f and abs(f[t]) > abs(f[t - 1]) + EPS}; ck(f'{key}: 자리를 잠근 뒤에는 더 빨라지지 않는다', not q, q)
     still = {t for a, b in API2.STILL2.get(API2.PAT2[key].clip, ()) for t in range(a + 1, b + 1)}; mv = {t: m for t, m in r.moved().items() if t in still}; ck(f'{key}: 서 있어야 하는 틱에 움직이지 않는다', not mv, mv)
     if key in DRUM or key == 'spears': come = [(a, b) for a, b, m in API2.MOVE2[key] if m == 'come']; back = {t: a for t, a in f.items() if a < -.02 and any(x <= t <= y for x, y in come)}; ck(f'{key}: 북을 듣는 동안에는 물러나지 않는다', not back, back)
-    if d['tempo']: on = {x['pt']: x['on'] for x in r.pat if not x['hold']}; bad = {t: v for t, v in on.items() if v != int(t >= d['hits'][-1])}; ck(f'{key}: 멈춤의 스위치는 마지막 타의 틱까지 0', set(bad) <= {0, d['hits'][-1], d['hits'][-1] - 1}, bad)
-    else: ck(f'{key}: 멈춤의 스위치는 늘 1', all(x['on'] == 1 for x in r.pat), [x['pt'] for x in r.pat if x['on'] != 1])
+    want = [h + 1 for h, t in zip(d['hits'][:-1], r.tiers) if t != 3 for _ in range(STOP)] if key in DRUM else []; ck(f'{key}: 퍼펙트가 아닌 북의 타 뒤에는 갑주가 {STOP}틱 서 있는다(마지막 타는 빼고). 다른 패턴은 서지 않는다', stood(r) == want, (stood(r), want))
 
 
 # ===================================================================================================== 가만히
@@ -132,7 +131,7 @@ def parry():
             ck(f'{key}: 막을 것 {guard}번은 다 퍼펙트, 피할 것 {n - guard}번은 닷지, 피해 0', len(js) == n and sum(e['parT'] == 3 for e in js) == guard and not any(e['v'] for e in r.of('lose')), ([(e['pt'], e['parT'], e['dodged'], e['src']) for e in js], [e['v'] for e in r.of('lose')])); common(w, r, key)
             last = [e['t'] for e in js][-1] if js else 0; fz = freezes(r)
             stop = [t for t in fz if not any(0 <= t - e['t'] <= SAFE_T and e['pdg'] for e in js)]          # 퍼펙트 닷지의 느린 화면은 멈춤과 다른 것이다
-            if d['tempo']: ck(f'{key}: 막은 멈춤은 마지막 타에서 한 번만', len(stop) == 1 and stop[0] >= last, (stop, fz, last))
+            ck(f'{key}: 퍼펙트로 막은 타마다(창도) 세계가 멎는다', [t - 1 for t in stop] == [e['t'] for e in js if e['parT'] == 3], (stop, fz, [e['t'] for e in js]))
             z = [x for x in r.rows if x['ph'] in (PH['p2'], PH['out'])][-1]          # 다섯째 북이면 그 뒤로 싸움이 끝난다
             if key in DRUM:
                 k, s = nth(key), d['share']; got = [x for x in r.torn()]; want = [min(1000, s * i) for i in range(1, len(d['hits']) + 1)]; seen = [dp for pt, dk, dp, _ in got if dk == k]
@@ -179,10 +178,10 @@ def tiers():
             sn = w.snap(); got, dp, lost = [], [], []
             for lead in range(13):
                 w.back(sn); n = len(w.ev); was = 0          # was: 앞의 타를 막아 이미 찢은 몫
-                for _ in range(16):
-                    w.face(); pt = w.sc('#pt') + 1; was = w.sc('#dp') if pt <= h else was; w.tick(f=pt == h - lead)
+                for _ in w.span(16):          # 멎은 틱은 세지 않는다: 그 타의 결과까지, 다음 타보다는 먼저
+                    w.face(); pt = w.sc('#pt') + 1; was = w.sc('#dp') if pt <= h else was; w.tick(f=pt == h - lead and not w.standing())
                 j = [e for e in w.ev[n:] if e['k'] == 'judge' and e['pt'] == h]; l = [e['v'] for e in w.ev[n:] if e['k'] == 'lose' and e['pt'] == h]; got.append(j[0]['parT'] if j else None); dp.append(w.sc('#dp') - was); lost.append(l[0] if l else None)
-            ck(f'{key} · {LV[lv]}: 0 ~ 12틱 앞에 누르면 단계 {"".join(map(str, got))}: 2단계부터만 {d["share"]} 찢는다', None not in got and 3 in got and 2 in got and (1 in got or i and h - d['hits'][i - 1] <= sum(t >= 2 for t in got)) and dp == [d['share'] * (t >= 2) for t in got], (got, dp)); full_ = lose2(key, lv)[i]; cut = {3: 0, 2: full_ // 5, 1: full_ // 2, 0: full_}; ck(f'{key} · {LV[lv]}: 단계마다의 피해', all(b is not None and abs(b - cut[a]) <= 1 for a, b in zip(got, lost) if a is not None), (lost, cut))
+            ck(f'{key} · {LV[lv]}: 0 ~ 12틱 앞에 누르면 단계 {"".join(map(str, got))}: 2단계부터만 {d["share"]} 찢는다', None not in got and 3 in got and 2 in got and (1 in got or i and h - d['hits'][i - 1] - 1 <= sum(t >= 2 for t in got)) and dp == [d['share'] * (t >= 2) for t in got], (got, dp)); full_ = lose2(key, lv)[i]; cut = {3: 0, 2: full_ // 5, 1: full_ // 2, 0: full_}; ck(f'{key} · {LV[lv]}: 단계마다의 피해', all(b is not None and abs(b - cut[a]) <= 1 for a, b in zip(got, lost) if a is not None), (lost, cut))
         w.errors(f'{LV[lv]}: 모의기가 모르는 명령 · 없는 함수')
 
 
@@ -442,7 +441,8 @@ def walk():
     for key in keys():
         d = D2[key]; miss_, near, jerk, said = {}, {}, {}, []; lk = {t for h, x in zip(d['hits'], API2.HITS2[key]) for t in range(h - x.lock + 1, h + 1)}
         for name, f in ways.items():
-            r = w.play(key, move=f, after=2, wait=2, **(dict(z=MID[1] - 22) if name == '뒤로' else dict(z=MID[1] + 8) if name == '앞으로' and key in ('drum4', 'drum5') else {})); got = [e['pt'] for e in r.judged]; want = [h for h, k in zip(d['hits'], d['kind']) if k == 'F']          # 걸을 길이 경기장 안에 다 들어가게 뒤로는 북쪽 끝에서, 긴 북에서 앞으로는 남쪽에서 시작한다
+            late = lambda w, f=f: f(w) if w.sc('#pt') >= {'drum4': 30, 'drum5': 48}.get(key, 0) else w.face()          # noqa: E731   긴 북에서는 늦게 걷기 시작한다: 처음부터 걸으면 경기장의 가장자리를 넘는다
+            r = w.play(key, move=late, after=2, wait=2, **(dict(z=MID[1] - 22) if name == '뒤로' else dict(z=MID[1] + 20) if name == '앞으로' and key in ('drum3', 'drum4', 'drum5') else {})); got = [e['pt'] for e in r.judged]; want = [h for h, k in zip(d['hits'], d['kind']) if k == 'F']          # 걸을 길이 경기장 안에 다 들어가게 뒤로는 북쪽 끝에서, 긴 북에서 앞으로는 남쪽에서 시작한다
             if [h for h in got if h in want] != want: miss_[name] = got
             low = min(x['d'] for x in r.pat if not x['gone']); near.update({name: round(low, 2)} if low < API2.BODY_RULE - .03 else {}); st = r.steps(); q = [t for t, (a, _) in st.items() if a > API2.GLIDE_F + .3 or a < -API2.GLIDE_B - .3]; near.update({name + ' 빠르기': q[:4]} if q else {}); q = [t for t, (a, _) in st.items() if t - 1 in st and abs(a - st[t - 1][0]) > API2.GLIDE_A + .06]; jerk.update({name: [(t, st[t - 1][0], st[t][0]) for t in q[:4]]} if q else {}); q = [t for t, (a, _) in st.items() if t in lk and t - 1 in st and abs(a) > abs(st[t - 1][0]) + .06]; jerk.update({name + ' 잠근 뒤': [(t, st[t - 1][0], st[t][0]) for t in q[:4]]} if q else {}); said.append(f'{name} {fmt([(r.at(h) or r.last)["d"] for h in d["hits"]])}')
         ck(f'{key}: 걸어서는 막을 타에서 벗어나지 못한다', not miss_, miss_); ck(f'{key}: 다가가도 {API2.BODY_RULE}칸보다 가까워지지 않는다', not near, near); ck(f'{key}: 따라가면서도 빠르기는 한 틱에 {API2.GLIDE_A} 까지 바뀌고 자리를 잠근 뒤에는 더 빨라지지 않는다', not jerk, jerk); note(f'{key}: 타격할 때의 거리 ' + ' · '.join(said))

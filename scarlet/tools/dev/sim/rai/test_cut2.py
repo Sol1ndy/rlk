@@ -7,7 +7,7 @@ scene   60 % 의 장면 c 를 끊는다(나감 · 사망 · 그만두기 · 죽�
 hp      2페이즈로 갈 때 플레이어의 체력과 에너지가 그대로 이어진다: 들어가는 길마다, 난이도마다
 때 = drums 북의 마디 다섯 · fill 사이의 패턴 · blink 갑주째 감춰진 틱 · open 빈틈 · burst 터진 뒤 (다섯째 북이 터진 뒤는 test_cut3.py)
 
-끊은 다음 틱: 보이고(몸이 남는 길이면), 퍼펙트 패링의 멈춤이 켜져 있고, 판정 · 창 · 고리 · 허물 · 예약이 없다. 때마다 두 틱은 더 돌려 본다: 싸움이 남는 길이면 찢은 북이 그대로이고 음악이 돌아오고 다시 제대로 친다, 끝나는 길이면 다음 싸움이 처음 값으로 시작한다."""
+끊은 다음 틱: 보이고(몸이 남는 길이면), 박자가 멎어 있지 않고, 판정 · 창 · 고리 · 허물 · 예약이 없다. 때마다 두 틱은 더 돌려 본다: 싸움이 남는 길이면 찢은 북이 그대로이고 음악이 돌아오고 다시 제대로 친다, 끝나는 길이면 다음 싸움이 처음 값으로 시작한다."""
 from collections import Counter
 from lib2 import *  # noqa: F401,F403
 
@@ -55,7 +55,7 @@ def go(w, name):
         return
     w.tick()
     for _ in range(12):
-        if w.sc('#btHold', 'cb') == 0 or w.body is None: break
+        if w.sc('#btHold', 'cb') == 0: break          # 세계가 멎어 있으면 싸움의 끝도 풀리는 틱에 온다
         w.tick()
     if name == '사망': w.tick()          # 사망의 알림은 한 틱 늦게 모듈에 닿는다
 
@@ -76,7 +76,7 @@ def scores(w):
 def first_fight(w, limit=80):
     """지금 이 세계에서 라이덴의 싸움을 새로 시작한다 -> (싸움의 첫 틱의 점수, 몸의 태그, 막대)"""
     w.P('dead', 0); w.P('curHealth', HPMAX); w.pl.tags.add('player'); w.put(MID[0], MID[1] + 22); w.start(); w.to_fight(limit); w.lock(False); r = w.rows[-1]
-    return scores(w), sorted(w.body.tags), (r['mhp'], r['bal'], r['ph'], r['vis'], r['on'])
+    return scores(w), sorted(w.body.tags), (r['mhp'], r['bal'], r['ph'], r['vis'], r['wt'])
 
 
 def fresh():
@@ -136,7 +136,7 @@ def way_part(part):
             else:
                 dk = r['dk']; c += works(w, dk + (when == 'burst' and r['pat'] != 0 and w.sc('#dk') > dk)); m = w.sc('#mbMusPh', 'mb'); c += [('음악', m, '바람', w.gale, w.sc('#dk'))] * (bool(m) != (w.sc('#dk') < 4) or w.gale != (w.sc('#dk') == 4)); x = quiet(w); c += x if x and not w.sc('#opn') else []
             if c: late[tag] = c
-        ck(f'{name} · {when}: {len(fs)}틱마다 끊어도 다음 틱에 보이고 · 멈춤이 켜져 있고 · 남은 것이 없다', fs and not bad, f'{len(bad)}곳: {dict(list(bad.items())[:5])}'); ck(f'{name} · {when}: ' + ('싸움이 끝나고 다음 싸움이 처음 값으로 시작한다' if name in ENDS else '찢은 북 그대로 다시 싸운다, 음악도 돌아온다'), fs and not late, dict(list(late.items())[:3]))
+        ck(f'{name} · {when}: {len(fs)}틱마다 끊어도 다음 틱에 보이고 · 멎어 있지 않고 · 남은 것이 없다', fs and not bad, f'{len(bad)}곳: {dict(list(bad.items())[:5])}'); ck(f'{name} · {when}: ' + ('싸움이 끝나고 다음 싸움이 처음 값으로 시작한다' if name in ENDS else '찢은 북 그대로 다시 싸운다, 음악도 돌아온다'), fs and not late, dict(list(late.items())[:3]))
     w.errors(f'{name}: 모의기가 모르는 명령 · 없는 함수')
 
 
@@ -146,7 +146,7 @@ def uninstall():
     for when in whens():
         for tag, r, sn in fr[when][::2]:
             w.back(sn); n += 1; w.fn('mboss/uninstall', C0); s = w.s; o = {x for _, x in s.scores if x.startswith('rd') and x != 'rd'}; st = [k for k in s.storage if k.startswith('rlk:rd') and s.storage[k]]
-            if o or ours(w) or st or w.scheds() or w.state()['on'] != 1 or w.gale: bad[when, tag] = (sorted(o), ours(w)[:4], st, w.scheds(), w.state()['on'], w.gale)
+            if o or ours(w) or st or w.scheds() or w.state()['wt'] or w.gale: bad[when, tag] = (sorted(o), ours(w)[:4], st, w.scheds(), w.state()['wt'], w.gale)
     ck(f'uninstall: {n}번 언제 지워도 점수판 · 태그 · 저장소 · 예약이 남지 않는다', n and not bad, (len(bad), dict(list(bad.items())[:4]))); w.errors()
 
 
@@ -162,7 +162,7 @@ def skill():
                 if hid:
                     if reel or z['dp']: q.append(('감춰졌는데 닿았다', z['dp'], len(reel)))
                 elif key in DRUM:
-                    if reel or z['pat'] != D2[key]['tid'] and r['pt'] < API2.CLIPS2[API2.PAT2[key].clip][0] - 3 or not z['dp']: q.append(('마디', z['pat'], z['dp'], len(reel)))
+                    if (reel or z['pat'] != D2[key]['tid']) and r['pt'] < API2.CLIPS2[API2.PAT2[key].clip][0] - 3 or not z['dp']: q.append(('마디', z['pat'], z['dp'], len(reel)))
                 elif not reel or z['pat'] or quiet(w): q.append(('끊기지 않는다', z['pat'], len(reel), quiet(w)))
                 if q: bad[r['pt'], sid] = q
         ck(f'{key}: {len(fr[::2])}틱마다 스킬을 맞혀도 {"마디가 이어지고 깎이기만 한다" if key in DRUM else "그 틱에 끊기고 남는 것이 없다(감춰진 동안에는 닿지 않는다)"}', fr and not bad, (len(bad), dict(list(bad.items())[:4])))
@@ -212,7 +212,7 @@ def next_():
         for _ in range(n): full.tick(s)
         b = w.body; skip = {'#clk', '#rec', '#ai_mv', '#ai_t', '#ai_sd'}; sc = {k[0]: v for k, v in s.scores.items() if k[1] == 'hr' and isinstance(k[0], str) and v is not None and k[0] not in skip}
         mb = {k: w.sc(k, 'mb') for k in FLAGS}
-        return dict(hr=sc, mb=mb, bar={k: w.sc(k, 'bu') for k in ('#buSub', '#buSubMax', '#buSubCol')}, brow='bal' in s.storage and s.storage['rlk:bal'].get('brow') if 'rlk:bal' in s.storage else None, on=w.state()['on'], bal=w.B('bal'), body=sorted(b.tags), parts=sorted(t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_hr_') and not t.startswith('rlk_hr_fx')), rd=[t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_rd_')])
+        return dict(hr=sc, mb=mb, bar={k: w.sc(k, 'bu') for k in ('#buSub', '#buSubMax', '#buSubCol')}, brow='bal' in s.storage and s.storage['rlk:bal'].get('brow') if 'rlk:bal' in s.storage else None, bal=w.B('bal'), body=sorted(b.tags), parts=sorted(t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_hr_') and not t.startswith('rlk_hr_fx')), rd=[t for e in s.ents if e.alive for t in e.tags if t.startswith('rlk_rd_')])
     w = World2(boss='scarlet', ready=False); w.fn('mboss/cleanup', C0); w.run(5); base = hers(w)          # 라이덴이 나온 적 없는 세계의 홍련
     for name, make in (('마디의 한가운데', lambda w: (w.ready(n=2), w.begin('drum3'), w.run(60))), ('갑주째 감춰진 틱', lambda w: (w.ready(n=1), w.begin('blinks'), w.run(5))), ('터진 북의 휘청', lambda w: (w.play('drum1', perfect2('drum1'), after=0, limit=100), w.run(4)))):
         w = World2(); make(w); w.fn('boss/test/abort'); w.run(40); got = hers(w); diff = {k: ({x: (base[k].get(x), got[k].get(x)) for x in set(base[k]) | set(got[k]) if base[k].get(x) != got[k].get(x)} if isinstance(base[k], dict) else (base[k], got[k])) for k in base if base[k] != got[k]}

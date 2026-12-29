@@ -13,21 +13,27 @@ PH = {**API.PH, **API2.PH2}; A2MACRO = tuple(API2.RIG2_MACRO)          # outline
 def _p(tid, hits, by, pct, stars, **k):
     """hits 타격의 틱 · by 무엇이(g 언월도, h 큰 손, b 벼락, c 두 손의 덮치기) · pct 최대 체력의 % · kind F 막는다, S 닷지로만 · stars 금빛 별의 틱 · again 같은 북이 세 번째 올 때의 별 · don 북을 치는 틱 · clack 북채를 맞부딪치는 틱 ·
     share 막은 타 하나의 몫 · gone 순간이동(사라짐, 보임) · throw 창을 던지는 틱 · rings 고리가 떠나는 틱 · signs 보라 별의 틱 · strong 넘어뜨리는 타 · op 마지막 타를 퍼펙트로 막았을 때의 빈틈"""
-    return {**dict(tid=tid, hits=hits, by=by, pct=pct, kind='F' * len(hits), stars=stars, again=stars, don=(), clack=(), gone=(), throw=(), rings=(), signs=(), strong=(), share=0, op=0, tempo=True), **k}
+    return {**dict(tid=tid, hits=hits, by=by, pct=pct, kind='F' * len(hits), stars=stars, again=stars, don=(), clack=(), gone=(), throw=(), rings=(), signs=(), strong=(), share=0, op=0), **k}
 
 
 D2 = {
-    'drum1': _p(11, (56, 68, 80), 'ggg', (6, 6, 7), (49, 61, 73), don=(8, 20, 32), share=340),
-    'drum2': _p(12, (65, 77, 86, 98), 'ghhg', (6, 5, 5, 7), (58, 70, 91), don=(8, 20, 29, 41), share=250),
-    'drum3': _p(13, (68, 78, 88, 98, 108), 'ghghg', (6, 5, 6, 5, 7), (61,), again=(61, 71, 81, 91, 101), don=(8, 18, 28, 38, 48), share=200),
-    'drum4': _p(14, (98, 110, 119, 131, 143, 152, 164), 'ghbghbg', (6, 5, 4, 6, 5, 4, 7), (91,), again=(91, 103, 124, 136, 157), don=(8, 20, 41, 53, 74), clack=(29, 62), share=150),
-    'drum5': _p(15, (101, 113, 124, 134, 143, 152, 161, 170), 'ghghbhhg', (6, 5, 6, 5, 4, 5, 5, 7), (94,), again=(94, 106, 117, 127), don=(8, 20, 31, 41, 59, 68, 77), clack=(50,), share=125),
+    'drum1': _p(11, (80, 92, 104), 'ggg', (6, 6, 7), (73, 85, 97), don=(8, 26, 44), share=340),
+    'drum2': _p(12, (79, 89, 94, 104), 'ghhg', (6, 5, 5, 7), (72, 82, 97), don=(8, 23, 34, 49), share=250),
+    'drum3': _p(13, (86, 94, 102, 110, 118), 'ghghg', (6, 5, 6, 5, 7), (79,), don=(8, 21, 34, 47, 60), share=200),
+    'drum4': _p(14, (120, 130, 135, 145, 155, 160, 170), 'ghbghbg', (6, 5, 4, 6, 5, 4, 7), (113,), again=(113, 123, 138, 148, 163), don=(8, 23, 49, 64, 90), clack=(34, 75), share=150),
+    'drum5': _p(15, (125, 135, 144, 152, 159, 165, 170, 175), 'ghghbhhg', (6, 5, 6, 5, 4, 5, 5, 7), (118,), again=(118, 128), don=(8, 23, 37, 50, 73, 84, 95), clack=(62,), share=125),
     'cuts': _p(16, (16, 25, 34, 45), 'gggg', (5, 5, 5, 8), (9, 38), op=34),
     'blinks': _p(17, (20, 40, 60), 'ggg', (7, 7, 10), (13, 33, 53), gone=((3, 8), (23, 28), (43, 48)), op=34),
     'spears': _p(18, (90,), 'g', (10,), (83,), throw=(26, 36, 46, 56, 66), gone=((2, 7), (73, 78)), strong=(90,), op=34),
     'clap': _p(20, (24, 40), 'cg', (8, 8), (33,), kind='SF', signs=(12,), op=34),
-    'rings': _p(21, (), '', (), (), rings=(20, 34), signs=(8, 22), tempo=False),
+    'rings': _p(21, (), '', (), (), rings=(20, 34), signs=(8, 22)),
 }
+# 박과 박 사이의 세계 틱(난이도의 빠르기 10 % · 21 %): 북소리로 들려주는 것도 치는 것도 이것이다. 퍼펙트 패링이 세계를 멈추는 다섯 틱까지 센다. 그리고 마지막 북소리에서 첫 타까지: 두 박 + 1(박에 꼭 맞춰 누른 F 가 늦지 않게)
+EVEN = {10: dict(drum1=(16, 16), drum2=(14, 10, 14), drum3=(12, 12, 12, 12), drum4=(14, 10, 14, 14, 10, 14), drum5=(14, 13, 12, 11, 10, 10, 10)), 21: dict(drum1=(15, 15), drum2=(13, 10, 13), drum3=(11, 11, 11, 11), drum4=(13, 10, 13, 13, 10, 13), drum5=(13, 12, 11, 11, 10, 10, 10))}
+REST = {10: dict(drum1=33, drum2=29, drum3=25, drum4=29, drum5=29), 21: dict(drum1=31, drum2=27, drum3=23, drum4=27, drum5=27)}
+HEARD = {12: 18, 10: 15, 9: 14, 8: 13, 7: 12, 6: 11, 5: 11}          # 표에서 치는 사이 -> 북소리의 사이(멎는 다섯 틱까지)
+STOP = 5          # 퍼펙트 패링에 세계가 멎는 틱. 북의 마디에서는 퍼펙트가 아닌 타 뒤에도 갑주가 그만큼 서 있는다(마지막 타는 빼고)
+def stood(r): return [x['pt'] for x in r.pat if 1 <= x['wt'] <= STOP]          # 박자가 멎어 있던 틱마다의 패턴의 틱
 ORDER = ('cuts', 'drum1', 'rings', 'drum2', 'blinks', 'drum3', 'clap', 'drum4', 'spears', 'drum5')          # 처음의 차례
 TEAR = dict(basic=30, perfect=50, beta=150, burst=300, shield=400, dual=500); HALF, BURST, REEL = 500, 40, 24          # 때려서 깎는 양 · 북 하나에서의 한도 · 터진 뒤의 휘청 · 스킬에 맞은 휘청
 SPEAR, WAVE = 4, 6          # 번개 창 하나 · 번개 고리 하나의 %
@@ -100,7 +106,7 @@ class World2(World):
 
     def state(self):
         g = self.sc; r = super().state()
-        r.update({k: g('#' + k) for k in ('dk', 'dp', 'dch', 'dtr', 'dst', 'fo', 'lf', 'gv', 'res', 'stg', 'rec')}, st=g('#stOn', 'st'), stt=g('#stT', 'st'), sub=g('#buSub', 'bu'), subm=g('#buSubMax', 'bu'), subc=g('#buSubCol', 'bu'), qk=g('#mbQk', 'mb'), qn=g('#mbQkN', 'mb'), spec='rlk_mb_camh' in self.pl.tags, on=int(g('#btRun', 'tmp') != 1 and g('#btOn', 'tmp') != 0)); return r
+        r.update({k: g('#' + k) for k in ('dk', 'dp', 'dch', 'dtr', 'dst', 'fo', 'lf', 'gv', 'res', 'stg', 'rec')}, st=g('#stOn', 'st'), stt=g('#stT', 'st'), sub=g('#buSub', 'bu'), subm=g('#buSubMax', 'bu'), subc=g('#buSubCol', 'bu'), qk=g('#mbQk', 'mb'), qn=g('#mbQkN', 'mb'), spec='rlk_mb_camh' in self.pl.tags, wt=g('#wt')); return r
 
     def count_lines(self):
         """lib.World.count_lines 와 같다: 둘째 리그와 그 허물의 줄도 뺀다"""
@@ -120,6 +126,10 @@ class World2(World):
         if r['pat'] != D2['rings']['tid']: self.wave = []
         else: f = way(r['yaw']); z = API2.RINGS2['rings']['at'][2]; self.wave += [[t, (r['pos'][0] + f[0] * z, r['pos'][1] + f[1] * z), False] for t in D2['rings']['rings'] if p0 < t <= r['pt']]
         return r
+
+    def standing(self):
+        """이번 틱에 갑주가 박자를 맞추느라 서 있는가: 패턴의 틱이 가지 않는다(#wt 는 이 틱의 처음에 하나 준다)"""
+        return 2 <= self.sc('#wt') <= STOP + 1
 
     def coming(self, src=None, lead=1):
         """다음 틱에 칠 판정이 있는가. 'ring' = 번개 고리가 lead 걸음 안에 발밑을 지난다(표의 빠르기로 어림한다; 고리마다 한 번만 답한다)"""
@@ -176,8 +186,8 @@ class World2(World):
         own = 시험의 명령이 아니라 싸움에서처럼 틱 안에서 스스로 시작한다(난이도의 빠르기를 셈하는 자리가 그때와 같다)"""
         self.ready(dist, wait=wait, n=nth(key) if n is None else n, **k); self.set(**(have or {})); plan = dict(plan or {}); at = dict(at or {}); e0, r0 = (len(self.ev), len(self.rows)) if own else self.begin(key); tid = D2[key]['tid']; end = None; seen = self.sc('#pat') == tid; held = False
         if own: self.choose(key)
-        for _ in range(limit):
-            pt = self.sc('#pt') + 1 if self.sc('#pat') == tid else -1; a = due(plan, pt); new = a == 'H' and not held; held = a == 'H' or held and a != 'U'
+        for _ in self.span(limit):
+            pt = self.sc('#pt') + 1 if self.sc('#pat') == tid else -1; a = due(plan, -1 if self.standing() else pt); new = a == 'H' and not held; held = a == 'H' or held and a != 'U'
             for src, k_ in (('proj', shots), ('ring', rings)):
                 if k_ and a is None and self.coming(src): a = k_
             kw = dict(f=a == 'F' or new, q=a == 'S', lc=a == 'L', keys='j' if held or a == 'F' else '')
@@ -270,9 +280,9 @@ def spots2(spot, at, cam, old, new, first=0):
 
 
 def quiet(w, way=''):
-    """끊긴 뒤 아무것도 남지 않았는가 -> 어긋난 것들: 보이고, 퍼펙트 패링의 멈춤이 켜져 있고, 판정 · 창 · 고리 · 허물 · 예약이 없다. 몸이 없으면 그녀의 점수는 보지 않는다"""
+    """끊긴 뒤 아무것도 남지 않았는가 -> 어긋난 것들: 보이고, 박자가 멎어 있지 않고, 판정 · 창 · 고리 · 허물 · 예약이 없다. 몸이 없으면 그녀의 점수는 보지 않는다"""
     r = w.state(); out = []
-    if r['on'] != 1: out.append('퍼펙트 패링의 멈춤이 꺼진 채다')
+    if r['wt']: out.append(f'박자가 멎은 채다 {r["wt"]}')
     if r['pos'] is not None:
         if not r['vis']: out.append('감춰진 채다')
         if r['gone'] or r['bk']: out.append(f'#gone {r["gone"]} #bk {r["bk"]}')

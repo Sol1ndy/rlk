@@ -10,6 +10,7 @@
 단위는 api.py 와 같다: 거리는 칸, 시간은 틱(0.05초), 각도는 도. 패턴의 틱 `#pt` = 보이는 클립의 틱.
 """
 from collections import namedtuple
+from itertools import accumulate
 from pathlib import Path
 import json
 import sys
@@ -56,17 +57,49 @@ MODELS2 = {
 }
 
 # =====================================================================================================================
-# 3. 북의 마디. 북소리의 틱(첫 북에서부터)과, 북소리에서 같은 박의 타격까지의 틱. 듣는 데 2초 안팎, 마지막 북에서 두 박을 쉬고 곧바로 친다. 다음 북일수록 빠르고, 다섯째는 치면서 점점 빨라진다
+# 3. 북의 마디. 치는 마디(첫 타에서부터의 틱)를 적으면 들려주는 마디는 거기서 나온다(HEARD). 마지막 북에서 두 박을 쉬고 곧바로 친다. 다음 북일수록 어렵고, 다섯째는 치면서 점점 빨라진다
+# 퍼펙트 패링은 세계를 api.HOLD 틱 멈춘다. 북의 마디에서는 퍼펙트가 아닌 타 뒤에도 갑주가 그만큼 멎는다(lib.stand). 그래서 막든 맞든 치는 박의 사이는 표의 틱 + HOLD 이고, 북은 처음부터 그 사이로 들려준다
 FIRST_D = 8                                 # 첫 북소리의 틱: 그 앞은 북채를 드는 동안
 RHYTHM = {
-    'drum1': ((0, 12, 24), 48),                                     # 쿵 · 쿵 · 쿵
-    'drum2': ((0, 12, 21, 33), 57),                                 # 쿵 · 쿵쿵 · 쿵
-    'drum3': ((0, 10, 20, 30, 40), 60),                             # 쿵쿵쿵쿵쿵
-    'drum4': ((0, 12, 21, 33, 45, 54, 66), 90),                     # 쿵 쿵딱 쿵 쿵딱 쿵
-    'drum5': ((0, 12, 23, 33, 42, 51, 60, 69), 93),                 # 쿵 · 쿵 · 쿵 쿵 딱 쿵쿵쿵 (점점 빨라진다)
+    'drum1': (0, 12, 24),                                           # 쿵 · 쿵 · 쿵
+    'drum2': (0, 10, 15, 25),                                       # 쿵 · 쿵쿵 · 쿵
+    'drum3': (0, 8, 16, 24, 32),                                    # 쿵쿵쿵쿵쿵
+    'drum4': (0, 10, 15, 25, 35, 40, 50),                           # 쿵 쿵딱 쿵 쿵딱 쿵
+    'drum5': (0, 10, 19, 27, 34, 40, 45, 50),                       # 쿵 · 쿵 · 쿵 쿵 딱 쿵쿵쿵 (점점 빨라진다)
 }
-# 원본(raiden/clips2)의 열쇠가 적힌 마디: 자세 계산기는 이 틱으로 클립을 만들고, 게임에는 위의 마디로 늘여 튼다(api.WRITTEN 과 같은 뜻)
-DRAWN = {'drum2': ((0, 10, 15, 25), 45), 'drum3': ((0, 8, 16, 24, 32), 48), 'drum4': ((0, 8, 13, 21, 29, 34, 42), 58), 'drum5': ((0, 10, 19, 27, 34, 40, 45, 50), 66)}
+SPEEDS = 10, 21                             # 난이도의 빠르기(%, diff/apply 의 #qk opt): 극한이 아닌 것, 극한
+EVEN = 35                                   # 박마다 모듈이 난이도의 빠르기의 셈(#mbQkN mb, %)을 이 값 + 한 틱의 몫으로 되돌린다: 박과 박 사이가 가장 가까운 틱 수로 떨어지는 값
+GRACE = 1                                   # 첫 타는 두 박을 쉰 자리보다 이만큼(진짜 틱) 늦게 온다. 들은 박을 이어 그 박에 꼭 맞춰 누른 F 는 소리와 키가 지나온 만큼 늦게 닿는다: 그만큼 기다려 준다
+
+
+def flow(gap, q, start=EVEN):
+    """start 로 되돌린 틱에서 표의 gap 틱 뒤까지의 진짜 틱 수(q = 난이도의 빠르기, %). 멈춤은 세지 않는다"""
+    return next(n for n in range(gap + 1) if n + max(0, start + (n + 2) * q) // 100 >= gap)
+
+
+def beat(gap, q):
+    """치는 박과 박 사이의 진짜 틱(멈춤까지). F 의 쿨타임보다 짧아지지 않는다"""
+    return max(flow(gap, q), api.PAR_GAP - api.HOLD) + api.HOLD
+
+
+def left(gap, q, want):
+    """표의 gap 틱이 진짜 want 틱으로 흐르도록 되돌리는 값: EVEN 이 맞으면 EVEN, 아니면 맞는 값들의 가운데"""
+    fit = [v for v in range(-160, 96) if flow(gap, q, v) == want]
+    return EVEN if EVEN in fit else fit[len(fit) // 2]
+
+
+def steps(ticks):
+    return [b - a for a, b in zip(ticks, ticks[1:])]
+
+
+def heard(gap):
+    """치는 사이 -> 같은 박을 들려주는 사이(표의 틱)"""
+    return round(beat(gap, SPEEDS[0]) * (1 + SPEEDS[0] / 100))
+
+
+HEARD = {k: tuple(accumulate(map(heard, steps(ts)), initial=0)) for k, ts in RHYTHM.items()}
+# 원본(raiden/clips2)의 열쇠가 적힌 마디(북과 타격의 틱, 북소리에서 같은 박의 타격까지): 자세 계산기는 이 틱으로 클립을 만들고, 게임에는 위의 마디로 늘여 튼다(api.WRITTEN 과 같은 뜻)
+DRAWN = {'drum1': ((0, 12, 24), 48), 'drum2': ((0, 10, 15, 25), 45), 'drum3': ((0, 8, 16, 24, 32), 48), 'drum4': ((0, 8, 13, 21, 29, 34, 42), 58), 'drum5': ((0, 10, 19, 27, 34, 40, 45, 50), 66)}
 # 무엇이 치는가: g 언월도 (right 오른쪽 위에서 왼쪽 아래로 · left 왼쪽에서 오른쪽으로 되돌아 · top 머리 위에서 곧게) · l r 왼 · 오른 큰 손의 손날 · b 하늘에서 떨어지는 벼락.
 # 언월도의 타와 타 사이는 10틱 이상(좌우로 되돌아 베기만 하는 네 번 베기는 9틱 이상), 같은 손의 타와 타 사이는 18틱 이상이다. 벼락의 박에는 북을 치지 않고 두 북채를 맞부딪친다(딱): 듣고 어느 박이 벼락인지 안다
 G_R, G_L, G_T, H_L, H_R, SKY = ('g', 'right'), ('g', 'left'), ('g', 'top'), ('l', 'chop'), ('r', 'chop'), ('b', 'sky')
@@ -87,10 +120,10 @@ def _stars(hits):
     return {f's{i}': t - CUE for i, t in enumerate(hits, 1) if i == 1 or t - hits[i - 2] >= GROUP}
 
 
-def _drum(row):
-    ticks, gap = row
-    ds = [FIRST_D + t for t in ticks]
-    hs = [d + gap for d in ds]
+def _drum(drums, rest, blows):
+    """북소리의 틱(첫 북에서부터), 마지막 북에서 첫 타까지, 타격의 틱(첫 타에서부터)"""
+    ds = [FIRST_D + t for t in drums]
+    hs = [ds[-1] + rest + t for t in blows]
     return (hs[-1] + 28, None, {'up': 4, **{f'd{i}': t for i, t in enumerate(ds, 1)}, **_stars(hs), **{f'h{i}': t for i, t in enumerate(hs, 1)}, 'end': hs[-1] + 10})
 
 
@@ -101,7 +134,7 @@ CLIPS2 = {
     # 갑주를 입는다(이야기의 장면 c, 500 ~ 590; 같은 표가 tools/story/clips/c3.json 에 있다): 번개 기둥이 그녀를 때리고(0), 그 뒤로 번개 한 줄에 한 조각씩. ring 고리와 원반 · drums 북 · arm1 ~ 3 가는 팔 ·
     # sode fore fist 큰 팔이 어깨에서 손으로 · left right 큰 손. reach 부터 큰 팔이 하늘로 뻗고, bolt 에 주먹으로 떨어진 번개가 언월도가 되고, blow 에 내려친 날이 물 위에서 멈춘다
     'p2_armor': (90, None, {'ring': 8, 'drums': 17, 'arm1': 24, 'arm2': 26, 'arm3': 28, 'sode': 33, 'fore': 35, 'fist': 37, 'left': 43, 'right': 45, 'reach': 50, 'bolt': 60, 'blow': 71}),
-    **{f'p2_{k}': _drum(v) for k, v in RHYTHM.items()},
+    **{f'p2_{k}': _drum(HEARD[k], 2 * heard(ts[1] - ts[0]), ts) for k, ts in RHYTHM.items()},
     'p2_burst': (48, None, {'pop': 0, 'turn': 16, 'click': 28, 'back': 40}),      # 북이 터진다: 40틱 휘청하고 고리가 한 칸 돈다
     # 빠르게 네 번 베기
     'p2_cuts': (71, None, {**_stars((16, 25, 34, 45)), 'h1': 16, 'h2': 25, 'h3': 34, 'h4': 45, 'end': 55}),
@@ -121,7 +154,7 @@ CLIPS2 = {
 FIRST_ID2 = len(api.CLIPS)                  # 리그의 클립 번호는 1페이즈에 이어진다
 PINS2 = {}                                  # 큰 손이 땅에 박혀 세상에 멈춰 서 있는 틱: {클립: ((부품, 처음, 끝), …)}
 # 몸이 자리를 옮기지 않는 틱
-WRITTEN2 = {'p2_cuts': (65, {'h1': 16, 'h2': 23, 'h3': 30, 'h4': 39, 'end': 49}), 'p2_spears': (100, {'b1': 2, 'a1': 7, 'f1': 9, 'f2': 11, 'f3': 13, 'f4': 15, 'f5': 17, 't1': 26, 't2': 32, 't3': 38, 't4': 44, 't5': 50, 'b2': 55, 'a2': 60, 'h1': 72, 'end': 84}), **{f'p2_{k}': _drum(v)[::2] for k, v in DRAWN.items()}}      # 원본의 길이와 이벤트(api.WRITTEN)
+WRITTEN2 = {'p2_cuts': (65, {'h1': 16, 'h2': 23, 'h3': 30, 'h4': 39, 'end': 49}), 'p2_spears': (100, {'b1': 2, 'a1': 7, 'f1': 9, 'f2': 11, 'f3': 13, 'f4': 15, 'f5': 17, 't1': 26, 't2': 32, 't3': 38, 't4': 44, 't5': 50, 'b2': 55, 'a2': 60, 'h1': 72, 'end': 84}), **{f'p2_{k}': _drum(ts, gap - ts[-1], ts)[::2] for k, (ts, gap) in DRAWN.items()}}      # 원본의 길이와 이벤트(api.WRITTEN)
 STILL2 = {'p2_burst': ((0, 40),), 'p2_top_open': ((0, 36),), 'p2_side_open': ((0, 36),), 'p2_rings': ((12, 40),), 'p2_reel': ((8, 24),), 'p2_armor': ((0, 90),)}
 
 
@@ -184,14 +217,14 @@ HANG = {('cuts', 4): 39}                    # 별이 뜨는 틱에 날이 아직
 
 # =====================================================================================================================
 # 7. 패턴. tid 는 시험 번호이기도 하다. win: 빈틈을 주는 조건(api.py 와 같은 말). 'tear' = 그 북이 다 찢어짐
-Pat2 = namedtuple('Pat2', 'key tid name clip win open rng pre tempo')
+Pat2 = namedtuple('Pat2', 'key tid name clip win open rng pre')
 PATTERNS2 = [
-    *[Pat2(f'drum{i}', 10 + i, f'북 {i}', f'p2_drum{i}', 'tear', 'p2_burst', (0.0, START_MAX), 'front2', True) for i in range(1, 6)],
-    Pat2('cuts', 16, '빠르게 네 번 베기', 'p2_cuts', 'last', 'p2_top_open', (0.0, START_MAX), 'front2', True),
-    Pat2('blinks', 17, '사라졌다가 옆에서 세 번', 'p2_blinks', 'last', 'p2_side_open', (0.0, 60.0), None, True),
-    Pat2('spears', 18, '번개 창 다섯, 내려찍기', 'p2_spears', 'last', 'p2_top_open', (0.0, 60.0), None, True),
-    Pat2('clap', 20, '두 손으로 덮치기, 내려찍기', 'p2_clap', 'last', 'p2_top_open', (0.0, START_MAX), 'front2', True),
-    Pat2('rings', 21, '퍼지는 번개 두 겹', 'p2_rings', None, None, (0.0, START_MAX), 'front2', False),
+    *[Pat2(f'drum{i}', 10 + i, f'북 {i}', f'p2_drum{i}', 'tear', 'p2_burst', (0.0, START_MAX), 'front2') for i in range(1, 6)],
+    Pat2('cuts', 16, '빠르게 네 번 베기', 'p2_cuts', 'last', 'p2_top_open', (0.0, START_MAX), 'front2'),
+    Pat2('blinks', 17, '사라졌다가 옆에서 세 번', 'p2_blinks', 'last', 'p2_side_open', (0.0, 60.0), None),
+    Pat2('spears', 18, '번개 창 다섯, 내려찍기', 'p2_spears', 'last', 'p2_top_open', (0.0, 60.0), None),
+    Pat2('clap', 20, '두 손으로 덮치기, 내려찍기', 'p2_clap', 'last', 'p2_top_open', (0.0, START_MAX), 'front2'),
+    Pat2('rings', 21, '퍼지는 번개 두 겹', 'p2_rings', None, None, (0.0, START_MAX), 'front2'),
 ]
 PAT2 = {p.key: p for p in PATTERNS2}
 DRUMS = tuple(RHYTHM)
@@ -214,7 +247,7 @@ SPOTS2 = {
 BLINKS2 = {'p2_blinks': {'b1': 'side_r', 'b2': 'side_l', 'b3': 'side_r'}, 'p2_spears': {'b1': 'far2', 'b2': 'front2'}}
 # 패턴의 틱마다 거리를 지키는 방식. keep: NEAR ~ FAR 를 지킨다(멀면 D 까지 다가서고 가까우면 D 까지 물러난다) · come: 멀면 다가서기만 하고 물러나지 않는다 · hold: 서 있는다. 적지 않은 틱은 keep
 # 북을 듣는 동안에는 물러나지 않는다: 때려도 좋은 시간이다
-MOVE2 = {**{k: ((0, FIRST_D + RHYTHM[k][0][-1] + 2, 'come'),) for k in DRUMS}, 'spears': ((0, 74, 'hold'),)}
+MOVE2 = {**{k: ((0, FIRST_D + HEARD[k][-1] + 2, 'come'),) for k in DRUMS}, 'spears': ((0, 74, 'hold'),)}
 
 # =====================================================================================================================
 # 9. 부르는 이름
@@ -282,20 +315,12 @@ TESTS2 = {70: '갑주를 입는 장면부터', 71: '2페이즈, 찢어진 북 0'
 
 # =====================================================================================================================
 # 10. 검사
-EVEN = 35                                   # 박마다 모듈이 난이도의 빠르기의 셈(#mbQkN mb, %)을 이 값 + 한 틱의 몫으로 되돌린다: 보통(10 %)과 극한(21 %)에서 박과 박 사이가 가장 가까운 틱 수로 떨어지는 값
-GRACE = 1                                   # 첫 타는 두 박을 쉰 자리보다 이만큼(진짜 틱) 늦게 온다. 들은 박을 이어 그 박에 꼭 맞춰 누른 F 는 소리와 키가 지나온 만큼 늦게 닿는다: 그만큼 기다려 준다
-
-
 def pulses(key):
-    """북의 마디에서 난이도의 빠르기의 셈을 되돌리는 틱과 값: 들려주는 박마다, 쉬는 두 박의 가운데(GRACE), 치는 박마다(마지막 타는 빼고). 같은 간격은 언제나 같은 틱 수로 흐른다: 고른 박은 고르게, 치는 마디는 들려준 마디와 똑같이 온다"""
-    ts, gap = RHYTHM[key]
-    ds = [FIRST_D + t for t in ts]
-    return (*((d, EVEN) for d in ds), ((ds[-1] + ds[0] + gap) // 2, EVEN - 100 * GRACE), *((d + gap, EVEN) for d in ds[:-1]))
-
-
-def flow(gap, q, start=EVEN):
-    """start 로 되돌린 틱에서 표의 gap 틱 뒤에 오는 박까지의 진짜 틱 수(q = 난이도의 빠르기, %)"""
-    return next(n for n in range(gap + GRACE + 1) if n + (start + (n + 2) * q) // 100 >= gap)
+    """북의 마디에서 난이도의 빠르기의 셈을 되돌리는 (틱, SPEEDS 마다의 값): 들려주는 박마다, 쉬는 두 박의 처음과 가운데(GRACE), 치는 박마다(마지막 타는 빼고). 같은 간격은 언제나 같은 틱 수로 흐른다: 고른 박은 고르게, 치는 마디는 들려준 마디와 똑같이 온다"""
+    evs, gaps = CLIPS2[PAT2[key].clip][2], steps(RHYTHM[key])
+    ds, hs = ([evs[f'{c}{i}'] for i in range(1, len(gaps) + 2)] for c in 'dh')
+    told, struck = ([tuple(left(f(g), q, beat(g, q) - less) for q in SPEEDS) for g in gaps] for f, less in ((heard, 0), (int, api.HOLD)))
+    return (*zip(ds, told), (ds[-1], told[0]), (ds[-1] + heard(gaps[0]), tuple(left(heard(gaps[0]), q, beat(gaps[0], q) + GRACE) for q in SPEEDS)), *zip(hs, struck))
 
 
 def close_dodges2():
@@ -322,7 +347,7 @@ def _check():
     for p in PATTERNS2:
         ts, hs, evs = hit_ticks(p.key), HITS2[p.key], CLIPS2[p.clip][2]
         assert p.clip in CLIPS2 and (p.open is None) == (p.win is None) and (p.open is None or p.open in CLIPS2)
-        assert all(b - a >= api.GAP_MIN for a, b in zip(ts, ts[1:])), f'{p.key}: 타 사이가 너무 짧다'
+        assert all(beat(g, q) >= api.PAR_GAP for g in steps(ts) for q in SPEEDS) if p.key in RHYTHM else all(g >= api.GAP_MIN for g in steps(ts)), f'{p.key}: 타 사이가 너무 짧다'
         assert not ts or ts[0] >= api.TELL_MIN, p.key
         g = [t for t, h in zip(ts, hs) if h.by == 'g']
         assert all(b - a >= (9 if p.key == 'cuts' else 10) for a, b in zip(g, g[1:])), f'{p.key}: 언월도가 너무 자주 친다'
@@ -341,14 +366,18 @@ def _check():
         if p.key in OPEN_LEN2:
             o = CLIPS2[p.open][2]
             assert o['back'] - o['open'] == OPEN_LEN2[p.key], f'{p.key}: 빈틈의 길이'
-    for k, (ticks, gap) in RHYTHM.items():
+    for k, ticks in RHYTHM.items():
         evs, hs = CLIPS2[f'p2_{k}'][2], hit_ticks(k)
         ds = [evs[f'd{j}'] for j in range(1, len(ticks) + 1)]
-        assert len(ds) == len(hs) == len(WHO[k]) and all(h - d == gap for d, h in zip(ds, hs)), f'{k}: 북과 타격의 마디가 다르다'
-        assert api.TELL_MIN <= hs[0] - ds[-1] <= 24, f'{k}: 마지막 북에서 첫 타까지'
+        assert len(ds) == len(hs) == len(WHO[k]) and steps(hs) == steps(ticks), f'{k}: 북과 타격의 마디가 다르다'
+        assert api.TELL_MIN <= hs[0] - ds[-1] <= 36, f'{k}: 마지막 북에서 첫 타까지'
         assert SHARE[k] * len(hs) >= DRUM > SHARE[k] * (len(hs) - 1), k
         assert WHO[k][-1] == G_T
-        assert all(abs(flow(b - a, q, v) - (EVEN - v) / 100 - (b - a) / (1 + q / 100)) < .8 for q in (10, 21) for (a, v), (b, _) in zip(pulses(k), pulses(k)[1:])), f'{k}: 난이도의 빠르기로 도는 박'
+        for i, q in enumerate(SPEEDS):          # 난이도마다 들려준 마디의 진짜 틱 = 치는 마디의 진짜 틱, 그 사이는 두 박과 GRACE
+            rows, n = pulses(k), len(ticks) - 1
+            real = [flow(b - a, q, v[i]) for (a, v), (b, _) in zip(rows, (*rows[1:], (hs[-1], 0)))]
+            told, struck = real[:n], [x + api.HOLD for x in real[-n:]]
+            assert told == struck == [beat(g, q) for g in steps(ticks)] and sum(real[n:-n]) == 2 * told[0] + GRACE, f'{k}: 난이도의 빠르기로 도는 박 {q} %: {real}'
     s, evs = SHOTS2['spears'], CLIPS2['p2_spears'][2]
     assert len(s['at']) == s['n'] and all(evs[f't{i}'] - evs[f'f{i}'] >= 14 for i in range(1, s['n'] + 1))
     assert all(evs[f't{i + 1}'] - evs[f't{i}'] >= api.THROW_GAP for i in range(1, s['n'])), '던지는 창의 사이가 너무 짧다'

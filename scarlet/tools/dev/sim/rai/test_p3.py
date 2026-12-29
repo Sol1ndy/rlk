@@ -2,8 +2,8 @@
 
     python3 -B test_p3.py <팩> [부분[:패턴,…] …]
 
-still   가만히 서서 다 맞는다: 타격의 틱 · 판정의 모양 · 세기 · 밀어냄 · 별 · 번개 · 멈춤의 스위치 · 발을 떼는 틱과 도는 것 · 거리 · 남는 것
-parry   다 퍼펙트로 막는다(손바닥과 별은 닷지): 빈틈의 클립과 길이 · 균형 · 멈춤은 마지막 타에서만 · 셋째가 퍼펙트면 손바닥이 오지 않는다          held    F 를 꾹 누르고 있다: 막기는 한 번뿐이다 · 첫 타에 맞춰 눌렀으면 그 타만 막는다
+still   가만히 서서 다 맞는다: 타격의 틱 · 판정의 모양 · 세기 · 밀어냄 · 별 · 번개 · 발을 떼는 틱과 도는 것 · 거리 · 남는 것
+parry   다 퍼펙트로 막는다(손바닥과 별은 닷지): 빈틈의 클립과 길이 · 균형 · 막은 타마다 멈춘다 · 셋째가 퍼펙트면 손바닥이 오지 않는다          held    F 를 꾹 누르고 있다: 막기는 한 번뿐이다 · 첫 타에 맞춰 눌렀으면 그 타만 막는다
 tiers   누르는 때마다: 피해와 빈틈, 난이도 다섯          dodge   타마다 한 번 닷지한다: 그 타는 맞지 않고 나머지는 제 틱에          miss    한 타씩 놓친다: 빈틈의 조건(마지막 · 네 번 다 · 셋째 · 별)
 blinks  순간이동: 감춰지는 틱 · 자리 · 화면 안 · 감춰진 동안 맞지 않음          throw   던진 칼: 닿는 틱 · 한 번만 · 튀어 오름 · 걸음          rift    소용돌이: 자리 · 화면 안 · 열리는 틱 · 팔 · 경기장의 끝
 five    오프닝의 검기: 쥐는 틱 · 고요 · 막기 셋 · 갈라짐 · 다시 오는 때 · 스킬          star    다섯 줄의 별: 줄마다 가운데를 지난다 · 한 번 터진다 · 남지 않는다          catch   칼 잡는 손: 욕심 · 참기 · 스킬 · 확률
@@ -54,15 +54,13 @@ def fast(key, pt):
 
 
 def body_ok(r, key):
-    """발을 떼는 틱 · 빠르기 · 도는 빠르기 · 잠근 뒤에는 돌지 않는다 · 서 있어야 하는 틱 · 멈춤의 스위치"""
+    """발을 떼는 틱 · 빠르기 · 도는 빠르기 · 잠근 뒤에는 돌지 않는다 · 서 있어야 하는 틱 · 박자를 맞추는 패턴이 아니면 스스로 멎지 않는다"""
     d, hs = D3[key], API3.HITS3[key]; gone = {x['pt'] for x in r.pat if x['gone']}; mv = {t: m for t, m in r.moved().items() if t not in gone and t - 1 not in gone}; ok = allowed(key)
     ck(f'{key}: 발을 떼는 창에서만 움직인다', set(mv) <= ok, {t: m for t, m in mv.items() if t not in ok}); ck(f'{key}: 한 틱에 옮기는 거리는 정해진 만큼까지', all(m <= fast(key, t) + EPS for t, m in mv.items()), {t: (m, fast(key, t)) for t, m in mv.items() if m > fast(key, t) + EPS})
     tn = {t: a for t, a in r.turned().items() if t not in gone and t - 1 not in gone}
     if key != 'star': ck(f'{key}: 한 틱에 {API.TURN}도까지 돈다', all(a <= API.TURN + .5 for a in tn.values()), {t: a for t, a in tn.items() if a > API.TURN + .5})
     lock = {t for h, x in zip(d['hits'], hs) if x.shape not in ('fly', 'rift') for t in range(h - x.lock + 1, h + 1)}; ck(f'{key}: 겨눔을 잠근 뒤 타격까지 돌지 않는다', not [t for t in tn if t in lock], {t: a for t, a in tn.items() if t in lock})
-    still_ = {t for a, b in API3.STILL3.get(API3.PAT3[key].clip, ()) for t in range(a + 1, b + 1)}; q = {t: m for t, m in mv.items() if t in still_}; ck(f'{key}: 서 있어야 하는 틱에 움직이지 않는다', not q, q); last = API3.ev('p3_rift', API3.RIFT3['pull']) if key == 'rift' else d['hits'][-1]          # 소용돌이의 셋째는 퍼펙트로 막으면 마지막 타다
-    if d['tempo']: bad = {x['pt']: x['on'] for x in r.pat if not x['hold'] and x['on'] != int(x['pt'] >= last)}; ck(f'{key}: 멈춤의 스위치는 마지막 타의 틱까지 0', set(bad) <= {0, last, last - 1}, bad)
-    else: ck(f'{key}: 멈춤의 스위치는 늘 1', all(x['on'] == 1 for x in r.pat), [x['pt'] for x in r.pat if x['on'] != 1])
+    still_ = {t for a, b in API3.STILL3.get(API3.PAT3[key].clip, ()) for t in range(a + 1, b + 1)}; q = {t: m for t, m in mv.items() if t in still_}; ck(f'{key}: 서 있어야 하는 틱에 움직이지 않는다', not q, q); ck(f'{key}: 박자를 맞추는 패턴이 아니면 스스로 멎지 않는다', not any(x['wt'] for x in r.pat), [x['pt'] for x in r.pat if x['wt']])
 
 
 # ===================================================================================================== 가만히
@@ -104,7 +102,7 @@ def parry():
             ck(f'{key}: 타격 {d["hits"][:n]}: 막을 것 {guard}번은 퍼펙트 패링, 나머지는 퍼펙트 닷지, 피해 0', r.hits == list(d['hits'][:n]) and all(e['parT'] == 3 if k == 'F' else e['pdg'] for e, k in zip(js, d['kind'])) and not any(r.lost), [(e['pt'], e['parT'], e['dodged'], e['pdg'], e['src']) for e in js]); common(w, r, key)
             want = guard + (API3.FIVE3['pips'] if key == 'five' else 0); z = r.rows[-1]; got = PIPS3 - min(x['bal'] for x in r.rows if x['ph'] == PH['p3']); ck(f'{key}: 균형이 {want}칸 준다', got == want or key == 'five' and got == API3.FIVE3['pips'], got)
             if key == 'five': note(f'오프닝의 검기를 퍼펙트로 막으면 균형이 {got}칸 준다(약속: 세 칸. 퍼펙트 패링의 한 칸이 그 안에 드는지는 약속표에 없다)')
-            fz = freezes(r); stop = [t for t in fz if not any(0 <= t - e['t'] <= SAFE_T and e['pdg'] for e in js)]; last = js[-1]['t'] if js else 0; ck(f'{key}: 막은 멈춤은 마지막 타에서만', len(stop) == int(d['kind'][n - 1] == 'F') and all(t >= last for t in stop), (stop, fz, last))
+            fz = freezes(r); stop = [t for t in fz if not any(0 <= t - e['t'] <= SAFE_T and e['pdg'] for e in js)]; ck(f'{key}: 퍼펙트로 막은 타마다 세계가 멎는다', [t - 1 for t in stop] == [e['t'] for e in js if e['parT'] == 3], (stop, fz, [e['t'] for e in js]))
             ok, o = (r.opening() is None, r.opening()) if key == 'catch' else open3(r, key)
             if key == 'five': ok = o is not None and o[0] == p.open and 62 <= o[1] <= 62 + API3.WAIT_OPEN['five']['most'] + 1
             ck(f'{key}: 빈틈 {p.open if key != "catch" else "없다"} {d["op"] if key != "catch" else ""}틱', ok, o); ck(f'{key}: 클립의 차례', clips(r) == [p.clip, *([p.open] if key != 'catch' else [])], r.plays); ck(f'{key}: 끝난 뒤에 남은 것이 없다', not quiet3(w) and not z['inv'], (quiet3(w), z['inv']))
@@ -137,7 +135,7 @@ def tiers():
             sn = w.snap(); got, opn, lost = [], [], []
             for lead in range(13):
                 w.back(sn); n = len(w.ev)
-                for _ in range(25 if key == 'five' else 17): w.face(); w.tick(f=w.sc('#pt') + 1 == h - lead and w.sc('#pat') == d['tid'])          # five: 퍼펙트의 멈춤이 풀린 뒤에 빈틈이 선다
+                for _ in w.span(25 if key == 'five' else 17): w.face(); w.tick(f=w.sc('#pt') + 1 == h - lead and w.sc('#pat') == d['tid'])          # five: 퍼펙트의 멈춤이 풀린 뒤에 빈틈이 선다
                 j = [e for e in w.ev[n:] if e['k'] == 'judge' and e['pt'] == h]; l = [e['v'] for e in w.ev[n:] if e['k'] == 'lose' and e['pt'] == h]; got.append(j[0]['parT'] if j else None); opn.append(w.sc('#opn') > 0); lost.append(l[0] if l else None)
             full_ = lose3(key, lv)[i]; cut = {3: 0, 2: full_ // 5, 1: full_ // 2, 0: full_}; ck(f'{key} {h}틱 · {LV[lv]}: 0 ~ 12틱 앞에 누르면 단계 {"".join(map(str, got))}, 단계마다의 피해', None not in got and 3 in got and 2 in got and all(b is not None and abs(b - cut[a]) <= 1 for a, b in zip(got, lost) if a is not None), (got, lost, cut))
             if key == 'five': ck(f'five · {LV[lv]}: 퍼펙트로 막아야만 빈틈이 온다', opn == [t == 3 for t in got], (got, opn))

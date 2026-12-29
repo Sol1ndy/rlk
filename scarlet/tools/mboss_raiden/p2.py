@@ -9,8 +9,8 @@
 """
 from . import api, api2, blink, drum
 from .body import sep, within
-from .lib import (OBJ, CY, CM, AVATAR, ARENA_M, PROTECT, BAL_HID, BEAT_ON, REST_NEW, NEW_DIST, IN_ARMOR, PURPLE, TORN, CLIPS, L, PB, sset, add, sop, fn, iff, ret, gate, put, num, fx, snd, fx2, snd2,
-                  rig2, play2, hush, sunk, spot, quick, at_body)
+from .lib import (OBJ, CY, CM, AVATAR, ARENA_M, PROTECT, BAL_HID, REST_NEW, NEW_DIST, IN_ARMOR, PURPLE, TORN, CLIPS, L, PB, sset, add, sop, fn, iff, ret, gate, put, num, fx, snd, fx2, snd2,
+                  rig2, play2, hush, sunk, spot, quick, at_body, WAIT, HELD, held)
 from .p1 import CUE_SWING, SIGNS, RIM, ARC, ARC_TOP, ARC_DROP, BLADE, crossing, hidden, lay, met, trail
 from .react import CANCEL, BURST, BURST_LOW, cid, tail, floor_ticks
 
@@ -47,7 +47,7 @@ def phase(W):
     w = W.w
     w('p2/hook', [
         '# 1페이즈 뒤의 한 틱(@s = 몸, 훅 tick): 모듈이 먼저, 리그가 뒤에 돈다. 장면이 도는 동안의 리그는 장면의 것이고, 다섯째 북 뒤의 것은 out/tick 이 돌린다', ret('#ph', ARMOR, fn('p2/scene')),
-        ret('#ph', OUT, fn('out/tick')), fn('p2/tick'), *at_body(rig2('tick')), *quick([(api2.PAT2[k].tid, a, b, q) for k, a, b, q in api2.close_dodges2()])])
+        ret('#ph', OUT, fn('out/tick')), WAIT, fn('p2/tick'), *held(*at_body(rig2('tick')), *quick([(api2.PAT2[k].tid, a, b, q) for k, a, b, q in api2.close_dodges2()]))])
     w('p2/scene', [
         '# 장면 c 가 도는 한 틱(@s = 몸): 갑주를 입기 전까지는 첫 리그를 돌리고, 입는 틱부터 이 페이즈의 음악을 건다. 장면이 시작되지 못했거나 멈췄으면 갑주를 바로 입고 싸운다',
         'execute unless score #stOn st matches 1 run return run ' + fn('p2/alone'),
@@ -67,7 +67,7 @@ def phase(W):
         'scoreboard players set #mbBalOff mb 1', *[f'tag @s remove {t}' for t in (PROTECT, BAL_HID, 'rlk_bal_pend')], f'tag @s add {api.BODY_TAG}',
         *[sset(k, 0) for k in ('#dp', '#dch', '#dtr', '#dst', '#lf', *FRESH)], fn('p2/still'), '# 앞서 쓴 스킬은 세지 않는다', f'scoreboard players operation #cst {OBJ} = {api2.CAST}',
         '# 1페이즈를 끝낸 타격은 불꽃을 껐다(combat/apply 의 #spk): 여기서 다시 켠다', 'scoreboard players set #spk tmp 1',
-        sset('#rec', FIRST_REST), sset('#mv', REST_NEW), NEW_DIST, fn('core/ev0'), BEAT_ON,
+        sset('#rec', FIRST_REST), sset('#mv', REST_NEW), NEW_DIST, fn('core/ev0'),
         '# 체력바는 다음 틱의 mboss/bars 가 띄운다: 여기서 바로 띄우면 한 틱 동안 1페이즈의 그림(균형 줄)이 보인다', 'scoreboard players set #mbBarOff mb 0', fn('p2/look'),
         iff('#dk', f'..{CALM - 1}', f'execute if score #mbMusPh mb matches 0 run {L.music(1)}'), iff('#dk', f'{CALM}..', fn('p2/calm')), fn('p2/idle')])
     last = len(api2.DRUMS) - 1
@@ -84,7 +84,8 @@ def phase(W):
         iff('#hitn', '1..', fn('p2/hits')), iff('#chip', '1..', fn('drum/chips')), iff('#wnd', '1..', fn('p2/wind')),
         iff('#gone', 0, f'execute at @s positioned ~ {CY} ~ if entity {within(0, NEAR2 + 0.15)} run {fn("p2/sep/go")}')])
     w('p2/state', ['# 패턴, 빈틈, 쉼 가운데 하나(@s = 몸)', ret('#pat', '1..', fn('p2/pat')), ret('#opn', '1..', fn('p2/opn/tick')), fn('ai2/rest')])
-    w('p2/pat', ['# 도는 패턴의 한 틱(@s = 몸): #pt = 이 틱에 보일 클립의 틱', add('#pt'), *[ret('#pat', p.tid, fn(f'p/{p.key}/tick')) for p in api2.PATTERNS2], fn('core/pat/off')])
+    w('p2/pat', ['# 도는 패턴의 한 틱(@s = 몸): #pt = 이 틱에 보일 클립의 틱', ret('#wt', HELD, fn('p2/stand')), add('#pt'), *[ret('#pat', p.tid, fn(f'p/{p.key}/tick')) for p in api2.PATTERNS2], fn('core/pat/off')])
+    w('p2/stand', ['# 북의 박자가 멎어 있는 틱(@s = 몸, lib.stand): 벼락에 앞서 내려온 실만 플레이어를 따라다닌다', gate(f'at {AVATAR} positioned ~ {CY} ~', f'tp @e[type=minecraft:item_display,tag={api2.THREAD_TAG}] ~ ~ ~')])
     w('p2/end', ['# 패턴이 빈틈 없이 끝까지 갔다(@s = 몸): 짧게 쉰다', fn('core/pat/off'), f'execute store result score #rec {OBJ} run random value {api2.REST2[0]}..{api2.REST2[1]}', sset('#stg', 0), sset('#mv', REST_NEW)])
     w('p2/volts_off', ['# 언월도와 두 큰 손의 번개를 끈다', *[rig2(f'volt/{p}/off') for p in api2.VOLT_PARTS]])
     w('p2/bars', [
@@ -200,8 +201,9 @@ def beats(pb):
         t = pb.ev(f'd{j}')
         p = sunk(spot(pb.clip, t, 'stick1' if who == api2.SKY else 'top', drum.TOP), n)
         pb.at(t, *((snd2('clack', p), fx('burst', p, False, r=CLACK)) if who == api2.SKY else (snd2('don', p, p=n + 1), fx2('beat', p, False))))
-    for t, left in api2.pulses(pb.key):
-        pb.at(t, f'scoreboard players set #mbQkN mb {left}', *[f'{c}scoreboard players operation #mbQkN mb += #qk opt' for c in ('', 'execute if score #mbQk mb matches 1 run ')])
+    fast = sum(api2.SPEEDS) // 2 + 1
+    for t, (slow, quick_) in api2.pulses(pb.key):
+        pb.at(t, f'scoreboard players set #mbQkN mb {slow}', f'execute if score #qk opt matches {fast}.. run scoreboard players set #mbQkN mb {quick_}' if quick_ != slow else '', *[f'{c}scoreboard players operation #mbQkN mb += #qk opt' for c in ('', 'execute if score #mbQk mb matches 1 run ')])
 
 
 def strike(pb, W, i, h, t):
@@ -213,8 +215,6 @@ def strike(pb, W, i, h, t):
     if star is not None:
         rare, place = api2.STARS.get(key) == 'first' and i > 1, at(api2.HANG.get((key, i), star))
         pb.at(star, [iff('#dtr', f'{AGAIN}..', c) if rare else c for c in (put(place, api.STAR), put(place, api.STAR_SND))])
-    if last and pb.p.tempo:
-        pb.at(t, BEAT_ON)
     pb.before(t + 1, *([gate(f'if {fn(f"p/{key}/r/{i}")}', 'return 0')] if key in api2.DRUMS else [fn('core/ev')]))
     if h.by == 'b':
         y = bolt(pb, h, t)

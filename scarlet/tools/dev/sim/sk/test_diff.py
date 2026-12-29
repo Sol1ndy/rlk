@@ -65,7 +65,7 @@ def quiet():
 
 if 'derive' in PARTS:
     def got(): return [T(k) for k in ('#stIn', '#stOut', '#parW3', '#parW2', '#parW1', '#dgPW', '#dgLW', '#parGap')] + [s.sc(k, 'opt') for k in ('#lv', '#cue', '#qk')]
-    def want(n): w = WIN[n]; return [IN[n], OUT[n], w, w + 3, w + 7, w, w + 4, 7 if n == 3 else 8, n, int(n in (0, 4)), QK[n]]
+    def want(n): w = WIN[n]; return [IN[n], OUT[n], w, w + 3, w + 7, w, w + 4, 10, n, int(n in (0, 4)), QK[n]]
     for n in NAME: level(n, True); ck(f'{NAME[n]}: the numbers', got() == want(n), (got(), want(n)))
     for v in (-1, 5, 99): s.setsc('#lv', 'opt', v); s.call('rlk:diff/apply', C0); ck(f'a level that is none ({v}) becomes normal', got() == want(1), got())
     for n in (3, 0, 4, 2, 2, 4, 1, 1): level(n, True)

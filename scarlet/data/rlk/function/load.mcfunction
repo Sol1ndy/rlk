@@ -61,7 +61,7 @@ scoreboard objectives add parHit dummy
 scoreboard objectives add dgAt dummy
 scoreboard objectives add dgRw dummy
 # 전투 개편 C 의 전역 값(#now 이번 틱 gametime, #dgOpen 퍼펙트 닷지 창이 열림, #dgEnd · #dgKill · #dgBox 시작 자리 상자, 섬광 간격,
-# #htAt 막지도 피하지도 못한 타격의 틱, #parL 그 타격에서 지난 틱, #parN 헛누른 F 가 잇달은 수, #parX 쿨타임 안에 누른 F 의 수, #parM 1 = 이번 F 는 1단계로만 막는다(player/def/strict), #dgRf 재사용 대기를 돌려준 닷지, #dgTry 마지막 닷지 시도, #dk… 닷지 키의 되풀이 거르기: player/def/key_ev)
+# #htAt 막지도 피하지도 못한 타격의 틱, #parL 그 타격에서 지난 틱, #parN 헛누른 F 가 잇달은 수, #parX 쿨타임 안에 누른 F 의 수, #parB 1 = 기억한 F 가 있다, #parM 1 = 이번 F 는 1단계로만 막는다(player/def/strict), #dgRf 재사용 대기를 돌려준 닷지, #dgTry 마지막 닷지 시도, #dk… 닷지 키의 되풀이 거르기: player/def/key_ev)
 scoreboard objectives add cb dummy
 # 빛의 카드(player/def/fx/g/x): 끝나는 나이 · 크기(1000분의 1) · 홍련의 몸 옆의 자리(100분의 1칸)
 scoreboard objectives add cbE dummy
@@ -251,15 +251,15 @@ scoreboard players set #dgLooseC tmp 1
 scoreboard players set #parChain tmp 1
 scoreboard players set #parLate tmp 5
 # 헛누른 F 뒤 이 틱 안에 또 누르면 잇달아 헛누른 것이다(#parN cb: player/def/press; player/def/strict 에서만 쓴다)
-scoreboard players set #parNear tmp 14
+scoreboard players set #parNear tmp 16
+# 쿨타임이 끝나기 이 틱 앞부터 누른 F 는 기억했다가 끝나는 틱에 받는다(player/def/early)
+scoreboard players set #parBuf tmp 4
 # 2단계 · 1단계가 남기는 피해(%)
 scoreboard players set #parKeep2 tmp 20
 scoreboard players set #parKeep1 tmp 50
 # round V: 퍼펙트 패링 · 퍼펙트 닷지의 박자(1 = 세계를 멈추고 / 늦춘다, 0 = 효과만; player/def/beat/*). 지금까지 멈춘 틱 수 #btLag cb 는
 # 전투 시계의 일부라 지우지 않는다. /reload 가 박자 중이었어도 아무것도 멈춘 채 남지 않는다(beat/reset)
 scoreboard players set #btOn tmp 1
-# 1 = 보스가 이어 치는 중(마지막 타 앞): 퍼펙트 패링이 세계를 멈추지 않고 작은 빛만 낸다. 퍼펙트 닷지의 느린 화면은 늘 있다(boss/raiden 이 패턴마다 켜고 끈다)
-scoreboard players set #btRun tmp 0
 scoreboard objectives add btTp dummy
 scoreboard objectives add pbGlow dummy
 scoreboard objectives add pbTint dummy
@@ -378,7 +378,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-30 F 를 연타해도 쿨타임마다 한 번만 들어가고 막을 수 있는 공격의 사이는 그 쿨타임 이상이다"
+data modify storage rlk:config build set value "12-30b 패링을 스텔라 블레이드와 같게: 연타한 F 는 0.5초에 하나, 퍼펙트 패링마다 0.25초 멈추고 다음 공격이 그만큼 늦게 온다"
 # 12-24f 부터 쓰지 않는 퍼펙트 닷지 잔상의 팀과 먼 고정 청크(예전 판으로 만든 월드에서 지운다)
 team remove rlk_cbred
 execute in minecraft:overworld run forceload remove 1000000 1000000

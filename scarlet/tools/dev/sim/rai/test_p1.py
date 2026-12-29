@@ -5,7 +5,7 @@
 still   가만히 서서 다 맞는다: 타격의 틱 · 판정의 모양 · 세기 · 밀어냄 · 별 · 소리 · 몸을 옮기는 틱과 빠르기 · 도는 틱 · 서는 자리
 dist    1.5 · 2.5 · 5 · 9 · 14칸에서: 시작할 거리 밖이면(그리고 always 면) 순간이동으로, 안이면 바로 시작하고, 타격이 같은 틱에 닿는다
 walk    뒤로 · 오른쪽 · 왼쪽으로 걸어도 닿는다(내려꽂기와 바닥의 번개만 걸어서 벗어날 수 있다)
-parry   다 퍼펙트로 막는다: 이어지는 음 · 빈틈의 클립과 길이 · 멈춤은 마지막 타에서만
+parry   다 퍼펙트로 막는다: 이어지는 음 · 빈틈의 클립과 길이 · 막은 타마다 세계가 다섯 틱 멎는다
 miss    한 타씩 놓친다: 빈틈의 조건(win), 지나가며 베기의 움찔
 tiers   누르는 때마다의 단계(0 ~ 12틱 앞), 난이도 넷
 dodge   발목 쓸기: 퍼펙트 닷지 · 늦은 닷지 · 막기 · 맞기, 이어 치는 패턴을 닷지로
@@ -97,7 +97,7 @@ def still_one(w, key, base):
     lv, cur, ve = {}, 'off', {e['pt']: e['n'] for e in r.of('volt') if e['pat'] == r.tid and e['n'] in API.VOLTS}
     for t in range(d['len']): cur = lv[t] = ve.get(t, cur)
     want = {t: next((v for a, b, v in API.VOLT[p.clip] if a <= t <= b), 'off') for t in lv}; ck(f'{key}: 날의 번개가 표(VOLT)대로 바뀐다', all(lv[t] == want[t] for t in lv if t not in gone), {t: (lv[t], want[t]) for t in lv if t not in gone and lv[t] != want[t]})
-    ck(f'{key}: 끝난 뒤에 남은 것이 없다', not w.left(fx=False) and w.sc('#btRun', 'tmp') == 0 and w.vis and not r.rows[-1]['inv'], (w.left(), w.sc('#btRun', 'tmp'), w.vis))
+    ck(f'{key}: 끝난 뒤에 남은 것이 없다', not w.left(fx=False) and w.vis and not r.rows[-1]['inv'], (w.left(), w.vis))
     ck(f'{key}: 한 틱의 명령(온 게임)이 평균 830, 한 번에 1,400까지', sum(r.cmds) / len(r.cmds) <= 830 and max(r.cmds) <= 1400, (round(sum(r.cmds) / len(r.cmds)), max(r.cmds)))
     ml = [(x['pt'], n) for x, n in zip(r.rows, r.mine) if x['pat'] == r.tid and x['pt'] > 1]; mean = sum(n for _, n in ml) / len(ml); top = max(ml, key=lambda x: x[1]); ck(f'{key}: 모듈 자신의 줄이 한 틱에 평균 90, 한 번에 140까지', mean <= 90 and top[1] <= 140, (round(mean), top))
     return [f'{key}: 타격 {r.hits}, 잃은 체력 {r.lost}; 서는 거리 {r.reach}, 옮긴 길 {sum(mv.values()):.2f}칸; 한 틱의 명령 가장 많이 {max(r.cmds)}, 보통 {sorted(r.cmds)[len(r.cmds) // 2]}(쉬는 틱 {base[0]}); 모듈의 줄 평균 {mean:.0f}, 가장 많이 {top[1]}({top[0]}틱; 쉬는 틱 {base[1]})']
@@ -157,9 +157,9 @@ def parry():
         ck(f'{key}: 다 퍼펙트로 막힌다, 피해 0', r.hits == list(d['hits']) and all(e['parT'] == 3 for e in r.of('judge')) and len(r.of('judge')) == n and not any(e['v'] for e in r.of('lose')), (r.hits, [(e['pt'], e['parT'], e['src']) for e in r.of('judge')], [e['v'] for e in r.of('lose')]))
         notes = [int(e['n'].split('/')[1]) for e in r.of('snd') if e['n'].startswith('note/')]; ck(f'{key}: 음이 1 ~ {n} 로 이어진다', notes == list(range(1, n + 1)), notes)
         ok, got = open_ok(r, key); ck(f'{key}: 빈틈 {API.PAT[key].open} {d["op"]}틱', ok, got)
-        ck(f'{key}: 멈춤은 마지막 타에서만', freezes(r) == [d['hits'][-1]], freezes(r))
+        ck(f'{key}: 막은 타마다(던진 창도) 세계가 다섯 틱 멎는다', freezes(r) == [e['pt'] for e in r.of('judge')] and sum(x['hold'] for x in r.rows) == 5 * n, (freezes(r), sum(x['hold'] for x in r.rows)))
         met = {e['pt'] for e in r.of('fx', 'burst')}; ck(f'{key}: 막힌 다음 틱에 쇠와 번개가 튄다', all(h + 1 in met or h in met for h in d['hits'][:-1]) and r.of('snd', 'strike'), sorted(met))
-        z = r.rows[-1]; ck(f'{key}: 빈틈 뒤에 다시 쉰다', z['opn'] == 0 and z['pat'] == 0 and z['on'] == 1 and z['vis'] and not z['inv'], {k: z[k] for k in ('opn', 'pat', 'on', 'vis', 'inv')})
+        z = r.rows[-1]; ck(f'{key}: 빈틈 뒤에 다시 쉰다', z['opn'] == 0 and z['pat'] == 0 and z['vis'] and not z['inv'], {k: z[k] for k in ('opn', 'pat', 'vis', 'inv')})
         note(f'{key}: 빈틈 {got}, 빈틈 동안의 거리 {fmt([min(x["d"] for x in r.rows if x["opn"]), max(x["d"] for x in r.rows if x["opn"])]) if any(x["opn"] for x in r.rows) else None}')
     w.errors()
 

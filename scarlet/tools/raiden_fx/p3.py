@@ -557,8 +557,8 @@ def effects(K, inner):
         '# 큰 칼이 지나온 자리(tools/mboss_raiden/trail3.py)의 새 조각: 두 틱 뒤에 펴진다. 그 사이에 패턴이 끝나 펴지 못하면 5틱 뒤에 사라진다', f'scoreboard players set {young} {O} 5', f'tag {young} remove rlk_rd_new', K.CLOCK, CLOCK]
     inner['p3/clock'] = [
         '# 3페이즈의 효과의 시계: 하나라도 있는 동안 틱의 끝에 한 번. 세계가 멈춘 틱에는 쉰다', f'execute unless entity @e[tag={LIVE},limit=1] run return 0',
-        '# 퍼펙트로 막혀 세계가 멈추는 타의 궤적은 그 틱에 거둔다(e/world 와 같은 까닭). 이어 치는 동안의 퍼펙트 패링(#btSm 1)은 세계를 멈추지 않고 화면 효과도 없다: 그대로 둔다',
-        f'execute if score #btK cb matches 1 if score #btA cb matches ..5 unless score #btSm cb matches 1 run kill @e[tag={T3.TR3}]', f'execute if score #btHold cb matches 1 run return run {CLOCK}',
+        '# 퍼펙트로 막혀 세계가 멈추는 타의 궤적은 그 틱에 거둔다(e/world 와 같은 까닭)',
+        f'execute if score #btK cb matches 1 if score #btA cb matches ..5 run kill @e[tag={T3.TR3}]', f'execute if score #btHold cb matches 1 run return run {CLOCK}',
         '# 글꼴로 그린 그림: 이 모습의 틱이 다한 것을 다음 모습으로(e/world 가 번개에 하는 일과 같다)', f'scoreboard players remove {text}] {O} 1', f'execute as {text},scores={{{O}=..0}}] run function {api.NS}fx/e/next', f'kill {text},scores={{{O}=..0}}]',
         '# 던진 칼과 검기가 튀기는 물', *[f'execute as @e[type=minecraft:item_display,tag={t},limit=1] at @s run function {FN}{n}' for t, n in ((THROWN, 'spray'), (WAVE, 'wake'))],
         '# 빛기둥은 still 에서 꺼진다', f'execute if entity {beam},limit=1] if score #pt {O} matches {STILL}.. run function {FN}still',

@@ -12,6 +12,8 @@ scoreboard players operation #dgEnd cb += #dgPW tmp
 scoreboard players remove #dgEnd cb 1
 scoreboard players operation #dgKill cb = #dgEnd cb
 scoreboard players add #dgKill cb 1
+# 닷지한 뒤에는 그 앞에 누른 F 로 막지 않는다(player/def/early)
+scoreboard players set #parB cb 0
 scoreboard players set #dgOpen cb 1
 scoreboard players set #dgBox cb 1
 kill @e[tag=rlk_dgo]

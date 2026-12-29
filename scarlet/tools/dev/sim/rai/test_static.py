@@ -3,7 +3,7 @@
     python3 -B test_static.py <팩> [<리소스팩>] [table clips code ways text names …]
 
 table  약속표(api) = 설계(design.md 4.3)의 표, 등록부            clips  리그의 목록과 클립: 타격의 틱에 날이 플레이어를 지난다, 별이 가리지 않는다, 땅 밑으로 들어가지 않는다
-code   부르는 함수 · 점수판 · 저장소가 모두 있다, 아무도 부르지 않는 함수가 없다, 옛 패턴의 것이 남지 않았다            ways  끊는 길마다 순간이동 · 날아가는 것 · 스위치 · 날의 번개를 끝낸다, 싸움의 한 틱의 차례
+code   부르는 함수 · 점수판 · 저장소가 모두 있다, 아무도 부르지 않는 함수가 없다, 옛 패턴의 것이 남지 않았다            ways  끊는 길마다 순간이동 · 날아가는 것 · 멎은 박자 · 날의 번개를 끝낸다, 싸움의 한 틱의 차례
 text   화면에 글이 없다, 소리는 바닐라의 것            names  홍련 · 모델 보기의 이름이 섞이지 않았다
 명령의 문법은 보지 않는다(gram.sh 가 진짜 게임의 문법으로 본다)."""
 from lib import *  # noqa: F401,F403
@@ -146,10 +146,10 @@ def code():
 
 # ===================================================================================================== 끊는 길과 차례
 def ways():
-    need = {'순간이동을 끝낸다': lambda c: 'boss/raiden/core/blink/off' in c, '날아가는 것을 치운다': lambda c: 'boss/raiden/proj/clear' in c, '스위치를 되돌린다(#btRun tmp 0)': lambda c: any(re.search(r'players set #btRun tmp 0$', l) for f in c for l in FILES[f]), '날의 번개를 끈다': lambda c: any(f in c for f in ('boss/raiden/rig/volt/off', 'boss/raiden/rig/kill', 'boss/raiden/rig/uninstall', 'boss/raiden/rig/spawn'))}
+    need = {'순간이동을 끝낸다': lambda c: 'boss/raiden/core/blink/off' in c, '날아가는 것을 치운다': lambda c: 'boss/raiden/proj/clear' in c, '멎은 박자를 푼다(#wt rdm 0)': lambda c: any(re.search(r'players set #wt rdm 0$|players reset \* rdm$|objectives remove rdm$', l) for f in c for l in FILES[f]), '날의 번개를 끈다': lambda c: any(f in c for f in ('boss/raiden/rig/volt/off', 'boss/raiden/rig/kill', 'boss/raiden/rig/uninstall', 'boss/raiden/rig/spawn'))}
     for h in ('cleanup', 'pause', 'reload', 'uninstall', 'bal_on', 'death_start', 'core/pat/cut', 'core/yield/start'):
         if f'boss/raiden/{h}' not in FILES: ck(f'{h}: 있다', False); continue
-        c = closure(h); miss = [n for n, f in need.items() if not f(c)]; ck(f'{h}: 순간이동 · 날아가는 것 · 스위치 · 날의 번개를 끝낸다', not miss or h in ('uninstall', 'cleanup') and miss in (['순간이동을 끝낸다'], ['날의 번개를 끈다']), miss)
+        c = closure(h); miss = [n for n, f in need.items() if not f(c)]; ck(f'{h}: 순간이동 · 날아가는 것 · 멎은 박자 · 날의 번개를 끝낸다', not miss or h in ('uninstall', 'cleanup') and miss in (['순간이동을 끝낸다'], ['날의 번개를 끈다']), miss)
     f = FILES.get('boss/raiden/core/fight', []); at = lambda n: next((i for i, l in enumerate(f) if f'rlk:boss/raiden/{n}' in l), None); seq = {n: at(n) for n in ('core/yield/start', 'core/blink/tick', 'core/state', 'proj/tick', 'core/body')}; v = list(seq.values())          # noqa: E731
     ck('싸움의 한 틱의 차례: 바닥 → 순간이동 → 상태(패턴) → 날아가는 것 → 몸의 규칙', None not in v and v == sorted(v), seq); tl = [l for l in FILES.get('boss/raiden/tick', []) if '#mbQk mb' not in l]; ck('한 틱의 끝에 리그가 돈다(그 뒤에는 빠르기를 청하는 줄뿐)', [i for i, l in enumerate(tl) if re.search('rig2?/tick', l)][-1:] == [len(tl) - 1], FILES.get('boss/raiden/tick'))
     # 판정은 core/hz 로 이름표를 단다: 지우는 태그(rlk_rd_p)가 모든 판정에 붙는다

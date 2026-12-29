@@ -6,7 +6,7 @@
 """
 from . import api, api2, blink, drum, p2
 from .ai import LEFT, RIGHT, STILL, around
-from .lib import OBJ, CM, AT, BODY, BEAT_OFF, NEW_DIST, REST_NEW, L, sset, add, sop, fn, iff, ret, num, rig2, play2, snd2, sunk
+from .lib import OBJ, CM, AT, BODY, NEW_DIST, REST_NEW, L, sset, add, sop, fn, iff, ret, num, rig2, play2, snd2, sunk
 from .p2 import FIGHT, FRESH, TURN2
 from .react import cid
 
@@ -67,7 +67,7 @@ def starting(w):
     for p in api2.PATTERNS2:
         w(f'core/start/{p.key}', [
             f'# 패턴 {p.tid} {p.name}(@s = 몸): {p.clip} 을 튼다', add('#dtr') if p.key in api2.DRUMS else sset('#lf', p.tid),
-            '# 이어 치는 동안에는 퍼펙트 패링의 멈춤을 끈다. 마지막 타의 틱에 다시 켠다' if p.tempo else None, BEAT_OFF if p.tempo else None, play2(p.clip), fn(f'p/{p.key}/start')])
+            play2(p.clip), fn(f'p/{p.key}/start')])
 
 
 # ------------------------------------------------------------------------------------------------------------- 시험
