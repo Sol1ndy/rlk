@@ -257,7 +257,9 @@ for _j in range(3):
             b and lay(cv, anew(rnd, b, 2.0), 0.8, 0.6, 0.1, 1, tb[1::2], glow=0.9, tip=0.1)
         else:
             lay(cv, anew(rnd, a, 2.0), 0.7, 0.7, 0.5, 1, tw[-2:], glow=0.7, tip=0.12)
-        return flesh(cv, 0.3 * (j == 0)).rgba()
+        flesh(cv, 0.3 * (j == 0))
+        cv.a = cv.a * np.where(cv.n < SP.sstep(-4, 40, cv.y), 1, 0)          # (the upper end may stand inside a wide picture: it runs out thin)
+        return cv.rgba()
 
     @family(6 + _j, 'c1_great' + 'abc'[_j], 1, 160, 256, first=12)
     def _great(k, w, h, j=_j):

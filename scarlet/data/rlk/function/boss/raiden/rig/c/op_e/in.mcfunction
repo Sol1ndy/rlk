@@ -9,9 +9,9 @@ scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG
 execute if score #a rdRigG matches -643..643 run return run function rlk:boss/raiden/rig/c/op_e/in_b
 execute store result score #a rdRigG run data get storage rlk:rdrig q[0] 4.5
-execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 867.9
+execute store result score #b rdRigG run data get storage rlk:rdrig q[1] 868.0
 execute store result score #c rdRigG run data get storage rlk:rdrig q[2] 2.6
-execute store result score #d rdRigG run data get storage rlk:rdrig q[3] -496.7
+execute store result score #d rdRigG run data get storage rlk:rdrig q[3] -496.5
 scoreboard players operation #a rdRigG += #b rdRigG
 scoreboard players operation #a rdRigG += #c rdRigG
 scoreboard players operation #a rdRigG += #d rdRigG

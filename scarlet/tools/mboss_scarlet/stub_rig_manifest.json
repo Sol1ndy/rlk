@@ -1136,6 +1136,341 @@
     "still": 25
    },
    "owner": "H1"
+  },
+  "op_a": {
+   "id": 58,
+   "len": 100,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_b1": {
+   "id": 59,
+   "len": 840,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_b2": {
+   "id": 60,
+   "len": 970,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_b3": {
+   "id": 61,
+   "len": 60,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_d": {
+   "id": 62,
+   "len": 200,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_d2": {
+   "id": 63,
+   "len": 90,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_g": {
+   "id": 64,
+   "len": 50,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_stand": {
+   "id": 65,
+   "len": 64,
+   "loop": [
+    0,
+    64
+   ],
+   "events": {},
+   "owner": "H2"
+  },
+  "op_smile": {
+   "id": 66,
+   "len": 64,
+   "loop": [
+    0,
+    64
+   ],
+   "events": {},
+   "owner": "H2"
+  },
+  "op_walk": {
+   "id": 67,
+   "len": 12,
+   "loop": [
+    0,
+    12
+   ],
+   "events": {
+    "step1": 0,
+    "step2": 6
+   },
+   "owner": "H2"
+  },
+  "op_run": {
+   "id": 68,
+   "len": 10,
+   "loop": [
+    0,
+    10
+   ],
+   "events": {
+    "step1": 0,
+    "step2": 5
+   },
+   "owner": "H2"
+  },
+  "op_c2": {
+   "id": 69,
+   "len": 868,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_c4": {
+   "id": 70,
+   "len": 80,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_e": {
+   "id": 71,
+   "len": 880,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_e2": {
+   "id": 72,
+   "len": 80,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_h1": {
+   "id": 73,
+   "len": 250,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_h2": {
+   "id": 74,
+   "len": 1450,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_i": {
+   "id": 75,
+   "len": 1335,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_j": {
+   "id": 76,
+   "len": 113,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "op_j2": {
+   "id": 77,
+   "len": 50,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "al_stand": {
+   "id": 78,
+   "len": 64,
+   "loop": [
+    0,
+    64
+   ],
+   "events": {},
+   "owner": "H2"
+  },
+  "al_step": {
+   "id": 79,
+   "len": 12,
+   "loop": [
+    0,
+    12
+   ],
+   "events": {
+    "step1": 0,
+    "step2": 6
+   },
+   "owner": "H2"
+  },
+  "al_in": {
+   "id": 80,
+   "len": 20,
+   "loop": null,
+   "events": {
+    "land": 6
+   },
+   "owner": "H2"
+  },
+  "al_out": {
+   "id": 81,
+   "len": 10,
+   "loop": null,
+   "events": {
+    "gone": 5
+   },
+   "owner": "H2"
+  },
+  "al_b1": {
+   "id": 82,
+   "len": 22,
+   "loop": null,
+   "events": {
+    "hit": 8
+   },
+   "owner": "H2"
+  },
+  "al_b2": {
+   "id": 83,
+   "len": 22,
+   "loop": null,
+   "events": {
+    "hit": 8
+   },
+   "owner": "H2"
+  },
+  "al_b3": {
+   "id": 84,
+   "len": 22,
+   "loop": null,
+   "events": {
+    "hit": 8
+   },
+   "owner": "H2"
+  },
+  "al_dash": {
+   "id": 85,
+   "len": 28,
+   "loop": null,
+   "events": {
+    "go": 4,
+    "cut": 10,
+    "gone": 24
+   },
+   "owner": "H2"
+  },
+  "al_seal": {
+   "id": 86,
+   "len": 60,
+   "loop": null,
+   "events": {
+    "hit": 30
+   },
+   "owner": "H2"
+  },
+  "al_gate_a": {
+   "id": 87,
+   "len": 81,
+   "loop": null,
+   "events": {
+    "h2": 34,
+    "h3": 45
+   },
+   "owner": "H2"
+  },
+  "al_gate_b": {
+   "id": 88,
+   "len": 81,
+   "loop": null,
+   "events": {
+    "h2": 34,
+    "h3": 45
+   },
+   "owner": "H2"
+  },
+  "al_round": {
+   "id": 89,
+   "len": 92,
+   "loop": null,
+   "events": {
+    "g1": 29,
+    "g2": 47,
+    "g3": 65
+   },
+   "owner": "H2"
+  },
+  "al_ring": {
+   "id": 90,
+   "len": 40,
+   "loop": null,
+   "events": {
+    "land": 8
+   },
+   "owner": "H2"
+  },
+  "al_up": {
+   "id": 91,
+   "len": 52,
+   "loop": null,
+   "events": {},
+   "owner": "H2"
+  },
+  "al_lap1": {
+   "id": 92,
+   "len": 132,
+   "loop": null,
+   "events": {
+    "g1": 8,
+    "g2": 19,
+    "g3": 30,
+    "g4": 41,
+    "g5": 52,
+    "g6": 63
+   },
+   "owner": "H2"
+  },
+  "al_lap2": {
+   "id": 93,
+   "len": 120,
+   "loop": null,
+   "events": {
+    "g1": 8,
+    "g2": 18,
+    "g3": 28,
+    "g4": 38,
+    "g5": 48,
+    "g6": 58
+   },
+   "owner": "H2"
+  },
+  "al_lap3": {
+   "id": 94,
+   "len": 108,
+   "loop": null,
+   "events": {
+    "g1": 8,
+    "g2": 17,
+    "g3": 26,
+    "g4": 35,
+    "g5": 44,
+    "g6": 53
+   },
+   "owner": "H2"
   }
  },
  "looks": {

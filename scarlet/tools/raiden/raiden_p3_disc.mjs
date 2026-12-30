@@ -130,7 +130,7 @@ function halfOf(a0, core, fall = false) {
 
 // ==== the yoke ====================================================================================================================================================
 // The seat of an arm: a gold ring on the disc, in it a collar of black lacquer, in that a dark dish. The ball of the shoulder (raiden_p3_arms.mjs) belongs to the arm: it turns in the seat whichever way the arm points and always fills it.
-// Only when the arm has been cut off one looks into the dark, at the torn ends of the cords that held it. They end inside the ball, so nothing of them is seen as long as it is there. No gloss in there: a bright floor would not read as a hole
+// Only when the arm is gone (scene h: it goes to ash a few ticks before the disc) one looks into the dark, at the torn ends of the cords that held it. They end inside the ball, so nothing of them is seen as long as it is there. No gloss in there: a bright floor would not read as a hole
 function seat(fall = false) {
   const m = mesh(TX), st = 22.5, ink = c => ({c: PAL.ink, m: M.cloth, w: 3}), round = (r, n = 16) => Array.from({length: n}, (_, i) => pol(r, i * 360 / n));
   ring(m, [[.342, ZF], [.335, .050], [.300, .058]], 0, st, 16, [{ch: 2, p: c => G(c, c.Y ? 3 : 1.2, {amp: .2})}, {ch: 2, p: c => G(c, c.Y ? 3.4 : 5.4, {amp: .2, w: 0})}]);

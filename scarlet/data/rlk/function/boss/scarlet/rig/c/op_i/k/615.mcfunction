@@ -1,0 +1,5 @@
+data merge entity 524c4b4d-4852-4400-8000-000000000002 {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0.03827f,1.62514f,-0.03127f],left_rotation:[0.05524f,0.33344f,0.00514f,0.94114f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:617}
+data merge entity 524c4b4d-4852-4400-8000-000000000003 {start_interpolation:0,interpolation_duration:2,transformation:{translation:[0.03827f,1.62514f,-0.03127f],left_rotation:[0.05524f,0.33344f,0.00514f,0.94114f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:617}
+data merge entity 524c4b4d-4852-4400-8000-000000000019 {start_interpolation:0,interpolation_duration:23,transformation:{translation:[-0.19635f,1.05523f,0.14678f],left_rotation:[-0.80649f,0.14254f,0.26241f,0.51029f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:638}
+data merge entity 524c4b4d-4852-4400-8000-00000000001a {start_interpolation:0,interpolation_duration:23,transformation:{translation:[-0.19635f,1.05523f,0.14678f],left_rotation:[-0.80649f,0.14254f,0.26241f,0.51029f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:638}
+function rlk:boss/scarlet/rig/m/face/smile

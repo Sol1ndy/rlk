@@ -10,6 +10,8 @@ execute unless score #stW st matches 200.. unless loaded 271 201 441 run return 
 execute unless score #stW st matches 200.. unless loaded 295 201 457 run return run function rlk:story/c/far
 execute unless score #stW st matches 200.. unless loaded 277 201 464 run return run function rlk:story/c/far
 execute unless score #stW st matches 200.. unless loaded 256 201 430 run return run function rlk:story/c/far
+execute unless score #stW st matches 200.. unless loaded 306 201 433 run return run function rlk:story/c/far
+execute unless score #stW st matches 200.. unless loaded 300 201 467 run return run function rlk:story/c/far
 execute unless score #stW st matches 200.. unless loaded 288 201 427 run return run function rlk:story/c/far
 # (to a landing from far away: a second more, the client gets the ground as well)
 execute if score #stLand st matches 1 if score #stW st matches 1..119 run return run function rlk:story/c/far
@@ -45,7 +47,6 @@ scoreboard players set #mbCamN mb 0
 scoreboard players set @a[tag=player] hudHold 2
 title @a[tag=player] actionbar ""
 execute as @e[type=minecraft:item_display,tag=rlk_cine_part] run data merge entity @s {view_range:2f}
-execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s unless entity @e[type=minecraft:item_display,tag=rlk_rd_spear,limit=1] run function rlk:boss/raiden/rig/spawn
 execute unless entity @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] run summon minecraft:marker 280.5 201 449.5 {Tags:["rlk_room","rlk_pet","rlk_st_stage"]}
 tp @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] 280.5 201 449.5 180 0
 execute as @a[tag=player,limit=1] at @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] rotated as @e[type=minecraft:marker,tag=rlk_st_stage,limit=1] run function rlk:char/cine/spawn
@@ -68,6 +69,6 @@ execute as @a[tag=player,limit=1] at @s run playsound minecraft:item.trident.hit
 posteffect add @a[tag=player,limit=1] rlk:lens_half
 posteffect add @a[tag=player,limit=1] rlk:op_air
 execute as @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] at @s run function rlk:boss/scarlet/rig/tick
-execute if score #stT st matches 500.. as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig2/tick
+execute if score #stT st matches 1010.. as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run function rlk:boss/raiden/rig2/tick
 function rlk:story/c/lock
 execute if score #stLand st matches 1 run function rlk:story/c/land

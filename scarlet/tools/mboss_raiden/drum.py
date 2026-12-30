@@ -12,7 +12,7 @@ from .lib import OBJ, CY, PLAYER, sset, add, sop, fn, iff, ret, gate, put, call,
 from .p1 import MET, clash
 from .react import tail
 
-SCORES = {'#chf': '이 틱에 깎은 양 가운데 한도에 걸리지 않는 것(실드 브레이커 · 듀얼 브레이커)', '#wt': '박자가 멎어 있을 남은 틱(lib.stand): 북의 마디에서 퍼펙트가 아닌 타 뒤, 사라지는 박자의 빈 박 뒤'}
+SCORES = {'#chf': '이 틱에 깎은 양 가운데 한도에 걸리지 않는 것(실드 브레이커 · 듀얼 브레이커)', '#wt': '박자가 멎어 있을 남은 틱(lib.stand): 북의 마디에서 퍼펙트가 아닌 타 뒤'}
 TIDS = f'{api2.PAT2[api2.DRUMS[0]].tid}..{api2.PAT2[api2.DRUMS[-1]].tid}'          # 북의 마디의 번호
 TOP = spot('p2_idle', 0, 'top', (0.0, 4.3, -0.9))        # 맨 위의 북(몸에서 본 자리)
 TAG = f'{api.TAG}dr'                                     # 번개가 돌아갈 북의 자리에 서는 표식(p/<키>/r 이 만들고 p/<키>/home 이 지운다)

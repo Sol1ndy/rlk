@@ -1,5 +1,5 @@
 """2페이즈(번개 갑주): 장면 c 에서 넘어오는 길, 싸움의 한 틱, 떠서 미끄러지는 걸음, 패턴 열(api2.PATTERNS2), 빈틈과 휘청임. 타격 · 별 · 북소리 · 거리 · 틱은 모두 api2 의 표에서 온다.
-북의 셈은 drum.py, 다음에 할 일은 ai2.py, 다섯째 북 뒤는 strip.py. 1페이즈의 것(결과 읽기, 순간이동, 날아가는 것, 끊기)은 그대로 함께 쓴다.
+북의 셈은 drum.py, 다음에 할 일은 ai2.py, 다섯째 북 뒤의 장면 f 는 strip.py. 1페이즈의 것(결과 읽기, 순간이동, 날아가는 것, 끊기)은 그대로 함께 쓴다.
 
 `#ph` 3 장면 c 가 도는 동안(그녀와 리그는 장면의 것이다) · 4 싸움 · 5 다섯째 북이 터진 뒤. 체력은 1페이즈의 바닥에 서 있고(틀의 #mbFloor) 맞으면 소리와 셈만 남는다.
 싸움의 한 틱(p2/tick)의 차례: 순간이동 → 할 일 하나(p2/state: 패턴, 빈틈, 쉼) → 날아가는 것 → 이 틱에 맞은 것과 퍼펙트의 셈(drum) → 몸의 규칙. 리그는 그 뒤에 돈다(p2/hook).
@@ -7,17 +7,18 @@
 걸음이 없으므로 STILL2 가 아닌 틱에는 언제나 미끄러진다: 빠르기 #gv(앞이 +)는 한 틱에 GLIDE_A 까지만 바뀌고, 서야 할 틱의 앞 두 틱에 미리 줄인다. 잠근 틱(타격 앞)에는 돌지 않고 더 빨라지지 않는다: 걷는 사람은
 따라가며 치지만, 그때 물러나는 닷지는 쫓지 않는다.
 """
+from story.api import ARMOR_C as SCENE_ARMOR          # 장면 c 의 이 틱에 번개 기둥이 그녀를 때린다: 둘째 리그는 여기서부터고(장면의 것) 음악도 여기서부터다
+
 from . import api, api2, blink, drum
 from .body import sep, within
 from .lib import (OBJ, CY, CM, AVATAR, ARENA_M, PROTECT, BAL_HID, REST_NEW, NEW_DIST, IN_ARMOR, PURPLE, TORN, CLIPS, L, PB, sset, add, sop, fn, iff, ret, gate, put, num, fx, snd, fx2, snd2,
-                  rig2, play2, hush, sunk, spot, quick, at_body, WAIT, HELD, held)
+                  rig2, play2, hush, sunk, spot, quick, at_body, in_scene, music_from, WAIT, HELD, held)
 from .p1 import CUE_SWING, SIGNS, RIM, ARC, ARC_TOP, ARC_DROP, BLADE, crossing, hidden, lay, met, trail
 from .react import CANCEL, BURST, BURST_LOW, cid, tail, floor_ticks
 
 ARMOR, FIGHT, OUT = (api2.PH2[k] for k in ('armor', 'p2', 'out'))
 SCORES = {'#sct': '장면 c 의 앞 틱(#stT): 건너뛴 것을 안다', '#wnd': '넷째 북 뒤의 바람을 다시 부를 때까지 남은 틱'}
 WEAPON = {'g': 'blade', 'l': 'knife_l', 'r': 'knife_r', 'lr': 'palm_l'}        # 치는 것의 자리: 자리 표(TRACK2)의 이름
-SCENE_ARMOR = 500                           # 장면 c 의 이 틱에 번개 기둥이 그녀를 때린다: 둘째 리그는 여기서부터고(장면의 것) 음악도 여기서부터다
 WIND = 290                                  # 넷째 북 뒤의 바람(소리 하나가 292틱)을 다시 부르는 사이
 AGAIN = 3                                   # 같은 북의 마디가 세 번째 올 때부터 별이 다시 타마다 뜬다
 FIRST_REST = 20                             # 장면이 끝나고 첫 패턴까지 쉬는 틱
@@ -46,19 +47,11 @@ def build(W):
 def phase(W):
     w = W.w
     w('p2/hook', [
-        '# 1페이즈 뒤의 한 틱(@s = 몸, 훅 tick): 모듈이 먼저, 리그가 뒤에 돈다. 장면이 도는 동안의 리그는 장면의 것이고, 다섯째 북 뒤의 것은 out/tick 이 돌린다', ret('#ph', ARMOR, fn('p2/scene')),
-        ret('#ph', OUT, fn('out/tick')), WAIT, fn('p2/tick'), *held(*at_body(rig2('tick')), *quick([(api2.PAT2[k].tid, a, b, q) for k, a, b, q in api2.close_dodges2()]))])
+        '# 1페이즈 뒤의 한 틱(@s = 몸, 훅 tick): 모듈이 먼저, 리그가 뒤에 돈다. 장면(c · f)이 도는 동안의 리그는 장면의 것이다', ret('#ph', ARMOR, fn('p2/scene')),
+        ret('#ph', OUT, fn('out/scene')), WAIT, fn('p2/tick'), *held(*at_body(rig2('tick')), *quick([(api2.PAT2[k].tid, a, b, q) for k, a, b, q in api2.close_dodges2()]))])
     w('p2/scene', [
         '# 장면 c 가 도는 한 틱(@s = 몸): 갑주를 입기 전까지는 첫 리그를 돌리고, 입는 틱부터 이 페이즈의 음악을 건다. 장면이 시작되지 못했거나 멈췄으면 갑주를 바로 입고 싸운다',
-        'execute unless score #stOn st matches 1 run return run ' + fn('p2/alone'),
-        '# 장면의 첫 그림이 나가는 틱: 체력바와 플레이어의 스킬 그림을 거두고, 한 틱을 하얗게 한다(타격의 입자는 명령으로 지울 수 없어 두 틱 더 남는다). 다시 들어와 검은 화면에서 기다렸으면(#stW) 장면이 스스로 연다',
-        'execute if score #stPre st matches 3 run function rlk:mboss/bars_hide',
-        'execute if score #stPre st matches 3 as @a[tag=player,limit=1] run function rlk:player/sk/cut',
-        'execute if score #stPre st matches 3 unless score #stW st matches 1.. run function rlk:boss/scarlet/fx/hud/ovl {g:"white",in:0,hold:1,out:2}',
-        f'execute if score #stT st matches ..{SCENE_ARMOR - 2} unless {IN_ARMOR} run {api.rig("tick")}',
-        '# 건너뛰면 장면이 소리를 모두 끊는다: 돌던 음악도 처음부터 다시', sop('#t', '=', '#stT', 'st'), sop('#t', '-=', '#sct'), sop('#sct', '=', '#stT', 'st'),
-        f'execute unless score #t {OBJ} matches 0..1 if score #mbMusPh mb matches 1.. run function rlk:mboss/music/stop',
-        f'execute if score #stT st matches {SCENE_ARMOR - 1}.. if score #mbMusPh mb matches 0 run {L.music(1)}'])
+        *in_scene(fn('p2/alone')), f'execute if score #stT st matches ..{SCENE_ARMOR - 2} unless {IN_ARMOR} run {api.rig("tick")}', *music_from(SCENE_ARMOR, L.music(1))])
     w('p2/alone', ['# 장면 없이 갑주를 입는다(@s = 몸): 부품을 쉬는 자세로 세우고 바로 싸움으로', api.rig('kill'), rig2('init'), rig2('spawn'), fn('p2/begin'), rig2('tick')])
     w('p2/begin', [
         '# 2페이즈의 싸움이 시작된다(@s = 몸, at 그 자리). 장면 c 의 끝(flow/op/done_c)과 시험이 부른다. #dk #fo 는 부르는 쪽이 정한다(1페이즈에서 오면 0)', f'execute unless score #ph {OBJ} matches {ARMOR} run return 0',
@@ -93,11 +86,11 @@ def phase(W):
         f'scoreboard players set #buSub bu {len(api2.DRUMS)}', *[f'scoreboard players operation #buSub bu {op} {k} {OBJ}' for op, k in (('-=', '#dk'), ('*=', '#c1000'), ('-=', '#dp'))]])
     w('p2/halt', ['# 하던 것을 모두 놓는다(@s = 몸): 돌던 고리는 한 칸 돈 것으로 친다', fn('core/pat/cut'), iff('#dst', 5, fn('drum/click')), *[sset(k, 0) for k in FRESH], sset('#mv', REST_NEW)])
     here = f'execute unless score #ph {OBJ} matches {FIGHT} run return 0'
-    w('p2/pause', ['# 플레이어가 죽었거나 나갔다(@s = 몸). 장면은 스스로 다시 시작하고, 다섯째 북이 터진 뒤면 돌아와서 끝까지 간다', here, fn('drum/due'), here, fn('p2/halt'), sset('#rec', api2.REST2[0]), fn('p2/idle'),
+    w('p2/pause', ['# 플레이어가 죽었거나 나갔다(@s = 몸). 장면은 스스로 다시 시작한다', here, fn('drum/due'), here, fn('p2/halt'), sset('#rec', api2.REST2[0]), fn('p2/idle'),
                    fn('p2/still'), '# 바람은 돌아온 틱에 다시 부른다', iff('#dk', f'{CALM}..', sset('#wnd', 1))])
     w('p2/reload', [
-        '# /reload 뒤(@s = 몸): 둘째 리그를 다시 세우고 하던 것을 쉬는 데부터. 장면이 돌고 있으면 장면의 것이다', rig2('init'), iff('#ph', ARMOR, 'return 0'), rig2('spawn'), 'scoreboard players set #mbNpOwn mb 1', sset('#lock', 0), fn('drum/due'),
-        ret('#ph', OUT, fn('out/reload')), fn('p2/halt'), sset('#rec', api2.REST2[0]), fn('p2/look'), play2('p2_idle')])
+        '# /reload 뒤(@s = 몸): 둘째 리그를 다시 세우고 하던 것을 쉬는 데부터. 장면이 돌고 있으면 장면의 것이다', rig2('init'), *[iff('#ph', x, 'return 0') for x in (ARMOR, OUT)], rig2('spawn'), 'scoreboard players set #mbNpOwn mb 1', sset('#lock', 0), fn('drum/due'),
+        iff('#ph', OUT, 'return 0'), fn('p2/halt'), sset('#rec', api2.REST2[0]), fn('p2/look'), play2('p2_idle')])
 
 
 FRESH = ('#opn', '#rec', '#stg', '#nx', '#gv', '#skc', '#hitn', '#chip', '#chf')       # 하던 것을 놓을 때 0이 되는 것

@@ -5,6 +5,6 @@ $data modify storage rlk:rdrig3 o set value {c:$(c),s:1}
 scoreboard players add #n rdRigO 1
 execute if score #n rdRigO matches 10.. run scoreboard players set #n rdRigO 1
 execute store result storage rlk:rdrig3 o.s int 1 run scoreboard players get #n rdRigO
-execute if score @s rdRigC matches 68 if score @s rdRigT matches ..31 run return run function rlk:boss/raiden/rig3/outline_pa3_ha with storage rlk:rdrig3 o
-execute if score @s rdRigC matches 68 if score @s rdRigT matches ..57 run return run function rlk:boss/raiden/rig3/outline_pa2_ha with storage rlk:rdrig3 o
+execute if score @s rdRigC matches 72 if score @s rdRigT matches ..31 run return run function rlk:boss/raiden/rig3/outline_pa3_ha with storage rlk:rdrig3 o
+execute if score @s rdRigC matches 72 if score @s rdRigT matches ..57 run return run function rlk:boss/raiden/rig3/outline_pa2_ha with storage rlk:rdrig3 o
 function rlk:boss/raiden/rig3/outline_arm with storage rlk:rdrig3 o

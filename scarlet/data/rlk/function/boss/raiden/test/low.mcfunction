@@ -1,7 +1,6 @@
-# 체력을 35 % 로(@s = 몸): 오프닝의 검기를 아직 쓰지 않은 것으로
-scoreboard players set #fvn rdm 0
-scoreboard players set #fvo rdm 0
-scoreboard players set #fvw rdm 0
+# 체력을 35 % 로(@s = 몸): 봉인이 풀리기 전으로. 하던 것이 끝난 다음 틱에 장면 j 가 시작된다
+function rlk:boss/raiden/ally/off
+scoreboard players set #sld rdm 0
 scoreboard players set #due rdm 0
 scoreboard players set #sq rdm 5
 function rlk:boss/raiden/p3/floor

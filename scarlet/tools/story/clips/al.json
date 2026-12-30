@@ -1,0 +1,19 @@
+{"hr": {
+ "al_stand": [64, [0, 64], {}],
+ "al_step": [12, [0, 12], {"step1": 0, "step2": 6}],
+ "al_in": [20, null, {"land": 6}],
+ "al_out": [10, null, {"gone": 5}],
+ "al_b1": [22, null, {"hit": 8}],
+ "al_b2": [22, null, {"hit": 8}],
+ "al_b3": [22, null, {"hit": 8}],
+ "al_dash": [28, null, {"go": 4, "cut": 10, "gone": 24}],
+ "al_seal": [60, null, {"hit": 30}],
+ "al_gate_a": [81, null, {"h2": 34, "h3": 45}],
+ "al_gate_b": [81, null, {"h2": 34, "h3": 45}],
+ "al_round": [92, null, {"g1": 29, "g2": 47, "g3": 65}],
+ "al_ring": [40, null, {"land": 8}],
+ "al_up": [52, null, {}],
+ "al_lap1": [132, null, {"g1": 8, "g2": 19, "g3": 30, "g4": 41, "g5": 52, "g6": 63}],
+ "al_lap2": [120, null, {"g1": 8, "g2": 18, "g3": 28, "g4": 38, "g5": 48, "g6": 58}],
+ "al_lap3": [108, null, {"g1": 8, "g2": 17, "g3": 26, "g4": 35, "g5": 44, "g6": 53}]
+}}

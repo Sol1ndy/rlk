@@ -6,8 +6,12 @@ LINES = {'scene_a': ((40, 101), (165, 102), (300, 103), (338, 104), (402, 105), 
          'scene_b1': ((104, 111), (238, 112), (292, 113), (372, 114), (442, 115), (522, 116), (642, 117), (702, 118), (832, 119)),
          'scene_b2': ((902, 120), (992, 121), (1062, 122), (1152, 123), (1202, 124), (1262, 125), (1322, 126), (1540, 127), (1645, 128), (1692, 129), (1772, 130), (1872, 131)),
          'scene_d': ((40, 141), (80, 142), (150, 143), (202, 144)), 'scene_g': (),
-         'scene_e': ((30, 151), (78, 152), (146, 153)),
-         'scene_c1': (), 'scene_c2': ((310, 161), (404, 162), (446, 163)), 'scene_c3': (), 'scene_c4': ((596, 164),)}
+         'scene_e': ((30, 151), (84, 152), (292, 153), (495, 154), (655, 155), (755, 156)),
+         'scene_c1': (), 'scene_c2': ((307, 161), (404, 162)), 'scene_c5': ((448, 163), (577, 164), (722, 165), (847, 166), (958, 167)), 'scene_c3': (), 'scene_c4': ((api.LAND_C + 4, 168),),
+         'scene_f1': (), 'scene_f2': ((262, 171), (335, 172), (450, 173), (520, 174), (640, 175), (710, 176), (800, 177), (925, 178), (1040, 179), (1220, 180)),
+         'scene_h1': (), 'scene_h2': ((310, 201), (405, 202), (585, 203), (720, 204), (840, 205), (950, 206), (1075, 207), (1185, 208), (1300, 209), (1412, 210), (1470, 211), (1600, 212), (1860, 213)),
+         'scene_i': ((90, 221), (165, 222), (260, 223), (385, 224), (480, 225), (595, 226), (735, 227), (862, 228), (1000, 229), (1132, 230), (1245, 231)),
+         'scene_j': ()}
 
 
 def still(t0, t1, eye, look):
@@ -71,30 +75,94 @@ def build(sc, part):
         sc.hr.show(s + 24, api.C_HR, 'op_c2')
         sc.rd.put(s, (api.PLANE_C, 0.0))
         sc.rd.play(s, 'op_c2')
-        sc.shot(s, still(s, api.ARMOR_C, ST(-6, 1.6, 4.5), ST(0, 1.0, 4.5)), 'the change')
+        sc.shot(s, still(s, api.WORDS_C, ST(-6, 1.6, 4.5), ST(0, 1.0, 4.5)), 'the change')
+    elif part == 'scene_c5':
+        s = api.WORDS_C
+        sc.shot(s, still(s, api.ARMOR_C, RD(-.7, 2.4, 1.8), RD(0, 2.6, 0)), 'her words')
     elif part == 'scene_c3':
         s = api.ARMOR_C
+        sc.rd.play(s, 'p2_armor')
         sc.shot(s, still(s, api.LAND_C, ST(.9, 1.9, -3.2), RD(0, 2.2, 0)), 'the armour')
     elif part == 'scene_c4':
         s = api.LAND_C
         sc.av.play(s, 'op_c4')
         sc.hr.play(s, 'op_c4')
-        sc.rd.play(s, 'op_c2')
+        sc.rd.play(s, 'p2_idle')
         sc.shot(s, sc.homeward, 'home', home='hand')
         sc.hr.gone(s + 44)
         sc.lens((s, 'out'), (n - 1, None))
+    elif part == 'scene_f1':
+        sc.av.show(0, api.F_AV, 'op_f1')
+        sc.rd.show(0, (api.PLANE_C, 0.0), 'p2_f1')
+        sc.shot(0, still(0, api.SPLIT_F, ST(-8, 1.8, 4.5), ST(0, 1.6, 4.5)), 'the fight')
+        sc.lens((0, 'full'),)
+    elif part == 'scene_f2':
+        s, z = api.SPLIT_F, api.LAND_F
+        sc.av.put(s, api.F_AV)
+        sc.av.play(s, 'op_f2')
+        sc.rd.put(s, (api.PLANE_C, 0.0))
+        sc.rd.play(s, 'p2_f2')
+        sc.rd.play(z - 126, 'p2_out')
+        sc.shot(s, still(s, z, ST(-3.4, 1.8, -2.6), RD(0, 2.0, 0)), 'the words')
+        sc.av.play(z, 'op_f3')
+        sc.rd.play(z, 'p3_f3')
+        sc.shot(z, sc.homeward, 'home', home='hand')
+        sc.lens((s, 'full'), (z, 'out'), (n - 1, None))
+    elif part == 'scene_h1':
+        sc.av.show(0, ((280.5, 201.0, 446.5), 180.0), 'op_h1')
+        sc.hr.show(0, ((282.3, 201.0, 448.0), 0.0), 'op_h1')
+        sc.rd.show(0, (api.PLANE_C, 0.0), 'p3_h1')
+        sc.shot(0, still(0, api.SPLIT_H, ST(-8, 1.8, 3), ST(0, 1.6, 3)), 'the last fight')
+        sc.lens((0, 'full'),)
+    elif part == 'scene_h2':
+        s, z = api.SPLIT_H, api.LAND_H
+        sc.av.put(s, api.H_AV)
+        sc.hr.put(s, api.H_HR)
+        sc.rd.put(s, (api.PLANE_C, 0.0))
+        for who in (sc.av, sc.hr, sc.rd):
+            who.play(s, 'op_h2')
+        sc.shot(s, still(s, 1700, ST(-2.4, 1.8, -2.6), RD(0, 1.4, 0)), 'the words')
+        sc.av.gone(1700)
+        sc.hr.gone(1700)
+        sc.shot(1700, still(1700, z, RD(1.0, 1.6, 6.5), RD(0, 1.4, 0)), 'the rift')
+        sc.rd.play(z, 'op_h3')
+        sc.shot(z, still(z, n, RD(.6, 1.7, 1.6), RD(0, 1.6, 0)), 'her last look')
+        sc.cover(n - 26, 'black', 20, 400, 0)
+        sc.lens((s, 'full'), (z, 'near'))
+    elif part == 'scene_j':
+        z = api.LAND_J
+        sc.av.show(0, api.J_AV, 'op_j')
+        sc.rd.show(0, api.J_RD, 'p3_j')
+        sc.hr.show(122, api.J_HR, 'op_j')
+        sc.shot(0, still(0, z, ST(-7, 1.8, 6), ST(0, 1.3, 5)), 'the wave')
+        for who, clip in ((sc.av, 'op_j2'), (sc.hr, 'op_j2'), (sc.rd, 'p3_j2')):
+            who.play(z, clip)
+        sc.shot(z, sc.homeward, 'home', home='hand')
+        sc.lens((0, 'full'), (z, 'out'), (n - 1, None))
+    elif part == 'scene_i':
+        z = api.SCENES['i'][1]
+        sc.cover(0, 'black', 0, 14, 12)
+        sc.av.show(0, api.I_AV, 'op_i')
+        sc.hr.show(3, api.I_HR, 'op_i')
+        sc.shot(0, still(0, z, ST(2.6, 1.7, 3.4), ST(-1.1, 1.3, 0)), 'before the gate')
+        sc.hr.gone(z - 5)
+        sc.av.put(z, api.I_AV_END)
+        sc.av.play(z, 'op_i2')
+        sc.at(z + 10, 'function rlk:field/door/open')
+        sc.shot(z, sc.homeward, 'home', home='hand')
+        sc.lens((0, 'half'), (z, 'out'), (n - 1, None))
     else:
+        z = api.SCENES['e'][1]
         sc.cover(0, 'black', 0, 20, 10)
         sc.av.show(0, api.E_AV, 'op_e')
         sc.hr.show(3, ((282.4, 201.0, 464.2), 180.0), 'op_e')
-        sc.rd.show(0, (api.PLANE_C, 180.0), 'op_e')
-        sc.shot(0, still(0, 140, ST(1.6, 1.9, -3.2), RD(0, 1.2, 0)), 'the back of the shogun')
-        sc.av.play(140, 'op_e2')
-        sc.hr.play(140, 'op_e2')
-        sc.rd.put(140, (api.PLANE_C, 0.0))
-        sc.rd.play(140, 'op_e2')
-        sc.shot(140, sc.homeward, 'home', home='hand')
-        sc.hr.gone(214)
-        sc.lens((0, 'far'), (140, 'out'), (n - 1, None))
+        sc.rd.show(0, (api.PLANE_C, 0.0), 'op_e')
+        sc.shot(0, still(0, z, ST(1.6, 1.9, -3.2), RD(0, 1.2, 0)), 'the back of the shogun')
+        sc.av.play(z, 'op_e2')
+        sc.hr.play(z, 'op_e2')
+        sc.rd.play(z, 'op_e2')
+        sc.shot(z, sc.homeward, 'home', home='hand')
+        sc.hr.gone(z + 30)
+        sc.lens((0, 'far'), (z, 'out'), (n - 1, None))
     for t, i in LINES[part]:
         sc.line(t, i)

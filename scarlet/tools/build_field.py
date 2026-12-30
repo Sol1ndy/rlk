@@ -350,7 +350,7 @@ def _leaf(kind, probability, **kw):
 
 # what drifts in the air of the arena (the client makes it round the camera), and its wind
 AIR = {'moon': [_leaf('cherry_leaves', 0.0005), _leaf('white_ash', 0.0010)],
-       'gate': [_leaf('cherry_leaves', 0.0007)],         # (the red ones are larger and would fall right before the lens: tools/field_door.py lets them fall at the gate only)
+       'gate': [],                                       # (made round the camera they fall right before the lens: tools/field_door.py lets the red ones fall at the gate only)
        'crimson': [_leaf('cherry_leaves', 0.0008), _leaf('tinted_leaves', 0.0010, color=[1.0, 0.16, 0.30, 1.0]), _leaf('crimson_spore', 0.0030)],
        'dark': [], 'plane': P.AIR}
 

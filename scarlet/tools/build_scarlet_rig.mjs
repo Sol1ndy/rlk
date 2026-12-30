@@ -1172,7 +1172,7 @@ fn('uninstall', ['# Removes the rig, the anchor marker, the face marker, the rig
   'kill @e[type=marker,tag=rlk_hr_face]', ...OBJS.map(o => `scoreboard objectives remove ${o}`), 'data remove storage rlk:hr rig']);
 fn('state/hidden', ['# Hidden: every part at scale 0 where it stands (never moved, never below the floor), no clip runs, the parts keep following',
   '# the anchor. The next play/start shows the rig again. @s = the boss.', `scoreboard players set @s ${OBJ}S 1`, `scoreboard players set @s ${OBJ}T 0`,
-  ...PART_NAMES.map(n => `data modify entity ${uuidOf(n)} transformation.scale set value [0f,0f,0f]`)]);
+  ...PART_NAMES.map(n => `data merge entity ${uuidOf(n)} {start_interpolation:0,interpolation_duration:0,transformation:{scale:[0f,0f,0f]}}`)]);
 fn('state/normal', ['# Visible again. From hidden: the current clip restarts from its tick 0 at the next rig/tick (its keys show every part);',
   '# already visible: nothing changes (pattern cancels call it freely). @s = the boss.',
   `execute if score @s ${OBJ}S matches 1 run scoreboard players set @s ${OBJ}T -1`, `scoreboard players set @s ${OBJ}S 0`]);

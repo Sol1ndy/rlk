@@ -17,7 +17,7 @@ if (!DP || !RP) { console.error('--datapack <폴더> --resourcepack <폴더> [--
 const API = JSON.parse(execFileSync('python3', [path.join(HERE, 'mboss_raiden/api3.py'), '--clips'], {env: {...process.env, PYTHONDONTWRITEBYTECODE: '1'}}).toString()), {CLIPS3} = await import(pathToFileURL(path.resolve(arg('clips') || path.join(HERE, 'raiden/raiden3_clips.mjs'))).href);
 
 // 사라지고 나타나는 순간의 자세: 순간이동하는 세 클립의 틱(계약의 gone)과, 감춰진 채로 시작하는 클립(계약의 pre 가 있는 패턴)의 3틱. 그 밖의 순간에는 서 있는 자세다
-const gone = i => Object.entries(API.gone).flatMap(([c, l]) => l.map(e => [c, e[i]])), NEAR = Object.keys(API.clips).filter(c => /^p3_(pass7?|empty|throw|rift|hide2?_[abc]|star|fade\d)$/.test(c)), AT = {out: gone(0), in: [...gone(1), ...NEAR.map(c => [c, 3])]};
+const gone = i => Object.entries(API.gone).flatMap(([c, l]) => l.map(e => [c, e[i]])), NEAR = Object.keys(API.clips).filter(c => /^p3_(pass7?|empty|throw|rift|hide2?_[abc]|star|gate|round|ring)$/.test(c)), AT = {out: gone(0), in: [...gone(1), ...NEAR.map(c => [c, 3])]};
 // 부르는 때의 rdRigT 는 자세의 틱보다 이만큼 앞이다(build_raiden_ghost.mjs). 별의 짧은 순간이동은 보이기 한 틱 앞에 모은다
 const LEAD = {out: () => 1, in: c => (c === 'p3_star' ? 2 : 3)}, ASK = 5, N = WAY.length, KEYS = [...API.body, 'blade'], tick = (c, at) => (typeof at === 'number' ? at : API.clips[c].events[at]);      // ASK: 부를 때 묻는 수의 한도
 

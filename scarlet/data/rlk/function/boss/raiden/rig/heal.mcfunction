@@ -41,7 +41,9 @@ execute if score @s rdRigC matches 32 run return run function rlk:boss/raiden/ri
 execute if score @s rdRigC matches 33 run return run function rlk:boss/raiden/rig/c/grog_out/heal
 execute if score @s rdRigC matches 34 run return run function rlk:boss/raiden/rig/c/yield/heal
 execute if score @s rdRigC matches 35 run return run function rlk:boss/raiden/rig/c/op_a/heal
-execute if score @s rdRigC matches 36 run return run function rlk:boss/raiden/rig/c/op_e/heal
-execute if score @s rdRigC matches 37 run return run function rlk:boss/raiden/rig/c/op_e2/heal
-execute if score @s rdRigC matches 38 run return run function rlk:boss/raiden/rig/c/op_c1/heal
-execute if score @s rdRigC matches 39 run return run function rlk:boss/raiden/rig/c/op_c2/heal
+execute if score @s rdRigC matches 36 run return run function rlk:boss/raiden/rig/c/op_c1/heal
+execute if score @s rdRigC matches 37 run return run function rlk:boss/raiden/rig/c/op_c2/heal
+execute if score @s rdRigC matches 38 run return run function rlk:boss/raiden/rig/c/op_e/heal
+execute if score @s rdRigC matches 39 run return run function rlk:boss/raiden/rig/c/op_e2/heal
+execute if score @s rdRigC matches 40 run return run function rlk:boss/raiden/rig/c/op_h2/heal
+execute if score @s rdRigC matches 41 run return run function rlk:boss/raiden/rig/c/op_h3/heal

@@ -14,7 +14,7 @@ execute if score @s parHit >= @s parAt run scoreboard players set #parN cb 0
 execute if score #t tmp > #parNear tmp run scoreboard players set #parN cb 0
 execute if score #t tmp > #parNear tmp run scoreboard players set #parX cb 0
 execute if score #parL cb <= #parLate tmp run scoreboard players set #parN cb -1
-# 둘 잇달아 헛누른 뒤에 이어 누른 F, 그리고 앞의 F 의 쿨타임 안에 둘 넘게 더 두드리다(#parX cb) 들어온 F: 막은 수로 해냈는지를 가리는 곳에서만 1단계로만 막는다(#parM cb 1: player/def/strict). 다른 데서는 쿨타임뿐이다
+# 둘 잇달아 헛누른 뒤에 이어 누른 F, 그리고 앞의 F 의 쿨타임 안에 둘 이상 더 두드리다(#parX cb) 들어온 F: 막은 수로 해냈는지를 가리는 곳에서만 1단계로만 막는다(#parM cb 1: player/def/strict). 다른 데서는 쿨타임뿐이다
 scoreboard players set #parM cb 0
 execute if score #parN cb matches 2.. if score #mbOn mb matches 1 run function rlk:player/def/strict
 execute if score #parX cb matches 2.. if score #mbOn mb matches 1 run function rlk:player/def/strict

@@ -3,16 +3,16 @@
 싸움의 한 틱(core/fight)의 차례: 바닥 · 스킬의 끊기 → 순간이동(core/blink/tick) → 할 일 하나(core/state: 흘려내기의 시작, 넉다운, 패턴, 빈틈, 쉼) → 날아가는 것(proj/tick) → 몸의 규칙.
 3페이즈의 싸움은 p3.py 다. 리그는 그 뒤에 돈다. 끊기는 길(스킬, 넉다운, 그로기, 60 %, 플레이어의 죽음 · 일시 정지, /reload, 쓰러짐, 시험)은 모두 core/pat/cut 을 지난다.
 """
-from . import api, api2, api3, blink, drum
+from . import ally, api, api2, api3, blink, drum
 from . import body as B
-from .lib import (OBJ, NS, PH, THIRD, BODY, L, CONSTS, IN_ARMOR, IN_FIVE, NEW_DIST, PROTECT, REST_NEW, CM, sset, add, sop, fn, iff, ret, gate, snd, fx_clear, fx_clocks, quick, rig2, rig3, either, at_body)
+from .lib import (OBJ, NS, PH, THIRD, BODY, L, CONSTS, IN_ARMOR, IN_FIVE, NEW_DIST, PROTECT, REST_NEW, CM, sset, add, sop, fn, iff, ret, gate, snd, fx_clear, fx_clocks, quick, rig2, rig3, either, at_body, to_scene)
 from .out import STORY
 import help_lib as H
 
 SECOND = f'{api2.PH2["armor"]}..{api2.PH2["out"]}'      # `#ph` 가 이 사이면 p2.py 의 것이다
 FIRST_REST = 20                             # 등장 뒤 첫 패턴까지 쉬는 틱
 MID = 5.0                                   # 시험의 순간이동: 이보다 가까우면 물러나고 멀면 다가온다
-ALL_TAGS = sorted({*api.TAGS.values(), api.LANCE_TAG, blink.TAG, drum.TAG, 'rlk_rd_bx', 'rlk_rd_pr', 'rlk_rd_tb', 'rlk_rd_wv', 'rlk_rd_st'})
+ALL_TAGS = sorted({*api.TAGS.values(), api.LANCE_TAG, blink.TAG, drum.TAG, 'rlk_rd_bx', 'rlk_rd_pr', 'rlk_rd_tb', 'rlk_rd_wv', 'rlk_rd_st', 'rlk_rd_rg', 'rlk_rd_lt', 'rlk_rd_ring', ally.TAG, ally.HOME})
 KEEP = {'#d', '#res', '#mv', '#dx', '#dz', '#v', '#cap', '#to', '#t2', '#t3', '#t5', '#sum', '#r', '#floor'}          # 처음 값이 따로 있거나, 쓰기 직전에 셈하는 것
 
 
@@ -76,7 +76,7 @@ def leave(W):
     """싸움이 끝날 때와 팩을 걷을 때. 저장소에 적은 이름을 모두 지우므로 다른 함수를 다 쓴 뒤에 부른다."""
     w = W.w
     kills = [f'kill @e[tag={t}]' for t in ALL_TAGS]
-    clear = [fn('p2/still'), f'schedule clear {NS}core/over', 'scoreboard players set #mbNpOwn mb 0', 'scoreboard players set #mbBalOff mb 0', 'kill @e[type=minecraft:marker,tag=rlk_mb_hz]', fn('proj/clear'), api.ghost('clear'), fn('ghost2/clear'), fn('ghost3/clear'), rig3('arm/clear'), fx_clear(), *fx_clocks()]
+    clear = [fn('p2/still'), fn('ally/off'), fn('clock/off'), fn('ally/cam/off'), f'schedule clear {NS}core/over', 'scoreboard players set #mbNpOwn mb 0', 'scoreboard players set #mbBalOff mb 0', 'kill @e[type=minecraft:marker,tag=rlk_mb_hz]', fn('proj/clear'), api.ghost('clear'), fn('ghost2/clear'), fn('ghost3/clear'), rig3('arm/clear'), fx_clear(), *fx_clocks()]
     drop = [f'data remove storage {api.STORE} {k}' for k in W.stores()]
     body = lambda c: f'execute as {BODY} at @s run {c}' if c else ''      # noqa: E731
     w('cleanup', ['# 싸움이 끝났다(부른 쪽이 누구든, 여러 번 불러도 같다): 라이덴의 것을 하나도 남기지 않는다', *clear, *[body(r('kill')) for r in (api.rig, rig2, rig3)], *kills,
@@ -110,21 +110,16 @@ def fight(W):
 
 def ending(W):
     w = W.w
-    w('core/yield/start', [
-        f'# 체력이 {api.FLOOR_P1 / 10:g}%에 닿았다(@s = 몸): 1페이즈가 여기서 끝난다. 모든 것을 거두고, 음악이 멎고, 이야기의 장면 c 가 시작된다. 장면의 끝이 flow/op/done_c 로 2페이즈(p2/begin)를 부른다',
-        'scoreboard players set #mbFloorHit mb 0', fn('core/pat/cut'), 'kill @e[type=minecraft:marker,tag=rlk_mb_hz]', f'tag @s add {PROTECT}', 'tag @s remove rlk_bal_pend',
-        '# 퍼펙트 닷지의 느린 화면도 여기서 끝난다: 세계가 선 틱에는 이 모듈이 돌지 않아(mboss/main) 장면의 첫 틱을 놓칠 수 있다', 'function rlk:player/def/beat/end',
-        '# 체력바는 이 타격까지 그린 채로 장면의 첫 틱까지 남는다(p2/scene 이 감춘다): 마지막 타격과 컷 사이에 화면에서 아무것도 먼저 사라지지 않는다', 'function rlk:mboss/bars', 'scoreboard players set #mbBarOff mb 1',
-        'scoreboard players set #mbBalOff mb 1', sset('#ph', api2.PH2['armor']), sset('#sct', -1),
-        *[sset(k, 0) for k in ('#opn', '#rec', '#stg', '#nx', '#kd', '#kdm', '#skc', '#skd')], 'function rlk:mboss/music/stop', 'function rlk:story/go {s:"c"}'])
+    w('core/yield/start', [f'# 체력이 {api.FLOOR_P1 / 10:g}%에 닿았다(@s = 몸): 1페이즈가 여기서 끝난다. 모든 것을 거두고, 음악이 멎고, 이야기의 장면 c 가 시작된다. 장면의 끝이 flow/op/done_c 로 2페이즈(p2/begin)를 부른다',
+                            *to_scene('c', api2.PH2['armor'])])
     w('core/yield/grog', ['# 그로기 중에 바닥에 닿았다(@s = 몸): 그로기를 끝내고 같은 길로 간다', 'function rlk:bal/grog/end', fn('core/yield/start'), api.rig('tick')])
-    w('core/over', ['# 싸움이 끝났다(예약, 부르는 이 없음): 이긴 것으로 치지 않고 거둔다. 스토리에서는 flow/door/won 이 거두고 이어 간다',
+    w('core/over', ['# 싸움이 끝났다(부르는 이 없음; flow/op/done_h): 이긴 것으로 치지 않고 거둔다. 스토리에서는 flow/door/won 이 거두고 이어 간다',
                     '# 거두면 몸이 죽는다: 게임이 20틱 뒤에 피우는 연기가 그녀가 있던 자리에 보이지 않게 먼저 멀리 아래로 보낸다(mboss/death_finish 처럼)',
                     'execute as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run tp @s ~ -250 ~',
                     'execute if score #mbTest mb matches 1 run return run function rlk:mboss/test/end',
                     STORY + 'return run function rlk:flow/door/won', 'function rlk:mboss/cleanup'])
     w('death_start', [
-        '# 쓰러진다(@s = 몸): 넉다운처럼 뒤로 넘어진다. 갑주를 입고 있으면 내려앉고, 벗겨지던 중이면 다섯 손으로 넘어진다. 틀이 단 꼬리표(맞지 않는다)는 끊는 길에서 떨어지므로 다시 단다', 'execute if score #stOn st matches 1 run function rlk:story/stop', fn('core/pat/cut'), fn('p2/still'), f'tag @s add {PROTECT}', *[sset(k, 0) for k in ('#opn', '#rec', '#stg', '#kd', '#skc', '#skd')],
+        '# 쓰러진다(@s = 몸): 넉다운처럼 뒤로 넘어진다. 갑주를 입고 있으면 내려앉고, 벗겨지던 중이면 다섯 손으로 넘어진다. 틀이 단 꼬리표(맞지 않는다)는 끊는 길에서 떨어지므로 다시 단다', 'execute if score #stOn st matches 1 run function rlk:story/stop', fn('core/pat/cut'), fn('p2/still'), fn('ally/off'), fn('clock/off'), fn('ally/cam/off'), f'tag @s add {PROTECT}', *[sset(k, 0) for k in ('#opn', '#rec', '#stg', '#kd', '#skc', '#skd')],
         'scoreboard players set #mbFloor mb 0', iff('#ph', api2.PH2['out'], f'execute at @s run {rig3("spawn")}'), sset('#ph', PH['death']), f'execute if {IN_ARMOR} run return run {fn("out/down")}', sset('#yt', 0), fn('core/kd/throw')])
     w('death_tick', ['# 쓰러지는 틱(@s = 몸)', f'execute if {IN_ARMOR} run return run {fn("out/fall")}', add('#yt'), add('#clk'), iff('#kdm', '1..', fn('core/kd/path')), *[iff('#yt', api.CLIPS['kd_fly'][0], c) for c in either('down')],
                          gate(f'unless {IN_FIVE}', api.rig('tick')), gate(f'if {IN_FIVE}', rig3('tick'))])

@@ -1,4 +1,4 @@
-"""The effects of the stand-off, of the change and of the way into play (tools/story/scene_c2.py, scene_c4.py). Lightning here is a line: thin, jagged, forked, white with a rim of violet, there for
+"""The effects of the stand-off, of the change, of 라이덴's words and of the way into play (tools/story/scene_c2.py, scene_c5.py, scene_c4.py). Lightning here is a line: thin, jagged, forked, white with a rim of violet, there for
 3 to 7 ticks and another one the next time. No picture is light without a line. Lives in ticks, sizes in blocks (see the head of tools/build_story_fx.py).
 
 name          place                        direction        lives   what it takes up, how to use it

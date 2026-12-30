@@ -25,16 +25,18 @@ ARMOR = 'armor'                                             # 갑주의 허물(g
 LIFT = api2.FLOAT - TORN * api2.SINK                        # 그 높이(칸)
 FIVE, DISC = 'five', (0.0, 2.6, -0.45)                      # 다섯 손의 허물(ghost3: 몸과 칼)과, 검은 팔과 원판이 번개로 흩어지는 자리
 SHAPES = ((-2, FIVE), (-1, ARMOR), *enumerate(POSES))       # `#bkP` 의 값과 허물의 자세
-SPOTS = {**api.SPOTS, **api2.SPOTS2, **api3.SPOTS3, 'star': (api3.STAR3['d'], api3.STAR3['at'][1:]), 'pulled': (2.2, ('her', 40))}       # star = 별의 둘째 줄부터, pulled = 제 소용돌이로 끌려 나온 자리
+SPOTS = {**api.SPOTS, **api2.SPOTS2, **api3.SPOTS3, 'star': (api3.STAR3['d'], api3.STAR3['at'][1:]), 'pulled': (2.2, ('her', 40)),
+         'stand': (api3.CLOCK3['stand'][0], ('ring',)), 'pulled_ck': (2.4, (-48,))}       # star = 별의 둘째 줄부터, pulled = 제 소용돌이로 끌려 나온 자리, stand = 시계의 앞 제자리(표식 RING), pulled_ck = 시계에서 끌려 나온 자리: 카메라가 멀고 홍련이 오른쪽에 있어 화면의 왼쪽이다
 SPOT = {k: i for i, k in enumerate(SPOTS, 1)}               # `#bs rdm`
 SHOW, QUICK = api.BLINK['show'], api3.STAR_SHOW
 BOLT, MOVE = (SHOW - api.BLINK[k] for k in ('bolt', 'move'))                     # 다시 보이기 이만큼 앞
 SEEN, STEP = 94, 15                                         # 화면의 가장자리(도. 각도를 정수로 버리므로 95에서 하나 뺐다), 넓혀 가는 걸음(도)
 ELSE = {**{k: (7.0, 4.5) for k in ('mid', 'far', 'lane')}, **{k: (3.3, 4.2) for k in ('front', 'side')}, 'above': (4.0,),    # 그 거리에 설 곳이 없으면 이 거리에서
-        'front2': (3.6, 5.0), 'side_r': (3.8, 5.0), 'side_l': (3.8, 5.0), 'far2': (8.5, 6.5, 4.5), 'kneel': (4.2,), 'away': (5.0, 8.0), 'star': (6.5, 5.0), 'pulled': (3.0,)}
-EDGE, EDGE_NEAR = api3.SPOTS3['edge'][0], 9.0               # 가장 멀리 물러나는 자리와, 이보다 가까워지면 앞을 버리는 거리
-LEAST = {'front': BESIDE, 'above': 44, 'stop': 22, 'mid': 18, 'far': 17, 'front2': 14, 'far2': 16, 'away': 18, 'edge': 11, 'pulled': 30}                                   # 화면의 정면에서 적어도 이만큼 비켜서는 자리(도). 정면(±3도)에 있었으면 어느 쪽인지는 그때그때 다르다
+        'front2': (3.6, 5.0), 'side_r': (3.8, 5.0), 'side_l': (3.8, 5.0), 'far2': (8.5, 6.5, 4.5), 'kneel': (4.2,), 'away': (5.0, 8.0), 'star': (6.5, 5.0), 'pulled': (3.0,), 'pulled_ck': (3.0,)}
+LEAST = {'front': BESIDE, 'above': 44, 'stop': 22, 'mid': 18, 'far': 17, 'front2': 14, 'far2': 16, 'away': 18, 'pulled': 30}                                   # 화면의 정면에서 적어도 이만큼 비켜서는 자리(도). 정면(±3도)에 있었으면 어느 쪽인지는 그때그때 다르다
 TAG = 'rlk_rd_bk'
+RING_TAG = 'rlk_rd_ring'
+RING = f'@e[type=minecraft:marker,tag={RING_TAG},limit=1]'      # 시계의 가운데(clock.py): 시계가 시작할 때 카메라가 보던 쪽을 본다
 MARK = f'@e[type=minecraft:marker,tag={TAG},limit=1]'
 STO = f'{api.STORE} bk'
 SCORES = {
@@ -46,7 +48,7 @@ SCORES = {
 
 def go(spot, i=0, out='low', into='guard', show=SHOW, leave='streak', inv=0):
     """순간이동을 시작하는 틱의 줄(@s = 몸).
-    spot: 갈 자리(api.SPOTS).  i: 각도가 여럿인 자리에서 먼저 볼 것(0 ~ 2). 'side' 는 언제나 지금 있는 쪽의 반대편부터다. 'front' 에서는 0 = 지금 있는 쪽으로, 1 = 화면의 오른쪽으로 비켜서고, 2 = 카메라의 줄에 선다
+    spot: 갈 자리(api.SPOTS).  i: 각도가 여럿인 자리에서 먼저 볼 것(0 ~ 2). 'side' 는 언제나 지금 있는 쪽의 반대편부터다. 'front' 에서는 0 = 지금 있는 쪽으로, 1 = 화면의 오른쪽으로 비켜서고, 2 = 카메라의 줄에 서고, 3 = 화면의 왼쪽으로 비켜선다
     out · into: 흩어지는 · 모이는 허물의 자세(2페이즈는 둘 다 ARMOR, 3페이즈는 FIVE).  show: 몸이 다시 보이는 틱(QUICK 이면 짧은 것).  leave: 'streak' 새 자리로 가로지른다 · 'rise' 위로 치솟는다.  inv: 보이고 나서도 이만큼의 틱은 맞지 않는다"""
     assert spot in SPOT and {out, into} <= {ARMOR, FIVE, *POSES} and 0 <= i < 4 and inv >= 0, (spot, i, out, into, inv)
     assert leave == 'rise' and show >= SHOW or leave == 'streak' and show in (SHOW, QUICK), '자리를 늦게 고르면 1틱에 가로지를 곳을 모른다'
@@ -100,7 +102,7 @@ def clock(W):
         iff('#inv', '..0', f'tag @s remove {PROTECT}'), iff('#free', '..0', f'tag @s add {api.BODY_TAG}')])
     w('core/blink/inv', ['# 보이지만 아직 맞지 않는 한 틱(@s = 몸, #inv = 남은 틱)', add('#inv', -1), iff('#inv', '..0', f'tag @s remove {PROTECT}')])
     w('core/blink/off', [
-        '# 순간이동을 그 자리에서 끝낸다(@s = 몸): 보이고, 맞고, 허물은 치운다. 돌고 있지 않아도 된다. 맞지 않는 꼬리표는 싸우는 동안(1 · 2 · 3페이즈)에만 거둔다: 등장과 쓰러짐의 것은 틀의 것이고, 사라지는 박자에서는 언제나 맞지 않는다',
+        '# 순간이동을 그 자리에서 끝낸다(@s = 몸): 보이고, 맞고, 허물은 치운다. 돌고 있지 않아도 된다. 맞지 않는 꼬리표는 싸우는 동안(1 · 2 · 3페이즈)에만 거둔다: 등장과 쓰러짐의 것은 틀의 것이고, 마지막 시계에서는 clock.py 가 정한다',
         *[iff('#gone', 1, x) for x in rigs('unhide')], f'tag @s remove {BAL_HID}', *clear, sset('#inv', 0), sset('#free', 0), f'tag @s add {api.BODY_TAG}', *[iff('#ph', n, f'tag @s remove {PROTECT}') for n in (PH['p1'], api2.PH2['p2'], api3.PH3['p3'])],
         f'kill @e[type=minecraft:marker,tag={TAG}]', api.ghost('clear'), iff('#ph', api2.PH2['p2'], fn('ghost2/clear')), iff('#ph', THIRD, fn('ghost3/clear'))])
 
@@ -123,8 +125,7 @@ def places(W):
     take = f'if function rlk:mboss/mv/ok run return run {fn("core/blink/take")}'
     ring = lambda d: f'core/blink/ring/{round(d * 10)}'      # noqa: E731
     best = {f'{-SEEN}..{SEEN}': f'facing entity {ARENA_M} feet rotated ~ 0', f'{SEEN + 1}..': f'rotated as {PLAYER} rotated ~{SEEN} 0', f'..{-SEEN - 1}': f'rotated as {PLAYER} rotated ~{-SEEN} 0'}
-    wide = (EDGE, (EDGE + EDGE_NEAR) / 2, EDGE_NEAR)
-    for d in sorted({x for k, (d, _) in SPOTS.items() for x in (d, *ELSE.get(k, ()))} | set(wide)):
+    for d in sorted({x for k, (d, angs) in SPOTS.items() if angs[0] != 'ring' for x in (d, *ELSE.get(k, ()))}):
         out = lambda s, a: f'execute if score #bkA {OBJ} matches {f"..{SEEN - a}" if s > 0 else f"{a - SEEN}.."} rotated ~{s * a} 0 positioned ^ ^ ^{num(d)} {take}'      # noqa: E731,B023
         w(ring(d), [f'# 표식이 보는 쪽 {num(d)}칸 앞, 설 수 없으면 두 쪽으로 {STEP}도씩 넓혀 가며 화면의 ±{SEEN}도 안에서 설 수 있는 첫 자리', f'execute positioned ^ ^ ^{num(d)} {take}',
                     '# 화면 안에서 경기장의 가운데에 가장 가까워지는 쪽에도 설 수 없으면 이 거리에는 자리가 없다',
@@ -134,17 +135,19 @@ def places(W):
         w(f'core/blink/aside/{least}', [f'# 지금 있는 쪽으로, 카메라의 줄에서 적어도 {least}도 비켜선다. 바로 그 줄(±3도)에 있었으면 아무 쪽으로나', iff('#bkA', '-3..3', f'execute store result score #bkA {OBJ} run random value 0..1'),
                                         iff('#bkA', f'1..{least - 1}', sset('#bkA', least)), iff('#bkA', f'{1 - least}..0', sset('#bkA', -least))])
     for k, (d, angs) in SPOTS.items():
+        if angs[0] == 'ring':
+            s = api3.CLOCK3['stand'][1]
+            w(f'core/blink/to/{k}', [f'# 자리 {k}: 시계의 앞 제자리, 가운데에서 {num(d)}칸. 카메라가 보던 쪽에서 {s}도 비켜선 데부터 돌아가며 설 수 있는 첫 자리: 한 발이 그녀와 플레이어의 사이로 들어오지 않게. 1 = 찾았다',
+                                     *[f'execute at {RING} rotated ~{a} 0 positioned ^ ^ ^{num(d)} {take}' for a in (s, -s, 40, -40, 65, -65, 90, -90, 120, -120, 150, -150, 180)],
+                                     f'execute at {RING} facing entity {ARENA_M} feet rotated ~ 0 positioned ^ ^ ^{num(d)} run return run {fn("core/blink/take")}', 'return fail'])
+            continue
         rings = [f'execute at {MARK} if function {NS}{ring(x)} run return 1' for x in (d, *ELSE.get(k, ()))]
         if angs[0] == 'her':
             lim, least = angs[1], LEAST.get(k, 0)
-            aside = [iff('#bkI', 0, fn(f'core/blink/aside/{least}')), iff('#bkI', 1, iff('#bkA', f'..{least - 1}', sset('#bkA', least))), iff('#bkI', 2, sset('#bkA', 0))] if least else []
-            w(f'core/blink/to/{k}', [f'# 자리 {k}: 아바타에서 {num(d)}칸, 지금 있는 쪽을 화면의 ±{lim}도 안으로 당긴 각도' + (f'. #bkI: 0 이면 적어도 {least}도 비켜서고, 1 이면 화면의 오른쪽으로 그만큼, 2 이면 카메라의 줄에' if least else '') + '. 1 = 찾았다',
+            aside = [iff('#bkI', 0, fn(f'core/blink/aside/{least}')), iff('#bkI', 1, iff('#bkA', f'..{least - 1}', sset('#bkA', least))), iff('#bkI', 2, sset('#bkA', 0)), iff('#bkI', 3, iff('#bkA', f'{1 - least}..', sset('#bkA', -least)))] if least else []
+            w(f'core/blink/to/{k}', [f'# 자리 {k}: 아바타에서 {num(d)}칸, 지금 있는 쪽을 화면의 ±{lim}도 안으로 당긴 각도' + (f'. #bkI: 0 이면 적어도 {least}도 비켜서고, 1 이면 화면의 오른쪽으로 그만큼, 2 이면 카메라의 줄에, 3 이면 화면의 왼쪽으로 그만큼' if least else '') + '. 1 = 찾았다',
                                      iff('#bkA', f'{lim + 1}..', sset('#bkA', lim)), iff('#bkA', f'..{-lim - 1}', sset('#bkA', -lim)), *aside, fn('core/blink/base'),
-                                     *(rings if k != 'edge' else (
-                                         f'# 그만큼 물러날 자리가 없으면 그쪽에서 설 수 있는 가장 먼 곳, {num(EDGE_NEAR)}칸도 없으면 화면의 {lim}도 · {-lim}도에서, 그다음은 화면 안의 다른 쪽, 끝내 없으면 반대편',
-                                         *[f'execute at {MARK} {side}positioned ^ ^ ^{num(EDGE - i)} {take}' for side in ('', *(f'rotated as {PLAYER} rotated ~{a} 0 ' for a in (lim, -lim))) for i in range(int(EDGE - EDGE_NEAR) + 1)],
-                                         *[f'execute at {MARK} if function {NS}{ring(x)} run return 1' for x in wide],
-                                         *[f'execute at {MARK} rotated ~180 ~ positioned ^ ^ ^{num(EDGE - i)} {take}' for i in range(int(EDGE - EDGE_NEAR) + 1)])), 'return fail'])
+                                     *rings, 'return fail'])
             continue
         side = k == 'side'                  # 화면의 오른쪽(+)에 있었으면 둘째 각도(왼쪽)부터
         w(f'core/blink/to/{k}', [

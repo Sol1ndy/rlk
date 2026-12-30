@@ -15,7 +15,7 @@ SENTINEL = ((CX, 199, CZ), GLASS)
 
 NIGHT = {'sky': '#0d1d3a', 'fog': '#5fa6bd', 'light': '#e8f5ff', 'strength': 0.85, 'ambient': '#2a3c50', 'stars': 0.0}
 FOG = {'fog_start_distance': 40.0, 'fog_end_distance': 160.0, 'sky_fog_end_distance': 160.0}
-AIR = [{'particle': {'type': 'minecraft:cherry_leaves'}, 'probability': 0.00005}]      # a few petals high up; the ones low over the water: rlk:story/surf/ensure
+AIR = []      # no petals of the game itself: the client makes them round the camera, and one right before the lens of a scene is a flat pink square. The ones low over the water: rlk:story/surf/ensure
 WIND = {}
 
 

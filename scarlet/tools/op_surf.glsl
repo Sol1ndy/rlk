@@ -118,14 +118,14 @@ vec4 op_petals(vec2 at, float foot, float t) {
 }
 
 // the mirror image of somebody who stands on the water: p.x aside of the middle, p.y over the water (blocks); the colour, and how much of it is there. The higher, the softer: the waves
-// have had more way to scatter it. who: 0 the player, 1 홍련, 2 라이덴
-vec4 op_figure(vec2 p, int who) {
+// have had more way to scatter it; up: how high somebody floats over the water. who: 0 the player, 1 홍련, 2 라이덴
+vec4 op_figure(vec2 p, float up, int who) {
     vec3 legs = who == 2 ? vec3(0.300, 0.215, 0.400) : who == 1 ? vec3(0.430, 0.400, 0.420) : vec3(0.175, 0.165, 0.195);
     vec3 coat = who == 2 ? vec3(0.420, 0.320, 0.500) : who == 1 ? vec3(0.400, 0.360, 0.385) : vec3(0.150, 0.145, 0.175);
     vec3 hair = who == 2 ? vec3(0.245, 0.155, 0.395) : who == 1 ? vec3(0.380, 0.345, 0.370) : vec3(0.300, 0.265, 0.270);
-    float soft = 0.05 + 0.07 * max(p.y, 0.0), wide = mix(mix(0.20, 0.40, smoothstep(0.62, 0.82, p.y)), 0.25, smoothstep(1.36, 1.50, p.y));
+    float soft = 0.05 + 0.07 * (max(p.y, 0.0) + 2.0 * up), wide = mix(mix(0.20, 0.40, smoothstep(0.62, 0.82, p.y)), 0.25, smoothstep(1.36, 1.50, p.y));
     vec3 c = mix(mix(legs, coat, smoothstep(0.60, 0.85, p.y)), hair, smoothstep(1.34, 1.52, p.y));
-    return vec4(c, smoothstep(soft, -soft, abs(p.x) - wide) * smoothstep(soft, -soft, p.y - 1.84) * smoothstep(-0.16, 0.02, p.y) * (1.0 - 0.18 * p.y));
+    return vec4(c, smoothstep(soft, -soft, abs(p.x) - wide) * smoothstep(soft, -soft, p.y - 1.84) * smoothstep(-0.16, 0.02 + 1.5 * up, p.y) * (1.0 - 0.18 * p.y));
 }
 
 // the water: d looks down, eye = the camera from the middle of the place, its height over the water in y. who >= 0: somebody is seen in it, whose hip is at man (x and z from the camera, y over the water)
@@ -143,7 +143,8 @@ vec3 op_water(sampler2D page, ivec2 from, vec3 d, vec3 eye, float t, float px, v
         // the mirrored ray, as far as the upright plane the figure is in. A low hip makes a low figure (it kneels, sits, lies), a high one is a leap: then there is water between
         vec2 to = normalize(man.xz), go = man.xz - d.xz * way;
         float far = dot(go, to) / max(dot(r.xz, to), 1.0e-3);
-        vec4 body = op_figure(vec2(dot(r.xz * far - go, vec2(-to.y, to.x)), (r.y * far - max(man.y - 0.85, 0.0)) / clamp(man.y / 0.70, 0.25, 1.0)), who);
+        float up = max(man.y - 0.85, 0.0);
+        vec4 body = op_figure(vec2(dot(r.xz * far - go, vec2(-to.y, to.x)), (r.y * far - up) / clamp(man.y / 0.70, 0.25, 1.0)), up, who);
         if (body.a < 0.05) discard;      // (the box shows the bare water there, or somebody else's image)
         sky = mix(sky, body.rgb, body.a);
         glass = mix(glass, max(glass, 0.34), body.a);

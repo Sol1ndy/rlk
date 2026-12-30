@@ -1,13 +1,13 @@
 """test_gap.py: 막을 수 있는 공격을 이론상 모두 퍼펙트로 막을 수 있는가. 두 보스, 난이도 다섯.
 
-    python3 -B test_gap.py <팩> [table] [p1] [p2] [p3]
+    python3 -B test_gap.py <팩> [table] [p1] [p2] [p3[:난이도,…]]
 
 퍼펙트로 막으면 세계가 다섯 틱(STOP) 멎으므로 다음 타는 패링의 쿨타임(#parGap, 열 틱)보다 일찍 오지 않는다. 막지 못했을 때의 가장 짧은 사이는 LEAST 다. 라이덴의 북은 막든 맞든 다섯 틱 멎는다(lib2 의 EVEN).
 헛누른 F 뒤의 타는 그 F 의 창이 막거나, 쿨타임이 먼저 끝난다(sk/test_keys.py 의 chain).
 table         약속표에서: 패턴마다 이웃한 두 타의 사이를 난이도의 빠르기(#qk opt)로 도는 진짜 틱으로 센다. 던지는 창은 던지는 틱으로, 홍련의 연격은 치는 틱으로. 마지막 창이 수명을 다해 닿을 때와 이어지는 타의 사이도
-p1 · p2 · p3  라이덴의 패턴마다 끝까지 돌려 실제로 닿은 틱의 사이를 잰다(보통 · 극한의 빠르기): 서서, 다가가며, 물러나며, 옆으로 걸으며, 그리고 다 퍼펙트로 막으며. 창을 던지는 패턴은 멀리서 물러날 때와 마지막 창에서 닷지할 때도"""
+p1 · p2 · p3  라이덴의 패턴마다 끝까지 돌려 실제로 닿은 틱의 사이를 잰다(보통 · 극한의 빠르기): 서서, 다가가며, 물러나며, 옆으로 걸으며, 그리고 다 퍼펙트로 막으며. 창을 던지는 패턴은 멀리서 물러날 때와 마지막 창에서 닷지할 때도. p3 은 봉인이 풀린 뒤의 한 번과 시계의 세 바퀴까지, 다섯 난이도에서(p3:easy,hard 처럼 고를 수 있다)"""
 from lib import *  # noqa: F401,F403
-PARTS, _ = parts(('table', 'p1', 'p2', 'p3'))
+PARTS, ONLY = parts(('table', 'p1', 'p2', 'p3'))
 SPEED = {'극한': (3, 21), '보통': (1, 10)}
 STOP, LEAST = 5, {10: 8, 21: 7}          # 퍼펙트 패링에 세계가 멎는 틱 · 멈춤이 없을 때의 가장 짧은 사이(난이도의 빠르기마다)
 
@@ -35,7 +35,7 @@ def table():
     rows.update({'홍련 연격 1': list(HR.G1_STRIKES), '홍련 연격 2': list(HR.G2_STRIKES)})
     for who, A, shots, hit in (('라이덴 1', API, API.SHOTS, lambda k: API.hit_ticks(k)[0]), ('라이덴 2', A2, A2.SHOTS2, lambda k: A2.ev(A2.PAT2[k].clip, 'h1'))):
         for k, s in shots.items(): rows[f'{who} {k}: 가장 늦게 닿는 창'] = [A.ev(k if A is API else A2.PAT2[k].clip, f't{s["n"]}') + s['life'] + 1, hit(k)]
-    ck('표를 다 읽었다: 라이덴의 세 페이즈, 홍련의 두 페이즈와 연격 둘', len(rows) >= 11 + 10 + 20 + 30 and sum(len(ts) >= 2 for ts in rows.values()) >= 40, (len(rows), sum(len(ts) >= 2 for ts in rows.values())))
+    ck('표를 다 읽었다: 라이덴의 세 페이즈, 홍련의 두 페이즈와 연격 둘', len(rows) >= 11 + 10 + 21 + 30 and sum(len(ts) >= 2 for ts in rows.values()) >= 40, (len(rows), sum(len(ts) >= 2 for ts in rows.values())))
     for lv in range(5):
         w = World(lv=lv, pace=True, light=True); gap, q = w.sc('#parGap', 'tmp'), w.sc('#qk', 'opt'); low = {k: narrow(ts, q) for k, ts in rows.items() if k.split()[-1] not in A2.RHYTHM}; beat = {k: min(A2.beat(b - a, q) for a, b in zip(ts, ts[1:])) for k, ts in rows.items() if k.split()[-1] in A2.RHYTHM}
         ck(f'난이도 {lv}(빠르기 +{q} %): 쿨타임은 열 틱이고, 퍼펙트로 막으면 막을 수 있는 다음 타가 그보다 일찍 오는 곳이 없다', gap == 10 and STOP + min(low.values()) >= gap and not {k: v for k, v in low.items() if v + STOP < gap}, {k: v for k, v in low.items() if v + STOP < gap}); ck(f'난이도 {lv}: 막지 못했을 때도 두 타의 사이가 {LEAST[q]}틱보다 짧은 곳이 없다', min(low.values()) >= LEAST[q], {k: v for k, v in low.items() if v < LEAST[q]})
@@ -54,11 +54,11 @@ def near(w):
     return w.coming('proj') or any(e.alive and PROJ.FLY in e.tags and PROJ.DONE not in e.tags and math.dist((e.pos[0], e.pos[2]), (w.av.pos[0], w.av.pos[2])) < 3.7 for e in w.s.ents)
 
 
-def played(name, world, keys, guard):
+def played(name, world, keys, guard, speed=SPEED):
     """패턴마다 네 가지로 걸으며, 그리고 다 막으며 끝까지: 실제로 친 판정(막을 수 있는 것)의 틱 사이"""
     from mboss_raiden import api2 as A2
     ways = {'서서': None, '다가가며': lambda w: w.walk(-WALK), '물러나며': lambda w: w.walk(WALK), '옆으로': lambda w: w.strafe(WALK)}
-    for what, (lv, q) in SPEED.items():
+    for what, (lv, q) in speed.items():
         w = world(lv=lv, pace=True); gap, low, met, n, m = w.sc('#parGap', 'tmp'), {}, {}, 0, 0
         for key in keys:
             more = {f'{d}칸 밖에서 물러나며': (ways['물러나며'], {'dist': d}) for d in (16, 20, 24)} | {f'물러나다 마지막 창의 {k}틱 뒤에 닷지': (ways['물러나며'], {'plan': {last(key) + k: 'S'}}) for k in (1, 4, 7)} if last(key) else {}
@@ -81,8 +81,8 @@ def p2():
 
 
 def p3():
-    from lib3 import World3, RUN3, perfect3
-    played('3페이즈', World3, [k for k in RUN3 if k != 'caught'], perfect3)
+    from lib3 import World3, K3, perfect3
+    levels = {'쉬움': (0, 10), '보통': (1, 10), '어려움': (2, 10), '극한': (3, 21), '간고등어': (4, 10)}; names = dict(zip(('easy', 'normal', 'hard', 'extreme', 'fish'), levels)); played('3페이즈', World3, [k for k in K3 if k != 'caught'], perfect3, {k: levels[k] for k in ([names[x] for x in ONLY] if ONLY else levels)})
 
 
 for part in PARTS: globals()[part]()

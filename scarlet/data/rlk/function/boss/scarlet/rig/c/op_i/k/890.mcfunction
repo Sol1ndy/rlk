@@ -1,0 +1,6 @@
+data merge entity 524c4b4d-4852-4400-8000-00000000000a {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.31166f,1.51087f,0.03926f],left_rotation:[-0.14155f,-0.1178f,-0.37444f,0.90878f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000000b {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.13318f,1.34099f,0.08153f],left_rotation:[-0.23274f,-0.07932f,-0.38443f,0.8898f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000015 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.00005f,2.00562f,0.41682f],left_rotation:[0.36449f,0.0628f,-0.01554f,0.92896f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000016 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.00872f,1.92518f,0.35952f],left_rotation:[0.21875f,0.06805f,-0.00369f,0.9734f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000001a {start_interpolation:0,interpolation_duration:3,transformation:{translation:[-0.24492f,1.06078f,0.12709f],left_rotation:[-0.73681f,0.26028f,0.41038f,0.47006f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:893}
+scoreboard players set @s hrRigSw 1

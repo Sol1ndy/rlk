@@ -1,9 +1,9 @@
-"""The effects of the armour (tools/story/scene_c3.py, 500 .. 590): lightning that strikes a place and leaves a piece there, and the water that gives way. The lines are drawn as those of effects_c2.py.
+"""The effects of the armour (tools/story/scene_c3.py, 1010 .. 1100): lightning that strikes a place and leaves a piece there, and the water that gives way. The lines are drawn as those of effects_c2.py.
 A big bolt is two cards one above the other: the lower 5.4 blocks finely, the rest up to 18 coarsely; a line goes from the one into the other. Lives in ticks, sizes in blocks.
 A card is seen a tick after it was called: call what has to strike at tick e at e - 1.
 
 name          place                        direction        lives   what it takes up, how to use it
-c3_pillar     on the water under her       any              9       many thin lines out of the sky: into the point of her spear, down her and into the water; 18 high, 4.8 wide; .5 behind her, a few before her
+c3_pillar     on the water under her       any              9       many thin lines out of the sky: into the point of her spear, down her and into the water; 30 high, 4.8 wide; .5 behind her, a few before her
 c3_strike     the place that is struck     any              5       one bolt out of the sky that ends exactly there, 18 up; a thin leader first, then the bolt, then what is left of it
 c3_near       the same                     any              5       the same in thin lines, for a place 2 or 3 blocks before the lens
 c3_great      the fist with the glaive     any              6       the same out of seven lines: thick because they are many; they come down along the raised blade
@@ -44,7 +44,7 @@ def family(row, stem, n, w, h=None, first=0):
 
 
 # ---------------------------------------------------------------------------------------------------------------- out of the sky
-LOW, TOP = 5.4, 18.0                                          # the lower card, the end of the upper one
+LOW, TOP = 5.4, 30.0                                          # the lower card, the end of the upper one: above the upper edge of the picture at the widest field of view, too
 
 
 def drawn(w, h, seed, wide, y0, y1, lines):
@@ -75,7 +75,7 @@ def jag(rnd, *way, rough=0.12, depth=5):
     return pts
 
 
-SPEAR, HAND = (-0.18, 5.07), (-0.43, 3.04)                    # the point of her spear and her hand at tick 500, x to the right of the picture (as the lens before her sees them)
+SPEAR, HAND = (-0.18, 5.07), (-0.43, 3.04)                    # the point of her spear and her hand at tick 1010, x to the right of the picture (as the lens before her sees them)
 
 
 def pillar(j):
@@ -84,11 +84,11 @@ def pillar(j):
     out = []
     for i in range((5, 5, 3, 2)[j]):                          # into the point of the spear
         g = 1 if i % 2 else -1
-        out.append((jag(rnd, (g * rnd(0.2, 1.5), 18.4), (g * rnd(0.1, 0.55), rnd(9, 12)), (SPEAR[0] + rnd(-0.05, 0.05), SPEAR[1]), rough=0.07, depth=6), 1.5 - 0.15 * i, 1.8 - 0.15 * i, 5, 1.3, all_))
+        out.append((jag(rnd, (g * rnd(0.2, 1.5), TOP + 0.4), (g * rnd(0.2, 1.5), 18.4), (g * rnd(0.1, 0.55), rnd(9, 12)), (SPEAR[0] + rnd(-0.05, 0.05), SPEAR[1]), rough=0.07, depth=6), 1.5 - 0.15 * i, 1.8 - 0.15 * i, 5, 1.3, all_))
     for i in range((6, 4, 2, 1)[j]):                          # past her, into the water
         g = 1 if i % 2 else -1
         x = g * rnd(0.45, 1.25)
-        out.append((jag(rnd, (x + rnd(-0.5, 0.5), 18.4), (x * 0.8, rnd(7, 10)), (x, rnd(2.5, 4)), (x * rnd(0.9, 1.5), 0.03), rough=0.10, depth=5), 1.0, 1.2, 6, 0.9, all_))
+        out.append((jag(rnd, (x + rnd(-0.5, 0.5), TOP + 0.4), (x + rnd(-0.5, 0.5), 18.4), (x * 0.8, rnd(7, 10)), (x, rnd(2.5, 4)), (x * rnd(0.9, 1.5), 0.03), rough=0.10, depth=5), 1.0, 1.2, 6, 0.9, all_))
     for i in range((3, 3, 2, 1)[j]):                          # down the spear
         out.append((jag(rnd, SPEAR, HAND, rough=0.13, depth=4), 1.7, 1.5, 3, 0.7, all_))
     for g, way in ((-1, ((-0.46, 2.45), (-0.36, 1.85), (-0.30, 1.15), (-0.62, 0.03))), (1, ((0.05, 3.2), (0.46, 2.7), (0.36, 1.9), (0.28, 1.1), (0.55, 0.03)))):      # round her
@@ -99,7 +99,8 @@ def pillar(j):
 for _j in range(4):
     @family(0, f'c3_pil{"abcd"[_j]}', 1, 228, 256, first=2 * _j)
     def _pil(k, w, h, j=_j):
-        return drawn(w, h, 4000 + j, 4.8, 0, LOW, pillar(j))
+        # (47.5 texels a block here, 20 in the upper card: what comes from above begins as thick as it ends there)
+        return drawn(w, h, 4000 + j, 4.8, 0, LOW, [(p, a * 2.2 if p[0][1] > LOW else a, b, *r) for p, a, b, *r in pillar(j)])
 
     @family(0, f'c3_pil{"abcd"[_j]}up', 1, 97, 256, first=2 * _j + 1)
     def _pilup(k, w, h, j=_j):
@@ -121,7 +122,7 @@ def struck(k):
     """the way of a bolt out of the sky to (0, 0)"""
     rnd = SP.Rng(480 + 37 * k)
     g = 1 if k % 2 else -1
-    return rnd, jag(rnd, (g * rnd(0.5, 2.3), 18.4), (g * rnd(0.2, 1.3), rnd(8, 11)), (g * rnd(-0.2, 0.7), rnd(2.4, 3.8)), (0, 0), rough=0.12, depth=5)
+    return rnd, jag(rnd, (g * rnd(0.5, 2.3), TOP + 0.4), (g * rnd(0.5, 2.3), 18.4), (g * rnd(0.2, 1.3), rnd(8, 11)), (g * rnd(-0.2, 0.7), rnd(2.4, 3.8)), (0, 0), rough=0.12, depth=5)
 
 
 def foot(k, w, h, j, thick, foot_thick):
@@ -129,7 +130,7 @@ def foot(k, w, h, j, thick, foot_thick):
     rnd, pts = struck(k)
     if j == 1:
         pts = [(x + rnd(-0.03, 0.03) + 0.07 * math.sin(i * 0.4 + k) * min(1, y), y) for i, (x, y) in enumerate(pts)]
-    end = [(jag(rnd, (0, 0), (rnd(0.25, 0.7) * (1 if q % 2 else -1), rnd(-0.05, 0.5)), rough=0.25, depth=3), 0.5 * foot_thick, 0.4, 1, 0.2, (0, 1)) for q in range(4)] if j == 0 else []     # it splashes where it strikes
+    end = [(jag(rnd, (0, 0), (rnd(0.12, 0.45) * (1 if q % 2 else -1), rnd(0.35, 0.75)), rough=0.10, depth=3), 0.5 * foot_thick, 0.4, 1, 0.2, (0, 1)) for q in range(4)] if j == 0 else []     # it splashes where it strikes
     return drawn(w, h, 4100 + 10 * j + k, 3.2, 0, LOW, [(pts, *((thick, foot_thick, 9, 1.5, (0, 1)), (0.9, 0.5 * foot_thick, 4, 0.8, (0, 1)), (0.7, 0.7, 5, 0, None))[j]), *end])
 
 
@@ -159,7 +160,7 @@ def great(j):
         g = 1 if i % 2 else -1
         x = g * rnd(0.05, 0.5)
         a, b, c = rnd(9, 12), rnd(4, 6), rnd(1.2, 2.0)
-        out.append((jag(rnd, (BLADE[0] + x + g * rnd(0, 0.9), 18.4), (BLADE[0] + x * 1.2 + rnd(-0.2, 0.3), a), (lean(b) + x, b), (lean(c) + x * 0.55, c), (0, 0), rough=0.10, depth=5), *(((2.6, 2.8) if i == 0 else (1.7, 1.8) if i < 3 else (1.1, 1.2))), (6, 5, 4)[min(i, 2)], 1.5, (0, 1)))
+        out.append((jag(rnd, (BLADE[0] + x + g * rnd(0, 0.9), TOP + 0.4), (BLADE[0] + x + g * rnd(0, 0.9), 18.4), (BLADE[0] + x * 1.2 + rnd(-0.2, 0.3), a), (lean(b) + x, b), (lean(c) + x * 0.55, c), (0, 0), rough=0.10, depth=5), *(((2.6, 2.8) if i == 0 else (1.7, 1.8) if i < 3 else (1.1, 1.2))), (6, 5, 4)[min(i, 2)], 1.5, (0, 1)))
     if j == 0:
         out += [(jag(rnd, (0, 0), (rnd(0.5, 1.3) * (1 if q % 2 else -1), rnd(-0.1, 1.0)), rough=0.25, depth=4), 1.2, 0.4, 2, 0.3, (0, 1)) for q in range(6)]
     return out

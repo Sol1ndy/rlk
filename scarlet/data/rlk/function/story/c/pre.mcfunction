@@ -3,5 +3,7 @@
 scoreboard players set #stT st -1
 scoreboard players add #stPre st 1
 execute if score #stPre st matches 1 run function rlk:story/c/ready
+execute if score #stPre st matches 1 as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run execute unless entity 524c4b4d-5242-4100-8000-00000000000e run function rlk:boss/raiden/rig/spawn
+execute if score #stPre st matches 1 as @e[type=minecraft:husk,tag=rlk_mb_body,limit=1] at @s run execute if entity 524c4b4d-5242-4100-8000-000000000010 run function rlk:boss/raiden/rig/spawn
 execute if score #stPre st matches 3 run function rlk:story/take
-execute if score #stPre st matches 3 run execute as @e[type=minecraft:item_display,tag=rlk_rd_part] run data merge entity @s {teleport_duration:0}
+execute if score #stPre st matches 3 run execute as @e[type=minecraft:item_display,tag=rlk_rd_part,tag=!rlk_rd_shed] run data merge entity @s {teleport_duration:0}

@@ -14,6 +14,7 @@ execute if score #flSt fl matches 6 run return run function rlk:flow/arena/back
 execute if score #opP fl matches 1.. run return run function rlk:flow/op/black/again
 execute if score #flSy fl matches 2..3 run return run function rlk:flow/op/resume
 execute if score #flSy fl matches 5 run return run function rlk:flow/op/resume
+execute if score #flSy fl matches 8 run return run function rlk:flow/op/resume
 execute if score #stOn st matches 1 run function rlk:story/stop
 execute if score #flSt fl matches 1..4 if score #flZs fl matches 1 run return run function rlk:flow/zone/retry
 function rlk:flow/go with storage rlk:flow cp

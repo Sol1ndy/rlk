@@ -5,3 +5,9 @@ execute if score #wh2 rdRigY matches -1.. run function rlk:boss/raiden/rig3/arm/
 execute if score #wh3 rdRigY matches -1.. run function rlk:boss/raiden/rig3/arm/h3_tick
 execute if score #wh4r rdRigY matches -1.. run function rlk:boss/raiden/rig3/arm/h4r_tick
 execute if score #wh4l rdRigY matches -1.. run function rlk:boss/raiden/rig3/arm/h4l_tick
+execute if score #wt1 rdRigY matches -1.. run function rlk:boss/raiden/rig3/arm/t1_tick
+execute if score #wt1s rdRigY matches -1.. run function rlk:boss/raiden/rig3/arm/t1s_tick
+execute if score #wt2 rdRigY matches -1.. run function rlk:boss/raiden/rig3/arm/t2_tick
+execute if score #wt2s rdRigY matches -1.. run function rlk:boss/raiden/rig3/arm/t2s_tick
+execute if score #wt3 rdRigY matches -1.. run function rlk:boss/raiden/rig3/arm/t3_tick
+execute if score #wt3s rdRigY matches -1.. run function rlk:boss/raiden/rig3/arm/t3s_tick

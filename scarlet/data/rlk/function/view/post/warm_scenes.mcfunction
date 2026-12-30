@@ -49,4 +49,11 @@ posteffect add @s rlk:op_bolt
 posteffect add @s rlk:op_crack
 posteffect add @s rlk:op_slow
 posteffect add @s rlk:play_rd
+# 새 대본의 장면들(tools/post_fx/{story_e,story_c5,story_h2}.py)
+posteffect add @s rlk:e_mirror
+posteffect add @s rlk:c5_time
+posteffect add @s rlk:c5_sea
+posteffect add @s rlk:c5_roll
+posteffect add @s rlk:c5_quiet
+posteffect add @s rlk:h2_tear
 schedule function rlk:view/post/warm_scenes_off 3t replace

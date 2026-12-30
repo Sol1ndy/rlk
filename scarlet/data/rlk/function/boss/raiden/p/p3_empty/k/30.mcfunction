@@ -7,3 +7,6 @@ execute rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b30] ~ ~ ~ 
 function rlk:boss/raiden/fx/e/p3/trail
 execute at @s rotated as @s rotated ~ 0 positioned ^0.39 ^1.57 ^1.84 run function rlk:boss/raiden/fx/snd/zap
 execute at @s rotated as @s rotated ~ 0 positioned ^0.39 ^1.07 ^1.84 run function rlk:boss/raiden/fx/p/arc {r:7}
+function rlk:boss/raiden/ally/ask
+execute if score #alG rdm matches 1 run function rlk:boss/raiden/p/p3_empty/open/a3
+execute if score #alG rdm matches 1 run function rlk:boss/raiden/p/p3_empty/show/a3

@@ -5,4 +5,6 @@ scoreboard players set #rdfN tmp 80
 scoreboard players operation #s cb *= #rdfN tmp
 scoreboard players set #rdfN tmp 100
 scoreboard players operation #s cb /= #rdfN tmp
+scoreboard players set #btCue cb 2
+kill @e[type=minecraft:text_display,tag=rlk_cb_air]
 function rlk:player/def/fx/g/tell_v1

@@ -1,0 +1,1 @@
+data merge entity 524c4b4d-4349-4e45-8000-000000000002 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[-0.29888f,1.35392f,-0.16985f],left_rotation:[-0.20525f,0.23235f,-0.1872f,0.93212f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}

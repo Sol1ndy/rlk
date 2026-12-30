@@ -1,4 +1,4 @@
-"""Scene c, third part, 500 .. 589 (story.md 9): the lightning strikes 라이덴, and out of it grows the armour of the second phase: one strike, one piece.
+"""Scene c, 1010 .. 1100 (story.md 9): the lightning strikes 라이덴, and out of it grows the armour of the second phase: one strike, one piece.
 Her motion: tools/raiden/clips2/p2_armor.mjs (its events are the ticks of the strikes: tools/story/clips/c3.json, tools/mboss_raiden/api2.py). The lightning and the water: tools/op_fx/effects_c3.py."""
 import math
 from random import Random
@@ -7,7 +7,7 @@ from . import api
 from .engine import W, mix
 from .scene_d import way
 
-S, CUT, N = api.ARMOR_C, 576, api.LAND_C
+S, CUT, N = api.ARMOR_C, api.ARMOR_C + 76, api.LAND_C
 (CX, CY, CZ), _ = api.PLANE_C, 0
 RING, DRUMS, ARMS, SODE, FORE, FIST, LEFT, RIGHT, BOLT, BLOW = S + 8, S + 17, (S + 24, S + 26, S + 28), S + 33, S + 35, S + 37, S + 43, S + 45, S + 60, S + 71
 
@@ -47,19 +47,19 @@ def curve(keys):
 
 
 def shots(sc):
-    # ---- 500-576 low before her, from where the lens of scene_c2.py stands at the end. It gives way as the pieces come and looks up: a little for the ring and the thin arms, then so far that the fist falls and the great hands
+    # ---- S to CUT: low before her, from where the lens of scene_c5.py stands at the end. It gives way as the pieces come and looks up: a little for the ring and the thin arms, then so far that the fist falls and the great hands
     #      strike inside the picture. There it rests while the arm goes up. The glaive cuts across before it into the water, the water of the blow comes at the lens
     go = curve([(tick, math.log(far), *rest) for tick, far, *rest in (                                         # tick; how far before her, to her right, up; the point it looks at: right, up
-        (S, 2.45, -1.05, .32, -.08, 2.42), (522, 2.75, -.95, .34, .05, 2.60), (534, 3.4, -.80, .40, .15, 2.55), (544, 4.5, -.62, .48, .15, 2.35), (551, 5.0, -.60, .46, .28, 2.65),
-        (561, 5.85, -.55, .44, .58, 3.42), (566, 6.05, -.52, .44, .60, 3.42), (BLOW, 6.25, -.48, .45, .48, 2.98), (CUT, 6.4, -.46, .45, .42, 2.8))])
+        (S, 2.45, -1.05, .32, -.08, 2.42), (S + 22, 2.75, -.95, .34, .05, 2.60), (S + 34, 3.4, -.80, .40, .15, 2.55), (S + 44, 4.5, -.62, .48, .15, 2.35), (S + 51, 5.0, -.60, .46, .28, 2.65),
+        (S + 61, 5.85, -.55, .44, .58, 3.42), (S + 66, 6.05, -.52, .44, .60, 3.42), (BLOW, 6.25, -.48, .45, .48, 2.98), (CUT, 6.4, -.46, .45, .42, 2.8))])
     def back(t):
         far, r, u, a, b = go(t)
         return W(*her(r, u, math.exp(far))), W(*her(a, b, 0))
     sc.shot(S, back, 'the armour', jolt=((S, 0, 0), (S + 1, .05, -1.4), (S + 3, -.03, .8), (S + 6, 0, 0), (BLOW, 0, 0), (BLOW + 1, .06, 1.2), (BLOW + 3, 0, 0)))
-    # ---- 576-590 on the other side of the water: nearer, right over the water, before the finished armour. The water falls, and there it hangs, whole and at rest: her face over the blade, the great hands on both sides,
+    # ---- CUT to the end: on the other side of the water: nearer, right over the water, before the finished armour. The water falls, and there it hangs, whole and at rest: her face over the blade, the great hands on both sides,
     #      the vortex behind her feet. The lens goes on towards her, slowly. (From behind the two she is no taller in the picture than they are: the view is too wide for that. They come in the next shot, scene_c4.py)
     sc.shot(CUT, way(CUT, N, E2, her(.14, 2.72, 0), her(-.46, .33, 4.3), her(.14, 2.96, 0)), 'the armour stands')
-    sc.lens((S, 'half'), (556, 'full'))
+    sc.lens((S, 'full'))
 
 
 # ---- the lightning ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -76,7 +76,7 @@ def along(sc, t, name, p, q, lens=(0, 0, 1), off=.3):
 
 
 def pillar(sc):
-    """500: through the raised spear, down her and out over the water"""
+    """S: through the raised spear, down her and out over the water"""
     sc.cover(S, 'white', 0, 2, 1)
     sc.fx(S - 1, 'c3_pillar', (CX, CY, CZ))
     sc.fx(S, 'c3_star', (CX, CY, CZ))
@@ -103,16 +103,16 @@ def strikes(sc):
         sc.fx(e - 1, 'c3_foot', (x, CY, z))
         sc.fx(e, 'c3_slap', (x, CY, z))
     rnd = Random(500)
-    for t, r in ((503, 9), (511, 14), (515, 8), (521, 12), (530, 10), (539, 13), (542, 9)):       # far behind her
+    for t, r in ((S + 3, 9), (S + 11, 14), (S + 15, 8), (S + 21, 12), (S + 30, 10), (S + 39, 13), (S + 42, 9)):       # far behind her
         a = math.radians(180 + rnd.uniform(-34, 34))
         sc.fx(t, 'c2_bolt', (CX - r * math.sin(a), CY, CZ + r * math.cos(a)))
 
 
 def glaive(sc):
-    """550 .. 566: the fist goes up, the sky answers, and the last bolt comes down into it and is the glaive"""
+    """S + 50 .. S + 66: the fist goes up, the sky answers, and the last bolt comes down into it and is the glaive"""
     at = lambda t, what: sc.rd.joint(t, what)
-    sc.fx(550, 'arcs', at(551, 'fist'))
-    for t in (553, 556, 558):
+    sc.fx(S + 50, 'arcs', at(S + 51, 'fist'))
+    for t in (S + 53, S + 56, S + 58):
         sc.fx(t, 'c2_call', at(t + 1, 'fist'))
     sc.fx(BOLT - 1, 'c3_great', at(BOLT, 'fist'))
     sc.fx(BOLT, 'c3_star', (CX, CY, CZ))
@@ -120,13 +120,13 @@ def glaive(sc):
         a, b = at(t + 1, 'butt'), at(t + 1, 'tip')
         along(sc, t, 'c3_shaft', a, b, (-1, 0, .3), .15)
         along(sc, t, 'c3_shaft', mix(a, b, .5), b, (-1, 0, .3), .15)
-    for t, r, f in ((551, -9, -5), (558, 5, -13), (565, -7, -11), (579, 9, -12), (585, -8, -13)):              # far away, behind her
+    for t, r, f in ((S + 51, -9, -5), (S + 58, 5, -13), (S + 65, -7, -11), (S + 79, 9, -12), (S + 85, -8, -13)):              # far away, behind her
         sc.fx(t, 'c2_bolt', her(r, 0, f))
 
 
 # ---- the blow -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def blow(sc):
-    """571: the blade goes through the water before her (seen at 572); the water stands up there and bursts away on all sides, over the lens too: at 575 the picture is full of it, and under it is the cut"""
+    """S + 71: the blade goes through the water before her (seen at S + 72); the water stands up there and bursts away on all sides, over the lens too: at S + 75 the picture is full of it, and under it is the cut"""
     a, b = (sc.rd.joint(BLOW + 1, what) for what in ('fist', 'tip'))
     x, _y, z = mix(a, b, (a[1] - CY) / (a[1] - b[1]))                                                          # where the blade goes through the surface
     sc.fx(BLOW + 1, 'c3_press', (x, CY, z), to((x, 0, z), E1)[0])                                              # (its gap to the lens: a piece of the wall right before it reads as handwriting)
@@ -134,15 +134,15 @@ def blow(sc):
     # ---- on the other side of it the water comes down before the lens; the wall runs on behind her; the blade comes up out of the water and runs dry
     sc.fx(CUT, 'c3_fall', mix((E2[0], CY, E2[2]), her(.14, 0, 0), .24), to(her(.14, 0, 0), E2)[0])
     sc.fx(CUT, 'c3_run', (x, CY, z), to((x, 0, z), E2)[0])
-    for t, r, f in ((578, 1.9, 2.3), (581, -2.1, 1.7)):
+    for t, r, f in ((S + 78, 1.9, 2.3), (S + 81, -2.1, 1.7)):
         sc.fx(t, 'c3_rain', her(r, 0, f))
     at = lambda t, what: sc.rd.joint(t, what)
-    for t, k in ((578, .9), (580, .74), (582, .95), (585, .82), (588, .9)):
+    for t, k in ((S + 78, .9), (S + 80, .74), (S + 82, .95), (S + 85, .82), (S + 88, .9)):
         sc.fx(t, 'c2_drip', tuple(p - q for p, q in zip(mix(at(t + 1, 'fist'), at(t + 1, 'tip'), k), (0, .12, 0))))
-    for t in (581, 586):                                                                                       # the last of the lightning: it runs once more over the ring and the blade
+    for t in (S + 81, S + 86):                                                                                       # the last of the lightning: it runs once more over the ring and the blade
         sc.fx(t, 'c3_halo', tuple(p + q for p, q in zip(at(t + 1, 'halo'), (0, 0, .16))), 0)
-    along(sc, 584, 'c3_shaft', mix(at(585, 'butt'), at(585, 'tip'), .45), at(585, 'tip'), (0, .2, 1), .2)
-    along(sc, 583, 'c3_limb', mix(at(584, 'halo'), at(584, 'stick2'), .22), at(584, 'stick2'), off=.2)
+    along(sc, S + 84, 'c3_shaft', mix(at(S + 85, 'butt'), at(S + 85, 'tip'), .45), at(S + 85, 'tip'), (0, .2, 1), .2)
+    along(sc, S + 83, 'c3_limb', mix(at(S + 84, 'halo'), at(S + 84, 'stick2'), .22), at(S + 84, 'stick2'), off=.2)
 
 
 # ---- what is heard ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -169,8 +169,8 @@ def sounds(sc):
         (BLOW - 4, 'item.mace.smash_air', .8, .6), (BLOW - 3, 'entity.player.attack.sweep', 1, .5), (BLOW - 2, 'entity.ender_dragon.flap', .7, .6),
         (BLOW, 'item.mace.smash_ground_heavy', 1, .6), (BLOW, 'item.trident.hit_ground', 1, .6), (BLOW, thunder, .7, .8), (BLOW + 1, 'item.trident.riptide_3', .55, .6), (BLOW + 1, splash, .9, .6), *((t, spray, v, p) for t, v, p in ((BLOW + 1, .55, .6), (BLOW + 3, .5, .7), (CUT, .35, .8), (CUT + 3, .25, .9))),        # (the water swells slowly: louder than this it is heard over the blow, in the still picture after it)
         # after it: wind and falling drops; the disc runs out, the drums swing, chains
-        (CUT, 'entity.breeze.wind_burst', .6, .6), *((t, drop, v, p) for t, v, p in ((579, .3, 1.4), (581, .35, 1.1), (582, .2, 1.8), (584, .25, 1.4), (587, .2, 1.1))), (578, 'block.grindstone.use', .12, .5), (580, drum, .3, .5), (582, chain, .25, .7), (585, drum, .18, .5),
-        *((t, spark, .15, 2) for t in (581, 584, 586)), (585, thunder, .3, .5)]
-    sc.at(BLOW - 5, 'stopsound @a[tag=player] hostile')       # (this ends the wind of the storm too, scene_c2.py, 465)
+        (CUT, 'entity.breeze.wind_burst', .6, .6), *((t, drop, v, p) for t, v, p in ((S + 79, .3, 1.4), (S + 81, .35, 1.1), (S + 82, .2, 1.8), (S + 84, .25, 1.4), (S + 87, .2, 1.1))), (S + 78, 'block.grindstone.use', .12, .5), (S + 80, drum, .3, .5), (S + 82, chain, .25, .7), (S + 85, drum, .18, .5),
+        *((t, spark, .15, 2) for t in (S + 81, S + 84, S + 86)), (S + 85, thunder, .3, .5)]
+    sc.at(BLOW - 5, 'stopsound @a[tag=player] hostile')       # (this ends the wind of the storm too, scene_c5.py)
     for t, name, vol, pitch in sorted(heard):
         sc.snd(t, 'minecraft:' + name, vol, pitch)

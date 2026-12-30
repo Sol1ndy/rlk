@@ -210,7 +210,8 @@ if (!ONLY || ONLY.includes(OUT.clip)) {
   add_(0, ...[['n', 4], ['ng', 4], ['d', 5], ['b', 0]].map(x => setY(...x)), `function ${NS}/disc`, ...VOLTS.map(n => `kill ${uuidOf(n)}`));
   add_(1, ...BITS.map(n => summonPart({uuid: intsOf(uuidOf(n)), tags: [...tags(n), SHED], item: model(n), brightness: 13, pose: gone(F[from[n]][n]), viewRange: 2, cull: CULL})), `execute rotated as @s rotated ~ 0 run function ${NS}/${D_OUT}bits`);
   // the rig of phase 3 has been set up in this tick: her body gets the models and the size of that phase, and the height of the body with everything new
-  add_(strip, setY('y', CARRY), setY('gy', CARRY), ...API.body.map(n => merge(n, 0, body3(n))), `execute rotated as @s rotated ~ 0 run function ${NS}/follow/sunk`);
+  add_(strip, setY('y', CARRY), setY('gy', CARRY), ...API.body.map(n => merge(n, 0, n === 'head' ? gone(body3(n)) : body3(n))), `execute rotated as @s rotated ~ 0 run function ${NS}/follow/sunk`);
+  add_(slip + 4, merge('head', 0, body3('head')));          // (its horns are higher than the closed hands: only when the upper half slides)
   add_(strip + 2, ...ARMOR.filter(n => !until[n]).map(n => `tag ${uuidOf(n)} add ${SHED}`));
   for (const [n, t] of Object.entries(until)) if (t !== strip) add_(t, `kill ${uuidOf(n)}`);
   for (const n of names) for (const k of r.K[n]) {
@@ -227,7 +228,7 @@ if (!ONLY || ONLY.includes(OUT.clip)) {
   fn(`${D_OUT}high`, ['# Her body and what phase 3 has set up stand at the height of the body, the armour round them hangs as low as before', ...[...API.body, ...Object.keys(NEXT.back), ...Object.keys(NEXT.volt)].map(tpHere), `execute positioned ~ ~-${DOWN} ~ run function ${NS}/${D_OUT}armor`]);
   fn(`${D_OUT}armor`, ARMOR.filter(n => !LOW.includes(n) && !until[n]).map(tpHere));
   const SINK = +execFileSync('python3', ['-c', 'import sys; sys.path.insert(0, sys.argv[1]); import api3; print(api3.OUT_SINK)', path.join(here, 'mboss_raiden')], {encoding: 'utf8', env: {...process.env, PYTHONDONTWRITEBYTECODE: '1'}});
-  fn('shed', [`# Behind the last tick of ${name}: this rig lets go. Every piece that is left gets one last move into the water, ${SINK} ticks long, and is gone behind it. Then rig3/play/p3_ready and rig3/tick in the same game tick. @s = the body.`, ...LEAVES.filter(n => !until[n]).map(n => mergeLine(uuidOf(n), SINK, higher(n, toDisplay(n, shed(n, raw[L]))), SINK)), `schedule function ${NS}/shed_off ${SINK}t replace`]);
+  fn('shed', [`# Behind the last tick of ${name}: this rig lets go. Every piece that is left gets one last move into the water, ${SINK} ticks long, and is gone behind it. Then rig3/play/p3_f3 (scene f) and rig3/tick in the same game tick. @s = the body.`, ...LEAVES.filter(n => !until[n]).map(n => mergeLine(uuidOf(n), SINK, higher(n, toDisplay(n, shed(n, raw[L]))), SINK)), `schedule function ${NS}/shed_off ${SINK}t replace`]);
   fn('shed_off', ['# The pieces of the armour have sunk', `kill @e[type=minecraft:item_display,tag=${SHED}]`]);
   wayOut = {clip: name, id: OUT_ID, len: L, events: ev, f0: c.f0, keys, avg: +(ticks.reduce((a, t) => a + count(t), 0) / (L + 1)).toFixed(1), max: most, joint: +r.joint.toFixed(3), error: +r.worst.d.toFixed(3), parts: Object.fromEntries(BITS.map(n => [n, {uuid: uuidOf(n), item: model(n), scale: SCALE[n], from: from[n], ...(until[n] ? {until: until[n]} : {})}]))};
   tracks[name] = r.track; const point = (n, p) => F.map(f => place(f[n], SCALE[n], p).map(x => +x.toFixed(4))), BROKEN = Math.min(...shape('g_blade').map(p => p[1]));

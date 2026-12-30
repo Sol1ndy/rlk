@@ -3,7 +3,8 @@ function rlk:boss/raiden/core/pat/off
 kill @e[type=minecraft:marker,tag=rlk_rd_p]
 scoreboard players set #opn rdm 36
 scoreboard players set #stg rdm 46
-scoreboard players set #ok rdm 69
+scoreboard players set #ok rdm 73
 scoreboard players set #ot rdm 0
 scoreboard players set #mv rdm -1
 function rlk:boss/raiden/rig3/play/p3_empty_open
+execute if score #sld rdm matches 1 run function rlk:boss/raiden/ally/dash

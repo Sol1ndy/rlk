@@ -10,9 +10,9 @@ data merge entity 524c4b4d-4349-4e45-8000-000000000007 {start_interpolation:0,in
 data merge entity 524c4b4d-4349-4e45-8000-000000000008 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.10809f,0.66563f,0.06454f],left_rotation:[-0.41514f,-0.09686f,0.00343f,0.90458f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-000000000009 {start_interpolation:0,interpolation_duration:0,transformation:{translation:[0.08026f,0.4199f,0.34644f],left_rotation:[0.24896f,-0.07296f,0.0638f,0.96365f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 data merge entity 524c4b4d-4349-4e45-8000-00000000000a {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.38f,0.98001f,0.16f],left_rotation:[-0.12544f,0.57311f,0.52258f,-0.61865f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4349-4e45-8000-00000000000b {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.083f,1.78838f,-0.27043f],left_rotation:[0.09077f,0.00823f,0.00819f,0.9958f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4349-4e45-8000-00000000000c {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.07558f,1.29669f,-0.36089f],left_rotation:[0.01105f,0.00822f,0.00032f,0.99991f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
-data merge entity 524c4b4d-4349-4e45-8000-00000000000d {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.07536f,0.79681f,-0.37194f],left_rotation:[0.00352f,0.00807f,-0.0004f,0.99996f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000b {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.083f,1.78838f,-0.27043f],left_rotation:[0.09081f,0.00823f,0.00819f,0.9958f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000c {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.07558f,1.2967f,-0.36092f],left_rotation:[0.01112f,0.00822f,0.00032f,0.9999f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4349-4e45-8000-00000000000d {start_interpolation:0,interpolation_duration:0,transformation:{translation:[-0.07535f,0.79682f,-0.37204f],left_rotation:[0.00358f,0.00807f,-0.0004f,0.99996f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
 scoreboard players set #cavP cine 180
 scoreboard players set #cavR cine 180
 scoreboard players set #cavW cine 1

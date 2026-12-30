@@ -1,4 +1,4 @@
-"""test_p3.py: 라이덴 3페이즈의 싸움(체력 60 ~ 10 %)의 패턴 열다섯과 그 둘레. 기대하는 값은 손으로 적은 설계의 표(lib3.D3)의 것이다. 사라지는 박자는 test_fade 가, 갑주가 벗겨지는 장면은 test_out 이 본다.
+"""test_p3.py: 라이덴 3페이즈의 싸움(체력 60 ~ 10 %)에서 고르는 패턴 열일곱과 그 둘레. 기대하는 값은 손으로 적은 설계의 표(lib3.D3)의 것이다. 봉인이 풀리는 장면과 그 뒤의 한 번은 test_seal, 홍련은 test_ally, 마지막 시계는 test_clock, 갑주가 벗겨지는 장면은 test_out 이 본다.
 
     python3 -B test_p3.py <팩> [부분[:패턴,…] …]
 
@@ -6,15 +6,16 @@ still   가만히 서서 다 맞는다: 타격의 틱 · 판정의 모양 · 세
 parry   다 퍼펙트로 막는다(손바닥과 별은 닷지): 빈틈의 클립과 길이 · 균형 · 막은 타마다 멈춘다 · 셋째가 퍼펙트면 손바닥이 오지 않는다          held    F 를 꾹 누르고 있다: 막기는 한 번뿐이다 · 첫 타에 맞춰 눌렀으면 그 타만 막는다
 tiers   누르는 때마다: 피해와 빈틈, 난이도 다섯          dodge   타마다 한 번 닷지한다: 그 타는 맞지 않고 나머지는 제 틱에          miss    한 타씩 놓친다: 빈틈의 조건(마지막 · 네 번 다 · 셋째 · 별)
 blinks  순간이동: 감춰지는 틱 · 자리 · 화면 안 · 감춰진 동안 맞지 않음          throw   던진 칼: 닿는 틱 · 한 번만 · 튀어 오름 · 걸음          rift    소용돌이: 자리 · 화면 안 · 열리는 틱 · 팔 · 경기장의 끝
-five    오프닝의 검기: 쥐는 틱 · 고요 · 막기 셋 · 갈라짐 · 다시 오는 때 · 스킬          star    다섯 줄의 별: 줄마다 가운데를 지난다 · 한 번 터진다 · 남지 않는다          catch   칼 잡는 손: 욕심 · 참기 · 스킬 · 확률
-walk    걷는 플레이어          dist    1.5 ~ 14칸에서 시작하기          order   풀어 놓은 싸움의 차례          floors  35 % · 10 % 를 한 타에 넘지 못한다          ready   싸움의 시작: 체력 · 균형 · 음악 · 130 %, 빈틈의 150 %
+gate    소용돌이로 던진 칼: 던지는 틱 · 자리 셋 · 맞은편 · 칼이 지나가는 길 · 경기장의 끝          round   등을 맞대고: 창 넷의 자리 · 팔 · 경기장의 끝          star    다섯 줄의 별: 줄마다 가운데를 지난다 · 한 번 터진다 · 남지 않는다          catch   칼 잡는 손: 욕심 · 참기 · 스킬 · 확률
+walk    걷는 플레이어          dist    1.5 ~ 14칸에서 시작하기          order   풀어 놓은 싸움의 차례          floors  35 % · 10 % 를 한 타에 넘지 못하고, 하던 것이 끝나면 장면 j 와 시계가 온다          ready   싸움의 시작: 체력 · 균형 · 음악 · 130 %, 빈틈의 150 %
 reel    스킬에 맞음          groggy  균형이 바닥난다          down    넉다운 스킬          cost    한 틱의 명령"""
 from lib3 import *  # noqa: F401,F403
 
-NAMES = ('still', 'parry', 'held', 'tiers', 'dodge', 'miss', 'blinks', 'throw', 'rift', 'five', 'star', 'catch', 'walk', 'dist', 'order', 'floors', 'ready', 'reel', 'groggy', 'down', 'cost')
+NAMES = ('still', 'parry', 'held', 'tiers', 'dodge', 'miss', 'blinks', 'throw', 'rift', 'gate', 'round', 'star', 'catch', 'walk', 'dist', 'order', 'floors', 'ready', 'reel', 'groggy', 'down', 'cost')
 PARTS, ONLY = parts(NAMES)
 EPS = .012
 SLOW, SAFE_T = 8, 19          # 퍼펙트 닷지: 세계가 멎는 틱의 수, 그 뒤로 맞지 않는 진짜 틱
+HP1 = BOSS_HP // 100          # 시계의 셋째 바닥: 끝의 장면은 여기서 시작한다
 FIGHT = [k for k in RUN3 if k != 'caught']          # 붙잡힌 칼은 칼 잡는 손의 이어진 것이다(catch)
 def keys(all_=FIGHT): return [k for k in all_ if ONLY is None or k in ONLY]
 def freezes(r): return [b['t'] for a, b in zip(r.rows, r.rows[1:]) if b['hold'] and not a['hold']]
@@ -24,15 +25,15 @@ BASIC = lambda w: strike(w, 40, basic=1)          # noqa: E731
 
 
 # ===================================================================================================== 어느 패턴에나 맞아야 하는 것
-def common(w, r, key, name='', struck=False):
-    """맞지 않았으면 체력이 그대로이고, 몸이 겹치지 않고(별의 가로지르기는 지나간다), 균형은 0 ~ 20 이다"""
+def common(w, r, key, name='', struck=False, cut=False):
+    """맞지 않았으면 체력이 그대로이고(cut = 홍련이 한 번 벤다: 1 %), 몸이 겹치지 않고(별의 가로지르기는 지나간다), 균형은 0 ~ 20 이다"""
     d_ = D3[key]['hits']; rs = [x for x in r.rows if x['ph'] == PH['p3']]; t = f'{key}{": " + name if name else ""}'
-    if not struck: ck(f'{t}: 체력은 그대로', rs and {x['mhp'] for x in rs} == {w.hp3}, {x['mhp'] for x in rs})
+    if not struck: ck(f'{t}: 체력은 그대로', rs and {x['mhp'] for x in rs} == {w.hp3, w.hp3 - BOSS_HP // 100 * cut}, {x['mhp'] for x in rs})
     ck(f'{t}: 균형은 {PIPS3}칸까지', all(0 <= x['bal'] <= PIPS3 and x['bmax'] == PIPS3 for x in rs), {(x['bal'], x['bmax']) for x in rs}); dash = {t for h in d_[:5] for t in range(h - API3.STAR3['ticks'], h + 2)} if key == 'star' else (); near = [(x['pt'], round(x['d'], 2)) for x in rs if not x['gone'] and x['d'] < API.BODY['rule'] - .03 and not (x['pat'] and x['pt'] in dash)]; ck(f'{t}: {API.BODY["rule"]}칸보다 가까워지지 않는다', not near, near[:6])
 
 
 def shape_ok(e, h, at):
-    """판정이 약속표의 타와 같은가: 막을 수 있는가 · 밀어냄 · 넘어뜨림, 그리고 몸에서 치는 부채꼴 · 줄 · 원은 치수와 자리까지. 소용돌이의 팔은 반지름, 검기는 앞의 셋만"""
+    """판정이 약속표의 타와 같은가: 막을 수 있는가 · 밀어냄 · 넘어뜨림, 그리고 몸에서 치는 부채꼴 · 줄 · 원은 치수와 자리까지. 소용돌이의 팔은 반지름, 나는 칼은 앞의 셋만"""
     flag = (e['kb'], int(e['np'] > 0), e['st']) == (h.kb, int(h.mode == 'S'), h.strong); far = math.dist(e['pos'][::2], at['pos'])
     if h.shape in ('fly', 'wave'): return flag, (e['kb'], e['np'], e['st'])
     dims = (e['r'] / 10, e['ang']) if h.shape == 'sector' else (e['r'] / 10, e['hw'] / 10) if h.shape == 'line' else (e['r'] / 10,); here = h.shape == 'rift' or h.kind in ('burst', 'dash') or far < .3
@@ -99,12 +100,10 @@ def parry():
     for key in keys():
         d, p = D3[key], API3.PAT3[key]; r = w.play(key, perfect3(key), move=toward, after=20); js = r.judged; n = 3 if key == 'rift' else len(d['hits']); guard = d['kind'][:n].count('F')
         with group(f'{key}: 다 막는다'):
-            ck(f'{key}: 타격 {d["hits"][:n]}: 막을 것 {guard}번은 퍼펙트 패링, 나머지는 퍼펙트 닷지, 피해 0', r.hits == list(d['hits'][:n]) and all(e['parT'] == 3 if k == 'F' else e['pdg'] for e, k in zip(js, d['kind'])) and not any(r.lost), [(e['pt'], e['parT'], e['dodged'], e['pdg'], e['src']) for e in js]); common(w, r, key)
-            want = guard + (API3.FIVE3['pips'] if key == 'five' else 0); z = r.rows[-1]; got = PIPS3 - min(x['bal'] for x in r.rows if x['ph'] == PH['p3']); ck(f'{key}: 균형이 {want}칸 준다', got == want or key == 'five' and got == API3.FIVE3['pips'], got)
-            if key == 'five': note(f'오프닝의 검기를 퍼펙트로 막으면 균형이 {got}칸 준다(약속: 세 칸. 퍼펙트 패링의 한 칸이 그 안에 드는지는 약속표에 없다)')
+            ck(f'{key}: 타격 {d["hits"][:n]}: 막을 것 {guard}번은 퍼펙트 패링, 나머지는 퍼펙트 닷지, 피해 0', r.hits == list(d['hits'][:n]) and all(e['parT'] == 3 if k == 'F' else e['pdg'] for e, k in zip(js, d['kind'])) and not any(r.lost), [(e['pt'], e['parT'], e['dodged'], e['pdg'], e['src']) for e in js]); common(w, r, key, cut=home(key) == 'low' and p.win in ('last', 'all'))
+            want = guard; z = r.rows[-1]; got = PIPS3 - min(x['bal'] for x in r.rows if x['ph'] == PH['p3']); ck(f'{key}: 균형이 {want}칸 준다', got == want, got)
             fz = freezes(r); stop = [t for t in fz if not any(0 <= t - e['t'] <= SAFE_T and e['pdg'] for e in js)]; ck(f'{key}: 퍼펙트로 막은 타마다 세계가 멎는다', [t - 1 for t in stop] == [e['t'] for e in js if e['parT'] == 3], (stop, fz, [e['t'] for e in js]))
             ok, o = (r.opening() is None, r.opening()) if key == 'catch' else open3(r, key)
-            if key == 'five': ok = o is not None and o[0] == p.open and 62 <= o[1] <= 62 + API3.WAIT_OPEN['five']['most'] + 1
             ck(f'{key}: 빈틈 {p.open if key != "catch" else "없다"} {d["op"] if key != "catch" else ""}틱', ok, o); ck(f'{key}: 클립의 차례', clips(r) == [p.clip, *([p.open] if key != 'catch' else [])], r.plays); ck(f'{key}: 끝난 뒤에 남은 것이 없다', not quiet3(w) and not z['inv'], (quiet3(w), z['inv']))
     w.errors()
 
@@ -116,7 +115,6 @@ def held():
     for key in keys():
         d = D3[key]; r = w.play(key, {max(1, d['hits'][0] - 14): 'H'}, after=6); ck(f'{key}: 첫 타 14틱 앞부터 누르고만 있으면 모든 타를 그대로 맞는다', r.hits == list(d['hits']) and r.lost == lose3(key) and not any(r.tiers), (r.hits, r.lost, lose3(key), r.tiers))
         ck(f'{key}: 빈틈이 없고 균형도 그대로', r.opening() is None and r.rows[-1]['bal'] == PIPS3, (r.opening(), r.rows[-1]['bal']))
-        if key == 'five': ck('five: 그대로 맞고 넘어진다. 다시 온다', len(r.of('struck')) == 1 and not r.rows[-1]['fvo'], (len(r.of('struck')), r.rows[-1]['fvo'])); continue
         n = len(d['hits']); r = w.play(key, {d['hits'][0] - 1: 'H'}, after=6)
         if n > 1: ck(f'{key}: 첫 타에 맞춰 누른 채로 있으면 그 타만 퍼펙트이고 나머지는 그대로 맞는다', r.tiers == [3] + [0] * (n - 1) and r.lost == [0, *lose3(key)[1:]], (r.tiers, r.lost, lose3(key)))
     w.errors()
@@ -126,7 +124,7 @@ def held():
 def tiers():
     for lv in LV:
         w = World3(lv=lv, light=True)
-        for key, i in (('pass', 0), ('pass', 2), ('throw', 0), ('five', 0)):
+        for key, i in (('pass', 0), ('pass', 2), ('throw', 0), ('gate_a', 1), ('round', 1)):
             if ONLY and key not in ONLY: continue
             d = D3[key]; h = d['hits'][i]; w.ready(d['at'], n=home(key), wait=2); w.begin(key)
             for _ in range(200):
@@ -135,10 +133,9 @@ def tiers():
             sn = w.snap(); got, opn, lost = [], [], []
             for lead in range(13):
                 w.back(sn); n = len(w.ev)
-                for _ in w.span(25 if key == 'five' else 17): w.face(); w.tick(f=w.sc('#pt') + 1 == h - lead and w.sc('#pat') == d['tid'])          # five: 퍼펙트의 멈춤이 풀린 뒤에 빈틈이 선다
+                for _ in w.span(17): w.face(); w.tick(f=w.sc('#pt') + 1 == h - lead and w.sc('#pat') == d['tid'])
                 j = [e for e in w.ev[n:] if e['k'] == 'judge' and e['pt'] == h]; l = [e['v'] for e in w.ev[n:] if e['k'] == 'lose' and e['pt'] == h]; got.append(j[0]['parT'] if j else None); opn.append(w.sc('#opn') > 0); lost.append(l[0] if l else None)
             full_ = lose3(key, lv)[i]; cut = {3: 0, 2: full_ // 5, 1: full_ // 2, 0: full_}; ck(f'{key} {h}틱 · {LV[lv]}: 0 ~ 12틱 앞에 누르면 단계 {"".join(map(str, got))}, 단계마다의 피해', None not in got and 3 in got and 2 in got and all(b is not None and abs(b - cut[a]) <= 1 for a, b in zip(got, lost) if a is not None), (got, lost, cut))
-            if key == 'five': ck(f'five · {LV[lv]}: 퍼펙트로 막아야만 빈틈이 온다', opn == [t == 3 for t in got], (got, opn))
         w.errors(f'{LV[lv]}: 모의기가 모르는 명령 · 없는 함수')
 
 
@@ -186,7 +183,7 @@ def gone3(r, key):
         why = [spots3(spot, y['at'], y['cam'], at.get(b - 1, q)['pos'], at[b + move]['pos'], i) for y in (q, at.get(b - 1), at.get(b + 1)) if y]; bad += [(b, spot, why[0])] if all(why) else []          # 가장자리에서는 몸이 그 틱에 플레이어를 민다: 앞뒤 한 틱의 자리도 본다
         if spot == 'edge' and not any(standable(spot_place(q['at'], q['cam'], a_, d_)) for a_ in range(-40, 41, 10) for d_ in (9, 11, 14)): continue          # 보는 쪽에 물러날 자리가 없다: 화면 밖으로 간다
         for y, what in ((1.0, '몸'), (1.8, '머리')):
-            u, v, deep = pic((z['pos'][0], 201 + y, z['pos'][1]), z['at'], z['cam'])
+            u, v, deep = pic((z['pos'][0], 201 + y, z['pos'][1]), z['at'], z['cam'], z['lens'])
             if abs(u) > .98 or abs(v) > .98 or deep < .5: bad.append((a, spot, f'{what}이 화면 밖에 나타난다 ({u:.2f}, {v:.2f})'))
         if abs(wrap(yaw_to(z['pos'], z['at']) - z['yaw'])) > API.TURN + 2: bad.append((a, spot, '나타날 때 플레이어를 보지 않는다'))
         for k, w_ in (('out', b), ('in', b + move)):
@@ -280,40 +277,58 @@ def rift():
     r = w.play('rift', {19: 'S', 29: 'S', 39: 'S', 53: 'S'}, after=2, wait=2); ck('팔과 손바닥은 닷지할 수 있다', r.hits == list(d['hits']) and r.judged[0]['pdg'] and r.judged[-1]['dodged'], [(e['pt'], e['dodged'], e['pdg']) for e in r.judged]); w.errors()
 
 
-# ===================================================================================================== 오프닝의 검기
-def five():
-    w = World3(); d = D3['five']; T = FIVE3; h = d['hits'][0]; again = API3.FIVE3['again']
-    r = w.play('five', after=4); f = lambda n: [e['pt'] for e in r.of('fx3', n) if e['pat'] == r.tid]; ck(f'다섯 손이 쥐는 틱마다 번개가 칼에 떨어진다 {T["grip"]}', tuple(f('charge')) == T['grip'], f('charge')); g = [e['pt'] for e in r.of('snd', 'p3/grip')]; ck('쥘 때마다 소리가 하나', tuple(g) == T['grip'], g)          # noqa: E731
-    ck(f'빛기둥은 {T["pillar"]}틱에 하나', len(f('pillar')) == 1 and abs(f('pillar')[0] - T['pillar']) <= 1, f('pillar')); a, b = QUIET3['five']; q = [(e['pt'], e['n']) for e in r.ev if e['k'] in ('snd', 'starsnd', 'star', 'fx', 'fx3') and e['pat'] == r.tid and a <= e['pt'] <= b]; ck(f'{a} ~ {b}틱에는 아무 소리도 그림도 새로 나지 않는다', not q, q); wv = [e['pt'] for e in r.of('fx3', 'wave')]; ck(f'검기는 {T["swing"]}틱에 칼을 떠나 {h}틱에 닿는다', wv == [T['swing']] and r.hits == [h], (wv, r.hits))
-    x = r.at(20); ck('14칸 밖에서 칼을 든다', x and abs(x['d'] - 14) < .3, x and round(x['d'], 2)); ck('막지 않으면 20 % 와 넉다운', r.lost == lose3('five') and len(r.of('struck')) == 1, (r.lost, len(r.of('struck')))); z = r.rows[-1]; ck('막지 못했으므로 다시 온다', (z['fvn'], z['fvo']) == (1, 0), (z['fvn'], z['fvo'], z['fvw']))
-    bad = {}
-    for i, (px, pz) in enumerate([(MID[0] + math.cos(a) * q, MID[1] + math.sin(a) * q) for q, a in ((0, 0), (12, 0), (12, 2), (20, 1), (20, 3), (24, 5), (24, 0.5))]):          # 어디에 서 있어도 물러날 자리를 찾는다
-        for cam in (0, 100, 200, 300):
-            u = way(cam); w.ready(2.6, wait=1); w.stand(px - u[0] * 2.6 if standable((px - u[0] * 2.6, pz - u[1] * 2.6)) else px + u[0] * 2.6, pz - u[1] * 2.6 if standable((px - u[0] * 2.6, pz - u[1] * 2.6)) else pz + u[1] * 2.6); w.put(px, pz); w.face(False); w.pl.rot = [float(cam), 0.0]; e0, r0 = w.begin('five')
-            for _ in range(92):
-                if w.sc('#pat') != d['tid'] or w.sc('#pt') >= h: break
-                w.face(False); w.pl.rot = [float(cam), 0.0]; w.tick()
-            q = Run3(w, 'five', e0, r0, None, True); x = q.at(20); room = max((t / 4 for t in range(36, 57) if any(standable(spot_place((px, pz), cam, a, t / 4)) for a in range(-14, 15, 7))), default=0)
-            if q.hits != [h] or not x or not standable(x['pos']) or x['d'] < min(9, max(room, 0)) - .3 or room >= 14 and abs(x['ang']) > 24: bad[i, cam] = (q.hits, x and (round(x['d'], 1), round(x['ang'])), f'앞으로 물러날 수 있는 거리 {room}')
-    ck('어디에 서 있어도 멀리 물러나 겨누고, 검기는 같은 틱에 닿는다', not bad, (len(bad), dict(list(bad.items())[:4])))
-    r = w.play('five', perfect3('five'), move=toward, after=2, wait=2); sp = r.of('fx3', 'wave_split'); ck('퍼펙트로 막으면 검기가 갈라진다', len(sp) == 1 and r.judged and 0 <= sp[0]['t'] - r.judged[0]['t'] <= 8 and not any(r.lost), ([e['t'] - r.judged[0]['t'] for e in sp], r.lost)); o = r.opening(); near = next((x['t'] for x in r.rows if x['opn'] > 0 and x['d'] <= 3.6), None); left = near and sum(x['opn'] > 0 and x['t'] >= near and not x['hold'] for x in r.rows); ck('달려가면 라이덴이 휘청한 채 기다린다: 닿은 뒤로 28틱 넘게 때릴 수 있다', o and o[0] == 'p3_five_open' and left and left >= 27, (o, left)); note(f'검기를 막고 달려가면: 빈틈 {o}, 3.6칸 안에 든 뒤의 틱 {left}, 기다린 틱(#own) {max(x["own"] for x in r.rows)}'); ck('막아 냈으므로 다시 오지 않는다', r.rows[-1]['fvo'] == 1, r.rows[-1]['fvo'])
-    r = w.play('five', perfect3('five'), after=2, wait=2); o = r.opening(); ck(f'달려가지 않으면 {API3.WAIT_OPEN["five"]["most"]}틱까지 기다린 뒤 일어선다', o and abs(o[1] - 62 - API3.WAIT_OPEN['five']['most']) <= 2, o); r = w.play('five', perfect3('five'), at={h + 1: lambda w: w.place(2.6, x=w.body.pos[0], z=w.body.pos[2], yaw=w.body.rot[0])}, move=lambda w: w.put(*(w.body.pos[0] + way(w.body.rot[0])[0] * 2.6, w.body.pos[2] + way(w.body.rot[0])[1] * 2.6)) if w.sc('#opn') else w.face(), after=2, wait=2); o = r.opening(); ck('바로 곁에 있으면 기다리지 않고 60틱', o and abs(o[1] - 62) <= 2, o)
-    for name, plan, held_ in (('막기만 하면(5틱 앞)', {h - 5: 'F'}, False), ('닷지하면', {h - 1: 'S'}, None)):
-        r = w.play('five', plan, after=4, wait=2); z = r.rows[-1]; ck(f'{name} 빈틈이 없고 다시 온다', r.opening() is None and (z['fvn'], z['fvo']) == (1, 0) and not r.of('struck') and not r.of('fx3', 'wave_split'), (r.opening(), z['fvn'], z['fvo'], r.lost))
-    # 다시 오는 때: 놓친 뒤 500틱마다, 모두 세 번까지
-    w.ready(wait=2); w.B('mhpC', LOW); w.set(fvn=0, fvo=0); w.lock(False); r0 = len(w.rows); w.set(nx=d['tid'], rec=0, stg=0); at = []
-    for _ in range(2600):
-        w.face(); w.P('curHealth', HPMAX); w.B('bal', PIPS3); r = w.tick()
-        if r['pat'] == d['tid'] and (not at or r['t'] > at[-1] + 100): at.append(r['t'])
-    gap = [b - a for a, b in zip(at, at[1:])]; ck(f'놓치면 {again}틱쯤 뒤에 다시 오고(다음 한가한 때), 모두 {API3.FIVE3["most"]}번까지', len(at) == API3.FIVE3['most'] and all(again - 5 <= g <= again + 220 for g in gap), (len(at), gap, w.sc('#fvn')))
-    # 스킬: 처음 한 번은 끊지 못한다
-    for n, cut in ((0, False), (1, True)):
-        bad = {}
-        for t in (10, 30, 50, 62, 70):
-            r = w.play('five', have=dict(fvn=n), at={t: lambda w: skill_hit(w, 1)}, after=3, wait=2, limit=200)
-            if (r.hits == [h]) == cut or ('p3_stagger' in r.plays) != cut: bad[t] = (r.hits, r.plays)
-        ck(f'{"두 번째부터는 스킬이 끊는다" if cut else "처음 한 번은 스킬로 끊을 수 없다"}', not bad, bad)
+# ===================================================================================================== 소용돌이로 던진 칼 · 등을 맞대고
+def vents(r, t, near=True, ahead=0.0):
+    """t 틱에 열린 소용돌이들: 플레이어에서(ahead: 그의 앞 이만큼에서) 본 (화면의 각도, 거리, 높이)와 자리. near = 플레이어의 둘레의 것만"""
+    x = r.at(t); u = way(x['cam']); o = (x['at'][0] + u[0] * ahead, x['at'][1] + u[1] * ahead); return [((wrap(yaw_to(o, e['pos'][::2]) - x['cam']), math.dist(e['pos'][::2], o), e['pos'][1] - 201), e['pos']) for e in r.of('fx3', 'vortex') if e['pat'] == r.tid and e['pt'] == t and (not near or math.dist(e['pos'][::2], x['at']) < 4.2)]
+def same(g, want): return (want[1] < .1 or abs(wrap(g[0] - want[0])) < 6) and abs(g[1] - want[1]) < .15 and abs(g[2] - want[2]) < .15
+def rim(w, key, d, keep, bad):
+    """경기장의 끝에 선 플레이어: 소용돌이가 경기장 밖에 서지 않고, 다 닿는다"""
+    for a in range(0, 360, 45):
+        u = way(a); px, pz = MID[0] + u[0] * 23.5, MID[1] + u[1] * 23.5
+        for turn in (0, 90, 180):
+            v = way(a + 180 + turn); x, z = px + v[0] * 6.5, pz + v[1] * 6.5
+            if not standable((x, z)): continue
+            r = w.play(key, after=2, wait=1, x=x, z=z, yaw=yaw_to((x, z), (px, pz)), dist=6.5); out = [(e['pt'], round(off(*e['pos'][::2]), 1)) for e in [*r.of('fx3', 'vortex'), *r.of('arm')] if e['n'] != 'clear' and e['pat'] == r.tid and off(*e['pos'][::2]) > RING + keep]
+            if out or r.hits != list(d['hits']): bad[a, turn] = (out[:3], r.hits)
+WAYS4 = {'뒤로': lambda w: w.walk(WALK), '오른쪽': lambda w: w.strafe(WALK), '왼쪽': lambda w: w.strafe(-WALK), '앞으로': lambda w: w.walk(-WALK)}
+
+
+def gate():
+    w = World3(); G = GATE
+    for key in ('gate_a', 'gate_b'):
+        d = D3[key]; hs = d['hits']; seen = {}
+        for cam in (0.0, 40.0, -40.0):
+            seen.clear()
+            def look(w, c=180.0 + cam): seen[w.sc('#pt') if w.sc('#pat') == d['tid'] else -1] = ([tuple(e.pos) for e in loose(w, ('rlk_rd_tb',))], w.av.pos[::2]); w.face(False); w.pl.rot = [c % 360, 0.0]
+            r = w.play(key, move=look, after=4, wait=2); say = f'{key} 카메라가 {cam:.0f}도'; bad = {}
+            for t, h, (a, q) in zip(G['open'], hs, G['places'][key]):
+                got = [g for g, _ in vents(r, t, ahead=G['ahead'])]; back = [g for g, _ in vents(r, h - G['exit'], ahead=G['ahead'])]
+                if not any(same(g, (a, q, G['y'])) for g in got): bad[t] = ([fmt(g) for g in got], '약속', (a, q, G['y']))
+                if not any(same(g, (a + 180, q, G['y'])) for g in back): bad[h, '맞은편'] = ([fmt(g) for g in back], (a + 180, q))
+            ck(f'{say}: 소용돌이는 {G["open"]} 틱에 약속한 자리에, 맞은편은 타격의 {G["exit"]}틱 앞에 열린다', not bad, bad); first = vents(r, G['open'][0]); hid = [s for _, p in first for s in [seen_at(p, r.at(G['open'][0])['at'], r.at(G['open'][0])['cam'])] if s]; ck(f'{say}: 첫 소용돌이는 화면에 보인다', not hid, hid)
+            th = [e['pt'] for e in r.of('fx3', 'thrown') if e['pat'] == r.tid]; ck(f'{say}: 칼은 {G["out"]}틱에 손을 떠나고, 타격의 {G["fly"]}틱 앞에 소용돌이에서 나온다', th == [G['out'], *(h - G['fly'] for h in hs[:3])], th); off_ = {h: min((math.dist(p[::2], at) for p in ps), default=9) for h in hs[:3] for ps, at in [seen.get(h, ([], (0, 0)))]}
+            ck(f'{say}: 칼은 타격의 틱에 플레이어의 앞 {G["ahead"]}칸을 지난다: 몸을 뚫지 않는다', all(abs(v - G['ahead']) < .2 for v in off_.values()), {k: round(v, 2) for k, v in off_.items()}); late = sorted(t for t, (ps, _) in seen.items() if ps and t > 0 and not any(a <= t <= b for a, b in ((G['out'], 17), *((h - 4, h + 4) for h in hs[:3])))); ck(f'{say}: 지나간 칼은 남지 않는다', not late and not quiet3(w), (late, quiet3(w)))
+        for name, f in WAYS4.items(): r = w.play(key, move=f, after=2, wait=2); ck(f'{key}: {name} 걸어도 네 번 다 제 틱에 닿는다', r.hits == list(hs), r.hits)
+        bad = {}; rim(w, key, d, 3.6, bad); ck(f'{key}: 경기장의 끝에서도 모두 닿는다', not bad, (len(bad), dict(list(bad.items())[:3]))); r = w.play(key, {h - 1: 'S' for h in (hs[0], hs[2])}, after=2, wait=2); ck(f'{key}: 지나가는 칼은 닷지할 수 있다', r.hits == list(hs) and r.judged[0]['pdg'] and r.judged[2]['dodged'], [(e['pt'], e['dodged'], e['pdg']) for e in r.judged])
     w.errors()
+
+
+def round_():
+    w = World3(); d = D3['round']; hs = d['hits']; order = dict(zip((*hs, *d['hers']), ('h1', 'h2', 'h3', 'h4', 'g1', 'g2', 'g3')))
+    for cam in (0.0, 40.0, -40.0):
+        def look(w, c=180.0 + cam): w.face(False); w.pl.rot = [c % 360, 0.0]
+        r = w.play('round', move=look, after=4, wait=2); bad = {}
+        for t, n in order.items():
+            if n[0] == 'g': continue          # 홍련의 것은 그녀의 자리에서 잰 곳에 선다: test_ally 가 본다
+            got = vents(r, t - 12); a = [e for e in r.of('arm') if e['pt'] == t - 8 and e['n'].startswith('t')]
+            if not any(same(g, ROUND[n]) for g, _ in got): bad[n] = ([fmt(g) for g, _ in got], '약속', ROUND[n])
+            hid = [s for g, p in got if same(g, ROUND[n]) for s in [seen_at(p, r.at(t - 12)['at'], r.at(t - 12)['cam'], back=r.at(t - 12)['lens'])] if s]
+            if hid: bad[n, '보이지 않는다'] = hid
+            if len(a) != 1 or a[0]['n'].endswith('s') or min((math.dist(a[0]['pos'], p) for _, p in vents(r, t - 12)), default=9) > .35: bad[n, '창'] = [(e['n'], fmt(e['pos'])) for e in a]
+        ck(f'round 카메라가 {cam:.0f}도: 소용돌이 넷이 타격의 12틱 앞에 약속한 자리에 열리고 화면에 보이며, 8틱 앞에 거기서 창이 나온다', not bad, bad); ck('round: 창마다 한 번씩만 친다', r.hits == list(hs), r.hits)
+    for name, f in WAYS4.items(): r = w.play('round', move=f, after=2, wait=2); ck(f'round: {name} 걸어도 창 넷이 다 닿는다', r.hits == list(hs), r.hits)
+    r = w.play('round', move=lambda w: w.strafe(.28), after=2, wait=2); note(f'round: 옆으로 달리면 맞는 틱 {r.hits}'); bad = {}; rim(w, 'round', d, .9, bad); ck('round: 경기장의 끝에서도 소용돌이는 경기장 안에 서고 모두 닿는다', not bad, (len(bad), dict(list(bad.items())[:3]))); r = w.play('round', perfect3('round'), after=60, wait=2); o = open3(r, 'round'); ck('round: 마지막을 퍼펙트로 막으면 라이덴이 끌려 나와 40틱', o[0] and o[1][0] == 'p3_rift_open', o); w.errors()
 
 
 # ===================================================================================================== 다섯 줄의 별
@@ -392,7 +407,7 @@ def walk():
 
 def dist():
     w = World3(light=True)
-    for key in keys([k for k in FIGHT if k != 'five']):
+    for key in keys():
         d, p = D3[key], API3.PAT3[key]; bad, how = [], []; place = API3.SPOTS3.get(p.pre) or API.SPOTS.get(p.pre)
         for x in (1.5, 2.6, 5.0, 7.0, 11.0, 14.0):
             r = w.play(key, dist=x, after=2, wait=2); out = p.pre and not p.rng[0] <= x <= p.rng[1]
@@ -401,7 +416,7 @@ def dist():
             if bool(pre) != bool(out): bad.append((x, '순간이동으로 시작한다' if pre else '순간이동 없이 시작한다'))
             elif out and r.pat[0]['t'] - pre[0]['t'] != API.BLINK_LEAD: bad.append((x, '순간이동 뒤 시작하는 틱', r.pat[0]['t'] - pre[0]['t']))
             if out and (q is None or abs(q['d'] - place[0]) > .6): bad.append((x, '나타난 거리', q and round(q['d'], 2), place[0]))
-            if out and q and seen_at((q['pos'][0], 202.6, q['pos'][1]), q['at'], q['cam']): bad.append((x, '나타난 자리', seen_at((q['pos'][0], 202.6, q['pos'][1]), q['at'], q['cam'])))
+            if out and q and seen_at((q['pos'][0], 202.6, q['pos'][1]), q['at'], q['cam'], back=q['lens']): bad.append((x, '나타난 자리', seen_at((q['pos'][0], 202.6, q['pos'][1]), q['at'], q['cam'], back=q['lens'])))
             if r.hits != list(d['hits']) and p.pre: bad.append((x, r.hits))
             how.append(f'{x}칸 {"순간이동" if pre else "그대로"} {r.reach}')
         ck(f'{key}: 1.5 ~ 14칸에서 같은 틱에 닿고, {p.rng[0]} ~ {p.rng[1]}칸 밖이면 순간이동으로 시작한다', not bad, bad[:4]); note(f'{key}: ' + ' · '.join(how))
@@ -431,22 +446,19 @@ def fight(w, limit=2400, skip=(), hp=None, each=None):
 def order():
     seen, twice, far, rest, hides, seqs = Counter(), [], [], [], [], []
     for seed in (1, 2, 3, 4):
-        w = World3(seed=seed, light=True); w.to3(); w.heal(); w.place(2.6); rows = fight(w, skip=FIGHT if seed == 2 else ()); sq = [k for k, _, _ in seq3(rows)]; fs = [fam3(k) for k in sq]; seqs.append(sq); ck(f'씨앗 {seed}: 처음의 차례 {" ".join(FIRST3)}', tuple(fs[:5]) == FIRST3, sq[:8]); twice += [(seed, i, a) for i, (a, b) in enumerate(zip(fs, fs[1:])) if a == b]; far += [(seed, i, a, b) for i, (a, b) in enumerate(zip(fs, fs[1:])) if a in FAR3 and b in FAR3 and i > 3]          # 처음의 차례에는 던지기 다음에 소용돌이가 온다
-        hs = [k for k in sq if k.startswith('hide')]; hides += [(seed, hs)] if hs[:1] != ['hide_b'] or any(a == b for a, b in zip(hs, hs[1:])) else []; seen.update(sq); late = [k for k in sq if k in ('pass7', 'star', 'five') or k.startswith('hide2')]; ck(f'씨앗 {seed}: 35 % 위에서는 아래의 패턴이 나오지 않는다', not late, late); w.errors(f'씨앗 {seed}')
+        w = World3(seed=seed, light=True); w.to3(); w.heal(); w.place(2.6); rows = fight(w, skip=FIGHT if seed == 2 else ()); sq = [k for k, _, _ in seq3(rows)]; fs = [fam3(k) for k in sq]; seqs.append(sq); ck(f'씨앗 {seed}: 처음의 차례 {" ".join(FIRST3)}', tuple(fs[:5]) == FIRST3, sq[:8]); twice += [(seed, i, a) for i, (a, b) in enumerate(zip(fs, fs[1:])) if a == b]; far += [(seed, i, a, b) for i, (a, b) in enumerate(zip(fs, fs[1:])) if a in FAR3 and b in FAR3 and i > 3]          # 처음의 차례에서는 셈하지 않는다
+        hs = [k for k in sq if k.startswith('hide')]; hides += [(seed, hs)] if hs[:1] != ['hide_b'] or any(a == b for a, b in zip(hs, hs[1:])) else []; seen.update(sq); late = [k for k in sq if home(k) == 'low']; ck(f'씨앗 {seed}: 35 % 위에서는 아래의 패턴이 나오지 않는다', not late, late); w.errors(f'씨앗 {seed}')
         gap = n = 0
         for a, b in zip(rows, rows[1:]):          # 빈틈 없이 끝난 패턴 뒤의 쉼
             if a['pat'] and not b['pat']: gap, n = 0, 1
             elif n and not b['pat']: gap += 1; n = 1 if b['opn'] == 0 and b['bk'] == 0 else 0
             elif n and b['pat']: rest.append(gap); n = 0
-    ck('같은 것이 잇달아 나오지 않는다', not twice, twice[:5]); ck('처음의 차례가 지나면 멀리서 하는 셋이 잇달아 나오지 않는다', not far, far[:5]); ck('엇박은 처음이 b 이고, 방금 것은 다시 나오지 않는다', not hides, hides[:3]); ck('다섯 가지가 다 나온다', {fam3(k) for k in seen} >= set(FIRST3), seen); lo, hi = API3.REST3; ck(f'빈틈 없이 끝난 패턴 뒤에 쉬는 틈은 {lo} ~ {hi}틱(물러났다 오면 몇 틱 더)', rest and sorted(rest)[0] >= lo - 1 and sorted(rest)[len(rest) // 2] <= hi + 1 and max(rest) <= 30, sorted(Counter(rest).items())); note(f'고른 수 {dict(seen)}; 쉬는 틈 {sorted(Counter(rest).items())}; 처음의 여덟 {seqs[0][:8]}')
-    seen = Counter()
-    for seed in (1, 2, 3):          # 35 % 아래: 먼저 검기, 그다음은 언제나 별
-        w = World3(seed=seed, light=True); w.to3(); w.heal(); w.place(2.6); rows = []
-        for _ in range(8):          # 처음의 차례를 다 보고 나서
-            if len(seq3(rows)) > 5: break
-            rows += fight(w, 200)
-        strike(w, 99999); rows = fight(w, 2400, hp=LOW); sq = [k for k, _, _ in seq3(rows)]; sq = sq[1:] if sq[0] != 'five' else sq; ck(f'씨앗 {seed}: 35 % 에 닿으면 검기, 그 뒤의 첫 패턴은 별', sq[:2] == ['five', 'star'], sq[:6]); fs = [fam3(k) for k in sq]; bad = [k for k in sq if k in ('pass', 'hide_a', 'hide_b', 'hide_c')]; ck(f'씨앗 {seed}: 다섯 손은 일곱 번, 엇박은 두 번이 된다', not bad, bad); ck(f'씨앗 {seed}: 잇달아 같은 것도, 멀리서 하는 둘도 없다', not [a for a, b in zip(fs, fs[1:]) if a == b or a in FAR3 and b in FAR3], fs); ck(f'씨앗 {seed}: 퍼펙트로 막은 검기는 다시 오지 않는다', sq.count('five') == 1, sq.count('five')); seen.update(sq); w.errors(f'35 % 아래, 씨앗 {seed}')
-    ck('35 % 아래의 다섯 가지가 다 나온다', {fam3(k) for k in seen} >= {*FIRST3, 'star'}, seen); note(f'35 % 아래에서 고른 수 {dict(seen)}')
+    ck('같은 것이 잇달아 나오지 않는다', not twice, twice[:5]); ck('처음의 차례가 지나면 멀리서 하는 셋이 잇달아 나오지 않는다', not far, far[:5]); ck('엇박은 처음이 b 이고, 방금 것은 다시 나오지 않는다', not hides, hides[:3]); ck('여섯 가지가 다 나온다', {fam3(k) for k in seen} >= {*FIRST3, 'throw'}, seen); lo, hi = API3.REST3; ck(f'빈틈 없이 끝난 패턴 뒤에 쉬는 틈은 {lo} ~ {hi}틱(물러났다 오면 몇 틱 더)', rest and sorted(rest)[0] >= lo - 1 and sorted(rest)[len(rest) // 2] <= hi + 1 and max(rest) <= 30, sorted(Counter(rest).items())); note(f'고른 수 {dict(seen)}; 쉬는 틈 {sorted(Counter(rest).items())}; 처음의 여덟 {seqs[0][:8]}')
+    seen, w = Counter(), World3(light=True)
+    for seed in (1, 2, 3):          # 봉인이 풀린 뒤: 등을 맞대고, 별, 그다음은 무게대로. 던진 칼은 드물다
+        w.ready(n='low', wait=2); w.s.erng.seed(seed * 7919); random.seed(seed); sq = [k for k, _, _ in seq3(fight(w, 2400, hp=LOW, skip=RUN3 if seed == 2 else ()))]; fs = [fam3(k) for k in sq]; ck(f'봉인이 풀린 뒤, 씨앗 {seed}: 처음의 둘은 {" ".join(AFTER3)}', tuple(sq[:2]) == AFTER3, sq[:6]); bad = [k for k in sq if k in ('pass', 'hide_a', 'hide_b', 'hide_c', *SPECIAL)]; ck(f'씨앗 {seed}: 다섯 손은 일곱 번, 엇박은 두 번이 된다', not bad, bad)
+        ck(f'씨앗 {seed}: 잇달아 같은 것도, 멀리서 하는 둘도 없다(처음의 둘은 빼고)', not [a for i, (a, b) in enumerate(zip(fs, fs[1:])) if a == b or i and a in FAR3 and b in FAR3], fs); seen.update(sq)
+    ck('봉인이 풀린 뒤의 여섯 가지가 다 나온다', {fam3(k) for k in seen} >= {'pass', 'empty', 'rift', 'hide', *AFTER3}, seen); note(f'봉인이 풀린 뒤에 고른 수 {dict(seen)}'); w.errors('봉인이 풀린 뒤')
 
 
 # ===================================================================================================== 바닥
@@ -460,10 +472,10 @@ def floors():
             if r['ph'] != PH['p3']: return f'#ph {r["ph"]}', i
             if r['pat'] and (not last or r['pat'] != last): return KEY3.get(r['pat'], r['pat']), i
         return None, limit
-    for hp, to, n, have, want in ((HP60, HP35, 'p3', {}, 'five'), (LOW, HP10, 'low', {}, f'#ph {PH["fade"]}')):
+    for hp, to, n, want in ((HP60, HP35, 'p3', f'#ph {PH["seal"]}'), (LOW, HP10, 'low', f'#ph {PH["clock"]}')):          # 시계 안의 바닥 셋은 test_clock 의 것이다
         for name, do in (('평타 하나', lambda w: strike(w, 99999)), ('스킬 하나', lambda w: skill_hit(w, 1, dmg=99999)), ('넉다운 스킬', lambda w: skill_hit(w, 2, down=1, dmg=99999)), ('여러 번', lambda w: [strike(w, 1500) for _ in range(4)])):
             w.ready(n=n, wait=4); last = 0; do(w); a = w.B('mhpC'); strike(w, 99999); b = w.B('mhpC'); got, i = free(); ck(f'{hp * 100 // BOSS_HP} % 에서 {name}: 체력은 {to} 에서 멎고, 다음은 {want}', (a, b) == (to, to) and got == want, (a, b, got, i))
-        for key, t in (('pass', 20), ('rift', 25), ('throw', 26), ('catch', 5)):          # 패턴의 한가운데에서 닿는다: 그 패턴은 끝까지 간다
+        for key, t in (('pass', 20), ('rift', 25), ('throw', 26), ('gate_a', 30), ('catch', 5)) if n == 'p3' else (('pass7', 20), ('round', 30), ('star', 20), ('catch', 5)):          # 패턴의 한가운데에서 닿는다: 그 패턴은 끝까지 간다
             w.ready(D3[key]['at'], n=n, wait=2); e0, r0 = w.begin(key); last = D3[key]['tid']; hit = None; w.lock(False)
             for _ in range(320):
                 w.face(); w.P('curHealth', HPMAX)
@@ -473,9 +485,7 @@ def floors():
             js = [e['pt'] for e in w.ev[e0:] if e['k'] == 'judge' and e['pat'] == last]; got = f'#ph {r["ph"]}' if r['ph'] != PH['p3'] else KEY3.get(r['pat'], r['pat']); ck(f'{key} 의 {t}틱에 {to * 100 // BOSS_HP} % 에 닿으면 그 패턴을 끝까지 하고 {want} 로 간다', hit == to and js == list(D3[key]['hits']) and got == want, (hit, js, got))
         key = 'pass' if n == 'p3' else 'pass7'; w.play(key, perfect3(key), n=n, after=0, limit=D3[key]['hits'][-1] + 14, wait=2); strike(w, 99999); ck(f'빈틈에 때려도 {to} 에서 멎는다', w.B('mhpC') == to and w.sc('#opn') > 0, (w.B('mhpC'), w.sc('#opn'))); last = 0; got, i = free(); ck(f'빈틈이 끝나면 {want}', got == want, (got, i, '그 앞 틱', free.was))
         w.ready(n=n, wait=2); w.B('mhpC', to + 50); cut_groggy(w); w.run(8); g = w.B('grgT'); strike(w, 99999); ck(f'그로기에 때려도 {to} 에서 멎는다', g > 0 and w.B('mhpC') == to, (g, w.B('mhpC'))); last = 0; got, i = free(); ck(f'그로기가 끝나면 {want}', got == want, (got, i, '그 앞 틱', free.was))
-    # 검기가 오기 전에는 35 % 아래로, 사라지는 박자가 끝나기 전에는 10 % 아래로 내려가지 않는다
-    w.ready(wait=2); w.B('mhpC', HP35 + 10); strike(w, 40); w.lock(False); lo = []; [(w.face(), w.P('curHealth', HPMAX), strike(w, 30), lo.append((w.sc('#pat'), w.B('mhpC'), w.sc('#fvn'))), w.tick()) for _ in range(160)]; before = [h for p, h, v in lo if not v]; ck('검기가 시작되기 전에는 35 % 아래로 내려가지 않는다', before and min(before) == HP35, (min(before, default=None), lo[-1])); note(f'검기가 도는 동안과 그 뒤 때리면 체력 {lo[-1][1]}(#fvn {lo[-1][2]})')
-    for x, y in ((83, 'five'), (84, f'#ph {PH["fade"]}')): w.ready(wait=2); last = 0; w.go(x, lock=False); hp = w.B('mhpC'); got, i = free(); ck(f'시험 번호 {x}: 체력 {dict(five=HP35).get(y, HP10)}, 다음은 {y}', got == y and w.B('mhpC') == dict(five=HP35).get(y, HP10), (hp, w.B('mhpC'), got, i))
+    for x, y, h in ((83, f'#ph {PH["seal"]}', HP35), (86, f'#ph {PH["clock"]}', HP10), (84, f'#ph {PH["over"]}', HP1)): w.ready(wait=2); last = 0; w.go(x, lock=False); hp = w.B('mhpC'); got, i = (f'#ph {w.sc("#ph")}', 0) if w.sc('#ph') != PH['p3'] else free(); ck(f'시험 번호 {x}: 체력 {h}, 다음은 {y}', got == y and w.B('mhpC') == h, (hp, w.B('mhpC'), got, i))
     w.errors()
 
 
@@ -484,7 +494,7 @@ def ready():
     def begin3(): w.ready(wait=2); w.go(81); w.until(lambda: w.sc('#ph') == PH['p3'], 300, '3페이즈에 들어가지 않는다')
     w = World3(ready=False); w.to_fight(); first = [(e['n'], e['a']) for e in w.ev if e['k'] == 'music' and e['n'] == 'set']; w.P('curHealth', 90); e0 = len(w.ev); w.go(81); w.until(lambda: w.sc('#ph') == PH['p3'], 300, '3페이즈에 들어가지 않는다'); w.tick(); w.run(2); ck('첫 틱에 플레이어의 체력은 남은 그대로다', w.P('curHealth') == 90, w.P('curHealth')); z = w.rows[-1]; ck(f'체력 {HP60}, 균형 {PIPS3} / {PIPS3}', (z['mhp'], z['bal'], z['bmax']) == (HP60, PIPS3, PIPS3), (z['mhp'], z['bal'], z['bmax'])); bal = w.s.storage.get('rlk:bal', {}); ck('균형의 줄이 다시 화면에 있다', bool(bal.get('brow')) and bool(bal.get('b20')) and w.sc('#mbBalOff', 'mb') == 0, (sorted(bal), w.sc('#mbBalOff', 'mb')))
     ck('체력 막대는 흰 것 하나다: 북의 다섯 칸이 없다', z['subc'] == 0, (z['subc'], z['sub'], z['subm'])); pl = list({e['t']: e['n'] for e in w.ev[e0:] if e['k'] == 'play' and e['n'].startswith('p3_')}.values()); ck('클립은 p3_ready 로 시작한다', pl[:1] == ['p3_ready'], pl)          # 한 틱에 둘을 틀면 뒤의 것만 보인다
-    m = [(e['n'], e['a']) for e in w.ev[e0:] if e['k'] == 'music']; ck('음악은 1페이즈의 것을 처음부터', any(x[0] == 'set' and x in first for x in m) and w.sc('#mbMusPh', 'mb') > 0, (m, first)); n = parts_of(w); ck('리그는 셋째 것 한 벌', len(API3.PARTS3) <= n <= len(API3.PARTS3) + 6, n)
+    m = [(e['n'], e['a']) for e in w.ev[e0:] if e['k'] == 'music']; ck('음악은 1페이즈의 것이다(장면 f 가 처음부터 다시 튼 것: test_out)', all(x[0] != 'set' or x in first for x in m) and w.sc('#mbMusPh', 'mb') == 1, (m, first, w.sc('#mbMusPh', 'mb'))); n = parts_of(w); ck('리그는 셋째 것 한 벌', len(API3.PARTS3) <= n <= len(API3.PARTS3) + 6, n)
     # 38틱까지 가만히 서 있고, 받는 피해는 130 %
     def hit(at):
         begin3(); w.run(at, lambda: w.face() or {}); h = w.B('mhpC'); strike(w, 400); return h - w.B('mhpC'), w.rows[-1]
@@ -498,7 +508,7 @@ def ready():
 # ===================================================================================================== 스킬에 맞음
 def reel():
     w = World3()
-    for key in keys([k for k in FIGHT if k not in ('five', 'catch')]):
+    for key in keys([k for k in FIGHT if k != 'catch']):
         d = D3[key]; gone = {t for b, a in d['gone'] for t in range(b, a + 1)}; bad = []
         for t in [t for t in (4, 12, d['hits'][0] - 2, d['hits'][1] + 2, d['hits'][-1] - 2) if t not in gone]:
             for name, sid, down in (('베타', 1, 0), ('버스트', 6, 0), ('넉다운 스킬', 2, 1)):
@@ -514,9 +524,12 @@ def reel():
 # ===================================================================================================== 그로기 · 넘어짐
 def groggy():
     w = World3(); w.ready(wait=2); e0 = len(w.ev); w.lock(False); w.set(rec=200); cut_groggy(w); r0 = len(w.rows); w.run(150, lambda: w.face() or {}); rs = w.rows[r0:]; g = [x['grg'] for x in rs]; n = sum(x > 0 for x in g); pl = [e['n'] for e in w.ev[e0:] if e['k'] == 'play' and e['n'].startswith('p3_grog')]; ck('균형이 바닥나면 100틱 그로기: 들어가기 · 머무르기 · 일어서기', 96 <= n <= 104 and pl[:1] == ['p3_grog_in'] and 'p3_grog' in pl and 'p3_grog_out' in pl, (n, pl)); ck(f'일어서면 균형이 {PIPS3}칸으로 찬다', rs[-1]['bal'] == PIPS3 and rs[-1]['bmax'] == PIPS3, (rs[-1]['bal'], rs[-1]['bmax'])); mv = max(math.dist(a['pos'], b['pos']) for a, b in zip(rs[2:90], rs[3:91])); ck('그로기 동안 자리를 옮기지 않는다', mv < .03, mv)
-    for key in keys([k for k in FIGHT if k not in ('five', 'star')]):
+    for key in keys([k for k in FIGHT if k != 'star']):
         t = D3[key]['hits'][0] + 3; r = w.play(key, at={t: cut_groggy}, after=2, wait=2, limit=260); t1 = next((x['t'] for x in r.rows if x['grg'] > 0), None); late = [e['pt'] for e in r.judged if t1 and e['t'] > t1 + 1]; ck(f'{key}: 도는 동안 바닥나면 패턴이 끝나고 그로기', t1 and not late and 'p3_grog_in' in r.plays and not quiet3(w), (t1 is not None, late, clips(r), quiet3(w)))
-    r = w.play('five', at={30: cut_groggy}, after=2, wait=2); ck('처음의 검기는 그로기로도 끊기지 않는다', r.hits == [76] and not any(x['grg'] for x in r.pat), (r.hits, max(x['grg'] for x in r.rows))); w.ready(wait=2); w.fn('boss/raiden/test/groggy', w.bctx()); w.run(4); ck('시험의 그로기(test/groggy)', w.B('grgT') > 0, w.B('grgT')); w.errors()
+    for key in ('rift', 'gate_a', 'pass'):
+        h = D3[key]['hits'][0]; r = w.play(key, {h: 'F'}, at={h - 1: lambda w: (w.B('bal', 1), w.B('balT', 0))}, after=2, wait=2, limit=260); held = [i for i, x in enumerate(r.rows) if x['hold']]; g0 = next((i for i, x in enumerate(r.rows) if x['grg'] > 0), None)
+        ck(f'{key}: 퍼펙트로 막아 무너뜨려도 멎어 있는 5틱 동안은 패턴이 그대로 있고, 풀린 첫 틱에 그로기가 시작된다', len(held) == 5 and g0 is not None and 0 < g0 - held[-1] <= 1 and all(r.rows[i]['pat'] == r.tid for i in held) and len(r.judged) == 1, (held, g0, [r.rows[i]['pat'] for i in held], len(r.judged)))
+    w.ready(wait=2); w.fn('boss/raiden/test/groggy', w.bctx()); w.run(4); ck('시험의 그로기(test/groggy)', w.B('grgT') > 0, w.B('grgT')); w.errors()
 
 
 def down():
@@ -530,9 +543,9 @@ def cost():
     for key in keys():
         r = w.play(key, perfect3(key), after=2); pd = {e['t'] + i for e in r.of('judge') if e['pdg'] for i in (0, 1)}          # 퍼펙트 닷지의 순간은 전투의 틀이 하는 일이 많다: 따로 센다
         q = [(x['pt'] if x['pat'] == r.tid else -1, n, m, x['t'] in pd) for x, n, m in zip(r.rows, r.cmds, r.mine) if x['pat'] == r.tid and x['pt'] > 1 or x['opn'] > 0 and x['pat'] != r.tid]; mean, ml = (sum(x[i] for x in q) / len(q) for i in (1, 2)); top, mt, dg = max((x for x in q if not x[3]), key=lambda x: x[1]), max(q, key=lambda x: x[2]), max((x for x in q if x[3]), key=lambda x: x[1], default=(0, 0))
-        ck(f'{key}: 다 막아 내는 동안 한 틱의 명령(온 게임)이 평균 1,000까지, 한 번에 1,900까지, 퍼펙트 닷지의 틱은 2,200까지', mean <= 1000 and top[1] <= 1900 and dg[1] <= 2200, (round(mean), top[:2], dg[:2])); ck(f'{key}: 모듈 자신의 줄이 한 틱에 평균 75, 한 번에 240까지', ml <= 75 and mt[2] <= 240, (round(ml), (mt[0], mt[2]))); note(f'{key}: 온 게임 평균 {mean:.0f}, 가장 많이 {top[1]}({top[0]}틱){f", 퍼펙트 닷지 {dg[1]}({dg[0]}틱)" if dg[1] else ""}; 모듈의 줄 평균 {ml:.0f}, 가장 많이 {mt[2]}({mt[0]}틱)')
+        ck(f'{key}: 다 막아 내는 동안 한 틱의 명령(온 게임)이 평균 1,000까지, 한 번에 1,900까지, 퍼펙트 닷지의 틱은 2,200까지', mean <= 1000 and top[1] <= 1900 and dg[1] <= 2200, (round(mean), top[:2], dg[:2])); own = 100 if home(key) == 'low' else 75; ck(f'{key}: 모듈 자신의 줄이 한 틱에 평균 {own}, 한 번에 240까지(홍련이 곁에 있으면 25줄 더)', ml <= own and mt[2] <= 240, (round(ml), (mt[0], mt[2]))); note(f'{key}: 온 게임 평균 {mean:.0f}, 가장 많이 {top[1]}({top[0]}틱){f", 퍼펙트 닷지 {dg[1]}({dg[0]}틱)" if dg[1] else ""}; 모듈의 줄 평균 {ml:.0f}, 가장 많이 {mt[2]}({mt[0]}틱)')
     w.errors()
 
 
-for part in PARTS: globals()[part]()
+for part in PARTS: globals()[{'round': 'round_'}.get(part, part)]()
 done()

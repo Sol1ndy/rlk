@@ -365,7 +365,8 @@ def light_files():
                       *light('p_bar', 'bar', 8, 8.0, 0.92, see=True), *light('p_star_0', 'star', 6, 2.3, z=0.1), *light('p_sparks_0', 'sparks', 9, 3.0, z=0.05, see=True)]     # see: a card that writes depth cuts dark holes into her light behind it
     bolts = ['# The lightning after a perfect parry, a new shape every other tick of 6..14 (#btA cb): over the ground at the avatar\'s feet; through the point of contact',
              '# (here), then smaller and beside it, and small on the attacker. Once the star of the next blow stands (#btCue cb: rlk:boss/scarlet/fx/p/glint {c:2}',
-             '# sets it and takes away what is in the air) the air stays clear: the star is as golden as the lightning.']
+             '# sets it and takes away what is in the air) the air stays clear: the star is as golden as the lightning. After a violet star (2) the ground stays clear too.',
+             'execute if score #btCue cb matches 2 run return 0']
     air = []
     for t, k, w, dx, crawl, cw in ((6, 0, 6.4, 0.0, 0, 7.2), (8, 1, 4.8, 1.1, None, 0), (10, 2, 4.6, -1.2, 1, 6.8), (12, 3, 3.8, 1.0, None, 0), (14, 4, 3.2, -0.9, 2, 5.6)):
         air.append(f'execute if score #btA cb matches {t} rotated as @a[tag=player,limit=1] rotated ~ 0 positioned ^{num(dx) if dx else ""} ^ ^ run function {FX}/arc_{k} {{s:{num(w / LIGHT_B)}}}')
@@ -374,7 +375,7 @@ def light_files():
                 bolts.append(f'execute if score #btA cb matches {t} at @e[tag=rlk_body,x=880,y=201,z=8,distance={d},limit=1] positioned ~ ~{y} ~ run function {FX}/crawl_{crawl} {{s:{num(cw / LIGHT_B)}}}')
     for t, k, w, y in ((7, 3, 2.7, 1.1), (9, 1, 2.4, 0.9), (11, 4, 2.5, 1.2), (13, 2, 2.2, 0.8)):
         air.append(f'execute if score #btA cb matches {t} at @e[tag=rlk_bt_atk,limit=1] positioned ~ ~{num(y)} ~ run function {FX}/arc_{k} {{s:{num(w / LIGHT_B)}}}')
-    bolts += ['execute if score #btCue cb matches 1 run return 0', *air]
+    bolts += ['execute if score #btCue cb matches 1.. run return 0', *air]
     out['p_bolts'] = bolts
     for k in range(5):
         out[f'arc_{k}'] = ['# {s}: lightning in the air here, two ticks (2.4 b wide at 1).', *macro_scale(light(f'p_arc_{k}', 'still', 2, LIGHT_B, tag='rlk_cb_air'))]

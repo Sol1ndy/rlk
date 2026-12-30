@@ -1,4 +1,4 @@
-// 홍련 on the way into the second phase (tools/story/scene_c4.py): op_c4, 590 .. 670 of scene c, written in the scene's own ticks. From 634 on she is petals.
+// 홍련 on the way into the second phase (tools/story/scene_c4.py): op_c4, 1100 .. 1180 of scene c. The clip counts from 590, which is tick 1100 of the scene: all ticks in this file are 510 less than the scene's. From 634 (the scene's 1144) on she is petals.
 //   590-598  the wind of the great blow: it strikes her at 592 and pushes the body back, she leans into it, the hat held fast      594 「낭자, 조심하게!」: her head goes round to the player at her left, the chest after it,
 //   599-608  the right hand leaves the brim and goes to the mouth of the scabbard, the left arm goes out before the player; a nod with the last word (606)      622-634 back to what stands there
 import {kit} from './scarlet_op_c2.mjs';

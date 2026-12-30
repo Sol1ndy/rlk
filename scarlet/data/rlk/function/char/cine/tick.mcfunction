@@ -20,3 +20,12 @@ execute if score #cavC cine matches 14 run return run function rlk:char/cine/c/o
 execute if score #cavC cine matches 15 run return run function rlk:char/cine/c/op_c1/run
 execute if score #cavC cine matches 16 run return run function rlk:char/cine/c/op_c2/run
 execute if score #cavC cine matches 17 run return run function rlk:char/cine/c/op_c4/run
+execute if score #cavC cine matches 18 run return run function rlk:char/cine/c/op_f1/run
+execute if score #cavC cine matches 19 run return run function rlk:char/cine/c/op_f2/run
+execute if score #cavC cine matches 20 run return run function rlk:char/cine/c/op_f3/run
+execute if score #cavC cine matches 21 run return run function rlk:char/cine/c/op_h1/run
+execute if score #cavC cine matches 22 run return run function rlk:char/cine/c/op_h2/run
+execute if score #cavC cine matches 23 run return run function rlk:char/cine/c/op_i/run
+execute if score #cavC cine matches 24 run return run function rlk:char/cine/c/op_i2/run
+execute if score #cavC cine matches 25 run return run function rlk:char/cine/c/op_j/run
+execute if score #cavC cine matches 26 run return run function rlk:char/cine/c/op_j2/run

@@ -162,12 +162,13 @@ function sashTails(p2) {
 // one brim sprite, which paints only its corner wedges (22.5 deg each round the 45 deg diagonals) and the radial ribs on
 // their boundaries, so the four tile the disc with no coplanar faces and no stacked translucency (PLAN §2.3, FE-16). The
 // centre (r < 0.20) is clear on all four: the crown's bottom closes it. Top face = the weave; the underside the same sprite,
-// tinted dark by the item definition (tintindex 0). The crown: a 16-facet lacquered drum (D 0.50 x 0.30, the 8-px head's
+// tinted dark by the item definition (tintindex 0). A rim of 16 facets, 0.016 b high, closes the brim's edge: seen from the side, at the brim's own
+// height, the flat squares were a broken line or nothing at all. The crown: a 16-facet lacquered drum (D 0.50 x 0.30, the 8-px head's
 // width; S2d) with the silk
 // band and the red-lotus knot at the back; P2 knot = brighter (hat_p2). S2c colours (matched to the skin's white cap and
 // black band): a white 백립-style weave and crown, a black band, the knot in the skin's crimson.
 // S2d: brim Ø 1.32 (in proportion to her height: 1.60 x 2.00 / 2.42), the crown on the 8-px head
-export const HAT = {R: .66, crownR: .25, crownH: .30, gap: .001, rots: [0, 22.5, 45, -22.5], band: .06, lidR: .17};
+export const HAT = {R: .66, crownR: .25, crownH: .30, gap: .001, rots: [0, 22.5, 45, -22.5], band: .06, lidR: .17, rimR: .654, rim: [-.006, .010]};
 function hat(p2) {
   const e = [], R = HAT.R;
   HAT.rots.forEach((a, i) => {
@@ -176,6 +177,10 @@ function hat(p2) {
     el.faces.down.tintindex = 0;
     e.push(el);
   });
+  for (const el of lathe('y', [0, 0, 0], [{a: HAT.rim, r: HAT.rimR, tex: 'lacquer_w'}], {vFrom: HAT.rim[1], vTo: HAT.rim[0], n: 16, tile: true})) {
+    for (const f of Object.values(el.faces)) f.tintindex = 0;          // the colour of the underside
+    e.push(el);
+  }
   // the crown: 16 facets (u round the drum, v top -> bottom), its round top and the closing bottom disc. The top (S2d round 2)
   // is the drum's own 16-gon: an annulus of 16 quads (r .17 -> crownR, matching the facets, odd quads 0.001 up) over a centre
   // square (half-side .175, 0.001 down: it runs 0.005 under the annulus' inner edge, so no slit shows between them at its four

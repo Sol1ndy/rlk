@@ -1314,47 +1314,19 @@
         },
         {
           "ticks": 108200,
-          "value": [
-            {
-              "particle": {
-                "type": "minecraft:cherry_leaves"
-              },
-              "probability": 0.0007
-            }
-          ]
+          "value": []
         },
         {
           "ticks": 108740,
-          "value": [
-            {
-              "particle": {
-                "type": "minecraft:cherry_leaves"
-              },
-              "probability": 0.0007
-            }
-          ]
+          "value": []
         },
         {
           "ticks": 109020,
-          "value": [
-            {
-              "particle": {
-                "type": "minecraft:cherry_leaves"
-              },
-              "probability": 0.0007
-            }
-          ]
+          "value": []
         },
         {
           "ticks": 109640,
-          "value": [
-            {
-              "particle": {
-                "type": "minecraft:cherry_leaves"
-              },
-              "probability": 0.0007
-            }
-          ]
+          "value": []
         },
         {
           "ticks": 113460,
@@ -1542,25 +1514,11 @@
         },
         {
           "ticks": 493130,
-          "value": [
-            {
-              "particle": {
-                "type": "minecraft:cherry_leaves"
-              },
-              "probability": 0.0007
-            }
-          ]
+          "value": []
         },
         {
           "ticks": 493180,
-          "value": [
-            {
-              "particle": {
-                "type": "minecraft:cherry_leaves"
-              },
-              "probability": 0.0007
-            }
-          ]
+          "value": []
         },
         {
           "ticks": 493240,
@@ -1622,25 +1580,11 @@
         },
         {
           "ticks": 690000,
-          "value": [
-            {
-              "particle": {
-                "type": "minecraft:cherry_leaves"
-              },
-              "probability": 5e-05
-            }
-          ]
+          "value": []
         },
         {
           "ticks": 690800,
-          "value": [
-            {
-              "particle": {
-                "type": "minecraft:cherry_leaves"
-              },
-              "probability": 5e-05
-            }
-          ]
+          "value": []
         },
         {
           "ticks": 690810,

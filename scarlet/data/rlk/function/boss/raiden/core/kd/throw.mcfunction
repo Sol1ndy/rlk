@@ -12,5 +12,5 @@ execute if entity @e[type=minecraft:marker,tag=rlk_rd_pr,limit=1] store result s
 execute if entity @e[type=minecraft:marker,tag=rlk_rd_pr,limit=1] store result score #kdz1 rdm run data get entity @e[type=minecraft:marker,tag=rlk_rd_pr,limit=1] Pos[2] 1000
 kill @e[type=minecraft:marker,tag=rlk_rd_pr]
 scoreboard players set #kdm rdm 1
-execute unless score @s rdRigC matches 58.. run function rlk:boss/raiden/rig/play/kd_fly
-execute if score @s rdRigC matches 58.. run function rlk:boss/raiden/rig3/play/p3_kd_fly
+execute unless score @s rdRigC matches 62.. run function rlk:boss/raiden/rig/play/kd_fly
+execute if score @s rdRigC matches 62.. run function rlk:boss/raiden/rig3/play/p3_kd_fly

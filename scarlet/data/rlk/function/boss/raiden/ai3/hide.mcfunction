@@ -6,6 +6,6 @@ execute if score #t rdm matches 4.. run scoreboard players remove #t rdm 3
 execute if score #t rdm matches 1 run scoreboard players set #nx rdm 36
 execute if score #t rdm matches 2 run scoreboard players set #nx rdm 41
 execute if score #t rdm matches 3 run scoreboard players set #nx rdm 42
-execute if score #fvn rdm matches 1.. if score #t rdm matches 1 run scoreboard players set #nx rdm 43
-execute if score #fvn rdm matches 1.. if score #t rdm matches 2 run scoreboard players set #nx rdm 46
-execute if score #fvn rdm matches 1.. if score #t rdm matches 3 run scoreboard players set #nx rdm 47
+execute if score #sld rdm matches 1 if score #t rdm matches 1 run scoreboard players set #nx rdm 43
+execute if score #sld rdm matches 1 if score #t rdm matches 2 run scoreboard players set #nx rdm 46
+execute if score #sld rdm matches 1 if score #t rdm matches 3 run scoreboard players set #nx rdm 47

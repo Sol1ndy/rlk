@@ -5,6 +5,7 @@ execute if score #pt rdm matches 51 run scoreboard players set #left rdm 6
 execute if score #pt rdm matches 49..54 run function rlk:mboss/mv/turn {max:18}
 execute if score #pt rdm matches 51..54 run function rlk:boss/raiden/core/rim/last
 execute if score #pt rdm matches 55 run function rlk:boss/raiden/core/rim/lunge
+execute if score #pt rdm matches 55 if score #alG rdm matches 1 as @e[type=minecraft:item_display,tag=rlk_rd_vx,tag=rlk_rd_tv_a6] run function rlk:boss/raiden/ally/veil
 execute at @s if score #pt rdm matches 48 run function rlk:boss/raiden/p/p3_pass7/k/48
 execute at @s if score #pt rdm matches 49 run function rlk:boss/raiden/p/p3_pass7/k/49
 execute at @s if score #pt rdm matches 50 run function rlk:boss/raiden/p/p3_pass7/k/50

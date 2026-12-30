@@ -7,3 +7,9 @@ scoreboard players set #wh2 rdRigY -2
 scoreboard players set #wh3 rdRigY -2
 scoreboard players set #wh4r rdRigY -2
 scoreboard players set #wh4l rdRigY -2
+scoreboard players set #wt1 rdRigY -2
+scoreboard players set #wt1s rdRigY -2
+scoreboard players set #wt2 rdRigY -2
+scoreboard players set #wt2s rdRigY -2
+scoreboard players set #wt3 rdRigY -2
+scoreboard players set #wt3s rdRigY -2

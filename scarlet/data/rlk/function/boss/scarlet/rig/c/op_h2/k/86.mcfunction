@@ -1,0 +1,5 @@
+data merge entity 524c4b4d-4852-4400-8000-00000000000a {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.39198f,1.35399f,-0.06695f],left_rotation:[-0.52765f,-0.15881f,0.23622f,0.80035f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-00000000000b {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.44462f,1.2711f,0.16296f],left_rotation:[-0.6059f,-0.18189f,0.21895f,0.74288f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000017 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.48067f,1.2127f,0.49979f],left_rotation:[-0.5575f,0.32777f,0.72441f,0.23871f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000018 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[0.48067f,1.2127f,0.49979f],left_rotation:[-0.5575f,0.32777f,0.72441f,0.23871f],scale:[1.5f,1.5f,1.5f],right_rotation:[0f,0f,0f,1f]}}
+function rlk:boss/scarlet/rig/m/forearm_r/grip

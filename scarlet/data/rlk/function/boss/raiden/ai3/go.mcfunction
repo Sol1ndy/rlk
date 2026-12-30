@@ -8,5 +8,6 @@ execute if score #nx rdm matches 36 unless score #d rdm matches ..380 run return
 execute if score #nx rdm matches 41..43 unless score #d rdm matches ..380 run return run function rlk:boss/raiden/ai3/to/front
 execute if score #nx rdm matches 45 unless score #d rdm matches 600..900 run return run function rlk:boss/raiden/ai3/to/mid
 execute if score #nx rdm matches 46..47 unless score #d rdm matches ..380 run return run function rlk:boss/raiden/ai3/to/front
-execute if score #nx rdm matches 51..55 unless score #d rdm matches ..550 run return run function rlk:boss/raiden/ai3/to/front_right
+execute if score #nx rdm matches 48..49 unless score #d rdm matches 550..800 run return run function rlk:boss/raiden/ai3/to/away
+execute if score #nx rdm matches 56 unless score #d rdm matches 550..750 run return run function rlk:boss/raiden/ai3/to/away
 function rlk:boss/raiden/ai3/start

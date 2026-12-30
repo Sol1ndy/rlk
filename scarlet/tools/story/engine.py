@@ -23,12 +23,18 @@ For a scene file (def build(sc)):
         .move(t0, t1, path, yaw=None)    홍련 only: her body goes along path = [(tick, x, y, z), ...] (straight from key to key) or t -> (x, y, z); yaw: a number,
                                          [(tick, yaw), ...], t -> yaw, or None = where she goes. The clips of the other two carry their own ways
         .gone(t)                         out of the picture
-        .blink(t, (pos, yaw), out, into, back=t+5)     라이덴 in the fight only (scene c): in tick t she stands at her old place for the last time and her outline drifts apart there, from t + 1 on nobody sees her, she is at the
-                                         new place from back - 2 on and is seen again in tick back. out, into: the pose of the outline (guard low dash air). The clip runs on meanwhile and may jump (a new key `cuts`, or `parts`).
-                                         The outline is the fight's own (boss/raiden/ghost): pv.py does not draw it. The streak between the two places and the bolt where she comes out are the scene's own (sc.fx)
-        .volt(t, 'off' | 'low' | 'high')     라이덴: the lightning on her blade from tick t on (the rig's own part; pv.py does not draw it)
-        라이덴's clips p2_* (tools/raiden/clips2) are those of the armour: with the first of them she puts it on and is the second rig from there on, rlk:boss/raiden/rig2 (its calls: tools/mboss_raiden/api2.py, RIG2_CALLS).
-                                         In that tick: rig2/armor (it takes over the parts of her body from the first rig and sets up those of the armour), then rig2/play/<clip>. A skip that lands later: rig2/spawn, everything at once
+        .blink(t, (pos, yaw), out, into, back=t+5)     라이덴 in the fight only (scenes c, f, h): in tick t she stands at her old place for the last time and her outline drifts apart there, from t + 1 on nobody sees her, she is at the
+                                         new place from back - 2 on and is seen again in tick back. out, into: the pose of the outline of the first rig (guard low dash air; the other two take the one nearest to her clip themselves). The clip runs on meanwhile and may jump (a new key `cuts`, or `parts`).
+                                         The outline is the fight's own (boss/raiden/ghost): pv.py does not draw it (all the rest of her it draws). The streak between the two places and the bolt where she comes out are the scene's own (sc.fx)
+        .volt(t, 'off' | 'low' | 'high', part=None)     라이덴: the lightning on her weapon from tick t on (the rig's own part). part: another one of the rig (rig 2 v_g the glaive, v_l v_r the great hands; rig 3 v_b the great sword, v_h the hand that strikes)
+        .arm(t, kind, at, to, stay=18)   라이덴 with the five hands only (p3_*): the black arm of the fight's vortices: in tick t a vortex opens round the point `at` (radius .8, open after 4 ticks), looking at the point `to`, and an arm
+                                         comes out of it: h1 cuts from right to left, h2 low from left to right, h3 from above, h4r h4l strike with the palm. It is out from t + 3 on, strikes in t + 12 (a point 2.4 .. 3 b before the
+                                         vortex), is back in t + 16 and gone in t + 22; the vortex closes from t + stay on. One arm of a kind at a time. They are more arms than she has: her own ones have to be in vortices of their
+                                         own meanwhile (the clip p3_rift does that) or out of the picture
+        라이덴 has three looks, each a rig of its own, and the name of the clip says which one it moves: op_* the first (tools/raiden/clips, rlk:boss/raiden/rig), p2_* the armour (clips2, rig2; its calls: mboss_raiden/api2.py,
+                                         RIG2_CALLS), p3_* the great sword and five hands (clips3, rig3; api3.py, RIG3_CALLS). api.FORM: which one stands there when the scene begins. The parts of her body go over from rig to rig
+                                         (only their models change), the rest is made and taken away: 1 to 2 in the first tick of a p2_* clip (rig2/armor); 2 to 3 inside the clip p2_out (rig3/strip in its tick STRIP), and the first
+                                         tick of a p3_* clip behind it lets the pieces of the armour sink (rig2/shed), and the water, the splinters and the sounds of p2_out come by themselves (boss/raiden/out/ev, api.OUT_EV); 3 to 1 under a cut, with the first op_* clip (rig3/bare): she stands there without a weapon. No other way round
         .where(t) -> (pos, yaw) of the body; .state(t) -> (seen, pos, yaw, clip, tick of the clip)
         .joint(t, name) -> (x, y, z)     where a joint is in the world in tick t (a part of a tick is fine): head eye neck chest pelvis hand_l hand_r foot_l foot_r; 홍련 also guard and tip
                                          of her sword, 라이덴 tip and butt of the spear (in the armour of the glaive, and fist, elbow, palm_l … : poses.mjs), the player pin (the hairpin). For a shot: W(*sc.hr.joint(t, 'eye')), for an effect or a sound as it is
@@ -46,7 +52,7 @@ Two things are left to the scene:
 Scenes d and g are cut out of play: the companion walks on into them as 홍련, and the scene begins 3 ticks after it is asked for (its figure is made ready, unseen).
 
 To run one: `function rlk:story/go {s:"b"}`, from its tick 0. `scoreboard players set #stLand st 1` before it: where a skip lands. `function rlk:story/stop`: over at once, from anywhere.
-At its end the engine calls `rlk:flow/op/done_<scene>`; b and d leave 홍련's body (rlk_st_hr) and her rig standing for it. A scene waits in the black while the ground it needs is not read,
+At its end the engine calls `rlk:flow/op/done_<scene>`; b, d and j leave 홍련's body (rlk_st_hr) and her rig standing for it. A scene waits in the black while the ground it needs is not read,
 and begins again when the player is back (joined again, /reload, dead, a second player). In developer mode it runs on without the camera.
 """
 import json
@@ -69,9 +75,11 @@ STANDS = {'head': (0, 1.75, .04), 'eye': (0, 1.63, .28), 'look': (0, 0, 1), 'nec
 HELD = '@a[tag=player,tag=rlk_mb_camh]'                       # the player, while a scene has the camera
 CP = '@e[type=minecraft:marker,tag=rlk_cp,limit=1]'           # 홍련's body when she walks along (flow/cp/**)
 SHADE = '@e[type=minecraft:item_display,tag=rlk_hr_shadow,limit=1]'      # what casts her shadow
-CUT_IN = ('d', 'g', 'c')                                      # the scenes cut out of play, not out of the black
+CUT_IN = api.CUT_IN                                           # the scenes cut out of play, not out of the black
 HR_PELVIS, RD_PELVIS = '524c4b4d-4852-4400-8000-000000000000', '524c4b4d-5242-4100-8000-000000000000'
 AHEAD = 3                                                     # an actor is made this many ticks before it is seen
+SUNK = .4                                                     # so much lower hangs the armour behind the fourth drum (mboss_raiden/api2.py: SINK)
+STRIP = 90                                                    # p2_out: in this tick of it the third rig takes over her body (mboss_raiden/api3.py: OUT3, looked at in tools/build_story.py)
 
 
 def HR(r, u, f):
@@ -323,34 +331,67 @@ class Her(Body):
 
 
 class Shogun(Body):
-    """라이덴. The boss's own rig is ticked by the fight's module; the second one, from the tick `armed` on, by the scene, up to its last tick (`fin` too). The module ticks neither of them then:
-    rig/tick and rig2/tick share the scoreboard, and a clip would run twice as fast."""
-    who, sel, tag, rig, pelvis, part = 'rd', RD_SEL, 'rlk_st_rd', 'rlk:boss/raiden/rig', RD_PELVIS, 'rlk_rd_part'
-    rig2, armed = 'rlk:boss/raiden/rig2', None                       # armed: the tick in which she puts the armour on
+    """라이덴. In scenes c and e the fight's module ticks the rig she comes with (the first one); every other rig is ticked by the scene, up to its last tick (`fin` too). Never two of them, nor one by both,
+    in the same tick: the three rigs share the scoreboard, and a clip would run twice as fast."""
+    who, sel, tag, pelvis, part = 'rd', RD_SEL, 'rlk_st_rd', RD_PELVIS, 'rlk_rd_part'
+    RIG = {1: 'rlk:boss/raiden/rig', 2: 'rlk:boss/raiden/rig2', 3: 'rlk:boss/raiden/rig3'}
+    MARK = {1: '0e', 2: '10', 3: '26'}                               # a part that only this rig has: the spear, the halo, the yoke
+    SETUP = {1: 'rlk:boss/raiden/rig/spawn', 2: 'rlk:boss/raiden/out/rig', 3: 'rlk:boss/raiden/rig3/spawn'}          # the rig as the fight hands it to a scene (2: the five drums torn, sunk by four)
+    GHOST = {1: 'ghost', 2: 'ghost2', 3: 'ghost3'}
 
     def __init__(self, sc):
         super().__init__(sc)
-        self.boss, self.away = sc.name in api.IN_FIGHT, []           # the boss stands there already and ticks herself (boss/raiden/intro_tick); away: (first tick, tick after the last one) in which nobody sees her
+        self.boss, self.away = sc.name in api.IN_FIGHT, []           # the boss stands there already (the fight's own body); away: (first tick, tick after the last one) in which nobody sees her
+        self.forms = [(0, api.FORM.get(sc.name, 1))]                 # [(tick, which rig from then on), ...]
+        self.guest = self.boss and self.forms[0][1] == 1             # her first rig is ticked by the module
         if self.boss:
             self.sel = api.BOSS
+
+    def parts(self, nbt):
+        """not the pieces she has let go: they are in their last move under the water (rig2/shed), and what is written last in a tick counts"""
+        return f'execute as @e[type=minecraft:item_display,tag={self.part},tag=!rlk_rd_shed] run data merge entity @s {{{nbt}}}'
+
+    def joint(self, t, name):
+        """with the five drums torn (scene f) everything but the two great hands hangs lower than the clips say: the rig does that (rig2/sink). p2_out has it in its clip"""
+        x, y, z = super().joint(t, name)
+        low = self.boss and self.forms[0][1] == 2 and self.form(t) == 2 and self.state(t)[3] != 'p2_out' and name not in ('palm_l', 'palm_r')
+        return (x, y - SUNK, z) if low else (x, y, z)
+
+    def form(self, t):
+        return [f for a, f in self.forms if a <= t][-1]
+
+    @property
+    def rig(self):
+        """the rig that stands there behind the last line written so far"""
+        return self.RIG[self.forms[-1][1]]
 
     def state(self, t):
         on, *rest = super().state(t)
         return (on and not any(a <= t < b for a, b in self.away), *rest)
 
-    def blink(self, t, place, out='low', into='guard', back=None):
-        """she vanishes as in the fight (tools/mboss_raiden/api.py: BLINK, GHOST)"""
-        back = t + 5 if back is None else back
-        assert back >= t + 5, f'{self.sc.name} {t}: she needs 5 ticks'
+    def blink(self, t, place, out='low', into='guard', back=None, left=None):
+        """she vanishes as in the fight (tools/mboss_raiden/api.py: BLINK, GHOST). left: the ground under her body (x, y, z) when a clip has carried it away from her place: there the outline stays"""
+        back, rig, f = t + 5 if back is None else back, self.RIG[self.form(t)], self.form(t)
+        assert back >= t + 5 and self.form(back) == f, f'{self.sc.name} {t}: she needs 5 ticks'
+        ghost = lambda way, pose: self._on(f'function rlk:boss/raiden/{self.GHOST[f]}/{way}' + (f'/{pose}' if f == 1 else ''))          # noqa: E731
         self.away.append((t + 1, back))
-        self.sc.at(t, *self._on(f'function rlk:boss/raiden/ghost/out/{out}'))
-        self.sc.at(t + 1, *self._on(f'function {self.rig}/hide'))
+        self.sc.at(t, *(ghost('out', out) if left is None else [x.replace(' run function ', f' positioned {xyz(left)} run function ', 1) for x in ghost('out', out)]))
+        self.sc.at(t + 1, *self._on(f'function {rig}/hide'))
         self.put(back - 2, place)
-        self.sc.at(back - 2, *self._on(f'function rlk:boss/raiden/ghost/in/{into}'))
-        self.sc.at(back, *self._on(f'function {self.rig}/unhide'))
+        self.sc.at(back - 2, *ghost('in', into))
+        self.sc.at(back, *self._on(f'function {rig}/unhide'))
 
-    def volt(self, t, level):
-        self.sc.at(t, *self._on(f'function {self.rig}/volt/{level}'))
+    def volt(self, t, level, part=None):
+        f = self.form(t)
+        part = part or {2: 'v_g', 3: 'v_b'}.get(f)
+        assert part in {1: (None,), 2: ('v_g', 'v_l', 'v_r'), 3: ('v_b', 'v_h')}[f], f'{self.sc.name} {t}: {part} is no lightning of rig {f}'
+        self.sc.at(t, *self._on(f'function {self.RIG[f]}/volt/{f"{part}/" if part else ""}{level}'))
+
+    def arm(self, t, kind, at, to, stay=18):
+        assert kind in ('h1', 'h2', 'h3', 'h4r', 'h4l') and stay > 6 and self.form(t) == self.form(t + 22) == 3, (self.sc.name, t, kind, stay)
+        x, y, z = (b - a for a, b in zip(at, to))
+        turned = f'positioned {xyz(at)} rotated {num(math.degrees(math.atan2(-x, z)))} {num(-math.degrees(math.atan2(y, math.hypot(x, z))))}'
+        self.sc.at(t, f'execute {turned} run function rlk:boss/raiden/fx/p3/vortex {{t:{stay}}}', f'execute as {self.sel} {turned} run function {self.RIG[3]}/arm/{kind}')
 
     def _new(self):
         return [f'function {self.rig}/spawn', f'function {self.rig}/hide']
@@ -362,35 +403,57 @@ class Shogun(Body):
             super()._make(t, pos, yaw)
 
     def _play(self, t, clip):
-        if clip.startswith('p2_'):
-            first, self.rig = self.armed is None, self.rig2
-            self.armed = t if first else self.armed
-            return self._on(*([f'function {self.rig}/armor'] if first else []), f'function {self.rig}/play/{clip}')          # (its tick comes with ticks(), in the same tick)
-        play = f'function {self.rig}/play/{clip}'
+        old, new = self.forms[-1][1], {'p2_': 2, 'p3_': 3}.get(clip[:3], 1)
+        go, first = f'function {self.RIG[new]}/play/{clip}', []
+        if new != old:
+            assert (old, new) in ((1, 2), (2, 3), (3, 1)), f'{self.sc.name} {t}: she cannot go from rig {old} to rig {new}'
+            assert old != 2 or self.clips[-2][1] == 'p2_out', f'{self.sc.name} {t}: {clip} has to come behind p2_out'
+            first = {2: ['function rlk:boss/raiden/rig2/armor'], 3: ['function rlk:boss/raiden/rig2/shed'], 1: ['function rlk:boss/raiden/rig3/bare']}[new]
+            self.forms.append((t, new))
+        if clip == 'p2_out':
+            self.sc.at(t + STRIP, *self._on('function rlk:boss/raiden/rig3/strip'))
+            for k in api.OUT_EV:
+                there = '' if k != 126 else 'if entity @e[type=minecraft:item_display,tag=rlk_rd_shed,limit=1] '          # a skip lands in this tick: nothing of the armour is there to fall then
+                self.sc.at(t + k, *[f'execute as {self.sel} at @s {there}run function rlk:boss/raiden/out/ev/{k}'])
         if not self.boss:
-            return self._on(play, f'function {self.rig}/unhide')
+            return self._on(go, f'function {self.rig}/unhide')
+        if new != 1 or not self.guest:
+            return self._on(*first, go)                       # (its tick comes with ticks(), in the same tick)
         # the boss's rig had its tick before the scene: the clip's own first one comes here, or it would begin a tick late. Her clips begin with a cut: rdRigS (nobody sees her) puts every part into the
         # first pose at once; out of a pose of the fight the spear would go over one in between for a tick
-        return self._on('scoreboard players set @s rdRigS 1', play, f'function {self.rig}/tick', 'scoreboard players set @s rdRigS 0')
+        return self._on('scoreboard players set @s rdRigS 1', go, f'function {self.rig}/tick', 'scoreboard players set @s rdRigS 0')
 
     def landed(self, t, pos, yaw):
-        """the boss as she stands when a skip lands in tick t: in the armour it is there at once, whichever rig stood there before and however far it was with it"""
-        if self.armed is None or t < self.armed:
+        """the boss as she stands when a skip lands in tick t: at once in the look she has there, whichever rig stood there before and however far it was with it"""
+        f = self.form(t)
+        if f == 1 and self.guest:
             return self._put(pos, yaw)
-        return [f'tp {self.sel} {xyz(pos)} {num(yaw)} 0', *self._on(f'function {self.rig2}/spawn')]
+        there = [f'tp {self.sel} {xyz(pos)} {num(yaw)} 0']
+        if f == 1:                                            # (without a weapon)
+            return there + self._on(f'function {self.RIG[3]}/kill', f'function {self.RIG[1]}/spawn') + ['kill 524c4b4d-5242-4100-8000-00000000000e', 'kill 524c4b4d-5242-4100-8000-00000000000f']
+        return there + self._on(f'function {self.RIG[f]}/spawn')
 
     def _gone(self):
         assert not self.boss, 'the boss stays'
         return self._on(f'function {self.rig}/kill') + [f'kill {self.sel}']
 
     def again(self):
-        """at the start of the scene: begun again while she wore the armour (the player was away), she is the first rig once more (only that one has a spear)"""
-        return [] if self.armed is None else [f'execute as {self.sel} at @s unless entity @e[type=minecraft:item_display,tag=rlk_rd_spear,limit=1] run function {Shogun.rig}/spawn']
+        """before the scene: she has the look it begins with. Another one stands there when it was left later than her change and begins again (the player was away)"""
+        if not self.boss:
+            return []
+        f, part = self.forms[0][1], lambda n: f'entity 524c4b4d-5242-4100-8000-0000000000{self.MARK[n]}'          # noqa: E731
+        last = {n for _t, n in self.forms[1:]}
+        return self._on(f'execute unless {part(f)} run function {self.SETUP[f]}', *[f'execute if {part(n)} run function {self.SETUP[f]}' for n in sorted(last) if n != 1]) if last else []
 
     def ticks(self, last=False):
-        if self.armed is None:
-            return [] if self.boss else super().ticks()
-        return [f'execute {"" if last else f"if score {CLK} matches {self.armed}.. "}as {self.sel} at @s run function {self.rig2}/tick']
+        """the lines that tick her rig(s): `last` those of the scene's last tick"""
+        if not self.boss:
+            return super().ticks()
+        ends = [t for t, _f in self.forms[1:]] + [None]
+        mine = [(a, b, f) for (a, f), b in zip(self.forms, ends) if not (self.guest and f == 1 and a == 0)]
+        if last:
+            return [f'execute as {self.sel} at @s run function {self.RIG[mine[-1][2]]}/tick'] if mine else []
+        return [f'execute {"" if a == 0 and b is None else f"if score {CLK} matches {a or ''}..{b - 1 if b else ''} "}as {self.sel} at @s run function {self.RIG[f]}/tick' for a, b, f in mine]
 
 
 class Track(C.Track):
@@ -527,7 +590,7 @@ class Scene:
             if not a.ways:
                 continue
             shown, plays, nbt = {t for t, on in a.seen if on}, sorted({t for t, _c in a.clips}), {}
-            want = {self.len: 1} if a.state(self.len - 1)[0] and self.name in 'bdec' else {}               # tick: the step into it glides (at the end: for whoever moves her next)
+            want = {self.len: 1} if a.state(self.len - 1)[0] and self.name in 'bdecfj' else {}              # tick: the step into it glides (at the end: for whoever moves her next)
             for t in range(self.len):                         # (a step is sent a tick ahead, a jump in its own tick: Body.sent)
                 if t and a.state(t)[0] and a.state(t - 1)[0] and not a.glides(t) and (a.step(t)[0] > 1e-3 or a.step(t)[1] > .1):
                     want[t] = 0
@@ -584,7 +647,7 @@ class Scene:
           *[f'scoreboard players set {k} {OBJ} 0' for k in ('#stW', '#stPre', '#stH', '#stAv')], *self._there(),
           L.cam('kill'), *self.track.spawn(HELP, HELP_SUMMON), *self.track.exact(self.track.shots[0], 0), L.cam_resend(44), 'scoreboard players set #mbCamN mb 0',
           'scoreboard players set @a[tag=player] hudHold 2', 'title @a[tag=player] actionbar ""',
-          *([self.av.parts('view_range:2f')] if n in CUT_IN else []), *self.rd.again(), *first, *self._ticks(), f'function {NS}/{n}/lock',
+          *([self.av.parts('view_range:2f')] if n in CUT_IN else []), *first, *self._ticks(), f'function {NS}/{n}/lock',
           *([f'execute if score #stLand {OBJ} matches 1 run function {NS}/{n}/land'] if self.skip else []))
         w(f'{n}/far', '# its ground is not read yet (or the fight rests: joined again): the player waits in the black, at the stage as soon as that is there, so that the rest is read round him',
           'scoreboard players set #stT st -1', 'scoreboard players set @a[tag=player] hudHold 2', f'scoreboard players add #stW {OBJ} 1',
@@ -598,7 +661,7 @@ class Scene:
         if n in CUT_IN:
             clip = self.av.clips[0][1]
             w(f'{n}/pre', '# the three ticks before the picture is cut from play to this scene: its figure stands there unseen in its first pose (a display needs a tick until it is drawn)',
-              wait, f'scoreboard players add #stPre {OBJ} 1', f'execute if score #stPre {OBJ} matches 1 run function {NS}/{n}/ready',
+              wait, f'scoreboard players add #stPre {OBJ} 1', f'execute if score #stPre {OBJ} matches 1 run function {NS}/{n}/ready', *[f'execute if score #stPre {OBJ} matches 1 {x[8:]}' for x in self.rd.again()],
               f'execute if score #stPre {OBJ} matches 3 run function {NS}/take', *[f'execute if score #stPre {OBJ} matches 3 run {x}' for x in self.late.get(-1, [])])
             w(f'{n}/ready', '# (char/cine/place hides the avatar: not yet)', 'tag @e[type=minecraft:item_display,tag=rlk_pm] add rlk_cine_hid',
               'kill @e[type=minecraft:marker,tag=rlk_st_stage]', *self.av._new((x, y, z), yaw), 'tag @e[tag=rlk_cine_hid] remove rlk_cine_hid',
@@ -619,13 +682,13 @@ class Scene:
               'function rlk:view/skip/off', 'function rlk:view/talk/off', f'function {NS}/quiet', f'scoreboard players set #stLand {OBJ} 1', f'function {NS}/go {{s:"b"}}')
             return
         w(f'{n}/fin', '# the first tick without the lock: the requests end, the lines of rlk:tick after this one give the picture back to the player as it stands',
-          *(self.rd.ticks(last=True) if self.rd.armed is not None else []),                      # (the fight's module has had its turn in this tick already)
+          *(self.rd.ticks(last=True) if self.rd.boss else []),                                   # (the fight's module has had its turn in this tick already)
           f'scoreboard players set #stOn {OBJ} 0', f'scoreboard players set #stH {OBJ} 0', 'scoreboard players set #stCam mb 0', 'scoreboard players set #mbCam mb 0',
           f'kill {STAGE}', 'scoreboard players set @a[tag=player] hudHold 0', f'function {NS}/fx/clear',
           *([] if self._home else [f'execute as {HELD} run function rlk:mboss/cam/release']),
           f'execute unless entity {HELD} run function {NS}/free',
           *(['scoreboard players set #mbT mb 19'] if n == 'e' else []),                        # she stands in her stance already: her entrance (20 ticks) is over
-          *([f'function {NS}/cast_off'] if n == 'g' else []),                                    # (it ends in the black, and what comes next is far away)
+          *([f'function {NS}/cast_off'] if n in api.TO_BLACK else []),                           # (it ends in the black, and what comes next is far away)
           f'function rlk:flow/op/done_{n}')
 
     def _land(self, w, n, stack, t, glides):
@@ -633,8 +696,13 @@ class Scene:
         ls = [f'# where a skip lands: tick {t}', f'scoreboard players set #stLand {OBJ} 0', f'scoreboard players set {CLK} {t - 1}',
               'function rlk:view/skip/off', 'function rlk:view/talk/off', f'function {NS}/quiet', f'function {NS}/fx/clear',
               f'execute as {PL} run function rlk:view/post/clear', 'function rlk:boss/scarlet/fx/hud/ovl {g:"black",in:0,hold:6,out:8}']
+        if self.name in api.IN_FIGHT:
+            ls.append('function rlk:boss/raiden/fx/clear')    # the vortices, bolts and blades a scene borrows from the fight
         for a in (self.av, self.hr, self.rd):
-            if not a.ways or not a.state(t)[0]:
+            if not a.ways:
+                continue
+            if not a.state(t)[0]:
+                ls += a._gone() if a.seen else []             # gone by now, but it may still stand in the tick the skip began in
                 continue
             _seen, pos, yaw, clip, k = a.state(t)
             assert k == 0, f'{n}: {a.who} must begin a clip in tick {t}, where a skip lands ({clip} is at its tick {k})'
@@ -670,7 +738,8 @@ def shared(w):
     """the functions every scene uses"""
     w('go', '# macro {s:"<scene>"}: that scene from its first tick, from the next story/tick on',
       '$data modify storage rlk:story sc set value {s:"$(s)"}', f'scoreboard players set {CLK} -1',
-      *[f'scoreboard players set {k} {OBJ} 0' for k in ('#stH', '#stW', '#stPre')], f'scoreboard players set #stOn {OBJ} 1')
+      *[f'scoreboard players set {k} {OBJ} 0' for k in ('#stH', '#stW', '#stPre')], f'scoreboard players set #stOn {OBJ} 1',
+      '# some lines are the player\'s own: over them stands the name', f'execute as {PL} at @s run function rlk:view/talk/name/get')
     w('tick', '# from rlk:tick, after mboss/main and before mboss/cam/hold, while #stOn st is 1',
       f'execute unless entity @a[tag=player,scores={{dead=0}},limit=1] run return run function {NS}/away',
       f'execute if entity {HELD} run scoreboard players set #stH {OBJ} 1',
@@ -695,7 +764,8 @@ def shared(w):
     w('take', '# before a scene cut out of play: the companion goes on as its 홍련, her rig with her. Without her nobody of the kind is left standing (the scene makes her)',
       'kill @e[type=minecraft:marker,tag=rlk_st_hr]', f'execute if entity {CP} run tag {CP} add rlk_st_hr', 'tag @e[type=minecraft:marker,tag=rlk_cp] remove rlk_cp',
       'tag @e[type=minecraft:marker,tag=rlk_st_hr] remove rlk_hr_part',
-      f'execute unless entity {HR_SEL} run kill @e[type=minecraft:item_display,tag=rlk_hr_part]')
+      '# but the one who fights beside the player goes with the bars, one tick later (boss/raiden/end/scene): nothing leaves the picture before the cut',
+      f'execute unless entity {HR_SEL} unless entity @e[type=minecraft:marker,tag=rlk_rd_al,limit=1] run kill @e[type=minecraft:item_display,tag=rlk_hr_part]')
     w('cast_off', '# whoever a scene or the way left standing: 홍련 (also the one who walks along), 라이덴 of scene a, the figure of the player',
       'function rlk:boss/scarlet/rig/kill', 'kill @e[type=minecraft:marker,tag=rlk_cp]', 'kill @e[type=minecraft:marker,tag=rlk_st_hr]',
       f'execute if entity {RD_SEL} run function rlk:boss/raiden/rig/kill', 'kill @e[type=minecraft:marker,tag=rlk_st_rd]', 'function rlk:char/cine/stop')

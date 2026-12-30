@@ -42,12 +42,12 @@ node tools/raiden/viewer/mkpage.mjs <임시 폴더>/raiden raiden.html
 | `raiden_clips.mjs` | 1페이즈의 동작(클립)을 모으고 검사한다. 이름 · 길이 · 타격의 틱은 `tools/mboss_raiden/api.py` 에서 온다. 클립을 쓰는 법은 머리말에 있다 |
 | `clips/*.mjs` | 클립의 원본: `base`(서기 · 걷기 · 달리기 · 물러나기) · `step` `back` `long` `wheel` `fall` `ankle` `drag` `block`(패턴) · `react`(튕김 · 끊김) · `down`(넘어짐 · 그로기 · 무릎 꿇기) · `op_a` `op_e` `op_c1` `op_c2`(이야기의 장면) |
 | `raiden2_pose.mjs` | 2페이즈의 뼈대: 말로 적은 자세(갑주의 기울기 · 거인의 주먹과 날이 가리키는 쪽 · 가는 팔 셋 · 큰 두 손)에서 부품 31개의 자리를 푼다 |
-| `raiden2_clips.mjs` | 2페이즈의 동작 열여덟을 모으고 검사한다. 이름 · 길이 · 타격의 틱은 `tools/mboss_raiden/api2.py` 에서 온다. 클립을 쓰는 법은 머리말에 있다 |
+| `raiden2_clips.mjs` | 2페이즈의 동작 스물을 모으고 검사한다. 이름 · 길이 · 타격의 틱은 `tools/mboss_raiden/api2.py` 에서 온다. 클립을 쓰는 법은 머리말에 있다 |
 | `clips2/*.mjs` | 그 클립의 원본. 파일 하나에 클립 하나다. 무엇을 하는 동작인지는 `tools/dev/plan/raiden/motion2.md`. `p2_out` 은 갑주가 벗겨지는 장면이다 |
 | `raiden3_pose.mjs` | 3페이즈의 뼈대: 말로 적은 자세(몸 · 원판 · 칼이 지나는 길 · 칼을 쥔 손)에서 부품 29개의 자리를 푼다. 칼이 먼저 정해지고 손이 자루의 자리를 찾아간다 |
-| `raiden3_clips.mjs` | 3페이즈의 동작 마흔여섯을 모으고 검사한다. 이름 · 길이 · 타격의 틱과 베는 손은 `tools/mboss_raiden/api3.py` 에서 온다. 클립을 쓰는 법은 머리말에 있다 |
+| `raiden3_clips.mjs` | 3페이즈의 동작 마흔아홉을 모으고 검사한다. 이름 · 길이 · 타격의 틱과 베는 손은 `tools/mboss_raiden/api3.py` 에서 온다. 클립을 쓰는 법은 머리말에 있다 |
 | `clips3/*.mjs` | 그 클립의 원본. 무엇을 하는 동작인지는 `tools/dev/plan/raiden/motion3.md` |
-| `raiden_rift3.mjs` | 3페이즈: 플레이어 곁의 소용돌이에서 나오는 검은 팔 다섯의 움직임. 클립이 아니라 소용돌이마다 제 시계로 간다 |
+| `raiden_rift3.mjs` | 3페이즈: 플레이어 곁의 소용돌이에서 나와 베는 검은 팔 다섯과, 곧게 찌르는 창 셋(홍련이 막는 것은 중간에 멎는다)의 움직임. 라이덴의 검은 손이 제 소용돌이에 찔러 넣는 창(언제부터 언제까지 손에 있는지)도 여기에 있다. 클립이 아니라 소용돌이마다 제 시계로 간다 |
 | `raiden_out3.mjs` | 갑주가 벗겨지는 장면의 끝: 갈라지는 큰 손 뒤에서 원판과 검은 팔이 제자리로 커지는 길. 마지막 자세가 `p3_ready` 의 첫 자세다 |
 | `raiden_volt.mjs` · `raiden2_volt.mjs` · `raiden_volt3.mjs` | 날과 손에 도는 번개의 모델과 그림: 1페이즈의 창, 2페이즈의 언월도와 큰 두 손, 3페이즈의 큰 칼과 다음에 벨 손 |
 | `raiden_skin.mjs` | 본체: 스킨 한 장을 몸 상자 11개(머리 · 몸통 · 골반 · 두 마디 팔 · 두 마디 다리)와 겉층으로 나눈다. 1칸에 16텍셀, 가는 팔(3픽셀), 크기는 플레이어와 같다 |

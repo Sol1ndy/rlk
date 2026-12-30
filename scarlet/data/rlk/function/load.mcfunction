@@ -378,7 +378,7 @@ kill @e[tag=rlk_hb_num]
 kill @e[tag=rlk_mshield]
 
 # 이 판의 도장(화면에는 띄우지 않는다. 보기: /data get storage rlk:config build). 판마다 고친다(README 12.1)
-data modify storage rlk:config build set value "12-30b 패링을 스텔라 블레이드와 같게: 연타한 F 는 0.5초에 하나, 퍼펙트 패링마다 0.25초 멈추고 다음 공격이 그만큼 늦게 온다"
+data modify storage rlk:config build set value "12-30c 새 대본의 장면과 새 3페이즈"
 # 12-24f 부터 쓰지 않는 퍼펙트 닷지 잔상의 팀과 먼 고정 청크(예전 판으로 만든 월드에서 지운다)
 team remove rlk_cbred
 execute in minecraft:overworld run forceload remove 1000000 1000000

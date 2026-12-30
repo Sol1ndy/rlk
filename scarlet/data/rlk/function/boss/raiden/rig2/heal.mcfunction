@@ -6,23 +6,25 @@ scoreboard players set #t rdRigY 0
 function rlk:boss/raiden/rig2/model/shown
 execute if score #b rdRigY matches 1 run data modify entity 524c4b4d-5242-4100-8000-000000000013 item.components."minecraft:item_model" set value "rlk:raiden/p2/drum_rim"
 execute if score @s rdRigS matches 1 run function rlk:boss/raiden/rig2/hide
-execute unless score @s rdRigC matches 40..57 run return run function rlk:boss/raiden/rig2/play/p2_idle
+execute unless score @s rdRigC matches 42..61 run return run function rlk:boss/raiden/rig2/play/p2_idle
 execute if score @s rdRigT matches ..-1 run return 0
-execute if score @s rdRigC matches 40 run return run function rlk:boss/raiden/rig2/c/p2_idle/heal
-execute if score @s rdRigC matches 41 run return run function rlk:boss/raiden/rig2/c/p2_fwd/heal
-execute if score @s rdRigC matches 42 run return run function rlk:boss/raiden/rig2/c/p2_back/heal
-execute if score @s rdRigC matches 43 run return run function rlk:boss/raiden/rig2/c/p2_armor/heal
-execute if score @s rdRigC matches 44 run return run function rlk:boss/raiden/rig2/c/p2_drum1/heal
-execute if score @s rdRigC matches 45 run return run function rlk:boss/raiden/rig2/c/p2_drum2/heal
-execute if score @s rdRigC matches 46 run return run function rlk:boss/raiden/rig2/c/p2_drum3/heal
-execute if score @s rdRigC matches 47 run return run function rlk:boss/raiden/rig2/c/p2_drum4/heal
-execute if score @s rdRigC matches 48 run return run function rlk:boss/raiden/rig2/c/p2_drum5/heal
-execute if score @s rdRigC matches 49 run return run function rlk:boss/raiden/rig2/c/p2_burst/heal
-execute if score @s rdRigC matches 50 run return run function rlk:boss/raiden/rig2/c/p2_cuts/heal
-execute if score @s rdRigC matches 51 run return run function rlk:boss/raiden/rig2/c/p2_blinks/heal
-execute if score @s rdRigC matches 52 run return run function rlk:boss/raiden/rig2/c/p2_spears/heal
-execute if score @s rdRigC matches 53 run return run function rlk:boss/raiden/rig2/c/p2_clap/heal
-execute if score @s rdRigC matches 54 run return run function rlk:boss/raiden/rig2/c/p2_rings/heal
-execute if score @s rdRigC matches 55 run return run function rlk:boss/raiden/rig2/c/p2_top_open/heal
-execute if score @s rdRigC matches 56 run return run function rlk:boss/raiden/rig2/c/p2_side_open/heal
-execute if score @s rdRigC matches 57 run return run function rlk:boss/raiden/rig2/c/p2_reel/heal
+execute if score @s rdRigC matches 42 run return run function rlk:boss/raiden/rig2/c/p2_idle/heal
+execute if score @s rdRigC matches 43 run return run function rlk:boss/raiden/rig2/c/p2_fwd/heal
+execute if score @s rdRigC matches 44 run return run function rlk:boss/raiden/rig2/c/p2_back/heal
+execute if score @s rdRigC matches 45 run return run function rlk:boss/raiden/rig2/c/p2_armor/heal
+execute if score @s rdRigC matches 46 run return run function rlk:boss/raiden/rig2/c/p2_drum1/heal
+execute if score @s rdRigC matches 47 run return run function rlk:boss/raiden/rig2/c/p2_drum2/heal
+execute if score @s rdRigC matches 48 run return run function rlk:boss/raiden/rig2/c/p2_drum3/heal
+execute if score @s rdRigC matches 49 run return run function rlk:boss/raiden/rig2/c/p2_drum4/heal
+execute if score @s rdRigC matches 50 run return run function rlk:boss/raiden/rig2/c/p2_drum5/heal
+execute if score @s rdRigC matches 51 run return run function rlk:boss/raiden/rig2/c/p2_burst/heal
+execute if score @s rdRigC matches 52 run return run function rlk:boss/raiden/rig2/c/p2_cuts/heal
+execute if score @s rdRigC matches 53 run return run function rlk:boss/raiden/rig2/c/p2_blinks/heal
+execute if score @s rdRigC matches 54 run return run function rlk:boss/raiden/rig2/c/p2_spears/heal
+execute if score @s rdRigC matches 55 run return run function rlk:boss/raiden/rig2/c/p2_clap/heal
+execute if score @s rdRigC matches 56 run return run function rlk:boss/raiden/rig2/c/p2_rings/heal
+execute if score @s rdRigC matches 57 run return run function rlk:boss/raiden/rig2/c/p2_top_open/heal
+execute if score @s rdRigC matches 58 run return run function rlk:boss/raiden/rig2/c/p2_side_open/heal
+execute if score @s rdRigC matches 59 run return run function rlk:boss/raiden/rig2/c/p2_reel/heal
+execute if score @s rdRigC matches 60 run return run function rlk:boss/raiden/rig2/c/p2_f1/heal
+execute if score @s rdRigC matches 61 run return run function rlk:boss/raiden/rig2/c/p2_f2/heal

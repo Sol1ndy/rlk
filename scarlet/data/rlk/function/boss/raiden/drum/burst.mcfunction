@@ -14,7 +14,7 @@ scoreboard players operation #fo rdm = #dk rdm
 scoreboard players operation #fo rdm += #dk rdm
 scoreboard players set #opn rdm 40
 scoreboard players set #stg rdm 48
-scoreboard players set #ok rdm 49
+scoreboard players set #ok rdm 51
 scoreboard players set #ot rdm 0
 function rlk:boss/raiden/rig2/play/p2_burst
 function rlk:boss/raiden/rig2/model/drum/rim

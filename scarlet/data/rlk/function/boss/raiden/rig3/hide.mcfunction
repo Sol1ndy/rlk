@@ -32,7 +32,7 @@ data merge entity 524c4b4d-5242-4100-8000-000000000031 {view_range:0f}
 data merge entity 524c4b4d-5242-4100-8000-000000000032 {view_range:0f}
 data merge entity 524c4b4d-5242-4100-8000-000000000033 {view_range:0f}
 data merge entity 524c4b4d-5242-4100-8000-000000000034 {view_range:0f}
-data merge entity 524c4b4d-5242-4100-8000-000000000059 {view_range:0f}
-data merge entity 524c4b4d-5242-4100-8000-00000000005a {view_range:0f}
-data merge entity 524c4b4d-5242-4100-8000-00000000005b {view_range:0f}
+data merge entity 524c4b4d-5242-4100-8000-000000000050 {view_range:0f}
+data merge entity 524c4b4d-5242-4100-8000-000000000051 {view_range:0f}
+data merge entity 524c4b4d-5242-4100-8000-000000000052 {view_range:0f}
 data merge entity 524c4b4d-5242-4100-8000-000000000040 {view_range:0f}

@@ -57,7 +57,6 @@ execute if score #flSy fl matches 4 if score #flSt fl matches 1..4 as @a[tag=pla
 execute if score #flSt fl matches 1..4 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/zone/tick
 # 단계 5: 일심정토로 통하는 문이 서 있는 동안은 그 문 앞, 걷힌 뒤(이야기 9)는 홍련의 경기장 입구
 execute if score #flSt fl matches 5 if score #flSy fl matches 4..6 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/door/tick
-execute if score #flSt fl matches 5 if score #flSy fl matches 8 run function rlk:flow/door/after
 execute if score #flSt fl matches 5 if score #flSy fl matches 9 as @a[tag=player,scores={dead=0},limit=1] at @s run function rlk:flow/arena/tick
 execute if score #flSt fl matches 7 if score #flCl fl matches 0 run function rlk:flow/arena/after with storage rlk:field map.arena.respawn
 # 길의 적: 쫓아와 앞에 서고(flow/tr/ch), 차례가 온 하나가 정해진 박자로 벤다(flow/tr/turn). 박자(퍼펙트 패링 · 닷지)가 세계를 멈춘 틱에는 쉰다(README 8절)

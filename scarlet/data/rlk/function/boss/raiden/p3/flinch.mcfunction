@@ -2,6 +2,6 @@
 function rlk:boss/raiden/core/pat/off
 function rlk:boss/raiden/ai3/rest_new
 scoreboard players set #stg rdm 10
-scoreboard players set #ok rdm 96
+scoreboard players set #ok rdm 98
 scoreboard players set #ot rdm 0
 function rlk:boss/raiden/rig3/play/p3_flinch

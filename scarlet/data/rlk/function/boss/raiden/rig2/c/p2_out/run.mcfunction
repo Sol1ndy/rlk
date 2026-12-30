@@ -11,7 +11,7 @@ execute if score @s rdRigT matches ..56 run return run function rlk:boss/raiden/
 execute if score @s rdRigT matches ..64 run return run function rlk:boss/raiden/rig2/c/p2_out/b/57_64
 execute if score @s rdRigT matches ..72 run return run function rlk:boss/raiden/rig2/c/p2_out/b/65_72
 execute if score @s rdRigT matches ..80 run return run function rlk:boss/raiden/rig2/c/p2_out/b/73_80
-execute if score @s rdRigT matches ..91 run return run function rlk:boss/raiden/rig2/c/p2_out/b/81_91
-execute if score @s rdRigT matches ..114 run return run function rlk:boss/raiden/rig2/c/p2_out/b/92_114
-execute if score @s rdRigT matches ..122 run return run function rlk:boss/raiden/rig2/c/p2_out/b/115_122
-execute if score @s rdRigT matches ..125 run return run function rlk:boss/raiden/rig2/c/p2_out/b/123_125
+execute if score @s rdRigT matches ..88 run return run function rlk:boss/raiden/rig2/c/p2_out/b/81_88
+execute if score @s rdRigT matches ..112 run return run function rlk:boss/raiden/rig2/c/p2_out/b/89_112
+execute if score @s rdRigT matches ..120 run return run function rlk:boss/raiden/rig2/c/p2_out/b/113_120
+execute if score @s rdRigT matches ..125 run return run function rlk:boss/raiden/rig2/c/p2_out/b/121_125

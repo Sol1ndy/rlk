@@ -4,4 +4,5 @@ kill @e[type=minecraft:marker,tag=rlk_st_hr]
 execute if entity @e[type=minecraft:marker,tag=rlk_cp,limit=1] run tag @e[type=minecraft:marker,tag=rlk_cp,limit=1] add rlk_st_hr
 tag @e[type=minecraft:marker,tag=rlk_cp] remove rlk_cp
 tag @e[type=minecraft:marker,tag=rlk_st_hr] remove rlk_hr_part
-execute unless entity @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] run kill @e[type=minecraft:item_display,tag=rlk_hr_part]
+# but the one who fights beside the player goes with the bars, one tick later (boss/raiden/end/scene): nothing leaves the picture before the cut
+execute unless entity @e[type=minecraft:marker,tag=rlk_st_hr,limit=1] unless entity @e[type=minecraft:marker,tag=rlk_rd_al,limit=1] run kill @e[type=minecraft:item_display,tag=rlk_hr_part]

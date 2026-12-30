@@ -6,9 +6,11 @@ tag @s add rlk_mb_inv
 tag @s remove rlk_bal_pend
 # 퍼펙트 닷지의 느린 화면도 여기서 끝난다: 세계가 선 틱에는 이 모듈이 돌지 않아(mboss/main) 장면의 첫 틱을 놓칠 수 있다
 function rlk:player/def/beat/end
-# 체력바는 이 타격까지 그린 채로 장면의 첫 틱까지 남는다(p2/scene 이 감춘다): 마지막 타격과 컷 사이에 화면에서 아무것도 먼저 사라지지 않는다
+# 체력바는 이 타격까지 그린 채로 장면의 첫 틱까지 남는다(장면이 도는 한 틱이 감춘다): 마지막 타격과 컷 사이에 화면에서 아무것도 먼저 사라지지 않는다
 function rlk:mboss/bars
 scoreboard players set #mbBarOff mb 1
+# 붉은 끝(방금 잃은 체력)은 체력바가 멎은 동안에는 줄지 않는다: 여기서 잊지 않으면 장면이 끝난 뒤에 다시 보인다
+scoreboard players reset @s buTrail
 scoreboard players set #mbBalOff mb 1
 scoreboard players set #ph rdm 3
 scoreboard players set #sct rdm -1

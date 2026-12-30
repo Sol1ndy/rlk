@@ -146,10 +146,10 @@ def wake():
     return dict(looks=[out], dust=[splash_of(6, pos=(0, 0.2, 0), spread=(1.8, 0.1, 0.8), speed=0.2)])
 
 
-def burst(k=1.0, side='r'):
-    """water thrown up by something heavy; k: how big; side: which of the two mirrored sets of pictures"""
+def burst(k=1.0, side='r', sink=0.05):
+    """water thrown up by something heavy; k: how big; side: which of the two mirrored sets of pictures; sink: how deep the foot of the upright picture lies under the water"""
     n = lambda t: round(t * (0.6 + 0.4 * k))
-    up = lambda w, h: dict(s=(w * k, h * k), at=(0, (h / 2 - 0.05) * k, 0))
+    up = lambda w, h: dict(s=(w * k, h * k), at=(0, (h / 2 - sink) * k, 0))
     foam = lambda s, a: dict(s=s * k, a=a)
     return [glyph([(0, dict(p=f'splash{side}_0', **up(2.6, 2.6))), (n(2), dict(p=f'splash{side}_1', **up(3.3, 3.3))), (n(5), dict(p=f'splash{side}_2', **up(3.7, 3.7))), (n(10), dict(p=f'splash{side}_3', **up(4.0, 3.6))), (n(15), dict(p=f'splash{side}_4', **up(4.2, 3.1))),
                    (n(20), dict(a=0.3, **up(4.4, 2.6)))], n(20), bb='vertical', view=3),
@@ -322,8 +322,14 @@ def leap_water():
                         glyph([(0, dict(p='wallr_0', **back(0.9, 0.34))), (1, dict(p='wallr_1', **back(1.3, 0.56))), (3, dict(p='wallr_2', a=0.9, **back(1.6, 0.6))), (5, dict(p='wallr_3', a=0.75, **back(1.85, 0.55))), (9, dict(a=0.1, **back(2.05, 0.36)))], 9, bb='vertical', view=3)]])
 
 
-# scene c has a file for each of its makers: tools/op_fx/effects_c1.py … effects_c3.py (`from .effects import *` and what they need of card, mesh, paint; pictures of their own with paint.pic / paint.many
-# in the same file, after paint.block(0xE200 | 0xE300 | 0xE400)). Every name there begins with c1_, c2_ or c3_.
-for _n in ('c1', 'c2', 'c3'):
+# The scenes of the fight, e and i have a file for each of their makers: tools/op_fx/effects_<part>.py (`from .effects import *` and what they need of card, mesh, paint; pictures of their own with paint.pic /
+# paint.many in the same file, after paint.block(<the part's own first character>)). Every name there begins with <part>_ (c1_, f2_ …).
+BLOCKS = {'c1': 0xE200, 'c2': 0xE300, 'c3': 0xE400, 'c5': 0xE500, 'e': 0xE600, 'f1': 0xE700, 'f2': 0xE800, 'h1': 0xE900, 'h2': 0xEA00, 'i': 0xEB00, 'j': 0xEC00}
+for _n in BLOCKS:
     if __import__('pathlib').Path(__file__).with_name(f'effects_{_n}.py').exists():
-        __import__(f'{__package__}.effects_{_n}')
+        try:
+            __import__(f'{__package__}.effects_{_n}')
+        except Exception as _e:                               # (a trial goes on without the file that does not load)
+            if not __import__('os').environ.get('RLK_DRAFT'):
+                raise
+            print(f'note: tools/op_fx/effects_{_n}.py does not load: {_e!r}', file=__import__('sys').stderr)

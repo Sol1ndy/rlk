@@ -15,4 +15,29 @@ execute if score @s rdRigT matches ..239 run return run function rlk:boss/raiden
 execute if score @s rdRigT matches ..259 run return run function rlk:boss/raiden/rig/c/op_c2/h/240
 execute if score @s rdRigT matches ..279 run return run function rlk:boss/raiden/rig/c/op_c2/h/260
 execute if score @s rdRigT matches ..299 run return run function rlk:boss/raiden/rig/c/op_c2/h/280
-function rlk:boss/raiden/rig/c/op_c2/h/300
+execute if score @s rdRigT matches ..319 run return run function rlk:boss/raiden/rig/c/op_c2/h/300
+execute if score @s rdRigT matches ..339 run return run function rlk:boss/raiden/rig/c/op_c2/h/320
+execute if score @s rdRigT matches ..359 run return run function rlk:boss/raiden/rig/c/op_c2/h/340
+execute if score @s rdRigT matches ..379 run return run function rlk:boss/raiden/rig/c/op_c2/h/360
+execute if score @s rdRigT matches ..399 run return run function rlk:boss/raiden/rig/c/op_c2/h/380
+execute if score @s rdRigT matches ..419 run return run function rlk:boss/raiden/rig/c/op_c2/h/400
+execute if score @s rdRigT matches ..439 run return run function rlk:boss/raiden/rig/c/op_c2/h/420
+execute if score @s rdRigT matches ..459 run return run function rlk:boss/raiden/rig/c/op_c2/h/440
+execute if score @s rdRigT matches ..479 run return run function rlk:boss/raiden/rig/c/op_c2/h/460
+execute if score @s rdRigT matches ..499 run return run function rlk:boss/raiden/rig/c/op_c2/h/480
+execute if score @s rdRigT matches ..519 run return run function rlk:boss/raiden/rig/c/op_c2/h/500
+execute if score @s rdRigT matches ..539 run return run function rlk:boss/raiden/rig/c/op_c2/h/520
+execute if score @s rdRigT matches ..559 run return run function rlk:boss/raiden/rig/c/op_c2/h/540
+execute if score @s rdRigT matches ..579 run return run function rlk:boss/raiden/rig/c/op_c2/h/560
+execute if score @s rdRigT matches ..599 run return run function rlk:boss/raiden/rig/c/op_c2/h/580
+execute if score @s rdRigT matches ..619 run return run function rlk:boss/raiden/rig/c/op_c2/h/600
+execute if score @s rdRigT matches ..639 run return run function rlk:boss/raiden/rig/c/op_c2/h/620
+execute if score @s rdRigT matches ..659 run return run function rlk:boss/raiden/rig/c/op_c2/h/640
+execute if score @s rdRigT matches ..679 run return run function rlk:boss/raiden/rig/c/op_c2/h/660
+execute if score @s rdRigT matches ..699 run return run function rlk:boss/raiden/rig/c/op_c2/h/680
+execute if score @s rdRigT matches ..719 run return run function rlk:boss/raiden/rig/c/op_c2/h/700
+execute if score @s rdRigT matches ..739 run return run function rlk:boss/raiden/rig/c/op_c2/h/720
+execute if score @s rdRigT matches ..759 run return run function rlk:boss/raiden/rig/c/op_c2/h/740
+execute if score @s rdRigT matches ..779 run return run function rlk:boss/raiden/rig/c/op_c2/h/760
+execute if score @s rdRigT matches ..799 run return run function rlk:boss/raiden/rig/c/op_c2/h/780
+function rlk:boss/raiden/rig/c/op_c2/h/800

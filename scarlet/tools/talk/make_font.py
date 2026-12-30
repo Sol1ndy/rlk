@@ -7,6 +7,7 @@
 원본은 Noto Sans KR SemiBold(SIL Open Font License 1.1: OFL.txt). 남기는 글자: 한글 2350자(KS X 1001) · 낱자 · ASCII · 문장 부호.
 힌트와 짜임 표는 뺀다(게임이 읽지 않는다). 폭은 게임과 같은 FreeType 설정(FT_LOAD_NO_BITMAP | FT_LOAD_BITMAP_METRICS_ONLY)으로 잰 px 수:
 게임은 글자의 폭을 그 크기의 정수 px 로 쓴다. 글자를 가운데에 놓으려면(build_dialogue.py) 같은 폭이 있어야 한다.
+낫표(「 」 『 』)는 빈 반쪽을 뺀 반 칸으로 고친다(halve).
 """
 import json
 import sys
@@ -21,6 +22,22 @@ SIZES = (80, 92)                # 글자 크기 × 선명도 (build_dialogue.py 
 LOAD = 0x400008
 
 
+def halve(path):
+    """낫표는 온 칸을 쓰지만 그림은 반쪽에만 있다(「 는 오른쪽, 」 는 왼쪽). 그대로 두면 「영원」한 이 두 낱말로 보인다: 빈 반쪽을 뺀다"""
+    f = TTFont(path)
+    g, h, cmap, half = f['glyf'], f['hmtx'], f.getBestCmap(), f['head'].unitsPerEm // 2
+    for c in '「」『』':
+        n = cmap[ord(c)]
+        x, (w, lsb) = g[n], h[n]
+        assert w == 2 * half and (x.xMin >= half if c in '「『' else x.xMax <= half), (c, w, x.xMin, x.xMax)
+        if c in '「『':
+            x.coordinates.translate((-half, 0))
+            x.recalcBounds(g)
+            lsb -= half
+        h[n] = (half, lsb)
+    f.save(path)
+
+
 def main(src):
     want = [ord(bytes((a, b)).decode('euc_kr')) for a in range(0xB0, 0xC9) for b in range(0xA1, 0xFF)]
     want += list(range(0x20, 0x7F)) + list(range(0x3131, 0x3164)) + [ord(c) for c in '·‘’“”…–—〈〉《》「」『』【】、。！？～×÷°※♪♥♡★☆○●◎◇◆□■△▲▽▼→←↑↓']
@@ -33,6 +50,7 @@ def main(src):
     s.subset(f)
     out = HERE / 'talk.ttf'
     subset.save_font(f, str(out), o)
+    halve(str(out))
     cps = sorted(TTFont(str(out)).getBestCmap())
     missing = [chr(c) for c in want if c not in set(cps)]
     assert not missing, missing

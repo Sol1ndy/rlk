@@ -19,4 +19,6 @@ execute rotated ~ 0 run tp @e[type=minecraft:item_display,tag=rlk_rd_b16] ~ ~ ~ 
 function rlk:boss/raiden/fx/e/p3/trail
 execute at @s rotated as @s rotated ~ 0 positioned ^0.52 ^0.98 ^2.04 run function rlk:boss/raiden/fx/snd/zap
 execute at @s rotated as @s rotated ~ 0 positioned ^0.52 ^0.95 ^2.04 run function rlk:boss/raiden/fx/p/arc {r:7}
+execute if score #alG rdm matches 1 at @e[type=minecraft:marker,tag=rlk_rd_tv_a1,limit=1] positioned ^ ^ ^3.722 positioned ~ 203.2 ~ rotated ~180 16 positioned ^ ^ ^1.9 run function rlk:boss/raiden/fx/p3/ally_block
+execute if score #alG rdm matches 1 at @e[type=minecraft:marker,tag=rlk_rd_tv_a1,limit=1] positioned ^ ^ ^3.722 positioned ~ 203.2 ~ rotated ~180 16 positioned ^ ^ ^1.9 run function rlk:boss/raiden/fx/snd/p3/ally_block
 function rlk:boss/raiden/rig3/volt/v_h/off

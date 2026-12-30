@@ -224,7 +224,8 @@ def engine():
     c = f'@e[tag={CARD}'
     return {
         'tick': ['# every tick of a scene (story/tick). The effects need nothing from it: they run on a clock of their own (e/world), in a scene and in play alike'],
-        'clear': ['# everything of the effects is gone at once; also when nothing is there', f'kill @e[tag={TAG}]', f'schedule clear {NS}e/world', f'schedule clear {NS}e/halves'],
+        'clear': ['# everything of the effects is gone at once; also when nothing is there. The second line: the lances of scene f, which are the pictures of the fight (boss/raiden/fx/p2/spear)', f'kill @e[tag={TAG}]',
+                  'kill @e[type=minecraft:item_display,tag=rlk_rd_lc]', f'schedule clear {NS}e/world', f'schedule clear {NS}e/halves'],
         'e/world': ['# the clock of the cards: at the end of every tick while one of them is there. 0 after its step = the end of a card', f'scoreboard players remove {c}] st 1',
                     f'execute as {c},scores={{st=..0}}] run function {NS}e/next', f'kill {c},scores={{st=..0}}]', f'execute if entity {c},limit=1] run {CLOCK}'],
         'e/next': ['# @s = a card whose wait is over (a new one has no score yet, so it comes here at the end of its first tick, with -1): its next step, then the wait until the one after',

@@ -171,7 +171,7 @@ def skill():
 
 # ===================================================================================================== 장면
 def scene():
-    ticks = (2, 45, 120, 235, 400, 499, 500, 502, 540, 592, 640, 668); w = World2(); w.s.cache['rlk:flow/on_death'] = []; World.ready(w); sn = {}
+    ticks = (2, 45, 120, 235, 400, 700, 1009, 1010, 1012, 1060, 1102, 1140, 1178); w = World2(); w.s.cache['rlk:flow/on_death'] = []; World.ready(w); sn = {}
     def look(w):
         t = w.sc('#stT', 'st')
         if t in ticks and t not in sn: sn[t] = w.snap()

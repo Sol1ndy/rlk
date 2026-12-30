@@ -41,6 +41,7 @@
 import argparse
 import importlib.util
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -59,7 +60,13 @@ def load():
     for p in sorted(SRC.glob('*.py')):
         spec = importlib.util.spec_from_file_location(f'post_fx_{p.stem}', p)
         m = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(m)
+        try:
+            spec.loader.exec_module(m)
+        except Exception as e:          # 시험(RLK_DRAFT=1)은 읽히지 않는 파일 없이 이어 간다
+            if not os.environ.get('RLK_DRAFT'):
+                raise
+            print(f'note: tools/post_fx/{p.name} does not load: {e!r}', file=sys.stderr)
+            continue
         for table, own in ((effects, getattr(m, 'EFFECTS', {})), (textures, getattr(m, 'TEXTURES', {})), (files, getattr(m, 'FILES', {}))):
             assert not set(table) & set(own), f'{p.name}: 이름이 겹친다: {sorted(set(table) & set(own))}'
             table.update(own)

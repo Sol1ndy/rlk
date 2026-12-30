@@ -4,6 +4,4 @@ execute if score @s rdRigT matches ..19 run return run function rlk:boss/raiden/
 execute if score @s rdRigT matches ..39 run return run function rlk:boss/raiden/rig/c/op_e2/h/20
 execute if score @s rdRigT matches ..59 run return run function rlk:boss/raiden/rig/c/op_e2/h/40
 execute if score @s rdRigT matches ..79 run return run function rlk:boss/raiden/rig/c/op_e2/h/60
-execute if score @s rdRigT matches ..99 run return run function rlk:boss/raiden/rig/c/op_e2/h/80
-execute if score @s rdRigT matches ..119 run return run function rlk:boss/raiden/rig/c/op_e2/h/100
-function rlk:boss/raiden/rig/c/op_e2/h/120
+function rlk:boss/raiden/rig/c/op_e2/h/80

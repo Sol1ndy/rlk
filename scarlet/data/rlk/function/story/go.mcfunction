@@ -6,3 +6,5 @@ scoreboard players set #stH st 0
 scoreboard players set #stW st 0
 scoreboard players set #stPre st 0
 scoreboard players set #stOn st 1
+# some lines are the player's own: over them stands the name
+execute as @a[tag=player,limit=1] at @s run function rlk:view/talk/name/get

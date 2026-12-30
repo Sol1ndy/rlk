@@ -7,4 +7,4 @@ data modify storage rlk:talk d.extra[16].text set value ""
 data modify storage rlk:talk d.extra[17].text set value ""
 scoreboard players set #tkT sk 0
 scoreboard players set #tkE sk 84
-function rlk:view/talk/p/60
+function rlk:view/talk/p/65

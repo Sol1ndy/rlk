@@ -2,7 +2,7 @@
 읽어 들여도 아무 파일도 쓰지 않는다.
 
     trail3.swing(clip, event)            한 타의 궤적 {틱: [명령]}. 틱은 클립의 틱이고, 1페이즈처럼 몸의 발밑에서 몸이 보는 쪽으로 그 틱의 걸음 뒤에 부른다(`at @s`)
-    자리 표(api3.TRACK3)가 없거나, 그 타에 날이 지나가지 않으면(던진 칼 · 별 · 맞부딪는 두 손바닥) {} 를 준다. 오프닝의 검기는 그것을 날린 휘두름(swing)의 궤적을 준다.
+    자리 표(api3.TRACK3)가 없거나, 그 타에 날이 지나가지 않으면(던진 칼 · 별 · 맞부딪는 두 손바닥) {} 를 준다. 소용돌이의 창과 봉인이 풀린 뒤의 검기에는 부르지 않는다(thrust.py · clock.py · seal.py).
     소용돌이에서 나온 팔의 칼도 같다: 부르는 자리는 그대로 몸이고, 줄들이 스스로 그 팔의 부품(rig3/arm/<타>)이 선 자리로 간다. 길은 셋째 리그의 자리 표(MANIFEST 의 arms)에 있다.
 
 2페이즈와 다른 것
@@ -32,7 +32,7 @@ WALL3 = 0.46                             # 지나온 면이 카메라를 옆으�
 VOLTS3, SPAN3, KMAX3 = 4, 1.9, 1.20       # 테두리의 번개: 줄기의 수의 한도, 한 줄기의 길이쯤(칸), 그림을 키우는 한도
 ARC3, CUTS3, SHORT3 = 13, 6, 0.6         # 한 조각이 굽는 만큼(도: 그림은 12도다), 한 틱의 조각의 한도, 이보다 짧게는 나누지 않는다(칸)
 TEAR = 2                                 # 번개는 타격까지 이만큼의 틱에 간 길에 핀다. 빈손은 지나쳐 가는 한 틱을 더한다
-ASIDE3 = {'front': 32, 'mid': 26, 'above': 50, 'away': 24, 'edge': 14}      # 그 자리에 선 라이덴이 카메라의 줄에서 비켜서 있는 각도(도)
+ASIDE3 = {'front': 32, 'mid': 26, 'above': 50, 'away': 22}      # 그 자리에 선 라이덴이 카메라의 줄에서 비켜서 있는 각도(도)
 
 VARS3 = 'abcdef'                         # 한 모양의 그림의 벌들: 차례로 이어져 한 바퀴가 된다(tools/raiden_fx/p3.py 의 _brush)
 KINDS3 = tuple(k + v for k in (*(f'fan{round(s * 100)}' for s in T2.SHARE2), 'strip', 'wall') for v in VARS3)
@@ -76,8 +76,8 @@ def _hits(clip):
 
 
 def _tick(hit):
-    """날이 그 타를 하는 틱. 날린 검기는 칼을 떠나는 틱이다"""
-    return api3.ev(hit.clip, api3.WAVE3['five']['on'] if hit.kind == 'wave' else hit.event)
+    """날이 그 타를 하는 틱"""
+    return api3.ev(hit.clip, hit.event)
 
 
 def _seen(clip, tr, h):

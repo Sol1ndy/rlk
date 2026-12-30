@@ -1,0 +1,11 @@
+{
+ "av": {
+  "op_f2": [1011, null, {}],
+  "op_f3": [79, null, {}]
+ },
+ "rd": {
+  "p2_f2": [885, null, {}],
+  "p2_out": [126, null, {"pop": 0, "snap": 16, "blade": 26, "rope1": 36, "rope2": 44, "feet": 52, "reach": 58, "shut": 78, "strip": 90, "cut": 108, "slip": 114, "bare": 126}],
+  "p3_f3": [79, null, {}]
+ }
+}

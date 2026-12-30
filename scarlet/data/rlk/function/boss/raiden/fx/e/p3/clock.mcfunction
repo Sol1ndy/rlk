@@ -8,11 +8,11 @@ execute if score #btHold cb matches 1 run return run schedule function rlk:boss/
 scoreboard players remove @e[type=minecraft:text_display,tag=rlk_rd_fg] rdm 1
 execute as @e[type=minecraft:text_display,tag=rlk_rd_fg,scores={rdm=..0}] run function rlk:boss/raiden/fx/e/next
 kill @e[type=minecraft:text_display,tag=rlk_rd_fg,scores={rdm=..0}]
+# 시계의 소용돌이
+execute if entity @e[type=minecraft:item_display,tag=rlk_rd_rg,limit=1] run function rlk:boss/raiden/fx/e/p3/ring
 # 던진 칼과 검기가 튀기는 물
 execute as @e[type=minecraft:item_display,tag=rlk_rd_tb,limit=1] at @s run function rlk:boss/raiden/fx/e/p3/spray
 execute as @e[type=minecraft:item_display,tag=rlk_rd_wv,limit=1] at @s run function rlk:boss/raiden/fx/e/p3/wake
-# 빛기둥은 still 에서 꺼진다
-execute if entity @e[type=minecraft:text_display,tag=rlk_rd_pl,limit=1] if score #pt rdm matches 56.. run function rlk:boss/raiden/fx/e/p3/still
 # 별의 줄: v6 부터 밝다. 패턴이 바뀌었으면(#pt 가 첫 줄보다 이르다) 거둔다
 execute if score #pt rdm matches 68.. as @e[type=minecraft:item_display,tag=rlk_rd_st,tag=!rlk_rd_sl] run function rlk:boss/raiden/fx/e/p3/lit
 execute if score #pt rdm matches ..9 run kill @e[type=minecraft:item_display,tag=rlk_rd_st]

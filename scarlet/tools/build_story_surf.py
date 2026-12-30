@@ -90,8 +90,8 @@ def functions():
         **{f'mirror_{n}': [h + f'The mirror image on the water of 라이덴\'s 일심정토: {n}.', *mirror(k, n)] for k, n in enumerate(HIPS)},
         'ensure': [h + 'The sky and the water of 라이덴\'s 일심정토 stand (every tick while a player is there; rlk:field/sky/tick).',
                    'scoreboard players set #opSurf field 1',
-                   '# petals drift low over the water, few and slow (#fcT field: the ticks of a second, rlk:field/sky/tick)',
-                   f'execute if score #fcT field matches 7 at @a[x={P.X0},y=190,z={P.Z0},dx={P.X1 - P.X0},dy=60,dz={P.Z1 - P.Z0},limit=1] run '
+                   '# petals drift low over the water, few and slow (#fcT field: the ticks of a second, rlk:field/sky/tick); not in a scene, where they would fall right before the lens',
+                   f'execute if score #fcT field matches 7 unless score #stOn st matches 1 at @a[x={P.X0},y=190,z={P.Z0},dx={P.X1 - P.X0},dy=60,dz={P.Z1 - P.Z0},limit=1] run '
                    f'particle minecraft:cherry_leaves ~ {P.CY + 1.4:.1f} ~ 12 0.6 12 0 3 force',
                    '# the ground, should it not be there (the job that builds it gives up when its chunks come late): once a second',
                    *(f'execute if score #fcT field matches 3 unless block {" ".join(map(str, P.SENTINEL[0]))} {P.GLASS} run function rlk:mboss/ar/rd_plane/{x}'

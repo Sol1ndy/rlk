@@ -54,6 +54,7 @@ full.MAIN = full.MAIN + full.L('function rlk:story/tick') + full.L('if score #mb
 
 
 AIMED = (['facing', 'entity'], ['positioned', 'as'], ['rotated', 'as'])
+STORY2 = ('flow/door/won', 'story/go', 'story/stop', *(f'flow/op/done_{s}' for s in 'cfhj'), *(f'story/{s}/{x}' for s in 'cfhj' for x in ('start', 'land', 'fin')))          # 적어 두는 이야기의 부름
 GALE = ('minecraft:item.elytra.flying', 290, 292)          # 넷째 북 뒤의 바람: 소리의 이름, 다시 부르는 사이, 소리 하나의 길이(틱)
 
 
@@ -99,7 +100,7 @@ class World2(World):
             elif x.startswith('ghost2/') and x.count('/') == 1: self.log('ghost2', x[7:], **here)
             if self.light and x.startswith(('rig2/', 'ghost2/')): return 1
         elif fid.startswith('rlk:mboss/music/') and fid != 'rlk:mboss/music/tick': self.log('music', fid[16:], a=dict(macro or {}))
-        elif fid.startswith(('rlk:flow/', 'rlk:story/')) and fid[4:] in ('flow/door/fade', 'flow/door/won', 'flow/op/done_c', 'story/go', 'story/stop', 'story/c/start', 'story/c/land', 'story/c/fin'): self.log('story', fid[4:], a=dict(macro or {}))
+        elif fid.startswith(('rlk:flow/', 'rlk:story/')) and fid[4:] in STORY2: self.log('story', fid[4:], a=dict(macro or {}))
         elif fid == 'rlk:mboss/hz/make' and any('/ring' in f for f in s.stack):
             r = super().call(fid, c, macro); self.made[s.sc('#hzLast', 'mb')] = 'ring'; self.ev[-1]['src'] = 'ring'; return r
         return super().call(fid, c, macro)
@@ -202,11 +203,14 @@ class World2(World):
         return Run2(self, key, e0, r0, end, seen)
 
     # ---------------------------------------------------------------- 이야기의 장면
-    def scene(self, skip=None, limit=1100, look=None):
-        """1페이즈의 싸움에서 60 % 에 닿아 장면 c 를 지나 2페이즈가 시작되기까지 -> 걸린 틱. skip = 장면의 그 틱부터 SPACE 를 누르고 있는다. look(w) 는 틱마다"""
-        strike(self, 9999)
+    def scene(self, skip=None, limit=1400, look=None):
+        """1페이즈의 싸움에서 60 % 에 닿아 장면 c 를 지나 2페이즈가 시작되기까지 -> 걸린 틱"""
+        strike(self, 9999); return self.through(PH['p2'], skip, limit, look)
+
+    def through(self, to, skip=None, limit=2400, look=None):
+        """도는 장면을 지나 페이즈 to 의 싸움이 시작되기까지(to None = 싸움이 접히기까지) -> 걸린 틱. skip = 장면의 그 틱부터 SPACE 를 누르고 있는다. look(w) 는 틱마다"""
         for i in range(limit):
-            if self.sc('#ph') == PH['p2'] and self.sc('#stOn', 'st') == 0: return i
+            if self.sc('#stOn', 'st') == 0 and (self.sc('#ph') == to if to is not None else self.body is None): return i
             self.tick(keys='s' if skip is not None and self.sc('#stOn', 'st') and self.sc('#stT', 'st') >= skip else '')
             if look: look(self)
         raise AssertionError(f'장면이 끝나지 않는다: #ph {self.sc("#ph")} #stOn {self.sc("#stOn", "st")} #stT {self.sc("#stT", "st")}')

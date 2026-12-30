@@ -87,7 +87,7 @@ def tick(s, keys='', f=False, rc=False, lc=False, slot=None, q=False):          
         if lc: sh.data['attack'] = {'timestamp': s.t}
     for l in PRE + PT: s.cmd(split(l), C0)
     b = H.body_of(s)
-    if b is not None and (s.sc(('e', b.id), 'balT') or 0) >= 1: s.call('rlk:bal/tick', Ctx(b, tuple(b.pos), tuple(b.rot)))
+    if b is not None and (s.sc(('e', b.id), 'balT') or 0) >= 1 and s.sc('#btHold', 'cb') != 1: s.call('rlk:bal/tick', Ctx(b, tuple(b.pos), tuple(b.rot)))          # the line of mob/tick: the clock of the balance stands still in a held tick
     for l in MAIN + NEAR + POST + MAN: s.cmd(split(l), C0)
     s.run_sched()
 def begin():

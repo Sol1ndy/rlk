@@ -1,6 +1,6 @@
 # 패턴 45 다섯 줄의 별: 31틱
 execute as @e[type=minecraft:text_display,tag=rlk_rd_t31] run data modify entity @s {} merge from entity @s data.a
-scoreboard players set #bs rdm 15
+scoreboard players set #bs rdm 14
 scoreboard players set #bkI rdm 1
 scoreboard players set #bkP rdm -2
 scoreboard players set #bkE rdm 0

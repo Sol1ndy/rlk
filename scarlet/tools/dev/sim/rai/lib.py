@@ -159,6 +159,7 @@ class World:
             if ('#dk' in l or '#btOn' in l) and not l.startswith('#'): s.cmd(split(l), C0)
         for k in ('rlk:player/die', 'rlk:combat/input/poll_attack', 'rlk:combat/input/poll_right', 'rlk:player/knockback/start', 'rlk:view/stop_h'): s.cache.pop(k, None)
         s.cache['rlk:player/def/beat/st/one'] = []          # 느린 화면이 디스플레이의 보간을 늘이는 것: 화면의 일이고 모의기는 엔티티의 NBT 전체를 읽지 못한다
+        s.cache['rlk:view/talk/name/get'] = []          # 이름표의 글자 폭: rlk:load 가 저장소에 적는 표를 읽는다. 여기서는 load 를 다 돌리지 않는다(이름표는 sk/test_talk 의 것이다)
         self.av = Ent('mannequin', tuple(pl.pos), (pl.rot[0], 0.0), ['rlk_view', 'rlk_av', 'rlk_body']); self.av.data.update(ground=True, Motion=[0.0] * 3); s.ents += [self.av, Ent('marker', tuple(pl.pos), (0.0, 0.0), ['rlk_view', 'rlk_aim'])]; pl.tags.discard('rlk_body')          # 아바타: 맞고 움직이는 몸. rlk_aim = 조준점의 표식
         self.ev, self.rows, self.cmds, self.mine, self.lines = [], [], [], [], 0; self._at = None; self._src = None; self._call = s.call; s.call = self.call; self._cmd = s.cmd; s.cmd = self.cmd; self._select = s.select; s.select = self.pick; self.rot, self.pc = {}, {}; self.vis = True; self.made = {}; self._setup = False; self.lv = lv
         if PLAIN: self.quick, self.count, s.select = (lambda t, c: t), (lambda t, c: None), self._select

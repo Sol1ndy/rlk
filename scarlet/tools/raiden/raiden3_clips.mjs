@@ -1,14 +1,14 @@
 // The motion of 라이덴 in the third phase, clips out of keys. Names, lengths, loops, events, hits (which hand, which kind), the ticks in which she is gone and the windows of movement come from tools/mboss_raiden/api3.py and are never typed a second time.
-//   export CLIPS3 = {name: {len, loop, events, hits, cuts, digs, hang?, todo?, blend?, away(t), sample(t), items(t)}}      t is real, 0..len; loops wrap
+//   export CLIPS3 = {name: {len, loop, events, hits, cuts, digs, todo?, blend?, away(t), sample(t), items(t)}}      t is real, 0..len; loops wrap
 //          sample(t) -> {part: {t, q, s}}, 29 parts      items(t) -> {pa1_ha, pa2_ha, pa3_ha: 'rest' | 'grip' | 'palm'}, the shape of each black hand:
 //          grip: closed, round the handle or empty; rest: open, as it lies on the disc or hangs limp; palm: stretched, the hand that strikes. The solver chooses it. All three are drawn in one frame (the wrist): only the item changes
-//          away(t): she is gone and nobody sees this pose      hang: {hand, from, to, parts, sample(t)}: the arm that hangs down in p3_fade<n>, only its own parts, for the rig to lay over the clip
+//          away(t): she is gone and nobody sees this pose
 //   export points3(parts, items) -> {tip, base, butt, grip, edge, blade, palm_a1 …, head, chest, top}      distOf(name, t): how far from her he stands
 //   check a clip:  node tools/raiden/raiden3_clips.mjs --check [names]      2 to 6 seconds each
 //   try one out without touching the files:  RAIDEN_DRAFT3=/abs/x.mjs before it (x.mjs is written like a file of clips3/ and wins over it)
 //   LOOK AT IT. In seconds and without a browser with fast3.mjs, which lies beside the working tree of the phase (its head says all its options):
 //     node fast3.mjs p3_pass out.jpg --t h1-8:h1+5:1 --cam fight --beside 25 --cols 7 --cell 360x210 --zoom 1.3      what he sees, with her 25 degrees beside the line, as the module places her; without --beside straight on
-//     --cam q (her body and all arms, from in front of her right), ql (from her left), side, top (the way of the blade), back; --trail n: the red line, the way of the point; --hang 1: with the arm of `hang`; look.sh = check and sheet in one
+//     --cam q (her body and all arms, from in front of her right), ql (from her left), side, top (the way of the blade), back; --trail n: the red line, the way of the point; look.sh = check and sheet in one
 //     The same out of the true models, slower: node tools/raiden/viewer/clip3.mjs <clip> <out.png> …          GUIDE.md beside fast3.mjs: how to work, the numbers of all poses, the traps
 //
 // ==== HOW A CLIP IS WRITTEN ====
@@ -55,7 +55,6 @@
 //         ['palm', {at, look, fingers, el, loose, fist}]   the open hand. at: the middle of the palm, look: where the palm looks, fingers: where they point (left out: on along the arm), el: the side of the elbow, loose: 1 = it
 //                    swings there, fist: 1 = the same place with the hand closed. AN OPEN HAND IS A SIGNAL: only the one that strikes is ever shown open
 //         ['hang', {at | side, fwd, d, el, back}]              limp from its root; it swings
-//         'cut'      from this tick on it falls into the water and stays there            'off'   it is not there
 //         Roots: a1 [-.12, 3.15, -.6], a2 [-.44, 2.17, -.6], a3 [.56, 2.38, -.6]. They reach 2.57, but are good only between 1.0 and 2.35; the wrist never nearer than .85.
 //   el_a1 el_a2 el_a3   a way for the elbow that wins over the solver; 'auto' gives it back
 //   hip   [turn, lean, tilt]   the pelvis, in degrees. turn: + = to her left, lean: + = bent to the player, tilt: + = to her left          chest [turn, lean, tilt]   AGAINST the hips: the two are added
@@ -74,12 +73,11 @@
 //   Walking in a loop:  feet: stride({v: [x, z] blocks a tick, duty: .56, lift: .12, l: [x, z, yaw], r: […], lands: {l: 0, r: .5}})
 //
 // BESIDE keys AND feet
-//   from: ['p3_pass', 'h5']   starts in the pose of another clip at that tick: sword, hands, feet, disc, swinging plait and all.  from: {a1: 'off'}: that black arm is gone from the start (the fading beats; her own left arm hangs: 'down')
+//   from: ['p3_pass', 'h5']   starts in the pose of another clip at that tick: sword, hands, feet, disc, swinging plait and all
 //   start: {channels}, in: […]                      it starts in this pose (also foot_l, foot_r: [x, z, yaw]), with these hands on the sword. wind('side', 'a3') is the wound-up pose of a blow, whole: start: {...wind('side', 'a3'), foot_l: […]}
-//   to: {channels}            ends there instead of at rest.  to: {a1: 'off'}: at the end that arm is gone
+//   to: {channels}            ends there instead of at rest
 //   parts: [{…}, {…}, …]      A CLIP IN WHICH SHE VANISHES: one part more than she vanishes. Every part is written like a clip of its own with the ticks of the whole clip, its own start, in, feet, keys; the first begins at rest, the last ends there.
 //                             The pose jumps 2 ticks before she is seen again, so that she comes in motion. While she is gone nothing is checked
-//   hang: {hand: 'a1', keys}  the arm (also 'l') that hangs down between `drop` and `back` when a round was blocked: the clip once more with these keys, and of it only that arm
 //   still: [[t0, t1]]         there time stands still, for the ropes too; what the clip would have done meanwhile it makes up for within the 2 ticks behind
 //   cuts: [t]                 between t - 1 and t the pose jumps                              blend: n   so many ticks lead from what is on the screen into the clip
 //   dig: [[t0, t1, depth]]    there the blade may go into the water (behind her own blow from the top it may by itself)
@@ -113,7 +111,7 @@
 //   step('h1', 'l', [x, z, yaw], {on: 2, long: 6, lift})   for `feet`: a step in the window of MOVES3 before the hit (or: that lands 2 before it and takes 6)
 //   So a whole row is:  feet: [step('h1', 'l', [.22, .22, 4]), step('h2', 'r', [-.28, .06, -4])],  keys: [give(4), cut('h1', 'high'), cut('h2', 'side'), home('end')]
 //
-// THE CHECK, clip by clip. Lines with a dot are numbers, the others are faults; behind a fault the worst tick and the run of ticks. What the rig does by itself (thrown swords, waves, bursts, what comes out of a vortex) is not looked at.
+// THE CHECK, clip by clip. Lines with a dot are numbers, the others are faults; behind a fault the worst tick and the run of ticks. What the rig does by itself (thrown swords, waves, bursts, what comes out of a vortex: kinds fly wave burst clap spear) is not looked at.
 //   a hit    the blade or the palm goes through the player's place (x .5, y .8 to 1.6, z 1.9 to 2.9) within half a tick and is fastest within one. First of a row: it creeps less than .6 from 7 to 5.5 before (from 6 behind a hiding place). In a row of up to 12 ticks: the
 //            point is never slower than .25. A palm stands still from 9 to 4.5 before
 //   a star   the blade or the palm is on the screen, not behind the avatar, not on edge, for a lens straight behind him and one 25 degrees to either side. In the 3 ticks after `show` (the sword comes out from behind the disc) only its place counts;
@@ -121,8 +119,8 @@
 //            while there is no sword (size.blade 0) nothing is looked at
 //   holding  the sword is in a hand, at a hit in that of the contract; a hand that does not reach; a wrist over 70 degrees
 //   touching the sword against her, the disc and the arms; the arms against her and each other; the floor
-//   speed    turns in a tick (TURNS): her body 36 degrees (40 in a row; her legs 55 while she is off the floor), her own arms 45 (58 in a row, 66 at a hit), black arms 40 (50, 58), the blade 45 (56, 66); the 5 ticks before `hide` and the 9 behind `show` are like a row; jumps; feet that slide. The throws (th1, th2) and the swing of p3_five count as
-//            blows here; what she jumps with `air` is no jump of her parts
+//   speed    turns in a tick (TURNS): her body 36 degrees (40 in a row; her legs 55 while she is off the floor), her own arms 45 (58 in a row, 66 at a hit), black arms 40 (50, 58), the blade 45 (56, 66); the 5 ticks before `hide` and the 9 behind `show` are like a row; jumps; feet that slide. The throws (th, th1, th2) and the thrusts into a vortex (g<i>, h<i> of the kind spear)
+//            count as blows here; what she jumps with `air` is no jump of her parts
 //   room     the point beyond its limit, anything nearer than 2 to the lens          ends   the first and the last pose, the seam of a loop
 //   At this tempo a touch, a bent wrist or a gap that is over within one tick is not seen: it counts from .10 (sword in her, a hand that does not reach), .15 (arms, and the sword in a black arm), 82 degrees on.
 import path from 'node:path';
@@ -194,13 +192,13 @@ const asWay = v => v.length === 2 ? way(...v) : unit(v), num = v => typeof v ===
 const freeze = (i, W, pole, F, Bk, m) => { const S = rootOf(i - 1), v = sub(W, S), d = len(v), u = unit(v), p = square(u, pole) || square(u, [0, 0, 1]); return {u, d: [d], p, f: unit(F), b: square(unit(F), Bk) || square(unit(F), [0, 1, 0]), m}; };
 function stateOf(i, v, disc) {
   const [nm, ch] = Array.isArray(v) ? v : typeof v === 'string' ? [v, {}] : ['palm', v], S = rootOf(i - 1), in_ = p => mul(qr(qc(disc.q), sub(p, disc.C)), 1 / K), dirIn = d => qr(qc(disc.q), d);
-  if (nm === 'lie' || nm === 'off') { const c = comma(i - 1); return freeze(i, c.W, sub(c.E, c.S), c.F, c.B, [1, 0, 0, 0]); }
+  if (nm === 'lie') { const c = comma(i - 1); return freeze(i, c.W, sub(c.E, c.S), c.F, c.B, [1, 0, 0, 0]); }
   if (nm === 'hang') { const root = onDisc(disc, S), at = ch.at || add(root, mul(unit([ch.side ?? [-.10, -.22, .22][i - 1], -1, ch.fwd ?? .45]), ch.d ?? 2.25)); at[1] = Math.max(at[1], .12); const u = unit(sub(at, root)); return freeze(i, in_(at), dirIn(ch.el ? asWay(ch.el) : [[-.4, 0, -1], [-1, .2, -.4], [1, .2, -.4]][i - 1]), dirIn(unit(add(u, [0, -.6, .1]))), dirIn(ch.back ? asWay(ch.back) : [0, .25, 1]), [0, 1, 0, 1]); }
   if (nm === 'road') { const root = onDisc(disc, S), {f, b, ...way_} = freeze(i, in_(ch.at), dirIn(ch.el ? asWay(ch.el) : [[-.6, .3, -.3], [-.7, -.7, -.2], [.7, -.7, -.2]][i - 1]), [0, 1, 0], [0, 0, 1], [0, 0, 0, 0]); return way_; }      // only a place of the wrist it passes, closed: the turn of the hand goes on from the key before to the key behind
   if (nm === 'palm') {                                                                      // at: the middle of the palm (blocks, frame of the clip), look: the way it looks, fingers: the way they point (without it: on along the arm)
     if (!ch.at) throw new Error('a palm wants a place {at: [x, y, z]}'); const root = onDisc(disc, S), look = asWay(ch.look || [0, 0]), u = unit(sub(ch.at, root)), F = square(look, ch.fingers ? asWay(ch.fingers) : u) || square(look, [0, 1, 0]), q = openQ(F, mul(look, -1)), W = sub(ch.at, qr(q, PALM));
     return freeze(i, in_(W), dirIn(ch.el ? asWay(ch.el) : [[-.6, .3, -.3], [-.7, -.7, -.2], [.7, -.7, -.2]][i - 1]), dirIn(F), dirIn(mul(look, -1)), [0, ch.loose ?? 0, ch.fist ? 0 : 1, 1]); }
-  throw new Error(`a${i} has no state "${nm}" (lie road palm hang cut off)`);
+  throw new Error(`a${i} has no state "${nm}" (lie road palm hang)`);
 }
 const SUB = ['u', 'd', 'p', 'f', 'b', 'm'];
 const sph = (S, a, b, w) => { if (w <= 0) return a; if (w >= 1) return b; const x = sub(a, S), y = sub(b, S), p = len(x), q = len(y); return add(S, mul(slerp(mul(x, 1 / p), mul(y, 1 / q), w), lerp(p, q, w))); };      // from one place of a hand to another: round the shoulder, never through it
@@ -211,12 +209,11 @@ function make(name, def) {
   const [t0_, t1_] = def.span || [0, N], stays = t1_ < N, AWAY = awayOf(name);
   // the keys in the order of time; helpers may be functions of the clip
   const ctx = {name, N, at, events: c.events, hits, from: src, away: AWAY, blows: {}}, list = []; for (const k of (def.keys || []).flat(1)) if (typeof k === 'function') k.note?.(ctx); const spread = L => { for (const k of L) if (typeof k === 'function') spread(k(ctx)); else if (k) list.push(k); }; spread(def.keys || []);
-  const ops = new Map(), edges = [], grips = [], falls = {}, gone = {}, leads = {...LEAD, ...(def.lead || {})}, feet = []; let nr = 0; const N0 = REST;
+  const ops = new Map(), edges = [], grips = [], leads = {...LEAD, ...(def.lead || {})}, feet = []; let nr = 0; const N0 = REST;
   for (const [tk, ch, o = {}] of list) { const T = at(tk); for (const [k0, v0] of Object.entries(ch)) {
     let k = k0, v = v0; if (k === 'free_r' || k === 'free_l') k = k.slice(-1);
     if (k === 'edge') { edges.push([T, v, o.low, o.quick]); continue; } if (k === 'in') { grips.push({t: T, v: typeof v === 'string' ? [v] : v, off: o.off ?? 1, n: nr++, low: o.low}); continue; } if (k === 'step') { feet.push(v); continue; }
     if (!(k in REST) && !EXTRA.test(k) || k.startsWith('foot')) throw new Error(`${name} @${tk}: no channel "${k}"`);
-    if (isBlack(k) && v === 'cut') { falls[k] = T; continue; } if (isBlack(k) && v === 'off') { gone[k] = T; v = 'lie'; }
     const ld = typeof o.lead === 'number' ? (k in LEAD ? o.lead : 0) : o.lead?.[k] ?? leads[k] ?? 0, t = per && T === 0 ? 0 : Math.max(per ? 0 : t0_ + .5, T - ld), L = ops.get(k) || ops.set(k, []).get(k); L.push({t, T, v, o, n: nr++}); } if (o.snap && ch.dir && !ch.edge) edges.push([T, 'cut', o.low]); }
   // two keys of one channel closer than .45 of a tick: the later one of the list wins, but every key wins over a low one
   for (const L of ops.values()) { L.sort((a, b) => a.t - b.t || a.n - b.n); for (let i = 0; i + 1 < L.length; i++) if (L[i + 1].t - L[i].t < .45) { const a = L[i], b = L[i + 1], drop = !!a.o.low === !!b.o.low ? (a.n > b.n ? i + 1 : i) : a.o.low ? i : i + 1; L.splice(drop, 1); i--; } }
@@ -239,10 +236,9 @@ function make(name, def) {
     else if (T.length > 1 || JSON.stringify(first) !== JSON.stringify(last)) { while (T.length > 1 && T[T.length - 1] >= N - .4) { T.pop(); V.pop(); } F.length = T.length; T.push(N); V.push(last); F.push({}); }
     return (isWay(r) ? ways : numbers)(T, V, F, per);
   }
-  const C = {}, start = {...(def.from && !src ? def.from : {}), ...(def.start || {})}, end = def.to || {}, endFree = stays || Object.values(end).some(v => v !== 'off'), ex0 = k => k.startsWith('size') ? [1, 1, 1] : [0, 0, 0], conv0 = k => k === 'dir' ? asWay : k.startsWith('size') ? v => typeof v === 'number' ? [v, v, v] : v : num;
+  const C = {}, start = def.start || {}, end = def.to || {}, endFree = stays || Object.keys(end).length > 0, ex0 = k => k.startsWith('size') ? [1, 1, 1] : [0, 0, 0], conv0 = k => k === 'dir' ? asWay : k.startsWith('size') ? v => typeof v === 'number' ? [v, v, v] : v : num;
   const build = k => { const f = conv0(k), rest = k in REST ? f(REST[k]) : ex0(k); C[k] = row(k, k, k in start ? f(start[k]) : src?.m.C[k] ? src.m.C[k](src.t) : rest, k in end ? f(end[k]) : rest, f); };
   for (const k of new Set([...Object.keys(REST), ...ops.keys(), ...Object.keys(start).filter(k => EXTRA.test(k)), ...(src ? Object.keys(src.m.C).filter(k => EXTRA.test(k)) : [])])) if (!isBlack(k) && !isOwn(k) && !k.startsWith('foot') && !k.startsWith('el_a')) build(k);
-  for (const k of BLACK) if (start[k] === 'off' || src && ((src.m.gone[k] ?? 1e9) <= src.t || (src.m.falls[k] ?? 1e9) <= src.t)) gone[k] = 0;
   // her own hands: a place in the frame of her chest (or of the clip: {clip: [x, y, z]}), and the way of the elbow
   for (const k of OWN) { const get = (v, x) => { const c = v && !Array.isArray(v) && typeof v === 'object' && v.clip; return x === 'c' ? [c ? 1 : 0] : x === 'q' ? c ? mul(c, 1 / K) : undefined : c ? x === 'e' ? v.el || [0, 0, 0] : undefined : v && typeof v === 'object' && !Array.isArray(v) ? x === 'p' ? v.at : v.el || [0, 0, 0] : placeOf(k, v)[x === 'p' ? 0 : 1]; };
     for (const x of ['p', 'e', 'c', 'q']) { const L = ops.get(k) || [], some = L.map(o => o.v === KEEP ? undefined : get(o.v, x)).find(v => v !== undefined), a = k in start ? get(start[k], x) : src ? src.m.C[`${k}#${x}`](src.t) : get('down', x), z = get(k in end ? end[k] : 'down', x); C[`${k}#${x}`] = row(`${k}#${x}`, k, a ?? some ?? [0, 1, .3], z ?? some ?? [0, 1, .3], v => get(v, x)); } }
@@ -312,7 +308,7 @@ function make(name, def) {
   const breath = Math.max(1, Math.round(N / 56)), sinB = (t, k) => Math.sin((breath * t / N + k) * 2 * Math.PI), RB = [0, -.12, -.25];
   const ARM = {};
   BLACK.forEach((k, i) => {
-    const has = ops.has(k) || k in start || src || k in end, memo = new Map(), get = (v, t) => { const id = JSON.stringify(v) + t; if (!memo.has(id)) memo.set(id, stateOf(i + 1, v, disc(t))); return memo.get(id); }, now = gone[k] === 0 ? null : src?.m.armNow(k, src.t);
+    const has = ops.has(k) || k in start || src || k in end, memo = new Map(), get = (v, t) => { const id = JSON.stringify(v) + t; if (!memo.has(id)) memo.set(id, stateOf(i + 1, v, disc(t))); return memo.get(id); }, now = src?.m.armNow(k, src.t);
     for (const x of SUB) { const a = k in start ? get(start[k], 0)[x] : now ? now[x] : get('lie', 0)[x], z = get(k in end ? end[k] : 'lie', N)[x]; C[`${k}#${x}`] = has ? row(`${k}#${x}`, k, a, z, (v, t) => get(v, t)[x]) : () => a; }
     if (ops.has('el_' + k) || 'el_' + k in start) { const L = ops.get('el_' + k) || [], v = x => x === 'auto' ? [0, 0, 0] : asWay(x); C['el_' + k] = row('el_' + k, 'el_' + k, v(start['el_' + k] || 'auto'), v(end['el_' + k] || 'auto'), v); } else C['el_' + k] = () => [0, 0, 0];
     // without the sword, in the frame of the clip
@@ -368,7 +364,7 @@ function make(name, def) {
   const turnCost = (u, p, q) => { const x = square(u, p); if (!x) return 0; const a = Math.acos(clamp(dot(x, q), -1, 1)) / D; return (a / 14) ** 2 * 1.6 + (Math.max(0, a - 24) / 4) ** 2; };
   const order = BLACK.slice().sort((a, b) => HOLD[b].reduce((s, g) => s + g.t1 - g.t0, 0) - HOLD[a].reduce((s, g) => s + g.t1 - g.t0, 0));
   for (const k of order) {
-    const A = ARM[k], i = A.i; if (gone[k] === 0) { continue; }
+    const A = ARM[k], i = A.i;
     // a. the turn of the fist, hold by hold
     for (const g of HOLD[k]) { if (typeof g.f === 'number' && g.fixed !== false && per) { const v = g.f; g.f = () => v; continue; }
       const f0 = typeof g.f === 'number' ? g.f : null, a = Math.ceil(Math.max(t0_, g.t0)), b = Math.floor(Math.min(t1_, g.t1)), rows = [], isEnd = !per && !stays && b >= N; if (a > b) { g.f = () => f0 ?? 0; continue; }
@@ -394,11 +390,6 @@ function make(name, def) {
   }
   const poleAt = (k, t) => ARM[k].at(t).p, armNow = (k, t) => { const r = ARM[k].at(t), d = disc(t), b = v => qr(qc(d.q), v), q = r.pl.on ? opened(k, r.pl.q) : r.pl.q0 ?? r.pl.q; return {u: b(r.u), d: [len(sub(r.W, r.S)) / K], p: b(r.p), f: b(qr(q, [0, -1, 0])), b: b(qr(q, [0, 0, 1])), m: [r.pl.lie ?? 0, r.pl.loose ?? 0, r.pl.flat ?? 0, r.pl.told ?? 0]}; };
 
-  // ---- an arm that is cut off: three points on strings, they fall and lie in the water ----
-  const FALL = {}; for (const [k, T] of Object.entries(falls)) { const A = ARM[k], a = A.at(T), b = A.at(Math.max(0, T - 1)), H = add(a.W, mul(a.f, .45)); let P = [a.S, a.E, a.W, H].map(p => p.slice()), O = [b.S, b.E, b.W, add(b.W, mul(b.f, .45))].map((p, i) => add(lerp3(P[i], p, .6), [0, 0, -.02])); const Lg = [LU, LF, .45], R = [.24, .15, .10, .05], out = [P.map(p => p.slice())];
-    for (let j = 0; j < (N - T) * Q; j++) { const h2 = .03 / Q / Q; P = P.map((p, i) => { const w = p[1] <= R[i] + .003 ? .80 : .992, v = mul(sub(p, O[i]), w); O[i] = p; return add(add(p, v), [0, -h2, 0]); }); for (let r = 0; r < 12; r++) { for (let i = 0; i < 3; i++) { const d = sub(P[i + 1], P[i]), l = len(d), e = mul(d, (l - Lg[i]) / l / 2); P[i] = add(P[i], e); P[i + 1] = sub(P[i + 1], e); } P.forEach((p, i) => { p[1] = Math.max(p[1], R[i]); }); } out.push(P.map(p => p.slice())); }
-    FALL[k] = {T, n: a.n, at: t => { const x = clamp((t - T) * Q, 0, out.length - 1), i = Math.min(out.length - 2, Math.floor(x)); return out[Math.max(0, i)].map((p, j) => lerp3(p, out[Math.min(out.length - 1, i + 1)][j], x - i)); }}; }
-
   // ---- her own hands: on the handle, on the way to it, or without an order: then a hand drifts behind her body, late and soft ----
   const OWNH = {};
   for (const h of OWN) {
@@ -419,11 +410,11 @@ function make(name, def) {
   let quiet = null; const rope = t => { const [a, b, u] = between(ropes(), t), k = endFree ? 0 : near(t); if (k > 0 && !quiet) quiet = get('p3_idle').rope(0); return Object.fromEntries(NH.map(m => { const v = unit(add(mul(a[m], 1 - u), mul(b[m], u))); return [m, k > 0 ? slerp(v, quiet[m], k) : v]; })); };
 
   // ---- the shape of every black hand. White fingers that are spread are seen from far away and mean that this hand will strike: so an empty hand is a fist, on its way and at her right beside the disc, where a3 waits without the sword. Open are only the hand that strikes (palm), a1 and a2 as they lie on the disc (that is her outline at rest), and a hand that hangs limp ----
-  const FORM = {}; for (const k of BLACK) { const A = ARM[k], L = [], on = []; for (let t = 0; t <= N; t++) { if (gone[k] === 0 || falls[k] <= t) { L.push('rest'); continue; } const pl = A.place(t, A.turnOf); on[t] = pl.on; L.push(pl.on ? 'grip' : pl.flat > .5 ? 'palm' : pl.loose > .5 || k !== 'a3' && pl.lie > .6 ? 'rest' : 'grip'); }
+  const FORM = {}; for (const k of BLACK) { const A = ARM[k], L = [], on = []; for (let t = 0; t <= N; t++) { const pl = A.place(t, A.turnOf); on[t] = pl.on; L.push(pl.on ? 'grip' : pl.flat > .5 ? 'palm' : pl.loose > .5 || k !== 'a3' && pl.lie > .6 ? 'rest' : 'grip'); }
     // a fist that would be over within 2 ticks is left out, the hand goes straight into the next shape
     for (let a = 1, b; a <= N; a = b) { b = a; while (b <= N && L[b] === L[a]) b++; if (L[a] === 'grip' && b <= N && b - a < 3 && !on.slice(a, b).some(x => x)) L.fill(L[b], a, b); }
     // it opens and closes only while the wrist does more than .10 a tick: a change while it is slow comes at the next tick, or the last, at which it is not. An open palm is never made longer by it: it is a signal
-    const mv = t => gone[k] === 0 ? 0 : len(sub(A.place(t - 1, A.turnOf).W, A.place(t, A.turnOf).W));
+    const mv = t => len(sub(A.place(t - 1, A.turnOf).W, A.place(t, A.turnOf).W));
     for (let t = 1; t <= N; t++) { const a = L[t - 1], b = L[t]; if (a === b || mv(t) >= .10) continue; let later = a !== 'palm', sooner = b !== 'palm';
       for (let d = 1; later || sooner; d++) { later &&= L[t + d] === b; if (later && mv(t + d) >= .10) { L.fill(a, t, t + d); break; } sooner &&= t > d && L[t - d] === a && !on[t - d]; if (sooner && mv(t - d) >= .10) { L.fill(b, t - d, t); break; } } } FORM[k] = L; }
   // `still`: between these ticks time stands still, for her, the ropes and all hands; what the clip would have done meanwhile is made up for within the 2 ticks behind it
@@ -435,19 +426,18 @@ function make(name, def) {
     t = calm(wrap(t)); const p = pose(t), b = chestAt(t), hr = OWNH.r.at(t), hl = OWNH.l.at(t), ew = h => add(p['el_' + h], C[`${h}#e`](t)), {parts: o, info: I} = herBody({...p, el_r: ew('r'), el_l: ew('l'), hang: rope(t)}, {r: hr.p, l: hl.p, M: b.M, q: b.q}); delete o.spear;
     for (const q of Object.values(o)) { q.t = mul(q.t, K); q.s = [K, K, K]; } for (const h of OWN) o['so_' + h] = {...o['arm_' + h]};
     const d = disc(t), sw = sword(t); Object.assign(o, discParts(d, gapAt(t))); o.blade = {t: sw.G, q: swordQ(sw.Y, sw.Z), s: [K, K, K]}; I.arms = {}; I.sword = sw; I.disc = d; I.own = {r: hr, l: hl};
-    for (const k of BLACK) { const i = ARM[k].i; if (gone[k] !== undefined && t >= gone[k]) { const c = comma(i), S = onDisc(d, c.S), z = {t: S, q: d.q, s: [0, 0, 0]}; Object.assign(o, {[`pa${i + 1}_up`]: z, [`pa${i + 1}_fo`]: z, [`pa${i + 1}_ha`]: z}); continue; }
-      if (FALL[k] && t >= FALL[k].T) { const [S, E, W, H] = FALL[k].at(t), up = len(cross(sub(E, S), sub(W, E))) > .05 ? unit(cross(sub(E, S), sub(W, E))) : [0, 1, 0], c = {S, E, W, n: Math.abs(up[1]) > .2 ? mul(up, Math.sign(up[1])) : up}; Object.assign(o, armParts(i, c, {t: W, q: openQ(unit(sub(H, W)), [0, 1, 0])})); continue; }
+    for (const k of BLACK) { const i = ARM[k].i;
       const c = ARM[k].at(t), pl = c.pl, near0 = k === 'a3' ? 1 - smooth(.02, .5, len(sub(c.W, REST_W))) : 0, tw = near0 * (pl.on ? 1 : 0); c.wrist = pl.into ? wrist(c, pl.into) : 0; I.arms[k] = c; Object.assign(o, armParts(i, c, pl.on ? {t: pl.W, q: opened(k, pl.q)} : {t: c.W, q: pl.q}, 1, tw)); }
     for (const k of extras) { const [, w, n0] = EXTRA.exec(k), v = C[k](t), x = o[n0]; if (!x) throw new Error(`${name}: no part "${n0}"`); if (w === 'size') x.s = x.s.map((a, j) => a * v[j]); if (w === 'move') x.t = add(x.t, v); if (w === 'turn') x.q = qm(discQ([v[0], v[1], v[2]]), x.q); }
     return {parts: Object.fromEntries(API3.parts.map(n => [n, o[n]])), info: I}; };
-  const self = {name, digs, len: N, loop: c.loop, events: c.events, hits, ...(def.todo ? {todo: true} : {}), cuts: (def.cuts || []).map(at), ...(def.blend === undefined ? {} : {blend: def.blend}), sample: t => solvedAt(t).parts, items, solved: solvedAt, state, C, foot, sword, disc, holding, HOLD, ARM, OWNH, BODY, chestAt, poleAt, armNow, discX: X, discV: VV, aside, yielded, away: t => AWAY.some(([a, b]) => t > a + 1e-6 && t < b - 1e-6), most: L => L.reduce(([m, w], x, i) => { const l = Math.hypot(...x); return l > m ? [l, i / Q] : [m, w]; }, [0, 0]), ASIDE, YIELD, rope, steps, def, falls, gone, wrap, ropeState: t => { ropes(); return structuredClone(swingEnd[Math.round(t * Q)]); }};
-  // a hand that hangs down only sometimes (`hang` of the contract): the same clip once more with these keys, and of it this one arm. The rig lays it over the clip where it wants it
-  if (def.hang) { const {hand, keys, from = 'drop', to = 'back'} = def.hang; let m = null; self.hang = {hand, from: at(from), to: at(to), parts: isBlack(hand) ? ['up', 'fo', 'ha'].map(x => `p${hand}_${x}`) : ['arm_' + hand, 'fore_' + hand, 'so_' + hand], get clip() { return m ||= make(name, {...def, hang: undefined, keys: [...def.keys, ...keys]}); }, sample(t) { const o = this.clip.sample(t); return Object.fromEntries(this.parts.map(n => [n, o[n]])); }}; }
+  const self = {name, digs, len: N, loop: c.loop, events: c.events, hits, ...(def.todo ? {todo: true} : {}), cuts: (def.cuts || []).map(at), ...(def.blend === undefined ? {} : {blend: def.blend}), sample: t => solvedAt(t).parts, items, solved: solvedAt, state, C, foot, sword, disc, holding, HOLD, ARM, OWNH, BODY, chestAt, poleAt, armNow, discX: X, discV: VV, aside, yielded, away: t => AWAY.some(([a, b]) => t > a + 1e-6 && t < b - 1e-6), most: L => L.reduce(([m, w], x, i) => { const l = Math.hypot(...x); return l > m ? [l, i / Q] : [m, w]; }, [0, 0]), ASIDE, YIELD, rope, steps, def, wrap, ropeState: t => { ropes(); return structuredClone(swingEnd[Math.round(t * Q)]); }};
   return self;
 }
 const awayOf = n => (API3.gone?.[n] || []).map(p => p.map(e => SRC.clips[n].events[e]));
-// how far from her he stands (FAR3 of the contract); in p3_throw she is right before him from the first and from the third appearance on
-export const distOf = (n, t) => { const e = API3.clips[n]?.events || {}; return n === 'p3_throw' && (t >= e.a1 && t <= e.b2 || t >= e.a3) ? API3.d : API3.far[n] ?? API3.d; };
+// how far from her he stands (FAR3 of the contract); in p3_throw she is right before him from the first and from the third appearance on, in p3_gate from the one she makes
+// which black hand thrusts at the tick t of a clip with spears: all g<i> and h<i> in one row, the hands in turn (THRUST_BY of the contract)
+const BY3 = ['a3', 'a2', 'a1'], THRUST_BY = (n, t) => BY3[Object.entries(API3.clips[n].events).filter(([e]) => /^[gh]\d$/.test(e)).map(([, x]) => x).sort((a, b) => a - b).indexOf(t) % 3];
+export const distOf = (n, t) => { const e = API3.clips[n]?.events || {}; return n === 'p3_throw' && (t >= e.a1 && t <= e.b2 || t >= e.a3) || n === 'p3_gate' && t >= e.a1 ? API3.d : API3.far[n] ?? API3.d; };
 // and so how far the point may go: 1.5 behind his breast (his lens stands 3.5 behind it), 4 before her where he is far away. p3_star runs past him: there it stays with the first
 const reachOf = (n, t) => n === 'p3_star' ? 3.86 : Math.min(6.35, distOf(n, t) + 1.46);
 // A clip in which she vanishes: every part is a clip of its own over the whole length (its own keys, feet, `from`, `in`); the pose jumps from one to the next two ticks before she is seen again, so that she is in motion when she comes
@@ -604,7 +594,8 @@ export const home = (tick, n = 12, o = {}) => ctx => { const t = ctx.at(tick), e
 export const step = (ev, foot, to, o = {}) => ctx => { const h = ctx.at(ev), w = (SRC.moves[ctx.name] || []).filter(([, b]) => b < h && b >= h - 4).pop() || [h - 7, h - 1], b = o.on === undefined ? w[1] : h - o.on, a = o.long === undefined ? Math.max(w[0], b - 6) : b - o.long; return [[foot, a, b, to, {lift: o.lift ?? .10, ...o}]]; };
 
 // ---- all clips ------------------------------------------------------------------------------------------------------------------------------------------------------
-export const KIT3 = {cut, wind, palm, dive, give, UNDER, OVER, WAIT, VORTEX, home, rest, step, stride, mirror, tickOf, way, angles, REST, STEP, add, sub, mul, unit, lerp3, lerp, clamp, smooth};
+// contract(name): {len, events, …} of a clip, for what is shared by several clips
+export const KIT3 = {contract: n => API3.clips[n], cut, wind, palm, dive, give, UNDER, OVER, WAIT, VORTEX, home, rest, step, stride, mirror, tickOf, way, angles, REST, STEP, add, sub, mul, unit, lerp3, lerp, clamp, smooth};
 const defs = {}, DIR3 = path.join(HERE, 'clips3');
 if (existsSync(DIR3)) for (const f of readdirSync(DIR3).filter(f => f.endsWith('.mjs')).sort()) { const m = await import(pathToFileURL(path.join(DIR3, f)).href); for (const [n, d] of Object.entries(m.default(KIT3))) { if (!API3.clips[n]) throw new Error(`clips3/${f}: the contract has no clip "${n}"`); if (defs[n]) throw new Error(`clips3/${f}: "${n}" is written twice`); defs[n] = d; } }
 if (process.env.RAIDEN_DRAFT3) Object.assign(defs, (await import(pathToFileURL(path.resolve(process.env.RAIDEN_DRAFT3)).href)).default(KIT3));
@@ -655,24 +646,22 @@ export function check(name) {
   const c = get(name), N = c.len, def = c.def, out = [], info = [], runs = new Map(), stars = Object.entries(seenAt(API3, name, CLK[name])).filter(([k]) => /^[sv]\d$/.test(k)), mv = API3.moves[name] && rows(API3.moves[name], CLK[name]), from = API3.open_of[name] || (name === 'p3_caught' ? 'p3_catch' : null), okay = (def.ok || []).map(([a, b, ...w]) => [tickOf(name, a), tickOf(name, b), w]);
   const say = (t, w, v, x = '') => { if (okay.some(([a, b, L]) => t >= a && t <= b && L.some(k => w.includes(k)))) return; const L = runs.get(w) || runs.set(w, []).get(w), r = L[L.length - 1]; if (r && t - r.b <= 1.01) { r.b = t; if (v > r.v) Object.assign(r, {v, at: t, x}); } else L.push({a: t, b: t, at: t, v, x}); };
   // what the blade or a hand of this clip strikes. The hits of the vortices, waves, bursts and thrown swords are made by the rig: nothing of them is seen here. While she is gone (away) nothing is
-  const blows = c.hits.filter(h => !/^(fly|wave|burst|clap)$/.test(h.kind) && !name.startsWith('p3_rift') && !def.free?.includes(h.e)), before = h => { const p = c.hits[c.hits.indexOf(h) - 1]; return p && h.t - p.t <= 20 && ![...Array(h.t - p.t)].some((_, i) => c.away(p.t + i + .5)) ? p : null; }, {hide: hid0 = 1e9, show: hid1 = -99} = c.events, hidden = t => t >= hid0 && t < hid1, inRow = t => t > hid0 - 6 && t < hid0 + 1 || t > hid1 - 1 && t < hid1 + 9 || blows.some(h => { const p = before(h); return p && h.t - p.t <= 14 && t > p.t - 1 && t < h.t + 3; });
-  const near = new Set(c.hits.flatMap(h => [-1.5, -.5, .5, 1.5].map(d => h.t + d))), S = []; for (let t = 0; t <= N; t += .5) if ((t % 1 === 0 || near.has(t)) && !c.away(t)) S.push({...c.solved(t), t, clip: c.of ? c.of(t) : c}); const H = new Map(S.map(s => [s.t, s])), dig = c.digs, gone = k => c.gone[k] ?? c.falls[k] ?? 1e9;
-  for (const s of S) { const d = dig.reduce((m, [a, b, x]) => s.t >= a && s.t <= b ? Math.max(m, x) : m, 0); for (const k of BLACK) if (s.t >= gone(k)) delete s.info.arms[k]; for (const [w, v, x] of inspect(s, {dig: d})) if (!hidden(s.t) || w !== 'sword in no hand') say(s.t, w, v, x); if (hidden(s.t)) for (const g of [0, 25, -25]) { const m = looksOut(s, g); if (m > .06) say(s.t, `the blade looks out from behind the disc${g ? ` with her 25 to the ${g > 0 ? 'right' : 'left'}` : ''}`, m); } const st = c.state(s.t); if (Math.hypot(...st.pos) > .62 && !def.far) say(s.t, 'body away from its place', Math.hypot(...st.pos)); }
-  // the hand that hangs down only sometimes: only its own arm, and only while the rig can show it
-  if (c.hang) { const h = c.hang, m = h.clip; for (let t = Math.ceil(h.from); t <= h.to; t++) for (const [w, v, x] of inspect({...m.solved(t), t, clip: m})) if (w.startsWith(h.hand + ' ') || w.startsWith(h.hand + "'")) say(t, 'hang: ' + w, v, x); }
+  const blows = c.hits.filter(h => !/^(fly|wave|burst|clap|spear)$/.test(h.kind) && !name.startsWith('p3_rift') && !def.free?.includes(h.e)), before = h => { const p = c.hits[c.hits.indexOf(h) - 1]; return p && h.t - p.t <= 20 && ![...Array(h.t - p.t)].some((_, i) => c.away(p.t + i + .5)) ? p : null; }, {hide: hid0 = 1e9, show: hid1 = -99} = c.events, hidden = t => t >= hid0 && t < hid1, inRow = t => t > hid0 - 6 && t < hid0 + 1 || t > hid1 - 1 && t < hid1 + 9 || blows.some(h => { const p = before(h); return p && h.t - p.t <= 14 && t > p.t - 1 && t < h.t + 3; });
+  const near = new Set(c.hits.flatMap(h => [-1.5, -.5, .5, 1.5].map(d => h.t + d))), S = []; for (let t = 0; t <= N; t += .5) if ((t % 1 === 0 || near.has(t)) && !c.away(t)) S.push({...c.solved(t), t, clip: c.of ? c.of(t) : c}); const H = new Map(S.map(s => [s.t, s])), dig = c.digs;
+  for (const s of S) { const d = dig.reduce((m, [a, b, x]) => s.t >= a && s.t <= b ? Math.max(m, x) : m, 0); for (const [w, v, x] of inspect(s, {dig: d})) if (!hidden(s.t) || w !== 'sword in no hand') say(s.t, w, v, x); if (hidden(s.t)) for (const g of [0, 25, -25]) { const m = looksOut(s, g); if (m > .06) say(s.t, `the blade looks out from behind the disc${g ? ` with her 25 to the ${g > 0 ? 'right' : 'left'}` : ''}`, m); } const st = c.state(s.t); if (Math.hypot(...st.pos) > .62 && !def.far) say(s.t, 'body away from its place', Math.hypot(...st.pos)); }
   // feet
   for (const n of OWN) for (let i = 0; i + 1 < S.length; i++) { const a = c.state(S[i].t), b = c.state(S[i + 1].t), dt = S[i + 1].t - S[i].t; if (!a.down[n] || !b.down[n] || dt > 1 || c.cuts.some(x => x > S[i].t && x <= S[i + 1].t)) continue; const v = def.feet?.stride ? def.feet.v : [0, 0], fa = a['foot_' + n], fb = b['foot_' + n], m = Math.hypot(fb[0] - fa[0] + v[0] * dt, fb[2] - fa[2] + v[1] * dt); if (m > .005) say(S[i].t, `${n === 'l' ? 'left' : 'right'} foot slides`, m);
     const low = Math.min(...F3.soleCorners(Object.fromEntries([['shin_' + n, {t: mul(S[i].parts['shin_' + n].t, 1 / K), q: S[i].parts['shin_' + n].q}]]), n).map(p => p[1])); if (low > .012 + a.air) say(S[i].t, `${n === 'l' ? 'left' : 'right'} foot above the floor`, low); }
   const last = c.hits.length ? c.hits[c.hits.length - 1].t + 4 : 0; if (mv) { for (const s of c.steps) if (s.t0 < last && !mv.some(([a, b]) => s.t0 >= a - .01 && s.t1 <= b + .01)) out.push(`step ${s.foot} ${s.t0}..${s.t1} outside MOVES3`); for (const [a, b] of mv) if (!def.feet?.stride && !c.steps.some(s => s.t0 >= a - .01 && s.t1 <= b + .01)) out.push(`no step in the move ${a}..${b}`); }
-  // turns and jumps from tick to tick. The throws of p3_throw and the swing of p3_five are blows like the others, though what touches him comes later
-  const strokes = [...c.hits, ...['th1', 'th2', 'swing'].filter(e => c.events[e] !== undefined).map(e => ({t: c.events[e], by: 'r', kind: 'stroke'}))];
+  // turns and jumps from tick to tick. The throws and the thrusts into the vortices are blows like the others, though what touches him comes from elsewhere
+  const strokes = [...c.hits, ...['th', 'th1', 'th2'].filter(e => c.events[e] !== undefined).map(e => ({t: c.events[e], by: 'r', kind: 'stroke'})), ...Object.entries(c.events).filter(([e]) => /^g\d$/.test(e)).map(([, t]) => ({t, kind: 'spear'}))].map(h => h.kind === 'spear' ? {...h, by: THRUST_BY(name, h.t)} : h);
   for (let t = 0; t < N; t++) { if (!H.has(t) || !H.has(t + 1) || c.cuts.some(x => x > t && x <= t + 1)) continue; const q = strokes.reduce((m, h) => Math.abs(t + .5 - h.t) < Math.abs(t + .5 - m.t) ? h : m, {t: -99}), d = Math.abs(t + .5 - q.t), row = inRow(t + .5), rise = u => u < 0 ? 0 : c.state(u + 1).air - c.state(u).air;      // the way she goes up and down with her whole body is no jump; the disc and its arms come up to 2 ticks after her
-    for (const n of API3.parts) { const a = H.get(t).parts[n], b = H.get(t + 1).parts[n]; if (!a || /^(braid|tl_|so_)/.test(n) || !seen(a) || !seen(b) || n === 'blade' && hidden(t)) continue; const k = /^pa(\d)/.exec(n), e = k && n.endsWith('ha') ? Math.max(.6 * qangle(a.q, b.q), Math.acos(clamp(dot(qr(a.q, [0, -1, 0]), qr(b.q, [0, -1, 0])), -1, 1)) / D) : qangle(a.q, b.q), m = Math.min(...(k || /^(disc|yoke)/.test(n) ? [0, 1, 2] : [0]).map(j => len(add(sub(a.t, b.t), [0, rise(t - j), 0])))); if (k && t + 1 >= gone('a' + k[1])) continue;
+    for (const n of API3.parts) { const a = H.get(t).parts[n], b = H.get(t + 1).parts[n]; if (!a || /^(braid|tl_|so_)/.test(n) || !seen(a) || !seen(b) || n === 'blade' && hidden(t)) continue; const k = /^pa(\d)/.exec(n), e = k && n.endsWith('ha') ? Math.max(.6 * qangle(a.q, b.q), Math.acos(clamp(dot(qr(a.q, [0, -1, 0]), qr(b.q, [0, -1, 0])), -1, 1)) / D) : qangle(a.q, b.q), m = Math.min(...(k || /^(disc|yoke)/.test(n) ? [0, 1, 2] : [0]).map(j => len(add(sub(a.t, b.t), [0, rise(t - j), 0])))); 
       if (e > TURNS(n, d, row, k && q.by === 'a' + k[1] || q.by === n.slice(-1), Math.max(c.state(t).air, c.state(t + 1).air) > .01)) say(t + 1, `${n} turns`, e); if (m > (n === 'blade' ? row || d <= 2 ? 1.3 : 1.1 : /^pa/.test(n) ? q.kind === 'palm' && d < 3 ? 1.6 : row ? 1.3 : 1.12 : .46)) say(t + 1, `${n} jumps`, m); } }
   for (const k of ['pa1_ha', 'pa2_ha', 'pa3_ha']) for (let t = 0; t < N; t++) { const a = c.items(t)[k], b = c.items(t + 1)[k]; if (a !== b && H.has(t) && H.has(t + 1) && seen(H.get(t).parts[k]) && len(sub(H.get(t).parts[k].t, H.get(t + 1).parts[k].t)) < .095) say(t + 1, `${k} changes its shape while it is slow`, len(sub(H.get(t).parts[k].t, H.get(t + 1).parts[k].t))); }
   // the ends
-  const G = get('p3_idle').sample(0), off = (o, q) => API3.parts.reduce((m, n) => { const k = 'a' + /^pa(\d)|$/.exec(n)[1], d = c.gone[k] !== undefined || c.falls[k] !== undefined ? 0 : Math.abs(o[n].s[0] - q[n].s[0]) > .5 ? 9 : len(sub(o[n].t, q[n].t)) + qangle(o[n].q, q[n].q) * .01; return d > m[0] ? [d, n] : m; }, [0, '']), ends = (w, [e, n], m = .02) => { if (e > m) out.push(`${w}: ${n} is off by ${f2(e)}`); };
-  if (c.loop) ends('the loop does not close', off(H.get(0).parts, H.get(N).parts), .01); else { const own = {...(Array.isArray(def.from) ? {} : def.from), ...def.start}; if (!Object.values(own).some(v => v !== 'off')) ends('the first pose', Array.isArray(def.from) ? off(H.get(0).parts, get(def.from[0]).sample(tickOf(...def.from))) : off(H.get(0).parts, G)); if (from && !Array.isArray(def.from)) out.push(`it does not begin in a pose of ${from} (from: ['${from}', tick])`); if (!def.last && !(def.to && Object.values(def.to).some(v => v !== 'off'))) ends('the last pose', off(H.get(N).parts, G)); }
+  const G = get('p3_idle').sample(0), off = (o, q) => API3.parts.reduce((m, n) => { const d = Math.abs(o[n].s[0] - q[n].s[0]) > .5 ? 9 : len(sub(o[n].t, q[n].t)) + qangle(o[n].q, q[n].q) * .01; return d > m[0] ? [d, n] : m; }, [0, '']), ends = (w, [e, n], m = .02) => { if (e > m) out.push(`${w}: ${n} is off by ${f2(e)}`); };
+  if (c.loop) ends('the loop does not close', off(H.get(0).parts, H.get(N).parts), .01); else { if (!Object.keys(def.start || {}).length) ends('the first pose', Array.isArray(def.from) ? off(H.get(0).parts, get(def.from[0]).sample(tickOf(...def.from))) : off(H.get(0).parts, G)); if (from && !Array.isArray(def.from)) out.push(`it does not begin in a pose of ${from} (from: ['${from}', tick])`); if (!def.last && !def.to) ends('the last pose', off(H.get(N).parts, G)); }
   // the blows
   const P = t => points3(c.sample(t), c.items(t)), palmOf = by => 'palm_' + by; blows.forEach(h => { const pt = t => h.kind === 'palm' ? P(t)[palmOf(h.by)] : P(t).blade, v = (t, f = pt) => len(sub(f(Math.min(N, t + .5)), f(Math.max(0, t - .5)))), prev = before(h), next = c.hits[c.hits.indexOf(h) + 1], G = prev ? h.t - prev.t : 99, seenFrom = Math.max(0, ...(API3.gone?.[name] || []).map(([, a]) => c.events[a]).filter(a => a <= h.t)), pz = h.kind === 'dash' ? 1.5 : 2.4;
     if (h.kind !== 'palm' && !c.holding(h.by, h.t)) out.push(`${h.e}: the sword is not in ${h.by}`);
@@ -686,7 +675,7 @@ export function check(name) {
     info.push(`${h.e} ${h.t} ${h.by} ${h.kind}: ${f2(v(h.t))} a tick${h.kind === 'palm' ? '' : ` (the point ${f2(v(h.t, t => P(t).tip))})`}, before ${[4, 3, 2, 1].map(k => f2(v(h.t - k))).join(' ')}, after ${[1, 2, 3, 4].map(k => f2(v(h.t + k))).join(' ')}; nearest to him ${v2(at)}`); });
   { const [a, x] = c.most(c.ASIDE), [b, y] = c.most(c.YIELD); if (a > .02) info.push(`sword moved aside by up to ${f2(a)} at ${x}`); if (b > .02) info.push(`disc draws back by up to ${f2(b)} at ${y}`); }
   // the stars, seen through the lens of the game (field of view 70; the pictures of the fight have 80): straight behind the player, and 25 degrees to each side, where the module puts her. When the sword is only just coming out from behind the disc (fresh) the lightning stands on the hand and the handle, and the blade may still be short
-  for (const [k, t] of stars) { const h = c.hits.find(x => x.e[1] === k[1]); if (def.free?.includes(k) || c.away(t) || h?.kind === 'burst') continue; const pal = h?.kind === 'palm' && k[0] === 'v', own = h?.kind === 'clap', fresh = t >= c.events.show && t - c.events.show < 3, s = c.solved(t), later = [1, 2].map(k => c.solved(Math.min(N, t + k)).info.sword), p = points3(s.parts, c.items(t)), q0 = sub(pal ? p[palmOf(h.by)] : own ? p['palm_' + h.by] : p.blade, [0, 0, distOf(name, t) - 2.4]), L = []; if (!pal && !own && !seen(s.parts.blade)) continue;      // the sword is not here (p3_rift): the lightning is on the arm beside him
+  for (const [k, t] of stars) { const h = c.hits.find(x => x.e[1] === k[1]); if (def.free?.includes(k) || c.away(t) || ['burst', 'spear'].includes(h?.kind)) continue; const pal = h?.kind === 'palm' && k[0] === 'v', own = h?.kind === 'clap', fresh = t >= c.events.show && t - c.events.show < 3, s = c.solved(t), later = [1, 2].map(k => c.solved(Math.min(N, t + k)).info.sword), p = points3(s.parts, c.items(t)), q0 = sub(pal ? p[palmOf(h.by)] : own ? p['palm_' + h.by] : p.blade, [0, 0, distOf(name, t) - 2.4]), L = []; if (!pal && !own && !seen(s.parts.blade)) continue;      // the sword is not here (p3_rift): the lightning is on the arm beside him
     for (const a of [0, 25, -25]) { const q = about(a, q0), e = F3.onScreen(q), view = unit(sub(q, F3.LENS.eye)), w = v => qr(qa('y', -a), v), flat = pal || own ? 1 : Math.max(...[s.info.sword, ...later].map(x => Math.abs(dot(cross(w(x.Y), w(x.Z)), view)))), long = pal || own ? 1 : len(cross(w(s.info.sword.Y), view)), side = a ? ` with her 25 to the ${a > 0 ? 'right' : 'left'}` : ''; L.push(`${e ? `${f2(e[0])} ${f2(e[1])}` : '-'} flat ${f2(flat)} long ${f2(long)}`);
       if (!e || Math.abs(e[0]) > .97 || Math.abs(e[1]) > .97) out.push(`${k}: the star is outside the picture${side} (${e ? `${f2(e[0])} ${f2(e[1])}` : 'behind the lens'})`); else if (F3.behindAvatar(q)) out.push(`${k}: the star is hidden behind the player${side}`); if (fresh) continue; if (flat < .25) out.push(`${k}: the blade is seen from its edge${side} (${f2(flat)})`); if (long < .3) out.push(`${k}: the blade points at the lens${side} (${f2(long)})`); }
     info.push(`${k} ${t}: on the screen ${L.join(' | ')}`); if (pal && c.items(t)[`p${h.by}_ha`] !== 'palm') out.push(`${k}: the hand is not open`); }

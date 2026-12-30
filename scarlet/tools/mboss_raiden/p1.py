@@ -30,7 +30,7 @@ HOW = {                                     # 패턴 안의 순간이동(api.BLI
     ('pass', 'b1'): dict(i=1, out='dash', into='low'), ('pass', 'b2'): dict(i=2, out='dash', into='low'), ('pass', 'b3'): dict(out='dash', into='low'),
     ('drop', 'b1'): dict(out='guard', into='air', leave='rise', show=api.ev('drop', 'a1') - api.ev('drop', 'b1'), inv=api.ev('drop', 'h1') - api.ev('drop', 'a1'))}
 OWN = ('pass', 'drop', 'wave')              # 발을 떼는 틱의 걸음을 스스로 정하는 패턴
-APART = {'cast': (0, 5), 'p3_throw': (5, 12), 'p3_star': (0, 7)}                    # 다가서지 않고 거리를 맞추는 창(EXTRA 가 정한다)
+APART = {'cast': (0, 5), 'p3_throw': (5, 12), 'p3_star': (0, 7), 'p3_gate_a': (5, 12), 'p3_gate_b': (5, 12)}                    # 다가서지 않고 거리를 맞추는 창(EXTRA 가 정한다)
 CAST_AT, CAST_NEAR, CAST_FAR = 10.5, 9.5, 11.0        # 번개 창을 던지는 거리: 더 멀면 창이 닿기 앞에 걸어서 비키고, 더 가까우면 보고 막을 틈이 없다
 PASS_AT, PASS_FAR = 6.5, 7.6                # 달려들기 전에 서는 거리: 이보다 멀면 PASS_AT 까지 다가선다. 등을 보이고 달아나도 9칸의 길 안에 든다
 WAVE_AT, WAVE_NEAR, WAVE_FAR = 8.5, 8.0, 9.5          # 바닥의 번개를 보내는 거리: 가까우면 갈래 사이가 좁아 설 자리가 없다(±10도의 사이는 6.4칸부터)

@@ -2,6 +2,7 @@
 
 All cameras stand west of the two (x < 280.5): she is on the left, he is on the right. His clip carries his whole way from C_AV; hers stays on the spot, and her body is put to its places here: P1 the lock, P2 the blows,
 P3 where she comes out of the sky, P4 far off with the lightning; from P4 she is driven back over the water to LAST."""
+import op_fx.effects  # noqa: F401  (all of them first: a part's file takes names out of another's)
 from op_fx.effects_c1 import CHARGE, SHAFTS, STAGE, WAYS, add, at, blade, push, touch
 from . import api
 from .engine import W
@@ -28,7 +29,7 @@ def ways(sc):
     sc.rd.show(0, ((X, Y, P1[2] + push(0)), 0.0), 'op_c1')
     sc.rd.move(0, 8, lambda t: (X, Y, P1[2] + push(t)), 0.0)
     sc.rd.blink(38, (P2, 0.0), 'dash', 'guard', 44)
-    sc.rd.blink(99, (P3, 0.0), 'guard', 'air', 112)
+    sc.rd.blink(99, (P3, 0.0), 'guard', 'air', 112, left=(280.5, 201, 445.75))          # (her clip has carried her two blocks ahead of her place)
     sc.rd.blink(AWAY, (P4, 0.0), 'low', 'guard', 143)
     sc.rd.move(182, 198, driven, 0.0)
     for t in (48, 54, 60, 73, 80, 86):                                                       # the blows carry her two blocks on inside the clip: her round shadow, which stays with her place, goes along
@@ -82,7 +83,7 @@ def lightning(sc):
     fx = sc.fx
     chest = lambda t: at('rd', t, 'chest')
     # (off after the fourth blow, tick 80, whose burst takes it: there the blade sweeps past the lens, and the sheet on it would be nothing but large squares)
-    for t, level in ((0, 'high'), (22, 'low'), (34, 'high'), (81, 'off'), (112, 'high'), (143, 'high'), (182, 'low'), (188, 'off')):
+    for t, level in ((0, 'high'), (22, 'low'), (34, 'high'), (81, 'off'), (112, 'high'), (120, 'off'), (122, 'high'), (143, 'high'), (182, 'low'), (188, 'off')):
         sc.rd.volt(t, level)
     # the lock, the heave
     fx(0, 'c1_clash', touch(0))

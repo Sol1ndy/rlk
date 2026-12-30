@@ -1,4 +1,4 @@
-# 대사 163 (라이덴 쇼군, 78틱 동안): 「번개는... 영원히 빛나리...!」 # (tools/build_dialogue.py 가 만든다)
+# 대사 163 (라이덴 쇼군, 114틱 동안): 「결투에 필요한 시간은 왕국의 부흥과 멸망을 지켜보기에 충분하지.」 # (tools/build_dialogue.py 가 만든다)
 function rlk:view/talk/on
 data modify storage rlk:talk d.extra[3].text set from storage rlk:talk who.sg
 data modify storage rlk:talk d.extra[4].text set from storage rlk:talk who.sg
@@ -6,5 +6,5 @@ data modify storage rlk:talk d.extra[2].text set from storage rlk:talk em.sg
 data modify storage rlk:talk d.extra[16].text set value ""
 data modify storage rlk:talk d.extra[17].text set value ""
 scoreboard players set #tkT sk 0
-scoreboard players set #tkE sk 78
-function rlk:view/talk/p/62
+scoreboard players set #tkE sk 114
+function rlk:view/talk/p/67

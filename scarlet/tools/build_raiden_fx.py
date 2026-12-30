@@ -158,7 +158,7 @@ def effects():
     out, inner = {}, {}
     out['star_v'] = (f'보라 별: 막을 수 없는 타의 예고. 부른 자리(앞손 옆의 자루, 높이 1.3칸)에 그대로 뜬다(그림은 모든 보스가 쓰는 예고의 별과 같다. 고리의 반지름이 {1.55 * SIGN / 100:.1f}칸이 되게 조금 줄인다: 물에 덜 잘린다)',
                      ['function rlk:player/def/fx/g/size', f'scoreboard players set #rdfN tmp {SIGN}', 'scoreboard players operation #s cb *= #rdfN tmp', 'scoreboard players set #rdfN tmp 100',
-                      'scoreboard players operation #s cb /= #rdfN tmp', 'function rlk:player/def/fx/g/tell_v1'])
+                      'scoreboard players operation #s cb /= #rdfN tmp', 'scoreboard players set #btCue cb 2', 'kill @e[type=minecraft:text_display,tag=rlk_cb_air]', 'function rlk:player/def/fx/g/tell_v1'])      # 앞 타를 퍼펙트로 막은 번개가 아직 공중에 있으면 거둔다(금빛 별과 같다): 별이 그 빛에 묻힌다. 2 = 바닥의 금빛 줄도 더 긋지 않는다
     a, more = sized('foot', (
         ('..5', [flat('ring', 0.95)]),
         ('6..8', [flat('ring', 1.35), jet(0, 0.42, 0.26), drop(152, 0.34, 0.17, 0.030, 11)]),

@@ -162,7 +162,7 @@ def floor(): way_part('floor').errors()
 def knee():
     for name, make in (('그로기 동안', lambda w: (cut_groggy(w), w.run(30))), ('넘어져 있는 동안', lambda w: (strike(w, 40, skill=1, down=1), w.run(15))), ('순간이동 중', lambda w: (w.test(98), w.run(4)))):
         w = World(); w.ready(); make(w); seen = watch(w); cut_floor(w); hp = w.B('mhpC'); w.run(20); q = to_scene(w) + seen_why(w, '바닥(60 %)'); ck(f'바닥: {name} 닿아도 넘친 피해는 버려지고 장면 c 가 한 번 불린다', hp == FLOOR and not q and [x for _, x in seen] == ['story/go'], (hp, q, seen))
-    # 스토리의 싸움(#flBs fl 1, 시험의 시작이 아니다)도 같은 장면으로 간다. 싸움의 끝은 이제 다섯째 북 뒤다(test_p2.py 의 ends)
+    # 스토리의 싸움(#flBs fl 1, 시험의 시작이 아니다)도 같은 장면으로 간다. 여기서 싸움은 끝나지 않는다: 2페이즈로 이어지는 것은 test_p2.py 의 ends, 싸움의 끝은 test_end.py 가 본다
     for name, bs in (('시험의 싸움', 0), ('스토리의 싸움', 1)):
         w = World(); w.ready(); w.sc('#flBs', 'fl', bs); w.sc('#mbTest', 'mb', 1 - bs); seen = watch(w); n = len(w.ev); strike(w, 9999); w.run(100); k = [e['n'] for e in w.ev[n:] if e['k'] == 'play']; ck(f'바닥: {name}은 여기서 끝나지 않고 라이덴의 클립은 장면이 맡는다', [x for _, x in seen] == ['story/go'] and w.body is not None and not k and w.sc('#flSt', 'fl') != 7, (seen, k, w.sc('#flSt', 'fl')))
         w.fn('mboss/cleanup'); w.sc('#flBs', 'fl', 0); ck(f'바닥: {name}을 그 뒤에 거두면 남는 것이 없다', w.body is None and not w.left(), w.left()); w.errors()

@@ -253,7 +253,7 @@ export const guard = (t, ch = {}, o = {}) => { const {foot_l, foot_r, eyes, edge
 export const KIT = {GUARD, MOVE, wind, cut, lunge, back, guard, way, angles, stride, add, sub, mul, lerp, smooth, EYES};
 
 // ---- all clips ------------------------------------------------------------------------------------------------------------------------------------------------------
-const FILES = ['base', 'arrive', 'tri', 'duo', 'stab', 'flash', 'pass', 'drop', 'cast', 'wave', 'ankle', 'turn', 'react', 'down', 'op_a', 'op_e', 'op_c1', 'op_c2'], defs = {};
+const FILES = ['base', 'arrive', 'tri', 'duo', 'stab', 'flash', 'pass', 'drop', 'cast', 'wave', 'ankle', 'turn', 'react', 'down', 'op_a', 'op_e', 'op_c1', 'op_c2', 'op_h2'], defs = {};
 for (const f of FILES) { const p = path.join(HERE, 'clips', f + '.mjs'); if (!existsSync(p)) continue; const m = await import(pathToFileURL(p).href); for (const [n, d] of Object.entries(m.default(KIT))) { if (!API.clips[n]) throw new Error(`clips/${f}.mjs: the contract has no clip "${n}"`); defs[n] = d; } }
 if (process.env.RAIDEN_DRAFT) Object.assign(defs, (await import(pathToFileURL(path.resolve(process.env.RAIDEN_DRAFT)).href)).default(KIT));         // trying a clip out without touching the files: RAIDEN_DRAFT=/tmp/x.mjs
 const breath = N => { const n = Math.max(1, Math.round(N / 40)), k = []; for (let i = 0; i < n * 2; i++) k.push([(i + 1) * N / (n * 2 + 1), i % 2 ? {low: .06, chest: GUARD.chest} : {low: .07, chest: add(GUARD.chest, [0, 1.5, 0])}]); return k; };

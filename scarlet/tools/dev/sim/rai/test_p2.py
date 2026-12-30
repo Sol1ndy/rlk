@@ -18,7 +18,7 @@ walk    걷는 플레이어: 닿는가, 2칸보다 가까워지지 않는가, �
 whole   갑주의 부품이 늘 한 덩어리로 몸을 따라간다: 걷는 동안 · 느린 화면 · 순간이동 · 터질 때
 order   풀어 놓은 싸움의 차례: 다 막을 때와 하나도 못 막을 때
 reel    스킬에 맞음: 북 사이의 패턴에서만 휘청한다          cost    한 틱의 명령
-ends    60 % 에서 장면을 지나 2페이즈로(다 보고 · 건너뛰고), 다섯째 북에서 갑주가 벗겨지는 장면을 지나 3페이즈로"""
+ends    60 % 에서 장면 c 를 지나 2페이즈로(다 보고 · 건너뛰고), 다섯째 북에서 장면 f 를 지나(건너뛰고) 3페이즈로"""
 from collections import Counter
 from lib2 import *  # noqa: F401,F403
 
@@ -573,7 +573,7 @@ def ends():
     for name, skip in (('다 본다', None), ('건너뛴다', 40)):
         w = World2(); World.ready(w); e0 = len(w.ev); spec = []; t = w.scene(skip=skip, look=lambda w: spec.append((w.sc('#stT', 'st'), w.sc('#ph')))); ev = w.ev[e0:]; r = w.rows[-1]; st = [e['n'] for e in ev if e['k'] == 'story']
         with group(f'60 % 에서 2페이즈로: {name}'):
-            ck(f'{name}: 장면 c 를 한 번 부르고, 끝나면 done_c 가 한 번 불린다', st.count('story/go') == 1 and st.count('flow/op/done_c') == 1 and 'flow/door/won' not in st, st); ck(f'{name}: 장면은 670틱(건너뛰면 그 끝의 80틱)', 660 <= t <= 700 if skip is None else 110 <= t <= 170, t)
+            ck(f'{name}: 장면 c 를 한 번 부르고, 끝나면 done_c 가 한 번 불린다', st.count('story/go') == 1 and st.count('flow/op/done_c') == 1 and 'flow/door/won' not in st, st); ck(f'{name}: 장면은 1,180틱(건너뛰면 그 끝의 80틱)', 1170 <= t <= 1210 if skip is None else 110 <= t <= 170, t)
             ck(f'{name}: 라이덴은 {PLANE}, 플레이어는 {AV} 에 서고 거리는 9칸', math.dist(r['pos'], PLANE) < .2 and math.dist(r['at'], AV) < .6, (fmt(r['pos']), fmt(r['at']))); ck(f'{name}: 체력 {FLOOR}, 균형 0, 북 0, 보이고 맞을 수 있다', (r['mhp'], r['bal'], r['dk'], r['dp'], r['vis']) == (FLOOR, 0, 0, 0, True), {k: r[k] for k in ('mhp', 'bal', 'dk', 'dp', 'vis', 'inv')}); ck(f'{name}: 균형의 줄이 화면에서 없어졌다', not w.B('balMax') and not w.s.storage.get('rlk:bal', {}).get('brow'), (w.B('balMax'), w.s.storage.get('rlk:bal', {}).get('brow')))
             ck(f'{name}: 2페이즈의 음악이 튼 채다', w.sc('#mbMusPh', 'mb') > 0 and any(e['k'] == 'music' and e['n'] == 'set' for e in ev), [e['n'] for e in ev if e['k'] == 'music']); ck(f'{name}: 카메라가 풀렸다', not r['spec'] and w.sc('#mbCam', 'mb') != 1, r['spec']); n = sum('rlk_rd_part' in e.tags and e.alive for e in w.s.ents); ck(f'{name}: 부품은 둘째 리그 한 벌', len(API2.PARTS2) <= n <= len(API2.PARTS2) + 5, n)
             w.lock(False)
@@ -582,10 +582,10 @@ def ends():
                 if w.sc('#pat'): break
             ck(f'{name}: 곧 처음의 차례 cuts 로 이어진다', KEY2.get(w.sc('#pat')) == ORDER[0], (i, w.sc('#pat'))); w.run(60); ck(f'{name}: 그 패턴이 제대로 친다', [e['pt'] for e in w.ev if e['k'] == 'judge' and e['pat'] == D2['cuts']['tid']][:1] == [D2['cuts']['hits'][0]], w.rows[-1]['pt'])
         w.errors(f'{name}: 모의기가 모르는 명령 · 없는 함수')
-    for name, bs in (('시험의 싸움', 0), ('스토리의 싸움', 1)):          # 갑주가 벗겨지는 장면과 그 뒤는 test_out.py 의 것이다
-        w = World2(); [w.s.cache.__setitem__(f'rlk:flow/door/{x}', []) for x in ('fade', 'won')]; w.play('drum5', perfect2('drum5'), after=0, limit=D2['drum5']['hits'][-1] + 4); w.sc('#flBs', 'fl', bs); e0 = len(w.ev); ph = []
-        while w.sc('#ph') in (PH['p2'], PH['out']) and len(ph) < 260: w.face(); w.tick(); ph.append(w.sc('#ph'))
-        st = [e['n'] for e in w.ev[e0:] if e['k'] == 'story']; j = [e['pt'] for e in w.ev[e0:] if e['k'] == 'judge']; ck(f'{name}: 다섯째 북이 터지면 #ph 5 의 장면을 지나 {len(ph)}틱 뒤에 3페이즈가 시작된다', PH['out'] in ph and ph[-1] == 6 and len(ph) <= 130, (len(ph), sorted(set(ph)))); ck(f'{name}: 싸움은 끝나지 않고, 터진 뒤에는 치지 않는다', w.body is not None and not st and not j, (st, j)); w.errors(f'{name}: 모의기가 모르는 명령 · 없는 함수')
+    for name, bs in (('시험의 싸움', 0), ('스토리의 싸움', 1)):          # 장면 f 의 속은 test_out.py 의 것이다: 여기서는 건너뛴다
+        w = World2(); w.s.cache['rlk:flow/door/won'] = []; e1 = len(w.ev); w.play('drum5', perfect2('drum5'), after=0, limit=D2['drum5']['hits'][-1] + 4); w.sc('#flBs', 'fl', bs); e0 = len(w.ev); ph = []
+        while w.sc('#ph') in (PH['p2'], PH['out']) and len(ph) < 400: on = w.sc('#stOn', 'st'); on or w.face(); w.tick(keys='s' if on and w.sc('#stT', 'st') >= 20 else ''); ph.append(w.sc('#ph'))
+        st = [e['n'] for e in w.ev[e1:] if e['k'] == 'story']; j = [e['pt'] for e in w.ev[e0:] if e['k'] == 'judge']; ck(f'{name}: 다섯째 북이 터지면 #ph 5 에서 장면 f 를 한 번 지나 {len(ph)}틱 뒤에 3페이즈가 시작된다', PH['out'] in ph and ph[-1] == 6 and len(ph) <= 220 and st.count('story/go') == st.count('flow/op/done_f') == 1, (len(ph), sorted(set(ph)), st)); ck(f'{name}: 싸움은 끝나지 않고, 터진 뒤에는 치지 않는다', w.body is not None and 'flow/door/won' not in st and not j, (st, j)); w.errors(f'{name}: 모의기가 모르는 명령 · 없는 함수')
 
 
 for part in PARTS: globals()[part]()

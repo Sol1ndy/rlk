@@ -1,7 +1,7 @@
-# op_c2 (390 t; clip 16): show tick #cavT, held at 0 and at 390. From char/cine/tick.
+# op_c2 (900 t; clip 16): show tick #cavT, held at 0 and at 900. From char/cine/tick.
 scoreboard players operation #t cine = #cavT cine
 execute unless score #t cine matches 0.. run scoreboard players set #t cine 0
-execute if score #t cine matches 391.. run scoreboard players set #t cine 390
+execute if score #t cine matches 901.. run scoreboard players set #t cine 900
 execute if score #cavW cine matches 1 run return run scoreboard players set #cavW cine 0
 execute if score #cavR cine matches 0.. run function rlk:char/cine/c/op_c2/rearm
 scoreboard players set #cavR cine -1

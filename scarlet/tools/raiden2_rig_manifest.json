@@ -329,6 +329,8 @@
   "play/p2_drum3",
   "play/p2_drum4",
   "play/p2_drum5",
+  "play/p2_f1",
+  "play/p2_f2",
   "play/p2_fwd",
   "play/p2_idle",
   "play/p2_out",
@@ -359,7 +361,7 @@
  ],
  "clips": {
   "p2_idle": {
-   "id": 40,
+   "id": 42,
    "len": 64,
    "loop": [
     0,
@@ -376,7 +378,7 @@
    "error": 0.038
   },
   "p2_fwd": {
-   "id": 41,
+   "id": 43,
    "len": 32,
    "loop": [
     0,
@@ -393,7 +395,7 @@
    "error": 0.044
   },
   "p2_back": {
-   "id": 42,
+   "id": 44,
    "len": 32,
    "loop": [
     0,
@@ -410,7 +412,7 @@
    "error": 0.047
   },
   "p2_armor": {
-   "id": 43,
+   "id": 45,
    "len": 90,
    "loop": null,
    "events": {
@@ -429,7 +431,7 @@
     "blow": 71
    },
    "f0": 1,
-   "keys": 1793,
+   "keys": 1794,
    "avg": 20.7,
    "max": 39,
    "joint": 0.021,
@@ -437,7 +439,7 @@
    "error": 0.049
   },
   "p2_drum1": {
-   "id": 44,
+   "id": 46,
    "len": 132,
    "loop": null,
    "events": {
@@ -462,7 +464,7 @@
    "error": 0.047
   },
   "p2_drum2": {
-   "id": 45,
+   "id": 47,
    "len": 132,
    "loop": null,
    "events": {
@@ -489,7 +491,7 @@
    "error": 0.05
   },
   "p2_drum3": {
-   "id": 46,
+   "id": 48,
    "len": 146,
    "loop": null,
    "events": {
@@ -516,7 +518,7 @@
    "error": 0.049
   },
   "p2_drum4": {
-   "id": 47,
+   "id": 49,
    "len": 198,
    "loop": null,
    "events": {
@@ -551,7 +553,7 @@
    "error": 0.051
   },
   "p2_drum5": {
-   "id": 48,
+   "id": 50,
    "len": 203,
    "loop": null,
    "events": {
@@ -585,7 +587,7 @@
    "error": 0.047
   },
   "p2_burst": {
-   "id": 49,
+   "id": 51,
    "len": 48,
    "loop": null,
    "events": {
@@ -603,7 +605,7 @@
    "error": 0.1
   },
   "p2_cuts": {
-   "id": 50,
+   "id": 52,
    "len": 71,
    "loop": null,
    "events": {
@@ -624,7 +626,7 @@
    "error": 0.056
   },
   "p2_blinks": {
-   "id": 51,
+   "id": 53,
    "len": 88,
    "loop": null,
    "events": {
@@ -665,7 +667,7 @@
    "error": 0.048
   },
   "p2_spears": {
-   "id": 52,
+   "id": 54,
    "len": 118,
    "loop": null,
    "events": {
@@ -706,7 +708,7 @@
    "error": 0.044
   },
   "p2_clap": {
-   "id": 53,
+   "id": 55,
    "len": 68,
    "loop": null,
    "events": {
@@ -725,7 +727,7 @@
    "error": 0.046
   },
   "p2_rings": {
-   "id": 54,
+   "id": 56,
    "len": 62,
    "loop": null,
    "events": {
@@ -744,7 +746,7 @@
    "error": 0.059
   },
   "p2_top_open": {
-   "id": 55,
+   "id": 57,
    "len": 46,
    "loop": null,
    "events": {
@@ -760,7 +762,7 @@
    "error": 0.044
   },
   "p2_side_open": {
-   "id": 56,
+   "id": 58,
    "len": 46,
    "loop": null,
    "events": {
@@ -776,7 +778,7 @@
    "error": 0.047
   },
   "p2_reel": {
-   "id": 57,
+   "id": 59,
    "len": 32,
    "loop": null,
    "events": {
@@ -789,6 +791,32 @@
    "joint": 0.03,
    "chord": 0.021,
    "error": 0.042
+  },
+  "p2_f1": {
+   "id": 60,
+   "len": 200,
+   "loop": null,
+   "events": {},
+   "f0": 1,
+   "keys": 2711,
+   "avg": 14,
+   "max": 39,
+   "joint": 0.034,
+   "chord": 0.114,
+   "error": 0.044
+  },
+  "p2_f2": {
+   "id": 61,
+   "len": 885,
+   "loop": null,
+   "events": {},
+   "f0": 1,
+   "keys": 2103,
+   "avg": 2.5,
+   "max": 39,
+   "joint": 0.035,
+   "chord": 0.013,
+   "error": 0.044
   }
  },
  "out": {
@@ -810,11 +838,11 @@
    "bare": 126
   },
   "f0": 3,
-  "keys": 1797,
-  "avg": 15.1,
+  "keys": 1566,
+  "avg": 13.1,
   "max": 41,
-  "joint": 0.025,
-  "error": 0.297,
+  "joint": 0.03,
+  "error": 0.302,
   "parts": {
    "g_blade": {
     "uuid": "524c4b4d-5242-4100-8000-000000000035",

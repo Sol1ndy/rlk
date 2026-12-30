@@ -1,17 +1,16 @@
-"""test_quick3.py: 난이도의 빠르기(mboss/quick, `#qk opt` %)로 도는 라이덴 3페이즈의 패턴과 사라지는 박자.
+"""test_quick3.py: 난이도의 빠르기(mboss/quick, `#qk opt` %)로 도는 라이덴 3페이즈의 패턴과 마지막 시계.
 
-    python3 -B test_quick3.py <팩> [normal] [extreme] [beats] [free]          normal:pass,star 처럼 패턴을 고를 수 있다
+    python3 -B test_quick3.py <팩> [normal] [extreme] [laps] [free]          normal:pass,star 처럼 패턴을 고를 수 있다
 
 normal · extreme  패턴마다 표의 틱으로 한 번, 그 난이도의 빠르기로 한 번 막고 피한다: 같은 패턴의 틱에 같은 타, 걸린 틱의 비, 한 틱에 두 걸음까지, 감춰진 동안에는 한 걸음이고 그동안 모이는 것도 한 걸음까지, 같은 빈틈, 다치지 않음
-beats             사라지는 박자의 다섯 판: 박 하나는 언제나 같은 틱 수로 흐른다. 비어 있는 박도 셈에 들어, 하나를 건너뛰면 꼭 두 배, 셋을 건너뛰면 꼭 네 배다(다 막을 때와 하나도 안 막을 때, 난이도마다). 막은 타 뒤에는 세계가, 놓친 타와 빈 박 뒤에는 그녀가 다섯 틱 멎는다
+laps              시계의 세 바퀴: 홍련의 여섯 박과 플레이어의 여섯 타가 난이도마다 고르게 온다(사이의 차이는 한 틱까지). 퍼펙트로 막은 타 뒤에는 다섯 틱이 더해지고, 그래서 다음 타는 패링의 쿨타임보다 일찍 오지 않는다
 free              풀어 놓은 싸움(극한): 쉬는 틱에는 한 걸음, 감춰진 채로는 두 걸음을 딛지 않는다"""
 from collections import Counter
 from lib3 import *  # noqa: F401,F403
-PARTS, ONLY = parts(('normal', 'extreme', 'beats', 'free'))
+PARTS, ONLY = parts(('normal', 'extreme', 'laps', 'free'))
 QK = {0: 10, 1: 10, 2: 10, 3: 21, 4: 10}
-PULSE = {10: 13, 21: 12}          # 표의 아홉 틱 = 박 하나의 세계 틱: 9 / 1.1 = 8.2, 9 / 1.21 = 7.4 에 멎는 다섯 틱을 더한 것
 TWO_S = 12          # 닷지로만 피하는 것 둘의 사이가 표의 틱으로 이만큼이면 난이도의 빠르기로 돌아도 닷지가 다시 된다: 3페이즈에는 더 가까운 것이 없다
-KEYS = [k for k in RUN3 if k != 'caught']
+KEYS = [k for k in K3 if k != 'caught']
 def keys(all_=KEYS): return [k for k in all_ if ONLY is None or k in ONLY]
 
 
@@ -43,12 +42,13 @@ def speed(part):
     for key in keys():
         d = D3[key]; ss = [h for h, k in zip(d['hits'], d['kind']) if k == 'S']; assert all(b - a >= TWO_S for a, b in zip(ss, ss[1:]))
         with group(f'{part} {key}: 난이도의 빠르기로'):
+            one = len(d['hits']) if key in LAP3 else None          # 막지 않은 바퀴는 다시 돈다: 첫 바퀴만 잰다
             a, b = once(w0, key, False), once(w, key, False); two = [x for x in b['steps'] if x[1] == 2]; want = a['n'] / f; slack = 2.6 + len(d['gone']) * .4          # 감춰진 동안 모인 것 가운데 하나 넘는 것은 버린다
             ck(f'{part} {key}: 표의 틱으로는 한 틱에 한 걸음', all(x[1] == 1 or x[2]['hold'] or x[3]['hold'] for x in a['steps']), [x[:2] for x in a['steps'] if x[1] != 1][:5]); ck(f'{part} {key}: {a["n"]}틱이 {b["n"]}틱에(× {f:.2f}), 한 틱에 두 걸음까지', abs(b['n'] - want) <= slack and two and all(x[1] in (0, 1, 2) for x in b['steps']), (a['n'], b['n'], round(want, 1), len(two)))
-            ck(f'{part} {key}: 타격은 같은 패턴의 틱에 같은 세기로', b['hits'] == a['hits'] == list(d['hits']) and b['lost'] == a['lost'] == lose3(key, lv), (a['hits'], b['hits'], a['lost'], b['lost'])); hid = [x[0] for x in two if x[3]['gone']]; ck(f'{part} {key}: 감춰진 채로는 두 걸음을 딛지 않는다', not hid, hid)
+            ck(f'{part} {key}: 타격은 같은 패턴의 틱에 같은 세기로', b['hits'] == a['hits'] == list(d['hits']) and b['lost'][:one] == a['lost'][:one] == lose3(key, lv), (a['hits'], b['hits'], a['lost'], b['lost'])); hid = [x[0] for x in two if x[3]['gone']]; ck(f'{part} {key}: 감춰진 채로는 두 걸음을 딛지 않는다', not hid, hid)
             for back, late in spent(b['run']): ck(f'{part} {key}: {back}틱에 다시 보인 뒤 모아 둔 걸음은 하나뿐이다', len(late) < 2, late)
             n = 3 if key == 'rift' else len(d['hits']); a, b = once(w0, key), once(w, key); ck(f'{part} {key}: 다 막고 피한다(다치지 않는다)', b['hits'] == a['hits'] == list(d['hits'][:n]) and b['tiers'] == a['tiers'] and not any(b['lost']) and not any(a['lost']), (a['hits'], b['hits'], a['tiers'], b['tiers'], a['lost'], b['lost']))
-            ck(f'{part} {key}: 같은 빈틈', (a['open'] or (0,))[0] == (b['open'] or (0,))[0] and abs((a['open'] or (0, 0))[1] - (b['open'] or (0, 0))[1]) <= (4 if key == 'five' else 1), (a['open'], b['open']))
+            ck(f'{part} {key}: 같은 빈틈', (a['open'] or (0,))[0] == (b['open'] or (0,))[0] and abs((a['open'] or (0, 0))[1] - (b['open'] or (0, 0))[1]) <= (4 if key == 'seal' else 1), (a['open'], b['open']))
         note(f'{part} {key}: 끝까지 {once(w0, key, False)["n"]} → {once(w, key, False)["n"]}틱; 별에서 타까지 {stars(b["run"], d)}')
     for x in (w0, w): x.errors(f'{part}: 모의기가 모르는 명령 · 없는 함수')
 
@@ -59,17 +59,16 @@ def stars(r, d):
 
 
 # ===================================================================================================== 고른 박
-def beats():
+def laps():
     for lv in LV:
-        w = World3(lv=lv, pace=True); q = PULSE[QK[lv]]; said = []
-        for n in range(1, 6):
-            if ONLY and f'fade{n}' not in ONLY: continue
-            key = f'fade{n}'; d = D3[key]; want = [(b - a) // 9 * q for a, b in zip(d['hits'], d['hits'][1:])]
+        w = World3(lv=lv, pace=True); f = 1 + QK[lv] / 100; said = []; cool = w.sc('#parGap', 'tmp')
+        for n in (1, 2, 3):
+            if ONLY and f'lap{n}' not in ONLY: continue
+            key = f'lap{n}'; d = D3[key]; pace = CLOCK['pace'][n - 1] / f
             for name, guard in (('다 막는다', True), ('하나도 안 막는다', False)):
-                w.fade(n); t0 = w.s.t - w.sc('#pt'); r = w.round(n, act=hand(w, key, guard), cut=66 if guard else None, fresh=False)
-                blow = [e['t'] for e in r.judged]; gap = [b - a for a, b in zip(blow, blow[1:])]; ck(f'{LV[lv]} {key}, {name}: 타와 타 사이 {want}틱(박 하나에 {q}틱)', r.hits == list(d['hits']) and gap == want, (r.hits, gap)); stand = Counter(x['pt'] for x in r.pat if 1 <= x['wt'] <= 5); held = Counter(x['pt'] for x in r.pat if x['hold']); ck(f'{LV[lv]} {key}, {name}: 마지막 박 앞의 박마다 다섯 틱 멎는다', stand == {h + 1: 5 for h in API3.BEATS[:-1] if not guard or h not in d['hits']} and held == ({h: 5 for h in d['hits']} if guard else {}), (stand, held)); two = [b['pt'] for a, b in zip(r.pat, r.pat[1:]) if b['pt'] - a['pt'] > 2]; ck(f'{LV[lv]} {key}, {name}: 한 틱에 두 걸음까지', not two, two)
-                if guard: ck(f'{LV[lv]} {key}: 다 막으면 {"다음 판" if n < 5 else "p3_last"}으로 간다', r.next == (PH['fade'], f'fade{n + 1}') if n < 5 else 'p3_last' in r.plays, (r.next, r.tiers, r.plays))
-            said.append(f'{key} 첫 타까지 {blow[0] - t0 if blow else "-"}, 사이 {gap}')
+                r = w.play(key, act=hand(w, key, guard), after=0); hers = [e['t'] for e in r.of('fx3', 'ally_block') if e['t'] <= r.t1]; blow = [e['t'] for e in r.judged]; g1, g2 = ([b - a for a, b in zip(x, x[1:])] for x in (hers, blow)); more = 5 * guard
+                ck(f'{LV[lv]} {key}, {name}: 여섯 박과 여섯 타가 {pace:.1f}틱마다{" (타에는 멎는 5틱이 더해진다)" if guard else ""}', len(hers) == len(blow) == 6 and r.hits == list(d['hits']) and all(abs(x - pace) < 1.01 for x in g1) and all(abs(x - pace - more) < 1.01 for x in g2), (g1, g2, r.hits)); guard and ck(f'{LV[lv]} {key}: 다음 타는 쿨타임 {cool}틱보다 일찍 오지 않는다', min(g2) >= cool, g2)
+            said.append(f'{key} 사이 {g1} · {g2}')
         note(f'{LV[lv]}: ' + ' · '.join(said)); w.errors(f'{LV[lv]}: 모의기가 모르는 명령 · 없는 함수')
 
 

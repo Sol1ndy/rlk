@@ -6,6 +6,7 @@ execute if score #pt rdm matches ..9 run function rlk:mboss/mv/turn {max:18}
 execute if score #pt rdm matches 15 run function rlk:mboss/mv/turn {max:18}
 execute if score #pt rdm matches 9 run function rlk:boss/raiden/core/rim/last
 execute if score #pt rdm matches 10..13 run function rlk:boss/raiden/core/rim/lunge
+execute if score #pt rdm matches 13.. if score #alG rdm matches 1 as @e[type=minecraft:item_display,tag=rlk_rd_vx,tag=rlk_rd_tv_a2] run function rlk:boss/raiden/ally/veil
 execute if score #pt rdm matches 8 run function rlk:boss/raiden/core/dist
 execute at @s if score #pt rdm matches 10 run function rlk:boss/raiden/p/p3_hide2_b/k/10
 execute at @s if score #pt rdm matches 11 run function rlk:boss/raiden/p/p3_hide2_b/k/11

@@ -1,4 +1,4 @@
-// The clips of the story scenes for the actor (the player's figure): op_a op_b1 op_b2 op_d op_e.
+// The clips of the story scenes for the actor (the player's figure).
 // tools/story/clips/<file>.json says how long each one is; op_<file>.mjs moves the figure:
 //   export default (KIT, LEN) => ({op_x: {build: tr => {…}, start, back, cuts, slides, steps, handback, far, …}, …})
 // KIT = the helpers of clips.mjs and lib.mjs. `far: true` lifts the limits on how far the figure may go from its place (falls, long walks). A clip nobody
@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import {KIT as CLIPKIT, IDLE_CHANNELS} from './clips.mjs';
 import * as LIB from './lib.mjs';
-export const FILES = ['a', 'b1', 'b2', 'de', 'c1', 'c2', 'c4'];
+export const FILES = ['a', 'b1', 'b2', 'de', 'e', 'c1', 'c2', 'c4', 'f1', 'f2', 'h1', 'h2', 'i', 'j'];
 export const CONTRACT = {};
 for (const f of FILES) Object.assign(CONTRACT, JSON.parse(fs.readFileSync(new URL(`../../story/clips/${f}.json`, import.meta.url), 'utf8')).av || {});
 const LEN = Object.fromEntries(Object.entries(CONTRACT).map(([n, c]) => [n, c[0]]));

@@ -234,10 +234,12 @@ def balance(W):
     w = W.w
     gin, gout = api.CLIPS['grog_in'][0], api.CLIPS['grog_out'][0]
     w('bal_ok', [
-        '# 지금 그로기가 시작되어도 되는가(@s = 몸): 1 · 3페이즈의 싸움에서만, 일어나는 중이 아닐 때. 3페이즈의 처음과 처음 쓰는 오프닝의 검기는 끊기지 않는다',
+        '# 지금 그로기가 시작되어도 되는가(@s = 몸): 1 · 3페이즈의 싸움에서만, 일어나는 중이 아닐 때. 3페이즈의 처음과 봉인이 풀린 뒤의 한 번은 끊기지 않는다',
         f'execute unless score #ph {OBJ} matches {PH["p1"]} unless score #ph {OBJ} matches {api3.PH3["p3"]} run return fail', iff('#rdy', '1..', 'return fail'),
-        iff('#pat', api3.PAT3['five'].tid, iff('#fvn', '..1', 'return fail')), 'execute if entity @s[tag=rlk_mb_inv] run return fail',
-        iff('#kd', f'1..{RISE}', 'return fail'), 'return 1'])
+        iff('#pat', api3.PAT3['seal'].tid, 'return fail'), 'execute if entity @s[tag=rlk_mb_inv] run return fail',
+        iff('#kd', f'1..{RISE}', 'return fail'),
+        '# 3페이즈에서 막아서 무너뜨렸으면 멎어 있는 동안은 기다린다: 물음은 한 번 거절되고(꼬리표 rlk_bal_pend), 세상이 다시 가는 첫 틱에 시작된다. 바로 시작하면 막은 팔과 소용돌이가 그 틱에 사라진다',
+        iff('#ph', api3.PH3['p3'], iff('#skc', 0, 'execute unless entity @s[tag=rlk_bal_pend] run return fail')), 'return 1'])
     w('bal_on', [
         '# 균형이 무너졌다(@s = 몸): 패턴도 빈틈도 끊고 무릎을 꿇는다. 넘어지는 중이면 누운 채로 이어 간다. 넉다운시키는 타가 무너뜨렸으면 넘어진다',
         sop('#t5', '=', '#skd'), sset('#skc', 0), sset('#skd', 0), fn('core/pat/cut'), *[sset(k, 0) for k in ('#opn', '#stg', '#nx', '#rec')],
@@ -253,13 +255,14 @@ def balance(W):
         (n - t, c) for n, clip in ((GROG, 'p3_grog_in'), (gout, 'p3_grog_out')) for end in ('tip', 'butt') for t, c in floor_ticks(clip, end)]
     w('bal_tick', [
         '# 그로기의 한 틱(@s = 몸, grgT = 남은 틱)',
-        add('#clk'), '# 1페이즈는 바닥에 닿으면 바로 끝난다. 3페이즈의 바닥은 그로기가 끝난 뒤에 본다(p3/tick)', iff('#ph', PH['p1'], 'execute if score #mbFloorHit mb matches 1 run return run ' + fn('core/yield/grog')), fn('core/ev0'), sset('#skc', 0), sset('#skd', 0),
+        add('#clk'), '# 1페이즈의 끝은 바닥에 닿으면 바로 온다. 3페이즈의 35 % 와 10 % 는 그로기가 끝난 뒤에 본다(p3/tick)', iff('#ph', PH['p1'], 'execute if score #mbFloorHit mb matches 1 run return run ' + fn('core/yield/grog')),
+        fn('core/ev0'), sset('#skc', 0), sset('#skd', 0),
         iff('#kdm', '1..', fn('core/kd/path')), *now(f'if score #kd {OBJ} matches {LIE}', 'down'), iff('#kd', f'{LIE}..', add('#kd', -1)),
         *now(f'if score #kd {OBJ} matches ..0 if score @s grgT matches {gout + 1}..{GROG - gin} unless score @s {api.RIG_OBJ}C matches {cid("grog")} unless score @s {api.RIG_OBJ}C matches {cid("p3_grog")}', 'grog'),
         *now(f'if score @s grgT matches {gout} if score #kd {OBJ} matches ..0', 'grog_out'), *now(f'if score @s grgT matches {gout} if score #kd {OBJ} matches 1..', 'rise'),
         '# 자루로 짚고 무릎이 꺾이고 다시 일어서는 물과 소리',
         *[gate(f'if score @s grgT matches {n} if score #kd {OBJ} matches ..0 {on} {IN_FIVE}', c) for on, rows in (('unless', wet), ('if', wet3)) for n, c in rows],
-        gate(f'unless {IN_FIVE}', api.rig('tick')), gate(f'if {IN_FIVE}', rig3('tick'))])
+        iff('#sld', 1, fn('ally/with')), gate(f'unless {IN_FIVE}', api.rig('tick')), gate(f'if {IN_FIVE}', rig3('tick'))])
     w('bal_off', [
         '# 그로기가 끝났다(@s = 몸): 짧게 쉬고 다시 싸운다', fn('core/ev0'), iff('#kd', '1..', sset('#kdRe', KD_REFUSE)),
         *[sset(k, 0) for k in ('#kd', '#kdm', '#skc', '#skd', '#stg')], sset('#rec', KD_REST), sset('#mv', REST_NEW)])

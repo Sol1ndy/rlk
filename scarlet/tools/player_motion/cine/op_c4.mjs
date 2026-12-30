@@ -1,4 +1,4 @@
-// The player's figure on the way into the second phase (tools/story/scene_c4.py): op_c4, 590 .. 670 of scene c, written in the scene's own ticks.
+// The player's figure on the way into the second phase (tools/story/scene_c4.py): op_c4, 1100 .. 1180 of scene c. The clip counts from 590, which is tick 1100 of the scene: all ticks in this file are 510 less than the scene's.
 //   590-600  the wind of the great blow: the arm before the eyes, the sword trails low behind; at 592 it strikes and pushes the body back, then the body leans into it
 //   600-612  「낭자, 조심하게!」: the arm sinks, a look at 홍련
 //   612-626  the eyes go up at what stands there, the body sets itself down into the knees, both hands take the sword up beside the head

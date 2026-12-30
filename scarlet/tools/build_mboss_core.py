@@ -65,8 +65,9 @@ def w(name, text):
 # holds the world (#btHold cb 1 on a real tick; player/def/beat/clock, first thing in rlk:tick) nothing of a boss fight runs -
 # module AI and pattern clocks, the rig, mv / hz / pull, bars - and it resumes where it stopped, later.
 # Everything the core contributes is here plus three one-line hooks marked "VP beat":
-#   mboss/main      first line: a held tick returns before the per-tick request (#mbCam) is cleared, so a cutscene lock
-#                   survives the hold exactly as it was. (One command per boss tick. A condition
+#   mboss/main      first lines (BEAT_HOLD): a held tick returns before the per-tick request (#mbCam) is cleared, so a
+#                   cutscene lock survives the hold exactly as it was. Two things run in it: the clock of the music, and in
+#                   라이덴's clock the leash that keeps the player in the ring. (One command per boss tick. A condition
 #                   on rlk:tick's own mboss/main line would cost none, but the camera suites find that line by its exact text
 #                   and lane VC edits the lines next to it: the hook lives here.)
 #   mboss/np_gate   the warning glint's spacing is counted on the beat's clock (game time minus the held ticks)
@@ -80,6 +81,8 @@ def w(name, text):
 BEAT_HOLD = ('# VP beat: a held tick of the perfect parry / dodge beat (player/def/beat/clock) - nothing below runs, the request stays.\n'
              '# Only the clock of the music goes on: the sound does not stop, and the track would begin again too late\n'
              'execute if score #btHold cb matches 1 if score #mbMusPh mb matches 1.. run function rlk:mboss/music/tick\n'
+             '# The player can walk while the world stands: in the ring of the clock (raiden, marker rlk_rd_ring; as in player/dodge/ring) he is kept near its middle in these ticks, too\n'
+             'execute if score #btHold cb matches 1 if entity @e[type=minecraft:marker,tag=rlk_rd_ring,limit=1] run function rlk:boss/raiden/clock/stay\n'
              'execute if score #btHold cb matches 1 run return 0')
 BEAT_NOW_NP = '# VP beat: on the beat\'s clock\nscoreboard players operation #npNow mb -= #btAdj cb'
 BEAT_INV = '\n# VP beat: untouchable for the beat\nexecute if score #btInv cb matches 1 run return 0'

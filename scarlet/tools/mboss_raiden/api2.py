@@ -131,7 +131,7 @@ CLIPS2 = {
     'p2_idle': (64, (0, 64), {}),
     'p2_fwd': (32, (0, 32), {}),                                   # 앞으로 미끄러진다
     'p2_back': (32, (0, 32), {}),                                  # 뒤로 물러난다
-    # 갑주를 입는다(이야기의 장면 c, 500 ~ 590; 같은 표가 tools/story/clips/c3.json 에 있다): 번개 기둥이 그녀를 때리고(0), 그 뒤로 번개 한 줄에 한 조각씩. ring 고리와 원반 · drums 북 · arm1 ~ 3 가는 팔 ·
+    # 갑주를 입는다(이야기의 장면 c, 1010 ~ 1100; 같은 표가 tools/story/clips/c3.json 에 있다): 번개 기둥이 그녀를 때리고(0), 그 뒤로 번개 한 줄에 한 조각씩. ring 고리와 원반 · drums 북 · arm1 ~ 3 가는 팔 ·
     # sode fore fist 큰 팔이 어깨에서 손으로 · left right 큰 손. reach 부터 큰 팔이 하늘로 뻗고, bolt 에 주먹으로 떨어진 번개가 언월도가 되고, blow 에 내려친 날이 물 위에서 멈춘다
     'p2_armor': (90, None, {'ring': 8, 'drums': 17, 'arm1': 24, 'arm2': 26, 'arm3': 28, 'sode': 33, 'fore': 35, 'fist': 37, 'left': 43, 'right': 45, 'reach': 50, 'bolt': 60, 'blow': 71}),
     **{f'p2_{k}': _drum(HEARD[k], 2 * heard(ts[1] - ts[0]), ts) for k, ts in RHYTHM.items()},
@@ -151,6 +151,8 @@ CLIPS2 = {
     'p2_side_open': (46, None, {'open': 2, 'back': 36}),
     'p2_reel': (32, None, {'back': 24}),                           # 스킬에 끊기거나 넉다운 스킬에 맞았을 때(넘어지지 않는다)
 }
+SCENE2 = api.story_clips('p2_')             # 이야기의 장면이 쓰는 갑주의 클립: 위의 표에 있는 이름은 같은 표여야 하고(_check), 없는 이름은 장면만의 것이다. p2_out 은 api3.OUT3 의 것이다
+CLIPS2.update({k: v for k, v in SCENE2.items() if k not in CLIPS2 and k != 'p2_out'})
 FIRST_ID2 = len(api.CLIPS)                  # 리그의 클립 번호는 1페이즈에 이어진다
 PINS2 = {}                                  # 큰 손이 땅에 박혀 세상에 멈춰 서 있는 틱: {클립: ((부품, 처음, 끝), …)}
 # 몸이 자리를 옮기지 않는 틱
@@ -242,7 +244,7 @@ SPOTS2 = {
     'side_r': (4.4, (56, 48, 64)),              # 옆: 화면의 너비의 74 % 쯤에 선다. 갑주와 빈틈의 자세가 화면에 다 들고, 플레이어의 등에 가리지 않는다. 셋 다 설 수 없으면(경기장의 끝) blink.py 가 거기서부터 가까운
     'side_l': (4.4, (-56, -48, -64)),           # 쪽으로 찾아간다. 화면의 반대쪽은 적지 않는다: 오른쪽에서 벨 언월도는 왼쪽에 서면(왼쪽의 것은 오른쪽에 서면) 화면 밖에 있다가 카메라를 지나온다
     'far2': (11.0, ('her', 24)),
-    'kneel': (3.6, (-28, 36, -44)),             # 마지막 한 칼 뒤에 빈손으로 무릎 꿇는 자리(out.py): 화면의 가운데면 플레이어의 등에 가려 머리만 보인다. 왼쪽부터 본다(클립 yield 의 몸도 화면의 왼쪽으로 반 칸 비켜 있다)
+    'kneel': (3.6, (-28, 36, -44)),             # 무릎 꿇는 자리: 화면의 가운데면 플레이어의 등에 가려 머리만 보인다. 왼쪽부터 본다. 지금은 쓰는 곳이 없다(싸움의 끝은 이야기의 장면 h 다)
 }
 BLINKS2 = {'p2_blinks': {'b1': 'side_r', 'b2': 'side_l', 'b3': 'side_r'}, 'p2_spears': {'b1': 'far2', 'b2': 'front2'}}
 # 패턴의 틱마다 거리를 지키는 방식. keep: NEAR ~ FAR 를 지킨다(멀면 D 까지 다가서고 가까우면 D 까지 물러난다) · come: 멀면 다가서기만 하고 물러나지 않는다 · hold: 서 있는다. 적지 않은 틱은 keep
@@ -255,7 +257,7 @@ MOVE2 = {**{k: ((0, FIRST_D + HEARD[k][-1] + 2, 'come'),) for k in DRUMS}, 'spea
 FP2 = {
     '#dk': '찢어진 북의 수(0 ~ 5). 지금 북 = #dk + 1', '#dp': '지금 북에서 깎인 양(0 ~ 1000. 1페이즈의 거리 점수는 #dpr 이다)', '#dch': '지금 북에서 때려서 깎은 양(0 ~ 500)',
     '#dtr': '지금 북의 마디를 시작한 수(셋째부터 별이 타마다)', '#dst': '보이는 가죽의 상태(0 ~ 4 찢어진 줄, 5 빈 테)', '#chip': '이 틱에 때려서 깎은 양', '#hitn': '이 틱에 맞은 수(쇳소리)',
-    '#cst': '셈에 넣은 마지막 스킬(#cs sk)', '#fo': '처음의 차례에서 다음 것(0 ~ 9, 10 = 끝)', '#lf': '마지막에 쓴 사이 패턴', '#gv': '미끄러지는 빠르기(1/100칸, 앞이 +)', '#at': '갑주를 벗는 장면의 틱. 마지막 한 칼 뒤의 끝(out.py)도 이것으로 센다',
+    '#cst': '셈에 넣은 마지막 스킬(#cs sk)', '#fo': '처음의 차례에서 다음 것(0 ~ 9, 10 = 끝)', '#lf': '마지막에 쓴 사이 패턴', '#gv': '미끄러지는 빠르기(1/100칸, 앞이 +)', '#at': '쓰지 않는다(갑주를 벗는 장면의 틱은 이야기의 시계 #stT st 다)',
 }
 CAST = '#cs sk'                             # 스킬을 한 번 쓸 때마다 1씩 는다(player/sk/begin). 여러 번 맞히는 스킬을 한 번만 센다. 후속타는 새로 쓴 것이라 따로 센다
 # 때려서 깎는 양의 자리: 평타 = 맞을 때마다, 실드 브레이커 = 400, 듀얼 브레이커(#st sk 1) = 맞을 때마다 250, 다른 베타 · 버스트 스킬 = 한 번 쓸 때 한 번
@@ -389,9 +391,8 @@ def _check():
     assert all(m in ('keep', 'come', 'hold') and 0 <= a < b <= CLIPS2[PAT2[k].clip][0] for k, rows in MOVE2.items() for a, b, m in rows)
     assert all(part in VOLT_PARTS and 0 <= a <= b < CLIPS2[c][0] and lv in api.VOLTS for c, rows in VOLT2.items() for part, a, b, lv in rows)
     assert all(e in CLIPS2[c][2] and spot in SPOTS2 for c, row in BLINKS2.items() for e, spot in row.items())
-    scene = Path(__file__).resolve().parent.parent / 'story/clips/c3.json'      # 장면 엔진이 읽는 같은 클립의 표
-    for clip, row in (json.loads(scene.read_text(encoding='utf-8'))['rd'] if scene.exists() else {}).items():
-        assert row == json.loads(json.dumps(CLIPS2[clip])), f'{clip}: tools/story/clips/c3.json 과 다르다'
+    for clip, row in SCENE2.items():
+        assert clip == 'p2_out' or row == CLIPS2[clip], f'{clip}: tools/story/clips/*.json 과 다르다'
     for clip, rows in STILL2.items():
         assert clip in CLIPS2 and all(0 <= a < b <= CLIPS2[clip][0] for a, b in rows), clip
     for clip, rows in PINS2.items():

@@ -1,4 +1,4 @@
-// 홍련 before the gate and in 일심정토: op_d, op_d2 (scene d), op_g (into the vortex), op_e, op_e2 (the entrance): tools/story/scene_{d,g,e}.py. Flow clips: every channel has its own row of keys.
+// 홍련 before the gate: op_d, op_d2 (scene d), op_g (into the vortex): tools/story/scene_{d,g}.py. Flow clips: every channel has its own row of keys.
 // Where she walks the scene moves her body along the way that stands here too (come, off): her soles are given in the world and stay where they come down.
 import {ways} from './scarlet_op_walk.mjs';
 export default (KIT, LEN) => {
@@ -58,20 +58,5 @@ export default (KIT, LEN) => {
   // ---- g: on into the vortex (0.15 b a tick: scene_g.py), under way already; her eyes come from him to what lies ahead ----
   const on = stride({T: 12, v: .15, stand: 4.6, reach: .34, wide: .09, air: [[.18, -.46, .11], [.44, -.17, .18], [.72, .22, .13], [.9, .37, .04]], hip: -.048, bob: .014, sway: .014, lean: -2, chest: -3, turn: 5, twist: 8, arm: [11, 8, 3, .94]});
   const g = Array.from({length: LEN.op_g + 1}, (_, t) => { const p = on(t + 10), k = 1 - soft((t - 5) / 13); return KF(t, {...p, head: [r3(p.head[0] + 5), r3(p.head[1] - 40 * k), 0]}, 'l'); });
-  // ---- e: the same three steps 6-32, the voice at 28: her head comes up to 라이덴, the weight settles ----
-  const e = [
-    arrive(6),
-    [KF(32, {pos: EASY.pos}), KF(37, {pos: nP(.05, -.022, .058)}), KF(50, {pos: nP(.045, -.008, .055)}), KF(84, {pos: nP(.05, -.01, .058)}), KF(114, {pos: nP(.04, -.008, .052)}), KF(140, {pos: EASY.pos})],
-    [KF(32, {tor: EASY.tor}), KF(42, {tor: [-1, 0, -5]}), KF(56, {tor: [-3, 1, -5]})],
-    [KF(32, {head: [5, -5, 1]}), KF(35, {head: [5, -5, 1]}), KF(44, {head: [-1, -4, 1]}), KF(56, {head: [0, -4, 1]})],
-    [KF(32, {aL: EASY.aL}), KF(48, {aL: [12, 4, .94]}), KF(70, {aL: [9, 3, .95]})],
-  ];
-  // ---- e2: she looks at him (not seen before 64), one nod 67-79, her eyes stay on him; from 80 on she is petals (scene_e.py) ----
-  const TO_HIM = {...EASY, rot: [0, -15, 2.7], tor: [-3, -19, -4], head: [0, -42, 2]};
-  const e2 = [
-    [KF(30, {pos: nP(.05, -.01, .058)}), KF(60, {pos: nP(.042, -.008, .053)}), KF(72, {pos: nP(.044, -.016, .056)}), KF(84, {pos: EASY.pos})],
-    [KF(66, {tor: TO_HIM.tor}), KF(72, {tor: [-6, -19, -4]}), KF(81, {tor: TO_HIM.tor})],
-    [KF(67, {head: TO_HIM.head}), KF(72, {head: [-13, -42, 2]}), KF(80, {head: [1, -42, 2]})],
-  ];
-  return [one('op_d', COME, ...d), one('op_d2', HELD, ...d2), one('op_g', {...GOING, ...g[0][1]}, g), one('op_e', COME, ...e), one('op_e2', TO_HIM, ...e2)];
+  return [one('op_d', COME, ...d), one('op_d2', HELD, ...d2), one('op_g', {...GOING, ...g[0][1]}, g)];
 };

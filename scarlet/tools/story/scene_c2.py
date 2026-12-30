@@ -1,5 +1,6 @@
-"""Scene c, 200 .. 500: the stand-off and the change. After ten seconds of fighting everything is still; 홍련 is there again; then the lightning comes over the water to 라이덴, and she rises.
-The figures' own motion: tools/raiden/clips/op_c2.mjs, tools/player_motion/cine/op_c2.mjs, tools/scarlet_op_c2.mjs (all named op_c2; the last two run on to 590). The lightning: tools/op_fx/effects_c2.py."""
+"""Scene c, 200 .. 442: the stand-off and the change. After ten seconds of fighting everything is still; 홍련 is there again; then the lightning comes over the water to 라이덴, and she rises.
+The figures' own motion: tools/raiden/clips/op_c2.mjs, tools/player_motion/cine/op_c2.mjs, tools/scarlet_op_c2.mjs (all named op_c2; they run on under her words, scene_c5.py, and the last two under the armour). The lightning:
+tools/op_fx/effects_c2.py."""
 import math
 from random import Random
 
@@ -7,7 +8,7 @@ from . import api
 from .engine import HR, RD, ST, mix
 from .scene_d import way
 
-S, BESIDE, CAME, CRAWL, FACE, RISE, CALM, EYES, SKY, END = api.SPLIT_C, 228, 234, 268, 306, 352, 396, 442, 456, api.ARMOR_C
+S, BESIDE, CAME, CRAWL, FACE, RISE, CALM, END = api.SPLIT_C, 228, 234, 268, 306, 352, 396, api.WORDS_C
 (CX, CY, CZ), _ = api.PLANE_C, 0
 
 
@@ -19,10 +20,9 @@ def build(sc):
     sc.hr.show(CAME - 2, api.C_HR, 'op_c2')                   # (no sooner: the water mirrors a figure that is there, seen or not)
     shots(sc)
     faces(sc)
-    for t, i in ((307, 161), (404, 162), (446, 163)):
+    for t, i in ((307, 161), (404, 162)):
         sc.line(t, i)
     sc.at(RISE + 3, 'function rlk:view/talk/end')              # 홍련's line goes before 라이덴's feet leave the water: it would stand on them
-    sc.at(END + 3, 'function rlk:view/talk/end')               # the pillar takes her last words with it: the armour comes without letters
     blade(sc)
     still(sc)
     comes(sc)
@@ -30,7 +30,6 @@ def build(sc):
     sealed(sc, (CAME + 4, RISE))
     rages(sc)
     calm(sc)
-    to_the_sky(sc)
     steps(sc, ((sc.av, ((221, 'r'), (235, 'l'))), (sc.rd, ((222, 'r'), (234, 'l'))), (sc.hr, ((CAME + 1, 'l'), (CAME + 1, 'r')))))
     sounds(sc)
 
@@ -43,25 +42,23 @@ def shots(sc):
     # ---- 268-306 over the water to her feet: low, but so high that the lines that run over the water are seen in their windings and not from the edge
     sc.shot(CRAWL, [(CRAWL, RD(-.50, 1.10, 6.1), RD(0, .92, 0)), (FACE, RD(-.30, .82, 3.15), RD(0, .86, 0))], 'over the water')
     # ---- 306-352 홍련's face, from her left: so it turns to the lens when she looks at the player, and the arm at the brim stays behind it
-    sc.shot(FACE, [(FACE, HR(-.56, 1.36, 1.22), HR(.06, 1.75, 0)), (RISE, HR(-.52, 1.37, 1.04), HR(.05, 1.78, 0))], 'her face')
+    sc.shot(FACE, [(FACE, HR(-.56, 1.36, 1.22), HR(.20, 1.75, 0)), (RISE, HR(-.52, 1.37, 1.04), HR(.14, 1.78, 0))], 'her face')
     # ---- 352-396 she leaves the water, the lens rises with her
     sc.shot(RISE, [(RISE, RD(-.98, .22, 1.95), RD(0, .82, 0)), (RISE + 10, RD(-.96, .24, 1.98), RD(0, .92, 0)), (CALM, RD(-.66, 1.08, 2.15), RD(0, 2.05, 0))], 'up')
     # ---- 396-442 her face, from her left, so far round that the vortex stands free beside it (and that the cut to the front is a cut)
-    sc.shot(CALM, [(CALM, RD(-.72, 2.42, 1.02), RD(.04, 2.66, 0)), (EYES, RD(-.58, 2.48, .76), RD(.02, 2.72, 0))], 'calm')
-    # ---- 442-500 her eyes, from the front, as near as the lens comes; they open. When she draws herself together it goes back with her, sees the spear go up out of the picture, and sinks until all of it stands before the sky
-    sc.shot(EYES, [(EYES, RD(-.03, 2.62, .80), RD(0, 2.70, 0)), (EYES + 7, RD(-.04, 2.60, .88), RD(0, 2.69, 0)), (463, RD(-.33, 2.12, 1.88), RD(-.09, 2.50, 0)), (END, RD(-1.05, .32, 2.45), RD(-.08, 2.42, 0))], 'to the sky')
-    sc.lens((S, 'wide'), (BESIDE, 'half'), (CRAWL, 'full'), (FACE, 'half'), (RISE, 'full'), (CALM, 'near'), (EYES, 'half'), (SKY, 'full'))
+    sc.shot(CALM, [(CALM, RD(-.72, 2.42, 1.02), RD(.04, 2.66, 0)), (END, RD(-.58, 2.48, .76), RD(.02, 2.72, 0))], 'calm')
+    sc.lens((S, 'wide'), (BESIDE, 'half'), (CRAWL, 'full'), (FACE, 'half'), (RISE, 'full'), (CALM, 'near'))
 
 
 def faces(sc):
-    """라이덴's eyes: half shut from the first lightning on, closed on the way up, half open before the lens, and at 444 on the player"""
-    for t, f in ((292, 'half'), (358, 'closed'), (CALM, 'half'), (EYES + 2, 'open')):
+    """라이덴's eyes: half shut from the first lightning on, closed on the way up, half open before the lens"""
+    for t, f in ((292, 'half'), (358, 'closed'), (CALM, 'half')):
         sc.at(t, *sc.rd._on('function rlk:boss/raiden/rig/face/' + f))
 
 
 def blade(sc):
-    """the lightning on her blade (the rig's own part, pv.py does not draw it): a thin line on it from the first strikes at her feet on; all of it in the storm and when it points to the sky"""
-    for t, level in ((292, 'low'), (RISE + 4, 'high'), (CALM, 'low'), (470, 'high')):          # (at 500 the second rig takes over: this one goes, and the lightning with it)
+    """the lightning on her blade (the rig's own part, pv.py does not draw it): a thin line on it from the first strikes at her feet on; all of it in the storm"""
+    for t, level in ((292, 'low'), (RISE + 4, 'high'), (CALM, 'low')):
         sc.rd.volt(t, level)
 
 
@@ -176,29 +173,6 @@ def calm(sc):
         sc.fx(t, 'c2_bolt', spot(phi, r))
 
 
-# ---- 442-500 the spear to the sky ------------------------------------------------------------------------------------------------------------------------------------------------------------
-def to_the_sky(sc):
-    rnd = Random(442)
-    tip = lambda t: sc.rd.joint(t, 'tip')
-    middle = lambda t: mix(sc.rd.joint(t, 'pelvis'), sc.rd.joint(t, 'chest'), .5)
-    for t, phi, r in ((444, 150, 7), (444, 211, 7.5), (453, 208, 14), (459, 140, 12), (468, 148, 7), (469, 213, 8), (479, 216, 9), (483, 130, 9), (487, 186, 11), (491, 158, 7), (494, 222, 8), (497, 138, 8)):
-        sc.fx(t, 'c2_bolt', spot(phi, r))
-    for i, t in enumerate((457, 460, 463, 465, 467, 471, 475)):   # it runs up the spear while she raises it
-        sc.fx(t, 'arcs', mix(sc.rd.joint(t, 'butt'), tip(t), .1 + .14 * i))
-    for t in (470, 477, 482, 485, 488, 490, 492, 494, 496, 497, 498):      # (470: the sky answers as soon as the spear stands)
-        sc.fx(t, 'c2_call', tip(t))
-    for t in (464, 473, 480, 486, 489, 493, 496, 498):
-        sc.fx(t, 'c2_lash', middle(t))
-    for t in (476, 485, 495):
-        sc.fx(t, 'c2_lick', middle(t))
-    for t, phi in ((458, 130), (464, -140), (470, 165), (475, 70), (480, -110), (484, 180), (488, 110), (491, -160)):
-        chain(sc, rnd, t, phi, 5.6)
-    for t in range(456, 500, 4):
-        sc.fx(t, 'c2_rise', spot(rnd.uniform(0, 360), rnd.uniform(.4, 1.9)))
-    for t in (456, 468, 482, 492):
-        sc.fx(t, 'c2_wave', (CX, CY, CZ))
-
-
 # ---- what is heard ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def steps(sc, rows):
     """a foot comes down in the water: a ring and a quiet sound"""
@@ -210,7 +184,7 @@ def steps(sc, rows):
 
 
 def sounds(sc):
-    """the quiet after the fight: drops, cloth, a hum; sparks and far thunder that come nearer; the storm; from one tick to the next nothing but a hum and a heart; and up to the pillar"""
+    """the quiet after the fight: drops, cloth, a hum; sparks and far thunder that come nearer; the storm; from one tick to the next nothing but a hum and a heart"""
     drop, cloth, chain, wet, heart, leaves = 'block.pointed_dripstone.drip_water_into_cauldron', 'item.armor.equip_leather', 'item.armor.equip_chain', 'entity.player.swim', 'entity.warden.heartbeat', 'block.cherry_leaves.fall'
     hum, wind, thunder, bolt, spark, rise = 'block.beacon.ambient', 'item.elytra.flying', 'entity.lightning_bolt.thunder', 'entity.lightning_bolt.impact', 'entity.bee.sting', 'entity.warden.sonic_charge'
     heard = [
@@ -227,10 +201,7 @@ def sounds(sc):
         *((t, bolt, v, p) for t, v, p in ((354, .5, 1.4), (359, .35, 1.7), (364, .45, 1.5), (369, .4, 1.8), (374, .5, 1.3), (379, .4, 1.6), (384, .45, 1.5), (388, .5, 1.3), (391, .4, 1.7))), *((t, thunder, v, p) for t, v, p in ((355, .4, .7), (375, .45, .65), (389, .4, .6))),
         *((t, spark, .2, 2) for t in (357, 362, 367, 372, 377, 382, 386, 391)),
         # her face, her eyes on nothing
-        (CALM + 1, hum, .6, .6), (401, heart, .45, .7), (411, spark, .1, 2), (418, spark, .12, 2), (424, heart, .45, .7), (429, spark, .1, 2), (416, thunder, .12, .5),
-        # her eyes open; the spear goes up, the sky answers
-        (EYES + 2, 'block.bell.resonate', .35, .5), (EYES + 2, spark, .2, 2), (454, cloth, .3, .7), (463, 'item.spear.use', .45, .6), (463, cloth, .35, .6), (465, wind, .22, .9), (466, rise, .45, 1), (467, chain, .25, .8), (469, thunder, .4, .55),
-        *((t, spark, .2, 2) for t in (457, 463, 469, 475, 482)), *((t, bolt, v, p) for t, v, p in ((468, .4, 1.5), (470, .35, 1.7), (479, .35, 1.6), (485, .35, 1.7), (488, .45, 1.5), (491, .4, 1.7), (494, .5, 1.5), (497, .5, 1.6))), (480, thunder, .3, .6), (489, thunder, .45, .75)]
+        (CALM + 1, hum, .6, .6), (401, heart, .45, .7), (411, spark, .1, 2), (418, spark, .12, 2), (424, heart, .45, .7), (429, spark, .1, 2), (416, thunder, .12, .5)]
     sc.at(CALM, 'stopsound @a[tag=player] hostile')           # from one tick to the next there is nothing
     for t, name, vol, pitch in sorted(heard):
         sc.snd(t, 'minecraft:' + name, vol, pitch)

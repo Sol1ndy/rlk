@@ -125,7 +125,7 @@ function turned(o, Y, X, prof, paint, n = 8) {
 }
 const arc = (r, a0, a1, n) => Array.from({length: n + 1}, (_, i) => { const a = lerp(a0, a1, i / n) * D; return [Math.sin(a) * r, Math.cos(a) * r]; });         // counted from the top, clockwise
 
-// ---- what is seen when an arm is cut off ----------------------------------------------------------------------------------------------------
+// ---- what is seen in its seat when an arm is gone (scene h: they go to ash a few ticks before the disc) ----------------------------------------------------------------------------------------------------
 // the torn end of a cord along the points `pts`: a twisted cord that opens into three frayed strands
 export function torn(pts, {r = .014, seed = 0} = {}) {
   const m = tube(pts, r, 4, c => ({c: [PAL.cord, mixc(PAL.cord, PAL.cord_hi, .35), PAL.cord_dk][(Math.floor(c.y * .6) + c.i + seed) % 3], m: M.cloth, w: 2, h: 0}), {ppb: FINE, ends: false}), e = pts.at(-1), d = unit(sub(e, pts.at(-2))), X = unit(cross(d, Math.abs(d[2]) > .8 ? [1, 0, 0] : [0, 0, 1])), Z = cross(X, d);
@@ -306,7 +306,7 @@ export function models(phase) {
   if (phase !== 3) return {parts: {}};
   const u = upper(LIMB_U), f = fore(), L = {rest: open(), grip: inHand(coarse(mirrored(fist()), .5), 'l'), palm: coarse(flat(), .75)}, R = {rest: coarse(mirrored(L.rest), .5), grip: inHand(fist(), 'r'), palm: mirrored(L.palm)}, states = {};
   for (const [n, side] of Object.entries(SIDE)) for (const [k, h] of Object.entries(side === 'l' ? L : R)) states[`${n}_${k}`] = h;
-  // the pieces of an arm that has been cut off and lies in the water, where it is seen from all sides (its hand: the rest state)
+  // the pieces of an arm that has been cut off, to be seen from all sides (its hand: the rest state). Nothing in the pack shows them any more
   const more = {pa1_up_cut: upper(LIMB_U, CAP, true), pa3_up_cut: upper(LIMB_U3, CAP3, true), pa1_fo_cut: fore(true)}; more.pa2_up_cut = more.pa1_up_cut; more.pa2_fo_cut = more.pa3_fo_cut = more.pa1_fo_cut;
   return {parts: {pa1_up: u, pa2_up: u, pa3_up: upper(LIMB_U3, CAP3), pa1_fo: f, pa2_fo: f, pa3_fo: f, pa1_ha: L.rest, pa2_ha: L.rest, pa3_ha: R.grip}, states, more};
 }

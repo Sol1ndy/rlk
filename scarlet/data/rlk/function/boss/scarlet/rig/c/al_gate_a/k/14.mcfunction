@@ -1,0 +1,5 @@
+data merge entity 524c4b4d-4852-4400-8000-000000000001 {start_interpolation:0,interpolation_duration:3,transformation:{translation:[1.65404f,0.51164f,-0.60874f],left_rotation:[0.05224f,-0.94792f,0.31391f,-0.01316f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:17}
+data merge entity 524c4b4d-4852-4400-8000-000000000008 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[1.72931f,0.95854f,-0.83129f],left_rotation:[-0.87783f,0.01262f,0.3314f,0.34558f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000009 {start_interpolation:0,interpolation_duration:1,transformation:{translation:[1.79211f,1.14875f,-0.68169f],left_rotation:[-0.94337f,-0.1068f,0.31397f,0.0086f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]}}
+data merge entity 524c4b4d-4852-4400-8000-000000000016 {start_interpolation:0,interpolation_duration:3,transformation:{translation:[1.57325f,1.51068f,-0.88987f],left_rotation:[0.01653f,-0.96358f,-0.03197f,-0.26498f],scale:[1f,1f,1f],right_rotation:[0f,0f,0f,1f]},PortalCooldown:17}
+function rlk:boss/scarlet/rig/m/forearm_r/brim

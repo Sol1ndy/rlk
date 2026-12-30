@@ -7,7 +7,7 @@ execute if score #lock rdm matches 1.. run return 0
 execute if score #rdy rdm matches 1.. run return 0
 execute if score #due rdm matches 1.. run return 0
 # 비틀거리거나 움찔하는 동안에는 펴지 못한다
-execute if score #stg rdm matches 1.. if score #ok rdm matches 97 run return 0
-execute if score #stg rdm matches 1.. if score #ok rdm matches 96 run return 0
+execute if score #stg rdm matches 1.. if score #ok rdm matches 99 run return 0
+execute if score #stg rdm matches 1.. if score #ok rdm matches 98 run return 0
 execute store result score #r rdm run random value 1..100
 execute if score #r rdm matches ..60 run scoreboard players set #tu rdm 2

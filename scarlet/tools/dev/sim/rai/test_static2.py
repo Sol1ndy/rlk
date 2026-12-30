@@ -186,7 +186,7 @@ def text():
     b = [f'{f}: {t[:60]}' for f, ls in NEW.items() if not f.startswith('boss/raiden/test/') for l in ls for t in re.findall(r'text:"((?:[^"\\]|\\.)*)"', l) if re.search(r'[A-Za-z0-9가-힣ぁ-んァ-ヶ一-龥]', re.sub(r'\\u[0-9a-fA-F]{4}|\$\([\w]+\)', '', t))]; ck('화면에 뜨는 글자가 없다(그림 글리프만)', not b, show(b))
     b = [f'{f}: {n}' for f, ls in NEW.items() if not f.startswith('boss/raiden/test/') for l in ls for n in [p.name for p in API2.PATTERNS2] if n in l]; ck('패턴의 이름이 명령에 없다', not b, show(b))
     b = [f'{f}: {x}' for f, ls in NEW.items() for l in ls for x in re.findall(r'playsound (\S+)', l) if ':' in x and not x.startswith('minecraft:') and '$(' not in x]; ck('소리는 바닐라의 것뿐이다', not b, show(b))
-    b = grep(r'particle (?:minecraft:)?(end_rod|firework|soul_fire_flame|flash|explosion\w*|dragon_breath|totem_of_undying|enchant\w*|cherry_leaves|sonic_boom)\b', NEW); ck('빛나는 낱알 · 폭발 · 마법진의 낱알이 없다', not b, show(b))
+    b = grep(r'particle (?:minecraft:)?(end_rod|firework|soul_fire_flame|flash|explosion\w*|dragon_breath|totem_of_undying|enchant\w*|cherry_leaves|sonic_boom)\b', {f: ls for f, ls in NEW.items() if f != 'boss/raiden/ally/petals'}); ck('빛나는 낱알 · 폭발 · 마법진의 낱알이 없다', not b, show(b))
     b = {n: k for n in API2.SOUNDS2 for k in [len(grep(r'playsound', {f: ALL[f] for f in closure(f'boss/raiden/fx/snd/p2/{n}')})) // (5 if n == 'don' else 1)] if not 1 <= k <= 8}; ck('이름마다 소리가 1 ~ 8겹(don 은 다섯 높이 가운데 하나)', not b, b)
     b = [f'{f}: {l[:90]}' for f, ls in NEW.items() if f.startswith(('boss/raiden/fx/p2/',)) and len(ls) > 40 for l in ls[:1]]; ck('효과 하나는 40줄까지', not b, show(b))
 

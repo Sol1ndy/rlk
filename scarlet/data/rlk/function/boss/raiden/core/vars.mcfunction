@@ -1,4 +1,14 @@
 # 싸움의 점수를 처음으로
+scoreboard players set #alC rdm 0
+scoreboard players set #alD rdm 0
+scoreboard players set #alG rdm 0
+scoreboard players set #alH rdm 0
+scoreboard players set #alL rdm 0
+scoreboard players set #alP rdm 0
+scoreboard players set #alR rdm 0
+scoreboard players set #alS rdm 0
+scoreboard players set #alSt rdm 0
+scoreboard players set #alW rdm 0
 scoreboard players set #an rdm 0
 scoreboard players set #at rdm 0
 scoreboard players set #bk rdm 0
@@ -11,9 +21,12 @@ scoreboard players set #bkL rdm 0
 scoreboard players set #bkP rdm 0
 scoreboard players set #bkS rdm 0
 scoreboard players set #bs rdm 0
+scoreboard players set #cam rdm 0
 scoreboard players set #cgt rdm 0
 scoreboard players set #chf rdm 0
 scoreboard players set #chip rdm 0
+scoreboard players set #ckN rdm 0
+scoreboard players set #ckR rdm 0
 scoreboard players set #clk rdm 0
 scoreboard players set #cst rdm 0
 scoreboard players set #dc rdm 0
@@ -30,9 +43,6 @@ scoreboard players set #fly rdm 0
 scoreboard players set #fo rdm 0
 scoreboard players set #free rdm 0
 scoreboard players set #fs rdm 0
-scoreboard players set #fvn rdm 0
-scoreboard players set #fvo rdm 0
-scoreboard players set #fvw rdm 0
 scoreboard players set #gone rdm 0
 scoreboard players set #gr rdm 0
 scoreboard players set #gr3 rdm 0
@@ -40,14 +50,13 @@ scoreboard players set #gv rdm 0
 scoreboard players set #hdl rdm 0
 scoreboard players set #hdn rdm 0
 scoreboard players set #hitn rdm 0
-scoreboard players set #hnd rdm 0
-scoreboard players set #hng rdm 0
 scoreboard players set #inv rdm 0
 scoreboard players set #kd rdm 0
 scoreboard players set #kdRe rdm 0
 scoreboard players set #kda rdm 0
 scoreboard players set #kdm rdm 0
 scoreboard players set #kds rdm 0
+scoreboard players set #lap rdm 0
 scoreboard players set #last rdm 0
 scoreboard players set #left rdm 0
 scoreboard players set #lf rdm 0
@@ -72,11 +81,11 @@ scoreboard players set #rdy rdm 0
 scoreboard players set #rec rdm 0
 scoreboard players set #rfx rdm 0
 scoreboard players set #rfz rdm 0
-scoreboard players set #rnd rdm 0
 scoreboard players set #rok rdm 0
 scoreboard players set #sct rdm 0
 scoreboard players set #skc rdm 0
 scoreboard players set #skd rdm 0
+scoreboard players set #sld rdm 0
 scoreboard players set #sq rdm 0
 scoreboard players set #stg rdm 0
 scoreboard players set #stx rdm 0

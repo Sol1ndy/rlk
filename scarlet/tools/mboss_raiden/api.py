@@ -8,7 +8,7 @@
     python3 tools/mboss_raiden/api.py --table     설계의 표와 견줄 수 있게 타격의 틱을 적는다
 
 단위: 거리는 칸, 시간은 틱(0.05초), 각도는 도. 패턴의 틱 `#pt` = 보이는 클립의 틱이다(패턴이 먼저 돌고 리그가 뒤에 돈다).
-지금 만드는 것은 1페이즈(체력 100 ~ 60 %)이다. 2 · 3페이즈의 표는 그때 더한다.
+여기에 있는 것은 1페이즈(체력 100 ~ 60 %)의 표와 세 페이즈가 함께 쓰는 이름이다. 2페이즈의 표는 api2.py, 3페이즈의 표는 api3.py 에 있다.
 """
 from collections import namedtuple
 from pathlib import Path
@@ -124,13 +124,21 @@ CLIPS = {
     'grog_in': (12, None, {}),                                  # 균형이 무너진다: 한쪽 무릎을 꿇고 창에 매달린다
     'grog': (40, (0, 40), {}),
     'grog_out': (20, None, {}),
-    'yield': (70, None, {'fly': 4, 'knee': 22, 'look': 40}),    # 싸움의 끝(out.py): 무릎을 짚고 올려다본다. 창은 4틱에 하늘로 튕기지만 3페이즈 뒤의 라이덴은 빈손이라 모듈이 감춘다
+    'yield': (70, None, {'fly': 4, 'knee': 22, 'look': 40}),    # 무릎을 짚고 올려다본다(창은 4틱에 하늘로 튕긴다). 싸움의 끝은 이야기의 장면 h 가 그린다: 지금은 트는 곳이 없다
 }
-# 이야기의 장면(tools/story)에서만 쓰는 클립: 길이와 사건의 틱은 tools/story/clips/*.json, 동작은 tools/raiden/clips/op_*.mjs
-for _f in ('a', 'de', 'c1', 'c2'):
-    _p = _TOOLS / 'story/clips' / f'{_f}.json'
-    for _k, (_ln, _lp, _ev) in (json.loads(_p.read_text(encoding='utf-8')).get('rd', {}) if _p.exists() else {}).items():
-        CLIPS[_k] = (_ln, tuple(_lp) if _lp else None, _ev)
+
+
+def story_clips(first):
+    """이야기의 장면(tools/story)에서만 쓰는 클립 가운데 이름이 first(op_ 첫 리그 · p2_ 갑주 · p3_ 다섯 손)로 시작하는 것 {이름: (길이, 되풀이, 사건의 틱)}: 표는 tools/story/clips/*.json, 동작은 tools/raiden/clips · clips2 · clips3"""
+    out = {}
+    for p in sorted((_TOOLS / 'story/clips').glob('*.json')):
+        for k, (ln, lp, ev) in json.loads(p.read_text(encoding='utf-8')).get('rd', {}).items():
+            if k.startswith(first):
+                out[k] = (ln, tuple(lp) if lp else None, ev)
+    return out
+
+
+CLIPS.update(story_clips('op_'))
 CLIP_ORDER = tuple(CLIPS)
 # 원본(raiden/clips)의 열쇠가 적힌 틱: (길이, 이벤트). 타와 타 사이를 GAP_MIN 까지 벌린 클립만 여기에 있다. 자세 계산기는 이 틱으로 클립을 만들고, 게임에는 위의 표의 틱으로 늘여 튼다(raiden/retime.mjs):
 # 베는 빠르기는 그린 그대로이고 두 타 사이의 겨누는 시간만 길어진다. 별은 적지 않는다(written)

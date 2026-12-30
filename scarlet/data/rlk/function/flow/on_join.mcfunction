@@ -19,6 +19,7 @@ execute if data storage rlk:flow txt.f5 run tellraw @s {nbt:"txt.f5",storage:"rl
 # 장면 중에 나갔다(또는 둘째 플레이어로 끊겼다): 그 장면을 처음부터. 소용돌이로 걸어 들어가던 중(장면 g)이면 문 앞에서 다시
 execute if score #flSy fl matches 2..3 run return run function rlk:flow/op/resume
 execute if score #flSy fl matches 5 run return run function rlk:flow/op/resume
+execute if score #flSy fl matches 8 run return run function rlk:flow/op/resume
 execute if score #stOn st matches 1 run return run function rlk:flow/door/back
 # 클리어한 월드를 다시 열었으면: 클리어 글의 채팅 줄을 다시(예전 채팅은 사라졌다), 다시 하기 트리거(flow/retry)도 연다. 아직이면(#flCl) 곧 나온다
 execute if score #flSt fl matches 7 unless score #flCl fl matches 1.. if data storage rlk:flow txt.clear.c run tellraw @s {nbt:"txt.clear.c",storage:"rlk:flow",interpret:true}

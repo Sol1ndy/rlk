@@ -14,6 +14,7 @@ ROOT = {'a1': (-0.12, 3.15, -0.6), 'a2': (-0.44, 2.17, -0.6), 'a3': (0.56, 2.38,
 BACK = {'a1': 24, 'a2': 20, 'a3': 20}        # 라이덴 쪽의 소용돌이가 닫힐 때까지의 틱: 팔이 돌아올 때까지. 칼을 쥔 a1 이 가장 늦다
 OUTSIDE = f'unless entity {ARENA_M[:-1]},distance=..25.3]'          # 이보다 먼 곳에는 열지 않는다: 경기장의 끝이다
 CHEST = 1.1                                  # 팔이 겨누는 높이: 플레이어의 가슴
+AHEAD = 0.7                                  # 별은 소용돌이의 앞 이만큼에 뜬다: 돌아가는 원판이 별을 자르지 않게
 VORTEX = '@e[type=minecraft:item_display,tag=rlk_rd_vx'
 
 
@@ -40,6 +41,7 @@ def build(W):
     p3.outcome(pb, ticks[2] + 1)
     p3.handover(pb)
     p1.water(pb, ((evs['o1'], ticks[2] + R['open']),))
+    p3.beside(pb, W, 'rift', ticks)
     pb.at(pb.len, f'kill {p3.PAT_M}', fn('p3/end'))
     pb.write()
 
@@ -79,7 +81,7 @@ def blow(pb, W, evs, i, h, t):
     hand = R['by'][h.event]
     x, y, z = (b - a for a, b in zip(ROOT[hand], R['own'][hand]))
     pb.at(o, f'execute {here(R["own"][hand])} rotated ~{-round(math.degrees(math.atan2(x, z)))} {-round(math.degrees(math.atan2(y, math.hypot(x, z))))} run {fn("fx/p3/vortex")} {{t:{BACK[hand]}}}')
-    pb.at(evs[f's{i}'], [gate(one.at, c) for c in (api.STAR, api.STAR_SND)])
+    pb.at(evs[f's{i}'], [gate(f'{one.at} positioned ^ ^ ^{num(AHEAD)}', c) for c in (api.STAR, api.STAR_SND)])
     p1.trail(pb, h.event)
     pb.before(t + 1, iff('#res', '1..3', fn(f'p/{pb.key}/met/{i}')))
     p1.met(pb, W, i, 0, i == 3, p3.STRUCK, f'at {AVATAR} rotated as {one.mark} rotated ~ 0 positioned ^ ^1.3 ^{num(p1.MET)}')

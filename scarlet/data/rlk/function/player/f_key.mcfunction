@@ -7,7 +7,7 @@ execute if entity @s[tag=rlk_mb_camh] run return 0
 # 움직임이 잠긴 동작(스킬 시전 등, pmMoveLock) 중에는 받지 않는다(닷지와 같음: 그 동작을 끊지 않게)
 execute if score @s pmMoveLock matches 1 run return 0
 execute unless score @s parHit matches -2147483648.. run function rlk:player/def/reset
-# 누른 F 를 모두 센다(#parF cb): 사라지는 박자의 빈 박마다 0 으로 돌아가고, 한 박에 둘 넘게 누르는 것은 박자를 따라 누르는 것이 아니다(boss/raiden/fade/free)
+# 누른 F 를 모두 센다(#parF cb): 라이덴의 마지막 시계에서 박마다 0 으로 돌아가고, 한 박에 둘 이상 누르는 것은 박자를 따라 누르는 것이 아니다(boss/raiden/clock/free · boss/raiden/p/p3_lap1 ~ p3_lap3)
 scoreboard players add #parF cb 1
 execute if score #now cb < @s parLk run return run function rlk:player/def/early
 function rlk:player/def/press

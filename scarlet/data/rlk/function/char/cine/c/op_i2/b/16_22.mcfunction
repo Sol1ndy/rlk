@@ -1,0 +1,2 @@
+execute if score #cavP cine matches ..18 run return run function rlk:char/cine/c/op_i2/b/16_18
+function rlk:char/cine/c/op_i2/b/19_22

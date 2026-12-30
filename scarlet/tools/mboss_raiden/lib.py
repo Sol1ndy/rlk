@@ -160,8 +160,6 @@ def _tracks():
         more |= json.loads(p.read_text(encoding='utf-8'))['clips'] if p.exists() else {}
     for c in more.values():
         c.update({k: [p or AWAY for p in v] for k, v in c.items() if isinstance(v, list) and None in v})
-        if 'hang' in c:          # 사라지는 박자의 늘어진 손
-            c['hang'] = c['hang']['palm']
     return {**(one or {}), 'clips': {**(one or {}).get('clips', {}), **more}} if more else one
 
 
@@ -316,7 +314,7 @@ THIRD = f'{api3.PH3["p3"]}..{api3.PH3["over"]}'     # `#ph` 가 이 사이면 p3
 
 
 def rig3(name, **a):
-    """셋째 리그를 부르는 한 줄(api3.RIG3_CALLS · RIG3_MACRO, play/ hand/ volt/ arm/)."""
+    """셋째 리그를 부르는 한 줄(api3.RIG3_CALLS · RIG3_MACRO, play/ volt/ arm/)."""
     return call(f'rig3/{name}', a)
 
 
@@ -349,7 +347,7 @@ WAIT = iff('#wt', '1..', add('#wt', -1))
 
 
 def stand(res=None):
-    """북의 마디와 사라지는 박자에서 박의 다음 틱에: 이 틱 뒤로 api.HOLD 틱 동안 패턴과 리그가 멎는다. 퍼펙트 패링은 세계가 그만큼 멎으므로(player/def/beat/p/clock) 막든 맞든 비었든 박과 박 사이의 진짜 틱이 같다.
+    """북의 마디에서 박의 다음 틱에: 이 틱 뒤로 api.HOLD 틱 동안 패턴과 리그가 멎는다. 퍼펙트 패링은 세계가 그만큼 멎으므로(player/def/beat/p/clock) 막든 맞든 박과 박 사이의 진짜 틱이 같다.
     res = 그 타의 결과가 든 점수: 퍼펙트 패링(3)과 퍼펙트 닷지(5)는 세계가 이미 멎었다"""
     go = sset('#wt', api.HOLD + 1)
     return gate(f'unless score {res} {OBJ} matches 3 unless score {res} {OBJ} matches 5', go) if res else go
@@ -368,6 +366,33 @@ def quick(rows):
 
 
 # --------------------------------------------------------------------------------------------------------------------- 패턴
+# --------------------------------------------------------------------------------------------------------------- 싸움에서 이야기의 장면으로
+def to_scene(s, ph, *more):
+    """모든 것을 거두고 이야기의 장면 s 를 부르는 줄들(@s = 몸). 부른 뒤 세 틱은 싸움의 화면이 그대로 보이고(장면의 첫 그림을 세우는 틱: story/<s>/pre), 그동안의 리그는 in_scene 의 것이다"""
+    return ['scoreboard players set #mbFloorHit mb 0', fn('core/pat/cut'), 'kill @e[type=minecraft:marker,tag=rlk_mb_hz]', f'tag @s add {PROTECT}', 'tag @s remove rlk_bal_pend',
+            '# 퍼펙트 닷지의 느린 화면도 여기서 끝난다: 세계가 선 틱에는 이 모듈이 돌지 않아(mboss/main) 장면의 첫 틱을 놓칠 수 있다', 'function rlk:player/def/beat/end',
+            '# 체력바는 이 타격까지 그린 채로 장면의 첫 틱까지 남는다(장면이 도는 한 틱이 감춘다): 마지막 타격과 컷 사이에 화면에서 아무것도 먼저 사라지지 않는다', 'function rlk:mboss/bars', 'scoreboard players set #mbBarOff mb 1',
+            '# 붉은 끝(방금 잃은 체력)은 체력바가 멎은 동안에는 줄지 않는다: 여기서 잊지 않으면 장면이 끝난 뒤에 다시 보인다', 'scoreboard players reset @s buTrail',
+            'scoreboard players set #mbBalOff mb 1', sset('#ph', ph), sset('#sct', -1),
+            *[sset(k, 0) for k in ('#opn', '#rec', '#stg', '#nx', '#kd', '#kdm', '#skc', '#skd')], *more, 'function rlk:mboss/music/stop', f'function rlk:story/go {{s:"{s}"}}']
+
+
+def in_scene(alone):
+    """장면이 도는 한 틱의 앞 줄들(@s = 몸). alone: 장면이 시작되지 못했거나 멈췄을 때의 명령"""
+    return [f'execute unless score #stOn st matches 1 run return run {alone}',
+            '# 장면의 첫 그림이 나가는 틱: 체력바와 플레이어의 스킬 그림을 거두고, 한 틱을 하얗게 한다(타격의 입자는 명령으로 지울 수 없어 두 틱 더 남는다). 다시 들어와 검은 화면에서 기다렸으면(#stW) 장면이 스스로 연다',
+            'execute if score #stPre st matches 3 run function rlk:mboss/bars_hide',
+            'execute if score #stPre st matches 3 as @a[tag=player,limit=1] run function rlk:player/sk/cut',
+            'execute if score #stPre st matches 3 unless score #stW st matches 1.. run function rlk:boss/scarlet/fx/hud/ovl {g:"white",in:0,hold:1,out:2}']
+
+
+def music_from(t, play):
+    """장면의 t 틱의 앞 틱부터 음악을 거는 줄들"""
+    return ['# 건너뛰면 장면이 소리를 모두 끊는다: 돌던 음악도 처음부터 다시', sop('#t', '=', '#stT', 'st'), sop('#t', '-=', '#sct'), sop('#sct', '=', '#stT', 'st'),
+            f'execute unless score #t {OBJ} matches 0..1 if score #mbMusPh mb matches 1.. run function rlk:mboss/music/stop',
+            f'execute if score #stT st matches {t - 1}.. if score #mbMusPh mb matches 0 run {play}']
+
+
 SPAN = 8                          # 한 묶음의 틱
 
 
@@ -376,9 +401,9 @@ def volt_ticks(clip):
     if clip not in api.CLIPS:
         third = clip in api3.CLIPS3
         rows, parts, rig_ = ([(p, *more) for p, _hand, *more in api3.VOLT3.get(clip, ())], api3.VOLT_PARTS3, rig3) if third else (api2.VOLT2.get(clip, ()), api2.VOLT_PARTS, rig2)
-        quiet, out = api3.QUIET3.get(clip, (0, 0))[1] if clip == 'p3_fade5' else 0, defaultdict(list)          # 마지막 판은 칼이 움직일 때까지 번개도 없다
+        out = defaultdict(list)
         for part in parts:
-            now = ['off', *(next((v for p, a, b, v in reversed(rows) if p == part and max(a, quiet) <= t <= b), 'off') for t in range(CLIPS[clip][0]))]
+            now = ['off', *(next((v for p, a, b, v in reversed(rows) if p == part and a <= t <= b), 'off') for t in range(CLIPS[clip][0]))]
             for t, (was, v) in enumerate(zip(now, now[1:])):
                 if v != was:
                     out[t].append(rig_(f'volt/{part}/{v}'))

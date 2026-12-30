@@ -149,7 +149,8 @@ void main() {
         float eye = float(CameraBlockPos.y - 201) - CameraOffset.y + 0.002, hip = Position.y + eye, lift = max(hip - 0.85, 0.0);
         float high = gl_VertexIndex % 4 == 0 || gl_VertexIndex % 4 == 3 ? lift - min(0.15, 0.5 * eye) : lift + 2.2 * clamp(hip / 0.70, 0.25, 1.0);
         float x = (tint.r < 128 ? -0.65 : 0.0) + (gl_VertexIndex % 4 < 2 ? 0.0 : 0.65);
-        vec2 aside = normalize(vec2(-Position.z, Position.x)) * x;
+        // (each half begins at its own small grain: along the middle they lie a hair over each other, or the bare water would show between them)
+        vec2 aside = normalize(vec2(-Position.z, Position.x)) * (x == 0.0 ? (tint.r < 128 ? 0.002 : -0.002) : x);
         rlkPos = vec3(Position.x + aside.x, -eye - high, Position.z + aside.y) * (eye / (eye + high) * (x == 0.0 ? 1.0 - 0.0012 / (1.0 + eye) : 1.0));
         gl_Position = eye < 0.03 ? vec4(0.0, 0.0, 2.0, 1.0) : ProjMat * ModelViewMat * vec4(rlkPos, 1.0);
         rlkWine = vec4(2.0 / (ProjMat[1][1] * ScreenSize.y), Position.x, hip, Position.z);

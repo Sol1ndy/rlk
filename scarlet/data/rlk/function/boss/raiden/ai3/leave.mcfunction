@@ -10,6 +10,8 @@ execute if score #last rdm matches 31 run scoreboard players remove #r rdm 40
 execute if score #last rdm matches 32 run scoreboard players remove #r rdm 40
 execute if score #last rdm matches 33 run scoreboard players remove #r rdm 30
 execute if score #last rdm matches 34 run scoreboard players remove #r rdm 25
+execute if score #last rdm matches 48 run scoreboard players remove #r rdm 25
+execute if score #last rdm matches 49 run scoreboard players remove #r rdm 25
 execute if score #last rdm matches 36 run scoreboard players remove #r rdm 35
 execute if score #last rdm matches 41 run scoreboard players remove #r rdm 35
 execute if score #last rdm matches 42 run scoreboard players remove #r rdm 35

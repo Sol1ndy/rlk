@@ -1,6 +1,6 @@
-# 1페이즈 뒤의 한 틱(@s = 몸, 훅 tick): 모듈이 먼저, 리그가 뒤에 돈다. 장면이 도는 동안의 리그는 장면의 것이고, 다섯째 북 뒤의 것은 out/tick 이 돌린다
+# 1페이즈 뒤의 한 틱(@s = 몸, 훅 tick): 모듈이 먼저, 리그가 뒤에 돈다. 장면(c · f)이 도는 동안의 리그는 장면의 것이다
 execute if score #ph rdm matches 3 run return run function rlk:boss/raiden/p2/scene
-execute if score #ph rdm matches 5 run return run function rlk:boss/raiden/out/tick
+execute if score #ph rdm matches 5 run return run function rlk:boss/raiden/out/scene
 execute if score #wt rdm matches 1.. run scoreboard players remove #wt rdm 1
 function rlk:boss/raiden/p2/tick
 # 박자가 멎어 있는 틱에는 리그도 선다
